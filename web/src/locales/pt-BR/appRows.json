@@ -245,5 +245,53 @@
     "title_other": "{{count}} apps estão falhando",
     "show": "Ver com falha",
     "title_many": "{{count}} apps estão falhando"
+  },
+  "sizes": {
+    "label": "Tamanho",
+    "small": "Pequeno",
+    "medium": "Médio",
+    "large": "Grande",
+    "detected": "Detectado",
+    "none": "Sem limite",
+    "noneHint": "Usa o que estiver livre",
+    "memory": "{{memory}} MB",
+    "spec": "{{memory}} MB, {{cpus}} CPU",
+    "more": "Swap e fixação de CPU",
+    "summary": {
+      "both": "Cada contêiner pode usar até {{memory}} MB de memória e {{cpus}} CPU.",
+      "memoryOnly": "Cada contêiner pode usar até {{memory}} MB de memória. A CPU não tem limite.",
+      "cpuOnly": "Cada contêiner pode usar até {{cpus}} CPU. A memória não tem limite.",
+      "none": "Sem limites. Um contêiner ocupado pode usar tudo o que este servidor tem.",
+      "incomplete": "Escolha um tamanho ou digite um valor abaixo."
+    }
+  },
+  "healthQuick": {
+    "label": "Configuração rápida",
+    "web": {
+      "title": "Detectar um caminho web",
+      "hint": "Testa os caminhos comuns no app em execução"
+    },
+    "port": {
+      "title": "Porta aberta",
+      "hint": "Serve para qualquer app que escute na sua porta"
+    },
+    "off": {
+      "title": "Desativado",
+      "hint": "Nenhuma verificação"
+    },
+    "detecting": "Testando os caminhos comuns, leva alguns segundos.",
+    "failed": "Não foi possível detectar um caminho: {{message}}",
+    "several": "Vários caminhos responderam. Escolha um:",
+    "nothing": "Nenhum caminho comum respondeu. Use a verificação de porta ou defina um caminho abaixo.",
+    "check": {
+      "port": "a porta",
+      "missing": "um caminho ainda não definido"
+    },
+    "summary": {
+      "readyOn": "Prontidão: {{check}}. Uma nova versão só recebe tráfego depois de passar.",
+      "readyOff": "Uma nova versão recebe tráfego sem verificação de prontidão.",
+      "liveOn": "Atividade: {{check}}. Um contêiner que continua falhando é reiniciado.",
+      "liveOff": "Um contêiner travado não é reiniciado."
+    }
   }
 }

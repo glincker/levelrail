@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -301,7 +302,7 @@ export function ManualEnrollFields({
             }}
             className="font-mono text-xs"
           />
-          <FieldDescription>{t('join.addrHint')}</FieldDescription>
+          <BriefText text={t('join.addrHint')} className="text-xs" />
         </Field>
 
         <Field>
@@ -414,9 +415,7 @@ export function ManualEnrollFields({
                 />
                 {t('join.meshLabel')}
               </label>
-              <p className="text-xs text-muted-foreground">
-                {t('join.meshHint')}
-              </p>
+              <BriefText text={t('join.meshHint')} className="text-xs" />
             </div>
           </div>
         }

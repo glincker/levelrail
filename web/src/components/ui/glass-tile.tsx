@@ -1,17 +1,26 @@
-import '@/styles/material.css'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 export type GlassTileTone =
   'accent' | 'success' | 'warning' | 'danger' | 'muted'
 
+// The box only reserves room, so icons of different shapes line up in a list.
 const SIZES = {
-  sm: 'size-8 rounded-inner [&_svg]:size-5.5',
-  md: 'size-10 rounded-element [&_svg]:size-7',
-  lg: 'size-12 rounded-element [&_svg]:size-8.5',
+  sm: 'size-6 [&_svg]:size-5.5',
+  md: 'size-8 [&_svg]:size-7',
+  lg: 'size-10 [&_svg]:size-9',
 }
 
-/** GlassTile is a raised, tinted glass block for one Glass icon. It is decoration: the text beside it names the thing. */
+// Neutral unless the colour says something about state.
+const TONES: Record<GlassTileTone, string> = {
+  accent: 'text-foreground/80',
+  muted: 'text-muted-foreground',
+  success: 'text-tone-success',
+  warning: 'text-tone-warning',
+  danger: 'text-tone-danger',
+}
+
+/** GlassTile sizes and aligns one Glass icon, with no plate behind it. It is decoration: the text beside it names the thing. */
 export function GlassTile({
   tone = 'accent',
   size = 'md',
@@ -29,8 +38,9 @@ export function GlassTile({
       data-slot="glass-tile"
       data-tone={tone}
       className={cn(
-        'glass-tile flex shrink-0 items-center justify-center',
+        'flex shrink-0 items-center justify-center',
         SIZES[size],
+        TONES[tone],
         className,
       )}
     >

@@ -441,8 +441,14 @@
     "defaultBranch": "den Standard-Branch",
     "opened": "Pull Request #{{number}} ist offen",
     "diffLabel": "Änderung an {{path}}",
-    "noConnection": "Eine Codeänderung könnte diesen Build beheben, aber diese App hat keine GitHub-Verbindung, die einen Pull Request öffnen kann.",
-    "hasSecret": "Eine Codeänderung könnte diesen Build beheben, aber die Datei scheint Zugangsdaten zu enthalten und wird daher nicht angezeigt. Entfernen Sie diese zuerst."
+    "noConnection": "Eine Codeänderung könnte diesen Build beheben, aber diese App hat keine Git-Verbindung, die einen Pull Request öffnen kann.",
+    "hasSecret": "Eine Codeänderung könnte diesen Build beheben, aber die Datei scheint Zugangsdaten zu enthalten und wird daher nicht angezeigt. Entfernen Sie diese zuerst.",
+    "mergeRequest": {
+      "intro": "Diese Änderung an {{repo}} behebt die Ursache. Es wird nichts geschrieben, bis Sie den Merge Request öffnen, und er wird nie automatisch gemergt.",
+      "open": "Merge Request öffnen",
+      "target": "Öffnet einen Merge Request nach {{base}}.",
+      "opened": "Merge Request #{{number}} ist offen"
+    }
   },
   "repair": {
     "title": "Fix-it-Reparatur",

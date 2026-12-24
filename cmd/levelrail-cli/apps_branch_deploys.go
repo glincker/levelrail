@@ -46,6 +46,9 @@ The production branch never gets one. --branch is an exact name or a glob where
 --database gives each branch its own database: none (default), fresh (empty) or
 seed (a copy of the latest backup). It is kept across pushes and removed with
 the branch deploy.
+
+To preview a folder without pushing it, run "%[1]s deploy --preview" in it. It
+shows in this list and is removed the same way.
 `, prog)
 }
 
@@ -87,7 +90,11 @@ func printBranchDeploysHuman(stdout io.Writer, out apiclient.BranchDeploys) {
 		if len(sha) > 8 {
 			sha = sha[:8]
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", d.Branch, d.Slug, d.Status, sha, previewEphemeralDatabasesSummary(d.Databases), d.URL)
+		label := d.Branch
+		if d.Source == "local" {
+			label += " (from a computer)"
+		}
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", label, d.Slug, d.Status, sha, previewEphemeralDatabasesSummary(d.Databases), d.URL)
 	}
 	_ = tw.Flush()
 }

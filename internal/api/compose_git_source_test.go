@@ -490,6 +490,31 @@ func TestComposeGitSourceProtectedEnvironmentHolds(t *testing.T) {
 	}
 }
 
+func TestComposeGitSourceApprovalKeepsTheHeldPath(t *testing.T) {
+	rt, db, cookie, _, _ := newComposeGitRouter(t)
+	ctx := context.Background()
+	gs := connectStack(t, rt, db, cookie)
+	protectStackWeb(t, db)
+	status, msg := rt.processGitPushWebhookPayload(ctx, "stack", gs, []byte(`{"ref":"refs/heads/main","before":"aaa","after":"bbb"}`), http.Header{})
+	if status != http.StatusAccepted || !strings.Contains(msg, "the deploy of docker/compose.yml awaits approval") {
+		t.Fatalf("protected push = %d %q", status, msg)
+	}
+	gs.ComposePath = "docker/other.yml"
+	if err := db.SaveGitSource(ctx, gs); err != nil {
+		t.Fatal(err)
+	}
+	// A hold saved without a path does not say what was approved.
+	unnamed := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: "bbb", CommitLabel: "bbb", CommitSHA: "bbb"}
+	a := store.DeployAttempt{ID: "old", ServiceName: "stack", Status: store.DeployAttemptStatusAwaitingApproval}
+	if err := rt.ReleaseHandlers()[deploy.HeldKindGit](ctx, a, unnamed); err == nil || !strings.Contains(err.Error(), "does not name a compose file") {
+		t.Fatalf("approval without a path = %v, want a refusal", err)
+	}
+	approveStackHold(t, rt, db)
+	if members, _ := db.ListServicesByApp(ctx, "stack"); len(members) != 2 {
+		t.Fatalf("members after approval = %+v, want the held file deployed", members)
+	}
+}
+
 func TestComposeGitSourceRejectsPollTriggerMode(t *testing.T) {
 	rt, _, cookie, _, _ := newComposeGitRouter(t)
 	rec := putComposeSource(t, rt, cookie, "stack", `{"repo_url":"https://github.com/org/stack.git","trigger_mode":"poll"}`)

@@ -118,6 +118,8 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	fs.BoolVar(&watch, "watch", false, "follow the deploy live with folded phase logs and a final verdict; with a deploy id, re-attach to it")
 	fs.StringVar(&watchTimeout, "watch-timeout", "", "stop watching after this long, exit code 6 (default: "+envWatchTimeout+", then "+defaultWatchTimeout+")")
 	fs.BoolVar(&notify, "notify", false, "with --watch: ring the terminal bell and show a desktop notice when the deploy ends")
+	var preview previewFlag
+	fs.Var(&preview, "preview", "deploy this folder as a preview with its own URL and leave the app as it is; --preview=NAME picks the name")
 	fs.BoolVar(&dryRun, "dry-run", false, "list the files that would be uploaded and change nothing")
 	fs.BoolVar(&yes, "yes", false, "do not ask for confirmation on a terminal")
 	fs.BoolVar(&yes, "y", false, "shorthand for --yes")
@@ -129,6 +131,11 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	}
 	if notify && !watch {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--notify needs --watch"))
+	}
+	if preview.on {
+		if err := checkPreviewFlags(fs); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
 	}
 	watchOpts := deployWatchOpts{timeoutFlag: watchTimeout, notify: notify}
 	if watch && len(fs.Args()) == 1 && !strings.ContainsAny(fs.Args()[0], `/\.`) {
@@ -148,6 +155,9 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 		return exitUsage
 	}
 	staticDrop := static || isZipPath(dir)
+	if preview.on && staticDrop {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--preview does not work with a static site or a .zip"))
+	}
 	if st, err := os.Stat(dir); !staticDrop && (err != nil || !st.IsDir()) {
 		return reportError(stdout, stderr, jsonOut, newValidationError("%q is not a directory; to deploy an image use \"%s deploy APP --image IMAGE\"", dir, prog))
 	}
@@ -185,7 +195,7 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 			return !isTerminal(stdin) || confirmUp(stdin, stderr)
 		})
 	}
-	if looksLikeStaticSite(dir) {
+	if looksLikeStaticSite(dir) && !preview.on {
 		_, _ = fmt.Fprintf(stderr, "hint: %s looks like a static site; publish it without a build using \"%s pages deploy %s\"\n", dir, prog, dir)
 	}
 	if appName == "" {
@@ -227,6 +237,12 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 		}
 		res.Files, res.Bytes = len(plan.Files), plan.Total
 		printUploadPlan(stderr, jsonOut, inf, plan, dryRun)
+		if preview.on {
+			if preview.name == "" {
+				preview.name = defaultPreviewName(dir, lookupEnv)
+			}
+			say("  preview %q: the app itself is not changed", preview.name)
+		}
 		if dryRun {
 			// No server is asked on a dry run, so the app counts as new here.
 			if err := vars.addFile(ctx, nil, deployEnvTarget{dir: dir}, say); err != nil {
@@ -256,6 +272,9 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 			return exitUsage
 		}
 		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+		if preview.on {
+			return runPreviewDeploy(ctx, client, prog, inf, plan, preview.name, maxBytes, timeout, &res, stdout, stderr, of, jsonOut)
+		}
 		if err := prepareUploadEnv(ctx, client, inf, vars, true, canAskEnv(stdin, yes, jsonOut), stdin, stderr, say); err != nil {
 			return reportError(stdout, stderr, jsonOut, err)
 		}
@@ -621,6 +640,8 @@ Flags:
   --allow-missing-env   deploy even when a variable the project needs has no value
   --build-env KEY=VALUE Dockerfile build argument, repeatable (other builds: use --env, it is read at build time)
   --include PATH        upload a normally ignored path, repeatable
+  --preview[=NAME]      run this folder as a preview with its own URL; the app itself is not changed
+                        (default name: your user name and the git branch; send it again to update it)
   --upload-hash HASH    rebuild an earlier upload that is still stored: the full digest or a unique prefix of 8+ characters (default retention 7 days)
   --timeout duration    stop following the deploy after this long (default %[2]s)
   --static              publish as a static site, no build (implied for a .zip)
@@ -635,8 +656,9 @@ Flags:
 
 Size limit: %[3]s (default 512 MiB, compressed), also enforced by the server.
 
-Example:
+Examples:
   %[1]s deploy ./my-app --env LOG_LEVEL=info
+  %[1]s deploy ./my-app --preview
 `, prog, defaultDeployUploadWait, envUploadMaxBytes, envDeployCertWait, defaultDeployCertWait)
 }
 

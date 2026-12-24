@@ -14,10 +14,19 @@ var repoFixReasons = map[string]string{
 	"not_failed":       "this deploy did not fail while building",
 	"no_known_cause":   "the build failure has no known fix in the repository",
 	"no_git_source":    "this app does not build from a git repository",
-	"not_github":       "pull requests are supported for https GitHub repositories only",
-	"no_connection":    "this app has no GitHub connection that can open a pull request",
+	"unsupported_host": "pull requests need an https repository on GitHub, GitLab, Gitea or Forgejo",
+	"not_github":       "this server opens pull requests for https GitHub repositories only",
+	"no_connection":    "this app has no git connection that can open a pull request: connect the account, or store an access token that can write",
 	"no_change_needed": "the branch needs no change, or the change cannot be made safely",
 	"file_has_secret":  "the file looks like it contains a credential: remove it first",
+}
+
+// repoFixRequestName is what the git host calls the request. Servers before it was sent mean GitHub.
+func repoFixRequestName(provider string) string {
+	if provider == "gitlab" {
+		return "merge request"
+	}
+	return "pull request"
 }
 
 // runRepoFix previews the repository change of a failed build, or opens the pull request for a reviewed one.
@@ -28,7 +37,7 @@ func runRepoFix(ctx context.Context, prog string, client *apiclient.Client, name
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("open pull request for %q: %w", name, err))
 		}
 		return writeScheduledTaskResult(stdout, stderr, of, pr, func() {
-			_, _ = fmt.Fprintf(stdout, "pull request #%d opened: %s\n", pr.PullRequest.Number, pr.PullRequest.URL)
+			_, _ = fmt.Fprintf(stdout, "%s #%d opened: %s\n", repoFixRequestName(pr.Provider), pr.PullRequest.Number, pr.PullRequest.URL)
 			if pr.SwitchBuildType != "" {
 				_, _ = fmt.Fprintf(stdout, "after merging, set the build method to %s\n", pr.SwitchBuildType)
 			}

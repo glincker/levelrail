@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { ModalHeader } from '@/components/ui/modal-shell'
+import { ModalFooter, ModalHeader } from '@/components/ui/modal-shell'
 import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -22,6 +22,7 @@ import {
   loadWizardState,
   normalizeDomainInput,
   saveWizardState,
+  suggestDomains,
   type DomainKind,
   type WizardState,
   type WizardStep,
@@ -92,6 +93,11 @@ export function AddDomainWizard({
 
   const ingress = useQuery({ ...ingressSettingsQueryOptions(), retry: false })
   const suggested = subdomainFor(state.app, ingress.data?.apps_base_domain)
+  const suggestions = suggestDomains(
+    state.app,
+    ingress.data?.apps_base_domain,
+    claimedBy,
+  )
   const [prefilled, setPrefilled] = useState(false)
   // Prefill once per mount so clearing the field is respected.
   if (!prefilled && state.step === 1 && suggested) {
@@ -119,6 +125,20 @@ export function AddDomainWizard({
 
   function go(step: WizardStep) {
     setState((s) => ({ ...s, step }))
+  }
+
+  // A name we suggested follows the app; a typed one is left alone.
+  function chooseApp(app: string) {
+    const [first] = suggestDomains(
+      app,
+      ingress.data?.apps_base_domain,
+      claimedBy,
+    )
+    setState((s) => ({
+      ...s,
+      app,
+      domain: first && suggestions.includes(s.domain) ? first : s.domain,
+    }))
   }
 
   async function next() {
@@ -220,7 +240,7 @@ export function AddDomainWizard({
               <Select
                 value={state.app || null}
                 onValueChange={(v) => {
-                  setState((s) => ({ ...s, app: v ?? '' }))
+                  chooseApp(v ?? '')
                 }}
               >
                 <SelectTrigger id="add-wizard-app" className="w-full">
@@ -241,6 +261,40 @@ export function AddDomainWizard({
               ) : null}
             </Field>
           </div>
+          {suggestions.some((s) => s !== domain) ? (
+            <div
+              role="group"
+              aria-label={t('addWizard.step1.suggestions')}
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              <span className="text-xs text-muted-foreground">
+                {t('addWizard.step1.suggestions')}
+              </span>
+              {suggestions.map((s) => (
+                <Button
+                  key={s}
+                  type="button"
+                  size="xs"
+                  variant={s === domain ? 'secondary' : 'outline'}
+                  aria-pressed={s === domain}
+                  className="font-mono"
+                  onClick={() => {
+                    setState((prev) => ({ ...prev, domain: s }))
+                  }}
+                >
+                  {s}
+                </Button>
+              ))}
+            </div>
+          ) : null}
+          {problem === '' && state.app !== '' ? (
+            <p
+              className="rounded-md bg-muted px-3 py-2 text-sm break-words"
+              aria-live="polite"
+            >
+              {t('addWizard.step1.preview', { domain, app: state.app })}
+            </p>
+          ) : null}
           {addError ? (
             <Alert variant="destructive">
               <AlertDescription>
@@ -248,14 +302,22 @@ export function AddDomainWizard({
               </AlertDescription>
             </Alert>
           ) : null}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Button type="button" variant="link" size="sm" onClick={onAdvanced}>
-              {t('addWizard.advanced')}
-            </Button>
+          <ModalFooter
+            status={
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                onClick={onAdvanced}
+              >
+                {t('addWizard.advanced')}
+              </Button>
+            }
+          >
             <Button type="submit" disabled={busy}>
               {busy ? t('addWizard.step1.adding') : t('addWizard.next')}
             </Button>
-          </div>
+          </ModalFooter>
         </form>
       ) : null}
 

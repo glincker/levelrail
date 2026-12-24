@@ -7,7 +7,6 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { StickySaveBar } from '@/components/ui/sticky-save-bar'
 import { PendingSection } from './general/PendingSection'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
-import { SettingRow } from '../settingsKit/SettingRow'
 import { SettingsSection } from '../settingsKit/SettingsSection'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -151,55 +150,60 @@ function BrandSettingsForm({
           </Alert>
         </div>
       ) : null}
-      <div className="grid gap-x-4 gap-y-3 px-4 py-4 sm:grid-cols-6">
-        {FIELD_ORDER.map((k) => {
-          const bad = isColorField(k) && colorInvalid(draft[k])
-          return (
-            <Field
-              key={k}
-              className={
-                k.endsWith('_url') || k === 'support_email'
-                  ? 'sm:col-span-3'
-                  : 'sm:col-span-2'
-              }
-            >
-              <FieldLabel htmlFor={`brand-${k}`}>{labels[k]}</FieldLabel>
-              <div className="flex items-center gap-2">
-                <Input
-                  id={`brand-${k}`}
-                  value={draft[k]}
-                  onChange={(e) => set({ [k]: e.target.value })}
-                  placeholder={base[k]}
-                  aria-invalid={bad}
-                />
-                {isColorField(k) ? (
-                  <input
-                    type="color"
-                    aria-label={t('pickColor', { field: labels[k] })}
-                    value={swatch(draft[k], base[k])}
+      <div className="grid gap-x-4 gap-y-3 px-4 py-4 @min-[58rem]/page:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
+        <div className="grid content-start gap-x-4 gap-y-3 sm:grid-cols-6">
+          {FIELD_ORDER.map((k) => {
+            const bad = isColorField(k) && colorInvalid(draft[k])
+            return (
+              <Field
+                key={k}
+                className={
+                  k.endsWith('_url') || k === 'support_email'
+                    ? 'sm:col-span-3'
+                    : 'sm:col-span-2'
+                }
+              >
+                <FieldLabel htmlFor={`brand-${k}`}>{labels[k]}</FieldLabel>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id={`brand-${k}`}
+                    value={draft[k]}
                     onChange={(e) => set({ [k]: e.target.value })}
-                    className="h-9 w-12 shrink-0 cursor-pointer rounded-lg border border-border bg-transparent p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    placeholder={base[k]}
+                    aria-invalid={bad}
                   />
-                ) : null}
-              </div>
-              {bad ? <FieldError>{t('invalidColor')}</FieldError> : null}
-            </Field>
-          )
-        })}
+                  {isColorField(k) ? (
+                    <input
+                      type="color"
+                      aria-label={t('pickColor', { field: labels[k] })}
+                      value={swatch(draft[k], base[k])}
+                      onChange={(e) => set({ [k]: e.target.value })}
+                      className="h-9 w-12 shrink-0 cursor-pointer rounded-lg border border-border bg-transparent p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    />
+                  ) : null}
+                </div>
+                {bad ? <FieldError>{t('invalidColor')}</FieldError> : null}
+              </Field>
+            )
+          })}
+        </div>
+        <Field className="content-start">
+          <FieldLabel htmlFor="brand-logo_svg">
+            {t('fields.logoSvg')}
+          </FieldLabel>
+          <Textarea
+            id="brand-logo_svg"
+            rows={6}
+            aria-describedby="brand-logo-hint"
+            className="font-mono text-sm"
+            value={draft.logo_svg}
+            onChange={(e) => set({ logo_svg: e.target.value })}
+          />
+          <p id="brand-logo-hint" className="text-xs text-muted-foreground">
+            {t('logoHint')}
+          </p>
+        </Field>
       </div>
-      <SettingRow
-        label={t('fields.logoSvg')}
-        htmlFor="brand-logo_svg"
-        hint={t('logoHint')}
-      >
-        <Textarea
-          id="brand-logo_svg"
-          rows={3}
-          className="font-mono text-sm"
-          value={draft.logo_svg}
-          onChange={(e) => set({ logo_svg: e.target.value })}
-        />
-      </SettingRow>
       <div className="flex flex-wrap items-center gap-2 px-4 py-3">
         <Button
           type="button"

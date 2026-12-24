@@ -216,6 +216,11 @@
       "save": "Bereich speichern",
       "saved": "Versionsbereich gespeichert.",
       "invalid": "Kein gültiger Bereich. Nutze Formen wie 1.x, ^1.2.3, ~1.2.3 oder >=1.2.0 <2.0.0."
+    },
+    "summary": {
+      "off": "Aus. Das laufende Image bleibt bis zum nächsten Deploy.",
+      "anytime": "Deployt neu, sobald sich der Tag ändert.",
+      "window": "Deployt nur im Zeitfenster {{cron}}, {{minutes}} Minuten lang."
     }
   },
   "canary": {
@@ -265,7 +270,12 @@
     "refLabel": "Branch, Tag oder Commit",
     "buildAndStart": "Bauen und Canary starten",
     "runningCommit": "Canary {{ref}} ({{commit}}) erhält {{weight}}% der Anfragen.",
-    "building": "{{ref}} wird gebaut. Sobald die Version läuft, erhält sie {{weight}}% der Anfragen, bis dahin bleibt der gesamte Traffic beim aktuellen Release."
+    "building": "{{ref}} wird gebaut. Sobald die Version läuft, erhält sie {{weight}}% der Anfragen, bis dahin bleibt der gesamte Traffic beim aktuellen Release.",
+    "quickLabel": "Empfohlene Rollouts",
+    "quickShare": "{{weight}} % Test",
+    "quickStaged": "Stufen {{stages}}",
+    "summaryShare": "Sendet {{weight}} % der Anfragen an das neue Release. Sie übernehmen es.",
+    "summaryStaged": "Durchläuft {{stages}} % und rollt bei mehr Fehlern oder Latenz zurück."
   },
   "templateUpgrade": {
     "badge": "Vorlagen-Update verfügbar",
@@ -571,7 +581,14 @@
       "copied": "URL kopiert.",
       "copyFailed": "Kopieren in die Zwischenablage nicht möglich.",
       "allowSaved": "Allowlist gespeichert."
-    }
+    },
+    "suggestLabel": "Namensvorschläge",
+    "suggest": {
+      "cms": "cms-publish",
+      "cron": "nacht-cron"
+    },
+    "summaryAny": "Die neue URL baut {{branch}}. Wer sie kennt, kann sie aufrufen.",
+    "summaryLimited": "Die neue URL baut {{branch}}. Nur {{cidrs}} darf sie aufrufen."
   },
   "banner": {
     "title": "Deployments",
@@ -1141,5 +1158,45 @@
     "approvalLink": "Freigeben oder ablehnen",
     "freeze": "Er läuft automatisch, sobald das Freeze-Fenster endet. Zum Verwerfen im Zeilenmenü abbrechen.",
     "freezeLink": "Freeze-Fenster ansehen"
+  },
+  "probeForm": {
+    "currently": "Aktuell: {{probe}}, alle {{interval}}",
+    "notConfigured": "Aktuell: nicht konfiguriert",
+    "tcpSummary": "TCP-Verbindung zum Dienstport",
+    "httpSummary": "{{scheme}} {{path}}, erwartet {{status}}",
+    "execToggle": "Befehl statt HTTP ausführen",
+    "execToggleHelp": "Exit-Code 0 im Container bedeutet fehlerfrei.",
+    "tcpToggle": "TCP-Verbindung statt HTTP prüfen",
+    "tcpToggleHelp": "Fehlerfrei, wenn eine Verbindung zum Dienstport zustande kommt.",
+    "command": "Befehl",
+    "commandHelp": "Läuft im Container über /bin/sh -c.",
+    "healthPath": "Health-Pfad",
+    "presetGroup": "Pfadvorlage für {{title}}",
+    "customPath": "Eigener Pfad",
+    "noCheck": "Keine Prüfung",
+    "presetHelp": "Eine Vorlage füllt auch Intervall, Timeout und Fehlerschwelle aus.",
+    "path": "Pfad",
+    "probeOff": "Prüfung ist nicht konfiguriert.",
+    "advanced": "Erweitert",
+    "https": "HTTPS",
+    "skipTls": "TLS-Prüfung überspringen",
+    "skipTlsHelp": "Für ein selbstsigniertes Zertifikat im Container.",
+    "followRedirects": "Weiterleitungen folgen",
+    "followRedirectsHelp": "Aus: Die 3xx-Antwort selbst wird mit dem erwarteten Status verglichen.",
+    "expectedStatus": "Erwarteter Status",
+    "expectedStatusHelp": "Codes oder Bereiche, z. B. 200-399 oder 200,204.",
+    "hostHeader": "Host-Header",
+    "interval": "Intervall (Sekunden)",
+    "timeout": "Timeout (Sekunden)",
+    "failures": "Fehlerschwelle"
+  },
+  "probeDetect": {
+    "run": "Automatisch erkennen",
+    "running": "Erkennung läuft...",
+    "probing": "Der laufende Container wird geprüft, das dauert einige Sekunden.",
+    "failed": "Automatische Erkennung fehlgeschlagen.",
+    "found": "Funktionierende Prüfung gefunden unter <code>{{path}}</code>.",
+    "useIt": "Übernehmen",
+    "use": "Nutzen"
   }
 }

@@ -19,6 +19,7 @@ export interface RepoFix {
 export interface RepoFixPreview {
   deploy_id: string
   repo?: string
+  provider?: string
   base?: string
   fixes: RepoFix[]
   reason?: string
@@ -26,6 +27,7 @@ export interface RepoFixPreview {
 
 export interface RepoFixPullRequest {
   pull_request: { number: number; url: string; head: string; base: string }
+  provider?: string
   commit_sha: string
   switch_build_type?: string
 }

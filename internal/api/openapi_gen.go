@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3292 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3297 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -163,6 +163,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/bindings/{id}", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteAppBinding", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/branch-deploys", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListBranchDeploys", Description: "Branch deploys: a stable per-branch deployment (branch_deploys.go), separate from per pull request previews."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/branch-deploys", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetBranchDeploySettings", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/branch-deploys/local", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCreateLocalPreview", Description: "Creates a preview of an uploaded folder, with the limits and lifetime of a branch deploy."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/branch-deploys/{slug}", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteBranchDeploy", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/buckets", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppBuckets", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/buckets/{id}", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleUnbindAppBucket", Description: ""},
@@ -307,6 +308,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/deploys/{deployId}/rollback", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRollbackToDeploy", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/deploys/{deployId}/rollback-lock", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRollbackAndLock", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/deploys/{deployId}/share", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCreateDeployLogShare", Description: "Creates a read-only, expiring link to one deploy log of an app."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/{deployId}/smoke", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetDeploySmoke", Description: "The smoke check results recorded for one deploy."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/{deployId}/stages", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetDeployStages", Description: "Deploy-attempt readiness-probe attempts (deploy_probes.go): plain polling JSON, not SSE, the individual probe attempts (internal/probe.WithOnAttempt) one deploy's cutover made. Same AbilityRead boundary as the step/log streams above."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/{deployId}/steps", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeployStepStream", Description: "Deploy-attempt step stream (deploy_steps.go): SSE, named pipeline-phase transitions (detecting/building/pushing/deploying) rather than raw log lines, for a checklist-style progress view. Same AbilityRead boundary as the log stream above."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/devices", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRevokeAppDevice", Description: "Takes a device away; the app is recreated without it."},
@@ -631,6 +633,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/sleep/now", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSleepAppNow", Description: "Puts an app with sleep-when-idle on to sleep without waiting for the idle time."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/sleep/wake", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleWakeApp", Description: "Starts a sleeping app now."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/slo-preview", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSLOPreview", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/smoke-checks", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetSmokeChecks", Description: "The paths checked after every deploy and what a failure does."},
+	{Method: "PUT", Path: "/api/v1/apps/{name}/smoke-checks", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutSmokeChecks", Description: "Deploy tier: a failed check can roll the app back."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/smoke-checks/run", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRunSmokeChecks", Description: "Runs the saved smoke checks against the current deploy now."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/sourcemaps", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteSourceMaps", Description: "Removes every source map of one ?release."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/sourcemaps", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListSourceMaps", Description: "Lists the stored browser source maps, optionally for one ?release."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/sourcemaps", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutSourceMap", Description: "Stores the body as the source map of ?file in ?release, with sourcesContent removed."},

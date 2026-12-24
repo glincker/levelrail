@@ -16,6 +16,8 @@ Usage:
 
   levelrail-cli git file get|put, git commit, git pr open   write to a connected repository through a branch and pull request ("levelrail-cli git file -h")
 
+A compose app works the same way: a push builds and deploys every service of its compose file.
+
 Run "levelrail-cli git remote <subcommand> -h" for a subcommand's own flags.
 ```
 
@@ -51,6 +53,8 @@ Usage:
   levelrail-cli git remote revoke <app> [flags]         turn the remote off and invalidate its token
 
   levelrail-cli git file get|put, git commit, git pr open   write to a connected repository through a branch and pull request ("levelrail-cli git file -h")
+
+A compose app works the same way: a push builds and deploys every service of its compose file.
 
 Run "levelrail-cli git remote <subcommand> -h" for a subcommand's own flags.
 ```

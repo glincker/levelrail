@@ -83,7 +83,7 @@ func newWatchFixture(t *testing.T, withPin bool) *watchFixture {
 			t.Fatal(err)
 		}
 	}
-	if err := db.RecordGateEvent(ctx, store.DeployGateEvent{DeployAttemptID: "dep_v2", ServiceName: "web", Phase: deploysafety.PhaseCutover, Status: deploysafety.StatusPassed, At: now.Add(-time.Minute)}); err != nil {
+	if err := db.RecordGateEvent(ctx, store.DeployGateEvent{DeployAttemptID: "dep_v2", ServiceName: "web", Phase: deploysafety.PhaseCutover, Status: deploysafety.StatusPassed, ContainerID: "c_v2", At: now.Add(-time.Minute)}); err != nil {
 		t.Fatal(err)
 	}
 

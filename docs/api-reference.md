@@ -1044,7 +1044,12 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/reach | AbilityRead | handleGetAppReach |
 | GET | /api/v1/apps/{name}/reach/plan | AbilityRead | handlePlanAppReach |
 | POST | /api/v1/apps/{name}/settings/copy | AbilityDeploy | handleCopyAppSettings |
+| GET | /api/v1/apps/{name}/smoke-checks | AbilityRead | handleGetSmokeChecks |
+| PUT | /api/v1/apps/{name}/smoke-checks | AbilityDeploy | handlePutSmokeChecks |
+| POST | /api/v1/apps/{name}/smoke-checks/run | AbilityDeploy | handleRunSmokeChecks |
+| GET | /api/v1/apps/{name}/deploys/{deployId}/smoke | AbilityRead | handleGetDeploySmoke |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
+| POST | /api/v1/apps/{name}/branch-deploys/local | AbilityDeploy | handleCreateLocalPreview |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

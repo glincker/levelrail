@@ -596,10 +596,12 @@
       "directory": "ディレクトリ",
       "buildType": "ビルドの種類",
       "deploy": "デプロイ",
-      "deploying": "デプロイ中..."
+      "deploying": "デプロイ中...",
+      "size": "メモリ"
     },
     "pushOn": "プッシュのたびにデプロイされます。",
-    "pushOff": "プッシュしても、デプロイされません。"
+    "pushOff": "プッシュしても、デプロイされません。",
+    "memoryNote": "メモリは最大 {{memory}} MB。"
   },
   "deployOptions": {
     "title": "デプロイのオプション",

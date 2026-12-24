@@ -289,7 +289,7 @@ export function SettingsSection({
       >
         <span
           aria-hidden="true"
-          className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/50 ring-1 ring-foreground/10 text-foreground"
+          className="relative inline-flex size-7 shrink-0 items-center justify-center text-foreground/80 [&_svg]:size-6"
         >
           {icon}
           {attention ? (

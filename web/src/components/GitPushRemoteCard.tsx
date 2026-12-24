@@ -146,6 +146,9 @@ export function GitPushRemoteCard({ appName }: { appName: string }) {
   }
 
   const data = remote.data
+  const composeNote = data?.compose_path
+    ? t('push.composePath', { path: data.compose_path })
+    : t('push.composeDetected')
   const runIssue = () => {
     issue.mutate(undefined, {
       onSuccess: (res) => {
@@ -162,6 +165,9 @@ export function GitPushRemoteCard({ appName }: { appName: string }) {
       <CardContent className="space-y-4">
         {remote.isError ? (
           <p className="text-sm text-destructive">{remote.error.message}</p>
+        ) : null}
+        {data?.compose ? (
+          <p className="text-sm text-muted-foreground">{composeNote}</p>
         ) : null}
         {issued?.add_command ? (
           <div className="space-y-2" role="status">

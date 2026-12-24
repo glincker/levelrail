@@ -1553,7 +1553,9 @@
       "kindApex": "Es un dominio principal. En el último paso te sugeriremos conectar también www.",
       "kindSubdomain": "Es un subdominio, necesita un solo registro.",
       "kindWww": "Es una dirección con www.",
-      "adding": "Añadiendo..."
+      "adding": "Añadiendo...",
+      "suggestions": "Sugerencias",
+      "preview": "{{domain}} abrirá {{app}}. Después: apuntar el dominio a este servidor."
     },
     "errors": {
       "empty": "Escribe el dominio que compraste, por ejemplo ejemplo.com.",

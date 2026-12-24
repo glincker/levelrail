@@ -2,7 +2,7 @@
   "title": "Programaciones de suspensión",
   "rules": "Una programación se ejecuta con los permisos actuales de la persona o el token que la creó. Nunca despierta nada detenido a mano. Las apps necesitan la suspensión por inactividad activada.",
   "loading": "Cargando programaciones...",
-  "empty": "Aún no hay horarios. Elige una plantilla abajo.",
+  "empty": "Aún no hay ninguna. Las apps y bases de datos inactivas pueden suspenderse de noche o los fines de semana.",
   "emptyAction": "Crear una programación",
   "preset": {
     "nights": "Noches",

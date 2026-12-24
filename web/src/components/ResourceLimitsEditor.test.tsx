@@ -129,6 +129,7 @@ describe('ResourceLimitsEditor', () => {
     await user.click(screen.getByRole('switch', { name: 'Memory limit' }))
     expect(screen.queryByText(/currently has/)).not.toBeInTheDocument()
 
+    await user.clear(screen.getByLabelText('Limit (MiB)'))
     await user.type(screen.getByLabelText('Limit (MiB)'), '512')
     await user.click(
       screen.getByRole('button', { name: /save resource limits/i }),
@@ -161,6 +162,7 @@ describe('ResourceLimitsEditor', () => {
     const user = userEvent.setup()
 
     await user.click(screen.getByRole('switch', { name: 'CPU limit' }))
+    await user.clear(screen.getByLabelText('Limit (cores)'))
     await user.type(screen.getByLabelText('Limit (cores)'), '0.5')
     await user.click(
       screen.getByRole('button', { name: /save resource limits/i }),
@@ -181,6 +183,7 @@ describe('ResourceLimitsEditor', () => {
 
     await user.click(screen.getByRole('switch', { name: 'CPU limit' }))
     expect(guard).toHaveBeenLastCalledWith(true)
+    await user.clear(screen.getByLabelText('Limit (cores)'))
     await user.type(screen.getByLabelText('Limit (cores)'), '1')
     await user.click(
       screen.getByRole('button', { name: /save resource limits/i }),
@@ -202,6 +205,7 @@ describe('ResourceLimitsEditor', () => {
     const user = userEvent.setup()
 
     await user.click(screen.getByRole('switch', { name: 'CPU limit' }))
+    await user.clear(screen.getByLabelText('Limit (cores)'))
     await user.type(screen.getByLabelText('Limit (cores)'), '1')
     await user.click(
       screen.getByRole('button', { name: /save resource limits/i }),
@@ -230,6 +234,7 @@ describe('ResourceLimitsEditor', () => {
     const user = userEvent.setup()
 
     await user.click(screen.getByRole('switch', { name: 'Memory limit' }))
+    await user.clear(screen.getByLabelText('Limit (MiB)'))
     await user.click(
       screen.getByRole('button', { name: /save resource limits/i }),
     )
@@ -239,5 +244,44 @@ describe('ResourceLimitsEditor', () => {
       expect(input).toHaveAttribute('aria-invalid', 'true')
     })
     expect(input).toHaveAccessibleDescription(/positive whole number/)
+  })
+
+  it('fills both limits from a size card and says what will be saved', async () => {
+    const app = fakeApp()
+    const fetchMock = nodeAwareFetchMock(app)
+    renderEditor(app, fetchMock)
+    const user = userEvent.setup()
+
+    expect(screen.getByRole('radio', { name: /No limit/ })).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: /Medium/ }))
+    expect(screen.getByLabelText('Limit (MiB)')).toHaveValue('512')
+    expect(screen.getByText(/up to 512 MB of memory and 0.5 CPU/)).toBeVisible()
+    await user.click(
+      screen.getByRole('button', { name: /save resource limits/i }),
+    )
+    await waitFor(() => {
+      const put = fetchMock.mock.calls.find((c) => c[1]?.method === 'PUT')
+      const body = JSON.parse(put?.[1]?.body as string) as AppDetail
+      expect(body.resources).toMatchObject({
+        memory_bytes: 536_870_912,
+        nano_cpus: 500_000_000,
+      })
+    })
+  })
+
+  it('turns swap off together with the limits, since it needs one', async () => {
+    const app = fakeApp({
+      resources: {
+        memory_bytes: 536_870_912,
+        nano_cpus: 0,
+        swap_memory_bytes: 1_073_741_824,
+      },
+    })
+    renderEditor(app, nodeAwareFetchMock(app))
+    const user = userEvent.setup()
+
+    expect(screen.getByRole('switch', { name: 'Swap limit' })).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: /No limit/ }))
+    expect(screen.getByRole('switch', { name: 'Swap limit' })).not.toBeChecked()
   })
 })

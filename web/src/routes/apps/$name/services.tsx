@@ -19,6 +19,12 @@ const ComposeSourceCard = lazy(
   () => import('../../../components/ComposeSourceCard'),
 )
 
+const GitPushRemoteCard = lazy(() =>
+  import('../../../components/GitPushRemoteCard').then((m) => ({
+    default: m.GitPushRemoteCard,
+  })),
+)
+
 // Safe to visit for a single-service app too, see AppServicesPanel's own comment.
 export const Route = createFileRoute('/apps/$name/services')({
   loader: ({ context: { queryClient }, params: { name } }) =>
@@ -37,6 +43,7 @@ function ServicesSection() {
       {group.app_id ? (
         <Suspense fallback={null}>
           <ComposeSourceCard appName={group.app_id} />
+          <GitPushRemoteCard appName={group.app_id} />
         </Suspense>
       ) : null}
       <AppServicesPanel appName={name} />

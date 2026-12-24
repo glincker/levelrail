@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/githubapp"
@@ -56,6 +57,25 @@ func TestHandleCreatePreviewFromImage_Refusals(t *testing.T) {
 	}
 	if rec := postImagePreview(t, rt, cookie, "12"); rec.Code != http.StatusConflict {
 		t.Fatalf("fresh database strategy status = %d, want 409, body = %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestHandleCreatePreviewFromImage_ApprovalEnvironmentRefused(t *testing.T) {
+	for name, seed := range map[string]func(*testing.T, *Router, *store.DB){
+		"protected":       func(t *testing.T, _ *Router, db *store.DB) { seedProtectedDeployFixture(t, db) },
+		"second approval": seedSecondApprovalFixture,
+	} {
+		t.Run(name, func(t *testing.T) {
+			rt, db, _, _ := setUpPreviewApp(t)
+			seed(t, rt, db)
+			rec := postImagePreview(t, rt, loginTestSession(t, rt, db), "9")
+			if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "image previews are not allowed") {
+				t.Fatalf("status = %d %s, want a refusal", rec.Code, rec.Body.String())
+			}
+			if _, err := db.GetDesiredService(context.Background(), "web-pr-9"); err == nil {
+				t.Fatal("the preview was deployed")
+			}
+		})
 	}
 }
 

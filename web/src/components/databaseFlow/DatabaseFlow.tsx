@@ -319,9 +319,20 @@ export function DatabaseFlow({
                   )}
                 </div>
               </div>
+              <section className="min-w-0 space-y-2">
+                <h3 className="text-sm font-medium">{t('flow.size')}</h3>
+                <PresetCards
+                  value={values.preset}
+                  onChange={(preset) => {
+                    patch({ preset })
+                  }}
+                />
+                <Hint>{t('flow.sizeHint')}</Hint>
+              </section>
               <p
                 data-testid="database-summary"
-                className="min-w-0 break-words rounded-md bg-muted px-3 py-2 font-mono text-xs text-muted-foreground"
+                className="min-w-0 break-words rounded-md bg-muted px-3 py-2 text-sm text-foreground"
+                aria-live="polite"
               >
                 {ready ? summary : t('flow.summary.empty')}
               </p>
@@ -370,17 +381,6 @@ export function DatabaseFlow({
                   <Hint>{t('flow.versionHint')}</Hint>
                 )}
               </div>
-              <section className="min-w-0 space-y-2">
-                <h3 className="text-sm font-medium">{t('flow.size')}</h3>
-                <PresetCards
-                  value={values.preset}
-                  onChange={(preset) => {
-                    patch({ preset })
-                  }}
-                />
-                <Hint>{t('flow.sizeHint')}</Hint>
-              </section>
-
               {supportsBackups(values.engine) ? (
                 <section className="min-w-0 space-y-3 rounded-lg border border-border p-3">
                   <div className="flex min-w-0 items-start justify-between gap-3">

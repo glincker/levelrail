@@ -216,6 +216,11 @@
       "save": "Save range",
       "saved": "Version range saved.",
       "invalid": "Not a valid range. Use forms like 1.x, ^1.2.3, ~1.2.3 or >=1.2.0 <2.0.0."
+    },
+    "summary": {
+      "off": "Off. The running image stays until you deploy.",
+      "anytime": "Redeploys as soon as the tag moves.",
+      "window": "Redeploys only in the window {{cron}}, open {{minutes}} minutes."
     }
   },
   "canary": {
@@ -265,7 +270,12 @@
     "refLabel": "Branch, tag or commit",
     "buildAndStart": "Build and start canary",
     "runningCommit": "Canary {{ref}} ({{commit}}) is receiving {{weight}}% of requests.",
-    "building": "Building {{ref}}. It gets {{weight}}% of requests once it runs, until then all traffic stays on the current release."
+    "building": "Building {{ref}}. It gets {{weight}}% of requests once it runs, until then all traffic stays on the current release.",
+    "quickLabel": "Recommended rollouts",
+    "quickShare": "{{weight}}% test",
+    "quickStaged": "Staged {{stages}}",
+    "summaryShare": "Sends {{weight}}% of requests to the new release. You promote it.",
+    "summaryStaged": "Steps through {{stages}}% and rolls back if errors or latency rise."
   },
   "templateUpgrade": {
     "badge": "Template update available",
@@ -571,7 +581,14 @@
       "copied": "URL copied.",
       "copyFailed": "Could not copy to the clipboard.",
       "allowSaved": "Allowlist saved."
-    }
+    },
+    "suggestLabel": "Suggested names",
+    "suggest": {
+      "cms": "cms-publish",
+      "cron": "nightly-cron"
+    },
+    "summaryAny": "New URL builds {{branch}}. Anyone holding it can call it.",
+    "summaryLimited": "New URL builds {{branch}}. Only {{cidrs}} can call it."
   },
   "banner": {
     "title": "Deployments",
@@ -1183,5 +1200,45 @@
     "approvalLink": "Approve or reject",
     "freeze": "It runs by itself when the freeze window ends. Cancel it from the row menu to drop it.",
     "freezeLink": "Review freeze windows"
+  },
+  "probeForm": {
+    "currently": "Currently: {{probe}}, every {{interval}}",
+    "notConfigured": "Currently: not configured",
+    "tcpSummary": "TCP connect to the service port",
+    "httpSummary": "{{scheme}} {{path}}, expects {{status}}",
+    "execToggle": "Run a command instead of HTTP",
+    "execToggleHelp": "Exit code 0 inside the container means healthy.",
+    "tcpToggle": "Check a TCP connection instead of HTTP",
+    "tcpToggleHelp": "Healthy when a connection to the service port opens.",
+    "command": "Command",
+    "commandHelp": "Runs through /bin/sh -c inside the container.",
+    "healthPath": "Health path",
+    "presetGroup": "{{title}} path preset",
+    "customPath": "Custom path",
+    "noCheck": "No health check",
+    "presetHelp": "A preset also fills interval, timeout and failure threshold.",
+    "path": "Path",
+    "probeOff": "Probe is not configured.",
+    "advanced": "Advanced",
+    "https": "HTTPS",
+    "skipTls": "Skip TLS verification",
+    "skipTlsHelp": "For a self-signed certificate inside the container.",
+    "followRedirects": "Follow redirects",
+    "followRedirectsHelp": "Off judges the 3xx response itself against the expected status.",
+    "expectedStatus": "Expected status",
+    "expectedStatusHelp": "Codes or ranges, e.g. 200-399 or 200,204.",
+    "hostHeader": "Host header",
+    "interval": "Interval (seconds)",
+    "timeout": "Timeout (seconds)",
+    "failures": "Failure threshold"
+  },
+  "probeDetect": {
+    "run": "Auto-detect",
+    "running": "Detecting...",
+    "probing": "Probing the running container, this takes a few seconds.",
+    "failed": "Auto-detect failed.",
+    "found": "Found a working health check at <code>{{path}}</code>.",
+    "useIt": "Use it",
+    "use": "Use"
   }
 }

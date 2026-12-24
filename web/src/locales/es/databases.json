@@ -925,9 +925,6 @@
     "pendingActionHint": "Disponible cuando se cree la base de datos",
     "colLocation": "Dónde se ejecuta",
     "summary": "{{total}} bases de datos: {{local}} en este servidor, {{node}} en nodos, {{hosted}} alojadas fuera",
-    "viewGroup": "Vista de lista",
-    "viewTable": "Tabla",
-    "viewCards": "Tarjetas",
     "connect": "Conectar",
     "explorer": "Explorador",
     "colData": "Tamaño de datos",
@@ -1230,7 +1227,7 @@
       "label": "Más",
       "caption": "Otros motores"
     },
-    "optionsToggle": "Opciones: versión, tamaño, copias, ubicación",
+    "optionsToggle": "Opciones: versión, copias, ubicación",
     "otherEngine": "Otro motor"
   },
   "provision": {

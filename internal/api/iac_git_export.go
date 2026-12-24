@@ -160,7 +160,7 @@ func (rt *Router) ownSourceCredential(r *http.Request, app string, repo gitwrite
 	if !ok || !same(own.Owner, own.Name) {
 		return gitWriteCredential{}, false, nil
 	}
-	if cred, ok, err := rt.repoFixCredential(r, *gs, instance, own, write); ok || err != nil {
+	if cred, ok, err := rt.repoFixCredential(r, *gs, repoFixTarget{instance: instance, repo: own}, write); ok || err != nil {
 		return cred, ok, err
 	}
 	if gs.ConnectionID != "" || !gs.AppAuth {

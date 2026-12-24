@@ -59,53 +59,6 @@
   }
 }
 
-/* Raised glass block for one icon. Same edge, specular and inner shade as .glass, tinted by tone.
-   No backdrop blur: tiles sit on flat cards in long lists, where it costs a layer each and shows nothing. */
-.glass-tile {
-  --tile: var(--tone-accent-solid);
-  --tile-ink: color-mix(in oklab, var(--tile) 82%, black);
-  --tile-gloss: oklch(1 0 0 / 70%);
-  color: var(--tile-ink);
-  background-color: color-mix(in oklab, var(--tile) 16%, transparent);
-  background-image:
-    radial-gradient(130% 62% at 50% 0%, var(--tile-gloss), transparent 72%),
-    linear-gradient(
-      to bottom,
-      transparent 40%,
-      color-mix(in oklab, var(--tile) 24%, transparent)
-    );
-  border: 1px solid
-    color-mix(in oklab, var(--tile) 38%, var(--glinr-glass-edge));
-  box-shadow:
-    var(--glinr-specular),
-    var(--glinr-glass-inner),
-    0 2px 0 color-mix(in oklab, var(--tile) 34%, transparent),
-    0 8px 14px -6px color-mix(in oklab, var(--tile) 50%, transparent);
-}
-.glass-tile[data-tone='success'] {
-  --tile: var(--tone-success-solid);
-}
-.glass-tile[data-tone='warning'] {
-  --tile: var(--tone-warning-solid);
-}
-.glass-tile[data-tone='danger'] {
-  --tile: var(--tone-danger-solid);
-}
-.glass-tile[data-tone='muted'] {
-  --tile: color-mix(
-    in oklab,
-    var(--tone-accent-solid) 30%,
-    var(--tone-neutral-solid)
-  );
-}
-.dark .glass-tile,
-[data-mode='dark'] .glass-tile {
-  --tile-ink: color-mix(in oklab, var(--tile) 42%, white);
-  --tile-gloss: oklch(1 0 0 / 20%);
-  border-color: color-mix(in oklab, var(--tile) 24%, transparent);
-  background-color: color-mix(in oklab, var(--tile) 20%, transparent);
-}
-
 /* Overlay motion: transform and opacity only, exit faster than enter.
    Uses the per-primitive starting/ending attributes plus @starting-style for first paint. */
 .motion-overlay {

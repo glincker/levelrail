@@ -47,6 +47,8 @@ curl -I https://demo-app.203-0-113-10.sslip.io
 
 The first run creates an app named after the directory, with the port taken from the Dockerfile `EXPOSE` line or the detected framework. Running it again uploads the new contents and deploys them to the same app. Pass a path to deploy another folder, `--app NAME` to pick the app name, and `--port N` to override the port.
 
+To try the folder on its own URL without changing the app, add `--preview`. See [Preview a folder from your computer](/preview-environments#preview-a-folder).
+
 Before anything is sent you see what will be uploaded:
 
 ```text

@@ -816,9 +816,13 @@ func (rt *Router) resolveGitSourceDeployToken(ctx context.Context, name string) 
 // resolveGitSourceDeployCredential also returns the mirror scope of the credential.
 func (rt *Router) resolveGitSourceDeployCredential(ctx context.Context, name string) (string, string, error) {
 	secretsKey := store.GitSourceSecretsKey(name)
-	hasToken, err := rt.gitSourceSecrets.Exists(ctx, secretsKey, gitSourceTokenKey)
-	if err != nil {
-		return "", "", fmt.Errorf("check deploy token: %w", err)
+	// Without a secrets store there is no stored token, only the connected account.
+	hasToken := false
+	if rt.gitSourceSecrets != nil {
+		var err error
+		if hasToken, err = rt.gitSourceSecrets.Exists(ctx, secretsKey, gitSourceTokenKey); err != nil {
+			return "", "", fmt.Errorf("check deploy token: %w", err)
+		}
 	}
 	if hasToken {
 		token, err := rt.gitSourceSecrets.Resolve(ctx, secretsKey, gitSourceTokenKey)

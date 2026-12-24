@@ -12,6 +12,7 @@ import (
 type RepoFixPreview struct {
 	DeployID string        `json:"deploy_id"`
 	Repo     string        `json:"repo,omitempty"`
+	Provider string        `json:"provider,omitempty"`
 	Base     string        `json:"base,omitempty"`
 	Fixes    []repofix.Fix `json:"fixes"`
 	Reason   string        `json:"reason,omitempty"`
@@ -20,6 +21,7 @@ type RepoFixPreview struct {
 // RepoFixPullRequest is the pull request opened for one reviewed change.
 type RepoFixPullRequest struct {
 	PullRequest     GitPullRequest `json:"pull_request"`
+	Provider        string         `json:"provider,omitempty"`
 	CommitSHA       string         `json:"commit_sha"`
 	SwitchBuildType string         `json:"switch_build_type,omitempty"`
 }

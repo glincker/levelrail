@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { InfoTip } from '@/components/kit'
 import { useTranslation } from 'react-i18next'
+import { HealthQuickSetup } from './HealthQuickSetup'
 import { ProbeFields, type HealthFormValues } from './ProbeFields'
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import { useRestartRequiredToast } from '../hooks/useRestartRequiredToast'
@@ -126,9 +127,15 @@ export function HealthCheckEditor({ app }: { app: AppDetail }) {
           onSubmit={(e) => {
             void onSubmit(e)
           }}
-          className="space-y-6"
+          className="space-y-4"
         >
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <HealthQuickSetup
+            key={app.name}
+            appName={app.name}
+            control={control}
+            setValue={setValue}
+          />
+          <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <ProbeFields
               key={`${app.name}-readiness`}
               title={t('healthEditor.readinessProbe')}

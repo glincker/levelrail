@@ -1,11 +1,12 @@
-/* Page hero: a still colour mesh in the brand blue, teal and a hint of violet, seen through one glass panel. */
+/* Page hero: a still colour mesh in the brand blue, teal and a hint of violet, as a faint tint inside a thin edge. */
 .page-hero {
   --hero-blue: var(--tone-accent-solid);
   --hero-teal: oklch(0.72 0.13 185);
   --hero-violet: oklch(0.6 0.2 295);
-  --hero-strength: 46%;
+  --hero-strength: 14%;
   --hero-edge: var(--glinr-glass-edge);
   background-color: var(--card);
+  border: 1px solid var(--hero-edge);
   background-image:
     radial-gradient(
       46% 130% at 6% 0%,
@@ -19,25 +20,13 @@
     ),
     radial-gradient(
       38% 130% at 96% 0%,
-      color-mix(in oklab, var(--hero-violet) 34%, transparent),
+      color-mix(in oklab, var(--hero-violet) 10%, transparent),
       transparent 74%
     );
 }
 .dark .page-hero {
-  --hero-strength: 58%;
+  --hero-strength: 18%;
   --hero-edge: oklch(1 0 0 / 6%);
-}
-
-.page-hero-panel {
-  background-color: var(--glinr-surface-glass-solid);
-  border: 1px solid var(--hero-edge);
-  box-shadow: var(--glinr-specular), var(--glinr-glass-inner);
-}
-/* The mesh is already soft, so the panel needs no backdrop blur to stay readable. */
-@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
-  .page-hero-panel {
-    background-color: var(--glinr-material-ultrathin);
-  }
 }
 
 .page-hero-stat {

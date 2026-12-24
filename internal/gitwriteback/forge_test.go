@@ -90,10 +90,58 @@ func TestGiteaCommitExistingBranch(t *testing.T) {
 	if body["branch"] != "levelrail/x" || body["new_branch"] != nil {
 		t.Fatalf("body: %v", body)
 	}
+}
 
-	req.BaseSHA = "abc"
-	if _, err := g.Commit(context.Background(), "tok", req); !errors.Is(err, ErrUnsupported) {
-		t.Fatalf("pinned sha: %v", err)
+// A pinned commit starts its branch at the reviewed commit, and leaves no branch behind when it fails.
+func TestGiteaCommitOnPinnedBase(t *testing.T) {
+	const repo, branch = "/repos/grp/app", "/repos/grp/app/branches/levelrail/x"
+	for _, tc := range []struct {
+		name, startedAt, commit string
+		wantErr                 error
+		wantDeleted             bool
+	}{
+		{"written", "abc", `{"commit":{"sha":"c3"}}`, nil, false},
+		{"server ignored the commit", "tip", `{"commit":{"sha":"c3"}}`, ErrUnsupported, true},
+		{"commit refused", "abc", "403", ErrNeedsWriteApp, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			posts := map[string]map[string]any{}
+			routes := map[string]string{
+				"GET " + repo:                     `{"default_branch":"main"}`,
+				"POST " + repo + "/branches":      `{"commit":{"id":"` + tc.startedAt + `"}}`,
+				"GET " + repo + "/contents/a.txt": `{"type":"file","sha":"s1","content":"b2xk"}`,
+				"POST " + repo + "/contents":      tc.commit,
+			}
+			inner := forgeServer(t, routes, posts)
+			deleted := false
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodDelete && r.URL.Path == branch {
+					deleted = true
+					w.WriteHeader(http.StatusNoContent)
+					return
+				}
+				inner.Config.Handler.ServeHTTP(w, r)
+			}))
+			t.Cleanup(srv.Close)
+			g := &Gitea{HTTP: srv.Client(), API: srv.URL}
+			req := forgeCommit()
+			req.Repo.Owner, req.BaseSHA = "grp", "abc"
+
+			res, err := g.Commit(context.Background(), "tok", req)
+			if !errors.Is(err, tc.wantErr) || deleted != tc.wantDeleted {
+				t.Fatalf("commit: %+v %v, branch deleted %v", res, err, deleted)
+			}
+			if got := posts["POST "+repo+"/branches"]; got["old_ref_name"] != "abc" || got["new_branch_name"] != "levelrail/x" {
+				t.Fatalf("branch request: %v", got)
+			}
+			if tc.wantErr != nil {
+				return
+			}
+			body := posts["POST "+repo+"/contents"]
+			if res.CommitSHA != "c3" || body["branch"] != "levelrail/x" || body["new_branch"] != nil {
+				t.Fatalf("commit %+v, body %v", res, body)
+			}
+		})
 	}
 }
 

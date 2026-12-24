@@ -182,4 +182,27 @@ describe('BranchDeploysCard', () => {
       await screen.findByText(branchDeploysEn.deleteDialog.databasesUnknown),
     ).toBeInTheDocument()
   })
+
+  it('shows a folder sent from a computer as its own kind of row', async () => {
+    const [deploy] = fixture().deploys
+    if (!deploy) throw new Error('fixture has no deploy')
+    current = fixture({
+      deploys: [
+        {
+          ...deploy,
+          branch: 'dana/try',
+          source: 'local',
+          slug: 'local-dana-try-abc123',
+          head_message: 'Sent by dana, 4 files',
+        },
+      ],
+    })
+    renderCard()
+    expect(await screen.findByText('dana/try')).toBeInTheDocument()
+    expect(screen.getByText(/Sent by dana, 4 files/)).toBeInTheDocument()
+    expect(screen.queryByText('01234567')).not.toBeInTheDocument()
+    expect(
+      screen.getByText('levelrail-cli deploy --preview --app web'),
+    ).toBeInTheDocument()
+  })
 })

@@ -48,7 +48,7 @@ export function AppsFilterBar({
         type="search"
         placeholder={t('listFilter.search')}
         aria-label={t('listFilter.search')}
-        className="h-8 min-w-0 flex-1 sm:w-56 sm:flex-none"
+        className="h-8 w-full min-w-0 sm:w-56"
         onChange={(e) => {
           setText(e.target.value)
         }}

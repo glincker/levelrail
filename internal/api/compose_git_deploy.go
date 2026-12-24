@@ -99,8 +99,10 @@ func (rt *Router) saveComposeAttempt(ctx context.Context, name, commit, source s
 	}
 	id, err := store.NewDeployAttemptID()
 	if err == nil {
+		meta := commitMetaFrom(ctx)
 		err = rt.deployAttempts.SaveDeployAttempt(ctx, store.DeployAttempt{
 			ID: id, ServiceName: name, Image: name + ":" + commit, CommitSHA: commit, Source: source,
+			Branch: meta.Branch, CommitMessage: meta.Message, Author: meta.Author,
 			Status: store.DeployAttemptStatusRunning, StartedAt: time.Now().UTC(),
 		})
 	}

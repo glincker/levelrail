@@ -612,10 +612,12 @@
       "directory": "Répertoire",
       "buildType": "Type de build",
       "deploy": "Déployer",
-      "deploying": "Déploiement..."
+      "deploying": "Déploiement...",
+      "size": "Mémoire"
     },
     "pushOn": "Se déploie à chaque push.",
-    "pushOff": "Les push ne déploieront pas."
+    "pushOff": "Les push ne déploieront pas.",
+    "memoryNote": "Jusqu'à {{memory}} Mo de mémoire."
   },
   "deployOptions": {
     "title": "Options de déploiement",

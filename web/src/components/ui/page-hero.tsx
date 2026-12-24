@@ -15,8 +15,8 @@ export function PageHero({
   stats?: ReactNode
 }) {
   return (
-    <section className="page-hero @container/hero rounded-container p-1.5 shadow-(--elev-1)">
-      <div className="page-hero-panel flex flex-col gap-4 rounded-element p-3 @4xl/hero:flex-row @4xl/hero:items-center @4xl/hero:gap-5 @4xl/hero:px-4">
+    <section className="page-hero @container/hero overflow-hidden rounded-container shadow-(--elev-1)">
+      <div className="flex flex-col gap-4 p-4 @4xl/hero:flex-row @4xl/hero:items-center @4xl/hero:gap-5 @4xl/hero:px-5">
         <div className="min-w-0 flex-1">{children}</div>
         {middle ? <div className="min-w-0 shrink-0">{middle}</div> : null}
         {stats ? <div className="min-w-0 shrink-0">{stats}</div> : null}
@@ -88,7 +88,7 @@ export function HeroStat({
               <span className="min-w-0">{label}</span>
               <span
                 aria-hidden="true"
-                className="text-tone-accent [&_svg]:size-5"
+                className="text-foreground/70 [&_svg]:size-5"
               >
                 {icon}
               </span>

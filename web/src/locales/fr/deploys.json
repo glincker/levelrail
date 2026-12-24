@@ -216,6 +216,11 @@
       "save": "Enregistrer la plage",
       "saved": "Plage de versions enregistrée.",
       "invalid": "Plage non valide. Utilisez des formes comme 1.x, ^1.2.3, ~1.2.3 ou >=1.2.0 <2.0.0."
+    },
+    "summary": {
+      "off": "Désactivé. L’image en cours reste jusqu’à votre déploiement.",
+      "anytime": "Redéploie dès que le tag change.",
+      "window": "Redéploie seulement dans la fenêtre {{cron}}, ouverte {{minutes}} minutes."
     }
   },
   "canary": {
@@ -265,7 +270,12 @@
     "refLabel": "Branche, tag ou commit",
     "buildAndStart": "Construire et démarrer le canary",
     "runningCommit": "Le canary {{ref}} ({{commit}}) reçoit {{weight}}% des requêtes.",
-    "building": "Construction de {{ref}}. Il recevra {{weight}}% des requêtes une fois démarré ; d'ici là, tout le trafic reste sur la version actuelle."
+    "building": "Construction de {{ref}}. Il recevra {{weight}}% des requêtes une fois démarré ; d'ici là, tout le trafic reste sur la version actuelle.",
+    "quickLabel": "Déploiements recommandés",
+    "quickShare": "Essai {{weight}} %",
+    "quickStaged": "Par étapes {{stages}}",
+    "summaryShare": "Envoie {{weight}} % des requêtes vers la nouvelle version. Vous la promouvez.",
+    "summaryStaged": "Passe par {{stages}} % et revient en arrière si erreurs ou latence montent."
   },
   "templateUpgrade": {
     "badge": "Mise à jour du modèle disponible",
@@ -577,7 +587,14 @@
       "copied": "URL copiée.",
       "copyFailed": "Impossible de copier dans le presse-papiers.",
       "allowSaved": "Liste d'autorisation enregistrée."
-    }
+    },
+    "suggestLabel": "Noms suggérés",
+    "suggest": {
+      "cms": "publication-cms",
+      "cron": "cron-nocturne"
+    },
+    "summaryAny": "La nouvelle URL compile {{branch}}. Quiconque la détient peut l’appeler.",
+    "summaryLimited": "La nouvelle URL compile {{branch}}. Seul {{cidrs}} peut l’appeler."
   },
   "banner": {
     "title": "Deploys",
@@ -1148,5 +1165,45 @@
     "approvalLink": "Approuver ou rejeter",
     "freeze": "Il s’exécute automatiquement à la fin de la période de gel. Annulez-le dans le menu de la ligne pour l’abandonner.",
     "freezeLink": "Voir les périodes de gel"
+  },
+  "probeForm": {
+    "currently": "Actuellement : {{probe}}, toutes les {{interval}}",
+    "notConfigured": "Actuellement : non configuré",
+    "tcpSummary": "connexion TCP au port du service",
+    "httpSummary": "{{scheme}} {{path}}, attend {{status}}",
+    "execToggle": "Exécuter une commande au lieu de HTTP",
+    "execToggleHelp": "Le code de sortie 0 dans le conteneur signifie sain.",
+    "tcpToggle": "Vérifier une connexion TCP au lieu de HTTP",
+    "tcpToggleHelp": "Sain lorsqu’une connexion au port du service s’ouvre.",
+    "command": "Commande",
+    "commandHelp": "Exécutée via /bin/sh -c dans le conteneur.",
+    "healthPath": "Chemin de santé",
+    "presetGroup": "Chemin prédéfini pour {{title}}",
+    "customPath": "Chemin personnalisé",
+    "noCheck": "Aucune vérification",
+    "presetHelp": "Un préréglage remplit aussi l’intervalle, le délai et le seuil d’échec.",
+    "path": "Chemin",
+    "probeOff": "La sonde n’est pas configurée.",
+    "advanced": "Avancé",
+    "https": "HTTPS",
+    "skipTls": "Ignorer la vérification TLS",
+    "skipTlsHelp": "Pour un certificat auto-signé dans le conteneur.",
+    "followRedirects": "Suivre les redirections",
+    "followRedirectsHelp": "Désactivé, la réponse 3xx elle-même est comparée au statut attendu.",
+    "expectedStatus": "Statut attendu",
+    "expectedStatusHelp": "Codes ou plages, p. ex. 200-399 ou 200,204.",
+    "hostHeader": "En-tête Host",
+    "interval": "Intervalle (secondes)",
+    "timeout": "Délai (secondes)",
+    "failures": "Seuil d’échec"
+  },
+  "probeDetect": {
+    "run": "Détection auto",
+    "running": "Détection...",
+    "probing": "Test du conteneur en cours, cela prend quelques secondes.",
+    "failed": "La détection automatique a échoué.",
+    "found": "Vérification fonctionnelle trouvée sur <code>{{path}}</code>.",
+    "useIt": "L’utiliser",
+    "use": "Utiliser"
   }
 }

@@ -15,6 +15,8 @@ import { CanaryOutcomeNotice, CanaryProgressPanel } from './CanaryProgressPanel'
 
 const DEFAULT_WEIGHT = 10
 const SHORT_SHA = 7
+const QUICK_WEIGHTS = [5, DEFAULT_WEIGHT, 25]
+const QUICK_STAGES = '10,25,50,100'
 
 interface StagedForm {
   stages: string
@@ -199,6 +201,36 @@ export function CanaryCard({ appName }: { appName: string }) {
             <div className="w-full">
               <CanaryOutcomeNotice canary={canary} />
             </div>
+            <div
+              className="flex w-full flex-wrap gap-1.5"
+              role="group"
+              aria-label={t('canary.quickLabel')}
+            >
+              {QUICK_WEIGHTS.map((w) => (
+                <Button
+                  key={w}
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  aria-pressed={!isStaged && weight === String(w)}
+                  onClick={() => {
+                    setWeightInput(String(w))
+                    setStaged({ ...staged, stages: '' })
+                  }}
+                >
+                  {t('canary.quickShare', { weight: w })}
+                </Button>
+              ))}
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                aria-pressed={staged.stages === QUICK_STAGES}
+                onClick={() => setStaged({ ...staged, stages: QUICK_STAGES })}
+              >
+                {t('canary.quickStaged', { stages: QUICK_STAGES })}
+              </Button>
+            </div>
             <label className="min-w-48 flex-1 space-y-1 text-xs text-muted-foreground">
               {fromGit ? t('canary.refLabel') : t('canary.imageLabel')}
               <Input
@@ -279,6 +311,11 @@ export function CanaryCard({ appName }: { appName: string }) {
             <Button type="submit" size="sm" disabled={busy || !source}>
               {fromGit ? t('canary.buildAndStart') : t('canary.start')}
             </Button>
+            <p className="w-full text-xs text-muted-foreground">
+              {isStaged
+                ? t('canary.summaryStaged', { stages: staged.stages })
+                : t('canary.summaryShare', { weight })}
+            </p>
           </form>
         )}
       </CardContent>

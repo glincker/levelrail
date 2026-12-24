@@ -82,7 +82,10 @@ export function editsFromForm(
   const custom = v.customDomain.trim()
   return {
     ...base,
-    ...v.advanced,
+    // A cleared field falls back to what was detected.
+    ...Object.fromEntries(
+      Object.entries(v.advanced).filter(([, val]) => val !== undefined),
+    ),
     name: v.name.trim(),
     domain: custom !== '' ? custom : base.domain,
     env: Object.fromEntries(

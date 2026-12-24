@@ -1553,7 +1553,9 @@
       "kindApex": "Dies ist eine Hauptdomain. Im letzten Schritt schlagen wir vor, auch www zu verbinden.",
       "kindSubdomain": "Dies ist eine Subdomain, sie braucht einen Eintrag.",
       "kindWww": "Dies ist eine www-Adresse.",
-      "adding": "Wird hinzugefügt..."
+      "adding": "Wird hinzugefügt...",
+      "suggestions": "Vorschläge",
+      "preview": "{{domain}} öffnet dann {{app}}. Als Nächstes: Domain auf diesen Server zeigen lassen."
     },
     "errors": {
       "empty": "Gib die Domain ein, die du gekauft hast, zum Beispiel example.com.",

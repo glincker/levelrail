@@ -242,7 +242,8 @@
     "confirmTitle": "{{version}} wiederherstellen?",
     "confirmWithData": "Das Programm und die Datenbank gehen auf den Stand von {{time}} zurück. Alles, was seither gespeichert wurde, wird verworfen. Die ersetzte Datenbank bleibt auf dem Host erhalten.",
     "confirmBinaryOnly": "Das Programm geht auf das frühere Release zurück. Die Datenbank ist bereits kompatibel, daher gehen keine gespeicherten Änderungen verloren.",
-    "started": "{{version}} wird auf dem Host wiederhergestellt. Das Ergebnis erscheint oben bei den Upgrade-Versuchen."
+    "started": "{{version}} wird auf dem Host wiederhergestellt. Das Ergebnis erscheint oben bei den Upgrade-Versuchen.",
+    "summary": "Wird vor jedem Upgrade automatisch erstellt"
   },
   "selfUpgrade": {
     "dbRestored": "Die Datenbank wurde aus dem Snapshot wiederhergestellt. {{minutes}} Minuten an Änderungen seit dem Snapshot wurden zurückgerollt.",

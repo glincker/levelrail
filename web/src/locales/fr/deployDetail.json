@@ -445,8 +445,14 @@
     "defaultBranch": "la branche par défaut",
     "opened": "La pull request #{{number}} est ouverte",
     "diffLabel": "Modification de {{path}}",
-    "noConnection": "Une modification du code pourrait corriger ce build, mais cette application n'a pas de connexion GitHub capable d'ouvrir une pull request.",
-    "hasSecret": "Une modification du code pourrait corriger ce build, mais le fichier semble contenir un identifiant secret et n'est pas affiché. Retirez-le d'abord."
+    "noConnection": "Une modification du code pourrait corriger ce build, mais cette application n'a pas de connexion Git capable d'ouvrir une pull request.",
+    "hasSecret": "Une modification du code pourrait corriger ce build, mais le fichier semble contenir un identifiant secret et n'est pas affiché. Retirez-le d'abord.",
+    "mergeRequest": {
+      "intro": "Cette modification de {{repo}} corrige la cause. Rien n'est écrit avant l'ouverture de la merge request, et elle n'est jamais fusionnée automatiquement.",
+      "open": "Ouvrir la merge request",
+      "target": "Ouvre une merge request vers {{base}}.",
+      "opened": "La merge request #{{number}} est ouverte"
+    }
   },
   "repair": {
     "title": "Réparation assistée",

@@ -24,7 +24,7 @@ Connect the account under Settings, Git connections, with a token or OAuth grant
 - A GitLab pull request is a merge request. Projects in subgroups work: the owner part is the whole group path.
 - GitLab records the bot as the commit author, and the connected account as the committer.
 - Gitea must be 1.20 or newer.
-- The export to git and the failed build fix stay GitHub only.
+- The export to git stays GitHub only. The [failed build fix](/deploy-failures#fix-a-build-with-a-pull-request) works on all of these hosts.
 
 ## Identity
 

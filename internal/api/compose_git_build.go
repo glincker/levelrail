@@ -59,7 +59,7 @@ func (rt *Router) resolveRepoCompose(ctx context.Context, name string, gs store.
 		rt.logger.Error("api: compose git source: list services failed", slog.String("error", err.Error()), slog.String("name", name))
 		return repoComposeResult{}, http.StatusInternalServerError, "internal error"
 	}
-	return rt.buildRepoCompose(ctx, name, gs.ComposePath, dir, checkoutCommit(dir, ref), body, members, appInterpVars(members), nil)
+	return rt.buildRepoCompose(ctx, name, gs.ComposePath, dir, checkoutCommit(dir, ref), body, members, appInterpVars(members), composeBuildTee(ctx))
 }
 
 // buildRepoCompose is resolveRepoCompose for source that may not be a git checkout.

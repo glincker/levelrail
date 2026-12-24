@@ -15,7 +15,8 @@
     "drain": "Auslaufen",
     "watch": "Beobachtung nach dem Deployment",
     "rollback": "Rollback",
-    "pin": "Rollback-Fixierung"
+    "pin": "Rollback-Fixierung",
+    "smoke": "Smoke-Checks"
   },
   "stage": {
     "pending": "Ausstehend",
@@ -220,5 +221,56 @@
     "description": "Die App deployt dieses frühere Release erneut.",
     "consequence": "Die App deployt {{ref}} erneut. Spätere Releases bleiben im Deploy-Verlauf.",
     "confirm": "Zurücksetzen"
+  },
+  "smoke": {
+    "title": "Smoke-Checks",
+    "unavailable": "Smoke-Checks konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "run": "Jetzt prüfen",
+    "running": "Wird geprüft",
+    "edit": "Bearbeiten",
+    "setUp": "Einrichten",
+    "answered": "{{code}} in {{ms}} ms",
+    "otherRelease": "Dieses Deployment ist nicht das aktive Release. Das aktive Release antwortete:",
+    "state": {
+      "passed": "Bestanden",
+      "failed": "Fehlgeschlagen",
+      "skipped": "Übersprungen",
+      "pending": "Wartet",
+      "off": "Aus",
+      "none": "Nicht geprüft"
+    },
+    "hint": {
+      "off": "Legen Sie die Pfade fest, auf die Ihre App nach jedem Deployment antworten muss. Schlägt ein Pfad fehl, gibt es eine Warnung oder ein Rollback.",
+      "waiting": "Noch kein Ergebnis für dieses Deployment. Die Prüfung läuft, sobald ein Release Traffic erhält."
+    },
+    "trigger": {
+      "auto": "Nach dem Deployment geprüft",
+      "manual": "Manuell geprüft"
+    },
+    "form": {
+      "subtitle": "Pfade dieser App, die nach jedem Deployment abgefragt werden.",
+      "enabled": "Jedes Deployment prüfen",
+      "paths": "Pfade und erwarteter Status",
+      "path": "Pfad {{n}}",
+      "status": "Erwarteter Status von Pfad {{n}}",
+      "remove": "Pfad {{n}} entfernen",
+      "add": "Pfad hinzufügen",
+      "pathsHint": "Bis zu {{max}} Pfade. Ein Status ist ein Code, eine Liste oder ein Bereich, etwa 200 oder 200-399. Keine Tokens in Pfade schreiben.",
+      "onFailure": "Wenn eine Prüfung fehlschlägt",
+      "notify": "Warnung senden",
+      "rollback": "Auf das vorherige Release zurückrollen",
+      "onFailureHint": "Eine nicht erreichbare App wird übersprungen und nie zurückgerollt.",
+      "attempts": "Fehlgeschlagene Runden, bis es zählt",
+      "attemptsHint": "Eine Runde alle {{interval}}.",
+      "timeout": "Zeitlimit pro Pfad",
+      "timeoutHint": "Zum Beispiel 5s.",
+      "default": "Standard",
+      "nextDeploy": "Gilt ab dem nächsten Deployment.",
+      "cancel": "Abbrechen",
+      "save": "Speichern",
+      "saving": "Wird gespeichert",
+      "saved": "Smoke-Checks gespeichert"
+    }
   }
 }

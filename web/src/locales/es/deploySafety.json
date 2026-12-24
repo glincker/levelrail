@@ -15,7 +15,8 @@
     "drain": "Drenaje",
     "watch": "Vigilancia posterior al despliegue",
     "rollback": "Reversión",
-    "pin": "Fijación para reversión"
+    "pin": "Fijación para reversión",
+    "smoke": "Pruebas de humo"
   },
   "stage": {
     "pending": "Pendiente",
@@ -220,5 +221,56 @@
     "description": "La app vuelve a desplegar esta versión anterior.",
     "consequence": "La app vuelve a desplegar {{ref}}. Las versiones posteriores quedan en el historial.",
     "confirm": "Revertir"
+  },
+  "smoke": {
+    "title": "Pruebas de humo",
+    "unavailable": "No se pudieron cargar las pruebas de humo.",
+    "retry": "Reintentar",
+    "run": "Comprobar ahora",
+    "running": "Comprobando",
+    "edit": "Editar",
+    "setUp": "Configurar",
+    "answered": "{{code}} en {{ms}} ms",
+    "otherRelease": "Este despliegue no es la versión activa. La versión activa respondió:",
+    "state": {
+      "passed": "Superada",
+      "failed": "Fallida",
+      "skipped": "Omitida",
+      "pending": "En espera",
+      "off": "Desactivada",
+      "none": "Sin comprobar"
+    },
+    "hint": {
+      "off": "Indica las rutas a las que tu app debe responder después de cada despliegue. Si una falla, se envía una alerta o se revierte la versión.",
+      "waiting": "Aún no hay resultado para este despliegue. Las pruebas se ejecutan cuando una versión recibe tráfico."
+    },
+    "trigger": {
+      "auto": "Comprobado tras el despliegue",
+      "manual": "Comprobado a mano"
+    },
+    "form": {
+      "subtitle": "Rutas de esta app que se solicitan después de cada despliegue.",
+      "enabled": "Comprobar cada despliegue",
+      "paths": "Rutas y estado esperado",
+      "path": "Ruta {{n}}",
+      "status": "Estado esperado de la ruta {{n}}",
+      "remove": "Quitar la ruta {{n}}",
+      "add": "Añadir una ruta",
+      "pathsHint": "Hasta {{max}} rutas. Un estado es un código, una lista o un rango, como 200 o 200-399. No pongas tokens en una ruta.",
+      "onFailure": "Cuando falla una prueba",
+      "notify": "Enviar una alerta",
+      "rollback": "Revertir a la versión anterior",
+      "onFailureHint": "Una app a la que no se puede llegar se omite y nunca se revierte.",
+      "attempts": "Rondas fallidas antes de contar",
+      "attemptsHint": "Una ronda cada {{interval}}.",
+      "timeout": "Tiempo límite por ruta",
+      "timeoutHint": "Por ejemplo, 5s.",
+      "default": "Predeterminado",
+      "nextDeploy": "Se aplica desde el próximo despliegue.",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "saving": "Guardando",
+      "saved": "Pruebas de humo guardadas"
+    }
   }
 }

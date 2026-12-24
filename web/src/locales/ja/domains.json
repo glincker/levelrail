@@ -1529,7 +1529,9 @@
       "kindApex": "これはメインドメインです。最後のステップで、www も接続することをおすすめします。",
       "kindSubdomain": "これはサブドメインで、レコードが 1 つ必要です。",
       "kindWww": "これは www アドレスです。",
-      "adding": "追加中..."
+      "adding": "追加中...",
+      "suggestions": "候補",
+      "preview": "{{domain}} で {{app}} が開きます。次に、ドメインをこのサーバーに向けます。"
     },
     "errors": {
       "empty": "取得したドメインを入力してください(例: example.com)。",

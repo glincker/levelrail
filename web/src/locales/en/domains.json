@@ -1553,7 +1553,9 @@
       "kindApex": "This is a main domain. We will suggest connecting www too in the last step.",
       "kindSubdomain": "This is a subdomain, it needs one record.",
       "kindWww": "This is a www address.",
-      "adding": "Adding..."
+      "adding": "Adding...",
+      "suggestions": "Suggested",
+      "preview": "{{domain}} will open {{app}}. Next: point the domain at this server."
     },
     "errors": {
       "empty": "Type the domain you bought, for example example.com.",

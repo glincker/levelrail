@@ -16,7 +16,9 @@ type BranchDeploySettings struct {
 
 // BranchDeploy is one live branch deployment.
 type BranchDeploy struct {
-	Branch       string `json:"branch"`
+	Branch string `json:"branch"`
+	// Source is "local" for a folder sent from a computer; Branch is then the preview's name.
+	Source       string `json:"source,omitempty"`
 	Slug         string `json:"slug"`
 	DeployAppID  string `json:"deploy_app_id"`
 	URL          string `json:"url,omitempty"`
@@ -58,6 +60,27 @@ func (c *Client) SetBranchDeploySettings(ctx context.Context, name, mode string,
 		patterns = []string{}
 	}
 	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/branch-deploys", setBranchDeploySettingsRequest{Mode: mode, Patterns: patterns, DatabaseStrategy: databaseStrategy}, &out)
+	return out, err
+}
+
+// LocalPreviewRequest names a preview, the uploaded folder it runs and how to build it.
+type LocalPreviewRequest struct {
+	Name       string            `json:"name"`
+	UploadHash string            `json:"upload_hash"`
+	Build      LocalPreviewBuild `json:"build"`
+}
+
+// LocalPreviewBuild is how an uploaded folder is built: dockerfile or railpack.
+type LocalPreviewBuild struct {
+	Type string `json:"type"`
+	Path string `json:"path,omitempty"`
+}
+
+// CreateLocalPreview calls POST /api/v1/apps/{name}/branch-deploys/local. The preview keeps
+// deploying on the server after it returns, poll ListBranchDeploys by slug for the outcome.
+func (c *Client) CreateLocalPreview(ctx context.Context, name string, req LocalPreviewRequest) (BranchDeploy, error) {
+	var out BranchDeploy
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/branch-deploys/local", req, &out)
 	return out, err
 }
 

@@ -81,7 +81,7 @@ export type ProbeFormValues = z.infer<typeof probeSchema>
 
 // An argv of the ["/bin/sh", "-c", script] shape edits as its script;
 // any other argv edits as its space-joined words and saves back as a shell command.
-function execToCommand(exec: string[] | undefined): string {
+export function execToCommand(exec: string[] | undefined): string {
   if (!exec || exec.length === 0) return ''
   if (
     exec.length === 3 &&

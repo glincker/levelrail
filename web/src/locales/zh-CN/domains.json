@@ -1529,7 +1529,9 @@
       "kindApex": "这是主域名。我们会在最后一步建议同时连接 www。",
       "kindSubdomain": "这是子域名,只需要一条记录。",
       "kindWww": "这是 www 地址。",
-      "adding": "正在添加..."
+      "adding": "正在添加...",
+      "suggestions": "建议",
+      "preview": "{{domain}} 将打开 {{app}}。下一步：将域名指向此服务器。"
     },
     "errors": {
       "empty": "请输入你购买的域名,例如 example.com。",

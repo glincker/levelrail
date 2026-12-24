@@ -144,10 +144,7 @@ func (rt *Router) handleCreatePreviewFromImage(w http.ResponseWriter, r *http.Re
 	if _, ok := rt.policyGate(w, r, candidate, policyOverride{}); !ok {
 		return
 	}
-	if env, protected, ok := rt.checkEnvironmentProtection(ctx, w, parent.EnvironmentID, false); !ok {
-		return
-	} else if protected {
-		writeError(w, http.StatusConflict, fmt.Sprintf("environment %q is protected: image previews are not allowed, deploy through an approval", env.Name))
+	if rt.refuseIfProtectedEnvironment(w, r, name, hintImagePreviewProtected) {
 		return
 	}
 

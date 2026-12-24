@@ -450,8 +450,14 @@
     "defaultBranch": "a branch padrão",
     "opened": "O pull request #{{number}} está aberto",
     "diffLabel": "Mudança em {{path}}",
-    "noConnection": "Uma mudança no código poderia corrigir este build, mas este app não tem uma conexão do GitHub que possa abrir um pull request.",
-    "hasSecret": "Uma mudança no código poderia corrigir este build, mas o arquivo parece conter uma credencial e não é exibido. Remova a credencial primeiro."
+    "noConnection": "Uma mudança no código poderia corrigir este build, mas este app não tem uma conexão Git que possa abrir um pull request.",
+    "hasSecret": "Uma mudança no código poderia corrigir este build, mas o arquivo parece conter uma credencial e não é exibido. Remova a credencial primeiro.",
+    "mergeRequest": {
+      "intro": "Esta mudança em {{repo}} corrige a causa. Nada é gravado até você abrir o merge request, e ele nunca é mesclado automaticamente.",
+      "open": "Abrir merge request",
+      "target": "Abre um merge request para {{base}}.",
+      "opened": "O merge request #{{number}} está aberto"
+    }
   },
   "repair": {
     "title": "Reparo assistido",

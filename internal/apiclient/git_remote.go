@@ -20,6 +20,8 @@ type GitRemote struct {
 	LastPushCommit string     `json:"last_push_commit,omitempty"`
 	LastPushResult string     `json:"last_push_result,omitempty"`
 	MaxPushBytes   int64      `json:"max_push_bytes"`
+	Compose        bool       `json:"compose,omitempty"`
+	ComposePath    string     `json:"compose_path,omitempty"`
 	PublicURL      string     `json:"public_url,omitempty"`
 	Token          string     `json:"token,omitempty"`
 	AddCommand     string     `json:"add_command,omitempty"`

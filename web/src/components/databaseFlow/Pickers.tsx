@@ -12,13 +12,9 @@ import {
   PresetCards as PresetCardGroup,
   type PresetCard,
 } from '../schedule/PresetCards'
-import { cn } from '@/lib/utils'
-import { LiftCheck } from '@/components/ui/lift-check'
 import { BrandTile } from '../BrandLogoBadge'
 import type { DatabaseEngineInfo } from '../../queries/databaseEngines'
 import { PRESETS, commonEngineIds, type PresetId } from './logic'
-
-const CARD = 'glinr-lift text-left outline-none'
 
 const MORE_ID = '__more__'
 
@@ -100,32 +96,19 @@ export function PresetCards({
 }: Readonly<{ value: PresetId; onChange: (id: PresetId) => void }>) {
   const { t } = useTranslation('databases')
   return (
-    <div
-      role="radiogroup"
-      aria-label={t('flow.size')}
-      className="grid min-w-0 grid-cols-1 gap-2 min-[480px]:grid-cols-3"
-    >
-      {PRESETS.map((p) => (
-        <button
-          key={p.id}
-          type="button"
-          role="radio"
-          aria-checked={value === p.id}
-          data-selected={value === p.id}
-          onClick={() => {
-            onChange(p.id)
-          }}
-          className={cn(CARD, 'min-w-0 space-y-0.5 p-3')}
-        >
-          {value === p.id ? <LiftCheck /> : null}
-          <span className="block text-sm font-medium">
-            {t(`flow.presets.${p.id}`)}
-          </span>
-          <span className="block font-mono text-xs text-muted-foreground">
-            {t('flow.presetSpec', { memory: p.memoryMiB, cpus: p.cpus })}
-          </span>
-        </button>
-      ))}
-    </div>
+    <PresetCardGroup
+      ariaLabel={t('flow.size')}
+      className="grid-cols-3 lg:grid-cols-3"
+      value={value}
+      cards={PRESETS.map((p) => ({
+        id: p.id,
+        label: t(`flow.presets.${p.id}`),
+        caption: t('flow.presetSpec', { memory: p.memoryMiB, cpus: p.cpus }),
+      }))}
+      onChange={(id) => {
+        const next = PRESETS.find((p) => p.id === id)
+        if (next) onChange(next.id)
+      }}
+    />
   )
 }

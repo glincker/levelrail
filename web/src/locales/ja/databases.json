@@ -917,9 +917,6 @@
     "pendingActionHint": "データベースの作成後に利用できます",
     "colLocation": "実行場所",
     "summary": "データベース {{total}} 件: このサーバー {{local}}、ノード {{node}}、外部ホスト {{hosted}}",
-    "viewGroup": "一覧表示",
-    "viewTable": "表",
-    "viewCards": "カード",
     "connect": "接続",
     "explorer": "エクスプローラー",
     "colData": "データサイズ",
@@ -1222,7 +1219,7 @@
       "label": "その他",
       "caption": "他のエンジン"
     },
-    "optionsToggle": "オプション: バージョン、サイズ、バックアップ、配置",
+    "optionsToggle": "オプション: バージョン、バックアップ、配置",
     "otherEngine": "他のエンジン"
   },
   "provision": {

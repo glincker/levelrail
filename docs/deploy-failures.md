@@ -291,4 +291,6 @@ From the CLI, `levelrail-cli apps repair <name> --repo-fix` prints the change, a
 - Opening needs `write:sensitive` on the app, and reading the change needs `read:sensitive`. Agents cannot open it.
 - Only the app's own git connection is used: its access token, its selected connection, or the GitHub App when the app was connected with it. An ssh deploy key cannot open a pull request.
 - If the file changes after you looked at it, the request is refused and you review the new change. A file that looks like it contains a credential is not shown or written.
-- GitHub and GitHub Enterprise Server only.
+- Works for https repositories on GitHub, GitHub Enterprise Server, GitLab, Gitea and Forgejo. On GitLab it opens a merge request.
+- Outside GitHub the app needs its own access token or a selected connection on the same host, with permission to write to the repository. A self-hosted instance is recognised once an account on it is connected under Settings, Git connections.
+- Bitbucket and Azure DevOps are not supported.

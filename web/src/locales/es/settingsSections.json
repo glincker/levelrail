@@ -28,7 +28,6 @@
       "features": {
         "title": "Configuración de funciones",
         "description": "Funciones opcionales del backend y si esta instancia las tiene configuradas.",
-        "summary": "{{configured}} de {{total}} configuradas",
         "keywords": "funciones secretos métricas logs alertas docker",
         "secrets": "Secretos (variables de entorno cifradas)",
         "telemetry": "Métricas y logs",

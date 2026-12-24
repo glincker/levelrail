@@ -245,5 +245,53 @@
     "title_other": "{{count}} apps están fallando",
     "show": "Ver las que fallan",
     "title_many": "{{count}} apps están fallando"
+  },
+  "sizes": {
+    "label": "Tamaño",
+    "small": "Pequeño",
+    "medium": "Mediano",
+    "large": "Grande",
+    "detected": "Detectado",
+    "none": "Sin límite",
+    "noneHint": "Usa lo que esté libre",
+    "memory": "{{memory}} MB",
+    "spec": "{{memory}} MB, {{cpus}} CPU",
+    "more": "Swap y fijación de CPU",
+    "summary": {
+      "both": "Cada contenedor puede usar hasta {{memory}} MB de memoria y {{cpus}} CPU.",
+      "memoryOnly": "Cada contenedor puede usar hasta {{memory}} MB de memoria. La CPU no tiene límite.",
+      "cpuOnly": "Cada contenedor puede usar hasta {{cpus}} CPU. La memoria no tiene límite.",
+      "none": "Sin límites. Un contenedor ocupado puede usar todo lo que tiene este servidor.",
+      "incomplete": "Elige un tamaño o escribe un valor abajo."
+    }
+  },
+  "healthQuick": {
+    "label": "Configuración rápida",
+    "web": {
+      "title": "Detectar una ruta web",
+      "hint": "Prueba las rutas habituales en la app en ejecución"
+    },
+    "port": {
+      "title": "Puerto abierto",
+      "hint": "Sirve para cualquier app que escuche en su puerto"
+    },
+    "off": {
+      "title": "Desactivado",
+      "hint": "Sin comprobaciones"
+    },
+    "detecting": "Probando las rutas habituales, tarda unos segundos.",
+    "failed": "No se pudo detectar una ruta: {{message}}",
+    "several": "Respondieron varias rutas. Elige una:",
+    "nothing": "Ninguna ruta habitual respondió. Usa la comprobación de puerto o define una ruta propia abajo.",
+    "check": {
+      "port": "el puerto",
+      "missing": "una ruta aún sin definir"
+    },
+    "summary": {
+      "readyOn": "Disponibilidad: {{check}}. Una versión nueva recibe tráfico solo cuando la supera.",
+      "readyOff": "Una versión nueva recibe tráfico sin comprobar si está lista.",
+      "liveOn": "Actividad: {{check}}. Un contenedor que sigue fallando se reinicia.",
+      "liveOff": "Un contenedor bloqueado no se reinicia."
+    }
   }
 }

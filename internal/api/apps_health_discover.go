@@ -2,12 +2,12 @@ package api
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploysmoke"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/kit/probe"
 )
@@ -96,17 +96,6 @@ func (rt *Router) handleDiscoverAppHealth(w http.ResponseWriter, r *http.Request
 	writeJSON(w, http.StatusOK, discoverAppHealth(r.Context(), name, probeTarget))
 }
 
-// remoteOnly hides ErrRemoteUnsupported, which would make the prober dial this host's loopback instead.
-type remoteOnly struct{ probe.RemoteChecker }
-
-func (c remoteOnly) CheckRemote(ctx context.Context, addr string, cfg probe.Config) error {
-	err := c.RemoteChecker.CheckRemote(ctx, addr, cfg)
-	if errors.Is(err, probe.ErrRemoteUnsupported) {
-		return errors.New("the node's agent can no longer run probes")
-	}
-	return err
-}
-
 // discoverAppHealth runs the actual probing, split out from the HTTP
 // handler so it is testable without an httptest round trip per case.
 func discoverAppHealth(ctx context.Context, name string, target probe.Target) healthDiscoveryResponse {
@@ -115,7 +104,7 @@ func discoverAppHealth(ctx context.Context, name string, target probe.Target) he
 
 	prober := probe.New(nil, nil, probe.Limits{DefaultTimeout: discoverHealthPerPathTimeout})
 	if target.Remote != nil {
-		target.Remote = remoteOnly{target.Remote}
+		target.Remote = deploysmoke.RemoteOnly{RemoteChecker: target.Remote}
 	}
 
 	attempts := make([]healthDiscoveryAttempt, 0, len(discoverHealthCandidatePaths))

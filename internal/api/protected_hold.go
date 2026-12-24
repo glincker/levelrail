@@ -94,6 +94,8 @@ const (
 	hintBundleReplaceProtected   = "import under another name, or send the compose file to POST /api/v1/apps/{name}/compose, which is held for approval"
 	hintDeleteProtected          = "deleting it needs approval, so lift the protection or move it to an unprotected environment first"
 	hintVolumeDataProtected      = "changing its volume data needs approval, so make the change through the approval flow"
+	hintFolderPreviewProtected   = "folder previews are not allowed, open a pull request instead"
+	hintImagePreviewProtected    = "image previews are not allowed, " + hintDeployThroughApproval
 	hintTrafficShiftProtected    = "roll the new image out with POST /api/v1/apps/{name}/deploys, which goes through approval"
 )
 
@@ -276,6 +278,10 @@ func (rt *Router) holdProtected(ctx context.Context, name string, hr deploy.Held
 func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environment, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor, supersedeBefore time.Time) (approvalID string, handled bool, status int, msg string) {
 	rt.supersedeHeldDeploysBefore(ctx, name, supersedeBefore)
 	hr.BuildSettings = rt.snapshotBuildSettings(ctx, name)
+	if hr.Kind == deploy.HeldKindGit {
+		// A path that cannot be read stays empty, and the approved replay then refuses.
+		hr.ComposePath = rt.connectedComposePath(ctx, name)
+	}
 	id, err := rt.HoldForApproval(ctx, env, name, image, source, hr, actor)
 	if err != nil {
 		rt.logger.Error("api: hold protected deploy failed", slog.String("name", name), slog.String("error", err.Error()))
@@ -285,7 +291,11 @@ func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environme
 	if !env.Protected {
 		state = "needs a second approval"
 	}
-	return id, true, http.StatusAccepted, fmt.Sprintf("held: environment %q %s, the deploy awaits approval %s\n", env.Name, state, id)
+	what := "the deploy"
+	if hr.ComposePath != "" {
+		what += " of " + hr.ComposePath
+	}
+	return id, true, http.StatusAccepted, fmt.Sprintf("held: environment %q %s, %s awaits approval %s\n", env.Name, state, what, id)
 }
 
 // newerPendingHold reports whether a pending replay approval for name was filed after since.
@@ -407,8 +417,9 @@ func (rt *Router) pinTagSHA(ctx context.Context, name, repoURL, tag string) (str
 
 // holdGitPush parks a validated push on a protected app. The pushed commit is
 // kept under a held ref, so a later push or the quota reset cannot drop it
-// before the hold is decided. handled is false for an unprotected app.
-func (rt *Router) holdGitPush(ctx context.Context, name string, plan *gitPushPlan) (handled bool, msg string, parked bool) {
+// before the hold is decided. composePath is the file a compose app deploys, empty for any other app.
+// handled is false for an unprotected app.
+func (rt *Router) holdGitPush(ctx context.Context, name string, plan *gitPushPlan, composePath string) (handled bool, msg string, parked bool) {
 	_, protected, err := rt.protectedEnvironmentOf(ctx, name)
 	if err != nil {
 		rt.logger.Error("api: git push: check environment protection failed", slog.String("name", name), slog.String("error", err.Error()))
@@ -430,6 +441,7 @@ func (rt *Router) holdGitPush(ctx context.Context, name string, plan *gitPushPla
 	hr := deploy.HeldRequest{
 		Kind: deploy.HeldKindPush, CheckoutRef: hash, CommitLabel: hash, CommitSHA: hash,
 		Before: plan.cmd.Old.String(), Branch: plan.branch, PushMirror: gitPushMirrorURL(name), HeldRef: heldRef,
+		ComposePath: composePath,
 	}
 	handled, status, hmsg := rt.holdIfProtected(ctx, name, hr, name+":"+hash, store.DeployAttemptSourceGitPush, SystemApprovalActor)
 	if status != http.StatusAccepted {
@@ -451,6 +463,10 @@ func (rt *Router) replayGitPush(ctx context.Context, a store.DeployAttempt, req 
 		return errors.New("builds are not configured on this control plane")
 	}
 	existing, err := rt.apps.GetDesiredService(ctx, name)
+	isCompose := errors.Is(err, store.ErrServiceNotFound)
+	if isCompose {
+		_, err = rt.composeMembers(ctx, name)
+	}
 	if err != nil {
 		return fmt.Errorf("load app: %w", err)
 	}
@@ -472,6 +488,12 @@ func (rt *Router) replayGitPush(ctx context.Context, a store.DeployAttempt, req 
 				slog.String("branch", req.Branch), slog.String("commit", req.CommitSHA))
 		}
 		return nil
+	}
+	if isCompose != (req.ComposePath != "") {
+		return errors.New("the approval does not name what this app deploys now, push again")
+	}
+	if isCompose {
+		return rt.replayComposePush(ctx, a, req, repo, commit)
 	}
 	buildType, path, base, _ := rt.gitPushBuildConfig(ctx, name, commit)
 	treq := triggerBuildRequest{

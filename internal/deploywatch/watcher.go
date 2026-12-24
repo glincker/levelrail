@@ -31,6 +31,9 @@ type WatchStore interface {
 	SetDeployAttemptReason(ctx context.Context, id, reason string) error
 	ListRollbackPins(ctx context.Context, serviceName string) ([]store.RollbackPin, error)
 	GetAppSleep(ctx context.Context, serviceName string) (store.AppSleep, error)
+	GetDeploySmokeSettings(ctx context.Context, serviceName string) (store.DeploySmokeSettings, error)
+	RecordSmokeRun(ctx context.Context, r store.DeploySmokeRun) (bool, error)
+	ListSmokeRuns(ctx context.Context, attemptID string) ([]store.DeploySmokeRun, error)
 }
 
 // RestartCounter counts restarts of the named containers since a time.
@@ -59,11 +62,15 @@ type Watcher struct {
 	// SampleInterval is the request sampler's tick; samples within one tick
 	// of cutover are left out of the 5xx rate.
 	SampleInterval time.Duration
+	// Smoke, when set, asks a new release the paths its app must answer.
+	Smoke SmokeRunner
 	// Audit, when set, records automatic rollbacks in the audit log.
 	Audit  AuditSink
 	Logger *slog.Logger
 	now    func() time.Time
 	soft   softState
+	// smokeStreaks is touched by Tick alone.
+	smokeStreaks map[string]smokeStreak
 }
 
 // Run ticks every interval until ctx is done. It schedules ticks on a timer and returns at once.
@@ -114,10 +121,12 @@ func (w *Watcher) Tick(ctx context.Context) {
 			w.logger().Error("deploywatch: watch failed", slog.String("service", service), slog.String("attempt_id", attemptID), slog.String("error", err.Error()))
 		}
 	}
+	w.smokeTick(ctx, latest)
 }
 
 type watchState struct {
 	cutoverAt    time.Time
+	containerID  string
 	started      bool
 	done         bool
 	softNotified bool
@@ -128,7 +137,7 @@ func readWatchState(events []store.DeployGateEvent) watchState {
 	for _, e := range events {
 		switch {
 		case e.Phase == deploysafety.PhaseCutover && e.Status == deploysafety.StatusPassed && st.cutoverAt.IsZero():
-			st.cutoverAt = e.At
+			st.cutoverAt, st.containerID = e.At, e.ContainerID
 		case e.Phase == deploysafety.PhaseWatch && e.Status == deploysafety.StatusStarted:
 			st.started = true
 		case e.Phase == deploysafety.PhaseWatch && (e.Status == deploysafety.StatusPassed || e.Status == deploysafety.StatusFailed || e.Status == deploysafety.StatusStopped):

@@ -125,6 +125,8 @@ export function createResources(op: Bind) {
       getDeployPhases: op("handleGetDeployPhases"),
       /** Deploy receipt (deploy_receipt.go): one unsigned JSON or markdown record of a deploy with its commit, image... Requires `read`. GET /api/v1/apps/{name}/deployments/{id}/receipt */
       getDeployReceipt: op("handleGetDeployReceipt"),
+      /** The smoke check results recorded for one deploy. Requires `read`. GET /api/v1/apps/{name}/deploys/{deployId}/smoke */
+      getDeploySmoke: op("handleGetDeploySmoke"),
       /** Deploy-attempt readiness-probe attempts (deploy_probes.go): plain polling JSON, not SSE, the individual pro... Requires `read`. GET /api/v1/apps/{name}/deploys/{deployId}/stages */
       getDeployStages: op("handleGetDeployStages"),
       /** Get Deploy Timeline Requires `read`. GET /api/v1/deployments/{id}/timeline */
@@ -411,6 +413,8 @@ export function createResources(op: Bind) {
       createForm: op("handleCreateForm"),
       /** Handles POST .../guest-links. Requires `root`. POST /api/v1/apps/{name}/guest-links */
       createGuestLink: op("handleCreateGuestLink"),
+      /** Creates a preview of an uploaded folder, with the limits and lifetime of a branch deploy. Requires `deploy`. POST /api/v1/apps/{name}/branch-deploys/local */
+      createLocalPreview: op("handleCreateLocalPreview"),
       /** Runs the app's migration command from an image against a temporary copy of its database. Requires `root`. POST /api/v1/apps/{name}/migration-rehearsals */
       createMigrationRehearsal: op("handleCreateMigrationRehearsal"),
       /** Create Pipeline Requires `write`. POST /api/v1/apps/{name}/pipelines */
@@ -861,6 +865,8 @@ export function createResources(op: Bind) {
       getSecretScan: op("handleGetSecretScan"),
       /** Get Service Runtime Requires `read`. GET /api/v1/apps/{name}/services/{service}/runtime */
       getServiceRuntime: op("handleGetServiceRuntime"),
+      /** The paths checked after every deploy and what a failure does. Requires `read`. GET /api/v1/apps/{name}/smoke-checks */
+      getSmokeChecks: op("handleGetSmokeChecks"),
       /** Get Spend Cap Requires `read`. GET /api/v1/apps/{name}/budget */
       getSpendCap: op("handleGetSpendCap"),
       /** Get Split Requires `read`. GET /api/v1/apps/{name}/split */
@@ -1211,6 +1217,8 @@ export function createResources(op: Bind) {
       putSecretScan: op("handlePutSecretScan"),
       /** Handles PUT .../runtime: the body sets the editable keys (omitted or null clears them) and If-Match must ca... Requires `write:sensitive`. PUT /api/v1/apps/{name}/services/{service}/runtime */
       putServiceRuntime: op("handlePutServiceRuntime"),
+      /** Deploy tier: a failed check can roll the app back. Requires `deploy`. PUT /api/v1/apps/{name}/smoke-checks */
+      putSmokeChecks: op("handlePutSmokeChecks"),
       /** Stores the body as the source map of ?file in ?release, with sourcesContent removed. Requires `write:sensitive`. PUT /api/v1/apps/{name}/sourcemaps */
       putSourceMap: op("handlePutSourceMap"),
       /** Put Spend Cap Requires `deploy`. PUT /api/v1/apps/{name}/budget */
@@ -1341,6 +1349,8 @@ export function createResources(op: Bind) {
       runScheduledTaskNowPostapiv1appsnamescheduledtasksidrun: op("RunScheduledTaskNowPostapiv1appsnamescheduledtasksidrun"),
       /** Run Secret Scan Requires `write`. POST /api/v1/apps/{name}/secret-scan/run */
       runSecretScan: op("handleRunSecretScan"),
+      /** Runs the saved smoke checks against the current deploy now. Requires `deploy`. POST /api/v1/apps/{name}/smoke-checks/run */
+      runSmokeChecks: op("handleRunSmokeChecks"),
       /** SLO Preview Requires `read`. GET /api/v1/apps/{name}/slo-preview */
       sLOPreview: op("handleSLOPreview"),
       /** Save App As Template Requires `write`. POST /api/v1/apps/{name}/save-as-template */

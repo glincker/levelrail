@@ -73,6 +73,8 @@ func (rt *Router) writebackError(w http.ResponseWriter, logMsg string, err error
 		writeError(w, http.StatusConflict, "the GitHub App, access token or connected account lacks write access: accept the permission update on GitHub, or reconnect with a token that can write")
 	case errors.Is(err, gitwriteback.ErrPullRequestUnsupported):
 		writeError(w, http.StatusNotImplemented, "a deploy key can push a branch but cannot open a pull request: open it on the git host")
+	case errors.Is(err, gitwriteback.ErrUnsupported):
+		writeError(w, http.StatusNotImplemented, "this git host cannot start a branch from a chosen commit, update it or make the change by hand")
 	case errors.Is(err, errGitHubAppNotConnected), errors.Is(err, errGitHubAppNotInstalled):
 		rt.writeGitHubAppTokenError(w, logMsg, err)
 	default:

@@ -28,7 +28,6 @@
       "features": {
         "title": "機能の設定",
         "description": "任意のバックエンド機能と、このインスタンスで有効になっているかどうか。",
-        "summary": "{{total}} 件中 {{configured}} 件を設定済み",
         "keywords": "機能 シークレット メトリクス ログ アラート docker",
         "secrets": "シークレット(暗号化された環境変数)",
         "telemetry": "メトリクスとログ",

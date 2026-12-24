@@ -442,6 +442,10 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		if groupGone {
 			rt.markBranchDeploysRemoving(ctx, groupName)
 		}
+		// A static site can keep the group alive, but with no service left its push token must stop working.
+		if groupName != "" && groupName != name && (orphaned || rt.appGroupEmpty(ctx, existing.AppID)) {
+			rt.removeGroupPushRemote(ctx, existing.AppID)
+		}
 		unlockSweep()
 		if groupGone {
 			rt.teardownRemovedBranchDeploys(ctx, groupName)
@@ -689,6 +693,26 @@ func (rt *Router) appGroupName(ctx context.Context, appID string) string {
 		return ""
 	}
 	return app.Name
+}
+
+// appGroupEmpty reports whether appID has no member services left. An unreadable list counts as not empty.
+func (rt *Router) appGroupEmpty(ctx context.Context, appID string) bool {
+	members, err := rt.appGroups.ListServicesByApp(ctx, appID)
+	if err != nil {
+		rt.logger.Warn("api: delete app: list app members failed", slog.String("error", err.Error()), slog.String("app_id", appID))
+		return false
+	}
+	return len(members) == 0
+}
+
+// removeGroupPushRemote revokes the push token of a compose app and drops its stored repo, both kept under its app id.
+func (rt *Router) removeGroupPushRemote(ctx context.Context, appID string) {
+	if rt.gitPushStore != nil {
+		if err := rt.gitPushStore.DeleteGitPushRemote(context.WithoutCancel(ctx), appID); err != nil {
+			rt.logger.Error("api: delete app: remove git push remote failed", slog.String("error", err.Error()), slog.String("app_id", appID))
+		}
+	}
+	rt.removeAppPushMirror(appID)
 }
 
 // deleteAppIfOrphaned deletes the store.App row identified by appID once

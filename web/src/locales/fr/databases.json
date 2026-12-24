@@ -933,9 +933,6 @@
     "pendingActionHint": "Disponible une fois la base de données créée",
     "colLocation": "Où elle tourne",
     "summary": "{{total}} bases de données : {{local}} sur ce serveur, {{node}} sur des nœuds, {{hosted}} hébergées ailleurs",
-    "viewGroup": "Affichage de la liste",
-    "viewTable": "Tableau",
-    "viewCards": "Cartes",
     "connect": "Se connecter",
     "explorer": "Explorateur",
     "colData": "Taille des données",
@@ -1238,7 +1235,7 @@
       "label": "Plus",
       "caption": "Autres moteurs"
     },
-    "optionsToggle": "Options : version, taille, sauvegardes, emplacement",
+    "optionsToggle": "Options : version, sauvegardes, emplacement",
     "otherEngine": "Autre moteur"
   },
   "provision": {

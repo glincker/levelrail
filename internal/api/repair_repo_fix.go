@@ -25,7 +25,7 @@ const (
 	repoFixNotFailed    = "not_failed"
 	repoFixNoCause      = "no_known_cause"
 	repoFixNoSource     = "no_git_source"
-	repoFixNotGitHub    = "not_github"
+	repoFixUnsupported  = "unsupported_host"
 	repoFixNoCredential = "no_connection"
 	repoFixNoChange     = "no_change_needed"
 	repoFixHasSecret    = "file_has_secret"
@@ -39,6 +39,8 @@ const defaultGitHubInstance = "https://github.com"
 type repoFixResource struct {
 	DeployID string `json:"deploy_id"`
 	Repo     string `json:"repo,omitempty"`
+	// Provider is the git host: github, gitlab, gitea or forgejo.
+	Provider string `json:"provider,omitempty"`
 	// Base is the branch the pull request goes into.
 	Base   string        `json:"base,omitempty"`
 	Fixes  []repofix.Fix `json:"fixes"`
@@ -54,6 +56,7 @@ type repoFixOpenRequest struct {
 
 type repoFixOpenResource struct {
 	PullRequest     gitwriteback.PullRequest `json:"pull_request"`
+	Provider        string                   `json:"provider"`
 	CommitSHA       string                   `json:"commit_sha"`
 	SwitchBuildType string                   `json:"switch_build_type,omitempty"`
 }
@@ -103,19 +106,19 @@ func (rt *Router) handleRepoFixOpenPR(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if head != "" {
-		writeError(w, http.StatusConflict, "the branch "+branch+" already has this change: open or merge its pull request on GitHub, or delete the branch and try again")
+		writeError(w, http.StatusConflict, "the branch "+branch+" already has this change: open or merge its pull request on the git host, or delete the branch and try again")
 		return
 	}
 	resp, ok := rt.writeAndOpenPR(w, r, plan.repo, gitCommitBody{
 		Base: plan.Base, Branch: branch, Message: "fix: " + strings.ToLower(fix.Title[:1]) + fix.Title[1:],
 		Changes: []gitwriteback.Change{{Path: fix.Path, Content: fix.After}},
-		OpenPR:  true, PRTitle: fix.Title, PRBody: repoFixPRBody(plan.DeployID, fix),
+		OpenPR:  true, PRTitle: fix.Title, PRBody: repoFixPRBody(plan.DeployID, plan.Provider, fix),
 		baseSHA: plan.baseSHA,
 	}, plan.cred)
 	if !ok {
 		return
 	}
-	out := repoFixOpenResource{CommitSHA: resp.CommitSHA, SwitchBuildType: fix.SwitchBuildType}
+	out := repoFixOpenResource{Provider: plan.Provider, CommitSHA: resp.CommitSHA, SwitchBuildType: fix.SwitchBuildType}
 	if resp.PullRequest != nil {
 		out.PullRequest = *resp.PullRequest
 	}
@@ -124,9 +127,13 @@ func (rt *Router) handleRepoFixOpenPR(w http.ResponseWriter, r *http.Request) {
 
 // repoFixPRBody holds fixed text only: a build log can be written by anyone who
 // can push a dependency, and a pull request may be public.
-func repoFixPRBody(deployID string, f repofix.Fix) string {
+func repoFixPRBody(deployID, provider string, f repofix.Fix) string {
+	kind := "pull request"
+	if provider == gitProviderGitLab {
+		kind = "merge request"
+	}
 	b := "Deploy `" + deployID + "` failed to build. This changes `" + strings.ReplaceAll(f.Path, "`", "") + "` to address the cause.\n\n" +
-		"The change comes from a fixed rule and was reviewed before this pull request was opened. Check it before you merge."
+		"The change comes from a fixed rule and was reviewed before this " + kind + " was opened. Check it before you merge."
 	if f.SwitchBuildType != "" {
 		b += "\n\nAfter merging, set the app's build method to `" + f.SwitchBuildType + "`."
 	}
@@ -193,11 +200,14 @@ func (rt *Router) repoFixPlan(w http.ResponseWriter, r *http.Request, deployID s
 	if err != nil {
 		return fail("load git source", err)
 	}
-	instance, repo, ok := rt.repoFixRepo(ctx, gs.RepoURL)
-	if !ok {
-		return none(repoFixNotGitHub)
+	target, ok, err := rt.repoFixTargetOf(ctx, *gs)
+	if err != nil {
+		return fail("find git host", err)
 	}
-	cred, ok, err := rt.repoFixCredential(r, *gs, instance, repo, write)
+	if !ok {
+		return none(repoFixUnsupported)
+	}
+	cred, ok, err := rt.repoFixCredential(r, *gs, target, write)
 	if errors.Is(err, errRepoFixSharedWrite) {
 		writeError(w, http.StatusForbidden, "opening a pull request with a shared git connection needs "+AbilityWriteSensitive+" on the account, not only on this app")
 		return repoFixPlan{}, false
@@ -209,8 +219,14 @@ func (rt *Router) repoFixPlan(w http.ResponseWriter, r *http.Request, deployID s
 	if !ok {
 		return none(repoFixNoCredential)
 	}
-	plan.repo, plan.cred, plan.Repo, plan.Base = repo, cred, repo.Owner+"/"+repo.Name, gs.Branch
-	if plan.baseSHA, err = repoFixHead(ctx, plan, plan.Base); err != nil {
+	plan.repo, plan.cred, plan.Repo, plan.Base = target.repo, cred, target.repo.Owner+"/"+target.repo.Name, gs.Branch
+	plan.Provider = cred.forge.providerName()
+	plan.baseSHA, err = repoFixHead(ctx, plan, plan.Base)
+	// A clone only token is a connection to fix, not a failure of this page.
+	if !write && target.provider != "" && errors.Is(err, gitwriteback.ErrNeedsWriteApp) {
+		return none(repoFixNoCredential)
+	}
+	if err != nil {
 		rt.writebackError(w, "api: repo fix: look up base branch failed", err)
 		return repoFixPlan{}, false
 	}
@@ -219,7 +235,7 @@ func (rt *Router) repoFixPlan(w http.ResponseWriter, r *http.Request, deployID s
 	}
 	src := repofix.Source{
 		BuildType: gs.BuildType, BuildPath: gs.BuildPath, BaseDir: gs.BaseDirectory,
-		Instance: instance, Repo: plan.Repo, Base: plan.Base,
+		Instance: target.instance, Repo: plan.Repo, Base: plan.Base,
 	}
 	fixes, err := repofix.Plan(src, ev, repoFixReader(ctx, plan))
 	if err != nil {
@@ -269,11 +285,16 @@ func (rt *Router) repoFixRepo(ctx context.Context, repoURL string) (instance str
 // never one stored for another app. The GitHub App counts only when an instance
 // level writer connected the source and the caller may use it. Writing with a
 // shared credential also needs the ability the plain commit endpoint needs.
-func (rt *Router) repoFixCredential(r *http.Request, gs store.GitSource, instance string, repo gitwriteback.Repo, write bool) (gitWriteCredential, bool, error) {
-	ctx := r.Context()
+func (rt *Router) repoFixCredential(r *http.Request, gs store.GitSource, target repoFixTarget, write bool) (gitWriteCredential, bool, error) {
+	ctx, repo := r.Context(), target.repo
 	mayShare := !write || rt.callerHasAbility(r, AbilityWriteSensitive)
-	client := rt.githubClientForWriteback()
-	cred := gitWriteCredential{prov: &gitwriteback.GitHub{HTTP: client.HTTP, API: client.APIBaseURL(instance)}}
+	cred := gitWriteCredential{forge: writebackForge{provider: target.provider}}
+	if target.provider == "" {
+		client := rt.githubClientForWriteback()
+		cred.prov = &gitwriteback.GitHub{HTTP: client.HTTP, API: client.APIBaseURL(target.instance)}
+	} else {
+		cred.prov = rt.forgeProvider(target.provider, target.instance)
+	}
 	if cred.tok = rt.storedGitSourceToken(ctx, gs.ServiceName, gs.RepoURL); cred.tok != "" {
 		cred.via = "app_token"
 	} else if cred.tok = rt.connectionCloneToken(ctx, gs.ServiceName, gs.RepoURL); cred.tok != "" {
@@ -282,7 +303,7 @@ func (rt *Router) repoFixCredential(r *http.Request, gs store.GitSource, instanc
 		}
 		cred.via, cred.forge.connection = "git_connection", gs.ConnectionID
 	} else {
-		if gs.ConnectionID != "" || !gs.AppAuth || !gitHubAppTokenAllowed(ctx) || rt.githubAppSecrets == nil {
+		if target.provider != "" || gs.ConnectionID != "" || !gs.AppAuth || !gitHubAppTokenAllowed(ctx) || rt.githubAppSecrets == nil {
 			return gitWriteCredential{}, false, nil
 		}
 		if !mayShare {
@@ -301,7 +322,7 @@ func (rt *Router) repoFixCredential(r *http.Request, gs store.GitSource, instanc
 		}
 		cred.tok, cred.via = tok, "github_app"
 	}
-	if rt.gitWriteback != nil {
+	if target.provider == "" && rt.gitWriteback != nil {
 		prov, _, err := rt.gitWriteback.connect(ctx, repo.Owner, repo.Name, write)
 		if err != nil {
 			return gitWriteCredential{}, false, err

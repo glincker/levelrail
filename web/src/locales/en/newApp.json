@@ -604,10 +604,12 @@
       "directory": "Directory",
       "buildType": "Build type",
       "deploy": "Deploy",
-      "deploying": "Deploying..."
+      "deploying": "Deploying...",
+      "size": "Memory"
     },
     "pushOn": "Deploys on every push.",
-    "pushOff": "Pushes will not deploy."
+    "pushOff": "Pushes will not deploy.",
+    "memoryNote": "Up to {{memory}} MB of memory."
   },
   "deployOptions": {
     "title": "Deploy options",

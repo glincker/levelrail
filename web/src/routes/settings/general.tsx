@@ -7,6 +7,7 @@ import {
   ServerGlassIcon,
   ShieldCheckGlassIcon,
 } from '@thesvg/ui-react'
+import { RailLayout } from '../../components/shell/RailLayout'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import {
   systemStatusQueryOptions,
@@ -89,6 +90,25 @@ function GeneralSettingsPage() {
   const certAtRisk = certificates.filter((c) => c.status !== 'healthy').length
   const failing = fixes?.some((f) => f.failing) ?? false
 
+  const certificatesSection = (
+    <SettingsSection
+      id="certificates"
+      icon={<ShieldCheckGlassIcon size="1.4em" />}
+      title={t('general.sections.certificates.title')}
+      attention={
+        certAtRisk > 0
+          ? {
+              label: t('general.sections.certificates.attention', {
+                count: certAtRisk,
+              }),
+            }
+          : undefined
+      }
+    >
+      <CertificatesCard embedded />
+    </SettingsSection>
+  )
+
   return (
     <GeneralPageShell>
       <GeneralTabs
@@ -100,40 +120,52 @@ function GeneralSettingsPage() {
         }}
         panels={{
           overview: (
-            <>
+            <RailLayout
+              railLabel={t('general.sections.features.title')}
+              rail={<FeaturesSection status={status} />}
+            >
               <SettingsHealthCard>
                 <DecisionEngineChip />
               </SettingsHealthCard>
               <InstanceSection />
-              <FeaturesSection status={status} />
               <PanelHost slot="settings" />
-            </>
+            </RailLayout>
           ),
           preferences: (
-            <>
+            <RailLayout
+              railLabel={t('general.sections.deploy.title')}
+              rail={
+                <>
+                  <DeployUrlCopiesCard />
+                  <SettingsSection
+                    id="appearance"
+                    icon={<PaletteGlassIcon size="1.4em" />}
+                    title={t('general.sections.appearance.title')}
+                    actions={<AppearanceLinkButton />}
+                  />
+                </>
+              }
+            >
               <ModeSettingsCard />
-              <DeployUrlCopiesCard />
               <Suspense fallback={null}>
                 <MultiServerSection />
               </Suspense>
-              <SettingsSection
-                id="appearance"
-                icon={<PaletteGlassIcon size="1.4em" />}
-                title={t('general.sections.appearance.title')}
-                actions={<AppearanceLinkButton />}
-              />
-            </>
+            </RailLayout>
           ),
           branding: <BrandSettingsCard onDirtyChange={setBrandDirty} />,
           storage: (
-            <>
-              <SettingsSection
-                id="storage"
-                icon={<ServerGlassIcon size="1.4em" />}
-                title={t('general.sections.storage.title')}
-              >
-                <DiskUsageCard status={status} />
-              </SettingsSection>
+            <RailLayout
+              railLabel={t('general.sections.storage.title')}
+              rail={
+                <SettingsSection
+                  id="storage"
+                  icon={<ServerGlassIcon size="1.4em" />}
+                  title={t('general.sections.storage.title')}
+                >
+                  <DiskUsageCard status={status} />
+                </SettingsSection>
+              }
+            >
               {status.docker_disk_usage ? (
                 <DockerDiskUsageCard usage={status.docker_disk_usage} />
               ) : (
@@ -149,35 +181,22 @@ function GeneralSettingsPage() {
                   <OrphanedVolumesCard />
                 </Suspense>
               </SettingsSection>
-            </>
+            </RailLayout>
           ),
-          security: (
-            <>
-              <SettingsSection
-                id="certificates"
-                icon={<ShieldCheckGlassIcon size="1.4em" />}
-                title={t('general.sections.certificates.title')}
-                attention={
-                  certAtRisk > 0
-                    ? {
-                        label: t('general.sections.certificates.attention', {
-                          count: certAtRisk,
-                        }),
-                      }
-                    : undefined
-                }
-              >
-                <CertificatesCard embedded />
-              </SettingsSection>
-              {status.secrets_configured ? (
-                <MasterKeyCard>
-                  <Suspense fallback={null}>
-                    <EncryptionKeysCard />
-                    <SecretBindingCard />
-                  </Suspense>
-                </MasterKeyCard>
-              ) : null}
-            </>
+          security: status.secrets_configured ? (
+            <RailLayout
+              railLabel={t('general.sections.certificates.title')}
+              rail={certificatesSection}
+            >
+              <MasterKeyCard>
+                <Suspense fallback={null}>
+                  <EncryptionKeysCard />
+                  <SecretBindingCard />
+                </Suspense>
+              </MasterKeyCard>
+            </RailLayout>
+          ) : (
+            certificatesSection
           ),
         }}
       />

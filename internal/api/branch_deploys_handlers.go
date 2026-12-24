@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -28,7 +29,10 @@ type branchDeploySettingsResource struct {
 }
 
 type branchDeployResource struct {
-	Branch       string `json:"branch"`
+	// Branch is the git branch, or the preview's name when Source is "local".
+	Branch string `json:"branch"`
+	// Source is "local" for a folder sent from a computer, empty for a pushed branch.
+	Source       string `json:"source,omitempty"`
 	Slug         string `json:"slug"`
 	DeployAppID  string `json:"deploy_app_id"`
 	URL          string `json:"url,omitempty"`
@@ -80,18 +84,25 @@ func (rt *Router) branchDeploysResponseFor(r *http.Request, name string) (branch
 		Deploys:  make([]branchDeployResource, 0, len(rows)),
 	}
 	for _, b := range rows {
-		databases, databasesKnown := rt.listPreviewEphemeralDatabaseResources(ctx, b.ID)
-		res := branchDeployResource{
-			Branch: b.Branch, Slug: b.Slug, DeployAppID: b.DeployAppID, Domain: b.Domain, HeadSHA: b.HeadSHA, HeadMessage: b.HeadMessage,
-			Status: b.Status, StatusReason: b.StatusReason, CreatedAt: b.CreatedAt, UpdatedAt: b.UpdatedAt,
-			URL: rt.previewURLFor(ctx, b.Domain), Databases: databases, DatabasesUnknown: !databasesKnown,
-		}
-		if updated, perr := time.Parse(time.RFC3339Nano, b.UpdatedAt); perr == nil {
-			res.ExpiresAt = updated.Add(ttl).UTC().Format(time.RFC3339)
-		}
-		out.Deploys = append(out.Deploys, res)
+		out.Deploys = append(out.Deploys, rt.toBranchDeployResource(ctx, b, ttl))
 	}
 	return out, 0, ""
+}
+
+func (rt *Router) toBranchDeployResource(ctx context.Context, b store.BranchDeploy, ttl time.Duration) branchDeployResource {
+	databases, databasesKnown := rt.listPreviewEphemeralDatabaseResources(ctx, b.ID)
+	res := branchDeployResource{
+		Branch: b.Branch, Slug: b.Slug, DeployAppID: b.DeployAppID, Domain: b.Domain, HeadSHA: b.HeadSHA, HeadMessage: b.HeadMessage,
+		Status: b.Status, StatusReason: b.StatusReason, CreatedAt: b.CreatedAt, UpdatedAt: b.UpdatedAt,
+		URL: rt.previewURLFor(ctx, b.Domain), Databases: databases, DatabasesUnknown: !databasesKnown,
+	}
+	if name, ok := strings.CutPrefix(b.Branch, localPreviewPrefix); ok {
+		res.Branch, res.Source = name, "local"
+	}
+	if updated, err := time.Parse(time.RFC3339Nano, b.UpdatedAt); err == nil {
+		res.ExpiresAt = updated.Add(ttl).UTC().Format(time.RFC3339)
+	}
+	return res
 }
 
 // handleListBranchDeploys handles GET /api/v1/apps/{name}/branch-deploys.

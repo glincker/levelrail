@@ -83,6 +83,10 @@ type gitRemoteResource struct {
 	LastPushCommit string     `json:"last_push_commit,omitempty"`
 	LastPushResult string     `json:"last_push_result,omitempty"`
 	MaxPushBytes   int64      `json:"max_push_bytes"`
+	// Compose is set for a compose app: a push builds and deploys every service of its compose file.
+	Compose bool `json:"compose,omitempty"`
+	// ComposePath is the file a push deploys, empty when it is found in the pushed commit.
+	ComposePath string `json:"compose_path,omitempty"`
 	// PublicURL is the server's public base URL, empty when it cannot be determined.
 	PublicURL string `json:"public_url,omitempty"`
 }
@@ -150,6 +154,9 @@ func (rt *Router) gitRemoteResourceFor(ctx context.Context, name string, rm *sto
 	if base, err := rt.controlPlaneBaseURL(ctx); err == nil {
 		res.PublicURL = base
 	}
+	if _, err := rt.composeMembers(ctx, name); err == nil {
+		res.Compose, res.ComposePath = true, rt.connectedComposePath(ctx, name)
+	}
 	if rm != nil {
 		res.Configured = true
 		res.Branch = rm.Branch
@@ -176,6 +183,12 @@ func gitRemoteAddCommand(remoteName, rawURL, token string) string {
 func (rt *Router) gitPushReady(w http.ResponseWriter, r *http.Request, name string) bool {
 	if rt.gitPushStore == nil {
 		writeError(w, http.StatusNotImplemented, "git push is not configured on this control plane")
+		return false
+	}
+	if _, err := rt.composeMembers(r.Context(), name); err == nil {
+		return true
+	} else if !errors.Is(err, store.ErrServiceNotFound) {
+		rt.internalError(w, "api: git remote: list services failed", err, slog.String("name", name))
 		return false
 	}
 	return rt.requireAppExists(w, r, name)

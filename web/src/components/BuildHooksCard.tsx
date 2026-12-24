@@ -25,6 +25,8 @@ import {
 } from '../queries/buildHooks'
 import { formatDateTime } from '@/lib/formatDate'
 
+const NAME_SUGGESTIONS = ['cms', 'cron'] as const
+
 /** BuildHooksCard manages an app's secret incoming build URLs; a URL is visible only right after create or rotate. */
 export function BuildHooksCard({ appName }: { appName: string }) {
   const { t } = useTranslation('deploys')
@@ -289,10 +291,25 @@ export function BuildHooksCard({ appName }: { appName: string }) {
             ))}
           </ul>
         )}
-        <form
-          onSubmit={submit}
-          className="flex flex-wrap items-end gap-2 border-t border-border pt-3"
+        <div
+          className="flex flex-wrap items-center gap-1.5 border-t border-border pt-3"
+          role="group"
+          aria-label={t('buildHooks.suggestLabel')}
         >
+          {NAME_SUGGESTIONS.map((id) => (
+            <Button
+              key={id}
+              type="button"
+              size="xs"
+              variant="outline"
+              aria-pressed={name === t(`buildHooks.suggest.${id}`)}
+              onClick={() => setName(t(`buildHooks.suggest.${id}`))}
+            >
+              {t(`buildHooks.suggest.${id}`)}
+            </Button>
+          ))}
+        </div>
+        <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
           <label className="space-y-1 text-xs text-muted-foreground">
             {t('buildHooks.nameLabel')}
             <Input
@@ -327,6 +344,18 @@ export function BuildHooksCard({ appName }: { appName: string }) {
             {t('buildHooks.create')}
           </Button>
         </form>
+        <p className="text-xs text-muted-foreground">
+          {t(
+            splitCidrs(allow).length > 0
+              ? 'buildHooks.summaryLimited'
+              : 'buildHooks.summaryAny',
+            {
+              branch: branch.trim() || t('buildHooks.defaultBranch'),
+              cidrs: splitCidrs(allow).join(', '),
+              interpolation: { escapeValue: false },
+            },
+          )}
+        </p>
       </CardContent>
     </Card>
   )

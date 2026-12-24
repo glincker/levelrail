@@ -57,6 +57,9 @@ type HeldRequest struct {
 	// keeps its commit until the hold is decided.
 	PushMirror string `json:"push_mirror,omitempty"`
 	HeldRef    string `json:"held_ref,omitempty"`
+	// ComposePath is the compose file a git or push hold deploys, so an approval binds it. Empty for a
+	// single-service app, and on a queued or frozen deploy, which reads the connected path when it runs.
+	ComposePath string `json:"compose_path,omitempty"`
 	// AllowPrivateRepoAuth records the requester's ability to mint repo tokens.
 	AllowPrivateRepoAuth bool `json:"allow_private_repo_auth,omitempty"`
 	// BuildSettings snapshots the app's build settings at hold time, so an

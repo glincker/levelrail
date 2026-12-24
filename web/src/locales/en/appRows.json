@@ -244,5 +244,53 @@
     "title_one": "{{count}} app is failing",
     "title_other": "{{count}} apps are failing",
     "show": "Show failing"
+  },
+  "sizes": {
+    "label": "Size",
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large",
+    "detected": "Detected",
+    "none": "No limit",
+    "noneHint": "Uses what is free",
+    "memory": "{{memory}} MB",
+    "spec": "{{memory}} MB, {{cpus}} CPU",
+    "more": "Swap and CPU pinning",
+    "summary": {
+      "both": "Each container can use up to {{memory}} MB of memory and {{cpus}} CPU.",
+      "memoryOnly": "Each container can use up to {{memory}} MB of memory. CPU is not limited.",
+      "cpuOnly": "Each container can use up to {{cpus}} CPU. Memory is not limited.",
+      "none": "No limits. A busy container can use everything this server has.",
+      "incomplete": "Pick a size or enter a value below."
+    }
+  },
+  "healthQuick": {
+    "label": "Quick setup",
+    "web": {
+      "title": "Detect a web path",
+      "hint": "Tries the usual paths on the running app"
+    },
+    "port": {
+      "title": "Port is open",
+      "hint": "Works for any app that listens on its port"
+    },
+    "off": {
+      "title": "Off",
+      "hint": "No checks at all"
+    },
+    "detecting": "Trying the usual paths, this takes a few seconds.",
+    "failed": "Could not detect a path: {{message}}",
+    "several": "Several paths answered. Pick one:",
+    "nothing": "No usual path answered. Use the open port check, or set a custom path below.",
+    "check": {
+      "port": "the port",
+      "missing": "a path you still need to set"
+    },
+    "summary": {
+      "readyOn": "Ready check: {{check}}. A new version gets traffic only after it passes.",
+      "readyOff": "A new version gets traffic without a ready check.",
+      "liveOn": "Live check: {{check}}. A container that keeps failing is restarted.",
+      "liveOff": "A hung container is not restarted."
+    }
   }
 }

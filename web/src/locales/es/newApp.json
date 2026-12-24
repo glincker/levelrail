@@ -604,10 +604,12 @@
       "directory": "Directorio",
       "buildType": "Tipo de compilación",
       "deploy": "Desplegar",
-      "deploying": "Desplegando..."
+      "deploying": "Desplegando...",
+      "size": "Memoria"
     },
     "pushOn": "Se despliega con cada push.",
-    "pushOff": "Los push no desplegarán."
+    "pushOff": "Los push no desplegarán.",
+    "memoryNote": "Hasta {{memory}} MB de memoria."
   },
   "deployOptions": {
     "title": "Opciones de despliegue",

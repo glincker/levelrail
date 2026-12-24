@@ -620,10 +620,12 @@
       "directory": "Каталог",
       "buildType": "Тип сборки",
       "deploy": "Развернуть",
-      "deploying": "Развертывание..."
+      "deploying": "Развертывание...",
+      "size": "Память"
     },
     "pushOn": "Разворачивается при каждом push.",
-    "pushOff": "Push не вызывает деплой."
+    "pushOff": "Push не вызывает деплой.",
+    "memoryNote": "До {{memory}} МБ памяти."
   },
   "deployOptions": {
     "title": "Параметры деплоя",

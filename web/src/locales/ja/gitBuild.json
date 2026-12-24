@@ -188,7 +188,7 @@
   "push": {
     "title": "git pushでデプロイ",
     "description": "ベータ版です。このサーバー上のリモートにブランチをpushすると、そのコミットをそのままビルドしてデプロイします。cloneとfetchはサポートされていません。",
-    "off": "Git pushデプロイはオフです。ベータ機能で、デフォルトではオフになっています。",
+    "off": "Git pushデプロイはオフです。オンにすると、このサーバーに直接コードをpushできます。",
     "turnOn": "ベータ機能でオンにする",
     "notEnabled": "このアプリでは有効になっていません。有効にするとpushトークンが作成され、一度だけ表示されます。",
     "enable": "git pushを有効化",
@@ -217,7 +217,9 @@
     "revoking": "オフにしています",
     "revokeTitle": "このアプリのgit pushをオフにしますか?",
     "revokeBody": "pushトークンはすぐに使えなくなります。他のソースからのデプロイには影響しません。",
-    "revoked": "Git pushをオフにしました。"
+    "revoked": "Git pushをオフにしました。",
+    "composePath": "pushすると、そのコミットの{{path}}にあるすべてのサービスをビルドしてデプロイします。",
+    "composeDetected": "pushすると、リポジトリ直下のcomposeファイルにあるすべてのサービスをビルドしてデプロイします。"
   },
   "ciGate": {
     "title": "デプロイ前にCIを待つ",

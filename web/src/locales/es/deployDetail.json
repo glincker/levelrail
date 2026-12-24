@@ -446,8 +446,14 @@
     "defaultBranch": "la rama predeterminada",
     "opened": "El pull request #{{number}} está abierto",
     "diffLabel": "Cambio en {{path}}",
-    "noConnection": "Un cambio de código podría corregir esta compilación, pero esta app no tiene una conexión de GitHub que pueda abrir un pull request.",
-    "hasSecret": "Un cambio de código podría corregir esta compilación, pero el archivo parece contener una credencial y no se muestra. Elimina primero la credencial."
+    "noConnection": "Un cambio de código podría corregir esta compilación, pero esta app no tiene una conexión de Git que pueda abrir un pull request.",
+    "hasSecret": "Un cambio de código podría corregir esta compilación, pero el archivo parece contener una credencial y no se muestra. Elimina primero la credencial.",
+    "mergeRequest": {
+      "intro": "Este cambio en {{repo}} corrige la causa. No se escribe nada hasta que abras el merge request, y nunca se fusiona automáticamente.",
+      "open": "Abrir merge request",
+      "target": "Abre un merge request hacia {{base}}.",
+      "opened": "El merge request #{{number}} está abierto"
+    }
   },
   "repair": {
     "title": "Reparación asistida",

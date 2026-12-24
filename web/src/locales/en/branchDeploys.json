@@ -34,7 +34,11 @@
     "delete": "Delete",
     "deleteLabel": "Delete the {{branch}} deploy",
     "loadError": "Could not load branch deploys.",
-    "database": "Database"
+    "database": "Database",
+    "local": "From a computer",
+    "expiresLocal": "Removed if it is not sent again:",
+    "localHint": "Preview a folder without pushing it. Run this in the project:",
+    "localCopy": "Copy the preview command"
   },
   "status": {
     "deploying": "Deploying",
@@ -50,6 +54,7 @@
     "success": "Branch deploy deleted.",
     "error": "Could not delete the branch deploy.",
     "consequenceDatabase": "Its own database and all data in it are deleted.",
-    "databasesUnknown": "Its databases could not be read. Any database created for this branch is deleted too."
+    "databasesUnknown": "Its databases could not be read. Any database created for this branch is deleted too.",
+    "descriptionLocal": "Its URL stops working. Send the folder again to bring it back."
   }
 }

@@ -11,6 +11,7 @@ const (
 	PhaseWatch     = "watch"
 	PhaseRollback  = "rollback"
 	PhasePin       = "pin"
+	PhaseSmoke     = "smoke"
 )
 
 // Statuses a gate event can carry.
@@ -47,6 +48,7 @@ const (
 	ReasonWatchExited              = "PostDeployExited"
 	ReasonWatchErrorRate           = "PostDeployErrorRate"
 	ReasonWatchLatency             = "PostDeployLatencyRegression"
+	ReasonSmokeFailed              = "PostDeploySmokeFailed"
 	ReasonWatchStopped             = "WatchStopped"
 	ReasonAutoRolledBack           = "AutoRolledBack"
 	ReasonNoRollbackTarget         = "NoRollbackTarget"
@@ -60,4 +62,4 @@ var GateFailureReasons = []string{
 }
 
 // WatchTripReasons is every reason the post-deploy watch can trip on.
-var WatchTripReasons = []string{ReasonWatchCrashloop, ReasonWatchOOMKilled, ReasonWatchExited, ReasonWatchErrorRate, ReasonWatchLatency}
+var WatchTripReasons = []string{ReasonWatchCrashloop, ReasonWatchOOMKilled, ReasonWatchExited, ReasonWatchErrorRate, ReasonWatchLatency, ReasonSmokeFailed}

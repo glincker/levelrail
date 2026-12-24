@@ -219,6 +219,22 @@ levelrail-cli apps branch-deploys delete web staging
 - `APP_BRANCH_DEPLOY_MAX_PER_APP` (default 10) caps live branch deploys per app. A push past the cap is ignored with a note.
 - Branch-scoped env overrides are set with `levelrail-cli apps branch-env`.
 
+### Preview a folder from your computer {#preview-a-folder}
+
+Try a change on the server before you push it. Run this in the project folder:
+
+```sh
+levelrail-cli deploy --preview
+```
+
+The folder is uploaded, built and started next to the app with its own URL, which is printed when it is ready. The app itself is not changed.
+
+- The name defaults to your user name and the current git branch, for example `dana/new-header`. Send the folder again to update the same preview, or pick a name with `--preview=NAME`.
+- It follows the branch deploy rules: same environment, limits, password protection, database setting, cap per app and idle time. It shows on the **Previews** page and in `apps branch-deploys list`, marked as sent from a computer.
+- Remove it on the **Previews** page or with `levelrail-cli apps branch-deploys delete <app> <slug>`. The command prints that line for you.
+- The app must exist and run a single service. Compose apps, static sites, multi-service apps and apps that require signed commits are refused. So are apps in a protected environment or a deploy freeze.
+- The API is `POST /api/v1/apps/{name}/branch-deploys/local` with a `name`, the `upload_hash` of an earlier upload and a `build` type.
+
 ### A database for each branch
 
 By default a branch deploy gets no database of its own. Choose a strategy to give each branch one:

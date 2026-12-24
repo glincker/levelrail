@@ -34,7 +34,11 @@
     "delete": "Löschen",
     "deleteLabel": "Deployment von {{branch}} löschen",
     "loadError": "Branch-Deployments konnten nicht geladen werden.",
-    "database": "Datenbank"
+    "database": "Datenbank",
+    "local": "Von einem Computer",
+    "expiresLocal": "Wird entfernt, wenn der Ordner nicht erneut gesendet wird:",
+    "localHint": "Ordner ohne Push als Vorschau ansehen. Führen Sie dies im Projekt aus:",
+    "localCopy": "Vorschau-Befehl kopieren"
   },
   "status": {
     "deploying": "Wird deployt",
@@ -50,6 +54,7 @@
     "success": "Branch-Deployment gelöscht.",
     "error": "Das Branch-Deployment konnte nicht gelöscht werden.",
     "consequenceDatabase": "Die eigene Datenbank und alle Daten darin werden gelöscht.",
-    "databasesUnknown": "Die Datenbanken konnten nicht gelesen werden. Vorhandene Datenbanken dieses Branches werden ebenfalls gelöscht."
+    "databasesUnknown": "Die Datenbanken konnten nicht gelesen werden. Vorhandene Datenbanken dieses Branches werden ebenfalls gelöscht.",
+    "descriptionLocal": "Seine URL funktioniert nicht mehr. Senden Sie den Ordner erneut, um die Vorschau wiederherzustellen."
   }
 }

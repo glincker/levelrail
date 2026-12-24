@@ -933,9 +933,6 @@
     "pendingActionHint": "Disponível quando o banco de dados for criado",
     "colLocation": "Onde executa",
     "summary": "{{total}} bancos de dados: {{local}} neste servidor, {{node}} em nós, {{hosted}} hospedados fora",
-    "viewGroup": "Visualização da lista",
-    "viewTable": "Tabela",
-    "viewCards": "Cartões",
     "connect": "Conectar",
     "explorer": "Explorador",
     "colData": "Tamanho dos dados",
@@ -1238,7 +1235,7 @@
       "label": "Mais",
       "caption": "Outros mecanismos"
     },
-    "optionsToggle": "Opções: versão, tamanho, backups, posicionamento",
+    "optionsToggle": "Opções: versão, backups, posicionamento",
     "otherEngine": "Outro mecanismo"
   },
   "provision": {

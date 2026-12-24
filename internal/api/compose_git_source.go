@@ -159,12 +159,17 @@ func (rt *Router) fetchRepoComposeMeta(ctx context.Context, name string, gs stor
 	if rt.gitSourceFetch == nil {
 		return none, order, http.StatusNotImplemented, "git deploys are not configured on this control plane"
 	}
-	token, scope, err := rt.resolveGitSourceDeployCredential(ctx, name)
-	if err != nil {
-		rt.logger.Error("api: compose git source: resolve deploy token failed", slog.String("error", err.Error()), slog.String("name", name))
-		return none, order, http.StatusInternalServerError, "internal error"
+	fetchCtx, token := sourcecache.WithOffline(ctx), ""
+	// A pushed commit is already on this server, so the connected host's credential stays out of it.
+	if gs.RepoURL != gitPushMirrorURL(name) {
+		deployToken, scope, err := rt.resolveGitSourceDeployCredential(ctx, name)
+		if err != nil {
+			rt.logger.Error("api: compose git source: resolve deploy token failed", slog.String("error", err.Error()), slog.String("name", name))
+			return none, order, http.StatusInternalServerError, "internal error"
+		}
+		fetchCtx, token = sourcecache.WithScope(ctx, scope), deployToken
 	}
-	dir, cleanup, err := rt.gitSourceFetch(withCommitSigningApp(sourcecache.WithScope(ctx, scope), name), gs.RepoURL, ref, token)
+	dir, cleanup, err := rt.gitSourceFetch(withCommitSigningApp(fetchCtx, name), gs.RepoURL, ref, token)
 	if err != nil {
 		rt.logger.Error("api: compose git source: fetch failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("ref", ref))
 		if errors.Is(err, errGitCommitNotFound) {

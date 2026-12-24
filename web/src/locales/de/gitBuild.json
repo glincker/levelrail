@@ -188,7 +188,7 @@
   "push": {
     "title": "Mit Git-Push deployen",
     "description": "Beta. Pushen Sie einen Branch an ein Remote auf diesem Server, dann wird genau dieser Commit gebaut und deployt. Clone und Fetch werden nicht unterstützt.",
-    "off": "Der Git-Push-Deploy ist aus. Er ist eine Beta-Funktion und standardmäßig aus.",
+    "off": "Der Git-Push-Deploy ist aus. Schalten Sie ihn ein, um Code direkt auf diesen Server zu pushen.",
     "turnOn": "In den Beta-Funktionen einschalten",
     "notEnabled": "Für diese App nicht aktiviert. Die Aktivierung erstellt ein Push-Token, das einmal angezeigt wird.",
     "enable": "Git-Push aktivieren",
@@ -217,7 +217,9 @@
     "revoking": "Wird ausgeschaltet",
     "revokeTitle": "Git-Push für diese App ausschalten?",
     "revokeBody": "Das Push-Token funktioniert sofort nicht mehr. Deploys aus anderen Quellen sind nicht betroffen.",
-    "revoked": "Git-Push ausgeschaltet."
+    "revoked": "Git-Push ausgeschaltet.",
+    "composePath": "Ein Push baut und deployt jeden Dienst aus {{path}} in genau diesem Commit.",
+    "composeDetected": "Ein Push baut und deployt jeden Dienst der Compose-Datei im Hauptverzeichnis des Repositorys."
   },
   "ciGate": {
     "title": "Vor dem Deploy auf CI warten",

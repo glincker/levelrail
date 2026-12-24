@@ -2,7 +2,14 @@
 // /rollback-targets (internal/api/deploy_gate.go).
 
 export type GatePhase =
-  'readiness' | 'stability' | 'cutover' | 'drain' | 'watch' | 'rollback' | 'pin'
+  | 'readiness'
+  | 'stability'
+  | 'cutover'
+  | 'drain'
+  | 'watch'
+  | 'rollback'
+  | 'pin'
+  | 'smoke'
 
 export type GateEventStatus =
   'started' | 'passed' | 'failed' | 'info' | 'stopped'

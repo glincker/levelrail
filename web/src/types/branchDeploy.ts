@@ -24,7 +24,9 @@ export interface BranchDatabase {
 }
 
 export interface BranchDeploy {
+  // The git branch, or the preview's name when source is 'local'.
   branch: string
+  source?: 'local'
   slug: string
   deploy_app_id: string
   url?: string

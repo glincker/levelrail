@@ -34,7 +34,11 @@
     "delete": "Eliminar",
     "deleteLabel": "Eliminar el despliegue de {{branch}}",
     "loadError": "No se pudieron cargar los despliegues de ramas.",
-    "database": "Base de datos"
+    "database": "Base de datos",
+    "local": "Desde un ordenador",
+    "expiresLocal": "Se elimina si no se vuelve a enviar:",
+    "localHint": "Previsualiza una carpeta sin hacer push. Ejecuta esto en el proyecto:",
+    "localCopy": "Copiar el comando de vista previa"
   },
   "status": {
     "deploying": "Desplegando",
@@ -50,6 +54,7 @@
     "success": "Despliegue de rama eliminado.",
     "error": "No se pudo eliminar el despliegue de la rama.",
     "consequenceDatabase": "Se eliminan su propia base de datos y todos sus datos.",
-    "databasesUnknown": "No se pudieron leer sus bases de datos. Las bases de datos creadas para esta rama también se eliminan."
+    "databasesUnknown": "No se pudieron leer sus bases de datos. Las bases de datos creadas para esta rama también se eliminan.",
+    "descriptionLocal": "Su URL deja de funcionar. Envía la carpeta de nuevo para recuperarla."
   }
 }

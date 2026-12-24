@@ -6,7 +6,11 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { AddDomainWizard } from './AddDomainWizard'
-import { classifyDomain, normalizeDomainInput } from '../../lib/domainWizard'
+import {
+  classifyDomain,
+  normalizeDomainInput,
+  suggestDomains,
+} from '../../lib/domainWizard'
 import attachEn from '../../locales/en/domainAttach.json'
 import domainsEn from '../../locales/en/domains.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
@@ -61,6 +65,20 @@ describe('domain wizard helpers', () => {
     expect(classifyDomain('nope')).toBe('invalid')
     expect(classifyDomain('')).toBe('empty')
   })
+
+  it('suggests free names on domains already in use here', () => {
+    const claimed = new Map([
+      ['example.com', 'site'],
+      ['www.example.com', 'site'],
+      ['web.other.org', 'web'],
+      ['other.org', 'site'],
+    ])
+    expect(suggestDomains('web', 'apps.test.dev', claimed)).toEqual([
+      'web.apps.test.dev',
+      'web.example.com',
+    ])
+    expect(suggestDomains('', 'apps.test.dev', claimed)).toEqual([])
+  })
 })
 
 describe('AddDomainWizard', () => {
@@ -82,6 +100,16 @@ describe('AddDomainWizard', () => {
     await user.type(box, 'taken.com')
     await user.tab()
     expect(screen.getByText(/app other already uses/)).toBeInTheDocument()
+  })
+
+  it('fills the field from a suggestion and says what will happen', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await user.click(screen.getByRole('button', { name: 'web.taken.com' }))
+    expect(screen.getByRole('textbox', { name: 'Your domain' })).toHaveValue(
+      'web.taken.com',
+    )
+    expect(screen.getByText(/web\.taken\.com will open web/)).toBeVisible()
   })
 
   it('adds the domain, moves to step 2 and survives a reload', async () => {

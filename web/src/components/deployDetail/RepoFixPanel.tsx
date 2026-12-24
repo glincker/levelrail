@@ -11,6 +11,21 @@ const REASON_KEY: Partial<Record<string, string>> = {
   file_has_secret: 'repoFix.hasSecret',
 }
 
+// GitLab calls it a merge request, so its page says so too.
+const PULL_REQUEST = {
+  intro: 'repoFix.intro',
+  open: 'repoFix.open',
+  target: 'repoFix.target',
+  opened: 'repoFix.opened',
+} as const
+const MERGE_REQUEST = {
+  intro: 'repoFix.mergeRequest.intro',
+  open: 'repoFix.mergeRequest.open',
+  target: 'repoFix.mergeRequest.target',
+  opened: 'repoFix.mergeRequest.opened',
+} as const
+type RequestCopy = typeof PULL_REQUEST | typeof MERGE_REQUEST
+
 const LINE_CLASS: Partial<Record<string, string>> = {
   '+': 'bg-success/10 text-foreground',
   '-': 'bg-destructive/10 text-foreground',
@@ -31,6 +46,7 @@ export function RepoFixPanel({
   if (!data) return null
   const reasonKey = REASON_KEY[data.reason ?? '']
   if (data.fixes.length === 0 && !reasonKey) return null
+  const copy = data.provider === 'gitlab' ? MERGE_REQUEST : PULL_REQUEST
 
   return (
     <section
@@ -43,7 +59,7 @@ export function RepoFixPanel({
       <p className="text-muted-foreground">
         {data.fixes.length === 0 && reasonKey
           ? t(reasonKey)
-          : t('repoFix.intro', { repo: data.repo ?? '' })}
+          : t(copy.intro, { repo: data.repo ?? '' })}
       </p>
       {data.fixes.map((fix) => (
         <FixRow
@@ -52,6 +68,7 @@ export function RepoFixPanel({
           deployId={deployId}
           base={data.base ?? ''}
           fix={fix}
+          copy={copy}
         />
       ))}
     </section>
@@ -63,11 +80,13 @@ function FixRow({
   deployId,
   base,
   fix,
+  copy,
 }: {
   appName: string
   deployId: string
   base: string
   fix: RepoFix
+  copy: RequestCopy
 }) {
   const { t } = useDeployDetailT()
   const open = useOpenRepoFix(appName, deployId)
@@ -98,7 +117,7 @@ function FixRow({
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-foreground underline underline-offset-2"
           >
-            {t('repoFix.opened', { number: pr.number })}
+            {t(copy.opened, { number: pr.number })}
             <ExternalLinkGlassIcon className="size-4" aria-hidden="true" />
           </a>
         ) : null}
@@ -118,10 +137,10 @@ function FixRow({
               open.mutate(fix)
             }}
           >
-            {open.isPending ? t('repoFix.opening') : t('repoFix.open')}
+            {open.isPending ? t('repoFix.opening') : t(copy.open)}
           </Button>
           <span className="text-xs text-muted-foreground">
-            {t('repoFix.target', { base: base || t('repoFix.defaultBranch') })}
+            {t(copy.target, { base: base || t('repoFix.defaultBranch') })}
           </span>
         </div>
       )}

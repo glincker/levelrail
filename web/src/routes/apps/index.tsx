@@ -468,11 +468,6 @@ function AppListPage() {
     >
       {totalApps > 0 ? (
         <div className="space-y-3">
-          <AppsStatusChips
-            counts={counts}
-            active={status}
-            onChange={setStatus}
-          />
           {counts && counts.failing > 0 && status !== 'failing' ? (
             <Suspense fallback={null}>
               <FailingAppsCallout
@@ -484,7 +479,12 @@ function AppListPage() {
             </Suspense>
           ) : null}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="min-w-0 flex-1 basis-56">
+            <AppsStatusChips
+              counts={counts}
+              active={status}
+              onChange={setStatus}
+            />
+            <div className="min-w-0 flex-1 basis-72">
               <AppsFilterBar
                 filters={filters}
                 environments={environments}

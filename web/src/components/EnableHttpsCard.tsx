@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -116,7 +117,7 @@ function EnableForm({
           onChange={(e) => setEmail(e.target.value)}
           required
         />
-        <p className="text-xs text-muted-foreground">{t('card.emailHelp')}</p>
+        <BriefText text={t('card.emailHelp')} className="text-xs" />
       </div>
       <div className="flex items-start gap-2">
         <Checkbox
@@ -126,9 +127,7 @@ function EnableForm({
         />
         <div className="space-y-0.5">
           <Label htmlFor="enable-https-staging">{t('card.stagingLabel')}</Label>
-          <p className="text-xs text-muted-foreground">
-            {t('card.stagingHelp')}
-          </p>
+          <BriefText text={t('card.stagingHelp')} className="text-xs" />
         </div>
       </div>
       {error ? <p className="text-xs text-destructive">{error}</p> : null}

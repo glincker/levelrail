@@ -84,12 +84,8 @@ function DeploymentsRoute() {
   }
   return (
     <DeploymentsPage
-      tabs={
-        <>
-          <DeploymentsSectionTabs />
-          <DeploymentsViewSwitch previews={false} />
-        </>
-      }
+      tabs={<DeploymentsSectionTabs />}
+      viewSwitch={<DeploymentsViewSwitch previews={false} />}
       metrics={
         <DeliveryMetricsCard
           window={search.dw ?? DEFAULT_DELIVERY_WINDOW}

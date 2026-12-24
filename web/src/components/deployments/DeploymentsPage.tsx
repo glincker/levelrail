@@ -95,6 +95,8 @@ export interface DeploymentsPageProps {
   onOpenDetails?: (d: Deployment) => void
   /** Section tab strip shown under the page hero. */
   tabs?: ReactNode
+  /** Deploys or previews, shown on the summary row. */
+  viewSwitch?: ReactNode
   /** Delivery metrics, kept behind the summary disclosure. */
   metrics?: ReactNode
 }
@@ -118,6 +120,7 @@ export function DeploymentsPage({
   onViewApproval,
   onOpenDetails,
   tabs,
+  viewSwitch,
   metrics,
 }: DeploymentsPageProps) {
   const { t } = useTranslation('deploys')
@@ -372,6 +375,7 @@ export function DeploymentsPage({
       <div ref={topRef} className="hidden" />
       {!isEmpty && (
         <DeploymentsSummary
+          lead={loading ? null : viewSwitch}
           metrics={metrics}
           summary={summary.data}
           loading={summary.isPending}
@@ -437,115 +441,120 @@ export function DeploymentsPage({
         />
       )}
 
-      <div aria-live="polite" className="min-h-0">
-        {stream.pending.length > 0 && (
-          <div className="sticky top-2 z-10 flex justify-center pb-2">
-            <Button size="sm" onClick={showNew}>
-              <ArrowUpGlassIcon size="1.4em" aria-hidden="true" />
-              {t('page.newCount', { count: stream.pending.length })}
-            </Button>
+      {/* One box, so the empty live region adds no page gap above the list. */}
+      <div>
+        <div aria-live="polite" className="min-h-0">
+          {stream.pending.length > 0 && (
+            <div className="sticky top-2 z-10 flex justify-center pb-2">
+              <Button size="sm" onClick={showNew}>
+                <ArrowUpGlassIcon size="1.4em" aria-hidden="true" />
+                {t('page.newCount', { count: stream.pending.length })}
+              </Button>
+            </div>
+          )}
+        </div>
+        {listQuery.isPending ? (
+          <DeploymentsSkeleton />
+        ) : listQuery.isError && all.length === 0 ? (
+          <div role="alert">
+            <EmptyState
+              icon={
+                <CircleAlertGlassIcon
+                  className="text-tone-danger"
+                  size="1.4em"
+                />
+              }
+              title={t('page.loadFailed')}
+              description={listQuery.error.message}
+              action={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    void listQuery.refetch()
+                  }}
+                >
+                  {t('page.retry')}
+                </Button>
+              }
+            />
+          </div>
+        ) : rows.length === 0 && !listQuery.hasNextPage ? (
+          filtered ? (
+            <EmptyState
+              icon={<RocketGlassIcon size="1.4em" />}
+              title={t('page.noMatch')}
+              description={t('page.noMatchHint')}
+              action={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setFilters(EMPTY_FILTERS)
+                  }}
+                >
+                  {t('page.clearFilters')}
+                </Button>
+              }
+            />
+          ) : (
+            <>
+              <EmptyState
+                icon={<RocketGlassIcon size="1.4em" />}
+                title={t('page.emptyTitle')}
+                description={t('page.emptyDescription')}
+                action={
+                  state === 'empty' ? undefined : (
+                    <Button
+                      size="sm"
+                      render={<Link to="/apps/new" />}
+                      nativeButton={false}
+                    >
+                      {t('page.emptyAction')}
+                    </Button>
+                  )
+                }
+              />
+              {state === 'empty' ? (
+                <p className="text-center text-xs text-muted-foreground">
+                  {t('page.emptyBuildsHint')}{' '}
+                  <Link
+                    to="/nodes"
+                    search={{ builds: 1 }}
+                    className="underline hover:text-foreground"
+                  >
+                    {t('page.emptyBuildsLink')}
+                  </Link>
+                </p>
+              ) : null}
+            </>
+          )
+        ) : (
+          <div>
+            <DeploymentList
+              rows={visible}
+              now={now}
+              openId={openId}
+              focusId={focusId}
+              onOpen={(id) => {
+                setFocusId(id)
+                openDetails(id)
+              }}
+              scrollRef={scrollRef}
+            />
+            <LoadMore
+              hasNext={
+                visible.length < rows.length || Boolean(listQuery.hasNextPage)
+              }
+              fetching={listQuery.isFetchingNextPage}
+              failed={listQuery.isFetchNextPageError}
+              // A virtualized list has a fixed height, so auto load would run away.
+              auto={visible.length < VIRTUALIZE_AFTER}
+              onLoad={showMore}
+            />
           </div>
         )}
       </div>
-
-      {listQuery.isPending ? (
-        <DeploymentsSkeleton />
-      ) : listQuery.isError && all.length === 0 ? (
-        <div role="alert">
-          <EmptyState
-            icon={
-              <CircleAlertGlassIcon className="text-tone-danger" size="1.4em" />
-            }
-            title={t('page.loadFailed')}
-            description={listQuery.error.message}
-            action={
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  void listQuery.refetch()
-                }}
-              >
-                {t('page.retry')}
-              </Button>
-            }
-          />
-        </div>
-      ) : rows.length === 0 && !listQuery.hasNextPage ? (
-        filtered ? (
-          <EmptyState
-            icon={<RocketGlassIcon size="1.4em" />}
-            title={t('page.noMatch')}
-            description={t('page.noMatchHint')}
-            action={
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setFilters(EMPTY_FILTERS)
-                }}
-              >
-                {t('page.clearFilters')}
-              </Button>
-            }
-          />
-        ) : (
-          <>
-            <EmptyState
-              icon={<RocketGlassIcon size="1.4em" />}
-              title={t('page.emptyTitle')}
-              description={t('page.emptyDescription')}
-              action={
-                state === 'empty' ? undefined : (
-                  <Button
-                    size="sm"
-                    render={<Link to="/apps/new" />}
-                    nativeButton={false}
-                  >
-                    {t('page.emptyAction')}
-                  </Button>
-                )
-              }
-            />
-            {state === 'empty' ? (
-              <p className="text-center text-xs text-muted-foreground">
-                {t('page.emptyBuildsHint')}{' '}
-                <Link
-                  to="/nodes"
-                  search={{ builds: 1 }}
-                  className="underline hover:text-foreground"
-                >
-                  {t('page.emptyBuildsLink')}
-                </Link>
-              </p>
-            ) : null}
-          </>
-        )
-      ) : (
-        <div>
-          <DeploymentList
-            rows={visible}
-            now={now}
-            openId={openId}
-            focusId={focusId}
-            onOpen={(id) => {
-              setFocusId(id)
-              openDetails(id)
-            }}
-            scrollRef={scrollRef}
-          />
-          <LoadMore
-            hasNext={
-              visible.length < rows.length || Boolean(listQuery.hasNextPage)
-            }
-            fetching={listQuery.isFetchingNextPage}
-            failed={listQuery.isFetchNextPageError}
-            // A virtualized list has a fixed height, so auto load would run away.
-            auto={visible.length < VIRTUALIZE_AFTER}
-            onLoad={showMore}
-          />
-        </div>
-      )}
 
       <Suspense fallback={null}>
         {openId ? (

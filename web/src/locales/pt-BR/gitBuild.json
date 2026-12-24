@@ -188,7 +188,7 @@
   "push": {
     "title": "Deploy com git push",
     "description": "Beta. Faça push de uma branch para um remoto neste servidor e ele faz o build e o deploy exatamente daquele commit. Clone e fetch não são suportados.",
-    "off": "O deploy por Git push está desativado. É um recurso beta e vem desativado por padrão.",
+    "off": "O deploy por Git push está desativado. Ative-o para enviar código direto para este servidor.",
     "turnOn": "Ativar em Recursos beta",
     "notEnabled": "Não ativado para este app. Ativá-lo cria um token de push, exibido uma vez.",
     "enable": "Ativar git push",
@@ -217,7 +217,9 @@
     "revoking": "Desativando",
     "revokeTitle": "Desativar o git push para este app?",
     "revokeBody": "O token de push para de funcionar imediatamente. Deploys de outras origens não são afetados.",
-    "revoked": "Git push desativado."
+    "revoked": "Git push desativado.",
+    "composePath": "Um push faz o build e o deploy de todos os serviços de {{path}} naquele commit.",
+    "composeDetected": "Um push faz o build e o deploy de todos os serviços do arquivo compose na raiz do repositório."
   },
   "ciGate": {
     "title": "Aguardar o CI antes de fazer deploy",

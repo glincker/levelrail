@@ -57,7 +57,7 @@ vi.mock('../../queries/sleepSchedules', () => ({
   }),
 }))
 
-async function openSection() {
+function renderSection() {
   render(
     <AllI18n>
       <QueryClientProvider client={new QueryClient()}>
@@ -65,29 +65,16 @@ async function openSection() {
       </QueryClientProvider>
     </AllI18n>,
   )
-  const details = screen.getByText('Sleep schedules').closest('details')
-  if (!details) throw new Error('no details')
-  details.open = true
-  fireEvent(details, new Event('toggle'))
-  await screen.findByText(/current permissions/)
 }
 
 describe('SleepSchedulesSection', () => {
   it('states the rules and creates a schedule from the weekends preset', async () => {
-    render(
-      <AllI18n>
-        <QueryClientProvider client={new QueryClient()}>
-          <SleepSchedulesSection />
-        </QueryClientProvider>
-      </AllI18n>,
-    )
-    const summary = screen.getByText('Sleep schedules')
-    const details = summary.closest('details')
-    if (!details) throw new Error('no details')
-    details.open = true
-    fireEvent(details, new Event('toggle'))
-    await screen.findByText(/current permissions/)
-    expect(screen.getByText(/stopped by hand/)).toBeTruthy()
+    renderSection()
+    // The empty state is one row: no form until it is asked for.
+    expect(screen.queryByRole('radio')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Sleep schedules' }))
+    expect(await screen.findByText(/stopped by hand/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Create a schedule' }))
     fireEvent.click(await screen.findByRole('radio', { name: /Weekends off/ }))
     fireEvent.click(screen.getByRole('button', { name: 'All idle apps' }))
     fireEvent.click(screen.getByRole('button', { name: 'Create schedule' }))
@@ -113,7 +100,7 @@ describe('SleepSchedulesSection', () => {
 
     it('edits with a PATCH of only the changed fields', async () => {
       rows.list = [row]
-      await openSection()
+      renderSection()
       fireEvent.click(
         screen.getByRole('button', { name: 'Edit schedule Nights' }),
       )
@@ -131,14 +118,12 @@ describe('SleepSchedulesSection', () => {
 
     it('renames a preset-named schedule when its preset changes', async () => {
       rows.list = [{ ...row, sleep_cron: '0 20 * * *' }]
-      await openSection()
+      renderSection()
       fireEvent.click(
         screen.getByRole('button', { name: 'Edit schedule Nights' }),
       )
       fireEvent.click(
-        await screen
-          .findAllByRole('radio', { name: /Weekends off/ })
-          .then((r) => r[r.length - 1] as HTMLElement),
+        await screen.findByRole('radio', { name: /Weekends off/ }),
       )
       fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
       await waitFor(() => expect(update).toHaveBeenCalled())
@@ -147,9 +132,9 @@ describe('SleepSchedulesSection', () => {
       })
     })
 
-    it('pauses a schedule and shows the run now result once', async () => {
+    it('pauses a schedule and shows the run now result once', () => {
       rows.list = [{ ...row, last_result: 'slept 1 app' }]
-      await openSection()
+      renderSection()
       fireEvent.click(
         screen.getByRole('button', { name: 'Pause schedule Nights' }),
       )

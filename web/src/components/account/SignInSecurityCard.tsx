@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { GlassTile, type GlassTileTone } from '@/components/ui/glass-tile'
+import { GlassTile } from '@/components/ui/glass-tile'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { PasswordRow } from '../ChangePasswordCard'
@@ -29,14 +29,6 @@ import {
   type Protection,
 } from './useSignInStrength'
 
-const PANEL: Record<GlassTileTone, string> = {
-  accent: 'from-tone-accent-soft',
-  success: 'from-tone-success-soft',
-  warning: 'from-tone-warning-soft',
-  danger: 'from-tone-danger-soft',
-  muted: 'from-muted',
-}
-
 /** Keeps one element per row, so turning a protection on never remounts its open dialog. */
 function ProtectionSlot({
   id,
@@ -54,7 +46,7 @@ function ProtectionSlot({
       className={cn(
         'py-3',
         active &&
-          'my-1 rounded-lg bg-state-selected px-3 ring-1 ring-state-selected-border [&_[data-slot=security-actions]>button]:border-transparent [&_[data-slot=security-actions]>button]:bg-(--glinr-accent-solid) [&_[data-slot=security-actions]>button:hover]:bg-(--glinr-accent-solid-hover) [&_[data-slot=security-actions]>button]:text-(--glinr-accent-ink)',
+          'my-1 rounded-lg bg-foreground/5 px-3 [&_[data-slot=security-actions]>button]:border-transparent [&_[data-slot=security-actions]>button]:bg-(--glinr-accent-solid) [&_[data-slot=security-actions]>button:hover]:bg-(--glinr-accent-solid-hover) [&_[data-slot=security-actions]>button]:text-(--glinr-accent-ink)',
       )}
     >
       {active ? (
@@ -78,12 +70,7 @@ export function SignInSecurityCard() {
   return (
     <Card id="sign-in-security" className="scroll-mt-24">
       <CardHeader>
-        <div
-          className={cn(
-            'flex items-center gap-4 rounded-element bg-linear-to-r to-transparent p-3',
-            PANEL[tone],
-          )}
-        >
+        <div className="flex items-center gap-3">
           <GlassTile tone={tone} size="lg">
             <ShieldCheckGlassIcon />
           </GlassTile>

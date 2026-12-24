@@ -245,5 +245,53 @@
     "title_other": "{{count}} applications en échec",
     "show": "Voir les échecs",
     "title_many": "{{count}} applications en échec"
+  },
+  "sizes": {
+    "label": "Taille",
+    "small": "Petite",
+    "medium": "Moyenne",
+    "large": "Grande",
+    "detected": "Détectée",
+    "none": "Sans limite",
+    "noneHint": "Utilise ce qui est libre",
+    "memory": "{{memory}} Mo",
+    "spec": "{{memory}} Mo, {{cpus}} CPU",
+    "more": "Swap et affinité CPU",
+    "summary": {
+      "both": "Chaque conteneur peut utiliser jusqu'à {{memory}} Mo de mémoire et {{cpus}} CPU.",
+      "memoryOnly": "Chaque conteneur peut utiliser jusqu'à {{memory}} Mo de mémoire. Le CPU n'est pas limité.",
+      "cpuOnly": "Chaque conteneur peut utiliser jusqu'à {{cpus}} CPU. La mémoire n'est pas limitée.",
+      "none": "Aucune limite. Un conteneur très sollicité peut utiliser toutes les ressources de ce serveur.",
+      "incomplete": "Choisissez une taille ou saisissez une valeur ci-dessous."
+    }
+  },
+  "healthQuick": {
+    "label": "Configuration rapide",
+    "web": {
+      "title": "Détecter un chemin web",
+      "hint": "Essaie les chemins habituels sur l'application en cours"
+    },
+    "port": {
+      "title": "Port ouvert",
+      "hint": "Pour toute application qui écoute sur son port"
+    },
+    "off": {
+      "title": "Désactivé",
+      "hint": "Aucune vérification"
+    },
+    "detecting": "Essai des chemins habituels, cela prend quelques secondes.",
+    "failed": "Impossible de détecter un chemin : {{message}}",
+    "several": "Plusieurs chemins ont répondu. Choisissez-en un :",
+    "nothing": "Aucun chemin habituel n'a répondu. Utilisez la vérification du port ou indiquez un chemin ci-dessous.",
+    "check": {
+      "port": "le port",
+      "missing": "un chemin à définir"
+    },
+    "summary": {
+      "readyOn": "Disponibilité : {{check}}. Une nouvelle version ne reçoit du trafic qu'après réussite.",
+      "readyOff": "Une nouvelle version reçoit du trafic sans vérification de disponibilité.",
+      "liveOn": "Vivacité : {{check}}. Un conteneur en échec répété est redémarré.",
+      "liveOff": "Un conteneur bloqué n'est pas redémarré."
+    }
   }
 }

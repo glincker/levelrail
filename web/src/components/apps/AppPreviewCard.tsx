@@ -44,7 +44,7 @@ function PreviewPlaceholder({
   return (
     <div
       data-testid="card-preview-placeholder"
-      className="flex size-full items-center justify-center gap-2 bg-gradient-to-br from-muted/60 to-muted/20 px-3 text-center"
+      className="flex size-full items-center justify-center gap-2 px-3 text-center"
     >
       <AppLogo image={app.image} />
       <span className="text-xs text-muted-foreground">{label}</span>
@@ -104,7 +104,7 @@ function WebThumb({
       ref={ref}
       className={cn(
         'relative w-full overflow-hidden border-b border-border bg-muted/40',
-        slim ? 'h-12' : 'aspect-[16/7]',
+        slim ? 'h-10' : 'aspect-[16/7]',
       )}
     >
       {showImage ? (

@@ -216,6 +216,11 @@
       "save": "Guardar rango",
       "saved": "Rango de versiones guardado.",
       "invalid": "Rango no válido. Usa formas como 1.x, ^1.2.3, ~1.2.3 o >=1.2.0 <2.0.0."
+    },
+    "summary": {
+      "off": "Desactivado. La imagen actual sigue hasta que despliegues.",
+      "anytime": "Vuelve a desplegar en cuanto cambia la etiqueta.",
+      "window": "Solo despliega en la ventana {{cron}}, abierta {{minutes}} minutos."
     }
   },
   "canary": {
@@ -265,7 +270,12 @@
     "refLabel": "Rama, etiqueta o commit",
     "buildAndStart": "Compilar e iniciar canary",
     "runningCommit": "El canary {{ref}} ({{commit}}) recibe el {{weight}}% de las solicitudes.",
-    "building": "Compilando {{ref}}. Recibirá el {{weight}}% de las solicitudes cuando se ejecute; hasta entonces todo el tráfico sigue en la versión actual."
+    "building": "Compilando {{ref}}. Recibirá el {{weight}}% de las solicitudes cuando se ejecute; hasta entonces todo el tráfico sigue en la versión actual.",
+    "quickLabel": "Despliegues recomendados",
+    "quickShare": "Prueba {{weight}}%",
+    "quickStaged": "Por etapas {{stages}}",
+    "summaryShare": "Envía el {{weight}}% de las solicitudes a la nueva versión. Tú la promocionas.",
+    "summaryStaged": "Avanza por {{stages}}% y revierte si suben los errores o la latencia."
   },
   "templateUpgrade": {
     "badge": "Hay una actualización del template",
@@ -571,7 +581,14 @@
       "copied": "URL copiada.",
       "copyFailed": "No se pudo copiar al portapapeles.",
       "allowSaved": "Lista de permitidos guardada."
-    }
+    },
+    "suggestLabel": "Nombres sugeridos",
+    "suggest": {
+      "cms": "publicar-cms",
+      "cron": "cron-nocturno"
+    },
+    "summaryAny": "La nueva URL compila {{branch}}. Quien la tenga puede llamarla.",
+    "summaryLimited": "La nueva URL compila {{branch}}. Solo {{cidrs}} puede llamarla."
   },
   "banner": {
     "title": "Despliegues",
@@ -1184,5 +1201,45 @@
     "approvalLink": "Aprobar o rechazar",
     "freeze": "Se ejecuta solo cuando termina la ventana de congelación. Para descartarlo, cancélalo en el menú de la fila.",
     "freezeLink": "Revisar ventanas de congelación"
+  },
+  "probeForm": {
+    "currently": "Actualmente: {{probe}}, cada {{interval}}",
+    "notConfigured": "Actualmente: sin configurar",
+    "tcpSummary": "conexión TCP al puerto del servicio",
+    "httpSummary": "{{scheme}} {{path}}, espera {{status}}",
+    "execToggle": "Ejecutar un comando en lugar de HTTP",
+    "execToggleHelp": "El código de salida 0 en el contenedor significa correcto.",
+    "tcpToggle": "Comprobar una conexión TCP en lugar de HTTP",
+    "tcpToggleHelp": "Correcto cuando se abre una conexión al puerto del servicio.",
+    "command": "Comando",
+    "commandHelp": "Se ejecuta con /bin/sh -c dentro del contenedor.",
+    "healthPath": "Ruta de estado",
+    "presetGroup": "Ruta predefinida de {{title}}",
+    "customPath": "Ruta personalizada",
+    "noCheck": "Sin comprobación",
+    "presetHelp": "Un valor predefinido también rellena intervalo, tiempo de espera y umbral de fallos.",
+    "path": "Ruta",
+    "probeOff": "La sonda no está configurada.",
+    "advanced": "Avanzado",
+    "https": "HTTPS",
+    "skipTls": "Omitir la verificación TLS",
+    "skipTlsHelp": "Para un certificado autofirmado dentro del contenedor.",
+    "followRedirects": "Seguir redirecciones",
+    "followRedirectsHelp": "Desactivado, la propia respuesta 3xx se compara con el estado esperado.",
+    "expectedStatus": "Estado esperado",
+    "expectedStatusHelp": "Códigos o rangos, p. ej. 200-399 o 200,204.",
+    "hostHeader": "Cabecera Host",
+    "interval": "Intervalo (segundos)",
+    "timeout": "Tiempo de espera (segundos)",
+    "failures": "Umbral de fallos"
+  },
+  "probeDetect": {
+    "run": "Autodetectar",
+    "running": "Detectando...",
+    "probing": "Comprobando el contenedor en ejecución, tarda unos segundos.",
+    "failed": "La autodetección falló.",
+    "found": "Se encontró una comprobación válida en <code>{{path}}</code>.",
+    "useIt": "Usarlo",
+    "use": "Usar"
   }
 }

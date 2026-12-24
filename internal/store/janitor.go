@@ -197,6 +197,7 @@ var attemptDependents = []struct{ table, column string }{
 	{"secret_scan_runs", "attempt_id"},
 	{"deploy_urls", "attempt_id"},
 	{"deploy_gate_events", "deploy_attempt_id"},
+	{"deploy_smoke_runs", "deploy_attempt_id"},
 	{"deploy_exit_captures", "attempt_id"},
 	{"deploy_trace_steps", "attempt_id"},
 	{"deploy_timelines", "attempt_id"},

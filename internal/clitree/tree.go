@@ -175,6 +175,7 @@ var Tree = map[string]*Node{
 		"build-limits":            {Subs: map[string]*Node{"show": nil, "set": nil, "reset": nil}},
 		"cancel-superseded":       {Subs: map[string]*Node{"enable": nil, "disable": nil, "status": nil}},
 		"watch":                   {Subs: map[string]*Node{"get": nil, "set": nil, "stop": nil}},
+		"smoke":                   {Subs: map[string]*Node{"get": nil, "set": nil, "off": nil, "run": nil, "result": nil}},
 		"deploy-safety":           {Subs: map[string]*Node{"show": nil, "set": nil, "targets": nil}},
 		"promote":                 nil,
 		"network":                 nil,

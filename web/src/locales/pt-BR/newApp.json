@@ -612,10 +612,12 @@
       "directory": "Diretório",
       "buildType": "Tipo de build",
       "deploy": "Fazer deploy",
-      "deploying": "Fazendo deploy..."
+      "deploying": "Fazendo deploy...",
+      "size": "Memória"
     },
     "pushOn": "Faz deploy a cada push.",
-    "pushOff": "Os pushes não farão deploy."
+    "pushOff": "Os pushes não farão deploy.",
+    "memoryNote": "Até {{memory}} MB de memória."
   },
   "deployOptions": {
     "title": "Opções de deploy",

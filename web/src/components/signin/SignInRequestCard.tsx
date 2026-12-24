@@ -281,9 +281,9 @@ export function SignInRequestCard({
     <header className="flex items-center gap-2.5">
       <span
         aria-hidden="true"
-        className="grid size-8 shrink-0 place-items-center rounded-lg bg-linear-to-b from-tone-warning-soft to-tone-warning-soft/60 text-tone-warning shadow-sm ring-1 ring-inset ring-tone-warning-border"
+        className="grid size-7 shrink-0 place-items-center"
       >
-        <ShieldCheckGlassIcon className="size-5 text-tone-success" />
+        <ShieldCheckGlassIcon className="size-6 text-tone-warning" />
       </span>
       <div className="min-w-0">
         <h3 className="text-sm leading-tight font-semibold">

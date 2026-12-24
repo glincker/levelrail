@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
+  ComputerGlassIcon,
   ExternalLinkGlassIcon,
   GitBranchGlassIcon,
   LoaderGlassIcon,
@@ -12,6 +13,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmAction } from '@/components/ui/confirm-action'
+import { CopyButton } from '@/components/ui/copy-button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import {
@@ -39,6 +41,8 @@ import type {
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SHORT_SHA_LENGTH = 8
+
+const LOCAL_PREVIEW_COMMAND = 'levelrail-cli deploy --preview'
 
 const STATUS_ICON: Record<BranchDeployStatus, UiIcon> = {
   deploying: LoaderGlassIcon,
@@ -76,11 +80,13 @@ function BranchDeployRow({
   deleting: boolean
 }) {
   const { t } = useTranslation('branchDeploys')
+  const local = deploy.source === 'local'
+  const SourceIcon = local ? ComputerGlassIcon : GitBranchGlassIcon
   return (
     <li className="flex flex-wrap items-start justify-between gap-3 py-3">
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <GitBranchGlassIcon
+          <SourceIcon
             className="size-5 text-muted-foreground"
             aria-hidden="true"
           />
@@ -96,8 +102,10 @@ function BranchDeployRow({
           />
         </div>
         <p className="truncate text-xs text-muted-foreground">
-          <span className="font-mono">
-            {deploy.head_sha.slice(0, SHORT_SHA_LENGTH)}
+          <span className={local ? undefined : 'font-mono'}>
+            {local
+              ? `${t('list.local')}.`
+              : deploy.head_sha.slice(0, SHORT_SHA_LENGTH)}
           </span>
           {deploy.head_message ? ` ${deploy.head_message}` : ''}
         </p>
@@ -129,7 +137,8 @@ function BranchDeployRow({
         ))}
         {deploy.expires_at ? (
           <p className="text-xs text-muted-foreground">
-            {t('list.expires')} <RelativeTime at={deploy.expires_at} live />
+            {local ? t('list.expiresLocal') : t('list.expires')}{' '}
+            <RelativeTime at={deploy.expires_at} live />
           </p>
         ) : null}
       </div>
@@ -148,7 +157,11 @@ function BranchDeployRow({
         ) : null}
         <ConfirmAction
           title={t('deleteDialog.title', { branch: deploy.branch })}
-          description={t('deleteDialog.description')}
+          description={
+            local
+              ? t('deleteDialog.descriptionLocal')
+              : t('deleteDialog.description')
+          }
           consequences={[
             t('deleteDialog.consequence'),
             ...(deploy.databases?.length
@@ -377,6 +390,18 @@ export function BranchDeploysCard({ appName }: { appName: string }) {
               ))}
             </ul>
           )}
+          {query.data ? (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <span>{t('list.localHint')}</span>
+              <code className="rounded bg-muted px-1.5 py-0.5 font-mono">
+                {`${LOCAL_PREVIEW_COMMAND} --app ${appName}`}
+              </code>
+              <CopyButton
+                value={`${LOCAL_PREVIEW_COMMAND} --app ${appName}`}
+                aria-label={t('list.localCopy')}
+              />
+            </div>
+          ) : null}
         </div>
       </CardContent>
     </Card>

@@ -15,14 +15,14 @@ import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export function AppLogo({ image, icon }: { image: string; icon?: string }) {
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+    <span className="flex size-7 shrink-0 items-center justify-center text-muted-foreground">
       {icon && isBrandIconName(icon) ? (
-        <BrandIcon name={icon} className="size-4" />
+        <BrandIcon name={icon} className="size-5" />
       ) : (
         <TemplateLogo
           id={logoIdForImage(image) ?? ''}
-          className="size-4"
-          fallback={<PackageGlassIcon className="size-5" aria-hidden="true" />}
+          className="size-5"
+          fallback={<PackageGlassIcon className="size-6" aria-hidden="true" />}
         />
       )}
     </span>

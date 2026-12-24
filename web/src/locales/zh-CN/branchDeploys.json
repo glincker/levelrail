@@ -34,7 +34,11 @@
     "delete": "删除",
     "deleteLabel": "删除 {{branch}} 部署",
     "loadError": "无法加载分支部署。",
-    "database": "数据库"
+    "database": "数据库",
+    "local": "来自电脑",
+    "expiresLocal": "若未再次发送则移除：",
+    "localHint": "无需推送即可预览文件夹。在项目中运行：",
+    "localCopy": "复制预览命令"
   },
   "status": {
     "deploying": "部署中",
@@ -50,6 +54,7 @@
     "success": "分支部署已删除。",
     "error": "无法删除分支部署。",
     "consequenceDatabase": "它自己的数据库及其中所有数据都将被删除。",
-    "databasesUnknown": "无法读取其数据库。为该分支创建的数据库也会一并删除。"
+    "databasesUnknown": "无法读取其数据库。为该分支创建的数据库也会一并删除。",
+    "descriptionLocal": "其 URL 将失效。再次发送该文件夹即可恢复。"
   }
 }

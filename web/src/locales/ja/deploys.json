@@ -216,6 +216,11 @@
       "save": "範囲を保存",
       "saved": "バージョン範囲を保存しました。",
       "invalid": "無効な範囲です。1.x、^1.2.3、~1.2.3、>=1.2.0 <2.0.0 の形式を使用してください。"
+    },
+    "summary": {
+      "off": "オフ。デプロイするまで現在のイメージのままです。",
+      "anytime": "タグが更新されるとすぐ再デプロイします。",
+      "window": "ウィンドウ {{cron}}（{{minutes}} 分間）でのみ再デプロイします。"
     }
   },
   "canary": {
@@ -265,7 +270,12 @@
     "refLabel": "ブランチ、タグ、またはコミット",
     "buildAndStart": "ビルドしてカナリアを開始",
     "runningCommit": "カナリア {{ref}} ({{commit}}) がリクエストの {{weight}}% を受信しています。",
-    "building": "{{ref}} をビルド中です。起動後にリクエストの {{weight}}% を受信します。それまではすべてのトラフィックが現在のリリースに送られます。"
+    "building": "{{ref}} をビルド中です。起動後にリクエストの {{weight}}% を受信します。それまではすべてのトラフィックが現在のリリースに送られます。",
+    "quickLabel": "おすすめの展開方法",
+    "quickShare": "{{weight}}% テスト",
+    "quickStaged": "段階的 {{stages}}",
+    "summaryShare": "リクエストの {{weight}}% を新リリースに送ります。昇格は手動です。",
+    "summaryStaged": "{{stages}}% と段階的に進め、エラーや遅延が増えると戻します。"
   },
   "templateUpgrade": {
     "badge": "テンプレートの更新があります",
@@ -565,7 +575,14 @@
       "copied": "URLをコピーしました。",
       "copyFailed": "クリップボードにコピーできませんでした。",
       "allowSaved": "許可リストを保存しました。"
-    }
+    },
+    "suggestLabel": "名前の候補",
+    "suggest": {
+      "cms": "cms-publish",
+      "cron": "nightly-cron"
+    },
+    "summaryAny": "新しい URL は {{branch}} をビルドします。URL を知る人は誰でも呼び出せます。",
+    "summaryLimited": "新しい URL は {{branch}} をビルドします。呼び出せるのは {{cidrs}} のみです。"
   },
   "banner": {
     "title": "デプロイメント",
@@ -1130,5 +1147,45 @@
     "approvalLink": "承認または却下",
     "freeze": "フリーズ期間が終わると自動で実行されます。取りやめる場合は行のメニューからキャンセルしてください。",
     "freezeLink": "フリーズ期間を確認"
+  },
+  "probeForm": {
+    "currently": "現在: {{probe}}、{{interval}}ごと",
+    "notConfigured": "現在: 未設定",
+    "tcpSummary": "サービスポートへの TCP 接続",
+    "httpSummary": "{{scheme}} {{path}}、期待値 {{status}}",
+    "execToggle": "HTTP の代わりにコマンドを実行",
+    "execToggleHelp": "コンテナ内で終了コード 0 なら正常です。",
+    "tcpToggle": "HTTP の代わりに TCP 接続を確認",
+    "tcpToggleHelp": "サービスポートへの接続が開けば正常です。",
+    "command": "コマンド",
+    "commandHelp": "コンテナ内で /bin/sh -c により実行されます。",
+    "healthPath": "ヘルスチェックのパス",
+    "presetGroup": "{{title}} のパスプリセット",
+    "customPath": "任意のパス",
+    "noCheck": "チェックなし",
+    "presetHelp": "プリセットは間隔、タイムアウト、失敗しきい値も入力します。",
+    "path": "パス",
+    "probeOff": "プローブは未設定です。",
+    "advanced": "詳細設定",
+    "https": "HTTPS",
+    "skipTls": "TLS 検証をスキップ",
+    "skipTlsHelp": "コンテナ内の自己署名証明書向けです。",
+    "followRedirects": "リダイレクトを追跡",
+    "followRedirectsHelp": "オフの場合、3xx 応答そのものを期待ステータスと照合します。",
+    "expectedStatus": "期待するステータス",
+    "expectedStatusHelp": "コードまたは範囲。例: 200-399、200,204",
+    "hostHeader": "Host ヘッダー",
+    "interval": "間隔（秒）",
+    "timeout": "タイムアウト（秒）",
+    "failures": "失敗しきい値"
+  },
+  "probeDetect": {
+    "run": "自動検出",
+    "running": "検出中...",
+    "probing": "実行中のコンテナを確認しています。数秒かかります。",
+    "failed": "自動検出に失敗しました。",
+    "found": "<code>{{path}}</code> で有効なヘルスチェックが見つかりました。",
+    "useIt": "これを使う",
+    "use": "使う"
   }
 }

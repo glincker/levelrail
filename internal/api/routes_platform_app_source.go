@@ -130,6 +130,8 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	// Branch deploys: a stable per-branch deployment (branch_deploys.go), separate from per pull request previews.
 	mux.HandleFunc("GET /api/v1/apps/{name}/branch-deploys", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListBranchDeploys))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/branch-deploys", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetBranchDeploySettings))
+	// Creates a preview of an uploaded folder, with the limits and lifetime of a branch deploy.
+	mux.HandleFunc("POST /api/v1/apps/{name}/branch-deploys/local", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCreateLocalPreview))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/branch-deploys/{slug}", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDeleteBranchDeploy))
 
 	// Preview environment TTL sweep (preview_environments_sweep.go): the

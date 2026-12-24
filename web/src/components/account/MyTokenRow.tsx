@@ -10,6 +10,7 @@ import {
 import { ActionMenu } from '@/components/kit'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { GlassTile } from '@/components/ui/glass-tile'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { RelativeTime } from '../kit/RelativeTime'
 import { RevokeTokenDialog } from '../RevokeTokenDialog'
@@ -38,12 +39,9 @@ export function MyTokenRow({
   const platform = isPlatformToken(token)
   return (
     <li className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-      <span
-        aria-hidden="true"
-        className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
-      >
-        <KeyGlassIcon className="size-5" />
-      </span>
+      <GlassTile>
+        <KeyGlassIcon />
+      </GlassTile>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1.5">
         <div className="min-w-0 flex-1 basis-56 space-y-0.5">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">

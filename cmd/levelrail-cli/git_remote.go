@@ -54,6 +54,8 @@ func gitUsage(prog string) string {
 
   %[1]s git file get|put, git commit, git pr open   write to a connected repository through a branch and pull request ("%[1]s git file -h")
 
+A compose app works the same way: a push builds and deploys every service of its compose file.
+
 Run "%[1]s git remote <subcommand> -h" for a subcommand's own flags.
 `, prog)
 }

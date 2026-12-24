@@ -5,6 +5,7 @@ import {
   CircleXGlassIcon,
   CountdownGlassIcon,
   EyeGlassIcon,
+  ListChecksGlassIcon,
   LogOutGlassIcon,
   PinGlassIcon,
   RotateCcwGlassIcon,
@@ -40,6 +41,7 @@ const PHASE_ICON: Record<GatePhase, ReactNode> = {
   drain: <LogOutGlassIcon size="1.4em" aria-hidden="true" />,
   watch: <EyeGlassIcon size="1.4em" aria-hidden="true" />,
   rollback: <RotateCcwGlassIcon size="1.4em" aria-hidden="true" />,
+  smoke: <ListChecksGlassIcon size="1.4em" aria-hidden="true" />,
   pin: <PinGlassIcon size="1.4em" aria-hidden="true" />,
 }
 

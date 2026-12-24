@@ -19,8 +19,14 @@
     "defaultBranch": "the default branch",
     "opened": "Pull request #{{number}} is open",
     "diffLabel": "Change to {{path}}",
-    "noConnection": "A code change could fix this build, but this app has no GitHub connection that can open a pull request.",
-    "hasSecret": "A code change could fix this build, but the file looks like it contains a credential, so it is not shown. Remove the credential first."
+    "noConnection": "A code change could fix this build, but this app has no git connection that can open a pull request.",
+    "hasSecret": "A code change could fix this build, but the file looks like it contains a credential, so it is not shown. Remove the credential first.",
+    "mergeRequest": {
+      "intro": "This change to {{repo}} addresses the cause. Nothing is written until you open the merge request, and it is never merged for you.",
+      "open": "Open merge request",
+      "target": "Opens a merge request into {{base}}.",
+      "opened": "Merge request #{{number}} is open"
+    }
   },
   "repair": {
     "title": "Fix-it repair",

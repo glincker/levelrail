@@ -194,7 +194,7 @@ func TestRepoFixSharedCredentialNeedsWriteSensitive(t *testing.T) {
 		if err := db.SetGitSourceConnection(ctx, src.ServiceName, src.ConnectionID); err != nil {
 			t.Fatal(err)
 		}
-		cred, _, err := rt.repoFixCredential(bearerRequest(http.MethodPost, "/", "", token), src, defaultGitHubInstance, repo, write)
+		cred, _, err := rt.repoFixCredential(bearerRequest(http.MethodPost, "/", "", token), src, repoFixTarget{instance: defaultGitHubInstance, repo: repo}, write)
 		return cred, err
 	}
 

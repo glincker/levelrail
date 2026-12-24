@@ -29,6 +29,7 @@ var appNameSettings = []struct{ table, column, extra string }{
 	{"canary_policies", "service_name", ""},
 	{"database_seed_grants", "app_name", ""},
 	{"deploy_safety_settings", "service_name", ""},
+	{"deploy_smoke_settings", "service_name", ""},
 	{"environment_bindings", "app", ""},
 	{"function_capture", "service_name", ""},
 	{"function_settings", "service_name", ""},

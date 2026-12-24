@@ -126,6 +126,15 @@ func TestStabilityGate_PassesAfterWindowAndConsecutiveChecks(t *testing.T) {
 			t.Errorf("no %s/%s gate event recorded: %+v", want[0], want[1], rec.events)
 		}
 	}
+	serving, err := rt.InspectByName(context.Background(), target)
+	if err != nil || serving == nil {
+		t.Fatalf("inspect %s = %+v, %v", target, serving, err)
+	}
+	for _, e := range rec.events {
+		if e.Phase == deploysafety.PhaseCutover && (serving.ID == "" || e.ContainerID != serving.ID) {
+			t.Errorf("cutover container id = %q, want %q", e.ContainerID, serving.ID)
+		}
+	}
 }
 
 func TestStabilityGate_FailuresKeepOldReleaseServing(t *testing.T) {

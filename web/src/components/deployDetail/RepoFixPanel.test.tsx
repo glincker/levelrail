@@ -64,3 +64,24 @@ it('writes nothing until asked, then sends the reviewed digest', async () => {
     JSON.stringify({ deploy_id: 'dep_1', code: 'node_version', digest: 'd1' }),
   )
 })
+
+it('names a merge request on GitLab', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ ...preview, provider: 'gitlab' })),
+      ),
+    ),
+  )
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <DeployDetailI18n>
+        <RepoFixPanel appName="web" deployId="dep_1" />
+      </DeployDetailI18n>
+    </QueryClientProvider>,
+  )
+  expect(
+    await screen.findByRole('button', { name: 'Open merge request' }),
+  ).toBeInTheDocument()
+})

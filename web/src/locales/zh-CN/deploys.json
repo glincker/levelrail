@@ -216,6 +216,11 @@
       "save": "保存范围",
       "saved": "版本范围已保存。",
       "invalid": "范围无效。请使用 1.x、^1.2.3、~1.2.3 或 >=1.2.0 <2.0.0 这类形式。"
+    },
+    "summary": {
+      "off": "已关闭。部署前保持当前镜像。",
+      "anytime": "标签一变化即重新部署。",
+      "window": "仅在时间窗 {{cron}}（持续 {{minutes}} 分钟）内重新部署。"
     }
   },
   "canary": {
@@ -265,7 +270,12 @@
     "refLabel": "分支、标签或提交",
     "buildAndStart": "构建并启动金丝雀",
     "runningCommit": "金丝雀 {{ref}}（{{commit}}）正在接收 {{weight}}% 的请求。",
-    "building": "正在构建 {{ref}}。运行后它将接收 {{weight}}% 的请求，在此之前所有流量仍留在当前版本。"
+    "building": "正在构建 {{ref}}。运行后它将接收 {{weight}}% 的请求，在此之前所有流量仍留在当前版本。",
+    "quickLabel": "推荐的发布方式",
+    "quickShare": "{{weight}}% 试验",
+    "quickStaged": "分阶段 {{stages}}",
+    "summaryShare": "将 {{weight}}% 的请求发给新版本，由你决定晋升。",
+    "summaryStaged": "按 {{stages}}% 逐步推进，错误或延迟上升时回滚。"
   },
   "templateUpgrade": {
     "badge": "有可用的模板更新",
@@ -565,7 +575,14 @@
       "copied": "URL 已复制。",
       "copyFailed": "无法复制到剪贴板。",
       "allowSaved": "允许列表已保存。"
-    }
+    },
+    "suggestLabel": "建议名称",
+    "suggest": {
+      "cms": "cms-publish",
+      "cron": "nightly-cron"
+    },
+    "summaryAny": "新 URL 会构建 {{branch}}，持有者均可调用。",
+    "summaryLimited": "新 URL 会构建 {{branch}}，仅 {{cidrs}} 可调用。"
   },
   "banner": {
     "title": "部署",
@@ -1169,5 +1186,45 @@
     "approvalLink": "批准或拒绝",
     "freeze": "冻结时段结束后会自动执行。如需放弃，请在行菜单中取消。",
     "freezeLink": "查看冻结时段"
+  },
+  "probeForm": {
+    "currently": "当前：{{probe}}，每 {{interval}}",
+    "notConfigured": "当前：未配置",
+    "tcpSummary": "TCP 连接到服务端口",
+    "httpSummary": "{{scheme}} {{path}}，期望 {{status}}",
+    "execToggle": "运行命令而非 HTTP",
+    "execToggleHelp": "容器内退出码为 0 表示健康。",
+    "tcpToggle": "检查 TCP 连接而非 HTTP",
+    "tcpToggleHelp": "能连接到服务端口即为健康。",
+    "command": "命令",
+    "commandHelp": "在容器内通过 /bin/sh -c 运行。",
+    "healthPath": "健康检查路径",
+    "presetGroup": "{{title}} 路径预设",
+    "customPath": "自定义路径",
+    "noCheck": "不做健康检查",
+    "presetHelp": "预设还会填入间隔、超时和失败阈值。",
+    "path": "路径",
+    "probeOff": "未配置探针。",
+    "advanced": "高级",
+    "https": "HTTPS",
+    "skipTls": "跳过 TLS 验证",
+    "skipTlsHelp": "用于容器内的自签名证书。",
+    "followRedirects": "跟随重定向",
+    "followRedirectsHelp": "关闭时直接用 3xx 响应与期望状态比较。",
+    "expectedStatus": "期望状态",
+    "expectedStatusHelp": "状态码或范围，例如 200-399 或 200,204。",
+    "hostHeader": "Host 请求头",
+    "interval": "间隔（秒）",
+    "timeout": "超时（秒）",
+    "failures": "失败阈值"
+  },
+  "probeDetect": {
+    "run": "自动检测",
+    "running": "检测中...",
+    "probing": "正在探测运行中的容器，需要几秒钟。",
+    "failed": "自动检测失败。",
+    "found": "在 <code>{{path}}</code> 找到可用的健康检查。",
+    "useIt": "使用它",
+    "use": "使用"
   }
 }

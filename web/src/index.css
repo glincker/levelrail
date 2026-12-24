@@ -1102,3 +1102,23 @@ body {
     max-width: calc(100% - 2rem);
   }
 }
+
+/* Icons answer the pointer: only the icon grows, never the row or card around it. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(a[href], button, [role='menuitem'], [role='tab'], summary) svg,
+  [data-slot='glass-tile'] svg {
+    transition: scale 160ms ease-out;
+  }
+  :where(
+      a[href],
+      button:not(:disabled),
+      [role='menuitem'],
+      [role='tab'],
+      summary
+    ):hover
+    svg,
+  :where([data-slot='card'], li):hover > * [data-slot='glass-tile'] svg,
+  [data-slot='glass-tile']:hover svg {
+    scale: 1.12;
+  }
+}

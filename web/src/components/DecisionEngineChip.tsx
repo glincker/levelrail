@@ -32,7 +32,7 @@ export function DecisionEngineChip() {
   return (
     <>
       <span
-        className="inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs"
+        className="inline-flex items-center gap-1.5 rounded-md bg-foreground/5 px-2 py-1 text-xs"
         title={t('decisionEngine.protocol', {
           version: `${data.protocol_version}.${data.protocol_minor ?? 0}`,
         })}

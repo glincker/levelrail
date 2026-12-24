@@ -198,6 +198,7 @@ export default function SleepScheduleEditor({
           setName(null)
           setApps([])
           setDatabases([])
+          onDone?.()
         },
       },
     )
@@ -294,7 +295,7 @@ export default function SleepScheduleEditor({
           >
             {t(editing ? 'form.save' : 'form.create')}
           </Button>
-          {editing ? (
+          {onDone ? (
             <Button type="button" size="sm" variant="ghost" onClick={onDone}>
               {t('form.cancel')}
             </Button>

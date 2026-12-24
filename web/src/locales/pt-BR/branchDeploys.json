@@ -34,7 +34,11 @@
     "delete": "Excluir",
     "deleteLabel": "Excluir o deploy de {{branch}}",
     "loadError": "Não foi possível carregar os deploys de branch.",
-    "database": "Banco de dados"
+    "database": "Banco de dados",
+    "local": "De um computador",
+    "expiresLocal": "Removido se não for enviado de novo:",
+    "localHint": "Visualize uma pasta sem fazer push. Execute isto no projeto:",
+    "localCopy": "Copiar o comando de prévia"
   },
   "status": {
     "deploying": "Fazendo deploy",
@@ -50,6 +54,7 @@
     "success": "Deploy de branch excluído.",
     "error": "Não foi possível excluir o deploy de branch.",
     "consequenceDatabase": "O banco de dados próprio e todos os seus dados são excluídos.",
-    "databasesUnknown": "Não foi possível ler os bancos de dados. Os bancos criados para esta branch também serão excluídos."
+    "databasesUnknown": "Não foi possível ler os bancos de dados. Os bancos criados para esta branch também serão excluídos.",
+    "descriptionLocal": "A URL dele deixa de funcionar. Envie a pasta de novo para trazê-lo de volta."
   }
 }

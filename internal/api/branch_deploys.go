@@ -96,6 +96,9 @@ func (rt *Router) handleBranchDeployPush(ctx context.Context, appName string, gs
 		return 0, "", false
 	}
 	branch := strings.TrimPrefix(ev.Ref, branchRefPrefix)
+	if isLocalPreviewBranch(branch) {
+		return http.StatusOK, "ignored: not a branch name\n", true
+	}
 	if ev.Deleted {
 		status, message = rt.teardownBranchDeployForDelete(ctx, appName, gs, branch)
 		return status, message, true
@@ -134,6 +137,9 @@ func (rt *Router) teardownBranchDeployForDelete(ctx context.Context, appName str
 		rt.logger.Error("api: branch deploy: load for delete failed", slog.String("error", err.Error()), slog.String("app_name", appName))
 		return http.StatusInternalServerError, "internal error\n"
 	}
+	if isLocalPreviewBranch(row.Branch) {
+		return http.StatusOK, fmt.Sprintf("ignored: no branch deploy for deleted branch %q\n", branch)
+	}
 	status, msg := rt.teardownBranchDeploy(ctx, *row)
 	if status < http.StatusBadRequest {
 		rt.deactivateForgeDeployments(ctx, appName, gs, branchDeployScope(slug))
@@ -164,6 +170,10 @@ func (rt *Router) beginBranchDeploy(ctx context.Context, appName, branch, slug s
 	row, err := rt.branchDeploys.GetBranchDeployBySlug(ctx, appName, slug)
 	switch {
 	case err == nil:
+		// The slug is shared, so neither kind may take over the other's app and database.
+		if isLocalPreviewBranch(row.Branch) != isLocalPreviewBranch(branch) {
+			return nil, http.StatusConflict, fmt.Sprintf("refused: %q is already used by another preview of this app\n", slug)
+		}
 		window := rt.tunableDuration(ctx, runtimesettings.KeyDeployCoalesceWindow, envDeployCoalesceWindow, defaultDeployCoalesceWindow)
 		if branchDeployCoalesced(row, ev.After, time.Now().UTC(), window) {
 			return nil, http.StatusOK, fmt.Sprintf("ignored: %q is already deploying this commit\n", branch)
@@ -200,6 +210,15 @@ func (rt *Router) beginBranchDeploy(ctx context.Context, appName, branch, slug s
 		return nil, http.StatusInternalServerError, "internal error\n"
 	} else if taken {
 		return nil, http.StatusConflict, fmt.Sprintf("refused: branch app name %q is already an app\n", deployApp)
+	}
+	if isLocalPreviewBranch(branch) {
+		// The caller picks this name, so it must not reach an app that happens to have it.
+		if _, gerr := rt.apps.GetDesiredService(ctx, deployApp); gerr == nil {
+			return nil, http.StatusConflict, fmt.Sprintf("refused: %q is already an app\n", deployApp)
+		} else if !errors.Is(gerr, store.ErrServiceNotFound) {
+			rt.logger.Error("api: branch deploy: check service name failed", slog.String("error", gerr.Error()), slog.String("deploy_app", deployApp))
+			return nil, http.StatusInternalServerError, "internal error\n"
+		}
 	}
 	id, err := store.NewBranchDeployID()
 	if err != nil {
@@ -249,6 +268,21 @@ func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs stor
 	if row == nil {
 		return status, message
 	}
+	return rt.runBranchDeploy(ctx, appName, gs, row, choice, func(ctx context.Context) (string, func(), error) {
+		token, scope, err := rt.resolveGitSourceDeployCredential(ctx, appName)
+		if err != nil {
+			return "", nil, fmt.Errorf("resolve deploy token: %w", err)
+		}
+		return rt.gitSourceFetch(withCommitSigningApp(sourcecache.WithScope(ctx, scope), appName), gs.RepoURL, row.HeadSHA, token)
+	})
+}
+
+// branchSourceFetch puts the files of a branch deploy in a directory that cleanup removes.
+type branchSourceFetch func(ctx context.Context) (dir string, cleanup func(), err error)
+
+// runBranchDeploy builds and publishes row, which beginBranchDeploy marked deploying. The caller holds the branch lock.
+func (rt *Router) runBranchDeploy(ctx context.Context, appName string, gs store.GitSource, row *store.BranchDeploy, choice previewHostChoice, fetch branchSourceFetch) (int, string) {
+	branch, slug := row.Branch, row.Slug
 	if choice.Err != nil {
 		rt.failBranchDeploy(ctx, row, "no preview host could be assigned: "+choice.Err.Error())
 		return http.StatusInternalServerError, "deploy failed\n"
@@ -260,12 +294,7 @@ func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs stor
 			rt.logger.Warn("api: branch deploy: old host records left behind", slog.String("domain", row.Domain))
 		}
 	}
-	token, scope, err := rt.resolveGitSourceDeployCredential(ctx, appName)
-	if err != nil {
-		rt.failBranchDeploy(ctx, row, "resolve deploy token: "+err.Error())
-		return http.StatusInternalServerError, "deploy failed\n"
-	}
-	sourceDir, cleanup, err := rt.gitSourceFetch(withCommitSigningApp(sourcecache.WithScope(ctx, scope), appName), gs.RepoURL, ev.After, token)
+	sourceDir, cleanup, err := fetch(ctx)
 	if err != nil {
 		rt.logger.Error("api: branch deploy: fetch source failed", slog.String("error", err.Error()), slog.String("app_name", appName), slog.String("branch", branch))
 		rt.failBranchDeploy(ctx, row, "fetch source: "+err.Error())
@@ -283,6 +312,10 @@ func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs stor
 	}
 	// Always the branch setting: the shared strategy opts pull request previews into production, never branches.
 	policy.DatabaseStrategy = dbPlan.strategy
+	if isLocalPreviewBranch(branch) {
+		// The template names an image CI built, which has nothing to do with an uploaded folder.
+		policy.ImageTagTemplate = ""
+	}
 	vars := previewEnvVars{Branch: branch, Policy: policy}
 	var (
 		usedDomain     string
@@ -294,9 +327,9 @@ func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs stor
 			return "", false, err
 		}
 		if len(gs.Services) > 0 {
-			return rt.deployPreviewMulti(ctx, appName, row.DeployAppID, gs, sourceDir, ev.After, domain, vars)
+			return rt.deployPreviewMulti(ctx, appName, row.DeployAppID, gs, sourceDir, row.HeadSHA, domain, vars)
 		}
-		return rt.deployPreviewSingle(ctx, appName, row.DeployAppID, gs, sourceDir, ev.After, domain, vars)
+		return rt.deployPreviewSingle(ctx, appName, row.DeployAppID, gs, sourceDir, row.HeadSHA, domain, vars)
 	}
 	usedDomain, domainConflict, deployErr = runDeploy(wantDomain)
 	// A concurrent deploy can win the same label: pick again once, the winner now owns it.

@@ -37,6 +37,7 @@ var reasonCatalog = []ReasonInfo{
 	{ReasonWatchExited, ReasonKindWatch, "The live release exited after cutover.", "Read the app logs for the exit cause or roll back to the previous release."},
 	{ReasonWatchErrorRate, ReasonKindWatch, "The error rate of the live release crossed the post-deploy watch limit.", "Check the app logs and recent changes, fix forward or roll back."},
 	{ReasonWatchLatency, ReasonKindWatch, "Response time of the live release regressed past the post-deploy watch limit.", "Compare latency with the previous release, fix forward or roll back."},
+	{ReasonSmokeFailed, ReasonKindWatch, "A smoke check of the live release did not answer with the expected status after cutover.", "Open the deploy to see which path failed, read the app logs for that request, then fix forward or roll back."},
 	{ReasonWatchStopped, ReasonKindWatch, "An operator ended the post-deploy watch early.", "Nothing to fix. Redeploy or restart the watch if you still want the safety net."},
 	{ReasonAutoRolledBack, ReasonKindRollback, "The post-deploy watch tripped and the previous release was restored automatically.", "Find out why the new release tripped the watch before deploying it again."},
 	{ReasonNoRollbackTarget, ReasonKindRollback, "The watch tripped but there was no earlier healthy release to go back to.", "Fix the app and redeploy, or deploy a known good image by hand."},

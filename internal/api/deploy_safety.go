@@ -330,6 +330,9 @@ func (rt *Router) replayGitDeploy(ctx context.Context, attemptID, name string, r
 	if req.Branch != "" {
 		gs.Branch = req.Branch
 	}
+	if req.ComposePath != "" {
+		gs.ComposePath = req.ComposePath
+	}
 	if req, err = rt.openHeldBuildArgs(name, req); err != nil {
 		return err
 	}
@@ -440,7 +443,11 @@ func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 				}
 			}
 			// A compose replay applies inside the held attempt, so its outcome is the real one.
-			if gs, err := rt.gitSources.GetGitSource(ctx, a.ServiceName); err == nil && gs.ComposePath != "" {
+			live := rt.connectedComposePath(ctx, a.ServiceName)
+			if a.Status == store.DeployAttemptStatusAwaitingApproval && req.ComposePath == "" && live != "" {
+				return errors.New("the approval does not name a compose file, push again so the file can be approved")
+			}
+			if req.ComposePath != "" || live != "" {
 				ctx = withAdoptedAttempt(ctx, a.ID)
 			}
 			return rt.replayGitDeploy(ctx, a.ID, a.ServiceName, req)

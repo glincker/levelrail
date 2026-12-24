@@ -112,10 +112,6 @@ type giteaFileOp struct {
 // Commit writes the changes as one commit on req.Branch, creating the branch
 // from req.Base when it does not exist yet.
 func (g *Gitea) Commit(ctx context.Context, token string, req CommitRequest) (CommitResult, error) {
-	// This API forks from a branch name only, so a pinned commit cannot be honored.
-	if req.BaseSHA != "" {
-		return CommitResult{}, fmt.Errorf("%w: commit from a pinned sha", ErrUnsupported)
-	}
 	base := req.Base
 	if base == "" {
 		var err error
@@ -123,10 +119,49 @@ func (g *Gitea) Commit(ctx context.Context, token string, req CommitRequest) (Co
 			return CommitResult{}, err
 		}
 	}
+	if req.BaseSHA != "" {
+		return g.commitPinned(ctx, token, req, base)
+	}
 	exists, err := g.branchExists(ctx, token, req.Repo, req.Branch)
 	if err != nil {
 		return CommitResult{}, err
 	}
+	return g.writeFiles(ctx, token, req, base, exists)
+}
+
+// commitPinned creates the branch at the reviewed commit first, since the files call forks from a
+// branch name only. A branch this call made is removed again when nothing could be written to it.
+func (g *Gitea) commitPinned(ctx context.Context, token string, req CommitRequest, base string) (CommitResult, error) {
+	var made struct {
+		Commit struct {
+			ID string `json:"id"`
+		} `json:"commit"`
+	}
+	in := map[string]string{"new_branch_name": req.Branch, "old_ref_name": req.BaseSHA}
+	if err := g.do(ctx, token, http.MethodPost, repoPath(req.Repo)+"/branches", in, &made); err != nil {
+		return CommitResult{}, err
+	}
+	var err error
+	// An old server ignores old_ref_name and forks from the default branch.
+	if made.Commit.ID != req.BaseSHA {
+		err = fmt.Errorf("%w: this server ignored the commit the branch should start from", ErrUnsupported)
+	}
+	var out CommitResult
+	if err == nil {
+		out, err = g.writeFiles(ctx, token, req, base, true)
+	}
+	if err != nil {
+		drop := g.do(context.WithoutCancel(ctx), token, http.MethodDelete, repoPath(req.Repo)+"/branches/"+escapeFilePath(req.Branch), nil, nil)
+		if drop != nil {
+			err = errors.Join(err, fmt.Errorf("gitwriteback: remove unused branch %s: %w", req.Branch, drop))
+		}
+		return CommitResult{}, err
+	}
+	return out, nil
+}
+
+// writeFiles sends every change as one commit, on req.Branch when it exists, else on a new branch from base.
+func (g *Gitea) writeFiles(ctx context.Context, token string, req CommitRequest, base string, exists bool) (CommitResult, error) {
 	from := base
 	if exists {
 		from = req.Branch

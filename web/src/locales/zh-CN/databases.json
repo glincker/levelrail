@@ -917,9 +917,6 @@
     "pendingActionHint": "数据库创建后可用",
     "colLocation": "运行位置",
     "summary": "共 {{total}} 个数据库：此服务器 {{local}}，节点 {{node}}，托管在别处 {{hosted}}",
-    "viewGroup": "列表视图",
-    "viewTable": "表格",
-    "viewCards": "卡片",
     "connect": "连接",
     "explorer": "浏览器",
     "colData": "数据大小",
@@ -1222,7 +1219,7 @@
       "label": "更多",
       "caption": "其他引擎"
     },
-    "optionsToggle": "选项：版本、大小、备份、放置位置",
+    "optionsToggle": "选项：版本、备份、放置位置",
     "otherEngine": "其他引擎"
   },
   "provision": {

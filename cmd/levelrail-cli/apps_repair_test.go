@@ -42,3 +42,15 @@ func TestRunAppsRepair_RepoFixPreview(t *testing.T) {
 		t.Errorf("path = %q stdout = %q", gotPath, stdout)
 	}
 }
+
+func TestRunAppsRepair_RepoFixNamesMergeRequestOnGitLab(t *testing.T) {
+	srv := newListEchoServer(t, nil, map[string]any{
+		"provider": "gitlab", "pull_request": map[string]any{"number": 9, "url": "https://git.test/mr/9"},
+	})
+	t.Cleanup(srv.Close)
+
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "repair", "web", "--open-pr", "node_version", "--digest", "d1", "--deploy", "dep_1", "--api-url", srv.URL})
+	if !strings.Contains(stdout, "merge request #9 opened: https://git.test/mr/9") {
+		t.Errorf("stdout = %q", stdout)
+	}
+}

@@ -74,6 +74,7 @@ var agentDeployRoutes = []string{
 	"POST /api/v1/apps/{name}/rollout/abort",
 	"POST /api/v1/apps/{name}/scheduled-deploys",
 	"POST /api/v1/apps/{name}/builds",
+	"POST /api/v1/apps/{name}/branch-deploys/local",
 	"POST /api/v1/apps/{name}/builds/{id}/retry",
 	"POST /api/v1/apps/{name}/git-source/deploy",
 	"POST /api/v1/apps/{name}/webhook-deliveries/{id}/replay",

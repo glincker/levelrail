@@ -35,6 +35,7 @@ import {
 import { DatabaseSection } from './DatabaseSection'
 import type { ImportAnalysis } from '../../../queries/importAnalyze'
 import { DeployOptions } from './DeployOptions'
+import { AppMemoryCards } from '../../AppMemoryCards'
 import {
   DEFAULT_DEPLOY_OPTIONS,
   type DeployOptionsValue,
@@ -92,6 +93,8 @@ export function RepoSimpleForm({
   const [customClicked, setCustomClicked] = useState(false)
   const customOpen = customClicked || customDomain.trim() !== ''
   const [advanced, setAdvanced] = useState<SimpleFormValues['advanced']>({})
+  const detectedMiB = Math.max(1, Math.round(analysis.memory.bytes / 1_048_576))
+  const [memory, setMemory] = useState(String(detectedMiB))
   const [submitted, setSubmitted] = useState(false)
   const [databases, setDatabases] = useState<DatabaseEdit[] | null>(null)
   const [options, setOptions] = useState<DeployOptionsValue>(
@@ -141,7 +144,7 @@ export function RepoSimpleForm({
       name,
       env: allEnv,
       customDomain: customOpen ? customDomain : '',
-      advanced,
+      advanced: { ...advanced, memoryMb: num(memory) },
     })
     const merged = {
       ...edits,
@@ -153,7 +156,7 @@ export function RepoSimpleForm({
 
   const num = (v: string) => {
     const n = Number(v)
-    return v.trim() === '' || Number.isNaN(n) ? undefined : n
+    return v.trim() === '' || !(n > 0) ? undefined : n
   }
 
   return (
@@ -316,6 +319,17 @@ export function RepoSimpleForm({
         )}
       </Field>
 
+      <Field>
+        <FieldLabel>{t('import.form.size')}</FieldLabel>
+        <AppMemoryCards
+          value={num(memory) ?? detectedMiB}
+          detectedMiB={detectedMiB}
+          onChange={(next) => {
+            setMemory(String(next))
+          }}
+        />
+      </Field>
+
       <DeployOptions
         analysis={analysis}
         branch={branch}
@@ -336,7 +350,9 @@ export function RepoSimpleForm({
             <Input
               id="repo-adv-port"
               inputMode="numeric"
-              placeholder={String(analysis.port.value)}
+              defaultValue={
+                analysis.port.value > 0 ? String(analysis.port.value) : ''
+              }
               onChange={(e) => {
                 setAdvanced({ ...advanced, port: num(e.target.value) })
               }}
@@ -348,7 +364,7 @@ export function RepoSimpleForm({
             </FieldLabel>
             <Input
               id="repo-adv-health"
-              placeholder={analysis.health.value}
+              defaultValue={analysis.health.value}
               onChange={(e) => {
                 setAdvanced({
                   ...advanced,
@@ -364,11 +380,9 @@ export function RepoSimpleForm({
             <Input
               id="repo-adv-mem"
               inputMode="numeric"
-              placeholder={String(
-                Math.round(analysis.memory.bytes / 1_048_576),
-              )}
+              value={memory}
               onChange={(e) => {
-                setAdvanced({ ...advanced, memoryMb: num(e.target.value) })
+                setMemory(e.target.value)
               }}
             />
           </Field>
@@ -378,11 +392,12 @@ export function RepoSimpleForm({
             </FieldLabel>
             <Input
               id="repo-adv-dir"
-              placeholder={analysis.build.base_directory ?? '/'}
+              defaultValue={analysis.build.base_directory ?? ''}
+              placeholder="/"
               onChange={(e) => {
                 setAdvanced({
                   ...advanced,
-                  baseDirectory: e.target.value || undefined,
+                  baseDirectory: e.target.value.trim(),
                 })
               }}
             />
@@ -426,6 +441,7 @@ export function RepoSimpleForm({
       <div className="flex min-w-0 flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="min-w-0 text-sm text-muted-foreground" aria-live="polite">
           {t('import.summary', { builder, branch, target })}{' '}
+          {t('import.memoryNote', { memory: num(memory) ?? detectedMiB })}{' '}
           {deployOnPush ? t('import.pushOn') : t('import.pushOff')}
         </p>
         <Button type="submit" disabled={deploying} className="w-full sm:w-auto">

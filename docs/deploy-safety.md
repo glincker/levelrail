@@ -161,6 +161,62 @@ for an operator. With auto-rollback on, the previous release is held for the
 whole watch window, so the rollback target is still running if the watch
 trips.
 
+## Smoke checks
+
+A readiness probe asks one path before a release takes traffic. Smoke checks
+ask a list of paths after it did, for example the login page and one API call.
+They are off until you turn them on, and each app has its own list.
+
+```bash
+levelrail-cli apps smoke set web --check /health=200 --check /login --on-failure rollback
+levelrail-cli apps smoke run web        # ask the running app now
+levelrail-cli apps smoke result web     # what the newest deploy found
+levelrail-cli apps smoke off web        # stop checking, keep the paths
+```
+
+In the dashboard, open a deploy and use **Smoke checks** under **Roll out**.
+
+After the cutover every path is requested from the app's own container, once per
+`APP_DEPLOY_WATCH_INTERVAL`. The first round in which every path answers with
+its expected status passes the deploy. A check fails the deploy only after
+`APP_DEPLOY_SMOKE_ATTEMPTS` failed rounds in a row. Then:
+
+| On failure | What happens |
+| --- | --- |
+| `notify` (default) | The app's deploy notification channels get an alert. The release keeps serving |
+| `rollback` | The deploy is marked failed with reason `PostDeploySmokeFailed` and the previous release comes back, with the same rules as the post-deploy watch: never away from a release an operator rolled back to, and never twice in a row |
+
+`rollback` applies even when the watch mode is `off` or `notify`, because you
+chose it for these checks.
+
+- A path starts with `/` and belongs to this app. Full URLs are refused and
+  redirects are not followed, so a check never leaves the app.
+- The status is a code, a list or a range, such as `200`, `200,204` or
+  `200-399` (the default).
+- Requests go to the first container with its address as the host name. An app
+  that only answers its own domain may return `400`; allow the address or
+  expect that status.
+- An app that cannot be asked (its server is offline, the container was
+  replaced, no port) is recorded as `skipped`. That is never a rollback. With
+  `rollback` you get an alert, because the release was not checked.
+- Changes apply from the next deploy. Turning checks on does not judge the
+  release that is already live. Changing them, turning them off or stopping the
+  post-deploy watch ends the checks of the current release.
+- `apps smoke run` never rolls back. It exits `7` unless every path passed.
+- Everyone who can read the app can read the paths, so keep tokens out of them.
+
+| Env | Default | What it sets |
+| --- | --- | --- |
+| `APP_DEPLOY_SMOKE_ATTEMPTS` | `3` | failed rounds in a row before a check counts, per app up to `20` |
+| `APP_DEPLOY_SMOKE_TIMEOUT` | `5s` | how long one path may take, from `100ms` to `30s` |
+| `APP_DEPLOY_SMOKE_MAX_CHECKS` | `10` | paths one app may list |
+| `APP_DEPLOY_SMOKE_PARALLEL` | `8` | apps asked at the same time |
+
+The API is `GET` and `PUT /api/v1/apps/{name}/smoke-checks`,
+`POST /api/v1/apps/{name}/smoke-checks/run` and
+`GET /api/v1/apps/{name}/deploys/{deployId}/smoke`. Changing or running checks
+needs deploy permission.
+
 ## Gate timeline
 
 Each deploy records its gate as a timeline: readiness, stable window,

@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { Summary } from '@/components/ui/summary'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -191,9 +192,10 @@ export function ReleaseHistory() {
                   <Summary className="text-sm font-medium">
                     {t('history.olderSummary', { count: older.length })}
                   </Summary>
-                  <p className="pt-2 text-xs text-muted-foreground">
-                    {t('history.olderWhy')}
-                  </p>
+                  <BriefText
+                    text={t('history.olderWhy')}
+                    className="pt-2 text-xs"
+                  />
                   <ul className="divide-y">
                     {older.map((r) => (
                       <ReleaseRow

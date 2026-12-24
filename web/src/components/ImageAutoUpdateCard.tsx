@@ -106,7 +106,9 @@ export function ImageAutoUpdateCard({ appName }: { appName: string }) {
 
   function toggleWindow(next: boolean) {
     setWindowOn(next)
-    if (!next) {
+    if (next) {
+      if (!cron.trim()) setCron(WINDOW_PRESETS[0].cron)
+    } else {
       if (setting.data.window_cron) saveWindow(false)
       else setWindowError('')
     }
@@ -181,6 +183,18 @@ export function ImageAutoUpdateCard({ appName }: { appName: string }) {
             aria-label={t('imageAutoUpdate.switchAriaLabel')}
           />
         </div>
+        <p className="text-xs text-muted-foreground">
+          {!setting.data.enabled
+            ? t('imageAutoUpdate.summary.off')
+            : setting.data.window_cron
+              ? t('imageAutoUpdate.summary.window', {
+                  cron: setting.data.window_cron,
+                  minutes:
+                    setting.data.window_minutes || DEFAULT_WINDOW_MINUTES,
+                  interpolation: { escapeValue: false },
+                })
+              : t('imageAutoUpdate.summary.anytime')}
+        </p>
         {imageStatus.data?.source === 'registry' &&
         (imageStatus.data.update_available ||
           imageStatus.data.arch_mismatch) ? (

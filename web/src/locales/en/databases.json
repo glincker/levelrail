@@ -925,9 +925,6 @@
     "pendingActionHint": "Available once the database is created",
     "colLocation": "Where it runs",
     "summary": "{{total}} databases: {{local}} on this server, {{node}} on nodes, {{hosted}} hosted elsewhere",
-    "viewGroup": "List view",
-    "viewTable": "Table",
-    "viewCards": "Cards",
     "connect": "Connect",
     "explorer": "Explorer",
     "colData": "Data size",
@@ -1230,7 +1227,7 @@
       "label": "More",
       "caption": "Other engines"
     },
-    "optionsToggle": "Options: version, size, backups, placement",
+    "optionsToggle": "Options: version, backups, placement",
     "otherEngine": "Other engine"
   },
   "provision": {

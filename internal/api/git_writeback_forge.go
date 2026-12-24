@@ -105,19 +105,22 @@ func (rt *Router) connectForge(ctx context.Context, f writebackForge, repo gitwr
 		return gitWriteCredential{}, err
 	}
 	cred := gitWriteCredential{tok: token, via: "git_connection", forge: writebackForge{provider: f.provider, connection: conn.ID}}
-	base := strings.TrimRight(conn.InstanceURL, "/")
-	if f.provider == gitProviderGitLab {
-		client := gitprovider.NewGuardedClient()
+	cred.prov = rt.forgeProvider(f.provider, conn.InstanceURL)
+	return cred, nil
+}
+
+// forgeProvider talks to one GitLab, Gitea or Forgejo instance through its guarded client.
+func (rt *Router) forgeProvider(provider, instanceURL string) gitwriteback.Provider {
+	base := strings.TrimRight(instanceURL, "/")
+	client := gitprovider.NewGuardedClient()
+	if provider == gitProviderGitLab {
 		if c, ok := rt.gitlabAppClient.(*gitlabapp.Client); ok {
 			client = c.HTTP
 		}
-		cred.prov = &gitwriteback.GitLab{HTTP: client, API: base + "/api/v4"}
-		return cred, nil
+		return &gitwriteback.GitLab{HTTP: client, API: base + "/api/v4"}
 	}
-	client := gitprovider.NewGuardedClient()
 	if c, ok := rt.giteaAppClient.(*giteaapp.Client); ok {
 		client = c.HTTP
 	}
-	cred.prov = &gitwriteback.Gitea{HTTP: client, API: base + "/api/v1"}
-	return cred, nil
+	return &gitwriteback.Gitea{HTTP: client, API: base + "/api/v1"}
 }

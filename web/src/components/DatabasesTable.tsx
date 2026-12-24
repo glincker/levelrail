@@ -184,10 +184,12 @@ export function DatabasesTable({
   databases,
   selected,
   onSelect,
+  onSelectAll,
 }: {
   databases: readonly DatabaseListEntry[]
   selected?: readonly string[]
   onSelect?: (name: string, checked: boolean) => void
+  onSelectAll?: (checked: boolean) => void
 }) {
   const { t } = useTranslation('databases')
   const [shown, setShown] = useState(pageSize)
@@ -295,8 +297,11 @@ export function DatabasesTable({
     [t],
   )
   const visible = databases.slice(0, shown)
+  const selectedCount = databases.filter((db) =>
+    selected?.includes(db.name),
+  ).length
   return (
-    <DataTableCard title={t('list.cardTitle')}>
+    <DataTableCard title={t('list.cardTitle')} titleHidden>
       <ResponsiveTable
         flush
         rows={visible}
@@ -305,7 +310,18 @@ export function DatabasesTable({
         ariaLabel={t('list.tableLabel')}
         leading={{
           width: onSelect ? 'w-24 min-w-24' : 'w-16 min-w-16',
-          header: <span className="sr-only">{t('list.colEngine')}</span>,
+          header: onSelectAll ? (
+            <Checkbox
+              checked={selectedCount > 0 && selectedCount === databases.length}
+              indeterminate={
+                selectedCount > 0 && selectedCount < databases.length
+              }
+              aria-label={t('bulk.selectAll', { count: databases.length })}
+              onCheckedChange={onSelectAll}
+            />
+          ) : (
+            <span className="sr-only">{t('list.colEngine')}</span>
+          ),
           cell: (db) => (
             <span className="relative z-10 flex items-center gap-3">
               {onSelect ? (

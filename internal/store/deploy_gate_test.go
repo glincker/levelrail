@@ -60,9 +60,9 @@ func TestGateEvents_ResolveAttemptAndList(t *testing.T) {
 
 	for _, e := range []DeployGateEvent{
 		{ServiceName: "web", Image: "app:v2", Phase: "readiness", Status: "passed", At: now},
-		{ServiceName: "web", Image: "app:v2", Phase: "cutover", Status: "passed", At: now.Add(time.Second)},
+		{ServiceName: "web", Image: "app:v2", Phase: "cutover", Status: "passed", ContainerID: "c_new", At: now.Add(time.Second)},
 		{ServiceName: "web", Image: "app:unknown", Phase: "cutover", Status: "passed", At: now},
-		{DeployAttemptID: "dep_old", ServiceName: "web", Phase: "watch", Status: "passed", At: now},
+		{DeployAttemptID: "dep_old", ServiceName: "web", Phase: "watch", Status: "passed", ContainerID: "c_old", At: now},
 	} {
 		if err := db.RecordGateEvent(ctx, e); err != nil {
 			t.Fatal(err)
@@ -73,8 +73,12 @@ func TestGateEvents_ResolveAttemptAndList(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 2 || got[0].Phase != "readiness" || got[1].Phase != "cutover" {
+	if len(got) != 2 || got[0].Phase != "readiness" || got[1].Phase != "cutover" || got[1].ContainerID != "c_new" {
 		t.Fatalf("ListGateEvents(dep_new) = %+v, want readiness then cutover", got)
+	}
+
+	if old, err := db.ListGateEvents(ctx, "dep_old"); err != nil || len(old) != 1 || old[0].ContainerID != "c_old" {
+		t.Fatalf("ListGateEvents(dep_old) = %+v, %v, want the watch event with its container", old, err)
 	}
 
 	since, err := db.ListGateEventsSince(ctx, "cutover", "passed", now.Add(-time.Minute))

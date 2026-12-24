@@ -244,5 +244,53 @@
     "title_one": "{{count}} App ist fehlgeschlagen",
     "title_other": "{{count}} Apps sind fehlgeschlagen",
     "show": "Fehlerhafte anzeigen"
+  },
+  "sizes": {
+    "label": "Größe",
+    "small": "Klein",
+    "medium": "Mittel",
+    "large": "Groß",
+    "detected": "Erkannt",
+    "none": "Kein Limit",
+    "noneHint": "Nutzt, was frei ist",
+    "memory": "{{memory}} MB",
+    "spec": "{{memory}} MB, {{cpus}} CPU",
+    "more": "Swap und CPU-Bindung",
+    "summary": {
+      "both": "Jeder Container kann bis zu {{memory}} MB Arbeitsspeicher und {{cpus}} CPU nutzen.",
+      "memoryOnly": "Jeder Container kann bis zu {{memory}} MB Arbeitsspeicher nutzen. Die CPU ist nicht begrenzt.",
+      "cpuOnly": "Jeder Container kann bis zu {{cpus}} CPU nutzen. Der Arbeitsspeicher ist nicht begrenzt.",
+      "none": "Keine Limits. Ein ausgelasteter Container kann alles nutzen, was dieser Server hat.",
+      "incomplete": "Wähle eine Größe oder gib unten einen Wert ein."
+    }
+  },
+  "healthQuick": {
+    "label": "Schnelleinrichtung",
+    "web": {
+      "title": "Webpfad erkennen",
+      "hint": "Probiert die üblichen Pfade in der laufenden App"
+    },
+    "port": {
+      "title": "Port ist offen",
+      "hint": "Für jede App, die auf ihrem Port lauscht"
+    },
+    "off": {
+      "title": "Aus",
+      "hint": "Keine Prüfungen"
+    },
+    "detecting": "Die üblichen Pfade werden probiert, das dauert einige Sekunden.",
+    "failed": "Pfad konnte nicht erkannt werden: {{message}}",
+    "several": "Mehrere Pfade haben geantwortet. Wähle einen:",
+    "nothing": "Kein üblicher Pfad hat geantwortet. Nutze die Portprüfung oder gib unten einen eigenen Pfad an.",
+    "check": {
+      "port": "den Port",
+      "missing": "einen noch fehlenden Pfad"
+    },
+    "summary": {
+      "readyOn": "Bereitschaft: {{check}}. Eine neue Version erhält erst nach bestandener Prüfung Traffic.",
+      "readyOff": "Eine neue Version erhält Traffic ohne Bereitschaftsprüfung.",
+      "liveOn": "Lebenszeichen: {{check}}. Ein Container, der wiederholt fehlschlägt, wird neu gestartet.",
+      "liveOff": "Ein hängender Container wird nicht neu gestartet."
+    }
   }
 }

@@ -1,19 +1,27 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
 import { InfoTip } from '@/components/kit'
-import { CpuGlassIcon } from '@thesvg/ui-react'
+import { ChevronRightGlassIcon, CpuGlassIcon } from '@thesvg/ui-react'
 import type { AppDetail, ServiceResources } from '../types/appDetail'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useUpdateApp } from '../queries/apps'
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import { deployStatusQueryOptions } from '../queries/deploys'
+import { DEFAULT_APP_SIZE, type AppSize } from '../lib/appSizes'
 import { CpuWeightNotice } from './CpuWeightNotice'
+import { ResourceSizeCards } from './ResourceSizeCards'
 import { formatBytes, formatNanoCpus } from '../lib/format'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
 import {
   Field,
   FieldDescription,
@@ -184,15 +192,69 @@ function toResources(
 export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
   const { t } = useTranslation('common')
   const { t: tp } = useTranslation('appPages')
+  const { t: tr } = useTranslation('appRows')
   const updateApp = useUpdateApp(app.name, { inlineError: true })
   const notifyRestartRequired = useRestartRequiredToast()
   const { data: conditions } = useQuery(deployStatusQueryOptions(app.name))
-  const { control, register, handleSubmit, formState, reset } =
-    useForm<ResourcesFormValues>({
-      resolver: zodResolver(resourcesSchema),
-      values: toFieldValues(app.resources),
-      resetOptions: { keepDirtyValues: true },
+  const {
+    control,
+    register,
+    handleSubmit,
+    formState,
+    reset,
+    getValues,
+    setValue,
+  } = useForm<ResourcesFormValues>({
+    resolver: zodResolver(resourcesSchema),
+    values: toFieldValues(app.resources),
+    resetOptions: { keepDirtyValues: true },
+  })
+  const [memoryEnabled, memoryMib, cpuEnabled, cpuCores] = useWatch({
+    control,
+    name: ['memoryEnabled', 'memoryMib', 'cpuEnabled', 'cpuCores'],
+  })
+  const [moreOpen, setMoreOpen] = useState(
+    Boolean(app.resources?.swap_memory_bytes || app.resources?.cpuset_cpus),
+  )
+  // A hidden field must never hold the error that blocks the save.
+  const showMore =
+    moreOpen ||
+    Boolean(formState.errors.swapMib || formState.errors.cpusetValue)
+
+  const put = <K extends keyof ResourcesFormValues>(
+    key: K,
+    value: ResourcesFormValues[K],
+  ) => {
+    setValue(key, value as never, {
+      shouldDirty: true,
+      shouldValidate: formState.isSubmitted,
     })
+  }
+
+  function fillIfBlank(
+    key: 'memoryMib' | 'cpuCores' | 'swapMib' | 'cpusetValue',
+    suggestion: string,
+  ) {
+    if (getValues(key).trim() === '') put(key, suggestion)
+  }
+
+  function pickSize(size: AppSize | null) {
+    put('memoryEnabled', size !== null)
+    put('cpuEnabled', size !== null)
+    if (!size) {
+      // Swap is only valid together with a memory limit.
+      put('swapEnabled', false)
+      return
+    }
+    put('memoryMib', String(size.memoryMiB))
+    put('cpuCores', String(size.cpus))
+    if (
+      getValues('swapEnabled') &&
+      Number(getValues('swapMib')) < size.memoryMiB
+    ) {
+      put('swapMib', String(size.memoryMiB * 2))
+    }
+  }
 
   const unsavedGuard = useUnsavedGuard(formState.isDirty)
 
@@ -242,9 +304,13 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
           onSubmit={(e) => {
             void onSubmit(e)
           }}
-          className="space-y-6"
+          className="space-y-4"
         >
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <ResourceSizeCards
+            values={{ memoryEnabled, memoryMib, cpuEnabled, cpuCores }}
+            onPick={pickSize}
+          />
+          <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
             <div className="rounded-md border border-border p-3">
               <Field orientation="horizontal">
                 <Controller
@@ -254,7 +320,14 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                     <Switch
                       id="memory-enabled"
                       checked={field.value}
-                      onCheckedChange={field.onChange}
+                      onCheckedChange={(on) => {
+                        field.onChange(on)
+                        if (on)
+                          fillIfBlank(
+                            'memoryMib',
+                            String(DEFAULT_APP_SIZE.memoryMiB),
+                          )
+                      }}
                     />
                   )}
                 />
@@ -310,7 +383,11 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                     <Switch
                       id="cpu-enabled"
                       checked={field.value}
-                      onCheckedChange={field.onChange}
+                      onCheckedChange={(on) => {
+                        field.onChange(on)
+                        if (on)
+                          fillIfBlank('cpuCores', String(DEFAULT_APP_SIZE.cpus))
+                      }}
                     />
                   )}
                 />
@@ -356,111 +433,135 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                 }
               />
             </div>
-
-            <div className="rounded-md border border-border p-3">
-              <Field orientation="horizontal">
+          </div>
+          <Collapsible open={showMore} onOpenChange={setMoreOpen}>
+            <CollapsibleTrigger className="group flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+              <ChevronRightGlassIcon
+                className="size-5 transition-transform group-data-[panel-open]:rotate-90 motion-reduce:transition-none"
+                aria-hidden="true"
+              />
+              {tr('sizes.more')}
+            </CollapsibleTrigger>
+            <CollapsiblePanel className="grid grid-cols-1 items-start gap-3 pt-3 sm:grid-cols-2">
+              <div className="rounded-md border border-border p-3">
+                <Field orientation="horizontal">
+                  <Controller
+                    control={control}
+                    name="swapEnabled"
+                    render={({ field }) => (
+                      <Switch
+                        id="swap-enabled"
+                        checked={field.value}
+                        onCheckedChange={(on) => {
+                          field.onChange(on)
+                          if (on)
+                            fillIfBlank(
+                              'swapMib',
+                              String(
+                                (Number(getValues('memoryMib')) ||
+                                  DEFAULT_APP_SIZE.memoryMiB) * 2,
+                              ),
+                            )
+                        }}
+                      />
+                    )}
+                  />
+                  <FieldLabel htmlFor="swap-enabled">
+                    {tp('resources.editor.swap')}
+                  </FieldLabel>
+                </Field>
+                <FieldDescription className="mt-1">
+                  {tp('resources.editor.current', {
+                    value: formatBytes(app.resources?.swap_memory_bytes),
+                  })}
+                </FieldDescription>
                 <Controller
                   control={control}
                   name="swapEnabled"
-                  render={({ field }) => (
-                    <Switch
-                      id="swap-enabled"
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  )}
+                  render={({ field }) =>
+                    field.value ? (
+                      <FieldGroup className="mt-3 gap-2">
+                        <Field>
+                          <FieldLabel htmlFor="swap-mib">
+                            {tp('resources.editor.limitMib')}
+                          </FieldLabel>
+                          <Input
+                            id="swap-mib"
+                            {...register('swapMib')}
+                            inputMode="numeric"
+                            placeholder="1024"
+                          />
+                          <FieldError
+                            errors={[translated(formState.errors.swapMib)]}
+                          />
+                        </Field>
+                      </FieldGroup>
+                    ) : (
+                      <p className="mt-3 text-sm text-muted-foreground">
+                        {tp('resources.editor.noSwap')}
+                      </p>
+                    )
+                  }
                 />
-                <FieldLabel htmlFor="swap-enabled">
-                  {tp('resources.editor.swap')}
-                </FieldLabel>
-              </Field>
-              <FieldDescription className="mt-1">
-                {tp('resources.editor.current', {
-                  value: formatBytes(app.resources?.swap_memory_bytes),
-                })}
-              </FieldDescription>
-              <Controller
-                control={control}
-                name="swapEnabled"
-                render={({ field }) =>
-                  field.value ? (
-                    <FieldGroup className="mt-3 gap-2">
-                      <Field>
-                        <FieldLabel htmlFor="swap-mib">
-                          {tp('resources.editor.limitMib')}
-                        </FieldLabel>
-                        <Input
-                          id="swap-mib"
-                          {...register('swapMib')}
-                          inputMode="numeric"
-                          placeholder="1024"
-                        />
-                        <FieldError
-                          errors={[translated(formState.errors.swapMib)]}
-                        />
-                      </Field>
-                    </FieldGroup>
-                  ) : (
-                    <p className="mt-3 text-sm text-muted-foreground">
-                      {tp('resources.editor.noSwap')}
-                    </p>
-                  )
-                }
-              />
-            </div>
+              </div>
 
-            <div className="rounded-md border border-border p-3">
-              <Field orientation="horizontal">
+              <div className="rounded-md border border-border p-3">
+                <Field orientation="horizontal">
+                  <Controller
+                    control={control}
+                    name="cpusetEnabled"
+                    render={({ field }) => (
+                      <Switch
+                        id="cpuset-enabled"
+                        checked={field.value}
+                        onCheckedChange={(on) => {
+                          field.onChange(on)
+                          if (on) fillIfBlank('cpusetValue', '0')
+                        }}
+                      />
+                    )}
+                  />
+                  <FieldLabel htmlFor="cpuset-enabled">
+                    {tp('resources.editor.pinning')}
+                  </FieldLabel>
+                </Field>
+                <FieldDescription className="mt-1">
+                  {tp('resources.editor.current', {
+                    value:
+                      app.resources?.cpuset_cpus ||
+                      tp('resources.editor.notSet'),
+                  })}
+                </FieldDescription>
                 <Controller
                   control={control}
                   name="cpusetEnabled"
-                  render={({ field }) => (
-                    <Switch
-                      id="cpuset-enabled"
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  )}
+                  render={({ field }) =>
+                    field.value ? (
+                      <FieldGroup className="mt-3 gap-2">
+                        <Field>
+                          <FieldLabel htmlFor="cpuset-value">
+                            {tp('resources.editor.cpusLabel')}
+                          </FieldLabel>
+                          <Input
+                            id="cpuset-value"
+                            {...register('cpusetValue')}
+                            placeholder="0-3"
+                          />
+                          <FieldError
+                            errors={[translated(formState.errors.cpusetValue)]}
+                          />
+                        </Field>
+                      </FieldGroup>
+                    ) : (
+                      <p className="mt-3 text-sm text-muted-foreground">
+                        {tp('resources.editor.noPinning')}
+                      </p>
+                    )
+                  }
                 />
-                <FieldLabel htmlFor="cpuset-enabled">
-                  {tp('resources.editor.pinning')}
-                </FieldLabel>
-              </Field>
-              <FieldDescription className="mt-1">
-                {tp('resources.editor.current', {
-                  value:
-                    app.resources?.cpuset_cpus || tp('resources.editor.notSet'),
-                })}
-              </FieldDescription>
-              <Controller
-                control={control}
-                name="cpusetEnabled"
-                render={({ field }) =>
-                  field.value ? (
-                    <FieldGroup className="mt-3 gap-2">
-                      <Field>
-                        <FieldLabel htmlFor="cpuset-value">
-                          {tp('resources.editor.cpusLabel')}
-                        </FieldLabel>
-                        <Input
-                          id="cpuset-value"
-                          {...register('cpusetValue')}
-                          placeholder="0-3"
-                        />
-                        <FieldError
-                          errors={[translated(formState.errors.cpusetValue)]}
-                        />
-                      </Field>
-                    </FieldGroup>
-                  ) : (
-                    <p className="mt-3 text-sm text-muted-foreground">
-                      {tp('resources.editor.noPinning')}
-                    </p>
-                  )
-                }
-              />
-            </div>
-          </div>
+              </div>
+            </CollapsiblePanel>
+          </Collapsible>
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" disabled={updateApp.isPending}>
               {updateApp.isPending

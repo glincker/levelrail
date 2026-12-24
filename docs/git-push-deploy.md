@@ -59,6 +59,16 @@ Other branches, tags, deletes and pushes of several branches at once are rejecte
 levelrail-cli git remote branch my-app release
 ```
 
+## Compose apps
+
+A [compose app](/compose-apps) works the same way. Enable the remote with `levelrail-cli git remote add my-stack`, or on the app's **Services** tab, and push:
+
+- The push builds every service that has a `build:` section and deploys the whole stack at that commit. Build output comes back to your terminal.
+- If the app has a connected repository, its compose path is used. Otherwise the first of `compose.yaml`, `compose.yml`, `docker-compose.yaml` or `docker-compose.yml` at the top of the repository is. A commit without one is refused and changes nothing.
+- A push gets the same rules as a push from a connected repository, so a compose file that needs an administrator's approval for host access is refused.
+- If any service is in a protected environment, the push waits for approval. The hold names the compose file, and an approval deploys that file at the commit that was pushed.
+- Removing the stack, or its last service, ends its token. A new stack with the same name needs a new one.
+
 ## Tokens
 
 - One token per app, shown once, stored only as a SHA-256 hash.
@@ -100,7 +110,7 @@ The same toggles are on the app's Source tab and in `PUT /api/v1/apps/{name}/git
 What it does not do:
 
 - It is not a git host. There is no repository browser, history view or pull request, and `git clone` and `git fetch` are refused.
-- No Git LFS, no SSH, no Compose apps, no per-branch environments.
+- No Git LFS, no SSH, no per-branch environments.
 - Anyone with the token can deploy that app. Treat it like a deploy key, rotate it when someone leaves.
 - It needs the source cache directory, which every normal install has. Without it the endpoints answer 501.
 - The control plane must be reachable over HTTPS from where you push. Over plain HTTP the token travels in clear text, so use the HTTPS dashboard address.
@@ -112,6 +122,7 @@ What it does not do:
 | `Authentication failed` | Wrong, rotated or revoked token, or the token belongs to another app. |
 | `branch not allowed, this app deploys main` | You pushed another branch. Push `main` or change the deploy branch. |
 | `deploy failed, the previous release is still running` | The build failed. The lines above show why. Fix it and push again. |
+| `no compose file in the pushed commit` | A compose app was pushed without a compose file at the top of the repository. Add one, or set the path on the connected repository. |
 | `HTTP 413` | The push is larger than the limit. Remove large files or raise `APP_GIT_PUSH_MAX_BYTES`. |
 | `HTTP 404` | Git push deploy is switched off in Beta features. |
 | `HTTP 429` | Too many requests or bad tokens. Wait for the time in `Retry-After`. |
