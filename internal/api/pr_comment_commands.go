@@ -159,7 +159,7 @@ func (rt *Router) handleIssueCommentWebhook(ctx context.Context, name string, gs
 		if !ok {
 			return
 		}
-		rt.auditPRRefusalWindowed(ctx, pc, name, ev, c, reason)
+		rt.auditPRRefusalWindowed(ctx, pc, name, gs, ev, c, reason)
 	}
 	if len(ev.Body) > envIntDefault(envPRCommentMaxBodyBytes, defaultPRCommentMaxBodyBytes) {
 		if strings.Contains(strings.ToLower(ev.Body), prcommand.Prefix) {
@@ -200,14 +200,14 @@ func (rt *Router) handleIssueCommentWebhook(ctx context.Context, name string, gs
 	if !isFirst {
 		return http.StatusOK, "ignored: comment already handled\n"
 	}
-	if ok, _ := pc.perUser.allow(strings.ToLower(ev.Commenter)); !ok {
+	if ok, _ := pc.perUser.allow(prCommenterKey(forge.instance, ev)); !ok {
 		rt.logger.Warn("api: pr comment command rate limited", slog.String("app_name", name), slog.String("actor", ev.Commenter), slog.String("scope", "user"))
-		rt.auditPRRefusalWindowed(ctx, pc, name, ev, cmd, prRefusedRateLimitedUser)
+		rt.auditPRRefusalWindowed(ctx, pc, name, gs, ev, cmd, prRefusedRateLimitedUser)
 		return http.StatusOK, "ignored: rate limited\n"
 	}
 	if ok, _ := pc.perPR.allow(fmt.Sprintf("%s|%d", name, ev.Number)); !ok {
 		rt.logger.Warn("api: pr comment command rate limited", slog.String("app_name", name), slog.Int("pr_number", ev.Number), slog.String("scope", "pr"))
-		rt.auditPRRefusalWindowed(ctx, pc, name, ev, cmd, prRefusedRateLimitedPR)
+		rt.auditPRRefusalWindowed(ctx, pc, name, gs, ev, cmd, prRefusedRateLimitedPR)
 		return http.StatusOK, "ignored: rate limited\n"
 	}
 
@@ -227,7 +227,7 @@ func (rt *Router) runPRCommentCommand(ctx context.Context, name string, gs store
 	log := rt.logger.With(slog.String("app_name", name), slog.Int("pr_number", ev.Number), slog.String("actor", ev.Commenter))
 	if ok, why := rt.commenterAllowed(forge.permKey(ev), func() (bool, error) { return forge.canWrite(ctx, ev) }); !ok {
 		log.Info("api: pr comment command refused: commenter lacks write access or the check failed", slog.String("reason", why))
-		rt.auditPRRefusalWindowed(ctx, rt.prCommands, name, ev, cmd, why)
+		rt.auditPRRefusalWindowed(ctx, rt.prCommands, name, gs, ev, cmd, why)
 		return
 	}
 	refuse := func(reason, note string) { rt.auditPRCommandRefused(ctx, name, ev, cmd, reason, note, 0) }

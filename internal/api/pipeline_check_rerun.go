@@ -48,7 +48,7 @@ func (rt *Router) handleCheckWebhook(ctx context.Context, name string, gs store.
 	if err != nil {
 		return http.StatusBadRequest, "malformed payload"
 	}
-	asComment := webhook.IssueCommentEvent{CommentID: checkDeliveryKey(body), Commenter: ev.Sender, RepoFullName: ev.RepoFullName}
+	asComment := webhook.IssueCommentEvent{CommentID: checkDeliveryKey(body), Commenter: ev.Sender, CommenterID: ev.SenderID, RepoFullName: ev.RepoFullName}
 	if ev.SenderType == "Bot" || !githubLoginPattern.MatchString(ev.Sender) {
 		return http.StatusOK, "ignored: unusable sender\n"
 	}
@@ -64,19 +64,19 @@ func (rt *Router) handleCheckWebhook(ctx context.Context, name string, gs store.
 	if !first {
 		return http.StatusOK, "ignored: check rerequest already handled\n"
 	}
-	if ok, _ := pc.perUser.allow(strings.ToLower(ev.Sender)); !ok {
-		rt.auditPRRefusalWindowed(ctx, pc, name, asComment, prcommand.CIRerun, prRefusedRateLimitedUser)
+	if ok, _ := pc.perUser.allow(prCommenterKey(inst, asComment)); !ok {
+		rt.auditPRRefusalWindowed(ctx, pc, name, gs, asComment, prcommand.CIRerun, prRefusedRateLimitedUser)
 		return http.StatusOK, "ignored: rate limited\n"
 	}
 	if ok, _ := pc.perPR.allow(name + "|check|" + ev.HeadSHA); !ok {
-		rt.auditPRRefusalWindowed(ctx, pc, name, asComment, prcommand.CIRerun, prRefusedRateLimitedPR)
+		rt.auditPRRefusalWindowed(ctx, pc, name, gs, asComment, prcommand.CIRerun, prRefusedRateLimitedPR)
 		return http.StatusOK, "ignored: rate limited\n"
 	}
 	pc.run(func() {
 		jctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), pc.cfg.RunTimeout)
 		defer cancel()
 		if ok, why := rt.commenterCanWrite(jctx, inst, token, owner, repo, ev.Sender); !ok {
-			rt.auditPRRefusalWindowed(jctx, pc, name, asComment, prcommand.CIRerun, why)
+			rt.auditPRRefusalWindowed(jctx, pc, name, gs, asComment, prcommand.CIRerun, why)
 			// A failed lookup decided nothing, so a redelivery may try again.
 			if why == prRefusedPermissionLookup {
 				if err := rt.prCommentCommands.ReleasePRCommentCommand(context.WithoutCancel(jctx), name, asComment.CommentID); err != nil {

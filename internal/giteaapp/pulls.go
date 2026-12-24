@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+
+	"github.com/glincker/levelrail/internal/gitprovider"
 )
 
 // PullRequest is the part of a pull request comment commands need.
@@ -28,7 +30,7 @@ type pullBranchResponse struct {
 }
 
 // GetPullRequest reads pull request number of fullName. A deleted head
-// repository comes back with an empty HeadRepoFullName.
+// repository or an AGit pull request comes back with an empty HeadRepoFullName.
 func (c *Client) GetPullRequest(ctx context.Context, instanceURL, accessToken, fullName string, number int) (PullRequest, error) {
 	var resp struct {
 		Number int                `json:"number"`
@@ -43,7 +45,7 @@ func (c *Client) GetPullRequest(ctx context.Context, instanceURL, accessToken, f
 	}
 	pr := PullRequest{Number: resp.Number, State: resp.State, Merged: resp.Merged, BaseRef: resp.Base.Ref, HeadRef: resp.Head.Ref, HeadSHA: resp.Head.SHA}
 	if resp.Head.Repo != nil {
-		pr.HeadRepoFullName = resp.Head.Repo.FullName
+		pr.HeadRepoFullName = gitprovider.GiteaHeadRepo(resp.Head.Ref, resp.Head.Repo.FullName)
 	}
 	if resp.Base.Repo != nil {
 		pr.BaseRepoFullName = resp.Base.Repo.FullName

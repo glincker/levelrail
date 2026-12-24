@@ -43,6 +43,7 @@ func TestPullRequestEventForkDetection(t *testing.T) {
 		{"github deleted fork fails closed", githubForkBody("", "acme/app"), "X-GitHub-Event", "pull_request", "", "acme/app", true},
 		{"gitea same repo", githubForkBody("acme/app", "acme/app"), "X-Gitea-Event-Type", "pull_request", "acme/app", "acme/app", false},
 		{"gitea fork", githubForkBody("mallory/app", "acme/app"), "X-Gitea-Event-Type", "pull_request", "mallory/app", "acme/app", true},
+		{"gitea agit pull request names the base repo", []byte(`{"action":"opened","number":7,"pull_request":{"head":{"ref":"refs/pull/7/head","sha":"abc","repo":{"full_name":"acme/app"}},"base":{"ref":"main","repo":{"full_name":"acme/app"}}}}`), "X-Gitea-Event-Type", "pull_request", "", "acme/app", true},
 		{"gitlab same project", gitlabForkBody("acme/app", "acme/app"), "X-Gitlab-Event", "Merge Request Hook", "acme/app", "acme/app", false},
 		{"gitlab fork", gitlabForkBody("mallory/app", "acme/app"), "X-Gitlab-Event", "Merge Request Hook", "mallory/app", "acme/app", true},
 		{"bitbucket same repo", bitbucketForkBody("acme/app", "acme/app"), "X-Event-Key", "pullrequest:created", "acme/app", "acme/app", false},

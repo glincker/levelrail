@@ -50,6 +50,14 @@ func TestParse(t *testing.T) {
 		{"zero width prefix", "\u200b/levelrail redeploy", "", nil},
 		{"empty", "", "", nil},
 	}
+	for _, c := range Supported() {
+		tests = append(tests, struct {
+			name string
+			body string
+			want Command
+			err  error
+		}{"supported " + string(c), Prefix + " " + string(c), c, nil})
+	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got, err := Parse(tt.body)

@@ -2,11 +2,11 @@ package api
 
 import (
 	"context"
-	"strings"
 	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/prcommand"
+	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
 )
 
@@ -84,14 +84,14 @@ func (w *refusalAuditWindow) admit(key string, rec refusalRecord, now time.Time)
 	return true, carried, closed
 }
 
-// auditPRRefusalWindowed writes a refusal row through pc's per app, login and
+// auditPRRefusalWindowed writes a refusal row through pc's per app, account and
 // reason window. The caller must already hold the comment id claim.
-func (rt *Router) auditPRRefusalWindowed(ctx context.Context, pc *prCommentState, name string, ev webhook.IssueCommentEvent, cmd prcommand.Command, reason string) {
+func (rt *Router) auditPRRefusalWindowed(ctx context.Context, pc *prCommentState, name string, gs store.GitSource, ev webhook.IssueCommentEvent, cmd prcommand.Command, reason string) {
 	if pc == nil || pc.refused == nil {
 		return
 	}
 	rec := refusalRecord{name: name, ev: ev, cmd: cmd, reason: reason}
-	ok, suppressed, closed := pc.refused.admit(name+"|"+strings.ToLower(ev.Commenter)+"|"+reason, rec, pc.now())
+	ok, suppressed, closed := pc.refused.admit(name+"|"+prCommenterKey(repoInstance(gs.RepoURL), ev)+"|"+reason, rec, pc.now())
 	for _, c := range closed {
 		rt.auditPRCommandRefused(ctx, c.rec.name, c.rec.ev, c.rec.cmd, c.rec.reason, prRefusalWindowSummaryNote, c.suppressed)
 	}

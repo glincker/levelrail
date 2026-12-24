@@ -109,6 +109,8 @@ func TestPRComment_GitLabAndGitea(t *testing.T) {
 		{name: "gitea lookup failure refused", provider: gitProviderGitea, body: giteaComment(nil), wantStatus: 202},
 		{name: "gitea other account refused", provider: gitProviderGitea, routes: giteaRoutes(strings.Replace(writer, `"id":5`, `"id":6`, 1), ownRepo), body: giteaComment(nil), wantStatus: 202},
 		{name: "gitea deleted fork refused", provider: gitProviderGitea, routes: giteaRoutes(writer, "null"), body: giteaComment(nil), wantStatus: 202, wantReply: "forks"},
+		{name: "gitea agit pull request refused", provider: gitProviderGitea, routes: map[string]string{giteaAPI + "/collaborators/jo_doe/permission": writer,
+			giteaAPI + "/pulls/7": strings.Replace(giteaRoutes(writer, ownRepo)[giteaAPI+"/pulls/7"], `"ref":"x"`, `"ref":"refs/pull/7/head"`, 1)}, body: giteaComment(nil), wantStatus: 202, wantReply: "forks"},
 		{name: "gitea edit ignored", provider: gitProviderGitea, routes: giteaRoutes(writer, ownRepo), body: giteaComment(func(p, _ map[string]any) { p["action"] = "edited" }), wantStatus: 200},
 		{name: "gitea other repository ignored", provider: gitProviderGitea, routes: giteaRoutes(writer, ownRepo), body: giteaComment(func(p, _ map[string]any) { p["repository"] = map[string]any{"full_name": "org/other"} }), wantStatus: 200},
 	}

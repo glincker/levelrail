@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -19,6 +20,8 @@ import (
 // lookup goes to the forge itself, never to the webhook body.
 type prCommandForge struct {
 	repo string
+	// instance is the forge's base URL.
+	instance string
 	// permKey identifies the commenter on this repository for the permission cache.
 	permKey func(ev webhook.IssueCommentEvent) string
 	// canWrite reports whether the commenter may push to the repository.
@@ -80,6 +83,30 @@ func prCommandActorID(ev webhook.IssueCommentEvent) string {
 	return prCommentActor(ev, ev.Commenter)
 }
 
+// prCommenterKey identifies the commenter's account for limits and audit windows.
+// The same login on two forges is two people. The login is only a fallback for
+// payloads without a user id.
+func prCommenterKey(instance string, ev webhook.IssueCommentEvent) string {
+	provider := ev.Provider
+	if provider == "" {
+		provider = webhook.CommentProviderGitHub
+	}
+	who := "login:" + strings.ToLower(ev.Commenter)
+	if ev.CommenterID > 0 {
+		who = "id:" + strconv.FormatInt(ev.CommenterID, 10)
+	}
+	return provider + "|" + strings.ToLower(strings.TrimRight(instance, "/")) + "|" + who
+}
+
+// repoInstance is the host serving repoURL, known before any forge lookup.
+func repoInstance(repoURL string) string {
+	u, err := url.Parse(repoURL)
+	if err != nil {
+		return ""
+	}
+	return u.Host
+}
+
 // prCommandForgeFor resolves the forge that sent the comment. It is not ok when
 // the app's repository is not hosted on a connected instance of that forge.
 func (rt *Router) prCommandForgeFor(ctx context.Context, name string, gs store.GitSource, provider string) (prCommandForge, bool) {
@@ -94,8 +121,9 @@ func (rt *Router) prCommandForgeFor(ctx context.Context, name string, gs store.G
 		return prCommandForge{}, false
 	}
 	return prCommandForge{
-		repo:    owner + "/" + repo,
-		permKey: func(ev webhook.IssueCommentEvent) string { return owner + "/" + repo + "/" + ev.Commenter },
+		repo:     owner + "/" + repo,
+		instance: inst,
+		permKey:  func(ev webhook.IssueCommentEvent) string { return owner + "/" + repo + "/" + ev.Commenter },
 		canWrite: func(ctx context.Context, ev webhook.IssueCommentEvent) (bool, error) {
 			return rt.githubLoginCanWrite(ctx, inst, token, owner, repo, ev.Commenter)
 		},
@@ -130,7 +158,8 @@ func (rt *Router) gitlabCommandForge(ctx context.Context, name string, gs store.
 		return prCommandForge{}, false
 	}
 	return prCommandForge{
-		repo: path,
+		repo:     path,
+		instance: inst,
 		permKey: func(ev webhook.IssueCommentEvent) string {
 			return inst + "|" + path + "|" + strconv.FormatInt(ev.CommenterID, 10) + "|" + ev.Commenter
 		},
@@ -193,7 +222,8 @@ func (rt *Router) giteaCommandForge(ctx context.Context, name string, gs store.G
 			continue
 		}
 		return prCommandForge{
-			repo: full,
+			repo:     full,
+			instance: inst,
 			permKey: func(ev webhook.IssueCommentEvent) string {
 				return inst + "|" + full + "|" + strconv.FormatInt(ev.CommenterID, 10) + "|" + ev.Commenter
 			},

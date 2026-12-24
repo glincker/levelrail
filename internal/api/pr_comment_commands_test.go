@@ -15,6 +15,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/webhook"
 )
 
 // fakeGitHub is an httptest GitHub: it answers the three calls comment
@@ -559,6 +560,19 @@ func TestPRComment_RateLimits(t *testing.T) {
 		f.send(commentOpts{body: "/levelrail status", login: "other"})
 		if f.gh.replyCount() != 3 {
 			t.Errorf("a second user was throttled by the first one's budget")
+		}
+	})
+	t.Run("same login on another forge has its own budget", func(t *testing.T) {
+		cfg := testPRCommentConfig()
+		cfg.PerUserPerMinute = 1
+		f := newPRCmdFixture(t, cfg, true)
+		other := webhook.IssueCommentEvent{Provider: webhook.CommentProviderGitea, Commenter: "octo", CommenterID: 5}
+		for _, key := range []string{"octo", prCommenterKey("https://git.example.com", other)} {
+			f.rt.prCommands.perUser.allow(key)
+		}
+		f.send(commentOpts{body: "/levelrail status"})
+		if f.gh.replyCount() != 1 {
+			t.Errorf("replies = %d, want 1: another forge's account spent this budget", f.gh.replyCount())
 		}
 	})
 	t.Run("per pull request", func(t *testing.T) {

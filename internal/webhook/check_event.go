@@ -13,6 +13,7 @@ type CheckRerunEvent struct {
 	CheckRunID   int64
 	HeadSHA      string
 	Sender       string
+	SenderID     int64
 	SenderType   string
 	RepoFullName string
 	// InstallationID is set on GitHub App deliveries only.
@@ -44,6 +45,7 @@ func ParseCheckEvent(body []byte) (CheckRerunEvent, error) {
 		CheckRun   *checkTarget `json:"check_run"`
 		CheckSuite *checkTarget `json:"check_suite"`
 		Sender     struct {
+			ID    int64  `json:"id"`
 			Login string `json:"login"`
 			Type  string `json:"type"`
 		} `json:"sender"`
@@ -57,7 +59,7 @@ func ParseCheckEvent(body []byte) (CheckRerunEvent, error) {
 	if err := json.Unmarshal(body, &p); err != nil {
 		return CheckRerunEvent{}, err
 	}
-	ev := CheckRerunEvent{Action: p.Action, Sender: p.Sender.Login, SenderType: p.Sender.Type, RepoFullName: p.Repository.FullName, InstallationID: p.Installation.ID}
+	ev := CheckRerunEvent{Action: p.Action, Sender: p.Sender.Login, SenderID: p.Sender.ID, SenderType: p.Sender.Type, RepoFullName: p.Repository.FullName, InstallationID: p.Installation.ID}
 	if ev.Action != "rerequested" {
 		return ev, nil
 	}

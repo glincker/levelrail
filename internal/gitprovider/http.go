@@ -36,6 +36,17 @@ func rateLimited(resp *http.Response, body string) bool {
 	return resp.Header.Get("X-RateLimit-Remaining") == "0" || strings.Contains(strings.ToLower(body), "rate limit")
 }
 
+// GiteaHeadRepo returns the repository a Gitea or Forgejo pull request's code
+// comes from, or "" when unproven, which callers treat as a fork. An AGit push
+// needs only read access, yet reports the base repository as its head: only its
+// refs/pull/ head ref gives it away.
+func GiteaHeadRepo(headRef, headRepo string) string {
+	if strings.HasPrefix(headRef, "refs/pull/") {
+		return ""
+	}
+	return headRepo
+}
+
 // MaxErrorBodySnippet caps how much of a non-2xx response body an
 // APIError retains, so a misbehaving upstream can't inflate a log line
 // unboundedly.

@@ -17,7 +17,7 @@ type IssueCommentEvent struct {
 	Body          string
 	Commenter     string
 	CommenterType string
-	// CommenterID is the forge's stable user id, set for GitLab and Gitea.
+	// CommenterID is the forge's stable user id, 0 when the payload has none.
 	CommenterID int64
 	// PerformedViaApp is true when a GitHub App wrote the comment.
 	PerformedViaApp bool
@@ -53,6 +53,7 @@ type issueCommentPayload struct {
 		Body               string          `json:"body"`
 		PerformedViaGitHub json.RawMessage `json:"performed_via_github_app"`
 		User               struct {
+			ID    int64  `json:"id"`
 			Login string `json:"login"`
 			Type  string `json:"type"`
 		} `json:"user"`
@@ -77,7 +78,7 @@ func ParseIssueCommentEvent(body []byte) (IssueCommentEvent, error) {
 	app := strings.TrimSpace(string(p.Comment.PerformedViaGitHub))
 	return IssueCommentEvent{
 		Action: p.Action, CommentID: p.Comment.ID, Body: p.Comment.Body,
-		Commenter: p.Comment.User.Login, CommenterType: p.Comment.User.Type,
+		Commenter: p.Comment.User.Login, CommenterID: p.Comment.User.ID, CommenterType: p.Comment.User.Type,
 		PerformedViaApp: app != "" && app != "null",
 		SenderType:      p.Sender.Type,
 		Number:          p.Issue.Number,

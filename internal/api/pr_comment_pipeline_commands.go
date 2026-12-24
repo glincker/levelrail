@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/pipeline"
@@ -41,6 +42,10 @@ func (rt *Router) latestPRRuns(ctx context.Context, app string, number int, sha 
 // prCommandCIRerun reruns failed or cancelled pipeline runs of the head commit.
 // Fork runs and runs that needed approval are left to the dashboard.
 func (rt *Router) prCommandCIRerun(ctx context.Context, name string, ev webhook.IssueCommentEvent, pr githubapp.PullRequest) string {
+	// A fork's code must never run under a level recorded as same-repository.
+	if !strings.EqualFold(pr.HeadRepoFullName, pr.BaseRepoFullName) {
+		return prNotRun + "Pipeline runs of forks are rerun from the dashboard."
+	}
 	runs, ok := rt.latestPRRuns(ctx, name, ev.Number, pr.HeadSHA)
 	rerunner, can := rt.pipelineRunner.(pullRequestRerunner)
 	if !ok || !can {

@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/gitprovider"
 )
 
 // PullRequestAction is a normalized pull-request lifecycle event,
@@ -360,7 +362,7 @@ func parseGiteaPullRequestEvent(body []byte) (PullRequestEvent, error) {
 		Action: action, Number: p.Number,
 		HeadRef: p.PullRequest.Head.Ref, HeadSHA: p.PullRequest.Head.SHA,
 		BaseRef:          p.PullRequest.Base.Ref,
-		HeadRepoFullName: p.PullRequest.Head.Repo.FullName,
+		HeadRepoFullName: gitprovider.GiteaHeadRepo(p.PullRequest.Head.Ref, p.PullRequest.Head.Repo.FullName),
 		BaseRepoFullName: p.PullRequest.Base.Repo.FullName,
 		Reopened:         isReopenAction(p.Action),
 	}, nil
