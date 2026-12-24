@@ -47,7 +47,7 @@ func TestRun_SettingsDashboardURL_Set(t *testing.T) {
 
 func TestRun_SettingsDashboardURL_SetAcceptsPasskeyReset(t *testing.T) {
 	// A pinned profile in the real home directory would refuse this test server.
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/api/v1/settings/dashboard-url" {
 			http.NotFound(w, r)

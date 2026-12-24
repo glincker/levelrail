@@ -5,7 +5,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"os"
 	"path"
 	"strings"
 	"text/tabwriter"
@@ -301,7 +300,7 @@ func runLogsFetch(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if out == "" {
 		out = path.Base(key)
 	}
-	if err := os.WriteFile(out, data, 0o600); err != nil {
+	if err := writeSecretFile(out, data); err != nil {
 		return c.fail(fmt.Errorf("write %s: %w", out, err))
 	}
 	return c.render(map[string]any{"file": out, "bytes": len(data)}, func() {

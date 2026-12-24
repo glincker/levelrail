@@ -4,10 +4,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
 	"os/exec"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -25,7 +28,7 @@ type devLoginLinkResult struct {
 	ExpiresIn int       `json:"expires_in"`
 }
 
-// devLoginLinkRun runs the control plane binary; tests replace it.
+// devLoginLinkRun runs a control plane host command; tests replace it.
 var devLoginLinkRun = func(ctx context.Context, bin string, env, args []string) ([]byte, []byte, error) {
 	cmd := exec.CommandContext(ctx, bin, args...) //nolint:gosec // the binary is the operator's own control plane
 	cmd.Env = env
@@ -33,6 +36,30 @@ var devLoginLinkRun = func(ctx context.Context, bin string, env, args []string) 
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	err := cmd.Run()
 	return out.Bytes(), errOut.Bytes(), err
+}
+
+// mintDevLoginLink asks the control plane binary for a link; a refusal carries its own reason.
+func mintDevLoginLink(prog string, o devOptions, st localmode.State, lookupEnv func(string) (string, bool)) (res devLoginLinkResult, err error) {
+	self, _ := os.Executable()
+	bin, err := controlPlaneBinary(prog, o.bin, lookupEnv, self, func(p string) bool { _, e := os.Stat(p); return e == nil }, exec.LookPath)
+	if err != nil {
+		return res, err
+	}
+	args := []string{"login-link", "--json"}
+	if o.user != "" {
+		args = append(args, "--user", o.user)
+	}
+	if o.ttl != 0 {
+		args = append(args, "--ttl", o.ttl.String())
+	}
+	out, errOut, err := devLoginLinkRun(context.Background(), bin, controlPlaneEnv(st.DataDir), args)
+	if err != nil {
+		return res, controlPlaneError(out, errOut, err)
+	}
+	if err := json.Unmarshal(out, &res); err != nil || res.Path == "" {
+		return res, fmt.Errorf("unexpected output from %s; is it the same version as this CLI?", bin)
+	}
+	return res, nil
 }
 
 // devLoginLink mints the link with the same host authority the server uses:
@@ -44,39 +71,14 @@ func devLoginLink(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv
 		_, _ = fmt.Fprintf(stderr, "%s dev login-link: %v\n", prog, err)
 		return exitNetwork
 	}
-	if !ok || !processAlive(st.PID) {
+	if !ok || !supervisorAlive(st) {
 		_, _ = fmt.Fprintf(stderr, "%s dev login-link: not running (data dir %s); start it with: %s dev\n", prog, o.dataDir, prog)
 		return exitValidation
 	}
-	self, _ := os.Executable()
-	bin, err := controlPlaneBinary(prog, o.bin, lookupEnv, self, func(p string) bool { _, e := os.Stat(p); return e == nil }, exec.LookPath)
+	res, err := mintDevLoginLink(prog, o, st, lookupEnv)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s dev login-link: %v\n", prog, err)
 		return exitValidation
-	}
-	args := []string{"login-link", "--json"}
-	if o.user != "" {
-		args = append(args, "--user", o.user)
-	}
-	if o.ttl != 0 {
-		args = append(args, "--ttl", o.ttl.String())
-	}
-	env := make([]string, 0, len(os.Environ())+1)
-	for _, kv := range os.Environ() {
-		if !strings.HasPrefix(kv, "APP_DATA_DIR=") {
-			env = append(env, kv)
-		}
-	}
-	env = append(env, "APP_DATA_DIR="+st.DataDir)
-	out, errOut, err := devLoginLinkRun(context.Background(), bin, env, args)
-	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s dev login-link: %v\n%s", prog, err, devLoginLinkReason(errOut))
-		return exitValidation
-	}
-	var res devLoginLinkResult
-	if err := json.Unmarshal(out, &res); err != nil || res.Path == "" {
-		_, _ = fmt.Fprintf(stderr, "%s dev login-link: unexpected output from %s; is it the same version as this CLI?\n", prog, bin)
-		return exitNetwork
 	}
 	res.URL = strings.TrimRight(st.Dashboard, "/") + res.Path
 	if o.jsonOut {
@@ -92,11 +94,34 @@ func devLoginLink(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv
 	return exitOK
 }
 
-// devLoginLinkReason keeps the child's last stderr line, which names the refusal.
-func devLoginLinkReason(errOut []byte) string {
+// controlPlaneEnv is this process's environment pointed at one instance's data directory.
+func controlPlaneEnv(dataDir string) []string {
+	env := make([]string, 0, len(os.Environ())+1)
+	for _, kv := range os.Environ() {
+		if k, _, _ := strings.Cut(kv, "="); envNameKey(k) != "APP_DATA_DIR" {
+			env = append(env, kv)
+		}
+	}
+	return append(env, "APP_DATA_DIR="+dataDir)
+}
+
+var controlPlaneErrorAttr = regexp.MustCompile(`\serror=("(?:[^"\\]|\\.)*"|\S+)`)
+
+// controlPlaneError names why a host command failed: the error= log attribute, else the
+// last stderr line. Other stdout is never repeated, as it can hold a secret.
+func controlPlaneError(out, errOut []byte, err error) error {
+	for _, stream := range [][]byte{errOut, out} {
+		if m := controlPlaneErrorAttr.FindAllSubmatch(stream, -1); len(m) > 0 {
+			reason := string(m[len(m)-1][1])
+			if unquoted, uerr := strconv.Unquote(reason); uerr == nil {
+				reason = unquoted
+			}
+			return errors.New(reason)
+		}
+	}
 	lines := strings.Split(strings.TrimSpace(string(errOut)), "\n")
 	if last := strings.TrimSpace(lines[len(lines)-1]); last != "" {
-		return last + "\n"
+		return errors.New(last)
 	}
-	return ""
+	return err
 }

@@ -143,8 +143,8 @@ type pinTransport struct{ base http.RoundTripper }
 
 func (t pinTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	// Refused before the identity probe, so nothing at all reaches the wrong address.
-	if !isPinnedHost(req.URL.Hostname()) && carriesLocalToken(req) {
-		return nil, errLocalTokenElsewhere
+	if err := misdirectedLocalToken(req); err != nil {
+		return nil, err
 	}
 	token := strings.TrimPrefix(req.Header.Get(headerAuthorization), bearerPrefix)
 	if token != "" {
@@ -239,8 +239,8 @@ func (t pinTransport) trustOnFirstUse(origin string, e tokenPin, info *InstanceI
 	return nil
 }
 
-// PinProfile records info as the server credentials is pinned to and saves it.
-func PinProfile(prog, profile string, creds Credentials, info InstanceInfo) error {
+// PinProfile records info as the server credentials is pinned to and saves it with WriteCredentialsFile.
+func PinProfile(prog, profile string, creds Credentials, info InstanceInfo, protect func(path string) error) error {
 	creds.InstanceID, creds.Fingerprint, creds.ServerName = info.InstanceID, info.Fingerprint, info.Name
-	return WriteCredentialsFile(prog, profile, creds)
+	return WriteCredentialsFile(prog, profile, creds, protect)
 }

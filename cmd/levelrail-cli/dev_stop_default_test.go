@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -39,7 +40,7 @@ func TestDevFollowsCustomDirFromDefault(t *testing.T) {
 		t.Fatalf("follow = %q, %v; want %q", got, ok, custom)
 	}
 	var out, errb bytes.Buffer
-	if code := runDev("levelrail-cli", []string{"status", "--json"}, &out, &errb, env); code != exitOK || !strings.Contains(out.String(), custom) {
+	if code := runDev("levelrail-cli", []string{"status", "--json"}, &out, &errb, env); code != exitOK || statusDataDir(out.Bytes()) != custom {
 		t.Errorf("status code %d out %q err %q; want it to report %s", code, out.String(), errb.String(), custom)
 	}
 }
@@ -67,4 +68,11 @@ func TestDevStopRequestEndsSupervisor(t *testing.T) {
 	if ctx.Err() == nil || takeStopRequest(dir) {
 		t.Fatal("stop request not consumed")
 	}
+}
+
+// JSON escapes Windows path separators, so compare the decoded value.
+func statusDataDir(raw []byte) string {
+	var res devStatusResult
+	_ = json.Unmarshal(raw, &res)
+	return res.DataDir
 }

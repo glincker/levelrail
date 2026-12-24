@@ -34,7 +34,7 @@ func fakeOracleAPI(t *testing.T, calls *atomic.Int32, gotKey *string) *httptest.
 
 func apiSinkDeps(t *testing.T, r *fakeOCIRunner, srvURL string, env map[string]string) ociConnectDeps {
 	t.Helper()
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	d := ociTestDeps(t, r, &fakeOCISink{}, env)
 	d.sink = func(string, string) ociCredentialSink {
 		return apiOCISink{prog: "cli", apiURL: srvURL, lookupEnv: d.lookup}

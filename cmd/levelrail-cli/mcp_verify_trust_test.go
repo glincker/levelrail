@@ -42,7 +42,7 @@ func TestMCPVerifyTokenOnlyToTrustedServer(t *testing.T) {
 	lookPath = func(s string) (string, error) { return s, nil }
 	t.Cleanup(func() { lookPath = old })
 	home, proj := t.TempDir(), t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	t.Chdir(proj)
 	if err := writeCredentialsFile("levelrail-cli", defaultProfile, credentials{APIURL: savedSrv.URL, Token: "saved-token"}); err != nil {

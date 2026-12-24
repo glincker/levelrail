@@ -5,11 +5,15 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os/exec"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/localmode"
 )
 
 const (
@@ -87,22 +91,88 @@ func checkLocalForward(ctx context.Context, port string) error {
 	return fn(ctx, port)
 }
 
-// localTokens holds the tokens vm login issued: they may only travel to the local name.
 var localTokens sync.Map
 
+// localBinding is zero for the VM, whose token goes to the local dashboard name only.
+type localBinding struct{ origin, devDataDir string }
+
+func originOf(u *url.URL) string { return strings.ToLower(u.Scheme + "://" + u.Host) }
+
 func registerLocalToken(c Credentials) {
-	if c.Token != "" && isLocalDashboardURL(c.APIURL) {
-		localTokens.Store(c.Token, true)
+	switch {
+	case c.Token == "":
+	case c.LocalDevDataDir != "":
+		origin := ""
+		if u, err := url.Parse(c.APIURL); err == nil {
+			origin = originOf(u)
+		}
+		localTokens.Store(c.Token, localBinding{origin: origin, devDataDir: c.LocalDevDataDir})
+	case isLocalDashboardURL(c.APIURL):
+		localTokens.Store(c.Token, localBinding{})
 	}
 }
 
-var errLocalTokenElsewhere = errors.New("refusing to send the local VM login to any address but its own " + localDashboardHost + " URL")
-
-func carriesLocalToken(req *http.Request) bool {
+func tokenBinding(req *http.Request) (localBinding, bool) {
 	token, ok := strings.CutPrefix(req.Header.Get(headerAuthorization), bearerPrefix)
 	if !ok {
-		return false
+		return localBinding{}, false
 	}
-	_, local := localTokens.Load(token)
-	return local
+	v, ok := localTokens.Load(token)
+	if !ok {
+		return localBinding{}, false
+	}
+	b, ok := v.(localBinding)
+	return b, ok
+}
+
+var (
+	errLocalTokenElsewhere = errors.New("refusing to send the local VM login to any address but its own " + localDashboardHost + " URL")
+	errDevTokenElsewhere   = errors.New("refusing to send the local dev login to any address but its own")
+)
+
+// misdirectedLocalToken refuses a local login token on its way anywhere but its own origin.
+func misdirectedLocalToken(req *http.Request) error {
+	switch b, ok := tokenBinding(req); {
+	case !ok:
+	case b.devDataDir == "":
+		if !isPinnedHost(req.URL.Hostname()) {
+			return errLocalTokenElsewhere
+		}
+	case originOf(req.URL) != b.origin:
+		return errDevTokenElsewhere
+	}
+	return nil
+}
+
+// devGuards maps an origin to the dev data dir whose control plane must hold it.
+var devGuards sync.Map
+
+// GuardDevOrigin requires every request to origin to pass the dev listener check until restore is called.
+func GuardDevOrigin(origin, dataDir string) (restore func()) {
+	key := strings.ToLower(origin)
+	devGuards.Store(key, dataDir)
+	return func() { devGuards.Delete(key) }
+}
+
+// devDataDirFor names the instance that must hold req's port, when it has to be checked.
+func devDataDirFor(req *http.Request) (string, bool) {
+	if b, ok := tokenBinding(req); ok && b.devDataDir != "" {
+		return b.devDataDir, true
+	}
+	v, ok := devGuards.Load(originOf(req.URL))
+	if !ok {
+		return "", false
+	}
+	dir, ok := v.(string)
+	return dir, ok
+}
+
+func newDevTransport(dataDir string) *http.Transport {
+	return newCheckedTransport(http.DefaultTransport, func(ctx context.Context, port string) error {
+		n, err := strconv.Atoi(port)
+		if err != nil {
+			return fmt.Errorf("local instance port %q: %w", port, err)
+		}
+		return localmode.VerifyDevListener(ctx, dataDir, n)
+	})
 }

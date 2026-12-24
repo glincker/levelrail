@@ -8,7 +8,7 @@ import (
 )
 
 func TestUserAliasExpandAndBuiltinWins(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	var out, errb bytes.Buffer
 	if code := runAlias("levelrail-cli", []string{"set", "dp", "apps", "deploy", "--wait"}, &out, &errb); code != exitOK {

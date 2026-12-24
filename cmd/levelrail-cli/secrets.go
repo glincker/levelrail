@@ -241,7 +241,7 @@ func runSecretsGenerateMasterKey(prog string, args []string, stdout, stderr io.W
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitUsage
 	}
-	f, err := os.OpenFile(out, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // operator-chosen output path
+	f, err := openSecretFile(out, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s: secrets generate-master-key: %s\n", prog, err)
 		return exitUsage

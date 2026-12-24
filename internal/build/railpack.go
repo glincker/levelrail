@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"path"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -429,17 +430,18 @@ func copyLayerFiltered(destState, srcState llb.State, filter rpplan.Filter, isLo
 	return destState
 }
 
+// deployLayerPaths returns paths inside the image, so they use slashes on every host.
 func deployLayerPaths(include string, isLocal bool) (srcPath, destPath string) {
 	if isLocal {
-		return include, filepath.Join(rpbuildkit.WorkingDir, filepath.Base(include))
+		return include, path.Join(rpbuildkit.WorkingDir, path.Base(filepath.ToSlash(include)))
 	}
 	switch {
 	case include == "." || include == rpbuildkit.WorkingDir || include == rpbuildkit.WorkingDir+"/":
 		return rpbuildkit.WorkingDir, rpbuildkit.WorkingDir
-	case filepath.IsAbs(include):
+	case path.IsAbs(include):
 		return include, include
 	default:
-		return filepath.Join(rpbuildkit.WorkingDir, include), filepath.Join(rpbuildkit.WorkingDir, include)
+		return path.Join(rpbuildkit.WorkingDir, include), path.Join(rpbuildkit.WorkingDir, include)
 	}
 }
 

@@ -41,7 +41,7 @@ func runKeysGenerate(prog string, args []string, stdout, stderr io.Writer) int {
 		return exitValidation
 	}
 	body := fmt.Sprintf("# created: %s\n# public key: %s\n%s\n", time.Now().UTC().Format(time.RFC3339), recipient, secret)
-	f, err := os.OpenFile(*out, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // operator-chosen output path
+	f, err := openSecretFile(*out, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "cannot create %s (it must not already exist): %v\n", *out, err)
 		return exitValidation
@@ -160,7 +160,7 @@ func runEscrowAck(prog string, args []string, stdout, stderr io.Writer, lookupEn
 }
 
 func writeExclusive(path, content string) error {
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // operator-chosen output path
+	f, err := openSecretFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
 	if err != nil {
 		return fmt.Errorf("cannot create %s (it must not already exist): %w", path, err)
 	}

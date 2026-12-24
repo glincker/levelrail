@@ -188,7 +188,7 @@ func runAuthExport(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("export download: %w", err))
 	}
-	if err := os.WriteFile(*out, data, 0o600); err != nil {
+	if err := writeSecretFile(*out, data); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("write %s: %w", *out, err))
 	}
 	result := map[string]any{"file": *out, "size_bytes": len(data)}

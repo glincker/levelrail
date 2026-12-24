@@ -66,7 +66,7 @@ func (e *vmEnv) login(ctx context.Context, prog string, jsonOut bool, stdout, st
 	got, err := apiclient.IssueLocalLogin(ctx, apiclient.LocalLoginRequest{
 		BaseURL: base, Session: cookie, Days: days, UserAgent: cliUserAgent(), PreviousTokenID: previous,
 		Save: func(c apiclient.Credentials) error {
-			return apiclient.WriteCredentialsFile(prog, apiclient.LocalProfile, c)
+			return writeCredentialsFile(prog, apiclient.LocalProfile, c)
 		},
 	})
 	if err != nil {

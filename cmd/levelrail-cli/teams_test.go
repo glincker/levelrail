@@ -34,7 +34,7 @@ func teamsServer(t *testing.T, reply any) (*httptest.Server, *[]recordedRequest)
 }
 
 func TestRun_Teams(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	tests := []struct {
 		name       string
 		args       []string
@@ -75,7 +75,7 @@ func TestRun_Teams(t *testing.T) {
 }
 
 func TestRun_ScopeFlagsSendHeaders(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	srv, got := teamsServer(t, []apiclient.TeamResource{})
 	var stdout, stderr bytes.Buffer
 	args := []string{"--project", "proj_1", "teams", "list", "--team", "org_a", "--api-url", srv.URL, "--token", "tok"}
@@ -88,7 +88,7 @@ func TestRun_ScopeFlagsSendHeaders(t *testing.T) {
 }
 
 func TestRun_TeamsUseSavesContext(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	srv, got := teamsServer(t, apiclient.TeamResource{ID: "org_a", Name: "Acme"})
 	var stdout, stderr bytes.Buffer
 	if code := run("levelrail-cli-test", []string{"teams", "use", "org_a", "--project", "proj_9", "--api-url", srv.URL, "--token", "tok"}, &stdout, &stderr, envMap()); code != exitOK {

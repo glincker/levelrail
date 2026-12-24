@@ -11,11 +11,11 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/envrules"
+	"github.com/glincker/levelrail/internal/neterr"
 )
 
 const (
@@ -138,7 +138,7 @@ func readableNetError(err error) error {
 	if err == nil {
 		return nil
 	}
-	if errors.Is(err, syscall.ECONNRESET) || errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || strings.Contains(err.Error(), "connection reset") {
+	if neterr.Reset(err) || errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || strings.Contains(err.Error(), "connection reset") {
 		return fmt.Errorf("the control plane closed the connection before answering (a proxy or size limit may have refused the request); the change may not have been saved: %w", err)
 	}
 	return err

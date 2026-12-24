@@ -72,7 +72,7 @@ func runLoginCmd(t *testing.T, prog string, args ...string) (int, string, string
 }
 
 func TestLogin_ReusesValidLoginAndKeepsDeviceID(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	rs := newReuseServer(t, "live-token")
 	const prog = "lr-test-reuse"
 
@@ -108,7 +108,7 @@ func TestLogin_ReusesValidLoginAndKeepsDeviceID(t *testing.T) {
 }
 
 func TestLogin_ExpiredCredentialFallsThroughToLogin(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	rs := newReuseServer(t, "fresh-token")
 	const prog = "lr-test-expired"
 	if err := writeCredentialsFile(prog, defaultProfile, credentials{APIURL: rs.srv.URL, Token: "stale-token", TrustedDevice: "dev-1", InstanceID: "inst-1", Fingerprint: "fp-1"}); err != nil {
@@ -127,7 +127,7 @@ func TestLogin_ExpiredCredentialFallsThroughToLogin(t *testing.T) {
 }
 
 func TestWhoami_NoCredentialPrintsExactFix(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	var out, errb bytes.Buffer
 	code := run("lr-test-none", []string{"whoami", "--json", "--api-url", "http://localhost:1"}, &out, &errb, envMap())
 	if code != exitAPIError {
@@ -143,7 +143,7 @@ func TestWhoami_NoCredentialPrintsExactFix(t *testing.T) {
 }
 
 func TestWhoami_VerifiesLive(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	rs := newReuseServer(t, "live-token")
 	const prog = "lr-test-who"
 	if err := writeCredentialsFile(prog, defaultProfile, credentials{APIURL: rs.srv.URL, Token: "live-token", InstanceID: "inst-1", Fingerprint: "fp-1"}); err != nil {
@@ -176,7 +176,7 @@ func TestLogin_NonTerminalFailsWithTheCommand(t *testing.T) {
 }
 
 func TestNoteExpiry_WarnsOnce(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	const prog = "lr-test-warn"
 	soon := time.Now().Add(2 * time.Hour).UTC().Format(time.RFC3339)
 	if err := writeCredentialsFile(prog, defaultProfile, credentials{APIURL: "http://x", Token: "t", TokenExpiresAt: soon}); err != nil {
@@ -192,7 +192,7 @@ func TestNoteExpiry_WarnsOnce(t *testing.T) {
 }
 
 func TestInit_WritesPointerWithoutSecrets(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	dir := t.TempDir()
 	var out, errb bytes.Buffer
 	args := []string{"init", "--dir", dir, "--yes", "--profile", "work", "--api-url", "https://cp.example.com"}
@@ -232,7 +232,7 @@ func TestRejectedToken_ErrorEndsWithNextStep(t *testing.T) {
 		_, _ = w.Write([]byte(`{"error":"token revoked"}`))
 	}))
 	defer srv.Close()
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	c := apiClientFromFlags("lr-test-401", srv.URL, "stale", "", envMap())
 	_, err := c.Whoami(context.Background())
 	want := nextStepLine("lr-test-401", defaultProfile, srv.URL)
@@ -242,7 +242,7 @@ func TestRejectedToken_ErrorEndsWithNextStep(t *testing.T) {
 }
 
 func TestLoginForce_RevokesPreviousSavedToken(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	const prog = "lr-test-force"
 	var revoked []string
 	mux := http.NewServeMux()

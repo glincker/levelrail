@@ -9,7 +9,7 @@ import (
 
 func TestConfigContextsRoundTrip(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	if err := writeCredentialsFile("lrtest", "prod", credentials{APIURL: "https://prod.example", Token: "x"}); err != nil {
 		t.Fatal(err)
 	}
@@ -43,7 +43,7 @@ func TestConfigContextsRoundTrip(t *testing.T) {
 }
 
 func TestProfileManageAndAllProfiles(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	env := func(string) (string, bool) { return "", false }
 	var out, errb bytes.Buffer
 	for _, args := range [][]string{

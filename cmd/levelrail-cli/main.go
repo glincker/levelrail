@@ -18,6 +18,7 @@ func main() {
 	prog := normalizeProg(os.Args[0])
 	// Piped stdin or stdout implies CI mode; run() only sees env so tests stay deterministic.
 	forceCI = !isTerminal(os.Stdin) || !isTerminal(os.Stdout)
+	restoreConsole := enableConsoleANSI(os.Stdout, os.Stderr)
 	finishHint := startUpdateHint(prog, os.Args[1:], os.Stderr, os.LookupEnv)
 	args, noPager := extractNoPagerFlag(os.Args[1:])
 	out, stopPager := startPager(prog, args, noPager, os.Stdout, os.LookupEnv)
@@ -27,6 +28,7 @@ func main() {
 	if code == exitOK {
 		maybeSkewWarn(prog, os.Args[1:], os.Stderr, isTerminal(os.Stderr), os.LookupEnv, time.Now)
 	}
+	restoreConsole()
 	os.Exit(code)
 }
 

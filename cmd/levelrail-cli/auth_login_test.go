@@ -67,7 +67,7 @@ func TestRun_AuthLogin_MintsAndPersistsToken(t *testing.T) {
 	srv := fakeControlPlane(t, []string{"read", "read:sensitive", "write", "write:sensitive", "deploy"})
 
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "levelrail-cli-test-auth-login"
 
 	var stdout, stderr bytes.Buffer
@@ -104,7 +104,7 @@ func TestRun_AuthLogin_JSONWritesFullTokenResource(t *testing.T) {
 	srv := fakeControlPlane(t, []string{"read"})
 
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 
 	var stdout, stderr bytes.Buffer
 	got := run("levelrail-cli-test-auth-login-json", []string{
@@ -123,7 +123,7 @@ func TestRun_AuthLogin_WrongPassword(t *testing.T) {
 	srv := fakeControlPlane(t, nil)
 
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 
 	var stdout, stderr bytes.Buffer
 	got := run("levelrail-cli-test-auth-login-badpw", []string{"auth", "login", "--username", "admin", "--password", "wrong", "--api-url", srv.URL}, &stdout, &stderr, envMap())
@@ -150,7 +150,7 @@ func TestRun_AuthLogin_TwoFactorStopsWithTheFix(t *testing.T) {
 	}))
 	defer srv.Close()
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "levelrail-cli-test-2fa"
 
 	var stdout, stderr bytes.Buffer
@@ -175,7 +175,7 @@ func TestRun_AuthLogin_TwoFactorStopsWithTheFix(t *testing.T) {
 
 func TestRun_AuthLogin_MissingUsername(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 
 	var stdout, stderr bytes.Buffer
 	// An empty stdin must surface as an error, not a hang or a blank-username login attempt.
@@ -201,7 +201,7 @@ func TestRun_AuthLogin_Help(t *testing.T) {
 
 func TestRun_AuthLogin_PrintTokenShowsValue(t *testing.T) {
 	srv := fakeControlPlane(t, []string{"read", "read:sensitive", "write", "write:sensitive", "deploy"})
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 
 	var stdout, stderr bytes.Buffer
 	got := run("levelrail-cli-test-auth-login-print", []string{"auth", "login", "--username", "admin", "--password", "correct-horse", "--api-url", srv.URL, "--print-token"}, &stdout, &stderr, envMap())
@@ -228,7 +228,7 @@ func TestRun_AuthLogin_WithTokenFromStdin(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "levelrail-cli-test-auth-login-stdin"
 
 	var stdout, stderr bytes.Buffer

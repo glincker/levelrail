@@ -67,7 +67,7 @@ func TestPollAgentSignIn_Denied(t *testing.T) {
 func TestRun_AgentsLogin_SavesOwnProfile(t *testing.T) {
 	srv, bodies := agentLoginServer(t, []string{"ok"})
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	var stdout, stderr strings.Builder
 	code := runAgents("levelrail-cli-test", []string{"login", "--name", "Code Bot", "--client", "codex", "--api-url", srv.URL, "--json"}, &stdout, &stderr, envMap())
 	if code != exitOK {

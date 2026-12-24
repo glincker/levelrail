@@ -12,7 +12,7 @@ Usage:
   levelrail-cli completion zsh     print a zsh completion script
   levelrail-cli completion fish    print a fish completion script
   levelrail-cli completion powershell    print a PowerShell completion script
-  levelrail-cli completion install [--shell bash|zsh|fish]   write the script and print the line to add
+  levelrail-cli completion install [--shell bash|zsh|fish|powershell]   write the script and print the line to add
 
 Completes command and subcommand names for the CLI's full command tree
 (apps, databases, channels, and so on), plus each command's own flags after "--" and the global flags (--json --output --query --token --api-url --debug --insecure-http --no-color --no-input --non-interactive --api-timeout --api-retries -h --help).

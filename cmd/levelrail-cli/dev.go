@@ -18,6 +18,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/glincker/levelrail/internal/fsacl"
 	"github.com/glincker/levelrail/internal/localmode"
 )
 
@@ -55,9 +56,9 @@ func parseDevArgs(prog string, args []string, stderr io.Writer) (devOptions, err
 		o.sub, args = args[0], args[1:]
 	}
 	switch o.sub {
-	case "", "start", "stop", "status", "login-link":
+	case "", "start", "stop", "status", "login", "login-link", "reset-password":
 	default:
-		return o, fmt.Errorf("unknown dev command %q (use stop, status or login-link)", o.sub)
+		return o, fmt.Errorf("unknown dev command %q (use stop, status, login, login-link or reset-password)", o.sub)
 	}
 	fs := flag.NewFlagSet(prog+" dev", flag.ContinueOnError)
 	fs.SetOutput(stderr)
@@ -68,8 +69,8 @@ func parseDevArgs(prog string, args []string, stderr io.Writer) (devOptions, err
 	fs.BoolVar(&o.noOpen, "no-open", false, "do not open the dashboard in a browser")
 	fs.BoolVar(&o.reset, "reset", false, "delete the local instance's data and start fresh")
 	fs.StringVar(&o.bin, "bin", "", "control plane binary to run (default: next to this binary, then PATH, env "+envDevControlPlan+")")
-	fs.BoolVar(&o.jsonOut, "json", false, "status and login-link: print the result as JSON")
-	fs.StringVar(&o.user, "user", "", "login-link: email or user id to sign in as (default: the setup admin)")
+	fs.BoolVar(&o.jsonOut, "json", false, "status, login, login-link and reset-password: print the result as JSON")
+	fs.StringVar(&o.user, "user", "", "login-link and reset-password: account email or user id")
 	fs.DurationVar(&o.ttl, "ttl", 0, "login-link: how long the link stays usable (at most 15m)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, devUsage(prog)) }
 	if err := fs.Parse(args); err != nil {
@@ -95,7 +96,9 @@ func devUsage(prog string) string {
   %[1]s dev [flags]       run a private instance on this machine, open its dashboard
   %[1]s dev status        show whether it is running and where
   %[1]s dev stop          shut it down
+  %[1]s dev login         save a short lived API token as profile "this-mac"
   %[1]s dev login-link    print a single-use sign-in link for the local dashboard
+  %[1]s dev reset-password  reset a local account password and save it in the data directory
 
 Runs the control plane bound to 127.0.0.1 with its own data directory, generates
 an admin sign-in (printed once, kept in the data directory with mode 0600) and
@@ -113,8 +116,9 @@ Flags:
   --no-open         do not open the dashboard in a browser
   --reset           delete the local instance's data first
   --bin PATH        control plane binary (default: next to this binary, then PATH, env %[3]s)
-  --json            status and login-link: print JSON
+  --json            status, login, login-link and reset-password: print JSON
   --user EMAIL      login-link: account to sign in as (default: the setup admin)
+                    reset-password: account to reset (default: the saved one, else admin)
   --ttl DURATION    login-link: lifetime, at most 15m (default: the server setting)
 `, prog, envDevDataDir, envDevControlPlan)
 }
@@ -180,6 +184,14 @@ func engineHost(sock string) string {
 	return "unix://" + sock
 }
 
+// envNameKey folds a variable name the way the OS compares it: Windows ignores case.
+func envNameKey(name string) string {
+	if runtime.GOOS == "windows" {
+		return strings.ToUpper(name)
+	}
+	return name
+}
+
 // devChildEnv layers the local-instance settings over base and drops settings that would defeat them.
 func devChildEnv(base []string, c devEnvConfig) []string {
 	drop := map[string]bool{
@@ -191,7 +203,7 @@ func devChildEnv(base []string, c devEnvConfig) []string {
 	out := make([]string, 0, len(base)+12)
 	for _, kv := range base {
 		k, _, _ := strings.Cut(kv, "=")
-		if !drop[k] {
+		if !drop[envNameKey(k)] {
 			out = append(out, kv)
 		}
 	}
@@ -228,25 +240,29 @@ func runDev(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 			_, _ = fmt.Fprintf(stderr, "%s dev: %v\n", prog, err)
 			return exitValidation
 		}
-		if o.sub == "stop" || o.sub == "status" || o.sub == "login-link" {
+		if o.sub == "stop" || o.sub == "status" || o.sub == "login" || o.sub == "login-link" || o.sub == "reset-password" {
 			if dir, ok := followCustomDevDir(o.dataDir); ok {
 				o.dataDir = dir
 			}
 		}
 	}
-	switch o.sub {
+	switch sub := o.sub; sub {
 	case "stop":
 		return devStop(prog, o, stdout, stderr)
 	case "status":
 		return devStatus(prog, o, stdout, stderr)
+	case "login":
+		return devLogin(prog, o, stdout, stderr, lookupEnv)
 	case "login-link":
 		return devLoginLink(prog, o, stdout, stderr, lookupEnv)
+	case "reset-password":
+		return devResetPassword(prog, o, stdout, stderr, lookupEnv)
 	}
 	return devStart(prog, o, stdout, stderr, lookupEnv)
 }
 
 func devStart(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	if st, ok, _ := localmode.ReadState(o.dataDir); ok && processAlive(st.PID) {
+	if st, ok, _ := localmode.ReadState(o.dataDir); ok && supervisorAlive(st) {
 		_, _ = fmt.Fprintf(stderr, "%s dev: already running (pid %d) at %s; use \"%s dev stop\" first\n", prog, st.PID, st.Dashboard, prog)
 		return exitValidation
 	}
@@ -273,7 +289,7 @@ func devStart(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv fun
 			return exitValidation
 		}
 	}
-	if err := os.MkdirAll(o.dataDir, 0o750); err != nil {
+	if err := localmode.MakeDataDir(o.dataDir, fsacl.ProtectLocal); err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s dev: create data directory: %v\n", prog, err)
 		return exitValidation
 	}
@@ -361,6 +377,9 @@ func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, firs
 		_, _ = fmt.Fprintf(s.stderr, "%s dev: start control plane: %v\n", s.prog, err)
 		return exitNetwork, s.switchFailed(err)
 	}
+	if err := superviseChild(cmd.Process.Pid); err != nil {
+		_, _ = fmt.Fprintf(s.stderr, "%s dev: warning: a killed supervisor may leave the control plane running: %v\n", s.prog, err)
+	}
 	var waitErr error
 	exited := make(chan struct{})
 	go func() { waitErr = cmd.Wait(); close(exited) }()
@@ -375,10 +394,17 @@ func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, firs
 		<-exited
 		return exitOK, false
 	}
-	st := localmode.State{PID: os.Getpid(), DataDir: s.opts.dataDir, Dashboard: url, HTTPPort: s.ports.HTTP, HTTPSPort: s.ports.HTTPS, Started: time.Now().UTC(), PortChange: true}
+	st := localmode.State{PID: os.Getpid(), ChildPID: cmd.Process.Pid, DataDir: s.opts.dataDir, Dashboard: url, HTTPPort: s.ports.HTTP, HTTPSPort: s.ports.HTTPS, Started: time.Now().UTC(), PortChange: true}
 	if err := localmode.WriteState(st); err != nil {
 		_, _ = fmt.Fprintf(s.stderr, "%s dev: %v\n", s.prog, err)
 	}
+	// A stopped or restarting control plane no longer vouches for its port.
+	defer func() {
+		st.ChildPID = 0
+		if err := localmode.WriteState(st); err != nil {
+			_, _ = fmt.Fprintf(s.stderr, "%s dev: %v\n", s.prog, err)
+		}
+	}()
 	switched := s.change != nil
 	s.finishSwitch(true, "")
 	setupURL := localmode.SetupLink(s.opts.dataDir, url)
@@ -522,7 +548,7 @@ func devStatus(prog string, o devOptions, stdout, stderr io.Writer) int {
 		return exitNetwork
 	}
 	var admin localmode.Admin
-	if ok && processAlive(st.PID) {
+	if ok && supervisorAlive(st) {
 		res = devStatusResult{Running: true, PID: st.PID, Dashboard: st.Dashboard, AppsPort: st.HTTPPort, DataDir: st.DataDir}
 		var has bool
 		if admin, has, err = localmode.LoadAdmin(st.DataDir); err != nil {
@@ -558,7 +584,7 @@ func devStop(prog string, o devOptions, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "%s dev stop: %v\n", prog, err)
 		return exitNetwork
 	}
-	if !ok || !processAlive(st.PID) {
+	if !ok || !supervisorAlive(st) {
 		localmode.ClearState(o.dataDir)
 		_, _ = fmt.Fprintf(stdout, "not running (data dir %s)\nif it was started with a custom directory, pass the same --data-dir\n", o.dataDir)
 		return exitOK
@@ -569,7 +595,7 @@ func devStop(prog string, o devOptions, stdout, stderr io.Writer) int {
 	}
 	deadline := time.Now().Add(devStopTimeout)
 	for time.Now().Before(deadline) {
-		if !processAlive(st.PID) {
+		if !supervisorAlive(st) {
 			_, _ = fmt.Fprintln(stdout, "stopped")
 			return exitOK
 		}
@@ -636,7 +662,7 @@ func recordCustomDevDir(defaultDir, dir string) error {
 // followCustomDevDir returns the recorded custom dir only while an
 // instance there is still alive, and only when the default has none.
 func followCustomDevDir(defaultDir string) (string, bool) {
-	if st, ok, _ := localmode.ReadState(defaultDir); ok && processAlive(st.PID) {
+	if st, ok, _ := localmode.ReadState(defaultDir); ok && supervisorAlive(st) {
 		return "", false
 	}
 	b, err := os.ReadFile(filepath.Join(defaultDir, devLastDirFile)) //nolint:gosec // fixed file name under the per-user default dir
@@ -647,7 +673,7 @@ func followCustomDevDir(defaultDir string) (string, bool) {
 	if dir == "" || !filepath.IsAbs(dir) {
 		return "", false
 	}
-	if st, ok, _ := localmode.ReadState(dir); ok && processAlive(st.PID) {
+	if st, ok, _ := localmode.ReadState(dir); ok && supervisorAlive(st) {
 		return dir, true
 	}
 	return "", false

@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"testing"
@@ -189,5 +190,37 @@ func TestCpRecursiveUploadsTree(t *testing.T) {
 	sort.Strings(paths)
 	if code != exitOK || len(paths) != 2 || paths[0] != "site/a.txt" || paths[1] != "site/sub/b.txt" {
 		t.Fatalf("code %d paths %v err %q", code, paths, errb.String())
+	}
+}
+
+// "/" stands in for the names only Windows refuses, so every OS covers the path.
+func TestCpRecursiveReportsNamesItCannotStore(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/download") {
+			_, _ = w.Write([]byte("x"))
+			return
+		}
+		_, _ = w.Write([]byte(`{"entries":[{"name":"..","type":"dir"},{"name":"../up.txt","type":"file"},{"name":"ok.txt","type":"file"},{"name":"OK.txt","type":"file"}]}`))
+	}))
+	defer srv.Close()
+	dest := filepath.Join(t.TempDir(), "out")
+	var out, errb bytes.Buffer
+	code := run("lr", []string{"cp", "-r", "web/data:site", dest, "--token", "t"}, &out, &errb, kubectlLookup(srv.URL))
+	if code == exitOK || !strings.Contains(errb.String(), "../up.txt") {
+		t.Errorf("code %d err %q, want the refused name", code, errb.String())
+	}
+	if runtime.GOOS == "windows" && !strings.Contains(errb.String(), "OK.txt") {
+		t.Errorf("a name that differs only in case overwrote a file: %q", errb.String())
+	}
+	if _, err := os.Stat(filepath.Join(dest, "ok.txt")); err != nil {
+		t.Errorf("the other files must still be saved: %v", err)
+	}
+}
+
+func TestSavableNameOnWindows(t *testing.T) {
+	for _, name := range []string{"2026-12-23T10:00:00.log", "NUL", `a\b`, "cfg."} {
+		if savableName(name) != (runtime.GOOS != "windows") {
+			t.Errorf("savableName(%q) is wrong on %s", name, runtime.GOOS)
+		}
 	}
 }

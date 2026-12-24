@@ -76,7 +76,7 @@ func runDoctorBundle(ctx context.Context, path, prog, tokenFlag, apiURLFlag, pro
 	}
 	files = append([]diagbundle.File{{Name: "versions.json", Data: meta}}, files...)
 
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // the path is the one the operator asked for
+	f, err := openSecretFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create bundle: %w", err))
 	}
@@ -97,7 +97,7 @@ func runDoctorBundle(ctx context.Context, path, prog, tokenFlag, apiURLFlag, pro
 
 // saveServerBundle writes a zip the control plane already redacted.
 func saveServerBundle(path string, data []byte, stdout, stderr io.Writer, jsonOut bool) int {
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // the path is the one the operator asked for
+	f, err := openSecretFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create bundle: %w", err))
 	}

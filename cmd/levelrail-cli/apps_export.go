@@ -122,7 +122,7 @@ func writeExportFile(path, name string, body []byte, force bool) error {
 	if err != nil {
 		flags |= os.O_EXCL
 	}
-	f, err := os.OpenFile(path, flags, 0o600) //nolint:gosec // path is the export dir plus an allowlisted name
+	f, err := openSecretFile(path, flags)
 	if err != nil {
 		return err
 	}

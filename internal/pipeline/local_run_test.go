@@ -89,3 +89,22 @@ func TestLocalRuntimeCopiesIntoJobContainersOnly(t *testing.T) {
 		t.Fatalf("copied into %v", copied)
 	}
 }
+
+// Windows keeps no executable bit, so the copy must add it or "./build.sh" fails in the job.
+func TestLocalWriteTreeKeepsScriptsExecutable(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "build.sh"), []byte("#!/bin/sh\n"), 0o700); err != nil { //nolint:gosec // the test needs an executable file
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	if err := writeLocalTree(context.Background(), &buf, LocalTree{Root: dir}); err != nil {
+		t.Fatal(err)
+	}
+	h, err := tar.NewReader(&buf).Next()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if h.Mode&0o100 == 0 {
+		t.Errorf("%s mode = %o, want it executable", h.Name, h.Mode)
+	}
+}

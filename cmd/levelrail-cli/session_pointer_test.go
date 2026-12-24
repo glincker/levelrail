@@ -44,7 +44,7 @@ func writePointer(t *testing.T, apiURL string) {
 }
 
 func TestPointerAddressDifferingFromSavedIsRefused(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	saved := newReuseServer(t, "live-token")
 	other, all, _ := countingServer(t)
 	const prog = "lr-test-pointer"
@@ -76,7 +76,7 @@ func TestPointerAddressDifferingFromSavedIsRefused(t *testing.T) {
 }
 
 func TestPointerOnlyAddressIsNeverResolved(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	other, _, _ := countingServer(t)
 	writePointer(t, other.URL)
 	if got := resolveAPIURL("", envMap(), "lr-test-pointer-free", defaultProfile); got != defaultAPIURL {
@@ -95,7 +95,7 @@ func TestEnvTokenNotSentToPointerOnlyAddress(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			t.Setenv("HOME", t.TempDir())
+			setTestHome(t, t.TempDir())
 			other, all, _ := countingServer(t)
 			const prog = "lr-test-pointer-env"
 			if c.savedURL != "" {
@@ -126,7 +126,7 @@ func TestEnvTokenNotSentToPointerOnlyAddress(t *testing.T) {
 }
 
 func TestPointerMatchingSavedAddressIsUsed(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	rs := newReuseServer(t, "match-token")
 	const prog = "lr-test-pointer-match"
 	if err := writeCredentialsFile(prog, defaultProfile, credentials{APIURL: rs.srv.URL, InstanceID: "inst-1", Fingerprint: "fp-1"}); err != nil {
@@ -151,7 +151,7 @@ func TestPointerMatchingSavedAddressIsUsed(t *testing.T) {
 }
 
 func TestPointerPlainHTTPToAnotherMachineIsRefused(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	writePointer(t, "http://203.0.113.7:8080")
 	env := envOf(map[string]string{envAPIToken: "env-token"})
 	if _, err := apiClientFromFlags("lr-test-pointer-http", "", "", "", env).Whoami(t.Context()); err == nil || !strings.Contains(err.Error(), "plain http") {
@@ -160,7 +160,7 @@ func TestPointerPlainHTTPToAnotherMachineIsRefused(t *testing.T) {
 }
 
 func TestFirstRunLoginRefusesPointerOnlyAddress(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	other, all, _ := countingServer(t)
 	const prog = "lr-test-pointer-first-run"
 	writePointer(t, other.URL)
@@ -185,7 +185,7 @@ func TestFirstRunLoginRefusesPointerOnlyAddress(t *testing.T) {
 }
 
 func TestExplicitAddressBeatsPointer(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	rs := newReuseServer(t, "flag-token")
 	other, all, _ := countingServer(t)
 	writePointer(t, other.URL)
@@ -204,7 +204,7 @@ func TestExplicitAddressBeatsPointer(t *testing.T) {
 }
 
 func TestLogin_UnpinnedProfileDoesNotSendSavedTokenToFlagURL(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	other, all, authed := countingServer(t)
 	const prog = "lr-test-unpinned"
 	if err := writeCredentialsFile(prog, defaultProfile, credentials{APIURL: "http://127.0.0.1:1", Token: "saved-token"}); err != nil {
@@ -219,7 +219,7 @@ func TestLogin_UnpinnedProfileDoesNotSendSavedTokenToFlagURL(t *testing.T) {
 }
 
 func TestWriteCredentials_ClearsTrustedDeviceWhenInstanceChanges(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	const prog = "lr-test-device-clear"
 	if err := writeCredentialsFile(prog, defaultProfile, credentials{APIURL: "http://a", Token: "t1", InstanceID: "inst-a", TrustedDevice: "dev-a"}); err != nil {
 		t.Fatal(err)

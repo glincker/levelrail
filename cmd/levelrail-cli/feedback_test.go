@@ -24,7 +24,7 @@ func stubFeedback(t *testing.T, stdin string, piped bool) *[]string {
 
 func runFeedbackForTest(t *testing.T, env map[string]string, args ...string) (stdout, stderr string, code int) {
 	t.Helper()
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	var out, errOut bytes.Buffer
 	code = run("levelrail-cli", append([]string{"feedback"}, args...), &out, &errOut, fakeEnv(env))
 	return out.String(), errOut.String(), code
@@ -88,7 +88,7 @@ func TestFeedbackNeverOpensABrowserWhenNonInteractive(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			opened := stubFeedback(t, "", false)
 			var out, errOut bytes.Buffer
-			t.Setenv("HOME", t.TempDir())
+			setTestHome(t, t.TempDir())
 			if code := run("levelrail-cli", tc.args, &out, &errOut, fakeEnv(tc.env)); code != exitOK {
 				t.Fatalf("exit %d: %s", code, errOut.String())
 			}

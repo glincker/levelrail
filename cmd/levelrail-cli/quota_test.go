@@ -9,7 +9,7 @@ import (
 )
 
 func TestRun_Quota(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	reply := apiclient.QuotaResource{
 		Scope: "project", ScopeID: "proj_1", Name: "shop",
 		Effective: apiclient.QuotaLimits{MaxApps: 5},

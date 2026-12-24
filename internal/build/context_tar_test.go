@@ -116,6 +116,7 @@ func TestUntarContext_RejectsUnsafePaths(t *testing.T) {
 		{name: "escaping symlink", entry: tar.Header{Name: "link", Linkname: "../outside", Typeflag: tar.TypeSymlink, Mode: 0o777}},
 		{name: "nested escaping symlink", entry: tar.Header{Name: "a/b/link", Linkname: "../../../outside", Typeflag: tar.TypeSymlink, Mode: 0o777}},
 		{name: "absolute symlink", entry: tar.Header{Name: "link", Linkname: "/etc/passwd", Typeflag: tar.TypeSymlink, Mode: 0o777}},
+		{name: "nested absolute symlink", entry: tar.Header{Name: "a/link", Linkname: "/etc/passwd", Typeflag: tar.TypeSymlink, Mode: 0o777}},
 	}
 
 	for _, tt := range tests {

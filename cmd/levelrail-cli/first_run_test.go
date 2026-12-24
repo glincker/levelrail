@@ -69,7 +69,7 @@ func TestRun_AppsDeploysRollbackAlias(t *testing.T) {
 }
 
 func TestSetup_FirstRunFlow(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	var gotArgs []string
 	orig := setupLogin
 	t.Cleanup(func() { setupLogin = orig })
@@ -107,7 +107,7 @@ func TestSetup_FirstRunMakesNoReleaseFeedCall(t *testing.T) {
 }
 
 func TestBannerInfo_TechnicalLinesOnly(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	info := bannerInfo("levelrail-cli-test", "https://api.example.com/")
 	if len(info) < 2 || !strings.HasPrefix(info[0], "Levelrail CLI ") || info[1] != "api.example.com" {
 		t.Fatalf("banner info = %q", info)

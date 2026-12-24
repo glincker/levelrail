@@ -82,7 +82,7 @@ func leafPaths(prefix []string, nodes map[string]*cmdNode) [][]string {
 
 func TestEveryLeafCommandSupportsJSON(t *testing.T) {
 	t.Chdir(t.TempDir())
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	leaves := leafPaths(nil, cliCommandTree)
 	sort.Slice(leaves, func(i, j int) bool { return strings.Join(leaves[i], " ") < strings.Join(leaves[j], " ") })

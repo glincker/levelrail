@@ -11,9 +11,9 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
-	"syscall"
 
 	"github.com/glincker/levelrail/internal/clistyle"
+	"github.com/glincker/levelrail/internal/neterr"
 )
 
 // cliError carries the cause and next commands beside the failure, so call
@@ -139,7 +139,7 @@ func transportGuidance(prog string, err error) (msg, why string, next []string, 
 	var recHdr tls.RecordHeaderError
 	var nerr net.Error
 	switch {
-	case errors.Is(err, syscall.ECONNREFUSED):
+	case neterr.Refused(err):
 		why = "connection refused, nothing is listening at that address"
 	case errors.As(err, &dns):
 		why = fmt.Sprintf("the host name %q did not resolve", dns.Name)
@@ -149,7 +149,7 @@ func transportGuidance(prog string, err error) (msg, why string, next []string, 
 		why = "the server did not answer with TLS, check http versus https in the URL"
 	case errors.As(err, &nerr) && nerr.Timeout():
 		why = "no answer before the timeout, the server may be down or blocked on this network"
-	case errors.Is(err, syscall.ECONNRESET):
+	case neterr.Reset(err):
 		why = "the connection was reset by the server or a proxy"
 	default:
 		return "", "", nil, false

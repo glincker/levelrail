@@ -61,7 +61,7 @@ func fakeLoginPlane(t *testing.T) (port int, seen *[]string) {
 
 func loginVM(t *testing.T, port int) (*vmEnv, *fakeLima) {
 	t.Helper()
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	apiclient.ResetServerPins()
 	// The fake control plane is this test process, not an ssh forward.
 	t.Cleanup(apiclient.SetLocalForwardCheck(func(context.Context, string) error { return nil }))
@@ -152,7 +152,7 @@ func TestVMLoginRefusesUnsafeStates(t *testing.T) {
 		}
 	}
 	theirs := apiclient.Credentials{APIURL: "https://other.example.test", Token: "keep-me"}
-	if err := apiclient.WriteCredentialsFile("cli", apiclient.LocalProfile, theirs); err != nil {
+	if err := writeCredentialsFile("cli", apiclient.LocalProfile, theirs); err != nil {
 		t.Fatal(err)
 	}
 	if code, _, errs := runVMCmd(e, nil, "login"); code == 0 || !strings.Contains(errs, "already points at") {
@@ -179,7 +179,7 @@ func TestVMSidecarCarriesForwardedAppPort(t *testing.T) {
 }
 
 func TestPortForwardExitsWhenStdinCloses(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	inR, inW := io.Pipe()
 	outR, outW := io.Pipe()
 	old := stdinSource

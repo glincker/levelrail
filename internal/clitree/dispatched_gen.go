@@ -903,6 +903,7 @@ var DispatchedVerbs = []string{
 	"reserve",
 	"reset",
 	"reset-2fa",
+	"reset-password",
 	"residency",
 	"resilience",
 	"resize",

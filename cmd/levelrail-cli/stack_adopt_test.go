@@ -44,7 +44,7 @@ func runAdopt(t *testing.T, srv *httptest.Server, args ...string) (int, string) 
 }
 
 func TestStackAdoptFromExportWritesFileAndRefusesOverwrite(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	var planned bool
 	srv := adoptServer(t, &planned)

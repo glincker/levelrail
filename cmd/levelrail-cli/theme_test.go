@@ -18,7 +18,7 @@ func runThemeCLI(t *testing.T, env map[string]string, args ...string) (int, stri
 }
 
 func TestTheme_CommandListShowSetPreview(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	themeFlag = ""
 
@@ -93,7 +93,7 @@ func TestTheme_FlagExtract(t *testing.T) {
 }
 
 func TestTheme_AccountSyncAndSet(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	themeFlag = ""
 	var puts []string

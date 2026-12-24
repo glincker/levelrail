@@ -42,7 +42,9 @@ func SetupLink(dataDir, dashboard string) string {
 
 // State is what a running supervisor records so stop and status can find it.
 type State struct {
-	PID       int       `json:"pid"`
+	PID int `json:"pid"`
+	// ChildPID is the control plane process, 0 while it is not running.
+	ChildPID  int       `json:"child_pid,omitempty"`
 	DataDir   string    `json:"data_dir"`
 	Dashboard string    `json:"dashboard_url"`
 	HTTPPort  int       `json:"http_port"`

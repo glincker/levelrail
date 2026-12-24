@@ -362,7 +362,7 @@ func runAppsEnvExport(prog string, args []string, stdout, stderr io.Writer, look
 		_, _ = io.WriteString(stdout, text)
 		return exitOK
 	}
-	if err := os.WriteFile(out, []byte(text), 0o600); err != nil {
+	if err := writeSecretFile(out, []byte(text)); err != nil {
 		return reportError(stdout, stderr, false, newValidationError("write %q: %v", out, err))
 	}
 	_, _ = fmt.Fprintf(stdout, "wrote %d line(s) to %s\n", strings.Count(text, "\n"), out)

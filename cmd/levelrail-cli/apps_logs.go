@@ -151,7 +151,7 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 
 	out := stdout
 	if outFile != "" {
-		f, ferr := os.OpenFile(outFile, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // path is the operator's own flag
+		f, ferr := openSecretFile(outFile, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
 		if ferr != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("open --file: %w", ferr))
 		}

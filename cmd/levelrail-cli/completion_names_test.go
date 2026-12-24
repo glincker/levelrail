@@ -21,7 +21,7 @@ func namesEnv(extra map[string]string) func(string) (string, bool) {
 
 func isolateHome(t *testing.T) {
 	t.Helper()
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 }
 

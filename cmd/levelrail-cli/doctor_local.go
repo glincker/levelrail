@@ -11,13 +11,13 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	dockerclient "github.com/docker/docker/client"
 
 	"github.com/glincker/levelrail/internal/cliupdate"
 	"github.com/glincker/levelrail/internal/localmode"
+	"github.com/glincker/levelrail/internal/neterr"
 	"github.com/glincker/levelrail/kit/diskspace"
 )
 
@@ -151,8 +151,7 @@ func localPortCheck(ctx context.Context, port int) doctorCheckResource {
 	case err == nil:
 		_ = ln.Close()
 		c.Status, c.Message = "ok", "available"
-	// 10048 is Windows' WSAEADDRINUSE, which syscall.EADDRINUSE does not match there.
-	case errors.Is(err, syscall.EADDRINUSE), runtime.GOOS == "windows" && errors.Is(err, syscall.Errno(10048)):
+	case neterr.AddrInUse(err):
 		c.Status, c.Message = "warn", "in use, expected if the control plane or another web server runs on this host"
 		c.Fix = "if the control plane is not running here, find the holder with: ss -ltnp 'sport = :" + strconv.Itoa(port) + "'"
 		if runtime.GOOS == "windows" {

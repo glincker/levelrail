@@ -205,7 +205,15 @@ func resolveEnvValue(key, v string, allowFiles bool, stdinUsed *bool) (string, e
 	if !utf8.Valid(raw) || strings.IndexByte(string(raw), 0) >= 0 {
 		return "", newValidationError("%s: value from %s must be valid UTF-8 without NUL bytes", key, src)
 	}
-	return strings.TrimSuffix(string(raw), "\n"), nil
+	return trimLineEnding(string(raw)), nil
+}
+
+// trimLineEnding drops one trailing newline; PowerShell ends piped text with CRLF.
+func trimLineEnding(s string) string {
+	if line, ok := strings.CutSuffix(s, "\n"); ok {
+		return strings.TrimSuffix(line, "\r")
+	}
+	return s
 }
 
 // isExplicitPath keeps a value like "@oncall" literal: only absolute, ./ ../ and ~ forms name a file.

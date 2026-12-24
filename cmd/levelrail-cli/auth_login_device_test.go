@@ -117,7 +117,7 @@ func TestRun_AuthLoginDevice_FullFlow(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 
 	var stdout, stderr strings.Builder
 	got := runAuthLogin("levelrail-cli-test", []string{"--device", "--print-token", "--api-url", srv.URL}, &stdout, &stderr, envMap(), strings.NewReader(""))

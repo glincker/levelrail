@@ -84,7 +84,7 @@ func downloadDatabaseLogsToFile(client *Client, name, path string, from, to time
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("download logs for database %q: %w", name, err))
 	}
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // path is the operator's own flag
+	f, err := openSecretFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("open --file: %w", err))
 	}

@@ -45,7 +45,7 @@ func TestSkew_Matrix(t *testing.T) {
 
 func skewEnv(t *testing.T, extra map[string]string) func(string) (string, bool) {
 	t.Helper()
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	old := version.Version
 	version.Version = "1.0.1"
 	oldCI, oldJSON := forceCI, errorsAsJSON

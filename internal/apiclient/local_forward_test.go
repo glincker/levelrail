@@ -110,8 +110,8 @@ func TestRealForwardCheckRefusesAnOrdinaryListener(t *testing.T) {
 func TestLocalLoginTokenNeverLeavesTheLocalName(t *testing.T) {
 	holdForward(t)
 	s := newCountingServer(t)
-	t.Setenv("HOME", t.TempDir())
-	if err := WriteCredentialsFile("cli", LocalProfile, Credentials{APIURL: "http://levelrail.localhost:" + s.port, Token: "local-only-tok", TokenID: "id1"}); err != nil {
+	setTestHome(t, t.TempDir())
+	if err := WriteCredentialsFile("cli", LocalProfile, Credentials{APIURL: "http://levelrail.localhost:" + s.port, Token: "local-only-tok", TokenID: "id1"}, noProtect); err != nil {
 		t.Fatal(err)
 	}
 	none := func(string) (string, bool) { return "", false }

@@ -167,7 +167,7 @@ func TestAuthLogin_PairingCode(t *testing.T) {
 			}))
 			defer srv.Close()
 			home := t.TempDir()
-			t.Setenv("HOME", home)
+			setTestHome(t, home)
 			var stdout, stderr bytes.Buffer
 			got := run("levelrail-cli-test-pair", []string{"auth", "login", "--code", "ABCD-EF23", "--api-url", srv.URL}, &stdout, &stderr, envMap())
 			if got != tt.wantExit {

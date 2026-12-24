@@ -149,7 +149,7 @@ func writeCertExportFile(path string, data []byte, overwrite bool) error {
 	if overwrite {
 		flags = os.O_WRONLY | os.O_CREATE | os.O_TRUNC
 	}
-	f, err := os.OpenFile(path, flags, 0o600) //nolint:gosec // operator-supplied output path
+	f, err := openSecretFile(path, flags)
 	if err != nil {
 		if os.IsExist(err) {
 			return fmt.Errorf("%s already exists (use -o with --force to replace it)", path)

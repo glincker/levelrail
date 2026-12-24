@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"sort"
 	"strings"
 )
@@ -58,7 +57,7 @@ func expandShortFlags(args []string) []string {
 
 // editorRunner is swapped in tests; the real one hands the terminal to $EDITOR.
 var editorRunner = func(editor, path string) error {
-	cmd := exec.Command("sh", "-c", editor+` "$1"`, "edit", path) //nolint:gosec // the operator chose this editor command
+	cmd := editorCommand(editor, path)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("editor %q: %w", editor, err)
@@ -72,5 +71,5 @@ func pickEditor(lookupEnv func(string) (string, bool)) string {
 			return v
 		}
 	}
-	return "vi"
+	return defaultEditor()
 }

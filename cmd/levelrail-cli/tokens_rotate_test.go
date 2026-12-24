@@ -14,7 +14,7 @@ import (
 
 func TestAuthRotateRewritesProfileAtomically(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	exp := time.Now().Add(30 * 24 * time.Hour).UTC().Truncate(time.Second)
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/v1/auth/whoami", func(w http.ResponseWriter, r *http.Request) {

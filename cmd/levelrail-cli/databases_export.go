@@ -181,7 +181,7 @@ func writeDumpFile(path string, force bool, fill func(io.Writer) (int64, error))
 	}
 	tmpName := tmp.Name()
 	defer func() { _ = os.Remove(tmpName) }()
-	if err := tmp.Chmod(0o600); err != nil {
+	if err := errors.Join(tmp.Chmod(0o600), protectSecretFile(tmp)); err != nil {
 		_ = tmp.Close()
 		return 0, fmt.Errorf("restrict dump file mode: %w", err)
 	}

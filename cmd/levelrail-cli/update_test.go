@@ -27,7 +27,7 @@ func updateTestEnv(t *testing.T, tag string, extra map[string]string) (env func(
 		_, _ = fmt.Fprintf(w, `[{"tag_name":%q,"prerelease":false,"assets":[{"name":%q}]}]`, tag, asset)
 	}))
 	t.Cleanup(srv.Close)
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	vars := map[string]string{envReleaseAPIURL: srv.URL, envInsecureMirror: "1"}
 	for k, v := range extra {
 		vars[k] = v

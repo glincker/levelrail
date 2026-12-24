@@ -7,11 +7,11 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"syscall"
 	"time"
 
 	"github.com/glincker/levelrail/internal/diskfree"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/neterr"
 	"github.com/glincker/levelrail/kit/diskspace"
 )
 
@@ -212,7 +212,7 @@ func (rt *Router) doctorCheckPort(port int) doctorCheckResource {
 		_ = ln.Close()
 		return doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK, Message: "available"}
 	}
-	if errors.Is(err, syscall.EADDRINUSE) {
+	if neterr.AddrInUse(err) {
 		if rt.ingressPortOwner != nil && rt.ingressPortOwner.OwnsPort(port) {
 			return doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK, Message: "in use by this control plane's own ingress, as expected"}
 		}

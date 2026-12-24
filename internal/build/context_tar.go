@@ -187,7 +187,8 @@ func writeContextFile(root *os.Root, name string, r io.Reader, mode os.FileMode)
 // writeContextSymlink refuses an absolute link or one whose target,
 // resolved from the link's own directory, leaves the context root.
 func writeContextSymlink(root *os.Root, name, linkname string) error {
-	if linkname == "" || filepath.IsAbs(linkname) || !filepath.IsLocal(filepath.Join(filepath.Dir(name), filepath.FromSlash(linkname))) {
+	// Windows does not call a path with only a leading slash absolute, but it leaves the context too.
+	if linkname == "" || os.IsPathSeparator(linkname[0]) || filepath.IsAbs(linkname) || !filepath.IsLocal(filepath.Join(filepath.Dir(name), filepath.FromSlash(linkname))) {
 		return fmt.Errorf("%w: symlink to %q", ErrUnsafeContextPath, linkname)
 	}
 	if err := root.MkdirAll(filepath.Dir(name), 0o750); err != nil {

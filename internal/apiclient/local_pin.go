@@ -50,6 +50,11 @@ func checkClientCleartext(rawURL string, lookupEnv func(string) (string, bool)) 
 }
 
 func newPinnedTransport(base http.RoundTripper) *http.Transport {
+	return newCheckedTransport(base, checkLocalForward)
+}
+
+// newCheckedTransport dials IPv4 loopback only, and only while check accepts the port.
+func newCheckedTransport(base http.RoundTripper, check func(context.Context, string) error) *http.Transport {
 	t := &http.Transport{}
 	if bt, ok := base.(*http.Transport); ok {
 		t = bt.Clone()
@@ -68,7 +73,7 @@ func newPinnedTransport(base http.RoundTripper) *http.Transport {
 		if err != nil {
 			return nil, err
 		}
-		if err := checkLocalForward(ctx, port); err != nil {
+		if err := check(ctx, port); err != nil {
 			return nil, err
 		}
 		conn, err := dial(ctx, network, net.JoinHostPort(pinnedDialIP, port))
@@ -76,7 +81,7 @@ func newPinnedTransport(base http.RoundTripper) *http.Transport {
 			return nil, err
 		}
 		// Checked again on the open connection, before anything is written to it.
-		if err := checkLocalForward(ctx, port); err != nil {
+		if err := check(ctx, port); err != nil {
 			_ = conn.Close()
 			return nil, err
 		}
@@ -90,11 +95,14 @@ var pinnedTransport = sync.OnceValue(func() *http.Transport { return newPinnedTr
 type localPinRoute struct{ base http.RoundTripper }
 
 func (r localPinRoute) RoundTrip(req *http.Request) (*http.Response, error) {
+	if err := misdirectedLocalToken(req); err != nil {
+		return nil, err
+	}
+	if dir, ok := devDataDirFor(req); ok {
+		return newDevTransport(dir).RoundTrip(req)
+	}
 	if isPinnedHost(req.URL.Hostname()) {
 		return pinnedTransport().RoundTrip(req)
-	}
-	if carriesLocalToken(req) {
-		return nil, errLocalTokenElsewhere
 	}
 	if r.base != nil {
 		return r.base.RoundTrip(req)
