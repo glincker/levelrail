@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 266 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 268 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -504,6 +504,8 @@ description: The 266 runtime settings in the Security area, with defaults, range
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `teams.invite_mail_per_recipient_day` | `3` | How many team invite emails one address may get in a day, counted over all teams, from 1 to 50. Over the limit the invite is still created and its link can be copied. | int; value must be between 1 and 50; seed `APP_TEAM_INVITE_MAIL_PER_RECIPIENT_DAY` |
+| `teams.invite_mail_per_team_day` | `50` | How many invite emails one team may send in a day, from 1 to 1000. Over the limit the invite is still created and its link can be copied. | int; value must be between 1 and 1000; seed `APP_TEAM_INVITE_MAIL_PER_TEAM_DAY` |
 | `teams.invite_ttl` | `168h` | How long a new team invite link stays valid. An invite can ask for a shorter lifetime, never a longer one. Between 1h and 720h. | duration; value must be a duration between 1h0m0s and 720h0m0s; seed `APP_TEAM_INVITE_TTL` |
 
 ## templates

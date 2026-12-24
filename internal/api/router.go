@@ -546,6 +546,9 @@ type Router struct {
 	emailAttachMu     sync.Mutex
 	appEmailTestOnce  sync.Once
 	appEmailTestLimit *apiRateLimiter
+	// teamInviteMail caps mailed team invites per recipient and per team; built lazily.
+	teamInviteMailOnce sync.Once
+	teamInviteMail     teamInviteMailLimits
 
 	// tokenRedeemRateLimit throttles the unauthenticated token-redeeming
 	// routes (reset-password, invite accept) per client IP. nil means unthrottled.

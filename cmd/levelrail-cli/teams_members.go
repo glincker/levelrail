@@ -135,6 +135,9 @@ func runTeamInvites(prog string, args []string, stdout, stderr io.Writer, lookup
 		return c.finish(stdout, stderr, inv, err, func() {
 			printTeamInvites(stdout, []apiclient.TeamInviteResource{inv})
 			_, _ = fmt.Fprintf(stdout, "\nShare once, it is not shown again:\n  %s\n", inviteShareText(inv))
+			if inv.EmailQueued {
+				_, _ = fmt.Fprintf(stdout, "The link is also being emailed to %s.\n", inv.Email)
+			}
 		})
 	case "revoke":
 		c, code, ok := parseTeamsCmd(prog, "teams invites revoke", "teams invites revoke <team> <invite-id>", 2, rest, stderr, lookupEnv, nil)

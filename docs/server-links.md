@@ -69,4 +69,6 @@ levelrail-cli server-links revoke <link id>
 
 `grants` replaces all access, so pass every project you want to keep. `suspend` stops a link until you resume it. `revoke` ends it for good. `levelrail-cli security lock` stops every link at once.
 
+A linked server cannot deploy apps on the other one. The CLI refuses `--deploy`.
+
 The API is under `/api/v1/server-links`.

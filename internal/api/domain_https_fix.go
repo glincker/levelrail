@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -307,7 +308,7 @@ func (c *httpsCheckRun) portFinding(id, port, external string, local domaindocto
 	case external == reachability.ExternalUnreachable:
 		c.add(id, httpsError, title+" is blocked", "port "+port+" is not reachable from the internet; open it in the server and cloud firewall", nil)
 	case local == domaindoctor.StateFail:
-		c.add(id, httpsError, title+" does not answer", detail+"; open port "+port+" and check nothing else owns it", nil)
+		c.add(id, httpsError, title+" does not answer", detail+"; open port "+port+" and "+c.portOwnerAdvice(port), nil)
 	case local == domaindoctor.StatePass:
 		c.add(id, httpsOK, title+" answers", "answers when probed from this server; reachability from the internet is unknown", nil)
 	default:
@@ -316,6 +317,16 @@ func (c *httpsCheckRun) portFinding(id, port, external string, local domaindocto
 		}
 		c.add(id, httpsWarn, title+" reachability is unknown", strings.TrimSuffix("could not check port "+port+": "+detail, ": "), nil)
 	}
+}
+
+// portOwnerAdvice names another program only when a container is seen holding the port.
+func (c *httpsCheckRun) portOwnerAdvice(port string) string {
+	for _, h := range c.facts.PortHolders {
+		if strconv.Itoa(h.Port) == port {
+			return "free it from container " + h.Container
+		}
+	}
+	return "check the ingress is running"
 }
 
 func (c *httpsCheckRun) ownCertFix() *httpsFix {

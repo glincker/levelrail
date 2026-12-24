@@ -32,7 +32,8 @@ func serverLinksUsage(prog string) string {
 
 Grants:
   --status PROJECT_ID     may read the status of this project (repeatable)
-  --deploy APP[:auto]     may deploy this existing app; asks you every time unless :auto is added (repeatable)
+
+Deploying over a link is not available yet, so --deploy is refused.
 
 A new link gives the other server no access until you grant some. Changes need a root token, and everything
 that adds access asks for your password. Turn linking on with the runtime setting linking.enabled.
@@ -325,23 +326,16 @@ type serverLinkGrantFlags struct {
 
 func (g *serverLinkGrantFlags) bind(fs *flag.FlagSet) {
 	fs.Var(&g.status, "status", "project id whose status the other server may read (repeatable)")
-	fs.Var(&g.deploy, "deploy", "existing app the other server may deploy, APP or APP:auto (repeatable)")
+	fs.Var(&g.deploy, "deploy", "not available yet: deploying over a link is refused")
 }
 
 func (g *serverLinkGrantFlags) grants() ([]apiclient.ServerLinkGrant, error) {
+	if len(g.deploy) > 0 {
+		return nil, errors.New("--deploy is not available yet: a linked server cannot deploy apps on this one; grant --status instead")
+	}
 	out := []apiclient.ServerLinkGrant{}
 	for _, p := range g.status {
 		out = append(out, apiclient.ServerLinkGrant{Kind: "status", Target: p})
-	}
-	for _, d := range g.deploy {
-		app, mode, found := strings.Cut(d, ":")
-		if !found {
-			mode = "ask"
-		}
-		if app == "" || (mode != "ask" && mode != "auto") {
-			return nil, fmt.Errorf("--deploy %q: use APP, APP:ask or APP:auto", d)
-		}
-		out = append(out, apiclient.ServerLinkGrant{Kind: "deploy-existing", Target: app, Mode: mode})
 	}
 	return out, nil
 }
@@ -395,7 +389,7 @@ func (c *serverLinkCmd) grants() int {
 		return usageError(c.stderr, c.prog, err.Error())
 	}
 	if gf.none == (len(grants) > 0) {
-		return usageError(c.stderr, c.prog, "server-links grants replaces all access: pass every --status and --deploy to keep, or only --none")
+		return usageError(c.stderr, c.prog, "server-links grants replaces all access: pass every --status to keep, or only --none")
 	}
 	l, err := withStepUp(c.stderr, func(p *apiclient.StepUpProof) (apiclient.ServerLink, error) {
 		return c.client.SetServerLinkGrants(context.Background(), c.pos[0], grants, p)

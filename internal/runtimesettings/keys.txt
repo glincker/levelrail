@@ -1545,6 +1545,8 @@ system.diagnostics_bundle_max_mb
 system.processes_max_rows
 tags.max_per_app
 tags.max_per_resource
+teams.invite_mail_per_recipient_day
+teams.invite_mail_per_team_day
 teams.invite_ttl
 telemetry.access_log_retention
 telemetry.access_log_size

@@ -260,6 +260,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SUPPLYCHAIN_SEARCH_INDEX_KEEP_PER_APP` | [`supply_chain.search_index_keep_per_app`](/runtime-settings-security#supply_chain) | `3` |
 | `APP_SUPPLYCHAIN_SEARCH_INDEX_MAX_ENTRIES` | [`supply_chain.search_index_max_entries`](/runtime-settings-security#supply_chain) | `20000` |
 | `APP_SUPPLYCHAIN_SEARCH_MAX_RESULTS` | [`supply_chain.search_max_results`](/runtime-settings-security#supply_chain) | `200` |
+| `APP_TEAM_INVITE_MAIL_PER_RECIPIENT_DAY` | [`teams.invite_mail_per_recipient_day`](/runtime-settings-security#teams) | `3` |
+| `APP_TEAM_INVITE_MAIL_PER_TEAM_DAY` | [`teams.invite_mail_per_team_day`](/runtime-settings-security#teams) | `50` |
 | `APP_TEAM_INVITE_TTL` | [`teams.invite_ttl`](/runtime-settings-security#teams) | `168h` |
 | `APP_TEMPLATE_CAP_DEVICES` | [`templates.cap_devices`](/runtime-settings-security#templates) | `false` |
 | `APP_TEMPLATE_CAP_DOCKER_API` | [`templates.cap_docker_api`](/runtime-settings-security#templates) | `false` |

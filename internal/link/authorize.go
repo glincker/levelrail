@@ -252,6 +252,23 @@ func claim(v string) string {
 	return v
 }
 
+// deployServer is an engine that can say whether deploys over a link are served here.
+type deployServer interface{ ServesDeploy() bool }
+
+// checkDeployGrants refuses deploy access while nothing here would serve it, so a grant never widens later on its own.
+// Without a working engine the store already allows only a reduction of stored grants.
+func (s *Service) checkDeployGrants(grants []store.LinkGrant) error {
+	if e, ok := s.engine().(deployServer); !ok || e.ServesDeploy() {
+		return nil
+	}
+	for _, g := range grants {
+		if g.Kind == store.LinkGrantDeployExisting {
+			return fmt.Errorf("%w: deploying over a link is not available yet", ErrInvalidGrant)
+		}
+	}
+	return nil
+}
+
 // normalizeGrants checks grants and fills the safe defaults: deploys ask every time unless auto was chosen.
 func normalizeGrants(in []store.LinkGrant, by string) ([]store.LinkGrant, error) {
 	seen := map[string]bool{}

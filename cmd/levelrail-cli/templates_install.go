@@ -22,7 +22,9 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 	domains := stringMapFlag{}
 	var grants stringListFlag
 	var protect templateProtectFlags
-	cmd, code, ok := parseComposeCmd(prog, "templates install", "templates install <id> [--name NAME] [--project ID] [--env KEY=VALUE]... [--domain SERVICE=HOST]... [--grant CLASS]... [--node NAME|KEY=VALUE] [--allow-platform-mismatch] [--managed-database] [--database-name NAME] [--protect] [--backup-target ID] [--dry-run]", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	var wf *stackWaitFlags
+	cmd, code, ok := parseComposeCmd(prog, "templates install", "templates install <id> [--name NAME] [--project ID] [--env KEY=VALUE]... [--domain SERVICE=HOST]... [--grant CLASS]... [--node NAME|KEY=VALUE] [--allow-platform-mismatch] [--managed-database] [--database-name NAME] [--protect] [--backup-target ID] [--dry-run] "+stackWaitUsage, args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		wf = bindStackWaitFlags(fs)
 		fs.StringVar(&name, "name", "", "app name (default: the template id plus a short random suffix)")
 		fs.StringVar(&project, "project", "", "group the installed services under this project id")
 		fs.Var(env, "env", "template setting KEY=VALUE (repeatable; see templates get <id>)")
@@ -51,11 +53,14 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 	if protect.dryRun {
 		return runTemplatesInstallPlan(cmd, stdout, stderr, cmd.args[0], req)
 	}
+	if err := wf.snapshot(cmd.client, name); err != nil {
+		return reportError(stdout, stderr, cmd.json, err)
+	}
 	res, err := cmd.client.InstallTemplate(context.Background(), cmd.args[0], req)
 	if err != nil {
 		return reportError(stdout, stderr, cmd.json, fmt.Errorf("install template %q: %w", cmd.args[0], err))
 	}
-	return renderCompose(stdout, stderr, cmd, res, func() {
+	human := func() {
 		_, _ = fmt.Fprintf(stdout, "%s: installed from %s, %d service(s)\n", res.AppID, cmd.args[0], len(res.Services))
 		for _, s := range res.Services {
 			_, _ = fmt.Fprintf(stdout, "  %s\t%s\n", s.Name, s.Image)
@@ -70,7 +75,11 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintln(stdout, "backups: the server returned no protection report, so assume nothing was scheduled")
 		}
 		_, _ = fmt.Fprintf(stdout, "watch it converge: %s compose status %s\n", prog, res.AppID)
-	})
+	}
+	if *wf.on {
+		return renderStackWait(cmd.client, wf, res.Services, res, cmd.of, cmd.json, stdout, stderr, lookupEnv, human)
+	}
+	return renderCompose(stdout, stderr, cmd, res, human)
 }
 
 // unacknowledgedGrants lists declared capability classes the caller did not confirm with --grant.

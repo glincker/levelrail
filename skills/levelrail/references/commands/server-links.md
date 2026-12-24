@@ -22,7 +22,8 @@ Usage:
 
 Grants:
   --status PROJECT_ID     may read the status of this project (repeatable)
-  --deploy APP[:auto]     may deploy this existing app; asks you every time unless :auto is added (repeatable)
+
+Deploying over a link is not available yet, so --deploy is refused.
 
 A new link gives the other server no access until you grant some. Changes need a root token, and everything
 that adds access asks for your password. Turn linking on with the runtime setting linking.enabled.

@@ -291,8 +291,21 @@ func TestPeerStateChangesAreAudited(t *testing.T) {
 func TestDeployIsRecheckedBeforeExecution(t *testing.T) {
 	w := newWired(t)
 	ctx := context.Background()
+	statusOnly := w.pair("b")
+	deploy := []store.LinkGrant{{Kind: store.LinkGrantDeployExisting, Target: "web"}}
+	if err := w.SetGrants(ctx, admin, statusOnly, deploy); !errors.Is(err, ErrInvalidGrant) {
+		t.Fatalf("deploy grant without an executor: %v", err)
+	}
+	if _, err := w.Confirm(ctx, admin, statusOnly, deploy); !errors.Is(err, ErrInvalidGrant) {
+		t.Fatalf("confirm with a deploy grant without an executor: %v", err)
+	}
+	// A grant stored while deploys were served must still be refused once they are not.
+	w.conn.Deploy = func(context.Context, api.LinkDeploy, Decision, func(context.Context) error) (string, error) {
+		return "", nil
+	}
 	id := w.pair("a", store.LinkGrant{Kind: store.LinkGrantDeployExisting, Target: "web", Mode: store.LinkModeAuto},
 		store.LinkGrant{Kind: store.LinkGrantDeployExisting, Target: "api"})
+	w.conn.Deploy = nil
 	req := func(n, app string) api.LinkDeploy {
 		return api.LinkDeploy{LinkID: id, DeployID: "deploy-" + n + "-0000000000", App: app, GitRef: "main", ExpiresAtUnix: w.now.Add(time.Minute).Unix()}
 	}

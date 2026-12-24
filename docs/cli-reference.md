@@ -2656,8 +2656,8 @@ levelrail-cli git-providers use-as-source --id ID --repo REPO --app-name NAME [f
 ```
 levelrail-cli templates list [--custom] [--verified] [--license-class CLASS] [--arch amd64|arm64] [--category NAME] [--hide-deprecated] [flags]
 levelrail-cli templates get <id> [flags]
-levelrail-cli templates deploy <id> [--name NAME] [flags]
-levelrail-cli templates install <id> [--name NAME] [--env KEY=VALUE]... [--domain SERVICE=HOST]... [--managed-database] [--database-name NAME] [flags]
+levelrail-cli templates deploy <id> [--name NAME] [--wait] [--timeout D] [flags]
+levelrail-cli templates install <id> [--name NAME] [--env KEY=VALUE]... [--domain SERVICE=HOST]... [--managed-database] [--database-name NAME] [--wait] [--timeout D] [flags]
 levelrail-cli templates delete <id> [flags]
 levelrail-cli templates import <file | -> [--id ID] [--name NAME] [--description TEXT] [--var NAME]... [flags]
 levelrail-cli templates service list|show <id>|validate -f <template.yaml | dir>|install <id> [--yes]|deploy <id> [--yes] [flags]
@@ -2670,10 +2670,12 @@ levelrail-cli templates service list|show <id>|validate -f <template.yaml | dir>
 
 `install` is for manifest templates (the ones `get` shows with settings): it fills each `${KEY}` setting from `--env`, a generated secret or its default, puts the listed services behind `--domain` hosts, and deploys the result as a compose app that is not a trial. See [Compose apps](/compose-apps#templates). `--managed-database` replaces the bundled database with a managed one, also for templates without settings that `get` marks with `managed_database`. See [Use a managed database](/templates-and-registry#use-a-managed-database).
 
+`--wait` on `templates deploy` and `templates install` polls every service until it is running or failed, as described for `compose deploy` below.
+
 ## Compose
 
 ```
-levelrail-cli compose deploy <app> -f compose.yaml [--env-file FILE] [--profile-name P]... [flags]
+levelrail-cli compose deploy <app> -f compose.yaml [--env-file FILE] [--profile-name P]... [--wait] [--timeout D] [flags]
 levelrail-cli compose preview -f compose.yaml [--profile-name P]... [flags]
 levelrail-cli compose status <app> [flags]
 levelrail-cli compose revisions <app> [flags]
@@ -2685,7 +2687,7 @@ levelrail-cli compose schedules list <app> [flags]
 levelrail-cli compose schedules add <app> <service> --schedule CRON [--name N] [--timezone TZ] [--paused] -- CMD...
 levelrail-cli compose schedules run|runs|pause|resume|rm <app> <service> <id|name> [flags]
 ```
-- `deploy` deploys or updates a stack and records a numbered revision; `-f -` reads stdin. `--profile-name` enables services behind compose `profiles:`.
+- `deploy` deploys or updates a stack and records a numbered revision; `-f -` reads stdin. `--profile-name` enables services behind compose `profiles:`. `--wait` polls every service until it is running or failed and exits 5 if one fails or is still pending after `--timeout` (default 5m, env `LEVELRAIL_APPLY_WAIT_TIMEOUT`, poll pause `LEVELRAIL_APPLY_WAIT_INTERVAL`); with `--json` the output is `{"result": ..., "wait": [...]}`.
 - `preview` asks the server to parse and check a file without saving anything, lists each service with its generated and required env vars, and exits with code 2 when the file would be rejected.
 - `status` prints the stack phase and each service's ready state with the reconciler's reason.
 - `logs` merges recent lines from every service, or hands one service to `apps logs` with `--service`, where `-f` follows it.

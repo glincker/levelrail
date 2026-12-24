@@ -229,3 +229,15 @@ func TestHTTPSStrictApply(t *testing.T) {
 		})
 	}
 }
+
+func TestPortOwnerAdviceNamesOnlySeenHolders(t *testing.T) {
+	c := &httpsCheckRun{}
+	c.portFinding("port443", "443", "", domaindoctor.StateFail, "connection refused")
+	if strings.Contains(c.findings[0].Message, "else") || strings.Contains(c.findings[0].Message, "container") {
+		t.Errorf("message implies another owner: %q", c.findings[0].Message)
+	}
+	c.facts.PortHolders = []domaindoctor.PortHolder{{Port: 443, Container: "edge"}}
+	if got := c.portOwnerAdvice("443"); !strings.Contains(got, "edge") {
+		t.Errorf("advice = %q, want the holder named", got)
+	}
+}

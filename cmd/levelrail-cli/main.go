@@ -848,7 +848,7 @@ Usage:
   %[1]s profile list [flags]           list configured credentials profiles and their API URLs
   %[1]s tokens create|list|revoke [flags]   manage API tokens (requires a live session, see "%[1]s tokens -h")
   %[1]s mobile pair|devices [flags]   pair a phone with the mobile app and manage paired phones
-  %[1]s server-links list|show|status|invite|accept|phrase|confirm|grants|suspend|resume|revoke [flags]   link this server to another one and choose what it may see or deploy
+  %[1]s server-links list|show|status|invite|accept|phrase|confirm|grants|suspend|resume|revoke [flags]   link this server to another one and choose what it may see
   %[1]s pairings list|revoke [flags]   list and revoke pending CLI, mobile and node pairing codes
   %[1]s plugins list|show|inspect|install|upgrade|approve|enable|disable|restart|uninstall|run|trust [flags]   signed plugins (needs the plugins experimental feature)
   %[1]s import apps --from coolify|dokploy|caprover --url URL --token-stdin --plan   move apps from another platform (start here)

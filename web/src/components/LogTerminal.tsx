@@ -35,6 +35,25 @@ import { LOG_EMPTY_MESSAGE } from '../lib/logMessages'
 // sub-pixel rounding, so an exact-zero comparison would flap.
 const BOTTOM_THRESHOLD_PX = 32
 
+const WRAP_KEY = 'levelrail.logs.wrap'
+
+// Storage can throw (private mode, blocked site data); wrapping stays the default then.
+function readWrap(): boolean {
+  try {
+    return window.localStorage.getItem(WRAP_KEY) !== 'false'
+  } catch {
+    return true
+  }
+}
+
+function writeWrap(value: boolean) {
+  try {
+    window.localStorage.setItem(WRAP_KEY, String(value))
+  } catch {
+    // The choice still applies to this view.
+  }
+}
+
 // The virtualized terminal window both SSE log views (routes/apps/$name/
 // logs.tsx's live tab and routes/apps/$name/deploys/$deployId/logs.tsx)
 // render, once each already has its own useLogStream(url) connection:
@@ -100,7 +119,11 @@ export function LogTerminal({
   const { t: tc } = useTranslation('common')
   const [isFullscreen, setIsFullscreen] = useState(false)
   // Long JSON lines wrap by default so nothing is clipped.
-  const [wrap, setWrap] = useState(true)
+  const [wrap, setWrap] = useState(readWrap)
+  const changeWrap = (value: boolean) => {
+    setWrap(value)
+    writeWrap(value)
+  }
   const [expandedId, setExpandedId] = useState<number | null>(null)
   const [filter, setFilter] = useState<LogFilter>({
     text: '',
@@ -363,7 +386,7 @@ export function LogTerminal({
         onJumpToError={handleJumpToError}
         errorStep={errorStep}
         wrap={wrap}
-        onWrapChange={setWrap}
+        onWrapChange={changeWrap}
       />
       <LogLevelStrip
         lines={lines}

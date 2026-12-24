@@ -285,6 +285,9 @@ func (s *Service) Confirm(ctx context.Context, a Actor, id string, grants []stor
 	if err != nil {
 		return store.Link{}, err
 	}
+	if err := s.checkDeployGrants(grants); err != nil {
+		return store.Link{}, err
+	}
 	entry, err := s.audit(a, AuditConfirmed, id, 200, map[string]string{"grants": grantSummary(grants)})
 	if err != nil {
 		return store.Link{}, err
@@ -331,6 +334,9 @@ func (s *Service) PeerConfirmed(ctx context.Context, id string) error {
 func (s *Service) SetGrants(ctx context.Context, a Actor, id string, grants []store.LinkGrant) error {
 	grants, err := normalizeGrants(grants, a.Name)
 	if err != nil {
+		return err
+	}
+	if err := s.checkDeployGrants(grants); err != nil {
 		return err
 	}
 	entry, err := s.audit(a, AuditGrants, id, 200, map[string]string{"grants": grantSummary(grants)})

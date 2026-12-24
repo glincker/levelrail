@@ -310,8 +310,9 @@ func runTemplatesDeploy(prog string, args []string, stdout, stderr io.Writer, lo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "templates deploy", "print the full deploy result as JSON to stdout and nothing else", stderr)
 	var nameFlag string
 	fs.StringVar(&nameFlag, "name", "", "app name to deploy under (default: the template id)")
+	wf := bindStackWaitFlags(fs)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates deploy <id> [--name NAME] [flags]\n\nFetches a catalog entry's compose.yaml and deploys it as an app, one\nmember service per compose service (the same call \"apps deploy-compose\"\nmakes).\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates deploy <id> [--name NAME] "+stackWaitUsage+" [flags]\n\nFetches a catalog entry's compose.yaml and deploys it as an app, one\nmember service per compose service (the same call \"apps deploy-compose\"\nmakes).\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -341,12 +342,19 @@ func runTemplatesDeploy(prog string, args []string, stdout, stderr io.Writer, lo
 		name = template.ID
 	}
 
+	if err := wf.snapshot(client, name); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	result, err := client.DeployComposeFromTemplate(context.Background(), name, []byte(template.Compose), template.ID)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy template %q as app %q: %w", id, name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printComposeDeployResultHuman(stdout, result) })
+	human := func() { printComposeDeployResultHuman(stdout, result) }
+	if *wf.on {
+		return renderStackWait(client, wf, result.Services, result, of, jsonOut, stdout, stderr, lookupEnv, human)
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, result, human)
 }
 
 func printCustomTemplatesTable(out io.Writer, templates []customTemplateListItem) {
