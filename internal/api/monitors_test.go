@@ -44,7 +44,7 @@ func TestMonitors_CreateListResultsDelete(t *testing.T) {
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("create = %d %s", rec.Code, rec.Body.String())
 	}
-	id := between(rec.Body.String(), `"id":"`, `"`)
+	id := createdID(rec.Body.String())
 	for name, bad := range map[string]string{
 		"below floor":             `{"name":"x","kind":"http","url":"https://example.com","interval_seconds":1,"timeout_ms":500}`,
 		"private host":            `{"name":"x","kind":"tcp","host":"127.0.0.1","port":80,"interval_seconds":60,"timeout_ms":1000}`,
@@ -69,16 +69,14 @@ func TestMonitors_CreateListResultsDelete(t *testing.T) {
 	}
 }
 
-func between(s, start, end string) string {
-	i := strings.Index(s, start)
-	if i < 0 {
+// createdID reads the id out of a create response body.
+func createdID(body string) string {
+	_, rest, ok := strings.Cut(body, `"id":"`)
+	if !ok {
 		return ""
 	}
-	s = s[i+len(start):]
-	if j := strings.Index(s, end); j >= 0 {
-		return s[:j]
-	}
-	return s
+	id, _, _ := strings.Cut(rest, `"`)
+	return id
 }
 
 func TestMonitors_PatchEnabledPausesAndResumes(t *testing.T) {
@@ -94,7 +92,7 @@ func TestMonitors_PatchEnabledPausesAndResumes(t *testing.T) {
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("create = %d %s", rec.Code, rec.Body.String())
 	}
-	path := "/api/v1/monitors/" + between(rec.Body.String(), `"id":"`, `"`)
+	path := "/api/v1/monitors/" + createdID(rec.Body.String())
 	if r := apiDo(t, rt, cookie, http.MethodPatch, path, `{"enabled":false}`); r.Code != http.StatusOK || !strings.Contains(r.Body.String(), `"enabled":false`) {
 		t.Fatalf("pause = %d %s", r.Code, r.Body.String())
 	}
@@ -127,7 +125,7 @@ func TestMonitors_PatchDefinition(t *testing.T) {
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("create = %d %s", rec.Code, rec.Body.String())
 	}
-	id := between(rec.Body.String(), `"id":"`, `"`)
+	id := createdID(rec.Body.String())
 	ctx := context.Background()
 	if err := db.InsertResults(ctx, []monitor.Result{{MonitorID: id, At: time.Now().Unix(), OK: true}}); err != nil {
 		t.Fatal(err)
@@ -180,7 +178,7 @@ func TestMonitors_PatchWritesAuditRow(t *testing.T) {
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("create = %d %s", rec.Code, rec.Body.String())
 	}
-	path := "/api/v1/monitors/" + between(rec.Body.String(), `"id":"`, `"`)
+	path := "/api/v1/monitors/" + createdID(rec.Body.String())
 	if r := apiDo(t, rt, cookie, http.MethodPatch, path, `{"enabled":false}`); r.Code != http.StatusOK {
 		t.Fatalf("pause = %d %s", r.Code, r.Body.String())
 	}

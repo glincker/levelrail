@@ -14,7 +14,7 @@ Usage (turn monitors on with: settings runtime set monitors.enabled true):
   levelrail-cli monitors create --name N --kind tls --host HOST [--port 443] [--interval 24h] [--warn-days 21] [--crit-days 7] [--status-link]
   levelrail-cli monitors create --name N --kind dns|ping --host HOST [--interval 60s] [--timeout 5s] [--status-link]
   levelrail-cli monitors rotate-token <id>
-  levelrail-cli monitors edit <id> [any create flag except --kind] [--clear-headers] [--status-link=true|false]
+  levelrail-cli monitors edit <id> [any create flag, the kind is fixed] [--clear-headers] [--status-link=true|false]
   levelrail-cli monitors pause <id>
   levelrail-cli monitors resume <id>
   levelrail-cli monitors list

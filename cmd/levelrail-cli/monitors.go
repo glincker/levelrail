@@ -30,7 +30,7 @@ func monitorsUsage(prog string) string {
   %[1]s monitors create --name N --kind tls --host HOST [--port 443] [--interval 24h] [--warn-days 21] [--crit-days 7] [--status-link]
   %[1]s monitors create --name N --kind dns|ping --host HOST [--interval 60s] [--timeout 5s] [--status-link]
   %[1]s monitors rotate-token <id>
-  %[1]s monitors edit <id> [any create flag except --kind] [--clear-headers] [--status-link=true|false]
+  %[1]s monitors edit <id> [any create flag, the kind is fixed] [--clear-headers] [--status-link=true|false]
   %[1]s monitors pause <id>
   %[1]s monitors resume <id>
   %[1]s monitors list

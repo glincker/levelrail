@@ -154,7 +154,8 @@ type Applier struct {
 	StopConnector  func(ctx context.Context) error
 }
 
-type idResult struct {
+// IDResult is the id, and audience tag where it has one, of a Cloudflare object.
+type IDResult struct {
 	ID  string `json:"id"`
 	AUD string `json:"aud"`
 }
@@ -205,7 +206,7 @@ func (a *Applier) applyStep(ctx context.Context, in ApplyInput, st *RolloutState
 }
 
 func (a *Applier) createTunnel(ctx context.Context, in ApplyInput, st *RolloutState, step *StoredStep) error {
-	var t idResult
+	var t IDResult
 	if err := a.C.Do(ctx, http.MethodPost, a.acct("/cfd_tunnel"), nil, map[string]any{"name": "levelrail-" + in.Hostname, "config_src": "cloudflare"}, &t); err != nil {
 		return err
 	}
@@ -236,7 +237,7 @@ func (a *Applier) tunnelID(ctx context.Context, st *RolloutState) (string, error
 	if st.TunnelID != "" {
 		return st.TunnelID, nil
 	}
-	list, err := ListAll[idResult](ctx, a.C, a.acct("/cfd_tunnel"), url.Values{"is_deleted": {"false"}})
+	list, err := ListAll[IDResult](ctx, a.C, a.acct("/cfd_tunnel"), url.Values{"is_deleted": {"false"}})
 	if err != nil {
 		return "", err
 	}
@@ -256,7 +257,7 @@ func (a *Applier) createDNS(ctx context.Context, in ApplyInput, st *RolloutState
 		return err
 	}
 	st.ZoneID = zid
-	var rec idResult
+	var rec IDResult
 	body := map[string]any{"type": "CNAME", "name": in.Hostname, "content": tid + tunnelCNAMESuffix, "proxied": true, "comment": WithMarker("")}
 	if err := a.C.Do(ctx, http.MethodPost, "/zones/"+url.PathEscape(zid)+"/dns_records", nil, body, &rec); err != nil {
 		return err
@@ -324,7 +325,7 @@ func (a *Applier) createServiceToken(ctx context.Context, in ApplyInput, st *Rol
 	if st.AccessAppID == "" {
 		return "", errors.New("no Access application for the service token policy")
 	}
-	var p idResult
+	var p IDResult
 	body := map[string]any{"name": "service token " + ManagedMarker, "decision": "non_identity", "include": []map[string]any{{"service_token": map[string]string{"token_id": tok.ID}}}, "precedence": 2}
 	if err := a.C.Do(ctx, http.MethodPost, a.policyPath(st.AccessAppID), nil, body, &p); err != nil {
 		return "", err
@@ -341,7 +342,7 @@ func (a *Applier) createBypass(ctx context.Context, in ApplyInput, _ *RolloutSta
 		if strings.HasSuffix(path, "/") {
 			domain += "*"
 		}
-		var app idResult
+		var app IDResult
 		body := map[string]any{"name": "bypass " + path + " " + ManagedMarker, "domain": domain, "type": "self_hosted"}
 		if err := a.C.Do(ctx, http.MethodPost, a.acct("/access/apps"), nil, body, &app); err != nil {
 			return err

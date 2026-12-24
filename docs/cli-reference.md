@@ -1579,7 +1579,7 @@ levelrail-cli monitors create --name NAME --kind http --url URL [--method GET] [
 levelrail-cli monitors create --name NAME --kind tcp --host HOST --port PORT [--interval 60s] [--timeout 5s]
 levelrail-cli monitors list
 levelrail-cli monitors results <id> [--window 24h] [--limit N]
-levelrail-cli monitors edit <id> [--name NAME] [--url URL] [--interval 60s] [--timeout 5s] [any other create flag except --kind] [--clear-headers]
+levelrail-cli monitors edit <id> [--name NAME] [--url URL] [--interval 60s] [--timeout 5s] [any other create flag, the kind is fixed] [--clear-headers]
 levelrail-cli monitors edit <id> [--status-link=true|false] [--link-confirm N] [--link-recovery 2m]
 levelrail-cli monitors rotate-token <id>
 levelrail-cli monitors delete <id>

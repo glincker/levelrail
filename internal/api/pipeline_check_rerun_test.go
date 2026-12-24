@@ -106,7 +106,7 @@ func TestCheckRerun_WriterRerunsOnceAcrossRedelivery(t *testing.T) {
 
 func TestCheckRerun_ForkAndHeldRefused(t *testing.T) {
 	f, old := newCheckRerunFixture(t, store.PipelineIsolationFork)
-	f.gh.pr = prCmdOpenPR("evil/web", "main")
+	f.gh.pr = prCmdOpenPR("evil/web")
 	if err := f.db.SetGitSourcePRCommentCommandsForks(context.Background(), "web", true); err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +120,7 @@ func TestCheckRerun_ForkAndHeldRefused(t *testing.T) {
 	if _, err := f.db.ExecContext(context.Background(), `DELETE FROM pr_comment_commands`); err != nil {
 		t.Fatal(err)
 	}
-	f.gh.pr = prCmdOpenPR("org/web", "main")
+	f.gh.pr = prCmdOpenPR("org/web")
 	f.rerequest("octo", f.secret, "d2")
 	if got := len(checkRuns(t, f)); got != 1 {
 		t.Fatalf("held rerun: runs = %d", got)
@@ -256,7 +256,7 @@ func TestPRComment_CIRerunAndCancel(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := context.Background()
 			f, old := newCheckRerunFixture(t, "")
-			f.gh.pr = prCmdOpenPR(tt.headRepo, "main")
+			f.gh.pr = prCmdOpenPR(tt.headRepo)
 			if err := f.db.SetGitSourcePRCommentCommandsForks(ctx, "web", tt.forksOn); err != nil {
 				t.Fatal(err)
 			}

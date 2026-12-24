@@ -184,8 +184,8 @@ func (a *AccessClient) IDPs(ctx context.Context) ([]AccessIDP, error) {
 }
 
 // CreateApp makes a self hosted application and returns its id and audience.
-func (a *AccessClient) CreateApp(ctx context.Context, name, domain, duration string) (idResult, error) {
-	var app idResult
+func (a *AccessClient) CreateApp(ctx context.Context, name, domain, duration string) (IDResult, error) {
+	var app IDResult
 	body := map[string]any{"name": name, "domain": domain, "type": "self_hosted", "session_duration": duration}
 	err := a.C.Do(ctx, http.MethodPost, a.acct("/access/apps"), nil, body, &app)
 	return app, err
@@ -213,7 +213,7 @@ func AllowPolicyBody(rule ProtectAccessRule, precedence int) map[string]any {
 
 // CreateAllowPolicy attaches the managed allow policy to an application.
 func (a *AccessClient) CreateAllowPolicy(ctx context.Context, appID string, rule ProtectAccessRule) (string, error) {
-	var p idResult
+	var p IDResult
 	if err := a.C.Do(ctx, http.MethodPost, a.policiesPath(appID), nil, AllowPolicyBody(rule, 1), &p); err != nil {
 		return "", err
 	}

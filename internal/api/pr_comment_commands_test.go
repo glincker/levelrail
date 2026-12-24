@@ -35,7 +35,7 @@ type fakeGitHub struct {
 
 func newFakeGitHub(t *testing.T) (*fakeGitHub, *httptest.Server) {
 	t.Helper()
-	f := &fakeGitHub{perms: map[string]string{"octo": "write"}, pr: prCmdOpenPR("org/web", "main")}
+	f := &fakeGitHub{perms: map[string]string{"octo": "write"}, pr: prCmdOpenPR("org/web")}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		f.mu.Lock()
 		defer f.mu.Unlock()
@@ -82,11 +82,11 @@ func newFakeGitHub(t *testing.T) (*fakeGitHub, *httptest.Server) {
 	return f, srv
 }
 
-func prCmdOpenPR(headRepo, baseRef string) map[string]any {
+func prCmdOpenPR(headRepo string) map[string]any {
 	return map[string]any{
 		"number": 7, "state": "open", "merged": false,
 		"head": map[string]any{"ref": "feature-x", "sha": "sha1", "repo": map[string]any{"full_name": headRepo}},
-		"base": map[string]any{"ref": baseRef, "repo": map[string]any{"full_name": "org/web"}},
+		"base": map[string]any{"ref": "main", "repo": map[string]any{"full_name": "org/web"}},
 	}
 }
 

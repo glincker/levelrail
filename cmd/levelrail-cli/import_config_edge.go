@@ -18,7 +18,7 @@ var edgeScanExt = map[string]bool{".ts": true, ".tsx": true, ".js": true, ".jsx"
 func addEdgeSources(dir string, files map[string][]byte) {
 	keep := func(rel string) {
 		p := filepath.Join(dir, filepath.FromSlash(rel))
-		info, err := os.Stat(p)
+		info, err := os.Stat(p) //nolint:gosec // the operator names the directory to read
 		if err != nil || info.IsDir() || info.Size() > maxConfigFileBytes {
 			return
 		}

@@ -34,7 +34,7 @@ func networkVM(t *testing.T) (*vmEnv, *fakeLima, *[]string) {
 	scripts := &[]string{}
 	f.hook = func(line string) {
 		if p := strings.Fields(line); p[0] == "copy" && strings.Contains(line, "lr-egress-") {
-			b, _ := os.ReadFile(p[1])
+			b, _ := os.ReadFile(p[1]) //nolint:gosec // the fake reads the file the code under test copies
 			*scripts = append(*scripts, string(b))
 		}
 	}
@@ -203,7 +203,7 @@ func TestVMUpgradeChecksAgainstWhatRuns(t *testing.T) {
 	var checks []string
 	f.hook = func(line string) {
 		if p := strings.Fields(line); p[0] == "copy" {
-			b, _ := os.ReadFile(p[1])
+			b, _ := os.ReadFile(p[1]) //nolint:gosec // the fake reads the file the code under test copies
 			for _, l := range strings.Split(string(b), "\n") {
 				if strings.HasPrefix(l, "EXPECTED_HOSTS=") {
 					checks = append(checks, l)
