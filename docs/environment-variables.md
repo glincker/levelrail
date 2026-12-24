@@ -94,6 +94,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SECRET_REVEAL` | [`auth.secret_reveal`](/runtime-settings-security#auth) | `step_up` |
 | `APP_AUTH_SIGN_IN_LINK_PER_HOUR` | [`auth.sign_in_link_per_hour`](/runtime-settings-security#auth) | `10` |
 | `APP_AUTH_SIGN_IN_LINK_TTL_SECONDS` | [`auth.sign_in_link_ttl_seconds`](/runtime-settings-security#auth) | `120` |
+| `APP_BACKUP_AZURE_ALLOW_PRIVATE_NETWORKS` | [`backup.azure_allow_private_networks`](/runtime-settings-security#backup) | `false` |
 | `APP_BACKUP_SFTP_ALLOW_PRIVATE_NETWORKS` | [`backup.sftp_allow_private_networks`](/runtime-settings-security#backup) | `false` |
 | `APP_BACKUP_WEBDAV_ALLOW_PRIVATE_NETWORKS` | [`backup.webdav_allow_private_networks`](/runtime-settings-security#backup) | `false` |
 | `APP_BASE_IMAGE_CHECK_HOURS` | [`base_images.check_hours`](/runtime-settings-security#base_images) | `24` |
@@ -515,6 +516,12 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SLEEP_ROUTE_WAIT` | [`appsleep.route_wait`](/runtime-settings-deploys#appsleep) | `10s` |
 | `APP_SLEEP_USAGE_WINDOW_MINUTES` | [`appsleep.usage_window_minutes`](/runtime-settings-deploys#appsleep) | `5` |
 | `APP_SLEEP_WAKE_WAIT_SECONDS` | [`appsleep.wake_wait_seconds`](/runtime-settings-deploys#appsleep) | `0` |
+| `APP_BACKUP_AZURE_BLOCK_SIZE_BYTES` | [`backup.azure_block_size_bytes`](/runtime-settings-deploys#backup) | `8388608` |
+| `APP_BACKUP_AZURE_HEADER_TIMEOUT` | [`backup.azure_header_timeout`](/runtime-settings-deploys#backup) | `30s` |
+| `APP_BACKUP_AZURE_IDLE_TIMEOUT` | [`backup.azure_idle_timeout`](/runtime-settings-deploys#backup) | `1m` |
+| `APP_BACKUP_AZURE_MAX_ENTRIES` | [`backup.azure_max_entries`](/runtime-settings-deploys#backup) | `100000` |
+| `APP_BACKUP_AZURE_MAX_RESPONSE_BYTES` | [`backup.azure_max_response_bytes`](/runtime-settings-deploys#backup) | `8388608` |
+| `APP_BACKUP_AZURE_REQUEST_TIMEOUT` | [`backup.azure_request_timeout`](/runtime-settings-deploys#backup) | `2m` |
 | `APP_BACKUP_LOCAL_ROOT` | [`backup.local_root`](/runtime-settings-deploys#backup) | empty |
 | `APP_PEER_MAX_CONCURRENT_UPLOADS` | [`backup.peer_max_concurrent_uploads`](/runtime-settings-deploys#backup) | `4` |
 | `APP_PEER_QUOTA_MIB` | [`backup.peer_quota_mib`](/runtime-settings-deploys#backup) | `102400` |

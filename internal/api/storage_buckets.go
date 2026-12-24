@@ -236,6 +236,9 @@ func (rt *Router) handleCreateStorageBucket(w http.ResponseWriter, r *http.Reque
 			rt.internalError(w, "api: create bucket: look up destination failed", err)
 			return
 		}
+		if rt.refuseNonS3Target(w, r, req.TargetID, "a storage bucket") {
+			return
+		}
 	}
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown app_name"), appRef(req.AppName)) {
 		return

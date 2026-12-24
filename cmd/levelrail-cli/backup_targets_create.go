@@ -134,7 +134,7 @@ func useConnectionProblem(provider string, keyFlags ...string) string {
 		}
 	}
 	switch provider {
-	case "local", "webdav", "sftp", "share":
+	case "azure", "local", "webdav", "sftp", "share":
 		return "--use-connection works with the aws, r2 and custom providers only"
 	}
 	return ""
@@ -191,11 +191,12 @@ func backupTargetsCreateUsage(prog string) string {
   %[1]s backup-targets create --name NAME --provider PROVIDER --bucket BUCKET --access-key-id ID --secret-access-key KEY [flags]
   %[1]s backup-targets create --name NAME --provider PROVIDER --bucket BUCKET --use-connection REF [flags]
 
-Connects a new backup target.
+Connects a new backup target. For azure, --bucket is the container, --access-key-id the storage
+account name, --secret-access-key the account key and --endpoint is optional.
 
 Flags:
   --name string                  display name for the backup target (required)
-  --provider string               provider: aws, r2, custom, local, webdav, sftp or share (required; --type is an alias)
+  --provider string               provider: aws, r2, custom, azure, local, webdav, sftp or share (required; --type is an alias)
   --path string                   directory under APP_BACKUP_LOCAL_ROOT, default APP_DATA_DIR/backups (local type, replaces bucket and keys; lives on the server, so it does not survive losing it)
   --endpoint string               S3-compatible endpoint URL (required for r2 and custom)
   --region string                 bucket region (required for custom)

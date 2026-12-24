@@ -143,7 +143,7 @@ func (s *Restic) config(ctx context.Context, d Destination) (resticConfig, error
 		if err := s.configSFTP(d, &c); err != nil {
 			return resticConfig{}, err
 		}
-	case d.IsWebDAV() || d.IsAgent():
+	case d.IsWebDAV() || d.IsAgent() || d.IsAzure():
 		return resticConfig{}, errors.New("backup: this destination cannot hold an incremental repository")
 	default:
 		endpoint := strings.TrimSuffix(d.Endpoint, "/")

@@ -22,7 +22,7 @@ Usage:
   levelrail-cli backup-targets peer list [flags]                                                          servers allowed to store backups here
   levelrail-cli backup-targets peer revoke <id> [flags]                                                   stop accepting backups from a server
 
-Valid --provider values: aws, r2, custom, local, webdav, sftp, share. --endpoint is required for r2 and custom (aws resolves its own default endpoint per region).
+Valid --provider values: aws, r2, custom, azure, local, webdav, sftp, share. --endpoint is required for r2 and custom (aws resolves its own default endpoint per region).
 
 Run "levelrail-cli backup-targets <subcommand> -h" for a subcommand's own flags.
 ```

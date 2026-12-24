@@ -27,8 +27,12 @@ type setAppStorageRequest struct {
 const borrowedKeyAppMessage = "this destination uses a saved connection, so the app would receive that account's own key; give the destination its own access key first"
 
 // refuseBorrowedKeyForApp stops an app from being handed a key borrowed from a connection: that key
-// can reach the whole account, and it would sit in the container's env.
+// can reach the whole account, and it would sit in the container's env. A target that is not S3 is
+// refused for the same reason: its key opens the whole storage account or server.
 func (rt *Router) refuseBorrowedKeyForApp(w http.ResponseWriter, r *http.Request, targetID string) bool {
+	if rt.refuseNonS3Target(w, r, targetID, "app storage") {
+		return true
+	}
 	creds := rt.storageCreds()
 	if creds == nil {
 		return false

@@ -722,6 +722,24 @@
           "label": "フォルダー",
           "help": "共有内のフォルダー。空欄の場合はルートを使います。"
         }
+      },
+      "azure": {
+        "container": {
+          "label": "コンテナー",
+          "help": "バックアップを保存する Blob コンテナーです。事前に作成しておく必要があります。"
+        },
+        "account": {
+          "label": "ストレージ アカウント",
+          "help": "Azure ストレージ アカウントの名前です。"
+        },
+        "key": {
+          "label": "アカウント キー",
+          "help": "暗号化して保存され、再表示されることはありません。"
+        },
+        "endpoint": {
+          "label": "Blob サービスの URL",
+          "help": "空欄の場合は https://ACCOUNT.blob.core.windows.net を使います。"
+        }
       }
     }
   },

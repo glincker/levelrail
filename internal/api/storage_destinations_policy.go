@@ -335,6 +335,9 @@ func (rt *Router) handleSetStorageDefault(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusBadRequest, "a node directory can only be the default for backups and dumps; "+class+" needs an S3 compatible destination")
 		return
 	}
+	if !storageClassAllowedOnAgent(class) && rt.refuseNonS3Target(w, r, target.ID, class) {
+		return
+	}
 	if err := d.Policy.SetStorageDefault(r.Context(), class, target.ID, time.Now().UTC().Format(time.RFC3339)); err != nil {
 		rt.internalError(w, "set storage default", err)
 		return

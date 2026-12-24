@@ -2823,6 +2823,10 @@ func (c *Controller) resolveStorageEnv(ctx context.Context, targetID string) (ma
 	if err != nil {
 		return nil, fmt.Errorf("get backup target %q: %w", targetID, err)
 	}
+	// Checked before any secret is read: an account key must never reach a container as an S3 key.
+	if kind := store.NonS3TargetKind(target.Endpoint); kind != "" {
+		return nil, fmt.Errorf("storage target %q is %s, app storage needs an S3 compatible target", targetID, kind)
+	}
 
 	if c.secretResolver == nil {
 		return nil, fmt.Errorf("service declares a storage target but no secret resolver is configured")

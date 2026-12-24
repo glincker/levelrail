@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 279 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 280 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -94,6 +94,7 @@ description: The 279 runtime settings in the Security area, with defaults, range
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `backup.azure_allow_private_networks` | `false` | Lets Azure Blob backup targets use plain http and private or loopback addresses. Metadata and link-local addresses stay refused. A change applies to the next request. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_BACKUP_AZURE_ALLOW_PRIVATE_NETWORKS` |
 | `backup.sftp_allow_private_networks` | `false` | Lets SFTP backup targets reach private and loopback addresses. Metadata and link-local addresses stay refused. A change applies to the next connection. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_BACKUP_SFTP_ALLOW_PRIVATE_NETWORKS` |
 | `backup.webdav_allow_private_networks` | `false` | Lets WebDAV backup targets use plain http and private or loopback addresses. Metadata and link-local addresses stay refused. A change applies to the next request. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_BACKUP_WEBDAV_ALLOW_PRIVATE_NETWORKS` |
 

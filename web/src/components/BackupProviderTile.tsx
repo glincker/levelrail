@@ -13,6 +13,7 @@ type Glyph = ComponentType<SVGProps<SVGSVGElement>>
 // Providers with no brand mark get a neutral glyph, never a bare initial.
 const PROVIDER_GLYPH: Partial<Record<BackupProvider, Glyph>> = {
   custom: BlockStorageGlassIcon,
+  azure: BlockStorageGlassIcon,
   sftp: TerminalGlassIcon,
   local: FolderGlassIcon,
   share: BlockStorageGlassIcon,

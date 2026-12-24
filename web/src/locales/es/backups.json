@@ -731,6 +731,24 @@
           "label": "Carpeta",
           "help": "Carpeta dentro del recurso. Vacío usa la raíz."
         }
+      },
+      "azure": {
+        "container": {
+          "label": "Contenedor",
+          "help": "Contenedor de blobs que recibe las copias de seguridad. Debe existir ya."
+        },
+        "account": {
+          "label": "Cuenta de almacenamiento",
+          "help": "Nombre de la cuenta de almacenamiento de Azure."
+        },
+        "key": {
+          "label": "Clave de cuenta",
+          "help": "Se guarda cifrada y no se vuelve a mostrar."
+        },
+        "endpoint": {
+          "label": "URL del servicio Blob",
+          "help": "Dejar vacío para usar https://ACCOUNT.blob.core.windows.net."
+        }
       }
     }
   },

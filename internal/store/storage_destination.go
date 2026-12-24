@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 )
 
 // AgentEndpointScheme marks a backup target whose data lives in an enrolled node's confined directory (endpoint "agent://<node id>", bucket = directory).
@@ -171,3 +172,20 @@ const WebDAVEndpointScheme = "dav+"
 
 // SFTPEndpointScheme prefixes the stored endpoint of an SFTP target; the rest is host:port.
 const SFTPEndpointScheme = "sftp+"
+
+// AzureEndpointScheme prefixes the stored endpoint of an Azure Blob target; the rest is the Blob service URL.
+const AzureEndpointScheme = "azure+"
+
+// NonS3TargetKind names the storage behind a stored endpoint that does not speak S3, or "" for an S3 one.
+func NonS3TargetKind(endpoint string) string {
+	low := strings.ToLower(strings.TrimSpace(endpoint))
+	for _, k := range []struct{ scheme, kind string }{
+		{AzureEndpointScheme, "Azure Blob"}, {WebDAVEndpointScheme, "WebDAV"}, {SFTPEndpointScheme, "SFTP"},
+		{ShareEndpointScheme, "a network share"}, {LocalEndpointScheme, "a local directory"}, {AgentEndpointScheme, "a node directory"},
+	} {
+		if strings.HasPrefix(low, k.scheme) {
+			return k.kind
+		}
+	}
+	return ""
+}

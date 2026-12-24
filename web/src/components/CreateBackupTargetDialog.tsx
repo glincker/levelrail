@@ -76,7 +76,15 @@ function needsNoTypedKey(v: { provider: string; use_connection?: string }) {
 const createBackupTargetSchema = z
   .object({
     name: z.string().trim().min(1, 'Name is required'),
-    provider: z.enum(['aws', 'r2', 'custom', 'local', 'sftp', 'share']),
+    provider: z.enum([
+      'aws',
+      'r2',
+      'custom',
+      'azure',
+      'local',
+      'sftp',
+      'share',
+    ]),
     bucket: z.string().trim(),
     share_id: z.string().optional(),
     region: z.string().trim().optional(),
@@ -140,6 +148,7 @@ const createBackupTargetSchema = z
   .refine(
     (values) =>
       values.provider === 'aws' ||
+      values.provider === 'azure' ||
       keyless(values.provider) ||
       (values.endpoint ?? '').length > 0,
     {
@@ -176,6 +185,7 @@ const ENDPOINT_PLACEHOLDER: Record<BackupProvider, string> = {
   aws: '',
   r2: 'https://<account-id>.r2.cloudflarestorage.com',
   custom: 'https://s3.example.com',
+  azure: 'https://account.blob.core.windows.net',
   local: '',
   sftp: 'backup.example.com:22',
   share: '',
@@ -278,8 +288,9 @@ export function CreateBackupTargetDialog() {
 
   // Over SFTP restic can only sign in with a key that has no passphrase.
   const incrementalAllowed =
-    watchedProvider !== 'sftp' ||
-    (watch('auth') === 'key' && !watch('private_key_passphrase'))
+    watchedProvider !== 'azure' &&
+    (watchedProvider !== 'sftp' ||
+      (watch('auth') === 'key' && !watch('private_key_passphrase')))
 
   // A NAS destination is proven by a real write before anyone relies on it.
   function runNasTest(created: { id: string; name: string }) {
@@ -330,6 +341,7 @@ export function CreateBackupTargetDialog() {
         bucket: values.bucket.trim(),
         ...(!keyless(values.provider) &&
         values.provider !== 'sftp' &&
+        values.provider !== 'azure' &&
         values.region?.trim()
           ? { region: values.region.trim() }
           : {}),

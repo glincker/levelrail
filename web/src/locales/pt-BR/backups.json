@@ -740,6 +740,24 @@
           "label": "Pasta",
           "help": "Pasta dentro do compartilhamento. Vazio usa a raiz."
         }
+      },
+      "azure": {
+        "container": {
+          "label": "Contêiner",
+          "help": "Contêiner de blobs que recebe os backups. Ele já precisa existir."
+        },
+        "account": {
+          "label": "Conta de armazenamento",
+          "help": "Nome da conta de armazenamento do Azure."
+        },
+        "key": {
+          "label": "Chave da conta",
+          "help": "Armazenada com criptografia e nunca exibida novamente."
+        },
+        "endpoint": {
+          "label": "URL do serviço Blob",
+          "help": "Deixe em branco para usar https://ACCOUNT.blob.core.windows.net."
+        }
       }
     }
   },

@@ -731,6 +731,24 @@
           "label": "Ordner",
           "help": "Ordner in der Freigabe. Leer nutzt die oberste Ebene."
         }
+      },
+      "azure": {
+        "container": {
+          "label": "Container",
+          "help": "Blob-Container, der die Sicherungen aufnimmt. Er muss bereits existieren."
+        },
+        "account": {
+          "label": "Speicherkonto",
+          "help": "Name des Azure-Speicherkontos."
+        },
+        "key": {
+          "label": "Kontoschlüssel",
+          "help": "Wird verschlüsselt gespeichert und nie wieder angezeigt."
+        },
+        "endpoint": {
+          "label": "URL des Blob-Dienstes",
+          "help": "Leer lassen für https://ACCOUNT.blob.core.windows.net."
+        }
       }
     }
   },

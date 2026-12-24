@@ -740,6 +740,24 @@
           "label": "Dossier",
           "help": "Dossier dans le partage. Vide utilise la racine."
         }
+      },
+      "azure": {
+        "container": {
+          "label": "Conteneur",
+          "help": "Conteneur Blob qui reçoit les sauvegardes. Il doit déjà exister."
+        },
+        "account": {
+          "label": "Compte de stockage",
+          "help": "Nom du compte de stockage Azure."
+        },
+        "key": {
+          "label": "Clé de compte",
+          "help": "Stockée chiffrée et jamais réaffichée."
+        },
+        "endpoint": {
+          "label": "URL du service Blob",
+          "help": "Laisser vide pour https://ACCOUNT.blob.core.windows.net."
+        }
       }
     }
   },

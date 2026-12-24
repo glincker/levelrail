@@ -262,3 +262,32 @@ func TestRevealedExportNeedsBucketRightForAccessKeys(t *testing.T) {
 		}
 	}
 }
+
+func TestBoundBucketKeysShownOnlyForALoadedS3Target(t *testing.T) {
+	f := newEnvFixture(t)
+	ctx := context.Background()
+	for id, endpoint := range map[string]string{
+		"s3": "https://s3.example.com", "az": store.AzureEndpointScheme + "https://acct.blob.core.windows.net",
+		"dav": store.WebDAVEndpointScheme + "https://dav.example.com", "gone": "",
+	} {
+		if id != "gone" {
+			if err := f.db.SaveBackupTarget(ctx, store.BackupTarget{ID: id, Name: id, Provider: store.BackupProviderCustom, Endpoint: endpoint, Bucket: "data", CreatedAt: "2026-08-14T00:00:00Z"}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, field := range []string{"access_key_id", "secret_access_key"} {
+			if err := f.rt.secrets.SetValueGuarded(ctx, store.BackupTargetSecretsKey(id), field, "fake-"+field, true); err != nil {
+				t.Fatal(err)
+			}
+		}
+		b := store.StorageBucketBinding{Bucket: store.StorageBucket{ID: "b", Name: "b", TargetID: id}, AppName: "web", EnvPrefix: "S3"}
+		for _, e := range f.rt.boundBucketEntries(ctx, b, revealDecision{ok: true}) {
+			if !isSecretBucketSuffix(e.Field) {
+				continue
+			}
+			if shown := !e.Masked && e.Value != ""; shown != (id == "s3") || (e.Masked && e.Value != "") {
+				t.Errorf("%s %s: masked = %v, has value = %v", id, e.Key, e.Masked, e.Value != "")
+			}
+		}
+	}
+}

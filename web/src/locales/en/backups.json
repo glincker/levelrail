@@ -736,6 +736,24 @@
           "label": "Folder",
           "help": "Folder inside the share. Empty uses its root."
         }
+      },
+      "azure": {
+        "container": {
+          "label": "Container",
+          "help": "Blob container that receives the backups. It must already exist."
+        },
+        "account": {
+          "label": "Storage account",
+          "help": "Name of the Azure storage account."
+        },
+        "key": {
+          "label": "Account key",
+          "help": "Stored encrypted and never shown again."
+        },
+        "endpoint": {
+          "label": "Blob service URL",
+          "help": "Leave empty for https://ACCOUNT.blob.core.windows.net."
+        }
       }
     }
   },

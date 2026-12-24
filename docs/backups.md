@@ -72,6 +72,19 @@ levelrail-cli app-volume-backups restore <app> <volume> --backup <id> --confirm 
 
 The app is stopped during a volume restore and started again after it. For more options see [Restore and retention](/restore-and-retention). To restore the server itself, see [Control plane backup](/control-plane-backup#restoring).
 
+## Azure Blob Storage
+
+Create the storage account and a container first, then add the target with the account name and one of its access keys. SAS tokens are not accepted.
+
+```bash
+levelrail-cli backup-targets create --name offsite --provider azure \
+  --bucket my-container --access-key-id mystorageaccount --secret-access-key "$AZURE_STORAGE_KEY"
+```
+
+`--endpoint` is optional and defaults to `https://ACCOUNT.blob.core.windows.net`. A private or local endpoint such as Azurite needs the runtime setting `backup.azure_allow_private_networks`.
+
+Database dumps, volume archives, restores, restore tests, copies and retention work with this target. These need an S3 compatible target and are refused: point-in-time restore and base backups, MongoDB oplog capture, incremental volume backups, control plane disaster recovery, log archives, app buckets and lending the key to another target. The target is covered by tests against a mock server and Azurite, not against a live Azure account.
+
 ## Backup lifecycle at a glance
 
 ```mermaid

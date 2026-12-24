@@ -394,11 +394,12 @@ func (rt *Router) boundRedisPassword(ctx context.Context, dbName string) (string
 	return v, err == nil
 }
 
+// boundBucketEntries keeps the key masked unless the target loads and speaks S3: the app is only ever given an S3 key.
 func (rt *Router) boundBucketEntries(ctx context.Context, b store.StorageBucketBinding, reveal revealDecision) []boundEnvEntry {
 	var target store.BackupTarget
 	var haveTarget bool
 	if rt.backupTargets != nil {
-		if t, err := rt.backupTargets.GetBackupTarget(ctx, b.Bucket.TargetID); err == nil {
+		if t, err := rt.backupTargets.GetBackupTarget(ctx, b.Bucket.TargetID); err == nil && store.NonS3TargetKind(t.Endpoint) == "" {
 			target, haveTarget = t, true
 		}
 	}
@@ -410,7 +411,7 @@ func (rt *Router) boundBucketEntries(ctx context.Context, b store.StorageBucketB
 			e.Value = b.Bucket.Prefix
 		case isSecretBucketSuffix(s):
 			e.Masked, e.note = true, reveal.note
-			if reveal.ok && rt.secrets != nil {
+			if reveal.ok && haveTarget && rt.secrets != nil {
 				field := "access_key_id"
 				if s == "SECRET_ACCESS_KEY" {
 					field = "secret_access_key"

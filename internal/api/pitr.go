@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/base64"
@@ -239,6 +240,9 @@ func (rt *Router) applyBaseBackupSchedule(w http.ResponseWriter, r *http.Request
 			writeError(w, http.StatusBadRequest, "base_backup_target_id is required when the database has no backup target")
 			return false
 		}
+		if rt.refuseAzureTarget(w, r, targetID, "a base backup") {
+			return false
+		}
 		if !rt.loadBackupTarget(w, r, targetID, "api: set base backup schedule: load backup target failed", db.BackupTargetID, db.BaseBackupTargetID) {
 			return false
 		}
@@ -287,6 +291,10 @@ func (rt *Router) handleEnablePITR(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, msgInvalidRequestBody)
 			return
 		}
+	}
+	// WAL ships to the base backup target, which defaults to the database's own.
+	if rt.refuseAzureTarget(w, r, cmp.Or(req.BaseBackupTargetID, db.BaseBackupTargetID, db.BackupTargetID), "point-in-time restore") {
+		return
 	}
 	if req.BaseBackupSchedule != nil && !rt.applyBaseBackupSchedule(w, r, db, req) {
 		return
@@ -402,6 +410,10 @@ func (rt *Router) handleTriggerBaseBackup(w http.ResponseWriter, r *http.Request
 
 	var req triggerBaseBackupRequest
 	if !decodeReq(w, r, &req) {
+		return
+	}
+
+	if rt.refuseAzureTarget(w, r, req.TargetID, "a base backup") {
 		return
 	}
 

@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 593 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 599 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -78,6 +78,12 @@ description: The 593 runtime settings in the Deploys area, with defaults, ranges
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `backup.azure_block_size_bytes` | `8388608` | Bytes sent per upload block and held in memory per running upload. Between 64 KiB and 256 MiB. | int; value must be between 65536 and 268435456; seed `APP_BACKUP_AZURE_BLOCK_SIZE_BYTES` |
+| `backup.azure_header_timeout` | `30s` | How long Azure Blob may take to start answering, from 1s to 10m. | duration; value must be a duration between 1s and 10m0s; seed `APP_BACKUP_AZURE_HEADER_TIMEOUT` |
+| `backup.azure_idle_timeout` | `1m` | Longest stall in a transfer before it is cancelled, from 1s to 1h. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_BACKUP_AZURE_IDLE_TIMEOUT` |
+| `backup.azure_max_entries` | `100000` | Most blobs one Azure Blob listing may return. Between 100 and 1000000. | int; value must be between 100 and 1000000; seed `APP_BACKUP_AZURE_MAX_ENTRIES` |
+| `backup.azure_max_response_bytes` | `8388608` | Largest listing page read from Azure Blob, in bytes. Between 1 MiB and 256 MiB. | int; value must be between 1048576 and 268435456; seed `APP_BACKUP_AZURE_MAX_RESPONSE_BYTES` |
+| `backup.azure_request_timeout` | `2m` | Overall cap for one small Azure Blob call (not bulk transfers), from 1s to 1h. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_BACKUP_AZURE_REQUEST_TIMEOUT` |
 | `backup.local_root` | empty | Absolute directory on the control plane that confines local backup targets. Empty uses backups/ under the data directory. The next backup or restore uses a changed value; target paths stay relative to it and cannot leave it. | string; path must be an absolute directory other than /; seed `APP_BACKUP_LOCAL_ROOT` |
 | `backup.peer_max_concurrent_uploads` | `4` | Most uploads one other server may run here at the same time. Between 1 and 64. | int; value must be between 1 and 64; seed `APP_PEER_MAX_CONCURRENT_UPLOADS` |
 | `backup.peer_quota_mib` | `102400` | Most disk space, in MiB, that each other server may use for its backups here. A change applies to the next upload. | int; value must be between 1 and 1073741824; seed `APP_PEER_QUOTA_MIB` |

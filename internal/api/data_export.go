@@ -212,6 +212,9 @@ func (rt *Router) handleCreateExportDestination(w http.ResponseWriter, r *http.R
 	if !rt.authorizeRefs(w, r, AbilityRead, notFoundAs(http.StatusBadRequest, ""), appRefs(req.Apps)...) {
 		return
 	}
+	if rt.refuseNonS3Target(w, r, req.Options.StorageTargetID, "the audit export") {
+		return
+	}
 	enabled := true
 	if req.Enabled != nil {
 		enabled = *req.Enabled
@@ -244,6 +247,9 @@ func (rt *Router) handleUpdateExportDestination(w http.ResponseWriter, r *http.R
 		Headers: req.Headers, HMACKey: req.HMACKey, APIKey: req.APIKey,
 	}
 	if req.Options != nil {
+		if rt.refuseNonS3Target(w, r, req.Options.StorageTargetID, "the audit export") {
+			return
+		}
 		o := req.Options.toStore()
 		p.Options = &o
 	}

@@ -722,6 +722,24 @@
           "label": "文件夹",
           "help": "共享内的文件夹。留空则使用根目录。"
         }
+      },
+      "azure": {
+        "container": {
+          "label": "容器",
+          "help": "接收备份的 Blob 容器，必须已经存在。"
+        },
+        "account": {
+          "label": "存储账户",
+          "help": "Azure 存储账户的名称。"
+        },
+        "key": {
+          "label": "账户密钥",
+          "help": "加密存储，之后不再显示。"
+        },
+        "endpoint": {
+          "label": "Blob 服务 URL",
+          "help": "留空则使用 https://ACCOUNT.blob.core.windows.net。"
+        }
       }
     }
   },

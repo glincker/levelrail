@@ -69,6 +69,9 @@ func (S3Uploader) Upload(ctx context.Context, dest Destination, key string, r io
 // (empty Endpoint) is untouched by this and keeps its default
 // virtual-hosted resolution.
 func newS3Client(ctx context.Context, dest Destination) (*s3.Client, error) {
+	if dest.IsAzure() {
+		return nil, ErrNotS3Destination
+	}
 	cfg, err := awsconfig.LoadDefaultConfig(ctx,
 		awsconfig.WithRegion(dest.Region),
 		awsconfig.WithCredentialsProvider(credentials.NewStaticCredentialsProvider(

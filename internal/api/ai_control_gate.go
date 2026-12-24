@@ -144,6 +144,7 @@ var (
 		// Opt-ins that let backups and SSH host key scans reach private addresses.
 		"backup.sftp_allow_private_networks",
 		"backup.webdav_allow_private_networks",
+		"backup.azure_allow_private_networks",
 		"git.ssh_scan_allow_internal",
 	}
 )

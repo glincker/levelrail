@@ -123,7 +123,36 @@ type targetCheck struct{ label, query string }
 var (
 	appStorageCheck    = targetCheck{"app storage target", `SELECT name FROM desired_services WHERE storage_target_id = ?`}
 	storageBucketCheck = targetCheck{"storage bucket", `SELECT name FROM storage_buckets WHERE target_id = ?`}
+	logArchiveCheck    = targetCheck{"log archive policy", `SELECT CASE WHEN app_name = '' THEN 'global' ELSE app_name END FROM log_archive_policies WHERE target_id = ?` + notInUndoWindow("app_name")}
+	buildCacheCheck    = targetCheck{"build cache", `SELECT app_name FROM build_cache_settings WHERE target_id = ?` + notInUndoWindow("app_name")}
 )
+
+// azureRefusedChecks find the features that refuse Azure Blob when they are configured. WAL ships to the
+// target of the latest succeeded base backup, whatever the database points at now.
+var azureRefusedChecks = []targetCheck{
+	{"base backup or point-in-time restore", `SELECT name FROM desired_databases
+		WHERE (pitr_enabled = 1 OR base_backup_schedule <> '') AND COALESCE(NULLIF(base_backup_target_id, ''), backup_target_id) = ?`},
+	{"WAL archive", `SELECT d.name FROM desired_databases d WHERE d.pitr_enabled = 1 AND (
+		SELECT h.target_id FROM base_backup_history h
+		WHERE h.database_name = d.name AND h.status = 'succeeded' AND (h.instance_id = '' OR h.instance_id = d.instance_id)
+		ORDER BY h.started_at DESC LIMIT 1) = ?`},
+	{"oplog capture", `SELECT name FROM desired_databases WHERE oplog_target_id = ?`},
+	{"control plane DR backup", `SELECT 'settings' FROM control_plane_dr_settings WHERE target_id = ? OR escrow_target_id = ? OR copy_target_id = ?`},
+}
+
+// BackupTargetS3Users names everything that reaches the target over S3, which blocks moving it to other
+// storage. toAzure adds the features that work with other kinds but not with Azure Blob.
+func (db *DB) BackupTargetS3Users(ctx context.Context, id string, toAzure bool) ([]string, error) {
+	checks := []targetCheck{
+		appStorageCheck, storageBucketCheck, logArchiveCheck, buildCacheCheck,
+		{"storage default", `SELECT data_class FROM storage_defaults WHERE target_id = ? AND data_class NOT IN ('backups', 'dumps')`},
+		{"audit export", `SELECT name FROM export_destinations WHERE kind = 'audit_s3' AND json_extract(options, '$.storage_target_id') = ?`},
+	}
+	if toAzure {
+		checks = append(checks, azureRefusedChecks...)
+	}
+	return runTargetChecks(ctx, db, id, checks)
+}
 
 // backupTargetBlockers names each live reference: schedules, policies,
 // running work, and history that belongs to a resource that still exists.
@@ -132,7 +161,7 @@ func backupTargetBlockers(ctx context.Context, q queryer, id string) ([]string, 
 		{"database backup schedule", `SELECT name FROM desired_databases WHERE backup_target_id = ?`},
 		{"volume backup schedule", `SELECT service_name || '/' || volume_name FROM service_volume_backups WHERE backup_target_id = ?`},
 		appStorageCheck,
-		{"log archive policy", `SELECT CASE WHEN app_name = '' THEN 'global' ELSE app_name END FROM log_archive_policies WHERE target_id = ?` + notInUndoWindow("app_name")},
+		logArchiveCheck,
 		storageBucketCheck,
 		{"control plane DR backup", `SELECT 'settings' FROM control_plane_dr_settings WHERE target_id = ? OR escrow_target_id = ?`},
 		{"backup copy destination", `SELECT 'settings' FROM backup_copy_settings WHERE target_id = ?`},
@@ -141,7 +170,7 @@ func backupTargetBlockers(ctx context.Context, q queryer, id string) ([]string, 
 		{"predeploy snapshot setting", `SELECT app FROM app_predeploy_snapshot_settings WHERE target_id = ?` + notInUndoWindow("app")},
 		{"running base backup", `SELECT database_name FROM base_backup_history WHERE target_id = ? AND status = 'running'`},
 		{"running backup drill", `SELECT backup_history_id FROM backup_drills WHERE target_id = ? AND status = 'running'`},
-		{"build cache", `SELECT app_name FROM build_cache_settings WHERE target_id = ?` + notInUndoWindow("app_name")},
+		buildCacheCheck,
 		{"storage default", `SELECT data_class FROM storage_defaults WHERE target_id = ?`},
 		{"running backup", `SELECT COALESCE(NULLIF(database_name, ''), service_name) FROM backup_history WHERE target_id = ? AND status = 'running'`},
 		{"pending restore", `SELECT r.database_name FROM restore_history r JOIN backup_history h ON h.id = r.backup_history_id WHERE h.target_id = ? AND r.status = 'running'`},

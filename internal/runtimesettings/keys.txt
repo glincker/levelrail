@@ -189,6 +189,13 @@ auth.sign_in_link_ttl_seconds
 auth.sso_auto_redirect
 autoscale.gauge_max_bytes
 autoscale.gauge_timeout
+backup.azure_allow_private_networks
+backup.azure_block_size_bytes
+backup.azure_header_timeout
+backup.azure_idle_timeout
+backup.azure_max_entries
+backup.azure_max_response_bytes
+backup.azure_request_timeout
 backup.auto_protect
 backup.auto_protect_keep_daily
 backup.auto_protect_keep_monthly

@@ -86,6 +86,13 @@ func (r Routed) Upload(ctx context.Context, dest Destination, key string, rd io.
 		}
 		return w.Upload(ctx, key, rd)
 	}
+	if dest.IsAzure() {
+		a, err := newAzureBlob(dest)
+		if err != nil {
+			return err
+		}
+		return a.Upload(ctx, key, rd)
+	}
 	if dest.IsSFTP() {
 		c, err := newSFTP(dest)
 		if err != nil {
@@ -126,6 +133,13 @@ func (r Routed) Download(ctx context.Context, dest Destination, key string) (io.
 			return nil, err
 		}
 		return w.Download(ctx, key, 0)
+	}
+	if dest.IsAzure() {
+		a, err := newAzureBlob(dest)
+		if err != nil {
+			return nil, err
+		}
+		return a.Download(ctx, key, 0)
 	}
 	if dest.IsSFTP() {
 		c, err := newSFTP(dest)
@@ -169,6 +183,13 @@ func (r Routed) Delete(ctx context.Context, dest Destination, key string) error 
 		}
 		return w.Delete(ctx, key)
 	}
+	if dest.IsAzure() {
+		a, err := newAzureBlob(dest)
+		if err != nil {
+			return err
+		}
+		return a.Delete(ctx, key)
+	}
 	if dest.IsSFTP() {
 		c, err := newSFTP(dest)
 		if err != nil {
@@ -204,6 +225,13 @@ func (r Routed) List(ctx context.Context, dest Destination, prefix string) ([]Re
 		}
 		return w.List(ctx, prefix)
 	}
+	if dest.IsAzure() {
+		a, err := newAzureBlob(dest)
+		if err != nil {
+			return nil, err
+		}
+		return a.List(ctx, prefix)
+	}
 	if dest.IsSFTP() {
 		c, err := newSFTP(dest)
 		if err != nil {
@@ -238,7 +266,7 @@ func (r Routed) Head(ctx context.Context, dest Destination, key string) (ObjectI
 		ok, err := r.Restic.Exists(ctx, dest, key)
 		return ObjectInfo{Exists: ok}, err
 	}
-	if !dest.IsShare() && !dest.IsLocal() && !dest.IsWebDAV() && !dest.IsSFTP() && !dest.IsAgent() {
+	if !dest.IsShare() && !dest.IsLocal() && !dest.IsWebDAV() && !dest.IsSFTP() && !dest.IsAzure() && !dest.IsAgent() {
 		return S3Prober{}.Head(ctx, dest, key)
 	}
 	objs, err := r.List(ctx, dest, key)
@@ -262,7 +290,7 @@ func (r Routed) Test(ctx context.Context, dest Destination) error {
 	if dest.IsLocal() {
 		return r.localTest(dest)
 	}
-	if dest.IsWebDAV() || dest.IsSFTP() {
+	if dest.IsWebDAV() || dest.IsSFTP() || dest.IsAzure() {
 		_, err := r.Probe(ctx, dest)
 		return err
 	}
@@ -292,7 +320,7 @@ func (r Routed) Test(ctx context.Context, dest Destination) error {
 	return nil
 }
 
-// Probe implements Prober for WebDAV and SFTP targets; other kinds report only latency.
+// Probe implements Prober for WebDAV, SFTP and Azure targets; other kinds report only latency.
 func (r Routed) Probe(ctx context.Context, dest Destination) (TestReport, error) {
 	if dest.IsShare() {
 		return r.shareProbe(ctx, dest)
@@ -303,6 +331,13 @@ func (r Routed) Probe(ctx context.Context, dest Destination) (TestReport, error)
 			return TestReport{}, err
 		}
 		return w.Probe(ctx)
+	}
+	if dest.IsAzure() {
+		a, err := newAzureBlob(dest)
+		if err != nil {
+			return TestReport{}, err
+		}
+		return a.Probe(ctx)
 	}
 	if dest.IsSFTP() {
 		c, err := newSFTP(dest)

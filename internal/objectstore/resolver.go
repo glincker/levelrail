@@ -13,6 +13,9 @@ import (
 // ErrNodeDestination is returned when an S3 client is requested for a node directory destination.
 var ErrNodeDestination = errors.New("objectstore: this destination is a node directory, which backups can use but S3 features (archives, buckets, cache) cannot")
 
+// ErrBlobDestination is returned when an S3 client is requested for an Azure Blob destination.
+var ErrBlobDestination = errors.New("objectstore: this destination is Azure Blob, which backups can use but S3 features (archives, buckets, cache) cannot")
+
 // TargetStore is the storage-destination lookup surface the resolver needs.
 type TargetStore interface {
 	GetBackupTarget(ctx context.Context, id string) (store.BackupTarget, error)
@@ -56,6 +59,9 @@ func (r *Resolver) Config(ctx context.Context, targetID string) (Config, store.B
 	}
 	if strings.HasPrefix(target.Endpoint, store.AgentEndpointScheme) {
 		return Config{}, store.BackupTarget{}, ErrNodeDestination
+	}
+	if strings.HasPrefix(target.Endpoint, store.AzureEndpointScheme) {
+		return Config{}, store.BackupTarget{}, ErrBlobDestination
 	}
 	opts, ok, err := r.Store.GetStorageOptions(ctx, targetID)
 	if err != nil {
