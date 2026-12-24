@@ -27,6 +27,7 @@ const (
 	exitDeployTimeout = 6  // "apps wait": gave up before the deploy converged either way
 	exitNotLive       = 7  // "go-live --wait": every call worked, but the domain is not live yet
 	exitEnvConflict   = 8  // env apply: the env changed since it was read (HTTP 409 env_version_conflict), reload and retry
+	exitSchemaDiffers = 9  // "databases diff --exit-code": the check worked and the schemas differ or could not be read in full
 	exitUpdateAvail   = 10 // "update --check --exit-code": the check worked and a newer release exists
 )
 

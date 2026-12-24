@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3234 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3235 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1121,6 +1121,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/databases/{name}/saved-queries/{id}/watch", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleDeleteDatabaseQueryWatch", Description: "Stops watching a saved query and clears its alert state. Only the watch owner or an administrator may."},
 	{Method: "PUT", Path: "/api/v1/databases/{name}/saved-queries/{id}/watch", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handlePutDatabaseQueryWatch", Description: "Watches one of your saved queries on an interval and alerts when its first cell meets a condition."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/schema", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseSchema", Description: "Database viewer: row data and SQL are sensitive, so reads are AbilityReadSensitive; the write console is AbilityRoot (admin only)."},
+	{Method: "GET", Path: "/api/v1/databases/{name}/schema-compare", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleCompareDatabaseSchemas", Description: "Compares the schemas of two PostgreSQL databases the caller can read and returns the SQL that would make {name} match ?with. The SQL is never run."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/sleep", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseSleep", Description: "Sleep and wake (database_sleep.go): sleeping stops the database, so it matches stop; wake stays on Deploy."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/sleep/now", Ability: "AbilityWriteSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleSleepDatabaseNow", Description: ""},
 	{Method: "POST", Path: "/api/v1/databases/{name}/sleep/wake", Ability: "AbilityDeploy", Group: "Databases CRUD / Engines / Resources", Handler: "handleWakeDatabase", Description: ""},

@@ -216,6 +216,8 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/databases/{name}/branch-capabilities", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleBranchCapabilities))
 	mux.HandleFunc("GET /api/v1/databases/{name}/branches/{branch}", rt.requireAbilityForBranch(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseBranch))
 	mux.HandleFunc("GET /api/v1/databases/{name}/branches/{branch}/schema-diff", rt.requireAbilityForBranch(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetBranchSchemaDiff))
+	// Compares the schemas of two PostgreSQL databases the caller can read and returns the SQL that would make {name} match ?with. The SQL is never run.
+	mux.HandleFunc("GET /api/v1/databases/{name}/schema-compare", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleCompareDatabaseSchemas))
 	mux.HandleFunc("PATCH /api/v1/databases/{name}/branches/{branch}", rt.requireAbilityForBranch(AbilityRoot, dbauthz.ActionWrite, rt.handlePatchDatabaseBranch))
 	mux.HandleFunc("DELETE /api/v1/databases/{name}/branches/{branch}", rt.requireAbilityForBranch(AbilityRoot, dbauthz.ActionAdmin, rt.handleDeleteDatabaseBranch))
 	mux.HandleFunc("POST /api/v1/databases/{name}/branches/{branch}/reset", rt.requireAbilityForBranch(AbilityRoot, dbauthz.ActionAdmin, rt.handleResetDatabaseBranch))

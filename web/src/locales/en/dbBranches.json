@@ -79,12 +79,14 @@
     "copySql": "Copy migration SQL",
     "copied": "Migration SQL copied",
     "review": "Review before running. Levelrail never runs this SQL.",
+    "dataLoss": "may lose data",
     "group": {
       "added": "Added",
       "removed": "Removed",
       "changed": "Changed"
     },
     "object": {
+      "schema": "schema",
       "table": "table",
       "column": "column",
       "index": "index",

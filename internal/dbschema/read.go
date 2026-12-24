@@ -44,8 +44,9 @@ ORDER BY n.nspname, c.relname LIMIT ` + strconv.Itoa(limit) + `) t GROUP BY t.ch
 func sequencesSQL(limit int) string {
 	return `SELECT COALESCE(json_agg(json_build_object('schema', n.nspname, 'name', c.relname, 'type', s.seqtypid::regtype::text,
   'start', s.seqstart, 'increment', s.seqincrement, 'min', s.seqmin, 'max', s.seqmax, 'cycle', s.seqcycle) ORDER BY n.nspname, c.relname), '[]'::json)
-FROM (SELECT * FROM pg_sequence LIMIT ` + strconv.Itoa(limit) + `) s JOIN pg_class c ON c.oid = s.seqrelid JOIN pg_namespace n ON n.oid = c.relnamespace
-WHERE ` + systemFilter + ` AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.deptype = 'i')`
+FROM (SELECT q.* FROM pg_sequence q JOIN pg_class c ON c.oid = q.seqrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+  WHERE ` + systemFilter + ` AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.deptype = 'i')
+  ORDER BY n.nspname, c.relname LIMIT ` + strconv.Itoa(limit) + `) s JOIN pg_class c ON c.oid = s.seqrelid JOIN pg_namespace n ON n.oid = c.relnamespace`
 }
 
 func schemasSQL(limit int) string {
@@ -63,7 +64,7 @@ type relationRow struct {
 }
 
 // Read takes a snapshot of one Postgres database through the viewer's read-only exec path. At most maxObjects
-// tables and views are read; the snapshot says when it was cut. Credentials stay inside the container.
+// objects of each kind are read; the snapshot says when it was cut. Credentials stay inside the container.
 func Read(ctx context.Context, t dbviewer.Target, maxObjects int) (Snapshot, error) {
 	if t.Dialect != dbviewer.DialectPostgres {
 		return Snapshot{}, ErrUnsupported
@@ -86,7 +87,7 @@ func Read(ctx context.Context, t dbviewer.Target, maxObjects int) (Snapshot, err
 		}
 		rows = append(rows, part...)
 	}
-	snap := Snapshot{Tables: []Table{}, Views: []View{}, Sequences: []Sequence{}}
+	snap := Snapshot{Tables: []Table{}, Views: []View{}, Sequences: []Sequence{}, Truncated: res.Truncated}
 	if len(rows) > maxObjects {
 		rows = rows[:maxObjects]
 		snap.Truncated = true
@@ -98,7 +99,7 @@ func Read(ctx context.Context, t dbviewer.Target, maxObjects int) (Snapshot, err
 		}
 		snap.Tables = append(snap.Tables, Table{Schema: r.Schema, Name: r.Name, Columns: r.Columns, Indexes: r.Indexes, Constraints: r.Constraints})
 	}
-	seq, err := t.RunTrusted(ctx, sequencesSQL(maxObjects))
+	seq, err := t.RunTrusted(ctx, sequencesSQL(maxObjects+1))
 	if err != nil {
 		return Snapshot{}, err
 	}
@@ -107,7 +108,11 @@ func Read(ctx context.Context, t dbviewer.Target, maxObjects int) (Snapshot, err
 			return Snapshot{}, fmt.Errorf("dbschema: decode sequences: %w", err)
 		}
 	}
-	sch, err := t.RunTrusted(ctx, schemasSQL(maxObjects))
+	snap.Truncated = snap.Truncated || seq.Truncated
+	if len(snap.Sequences) > maxObjects {
+		snap.Sequences, snap.Truncated = snap.Sequences[:maxObjects], true
+	}
+	sch, err := t.RunTrusted(ctx, schemasSQL(maxObjects+1))
 	if err != nil {
 		return Snapshot{}, err
 	}
@@ -116,6 +121,10 @@ func Read(ctx context.Context, t dbviewer.Target, maxObjects int) (Snapshot, err
 		if err := json.Unmarshal([]byte(*sch.Rows[0][0]), &snap.Schemas); err != nil {
 			return Snapshot{}, fmt.Errorf("dbschema: decode schemas: %w", err)
 		}
+	}
+	snap.Truncated = snap.Truncated || sch.Truncated
+	if len(snap.Schemas) > maxObjects {
+		snap.Schemas, snap.Truncated = snap.Schemas[:maxObjects], true
 	}
 	return snap, nil
 }

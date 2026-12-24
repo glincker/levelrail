@@ -1,0 +1,13 @@
+{
+  "open": "Comparer les schémas",
+  "title": "Comparer deux schémas",
+  "description": "Choisissez deux bases PostgreSQL pour voir leurs différences et copier le SQL.",
+  "database": "Base à modifier",
+  "with": "Doit correspondre à",
+  "swap": "Inverser",
+  "choose": "Choisir une base",
+  "tooFew": "Il faut deux bases PostgreSQL pour comparer. Créez ou connectez-en une autre.",
+  "direction": "Le SQL aligne {{database}} sur {{with}}.",
+  "listFailed": "Impossible de charger vos bases : {{error}}",
+  "promote": "Comparer les schémas des bases"
+}

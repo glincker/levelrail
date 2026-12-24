@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import type { DialogControl } from './dialogControl'
 import { RocketGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -42,6 +42,12 @@ import {
   promoteOptionsReady,
   type PromoteOptions,
 } from '../lib/promoteOptions'
+
+const PromoteSchemaLink = lazy(() =>
+  import('./databases/home/PromoteSchemaLink').then((m) => ({
+    default: m.PromoteSchemaLink,
+  })),
+)
 
 // Sentinel for "let the server auto-detect the target app", the same
 // reasoning PlacementFields.tsx's LOCAL_NODE_VALUE/NO_PROJECT_VALUE give:
@@ -255,6 +261,12 @@ export function PromoteAppDialog({
                       </p>
                     ) : null}
                     <PromoteSummary preview={preview.data} />
+                    <Suspense fallback={null}>
+                      <PromoteSchemaLink
+                        sourceApp={preview.data.source_app}
+                        targetApp={preview.data.target_app}
+                      />
+                    </Suspense>
                     {needsOverride ? (
                       <p role="status" className="text-xs text-tone-warning">
                         {tx('promote.needsOverride')}

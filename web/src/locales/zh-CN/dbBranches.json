@@ -79,12 +79,14 @@
     "copySql": "复制迁移 SQL",
     "copied": "已复制迁移 SQL",
     "review": "运行前请先检查。Levelrail 不会执行此 SQL。",
+    "dataLoss": "可能丢失数据",
     "group": {
       "added": "新增",
       "removed": "删除",
       "changed": "更改"
     },
     "object": {
+      "schema": "架构",
       "table": "表",
       "column": "列",
       "index": "索引",

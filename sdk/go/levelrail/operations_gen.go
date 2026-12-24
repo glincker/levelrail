@@ -469,6 +469,7 @@ var Operations = map[string]Operation{
 	"handleCloudflareTunnelRoutes":             {Method: "GET", Path: "/api/v1/settings/cloudflare-tunnel/routes", HasBody: false, Stream: false},
 	"handleCompactDB":                          {Method: "POST", Path: "/api/v1/system/db-space/compact", HasBody: true, Stream: false},
 	"handleCompareBenchmarks":                  {Method: "GET", Path: "/api/v1/benchmarks/compare", HasBody: false, Stream: false},
+	"handleCompareDatabaseSchemas":             {Method: "GET", Path: "/api/v1/databases/{name}/schema-compare", HasBody: false, Stream: false},
 	"handleCompareDeployTimelines":             {Method: "GET", Path: "/api/v1/deployments/{id}/timeline/compare", HasBody: false, Stream: false},
 	"handleCompareDeploys":                     {Method: "GET", Path: "/api/v1/apps/{name}/deploys/compare", HasBody: false, Stream: false},
 	"handleCompareEnvironmentEnv":              {Method: "GET", Path: "/api/v1/projects/{id}/environments/compare", HasBody: false, Stream: false},

@@ -49,6 +49,23 @@ statement then runs in its own committed transaction and is recorded in the
 audit log with its fingerprint (never its text or results). Write mode is off
 again whenever the page is reloaded.
 
+### Compare two schemas
+
+Use **Compare schemas** on the Databases page to see how two PostgreSQL
+databases differ, for example production and staging. Managed and connected
+databases both work. The promote dialog shows the same button when both apps
+use a PostgreSQL database.
+
+Pick the database to change and the one it should match. You get the added,
+removed and changed schemas, tables, columns, indexes, constraints, views and
+sequences, and SQL that makes the first match the second. Levelrail never runs
+this SQL. Changes that delete or may shorten stored data are marked, in the
+list and in the SQL.
+
+You need read access to both databases. Functions, triggers, extensions, grants
+and partition definitions are not compared, and a renamed column shows as one
+removed and one added, so review the SQL before you run it.
+
 ### ClickHouse
 
 The ClickHouse console is read-only for everyone, with no write mode. It
@@ -66,12 +83,18 @@ levelrail-cli databases query main --sql "select * from orders where total > 100
 levelrail-cli databases query main --sql "update users set plan = 'free' where id = 7" --write --confirm main
 levelrail-cli databases engine-stats search-main
 levelrail-cli databases advisor main --severity warn
+levelrail-cli databases diff production staging
+levelrail-cli databases diff production staging --sql > migration.sql
+levelrail-cli databases diff production staging --exit-code
 levelrail-cli databases query-history list main --limit 20
 levelrail-cli databases query-history clear main --yes
 levelrail-cli databases saved-queries add main --name recent-orders --sql-file orders.sql
 levelrail-cli databases saved-queries list main
 levelrail-cli databases saved-queries delete main <id> --yes
 ```
+
+`databases diff --exit-code` exits with 9 when the schemas differ or could not be
+read in full, so a pipeline can stop before a promotion.
 
 History and saved queries are yours alone. Tables show each statement as one
 truncated line (`--width`, default 80); `--json` prints them in full. `clear`
@@ -109,6 +132,7 @@ Defaults are tunable through environment variables on the control plane.
 | Route | Purpose |
 | --- | --- |
 | `GET /api/v1/databases/{name}/schema` | Schemas, tables, columns, indexes. |
+| `GET /api/v1/databases/{name}/schema-compare?with={other}` | Differences between two PostgreSQL databases and the SQL that makes `{name}` match `{other}`. Needs read access to both. |
 | `GET /api/v1/databases/{name}/tables/{schema}/{table}/rows` | One page of rows (`limit`, `offset`, `sort`, `dir`, `filter_column`, `filter_op`, `filter_value`). |
 | `POST /api/v1/databases/{name}/query` | Read-only statement (`{"sql": "..."}`). |
 | `POST /api/v1/databases/{name}/query/write` | Write statement (`{"sql": "...", "confirm": "<name>"}`), `root` only. |

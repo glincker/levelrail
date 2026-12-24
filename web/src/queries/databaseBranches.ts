@@ -114,13 +114,16 @@ export function useBranchAction(name: string) {
 
 // Wire shape of GET .../branches/{branch}/schema-diff (internal/api/database_branches_schema_diff.go).
 export interface SchemaDiffChange {
-  object: 'table' | 'column' | 'index' | 'constraint' | 'view' | 'sequence'
+  object:
+    'schema' | 'table' | 'column' | 'index' | 'constraint' | 'view' | 'sequence'
   kind: 'added' | 'removed' | 'changed'
   schema: string
   table?: string
   name: string
   before?: string
   after?: string
+  // Set when the statement deletes stored data or may shorten it.
+  data_loss?: boolean
 }
 
 export interface SchemaDiff {

@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"strings"
 
@@ -348,25 +349,53 @@ func (rt *Router) agentReadRefusal(ctx context.Context, req agentRequest) (strin
 	return "", nil
 }
 
+// callerTokenRecord returns the token behind a bearer or pinned session caller with its agent bound, or nil for a user.
+func (rt *Router) callerTokenRecord(r *http.Request) (*store.APIToken, error) {
+	if pinned, ok := rt.currentPinnedSession(r); ok {
+		if found, hit := rt.pinnedTokenFor(r); hit {
+			return found, nil
+		}
+		found, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID)
+		if err != nil {
+			return nil, err
+		}
+		return found, rt.bindAgent(r.Context(), found)
+	}
+	rec, _ := r.Context().Value(tokenIdentityKey{}).(*store.APIToken)
+	return rec, nil
+}
+
+// agentMayReadDatabase is agentMayReachDatabase for a sensitive read.
+func (rt *Router) agentMayReadDatabase(r *http.Request, name string) bool {
+	return rt.agentMayReachDatabase(r, AbilityReadSensitive, name)
+}
+
+// agentMayReachDatabase applies the AI control and production gates to a database that is not the route's {name}.
+// Callers that are not agents pass; a failed lookup refuses.
+func (rt *Router) agentMayReachDatabase(r *http.Request, ability, name string) bool {
+	rec, err := rt.callerTokenRecord(r)
+	if err == nil && (rec == nil || rec.AgentName == "" || rt.aiControl == nil) {
+		return true
+	}
+	var reason string
+	if err == nil {
+		req := newAgentRequest(r, ability)
+		req.ResourceKind, req.ResourceName = "database", name
+		reason, err = rt.agentAccessRefusal(r.Context(), rec, req)
+	}
+	if err != nil {
+		rt.logger.Error("api: agent database gate failed", slog.String("name", name), slog.Any("error", err))
+		return false
+	}
+	return reason == ""
+}
+
 // restrictedAgent returns the caller's token record when it is an agent without production reach.
 // A lookup failure returns an empty record that is treated as restricted.
 func (rt *Router) restrictedAgent(r *http.Request) (*store.APIToken, bool) {
-	var rec *store.APIToken
-	if pinned, ok := rt.currentPinnedSession(r); ok {
-		found, hit := rt.pinnedTokenFor(r)
-		var err error
-		if !hit {
-			found, err = rt.tokens.GetAPITokenByID(r.Context(), pinned.userID)
-			if err == nil {
-				err = rt.bindAgent(r.Context(), found)
-			}
-		}
-		if err != nil {
-			return &store.APIToken{}, true
-		}
-		rec = found
-	} else if found, ok := r.Context().Value(tokenIdentityKey{}).(*store.APIToken); ok {
-		rec = found
+	rec, err := rt.callerTokenRecord(r)
+	if err != nil {
+		return &store.APIToken{}, true
 	}
 	if rec == nil || rec.AgentID == "" || rec.AgentProduction {
 		return nil, false

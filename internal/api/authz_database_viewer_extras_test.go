@@ -27,6 +27,7 @@ func TestAuthzDatabaseViewerExtrasDenyRows(t *testing.T) {
 		{http.MethodGet, "/api/v1/databases/victim/advisor", http.StatusForbidden},
 		{http.MethodGet, "/api/v1/databases/victim/explorer/capabilities", http.StatusForbidden},
 		{http.MethodGet, "/api/v1/databases/victim/branches/b1/schema-diff", http.StatusForbidden},
+		{http.MethodGet, "/api/v1/databases/victim/schema-compare?with=other", http.StatusForbidden},
 		{http.MethodGet, "/api/v1/databases/victim/redis/info", http.StatusForbidden},
 		{http.MethodGet, "/api/v1/databases/victim/redis/slowlog", http.StatusForbidden},
 		{http.MethodGet, "/api/v1/databases/victim/redis/clients", http.StatusForbidden},

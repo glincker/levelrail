@@ -59,10 +59,17 @@ func printSchemaDiff(w io.Writer, d apiclient.DatabaseBranchSchemaDiff, sqlOnly 
 	marks := map[string]string{"added": "+", "removed": "-", "changed": "~"}
 	for _, c := range d.Changes {
 		name := safeTerminalText(c.Schema + "." + c.Name)
-		if c.Table != "" {
+		switch {
+		case c.Object == "schema":
+			name = safeTerminalText(c.Name)
+		case c.Table != "":
 			name = safeTerminalText(c.Schema + "." + c.Table + "." + c.Name)
 		}
-		_, _ = fmt.Fprintf(w, "%s %s %s\n", marks[c.Kind], c.Object, name)
+		note := ""
+		if c.DataLoss {
+			note = "  (data loss)"
+		}
+		_, _ = fmt.Fprintf(w, "%s %s %s%s\n", marks[c.Kind], c.Object, name, note)
 	}
 	_, _ = fmt.Fprintln(w, "\nUse --sql for a migration to review before running.")
 }

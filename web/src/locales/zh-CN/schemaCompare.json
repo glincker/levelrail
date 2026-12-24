@@ -1,0 +1,13 @@
+{
+  "open": "比较架构",
+  "title": "比较两个架构",
+  "description": "选择两个 PostgreSQL 数据库，查看差异并复制 SQL。",
+  "database": "要更改的数据库",
+  "with": "目标架构",
+  "swap": "交换",
+  "choose": "选择数据库",
+  "tooFew": "比较需要两个 PostgreSQL 数据库。请再创建或连接一个。",
+  "direction": "此 SQL 使 {{database}} 与 {{with}} 一致。",
+  "listFailed": "无法加载数据库：{{error}}",
+  "promote": "比较数据库架构"
+}

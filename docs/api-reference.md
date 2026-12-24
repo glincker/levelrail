@@ -1292,6 +1292,7 @@ Endpoints for:
 | GET | /api/v1/databases/{name}/move/preview | AbilityRoot | handlePreviewMove |
 | POST | /api/v1/databases/{name}/restart | AbilityWriteSensitive | handleRestartDatabase |
 | POST | /api/v1/databases/{name}/redis/write | AbilityRoot | handleRedisWrite |
+| GET | /api/v1/databases/{name}/schema-compare | AbilityReadSensitive | handleCompareDatabaseSchemas |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

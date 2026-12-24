@@ -104,6 +104,8 @@ type SchemaDiffChange struct {
 	Name   string `json:"name"`
 	Before string `json:"before,omitempty"`
 	After  string `json:"after,omitempty"`
+	// DataLoss marks a change whose statement deletes stored data or may shorten it.
+	DataLoss bool `json:"data_loss,omitempty"`
 }
 
 // DatabaseBranchSchemaDiff mirrors GET /api/v1/databases/{name}/branches/{branch}/schema-diff.

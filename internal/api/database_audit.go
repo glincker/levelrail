@@ -39,6 +39,8 @@ type auditNote struct {
 	Denied      bool
 	// Database overrides the path name when a handler resolved the real root.
 	Database string
+	// Second is another database the request reads; it gets its own row.
+	Second string
 }
 
 // auditDatabaseNameRe mirrors the database name rule, so odd path values never reach a lookup.
@@ -48,6 +50,13 @@ var auditDatabaseNameRe = regexp.MustCompile(`^[a-z][a-z0-9-]{0,62}$`)
 func noteDenied(r *http.Request) {
 	if n, ok := r.Context().Value(auditNoteKey{}).(*auditNote); ok {
 		n.Denied = true
+	}
+}
+
+// noteSecondDatabase records a database the request reads besides the one in the path.
+func noteSecondDatabase(r *http.Request, name string) {
+	if n, ok := r.Context().Value(auditNoteKey{}).(*auditNote); ok {
+		n.Second = auditSafeName(name)
 	}
 }
 
@@ -150,16 +159,28 @@ func (rt *Router) recordExplorerAudit(r *http.Request, aw *auditWriter, n *audit
 		actor = "token"
 	}
 	ev.PrincipalName = rt.auditActorName(ctx, actor, pid, pid)
-	if rt.databases != nil && auditDatabaseNameRe.MatchString(ev.DatabaseName) {
-		if desired, err := rt.databases.GetDesiredDatabase(ctx, ev.DatabaseName); err == nil && desired != nil {
-			ev.Engine, ev.DatabaseID = desired.Engine, desired.InstanceID
-		}
+	if n.Second != "" && n.Second != ev.DatabaseName {
+		second := ev
+		second.DatabaseName = n.Second
+		rt.identifyAuditDatabase(ctx, &second)
+		rt.dbAudit.Record(ctx, second)
 	}
+	rt.identifyAuditDatabase(ctx, &ev)
 	if res != nil {
 		rt.dbAudit.RecordReserved(ctx, ev, res)
 		return
 	}
 	rt.dbAudit.Record(ctx, ev)
+}
+
+// identifyAuditDatabase fills the engine and the incarnation of the named database.
+func (rt *Router) identifyAuditDatabase(ctx context.Context, ev *dbaudit.Event) {
+	if rt.databases == nil || !auditDatabaseNameRe.MatchString(ev.DatabaseName) {
+		return
+	}
+	if desired, err := rt.databases.GetDesiredDatabase(ctx, ev.DatabaseName); err == nil && desired != nil {
+		ev.Engine, ev.DatabaseID = desired.Engine, desired.InstanceID
+	}
 }
 
 // auditStoredAction maps grant only actions onto the stored vocabulary; op_kind keeps them apart.

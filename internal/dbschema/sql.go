@@ -5,10 +5,14 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"unicode"
 )
 
 // Header marks the script as text for a human; this package never executes it.
 const Header = "-- Generated schema migration. Review before running; Levelrail does not run it."
+
+// TruncatedWarning follows Header when a schema was read only in part.
+const TruncatedWarning = "-- WARNING: a schema was read only in part. This script is incomplete: removals are left out and an object it creates may already exist."
 
 func quoteIdent(s string) string { return `"` + strings.ReplaceAll(s, `"`, `""`) + `"` }
 
@@ -58,22 +62,28 @@ func seqAlter(s Sequence) string {
 		qual(s.Schema, s.Name), s.Type, s.Increment, s.Min, s.Max, cy)
 }
 
+// dataLossNote trails the semicolon on the same line, so sorting never parts it from its statement.
+const dataLossNote = " -- data loss: check before running"
+
 // renderSQL orders the statements so drops come first and foreign keys last, which keeps the script valid
 // without knowing the dependency graph. Matching names sort so the text is stable.
 func renderSQL(d differ) string {
-	var drops, schemas, creates, alters, indexes, cons, fks, tail []string
+	var dropViews, dropFKs, drops, dropTables, schemas, creates, alters, indexes, cons, fks, views, dropSeqs, dropSchemas []string
 
 	for _, v := range d.removedViews {
-		drops = append(drops, "DROP "+viewKind(v)+" "+qual(v.Schema, v.Name)+";")
+		dropViews = append(dropViews, "DROP "+viewKind(v)+" "+qual(v.Schema, v.Name)+";")
 	}
 	for _, v := range d.changedViews {
 		// A kind change, or a materialized view, cannot be replaced in place: the old kind is dropped first.
 		if v.old.Materialized || v.old.Materialized != v.now.Materialized {
-			drops = append(drops, "DROP "+viewKind(v.old)+" "+qual(v.old.Schema, v.old.Name)+";")
+			dropViews = append(dropViews, "DROP "+viewKind(v.old)+" "+qual(v.old.Schema, v.old.Name)+";")
 		}
 	}
 	for _, op := range d.tableOps {
 		t := qual(op.schema, op.table)
+		for _, n := range op.dropFKs {
+			dropFKs = append(dropFKs, fmt.Sprintf("ALTER TABLE %s DROP CONSTRAINT %s;", t, quoteIdent(n)))
+		}
 		for _, n := range op.dropCons {
 			drops = append(drops, fmt.Sprintf("ALTER TABLE %s DROP CONSTRAINT %s;", t, quoteIdent(n)))
 		}
@@ -81,16 +91,16 @@ func renderSQL(d differ) string {
 			drops = append(drops, "DROP INDEX "+qual(op.schema, n)+";")
 		}
 	}
-	drops = append(drops, d.dropForeignKeysToRemovedTables()...)
+	dropFKs = append(dropFKs, d.dropForeignKeysToRemovedTables()...)
 	for _, t := range d.removedTables {
-		drops = append(drops, "DROP TABLE "+qual(t.Schema, t.Name)+";")
+		dropTables = append(dropTables, "DROP TABLE "+qual(t.Schema, t.Name)+";"+dataLossNote)
 	}
 
 	for _, n := range d.addedSchemas {
 		schemas = append(schemas, "CREATE SCHEMA "+quoteIdent(n)+";")
 	}
 	for _, n := range d.removedSchemas {
-		tail = append(tail, "DROP SCHEMA "+quoteIdent(n)+";")
+		dropSchemas = append(dropSchemas, "DROP SCHEMA "+quoteIdent(n)+";")
 	}
 	for _, s := range d.addedSeqs {
 		creates = append(creates, seqCreate(s))
@@ -121,7 +131,7 @@ func renderSQL(d differ) string {
 			alters = append(alters, fmt.Sprintf("ALTER TABLE %s ADD COLUMN %s;", t, columnDef(c)))
 		}
 		for _, n := range op.dropCols {
-			alters = append(alters, fmt.Sprintf("ALTER TABLE %s DROP COLUMN %s;", t, quoteIdent(n)))
+			alters = append(alters, fmt.Sprintf("ALTER TABLE %s DROP COLUMN %s;%s", t, quoteIdent(n), dataLossNote))
 		}
 		for _, a := range op.alterCols {
 			alters = append(alters, alterColumn(t, a)...)
@@ -138,17 +148,17 @@ func renderSQL(d differ) string {
 		}
 	}
 	for _, v := range d.addedViews {
-		tail = append(tail, createView(v, false))
+		views = append(views, createView(v, false))
 	}
 	for _, v := range d.changedViews {
 		inPlace := !v.old.Materialized && !v.now.Materialized
-		tail = append(tail, createView(v.now, inPlace))
+		views = append(views, createView(v.now, inPlace))
 	}
 	for _, s := range d.removedSeqs {
-		tail = append(tail, "DROP SEQUENCE IF EXISTS "+qual(s.Schema, s.Name)+";")
+		dropSeqs = append(dropSeqs, "DROP SEQUENCE IF EXISTS "+qual(s.Schema, s.Name)+";")
 	}
 
-	groups := [][]string{drops, schemas, creates, alters, indexes, cons, fks, tail}
+	groups := [][]string{dropViews, dropFKs, drops, dropTables, schemas, creates, alters, indexes, cons, fks, views, dropSeqs, dropSchemas}
 	var out []string
 	for _, g := range groups {
 		sort.Strings(g)
@@ -157,10 +167,18 @@ func renderSQL(d differ) string {
 	if len(out) == 0 {
 		return ""
 	}
-	return Header + "\n" + strings.Join(out, "\n") + "\n"
+	head := Header + "\n"
+	if d.truncated {
+		head += TruncatedWarning + "\n"
+	}
+	return head + strings.Join(out, "\n") + "\n"
 }
 
-var referencesRe = regexp.MustCompile(`REFERENCES\s+((?:"(?:[^"]|"")+"|[\w$]+)(?:\.(?:"(?:[^"]|"")+"|[\w$]+))?)\s*\(`)
+// identPattern matches one name as the catalog prints it, quoted or plain.
+const identPattern = `("(?:[^"]|"")+"|[\w$]+)`
+
+// referencesRe is anchored and skips quoted column names, so a column named like the keyword cannot match.
+var referencesRe = regexp.MustCompile(`^FOREIGN KEY \((?:"(?:[^"]|"")+"|[^")])*\)\s+REFERENCES\s+` + identPattern + `(?:\.` + identPattern + `)?\s*\(`)
 
 func unquoteIdent(s string) string {
 	if strings.HasPrefix(s, `"`) && strings.HasSuffix(s, `"`) && len(s) >= 2 {
@@ -175,17 +193,10 @@ func referencedTable(ownerSchema, def string) (string, bool) {
 	if m == nil {
 		return "", false
 	}
-	ref := m[1]
-	if i := strings.Index(ref, `.`); i > 0 && !strings.HasPrefix(ref, `"`) {
-		return key(unquoteIdent(ref[:i]), unquoteIdent(ref[i+1:])), true
+	if m[2] == "" {
+		return key(ownerSchema, unquoteIdent(m[1])), true
 	}
-	if strings.HasPrefix(ref, `"`) {
-		// A quoted first part may still be followed by a dot and a second part.
-		if end := strings.Index(ref[1:], `"`); end >= 0 && end+2 < len(ref) && ref[end+2] == '.' {
-			return key(unquoteIdent(ref[:end+2]), unquoteIdent(ref[end+3:])), true
-		}
-	}
-	return key(ownerSchema, unquoteIdent(ref)), true
+	return key(unquoteIdent(m[1]), unquoteIdent(m[2])), true
 }
 
 // dropForeignKeysToRemovedTables drops every foreign key that points at a removed table, from kept and from
@@ -197,15 +208,15 @@ func (d differ) dropForeignKeysToRemovedTables() []string {
 	}
 	already := map[string]bool{}
 	for _, op := range d.tableOps {
-		for _, n := range op.dropCons {
-			already[key(op.schema, op.table)+"|"+n] = true
+		for _, n := range op.dropFKs {
+			already[key(op.schema, op.table)+"\x00"+n] = true
 		}
 	}
 	var out []string
 	for _, t := range d.baseTables {
 		owner := key(t.Schema, t.Name)
 		for _, c := range t.Constraints {
-			if c.Type != "f" || already[owner+"|"+c.Name] {
+			if c.Type != "f" || already[owner+"\x00"+c.Name] {
 				continue
 			}
 			ref, ok := referencedTable(t.Schema, c.Definition)
@@ -216,6 +227,16 @@ func (d differ) dropForeignKeysToRemovedTables() []string {
 		}
 	}
 	return out
+}
+
+// commentName renders a name inside a line comment; a line break in it would end the comment and start a statement.
+func commentName(s string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || r == '\u2028' || r == '\u2029' {
+			return '?'
+		}
+		return r
+	}, s)
 }
 
 func viewKind(v View) string {
@@ -240,11 +261,15 @@ func addConstraint(schema, table string, c Constraint) string {
 func alterColumn(table string, a colAlter) []string {
 	pre := "ALTER TABLE " + table + " ALTER COLUMN " + quoteIdent(a.name)
 	if a.unsupported() {
-		return []string{fmt.Sprintf("-- unsupported change: %s.%s changes between a generated and an ordinary column, rebuild the column by hand", table, quoteIdent(a.name))}
+		return []string{fmt.Sprintf("-- unsupported change: %s.%s changes between a generated and an ordinary column, rebuild the column by hand", commentName(table), commentName(quoteIdent(a.name)))}
 	}
 	var out []string
 	if a.from.Type != a.to.Type {
-		out = append(out, fmt.Sprintf("%s TYPE %s;", pre, a.to.Type))
+		note := ""
+		if a.mayLoseData() {
+			note = dataLossNote
+		}
+		out = append(out, fmt.Sprintf("%s TYPE %s;%s", pre, a.to.Type, note))
 	}
 	if a.from.Default != a.to.Default && a.to.Generated == "" {
 		if a.to.Default == "" {
@@ -253,7 +278,7 @@ func alterColumn(table string, a colAlter) []string {
 			out = append(out, fmt.Sprintf("%s SET DEFAULT %s;", pre, a.to.Default))
 		}
 	} else if a.from.Default != a.to.Default {
-		out = append(out, fmt.Sprintf("-- unsupported change: %s.%s changes its generation expression, rebuild the column by hand", table, quoteIdent(a.name)))
+		out = append(out, fmt.Sprintf("-- unsupported change: %s.%s changes its generation expression, rebuild the column by hand", commentName(table), commentName(quoteIdent(a.name))))
 	}
 	if a.from.Nullable != a.to.Nullable {
 		if a.to.Nullable {

@@ -1467,6 +1467,7 @@ export const operations = {
   handlePutDatabaseQueryWatch: ["PUT","/api/v1/databases/{name}/saved-queries/{id}/watch",1,0],
   handleDeleteDatabaseQueryWatch: ["DELETE","/api/v1/databases/{name}/saved-queries/{id}/watch",0,0],
   handleGetDatabaseSchema: ["GET","/api/v1/databases/{name}/schema",0,0],
+  handleCompareDatabaseSchemas: ["GET","/api/v1/databases/{name}/schema-compare",0,0],
   handleGetDatabaseSleep: ["GET","/api/v1/databases/{name}/sleep",0,0],
   handleSleepDatabaseNow: ["POST","/api/v1/databases/{name}/sleep/now",1,0],
   handleWakeDatabase: ["POST","/api/v1/databases/{name}/sleep/wake",1,0],

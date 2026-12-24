@@ -62,6 +62,7 @@ Usage:
   levelrail-cli databases access temp|list|revoke|who|grant <name> ...  temporary credentials and who can access
   levelrail-cli databases network show|allow|deny|make-private|scope|tls <name> ...  reachability, allowed sources, scope, TLS
   levelrail-cli databases engine-stats <name> [flags]  live counts for a search engine or Memcached database
+  levelrail-cli databases diff <database> <other> [--sql] [--exit-code] [flags]  compare two PostgreSQL schemas and print the SQL that makes the first match the second (never run)
   levelrail-cli databases lint [--dialect mysql] [--fail-on warn|critical] <file.sql ...|->  check migration SQL locally for data loss and locking
   levelrail-cli databases advisor <name> [--severity warn] [flags]  read-only Postgres performance findings with suggested fixes as text (needs query access)
   levelrail-cli databases explorer capabilities <name> [flags]  which explorer features the engine supports and the viewer limits

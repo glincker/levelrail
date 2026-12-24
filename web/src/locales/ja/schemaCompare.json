@@ -1,0 +1,13 @@
+{
+  "open": "スキーマを比較",
+  "title": "2 つのスキーマを比較",
+  "description": "PostgreSQL データベースを 2 つ選ぶと、違いを確認して SQL をコピーできます。",
+  "database": "変更するデータベース",
+  "with": "合わせる先",
+  "swap": "入れ替え",
+  "choose": "データベースを選択",
+  "tooFew": "比較には PostgreSQL データベースが 2 つ必要です。もう 1 つ作成するか接続してください。",
+  "direction": "この SQL は {{database}} を {{with}} に合わせます。",
+  "listFailed": "データベースを読み込めませんでした: {{error}}",
+  "promote": "データベースのスキーマを比較"
+}

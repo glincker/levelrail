@@ -100,6 +100,7 @@ export const NAMESPACES = [
   'bucketWebhooks',
   'dbIntegrations',
   'dbBranches',
+  'schemaCompare',
   'dbBackupSetup',
   'dbExplorerStrip',
   'databaseUpgrades',

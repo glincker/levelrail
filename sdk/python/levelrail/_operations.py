@@ -477,6 +477,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleCloudflareTunnelRoutes": Operation("GET", "/api/v1/settings/cloudflare-tunnel/routes", False, False),
     "handleCompactDB": Operation("POST", "/api/v1/system/db-space/compact", True, False),
     "handleCompareBenchmarks": Operation("GET", "/api/v1/benchmarks/compare", False, False),
+    "handleCompareDatabaseSchemas": Operation("GET", "/api/v1/databases/{name}/schema-compare", False, False),
     "handleCompareDeployTimelines": Operation("GET", "/api/v1/deployments/{id}/timeline/compare", False, False),
     "handleCompareDeploys": Operation("GET", "/api/v1/apps/{name}/deploys/compare", False, False),
     "handleCompareEnvironmentEnv": Operation("GET", "/api/v1/projects/{id}/environments/compare", False, False),

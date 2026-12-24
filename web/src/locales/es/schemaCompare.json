@@ -1,0 +1,13 @@
+{
+  "open": "Comparar esquemas",
+  "title": "Comparar dos esquemas",
+  "description": "Elige dos bases de datos PostgreSQL para ver sus diferencias y copiar el SQL.",
+  "database": "Base de datos a cambiar",
+  "with": "Debe coincidir con",
+  "swap": "Intercambiar",
+  "choose": "Elige una base de datos",
+  "tooFew": "Necesitas dos bases de datos PostgreSQL para comparar. Crea o conecta otra.",
+  "direction": "El SQL hace que {{database}} coincida con {{with}}.",
+  "listFailed": "No se pudieron cargar tus bases de datos: {{error}}",
+  "promote": "Comparar esquemas de bases de datos"
+}

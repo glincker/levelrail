@@ -22,6 +22,12 @@ const DatabasesDiagram = lazy(() =>
   })),
 )
 
+const SchemaCompareButton = lazy(() =>
+  import('./databases/home/SchemaCompareButton').then((m) => ({
+    default: m.SchemaCompareButton,
+  })),
+)
+
 function noop() {}
 
 const DESCRIPTION_KEY = {
@@ -46,6 +52,11 @@ export function DatabasesShell({
         descriptionKey={DESCRIPTION_KEY[empty ? 'banner' : 'list']}
         action={
           <>
+            {empty ? null : (
+              <Suspense fallback={null}>
+                <SchemaCompareButton />
+              </Suspense>
+            )}
             <ConnectDatabaseDialog />
             <ConnectHostedDialog />
             <CreateDatabaseDialog />

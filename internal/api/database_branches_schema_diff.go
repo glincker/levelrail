@@ -40,7 +40,14 @@ func (rt *Router) handleGetBranchSchemaDiff(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	// Read access on the base comes before any answer that mentions a state.
+	noteSecondDatabase(r, against)
 	if !rt.requireDBAction(w, r, dbauthz.ActionRead, against) {
+		return
+	}
+	// loadPathBranch gated the branch; the base comes from the query.
+	if !rt.agentMayReadDatabase(r, against) {
+		noteDenied(r)
+		writeError(w, http.StatusNotFound, "database not found")
 		return
 	}
 	if !dbbranch.Reachable(b.State) {
@@ -86,36 +93,84 @@ func (rt *Router) requireSchemaDiffBase(w http.ResponseWriter, r *http.Request, 
 	return rt.requireDBAction(w, r, dbauthz.ActionRead, against)
 }
 
-// readSchemaSnapshot reads one database through the viewer exec path; it writes the error response itself.
-func (rt *Router) readSchemaSnapshot(ctx context.Context, w http.ResponseWriter, r *http.Request, name string, timeout time.Duration, maxObjects int) (dbschema.Snapshot, bool) {
-	desired, err := rt.databases.GetDesiredDatabase(ctx, name)
-	if errors.Is(err, store.ErrDatabaseNotFound) {
-		writeError(w, http.StatusNotFound, "database not found")
-		return dbschema.Snapshot{}, false
+// requireReachableBranch answers 409 when name is a branch whose copy is not ready; any other database passes.
+func (rt *Router) requireReachableBranch(w http.ResponseWriter, r *http.Request, name string) bool {
+	bs, ok := rt.databases.(branchAPIStore)
+	if !ok {
+		return true
+	}
+	b, err := bs.GetDatabaseBranch(r.Context(), name)
+	if errors.Is(err, store.ErrDatabaseBranchNotFound) {
+		return true
 	}
 	if err != nil {
-		rt.internalError(w, "api: schema diff: load database failed", err, slog.String("name", name))
-		return dbschema.Snapshot{}, false
+		rt.internalError(w, "api: schema compare: load branch failed", err, slog.String("name", name))
+		return false
 	}
-	if desired.Engine != store.EnginePostgres {
-		writeError(w, http.StatusBadRequest, dbschema.ErrUnsupported.Error())
-		return dbschema.Snapshot{}, false
+	if !dbbranch.Reachable(b.State) {
+		writeCodedError(w, http.StatusConflict, "branch_not_ready", "branch "+name+" is "+b.State+" and not available yet")
+		return false
 	}
-	if rt.execRuntime == nil {
-		writeError(w, http.StatusNotImplemented, "exec is not configured on this control plane")
-		return dbschema.Snapshot{}, false
-	}
-	nodeRuntime, state, ok := rt.resolveDatabaseExecContainer(w, r, name, desired.NodeID)
+	return true
+}
+
+// readSchemaSnapshot reads one database through the viewer exec path; it writes the error response itself.
+func (rt *Router) readSchemaSnapshot(ctx context.Context, w http.ResponseWriter, r *http.Request, name string, timeout time.Duration, maxObjects int) (dbschema.Snapshot, bool) {
+	target, ok := rt.schemaTarget(ctx, w, r, name, timeout)
 	if !ok {
 		return dbschema.Snapshot{}, false
 	}
-	limits := rt.databaseViewerLimits(ctx)
-	limits.Timeout = timeout
-	target := dbviewer.Target{Exec: nodeRuntime, ContainerID: state.ID, Dialect: dbviewer.DialectPostgres, Limits: limits}
+	return rt.readSchemaFrom(ctx, w, target, name, maxObjects)
+}
+
+// readSchemaFrom reads the catalog of an already resolved database.
+func (rt *Router) readSchemaFrom(ctx context.Context, w http.ResponseWriter, target dbviewer.Target, name string, maxObjects int) (dbschema.Snapshot, bool) {
 	snap, err := dbschema.Read(ctx, target, maxObjects)
 	if err != nil {
 		rt.writeViewerError(w, "api: schema diff read failed", name, err)
 		return dbschema.Snapshot{}, false
 	}
 	return snap, true
+}
+
+// schemaTarget resolves a managed or connected Postgres database without reading from it.
+func (rt *Router) schemaTarget(ctx context.Context, w http.ResponseWriter, r *http.Request, name string, timeout time.Duration) (dbviewer.Target, bool) {
+	desired, err := rt.databases.GetDesiredDatabase(ctx, name)
+	if errors.Is(err, store.ErrDatabaseNotFound) {
+		target, _, found, ok := rt.externalViewerTarget(w, r, name, false)
+		switch {
+		case !found:
+			writeError(w, http.StatusNotFound, "database not found")
+			return dbviewer.Target{}, false
+		case !ok:
+			return dbviewer.Target{}, false
+		case target.Dialect != dbviewer.DialectPostgres:
+			writeError(w, http.StatusBadRequest, dbschema.ErrUnsupported.Error())
+			return dbviewer.Target{}, false
+		}
+		target.Limits.Timeout = timeout
+		return target, true
+	}
+	if err != nil {
+		rt.internalError(w, "api: schema diff: load database failed", err, slog.String("name", name))
+		return dbviewer.Target{}, false
+	}
+	if desired.Engine != store.EnginePostgres {
+		writeError(w, http.StatusBadRequest, dbschema.ErrUnsupported.Error())
+		return dbviewer.Target{}, false
+	}
+	if rt.execRuntime == nil {
+		writeError(w, http.StatusNotImplemented, "exec is not configured on this control plane")
+		return dbviewer.Target{}, false
+	}
+	nodeRuntime, state, ok := rt.resolveDatabaseExecContainer(w, r, name, desired.NodeID)
+	if !ok {
+		return dbviewer.Target{}, false
+	}
+	limits := rt.databaseViewerLimits(ctx)
+	limits.Timeout = timeout
+	return dbviewer.Target{
+		Exec: nodeRuntime, ContainerID: state.ID, Dialect: dbviewer.DialectPostgres, Limits: limits,
+		SuperuserReads: rt.runtimeSettings.ExplorerSuperuserReads(ctx),
+	}, true
 }
