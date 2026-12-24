@@ -38,7 +38,7 @@
     "freeAction": "Liberar espaço agora",
     "freeing": "Limpando",
     "free": "{{free}} livres de {{total}}",
-    "thresholds": "Avisa abaixo de {{low}} livres, recusa operações arriscadas abaixo de {{critical}}. Defina APP_DISK_LOW_FREE_MB e APP_DISK_CRITICAL_FREE_MB para alterar isso.",
+    "thresholds": "Avisa abaixo de {{low}} livres, recusa operações arriscadas abaixo de {{critical}}.",
     "volume": {
       "data": "Dados do control plane",
       "docker": "Armazenamento do Docker"

@@ -1,0 +1,43 @@
+{
+  "change": "変更",
+  "changeLabel": "{{title}}を変更",
+  "dialog": {
+    "retry": "再試行",
+    "done": "完了"
+  },
+  "titles": {
+    "disk": "ディスク容量の上限",
+    "logs": "ログ予算",
+    "localBackups": "ローカルバックアップの上限"
+  },
+  "mesh": {
+    "off": "サーバー同士がプライベートに通信できないため、アプリは別のサーバーのデータベースを使えません。",
+    "pinned": "サーバーの {{envVar}} によりオフに固定されています。ここでオンにするには、サーバーで削除してください。"
+  },
+  "session": {
+    "title": "あなたのセッション",
+    "hint": "サインイン中のすべてのブラウザを確認し、個別にサインアウトできます。",
+    "manage": "セッションを管理"
+  },
+  "login": {
+    "secondFactor": "2 段階目の確認",
+    "secondFactorHint": "コードやパスキーがあれば、パスワードだけを知る人を防げます。",
+    "on": "オン",
+    "off": "オフ",
+    "setUpTwoFactor": "2 要素認証を設定",
+    "manageTwoFactor": "2 要素認証を管理",
+    "addPasskey": "パスキーを追加",
+    "managePasskeys": "パスキーを管理",
+    "manageProviders": "プロバイダーを管理"
+  },
+  "access": {
+    "allAllowed": "{{count}} 個すべての領域を利用できます。",
+    "showAll": "すべての領域を表示",
+    "showMissing": "不足分のみ表示"
+  },
+  "preview": {
+    "run": "今すぐプレビュー",
+    "running": "確認中...",
+    "result": "{{size}} を解放できます"
+  }
+}

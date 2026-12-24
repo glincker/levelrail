@@ -23,7 +23,6 @@ export function BuiltInRegistryCard() {
         active ? t('builtInRegistry.titleActive') : t('builtInRegistry.title')
       }
       description={body}
-      summary={body}
       keywords="registry docker images built-in host"
       status={active ? <RegistryStatusBadge status={data.status} /> : undefined}
       actions={
@@ -35,8 +34,6 @@ export function BuiltInRegistryCard() {
           {active ? t('builtInRegistry.manage') : t('builtInRegistry.setUp')}
         </Button>
       }
-    >
-      {null}
-    </SettingsSection>
+    />
   )
 }

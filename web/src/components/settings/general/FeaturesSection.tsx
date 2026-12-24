@@ -1,12 +1,14 @@
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CircleCheckGlassIcon, CircleXGlassIcon } from '@thesvg/ui-react'
 import { SettingsSection } from '../../settingsKit/SettingsSection'
+import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { SystemStatus } from '../../../queries/systemStatus'
 
 /** Which optional backend features this instance has wired up, two per row. */
 export function FeaturesSection({ status }: { status: SystemStatus }) {
-  const { t } = useTranslation('settingsSections')
+  const { t } = useTranslation(['settingsSections', 'settings'])
   const configured = t('general.sections.features.configured')
   const missing = t('general.sections.features.notConfigured')
   const items = [
@@ -44,6 +46,16 @@ export function FeaturesSection({ status }: { status: SystemStatus }) {
         configured: items.filter((i) => i.on).length,
         total: items.length,
       })}
+      actions={
+        items.some((i) => !i.on) ? (
+          <Link
+            to="/settings/system-status"
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            {t('doctorPage.title', { ns: 'settings' })}
+          </Link>
+        ) : null
+      }
     >
       <ul className="grid grid-cols-2 gap-2 px-4 py-4 lg:grid-cols-4">
         {items.map((item) => (

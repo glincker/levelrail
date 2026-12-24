@@ -1,0 +1,43 @@
+{
+  "change": "Ändern",
+  "changeLabel": "{{title}} ändern",
+  "dialog": {
+    "retry": "Erneut versuchen",
+    "done": "Fertig"
+  },
+  "titles": {
+    "disk": "Speicherplatzgrenzen",
+    "logs": "Log-Budgets",
+    "localBackups": "Grenzen für lokale Backups"
+  },
+  "mesh": {
+    "off": "Server erreichen einander nicht privat, daher kann eine App keine Datenbank auf einem anderen Server nutzen.",
+    "pinned": "{{envVar}} auf dem Server hält dies ausgeschaltet. Entfernen Sie die Variable dort, um es hier einzuschalten."
+  },
+  "session": {
+    "title": "Ihre Sitzungen",
+    "hint": "Alle angemeldeten Browser ansehen und einzeln abmelden.",
+    "manage": "Sitzungen verwalten"
+  },
+  "login": {
+    "secondFactor": "Ihr zweiter Schritt",
+    "secondFactorHint": "Ein Code oder Passkey stoppt jemanden, der nur Ihr Passwort hat.",
+    "on": "Ein",
+    "off": "Aus",
+    "setUpTwoFactor": "Zwei-Faktor einrichten",
+    "manageTwoFactor": "Zwei-Faktor verwalten",
+    "addPasskey": "Passkey hinzufügen",
+    "managePasskeys": "Passkeys verwalten",
+    "manageProviders": "Anbieter verwalten"
+  },
+  "access": {
+    "allAllowed": "Sie können alle {{count}} Bereiche nutzen.",
+    "showAll": "Alle Bereiche anzeigen",
+    "showMissing": "Nur fehlende anzeigen"
+  },
+  "preview": {
+    "run": "Jetzt prüfen",
+    "running": "Wird geprüft...",
+    "result": "{{size}} könnten freigegeben werden"
+  }
+}

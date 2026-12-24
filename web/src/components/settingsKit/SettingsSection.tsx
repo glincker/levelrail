@@ -127,7 +127,9 @@ export function SettingsSection({
   const page = useSettingsPage()
   const hash = useLocationHash()
   const { copied, copy } = useCopyToClipboard()
-  const collapsible = summary !== undefined && page !== null
+  // A section with no body has nothing to open, so its actions stay visible.
+  const collapsible =
+    summary !== undefined && page !== null && Boolean(children)
   const pinned = id ? (page?.pinned.includes(id) ?? false) : false
   const [userOpen, setUserOpen] = useState<boolean>()
   const query = page?.query ?? ''

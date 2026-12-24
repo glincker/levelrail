@@ -1,0 +1,43 @@
+{
+  "change": "Cambiar",
+  "changeLabel": "Cambiar {{title}}",
+  "dialog": {
+    "retry": "Reintentar",
+    "done": "Listo"
+  },
+  "titles": {
+    "disk": "límites de espacio en disco",
+    "logs": "presupuestos de registros",
+    "localBackups": "límites de copias locales"
+  },
+  "mesh": {
+    "off": "Los servidores no se comunican en privado, así que una app no puede usar una base de datos de otro servidor.",
+    "pinned": "{{envVar}} en el servidor lo mantiene desactivado. Quítala allí para activarlo aquí."
+  },
+  "session": {
+    "title": "Tus sesiones",
+    "hint": "Consulta todos los navegadores conectados y cierra la sesión de cualquiera.",
+    "manage": "Gestionar sesiones"
+  },
+  "login": {
+    "secondFactor": "Tu segundo paso",
+    "secondFactorHint": "Un código o una passkey detiene a quien solo tiene tu contraseña.",
+    "on": "Activado",
+    "off": "Desactivado",
+    "setUpTwoFactor": "Configurar dos factores",
+    "manageTwoFactor": "Gestionar dos factores",
+    "addPasskey": "Añadir una passkey",
+    "managePasskeys": "Gestionar passkeys",
+    "manageProviders": "Gestionar proveedores"
+  },
+  "access": {
+    "allAllowed": "Puedes usar las {{count}} áreas.",
+    "showAll": "Mostrar todas las áreas",
+    "showMissing": "Mostrar solo las que faltan"
+  },
+  "preview": {
+    "run": "Previsualizar ahora",
+    "running": "Comprobando...",
+    "result": "Se podrían liberar {{size}}"
+  }
+}

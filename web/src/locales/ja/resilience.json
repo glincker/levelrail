@@ -38,7 +38,7 @@
     "freeAction": "今すぐ空き容量を確保",
     "freeing": "クリーンアップ中",
     "free": "{{total}} 中 {{free}} が空き",
-    "thresholds": "空きが {{low}} を下回ると警告し、{{critical}} を下回るとリスクのある操作を拒否します。変更するには APP_DISK_LOW_FREE_MB と APP_DISK_CRITICAL_FREE_MB を設定してください。",
+    "thresholds": "空きが {{low}} を下回ると警告し、{{critical}} を下回るとリスクのある操作を拒否します。",
     "volume": {
       "data": "コントロールプレーンのデータ",
       "docker": "Dockerストレージ"

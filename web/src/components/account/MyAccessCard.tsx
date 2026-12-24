@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +11,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   Table,
   TableBody,
@@ -24,9 +25,14 @@ import { myAccessQueryOptions } from '../../queries/myAccess'
 
 export function MyAccessCard() {
   const { t } = useTranslation('settings')
+  const { t: ti } = useTranslation('inlineSettings')
+  const [showAll, setShowAll] = useState(false)
   const { data, isPending, isError, isFetching, refetch } = useQuery(
     myAccessQueryOptions(),
   )
+  // What is missing is what needs an action; the full list stays one click away.
+  const missing = data?.capabilities.filter((c) => !c.allowed) ?? []
+  const areas = showAll ? (data?.capabilities ?? []) : missing
   return (
     <Card>
       <CardHeader>
@@ -88,68 +94,88 @@ export function MyAccessCard() {
                 </ul>
               )}
             </div>
-            <Table aria-label={t('a11y.tables.myAccess', { ns: 'common' })}>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('accountPage.access.colArea')}</TableHead>
-                  <TableHead>{t('accountPage.access.colStatus')}</TableHead>
-                  <TableHead className="text-right">
-                    <span className="sr-only">
-                      {t('accountPage.access.colAction')}
-                    </span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.capabilities.map((c) => {
-                  const area = t(`accountPage.access.areas.${c.key}`, {
-                    defaultValue: c.key,
-                  })
-                  return (
-                    <TableRow key={c.key}>
-                      <TableCell className="font-medium">{area}</TableCell>
-                      <TableCell>
-                        {c.allowed ? (
-                          <span className="inline-flex items-center gap-1.5">
-                            <CircleCheckGlassIcon
-                              className="size-5 shrink-0 text-emerald-600"
-                              aria-hidden="true"
-                            />
-                            {t('accountPage.access.allowed')}
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                            <CircleMinusGlassIcon
-                              className="size-5 shrink-0"
-                              aria-hidden="true"
-                            />
-                            {t('accountPage.access.missing', {
-                              ability: c.required_ability,
-                            })}
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {c.allowed ? null : (
-                          <Link
-                            to="/settings/roles"
-                            aria-label={t('accountPage.access.requestLabel', {
-                              area,
-                            })}
-                            className={buttonVariants({
-                              variant: 'outline',
-                              size: 'sm',
-                            })}
-                          >
-                            {t('accountPage.access.request')}
-                          </Link>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
+            {missing.length === 0 ? (
+              <p>
+                {ti('access.allAllowed', { count: data.capabilities.length })}
+              </p>
+            ) : null}
+            {areas.length > 0 ? (
+              <Table aria-label={t('a11y.tables.myAccess', { ns: 'common' })}>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('accountPage.access.colArea')}</TableHead>
+                    <TableHead>{t('accountPage.access.colStatus')}</TableHead>
+                    <TableHead className="text-right">
+                      <span className="sr-only">
+                        {t('accountPage.access.colAction')}
+                      </span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {areas.map((c) => {
+                    const area = t(`accountPage.access.areas.${c.key}`, {
+                      defaultValue: c.key,
+                    })
+                    return (
+                      <TableRow key={c.key}>
+                        <TableCell className="font-medium">{area}</TableCell>
+                        <TableCell>
+                          {c.allowed ? (
+                            <span className="inline-flex items-center gap-1.5">
+                              <CircleCheckGlassIcon
+                                className="size-5 shrink-0 text-tone-success"
+                                aria-hidden="true"
+                              />
+                              {t('accountPage.access.allowed')}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                              <CircleMinusGlassIcon
+                                className="size-5 shrink-0"
+                                aria-hidden="true"
+                              />
+                              {t('accountPage.access.missing', {
+                                ability: c.required_ability,
+                              })}
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {c.allowed ? null : (
+                            <Link
+                              to="/settings/roles"
+                              aria-label={t('accountPage.access.requestLabel', {
+                                area,
+                              })}
+                              className={buttonVariants({
+                                variant: 'outline',
+                                size: 'sm',
+                              })}
+                            >
+                              {t('accountPage.access.request')}
+                            </Link>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            ) : null}
+            {missing.length < data.capabilities.length ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-expanded={showAll}
+                onClick={() => {
+                  setShowAll((v) => !v)
+                }}
+              >
+                {showAll ? ti('access.showMissing') : ti('access.showAll')}
+              </Button>
+            ) : null}
           </>
         ) : null}
       </CardContent>

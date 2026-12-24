@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { FillBar } from '@/components/kit/FillBar'
 import { Button } from '@/components/ui/button'
 import { SettingsSection } from '@/components/settingsKit/SettingsSection'
+import { RuntimeSettingsButton } from '@/components/settingsKit/RuntimeSettingsButton'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { toast } from '@/components/ui/toast'
 import { useIsRoot } from '../hooks/useIsRoot'
@@ -25,6 +26,12 @@ const LEVEL_TONE = {
 } as const
 
 const MIB = 1024 * 1024
+
+const LIMIT_KEYS = [
+  'disk.low_free_mb',
+  'disk.critical_free_mb',
+  'disk.reserve_mb',
+] as const
 
 function formatMib(bytes: number): string {
   return bytes >= 1024 * MIB
@@ -71,7 +78,8 @@ export function DiskResilienceCard() {
   const { t } = useTranslation('resilience')
   const { t: tSettings } = useTranslation(['settings', 'settingsSections'])
   const isRoot = useIsRoot()
-  const { data, isLoading, isError } = useDiskResilience()
+  const { t: ti } = useTranslation('inlineSettings')
+  const { data, isLoading, isError, refetch } = useDiskResilience()
   const free = useFreeDiskSpace()
   const needsFix = data !== undefined && data.worst !== 'ok'
 
@@ -98,19 +106,7 @@ export function DiskResilienceCard() {
       id="disk-resilience"
       icon={<ServerGlassIcon className="size-5" />}
       title={t('disk.title')}
-      info={
-        <>
-          <p>{t('disk.description')}</p>
-          {data ? (
-            <p className="mt-2">
-              {t('disk.thresholds', {
-                low: formatMib(data.thresholds.low_free_bytes),
-                critical: formatMib(data.thresholds.critical_free_bytes),
-              })}
-            </p>
-          ) : null}
-        </>
-      }
+      info={t('disk.description')}
       summary={summary}
       attention={needsFix ? { label: summary } : undefined}
       actions={
@@ -146,11 +142,26 @@ export function DiskResilienceCard() {
         </div>
       ) : null}
       {data && (
-        <ul className="divide-y divide-border">
-          {data.volumes.map((v) => (
-            <VolumeRow key={v.name} volume={v} />
-          ))}
-        </ul>
+        <>
+          <ul className="divide-y divide-border">
+            {data.volumes.map((v) => (
+              <VolumeRow key={v.name} volume={v} />
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <p className="min-w-0 flex-1 text-sm text-muted-foreground">
+              {t('disk.thresholds', {
+                low: formatMib(data.thresholds.low_free_bytes),
+                critical: formatMib(data.thresholds.critical_free_bytes),
+              })}
+            </p>
+            <RuntimeSettingsButton
+              title={ti('titles.disk')}
+              settingKeys={LIMIT_KEYS}
+              onClosed={() => void refetch()}
+            />
+          </div>
+        </>
       )}
     </SettingsSection>
   )

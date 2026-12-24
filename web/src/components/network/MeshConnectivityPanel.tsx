@@ -20,6 +20,7 @@ import type {
   MeshLinkView,
   MeshPairStatus,
 } from '../../types/nodeMoves'
+import { MeshEnableButton } from './MeshEnableButton'
 import { VirtualRows } from '../nodes/VirtualRows'
 import { formatDateTime, formatTime } from '@/lib/formatDate'
 
@@ -37,6 +38,7 @@ const PAIR_VARIANT: Record<
 // view of every other node, with the server's hint for a bad pair.
 export function MeshConnectivityPanel() {
   const { t } = useTranslation('nodes')
+  const { t: ti } = useTranslation('inlineSettings')
   const query = useMeshConnectivity()
 
   const meshOff = query.error instanceof ApiError && query.error.status === 501
@@ -68,7 +70,8 @@ export function MeshConnectivityPanel() {
           <EmptyState
             icon={<WifiOffGlassIcon className="size-6" />}
             title={t('connectivity.off')}
-            description={t('connectivity.offDescription')}
+            description={ti('mesh.off')}
+            action={<MeshEnableButton onEnabled={() => void query.refetch()} />}
           />
         ) : query.isError ? (
           <Alert variant="destructive">

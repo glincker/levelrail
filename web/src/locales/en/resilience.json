@@ -38,7 +38,7 @@
     "freeAction": "Free space now",
     "freeing": "Cleaning up",
     "free": "{{free}} free of {{total}}",
-    "thresholds": "Warns below {{low}} free, refuses risky operations below {{critical}}. Set APP_DISK_LOW_FREE_MB and APP_DISK_CRITICAL_FREE_MB to change this.",
+    "thresholds": "Warns below {{low}} free, refuses risky operations below {{critical}}.",
     "volume": {
       "data": "Control plane data",
       "docker": "Docker storage"

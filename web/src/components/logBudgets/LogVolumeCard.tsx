@@ -18,6 +18,7 @@ import {
   ResponsiveTable,
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
+import { RuntimeSettingsButton } from '../settingsKit/RuntimeSettingsButton'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { useLogUsage } from '../../queries/logBudgets'
 import type { LogUsageApp } from '../../types/logBudgets'
@@ -165,9 +166,15 @@ function useColumns(canEdit: boolean): ResponsiveColumn<LogUsageApp>[] {
   ]
 }
 
+const BUDGET_KEYS = [
+  'telemetry.log_budget_mb',
+  'telemetry.log_budget_warn_pct',
+] as const
+
 /** LogVolumeCard lists stored log volume per app against its budget. */
 export function LogVolumeCard() {
   const { t } = useTranslation('logBudgets')
+  const { t: ti } = useTranslation('inlineSettings')
   const fmt = useFormatBytes()
   const isRoot = useIsRoot()
   const usage = useLogUsage()
@@ -188,13 +195,22 @@ export function LogVolumeCard() {
         )}
         {usage.isPending && <TableSkeleton columnCount={7} rowCount={3} />}
         {usage.data && (
-          <p className="text-sm text-muted-foreground">
-            {usage.data.default_budget_bytes > 0
-              ? t('defaultBudget', {
-                  size: fmt(usage.data.default_budget_bytes),
-                })
-              : t('noDefaultBudget')}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              {usage.data.default_budget_bytes > 0
+                ? t('defaultBudget', {
+                    size: fmt(usage.data.default_budget_bytes),
+                  })
+                : t('noDefaultBudget')}
+            </p>
+            {isRoot ? (
+              <RuntimeSettingsButton
+                title={ti('titles.logs')}
+                settingKeys={BUDGET_KEYS}
+                onClosed={() => void usage.refetch()}
+              />
+            ) : null}
+          </div>
         )}
         {usage.data && apps.length === 0 && (
           <EmptyState

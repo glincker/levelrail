@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
   Card,
@@ -9,8 +10,12 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { formatDate, formatSize } from '../../lib/format'
+import { useIsRoot } from '../../hooks/useIsRoot'
 import { useNodeListOptional } from '../../queries/nodes'
-import { useNodeCleanupRuns } from '../../queries/nodeCapacity'
+import {
+  useCleanupPreview,
+  useNodeCleanupRuns,
+} from '../../queries/nodeCapacity'
 import { doctorQueryOptions } from '../../queries/releases'
 
 const DRY_TRIGGER = 'janitor-dry'
@@ -18,6 +23,9 @@ const DISK_BUDGET_CHECK = 'node_disk_budget'
 
 function NodeRow({ id, name }: Readonly<{ id: string; name: string }>) {
   const { t } = useTranslation('janitor')
+  const { t: ti } = useTranslation('inlineSettings')
+  const isRoot = useIsRoot()
+  const preview = useCleanupPreview(id)
   const runs = useNodeCleanupRuns(id)
   const last = runs.data?.find((r) => r.trigger === DRY_TRIGGER)
   const candidates = last
@@ -36,6 +44,33 @@ function NodeRow({ id, name }: Readonly<{ id: string; name: string }>) {
               })
             : t('remote.noDry')}
       </span>
+      <span className="ml-auto flex flex-wrap items-center gap-2">
+        {preview.data ? (
+          <span role="status">
+            {ti('preview.result', {
+              size: formatSize(preview.data.preview.total_bytes),
+            })}
+          </span>
+        ) : null}
+        {isRoot ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={preview.isPending}
+            onClick={() => {
+              preview.mutate()
+            }}
+          >
+            {preview.isPending ? ti('preview.running') : ti('preview.run')}
+          </Button>
+        ) : null}
+      </span>
+      {preview.error ? (
+        <span role="alert" className="basis-full text-tone-danger">
+          {preview.error.message}
+        </span>
+      ) : null}
     </li>
   )
 }

@@ -3,7 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { ServerGlassIcon } from '@thesvg/ui-react'
 import { formatAge } from '../lib/format'
 import { useLocalBackupStatus } from '../queries/backupTargets'
+import { RuntimeSettingsButton } from './settingsKit/RuntimeSettingsButton'
 import { SettingsSection } from './settingsKit/SettingsSection'
+
+const LIMIT_KEYS = [
+  'backup.local_keep',
+  'backup.local_min_free_mb',
+  'backup.local_root',
+] as const
 
 function Item({
   label,
@@ -27,7 +34,8 @@ function Item({
 export function LocalBackupStatusStrip() {
   const { t } = useTranslation('settings')
   const { t: ts } = useTranslation('settingsSections')
-  const { data: st } = useLocalBackupStatus()
+  const { t: ti } = useTranslation('inlineSettings')
+  const { data: st, refetch } = useLocalBackupStatus()
   if (!st) return null
   return (
     <SettingsSection
@@ -79,6 +87,13 @@ export function LocalBackupStatusStrip() {
             : t('localBackupStatus.none')}
         </Item>
       </dl>
+      <div className="flex justify-end px-4 py-3 empty:hidden">
+        <RuntimeSettingsButton
+          title={ti('titles.localBackups')}
+          settingKeys={LIMIT_KEYS}
+          onClosed={() => void refetch()}
+        />
+      </div>
     </SettingsSection>
   )
 }

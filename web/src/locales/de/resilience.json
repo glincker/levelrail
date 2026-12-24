@@ -38,7 +38,7 @@
     "freeAction": "Jetzt Platz freigeben",
     "freeing": "Wird bereinigt",
     "free": "{{free}} frei von {{total}}",
-    "thresholds": "Warnt unter {{low}} frei, lehnt riskante Vorgänge unter {{critical}} ab. Setzen Sie APP_DISK_LOW_FREE_MB und APP_DISK_CRITICAL_FREE_MB, um dies zu ändern.",
+    "thresholds": "Warnt unter {{low}} frei, lehnt riskante Vorgänge unter {{critical}} ab.",
     "volume": {
       "data": "Daten der Control Plane",
       "docker": "Docker-Speicher"

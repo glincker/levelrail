@@ -44,6 +44,7 @@ export const NAMESPACES = [
   'access',
   'logPipeline',
   'logBudgets',
+  'inlineSettings',
   'alertSetup',
   'registryCredentials',
   'connectSetup',

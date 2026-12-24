@@ -2,7 +2,7 @@
   "title": "日志量",
   "description": "每个应用的日志存储大小,按噪音从高到低排列。超出预算的应用会在每小时的清理中裁剪最旧的行,其他应用不受影响。",
   "defaultBudget": "全局默认预算:每个应用 {{size}}",
-  "noDefaultBudget": "没有全局默认预算(设置 APP_LOG_BUDGET_MB 可启用)。",
+  "noDefaultBudget": "没有全局默认预算。",
   "loadError": "无法加载日志用量。",
   "emptyTitle": "尚未存储任何日志",
   "emptyDescription": "应用一旦写出输出,其存储量就会显示在这里。",

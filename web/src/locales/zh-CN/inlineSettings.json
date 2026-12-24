@@ -1,0 +1,43 @@
+{
+  "change": "更改",
+  "changeLabel": "更改{{title}}",
+  "dialog": {
+    "retry": "重试",
+    "done": "完成"
+  },
+  "titles": {
+    "disk": "磁盘空间限制",
+    "logs": "日志预算",
+    "localBackups": "本地备份限制"
+  },
+  "mesh": {
+    "off": "服务器之间无法私下通信，因此应用无法使用另一台服务器上的数据库。",
+    "pinned": "服务器上的 {{envVar}} 使其保持关闭。请在服务器上移除它，然后在此开启。"
+  },
+  "session": {
+    "title": "你的会话",
+    "hint": "查看所有已登录的浏览器，并可将任意一个退出登录。",
+    "manage": "管理会话"
+  },
+  "login": {
+    "secondFactor": "你的第二步验证",
+    "secondFactorHint": "验证码或通行密钥可阻止只知道你密码的人。",
+    "on": "开启",
+    "off": "关闭",
+    "setUpTwoFactor": "设置双重验证",
+    "manageTwoFactor": "管理双重验证",
+    "addPasskey": "添加通行密钥",
+    "managePasskeys": "管理通行密钥",
+    "manageProviders": "管理提供商"
+  },
+  "access": {
+    "allAllowed": "你可以使用全部 {{count}} 个区域。",
+    "showAll": "显示全部区域",
+    "showMissing": "仅显示缺少的"
+  },
+  "preview": {
+    "run": "立即预览",
+    "running": "正在检查...",
+    "result": "可释放 {{size}}"
+  }
+}

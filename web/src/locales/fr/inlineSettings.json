@@ -1,0 +1,43 @@
+{
+  "change": "Modifier",
+  "changeLabel": "Modifier : {{title}}",
+  "dialog": {
+    "retry": "Réessayer",
+    "done": "Terminé"
+  },
+  "titles": {
+    "disk": "limites d'espace disque",
+    "logs": "budgets de journaux",
+    "localBackups": "limites des sauvegardes locales"
+  },
+  "mesh": {
+    "off": "Les serveurs ne communiquent pas en privé, une app ne peut donc pas utiliser une base de données d'un autre serveur.",
+    "pinned": "{{envVar}} sur le serveur garde ceci désactivé. Retirez-la du serveur pour l'activer ici."
+  },
+  "session": {
+    "title": "Vos sessions",
+    "hint": "Voyez tous les navigateurs connectés et déconnectez celui de votre choix.",
+    "manage": "Gérer les sessions"
+  },
+  "login": {
+    "secondFactor": "Votre deuxième étape",
+    "secondFactorHint": "Un code ou une passkey arrête quelqu'un qui n'a que votre mot de passe.",
+    "on": "Activé",
+    "off": "Désactivé",
+    "setUpTwoFactor": "Configurer la double authentification",
+    "manageTwoFactor": "Gérer la double authentification",
+    "addPasskey": "Ajouter une passkey",
+    "managePasskeys": "Gérer les passkeys",
+    "manageProviders": "Gérer les fournisseurs"
+  },
+  "access": {
+    "allAllowed": "Vous pouvez utiliser les {{count}} zones.",
+    "showAll": "Afficher toutes les zones",
+    "showMissing": "Afficher seulement les manquantes"
+  },
+  "preview": {
+    "run": "Prévisualiser",
+    "running": "Vérification...",
+    "result": "{{size}} pourraient être libérés"
+  }
+}
