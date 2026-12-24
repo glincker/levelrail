@@ -967,7 +967,13 @@
     "stopNoApps": "Aucune application n’est liée à cette base.",
     "stopChecking": "Vérification des applications liées...",
     "stopUnknownApps": "Impossible de vérifier les applications liées. Toute application utilisant cette base la perdra.",
-    "stopConfirm": "Arrêter la base"
+    "stopConfirm": "Arrêter la base",
+    "restartTitle": "Redémarrer {{name}} ?",
+    "restartDescription": "La base de données redémarre et coupe les connexions ouvertes.",
+    "startTitle": "Démarrer {{name}} ?",
+    "startDescription": "La base de données est redémarrée.",
+    "paletteAlreadyStopped": "{{name}} est déjà arrêtée.",
+    "paletteAlreadyRunning": "{{name}} est déjà en cours d’exécution."
   },
   "connection": {
     "forApps": "Pour les apps (via le mesh)",

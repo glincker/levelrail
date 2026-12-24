@@ -4,9 +4,12 @@
 package stuck
 
 import (
+	"slices"
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/diagnose"
 )
 
 // Resource kinds Explain understands.
@@ -34,20 +37,21 @@ const (
 
 // Cause codes.
 const (
-	CauseDiskFull        = "DISK_FULL"
-	CauseNodeOffline     = "NODE_OFFLINE"
-	CauseNodePending     = "NODE_PENDING"
-	CauseImagePull       = "IMAGE_PULL_FAILED"
-	CausePortConflict    = "PORT_CONFLICT"
-	CauseBuildOOM        = "BUILD_OUT_OF_MEMORY"
-	CauseReadiness       = "READINESS_FAILING"
-	CauseCrashloop       = "CRASHLOOP"
-	CauseExited          = "CONTAINER_EXITED"
-	CauseMissingSecret   = "MISSING_SECRET"
-	CauseDependency      = "DEPENDENCY_NOT_READY"
-	CausePlacement       = "PLACEMENT_IMPOSSIBLE"
-	CauseOperationFailed = "OPERATION_FAILED"
-	CauseNotReconciled   = "NOT_RECONCILED_YET"
+	CauseDiskFull          = "DISK_FULL"
+	CauseDockerUnreachable = "DOCKER_UNREACHABLE"
+	CauseNodeOffline       = "NODE_OFFLINE"
+	CauseNodePending       = "NODE_PENDING"
+	CauseImagePull         = "IMAGE_PULL_FAILED"
+	CausePortConflict      = "PORT_CONFLICT"
+	CauseBuildOOM          = "BUILD_OUT_OF_MEMORY"
+	CauseReadiness         = "READINESS_FAILING"
+	CauseCrashloop         = "CRASHLOOP"
+	CauseExited            = "CONTAINER_EXITED"
+	CauseMissingSecret     = "MISSING_SECRET"
+	CauseDependency        = "DEPENDENCY_NOT_READY"
+	CausePlacement         = "PLACEMENT_IMPOSSIBLE"
+	CauseOperationFailed   = "OPERATION_FAILED"
+	CauseNotReconciled     = "NOT_RECONCILED_YET"
 )
 
 const diskReclaimFixID = "disk.reclaim"
@@ -132,6 +136,7 @@ type row struct {
 	reasons     []string
 	patterns    []string
 	ctxMatch    func(Context) (string, bool)
+	textMatch   func(lower string) bool
 	actions     func(in Input) []Action
 }
 
@@ -176,6 +181,13 @@ func logsRetryRecheck(in Input) []Action {
 
 // table is ordered most fundamental first; ties in confidence keep this order.
 var table = []row{
+	{
+		code: CauseDockerUnreachable, title: "Docker is not reachable on this server",
+		textMatch:   diagnose.DockerListUnreachable,
+		explanation: "Levelrail cannot talk to Docker, so nothing can be listed, started or replaced. Start Docker, then re-check.",
+		patterns:    []string{"cannot connect to the docker daemon", "docker daemon is not running", "connecting to the docker daemon"},
+		actions:     func(Input) []Action { return []Action{recheck()} },
+	},
 	{
 		code: CauseDiskFull, title: "The host is out of disk space",
 		explanation: "The disk guard is refusing new pulls and builds, so nothing can start until space is freed.",
@@ -356,12 +368,10 @@ func rank(in Input) []Cause {
 		patternHit := false
 		for _, t := range texts {
 			low := strings.ToLower(t.text)
-			for _, p := range r.patterns {
-				if strings.Contains(low, p) {
-					patternHit = true
-					evidence = append(evidence, t.source+": "+clip(t.text))
-					break
-				}
+			if r.textMatch != nil && r.textMatch(low) ||
+				slices.ContainsFunc(r.patterns, func(p string) bool { return strings.Contains(low, p) }) {
+				patternHit = true
+				evidence = append(evidence, t.source+": "+clip(t.text))
 			}
 		}
 		ctxHit := false

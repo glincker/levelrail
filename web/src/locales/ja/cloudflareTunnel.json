@@ -55,22 +55,31 @@
     "pick": "コネクタを実行するマシンのシステムを選んでください。このコンピュータと異なる場合があります。",
     "systems": "オペレーティングシステム",
     "system": {
-      "linux": "Linux",
+      "apt": "Debian、Ubuntu",
+      "rpm": "RHEL、CentOS",
+      "arm": "ARM(Raspberry Pi)",
+      "docker": "Docker",
       "macos": "macOS",
       "windows": "Windows",
-      "docker": "Docker"
+      "nas": "NAS"
     },
     "install": {
-      "linux": "cloudflared をインストールします (Debian と Ubuntu。他のディストリビューションは Cloudflare のパッケージリポジトリを参照)。",
+      "apt": "Cloudflare の apt リポジトリから cloudflared をインストールします。",
+      "rpm": "Cloudflare の rpm リポジトリから cloudflared をインストールします。",
+      "arm": "Debian 系の 64 ビット ARM 向けです。32 ビットの場合は arm64 を arm に置き換えてください。",
+      "docker": "Docker が必要です。イメージは初回実行時に取得されます。",
       "macos": "Homebrew で cloudflared をインストールします。",
       "windows": "インストーラーをダウンロードして実行します。",
-      "docker": "Docker が必要です。イメージは初回実行時に取得されます。"
+      "nas": "SSH を有効にし、Container Manager または Docker をインストールします。"
     },
     "run": {
-      "linux": "トークンを指定してサービスとして登録します。",
+      "apt": "トークンを指定してサービスとして登録します。",
+      "rpm": "トークンを指定してサービスとして登録します。",
+      "arm": "トークンを指定してサービスとして登録します。",
+      "docker": "コネクタのコンテナを起動します。",
       "macos": "トークンを指定してサービスとして登録します。",
       "windows": "管理者として開いた PowerShell でサービスを登録します。",
-      "docker": "コネクタのコンテナを起動します。"
+      "nas": "SSH でコネクターのコンテナーを起動します。Container Manager ではイメージ cloudflare/cloudflared を使い、イメージ名より後の同じコマンドを指定します。"
     },
     "verify": "動作を確認します。1 分以内にトンネルに接続済みコネクタが表示されます。",
     "download": "Windows 用インストーラーをダウンロード",
@@ -88,7 +97,14 @@
     "turnOn": "有効にする",
     "open": "開く",
     "fix": "ルートを修正",
-    "settings": "トークンと設定"
+    "settings": "トークンと設定",
+    "linked": "接続済み",
+    "noRoutes": "接続済みです。ルートを追加してください",
+    "addRoute": "ルートを追加",
+    "retry": "再試行",
+    "dockerDown": "このサーバーで Docker に接続できません。",
+    "stalled": "まだ接続できません。トークンと Docker を確認してください。",
+    "detail": "詳細"
   },
   "routes": {
     "title": "ルート",

@@ -412,6 +412,13 @@ func (rt *Router) githubDeviceAdapter() gitProviderAdapter {
 			}
 			return c.CreateRepoWebhook(ctx, conn.InstanceURL, token, owner, name, hookURL, secret)
 		},
+		deleteWebhook: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL string) error {
+			owner, name, err := splitGitHubRepo(repo)
+			if err != nil {
+				return err
+			}
+			return deleteGitHubHook(ctx, c, conn.InstanceURL, token, owner, name, hookURL)
+		},
 	}
 }
 

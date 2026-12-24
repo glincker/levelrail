@@ -720,7 +720,10 @@
       "status": "Statut",
       "app": "App",
       "branch": "Branche",
-      "trigger": "Déclencheur"
+      "trigger": "Déclencheur",
+      "date": "Date",
+      "since": "Depuis",
+      "until": "Jusqu'au"
     },
     "status": {
       "building": "En build",

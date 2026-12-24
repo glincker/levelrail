@@ -13,11 +13,12 @@ vi.mock('../../lib/paletteAction', async (orig) => ({
   useClearActionParam: () => clear,
 }))
 const restartMutate = vi.fn()
+const startMutate = vi.fn()
 const stopMutate = vi.fn()
 vi.mock('../../queries/apps', () => ({
   useRestartApp: () => ({ mutate: restartMutate, isPending: false }),
   useStopApp: () => ({ mutate: stopMutate, isPending: false }),
-  useStartApp: () => ({ mutate: vi.fn(), isPending: false }),
+  useStartApp: () => ({ mutate: startMutate, isPending: false }),
 }))
 vi.mock('../../queries/deploys', () => ({
   deployStatusQueryOptions: () => ({
@@ -118,6 +119,13 @@ describe('AppPaletteActions', () => {
     targets.data = [{ deploy_id: 'd2', image: 'web:2', live: true }]
     setup('rollback')
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('start waits for confirm before mutating', async () => {
+    setup('start', true)
+    expect(startMutate).not.toHaveBeenCalled()
+    await userEvent.click(confirmButton())
+    expect(startMutate).toHaveBeenCalledWith('web', expect.anything())
   })
 
   it('no action does nothing', () => {

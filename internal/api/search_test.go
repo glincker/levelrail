@@ -130,8 +130,11 @@ func TestSearch_NodesRequireRoot(t *testing.T) {
 	if got := doSearch(t, rt, root, "edge-one"); len(got.Hits) != 1 {
 		t.Fatalf("root should find the node: %v", got.refs())
 	}
-	if got := doSearch(t, rt, reader, "edge-one"); len(got.Hits) != 0 {
-		t.Fatalf("reader must not see nodes: %v", got.refs())
+	// A refused match answers like an unknown name, so near misses from the catalog may appear.
+	for _, h := range doSearch(t, rt, reader, "edge-one").Hits {
+		if h.Kind == "node" {
+			t.Fatalf("reader must not see nodes: %s", h.Ref)
+		}
 	}
 }
 

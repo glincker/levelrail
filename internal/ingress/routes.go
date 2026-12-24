@@ -467,10 +467,12 @@ type RoutesOptions struct {
 	// every non-wildcard host still gets: HTTP-01 cannot solve a
 	// wildcard identifier. Nil reproduces this package's prior behavior
 	// exactly, wildcard hosts included, byte-identical to before this
-	// field existed. Exactly one provider is ever active per reconcile
-	// pass; internal/reconcile/ingress resolves which one (and its
+	// field existed. internal/reconcile/ingress resolves it (and its
 	// credentials) from the operator-facing settings and internal/secrets.
 	DNSProvider DNS01Provider
+	// DNSProviderFor names the provider that holds a DNS-01 host's zone when
+	// several are connected. A nil func or a nil answer means DNSProvider.
+	DNSProviderFor func(host string) DNS01Provider
 	// DNS01AllHosts makes DNS-01 the challenge for every host, not only
 	// wildcards, so servers behind CGNAT or a closed port 80 can still
 	// issue. Ignored without a DNSProvider, so routing never depends on it.
@@ -478,6 +480,9 @@ type RoutesOptions struct {
 	// DNS01Hosts are single hosts that use DNS-01 while every other host
 	// keeps its own challenge. Ignored when no DNSProvider is set.
 	DNS01Hosts []string
+	// DNS01Allowed limits DNS-01 to the hosts it accepts, wildcards included;
+	// the rest use HTTP-01. Nil means the provider can write to every zone.
+	DNS01Allowed func(host string) bool
 	// PreviewWildcard requests one DNS-01 wildcard certificate for the preview
 	// domain. Ignored without a DNSProvider.
 	PreviewWildcard PreviewWildcard
@@ -857,6 +862,8 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 			internalOnly = slices.Concat(internalOnly, internalSubjects(cfg.Apps.TLS, opts.InternalSuffixes))
 		}
 		internalIssuerHosts(cfg.Apps.TLS, internalOnly)
+		// Last, so only hosts that really order over DNS-01 are asked about.
+		splitDNSProviders(cfg.Apps.TLS, opts)
 
 		if opts.Inherited.Active() {
 			disableHTTPChallenge(cfg.Apps.TLS)

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -12,6 +14,8 @@ import {
 } from '../../queries/runtimeSettings'
 import {
   useDisablePreviewDomain,
+  usePreviewDomainSetup,
+  previewDomainKeys,
   type PreviewCertState,
   type PreviewDomainStatus,
   type PreviewNameStyle,
@@ -41,6 +45,90 @@ function exampleName(style: PreviewNameStyle, domain: string): string {
 
 function isStyle(v: unknown): v is PreviewNameStyle {
   return v === 'pr' || v === 'branch' || v === 'readable'
+}
+
+// Highest priority first: only one step is offered as a button.
+const BUTTON_STEPS = [
+  'connect_provider',
+  'create_wildcard',
+  'retry_certificate',
+] as const
+
+// The record fix is a confirmed setup, which never replaces a record. A certificate problem is
+// only re-read: forcing a new order would run into CA rate limits.
+function NextStep({
+  status,
+  canEdit,
+}: {
+  status: PreviewDomainStatus
+  canEdit: boolean
+}) {
+  const { t } = useTranslation('previewDomain')
+  const setup = usePreviewDomainSetup()
+  const queryClient = useQueryClient()
+  const step = BUTTON_STEPS.find((id) =>
+    status.next_steps?.some((s) => s.id === id),
+  )
+  if (!step) return null
+  if (step === 'connect_provider') {
+    return (
+      <Link to="/settings/platform/dns-providers" className={buttonVariants()}>
+        {t('noCredential.action')}
+      </Link>
+    )
+  }
+  if (step === 'retry_certificate') {
+    return (
+      <div className="space-y-1">
+        <p className="text-sm break-words text-muted-foreground">
+          {status.next_steps?.find((s) => s.id === step)?.action}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            void queryClient.invalidateQueries({
+              queryKey: previewDomainKeys.status(),
+            })
+          }}
+        >
+          {t('on.checkAgain')}
+        </Button>
+      </div>
+    )
+  }
+  const failure = setup.isError
+    ? setup.error.message
+    : setup.data && setup.data.status !== 200
+      ? (setup.data.body.dns.message ?? t('dryRun.failed'))
+      : null
+  return (
+    <div className="space-y-1">
+      <Button
+        type="button"
+        disabled={!canEdit || setup.isPending}
+        onClick={() => {
+          setup.mutate(
+            { domain: status.domain, confirm: true, replace: false },
+            {
+              onSuccess: (out) => {
+                if (out.status === 200) {
+                  toast.add({ title: t('on.requested'), type: 'success' })
+                }
+              },
+            },
+          )
+        }}
+      >
+        {t('on.createWildcard')}
+      </Button>
+      {failure ? (
+        <p className="text-sm text-tone-danger" role="alert">
+          {failure}
+        </p>
+      ) : null}
+    </div>
+  )
 }
 
 export function PreviewDomainOn({
@@ -99,13 +187,7 @@ export function PreviewDomainOn({
           {t('on.privateWarn')}
         </p>
       ) : null}
-      {status.next_actions.length > 0 && status.certificate !== 'ok' ? (
-        <ul className="list-disc space-y-0.5 pl-5 text-sm text-muted-foreground">
-          {status.next_actions.map((a) => (
-            <li key={a}>{a}</li>
-          ))}
-        </ul>
-      ) : null}
+      <NextStep status={status} canEdit={canEdit} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Label htmlFor="preview-name-style">{t('on.nameStyle')}</Label>
         <NativeSelect

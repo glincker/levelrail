@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/libdns/libdns"
@@ -216,8 +217,18 @@ func TestPreviewDomainStatus(t *testing.T) {
 		t.Fatalf("private status = %+v", priv)
 	}
 	f.mgr.recs = nil
-	if gone := get(); gone.WildcardRecord || len(gone.NextActions) == 0 {
+	if gone := get(); gone.WildcardRecord || len(gone.NextSteps) == 0 || gone.NextSteps[0].ID != pvStepWildcard {
 		t.Fatalf("missing record status = %+v", gone)
+	}
+}
+
+func TestPreviewDomainCertStateReportsACMEFailure(t *testing.T) {
+	rt := &Router{}
+	const wildcard = "*.acmefail.example.com"
+	ingress.DefaultACMEFailures().Record(ingress.ACMEFailure{Identifier: wildcard, Error: "rate limited"})
+	t.Cleanup(func() { ingress.DefaultACMEFailures().Clear(wildcard) })
+	if got := rt.previewDomainCertState(context.Background(), "acmefail.example.com"); got != "failing" {
+		t.Fatalf("state = %q, want failing", got)
 	}
 }
 

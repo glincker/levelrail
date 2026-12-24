@@ -376,7 +376,11 @@
     "rollbackFailed": "回滚失败",
     "rollbackStarted": "正在回滚“{{name}}”。",
     "pending": "处理中...",
-    "alreadyStopped": "{{name}} 已经停止。"
+    "alreadyStopped": "{{name}} 已经停止。",
+    "startTitle": "启动 {{name}}?",
+    "startDescription": "应用将启动并重新接收流量。",
+    "startConfirm": "启动",
+    "alreadyRunning": "{{name}} 已在运行。"
   },
   "unsavedGuard": {
     "title": "放弃未保存的更改？",

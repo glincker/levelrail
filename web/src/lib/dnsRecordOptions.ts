@@ -1,3 +1,4 @@
+import { classifyHost } from './addressScope'
 import type { DomainCheckPanelData } from '../components/DomainDnsCheck'
 
 export type DnsRecordType = 'A' | 'AAAA' | 'CNAME'
@@ -6,6 +7,12 @@ function dnsRecordType(host: string): DnsRecordType {
   if (host.includes(':')) return 'AAAA'
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return 'A'
   return 'CNAME'
+}
+
+// localhost and loopback or unspecified addresses are never a DNS target.
+function isUsableTarget(host: string): boolean {
+  if (classifyHost(host) === 'loopback') return false
+  return host !== '0.0.0.0' && host !== '::'
 }
 
 export interface DnsRecordOption {
@@ -23,7 +30,7 @@ export function dnsRecordOptions(
   data: DomainCheckPanelData,
 ): DnsRecordOption[] {
   const host = data.expected_host
-  if (!host) return []
+  if (!host || !isUsableTarget(host)) return []
   const type = dnsRecordType(host)
   if (type !== 'CNAME') return [{ type, value: host }]
   const options: DnsRecordOption[] = [{ type: 'CNAME', value: host }]

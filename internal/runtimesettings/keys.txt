@@ -937,6 +937,13 @@ incidents.postmortem_field_max
 incidents.timeline_max_rows
 incidents.timeline_padding
 ingress.allow_local_domains
+ingress.auto_dns01_delegation_budget
+ingress.auto_dns01_delegation_retry
+ingress.auto_dns01_delegation_ttl
+ingress.auto_dns01_lookup_timeout
+ingress.auto_dns01_nat_ttl
+ingress.auto_dns01_retry
+ingress.auto_dns01_zone_ttl
 ingress.body_read_timeout_seconds
 ingress.ca_switch_retry_base
 ingress.ca_switch_retry_max
@@ -1393,6 +1400,13 @@ scheduled_tasks.history_keep
 scheduled_tasks.max_output_bytes
 schedules.overview_days
 schedules.overview_per_item
+search.usage_boost_percent
+search.usage_half_life
+search.weight_exact
+search.weight_prefix
+search.weight_text
+search.weight_typo
+search.weight_words
 secrets.drill_failed_names_max
 secrets.expiry_warn_days
 secrets.provider_cache_ttl_seconds

@@ -27,7 +27,8 @@ export type ReachNote =
   | 'hostNone'
 
 export type ReachScope = 'internet' | 'network' | 'server' | 'apps'
-export type ReachSecurity = 'secure' | 'selfSigned' | 'plain' | 'none'
+export type ReachSecurity =
+  'secure' | 'selfSigned' | 'pending' | 'plain' | 'none'
 
 export interface ReachAddress {
   key: string
@@ -199,8 +200,11 @@ export function deriveReach(
 export function resolveSecurity(
   a: ReachAddress,
   probe?: ProbeTarget,
+  running = true,
 ): ReachSecurity {
   if (a.security === 'none' || a.security === 'plain') return a.security
+  // A stopped app has no certificate anyone has verified.
+  if (!running) return a.security === 'secure' ? 'pending' : a.security
   if (probe?.failure === 'tls_not_issued') return 'selfSigned'
   if (probe?.ok) return 'secure'
   return a.security

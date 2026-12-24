@@ -12,6 +12,7 @@ import { ITEM_KEYWORDS } from '../lib/paletteSearchIndex'
 import { rankFirst } from '../lib/usage/arrange'
 import { useExperimentalFeatures } from './useExperimental'
 import { useModeRanking } from './useUiMode'
+import { matchesText } from '@/lib/textMatch'
 
 export interface LabelledSettingsItem extends SettingsNavItem {
   locked: boolean
@@ -81,29 +82,23 @@ export function useSettingsNav(): LabelledSettingsSection[] {
   }))
 }
 
-// Whole phrase in the label, or every typed word across label and keywords.
 function matchesItem(item: LabelledSettingsItem, q: string): boolean {
-  const title = item.title.toLowerCase()
-  const description = item.description.toLowerCase()
-  if (title.includes(q) || description.includes(q)) return true
-  if (!item.keywords) return false
-  const hay = `${title} ${description} ${item.keywords}`
-  return q.split(/\s+/).every((word) => hay.includes(word))
+  return matchesText(q, item.title, item.description, item.keywords ?? '')
 }
 
-// Case-insensitive match on title, description and area name; an area name
-// match keeps the whole area.
+// Matches title, description, keywords and area name; an area name match keeps
+// the whole area.
 export function filterSettingsNav(
   sections: readonly LabelledSettingsSection[],
   query: string,
 ): LabelledSettingsSection[] {
-  const q = query.trim().toLowerCase()
+  const q = query.trim()
   if (!q) {
     return [...sections]
   }
   return sections
     .map((section) =>
-      section.title.toLowerCase().includes(q)
+      matchesText(q, section.title)
         ? section
         : {
             ...section,

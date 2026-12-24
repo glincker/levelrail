@@ -49,7 +49,10 @@
     "domain": "ドメイン",
     "wildcard": "ワイルドカードレコード",
     "wildcardOk": "{{name}} の向き先は {{value}}",
-    "wildcardMissing": "ありません。セットアップを再実行して作成してください。",
+    "wildcardMissing": "未作成です。",
+    "createWildcard": "ワイルドカードレコードを作成",
+    "checkAgain": "再確認",
+    "requested": "リクエストしました",
     "certificate": "証明書",
     "cert": {
       "ok": "信頼済み",

@@ -714,7 +714,10 @@
       "status": "Estado",
       "app": "Aplicación",
       "branch": "Rama",
-      "trigger": "Origen"
+      "trigger": "Origen",
+      "date": "Fecha",
+      "since": "Desde",
+      "until": "Hasta"
     },
     "status": {
       "building": "Compilando",

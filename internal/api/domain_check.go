@@ -293,6 +293,14 @@ func queryPublicResolvers(ctx context.Context, host string) []resolverResult {
 func (rt *Router) runDomainCheckOpts(ctx context.Context, domain, expectedHost string, inferred, refresh bool) domainCheckResponse {
 	resp := domainCheckResponse{Domain: domain, ExpectedHost: expectedHost, HostInferred: inferred, CheckedAt: time.Now().UTC().Format(time.RFC3339)}
 	defer func() { rt.traffic.recordCheck(domain, resp.Status) }()
+	// A dashboard opened on localhost must not become the DNS target.
+	if expectedHost != "" && !domaindoctor.UsableTarget(expectedHost) {
+		expectedHost = ""
+		if ips := domaindoctor.UsableTargets(rt.detectedPublicIPs(ctx)); len(ips) > 0 {
+			expectedHost = ips[0]
+		}
+		resp.ExpectedHost = expectedHost
+	}
 	if expectedHost == "" {
 		resp.Status = domainCheckStatusUnconfigured
 		return resp
@@ -399,9 +407,9 @@ func (rt *Router) handleCheckDomain(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, resp)
 }
 
-// CheckDomainStatus exposes runDomainCheck to alerting's domain_health rule, using only APP_PUBLIC_HOST since engine ticks have no Host header.
+// CheckDomainStatus exposes runDomainCheck to alerting's domain_health rule, using only the live server address since engine ticks have no Host header.
 func (rt *Router) CheckDomainStatus(ctx context.Context, domain string) (string, error) {
-	return rt.runDomainCheck(ctx, domain, rt.publicHost).Status, nil
+	return rt.runDomainCheck(ctx, domain, rt.advertisedPublicHost(ctx)).Status, nil
 }
 
 // handleDomainDNSCheck handles GET and POST /api/v1/domains/{domain}/dns-check:

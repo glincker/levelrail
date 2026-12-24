@@ -49,7 +49,10 @@
     "domain": "域名",
     "wildcard": "通配符记录",
     "wildcardOk": "{{name}} 指向 {{value}}",
-    "wildcardMissing": "缺失。请重新运行设置来创建。",
+    "wildcardMissing": "缺失。",
+    "createWildcard": "创建通配符记录",
+    "checkAgain": "重新检查",
+    "requested": "已请求",
     "certificate": "证书",
     "cert": {
       "ok": "可信",

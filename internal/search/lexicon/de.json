@@ -1,0 +1,107 @@
+{
+  "stopwords": [
+    "der",
+    "die",
+    "das",
+    "den",
+    "dem",
+    "ein",
+    "eine",
+    "einen",
+    "mein",
+    "meine",
+    "meinen",
+    "ist",
+    "sind",
+    "war",
+    "zu",
+    "zum",
+    "zur",
+    "von",
+    "für",
+    "auf",
+    "im",
+    "am",
+    "und",
+    "oder",
+    "bitte",
+    "ich"
+  ],
+  "phrases": {
+    "neu starten": "restart",
+    "nicht erreichbar": "down",
+    "funktioniert nicht": "failing",
+    "läuft nicht": "failing",
+    "letzte woche": "last-week"
+  },
+  "verbs": {
+    "deployen": "deploy",
+    "bereitstellen": "deploy",
+    "veröffentlichen": "deploy",
+    "neustarten": "restart",
+    "neustart": "restart",
+    "starte": "start",
+    "starten": "start",
+    "stoppe": "stop",
+    "stoppen": "stop",
+    "anhalten": "stop",
+    "zurückrollen": "rollback",
+    "zurücksetzen": "rollback",
+    "hinzufügen": "add",
+    "füge": "add",
+    "lösche": "remove",
+    "löschen": "remove",
+    "entfernen": "remove",
+    "entferne": "remove",
+    "erstelle": "create",
+    "erstellen": "create",
+    "neu": "create",
+    "neue": "create",
+    "sichern": "backup",
+    "sicherung": "backup",
+    "protokolle": "logs",
+    "zeige": "show",
+    "zeigen": "show",
+    "öffne": "show",
+    "warum": "diagnose",
+    "wieso": "diagnose",
+    "weshalb": "diagnose"
+  },
+  "states": {
+    "kaputt": "failing",
+    "ausgefallen": "failing",
+    "abgestürzt": "failing",
+    "fehlgeschlagen": "failed",
+    "gescheitert": "failed",
+    "läuft": "running",
+    "aktiv": "running",
+    "gestoppt": "stopped",
+    "angehalten": "stopped"
+  },
+  "kinds": {
+    "seite": "app",
+    "webseite": "app",
+    "dienst": "app",
+    "anwendung": "app",
+    "datenbank": "database",
+    "datenbanken": "database",
+    "knoten": "node",
+    "domäne": "domain",
+    "domänen": "domain"
+  },
+  "plurals": [
+    "datenbanken"
+  ],
+  "time": {
+    "heute": {
+      "back": 0
+    },
+    "gestern": {
+      "back": 1,
+      "days": 1
+    },
+    "letzte-woche": {
+      "back": 7
+    }
+  }
+}

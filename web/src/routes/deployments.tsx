@@ -22,6 +22,7 @@ import {
   parseDeploymentsSearch,
   toUrlSearch,
   type UrlSearch,
+  windowOf,
 } from '../lib/deploymentFilters'
 
 // Cross-app deploy list. Filters and the open drawer live in the URL so a view can be shared.
@@ -49,6 +50,7 @@ export const Route = createFileRoute('/deployments')({
         branch: s.branch,
         author: s.author,
         q: s.q,
+        ...windowOf(s),
       }),
     )
     void queryClient.prefetchQuery(deploymentsLaneOptions())

@@ -26,6 +26,15 @@ const (
 	// KeyIngressTLSMinVersion and KeyIngressTLSCipherProfile set the TLS floor and cipher list of the ingress.
 	KeyIngressTLSMinVersion    = "ingress.tls_min_version"
 	KeyIngressTLSCipherProfile = "ingress.tls_cipher_profile"
+	// Keys for how often, and how long, automatic DNS-01 detection asks the network.
+	KeyIngressAutoDNS01NATTTL        = "ingress.auto_dns01_nat_ttl"
+	KeyIngressAutoDNS01ZoneTTL       = "ingress.auto_dns01_zone_ttl"
+	KeyIngressAutoDNS01Retry         = "ingress.auto_dns01_retry"
+	KeyIngressAutoDNS01LookupTimeout = "ingress.auto_dns01_lookup_timeout"
+	// Keys for the name server lookups that choose between several DNS providers.
+	KeyIngressAutoDNS01DelegationTTL    = "ingress.auto_dns01_delegation_ttl"
+	KeyIngressAutoDNS01DelegationRetry  = "ingress.auto_dns01_delegation_retry"
+	KeyIngressAutoDNS01DelegationBudget = "ingress.auto_dns01_delegation_budget"
 	// FallbackCertsEager and FallbackCertsLazy are the accepted ingress.fallback_certs values.
 	FallbackCertsEager         = "eager"
 	FallbackCertsLazy          = "lazy"
@@ -48,6 +57,48 @@ const (
 )
 
 func init() {
+	Register(Definition{
+		Key: KeyIngressAutoDNS01NATTTL, Category: CategoryNetworking, Kind: KindDuration, Default: "10m",
+		Apply: ApplyLive, CheckValue: durationRangeCheck(time.Minute, 24*time.Hour),
+		Title:       "Automatic DNS-01: public address reuse",
+		Description: "How long the detected public address is reused when deciding whether this server is behind NAT, from 1m to 24h. A server address you set yourself applies at once.",
+	})
+	Register(Definition{
+		Key: KeyIngressAutoDNS01ZoneTTL, Category: CategoryNetworking, Kind: KindDuration, Default: "10m",
+		Apply: ApplyLive, CheckValue: durationRangeCheck(time.Minute, 24*time.Hour),
+		Title:       "Automatic DNS-01: zone list reuse",
+		Description: "How long the DNS provider's zone list is reused when deciding whether a domain can use DNS-01, from 1m to 24h. A zone added at the provider is noticed after this time.",
+	})
+	Register(Definition{
+		Key: KeyIngressAutoDNS01Retry, Category: CategoryNetworking, Kind: KindDuration, Default: "1m",
+		Apply: ApplyLive, CheckValue: durationRangeCheck(10*time.Second, time.Hour),
+		Title:       "Automatic DNS-01: retry delay",
+		Description: "How long to wait after a failed public address or zone lookup before asking again, from 10s to 1h. The last good answer stands meanwhile.",
+	})
+	Register(Definition{
+		Key: KeyIngressAutoDNS01LookupTimeout, Category: CategoryNetworking, Kind: KindDuration, Default: "3s",
+		Apply: ApplyLive, CheckValue: durationRangeCheck(500*time.Millisecond, 30*time.Second),
+		Title:       "Automatic DNS-01: lookup timeout",
+		Description: "Longest one public address or zone lookup may hold up an ingress update, from 500ms to 30s. Raise it when the DNS provider account holds many zones.",
+	})
+	Register(Definition{
+		Key: KeyIngressAutoDNS01DelegationTTL, Category: CategoryNetworking, Kind: KindDuration, Default: "10m",
+		Env: "APP_DNS01_DELEGATION_TTL", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Minute, 24*time.Hour),
+		Title:       "Automatic DNS-01: name server reuse",
+		Description: "With several DNS providers connected, how long the name servers found for a domain are reused when choosing the provider, from 1m to 24h.",
+	})
+	Register(Definition{
+		Key: KeyIngressAutoDNS01DelegationRetry, Category: CategoryNetworking, Kind: KindDuration, Default: "1m",
+		Env: "APP_DNS01_DELEGATION_RETRY", Apply: ApplyLive, CheckValue: durationRangeCheck(10*time.Second, time.Hour),
+		Title:       "Automatic DNS-01: name server retry delay",
+		Description: "How long to wait after a failed name server lookup before asking again, from 10s to 1h. The last good answer stands meanwhile.",
+	})
+	Register(Definition{
+		Key: KeyIngressAutoDNS01DelegationBudget, Category: CategoryNetworking, Kind: KindDuration, Default: "2s",
+		Env: "APP_DNS01_DELEGATION_BUDGET", Apply: ApplyLive, CheckValue: durationRangeCheck(500*time.Millisecond, 30*time.Second),
+		Title:       "Automatic DNS-01: name server lookup budget",
+		Description: "Longest all name server lookups together may hold up one ingress update, from 500ms to 30s.",
+	})
 	Register(Definition{
 		Key: KeyIngressTLSMinVersion, Category: CategoryNetworking, Kind: KindString, Default: "1.2",
 		Env: "APP_INGRESS_TLS_MIN_VERSION", Apply: ApplyLive, AllowedStrings: []string{"1.2", "1.3"},

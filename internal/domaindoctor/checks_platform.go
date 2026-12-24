@@ -39,6 +39,12 @@ func (rn *run) checkApp(context.Context) Check {
 		return c
 	}
 	switch {
+	case a.DockerDown:
+		c.State = StateFail
+		c.Title = "Docker is not reachable"
+		c.Detail = a.Detail
+		c.Cause = "Docker is not reachable, so the app cannot run."
+		c.Fix = &Fix{Summary: "Start Docker on the server that runs this app, then press Re-check."}
 	case rn.facts.App == "":
 		c.State, c.Detail = StateSkipped, "no app serves this domain"
 	case !a.Known:

@@ -1,6 +1,7 @@
 import type { AppListEntry } from '../types/appDetail'
 import type { AppListFilters } from './appViews'
 import { isAsleepStatus } from './appStatus'
+import { matchesText } from '@/lib/textMatch'
 
 export type StatusBucket =
   'running' | 'deploying' | 'failing' | 'stopped' | 'asleep'
@@ -66,14 +67,10 @@ export function filterApps(
   filters: AppListFilters,
   status: StatusFilter,
 ): AppListEntry[] {
-  const q = filters.query.trim().toLowerCase()
   return apps.filter(
     (app) =>
       (status === null || statusBucket(app) === status) &&
-      (q === '' ||
-        app.name.toLowerCase().includes(q) ||
-        app.image.toLowerCase().includes(q) ||
-        (app.description ?? '').toLowerCase().includes(q)) &&
+      matchesText(filters.query, app.name, app.image, app.description ?? '') &&
       (filters.environments.length === 0 ||
         filters.environments.includes(app.environment_name ?? '')) &&
       (filters.tags.length === 0 ||

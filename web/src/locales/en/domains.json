@@ -1,4 +1,5 @@
 {
+  "dnsElsewhere": "DNS for {{zone}} is at {{provider}}, in an account not connected here.",
   "readOnlyNotice": "You have read-only access. Ask an admin for deploy access to change these settings.",
   "authGate": {
     "badgeOn": "Auth gate on",
@@ -330,7 +331,6 @@
       "open": "Open {{domain}} in a new tab",
       "dnsRecord": "Show DNS record",
       "diagnose": "Diagnose",
-      "hideDiagnose": "Hide diagnosis",
       "copy": "Copy domain",
       "copied": "Domain copied",
       "recheck": "Re-check DNS",
@@ -707,7 +707,9 @@
     "recordValue": "Value",
     "orInstead": "or instead",
     "recordsNone": "Set a public address to see the record to create.",
-    "dnsStatus": "DNS status"
+    "dnsStatus": "DNS status",
+    "unset": "This server's public address is not set.",
+    "unsetLink": "Set server address"
   },
   "enforcement": {
     "savedNotEnforced": "Saved, not enforced",
@@ -1686,6 +1688,34 @@
       "off": "HTTPS off",
       "failed": "HTTPS failed"
     },
-    "httpsSettings": "HTTPS settings"
+    "httpsSettings": "HTTPS settings",
+    "urlOffer": "Use it as the dashboard URL too, so passkeys and links follow it.",
+    "urlSkip": "Not now",
+    "urlUse": "Use as dashboard URL",
+    "urlSaved": "Dashboard URL saved."
+  },
+  "fixAll": {
+    "button_one": "Fix {{count}} broken domain",
+    "button_other": "Fix {{count}} broken domains",
+    "title": "Fix broken domains",
+    "group": {
+      "create": "New records",
+      "replace": "Replacements"
+    },
+    "old": "Old:",
+    "new": "New:",
+    "connector": "Replaces the tunnel connector.",
+    "exists": "Record already correct.",
+    "none": "Cannot fix here.",
+    "planning": "Checking...",
+    "cancelled": "Cancelled",
+    "result": {
+      "running": "Writing...",
+      "done": "Done",
+      "changed": "Changed, not written. Reopen to review."
+    },
+    "summary": "{{done}} done, {{failed}} failed",
+    "confirm_one": "Write {{count}} record",
+    "confirm_other": "Write {{count}} records"
   }
 }

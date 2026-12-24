@@ -1,4 +1,11 @@
-import { lazy, Suspense, useState, type FormEvent } from 'react'
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -15,6 +22,11 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import { DomainStepper } from './DomainStepper'
+import { DnsConnectPopover } from '../dns/DnsConnectPopover'
+import { DomainDnsFix } from '../dns/DomainDnsFix'
+import { providerLabel } from '../dns/dnsSetup'
+import { useAbilities } from '../../hooks/useAbilities'
+import { detectDnsProvider } from '../../queries/domainDns'
 import { CertTruthBadge } from '../CertTruthBadge'
 import { ProxyHandledTlsBadge } from '../ProxyDomainStatus'
 import { appKeys } from '../../queries/apps'
@@ -62,10 +74,77 @@ function CopyCell({
   )
 }
 
+/** Connect the zone's DNS host in place, then add again so the server writes the record. */
+function ManualDnsAction({
+  name,
+  domain,
+  onSetup,
+  onFixed,
+}: Readonly<{
+  name: string
+  domain: string
+  onSetup: (next: SiteDomainSetup) => void
+  onFixed: () => void
+}>) {
+  const { t } = useTranslation('pagesSites')
+  const { can } = useAbilities()
+  const det = useQuery({
+    queryKey: ['dns-setup', 'detect', domain],
+    queryFn: () => detectDnsProvider(domain),
+    staleTime: 60_000,
+    retry: false,
+  }).data
+  const readd = useMutation({
+    meta: { errorToast: false },
+    mutationFn: () => addSiteDomain(name, domain),
+    onSuccess: onSetup,
+  })
+  const { mutate } = readd
+  // Only a connection made here re-adds; an already connected zone gets the fix button.
+  const wasDisconnected = useRef(false)
+  useEffect(() => {
+    if (det?.connected === false) wasDisconnected.current = true
+    else if (det?.connected && wasDisconnected.current) {
+      wasDisconnected.current = false
+      mutate()
+    }
+  }, [det?.connected, mutate])
+
+  if (readd.isPending) {
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        {t('domains.adding')}
+      </p>
+    )
+  }
+  if (readd.isError) {
+    return (
+      <Alert variant="destructive" role="alert">
+        <AlertDescription>{readd.error.message}</AlertDescription>
+      </Alert>
+    )
+  }
+  if (det?.connected) {
+    return <DomainDnsFix app={name} domain={domain} onFixed={onFixed} />
+  }
+  if (det?.provider !== 'cloudflare' || !can('root')) return null
+  const label = providerLabel(det.provider)
+  return (
+    <DnsConnectPopover provider={det.provider} label={label}>
+      {t('connectAction', { ns: 'dnsSetup', provider: label })}
+    </DnsConnectPopover>
+  )
+}
+
 function SetupCard({
   name,
   setup,
-}: Readonly<{ name: string; setup: SiteDomainSetup }>) {
+  onSetup,
+}: Readonly<{
+  name: string
+  setup: SiteDomainSetup
+  onSetup: (next: SiteDomainSetup) => void
+}>) {
   const { t } = useTranslation('pagesSites')
   const [polling, setPolling] = useState(false)
   const status = useQuery({
@@ -101,6 +180,14 @@ function SetupCard({
           {polling && !done ? t('domains.checking') : t('domains.verify')}
         </Button>
       </div>
+      {setup.mode === 'manual' && !done ? (
+        <ManualDnsAction
+          name={name}
+          domain={setup.domain}
+          onSetup={onSetup}
+          onFixed={() => setPolling(true)}
+        />
+      ) : null}
       {setup.mode === 'manual' && setup.records.length > 0 ? (
         <table className="w-full table-fixed text-left text-sm">
           <caption className="sr-only">{t('domains.recordsLabel')}</caption>
@@ -292,7 +379,16 @@ export function PageDomains({ app }: Readonly<{ app: AppDetail }>) {
         </Alert>
       ) : null}
       {latest ? (
-        <SetupCard key={latest.domain} name={name} setup={latest} />
+        <SetupCard
+          key={latest.domain}
+          name={name}
+          setup={latest}
+          onSetup={(next) =>
+            setSetups((prev) =>
+              prev.map((p) => (p.domain === next.domain ? next : p)),
+            )
+          }
+        />
       ) : null}
     </div>
   )

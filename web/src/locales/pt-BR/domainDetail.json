@@ -163,5 +163,14 @@
     "title": "Vínculo",
     "attachBody": "Anexe este domínio a um app para o Levelrail rotear o tráfego e emitir o certificado.",
     "detachBody": "Desanexar interrompe o roteamento para o app. Os registros DNS permanecem."
-  }
+  },
+  "urlSource": {
+    "label": "URL do app",
+    "base": "Domínio base *.{{base}}",
+    "own": "Domínio próprio",
+    "keep": "Mudar o domínio base não renomeia os apps existentes.",
+    "change": "Mudar domínio base"
+  },
+  "pendingFailed": "Os dados do Cloudflare não carregaram",
+  "retry": "Tentar novamente"
 }

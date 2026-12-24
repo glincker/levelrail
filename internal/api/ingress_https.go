@@ -262,8 +262,8 @@ func (rt *Router) buildHTTPSStatus(r *http.Request) (httpsStatusResource, error)
 	started := rt.httpsStartedAt
 	rt.httpsMu.Unlock()
 	out := computeHTTPSStatus(s, certs, failure, started, time.Now(), rt.httpsPendingAfter())
-	out.PublicHost, out.PublicHostSource = rt.publicHost, rt.publicHostSource
-	if d, ok := ingress.SSLIPHost(rt.publicHost); ok {
+	out.PublicHost, out.PublicHostSource = rt.liveServerHost(ctx)
+	if d, ok := ingress.SSLIPHost(out.PublicHost); ok {
 		out.SuggestedDomain = d
 	}
 	if u, uerr := rt.ingressSettings.GetDashboardURL(ctx); uerr == nil {
@@ -315,8 +315,8 @@ func (rt *Router) handleGetHTTPSStatus(w http.ResponseWriter, r *http.Request) {
 			// Enabling always uses the suggested name, not a stored one.
 			domain = out.SuggestedDomain
 		}
-		out.DNSOK = rt.httpsDNSCheck(r.Context(), domain, rt.publicHost)
-		out.Preflight = rt.httpsPreflight(r.Context(), rt.publicHost)
+		out.DNSOK = rt.httpsDNSCheck(r.Context(), domain, out.PublicHost)
+		out.Preflight = rt.httpsPreflight(r.Context(), out.PublicHost)
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -330,9 +330,10 @@ func (rt *Router) handleEnableHTTPS(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	domain, ok := ingress.SSLIPHost(rt.publicHost)
+	host, _ := rt.liveServerHost(r.Context())
+	domain, ok := ingress.SSLIPHost(host)
 	if !ok {
-		writeError(w, http.StatusConflict, "no public IP address is known for this server; set APP_PUBLIC_HOST to it, or configure your own domain instead")
+		writeError(w, http.StatusConflict, "no public IP address is known for this server; save it on the Server address card on the Domains page, or configure your own domain instead")
 		return
 	}
 	current, err := rt.ingressSettings.GetIngressSettings(r.Context())
@@ -402,7 +403,7 @@ func (rt *Router) handleEnableHTTPS(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: enable https: status", err)
 		return
 	}
-	out.Preflight = rt.httpsPreflight(r.Context(), rt.publicHost)
+	out.Preflight = rt.httpsPreflight(r.Context(), out.PublicHost)
 	writeJSON(w, http.StatusAccepted, out)
 }
 

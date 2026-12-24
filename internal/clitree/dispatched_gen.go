@@ -455,6 +455,7 @@ var DispatchedVerbs = []string{
 	"fish",
 	"fit",
 	"fix",
+	"fix-dns",
 	"fix-https",
 	"fix-request",
 	"fixes",

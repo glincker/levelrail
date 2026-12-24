@@ -708,7 +708,10 @@
       "status": "状态",
       "app": "应用",
       "branch": "分支",
-      "trigger": "触发方式"
+      "trigger": "触发方式",
+      "date": "日期",
+      "since": "开始时间",
+      "until": "结束时间"
     },
     "status": {
       "building": "构建中",

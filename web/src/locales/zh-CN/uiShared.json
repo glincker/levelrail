@@ -58,7 +58,7 @@
     "clearAll": "清除所有筛选条件",
     "showing": "显示 {{shown}} / {{total}}",
     "emptyTitle": "没有符合这些筛选条件的内容",
-    "emptyBody": "全部 {{total}} 项仍然存在。请移除某个筛选条件或全部清除。",
+    "emptyBody_other": "全部 {{count}} 项仍然存在。请移除某个筛选条件或全部清除。",
     "status": "状态:{{value}}",
     "search": "搜索:{{value}}",
     "tag": "标签:{{value}}",

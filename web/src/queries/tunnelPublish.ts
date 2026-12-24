@@ -1,6 +1,7 @@
 // /api/v1/domains/publish, unpublish and published (internal/api/tunnel_publish.go).
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { ApiError } from '../lib/apiError'
 import { apiRequest } from '../lib/apiRequest'
 import { readCfError } from './cloudflareApi'
 import { useApiMutation } from './useApiMutation'
@@ -25,6 +26,7 @@ export interface PublishResult {
   dry_run: boolean
   changes: PublishChange[]
   needs_confirm?: string[]
+  plan_hash?: string
   check_result?: TunnelCheckResult | 'other_server' | 'not_https'
 }
 
@@ -35,6 +37,8 @@ export interface PublishInput {
   dry_run: boolean
   overwrite?: boolean
   replace_connector?: boolean
+  /** From the reviewed dry run; the server refuses when the plan changed since. */
+  plan_hash?: string
 }
 
 export interface UnpublishInput {
@@ -47,6 +51,9 @@ export interface PublishedHost {
   hostname: string
   app_id: string
 }
+
+export const isPlanChanged = (e: unknown) =>
+  e instanceof ApiError && e.code === 'plan_changed'
 
 export const tunnelPublishKeys = {
   published: (app: string) => ['tunnel-publish', 'published', app] as const,
@@ -69,6 +76,25 @@ export function usePublishAdvice(app: string) {
     queryKey: tunnelPublishKeys.advice(app),
     queryFn: () =>
       post('/api/v1/domains/publish', { app_id: app, dry_run: true }),
+    retry: false,
+  })
+}
+
+// Dry run for one hostname; fails when no tunnel can serve it.
+export function usePublishPreview(
+  app: string,
+  hostname: string,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: [...tunnelPublishKeys.advice(app), hostname] as const,
+    queryFn: () =>
+      post('/api/v1/domains/publish', {
+        app_id: app,
+        hostname,
+        dry_run: true,
+      }),
+    enabled,
     retry: false,
   })
 }

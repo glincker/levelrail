@@ -376,7 +376,11 @@
     "rollbackFailed": "Échec du retour arrière",
     "rollbackStarted": "Retour arrière de « {{name}} ».",
     "pending": "Traitement...",
-    "alreadyStopped": "{{name}} est déjà arrêtée."
+    "alreadyStopped": "{{name}} est déjà arrêtée.",
+    "startTitle": "Démarrer {{name}} ?",
+    "startDescription": "L’application démarre et reçoit à nouveau le trafic.",
+    "startConfirm": "Démarrer",
+    "alreadyRunning": "{{name}} est déjà en cours d’exécution."
   },
   "unsavedGuard": {
     "title": "Abandonner les modifications non enregistrées ?",

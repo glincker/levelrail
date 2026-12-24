@@ -203,10 +203,6 @@
   gap: 0.5rem 0.75rem;
   font-size: 0.875rem;
 }
-.dd-attention-row > span:first-of-type {
-  min-width: 0;
-  flex: 1 1 14rem;
-}
 
 .dd-dl {
   display: grid;

@@ -109873,7 +109873,7 @@
         ]
       },
       "put": {
-        "description": "Changes any of those settings; a dry run returns the diff, and a weakening change is critical and needs step-up.\n\nNo authentication required.",
+        "description": "Changes these settings (dry run returns the diff); weakening, or moving to strict, is critical and needs step-up.\n\nNo authentication required.",
         "operationId": "handlePutCloudflareSecurity",
         "parameters": [
           {
@@ -109937,7 +109937,7 @@
           }
         },
         "security": [],
-        "summary": "Changes any of those settings; a dry run returns the diff, and a weakening change is critical and needs step-up.",
+        "summary": "Changes these settings (dry run returns the diff); weakening, or moving to strict, is critical and needs step-up.",
         "tags": [
           "Other"
         ]

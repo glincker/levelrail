@@ -246,6 +246,10 @@ func (rt *Router) tunnelConfigChanged(ctx context.Context, enabled bool) {
 			rt.logger.Warn("api: reset cloudflare tunnel status failed", slog.String("error", err.Error()))
 		}
 	}
+	// Without this the engine skips rewriting a verdict it believes is already stored.
+	if f, ok := rt.reconcileNudger.(interface{ ForgetStatus(string) }); ok {
+		f.ForgetStatus(cloudflaretunnel.ControllerName)
+	}
 	rt.nudgeReconciler()
 }
 

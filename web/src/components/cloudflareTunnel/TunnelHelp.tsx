@@ -88,11 +88,11 @@ export function TunnelServiceUrls({
   )
 }
 
-export function TunnelElsewhere() {
+export function TunnelElsewhere({ dsm }: Readonly<{ dsm: boolean }>) {
   const { t } = useTranslation('cloudflareTunnel')
   return (
     <HelpRow title={t('guide.elsewhere')}>
-      <ConnectorGuide />
+      <ConnectorGuide dsm={dsm} />
     </HelpRow>
   )
 }

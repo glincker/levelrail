@@ -32,7 +32,10 @@ export interface ZoneSecurity {
   sources?: { cloudflare?: string }
 }
 
-export type SecurityPatch = Partial<Omit<ZoneSecurity, 'sources'>>
+export type SecurityPatch = Partial<Omit<ZoneSecurity, 'sources'>> & {
+  /** Moves to strict even when a proxied host has no valid origin certificate. */
+  force?: boolean
+}
 
 export interface SecurityDiffRow {
   field: string
@@ -43,6 +46,8 @@ export interface SecurityDiffRow {
 
 export interface SecurityPlan {
   diff: SecurityDiffRow[]
+  /** Proxied hosts a move to strict would break. */
+  missing?: string[]
   critical: boolean
   step_up: StepUpNeed
 }

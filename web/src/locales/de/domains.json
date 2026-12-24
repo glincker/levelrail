@@ -1,4 +1,5 @@
 {
+  "dnsElsewhere": "Das DNS für {{zone}} liegt bei {{provider}}, in einem hier nicht verbundenen Konto.",
   "readOnlyNotice": "Du hast nur Lesezugriff. Bitte einen Admin um Deploy-Zugriff, um diese Einstellungen zu ändern.",
   "authGate": {
     "badgeOn": "Anmeldeschranke aktiv",
@@ -330,7 +331,6 @@
       "open": "{{domain}} in einem neuen Tab öffnen",
       "dnsRecord": "DNS-Eintrag anzeigen",
       "diagnose": "Diagnose",
-      "hideDiagnose": "Diagnose ausblenden",
       "copy": "Domain kopieren",
       "copied": "Domain kopiert",
       "recheck": "DNS erneut prüfen",
@@ -707,7 +707,9 @@
     "recordValue": "Wert",
     "orInstead": "oder stattdessen",
     "recordsNone": "Lege eine öffentliche Adresse fest, um den anzulegenden Eintrag zu sehen.",
-    "dnsStatus": "DNS-Status"
+    "dnsStatus": "DNS-Status",
+    "unset": "Die öffentliche Adresse dieses Servers ist nicht festgelegt.",
+    "unsetLink": "Serveradresse festlegen"
   },
   "enforcement": {
     "savedNotEnforced": "Gespeichert, nicht erzwungen",
@@ -1686,6 +1688,34 @@
       "off": "HTTPS aus",
       "failed": "HTTPS fehlgeschlagen"
     },
-    "httpsSettings": "HTTPS-Einstellungen"
+    "httpsSettings": "HTTPS-Einstellungen",
+    "urlOffer": "Auch als Dashboard-URL verwenden, damit Passkeys und Links ihr folgen.",
+    "urlSkip": "Jetzt nicht",
+    "urlUse": "Als Dashboard-URL verwenden",
+    "urlSaved": "Dashboard-URL gespeichert."
+  },
+  "fixAll": {
+    "button_one": "{{count}} defekte Domain reparieren",
+    "button_other": "{{count}} defekte Domains reparieren",
+    "title": "Defekte Domains reparieren",
+    "group": {
+      "create": "Neue Einträge",
+      "replace": "Ersetzungen"
+    },
+    "old": "Alt:",
+    "new": "Neu:",
+    "connector": "Ersetzt den Tunnel-Connector.",
+    "exists": "Eintrag bereits korrekt.",
+    "none": "Hier nicht behebbar.",
+    "planning": "Wird geprüft...",
+    "cancelled": "Abgebrochen",
+    "result": {
+      "running": "Wird geschrieben...",
+      "done": "Fertig",
+      "changed": "Geändert, nicht geschrieben. Erneut öffnen und prüfen."
+    },
+    "summary": "{{done}} erledigt, {{failed}} fehlgeschlagen",
+    "confirm_one": "{{count}} Eintrag schreiben",
+    "confirm_other": "{{count}} Einträge schreiben"
   }
 }

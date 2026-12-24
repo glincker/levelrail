@@ -401,6 +401,7 @@ func (rt *Router) saveDashboardURL(r *http.Request, p *dashboardTunnelPlan) {
 	p.resp.URLSet = true
 	rt.statusHost.invalidate()
 	rt.nudgeReconciler()
+	rt.autoRegisterWebhooks(r.Context())
 }
 
 // errDashboardAnswered means the response is already written.

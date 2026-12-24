@@ -303,6 +303,9 @@ func (rt *Router) giteaAdapter() gitProviderAdapter {
 		webhook: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL, secret string) error {
 			return c.CreateRepoWebhook(ctx, conn.InstanceURL, token, repo, hookURL, secret)
 		},
+		deleteWebhook: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL string) error {
+			return deleteGiteaHook(ctx, c, conn.InstanceURL, token, repo, hookURL)
+		},
 	}
 }
 

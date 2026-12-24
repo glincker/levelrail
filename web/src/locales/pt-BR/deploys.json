@@ -720,7 +720,10 @@
       "status": "Status",
       "app": "App",
       "branch": "Branch",
-      "trigger": "Gatilho"
+      "trigger": "Gatilho",
+      "date": "Data",
+      "since": "Desde",
+      "until": "Até"
     },
     "status": {
       "building": "Em build",

@@ -68,7 +68,8 @@
   "security": {
     "secure": "Secure",
     "selfSigned": "Self-signed certificate: browser will warn",
-    "plain": "Not encrypted"
+    "plain": "Not encrypted",
+    "pending": "Certificate pending"
   },
   "scope": {
     "internet": "Anyone on the internet",

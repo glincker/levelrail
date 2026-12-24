@@ -55,22 +55,31 @@
     "pick": "Choisissez le système de la machine qui exécutera le connecteur. Il peut différer de cet ordinateur.",
     "systems": "Système d’exploitation",
     "system": {
-      "linux": "Linux",
+      "apt": "Debian, Ubuntu",
+      "rpm": "RHEL, CentOS",
+      "arm": "ARM (Raspberry Pi)",
+      "docker": "Docker",
       "macos": "macOS",
       "windows": "Windows",
-      "docker": "Docker"
+      "nas": "NAS"
     },
     "install": {
-      "linux": "Installez cloudflared (Debian et Ubuntu ; autres distributions : voir le dépôt de paquets Cloudflare).",
+      "apt": "Installez cloudflared depuis le dépôt apt de Cloudflare.",
+      "rpm": "Installez cloudflared depuis le dépôt rpm de Cloudflare.",
+      "arm": "Pour ARM 64 bits sur un système basé sur Debian. En 32 bits, remplacez arm64 par arm.",
+      "docker": "Docker doit être installé. L’image est téléchargée au premier lancement.",
       "macos": "Installez cloudflared avec Homebrew.",
       "windows": "Téléchargez et lancez l’installateur.",
-      "docker": "Docker doit être installé. L’image est téléchargée au premier lancement."
+      "nas": "Activez SSH et installez Container Manager ou Docker."
     },
     "run": {
-      "linux": "Installez-le comme service avec le jeton.",
+      "apt": "Installez-le comme service avec le jeton.",
+      "rpm": "Installez-le comme service avec le jeton.",
+      "arm": "Installez-le comme service avec le jeton.",
+      "docker": "Démarrez le conteneur du connecteur.",
       "macos": "Installez-le comme service avec le jeton.",
       "windows": "Dans PowerShell en administrateur, installez le service.",
-      "docker": "Démarrez le conteneur du connecteur."
+      "nas": "Démarrez le conteneur du connecteur via SSH. Dans Container Manager, utilisez l’image cloudflare/cloudflared et la même commande après le nom de l’image."
     },
     "verify": "Vérifiez qu’il fonctionne. Le tunnel affiche un connecteur connecté en moins d’une minute.",
     "download": "Télécharger l’installateur Windows",
@@ -88,7 +97,14 @@
     "turnOn": "Activer",
     "open": "Ouvrir",
     "fix": "Corriger les routes",
-    "settings": "Jeton et réglages"
+    "settings": "Jeton et réglages",
+    "linked": "Connecté",
+    "noRoutes": "Connecté, ajoutez une route",
+    "addRoute": "Ajouter une route",
+    "retry": "Réessayer",
+    "dockerDown": "Docker est inaccessible sur ce serveur.",
+    "stalled": "Pas encore de connexion. Vérifiez le jeton et Docker.",
+    "detail": "Détails"
   },
   "routes": {
     "title": "Routes",

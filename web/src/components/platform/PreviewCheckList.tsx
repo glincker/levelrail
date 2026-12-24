@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
+import { buttonVariants } from '@/components/ui/button'
 import type {
   PreviewCheckStatus,
   PreviewDomainCheck,
@@ -27,9 +28,9 @@ function isStep(id: string): id is keyof typeof STEP_KEYS {
 // Plain checklist: one line per step, the reason and next action only where useful.
 export function PreviewCheckList({ check }: { check: PreviewDomainCheck }) {
   const { t } = useTranslation('previewDomain')
-  const noCredential = check.steps.some(
-    (s) => s.id === 'credential' && s.status === 'failed',
-  )
+  const failed = (id: string) =>
+    check.steps.some((s) => s.id === id && s.status === 'failed')
+  const noCredential = failed('credential')
   return (
     <div className="space-y-2">
       <h4 className="text-sm font-medium">{t('steps.title')}</h4>
@@ -56,6 +57,7 @@ export function PreviewCheckList({ check }: { check: PreviewDomainCheck }) {
         ))}
       </ul>
       {noCredential ? <ConnectProvider /> : null}
+      {failed('token') ? <ProvidersButton /> : null}
       {check.zones_seen && check.zones_seen.length > 0 ? (
         <p className="text-sm text-muted-foreground">
           {t('zonesSeen', { zones: check.zones_seen.join(', ') })}
@@ -75,18 +77,23 @@ export function PreviewCheckList({ check }: { check: PreviewDomainCheck }) {
   )
 }
 
+function ProvidersButton() {
+  const { t } = useTranslation('previewDomain')
+  return (
+    <Link to="/settings/platform/dns-providers" className={buttonVariants()}>
+      {t('noCredential.action')}
+    </Link>
+  )
+}
+
 // Links to where Cloudflare and Route53 are connected today, no token form here.
 export function ConnectProvider() {
   const { t } = useTranslation('previewDomain')
   return (
-    <div className="space-y-0.5">
+    <div className="space-y-1">
       <p className="text-sm font-medium">{t('noCredential.title')}</p>
-      <p className="text-sm text-muted-foreground">
-        {t('noCredential.body')}{' '}
-        <Link to="/settings/platform/dns-providers" className="underline">
-          {t('noCredential.action')}
-        </Link>
-      </p>
+      <p className="text-sm text-muted-foreground">{t('noCredential.body')}</p>
+      <ProvidersButton />
     </div>
   )
 }

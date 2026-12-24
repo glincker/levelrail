@@ -58,7 +58,7 @@
     "clearAll": "すべてのフィルターをクリア",
     "showing": "{{total}} 件中 {{shown}} 件を表示",
     "emptyTitle": "これらのフィルターに一致するものはありません",
-    "emptyBody": "全 {{total}} 件はそのまま残っています。フィルターを外すか、すべてクリアしてください。",
+    "emptyBody_other": "全 {{count}} 件はそのまま残っています。フィルターを外すか、すべてクリアしてください。",
     "status": "ステータス: {{value}}",
     "search": "検索: {{value}}",
     "tag": "タグ: {{value}}",

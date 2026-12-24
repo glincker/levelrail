@@ -469,6 +469,7 @@ type Router struct {
 	certWatchdogOnce        sync.Once
 	// publicHostSource is how publicHost was found; see WithPublicHostSource.
 	publicHostSource string
+	autoHosts        autoHostState // addresses automatic hostnames were served under
 	// hstsEnabled sends Strict-Transport-Security when true. Defaults to
 	// false: this control plane's own HTTP server never terminates TLS
 	// itself (the embedded Caddy ingress does, see WithDashboardDial in
@@ -913,6 +914,7 @@ type Router struct {
 	dnsRecordManager             dnsRecordManagerFunc                                       // always set, defaulted to rt.resolveDNSRecordManager below, overridable in this package's own tests, the same "seam, not an interface" shape lookupHost already uses
 	dnsRecordStatus              dnsRecordStatusFunc                                        // always set, defaulted to defaultDNSRecordStatus below, overridable in this package's own tests so none of them perform a real DNS query
 	domainAuto                   domainAutoSeams                                            // zero value uses the real DNS provider, TLS and HTTP probes; tests replace single funcs
+	autoDNS01                    autoDNS01Cache                                             // public address and zone answers reused between reconcile passes
 	dnsZoneProviders             dnsZoneProvidersFunc                                       // nil uses rt.resolveDNSZoneProviders (dns_zones.go); tests swap in fakes
 	dnsQuerier                   dnszones.Querier                                           // nil uses a real miekg/dns querier; tests swap in a fake
 	dnsNS                        dnsNameserverState                                         // lazy delegation checker, registrar lookup and demo zones (dns_zones_delegation.go)
@@ -1162,6 +1164,8 @@ type Router struct {
 
 	// dns01ProviderCheck nil means no provider, so enabling dns01 is refused.
 	dns01ProviderCheck func(context.Context) bool
+	// dns01HostCheck nil means a connected provider covers every host.
+	dns01HostCheck func(ctx context.Context, host string) bool
 
 	// dnsCredCache holds the last scheduled DNS credential access check.
 	dnsCredCache dnsCredentialCache

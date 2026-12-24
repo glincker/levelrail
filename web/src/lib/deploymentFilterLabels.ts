@@ -30,7 +30,7 @@ export function optionLabel(key: FilterKey, value: string): string {
 }
 
 export interface Pill {
-  key: FilterKey
+  key: FilterKey | 'window'
   value: string
   text: string
 }
@@ -44,7 +44,29 @@ export function pillsFor(f: DeploymentFilters): Pill[] {
   for (const v of f.app ? [f.app] : []) out.push(pill('app', v))
   for (const v of f.branch ? [f.branch] : []) out.push(pill('branch', v))
   for (const v of f.trigger) out.push(pill('trigger', v))
+  if (f.since || f.until) out.push(windowPill(f.since, f.until))
   return out
+}
+
+const DAY_AND_DST_MS = 25 * 60 * 60 * 1000
+
+function windowPill(since?: string, until?: string): Pill {
+  const day = (ms: number) => new Date(ms).toLocaleDateString()
+  const from = since ? Date.parse(since) : undefined
+  const to = until ? Date.parse(until) : undefined
+  let parts: [key: 'date' | 'since' | 'until', fallback: string, value: string]
+  if (from !== undefined && to !== undefined) {
+    // until is exclusive, so the last included instant names the end day.
+    const range =
+      to - from <= DAY_AND_DST_MS ? day(from) : `${day(from)} - ${day(to - 1)}`
+    parts = ['date', 'Date', range]
+  } else if (from !== undefined) {
+    parts = ['since', 'Since', day(from)]
+  } else {
+    parts = ['until', 'Until', day(to ?? 0)]
+  }
+  const text = `${translateShared(`deploys:deployList.keys.${parts[0]}`, parts[1])}: ${parts[2]}`
+  return { key: 'window', value: since ?? until ?? '', text }
 }
 
 function pill(key: FilterKey, value: string): Pill {

@@ -8,9 +8,10 @@ import {
   RestoreGlassIcon,
 } from '@thesvg/ui-react'
 import { toast } from '@/components/ui/toast'
+import { setAiChatDraft } from '@/lib/aiChatSeed'
 import { parseMode } from '@/lib/paletteMode'
 import { usePaletteModeItems } from './usePaletteModes'
-import { rankItems, relatedFor } from '@/lib/paletteSearch'
+import { rankItems, relatedFor, verbOnlyInside } from '@/lib/paletteSearch'
 import { arrangeResults } from '@/lib/paletteRank'
 import { STARTER_KEYS } from '@/lib/paletteSearchIndex'
 import { groupHits } from '@/lib/paletteGroups'
@@ -30,7 +31,8 @@ import {
 } from '../components/commandPaletteData'
 import type { PaletteEntry } from '../components/paletteList'
 import type { ResourceRef } from '../lib/paletteResources'
-import { hitToItem, kindIcon } from '../components/paletteHitItems'
+import { hitToItem, kindIcon, refName } from '../components/paletteHitItems'
+import { useAttentionSummary } from '../components/shell/useAttentionSummary'
 import { buildPaletteSuggestions } from '../components/shell/paletteSuggestions'
 import { useExperimentalFeatures } from './useExperimental'
 import { usePaletteAppActions } from './usePaletteAppActions'
@@ -41,6 +43,16 @@ import { dashboardPathFor } from '../lib/viewContext'
 import { useCachedResourceItems } from '../components/resourcePaletteItems'
 import type { usePaletteSearch } from './usePaletteSearch'
 
+// Verbs whose typo match may sit above pages; stop, restart and the like stay below.
+const SAFE_LEAD_VERBS = new Set([
+  'deploy',
+  'start',
+  'logs',
+  'diagnose',
+  'add',
+  'backup',
+])
+const BROKEN_STATES = new Set(['failing', 'failed'])
 const STATIC_SEARCH_GROUPS = new Set([
   'Problems',
   'Actions',
@@ -61,6 +73,8 @@ const CREATE_KEYS = [
 export const NODE_ACTION_PREFIX = 'node-action-'
 const MAX_VALUE_SUGGESTIONS = 5
 const STARTER_FALLBACK_COUNT = 3
+// A question keeps "ask the assistant" on offer even when other rows match.
+const QUESTION = /^(?:why|how|what|when|where|can|does|is)\s+\S+\s+\S/i
 
 function bucket(items: readonly PaletteItem[]): Map<string, PaletteItem[]> {
   const byGroup = new Map<string, PaletteItem[]>()
@@ -96,13 +110,14 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
   // The starter actions and app previews need the list, read only once the palette is open.
   const apps = useAppListOptional(input.open).data
   const onCanvas = useShellMode().mode === 'canvas'
+  // Same list the header chip counts, so "nothing is failing" never contradicts it.
+  const attention = useAttentionSummary().visible
   const databases = useDatabases(input.open && onCanvas).data
   const deleteSavedSearch = useDeleteSavedSearch().mutate
 
   const mode = React.useMemo(() => parseMode(ps.text), [ps.text])
   const modeItems = usePaletteModeItems(mode, ps.setInput)
   const searching = ps.serverQuery !== ''
-  const failed = searching && ps.search.isError
   const hits = React.useMemo<SearchHit[]>(
     () =>
       searching && !ps.search.isError && !ps.stale
@@ -164,7 +179,10 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
         description: t('modes.assistant.preview'),
         primaryLabel: t('modes.assistant.open'),
       },
-      run: () => void navigate({ to: '/ai-assistant' }),
+      run: () => {
+        setAiChatDraft(term)
+        void navigate({ to: '/ai-assistant' })
+      },
     })
 
     if (step) {
@@ -177,7 +195,88 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
       return out
     }
 
+    const toItem = (h: SearchHit): PaletteItem =>
+      hitToItem(h, {
+        t,
+        navigate: looseNavigate,
+        restartApp: (name) => {
+          restartApp(name)
+          toast.add({ title: t('restarting', { name }), type: 'success' })
+        },
+        applySaved: (hit) => {
+          const row = savedRows?.find((s) => `saved:${s.id}` === hit.ref)
+          if (row) ps.applyQuery(row.query)
+        },
+      })
+    // The one hit the sentence asked for leads, so it is the selected row.
+    const intentRef = ps.interpretation?.intent_ref
+    const intentHit = intentRef
+      ? hits.find((h) => h.ref === intentRef)
+      : undefined
+    const pushIntent = () => {
+      if (!intentHit) return
+      push('intent', t('groups.Intent'), [
+        { ...toItem(intentHit), group: 'intent' },
+      ])
+    }
+
+    // "why is my site down" is a question about failures, so only the answer is listed.
+    const read = ps.interpretation
+    const asksBroken =
+      searching &&
+      read?.verb === 'diagnose' &&
+      BROKEN_STATES.has(read.state ?? '') &&
+      !read.object &&
+      !read.context &&
+      (read.object_kind ?? 'app') !== 'database' &&
+      ps.chips.length === 0
+    if (asksBroken) {
+      const found = hits.filter((h) => h.action?.id === 'app.diagnose')
+      const names = new Set(found.map((h) => refName(h.ref)))
+      const rows: PaletteItem[] = found.map((h) => ({
+        ...toItem(h),
+        group: 'intent',
+      }))
+      for (const { target } of attention) {
+        const app =
+          target.kind === 'app'
+            ? target.name
+            : target.kind === 'deploy'
+              ? target.app
+              : ''
+        if (!app || names.has(app)) continue
+        names.add(app)
+        rows.push({
+          key: `diagnose-${app}`,
+          label: t('broken.diagnose', { name: app }),
+          group: 'intent',
+          icon: kindIcon('action'),
+          run: () =>
+            void navigate({
+              to: '/apps/$name/overview',
+              params: { name: app },
+            }),
+        })
+      }
+      if (rows.length === 0) {
+        rows.push({
+          key: 'nothing-failing',
+          label: t('broken.none'),
+          subtitle: t('broken.noneHint'),
+          group: 'intent',
+          icon: kindIcon('deployment'),
+          run: () => void navigate({ to: '/deployments' }),
+        })
+      }
+      push('intent', t('groups.Intent'), rows)
+      if (isFeatureVisible('ai-chat', experimental)) {
+        push('ask', t('groups.Ask'), [askAssistant(q)])
+      }
+      return out
+    }
+
     const tok = ps.token
+    if (!tok?.key) pushIntent()
     if (tok) {
       const head = ps.text.slice(0, tok.start)
       const filters: PaletteItem[] = scopeKeyCompletions(tok.partialKey).map(
@@ -212,6 +311,7 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
         }
       }
       push('filters', t('groups.filters'), filters)
+      if (tok.key) pushIntent()
     }
 
     if (!searching) {
@@ -396,14 +496,16 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
           )
     push('nodeMatches', groupLabel('Page actions'), nodeMatches)
 
-    const createItems: PaletteItem[] = CREATE_INTENT.test(q)
-      ? CREATE_KEYS.flatMap((k) => {
-          const item = byKey.get(k)
-          return item
-            ? [{ ...item, key: `create-${item.key}`, group: 'Create' }]
-            : []
-        })
-      : []
+    // The server resolves only some create sentences (app, node, domain).
+    const createItems: PaletteItem[] =
+      !intentHit && CREATE_INTENT.test(q)
+        ? CREATE_KEYS.flatMap((k) => {
+            const item = byKey.get(k)
+            return item
+              ? [{ ...item, key: `create-${item.key}`, group: 'Create' }]
+              : []
+          })
+        : []
     const createKeys = new Set<string>(CREATE_KEYS)
     push('create', t('groups.Create'), createItems)
 
@@ -437,42 +539,38 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
     const shownHits = hits.filter(
       (h) =>
         !duplicatesNodeAction(h) &&
+        !(h.kind === 'action' && verbOnlyInside(q, h.title)) &&
         !(
           h.kind === 'setting' && pagePaths.has(h.href?.replace(PATH_QUERY, ''))
         ),
     )
 
-    const applySaved = (hit: SearchHit) => {
-      const row = savedRows?.find((s) => `saved:${s.id}` === hit.ref)
-      if (row) ps.applyQuery(row.query)
-    }
     const hitTitles = new Set(shownHits.map((h) => h.title.toLowerCase()))
     const jumps = jumpItems.filter((i) => !hitTitles.has(i.label.toLowerCase()))
-    const resources = groupHits(shownHits, expanded).map((g) => {
-      const items: PaletteItem[] = g.hits.map((h) => ({
-        ...hitToItem(h, {
-          t,
-          navigate: looseNavigate,
-          restartApp: (name) => {
-            restartApp(name)
-            toast.add({ title: t('restarting', { name }), type: 'success' })
-          },
-          applySaved,
-        }),
-        group: g.kind,
-      }))
-      if (g.total > g.hits.length) {
-        items.push({
-          key: `more-${g.kind}`,
-          label: t('showAll', { count: g.total }),
+    const grouped = shownHits.filter((h) => h.ref !== intentHit?.ref)
+    const answersVerb = (h: SearchHit) => {
+      const verb = read?.verb ?? ''
+      return SAFE_LEAD_VERBS.has(verb) && h.action?.id.split('.')[1] === verb
+    }
+    const resources: { kind: string; items: PaletteItem[]; lead?: boolean }[] =
+      groupHits(grouped, expanded).map((g) => {
+        const items: PaletteItem[] = g.hits.map((h) => ({
+          ...toItem(h),
           group: g.kind,
-          icon: kindIcon(g.kind),
-          keepOpen: true,
-          run: () => expand(g.kind),
-        })
-      }
-      return { kind: g.kind, items }
-    })
+        }))
+        if (g.total > g.hits.length) {
+          items.push({
+            key: `more-${g.kind}`,
+            label: t('showAll', { count: g.total }),
+            group: g.kind,
+            icon: kindIcon(g.kind),
+            keepOpen: true,
+            run: () => expand(g.kind),
+          })
+        }
+        const lead = g.kind === 'action' && g.hits.some(answersVerb)
+        return { kind: g.kind, items, lead }
+      })
     if (jumps.length > 0) resources.unshift({ kind: 'app', items: jumps })
 
     const serverTemplates = new Set(
@@ -500,9 +598,46 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
       push(`s${at}-${s.id}`, sectionLabel(s.id), s.items),
     )
 
-    if (out.length === 0 && ps.chips.length === 0 && q !== '') {
+    const alternatives =
+      !ps.search.isError && !ps.stale
+        ? (ps.search.data?.alternatives ?? [])
+        : []
+    const nothing = out.length === 0
+    push(
+      'alternatives',
+      t('groups.Alternatives'),
+      alternatives.map((a): PaletteItem => {
+        const base = {
+          key: `alternative-${a.type}-${a.query}`,
+          group: 'ask',
+        }
+        if (a.type === 'logs') {
+          return {
+            ...base,
+            label: t('fallback.logs', { term: a.query }),
+            icon: kindIcon('deployment'),
+            run: () =>
+              looseNavigate({ to: '/log-search', search: { q: a.query } }),
+          }
+        }
+        return {
+          ...base,
+          label: t(
+            a.type === 'closest'
+              ? 'fallback.didYouMean'
+              : 'fallback.fewerWords',
+            { term: a.query },
+          ),
+          icon: <FunnelGlassIcon size="1.4em" />,
+          keepOpen: true,
+          run: () => ps.applyQuery(a.query),
+        }
+      }),
+    )
+    const assistant = isFeatureVisible('ai-chat', experimental)
+
+    if ((nothing || alternatives.length > 0) && q !== '') {
       push('ask', t('groups.Ask'), [
-        askAssistant(q),
         {
           key: 'fallback-search-docs',
           label: t('fallback.docs', { term: q }),
@@ -518,7 +653,10 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
           icon: kindIcon('setting'),
           run: () => void navigate({ to: '/settings' }),
         },
+        ...(assistant ? [askAssistant(q)] : []),
       ])
+    } else if (assistant && ps.chips.length === 0 && QUESTION.test(q)) {
+      push('ask', t('groups.Ask'), [askAssistant(q)])
     }
     return out
   }, [
@@ -532,7 +670,6 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
     t,
     ps,
     searching,
-    failed,
     baseItems,
     currentApp,
     recentKeys,
@@ -544,6 +681,7 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
     experimental,
     navigate,
     hits,
+    attention,
     expanded,
     expand,
     looseNavigate,

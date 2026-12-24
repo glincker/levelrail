@@ -1,4 +1,5 @@
 {
+  "dnsElsewhere": "El DNS de {{zone}} está en {{provider}}, en una cuenta no conectada aquí.",
   "readOnlyNotice": "Tienes acceso de solo lectura. Pide a un administrador acceso de despliegue para cambiar estos ajustes.",
   "authGate": {
     "badgeOn": "Puerta de autenticación activada",
@@ -330,7 +331,6 @@
       "open": "Abrir {{domain}} en una pestaña nueva",
       "dnsRecord": "Mostrar registro DNS",
       "diagnose": "Diagnosticar",
-      "hideDiagnose": "Ocultar diagnóstico",
       "copy": "Copiar dominio",
       "copied": "Dominio copiado",
       "recheck": "Volver a comprobar el DNS",
@@ -707,7 +707,9 @@
     "recordValue": "Valor",
     "orInstead": "o en su lugar",
     "recordsNone": "Define una dirección pública para ver el registro que debes crear.",
-    "dnsStatus": "Estado del DNS"
+    "dnsStatus": "Estado del DNS",
+    "unset": "La dirección pública de este servidor no está definida.",
+    "unsetLink": "Definir dirección del servidor"
   },
   "enforcement": {
     "savedNotEnforced": "Guardado, sin aplicar",
@@ -1686,6 +1688,34 @@
       "off": "HTTPS desactivado",
       "failed": "HTTPS con error"
     },
-    "httpsSettings": "Ajustes de HTTPS"
+    "httpsSettings": "Ajustes de HTTPS",
+    "urlOffer": "Úsalo también como URL del panel para que las passkeys y los enlaces lo sigan.",
+    "urlSkip": "Ahora no",
+    "urlUse": "Usar como URL del panel",
+    "urlSaved": "URL del panel guardada."
+  },
+  "fixAll": {
+    "button_one": "Reparar {{count}} dominio roto",
+    "button_other": "Reparar {{count}} dominios rotos",
+    "title": "Reparar dominios rotos",
+    "group": {
+      "create": "Registros nuevos",
+      "replace": "Sustituciones"
+    },
+    "old": "Anterior:",
+    "new": "Nuevo:",
+    "connector": "Sustituye el conector del túnel.",
+    "exists": "El registro ya es correcto.",
+    "none": "No se puede reparar aquí.",
+    "planning": "Comprobando...",
+    "cancelled": "Cancelado",
+    "result": {
+      "running": "Escribiendo...",
+      "done": "Hecho",
+      "changed": "Cambió y no se escribió. Vuelve a abrir para revisar."
+    },
+    "summary": "{{done}} hechos, {{failed}} fallidos",
+    "confirm_one": "Escribir {{count}} registro",
+    "confirm_other": "Escribir {{count}} registros"
   }
 }

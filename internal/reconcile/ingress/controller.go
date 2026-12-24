@@ -24,6 +24,7 @@ import (
 	"github.com/glincker/levelrail/internal/dnszones"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/dockerguard"
+	"github.com/glincker/levelrail/internal/domainreach"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/loadbalancer"
 	"github.com/glincker/levelrail/internal/meshpath"
@@ -313,6 +314,13 @@ type Controller struct {
 	// means no wildcard domain ever gets Cloudflare DNS-01, unchanged
 	// from this controller's behavior before this field existed.
 	dnsTokens CloudflareDNSTokenResolver
+	// hubDNSToken is read every pass, only when no other DNS-01 provider is enabled; nil means off.
+	hubDNSToken func(context.Context) (string, error)
+	// behindNAT and dnsZone let detection pick DNS-01; see WithAutoDNS01.
+	behindNAT func(context.Context) bool
+	dnsZone   func(ctx context.Context, provider, host string) domainreach.Zone
+	// delegationLimits is read on use; nil means the built-in limits.
+	delegationLimits func(context.Context) DelegationLimits
 	// dns01AllHosts is read every pass so the stored setting applies without a restart; nil means off.
 	dns01AllHosts func(context.Context) bool
 	// stableSleepRoutes is read every pass; nil means off.
@@ -335,14 +343,12 @@ type Controller struct {
 	// fresh every Reconcile pass whenever store.Route53DNSSettings.
 	// Enabled is true, the same shape dnsTokens has for Cloudflare's own
 	// credential. Nil (the default) means no wildcard domain ever gets
-	// Route53 DNS-01. If both Cloudflare and Route53 are enabled at
-	// once, resolveDNSProvider prefers Cloudflare: exactly one DNS-01
-	// provider is active per reconcile pass, there is no per-domain
-	// provider selection yet.
+	// Route53 DNS-01. With several providers enabled, each host uses the
+	// one that holds its zone; see dnsProviderPicker.
 	route53Creds Route53DNSCredentialResolver
 
 	// gcdKeys, if set via WithGoogleCloudDNSKey, enables Cloud DNS DNS-01.
-	// It ranks after Cloudflare and Route53 in resolveDNSProvider.
+	// It ranks after Cloudflare and Route53 in resolveDNSProviders.
 	gcdKeys GoogleCloudDNSKeyResolver
 
 	// dnsTokens, if set via WithDNSTokens, enables DigitalOcean, Hetzner and Azure DNS-01 after Cloud DNS.
@@ -375,6 +381,10 @@ type Controller struct {
 	// unchanged from this controller's behavior before this feature
 	// existed.
 	publicHost string
+	// publicHosts reads the live address each pass; nil keeps publicHost. See WithLivePublicHost.
+	publicHosts func(context.Context) (live string, previous []string)
+	// previousHosts are earlier addresses whose automatic hostnames stay routed.
+	previousHosts []string
 
 	lbSource      LoadBalancerSource // nil disables load balancing
 	sleepSource   SleepSource        // nil disables wake routes for sleeping apps
@@ -627,6 +637,13 @@ func WithCloudflareDNSTokens(resolver CloudflareDNSTokenResolver) Option {
 	return func(c *Controller) { c.dnsTokens = resolver }
 }
 
+// WithHubDNSToken supplies the connected Cloudflare account's token when it may edit DNS, or "".
+// It is used only while no other provider is enabled, and only for zones WithAutoDNS01's zone
+// lookup says the account manages.
+func WithHubDNSToken(fn func(context.Context) (string, error)) Option {
+	return func(c *Controller) { c.hubDNSToken = fn }
+}
+
 // WithDNS01AllHosts supplies the live DNS-01-for-every-host switch, resolved on each pass.
 func WithDNS01AllHosts(fn func(context.Context) bool) Option {
 	return func(c *Controller) { c.dns01AllHosts = fn }
@@ -653,7 +670,7 @@ func WithPreviewWildcard(fn func(context.Context) PreviewWildcardState) Option {
 
 // previewWildcardFor returns the wildcard subject to request, or an empty one after
 // recording why none is requested. It never falls back silently.
-func (c *Controller) previewWildcardFor(ctx context.Context, hasDNS bool) ingress.PreviewWildcard {
+func (c *Controller) previewWildcardFor(ctx context.Context, dnsGap func(host string) string) ingress.PreviewWildcard {
 	if c.previewWildcard == nil {
 		return ingress.PreviewWildcard{}
 	}
@@ -666,9 +683,9 @@ func (c *Controller) previewWildcardFor(ctx context.Context, hasDNS bool) ingres
 	case !st.Confirmed:
 		c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
 			"the wildcard DNS record for the preview domain is not confirmed, so previews keep per-host certificates")
-	case !hasDNS:
+	case dnsGap(host) != "":
 		c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
-			"DNS provider credential missing: the preview wildcard certificate needs DNS-01, so previews keep per-host certificates")
+			dnsGap(host)+": the preview wildcard certificate needs DNS-01, so previews keep per-host certificates")
 	default:
 		return ingress.PreviewWildcard{Domain: st.Domain, Keep: st.Keep, Hosts: st.Hosts}
 	}
@@ -697,20 +714,39 @@ func (c *Controller) noteMissingDNS01(ctx context.Context, claimed map[string]st
 	}
 }
 
+// noteUnmanagedDNS01 records, per domain that wants DNS-01, that the hub account cannot provide it.
+func (c *Controller) noteUnmanagedDNS01(ctx context.Context, claimed map[string]string, acmeOn bool, allowed func(string) bool) {
+	if !acmeOn {
+		return
+	}
+	allHosts, perHost, suffixes := c.dns01AllHostsOn(ctx), c.perHostDNS01(ctx, claimed), c.internalSuffixesNow(ctx)
+	for host := range claimed {
+		wanted := allHosts || ingress.IsWildcardDomain(host) || slices.Contains(perHost, host)
+		if wanted && ingress.ACMEIssuable(host, suffixes...) && !allowed(host) {
+			c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
+				"the connected Cloudflare account does not manage this domain's zone, so HTTP-01 is used; connect the DNS provider that does")
+		}
+	}
+}
+
 // WithLANDomain supplies the live ingress.lan_domain value, resolved on each pass.
 func WithLANDomain(fn func(context.Context) string) Option {
 	return func(c *Controller) { c.lanDomain = fn }
 }
 
 // lanDomainFor returns the LAN domain, recording why no wildcard is requested when DNS-01 is not possible.
-func (c *Controller) lanDomainFor(ctx context.Context, hasDNS bool) string {
+func (c *Controller) lanDomainFor(ctx context.Context, dnsGap func(host string) string) string {
 	if c.lanDomain == nil {
 		return ""
 	}
 	domain := c.lanDomain(ctx)
-	if domain != "" && !hasDNS {
+	if domain == "" {
+		return ""
+	}
+	if gap := dnsGap("*." + domain); gap != "" {
 		c.issues.note("*."+domain, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
-			"DNS provider credential missing: names under the LAN domain need DNS-01 for a trusted certificate")
+			gap+": names under the LAN domain need DNS-01 for a trusted certificate")
+		return ""
 	}
 	return domain
 }
@@ -751,7 +787,15 @@ func (c *Controller) dns01AllHostsOn(ctx context.Context) bool {
 // DNSProviderConnected reports whether a DNS-01 provider is enabled with usable credentials,
 // the same check a reconcile pass makes, so the API can refuse a setting the build would reject.
 func DNSProviderConnected(ctx context.Context, svcStore ServiceStore, opts ...Option) bool {
-	return New(svcStore, nil, nil, opts...).resolveDNSProvider(ctx) != nil
+	list, _ := New(svcStore, nil, nil, opts...).resolveDNSProviders(ctx)
+	return len(list) > 0
+}
+
+// DNS01Covers reports whether a reconcile pass could order host's certificate over DNS-01.
+func DNS01Covers(ctx context.Context, svcStore ServiceStore, host string, opts ...Option) bool {
+	c := New(svcStore, nil, nil, opts...)
+	list, fromHub := c.resolveDNSProviders(ctx)
+	return len(list) > 0 && (!fromHub || c.hubManages(ctx, host))
 }
 
 // WithRoute53DNSCredentials enables Route53 DNS-01 for wildcard domains
@@ -818,6 +862,111 @@ func WithPublicHost(host string) Option {
 	return func(c *Controller) { c.publicHost = host }
 }
 
+// WithLivePublicHost reads the server address at the start of every pass. An empty live
+// answer keeps the last one; hostnames built from previous stay routed beside the live ones.
+func WithLivePublicHost(fn func(context.Context) (live string, previous []string)) Option {
+	return func(c *Controller) { c.publicHosts = fn }
+}
+
+func (c *Controller) refreshPublicHost(ctx context.Context) {
+	if c.publicHosts == nil {
+		return
+	}
+	if live, previous := c.publicHosts(ctx); live != "" {
+		c.publicHost, c.previousHosts = live, previous
+	}
+}
+
+func withAutoHost(live string, previous []string) []string {
+	if live == "" {
+		return previous
+	}
+	return append([]string{live}, previous...)
+}
+
+// autoHostnames derives the automatic hostnames of one pass.
+type autoHostnames struct {
+	live     ingress.FallbackResolver
+	previous []ingress.FallbackResolver
+	// configured maps every host someone chose to its owner; an automatic name never takes one.
+	configured map[string]string
+}
+
+func (c *Controller) loadAutoHostnames(ctx context.Context, services []store.DesiredService, sites []store.StaticSite, envSets map[string]map[string][]string) autoHostnames {
+	a := autoHostnames{live: ingress.LoadFallbackResolver(ctx, c.store, c.publicHost), configured: map[string]string{}}
+	for _, h := range c.previousHosts {
+		a.previous = append(a.previous, ingress.LoadFallbackResolver(ctx, c.store, h))
+	}
+	add := func(owner string, hosts ...string) {
+		for _, h := range hosts {
+			if h = strings.ToLower(h); a.configured[h] == "" {
+				a.configured[h] = owner
+			}
+		}
+	}
+	for _, svc := range services {
+		add(svc.Name, routedDomains(svc, envSets)...)
+	}
+	for _, site := range sites {
+		add(site.Name, site.Domains...)
+	}
+	// A failed read here also fails standaloneRoutes, so the pass applies nothing.
+	if src, ok := c.store.(StandaloneDomainStore); ok {
+		if rows, err := src.ListStandaloneDomains(ctx); err == nil {
+			for _, d := range rows {
+				add(standaloneRouteOwner, d.Domain)
+			}
+		}
+	}
+	return a
+}
+
+// configuredElsewhere reports that someone chose host for anything but name.
+func (a autoHostnames) configuredElsewhere(name, host string) bool {
+	owner := a.configured[host]
+	return owner != "" && owner != name
+}
+
+// hosts is name's live automatic hostname, "" when it has none, and its earlier ones no other owner uses.
+func (a autoHostnames) hosts(name string, claimed map[string]string) (live string, previous []string) {
+	if live, _ = a.live.Domain(name); a.configuredElsewhere(name, live) {
+		live = ""
+	}
+	for _, r := range a.previous {
+		h, ok := r.Domain(name)
+		if !ok || h == live || a.configuredElsewhere(name, h) || slices.Contains(previous, h) {
+			continue
+		}
+		if owner, taken := claimed[h]; taken && owner != name {
+			continue
+		}
+		previous = append(previous, h)
+	}
+	return live, previous
+}
+
+// capped lists the automatic hostnames a spend cap covers: earlier ones too, or an old URL would
+// dodge it, but never a host the platform serves.
+func (a autoHostnames) capped(name string, claimed map[string]string) []string {
+	live, previous := a.hosts(name, claimed)
+	return slices.DeleteFunc(withAutoHost(live, previous), func(h string) bool {
+		owner, taken := claimed[h]
+		return taken && owner != name
+	})
+}
+
+// routable is hosts without the names a required preview password does not cover yet.
+func (a autoHostnames) routable(name string, claimed map[string]string, needsGate bool, auth map[string]store.DomainBasicAuth) (live string, previous []string) {
+	live, previous = a.hosts(name, claimed)
+	if !needsGate {
+		return live, previous
+	}
+	if _, gated := auth[live]; !gated {
+		live = ""
+	}
+	return live, gatedHostsOnly(previous, auth)
+}
+
 // WithLogger overrides the logger used for per-service skip decisions.
 // Defaults to slog.Default().
 func WithLogger(logger *slog.Logger) Option {
@@ -863,6 +1012,7 @@ func (c *Controller) Name() string { return "ingress" }
 // service and every static site (store.StaticSite, the
 // container-free bypass, migrations/0015_static_sites.sql), builds one.
 func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
+	c.refreshPublicHost(ctx)
 	pass := ingress.BeginPass()
 	holdPass := c.beginDeployHoldPass()
 	c.issues.reset()
@@ -981,10 +1131,12 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	}
 	canaries := c.activeCanaries(ctx, services)
 	envDomainSets := c.environmentDomainSets(ctx)
-	fallbackResolver := ingress.LoadFallbackResolver(ctx, c.store, c.publicHost)
+	autoHosts := c.loadAutoHostnames(ctx, services, staticSites, envDomainSets)
 	lazyFallback := c.lazyFallbackCerts(ctx)
 	var lazyCertHosts []string
-	maintenanceSettings, err = c.applySpendCaps(ctx, services, envDomainSets, settings.FallbackDomainsDisabled, fallbackResolver, now, maintenanceByDomain, maintenanceSettings, wafByDomain)
+	maintenanceSettings, err = c.applySpendCaps(ctx, services, envDomainSets, settings.FallbackDomainsDisabled, func(name string) []string {
+		return autoHosts.capped(name, claimedHosts)
+	}, now, maintenanceByDomain, maintenanceSettings, wafByDomain)
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: apply spend caps: %w", err)
 	}
@@ -992,7 +1144,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		if settings.FallbackDomainsDisabled {
 			return "", false
 		}
-		return fallbackResolver.Domain(name)
+		live, _ := autoHosts.hosts(name, claimedHosts)
+		return live, live != ""
 	})
 	c.basicAuthHashes.retain(authByDomain)
 	derived, primaryHosts := splitDerivedServices(services, envDomainSets)
@@ -1020,6 +1173,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		}
 		hosts := configuredHosts
 		fallbackHost := ""
+		var previousFallbacks []string
 		if len(hosts) == 0 {
 			// No operator-configured domain: fall back to a zero-config
 			// sslip.io URL when this control plane's own APP_PUBLIC_HOST
@@ -1033,15 +1187,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			if settings.FallbackDomainsDisabled || !ingress.ServesHTTP(svc) {
 				continue
 			}
-			fallback, ok := fallbackResolver.Domain(svc.Name)
-			if !ok {
+			fallbackHost, previousFallbacks = autoHosts.routable(svc.Name, claimedHosts, gateRequired.covers(svc.Name), authByDomain)
+			if hosts = withAutoHost(fallbackHost, previousFallbacks); len(hosts) == 0 {
 				continue
 			}
-			if _, gated := authByDomain[fallback]; !gated && gateRequired.covers(svc.Name) {
-				continue
-			}
-			hosts = []string{fallback}
-			fallbackHost = fallback
 		}
 		if owner, host, dup := firstDuplicateHost(svc.Name, hosts, claimedHosts); dup {
 			// store.SaveDesiredService now rejects a save
@@ -1069,6 +1218,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		if fallbackHost != "" && lazyFallback {
 			lazyCertHosts = append(lazyCertHosts, fallbackHost)
 		}
+		// An earlier name keeps its stored certificate but never orders one unasked.
+		lazyCertHosts = append(lazyCertHosts, previousFallbacks...)
 
 		// A domain in maintenance mode is routed unconditionally, with
 		// no dependency on dialForService: "intentionally unavailable
@@ -1308,8 +1459,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			continue
 		}
 		deployHost := ""
+		var previousDeployHosts []string
 		if !settings.FallbackDomainsDisabled {
-			deployHost, _ = fallbackResolver.Domain(site.Name)
+			deployHost, previousDeployHosts = autoHosts.hosts(site.Name, claimedHosts)
 		}
 		if len(site.Domains) > 0 && gateRequired.covers(site.Name) {
 			if site.Domains = gatedHostsOnly(site.Domains, authByDomain); len(site.Domains) == 0 {
@@ -1322,14 +1474,11 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			if settings.FallbackDomainsDisabled {
 				continue
 			}
-			fallback, ok := fallbackResolver.Domain(site.Name)
-			if !ok {
+			live, previous := autoHosts.routable(site.Name, claimedHosts, siteGates[site.Name] == nil && gateRequired.covers(site.Name), authByDomain)
+			if site.Domains = withAutoHost(live, previous); len(site.Domains) == 0 {
 				continue
 			}
-			if _, gated := authByDomain[fallback]; !gated && siteGates[site.Name] == nil && gateRequired.covers(site.Name) {
-				continue
-			}
-			site.Domains = []string{fallback}
+			lazyCertHosts = append(lazyCertHosts, previous...)
 		}
 		if owner, host, dup := firstDuplicateHost(site.Name, site.Domains, claimedHosts); dup {
 			// Mirrors the container-service guard above: store.SaveStaticSite
@@ -1359,6 +1508,13 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		deployAuth, deployOK := c.deployGate(ctx, site, authByDomain, siteGate)
 		if deployOK {
 			staticRoutes = append(staticRoutes, c.staticDeployRoutes(ctx, site, deployHost, deployAuth, claimedHosts)...)
+			for _, h := range previousDeployHosts {
+				old := c.staticDeployRoutes(ctx, site, h, deployAuth, claimedHosts)
+				staticRoutes = append(staticRoutes, old...)
+				for _, r := range old {
+					lazyCertHosts = append(lazyCertHosts, r.Hosts...)
+				}
+			}
 		}
 	}
 
@@ -1441,9 +1597,25 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list app streams: %w", err)
 	}
 
-	dnsProvider := c.resolveDNSProvider(ctx)
-	if dnsProvider == nil {
-		c.noteMissingDNS01(ctx, claimedHosts, !settings.TLSTerminatedUpstream && settings.EffectiveACMEEnabled())
+	dnsProviders, fromHub := c.resolveDNSProviders(ctx)
+	dnsProvider, dnsProviderFor := c.dnsProviderPicker(ctx, dnsProviders)
+	acmeOn := !settings.TLSTerminatedUpstream && settings.EffectiveACMEEnabled()
+	// dnsGap says why a host cannot use DNS-01 this pass, or "" when it can.
+	dnsGap := func(string) string { return "" }
+	var dnsAllowed func(string) bool
+	switch {
+	case dnsProvider == nil:
+		dnsGap = func(string) string { return "DNS provider credential missing" }
+		c.noteMissingDNS01(ctx, claimedHosts, acmeOn)
+	case fromHub:
+		dnsAllowed = func(host string) bool { return c.hubManages(ctx, host) }
+		dnsGap = func(host string) string {
+			if dnsAllowed(host) {
+				return ""
+			}
+			return "the connected Cloudflare account does not manage this zone"
+		}
+		c.noteUnmanagedDNS01(ctx, claimedHosts, acmeOn, dnsAllowed)
 	}
 	for host, why := range standalonePlan.unrouted {
 		if !c.issues.has(host, store.DomainConditionDropped) {
@@ -1478,10 +1650,11 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		ACMEEmail:            settings.ACMEEmail,
 		ACMEDirectoryURL:     settings.ACMEDirectoryURL,
 		DNSProvider:          dnsProvider,
+		DNSProviderFor:       dnsProviderFor,
 		DNS01AllHosts:        c.dns01AllHostsOn(ctx),
-		PreviewWildcard:      c.previewWildcardFor(ctx, dnsProvider != nil),
-		DNS01Hosts:           c.perHostDNS01(ctx, claimedHosts),
-		LANDomain:            c.lanDomainFor(ctx, dnsProvider != nil),
+		DNS01Allowed:         dnsAllowed,
+		PreviewWildcard:      c.previewWildcardFor(ctx, dnsGap),
+		LANDomain:            c.lanDomainFor(ctx, dnsGap),
 		TLSCertificates:      tlsCertOverrides,
 		RequestStats:         c.requestStats,
 		HostApps:             appHostOwners(claimedHosts),
@@ -1490,10 +1663,16 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		Streams:              streamRoutes,
 	}
 	routesOpts.InternalTLSHosts = append(c.upstreamTLSHosts(ctx, settings.PrimaryDomain), c.publishedTunnelHosts(ctx, services)...)
-	routesOpts.InternalTLSHosts = c.applyReach(ctx, claimedHosts, routesOpts.InternalTLSHosts)
-	routesOpts.InternalSuffixes = c.internalSuffixesNow(ctx)
 	libSettings := c.tlsLibrarySettingsNow(ctx)
 	routesOpts.TLSLibrary = c.tlsLibraryCerts(ctx, libSettings)
+	auto := c.newAutoDNS01(ctx, settings, dnsProvider, ownCertHosts(tlsCertOverrides, routesOpts.TLSLibrary))
+	if auto != nil {
+		auto.pick = dnsProviderFor
+	}
+	routesOpts.InternalTLSHosts = c.applyReach(ctx, claimedHosts, routesOpts.InternalTLSHosts, auto)
+	// After applyReach, so a DNS-01 it just detected applies to this pass.
+	routesOpts.DNS01Hosts = c.orderableDNS01(ctx, c.perHostDNS01(ctx, claimedHosts), auto)
+	routesOpts.InternalSuffixes = c.internalSuffixesNow(ctx)
 	routesOpts.TLSLibrarySkipACME, routesOpts.TLSLibraryOCSPStapling = libSettings.SkipACME, libSettings.OCSPStapling
 	cfg, err := ingress.BuildRoutesConfig(routesOpts)
 	if err != nil {
@@ -1618,26 +1797,81 @@ func firstDuplicateHost(name string, domains []string, claimed map[string]string
 	return "", "", false
 }
 
-// resolveDNSProvider returns the ACME DNS-01 provider wildcard domains
-// should use this reconcile pass, or nil if no provider is both
-// configured and enabled. Cloudflare takes precedence when both are
-// enabled at once: see route53Creds's own doc comment.
-func (c *Controller) resolveDNSProvider(ctx context.Context) ingress.DNS01Provider {
-	if p := c.resolveCloudflareDNSProvider(ctx); p != nil {
-		return p
+// resolveDNSProviders returns every DNS-01 provider that is enabled with usable
+// credentials, in precedence order: Cloudflare, Route53, Google Cloud, then the
+// token providers. The first one serves hosts whose zone is not known. The Cloudflare
+// hub token is the last choice, and fromHub reports that it was used.
+func (c *Controller) resolveDNSProviders(ctx context.Context) (list []ingress.DNS01Provider, fromHub bool) {
+	for _, resolve := range []func(context.Context) ingress.DNS01Provider{
+		c.resolveCloudflareDNSProvider, c.resolveRoute53DNSProvider, c.resolveGoogleCloudDNSProvider,
+	} {
+		// Without a zone lookup only the first can be used, so no other credential is read.
+		if len(list) > 0 && c.dnsZone == nil {
+			return list, false
+		}
+		if p := resolve(ctx); p != nil {
+			list = append(list, p)
+		}
 	}
-	if p := c.resolveRoute53DNSProvider(ctx); p != nil {
-		return p
+	if len(list) == 0 || c.dnsZone != nil {
+		list = append(list, c.resolveTokenDNSProviders(ctx)...)
 	}
-	if p := c.resolveGoogleCloudDNSProvider(ctx); p != nil {
-		return p
+	if len(list) > 0 || c.hubDNSToken == nil || c.otherDNSProviderEnabled(ctx) {
+		return list, false
 	}
-	return c.resolveTokenDNSProvider(ctx)
+	if p := c.resolveHubDNSProvider(ctx); p != nil {
+		return []ingress.DNS01Provider{p}, true
+	}
+	return nil, false
 }
 
-// resolveTokenDNSProvider returns the first enabled token provider; a bad
+// otherDNSProviderEnabled is true when a provider was enabled on purpose, readable or not, so a
+// broken credential never moves its hosts to the hub account. An unreadable setting counts too.
+func (c *Controller) otherDNSProviderEnabled(ctx context.Context) bool {
+	if s, err := c.store.GetCloudflareDNSSettings(ctx); err != nil || s.Enabled {
+		return true
+	}
+	if s, err := c.store.GetRoute53DNSSettings(ctx); err != nil || s.Enabled {
+		return true
+	}
+	if s, err := c.store.GetGoogleCloudDNSSettings(ctx); err != nil || s.Enabled {
+		return true
+	}
+	flags, ok := c.store.(interface {
+		GetDNSTokenProviderEnabled(ctx context.Context, provider string) (bool, error)
+	})
+	return ok && slices.ContainsFunc(dnszones.TokenProviders, func(name string) bool {
+		enabled, err := flags.GetDNSTokenProviderEnabled(ctx, name)
+		return err != nil || enabled
+	})
+}
+
+// hubManages reports that the connected Cloudflare account serves host's zone; unknown counts as no.
+func (c *Controller) hubManages(ctx context.Context, host string) bool {
+	return c.dnsZone != nil &&
+		c.dnsZone(ctx, dnszones.ProviderCloudflare, strings.TrimPrefix(strings.ToLower(host), "*.")) == domainreach.ZoneManaged
+}
+
+// resolveHubDNSProvider fails to nil like the others, so a hub problem never blocks the pass.
+func (c *Controller) resolveHubDNSProvider(ctx context.Context) ingress.DNS01Provider {
+	if c.hubDNSToken == nil {
+		return nil
+	}
+	token, err := c.hubDNSToken(ctx)
+	if err != nil {
+		// The cause stays out of the log because it comes from the credential path.
+		c.logger.WarnContext(ctx, "ingress: read cloudflare hub token failed, it is not used for DNS-01 this pass")
+		return nil
+	}
+	if token == "" {
+		return nil
+	}
+	return ingress.CloudflareDNSProvider{Name: dnszones.ProviderCloudflare, APIToken: token}
+}
+
+// resolveTokenDNSProviders returns the enabled token providers; a bad
 // credential must not block the whole reconcile, same as the others.
-func (c *Controller) resolveTokenDNSProvider(ctx context.Context) ingress.DNS01Provider {
+func (c *Controller) resolveTokenDNSProviders(ctx context.Context) (list []ingress.DNS01Provider) {
 	flags, ok := c.store.(interface {
 		GetDNSTokenProviderEnabled(ctx context.Context, provider string) (bool, error)
 	})
@@ -1657,9 +1891,9 @@ func (c *Controller) resolveTokenDNSProvider(ctx context.Context) ingress.DNS01P
 		if err != nil || cred == "" {
 			continue
 		}
-		return ingress.TokenDNSProvider{Name: name, Credential: cred}
+		list = append(list, ingress.TokenDNSProvider{Name: name, Credential: cred})
 	}
-	return nil
+	return list
 }
 
 // resolveGoogleCloudDNSProvider follows the same fail-to-nil rule as the

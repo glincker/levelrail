@@ -76,6 +76,8 @@ type Input struct {
 	Now             time.Time
 	// InternalSuffixes is the live ingress.internal_suffixes list.
 	InternalSuffixes []string
+	// DNS01 means the challenge is solved in DNS, so port 80 is not checked.
+	DNS01 bool
 }
 
 // Evaluate turns the inputs into a verdict. It performs no network calls.
@@ -86,6 +88,13 @@ func Evaluate(in Input) Result {
 	}
 	res.Items = append(res.Items, issuableItem(in), upstreamItem(in))
 	res.Items = append(res.Items, reportItems(in.Report)...)
+	if in.DNS01 {
+		for i := range res.Items {
+			if res.Items[i].Code == CodePorts {
+				res.Items[i] = Item{Code: CodePorts, State: StateSkip, Detail: "This domain uses DNS-01, so port 80 is not needed."}
+			}
+		}
+	}
 	res.Items = append(res.Items, emailItem(res.Email))
 	rate, next := rateItem(in)
 	res.Items = append(res.Items, rate)

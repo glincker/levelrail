@@ -18,6 +18,14 @@ type PreviewDomainStatus struct {
 	PrivateTarget  bool     `json:"private_target"`
 	PrivateIPMode  string   `json:"private_ip_mode,omitempty"`
 	NextActions    []string `json:"next_actions"`
+	// NextSteps pairs each next action with a stable id.
+	NextSteps []PreviewNextStep `json:"next_steps,omitempty"`
+}
+
+// PreviewNextStep is one next action and its stable id.
+type PreviewNextStep struct {
+	ID     string `json:"id"`
+	Action string `json:"action"`
 }
 
 // PreviewDomainSetup is the response of the setup call.

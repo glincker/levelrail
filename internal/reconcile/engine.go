@@ -437,7 +437,7 @@ func (e *Engine) runOne(ctx context.Context, c Controller, keyed bool) Result {
 	changed, stored := true, true
 	if e.store != nil && len(result.Conditions) > 0 {
 		now := e.now()
-		sig, due := e.persisted.due(c.Name(), result.Conditions, now, e.fullResync)
+		sig, gen, due := e.persisted.due(c.Name(), result.Conditions, now, e.fullResync)
 		changed = due
 		if due {
 			// A reconcile cut at its time limit leaves ctx dead; its failure must still be stored.
@@ -451,7 +451,7 @@ func (e *Engine) runOne(ctx context.Context, c Controller, keyed bool) Result {
 					slog.String("error", serr.Error()),
 				)
 			} else {
-				e.persisted.record(c.Name(), sig, now)
+				e.persisted.record(c.Name(), sig, gen, now)
 			}
 		}
 	}

@@ -6,6 +6,7 @@
   "filtersLabel": "搜索筛选",
   "removeChip": "移除筛选 {{chip}}",
   "groups": {
+    "Alternatives": "换个方式试试",
     "Suggested": "建议",
     "Recent": "最近",
     "Domain actions": "域名操作",
@@ -35,7 +36,13 @@
     "Page actions": "Page actions",
     "Jump": "Jump to",
     "Problems": "需要处理",
-    "Best": "页面和设置"
+    "Best": "页面和设置",
+    "Intent": "最佳匹配"
+  },
+  "broken": {
+    "diagnose": "诊断 {{name}}",
+    "none": "没有任何故障",
+    "noneHint": "打开部署列表查看最近的发布。"
   },
   "kind": {
     "app": "应用",
@@ -436,6 +443,9 @@
     "area": "设置 › {{area}}"
   },
   "fallback": {
+    "didYouMean": "您是不是要找“{{term}}”？",
+    "fewerWords": "搜索“{{term}}”",
+    "logs": "在日志中搜索“{{term}}”",
     "docs": "在文档中搜索“{{term}}”",
     "settings": "浏览所有设置"
   },
@@ -486,6 +496,24 @@
       "users": "用户",
       "updates": "更新",
       "general": "通用"
+    }
+  },
+  "interpretation": {
+    "page": "当前页面：{{name}}",
+    "removePage": "不使用当前页面的 {{name}}",
+    "label": "理解为",
+    "remove": "移除{{type}} {{value}}",
+    "part": {
+      "verb": "操作",
+      "kind": "类别",
+      "state": "状态",
+      "time": "时间",
+      "domain": "域名",
+      "app": "应用",
+      "env": "环境",
+      "tag": "标签",
+      "node": "节点",
+      "text": "关键词"
     }
   }
 }

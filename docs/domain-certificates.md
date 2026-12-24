@@ -196,7 +196,9 @@ Namecheap is a token-style DNS provider next to GoDaddy. Store the credential as
 
 Wildcard domains like `*.example.com` need ACME's DNS-01 challenge (HTTP-01 cannot validate wildcards). DNS-01 works by creating a short-lived TXT record at your DNS provider, so you must grant API access.
 
-Three providers are supported, configured platform-wide on the **Domains** page or with the CLI. Only one is active per reconcile pass. Precedence is Cloudflare, then Route53, then Google Cloud DNS.
+Providers are configured platform-wide on the **Domains** page or with the CLI. You can connect several at once: each domain uses the provider that holds its DNS zone. When two providers hold the same zone, the one your public name servers point to is used. When no connected provider is known to hold the zone, the first one connected in this order is used: Cloudflare, Route53, Google Cloud DNS, then the token-style providers.
+
+If you connected your Cloudflare account and its token may edit DNS, certificates use that token too, so you do not need to paste a second one. It is used only while no DNS provider is enabled here, and only for domains whose zone that account manages. Other domains keep HTTP-01.
 
 <Tabs>
 <Tab title="Cloudflare">
@@ -273,7 +275,7 @@ One check covers the common causes of broken HTTPS for a domain: DNS records, po
 levelrail-cli domains fix-https shop.example.com
 ```
 
-Each finding is `ok`, `warn` or `error`. Where a fix exists it names it and prints the command, or the exact record to enter. The check changes nothing. The API is `GET /api/v1/domains/{domain}/https-check`.
+Each finding is `ok`, `warn` or `error`. Where a fix exists it names it and prints the command, or the exact record to enter. The check changes nothing; see [HTTPS fixes in place](/domain-diagnosis#https-fixes-in-place) for applying one. The API is `GET /api/v1/domains/{domain}/https-check`.
 
 Ports are probed from this server. To check them from the internet, set `doctor.reachability_dialback_url`; without it, reachability from outside is reported as unknown.
 

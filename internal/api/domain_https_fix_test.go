@@ -5,10 +5,13 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/domaindoctor"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 type httpsCheckDNS struct {
@@ -78,6 +81,150 @@ func TestDomainHTTPSCheck(t *testing.T) {
 			}
 			if tc.fixID != "" && (got.Fix == nil || got.Fix.ID != tc.fixID || got.Fix.Record != tc.wantRec) {
 				t.Errorf("fix = %+v", got.Fix)
+			}
+		})
+	}
+}
+
+func TestDomainHTTPSCheckPublicCertsOff(t *testing.T) {
+	rt, db := newTestRouter(t)
+	rt.publicHost = "203.0.113.7"
+	rt.detectPublicIPs = func(context.Context) []string { return nil }
+	seedRunningApp(t, db, "shop.acme-shop.dev")
+	var called atomic.Bool
+	rt.traffic.doctorProbes = &domaindoctor.Probes{
+		DNS:  httpsCheckDNS{doctorFakeDNS: doctorFakeDNS{ips: []string{"203.0.113.7"}}},
+		TLS:  doctorFakeTLS{called: &called},
+		HTTP: doctorFakeTLS{called: &called},
+	}
+	mux := http.NewServeMux()
+	rt.registerDomainHTTPSFixRoutes(mux)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, authedRequest(t, loginTestSession(t, rt, db), http.MethodGet, "/api/v1/domains/shop.acme-shop.dev/https-check", ""))
+	var out httpsCheckResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+	offered := false
+	for _, f := range out.Findings {
+		if f.Fix == nil {
+			continue
+		}
+		if f.Fix.ID == httpsFixRetry {
+			t.Errorf("retry offered with public certificates off: %+v", f)
+		}
+		offered = offered || f.Fix.ID == httpsFixPublic
+	}
+	if !offered {
+		t.Errorf("no %s fix in %+v", httpsFixPublic, out.Findings)
+	}
+}
+
+func TestDomainHTTPSCheckApplyFixes(t *testing.T) {
+	blockingCAA := []domaindoctor.CAARecord{{Name: "acme-shop.dev", Tag: "issue", Value: "other-ca.test"}}
+	cases := []struct {
+		name, ip, fixID   string
+		caa               []domaindoctor.CAARecord
+		connected         bool
+		wantAPI, wantBody string
+		wantReplaced      string
+	}{
+		{name: "caa without zone", ip: "203.0.113.7", fixID: httpsFixCAA, caa: blockingCAA},
+		{name: "caa with zone", ip: "203.0.113.7", fixID: httpsFixCAA, caa: blockingCAA, connected: true,
+			wantAPI: "POST /api/v1/dns/zones/acme-shop.dev/records?provider=cloudflare", wantBody: `0 issue \"letsencrypt.org\"`},
+		{name: "dns replaces the record", ip: "198.51.100.4", fixID: httpsFixDNS, connected: true,
+			wantAPI: "PUT /api/v1/dns/zones/acme-shop.dev/records?provider=cloudflare", wantBody: `"expected_values":["203.0.113.1"]`, wantReplaced: "203.0.113.1"},
+		{name: "dns without zone", ip: "198.51.100.4", fixID: httpsFixDNS},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			p := newFakeZoneProvider()
+			// Reserved names such as example.com are never CAA checked.
+			p.zones[0].Name = "acme-shop.dev"
+			if !tc.connected {
+				p = nil
+			}
+			rt, db, cookie := newDNSZoneTestRouter(t, p)
+			rt.publicHost = "203.0.113.7"
+			rt.detectPublicIPs = func(context.Context) []string { return nil }
+			seedRunningApp(t, db, "www.acme-shop.dev")
+			s, err := db.GetIngressSettings(context.Background())
+			if err != nil {
+				t.Fatal(err)
+			}
+			s.ACMEEnabled, s.ACMEEmail = true, "ops@example.org"
+			if err := db.UpdateIngressSettings(context.Background(), s); err != nil {
+				t.Fatal(err)
+			}
+			var called atomic.Bool
+			rt.traffic.doctorProbes = &domaindoctor.Probes{
+				DNS:  httpsCheckDNS{doctorFakeDNS: doctorFakeDNS{ips: []string{tc.ip}}, caa: tc.caa},
+				TLS:  doctorFakeTLS{called: &called},
+				HTTP: doctorFakeTLS{called: &called},
+			}
+			mux := http.NewServeMux()
+			rt.registerDomainHTTPSFixRoutes(mux)
+			rec := httptest.NewRecorder()
+			mux.ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/domains/www.acme-shop.dev/https-check", ""))
+			var out httpsCheckResponse
+			if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+				t.Fatal(err)
+			}
+			var fix *httpsFix
+			for i := range out.Findings {
+				if f := out.Findings[i].Fix; f != nil && f.ID == tc.fixID {
+					fix = f
+				}
+			}
+			if fix == nil {
+				t.Fatalf("no %s fix in %+v", tc.fixID, out.Findings)
+			}
+			if fix.API != tc.wantAPI || fix.Replaces != tc.wantReplaced || !strings.Contains(string(fix.Body), tc.wantBody) {
+				t.Errorf("fix = %+v body %s", fix, fix.Body)
+			}
+		})
+	}
+}
+
+func TestHTTPSStrictApply(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		held, member bool
+		wantAPI      string
+		wantReadZone bool
+	}{
+		{name: "host without a certificate", wantReadZone: true},
+		{name: "public certificate held here", held: true, wantReadZone: true, wantAPI: "PUT /api/v1/cloudflare/zones/" + testZone + "/security"},
+		{name: "no cloudflare view", held: true, member: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := &securityFake{}
+			f.install(t)
+			rt, db := newTestRouter(t)
+			rt.cloudflareHub = consoleHubFake{}
+			cookie := loginTestSession(t, rt, db)
+			seedAppWithDomain(t, db)
+			if tc.held {
+				seedPublicCert(t, db, "www.example.com")
+			}
+			if tc.member {
+				if err := db.CreateUser(t.Context(), store.User{ID: "member", Email: "member@x.test", DisplayName: "member", Abilities: []string{"read"}, CreatedAt: time.Now()}); err != nil {
+					t.Fatal(err)
+				}
+				cookie = sessionCookieForTest(t, rt, "member")
+			}
+			fd := &httpsFinding{Fix: &httpsFix{ID: httpsFixProxyMode, Record: httpsProxyModeText}}
+			if err := rt.httpsStrictApply(authedRequest(t, cookie, http.MethodGet, "/", ""), "www.example.com", fd); err != nil {
+				t.Fatal(err)
+			}
+			if fd.Fix == nil || fd.Fix.API != tc.wantAPI || fd.Fix.Record != httpsProxyModeText {
+				t.Fatalf("fix = %+v", fd.Fix)
+			}
+			if tc.wantAPI != "" && (fd.Fix.Zone != "example.com" || strings.Join(fd.Fix.Hosts, ",") != "www.example.com") {
+				t.Errorf("zone %q hosts %v", fd.Fix.Zone, fd.Fix.Hosts)
+			}
+			if got := f.recordReads > 0; got != tc.wantReadZone {
+				t.Errorf("dns records read = %v, want %v", got, tc.wantReadZone)
 			}
 		})
 	}

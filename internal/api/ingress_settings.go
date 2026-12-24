@@ -376,6 +376,9 @@ func (rt *Router) handleUpdateIngressSettings(w http.ResponseWriter, r *http.Req
 		ingress.DefaultACMEFailures().ClearAll()
 	}
 	rt.nudgeReconciler()
+	if settings.PrimaryDomain != prev.PrimaryDomain || settings.PublicLinkPort() != prev.PublicLinkPort() {
+		rt.autoRegisterWebhooks(r.Context())
+	}
 	writeJSON(w, http.StatusOK, rt.toIngressSettingsResource(settings))
 }
 
@@ -453,7 +456,7 @@ func (rt *Router) handleCheckIngressDomain(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	expectedHost, inferred := advertisedHost(r, rt.publicHost)
+	expectedHost, inferred := advertisedHost(r, rt.advertisedPublicHost(r.Context()))
 	resp := rt.runDomainCheckOpts(r.Context(), domain, expectedHost, inferred, r.URL.Query().Get("refresh") == "true")
 	rt.enrichDomainCheck(r.Context(), &resp)
 	writeJSON(w, http.StatusOK, ingressDomainCheckResponse{Configured: true, domainCheckResponse: resp})
@@ -621,7 +624,7 @@ func (rt *Router) automaticDomains(r *http.Request, canSee func(string) bool) []
 		return nil
 	}
 	res := rt.fallbackResolver(r.Context())
-	if _, ok := ingress.SSLIPHost(rt.publicHost); !ok && res.Default().Provider != ingress.ProviderCustom {
+	if _, ok := ingress.SSLIPHost(rt.autoHostAddress(r.Context())); !ok && res.Default().Provider != ingress.ProviderCustom {
 		return nil
 	}
 	svcs, err := rt.apps.ListDesiredServices(r.Context())

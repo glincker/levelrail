@@ -32,6 +32,7 @@ var hostLabels = map[string]string{
 	mailrecords.HostCloudflare: "Cloudflare", mailrecords.HostRoute53: "Amazon Route 53", mailrecords.HostGoogleCloud: "Google Cloud DNS",
 	mailrecords.HostDigitalOcean: "DigitalOcean", mailrecords.HostAzure: "Azure DNS", mailrecords.HostHetzner: "Hetzner DNS",
 	mailrecords.HostNamecheap: "Namecheap", mailrecords.HostGoDaddy: "GoDaddy",
+	mailrecords.HostPorkbun: "Porkbun", mailrecords.HostDeSEC: "deSEC", mailrecords.HostOVH: "OVHcloud", mailrecords.HostInfomaniak: "Infomaniak",
 }
 
 var cfAccountID = regexp.MustCompile(`^[0-9a-f]{32}$`)

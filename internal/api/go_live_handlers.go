@@ -159,7 +159,7 @@ func (rt *Router) handleGoLiveRun(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, res)
 }
 
-// goLivePlanHash fingerprints the planned records, order independent.
+// goLivePlanHash fingerprints the planned records and what they replace, order independent.
 func goLivePlanHash(res goLiveResult) string {
 	lines := make([]string, 0, len(res.DNS))
 	for _, d := range res.DNS {
@@ -171,6 +171,9 @@ func goLivePlanHash(res goLiveResult) string {
 			action = d.DNS
 		}
 		lines = append(lines, strings.Join([]string{d.Domain, d.Record.Type, d.Record.Name, d.Record.Value, strconv.Itoa(d.Record.TTLSeconds), action}, "|"))
+		for _, old := range d.Replaced {
+			lines = append(lines, strings.Join([]string{"replaces", d.Domain, old.Type, old.Name, strconv.Quote(old.Value)}, "|"))
+		}
 	}
 	sort.Strings(lines)
 	sum := sha256.Sum256([]byte(strings.Join(lines, "\n")))

@@ -327,7 +327,11 @@
     "rollbackFailed": "Falló la reversión",
     "rollbackStarted": "Revirtiendo \"{{name}}\".",
     "pending": "Trabajando...",
-    "alreadyStopped": "{{name}} ya está detenida."
+    "alreadyStopped": "{{name}} ya está detenida.",
+    "startTitle": "¿Iniciar {{name}}?",
+    "startDescription": "La aplicación se inicia y vuelve a recibir tráfico.",
+    "startConfirm": "Iniciar",
+    "alreadyRunning": "{{name}} ya está en ejecución."
   },
   "unsavedGuard": {
     "title": "¿Descartar los cambios sin guardar?",

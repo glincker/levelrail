@@ -3,18 +3,24 @@ package api
 import (
 	"context"
 	"crypto/x509"
+	"encoding/json"
 	"errors"
+	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/cloudflarehub"
+	"github.com/glincker/levelrail/internal/dnszones"
 	"github.com/glincker/levelrail/internal/domaindoctor"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/reachability"
 	"github.com/glincker/levelrail/internal/standalone"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/tlsowner"
 )
 
 // Finding severities.
@@ -31,6 +37,7 @@ const (
 	httpsFixProxyMode  = "switch_proxy_mode_hint"
 	httpsFixCAA        = "add_caa_record_hint"
 	httpsFixDNS        = "fix_dns_record_hint"
+	httpsFixPublic     = "enable_public_certificates_hint"
 	httpsProxyModeText = "Cloudflare, SSL/TLS, Overview: set the encryption mode to Full (strict)"
 )
 
@@ -40,6 +47,13 @@ type httpsFix struct {
 	CLI   string `json:"cli,omitempty"`
 	// API is the existing request that applies the fix, when there is one.
 	API string `json:"api,omitempty"`
+	// Body is the JSON to send with API.
+	Body json.RawMessage `json:"body,omitempty"`
+	// Replaces lists the record values the request overwrites.
+	Replaces string `json:"replaces,omitempty"`
+	// Zone and Hosts name everything a zone-wide setting affects.
+	Zone  string   `json:"zone,omitempty"`
+	Hosts []string `json:"hosts,omitempty"`
 	// Record is the exact DNS record or setting to enter by hand.
 	Record string `json:"record,omitempty"`
 }
@@ -87,8 +101,10 @@ type httpsCheckRun struct {
 	report            domaindoctor.Report
 	tls               recordingTLS
 	internal, ownCert bool
-	external          map[string]string
-	findings          []httpsFinding
+	// publicOff means a public name only gets the internal certificate.
+	publicOff bool
+	external  map[string]string
+	findings  []httpsFinding
 }
 
 func (c *httpsCheckRun) add(id, severity, title, message string, fix *httpsFix) {
@@ -146,6 +162,7 @@ func (rt *Router) handleDomainHTTPSCheck(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	c.ownCert = ownSource != ""
+	c.publicOff = !c.internal && !c.ownCert && !c.facts.ACMEEnabled && rt.tlsSnapshot(ctx).Owner(domain) == tlsowner.Internal
 	c.external = rt.httpsExternalPorts(ctx)
 
 	c.dnsFindings()
@@ -159,6 +176,7 @@ func (rt *Router) handleDomainHTTPSCheck(w http.ResponseWriter, r *http.Request)
 	}
 	c.servedFindings()
 	c.platformFindings()
+	rt.httpsApplyFixes(r, c)
 
 	writeJSON(w, http.StatusOK, c.response())
 }
@@ -306,9 +324,9 @@ func (c *httpsCheckRun) ownCertFix() *httpsFix {
 		API: "POST /api/v1/tls/library"}
 }
 
-// retryFix is nil when there is no app route to renew, or an own certificate blocks renewal.
+// retryFix is nil when there is no app route to renew, or renewing cannot yield a trusted certificate.
 func (c *httpsCheckRun) retryFix() *httpsFix {
-	if c.facts.App == "" || c.app == standalone.Scope || c.ownCert {
+	if c.facts.App == "" || c.app == standalone.Scope || c.ownCert || !c.facts.ACMEEnabled {
 		return nil
 	}
 	return &httpsFix{ID: httpsFixRetry, Label: "Retry issuance",
@@ -319,6 +337,12 @@ func (c *httpsCheckRun) retryFix() *httpsFix {
 func (c *httpsCheckRun) policyFindings(ownSource string) {
 	if c.internal {
 		c.add("internal_name", httpsOK, "Internal name", c.domain+" is an internal name: the internal issuer signs it and no public certificate is ordered. Visiting machines must trust that root.", nil)
+	}
+	if c.publicOff {
+		c.add("public_certs_off", httpsWarn, "Public certificates are off",
+			c.domain+" is served an internal certificate that browsers do not trust",
+			&httpsFix{ID: httpsFixPublic, Label: "Turn on public certificates",
+				CLI: c.cli + " settings ingress set --acme-enabled --acme-email EMAIL"})
 	}
 	switch ownSource {
 	case "upload":
@@ -444,4 +468,228 @@ func (c *httpsCheckRun) platformFindings() {
 			c.add(id, httpsSeverity(ch.State), ch.Title, httpsMessage(ch), nil)
 		}
 	}
+}
+
+// httpsApplyFixes turns copy-this fixes into existing write requests when a
+// connected account holds the zone. Any doubt keeps the copy text.
+func (rt *Router) httpsApplyFixes(r *http.Request, c *httpsCheckRun) {
+	ctx, cancel := context.WithTimeout(r.Context(), envDuration(envDomainDoctorProbeTimeout, defaultDomainDoctorProbe))
+	defer cancel()
+	r = r.WithContext(ctx)
+	for i := range c.findings {
+		f := &c.findings[i]
+		if f.Fix == nil {
+			continue
+		}
+		var err error
+		switch f.Fix.ID {
+		case httpsFixCAA:
+			err = rt.httpsCAAApply(r, f.Fix)
+		case httpsFixDNS:
+			if len(c.report.Records) > 0 {
+				err = rt.httpsDNSApply(r, f.ID, c.report.Records[0], f.Fix)
+			}
+		case httpsFixProxyMode:
+			err = rt.httpsStrictApply(r, c.domain, f)
+		}
+		if err != nil {
+			rt.logger.Debug("api: https check: no in place fix", slog.String("fix", f.Fix.ID), slog.String("error", err.Error()))
+		}
+	}
+}
+
+// httpsZone finds the visible connected zone holding name, longest match first.
+func (rt *Router) httpsZone(r *http.Request, name string) (dnszones.Provider, dnszones.Zone, error) {
+	var best dnszones.Zone
+	var holder dnszones.Provider
+	all, err := rt.zoneProviders(r.Context())
+	if err != nil {
+		return nil, best, err
+	}
+	name = dnszones.NormalizeDomain(name)
+	for _, pn := range providerNames(all) {
+		zones, err := all[pn].ListZones(r.Context())
+		if err != nil {
+			rt.logger.Debug("api: https check: list zones", slog.String("provider", pn), slog.String("error", err.Error()))
+			continue
+		}
+		for _, z := range zones {
+			if !z.Private && inZone(name, z.Name) && len(z.Name) > len(best.Name) {
+				best, holder = z, all[pn]
+			}
+		}
+	}
+	if holder == nil {
+		return nil, best, nil
+	}
+	seen, err := rt.callerSeesZone(r, best.Name)
+	if err != nil || !seen {
+		return nil, best, err
+	}
+	return holder, best, nil
+}
+
+// httpsRecordFix points fix at the zone record route: PUT over an existing set, else POST.
+func httpsRecordFix(fix *httpsFix, p dnszones.Provider, z dnszones.Zone, existing []dnszones.RecordSet, rs dnszones.RecordSet, old *dnszones.RecordSet) error {
+	norm, err := dnszones.Normalize(rs, z.Name, dnsDefaultTTL())
+	if err != nil {
+		return err
+	}
+	if err := dnszones.CheckCapabilities(norm, p.Capabilities()); err != nil {
+		return err
+	}
+	var ignore *dnszones.Key
+	method, payload := http.MethodPost, any(norm)
+	if old != nil {
+		key := old.Key()
+		ignore = &key
+		method, payload = http.MethodPut, updateDNSZoneRecordRequest{Original: key, Record: norm, ExpectedValues: old.Values}
+	}
+	if dnszones.HasErrors(dnszones.Conflicts(existing, norm, p.Capabilities(), ignore)) {
+		return nil
+	}
+	body, err := json.Marshal(payload)
+	if err != nil {
+		return err
+	}
+	fix.API = method + " /api/v1/dns/zones/" + url.PathEscape(z.Name) + "/records?provider=" + url.QueryEscape(p.Name())
+	fix.Body = body
+	return nil
+}
+
+// httpsExistingSet returns the set at name and type; ok is false when it cannot be rewritten safely.
+func httpsExistingSet(sets []dnszones.RecordSet, name, typ string) (old *dnszones.RecordSet, ok bool) {
+	for i := range sets {
+		s := sets[i]
+		if s.Name != name || s.Type != typ {
+			continue
+		}
+		if s.Alias != nil || s.SetIdentifier != "" {
+			return nil, false
+		}
+		old = &s
+	}
+	return old, true
+}
+
+func (rt *Router) httpsCAAApply(r *http.Request, fix *httpsFix) error {
+	// The record text is "<name> CAA <value>".
+	name, value, found := strings.Cut(fix.Record, " CAA ")
+	if !found {
+		return nil
+	}
+	p, z, err := rt.httpsZone(r, name)
+	if err != nil || p == nil {
+		return err
+	}
+	sets, err := p.ListRecordSets(r.Context(), z)
+	if err != nil {
+		return err
+	}
+	rel := dnszones.RelativeName(name, z.Name)
+	old, ok := httpsExistingSet(sets, rel, "CAA")
+	if !ok {
+		return nil
+	}
+	rs := dnszones.RecordSet{Name: rel, Type: "CAA", TTL: dnsDefaultTTL(), Values: []string{value}}
+	if old != nil {
+		if slices.Contains(old.Values, value) {
+			return nil
+		}
+		rs = *old
+		rs.Values = append(slices.Clone(old.Values), value)
+	}
+	return httpsRecordFix(fix, p, z, sets, rs, old)
+}
+
+func (rt *Router) httpsDNSApply(r *http.Request, findingID string, rec domaindoctor.Record, fix *httpsFix) error {
+	// An A record does not repair a wrong AAAA answer.
+	if findingID == domaindoctor.IDDNSAAAA && rec.Type != "AAAA" {
+		return nil
+	}
+	p, z, err := rt.httpsZone(r, rec.Name)
+	if err != nil || p == nil {
+		return err
+	}
+	sets, err := p.ListRecordSets(r.Context(), z)
+	if err != nil {
+		return err
+	}
+	rel := dnszones.RelativeName(rec.Name, z.Name)
+	old, ok := httpsExistingSet(sets, rel, rec.Type)
+	if !ok {
+		return nil
+	}
+	rs := dnszones.RecordSet{Name: rel, Type: rec.Type, TTL: dnsDefaultTTL(), Values: []string{rec.Value}}
+	if old != nil {
+		if slices.Equal(old.Values, rs.Values) {
+			return nil
+		}
+		rs.TTL, rs.Proxied, rs.Comment = old.TTL, old.Proxied, old.Comment
+	}
+	if err := httpsRecordFix(fix, p, z, sets, rs, old); err != nil {
+		return err
+	}
+	if old != nil && fix.API != "" {
+		fix.Replaces = strings.Join(old.Values, ", ")
+	}
+	return nil
+}
+
+// httpsStrictApply offers Full (strict) through the zone security route, or marks it already set.
+// The setting is zone wide, so it is only offered when every proxied host would keep working.
+func (rt *Router) httpsStrictApply(r *http.Request, domain string, f *httpsFinding) error {
+	if rt.cloudflareHub == nil {
+		return nil
+	}
+	ctx := r.Context()
+	token, err := rt.cloudflareHub.TokenFor(ctx, cloudflarehub.FeatureSSL)
+	if err != nil || token == "" {
+		return err
+	}
+	console := cloudflarehub.NewConsole(token)
+	if cloudflareConsoleBase != "" {
+		console = console.WithBase(cloudflareConsoleBase)
+	}
+	for name := strings.TrimPrefix(domain, "*."); strings.Contains(name, "."); _, name, _ = strings.Cut(name, ".") {
+		z, err := console.Zone(ctx, name)
+		if errors.Is(err, cloudflarehub.ErrNotFound) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if seen, err := rt.callerSeesZone(r, z.Name); err != nil || !seen {
+			return err
+		}
+		if ok, err := rt.canViewCloudflareZone(r, z.ID, "edge"); err != nil || !ok {
+			return err
+		}
+		cur, err := console.ZoneSecurity(ctx, z.ID)
+		if err != nil {
+			return err
+		}
+		if cur.SSL == "strict" {
+			f.Severity, f.Message, f.Fix = httpsOK, "the zone SSL/TLS mode is Full (strict)", nil
+			return nil
+		}
+		// The host list comes from the zone's DNS records.
+		if ok, err := rt.canViewCloudflareZone(r, z.ID, "dns"); err != nil || !ok {
+			return err
+		}
+		hosts, missing, err := rt.proxiedHostsWithoutOrigin(ctx, console, z.ID, time.Now().UTC())
+		if err != nil || len(hosts) == 0 || len(missing) > 0 {
+			return err
+		}
+		f.Fix.Zone, f.Fix.Hosts = z.Name, hosts
+		f.Fix.API = "PUT /api/v1/cloudflare/zones/" + z.ID + "/security"
+		f.Fix.Body = json.RawMessage(`{"ssl":"strict"}`)
+		return nil
+	}
+	return nil
+}
+
+func (rt *Router) canViewCloudflareZone(r *http.Request, zoneID, area string) (bool, error) {
+	view, err := rt.cloudflareViewFilter(r, area)
+	return err == nil && view(zoneID), err
 }

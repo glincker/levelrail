@@ -381,7 +381,11 @@
     "rollbackFailed": "O rollback falhou",
     "rollbackStarted": "Fazendo rollback de \"{{name}}\".",
     "pending": "Processando...",
-    "alreadyStopped": "{{name}} já está parado."
+    "alreadyStopped": "{{name}} já está parado.",
+    "startTitle": "Iniciar {{name}}?",
+    "startDescription": "O aplicativo é iniciado e volta a receber tráfego.",
+    "startConfirm": "Iniciar",
+    "alreadyRunning": "{{name}} já está em execução."
   },
   "unsavedGuard": {
     "title": "Descartar as alterações não salvas?",

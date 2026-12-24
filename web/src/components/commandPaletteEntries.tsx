@@ -1,12 +1,28 @@
 import * as React from 'react'
 import type { RowDragProps } from '../hooks/usePinDrop'
 import { useTranslation } from 'react-i18next'
-import { LockGlassIcon, XGlassIcon } from '@thesvg/ui-react'
+import {
+  BinaryTreeGlassIcon,
+  GlobeGlassIcon,
+  LayersGlassIcon,
+  LockGlassIcon,
+  RestoreGlassIcon,
+  SearchGlassIcon,
+  ServerGlassIcon,
+  TagGlassIcon,
+  XGlassIcon,
+  ZapGlassIcon,
+} from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
 import { shortcutLabel } from '@/lib/platform'
 import { fuzzyMatchIndices } from '@/lib/fuzzy'
 import { spanIndices } from '@/lib/paletteGroups'
-import type { SearchSpan } from '@/queries/search'
+import type {
+  InterpretationPart,
+  InterpretationPartType,
+  SearchSpan,
+} from '@/queries/search'
+import { kindIcon } from './paletteHitItems'
 import { chipLabel, type Chip } from '@/lib/paletteQuery'
 import type { PaletteItem } from './commandPaletteData'
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -205,6 +221,99 @@ export function ChipBar({
           </button>
         </li>
       ))}
+    </ul>
+  )
+}
+
+const PART_ICONS: Partial<Record<InterpretationPartType, React.ReactNode>> = {
+  verb: <ZapGlassIcon size="1.4em" />,
+  time: <RestoreGlassIcon size="1.4em" />,
+  domain: <GlobeGlassIcon size="1.4em" />,
+  app: <LayersGlassIcon size="1.4em" />,
+  env: <BinaryTreeGlassIcon size="1.4em" />,
+  tag: <TagGlassIcon size="1.4em" />,
+  node: <ServerGlassIcon size="1.4em" />,
+  text: <SearchGlassIcon size="1.4em" />,
+}
+
+const STATE_DOTS: Record<string, string> = {
+  failed: 'bg-destructive',
+  failing: 'bg-destructive',
+  running: 'bg-success',
+}
+
+function partIcon(part: InterpretationPart): React.ReactNode {
+  if (part.type === 'kind') return kindIcon(part.value)
+  if (part.type === 'state') {
+    const tone = STATE_DOTS[part.value] ?? 'bg-muted-foreground'
+    return <span className={`size-2 rounded-full ${tone}`} />
+  }
+  return PART_ICONS[part.type]
+}
+
+/** How the server read the sentence; removing a chip reruns without that part. */
+export function InterpretationBar({
+  parts,
+  chips,
+  onRemove,
+  context,
+  onRemoveContext,
+}: {
+  parts: readonly InterpretationPart[]
+  chips: readonly Chip[]
+  onRemove: (without: string) => void
+  /** "app:NAME" or "database:NAME" when the page supplied the target. */
+  context?: string
+  onRemoveContext: () => void
+}) {
+  const { t } = useTranslation('palette')
+  // A typed scope already has its own chip in the input.
+  const shown = parts.filter((p) => !chips.some((c) => c.key === p.type))
+  const page = context?.slice(context.indexOf(':') + 1)
+  if (shown.length === 0 && !page) return null
+  return (
+    <ul
+      aria-label={t('interpretation.label')}
+      className="flex shrink-0 flex-wrap items-center gap-1 px-3 pt-2"
+    >
+      {page ? (
+        <li>
+          <button
+            type="button"
+            aria-label={t('interpretation.removePage', { name: page })}
+            title={t('interpretation.removePage', { name: page })}
+            onClick={onRemoveContext}
+            className="flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-xs text-foreground outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span aria-hidden="true" className="flex items-center">
+              <LayersGlassIcon size="1.4em" />
+            </span>
+            {t('interpretation.page', { name: page })}
+            <XGlassIcon className="size-3.5" aria-hidden="true" />
+          </button>
+        </li>
+      ) : null}
+      {shown.map((part) => {
+        const type = t(`interpretation.part.${part.type}`)
+        const label = t('interpretation.remove', { type, value: part.value })
+        return (
+          <li key={`${part.type}:${part.value}`}>
+            <button
+              type="button"
+              aria-label={label}
+              title={label}
+              onClick={() => onRemove(part.without)}
+              className="flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-xs text-foreground outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span aria-hidden="true" className="flex items-center">
+                {partIcon(part)}
+              </span>
+              {part.value}
+              <XGlassIcon className="size-3.5" aria-hidden="true" />
+            </button>
+          </li>
+        )
+      })}
     </ul>
   )
 }

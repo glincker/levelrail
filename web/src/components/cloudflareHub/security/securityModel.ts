@@ -13,7 +13,7 @@ export type SecurityDraft = SecurityPatch
 export const effective = (
   data: ZoneSecurity,
   draft: SecurityDraft,
-): Required<SecurityPatch> => ({
+): Required<Omit<SecurityPatch, 'force'>> => ({
   ssl: draft.ssl ?? data.ssl,
   always_https: draft.always_https ?? data.always_https,
   hsts: draft.hsts ?? data.hsts,

@@ -6,6 +6,7 @@
   "filtersLabel": "Filtros de busca",
   "removeChip": "Remover filtro {{chip}}",
   "groups": {
+    "Alternatives": "Tente assim",
     "Suggested": "Sugeridos",
     "Recent": "Recentes",
     "Domain actions": "Ações de domínio",
@@ -35,7 +36,13 @@
     "Page actions": "Page actions",
     "Jump": "Jump to",
     "Problems": "Precisa de atenção",
-    "Best": "Páginas e configurações"
+    "Best": "Páginas e configurações",
+    "Intent": "Melhor resultado"
+  },
+  "broken": {
+    "diagnose": "Diagnosticar {{name}}",
+    "none": "Nada está falhando",
+    "noneHint": "Abra os deploys para conferir as versões recentes."
   },
   "kind": {
     "app": "Apps",
@@ -437,6 +444,9 @@
     "area": "Configurações › {{area}}"
   },
   "fallback": {
+    "didYouMean": "Você quis dizer \"{{term}}\"?",
+    "fewerWords": "Pesquisar \"{{term}}\"",
+    "logs": "Pesquisar \"{{term}}\" nos logs",
     "docs": "Buscar \"{{term}}\" na documentação",
     "settings": "Ver todas as configurações"
   },
@@ -487,6 +497,24 @@
       "users": "Usuários",
       "updates": "Atualizações",
       "general": "Geral"
+    }
+  },
+  "interpretation": {
+    "page": "Nesta página: {{name}}",
+    "removePage": "Parar de usar {{name}} desta página",
+    "label": "Entendido como",
+    "remove": "Remover {{type}} {{value}}",
+    "part": {
+      "verb": "ação",
+      "kind": "tipo",
+      "state": "estado",
+      "time": "período",
+      "domain": "domínio",
+      "app": "aplicativo",
+      "env": "ambiente",
+      "tag": "tag",
+      "node": "nó",
+      "text": "palavra"
     }
   }
 }

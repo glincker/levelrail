@@ -112,7 +112,7 @@ func (rt *Router) dnsState(ctx context.Context, app string) dnsProviderState {
 	st := dnsProviderState{
 		Providers:  ingress.DNSProviders(),
 		Default:    dnsProviderEffective{Provider: def.Provider, CustomBaseDomain: def.CustomBase, Inherited: true},
-		PublicHost: rt.publicHost,
+		PublicHost: rt.autoHostAddress(ctx),
 	}
 	st.Effective = st.Default
 	if app == "" {
@@ -254,13 +254,14 @@ func (rt *Router) testDNSProvider(w http.ResponseWriter, r *http.Request, app st
 
 func (rt *Router) runDNSProviderTest(ctx context.Context, app string, c ingress.ProviderChoice) dnsProviderTestResult {
 	res := dnsProviderTestResult{Provider: c.Label()}
-	if strings.EqualFold(strings.TrimSpace(rt.publicHost), ingress.LocalHost) {
+	publicHost := rt.autoHostAddress(ctx)
+	if strings.EqualFold(strings.TrimSpace(publicHost), ingress.LocalHost) {
 		res.Status, res.Message = dnsTestUnavailable, "Local mode names apps under localhost, which needs no DNS."
 		return res
 	}
-	host, ok := ingress.SampleHost(rt.publicHost, c)
+	host, ok := ingress.SampleHost(publicHost, c)
 	if app != "" {
-		host, ok = ingress.FallbackDomainFor(rt.publicHost, app, c)
+		host, ok = ingress.FallbackDomainFor(publicHost, app, c)
 	}
 	if !ok {
 		res.Status = dnsTestUnavailable
@@ -308,10 +309,11 @@ func (rt *Router) dnsTunnelRoute(ctx context.Context, host string, c ingress.Pro
 }
 
 func (rt *Router) expectedDNSAddrs(ctx context.Context) []string {
-	if ip := net.ParseIP(strings.TrimSpace(rt.publicHost)); ip != nil {
+	publicHost := strings.TrimSpace(rt.autoHostAddress(ctx))
+	if ip := net.ParseIP(publicHost); ip != nil {
 		return []string{ip.String()}
 	}
-	if h := strings.TrimSpace(rt.publicHost); h != "" {
+	if h := publicHost; h != "" {
 		lctx, cancel := context.WithTimeout(ctx, dnsTestTimeout)
 		defer cancel()
 		if got, err := dnsLookupHost(lctx, h); err == nil && len(got) > 0 {

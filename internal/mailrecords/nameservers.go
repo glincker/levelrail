@@ -21,6 +21,10 @@ const (
 	HostHetzner      = "hetzner"
 	HostNamecheap    = "namecheap"
 	HostGoDaddy      = "godaddy"
+	HostPorkbun      = "porkbun"
+	HostDeSEC        = "desec"
+	HostOVH          = "ovh"
+	HostInfomaniak   = "infomaniak"
 	HostManual       = "manual"
 )
 
@@ -58,6 +62,10 @@ var nsSuffixes = []struct{ host, suffix string }{
 	{HostHetzner, ".hetzner.com"}, {HostHetzner, ".hetzner.de"}, {HostHetzner, ".your-server.de"}, {HostHetzner, ".second-ns.com"},
 	{HostNamecheap, ".registrar-servers.com"},
 	{HostGoDaddy, ".domaincontrol.com"},
+	{HostPorkbun, ".ns.porkbun.com"},
+	{HostDeSEC, ".desec.io"}, {HostDeSEC, ".desec.org"},
+	{HostOVH, ".ovh.net"}, {HostOVH, ".ovh.ca"}, {HostOVH, ".anycast.me"},
+	{HostInfomaniak, ".infomaniak.com"}, {HostInfomaniak, ".infomaniak.ch"},
 }
 
 // classifyOne names the host of one nameserver, or "" when it is unknown.

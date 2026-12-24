@@ -8,6 +8,7 @@
 
 import { queryOptions, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { storedCertTrusted } from '../lib/certTruth'
 import type { AcmeFailure, TlsOwner } from './domainCheck'
 
 export const certificatesKeys = {
@@ -95,6 +96,23 @@ export function certificatesQueryOptions() {
     queryFn: fetchCertificates,
     staleTime: 60_000,
   })
+}
+
+const ISSUING_POLL_MS = 10_000
+
+// Readiness needs the issued certificate, so keep reading while ACME works on it.
+export function useStoredCertTrusted(domain: string, tlsOwner?: TlsOwner) {
+  const trusted = (certs: unknown) =>
+    Array.isArray(certs) &&
+    storedCertTrusted(certs as CertificateStatus[], domain)
+  const { data } = useQuery({
+    ...certificatesQueryOptions(),
+    refetchInterval: (query) =>
+      tlsOwner === 'acme' && !trusted(query.state.data)
+        ? ISSUING_POLL_MS
+        : false,
+  })
+  return trusted(data)
 }
 
 // For optional decoration: a failed fetch must not take the page down.

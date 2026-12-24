@@ -191,7 +191,9 @@
     "tunnelUser": "<user>",
     "method": "Cómo publicar el panel",
     "domain": "Dominio",
-    "tunnel": "Cloudflare Tunnel"
+    "tunnel": "Cloudflare Tunnel",
+    "recommended": "Recomendado",
+    "nat": "Este servidor está detrás de un router o NAT, así que un túnel funciona sin abrir puertos."
   },
   "backups": {
     "saved": "Almacenamiento de copias guardado."

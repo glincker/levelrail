@@ -27,7 +27,10 @@
     "connector_route": "トンネル経由です。",
     "existing_certificate": "公開証明書は発行済みです。",
     "no_evidence": "未確認です。",
-    "tailnet_address": "tailnet アドレスを検出しました。"
+    "tailnet_address": "tailnet アドレスを検出しました。",
+    "behind_nat_dns_provider": "NAT の背後にあります。接続済みの DNS プロバイダーで DNS 検証を使用します。",
+    "ports_unreachable_dns_provider": "公開ポートに到達できないため、DNS 検証を使用します。",
+    "dns01_failed": "DNS 検証に失敗したため、HTTP 検証に戻しました。再試行するには「自動」を選択してください。"
   },
   "help": {
     "auto": "自動で判定します。",
@@ -66,7 +69,11 @@
     "use": "{{domain}} を使う",
     "publish": "公開",
     "checkNow": "今すぐ確認",
-    "details": "詳細"
+    "details": "詳細",
+    "notConnected": "{{provider}} アカウント未接続",
+    "otherAccount": "{{zone}} の DNS は {{provider}} にありますが、そのアカウントはここに接続されていません。",
+    "otherHost": "{{zone}} の DNS は {{provider}} にあります。そちらでレコードを追加してください。",
+    "fixHint": "接続済みのアカウントがこのゾーンを管理しています。"
   },
   "tailscaleSettings": "Tailscale の設定"
 }

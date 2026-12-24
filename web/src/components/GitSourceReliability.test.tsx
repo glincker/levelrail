@@ -238,4 +238,13 @@ describe('GitSourceReliability', () => {
     ).toBeInTheDocument()
     expect(screen.queryByText('Reconnect Gitea')).not.toBeInTheDocument()
   })
+
+  it('shows a registration running in the background, with no repair button', () => {
+    renderPanel(
+      source({ webhook_registration: { state: 'registering' } }),
+      () => json({ fixes: [] }),
+    )
+    expect(screen.getByRole('status')).toHaveTextContent('Registering')
+    expect(screen.queryByRole('button', { name: /repair/i })).toBeNull()
+  })
 })

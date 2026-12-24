@@ -11,9 +11,13 @@ import type { VariantProps } from 'class-variance-authority'
 import { certTruth } from '../../lib/certTruth'
 import { proxyCertTrusted } from '../../lib/dnsPill'
 import { useAbilities } from '../../hooks/useAbilities'
-import { certificatesQueryOptions } from '../../queries/certificates'
+import {
+  certificatesQueryOptions,
+  useStoredCertTrusted,
+} from '../../queries/certificates'
 import { trafficDetailQueryOptions } from '../../queries/trafficDetail'
 import { DomainDnsRecordsControl } from '../DomainDnsRecordsControl'
+import { DomainDnsFix } from '../dns/DomainDnsFix'
 import { DomainRedirectControl } from '../DomainRedirectControl'
 import { DomainTLSCertControl } from '../DomainTLSCertControl'
 
@@ -74,12 +78,16 @@ export function DomainDetailPage({
   const cert = certs?.find((c) => c.domain === domain)
   const { data: traffic } = useQuery(trafficDetailQueryOptions(appName, '1h'))
   const slowUpstream = traffic?.slow_upstream
+  const storedTrusted = useStoredCertTrusted(domain, data?.tls_owner)
+  const certTrusted =
+    proxyCertTrusted(proxyRow, data?.proxy_certificate) ||
+    (!proxyRow && storedTrusted)
   const input: ReadinessInput | undefined = data && {
     status: data.status,
     verdict: data.verdict,
     tlsOwner: data.tls_owner,
     hasAcmeFailure: Boolean(data.acme_failure),
-    certTrusted: proxyCertTrusted(proxyRow, data.proxy_certificate),
+    certTrusted,
     proxyCertificate: data.proxy_certificate,
     proxyRow,
     route: data.route,
@@ -219,7 +227,14 @@ export function DomainDetailPage({
         <div className="min-w-0 space-y-4">
           <DetailCard title={t('detail.routing')}>
             {data && input && !dnsOk ? (
-              <DnsRecordCard domain={domain} data={data} />
+              <>
+                <DomainDnsFix
+                  app={appName}
+                  domain={domain}
+                  onFixed={onRefetch}
+                />
+                <DnsRecordCard domain={domain} data={data} />
+              </>
             ) : null}
             <DomainRollbackStrip domain={domain} />
             <ProxyDomainStatus appName={appName} domain={domain} />

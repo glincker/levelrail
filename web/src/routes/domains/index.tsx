@@ -24,6 +24,7 @@ import { DashboardTunnelCard } from '../../components/domains/DashboardTunnelCar
 import { AccessPanel } from '../../components/domains/AccessPanel'
 import { AccessSuggestionBanner } from '../../components/domains/AccessSuggestionBanner'
 import { accessSetupQueryOptions } from '../../queries/accessSetup'
+import { FixDomainsButton } from '../../components/domains/FixDomainsDialog'
 import { DomainAttachButton } from '../../components/domainAttach/DomainAttachActions'
 import { serverAddressQueryOptions } from '../../queries/serverAddress'
 import { useProxyIntegration } from '../../queries/proxyIntegration'
@@ -161,6 +162,12 @@ function DomainsPage() {
     if (noDomains) setAttachOpen(true)
     else setAddOpen(true)
   }
+  // The palette can add ?add=1 while this page is already open.
+  const [seenLinked, setSeenLinked] = useState(linkedAdd)
+  if (linkedAdd !== seenLinked) {
+    setSeenLinked(linkedAdd)
+    if (linkedAdd) openAdd()
+  }
   // With domains, the table comes first and setup guidance follows it.
   const access = (
     <Fragment key="access">
@@ -224,16 +231,19 @@ function DomainsPage() {
       helpLabel={noDomains ? undefined : t('page.helpLabel')}
       actions={
         noDomains ? undefined : (
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => {
-              setAddOpen(true)
-            }}
-          >
-            <PlusGlassIcon size="1.4em" />
-            {t('page.add')}
-          </Button>
+          <>
+            <FixDomainsButton domains={domains} />
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                setAddOpen(true)
+              }}
+            >
+              <PlusGlassIcon size="1.4em" />
+              {t('page.add')}
+            </Button>
+          </>
         )
       }
       banner={

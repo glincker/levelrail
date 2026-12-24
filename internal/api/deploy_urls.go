@@ -38,7 +38,7 @@ func (rt *Router) DeployURLHost(ctx context.Context, serviceName string) string 
 	if base := rt.appsBaseDomain(ctx); base != "" {
 		return appBaseHost(serviceName, base)
 	}
-	if rt.publicHost == "" {
+	if rt.autoHostAddress(ctx) == "" {
 		return ""
 	}
 	// A retained copy carries an explicit domain, so it would be routed and get a

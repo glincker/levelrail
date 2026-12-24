@@ -1,4 +1,5 @@
 import type { DocHeading, DocsManifest, DocsSearchBodies } from '../types/docs'
+import { matchesText } from '@/lib/textMatch'
 
 export interface DocSearchResult {
   path: string
@@ -16,8 +17,7 @@ export function searchDocs(
   query: string,
   bodies?: DocsSearchBodies,
 ): DocSearchResult[] {
-  const q = query.trim().toLowerCase()
-  if (!q) return []
+  if (!query.trim()) return []
 
   const results: DocSearchResult[] = []
   for (const [path, page] of Object.entries(manifest.pages)) {
@@ -26,12 +26,12 @@ export function searchDocs(
     // matches, not real content.
     if (path === '/') continue
     let matched = false
-    if (page.title.toLowerCase().includes(q)) {
+    if (matchesText(query, page.title)) {
       results.push({ path, title: page.title })
       matched = true
     }
     for (const heading of page.headings) {
-      if (heading.text.toLowerCase().includes(q)) {
+      if (matchesText(query, heading.text)) {
         results.push({ path, title: page.title, heading })
         matched = true
       }
@@ -39,10 +39,7 @@ export function searchDocs(
     // Falls back to the body excerpt only when title/headings found
     // nothing, so a page already surfaced by a heading match doesn't also
     // show a redundant page-level entry.
-    if (
-      !matched &&
-      (bodies?.[path] ?? page.body ?? '').toLowerCase().includes(q)
-    ) {
+    if (!matched && matchesText(query, bodies?.[path] ?? page.body ?? '')) {
       results.push({ path, title: page.title })
     }
   }

@@ -500,6 +500,9 @@ func (rt *Router) applyAccess(ctx context.Context, dashboardURL, primary, appsBa
 	}
 	rt.statusHost.invalidate()
 	rt.nudgeReconciler()
+	if primary != nil || dashboardURL != nil {
+		rt.autoRegisterWebhooks(ctx)
+	}
 	return nil
 }
 

@@ -53,5 +53,19 @@
   "detach": "解除关联",
   "detached": "{{host}} 已解除关联",
   "hostPlaceholder": "app.example.com",
-  "servicePlaceholder": "http://localhost:8080"
+  "servicePlaceholder": "http://localhost:8080",
+  "route": {
+    "tunnel": "隧道：无需开放端口。",
+    "direct": "公网服务器：将 DNS 直接指向它。",
+    "forward": "位于 NAT 之后：请将 80 和 443 端口转发到此服务器。",
+    "dns": "私有地址：证书需要 DNS 验证。",
+    "publish": "通过隧道发布",
+    "replace": "替换并发布",
+    "publishing": "发布中",
+    "warn": "这将替换现有记录或连接器。",
+    "old": "原值:",
+    "changed": "计划已更改。请检查后重试。",
+    "useTunnel": "改用隧道",
+    "useRecords": "改用 DNS 记录"
+  }
 }

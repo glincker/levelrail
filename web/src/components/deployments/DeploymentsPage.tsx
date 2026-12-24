@@ -39,6 +39,7 @@ import {
   type FilterKey,
   type UrlSearch,
   toUrlSearch,
+  windowOf,
 } from '../../lib/deploymentFilters'
 import { flattenPages } from '../../lib/deploymentsCache'
 import {
@@ -107,6 +108,7 @@ function filtersOf(s: DeploymentsSearch): DeploymentFilters {
     branch: s.branch,
     author: s.author,
     q: s.q,
+    ...windowOf(s),
   }
 }
 

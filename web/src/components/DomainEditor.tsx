@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
-import { useMemo, useState, type FocusEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FocusEvent } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon, PlusGlassIcon, XGlassIcon } from '@thesvg/ui-react'
@@ -69,7 +69,15 @@ function toFieldValues(domains?: string[]): { value: string }[] {
 // Guided add flow: each domain row shows its DNS record status inline
 // (reused DomainDnsCheck) and TLS status once saved, instead of both
 // being a separate panel shown only after the fact.
-export function DomainEditor({ app }: { app: AppDetail }) {
+export function DomainEditor({
+  app,
+  initialDomain,
+  onInitialDomainUsed,
+}: {
+  app: AppDetail
+  initialDomain?: string
+  onInitialDomainUsed?: () => void
+}) {
   const { t } = useTranslation('domains')
   const isStatic = useIsStaticSite(app.name)
   const [wizardOpen, setWizardOpen] = useState(false)
@@ -89,6 +97,23 @@ export function DomainEditor({ app }: { app: AppDetail }) {
     name: 'domains',
   })
   const unsavedGuard = useUnsavedGuard(formState.isDirty)
+  // A ?domain= link prefills an unsaved row; saving stays a user action.
+  const prefilled = useRef<string>(undefined)
+  useEffect(() => {
+    if (!initialDomain) {
+      prefilled.current = undefined
+      return
+    }
+    if (prefilled.current === initialDomain) return
+    prefilled.current = initialDomain
+    if (
+      DOMAIN_PATTERN.test(initialDomain) &&
+      !app.domains?.includes(initialDomain)
+    ) {
+      append({ value: initialDomain })
+    }
+    onInitialDomainUsed?.()
+  }, [initialDomain, app.domains, append, onInitialDomainUsed])
   const watchedDomains = useWatch({ control, name: 'domains' }) ?? []
   const debouncedDomains = useDebouncedValue(watchedDomains, 400)
   const savedDomains = useMemo(() => new Set(app.domains ?? []), [app.domains])

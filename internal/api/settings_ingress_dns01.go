@@ -11,6 +11,11 @@ import (
 // SetDNS01ProviderCheck lets the dns01 setting refuse enabling while no DNS provider is connected.
 func (rt *Router) SetDNS01ProviderCheck(fn func(context.Context) bool) { rt.dns01ProviderCheck = fn }
 
+// SetDNS01HostCheck says whether the provider in use can order one host's certificate.
+func (rt *Router) SetDNS01HostCheck(fn func(ctx context.Context, host string) bool) {
+	rt.dns01HostCheck = fn
+}
+
 // dns01Resource is the wire shape of /api/v1/settings/ingress/dns01; source is stored or default.
 type dns01Resource struct {
 	Enabled           bool   `json:"enabled"`

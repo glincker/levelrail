@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { CodeBlock } from '@/components/ui/code-block'
 import { cloudflareTunnelSettingsQueryOptions } from '../../queries/cloudflareTunnel'
 import { httpsStatusQueryOptions } from '../../queries/httpsStatus'
+import { serverAddressQueryOptions } from '../../queries/serverAddress'
 import { BrandIcon } from '../BrandIcon'
 import { isLanHost } from '../../lib/urlReachability'
 import { CloudflareTunnelCard } from '../CloudflareTunnelCard'
@@ -20,14 +21,20 @@ function TunnelPanel() {
 /** AddressStep reuses the HTTPS and tunnel cards; on a home network it says the LAN address already works. */
 export default function AddressStep() {
   const { t } = useTranslation('onboarding')
-  const [method, setMethod] = useState<'domain' | 'tunnel'>('domain')
+  const [choice, setChoice] = useState<'domain' | 'tunnel' | null>(null)
   const host = window.location.hostname
   const https = useQuery({ ...httpsStatusQueryOptions(), retry: false })
+  const address = useQuery({ ...serverAddressQueryOptions(), retry: false })
   // An issued certificate or a public URL means a plain browser visit already works.
   const isPrivate =
     https.data !== undefined &&
     https.data.state !== 'issued' &&
     !https.data.dashboard_url
+  // A router or NAT blocks inbound 80 and 443, so the tunnel is the easy path.
+  const natDefault = isPrivate && address.data?.behind_nat === true
+  const method = choice ?? (natDefault ? 'tunnel' : 'domain')
+  // Waiting avoids swapping the panel under someone who already started typing.
+  if (choice === null && (https.isPending || address.isPending)) return null
   const port = window.location.port || DEFAULT_PORT
   const server = https.data?.public_host || t('address.tunnelHost')
   const tunnel = `ssh -L ${port}:127.0.0.1:${port} ${t('address.tunnelUser')}@${server}`
@@ -54,14 +61,24 @@ export default function AddressStep() {
           {
             value: 'tunnel',
             label: t('address.tunnel'),
+            isRecommended: natDefault,
             sample: <BrandIcon name="cloudflare" className="size-5" />,
           },
         ]}
-        onChange={setMethod}
+        onChange={setChoice}
         defaultLabel=""
-        recommendedLabel=""
+        recommendedLabel={t('address.recommended')}
       />
-      {method === 'domain' ? <EnableHttpsCard /> : <TunnelPanel />}
+      {natDefault ? (
+        <p className="text-sm text-muted-foreground">{t('address.nat')}</p>
+      ) : null}
+      {method === 'domain' ? (
+        <EnableHttpsCard />
+      ) : (
+        <Suspense fallback={null}>
+          <TunnelPanel />
+        </Suspense>
+      )}
     </div>
   )
 }

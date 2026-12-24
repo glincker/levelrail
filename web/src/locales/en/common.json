@@ -376,7 +376,11 @@
     "rollbackFailed": "Rollback failed",
     "rollbackStarted": "Rolling back \"{{name}}\".",
     "pending": "Working...",
-    "alreadyStopped": "{{name}} is already stopped."
+    "alreadyStopped": "{{name}} is already stopped.",
+    "startTitle": "Start {{name}}?",
+    "startDescription": "The app is started and serves traffic again.",
+    "startConfirm": "Start",
+    "alreadyRunning": "{{name}} is already running."
   },
   "unsavedGuard": {
     "title": "Discard unsaved changes?",

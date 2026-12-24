@@ -376,7 +376,11 @@
     "rollbackFailed": "ロールバックに失敗しました",
     "rollbackStarted": "「{{name}}」をロールバックしています。",
     "pending": "処理中...",
-    "alreadyStopped": "{{name}}はすでに停止しています。"
+    "alreadyStopped": "{{name}}はすでに停止しています。",
+    "startTitle": "{{name}} を起動しますか?",
+    "startDescription": "アプリが起動し、再びトラフィックを受け付けます。",
+    "startConfirm": "起動",
+    "alreadyRunning": "{{name}} はすでに実行中です。"
   },
   "unsavedGuard": {
     "title": "未保存の変更を破棄しますか?",

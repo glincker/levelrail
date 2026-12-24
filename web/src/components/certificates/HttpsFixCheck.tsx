@@ -8,7 +8,9 @@ import {
   WrenchGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { activeClient } from '../../lib/cliCommand'
+import { hubStepUpMessage, useHubStepUp } from '../../hooks/useHubStepUp'
 import { fixHttpsCommand } from '../../lib/certHub'
 import {
   httpsCheckQueryOptions,
@@ -41,13 +43,29 @@ function Finding({
   onApplied: () => void
 }) {
   const { t } = useTranslation('https')
+  const { t: tHub } = useTranslation('cloudflareHub')
   const run = useRunHttpsFix()
+  const [error, setError] = useState('')
+  const stepUp = useHubStepUp('cloudflare', (e) =>
+    setError(hubStepUpMessage(e, tHub)),
+  )
   const [uploadOpen, setUploadOpen] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const { icon: Icon, className } = SEVERITY[finding.severity]
   const brand = brandOf(finding)
   const fix = finding.fix
   // The library upload needs files, so it opens the form instead of posting.
   const upload = fix?.id === 'use_own_certificate'
+  const apply = () => {
+    if (!fix?.api) return
+    const { api, body } = fix
+    setError('')
+    void stepUp.run(async () => {
+      await run.mutateAsync({ api, body })
+      setConfirmOpen(false)
+      onApplied()
+    })
+  }
   return (
     <li className="space-y-1.5 py-2">
       <div className="flex items-start gap-2">
@@ -76,7 +94,9 @@ function Finding({
             disabled={run.isPending}
             onClick={() => {
               if (upload) setUploadOpen(true)
-              else if (fix.api) run.mutate(fix.api, { onSuccess: onApplied })
+              // A request with a body writes settings, so it is shown first.
+              else if (fix.body) setConfirmOpen(true)
+              else apply()
             }}
           >
             <WrenchGlassIcon size="1.2em" aria-hidden="true" />
@@ -100,15 +120,50 @@ function Finding({
           ) : null}
         </div>
       ) : null}
-      {run.isError ? (
+      {error && !confirmOpen ? (
         <p role="alert" className="pl-6 text-xs text-tone-danger">
-          {run.error.message}
+          {error}
         </p>
       ) : run.isSuccess ? (
         <p role="status" className="pl-6 text-xs text-tone-success">
           {t('httpsFix.applied')}
         </p>
       ) : null}
+      {fix?.api && fix.body ? (
+        <ConfirmDialog
+          open={confirmOpen}
+          onOpenChange={setConfirmOpen}
+          title={fix.label}
+          description={
+            fix.zone
+              ? t('httpsFix.wholeZone', { zone: fix.zone })
+              : fix.replaces
+                ? t('httpsFix.replaces', { values: fix.replaces })
+                : t('httpsFix.willWrite')
+          }
+          confirmLabel={t('httpsFix.apply')}
+          pending={run.isPending}
+          error={error || null}
+          onConfirm={apply}
+        >
+          {fix.hosts?.length ? (
+            <ul className="max-h-40 overflow-y-auto font-mono text-xs break-all">
+              {fix.hosts.map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
+          ) : null}
+          <CommandBlock
+            code={fix.record ?? JSON.stringify(fix.body)}
+            prompt={false}
+            wrap
+            className="p-1.5 text-xs"
+          />
+          {stepUp.dialog}
+        </ConfirmDialog>
+      ) : (
+        stepUp.dialog
+      )}
       {upload ? (
         <OwnCertUploadDialog
           open={uploadOpen}

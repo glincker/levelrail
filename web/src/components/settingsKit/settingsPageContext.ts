@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import { matchesText } from '@/lib/textMatch'
 
 export interface SectionAttention {
   /** A few words on what is wrong. */
@@ -41,9 +42,7 @@ export function useSettingsPage(): PageState | null {
 }
 
 export function matchesQuery(entry: SectionEntry, query: string): boolean {
-  const q = query.trim().toLowerCase()
-  if (!q) return true
-  return `${entry.title} ${entry.keywords}`.toLowerCase().includes(q)
+  return matchesText(query, entry.title, entry.keywords)
 }
 
 // ref: a0e9319020a6

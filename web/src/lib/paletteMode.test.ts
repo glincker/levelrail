@@ -15,9 +15,10 @@ describe('parseMode', () => {
 
   it('reads the Docker Hub words and the plus prefix', () => {
     expect(parseMode('docker nginx')).toEqual({ kind: 'docker', term: 'nginx' })
-    expect(parseMode('Deploy  redis')).toEqual({
+    expect(parseMode('deploy blog')).toBeNull()
+    expect(parseMode('Deploy  ghcr.io/org/app:1')).toEqual({
       kind: 'docker',
-      term: 'redis',
+      term: 'ghcr.io/org/app:1',
     })
     expect(parseMode('+postgres')).toEqual({ kind: 'docker', term: 'postgres' })
   })

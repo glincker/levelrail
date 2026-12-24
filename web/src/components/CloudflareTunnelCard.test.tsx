@@ -49,6 +49,15 @@ describe('CloudflareTunnelCard', () => {
     )
   })
 
+  it('asks for a route instead of claiming healthy', async () => {
+    renderCard({ enabled: true, has_token: true, status: 'connected' })
+
+    expect(
+      await screen.findByRole('link', { name: 'Add a route' }),
+    ).toHaveAttribute('href', expect.stringContaining('dash.cloudflare.com'))
+    expect(screen.queryByText('Healthy')).not.toBeInTheDocument()
+  })
+
   it('asks before disconnecting', async () => {
     const user = userEvent.setup()
     const fetchMock = renderCard({

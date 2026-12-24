@@ -145,7 +145,7 @@ export interface GitSourceResource {
   webhook_url_source?: string
   // webhook_registration is the outcome of registering the webhook on the provider.
   webhook_registration?: {
-    state: 'registered' | 'missing' | 'failed'
+    state: 'registered' | 'registering' | 'missing' | 'failed'
     error?: string
     // missing_permission is the exact provider permission to grant.
     missing_permission?: string

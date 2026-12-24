@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   rankItems,
   relatedFor,
+  verbOnlyInside,
   scoreToken,
   withinOneEdit,
 } from './paletteSearch'
@@ -87,5 +88,25 @@ describe('typo tolerance', () => {
     expect(withinOneEdit('abc', 'xyz')).toBe(false)
     expect(scoreToken('domians', 'Domains')).not.toBeNull()
     expect(scoreToken('zzzz', 'Backups')).toBeNull()
+  })
+})
+
+describe('filler words, short prefixes and verbs', () => {
+  it('does not let "my" or other filler reach MySQL or databases', () => {
+    expect(relatedFor('why is my site down').keys).not.toContain(
+      'nav-databases',
+    )
+    expect(relatedFor('my').keys).toEqual([])
+    expect(relatedFor('db').keys).toContain('nav-databases')
+    const list = [{ key: 'x', label: 'MySQL site down' }]
+    expect(rankItems(list, 'why is my site down')).toHaveLength(1)
+  })
+
+  it('never matches a verb inside another word', () => {
+    const list = [{ key: 'node-action-restart', label: 'Restart api' }]
+    expect(rankItems(list, 'start api')).toEqual([])
+    expect(rankItems(list, 'restart api')).toHaveLength(1)
+    expect(verbOnlyInside('start api', 'Restart api')).toBe(true)
+    expect(verbOnlyInside('redeploy api', 'Deploy api')).toBe(false)
   })
 })

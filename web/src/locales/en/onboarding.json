@@ -191,7 +191,9 @@
     "tunnelUser": "<user>",
     "method": "How to publish the dashboard",
     "domain": "Domain",
-    "tunnel": "Cloudflare Tunnel"
+    "tunnel": "Cloudflare Tunnel",
+    "recommended": "Recommended",
+    "nat": "This server is behind a router or NAT, so a tunnel works without port forwarding."
   },
   "backups": {
     "saved": "Backup storage saved."

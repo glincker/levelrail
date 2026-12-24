@@ -51,6 +51,10 @@ After any fix, press **Re-check**. The diagnosis never assumes a fix worked.
 
 The record to create depends on the name: an address record (`A`, or `AAAA` for an IPv6-only server) at a zone apex such as `example.com` or `example.co.uk`, and a `CNAME` to this server's public hostname for a subdomain such as `app.example.com`. When the server has no public hostname set, a subdomain gets an address record too.
 
+## When the DNS account is not connected
+
+If no connected account holds the zone, the diagnosis (dashboard and `domains diagnose`) names the public DNS host, for example "DNS for example.com is at Cloudflare". Add the record there, or connect the account that holds the zone. Publishing through a tunnel is only offered when the tunnel's Cloudflare account holds the zone.
+
 ## Propagation
 
 The result includes a `propagation` block:
@@ -78,6 +82,19 @@ levelrail-cli domains diagnose shop.example.com --output json --query "checks[?s
 ```
 
 `--fix` only runs fixes of kind `auto`. Guided and manual fixes are printed, never applied.
+
+## HTTPS fixes in place
+
+**Fix my HTTPS** (and `domains fix-https`) can write three fixes when a connected account holds the zone: the CAA record, the DNS record, and Full (strict) for a Cloudflare proxied zone. The dashboard shows what will be written and asks once. Without a connected zone you get the record or setting to enter by hand.
+
+```bash
+levelrail-cli domains fix-https shop.example.com               # list the checks and their ids
+levelrail-cli domains fix-https shop.example.com --apply caa   # show the write, confirm, then check again
+```
+
+Add `--yes` to skip the question in scripts. The writes use the DNS zone record and zone security routes, so their permissions apply. DNS record writes have no step-up. If a record changed after the check, the write is refused and you run the check again.
+
+Full (strict) changes the whole Cloudflare zone, so the confirmation names the zone and every proxied host in it. It is offered only when each of those hosts has a valid Cloudflare origin certificate or a public certificate on this server. It is a critical change: the dashboard asks you to confirm your identity, and the CLI needs `--otp` with an authenticator code.
 
 ## From the API
 

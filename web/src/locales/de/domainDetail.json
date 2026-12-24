@@ -163,5 +163,14 @@
     "title": "Zuordnung",
     "attachBody": "Ordnen Sie diese Domain einer App zu, damit Levelrail den Verkehr leitet und das Zertifikat ausstellt.",
     "detachBody": "Beim Trennen wird kein Verkehr mehr an die App geleitet. DNS-Einträge bleiben bestehen."
-  }
+  },
+  "urlSource": {
+    "label": "App-URL",
+    "base": "Basisdomain *.{{base}}",
+    "own": "Eigene Domain",
+    "keep": "Eine neue Basisdomain benennt bestehende Apps nicht um.",
+    "change": "Basisdomain ändern"
+  },
+  "pendingFailed": "Cloudflare-Daten nicht geladen",
+  "retry": "Erneut versuchen"
 }

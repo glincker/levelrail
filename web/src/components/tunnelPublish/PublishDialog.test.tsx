@@ -14,6 +14,7 @@ const PLAN = {
   dry_run: true,
   changes: [{ id: 'dns_record', action: 'replace', detail: 'A 192.0.2.1' }],
   needs_confirm: ['dns_record'],
+  plan_hash: 'p1',
 }
 
 afterEach(() => vi.unstubAllGlobals())
@@ -48,6 +49,10 @@ describe('PublishDialog', () => {
     fireEvent.click(screen.getByRole('checkbox'))
     await waitFor(() => expect(apply).toBeEnabled())
     expect(bodies.every((b) => b.includes('"dry_run":true'))).toBe(true)
+    fireEvent.click(apply)
+    await waitFor(() =>
+      expect(bodies.some((b) => b.includes('"plan_hash":"p1"'))).toBe(true),
+    )
   })
 
   it('prefills from an existing domain', () => {

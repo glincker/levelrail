@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/popover'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { matchesText } from '@/lib/textMatch'
 
 export interface ComboboxOption {
   value: string
@@ -51,11 +52,7 @@ export function Combobox({
   const listRef = useRef<HTMLDivElement>(null)
 
   const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase()
-    if (!query) return options
-    return options.filter((option) =>
-      option.label.toLowerCase().includes(query),
-    )
+    return options.filter((option) => matchesText(search, option.label))
   }, [options, search])
 
   const selected = options.find((option) => option.value === value)

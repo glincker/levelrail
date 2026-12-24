@@ -1,4 +1,5 @@
 {
+  "dnsElsewhere": "Le DNS de {{zone}} est chez {{provider}}, sur un compte non connecté ici.",
   "readOnlyNotice": "Vous avez un accès en lecture seule. Demandez à un administrateur l'accès au déploiement pour modifier ces paramètres.",
   "authGate": {
     "badgeOn": "Contrôle d'accès actif",
@@ -330,7 +331,6 @@
       "open": "Ouvrir {{domain}} dans un nouvel onglet",
       "dnsRecord": "Afficher l'enregistrement DNS",
       "diagnose": "Diagnostiquer",
-      "hideDiagnose": "Masquer le diagnostic",
       "copy": "Copier le domaine",
       "copied": "Domaine copié",
       "recheck": "Revérifier le DNS",
@@ -707,7 +707,9 @@
     "recordValue": "Valeur",
     "orInstead": "ou à la place",
     "recordsNone": "Définissez une adresse publique pour voir l'enregistrement à créer.",
-    "dnsStatus": "Statut DNS"
+    "dnsStatus": "Statut DNS",
+    "unset": "L'adresse publique de ce serveur n'est pas définie.",
+    "unsetLink": "Définir l'adresse du serveur"
   },
   "enforcement": {
     "savedNotEnforced": "Enregistré, non appliqué",
@@ -1686,6 +1688,34 @@
       "off": "HTTPS désactivé",
       "failed": "HTTPS en échec"
     },
-    "httpsSettings": "Paramètres HTTPS"
+    "httpsSettings": "Paramètres HTTPS",
+    "urlOffer": "Utilisez-le aussi comme URL du tableau de bord, pour que les passkeys et les liens le suivent.",
+    "urlSkip": "Pas maintenant",
+    "urlUse": "Utiliser comme URL du tableau de bord",
+    "urlSaved": "URL du tableau de bord enregistrée."
+  },
+  "fixAll": {
+    "button_one": "Réparer {{count}} domaine en panne",
+    "button_other": "Réparer {{count}} domaines en panne",
+    "title": "Réparer les domaines en panne",
+    "group": {
+      "create": "Nouveaux enregistrements",
+      "replace": "Remplacements"
+    },
+    "old": "Ancien :",
+    "new": "Nouveau :",
+    "connector": "Remplace le connecteur du tunnel.",
+    "exists": "Enregistrement déjà correct.",
+    "none": "Réparation impossible ici.",
+    "planning": "Vérification...",
+    "cancelled": "Annulé",
+    "result": {
+      "running": "Écriture...",
+      "done": "Terminé",
+      "changed": "Modifié, non écrit. Rouvrez pour vérifier."
+    },
+    "summary": "{{done}} réussis, {{failed}} en échec",
+    "confirm_one": "Écrire {{count}} enregistrement",
+    "confirm_other": "Écrire {{count}} enregistrements"
   }
 }

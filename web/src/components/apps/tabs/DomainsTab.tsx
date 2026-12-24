@@ -7,8 +7,17 @@ import { AppIngressLimitsCard } from '../../AppIngressLimitsCard'
 import { ShieldRecommendedCard } from '../../ShieldRecommendedCard'
 import { showDomainExtras } from '../../../lib/appTabState'
 import { PublishSection } from '../../tunnelPublish/PublishSection'
+import { AppUrlSource } from '../AppUrlSource'
 
-export function DomainsTab({ name }: { name: string }) {
+export function DomainsTab({
+  name,
+  initialDomain,
+  onInitialDomainUsed,
+}: {
+  name: string
+  initialDomain?: string
+  onInitialDomainUsed?: () => void
+}) {
   const { data: app } = useApp(name)
 
   return (
@@ -18,8 +27,13 @@ export function DomainsTab({ name }: { name: string }) {
         <DomainAttachButton appId={name} />
       </div>
       <UpstreamHttpsNotice appName={name} />
+      <AppUrlSource domains={app.domains} />
       <PublishSection app={name} domains={app.domains} />
-      <DomainEditor app={app} />
+      <DomainEditor
+        app={app}
+        initialDomain={initialDomain}
+        onInitialDomainUsed={onInitialDomainUsed}
+      />
       {showDomainExtras(app.domains) ? (
         <>
           <ShieldRecommendedCard appName={name} />

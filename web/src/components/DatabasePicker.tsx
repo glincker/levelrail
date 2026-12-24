@@ -12,6 +12,7 @@ import {
 } from '@/lib/databaseCatalog'
 import { BrandIcon } from './BrandIcon'
 import { EngineMark } from './EngineMark'
+import { matchesText } from '@/lib/textMatch'
 
 type FamilyFilter = 'all' | DatabaseFamily
 
@@ -128,12 +129,7 @@ export function DatabasePicker({
 
   const visible = entries.filter((entry) => {
     if (family !== 'all' && entry.family !== family) return false
-    if (!query) return true
-    return (
-      entry.label.toLowerCase().includes(query) ||
-      entry.engineId.includes(query) ||
-      taglineFor(entry).toLowerCase().includes(query)
-    )
+    return matchesText(query, entry.label, entry.engineId, taglineFor(entry))
   })
 
   const groups = DATABASE_FAMILIES.map((f) => ({

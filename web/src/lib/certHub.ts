@@ -1,6 +1,7 @@
 import type { CertificateCenterRow } from './certificateCenter'
 import type { CertHubFilter, CertHubView } from './certHubSearch'
 import { isInternalCert, isProxyManagedCert } from './certStatus'
+import { matchesText } from '@/lib/textMatch'
 
 export type CertBadgeId =
   | 'public'
@@ -103,10 +104,8 @@ export function matchesQuery(
   row: CertificateCenterRow,
   query: string,
 ): boolean {
-  const q = query.trim().toLowerCase()
-  if (!q) return true
   const hay = [...names(row), row.appName ?? '', row.cert?.issuer ?? '']
-  return hay.some((s) => s.toLowerCase().includes(q))
+  return matchesText(query, ...hay)
 }
 
 // Issuer CommonName patterns per CA. R/E plus digits and WR/WE plus digits are the

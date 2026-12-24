@@ -3,6 +3,7 @@ package api
 import (
 	"net/http"
 	"slices"
+	"time"
 
 	"github.com/glincker/levelrail/internal/cloudflarehub"
 )
@@ -27,6 +28,8 @@ type cloudflareSecurityRequest struct {
 		IncludeSubdomains *bool `json:"include_subdomains"`
 		Preload           *bool `json:"preload"`
 	} `json:"hsts"`
+	// Force moves to strict even when a proxied host has no valid origin certificate.
+	Force  bool `json:"force"`
 	DryRun bool `json:"dry_run"`
 }
 
@@ -38,9 +41,11 @@ type cloudflareSecurityRow struct {
 }
 
 type cloudflareSecurityPlan struct {
-	Diff     []cloudflareSecurityRow `json:"diff"`
-	Critical bool                    `json:"critical"`
-	StepUp   cloudflareDNSStepUp     `json:"step_up"`
+	Diff []cloudflareSecurityRow `json:"diff"`
+	// Missing lists proxied hosts a move to strict would break.
+	Missing  []string            `json:"missing"`
+	Critical bool                `json:"critical"`
+	StepUp   cloudflareDNSStepUp `json:"step_up"`
 }
 
 var cloudflareSecurityReads hubReadCache[cloudflarehub.ZoneSecurity]
@@ -160,19 +165,33 @@ func (rt *Router) handlePutCloudflareSecurity(w http.ResponseWriter, r *http.Req
 		return
 	}
 	next, patch, rows := req.merge(cur)
-	critical := slices.ContainsFunc(rows, func(x cloudflareSecurityRow) bool { return x.Weakens })
+	critical, reason := slices.ContainsFunc(rows, func(x cloudflareSecurityRow) bool { return x.Weakens }), cloudflareSecurityReason
+	missing := []string{}
+	if patch.SSL != nil && *patch.SSL == "strict" {
+		if _, missing, err = rt.proxiedHostsWithoutOrigin(r.Context(), c, zoneID, time.Now().UTC()); err != nil {
+			rt.cloudflareConsoleError(w, "api: cloudflare zone security: check origin certificates", err)
+			return
+		}
+		if !critical {
+			critical, reason = true, cloudflareSSLModeReason
+		}
+	}
 	if rows == nil {
 		rows = []cloudflareSecurityRow{}
 	}
 	if wantsDryRun(r, req.DryRun) {
-		plan := cloudflareSecurityPlan{Diff: rows, Critical: critical}
+		plan := cloudflareSecurityPlan{Diff: rows, Missing: missing, Critical: critical}
 		if critical {
-			plan.StepUp = cloudflareDNSStepUp{Required: true, Reason: cloudflareSecurityReason}
+			plan.StepUp = cloudflareDNSStepUp{Required: true, Reason: reason}
 		}
 		writeJSON(w, http.StatusOK, plan)
 		return
 	}
-	if !rt.requireHubStepUp(w, r, hubProviderCloudflare, critical, cloudflareSecurityReason) {
+	if len(missing) > 0 && !req.Force {
+		writeOriginNotReady(w, missing)
+		return
+	}
+	if !rt.requireHubStepUp(w, r, hubProviderCloudflare, critical, reason) {
 		return
 	}
 	fields := make([]string, 0, len(rows))
@@ -181,7 +200,7 @@ func (rt *Router) handlePutCloudflareSecurity(w http.ResponseWriter, r *http.Req
 	}
 	err = c.ApplyZoneSecurity(r.Context(), zoneID, patch)
 	cloudflareSecurityReads.invalidate(securityCacheKey(zoneID))
-	detail := map[string]any{"zone": zoneID, "fields": fields, "critical": critical}
+	detail := map[string]any{"zone": zoneID, "fields": fields, "critical": critical, "forced": req.Force && len(missing) > 0}
 	if err != nil {
 		detail["failed"] = true
 	}

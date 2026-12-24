@@ -103,7 +103,19 @@ func TestHandleEnableHTTPS(t *testing.T) {
 		rt, db := newTestRouter(t)
 		cookie := loginTestSession(t, rt, db)
 		rec := post(rt, cookie, `{"email":"a@glincker.com"}`)
-		if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "APP_PUBLIC_HOST") {
+		if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "Server address card") {
+			t.Fatalf("got %d %s", rec.Code, rec.Body.String())
+		}
+	})
+
+	t.Run("detected address behind NAT keeps the IP name", func(t *testing.T) {
+		rt, db := newTestRouter(t)
+		rt.detectPublicIPs = func(context.Context) []string { return []string{"203.0.113.5"} }
+		rt.interfaceAddrs = func() ([]net.Addr, error) { return nil, nil }
+		rt.doctorDialContext = fakeDoctorOfflineDialContext
+		cookie := loginTestSession(t, rt, db)
+		rec := post(rt, cookie, `{"email":"a@glincker.com","staging":true}`)
+		if rec.Code != http.StatusAccepted || !strings.Contains(rec.Body.String(), "203-0-113-5.sslip.io") {
 			t.Fatalf("got %d %s", rec.Code, rec.Body.String())
 		}
 	})

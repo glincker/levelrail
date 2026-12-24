@@ -1,4 +1,5 @@
 {
+  "dnsElsewhere": "{{zone}} 的 DNS 位于 {{provider}}，但该账户未在此连接。",
   "readOnlyNotice": "你只有只读权限。如需修改这些设置,请联系管理员获取部署权限。",
   "authGate": {
     "badgeOn": "认证网关已开启",
@@ -326,7 +327,6 @@
       "open": "在新标签页中打开 {{domain}}",
       "dnsRecord": "显示 DNS 记录",
       "diagnose": "诊断",
-      "hideDiagnose": "隐藏诊断",
       "copy": "复制域名",
       "copied": "域名已复制",
       "recheck": "重新检查 DNS",
@@ -700,7 +700,9 @@
     "recordValue": "值",
     "orInstead": "或者改用",
     "recordsNone": "设置公网地址以查看需要创建的记录。",
-    "dnsStatus": "DNS 状态"
+    "dnsStatus": "DNS 状态",
+    "unset": "尚未设置此服务器的公网地址。",
+    "unsetLink": "设置服务器地址"
   },
   "enforcement": {
     "savedNotEnforced": "已保存,未强制执行",
@@ -1662,6 +1664,32 @@
       "off": "HTTPS 未启用",
       "failed": "HTTPS 失败"
     },
-    "httpsSettings": "HTTPS 设置"
+    "httpsSettings": "HTTPS 设置",
+    "urlOffer": "同时将其用作控制台 URL，使通行密钥和链接随之更新。",
+    "urlSkip": "暂不",
+    "urlUse": "用作控制台 URL",
+    "urlSaved": "控制台 URL 已保存。"
+  },
+  "fixAll": {
+    "button_other": "修复 {{count}} 个异常域名",
+    "title": "修复异常域名",
+    "group": {
+      "create": "新记录",
+      "replace": "替换"
+    },
+    "old": "原值:",
+    "new": "新值:",
+    "connector": "将替换隧道连接器。",
+    "exists": "记录已正确。",
+    "none": "无法在此修复。",
+    "planning": "检查中...",
+    "cancelled": "已取消",
+    "result": {
+      "running": "写入中...",
+      "done": "完成",
+      "changed": "内容已变化，未写入。请重新打开查看。"
+    },
+    "summary": "成功 {{done}}，失败 {{failed}}",
+    "confirm_other": "写入 {{count}} 条记录"
   }
 }

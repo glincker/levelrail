@@ -1,4 +1,5 @@
 {
+  "dnsElsewhere": "O DNS de {{zone}} está na {{provider}}, em uma conta não conectada aqui.",
   "readOnlyNotice": "Você tem acesso somente leitura. Peça a um administrador acesso de deploy para alterar estas configurações.",
   "authGate": {
     "badgeOn": "Gate de autenticação ativo",
@@ -330,7 +331,6 @@
       "open": "Abrir {{domain}} em uma nova aba",
       "dnsRecord": "Mostrar registro DNS",
       "diagnose": "Diagnosticar",
-      "hideDiagnose": "Ocultar diagnóstico",
       "copy": "Copiar domínio",
       "copied": "Domínio copiado",
       "recheck": "Verificar DNS novamente",
@@ -707,7 +707,9 @@
     "recordValue": "Valor",
     "orInstead": "ou em vez disso",
     "recordsNone": "Defina um endereço público para ver o registro a criar.",
-    "dnsStatus": "Status do DNS"
+    "dnsStatus": "Status do DNS",
+    "unset": "O endereço público deste servidor não está definido.",
+    "unsetLink": "Definir endereço do servidor"
   },
   "enforcement": {
     "savedNotEnforced": "Salvo, mas não aplicado",
@@ -1686,6 +1688,34 @@
       "off": "HTTPS desativado",
       "failed": "HTTPS falhou"
     },
-    "httpsSettings": "Configurações de HTTPS"
+    "httpsSettings": "Configurações de HTTPS",
+    "urlOffer": "Use também como URL do painel, para que passkeys e links o sigam.",
+    "urlSkip": "Agora não",
+    "urlUse": "Usar como URL do painel",
+    "urlSaved": "URL do painel salva."
+  },
+  "fixAll": {
+    "button_one": "Corrigir {{count}} domínio com problema",
+    "button_other": "Corrigir {{count}} domínios com problema",
+    "title": "Corrigir domínios com problema",
+    "group": {
+      "create": "Novos registros",
+      "replace": "Substituições"
+    },
+    "old": "Antes:",
+    "new": "Depois:",
+    "connector": "Substitui o conector do túnel.",
+    "exists": "O registro já está correto.",
+    "none": "Não é possível corrigir aqui.",
+    "planning": "Verificando...",
+    "cancelled": "Cancelado",
+    "result": {
+      "running": "Gravando...",
+      "done": "Concluído",
+      "changed": "Mudou e não foi gravado. Reabra para revisar."
+    },
+    "summary": "{{done}} concluídos, {{failed}} com falha",
+    "confirm_one": "Gravar {{count}} registro",
+    "confirm_other": "Gravar {{count}} registros"
   }
 }

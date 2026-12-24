@@ -384,6 +384,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_GAME_STATUS_CACHE` | [`games.status_cache`](/runtime-settings-networking#games) | `5s` |
 | `APP_GAME_STATUS_TIMEOUT` | [`games.status_timeout`](/runtime-settings-networking#games) | `3s` |
 | `APP_HETZNER_CACHE_TTL_SECS` | [`hetzner.cache_ttl_secs`](/runtime-settings-networking#hetzner) | `60` |
+| `APP_DNS01_DELEGATION_BUDGET` | [`ingress.auto_dns01_delegation_budget`](/runtime-settings-networking#ingress) | `2s` |
+| `APP_DNS01_DELEGATION_RETRY` | [`ingress.auto_dns01_delegation_retry`](/runtime-settings-networking#ingress) | `1m` |
+| `APP_DNS01_DELEGATION_TTL` | [`ingress.auto_dns01_delegation_ttl`](/runtime-settings-networking#ingress) | `10m` |
 | `APP_INGRESS_BODY_READ_TIMEOUT_SECONDS` | [`ingress.body_read_timeout_seconds`](/runtime-settings-networking#ingress) | `1800` |
 | `APP_INGRESS_CA_RETRY_BACKOFF` | [`ingress.ca_switch_retry_base`](/runtime-settings-networking#ingress) | `1m` |
 | `APP_INGRESS_CA_RETRY_BACKOFF_MAX` | [`ingress.ca_switch_retry_max`](/runtime-settings-networking#ingress) | `1h` |

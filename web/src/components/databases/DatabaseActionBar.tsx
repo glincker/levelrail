@@ -36,7 +36,7 @@ const BackupSetupDialog = lazy(() =>
 )
 
 // Mounted only while open, so linked apps are read at the moment they matter.
-function StopDatabaseConfirm({
+export function StopDatabaseConfirm({
   name,
   onOpenChange,
   onConfirm,

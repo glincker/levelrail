@@ -191,7 +191,9 @@
     "tunnelUser": "<user>",
     "method": "ダッシュボードの公開方法",
     "domain": "ドメイン",
-    "tunnel": "Cloudflare Tunnel"
+    "tunnel": "Cloudflare Tunnel",
+    "recommended": "推奨",
+    "nat": "このサーバーはルーターまたは NAT の内側にあるため、トンネルならポート転送なしで使えます。"
   },
   "backups": {
     "saved": "バックアップ先を保存しました。"

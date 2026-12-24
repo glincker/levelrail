@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"text/tabwriter"
 
@@ -54,18 +55,54 @@ func runSearchQuery(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitUsage
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	resp, err := client.Search(context.Background(), q, *kind, *limit, "")
+	locale, tz := searchLocale(lookupEnv)
+	resp, err := client.SearchWith(context.Background(), apiclient.SearchParams{Q: q, Kind: *kind, Limit: *limit, Locale: locale, TZ: tz})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("search: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, resp, func() { printSearchHits(stdout, resp) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, resp, func() { printSearchHits(stdout, prog, resp) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
 	return exitOK
 }
 
-func printSearchHits(out io.Writer, resp apiclient.SearchResponse) {
+// searchLocale reads the shell's language and time zone; empty values mean English and UTC.
+func searchLocale(lookupEnv func(string) (string, bool)) (locale, tz string) {
+	for _, key := range []string{"LC_ALL", "LC_MESSAGES", "LANG"} {
+		if v, ok := lookupEnv(key); ok && v != "" {
+			v, _, _ = strings.Cut(v, ".")
+			v, _, _ = strings.Cut(v, "@")
+			if v != "C" && v != "POSIX" {
+				locale = strings.ReplaceAll(v, "_", "-")
+			}
+			break
+		}
+	}
+	if v, ok := lookupEnv("TZ"); ok && v != "" {
+		return locale, strings.TrimPrefix(v, ":")
+	}
+	if target, err := os.Readlink("/etc/localtime"); err == nil {
+		_, tz, _ = strings.Cut(target, "zoneinfo/")
+	}
+	return locale, tz
+}
+
+func interpretationLine(in *apiclient.SearchInterpretation) string {
+	if in == nil {
+		return ""
+	}
+	parts := make([]string, len(in.Parts))
+	for i, p := range in.Parts {
+		parts[i] = p.Type + "=" + p.Value
+	}
+	return strings.Join(parts, ", ")
+}
+
+func printSearchHits(out io.Writer, prog string, resp apiclient.SearchResponse) {
+	if line := interpretationLine(resp.Interpretation); line != "" {
+		_, _ = fmt.Fprintf(out, "understood as: %s\n", line)
+	}
 	if len(resp.Hits) == 0 {
 		_, _ = fmt.Fprintln(out, "no matches")
 		return
@@ -81,6 +118,9 @@ func printSearchHits(out io.Writer, resp apiclient.SearchResponse) {
 			detail = "needs " + h.Action.Ability
 			if h.Action.Confirm {
 				detail += ", asks to confirm"
+			}
+			if h.Action.CLI != "" {
+				detail = prog + " " + h.Action.CLI + "  (" + detail + ")"
 			}
 		}
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", h.Kind, h.Title, detail)

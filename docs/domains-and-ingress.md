@@ -224,6 +224,8 @@ Switching CA (staging to production, or from the internal issuer to ACME) drops 
 
 At first start the control plane works out its own public IP, in this order:
 
+The HTTPS card, the DNS checks and the record hints read the address live: `APP_PUBLIC_HOST`, else the address saved on the **Server address** card, else detection. Behind NAT (including cloud 1:1 NAT) the automatic IP name is still offered, but it only works if ports 80 and 443 reach this server. A [Cloudflare Tunnel](/cloudflare-tunnel) is the alternative.
+
 1. `APP_PUBLIC_HOST`, if set (an IP, or a hostname if you only need it for DNS checks). This always wins.
 2. Otherwise it asks public what-is-my-IP services (`api.ipify.org`, `icanhazip.com`, `ifconfig.me`) and takes the first public answer. Private, loopback and link-local answers are ignored.
 
@@ -385,7 +387,7 @@ For a domain that does not load, start with [Diagnose a domain](/domain-diagnosi
 | Error or symptom | Where you see it | Fix |
 | --- | --- | --- |
 | `store: domain "shop.example.com" is already in use by service "api"` (409) | `apps domains add`, the Domains tab | A hostname belongs to one app. Remove it from the other app first, or use another hostname. |
-| `this server's public address is unknown; set APP_PUBLIC_HOST` | Domain doctor, go-live | Set `APP_PUBLIC_HOST` to the address that reaches ports 80 and 443, then restart. |
+| `this server's public address is unknown; save it on the Server address card on the Domains page` | Domain doctor, go-live | Save the address that reaches ports 80 and 443 on the **Server address** card. No restart is needed. |
 | `sign-in over plain HTTP is disabled on this instance; sign in at https://...` | Sign-in page | Open the `https://` dashboard URL in the message. If you already are on it, check the warn log line `refused sign-in over plain HTTP` (peer, forwarded proto, reason) and the Doctor row "Ingress peer address". |
 | Hint `unreachable`, `rate_limited`, `dns` or `caa` | Enable HTTPS card | See the [hint table](#one-click-https-for-the-dashboard) above. |
 | `external_reachability_80` warning | `levelrail-cli doctor` | The check dials the server's own public address from the server. A router without hairpin support can fail it. Test from outside the network. |

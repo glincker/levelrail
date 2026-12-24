@@ -9,6 +9,8 @@ import (
 	"net/netip"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/domaindoctor"
+	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -50,15 +52,34 @@ func (rt *Router) serverAddressOverrideIPs(ctx context.Context) []string {
 	return out
 }
 
-// advertisedPublicHost is APP_PUBLIC_HOST, else the override's first address.
+// advertisedPublicHost is the live server address, else the override's first address.
 func (rt *Router) advertisedPublicHost(ctx context.Context) string {
-	if rt.publicHost != "" {
-		return rt.publicHost
+	if h := rt.autoHostAddress(ctx); h != "" {
+		return h
 	}
 	if ips := rt.serverAddressOverrideIPs(ctx); len(ips) > 0 {
 		return ips[0]
 	}
 	return ""
+}
+
+// liveServerHost is the configured host, else the saved address, else live
+// detection. A host probed at startup only counts when the live probe is empty.
+func (rt *Router) liveServerHost(ctx context.Context) (host, source string) {
+	startup := rt.publicHostSource == ingress.PublicHostSourceDetected
+	if rt.publicHost != "" && !startup {
+		return rt.publicHost, rt.publicHostSource
+	}
+	if ips := rt.serverAddressOverrideIPs(ctx); len(ips) > 0 {
+		return ips[0], serverAddressSourceOverride
+	}
+	p := splitFamilies(rt.probedPublicIPs(ctx))
+	for _, ip := range []string{p.IPv4, p.IPv6} {
+		if ip != "" {
+			return ip, serverAddressSourceDetected
+		}
+	}
+	return rt.publicHost, rt.publicHostSource
 }
 
 type serverAddressPair struct {
@@ -149,17 +170,17 @@ func (rt *Router) handleGetServerAddress(w http.ResponseWriter, r *http.Request)
 
 func dnsRecordsFor(domain string, ips serverAddressPair, baseDomain, publicHost string) []dnsRecordSuggestion {
 	var out []dnsRecordSuggestion
-	if ips.IPv4 != "" {
+	if domaindoctor.UsableTarget(ips.IPv4) {
 		out = append(out, dnsRecordSuggestion{Type: "A", Name: domain, Value: ips.IPv4})
 	}
-	if ips.IPv6 != "" {
+	if domaindoctor.UsableTarget(ips.IPv6) {
 		out = append(out, dnsRecordSuggestion{Type: "AAAA", Name: domain, Value: ips.IPv6})
 	}
 	target := ""
 	switch {
 	case baseDomain != "" && !strings.EqualFold(baseDomain, domain) && !strings.HasSuffix(domain, "."+baseDomain):
 		target = baseDomain
-	case publicHost != "" && net.ParseIP(publicHost) == nil && !strings.EqualFold(publicHost, domain):
+	case domaindoctor.UsableTarget(publicHost) && net.ParseIP(publicHost) == nil && !strings.EqualFold(publicHost, domain):
 		target = publicHost
 	}
 	if target != "" && !strings.HasPrefix(domain, "*.") {
@@ -231,5 +252,6 @@ func (rt *Router) handleSetServerAddress(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	rt.logger.Info("api: server address override set", slog.String("ipv4", o.IPv4), slog.String("ipv6", o.IPv6))
+	rt.nudgeReconciler()
 	rt.handleGetServerAddress(w, r)
 }

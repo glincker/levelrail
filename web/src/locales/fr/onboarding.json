@@ -191,7 +191,9 @@
     "tunnelUser": "<user>",
     "method": "Comment publier le tableau de bord",
     "domain": "Domaine",
-    "tunnel": "Cloudflare Tunnel"
+    "tunnel": "Cloudflare Tunnel",
+    "recommended": "Recommandé",
+    "nat": "Ce serveur est derrière un routeur ou un NAT, un tunnel fonctionne sans redirection de ports."
   },
   "backups": {
     "saved": "Stockage des sauvegardes enregistré."

@@ -18,6 +18,7 @@ type DB interface {
 	BeginTx(ctx context.Context, opts *sql.TxOptions) (*sql.Tx, error)
 }
 
+// candidateLimit is the most authorized rows one query ranks, and the size of the first index page.
 const candidateLimit = 500
 
 func docHash(d Doc) string {
@@ -118,6 +119,8 @@ func boolInt(b bool) int {
 type candidate struct {
 	doc       Doc
 	relevance float64
+	// loose marks a typo match.
+	loose bool
 }
 
 func likeArg(s string) string {
@@ -129,10 +132,10 @@ func ftsPhrase(term string) string {
 	return `"` + strings.ReplaceAll(term, `"`, `""`) + `"`
 }
 
-// fetchCandidates returns the best-ranked raw rows for q. It is deliberately
+// fetchCandidates returns one page of the best-ranked raw rows for q. It is deliberately
 // unexported: the only reader of the index is Service.Search, which filters
 // through the Authorizer before ranking.
-func fetchCandidates(ctx context.Context, db DB, q Query, kind Kind, mode matchMode) ([]candidate, error) {
+func fetchCandidates(ctx context.Context, db DB, q Query, kind Kind, mode matchMode, offset, size int) ([]candidate, error) {
 	var (
 		where []string
 		args  []any
@@ -147,22 +150,24 @@ func fetchCandidates(ctx context.Context, db DB, q Query, kind Kind, mode matchM
 	}
 	sel := `SELECT d.ref, d.kind, d.title, d.body, d.tags, d.app, d.env, d.node, d.prefix, d.name, d.ability, d.confirm, d.href, d.action_id, d.updated_at`
 	from := ` FROM search_docs d`
-	order := ` ORDER BY d.updated_at DESC`
+	order := ` ORDER BY d.updated_at DESC, d.id`
 	if len(long) > 0 {
 		sel += `, bm25(search_docs_fts, 5.0, 1.0)`
 		from = ` FROM search_docs_fts JOIN search_docs d ON d.id = search_docs_fts.rowid`
-		order = ` ORDER BY bm25(search_docs_fts, 5.0, 1.0)`
-		phrases := make([]string, len(long))
-		for i, t := range long {
-			phrases[i] = ftsPhrase(t)
+		order = ` ORDER BY bm25(search_docs_fts, 5.0, 1.0), d.id`
+		var phrases, typos []string
+		for _, t := range long {
+			if mode == matchLoose && typoable(t) {
+				typos = append(typos, t)
+			} else {
+				phrases = append(phrases, ftsPhrase(t))
+			}
 		}
-		join := " AND "
-		if mode == matchLoose {
-			join = " OR "
-			phrases = trigramPhrases(long)
+		if len(typos) > 0 {
+			phrases = append(phrases, "("+strings.Join(trigramPhrases(typos), " OR ")+")")
 		}
 		where = append(where, `search_docs_fts MATCH ?`)
-		args = append(args, strings.Join(phrases, join))
+		args = append(args, strings.Join(phrases, " AND "))
 	} else {
 		sel += `, 0.0`
 	}
@@ -190,11 +195,31 @@ func fetchCandidates(ctx context.Context, db DB, q Query, kind Kind, mode matchM
 		where = append(where, `d.kind = ?`)
 		args = append(args, string(kind))
 	}
+	if ids := otherVerbActions(q.verb); len(ids) > 0 {
+		where = append(where, `d.action_id NOT IN (?`+strings.Repeat(",?", len(ids)-1)+`)`)
+		for _, id := range ids {
+			args = append(args, id)
+		}
+	}
+	if q.status != "" {
+		// The provider writes the status as the first word of a deployment's body.
+		where = append(where, `d.body LIKE ? ESCAPE '\'`)
+		args = append(args, q.status+"%")
+	}
+	if !q.since.IsZero() {
+		where = append(where, `d.updated_at >= ?`)
+		args = append(args, q.since.Unix())
+	}
+	if !q.until.IsZero() {
+		where = append(where, `d.updated_at < ?`)
+		args = append(args, q.until.Unix())
+	}
 	query := sel + from
 	if len(where) > 0 {
 		query += ` WHERE ` + strings.Join(where, " AND ")
 	}
-	query += order + fmt.Sprintf(` LIMIT %d`, candidateLimit)
+	query += order + ` LIMIT ? OFFSET ?`
+	args = append(args, size, offset)
 
 	rows, err := db.QueryContext(ctx, query, args...)
 	if err != nil {
@@ -220,7 +245,7 @@ func fetchCandidates(ctx context.Context, db DB, q Query, kind Kind, mode matchM
 		d.Confirm = confirm != 0
 		d.UpdatedAt = time.Unix(updated, 0)
 		d.Tags = splitTags(tags)
-		c.relevance = 1
+		c.relevance, c.loose = 1, mode == matchLoose
 		if len(long) > 0 {
 			c.relevance = max(-bm, 0.01)
 		}

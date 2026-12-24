@@ -30,7 +30,11 @@ import { usePaletteSearch } from '../hooks/usePaletteSearch'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { recordSearchUse } from '../queries/search'
 import type { PaletteItem, PreviewAction } from './commandPaletteData'
-import { ChipBar, PaletteFooter } from './commandPaletteEntries'
+import {
+  ChipBar,
+  InterpretationBar,
+  PaletteFooter,
+} from './commandPaletteEntries'
 import { PaletteList } from './paletteList'
 import { ModePills } from './palette/ModePills'
 import { RecentBubbles } from './palette/RecentBubbles'
@@ -104,7 +108,20 @@ export function CommandPalette({
     describe: (o) =>
       t('drag.moved', { x: Math.round(o.x), y: Math.round(o.y) }),
   })
-  const ps = usePaletteSearch(open)
+  const currentApp = useRouterState({
+    select: (st) => /^\/apps\/([^/]+)/.exec(st.location.pathname)?.[1],
+  })
+  const currentDatabase = useRouterState({
+    select: (st) => /^\/databases\/([^/]+)/.exec(st.location.pathname)?.[1],
+  })
+  const ps = usePaletteSearch(
+    open,
+    currentApp
+      ? `app:${decodeURIComponent(currentApp)}`
+      : currentDatabase
+        ? `database:${decodeURIComponent(currentDatabase)}`
+        : undefined,
+  )
   const navigate = useNavigate()
   const layout = usePaletteBubbleLayout()
   const coreItems = usePaletteBaseItems(onShowShortcuts, ps.text.trim() !== '')
@@ -125,9 +142,6 @@ export function CommandPalette({
         : null,
     [step, language.step, t],
   )
-  const currentApp = useRouterState({
-    select: (st) => /^\/apps\/([^/]+)/.exec(st.location.pathname)?.[1],
-  })
   const expand = React.useCallback(
     (kind: string) => setExpanded((prev) => new Set(prev).add(kind)),
     [],
@@ -601,6 +615,24 @@ export function CommandPalette({
                   </Button>
                 </div>
               ) : null}
+              <InterpretationBar
+                parts={ps.interpretation?.parts ?? []}
+                chips={ps.chips}
+                context={ps.interpretation?.context}
+                onRemoveContext={() => {
+                  ps.dropContext()
+                  setActiveIndex(0)
+                  setPending(null)
+                  inputRef.current?.focus()
+                }}
+                onRemove={(without) => {
+                  if (without.trim()) ps.applyQuery(without)
+                  else ps.reset()
+                  setActiveIndex(0)
+                  setPending(null)
+                  inputRef.current?.focus()
+                }}
+              />
               {loading ? (
                 <p
                   role="status"

@@ -18,8 +18,9 @@ from your Cloudflare account and Levelrail runs the connector for you.
 - Health and logs in the dashboard and CLI.
 - A protected token: stored encrypted and never returned by the API, CLI or MCP.
 
-Which hostname reaches which service is set in Cloudflare. One connector runs, on
-the control plane host.
+Routes (which hostname reaches which service) can be added in Cloudflare by hand,
+or created by Levelrail when a Cloudflare account is connected. One connector runs,
+on the control plane host.
 
 ## Turn it on
 
@@ -76,8 +77,8 @@ stops the container and keeps the token.
 
 <span id="check-status" />
 
-The dashboard card shows **Connected**, **Connecting**, **Error** or **Off**,
-with a message when something is wrong. `cloudflare-tunnel get` returns
+The dashboard card shows **Healthy**, **Connecting**, **Connector is not running** or **Off**,
+with a message when something is wrong. A connected tunnel with no routes asks you to add one. `cloudflare-tunnel get` returns
 `enabled`, `has_token`, `status` and `message`.
 
 | Status | Meaning |
@@ -124,11 +125,13 @@ levelrail-cli cloudflare-tunnel dashboard panel.example.com
 
 After applying, Levelrail requests the new address. Once it reaches this server over `https`, the dashboard URL setting is changed to it, so invite and setup links use it, and sign-in over plain `http` is refused from then on. Until the check passes the old URL stays; run the command again to retry.
 
+With no primary domain set, a saved `https` dashboard URL on a public host is also the address for git provider connections, webhooks and the built-in app sign-in. An `http`, local or private network address does not count.
+
 If passkeys are registered on the current dashboard host, a new URL stops them working. The preview says so, and applying needs the confirmation in the dashboard or `--accept-passkey-reset`.
 
 ## Publish an app through a tunnel
 
-Publishing creates the tunnel route and DNS record for a hostname and adds it to the app. It is available in the CLI and API only. `--dry-run` shows the recommended path and the changes first, applying needs `--otp`, and unpublishing removes only what publishing created.
+Publishing creates the tunnel route and DNS record for a hostname and adds it to the app. It needs a connected Cloudflare account. In the dashboard, open the app, then **Domains**, and use **Publish through Cloudflare tunnel**. It is also available in the CLI and API. In the CLI, `--dry-run` shows the recommended path and the changes first, applying needs `--otp`, and unpublishing removes only what publishing created.
 
 ```bash
 levelrail-cli domains publish app.example.com --app myapp --dry-run
@@ -221,7 +224,7 @@ This token is separate from the DNS-01 token in `domains cloudflare-dns`. For th
 - The token lets anyone who holds it run a connector for your tunnel. Treat it like a password and rotate it in Cloudflare if it leaks, then run `set --token-stdin` with the new token. The container is recreated with it.
 - The token is visible in the container's environment to anything with access to the Docker socket on the host, like other credentials the platform injects into containers.
 - Changing settings needs the root ability. Reading status needs read access.
-- The tunnel exposes only the hostnames you route in Cloudflare. Levelrail does not add any. Add Cloudflare Access policies for anything that should not be public, and keep your own login in front of the dashboard.
+- The tunnel exposes only the hostnames that have a route. Levelrail adds routes only when you publish a hostname, set up the dashboard tunnel or edit tunnel hostnames. Add Cloudflare Access policies for anything that should not be public, and keep your own login in front of the dashboard.
 - Traffic reaches the server from the `cloudflared` container. See [Visitor addresses](#visitor-addresses) for how the real client address is restored.
 
 ## Remove it

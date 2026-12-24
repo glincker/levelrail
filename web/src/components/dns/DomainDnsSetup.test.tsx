@@ -5,12 +5,13 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import en from '../../locales/en/dnsSetup.json'
+import domainsEn from '../../locales/en/domains.json'
 import { DomainDnsSetup } from './DomainDnsSetup'
 
 const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',
-  resources: { en: { dnsSetup: en } },
+  resources: { en: { dnsSetup: en, domains: domainsEn } },
   defaultNS: 'dnsSetup',
   interpolation: { escapeValue: false },
 })
@@ -130,7 +131,9 @@ describe('DomainDnsSetup', () => {
     mockApi(detection({ connected: false }), [rec('MX', 'MX', 'add')])
     setup()
     expect(
-      await screen.findByText('DNS is hosted at Cloudflare. Not connected.'),
+      await screen.findByText(
+        'DNS for example.com is at Cloudflare, in an account not connected here.',
+      ),
     ).toBeTruthy()
     await userEvent.click(
       screen.getByRole('button', { name: 'Continue without connecting' }),

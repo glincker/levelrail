@@ -1,0 +1,111 @@
+{
+  "stopwords": [
+    "el",
+    "la",
+    "los",
+    "las",
+    "un",
+    "una",
+    "mi",
+    "mis",
+    "es",
+    "está",
+    "están",
+    "de",
+    "del",
+    "para",
+    "en",
+    "con",
+    "y",
+    "o",
+    "por",
+    "favor"
+  ],
+  "phrases": {
+    "por qué": "why",
+    "por que": "why",
+    "no funciona": "failing",
+    "la semana pasada": "last-week",
+    "semana pasada": "last-week",
+    "copia de seguridad": "backup"
+  },
+  "verbs": {
+    "despliega": "deploy",
+    "desplegar": "deploy",
+    "publica": "deploy",
+    "publicar": "deploy",
+    "reinicia": "restart",
+    "reiniciar": "restart",
+    "inicia": "start",
+    "iniciar": "start",
+    "arranca": "start",
+    "arrancar": "start",
+    "detén": "stop",
+    "detener": "stop",
+    "parar": "stop",
+    "revierte": "rollback",
+    "revertir": "rollback",
+    "añade": "add",
+    "añadir": "add",
+    "agrega": "add",
+    "agregar": "add",
+    "elimina": "remove",
+    "eliminar": "remove",
+    "borra": "remove",
+    "borrar": "remove",
+    "crea": "create",
+    "crear": "create",
+    "nuevo": "create",
+    "nueva": "create",
+    "respalda": "backup",
+    "respaldo": "backup",
+    "registros": "logs",
+    "muestra": "show",
+    "mostrar": "show",
+    "ver": "show",
+    "abre": "show",
+    "diagnostica": "diagnose",
+    "diagnosticar": "diagnose"
+  },
+  "states": {
+    "caído": "failing",
+    "caida": "failing",
+    "caída": "failing",
+    "caido": "failing",
+    "roto": "failing",
+    "fallido": "failed",
+    "fallidos": "failed",
+    "falló": "failed",
+    "fallo": "failed",
+    "funcionando": "running",
+    "activo": "running",
+    "detenido": "stopped",
+    "parado": "stopped"
+  },
+  "kinds": {
+    "sitio": "app",
+    "aplicación": "app",
+    "aplicacion": "app",
+    "servicio": "app",
+    "base-de-datos": "database",
+    "bd": "database",
+    "nodo": "node",
+    "nodos": "node",
+    "dominio": "domain",
+    "dominios": "domain",
+    "despliegues": "deployment",
+    "despliegue": "deployment"
+  },
+  "time": {
+    "hoy": {
+      "back": 0
+    },
+    "ayer": {
+      "back": 1,
+      "days": 1
+    },
+    "semana-pasada": {
+      "back": 7
+    }
+  }
+}

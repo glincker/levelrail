@@ -1,7 +1,8 @@
-import { useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { SendGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
+import { subscribeAiChatDraft, takeAiChatDraft } from '../lib/aiChatSeed'
 
 export function AiChatComposer({
   onSend,
@@ -11,6 +12,15 @@ export function AiChatComposer({
   disabled: boolean
 }>) {
   const [value, setValue] = useState('')
+
+  useEffect(() => {
+    const fill = () => {
+      const draft = takeAiChatDraft()
+      if (draft) setValue(draft)
+    }
+    fill()
+    return subscribeAiChatDraft(fill)
+  }, [])
 
   function submit() {
     const trimmed = value.trim()

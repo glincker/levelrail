@@ -57,6 +57,7 @@ import {
   DomainTargetCell,
   DomainVisibilityCell,
 } from './DomainRow'
+import { matchesText } from '@/lib/textMatch'
 
 type StatusFilter = 'all' | 'attention' | 'notResolving' | 'noCert'
 type SortKey = 'attention' | 'name' | 'app' | 'expiry'
@@ -167,10 +168,7 @@ export function DomainsTable({
     return sorted.filter(
       (d) =>
         matches(d) &&
-        (needle === '' ||
-          d.domain.toLowerCase().includes(needle) ||
-          d.service_name.toLowerCase().includes(needle) ||
-          (d.target ?? '').toLowerCase().includes(needle)),
+        matchesText(needle, d.domain, d.service_name, d.target ?? ''),
     )
   }, [sorted, needle, status, certByDomain, notResolving])
 
@@ -348,39 +346,6 @@ export function DomainsTable({
         }}
       />
 
-      <FilterChips
-        filters={[
-          ...(status === 'all'
-            ? []
-            : [
-                {
-                  id: 'status',
-                  label: t(`page.filter.${status}`),
-                  onRemove: () => {
-                    setStatus('all')
-                  },
-                },
-              ]),
-          ...(needle === ''
-            ? []
-            : [
-                {
-                  id: 'search',
-                  label: tf('filterChips.search', { value: query.trim() }),
-                  onRemove: () => {
-                    setQuery('')
-                  },
-                },
-              ]),
-        ]}
-        shown={visible.length}
-        total={domains.length}
-        onClearAll={() => {
-          setQuery('')
-          setStatus('all')
-        }}
-      />
-
       <DataTableCard
         title={t('page.count', { count: visible.length })}
         toolbar={
@@ -453,6 +418,46 @@ export function DomainsTable({
           </>
         }
       >
+        {/* Inside the card so the filter input never moves when chips appear. */}
+        <div
+          className={cn(
+            (status !== 'all' || needle !== '') &&
+              'space-y-2 px-(--card-spacing) py-2',
+          )}
+        >
+          <FilterChips
+            filters={[
+              ...(status === 'all'
+                ? []
+                : [
+                    {
+                      id: 'status',
+                      label: t(`page.filter.${status}`),
+                      onRemove: () => {
+                        setStatus('all')
+                      },
+                    },
+                  ]),
+              ...(needle === ''
+                ? []
+                : [
+                    {
+                      id: 'search',
+                      label: tf('filterChips.search', { value: query.trim() }),
+                      onRemove: () => {
+                        setQuery('')
+                      },
+                    },
+                  ]),
+            ]}
+            shown={visible.length}
+            total={domains.length}
+            onClearAll={() => {
+              setQuery('')
+              setStatus('all')
+            }}
+          />
+        </div>
         {visible.length === 0 ? null : (
           <ResponsiveTable
             flush

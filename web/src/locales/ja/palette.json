@@ -6,6 +6,7 @@
   "filtersLabel": "検索フィルター",
   "removeChip": "フィルター{{chip}}を削除",
   "groups": {
+    "Alternatives": "代わりに試す",
     "Suggested": "おすすめ",
     "Recent": "最近",
     "Domain actions": "ドメインの操作",
@@ -35,7 +36,13 @@
     "Page actions": "Page actions",
     "Jump": "Jump to",
     "Problems": "要対応",
-    "Best": "ページと設定"
+    "Best": "ページと設定",
+    "Intent": "最適な一致"
+  },
+  "broken": {
+    "diagnose": "{{name}} を診断",
+    "none": "失敗しているものはありません",
+    "noneHint": "デプロイ一覧で最近のリリースを確認できます。"
   },
   "kind": {
     "app": "アプリ",
@@ -436,6 +443,9 @@
     "area": "設定 › {{area}}"
   },
   "fallback": {
+    "didYouMean": "もしかして「{{term}}」ですか？",
+    "fewerWords": "「{{term}}」を検索",
+    "logs": "ログで「{{term}}」を検索",
     "docs": "ドキュメントで「{{term}}」を検索",
     "settings": "すべての設定を見る"
   },
@@ -486,6 +496,24 @@
       "users": "ユーザー",
       "updates": "更新",
       "general": "全般"
+    }
+  },
+  "interpretation": {
+    "page": "このページ: {{name}}",
+    "removePage": "このページの {{name}} を使わない",
+    "label": "解釈内容",
+    "remove": "{{type}} {{value}} を削除",
+    "part": {
+      "verb": "操作",
+      "kind": "種類",
+      "state": "状態",
+      "time": "期間",
+      "domain": "ドメイン",
+      "app": "アプリ",
+      "env": "環境",
+      "tag": "タグ",
+      "node": "ノード",
+      "text": "語句"
     }
   }
 }

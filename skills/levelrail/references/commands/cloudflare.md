@@ -329,9 +329,10 @@ Subcommands: security
 Usage:
   levelrail-cli cloudflare zone security get ZONE_ID
   levelrail-cli cloudflare zone security set ZONE_ID [--ssl MODE] [--always-https on|off] [--min-tls V] [--hsts on|off] [--hsts-max-age SECONDS]
-      [--hsts-subdomains on|off] [--hsts-preload on|off] [--dry-run] [--otp CODE]
+      [--hsts-subdomains on|off] [--hsts-preload on|off] [--force] [--dry-run] [--otp CODE]
 
 Lowering the ssl mode or min TLS, or turning off always https, hsts, subdomains or preload, or shortening the max age, is critical and needs --otp (a dry run needs none).
+Moving to strict is critical too, and is refused while a proxied host has no valid origin certificate unless --force is given.
 ```
 
 ## levelrail-cli cloudflare zone security
@@ -342,9 +343,10 @@ Subcommands: get, set
 Usage:
   levelrail-cli cloudflare zone security get ZONE_ID
   levelrail-cli cloudflare zone security set ZONE_ID [--ssl MODE] [--always-https on|off] [--min-tls V] [--hsts on|off] [--hsts-max-age SECONDS]
-      [--hsts-subdomains on|off] [--hsts-preload on|off] [--dry-run] [--otp CODE]
+      [--hsts-subdomains on|off] [--hsts-preload on|off] [--force] [--dry-run] [--otp CODE]
 
 Lowering the ssl mode or min TLS, or turning off always https, hsts, subdomains or preload, or shortening the max age, is critical and needs --otp (a dry run needs none).
+Moving to strict is critical too, and is refused while a proxied host has no valid origin certificate unless --force is given.
 ```
 
 ## levelrail-cli cloudflare zones

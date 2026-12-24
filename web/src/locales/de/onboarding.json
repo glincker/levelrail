@@ -191,7 +191,9 @@
     "tunnelUser": "<user>",
     "method": "So wird das Dashboard erreichbar",
     "domain": "Domain",
-    "tunnel": "Cloudflare Tunnel"
+    "tunnel": "Cloudflare Tunnel",
+    "recommended": "Empfohlen",
+    "nat": "Dieser Server steht hinter einem Router oder NAT, ein Tunnel funktioniert ohne Portweiterleitung."
   },
   "backups": {
     "saved": "Backup-Speicher gespeichert."

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import {
   CircleCheckGlassIcon,
   LockGlassIcon,
@@ -20,7 +21,8 @@ import {
 } from '../queries/dashboardUrl'
 import { PasskeyResetConfirm } from './passkeys/PasskeyResetConfirm'
 import { libraryCertForHost, ownCertsQueryOptions } from '../queries/tlsLibrary'
-import { usePublicIp } from '../lib/publicIp'
+import { publicIpState } from '../lib/publicIp'
+import { useServerAddress } from '../queries/serverAddress'
 import { useAuthUsername } from '../hooks/useAuthUsername'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -240,7 +242,9 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
   } = useQuery(httpsStatusQueryOptions())
   const enable = useEnableHttps()
   const username = useAuthUsername()
-  const publicIp = usePublicIp()
+  const address = useServerAddress()
+  const publicIp = publicIpState(address.data, address.isLoading)
+  const behindNat = address.data?.behind_nat === true
   const [retrying, setRetrying] = useState(false)
   const saveUrl = useAutoSaveDashboardUrl(status)
 
@@ -298,6 +302,22 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
         ) : null}
       </CardHeader>
       <CardContent>
+        {status?.state === 'off' && !status.suggested_domain ? (
+          <Link
+            to="/domains"
+            className={buttonVariants({ variant: 'outline' })}
+          >
+            {t('card.openAddress')}
+          </Link>
+        ) : null}
+        {showForm && status?.suggested_domain && behindNat ? (
+          <p className="mb-4 text-xs text-muted-foreground">
+            {t('card.natNote')}{' '}
+            <Link to="/settings/cloudflare-tunnel" className="underline">
+              {t('card.openTunnel')}
+            </Link>
+          </p>
+        ) : null}
         {status && showForm && status.suggested_domain ? (
           <div className="mb-4">
             <HttpsPreflightLights />

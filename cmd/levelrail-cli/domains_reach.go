@@ -148,8 +148,18 @@ func reachSetFlags(fs *flag.FlagSet) (dryRun, yes *bool) {
 	return fs.Bool("dry-run", false, "print the plan and change nothing"), fs.Bool("yes", false, "confirm leaving tunnel or tailnet mode")
 }
 
+// reachReasonNotes explain the reason codes whose names are not enough on their own.
+var reachReasonNotes = map[string]string{
+	"behind_nat_dns_provider":        "DNS-01 chosen: this server is behind NAT and your DNS provider manages the zone",
+	"ports_unreachable_dns_provider": "DNS-01 chosen: the certificate authority could not connect and your DNS provider manages the zone",
+	"dns01_failed":                   "DNS-01 was tried and failed, so HTTP-01 is used; choose auto to detect again or dns01 to insist",
+}
+
 func printDomainReach(out io.Writer, r apiclient.DomainReach) {
 	_, _ = fmt.Fprintf(out, "%s: %s (%s, %s)\n", r.Domain, r.Mode, r.Source, r.Reason)
+	if note := reachReasonNotes[r.Reason]; note != "" {
+		_, _ = fmt.Fprintln(out, note)
+	}
 	if r.Suggestion != "" {
 		_, _ = fmt.Fprintf(out, "suggested: %s\n", r.Suggestion)
 	}

@@ -97,7 +97,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `docker-guard` | set, status |
 | `docs` |  |
 | `doctor` | client, cloud, disk, explain, macos, node, paths, reachability, system-check-run, system-checks |
-| `domains` | activity, add, attach, auth-gate, backfill-base-domain, base-wildcard, basic-auth, batch, cache, cert, certificates, changes, check, check-all, cloudflare-dns, connect, connectivity, cutover, detach, diagnose, dns, dns-connect, dns-status, doctor, error-pages, fix-https, forwarders, geo, go-live, google-cloud-dns, headers, lan, limits, list, maintenance, move, park, parked, ports, preview-domain, provider, publish, reach, redirect, redirects, rollback, route53-dns, search-visibility, shield, standalone, standalone-candidates, standalone-validate, summary, tls-cert, tls-check, tuning, unpublish, waf, www-apply, www-plan |
+| `domains` | activity, add, attach, auth-gate, backfill-base-domain, base-wildcard, basic-auth, batch, cache, cert, certificates, changes, check, check-all, cloudflare-dns, connect, connectivity, cutover, detach, diagnose, dns, dns-connect, dns-status, doctor, error-pages, fix-dns, fix-https, forwarders, geo, go-live, google-cloud-dns, headers, lan, limits, list, maintenance, move, park, parked, ports, preview-domain, provider, publish, reach, redirect, redirects, rollback, route53-dns, search-visibility, shield, standalone, standalone-candidates, standalone-validate, summary, tls-cert, tls-check, tuning, unpublish, waf, www-apply, www-plan |
 | `edit` |  |
 | `email` | check-domain, groups, log, send, settings, templates, test, tokens |
 | `env` | pull, push, revisions, run, set, unset |
@@ -1290,6 +1290,7 @@ levelrail-cli domains error-pages clear <app> <domain> [--code N] [flags]
 levelrail-cli domains dns list <app> <domain> [flags]
 levelrail-cli domains dns add <app> <domain> --type T --name N --value V [flags]
 levelrail-cli domains dns remove <app> <domain> --type T --name N --value V [flags]
+levelrail-cli domains fix-dns <app> <domain> [--dry-run] [--replace] [--replace-connector] [--otp CODE] [flags]
 levelrail-cli domains go-live <app> <domain> [--dns auto|off|preview] [--replace] [--plan] [--wait] [--timeout 2m] [flags]
 levelrail-cli domains go-live runs [--limit N] [flags]
 levelrail-cli domains go-live undo <run-id> [flags]

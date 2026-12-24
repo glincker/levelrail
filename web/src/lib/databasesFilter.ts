@@ -1,4 +1,5 @@
 import type { DatabaseListEntry } from '../types/databaseDetail'
+import { matchesText } from '@/lib/textMatch'
 
 export const DB_STATUS_BUCKETS = [
   'healthy',
@@ -104,12 +105,9 @@ export function filterDatabases(
   dbs: readonly DatabaseListEntry[],
   f: DatabaseListFilters,
 ): DatabaseListEntry[] {
-  const q = f.q.trim().toLowerCase()
   return dbs.filter(
     (db) =>
-      (q === '' ||
-        db.name.toLowerCase().includes(q) ||
-        db.engine.toLowerCase().includes(q)) &&
+      matchesText(f.q, db.name, db.engine) &&
       (f.engines.length === 0 || f.engines.includes(db.engine)) &&
       (f.location === null || databaseLocation(db) === f.location) &&
       (f.status === null || databaseStatusBucket(db) === f.status) &&

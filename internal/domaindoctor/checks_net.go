@@ -26,7 +26,7 @@ var hstsPreloadedTLDs = []string{"app", "bank", "boo", "dad", "day", "dev", "esq
 
 func (rn *run) decideProbe() {
 	if len(rn.facts.ServerIPs) == 0 {
-		rn.report.ProbeNote = "this server's public address is unknown, so the doctor did not connect to the domain; set APP_PUBLIC_HOST"
+		rn.report.ProbeNote = "this server's public address is unknown, so the doctor did not connect to the domain; save it on the Server address card on the Domains page"
 		return
 	}
 	here := intersect(rn.resolved, rn.facts.ServerIPs)

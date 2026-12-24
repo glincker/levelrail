@@ -100,6 +100,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainDNSStatus(prog, args[1:], stdout, stderr, lookupEnv)
 	case "go-live":
 		return runDomainsGoLive(prog, args[1:], stdout, stderr, lookupEnv)
+	case "fix-dns":
+		return runDomainsFixDNS(prog, args[1:], stdout, stderr, lookupEnv)
 	case "changes":
 		return runDomainsChanges(prog, args[1:], stdout, stderr, lookupEnv)
 	case "rollback":
@@ -193,6 +195,7 @@ func domainsUsage(prog string) string {
   %[1]s domains dns <verb> [flags]              list/add/remove the real DNS records in a domain's zone
   %[1]s domains dns-provider <domain> [flags]  where the domain's DNS lives and whether it is connected
   %[1]s domains dns-status <domain> [--app NAME]  each required record: live, waiting, different, conflict or unknown
+  %[1]s domains fix-dns <app> <domain> [flags]  create the record or publish through the tunnel
   %[1]s domains go-live <app> <domain> [flags]  create the DNS record and watch the domain go live
   %[1]s domains go-live runs|undo [flags]       automation history and one-step undo
   %[1]s domains changes <domain> [--json]       recent changes and whether each can be rolled back

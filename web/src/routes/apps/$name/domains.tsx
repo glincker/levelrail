@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { certificatesQueryOptions } from '../../../queries/certificates'
+import { useClearActionParam } from '../../../lib/paletteAction'
 import { DomainsTab } from '../../../components/apps/tabs/DomainsTab'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -10,6 +11,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 // from the query cache the parent layout route's loader already primed;
 // primes certificates here for DomainEditor's inline TLS status.
 export const Route = createFileRoute('/apps/$name/domains')({
+  validateSearch: (search: Record<string, unknown>): { domain?: string } =>
+    typeof search.domain === 'string' && search.domain
+      ? { domain: search.domain }
+      : {},
   loader: ({ context: { queryClient } }) =>
     queryClient.ensureQueryData(certificatesQueryOptions()),
   component: DomainsSection,
@@ -18,7 +23,15 @@ export const Route = createFileRoute('/apps/$name/domains')({
 
 function DomainsSection() {
   const { name } = Route.useParams()
-  return <DomainsTab name={name} />
+  const { domain } = Route.useSearch()
+  const clearDomain = useClearActionParam('domain')
+  return (
+    <DomainsTab
+      name={name}
+      initialDomain={domain}
+      onInitialDomainUsed={clearDomain}
+    />
+  )
 }
 
 // Mirrors DomainEditor's own card: header, a couple of domain rows (input

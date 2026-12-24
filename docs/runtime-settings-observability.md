@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 469 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 476 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -646,6 +646,18 @@ description: The 469 runtime settings in the Observability area, with defaults, 
 | `request_inspector.replay_max_bytes` | `65536` | Bytes of a replay response returned to the operator. | int; value must be between 0 and 4194304; seed `APP_REQUEST_INSPECTOR_REPLAY_MAX_BYTES` |
 | `request_inspector.replay_timeout` | `30s` | How long a replayed request may take before it is given up. | duration; value must be a duration between 1s and 5m0s; seed `APP_REQUEST_INSPECTOR_REPLAY_TIMEOUT` |
 | `request_inspector.retention` | `15m` | How long captured requests stay readable after a capture ends, before they are dropped from memory. | duration; value must be a duration between 0s and 24h0m0s; seed `APP_REQUEST_INSPECTOR_RETENTION` |
+
+## search
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `search.usage_boost_percent` | `50` | The most a hit gains, in percent, from how often and how recently you opened it, from 0 to 500. | int; value must be between 0 and 500 |
+| `search.usage_half_life` | `336h` | Time after which the boost from past use halves, from 1h to 8760h. | duration; value must be a duration between 1h0m0s and 8760h0m0s |
+| `search.weight_exact` | `10000` | Rank weight of a hit whose name equals the query. Keep each search weight at least seven times the next lower one so better matches always come first. From 1 to 1000000. | int; value must be between 1 and 1000000 |
+| `search.weight_prefix` | `1000` | Rank weight of a hit whose name starts with the query. From 1 to 1000000. | int; value must be between 1 and 1000000 |
+| `search.weight_text` | `10` | Rank weight of a hit that contains the query anywhere, such as in an image name. From 1 to 1000000. | int; value must be between 1 and 1000000 |
+| `search.weight_typo` | `1` | Rank weight of a near miss. From 1 to 1000000. | int; value must be between 1 and 1000000 |
+| `search.weight_words` | `100` | Rank weight of a hit whose name has a word starting with every query word. From 1 to 1000000. | int; value must be between 1 and 1000000 |
 
 ## sizing
 

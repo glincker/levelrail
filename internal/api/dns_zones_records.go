@@ -163,6 +163,13 @@ func (rt *Router) handleCreateDNSZoneRecord(w http.ResponseWriter, r *http.Reque
 type updateDNSZoneRecordRequest struct {
 	Original dnszones.Key       `json:"original"`
 	Record   dnszones.RecordSet `json:"record"`
+	// ExpectedValues refuses the write when the stored values changed since the caller read them.
+	ExpectedValues []string `json:"expected_values,omitempty"`
+}
+
+// sameValues ignores order, because providers do not keep one.
+func sameValues(a, b []string) bool {
+	return slices.Equal(slices.Sorted(slices.Values(a)), slices.Sorted(slices.Values(b)))
 }
 
 // handleUpdateDNSZoneRecord handles PUT /api/v1/dns/zones/{zone}/records. A
@@ -189,6 +196,10 @@ func (rt *Router) handleUpdateDNSZoneRecord(w http.ResponseWriter, r *http.Reque
 	}
 	if dnszones.IsManagedApexType(existing[i]) || existing[i].Alias != nil {
 		writeError(w, http.StatusBadRequest, "this record set is managed by the provider")
+		return
+	}
+	if req.ExpectedValues != nil && !sameValues(req.ExpectedValues, existing[i].Values) {
+		writeError(w, http.StatusConflict, "the record changed since it was read; check again before writing")
 		return
 	}
 	if err := p.UpsertRecordSet(r.Context(), z, rs); err != nil {

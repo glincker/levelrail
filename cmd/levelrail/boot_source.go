@@ -26,6 +26,7 @@ import (
 	"github.com/glincker/levelrail/internal/deployurls"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/dockerguard"
+	"github.com/glincker/levelrail/internal/domainreach"
 	"github.com/glincker/levelrail/internal/experimental"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/janitor"
@@ -101,6 +102,8 @@ type dynamicSourceDeps struct {
 	// for the zero-config fallback domain feature; see
 	// ingressreconcile.WithPublicHost's own doc comment.
 	publicHost string
+	// livePublicHosts reads the server address each pass, plus the earlier ones still routed.
+	livePublicHosts func(context.Context) (string, []string)
 	// Lets a second instance on the same host run its ingress on other ports.
 	ingressHTTPSAddr string
 	ingressHTTPAddr  string
@@ -122,6 +125,11 @@ type dynamicSourceDeps struct {
 	proxySyncer *proxyroutes.Syncer
 	// dns01AllHosts reads the live DNS-01-for-every-host setting.
 	dns01AllHosts func(context.Context) bool
+	// dns01BehindNAT and dns01Zone let ingress detection pick DNS-01; nil means off.
+	dns01BehindNAT func(context.Context) bool
+	dns01Zone      func(ctx context.Context, provider, host string) domainreach.Zone
+	// dns01HubToken reads the Cloudflare hub token for DNS-01; nil without a master key.
+	dns01HubToken func(context.Context) (string, error)
 	// stableSleepRoutes reads the live stable sleep routes setting.
 	stableSleepRoutes func(context.Context) bool
 	// staleRouteMaxAge reads the live limit on reusing a slow node's address.
@@ -196,6 +204,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		ingressOpts := []ingressreconcile.Option{
 			ingressreconcile.WithLogger(deps.logger),
 			ingressreconcile.WithPublicHost(deps.publicHost),
+			ingressreconcile.WithLivePublicHost(deps.livePublicHosts),
 			ingressreconcile.WithCertStore(deps.db),
 			ingressreconcile.WithServedHostsRecorder(deps.db),
 			ingressreconcile.WithDomainConditionsRecorder(deps.db),
@@ -270,6 +279,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		ingressOpts = append(ingressOpts, ingressreconcile.WithCanaries(deps.db), ingressreconcile.WithCanaryDials(canary.DefaultDials()))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithStableSleepRoutes(deps.stableSleepRoutes), deployHoldRouteOption(deps.settingsService), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithPreviewGateRequired(deps.previewGateRequired), ingressreconcile.WithLANDomain(deps.lanDomain), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithInternalSuffixes(deps.internalSuffixes), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithTLSLibrarySettings(deps.tlsLibrarySettings))
+		ingressOpts = append(ingressOpts, ingressreconcile.WithAutoDNS01(deps.dns01BehindNAT, deps.dns01Zone), ingressreconcile.WithHubDNSToken(deps.dns01HubToken), delegationLimitsOption(deps.settingsService))
 		controllers = append(controllers, ingressreconcile.New(deps.db, deps.runtime, deps.driver, ingressOpts...))
 		if deps.proxySyncer != nil {
 			controllers = append(controllers, proxyroutesreconcile.New(deps.proxySyncer))

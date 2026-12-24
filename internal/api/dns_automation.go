@@ -14,6 +14,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/dnsrecords"
 	"github.com/glincker/levelrail/internal/dnszones"
+	"github.com/glincker/levelrail/internal/domaindoctor"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/libdns/libdns"
@@ -242,8 +243,9 @@ func (rt *Router) serverDNSTarget(ctx context.Context, s store.IngressSettings) 
 		return "CNAME", s.DNSCNAMETarget, nil
 	}
 	var ips []string
-	if ip := net.ParseIP(rt.publicHost); ip != nil && ingress.IsPubliclyRoutable(ip) {
-		ips = []string{rt.publicHost}
+	host := rt.autoHostAddress(ctx)
+	if ip := net.ParseIP(host); ip != nil && ingress.IsPubliclyRoutable(ip) {
+		ips = []string{host}
 	}
 	for _, ip := range rt.detectedPublicIPs(ctx) {
 		if p := net.ParseIP(ip); p != nil && ingress.IsPubliclyRoutable(p) {
@@ -254,8 +256,8 @@ func (rt *Router) serverDNSTarget(ctx context.Context, s store.IngressSettings) 
 	switch {
 	case err == nil:
 		return typ, val, nil
-	case rt.publicHost != "" && net.ParseIP(rt.publicHost) == nil:
-		return "CNAME", rt.publicHost, nil
+	case domaindoctor.UsableTarget(host) && net.ParseIP(host) == nil:
+		return "CNAME", host, nil
 	}
 	return "", "", err
 }

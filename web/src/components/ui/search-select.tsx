@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/popover'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { matchesText } from '@/lib/textMatch'
 
 export interface SearchSelectOption {
   value: string
@@ -62,12 +63,8 @@ export function SearchSelect({
   const listId = useId()
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    if (!q) return options
     return options.filter((o) =>
-      `${o.label} ${o.trailing ?? ''} ${o.keywords ?? ''}`
-        .toLowerCase()
-        .includes(q),
+      matchesText(search, o.label, o.trailing ?? '', o.keywords ?? ''),
     )
   }, [options, search])
 

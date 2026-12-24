@@ -273,7 +273,7 @@ func (rt *Router) probeIngressPorts(ctx context.Context, addrs []string) []conne
 // says whether HTTP-01 can work at all. It cannot prove reachability from the
 // internet, only from here; a private address is decisive.
 func (rt *Router) handleIngressConnectivity(w http.ResponseWriter, r *http.Request) {
-	host, inferred := advertisedHost(r, rt.publicHost)
+	host, inferred := advertisedHost(r, rt.advertisedPublicHost(r.Context()))
 	out := ingressConnectivityResource{Host: host, HostInferred: inferred, Addresses: []string{}, Ports: []connectivityPort{}}
 	if host != "" {
 		addrs := expectedIPs(r.Context(), rt.lookupHost, host)

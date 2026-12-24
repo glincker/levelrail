@@ -25,6 +25,7 @@ interface ReachRowProps {
   appName: string
   probe?: ProbeTarget
   testing: boolean
+  running?: boolean
   onTest: () => void
   onAllow: () => void
 }
@@ -35,6 +36,7 @@ export function ReachRow({
   appName,
   probe,
   testing,
+  running = true,
   onTest,
   onAllow,
 }: ReachRowProps) {
@@ -53,8 +55,8 @@ export function ReachRow({
             className={cn('size-2 shrink-0 rounded-full', DOT_CLASS[dot])}
           />
           <span className="text-sm font-medium">{what}</span>
-          <ScopeChip scope={addr.scope} />
-          <SecurityChip security={resolveSecurity(addr, probe)} />
+          {running ? <ScopeChip scope={addr.scope} /> : null}
+          <SecurityChip security={resolveSecurity(addr, probe, running)} />
         </div>
         {addr.display ? (
           <code className="block truncate font-mono text-sm">

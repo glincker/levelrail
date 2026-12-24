@@ -34,6 +34,8 @@ type persistedEntry struct {
 type persistLedger struct {
 	mu      sync.Mutex
 	entries map[string]persistedEntry
+	// gens counts forgets, so a write that started before one is not recorded.
+	gens map[string]uint64
 }
 
 func conditionsSignature(conds []Condition) string {
@@ -51,25 +53,39 @@ func conditionsSignature(conds []Condition) string {
 	return b.String()
 }
 
-// due reports whether conds must be written now, with the signature to record on success.
-func (l *persistLedger) due(name string, conds []Condition, now time.Time, every time.Duration) (string, bool) {
+// due reports whether conds must be written now, with the signature and generation to record on success.
+func (l *persistLedger) due(name string, conds []Condition, now time.Time, every time.Duration) (string, uint64, bool) {
 	sig := conditionsSignature(conds)
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	prev, ok := l.entries[name]
 	if !ok || prev.sig != sig || now.Sub(prev.at) >= every {
-		return sig, true
+		return sig, l.gens[name], true
 	}
-	return sig, false
+	return sig, l.gens[name], false
 }
 
-func (l *persistLedger) record(name, sig string, now time.Time) {
+func (l *persistLedger) record(name, sig string, gen uint64, now time.Time) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if l.gens[name] != gen {
+		return
+	}
 	if l.entries == nil {
 		l.entries = map[string]persistedEntry{}
 	}
 	l.entries[name] = persistedEntry{sig: sig, at: now}
+}
+
+// ForgetStatus makes the next pass rewrite name's status, for a writer that replaced it from outside.
+func (e *Engine) ForgetStatus(name string) {
+	e.persisted.mu.Lock()
+	defer e.persisted.mu.Unlock()
+	delete(e.persisted.entries, name)
+	if e.persisted.gens == nil {
+		e.persisted.gens = map[string]uint64{}
+	}
+	e.persisted.gens[name]++
 }
 
 // forget drops names no longer reconciled so the ledger does not grow with deleted apps.

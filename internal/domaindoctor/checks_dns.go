@@ -79,7 +79,8 @@ func (rn *run) checkResolves(ctx context.Context) Check {
 			}
 			c.Fix = rn.recordFix(fmt.Sprintf("Add %s %s record for %s pointing at %s.", article, recs[0].Type, rn.facts.Domain, recs[0].Value), recs[0])
 		} else {
-			c.Fix = &Fix{Summary: fmt.Sprintf("Add an A record for %s pointing at this server's public address; set APP_PUBLIC_HOST so the exact value can be shown.", rn.facts.Domain)}
+			c.Fix = setAddressFix()
+			c.Fix.Summary += fmt.Sprintf(" Set it to see the A record value for %s.", rn.facts.Domain) + rn.hostNote()
 		}
 	case authReady:
 		c.State = StatePass
@@ -112,8 +113,9 @@ func (rn *run) checkPointsHere(context.Context) Check {
 	switch {
 	case len(rn.resolved) == 0:
 		c.State, c.Detail = StateSkipped, "waiting on "+IDDNSResolves
-	case len(rn.facts.ServerIPs) == 0:
-		c.State, c.Detail = StateUnavailable, "this server's public address is unknown; set APP_PUBLIC_HOST"
+	case len(UsableTargets(rn.facts.ServerIPs)) == 0:
+		c.State, c.Detail = StateUnavailable, addressNotSet
+		c.Fix = setAddressFix()
 	case overlaps(rn.resolved, rn.facts.ServerIPs):
 		c.State, c.Detail = StatePass, "resolves to "+strings.Join(intersect(rn.resolved, rn.facts.ServerIPs), ", ")
 	case allCloudflare(rn.resolved):
@@ -125,9 +127,10 @@ func (rn *run) checkPointsHere(context.Context) Check {
 	default:
 		c.State = StateFail
 		c.Title = rn.facts.Domain + " points somewhere else"
-		c.Detail = fmt.Sprintf("resolves to %s, this server is %s", strings.Join(rn.resolved, ", "), strings.Join(rn.facts.ServerIPs, ", "))
-		c.Fix = &Fix{Summary: fmt.Sprintf("Change the A record for %s to %s.", rn.facts.Domain, rn.facts.ServerIPs[0]),
-			Action: &Action{Kind: ActionCopy, Label: "Copy record", Value: fmt.Sprintf("%s A %s", rn.facts.Domain, rn.facts.ServerIPs[0])}}
+		target := UsableTargets(rn.facts.ServerIPs)
+		c.Detail = fmt.Sprintf("resolves to %s, this server is %s", strings.Join(rn.resolved, ", "), strings.Join(target, ", "))
+		c.Fix = &Fix{Summary: fmt.Sprintf("Change the A record for %s to %s.", rn.facts.Domain, target[0]) + rn.hostNote(),
+			Action: &Action{Kind: ActionCopy, Label: "Copy record", Value: fmt.Sprintf("%s A %s", rn.facts.Domain, target[0])}}
 	}
 	return c
 }

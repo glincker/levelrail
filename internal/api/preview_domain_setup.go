@@ -55,18 +55,38 @@ func leftoverDNS(rs []domainDNSResult) []domainDNSResult {
 	return out
 }
 
+// Stable ids of the status next steps, so a client can turn one into a button.
+const (
+	pvStepSetup     = "setup"
+	pvStepConnect   = "connect_provider"
+	pvStepWildcard  = "create_wildcard"
+	pvStepPrivate   = "private_target"
+	pvStepRetryCert = "retry_certificate"
+)
+
+type previewNextStep struct {
+	ID     string `json:"id"`
+	Action string `json:"action"`
+}
+
+func (s *previewDomainStatusResponse) addStep(id, action string) {
+	s.NextActions = append(s.NextActions, action)
+	s.NextSteps = append(s.NextSteps, previewNextStep{ID: id, Action: action})
+}
+
 type previewDomainStatusResponse struct {
-	Domain         string   `json:"domain"`
-	Enabled        bool     `json:"enabled"`
-	ZoneFound      bool     `json:"zone_found"`
-	Zone           string   `json:"zone,omitempty"`
-	Provider       string   `json:"provider,omitempty"`
-	WildcardRecord bool     `json:"wildcard_record"`
-	RecordValue    string   `json:"record_value,omitempty"`
-	Certificate    string   `json:"certificate"`
-	PrivateTarget  bool     `json:"private_target"`
-	PrivateIPMode  string   `json:"private_ip_mode,omitempty"`
-	NextActions    []string `json:"next_actions"`
+	Domain         string            `json:"domain"`
+	Enabled        bool              `json:"enabled"`
+	ZoneFound      bool              `json:"zone_found"`
+	Zone           string            `json:"zone,omitempty"`
+	Provider       string            `json:"provider,omitempty"`
+	WildcardRecord bool              `json:"wildcard_record"`
+	RecordValue    string            `json:"record_value,omitempty"`
+	Certificate    string            `json:"certificate"`
+	PrivateTarget  bool              `json:"private_target"`
+	PrivateIPMode  string            `json:"private_ip_mode,omitempty"`
+	NextActions    []string          `json:"next_actions"`
+	NextSteps      []previewNextStep `json:"next_steps"`
 }
 
 // validatePreviewDomain checks syntax, the provider zone and every host the domain must not
@@ -176,6 +196,7 @@ func (rt *Router) handlePreviewDomainSetup(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	out.Enabled = true
+	rt.nudgeReconciler()
 	rt.auditPreviewDomain(r, auditPreviewDomainEnable, domain, http.StatusOK)
 	writeJSON(w, http.StatusOK, out)
 }
@@ -227,32 +248,36 @@ func (rt *Router) handlePreviewDomainDisable(w http.ResponseWriter, r *http.Requ
 func (rt *Router) handlePreviewDomainStatus(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	domain := rt.previewDomainSetting(ctx)
-	out := previewDomainStatusResponse{Domain: domain, Enabled: domain != "", Certificate: "unknown", NextActions: []string{}}
+	out := previewDomainStatusResponse{Domain: domain, Enabled: domain != "", Certificate: "unknown", NextActions: []string{}, NextSteps: []previewNextStep{}}
 	if rt.runtimeSettings != nil {
 		out.PrivateIPMode = rt.runtimeSettings.String(ctx, runtimesettings.KeyPreviewsDomainPrivateIP)
 	}
 	if domain == "" {
 		out.Certificate = "not_applicable"
-		out.NextActions = append(out.NextActions, "enter a preview domain inside a zone your DNS provider manages, then run setup")
+		out.addStep(pvStepSetup, "enter a preview domain inside a zone your DNS provider manages, then run setup")
 		writeJSON(w, http.StatusOK, out)
 		return
 	}
 	zone := rt.previewZoneCached(ctx, domain)
 	out.ZoneFound, out.Zone, out.Provider = zone.Found, strings.TrimSuffix(zone.Zone, "."), zone.Provider
 	if !zone.Found {
-		out.NextActions = append(out.NextActions, "connect a DNS provider that manages this domain: "+zone.Message)
+		out.addStep(pvStepConnect, "connect a DNS provider that manages this domain: "+zone.Message)
 	} else if rec, ok := rt.previewWildcardCached(ctx, domain, false); ok {
 		out.WildcardRecord, out.RecordValue = true, rec
 		out.PrivateTarget = isPrivateRecordValue(rec)
 	} else {
-		out.NextActions = append(out.NextActions, "run setup with confirm to create the wildcard record")
+		out.addStep(pvStepWildcard, "run setup with confirm to create the wildcard record")
 	}
 	if out.PrivateTarget {
-		out.NextActions = append(out.NextActions, "the wildcard points at a private address: previews resolve only on networks that can route to it")
+		out.addStep(pvStepPrivate, "the wildcard points at a private address: previews resolve only on networks that can route to it")
 	}
 	out.Certificate = rt.previewDomainCertState(ctx, domain)
 	if out.Certificate == "failing" {
-		out.NextActions = append(out.NextActions, "the wildcard certificate has a problem: check the domain issues and the DNS credential")
+		action := "the wildcard certificate has a problem: check the domain issues and the DNS credential"
+		if f, ok := ingress.DefaultACMEFailures().Get("*." + domain); ok {
+			action += ". Last CA error: " + f.Error
+		}
+		out.addStep(pvStepRetryCert, action)
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -306,9 +331,12 @@ func (rt *Router) previewDeployHosts(ctx context.Context, domain string) []strin
 	return out
 }
 
-// previewDomainCertState is "failing" when the last ingress pass recorded an issue for the
-// wildcard host, "ok" when it recorded none, and "unknown" when no pass result is available.
+// previewDomainCertState is "failing" on a recorded CA error or ingress issue for the wildcard
+// host, "ok" when there is neither, and "unknown" when no pass result is available.
 func (rt *Router) previewDomainCertState(ctx context.Context, domain string) string {
+	if _, failed := ingress.DefaultACMEFailures().Get("*." + domain); failed {
+		return "failing"
+	}
 	reader, ok := rt.domainTLSCert.(domainConditionsReader)
 	if !ok {
 		return "unknown"

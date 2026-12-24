@@ -376,7 +376,11 @@
     "rollbackFailed": "Zurückrollen fehlgeschlagen",
     "rollbackStarted": "\"{{name}}\" wird zurückgerollt.",
     "pending": "Wird bearbeitet...",
-    "alreadyStopped": "{{name}} ist bereits gestoppt."
+    "alreadyStopped": "{{name}} ist bereits gestoppt.",
+    "startTitle": "{{name}} starten?",
+    "startDescription": "Die App wird gestartet und nimmt wieder Anfragen an.",
+    "startConfirm": "Starten",
+    "alreadyRunning": "{{name}} läuft bereits."
   },
   "unsavedGuard": {
     "title": "Nicht gespeicherte Änderungen verwerfen?",

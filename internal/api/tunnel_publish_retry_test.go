@@ -1,6 +1,7 @@
 package api
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -59,6 +60,22 @@ func TestPublishRetryKeepsCertificateChoiceAndWaitsForTheLock(t *testing.T) {
 	}
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `{"id":"certificate","action":"internal"}`) {
 		t.Fatalf("retry %d: %s", rec.Code, rec.Body)
+	}
+	var plan tunnelPublishResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &plan); err != nil || plan.PlanHash == "" {
+		t.Fatalf("the dry run has no plan hash: %v %s", err, rec.Body)
+	}
+	for hash, refused := range map[string]bool{"stale": true, plan.PlanHash: false} {
+		rec = doPolicy(t, rt, cookie, http.MethodPost, "/api/v1/domains/publish",
+			`{"app_id":"web","hostname":"app.example.com","overwrite":true,"plan_hash":"`+hash+`"}`)
+		if got := strings.Contains(rec.Body.String(), "plan_changed"); got != refused {
+			t.Errorf("hash %s: refused = %v, want %v: %d %s", hash, got, refused, rec.Code, rec.Body)
+		}
+	}
+	a := publishPlan{out: tunnelPublishResponse{Changes: []dashboardTunnelChange{{ID: changeDNS, Action: actionReplace, Detail: "A 198.51.100.1"}}}}
+	b := publishPlan{out: tunnelPublishResponse{Changes: []dashboardTunnelChange{{ID: changeDNS, Action: actionReplace, Detail: "A 198.51.100.2"}}}}
+	if tunnelPlanHash(a) == tunnelPlanHash(b) {
+		t.Error("the plan hash must cover the replaced record")
 	}
 }
 

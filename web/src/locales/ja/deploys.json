@@ -708,7 +708,10 @@
       "status": "ステータス",
       "app": "アプリ",
       "branch": "ブランチ",
-      "trigger": "トリガー"
+      "trigger": "トリガー",
+      "date": "日付",
+      "since": "開始",
+      "until": "終了"
     },
     "status": {
       "building": "ビルド中",

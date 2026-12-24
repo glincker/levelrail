@@ -1,11 +1,16 @@
 import { gitSettingsPath } from '../lib/gitAccounts'
 import { RefreshCwGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { useEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useIsRoot } from '../hooks/useIsRoot'
-import { useRegisterGitSourceWebhook } from '../queries/gitSources'
+import {
+  gitSourceKeys,
+  useRegisterGitSourceWebhook,
+} from '../queries/gitSources'
 import { useFixForCheck } from '../queries/fixit'
 import type { GitSourceResource } from '../types/gitSource'
 import { FixAction } from './fixit/FixAction'
@@ -15,6 +20,8 @@ function when(iso?: string): string {
   const d = new Date(iso)
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleString()
 }
+
+const REGISTERING_REFRESH_MS = 2000
 
 type ConnectableProvider = 'gitlab' | 'bitbucket' | 'gitea' | 'azure_devops'
 
@@ -42,6 +49,18 @@ export function GitSourceReliability({
   const urlFix = useFixForCheck('webhook_public_url')
   const reg = source.webhook_registration
   const poll = source.poll
+  const registering = reg?.state === 'registering'
+  const queryClient = useQueryClient()
+
+  useEffect(() => {
+    if (!registering) return
+    const id = setInterval(() => {
+      void queryClient.invalidateQueries({
+        queryKey: gitSourceKeys.detail(appName),
+      })
+    }, REGISTERING_REFRESH_MS)
+    return () => clearInterval(id)
+  }, [registering, queryClient, appName])
 
   return (
     <div className="space-y-2" data-testid="git-source-reliability">
@@ -94,7 +113,12 @@ export function GitSourceReliability({
           </AlertDescription>
         </Alert>
       ) : null}
-      {reg && reg.state !== 'registered' ? (
+      {registering ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {t('reliability.registration.registering')}
+        </p>
+      ) : null}
+      {reg && (reg.state === 'missing' || reg.state === 'failed') ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon
             className="size-6 text-tone-warning"

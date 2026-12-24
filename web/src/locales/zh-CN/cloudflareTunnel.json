@@ -55,22 +55,31 @@
     "pick": "请选择将运行连接器的机器的系统。它可能与当前电脑不同。",
     "systems": "操作系统",
     "system": {
-      "linux": "Linux",
+      "apt": "Debian、Ubuntu",
+      "rpm": "RHEL、CentOS",
+      "arm": "ARM（树莓派）",
+      "docker": "Docker",
       "macos": "macOS",
       "windows": "Windows",
-      "docker": "Docker"
+      "nas": "NAS"
     },
     "install": {
-      "linux": "安装 cloudflared (Debian 和 Ubuntu；其他发行版请参阅 Cloudflare 软件包仓库)。",
+      "apt": "从 Cloudflare 的 apt 仓库安装 cloudflared。",
+      "rpm": "从 Cloudflare 的 rpm 仓库安装 cloudflared。",
+      "arm": "适用于基于 Debian 的 64 位 ARM 系统。32 位请将 arm64 改为 arm。",
+      "docker": "需要先安装 Docker。首次运行时会拉取镜像。",
       "macos": "使用 Homebrew 安装 cloudflared。",
       "windows": "下载并运行安装程序。",
-      "docker": "需要先安装 Docker。首次运行时会拉取镜像。"
+      "nas": "开启 SSH 并安装 Container Manager 或 Docker。"
     },
     "run": {
-      "linux": "使用令牌将其安装为服务。",
+      "apt": "使用令牌将其安装为服务。",
+      "rpm": "使用令牌将其安装为服务。",
+      "arm": "使用令牌将其安装为服务。",
+      "docker": "启动连接器容器。",
       "macos": "使用令牌将其安装为服务。",
       "windows": "在以管理员身份运行的 PowerShell 中安装服务。",
-      "docker": "启动连接器容器。"
+      "nas": "通过 SSH 启动连接器容器。在 Container Manager 中使用镜像 cloudflare/cloudflared，并填写镜像名之后的同一命令。"
     },
     "verify": "检查是否正在运行。一分钟内隧道会显示已连接的连接器。",
     "download": "下载 Windows 安装程序",
@@ -88,7 +97,14 @@
     "turnOn": "启用",
     "open": "打开",
     "fix": "修复路由",
-    "settings": "令牌和设置"
+    "settings": "令牌和设置",
+    "linked": "已连接",
+    "noRoutes": "已连接，请添加路由",
+    "addRoute": "添加路由",
+    "retry": "重试",
+    "dockerDown": "此服务器上无法访问 Docker。",
+    "stalled": "尚未连接。请检查令牌和 Docker。",
+    "detail": "详情"
   },
   "routes": {
     "title": "路由",

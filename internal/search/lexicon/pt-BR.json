@@ -1,0 +1,104 @@
+{
+  "stopwords": [
+    "o",
+    "os",
+    "as",
+    "um",
+    "uma",
+    "meu",
+    "minha",
+    "é",
+    "está",
+    "estão",
+    "de",
+    "do",
+    "da",
+    "para",
+    "em",
+    "no",
+    "na",
+    "com",
+    "e",
+    "ou",
+    "favor"
+  ],
+  "phrases": {
+    "por que": "why",
+    "por quê": "why",
+    "não funciona": "failing",
+    "fora do ar": "down",
+    "semana passada": "last-week",
+    "na semana passada": "last-week"
+  },
+  "verbs": {
+    "implante": "deploy",
+    "implantar": "deploy",
+    "publique": "deploy",
+    "publicar": "deploy",
+    "reinicie": "restart",
+    "reiniciar": "restart",
+    "reinicia": "restart",
+    "inicie": "start",
+    "iniciar": "start",
+    "inicia": "start",
+    "pare": "stop",
+    "parar": "stop",
+    "reverta": "rollback",
+    "reverter": "rollback",
+    "adicione": "add",
+    "adicionar": "add",
+    "adiciona": "add",
+    "remova": "remove",
+    "remover": "remove",
+    "apague": "remove",
+    "apagar": "remove",
+    "exclua": "remove",
+    "excluir": "remove",
+    "crie": "create",
+    "criar": "create",
+    "novo": "create",
+    "nova": "create",
+    "cópia": "backup",
+    "registros": "logs",
+    "mostre": "show",
+    "mostrar": "show",
+    "ver": "show",
+    "abra": "show",
+    "porque": "diagnose",
+    "diagnosticar": "diagnose"
+  },
+  "states": {
+    "caído": "failing",
+    "caiu": "failing",
+    "quebrado": "failing",
+    "falhou": "failed",
+    "falha": "failed",
+    "falhado": "failed",
+    "rodando": "running",
+    "ativo": "running",
+    "parado": "stopped"
+  },
+  "kinds": {
+    "aplicativo": "app",
+    "aplicação": "app",
+    "serviço": "app",
+    "banco": "database",
+    "bd": "database",
+    "domínio": "domain",
+    "dominio": "domain",
+    "implantações": "deployment",
+    "implantação": "deployment"
+  },
+  "time": {
+    "hoje": {
+      "back": 0
+    },
+    "ontem": {
+      "back": 1,
+      "days": 1
+    },
+    "semana-passada": {
+      "back": 7
+    }
+  }
+}

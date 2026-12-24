@@ -16,7 +16,11 @@ import { BrandBadge } from '../brand/BrandBadge'
 import { ZoneFavicon } from '../cloudflareHub/zonePicker/ZoneFavicon'
 import { DetachHost } from '../domainAttach/DomainAttachActions'
 import type { ItemState } from '../../lib/domainDetailChecks'
-import { domainDetailKeys } from '../../queries/domainDetail'
+import {
+  DOMAIN_PENDING_TIMEOUT_MS,
+  domainDetailKeys,
+  useStalled,
+} from '../../queries/domainDetail'
 import { useStartSync } from '../../queries/cloudflareInventory'
 import type { DomainDetail } from '../../types/domainDetail'
 import { StateDot } from './parts'
@@ -34,6 +38,7 @@ export function DomainHeader({
 }: Readonly<{ d: DomainDetail; overall: ItemState }>) {
   const { t } = useTranslation('domainDetail')
   const qc = useQueryClient()
+  const stalled = useStalled(d.meta.pending, DOMAIN_PENDING_TIMEOUT_MS)
   const sync = useStartSync()
   const toUrl = useDomainUrl()
   const [dialog, setDialog] = useState<'attach' | 'detach' | null>(null)
@@ -70,7 +75,26 @@ export function DomainHeader({
         <StateDot state={overall} />
         {t(`overall.${overall}`)}
       </span>
-      {d.meta.pending ? <Badge variant="info">{t('pendingChip')}</Badge> : null}
+      {d.meta.pending && !stalled ? (
+        <Badge variant="info">{t('pendingChip')}</Badge>
+      ) : null}
+      {stalled ? (
+        <span role="alert" className="flex items-center gap-2">
+          <Badge variant="destructive">{t('pendingFailed')}</Badge>
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            onClick={() => {
+              void qc.resetQueries({
+                queryKey: domainDetailKeys.one(d.hostname),
+              })
+            }}
+          >
+            {t('retry')}
+          </Button>
+        </span>
+      ) : null}
       <div className="dd-actions">
         {d.app ? (
           open

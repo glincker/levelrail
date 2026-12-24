@@ -572,6 +572,7 @@ func (s *bootState) startReconciler() {
 		handoffBackoff:               application.NewHandoffBackoff(),
 		retainedDeploys:              &deployurls.Guard{Store: db, Max: deployurls.MaxUnreadyFromEnv(os.Getenv)},
 		publicHost:                   publicHost(),
+		livePublicHosts:              s.apiRouter.AutoHostAddresses,
 		ingressHTTPSAddr:             ingressHTTPSAddr(),
 		ingressHTTPAddr:              ingressHTTPAddr(),
 		httpRedirect:                 httpRedirectEnabled(ingressHTTPAddr(), edge.inherited, s.ingressDriver.OwnsPort, logger),
@@ -585,6 +586,9 @@ func (s *bootState) startReconciler() {
 		stableSleepRoutes: func(c context.Context) bool {
 			return s.apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyIngressStableSleepRoutes)
 		},
+		dns01BehindNAT: s.apiRouter.ServerBehindNAT,
+		dns01Zone:      s.apiRouter.AutoDNS01Zone,
+		dns01HubToken:  hubDNSToken(db, s.secretsManager),
 		dns01AllHosts: func(c context.Context) bool {
 			return s.apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyIngressDNS01AllHosts)
 		},

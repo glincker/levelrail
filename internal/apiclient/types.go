@@ -844,6 +844,7 @@ type PublishAppRequest struct {
 	DryRun           bool   `json:"dry_run"`
 	Overwrite        bool   `json:"overwrite"`
 	ReplaceConnector bool   `json:"replace_connector"`
+	PlanHash         string `json:"plan_hash,omitempty"`
 }
 
 // PublishAdvice is the suggested way to make an app public.
@@ -871,6 +872,7 @@ type PublishApp struct {
 	DryRun       bool                    `json:"dry_run"`
 	Changes      []DashboardTunnelChange `json:"changes"`
 	NeedsConfirm []string                `json:"needs_confirm,omitempty"`
+	PlanHash     string                  `json:"plan_hash,omitempty"`
 	CheckResult  string                  `json:"check_result,omitempty"`
 }
 

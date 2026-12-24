@@ -714,7 +714,10 @@
       "status": "Status",
       "app": "App",
       "branch": "Branch",
-      "trigger": "Trigger"
+      "trigger": "Trigger",
+      "date": "Date",
+      "since": "Since",
+      "until": "Until"
     },
     "status": {
       "building": "Building",

@@ -4,7 +4,7 @@
     "description": "Sirve este panel y tus aplicaciones por HTTPS con un certificado real de Let's Encrypt. No hay nada que configurar en un registrador.",
     "compactHint": "Mientras no esté activado, los navegadores marcan tus direcciones como no seguras.",
     "setUp": "Configurar",
-    "noPublicIp": "No se conoce la dirección IP pública de este servidor, así que no se puede construir un nombre de host sin DNS. Define APP_PUBLIC_HOST con la IP en el plano de control y reinícialo, o usa tu propio dominio abajo.",
+    "noPublicIp": "No se conoce la IP pública de este servidor, así que no se puede crear un nombre sin DNS. Guárdala en la tarjeta de dirección del servidor, en la página de dominios, o usa tu propio dominio abajo.",
     "httpSignInNote": "Cuando esté activado, inicia sesión por la dirección https.",
     "emailLabel": "Correo para avisos del certificado",
     "emailHelp": "Sirve cualquier bandeja que leas. Los certificados son gratuitos y se renuevan solos: Let's Encrypt solo te escribe si uno está por vencer y no se pudo renovar.",
@@ -26,7 +26,10 @@
     "failedTitle": "No se pudo obtener un certificado",
     "enableFailed": "No se pudo activar HTTPS.",
     "noHostnameKnownIp": "La dirección IP pública de este servidor es {{ip}}, pero aún no tiene un nombre de host sin DNS. Define APP_PUBLIC_HOST con esa IP y reinicia, o usa tu propio dominio abajo.",
-    "issuedDetailOwn": "Emitido por {{issuer}}, caduca el {{date}}. Viene del certificado de la biblioteca {{name}}: sube una versión nueva antes de que caduque."
+    "issuedDetailOwn": "Emitido por {{issuer}}, caduca el {{date}}. Viene del certificado de la biblioteca {{name}}: sube una versión nueva antes de que caduque.",
+    "openTunnel": "Configurar un túnel",
+    "openAddress": "Abrir la tarjeta de dirección",
+    "natNote": "Este servidor está detrás de NAT: el nombre por IP solo funciona si los puertos 80 y 443 llegan a él. La alternativa es un túnel."
   },
   "hint": {
     "unreachable": "Let's Encrypt no pudo llegar a este servidor en el puerto 80. Abre los puertos 80 y 443 en tu firewall y en el grupo de seguridad de tu proveedor de nube, y vuelve a intentarlo.",
@@ -273,7 +276,11 @@
       "warn": "Advertencia",
       "error": "Problema"
     },
-    "applied": "Hecho. La comprobación se repitió."
+    "applied": "Hecho. La comprobación se repitió.",
+    "willWrite": "Se escribirá esto:",
+    "wholeZone": "Esto cambia toda la zona de Cloudflare {{zone}}. Hosts afectados:",
+    "replaces": "Sustituye {{values}} por:",
+    "apply": "Escribir"
   },
   "certHub": {
     "cli": {

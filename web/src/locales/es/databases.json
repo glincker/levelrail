@@ -959,7 +959,13 @@
     "stopNoApps": "Ninguna app está vinculada a esta base de datos.",
     "stopChecking": "Comprobando apps vinculadas...",
     "stopUnknownApps": "No se pudieron comprobar las apps vinculadas. Cualquier app que use esta base de datos la perderá.",
-    "stopConfirm": "Detener base de datos"
+    "stopConfirm": "Detener base de datos",
+    "restartTitle": "¿Reiniciar {{name}}?",
+    "restartDescription": "La base de datos se reinicia y corta las conexiones abiertas.",
+    "startTitle": "¿Iniciar {{name}}?",
+    "startDescription": "La base de datos se inicia de nuevo.",
+    "paletteAlreadyStopped": "{{name}} ya está detenida.",
+    "paletteAlreadyRunning": "{{name}} ya está en ejecución."
   },
   "connection": {
     "forApps": "Para aplicaciones (por la malla)",

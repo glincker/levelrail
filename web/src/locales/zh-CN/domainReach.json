@@ -27,7 +27,10 @@
     "connector_route": "经由你的隧道。",
     "existing_certificate": "公共证书已签发。",
     "no_evidence": "尚未检查。",
-    "tailnet_address": "检测到 tailnet 地址。"
+    "tailnet_address": "检测到 tailnet 地址。",
+    "behind_nat_dns_provider": "位于 NAT 之后，使用已连接的 DNS 提供商进行 DNS 验证。",
+    "ports_unreachable_dns_provider": "公共端口不可达，改用 DNS 验证。",
+    "dns01_failed": "DNS 验证失败，已切回 HTTP 验证。选择「自动」可重试。"
   },
   "help": {
     "auto": "自动判断。",
@@ -66,7 +69,11 @@
     "use": "使用 {{domain}}",
     "publish": "发布",
     "checkNow": "立即检查",
-    "details": "详情"
+    "details": "详情",
+    "notConnected": "{{provider}} 账户未连接",
+    "otherAccount": "{{zone}} 的 DNS 位于 {{provider}}，但该账户未在此连接。",
+    "otherHost": "{{zone}} 的 DNS 位于 {{provider}}。请在那里添加记录。",
+    "fixHint": "已连接的账户管理此区域。"
   },
   "tailscaleSettings": "Tailscale 设置"
 }

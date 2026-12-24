@@ -70,6 +70,7 @@
     "invalid_hostname": "Utilisez un nom d'hôte simple dans une zone du compte connecté, par exemple app.example.com.",
     "domain_in_use": "Une autre application sert déjà ce nom d'hôte.",
     "confirm_required": "Cela remplacerait un élément existant. Revoyez les changements et confirmez.",
-    "not_published": "Ce nom d'hôte n'a pas été publié depuis cette page."
+    "not_published": "Ce nom d'hôte n'a pas été publié depuis cette page.",
+    "plan_changed": "Cela a changé depuis l'aperçu. Relancez l'aperçu."
   }
 }

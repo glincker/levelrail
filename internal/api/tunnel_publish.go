@@ -2,8 +2,11 @@ package api
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/netip"
 	"slices"
@@ -51,6 +54,8 @@ type tunnelPublishRequest struct {
 	DryRun           bool   `json:"dry_run"`
 	Overwrite        bool   `json:"overwrite"`
 	ReplaceConnector bool   `json:"replace_connector"`
+	// PlanHash from the dry run; the write is refused when the plan changed since.
+	PlanHash string `json:"plan_hash,omitempty"`
 }
 
 type tunnelPublishAdvice struct {
@@ -68,6 +73,7 @@ type tunnelPublishResponse struct {
 	DryRun       bool                    `json:"dry_run"`
 	Changes      []dashboardTunnelChange `json:"changes"`
 	NeedsConfirm []string                `json:"needs_confirm,omitempty"`
+	PlanHash     string                  `json:"plan_hash,omitempty"`
 	CheckResult  string                  `json:"check_result,omitempty"`
 }
 
@@ -196,12 +202,17 @@ func (rt *Router) handlePublishThroughTunnel(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
+	p.out.PlanHash = tunnelPlanHash(p)
 	if req.DryRun {
 		unlock()
 		writeJSON(w, http.StatusOK, p.out)
 		return
 	}
 	p.unlock = unlock
+	if req.PlanHash != "" && req.PlanHash != p.out.PlanHash {
+		writeCloudflareError(w, http.StatusConflict, "plan_changed", "the plan changed since you reviewed it, review it again")
+		return
+	}
 	if dashboardTunnelUnconfirmed(dashboardTunnelRequest{Overwrite: req.Overwrite, ReplaceConnector: req.ReplaceConnector}, p.out.NeedsConfirm) {
 		writeCloudflareError(w, http.StatusConflict, "confirm_required", "this would replace something that exists: "+strings.Join(p.out.NeedsConfirm, ", "))
 		return
@@ -218,6 +229,16 @@ func (rt *Router) handlePublishThroughTunnel(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	rt.applyPublish(w, r, tc, p)
+}
+
+// tunnelPlanHash fingerprints the tunnel and every change shown, old values included.
+func tunnelPlanHash(p publishPlan) string {
+	h := sha256.New()
+	_, _ = fmt.Fprintf(h, "%q %q %q %q", p.resp.TunnelID, p.out.Hostname, p.out.Service, p.out.NeedsConfirm)
+	for _, c := range p.out.Changes {
+		_, _ = fmt.Fprintf(h, "\n%q %q %q", c.ID, c.Action, c.Detail)
+	}
+	return hex.EncodeToString(h.Sum(nil))
 }
 
 func (rt *Router) requireConnectorRoot(w http.ResponseWriter, r *http.Request) bool {

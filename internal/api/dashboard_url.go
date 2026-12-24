@@ -105,6 +105,7 @@ func (rt *Router) handleUpdateDashboardURL(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: set dashboard url failed", err)
 		return
 	}
+	rt.autoRegisterWebhooks(r.Context())
 	writeJSON(w, http.StatusOK, dashboardURLResource{DashboardURL: u})
 }
 

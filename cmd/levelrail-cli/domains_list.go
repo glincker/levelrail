@@ -83,7 +83,7 @@ Flags:
 }
 
 // domainListCert reports the certificate state the API exposes: failed
-// when the CA refused, issued once a certificate covers the host, else pending.
+// when the CA refused, issued or internal once a certificate covers the host, else pending.
 func domainListCert(d domainResource) string {
 	switch {
 	case d.ACMEFailure != nil:
@@ -91,6 +91,9 @@ func domainListCert(d domainResource) string {
 	case d.TLSDaysLeft != nil:
 		if *d.TLSDaysLeft < 0 {
 			return "expired"
+		}
+		if d.TLSOwner == "internal" {
+			return "internal (untrusted)"
 		}
 		return "issued"
 	case d.Kind == "standalone" && d.TLSOwner == "":

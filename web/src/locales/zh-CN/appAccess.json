@@ -68,7 +68,8 @@
   "security": {
     "secure": "安全",
     "selfSigned": "自签名证书:浏览器会发出警告",
-    "plain": "未加密"
+    "plain": "未加密",
+    "pending": "证书待签发"
   },
   "scope": {
     "internet": "互联网上的任何人",

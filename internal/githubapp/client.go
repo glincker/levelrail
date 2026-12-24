@@ -477,6 +477,12 @@ func (c *Client) ListRepoWebhooks(ctx context.Context, instanceURL, token, owner
 	return out, err
 }
 
+// DeleteRepoWebhook removes one hook by id.
+func (c *Client) DeleteRepoWebhook(ctx context.Context, instanceURL, token, owner, repo string, hookID int64) error {
+	path := fmt.Sprintf("/repos/%s/%s/hooks/%d", url.PathEscape(owner), url.PathEscape(repo), hookID)
+	return c.do(ctx, c.APIBaseURL(instanceURL), http.MethodDelete, path, bearerPrefix+token, nil)
+}
+
 type createIssueCommentRequest struct {
 	Body string `json:"body"`
 }

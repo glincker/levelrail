@@ -4,7 +4,7 @@
     "description": "Servez ce tableau de bord et vos apps en HTTPS avec un vrai certificat Let's Encrypt. Rien à configurer chez un registrar.",
     "compactHint": "Tant qu'il n'est pas activé, les navigateurs signalent vos adresses comme non sécurisées.",
     "setUp": "Configurer",
-    "noPublicIp": "L'adresse IP publique de ce serveur n'est pas connue, un nom d'hôte sans DNS ne peut donc pas être construit. Définissez APP_PUBLIC_HOST avec l'IP sur le control plane et redémarrez-le, ou utilisez votre propre domaine ci-dessous.",
+    "noPublicIp": "L'adresse IP publique de ce serveur est inconnue, impossible de créer un nom sans DNS. Enregistrez-la dans la carte d'adresse du serveur sur la page Domaines, ou utilisez votre propre domaine ci-dessous.",
     "httpSignInNote": "Une fois activé, connectez-vous via l'adresse https.",
     "emailLabel": "E-mail pour les avis de certificat",
     "emailHelp": "N'importe quelle boîte que vous lisez convient. Les certificats sont gratuits et se renouvellent seuls : Let's Encrypt ne vous écrit que si l'un d'eux est sur le point d'expirer et n'a pas pu se renouveler.",
@@ -26,7 +26,10 @@
     "failedTitle": "Impossible d'obtenir un certificat",
     "enableFailed": "Impossible d'activer HTTPS.",
     "noHostnameKnownIp": "L'adresse IP publique de ce serveur est {{ip}}, mais il n'a pas encore de nom d'hôte sans DNS. Définissez APP_PUBLIC_HOST sur cette IP et redémarrez, ou utilisez votre propre domaine ci-dessous.",
-    "issuedDetailOwn": "Émis par {{issuer}}, expire le {{date}}. Il provient du certificat de la bibliothèque {{name}} : importez une nouvelle version avant son expiration."
+    "issuedDetailOwn": "Émis par {{issuer}}, expire le {{date}}. Il provient du certificat de la bibliothèque {{name}} : importez une nouvelle version avant son expiration.",
+    "openTunnel": "Configurer un tunnel",
+    "openAddress": "Ouvrir la carte d'adresse",
+    "natNote": "Ce serveur est derrière un NAT : le nom basé sur l'IP ne fonctionne que si les ports 80 et 443 l'atteignent. L'alternative est un tunnel."
   },
   "hint": {
     "unreachable": "Let's Encrypt n'a pas pu joindre ce serveur sur le port 80. Ouvrez les ports 80 et 443 dans votre pare-feu et dans le groupe de sécurité de votre fournisseur cloud, puis réessayez.",
@@ -274,7 +277,11 @@
       "warn": "Avertissement",
       "error": "Problème"
     },
-    "applied": "Terminé. La vérification a été relancée."
+    "applied": "Terminé. La vérification a été relancée.",
+    "willWrite": "Voici ce qui sera écrit :",
+    "wholeZone": "Cela modifie toute la zone Cloudflare {{zone}}. Hôtes concernés :",
+    "replaces": "Remplace {{values}} par :",
+    "apply": "Écrire"
   },
   "certHub": {
     "cli": {

@@ -19,6 +19,7 @@ package ingress
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 )
@@ -901,6 +902,9 @@ func internalIssuerTLSApp(hosts []string) *TLSApp {
 // is on (for hosts whose port 80 is unreachable). Every policy ends in the
 // internal issuer, so a failed challenge leaves a locally signed certificate.
 func acmeWithFallbackTLSApp(opts RoutesOptions, wildcardHosts, regularHosts []string) *TLSApp {
+	if opts.DNSProvider != nil && opts.DNS01Allowed != nil {
+		return limitedDNS01TLSApp(opts, slices.Concat(wildcardHosts, regularHosts))
+	}
 	perHost, wildcardHosts, regularHosts := splitPerHostDNS01(opts, wildcardHosts, regularHosts)
 	app := acmeGlobalTLSApp(opts, wildcardHosts, regularHosts)
 	if len(perHost) == 0 {
@@ -915,6 +919,30 @@ func acmeWithFallbackTLSApp(opts RoutesOptions, wildcardHosts, regularHosts []st
 	}
 	app.Automation.Policies = append([]AutomationPolicy{first}, app.Automation.Policies...)
 	return app
+}
+
+// limitedDNS01TLSApp uses DNS-01 only for hosts that want it and that DNS01Allowed accepts.
+func limitedDNS01TLSApp(opts RoutesOptions, hosts []string) *TLSApp {
+	var viaDNS, viaHTTP []string
+	for _, h := range hosts {
+		wanted := opts.DNS01AllHosts || IsWildcardDomain(h) ||
+			slices.ContainsFunc(opts.DNS01Hosts, func(d string) bool { return strings.EqualFold(d, h) })
+		if wanted && opts.DNS01Allowed(h) {
+			viaDNS = append(viaDNS, h)
+		} else {
+			viaHTTP = append(viaHTTP, h)
+		}
+	}
+	var policies []AutomationPolicy
+	if len(viaDNS) > 0 {
+		dns := NewDNSACMEIssuer(opts.ACMEEmail, opts.ACMEDirectoryURL, opts.DNSProvider)
+		policies = append(policies, AutomationPolicy{Subjects: viaDNS, Issuers: withInternalFallback(dns, opts.FallbackCertLifetime)})
+	}
+	if len(viaHTTP) > 0 {
+		acme := NewACMEIssuer(opts.ACMEEmail, opts.ACMEDirectoryURL, opts.HTTPPort)
+		policies = append(policies, AutomationPolicy{Subjects: viaHTTP, Issuers: withInternalFallback(acme, opts.FallbackCertLifetime)})
+	}
+	return &TLSApp{Automation: &Automation{Policies: policies}}
 }
 
 // splitPerHostDNS01 takes the hosts that asked for DNS-01 out of the other
@@ -964,6 +992,72 @@ func acmeGlobalTLSApp(opts RoutesOptions, wildcardHosts, regularHosts []string) 
 		policies = append(policies, AutomationPolicy{Subjects: regularHosts, Issuers: withInternalFallback(acme, opts.FallbackCertLifetime)})
 	}
 	return &TLSApp{Automation: &Automation{Policies: policies}}
+}
+
+// splitDNSProviders gives every DNS-01 host the provider DNSProviderFor names. Policies
+// whose hosts all use the default provider stay exactly as they were.
+func splitDNSProviders(app *TLSApp, opts RoutesOptions) {
+	if app == nil || app.Automation == nil || opts.DNSProvider == nil || opts.DNSProviderFor == nil {
+		return
+	}
+	var out []AutomationPolicy
+	for _, p := range app.Automation.Policies {
+		if usesDNS01(p) {
+			out = append(out, splitDNSPolicy(p, opts)...)
+		} else {
+			out = append(out, p)
+		}
+	}
+	app.Automation.Policies = out
+}
+
+func usesDNS01(p AutomationPolicy) bool {
+	if len(p.Issuers) == 0 {
+		return false
+	}
+	acme, ok := p.Issuers[0].(ACMEIssuer)
+	return ok && acme.Challenges != nil && acme.Challenges.DNS != nil
+}
+
+func splitDNSPolicy(p AutomationPolicy, opts RoutesOptions) []AutomationPolicy {
+	type group struct {
+		provider    DNS01Provider
+		exact, wild []string
+	}
+	var groups []*group
+	for _, h := range p.Subjects {
+		provider := opts.DNSProviderFor(h)
+		if provider == nil {
+			provider = opts.DNSProvider
+		}
+		i := slices.IndexFunc(groups, func(g *group) bool { return g.provider == provider })
+		if i < 0 {
+			i, groups = len(groups), append(groups, &group{provider: provider})
+		}
+		if IsWildcardDomain(h) {
+			groups[i].wild = append(groups[i].wild, h)
+		} else {
+			groups[i].exact = append(groups[i].exact, h)
+		}
+	}
+	if len(groups) == 0 || (len(groups) == 1 && groups[0].provider == opts.DNSProvider) {
+		return []AutomationPolicy{p}
+	}
+	var exact, wild []AutomationPolicy
+	add := func(to []AutomationPolicy, g *group, hosts []string) []AutomationPolicy {
+		if len(hosts) == 0 {
+			return to
+		}
+		next := p
+		next.Subjects = hosts
+		next.Issuers = withInternalFallback(NewDNSACMEIssuer(opts.ACMEEmail, opts.ACMEDirectoryURL, g.provider), opts.FallbackCertLifetime)
+		return append(to, next)
+	}
+	for _, g := range groups {
+		exact, wild = add(exact, g, g.exact), add(wild, g, g.wild)
+	}
+	// Caddy applies the first matching policy, so another provider's wildcard must not claim an exact host.
+	return append(exact, wild...)
 }
 
 // newInternalPKIApp builds a PKIApp for the internal issuer's local CA

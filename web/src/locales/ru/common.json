@@ -386,7 +386,11 @@
     "rollbackFailed": "Не удалось откатить",
     "rollbackStarted": "Откат «{{name}}».",
     "pending": "Выполняется...",
-    "alreadyStopped": "{{name}} уже остановлено."
+    "alreadyStopped": "{{name}} уже остановлено.",
+    "startTitle": "Запустить {{name}}?",
+    "startDescription": "Приложение запустится и снова будет принимать трафик.",
+    "startConfirm": "Запустить",
+    "alreadyRunning": "{{name}} уже работает."
   },
   "unsavedGuard": {
     "title": "Отменить несохраненные изменения?",

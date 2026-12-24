@@ -1,4 +1,11 @@
-import { keywordsFor, rankItems, withinOneEdit } from './paletteSearch'
+import {
+  isVerb,
+  keywordsFor,
+  meaningful,
+  MIN_PREFIX,
+  rankItems,
+  withinOneEdit,
+} from './paletteSearch'
 import { PALETTE_INTENTS } from './paletteIntents'
 import {
   PALETTE_ACTION_MAX,
@@ -58,17 +65,22 @@ export function strictScore(
   const l = label.toLowerCase()
   if (l === q) return SCORE.exact
   if (l.startsWith(q)) return SCORE.prefix
-  const tokens = words(q)
-  if (tokens.length === 0) return null
+  const typed = words(q)
+  if (typed.length === 0) return null
+  const tokens = meaningful(typed)
   const lw = words(label)
   const all = [...lw, ...words(keywords)]
+  const short = (t: string) => typed.length > 1 && t.length < MIN_PREFIX
+  if (tokens.some((t) => short(t) && !all.includes(t))) return null
   if (tokens.every((t) => lw.some((w) => w.startsWith(t))))
     return SCORE.labelWords
   if (tokens.every((t) => all.includes(t))) return SCORE.keywordWords
   if (tokens.every((t) => all.some((w) => w.startsWith(t))))
     return SCORE.keywordPrefix
   const hay = `${l} ${keywords.toLowerCase()}`
-  if (tokens.every((t) => t.length >= 3 && hay.includes(t))) return SCORE.inside
+  const inside = (t: string) =>
+    t.length >= MIN_PREFIX && !isVerb(t) && hay.includes(t)
+  if (tokens.every(inside)) return SCORE.inside
   const typo = (t: string) =>
     all.some(
       (w) => w.startsWith(t) || near(t, w) || near(t, w.slice(0, t.length)),
@@ -140,7 +152,8 @@ export interface ArrangeInput<T> {
   items: readonly T[]
   related?: readonly string[]
   /** Server and cached resource results, grouped by kind. */
-  resources?: readonly { kind: string; items: T[] }[]
+  /** A `lead` group answers the typed verb, so it goes above pages. */
+  resources?: readonly { kind: string; items: T[]; lead?: boolean }[]
   templates?: readonly T[]
   expandedTemplates?: boolean
 }
@@ -169,7 +182,7 @@ export function arrangeResults<T extends Rankable>(
     (i) => !PAGE_GROUPS.includes(i.group) && i.group !== LANGUAGE_GROUP,
   )
   const lead = resources.filter(
-    (r) => RESOURCE_LEAD_KINDS.has(r.kind) && r.items.some(named),
+    (r) => r.lead || (RESOURCE_LEAD_KINDS.has(r.kind) && r.items.some(named)),
   )
   const rest = resources.filter((r) => !lead.includes(r) && r.kind !== 'doc')
   const docs = resources.filter((r) => r.kind === 'doc')

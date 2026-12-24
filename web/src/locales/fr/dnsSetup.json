@@ -65,7 +65,10 @@
     "save": "Enregistrer le token",
     "saving": "Enregistrement",
     "failed": "Le token n'a pas été accepté. Vérifiez ses permissions et réessayez.",
-    "useSettings": "Ajoutez les identifiants {{provider}} dans les paramètres, ou copiez plutôt les enregistrements."
+    "useSettings": "Ajoutez les identifiants {{provider}} dans les paramètres, ou copiez plutôt les enregistrements.",
+    "replace": "Remplacer le token",
+    "replaceTitle": "Remplacer le token Cloudflare ?",
+    "replaceWarning": "Le token enregistré sera remplacé. Les domaines de l'ancien compte ne seront plus gérés."
   },
   "review": {
     "host": "Hôte mail",
@@ -167,5 +170,19 @@
     "tokenCerts": "Il permet aussi au certificat de l'hôte mail de se renouveler automatiquement.",
     "failed": "Impossible de démarrer l'approbation. Essayez plutôt de vous connecter avec un token.",
     "connectLink": "Connecter"
+  },
+  "fix": {
+    "create": "Créer l’enregistrement DNS",
+    "publish": "Publier via le tunnel",
+    "replace": "Remplacer l’enregistrement DNS",
+    "confirm": "Confirmer le remplacement",
+    "working": "En cours",
+    "warn": "Ceci écrase ce qui existe.",
+    "warnConnector": "Ce serveur passera aussi à un autre tunnel.",
+    "done": "Terminé. Vérification du DNS.",
+    "slow": "Terminé. Le DNS se propage encore.",
+    "exists": "L’enregistrement existe déjà. En attente du DNS.",
+    "noProvider": "Aucun compte connecté ne peut écrire d'enregistrements dans cette zone.",
+    "changed": "Le plan a changé depuis votre vérification. Vérifiez-le à nouveau."
   }
 }

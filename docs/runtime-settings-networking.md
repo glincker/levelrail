@@ -1,6 +1,6 @@
 ---
 title: "Networking runtime settings"
-description: The 223 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+description: The 230 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-networking"
 ---
 
@@ -202,6 +202,13 @@ description: The 223 runtime settings in the Networking area, with defaults, ran
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `ingress.allow_local_domains` | `true` | Accept private names such as app.corp, app.lan or app.internal as the access domain and the dashboard primary domain. They never go to a public certificate authority: an own certificate that covers them is served, else the internal CA. Turn off to require a public domain, except for names an uploaded own certificate covers. Saved names stay as they are. | bool; any valid bool |
+| `ingress.auto_dns01_delegation_budget` | `2s` | Longest all name server lookups together may hold up one ingress update, from 500ms to 30s. | duration; value must be a duration between 500ms and 30s; seed `APP_DNS01_DELEGATION_BUDGET` |
+| `ingress.auto_dns01_delegation_retry` | `1m` | How long to wait after a failed name server lookup before asking again, from 10s to 1h. The last good answer stands meanwhile. | duration; value must be a duration between 10s and 1h0m0s; seed `APP_DNS01_DELEGATION_RETRY` |
+| `ingress.auto_dns01_delegation_ttl` | `10m` | With several DNS providers connected, how long the name servers found for a domain are reused when choosing the provider, from 1m to 24h. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_DNS01_DELEGATION_TTL` |
+| `ingress.auto_dns01_lookup_timeout` | `3s` | Longest one public address or zone lookup may hold up an ingress update, from 500ms to 30s. Raise it when the DNS provider account holds many zones. | duration; value must be a duration between 500ms and 30s |
+| `ingress.auto_dns01_nat_ttl` | `10m` | How long the detected public address is reused when deciding whether this server is behind NAT, from 1m to 24h. A server address you set yourself applies at once. | duration; value must be a duration between 1m0s and 24h0m0s |
+| `ingress.auto_dns01_retry` | `1m` | How long to wait after a failed public address or zone lookup before asking again, from 10s to 1h. The last good answer stands meanwhile. | duration; value must be a duration between 10s and 1h0m0s |
+| `ingress.auto_dns01_zone_ttl` | `10m` | How long the DNS provider's zone list is reused when deciding whether a domain can use DNS-01, from 1m to 24h. A zone added at the provider is noticed after this time. | duration; value must be a duration between 1m0s and 24h0m0s |
 | `ingress.body_read_timeout_seconds` | `1800` | Seconds a request body may take to arrive on routes that are not websockets or event streams. From 60 to 86400. A saved change re-renders the ingress config at once. | int; value must be between 60 and 86400; seed `APP_INGRESS_BODY_READ_TIMEOUT_SECONDS` |
 | `ingress.ca_switch_retry_base` | `1m` | First wait before retrying a certificate authority switch that failed to load; it doubles on each failure up to the maximum. | duration; any valid duration; seed `APP_INGRESS_CA_RETRY_BACKOFF` |
 | `ingress.ca_switch_retry_max` | `1h` | Upper bound on the wait between retries of a failed certificate authority switch. | duration; any valid duration; seed `APP_INGRESS_CA_RETRY_BACKOFF_MAX` |

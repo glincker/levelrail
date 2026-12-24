@@ -191,7 +191,9 @@
     "tunnelUser": "<user>",
     "method": "Как открыть доступ к панели",
     "domain": "Домен",
-    "tunnel": "Cloudflare Tunnel"
+    "tunnel": "Cloudflare Tunnel",
+    "recommended": "Рекомендуется",
+    "nat": "Сервер находится за роутером или NAT, поэтому туннель работает без проброса портов."
   },
   "backups": {
     "saved": "Хранилище копий сохранено."

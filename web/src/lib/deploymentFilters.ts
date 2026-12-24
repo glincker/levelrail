@@ -1,4 +1,5 @@
 import type { Deployment } from '../types/deployment'
+import { matchesText } from '@/lib/textMatch'
 
 export interface DeploymentFilters {
   status: string[]
@@ -8,13 +9,19 @@ export interface DeploymentFilters {
   branch: string
   author: string
   q: string
+  /** RFC3339 bounds of a time window, set by a search such as "yesterday". */
+  since?: string
+  until?: string
 }
 
 export interface DeploymentsSearch extends DeploymentFilters {
   d: string
 }
 
-export type FilterKey = Exclude<keyof DeploymentFilters, 'q'>
+export type FilterKey = Exclude<
+  keyof DeploymentFilters,
+  'q' | 'since' | 'until'
+>
 
 export const EMPTY_FILTERS: DeploymentFilters = {
   status: [],
@@ -44,6 +51,18 @@ function list(v: unknown): string[] {
   return out
 }
 
+export function windowOf(f: { since?: unknown; until?: unknown }): {
+  since?: string
+  until?: string
+} {
+  const out: { since?: string; until?: string } = {}
+  for (const k of ['since', 'until'] as const) {
+    const v = str(f[k])
+    if (!Number.isNaN(Date.parse(v))) out[k] = v
+  }
+  return out
+}
+
 export function parseDeploymentsSearch(
   search: Record<string, unknown>,
 ): DeploymentsSearch {
@@ -56,6 +75,7 @@ export function parseDeploymentsSearch(
     author: str(search.author),
     q: str(search.q),
     d: str(search.d),
+    ...windowOf(search),
   }
 }
 
@@ -73,6 +93,8 @@ export function toUrlSearch(filters: DeploymentFilters, d = ''): UrlSearch {
   if (filters.branch) out.branch = filters.branch
   if (filters.author) out.author = filters.author
   if (filters.q) out.q = filters.q
+  if (filters.since) out.since = filters.since
+  if (filters.until) out.until = filters.until
   if (d) out.d = d
   return out
 }
@@ -92,6 +114,8 @@ export function toApiParams(
   if (filters.environment) p.set('environment', filters.environment)
   if (filters.branch) p.set('branch', filters.branch)
   if (filters.q) p.set('q', filters.q)
+  if (filters.since) p.set('since', filters.since)
+  if (filters.until) p.set('until', filters.until)
   if (cursor) p.set('cursor', cursor)
   p.set('limit', String(limit))
   return p
@@ -105,7 +129,8 @@ export function activeFilterCount(f: DeploymentFilters): number {
   return (
     f.status.length +
     f.trigger.length +
-    [f.app, f.environment, f.branch, f.author, f.q].filter(Boolean).length
+    [f.app, f.environment, f.branch, f.author, f.q].filter(Boolean).length +
+    (f.since || f.until ? 1 : 0)
   )
 }
 
@@ -121,12 +146,15 @@ export function matchesFilters(d: Deployment, f: DeploymentFilters): boolean {
   }
   if (f.branch && d.branch !== f.branch) return false
   if (f.author && d.author !== f.author) return false
+  const started = Date.parse(d.started_at)
+  if (f.since && started < Date.parse(f.since)) return false
+  if (f.until && started >= Date.parse(f.until)) return false
   if (f.q) {
-    const q = f.q.toLowerCase()
+    // The sha stays a prefix match: a partial hash must not fuzzy-match.
+    const sha = f.q.trim().toLowerCase()
     const hit =
-      d.commit_message.toLowerCase().includes(q) ||
-      d.commit_sha.toLowerCase().startsWith(q) ||
-      d.app.toLowerCase().includes(q)
+      matchesText(f.q, d.commit_message, d.app) ||
+      d.commit_sha.toLowerCase().startsWith(sha)
     if (!hit) return false
   }
   return true
@@ -155,9 +183,14 @@ export function facetsFrom(rows: Deployment[]): Facets {
 
 export function removeFilter(
   f: DeploymentFilters,
-  key: keyof DeploymentFilters,
+  key: keyof DeploymentFilters | 'window',
   value?: string,
 ): DeploymentFilters {
+  if (key === 'window') {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- omitted keys
+    const { since: _since, until: _until, ...rest } = f
+    return rest
+  }
   if (key === 'status' || key === 'trigger') {
     return { ...f, [key]: value ? f[key].filter((v) => v !== value) : [] }
   }

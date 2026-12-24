@@ -1,4 +1,5 @@
 {
+  "dnsElsewhere": "{{zone}} の DNS は {{provider}} にありますが、そのアカウントはここに接続されていません。",
   "readOnlyNotice": "閲覧専用のアクセス権です。これらの設定を変更するには、管理者にデプロイ権限を依頼してください。",
   "authGate": {
     "badgeOn": "認証ゲート有効",
@@ -326,7 +327,6 @@
       "open": "{{domain}} を新しいタブで開く",
       "dnsRecord": "DNS レコードを表示",
       "diagnose": "診断",
-      "hideDiagnose": "診断を隠す",
       "copy": "ドメインをコピー",
       "copied": "ドメインをコピーしました",
       "recheck": "DNS を再確認",
@@ -700,7 +700,9 @@
     "recordValue": "値",
     "orInstead": "または代わりに",
     "recordsNone": "作成するレコードを確認するには、公開アドレスを設定してください。",
-    "dnsStatus": "DNS の状態"
+    "dnsStatus": "DNS の状態",
+    "unset": "このサーバーの公開アドレスが設定されていません。",
+    "unsetLink": "サーバーアドレスを設定"
   },
   "enforcement": {
     "savedNotEnforced": "保存済み、未適用",
@@ -1662,6 +1664,32 @@
       "off": "HTTPS 無効",
       "failed": "HTTPS 失敗"
     },
-    "httpsSettings": "HTTPS 設定"
+    "httpsSettings": "HTTPS 設定",
+    "urlOffer": "ダッシュボード URL にも使うと、パスキーとリンクがこのドメインに従います。",
+    "urlSkip": "後で",
+    "urlUse": "ダッシュボード URL にする",
+    "urlSaved": "ダッシュボード URL を保存しました。"
+  },
+  "fixAll": {
+    "button_other": "壊れたドメイン {{count}} 件を修復",
+    "title": "壊れたドメインを修復",
+    "group": {
+      "create": "新規レコード",
+      "replace": "置き換え"
+    },
+    "old": "変更前:",
+    "new": "変更後:",
+    "connector": "トンネルコネクタを置き換えます。",
+    "exists": "レコードは正しい状態です。",
+    "none": "ここでは修復できません。",
+    "planning": "確認中...",
+    "cancelled": "キャンセルしました",
+    "result": {
+      "running": "書き込み中...",
+      "done": "完了",
+      "changed": "内容が変わったため未書き込みです。開き直して確認してください。"
+    },
+    "summary": "完了 {{done}} 件、失敗 {{failed}} 件",
+    "confirm_other": "{{count}} 件のレコードを書き込む"
   }
 }

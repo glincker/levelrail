@@ -27,7 +27,10 @@
     "connector_route": "Идёт через ваш туннель.",
     "existing_certificate": "Публичный сертификат выпущен.",
     "no_evidence": "Ещё не проверено.",
-    "tailnet_address": "Обнаружен адрес tailnet."
+    "tailnet_address": "Обнаружен адрес tailnet.",
+    "behind_nat_dns_provider": "За NAT. Проверка через DNS у подключенного провайдера DNS.",
+    "ports_unreachable_dns_provider": "Публичные порты недоступны. Используется проверка DNS.",
+    "dns01_failed": "Проверка DNS не удалась. Возврат к проверке HTTP. Выберите «Автоматически», чтобы повторить."
   },
   "help": {
     "auto": "Определяется автоматически.",
@@ -66,7 +69,11 @@
     "use": "Использовать {{domain}}",
     "publish": "Опубликовать",
     "checkNow": "Проверить",
-    "details": "Подробности"
+    "details": "Подробности",
+    "notConnected": "Аккаунт {{provider}} не подключён",
+    "otherAccount": "DNS для {{zone}} находится в {{provider}}, в аккаунте, не подключённом здесь.",
+    "otherHost": "DNS для {{zone}} находится в {{provider}}. Добавьте запись там.",
+    "fixHint": "Эта зона есть в подключённой учётной записи."
   },
   "tailscaleSettings": "Настройки Tailscale"
 }

@@ -192,3 +192,26 @@ func TestEngine_Run_ResyncTickCorrectsDriftThatNoEventAnnounced(t *testing.T) {
 		t.Errorf("status writes = %d, want the repair persisted on top of the first write even with a long full resync", got)
 	}
 }
+
+func TestForgetStatusMakesTheNextPassRewrite(t *testing.T) {
+	e := &Engine{}
+	now := time.Now()
+	conds := []Condition{{Type: ConditionTypeReady, Status: ConditionFalse, Reason: "InspectFailed"}}
+	sig, gen, _ := e.persisted.due("tunnel", conds, now, time.Hour)
+	e.persisted.record("tunnel", sig, gen, now)
+	e.ForgetStatus("tunnel")
+	if _, _, due := e.persisted.due("tunnel", conds, now, time.Hour); !due {
+		t.Fatal("forgotten status was not rewritten")
+	}
+}
+
+func TestForgetStatusDuringAWriteIsNotOverwritten(t *testing.T) {
+	e := &Engine{}
+	now := time.Now()
+	sig, gen, _ := e.persisted.due("tunnel", nil, now, time.Hour)
+	e.ForgetStatus("tunnel")
+	e.persisted.record("tunnel", sig, gen, now)
+	if _, _, due := e.persisted.due("tunnel", nil, now, time.Hour); !due {
+		t.Error("a record that raced a forget must be dropped")
+	}
+}

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -8,6 +9,12 @@ import { EnableHttpsCard } from './EnableHttpsCard'
 import httpsEn from '../locales/en/https.json'
 import type { HttpsStatus } from '../queries/httpsStatus'
 import { createTestQueryClient } from '@/test/testQueryClient'
+
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ to, children }: { to: string; children: ReactNode }) => (
+    <a href={to}>{children}</a>
+  ),
+}))
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
@@ -134,7 +141,7 @@ describe('EnableHttpsCard', () => {
   it('explains a missing public IP instead of showing a form', async () => {
     stubStatus({ state: 'off', staging: false })
     renderCard()
-    expect(await screen.findByText(/APP_PUBLIC_HOST/)).toBeInTheDocument()
+    expect(await screen.findByText(/Server address card/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Enable HTTPS' })).toBeNull()
   })
 

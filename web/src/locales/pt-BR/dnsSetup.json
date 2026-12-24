@@ -65,7 +65,10 @@
     "save": "Salvar token",
     "saving": "Salvando",
     "failed": "O token não foi aceito. Verifique as permissões dele e tente novamente.",
-    "useSettings": "Adicione as credenciais de {{provider}} nas configurações, ou copie os registros."
+    "useSettings": "Adicione as credenciais de {{provider}} nas configurações, ou copie os registros.",
+    "replace": "Substituir token",
+    "replaceTitle": "Substituir o token da Cloudflare?",
+    "replaceWarning": "O token salvo será substituído. Os domínios da conta antiga deixam de ser gerenciados."
   },
   "review": {
     "host": "Host de e-mail",
@@ -167,5 +170,19 @@
     "tokenCerts": "Ele também permite que o certificado do host de e-mail seja renovado automaticamente.",
     "failed": "Não foi possível iniciar a aprovação. Tente conectar com um token.",
     "connectLink": "Conectar"
+  },
+  "fix": {
+    "create": "Criar registro DNS",
+    "publish": "Publicar pelo túnel",
+    "replace": "Substituir registro DNS",
+    "confirm": "Confirmar substituição",
+    "working": "Processando",
+    "warn": "Isto sobrescreve o que existe hoje.",
+    "warnConnector": "Isto também muda este servidor para outro túnel.",
+    "done": "Pronto. Verificando o DNS.",
+    "slow": "Pronto. O DNS ainda está atualizando.",
+    "exists": "O registro já existe. Aguardando o DNS.",
+    "noProvider": "Nenhuma conta conectada pode gravar registros nesta zona.",
+    "changed": "O plano mudou desde a sua revisão. Revise novamente."
   }
 }

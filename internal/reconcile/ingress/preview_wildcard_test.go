@@ -22,7 +22,12 @@ func TestPreviewDomainWildcardForReasons(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			c := &Controller{previewWildcard: func(context.Context) PreviewWildcardState { return tt.state }}
-			got := c.previewWildcardFor(context.Background(), tt.hasDNS)
+			got := c.previewWildcardFor(context.Background(), func(string) string {
+				if tt.hasDNS {
+					return ""
+				}
+				return "DNS provider credential missing"
+			})
 			if got.Domain != tt.wantDomain {
 				t.Fatalf("domain = %q, want %q", got.Domain, tt.wantDomain)
 			}
@@ -38,7 +43,7 @@ func TestPreviewDomainWildcardForReasons(t *testing.T) {
 			}
 		})
 	}
-	if got := (&Controller{}).previewWildcardFor(context.Background(), true); got.Domain != "" {
+	if got := (&Controller{}).previewWildcardFor(context.Background(), func(string) string { return "" }); got.Domain != "" {
 		t.Fatal("nil reader must be off")
 	}
 }

@@ -959,7 +959,13 @@
     "stopNoApps": "No apps are linked to this database.",
     "stopChecking": "Checking linked apps...",
     "stopUnknownApps": "Linked apps could not be checked. Any app using this database loses it.",
-    "stopConfirm": "Stop database"
+    "stopConfirm": "Stop database",
+    "restartTitle": "Restart {{name}}?",
+    "restartDescription": "The database is restarted and drops open connections.",
+    "startTitle": "Start {{name}}?",
+    "startDescription": "The database is started again.",
+    "paletteAlreadyStopped": "{{name}} is already stopped.",
+    "paletteAlreadyRunning": "{{name}} is already running."
   },
   "connection": {
     "forApps": "For apps (over the mesh)",

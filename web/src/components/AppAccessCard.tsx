@@ -140,6 +140,7 @@ export function AppAccessCard({ appName }: { appName: string }) {
       appName={appName}
       probe={probeFor(addr, check.data)}
       testing={check.isPending}
+      running={model?.running}
       onTest={() => check.mutate()}
       onAllow={askAllow}
     />

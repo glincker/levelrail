@@ -134,7 +134,9 @@ func (rt *Router) handleUseGitConnectionRepoAsSource(w http.ResponseWriter, r *h
 	}
 	hookErr := adapter.webhook(ctx, conn, token, repo, result.Resource.WebhookURL, webhookSecret)
 	rt.recordWebhookRegistration(ctx, req.AppName, hookErr)
-	if hookErr != nil {
+	if hookErr == nil {
+		rt.rememberWebhookBase(ctx, req.AppName, webhookURLBase(req.AppName, result.Resource.WebhookURL))
+	} else {
 		rt.logger.Error("api: register git repo webhook failed", slog.String("connection", conn.ID), slog.String("repo", repo), slog.String("app_name", req.AppName), slog.String("error", hookErr.Error()))
 		if conn.Provider == gitProviderGitLab || adapter.publicClient {
 			// Like GitHub: the source stays connected and the response keeps the secret so the hook can be added by hand.

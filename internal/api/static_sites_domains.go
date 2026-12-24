@@ -122,7 +122,7 @@ func (rt *Router) handleAddStaticSiteDomain(w http.ResponseWriter, r *http.Reque
 		}
 	}
 	if len(out.Records) == 0 && out.Detail == "" {
-		out.Detail = "this server's public address is unknown; set APP_PUBLIC_HOST"
+		out.Detail = "this server's public address is unknown; save it on the Server address card on the Domains page"
 	}
 	writeJSON(w, http.StatusOK, out)
 }

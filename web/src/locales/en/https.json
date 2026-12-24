@@ -4,7 +4,7 @@
     "description": "Serve this dashboard and your apps over HTTPS with a real Let's Encrypt certificate. Nothing to configure at a registrar.",
     "compactHint": "Until it is on, browsers flag your addresses as not secure.",
     "setUp": "Set up",
-    "noPublicIp": "This server's public IP address is not known, so a zero-DNS hostname cannot be built. Set APP_PUBLIC_HOST to the IP on the control plane and restart it, or use your own domain below.",
+    "noPublicIp": "The public IP address of this server is not known, so a zero-DNS hostname cannot be built. Save it on the Server address card on the Domains page, or use your own domain below.",
     "httpSignInNote": "After it is on, sign in over the https address.",
     "emailLabel": "Email for certificate notices",
     "emailHelp": "Any inbox you read works. Certificates are free and renew on their own: Let's Encrypt only emails you if one is about to expire and could not renew.",
@@ -26,7 +26,10 @@
     "failedTitle": "Could not get a certificate",
     "enableFailed": "Could not enable HTTPS.",
     "noHostnameKnownIp": "This server's public IP address is {{ip}}, but it has no zero-DNS hostname yet. Set APP_PUBLIC_HOST to the IP and restart, or use your own domain below.",
-    "issuedDetailOwn": "Issued by {{issuer}}, expires {{date}}. It comes from the library certificate {{name}}: upload a new version before it expires."
+    "issuedDetailOwn": "Issued by {{issuer}}, expires {{date}}. It comes from the library certificate {{name}}: upload a new version before it expires.",
+    "openTunnel": "Set up a tunnel",
+    "openAddress": "Open the address card",
+    "natNote": "This server is behind NAT: the IP name only works if ports 80 and 443 reach it. A tunnel is the alternative."
   },
   "preflight": {
     "title": "Checks before a certificate",
@@ -439,7 +442,11 @@
       "warn": "Warning",
       "error": "Problem"
     },
-    "applied": "Done. The check ran again."
+    "applied": "Done. The check ran again.",
+    "willWrite": "This will be written:",
+    "wholeZone": "This changes the whole Cloudflare zone {{zone}}. Affected hosts:",
+    "replaces": "Replaces {{values}} with:",
+    "apply": "Write it"
   },
   "served": {
     "title": "Served certificates",

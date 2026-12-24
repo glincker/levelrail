@@ -15,7 +15,11 @@ import { SectionTitle } from '@/components/ui/typography'
 import { cn } from '@/lib/utils'
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import { PROVIDER_DNS_URL, detectNsProvider } from '../../lib/dnsProviderHint'
-import { DnsRecordRow, type DomainCheckPanelData } from '../DomainDnsCheck'
+import {
+  DnsRecordRow,
+  ServerAddressUnset,
+  type DomainCheckPanelData,
+} from '../DomainDnsCheck'
 import {
   dnsRecordOptions,
   type DnsRecordType,
@@ -146,7 +150,7 @@ export function DnsRecordCard({
   const active = options.find((o) => o.type === type) ?? options[0]
   const { copied, copy } = useCopyToClipboard()
   const wrong = wrongValue(data)
-  if (!active) return null
+  if (!active) return <ServerAddressUnset domain={domain} />
   return (
     <div className="space-y-2">
       {wrong ? (

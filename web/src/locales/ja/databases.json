@@ -951,7 +951,13 @@
     "stopNoApps": "このデータベースに接続しているアプリはありません。",
     "stopChecking": "接続中のアプリを確認しています...",
     "stopUnknownApps": "接続中のアプリを確認できませんでした。このデータベースを使うアプリは利用できなくなります。",
-    "stopConfirm": "データベースを停止"
+    "stopConfirm": "データベースを停止",
+    "restartTitle": "{{name}} を再起動しますか?",
+    "restartDescription": "データベースが再起動し、開いている接続は切断されます。",
+    "startTitle": "{{name}} を起動しますか?",
+    "startDescription": "データベースを再び起動します。",
+    "paletteAlreadyStopped": "{{name}} はすでに停止しています。",
+    "paletteAlreadyRunning": "{{name}} はすでに実行中です。"
   },
   "connection": {
     "forApps": "アプリ向け(メッシュ経由)",

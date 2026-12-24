@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/search"
 )
 
@@ -19,8 +20,19 @@ func (rt *Router) searchService() *search.Service {
 			return
 		}
 		rt.searchSvc = search.New(searchReadDB(db), rt.logger, rt.searchProviders()...)
+		rt.searchSvc.SetWeights(rt.searchWeights)
 	})
 	return rt.searchSvc
+}
+
+func (rt *Router) searchWeights(ctx context.Context) search.Weights {
+	rs := rt.runtimeSettings
+	return search.Weights{
+		Exact: rs.Int(ctx, runtimesettings.KeySearchWeightExact), Prefix: rs.Int(ctx, runtimesettings.KeySearchWeightPrefix),
+		Words: rs.Int(ctx, runtimesettings.KeySearchWeightWords), Text: rs.Int(ctx, runtimesettings.KeySearchWeightText),
+		Typo: rs.Int(ctx, runtimesettings.KeySearchWeightTypo), UsageBoostPercent: rs.Int(ctx, runtimesettings.KeySearchUsageBoost),
+		UsageHalfLife: rs.Duration(ctx, runtimesettings.KeySearchUsageHalfLife),
+	}
 }
 
 // searchReadDB sends the index's SELECTs to the read pool when the store has
@@ -76,7 +88,7 @@ func (rt *Router) searchFailure(w http.ResponseWriter, msg string, err error) {
 	}
 }
 
-// handleSearch handles GET /api/v1/search?q=&kind=&limit=&cursor=.
+// handleSearch handles GET /api/v1/search?q=&kind=&limit=&cursor=&locale=&tz=&context=.
 func (rt *Router) handleSearch(w http.ResponseWriter, r *http.Request) {
 	svc := rt.searchOrFail(w)
 	if svc == nil {
@@ -88,7 +100,7 @@ func (rt *Router) handleSearch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	qv := r.URL.Query()
-	req := search.Request{Q: qv.Get("q"), Cursor: qv.Get("cursor")}
+	req := search.Request{Q: qv.Get("q"), Cursor: qv.Get("cursor"), Locale: qv.Get("locale"), TZ: qv.Get("tz"), Context: qv.Get("context")}
 	if k := qv.Get("kind"); k != "" {
 		kind, ok := search.ParseKind(k)
 		if !ok {

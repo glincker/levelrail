@@ -191,7 +191,9 @@
     "tunnelUser": "<user>",
     "method": "仪表板的发布方式",
     "domain": "域名",
-    "tunnel": "Cloudflare Tunnel"
+    "tunnel": "Cloudflare Tunnel",
+    "recommended": "推荐",
+    "nat": "此服务器位于路由器或 NAT 之后，使用隧道无需端口转发。"
   },
   "backups": {
     "saved": "备份存储已保存。"
