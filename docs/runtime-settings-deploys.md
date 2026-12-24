@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 599 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 602 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -415,6 +415,14 @@ description: The 599 runtime settings in the Deploys area, with defaults, ranges
 | `deploy.system_env` | `true` | Sets LEVELRAIL_GIT_COMMIT, LEVELRAIL_GIT_BRANCH, LEVELRAIL_DEPLOY_ID, LEVELRAIL_APP_URL and LEVELRAIL_ENVIRONMENT in every new app container. A value Levelrail does not know is left unset, and a variable you set on the app keeps its value. Running containers are not touched: a change applies with the next deploy. | bool; any valid bool; seed `APP_DEPLOY_SYSTEM_ENV` |
 | `deploy.upload_max_bytes` | `536870912` | Largest compressed source archive in bytes that a folder deploy (deploy, up without a git remote) may upload; a bigger one is refused with HTTP 413. Between 1 KiB and 1 TiB. A change applies to the next upload. Weakening it asks for confirmation. | int; value must be between 1024 and 1099511627776; seed `APP_UPLOAD_MAX_BYTES` |
 | `deploy.watch_window` | `5m` | How long a new release is watched for restarts and 5xx before it counts as healthy, from 0 (no watch) to 24h. Auto-rollback needs the previous release held for this long. Applies to the next evaluation; a per-app override still wins. | duration; value must be a duration between 0s and 24h0m0s; seed `APP_DEPLOY_WATCH_WINDOW` |
+
+## deploy_candidate
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `deploy_candidate.default_ttl_seconds` | `14400` | How long in seconds a version tried on a private address stays up when the request names no time. Capped by the maximum lifetime. | int; value must be between 300 and 2592000; seed `APP_DEPLOY_CANDIDATE_DEFAULT_TTL_SECONDS` |
+| `deploy_candidate.max_ttl_seconds` | `604800` | The longest a version tried on a private address may stay up, in seconds. A longer request is lowered to this value. | int; value must be between 300 and 2592000; seed `APP_DEPLOY_CANDIDATE_MAX_TTL_SECONDS` |
+| `deploy_candidate.sweep_interval_seconds` | `30` | How often in seconds expired, discarded and already live candidates are removed. | int; value must be between 5 and 3600; seed `APP_DEPLOY_CANDIDATE_SWEEP_INTERVAL_SECONDS` |
 
 ## deploys
 

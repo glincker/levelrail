@@ -300,6 +300,9 @@ func (s *Syncer) Sync(ctx context.Context) error {
 		}
 		byApp[r.AppName][r.ServiceName] = r
 	}
+	if err := s.addCandidates(ctx, retained); err != nil {
+		return err
+	}
 	apps := map[string]bool{}
 	existing := make(map[string]bool, len(services))
 	for _, svc := range services {
@@ -332,6 +335,24 @@ func (s *Syncer) Sync(ctx context.Context) error {
 	}
 	if changed && s.Nudge != nil {
 		s.Nudge()
+	}
+	return nil
+}
+
+// addCandidates marks deploy candidates, which must not get retained copies of their own.
+func (s *Syncer) addCandidates(ctx context.Context, retained map[string]bool) error {
+	src, ok := s.Store.(interface {
+		ListDeployCandidates(ctx context.Context) ([]store.DeployCandidate, error)
+	})
+	if !ok {
+		return nil
+	}
+	list, err := src.ListDeployCandidates(ctx)
+	if err != nil {
+		return fmt.Errorf("deployurls: list candidates: %w", err)
+	}
+	for _, c := range list {
+		retained[c.ServiceName] = true
 	}
 	return nil
 }

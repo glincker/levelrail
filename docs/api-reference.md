@@ -1022,6 +1022,10 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/repo-fix/pull-request | AbilityWriteSensitive | handleRepoFixOpenPR |
 | GET | /api/v1/apps/{name}/log-files | AbilityRoot | handleListLogFiles |
 | GET | /api/v1/apps/{name}/log-files/tail | AbilityRoot | handleTailLogFile |
+| GET | /api/v1/apps/{name}/candidate | AbilityRead | handleGetDeployCandidate |
+| POST | /api/v1/apps/{name}/candidate | AbilityDeploy | handleStartDeployCandidate |
+| DELETE | /api/v1/apps/{name}/candidate | AbilityDeploy | handleDiscardDeployCandidate |
+| POST | /api/v1/apps/{name}/candidate/promote | AbilityDeploy | handlePromoteDeployCandidate |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

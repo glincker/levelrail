@@ -1,0 +1,39 @@
+{
+  "title": "Try a version before it goes live",
+  "hint": "Runs a new version beside the live app on a private address. Visitors keep getting the live version.",
+  "start": "Try a version",
+  "startTitle": "Try a version of {{name}}",
+  "starting": "Starting...",
+  "cancel": "Cancel",
+  "source": "Where the version comes from",
+  "from": {
+    "ref": "Build from Git",
+    "image": "Use an image"
+  },
+  "label": {
+    "ref": "Branch, tag or commit",
+    "image": "Image"
+  },
+  "refHint": "Leave empty to build the connected branch.",
+  "helpers": "Also run init containers and sidecars",
+  "helpersHint": "They use the app's variables, so a migration in one of them changes the real database.",
+  "onTrial": "Trying {{version}}",
+  "visitorsStay": "Visitors still get the live version.",
+  "waitingApproval": "Waiting for approval before it goes live.",
+  "removed": "Removed",
+  "open": "Open",
+  "makeLive": "Make live",
+  "discard": "Discard",
+  "tryAgain": "Try again",
+  "promoteTitle": "Make this version live on {{name}}?",
+  "promoteDescription": "Deploys exactly the image you tried, with the usual deploy checks. The private address is then removed.",
+  "discardTitle": "Discard this version?",
+  "discardDescription": "Stops the copy and removes its private address. The live app is not touched.",
+  "status": {
+    "building": "Building",
+    "starting": "Starting",
+    "ready": "Ready to open",
+    "failed": "Failed",
+    "removing": "Removing"
+  }
+}

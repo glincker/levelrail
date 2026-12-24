@@ -549,6 +549,8 @@ export function createResources(op: Bind) {
       disableTraceSwitch: op("handleDisableTraceSwitch"),
       /** Disable Tracing Requires `write:sensitive`. DELETE /api/v1/apps/{name}/tracing */
       disableTracing: op("handleDisableTracing"),
+      /** Stops the version on trial and removes its address. Requires `deploy`. DELETE /api/v1/apps/{name}/candidate */
+      discardDeployCandidate: op("handleDiscardDeployCandidate"),
       /** Health check auto-detect (apps_health_discover.go): AbilityRead, the same tier GET .../diagnose already use... Requires `read`. POST /api/v1/apps/{name}/health/discover */
       discoverAppHealth: op("handleDiscoverAppHealth"),
       /** Dismiss Secret Leak Requires `write:sensitive`. POST /api/v1/apps/{name}/secret-leaks/{id}/dismiss */
@@ -719,6 +721,8 @@ export function createResources(op: Bind) {
       getComposeSource: op("handleGetComposeSource"),
       /** Get Compose Stack Requires `read`. GET /api/v1/apps/{name}/compose */
       getComposeStack: op("handleGetComposeStack"),
+      /** The version of an app that is on trial at a private address, if any. Requires `read`. GET /api/v1/apps/{name}/candidate */
+      getDeployCandidate: op("handleGetDeployCandidate"),
       /** Shows the safety checks that would run before this app deploys. Requires `read`. GET /api/v1/apps/{name}/deploy-safety */
       getDeploySafety: op("handleGetDeploySafety"),
       /** Auth gate: same tiers as basic auth, it decides who reaches the host. Requires `read`. GET /api/v1/apps/{name}/domains/{domain}/auth-gate */
@@ -1133,6 +1137,8 @@ export function createResources(op: Bind) {
       promoteApp: op("handlePromoteApp"),
       /** Deploys (with ?step=true on a staged canary it only moves to the next step) the canary image to the stable... Requires `deploy`. POST /api/v1/apps/{name}/canary/promote */
       promoteCanary: op("handlePromoteCanary"),
+      /** Makes the version on trial live through the normal deploy path, with every deploy gate. Requires `deploy`. POST /api/v1/apps/{name}/candidate/promote */
+      promoteDeployCandidate: op("handlePromoteDeployCandidate"),
       /** Promote Preview Requires `read`. GET /api/v1/apps/{name}/promote/preview */
       promotePreview: op("handlePromotePreview"),
       /** Promote Split Requires `deploy`. POST /api/v1/apps/{name}/split/promote */
@@ -1541,6 +1547,8 @@ export function createResources(op: Bind) {
       startAppPostapiv1appsnamestart: op("StartAppPostapiv1appsnamestart"),
       /** Clones the app into a hidden "<app>--canary" service running the new image. Requires `deploy`. POST /api/v1/apps/{name}/canary */
       startCanary: op("handleStartCanary"),
+      /** Starts a new version beside the live app, behind the sign-in, without sending it any visitors. Requires `deploy`. POST /api/v1/apps/{name}/candidate */
+      startDeployCandidate: op("handleStartDeployCandidate"),
       /** Starts a verified move: stage on the target, wait for readiness, then stop the source (or for stateful reso... Requires `root`. POST /api/v1/apps/{name}/move */
       startMove: op("handleStartMove"),
       /** Queues a run of a saved pipeline. Requires `deploy`. POST /api/v1/apps/{name}/pipelines/{pname}/runs */

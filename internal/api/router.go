@@ -835,6 +835,8 @@ type Router struct {
 	anchorKey                    *auditanchor.KeyInfo                                  // nil is valid: GET anchor-key then answers 404 (no master key, so no signing key)
 	anchorStatus                 func(context.Context) auditanchor.Status              // nil is valid: GET anchor-status then reports the export as off
 	scheduleScan                 schedulescan.Source                                   // nil is valid: the schedule never runs doctor check then reports unknown
+	candidates                   DeployCandidateStore                                  // always set, versions on trial at a private address
+	candidateBuilds              sync.Map                                              // candidate id to the cancel func of the start this process runs
 	canaryProgress               CanaryProgress                                        // nil is valid: GET canary then omits the live stage comparison
 	dbQueries                    DatabaseQueryStore                                    // always set, console history and saved queries
 	dbAudit                      *dbaudit.Writer                                       // nil until WithDatabaseAudit; explorer audit stays off then
@@ -1288,6 +1290,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		advisor:                     newAdvisorCache(),
 		externalDatabases:           s,
 		canaries:                    s,
+		candidates:                  s,
 		dbQueries:                   s,
 		dbAuditStore:                s,
 		resolveBranchSHA:            resolveRemoteBranchSHA,

@@ -41,6 +41,9 @@ description: ""
 | `GET` | `/api/v1/apps/{name}/terminal[?debug_copy=ID]` (WebSocket) | `root` |
 | `POST` `GET` | `/api/v1/apps/{name}/debug-copies` | `root` |
 | `DELETE` | `/api/v1/apps/{name}/debug-copies/{id}` | `root` |
+| `GET` | `/api/v1/apps/{name}/candidate` | `read` |
+| `POST` `DELETE` | `/api/v1/apps/{name}/candidate` | `deploy` |
+| `POST` | `/api/v1/apps/{name}/candidate/promote` | `deploy` |
 | `GET` | `/api/v1/apps/{name}/resource-recommendation` | `read` |
 | `POST` `GET` | `/api/v1/apps/{name}/scheduled-tasks` | `write`, `read` |
 | `GET` `PUT` `DELETE` | `/api/v1/apps/{name}/scheduled-tasks/{id}` | `read`, `write`, `write` |

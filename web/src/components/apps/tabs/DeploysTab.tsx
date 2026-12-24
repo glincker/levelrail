@@ -1,5 +1,5 @@
 import { BuildQueueBanner } from '../../buildQueue/BuildQueueBanner'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { SettingsGlassIcon } from '@thesvg/ui-react'
@@ -18,6 +18,12 @@ import type { DeployTab } from '../../overview/DeploySheet'
 import { LazyDeploySheet } from '../../overview/LazyDeploySheet'
 import { PendingChangesNotice } from '../PendingChangesNotice'
 
+const DeployCandidateCard = lazy(() =>
+  import('../../deployCandidate/DeployCandidateCard').then((m) => ({
+    default: m.DeployCandidateCard,
+  })),
+)
+
 export function DeploysTab({ name }: { name: string }) {
   const { t } = useTranslation('common')
   const { attempts, conditions } = useDeployProgress(name)
@@ -31,6 +37,9 @@ export function DeploysTab({ name }: { name: string }) {
     <div className="space-y-6">
       <BuildQueueBanner />
       <PendingChangesNotice appName={name} />
+      <Suspense fallback={null}>
+        <DeployCandidateCard appName={name} />
+      </Suspense>
       <AppHistoryTimeline
         appName={name}
         attempts={attempts}

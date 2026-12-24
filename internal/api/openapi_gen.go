@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3247 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3251 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -209,6 +209,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/canary/promote", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePromoteCanary", Description: "Deploys (with ?step=true on a staged canary it only moves to the next step) the canary image to the stable app through the normal deploy path (readiness gate, rollback target), then removes the clone."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/cancel-superseded", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetCancelSuperseded", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/cancel-superseded", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetCancelSuperseded", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/candidate", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDiscardDeployCandidate", Description: "Stops the version on trial and removes its address."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/candidate", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetDeployCandidate", Description: "The version of an app that is on trial at a private address, if any."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/candidate", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleStartDeployCandidate", Description: "Starts a new version beside the live app, behind the sign-in, without sending it any visitors."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/candidate/promote", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePromoteDeployCandidate", Description: "Makes the version on trial live through the normal deploy path, with every deploy gate."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/cdn", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppCDN", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/cdn", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutAppCDN", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/cdn/purge", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePurgeAppCDN", Description: ""},

@@ -81,7 +81,35 @@ func (db *DB) ListLoginGatedApps(ctx context.Context) (map[string]AppLoginGate, 
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("store: iterate login gated apps: %w", err)
 	}
+	if err := db.addCandidateGates(ctx, out); err != nil {
+		return nil, err
+	}
 	return out, nil
+}
+
+// addCandidateGates gates every deploy candidate from its row alone, so none is ever public.
+// App names the live app: whoever may open that one may try the new version.
+func (db *DB) addCandidateGates(ctx context.Context, out map[string]AppLoginGate) error {
+	rows, err := db.QueryContext(ctx, `SELECT service_name, app_name FROM deploy_candidates`)
+	if err != nil {
+		return fmt.Errorf("store: list deploy candidate gates: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var service, app string
+		if err := rows.Scan(&service, &app); err != nil {
+			return fmt.Errorf("store: scan deploy candidate gate: %w", err)
+		}
+		allow := LoginGateAllowAppViewers
+		if out[app].Allow == LoginGateAllowAdmins || out[service].Allow == LoginGateAllowAdmins {
+			allow = LoginGateAllowAdmins
+		}
+		out[service] = AppLoginGate{App: app, Enabled: true, Allow: allow}
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("store: iterate deploy candidate gates: %w", err)
+	}
+	return nil
 }
 
 // AppRoutedDomains is the host set the ingress routes for app: its active

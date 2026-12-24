@@ -232,6 +232,7 @@ export const NAMESPACES = [
   'appTimeTravel',
   'containerManager',
   'debugCopy',
+  'deployCandidate',
   'projectServices',
   'appDevices',
   'ups',

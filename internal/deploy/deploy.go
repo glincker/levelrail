@@ -199,6 +199,9 @@ type Request struct {
 	// Preview marks a pull request preview build, which may not use
 	// build.secrets unless APP_PREVIEW_BUILD_SECRETS is true.
 	Preview bool
+	// Candidate marks a trial build: its copy starts even while the app's publish lock is on,
+	// so the lock never skips the pre-deploy snapshot.
+	Candidate bool
 	// PreviewParent is the production app a preview belongs to, from the preview record.
 	PreviewParent string
 	// ProjectID is the project owning the app, so registry host matching stays inside its team.

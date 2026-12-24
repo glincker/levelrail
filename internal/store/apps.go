@@ -209,7 +209,7 @@ func (db *DB) ListServicesByApp(ctx context.Context, appID string) ([]DesiredSer
 	rows, err := db.QueryContext(ctx, `
 		SELECT `+desiredServiceColumns+`
 		FROM desired_services
-		WHERE app_id = ? AND name NOT IN (SELECT service_name FROM deploy_urls)
+		WHERE app_id = ? AND name NOT IN (SELECT service_name FROM deploy_urls UNION ALL SELECT service_name FROM deploy_candidates)
 		ORDER BY name
 	`, appID)
 	if err != nil {

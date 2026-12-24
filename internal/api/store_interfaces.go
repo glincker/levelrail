@@ -259,6 +259,7 @@ type Store interface {
 	SecurityStore
 	ExternalDatabaseStore
 	CanaryStore
+	DeployCandidateStore
 	DatabaseQueryStore
 	DatabaseStatementAuditStore
 	PreviewEnvironmentStore

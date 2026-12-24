@@ -1,0 +1,39 @@
+{
+  "title": "Teste uma versão antes de publicar",
+  "hint": "Executa uma nova versão ao lado do app no ar em um endereço privado. Os visitantes continuam na versão no ar.",
+  "start": "Testar uma versão",
+  "startTitle": "Testar uma versão de {{name}}",
+  "starting": "Iniciando...",
+  "cancel": "Cancelar",
+  "source": "De onde vem a versão",
+  "from": {
+    "ref": "Compilar do Git",
+    "image": "Usar uma imagem"
+  },
+  "label": {
+    "ref": "Branch, tag ou commit",
+    "image": "Imagem"
+  },
+  "refHint": "Deixe vazio para compilar o branch conectado.",
+  "helpers": "Executar também os contêineres de inicialização e sidecars",
+  "helpersHint": "Eles usam as variáveis do app, então uma migração em um deles altera o banco de dados real.",
+  "onTrial": "Testando {{version}}",
+  "visitorsStay": "Os visitantes continuam na versão no ar.",
+  "waitingApproval": "Aguardando aprovação antes de publicar.",
+  "removed": "Remoção",
+  "open": "Abrir",
+  "makeLive": "Publicar",
+  "discard": "Descartar",
+  "tryAgain": "Tentar de novo",
+  "promoteTitle": "Publicar esta versão em {{name}}?",
+  "promoteDescription": "Implanta exatamente a imagem testada, com as verificações de sempre. Depois o endereço privado é removido.",
+  "discardTitle": "Descartar esta versão?",
+  "discardDescription": "Para a cópia e remove o endereço privado. O app no ar não é alterado.",
+  "status": {
+    "building": "Compilando",
+    "starting": "Iniciando",
+    "ready": "Pronta para abrir",
+    "failed": "Falhou",
+    "removing": "Removendo"
+  }
+}

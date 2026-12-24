@@ -162,6 +162,14 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/apps/{name}/auto-update", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetImageAutoUpdate))
 	mux.HandleFunc("POST /api/v1/apps/{name}/auto-update/check", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCheckImageAutoUpdate))
 	mux.HandleFunc("POST /api/v1/apps/{name}/auto-update/webhook", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleRotateImageUpdateWebhook))
+	// The version of an app that is on trial at a private address, if any.
+	mux.HandleFunc("GET /api/v1/apps/{name}/candidate", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDeployCandidate))
+	// Starts a new version beside the live app, behind the sign-in, without sending it any visitors.
+	mux.HandleFunc("POST /api/v1/apps/{name}/candidate", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleStartDeployCandidate))
+	// Stops the version on trial and removes its address.
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/candidate", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDiscardDeployCandidate))
+	// Makes the version on trial live through the normal deploy path, with every deploy gate.
+	mux.HandleFunc("POST /api/v1/apps/{name}/candidate/promote", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handlePromoteDeployCandidate))
 	mux.HandleFunc("GET /api/v1/apps/{name}/canary", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetCanary))
 	mux.HandleFunc("POST /api/v1/apps/{name}/canary", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleStartCanary))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/canary", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetCanaryWeight))

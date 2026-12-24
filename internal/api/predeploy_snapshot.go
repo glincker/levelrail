@@ -381,7 +381,8 @@ func (rt *Router) BeforeRelease(ctx context.Context, app, attemptID string) (fun
 }
 
 // releaseGates are the reasons an app takes no deploy right now, each empty when that gate is open.
-type releaseGates struct{ protection, freeze, environment string }
+// freezeID tells one freeze from another: the end time in its text moves when a window opens again.
+type releaseGates struct{ protection, freeze, freezeID, environment string }
 
 func (rt *Router) readReleaseGates(ctx context.Context, svc store.DesiredService) (releaseGates, error) {
 	g := releaseGates{protection: rt.appProtectedReason(ctx, svc.Name)}
@@ -391,7 +392,7 @@ func (rt *Router) readReleaseGates(ctx context.Context, svc store.DesiredService
 			return g, fmt.Errorf("check deploy freeze: %w", err)
 		}
 		if st.Frozen {
-			g.freeze = (&deploy.FrozenError{Status: st}).Error()
+			g.freeze, g.freezeID = (&deploy.FrozenError{Status: st}).Error(), st.WindowID
 		}
 	}
 	if svc.EnvironmentID != "" && rt.environments != nil {
@@ -416,6 +417,9 @@ func (rt *Router) recheckReleaseGates(ctx context.Context, app string, before re
 	now, err := rt.readReleaseGates(ctx, *svc)
 	if err != nil {
 		return err
+	}
+	if now.freezeID == before.freezeID {
+		now.freeze = before.freeze
 	}
 	for _, g := range [][2]string{{before.protection, now.protection}, {before.freeze, now.freeze}, {before.environment, now.environment}} {
 		if g[1] != "" && g[1] != g[0] {

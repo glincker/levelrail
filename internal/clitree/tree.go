@@ -127,6 +127,7 @@ var Tree = map[string]*Node{
 		"tracing":                 {Subs: map[string]*Node{"enable": nil, "status": nil, "disable": nil, "preview": nil, "on": nil, "off": nil}},
 		"errors":                  {Subs: map[string]*Node{"list": nil, "get": nil, "resolve": nil, "ignore": nil, "reopen": nil, "sourcemaps": {Subs: map[string]*Node{"upload": nil, "list": nil, "delete": nil}}}},
 		"error-tracking":          {Subs: map[string]*Node{"enable": nil, "status": nil, "disable": nil}},
+		"candidate":               {Subs: map[string]*Node{"create": nil, "list": nil, "promote": nil, "discard": nil}},
 		"canary":                  {Subs: map[string]*Node{"start": nil, "status": nil, "weight": nil, "promote": nil, "abort": nil}},
 		"split":                   {Subs: map[string]*Node{"start": nil, "status": nil, "weights": nil, "promote": nil, "stop": nil}},
 		"autoscale":               {Subs: map[string]*Node{"show": nil, "set": nil, "clear": nil, "history": nil}},

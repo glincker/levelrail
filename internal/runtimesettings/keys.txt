@@ -692,6 +692,9 @@ deploy.stop_first_default
 deploy.system_env
 deploy.upload_max_bytes
 deploy.watch_window
+deploy_candidate.default_ttl_seconds
+deploy_candidate.max_ttl_seconds
+deploy_candidate.sweep_interval_seconds
 deployments.summary_cache_seconds
 deploys.auto_retry
 deploys.auto_retry_backoff_seconds

@@ -395,7 +395,7 @@ func (rt *Router) retainedDeployServicesStrict(ctx context.Context) (map[string]
 	for _, r := range rows {
 		out[r.ServiceName] = true
 	}
-	return out, nil
+	return out, rt.addCandidateServices(ctx, out)
 }
 
 // appExpiryStopKeepReason says why the sweep must not even stop svc. A lookup

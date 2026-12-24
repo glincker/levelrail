@@ -746,6 +746,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DEPLOY_SYSTEM_ENV` | [`deploy.system_env`](/runtime-settings-deploys#deploy) | `true` |
 | `APP_UPLOAD_MAX_BYTES` | [`deploy.upload_max_bytes`](/runtime-settings-deploys#deploy) | `536870912` |
 | `APP_DEPLOY_WATCH_WINDOW` | [`deploy.watch_window`](/runtime-settings-deploys#deploy) | `5m` |
+| `APP_DEPLOY_CANDIDATE_DEFAULT_TTL_SECONDS` | [`deploy_candidate.default_ttl_seconds`](/runtime-settings-deploys#deploy_candidate) | `14400` |
+| `APP_DEPLOY_CANDIDATE_MAX_TTL_SECONDS` | [`deploy_candidate.max_ttl_seconds`](/runtime-settings-deploys#deploy_candidate) | `604800` |
+| `APP_DEPLOY_CANDIDATE_SWEEP_INTERVAL_SECONDS` | [`deploy_candidate.sweep_interval_seconds`](/runtime-settings-deploys#deploy_candidate) | `30` |
 | `APP_DEPLOY_AUTO_RETRY` | [`deploys.auto_retry`](/runtime-settings-deploys#deploys) | `true` |
 | `APP_DEPLOY_AUTO_RETRY_BACKOFF_SECONDS` | [`deploys.auto_retry_backoff_seconds`](/runtime-settings-deploys#deploys) | `60` |
 | `APP_DEPLOY_AUTO_RETRY_MAX` | [`deploys.auto_retry_max`](/runtime-settings-deploys#deploys) | `2` |

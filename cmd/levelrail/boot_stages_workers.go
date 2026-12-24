@@ -757,6 +757,7 @@ func (s *bootState) startSchedulers() {
 	// Tears down sandboxes whose lifetime ran out.
 	apiRouter.StartSandboxSweeper(ctx)
 	apiRouter.StartDebugCopySweeper(ctx)
+	apiRouter.StartDeployCandidateSweeper(ctx)
 
 	// Keeps the shared security posture warm so the first page after idle is fast.
 	// Only a cache warmer: with no apps the first page computes cold and cheaply.

@@ -171,6 +171,7 @@ var DispatchedVerbs = []string{
 	"canary",
 	"cancel",
 	"cancel-superseded",
+	"candidate",
 	"canonical",
 	"canvas-draft-discard",
 	"canvas-draft-show",

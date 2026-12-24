@@ -67,11 +67,12 @@ func (db *DB) ListDeployURLs(ctx context.Context, appName string) ([]DeployURL, 
 	return out, rows.Err()
 }
 
-// DeployURLApp returns the app that owns the retained service serviceName, and
-// false when serviceName is not a retained deploy service.
+// DeployURLApp returns the app that owns the retained service or deploy candidate
+// serviceName, and false when serviceName is neither.
 func (db *DB) DeployURLApp(ctx context.Context, serviceName string) (string, bool, error) {
 	var app string
-	err := db.QueryRowContext(ctx, `SELECT app_name FROM deploy_urls WHERE service_name = ?`, serviceName).Scan(&app)
+	err := db.QueryRowContext(ctx, `SELECT app_name FROM deploy_urls WHERE service_name = ?
+		UNION ALL SELECT app_name FROM deploy_candidates WHERE service_name = ?`, serviceName, serviceName).Scan(&app)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", false, nil
 	}

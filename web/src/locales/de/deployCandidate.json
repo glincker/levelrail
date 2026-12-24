@@ -1,0 +1,39 @@
+{
+  "title": "Eine Version testen, bevor sie live geht",
+  "hint": "Startet eine neue Version neben der Live-App unter einer privaten Adresse. Besucher erhalten weiter die Live-Version.",
+  "start": "Version testen",
+  "startTitle": "Version von {{name}} testen",
+  "starting": "Wird gestartet...",
+  "cancel": "Abbrechen",
+  "source": "Woher die Version kommt",
+  "from": {
+    "ref": "Aus Git bauen",
+    "image": "Image verwenden"
+  },
+  "label": {
+    "ref": "Branch, Tag oder Commit",
+    "image": "Image"
+  },
+  "refHint": "Leer lassen, um den verbundenen Branch zu bauen.",
+  "helpers": "Auch Init-Container und Sidecars ausführen",
+  "helpersHint": "Sie nutzen die Variablen der App, eine Migration darin ändert also die echte Datenbank.",
+  "onTrial": "{{version}} im Test",
+  "visitorsStay": "Besucher erhalten weiter die Live-Version.",
+  "waitingApproval": "Wartet auf Freigabe, bevor sie live geht.",
+  "removed": "Wird entfernt",
+  "open": "Öffnen",
+  "makeLive": "Live schalten",
+  "discard": "Verwerfen",
+  "tryAgain": "Erneut versuchen",
+  "promoteTitle": "Diese Version auf {{name}} live schalten?",
+  "promoteDescription": "Stellt genau das getestete Image mit den üblichen Prüfungen bereit. Die private Adresse wird danach entfernt.",
+  "discardTitle": "Diese Version verwerfen?",
+  "discardDescription": "Stoppt die Kopie und entfernt ihre private Adresse. Die Live-App bleibt unverändert.",
+  "status": {
+    "building": "Wird gebaut",
+    "starting": "Startet",
+    "ready": "Bereit zum Öffnen",
+    "failed": "Fehlgeschlagen",
+    "removing": "Wird entfernt"
+  }
+}
