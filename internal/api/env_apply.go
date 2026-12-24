@@ -87,7 +87,7 @@ func (rt *Router) handleApplyEnvPlan(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	sensitive, ok := rt.expandEnvRenames(w, r, svc, &req)
+	carry, ok := rt.expandEnvRenames(w, r, svc, &req)
 	if !ok {
 		return
 	}
@@ -104,7 +104,7 @@ func (rt *Router) handleApplyEnvPlan(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	plan.Rename, plan.Sensitive = req.Rename, sensitive
+	plan.Rename, plan.Sensitive, plan.RenameSource = req.Rename, carry.sensitive, carry.source
 	if req.ExpectedVersion != nil {
 		if cur, err := st.EnvVersion(r.Context(), name); err == nil && cur != *req.ExpectedVersion {
 			rt.writeEnvApplyError(w, name, req, &store.EnvVersionConflict{Current: cur})
@@ -252,6 +252,12 @@ func (rt *Router) writeEnvApplyError(w http.ResponseWriter, name string, req env
 		writeCodedError(w, http.StatusConflict, EnvApplyCodeRenameBlocked, "this variable has a preview, branch or pull request value under its old name; remove that value first, then rename")
 	case errors.Is(err, store.ErrEnvRenameRotating):
 		writeCodedError(w, http.StatusConflict, EnvApplyCodeRenameBlocked, "this secret was just rotated and its previous value is still kept; rename it after the grace period ends")
+	case errors.Is(err, store.ErrEnvRenameBrokered):
+		writeCodedError(w, http.StatusConflict, EnvApplyCodeRenameBlocked, "a credential broker route uses the old or the new name; change or remove that route first, then rename")
+	case errors.Is(err, store.ErrEnvRenameTargetStored):
+		writeCodedError(w, http.StatusConflict, EnvApplyCodeRenameBlocked, "a secret value is already stored under the new name; delete it first or pick another name")
+	case errors.Is(err, store.ErrEnvRenameSourceChanged):
+		writeCodedError(w, http.StatusConflict, EnvApplyCodeRenameBlocked, "this secret changed while it was being renamed; try again")
 	default:
 		rt.internalError(w, "api: env apply failed", err, slog.String("name", name))
 	}

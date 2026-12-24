@@ -18,6 +18,18 @@ type envValueResolver interface {
 	Resolve(ctx context.Context, serviceName, envKey string) (string, error)
 }
 
+// secretCiphertextReader reads a stored value still sealed; *store.DB satisfies it.
+type secretCiphertextReader interface {
+	GetSecretValue(ctx context.Context, serviceName, envKey string) ([]byte, error)
+}
+
+// envRenameCarry is what a rename keeps beside the values it moves.
+type envRenameCarry struct {
+	sensitive map[string]bool
+	// source is the ciphertext each secret was read from, so the store can refuse an outdated copy.
+	source map[string][]byte
+}
+
 // pinEnvVersion makes a rename conditional on the version it reads, so a value
 // written by another path in between is never overwritten with the older one.
 func (rt *Router) pinEnvVersion(w http.ResponseWriter, r *http.Request, st envApplyStore, name string, req *envApplyRequest) bool {
@@ -39,15 +51,16 @@ func (rt *Router) pinEnvVersion(w http.ResponseWriter, r *http.Request, st envAp
 
 // expandEnvRenames turns each rename into the set and delete parts of the
 // plan, so it passes every gate an edit of the same variable does. It returns
-// the sensitivity override each new name needs to stay masked as before.
-func (rt *Router) expandEnvRenames(w http.ResponseWriter, r *http.Request, svc *store.DesiredService, req *envApplyRequest) (map[string]bool, bool) {
+// the state the store needs to keep each new name masked and up to date.
+func (rt *Router) expandEnvRenames(w http.ResponseWriter, r *http.Request, svc *store.DesiredService, req *envApplyRequest) (envRenameCarry, bool) {
+	carry := envRenameCarry{sensitive: map[string]bool{}, source: map[string][]byte{}}
 	if len(req.Rename) == 0 {
-		return nil, true
+		return envRenameCarry{}, true
 	}
 	settings, ok := rt.envSettingsFor(r.Context(), svc.Name)
 	if !ok {
 		writeError(w, http.StatusServiceUnavailable, "could not read this app's protection settings, try again")
-		return nil, false
+		return envRenameCarry{}, false
 	}
 	secretNames := store.SecretEnvNames(svc.SecretEnv)
 	taken := func(k string) bool {
@@ -57,33 +70,33 @@ func (rt *Router) expandEnvRenames(w http.ResponseWriter, r *http.Request, svc *
 		return plain || vault || db || slices.Contains(secretNames, k)
 	}
 	req.Set, req.SecretSet, req.VaultSet = nonNilCopy(req.Set), nonNilCopy(req.SecretSet), nonNilCopy(req.VaultSet)
-	sensitive := map[string]bool{}
 	for from, to := range req.Rename {
 		if taken(to) {
 			writeError(w, http.StatusConflict, "a variable named "+to+" already exists on this app")
-			return nil, false
+			return envRenameCarry{}, false
 		}
 		value, plain := svc.Env[from]
 		ref, vault := svc.VaultEnv[from]
 		secret := slices.Contains(secretNames, from)
 		if (secret || vault) && !rt.callerHasAbility(r, AbilityWriteSensitive) {
 			writeError(w, http.StatusForbidden, "secret and vault changes need the write:sensitive ability")
-			return nil, false
+			return envRenameCarry{}, false
 		}
 		switch {
 		case plain && (secret || vault), secret && vault:
 			writeCodedError(w, http.StatusConflict, EnvApplyCodeDualHome, from+" is stored twice on this app; remove one copy before renaming it")
-			return nil, false
+			return envRenameCarry{}, false
 		case plain:
 			req.Set[to] = value
 			req.Unset = append(req.Unset, from)
-			carrySensitivity(sensitive, settings.SensitiveOverrides, from, to, value)
+			carrySensitivity(carry.sensitive, settings.SensitiveOverrides, from, to, value)
 		case secret:
-			v, ok := rt.resolveForRename(w, r, svc.Name, from)
+			v, sealed, ok := rt.resolveForRename(w, r, svc.Name, from)
 			if !ok {
-				return nil, false
+				return envRenameCarry{}, false
 			}
 			req.SecretSet[to] = v
+			carry.source[from] = sealed
 			req.SecretDelete = append(req.SecretDelete, from)
 		case vault:
 			req.VaultSet[to] = setAppVaultEnvRequest{Conn: ref.Conn, Path: ref.Path, Key: ref.Key, Version: ref.Version}
@@ -91,13 +104,13 @@ func (rt *Router) expandEnvRenames(w http.ResponseWriter, r *http.Request, svc *
 		default:
 			if _, db := svc.DatabaseEnv[from]; db {
 				writeError(w, http.StatusConflict, from+" comes from a linked database; change its name on the database link")
-				return nil, false
+				return envRenameCarry{}, false
 			}
 			writeError(w, http.StatusNotFound, "no variable named "+from+" is set on this app")
-			return nil, false
+			return envRenameCarry{}, false
 		}
 	}
-	return sensitive, true
+	return carry, true
 }
 
 // carrySensitivity keeps a value masked when only its old name marked it sensitive.
@@ -112,22 +125,28 @@ func carrySensitivity(out, overrides map[string]bool, from, to, value string) {
 	}
 }
 
-func (rt *Router) resolveForRename(w http.ResponseWriter, r *http.Request, name, key string) (string, bool) {
-	resolver, ok := rt.secrets.(envValueResolver)
-	if !ok {
+func (rt *Router) resolveForRename(w http.ResponseWriter, r *http.Request, name, key string) (string, []byte, bool) {
+	resolver, canResolve := rt.secrets.(envValueResolver)
+	reader, canRead := rt.apps.(secretCiphertextReader)
+	if !canResolve || !canRead {
 		writeError(w, http.StatusNotImplemented, "secrets are not configured on this control plane (no master key set)")
-		return "", false
+		return "", nil, false
 	}
-	v, err := resolver.Resolve(r.Context(), name, key)
-	if errors.Is(err, secrets.ErrValueNotFound) || (err == nil && v == "") {
+	// Read before the value: a write in between then fails the store's comparison.
+	sealed, err := reader.GetSecretValue(r.Context(), name, key)
+	v := ""
+	if err == nil {
+		v, err = resolver.Resolve(r.Context(), name, key)
+	}
+	if errors.Is(err, store.ErrSecretValueNotFound) || errors.Is(err, secrets.ErrValueNotFound) || (err == nil && v == "") {
 		writeError(w, http.StatusConflict, key+" has no stored value yet; set it under the new name instead")
-		return "", false
+		return "", nil, false
 	}
 	if err != nil {
 		rt.internalError(w, "api: env rename: read secret failed", err, slog.String("name", name), slog.String("key", key))
-		return "", false
+		return "", nil, false
 	}
-	return v, true
+	return v, sealed, true
 }
 
 func nonNilCopy[V any](m map[string]V) map[string]V {

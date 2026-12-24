@@ -118,3 +118,26 @@ func TestSecretRotationOverdueRaisesAttention(t *testing.T) {
 		t.Fatalf("overview = %d %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestRotationSetValueWaitsForRename(t *testing.T) {
+	rt, db, _, _ := newRotationRouter(t)
+	ctx := context.Background()
+	unlock := lockAppName("web")
+	done := make(chan error, 1)
+	go func() { done <- rotationBackend{rt: rt}.SetValue(ctx, "web", "JWT_SECRET", "rotated") }()
+	select {
+	case err := <-done:
+		t.Fatalf("rotation wrote while the app was locked: %v", err)
+	case <-time.After(50 * time.Millisecond):
+	}
+	if _, err := db.DeleteSecretValue(ctx, "web", "JWT_SECRET"); err != nil {
+		t.Fatal(err)
+	}
+	unlock()
+	if err := <-done; err == nil {
+		t.Fatal("rotation wrote a name that was renamed away")
+	}
+	if ok, _ := db.HasSecretValue(ctx, "web", "JWT_SECRET"); ok {
+		t.Fatal("rotation brought the old name back")
+	}
+}

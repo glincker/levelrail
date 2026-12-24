@@ -47,6 +47,8 @@ type EnvPlan struct {
 	// Rename maps an old key to its new one. The value move itself is in the
 	// Set, SecretSet or VaultSet fields; this carries what is stored beside it.
 	Rename map[string]string
+	// RenameSource is the ciphertext each renamed secret's value was read from.
+	RenameSource map[string][]byte
 	// Sensitive holds the sensitivity override each renamed key ends up with.
 	Sensitive map[string]bool
 }
@@ -139,6 +141,9 @@ func (db *DB) applyEnvPlanTx(ctx context.Context, name string, plan EnvPlan) (En
 	}
 	if plan.ExpectedVersion != nil && *plan.ExpectedVersion != version {
 		return EnvApplyResult{Version: version}, &EnvVersionConflict{Current: version}
+	}
+	if err := txCheckRenames(ctx, conn, name, plan); err != nil {
+		return EnvApplyResult{}, wrap("rename", err)
 	}
 	var env map[string]string
 	if err := decodeJSONCol(envRaw, &env); err != nil {

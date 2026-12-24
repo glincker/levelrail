@@ -1,6 +1,7 @@
 package store
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -14,6 +15,50 @@ var ErrEnvRenameRotating = errors.New("store: secret has a rotation grace window
 
 // ErrEnvRenameOverridden is returned when a preview, branch or pull request value is still set under the old name.
 var ErrEnvRenameOverridden = errors.New("store: variable has preview values")
+
+// ErrEnvRenameBrokered is returned when a credential broker route uses the old or the new name.
+var ErrEnvRenameBrokered = errors.New("store: variable is used by a credential broker route")
+
+// ErrEnvRenameTargetStored is returned when a secret value is already stored under the new name.
+var ErrEnvRenameTargetStored = errors.New("store: a secret value is stored under the new name")
+
+// ErrEnvRenameSourceChanged is returned when the secret changed after its value was read for the rename.
+var ErrEnvRenameSourceChanged = errors.New("store: secret changed during the rename")
+
+// txCheckRenames refuses a rename that would expose a brokered key, replace a
+// stored secret or move an outdated value. It also runs for a dry run.
+func txCheckRenames(ctx context.Context, conn *sql.Conn, name string, plan EnvPlan) error {
+	for from, to := range plan.Rename {
+		var routes int
+		if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM app_credential_brokers
+			WHERE app = ?1 AND (secret_name IN (?2, ?3) OR key_env IN (?2, ?3) OR base_url_env IN (?2, ?3))`,
+			name, from, to).Scan(&routes); err != nil {
+			return fmt.Errorf("read broker routes: %w", err)
+		}
+		if routes > 0 {
+			return fmt.Errorf("%w: %s", ErrEnvRenameBrokered, from)
+		}
+		held, _, err := txSecretLocked(ctx, conn, name, to)
+		if err != nil {
+			return fmt.Errorf("read new name: %w", err)
+		}
+		if held {
+			return fmt.Errorf("%w: %s", ErrEnvRenameTargetStored, to)
+		}
+		if _, secret := plan.SecretSet[to]; !secret {
+			continue
+		}
+		var current []byte
+		err = conn.QueryRowContext(ctx, `SELECT ciphertext FROM service_secret_values WHERE service_name = ? AND env_key = ?`, name, from).Scan(&current)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return fmt.Errorf("read renamed secret: %w", err)
+		}
+		if err != nil || !bytes.Equal(current, plan.RenameSource[from]) {
+			return fmt.Errorf("%w: %s", ErrEnvRenameSourceChanged, from)
+		}
+	}
+	return nil
+}
 
 // txRenameOverridden reports a preview value under key. A rename would leave
 // it behind, and previews would then receive the real value instead.
@@ -93,9 +138,13 @@ func txCarrySensitivity(ctx context.Context, conn *sql.Conn, name string, plan E
 		overrides = map[string]bool{}
 	}
 	for from, to := range plan.Rename {
-		delete(overrides, from)
-		delete(overrides, to)
-		if v, ok := plan.Sensitive[to]; ok {
+		// A true mark outlives the rename: older revisions still hold the value under that name.
+		for _, k := range []string{from, to} {
+			if !overrides[k] {
+				delete(overrides, k)
+			}
+		}
+		if v, ok := plan.Sensitive[to]; ok && !overrides[to] {
 			overrides[to] = v
 		}
 	}

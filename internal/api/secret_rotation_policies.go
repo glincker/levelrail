@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"github.com/glincker/levelrail/internal/secrets"
 	"log/slog"
 	"net/http"
@@ -116,6 +117,14 @@ func (b rotationBackend) SetValue(ctx context.Context, app, key, value string) e
 	if err := secrets.AppNamespace(app); err != nil {
 		return err
 	}
+	defer lockAppName(app)()
+	// A rename can finish while rotation waits; writing then would bring the old name back.
+	base := strings.TrimSuffix(key, secretrotation.PreviousSuffix)
+	if exists, err := b.rt.secrets.Exists(ctx, app, base); err != nil {
+		return err
+	} else if !exists {
+		return fmt.Errorf("secret %q no longer exists", base)
+	}
 	if err := b.rt.secrets.SetValueGuarded(ctx, app, key, value, false); err != nil {
 		return err
 	}
@@ -131,6 +140,7 @@ func (b rotationBackend) DeleteValue(ctx context.Context, app, key string) error
 	if !ok {
 		return errors.New("secret deletion is not supported by this store")
 	}
+	defer lockAppName(app)()
 	if _, err := b.rt.declareSecretEnv(ctx, app, key, false); err != nil {
 		return err
 	}
