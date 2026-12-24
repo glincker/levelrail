@@ -839,6 +839,7 @@ type Router struct {
 	anchorStatus                 func(context.Context) auditanchor.Status              // nil is valid: GET anchor-status then reports the export as off
 	scheduleScan                 schedulescan.Source                                   // nil is valid: the schedule never runs doctor check then reports unknown
 	candidates                   DeployCandidateStore                                  // always set, versions on trial at a private address
+	canaryBuilds                 sync.Map                                              // app name to the *canaryBuild this process runs
 	candidateBuilds              sync.Map                                              // candidate id to the cancel func of the start this process runs
 	canaryProgress               CanaryProgress                                        // nil is valid: GET canary then omits the live stage comparison
 	dbQueries                    DatabaseQueryStore                                    // always set, console history and saved queries

@@ -277,7 +277,7 @@
     "trusted": "同じリポジトリ",
     "why": "一部のステップやシークレットが使えない理由",
     "noSecrets": "パイプラインのシークレットと OIDC トークンは利用できません。シークレットを参照するステップは失敗します。",
-    "noSteps": "run、test、artifact、approval、notify のステップのみ動作します。build、deploy、promote、rollback、backup、run-job は失敗します。",
+    "noSteps": "run、test、artifact、approval、notify のステップのみ動作します。build、deploy、promote、rollback、backup、run-job、release は失敗します。",
     "hardened": "ジョブのコンテナはケーパビリティを削除し、no-new-privileges とプロセス数の上限を設定します。",
     "noCache": "ジョブのキャッシュはマウントされないため、キャッシュなしで開始します。",
     "offControlPlane": "管理者が許可しない限り、ジョブはコントロールプレーンのホストでは実行されません。ビルドノードが必要です。",
@@ -468,7 +468,10 @@
     "removeBody": "ジョブとそのステップは YAML から削除され、他のジョブはこのジョブを待たなくなります。",
     "save": "パイプラインを保存",
     "saved": "パイプラインを保存しました。",
-    "changes_other": "{{count}} 件の変更"
+    "changes_other": "{{count}} 件の変更",
+    "releaseTag": "タグ（任意）",
+    "prerelease": "プレリリース",
+    "releaseHint": "コミットから作成したノート付きで GitHub リリースの下書きを作成します。公開は GitHub で人が行います。タグを省略すると、実行を開始したタグを使います。GitHub App にはコンテンツの書き込み権限が必要です。"
   },
   "stepList": {
     "copied": "リンクをコピーしました",

@@ -277,7 +277,7 @@
     "trusted": "Mesmo repositório",
     "why": "Por que algumas etapas ou segredos não estão disponíveis",
     "noSecrets": "Sem segredos da pipeline e sem tokens OIDC. Uma etapa que referencia um segredo falha.",
-    "noSteps": "Apenas as etapas run, test, artifact, approval e notify funcionam. As etapas build, deploy, promote, rollback, backup e run-job falham.",
+    "noSteps": "Apenas as etapas run, test, artifact, approval e notify funcionam. As etapas build, deploy, promote, rollback, backup, run-job e release falham.",
     "hardened": "O contêiner do job remove capacidades, ativa no-new-privileges e tem um limite de processos.",
     "noCache": "As entradas de cache do job não são montadas, a execução começa sem cache.",
     "offControlPlane": "Os jobs não rodam no host do plano de controle, a menos que um administrador permita. Caso contrário, precisam de um nó de build.",
@@ -469,7 +469,10 @@
     "save": "Salvar pipeline",
     "saved": "Pipeline salvo.",
     "changes_one": "{{count}} alteração",
-    "changes_other": "{{count}} alterações"
+    "changes_other": "{{count}} alterações",
+    "releaseTag": "Tag (opcional)",
+    "prerelease": "Pré-lançamento",
+    "releaseHint": "Cria um rascunho de release do GitHub com notas dos commits. Uma pessoa o publica no GitHub. Sem tag, usa a que iniciou a execução. O GitHub App precisa de acesso de escrita ao conteúdo."
   },
   "stepList": {
     "copied": "Link copiado",

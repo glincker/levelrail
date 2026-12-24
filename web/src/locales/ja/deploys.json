@@ -250,7 +250,8 @@
     "outcome": {
       "promoted": "前回のカナリアはプロモートされました",
       "aborted": "前回のカナリアは中止されました",
-      "rolled_back": "前回のカナリアは自動的にロールバックされました"
+      "rolled_back": "前回のカナリアは自動的にロールバックされました",
+      "build_failed": "前回のカナリアは開始されませんでした"
     },
     "outcomeDetail": "{{image}} {{reason}}",
     "toast": {
@@ -258,8 +259,13 @@
       "weightSet": "トラフィックの割合を更新しました。",
       "promoted": "カナリアをプロモートし、デプロイしています。",
       "aborted": "カナリアを削除しました。",
-      "errorTitle": "カナリアの操作に失敗しました"
-    }
+      "errorTitle": "カナリアの操作に失敗しました",
+      "buildStarted": "カナリアをビルドしています。"
+    },
+    "refLabel": "ブランチ、タグ、またはコミット",
+    "buildAndStart": "ビルドしてカナリアを開始",
+    "runningCommit": "カナリア {{ref}} ({{commit}}) がリクエストの {{weight}}% を受信しています。",
+    "building": "{{ref}} をビルド中です。起動後にリクエストの {{weight}}% を受信します。それまではすべてのトラフィックが現在のリリースに送られます。"
   },
   "templateUpgrade": {
     "badge": "テンプレートの更新があります",

@@ -38,6 +38,11 @@ type CanaryRelease struct {
 	MaxErrorRate float64
 	MaxP95Ratio  float64
 	StatusReason string
+	// GitRef and CommitSHA are set when the image was built from the app's git source; BaseImage is
+	// the release the app ran when the canary started.
+	GitRef    string
+	CommitSHA string
+	BaseImage string
 }
 
 // Staged reports whether the canary reconciler owns this release's weight.
@@ -61,6 +66,8 @@ const (
 	CanaryOutcomePromoted   = "promoted"
 	CanaryOutcomeAborted    = "aborted"
 	CanaryOutcomeRolledBack = "rolled_back"
+	// CanaryOutcomeBuildFailed means no canary started, its Image is the git ref.
+	CanaryOutcomeBuildFailed = "build_failed"
 )
 
 // CanaryOutcome is how an app's last canary ended.
@@ -121,13 +128,14 @@ func (db *DB) SetCanaryRelease(ctx context.Context, c CanaryRelease) error {
 		c.CreatedAt = time.Now()
 	}
 	_, err := db.ExecContext(ctx, `
-		INSERT INTO canary_releases (service_name, canary_service, image, weight, created_at, stages, stage_index, interval_secs, max_error_rate, max_p95_ratio, status_reason)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO canary_releases (service_name, canary_service, image, weight, created_at, stages, stage_index, interval_secs, max_error_rate, max_p95_ratio, status_reason, git_ref, commit_sha, base_image)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(service_name) DO UPDATE SET canary_service = excluded.canary_service, image = excluded.image, weight = excluded.weight,
 			stages = excluded.stages, stage_index = excluded.stage_index, interval_secs = excluded.interval_secs,
-			max_error_rate = excluded.max_error_rate, max_p95_ratio = excluded.max_p95_ratio, status_reason = excluded.status_reason
+			max_error_rate = excluded.max_error_rate, max_p95_ratio = excluded.max_p95_ratio, status_reason = excluded.status_reason,
+			git_ref = excluded.git_ref, commit_sha = excluded.commit_sha, base_image = excluded.base_image
 	`, c.ServiceName, c.CanaryService, c.Image, c.Weight, c.CreatedAt.UTC().Format(time.RFC3339),
-		joinStages(c.Stages, c.PauseSecs), c.StageIndex, c.IntervalSecs, c.MaxErrorRate, c.MaxP95Ratio, c.StatusReason)
+		joinStages(c.Stages, c.PauseSecs), c.StageIndex, c.IntervalSecs, c.MaxErrorRate, c.MaxP95Ratio, c.StatusReason, c.GitRef, c.CommitSHA, c.BaseImage)
 	if err != nil {
 		return fmt.Errorf("store: set canary release for %q: %w", c.ServiceName, err)
 	}
@@ -156,14 +164,14 @@ func (db *DB) AdvanceCanaryStage(ctx context.Context, service, image string, fro
 	return n > 0, err
 }
 
-const canaryColumns = `service_name, canary_service, image, weight, created_at, stages, stage_index, interval_secs, max_error_rate, max_p95_ratio, status_reason`
+const canaryColumns = `service_name, canary_service, image, weight, created_at, stages, stage_index, interval_secs, max_error_rate, max_p95_ratio, status_reason, git_ref, commit_sha, base_image`
 
 type canaryScanner interface{ Scan(dest ...any) error }
 
 func scanCanary(row canaryScanner) (CanaryRelease, error) {
 	var c CanaryRelease
 	var created, stages string
-	if err := row.Scan(&c.ServiceName, &c.CanaryService, &c.Image, &c.Weight, &created, &stages, &c.StageIndex, &c.IntervalSecs, &c.MaxErrorRate, &c.MaxP95Ratio, &c.StatusReason); err != nil {
+	if err := row.Scan(&c.ServiceName, &c.CanaryService, &c.Image, &c.Weight, &created, &stages, &c.StageIndex, &c.IntervalSecs, &c.MaxErrorRate, &c.MaxP95Ratio, &c.StatusReason, &c.GitRef, &c.CommitSHA, &c.BaseImage); err != nil {
 		return CanaryRelease{}, err
 	}
 	t, err := time.Parse(time.RFC3339, created)

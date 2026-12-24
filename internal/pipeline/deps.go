@@ -139,7 +139,7 @@ type Config struct {
 	Store   Store
 	Runtime RuntimeResolver
 	Actions Actions
-	// Ops backs the backup and run-job steps; nil makes them fail clearly.
+	// Ops backs the backup, run-job and release steps; nil makes them fail clearly.
 	Ops     OpsActions
 	Secrets SecretResolver
 	// ProjectEnv is nil where project pipelines cannot read project env.

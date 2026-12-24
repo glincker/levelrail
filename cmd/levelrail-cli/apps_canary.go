@@ -33,6 +33,7 @@ func runAppsCanary(prog string, args []string, stdout, stderr io.Writer, lookupE
 func appsCanaryUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps canary start <app-name> --image <ref> [--weight 10]   run a new image beside the app and send it a share of traffic
+  %[1]s apps canary start <app-name> --ref <branch|tag|commit>      build that version from the app's git source first, then send it traffic
   %[1]s apps canary start <app-name> --image <ref> --stages 10,25,50,100 [--interval 5m] [--max-error-rate 0.02] [--max-p95-ratio 1.5]
                                                                    staged canary: the control plane advances each stage and rolls back on a breach
   %[1]s apps canary start <app-name> --image <ref> --steps 10:5m,50:manual,100
@@ -48,8 +49,8 @@ stable release's on every stage and rolls back by itself on a breach. Defaults
 come from the APP_CANARY_* env vars or the app's strategy: canary spec block.
 status shows the live comparison; promote skips the remaining stages.
 
-One canary per app. Needs a single-replica image app without a pinned host
-port. Traffic is split per request by weight, not per user. A canary that is
+One canary per app. Needs a single-replica app without a pinned host port.
+An app built from source takes --ref, --stages and --steps work with it too. Traffic is split per request by weight, not per user. A canary that is
 not ready receives no traffic.
 `, prog)
 }
@@ -57,6 +58,7 @@ not ready receives no traffic.
 func runAppsCanaryVerb(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps canary "+verb, "print the result as JSON to stdout and nothing else", stderr)
 	image := fs.String("image", "", "image reference for the canary (start)")
+	ref := fs.String("ref", "", "branch, tag or commit to build from the app's git source instead of an image (start)")
 	weight := fs.Int("weight", 0, "percent of traffic for the canary, 1-99 (start, weight)")
 	stages := fs.String("stages", "", "staged canary: comma separated traffic percents, such as 10,25,50,100 (start)")
 	steps := fs.String("steps", "", "step plan: weight:pause pairs, such as 10:5m,50:manual,100 (start)")
@@ -76,8 +78,8 @@ func runAppsCanaryVerb(prog, verb string, args []string, stdout, stderr io.Write
 	if !ok {
 		return exitUsage
 	}
-	if verb == "start" && *image == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: apps canary start requires --image\n", prog)
+	if verb == "start" && (*image == "") == (*ref == "") {
+		_, _ = fmt.Fprintf(stderr, "%s: apps canary start requires either --image or --ref\n", prog)
 		return exitUsage
 	}
 	weightSet := false
@@ -95,7 +97,7 @@ func runAppsCanaryVerb(prog, verb string, args []string, stdout, stderr io.Write
 	)
 	switch verb {
 	case "start":
-		req := apiclient.CanaryStartRequest{Image: *image, Weight: *weight, Interval: *interval, MaxErrorRate: *maxErr, MaxP95Ratio: *maxP95}
+		req := apiclient.CanaryStartRequest{Image: *image, Ref: *ref, Weight: *weight, Interval: *interval, MaxErrorRate: *maxErr, MaxP95Ratio: *maxP95}
 		if req.Stages, err = parseCanaryStages(*stages); err != nil {
 			_, _ = fmt.Fprintf(stderr, "%s: apps canary start: %v\n", prog, err)
 			return exitUsage
@@ -156,6 +158,11 @@ func parseCanarySteps(v string) ([]apiclient.CanaryStep, error) {
 }
 
 func printCanary(out io.Writer, verb string, r canaryResource) {
+	if r.Build != nil {
+		_, _ = fmt.Fprintf(out, "building %s since %s, it gets %d%% of traffic once it runs\n", r.Build.Ref, r.Build.StartedAt.Format(time.RFC3339), r.Build.Weight)
+		_, _ = fmt.Fprintln(out, "follow it with apps canary status, stop it with apps canary abort")
+		return
+	}
 	if !r.Active {
 		msg := "no canary is running"
 		switch verb {
@@ -171,6 +178,9 @@ func printCanary(out io.Writer, verb string, r canaryResource) {
 		return
 	}
 	_, _ = fmt.Fprintf(out, "canary:  %s\nweight:  %d%%\n", r.Image, r.Weight)
+	if r.CommitSHA != "" {
+		_, _ = fmt.Fprintf(out, "source:  %s at %s\n", r.Ref, r.CommitSHA)
+	}
 	if r.CreatedAt != nil {
 		_, _ = fmt.Fprintf(out, "started: %s\n", r.CreatedAt.Format(time.RFC3339))
 	}

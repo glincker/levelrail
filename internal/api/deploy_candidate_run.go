@@ -16,35 +16,46 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// startCandidateBuild records c and builds it in the background from the app's own git source.
-func (rt *Router) startCandidateBuild(w http.ResponseWriter, r *http.Request, svc store.DesiredService, c store.DeployCandidate, start candidateStart) {
+// gitCopySource returns the git source a copy of svc is built from, or answers why it cannot be built now.
+func (rt *Router) gitCopySource(w http.ResponseWriter, r *http.Request, svc store.DesiredService) (*store.GitSource, bool) {
 	ctx := r.Context()
 	gs, why, err := rt.candidateGitSource(ctx, svc.Name)
 	if err != nil {
-		rt.internalError(w, "api: deploy candidate: load git source failed", err, slog.String("name", svc.Name))
-		return
+		rt.internalError(w, "api: build a copy: load git source failed", err, slog.String("name", svc.Name))
+		return nil, false
 	}
 	if gs == nil {
 		writeError(w, http.StatusBadRequest, why)
-		return
+		return nil, false
 	}
 	if gitsshkey.IsSSHURL(gs.RepoURL) {
 		if msg := rt.sshTriggerRefusal(ctx, svc.Name, gs.RepoURL); msg != "" {
 			writeError(w, http.StatusBadRequest, msg)
-			return
+			return nil, false
 		}
 	}
 	if rt.buildsHeld(ctx) {
 		writeError(w, http.StatusConflict, "builds are paused on this server, try again when they resume")
-		return
+		return nil, false
 	}
 	if status, msg := rt.checkFinalImageRepo(ctx, svc.Name, rt.ownImageRepo(ctx, svc.Name, svc.Image), true); status != 0 {
 		writeError(w, status, msg)
+		return nil, false
+	}
+	return gs, true
+}
+
+// startCandidateBuild records c and builds it in the background from the app's own git source.
+func (rt *Router) startCandidateBuild(w http.ResponseWriter, r *http.Request, svc store.DesiredService, c store.DeployCandidate, start candidateStart) {
+	ctx := r.Context()
+	gs, ok := rt.gitCopySource(w, r, svc)
+	if !ok {
 		return
 	}
 	if c.GitRef == "" {
 		c.GitRef = productionBranch(*gs)
 	}
+	var err error
 	if c.AttemptID, err = store.NewDeployAttemptID(); err != nil {
 		rt.internalError(w, "api: deploy candidate: mint build id failed", err)
 		return
@@ -123,52 +134,63 @@ func (b routerCandidateBuilder) Deploy(ctx context.Context, req deploy.Request, 
 }
 
 func (rt *Router) buildAndRunCandidate(ctx context.Context, svc store.DesiredService, gs store.GitSource, c *store.DeployCandidate, start candidateStart, progress func(build.ProgressEvent)) error {
-	if err := rt.envContractBuildRefusal(ctx, &svc, appEventActorSystem); err != nil {
+	image, imageID, commit, err := rt.buildGitCopy(ctx, svc, gs, c.GitRef, c.AttemptID, progress)
+	c.CommitSHA = commit
+	if err != nil {
 		return err
+	}
+	defer lockCandidate(svc.Name)()
+	return rt.runCandidate(ctx, *c, image, imageID, start)
+}
+
+// buildGitCopy builds ref of the app's git source for a copy that runs beside the live app. It
+// returns the image, its ID for a local build, and the commit, which is also set when the build fails.
+func (rt *Router) buildGitCopy(ctx context.Context, svc store.DesiredService, gs store.GitSource, ref, attemptID string, progress func(build.ProgressEvent)) (image, imageID, commit string, err error) {
+	if err := rt.envContractBuildRefusal(ctx, &svc, appEventActorSystem); err != nil {
+		return "", "", commit, err
 	}
 	token, scope, err := rt.resolveGitSourceDeployCredential(ctx, svc.Name)
 	if err != nil {
-		return err
+		return "", "", commit, err
 	}
-	rt.emitStep(c.AttemptID, "detecting", "running")
-	dir, commit, cleanup, err := rt.fetch(withCommitSigningApp(sourcecache.WithScope(ctx, scope), svc.Name), gs.RepoURL, c.GitRef, token)
+	rt.emitStep(attemptID, "detecting", "running")
+	dir, sha, cleanup, err := rt.fetch(withCommitSigningApp(sourcecache.WithScope(ctx, scope), svc.Name), gs.RepoURL, ref, token)
 	if err != nil {
-		rt.emitStep(c.AttemptID, "detecting", "failed")
-		return err
+		rt.emitStep(attemptID, "detecting", "failed")
+		return "", "", commit, err
 	}
 	defer cleanup()
+	commit = sha
 	if commit == "" {
-		return candidateRefusedError("the commit of " + c.GitRef + " could not be resolved")
+		return "", "", commit, candidateRefusedError("the commit of " + ref + " could not be resolved")
 	}
-	rt.emitStep(c.AttemptID, "detecting", "done")
-	c.CommitSHA = commit
+	rt.emitStep(attemptID, "detecting", "done")
 	repo := rt.ownImageRepo(ctx, svc.Name, svc.Image)
 	// Building the live commit again would move the tag the live app runs from.
 	if svc.Image == repo+":"+commit {
-		return candidateRefusedError("this commit is already live")
+		return "", "", commit, candidateRefusedError("this commit is already live")
 	}
 	gitBuild, err := gs.SpecBuild()
 	if err != nil {
-		return err
+		return "", "", commit, err
 	}
-	if err := rt.deployAttempts.SetDeployAttemptCommit(ctx, c.AttemptID, repo+":"+commit, commit); err != nil {
-		rt.logger.Warn("api: deploy candidate: record commit failed", slog.String("name", svc.Name), slog.String("error", err.Error()))
+	if err := rt.deployAttempts.SetDeployAttemptCommit(ctx, attemptID, repo+":"+commit, commit); err != nil {
+		rt.logger.Warn("api: build a copy: record commit failed", slog.String("name", svc.Name), slog.String("error", err.Error()))
 	}
 	req := deploy.Request{
 		ServiceName: svc.Name, Service: specServiceFromDesired(svc, gitBuild), Stored: &svc, SourceDir: dir, CommitSHA: commit,
-		ImageRepo: repo, AttemptID: c.AttemptID, ProjectID: svc.ProjectID,
+		ImageRepo: repo, AttemptID: attemptID, ProjectID: svc.ProjectID,
 	}
 	rt.applyAppBuildSettings(ctx, svc.Name, &req)
 	rt.ensureNextActionsKey(ctx, &req, svc.Name, "")
-	rt.emitStep(c.AttemptID, "building", "running")
-	image, imageID, err := deploy.BuildCandidate(ctx, routerCandidateBuilder{rt}, req, progress)
+	rt.emitStep(attemptID, "building", "running")
+	image, imageID, err = deploy.BuildCandidate(ctx, routerCandidateBuilder{rt}, req, progress)
 	if err != nil {
-		rt.emitStep(c.AttemptID, "building", "failed")
-		return err
+		rt.emitStep(attemptID, "building", "failed")
+		return "", "", commit, err
 	}
-	rt.emitStep(c.AttemptID, "building", "done")
-	defer lockCandidate(svc.Name)()
-	return rt.runCandidate(ctx, *c, image, imageID, start)
+	rt.emitStep(attemptID, "building", "done")
+	return image, imageID, commit, nil
 }
 
 // removeCandidate deletes the copy, then the row, so a failure leaves the row for the next pass.

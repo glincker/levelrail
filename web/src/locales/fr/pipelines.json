@@ -277,7 +277,7 @@
     "trusted": "Même dépôt",
     "why": "Pourquoi certaines étapes ou certains secrets sont indisponibles",
     "noSecrets": "Aucun secret de pipeline ni jeton OIDC. Une étape qui référence un secret échoue.",
-    "noSteps": "Seules les étapes run, test, artifact, approval et notify fonctionnent. Les étapes build, deploy, promote, rollback, backup et run-job échouent.",
+    "noSteps": "Seules les étapes run, test, artifact, approval et notify fonctionnent. Les étapes build, deploy, promote, rollback, backup, run-job et release échouent.",
     "hardened": "Le conteneur du job retire des capacités, active no-new-privileges et limite le nombre de processus.",
     "noCache": "Les entrées de cache du job ne sont pas montées, l’exécution démarre sans cache.",
     "offControlPlane": "Les jobs ne s’exécutent pas sur l’hôte du plan de contrôle sauf autorisation d’un administrateur. Sinon un nœud de build est requis.",
@@ -470,7 +470,10 @@
     "saved": "Pipeline enregistré.",
     "changes_one": "{{count}} modification",
     "changes_many": "{{count}} de modifications",
-    "changes_other": "{{count}} modifications"
+    "changes_other": "{{count}} modifications",
+    "releaseTag": "Tag (facultatif)",
+    "prerelease": "Préversion",
+    "releaseHint": "Crée un brouillon de release GitHub avec des notes tirées des commits. Une personne le publie sur GitHub. Sans tag, celui qui a lancé l'exécution est utilisé. La GitHub App doit pouvoir écrire le contenu."
   },
   "stepList": {
     "copied": "Lien copié",

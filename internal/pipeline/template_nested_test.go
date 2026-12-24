@@ -29,7 +29,8 @@ jobs:
 	if err != nil {
 		t.Fatal(err)
 	}
-	apps, dbs := PrivilegedSteps(def, "web")
+	got := PrivilegedSteps(def, "web")
+	apps, dbs := got.JobApps, got.Databases
 	if strings.Join(apps, ",") != "other" || strings.Join(dbs, ",") != "payroll" {
 		t.Fatalf("privileged = %v %v", apps, dbs)
 	}

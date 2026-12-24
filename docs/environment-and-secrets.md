@@ -129,6 +129,14 @@ levelrail-cli env push your-app
 
 `env pull` asks for your password (and authenticator code) once so secret values are written too. Add `--masked` to skip that and write secrets as empty keys. Database and storage links inject their connection env at container start, so they are not part of the file. `env push` merges plain variables only: keys already stored as secrets are skipped. Both accept `--file` and the usual `--api-url` and `--token` flags.
 
+To change a few values without keeping a local file, edit them in place:
+
+```bash
+levelrail-cli apps env edit your-app
+```
+
+It opens the plain variables in `$VISUAL` or `$EDITOR`, lists the names you added, changed or removed, and asks before saving (`--yes` skips the question, `--apply` restarts the app). Sensitive values show as `••••••••` and are not written back unless you replace them. Secrets and linked variables appear as comments and cannot be changed here. The temporary file is readable only by you and is removed when the editor closes.
+
 ## Run a command with the app's variables
 
 ```bash

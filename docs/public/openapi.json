@@ -1748,6 +1748,9 @@
           "commit_sha": {
             "type": "string"
           },
+          "control_plane_cause": {
+            "type": "string"
+          },
           "deploy_url": {
             "type": "string"
           },

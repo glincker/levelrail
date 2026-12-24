@@ -250,7 +250,8 @@
     "outcome": {
       "promoted": "Der letzte Canary wurde übernommen",
       "aborted": "Der letzte Canary wurde abgebrochen",
-      "rolled_back": "Der letzte Canary wurde automatisch zurückgerollt"
+      "rolled_back": "Der letzte Canary wurde automatisch zurückgerollt",
+      "build_failed": "Der letzte Canary wurde nicht gestartet"
     },
     "outcomeDetail": "{{image}} {{reason}}",
     "toast": {
@@ -258,8 +259,13 @@
       "weightSet": "Traffic-Anteil aktualisiert.",
       "promoted": "Canary übernommen, wird deployt.",
       "aborted": "Canary entfernt.",
-      "errorTitle": "Canary-Aktion fehlgeschlagen"
-    }
+      "errorTitle": "Canary-Aktion fehlgeschlagen",
+      "buildStarted": "Canary wird gebaut."
+    },
+    "refLabel": "Branch, Tag oder Commit",
+    "buildAndStart": "Bauen und Canary starten",
+    "runningCommit": "Canary {{ref}} ({{commit}}) erhält {{weight}}% der Anfragen.",
+    "building": "{{ref}} wird gebaut. Sobald die Version läuft, erhält sie {{weight}}% der Anfragen, bis dahin bleibt der gesamte Traffic beim aktuellen Release."
   },
   "templateUpgrade": {
     "badge": "Vorlagen-Update verfügbar",

@@ -277,7 +277,7 @@
     "trusted": "Тот же репозиторий",
     "why": "Почему некоторые шаги или секреты недоступны",
     "noSecrets": "Нет секретов пайплайна и токенов OIDC. Шаг, который ссылается на секрет, завершается ошибкой.",
-    "noSteps": "Работают только шаги run, test, artifact, approval и notify. Шаги build, deploy, promote, rollback, backup и run-job завершаются ошибкой.",
+    "noSteps": "Работают только шаги run, test, artifact, approval и notify. Шаги build, deploy, promote, rollback, backup, run-job и release завершаются ошибкой.",
     "hardened": "Контейнер задания сбрасывает capabilities, включает no-new-privileges и имеет лимит процессов.",
     "noCache": "Кэш задания не подключается, запуск начинается без кэша.",
     "offControlPlane": "Задания не выполняются на хосте управляющего узла, если администратор этого не разрешил. Иначе нужен узел сборки.",
@@ -475,7 +475,10 @@
     "changes_one": "{{count}} изменение",
     "changes_few": "{{count}} изменения",
     "changes_many": "{{count}} изменений",
-    "changes_other": "{{count}} изменения"
+    "changes_other": "{{count}} изменения",
+    "releaseTag": "Тег (необязательно)",
+    "prerelease": "Предварительный релиз",
+    "releaseHint": "Создаёт черновик релиза GitHub с описанием из коммитов. Публикует его человек на GitHub. Без тега используется тег, запустивший выполнение. GitHub App нужен доступ на запись содержимого."
   },
   "stepList": {
     "copied": "Ссылка скопирована",

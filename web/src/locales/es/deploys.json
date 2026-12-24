@@ -250,7 +250,8 @@
     "outcome": {
       "promoted": "El último canary se promovió",
       "aborted": "El último canary se abortó",
-      "rolled_back": "El último canary se revirtió automáticamente"
+      "rolled_back": "El último canary se revirtió automáticamente",
+      "build_failed": "El último canary no se inició"
     },
     "outcomeDetail": "{{image}} {{reason}}",
     "toast": {
@@ -258,8 +259,13 @@
       "weightSet": "Porcentaje de tráfico actualizado.",
       "promoted": "Canary promovido, desplegando.",
       "aborted": "Canary eliminado.",
-      "errorTitle": "Falló la acción del canary"
-    }
+      "errorTitle": "Falló la acción del canary",
+      "buildStarted": "Compilando el canary."
+    },
+    "refLabel": "Rama, etiqueta o commit",
+    "buildAndStart": "Compilar e iniciar canary",
+    "runningCommit": "El canary {{ref}} ({{commit}}) recibe el {{weight}}% de las solicitudes.",
+    "building": "Compilando {{ref}}. Recibirá el {{weight}}% de las solicitudes cuando se ejecute; hasta entonces todo el tráfico sigue en la versión actual."
   },
   "templateUpgrade": {
     "badge": "Hay una actualización del template",

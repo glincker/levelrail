@@ -463,7 +463,7 @@ func (rt *Router) applySandboxOverrides(ctx context.Context, source store.Desire
 			c.ServiceName, c.Branch = newName, req.Ref
 			// A copy never inherits the root approval for host bind mounts.
 			c.BindMountsApproved = false
-			if err := rt.gitSources.SaveGitSource(ctx, c); err != nil {
+			if err := rt.gitSources.SaveGitSourceWithAppAuth(ctx, c, gs.AppAuth); err != nil {
 				return false, fmt.Errorf("point git source at ref: %w", err)
 			}
 			if err := rt.copySandboxGitCredentials(ctx, source.Name, newName); err != nil {

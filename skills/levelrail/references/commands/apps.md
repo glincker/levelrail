@@ -696,6 +696,7 @@ Subcommands: abort, promote, start, status, weight
 ```
 Usage:
   levelrail-cli apps canary start <app-name> --image <ref> [--weight 10]   run a new image beside the app and send it a share of traffic
+  levelrail-cli apps canary start <app-name> --ref <branch|tag|commit>      build that version from the app's git source first, then send it traffic
   levelrail-cli apps canary start <app-name> --image <ref> --stages 10,25,50,100 [--interval 5m] [--max-error-rate 0.02] [--max-p95-ratio 1.5]
                                                                    staged canary: the control plane advances each stage and rolls back on a breach
   levelrail-cli apps canary start <app-name> --image <ref> --steps 10:5m,50:manual,100
@@ -711,8 +712,8 @@ stable release's on every stage and rolls back by itself on a breach. Defaults
 come from the APP_CANARY_* env vars or the app's strategy: canary spec block.
 status shows the live comparison; promote skips the remaining stages.
 
-One canary per app. Needs a single-replica image app without a pinned host
-port. Traffic is split per request by weight, not per user. A canary that is
+One canary per app. Needs a single-replica app without a pinned host port.
+An app built from source takes --ref, --stages and --steps work with it too. Traffic is split per request by weight, not per user. A canary that is
 not ready receives no traffic.
 ```
 
@@ -1048,7 +1049,7 @@ Run "levelrail-cli apps egress <subcommand> -h" for a subcommand's own flags.
 
 ## levelrail-cli apps env
 
-Subcommands: check, contract, convert-to-secret, diff, export, get, history, import, pull, push, rename
+Subcommands: check, contract, convert-to-secret, diff, edit, export, get, history, import, pull, push, rename
 
 ```
 Usage:
@@ -1057,6 +1058,7 @@ Usage:
   levelrail-cli apps env list <name> [flags]                                              list variable names, types and notes, never values
   levelrail-cli apps env note <name> <KEY> <text> [flags]                                 say what a variable is and where to get it
   levelrail-cli apps env get <name> <KEY> [--reveal] [flags]                              print one variable
+  levelrail-cli apps env edit <name> [--yes] [--apply|--no-apply] [flags]                 edit plain variables in your editor, review, then save
   levelrail-cli apps env convert-to-secret <name> <KEY> [flags]                           move a plain variable into the secret store
   levelrail-cli apps env rename <name> <OLD> <NEW> [--overwrite-locked] [flags]           rename a variable or secret and keep its value
   levelrail-cli apps env diff <app-a> <app-b> [flags]                                     compare two apps' env vars (secrets by key only)

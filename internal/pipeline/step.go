@@ -499,6 +499,9 @@ func (jr *jobRun) execControlStep(ctx context.Context, k int, p plannedStep, ste
 	if p.Kind == KindBackup || p.Kind == KindRunJob {
 		return jr.execOpsStep(ctx, k, p, step)
 	}
+	if p.Kind == KindRelease {
+		return jr.execReleaseStep(ctx, k, step)
+	}
 	act := jr.e.cfg.Actions
 	if act == nil {
 		return errors.New("build and deploy actions are not configured on this control plane")

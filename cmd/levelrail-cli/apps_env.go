@@ -28,6 +28,8 @@ func runAppsEnv(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runAppsEnvExport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list":
 		return runAppsEnvList(prog, args[1:], stdout, stderr, lookupEnv)
+	case "edit":
+		return runAppsEnvEdit(prog, args[1:], stdout, stderr, lookupEnv)
 	case "note":
 		return runAppsEnvNote(prog, args[1:], stdout, stderr, lookupEnv)
 	case "get":
@@ -62,6 +64,7 @@ func appsEnvUsage(prog string) string {
   %[1]s apps env list <name> [flags]                                              list variable names, types and notes, never values
   %[1]s apps env note <name> <KEY> <text> [flags]                                 say what a variable is and where to get it
   %[1]s apps env get <name> <KEY> [--reveal] [flags]                              print one variable
+  %[1]s apps env edit <name> [--yes] [--apply|--no-apply] [flags]                 edit plain variables in your editor, review, then save
   %[1]s apps env convert-to-secret <name> <KEY> [flags]                           move a plain variable into the secret store
   %[1]s apps env rename <name> <OLD> <NEW> [--overwrite-locked] [flags]           rename a variable or secret and keep its value
   %[1]s apps env diff <app-a> <app-b> [flags]                                     compare two apps' env vars (secrets by key only)

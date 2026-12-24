@@ -107,6 +107,43 @@ describe('CanaryCard', () => {
     })
   })
 
+  it('builds a git app from its branch and shows the build', async () => {
+    fetchMock.mockImplementation(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        Promise.resolve(
+          init?.method === 'POST'
+            ? json({
+                active: false,
+                weight: 0,
+                git_ref: 'main',
+                build: {
+                  ref: 'main',
+                  weight: 10,
+                  started_at: '',
+                  deploy_id: 'd',
+                },
+              })
+            : json({ active: false, weight: 0, git_ref: 'main' }),
+        ),
+    )
+    const user = userEvent.setup()
+    renderCard()
+    expect(await screen.findByLabelText('Branch, tag or commit')).toHaveValue(
+      'main',
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Build and start canary' }),
+    )
+    expect(await screen.findByText(/^Building main\./)).toBeInTheDocument()
+    const post = fetchMock.mock.calls.find(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'POST',
+    )
+    expect(JSON.parse((post?.[1] as RequestInit).body as string)).toEqual({
+      ref: 'main',
+      weight: 10,
+    })
+  })
+
   it('promotes a running canary', async () => {
     fetchMock.mockImplementation(
       (_input: RequestInfo | URL, init?: RequestInit) =>

@@ -286,6 +286,32 @@ jobs:
 `,
 	},
 	{
+		ID: "github-release", Name: "Draft GitHub release with notes", Language: "any",
+		Description: "On a version tag, build and deploy, then draft a GitHub release with notes from the commits for a person to publish.",
+		Tags:        []string{"release", "deploy", "github"},
+		YAML: `version: 1
+name: github-release
+on:
+  tag:
+    patterns: ["v*"]
+stages: [build, deploy, release]
+jobs:
+  build:
+    stage: build
+    steps:
+      - uses: build
+        id: image
+  ship:
+    stage: deploy
+    steps:
+      - uses: deploy
+  publish:
+    stage: release
+    steps:
+      - uses: release
+`,
+	},
+	{
 		ID: "nightly-job", Name: "Nightly scheduled job", Language: "any",
 		Description: "Run a script on a cron schedule and on demand, for cleanups and reports.",
 		Tags:        []string{"cron", "schedule"},

@@ -122,7 +122,7 @@ The file is validated like on the server, and the server's engine drives the run
 | Containers | No privileged mode, no host network, no Docker socket and no host directory mounts. Jobs can reach the internet over Docker's default bridge network. |
 | Cleanup | Containers, networks and volumes are removed when the run ends, fails or is interrupted. The first Ctrl-C cancels and still runs `finally` steps, a second one stops those too. Containers and volumes carry the `run-local.session` label or a `runlocal-` name, so you can find leftovers after a forced kill. Pulled images are kept. |
 
-Not supported locally: the `build`, `deploy`, `promote`, `rollback`, `notify`, `approval`, `backup` and `run-job` steps, `node`, `runs_on`, `oidc`, job `cache`, step `cache`, test `reports` and extra `test` step options. If a selected job or one it needs uses any of these, the command lists them and runs nothing. `on` triggers and `concurrency` do not apply to a local run.
+Not supported locally: the `build`, `deploy`, `promote`, `rollback`, `notify`, `approval`, `backup`, `run-job` and `release` steps, `node`, `runs_on`, `oidc`, job `cache`, step `cache`, test `reports` and extra `test` step options. If a selected job or one it needs uses any of these, the command lists them and runs nothing. `on` triggers and `concurrency` do not apply to a local run.
 
 The command exits 0 when the run succeeds, 5 when it fails or is cancelled, and 2 when the file or the selected jobs cannot be run. `--json` prints the final report to stdout and job output to stderr.
 
@@ -291,7 +291,7 @@ on:
 A run of a fork pull request, approved or allowed, and any rerun of it, is isolated:
 
 - It gets no pipeline secrets and no OIDC tokens. A step that references a secret fails.
-- Only `run`, `test`, artifact, approval and notify steps work. Build, deploy, promote, rollback, backup and run-job steps fail.
+- Only `run`, `test`, artifact, approval and notify steps work. Build, deploy, promote, rollback, backup, run-job and release steps fail.
 - Job `cache:` entries are not mounted, so every run starts cold.
 - The job container drops all capabilities beyond the instance defaults, sets no-new-privileges and a process limit (`pipelines.restricted_pids_limit`).
 - It does not run on the control plane host. Add a build node, name one with the job's `node`, or turn on the `pipelines.fork_runs_on_control_plane` setting. Once an untrusted node pool exists (see [Node labels and pools](#node-labels-and-pools)), that setting no longer applies.
@@ -355,7 +355,7 @@ jobs:
         continue_on_error: true
 ```
 
-Steps that run in the container: `run` (a shell script), `test` (`with.command`), `artifact-upload`, and `artifact-download`. Steps that act through the control plane, with no container: `build`, `deploy`, `promote`, `rollback`, `notify`, `approval`, `backup`, and `run-job`. A job made only of those steps starts no container and needs no `image`.
+Steps that run in the container: `run` (a shell script), `test` (`with.command`), `artifact-upload`, and `artifact-download`. Steps that act through the control plane, with no container: `build`, `deploy`, `promote`, `rollback`, `notify`, `approval`, `backup`, `run-job`, and `release`. A job made only of those steps starts no container and needs no `image`.
 
 | Step | `with` keys | Effect |
 | --- | --- | --- |
@@ -367,8 +367,42 @@ Steps that run in the container: `run` (a shell script), `test` (`with.command`)
 | `approval` | `message`, `approvers` (`deploy`, `write`, `root`), `timeout` | Pauses the job until someone with that ability decides. |
 | `backup` | `database`, `target`, `label` | Backs up a managed database to a backup target (by ID) and waits for it. Sets the output `backup_id`. |
 | `run-job` | `command`, `app` | Runs `command` with `sh -c` as a one-off job on `app` (default: the pipeline's app) and waits for it to succeed. Needs exec access enabled on the app. Output stays in the app's job run history. |
+| `release` | `tag`, `name`, `notes`, `draft`, `prerelease` | Drafts a GitHub release on the app's connected repository for a person to publish, see [Draft a GitHub release](#draft-a-github-release). Sets the outputs `release_tag` and `release_url`. |
 | `artifact-upload` | `name`, `path` | Copies files from the workspace into a run-wide artifact. |
 | `artifact-download` | `name`, `path` | Copies an artifact into the workspace. |
+
+### Draft a GitHub release
+
+`release` creates a draft GitHub release for the commit the run is on. It never publishes one and never creates a tag: a person reviews the draft on GitHub and publishes it there. On a run started by a tag it needs no arguments:
+
+```yaml
+on:
+  tag:
+    patterns: ["v*"]
+jobs:
+  publish:
+    steps:
+      - uses: release
+```
+
+On any other run, name the tag. When it does not exist, GitHub creates it on the run's commit once the draft is published:
+
+```yaml
+      - uses: release
+        with:
+          tag: v${{ inputs.version }}
+          prerelease: "true"
+```
+
+- Notes list the commits since the latest release, grouped into breaking changes, features, fixes and other changes by their `feat:` and `fix:` prefixes. Merge commits are left out. Set `notes` to write your own.
+- A tag that already points at another commit fails the step. A tag that already has a published release is left as it is. Until the draft is published, each run makes a new draft, so delete the ones you do not need.
+- Asking to publish is refused: `draft` can only be `"true"`, which is also the default, and there is no `publish` key. `release_url` links to the draft, which only people who can write to the repository can open.
+- The step only writes to the repository connected to the pipeline's app, through the connected GitHub App. The App needs the `Contents: read and write` permission. Without it the step fails and says so.
+- The repository must have been connected by an instance administrator or a member of the default team. A pipeline with this step can be saved and started only by them too, not by someone who belongs only to other teams.
+- Agent tokens cannot save, run, rerun, retry or replay a pipeline with this step. A person has to.
+- A pipeline without this step can start one that has it through `on.pipeline`. Whoever started the first run, the result is still only a draft.
+- Secret values are masked in the name and the notes, and mentions in commit subjects notify nobody.
+- GitHub only. Repositories on other git hosts fail with a clear message.
 
 ### Notify a channel from a shared pipeline
 
@@ -389,7 +423,7 @@ Approval steps must come before any step that uses the container, because the co
 
 Every step accepts `if`, `timeout`, `retries`, `continue_on_error`, `env`, and `secrets`. A step after a failed one is skipped unless its `if` says otherwise (`if: failure()` or `if: always()`).
 
-`backup` and `run-job` are privileged. Their `with` values must be literals. Saving, manually starting, rerunning, retrying, or replaying a pipeline with them needs `root` on every `run-job` app and `write_sensitive` on every backed up database. Repository sync refuses such files, and the steps fail on pull request and held runs. If a `backup` step times out or is cancelled, the backup itself keeps running.
+`backup`, `run-job` and `release` are privileged. The `with` values of `backup` and `run-job` must be literals. Saving, manually starting, rerunning, retrying, or replaying a pipeline with them needs `root` on every `run-job` app, and `write_sensitive` on every backed up database and on an app that publishes releases. Repository sync refuses such files, and the steps fail on pull request and held runs. If a `backup` step times out or is cancelled, the backup itself keeps running.
 
 Schedule, push, tag, merge group, and webhook runs have no caller, so the control plane records who last saved the pipeline and what its app and database names pointed to. At run start the run fails if that user or token is gone or lost the ability, or if a name now belongs to a different app or database. Pipelines saved before this was recorded fail the same way until saved again. A plain rerun is authorized against, and runs, the current definition.
 

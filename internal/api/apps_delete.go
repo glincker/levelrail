@@ -351,6 +351,9 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		}
 	}
 	if rt.canaries != nil && !store.IsCanaryService(name) {
+		unlock := lockCanary(name)
+		rt.abortCanaryBuild(name)
+		unlock()
 		if _, ok, err := rt.canaries.GetCanaryRelease(ctx, name); err == nil && ok {
 			if err := rt.removeCanary(ctx, name); err != nil {
 				rt.logger.Warn("api: delete app: remove canary failed", slog.String("error", err.Error()), slog.String("name", name))

@@ -250,7 +250,8 @@
     "outcome": {
       "promoted": "Le dernier canary a été promu",
       "aborted": "Le dernier canary a été abandonné",
-      "rolled_back": "Le dernier canary a été annulé automatiquement par rollback"
+      "rolled_back": "Le dernier canary a été annulé automatiquement par rollback",
+      "build_failed": "Le dernier canary n'a pas démarré"
     },
     "outcomeDetail": "{{image}} {{reason}}",
     "toast": {
@@ -258,8 +259,13 @@
       "weightSet": "Part du trafic mise à jour.",
       "promoted": "Canary promu, deploy en cours.",
       "aborted": "Canary supprimé.",
-      "errorTitle": "Échec de l'action sur le canary"
-    }
+      "errorTitle": "Échec de l'action sur le canary",
+      "buildStarted": "Construction du canary."
+    },
+    "refLabel": "Branche, tag ou commit",
+    "buildAndStart": "Construire et démarrer le canary",
+    "runningCommit": "Le canary {{ref}} ({{commit}}) reçoit {{weight}}% des requêtes.",
+    "building": "Construction de {{ref}}. Il recevra {{weight}}% des requêtes une fois démarré ; d'ici là, tout le trafic reste sur la version actuelle."
   },
   "templateUpgrade": {
     "badge": "Mise à jour du modèle disponible",

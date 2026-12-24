@@ -14,6 +14,7 @@ import {
 import { CanaryOutcomeNotice, CanaryProgressPanel } from './CanaryProgressPanel'
 
 const DEFAULT_WEIGHT = 10
+const SHORT_SHA = 7
 
 interface StagedForm {
   stages: string
@@ -22,8 +23,10 @@ interface StagedForm {
   maxP95Ratio: string
 }
 
+type CanarySource = Pick<CanaryStartBody, 'image' | 'ref'>
+
 function startBody(
-  image: string,
+  source: CanarySource,
   weight: string,
   form: StagedForm,
 ): CanaryStartBody {
@@ -31,8 +34,8 @@ function startBody(
     .split(',')
     .map((part) => Number(part.trim()))
     .filter((n) => Number.isFinite(n) && n > 0)
-  if (stages.length === 0) return { image, weight: Number(weight) }
-  const body: CanaryStartBody = { image, stages }
+  if (stages.length === 0) return { ...source, weight: Number(weight) }
+  const body: CanaryStartBody = { ...source, stages }
   if (form.interval.trim()) body.interval = form.interval.trim()
   if (Number(form.maxErrorPoints) > 0)
     body.max_error_rate = Number(form.maxErrorPoints) / 100
@@ -41,12 +44,15 @@ function startBody(
   return body
 }
 
-/** CanaryCard sends a share of traffic to a new image before it replaces the running release. */
+/** CanaryCard sends a share of traffic to a new image or commit before it replaces the running release. */
 export function CanaryCard({ appName }: { appName: string }) {
   const { t } = useTranslation('deploys')
   const { data: canary } = useCanary(appName)
   const { start, setWeight, promote, abort } = useCanaryActions(appName)
-  const [image, setImage] = useState('')
+  const fromGit = Boolean(canary.git_ref)
+  // Null until edited, so the field follows the connected branch.
+  const [typed, setTyped] = useState<string | null>(null)
+  const source = (typed ?? canary.git_ref ?? '').trim()
   const [weight, setWeightInput] = useState(String(DEFAULT_WEIGHT))
   const [staged, setStaged] = useState<StagedForm>({
     stages: '',
@@ -93,10 +99,16 @@ export function CanaryCard({ appName }: { appName: string }) {
         {canary.active ? (
           <>
             <p className="text-sm text-foreground" role="status">
-              {t('canary.running', {
-                image: canary.image,
-                weight: canary.weight,
-              })}
+              {canary.commit_sha
+                ? t('canary.runningCommit', {
+                    ref: canary.ref,
+                    commit: canary.commit_sha.slice(0, SHORT_SHA),
+                    weight: canary.weight,
+                  })
+                : t('canary.running', {
+                    image: canary.image,
+                    weight: canary.weight,
+                  })}
             </p>
             {canary.staged ? (
               <CanaryProgressPanel canary={canary} />
@@ -148,6 +160,24 @@ export function CanaryCard({ appName }: { appName: string }) {
               </Button>
             </div>
           </>
+        ) : canary.build ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-foreground" role="status">
+              {t('canary.building', {
+                ref: canary.build.ref,
+                weight: canary.build.weight,
+              })}
+            </p>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              onClick={() => run(abort, undefined, t('canary.toast.aborted'))}
+            >
+              {t('canary.abort')}
+            </Button>
+          </div>
         ) : (
           <form
             className="flex flex-wrap items-end gap-2"
@@ -155,8 +185,14 @@ export function CanaryCard({ appName }: { appName: string }) {
               e.preventDefault()
               run(
                 start,
-                startBody(image.trim(), weight, staged),
-                t('canary.toast.started'),
+                startBody(
+                  fromGit ? { ref: source } : { image: source },
+                  weight,
+                  staged,
+                ),
+                fromGit
+                  ? t('canary.toast.buildStarted')
+                  : t('canary.toast.started'),
               )
             }}
           >
@@ -164,11 +200,13 @@ export function CanaryCard({ appName }: { appName: string }) {
               <CanaryOutcomeNotice canary={canary} />
             </div>
             <label className="min-w-48 flex-1 space-y-1 text-xs text-muted-foreground">
-              {t('canary.imageLabel')}
+              {fromGit ? t('canary.refLabel') : t('canary.imageLabel')}
               <Input
-                value={image}
-                onChange={(e) => setImage(e.target.value)}
-                placeholder={t('canary.imagePlaceholder')}
+                value={typed ?? canary.git_ref ?? ''}
+                onChange={(e) => setTyped(e.target.value)}
+                placeholder={
+                  fromGit ? canary.git_ref : t('canary.imagePlaceholder')
+                }
               />
             </label>
             {isStaged ? null : (
@@ -238,8 +276,8 @@ export function CanaryCard({ appName }: { appName: string }) {
                 </label>
               </>
             ) : null}
-            <Button type="submit" size="sm" disabled={busy || !image.trim()}>
-              {t('canary.start')}
+            <Button type="submit" size="sm" disabled={busy || !source}>
+              {fromGit ? t('canary.buildAndStart') : t('canary.start')}
             </Button>
           </form>
         )}

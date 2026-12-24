@@ -30,20 +30,39 @@ func TargetApps(def *Definition, ownApp string) []string {
 	return out
 }
 
-// PrivilegedSteps returns the apps run-job steps execute commands on and the
-// databases backup steps dump. Both need more than deploy access on the pipeline's app.
-func PrivilegedSteps(def *Definition, ownApp string) (jobApps, databases []string) {
+// Privileged names what a definition's steps act on with more than deploy access.
+type Privileged struct {
+	// JobApps are the apps run-job steps execute commands on.
+	JobApps []string
+	// Databases are the ones backup steps dump.
+	Databases []string
+	// ReleaseApps are the apps whose repository release steps write to.
+	ReleaseApps []string
+}
+
+// Empty reports whether no step needs more than deploy access.
+func (p Privileged) Empty() bool {
+	return len(p.JobApps)+len(p.Databases)+len(p.ReleaseApps) == 0
+}
+
+// PrivilegedSteps returns what def's run-job, backup and release steps act on.
+func PrivilegedSteps(def *Definition, ownApp string) Privileged {
+	var p Privileged
 	for _, job := range def.Jobs {
 		for _, s := range job.AllSteps() {
 			switch s.Kind() {
 			case KindRunJob:
-				jobApps = append(jobApps, firstNonEmpty(s.With["app"], ownApp))
+				p.JobApps = append(p.JobApps, firstNonEmpty(s.With["app"], ownApp))
 			case KindBackup:
-				databases = append(databases, s.With["database"])
+				p.Databases = append(p.Databases, s.With["database"])
+			case KindRelease:
+				p.ReleaseApps = append(p.ReleaseApps, ownApp)
 			}
 		}
 	}
-	slices.Sort(jobApps)
-	slices.Sort(databases)
-	return slices.Compact(jobApps), slices.Compact(databases)
+	for _, names := range []*[]string{&p.JobApps, &p.Databases, &p.ReleaseApps} {
+		slices.Sort(*names)
+		*names = slices.Compact(*names)
+	}
+	return p
 }

@@ -297,9 +297,10 @@ func (s *Syncer) syncFile(ctx context.Context, app, file string, data []byte, re
 		return item
 	}
 	seen[item.Name] = true
-	// Anyone with repository push access would otherwise gain command execution or database dumps.
-	if jobApps, dbs := PrivilegedSteps(def, app); len(jobApps)+len(dbs) > 0 {
-		item.Outcome, item.Message = SyncRefused, "backup and run-job steps can only be saved by an operator"
+	// Anyone with repository push access would otherwise gain command execution, database dumps
+	// or releases made with the control plane's GitHub App.
+	if !PrivilegedSteps(def, app).Empty() {
+		item.Outcome, item.Message = SyncRefused, "backup, run-job and release steps can only be saved by an operator"
 		return item
 	}
 	if targets := TargetApps(def, app); len(targets) > 0 {

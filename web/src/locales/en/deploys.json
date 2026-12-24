@@ -221,7 +221,7 @@
   "canary": {
     "title": "Canary release",
     "infoTipLabel": "About canary releases",
-    "description": "Run a new image next to the current release and send it a share of requests. Promote it when it looks healthy, or abort and all traffic stays on the current release. A canary that is not ready gets no traffic. Needs a single-replica image app.",
+    "description": "Run a new image, or a commit built from git, next to the current release and send it a share of requests. Promote it when it looks healthy, or abort and all traffic stays on the current release. A canary that is not ready gets no traffic. Needs a single-replica app.",
     "imageLabel": "Canary image",
     "imagePlaceholder": "registry/app:next",
     "weightLabel": "Traffic %",
@@ -250,7 +250,8 @@
     "outcome": {
       "promoted": "Last canary was promoted",
       "aborted": "Last canary was aborted",
-      "rolled_back": "Last canary was rolled back automatically"
+      "rolled_back": "Last canary was rolled back automatically",
+      "build_failed": "Last canary was not started"
     },
     "outcomeDetail": "{{image}} {{reason}}",
     "toast": {
@@ -258,8 +259,13 @@
       "weightSet": "Traffic share updated.",
       "promoted": "Canary promoted, deploying.",
       "aborted": "Canary removed.",
-      "errorTitle": "Canary action failed"
-    }
+      "errorTitle": "Canary action failed",
+      "buildStarted": "Building the canary."
+    },
+    "refLabel": "Branch, tag or commit",
+    "buildAndStart": "Build and start canary",
+    "runningCommit": "Canary {{ref}} ({{commit}}) is receiving {{weight}}% of requests.",
+    "building": "Building {{ref}}. It gets {{weight}}% of requests once it runs, until then all traffic stays on the current release."
   },
   "templateUpgrade": {
     "badge": "Template update available",

@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -123,6 +124,36 @@ func registryPullDenied(a store.DeployAttempt, conds []reconcile.Condition, newe
 	return i >= 0 && reconcile.PullReason(text[i:]) == "RegistryAuthDenied"
 }
 
+// controlPlaneCause is the failure code proven by the control plane's own text: the
+// attempt's error, or the create failure of its rollout. App logs never count. Only
+// causes a retry can fix are reported.
+func controlPlaneCause(a store.DeployAttempt, conds []reconcile.Condition, newest bool) string {
+	in := failure.Input{Status: a.Status, Error: a.Error, Reason: a.Reason}
+	// The buildah and ko drivers append build output to their error, so it is not ours.
+	if strings.Contains(a.Error, "buildah: build failed:") || strings.Contains(a.Error, "ko: build failed:") {
+		return ""
+	}
+	switch a.Status {
+	case store.DeployAttemptStatusFailed, store.DeployAttemptStatusRefused:
+	case store.DeployAttemptStatusSucceeded:
+		c := rolloutFailureCondition(a, conds)
+		if !newest || c == nil || c.Reason != "CreateFailed" {
+			return ""
+		}
+		in = failure.Input{Status: store.DeployAttemptStatusFailed, Error: c.Message}
+	default:
+		return ""
+	}
+	f, ok := failure.Classify(in, failureOptions())
+	if !ok || slices.Contains(f.AlsoMatched, failure.CodeRegistryAuthFailed) {
+		return ""
+	}
+	if !f.Retryable && f.Code != failure.CodeDiskFull && f.Code != failure.CodeNodeOutOfRoom {
+		return ""
+	}
+	return f.Code
+}
+
 // classifyAttempt classifies attempt with the full signal set: build or
 // runtime logs, the crashloop state and, for the app's newest attempt, the
 // current rollout conditions.
@@ -131,7 +162,7 @@ func (rt *Router) classifyAttempt(ctx context.Context, a store.DeployAttempt, co
 	if newest {
 		in.Condition = rolloutFailureCondition(a, conds)
 	}
-	if in.Status != store.DeployAttemptStatusFailed && in.Status != store.DeployAttemptStatusHeld && in.Condition == nil {
+	if in.Status != store.DeployAttemptStatusFailed && in.Status != store.DeployAttemptStatusHeld && in.Status != store.DeployAttemptStatusRefused && in.Condition == nil {
 		return nil, false
 	}
 	if attemptFailedDuringBuild(&a) {
@@ -220,6 +251,7 @@ func (rt *Router) handleGetDeploy(w http.ResponseWriter, r *http.Request) {
 	if f, ok := rt.classifyAttempt(ctx, a, conds, idx == 0); ok {
 		res.Failure = f
 		res.RegistryPullDenied = registryPullDenied(a, conds, idx == 0)
+		res.ControlPlaneCause = controlPlaneCause(a, conds, idx == 0)
 	}
 	if rt.deployExits != nil {
 		if e, err := rt.deployExits.GetDeployExit(ctx, name, a.ID); err != nil {

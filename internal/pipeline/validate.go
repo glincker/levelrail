@@ -318,7 +318,7 @@ func AppIssues(def *Definition) []Issue {
 	return out
 }
 
-var knownKinds = []string{KindRun, KindTest, KindBuild, KindDeploy, KindPromote, KindRollback, KindNotify, KindApproval, KindArtifactUpload, KindArtifactDownload, KindBackup, KindRunJob}
+var knownKinds = []string{KindRun, KindTest, KindBuild, KindDeploy, KindPromote, KindRollback, KindNotify, KindApproval, KindArtifactUpload, KindArtifactDownload, KindBackup, KindRunJob, KindRelease}
 
 func checkWith(s Step, kind string) string {
 	if !slices.Contains(knownKinds, kind) {
@@ -359,6 +359,8 @@ func checkWith(s Step, kind string) string {
 		return need("database", "target")
 	case KindRunJob:
 		return need("command")
+	case KindRelease:
+		return checkReleaseWith(s.With)
 	case KindPromote:
 		return need("from", "to")
 	case KindNotify:

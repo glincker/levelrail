@@ -26,10 +26,17 @@ export interface CanaryProgress {
 }
 
 export interface CanaryOutcome {
-  outcome: 'promoted' | 'aborted' | 'rolled_back'
+  outcome: 'promoted' | 'aborted' | 'rolled_back' | 'build_failed'
   reason?: string
   image?: string
   at: string
+}
+
+export interface CanaryBuild {
+  ref: string
+  weight: number
+  started_at: string
+  deploy_id: string
 }
 
 export interface Canary {
@@ -46,10 +53,17 @@ export interface Canary {
   status_reason?: string
   progress?: CanaryProgress
   last_outcome?: CanaryOutcome
+  /** What a canary built from git runs. */
+  ref?: string
+  commit_sha?: string
+  build?: CanaryBuild
+  /** Default branch to build from; missing when the app cannot be built. */
+  git_ref?: string
 }
 
 export interface CanaryStartBody {
-  image: string
+  image?: string
+  ref?: string
   weight?: number
   stages?: number[]
   interval?: string
@@ -91,7 +105,9 @@ export function canaryQueryOptions(appName: string) {
     queryKey: canaryKeys.detail(appName),
     queryFn: () => request(appName, 'GET', ''),
     refetchInterval: (query) =>
-      query.state.data?.staged ? LIVE_REFRESH_MS : false,
+      query.state.data?.staged || query.state.data?.build
+        ? LIVE_REFRESH_MS
+        : false,
   })
 }
 

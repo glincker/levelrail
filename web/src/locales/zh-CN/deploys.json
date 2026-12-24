@@ -250,7 +250,8 @@
     "outcome": {
       "promoted": "上一个金丝雀已被提升",
       "aborted": "上一个金丝雀已被中止",
-      "rolled_back": "上一个金丝雀已被自动回滚"
+      "rolled_back": "上一个金丝雀已被自动回滚",
+      "build_failed": "上一个金丝雀未启动"
     },
     "outcomeDetail": "{{image}} {{reason}}",
     "toast": {
@@ -258,8 +259,13 @@
       "weightSet": "流量占比已更新。",
       "promoted": "金丝雀已提升,正在部署。",
       "aborted": "金丝雀已移除。",
-      "errorTitle": "金丝雀操作失败"
-    }
+      "errorTitle": "金丝雀操作失败",
+      "buildStarted": "正在构建金丝雀。"
+    },
+    "refLabel": "分支、标签或提交",
+    "buildAndStart": "构建并启动金丝雀",
+    "runningCommit": "金丝雀 {{ref}}（{{commit}}）正在接收 {{weight}}% 的请求。",
+    "building": "正在构建 {{ref}}。运行后它将接收 {{weight}}% 的请求，在此之前所有流量仍留在当前版本。"
   },
   "templateUpgrade": {
     "badge": "有可用的模板更新",

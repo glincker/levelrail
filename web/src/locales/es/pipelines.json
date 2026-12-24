@@ -277,7 +277,7 @@
     "trusted": "Mismo repositorio",
     "why": "Por qué algunos pasos o secretos no están disponibles",
     "noSecrets": "Sin secretos de la pipeline ni tokens OIDC. Un paso que referencia un secreto falla.",
-    "noSteps": "Solo funcionan los pasos run, test, artifact, approval y notify. Los pasos build, deploy, promote, rollback, backup y run-job fallan.",
+    "noSteps": "Solo funcionan los pasos run, test, artifact, approval y notify. Los pasos build, deploy, promote, rollback, backup, run-job y release fallan.",
     "hardened": "El contenedor del job elimina capacidades, activa no-new-privileges y tiene un límite de procesos.",
     "noCache": "Las entradas de caché del job no se montan, la ejecución empieza sin caché.",
     "offControlPlane": "Los jobs no se ejecutan en el host del plano de control salvo que un administrador lo permita. Si no, necesitan un nodo de compilación.",
@@ -470,7 +470,10 @@
     "saved": "Pipeline guardado.",
     "changes_one": "{{count}} cambio",
     "changes_many": "{{count}} de cambios",
-    "changes_other": "{{count}} cambios"
+    "changes_other": "{{count}} cambios",
+    "releaseTag": "Etiqueta (opcional)",
+    "prerelease": "Versión preliminar",
+    "releaseHint": "Crea un borrador de versión de GitHub con notas de los commits. Una persona lo publica en GitHub. Sin etiqueta usa la que inició la ejecución. La GitHub App necesita acceso de escritura al contenido."
   },
   "stepList": {
     "copied": "Enlace copiado",

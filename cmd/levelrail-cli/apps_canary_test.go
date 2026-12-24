@@ -27,6 +27,7 @@ func TestRun_AppsCanary(t *testing.T) {
 		{[]string{"start", "web", "--image", "nginx:2", "--weight", "25"}, http.MethodPost, "/api/v1/apps/web/canary", `{"image":"nginx:2","weight":25}`},
 		{[]string{"start", "web", "--image", "nginx:2", "--stages", "10,50,100", "--interval", "2m"}, http.MethodPost, "/api/v1/apps/web/canary", `{"image":"nginx:2","stages":[10,50,100],"interval":"2m"}`},
 		{[]string{"start", "web", "--image", "nginx:2", "--steps", "10:5m,50:manual,100"}, http.MethodPost, "/api/v1/apps/web/canary", `{"image":"nginx:2","steps":[{"weight":10,"pause":"5m"},{"weight":50,"pause":"manual"},{"weight":100}]}`},
+		{[]string{"start", "web", "--ref", "main", "--stages", "10,50"}, http.MethodPost, "/api/v1/apps/web/canary", `{"ref":"main","stages":[10,50]}`},
 		{[]string{"promote", "web", "--step"}, http.MethodPost, "/api/v1/apps/web/canary/promote", ""},
 		{[]string{"weight", "web", "--weight", "0"}, http.MethodPut, "/api/v1/apps/web/canary", `{"weight":0}`},
 		{[]string{"status", "web"}, http.MethodGet, "/api/v1/apps/web/canary", ""},

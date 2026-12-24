@@ -174,6 +174,26 @@ A retry is a new attempt that points back at the failed one (`rerun_of`) and car
 
 Runtime settings control it, each applies to the next failed deploy: `deploys.auto_retry` (the switch, on by default), `deploys.auto_retry_max` (default 2, 0 turns it off), `deploys.auto_retry_backoff_seconds` (default 60), `deploys.auto_retry_max_wait_seconds` (total wait cap), `deploys.auto_retry_max_in_flight` (retries waiting across apps) and `deploys.auto_retry_registry_cooldown_seconds` (spacing per registry). A retry keeps its original deploy order, so it never overwrites a newer deploy, and it is refused for tag deploys, after the deploy step started, and when the environment became protected. See [Runtime settings](/runtime-settings#deploys). `levelrail-cli apps deploys show <app> <id>` prints the retry state.
 
+## Retry what one outage broke
+
+When a registry, git host or Docker was down, several deploys fail for the same reason. After it is repaired:
+
+```bash
+levelrail-cli apps deploys failed --retry --dry-run
+levelrail-cli apps deploys failed --retry
+```
+
+The plan is grouped by cause and shows the image each app has now. After you confirm (or pass `--yes`), deploys run one at a time and each result is printed. The command exits non-zero when any retry failed.
+
+- Without `--code`, only `registry_rate_limited`, `registry_push_failed`, `git_host_unreachable` and `docker_unreachable` are retried.
+- A cause counts only when the control plane's own error shows it. A matching line in an app or build log does not, and a rollout counts only when creating the container failed.
+- Only builds from a webhook, manual, poll, schedule or PR comment deploy with a recorded branch are rebuilt. Uploads and git pushes are skipped.
+- `disk_full` and `node_out_of_room` need `--code`. The command shows the control plane server's free space and cleans nothing.
+- A failed image deploy or rollout runs the same image again. A failed build is rebuilt from its branch, which can hold a newer commit than the one that failed.
+- Skipped: apps with a newer deploy, stopped apps, protected apps and apps in a protected environment. Compose apps are listed with `compose redeploy`.
+- Rollouts that failed after the build are found on apps that show as needing attention. An app that does not is not covered.
+- After two retries in a row fail with the same outage cause, the rest are not tried.
+
 ## Repair a failed deploy
 
 A repair session turns one failed deploy into typed proposals, applies the one you approve, redeploys and checks the result. It uses the same deterministic rules as the diagnosis. No model is called and a repair never writes to your repository. For a change in the repository itself, see [Fix a build with a pull request](#fix-a-build-with-a-pull-request).

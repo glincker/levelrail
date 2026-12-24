@@ -277,7 +277,7 @@
     "trusted": "Same repository",
     "why": "Why some steps or secrets are unavailable",
     "noSecrets": "No pipeline secrets and no OIDC tokens. A step that references a secret fails.",
-    "noSteps": "Only run, test, artifact, approval and notify steps work. Build, deploy, promote, rollback, backup and run-job steps fail.",
+    "noSteps": "Only run, test, artifact, approval and notify steps work. Build, deploy, promote, rollback, backup, run-job and release steps fail.",
     "hardened": "The job container drops capabilities, sets no-new-privileges and has a process limit.",
     "noCache": "Job cache entries are not mounted, so the run starts cold.",
     "offControlPlane": "Jobs do not run on the control plane host unless an administrator allows it. Otherwise they need a build node.",
@@ -469,7 +469,10 @@
     "save": "Save pipeline",
     "saved": "Pipeline saved.",
     "changes_one": "{{count}} change",
-    "changes_other": "{{count}} changes"
+    "changes_other": "{{count}} changes",
+    "releaseTag": "Tag (optional)",
+    "prerelease": "Prerelease",
+    "releaseHint": "Creates a draft GitHub release with notes from the commits. A person publishes it on GitHub. Without a tag it uses the tag that started the run. The GitHub App needs write access to contents."
   },
   "stepList": {
     "copied": "Link copied",

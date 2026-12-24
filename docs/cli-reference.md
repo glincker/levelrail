@@ -803,6 +803,7 @@ levelrail-cli apps env export <name> [--out FILE] [--reveal] [--format dotenv|js
 levelrail-cli apps env list <name> [flags]
 levelrail-cli apps env note <name> <KEY> <text> [flags]
 levelrail-cli apps env get <name> <KEY> [--reveal] [flags]
+levelrail-cli apps env edit <name> [--yes] [--apply|--no-apply] [flags]
 levelrail-cli apps env diff <app-a> <app-b> [flags]
 levelrail-cli apps env convert-to-secret <name> <KEY> [flags]
 levelrail-cli apps env rename <name> <OLD> <NEW> [--overwrite-locked] [--apply] [flags]

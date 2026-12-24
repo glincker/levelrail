@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import '../../i18n'
 import { jobLine, layoutDesign } from '../../lib/pipelineDesign'
 import type { PipelineDefinitionGraphData } from '../../types/pipelines'
+import JobPanel from './JobPanel'
 import PipelineDesigner from './PipelineDesigner'
 
 const graph: PipelineDefinitionGraphData = {
@@ -123,6 +124,35 @@ describe('pipeline designer editing', () => {
       },
     ])
     expect(screen.getByRole('button', { name: '1 change' })).toBeInTheDocument()
+  })
+
+  it('adds a release step with its tag', () => {
+    const onOp = vi.fn()
+    render(
+      <JobPanel
+        node={graph.nodes[1]!}
+        jobs={['compile', 'deploy']}
+        stages={[]}
+        pending={false}
+        onOp={onOp}
+        onRename={vi.fn()}
+        onRemove={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    )
+    fireEvent.change(screen.getByLabelText('Step type'), {
+      target: { value: 'release' },
+    })
+    fireEvent.change(screen.getByLabelText('Tag (optional)'), {
+      target: { value: 'v1.2.0' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Add step' }))
+    expect(onOp).toHaveBeenCalledWith({
+      op: 'add_step',
+      job: 'deploy',
+      uses: 'release',
+      with: { tag: 'v1.2.0' },
+    })
   })
 
   it('confirms a delete and shows why the server rejected it', async () => {

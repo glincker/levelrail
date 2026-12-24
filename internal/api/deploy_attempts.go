@@ -324,6 +324,8 @@ type deployAttemptResource struct {
 	Failure *failure.Failure `json:"failure,omitempty"`
 	// RegistryPullDenied is set by GetDeploy when the image pull itself was refused.
 	RegistryPullDenied bool `json:"registry_pull_denied,omitempty"`
+	// ControlPlaneCause is set by GetDeploy when the control plane's own text proves a retryable cause.
+	ControlPlaneCause string `json:"control_plane_cause,omitempty"`
 	// Outcome is in_progress, healthy, failed, canceled, superseded or
 	// blocked, on every response that carries an attempt.
 	Outcome string `json:"outcome,omitempty"`

@@ -277,7 +277,7 @@
     "trusted": "同一仓库",
     "why": "为什么部分步骤或密钥不可用",
     "noSecrets": "没有流水线密钥，也没有 OIDC 令牌。引用密钥的步骤会失败。",
-    "noSteps": "仅 run、test、artifact、approval 和 notify 步骤可用。build、deploy、promote、rollback、backup 和 run-job 步骤会失败。",
+    "noSteps": "仅 run、test、artifact、approval 和 notify 步骤可用。build、deploy、promote、rollback、backup、run-job 和 release 步骤会失败。",
     "hardened": "作业容器会移除内核能力，设置 no-new-privileges 并限制进程数。",
     "noCache": "不挂载作业缓存，因此运行从零开始。",
     "offControlPlane": "除非管理员允许，作业不会在控制平面主机上运行，否则需要构建节点。",
@@ -468,7 +468,10 @@
     "removeBody": "该任务及其步骤将从 YAML 中移除，其他任务不再等待它。",
     "save": "保存流水线",
     "saved": "流水线已保存。",
-    "changes_other": "{{count}} 处更改"
+    "changes_other": "{{count}} 处更改",
+    "releaseTag": "标签（可选）",
+    "prerelease": "预发布",
+    "releaseHint": "创建 GitHub Release 草稿，并根据提交生成说明，由人工在 GitHub 上发布。不填标签时使用触发本次运行的标签。GitHub App 需要内容写入权限。"
   },
   "stepList": {
     "copied": "链接已复制",

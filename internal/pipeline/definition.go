@@ -31,6 +31,7 @@ const (
 	KindArtifactDownload = "artifact-download"
 	KindBackup           = "backup"
 	KindRunJob           = "run-job"
+	KindRelease          = "release"
 	TemplatePrefix       = "template/"
 )
 
