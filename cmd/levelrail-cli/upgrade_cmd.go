@@ -23,7 +23,8 @@ func runUpgrade(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	channel := fs.String("channel", "", "with --list: stable, beta or all (default: the configured channel)")
 	planVersion := fs.String("rollback-plan", "", "preview a rollback to `version` (read-only; applying happens on the host)")
 	rollbackTo := fs.String("rollback", "", "roll the control plane back to retained release `version` (binary only, needs --yes)")
-	yes := fs.Bool("yes", false, "with --rollback: confirm the rollback")
+	yes := fs.Bool("yes", false, "with --rollback or --free-space: confirm without a prompt")
+	freeSpace := fs.Bool("free-space", false, "with --apply: when the disk is short, show the unused images and build cache, remove them after confirmation, then upgrade if there is room (volumes and containers are never touched)")
 	history := fs.Bool("history", false, "list recorded control plane upgrades, rollbacks and installs (add --json for JSON)")
 	ack := fs.String("ack", "", "acknowledge the recorded upgrade `id`")
 	apply := fs.Bool("apply", false, "download, verify, back up, swap and health-check the new release, rolling back automatically on failure")
@@ -36,7 +37,7 @@ func runUpgrade(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	check := fs.Bool("check", false, "read-only readiness verdict: ordered blockers with the command for each and a go or no go line (exit 1 on no go); takes no backup")
 	noWatch := fs.Bool("no-wait", false, "with --apply: return once the upgrade has started instead of following it")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s upgrade [flags]\n\nChecks the running version against the latest release, runs the preflight\n(release signature, Docker Engine, free disk, backup), takes a control plane\nbackup, and prints the command that upgrades. It never upgrades by itself.\n\n--history shows every recorded upgrade and --ack <id> acknowledges one;\n--plan (or --dry-run) shows breaking changes and the rollback commands and --apply upgrades with automatic rollback;\n--attempts lists self-upgrade runs; --migrate-check tries the pending migrations on a copy of the database; --rollback <version> --yes returns to a retained release (binary only); --list shows recent releases; --rollback-plan <version> previews returning to\none. The upgrade is refused when its backup fails or the disk is short unless you pass --skip-backup. Subcommands: schedule (--at TIME | --window, show, cancel), auto (get, set) and backup-now. A rollback that needs a backup restore is applied on the host with `sudo <control plane binary> rollback`.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s upgrade [flags]\n\nChecks the running version against the latest release, runs the preflight\n(release signature, Docker Engine, free disk, backup), takes a control plane\nbackup, and prints the command that upgrades. It never upgrades by itself.\n\n--history shows every recorded upgrade and --ack <id> acknowledges one;\n--plan (or --dry-run) shows breaking changes and the rollback commands and --apply upgrades with automatic rollback;\n--apply --free-space cleans up unused images and build cache first when the disk is short;\n--attempts lists self-upgrade runs; --migrate-check tries the pending migrations on a copy of the database; --rollback <version> --yes returns to a retained release (binary only); --list shows recent releases; --rollback-plan <version> previews returning to\none. The upgrade is refused when its backup fails or the disk is short unless you pass --skip-backup. Subcommands: schedule (--at TIME | --window, show, cancel), auto (get, set) and backup-now. A rollback that needs a backup restore is applied on the host with `sudo <control plane binary> rollback`.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -46,6 +47,9 @@ func runUpgrade(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
 
+	if *freeSpace && (*skipBackup || !*apply) {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--free-space works with --apply and not with --skip-backup"))
+	}
 	if *rollbackTo != "" {
 		return runUpgradeRollback(ctx, client, *rollbackTo, *yes, jsonOut, of, stdout, stderr)
 	}
@@ -53,7 +57,7 @@ func runUpgrade(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runUpgradeMigrateCheck(ctx, client, jsonOut, of, stdout, stderr)
 	}
 	if *apply || *planOnly || *dryRun {
-		return runUpgradeApply(ctx, client, upgradeApplyOptions{target: *applyTo, ack: *applyAck, plan: *dryRun || (*planOnly && !*apply), watch: !*noWatch, skipBackup: *skipBackup}, jsonOut, of, stdout, stderr)
+		return runUpgradeApply(ctx, client, upgradeApplyOptions{target: *applyTo, ack: *applyAck, plan: *dryRun || (*planOnly && !*apply), watch: !*noWatch, skipBackup: *skipBackup, freeSpace: *freeSpace, yes: *yes, prog: prog}, jsonOut, of, stdout, stderr)
 	}
 	if *attempts {
 		return runUpgradeAttempts(ctx, client, jsonOut, of, stdout, stderr)

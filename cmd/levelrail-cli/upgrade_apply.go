@@ -23,6 +23,10 @@ type upgradeApplyOptions struct {
 	watch  bool
 	// skipBackup upgrades even when the disk check or the backup would refuse.
 	skipBackup bool
+	// freeSpace cleans up unused images and build cache when the disk is short.
+	freeSpace bool
+	yes       bool
+	prog      string
 }
 
 // Refuses to upgrade until the flagged breaking changes are acknowledged.
@@ -32,6 +36,11 @@ func runUpgradeApply(ctx context.Context, client *Client, opts upgradeApplyOptio
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("upgrade plan: %w", err))
 	}
 	if opts.plan {
+		if opts.freeSpace && plan.Disk.Known && !plan.Disk.OK {
+			if _, err := previewFreeSpace(ctx, client, plan, stderr); err != nil {
+				return reportError(stdout, stderr, jsonOut, err)
+			}
+		}
 		if err := renderResult(stdout, of.Format, of.Query, plan, func() { printUpgradePlan(stdout, plan) }); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitCodeForError(err)
@@ -44,12 +53,26 @@ func runUpgradeApply(ctx context.Context, client *Client, opts upgradeApplyOptio
 	if !plan.CanApply {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("this host cannot apply the upgrade from the API: %s. Run on the host: %s", plan.CannotApplyWhy, plan.Command))
 	}
-	if plan.Disk.Known && !plan.Disk.OK && !opts.skipBackup {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("not enough free disk for the backup and the new release (%d MiB free, about %d MiB needed). Free space, or pass --skip-backup to upgrade without a database restore point", plan.Disk.FreeBytes>>20, plan.Disk.RequiredBytes>>20))
-	}
 	acked := splitCSV(opts.ack)
 	if missing := unackedBreaking(plan.Breaking, acked); len(missing) > 0 {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("breaking changes need acknowledgement: re-run with --ack-breaking %s", strings.Join(missing, ",")))
+	}
+	if plan.Disk.Known && !plan.Disk.OK && !opts.skipBackup {
+		if !opts.freeSpace {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("not enough free disk for the backup and the new release (%d MiB free, about %d MiB needed). Run `%s upgrade --apply --free-space` to remove unused images and build cache first, or pass --skip-backup to upgrade without a database restore point", plan.Disk.FreeBytes>>20, plan.Disk.RequiredBytes>>20, opts.prog))
+		}
+		out := stdout
+		if jsonOut {
+			out = stderr
+		}
+		plan, err = freeSpaceForUpgrade(ctx, client, plan, opts, out, stderr)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		// The new plan is what gets applied, so its acknowledgements must hold too.
+		if missing := unackedBreaking(plan.Breaking, acked); len(missing) > 0 {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("breaking changes need acknowledgement: re-run with --ack-breaking %s", strings.Join(missing, ",")))
+		}
 	}
 	before := map[string]bool{}
 	if prior, lerr := client.ListSelfUpgradeAttempts(ctx); lerr == nil {

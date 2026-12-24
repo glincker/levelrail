@@ -16,6 +16,7 @@ backup, and prints the command that upgrades. It never upgrades by itself.
 
 --history shows every recorded upgrade and --ack <id> acknowledges one;
 --plan (or --dry-run) shows breaking changes and the rollback commands and --apply upgrades with automatic rollback;
+--apply --free-space cleans up unused images and build cache first when the disk is short;
 --attempts lists self-upgrade runs; --migrate-check tries the pending migrations on a copy of the database; --rollback <version> --yes returns to a retained release (binary only); --list shows recent releases; --rollback-plan <version> previews returning to
 one. The upgrade is refused when its backup fails or the disk is short unless you pass --skip-backup. Subcommands: schedule (--at TIME | --window, show, cancel), auto (get, set) and backup-now. A rollback that needs a backup restore is applied on the host with `sudo <control plane binary> rollback`.
 
@@ -36,6 +37,8 @@ Flags:
     	read-only readiness verdict: ordered blockers with the command for each and a go or no go line (exit 1 on no go); takes no backup
   -dry-run
     	same as --plan: show target schema, migration count and rollback commands, change nothing
+  -free-space
+    	with --apply: when the disk is short, show the unused images and build cache, remove them after confirmation, then upgrade if there is room (volumes and containers are never touched)
   -history
     	list recorded control plane upgrades, rollbacks and installs (add --json for JSON)
   -json
@@ -69,7 +72,7 @@ Flags:
   -version tag
     	with --apply or --plan: release tag to install (default: latest on the channel)
   -yes
-    	with --rollback: confirm the rollback
+    	with --rollback or --free-space: confirm without a prompt
 ```
 
 ## levelrail-cli upgrade auto

@@ -64,7 +64,7 @@ levelrail-cli upgrade check --json >/dev/null && levelrail-cli upgrade --apply
 
 ## The backup before every upgrade
 
-Every real upgrade takes a control plane backup first and keeps it as the restore point. If the backup fails, the upgrade is refused and nothing changes. `levelrail-cli upgrade --apply` also refuses when the disk check says there is not enough space. To go on anyway, add `--skip-backup` (CLI, or `sudo levelrail self-upgrade --skip-backup`): the binary still rolls back automatically, but the database cannot be restored and the migration trial is skipped. To restore a backup by hand:
+Every real upgrade takes a control plane backup first and keeps it as the restore point. If the backup fails, the upgrade is refused and nothing changes. `levelrail-cli upgrade --apply` also refuses when the disk check says there is not enough space. Add `--free-space` to see the unused images and build cache, remove them after confirmation (or with `--yes`) and upgrade if that makes room; volumes and containers are not touched. To go on without room instead, add `--skip-backup` (CLI, or `sudo levelrail self-upgrade --skip-backup`): the binary still rolls back automatically, but the database cannot be restored and the migration trial is skipped. To restore a backup by hand:
 
 ```bash
 sudo systemctl stop levelrail
