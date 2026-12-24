@@ -542,7 +542,7 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 	}
 	svcSpec.Domains = domainSlice(wantDomain)
 	svcSpec.Env = injectPreviewEnv(svcSpec.Env, vars, rt.previewURLFor(ctx, wantDomain))
-	req := deploy.Request{ServiceName: previewName, Service: svcSpec, Stored: prod, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepo: previewName, Preview: true, ProjectID: prod.ProjectID}
+	req := deploy.Request{ServiceName: previewName, Service: svcSpec, Stored: prod, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepo: previewName, Preview: true, CheckBaseImage: rt.previewImageCheck(previewName), ProjectID: prod.ProjectID}
 	ctx = imagesig.WithProjectID(ctx, prod.ProjectID)
 
 	_, deployErr := rt.builder.Deploy(ctx, req, build.SlogProgress(rt.logger))
@@ -631,7 +631,7 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 	}
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
 		PublicURL: rt.publicURLFunc(ctx),
-		AppName:   previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, ProjectID: rt.ownerProjectOfApp(ctx, appName),
+		AppName:   previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, CheckBaseImage: rt.previewImageCheck(previewName), ProjectID: rt.ownerProjectOfApp(ctx, appName),
 		// Read-only on purpose: locking here would break the sorted lock order. Sizing of expanded names is TC-192.
 		CheckServices: func(cctx context.Context, names []string) error {
 			sorted := append([]string(nil), names...)

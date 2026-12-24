@@ -116,6 +116,7 @@ func NewRemoteRailpackRequest(req RailpackRequest, cache CacheConfig) (RemoteReq
 		ContextDir:       req.SourceDir,
 		Tag:              req.Tag,
 		BuildArgs:        req.Env,
+		NoCache:          req.PullBase,
 		Cache:            CacheConfig{RegistryRef: cache.RegistryRef, RegistryInsecure: cache.RegistryInsecure},
 		Network:          req.Network,
 		RailpackProvider: req.Provider,
@@ -163,7 +164,7 @@ func (c *Client) SolveRemote(ctx context.Context, req RemoteRequest, out io.Writ
 	case RemoteKindRailpack:
 		// Railpack ignores cache config here exactly as BuildRailpack does
 		// locally: newRailpackSolveOpt wires no cache entries at all.
-		return c.solveRailpack(ctx, RailpackRequest{SourceDir: req.ContextDir, Tag: req.Tag, Network: req.Network, Platform: req.Platform, Env: req.BuildArgs, Provider: req.RailpackProvider, Push: req.Push, InstanceID: req.InstanceID}, out, progress)
+		return c.solveRailpack(ctx, RailpackRequest{SourceDir: req.ContextDir, Tag: req.Tag, Network: req.Network, Platform: req.Platform, Env: req.BuildArgs, Provider: req.RailpackProvider, PullBase: req.NoCache, Push: req.Push, InstanceID: req.InstanceID}, out, progress)
 	default:
 		return nil, fmt.Errorf("build: dispatched build has an unrecognized kind %q", req.Kind)
 	}

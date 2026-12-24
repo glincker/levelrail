@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/spec"
@@ -85,9 +87,7 @@ func (rt *Router) buildPreviewCompose(ctx context.Context, appName string, p *co
 		res, err := builder.BuildService(ctx, deploy.Request{
 			ServiceName: repo, SourceDir: dir, CommitSHA: commit, ImageRepo: repo, Target: b.Target,
 			Preview: true, PreviewParent: appName, ProjectID: p.project,
-			CheckBaseImage: func(ctx context.Context, image string) error {
-				return rt.refuseLocalImageOfOthers(ctx, p.name, image)
-			},
+			CheckBaseImage: rt.previewImageCheck(p.name),
 			Service: spec.Service{
 				Build:   spec.Build{Type: spec.BuildDockerfile, BaseDirectory: b.ContextDir, Path: b.Dockerfile, Args: b.Args},
 				Runtime: &spec.RuntimeOptions{Platform: b.Platform},
@@ -202,18 +202,42 @@ func (rt *Router) removePreviewImages(ctx context.Context, previewName string) {
 }
 
 // refuseLocalImagesOfOthers applies refuseLocalImageOfOthers to every image a preview would run.
-func (rt *Router) refuseLocalImagesOfOthers(ctx context.Context, previewName string, services []store.DesiredService) error {
+// nodePins are the nodes the compose file itself picks, which win over the stored ones.
+func (rt *Router) refuseLocalImagesOfOthers(ctx context.Context, previewName string, services []store.DesiredService, nodePins map[string]string) error {
 	for _, svc := range services {
-		if err := rt.refuseLocalImageOfOthers(ctx, previewName, svc.Image); err != nil {
+		nodeID := svc.NodeID
+		if pin, ok := nodePins[svc.Name]; ok {
+			nodeID = pin
+		}
+		if err := rt.refuseLocalImageOfOthers(ctx, previewName, svc.Image, nodeID); err != nil {
 			return fmt.Errorf("service %q: %w", strings.TrimPrefix(svc.Name, previewName+"-"), err)
 		}
 	}
 	return nil
 }
 
+// previewImageCheck is the CheckBaseImage of every build made for a preview.
+func (rt *Router) previewImageCheck(previewName string) func(context.Context, string) error {
+	return func(ctx context.Context, image string) error {
+		return rt.refuseLocalImageOfOthers(ctx, previewName, image, "")
+	}
+}
+
+// PullRequestImageCheck vets the base images of a pull request pipeline build. Such a run owns
+// no image, so every image built on this server is refused.
+func (rt *Router) PullRequestImageCheck() func(context.Context, string) error {
+	return rt.previewImageCheck("")
+}
+
+// shortImageIDRe matches a name Docker also resolves as the start of a local image ID.
+var shortImageIDRe = regexp.MustCompile(`^[a-f0-9]{1,64}$`)
+
 // refuseLocalImageOfOthers stops a pull request from running or building on an image this server
 // built for another app: it can hold that app's code and build-time values. Registry images are not affected.
-func (rt *Router) refuseLocalImageOfOthers(ctx context.Context, previewName, image string) error {
+func (rt *Router) refuseLocalImageOfOthers(ctx context.Context, previewName, image, nodeID string) error {
+	if shortImageIDRe.MatchString(image) {
+		return fmt.Errorf("image %q can be a local image ID, which a preview may not run or build on: add a tag", image)
+	}
 	named, err := reference.ParseNormalizedNamed(image)
 	if err != nil {
 		return fmt.Errorf("%q is not a valid image name", image)
@@ -221,6 +245,12 @@ func (rt *Router) refuseLocalImageOfOthers(ctx context.Context, previewName, ima
 	repo := reference.FamiliarName(named)
 	if repo == "sha256" {
 		return errors.New("a preview may not run or build on an image by its local ID")
+	}
+	if reference.IsNameOnly(named) && shortImageIDRe.MatchString(repo) {
+		return fmt.Errorf("image %q can be a local image ID, which a preview may not run or build on: add a tag", image)
+	}
+	if reference.Domain(named) == "localhost" {
+		return fmt.Errorf("image %q exists only on this server, which a preview may not run or build on", image)
 	}
 	owner, err := rt.apps.ImageRepoOwner(ctx, named.Name())
 	if err != nil {
@@ -238,7 +268,53 @@ func (rt *Router) refuseLocalImageOfOthers(ctx context.Context, previewName, ima
 			return fmt.Errorf("image %q was built on this server for app %q, which a preview may not run or build on", image, app)
 		}
 	}
+	if owner != "" && strings.HasPrefix(owner, previewName+"-") {
+		return nil
+	}
+	nodes := []string{""}
+	if nodeID != "" {
+		nodes = append(nodes, nodeID)
+	}
+	for _, node := range nodes {
+		built, err := rt.builtImageOnNode(ctx, node, named)
+		if err != nil {
+			return fmt.Errorf("check image %q: %w", image, err)
+		}
+		if built {
+			return fmt.Errorf("image %q was built on this server, which a preview may not run or build on", image)
+		}
+	}
 	return nil
+}
+
+// builtImageOnNode reports whether node holds named with the label every build here sets. A
+// pipeline build has no app that owns its image, so only the label tells.
+func (rt *Router) builtImageOnNode(ctx context.Context, node string, named reference.Named) (bool, error) {
+	if rt.imageInventory == nil {
+		return false, nil
+	}
+	inv, err := rt.imageInventory(node)
+	if err != nil {
+		return false, err
+	}
+	recs, err := inv.ListAllImages(ctx)
+	if err != nil {
+		return false, err
+	}
+	_, digested := named.(reference.Digested)
+	want := reference.TagNameOnly(named).String()
+	return slices.ContainsFunc(recs, func(r docker.ImageRecord) bool {
+		if _, built := r.Labels[docker.ImageBuiltLabel]; !built {
+			return false
+		}
+		if digested {
+			return r.MatchesRef([]string{want})
+		}
+		return slices.ContainsFunc(r.Tags, func(tag string) bool {
+			have, err := reference.ParseNormalizedNamed(tag)
+			return err == nil && have.String() == want
+		})
+	}), nil
 }
 
 // builtLocallyFor reports whether app runs or has built named on this server.

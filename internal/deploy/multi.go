@@ -49,6 +49,9 @@ type MultiRequest struct {
 	Preview bool
 	// PreviewParent is the production app of a preview (see Request.PreviewParent).
 	PreviewParent string
+	// CheckBaseImage vets every image the services build on, and every image a compose file
+	// in the checkout runs (see Request.CheckBaseImage).
+	CheckBaseImage func(ctx context.Context, image string) error
 	// ProjectID is the caller's project. It owns a newly created App row
 	// and gates joining a memberless one (see ensureApp). Empty means no
 	// project scoping.
@@ -150,6 +153,16 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 	if err := checkHostBindMounts(fromRepo, false); err != nil {
 		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
 	}
+	if req.CheckBaseImage != nil {
+		for key, svc := range fromRepo {
+			if svc.Build.Type != spec.BuildImage {
+				continue
+			}
+			if err := req.CheckBaseImage(ctx, svc.Build.Image); err != nil {
+				return nil, fmt.Errorf("deploy: app %q: service %q: %w", req.AppName, key, err)
+			}
+		}
+	}
 	if req.SingleServiceName != "" && len(req.Services) != 1 {
 		return nil, fmt.Errorf("deploy: app %q: single_service_name requires exactly one service, got %d", req.AppName, len(req.Services))
 	}
@@ -203,8 +216,9 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 			ImageRepo:   req.ImageRepoBase + "-" + key,
 			Preview:     req.Preview,
 
-			PreviewParent: req.PreviewParent,
-			ProjectID:     p.appProjectID(ctx, req.AppName, req.ProjectID),
+			PreviewParent:  req.PreviewParent,
+			CheckBaseImage: req.CheckBaseImage,
+			ProjectID:      p.appProjectID(ctx, req.AppName, req.ProjectID),
 		}, svcProgress)
 		if deployErr != nil {
 			outcomes = append(outcomes, ServiceOutcome{ServiceKey: key, ServiceName: svcName, Err: deployErr})

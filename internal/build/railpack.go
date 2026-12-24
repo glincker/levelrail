@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -20,6 +21,7 @@ import (
 	"github.com/moby/buildkit/client/llb"
 	"github.com/moby/buildkit/session"
 	"github.com/moby/buildkit/session/secrets/secretsprovider"
+	"github.com/moby/buildkit/solver/pb"
 	specs "github.com/opencontainers/image-spec/specs-go/v1"
 	rpbuildkit "github.com/railwayapp/railpack/buildkit"
 	"github.com/railwayapp/railpack/buildkit/build_llb"
@@ -67,6 +69,8 @@ type RailpackRequest struct {
 	Provider string
 	// InstanceID is the control plane the image is labelled for. Set by the Router.
 	InstanceID string
+	// PullBase resolves every image of the plan at its registry instead of reusing a local copy.
+	PullBase bool
 
 	perAppCache bool
 }
@@ -195,6 +199,53 @@ func generateRailpackPlan(req RailpackRequest) (*core.BuildResult, error) {
 	return result, nil
 }
 
+// RailpackImages lists every image req's build plan reads. A railpack.json in the source can name any.
+func RailpackImages(req RailpackRequest) ([]string, error) {
+	result, err := generateRailpackPlan(req)
+	if err != nil {
+		return nil, err
+	}
+	return planImages(result.Plan), nil
+}
+
+func planImages(plan *rpplan.BuildPlan) []string {
+	var images []string
+	add := func(image string) {
+		if image != "" && !slices.Contains(images, image) {
+			images = append(images, image)
+		}
+	}
+	add(plan.Deploy.Base.Image)
+	for _, l := range plan.Deploy.Inputs {
+		add(l.Image)
+	}
+	for _, st := range plan.Steps {
+		for _, l := range st.Inputs {
+			add(l.Image)
+		}
+		for _, cmd := range st.Commands {
+			if c, ok := cmd.(rpplan.CopyCommand); ok {
+				add(c.Image)
+			}
+		}
+	}
+	return images
+}
+
+// pullSources makes BuildKit resolve every image of def at its registry.
+func pullSources(def *llb.Definition) (*llb.Definition, error) {
+	return rewriteOps(def, func(op *pb.Op) {
+		src := op.GetSource()
+		if src == nil || !strings.HasPrefix(src.Identifier, "docker-image://") {
+			return
+		}
+		if src.Attrs == nil {
+			src.Attrs = map[string]string{}
+		}
+		src.Attrs[pb.AttrImageResolveMode] = pb.AttrImageResolveModeForcePull
+	})
+}
+
 // railpackLogSummary renders a core.BuildResult's diagnostic logs into
 // one line for an error message, so a failed plan generation says why,
 // not just that it failed.
@@ -272,6 +323,11 @@ func newRailpackSolveOpt(ctx context.Context, plan *rpplan.BuildPlan, req Railpa
 
 	if def, err = req.Network.applyRailpack(def); err != nil {
 		return nil, nil, err
+	}
+	if req.PullBase {
+		if def, err = pullSources(def); err != nil {
+			return nil, nil, fmt.Errorf("build: railpack: refresh base images: %w", err)
+		}
 	}
 	if def, err = mirrorSources(ctx, def); err != nil {
 		return nil, nil, fmt.Errorf("build: railpack: apply image mirror: %w", err)

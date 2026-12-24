@@ -107,6 +107,8 @@ type BuildRequest struct {
 	Dockerfile string
 	Image      string
 	Tag        string
+	// PullRequest marks a build of pull request code, which may not build on images of this server.
+	PullRequest bool
 }
 
 // DeployRequest is one deploy of an existing service to an image.

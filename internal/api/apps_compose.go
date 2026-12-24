@@ -344,7 +344,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 
 	// After the foreign volume check, so teardown never records a volume this preview may not touch.
 	if opts.preview != nil {
-		if err := rt.refuseLocalImagesOfOthers(r.Context(), name, services); err != nil {
+		if err := rt.refuseLocalImagesOfOthers(r.Context(), name, services, nodePins); err != nil {
 			writeError(w, http.StatusForbidden, err.Error())
 			return composeDeployResponse{}, false
 		}

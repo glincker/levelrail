@@ -25,6 +25,8 @@ func (d *Driver) SolveRemote(ctx context.Context, req build.RemoteRequest, out i
 	return d.run(ctx, build.Request{
 		ContextDir: req.ContextDir, DockerfilePath: dockerfile, RootDir: req.ContextDir,
 		Tag: req.Tag, Target: req.Target, BuildArgs: req.BuildArgs, NoCache: req.NoCache,
-		Network: req.Network, Push: req.Push,
+		// The wire has no pull flag: a pulling build is sent as a fresh one.
+		PullBase: req.NoCache,
+		Network:  req.Network, Push: req.Push,
 	}, req.Platform, out, progress)
 }

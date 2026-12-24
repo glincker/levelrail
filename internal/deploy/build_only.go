@@ -20,6 +20,10 @@ type BuildOnlyRequest struct {
 	Dockerfile    string
 	Tag           string
 	Args          map[string]string
+	// CheckBaseImage vets every image the build reads, see Request.CheckBaseImage.
+	CheckBaseImage func(ctx context.Context, image string) error
+	// PullBase resolves base images at their registry. Always on with CheckBaseImage.
+	PullBase bool
 }
 
 // BuildOnly runs the same builder deploys use and returns the built tag,
@@ -31,6 +35,7 @@ func (p *Pipeline) BuildOnly(ctx context.Context, req BuildOnlyRequest, progress
 		return "", fmt.Errorf("deploy: build only: %w", err)
 	}
 	ctx = build.WithApp(ctx, req.App)
+	guard := Request{CheckBaseImage: req.CheckBaseImage, PullBase: req.PullBase}
 	var res *build.Result
 	switch req.Type {
 	case "", "dockerfile":
@@ -41,9 +46,12 @@ func (p *Pipeline) BuildOnly(ctx context.Context, req BuildOnlyRequest, progress
 				return "", fmt.Errorf("deploy: build only: dockerfile %q: %w", req.Dockerfile, err)
 			}
 		}
-		res, err = p.builder.Build(ctx, build.Request{ContextDir: root, DockerfilePath: dockerfile, RootDir: req.SourceDir, Tag: req.Tag, BuildArgs: req.Args}, progress)
+		if err := guard.checkDockerfile(ctx, dockerfilePathOrDefault(root, dockerfile), req.Args); err != nil {
+			return "", fmt.Errorf("deploy: build only: %w", err)
+		}
+		res, err = p.builder.Build(ctx, build.Request{ContextDir: root, DockerfilePath: dockerfile, RootDir: req.SourceDir, Tag: req.Tag, BuildArgs: req.Args, PullBase: guard.pullBase()}, progress)
 	case "railpack":
-		res, err = p.builder.BuildRailpack(ctx, build.RailpackRequest{SourceDir: root, Tag: req.Tag, CacheID: build.SanitizeCacheID(build.AppFromTag(req.Tag), req.Tag)}, progress)
+		res, err = p.buildRailpack(ctx, guard, build.RailpackRequest{SourceDir: root, Tag: req.Tag, CacheID: build.SanitizeCacheID(build.AppFromTag(req.Tag), req.Tag), PullBase: guard.pullBase()}, progress)
 		var unsupported *build.UnsupportedProviderError
 		if errors.As(err, &unsupported) {
 			return "", fmt.Errorf("deploy: build only: railpack detected unsupported provider %q", unsupported.Provider)

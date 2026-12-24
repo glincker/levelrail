@@ -193,8 +193,8 @@ type Request struct {
 	// Stored is the app Service was rebuilt from, so fields a spec cannot
 	// carry survive the save. Nil for a deploy of a user's own spec.
 	Stored *store.DesiredService
-	// CheckBaseImage, when set, vets every image the Dockerfile reads before BuildService builds
-	// it, for source this server does not trust. Bases then come from their registry, never a local copy.
+	// CheckBaseImage, when set, vets every image the build reads before it starts, for source
+	// this server does not trust. Bases then come from their registry, never a local copy.
 	CheckBaseImage func(ctx context.Context, image string) error
 	// Preview marks a pull request preview build, which may not use
 	// build.secrets unless APP_PREVIEW_BUILD_SECRETS is true.
@@ -402,6 +402,10 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 	dfPath := dockerfilePathOrDefault(buildRoot, dockerfilePath)
 	buildArgs := dockerfileBuildArgs(req.Service.Env, req.Service.Build.Args, dfPath, StaticBuildEnvPrefixes())
 	buildArgs = addNextDockerfileArgs(ctx, &req, buildRoot, dfPath, buildArgs, progress)
+	if err := req.checkDockerfile(ctx, dfPath, buildArgs); err != nil {
+		cacheDone()
+		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+	}
 	emitBuildEnvKeys(progress, "dockerfile", buildArgs, len(req.Service.Env))
 	buildReq := build.Request{
 		ContextDir:     buildRoot,
@@ -432,7 +436,7 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 		}
 		return p.finishDeploy(ctx, req, res)
 	}
-	buildReq.PullBase = req.PullBase
+	buildReq.PullBase = req.pullBase()
 	req.baseImages = baseimage.NewCollector()
 	res, err := p.builder.Build(ctx, buildReq, req.baseImages.Wrap(progress))
 	cacheDone()
@@ -487,13 +491,15 @@ func (p *Pipeline) deployRailpack(ctx context.Context, req Request, progress fun
 		req.nextDeploymentID = id
 	}
 	emitBuildEnvKeys(progress, "railpack", buildEnv, len(req.Service.Env))
-	res, err := p.builder.BuildRailpack(ctx, build.RailpackRequest{
+	railpackReq := build.RailpackRequest{
 		SourceDir: buildRoot,
 		Tag:       tag,
 		Env:       buildEnv,
 		CacheID:   railpackCacheID(ctx, req, tag),
 		Provider:  req.RailpackProvider,
-	}, progress)
+		PullBase:  req.pullBase(),
+	}
+	res, err := p.buildRailpack(ctx, req, railpackReq, progress)
 	if err != nil {
 		var unsupported *build.UnsupportedProviderError
 		if errors.As(err, &unsupported) {
@@ -503,6 +509,20 @@ func (p *Pipeline) deployRailpack(ctx context.Context, req Request, progress fun
 	}
 
 	return p.finishDeploy(ctx, req, res)
+}
+
+// buildRailpack vets the images an untrusted railpack.json names before the build reads them.
+func (p *Pipeline) buildRailpack(ctx context.Context, req Request, rr build.RailpackRequest, progress func(build.ProgressEvent)) (*build.Result, error) {
+	if req.CheckBaseImage != nil {
+		images, err := build.RailpackImages(rr)
+		if err != nil {
+			return nil, err
+		}
+		if err := req.checkImages(ctx, images); err != nil {
+			return nil, err
+		}
+	}
+	return p.builder.BuildRailpack(ctx, rr, progress)
 }
 
 // finishDeploy is deployDockerfile and deployRailpack's shared tail: save

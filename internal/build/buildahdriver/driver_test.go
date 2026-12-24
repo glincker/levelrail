@@ -179,6 +179,44 @@ func TestArgvHasNoSecretAndSecretsUseFiles(t *testing.T) {
 	}
 }
 
+func TestPullBaseUsesTheRegistry(t *testing.T) {
+	dir := install(t)
+	d := newDriver(t, buildahdriver.Config{DockerDaemon: true})
+	ctxDir := t.TempDir()
+	write := func(body string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(ctxDir, "Dockerfile"), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	runs := map[string]func() error{
+		"local": func() error {
+			_, err := d.Build(context.Background(), build.Request{ContextDir: ctxDir, Tag: okTag, PullBase: true}, nil)
+			return err
+		},
+		"remote": func() error {
+			_, err := d.SolveRemote(context.Background(), build.RemoteRequest{Kind: build.RemoteKindDockerfile, ContextDir: ctxDir, Tag: okTag, NoCache: true}, &bytes.Buffer{}, nil)
+			return err
+		},
+	}
+	for name, run := range runs {
+		if err := os.WriteFile(filepath.Join(dir, "argv.log"), nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		write("ARG B=localhost/other\nFROM $B\n")
+		if err := run(); err == nil || !strings.Contains(err.Error(), "localhost/other") {
+			t.Errorf("%s build on a localhost image = %v, want a refusal", name, err)
+		}
+		write("FROM alpine\n")
+		if err := run(); err != nil {
+			t.Fatal(err)
+		}
+		if argv := read(t, dir, "argv.log"); !strings.Contains(argv, "--pull=always") {
+			t.Errorf("%s argv lacks --pull=always: %s", name, argv)
+		}
+	}
+}
+
 func TestPushUsesAuthFileNotArgv(t *testing.T) {
 	dir := install(t)
 	d := newDriver(t, buildahdriver.Config{})

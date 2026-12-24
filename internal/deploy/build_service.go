@@ -33,16 +33,8 @@ func (p *Pipeline) BuildService(ctx context.Context, req Request, progress func(
 	if err := p.scanSecrets(ctx, req); err != nil {
 		return ImageResolution{}, err
 	}
-	if req.CheckBaseImage != nil {
-		images, err := build.ExternalImages(dockerfilePathOrDefault(root, dockerfile), req.Service.Build.Args)
-		if err != nil {
-			return fail(err)
-		}
-		for _, image := range images {
-			if err := req.CheckBaseImage(ctx, image); err != nil {
-				return fail(err)
-			}
-		}
+	if err := req.checkDockerfile(ctx, dockerfilePathOrDefault(root, dockerfile), req.Service.Build.Args); err != nil {
+		return fail(err)
 	}
 	ctx = build.WithApp(build.WithAttempt(ctx, req.AttemptID), req.ServiceName)
 	if r := req.Service.Runtime; r != nil {
@@ -61,8 +53,7 @@ func (p *Pipeline) BuildService(ctx context.Context, req Request, progress func(
 		res, err = p.builder.Build(ctx, build.Request{
 			ContextDir: root, DockerfilePath: dockerfile, RootDir: req.SourceDir, Tag: tag, BuildArgs: args,
 			S3Cache: cache, Attest: p.attest, NoCache: req.NoCache, Target: req.Target, CacheID: railpackCacheID(ctx, req, tag),
-			// A base image can carry ONBUILD triggers that name local images, which no check here sees.
-			PullBase: req.PullBase || req.CheckBaseImage != nil,
+			PullBase: req.pullBase(),
 		}, cacheProgress)
 		cacheDone()
 		if err != nil {
@@ -84,3 +75,28 @@ func (p *Pipeline) BuildService(ctx context.Context, req Request, progress func(
 	p.recordLocalBuild(ctx, req.ServiceName, res.Tag, out.Digest, res)
 	return out, nil
 }
+
+// checkDockerfile vets every image a Dockerfile this server does not trust reads. It is a no-op without CheckBaseImage.
+func (r Request) checkDockerfile(ctx context.Context, dockerfile string, args map[string]string) error {
+	if r.CheckBaseImage == nil {
+		return nil
+	}
+	images, err := build.ExternalImages(dockerfile, args)
+	if err != nil {
+		return err
+	}
+	return r.checkImages(ctx, images)
+}
+
+func (r Request) checkImages(ctx context.Context, images []string) error {
+	for _, image := range images {
+		if err := r.CheckBaseImage(ctx, image); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// pullBase forces the registry for untrusted source: a base image can carry ONBUILD triggers
+// that name local images, which no check here sees.
+func (r Request) pullBase() bool { return r.PullBase || r.CheckBaseImage != nil }

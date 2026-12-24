@@ -84,7 +84,7 @@ func pipelineInstanceID(ctx context.Context, db *store.DB, logger *slog.Logger) 
 // the API router and git webhook path, and runs both until ctx is done.
 func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *store.DB, secretsManager *secrets.Manager, client *docker.Client,
 	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) *pipeline.Engine {
-	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil), approvalSettings: apiRouter.RuntimeSettings()}
+	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil), approvalSettings: apiRouter.RuntimeSettings(), pullRequestImageCheck: apiRouter.PullRequestImageCheck()}
 	cfg := pipeline.Config{
 		Store:                db,
 		ProjectEnv:           db,
@@ -260,6 +260,8 @@ type pipelineActions struct {
 	settings *runtimesettings.Service // nil serves env then default
 	// approvalSettings is the API router's service, so a changed approval list applies at once.
 	approvalSettings *runtimesettings.Service
+	// pullRequestImageCheck vets the base images of pull request builds. Nil refuses those builds.
+	pullRequestImageCheck func(ctx context.Context, image string) error
 }
 
 func (a *pipelineActions) RepoInfo(ctx context.Context, app string) (string, string, error) {
@@ -289,6 +291,12 @@ func (a *pipelineActions) Build(ctx context.Context, req pipeline.BuildRequest, 
 	if a.builder == nil {
 		return "", errors.New("the builder is not configured on this control plane")
 	}
+	var check func(context.Context, string) error
+	if req.PullRequest {
+		if check = a.pullRequestImageCheck; check == nil {
+			return "", errors.New("pull request builds need the base image check, which is not configured")
+		}
+	}
 	url, token, err := a.RepoInfo(ctx, req.App)
 	if err != nil {
 		return "", fmt.Errorf("build needs a connected repository: %w", err)
@@ -305,6 +313,7 @@ func (a *pipelineActions) Build(ctx context.Context, req pipeline.BuildRequest, 
 	defer cleanup()
 	tag, err := a.builder.BuildOnly(ctx, deploy.BuildOnlyRequest{
 		App: req.App, Type: req.Type, SourceDir: dir, BaseDirectory: req.Context, Dockerfile: req.Dockerfile, Tag: req.Image + ":" + req.Tag,
+		CheckBaseImage: check, PullBase: req.PullRequest,
 	}, func(ev build.ProgressEvent) {
 		if ev.Log != "" {
 			log(strings.TrimRight(ev.Log, "\n"))
