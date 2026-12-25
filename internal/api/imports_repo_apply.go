@@ -295,7 +295,7 @@ func (rt *Router) applyImportQuota(ctx context.Context, pkgs []importApplyPackag
 		}
 		project := pkgs[i].ProjectID
 		planned[project]++
-		release, denial, err := rt.admitQuota(ctx, project, store.ResourceOwner{}, quota.Amounts{Apps: int64(planned[project])})
+		release, denial, err := rt.admitQuota(ctx, project, quota.Amounts{Apps: int64(planned[project])})
 		release()
 		if err != nil {
 			rt.logger.Error("api: import apply: quota check failed", slog.String("error", err.Error()))

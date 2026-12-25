@@ -243,7 +243,7 @@ func (rt *Router) admitPreviewEvent(ctx context.Context, appName string, gs stor
 		return nil, true, http.StatusOK, "ignored: approval is no longer current for this pull request\n"
 	}
 	if base.IsFork && !approved && !settings.AllowForkPreviews {
-		held, status, message := rt.holdForkPreview(ctx, gs, existing, base)
+		held, status, message := rt.holdForkPreview(ctx, existing, base)
 		if held != nil {
 			*posts = append(*posts, func() {
 				rt.upsertPreviewComment(ctx, gs, held, previewCommentAwaitingApproval, forkHoldDetail)
@@ -312,7 +312,7 @@ const forkHoldDetail = "This pull request comes from a fork, so no preview was d
 // holdForkPreview records a fork pull request as awaiting approval instead
 // of deploying it, and removes anything an earlier approval had deployed. While any of that is
 // left the row stays removing, so the sweep still finds it.
-func (rt *Router) holdForkPreview(ctx context.Context, gs store.GitSource, existing *store.PreviewEnvironment, base store.PreviewEnvironment) (*store.PreviewEnvironment, int, string) {
+func (rt *Router) holdForkPreview(ctx context.Context, existing *store.PreviewEnvironment, base store.PreviewEnvironment) (*store.PreviewEnvironment, int, string) {
 	base.Status = store.PreviewStatusAwaitingApproval
 	base.StatusReason = "Fork pull request from " + base.HeadRepo + " needs operator approval before it can deploy."
 	if base.HeadRepo == "" {

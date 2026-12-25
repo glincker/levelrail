@@ -144,7 +144,7 @@ type nameHold struct {
 	pass    func() reconcile.Result
 }
 
-func newNameHold(t *testing.T, drain time.Duration, opts ...Option) *nameHold {
+func newNameHold(t *testing.T) *nameHold {
 	t.Helper()
 	srv := alwaysHealthy()
 	t.Cleanup(srv.Close)
@@ -171,8 +171,8 @@ func newNameHold(t *testing.T, drain time.Duration, opts ...Option) *nameHold {
 	tracker := NewDrainTracker()
 	tracker.moved("web", h.v1)
 	h.pass = func() reconcile.Result {
-		o := append(gateOptions(&fakeGateRecorder{}, 1, 0, drain), WithDrainTracker(tracker), WithPreviousReleaseHold(5*time.Minute))
-		c := New("web", st, h.via, append(o, opts...)...)
+		o := append(gateOptions(&fakeGateRecorder{}, 1, 0, 0), WithDrainTracker(tracker), WithPreviousReleaseHold(5*time.Minute))
+		c := New("web", st, h.via, o...)
 		c.now = func() time.Time { return h.clock }
 		res, _ := c.Reconcile(context.Background())
 		return res
@@ -184,7 +184,7 @@ func (h *nameHold) withheld() bool { return slices.Contains(h.rt.aliases[h.id1],
 
 // With no drain, the old port must stay put until ingress has left it.
 func TestWithholdNames_WaitsForIngressAfterCutoverWithoutDrain(t *testing.T) {
-	h := newNameHold(t, 0)
+	h := newNameHold(t)
 	if res := h.pass(); h.rt.reconnects != 0 || res.RequeueAfter == 0 {
 		t.Fatalf("cutover pass: reconnects = %d, RequeueAfter = %v, want 0 and a prompt requeue", h.rt.reconnects, res.RequeueAfter)
 	}
@@ -203,7 +203,7 @@ func TestHeldRelease_AnswersToItsNameWhileCurrentIsDown(t *testing.T) {
 		heldRunning bool
 	}{{"held release running", true}, {"held release revived", false}} {
 		t.Run(tc.name, func(t *testing.T) {
-			h := newNameHold(t, 0)
+			h := newNameHold(t)
 			h.pass()
 			h.clock = h.clock.Add(2 * time.Second)
 			if h.pass(); !h.withheld() {
@@ -395,7 +395,7 @@ func readyReason(res reconcile.Result) string {
 }
 
 func TestRemoteNames_FailedReadOnlyBlocksARollback(t *testing.T) {
-	h := newNameHold(t, 0)
+	h := newNameHold(t)
 	node := &nodeRuntime{fakeRuntime: h.rt.fakeRuntime, host: h.rt}
 	h.via = node
 	h.pass()
@@ -436,7 +436,7 @@ func TestRollbackOnAgentWithoutAliases_RecreatesAWithheldTarget(t *testing.T) {
 		{"agent cannot inspect", false, docker.ErrDetailUnsupported, true, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			h := newNameHold(t, 0)
+			h := newNameHold(t)
 			for _, name := range []string{h.v1, h.v2} {
 				h.rt.containers[name].Labels = map[string]string{appspec.InstanceLabelKey: "cp-1"}
 			}

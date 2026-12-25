@@ -413,7 +413,7 @@ func TestPreviewCleanup_FailedFirstDeployIsRemoved(t *testing.T) {
 	if !looksLikePreviewService(*svc) || svc.AppID != "web-pr-1" {
 		t.Fatalf("service app = %q, environment = %q, want it linked and tagged", svc.AppID, svc.EnvironmentID)
 	}
-	if rec := rt.teardownAndRecord(t, "web", 1); rec.Code != http.StatusOK {
+	if rec := rt.teardownAndRecord(t, 1); rec.Code != http.StatusOK {
 		t.Fatalf("teardown: status = %d, %s", rec.Code, rec.Body.String())
 	}
 	if _, err := db.GetDesiredService(ctx, "web-pr-1"); !errors.Is(err, store.ErrServiceNotFound) {
@@ -425,7 +425,7 @@ func TestPreviewCleanup_ServiceWithoutAppRowIsReportedAsLeft(t *testing.T) {
 	rt, db, _, _ := setUpPreviewApp(t)
 	seedApp(t, db, "web-pr-1")
 	seedPreviewRow(t, db, "p1", "web", 1, store.PreviewStatusFailed, time.Now())
-	if rec := rt.teardownAndRecord(t, "web", 1); rec.Code != http.StatusMultiStatus || !strings.Contains(rec.Body.String(), "web-pr-1") {
+	if rec := rt.teardownAndRecord(t, 1); rec.Code != http.StatusMultiStatus || !strings.Contains(rec.Body.String(), "web-pr-1") {
 		t.Fatalf("teardown: status = %d, %s, want 207 naming the service", rec.Code, rec.Body.String())
 	}
 	if got := previewPRs(t, rt)[1]; got != store.PreviewStatusRemoving {
@@ -449,7 +449,7 @@ func TestPreviewCleanup_OlderStaticSiteWithoutAppRowIsReportedAsLeft(t *testing.
 		t.Fatal(err)
 	}
 	seedPreviewRow(t, db, "p1", "web", 1, store.PreviewStatusActive, time.Now().Add(time.Hour))
-	if rec := rt.teardownAndRecord(t, "web", 1); rec.Code != http.StatusMultiStatus || !strings.Contains(rec.Body.String(), "web-pr-1") {
+	if rec := rt.teardownAndRecord(t, 1); rec.Code != http.StatusMultiStatus || !strings.Contains(rec.Body.String(), "web-pr-1") {
 		t.Errorf("teardown: status = %d, %s, want 207 naming the site", rec.Code, rec.Body.String())
 	}
 	if _, err := db.GetStaticSite(ctx, "web-pr-1"); err != nil {
@@ -490,10 +490,10 @@ func TestPreviewCleanup_OlderAppIsKeptEvenWhenTagged(t *testing.T) {
 	if rec := openPR(t, rt, secret, 1); rec.Code != http.StatusConflict {
 		t.Errorf("push over an older app: status = %d, want 409", rec.Code)
 	}
-	if held, _, msg := rt.holdForkPreview(ctx, store.GitSource{}, row, *row); held != nil {
+	if held, _, msg := rt.holdForkPreview(ctx, row, *row); held != nil {
 		t.Errorf("fork hold = %+v (%s), want the row kept as removing", held, msg)
 	}
-	if rec := rt.teardownAndRecord(t, "web", 1); rec.Code != http.StatusMultiStatus {
+	if rec := rt.teardownAndRecord(t, 1); rec.Code != http.StatusMultiStatus {
 		t.Errorf("teardown: status = %d, want 207", rec.Code)
 	}
 	if _, err := db.GetDesiredService(ctx, "web-pr-1"); err != nil {
@@ -511,7 +511,7 @@ func TestPreviewCleanup_OlderAppWithoutServicesIsKept(t *testing.T) {
 		t.Fatal(err)
 	}
 	seedPreviewRow(t, db, "p1", "web", 1, store.PreviewStatusActive, time.Now())
-	if rec := rt.teardownAndRecord(t, "web", 1); rec.Code != http.StatusOK {
+	if rec := rt.teardownAndRecord(t, 1); rec.Code != http.StatusOK {
 		t.Fatalf("teardown: status = %d, %s", rec.Code, rec.Body.String())
 	}
 	if _, err := db.GetAppByName(ctx, "web-pr-1"); err != nil {
@@ -554,7 +554,7 @@ func TestPreviewCleanup_RemovingIsSavedBeforeTheFirstDelete(t *testing.T) {
 	openPR(t, rt, secret, 1)
 	seen := ""
 	rt.apps = deleteSpyStore{AppStore: rt.apps, onDelete: func() { seen = previewPRs(t, rt)[1] }}
-	if rec := rt.teardownAndRecord(t, "web", 1); rec.Code != http.StatusOK {
+	if rec := rt.teardownAndRecord(t, 1); rec.Code != http.StatusOK {
 		t.Fatalf("teardown: status = %d, %s", rec.Code, rec.Body.String())
 	}
 	if seen != store.PreviewStatusRemoving {

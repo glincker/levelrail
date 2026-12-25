@@ -23,8 +23,8 @@ func TestRunnerContinuesAfterTheServerComesBack(t *testing.T) {
 				t.Fatal(err)
 			}
 			got := fx.final(t)
-			if got.State != store.DBUpgradeStateSucceeded || fx.store.version("main") != fakeTarget {
-				t.Fatalf("state %q on %s (reason %q), want succeeded on %s", got.State, fx.store.version("main"), got.Reason, fakeTarget)
+			if got.State != store.DBUpgradeStateSucceeded || fx.store.version() != fakeTarget {
+				t.Fatalf("state %q on %s (reason %q), want succeeded on %s", got.State, fx.store.version(), got.Reason, fakeTarget)
 			}
 			if fx.rt.called(step) < 2 {
 				t.Errorf("%s was not repeated after the outage", step)
@@ -54,8 +54,8 @@ func TestRunnerFinishesARevertCutOffByAnOutage(t *testing.T) {
 				t.Fatal(err)
 			}
 			got := fx.final(t)
-			if got.State != store.DBUpgradeStateReverted || got.RevertPath != path || fx.store.version("main") != fakeFrom {
-				t.Fatalf("state %q path %q on %s (reason %q)", got.State, got.RevertPath, fx.store.version("main"), got.Reason)
+			if got.State != store.DBUpgradeStateReverted || got.RevertPath != path || fx.store.version() != fakeFrom {
+				t.Fatalf("state %q path %q on %s (reason %q)", got.State, got.RevertPath, fx.store.version(), got.Reason)
 			}
 		})
 	}
@@ -80,8 +80,8 @@ func TestRunnerGivesUpOnALostServerWithoutRemovingData(t *testing.T) {
 				t.Fatal(err)
 			}
 			got := fx.final(t)
-			if got.State != tt.wantState || fx.store.version("main") != tt.wantVersion || !strings.Contains(got.Reason, tt.wantReason) {
-				t.Fatalf("state %q on %s, reason %q", got.State, fx.store.version("main"), got.Reason)
+			if got.State != tt.wantState || fx.store.version() != tt.wantVersion || !strings.Contains(got.Reason, tt.wantReason) {
+				t.Fatalf("state %q on %s, reason %q", got.State, fx.store.version(), got.Reason)
 			}
 			if fx.rt.suspended {
 				t.Error("the database was left stopped")
@@ -102,8 +102,8 @@ func TestRunnerStartsTheOldVersionAfterALongOutageInTheSnapshot(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := fx.final(t)
-	if got.State != store.DBUpgradeStateFailed || fx.store.version("main") != fakeFrom || fx.rt.suspended {
-		t.Fatalf("state %q on %s, stopped %v (reason %q)", got.State, fx.store.version("main"), fx.rt.suspended, got.Reason)
+	if got.State != store.DBUpgradeStateFailed || fx.store.version() != fakeFrom || fx.rt.suspended {
+		t.Fatalf("state %q on %s, stopped %v (reason %q)", got.State, fx.store.version(), fx.rt.suspended, got.Reason)
 	}
 }
 

@@ -138,7 +138,7 @@ func (rt *Router) scalePreviewWorkers(ctx context.Context, preview *store.Previe
 		if project == "" {
 			project = rt.ownerProjectOfApp(ctx, appName)
 		}
-		release, denial, err := rt.admitQuota(ctx, project, store.ResourceOwner{}, delta)
+		release, denial, err := rt.admitQuota(ctx, project, delta)
 		if err != nil {
 			return nil, errors.New("the quota could not be checked")
 		}

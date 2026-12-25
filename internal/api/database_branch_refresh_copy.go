@@ -424,7 +424,7 @@ func (rt *Router) insertRefreshDatabase(ctx context.Context, p refreshPlan, name
 		return errors.Join(errors.New("name of the refresh copy is not free"), err)
 	}
 	reserve := serviceReservation(p.branch.Resources, 1)
-	release, denial, err := rt.admitQuota(ctx, p.branch.ProjectID, store.ResourceOwner{}, quota.Amounts{Databases: 1, MemoryBytes: reserve.MemoryBytes, NanoCPUs: reserve.NanoCPUs})
+	release, denial, err := rt.admitQuota(ctx, p.branch.ProjectID, quota.Amounts{Databases: 1, MemoryBytes: reserve.MemoryBytes, NanoCPUs: reserve.NanoCPUs})
 	if err != nil {
 		return fmt.Errorf("check quota: %w", err)
 	}

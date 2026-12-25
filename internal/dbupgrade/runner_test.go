@@ -138,7 +138,7 @@ func TestRunnerStateMachine(t *testing.T) {
 			if got.State != tt.wantState || got.RevertPath != tt.wantPath {
 				t.Fatalf("state %q path %q (reason %q), want %q %q", got.State, got.RevertPath, got.Reason, tt.wantState, tt.wantPath)
 			}
-			if v := fx.store.version("main"); v != tt.wantVersion {
+			if v := fx.store.version(); v != tt.wantVersion {
 				t.Errorf("database version = %q, want %q", v, tt.wantVersion)
 			}
 			if !strings.Contains(got.Reason, tt.wantReason) {
@@ -183,7 +183,7 @@ func TestRunnerResumesAfterRestartAtEveryStep(t *testing.T) {
 			if got.State != store.DBUpgradeStateSucceeded {
 				t.Fatalf("after restart at %s: state %q reason %q", step, got.State, got.Reason)
 			}
-			if v := fx.store.version("main"); v != fakeTarget {
+			if v := fx.store.version(); v != fakeTarget {
 				t.Errorf("version = %q, want %q", v, fakeTarget)
 			}
 		})

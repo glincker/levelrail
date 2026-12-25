@@ -130,7 +130,7 @@ func TestTeardownPreviewApp_PartialFailure(t *testing.T) {
 	// Retrying with the failure lifted (the manual teardown action's own
 	// real-world use case) must finish the job.
 	rt.apps = db
-	rec = rt.teardownAndRecord(t, "web", 42)
+	rec = rt.teardownAndRecord(t, 42)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("retry teardown: status = %d, body = %s", rec.Code, rec.Body.String())
 	}
@@ -144,11 +144,11 @@ func TestTeardownPreviewApp_PartialFailure(t *testing.T) {
 // state the caller already set up: the webhook path already exercises
 // closed-event teardown, so this helper covers the HTTP-handler path
 // specifically.
-func (rt *Router) teardownAndRecord(t *testing.T, appName string, prNumber int) *httptest.ResponseRecorder {
+func (rt *Router) teardownAndRecord(t *testing.T, prNumber int) *httptest.ResponseRecorder {
 	t.Helper()
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodPost, fmt.Sprintf("/api/v1/apps/%s/previews/%d/teardown", appName, prNumber), nil)
-	req.SetPathValue("name", appName)
+	req := httptest.NewRequest(http.MethodPost, fmt.Sprintf("/api/v1/apps/web/previews/%d/teardown", prNumber), nil)
+	req.SetPathValue("name", "web")
 	req.SetPathValue("number", fmt.Sprintf("%d", prNumber))
 	rt.handleTeardownPreviewEnvironment(rec, req)
 	return rec
@@ -309,7 +309,7 @@ func TestHandleTeardownPreviewEnvironment_ResponseIsPlainText(t *testing.T) {
 		t.Fatalf("opened: status = %d, body = %s", rec.Code, rec.Body.String())
 	}
 
-	rec := rt.teardownAndRecord(t, "web", 42)
+	rec := rt.teardownAndRecord(t, 42)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("teardown: status = %d, body = %s", rec.Code, rec.Body.String())
 	}

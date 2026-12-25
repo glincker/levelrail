@@ -288,7 +288,7 @@ func (rt *Router) AdmitProcessQuota(ctx context.Context, desired store.DesiredSe
 	if err != nil || delta.Unlimited() {
 		return noop, err
 	}
-	release, denial, err := rt.admitQuota(ctx, project, store.ResourceOwner{}, delta)
+	release, denial, err := rt.admitQuota(ctx, project, delta)
 	if err != nil {
 		return nil, fmt.Errorf("check worker quota: %w", err)
 	}

@@ -302,7 +302,11 @@ func locateUploadCompose(dir, want string) (root, rel string, err error) {
 	}
 	find := func(base string) string {
 		for _, n := range names {
-			if st, err := os.Lstat(filepath.Join(base, filepath.FromSlash(n))); err == nil && st.Mode().IsRegular() {
+			p := filepath.FromSlash(n)
+			if !filepath.IsLocal(p) {
+				continue
+			}
+			if st, err := os.Lstat(filepath.Join(base, p)); err == nil && st.Mode().IsRegular() { //nolint:gosec // p is IsLocal and the upload tree holds no links
 				return n
 			}
 		}

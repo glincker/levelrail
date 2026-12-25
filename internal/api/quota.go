@@ -215,8 +215,8 @@ func (rt *Router) quotaDenialFor(ctx context.Context, db quotaStore, projectID, 
 // admitQuota is the atomic check for one create or change. On success the
 // returned release must be called after the change is saved, so concurrent
 // creates cannot both pass the same remaining headroom.
-func (rt *Router) admitQuota(ctx context.Context, projectID string, from store.ResourceOwner, delta quota.Amounts) (release func(), denial *quotaDenial, err error) {
-	return rt.admitQuotaEnv(ctx, projectID, "", from, delta)
+func (rt *Router) admitQuota(ctx context.Context, projectID string, delta quota.Amounts) (release func(), denial *quotaDenial, err error) {
+	return rt.admitQuotaEnv(ctx, projectID, "", store.ResourceOwner{}, delta)
 }
 
 // admitQuotaEnv is admitQuota that also checks the environment's own ceiling.

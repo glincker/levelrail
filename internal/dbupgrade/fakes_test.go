@@ -54,10 +54,10 @@ func (s *fakeStore) setVersion(name, v string) {
 	s.dbs[name] = d
 }
 
-func (s *fakeStore) version(name string) string {
+func (s *fakeStore) version() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.dbs[name].Version
+	return s.dbs["main"].Version
 }
 
 func (s *fakeStore) CreateDBUpgradeRun(ctx context.Context, r store.DBUpgradeRun) error {
