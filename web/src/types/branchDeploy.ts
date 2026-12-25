@@ -5,6 +5,9 @@ export type BranchDeployMode = 'off' | 'all' | 'patterns'
 
 export type BranchDatabaseStrategy = 'none' | 'fresh' | 'seed'
 
+// '' builds an uploaded folder the way the app itself is built.
+export type FolderPreviewBuild = '' | 'dockerfile' | 'railpack' | 'static'
+
 export type BranchDeployStatus = 'deploying' | 'active' | 'failed'
 
 export interface BranchDeploySettings {

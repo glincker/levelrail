@@ -45,6 +45,8 @@ func runBackups(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runBackupsListAll(prog, args[1:], stdout, stderr, lookupEnv)
 	case "trigger":
 		return runBackupsTrigger(prog, args[1:], stdout, stderr, lookupEnv)
+	case "cancel":
+		return runBackupsCancel(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delete":
 		return runBackupsDelete(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pin":
@@ -108,6 +110,7 @@ func backupsUsage(prog string) string {
   %[1]s backups volumes list|policy|restore <app> <volume> [flags]         app volume backups, retention and hooks, restore to a new volume or node
   %[1]s backups list-all [flags]                                           list backup history across every database and app volume
   %[1]s backups trigger <database> --target ID [flags]                 trigger a manual backup
+  %[1]s backups cancel <run-id> [flags]                                stop a running backup, restore or drill
   %[1]s backups delete <database> <backup-id> [flags]                  delete one archived backup on demand (destructive)
   %[1]s backups pin|unpin <database> <backup-id> [flags]              keep a backup forever, or release the pin
   %[1]s backups download <database> <backup-id> [flags]                stream a succeeded backup's own object to stdout

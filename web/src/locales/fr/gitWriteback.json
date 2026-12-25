@@ -56,7 +56,11 @@
     "docs": "Lire le guide",
     "deployKey": "Une deploy key avec accès en écriture fonctionne aussi à la place de l'App.",
     "connectionTitle": "Le compte connecté ne peut pas écrire",
-    "connections": "Ouvrir les connexions Git"
+    "connections": "Ouvrir les connexions Git",
+    "scopes": {
+      "bitbucket": "Le jeton doit avoir un accès en écriture aux dépôts et aux pull requests.",
+      "azureDevops": "Le jeton doit avoir la portée Code (read and write)."
+    }
   },
   "refused": {
     "title": "Commit refusé",

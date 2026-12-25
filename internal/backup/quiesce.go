@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -77,8 +78,25 @@ type ContainerQuiescer struct {
 	Budgets HookBudgets
 	// KillGrace is the wait past the limit for the in-container kill to land.
 	KillGrace time.Duration
-	Logger    *slog.Logger
+	// Owed keeps a post-hook on record until it ran; nil skips the record.
+	Owed   PostHookLedger
+	Logger *slog.Logger
 }
+
+// PostHookLedger remembers post-hooks that still have to run, across restarts.
+type PostHookLedger interface {
+	OwePostHook(ctx context.Context, h store.OwedPostHook) error
+	ClaimOwedPostHook(ctx context.Context, h store.OwedPostHook) (bool, error)
+	ClearOwedPostHook(ctx context.Context, h store.OwedPostHook) error
+	ListOwedPostHooks(ctx context.Context) ([]store.OwedPostHook, error)
+}
+
+const (
+	// owedPostHookInterval is how often owed post-hooks are tried.
+	owedPostHookInterval = 15 * time.Second
+	// maxOwedPostHookAttempts gives a slow starting app a few minutes before a failing hook is dropped.
+	maxOwedPostHookAttempts = 20
+)
 
 // HookBudgetsFromEnv fills the hook budgets from the environment.
 func (q *ContainerQuiescer) HookBudgetsFromEnv(lookup func(string) (string, bool)) {
@@ -146,49 +164,202 @@ func (q *ContainerQuiescer) clampTimeout(t time.Duration) time.Duration {
 
 // Begin implements Quiescer. A failed or timed out pre-hook aborts the backup:
 // the post-hook runs first, so a pre-hook that froze writes never leaves the
-// app frozen, and the error wraps ErrPreHookFailed.
+// app frozen, and the error wraps ErrPreHookFailed. A cancel never cuts a hook
+// or pause short: each has its own time limit, and what was done is undone.
 func (q *ContainerQuiescer) Begin(ctx context.Context, serviceName string, p store.VolumeBackupPolicy) (func(context.Context) error, error) {
 	rt, id, err := q.Resolve(ctx, serviceName)
 	if err != nil {
 		return nil, fmt.Errorf("find running container of %q: %w", serviceName, err)
 	}
+	owed := store.OwedPostHook{ServiceName: serviceName, VolumeName: p.VolumeName, PostHook: p.PostHook}
+	if q.Owed != nil && p.PostHook != "" {
+		if err := q.Owed.OwePostHook(ctx, owed); err != nil {
+			return nil, fmt.Errorf("record the post-backup hook: %w", err)
+		}
+	}
 	var pauser containerPauser
+	var release func()
 	end := func(ctx context.Context) error {
 		var errs []error
 		if pauser != nil {
-			if err := pauser.UnpauseContainer(ctx, id); err != nil {
+			if err := thaw(ctx, rt, pauser, id); err != nil {
 				errs = append(errs, err)
 			}
+			release()
 		}
 		if p.PostHook != "" {
-			if err := q.runHook(ctx, rt, id, serviceName, "post", p.PostHook); err != nil {
+			if err := q.runPostHook(ctx, rt, id, owed); err != nil {
 				errs = append(errs, fmt.Errorf("post-backup hook failed: %w", err))
 			}
 		}
 		return errors.Join(errs...)
 	}
+	undo := func() error {
+		if err := end(context.WithoutCancel(ctx)); err != nil {
+			return &recoveryError{err}
+		}
+		return nil
+	}
 	if p.PreHook != "" {
-		if err := q.runHook(ctx, rt, id, serviceName, "pre", p.PreHook); err != nil {
+		if err := q.runHook(context.WithoutCancel(ctx), rt, id, serviceName, "pre", p.PreHook); err != nil {
 			preErr := fmt.Errorf("%w: %w", ErrPreHookFailed, err)
-			if eerr := end(context.WithoutCancel(ctx)); eerr != nil {
+			if eerr := undo(); eerr != nil {
 				preErr = errors.Join(preErr, eerr)
 			}
 			return nil, preErr
+		}
+		if err := ctx.Err(); err != nil {
+			return nil, errors.Join(err, undo())
 		}
 	}
 	if p.Quiesce == store.VolumeQuiescePause {
 		pp, ok := rt.(containerPauser)
 		if !ok {
-			_ = end(context.WithoutCancel(ctx))
-			return nil, errors.New("pausing the app is not supported on this node")
+			return nil, errors.Join(errors.New("pausing the app is not supported on this node"), undo())
 		}
-		if err := pp.PauseContainer(ctx, id); err != nil {
-			_ = end(context.WithoutCancel(ctx))
-			return nil, err
+		pctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), q.hookTimeout())
+		defer cancel()
+		// Held before the pause, so the reconciler never sees a paused app without a reason.
+		release = docker.HoldPause(id)
+		if err := pp.PauseContainer(pctx, id); err != nil {
+			defer release()
+			// Docker may have paused the app before the call failed.
+			tctx, stop := context.WithTimeout(context.WithoutCancel(ctx), q.hookTimeout())
+			defer stop()
+			if terr := thaw(tctx, rt, pp, id); terr != nil {
+				err = errors.Join(err, &recoveryError{fmt.Errorf("the app may still be paused: %w", terr)})
+			}
+			return nil, errors.Join(err, undo())
 		}
 		pauser = pp
+		if err := ctx.Err(); err != nil {
+			return nil, errors.Join(err, undo())
+		}
 	}
 	return end, nil
+}
+
+// thaw unpauses a container, retrying until it works or the container is seen running.
+// Unpausing a running container is an error too, so the error alone does not tell.
+func thaw(ctx context.Context, rt docker.Runtime, p containerPauser, id string) error {
+	return finishHistoryWithRetry(ctx, func() error {
+		err := p.UnpauseContainer(ctx, id)
+		if err == nil {
+			return nil
+		}
+		running, lerr := containerRunning(ctx, rt, id)
+		if lerr != nil {
+			return errors.Join(err, lerr)
+		}
+		if running {
+			return nil
+		}
+		return err
+	})
+}
+
+func containerRunning(ctx context.Context, rt docker.Runtime, id string) (bool, error) {
+	all, err := rt.ListByPrefix(ctx, "")
+	if err != nil {
+		return false, err
+	}
+	return slices.ContainsFunc(all, func(s docker.ContainerState) bool { return s.ID == id && s.Running && !s.Paused }), nil
+}
+
+// runPostHook runs a post-hook in the container the backup began with, or in the app's current
+// one when a deploy or restart replaced it. The hook stays owed when neither is there to run it.
+func (q *ContainerQuiescer) runPostHook(ctx context.Context, rt docker.Runtime, id string, h store.OwedPostHook) error {
+	if running, err := containerRunning(ctx, rt, id); err == nil && !running {
+		if err := finishHistoryWithRetry(ctx, func() (rerr error) {
+			rt, id, rerr = q.Resolve(ctx, h.ServiceName)
+			return rerr
+		}); err != nil {
+			return fmt.Errorf("find running container of %q: %w", h.ServiceName, err)
+		}
+	}
+	err := q.runHook(ctx, rt, id, h.ServiceName, "post", h.PostHook)
+	if err != nil {
+		if running, lerr := containerRunning(ctx, rt, id); lerr != nil || !running {
+			return err
+		}
+	}
+	q.clearOwed(ctx, h)
+	return err
+}
+
+// clearOwed only logs a failure: the hook ran, and running it once more is harmless.
+func (q *ContainerQuiescer) clearOwed(ctx context.Context, h store.OwedPostHook) {
+	if q.Owed == nil {
+		return
+	}
+	if err := q.Owed.ClearOwedPostHook(ctx, h); err != nil && q.Logger != nil {
+		q.Logger.Error("backup: clear owed post-backup hook failed", slog.String("service", h.ServiceName), slog.String("error", err.Error()))
+	}
+}
+
+// RunOwedPostHooks delivers post-hooks left by a restart, a replaced container or a restore until ctx ends.
+func (r *Runner) RunOwedPostHooks(ctx context.Context) {
+	for {
+		r.deliverOwedPostHooks(ctx)
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(owedPostHookInterval):
+		}
+	}
+}
+
+func (r *Runner) deliverOwedPostHooks(ctx context.Context) {
+	if r.Volume == nil {
+		return
+	}
+	q, ok := r.Volume.Quiesce.(*ContainerQuiescer)
+	if !ok || q.Owed == nil {
+		return
+	}
+	hooks, err := q.Owed.ListOwedPostHooks(ctx)
+	if err != nil {
+		if q.Logger != nil && ctx.Err() == nil {
+			q.Logger.Warn("backup: list owed post-backup hooks failed", slog.String("error", err.Error()))
+		}
+		return
+	}
+	for _, h := range hooks {
+		// A running backup of the volume still needs the app quiet and runs its own post-hook.
+		// The short lock makes a backup that starts now wait instead of failing.
+		release, ok := r.locks().acquire(h.ServiceName, h.VolumeName, true)
+		if !ok {
+			continue
+		}
+		q.deliverOwed(ctx, h)
+		release()
+	}
+}
+
+func (q *ContainerQuiescer) deliverOwed(ctx context.Context, h store.OwedPostHook) {
+	rt, id, err := q.Resolve(ctx, h.ServiceName)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		q.clearOwed(ctx, h)
+		return
+	}
+	if err != nil {
+		return // The app is not running: the hook waits for it.
+	}
+	if owed, err := q.Owed.ClaimOwedPostHook(ctx, h); err != nil || !owed {
+		return
+	}
+	err = q.runHook(ctx, rt, id, h.ServiceName, "post", h.PostHook)
+	if err == nil {
+		q.clearOwed(ctx, h)
+		return
+	}
+	if h.Attempts+1 < maxOwedPostHookAttempts || ctx.Err() != nil {
+		return
+	}
+	if q.Logger != nil {
+		q.Logger.Error("backup: owed post-backup hook keeps failing, giving up", slog.String("service", h.ServiceName), slog.String("volume", h.VolumeName), slog.String("error", err.Error()))
+	}
+	q.clearOwed(ctx, h)
 }
 
 // runHook errors never carry the command, and their text never carries the

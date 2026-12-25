@@ -159,8 +159,14 @@ type Config struct {
 	CacheVolumeLimit func(ctx context.Context) int64
 	// RestrictedPidsLimit caps processes in isolated jobs; nil uses the default.
 	RestrictedPidsLimit func(ctx context.Context) int64
-	// Services runs job service containers on the local daemon; nil refuses jobs that declare services.
+	// Services runs job service containers on the local daemon; nil refuses them there.
 	Services ServiceRuntime
+	// NodeServices returns the service runtime of another connected server; nil keeps services on the control plane.
+	NodeServices func(nodeID string) (ServiceRuntime, error)
+	// ServiceNodes lists the connected servers swept for services left behind.
+	ServiceNodes func(ctx context.Context) []string
+	// ServiceReapTimeout, when set, reads the longest one server's sweep may take live.
+	ServiceReapTimeout func(ctx context.Context) time.Duration
 	// ServiceHealthTimeout, when set, reads the longest wait for one service live.
 	ServiceHealthTimeout func(ctx context.Context) time.Duration
 	// MaxParallel, when set, reads the most shards one job may declare; nil uses DefaultMaxParallel.

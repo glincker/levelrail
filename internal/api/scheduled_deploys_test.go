@@ -1,12 +1,15 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func TestScheduledDeployRoutes_RequireAuth(t *testing.T) {
@@ -83,5 +86,69 @@ func TestScheduledDeployCRUD(t *testing.T) {
 	}
 	if rec := do(http.MethodDelete, "/api/v1/apps/web/scheduled-deploys/"+created.ID, ""); rec.Code != http.StatusConflict {
 		t.Errorf("second cancel status = %d, want 409", rec.Code)
+	}
+}
+
+func TestScheduledDeployRechecksRequester(t *testing.T) {
+	ctx := context.Background()
+	rt, db := newTestRouter(t)
+	seedApp(t, db, "web")
+	reader := storeUserWithAbilitiesForTest(t, db, "reader@example.com", []string{AbilityRead})
+	denied := storeUserWithAbilitiesForTest(t, db, "denied@example.com", []string{AbilityRead, AbilityDeploy})
+	attachTestPolicy(t, db, "deny-web", "Deny", AbilityDeploy, "app:web", store.PrincipalTypeUser, denied.ID)
+	for _, tc := range []struct{ name, actorType, actor, want string }{
+		{"lost deploy", store.PrincipalTypeUser, reader.ID, requesterLostDeployReason},
+		{"explicit deny", store.PrincipalTypeUser, denied.ID, requesterLostDeployReason},
+		{"deleted user", store.PrincipalTypeUser, "user_gone", requesterLostDeployReason},
+		{"removed token", store.PrincipalTypeToken, "tok_gone", requesterLostDeployReason},
+		{"not recorded", "", "", "not recorded"},
+	} {
+		for _, kind := range []string{store.ScheduledDeployKindImage, store.ScheduledDeployKindGit} {
+			t.Run(tc.name+" "+kind, func(t *testing.T) {
+				d := store.ScheduledDeploy{ID: "sdep_1", ServiceName: "web", Kind: kind, Image: "img:v2", Ref: "main", CreatedByType: tc.actorType, CreatedBy: tc.actor}
+				if _, err := rt.ExecuteScheduledDeploy(ctx, d); err == nil || !strings.Contains(err.Error(), tc.want) {
+					t.Errorf("err = %v, want %q", err, tc.want)
+				}
+			})
+		}
+	}
+	if got := imageOf(t, db, "web"); got != "img:v1" {
+		t.Errorf("app runs %s, want it untouched", got)
+	}
+}
+
+func TestScheduledDeployRunsForAnAgentWithinItsReach(t *testing.T) {
+	rt, db, _, agentID, token := deployCapFixture(t, store.AgentOnExceedHold)
+	ctx := context.Background()
+	// The app is outside production, so no production approval is needed.
+	if err := db.SetAgentProductionApproval(ctx, agentID, ""); err != nil {
+		t.Fatal(err)
+	}
+	rec, err := rt.lookupBearerToken(ctx, token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := store.ScheduledDeploy{ID: "sdep_1", ServiceName: "devapp", Kind: store.ScheduledDeployKindImage, Image: "img:v2",
+		CreatedByType: store.PrincipalTypeToken, CreatedBy: rec.ID, CreatedByName: rec.Name}
+	if _, err := rt.ExecuteScheduledDeploy(ctx, d); err != nil || imageOf(t, db, "devapp") != "img:v2" {
+		t.Fatalf("run = %v, app runs %s; want img:v2", err, imageOf(t, db, "devapp"))
+	}
+	if err := db.RevokeAPIToken(ctx, rec.ID); err != nil {
+		t.Fatal(err)
+	}
+	attempts, err := db.ListDeployAttempts(ctx, "devapp")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range attempts {
+		if a.Status == store.DeployAttemptStatusRunning {
+			if err := db.FinishDeployAttempt(ctx, a.ID, store.DeployAttemptStatusSucceeded, time.Now(), ""); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	d.Image = "img:v3"
+	if _, err := rt.ExecuteScheduledDeploy(ctx, d); err == nil || !strings.Contains(err.Error(), requesterLostDeployReason) {
+		t.Fatalf("revoked token err = %v", err)
 	}
 }

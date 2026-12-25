@@ -6,6 +6,7 @@ import {
   type PointerEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import { PencilGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -18,6 +19,7 @@ import {
   STEP_ROW,
 } from '../../lib/pipelineDesign'
 import { neighborKey, type Direction } from '../../lib/pipelineGraph'
+import { nodeListQueryOptions } from '../../queries/nodes'
 import { usePipelineDefinitionGraph } from '../../queries/pipelines'
 import type { PipelineDefinitionGraphData } from '../../types/pipelines'
 import JobPanel from './JobPanel'
@@ -61,6 +63,11 @@ export default function PipelineDesigner({
   const { t } = useTranslation('pipelines')
   const edits = useDesignerEdits(source, onChange)
   const [editing, setEditing] = useState(false)
+  const servers = useQuery({
+    ...nodeListQueryOptions(),
+    retry: false,
+    enabled: editing,
+  })
   const [doomed, setDoomed] = useState('')
   const [drag, setDrag] = useState<{ from: string; x: number; y: number }>()
   const { data, error } = usePipelineDefinitionGraph(
@@ -402,6 +409,8 @@ export default function PipelineDesigner({
               stages={last?.stages ?? []}
               pending={edits.pending}
               notifyChannels={notifyChannels}
+              servers={servers.data}
+              serversFailed={servers.isError}
               onOp={(op) => edits.apply(op)}
               onRename={(to) =>
                 edits.apply({ op: 'rename_job', job: current.key, to }, () =>

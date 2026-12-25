@@ -85,6 +85,8 @@ levelrail-cli backups protect --dry-run              # prints the plan and the g
 levelrail-cli backups protect [--target ID]          # applies it, exits non-zero if an item was refused or failed
 ```
 
+For an app installed from a template, the plan can also offer a [backup recipe](/prove-your-backups-work#backup-recipes-for-template-apps). It lists the commands it would run and is applied only when you tick it, or pass its `--recipe APP/VOLUME=FINGERPRINT`.
+
 A manual backup is refused with `409` while a restore, import, sleep or wake runs on that database, so it cannot capture half-written data. An in-place restore into a stopped database is refused too: start it first, or restore the backup as a new database. A restore that was running when the control plane restarted is marked failed and can be run again.
 
 ## Retention

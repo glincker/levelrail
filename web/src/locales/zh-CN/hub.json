@@ -101,6 +101,7 @@
       "waiting": "等待中"
     },
     "blocker": {
+      "node_offline": "正在等待离线服务器",
       "slot": "等待构建槽位",
       "project_slot": "等待项目构建槽位",
       "memory_pressure": "因内存压力暂缓",

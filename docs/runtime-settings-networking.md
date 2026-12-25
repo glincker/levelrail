@@ -1,6 +1,6 @@
 ---
 title: "Networking runtime settings"
-description: The 238 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+description: The 242 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-networking"
 ---
 
@@ -296,6 +296,8 @@ description: The 238 runtime settings in the Networking area, with defaults, ran
 | `networking.lan_dns_max_backoff` | `30m` | The wait doubles after each failed sync up to this, so a wrong password does not lock the DNS server. From 1m to 24h. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_LAN_DNS_MAX_BACKOFF` |
 | `networking.lan_dns_requests_per_minute` | `12` | How many connect, sync and disconnect requests may contact the local DNS server each minute, from 1 to 600. Scheduled syncs do not count. | int; value must be between 1 and 600; seed `APP_LAN_DNS_REQUESTS_PER_MINUTE` |
 | `networking.lan_dns_sync_interval` | `1m` | How often app names are compared with the connected local DNS server, from 15s to 24h. | duration; value must be a duration between 15s and 24h0m0s; seed `APP_LAN_DNS_SYNC_INTERVAL` |
+| `networking.lan_names_conflict_retry` | `5m` | How long a .local name that another device already uses rests before this server asks for it again, from 10s to 24h. | duration; value must be a duration between 10s and 24h0m0s; seed `APP_LAN_NAMES_CONFLICT_RETRY` |
+| `networking.lan_names_refresh_interval` | `15s` | How often the answered .local names are compared with the app domains and the networks of this server, from 5s to 1h. | duration; value must be a duration between 5s and 1h0m0s; seed `APP_LAN_NAMES_REFRESH_INTERVAL` |
 | `networking.lan_open_allow_unrestricted` | `false` | Only for hosts that cannot enforce a subnet limit, such as macOS. When on, an app can be opened on the private network address after an extra confirmation, and anyone on that network can reach it over plain HTTP. Do not use it on public Wi-Fi. Never applies on Linux. Turning it off closes such openings. Weakening it asks for confirmation. | bool; any valid bool |
 | `networking.lan_open_default_duration` | `1h0m0s` | How long a temporary network opening lasts when no duration is given. Never longer than the maximum. | duration; value must be between 1m0s and 24h0m0s |
 | `networking.lan_open_max_duration` | `8h0m0s` | Longest a temporary network opening may be requested for. | duration; value must be between 1m0s and 24h0m0s |
@@ -387,6 +389,8 @@ description: The 238 runtime settings in the Networking area, with defaults, ran
 | `tls.digest.hour` | `8` | Hour of day the digest is sent. From 0 to 23. | int; value must be between 0 and 23 |
 | `tls.digest.weekday` | `1` | Day the digest is sent, 0 is Sunday and 6 is Saturday, in the server's time zone. | int; value must be between 0 and 6 |
 | `tls.export.key_per_minute` | `5` | Most private key exports one person or token may run per minute. From 1 to 600. | int; value must be between 1 and 600 |
+| `tls.internal_ca.link_minutes` | `15` | Minutes a phone link to the internal CA certificate keeps working. From 1 to 1440. | int; value must be between 1 and 1440 |
+| `tls.internal_ca.link_rate_per_minute` | `30` | Internal CA link requests one client address may make a minute. From 1 to 600. | int; value must be between 1 and 600 |
 | `tls.library.enabled` | `true` | Serves certificates from the own certificates library on every host their names cover. Off keeps them stored but unused. | bool; any valid bool |
 | `tls.library.expiry_warn_days` | `30` | Days before expiry that validation warns about a library certificate. From 1 to 365. | int; value must be between 1 and 365 |
 | `tls.library.max_chain_certs` | `10` | Most certificates one uploaded chain may hold, the server certificate included. From 1 to 50. | int; value must be between 1 and 50 |

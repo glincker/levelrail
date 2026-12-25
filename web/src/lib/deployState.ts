@@ -125,6 +125,18 @@ export function deriveDeployState(input: DeployStateInput): DeployState {
         next: { key: 'state.next.queued' },
       })
     case 'held':
+      if (attempt.waiting_for_node) {
+        return base(isStatic, {
+          phase: 'held',
+          tone: 'warning',
+          label: { key: 'state.label.held' },
+          headline: {
+            key: 'state.headline.heldNode',
+            values: { node: attempt.waiting_for_node.node },
+          },
+          next: { key: 'state.next.heldNode' },
+        })
+      }
       return base(isStatic, {
         phase: 'held',
         tone: 'warning',

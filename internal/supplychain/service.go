@@ -212,6 +212,25 @@ func (s *Service) AfterBuild(ctx context.Context, app, attemptID string, att bui
 	return s.applyGate(ctx, settings, rec, scan, scanErr)
 }
 
+// errPartsNotScanned is why a multi-platform image has no scan result.
+var errPartsNotScanned = errors.New("supplychain: the parts of a multi-platform image are not scanned")
+
+// AfterUnscannedParts is the deploy hook for an image built for several CPU types, which has no SBOM.
+// A blocking gate refuses it whatever the scan failure setting says; an armed override still lets it through.
+func (s *Service) AfterUnscannedParts(ctx context.Context, app string) error {
+	if !s.cfg.Enabled {
+		return nil
+	}
+	settings, err := s.effectiveSettings(ctx, app)
+	if err != nil {
+		return fmt.Errorf("supplychain: load settings of %q: %w", app, err)
+	}
+	if !settings.Enabled {
+		return nil
+	}
+	return s.decideGate(ctx, settings, &Record{App: app}, nil, errPartsNotScanned, true)
+}
+
 // persist saves rec unless it is transient.
 func (s *Service) persist(ctx context.Context, rec Record) error {
 	if rec.AttemptID == "" {
@@ -221,9 +240,12 @@ func (s *Service) persist(ctx context.Context, rec Record) error {
 }
 
 func (s *Service) applyGate(ctx context.Context, settings Settings, rec *Record, scan *ScanSummary, scanErr error) error {
+	return s.decideGate(ctx, settings, rec, scan, scanErr, s.failClosed(ctx))
+}
+
+func (s *Service) decideGate(ctx context.Context, settings Settings, rec *Record, scan *ScanSummary, scanErr error, failClosed bool) error {
 	override := ""
 	unknown := 0
-	failClosed := s.failClosed(ctx)
 	if scan != nil && failClosed {
 		unknown = scan.Counts.Unknown
 	}

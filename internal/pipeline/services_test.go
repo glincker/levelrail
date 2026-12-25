@@ -234,13 +234,15 @@ func TestServicesValidate(t *testing.T) {
 	if _, issues := Validate([]byte(serviceYAML)); len(issues) > 0 {
 		t.Fatalf("valid file refused: %v", issues)
 	}
+	if _, issues := Validate([]byte(strings.Replace(serviceYAML, "    checkout: false\n", "    checkout: false\n    runs_on: gpu\n", 1))); len(issues) > 0 {
+		t.Errorf("services with runs_on refused: %v", issues)
+	}
 	for _, tc := range []struct{ name, old, new string }{
 		{"bad name", "name: postgres", "name: Post_gres"},
 		{"reserved", "name: postgres", "name: localhost"},
 		{"image expression", "image: postgres:17", "image: \"postgres:${{ sha }}\""},
 		{"privileged", "        image: postgres:17\n", "        image: postgres:17\n        privileged: true\n"},
 		{"volumes", "        image: postgres:17\n", "        image: postgres:17\n        volumes: [\"/var/run/docker.sock:/s\"]\n"},
-		{"runs_on", "    checkout: false\n", "    checkout: false\n    runs_on: gpu\n"},
 		{"duplicate", "    steps:\n", "      - { name: postgres, image: x }\n    steps:\n"},
 	} {
 		if _, issues := Validate([]byte(strings.Replace(serviceYAML, tc.old, tc.new, 1))); len(issues) == 0 {

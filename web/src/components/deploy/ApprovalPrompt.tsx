@@ -12,6 +12,7 @@ import {
 import { canDecideApproval } from '../../lib/deployApprovalStatus'
 import { unpinnedImage } from '../../lib/imageDigest'
 import { useStepUpGate } from '../../hooks/useStepUpGate'
+import { ApprovalComposeChange } from './ApprovalComposeChange'
 import { StepUpDialog } from '../env/StepUpDialog'
 import type { DeployApprovalResource } from '../../types/deployApproval'
 
@@ -133,6 +134,7 @@ export function ApprovalConfirm({
               image: unpinnedImage(approval.image),
             })}
             <ApprovalRemoves approval={approval} />
+            <ApprovalComposeChange approval={approval} />
           </dd>
         </dl>
       ) : null}

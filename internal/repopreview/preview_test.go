@@ -42,6 +42,7 @@ func TestBuildKinds(t *testing.T) {
 		{"private without account", "https://github.com/acme/secret", "", Meta{}, ErrNotFound, KindPrivate, true},
 		{"missing with account", "https://github.com/acme/none", "tok", Meta{}, ErrNotFound, KindNotFound, true},
 		{"rate limited", "https://gitlab.com/acme/web", "", Meta{}, ErrRateLimited, KindRateLimited, true},
+		{"azure devops host", "https://dev.azure.com/acme/Shop/_git/app", "", good, nil, KindPublic, true},
 		{"unknown host", "https://git.example.org/acme/web", "", good, nil, KindUnsupportedHost, false},
 		{"known host without metadata api", "https://bitbucket.org/acme/web", "", Meta{}, ErrNoMetadata, KindUnsupportedHost, true},
 		{"metadata link local", "http://169.254.169.254/latest/meta-data", "", good, nil, KindUnsupportedHost, false},

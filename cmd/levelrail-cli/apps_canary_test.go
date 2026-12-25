@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestRun_AppsCanary(t *testing.T) {
@@ -68,5 +70,36 @@ func TestParseCanarySteps(t *testing.T) {
 	args := []string{"apps", "canary", "start", "web", "--image", "x", "--steps", "x:1m", "--token", "t", "--api-url", "http://x"}
 	if got := run("levelrail-cli-test", args, &stdout, &stderr, envMap()); got != exitUsage {
 		t.Fatalf("bad --steps exit = %d, want usage", got)
+	}
+}
+
+func TestRun_AppsCanary_ServiceOfARepository(t *testing.T) {
+	var calls []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls = append(calls, r.Method+" "+r.URL.Path)
+		_ = json.NewEncoder(w).Encode(canaryResource{Services: []apiclient.CanaryService{
+			{Name: "shop-web", Service: "web", FromGit: true, Active: true},
+			{Name: "shop-api", Service: "api", FromGit: true},
+		}})
+	}))
+	t.Cleanup(srv.Close)
+	exec := func(args ...string) (int, string, string) {
+		calls = nil
+		var stdout, stderr bytes.Buffer
+		code := run("levelrail-cli-test", append(append([]string{"apps", "canary"}, args...), "--token", "t", "--api-url", srv.URL), &stdout, &stderr, envMap())
+		return code, stdout.String(), stderr.String()
+	}
+
+	if code, _, errOut := exec("start", "shop-web", "--service", "api", "--ref", "main"); code != exitOK {
+		t.Fatalf("exit = %d (%s)", code, errOut)
+	}
+	if got := strings.Join(calls, ", "); got != "GET /api/v1/apps/shop-web/canary, POST /api/v1/apps/shop-api/canary" {
+		t.Fatalf("calls = %s", got)
+	}
+	if code, _, errOut := exec("abort", "shop-web", "--service", "nope"); code == exitOK || !strings.Contains(errOut, "web, api") || len(calls) != 1 {
+		t.Fatalf("unknown service: exit = %d, calls = %v, stderr = %q", code, calls, errOut)
+	}
+	if _, out, _ := exec("status", "shop-web"); !strings.Contains(out, "web (shop-web): canary running") || !strings.Contains(out, "api (shop-api): builds from git") {
+		t.Fatalf("status = %q", out)
 	}
 }

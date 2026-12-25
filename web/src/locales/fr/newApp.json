@@ -294,7 +294,12 @@
     "createSelected_other": "Créer une app pour chaque package sélectionné ({{count}})",
     "createSelected_many": "Créer une app pour chaque package sélectionné ({{count}})",
     "createSelected_zero": "Créer une app pour chaque package sélectionné",
-    "envNote": "Les variables d'environnement obligatoires ne sont pas demandées ici. Ajoutez-les sur chaque app, puis redéployez."
+    "analyzing": "Lecture du package...",
+    "envNeeded": "{{name}} a besoin de ces variables pour pouvoir démarrer.",
+    "createOne": "Créer {{name}}",
+    "skipEnv": "Ignorer pour le moment",
+    "skipHint": "Si vous les ignorez, ajoutez-les sur l'app, puis redéployez.",
+    "envNote": "Les packages auxquels il manque des variables obligatoires les demandent avant la création de l'app."
   },
   "plan": {
     "title": "Plan d'import",
@@ -583,6 +588,10 @@
       "connect": "Connecter un compte",
       "useToken": "Utiliser un token de déploiement",
       "tokenLabel": "Token de déploiement",
+      "tokenHint": {
+        "bitbucket": "Utilisez un jeton d'accès avec lecture sur le dépôt, ou un jeton d'API écrit sous la forme e-mail:jeton.",
+        "azure": "Utilisez un jeton d'accès personnel avec l'autorisation Code (Read)."
+      },
       "tokenApply": "Aperçu",
       "continue": "Continuer"
     },

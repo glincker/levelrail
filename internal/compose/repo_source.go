@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -30,6 +31,8 @@ type RepoSource struct {
 	ComposePath string
 	// Vars are the app variables build: fields may reference.
 	Vars map[string]string
+	// Profiles are the enabled ones; a service behind any other profile is not built.
+	Profiles []string
 	// ImageFor names the image a built service runs.
 	ImageFor func(service string) string
 }
@@ -140,8 +143,9 @@ func (r *repoResolver) service(name string, svc *yaml.Node) error {
 	if len(in.Files) > 0 || len(in.Env) > 0 {
 		r.inlined = append(r.inlined, in)
 	}
-	// A service behind a profile never starts from a push, so it is not built either.
-	if p := mapGet(svc, "profiles"); p != nil && len(p.Content) > 0 {
+	// A service behind a profile that is off never starts, so it is not built either.
+	if p := mapGet(svc, "profiles"); p != nil && len(p.Content) > 0 &&
+		!slices.ContainsFunc(p.Content, func(n *yaml.Node) bool { return slices.Contains(r.src.Profiles, n.Value) }) {
 		return nil
 	}
 	return r.build(name, svc)

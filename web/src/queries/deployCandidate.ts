@@ -24,12 +24,24 @@ export interface DeployCandidate {
   expires_at: string
 }
 
+/** One service of a repository that deploys several; each has its own trial. */
+export interface CandidateService {
+  name: string
+  service: string
+  from_git: boolean
+  active: boolean
+  reason?: string
+}
+
 export interface DeployCandidateState {
   app: string
   available: boolean
   unavailable_reason?: string
   can_build: boolean
-  has_init_or_sidecars: boolean
+  has_init_or_sidecars?: boolean
+  /** A static site is built from Git, never from an image. */
+  static?: boolean
+  services?: CandidateService[] | null
   candidate?: DeployCandidate
   notes: string[]
 }
@@ -85,7 +97,8 @@ export function deployCandidateQueryOptions(app: string) {
   })
 }
 
-export function useStartCandidate(app: string) {
+// listedOn is the app whose card lists the services, so its picker shows the change too.
+export function useStartCandidate(app: string, listedOn = app) {
   return useApiMutation({
     // The dialogs show the error themselves.
     meta: { errorToast: false },
@@ -95,11 +108,11 @@ export function useStartCandidate(app: string) {
         'start version on trial',
         post(input),
       ),
-    invalidate: [candidateKey(app)],
+    invalidate: [candidateKey(app), candidateKey(listedOn)],
   })
 }
 
-export function usePromoteCandidate(app: string) {
+export function usePromoteCandidate(app: string, listedOn = app) {
   return useApiMutation({
     meta: { errorToast: false },
     fn: () =>
@@ -109,11 +122,11 @@ export function usePromoteCandidate(app: string) {
         post({ confirm: true }),
       ),
     // The prefix covers the candidate, the app and its deploys.
-    invalidate: [appKeys.detail(app)],
+    invalidate: [appKeys.detail(app), candidateKey(listedOn)],
   })
 }
 
-export function useDiscardCandidate(app: string) {
+export function useDiscardCandidate(app: string, listedOn = app) {
   return useApiMutation({
     meta: { errorToast: false },
     fn: () =>
@@ -122,6 +135,6 @@ export function useDiscardCandidate(app: string) {
         'discard version on trial',
         { method: 'DELETE' },
       ),
-    invalidate: [candidateKey(app)],
+    invalidate: [candidateKey(app), candidateKey(listedOn)],
   })
 }

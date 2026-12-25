@@ -112,6 +112,9 @@ func deploymentReasonCode(a store.DeployAttempt) string {
 }
 
 func deploymentReasonText(code string) string {
+	if strings.HasPrefix(code, store.DeployReasonNodeOffline) {
+		return "Waits for its offline server to come back"
+	}
 	switch code {
 	case "":
 		return ""

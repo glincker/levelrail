@@ -17,6 +17,7 @@ import {
 } from '../../queries/logExplorer'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { formatDateTime } from '@/lib/formatDate'
+import { SearchResultActions } from './SearchResultActions'
 
 const RANGE_KEYS = ['15m', '1h', '6h', '24h', '7d'] as const
 type RangeKey = (typeof RANGE_KEYS)[number]
@@ -227,7 +228,7 @@ export function LogSearchAllPage() {
               description={result.error.message}
             />
           ) : null}
-          {result.data && !result.isFetching ? (
+          {submitted && result.data && !result.isFetching ? (
             result.data.entries.length === 0 ? (
               <EmptyState
                 className="rounded-none border-0 px-(--card-spacing)"
@@ -248,6 +249,10 @@ export function LogSearchAllPage() {
                     ? ` ${t('skipped', { count: result.data.apps_skipped })}`
                     : ''}
                 </p>
+                <SearchResultActions
+                  params={submitted}
+                  entries={result.data.entries}
+                />
                 <ul className="divide-y divide-border/50 font-mono text-xs">
                   {result.data.entries.map((e, i) => (
                     <li

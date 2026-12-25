@@ -156,7 +156,7 @@ func TestClient_CreateRepoWebhook_SendsSecret(t *testing.T) {
 		t.Errorf("body secret = %v, want whsecret", gotBody["secret"])
 	}
 	events, _ := gotBody["events"].([]any)
-	want := []string{"repo:push", "pullrequest:created", "pullrequest:updated", "pullrequest:fulfilled", "pullrequest:rejected"}
+	want := []string{"repo:push", "pullrequest:created", "pullrequest:updated", "pullrequest:fulfilled", "pullrequest:rejected", "pullrequest:comment_created"}
 	if len(events) != len(want) {
 		t.Fatalf("body events = %v, want %v", gotBody["events"], want)
 	}

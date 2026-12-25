@@ -76,6 +76,9 @@ const databaseRestoreRunning = `(EXISTS (SELECT 1 FROM restore_history WHERE dat
 // majorUpgradeRunning takes the database name as its one argument.
 const majorUpgradeRunning = `EXISTS (SELECT 1 FROM database_major_upgrades WHERE database_name = ? AND status = '` + BackupStatusRunning + `')`
 
+// databaseUpgradeOpen is any unfinished upgrade: major, minor or patch. It takes the database name twice.
+const databaseUpgradeOpen = `(` + dbUpgradeActive + ` OR ` + majorUpgradeRunning + `)`
+
 // databaseNotMoving is checked in the same statement as the upgrade write, so a move that is already
 // recorded always wins and one recorded later sees the upgrade in its preflight.
 const databaseNotMoving = `NOT EXISTS (SELECT 1 FROM node_moves WHERE kind = '` + NodeMoveKindDatabase + `' AND status = '` + NodeMoveStatusRunning + `' AND resource = ?)`

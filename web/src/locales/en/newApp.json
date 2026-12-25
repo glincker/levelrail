@@ -293,7 +293,12 @@
     "createSelected_one": "Create an app for the selected package",
     "createSelected_other": "Create an app for each selected package ({{count}})",
     "createSelected_zero": "Create an app for each selected package",
-    "envNote": "Required environment variables are not asked for here. Add them on each app, then redeploy."
+    "analyzing": "Reading the package...",
+    "envNeeded": "{{name}} needs these variables before it can start.",
+    "createOne": "Create {{name}}",
+    "skipEnv": "Skip for now",
+    "skipHint": "If you skip, add them on the app, then redeploy.",
+    "envNote": "Packages with missing required variables ask for them before the app is created."
   },
   "plan": {
     "title": "Import plan",
@@ -575,6 +580,10 @@
       "connect": "Connect an account",
       "useToken": "Use a deploy token",
       "tokenLabel": "Deploy token",
+      "tokenHint": {
+        "bitbucket": "Use an access token with read access to the repository, or an API token written as email:token.",
+        "azure": "Use a personal access token with Code (Read) access."
+      },
       "tokenApply": "Preview",
       "continue": "Continue"
     },

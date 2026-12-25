@@ -1,6 +1,7 @@
 package deploy
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -73,7 +74,7 @@ func (p *Pipeline) deployStaticBuilt(ctx context.Context, req Request, progress 
 	if err != nil {
 		return fail("%w", err)
 	}
-	destRel, err := staticDestRel(req.ServiceName, req.CommitSHA)
+	destRel, err := staticDestRel(cmp.Or(req.CandidateTree, req.ServiceName), req.CommitSHA)
 	if err != nil {
 		return fail("%w", err)
 	}

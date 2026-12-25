@@ -363,7 +363,11 @@ func (rt *Router) teardownPreviewApp(ctx context.Context, previewAppID string) [
 		return []string{previewAppID + ":static"}
 	}
 	for _, name := range sites {
-		failed = append(failed, rt.teardownPreviewStatic(ctx, name)...)
+		if strings.Contains(name, previewSiteMarker) {
+			failed = append(failed, rt.teardownPreviewStatic(ctx, name)...)
+			continue
+		}
+		failed = append(failed, rt.teardownOwnedPreviewSite(ctx, name, app.ID)...)
 	}
 	if len(failed) > 0 {
 		return failed

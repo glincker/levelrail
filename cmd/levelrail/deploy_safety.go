@@ -115,13 +115,13 @@ func startupWatch(logger *slog.Logger) time.Duration {
 }
 
 // startHeldDeployReleaser replays deploys held by freeze windows once the
-// window ends.
+// window ends, and deploys waiting for an offline server once it is back.
 func startHeldDeployReleaser(ctx context.Context, logger *slog.Logger, db *store.DB, rt *api.Router) {
 	interval := envDurationOr(logger, heldDeployReleaseIntervalEv, defaultHeldReleaseInterval)
 	if interval <= 0 {
 		interval = defaultHeldReleaseInterval
 	}
-	r := deploy.Releaser{Store: db, Freeze: db, Handlers: rt.ReleaseHandlers(), Logger: logger}
+	r := deploy.Releaser{Store: db, Freeze: db, Handlers: rt.ReleaseHandlers(), Logger: logger, Gate: rt.HeldDeployGate, Expired: rt.HeldDeployExpired, Own: rt.OwnRelease, Spawn: rt.SpawnRelease}
 	go r.Run(ctx, interval)
 	runDeployQueueDrain(ctx, rt, interval)
 	go rt.RunGitHostWatch(ctx)

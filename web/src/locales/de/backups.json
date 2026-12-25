@@ -157,7 +157,14 @@
       "summary": "{{count}} backups would be deleted, {{size}} freed",
       "delete": "would be deleted",
       "keep": "kept: {{why}}"
-    }
+    },
+    "excludes": "Von Backups ausschließen",
+    "excludesHint": "Ein Ordner- oder Dateipfad pro Zeile, relativ zum Volume. * ist der einzige Platzhalter. Eine Wiederherstellung ersetzt das ganze Volume, danach fehlen diese Dateien: nur eintragen, was die App neu erzeugen kann.",
+    "excludesCheck": "Größe prüfen",
+    "excludesChecking": "Wird geprüft...",
+    "excludesResult": "Lässt {{size}} von {{total}} aus",
+    "excludesNoMatch": "trifft derzeit nichts",
+    "excludesFiles": "Dateien: {{count}}, {{size}}"
   },
   "drills": {
     "title": "Wiederherstellungsübungen",
@@ -176,6 +183,7 @@
       "running": "Läuft",
       "passed": "Bestanden",
       "failed": "Fehlgeschlagen",
+      "canceled": "Abgebrochen",
       "unverified": "wiederhergestellt, Inhalt nicht verifiziert"
     },
     "trigger": {
@@ -758,6 +766,7 @@
     "running": "Wiederherstellungstest läuft",
     "ok": "Letzter Wiederherstellungstest: ok {{when}}, {{seconds}} s, {{size}}",
     "failed": "Letzter Wiederherstellungstest: fehlgeschlagen {{when}}, {{seconds}} s",
+    "canceled": "Letzter Wiederherstellungstest: abgebrochen {{when}}",
     "startedTitle": "Wiederherstellungstest gestartet.",
     "startedBody": "Das Ergebnis erscheint hier, sobald er fertig ist.",
     "startFailed": "Wiederherstellungstest konnte nicht gestartet werden.",
@@ -882,6 +891,7 @@
     "passed": "Last drill passed",
     "failed": "Last drill failed",
     "running": "Drill running",
+    "canceled": "Letzter Test abgebrochen",
     "trend": "Recent restore drills, oldest first",
     "saveFailed": "Could not save the drill schedule.",
     "choice": {
@@ -1006,6 +1016,72 @@
     "more": {
       "label": "Weitere Anbieter",
       "caption": "SFTP, NAS, anderes S3"
+    }
+  },
+  "restoreCompare": {
+    "title": "Was diese Wiederherstellung ändert",
+    "loading": "Backup wird mit den aktuellen Dateien verglichen...",
+    "failed": "Die Dateien konnten nicht verglichen werden: {{error}}",
+    "retry": "Erneut versuchen",
+    "delete": "Löschen",
+    "overwrite": "Überschreiben",
+    "add": "Hinzufügen",
+    "same": "Die aktuellen Dateien stimmen bereits mit diesem Backup überein.",
+    "unchanged": "Unveränderte Dateien: {{count}}.",
+    "leftOut": "Dieses Backup hat {{paths}} ausgelassen. Die aktuellen Dateien dort ({{count}}, {{size}}) werden gelöscht und kommen nicht zurück.",
+    "acceptExcluded": "Die aktuellen Dateien in {{paths}} endgültig löschen. Dieses Backup enthält sie nicht.",
+    "incomplete": "Dateien haben sich beim Lesen geändert, daher können einige fehlen.",
+    "showFiles": "Dateien anzeigen",
+    "truncated": "Die Liste ist gekürzt. Die Summen oben sind vollständig.",
+    "showMore": "Mehr anzeigen"
+  },
+  "cancelRun": {
+    "canceled": "Abgebrochen",
+    "canceling": "Wird abgebrochen...",
+    "keep": "Weiterlaufen lassen",
+    "backup": {
+      "action": "Backup abbrechen",
+      "title": "Dieses Backup abbrechen?",
+      "body": "Die unfertige Kopie wird verworfen. Eine pausierte App läuft weiter und ihr Befehl nach dem Backup wird trotzdem ausgeführt."
+    },
+    "restore": {
+      "action": "Wiederherstellung abbrechen",
+      "title": "Diese Wiederherstellung abbrechen?",
+      "body": "Das geht nur, bis die Wiederherstellung beginnt, Daten zu ersetzen. Bis dahin wurde nichts geändert. Danach läuft sie bis zum Ende."
+    },
+    "drill": {
+      "action": "Test abbrechen",
+      "title": "Diesen Wiederherstellungstest abbrechen?",
+      "body": "Die Testkopie wird gelöscht. Das Backup und deine Live-Daten bleiben unberührt."
+    }
+  },
+  "recipe": {
+    "title": "Backup-Rezept für {{template}}",
+    "description": "Einstellungen, die die Vorlage für dieses Volume vorschlägt. Erst beim Speichern ändert sich etwas.",
+    "use": "Rezept verwenden",
+    "used": "Unten eingetragen. Prüfe die Befehle und speichere dann die Richtlinie.",
+    "applied": "In Verwendung",
+    "noAccess": "Zum Anwenden ist die Berechtigung write:sensitive für diese App nötig.",
+    "offer": "{{template}} hat ein Backup-Rezept für dieses Volume",
+    "review": "Rezept prüfen",
+    "include": "Backup-Rezept für {{template}} anwenden",
+    "result": "Backup-Rezept: {{status}}.",
+    "excludes": "Schließt aus",
+    "hooksWarning": "Diese Befehle laufen bei jedem Backup im App-Container.",
+    "hooksKept": "Deine eigenen Hook-Befehle bleiben. Die Befehle des Rezepts werden nicht verwendet.",
+    "pause": "Pausiert die App, während das Archiv gestreamt wird.",
+    "sqlite": "Die Pause hält die SQLite-Datenbank konsistent:",
+    "afterRestore": "Nach einer Wiederherstellung",
+    "kind": {
+      "cache": "Cache",
+      "thumbnails": "Vorschaubilder",
+      "transcodes": "konvertierte Medien",
+      "logs": "Logs"
+    },
+    "step": {
+      "immich_jobs": "Starte auf der Jobs-Seite von Immich die Jobs für Vorschaubilder und Videotranskodierung für alle Medien.",
+      "nextcloud_maintenance": "Schalte den Wartungsmodus von Nextcloud aus. Das Backup entsteht, während er aktiv ist.",
+      "nextcloud_previews": "Scanne die App-Daten von Nextcloud neu, damit die Vorschaubilder wieder erstellt werden."
     }
   }
 }

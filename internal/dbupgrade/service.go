@@ -61,7 +61,7 @@ func (m *Manager) Overview(ctx context.Context, name string) (Overview, error) {
 		}
 	}
 	out.Blockers = blockers(*db, out.Advice, policy)
-	if why := m.unreachable(*db); why != "" {
+	if why := m.unreachable(ctx, *db); why != "" {
 		out.Blockers = append(out.Blockers, why)
 	}
 	runs, err := m.Store.ListDBUpgradeRuns(ctx, name, historyLimit)
@@ -131,7 +131,7 @@ func (m *Manager) UpgradeNow(ctx context.Context, name, version, by string) (sto
 	if db.BackupTargetID == "" {
 		return store.DBUpgradeRun{}, fmt.Errorf("%w: configure a backup target first, every upgrade starts from a fresh backup", ErrConflict)
 	}
-	if why := m.unreachable(*db); why != "" {
+	if why := m.unreachable(ctx, *db); why != "" {
 		return store.DBUpgradeRun{}, fmt.Errorf("%w: %s", ErrConflict, why)
 	}
 	target, err := m.manualTarget(*db, version)

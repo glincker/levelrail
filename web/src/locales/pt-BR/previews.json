@@ -32,6 +32,12 @@
     "error": "Não foi possível aprovar o preview."
   },
   "lifecycle": {
+    "workers": {
+      "label": "Executar workers nas prévias",
+      "hint": "Inicia um de cada processo worker na prévia de um pull request depois que o banco de dados próprio dela é conectado. Apenas apps de um serviço, nunca para forks.",
+      "needsDatabase": "Exige a estratégia de banco novo. Uma cópia com dados pode conter jobs pendentes da produção, por isso os workers nunca são executados nela.",
+      "warning": "Filas compartilhadas não são isoladas. Os workers usam as variáveis da prévia, então uma fila, um serviço de e-mail ou de pagamento que a produção também usa é acessado pela prévia."
+    },
     "title": "Ciclo de vida, recursos e exposição",
     "description": "Quantos previews um app mantém, qual o tamanho deles, quais dados eles podem acessar e quem pode vê-los.",
     "unavailable": "As configurações de preview não estão disponíveis neste control plane.",
@@ -93,6 +99,7 @@
   "prCommands": {
     "title": "Comandos de pull request",
     "description": "Permita que pessoas com acesso de escrita ao repositório executem /levelrail redeploy, rollback, status e preview redeploy por um comentário de pull request. Congelamentos, aprovações e a política de deploy continuam valendo. Adicione o evento Issue comments ao webhook do repositório.",
+    "bitbucketHint": "Bitbucket: adicione o gatilho \"Pull request: Comment created\" a um webhook criado antes. A conta conectada precisa de permissão de administrador no repositório.",
     "enabledLabel": "Comandos por comentário de pull request ativados",
     "forksTitle": "Permitir comandos em pull requests de forks",
     "forksDescription": "Desativado, a menos que você ative. Um pull request de fork pode vir de qualquer pessoa.",
@@ -149,7 +156,7 @@
     "saved": "Configurações de preview salvas.",
     "error": "Não foi possível atualizar as configurações de preview."
   },
-  "pushOnlyProvider": "Este repositório vem do Azure DevOps, que faz deploy somente em push. Os previews de pull request não estão disponíveis.",
+  "azureHint": "O Azure DevOps envia pull requests por service hooks. Se este app foi conectado antes do suporte a previews de pull request, registre o webhook novamente. O token também precisa do escopo \"PR threads (Read & write)\" para publicar o link.",
   "previewMode": {
     "groupLabel": "Modo de preview do deploy",
     "default": "{{label}} (padrão)",

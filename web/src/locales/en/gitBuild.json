@@ -185,6 +185,14 @@
     "addBuildArg": "Add build arg",
     "buildArgValuePlaceholder": "value"
   },
+  "composeProfiles": {
+    "title": "Compose profiles",
+    "description": "A deploy from git starts services without a profile, plus the ones you tick here.",
+    "save": "Save profiles",
+    "saved": "Profiles saved. They apply from the next deploy.",
+    "notInFile": "not in the last deployed file",
+    "removes": "The next deploy removes the services of the profiles you unticked."
+  },
   "push": {
     "title": "Deploy with git push",
     "description": "Beta. Push a branch to a remote on this server and it builds and deploys that exact commit. Clone and fetch are not supported.",

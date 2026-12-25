@@ -226,6 +226,8 @@ func (rt *Router) failureError(w http.ResponseWriter, err error) {
 		writeError(w, http.StatusConflict, blocked.Reason)
 	case errors.Is(err, store.ErrDatabaseHasCopies):
 		writeError(w, http.StatusConflict, databaseHasCopiesMessage)
+	case errors.Is(err, store.ErrDatabaseUpgradeActive):
+		writeError(w, http.StatusConflict, databaseUpgradingMessage)
 	case errors.Is(err, store.ErrNodeNotFound):
 		writeError(w, http.StatusNotFound, "node not found")
 	case errors.Is(err, nodefailure.ErrNodeHealthy):

@@ -133,9 +133,10 @@ const deployAttemptsOverCap = `SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PAR
 
 // failedBackupOld selects failed attempts that may expire. The newest failure of each resource stays so alerts and
 // the history still show it, and so does any row another record points at. Succeeded rows are never matched.
+// A canceled run is not a failure: it expires by age and never takes the newest failure's place.
 const failedBackupOld = `status = 'failed' AND started_at < ?
 	AND id NOT IN (SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY resource_kind, database_name, service_name, volume_name
-		ORDER BY started_at DESC, id DESC) AS rn FROM backup_history WHERE status = 'failed') WHERE rn = 1)
+		ORDER BY started_at DESC, id DESC) AS rn FROM backup_history WHERE status = 'failed' AND canceled_at = '') WHERE rn = 1)
 	AND id NOT IN (SELECT history_id FROM backup_pins)
 	AND id NOT IN (SELECT backup_history_id FROM restore_history)
 	AND id NOT IN (SELECT backup_history_id FROM backup_verification)

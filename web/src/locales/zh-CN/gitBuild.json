@@ -185,6 +185,14 @@
     "addBuildArg": "添加构建参数",
     "buildArgValuePlaceholder": "值"
   },
+  "composeProfiles": {
+    "title": "Compose 配置档 (profiles)",
+    "description": "从 git 部署时，会启动没有配置档的服务，以及在此勾选的配置档中的服务。",
+    "save": "保存配置档",
+    "saved": "配置档已保存，下次部署起生效。",
+    "notInFile": "上次部署的文件中没有",
+    "removes": "下次部署会移除已取消勾选的配置档中的服务。"
+  },
   "push": {
     "title": "通过 git push 部署",
     "description": "Beta。将分支推送到此服务器上的远程,它会构建并部署该提交。不支持 clone 和 fetch。",

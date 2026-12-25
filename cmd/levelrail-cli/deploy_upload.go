@@ -155,8 +155,12 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 		return exitUsage
 	}
 	staticDrop := static || isZipPath(dir)
-	if preview.on && staticDrop {
-		return reportError(stdout, stderr, jsonOut, newValidationError("--preview does not work with a static site or a .zip"))
+	if preview.on && preview.name == "" {
+		source := dir
+		if isZipPath(dir) {
+			source = strings.TrimSuffix(dir, filepath.Ext(dir))
+		}
+		preview.name = defaultPreviewName(source, lookupEnv)
 	}
 	if st, err := os.Stat(dir); !staticDrop && (err != nil || !st.IsDir()) {
 		return reportError(stdout, stderr, jsonOut, newValidationError("%q is not a directory; to deploy an image use \"%s deploy APP --image IMAGE\"", dir, prog))
@@ -189,7 +193,7 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 		if len(vars.secrets) > 0 || vars.file != "" {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--secret and --env-file do not apply to a static site, it has no running container"))
 		}
-		opts := staticOpts{appName: appName, fromHash: fromHash, include: include, timeout: timeout, maxBytes: maxBytes, dryRun: dryRun, yes: yes, urlWait: urlWait}
+		opts := staticOpts{appName: appName, fromHash: fromHash, include: include, timeout: timeout, maxBytes: maxBytes, dryRun: dryRun, yes: yes, urlWait: urlWait, preview: preview.name}
 		newClient := func() *Client { return apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv) }
 		return runDeployStatic(prog, dir, opts, newClient, stdout, stderr, of, jsonOut, func() bool {
 			return !isTerminal(stdin) || confirmUp(stdin, stderr)
@@ -201,15 +205,22 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	if appName == "" {
 		appName = dirAppName(dir)
 	}
-	inf, err := inferUp(dir, upFlags{name: appName, port: port, upload: true}, gitSource{})
-	if err != nil {
-		return reportError(stdout, stderr, jsonOut, err)
-	}
-	if err := checkUploadBuildType(inf); err != nil {
-		return reportError(stdout, stderr, jsonOut, err)
-	}
-	if err := validateUploadFlags(prog, inf, buildEnv, fromHash); err != nil {
-		return reportError(stdout, stderr, jsonOut, err)
+	var inf upInference
+	if preview.on {
+		if appName == "" {
+			return reportError(stdout, stderr, jsonOut, newValidationError("could not derive an app name from %q, pass --app", dir))
+		}
+		inf = inferPreview(dir, appName)
+	} else {
+		if inf, err = inferUp(dir, upFlags{name: appName, port: port, upload: true}, gitSource{}); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		if err := checkUploadBuildType(inf); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		if err := validateUploadFlags(prog, inf, buildEnv, fromHash); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
 	}
 	say := func(format string, a ...any) {
 		if !jsonOut {
@@ -238,9 +249,6 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 		res.Files, res.Bytes = len(plan.Files), plan.Total
 		printUploadPlan(stderr, jsonOut, inf, plan, dryRun)
 		if preview.on {
-			if preview.name == "" {
-				preview.name = defaultPreviewName(dir, lookupEnv)
-			}
 			say("  preview %q: the app itself is not changed", preview.name)
 		}
 		if dryRun {
@@ -273,7 +281,10 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 		}
 		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 		if preview.on {
-			return runPreviewDeploy(ctx, client, prog, inf, plan, preview.name, maxBytes, timeout, &res, stdout, stderr, of, jsonOut)
+			upload := func(c *Client) (string, error) {
+				return packAndUpload(ctx, c, inf.Flags.name, plan, maxBytes, &res, stderr, jsonOut)
+			}
+			return runPreviewDeploy(ctx, client, prog, previewDeploy{app: inf.Flags.name, name: preview.name, build: previewBuild(inf), timeout: timeout, upload: upload}, stdout, stderr, of, jsonOut)
 		}
 		if err := prepareUploadEnv(ctx, client, inf, vars, true, canAskEnv(stdin, yes, jsonOut), stdin, stderr, say); err != nil {
 			return reportError(stdout, stderr, jsonOut, err)
@@ -345,8 +356,13 @@ func printUploadPlan(w io.Writer, quiet bool, inf upInference, plan sourceupload
 	if quiet {
 		return
 	}
-	_, _ = fmt.Fprintf(w, "deploy: %s as app %q (%s)\n", plan.Root, inf.Flags.name, inf.Stack.Label)
-	_, _ = fmt.Fprintf(w, "  port %s, build %s\n", portLabel(inf.Flags.port), buildDescription(inf))
+	if inf.Flags.buildType == "" {
+		// Only a preview gets here without a build type: the app on the server decides it.
+		_, _ = fmt.Fprintf(w, "deploy: %s as app %q, built the way the app is\n", plan.Root, inf.Flags.name)
+	} else {
+		_, _ = fmt.Fprintf(w, "deploy: %s as app %q (%s)\n", plan.Root, inf.Flags.name, inf.Stack.Label)
+		_, _ = fmt.Fprintf(w, "  port %s, build %s\n", portLabel(inf.Flags.port), buildDescription(inf))
+	}
 	_, _ = fmt.Fprintf(w, "  %d files, %s to upload (.gitignore, node_modules, .git and .env files are skipped)\n", len(plan.Files), humanBytes(plan.Total))
 	_, _ = fmt.Fprintln(w, "  largest files:")
 	for _, f := range plan.Largest(uploadTopFiles) {
@@ -642,6 +658,7 @@ Flags:
   --include PATH        upload a normally ignored path, repeatable
   --preview[=NAME]      run this folder as a preview with its own URL; the app itself is not changed
                         (default name: your user name and the git branch; send it again to update it)
+                        works for compose, app.yaml and static apps too; add --static, or pass a .zip, for a built site
   --upload-hash HASH    rebuild an earlier upload that is still stored: the full digest or a unique prefix of 8+ characters (default retention 7 days)
   --timeout duration    stop following the deploy after this long (default %[2]s)
   --static              publish as a static site, no build (implied for a .zip)
@@ -659,6 +676,7 @@ Size limit: %[3]s (default 512 MiB, compressed), also enforced by the server.
 Examples:
   %[1]s deploy ./my-app --env LOG_LEVEL=info
   %[1]s deploy ./my-app --preview
+  %[1]s deploy ./dist --static --preview --app my-site
 `, prog, defaultDeployUploadWait, envUploadMaxBytes, envDeployCertWait, defaultDeployCertWait)
 }
 

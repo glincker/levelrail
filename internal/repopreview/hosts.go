@@ -30,6 +30,8 @@ const (
 	kindGitHub
 	kindGitLab
 	kindGitea
+	kindBitbucketCloud
+	kindAzure
 )
 
 func (c *HTTPClient) kindFor(ctx context.Context, host string) (apiKind, string) {
@@ -39,6 +41,10 @@ func (c *HTTPClient) kindFor(ctx context.Context, host string) (apiKind, string)
 	}
 	same := func(a string) bool { return a != "" && strings.EqualFold(a, host) }
 	switch {
+	case host == "bitbucket.org":
+		return kindBitbucketCloud, repolayout.BitbucketCloudAPI
+	case repolayout.IsAzureCloudHost(host) || same(h.AzureDevOps):
+		return kindAzure, ""
 	case host == "github.com" || host == "www.github.com":
 		return kindGitHub, "https://api.github.com"
 	case same(h.GitHub):
@@ -61,6 +67,10 @@ func (c *HTTPClient) Fetch(ctx context.Context, t Target, token string) (Meta, e
 		return c.gitlab(ctx, api, t, token)
 	case kindGitea:
 		return c.gitea(ctx, api, t, token)
+	case kindBitbucketCloud:
+		return c.bitbucketCloud(ctx, api, t, token)
+	case kindAzure:
+		return c.azure(ctx, t, token)
 	}
 	return Meta{}, ErrNoMetadata
 }
@@ -80,6 +90,8 @@ func (c *HTTPClient) get(ctx context.Context, rawURL, authValue string, out any)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	switch {
+	case resp.StatusCode == http.StatusNonAuthoritativeInfo:
+		return ErrNotFound
 	case resp.StatusCode == http.StatusTooManyRequests,
 		resp.StatusCode == http.StatusForbidden && resp.Header.Get("X-RateLimit-Remaining") == "0":
 		return ErrRateLimited

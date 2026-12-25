@@ -2,10 +2,13 @@ package backup
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -161,5 +164,60 @@ func TestS3Uploader_Upload_ServerErrorSurfacesAsError(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "backup: upload to") {
 		t.Errorf("Upload() error = %q, want it wrapped with this package's \"backup: upload to %%q\" context", err.Error())
+	}
+}
+
+// cutDump yields n bytes, then calls onEnd and fails.
+type cutDump struct {
+	n     int
+	onEnd func()
+}
+
+func (f *cutDump) Read(p []byte) (int, error) {
+	if f.n == 0 {
+		f.onEnd()
+		return 0, errors.New("dump stopped")
+	}
+	n := min(len(p), f.n)
+	f.n -= n
+	return n, nil
+}
+
+func TestS3Uploader_Upload_FailureAbortsMultipart(t *testing.T) {
+	for name, cancelRun := range map[string]bool{"canceled": true, "source failed": false} {
+		t.Run(name, func(t *testing.T) {
+			var mu sync.Mutex
+			var aborted []string
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				_, _ = io.Copy(io.Discard, r.Body)
+				switch r.Method {
+				case http.MethodPost:
+					_, _ = io.WriteString(w, `<InitiateMultipartUploadResult><UploadId>up-1</UploadId></InitiateMultipartUploadResult>`)
+				case http.MethodDelete:
+					mu.Lock()
+					aborted = append(aborted, r.URL.Path+"?"+r.URL.Query().Get("uploadId"))
+					mu.Unlock()
+					w.WriteHeader(http.StatusNoContent)
+				default:
+					w.Header().Set("ETag", `"part"`)
+				}
+			}))
+			defer srv.Close()
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			body := &cutDump{n: 6 << 20, onEnd: func() {
+				if cancelRun {
+					cancel()
+				}
+			}}
+			if err := (S3Uploader{}).Upload(ctx, testDestination(srv), "main.dump", body, -1); err == nil {
+				t.Fatal("a cut short upload must fail")
+			}
+			mu.Lock()
+			defer mu.Unlock()
+			if want := []string{"/levelrail-backups/main.dump?up-1"}; !slices.Equal(aborted, want) {
+				t.Errorf("aborted = %v, want %v", aborted, want)
+			}
+		})
 	}
 }

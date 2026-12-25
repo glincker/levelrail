@@ -75,6 +75,8 @@ type Runner struct {
 	// Volume holds the optional sealed-backup behavior: compression,
 	// encryption, hooks, budgets. nil keeps the raw legacy encoding.
 	Volume *VolumeBackupOptions
+	// Cancels lets a person stop a run; nil means runs cannot be canceled.
+	Cancels *RunCancels
 	// Now returns the current time. A field, not time.Now called
 	// directly, so tests get deterministic timestamps without a real
 	// clock dependency; production code leaves it nil and RunBackup
@@ -98,6 +100,8 @@ func (r *Runner) RunBackup(ctx context.Context, historyID, databaseName, engine,
 		objectKey = fmt.Sprintf("%s/%s-%s-%s.dump%s", databaseName, databaseName, startedAt.UTC().Format("20060102T150405Z"), historyID, CodecSuffix(sealer.Codec()))
 	}
 
+	runCtx, canceler := r.Cancels.begin(ctx, store.RunKindBackup, historyID)
+	defer canceler.end()
 	if err := r.Store.StartBackupHistory(ctx, store.BackupHistory{
 		ID:           historyID,
 		DatabaseName: databaseName,
@@ -116,13 +120,14 @@ func (r *Runner) RunBackup(ctx context.Context, historyID, databaseName, engine,
 		runErr = checkDiskSpace(resolveWorkDir(r.WorkDir))
 	}
 	if runErr == nil {
-		size, checksum, summary, runErr = r.runDumpAndUpload(ctx, databaseName, engine, containerName, targetID, objectKey, sealer)
+		size, checksum, summary, runErr = r.runDumpAndUpload(runCtx, databaseName, engine, containerName, targetID, objectKey, sealer)
 	}
 	if runErr == nil && sealer != nil {
 		if err := r.recordSeal(ctx, historyID, sealedResult{codec: sealer.Codec()}); err != nil {
 			runErr = err
 		}
 	}
+	runErr = canceler.settle(ctx, r.Store, r.now(), runErr)
 
 	status := store.BackupStatusSucceeded
 	errMsg := ""
@@ -176,9 +181,9 @@ func (r *Runner) runDumpAndUpload(ctx context.Context, databaseName, engine, con
 		_ = dump.Close()
 	}()
 
-	var in io.Reader = dump
+	var in io.Reader = &cancelReader{ctx: ctx, r: dump}
 	if sealer != nil {
-		sealed := sealer.Seal(dump)
+		sealed := sealer.Seal(in)
 		defer func() { _ = sealed.Close() }()
 		in = sealed
 	}
@@ -220,6 +225,8 @@ func (r *Runner) RunVolumeBackup(ctx context.Context, historyID, serviceName, vo
 	}
 	objectKey := volumeObjectKey(serviceName, volumeName, startedAt, historyID, ext, codec)
 
+	runCtx, canceler := r.Cancels.begin(ctx, store.RunKindBackup, historyID)
+	defer canceler.end()
 	if err := r.Store.StartBackupHistory(ctx, store.BackupHistory{
 		ID:           historyID,
 		ResourceKind: store.BackupResourceKindVolume,
@@ -238,22 +245,29 @@ func (r *Runner) RunVolumeBackup(ctx context.Context, historyID, serviceName, vo
 	run := r
 	runErr := checkDiskSpace(resolveWorkDir(r.WorkDir))
 	if runErr == nil {
-		run, runErr = r.onAppNode(ctx, serviceName, dockerVolumeName)
+		run, runErr = r.onAppNode(runCtx, serviceName, dockerVolumeName)
+	}
+	var excludes []string
+	if runErr == nil && sqlitePath == "" {
+		excludes, runErr = r.userExcludes(runCtx, historyID, serviceName, volumeName)
+	}
+	if runErr == nil {
+		runErr = r.recordPostHook(runCtx, historyID, serviceName, volumeName)
 	}
 	incremental := false
 	if runErr == nil {
-		incremental, runErr = run.incrementalTarget(ctx, targetID, sqlitePath)
+		incremental, runErr = run.incrementalTarget(runCtx, targetID, sqlitePath)
 	}
 	switch {
 	case runErr != nil:
 	case incremental:
-		size, sealed.warning, runErr = run.runResticVolume(ctx, historyID, serviceName, volumeName, dockerVolumeName, targetID)
+		size, sealed.warning, runErr = run.runResticVolume(runCtx, historyID, serviceName, volumeName, dockerVolumeName, targetID, excludes)
 	case r.Volume != nil && r.Volume.Sealer != nil:
-		size, checksum, sealed, runErr = run.runSealedVolume(ctx, serviceName, volumeName, dockerVolumeName, sqlitePath, targetID, objectKey)
+		size, checksum, sealed, runErr = run.runSealedVolume(runCtx, serviceName, volumeName, dockerVolumeName, sqlitePath, targetID, objectKey, excludes)
 	case sqlitePath != "":
-		size, checksum, runErr = run.runSqliteSnapshotAndUpload(ctx, dockerVolumeName, sqlitePath, targetID, objectKey)
+		size, checksum, runErr = run.runSqliteSnapshotAndUpload(runCtx, dockerVolumeName, sqlitePath, targetID, objectKey)
 	default:
-		size, checksum, runErr = run.runArchiveAndUpload(ctx, serviceName, volumeName, dockerVolumeName, targetID, objectKey)
+		size, checksum, runErr = run.runArchiveAndUpload(runCtx, serviceName, volumeName, dockerVolumeName, targetID, objectKey, excludes)
 	}
 
 	if sealed.codec != "" && runErr == nil {
@@ -261,6 +275,7 @@ func (r *Runner) RunVolumeBackup(ctx context.Context, historyID, serviceName, vo
 			runErr = err
 		}
 	}
+	runErr = canceler.settle(ctx, r.Store, r.now(), runErr)
 
 	status := store.BackupStatusSucceeded
 	errMsg := ""
@@ -282,13 +297,13 @@ func (r *Runner) RunVolumeBackup(ctx context.Context, historyID, serviceName, vo
 // runArchiveAndUpload is RunVolumeBackup's actual work, the volume
 // counterpart of runDumpAndUpload: identical shape, VolumeArchiver.
 // Archive standing in for Dumper.Dump.
-func (r *Runner) runArchiveAndUpload(ctx context.Context, serviceName, volumeName, dockerVolumeName, targetID, objectKey string) (size int64, checksum string, err error) {
+func (r *Runner) runArchiveAndUpload(ctx context.Context, serviceName, volumeName, dockerVolumeName, targetID, objectKey string, excludes []string) (size int64, checksum string, err error) {
 	dest, err := r.ResolveDestination(ctx, targetID)
 	if err != nil {
 		return 0, "", err
 	}
 
-	archive, err := r.archiveVolume(ctx, serviceName, volumeName, dockerVolumeName)
+	archive, err := r.archiveVolume(ctx, serviceName, volumeName, dockerVolumeName, excludes)
 	if err != nil {
 		return 0, "", fmt.Errorf("archive volume %q: %w", dockerVolumeName, err)
 	}
@@ -296,7 +311,7 @@ func (r *Runner) runArchiveAndUpload(ctx context.Context, serviceName, volumeNam
 		_ = archive.Close()
 	}()
 
-	counted := &countingReader{r: archive, hash: sha256.New()}
+	counted := &countingReader{r: &cancelReader{ctx: ctx, r: archive}, hash: sha256.New()}
 	if err := r.Uploader.Upload(ctx, dest, objectKey, counted, -1); err != nil {
 		return counted.n, "", fmt.Errorf("upload volume backup for %q to target %q: %w", dockerVolumeName, targetID, err)
 	}
@@ -320,7 +335,7 @@ func (r *Runner) runSqliteSnapshotAndUpload(ctx context.Context, dockerVolumeNam
 		_ = snapshot.Close()
 	}()
 
-	counted := &countingReader{r: snapshot, hash: sha256.New()}
+	counted := &countingReader{r: &cancelReader{ctx: ctx, r: snapshot}, hash: sha256.New()}
 	if err := r.Uploader.Upload(ctx, dest, objectKey, counted, -1); err != nil {
 		return counted.n, "", fmt.Errorf("upload sqlite backup for %q to target %q: %w", dockerVolumeName, targetID, err)
 	}

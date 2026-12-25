@@ -131,6 +131,7 @@ type PipelineTestReport struct {
 	Failures   []PipelineTestFailure `json:"failures,omitempty"`
 	Warnings   []string              `json:"warnings,omitempty"`
 	Coverage   *PipelineCoverage     `json:"coverage,omitempty"`
+	Muted      []string              `json:"muted,omitempty"`
 }
 
 // PipelineCoverage is the coverage summary a job's coverage reports added up to.

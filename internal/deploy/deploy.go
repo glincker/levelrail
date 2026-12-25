@@ -180,6 +180,8 @@ type Request struct {
 	Commit func() error
 	// NoCache disables BuildKit's layer cache for a dockerfile build.
 	NoCache bool
+	// Platforms builds one image for every listed os/arch; empty builds for the app's server.
+	Platforms []string
 	// Target is the Dockerfile stage to build; empty builds the last stage.
 	Target string
 	// DockerfileOverride replaces the checkout's Dockerfile for this build.
@@ -204,6 +206,8 @@ type Request struct {
 	// Candidate marks a trial build: its copy starts even while the app's publish lock is on,
 	// so the lock never skips the pre-deploy snapshot.
 	Candidate bool
+	// CandidateTree names the directory of a static trial build, so it never replaces files the site serves.
+	CandidateTree string
 	// PreviewParent is the production app a preview belongs to, from the preview record.
 	PreviewParent string
 	// ProjectID is the project owning the app, so registry host matching stays inside its team.
@@ -422,6 +426,7 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 		Attest:         p.attest,
 		NoCache:        req.NoCache,
 		Target:         req.Target,
+		Platforms:      req.Platforms,
 		CacheID:        railpackCacheID(ctx, req, tag),
 	}
 	if err := checkPreviewBuildSecrets(req.Preview, req.Service.Build.Secrets); err != nil {
@@ -433,7 +438,7 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 		cacheDone()
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
-	settings := buildSettingsHash("dockerfile", dfPath, req.Target, sortedPairs(buildArgs), srcReceipt.Hash(), p.platformKey(ctx, req.ServiceName))
+	settings := buildSettingsHash(withPlatforms(req.Platforms, "dockerfile", dfPath, req.Target, sortedPairs(buildArgs), srcReceipt.Hash(), p.platformKey(ctx, req.ServiceName))...)
 	if res, ok := p.reusableBuild(ctx, tag, settings, req.NoCache, len(req.Service.Build.Secrets) > 0); ok {
 		cacheDone()
 		if progress != nil {
@@ -502,6 +507,7 @@ func (p *Pipeline) deployRailpack(ctx context.Context, req Request, progress fun
 		Env:       buildEnv,
 		CacheID:   railpackCacheID(ctx, req, tag),
 		Provider:  req.RailpackProvider,
+		Platforms: req.Platforms,
 		PullBase:  req.pullBase(),
 	}
 	res, err := p.buildRailpack(ctx, req, railpackReq, progress)

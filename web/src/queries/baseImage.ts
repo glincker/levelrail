@@ -35,13 +35,42 @@ export type BaseImageStatus = {
   rebuild: { available: boolean; reason?: string }
 }
 
+export type BaseImageAutoRebuild = {
+  enabled: boolean
+  window_cron?: string
+  window_minutes?: number
+  blocked?: string
+  next_allowed_at?: string
+  health_minutes: number
+  last_run?: { status: string; reason?: string; started_at: string }
+}
+
+export type SetBaseImageAutoRebuild = {
+  enabled?: boolean
+  window_cron?: string
+  window_minutes?: number
+}
+
 const key = (appName: string) =>
   [...appKeys.detail(appName), 'base-image'] as const
 
-async function call<T>(appName: string, suffix: string, method: string) {
+const autoKey = (appName: string) => [...key(appName), 'auto'] as const
+
+async function call<T>(
+  appName: string,
+  suffix: string,
+  method: string,
+  body?: SetBaseImageAutoRebuild,
+) {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/base-image${suffix}`,
-    { method },
+    body
+      ? {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        }
+      : { method },
   )
   if (!res.ok) {
     throw new ApiError(
@@ -75,6 +104,27 @@ export function useRebuildBaseImage(appName: string) {
   return useApiMutation<{ deploy_id: string }>({
     fn: () => call<{ deploy_id: string }>(appName, '/rebuild', 'POST'),
     invalidate: [appKeys.detail(appName)],
+  })
+}
+
+export function useBaseImageAutoRebuild(appName: string) {
+  return useQuery({
+    queryKey: autoKey(appName),
+    queryFn: () => call<BaseImageAutoRebuild>(appName, '/auto-rebuild', 'GET'),
+    retry: false,
+  })
+}
+
+export function useSetBaseImageAutoRebuild(appName: string) {
+  const queryClient = useQueryClient()
+  return useApiMutation<BaseImageAutoRebuild, SetBaseImageAutoRebuild>({
+    fn: (change) =>
+      call<BaseImageAutoRebuild>(appName, '/auto-rebuild', 'PUT', change),
+    // The update window is shared with image auto-update, shown under the same app key.
+    invalidate: [appKeys.detail(appName)],
+    onSuccess: (data) => {
+      queryClient.setQueryData(autoKey(appName), data)
+    },
   })
 }
 

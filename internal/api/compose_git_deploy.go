@@ -274,7 +274,7 @@ func (rt *Router) applyComposeGitDeploy(ctx context.Context, name string, gs sto
 	}
 	req := httptest.NewRequestWithContext(claimCtx, http.MethodPost, "/api/v1/apps/"+url.PathEscape(name)+"/compose", nil)
 	rec := httptest.NewRecorder()
-	resp, ok := rt.deployComposeBody(rec, req, name, fetched.body, composeDeployOpts{source: store.ComposeRevisionSourceGit, actor: "git:" + commitLabel, noCaller: true, built: fetched.built})
+	resp, ok := rt.deployComposeBody(rec, req, name, fetched.body, composeDeployOpts{source: store.ComposeRevisionSourceGit, actor: "git:" + commitLabel, noCaller: true, built: fetched.built, profiles: fetched.profiles, repoPath: gs.ComposePath})
 	if !ok {
 		rt.releaseBuildClaims(ctx, fetched.claimed)
 		rt.logger.Warn("api: compose git source: deploy refused", slog.String("name", name), slog.Int("status", rec.Code))
@@ -554,7 +554,7 @@ func (rt *Router) runComposeHeadDeploy(w http.ResponseWriter, r *http.Request, d
 	}
 	rec := httptest.NewRecorder()
 	rec.Header().Set(requestIDHeader, w.Header().Get(requestIDHeader))
-	resp, ok := rt.deployComposeBody(rec, r, d.name, fetched.body, composeDeployOpts{source: store.ComposeRevisionSourceGit, built: fetched.built})
+	resp, ok := rt.deployComposeBody(rec, r, d.name, fetched.body, composeDeployOpts{source: store.ComposeRevisionSourceGit, built: fetched.built, profiles: fetched.profiles, repoPath: d.gs.ComposePath})
 	maps.Copy(w.Header(), rec.Header())
 	if !ok {
 		rt.releaseBuildClaims(ctx, fetched.claimed)

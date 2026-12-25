@@ -85,6 +85,7 @@ func pipelineInstanceID(ctx context.Context, db *store.DB, logger *slog.Logger) 
 func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *store.DB, secretsManager *secrets.Manager, client *docker.Client,
 	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) *pipeline.Engine {
 	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil), approvalSettings: apiRouter.RuntimeSettings(), pullRequestImageCheck: apiRouter.PullRequestImageCheck()}
+	instanceID := pipelineInstanceID(ctx, db, logger)
 	cfg := pipeline.Config{
 		Store:                db,
 		ProjectEnv:           db,
@@ -121,9 +122,14 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 				},
 			}
 		},
-		Services: client,
+		Services:     client,
+		NodeServices: pipelineNodeServices(registry, instanceID),
+		ServiceNodes: connectedNodes(db, registry),
 		ServiceHealthTimeout: func(ctx context.Context) time.Duration {
 			return acts.settings.Duration(ctx, runtimesettings.KeyPipelineServiceHealthTimeout)
+		},
+		ServiceReapTimeout: func(ctx context.Context) time.Duration {
+			return acts.settings.Duration(ctx, runtimesettings.KeyPipelineServiceReapTimeout)
 		},
 		MaxParallel: func(ctx context.Context) int {
 			return acts.settings.Limit(ctx, runtimesettings.KeyPipelineMaxParallel)
@@ -137,7 +143,7 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		ServiceLimits: func(ctx context.Context) pipeline.ServiceLimits {
 			return pipelineServiceLimits(ctx, acts.settings)
 		},
-		InstanceID: pipelineInstanceID(ctx, db, logger),
+		InstanceID: instanceID,
 		RunEnv:     apiRouter.PipelineRunEnv,
 		Logger:     logger,
 		NamePrefix: b.ShortName,

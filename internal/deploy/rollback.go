@@ -100,6 +100,10 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 	if existing.BuildOnly() {
 		return store.DesiredService{}, fmt.Errorf("deploy: trigger image deploy for %q: %w", existing.Name, store.ErrBuildOnly)
 	}
+	existing, err := stopPreviewWorkers(ctx, t.Store, existing)
+	if err != nil {
+		return store.DesiredService{}, fmt.Errorf("deploy: trigger image deploy for %q: %w", existing.Name, err)
+	}
 	tr := deploytrace.NewBuffered()
 	auth := t.AuthFor(ctx, image)
 	resolution, err := ResolveImageTraced(ctx, tr, t.Resolver, image, auth, t.RequireFresh, existing.Image)

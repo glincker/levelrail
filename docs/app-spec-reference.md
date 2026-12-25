@@ -395,7 +395,7 @@ services:
 - A release cut off by a control plane restart counts as failed, so a half applied migration is never rerun on its own.
 - Rolling back to an image that was already released does not run the command again.
 - Omitting `processes` keeps what is stored. `processes: {}` removes it.
-- Previews run the release command but start no workers.
+- Previews run the release command but start no workers. Single-service apps can opt in, see [workers in previews](/preview-environments#workers-in-previews).
 - Sleep when idle stops web only. Suspending the app stops workers too.
 - Not supported with `egress`, `restart`, or the `static` and `compose` build types.
 

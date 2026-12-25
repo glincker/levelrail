@@ -54,9 +54,16 @@ export function ScheduledDeploysList({ appName }: { appName: string }) {
           >
             <div className="min-w-0 space-y-0.5">
               <p className="truncate font-mono text-sm">
-                {d.kind === 'image'
-                  ? t('schedule.list.image', { image: d.image ?? '' })
-                  : t('schedule.list.ref', { ref: d.ref ?? '' })}
+                {d.kind === 'promote'
+                  ? d.source_app
+                    ? t('schedule.list.promoteFrom', {
+                        image: d.image ?? '',
+                        app: d.source_app,
+                      })
+                    : t('schedule.list.promote', { image: d.image ?? '' })
+                  : d.kind === 'image'
+                    ? t('schedule.list.image', { image: d.image ?? '' })
+                    : t('schedule.list.ref', { ref: d.ref ?? '' })}
               </p>
               <p className="text-xs text-muted-foreground">
                 {t('schedule.list.runsAt', {

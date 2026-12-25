@@ -2488,9 +2488,9 @@ func (c *Client) DeleteVolumeBackup(ctx context.Context, name, volume, historyID
 // succeeded backup attempt, the app service volume counterpart of
 // TriggerRestore. The same "single most destructive call" warning
 // TriggerRestore's own doc comment gives applies identically here.
-func (c *Client) TriggerVolumeRestore(ctx context.Context, name, volume, backupID string) (RestoreHistoryResource, error) {
+func (c *Client) TriggerVolumeRestore(ctx context.Context, name, volume string, req TriggerVolumeRestoreRequest) (RestoreHistoryResource, error) {
 	var out RestoreHistoryResource
-	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/volumes/"+PathEscape(volume)+"/restore", TriggerRestoreRequest{BackupID: backupID}, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/volumes/"+PathEscape(volume)+"/restore", req, &out)
 	return out, err
 }
 
@@ -3927,12 +3927,21 @@ func (c *Client) ListPreviewEnvironments(ctx context.Context, appName string) ([
 	return out, err
 }
 
-// CreatePreviewFromImage calls POST /api/v1/apps/{name}/previews to deploy a
-// CI-built image as one pull request's preview.
-func (c *Client) CreatePreviewFromImage(ctx context.Context, appName string, prNumber int, image, branch, sha string) (PreviewEnvironmentResource, error) {
-	body := map[string]any{"pr_number": prNumber, "image": image, "branch": branch, "sha": sha}
+// ImagePreviewRequest names one pull request and what CI built for it: Image for an app with one
+// service, Images by service key for an app with several.
+type ImagePreviewRequest struct {
+	PRNumber int               `json:"pr_number"`
+	Image    string            `json:"image,omitempty"`
+	Images   map[string]string `json:"images,omitempty"`
+	Branch   string            `json:"branch,omitempty"`
+	SHA      string            `json:"sha,omitempty"`
+}
+
+// CreatePreviewFromImage calls POST /api/v1/apps/{name}/previews to deploy
+// CI-built images as one pull request's preview.
+func (c *Client) CreatePreviewFromImage(ctx context.Context, appName string, req ImagePreviewRequest) (PreviewEnvironmentResource, error) {
 	var out PreviewEnvironmentResource
-	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(appName)+"/previews", body, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(appName)+"/previews", req, &out)
 	return out, err
 }
 
@@ -5216,9 +5225,15 @@ func (c *Client) DownloadDeployLog(ctx context.Context, name, deployID string) (
 // downloadRaw GETs path and returns the raw response body, shared by backup downloads.
 // app-volume backups) rather than one.
 func (c *Client) downloadRaw(ctx context.Context, path string) ([]byte, error) {
+	data, _, err := c.downloadRawWithHeader(ctx, path)
+	return data, err
+}
+
+// downloadRawWithHeader is downloadRaw for endpoints that report limits in response headers.
+func (c *Client) downloadRawWithHeader(ctx context.Context, path string) ([]byte, http.Header, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+path, nil) //nolint:gosec // c.baseURL is the operator-supplied API target this client exists to call, not attacker-controlled input
 	if err != nil {
-		return nil, fmt.Errorf("build request: %w", err)
+		return nil, nil, fmt.Errorf("build request: %w", err)
 	}
 	if c.token != "" {
 		req.Header.Set(headerAuthorization, bearerPrefix+c.token)
@@ -5231,19 +5246,19 @@ func (c *Client) downloadRaw(ctx context.Context, path string) ([]byte, error) {
 	resp, err := c.hc.Do(req) //nolint:gosec // same target as above
 	if err != nil {
 		TraceRequest(http.MethodGet, c.baseURL+path, "", time.Since(start), err)
-		return nil, fmt.Errorf("request GET %s: %w", c.baseURL+path, err)
+		return nil, nil, fmt.Errorf("request GET %s: %w", c.baseURL+path, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	TraceRequest(http.MethodGet, c.baseURL+path, resp.Status, time.Since(start), nil)
 
 	data, err := httpx.ReadAll(resp.Body, httpx.MaxDownload)
 	if err != nil {
-		return nil, fmt.Errorf("read response body: %w", err)
+		return nil, nil, fmt.Errorf("read response body: %w", err)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Firewall: FirewallBlockOf(resp, data)}
+		return nil, nil, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Firewall: FirewallBlockOf(resp, data)}
 	}
-	return data, nil
+	return data, resp.Header, nil
 }
 
 // DownloadBackupTo streams one backup object into w without holding it in

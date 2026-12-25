@@ -105,7 +105,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	if !rt.requireWildcardDNS01(w, r, req.Domains, existing.Domains) {
 		return
 	}
-	if !rt.refusePlatformDomains(w, r, req.Domains) {
+	if !rt.refusePlatformDomains(w, r, req.Domains) || !rt.refuseGuardedLANNames(w, r, name, req.Domains) {
 		return
 	}
 

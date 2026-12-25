@@ -18,6 +18,7 @@ import (
 // needs.
 type RestoreHistoryStore interface {
 	ListRestoreHistory(ctx context.Context, databaseName string) ([]store.RestoreHistory, error)
+	GetRestoreHistory(ctx context.Context, id string) (store.RestoreHistory, error)
 }
 
 // RestoreRunner is the surface the restore trigger handler needs from

@@ -73,6 +73,11 @@ func (rt *Router) handleGitPushWebhook(w http.ResponseWriter, r *http.Request) {
 	}
 
 	provider, eventType, headerFields := detectWebhookProviderAndEvent(r.Header)
+	if provider == webhookProviderUnknown {
+		if t := azuredevops.EventType(body); t != "" {
+			provider, eventType = gitProviderAzureDevOps, t
+		}
+	}
 
 	gs, err := rt.gitSources.GetGitSource(r.Context(), name)
 	if errors.Is(err, store.ErrGitSourceNotFound) {
@@ -172,11 +177,7 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 			rt.logger.Warn("api: git push webhook: malformed pull request payload", slog.String("error", err.Error()), slog.String("name", name))
 			return http.StatusBadRequest, "malformed payload"
 		}
-		rt.firePipelinePullRequest(ctx, name, prEv)
-		if rt.buildOnlyApp(ctx, name) {
-			return http.StatusOK, buildOnlyWebhookMessage
-		}
-		return rt.handlePullRequestWebhookEvent(ctx, name, gs, prEv)
+		return rt.processPullRequestEvent(ctx, name, gs, prEv)
 	}
 
 	if webhook.IsMergeGroupEvent(header) {
@@ -210,6 +211,11 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return rt.handleCheckWebhook(ctx, name, gs, body)
 	}
 
+	// Azure DevOps sends no event header, so this runs once every header named event is ruled out.
+	if azuredevops.IsPullRequestPayload(body) {
+		return rt.processAzurePullRequest(ctx, name, gs, body)
+	}
+
 	ev, err := parseProviderPushEvent(body, header)
 	if err != nil {
 		rt.logger.Warn("api: git push webhook: malformed payload", slog.String("error", err.Error()), slog.String("name", name))
@@ -232,6 +238,15 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return tagStatus, tagMessage
 	}
 	return status, message
+}
+
+// processPullRequestEvent runs pipelines and the preview for one pull request event.
+func (rt *Router) processPullRequestEvent(ctx context.Context, name string, gs store.GitSource, ev webhook.PullRequestEvent) (status int, message string) {
+	rt.firePipelinePullRequest(ctx, name, ev)
+	if rt.buildOnlyApp(ctx, name) {
+		return http.StatusOK, buildOnlyWebhookMessage
+	}
+	return rt.handlePullRequestWebhookEvent(ctx, name, gs, ev)
 }
 
 // processPushEvent runs pipelines and the deploy trigger for one pushed ref.
@@ -294,7 +309,7 @@ func (rt *Router) processPushEvent(ctx context.Context, name string, gs store.Gi
 		return status, msg
 	}
 	if status, msg, handled := rt.admitGitPush(ctx, name, ev); handled {
-		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+		if holdCheckFailed(msg) {
 			rt.restoreHeadIfRefused(ctx, name, ev.After, prevHead, status)
 		}
 		return status, msg
@@ -473,7 +488,7 @@ func (rt *Router) deployReleaseTag(ctx context.Context, name string, gs store.Gi
 		}
 	}
 	if held, msg := rt.holdIfFrozen(ctx, name, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label}, name+":"+label, store.DeployAttemptSourceWebhook); held {
-		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+		if holdCheckFailed(msg) {
 			return http.StatusServiceUnavailable, msg
 		}
 		return http.StatusAccepted, msg
@@ -601,6 +616,10 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 			rt.recordRefusedDeploy(ctx, name, commitLabel, existing, source, reason)
 			return http.StatusConflict, reason + "\n"
 		}
+		// The services deploy one by one with no common save, so a cancel is refused from the first one on.
+		if err := rt.commitDeploy(ctx, ""); err != nil {
+			return http.StatusOK, "not deployed: deploy canceled\n"
+		}
 		failed, warnings, refusal := rt.deployServicesSpecFanout(ctx, name, appName, existing.EnvironmentID, gs, sourceDir, commitLabel)
 		if refusal != "" {
 			rt.recordRefusedDeploy(ctx, name, commitLabel, existing, source, refusal)
@@ -644,12 +663,15 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 	attemptID, progress, finishAttempt, _ := rt.beginBuildDeployAttempt(ctx, buildReq, *existing, source, "")
 	buildReq.AttemptID = attemptID
 	buildReq.RefreshDesired = rt.keepStoredDomains
+	buildReq.Commit = func() error { return rt.commitDeploy(ctx, attemptID) }
 	buildCtx := ctx
 	if attemptID != "" {
-		buildReq.Commit = func() error { return rt.cancels.Commit(attemptID) }
 		buildCtx = rt.cancels.Bind(ctx, attemptID)
 	}
 	tag, err := rt.buildAndDeploy(buildCtx, buildReq, progress)
+	if err != nil {
+		rt.cancelWithReplay(ctx, attemptID)
+	}
 	_, canceled := rt.cancels.Canceled(attemptID)
 	// A queued row stays running until its additional services are done, so a restart replays them too.
 	_, queued := adoptedAttemptID(ctx)
@@ -708,6 +730,8 @@ func (rt *Router) gitDeployContractGate(ctx context.Context, svc *store.DesiredS
 	return 0, ""
 }
 
+const webhookProviderUnknown = "unknown"
+
 // Identifies provider and event from headers, for delivery records only.
 // GHE sends the same headers as github.com, so both report as github.
 func detectWebhookProviderAndEvent(header http.Header) (provider, eventType string, headerFields map[string]string) {
@@ -735,7 +759,7 @@ func detectWebhookProviderAndEvent(header http.Header) (provider, eventType stri
 	case headerFields[webhook.HeaderBitbucketEventKey] != "":
 		return "bitbucket", headerFields[webhook.HeaderBitbucketEventKey], headerFields
 	default:
-		return "unknown", "unknown", headerFields
+		return webhookProviderUnknown, webhookProviderUnknown, headerFields
 	}
 }
 
@@ -967,6 +991,9 @@ func (rt *Router) claimFanoutName(ctx context.Context, appName, name string) err
 	foreign, err := rt.staticSiteForeign(ctx, appName, name)
 	if err == nil && !foreign && name != appName {
 		foreign, err = rt.siteGroupTaken(ctx, name)
+	}
+	if err == nil && !foreign {
+		foreign, err = rt.branchDeployNameTaken(ctx, name)
 	}
 	if err == nil && !foreign {
 		err = rt.clearStaleDeployHistory(ctx, name)

@@ -195,6 +195,7 @@ type Matcher struct {
 	Vars       map[string][]string `json:"vars,omitempty"`
 	Header     map[string][]string `json:"header,omitempty"`
 	ClientIP   *ClientIPMatcher    `json:"client_ip,omitempty"`
+	RemoteIP   *ClientIPMatcher    `json:"remote_ip,omitempty"`
 	Query      map[string][]string `json:"query,omitempty"`
 }
 
@@ -426,6 +427,13 @@ const (
 	NoIndexHeaderValue = "noindex, nofollow, noarchive, nosnippet"
 	hiddenRobotsBody   = "User-agent: *\nDisallow: /\n"
 )
+
+// newPrivateResponseHandler keeps a signed-in visitor's response out of shared caches and search engines.
+func newPrivateResponseHandler() HeadersHandler {
+	return HeadersHandler{Handler: "headers", Response: &HeaderResponse{
+		Set: map[string][]string{"Cache-Control": {"private, no-store"}, "X-Robots-Tag": {NoIndexHeaderValue}}, Deferred: true,
+	}}
+}
 
 // NewNoIndexHeadersHandler sets X-Robots-Tag on every response.
 func NewNoIndexHeadersHandler() HeadersHandler {

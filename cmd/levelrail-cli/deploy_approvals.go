@@ -9,6 +9,7 @@ import (
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/compose"
 )
 
 // stepUpSessionOnlyCode is the server code for a token that has no owner to verify.
@@ -102,11 +103,23 @@ func printDeployApprovalsTable(out io.Writer, approvals []deployApprovalResource
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "ID\tACTION\tSERVICE\tIMAGE\tSTATUS\tREQUESTED BY\tCREATED\tALSO REMOVES")
+	_, _ = fmt.Fprintln(tw, "ID\tACTION\tSERVICE\tIMAGE\tSTATUS\tREQUESTED BY\tCREATED\tALSO REMOVES\tCOMPOSE")
 	for _, a := range approvals {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", a.ID, a.Action, a.ServiceName, a.Image, a.Status, a.RequestedByName, a.CreatedAt, orDash(approvalRemovesLine(a)))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", a.ID, a.Action, a.ServiceName, a.Image, a.Status, a.RequestedByName, a.CreatedAt, orDash(approvalRemovesLine(a)), approvalComposeCell(a))
 	}
 	_ = tw.Flush()
+}
+
+// approvalComposeCell shows the file and profiles a held compose deploy would run, "-" for any other approval.
+func approvalComposeCell(a deployApprovalResource) string {
+	if a.Profiles == nil {
+		return "-"
+	}
+	change := "profiles " + compose.ProfilesChange(a.DeployedProfiles, a.Profiles)
+	if a.ComposePath == "" {
+		return change
+	}
+	return a.ComposePath + ", " + change
 }
 
 func deployApprovalsListUsage(prog string) string {
@@ -321,6 +334,12 @@ func printDeployApprovalHuman(out io.Writer, a deployApprovalResource) {
 		_, _ = fmt.Fprintf(out, "source:        %s\n", a.SourceServiceName)
 	}
 	_, _ = fmt.Fprintf(out, "image:         %s\n", a.Image)
+	if a.ComposePath != "" {
+		_, _ = fmt.Fprintf(out, "compose file:  %s\n", a.ComposePath)
+	}
+	if a.Profiles != nil {
+		_, _ = fmt.Fprintf(out, "profiles:      %s\n", compose.ProfilesChange(a.DeployedProfiles, a.Profiles))
+	}
 	_, _ = fmt.Fprintf(out, "status:        %s\n", a.Status)
 	if removes := approvalRemovesLine(a); removes != "" {
 		_, _ = fmt.Fprintf(out, "also removes:  %s (data volumes are kept)\n", removes)

@@ -20,7 +20,8 @@ func gitWritebackUsage(prog string) string {
   %[1]s git pr open <owner/repo> --head <branch> --title <text> [--base <branch>] [--body <text>]
 
 Writes go to a branch, never the default branch. get, put, commit and pr open also take
---provider gitlab|gitea|forgejo (default github) and --connection <id>. Flags for put and commit:
+--provider gitlab|gitea|forgejo|bitbucket|azure_devops (default github)
+and --connection <id>. An azure_devops repository is <project/repo>. Flags for put and commit:
   --branch <name>   branch to write (default: a new one under the configured prefix)
   --base <name>     branch a new branch starts from (default: the default branch)
   --pr              open a pull request after the commit
@@ -42,8 +43,8 @@ func splitForgeRepo(forge apiclient.GitForge, s string) (owner, repo string, ok 
 }
 
 func bindGitForge(c *protectionCmd, f *apiclient.GitForge) {
-	c.fs.StringVar(&f.Provider, "provider", "", "git host: github (default), gitlab, gitea or forgejo")
-	c.fs.StringVar(&f.Connection, "connection", "", "connected account id for gitlab, gitea or forgejo (default: the default account)")
+	c.fs.StringVar(&f.Provider, "provider", "", "git host: github (default), gitlab, gitea, forgejo, bitbucket or azure_devops")
+	c.fs.StringVar(&f.Connection, "connection", "", "connected account id for any host but github (default: the default account)")
 }
 
 func runGitFile(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

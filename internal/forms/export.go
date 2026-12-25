@@ -29,7 +29,7 @@ func WriteCSV(w io.Writer, subs []store.FormSubmission) error {
 	cw := csv.NewWriter(w)
 	header := []string{"id", "created_at", "spam"}
 	for _, c := range cols {
-		header = append(header, csvCell(c))
+		header = append(header, CSVCell(c))
 	}
 	if err := cw.Write(header); err != nil {
 		return fmt.Errorf("forms: write csv: %w", err)
@@ -37,7 +37,7 @@ func WriteCSV(w io.Writer, subs []store.FormSubmission) error {
 	for _, s := range subs {
 		row := []string{fmt.Sprint(s.ID), s.CreatedAt.UTC().Format(time.RFC3339), fmt.Sprint(s.Spam)}
 		for _, c := range cols {
-			row = append(row, csvCell(s.Fields[c]))
+			row = append(row, CSVCell(s.Fields[c]))
 		}
 		if err := cw.Write(row); err != nil {
 			return fmt.Errorf("forms: write csv: %w", err)
@@ -47,7 +47,8 @@ func WriteCSV(w io.Writer, subs []store.FormSubmission) error {
 	return cw.Error()
 }
 
-func csvCell(v string) string {
+// CSVCell quotes a cell a spreadsheet would run as a formula.
+func CSVCell(v string) string {
 	if v != "" && strings.ContainsRune("=+-@\t\r", rune(v[0])) {
 		return "'" + v
 	}

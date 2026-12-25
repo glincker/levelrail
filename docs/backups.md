@@ -70,6 +70,8 @@ levelrail-cli app-volume-backups restore <app> <volume> --backup <id> --dry-run
 levelrail-cli app-volume-backups restore <app> <volume> --backup <id> --confirm <app>/<volume>
 ```
 
+For an app volume, the dry run and the dashboard restore dialog compare the backup with the current files and list what would be added, overwritten and deleted. See [Preview a volume restore](/prove-your-backups-work#preview-a-volume-restore).
+
 The app is stopped during a volume restore and started again after it. For more options see [Restore and retention](/restore-and-retention). To restore the server itself, see [Control plane backup](/control-plane-backup#restoring).
 
 ### Restore one table
@@ -282,6 +284,22 @@ A database dump and a volume archive both stream from their source to the bucket
 
 App volume backups (manual and scheduled), restores and restore-as-new run on the node the app is on, through that node's agent. If the node is not connected, the agent is too old, or the volume is not on that node, the run is recorded as failed with the reason. It never falls back to the control plane's own Docker.
 
+### Cancel a run
+
+A running backup, restore or restore drill has a cancel button in its history row. From the CLI, pass the run's ID:
+
+```bash
+levelrail-cli backups cancel <run-id>
+```
+
+| Run | What happens |
+| --- | --- |
+| Backup | The unfinished copy is not kept. A paused app is resumed and its post-backup command still runs. |
+| In-place restore | Works until the restore starts to replace data. After that the request is refused with `409` and the restore runs to the end. |
+| Restore drill | The scratch copy is deleted. The backup and the live data are not touched. |
+
+The row reads `canceled` once everything is put back, and its error says who canceled it. If the app could not be resumed or its post-backup command failed, the row reads `failed` instead, with the reason. A canceled run is not counted as a failure in backup health or alerts.
+
 ### Schedules
 
 Database schedules are stored on the database itself. App volume schedules are stored per named volume, because a service can declare several named volumes in `app.yaml` and there is no single "app" to attach one schedule to. Both use the same cron validation (a bad cron string returns `400` at request time), the same retention fields, and the same check that the target exists before saving.
@@ -392,9 +410,14 @@ Restore drills do not run on local or node directory targets. The Backups page s
 | `GET` | `/api/v1/backups/drills?service=&volume=&database=&limit=` | `read` |
 | `GET` | `/api/v1/backups/drills/{id}` | `read` |
 | `POST` | `/api/v1/backups/drills` | `write:sensitive` |
+| `POST` | `/api/v1/backups/runs/{id}/cancel` | `write:sensitive` |
+| `POST` | `/api/v1/backups/drills/{id}/cancel` | `write:sensitive` |
+| `POST` | `/api/v1/backups/restores/{id}/cancel` | `root` |
 | `POST` | `/api/v1/backups/protection/refresh` | `write:sensitive` |
 | `GET` | `/api/v1/apps/{name}/volumes/{volume}/backup-policy` | `read` |
 | `PUT` | `/api/v1/apps/{name}/volumes/{volume}/backup-policy` | `write:sensitive` |
+| `GET` | `/api/v1/apps/{name}/volumes/{volume}/backup-policy/exclude-check?path=&path=` | `read:sensitive` |
+| `GET` | `/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/restore-preview` | `read:sensitive` |
 | `POST` | `/api/v1/apps/{name}/volumes/{volume}/restore-to` | `write:sensitive` |
 | `POST` | `/api/v1/apps/{name}/volumes/{volume}/backups` | `write:sensitive` |
 | `GET` | `/api/v1/apps/{name}/volumes/{volume}/backups?limit=&before=` | `read` |
@@ -435,6 +458,7 @@ levelrail-cli registry tags --repository NAME
 levelrail-cli backups schedule set <database> --target ID --cron EXPR [--retain N] [--retain-days N]
 levelrail-cli backups schedule clear <database>
 levelrail-cli backups schedule pause|resume <database>
+levelrail-cli backups cancel <run-id>
 levelrail-cli backups delete <database> <backup-id>
 levelrail-cli backups list-all [--limit N] [--before RFC3339]
 levelrail-cli backups health
@@ -443,7 +467,7 @@ levelrail-cli backups drill run --backup ID
 levelrail-cli backups drill list [--app A --volume V | --database D]
 levelrail-cli backups drill show <drill-id>
 levelrail-cli backups volumes list <app> <volume>
-levelrail-cli backups volumes policy get|set <app> <volume> [--retain-daily N --retain-weekly N --retain-monthly N --pre-hook CMD --post-hook CMD --pause]
+levelrail-cli backups volumes policy get|set <app> <volume> [--retain-daily N --retain-weekly N --retain-monthly N --pre-hook CMD --post-hook CMD --pause --exclude PATH ... --clear-excludes --dry-run]
 levelrail-cli backups volumes restore <app> <volume> --backup ID [--target-app APP] [--node NODE] [--new-volume NAME]
 
 levelrail-cli app-volume-backups schedule set <app> <volume> --target ID --cron EXPR [--retain N] [--retain-days N]

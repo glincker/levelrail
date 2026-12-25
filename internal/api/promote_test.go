@@ -346,3 +346,30 @@ func TestHandlePromoteApp_DeployFreeze(t *testing.T) {
 		})
 	}
 }
+
+func TestPromoteRefusesTargetInAnotherEnvironment(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedPromotionFixture(t, db)
+	ctx := context.Background()
+	if err := db.SaveEnvironment(ctx, store.Environment{ID: "env_other", ProjectID: "proj_1", Name: "other", CreatedAt: "2026-08-20T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		env             string
+		preview, action int
+	}{
+		{"env_other", http.StatusConflict, http.StatusConflict},
+		{"", http.StatusOK, http.StatusAccepted}, // an untagged target has no environment to differ from
+	} {
+		if err := db.SetServiceEnvironment(ctx, "web-prod", tc.env); err != nil {
+			t.Fatal(err)
+		}
+		if rec := serve(rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web-staging/promote/preview?to=env_prod&target=web-prod", "")); rec.Code != tc.preview {
+			t.Errorf("env %q: preview = %d, want %d: %s", tc.env, rec.Code, tc.preview, rec.Body.String())
+		}
+		if rec := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web-staging/promote", `{"to":"env_prod","target":"web-prod","confirm":true}`)); rec.Code != tc.action {
+			t.Errorf("env %q: promote = %d, want %d: %s", tc.env, rec.Code, tc.action, rec.Body.String())
+		}
+	}
+}

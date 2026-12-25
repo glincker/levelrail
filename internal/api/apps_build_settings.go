@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -46,6 +47,11 @@ type appBuildSettingsResource struct {
 	OverrideMaxBytes   int          `json:"override_max_bytes"`
 	PatchMaxCount      int          `json:"patch_max_count"`
 	PatchMaxBytes      int          `json:"patch_max_bytes"`
+	// Platforms builds one image for every listed CPU type; empty builds for the app's own server.
+	Platforms       []string `json:"platforms"`
+	PlatformChoices []string `json:"platform_choices"`
+	// PlatformsBlocked says why such a build cannot run now: registry_off, transfer_off, registry_key or registry_starting.
+	PlatformsBlocked string `json:"platforms_blocked,omitempty"`
 }
 
 // buildPatch is one named unified diff on the wire.
@@ -64,6 +70,8 @@ type setAppBuildSettingsRequest struct {
 	// DockerfileOverride "" clears it; Patches replaces the whole ordered list.
 	DockerfileOverride *string       `json:"dockerfile_override,omitempty"`
 	Patches            *[]buildPatch `json:"patches,omitempty"`
+	// Platforms [] goes back to one CPU type.
+	Platforms *[]string `json:"platforms,omitempty"`
 }
 
 func buildSettingValueMax() int {
@@ -77,7 +85,13 @@ func (rt *Router) loadAppBuildSettings(ctx context.Context, name string) (appBui
 		OverrideMaxBytes: runtimesettings.ClampLimit(runtimesettings.KeyBuildOverrideMaxBytes, 0),
 		PatchMaxCount:    runtimesettings.ClampLimit(runtimesettings.KeyBuildPatchMaxCount, 0),
 		PatchMaxBytes:    runtimesettings.ClampLimit(runtimesettings.KeyBuildPatchMaxBytes, 0),
+		Platforms:        []string{}, PlatformChoices: build.MultiPlatforms(),
 	}
+	blocked, err := rt.platformsBlocked(ctx)
+	if err != nil {
+		return out, err
+	}
+	out.PlatformsBlocked = blocked
 	if rt.gitSources != nil {
 		gs, err := rt.gitSources.GetGitSource(ctx, name)
 		if err != nil && !errors.Is(err, store.ErrGitSourceNotFound) {
@@ -95,6 +109,7 @@ func (rt *Router) loadAppBuildSettings(ctx context.Context, name string) (appBui
 		}
 		out.Target, out.NoCache, out.Provider, out.UpdatedAt = s.Target, s.NoCache, s.Provider, s.UpdatedAt
 		out.DockerfileOverride = s.DockerfileOverride
+		out.Platforms = append(out.Platforms, s.Platforms...)
 		for _, p := range s.Patches {
 			out.Patches = append(out.Patches, buildPatch{Name: p.Name, Diff: p.Diff})
 		}
@@ -172,6 +187,14 @@ func (rt *Router) handleSetAppBuildSettings(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if err := build.ValidatePlatforms(next.Platforms); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if len(next.Platforms) > 0 && slices.Contains(settingsChanged, "platforms") && cur.PlatformsBlocked != "" {
+		writeError(w, http.StatusConflict, platformsBlockedMessage(cur.PlatformsBlocked))
+		return
+	}
 	if (len(settingsChanged) > 0 || len(sourceChanged) > 0) && rt.deploysFromServicesMap(ctx, name) {
 		writeError(w, http.StatusConflict, "this app deploys from a services map, which does not apply stored build settings; set them in that map instead")
 		return
@@ -183,7 +206,7 @@ func (rt *Router) handleSetAppBuildSettings(w http.ResponseWriter, r *http.Reque
 		rt.auditAppBuildSettings(r, name, sourceChanged)
 	}
 	if len(settingsChanged) > 0 {
-		row := store.AppBuildSettings{AppName: name, Target: next.Target, NoCache: next.NoCache, Provider: next.Provider, DockerfileOverride: next.DockerfileOverride}
+		row := store.AppBuildSettings{AppName: name, Target: next.Target, NoCache: next.NoCache, Provider: next.Provider, DockerfileOverride: next.DockerfileOverride, Platforms: next.Platforms}
 		for _, p := range next.Patches {
 			row.Patches = append(row.Patches, store.BuildPatch{Name: p.Name, Diff: p.Diff})
 		}
@@ -231,6 +254,12 @@ func mergeBuildSettings(cur appBuildSettingsResource, req setAppBuildSettingsReq
 	if req.NoCache != nil && *req.NoCache != next.NoCache {
 		next.NoCache = *req.NoCache
 		settings = append(settings, "no_cache")
+	}
+	if req.Platforms != nil {
+		if picked := slices.Sorted(slices.Values(*req.Platforms)); !slices.Equal(picked, next.Platforms) {
+			next.Platforms = picked
+			settings = append(settings, "platforms")
+		}
 	}
 	return next, source, settings
 }
@@ -326,7 +355,7 @@ func (rt *Router) snapshotBuildSettings(ctx context.Context, name string) *deplo
 	}
 	if s, found, err := rt.buildSettings.GetAppBuildSettings(ctx, name); err == nil && found {
 		snap.Target, snap.NoCache, snap.Provider = s.Target, s.NoCache, s.Provider
-		snap.DockerfileOverride = s.DockerfileOverride
+		snap.DockerfileOverride, snap.Platforms = s.DockerfileOverride, s.Platforms
 		for _, p := range s.Patches {
 			snap.Patches = append(snap.Patches, deploy.HeldPatch{Name: p.Name, Diff: p.Diff})
 		}
@@ -341,7 +370,7 @@ func (rt *Router) applyAppBuildSettings(ctx context.Context, name string, req *d
 		req.NoCache, req.PullBase = true, true
 	}
 	if held, ok := ctx.Value(heldBuildSettingsKey{}).(deploy.HeldBuildSettings); ok {
-		hs := store.AppBuildSettings{Target: held.Target, NoCache: held.NoCache, Provider: held.Provider, DockerfileOverride: held.DockerfileOverride}
+		hs := store.AppBuildSettings{Target: held.Target, NoCache: held.NoCache, Provider: held.Provider, DockerfileOverride: held.DockerfileOverride, Platforms: held.Platforms}
 		for _, p := range held.Patches {
 			hs.Patches = append(hs.Patches, store.BuildPatch{Name: p.Name, Diff: p.Diff})
 		}
@@ -369,7 +398,7 @@ func applyStoredBuildSettings(s store.AppBuildSettings, req *deploy.Request) {
 	if req.RailpackProvider == "" {
 		req.RailpackProvider = s.Provider
 	}
-	req.DockerfileOverride = s.DockerfileOverride
+	req.DockerfileOverride, req.Platforms = s.DockerfileOverride, s.Platforms
 	for _, p := range s.Patches {
 		req.SourcePatches = append(req.SourcePatches, build.SourcePatch{Name: p.Name, Diff: p.Diff})
 	}

@@ -194,11 +194,20 @@ func (db *DB) FreezeMaintenanceWindows(ctx context.Context, serviceName string, 
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("store: freeze maintenance project lookup: %w", err)
 	}
+	return db.freezeMaintenanceWindows(ctx, serviceName, project.String, now)
+}
+
+// ProjectFreezeMaintenanceWindows is FreezeMaintenanceWindows for work that runs in a project without an app.
+func (db *DB) ProjectFreezeMaintenanceWindows(ctx context.Context, projectID string, now time.Time) ([]DeployFreezeWindow, error) {
+	return db.freezeMaintenanceWindows(ctx, "", projectID, now)
+}
+
+func (db *DB) freezeMaintenanceWindows(ctx context.Context, serviceName, projectID string, now time.Time) ([]DeployFreezeWindow, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT `+maintenanceColumns+` FROM maintenance_windows
 		WHERE freeze = 1 AND ends_at > ?
-		  AND (scope = 'all' OR (scope = 'app' AND target = ?) OR (scope = 'project' AND target = ? AND target != ''))
-	`, statusTime(now), serviceName, project.String)
+		  AND (scope = 'all' OR (scope = 'app' AND target = ? AND target != '') OR (scope = 'project' AND target = ? AND target != ''))
+	`, statusTime(now), serviceName, projectID)
 	if err != nil {
 		return nil, fmt.Errorf("store: list freeze maintenance windows: %w", err)
 	}

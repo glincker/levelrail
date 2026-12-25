@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 )
 
 // ErrCloneRestoreNotFound is returned by FinishCloneRestore when id
@@ -105,6 +106,15 @@ func (db *DB) ListCloneRestoresPage(ctx context.Context, sourceDatabaseName stri
 		return nil, fmt.Errorf("store: iterate clone restore rows: %w", err)
 	}
 	return out, nil
+}
+
+// CloneRestoredInto reports whether any clone restore, finished or not, targeted newDatabaseName since then.
+// Names are reused, so rows from before the current database was created do not count.
+func (db *DB) CloneRestoredInto(ctx context.Context, newDatabaseName string, since time.Time) (bool, error) {
+	// started_at has whole seconds in UTC, so since is cut to the same form.
+	n, err := db.countRows(ctx, `SELECT COUNT(*) FROM clone_restores WHERE new_database_name = ? AND started_at >= ?`,
+		newDatabaseName, since.UTC().Format(time.RFC3339))
+	return n > 0, err
 }
 
 // countRows runs a single-value COUNT(*) query.

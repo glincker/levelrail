@@ -71,17 +71,23 @@ export async function fetchDeployAttempts(
 // is running: matches queries/activity.ts's own refetchInterval
 // precedent, just conditional instead of constant.
 const RUNNING_ATTEMPT_POLL_INTERVAL_MS = 3_000
+// A deploy that waits for its server can take hours, so it is checked less often.
+const NODE_WAIT_POLL_INTERVAL_MS = 30_000
+
+function attemptPollInterval(attempts: DeployAttempt[]): number | false {
+  if (attempts.some((a) => a.status === 'running' || a.status === 'queued')) {
+    return RUNNING_ATTEMPT_POLL_INTERVAL_MS
+  }
+  return attempts.some((a) => a.waiting_for_node)
+    ? NODE_WAIT_POLL_INTERVAL_MS
+    : false
+}
 
 export function deployAttemptsQueryOptions(appName: string) {
   return queryOptions({
     queryKey: deployAttemptKeys.list(appName),
     queryFn: () => fetchDeployAttempts(appName),
-    refetchInterval: (query) =>
-      query.state.data?.some(
-        (a) => a.status === 'running' || a.status === 'queued',
-      )
-        ? RUNNING_ATTEMPT_POLL_INTERVAL_MS
-        : false,
+    refetchInterval: (query) => attemptPollInterval(query.state.data ?? []),
   })
 }
 

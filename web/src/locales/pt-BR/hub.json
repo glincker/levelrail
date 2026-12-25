@@ -101,6 +101,7 @@
       "waiting": "Aguardando"
     },
     "blocker": {
+      "node_offline": "Esperando um servidor offline",
       "slot": "Aguardando uma vaga de build",
       "project_slot": "Aguardando uma vaga de build do projeto",
       "memory_pressure": "Retido por pressão de memória",

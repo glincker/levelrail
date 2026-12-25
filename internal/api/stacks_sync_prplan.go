@@ -184,7 +184,7 @@ func (rt *Router) prPlanDeps(ctx context.Context, rec store.StackSyncRecord) prP
 		}
 		return rt.stackSyncPlan(ctx, rec, files)
 	}
-	gs := &store.GitSource{RepoURL: rec.Config.RepoURL}
+	gs := &store.GitSource{RepoURL: rec.Config.RepoURL, AppAuth: true}
 	if name := strings.TrimPrefix(rec.Config.CredentialRef, "app:"); rec.Config.CredentialRef != "" && rt.gitSources != nil {
 		if app, err := rt.gitSources.GetGitSource(ctx, name); err == nil && app != nil && sameRepo(app.RepoURL, rec.Config.RepoURL) {
 			gs = app

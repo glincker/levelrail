@@ -41,6 +41,9 @@ type ImageDelivery struct {
 	Built func(ctx context.Context, ref string) (bool, error)
 	// Limits is read once per transfer, so settings apply live.
 	Limits func(ctx context.Context) ImageDeliveryLimits
+	// Variant names the local copy that fits the node's CPU type when ref was built for several, "" when ref
+	// itself does. The name may come with an error when that copy cannot be fetched. Nil means every image has one type.
+	Variant func(ctx context.Context, nodeID, ref string) (string, error)
 }
 
 // WithImageDelivery lets node transports send images built on the control plane.
@@ -58,7 +61,8 @@ type imageDeliverer struct {
 
 	mu      sync.Mutex
 	flights map[string]*imageFlight
-	// sent maps a node and source image to the ID the node gave it, which differs across image store types.
+	// sent maps a node and source image, by ID and by variant name, to the ID the node gave it, which differs
+	// across image store types.
 	sent   map[string]string
 	active int
 	freed  chan struct{}
@@ -82,9 +86,13 @@ func deliveryKey(nodeID, ref, sourceID string) string {
 
 // deliveryState is what a delivery decision needs to know about one image.
 type deliveryState struct {
-	sourceID string
-	nodeID   string
-	present  bool
+	// sourceRef is the local reference to send, which the node receives under the name asked for.
+	sourceRef string
+	sourceID  string
+	// labelID is the ID desired state knows the image by.
+	labelID string
+	nodeID  string
+	present bool
 }
 
 // imageState compares the node's copy with the control plane's and fails when the image cannot get there.
@@ -108,18 +116,59 @@ func (t *GRPCTransport) imageState(ctx context.Context, ref string) (deliverySta
 	if err != nil {
 		return deliveryState{}, err
 	}
-	st := deliveryState{sourceID: sourceID, nodeID: onNode.GetId()}
+	st := deliveryState{sourceRef: ref, sourceID: sourceID, labelID: sourceID, nodeID: onNode.GetId()}
+	if t.images.Variant != nil {
+		if err := t.useVariant(ctx, ref, &st); err != nil || st.present {
+			return st, err
+		}
+	}
 	switch {
-	case sourceID == "" && st.nodeID == "":
+	case st.sourceID == "" && st.nodeID == "":
 		return st, fmt.Errorf("%w (image %s)", ErrImageSourceMissing, ref)
-	case sourceID == "" || sourceID == st.nodeID:
+	case st.sourceID == "" || st.sourceID == st.nodeID:
 		st.present = true
-	case st.nodeID != "":
-		t.images.mu.Lock()
-		st.present = t.images.sent[deliveryKey(t.nodeID, ref, sourceID)] == st.nodeID
-		t.images.mu.Unlock()
+	default:
+		st.present = t.images.wasSent(t.nodeID, ref, st.sourceID, st.nodeID)
 	}
 	return st, nil
+}
+
+// useVariant points st at the copy that fits the node's CPU type. When that copy cannot be had here, the
+// node's image only counts if it is the one sent as that variant: the tag alone may hold another build.
+func (t *GRPCTransport) useVariant(ctx context.Context, ref string, st *deliveryState) error {
+	variant, lookupErr := t.images.Variant(ctx, t.nodeID, ref)
+	if lookupErr != nil {
+		lookupErr = fmt.Errorf("agent: find the image for this node's CPU type: %w", lookupErr)
+	}
+	if variant == "" {
+		return lookupErr
+	}
+	partID, err := t.images.Source.InspectImageID(ctx, variant)
+	if err != nil {
+		return fmt.Errorf("agent: inspect the built image: %w", err)
+	}
+	if st.labelID == "" {
+		// The lookup restores a main image that was gone.
+		if st.labelID, err = t.images.Source.InspectImageID(ctx, ref); err != nil {
+			return fmt.Errorf("agent: inspect the built image: %w", err)
+		}
+	}
+	missing := fmt.Errorf("%w (image %s)", ErrImageSourceMissing, ref)
+	if st.labelID == "" {
+		return errors.Join(missing, lookupErr)
+	}
+	st.sourceRef, st.sourceID = variant, partID
+	if partID != "" {
+		return nil
+	}
+	if t.images.wasSent(t.nodeID, ref, variant, st.nodeID) {
+		st.present = true
+		return nil
+	}
+	if lookupErr != nil {
+		return lookupErr
+	}
+	return missing
 }
 
 // CheckImageDelivery reports why ref could not run on this node, nil when it is there, can be sent,
@@ -154,19 +203,26 @@ func (t *GRPCTransport) deliverImage(ctx context.Context, ref string) (sourceID 
 		return "", true, err
 	}
 	if !st.present {
-		if st.nodeID, err = t.images.send(ctx, t, ref, st.sourceID); err != nil {
+		if st.nodeID, err = t.images.send(ctx, t, ref, st.sourceRef, st.sourceID); err != nil {
 			return "", true, fmt.Errorf("agent: send image %s to the node: %w", ref, err)
 		}
 	}
-	if st.sourceID != st.nodeID {
-		return st.sourceID, true, nil
+	if st.labelID != st.nodeID {
+		return st.labelID, true, nil
 	}
 	return "", true, nil
 }
 
+// wasSent reports whether the node's image is the one it got when source, an ID or a variant name, was sent.
+func (d *imageDeliverer) wasSent(nodeID, ref, source, nodeImageID string) bool {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return nodeImageID != "" && d.sent[deliveryKey(nodeID, ref, source)] == nodeImageID
+}
+
 // send joins or starts the one transfer of this image to this node. A caller that runs out of time
 // leaves it running for its next attempt; the last caller to cancel stops it.
-func (d *imageDeliverer) send(ctx context.Context, t *GRPCTransport, ref, sourceID string) (string, error) {
+func (d *imageDeliverer) send(ctx context.Context, t *GRPCTransport, ref, sourceRef, sourceID string) (string, error) {
 	key := deliveryKey(t.nodeID, ref, sourceID)
 	d.mu.Lock()
 	f := d.flights[key]
@@ -174,7 +230,7 @@ func (d *imageDeliverer) send(ctx context.Context, t *GRPCTransport, ref, source
 		runCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 		f = &imageFlight{done: make(chan struct{}), cancel: cancel}
 		d.flights[key] = f
-		go d.run(runCtx, t, f, key, ref, sourceID)
+		go d.run(runCtx, t, f, key, ref, sourceRef, sourceID)
 	}
 	f.waiters++
 	d.mu.Unlock()
@@ -204,20 +260,23 @@ func (d *imageDeliverer) forget(key string, f *imageFlight) {
 	}
 }
 
-func (d *imageDeliverer) run(ctx context.Context, t *GRPCTransport, f *imageFlight, key, ref, sourceID string) {
+func (d *imageDeliverer) run(ctx context.Context, t *GRPCTransport, f *imageFlight, key, ref, sourceRef, sourceID string) {
 	defer f.cancel()
-	nodeID, err := d.transfer(ctx, t, ref, sourceID)
+	nodeID, err := d.transfer(ctx, t, ref, sourceRef, sourceID)
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	f.nodeID, f.err = nodeID, err
 	if err == nil {
 		d.sent[key] = nodeID
+		if sourceRef != ref {
+			d.sent[deliveryKey(t.nodeID, ref, sourceRef)] = nodeID
+		}
 	}
 	d.forget(key, f)
 	close(f.done)
 }
 
-func (d *imageDeliverer) transfer(ctx context.Context, t *GRPCTransport, ref, sourceID string) (string, error) {
+func (d *imageDeliverer) transfer(ctx context.Context, t *GRPCTransport, ref, sourceRef, sourceID string) (string, error) {
 	limits := d.Limits(ctx)
 	if err := d.acquire(ctx); err != nil {
 		return "", err
@@ -229,13 +288,13 @@ func (d *imageDeliverer) transfer(ctx context.Context, t *GRPCTransport, ref, so
 	t.mux.slow.bulk.Add(1)
 	defer t.mux.slow.bulk.Add(-1)
 
-	src := &closableSource{source: d.Source}
+	src := &closableSource{source: d.Source, saved: sourceRef}
 	res, err := imagemove.Transfer(ctx, src, &nodeImageStore{t: t, ref: ref, src: src, limits: limits}, imagemove.Request{Ref: ref, MaxBytes: limits.MaxBytes})
 	if err != nil {
 		return "", err
 	}
 	// The archive is read by tag, so a rebuild during the transfer could have changed what was sent.
-	now, err := d.Source.InspectImageID(ctx, ref)
+	now, err := d.Source.InspectImageID(ctx, sourceRef)
 	if err != nil {
 		return "", err
 	}
@@ -283,15 +342,20 @@ func withSourceImageLabel(labels map[string]string, sourceID string) map[string]
 // closableSource lets the node side end a blocked read of the archive when the load fails first.
 type closableSource struct {
 	source ImageSource
-	rc     io.ReadCloser
-	once   sync.Once
-	err    error
+	// saved is the local reference read; the archive names it as the one asked for.
+	saved string
+	rc    io.ReadCloser
+	once  sync.Once
+	err   error
 }
 
 func (s *closableSource) Save(ctx context.Context, ref string) (io.ReadCloser, error) {
-	rc, err := s.source.SaveImage(ctx, ref)
+	rc, err := s.source.SaveImage(ctx, s.saved)
 	if err != nil {
 		return nil, err
+	}
+	if s.saved != ref {
+		rc = renameArchive(rc, s.saved, ref)
 	}
 	s.rc = rc
 	return s, nil

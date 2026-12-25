@@ -40,11 +40,6 @@ var devLoginLinkRun = func(ctx context.Context, bin string, env, args []string) 
 
 // mintDevLoginLink asks the control plane binary for a link; a refusal carries its own reason.
 func mintDevLoginLink(prog string, o devOptions, st localmode.State, lookupEnv func(string) (string, bool)) (res devLoginLinkResult, err error) {
-	self, _ := os.Executable()
-	bin, err := controlPlaneBinary(prog, o.bin, lookupEnv, self, func(p string) bool { _, e := os.Stat(p); return e == nil }, exec.LookPath)
-	if err != nil {
-		return res, err
-	}
 	args := []string{"login-link", "--json"}
 	if o.user != "" {
 		args = append(args, "--user", o.user)
@@ -52,12 +47,12 @@ func mintDevLoginLink(prog string, o devOptions, st localmode.State, lookupEnv f
 	if o.ttl != 0 {
 		args = append(args, "--ttl", o.ttl.String())
 	}
-	out, errOut, err := devLoginLinkRun(context.Background(), bin, controlPlaneEnv(st.DataDir), args)
+	out, errOut, err := runInstanceCommand(context.Background(), prog, o, st, lookupEnv, args)
 	if err != nil {
 		return res, controlPlaneError(out, errOut, err)
 	}
 	if err := json.Unmarshal(out, &res); err != nil || res.Path == "" {
-		return res, fmt.Errorf("unexpected output from %s; is it the same version as this CLI?", bin)
+		return res, errors.New("unexpected output from the control plane; is it the same version as this CLI?")
 	}
 	return res, nil
 }

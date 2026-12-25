@@ -44,14 +44,14 @@ func (rt *Router) reportStackSync(ctx context.Context, rec store.StackSyncRecord
 	if prevState, _ := stackSyncOutcome(prev); prev.LastSHA == st.LastSHA && prevState == state {
 		return
 	}
-	// A credential_ref app lends its connection; otherwise the repo URL alone picks the forge.
-	gs := &store.GitSource{RepoURL: rec.Config.RepoURL}
+	// A credential_ref app lends its connection; otherwise only the GitHub App can match the repo URL.
+	gs := &store.GitSource{RepoURL: rec.Config.RepoURL, AppAuth: true}
 	if name := strings.TrimPrefix(rec.Config.CredentialRef, "app:"); rec.Config.CredentialRef != "" {
 		if app, err := rt.gitSources.GetGitSource(ctx, name); err == nil && app != nil && sameRepo(app.RepoURL, rec.Config.RepoURL) {
 			gs = app
 		}
 	}
-	f, err := rt.resolveForge(ctx, gs)
+	f, err := rt.resolveStatusForge(ctx, gs)
 	if errors.Is(err, errNoForge) {
 		return
 	}

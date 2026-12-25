@@ -27,5 +27,21 @@
     "app": "Apps",
     "node": "Nodes (root)",
     "hub": "Hub activity (root)"
+  },
+  "export": "Export",
+  "exportAs": "Export as {{format}}",
+  "exportTruncated": "The file was cut at the export limit. The newest lines were kept.",
+  "alert": "Alert on this",
+  "alertNeedsApps": "No app log lines in these results.",
+  "alertNeedsFilter": "Add search text or a level to create an alert.",
+  "alertApps": "Apps to watch",
+  "alertAppsHint": "The same rule is created on each app picked. Only apps in the shown results are listed.",
+  "alertCreatedAcross_one": "Alert rule created on {{count}} app",
+  "alertCreatedAcross_other": "Alert rule created on {{count}} apps",
+  "alertPartial": "Created {{created}}, failed {{failed}}. Retry creates the rule on the failed apps only.",
+  "format": {
+    "csv": "CSV",
+    "ndjson": "NDJSON",
+    "text": "Text"
   }
 }

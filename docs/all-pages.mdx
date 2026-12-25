@@ -30,7 +30,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Install on a cloud VM](/install-on-cloud): Copy-paste user data and startup scripts that install the control plane on a fresh AWS, Google Cloud, Azure, DigitalOcean or Hetzner VM, with the ports to open.
 - [Cloud firewall rules](/cloud-firewall-rules): Copy-paste cloud firewall rules for DigitalOcean, Hetzner, AWS, Google Cloud, Oracle Cloud and Azure: ports 80 and 443, and optionally 8080 from your own IP.
 - [Install on Oracle Cloud Always Free (Arm)](/install-on-oracle-cloud): Create an Always Free Arm VM on Oracle Cloud, open both firewall layers, install Levelrail, and what to know about capacity and idle reclamation.
-- [Run it on your laptop](/local-development): Start a private Levelrail instance on macOS or Linux with one command, deploy apps to name.localhost addresses, and reset it whenever you like.
+- [Run it on your laptop](/local-development): Start a private Levelrail instance on macOS, Windows or Linux with one command, deploy apps to name.localhost addresses, and reset it whenever you like.
 - [Desktop runtime (managed VM)](/desktop-runtime): Run Levelrail in a private Linux VM on your Mac. Experimental, Apple silicon first. Apps run isolated from your files, with no host Docker install.
 - [Desktop app](/desktop-app): A macOS app for Apple silicon that runs Levelrail on your Mac, watches your other Levelrail servers from the menu bar and opens their dashboards.
 - [Getting started](/getting-started): Install Levelrail on a Linux server with one command, open the dashboard, deploy a template and a Git app, then add a domain with HTTPS in about ten minutes.
@@ -188,8 +188,8 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Hub inventory](/hubs/inventory): One read-only view of what you run where across every connected hub: servers, firewalls or security groups, networks, volumes, DNS zones and load balancers.
 - [Several Cloudflare accounts](/hubs/cloudflare-accounts): Connect more than one Cloudflare account. DNS records, tunnels and certificates use the account that holds the domain's zone.
 - [Hetzner Cloud hub](/hubs/hetzner): Connect a Hetzner Cloud project to see its servers, firewalls, volumes, floating IPs and primary IPs next to your other hubs.
-- [Scheduled deploys](/scheduled-deploys): Redeploy the latest commit on a branch on a cron schedule, or schedule a one-shot image or git ref deploy, with freeze windows and catch-up.
-- [Pull request comment commands](/pr-comment-commands): Redeploy, roll back or check an app from a GitHub, GitLab or Gitea pull request comment. Limited to users with write access, off by default, with the same policy checks.
+- [Scheduled deploys](/scheduled-deploys): Redeploy the latest commit on a branch on a cron schedule, or schedule a one-shot image deploy, git ref deploy or promotion, with freeze windows and catch-up.
+- [Pull request comment commands](/pr-comment-commands): Redeploy, roll back or check an app from a GitHub, GitLab, Gitea or Bitbucket pull request comment. Limited to users with write access, off by default, with the same policy checks.
 - [Scheduled jobs](/scheduled-jobs): Run commands on a cron schedule against your app, in a fresh container with the app's env, secrets and volumes, with run history, logs, retries and alerts.
 - [Scheduled and background functions](/scheduled-functions): Call a path on your app on a cron schedule, wake it if it sleeps, and let long calls finish in the background with retries, overlap control and run history.
 - [Jobs](/jobs): Run a command once, to completion, with N completions, a parallelism cap, retries with exponential backoff and a final Succeeded or Failed status.
@@ -238,6 +238,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Standalone domains](/standalone-domains): Proxy a domain to a port on this server, a network address, an external URL, another app's port or a container, with no app needed, and find the DNS target.
 - [Domain setup stepper](/domains): The four-step guide on the app Domains tab that adds a domain, shows the DNS records, watches DNS resolve and reports the certificate.
 - [Dynamic DNS](/dynamic-dns): Keep a DNS name pointed at a server whose public IPv4 changes. Configure it from the dashboard or the CLI, no restart needed.
+- [App names on your network without a DNS server](/lan-names): Open an app as photos.local from any phone or computer on your home or office network. No DNS server, no public domain and nothing to install.
 - [App names in Pi-hole, AdGuard Home or Technitium](/lan-dns): Write app names into the DNS server on your own network, so every device at home opens an app by name. No public domain and no DNS entry by hand.
 - [DNS zones and records](/dns): Manage DNS zones and records at Cloudflare, Route53 or Google Cloud DNS, move name servers, verify delegation and propagation, and serve wildcard subdomains.
 - [DNS zones and nameserver delegation](/dns-zones): Check that your registrar points a domain at the nameservers of its DNS zone, and what each delegation state means.
@@ -352,7 +353,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Pipelines quickstart](/pipelines-quickstart): Pick a starter template, lint it on your laptop, keep it at project level, apply it to an app and watch the run.
 - [Pipelines: import from other CI](/pipelines-import): Convert GitHub Actions, Gitea, Forgejo, Woodpecker, Drone, GitLab CI and declarative Jenkins files into pipeline files, with a report that accounts for every construct.
 - [Git integrations](/git-integrations): Connect GitHub, GitLab, Bitbucket or Gitea for automatic git-triggered deploys, per-pull-request preview environments, and webhook history with replay.
-- [Azure DevOps](/azure-devops): Deploy from Azure Repos with a personal access token and a push service hook.
+- [Azure DevOps](/azure-devops): Deploy from Azure Repos with a personal access token, with a preview and a link comment for each pull request.
 - [Git reliability](/git-reliability): What the control plane caches and polls, what connection and webhook statuses mean, the variables behind them, and how to recover a push that did not deploy.
 - [Wait for CI before deploying](/ci-gate): Hold an automatic git deploy until the commit's CI checks conclude. Works with GitHub and GitLab, and the push is answered at once while the wait runs in the background.
 - [Deploy with git push](/git-push-deploy): Push a branch to a git remote on your own server and it builds and deploys that exact commit. On by default, with a per-app token.
@@ -559,10 +560,10 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Terminal UI](/cli-tui): Run Levelrail from the terminal with a live, keyboard-driven UI for apps, databases, deploys, nodes, domains, alerts and backups.
 - [Environment variables](/environment-variables): Reference for operator-facing APP_ environment variables not covered on feature pages, with defaults, units, and which component reads each one.
 - [Runtime settings](/runtime-settings): Find a runtime setting by area and key prefix, and change it from the dashboard or CLI.
-- [Security runtime settings](/runtime-settings-security): The 294 runtime settings in the Security area, with defaults, ranges and environment seed variables.
-- [Networking runtime settings](/runtime-settings-networking): The 238 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
-- [Deploys runtime settings](/runtime-settings-deploys): The 608 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
-- [Observability runtime settings](/runtime-settings-observability): The 490 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+- [Security runtime settings](/runtime-settings-security): The 297 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+- [Networking runtime settings](/runtime-settings-networking): The 242 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+- [Deploys runtime settings](/runtime-settings-deploys): The 625 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+- [Observability runtime settings](/runtime-settings-observability): The 492 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 - [Data retention runtime settings](/runtime-settings-data-retention): The 138 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 - [Experimental runtime settings](/runtime-settings-experimental): The 96 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
 - [API getting started: your first call](/api-getting-started): Point a client at your own control plane, check it is reachable, confirm who the token belongs to, and make the first authenticated call with curl or the CLI.

@@ -945,7 +945,7 @@
         "azure_devops": [
           "Repositórios que o dono do token pode ler",
           "Branches e commits para deploys",
-          "Entrega de webhooks para eventos de push"
+          "Entrega de webhooks para eventos de push e pull request"
         ]
       }
     },
@@ -962,7 +962,7 @@
     "azure_devops": {
       "title": "Azure DevOps",
       "description": "Conecte uma organização do Azure DevOps com um token de acesso pessoal para navegar por repositórios e fazer deploys acionados por push. Os repositórios aparecem como PROJECT/repo.",
-      "banner": "Os deploys rodam no push. Previews de pull request e status de commit não estão disponíveis para o Azure DevOps."
+      "banner": "Os deploys rodam no push, e cada pull request pode ter seu próprio preview com um comentário com o link. O status de build e deploy aparece nos commits e pull requests abertos."
     }
   },
   "pendingPairings": {
@@ -3206,7 +3206,7 @@
       "callbackLabel": "URL de callback",
       "callbackCopied": "Copiado",
       "instanceHelpAzure": "O endereço da sua organização, por exemplo https://dev.azure.com/ORG.",
-      "tokenHelpAzure": "User settings, Personal access tokens, com escopo Code (read and write). O token nunca é mostrado novamente."
+      "tokenHelpAzure": "User settings, Personal access tokens, com os escopos Code (read and write) e Code (status). O token nunca é mostrado novamente."
     },
     "token": {
       "title": "Conectar com um token",

@@ -79,6 +79,7 @@ The commands you used every day, and where they went. Levelrail commands are wri
 | `ps:rebuild` | `apps builds trigger APP --repo URL --ref REF` | Or push again |
 | `ps:scale web=2 worker=1` | `apps scale APP web=2 worker=1` or `apps scale APP --replicas N` | The `service=count` pairs set one count per service of a multi-service app, can not be combined with `--replicas`, and a failed update sets the earlier services back. |
 | `run APP cmd` | `apps run APP -- cmd` or `jobs run APP --command "cmd" --wait` | Runs once in a fresh container with the app's env and waits. `--service` picks a service. |
+| A one-time container of any image | `jobs run --image IMAGE --project P -- cmd` | No app needed. See [Run an image without an app](/jobs#run-an-image-without-an-app) |
 | `enter APP`, `ps:exec` | `apps exec APP -- cmd`, `apps console APP` | |
 | `logs APP -t` | `apps logs APP --follow` | `--tail N` and `--since 1h` also work. |
 | `storage:mount` | `apps volumes attach APP --name N --path P` | Named volumes. A host path needs root approval and a spec file |

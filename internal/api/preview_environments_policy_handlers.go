@@ -129,6 +129,8 @@ type previewPolicyResource struct {
 	RequireLabels  []string `json:"require_labels"`
 	// CatchMail gives each preview its own mail catcher and points its SMTP variables there.
 	CatchMail bool `json:"catch_mail"`
+	// RunWorkers starts worker processes in previews that have their own database; shared queues are not isolated.
+	RunWorkers bool `json:"run_workers"`
 	// GateKeptDomains lists preview hosts a change left alone because they have their own password.
 	GateKeptDomains []string `json:"gate_kept_domains,omitempty"`
 }
@@ -164,7 +166,7 @@ func (rt *Router) previewPolicyFor(ctx context.Context, appName string) (preview
 		ExcludeServices: append([]string{}, splitExcludeServices(s.ExcludeServices)...), RequireLabel: s.RequireLabel,
 		TargetBranches: nonNilStrings(s.TargetBranches), HeadInclude: nonNilStrings(s.HeadInclude),
 		HeadExclude: nonNilStrings(s.HeadExclude), RequireLabels: nonNilStrings(s.RequireLabels),
-		CatchMail: s.CatchMail,
+		CatchMail: s.CatchMail, RunWorkers: s.RunWorkers,
 	}, nil
 }
 
@@ -214,6 +216,7 @@ type setPreviewPolicyRequest struct {
 	HeadExclude    *[]string `json:"head_exclude,omitempty"`
 	RequireLabels  *[]string `json:"require_labels,omitempty"`
 	CatchMail      *bool     `json:"catch_mail,omitempty"`
+	RunWorkers     *bool     `json:"run_workers,omitempty"`
 }
 
 // handleSetPreviewPolicy handles PUT /api/v1/apps/{name}/preview-policy.
@@ -240,6 +243,7 @@ func (rt *Router) handleSetPreviewPolicy(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	defer rt.previewPolicyLocks.lock(name)()
 	s := rt.previewSettings(ctx, name)
 	before := s
 	if req.OnLimit != nil {
@@ -298,17 +302,30 @@ func (rt *Router) handleSetPreviewPolicy(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
+	if msg := applyPreviewWorkersField(*gs, &s, req); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
 	if err := rt.previewEnvironments.SavePreviewAppSettings(ctx, s); err != nil {
 		rt.internalError(w, "api: set preview policy: save", err)
 		return
 	}
+	// Before any later step can fail. Off runs on every explicit request, so a repeat retries what an earlier one missed.
+	var stopErr error
+	if req.RunWorkers != nil && !*req.RunWorkers {
+		stopErr = rt.stopPreviewWorkers(context.WithoutCancel(ctx), name)
+	}
 	if err := rt.recordSeedGrants(r, name, seedGrants); err != nil {
-		rt.internalError(w, "api: set preview policy: record seed access", err)
+		rt.internalError(w, "api: set preview policy: record seed access", errors.Join(err, stopErr))
 		return
 	}
 	kept, gerr := rt.applyPreviewGateHosts(ctx, name, req)
 	if gerr != nil {
-		rt.internalError(w, "api: set preview policy: update preview gates", gerr, slog.String("name", name))
+		rt.internalError(w, "api: set preview policy: update preview gates", errors.Join(gerr, stopErr), slog.String("name", name))
+		return
+	}
+	if stopErr != nil {
+		rt.internalError(w, "api: set preview policy: stop preview workers", stopErr, slog.String("name", name))
 		return
 	}
 	rt.logger.Info("api: preview policy updated", slog.String("name", name), slog.String("on_limit", s.OnLimit),

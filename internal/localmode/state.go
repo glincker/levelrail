@@ -52,6 +52,11 @@ type State struct {
 	Started   time.Time `json:"started"`
 	// PortChange marks a supervisor that can move ports while running.
 	PortChange bool `json:"port_change,omitempty"`
+	// Container is the control plane's container name when it runs in Docker, on the engine at Engine.
+	Container string `json:"container,omitempty"`
+	Engine    string `json:"engine,omitempty"`
+	// PublisherID is the container that publishes the loopback ports, empty while it is not running.
+	PublisherID string `json:"publisher_id,omitempty"`
 }
 
 // WriteState records st in its data dir.

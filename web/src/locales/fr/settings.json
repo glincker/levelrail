@@ -936,7 +936,7 @@
         "azure_devops": [
           "Dépôts que le propriétaire du jeton peut lire",
           "Branches et commits pour les déploiements",
-          "Envoi des webhooks pour les événements push"
+          "Envoi des webhooks pour les événements push et de demande de tirage"
         ]
       }
     },
@@ -953,7 +953,7 @@
     "azure_devops": {
       "title": "Azure DevOps",
       "description": "Connectez une organisation Azure DevOps avec un jeton d'accès personnel pour parcourir les dépôts et déployer à chaque push. Les dépôts s'affichent sous la forme PROJET/dépôt.",
-      "banner": "Les déploiements se lancent à chaque push. Les aperçus des demandes de tirage et les statuts de commit ne sont pas disponibles pour Azure DevOps."
+      "banner": "Les déploiements se lancent à chaque push, et chaque demande de tirage peut avoir son propre aperçu avec un commentaire contenant le lien. Le statut de build et de déploiement s'affiche sur les commits et les demandes de tirage ouvertes."
     }
   },
   "pendingPairings": {
@@ -3174,7 +3174,7 @@
       "callbackLabel": "URL de rappel",
       "callbackCopied": "Copié",
       "instanceHelpAzure": "L'adresse de votre organisation, par exemple https://dev.azure.com/ORG.",
-      "tokenHelpAzure": "Paramètres utilisateur, Jetons d'accès personnels, avec la permission Code (lecture et écriture). Le jeton n'est jamais réaffiché."
+      "tokenHelpAzure": "Paramètres utilisateur, Jetons d'accès personnels, avec les permissions Code (lecture et écriture) et Code (statut). Le jeton n'est jamais réaffiché."
     },
     "token": {
       "title": "Se connecter avec un jeton",

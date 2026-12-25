@@ -101,6 +101,7 @@
       "waiting": "En espera"
     },
     "blocker": {
+      "node_offline": "Esperando a un servidor desconectado",
       "slot": "Esperando una ranura de compilación",
       "project_slot": "Esperando una ranura del proyecto",
       "memory_pressure": "Retenido por presión de memoria",

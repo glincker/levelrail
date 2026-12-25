@@ -17,11 +17,14 @@ export const branchDeployKeys = {
 
 const DEPLOYING_POLL_INTERVAL_MS = 3_000
 
-function baseUrl(appName: string): string {
+export function branchDeploysUrl(appName: string): string {
   return `/api/v1/apps/${encodeURIComponent(appName)}/branch-deploys`
 }
 
-async function failure(res: Response, what: string): Promise<ApiError> {
+export async function branchDeployFailure(
+  res: Response,
+  what: string,
+): Promise<ApiError> {
   return new ApiError(
     res.status,
     await readErrorMessage(res, `${what} failed: ${res.status}`),
@@ -31,8 +34,8 @@ async function failure(res: Response, what: string): Promise<ApiError> {
 export async function fetchBranchDeploys(
   appName: string,
 ): Promise<BranchDeploys> {
-  const res = await fetch(baseUrl(appName))
-  if (!res.ok) throw await failure(res, 'fetch branch deploys')
+  const res = await fetch(branchDeploysUrl(appName))
+  if (!res.ok) throw await branchDeployFailure(res, 'fetch branch deploys')
   return (await res.json()) as BranchDeploys
 }
 
@@ -55,12 +58,14 @@ export function useSetBranchDeploySettings(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<BranchDeploys, ApiError, BranchDeploySettingsUpdate>({
     mutationFn: async (update) => {
-      const res = await fetch(baseUrl(appName), {
+      const res = await fetch(branchDeploysUrl(appName), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(update),
       })
-      if (!res.ok) throw await failure(res, 'save branch deploy settings')
+      if (!res.ok) {
+        throw await branchDeployFailure(res, 'save branch deploy settings')
+      }
       return (await res.json()) as BranchDeploys
     },
     onSuccess: (data) => {
@@ -74,13 +79,13 @@ export function useDeleteBranchDeploy(appName: string) {
   return useMutation<void, ApiError, string>({
     mutationFn: async (slug) => {
       const res = await fetch(
-        `${baseUrl(appName)}/${encodeURIComponent(slug)}`,
+        `${branchDeploysUrl(appName)}/${encodeURIComponent(slug)}`,
         {
           method: 'DELETE',
         },
       )
       if (!res.ok && res.status !== 207) {
-        throw await failure(res, 'delete branch deploy')
+        throw await branchDeployFailure(res, 'delete branch deploy')
       }
     },
     onSettled: () =>

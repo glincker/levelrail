@@ -338,7 +338,7 @@ func (rt *Router) enqueuePolledHead(ctx context.Context, name string, gs store.G
 	}
 	hr := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: head, CommitLabel: head, CommitSHA: head, Before: before, Branch: gs.Branch}
 	if held, msg := rt.holdIfFrozen(ctx, name, hr, name+":"+head, store.DeployAttemptSourcePoll); held {
-		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+		if holdCheckFailed(msg) {
 			// Leave the head unseen so the next poll retries once the freeze check works.
 			return errors.New(strings.TrimSpace(msg))
 		}

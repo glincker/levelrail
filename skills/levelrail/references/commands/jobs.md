@@ -16,6 +16,8 @@ Usage:
   levelrail-cli jobs update <app> <job> [flags] [-- <command> [args...]]
   levelrail-cli jobs run <app> <job> [--wait] [--poll D]
   levelrail-cli jobs run <app> --command "CMD" [--completions N] [--parallelism P] [--backoff-limit B] [--timeout D] [--wait]
+  levelrail-cli jobs run --image IMAGE --project P [flags] [-- <command> [args...]]
+  levelrail-cli jobs image list|get|cancel [<job-id>] --project P
   levelrail-cli jobs rerun <app> <job-id> <run-id> [-- <command> [args...]]
   levelrail-cli jobs cancel <job-id>                 cancel a running one-off job
   levelrail-cli jobs pause <app> <job>

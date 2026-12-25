@@ -5,6 +5,8 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 	"text/tabwriter"
@@ -20,14 +22,15 @@ func logsExplorerUsage(prog string) string {
   %[1]s logs saved create <name> [--app NAME] [--q T] [--level L] [--stream S] [--field k=v]... [--range 1h] [--share] [--pin]
   %[1]s logs saved run <id> [--limit N]
   %[1]s logs saved delete <id>
-  %[1]s logs alert-from <app> --name NAME (--count N | --per-minute R) [--q T] [--regex RE] [--level L] [--field k=v]...
+  %[1]s logs alert-from <app>[,<app>...] --name NAME (--count N | --per-minute R) [--q T] [--regex RE] [--level L] [--field k=v]...
         [--window 5m] [--cooldown 15m] [--severity S] [--channel ID | --notify-url URL --notify-kind K]
 
 signatures clusters similar error lines (numbers, ids and timestamps are
 normalised away) and prints the top clusters with counts. --new compares with
 the window of equal length just before and marks clusters that are new.
 alert-from creates a log_pattern rule (--count) or a log_level_rate rule
-(--per-minute) from the same filters "logs search" takes.
+(--per-minute) from the same filters "logs search" takes. Give several apps as
+a comma list to create the same rule on each (needs write access to each).
 %[2]s`, prog, commonFlagsHelp)
 }
 
@@ -286,13 +289,57 @@ func logsAlertFromCommand() apiCmd {
 			} else {
 				cfg.Count = count
 			}
-			rule, err := c.CreateAlertRule(ctx, pos[0], apiclient.CreateAlertRuleRequest{
+			req := apiclient.CreateAlertRuleRequest{
 				Name: name, Kind: kind, LogRule: cfg, ForDuration: forDur, Severity: severity,
 				ChannelID: channel, NotifyURL: notifyURL, NotifyKind: notifyKind, Enabled: true,
-			})
+			}
+			apps := splitAppList(pos[0])
+			if len(apps) == 0 {
+				return nil, nil, newValidationError("name at least one app")
+			}
+			if len(apps) > 1 {
+				return createLogAlertAcross(ctx, c, apps, req)
+			}
+			rule, err := c.CreateAlertRule(ctx, apps[0], req)
 			return rule, func(out io.Writer) { _, _ = fmt.Fprintf(out, "created %s rule %s (%s)\n", kind, rule.Name, rule.ID) }, err
 		},
 	}
+}
+
+func splitAppList(raw string) []string {
+	var apps []string
+	seen := map[string]bool{}
+	for _, a := range strings.Split(raw, ",") {
+		if a = strings.TrimSpace(a); a != "" && !seen[a] {
+			seen[a] = true
+			apps = append(apps, a)
+		}
+	}
+	return apps
+}
+
+// createLogAlertAcross creates the same rule on each app. Rules made before a
+// failure are kept and listed, so a rerun only needs the failed apps.
+func createLogAlertAcross(ctx context.Context, c *Client, apps []string, req apiclient.CreateAlertRuleRequest) (any, func(io.Writer), error) {
+	created := map[string]string{}
+	var failed []string
+	for _, app := range apps {
+		rule, err := c.CreateAlertRule(ctx, app, req)
+		if err != nil {
+			failed = append(failed, app+": "+err.Error())
+			continue
+		}
+		created[app] = rule.ID
+	}
+	if len(failed) > 0 {
+		return nil, nil, fmt.Errorf("created %d of %d rules (%s); failed: %s",
+			len(created), len(apps), strings.Join(slices.Sorted(maps.Keys(created)), ", "), strings.Join(failed, "; "))
+	}
+	return created, func(out io.Writer) {
+		for _, app := range apps {
+			_, _ = fmt.Fprintf(out, "created %s rule %s on %s (%s)\n", req.Kind, req.Name, app, created[app])
+		}
+	}, nil
 }
 
 // parseRelativeRange reads the 15m, 1h, 7d form saved queries store.

@@ -7,6 +7,7 @@ const state = vi.hoisted(() => ({
   previews: { data: [] as unknown[] },
   attempts: { isLoading: false, data: [] as unknown[] },
   conditions: [] as unknown[],
+  azure: false,
 }))
 
 vi.mock('@tanstack/react-router', () => ({
@@ -16,6 +17,7 @@ vi.mock('@tanstack/react-router', () => ({
     useSearch: () => ({}),
     useNavigate: () => vi.fn(),
   }),
+  useNavigate: () => vi.fn(),
   Link: ({ children }: { children: React.ReactNode }) => (
     <a href="/d">{children}</a>
   ),
@@ -36,6 +38,7 @@ vi.mock('@thesvg/ui-react', () => ({
   GlobeGlassIcon: () => null,
   ArchiveGlassIcon: () => null,
   BugGlassIcon: () => null,
+  FileGlassIcon: () => null,
   SearchGlassIcon: () => null,
   TerminalGlassIcon: () => null,
 }))
@@ -71,8 +74,14 @@ vi.mock('../../../queries/appHelpers', () => ({
 vi.mock('../../../components/tunnelPublish/PublishSection', () => ({
   PublishSection: () => null,
 }))
+vi.mock('../../../components/apps/AppUrlSource', () => ({
+  AppUrlSource: () => null,
+}))
 vi.mock('../../../components/UpstreamHttpsNotice', () => ({
   UpstreamHttpsNotice: () => null,
+}))
+vi.mock('../../../hooks/usePreviewTarget', () => ({
+  usePreviewTarget: () => ({ target: 'web', pending: false }),
 }))
 vi.mock('../../../queries/apps', () => ({
   useApp: () => ({ data: state.app }),
@@ -90,7 +99,7 @@ vi.mock('../../../queries/previewEnvironments', () => ({
   }),
 }))
 vi.mock('../../../lib/gitProviderSupport', () => ({
-  supportsPrFeatures: () => true,
+  isAzureDevOpsSource: () => state.azure,
 }))
 vi.mock('../../../components/maintenance/AppMaintenanceToggle', () => ({
   AppMaintenanceToggle: () => null,
@@ -138,6 +147,7 @@ beforeEach(() => {
   state.previews.data = []
   state.attempts = { isLoading: false, data: [] }
   state.conditions = []
+  state.azure = false
 })
 
 describe('domains tab', () => {
@@ -174,6 +184,14 @@ describe('previews tab', () => {
     for (const x of ['policy', 'lifecycle']) {
       expect(await screen.findByText(x)).toBeInTheDocument()
     }
+  })
+  it('offers previews on Azure DevOps and says how to get the events', () => {
+    renderRoute(PreviewsRoute)
+    expect(screen.queryByText('azureHint')).not.toBeInTheDocument()
+    state.azure = true
+    renderRoute(PreviewsRoute)
+    expect(screen.getByText('azureHint')).toBeInTheDocument()
+    expect(screen.getAllByText('preview-envs')).toHaveLength(2)
   })
 })
 

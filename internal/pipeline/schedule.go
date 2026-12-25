@@ -108,11 +108,12 @@ func needsDone(j store.PipelineJob, all []store.PipelineJob) (bool, error) {
 	return true, nil
 }
 
-// launch starts a job goroutine unless one is live or the parallel cap is
-// reached. fresh marks a job moving from pending to running.
+// launch starts a job goroutine unless one is live, a sweep is removing its
+// leftovers (a later tick retries) or the parallel cap is reached. fresh marks
+// a job moving from pending to running.
 func (e *Engine) launch(ctx context.Context, run store.PipelineRun, def *Definition, j store.PipelineJob, fresh bool) {
 	e.mu.Lock()
-	if _, live := e.active[j.ID]; live || len(e.active) >= e.cfg.MaxParallelJobs {
+	if _, live := e.active[j.ID]; live || e.reapingJobs[j.ID] || len(e.active) >= e.cfg.MaxParallelJobs {
 		e.mu.Unlock()
 		return
 	}
@@ -138,7 +139,7 @@ func (e *Engine) launch(ctx context.Context, run store.PipelineRun, def *Definit
 	}
 
 	e.mu.Lock()
-	if _, live := e.active[j.ID]; live || len(e.active) >= e.cfg.MaxParallelJobs {
+	if _, live := e.active[j.ID]; live || e.reapingJobs[j.ID] || len(e.active) >= e.cfg.MaxParallelJobs {
 		e.mu.Unlock()
 		return
 	}

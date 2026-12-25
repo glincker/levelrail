@@ -119,6 +119,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsLAN(prog, args[1:], stdout, stderr, lookupEnv)
 	case "lan-dns":
 		return runDomainsLANDNS(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+	case "lan-names":
+		return runDomainsLANNames(prog, args[1:], stdout, stderr, lookupEnv)
 	case "headers":
 		return runDomainsHeaders(prog, args[1:], stdout, stderr, lookupEnv)
 	case "forwarders":
@@ -211,6 +213,7 @@ func domainsUsage(prog string) string {
   %[1]s domains preview-domain <verb> [flags]   one wildcard domain for every preview: status, set, clear
   %[1]s domains lan <verb> [flags]              trusted HTTPS names on your local network: status, set, clear
   %[1]s domains lan-dns <verb> [flags]          app names in Pi-hole, AdGuard Home or Technitium: status, connect, sync, disconnect
+  %[1]s domains lan-names <verb> [flags]        app names under .local with no DNS server: status, on, off, new-apps, add, approve
   %[1]s domains park <app> <domain> [flags]     take a domain off an app but keep it registered
   %[1]s domains rename <app> <old> <new> [--dry-run]   change an app's domain name, variables and redirect in one step
   %[1]s domains move <domain> --from A --to B   hand a domain to another app (collision check, --confirm)

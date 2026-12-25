@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -19,10 +20,33 @@ type restorePreview struct {
 	SizeBytes int64    `json:"size_bytes"`
 	App       string   `json:"app"`
 	Volumes   []string `json:"volumes"`
+	// Files is the comparison with the live volume, absent when it could not be made.
+	Files *apiclient.VolumeRestorePreview `json:"files,omitempty"`
 }
 
 func printRestorePreview(stdout io.Writer, p restorePreview) {
 	_, _ = fmt.Fprintf(stdout, "dry run: restore would overwrite %s of app %q from backup %q (created %s, %d bytes). Nothing was changed.\n", strings.Join(p.Volumes, ", "), p.App, p.BackupID, p.CreatedAt, p.SizeBytes)
+	if p.Files != nil {
+		printRestoreFiles(stdout, *p.Files)
+	}
+}
+
+func printRestoreFiles(stdout io.Writer, f apiclient.VolumeRestorePreview) {
+	_, _ = fmt.Fprintf(stdout, "delete %d files (%s), overwrite %d (%s), add %d (%s), unchanged %d\n",
+		f.Delete.Files, humanBytes(f.Delete.Bytes), f.Overwrite.Files, humanBytes(f.Overwrite.Bytes), f.Add.Files, humanBytes(f.Add.Bytes), f.Unchanged.Files)
+	if len(f.ExcludedPaths) > 0 {
+		_, _ = fmt.Fprintf(stdout, "this backup left out %s: %d live files there would be deleted and not come back\n", strings.Join(f.ExcludedPaths, ", "), f.LeftOut.Files)
+	}
+	for _, c := range f.Changes {
+		// Quoted, so a file name cannot send control codes to the terminal.
+		_, _ = fmt.Fprintf(stdout, "  %-9s %q (%s)\n", c.Change, c.Path, humanBytes(c.SizeBytes))
+	}
+	if f.Truncated {
+		_, _ = fmt.Fprintln(stdout, "  the list is cut, the totals above are complete")
+	}
+	if f.Incomplete {
+		_, _ = fmt.Fprintln(stdout, "files changed while the volume was read, so this can miss some")
+	}
 }
 
 func backupNotFoundError(id string) error {
@@ -59,7 +83,8 @@ func runAppVolumeBackupsRestore(prog string, args []string, stdout, stderr io.Wr
 	var backupID, confirm string
 	fs.StringVar(&backupID, "backup", "", "id of a previously succeeded backup to restore from (required)")
 	fs.StringVar(&confirm, "confirm", "", "must exactly equal \"<app>/<volume>\" to skip the interactive confirmation prompt")
-	dryRun := fs.Bool("dry-run", false, "show what the restore would overwrite and send nothing")
+	dryRun := fs.Bool("dry-run", false, "show what the restore would add, overwrite and delete, and send nothing")
+	acceptExcluded := fs.Bool("accept-excluded", false, "restore even though the backup left paths out, and lose the live files there")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appVolumeBackupsRestoreUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -88,6 +113,11 @@ func runAppVolumeBackupsRestore(prog string, args []string, stdout, stderr io.Wr
 				continue
 			}
 			p := restorePreview{DryRun: true, BackupID: b.ID, CreatedAt: b.StartedAt, SizeBytes: b.SizeBytes, App: name, Volumes: []string{volume}}
+			if files, ferr := dryClient.PreviewVolumeRestore(context.Background(), name, volume, backupID); ferr != nil {
+				_, _ = fmt.Fprintf(stderr, "the files could not be compared: %v\n", ferr)
+			} else {
+				p.Files = &files
+			}
 			if jsonOut {
 				_ = writeJSONValue(stdout, p)
 			} else {
@@ -104,9 +134,14 @@ func runAppVolumeBackupsRestore(prog string, args []string, stdout, stderr io.Wr
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	started, err := client.TriggerVolumeRestore(context.Background(), name, volume, backupID)
+	started, err := client.TriggerVolumeRestore(context.Background(), name, volume, apiclient.TriggerVolumeRestoreRequest{BackupID: backupID, AcceptExcluded: *acceptExcluded})
 	if err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore %s/%s: %w", name, volume, err))
+		err = fmt.Errorf("restore %s/%s: %w", name, volume, err)
+		var refused *apiclient.APIError
+		if errors.As(err, &refused) && refused.Code == apiclient.CodeBackupExcludedPaths {
+			err = fmt.Errorf("%w (--dry-run lists the files, --accept-excluded restores anyway)", err)
+		}
+		return reportError(stdout, stderr, jsonOut, err)
 	}
 
 	if err := renderResult(stdout, of.Format, of.Query, started, func() {
@@ -133,7 +168,8 @@ refuses to call the API at all.
 
 Flags:
   --backup string          id of a previously succeeded backup to restore from (required)
-  --dry-run                  print the backup and the volume it would overwrite, send no restore, exit 0
+  --dry-run                  compare the backup with the live files and list what would be added, overwritten and deleted, send no restore, exit 0
+  --accept-excluded          restore a backup that left paths out, the live files in those paths are deleted and not brought back
   --confirm string        must exactly equal "<app>/<volume>" to skip the interactive prompt
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)

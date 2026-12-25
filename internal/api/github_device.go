@@ -478,7 +478,7 @@ func (rt *Router) loadListRepos(ctx context.Context, provider string, refresh bo
 // source records. No host match, and never for a team scoped source.
 func (rt *Router) githubDeviceForge(ctx context.Context, gs *store.GitSource) (*forge, bool) {
 	client, ok := rt.githubUser.(githubForgeClient)
-	if !ok || gs.ConnectionID == "" || !gs.AppAuth || !gitHubAppTokenAllowed(ctx) {
+	if !ok || gs.ConnectionID == "" || !connectionForgeAllowed(ctx, gs) {
 		return nil, false
 	}
 	conn, token, err := rt.gitTokenForRepo(ctx, gitProviderGitHub, gs.RepoURL, gs.ConnectionID)

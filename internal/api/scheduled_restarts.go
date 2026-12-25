@@ -454,7 +454,9 @@ func (rt *Router) restartSkipReason(ctx context.Context, svc store.DesiredServic
 	} else if busy {
 		return "a deploy is running", nil
 	}
-	if rt.offlineNodeFor(ctx, svc) != nil {
+	if n, err := rt.offlineNodeFor(ctx, svc); err != nil {
+		return "", err
+	} else if n != nil {
 		return "the app's node is offline", nil
 	}
 	// checkDisruption fails open for an operator; the unattended sweep must not.

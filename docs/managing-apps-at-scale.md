@@ -71,6 +71,26 @@ levelrail-cli apps bulk rebuild-base-image
 
 Without a selector this covers every such app you may deploy. Each one rebuilds its running commit without cache, through the normal health gate, and `bulk.concurrency` builds run at a time. Other deploys start first and rebuilds leave one deploy slot free when the cap is above one. Apps that are protected, in a protected environment, inside a deploy freeze, waiting on a second admin approval, already deploying, or without a single git source are skipped with the reason. A rebuild still waiting in the queue is replaced by any newer deploy of its app, and canceled if the running image changes (for example by a rollback) or the app becomes protected.
 
+### Rebuild on its own when the base image gets a security fix
+
+This is off by default and set per app, in the **Base images** card or from the CLI:
+
+```bash
+levelrail-cli apps base-image auto-rebuild enable web --window-cron '0 3 * * *' --window-minutes 120
+levelrail-cli apps base-image auto-rebuild status web
+levelrail-cli apps base-image auto-rebuild disable web
+```
+
+An app is rebuilt only when all of this holds:
+
+- Scheduled base image checks and [vulnerability scanning](/supply-chain) are on, and the scan shows the new base image has fewer findings than the one in use.
+- The app's update window is open. The window is in UTC and is the same one [image auto-update](/image-auto-update) uses. Without a window any time is allowed.
+- No deploy freeze, emergency lock or publish lock is active, and nothing that needs an approval applies: a protected app, a protected environment or a required second approval keeps the app on manual rebuilds.
+- The app is healthy, and the running release has a pinned image on the control plane's node to go back to. Apps on other nodes have no such image, so they are not rebuilt automatically.
+- The limits allow it: `base_images.auto_rebuild_max_per_hour` across the instance (0 turns the feature off everywhere) and `base_images.auto_rebuild_gap_hours` between two rebuilds of one app.
+
+`status` names the condition an app is waiting for. The rebuild uses the running commit and the normal health gate. After `base_images.auto_rebuild_health_minutes` it is kept if the app is healthy. If the app fails, the previous image is restored, also during a freeze or outside the window, and the same fix is not tried again. A deploy made in the meantime always wins. Each start and outcome is in the audit log as `base_image.auto_rebuild`.
+
 The MCP server exposes `bulk_apps` (mutating) and `bulk_delete_apps` (destructive, gated like other destructive tools).
 
 ## Copy deploy settings to other apps

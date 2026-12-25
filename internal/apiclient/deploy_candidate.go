@@ -43,13 +43,26 @@ type DeployCandidate struct {
 
 // DeployCandidateState says whether an app can have a candidate and shows the current one.
 type DeployCandidateState struct {
-	App               string           `json:"app"`
-	Available         bool             `json:"available"`
-	UnavailableReason string           `json:"unavailable_reason,omitempty"`
-	CanBuild          bool             `json:"can_build"`
-	HasInitOrSidecars bool             `json:"has_init_or_sidecars"`
-	Candidate         *DeployCandidate `json:"candidate,omitempty"`
-	Notes             []string         `json:"notes"`
+	App               string `json:"app"`
+	Available         bool   `json:"available"`
+	UnavailableReason string `json:"unavailable_reason,omitempty"`
+	CanBuild          bool   `json:"can_build"`
+	HasInitOrSidecars bool   `json:"has_init_or_sidecars"`
+	// Static is true for a static site, which is built from Git and never from an image.
+	Static bool `json:"static,omitempty"`
+	// Services lists what the repository deploys together; each one has its own trial.
+	Services  []DeployCandidateService `json:"services,omitempty"`
+	Candidate *DeployCandidate         `json:"candidate,omitempty"`
+	Notes     []string                 `json:"notes"`
+}
+
+// DeployCandidateService is one service of a repository that deploys several.
+type DeployCandidateService struct {
+	Name    string `json:"name"`
+	Service string `json:"service"`
+	FromGit bool   `json:"from_git"`
+	Active  bool   `json:"active"`
+	Reason  string `json:"reason,omitempty"`
 }
 
 func candidatePath(app string) string { return "/api/v1/apps/" + PathEscape(app) + "/candidate" }

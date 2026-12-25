@@ -142,10 +142,10 @@ func runAppsRollout(prog string, args []string, stdout, stderr io.Writer, lookup
 			case failed:
 				r.Status = "skipped"
 			default:
-				_, derr := client.DeployAppWith(ctx, t.App, apiclient.DeployTriggerRequest{Image: image, QueueWhileOffline: true})
+				res, derr := client.DeployAppWith(ctx, t.App, apiclient.DeployTriggerRequest{Image: image, QueueWhileOffline: true})
 				if derr != nil {
 					r.Status, r.Detail, failed = "failed", derr.Error(), true
-				} else if t.Offline {
+				} else if res.WaitingForNode != nil || t.Offline {
 					r.Status = "queued"
 				} else {
 					r.Status = "deploying"

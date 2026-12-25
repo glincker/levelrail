@@ -13,6 +13,7 @@ import {
 } from '../lib/pipelineTestsSearch'
 import { usePipelineTests } from '../queries/pipelineTests'
 import { PipelineTestDetailPanel } from './PipelineTestDetailPanel'
+import { PipelineTestMuteList } from './PipelineTestMutes'
 
 const TEXT_FILTERS = ['q', 'job', 'ref'] as const
 
@@ -78,12 +79,18 @@ export function PipelineTestHistory({
           </div>
         ))}
       </div>
+      <PipelineTestMuteList
+        appName={appName}
+        pipelineName={pipelineName}
+        mutes={page?.mutes ?? []}
+      />
       {search.test ? (
         <PipelineTestDetailPanel
           appName={appName}
           pipelineName={pipelineName}
           testId={search.test}
           gitRef={search.ref}
+          muteMaxDays={page?.mute_max_days}
           onClose={() => onSearch({ ...search, test: undefined })}
         />
       ) : null}
@@ -125,6 +132,9 @@ export function PipelineTestHistory({
                     <Badge variant="destructive">
                       {t('testHistory.newBadge')}
                     </Badge>
+                  ) : null}
+                  {test.mute ? (
+                    <Badge variant="muted">{t('testMute.badge')}</Badge>
                   ) : null}
                   {test.flaky ? (
                     <Badge variant="outline">{t('testHistory.flaky')}</Badge>

@@ -936,7 +936,7 @@
         "azure_devops": [
           "トークン所有者が読み取れるリポジトリ",
           "デプロイ用のブランチとコミット",
-          "push イベントの Webhook 配信"
+          "push とプルリクエストのイベントの Webhook 配信"
         ]
       }
     },
@@ -953,7 +953,7 @@
     "azure_devops": {
       "title": "Azure DevOps",
       "description": "リポジトリの参照と push によるデプロイのために、個人アクセストークンで Azure DevOps の組織を接続します。リポジトリは PROJECT/repo と表示されます。",
-      "banner": "デプロイは push 時に実行されます。Azure DevOps では、プルリクエストのプレビューとコミットのステータスは利用できません。"
+      "banner": "デプロイは push 時に実行され、プルリクエストごとにリンクコメント付きのプレビューを作成できます。ビルドとデプロイのステータスは、コミットとオープンなプルリクエストに表示されます。"
     }
   },
   "pendingPairings": {
@@ -3159,7 +3159,7 @@
       "callbackLabel": "コールバック URL",
       "callbackCopied": "コピーしました",
       "instanceHelpAzure": "組織のアドレスです。例: https://dev.azure.com/ORG",
-      "tokenHelpAzure": "ユーザー設定の個人アクセストークンで、Code（読み取りと書き込み）の範囲を選んでください。トークンは再表示されません。"
+      "tokenHelpAzure": "ユーザー設定の個人アクセストークンで、Code（読み取りと書き込み）と Code（状態）の範囲を選んでください。トークンは再表示されません。"
     },
     "token": {
       "title": "トークンで接続",

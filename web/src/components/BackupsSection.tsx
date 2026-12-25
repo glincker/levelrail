@@ -45,6 +45,7 @@ import { RestoreTestRow } from './backups/RestoreTestRow'
 import { BackupScheduleSuggestion } from './backups/BackupScheduleSuggestion'
 import { EncryptedBackupBadge } from './EncryptedBackupBadge'
 import { BackupVerificationBadge } from './BackupVerificationBadge'
+import { CancelRunButton } from './backups/CancelRunButton'
 import { RestoreStatusCell } from './RestoreStatusCell'
 import type { BackupHistoryRecord } from '../types/backupHistory'
 import type { DatabaseResource } from '../types/databaseDetail'
@@ -473,6 +474,9 @@ export function BackupHistoryTableView({
         renderActions={(record) => (
           <div className="flex flex-wrap items-center justify-end gap-2">
             {record.id === retryId ? renderRetry(record) : null}
+            {record.status === 'running' ? (
+              <CancelRunButton kind="backup" id={record.id} />
+            ) : null}
             {record.status === 'succeeded' ? renderActions(record) : null}
             {record.status === 'succeeded' ? (
               <PinBackupButton record={record} />

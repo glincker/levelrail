@@ -1,4 +1,9 @@
 {
+  "waitingDeploy": {
+    "title": "Um deploy espera o node {{node}}",
+    "body": "Ele roda sozinho quando o node voltar, depois de repetir todas as verificações, e expira {{until}}. Um deploy mais novo o substitui.",
+    "cancel": "Cancelar deploy"
+  },
   "neverConnected": {
     "badge": "Nunca conectou",
     "title": "Este node se registrou, mas o agent nunca conectou",
@@ -825,7 +830,7 @@
   "offlineApp": {
     "title": "O node {{node}} está offline, sem sinal há {{since}}",
     "titleUnknown": "O node {{node}} está offline",
-    "body": "Os containers continuam rodando nele, mas o ingress da mesh está fora do ar e este app não pode ser alterado até o node voltar.",
+    "body": "Os containers continuam rodando nele, mas o ingress da mesh está fora do ar. Um novo deploy espera o node voltar; outras alterações são recusadas.",
     "view": "Ver node"
   },
   "taints": {

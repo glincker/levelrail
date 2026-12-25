@@ -200,14 +200,16 @@ func (v *memVolumes) exists(name string) bool {
 
 // memHistory is an in-memory history, drill and protection store.
 type memHistory struct {
-	mu       sync.Mutex
-	target   store.BackupTarget
-	rows     map[string]store.BackupHistory
-	drills   map[string]store.BackupDrill
-	policies map[string]store.VolumeBackupPolicy
-	order    []string
-	finishAt map[string]string
-	noSeal   bool
+	mu        sync.Mutex
+	target    store.BackupTarget
+	rows      map[string]store.BackupHistory
+	drills    map[string]store.BackupDrill
+	policies  map[string]store.VolumeBackupPolicy
+	excludes  map[string][]string
+	postHooks map[string]string
+	order     []string
+	finishAt  map[string]string
+	noSeal    bool
 }
 
 func newMemHistory() *memHistory {
@@ -216,6 +218,7 @@ func newMemHistory() *memHistory {
 		rows:     map[string]store.BackupHistory{},
 		drills:   map[string]store.BackupDrill{},
 		policies: map[string]store.VolumeBackupPolicy{},
+		excludes: map[string][]string{},
 		finishAt: map[string]string{},
 	}
 }
@@ -261,6 +264,23 @@ func (h *memHistory) SetBackupSealInfo(_ context.Context, id, codec, digest stri
 	r := h.rows[id]
 	r.Codec, r.ManifestDigest, r.ManifestFiles, r.ManifestBytes = codec, digest, files, bytes
 	h.rows[id] = r
+	return nil
+}
+
+func (h *memHistory) SetBackupExcludes(_ context.Context, id string, paths []string) error {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.excludes[id] = paths
+	return nil
+}
+
+func (h *memHistory) SetBackupPostHook(_ context.Context, id, hook string) error {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.postHooks == nil {
+		h.postHooks = map[string]string{}
+	}
+	h.postHooks[id] = hook
 	return nil
 }
 

@@ -783,6 +783,9 @@ func (rt *Router) handleSetDatabaseNode(w http.ResponseWriter, r *http.Request) 
 	} else if errors.Is(err, store.ErrDatabaseHasCopies) {
 		writeError(w, http.StatusConflict, databaseHasCopiesMessage)
 		return
+	} else if errors.Is(err, store.ErrDatabaseUpgradeActive) {
+		writeError(w, http.StatusConflict, databaseUpgradingMessage)
+		return
 	} else if err != nil {
 		rt.logger.Error("api: set database node failed", slog.String("error", err.Error()), slog.String("name", name))
 		writeError(w, http.StatusInternalServerError, "internal error")

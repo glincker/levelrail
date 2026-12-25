@@ -132,5 +132,48 @@
     "loadFailed": "Impossible de charger les règles de masquage : {{error}}",
     "onBranch": "Ceci est une branche. Définissez les règles de masquage sur la base source {{root}}.",
     "unsupported": "Le masquage est disponible uniquement pour Postgres, pas pour {{engine}}."
+  },
+  "refresh": {
+    "open": "Actualiser",
+    "title": "Actualiser {{name}}",
+    "description": "Remplace les données de cette branche par une nouvelle copie de sa base parente. L'adresse et les identifiants restent les mêmes.",
+    "masked": "Les nouvelles données sont masquées avec les règles les plus récentes avant d'arriver dans cette branche.",
+    "unmasked": "Il s'agit d'une copie complète sans masquage.",
+    "refused": "Cette branche ne peut pas être actualisée pour le moment : {{reason}}.",
+    "on": "Active",
+    "paused": "En pause",
+    "newColumns": "La base parente a de nouvelles colonnes sans règle de masquage : {{columns}}. Ajoutez des règles pour les colonnes sensibles, puis enregistrez à nouveau la planification. Les colonnes sans règle sont copiées sans masquage.",
+    "next": "Prochaine actualisation {{date}}",
+    "pause": "Mettre en pause",
+    "remove": "Supprimer la planification",
+    "cron": "Planification (cron)",
+    "timezone": "Fuseau horaire",
+    "minInterval": "Délai minimal entre deux actualisations : {{interval}}",
+    "warning": "Toutes les modifications faites dans cette branche sont remplacées et les connexions ouvertes sont fermées. Si une actualisation échoue, les anciennes données sont conservées.",
+    "runs": "Actualisations récentes",
+    "noRuns": "Aucune actualisation pour le moment.",
+    "runNow": "Actualiser maintenant",
+    "save": "Enregistrer la planification",
+    "saved": "Planification enregistrée",
+    "noAccess": "Vous n'avez pas accès aux paramètres d'actualisation de cette branche.",
+    "loadFailed": "Impossible de charger les paramètres d'actualisation : {{error}}",
+    "done": {
+      "run": "Actualisation lancée",
+      "pause": "Planification en pause",
+      "remove": "Planification supprimée"
+    },
+    "status": {
+      "running": "Actualisation en cours",
+      "succeeded": "Actualisée",
+      "failed": "Échec",
+      "unknown": "Non confirmée",
+      "skipped": "Ignorée",
+      "missed": "Manquée",
+      "interrupted": "Interrompue"
+    },
+    "startedBy": {
+      "schedule": "Planifiée",
+      "manual": "Manuelle"
+    }
   }
 }

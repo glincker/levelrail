@@ -22,7 +22,7 @@ For each database you get:
 - The current version and release line, with its upstream end-of-life date and a status: supported, end of life soon (within `APP_DB_EOL_WARN`, default 180 days), or end of life.
 - The available targets, each marked `patch`, `minor` or `major`: the newest patch of your line, the newest release of each newer minor, and the newest release of each newer major line.
 - Security flags: a target that fixes a CVE affecting your current version is marked, with the CVE ids.
-- Blockers, such as a missing backup target or a database on another node.
+- Blockers, such as a missing backup target or a database whose server is not connected.
 
 The data comes from a curated catalog that ships with Levelrail (`internal/dbupgrade/catalog.json`): supported versions, release lines with end-of-life dates, and CVE ids per fixed version. Nothing is fetched while you load the page. A background job also reads the image tag list from Docker Hub once a day and adds newer pinned tags it finds; when the registry is unreachable the last good list is kept. Set `APP_DB_VERSION_REFRESH_INTERVAL=0` to turn that off (for example on an offline host).
 
@@ -86,7 +86,7 @@ When verifying fails within `APP_DB_UPGRADE_HEALTH_TIMEOUT` (default 5 minutes),
 
 If every path fails, the run ends `failed` with the snapshot volume and backup id in its reason, so you can restore by hand. With `revert_on_failure` off, a failed run leaves the database on the new version.
 
-The snapshot volume is removed when a run succeeds or reverts. The pre-upgrade backup stays, under its normal retention.
+The snapshot volume is removed when a run succeeds or reverts, and only after the running version passed its health check. A snapshot that is missing or empty is never copied over the data volume: the run goes on to the backup. The pre-upgrade backup stays, under its normal retention.
 
 ## Engine behaviour
 
@@ -102,7 +102,19 @@ The snapshot volume is removed when a run succeeds or reverts. The pre-upgrade b
 | Dragonfly | patch | yes | Tags such as `v1.27.1`. |
 | KeyDB | never | no | Published only as `latest` and architecture-prefixed tags, so there is no version line to follow. |
 
-Upgrades run only for databases on the control plane's own node. A database placed on another node shows that as a blocker.
+## Databases on other servers
+
+Upgrades work the same for a database on any connected server: the same button, the same command, the same maintenance window. The image pull, the snapshot and the health check happen on the server that runs the database, so the snapshot needs free disk space there. If that server is not connected, the upgrade does not start and the server shows as a blocker.
+
+When the server disconnects in the middle of a run, the run waits. The page and `levelrail-cli databases upgrades <name>` show that it waits and since when, and `timings.waiting_server` in the API holds the start of the outage. Once the server is back, the interrupted step starts over: a cut off backup is taken again, a half finished copy is thrown away and repeated, and a health check gets its full time. A lost connection never counts as a failed health check, so it never starts a revert.
+
+| The server was lost | What happens |
+| --- | --- |
+| Before the database was stopped | The run continues if the server is back within `APP_DB_UPGRADE_SERVER_WAIT`. Otherwise it ends `failed` with nothing changed. |
+| While the snapshot was copied | The copy starts over. After an outage longer than `APP_DB_UPGRADE_SERVER_WAIT` the run ends `failed` instead and the old version starts again. |
+| After the version changed, or during a revert | The run continues or finishes the revert when the server is back. After `APP_DB_UPGRADE_SERVER_GIVE_UP` it ends `failed`, removes nothing, and its reason names the snapshot volume and the backup. |
+
+A database cannot be deleted or moved while its run waits. The guarded major upgrade still needs the database on the control plane's own server.
 
 ## Reference
 
@@ -123,6 +135,8 @@ Upgrades run only for databases on the control plane's own node. A database plac
 | --- | --- | --- |
 | `APP_DB_UPGRADE_INTERVAL` | `1m` | How often the controller checks windows and resumes runs. |
 | `APP_DB_UPGRADE_HEALTH_TIMEOUT` | `5m` | How long each health wait, and each stop before a snapshot, may take. |
+| `APP_DB_UPGRADE_SERVER_WAIT` | `30m` | How long a run waits for a lost server before the database was changed. |
+| `APP_DB_UPGRADE_SERVER_GIVE_UP` | `168h` (7 days) | How long a run waits for a lost server after the database was stopped or changed. |
 | `APP_DB_UPGRADE_MIN_WINDOW_REMAINING` | `30m` | A run only starts with at least this much window left. |
 | `APP_DB_EOL_WARN` | `4320h` (180 days) | When a line counts as end of life soon. |
 | `APP_DB_VERSION_REFRESH_INTERVAL` | `24h` | Docker Hub tag refresh; `0` turns it off. |
@@ -158,6 +172,16 @@ How to confirm: Check the policy: `levelrail-cli databases upgrade-policy <name>
 Fix: Set a policy if one does not exist: `levelrail-cli databases upgrade-policy <name> --auto patch --window "0 3 * * 0" --duration 2h`. For a missed window, either wait for the next window, or trigger the upgrade manually: `levelrail-cli databases upgrade-now <name> <version> --confirm <name>`.
 
 Still stuck: See [Automatic upgrades](/database-upgrades#automatic-upgrades) for policy syntax and window tuning.
+
+### Upgrade waits for its server
+
+Likely cause: The server that runs the database lost its connection to the control plane during the run.
+
+How to confirm: `levelrail-cli databases upgrades <name>` shows `waiting for its server since` next to the run, and the server shows as offline under Servers.
+
+Fix: Bring the server or its agent back. The run continues on its own, and nothing has to be started again.
+
+Still stuck: If the server is gone for good, wait for the run to end or set a shorter `APP_DB_UPGRADE_SERVER_GIVE_UP` and restart the control plane. Then restore the backup named in the run into a new database on another server.
 
 ### Upgrade target not found, "image not found"
 

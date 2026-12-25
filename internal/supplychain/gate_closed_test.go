@@ -87,3 +87,27 @@ func TestGateOnScanFailure_LegacyEnvSeedsUntilSaved(t *testing.T) {
 		t.Fatal("a saved open must win over the env seed")
 	}
 }
+
+func TestAfterUnscannedParts_BlockingGateRefusesEvenWhenFailOpen(t *testing.T) {
+	h := newHarness(t, nil)
+	ctx := context.Background()
+	if err := h.svc.AfterUnscannedParts(ctx, "web"); err != nil {
+		t.Fatalf("scanning off must allow: %v", err)
+	}
+	h.settings(t, true, "warn")
+	if err := h.svc.AfterUnscannedParts(ctx, "web"); err != nil {
+		t.Fatalf("warn gate must not block: %v", err)
+	}
+	h.settings(t, true, "block_on_critical")
+	err := h.svc.AfterUnscannedParts(ctx, "web")
+	var blocked *BlockedError
+	if !errors.As(err, &blocked) || blocked.Code != CodeScanUnavailable || !strings.Contains(blocked.Reason, "build settings") {
+		t.Fatalf("err = %v, want a scan_unavailable block that names the fix", err)
+	}
+	if _, err := h.svc.ArmOverride(ctx, "web", "incident"); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.svc.AfterUnscannedParts(ctx, "web"); err != nil {
+		t.Fatalf("override must let it through: %v", err)
+	}
+}

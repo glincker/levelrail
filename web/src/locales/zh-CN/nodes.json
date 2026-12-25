@@ -1,4 +1,9 @@
 {
+  "waitingDeploy": {
+    "title": "有部署正在等待节点 {{node}}",
+    "body": "节点恢复并重新通过所有检查后会自动执行，等待截止时间为 {{until}}。更新的部署会替换它。",
+    "cancel": "取消部署"
+  },
   "neverConnected": {
     "badge": "从未连接",
     "title": "此节点已注册，但其 agent 从未连接",
@@ -803,7 +808,7 @@
   "offlineApp": {
     "title": "节点 {{node}} 已离线，已有 {{since}}未见到",
     "titleUnknown": "节点 {{node}} 已离线",
-    "body": "容器仍在其上运行，但 mesh 入口已中断，在节点恢复之前无法更改此应用。",
+    "body": "容器仍在其上运行，但 mesh 入口已中断。新的部署会等到节点恢复后执行，其他更改会被拒绝。",
     "view": "查看节点"
   },
   "taints": {

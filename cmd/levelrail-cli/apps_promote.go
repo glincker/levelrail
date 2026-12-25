@@ -16,7 +16,7 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps promote", "print the result as JSON to stdout and nothing else", stderr)
 	var to, target string
 	var preview, confirm, includeEnv, force, overrideFreeze, overrideSoak bool
-	var overrideReason, idemKey, releaseID string
+	var overrideReason, idemKey, releaseID, at string
 	fs.BoolVar(&includeEnv, "include-env", false, "also apply added and removed plain env keys (values of keys both apps have stay as they are)")
 	fs.BoolVar(&force, "force", false, "promote even if the source app is unhealthy or its last deploy failed")
 	fs.BoolVar(&overrideSoak, "override-soak", false, "promote before the source passed the minimum healthy time (audited)")
@@ -24,6 +24,7 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs.StringVar(&overrideReason, "override-reason", "", "required with --override-freeze, recorded on the deploy")
 	fs.StringVar(&idemKey, "idempotency-key", "", "override the derived Idempotency-Key so a retried run is applied once")
 	fs.StringVar(&releaseID, "release", "", "promote this release id of the app, from \"releases list\" (server needs APP_RELEASE_BINDINGS=on)")
+	fs.StringVar(&at, "at", "", "promote the current release at this time instead of now (RFC 3339 or a duration like \"in 2h\")")
 	fs.StringVar(&to, "to", "", "destination environment ID (required)")
 	fs.StringVar(&target, "target", "", "target app name, when more than one app in --to belongs to the same project")
 	fs.BoolVar(&preview, "preview", false, "show what promoting would change, without applying it")
@@ -43,6 +44,12 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 	ctx := context.Background()
 	if preview && *waitP {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--dry-run and --preview cannot be combined with --wait, nothing is promoted"))
+	}
+
+	runAt, err := promoteRunAt(at, flagInUse(map[string]bool{"--preview": preview, "--wait": *waitP, "--force": force, "--override-soak": overrideSoak, "--override-freeze": overrideFreeze},
+		"--preview", "--wait", "--force", "--override-soak", "--override-freeze"))
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
 	}
 
 	if preview {
@@ -74,11 +81,16 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 
 	if idemKey == "" {
-		idemKey = idempotencyKey(lookupEnv, time.Now(), "promote", name, to, target)
+		parts := []string{name, to, target}
+		if at != "" {
+			// The flag as typed, so a retried "in 2h" is refused instead of scheduled twice.
+			parts = append(parts, "at", at)
+		}
+		idemKey = idempotencyKey(lookupEnv, time.Now(), "promote", parts...)
 	}
 	ctx = apiclient.WithIdempotencyKey(ctx, idemKey)
 	result, err := confirmProtectedEnvironment(confirm, stdin, stderr, func(confirm bool) (deployTriggerResult, error) {
-		return client.PromoteApp(ctx, name, promoteAppRequest{To: to, Target: target, Confirm: confirm, IncludeEnv: includeEnv, Force: force, OverrideSoak: overrideSoak, ReleaseID: releaseID, OverrideFreeze: overrideFreeze, OverrideReason: overrideReason})
+		return client.PromoteApp(ctx, name, promoteAppRequest{To: to, Target: target, Confirm: confirm, IncludeEnv: includeEnv, Force: force, OverrideSoak: overrideSoak, ReleaseID: releaseID, OverrideFreeze: overrideFreeze, OverrideReason: overrideReason, RunAt: runAt})
 	})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("promote app %q: %w", name, err))
@@ -100,6 +112,14 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 			return exitDeployNotHealthy
 		}
 		return exitOK
+	}
+
+	if result.Scheduled != nil {
+		sd := *result.Scheduled
+		return writeScheduledTaskResult(stdout, stderr, of, sd, func() {
+			_, _ = fmt.Fprintf(stdout, "scheduled %s onto %s at %s; every check runs again then; cancel with \"%s apps schedule cancel %s %s\"\n",
+				describeScheduledDeploy(sd), sd.ServiceName, sd.RunAt.Local().Format("2006-01-02 15:04:05 MST"), prog, sd.ServiceName, sd.ID)
+		})
 	}
 
 	updated := *result.AppResource
@@ -213,12 +233,19 @@ environments ladder"). It fails when there is none or no app is tagged
 with it; nothing is created for you. The image is moved by its recorded
 digest, not rebuilt.
 
+--at schedules it: the release picked now is promoted at that time, and
+rights, freeze windows, publish locks, policies and the source app's health
+are checked now and again then. A protected environment raises its approval
+at that time. List and cancel with "%[1]s apps schedule list|cancel" on the
+target app.
+
 If ENVIRONMENT_ID is protected, this fails unless --confirm is set or
 you type "yes" at the interactive prompt.
 
 Flags:
   --to string             destination environment ID, or "next" (required)
   --target string        target app name, to disambiguate multiple apps in --to
+  --at string                promote at this time instead of now, RFC 3339 or a duration like "in 2h"
   --confirm                  confirm promoting into a protected environment, skipping the interactive prompt
   --yes, -y                  same as --confirm
   --override-freeze          promote even though a deploy freeze window is active

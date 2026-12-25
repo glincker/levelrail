@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 )
 
 // BackupSummaryResource mirrors internal/api's backupSummaryResource.
@@ -106,6 +107,34 @@ type VolumeBackupPolicyResource struct {
 	PreHook       string `json:"pre_hook"`
 	PostHook      string `json:"post_hook"`
 	Quiesce       string `json:"quiesce"`
+	// Excludes are paths backups leave out; nil keeps the saved list.
+	Excludes *[]string `json:"excludes,omitempty"`
+	// Recipe is the template's advice for this volume; the server ignores it in a PUT.
+	Recipe *BackupRecipe `json:"recipe,omitempty"`
+}
+
+// BackupRecipe mirrors internal/api's backupRecipeResource.
+type BackupRecipe struct {
+	TemplateID   string `json:"template_id"`
+	TemplateName string `json:"template_name"`
+	State        string `json:"state"`
+	Excludes     []struct {
+		Path string `json:"path"`
+		Kind string `json:"kind"`
+	} `json:"excludes"`
+	SqlitePath   string   `json:"sqlite_path,omitempty"`
+	PreHook      string   `json:"pre_hook,omitempty"`
+	PostHook     string   `json:"post_hook,omitempty"`
+	Pause        bool     `json:"pause"`
+	AfterRestore []string `json:"after_restore"`
+	HooksKept    bool     `json:"hooks_kept,omitempty"`
+	Proposed     *struct {
+		Excludes []string `json:"excludes"`
+		PreHook  string   `json:"pre_hook"`
+		PostHook string   `json:"post_hook"`
+		Quiesce  string   `json:"quiesce"`
+	} `json:"proposed,omitempty"`
+	Fingerprint string `json:"fingerprint,omitempty"`
 }
 
 // VolumeRestoreToRequest is POST .../volumes/{volume}/restore-to's body.
@@ -153,6 +182,26 @@ func (c *Client) ListBackupDrills(ctx context.Context, service, volume, database
 // GetBackupDrill calls GET /api/v1/backups/drills/{id}.
 func (c *Client) GetBackupDrill(ctx context.Context, id string) (BackupDrillResource, error) {
 	return getJSON[BackupDrillResource](ctx, c, "/api/v1/backups/drills/"+PathEscape(id))
+}
+
+// CancelRunResource answers a cancel: the run puts the app back first, then its row reads canceled.
+type CancelRunResource struct {
+	ID     string `json:"id"`
+	Status string `json:"status"`
+}
+
+// CancelBackupRun stops a running backup, restore or drill. The ID prefix says which one it is.
+func (c *Client) CancelBackupRun(ctx context.Context, id string) (CancelRunResource, error) {
+	kind := "runs"
+	switch {
+	case strings.HasPrefix(id, "rsh_"):
+		kind = "restores"
+	case strings.HasPrefix(id, "bkd"):
+		kind = "drills"
+	}
+	var out CancelRunResource
+	err := c.do(ctx, http.MethodPost, "/api/v1/backups/"+kind+"/"+PathEscape(id)+"/cancel", nil, &out)
+	return out, err
 }
 
 // StartBackupDrill calls POST /api/v1/backups/drills and returns the drill ID.

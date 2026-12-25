@@ -14,7 +14,7 @@ var repoFixReasons = map[string]string{
 	"not_failed":       "this deploy did not fail while building",
 	"no_known_cause":   "the build failure has no known fix in the repository",
 	"no_git_source":    "this app does not build from a git repository",
-	"unsupported_host": "pull requests need an https repository on GitHub, GitLab, Gitea or Forgejo",
+	"unsupported_host": "pull requests need an https repository on GitHub, GitLab, Gitea, Forgejo, Bitbucket Cloud or Azure DevOps",
 	"not_github":       "this server opens pull requests for https GitHub repositories only",
 	"no_connection":    "this app has no git connection that can open a pull request: connect the account, or store an access token that can write",
 	"no_change_needed": "the branch needs no change, or the change cannot be made safely",

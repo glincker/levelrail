@@ -187,6 +187,7 @@ func (rt *Router) applyComposePush(ctx context.Context, name, id string, gs stor
 func (rt *Router) replayComposePush(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest, repo *git.Repository, commit *object.Commit) error {
 	// The path comes from the hold, never from the connected repository, which may have changed since.
 	gs := store.GitSource{ServiceName: a.ServiceName, RepoURL: gitPushMirrorURL(a.ServiceName), Branch: req.Branch, ComposePath: req.ComposePath}
+	ctx = withPinnedProfiles(ctx, req.Profiles)
 	if _, err := rt.applyComposePush(pushCommitMeta(ctx, req.Branch, commit), a.ServiceName, a.ID, gs, req.CommitSHA); err != nil {
 		return err
 	}

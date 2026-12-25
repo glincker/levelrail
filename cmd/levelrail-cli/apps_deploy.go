@@ -227,6 +227,12 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		return code
 	}
 
+	if result.WaitingForNode != nil {
+		return reportNodeWait(prog, name, result.DeployID, *result.WaitingForNode, wait, stdout, stderr, of, result)
+	}
+	if result.AppResource == nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s app %q: the server sent no app", cfg.errContext, name))
+	}
 	updated := *result.AppResource
 	render := writeScheduledTaskResult
 	if waiter != nil && !waiter.human() {
@@ -335,7 +341,9 @@ Flags:
                              Use with --image, or with --latest --branch NAME (see "apps schedule list")
   --override-freeze          deploy even though a deploy freeze window is active (a named freeze needs root)
   --override-reason string   required with --override-freeze, recorded on the deploy
-  --wait                     block until the deploy finishes; exit %[5]d failed or held for approval,
+  --queue-while-offline      if the app's node is offline, let the deploy wait and run when the node is back
+                             (default: refuse; cancel it with "apps deploys cancel")
+  --wait                     block until the deploy finishes; exit %[5]d failed, held for approval or waiting for an offline node,
                              %[6]d timeout (not with --at or --diff)
   --timeout string           with --wait, give up after this long (default 10m)
   --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id)

@@ -27,6 +27,7 @@ type MajorUpgradeStore interface {
 	ListMajorUpgradeSnapshots(ctx context.Context) ([]store.MajorUpgrade, error)
 	ClearMajorUpgradeSnapshot(ctx context.Context, id string) error
 	ListDBUpgradeRuns(ctx context.Context, databaseName string, limit int) ([]store.DBUpgradeRun, error)
+	ListActiveDBUpgradeRuns(ctx context.Context) ([]store.DBUpgradeRun, error)
 }
 
 // MajorUpgrader runs guarded major version upgrades (internal/backup's
@@ -350,14 +351,14 @@ func (rt *Router) handleRollbackMajorUpgrade(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusConflict, "this upgrade has no rollback snapshot (discarded, or never taken)")
 		return
 	}
-	if rt.refuseWhileUpgrading(w, r, name) {
+	if rt.refuseWhileMinorUpgrade(w, r, name) || rt.refuseWhileUpgrading(w, r, name) {
 		return
 	}
 	if err := rt.checkNoRestoreInFlight(r.Context(), name); err != nil {
 		writeError(w, http.StatusConflict, err.Error())
 		return
 	}
-	if rt.refuseWhileMoving(w, r, name) || rt.refuseWhileMinorUpgrade(w, r, name) {
+	if rt.refuseWhileMoving(w, r, name) {
 		return
 	}
 	go func() { //nolint:gosec // see handleMajorUpgrade

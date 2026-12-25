@@ -195,6 +195,7 @@ func TestPreviewGiteaTarget_RepoNotOnConnectedInstance(t *testing.T) {
 
 	_, _, _, ok := rt.previewGiteaTarget(context.Background(), "web", store.GitSource{ //nolint:gosec // test fixture URL, not a real credential
 		PostPRComments: true,
+		AppAuth:        true,
 		RepoURL:        "https://user:tok@github.com/org/web.git",
 	})
 	if ok {

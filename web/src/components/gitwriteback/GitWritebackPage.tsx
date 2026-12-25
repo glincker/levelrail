@@ -8,7 +8,7 @@ import { PageTemplate } from '@/components/shell/PageTemplate'
 import { BrandIcon } from '@/components/BrandIcon'
 import { GitRepoListPicker } from '@/components/GitRepoListPicker'
 import { SegmentedControl } from '@/components/ui/segmented-control'
-import { splitRepo } from '@/lib/gitWriteback'
+import { splitRepo, WRITEBACK_BRAND } from '@/lib/gitWriteback'
 import {
   writebackAuthorQueryOptions,
   type WritebackSource,
@@ -23,6 +23,8 @@ const PROVIDERS = [
   { value: 'gitlab', label: 'GitLab' },
   { value: 'gitea', label: 'Gitea' },
   { value: 'forgejo', label: 'Forgejo' },
+  { value: 'bitbucket', label: 'Bitbucket' },
+  { value: 'azure_devops', label: 'Azure DevOps' },
 ] as const
 
 export function GitWritebackPage() {
@@ -98,15 +100,22 @@ export function GitWritebackPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          <SegmentedControl
-            aria-label={t('repo.host')}
-            value={source.provider}
-            onValueChange={(provider) => setSource({ provider })}
-            options={PROVIDERS.map((p) => ({
-              ...p,
-              icon: <BrandIcon name={p.value} className="size-4" />,
-            }))}
-          />
+          <div className="overflow-x-auto">
+            <SegmentedControl
+              aria-label={t('repo.host')}
+              value={source.provider}
+              onValueChange={(provider) => setSource({ provider })}
+              options={PROVIDERS.map((p) => ({
+                ...p,
+                icon: (
+                  <BrandIcon
+                    name={WRITEBACK_BRAND[p.value]}
+                    className="size-4"
+                  />
+                ),
+              }))}
+            />
+          </div>
           <GitRepoListPicker
             key={source.provider}
             provider={source.provider}

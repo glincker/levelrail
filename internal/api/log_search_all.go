@@ -6,7 +6,9 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
@@ -30,6 +32,19 @@ type allLogsResponse struct {
 	Truncated    bool                  `json:"truncated"`
 }
 
+type allLogHit struct {
+	app, source string
+	e           telemetry.LogEntry
+}
+
+type allLogHits struct {
+	hits                      []allLogHit
+	total                     int
+	appsSearched, appsSkipped int
+	truncated                 bool
+	to                        time.Time
+}
+
 // handleSearchAllLogs searches the log lines of every app the caller can read
 // over one time range and returns the newest matches across apps, each tagged
 // with its app. It covers whatever the telemetry sources hold (stored history
@@ -37,39 +52,54 @@ type allLogsResponse struct {
 // adds node or hub activity, which only root may ask for.
 func (rt *Router) handleSearchAllLogs(w http.ResponseWriter, r *http.Request) {
 	// ref: 6334864db77c
-	if rt.telemetry == nil {
-		writeError(w, http.StatusNotImplemented, "telemetry is not configured on this control plane")
+	lim := rt.runtimeSettings.LogSearchAllLimits(r.Context())
+	found, ok := rt.collectAllLogs(w, r, "search all logs", lim, lim.MaxRows)
+	if !ok {
 		return
 	}
-	lim := rt.runtimeSettings.LogSearchAllLimits(r.Context())
+	resp := allLogsResponse{Entries: []allLogEntryResource{}, Total: found.total, AppsSearched: found.appsSearched, AppsSkipped: found.appsSkipped, Truncated: found.truncated}
+	for _, h := range found.hits {
+		resp.Entries = append(resp.Entries, allLogEntryResource{App: h.app, Source: h.source, logEntryResource: toLogEntryResource(h.e)})
+	}
+	writeJSON(w, http.StatusOK, resp)
+}
+
+// collectAllLogs is the one scope and filter path for search and export, so an
+// export can never see more than a search. It writes the error response itself.
+func (rt *Router) collectAllLogs(w http.ResponseWriter, r *http.Request, op string, lim runtimesettings.LogSearchAllLimits, maxRows int) (allLogHits, bool) {
+	var out allLogHits
+	if rt.telemetry == nil {
+		writeError(w, http.StatusNotImplemented, "telemetry is not configured on this control plane")
+		return out, false
+	}
 	from, to, err := parseTimeRange(r)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
-		return
+		return out, false
 	}
 	if to.Sub(from) > lim.MaxWindow {
 		writeError(w, http.StatusBadRequest, "time range exceeds the cross-app search window of "+lim.MaxWindow.String())
-		return
+		return out, false
 	}
 	qp := r.URL.Query()
 	query := qp.Get("q")
 	if err := telemetry.ValidateLogSearch(query); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
-		return
+		return out, false
 	}
 	minLevel, err := parseLevelParam(qp.Get("level"))
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
-		return
+		return out, false
 	}
-	limit := lim.MaxRows
+	limit := maxRows
 	if raw := qp.Get("limit"); raw != "" {
 		n, err := strconv.Atoi(raw)
 		if err != nil || n < 1 {
 			writeError(w, http.StatusBadRequest, "limit must be a positive integer")
-			return
+			return out, false
 		}
-		limit = min(n, lim.MaxRows)
+		limit = min(n, maxRows)
 	}
 	wanted := map[string]bool{}
 	for _, a := range qp["app"] {
@@ -81,17 +111,17 @@ func (rt *Router) handleSearchAllLogs(w http.ResponseWriter, r *http.Request) {
 	sources, err := rt.parseLogSources(r)
 	if err != nil {
 		writeError(w, http.StatusForbidden, err.Error())
-		return
+		return out, false
 	}
 	canRead, _, err := rt.callerAppVisibility(r)
 	if err != nil {
-		rt.internalError(w, "api: search all logs: scope", err)
-		return
+		rt.internalError(w, "api: "+op+": scope", err)
+		return out, false
 	}
 	svcs, err := rt.apps.ListDesiredServices(r.Context())
 	if err != nil {
-		rt.internalError(w, "api: search all logs: list apps", err)
-		return
+		rt.internalError(w, "api: "+op+": list apps", err)
+		return out, false
 	}
 	names := make([]string, 0, len(svcs))
 	for _, s := range svcs {
@@ -100,51 +130,59 @@ func (rt *Router) handleSearchAllLogs(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	sort.Strings(names)
-	resp := allLogsResponse{Entries: []allLogEntryResource{}}
+	out.to = to
 	if len(names) > lim.MaxApps {
-		resp.AppsSkipped = len(names) - lim.MaxApps
-		resp.Truncated = true
+		out.appsSkipped = len(names) - lim.MaxApps
+		out.truncated = true
 		names = names[:lim.MaxApps]
 	}
 
-	type hit struct {
-		app, source string
-		e           telemetry.LogEntry
-	}
-	var hits []hit
+	var hits []allLogHit
 	if !sources[logSourceApp] {
 		names = nil
 	}
 	if sources[logSourceNode] {
 		for _, h := range rt.searchNodeLogs(r, from, to, query, minLevel) {
-			hits = append(hits, hit{h.label, logSourceNode, h.e})
+			hits = append(hits, allLogHit{h.label, logSourceNode, h.e})
 		}
 	}
 	if sources[logSourceHub] {
 		for _, e := range rt.searchHubActivity(r, from, to, query, minLevel, limit) {
-			hits = append(hits, hit{"hub", logSourceHub, e})
+			hits = append(hits, allLogHit{"hub", logSourceHub, e})
 		}
 	}
+	out.total = len(hits)
 	for _, name := range names {
 		entries, err := rt.telemetry.QueryLogs(r.Context(), resourceIDForApp(name), from, to, query)
 		if err != nil && len(entries) == 0 {
-			rt.logger.Warn("api: search all logs: app skipped", slog.String("error", err.Error()), slog.String("name", name))
-			resp.AppsSkipped++
+			rt.logger.Warn("api: "+op+": app skipped", slog.String("error", err.Error()), slog.String("name", name))
+			out.appsSkipped++
 			continue
 		}
-		resp.AppsSearched++
+		out.appsSearched++
 		for _, e := range filterLogsByLevel(entries, minLevel) {
-			hits = append(hits, hit{name, logSourceApp, e})
+			hits = append(hits, allLogHit{name, logSourceApp, e})
+			out.total++
+		}
+		// Keep memory near the row limit instead of holding every app's matches.
+		if len(hits) > 2*limit {
+			hits = newestLogHits(hits, limit)
 		}
 	}
+	out.hits = newestLogHits(hits, limit)
+	if out.total > limit {
+		out.truncated = true
+	}
+	return out, true
+}
+
+// newestLogHits sorts hits newest first and keeps at most limit of them,
+// clearing the dropped ones so their lines can be freed.
+func newestLogHits(hits []allLogHit, limit int) []allLogHit {
 	sort.SliceStable(hits, func(i, j int) bool { return hits[i].e.Timestamp.After(hits[j].e.Timestamp) })
-	resp.Total = len(hits)
 	if len(hits) > limit {
+		clear(hits[limit:])
 		hits = hits[:limit]
-		resp.Truncated = true
 	}
-	for _, h := range hits {
-		resp.Entries = append(resp.Entries, allLogEntryResource{App: h.app, Source: h.source, logEntryResource: toLogEntryResource(h.e)})
-	}
-	writeJSON(w, http.StatusOK, resp)
+	return hits
 }

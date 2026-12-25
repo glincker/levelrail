@@ -15,11 +15,13 @@ import {
   useExternalAppVolumes,
   type ExternalAppVolume,
 } from '../../queries/externalApps'
+import { CancelRunButton } from '../backups/CancelRunButton'
 
 const VARIANT = {
   running: 'muted',
   succeeded: 'success',
   failed: 'warning',
+  canceled: 'outline',
 } as const
 
 function Volume({
@@ -28,6 +30,7 @@ function Volume({
   targetId,
 }: Readonly<{ app: string; volume: ExternalAppVolume; targetId: string }>) {
   const { t, i18n } = useTranslation('externalApps')
+  const { t: tb } = useTranslation('backups')
   const backup = useBackupExternalVolume(app)
   const [last] = volume.backups
   const done = volume.backups.find((b) => b.status === 'succeeded')
@@ -45,7 +48,9 @@ function Volume({
       {last ? (
         <>
           <Badge variant={VARIANT[last.status]}>
-            {t(`backup.${last.status}`)}
+            {last.status === 'canceled'
+              ? tb('cancelRun.canceled')
+              : t(`backup.${last.status}`)}
           </Badge>
           <span className="text-muted-foreground">
             {new Date(last.started_at).toLocaleString(i18n.language)}
@@ -54,6 +59,9 @@ function Volume({
       ) : (
         <span className="text-muted-foreground">{t('backup.never')}</span>
       )}
+      {last?.status === 'running' ? (
+        <CancelRunButton kind="backup" id={last.id} />
+      ) : null}
       {done ? (
         <a
           className={buttonVariants({ size: 'sm', variant: 'outline' })}

@@ -475,3 +475,19 @@ func TestGRPCTransport_NetworkAliasesNeverSentToOlderAgent(t *testing.T) {
 		t.Error("a request reached the older agent")
 	}
 }
+
+func TestGRPCTransport_PipelineServicesNeedEveryCapability(t *testing.T) {
+	need := []string{CapContainerSpecRuntime, CapContainerInspect, CapMonitorProbe}
+	for i := range need {
+		caps := &capSet{}
+		caps.store(append(append([]string{}, need[:i]...), need[i+1:]...))
+		if newGRPCTransportWithCaps(nil, caps).PipelineServicesSupported() {
+			t.Errorf("supported without %s", need[i])
+		}
+	}
+	caps := &capSet{}
+	caps.store(need)
+	if !newGRPCTransportWithCaps(nil, caps).PipelineServicesSupported() {
+		t.Error("not supported with every capability")
+	}
+}

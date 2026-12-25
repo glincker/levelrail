@@ -65,10 +65,10 @@ func (a *ContainerVolumeArchiver) ArchiveExcluding(ctx context.Context, volumeNa
 }
 
 // errCannotExclude fails a backup closed rather than archive files it was told to leave out.
-var errCannotExclude = errors.New("backup: this volume has protected files and the archiver cannot leave them out")
+var errCannotExclude = errors.New("backup: this volume has files to leave out and the archiver cannot leave them out")
 
-// archiveVolume archives one app volume without the files ArchiveExcludes names for it.
-func (r *Runner) archiveVolume(ctx context.Context, serviceName, volumeName, dockerVolumeName string) (io.ReadCloser, error) {
+// archiveVolume archives one app volume without the files ArchiveExcludes names for it, nor the user's own excludes.
+func (r *Runner) archiveVolume(ctx context.Context, serviceName, volumeName, dockerVolumeName string, userExcludes []string) (io.ReadCloser, error) {
 	var excludes []string
 	if r.ArchiveExcludes != nil && !IsExternalOwner(serviceName) {
 		ex, err := r.ArchiveExcludes(ctx, serviceName, volumeName)
@@ -77,6 +77,7 @@ func (r *Runner) archiveVolume(ctx context.Context, serviceName, volumeName, doc
 		}
 		excludes = ex
 	}
+	excludes = append(excludes, tarExcludes(userExcludes)...)
 	if len(excludes) == 0 {
 		return r.VolumeArchiver.Archive(ctx, dockerVolumeName)
 	}

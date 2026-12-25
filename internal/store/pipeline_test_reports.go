@@ -31,8 +31,10 @@ type PipelineTestReport struct {
 	Failures   []PipelineTestFailure `json:"failures,omitempty"`
 	Warnings   []string              `json:"warnings,omitempty"`
 	// Coverage is the summed totals of the job's coverage reports, nil when it declared none.
-	Coverage  *PipelineCoverage `json:"coverage,omitempty"`
-	CreatedAt time.Time         `json:"-"`
+	Coverage *PipelineCoverage `json:"coverage,omitempty"`
+	// Muted names the muted tests whose failures did not fail the job.
+	Muted     []string  `json:"muted,omitempty"`
+	CreatedAt time.Time `json:"-"`
 }
 
 // PipelineCoverage is a coverage summary: counts only, never file names or source.
@@ -64,10 +66,14 @@ func (db *DB) SavePipelineTestReport(ctx context.Context, r PipelineTestReport) 
 		}
 		coverage = string(cb)
 	}
+	muted, err := json.Marshal(r.Muted)
+	if err != nil {
+		return fmt.Errorf("store: encode muted tests: %w", err)
+	}
 	_, err = db.ExecContext(ctx, `INSERT OR REPLACE INTO pipeline_test_reports
-		(run_id, job_key, files, total, failed, errored, skipped, duration_ms, truncated, failures_json, warnings_json, coverage_json, created_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		r.RunID, r.JobKey, r.Files, r.Total, r.Failed, r.Errored, r.Skipped, r.DurationMS, r.Truncated, string(failures), string(warnings), coverage, r.CreatedAt.UTC().Format(time.RFC3339Nano))
+		(run_id, job_key, files, total, failed, errored, skipped, duration_ms, truncated, failures_json, warnings_json, coverage_json, created_at, muted_json)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		r.RunID, r.JobKey, r.Files, r.Total, r.Failed, r.Errored, r.Skipped, r.DurationMS, r.Truncated, string(failures), string(warnings), coverage, r.CreatedAt.UTC().Format(time.RFC3339Nano), string(muted))
 	if err != nil {
 		return fmt.Errorf("store: save test report: %w", err)
 	}
@@ -76,7 +82,7 @@ func (db *DB) SavePipelineTestReport(ctx context.Context, r PipelineTestReport) 
 
 // ListPipelineTestReports returns a run's reports keyed by job key.
 func (db *DB) ListPipelineTestReports(ctx context.Context, runID string) (map[string]PipelineTestReport, error) {
-	rows, err := db.QueryContext(ctx, `SELECT job_key, files, total, failed, errored, skipped, duration_ms, truncated, failures_json, warnings_json, coverage_json
+	rows, err := db.QueryContext(ctx, `SELECT job_key, files, total, failed, errored, skipped, duration_ms, truncated, failures_json, warnings_json, coverage_json, muted_json
 		FROM pipeline_test_reports WHERE run_id = ?`, runID)
 	if err != nil {
 		return nil, fmt.Errorf("store: list test reports: %w", err)
@@ -85,8 +91,8 @@ func (db *DB) ListPipelineTestReports(ctx context.Context, runID string) (map[st
 	out := map[string]PipelineTestReport{}
 	for rows.Next() {
 		r := PipelineTestReport{RunID: runID}
-		var failures, warnings, coverage string
-		if err := rows.Scan(&r.JobKey, &r.Files, &r.Total, &r.Failed, &r.Errored, &r.Skipped, &r.DurationMS, &r.Truncated, &failures, &warnings, &coverage); err != nil {
+		var failures, warnings, coverage, muted string
+		if err := rows.Scan(&r.JobKey, &r.Files, &r.Total, &r.Failed, &r.Errored, &r.Skipped, &r.DurationMS, &r.Truncated, &failures, &warnings, &coverage, &muted); err != nil {
 			return nil, fmt.Errorf("store: scan test report: %w", err)
 		}
 		if err := json.Unmarshal([]byte(failures), &r.Failures); err != nil {
@@ -99,6 +105,11 @@ func (db *DB) ListPipelineTestReports(ctx context.Context, runID string) (map[st
 			r.Coverage = &PipelineCoverage{}
 			if err := json.Unmarshal([]byte(coverage), r.Coverage); err != nil {
 				return nil, fmt.Errorf("store: decode test coverage: %w", err)
+			}
+		}
+		if muted != "" {
+			if err := json.Unmarshal([]byte(muted), &r.Muted); err != nil {
+				return nil, fmt.Errorf("store: decode muted tests: %w", err)
 			}
 		}
 		out[r.JobKey] = r

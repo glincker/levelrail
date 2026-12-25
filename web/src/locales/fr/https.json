@@ -258,14 +258,66 @@
     "none": "Pas encore d’AC interne. Elle est créée quand le premier nom interne est servi en HTTPS.",
     "expires": "Signe le HTTPS des noms internes. Valide jusqu’au {{date}}.",
     "fingerprint": "Empreinte SHA-256",
-    "trust": "L’approuver sur votre ordinateur",
     "os": {
       "macos": "macOS",
       "debian": "Debian ou Ubuntu",
       "fedora": "Fedora ou RHEL",
       "windows": "Windows (en tant qu’administrateur)"
     },
-    "firefox": "Firefox a son propre magasin : importez le fichier dans Paramètres, Certificats, Afficher les certificats, Autorités."
+    "firefox": "Firefox a son propre magasin : importez le fichier dans Paramètres, Certificats, Afficher les certificats, Autorités.",
+    "device": {
+      "open": "Approuver sur un appareil",
+      "title": "Approuver ce certificat",
+      "subtitle": "Choisissez l’appareil. Ses navigateurs n’afficheront plus d’alerte pour vos noms internes.",
+      "pick": "Appareil",
+      "iphone": "iPhone, iPad",
+      "android": "Android",
+      "windows": "Windows",
+      "mac": "Mac",
+      "linux": "Linux",
+      "compare": "Comparez cette empreinte à celle affichée par l’appareil avant de l’approuver.",
+      "warning": "À faire uniquement sur vos appareils. Qui contrôle ce serveur pourra signer un certificat pour tout site visité par l’appareil.",
+      "qrLabel": "QR code qui ouvre le téléchargement du certificat",
+      "qrLoading": "Chargement du QR code",
+      "scan": "Scannez avec l’appareil photo ou ouvrez l’adresse sur l’appareil. Aucune connexion requise.",
+      "address": "Adresse pour l’appareil",
+      "expires": "Ce lien fonctionne jusqu’à {{time}}.",
+      "newLink": "Nouveau lien",
+      "localOnly": "Cette page est ouverte sur une adresse locale, un téléphone ne peut pas l’atteindre. Ouvrez le tableau de bord par son adresse réseau ou son domaine, ou envoyez le fichier à l’appareil.",
+      "plainHttp": "Cette adresse utilise HTTP non chiffré, quelqu’un sur le réseau pourrait remplacer le certificat. Ouvrez le tableau de bord en HTTPS ou comparez l’empreinte avant de l’approuver.",
+      "linkFailed": "Impossible de créer le lien pour le téléphone",
+      "retry": "Réessayer",
+      "steps": {
+        "iphone": {
+          "1": "Scannez le code et touchez Autoriser pour télécharger le profil.",
+          "2": "Ouvrez Réglages, Général, VPN et gestion de l’appareil et touchez le profil. Ne l’installez pas encore.",
+          "3": "Touchez Plus de détails, puis le certificat. Comparez son SHA-256 à celui ci-dessous et installez-le seulement s’ils sont identiques.",
+          "4": "Ouvrez Réglages, Général, Informations, Réglages des certificats.",
+          "5": "Activez la confiance totale pour le certificat."
+        },
+        "android": {
+          "1": "Scannez le code et téléchargez le fichier.",
+          "2": "Ouvrez Paramètres et cherchez certificat CA.",
+          "3": "Choisissez Installer quand même et sélectionnez le fichier. Les navigateurs l’utilisent, certaines applications non."
+        },
+        "windows": {
+          "1": "Téléchargez le fichier et double-cliquez dessus.",
+          "2": "Choisissez Installer un certificat, puis Ordinateur local.",
+          "3": "Placez-le dans Autorités de certification racines de confiance, puis redémarrez le navigateur."
+        },
+        "mac": {
+          "1": "Téléchargez le profil et double-cliquez dessus.",
+          "2": "Ouvrez Réglages Système, Général, Gestion des appareils et installez-le.",
+          "3": "Redémarrez le navigateur."
+        },
+        "linux": {
+          "1": "Lancez les commandes de votre système dans le dossier du fichier téléchargé, puis redémarrez le navigateur."
+        }
+      },
+      "cliTrust": "Ou utilisez la CLI sur cet ordinateur. Elle montre chaque changement et demande avant.",
+      "cliLink": "Ou affichez le lien avec la CLI",
+      "manual": "Commandes sans la CLI"
+    }
   },
   "httpsFix": {
     "title": "Réparer mon HTTPS",

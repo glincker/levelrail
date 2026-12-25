@@ -101,7 +101,7 @@ func (r *Runner) recordSeal(ctx context.Context, historyID string, s sealedResul
 // plus the content manifest of the raw archive. A failed attempt is retried
 // from a fresh archive: a live volume cannot be re-read from an offset, so a
 // half-written object is aborted and rebuilt rather than resumed.
-func (r *Runner) runSealedVolume(ctx context.Context, serviceName, volumeName, dockerVolumeName, sqlitePath, targetID, objectKey string) (int64, string, sealedResult, error) {
+func (r *Runner) runSealedVolume(ctx context.Context, serviceName, volumeName, dockerVolumeName, sqlitePath, targetID, objectKey string, excludes []string) (int64, string, sealedResult, error) {
 	opts := r.Volume
 	if opts.Timeout > 0 {
 		var cancel context.CancelFunc
@@ -114,13 +114,9 @@ func (r *Runner) runSealedVolume(ctx context.Context, serviceName, volumeName, d
 		return 0, "", sealedResult{}, err
 	}
 
-	policy := store.VolumeBackupPolicy{}
-	if opts.Policies != nil {
-		p, perr := opts.Policies.GetVolumeBackupPolicy(ctx, serviceName, volumeName)
-		if perr != nil && !errors.Is(perr, store.ErrVolumeBackupPolicyNotFound) {
-			return 0, "", sealedResult{}, fmt.Errorf("load volume backup policy: %w", perr)
-		}
-		policy = p
+	policy, err := r.volumePolicy(ctx, serviceName, volumeName)
+	if err != nil {
+		return 0, "", sealedResult{}, err
 	}
 
 	attempts := opts.Attempts
@@ -129,7 +125,7 @@ func (r *Runner) runSealedVolume(ctx context.Context, serviceName, volumeName, d
 	}
 	var lastErr error
 	for i := 1; i <= attempts; i++ {
-		size, sum, res, err := r.sealedAttempt(ctx, serviceName, volumeName, dockerVolumeName, sqlitePath, dest, objectKey, policy)
+		size, sum, res, err := r.sealedAttempt(ctx, serviceName, volumeName, dockerVolumeName, sqlitePath, dest, objectKey, policy, excludes)
 		if err == nil {
 			return size, sum, res, nil
 		}
@@ -146,7 +142,7 @@ func (r *Runner) runSealedVolume(ctx context.Context, serviceName, volumeName, d
 	return 0, "", sealedResult{}, lastErr
 }
 
-func (r *Runner) sealedAttempt(ctx context.Context, serviceName, volumeName, dockerVolumeName, sqlitePath string, dest Destination, objectKey string, policy store.VolumeBackupPolicy) (size int64, checksum string, res sealedResult, err error) {
+func (r *Runner) sealedAttempt(ctx context.Context, serviceName, volumeName, dockerVolumeName, sqlitePath string, dest Destination, objectKey string, policy store.VolumeBackupPolicy, excludes []string) (size int64, checksum string, res sealedResult, err error) {
 	opts := r.Volume
 	res.codec = opts.Sealer.Codec()
 
@@ -156,8 +152,8 @@ func (r *Runner) sealedAttempt(ctx context.Context, serviceName, volumeName, doc
 			return 0, "", res, fmt.Errorf("prepare volume for backup: %w", qerr)
 		}
 		defer func() {
-			if eerr := end(context.WithoutCancel(ctx)); eerr != nil && err == nil {
-				err = fmt.Errorf("release volume after backup: %w", eerr)
+			if eerr := end(context.WithoutCancel(ctx)); eerr != nil {
+				err = errors.Join(err, &recoveryError{fmt.Errorf("release volume after backup: %w", eerr)})
 			}
 		}()
 	}
@@ -168,7 +164,7 @@ func (r *Runner) sealedAttempt(ctx context.Context, serviceName, volumeName, doc
 		if r.VolumeArchiver == nil {
 			return 0, "", res, errors.New("volume archiving is not configured")
 		}
-		src, err = r.archiveVolume(ctx, serviceName, volumeName, dockerVolumeName)
+		src, err = r.archiveVolume(ctx, serviceName, volumeName, dockerVolumeName, excludes)
 	} else {
 		if r.SqliteSnapshotter == nil {
 			return 0, "", res, errors.New("sqlite snapshots are not configured")
@@ -180,7 +176,7 @@ func (r *Runner) sealedAttempt(ctx context.Context, serviceName, volumeName, doc
 	}
 	defer func() { _ = src.Close() }()
 
-	var in io.Reader = src
+	var in io.Reader = &cancelReader{ctx: ctx, r: src}
 	if opts.MaxBytes > 0 {
 		in = &budgetReader{r: in, max: opts.MaxBytes}
 	}

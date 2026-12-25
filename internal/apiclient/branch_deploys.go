@@ -70,7 +70,8 @@ type LocalPreviewRequest struct {
 	Build      LocalPreviewBuild `json:"build"`
 }
 
-// LocalPreviewBuild is how an uploaded folder is built: dockerfile or railpack.
+// LocalPreviewBuild is how an uploaded folder is built: dockerfile, railpack, compose or static.
+// An empty type builds it the way the app itself is built.
 type LocalPreviewBuild struct {
 	Type string `json:"type"`
 	Path string `json:"path,omitempty"`

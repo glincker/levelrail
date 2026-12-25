@@ -63,7 +63,7 @@ func (p *Pipeline) vetBuild(ctx context.Context, req Request, res *build.Result)
 			}
 		}
 		if p.supplyChain != nil {
-			return p.supplyChain.AfterBuild(ctx, req.ServiceName, req.AttemptID, res.Attestations)
+			return p.checkSupplyChain(ctx, req, res)
 		}
 		return nil
 	})

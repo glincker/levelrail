@@ -14,7 +14,10 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-const canaryInterruptedReason = "the server restarted while this version was being built, start it again"
+const (
+	canaryInterruptedReason = "the server restarted while this version was being built, start it again"
+	canaryNoLiveVersionMsg  = "deploy this app once first, there is no live version to share traffic with"
+)
 
 var errCanaryBuildAborted = errors.New("the canary was aborted while it was being built")
 
@@ -45,24 +48,27 @@ func (rt *Router) runningCanaryBuild(app string) (*canaryBuild, bool) {
 	return b, ok
 }
 
-// canaryGitRef is the branch a canary of name is built from by default, or "" when it cannot be built.
-func (rt *Router) canaryGitRef(ctx context.Context, name string) string {
-	gs, _, err := rt.candidateGitSource(ctx, name)
-	if err != nil || gs == nil {
-		return ""
-	}
-	return productionBranch(*gs)
-}
-
 // startCanaryBuild answers 202 and builds rel.GitRef in the background; the app gets no canary until the build succeeds.
 func (rt *Router) startCanaryBuild(w http.ResponseWriter, r *http.Request, svc store.DesiredService, rel store.CanaryRelease) {
 	ctx := r.Context()
 	if svc.Image == "" || spec.IsPendingImage(svc.Image) {
-		writeError(w, http.StatusConflict, "deploy this app once first, there is no live version to share traffic with")
+		writeError(w, http.StatusConflict, canaryNoLiveVersionMsg)
 		return
 	}
-	gs, ok := rt.gitCopySource(w, r, svc)
-	if !ok {
+	from, why, err := rt.canaryGitSource(ctx, svc)
+	if err != nil {
+		rt.internalError(w, "api: start canary: load git source", err, slog.String("name", svc.Name))
+		return
+	}
+	if from == nil {
+		writeError(w, http.StatusBadRequest, why)
+		return
+	}
+	if reason := canaryServiceReason(svc, true); from.shared() && reason != "" {
+		writeError(w, http.StatusConflict, reason)
+		return
+	}
+	if !rt.callerMayBuildFrom(w, r, svc, *from) || !rt.gitCopyReady(w, r, svc, from.source) {
 		return
 	}
 	id, err := store.NewDeployAttemptID()
@@ -81,9 +87,9 @@ func (rt *Router) startCanaryBuild(w http.ResponseWriter, r *http.Request, svc s
 	go func() {
 		defer cancel()
 		defer rt.canaryBuilds.CompareAndDelete(svc.Name, b)
-		rt.buildCanary(buildCtx, svc, *gs, b)
+		rt.buildCanary(buildCtx, svc, *from, b)
 	}()
-	writeJSON(w, http.StatusAccepted, rt.toCanaryResource(ctx, svc.Name, store.CanaryRelease{}, false))
+	rt.writeCanary(w, r, http.StatusAccepted, svc.Name, store.CanaryRelease{}, false)
 }
 
 func (rt *Router) recordCanaryBuildOutcome(ctx context.Context, rel store.CanaryRelease, outcome, reason string) {
@@ -93,7 +99,7 @@ func (rt *Router) recordCanaryBuildOutcome(ctx context.Context, rel store.Canary
 
 // buildCanary builds b and starts the canary. The build record stays under the canary's own name,
 // so the app's deploy history lists only what went live.
-func (rt *Router) buildCanary(ctx context.Context, svc store.DesiredService, gs store.GitSource, b *canaryBuild) {
+func (rt *Router) buildCanary(ctx context.Context, svc store.DesiredService, from gitCopyFrom, b *canaryBuild) {
 	defer rt.ownAttempt(b.attemptID)()
 	progress := build.SlogProgress(rt.logger)
 	if rt.deployRecorder != nil {
@@ -106,7 +112,7 @@ func (rt *Router) buildCanary(ctx context.Context, svc store.DesiredService, gs 
 	}); err != nil {
 		rt.logger.Warn("api: canary build: record build failed", slog.String("name", svc.Name), slog.String("error", err.Error()))
 	}
-	image, imageID, commit, err := rt.buildGitCopy(ctx, svc, gs, b.rel.GitRef, b.attemptID, progress)
+	image, imageID, commit, err := rt.buildGitCopy(ctx, svc, from, b.rel.GitRef, b.attemptID, progress)
 	if err == nil {
 		b.rel.Image, b.rel.CommitSHA = image, commit
 		err = rt.placeBuiltCanary(ctx, svc.Name, b, imageID)

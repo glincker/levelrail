@@ -638,10 +638,14 @@ type Router struct {
 	previewAdmitMu sync.Mutex
 	// previewDeployLocks serializes deploys of the same preview.
 	previewDeployLocks keyedLocks
+	// previewPolicyLocks makes a policy change and the worker stop it asks for one step per app.
+	previewPolicyLocks keyedLocks
 	// previewClosing holds the row IDs a teardown is waiting to remove, so a running build stops early.
 	previewClosing sync.Map
 	// quotaMu makes a quota check and the create it guards one atomic step.
 	quotaMu sync.Mutex
+	// branchRefresher tracks the branch refreshes this process is working on.
+	branchRefresher branchRefresher
 	// previewDeploys tracks approval-triggered background deploys.
 	previewDeploys sync.WaitGroup
 	ciGate         atomic.Pointer[ciGateTracker]
@@ -878,6 +882,7 @@ type Router struct {
 	repoCache                    *repolist.Cache          // always set: per-connection repository list cache behind every git repo picker
 	backupProtection             BackupProtection         // nil is valid: backup health, drill, policy and restore-to routes return 501
 	backupProtectionStore        BackupProtectionStore    // nil is valid, same as backupProtection above
+	runCancels                   RunCanceler              // nil is valid: the backup, restore and drill cancel routes return 501
 	cutover                      cutoverService           // in-memory cutover workers, zero value is ready
 	takeover                     takeoverService          // port takeover test seams, zero value is ready
 	githubAppSecrets             GitHubAppSecrets         // nil is valid: every github-app route that needs it (register/start, callback, installed, repos, branches) returns 501, same shape as backupSecrets above
@@ -1015,6 +1020,7 @@ type Router struct {
 	doctorHTTPSPort              int                  // 0 means "use defaultDoctorHTTPSPort (443)", set via WithDoctorIngressPorts
 	webhookBodies                webhookBodySeen      // recent signed webhook bodies, replay guard
 	lanDNS                       lanDNSState          // see lan_dns.go
+	lanNames                     lanNamesState        // see lan_names.go
 	ddnsMgr                      *ddns.Manager        // nil serves 501 on /settings/ddns
 	heartbeatSvc                 *heartbeat.Service   // nil serves 501 on /settings/heartbeat
 	jobPings                     *heartbeat.JobPinger // nil rejects per-job heartbeat URLs

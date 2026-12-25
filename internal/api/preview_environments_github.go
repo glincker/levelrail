@@ -35,7 +35,7 @@ func (rt *Router) previewGitHubTarget(ctx context.Context, appName string, gs st
 // githubTargetFor is previewGitHubTarget without the PostPRComments opt-in,
 // for callers that carry their own opt-in (PR comment commands).
 func (rt *Router) githubTargetFor(ctx context.Context, appName string, gs store.GitSource) (instanceURL, token, owner, repo string, ok bool) {
-	if rt.githubAppSecrets == nil {
+	if rt.githubAppSecrets == nil || !connectionForgeAllowed(ctx, &gs) {
 		return "", "", "", "", false
 	}
 	conn, err := rt.githubApp.GetGitHubAppConnection(ctx)

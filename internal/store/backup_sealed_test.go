@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"errors"
+	"reflect"
 	"testing"
 	"time"
 )
@@ -13,7 +14,7 @@ func TestVolumeBackupPolicy_RoundTrip(t *testing.T) {
 	if _, err := db.GetVolumeBackupPolicy(ctx, "web", "data"); !errors.Is(err, ErrVolumeBackupPolicyNotFound) {
 		t.Fatalf("err = %v, want not found", err)
 	}
-	want := VolumeBackupPolicy{ServiceName: "web", VolumeName: "data", RetainDaily: 7, RetainWeekly: 4, RetainMonthly: 6, PreHook: "sync", PostHook: "true", Quiesce: VolumeQuiescePause}
+	want := VolumeBackupPolicy{ServiceName: "web", VolumeName: "data", RetainDaily: 7, RetainWeekly: 4, RetainMonthly: 6, PreHook: "sync", PostHook: "true", Quiesce: VolumeQuiescePause, Excludes: []string{"cache", "logs/*.log"}}
 	if err := db.SetVolumeBackupPolicy(ctx, want); err != nil {
 		t.Fatal(err)
 	}
@@ -22,7 +23,7 @@ func TestVolumeBackupPolicy_RoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	want.UpdatedAt = got.UpdatedAt
-	if got != want {
+	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %+v want %+v", got, want)
 	}
 	want.RetainDaily = 1
@@ -34,6 +35,40 @@ func TestVolumeBackupPolicy_RoundTrip(t *testing.T) {
 	}
 	if err := db.SetVolumeBackupPolicy(ctx, VolumeBackupPolicy{ServiceName: "web", VolumeName: "x", Quiesce: "freeze"}); err == nil {
 		t.Fatal("an unknown quiesce mode must be rejected by the schema")
+	}
+}
+
+func TestOwedPostHooks(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	h := OwedPostHook{ServiceName: "web", VolumeName: "data", PostHook: "save-on"}
+	other := OwedPostHook{ServiceName: "api", VolumeName: "data", PostHook: "save-on"}
+	for _, o := range []OwedPostHook{h, other} {
+		if err := db.OwePostHook(ctx, o); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if ok, err := db.ClaimOwedPostHook(ctx, h); err != nil || !ok {
+		t.Fatalf("claim = %v, %v", ok, err)
+	}
+	if err := db.DeleteServiceVolumeBackups(ctx, "api"); err != nil {
+		t.Fatal(err)
+	}
+	h.Attempts = 1
+	if got, err := db.ListOwedPostHooks(ctx); err != nil || !reflect.DeepEqual(got, []OwedPostHook{h}) {
+		t.Fatalf("owed = %+v, %v", got, err)
+	}
+	if err := db.OwePostHook(ctx, h); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := db.ListOwedPostHooks(ctx); err != nil || len(got) != 1 || got[0].Attempts != 0 {
+		t.Fatalf("owed again = %+v, %v", got, err)
+	}
+	if err := db.ClearOwedPostHook(ctx, h); err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := db.ClaimOwedPostHook(ctx, h); err != nil || ok {
+		t.Fatalf("claim after clear = %v, %v", ok, err)
 	}
 }
 
@@ -55,6 +90,28 @@ func TestBackupSealInfoAndListings(t *testing.T) {
 	}
 	if err := db.StartBackupHistory(ctx, BackupHistory{ID: "run", ResourceKind: BackupResourceKindVolume, ServiceName: "web", VolumeName: "data", TargetID: target.ID, ObjectKey: "k/run", StartedAt: "2026-01-01T00:00:00Z"}); err != nil {
 		t.Fatal(err)
+	}
+
+	if err := db.SetBackupExcludes(ctx, "v1", []string{"cache", "tmp"}); err != nil {
+		t.Fatal(err)
+	}
+	if ex, err := db.GetBackupExcludes(ctx, "v1"); err != nil || !reflect.DeepEqual(ex, []string{"cache", "tmp"}) {
+		t.Fatalf("excludes = %v, %v", ex, err)
+	}
+	if ex, err := db.GetBackupExcludes(ctx, "v2"); err != nil || len(ex) != 0 {
+		t.Fatalf("a backup without excludes = %v, %v", ex, err)
+	}
+	if err := db.SetBackupPostHook(ctx, "v1", "save-on"); err != nil {
+		t.Fatal(err)
+	}
+	if hook, known, err := db.GetBackupPostHook(ctx, "v1"); err != nil || !known || hook != "save-on" {
+		t.Fatalf("post hook = %q, %v, %v", hook, known, err)
+	}
+	if hook, known, err := db.GetBackupPostHook(ctx, "v2"); err != nil || known || hook != "" {
+		t.Fatalf("a backup older than the column = %q, %v, %v", hook, known, err)
+	}
+	if err := db.SetBackupExcludes(ctx, "nope", nil); !errors.Is(err, ErrBackupHistoryNotFound) {
+		t.Fatalf("unknown backup = %v", err)
 	}
 
 	rows, err := db.ListSucceededVolumeBackups(ctx, "web", "data")

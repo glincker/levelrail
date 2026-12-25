@@ -2,7 +2,21 @@ import { ApiError } from './apiError'
 import {
   WritebackRefusedError,
   type WritebackRefusal,
+  type WritebackSource,
 } from '../queries/gitWriteback'
+import type { BrandIconName } from '../components/BrandIcon'
+
+export const WRITEBACK_BRAND: Record<
+  WritebackSource['provider'],
+  BrandIconName
+> = {
+  github: 'github',
+  gitlab: 'gitlab',
+  gitea: 'gitea',
+  forgejo: 'forgejo',
+  bitbucket: 'bitbucket',
+  azure_devops: 'azure-devops',
+}
 
 const BRANCH_REFUSAL_CODES = new Set(['bad_branch', 'default_branch'])
 const SHORT_ID_LENGTH = 6

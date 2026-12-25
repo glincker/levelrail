@@ -24,6 +24,10 @@ type AppBuildSettings struct {
 	OverrideMaxBytes   int          `json:"override_max_bytes"`
 	PatchMaxCount      int          `json:"patch_max_count"`
 	PatchMaxBytes      int          `json:"patch_max_bytes"`
+
+	Platforms        []string `json:"platforms"`
+	PlatformChoices  []string `json:"platform_choices"`
+	PlatformsBlocked string   `json:"platforms_blocked,omitempty"`
 }
 
 // BuildPatch is one named unified diff applied to the checkout before a build.
@@ -42,6 +46,7 @@ type SetAppBuildSettingsRequest struct {
 
 	DockerfileOverride *string       `json:"dockerfile_override,omitempty"`
 	Patches            *[]BuildPatch `json:"patches,omitempty"`
+	Platforms          *[]string     `json:"platforms,omitempty"`
 }
 
 // GetAppBuildSettings calls GET /api/v1/apps/{name}/build-settings.

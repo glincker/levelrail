@@ -5,6 +5,7 @@ import {
   SquareGlassIcon,
   TerminalGlassIcon,
 } from '@thesvg/ui-react'
+import { splitArgv } from '../lib/splitArgv'
 import { useOneShotRun } from '../queries/oneShotJob'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -22,18 +23,6 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { toast } from '@/components/ui/toast'
 import { TruncatedText } from '@/components/ui/TruncatedText'
-
-// Whitespace split with simple quote grouping, no shell semantics: the
-// server runs the argv directly, as the CLI's apps run does.
-function splitArgv(line: string): string[] {
-  const parts = line.match(/"[^"]*"|'[^']*'|\S+/g) ?? []
-  return parts.map((p) =>
-    (p.startsWith('"') && p.endsWith('"') && p.length >= 2) ||
-    (p.startsWith("'") && p.endsWith("'") && p.length >= 2)
-      ? p.slice(1, -1)
-      : p,
-  )
-}
 
 export function RunCommandCard({
   name,

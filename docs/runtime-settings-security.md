@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 294 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 297 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -108,7 +108,10 @@ description: The 294 runtime settings in the Security area, with defaults, range
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
-| `base_images.check_hours` | `24` | 0 keeps it off. Otherwise the tag of each base image a Dockerfile build used is compared with the registry about this often, without stored credentials. A change only offers a rebuild; nothing is rebuilt on its own. | int; value must be between 0 and 720; seed `APP_BASE_IMAGE_CHECK_HOURS` |
+| `base_images.auto_rebuild_gap_hours` | `20` | An app is not rebuilt automatically again until this long after its last automatic rebuild started. Under 24 lets a daily update window be used every day. | int; value must be between 1 and 720; seed `APP_BASE_IMAGE_AUTO_REBUILD_GAP_HOURS` |
+| `base_images.auto_rebuild_health_minutes` | `10` | The rebuilt release must be serving and healthy at the end of this time, or the previous release is restored. | int; value must be between 1 and 240; seed `APP_BASE_IMAGE_AUTO_REBUILD_HEALTH_MINUTES` |
+| `base_images.auto_rebuild_max_per_hour` | `2` | Caps how many opted-in apps are rebuilt on a fixed base image in any hour, across the instance. 0 starts none. | int; value must be between 0 and 50; seed `APP_BASE_IMAGE_AUTO_REBUILD_MAX_PER_HOUR` |
+| `base_images.check_hours` | `24` | 0 keeps it off. Otherwise the tag of each base image a Dockerfile build used is compared with the registry about this often, without stored credentials. A change only offers a rebuild; nothing is rebuilt on its own unless an app opted in to automatic security rebuilds. | int; value must be between 0 and 720; seed `APP_BASE_IMAGE_CHECK_HOURS` |
 | `base_images.max_checks_per_pass` | `20` | Caps registry requests in one hourly pass, so many apps are spread over several passes. | int; value must be between 1 and 200; seed `APP_BASE_IMAGE_MAX_CHECKS_PER_PASS` |
 | `base_images.max_scans_per_pass` | `2` | When a base image moved and scanning is on for the app, both versions are scanned to see whether the new one has fewer findings. 0 never scans, so updates are not labelled as security fixes. | int; value must be between 0 and 20; seed `APP_BASE_IMAGE_MAX_SCANS_PER_PASS` |
 | `base_images.recheck_seconds` | `60` | A manual check reuses a result newer than this, to spare registry rate limits. | int; value must be between 0 and 3600; seed `APP_BASE_IMAGE_RECHECK_SECONDS` |

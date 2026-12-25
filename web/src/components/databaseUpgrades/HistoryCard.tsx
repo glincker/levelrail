@@ -26,6 +26,7 @@ function kindBadgeVariant(kind: string) {
 function ActiveRun({ run }: { run: UpgradeRun }) {
   const { t } = useTranslation('databaseUpgrades')
   const index = RUN_STEPS.indexOf(run.state)
+  const waitingSince = run.timings?.waiting_server
   return (
     <div className="space-y-2 rounded-lg border p-3">
       <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -50,6 +51,11 @@ function ActiveRun({ run }: { run: UpgradeRun }) {
       </ol>
       {run.phase ? (
         <p className="text-xs text-muted-foreground">{run.phase}</p>
+      ) : null}
+      {waitingSince ? (
+        <p role="status" className="text-sm text-tone-warning">
+          {t('history.waitingServer', { date: formatWhen(waitingSince) })}
+        </p>
       ) : null}
     </div>
   )

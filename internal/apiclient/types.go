@@ -504,10 +504,18 @@ type BuildTriggerResponse struct {
 	Status        string `json:"status,omitempty"`
 	QueuePosition int    `json:"queue_position,omitempty"`
 	WaitReason    string `json:"wait_reason,omitempty"`
+	// WaitingForNode is set, with status "held", when the build waits for the app's offline server.
+	WaitingForNode *NodeWait `json:"waiting_for_node,omitempty"`
 	// GitSourceNote says what the build did to the app's git source.
 	GitSourceNote string `json:"git_source_note,omitempty"`
 	// Webhook says whether push-to-deploy was set up when the build connected a git source.
 	Webhook *BuildWebhookOutcome `json:"webhook,omitempty"`
+}
+
+// NodeWait mirrors internal/api nodeWaitResource: the offline server a deploy waits for and until when.
+type NodeWait struct {
+	Node      string    `json:"node"`
+	ExpiresAt time.Time `json:"expires_at"`
 }
 
 // BuildWebhookOutcome mirrors internal/api pushWebhookStatus.
@@ -542,6 +550,10 @@ type DeployTriggerRequest struct {
 type DeployTriggerResult struct {
 	*AppResource
 	PendingApproval *DeployApprovalResource `json:"pending_approval,omitempty"`
+	// Scheduled is set instead of an app when a promotion was accepted for later.
+	Scheduled *ScheduledDeploy `json:"scheduled,omitempty"`
+	// WaitingForNode is set when nothing changed yet because the app's server is offline.
+	WaitingForNode *NodeWait `json:"waiting_for_node,omitempty"`
 	// DeployID is the attempt this trigger created; empty from older servers.
 	DeployID string `json:"deploy_id,omitempty"`
 	// Serving is "live" or "pending" for a Pages rollback; empty for other deploys.
@@ -577,6 +589,11 @@ type DeployApprovalResource struct {
 	HeldPath string `json:"held_path,omitempty"`
 	// AlsoRemoves lists what approving a parked app delete removes besides the app.
 	AlsoRemoves []string `json:"also_removes,omitempty"`
+	// ComposePath and Profiles are what a held compose deploy releases; Profiles is nil for any other approval.
+	// DeployedProfiles is what the last deploy enabled, nil when unknown or already decided.
+	ComposePath      string   `json:"compose_path,omitempty"`
+	Profiles         []string `json:"profiles,omitzero"`
+	DeployedProfiles []string `json:"deployed_profiles,omitzero"`
 }
 
 // DeployApprovalListResult mirrors internal/api's
@@ -1728,6 +1745,8 @@ type PromoteAppRequest struct {
 	// OverrideFreeze and OverrideReason bypass an active deploy freeze window.
 	OverrideFreeze bool   `json:"override_freeze,omitempty"`
 	OverrideReason string `json:"override_reason,omitempty"`
+	// RunAt (RFC 3339) schedules the promotion instead of running it now.
+	RunAt string `json:"run_at,omitempty"`
 }
 
 // RestoreHistoryResource mirrors internal/api's restoreHistoryResource
@@ -2662,6 +2681,12 @@ type ScheduledDeploy struct {
 	CreatedBy   string     `json:"created_by,omitempty"`
 	CreatedAt   time.Time  `json:"created_at"`
 	FinishedAt  *time.Time `json:"finished_at,omitempty"`
+	// The fields below are set for a scheduled promotion only.
+	SourceApp     string `json:"source_app,omitempty"`
+	EnvironmentID string `json:"environment_id,omitempty"`
+	ReleaseID     string `json:"release_id,omitempty"`
+	IncludeEnv    bool   `json:"include_env,omitempty"`
+	BatchID       string `json:"batch_id,omitempty"`
 }
 
 // AppScheduleHistoryEntry mirrors internal/api's appScheduleHistoryResource
@@ -4821,10 +4846,12 @@ type DeployAttemptResource struct {
 	QueuedAt      *time.Time `json:"queued_at,omitempty"`
 	QueuePosition int        `json:"queue_position,omitempty"`
 	WaitReason    string     `json:"wait_reason,omitempty"`
-	BlockedBy     string     `json:"blocked_by,omitempty"`
-	SupersededBy  string     `json:"superseded_by,omitempty"`
-	CanceledBy    string     `json:"canceled_by,omitempty"`
-	RerunOf       string     `json:"rerun_of,omitempty"`
+	// WaitingForNode is set while the deploy waits for its offline server to reconnect.
+	WaitingForNode *NodeWait `json:"waiting_for_node,omitempty"`
+	BlockedBy      string    `json:"blocked_by,omitempty"`
+	SupersededBy   string    `json:"superseded_by,omitempty"`
+	CanceledBy     string    `json:"canceled_by,omitempty"`
+	RerunOf        string    `json:"rerun_of,omitempty"`
 	// Retry is set when the deploy is an automatic retry of a network or rate limit failure.
 	Retry *DeployRetry `json:"retry,omitempty"`
 	// Pinned is true when retention keeps this deploy and its image.

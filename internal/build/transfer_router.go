@@ -23,6 +23,10 @@ type TransferConfig struct {
 	Verifier DigestVerifier
 	// Pull makes ref@digest available to the control plane's own image store under tag.
 	Pull func(ctx context.Context, ref, digest, tag string) error
+	// PullPlatform is Pull for one part of a multi-platform image.
+	PullPlatform func(ctx context.Context, ref, digest, tag, platform string) error
+	// Exchange turns a job push token into a bearer for repository path, so the control plane can publish the index.
+	Exchange func(pushToken, path string) (string, error)
 }
 
 // PushCapable is implemented by a NodeBuilder that can tell whether a node's agent honours registry push.
@@ -43,6 +47,9 @@ func (r *Router) dispatchWith(ctx context.Context, nodeID string, req RemoteRequ
 }
 
 func (r *Router) dispatchTransfer(ctx context.Context, nodeID string, req RemoteRequest, progress func(ProgressEvent)) (*Result, error) {
+	if partFrom(ctx) != "" {
+		return r.dispatchPart(ctx, nodeID, req, progress)
+	}
 	// A short lived runner holds no registry credentials, so it always returns the image as a tar.
 	if r.nodeElastic(ctx, nodeID) {
 		req.Cache.RegistryRef = ""
@@ -141,6 +148,10 @@ func (r *Router) dispatchRegistry(ctx context.Context, nodeID string, req Remote
 	r.logger.Debug("build: needs design: digest provenance", slog.String("node_id", nodeID), slog.String("tag", req.Tag))
 	if err := r.recordBuild(ctx, nodeID, ref, req.Tag, res); err != nil {
 		return nil, err
+	}
+	// A part is only pulled once the index is complete, for the platform that needs it.
+	if partFrom(ctx) != "" {
+		return res, nil
 	}
 	// Pull is by digest only; the registry tag is never trusted as the image.
 	if err := cfg.Pull(ctx, ref, res.Digest, req.Tag); err != nil {

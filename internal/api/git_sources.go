@@ -1000,6 +1000,13 @@ func (rt *Router) handleDeleteGitSource(w http.ResponseWriter, r *http.Request) 
 		cleanup = rt.prepareAppCleanup(r, store.DesiredService{Name: name}, []string{removalWebhook})
 	}
 
+	// Without the repository, a push reads the usual file names again, which can be another compose file.
+	if rt.connectedComposePath(r.Context(), name) != "" {
+		if err := rt.noteComposePathChange(r, name); err != nil {
+			rt.internalError(w, "api: delete git source: record path change failed", err, slog.String("name", name))
+			return
+		}
+	}
 	err := rt.gitSources.DeleteGitSource(r.Context(), name)
 	if errors.Is(err, store.ErrGitSourceNotFound) {
 		writeError(w, http.StatusNotFound, "no git source connected for this app")

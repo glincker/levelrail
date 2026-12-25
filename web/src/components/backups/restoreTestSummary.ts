@@ -10,6 +10,7 @@ export function restoreTestSummary(
   if (!drill) return t('restoreTest.neverRun')
   if (drill.status === 'running') return t('restoreTest.running')
   const when = formatRelativeTime(drill.finished_at ?? drill.started_at)
+  if (drill.status === 'canceled') return t('restoreTest.canceled', { when })
   const seconds = Math.max(1, Math.round(drill.duration_ms / 1000))
   if (drill.status === 'passed') {
     // Restored, but no recorded counts to compare the content against.

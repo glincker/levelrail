@@ -266,7 +266,7 @@ func (rt *Router) loadPathBranch(w http.ResponseWriter, r *http.Request, action 
 		return store.DatabaseBranch{}, nil, false
 	}
 	b, err := bs.GetDatabaseBranch(r.Context(), r.PathValue("branch"))
-	if errors.Is(err, store.ErrDatabaseBranchNotFound) || (err == nil && b.RootName != root) {
+	if errors.Is(err, store.ErrDatabaseBranchNotFound) || (err == nil && (b.RootName != root || isRefreshCopy(b))) {
 		writeError(w, http.StatusNotFound, "branch not found")
 		return store.DatabaseBranch{}, nil, false
 	}
@@ -435,7 +435,7 @@ func (rt *Router) startLiveBranch(w http.ResponseWriter, r *http.Request, req cr
 			rt.internalError(w, "api: create branch: load parent branch failed", err)
 			return store.DatabaseBranch{}, false
 		}
-		if !dbbranch.Reachable(parentRow.State) {
+		if !dbbranch.Reachable(parentRow.State) || isRefreshCopy(parentRow) {
 			writeError(w, http.StatusConflict, "parent branch is "+parentRow.State+", not ready")
 			return store.DatabaseBranch{}, false
 		}
@@ -586,6 +586,9 @@ func (rt *Router) withBranchReadyGate(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		switch {
+		case isRefreshCopy(b) && (rest != "" || (r.Method != http.MethodGet && r.Method != http.MethodDelete)):
+			// Policies name the branch, not its temporary copy, so nobody works with the copy directly.
+			writeCodedError(w, http.StatusConflict, "branch_not_ready", "database "+name+" is a temporary copy of a branch refresh")
 		case creating && !b.UnfinishedMaskedCopy():
 			next(w, r)
 		case dbbranch.Reachable(b.State):
@@ -719,7 +722,7 @@ func (rt *Router) handleListDatabaseBranches(w http.ResponseWriter, r *http.Requ
 	out := make([]branchResource, 0, len(rows))
 	canSee := rt.branchNameVisible(r)
 	for _, b := range rows {
-		if canSee(b.DatabaseName) {
+		if !isRefreshCopy(b) && canSee(b.DatabaseName) {
 			out = append(out, maskBranchTree(b, canSee))
 		}
 	}
@@ -789,6 +792,11 @@ func (rt *Router) handlePatchDatabaseBranch(w http.ResponseWriter, r *http.Reque
 		if !*req.Protected && !rt.requireDBAction(w, r, dbauthz.ActionAdmin, b.DatabaseName) {
 			return
 		}
+		release, free := rt.holdBranch(w, b.DatabaseName)
+		if !free {
+			return
+		}
+		defer release()
 		err := bs.SetDatabaseBranchProtected(ctx, b.ID, b.Protected, *req.Protected, now.Format(time.RFC3339))
 		if errors.Is(err, store.ErrDatabaseBranchStateRace) {
 			writeError(w, http.StatusConflict, "branch protection changed, retry")
@@ -854,6 +862,11 @@ func (rt *Router) handleDeleteDatabaseBranch(w http.ResponseWriter, r *http.Requ
 	if err := rt.checkDatabaseDeletable(r.Context(), b.DatabaseName); writeBranchBlock(w, err) {
 		return
 	}
+	release, free := rt.holdBranch(w, b.DatabaseName)
+	if !free {
+		return
+	}
+	defer release()
 	if b.State == dbbranch.StateReady || b.State == dbbranch.StateFailed {
 		err := dbbranch.Move(r.Context(), bs, b.ID, b.State, dbbranch.StateDeleting, "deleted by request", time.Now().UTC().Format(time.RFC3339))
 		if errors.Is(err, store.ErrDatabaseBranchProtected) {
@@ -886,6 +899,11 @@ func (rt *Router) handlePromoteDatabaseBranch(w http.ResponseWriter, r *http.Req
 	if !ok {
 		return
 	}
+	release, free := rt.holdBranch(w, b.DatabaseName)
+	if !free {
+		return
+	}
+	defer release()
 	now := time.Now().UTC().Format(time.RFC3339)
 	for _, to := range []string{dbbranch.StatePromoting, dbbranch.StatePromoted} {
 		from := dbbranch.StateReady
@@ -915,17 +933,7 @@ func (rt *Router) handleResetDatabaseBranch(w http.ResponseWriter, r *http.Reque
 	if !ok {
 		return
 	}
-	// A reset copies the parent again, so it needs the same right on the parent as the first copy did.
-	need := dbauthz.ActionAdmin
-	if b.Mode == dbbranch.ModeSchema {
-		need = dbauthz.ActionWrite
-	}
-	if !rt.agentMayReachDatabase(r, dbauthz.EffectiveAbility(need), b.ParentName) {
-		noteDenied(r)
-		writeError(w, http.StatusNotFound, "database not found")
-		return
-	}
-	if !rt.requireDBAction(w, r, need, b.ParentName) {
+	if !rt.requireBranchCopyRight(w, r, b) {
 		return
 	}
 	if rt.branchCloner == nil {
@@ -965,6 +973,16 @@ func (rt *Router) handleResetDatabaseBranch(w http.ResponseWriter, r *http.Reque
 			return
 		}
 	}
+	release, free := rt.holdBranch(w, b.DatabaseName)
+	if !free {
+		return
+	}
+	defer release()
+	keepRefresh, err := rt.branchRefreshToKeep(r.Context(), b)
+	if err != nil {
+		rt.internalError(w, "api: reset branch: load refresh schedule failed", err, slog.String("name", b.DatabaseName))
+		return
+	}
 	now := time.Now().UTC().Format(time.RFC3339)
 	if err := dbbranch.Move(r.Context(), bs, b.ID, b.State, dbbranch.StateResetting, "", now); err != nil {
 		if errors.Is(err, store.ErrDatabaseBranchProtected) {
@@ -999,6 +1017,7 @@ func (rt *Router) handleResetDatabaseBranch(w http.ResponseWriter, r *http.Reque
 		rt.internalError(w, "api: reset branch: restore row failed", err, slog.String("name", b.DatabaseName))
 		return
 	}
+	keepRefresh()
 	rt.nudgeReconciler()
 	rt.auditBranch(r.Context(), r, AuditActionDatabaseBranchReset, map[string]any{"parent": b.ParentName, "branch": b.DatabaseName, "mode": b.Mode})
 	rt.startBranchClone(row, old.Engine)

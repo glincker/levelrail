@@ -293,7 +293,12 @@
     "createSelected_one": "Eine App für das ausgewählte Paket erstellen",
     "createSelected_other": "Eine App für jedes ausgewählte Paket erstellen ({{count}})",
     "createSelected_zero": "Eine App für jedes ausgewählte Paket erstellen",
-    "envNote": "Erforderliche Umgebungsvariablen werden hier nicht abgefragt. Fügen Sie sie bei jeder App hinzu und deployen Sie dann erneut."
+    "analyzing": "Paket wird gelesen...",
+    "envNeeded": "{{name}} benötigt diese Variablen, bevor die App starten kann.",
+    "createOne": "{{name}} erstellen",
+    "skipEnv": "Vorerst überspringen",
+    "skipHint": "Wenn Sie überspringen, fügen Sie sie bei der App hinzu und deployen Sie dann erneut.",
+    "envNote": "Fehlen bei einem Paket erforderliche Variablen, werden sie vor dem Erstellen der App abgefragt."
   },
   "plan": {
     "title": "Importplan",
@@ -575,6 +580,10 @@
       "connect": "Ein Konto verbinden",
       "useToken": "Ein Deploy-Token verwenden",
       "tokenLabel": "Deploy-Token",
+      "tokenHint": {
+        "bitbucket": "Verwenden Sie ein Zugriffstoken mit Lesezugriff auf das Repository oder ein API-Token in der Form E-Mail:Token.",
+        "azure": "Verwenden Sie ein persönliches Zugriffstoken mit der Berechtigung Code (Read)."
+      },
       "tokenApply": "Vorschau",
       "continue": "Fortfahren"
     },

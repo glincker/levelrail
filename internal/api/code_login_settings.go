@@ -134,10 +134,10 @@ func (rt *Router) handleLoginOptions(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// localVM also honors the forwarded app port, which only the VM's unit or drop-in sets.
+// localVM also honors the forwarded app port, which the VM's unit or drop-in sets; a relayed container also has one but is no VM.
 func localVM() bool {
 	managed, _ := managedVM()
-	return managed || localmode.PublicHTTPPort(os.Getenv) > 0
+	return managed || (localmode.PublicHTTPPort(os.Getenv) > 0 && !localmode.Relayed(os.Getenv))
 }
 
 // signInAttentionItems is at most one item per kind for the session user:

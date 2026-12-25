@@ -174,7 +174,11 @@ func (rt *Router) handleReplayWebhookDelivery(w http.ResponseWriter, r *http.Req
 		return
 	}
 
-	status, message := rt.replayDelivery(r.Context(), name, *gs, delivery)
+	status, message, err := rt.replayDelivery(r.Context(), name, *gs, delivery)
+	if err != nil {
+		writeError(w, http.StatusConflict, err.Error())
+		return
+	}
 	rt.logger.Info("api: replayed webhook delivery", slog.String("name", name), slog.String("delivery_id", id), slog.Int("status", status))
 	writeJSON(w, http.StatusOK, replayWebhookDeliveryResult{Status: status, Message: message})
 }

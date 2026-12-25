@@ -73,6 +73,24 @@ describe('RepoPreviewCard', () => {
 })
 
 describe('PreviewNotice', () => {
+  it('private Azure DevOps repo links its settings and says which token', async () => {
+    const user = userEvent.setup()
+    wrap(
+      <PreviewNotice
+        kind="private_needs_account"
+        brand="azure-devops"
+        onToken={vi.fn()}
+        onContinue={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Use a deploy token' }))
+    expect(screen.getByText(/Code \(Read\)/)).toBeInTheDocument()
+    expect(screen.getByText('Connect an account').closest('a')).toHaveAttribute(
+      'href',
+      '/settings/azure-devops-app',
+    )
+  })
+
   it('private repo offers connect and deploy token', async () => {
     const user = userEvent.setup()
     const onToken = vi.fn()

@@ -4,6 +4,7 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, expect, it, vi } from 'vitest'
 import en from '../../locales/en/deployCandidate.json'
+import enDeploys from '../../locales/en/deploys.json'
 import { DeployCandidateCard } from './DeployCandidateCard'
 
 vi.mock('../../hooks/useAbilities', () => ({
@@ -14,7 +15,7 @@ const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',
   ns: ['deployCandidate'],
-  resources: { en: { deployCandidate: en } },
+  resources: { en: { deployCandidate: en, deploys: enDeploys } },
 })
 
 afterEach(() => {
@@ -121,4 +122,84 @@ it('runs init containers in the copy only when asked', async () => {
   await vi.waitFor(() => {
     expect(sent()[1]).toBe('{"with_init_and_sidecars":true}')
   })
+})
+
+it('starts a trial of the picked service only', async () => {
+  const services = [
+    { name: 'shop-web', service: 'web', from_git: true, active: false },
+    { name: 'shop-api', service: 'api', from_git: true, active: false },
+    {
+      name: 'shop-jobs',
+      service: 'jobs',
+      from_git: true,
+      active: false,
+      reason: 'this app serves no HTTP port',
+    },
+  ]
+  const fetchMock = vi.fn<
+    (url: string, init?: RequestInit) => Promise<Response>
+  >((url) =>
+    Promise.resolve(
+      Response.json({
+        app: url.split('/')[4],
+        available: !url.includes('shop-jobs'),
+        can_build: true,
+        services,
+        notes: [],
+      }),
+    ),
+  )
+  vi.stubGlobal('fetch', fetchMock)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <I18nextProvider i18n={i18n}>
+        <DeployCandidateCard appName="shop-web" />
+      </I18nextProvider>
+    </QueryClientProvider>,
+  )
+  fireEvent.click(await screen.findByRole('button', { name: 'jobs' }))
+  expect(await screen.findByText(/serves no HTTP port/)).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Try a version' })).toBeNull()
+
+  fireEvent.click(screen.getByRole('button', { name: 'api' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Try a version' }))
+  const form = (await screen.findByRole('dialog')).querySelector('form')
+  if (!form) throw new Error('no form')
+  fireEvent.submit(form)
+  await vi.waitFor(() => {
+    const posts = fetchMock.mock.calls.filter(
+      ([, init]) => init?.method === 'POST',
+    )
+    expect(posts.map(([url]) => url)).toEqual([
+      '/api/v1/apps/shop-api/candidate',
+    ])
+  })
+})
+
+it('offers no image for a static site', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() =>
+      Promise.resolve(
+        Response.json({
+          app: 'site',
+          available: true,
+          can_build: true,
+          static: true,
+          notes: [],
+        }),
+      ),
+    ),
+  )
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <I18nextProvider i18n={i18n}>
+        <DeployCandidateCard appName="site" />
+      </I18nextProvider>
+    </QueryClientProvider>,
+  )
+  fireEvent.click(await screen.findByRole('button', { name: 'Try a version' }))
+  await screen.findByRole('dialog')
+  expect(screen.getByLabelText('Branch, tag or commit')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Use an image' })).toBeNull()
 })

@@ -92,7 +92,7 @@ function DeliveryRow({
             type="button"
             size="sm"
             variant="outline"
-            disabled={replay.isPending}
+            disabled={replay.isPending || !delivery.signature_valid}
             onClick={handleReplay}
           >
             <RotateCwGlassIcon size="1.4em" aria-hidden="true" />

@@ -32,6 +32,12 @@
     "error": "Impossible d'approuver la preview."
   },
   "lifecycle": {
+    "workers": {
+      "label": "Exécuter les workers dans les aperçus",
+      "hint": "Démarre un de chaque processus worker dans l'aperçu d'une pull request dès que sa propre base de données est attachée. Applications à un seul service uniquement, jamais pour les forks.",
+      "needsDatabase": "Nécessite la stratégie base neuve. Une copie pré-remplie peut contenir des tâches en attente de la production, les workers ne s'y exécutent donc jamais.",
+      "warning": "Les files partagées ne sont pas isolées. Les workers utilisent les variables de l'aperçu : une file, un service d'e-mail ou de paiement aussi utilisé en production est atteint depuis l'aperçu."
+    },
     "title": "Cycle de vie, ressources et exposition",
     "description": "Combien de previews une app conserve, leur taille, les données qu'elles peuvent atteindre et qui peut les voir.",
     "unavailable": "Les réglages des previews ne sont pas disponibles sur ce plan de contrôle.",
@@ -93,6 +99,7 @@
   "prCommands": {
     "title": "Commandes de pull request",
     "description": "Permet aux personnes ayant un accès en écriture au dépôt d'exécuter /levelrail redeploy, rollback, status et preview redeploy depuis un commentaire de pull request. Les gels, approbations et politiques de deploy s'appliquent toujours. Ajoutez l'événement Issue comments au webhook du dépôt.",
+    "bitbucketHint": "Bitbucket : ajoutez le déclencheur \"Pull request: Comment created\" à un webhook créé auparavant. Le compte connecté doit être administrateur du dépôt.",
     "enabledLabel": "Commandes par commentaire de pull request activées",
     "forksTitle": "Autoriser les commandes sur les pull requests de forks",
     "forksDescription": "Désactivé sauf si vous l'activez. Une pull request de fork peut venir de n'importe qui.",
@@ -149,7 +156,7 @@
     "saved": "Réglages des previews enregistrés.",
     "error": "Impossible de mettre à jour les réglages des previews."
   },
-  "pushOnlyProvider": "Ce dépôt provient d'Azure DevOps, qui ne deploie qu'au push. Les previews de pull request ne sont pas disponibles.",
+  "azureHint": "Azure DevOps envoie les pull requests par des service hooks. Si cette app a été connectée avant la prise en charge des previews de pull request, enregistrez de nouveau son webhook. Le jeton a aussi besoin de la portée « PR threads (Read & write) » pour publier le lien.",
   "previewMode": {
     "groupLabel": "Mode de preview de deploy",
     "default": "{{label}} (par défaut)",

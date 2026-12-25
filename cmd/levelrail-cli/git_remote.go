@@ -50,11 +50,12 @@ func gitUsage(prog string) string {
   %[1]s git remote show <app> [flags]           show the remote URL, deploy branch and last push
   %[1]s git remote rotate <app> [flags]         issue a new token, the old one stops working at once; --apply updates the repo's remote
   %[1]s git remote branch <app> <branch> [flags]   choose the branch that deploys (default main)
+  %[1]s git remote profiles <app> [flags]       show or choose the compose profiles a repository deploy starts
   %[1]s git remote revoke <app> [flags]         turn the remote off and invalidate its token
 
   %[1]s git file get|put, git commit, git pr open   write to a connected repository through a branch and pull request ("%[1]s git file -h")
 
-A compose app works the same way: a push builds and deploys every service of its compose file.
+A compose app works the same way: a push builds and deploys every service of its compose file, plus those of the profiles you choose.
 
 Run "%[1]s git remote <subcommand> -h" for a subcommand's own flags.
 `, prog)
@@ -77,6 +78,8 @@ func runGitRemote(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runGitRemoteShow(prog, args[1:], stdout, stderr, lookupEnv)
 	case "branch":
 		return runGitRemoteBranch(prog, args[1:], stdout, stderr, lookupEnv)
+	case "profiles":
+		return runGitRemoteProfiles(prog, args[1:], stdout, stderr, lookupEnv)
 	case "revoke":
 		return runGitRemoteRevoke(prog, args[1:], stdout, stderr, lookupEnv)
 	default:

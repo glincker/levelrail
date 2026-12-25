@@ -70,9 +70,11 @@ const basePolicy: PreviewPolicy = {
 
 describe('PreviewLifecycleCard', () => {
   let puts: Record<string, unknown>[]
+  let policy: PreviewPolicy
 
   beforeEach(() => {
     puts = []
+    policy = basePolicy
     vi.stubGlobal(
       'fetch',
       vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
@@ -92,7 +94,7 @@ describe('PreviewLifecycleCard', () => {
             jsonResponse(
               init?.method === 'PUT'
                 ? { ...basePolicy, gate_kept_domains: ['own.dev'] }
-                : basePolicy,
+                : policy,
             ),
           )
         }
@@ -161,5 +163,40 @@ describe('PreviewLifecycleCard', () => {
     await user.type(screen.getByLabelText('Username'), 'reviewer')
     await user.type(screen.getByLabelText('Password'), 's3cret')
     expect(screen.getByRole('button', { name: 'Save settings' })).toBeEnabled()
+  })
+
+  it('offers workers for the fresh strategy and warns about queues', async () => {
+    policy = { ...basePolicy, database_strategy: 'fresh', run_workers: true }
+    renderCard()
+
+    const workers = await screen.findByRole('switch', {
+      name: 'Run workers in previews',
+    })
+    expect(workers).toBeChecked()
+    expect(
+      screen.getByText(/Shared queues are not isolated/),
+    ).toBeInTheDocument()
+  })
+
+  it('keeps workers off for a seeded database', async () => {
+    policy = { ...basePolicy, database_strategy: 'seed', run_workers: true }
+    const user = userEvent.setup()
+    renderCard()
+
+    const workers = await screen.findByRole('switch', {
+      name: 'Run workers in previews',
+    })
+    expect(workers).toHaveAttribute('aria-disabled', 'true')
+    expect(workers).not.toBeChecked()
+    expect(screen.getByText(/Needs the fresh database/)).toBeInTheDocument()
+    expect(
+      screen.queryByText(/Shared queues are not isolated/),
+    ).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Save settings' }))
+    await waitFor(() => {
+      expect(puts).toHaveLength(1)
+    })
+    expect(puts[0]).toMatchObject({ run_workers: false })
   })
 })

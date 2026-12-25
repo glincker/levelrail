@@ -13,6 +13,7 @@ package deploy
 // running") entirely.
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -116,7 +117,7 @@ func (p *Pipeline) deployStatic(ctx context.Context, req Request, progress func(
 		return "", fmt.Errorf("deploy: service %q: static source path %q is not a directory", req.ServiceName, srcDir)
 	}
 
-	destRel, err := staticDestRel(req.ServiceName, req.CommitSHA)
+	destRel, err := staticDestRel(cmp.Or(req.CandidateTree, req.ServiceName), req.CommitSHA)
 	if err != nil {
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}

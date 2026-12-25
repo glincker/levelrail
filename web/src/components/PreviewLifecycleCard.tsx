@@ -106,11 +106,13 @@ function SwitchRow({
   label,
   hint,
   checked,
+  disabled,
   onChange,
 }: {
   label: string
   hint: string
   checked: boolean
+  disabled?: boolean
   onChange: (next: boolean) => void
 }) {
   return (
@@ -119,7 +121,12 @@ function SwitchRow({
         <p className="text-sm font-medium text-foreground">{label}</p>
         <p className="text-sm text-muted-foreground">{hint}</p>
       </div>
-      <Switch checked={checked} onCheckedChange={onChange} aria-label={label} />
+      <Switch
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={onChange}
+        aria-label={label}
+      />
     </div>
   )
 }
@@ -144,6 +151,9 @@ function LifecycleForm({
   const [seedMask, setSeedMask] = useState(
     (policy.seed_mask_profile ?? '') !== '',
   )
+  const [workers, setWorkers] = useState(policy.run_workers ?? false)
+  const freshDatabase = strategy === 'fresh'
+  const runWorkers = workers && freshDatabase
   const [forkSecrets, setForkSecrets] = useState(policy.allow_fork_secrets)
   const [indexing, setIndexing] = useState(policy.allow_indexing)
   const [gate, setGate] = useState(policy.gate_basic_auth)
@@ -167,6 +177,7 @@ function LifecycleForm({
       seed_database: seed.trim(),
       seed_mask_profile: seedMask ? 'default' : '',
       allow_fork_secrets: forkSecrets,
+      run_workers: runWorkers,
       allow_indexing: indexing,
       gate_username: gateUser.trim(),
       gate_basic_auth: gate,
@@ -318,6 +329,24 @@ function LifecycleForm({
           <Alert variant="destructive">
             <AlertDescription>
               {t('lifecycle.database.sharedWarning')}
+            </AlertDescription>
+          </Alert>
+        ) : null}
+        <SwitchRow
+          label={t('lifecycle.workers.label')}
+          hint={
+            freshDatabase
+              ? t('lifecycle.workers.hint')
+              : t('lifecycle.workers.needsDatabase')
+          }
+          checked={runWorkers}
+          disabled={!freshDatabase}
+          onChange={setWorkers}
+        />
+        {runWorkers ? (
+          <Alert variant="destructive">
+            <AlertDescription>
+              {t('lifecycle.workers.warning')}
             </AlertDescription>
           </Alert>
         ) : null}

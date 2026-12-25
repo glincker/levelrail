@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/appimport"
@@ -33,6 +34,15 @@ func (a *importApplier) finishStaging(ctx context.Context, p platformimport.AppP
 	if err != nil {
 		return warns, fmt.Errorf("reload staged app: %w", err)
 	}
+	names := slices.Clone(a.connect[p.Name])
+	for _, l := range a.links[p.Name] {
+		names = append(names, l.Database)
+	}
+	release, err := rt.holdBranches(ctx, names...)
+	if err != nil {
+		return warns, fmt.Errorf("link databases: %w", err)
+	}
+	defer release()
 	existing := existingServiceEnvKeys(svc)
 	for _, db := range a.connect[p.Name] {
 		envVar := defaultConnectionEnvVar(db, connectionFieldURL, existing)

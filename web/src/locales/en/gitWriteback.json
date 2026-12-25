@@ -56,7 +56,11 @@
     "docs": "Read the guide",
     "deployKey": "A deploy key with write access also works instead of the App.",
     "connectionTitle": "The connected account cannot write",
-    "connections": "Open git connections"
+    "connections": "Open git connections",
+    "scopes": {
+      "bitbucket": "The token needs write access to repositories and pull requests.",
+      "azureDevops": "The token needs the Code (read and write) scope."
+    }
   },
   "refused": {
     "title": "Commit refused",

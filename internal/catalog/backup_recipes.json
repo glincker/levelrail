@@ -1,0 +1,94 @@
+{
+ "immich": {
+  "immich_upload_data": {
+   "excludes": [
+    {"path": "thumbs/*/*", "kind": "thumbnails"},
+    {"path": "encoded-video/*/*", "kind": "transcodes"}
+   ],
+   "after_restore": ["immich_jobs"]
+  }
+ },
+ "jellyfin": {
+  "jellyfin_config": {
+   "excludes": [
+    {"path": "cache", "kind": "cache"},
+    {"path": "log", "kind": "logs"}
+   ],
+   "sqlite_path": "data/data/jellyfin.db",
+   "pause": true
+  }
+ },
+ "vaultwarden": {
+  "vaultwarden_data": {
+   "excludes": [
+    {"path": "icon_cache", "kind": "cache"}
+   ],
+   "sqlite_path": "db.sqlite3",
+   "pause": true
+  }
+ },
+ "nextcloud": {
+  "nextcloud_data": {
+   "excludes": [
+    {"path": "data/appdata_*/preview", "kind": "thumbnails"}
+   ],
+   "pre_hook": "su -s /bin/sh www-data -c 'php /var/www/html/occ maintenance:mode --on'",
+   "post_hook": "su -s /bin/sh www-data -c 'php /var/www/html/occ maintenance:mode --off'",
+   "after_restore": ["nextcloud_maintenance", "nextcloud_previews"]
+  }
+ },
+ "nextcloud-postgres": {
+  "nextcloud_html": {
+   "excludes": [
+    {"path": "data/appdata_*/preview", "kind": "thumbnails"}
+   ],
+   "pre_hook": "su -s /bin/sh www-data -c 'php /var/www/html/occ maintenance:mode --on'",
+   "post_hook": "su -s /bin/sh www-data -c 'php /var/www/html/occ maintenance:mode --off'",
+   "after_restore": ["nextcloud_maintenance", "nextcloud_previews"]
+  }
+ },
+ "audiobookshelf": {
+  "audiobookshelf_config": {
+   "sqlite_path": "absdatabase.sqlite",
+   "pause": true
+  },
+  "audiobookshelf_metadata": {
+   "excludes": [
+    {"path": "cache", "kind": "cache"},
+    {"path": "streams", "kind": "transcodes"},
+    {"path": "logs", "kind": "logs"}
+   ]
+  }
+ },
+ "navidrome": {
+  "navidrome_data": {
+   "excludes": [
+    {"path": "cache", "kind": "cache"}
+   ],
+   "sqlite_path": "navidrome.db",
+   "pause": true
+  }
+ },
+ "home-assistant": {
+  "home_assistant_config": {
+   "excludes": [
+    {"path": "tts", "kind": "cache"},
+    {"path": "home-assistant.log*", "kind": "logs"}
+   ],
+   "sqlite_path": "home-assistant_v2.db",
+   "pause": true
+  }
+ },
+ "linkding": {
+  "linkding_data": {
+   "sqlite_path": "db.sqlite3",
+   "pause": true
+  }
+ },
+ "grafana": {
+  "grafana_data": {
+   "sqlite_path": "grafana.db",
+   "pause": true
+  }
+ }
+}

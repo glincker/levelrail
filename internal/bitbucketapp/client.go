@@ -349,7 +349,7 @@ func (c *Client) CreateRepoWebhook(ctx context.Context, accessToken, fullName, h
 		Description: "Levelrail push deploy",
 		URL:         hookURL,
 		Active:      true,
-		Events:      []string{"repo:push", "pullrequest:created", "pullrequest:updated", "pullrequest:fulfilled", "pullrequest:rejected"},
+		Events:      []string{"repo:push", "pullrequest:created", "pullrequest:updated", "pullrequest:fulfilled", "pullrequest:rejected", "pullrequest:comment_created"},
 		Secret:      secret,
 	})
 	if err != nil {

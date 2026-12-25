@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -327,6 +328,59 @@ func (c *Controller) endNap(ctx context.Context, desired *store.DesiredService) 
 	}
 	napEnvFailures.Delete(napEnvKey{c.napStore, c.serviceName})
 	return c.swapNap(ctx, state, "")
+}
+
+// pausedRequeue is how soon a pass looks again at an app a volume backup keeps paused.
+const pausedRequeue = 5 * time.Second
+
+// errPausedMidPass means a container was paused after the pass began. It is left
+// alone: starting or replacing it would break the backup that paused it.
+var errPausedMidPass = errors.New("container is paused")
+
+func pausedNow(s docker.ContainerState) bool { return s.Paused || docker.PauseHeld(s.ID) }
+
+func backupHeld(cs []docker.ContainerState) bool {
+	return slices.ContainsFunc(cs, func(s docker.ContainerState) bool { return docker.PauseHeld(s.ID) })
+}
+
+// heldResult keeps the last status while a backup holds the app.
+func heldResult() reconcile.Result { return reconcile.Result{RequeueAfter: pausedRequeue} }
+
+// resumeOrphans unpauses containers no backup and no nap keeps paused, such as after
+// a control plane restart during a backup. The caller has already ended any nap.
+func (c *Controller) resumeOrphans(ctx context.Context, owned []docker.ContainerState) error {
+	for _, s := range owned {
+		if !s.Paused {
+			continue
+		}
+		// The listing may predate an unpause, so look again before acting.
+		now, err := c.runtime.InspectByName(ctx, s.Name)
+		if err != nil {
+			return fmt.Errorf("inspect paused %q: %w", s.Name, err)
+		}
+		if now == nil || now.ID != s.ID || !now.Paused {
+			c.invalidateSnapshot()
+			continue
+		}
+		if docker.PauseHeld(s.ID) {
+			return errPausedMidPass
+		}
+		rt, ok := c.runtime.(napRuntime)
+		if !ok {
+			return fmt.Errorf("%q is paused and this node cannot unpause it", s.Name)
+		}
+		err = rt.UnpauseContainer(ctx, s.ID)
+		c.invalidateSnapshot()
+		if err != nil {
+			// A backup may have unpaused it first, which makes a second unpause fail.
+			if again, ierr := c.runtime.InspectByName(ctx, s.Name); ierr == nil && (again == nil || !again.Paused) {
+				continue
+			}
+			return fmt.Errorf("unpause %q: %w", s.Name, err)
+		}
+		c.logNap("resumed a container left paused", s.Name)
+	}
+	return nil
 }
 
 // thawForStop unpauses a container about to be stopped, so it can exit cleanly.

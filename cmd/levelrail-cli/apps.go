@@ -586,7 +586,7 @@ func appsUsage(prog string) string {
   %[1]s apps exec-access enable|disable|status <name> [flags]   opt an app into (or out of) shell/exec access, on by default
   %[1]s apps log-drain get|set|clear <name> [flags]   configure an external log drain
   %[1]s apps scheduled-tasks <verb> [flags]   manage cron-scheduled commands run inside the app's container
-  %[1]s apps base-image <show|check|rebuild> <app>   rebuild when a base image changed
+  %[1]s apps base-image <show|check|rebuild|auto-rebuild> <app>   rebuild when a base image changed, by hand or on its own
   %[1]s apps sbom <app> [deploy-id] [--download]   show a deploy's software bill of materials
   %[1]s apps scan <verb> <app> [flags]    enable/disable/status/run/gate/override vulnerability scanning
   %[1]s apps cache <show|clear> <name>    show or clear one app's BuildKit build cache on the builder

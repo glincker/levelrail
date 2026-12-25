@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestAppsCandidateCreateWaitsAndPromoteConfirms(t *testing.T) {
@@ -54,7 +56,27 @@ func TestAppsCandidateCreateWaitsAndPromoteConfirms(t *testing.T) {
 	if code, out := run("promote", "web"); code != exitOK || !confirmed {
 		t.Fatalf("promote: code %d confirm %v, %s", code, confirmed, out)
 	}
+	if code, out := run("list", "web", "--output", "json"); code != exitOK || !strings.Contains(out, "try.example.com") {
+		t.Fatalf("list: code %d, %s", code, out)
+	}
 	if code, _ := run("create", "web", "--image", "a:1", "--ref", "main"); code != exitValidation {
 		t.Fatalf("image and ref together: code %d", code)
+	}
+}
+
+func TestPrintCandidateNamesTheServicesToTry(t *testing.T) {
+	var out bytes.Buffer
+	printCandidate(&out, "lr", "shop", apiclient.DeployCandidateState{App: "shop", UnavailableReason: "choose one of its services", Services: []apiclient.DeployCandidateService{
+		{Name: "shop-api", Service: "api", FromGit: true},
+		{Name: "shop-cache", Service: "cache"},
+		{Name: "shop-web", Service: "web", FromGit: true, Active: true},
+		{Name: "shop-jobs", Service: "jobs", FromGit: true, Reason: "this app serves no HTTP port"},
+	}})
+	for _, want := range []string{
+		"api: lr apps candidate create shop-api\n", "create shop-cache --image REF", "web: on trial", "jobs: not available, this app serves no HTTP port",
+	} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("output misses %q:\n%s", want, out.String())
+		}
 	}
 }

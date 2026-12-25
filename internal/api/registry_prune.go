@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/cleanup"
 	registryreconcile "github.com/glincker/levelrail/internal/reconcile/registry"
 	"github.com/glincker/levelrail/internal/registrycatalog"
@@ -116,6 +117,10 @@ func (s registryTagSource) InUse(ctx context.Context) (map[string]map[string]boo
 			out[repo] = map[string]bool{}
 		}
 		out[repo][tag] = true
+		// Deleting a part would break the index of the image in use.
+		for _, p := range build.MultiPlatforms() {
+			out[repo][build.PartTag(tag, p)] = true
+		}
 	}
 	return out, nil
 }

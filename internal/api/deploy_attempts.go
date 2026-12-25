@@ -60,6 +60,25 @@ func withReplayAttempt(ctx context.Context, id string) context.Context {
 	return context.WithValue(ctx, replayAttemptKey{}, id)
 }
 
+// cancelWithReplay marks build row id canceled when the held row it replays was canceled.
+func (rt *Router) cancelWithReplay(ctx context.Context, id string) {
+	replay, _ := ctx.Value(replayAttemptKey{}).(string)
+	if by, ok := rt.cancels.Canceled(replay); ok && replay != id {
+		rt.cancels.Cancel(id, by)
+	}
+}
+
+// commitDeploy is the point of no return of build row id and of the held row it replays, which is the
+// one an operator sees and cancels.
+func (rt *Router) commitDeploy(ctx context.Context, id string) error {
+	replay, _ := ctx.Value(replayAttemptKey{}).(string)
+	if err := rt.cancels.Commit(replay); err != nil {
+		rt.cancelWithReplay(ctx, id)
+		return err
+	}
+	return rt.cancels.Commit(id)
+}
+
 // markReplayDone records on a replayed row that its deploy returned with nothing left to write. The row's own deploy
 // order cannot say that: it moves before the rest of the deploy, and ordering siblings would refuse their own deploys.
 func (rt *Router) markReplayDone(ctx context.Context, id string) {
@@ -299,6 +318,8 @@ type deployAttemptResource struct {
 	BlockedBy     string     `json:"blocked_by,omitempty"`
 	// Waiting marks a running deploy whose build has not started; WaitReason says why.
 	Waiting bool `json:"waiting,omitempty"`
+	// WaitingForNode is set while the deploy waits for its offline server to reconnect.
+	WaitingForNode *nodeWaitResource `json:"waiting_for_node,omitempty"`
 	// SupersededBy is the newer deploy that replaced a queued one.
 	SupersededBy string `json:"superseded_by,omitempty"`
 	// CanceledBy is who canceled the deploy.
@@ -386,6 +407,7 @@ func toDeployAttemptResource(a store.DeployAttempt) deployAttemptResource {
 		Sequence:          a.Sequence,
 		Reason:            a.Reason,
 		QueuedAt:          a.QueuedAt,
+		WaitingForNode:    nodeWaitOf(a),
 		SupersededBy:      a.SupersededBy,
 		CanceledBy:        a.CanceledBy,
 		RerunOf:           a.RerunOf,

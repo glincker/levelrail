@@ -11,10 +11,14 @@ func VerifyDevListener(ctx context.Context, dataDir string, port int) error {
 	if err != nil {
 		return err
 	}
-	if !ok || st.ChildPID <= 0 {
+	if !ok || (st.ChildPID <= 0 && st.PublisherID == "") {
 		return fmt.Errorf("localmode: no running control plane recorded in %s (stopped or restarting)", dataDir)
 	}
-	owned, err := ownsLoopbackPort(ctx, st, port)
+	holds := ownsLoopbackPort
+	if st.PublisherID != "" {
+		holds = publishesLoopbackPort
+	}
+	owned, err := holds(ctx, st, port)
 	if err != nil {
 		return fmt.Errorf("localmode: cannot confirm who listens on 127.0.0.1:%d: %w", port, err)
 	}

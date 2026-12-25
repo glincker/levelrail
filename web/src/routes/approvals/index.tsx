@@ -4,6 +4,7 @@ import { useEnvironmentScope } from '../../lib/environmentScope'
 import { useState } from 'react'
 import { digestOfImage, unpinnedImage } from '../../lib/imageDigest'
 import { PinnedDigestBadge } from '../../components/PinnedDigestBadge'
+import { ApprovalComposeChange } from '../../components/deploy/ApprovalComposeChange'
 import { ApprovalPrompt } from '../../components/deploy/ApprovalPrompt'
 import { useTranslation } from 'react-i18next'
 import { GavelGlassIcon } from '@thesvg/ui-react'
@@ -129,6 +130,7 @@ const COLUMNS: ResponsiveColumn<DeployApprovalResource>[] = [
             from {a.source_service_name}
           </span>
         ) : null}
+        <ApprovalComposeChange approval={a} />
       </span>
     ),
   },

@@ -335,12 +335,13 @@ func (d DesiredDatabase) OwnsBackup(instanceID, startedAt string) bool {
 }
 
 // UpdateDatabaseNode is DesiredDatabase's counterpart to
-// UpdateServiceNode. A database with copies only moves by promotion.
+// UpdateServiceNode. A database with copies only moves by promotion, and one
+// being upgraded stays: its snapshot is on the server the upgrade started on.
 func (db *DB) UpdateDatabaseNode(ctx context.Context, name, nodeID string) error {
 	res, err := db.ExecContext(ctx, `
 		UPDATE desired_databases SET node_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-		WHERE name = ? AND (has_writer_fence = 0 OR COALESCE(node_id, '') = ?)
-	`, nodeID, name, nodeID)
+		WHERE name = ? AND (COALESCE(node_id, '') = ? OR (has_writer_fence = 0 AND NOT `+databaseUpgradeOpen+`))
+	`, nodeID, name, nodeID, name, name)
 	if err != nil {
 		return fmt.Errorf("store: update node for database %q: %w", name, err)
 	}
@@ -351,6 +352,13 @@ func (db *DB) UpdateDatabaseNode(ctx context.Context, name, nodeID string) error
 	if n == 0 {
 		if _, err := db.GetDesiredDatabase(ctx, name); err != nil {
 			return err
+		}
+		var upgrading bool
+		if err := db.QueryRowContext(ctx, `SELECT `+databaseUpgradeOpen, name, name).Scan(&upgrading); err != nil {
+			return fmt.Errorf("store: update node for database %q: check upgrades: %w", name, err)
+		}
+		if upgrading {
+			return ErrDatabaseUpgradeActive
 		}
 		return ErrDatabaseHasCopies
 	}
@@ -420,7 +428,7 @@ func (db *DB) UpdateDatabaseSuspended(ctx context.Context, name string, suspende
 func (db *DB) StartDatabaseUnlessUpgrading(ctx context.Context, name string) error {
 	res, err := db.ExecContext(ctx, `
 		UPDATE desired_databases SET suspended = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-		WHERE name = ? AND NOT `+majorUpgradeRunning, name, name)
+		WHERE name = ? AND NOT `+databaseUpgradeOpen, name, name, name)
 	if err != nil {
 		return fmt.Errorf("store: start database %q: %w", name, err)
 	}

@@ -167,6 +167,11 @@ func (rt *Router) replaceDatabaseLink(w http.ResponseWriter, r *http.Request, re
 	if rt.refuseModelOwned(w, r, req.App, req.EnvVar) {
 		return
 	}
+	release, ok := rt.holdLinkedBranch(w, r, to)
+	if !ok {
+		return
+	}
+	defer release()
 	if linked {
 		err = rt.apps.SetServiceDatabaseEnvVar(ctx, req.App, req.EnvVar, &store.DatabaseEnvRef{Database: to, Field: req.Field})
 	}

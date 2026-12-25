@@ -48,7 +48,7 @@ func (rt *Router) handleSetDatabaseVersion(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	if rt.refuseWhileMoving(w, r, name) {
+	if rt.refuseWhileMoving(w, r, name) || rt.refuseWhileUpgrading(w, r, name) {
 		return
 	}
 	if err := checkVersionChange(existing.Engine, existing.Version, req.Version); err != nil {

@@ -671,8 +671,8 @@ func (rt *Router) stopExpiredApp(ctx context.Context, st appExpiryStore, e store
 	}
 	stoppedBy := "already_stopped"
 	if !svc.Suspended {
-		if rt.offlineNodeFor(ctx, *svc) != nil {
-			return false, nil // retried next sweep, once the node is back
+		if n, nerr := rt.offlineNodeFor(ctx, *svc); nerr != nil || n != nil {
+			return false, nerr // retried next sweep, once the node is back or readable
 		}
 		req, rerr := http.NewRequestWithContext(ctx, http.MethodPost, "/", nil)
 		if rerr != nil {

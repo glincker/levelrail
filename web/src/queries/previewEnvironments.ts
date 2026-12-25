@@ -65,6 +65,41 @@ export function usePreviewEnvironments(appName: string) {
 // 'partial' means something is left: the preview stays listed and is retried.
 export type PreviewTeardownOutcome = 'removed' | 'partial'
 
+export interface ImagePreviewRequest {
+  pr_number: number
+  // image is for an app with one service, images (by service key) for the others.
+  image?: string
+  images?: Record<string, string>
+}
+
+export function useCreateImagePreview(appName: string) {
+  const queryClient = useQueryClient()
+  return useMutation<PreviewEnvironment, ApiError, ImagePreviewRequest>({
+    mutationFn: async (req) => {
+      const res = await fetch(
+        `/api/v1/apps/${encodeURIComponent(appName)}/previews`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(req),
+        },
+      )
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `create preview failed: ${res.status}`),
+        )
+      }
+      return (await res.json()) as PreviewEnvironment
+    },
+    // A failed deploy leaves a row that says why, so the list is stale either way.
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: previewEnvironmentKeys.list(appName),
+      }),
+  })
+}
+
 export async function teardownPreviewEnvironment(
   appName: string,
   prNumber: number,

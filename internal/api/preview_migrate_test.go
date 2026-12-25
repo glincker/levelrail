@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/secretconn"
+	"github.com/glincker/levelrail/internal/secretsource"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -140,6 +142,71 @@ func TestCheckPreviewMigrateEnv(t *testing.T) {
 		t.Fatal(err)
 	}
 	check("")
+}
+
+func TestCheckPreviewDatabaseIsolation_ReadsStoredValues(t *testing.T) {
+	const prodURL = "postgres://u:hidden-password@prod/db" //nolint:gosec // fake fixture, not a real credential
+	override := "postgres://staging"
+	secretEnv := []store.SecretEnvRef{{Name: "PRIMARY"}}
+	vaultEnv := func(ref store.VaultEnvRef) map[string]store.VaultEnvRef {
+		return map[string]store.VaultEnvRef{"PRIMARY": ref}
+	}
+	tests := []struct {
+		name     string
+		svc      store.DesiredService
+		secret   string
+		failRead bool
+		override *string
+		want     string
+	}{
+		{name: "secret holds a database URL", svc: store.DesiredService{SecretEnv: secretEnv}, secret: prodURL, want: "PRIMARY may point at production"},
+		{name: "secret holds something else", svc: store.DesiredService{SecretEnv: secretEnv}, secret: "https://api.example"}, //nolint:gosec // fake fixture, not a real credential
+		{name: "optional secret without a value", svc: store.DesiredService{SecretEnv: secretEnv}},
+		{name: "required secret without a value", svc: store.DesiredService{SecretEnv: []store.SecretEnvRef{{Name: "PRIMARY", Required: true}}}, want: "PRIMARY could not be read"},
+		{name: "secret cannot be read", svc: store.DesiredService{SecretEnv: secretEnv}, secret: prodURL, failRead: true, want: "PRIMARY could not be read"},
+		{name: "explicit override is not read", svc: store.DesiredService{SecretEnv: secretEnv}, failRead: true, override: &override},
+		{name: "reference holds a database URL", svc: store.DesiredService{VaultEnv: vaultEnv(store.VaultEnvRef{Conn: "team", Path: "app", Key: "url"})}, want: "PRIMARY may point at production"},
+		{name: "reference holds something else", svc: store.DesiredService{VaultEnv: vaultEnv(store.VaultEnvRef{Conn: "team", Path: "app", Key: "api"})}},
+		{name: "unknown connection", svc: store.DesiredService{VaultEnv: vaultEnv(store.VaultEnvRef{Conn: "gone", Path: "app", Key: "url"})}, want: "PRIMARY could not be read"},
+		{name: "unvetted reference", svc: store.DesiredService{VaultEnv: vaultEnv(store.VaultEnvRef{Conn: "team", Path: "app", Key: "api", Unvetted: true})}, want: "PRIMARY could not be read"},
+		{name: "legacy vault not configured", svc: store.DesiredService{VaultEnv: vaultEnv(store.VaultEnvRef{Path: "app", Key: "api"})}, want: "PRIMARY could not be read"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rt, db, _, _ := setUpPreviewApp(t)
+			ctx := context.Background()
+			sec := &fakeProviderSecrets{vals: map[string]string{}, fail: map[string]error{}}
+			if tt.secret != "" {
+				sec.vals[sec.k("web-pr-42", "PRIMARY")] = tt.secret
+			}
+			if tt.failRead {
+				sec.fail["exists"] = errors.New("cannot decrypt " + prodURL)
+			}
+			rt.secrets = sec
+			sources := secretsource.NewResolver()
+			if err := sources.Register("team", secretsource.NewFake("team").Set("app", "url", prodURL).Set("app", "api", "https://api.example")); err != nil {
+				t.Fatal(err)
+			}
+			rt.SetSecretConnections(&secretconn.Service{Rows: db, Envs: db, Secrets: sec, Vault: db, Sources: sources})
+			tt.svc.Name, tt.svc.Image, tt.svc.Port = "web-pr-42", "img", 80
+			if err := db.SaveDesiredService(ctx, tt.svc); err != nil {
+				t.Fatal(err)
+			}
+			if tt.override != nil {
+				if err := db.SetServicePreviewEnvOverride(ctx, "web", "PRIMARY", tt.override); err != nil {
+					t.Fatal(err)
+				}
+			}
+			vars := previewEnvVars{PRNumber: 42, Branch: "dev", Policy: store.PreviewAppSettings{DatabaseStrategy: store.PreviewDatabaseStrategyFresh}}
+			err := rt.checkPreviewDatabaseIsolation(ctx, "web", "web-pr-42", store.GitSource{Branch: "main"}, vars)
+			if tt.want == "" && err != nil || tt.want != "" && (err == nil || !strings.Contains(err.Error(), tt.want)) {
+				t.Fatalf("err = %v, want %q", err, tt.want)
+			}
+			if err != nil && (strings.Contains(err.Error(), "hidden-password") || strings.Contains(err.Error(), "decrypt")) {
+				t.Fatalf("error carries more than key names: %v", err)
+			}
+		})
+	}
 }
 
 func TestPreviewPolicy_SeedDatabaseNeedsAccessToIt(t *testing.T) {

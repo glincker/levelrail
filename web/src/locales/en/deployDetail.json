@@ -13,6 +13,7 @@
     "title": "Deploy status",
     "now": "Right now",
     "next": {
+      "heldNode": "It runs by itself when the server is back. Cancel it to drop it.",
       "queued": "It starts automatically when the deploy ahead of it finishes.",
       "held": "Release it from the deploy history, or wait for the freeze window to end.",
       "building": "When the build succeeds, the new container starts and must pass its health check before it receives traffic.",
@@ -37,6 +38,7 @@
       "buildDone": "Build finished"
     },
     "headline": {
+      "heldNode": "This deploy waits for {{node}} to come back.",
       "queued": "This deploy is queued behind another one.",
       "queuedWhy": "This deploy is queued: {{reason}}.",
       "held": "This deploy is held. {{reason}}",

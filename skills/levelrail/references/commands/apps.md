@@ -141,7 +141,7 @@ Usage:
   levelrail-cli apps exec-access enable|disable|status <name> [flags]   opt an app into (or out of) shell/exec access, on by default
   levelrail-cli apps log-drain get|set|clear <name> [flags]   configure an external log drain
   levelrail-cli apps scheduled-tasks <verb> [flags]   manage cron-scheduled commands run inside the app's container
-  levelrail-cli apps base-image <show|check|rebuild> <app>   rebuild when a base image changed
+  levelrail-cli apps base-image <show|check|rebuild|auto-rebuild> <app>   rebuild when a base image changed, by hand or on its own
   levelrail-cli apps sbom <app> [deploy-id] [--download]   show a deploy's software bill of materials
   levelrail-cli apps scan <verb> <app> [flags]    enable/disable/status/run/gate/override vulnerability scanning
   levelrail-cli apps cache <show|clear> <name>    show or clear one app's BuildKit build cache on the builder
@@ -514,7 +514,7 @@ Common flags:
 
 ## levelrail-cli apps base-image
 
-Subcommands: check, rebuild, show
+Subcommands: auto-rebuild, check, rebuild, show
 
 ```
 Usage:
@@ -522,8 +522,45 @@ Usage:
   levelrail-cli apps base-image check <app>     ask the registry now
   levelrail-cli apps base-image rebuild <app>   build the running commit again on the current base images
         [--override-freeze --override-reason TEXT]
+  levelrail-cli apps base-image auto-rebuild enable <app>    rebuild on its own when a base image gets a security fix
+        [--window-cron '0 3 * * *' --window-minutes 120 | --clear-window]
+  levelrail-cli apps base-image auto-rebuild disable <app>   opt back out
+  levelrail-cli apps base-image auto-rebuild status <app>    what it waits for and how the last one ended
 
-Base images are recorded by Dockerfile builds. Nothing is rebuilt automatically.
+Base images are recorded by Dockerfile builds. Nothing is rebuilt automatically
+unless you turn auto-rebuild on for the app. It needs vulnerability scanning,
+keeps to the app's update window (UTC, shared with apps auto-update), deploy
+freezes and approvals, and restores the previous release if the new one is unhealthy.
+"security fix" is shown only when scans find fewer vulnerabilities in the new base.
+
+Common flags:
+  --token string     API token (default: the credentials file or the API token env var)
+  --api-url string   control plane base URL
+  --profile string   named credentials profile
+  --json             print the result as JSON and nothing else
+  --output string    json, ndjson, yaml, table, wide, text or name
+  --query string     JMESPath expression applied to the result
+```
+
+## levelrail-cli apps base-image auto-rebuild
+
+Subcommands: disable, enable, status
+
+```
+Usage:
+  levelrail-cli apps base-image show <app>      base images of the running build and whether their tags moved
+  levelrail-cli apps base-image check <app>     ask the registry now
+  levelrail-cli apps base-image rebuild <app>   build the running commit again on the current base images
+        [--override-freeze --override-reason TEXT]
+  levelrail-cli apps base-image auto-rebuild enable <app>    rebuild on its own when a base image gets a security fix
+        [--window-cron '0 3 * * *' --window-minutes 120 | --clear-window]
+  levelrail-cli apps base-image auto-rebuild disable <app>   opt back out
+  levelrail-cli apps base-image auto-rebuild status <app>    what it waits for and how the last one ended
+
+Base images are recorded by Dockerfile builds. Nothing is rebuilt automatically
+unless you turn auto-rebuild on for the app. It needs vulnerability scanning,
+keeps to the app's update window (UTC, shared with apps auto-update), deploy
+freezes and approvals, and restores the previous release if the new one is unhealthy.
 "security fix" is shown only when scans find fewer vulnerabilities in the new base.
 
 Common flags:
@@ -669,7 +706,7 @@ Subcommands: set, show
 Usage:
   levelrail-cli apps build-settings show <name>
   levelrail-cli apps build-settings set <name> [--builder TYPE] [--dockerfile PATH] [--target STAGE] [--no-cache=true|false] [--provider NAME]
-      [--dockerfile-file FILE] [--patch-file FILE]... [--clear-patches]
+      [--dockerfile-file FILE] [--patch-file FILE]... [--clear-patches] [--platforms LIST]
 
 Settings persist and apply to every later build of the app; saving them
 does not start a deploy. Builder and Dockerfile path need a git source.
@@ -680,6 +717,9 @@ that detects another one fails). Pass an empty value to clear a field.
 path removes the override). Each --patch-file is a unified diff applied in
 the order given to the checkout before the build; the list replaces the
 stored one, and --clear-patches empties it.
+--platforms amd64,arm64 builds one image that runs on Intel, AMD and ARM
+servers. It needs the built-in registry; an empty value goes back to building
+for the app's own server.
 
 Common flags:
   --token string     API token (default: the credentials file or the API token env var)
@@ -719,7 +759,8 @@ Usage:
                                                                    staged canary: the control plane advances each stage and rolls back on a breach
   levelrail-cli apps canary start <app-name> --image <ref> --steps 10:5m,50:manual,100
                                                                    step plan: hold each weight for a duration or until you advance it
-  levelrail-cli apps canary status <app-name>                              show the running canary
+  levelrail-cli apps canary start <app-name> --service api --ref <branch>   one service of a repository that deploys several, the others keep running as they are
+  levelrail-cli apps canary status <app-name>                              show the running canary, and the services --service accepts
   levelrail-cli apps canary weight <app-name> --weight <0-99>              change the share (0 pauses it)
   levelrail-cli apps canary promote <app-name>                             deploy the canary image to the app, then remove the canary
   levelrail-cli apps canary promote <app-name> --step                      move a staged canary past its current pause to the next step
@@ -728,6 +769,7 @@ Usage:
 A staged canary compares the canary's 5xx rate and p95 latency with the
 stable release's on every stage and rolls back by itself on a breach. Defaults
 come from the APP_CANARY_* env vars or the app's strategy: canary spec block.
+--service works with every verb and takes the service's name in the repository.
 status shows the live comparison; promote skips the remaining stages.
 
 One canary per app. Needs a single-replica app without a pinned host port.
@@ -766,7 +808,7 @@ Subcommands: create, discard, list, promote
 ```
 Usage:
   levelrail-cli apps candidate create <app-name> [--ref BRANCH|TAG|COMMIT | --image REF] [--ttl 4h]
-                                             [--with-init-and-sidecars] [--wait]
+                                             [--service KEY] [--with-init-and-sidecars] [--wait]
                                              run a new version beside the live app, on a private address
   levelrail-cli apps candidate list <app-name>       show the version on trial and its address
   levelrail-cli apps candidate promote <app-name>    make the version on trial live
@@ -781,7 +823,13 @@ database. It gets no volumes, published ports or deploy hooks. The app's init
 containers and sidecars stay out too, because a migration in one of them would
 change the real database; --with-init-and-sidecars runs them in the copy.
 
-promote deploys exactly the image you tried, with the same approval, freeze and
+When one repository deploys several services, --service picks the one to try;
+the others stay as they are. "list" shows which services you can pick.
+
+A static site is built from its connected repository, and its copy serves the
+built files only: forms and rules that forward to another app do not work in it.
+
+promote deploys exactly the version you tried, with the same approval, freeze and
 signature checks as any deploy. It is refused when the app's settings or live
 version changed since the trial started. One version can be on trial per app,
 and it is removed at its time limit.
@@ -1295,7 +1343,7 @@ Usage:
   levelrail-cli apps git-source webhook <name> [--rotate] [flags]               print the URL, content type and events for the provider
   levelrail-cli apps git-source webhook repair <name> [flags]                   list hooks, create the push webhook only if missing
   levelrail-cli apps git-source rotate-secret <name> [flags]                    mint a fresh webhook secret, shown once
-  levelrail-cli apps git-source register-webhook <name> [flags]                 register the push webhook on the provider again
+  levelrail-cli apps git-source register-webhook <name> [flags]                 register the push and pull request webhook on the provider again
   levelrail-cli apps git-source ssh-key show|generate|rotate|delete <name> [flags]  manage the SSH deploy key for a private repo
   levelrail-cli apps git-source disconnect <name> [flags]                       disconnect an app's repo, the running image keeps serving
   levelrail-cli apps git-source delete <name> [flags]                           same as disconnect
@@ -1718,7 +1766,7 @@ Subcommands: approve, compare, delete, disable, enable, extend, limits, list, lo
 ```
 Usage:
   levelrail-cli apps previews list [app-name] [flags]                list previews for an app, or across every app
-  levelrail-cli apps previews create <app-name> --pr N --image REF [flags]   deploy a CI-built image as a preview (aliases: ls for list, rm for teardown)
+  levelrail-cli apps previews create <app-name> --pr N --image REF [flags]   deploy CI-built images as a preview (aliases: ls for list, rm for teardown)
   levelrail-cli apps previews limits [app-name] [flags]              show or change preview caps, fork policy and TTL
   levelrail-cli apps previews approve <app-name> <pr-number> --yes   deploy a held fork pull request once
   levelrail-cli apps previews teardown <app-name> <pr-number> [flags]   tear down one PR's preview right now (alias: delete)
@@ -1732,7 +1780,7 @@ Usage:
   levelrail-cli apps previews settings <app-name> [flags]            show or change lifecycle, resource, database and exposure policy
   levelrail-cli apps previews enable <app-name> [flags]              opt an app into preview environments
   levelrail-cli apps previews disable <app-name> [flags]             opt an app back out
-  levelrail-cli apps previews pr-status enable <app-name> [flags]    opt into a GitHub PR comment/commit status per preview deploy
+  levelrail-cli apps previews pr-status enable <app-name> [flags]    opt into one pull request comment and commit status per preview
   levelrail-cli apps previews pr-status disable <app-name> [flags]   opt back out
   levelrail-cli apps previews sweep [flags]                          tear down every stale preview now, across all apps
   levelrail-cli apps previews groups list [flags]                     list sibling previews by repository and pull request

@@ -78,6 +78,8 @@ type composePreview struct {
 	stillCurrent func(ctx context.Context) error
 	// noRegistryMatch keeps stored registry credentials away from the preview's image pulls.
 	noRegistryMatch bool
+	// imagesOnly refuses a build: every built service must have been given an image.
+	imagesOnly bool
 	// mail points every service's mail variables at the preview's catcher; nil is off.
 	mail *previewMailCatch
 	// leftover lists what the cleanup of a failed first deploy could not remove.
@@ -251,6 +253,11 @@ func (rt *Router) deployPreviewCompose(ctx context.Context, appName, previewName
 	if err := checkRepoComposeRefs(body); err != nil {
 		return "", "", err
 	}
+	if len(vars.Images) > 0 {
+		if body, err = compose.WithImages(body, vars.Images); err != nil {
+			return "", "", previewRefusal(err.Error())
+		}
+	}
 	members, err := rt.composeMembers(ctx, appName)
 	if err != nil {
 		return "", "", fmt.Errorf("load the services of %q: %w", appName, err)
@@ -268,10 +275,10 @@ func (rt *Router) deployPreviewCompose(ctx context.Context, appName, previewName
 		domain = ""
 	}
 	memory, cpu := previewResourceLimits(vars.Policy)
-	env := map[string]string{
-		"PREVIEW_PR_NUMBER": strconv.Itoa(vars.PRNumber),
-		"PR_NUMBER":         strconv.Itoa(vars.PRNumber),
-		"PREVIEW_BRANCH":    vars.Branch,
+	env := map[string]string{"PREVIEW_BRANCH": vars.Branch}
+	if vars.PRNumber > 0 {
+		env["PREVIEW_PR_NUMBER"] = strconv.Itoa(vars.PRNumber)
+		env["PR_NUMBER"] = env["PREVIEW_PR_NUMBER"]
 	}
 	if u := rt.previewURLFor(ctx, domain); u != "" {
 		env["PREVIEW_URL"] = u
@@ -286,6 +293,7 @@ func (rt *Router) deployPreviewCompose(ctx context.Context, appName, previewName
 	}
 	p := &composePreview{mail: mail, name: previewName, public: public, domain: domain, env: env, memory: previewMemoryBytes(memory), cpu: cpu,
 		project:         project,
+		imagesOnly:      len(vars.Images) > 0,
 		stillCurrent:    vars.StillCurrent,
 		noRegistryMatch: !previewInheritsEnv(vars.Fork, vars.Policy),
 		maxServices:     rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPreviewComposeMaxServices),

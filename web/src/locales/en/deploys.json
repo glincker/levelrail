@@ -224,6 +224,10 @@
     }
   },
   "canary": {
+    "servicesLabel": "Service that takes the canary",
+    "serviceRunning": "{{service}} (canary running)",
+    "servicesHint": "This repository deploys these services together. Only the chosen one gets a canary, the others stay on their current release.",
+    "serviceBlocked": "This service cannot take a canary now: {{reason}}.",
     "title": "Canary release",
     "infoTipLabel": "About canary releases",
     "description": "Run a new image, or a commit built from git, next to the current release and send it a share of requests. Promote it when it looks healthy, or abort and all traffic stays on the current release. A canary that is not ready gets no traffic. Needs a single-replica app.",
@@ -824,6 +828,12 @@
       "restore_app": "Restore the app"
     }
   },
+  "approvalCompose": {
+    "file": "Compose file: {{path}}",
+    "profiles": "Profiles: {{names}}",
+    "change": "Profiles change from {{before}} to {{after}}",
+    "none": "none"
+  },
   "approvalBanner": {
     "approved": "Approved: {{app}} now targets {{image}}.",
     "approveError": "Could not approve.",
@@ -1156,6 +1166,11 @@
     "failed": "Could not check drift"
   },
   "promoteAll": {
+    "scheduleRun": "Schedule promotion",
+    "scheduled": "Scheduled: {{count}}",
+    "scheduledHint": "Cancel a promotion from its app's deploys page until it runs.",
+    "scheduleNote": "The releases listed here are promoted at that time. Access, freezes and app health are checked again then.",
+    "scheduleApproval": "Approval is requested at that time, as one batch.",
     "stepUpReason": "Approving the promotion to {{app}} needs a quick check that it is you.",
     "button": "Promote all",
     "title": "Promote {{from}} to {{to}}",
@@ -1196,6 +1211,8 @@
     "failed": "Test failed: {{message}}"
   },
   "held": {
+    "nodeWaiting": "Waiting for {{node}} to come back",
+    "node": "It runs by itself when the server is back and expires {{until}}. Cancel it from the row menu to drop it.",
     "approval": "Another person with deploy access has to approve it before it runs.",
     "approvalLink": "Approve or reject",
     "freeze": "It runs by itself when the freeze window ends. Cancel it from the row menu to drop it.",

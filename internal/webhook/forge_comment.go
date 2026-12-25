@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"regexp"
+	"strings"
 )
 
 // Comment providers, as stored in IssueCommentEvent.Provider.
@@ -11,11 +12,14 @@ const (
 	CommentProviderGitHub = "github"
 	CommentProviderGitLab = "gitlab"
 	CommentProviderGitea  = "gitea"
+	// CommentProviderBitbucket is Bitbucket Cloud only.
+	CommentProviderBitbucket = "bitbucket"
 )
 
 const (
 	gitlabNoteEvent         = "Note Hook"
 	giteaPRCommentEventType = "pull_request_comment"
+	bitbucketCommentCreated = "pullrequest:comment_created"
 	headerForgejoEventType  = "X-Forgejo-Event-Type"
 )
 
@@ -28,7 +32,10 @@ func CommentProvider(header http.Header) string {
 	if IsIssueCommentEvent(header) {
 		return CommentProviderGitHub
 	}
-	if header.Get(HeaderBitbucketEventKey) != "" {
+	if key := header.Get(HeaderBitbucketEventKey); key != "" {
+		if key == bitbucketCommentCreated && header.Get(HeaderGitHubEvent) == "" && header.Get(HeaderGitLabEvent) == "" && header.Get(HeaderGiteaEventType) == "" {
+			return CommentProviderBitbucket
+		}
 		return ""
 	}
 	gitea := header.Get(HeaderGiteaEventType)
@@ -52,6 +59,8 @@ func ParseCommentEvent(provider string, body []byte) (IssueCommentEvent, error) 
 		return parseGitLabNoteEvent(body)
 	case CommentProviderGitea:
 		return parseGiteaCommentEvent(body)
+	case CommentProviderBitbucket:
+		return parseBitbucketCommentEvent(body)
 	}
 	ev, err := ParseIssueCommentEvent(body)
 	ev.Provider = CommentProviderGitHub
@@ -151,6 +160,73 @@ func parseGiteaCommentEvent(body []byte) (IssueCommentEvent, error) {
 	}
 	// Built-in accounts such as the Actions user have no positive id.
 	if p.Comment.User.ID <= 0 || p.Sender.ID != p.Comment.User.ID {
+		ev.CommenterType = "Bot"
+	}
+	return ev, nil
+}
+
+type bitbucketCommentAccount struct {
+	UUID        string `json:"uuid"`
+	Type        string `json:"type"`
+	Nickname    string `json:"nickname"`
+	DisplayName string `json:"display_name"`
+}
+
+type bitbucketCommentPayload struct {
+	Actor      bitbucketCommentAccount `json:"actor"`
+	Repository struct {
+		FullName string `json:"full_name"`
+	} `json:"repository"`
+	PullRequest struct {
+		ID int `json:"id"`
+	} `json:"pullrequest"`
+	Comment struct {
+		ID      int64 `json:"id"`
+		Content struct {
+			Raw string `json:"raw"`
+		} `json:"content"`
+		Inline  json.RawMessage         `json:"inline"`
+		Deleted bool                    `json:"deleted"`
+		User    bitbucketCommentAccount `json:"user"`
+	} `json:"comment"`
+}
+
+// A nickname is free text and not unique, so it is only ever a display name.
+var bitbucketNameUnsafe = regexp.MustCompile(`[^\p{L}\p{N}._ -]+`)
+
+const bitbucketNameMax = 80
+
+func bitbucketDisplayName(a bitbucketCommentAccount) string {
+	for _, s := range []string{a.Nickname, a.DisplayName, a.UUID} {
+		name := []rune(strings.TrimSpace(bitbucketNameUnsafe.ReplaceAllString(s, "")))
+		if len(name) > 0 {
+			return string(name[:min(len(name), bitbucketNameMax)])
+		}
+	}
+	return ""
+}
+
+func parseBitbucketCommentEvent(body []byte) (IssueCommentEvent, error) {
+	var p bitbucketCommentPayload
+	if err := json.Unmarshal(body, &p); err != nil {
+		return IssueCommentEvent{}, err
+	}
+	c := p.Comment
+	if c.ID <= 0 || c.User.UUID == "" || p.PullRequest.ID <= 0 || p.Repository.FullName == "" {
+		return IssueCommentEvent{}, ErrIssueCommentFieldsMissing
+	}
+	ev := IssueCommentEvent{
+		Provider: CommentProviderBitbucket, CommentID: c.ID, Body: c.Content.Raw,
+		Commenter: bitbucketDisplayName(c.User), CommenterAccount: c.User.UUID, Number: p.PullRequest.ID,
+		// Inline comments are review comments, which GitHub commands do not read either.
+		IsPullRequest: len(c.Inline) == 0 || string(c.Inline) == "null",
+		RepoFullName:  p.Repository.FullName,
+	}
+	// An editor who is not the author must not lend the author their trigger.
+	if !c.Deleted && p.Actor.UUID == c.User.UUID {
+		ev.Action = "created"
+	}
+	if c.User.Type != "user" {
 		ev.CommenterType = "Bot"
 	}
 	return ev, nil

@@ -1,0 +1,39 @@
+{
+  "title": "App-Namen ohne DNS-Server",
+  "description": "Handys und Computer in Ihrem Netzwerk öffnen eine App als photos.local. Keine Installation und kein DNS-Server nötig.",
+  "readOnly": "Nur ein Konto mit Root-Berechtigung kann lokale Netzwerknamen sehen oder ändern.",
+  "loading": "Lokale Netzwerknamen werden geladen",
+  "retry": "Erneut versuchen",
+  "enabled": "In diesem Netzwerk auf .local-Namen antworten",
+  "newApps": "Neuen Apps einen .local-Namen geben",
+  "newAppsHint": "Für Apps, die ohne Domain erstellt werden, sofern keine Basisdomain für Apps gesetzt ist.",
+  "networks": "Netzwerke",
+  "noNetwork": "Dieser Server hat keine private Netzwerkadresse. Kein Gerät kann ihn nach einem Namen fragen.",
+  "names": "Namen",
+  "noNames": "Noch keine App hat einen .local-Namen.",
+  "dashboard": "Dashboard",
+  "allow": "Erlauben",
+  "allowName": "{{name}} erlauben",
+  "without": "Apps ohne lokalen Namen",
+  "add": "{{name}} hinzufügen",
+  "addAll": "Alle hinzufügen ({{total}})",
+  "addNote": "Anmelderegeln gelten für eine einzelne Domain. Braucht die App sie, legen Sie sie auch für den neuen Namen fest.",
+  "guarded": "Apps, die keinen lokalen Namen bekommen können",
+  "guardedHint": "Eine andere Domain dieser Apps hat eine Anmeldung, ein Passwort oder eine Zugriffsregel. Ein lokaler Name würde sie umgehen.",
+  "httpsNote": "Lokale Namen nutzen die eigene Zertifizierungsstelle dieses Servers. Browser warnen, bis ein Gerät ihr vertraut.",
+  "httpsLink": "Zertifikat holen",
+  "state": {
+    "answering": "Antwortet",
+    "checking": "Wird geprüft",
+    "pending": "Wartet auf Sie",
+    "conflict": "Name belegt",
+    "no_network": "Kein Netzwerk",
+    "unsupported": "Nicht unterstützt",
+    "off": "Aus"
+  },
+  "help": {
+    "conflict": "Das Gerät unter {{address}} nutzt diesen Namen bereits. Benennen Sie eines von beiden um, dann versucht es dieser Server von selbst erneut.",
+    "pending": "Jemand hat diese Domain bei der App eingetragen. Sie wird erst beantwortet, wenn Sie es erlauben.",
+    "unsupported": "Nur Namen mit einem Teil vor .local funktionieren, zum Beispiel photos.local."
+  }
+}

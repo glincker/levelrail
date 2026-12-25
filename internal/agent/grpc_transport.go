@@ -621,6 +621,13 @@ var _ docker.NodeNetworkAliasRuntime = (*GRPCTransport)(nil)
 // NodeNetworkAliasesSupported implements docker.NodeNetworkAliasRuntime.
 func (t *GRPCTransport) NodeNetworkAliasesSupported() bool { return t.caps.has(CapNetworkAliases) }
 
+// PipelineServicesSupported reports whether the agent can run pipeline services safely: apply their
+// limits, report their health and delete their anonymous volumes. Volume removal has no capability of
+// its own, so the first one added after it stands in.
+func (t *GRPCTransport) PipelineServicesSupported() bool {
+	return t.caps.has(CapContainerSpecRuntime) && t.caps.has(CapContainerInspect) && t.caps.has(CapMonitorProbe)
+}
+
 // NodeContainerNetworks implements docker.NodeNetworkAliasRuntime.
 func (t *GRPCTransport) NodeContainerNetworks(ctx context.Context, containerID string) ([]docker.ContainerNetworkDetail, error) {
 	if !t.NodeNetworkAliasesSupported() {

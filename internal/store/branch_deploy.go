@@ -156,6 +156,15 @@ func (db *DB) GetBranchDeployBySlug(ctx context.Context, appName, slug string) (
 	return b, nil
 }
 
+// BranchDeployAppExists reports whether any branch deploy, in any state, deploys as deployAppID.
+func (db *DB) BranchDeployAppExists(ctx context.Context, deployAppID string) (bool, error) {
+	var exists bool
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM branch_deploys WHERE deploy_app_id = ?)`, deployAppID).Scan(&exists); err != nil {
+		return false, fmt.Errorf("store: check branch deploy app %q: %w", deployAppID, err)
+	}
+	return exists, nil
+}
+
 // ListBranchDeploysByApp returns an app's branch deploys, newest update first.
 func (db *DB) ListBranchDeploysByApp(ctx context.Context, appName string) ([]BranchDeploy, error) {
 	return db.queryBranchDeploys(ctx, `SELECT `+branchDeployColumns+` FROM branch_deploys WHERE app_name = ? ORDER BY updated_at DESC`, appName)

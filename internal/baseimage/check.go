@@ -46,7 +46,7 @@ type Settings interface {
 	Int(ctx context.Context, key string) int
 }
 
-// Checker compares recorded base images with their registries. It never rebuilds.
+// Checker compares recorded base images with their registries. It never rebuilds, the API layer does for opted-in apps.
 type Checker struct {
 	Store    Store
 	Resolver Resolver

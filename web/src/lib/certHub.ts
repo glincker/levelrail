@@ -252,14 +252,13 @@ export function fixHttpsCommand(cli: string, domain: string): string {
   return `${cli} domains fix-https ${shellArg(domain)}`
 }
 
-export function internalCaCommands(cli: string): CliHintCommand[] {
-  return [
-    {
-      id: 'internalCaGet',
-      command: `${cli} certs internal-ca get --out ${INTERNAL_CA_FILE}`,
-    },
-    { id: 'internalCaTrust', command: `${cli} certs internal-ca trust` },
-  ]
+/** Shows each change to this computer and asks before making it. */
+export function internalCaTrustCommand(cli: string): string {
+  return `${cli} certs internal-ca trust --apply`
+}
+
+export function internalCaLinkCommand(cli: string): string {
+  return `${cli} certs internal-ca link`
 }
 
 export const INTERNAL_CA_FILE = 'root.pem'

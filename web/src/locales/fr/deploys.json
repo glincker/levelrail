@@ -224,6 +224,10 @@
     }
   },
   "canary": {
+    "servicesLabel": "Service qui reçoit le canary",
+    "serviceRunning": "{{service}} (canary en cours)",
+    "servicesHint": "Ce dépôt déploie ces services ensemble. Seul le service choisi reçoit un canary, les autres restent sur leur version actuelle.",
+    "serviceBlocked": "Ce service ne peut pas recevoir de canary pour le moment : {{reason}}.",
     "title": "Release canary",
     "infoTipLabel": "À propos des releases canary",
     "description": "Exécute une nouvelle image à côté de la version actuelle et lui envoie une part des requêtes. Promouvez-la quand elle semble saine, ou abandonnez et tout le trafic reste sur la version actuelle. Un canary qui n'est pas prêt ne reçoit aucun trafic. Nécessite une app d'image à un seul réplica.",
@@ -830,6 +834,12 @@
       "restore_app": "Restaurer l'app"
     }
   },
+  "approvalCompose": {
+    "file": "Fichier Compose : {{path}}",
+    "profiles": "Profils : {{names}}",
+    "change": "Les profils passent de {{before}} à {{after}}",
+    "none": "aucun"
+  },
   "approvalBanner": {
     "approved": "Approuvé : {{app}} cible désormais {{image}}.",
     "approveError": "Impossible d'approuver.",
@@ -1139,6 +1149,11 @@
     }
   },
   "promoteAll": {
+    "scheduleRun": "Planifier la promotion",
+    "scheduled": "Planifiées : {{count}}",
+    "scheduledHint": "Vous pouvez annuler une promotion depuis la page des déploiements de son application jusqu'à son exécution.",
+    "scheduleNote": "Les versions listées ici sont promues à ce moment-là. Les accès, les gels et l'état des applications sont alors vérifiés à nouveau.",
+    "scheduleApproval": "L'approbation est demandée à ce moment-là, en un seul lot.",
     "stepUpReason": "Approuver la promotion vers {{app}} demande une vérification rapide de votre identité.",
     "contractWarning": "Avertissement du contrat env : {{keys}}",
     "envKeys": "Variables différentes"
@@ -1161,6 +1176,8 @@
     "failed": "Échec du test : {{message}}"
   },
   "held": {
+    "nodeWaiting": "En attente du retour de {{node}}",
+    "node": "Il s'exécute automatiquement au retour du serveur et expire {{until}}. Annulez-le dans le menu de la ligne pour l'abandonner.",
     "approval": "Une autre personne autorisée à déployer doit l’approuver avant son exécution.",
     "approvalLink": "Approuver ou rejeter",
     "freeze": "Il s’exécute automatiquement à la fin de la période de gel. Annulez-le dans le menu de la ligne pour l’abandonner.",

@@ -40,6 +40,9 @@ type Request struct {
 	// Platform is the os/arch to build for, empty for the builder's own. Set by the Router.
 	Platform string
 
+	// Platforms asks for one image that holds every listed os/arch. Handled by MultiPlatform, never by a driver.
+	Platforms []string
+
 	// Target is an optional multi-stage build target name.
 	Target string
 

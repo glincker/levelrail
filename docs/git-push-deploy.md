@@ -66,6 +66,7 @@ A [compose app](/compose-apps) works the same way. Enable the remote with `level
 - The push builds every service that has a `build:` section and deploys the whole stack at that commit. Build output comes back to your terminal.
 - If the app has a connected repository, its compose path is used. Otherwise the first of `compose.yaml`, `compose.yml`, `docker-compose.yaml` or `docker-compose.yml` at the top of the repository is. A commit without one is refused and changes nothing.
 - A push gets the same rules as a push from a connected repository, so a compose file that needs an administrator's approval for host access is refused.
+- Services behind `profiles:` start only when their profile is turned on for the app, see [Choose profiles for git deploys](/compose-apps#choose-profiles-for-git-deploys).
 - If any service is in a protected environment, the push waits for approval. The hold names the compose file, and an approval deploys that file at the commit that was pushed.
 - Removing the stack, or its last service, ends its token. A new stack with the same name needs a new one.
 

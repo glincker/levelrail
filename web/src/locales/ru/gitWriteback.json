@@ -56,7 +56,11 @@
     "docs": "Читать руководство",
     "deployKey": "Вместо App также подойдёт deploy key с правом записи.",
     "connectionTitle": "У подключённой учётной записи нет права на запись",
-    "connections": "Открыть Git-подключения"
+    "connections": "Открыть Git-подключения",
+    "scopes": {
+      "bitbucket": "Токену нужен доступ на запись в репозитории и pull request.",
+      "azureDevops": "Токену нужна область доступа Code (read and write)."
+    }
   },
   "refused": {
     "title": "Коммит отклонён",

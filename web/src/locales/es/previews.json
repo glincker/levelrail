@@ -32,6 +32,12 @@
     "error": "No se pudo aprobar la vista previa."
   },
   "lifecycle": {
+    "workers": {
+      "label": "Ejecutar workers en las vistas previas",
+      "hint": "Inicia uno de cada proceso worker en la vista previa de una pull request cuando su propia base de datos está conectada. Solo para apps de un servicio, nunca para forks.",
+      "needsDatabase": "Requiere la estrategia de base de datos nueva. Una copia con datos puede contener trabajos pendientes de producción, por lo que los workers nunca se ejecutan en ella.",
+      "warning": "Las colas compartidas no están aisladas. Los workers usan las variables de la vista previa, así que llegan a cualquier cola, correo o servicio de pago que también use producción."
+    },
     "title": "Ciclo de vida, recursos y exposición",
     "description": "Cuántas vistas previas conserva una aplicación, qué tan grandes son, a qué datos pueden llegar y quién puede verlas.",
     "unavailable": "La configuración de vistas previas no está disponible en este plano de control.",
@@ -93,6 +99,7 @@
   "prCommands": {
     "title": "Comandos de pull request",
     "description": "Permite que quienes tienen acceso de escritura al repositorio ejecuten /levelrail redeploy, rollback, status y preview redeploy desde un comentario de pull request. Las congelaciones, aprobaciones y la política de despliegue siguen aplicándose. Agrega el evento Issue comments al webhook del repositorio.",
+    "bitbucketHint": "Bitbucket: añade el activador \"Pull request: Comment created\" al webhook si se creó antes. La cuenta conectada necesita permiso de administrador en el repositorio.",
     "enabledLabel": "Comandos en comentarios de pull request activados",
     "forksTitle": "Permitir comandos en pull requests de forks",
     "forksDescription": "Desactivado salvo que lo actives. Un pull request de un fork puede venir de cualquiera.",
@@ -149,7 +156,7 @@
     "saved": "Ajustes de vista previa guardados.",
     "error": "No se pudieron actualizar los ajustes de vista previa."
   },
-  "pushOnlyProvider": "Este repositorio viene de Azure DevOps, que solo despliega con cada push. Las vistas previas de pull requests no están disponibles.",
+  "azureHint": "Azure DevOps envía los pull requests mediante service hooks. Si esta app se conectó antes de que se admitieran las vistas previas de pull requests, registra su webhook de nuevo. El token también necesita el alcance \"PR threads (Read & write)\" para publicar el enlace.",
   "previewMode": {
     "groupLabel": "Modo de vista previa del despliegue",
     "default": "{{label}} (predeterminado)",

@@ -39,7 +39,7 @@ const defaultGitHubInstance = "https://github.com"
 type repoFixResource struct {
 	DeployID string `json:"deploy_id"`
 	Repo     string `json:"repo,omitempty"`
-	// Provider is the git host: github, gitlab, gitea or forgejo.
+	// Provider is the git host: github, gitlab, gitea, forgejo, bitbucket or azure_devops.
 	Provider string `json:"provider,omitempty"`
 	// Base is the branch the pull request goes into.
 	Base   string        `json:"base,omitempty"`
@@ -287,6 +287,9 @@ func (rt *Router) repoFixRepo(ctx context.Context, repoURL string) (instance str
 // shared credential also needs the ability the plain commit endpoint needs.
 func (rt *Router) repoFixCredential(r *http.Request, gs store.GitSource, target repoFixTarget, write bool) (gitWriteCredential, bool, error) {
 	ctx, repo := r.Context(), target.repo
+	// The account must belong to an instance level source and serve this very instance:
+	// two Azure DevOps organizations share one host.
+	mayConnect := connectionForgeAllowed(ctx, &gs) && (target.provider == "" || target.connection == gs.ConnectionID)
 	mayShare := !write || rt.callerHasAbility(r, AbilityWriteSensitive)
 	cred := gitWriteCredential{forge: writebackForge{provider: target.provider}}
 	if target.provider == "" {
@@ -297,12 +300,17 @@ func (rt *Router) repoFixCredential(r *http.Request, gs store.GitSource, target 
 	}
 	if cred.tok = rt.storedGitSourceToken(ctx, gs.ServiceName, gs.RepoURL); cred.tok != "" {
 		cred.via = "app_token"
-	} else if cred.tok = rt.connectionCloneToken(ctx, gs.ServiceName, gs.RepoURL); cred.tok != "" {
+	} else if mayConnect {
+		cred.tok = rt.connectionCloneToken(ctx, gs.ServiceName, gs.RepoURL)
+	}
+	switch {
+	case cred.via != "":
+	case cred.tok != "":
 		if !mayShare {
 			return gitWriteCredential{}, false, errRepoFixSharedWrite
 		}
 		cred.via, cred.forge.connection = "git_connection", gs.ConnectionID
-	} else {
+	default:
 		if target.provider != "" || gs.ConnectionID != "" || !gs.AppAuth || !gitHubAppTokenAllowed(ctx) || rt.githubAppSecrets == nil {
 			return gitWriteCredential{}, false, nil
 		}

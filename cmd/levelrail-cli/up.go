@@ -480,6 +480,9 @@ func executeUp(ctx context.Context, client *Client, prog string, inf upInference
 			return fmt.Errorf("app %q is set up but the build did not start, re-run \"%s up\" to retry: %w", name, prog, err)
 		}
 		result.DeployID = trig.ID
+		if trig.WaitingForNode != nil {
+			say("%s", nodeWaitText(prog, name, trig.ID, *trig.WaitingForNode))
+		}
 	}
 
 	if inf.Domain != "" && !hasDomain(existing.Domains, inf.Domain) {

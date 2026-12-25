@@ -356,6 +356,7 @@ export const NAMESPACES = [
   'previewDomain',
   'lanDomain',
   'lanDns',
+  'lanNames',
   'ingressSettings',
   'certRotate',
   'certExport',

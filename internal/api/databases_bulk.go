@@ -255,7 +255,7 @@ func (rt *Router) applyBulkDatabase(ctx context.Context, p bulkPrincipal, abilit
 	if bad, err := rt.unfinishedMaskedCopy(ctx, name); err != nil {
 		return fail("check masked copy", err)
 	} else if bad {
-		res.Status, res.Message = bulkStatusDenied, "this masked copy is not finished yet"
+		res.Status, res.Message = bulkStatusDenied, "this copy is not finished yet"
 		return res
 	}
 	// The state read and the change below must not straddle a sleep or wake.

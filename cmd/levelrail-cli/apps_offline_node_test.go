@@ -40,3 +40,40 @@ func TestRun_AppsRestartQueueWhileOfflineSendsOptIn(t *testing.T) {
 		t.Fatalf("exit = %d query = %q stderr = %q", got, gotQuery, stderr.String())
 	}
 }
+
+// A CI job that asked to wait must not go green while nothing was deployed.
+func TestRun_AppsDeployWaitingForNode(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == http.MethodPost {
+			w.WriteHeader(http.StatusAccepted)
+			_, _ = w.Write([]byte(`{"name":"web","image":"levelrail/web:1","port":3000,"deploy_id":"dep_9","waiting_for_node":{"node":"worker-b","expires_at":"2026-01-04T00:00:00Z"}}`))
+			return
+		}
+		if strings.HasSuffix(r.URL.Path, "/apps/web") {
+			_ = json.NewEncoder(w).Encode(appResource{Name: "web", Image: "levelrail/web:1", Port: 3000})
+			return
+		}
+		_, _ = w.Write([]byte(`[]`))
+	}))
+	defer srv.Close()
+	for _, tc := range []struct {
+		name string
+		args []string
+		want int
+	}{
+		{"accepted", nil, exitOK},
+		{"with wait", []string{"--wait"}, exitDeployNotHealthy},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+			args := append([]string{"apps", "deploy", "web", "--image", "levelrail/web:2", "--queue-while-offline", "--api-url", srv.URL}, tc.args...)
+			if got := run("levelrail-cli-test", args, &stdout, &stderr, envMap()); got != tc.want {
+				t.Fatalf("exit = %d, want %d, stderr = %q", got, tc.want, stderr.String())
+			}
+			if out := stdout.String(); !strings.Contains(out, "worker-b") || !strings.Contains(out, "apps deploys cancel web dep_9") {
+				t.Errorf("stdout = %q, want the node and the cancel command", out)
+			}
+		})
+	}
+}

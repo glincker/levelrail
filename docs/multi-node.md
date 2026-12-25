@@ -287,7 +287,20 @@ While a node's agent is down, its containers keep running, because the node's ow
 
 The app's `Ready` condition says so instead of keeping the last value: it turns `False` with reason `NodeOffline`, and the message names the node and how long it has been offline. `apps status` and `deploys wait` show it. When the agent reconnects the condition returns to its real state without recreating any container.
 
-Changes to an app on an offline node are refused instead of silently queued. Deploy, rollback, restart, start and stop return `409` with code `node_offline`, the node name, how long it has been unseen, and the fix: bring the node back, or move the app with `apps move` or `nodes drain`. No deploy attempt is recorded and desired state is not touched. To record the change anyway and let the node apply it when it returns, send `queue_while_offline: true` (deploy and rollback body) or `?queue_while_offline=true` (restart, start, stop); the CLI flag is `--queue-while-offline`. The attempt then shows as `pending`, never `succeeded`; once the node is back and the app reconciles, the newest queued attempt becomes `succeeded` and older ones `superseded`. App payloads carry `node_offline: true` while the hosting node is offline, and node payloads carry `offline_since`.
+A change to an app on an offline node never disappears silently. By default deploy, rollback, restart, start and stop return `409` with code `node_offline`, the node name, how long it has been unseen, and the fix: bring the node back, or move the app with `apps move` or `nodes drain`. No deploy attempt is recorded and desired state is not touched. To let the change wait, send `queue_while_offline: true` (deploy and rollback body) or `?queue_while_offline=true` (restart, start, stop); the CLI flag is `--queue-while-offline`.
+
+A **deploy** then waits as a `held` attempt, and so does a build from a git commit, a git push, a scheduled git deploy and an image pushed to the built-in registry, without any flag. The dashboard sends the flag for you.
+
+- The response is `202` with `deploy_id` and `waiting_for_node` (`node`, `expires_at`). The running image and the saved app settings do not change yet.
+- When the node is back, the deploy runs within about 30 seconds. These checks run again first: the requester's access, freeze windows, the deploy policy, image signatures and approval rules. In a protected environment the approval request is filed at that moment.
+- A newer deploy of the same app replaces the waiting one. A restart does not.
+- After `deploy.offline_wait_hours` (default 72, a live setting) the deploy is marked `failed` and the app's deploy notifications are sent.
+- Cancel it in the app's banner, in the deploy history or with `apps deploys cancel APP DEPLOY_ID`.
+- An override (`override_freeze`, `override_policy`) is refused with `400`, because it only counts for a deploy that runs now. Builds from an uploaded folder do not wait.
+
+A **rollback, restart, start or stop** sent with the flag is saved at once. Its attempt shows as `pending`, never `succeeded`; once the node is back and the app reconciles, the newest queued attempt becomes `succeeded` and older ones `superseded`.
+
+App payloads carry `node_offline: true` while the hosting node is offline, and node payloads carry `offline_since`.
 
 Observed recovery in a live two-node test: about 35 seconds after the agent restarts, and about 60 seconds after a control plane restart.
 

@@ -290,6 +290,16 @@
     "provider": "Fournisseur Railpack",
     "providerAuto": "Détecter automatiquement",
     "noCache": "Ignorer le cache de couches pour les builds Dockerfile",
+    "platforms": "Une image pour les serveurs Intel, AMD et ARM",
+    "platformsHint": "Construit chaque type de CPU et range les deux sous un seul tag : l'app change de serveur sans nouveau build.",
+    "platformsBlocked": {
+      "registry_off": "Cela nécessite le registre intégré, et aucun n'est configuré.",
+      "transfer_off": "Cela nécessite que les builds envoient vers le registre intégré. Réglez le transfert ci-dessous sur registry.",
+      "registry_key": "Le registre intégré n'a pas de clé de signature. Définissez APP_REGISTRY_TOKEN_KEY_FILE sur le plan de contrôle et redémarrez-le.",
+      "registry_starting": "Le registre intégré n'accepte pas encore les envois de builds. Vérifiez que le tableau de bord a une adresse publique."
+    },
+    "platformsRecheck": "Vérifier à nouveau",
+    "platformsSetUp": "Configurer le registre",
     "needsGit": "Connectez une source git pour changer le constructeur ou le chemin du Dockerfile.",
     "save": "Enregistrer les paramètres de build",
     "saving": "Enregistrement...",

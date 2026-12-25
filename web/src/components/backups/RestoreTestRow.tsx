@@ -6,6 +6,7 @@ import { toast } from '@/components/ui/toast'
 import { useBackupHistory } from '../../queries/backupHistory'
 import { useBackupDrills } from '../../queries/backupProtection'
 import { useStartDatabaseRestoreTest } from '../../queries/databaseRestoreTest'
+import { CancelRunButton } from './CancelRunButton'
 import { useDrillRefusedTargetIds } from './drillRefusal'
 import { restoreTestSummary } from './restoreTestSummary'
 
@@ -64,14 +65,19 @@ export function RestoreTestRow({ databaseName }: { databaseName: string }) {
       >
         {restoreTestSummary(t, latest)}
       </p>
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={running}
-        onClick={handleStart}
-      >
-        {t('restoreTest.button')}
-      </Button>
+      <div className="flex items-center gap-2">
+        {latest?.status === 'running' ? (
+          <CancelRunButton kind="drill" id={latest.id} />
+        ) : null}
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={running}
+          onClick={handleStart}
+        >
+          {t('restoreTest.button')}
+        </Button>
+      </div>
     </div>
   )
 }

@@ -447,7 +447,7 @@ func (rt *Router) runComposeUpload(w http.ResponseWriter, r *http.Request, name 
 	}
 	vars := appInterpVars(members)
 	maps.Copy(vars, up.req.Variables)
-	built, status, msg := rt.buildRepoCompose(dctx, name, path.Clean(composePath), root, up.commit, body, members, vars, log)
+	built, status, msg := rt.buildRepoCompose(dctx, name, path.Clean(composePath), root, up.commit, body, members, vars, nil, log)
 	if status != 0 {
 		fail(status, msg)
 		return

@@ -374,9 +374,13 @@ type volumeBackupPolicyResource struct {
 	PreHook       string `json:"pre_hook"`
 	PostHook      string `json:"post_hook"`
 	Quiesce       string `json:"quiesce"`
+	// Excludes are paths backups leave out. A PUT without the field keeps the saved list.
+	Excludes []string `json:"excludes"`
 	// HooksHidden is set when the caller lacks write:sensitive: hooks often
 	// carry credentials (an RCON password), so readers never see them.
 	HooksHidden bool `json:"hooks_hidden,omitempty"`
+	// Recipe is the template's advice for this volume. It is read only and ignored in a PUT.
+	Recipe *backupRecipeResource `json:"recipe,omitempty"`
 }
 
 // handleGetVolumeBackupPolicy handles
@@ -398,10 +402,12 @@ func (rt *Router) handleGetVolumeBackupPolicy(w http.ResponseWriter, r *http.Req
 	res := volumeBackupPolicyResource{
 		ServiceName: svc, VolumeName: vol, RetainDaily: p.RetainDaily, RetainWeekly: p.RetainWeekly,
 		RetainMonthly: p.RetainMonthly, PreHook: p.PreHook, PostHook: p.PostHook, Quiesce: p.Quiesce,
+		Excludes: nonNilStrings(p.Excludes),
 	}
 	if (res.PreHook != "" || res.PostHook != "") && !rt.callerMayEditBackupHooks(r, svc) {
 		res.PreHook, res.PostHook, res.HooksHidden = "", "", true
 	}
+	res.Recipe = rt.volumeRecipe(r, svc, vol, p)
 	writeJSON(w, http.StatusOK, res)
 }
 
@@ -434,14 +440,24 @@ func (rt *Router) handleSetVolumeBackupPolicy(w http.ResponseWriter, r *http.Req
 		writeError(w, http.StatusBadRequest, fmt.Sprintf("hooks are limited to %d characters", maxHookLength))
 		return
 	}
+	excludes, err := backup.NormalizeExcludes(req.Excludes)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	p := store.VolumeBackupPolicy{
 		ServiceName: svc, VolumeName: vol, RetainDaily: req.RetainDaily, RetainWeekly: req.RetainWeekly,
 		RetainMonthly: req.RetainMonthly, PreHook: strings.TrimSpace(req.PreHook), PostHook: strings.TrimSpace(req.PostHook), Quiesce: req.Quiesce,
+		Excludes: excludes,
 	}
 	prev, err := rt.backupProtectionStore.GetVolumeBackupPolicy(r.Context(), svc, vol)
 	if err != nil && !errors.Is(err, store.ErrVolumeBackupPolicyNotFound) {
 		rt.internalError(w, "api: set volume backup policy: load current failed", err)
 		return
+	}
+	// Clients older than this field must not clear the list by leaving it out.
+	if req.Excludes == nil {
+		p.Excludes = prev.Excludes
 	}
 	if err := rt.backupProtectionStore.SetVolumeBackupPolicy(r.Context(), p); err != nil {
 		rt.internalError(w, "api: set volume backup policy failed", err)
@@ -449,6 +465,8 @@ func (rt *Router) handleSetVolumeBackupPolicy(w http.ResponseWriter, r *http.Req
 	}
 	rt.auditVolumeBackupHooks(r, svc, vol, prev, p)
 	req.ServiceName, req.VolumeName, req.PreHook, req.PostHook, req.HooksHidden = svc, vol, p.PreHook, p.PostHook, false
+	req.Excludes = nonNilStrings(p.Excludes)
+	req.Recipe = rt.volumeRecipe(r, svc, vol, p)
 	writeJSON(w, http.StatusOK, req)
 }
 

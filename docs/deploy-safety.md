@@ -413,6 +413,8 @@ While a window is active:
   recorded as `Held (frozen)` in the deploy history and replayed
   automatically once the window ends. If several deploys are held for one
   app, only the newest is replayed; the others are marked superseded.
+  If the app's server is offline when the window ends, the deploy keeps
+  waiting for it, see [Multi-node](/multi-node#what-an-offline-node-means-for-its-apps).
 - manual deploys from the dashboard, CLI or API return 423 unless they
   carry an override with a reason. The reason is recorded on the deploy.
 

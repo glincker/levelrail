@@ -53,6 +53,9 @@ func (r *ContainerVolumeRestorer) Restore(ctx context.Context, volumeName string
 		}
 	}
 
+	if err := startSwap(ctx); err != nil {
+		return fmt.Errorf("backup: restore volume %q: %w", volumeName, err)
+	}
 	if err := r.extract(ctx, id, archive); err != nil {
 		if safety == nil {
 			return fmt.Errorf("backup: restore volume %q: %w", volumeName, err)

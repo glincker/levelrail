@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -190,5 +191,106 @@ func TestUpgradesRefusedWhileDatabaseMoves(t *testing.T) {
 	}
 	if running, err := db.ListRunningMajorUpgrades(ctx); err != nil || len(running) != 1 {
 		t.Errorf("a rollback must show as running: %v, %v", running, err)
+	}
+}
+
+func TestDatabaseStaysPutDuringAnUpgrade(t *testing.T) {
+	const at = "2026-10-05T00:00:00Z"
+	run := DBUpgradeRun{ID: "dbu_1", DatabaseName: "main", Engine: EnginePostgres, FromVersion: "16.1", ToVersion: "16.2", Kind: "patch",
+		Source: DBUpgradeSourceManual, State: DBUpgradeStateUpgrading, NodeID: "n1", CreatedAt: at}
+	major := MajorUpgrade{ID: "mu_1", DatabaseName: "main", FromVersion: "16", ToVersion: "17", StartedAt: at}
+	tests := map[string]struct {
+		start, finish func(ctx context.Context, db *DB) error
+	}{
+		"patch": {
+			func(ctx context.Context, db *DB) error { return db.CreateDBUpgradeRun(ctx, run) },
+			func(ctx context.Context, db *DB) error {
+				done := run
+				done.State = DBUpgradeStateSucceeded
+				return db.UpdateDBUpgradeRun(ctx, done)
+			},
+		},
+		"major": {
+			func(ctx context.Context, db *DB) error { return db.StartMajorUpgrade(ctx, major) },
+			func(ctx context.Context, db *DB) error {
+				return db.FinishMajorUpgrade(ctx, major.ID, BackupStatusSucceeded, "", at)
+			},
+		},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			db, ctx := openTestDB(t), context.Background()
+			if err := errors.Join(
+				db.SaveDesiredDatabase(ctx, DesiredDatabase{Name: "main", Engine: EnginePostgres, Version: "16.1"}),
+				db.UpdateDatabaseNode(ctx, "main", "n1"),
+			); err != nil {
+				t.Fatal(err)
+			}
+			if slept, err := db.SleepDatabase(ctx, "main", false, time.Unix(0, 0)); err != nil || !slept {
+				t.Fatalf("sleep = %v, %v", slept, err)
+			}
+			if err := tt.start(ctx, db); err != nil {
+				t.Fatal(err)
+			}
+			if err := db.StartDatabaseUnlessUpgrading(ctx, "main"); !errors.Is(err, ErrDatabaseUpgradeActive) {
+				t.Errorf("start = %v", err)
+			}
+			if woke, err := db.WakeDatabase(ctx, "main"); woke || !errors.Is(err, ErrDatabaseUpgradeActive) {
+				t.Errorf("wake = %v, %v", woke, err)
+			}
+			if err := db.UpdateDatabaseNode(ctx, "main", "n2"); !errors.Is(err, ErrDatabaseUpgradeActive) {
+				t.Errorf("move = %v", err)
+			}
+			if err := db.UpdateDatabaseNode(ctx, "main", "n1"); err != nil {
+				t.Errorf("keeping the same server = %v", err)
+			}
+			if d, err := db.GetDesiredDatabase(ctx, "main"); err != nil || !d.Suspended || d.NodeID != "n1" {
+				t.Fatalf("database = %+v, %v, want it stopped on n1", d, err)
+			}
+			if err := tt.finish(ctx, db); err != nil {
+				t.Fatal(err)
+			}
+			if woke, err := db.WakeDatabase(ctx, "main"); err != nil || !woke {
+				t.Errorf("wake after the upgrade = %v, %v", woke, err)
+			}
+			if err := db.UpdateDatabaseNode(ctx, "main", "n2"); err != nil {
+				t.Errorf("move after the upgrade = %v", err)
+			}
+		})
+	}
+}
+
+func TestOpenDBUpgradeRunsGetTheirServerOnMigration(t *testing.T) {
+	ctx, path := context.Background(), filepath.Join(t.TempDir(), "state.db")
+	old, err := Open(ctx, path, WithMigrationCeiling(4029))
+	if err != nil {
+		t.Fatal(err)
+	}
+	insert := `INSERT INTO db_upgrade_runs (id, database_name, engine, from_version, to_version, kind, source, state, created_at)
+		VALUES (?, ?, 'postgres', '16.1', '16.2', 'patch', 'auto', ?, '2026-10-05T00:00:00Z')`
+	for _, q := range []struct {
+		sql  string
+		args []any
+	}{
+		{`INSERT INTO desired_databases (name, engine, version, node_id, created_at, updated_at) VALUES ('main', 'postgres', '16.1', 'n1', '2026-10-01T00:00:00Z', '2026-10-01T00:00:00Z')`, nil},
+		{insert, []any{"open", "main", "verifying"}},
+		{insert, []any{"gone", "deleted", "verifying"}},
+	} {
+		if _, err := old.ExecContext(ctx, q.sql, q.args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := old.Close(); err != nil {
+		t.Fatal(err)
+	}
+	db, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	for id, want := range map[string]string{"open": "n1", "gone": ""} {
+		if run, err := db.GetDBUpgradeRun(ctx, id); err != nil || run.NodeID != want {
+			t.Errorf("run %s server = %q, %v, want %q", id, run.NodeID, err, want)
+		}
 	}
 }

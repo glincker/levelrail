@@ -466,14 +466,14 @@ levelrail-cli restore <database> (--backup ID | --latest) --confirm NAME [flags]
 ## Local instance
 
 ```
-levelrail-cli dev [--port N] [--http-port N] [--https-port N] [--data-dir DIR] [--no-open] [--reset] [--bin PATH]
+levelrail-cli dev [--port N] [--http-port N] [--https-port N] [--data-dir DIR] [--no-open] [--reset] [--bin PATH | --image REF]
 levelrail-cli dev status [--json]
 levelrail-cli dev stop
 levelrail-cli dev login-link [--user EMAIL] [--ttl 2m] [--json]
 levelrail-cli ports [--runtime vm|dev] [--dashboard P] [--http P] [--https P] [--data-dir DIR] [--json]
 levelrail-cli ports set --runtime vm|dev [--dashboard P] [--http P] [--https P] [--data-dir DIR] [--yes] [--json]
 ```
-Run a private control plane on loopback with a generated admin and `<app>.localhost` addresses. See [Run it on your laptop](/local-development). `ports` shows which ports are free, who holds the others and what is recommended; `ports set` changes them, restarting after confirmation and restoring the old ones if the dashboard does not come back. See [Ports](/desktop-runtime#ports).
+Run a private control plane on loopback with a generated admin and `<app>.localhost` addresses. On macOS and Windows with no control plane binary installed, `dev` runs the published server image in Docker. See [Run it on your laptop](/local-development). `ports` shows which ports are free, who holds the others and what is recommended; `ports set` changes them, restarting after confirmation and restoring the old ones if the dashboard does not come back. See [Ports](/desktop-runtime#ports).
 
 ## Apps
 
@@ -558,11 +558,11 @@ levelrail-cli apps moves get <name> <id> [flags]
 - `apps wait` polls until a deploy attempt converges and exits 0 on success, 5 if it converged as a failure, 6 on timeout. On success it says what happened: `rolled out`, `already up to date` (the deploy changed nothing) or `last rollout: restarted (no new deployment was created)`; `--json` carries the same as `outcome`.
 - `apps deploy-spec` fans an app.yaml's `services:` map out into independent builds under one app; `apps group` shows a service's siblings under the same multi-service app.
 - `apps builds trigger` builds an image from a git source and deploys it to an existing app.
-- `apps promote` promotes the app's image onto a sibling app in another environment. `--release` promotes a specific release id from `releases list` instead of the one the app is bound to. When the `deploys.promote_min_healthy` runtime setting is set, an early promotion is refused with the time left; `--override-soak` promotes anyway and is audited. `--preview` also prints the image's scan findings by severity; the `promote.vuln_gate` runtime setting can refuse a promote into a protected environment above a severity, and `--force` overrides it. With `promote.vuln_gate_action` set to `hold` the promote goes to the approvers with the findings instead.
+- `apps promote` promotes the app's image onto a sibling app in another environment. `--release` promotes a specific release id from `releases list` instead of the one the app is bound to. When the `deploys.promote_min_healthy` runtime setting is set, an early promotion is refused with the time left; `--override-soak` promotes anyway and is audited. `--preview` also prints the image's scan findings by severity; the `promote.vuln_gate` runtime setting can refuse a promote into a protected environment above a severity, and `--force` overrides it. With `promote.vuln_gate_action` set to `hold` the promote goes to the approvers with the findings instead. `--at TIME` (RFC 3339 or `"in 2h"`) schedules the promotion of the current release, see [Schedule a promotion](/scheduled-deploys#schedule-a-promotion); it cannot be combined with `--wait`, `--preview`, `--force` or an override.
 - `apps rollback --wait` blocks until the rollback deploy is healthy (`--timeout`, default 5m): exit 0 healthy, 5 failed, 6 timed out.
 - `apps previews redeploy` rebuilds one preview at its recorded head commit (or the image it runs); `--sha` must match that commit, `--wait` behaves like `create --wait`. `stop` stops its containers without removing it and `wake` starts it again; the expiry clock keeps running. All three need deploy access.
 - `apps previews create --wait` waits until the preview is healthy, then prints its URL (`--json` includes `url`): exit 0 healthy, 5 failed or held for approval, 6 timed out.
-- `environments promote --dry-run` (alias of `--preview`) shows what each target app would change and sends no promotion; `--idempotency-key KEY` makes a retried CI run apply once (default derived from project, environments and CI run id). `--dry-run` with `--wait` is a usage error.
+- `environments promote --dry-run` (alias of `--preview`) shows what each target app would change and sends no promotion; `--idempotency-key KEY` makes a retried CI run apply once (default derived from project, environments and CI run id). `--dry-run` with `--wait` is a usage error. `--at TIME` schedules one promotion per changed app; cancel one with `apps schedule cancel <target-app> <id>`.
 - `environments promote --wait` waits for every promoted app to be healthy (`--timeout`, default 5m): exit 0, 5 failed, 6 timed out, 7 when an app was blocked or is held for approval and so was not promoted (the same code as `apps deploy --wait`). The reason for each one goes to stderr. Apps that are unchanged or have no match in the target do not count.
 - `environments env copy <to-env> --from ENV --key K [--key K] [--overwrite] [--dry-run]` copies chosen shared env keys between two environments of a project. Existing target keys are skipped unless `--overwrite`; secret keys stay secret and no value is printed.
 - `environments promotions <env> [--limit N] [--cursor C]` lists what was promoted into an environment, newest first.
@@ -622,7 +622,7 @@ levelrail-cli functions capture <name> [on|off] [flags]
 levelrail-cli jobs list|get|create|update|run|history|logs|enable|disable|delete <app> [<job>] [flags]
 levelrail-cli apps sleep enable|disable|status|wake|now|history|suggest <app-name> [flags]
 levelrail-cli apps sleep list [flags]
-levelrail-cli apps canary start|status|weight|promote|abort <app-name> [flags]   (start takes --stages, --interval, --max-error-rate, --max-p95-ratio for a staged canary)
+levelrail-cli apps canary start|status|weight|promote|abort <app-name> [flags]   (start takes --stages, --interval, --max-error-rate, --max-p95-ratio for a staged canary; --service picks one service of a repository that deploys several)
 levelrail-cli apps build-hooks list|create|allow|rotate|revoke <app-name> [flags]   (create and allow take --allow-cidrs; allow --allow-any clears the source allowlist)
 levelrail-cli apps auto-update enable|disable|status|check <app-name> [flags]
 levelrail-cli apps auto-rollback-slo-burn set <app-name> off|auto|dry_run|pause_for_human [flags]
@@ -639,10 +639,10 @@ levelrail-cli apps auto-rollback-slo-burn status <app-name> [flags]
 - `apps deploys gate` (alias `deploy status`) prints a release's gate timeline: readiness passes, stable window, cutover, drain, rollback pin and post-deploy watch. `--watch` follows it until the release clears its watch, fails, is rolled back or is replaced. Exit 0 healthy or in progress, 7 failed or rolled back. `apps deploy-safety` shows and overrides the per-app thresholds (`set web --stable-window 20s --auto-rollback false`, `default` clears one) and lists pinned rollback targets. See [Deploy safety](/deploy-safety#readiness-gate).
 - `apps timeline` shows what happened to an app, newest first: deploys, rollbacks, restarts, env, secret and config changes (key names only, never values), scaling, stop and start, commit statuses posted to the git forge (pipeline runs and MR or PR previews) and connection bindings.
 - `apps diagnose` explains a failed deploy or crashloop and can apply a suggested fix with `--apply-fix N`. `apps repair` keeps a session for a failed deploy: approve a typed fix, redeploy and report `fixed` only when the new release is healthy (see [Deploy failures](/deploy-failures#repair-a-failed-deploy)). With `--wait` it exits 0 fixed, 5 not fixed, 6 still pending at the timeout. `apps preflight` runs pre-deploy checks (DNS, ports, disk, image, env).
-- `apps deploy`, `apps rollback`, `apps restart`, `apps start` and `apps stop` exit non-zero with code `node_offline` when the app's node is offline, naming the node and the fix (bring it back, or `apps move` / `nodes drain`). `--queue-while-offline` records the change as a `pending` attempt that the node applies when it returns.
+- `apps deploy`, `apps rollback`, `apps restart`, `apps start` and `apps stop` exit non-zero with code `node_offline` when the app's node is offline, naming the node and the fix (bring it back, or `apps move` / `nodes drain`). With `--queue-while-offline`, `apps deploy` leaves the app unchanged and the deploy waits until the node is back (cancel it with `apps deploys cancel`; with `--wait` the command exits 7 because nothing was deployed), and the other commands record a `pending` attempt that the node applies when it returns. See [Multi-node](/multi-node#what-an-offline-node-means-for-its-apps).
 - `apps upgrade-plan` prints what moving a template app to the current catalog entry would change (risk, image, env, volume and port changes, blockers) and changes nothing. `apps upgrade` shows the same plan until `--yes` is given, then applies it, follows the release and reports a rollback if one happened; `--no-wait` returns once it has started. See `docs/template-upgrades.md`.
 - `apps freeze` manages deploy freeze windows: a window starts at every match of a 5 field cron expression, evaluated in `--timezone` (default UTC), and lasts `--duration`. While one is active, webhook, pipeline and released deploys are held and run when the window ends; a manual deploy needs `apps deploy --override-freeze --override-reason TEXT`. `set` replaces the app's windows with the one given. Fleet-wide windows are under `settings deploy-freeze`.
-- `apps schedule` configures a recurring redeploy of a branch's latest commit on a cron schedule. `apps deploy --at` schedules a one-shot image or git ref deploy, and `apps schedule list` and `apps schedule cancel` manage those (see [Scheduled deploys](/scheduled-deploys#one-shot-scheduled-deploys)).
+- `apps schedule` configures a recurring redeploy of a branch's latest commit on a cron schedule. `apps deploy --at` schedules a one-shot image or git ref deploy, `apps promote --at` a promotion, and `apps schedule list` and `apps schedule cancel` manage those (see [Scheduled deploys](/scheduled-deploys#one-shot-scheduled-deploys)).
 - `apps cancel-superseded` lets a newer queued deploy replace older queued ones of the same branch. Only queued deploys are replaced; a deploy that already started building is never canceled automatically.
 - `jobs` manages an app's scheduled jobs: fresh-container or exec cron jobs with run history, logs, retries and catch-up (see [Scheduled jobs](/scheduled-jobs)). `jobs create ... --after JOB` runs a job when another job of the same app succeeds. `apps scheduled-tasks` is the older exec-only form of the same resource. Guard rails on `create` and `update`: `--overlap allow|skip|queue-one` decides what a run that comes due while the previous one is still running does (skip records a skipped run, queue-one holds one run until the previous finishes and skips the rest), `--alert-on-failure` reports failed runs to `job_failing` alert rules scoped to the app (at most one notice per rule and job per `jobs.failure_alert_window_seconds`, with the job name and exit code, never output; a failed delivery is retried), and `--keep-runs N` and `--keep-days N` bound the job's history (capped by `jobs.retention_max_runs` and `jobs.retention_max_days`). `--timeout` is clamped to `jobs.timeout_min_seconds` and `jobs.timeout_max_seconds`, and a run past it is stopped.
 - `functions` runs a handler repo (built with Railpack) or an image as a function: it sleeps when idle, and a request to a sleeping one waits through the cold start. `functions init node|python|go` writes a ten line starter, `functions list` shows state, calls and p95 duration (see [Functions](/functions)).
@@ -1393,6 +1393,7 @@ See [Backups and storage](/backups-and-storage).
 levelrail-cli backups list <database> [flags]
 levelrail-cli backups list-all [flags]
 levelrail-cli backups trigger <database> [--target ID] [flags]
+levelrail-cli backups cancel <run-id> [flags]
 levelrail-cli backups delete <database> <backup-id> [flags]
 levelrail-cli backups download <database> <backup-id> [flags]
 levelrail-cli backups restore <database> (--backup ID | --latest) --confirm NAME [flags]
@@ -1412,7 +1413,8 @@ levelrail-cli backups drill list [--app A --volume V | --database D] [--limit N]
 levelrail-cli backups drill show <drill-id> [flags]
 levelrail-cli backups volumes list <app> <volume> [flags]
 levelrail-cli backups volumes policy get <app> <volume> [flags]
-levelrail-cli backups volumes policy set <app> <volume> [--retain-daily N --retain-weekly N --retain-monthly N --pre-hook CMD --post-hook CMD --clear-pre-hook --clear-post-hook --pause|--no-pause]   (omitted flags keep the stored value)
+levelrail-cli backups volumes policy set <app> <volume> [--retain-daily N --retain-weekly N --retain-monthly N --pre-hook CMD --post-hook CMD --clear-pre-hook --clear-post-hook --pause|--no-pause --exclude PATH ... --clear-excludes --dry-run]   (omitted flags keep the stored value)
+levelrail-cli backups volumes recipe <app> <volume> [--apply FINGERPRINT] [flags]
 levelrail-cli backups volumes restore <app> <volume> --backup ID [--new-volume|--new-volume-name NAME] [--target-app APP] [--node NODE]
 ```
 
@@ -1423,6 +1425,8 @@ levelrail-cli backups volumes restore <app> <volume> --backup ID [--new-volume|-
 - `verify` checks a backup is intact without a live restore; `verifications` lists past attempts.
 - `health` shows every backed up resource with its last backup and last verified restore. `protection` shows bucket object lock and versioning.
 - `drill run` restores a backup into a scratch resource, validates and destroys it, and exits non zero when it fails. See [Prove your backups work](/prove-your-backups-work).
+- `volumes policy set --exclude PATH` leaves a path out of the volume's backups; repeat it for each path, the list replaces the stored one. With `--dry-run` it shows how much the paths cover and saves nothing. See [Leave folders out](/prove-your-backups-work#leave-folders-out-of-a-volume-backup).
+- `volumes recipe` shows the template's backup recipe for a volume, with the commands it would run in the container, and changes nothing. `--apply` with the printed fingerprint saves exactly that. See [Backup recipes](/prove-your-backups-work#backup-recipes-for-template-apps).
 - `volumes restore` restores into a new volume only, optionally named for another app or on another node.
 
 ## App volume backups
@@ -1432,7 +1436,7 @@ levelrail-cli app-volume-backups list <app> <volume> [flags]
 levelrail-cli app-volume-backups trigger <app> <volume> --target ID [flags]
 levelrail-cli app-volume-backups delete <app> <volume> <backup-id> [flags]
 levelrail-cli app-volume-backups download <app> <volume> <backup-id> [flags]
-levelrail-cli app-volume-backups restore <app> <volume> --backup ID --confirm APP/VOLUME [flags]
+levelrail-cli app-volume-backups restore <app> <volume> --backup ID (--confirm APP/VOLUME [--accept-excluded] | --dry-run) [flags]
 levelrail-cli app-volume-backups restore-as-new <app> <volume> --backup ID [--new-volume-name|--new-volume NAME] [--switch [--yes --app-yaml-checked]] [--wait] [--timeout 5m] [flags]
 levelrail-cli app-volume-backups restores <app> <volume> [flags]
 levelrail-cli app-volume-backups clone-restores <app> <volume> [flags]

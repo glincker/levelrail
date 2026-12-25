@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 )
@@ -101,4 +102,18 @@ func (f *File) Profiles() []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// ProfilesChange says in one line how profiles differ from the deployed ones. A nil deployed means they are unknown.
+func ProfilesChange(deployed, profiles []string) string {
+	names := func(list []string) string {
+		if len(list) == 0 {
+			return "none"
+		}
+		return strings.Join(list, ", ")
+	}
+	if deployed == nil || slices.Equal(deployed, profiles) {
+		return names(profiles)
+	}
+	return names(deployed) + " -> " + names(profiles)
 }

@@ -455,7 +455,7 @@ func (db *DB) FailOrphanedDeployAttempts(ctx context.Context, finishedAt time.Ti
 	if _, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET status = ?, reason = ?
 		WHERE status = ? AND held_request != ''
-	`, DeployAttemptStatusHeld, DeployReasonFrozen+": release interrupted by restart", DeployAttemptStatusRunning); err != nil {
+	`, DeployAttemptStatusHeld, DeployReasonFrozen+": "+DeployReasonReleaseInterrupted, DeployAttemptStatusRunning); err != nil {
 		return 0, fmt.Errorf("store: requeue interrupted held deploy attempts: %w", err)
 	}
 	res, err := db.ExecContext(ctx, `

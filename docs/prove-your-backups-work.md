@@ -41,7 +41,7 @@ levelrail-cli backups drill list --app web --volume data
 levelrail-cli backups drill show bkd_xyz789
 ```
 
-`drill run` waits for the result and exits non-zero when the drill fails, so it works in a script or a cron job.
+`drill run` waits for the result and exits non-zero when the drill fails, so it works in a script or a cron job. To stop a running drill, use `levelrail-cli backups cancel <drill-id>` or the cancel button in the drill history.
 
 To make the backup a drill needs, trigger one by hand: `levelrail-cli app-volume-backups trigger <app> <volume> --target ID`. `ID` is a storage destination from `levelrail-cli storage list`.
 
@@ -147,6 +147,74 @@ levelrail-cli backups volumes policy set mc data \
 ```
 
 The pre-command stops autosaves and flushes the world to disk, the archive streams, and the post-command turns saving back on. If RCON is down the backup still runs and carries the `inconsistent:` warning.
+
+## Leave folders out of a volume backup
+
+Caches, thumbnails and transcodes make backups large and can be built again. List them per volume in the **Policy** dialog, one path per line, or on the CLI:
+
+```bash
+levelrail-cli backups volumes policy set web data --exclude cache --exclude 'logs/*.log' --dry-run
+levelrail-cli backups volumes policy set web data --exclude cache --exclude 'logs/*.log'
+levelrail-cli backups volumes policy set web data --clear-excludes
+```
+
+`--dry-run`, and **Check size** in the dialog, show the files and bytes each path covers right now, so a typo shows up as a path that matches nothing.
+
+- A path is relative to the volume root: `cache` leaves out the `cache` folder at the top and everything in it, not `data/cache`.
+- `*` is the only wildcard and matches within one folder name. `..`, `**`, quotes and shell characters are refused. Up to 50 paths of 256 characters each.
+- The list applies to the next backup, full or incremental, on any server. A volume backed up as a single SQLite file ignores it.
+- Each backup keeps the list it was taken with.
+
+A restore replaces the whole volume, so anything a backup left out is gone after restoring it. Leave out only what the app can rebuild. Such a restore is refused with `409`, code `backup_excluded_paths` and the `excluded_paths` until you confirm it: tick the box in the restore dialog, pass `--accept-excluded` on the CLI, or send `"accept_excluded": true`. A whole-server data recovery never restores such a backup over a volume that already has files.
+
+Snapshots taken before a template upgrade and project restore points ignore the list and hold the whole volume, so rolling back loses nothing. A manual backup does the same with `"include_excluded": true` in the API request.
+
+## Backup recipes for template apps
+
+Some catalog templates know how their data should be backed up. For an app installed from one of them, Levelrail offers a recipe per volume: folders the app can rebuild, commands to run before and after, whether to pause the app, and what to do after a restore.
+
+| Template | Volume | Leaves out | Consistency |
+| --- | --- | --- | --- |
+| Audiobookshelf | `audiobookshelf_config` | Nothing | Pause, for SQLite `absdatabase.sqlite` |
+| Audiobookshelf | `audiobookshelf_metadata` | `cache`, `streams`, `logs` | None needed |
+| Grafana | `grafana_data` | Nothing | Pause, for SQLite `grafana.db` |
+| Home Assistant | `home_assistant_config` | `tts`, `home-assistant.log*` | Pause, for SQLite `home-assistant_v2.db` |
+| Immich | `immich_upload_data` | Contents of `thumbs` and `encoded-video` | None needed. Back up its Postgres database too |
+| Jellyfin | `jellyfin_config` | `cache`, `log` | Pause, for SQLite `data/data/jellyfin.db` |
+| linkding | `linkding_data` | Nothing | Pause, for SQLite `db.sqlite3` |
+| Navidrome | `navidrome_data` | `cache` | Pause, for SQLite `navidrome.db` |
+| Nextcloud | `nextcloud_data` or `nextcloud_html` | `data/appdata_*/preview` | Maintenance mode on before, off after |
+| Vaultwarden | `vaultwarden_data` | `icon_cache` | Pause, for SQLite `db.sqlite3` |
+
+A recipe is never applied on its own. You see its paths and exact commands first, in one of these places:
+
+- The app's volume backups: **Review recipe**, then **Use recipe** fills in the policy form. Nothing changes until you save.
+- **Fix what is not ready** on the Backups page: tick the recipe next to the volume's new schedule.
+- The CLI. Without `--apply` it only prints the recipe and a fingerprint:
+
+```bash
+levelrail-cli backups volumes recipe cloud nextcloud_data
+levelrail-cli backups volumes recipe cloud nextcloud_data --apply FINGERPRINT
+levelrail-cli backups protect --dry-run
+levelrail-cli backups protect --recipe cloud/nextcloud_data=FINGERPRINT
+```
+
+- The commands run inside your app's container at every backup, so applying a recipe needs `write:sensitive` on that app. The fingerprint covers the exact result: if the recipe or your policy changed since you looked, nothing is saved and you review it again.
+- Your own settings stay. Paths are added to your list, retention is untouched, and if you already set a hook, both of your hooks are kept and the recipe's commands are not used.
+- The SQLite path in a recipe says which file the pause protects. It does not set the schedule's own SQLite path, which would back up only that file.
+- A Nextcloud backup is taken in maintenance mode, so turn that mode off after a restore. Finish the Nextcloud setup before applying its recipe: the command fails until then, and a failing command stops the backup.
+
+Over the API, `GET /api/v1/apps/{name}/volumes/{volume}/backup-policy` returns the `recipe` with a `proposed` policy to send back with `PUT`.
+
+## Preview a volume restore
+
+The restore dialog compares the backup with the current files before you confirm: how many files it would delete, overwrite and add, their size, and the names. It also names the paths the backup left out and how many current files there would be lost. The same from the CLI, which changes nothing:
+
+```bash
+levelrail-cli app-volume-backups restore web data --backup bkh_abc123 --dry-run
+```
+
+A file with the same type, size and modification time counts as unchanged. Empty folders are not listed. The app keeps running during the comparison, and the result says when files changed while it was reading. It reads the whole backup, so it shares the `backups.browse_max_concurrent` and `backups.browse_timeout` limits with browsing a backup, and refuses above `backup.volume_report_max_files` files. It needs the `read:sensitive` ability, like browsing the files.
 
 ## Retention
 

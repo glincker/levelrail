@@ -15,7 +15,10 @@
     "blockersTitle": "Upgrades are blocked",
     "manualReason": "Manual upgrade required",
     "backupCtaTitle": "Set up a backup destination to enable safe upgrades",
-    "backupCtaButton": "Set up backup storage"
+    "backupCtaButton": "Set up backup storage",
+    "serverOfflineTitle": "Server not connected",
+    "serverOfflineBody": "This database runs on a server that is not connected right now. Upgrades are possible again as soon as it is back.",
+    "serverOfflineButton": "Open server"
   },
   "support": {
     "supported": "Supported",
@@ -122,7 +125,8 @@
       "volume_snapshot": "Rolled back from volume snapshot",
       "backup_restore": "Rolled back from backup restore"
     },
-    "reason": "Reason: {{reason}}"
+    "reason": "Reason: {{reason}}",
+    "waitingServer": "Waiting for the server since {{date}}. The upgrade continues when it is back, and your data stays in place."
   },
   "steps": {
     "backup": {

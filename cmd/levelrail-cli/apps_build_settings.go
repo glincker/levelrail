@@ -12,6 +12,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -20,7 +21,7 @@ func appsBuildSettingsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps build-settings show <name>
   %[1]s apps build-settings set <name> [--builder TYPE] [--dockerfile PATH] [--target STAGE] [--no-cache=true|false] [--provider NAME]
-      [--dockerfile-file FILE] [--patch-file FILE]... [--clear-patches]
+      [--dockerfile-file FILE] [--patch-file FILE]... [--clear-patches] [--platforms LIST]
 
 Settings persist and apply to every later build of the app; saving them
 does not start a deploy. Builder and Dockerfile path need a git source.
@@ -31,6 +32,9 @@ that detects another one fails). Pass an empty value to clear a field.
 path removes the override). Each --patch-file is a unified diff applied in
 the order given to the checkout before the build; the list replaces the
 stored one, and --clear-patches empties it.
+--platforms amd64,arm64 builds one image that runs on Intel, AMD and ARM
+servers. It needs the built-in registry; an empty value goes back to building
+for the app's own server.
 %[2]s`, prog, commonFlagsHelp)
 }
 
@@ -75,6 +79,7 @@ func runBuildSettingsSet(prog string, args []string, stdout, stderr io.Writer, l
 		dockerfileFile                        string
 		patchFiles                            []string
 		clearPatches                          bool
+		platforms                             string
 	)
 	c, code, ok := parseCLICall(prog, "apps build-settings set", appsBuildSettingsUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&builder, "builder", "", "build type: dockerfile, railpack or static")
@@ -88,6 +93,7 @@ func runBuildSettingsSet(prog string, args []string, stdout, stderr io.Writer, l
 			return nil
 		})
 		fs.BoolVar(&clearPatches, "clear-patches", false, "remove every stored source patch")
+		fs.StringVar(&platforms, "platforms", "", "CPU types one image is built for, for example amd64,arm64")
 	})
 	if !ok {
 		return code
@@ -108,13 +114,16 @@ func runBuildSettingsSet(prog string, args []string, stdout, stderr io.Writer, l
 			req.NoCache = &noCache
 		case "provider":
 			req.Provider = &provider
+		case "platforms":
+			list := parsePlatforms(platforms)
+			req.Platforms = &list
 		}
 	})
 	if err := fillBuildSourceChanges(&req, dockerfileFile, flagSet(c.fs, "dockerfile-file"), patchFiles, clearPatches); err != nil {
 		return c.invalid("%v", err)
 	}
 	if req == (apiclient.SetAppBuildSettingsRequest{}) {
-		return c.invalid("set at least one of --builder, --dockerfile, --target, --no-cache, --provider, --dockerfile-file, --patch-file, --clear-patches")
+		return c.invalid("set at least one of --builder, --dockerfile, --target, --no-cache, --provider, --dockerfile-file, --patch-file, --clear-patches, --platforms")
 	}
 	s, err := c.client.SetAppBuildSettings(context.Background(), c.fs.Arg(0), req)
 	if err != nil {
@@ -139,10 +148,43 @@ func printBuildSettings(w io.Writer, s apiclient.AppBuildSettings) {
 	if s.DockerfileOverride != "" {
 		override = "in use, sha256 " + sha256Hex(s.DockerfileOverride)
 	}
-	_, _ = fmt.Fprintf(w, "override:    %s\npatches:     %d\n", override, len(s.Patches))
+	_, _ = fmt.Fprintf(w, "override:    %s\nplatforms:   %s\npatches:     %d\n", override, platformsText(s), len(s.Patches))
 	for _, p := range s.Patches {
 		_, _ = fmt.Fprintf(w, "  %s  sha256 %s\n", p.Name, sha256Hex(p.Diff))
 	}
+}
+
+// parsePlatforms accepts "arm64" as short for "linux/arm64"; the server checks the names.
+func parsePlatforms(v string) []string {
+	out := []string{}
+	for _, p := range strings.Split(v, ",") {
+		if p = strings.TrimSpace(p); p == "" {
+			continue
+		}
+		if !strings.Contains(p, "/") {
+			p = "linux/" + p
+		}
+		out = append(out, p)
+	}
+	return out
+}
+
+func platformsText(s apiclient.AppBuildSettings) string {
+	text := "the app's server"
+	if len(s.Platforms) > 0 {
+		text = strings.Join(s.Platforms, ", ")
+	}
+	switch s.PlatformsBlocked {
+	case "":
+		return text
+	case "registry_off":
+		return text + " (one image for several CPU types needs the built-in registry, which is off)"
+	case "registry_key":
+		return text + " (one image for several CPU types needs a registry signing key: set APP_REGISTRY_TOKEN_KEY_FILE on the control plane)"
+	case "transfer_off":
+		return text + " (one image for several CPU types needs build.transfer_mode set to registry)"
+	}
+	return text + " (one image for several CPU types has to wait: the registry does not accept build pushes yet)"
 }
 
 func flagSet(fs *flag.FlagSet, name string) bool {

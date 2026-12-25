@@ -13,7 +13,7 @@ import {
 } from '@tanstack/react-query'
 import type {
   RestoreHistoryRecord,
-  TriggerRestoreRequest,
+  TriggerVolumeRestoreRequest,
 } from '../types/restoreHistory'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { volumeBackupHistoryKeys } from './volumeBackupHistory'
@@ -76,6 +76,17 @@ export function useVolumeRestoreHistory(appName: string, volumeName: string) {
   })
 }
 
+/** The backup left paths out, so restoring it needs an explicit yes. */
+export class ExcludedPathsError extends ApiError {
+  readonly paths: string[]
+
+  constructor(message: string, paths: string[]) {
+    super(409, message)
+    this.name = 'ExcludedPathsError'
+    this.paths = paths
+  }
+}
+
 // POST /api/v1/apps/{name}/volumes/{volume}/restore
 // (handleTriggerVolumeRestore). Returns 202 with a placeholder
 // restoreHistoryResource, the same shape triggerRestore's own doc
@@ -85,7 +96,7 @@ export function useVolumeRestoreHistory(appName: string, volumeName: string) {
 export async function triggerVolumeRestore(
   appName: string,
   volumeName: string,
-  req: TriggerRestoreRequest,
+  req: TriggerVolumeRestoreRequest,
 ): Promise<RestoreHistoryRecord> {
   const res = await fetch(volumeRestoreTriggerPath(appName, volumeName), {
     method: 'POST',
@@ -99,13 +110,20 @@ export async function triggerVolumeRestore(
     )
   }
   if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(
-        res,
-        `trigger volume restore failed: ${res.status}`,
-      ),
+    const copy = res.clone()
+    const message = await readErrorMessage(
+      res,
+      `trigger volume restore failed: ${res.status}`,
     )
+    if (res.status === 409) {
+      const body = (await copy.json().catch(() => null)) as {
+        excluded_paths?: string[]
+      } | null
+      if (body?.excluded_paths?.length) {
+        throw new ExcludedPathsError(message, body.excluded_paths)
+      }
+    }
+    throw new ApiError(res.status, message)
   }
   return (await res.json()) as RestoreHistoryRecord
 }
@@ -115,11 +133,18 @@ export async function triggerVolumeRestore(
 // the backup table stay in sync" reasoning useTriggerRestore's own doc
 // comment gives (nothing about backup_history itself actually changes,
 // but a stale-looking neighbor table would read as a bug).
-export function useTriggerVolumeRestore(appName: string, volumeName: string) {
+export function useTriggerVolumeRestore(
+  appName: string,
+  volumeName: string,
+  acceptExcluded: boolean,
+) {
   const queryClient = useQueryClient()
   return useMutation<RestoreHistoryRecord, ApiError, string>({
     mutationFn: (backupId: string) =>
-      triggerVolumeRestore(appName, volumeName, { backup_id: backupId }),
+      triggerVolumeRestore(appName, volumeName, {
+        backup_id: backupId,
+        ...(acceptExcluded ? { accept_excluded: true } : {}),
+      }),
     onSuccess: (record) => {
       queryClient.setQueryData(
         volumeRestoreHistoryKeys.list(appName, volumeName),

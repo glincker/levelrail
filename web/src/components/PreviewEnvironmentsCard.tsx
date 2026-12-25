@@ -366,8 +366,8 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                 Keep one comment on the pull request up to date (building, ready
                 with the URL, failed, removed) and set a commit status, using
                 the connected GitHub App, GitLab OAuth application, Bitbucket
-                OAuth consumer, or Gitea OAuth2 application. Also explains why a
-                fork pull request was not deployed.
+                OAuth consumer, Gitea OAuth2 application or Azure DevOps token.
+                Also explains why a fork pull request was not deployed.
               </p>
             </div>
             <Switch

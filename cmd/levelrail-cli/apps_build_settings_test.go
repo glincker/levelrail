@@ -2,8 +2,11 @@ package main
 
 import (
 	"bytes"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestAppsBuildSettingsUsage(t *testing.T) {
@@ -16,5 +19,16 @@ func TestAppsBuildSettingsUsage(t *testing.T) {
 	}
 	if code := runAppsBuildSettings("levelrail-cli", []string{"bogus"}, &out, &errOut, func(string) (string, bool) { return "", false }); code != exitUsage {
 		t.Fatalf("unknown verb exit = %d", code)
+	}
+}
+
+func TestBuildSettingsPlatforms(t *testing.T) {
+	for in, want := range map[string][]string{"": {}, "amd64, linux/arm64": {"linux/amd64", "linux/arm64"}} {
+		if got := parsePlatforms(in); got == nil || !slices.Equal(got, want) {
+			t.Errorf("parsePlatforms(%q) = %#v, want %#v", in, got, want)
+		}
+	}
+	if got := platformsText(apiclient.AppBuildSettings{PlatformsBlocked: "registry_off"}); !strings.Contains(got, "built-in registry, which is off") {
+		t.Errorf("text without a registry = %q", got)
 	}
 }

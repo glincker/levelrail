@@ -16,6 +16,7 @@ import { useStepUpGate } from '../hooks/useStepUpGate'
 import { StepUpDialog } from './env/StepUpDialog'
 import { digestOfImage, unpinnedImage } from '../lib/imageDigest'
 import { PinnedDigestBadge } from './PinnedDigestBadge'
+import { ApprovalComposeChange } from './deploy/ApprovalComposeChange'
 import { PromoteVulnNotice } from './PromoteVulnNotice'
 import { canDecideApproval } from '../lib/deployApprovalStatus'
 import type { DeployApprovalResource } from '../types/deployApproval'
@@ -170,6 +171,7 @@ export function DeployApprovalNotice({
             })}
           </p>
           <ApprovalRemoves approval={approval} />
+          <ApprovalComposeChange approval={approval} />
           {approval.vulnerabilities ? (
             <PromoteVulnNotice vuln={approval.vulnerabilities} />
           ) : null}

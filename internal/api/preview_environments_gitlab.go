@@ -20,7 +20,7 @@ const gitLabStatusDescriptionMax = 255
 // application is authorized, or gs.RepoURL isn't hosted on the
 // connected instance (mirrors previewGitHubTarget).
 func (rt *Router) previewGitLabTarget(ctx context.Context, appName string, gs store.GitSource) (instanceURL, accessToken, projectPath string, ok bool) {
-	if !gs.PostPRComments || rt.gitConnSecrets == nil {
+	if !gs.PostPRComments || rt.gitConnSecrets == nil || !connectionForgeAllowed(ctx, &gs) {
 		return "", "", "", false
 	}
 	conn, accessToken, err := rt.gitTokenForRepo(ctx, gitProviderGitLab, gs.RepoURL, gs.ConnectionID)

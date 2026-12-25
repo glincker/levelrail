@@ -24,6 +24,8 @@ type DeploySafetyStore interface {
 	deploy.HeldStore
 	ReplaceDeployFreezeWindows(ctx context.Context, scope string, windows []store.DeployFreezeWindow) ([]store.DeployFreezeWindow, error)
 	SetDeployAttemptReason(ctx context.Context, id, reason string) error
+	ParkHeldDeployForNode(ctx context.Context, id, heldRequest, reason string) (bool, error)
+	MoveWaitingDeploy(ctx context.Context, id, from, to, reason string, startedAt, now time.Time) (bool, error)
 	DeployQueueStore
 }
 
@@ -141,13 +143,18 @@ func (rt *Router) freezeStatus(ctx context.Context, name string) (bool, string) 
 
 // freezeCheck is freezeStatus for unattended callers, which must treat an unreadable freeze as blocking.
 func (rt *Router) freezeCheck(ctx context.Context, name string) (bool, string, error) {
+	return rt.freezeCheckAt(ctx, name, time.Now())
+}
+
+// freezeCheckAt answers for a planned time; an emergency lock counts whatever the time is.
+func (rt *Router) freezeCheckAt(ctx context.Context, name string, at time.Time) (bool, string, error) {
 	if rt.emergencyLockedNow(ctx) {
 		return true, "emergency lock", nil
 	}
 	if rt.deploySafety == nil {
 		return false, "", nil
 	}
-	st, err := deploy.CheckFreeze(ctx, rt.deploySafety, name, time.Now())
+	st, err := deploy.CheckFreeze(ctx, rt.deploySafety, name, at)
 	if err != nil {
 		return false, "", fmt.Errorf("check deploy freeze: %w", err)
 	}
@@ -247,9 +254,17 @@ func freezeOverrideNoteFrom(ctx context.Context) string {
 	return note
 }
 
-const freezeCheckFailedPrefix = "refused: the deploy freeze could not be checked,"
+const (
+	freezeCheckFailedPrefix = "refused: the deploy freeze could not be checked,"
+	serverCheckFailedPrefix = "refused: the app's server could not be checked,"
+)
 
-// holdIfFrozen parks an automatic git deploy during a freeze window. origin is required: it and the
+// holdCheckFailed reports whether holdIfFrozen refused because it could not decide, so the caller retries later.
+func holdCheckFailed(msg string) bool {
+	return strings.HasPrefix(msg, freezeCheckFailedPrefix) || strings.HasPrefix(msg, serverCheckFailedPrefix)
+}
+
+// holdIfFrozen parks an automatic git deploy during a freeze window, or while its server is offline. origin is required: it and the
 // caller's actor are stored so the release after the window knows who started the deploy.
 func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.HeldRequest, image, origin string) (bool, string) {
 	// A lock refuses the push instead of holding it, so an unlock never replays it; a saved override does not apply.
@@ -262,8 +277,11 @@ func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.Held
 			return true, msg
 		}
 	}
-	if rt.deploySafety == nil || freezeOverrideNoteFrom(ctx) != "" {
+	if rt.deploySafety == nil {
 		return false, ""
+	}
+	if freezeOverrideNoteFrom(ctx) != "" {
+		return rt.holdIfNodeOffline(ctx, name, req, image, origin)
 	}
 	status, err := deploy.CheckFreeze(ctx, rt.deploySafety, name, time.Now())
 	if err == nil && !status.Frozen {
@@ -275,7 +293,7 @@ func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.Held
 		return true, freezeCheckFailedPrefix + " the deploy was not started\n"
 	}
 	if !status.Frozen {
-		return false, ""
+		return rt.holdIfNodeOffline(ctx, name, req, image, origin)
 	}
 	req.Origin = origin
 	if actor, ok := gitDeployActorFrom(ctx); ok {
@@ -310,15 +328,51 @@ func replayContext(ctx context.Context, req deploy.HeldRequest) context.Context 
 	return withHeldBuildSettings(ctx, req.BuildSettings)
 }
 
-// ownedHandlers marks the held attempt as owned while its replay runs.
+// OwnRelease claims a held attempt before it is marked running, so a cancel always finds it. The
+// returned func lets it go.
+func (rt *Router) OwnRelease(id string) func() {
+	disown := rt.ownAttempt(id)
+	rt.cancels.Register(id)
+	return func() {
+		rt.cancels.Release(id)
+		disown()
+	}
+}
+
+// SpawnRelease runs a released deploy in its own goroutine, which a shutdown waits for.
+func (rt *Router) SpawnRelease(run func()) {
+	rt.shutdown.deploys.Add(1)
+	go func() {
+		defer rt.shutdown.deploys.Done()
+		run()
+	}()
+}
+
+// ownedHandlers owns the held attempt while its replay runs and lets a cancel stop it.
 func (rt *Router) ownedHandlers(in map[string]deploy.ReleaseHandler) map[string]deploy.ReleaseHandler {
 	for kind, h := range in {
 		in[kind] = func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
-			defer rt.ownAttempt(a.ID)()
-			return h(ctx, a, req)
+			defer rt.OwnRelease(a.ID)()
+			err := rt.runReleaseHandler(rt.cancels.Bind(ctx, a.ID), h, a, req)
+			// A replay that was canceled never committed, so canceled is the outcome whatever it returned.
+			if rt.finishCanceled(context.WithoutCancel(ctx), a.ID, deploy.ErrCanceled) {
+				return deploy.ErrCanceled
+			}
+			return err
 		}
 	}
 	return in
+}
+
+// runReleaseHandler turns a panic in a released deploy into a failed attempt.
+func (rt *Router) runReleaseHandler(ctx context.Context, h deploy.ReleaseHandler, a store.DeployAttempt, req deploy.HeldRequest) (err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			rt.logger.Error("api: released deploy panicked", slog.String("attempt_id", a.ID), slog.Any("panic", p))
+			err = fmt.Errorf("deploy panicked: %v", p)
+		}
+	}()
+	return h(ctx, a, req)
 }
 
 // replayGitDeploy re-runs a held or queued webhook deploy from its saved request. attemptID is that held or queued row.
@@ -419,6 +473,10 @@ func (rt *Router) parkFreezeReleaseIfProtected(ctx context.Context, a store.Depl
 		}
 		req.CheckoutRef, req.CommitSHA = sha, sha
 	}
+	// From here a cancel comes too late: the approval is what can still be rejected.
+	if err := rt.cancels.Commit(a.ID); err != nil {
+		return err
+	}
 	id, handled, status, msg := rt.holdResolvedProtected(ctx, env, a.ServiceName, req, a.Image, a.Source, actor, a.StartedAt)
 	switch {
 	case !handled:
@@ -441,6 +499,9 @@ func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 				if err := rt.parkFreezeReleaseIfProtected(ctx, a, req); err != nil {
 					return err
 				}
+				if err := rt.chargeWaitedDeploy(ctx, a, req); err != nil {
+					return err
+				}
 			}
 			// A compose replay applies inside the held attempt, so its outcome is the real one.
 			live := rt.connectedComposePath(ctx, a.ServiceName)
@@ -450,12 +511,17 @@ func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 			if req.ComposePath != "" || live != "" {
 				ctx = withAdoptedAttempt(ctx, a.ID)
 			}
+			// Approved means approved with these profiles; a queued or freeze released run reads the current ones.
+			if a.Status == store.DeployAttemptStatusAwaitingApproval {
+				ctx = withPinnedProfiles(ctx, req.Profiles)
+			}
 			return rt.replayGitDeploy(ctx, a.ID, a.ServiceName, req)
 		},
 		deploy.HeldKindPush: func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
 			return rt.replayGitPush(ctx, a, req)
 		},
 		// Older versions parked a queued build as held after a restart. It may have deployed already, so it is never rerun.
+		// A build that waits for its server does not come here: HeldDeployGate moves it to the queue.
 		deploy.HeldKindBuild: func(context.Context, store.DeployAttempt, deploy.HeldRequest) error {
 			return errors.New(store.DeployErrorInterrupted)
 		},
@@ -463,6 +529,9 @@ func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 			return rt.replayHeldCompose(ctx, a.ServiceName, a.ID, req)
 		},
 		deploy.HeldKindImage: func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
+			if a.Status == store.DeployAttemptStatusHeld && req.NodeWait != nil && req.RequestedBy != "" {
+				return rt.releaseWaitingImage(ctx, a, req)
+			}
 			if a.Status == store.DeployAttemptStatusHeld {
 				_, held, err := rt.protectedEnvironmentOf(ctx, a.ServiceName)
 				if err != nil {
@@ -483,6 +552,7 @@ func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 			t := rt.imageTrigger(ctx, *existing, false, "Released")
 			t.Automatic = true
 			t.Locks = rt.deployPublishLocks()
+			t.BeforeSave = func(context.Context) error { return rt.cancels.Commit(a.ID) }
 			if _, err = t.Deploy(ctx, *existing, req.Image); err != nil {
 				return err
 			}

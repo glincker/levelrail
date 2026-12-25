@@ -22,6 +22,8 @@ const jobsUsage = `Usage:
   %[1]s jobs update <app> <job> [flags] [-- <command> [args...]]
   %[1]s jobs run <app> <job> [--wait] [--poll D]
   %[1]s jobs run <app> --command "CMD" [--completions N] [--parallelism P] [--backoff-limit B] [--timeout D] [--wait]
+  %[1]s jobs run --image IMAGE --project P [flags] [-- <command> [args...]]
+  %[1]s jobs image list|get|cancel [<job-id>] --project P
   %[1]s jobs rerun <app> <job-id> <run-id> [-- <command> [args...]]
   %[1]s jobs cancel <job-id>                 cancel a running one-off job
   %[1]s jobs pause <app> <job>
@@ -96,7 +98,12 @@ func runJobs(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprintf(stdout, jobsUsage, prog)
 		return exitOK
+	case "image":
+		return runJobsImage(prog, args[1:], stdout, stderr, lookupEnv)
 	case "run":
+		if wantsImageJob(args[1:]) {
+			return runJobsRunImage(prog, args[1:], stdout, stderr, lookupEnv)
+		}
 		if wantsOneShot(args[1:]) {
 			return runJobsOneShot(prog, args[1:], stdout, stderr, lookupEnv)
 		}

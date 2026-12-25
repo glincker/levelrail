@@ -1,6 +1,10 @@
 package ingress
 
-import "strings"
+import (
+	"net/http"
+	"slices"
+	"strings"
+)
 
 // UnderLANDomain reports whether host is the LAN domain or a name below it.
 func UnderLANDomain(host, domain string) bool {
@@ -37,4 +41,26 @@ func lanSubjects(hosts []string, domain string, hasDNS bool) (subjects, perHost 
 		subjects = append(subjects, wild)
 	}
 	return subjects, perHost
+}
+
+// lanOnlyRoute refuses visitors from outside the local network on every .local host.
+// Anyone can send that host name to a public address, so the name alone protects nothing.
+// Both the peer and the visitor behind a trusted proxy have to be private.
+func lanOnlyRoute(hosts []string) (Route, bool) {
+	var local []string
+	for _, h := range hosts {
+		if UnderLANDomain(h, "local") {
+			local = append(local, strings.ToLower(h))
+		}
+	}
+	if len(local) == 0 {
+		return Route{}, false
+	}
+	// Caddy refuses a matcher that lists a host twice.
+	slices.Sort(local)
+	near := &ClientIPMatcher{Ranges: privateRanges}
+	return Route{
+		Match:  []Matcher{{Host: slices.Compact(local), Not: []Matcher{{RemoteIP: near, ClientIP: near}}}},
+		Handle: []any{NewErrorPageResponse(http.StatusForbidden, "This address works only on the local network.")},
+	}, true
 }

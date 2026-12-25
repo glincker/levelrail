@@ -13,6 +13,7 @@
     "title": "Estado del despliegue",
     "now": "Ahora mismo",
     "next": {
+      "heldNode": "Se ejecuta solo cuando vuelva el servidor. Cancélalo para descartarlo.",
       "queued": "Empieza automáticamente cuando termina el despliegue que tiene delante.",
       "held": "Libéralo desde el historial de despliegues o espera a que termine la ventana de congelación.",
       "building": "Cuando la compilación termine con éxito, el nuevo contenedor arranca y debe superar su comprobación de salud antes de recibir tráfico.",
@@ -37,6 +38,7 @@
       "buildDone": "Compilación terminada"
     },
     "headline": {
+      "heldNode": "Este despliegue espera a que vuelva {{node}}.",
       "queued": "Este despliegue está en cola detrás de otro despliegue.",
       "queuedWhy": "Este despliegue está en cola: {{reason}}.",
       "held": "Este despliegue está retenido. {{reason}}",

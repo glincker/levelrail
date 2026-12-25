@@ -9,7 +9,7 @@ Subcommands: approve, compare, delete, disable, enable, extend, groups, limits, 
 ```
 Usage:
   levelrail-cli apps previews list [app-name] [flags]                list previews for an app, or across every app
-  levelrail-cli apps previews create <app-name> --pr N --image REF [flags]   deploy a CI-built image as a preview (aliases: ls for list, rm for teardown)
+  levelrail-cli apps previews create <app-name> --pr N --image REF [flags]   deploy CI-built images as a preview (aliases: ls for list, rm for teardown)
   levelrail-cli apps previews limits [app-name] [flags]              show or change preview caps, fork policy and TTL
   levelrail-cli apps previews approve <app-name> <pr-number> --yes   deploy a held fork pull request once
   levelrail-cli apps previews teardown <app-name> <pr-number> [flags]   tear down one PR's preview right now (alias: delete)
@@ -23,7 +23,7 @@ Usage:
   levelrail-cli apps previews settings <app-name> [flags]            show or change lifecycle, resource, database and exposure policy
   levelrail-cli apps previews enable <app-name> [flags]              opt an app into preview environments
   levelrail-cli apps previews disable <app-name> [flags]             opt an app back out
-  levelrail-cli apps previews pr-status enable <app-name> [flags]    opt into a GitHub PR comment/commit status per preview deploy
+  levelrail-cli apps previews pr-status enable <app-name> [flags]    opt into one pull request comment and commit status per preview
   levelrail-cli apps previews pr-status disable <app-name> [flags]   opt back out
   levelrail-cli apps previews sweep [flags]                          tear down every stale preview now, across all apps
   levelrail-cli apps previews groups list [flags]                     list sibling previews by repository and pull request

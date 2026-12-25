@@ -26,12 +26,12 @@ func logsUsage(prog string) string {
   %[1]s logs fetch --target ID --app NAME --from TIME [--to TIME] --out FILE [--grep TEXT] [--force]   join a time range (from inclusive, to exclusive; --out - for stdout; dates are UTC)
   %[1]s logs query <app> [--level L] [--since 30m] [--deploy ID] [--text T] [--max-lines N]   capped excerpt of the newest matching lines
   %[1]s logs search <app> [--q T] [--level L] [--container ID] [--stream S] [--field k=v]... [--since 1h] [--limit N]   full text and structured field search
-  %[1]s logs find [--q T] [--level L] [--app A]... [--source app|node|hub]... [--since 1h] [--limit N]   one search across every app you can read
+  %[1]s logs find [--q T] [--level L] [--app A]... [--source app|node|hub]... [--since 1h] [--limit N] [--export csv|ndjson|text [--out FILE]]   one search across every app you can read
   %[1]s logs failure <app>                     last 200 lines of the crashlooping container or the failed deploy
   %[1]s logs access [--app A] [--status 5xx] [--path /p] [--q T] [--since 1h]   search recent HTTP requests at the edge
   %[1]s logs signatures <app> [--since 24h] [--new]   top clusters of similar error lines
   %[1]s logs saved list|create|run|delete       named searches, optionally shared or pinned to an app
-  %[1]s logs alert-from <app> --name N (--count N | --per-minute R) [filters]   alert rule from a search
+  %[1]s logs alert-from <app>[,<app>...] --name N (--count N | --per-minute R) [filters]   alert rule from a search
 
 TIME is an RFC3339 timestamp or a duration back from now such as 24h.
 Without --app, a policy or dump covers every app.

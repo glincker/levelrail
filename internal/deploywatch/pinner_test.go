@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -84,5 +85,76 @@ func TestPinner_PinsKeepsNewestAndSkipsRemote(t *testing.T) {
 	}
 	if pin, _ := db.GetRollbackPin(ctx, "web", "dep_v4"); pin != nil {
 		t.Errorf("a pin row was saved although tagging failed: %+v", pin)
+	}
+}
+
+func TestPinner_KeepsTheReleaseARebuildReplaced(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "state.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	p := &Pinner{Store: db, Images: &fakeImages{tags: map[string]string{}}, Keep: 1, Namespace: "x", LocalNodeID: "local"}
+
+	base := time.Now().Add(-time.Hour)
+	for i, step := range []struct {
+		attempt, image, imageID string
+		want                    []string
+	}{
+		{"built", "app:v1", "sha256:a", []string{"built"}},
+		{"rebuilt", "app:v1", "sha256:b", []string{"rebuilt", "built"}},
+		{"rebuilt2", "app:v1", "sha256:c", []string{"rebuilt2", "rebuilt"}},
+		{"rolledback", PinRef("x", "web", "rebuilt"), "sha256:b", []string{"rolledback", "rebuilt"}},
+		{"next", "app:v2", "sha256:d", []string{"next"}},
+	} {
+		svc := store.DesiredService{Name: "web", Image: step.image}
+		saveAttempt(t, db, step.attempt, svc, base.Add(time.Duration(i)*time.Minute))
+		if _, err := p.PinServing(ctx, svc, step.imageID); err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(2 * time.Millisecond)
+		pins, err := db.ListRollbackPins(ctx, "web")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, pin := range pins {
+			got = append(got, pin.DeployAttemptID)
+		}
+		if !slices.Equal(got, step.want) {
+			t.Fatalf("after %s: pins = %v, want %v", step.attempt, got, step.want)
+		}
+	}
+}
+
+type unreadablePins struct{ *store.DB }
+
+func (unreadablePins) ListPinnedDeploys(context.Context, string) (map[string]bool, error) {
+	return nil, errors.New("boom")
+}
+
+func TestPinner_PrunesNothingWhenPinsAreUnreadable(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "state.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	images := &fakeImages{tags: map[string]string{}}
+	p := &Pinner{Store: unreadablePins{db}, Images: images, Keep: 1, Namespace: "x", LocalNodeID: "local"}
+
+	base := time.Now().Add(-time.Hour)
+	for i, tag := range []string{"v1", "v2"} {
+		svc := store.DesiredService{Name: "web", Image: "app:" + tag}
+		saveAttempt(t, db, "dep_"+tag, svc, base.Add(time.Duration(i)*time.Minute))
+		if _, err := p.PinServing(ctx, svc, "sha256:"+tag); err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(2 * time.Millisecond)
+	}
+	pins, err := db.ListRollbackPins(ctx, "web")
+	if err != nil || len(pins) != 2 || len(images.untagged) != 0 {
+		t.Errorf("pins = %+v, untagged = %v, err = %v, want both kept", pins, images.untagged, err)
 	}
 }

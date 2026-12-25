@@ -80,7 +80,7 @@ func appsGitSourceUsage(prog string) string {
   %[1]s apps git-source webhook <name> [--rotate] [flags]               print the URL, content type and events for the provider
   %[1]s apps git-source webhook repair <name> [flags]                   list hooks, create the push webhook only if missing
   %[1]s apps git-source rotate-secret <name> [flags]                    mint a fresh webhook secret, shown once
-  %[1]s apps git-source register-webhook <name> [flags]                 register the push webhook on the provider again
+  %[1]s apps git-source register-webhook <name> [flags]                 register the push and pull request webhook on the provider again
   %[1]s apps git-source ssh-key show|generate|rotate|delete <name> [flags]  manage the SSH deploy key for a private repo
   %[1]s apps git-source disconnect <name> [flags]                       disconnect an app's repo, the running image keeps serving
   %[1]s apps git-source delete <name> [flags]                           same as disconnect

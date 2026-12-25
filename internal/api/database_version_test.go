@@ -79,3 +79,42 @@ func TestHandleSetDatabaseVersion(t *testing.T) {
 		t.Fatalf("stored version = %v (err %v), want 16.4", got, err)
 	}
 }
+
+func TestDatabaseChangesRefusedWhileAPatchUpgradeRuns(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedSuspendedDatabase(t, db, "main")
+	if err := db.UpdateDatabaseNode(t.Context(), "main", "node_1"); err != nil {
+		t.Fatal(err)
+	}
+	run := store.DBUpgradeRun{ID: "dbu_1", DatabaseName: "main", Engine: store.EnginePostgres, FromVersion: "16", ToVersion: "16.4", Kind: "patch",
+		Source: store.DBUpgradeSourceManual, State: store.DBUpgradeStateUpgrading, NodeID: "node_1", CreatedAt: "2026-10-10T00:00:00Z"}
+	if err := db.CreateDBUpgradeRun(t.Context(), run); err != nil {
+		t.Fatal(err)
+	}
+	calls := []struct{ method, path, body string }{
+		{http.MethodPost, "start", ""},
+		{http.MethodPut, "version", `{"version":"16.5"}`},
+		{http.MethodPut, "node", `{"node_id":""}`},
+	}
+	check := func(want int) {
+		t.Helper()
+		for _, c := range calls {
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, c.method, "/api/v1/databases/main/"+c.path, c.body))
+			if rec.Code != want || (want == http.StatusConflict && !strings.Contains(rec.Body.String(), databaseUpgradingMessage)) {
+				t.Errorf("%s = %d %s, want %d", c.path, rec.Code, rec.Body.String(), want)
+			}
+		}
+	}
+	check(http.StatusConflict)
+	if d, err := db.GetDesiredDatabase(t.Context(), "main"); err != nil || !d.Suspended || d.Version != "16" || d.NodeID != "node_1" {
+		t.Fatalf("database = %+v, %v, want it unchanged", d, err)
+	}
+	run.State = store.DBUpgradeStateSucceeded
+	if err := db.UpdateDBUpgradeRun(t.Context(), run); err != nil {
+		t.Fatal(err)
+	}
+	check(http.StatusOK)
+}

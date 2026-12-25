@@ -207,6 +207,17 @@ func (rt *Router) rebuildRefusal(ctx context.Context, desired store.DesiredServi
 
 // newerDeployStarting rechecks under buildStartMu, which also covers a push still fetching with no attempt row yet.
 func (rt *Router) newerDeployStarting(ctx context.Context, name string) bool {
+	return rt.deployStartingWith(ctx, name, func(status string) bool { return pendingDeployStatuses[status] })
+}
+
+// deployUnderWay skips held and unapproved deploys, which may never start. Caller holds buildStartMu.
+func (rt *Router) deployUnderWay(ctx context.Context, name string) bool {
+	return rt.deployStartingWith(ctx, name, func(status string) bool {
+		return pendingDeployStatuses[status] && status != store.DeployAttemptStatusHeld && status != store.DeployAttemptStatusAwaitingApproval
+	})
+}
+
+func (rt *Router) deployStartingWith(ctx context.Context, name string, counts func(status string) bool) bool {
 	if rt.startingDeploys[name] > 0 {
 		return true
 	}
@@ -214,8 +225,7 @@ func (rt *Router) newerDeployStarting(ctx context.Context, name string) bool {
 	if err != nil {
 		return true
 	}
-	_, pending := pendingAttempt(attempts)
-	return pending
+	return slices.ContainsFunc(attempts, func(a store.DeployAttempt) bool { return counts(a.Status) })
 }
 
 // claimLostImageRebuild stores the claim before anything is queued, so a failure or restart never yields a second rebuild.
@@ -247,7 +257,7 @@ func (rt *Router) enqueueLostImageRebuild(ctx context.Context, desired store.Des
 	}
 	if held, msg := rt.holdIfFrozen(ctx, desired.Name, hr, built.Image, lostImageRebuildOrigin(built.Source)); held {
 		// An unreadable freeze must not burn the claim, so a later pass retries.
-		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+		if holdCheckFailed(msg) {
 			rt.releaseLostImageClaim(ctx, desired.Name, desired.Image, "the deploy freeze could not be checked")
 		}
 		return "A rebuild of commit " + short + " is " + strings.TrimSpace(msg)

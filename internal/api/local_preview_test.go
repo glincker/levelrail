@@ -119,6 +119,34 @@ func TestLocalPreview_Refusals(t *testing.T) {
 	}
 }
 
+// A failed or still building preview has no service row, yet its removal deletes what runs under its name.
+func TestBranchDeployName_RefusedForNewApps(t *testing.T) {
+	e := newLocalPreviewEnv(t)
+	ctx := context.Background()
+	const taken = "web-br-try"
+	if err := e.db.SaveBranchDeploy(ctx, store.BranchDeploy{ID: "bd_1", AppName: "web", Branch: "try", Slug: "try", DeployAppID: taken, Status: store.BranchDeployFailed, CreatedAt: "2026-01-01T00:00:00Z", UpdatedAt: "2026-01-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ name, path, body string }{
+		{"app", "/api/v1/apps", `{"name":"` + taken + `","image":"nginx:1.27","port":80}`},
+		{"static site", "/api/v1/static-sites", `{"name":"` + taken + `"}`},
+		{"compose stack", "/api/v1/apps/" + taken + "/compose", "services:\n  api:\n    image: nginx:1.27\n"},
+		{"multi-service app", "/api/v1/apps/" + taken + "/deploy-spec", deploySpecSecretBody("", "api")},
+	} {
+		rec := httptest.NewRecorder()
+		e.rt.Handler().ServeHTTP(rec, authedRequest(t, e.cookie, http.MethodPost, tc.path, tc.body))
+		if rec.Code != http.StatusConflict {
+			t.Errorf("new %s = %d %s, want 409", tc.name, rec.Code, rec.Body.String())
+		}
+	}
+	if err := e.rt.claimFanoutName(ctx, "web", taken); err == nil {
+		t.Error("a pushed service took the name")
+	}
+	if err := e.rt.appNameCheck(ctx, "web-br-other"); err != nil {
+		t.Errorf("a free name was refused: %v", err)
+	}
+}
+
 // A webhook must not reach a local preview by naming its reserved branch or its slug.
 func TestLocalPreview_BranchEventsLeaveItAlone(t *testing.T) {
 	e := newLocalPreviewEnv(t)

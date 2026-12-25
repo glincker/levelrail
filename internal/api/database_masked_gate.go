@@ -11,7 +11,8 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// unfinishedMaskedCopy reports whether name is a masked copy that may still hold original values.
+// unfinishedMaskedCopy reports whether name is a masked copy that may still hold original values, or the temporary copy
+// of a branch refresh, which nobody works with directly.
 // Callers must refuse on an error.
 func (rt *Router) unfinishedMaskedCopy(ctx context.Context, name string) (bool, error) {
 	// ref: f8ed42d4ad10
@@ -26,7 +27,7 @@ func (rt *Router) unfinishedMaskedCopy(ctx context.Context, name string) (bool, 
 	if err != nil {
 		return false, fmt.Errorf("api: check masked copy %q: %w", name, err)
 	}
-	return b.UnfinishedMaskedCopy(), nil
+	return b.UnfinishedMaskedCopy() || isRefreshCopy(b), nil
 }
 
 // rotateBranchPassword drops the stored server password so a recreated branch generates a new one.

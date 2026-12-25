@@ -49,6 +49,12 @@ export type DeployAttemptSource =
   | 'upload'
   | 'pr_comment'
 
+/** The offline server a held deploy waits for, and when the wait ends. */
+export interface NodeWait {
+  node: string
+  expires_at: string
+}
+
 export interface DeployAttempt {
   /** 'held' is a finished build the app's publish lock kept off the live site. */
   publish_state?: 'held'
@@ -111,6 +117,8 @@ export interface DeployAttempt {
   chain_position?: number
   /** Why a queued or held deploy waits, e.g. "waiting for #dep_x". */
   wait_reason?: string
+  /** Set while a held deploy waits for its offline server to reconnect. */
+  waiting_for_node?: NodeWait
   /** The deploy a queued one waits for. */
   blocked_by?: string
   /** The newer queued deploy that replaced this one. */

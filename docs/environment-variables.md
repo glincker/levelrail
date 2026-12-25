@@ -103,6 +103,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_AZURE_ALLOW_PRIVATE_NETWORKS` | [`backup.azure_allow_private_networks`](/runtime-settings-security#backup) | `false` |
 | `APP_BACKUP_SFTP_ALLOW_PRIVATE_NETWORKS` | [`backup.sftp_allow_private_networks`](/runtime-settings-security#backup) | `false` |
 | `APP_BACKUP_WEBDAV_ALLOW_PRIVATE_NETWORKS` | [`backup.webdav_allow_private_networks`](/runtime-settings-security#backup) | `false` |
+| `APP_BASE_IMAGE_AUTO_REBUILD_GAP_HOURS` | [`base_images.auto_rebuild_gap_hours`](/runtime-settings-security#base_images) | `20` |
+| `APP_BASE_IMAGE_AUTO_REBUILD_HEALTH_MINUTES` | [`base_images.auto_rebuild_health_minutes`](/runtime-settings-security#base_images) | `10` |
+| `APP_BASE_IMAGE_AUTO_REBUILD_MAX_PER_HOUR` | [`base_images.auto_rebuild_max_per_hour`](/runtime-settings-security#base_images) | `2` |
 | `APP_BASE_IMAGE_CHECK_HOURS` | [`base_images.check_hours`](/runtime-settings-security#base_images) | `24` |
 | `APP_BASE_IMAGE_MAX_CHECKS_PER_PASS` | [`base_images.max_checks_per_pass`](/runtime-settings-security#base_images) | `20` |
 | `APP_BASE_IMAGE_MAX_SCANS_PER_PASS` | [`base_images.max_scans_per_pass`](/runtime-settings-security#base_images) | `2` |
@@ -465,6 +468,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_LAN_DNS_MAX_BACKOFF` | [`networking.lan_dns_max_backoff`](/runtime-settings-networking#networking) | `30m` |
 | `APP_LAN_DNS_REQUESTS_PER_MINUTE` | [`networking.lan_dns_requests_per_minute`](/runtime-settings-networking#networking) | `12` |
 | `APP_LAN_DNS_SYNC_INTERVAL` | [`networking.lan_dns_sync_interval`](/runtime-settings-networking#networking) | `1m` |
+| `APP_LAN_NAMES_CONFLICT_RETRY` | [`networking.lan_names_conflict_retry`](/runtime-settings-networking#networking) | `5m` |
+| `APP_LAN_NAMES_REFRESH_INTERVAL` | [`networking.lan_names_refresh_interval`](/runtime-settings-networking#networking) | `15s` |
 | `APP_PAGES_IMAGE_RESIZE` | [`pages.image_resize`](/runtime-settings-networking#pages) | `false` |
 | `APP_PAGES_IMAGE_RESIZE_CACHE_BYTES` | [`pages.image_resize_cache_bytes`](/runtime-settings-networking#pages) | `67108864` |
 | `APP_PAGES_IMAGE_RESIZE_MAX_PIXELS` | [`pages.image_resize_max_pixels`](/runtime-settings-networking#pages) | `40000000` |
@@ -570,6 +575,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BRANCHES_MAX_TOTAL_BYTES` | [`branches.max_total_bytes`](/runtime-settings-deploys#branches) | `53687091200` |
 | `APP_BRANCHES_MIN_TTL` | [`branches.min_ttl`](/runtime-settings-deploys#branches) | `5m` |
 | `APP_BRANCHES_PREVIEW_DEFAULT_TTL` | [`branches.preview_default_ttl`](/runtime-settings-deploys#branches) | `72h` |
+| `APP_BRANCHES_REFRESH_CHECK_INTERVAL` | [`branches.refresh_check_interval`](/runtime-settings-deploys#branches) | `30s` |
+| `APP_BRANCHES_REFRESH_LATE_WINDOW` | [`branches.refresh_late_window`](/runtime-settings-deploys#branches) | `1h` |
+| `APP_BRANCHES_REFRESH_MAX_CONCURRENT` | [`branches.refresh_max_concurrent`](/runtime-settings-deploys#branches) | `1` |
+| `APP_BRANCHES_REFRESH_MIN_INTERVAL` | [`branches.refresh_min_interval`](/runtime-settings-deploys#branches) | `1h` |
+| `APP_BRANCHES_REFRESH_RUNS_KEPT` | [`branches.refresh_runs_kept`](/runtime-settings-deploys#branches) | `20` |
 | `APP_BRANCHES_SIZE_INTERVAL` | [`branches.size_interval`](/runtime-settings-deploys#branches) | `15m` |
 | `APP_BRANCHES_SLOW_PATH_HEADROOM` | [`branches.slow_path_headroom_factor`](/runtime-settings-deploys#branches) | `1.5` |
 | `APP_BRANCHES_SLOW_PATH_MAX_BYTES` | [`branches.slow_path_max_bytes`](/runtime-settings-deploys#branches) | `21474836480` |
@@ -744,6 +754,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DEPLOY_NEXT_ASSET_GRACE_MAX_HELD` | [`deploy.next_asset_grace_max_held`](/runtime-settings-deploys#deploy) | `1` |
 | `APP_DEPLOY_NEXT_ASSET_GRACE_SECONDS` | [`deploy.next_asset_grace_seconds`](/runtime-settings-deploys#deploy) | `1800` |
 | `APP_DEPLOY_NEXT_DEPLOYMENT_ID` | [`deploy.next_deployment_id`](/runtime-settings-deploys#deploy) | `true` |
+| `APP_DEPLOY_OFFLINE_WAIT_HOURS` | [`deploy.offline_wait_hours`](/runtime-settings-deploys#deploy) | `72` |
 | `APP_DEPLOY_ORPHAN_GRACE_SECONDS` | [`deploy.orphan_grace_seconds`](/runtime-settings-deploys#deploy) | `120` |
 | `APP_DEPLOY_PHASES_SAMPLES` | [`deploy.phases_samples`](/runtime-settings-deploys#deploy) | `5` |
 | `APP_DEPLOY_PREVIEW_CACHE_MODE` | [`deploy.preview_cache_mode`](/runtime-settings-deploys#deploy) | `isolated` |
@@ -818,6 +829,15 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_IMAGE_DELIVERY_CONCURRENCY` | [`image_delivery.concurrency`](/runtime-settings-deploys#image_delivery) | `2` |
 | `APP_IMAGE_DELIVERY_MAX_GB` | [`image_delivery.max_gb`](/runtime-settings-deploys#image_delivery) | `20` |
 | `APP_IMAGE_DELIVERY_TIMEOUT` | [`image_delivery.timeout`](/runtime-settings-deploys#image_delivery) | `30m` |
+| `APP_IMAGE_JOBS_CPU_LIMIT_MILLIS` | [`image_jobs.cpu_limit_millis`](/runtime-settings-deploys#image_jobs) | `1000` |
+| `APP_IMAGE_JOBS_DEFAULT_TIMEOUT_SECONDS` | [`image_jobs.default_timeout_seconds`](/runtime-settings-deploys#image_jobs) | `600` |
+| `APP_IMAGE_JOBS_HISTORY_KEEP` | [`image_jobs.history_keep`](/runtime-settings-deploys#image_jobs) | `50` |
+| `APP_IMAGE_JOBS_MAX_CONCURRENT_PER_PROJECT` | [`image_jobs.max_concurrent_per_project`](/runtime-settings-deploys#image_jobs) | `3` |
+| `APP_IMAGE_JOBS_MAX_CPU_LIMIT_MILLIS` | [`image_jobs.max_cpu_limit_millis`](/runtime-settings-deploys#image_jobs) | `4000` |
+| `APP_IMAGE_JOBS_MAX_MEMORY_LIMIT_MB` | [`image_jobs.max_memory_limit_mb`](/runtime-settings-deploys#image_jobs) | `4096` |
+| `APP_IMAGE_JOBS_MAX_TIMEOUT_SECONDS` | [`image_jobs.max_timeout_seconds`](/runtime-settings-deploys#image_jobs) | `3600` |
+| `APP_IMAGE_JOBS_MEMORY_LIMIT_MB` | [`image_jobs.memory_limit_mb`](/runtime-settings-deploys#image_jobs) | `512` |
+| `APP_IMAGE_JOBS_PULL_TIMEOUT_SECONDS` | [`image_jobs.pull_timeout_seconds`](/runtime-settings-deploys#image_jobs) | `900` |
 | `APP_IMAGES_INTEGRITY_INTERVAL` | [`images.integrity_interval`](/runtime-settings-deploys#images) | `1h` |
 | `APP_IMAGE_KEEP_PER_APP` | [`images.keep_per_app`](/runtime-settings-deploys#images) | `3` |
 | `APP_IMAGES_MAX_PULL_MB` | [`images.max_pull_mb`](/runtime-settings-deploys#images) | `0` |
@@ -863,12 +883,14 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PIPELINE_SERVICE_MAX_PER_JOB` | [`pipelines.service_max_per_job`](/runtime-settings-deploys#pipelines) | `5` |
 | `APP_PIPELINE_SERVICE_MEMORY_MIB` | [`pipelines.service_memory_mib`](/runtime-settings-deploys#pipelines) | `1024` |
 | `APP_PIPELINE_SERVICE_PIDS_LIMIT` | [`pipelines.service_pids_limit`](/runtime-settings-deploys#pipelines) | `1024` |
+| `APP_PIPELINE_SERVICE_REAP_TIMEOUT` | [`pipelines.service_reap_timeout`](/runtime-settings-deploys#pipelines) | `30s` |
 | `APP_PIPELINE_TEST_HISTORY_FLAKY_FLIPS` | [`pipelines.test_history.flaky_flips`](/runtime-settings-deploys#pipelines) | `3` |
 | `APP_PIPELINE_TEST_HISTORY_KEEP_RUNS` | [`pipelines.test_history.keep_runs`](/runtime-settings-deploys#pipelines) | `30` |
 | `APP_PIPELINE_TEST_HISTORY_MAX_CASES` | [`pipelines.test_history.max_cases`](/runtime-settings-deploys#pipelines) | `5000` |
 | `APP_PIPELINE_TEST_HISTORY_MAX_ROWS` | [`pipelines.test_history.max_rows`](/runtime-settings-deploys#pipelines) | `100000` |
 | `APP_PIPELINE_TEST_HISTORY_MAX_SCAN_ROWS` | [`pipelines.test_history.max_scan_rows`](/runtime-settings-deploys#pipelines) | `50000` |
 | `APP_PIPELINE_TEST_HISTORY_MAX_TOTAL_ROWS` | [`pipelines.test_history.max_total_rows`](/runtime-settings-deploys#pipelines) | `500000` |
+| `APP_PIPELINE_TEST_MUTE_MAX_DAYS` | [`pipelines.test_mute.max_days`](/runtime-settings-deploys#pipelines) | `30` |
 | `APP_PIPELINE_REPORT_CHECK_FAILURES` | [`pipelines.test_reports.check_failures`](/runtime-settings-deploys#pipelines) | `5` |
 | `APP_PIPELINE_REPORT_MAX_BYTES` | [`pipelines.test_reports.max_bytes`](/runtime-settings-deploys#pipelines) | `8388608` |
 | `APP_PIPELINE_REPORT_MAX_CASES` | [`pipelines.test_reports.max_cases`](/runtime-settings-deploys#pipelines) | `20000` |
@@ -1447,6 +1469,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_LOG_SEARCH_ALL_MAX_APPS` | [`telemetry.log_search_all_max_apps`](/runtime-settings-observability#telemetry) | `200` |
 | `APP_LOG_SEARCH_ALL_MAX_ROWS` | [`telemetry.log_search_all_max_rows`](/runtime-settings-observability#telemetry) | `500` |
 | `APP_LOG_SEARCH_ALL_MAX_WINDOW` | [`telemetry.log_search_all_max_window`](/runtime-settings-observability#telemetry) | `168h` |
+| `APP_LOG_SEARCH_EXPORT_MAX_BYTES` | [`telemetry.log_search_export_max_bytes`](/runtime-settings-observability#telemetry) | `10485760` |
+| `APP_LOG_SEARCH_EXPORT_MAX_ROWS` | [`telemetry.log_search_export_max_rows`](/runtime-settings-observability#telemetry) | `10000` |
 | `APP_LOGS_RETENTION` | [`telemetry.logs_retention`](/runtime-settings-observability#telemetry) | `360h` |
 | `APP_METRICS_RETENTION` | [`telemetry.metrics_retention`](/runtime-settings-observability#telemetry) | `360h` |
 | `APP_RETENTION_BATCH_PAUSE` | [`telemetry.retention_batch_pause`](/runtime-settings-observability#telemetry) | `50ms` |
@@ -1760,6 +1784,7 @@ The control plane builds images with BuildKit. By default each build starts from
 | `APP_BUILD_NODE_HEAP_PERCENT` | `75` | Share of the build cap given to `--max-old-space-size` for Node builds. Control plane. |
 | `APP_BUILD_CPU_MILLIS` | `0` | CPU one build may use, in thousandths of a core (`1500` is 1.5 cores). `0` means no limit. A saved override wins. Control plane, Linux cgroup v2. |
 | `APP_BUILD_CGROUP_ROOT` | `/sys/fs/cgroup` | Where the control plane creates the per-build cgroups that enforce the memory and CPU limits. |
+| `APP_REGISTRY_TOKEN_KEY_FILE` | unset | Path of the P-256 private key (PEM) that signs built-in registry tokens. Without it builds cannot push to the registry. Control plane. |
 | `APP_REGISTRY_ALLOW_PRIVATE_NETWORKS` | unset (off) | Registries on private LAN ranges (RFC 1918, `fc00::/7`) work by default when you add or browse a registry credential. Set to `true` to also allow loopback registries. Link-local and cloud metadata addresses are always refused. Control plane. |
 | `APP_PLATFORM_MISMATCH` | `refuse-when-no-emulation` | What a deploy does when the image has no build for the node CPU architecture. `refuse-when-no-emulation` fails the deploy with a clear reason unless the node has qemu binfmt emulation for the image architecture (it then warns that the app runs under emulation and may be slow, and only warns if emulation cannot be checked). `warn` never refuses. `refuse` always refuses. Control plane. |
 | `APP_IMAGE_ARCH_LOOKUP_TIMEOUT` | `3s` | How long placement waits for a registry to say which CPU types an image supports. Asked only when servers have different CPU types; no answer means the image is allowed anywhere. Control plane. |
@@ -2143,6 +2168,7 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_BOOT_HEALTHY_AFTER` | ``30s`` | How long a boot must stay up before the failure count resets. Control plane. |
 | `APP_SAFE_MODE_AFTER_FAILURES` | ``3`` | Consecutive failed boots before the control plane starts in safe mode. Control plane. |
 | `APP_RESTART_SUPERVISED` | computed | Set to 1 or true when a supervisor relaunches the control plane after it exits. This overrides automatic detection. Control plane. |
+| `APP_LOCAL_RELAY_DIR` | unset | Set by `levelrail-cli dev` when it runs the server in Docker: the directory of the sockets that connect the server to the container that publishes its ports. Do not set it yourself. Control plane. |
 | `APP_LOCAL_MODE` | computed | Set to 1, true, yes or on to run the process as a local instance on one machine. Control plane. |
 
 ## Docker engine
@@ -2339,6 +2365,7 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_TUI_REFRESH` | computed | How often the terminal UI refreshes, with a minimum of 2s. CLI. |
 | `APP_TUI_LOG_BUFFER` | computed | Number of log lines the terminal UI keeps. CLI. |
 | `APP_DEV_CONTROL_PLANE_BIN` | computed | Control plane binary that levelrail dev runs. Defaults to the binary next to the CLI, then PATH. CLI. |
+| `APP_DEV_IMAGE` | computed | Server image that `levelrail-cli dev` runs in Docker on macOS and Windows when it finds no control plane binary. Defaults to the published image of the CLI's own version. CLI. |
 | `APP_DEV_DATA_DIR` | computed | Data directory for the local instance started by levelrail dev. Defaults to a per-user directory. CLI. |
 
 ## Internal and developer

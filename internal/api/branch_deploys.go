@@ -38,6 +38,7 @@ type BranchDeployStore interface {
 	GetBranchDeployBySlug(ctx context.Context, appName, slug string) (*store.BranchDeploy, error)
 	ListBranchDeploysByApp(ctx context.Context, appName string) ([]store.BranchDeploy, error)
 	ListBranchDeploys(ctx context.Context) ([]store.BranchDeploy, error)
+	BranchDeployAppExists(ctx context.Context, deployAppID string) (bool, error)
 	DeleteBranchDeploy(ctx context.Context, id string) error
 	MarkBranchDeploysRemoving(ctx context.Context, appName string) error
 	CreateBranchDeployDatabase(ctx context.Context, p store.PreviewEphemeralDatabase) (store.PreviewEphemeralDatabase, error)
@@ -211,6 +212,13 @@ func (rt *Router) beginBranchDeploy(ctx context.Context, appName, branch, slug s
 	} else if taken {
 		return nil, http.StatusConflict, fmt.Sprintf("refused: branch app name %q is already an app\n", deployApp)
 	}
+	// A static deploy has no service row, so its name is taken by the site itself.
+	if exists, serr := rt.staticSiteExists(ctx, deployApp); serr != nil {
+		rt.logger.Error("api: branch deploy: check static site name failed", slog.String("error", serr.Error()), slog.String("deploy_app", deployApp))
+		return nil, http.StatusInternalServerError, "internal error\n"
+	} else if exists {
+		return nil, http.StatusConflict, fmt.Sprintf("refused: %q is already a static site\n", deployApp)
+	}
 	if isLocalPreviewBranch(branch) {
 		// The caller picks this name, so it must not reach an app that happens to have it.
 		if _, gerr := rt.apps.GetDesiredService(ctx, deployApp); gerr == nil {
@@ -316,20 +324,31 @@ func (rt *Router) runBranchDeploy(ctx context.Context, appName string, gs store.
 		// The template names an image CI built, which has nothing to do with an uploaded folder.
 		policy.ImageTagTemplate = ""
 	}
-	vars := previewEnvVars{Branch: branch, Policy: policy}
+	vars := previewEnvVars{Branch: branch, HeadSHA: row.HeadSHA, Policy: policy, NoSecrets: isLocalPreviewBranch(branch)}
+	static := isStaticPreviewSource(gs)
+	migrateService := ""
 	var (
 		usedDomain     string
 		domainConflict bool
 		deployErr      error
 	)
 	runDeploy := func(domain string) (string, bool, error) {
+		if static {
+			return rt.deployPreviewStatic(ctx, appName, row.DeployAppID, gs, sourceDir, row.HeadSHA, domain, policy)
+		}
 		if err := rt.preGatePreviewContainer(ctx, appName, row.DeployAppID, domain, policy); err != nil {
 			return "", false, err
 		}
-		if len(gs.Services) > 0 {
+		switch {
+		case gs.ComposePath != "":
+			used, public, err := rt.deployPreviewCompose(ctx, appName, row.DeployAppID, gs, sourceDir, domain, vars)
+			migrateService = public
+			return used, false, err
+		case len(gs.Services) > 0:
 			return rt.deployPreviewMulti(ctx, appName, row.DeployAppID, gs, sourceDir, row.HeadSHA, domain, vars)
+		default:
+			return rt.deployPreviewSingle(ctx, appName, row.DeployAppID, gs, sourceDir, row.HeadSHA, domain, vars)
 		}
-		return rt.deployPreviewSingle(ctx, appName, row.DeployAppID, gs, sourceDir, row.HeadSHA, domain, vars)
 	}
 	usedDomain, domainConflict, deployErr = runDeploy(wantDomain)
 	// A concurrent deploy can win the same label: pick again once, the winner now owns it.
@@ -345,23 +364,44 @@ func (rt *Router) runBranchDeploy(ctx context.Context, appName string, gs store.
 		return http.StatusInternalServerError, "deploy failed\n"
 	}
 
-	if _, envID, envErr := rt.ensurePreviewEnvironmentTier(ctx, appName); envErr != nil {
-		rt.logger.Error("api: branch deploy: ensure environment tier failed", slog.String("error", envErr.Error()), slog.String("app_name", appName))
-	} else if tagErr := rt.tagPreviewWithEnvironment(ctx, row.DeployAppID, gs, envID); tagErr != nil {
-		rt.logger.Error("api: branch deploy: tag environment failed", slog.String("error", tagErr.Error()), slog.String("app_name", appName))
+	// A static site has no service row to tag.
+	if !static {
+		if _, envID, envErr := rt.ensurePreviewEnvironmentTier(ctx, appName); envErr != nil {
+			rt.logger.Error("api: branch deploy: ensure environment tier failed", slog.String("error", envErr.Error()), slog.String("app_name", appName))
+		} else if tagErr := rt.tagPreviewWithEnvironment(ctx, row.DeployAppID, gs, envID); tagErr != nil {
+			rt.logger.Error("api: branch deploy: tag environment failed", slog.String("error", tagErr.Error()), slog.String("app_name", appName))
+		}
 	}
 
-	notes, gateErr := rt.finishPreviewExposure(ctx, appName, row.DeployAppID, usedDomain, policy)
+	expose, undo := rt.finishPreviewExposure, func() []string { return rt.teardownPreviewApp(ctx, row.DeployAppID) }
+	if static {
+		expose = rt.finishStaticPreviewExposure
+		undo = func() []string { return rt.teardownOwnedPreviewSite(ctx, row.DeployAppID, row.DeployAppID) }
+	}
+	notes, gateErr := expose(ctx, appName, row.DeployAppID, usedDomain, policy)
 	if gateErr != nil {
 		reason := "branch deploy not published: " + gateErr.Error()
-		if left := rt.closePreviewExposure(ctx, appName, row.DeployAppID, usedDomain, func() []string { return rt.teardownPreviewApp(ctx, row.DeployAppID) }); len(left) > 0 {
+		if left := rt.closePreviewExposure(ctx, appName, row.DeployAppID, usedDomain, undo); len(left) > 0 {
 			row.Domain, reason = usedDomain, cleanupPendingReason(reason, left)
 		}
 		rt.failBranchDeploy(ctx, row, reason)
 		return http.StatusInternalServerError, "deploy gate failed\n"
 	}
-	dbNotes, dbErr := rt.applyBranchDatabases(ctx, row, gs, policy, dbPlan)
+	var (
+		dbNotes []string
+		dbErr   error
+	)
+	switch {
+	case static:
+	case gs.ComposePath != "":
+		dbNotes, dbErr = rt.migrateBranchCompose(ctx, migrateService, policy)
+	default:
+		dbNotes, dbErr = rt.applyBranchDatabases(ctx, row, gs, policy, dbPlan)
+	}
 	notes = append(notes, dbNotes...)
+	if usedDomain == "" && wantDomain != "" && !domainConflict {
+		notes = append(notes, "no URL: none of the app's services has a domain, add one to the service that serves the app")
+	}
 	if dbErr != nil {
 		rt.logger.Error("api: branch deploy: database step failed", slog.String("error", dbErr.Error()), slog.String("app_name", appName), slog.String("branch", branch))
 		row.Domain = usedDomain
@@ -381,6 +421,17 @@ func (rt *Router) runBranchDeploy(ctx context.Context, appName string, gs store.
 	}
 	rt.logger.Info("api: branch deploy ready", slog.String("app_name", appName), slog.String("branch", branch), slog.String("deploy_app", row.DeployAppID))
 	return statusCode, fmt.Sprintf("branch deployed: %s\n", row.DeployAppID)
+}
+
+// migrateBranchCompose runs the app's preview migration in the stack's public service. The stack
+// brings its own database, so the branch database setting does not apply.
+func (rt *Router) migrateBranchCompose(ctx context.Context, service string, policy store.PreviewAppSettings) ([]string, error) {
+	policy.DatabaseStrategy = store.PreviewDatabaseStrategyNone
+	note, err := rt.runPreviewMigrate(ctx, service, policy, false)
+	if err != nil || note == "" {
+		return nil, err
+	}
+	return []string{note}, nil
 }
 
 func branchDeployLockKey(appName, slug string) string { return "branch-deploy/" + appName + "/" + slug }
@@ -511,6 +562,7 @@ func (rt *Router) teardownRemovedBranchDeploys(ctx context.Context, appName stri
 func (rt *Router) teardownBranchDeployLocked(ctx context.Context, row store.BranchDeploy) (int, string) {
 	failed := rt.removePreviewDNS(ctx, store.PreviewEnvironment{AppName: row.AppName, PreviewAppID: row.DeployAppID, Domain: row.Domain})
 	failed = append(failed, rt.teardownPreviewApp(ctx, row.DeployAppID)...)
+	failed = append(failed, rt.teardownOwnedPreviewSite(ctx, row.DeployAppID, row.DeployAppID)...)
 	failed = append(failed, rt.teardownPreviewEphemeralDatabases(ctx, row.ID)...)
 	if len(failed) > 0 {
 		row.Status = store.BranchDeployFailed

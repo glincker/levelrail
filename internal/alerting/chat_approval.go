@@ -28,6 +28,9 @@ type ApprovalRequestInfo struct {
 	EnvironmentID string
 	// AlsoRemoves says in words what an approved delete removes besides the app.
 	AlsoRemoves []string
+	// ComposePath and ProfilesChange describe a held compose deploy, empty for any other.
+	ComposePath    string
+	ProfilesChange string
 }
 
 // ApprovalVerb names what an approval releases.
@@ -54,9 +57,25 @@ func ApprovalRemovesText(action string, alsoRemoves []string) string {
 	return "This also removes: " + strings.Join(alsoRemoves, ", ") + ". Its data volumes are kept."
 }
 
+// approvalComposeMax keeps a long profile list inside the Slack and Discord message limits.
+const approvalComposeMax = 600
+
+// approvalComposeText names the compose file and profiles a compose deploy would run.
+func approvalComposeText(kind NotifyKind, info ApprovalRequestInfo) string {
+	var b strings.Builder
+	for _, l := range [][2]string{{"Compose file", info.ComposePath}, {"Profiles", info.ProfilesChange}} {
+		if l[1] == "" {
+			continue
+		}
+		value := strings.ReplaceAll(strings.Join(strings.Fields(l[1]), " "), "`", "'")
+		fmt.Fprintf(&b, "\n%s: `%s`", l[0], neutralizeNotice(kind, capRunes(value, approvalComposeMax)))
+	}
+	return b.String()
+}
+
 // approvalIntroText is the one line both Slack and Discord payloads
 // lead with.
-func approvalIntroText(info ApprovalRequestInfo) string {
+func approvalIntroText(kind NotifyKind, info ApprovalRequestInfo) string {
 	verb := ApprovalVerb(info.Action)
 	switch info.Action {
 	case store.DeployApprovalActionDeleteApp:
@@ -64,7 +83,7 @@ func approvalIntroText(info ApprovalRequestInfo) string {
 	case store.DeployApprovalActionRestoreApp:
 		return fmt.Sprintf("*%s approval requested*\n%s\nRequested by %s", verb, info.ServiceName, info.RequestedBy)
 	}
-	return fmt.Sprintf("*%s approval requested*\n%s -> `%s`\nRequested by %s", verb, info.ServiceName, info.Image, info.RequestedBy)
+	return fmt.Sprintf("*%s approval requested*\n%s -> `%s`\nRequested by %s", verb, info.ServiceName, info.Image, info.RequestedBy) + approvalComposeText(kind, info)
 }
 
 // Slack webhook shape plus a Block Kit actions block. Clicks post to the app's Request URL, verified in chat_interactions.go.
@@ -107,7 +126,7 @@ const (
 )
 
 func buildSlackApprovalPayload(info ApprovalRequestInfo) slackApprovalPayload {
-	text := approvalIntroText(info)
+	text := approvalIntroText(NotifySlack, info)
 	return slackApprovalPayload{
 		Text: text,
 		Blocks: []slackApprovalBlk{
@@ -168,7 +187,7 @@ const (
 
 func buildDiscordApprovalPayload(info ApprovalRequestInfo) discordApprovalPayload {
 	return discordApprovalPayload{
-		Content: approvalIntroText(info),
+		Content: approvalIntroText(NotifyDiscord, info),
 		Components: []discordApprovalRow{{
 			Type: discordComponentTypeActionRow,
 			Components: []discordApprovalBtn{

@@ -62,6 +62,8 @@ curl -X PUT $LEVELRAIL_URL/api/v1/apps/web/build-runner \
   -d '{"node_id":"<build-node-id>","pinned":false,"labels":["arch=arm64"]}'
 ```
 
+To build one image that runs on both CPU types, see [one image for Intel, AMD and ARM servers](/build-center#one-image-for-intel-amd-and-arm-servers).
+
 ## Where a build ran
 
 The run page header shows the runner a build used and how long it waited in the queue. The same fields, `runner_name`, `runner_reason` and `queue_wait_ms`, are on each row of `GET /api/v1/builds` and `GET /api/v1/builds/{id}`. Deploys without a build, such as image-only deploys, show nothing.

@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/azuredevops"
+	"github.com/glincker/levelrail/internal/bitbucketapp"
 	"github.com/glincker/levelrail/internal/giteaapp"
 	"github.com/glincker/levelrail/internal/gitlabapp"
 	"github.com/glincker/levelrail/internal/gitprovider"
@@ -70,9 +72,9 @@ func writebackTarget(w http.ResponseWriter, r *http.Request) (writebackForge, gi
 	switch f.provider {
 	case "", forgeGitHub:
 		return writebackForge{}, repo, true
-	case gitProviderGitLab, gitProviderGitea, gitProviderForgejo:
+	case gitProviderGitLab, gitProviderGitea, gitProviderForgejo, gitProviderBitbucket, gitProviderAzureDevOps:
 	default:
-		writeError(w, http.StatusBadRequest, "provider must be github, gitlab, gitea or forgejo")
+		writeError(w, http.StatusBadRequest, "provider must be github, gitlab, gitea, forgejo, bitbucket or azure_devops")
 		return f, repo, false
 	}
 	// Only GitLab nests groups, and no segment may walk the forge's API path.
@@ -81,7 +83,7 @@ func writebackTarget(w http.ResponseWriter, r *http.Request) (writebackForge, gi
 		segments = []string{""}
 	}
 	for _, s := range append(segments, repo.Name) {
-		if s == "" || s == "." || s == ".." || (s == repo.Name && strings.Contains(s, "/")) {
+		if s == "" || s == "." || s == ".." || strings.Contains(s, "\\") || (s == repo.Name && strings.Contains(s, "/")) {
 			writeError(w, http.StatusBadRequest, "not a repository path")
 			return f, repo, false
 		}
@@ -109,15 +111,27 @@ func (rt *Router) connectForge(ctx context.Context, f writebackForge, repo gitwr
 	return cred, nil
 }
 
-// forgeProvider talks to one GitLab, Gitea or Forgejo instance through its guarded client.
+// forgeProvider talks to one connected git host through its guarded client. Bitbucket Cloud
+// has a single API address, so its instance URL never decides where a token goes.
 func (rt *Router) forgeProvider(provider, instanceURL string) gitwriteback.Provider {
 	base := strings.TrimRight(instanceURL, "/")
 	client := gitprovider.NewGuardedClient()
-	if provider == gitProviderGitLab {
+	switch provider {
+	case gitProviderGitLab:
 		if c, ok := rt.gitlabAppClient.(*gitlabapp.Client); ok {
 			client = c.HTTP
 		}
 		return &gitwriteback.GitLab{HTTP: client, API: base + "/api/v4"}
+	case gitProviderBitbucket:
+		if c, ok := rt.bitbucketAppClient.(*bitbucketapp.Client); ok {
+			return &gitwriteback.Bitbucket{HTTP: c.HTTP, API: c.APIBaseURL}
+		}
+		return &gitwriteback.Bitbucket{HTTP: client}
+	case gitProviderAzureDevOps:
+		if c, ok := rt.azureDevOpsClient.(*azuredevops.Client); ok {
+			client = c.HTTP
+		}
+		return &gitwriteback.Azure{HTTP: client, Instance: base}
 	}
 	if c, ok := rt.giteaAppClient.(*giteaapp.Client); ok {
 		client = c.HTTP

@@ -14,6 +14,10 @@ import {
 import { formatBytes } from '../../lib/format'
 import type { VolumeBackupPolicy } from '../../types/backupProtection'
 import { Summary } from '@/components/ui/summary'
+import { BackupRecipeCard } from './BackupRecipeCard'
+import { withRecipe } from './backupRecipe'
+import { VolumeExcludesField } from './VolumeExcludesField'
+import { parseExcludes } from './volumeExcludes'
 
 function toCount(value: string): number {
   const n = Number.parseInt(value, 10)
@@ -89,6 +93,7 @@ function PolicyForm({
   const [monthly, setMonthly] = useState(String(initial.retain_monthly))
   const [preHook, setPreHook] = useState(initial.pre_hook)
   const [postHook, setPostHook] = useState(initial.post_hook)
+  const [excludes, setExcludes] = useState((initial.excludes ?? []).join('\n'))
   const [pause, setPause] = useState(initial.quiesce === 'pause')
 
   function submit() {
@@ -102,6 +107,7 @@ function PolicyForm({
         pre_hook: preHook,
         post_hook: postHook,
         quiesce: pause ? 'pause' : '',
+        excludes: parseExcludes(excludes),
       },
       {
         onSuccess: () => {
@@ -121,6 +127,21 @@ function PolicyForm({
 
   return (
     <>
+      {initial.recipe ? (
+        <BackupRecipeCard
+          recipe={initial.recipe}
+          onUse={(recipe) => {
+            const next = withRecipe(
+              { excludes: parseExcludes(excludes), preHook, postHook, pause },
+              recipe,
+            )
+            setExcludes(next.excludes.join('\n'))
+            setPreHook(next.preHook)
+            setPostHook(next.postHook)
+            setPause(next.pause)
+          }}
+        />
+      ) : null}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {(
           [
@@ -155,6 +176,12 @@ function PolicyForm({
           weekly: toCount(weekly),
           monthly: toCount(monthly),
         }}
+      />
+      <VolumeExcludesField
+        app={app}
+        volume={volume}
+        value={excludes}
+        onChange={setExcludes}
       />
       {initial.hooks_hidden ? (
         <FieldHint>{t('policy.hooksHidden')}</FieldHint>

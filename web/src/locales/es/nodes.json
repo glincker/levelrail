@@ -1,4 +1,9 @@
 {
+  "waitingDeploy": {
+    "title": "Un despliegue espera al nodo {{node}}",
+    "body": "Se ejecuta solo cuando vuelva el nodo, tras repetir todas las comprobaciones, y caduca {{until}}. Un despliegue más nuevo lo reemplaza.",
+    "cancel": "Cancelar despliegue"
+  },
   "neverConnected": {
     "badge": "Nunca conectado",
     "title": "Este nodo se registró, pero su agente nunca se conectó",
@@ -814,7 +819,7 @@
   "offlineApp": {
     "title": "El nodo {{node}} está sin conexión, sin verse desde hace {{since}}",
     "titleUnknown": "El nodo {{node}} está sin conexión",
-    "body": "Los contenedores siguen ejecutándose en él, pero el ingreso por la malla está caído y esta app no se puede modificar hasta que el nodo vuelva.",
+    "body": "Los contenedores siguen ejecutándose en él, pero el ingreso por la malla está caído. Un despliegue nuevo espera a que vuelva el nodo; los demás cambios se rechazan.",
     "view": "Ver nodo"
   },
   "taints": {

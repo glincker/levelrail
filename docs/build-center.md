@@ -132,9 +132,53 @@ probe.
 
 ## Platforms
 
-Builds target the platform of the node that runs them, shown on every row.
-Multi-platform (buildx style) builds are not supported yet, so there is no
-platform selector.
+A build normally targets the CPU type of the server the app runs on, shown on
+every row.
+
+### One image for Intel, AMD and ARM servers
+
+Turn on **One image for Intel, AMD and ARM servers** in the app's build
+settings, or run:
+
+```bash
+levelrail-cli apps build-settings set <app> --platforms amd64,arm64
+```
+
+From the next build on, `linux/amd64` and `linux/arm64` are built as two parts,
+each on a build server of that CPU type. The control plane builds the part for
+its own CPU type when no build server takes it, and the other part only when it
+has emulation. Both parts go to the built-in registry, and one tag there covers
+both. Moving the app to a server of the other CPU type then needs no rebuild:
+the control plane sends that server the part that fits it.
+
+What it needs:
+
+- The built-in registry, turned on under **Settings, Registry**.
+- `build.transfer_mode` set to `registry`, so builds push to it.
+- `APP_REGISTRY_TOKEN_KEY_FILE` on the control plane, the path of a P-256
+  private key in PEM form (`openssl ecparam -name prime256v1 -genkey -noout`).
+  It signs the short push tokens. Restart after setting it.
+- A public dashboard address, which the registry uses to check those tokens.
+
+While one of these is missing, the setting cannot be turned on and the page,
+the CLI and the API (`platforms_blocked`) say which one. If the registry goes
+away later, the build fails with the reason. It never falls back to an image
+for one CPU type.
+
+Good to know:
+
+- Both parts must build, or the deploy fails and the running version stays.
+- Personal builders, runners started on demand and nodes with an agent too old
+  to push are skipped for these builds.
+- A pinned build runner builds only the part for its own CPU type.
+- `runtime.platform` in the app spec wins: the image is then built for that CPU
+  type only, and the build log says so.
+- Builds with secret mounts work only for parts built on the control plane.
+- The registry also keeps a tag per part, such as `<commit>-linux-arm64`.
+  Delete the main tag, not these, or the image loses that CPU type.
+- An SBOM and provenance are not collected for these builds. When build
+  attestation is on and the app's scan gate blocks, the deploy is refused,
+  because the image cannot be scanned.
 
 ## CLI
 

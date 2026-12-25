@@ -12,6 +12,7 @@ func TestRedactSecretPath(t *testing.T) {
 		"/api/v1/hooks/pipeline/p1/s3cret":      "/api/v1/hooks/pipeline/p1/redacted",
 		"/api/v1/hooks/image-update/web/s3cret": "/api/v1/hooks/image-update/web/redacted",
 		"/api/v1/hooks/pages/docs/s3cret":       "/api/v1/hooks/pages/docs/redacted",
+		"/api/v1/hooks/internal-ca/s3cret/a":    "/api/v1/hooks/internal-ca/redacted",
 		"/api/v1/hooks/stacks/web/sync":         "/api/v1/hooks/stacks/web/sync",
 		"/api/v1/hooks/wake":                    "/api/v1/hooks/wake",
 		"/api/v1/apps/web":                      "/api/v1/apps/web",

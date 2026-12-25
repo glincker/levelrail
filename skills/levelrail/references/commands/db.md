@@ -17,7 +17,7 @@ Usage:
   levelrail-cli databases tunnel <name> [--port N] [--bind ADDR] [flags]  open a local port to a managed database through the control plane
   levelrail-cli databases adopt --container C [--node N] [flags]  adopt a running database container without touching it (--list to browse)
   levelrail-cli databases integrations list <database> [flags]  integration catalog with per card status
-  levelrail-cli databases branch create|ls|show|reset|promote|protect|rm ...  copy a database into a branch, or from a backup or point in time
+  levelrail-cli databases branch create|ls|show|reset|refresh|promote|protect|rm ...  copy a database into a branch, or from a backup or point in time
   levelrail-cli databases masking show|set <database> [flags]  column masking rules for anonymized branches and previews
   levelrail-cli databases export <name> [--out FILE|-] [--fresh | --latest] [--wait DURATION] [flags]  write a dump of a database to a file or stdout
   levelrail-cli databases import <name> --in FILE|- [--force] [--yes] [flags]  restore a dump into a database
@@ -109,7 +109,7 @@ Run "levelrail-cli databases access <subcommand> -h" for a subcommand's own flag
 
 ## levelrail-cli db branch
 
-Subcommands: create, diff, pr, pr-close
+Subcommands: create, diff, pr, pr-close, refresh
 
 ```
 Usage:
@@ -121,6 +121,7 @@ Usage:
   levelrail-cli databases branch show <database> <branch>
   levelrail-cli databases branch diff <database> <branch> [--against NAME] [--sql]
   levelrail-cli databases branch reset <database> <branch>
+  levelrail-cli databases branch refresh show|set|run|pause|remove <database> <branch> [flags]
   levelrail-cli databases branch promote <database> <branch>
   levelrail-cli databases branch protect <database> <branch> [--off]
   levelrail-cli databases branch rm <database> <branch> --confirm <branch>
@@ -145,6 +146,24 @@ Flags:
   --mode string         data (default), schema or anonymized (postgres, needs masking rules)
   --ttl string          auto delete after 1h, 1d, 7d, 30d or never (default: the platform setting)
   --protected           block delete, reset and expiry until unprotected
+```
+
+## levelrail-cli db branch refresh
+
+Subcommands: pause, remove, run, set, show
+
+```
+Usage:
+  levelrail-cli databases branch refresh show <database> <branch> [flags]
+  levelrail-cli databases branch refresh set <database> <branch> --cron "0 3 * * 1" [--timezone Z] --confirm <branch> [flags]
+  levelrail-cli databases branch refresh run <database> <branch> --confirm <branch> [flags]
+  levelrail-cli databases branch refresh pause|remove <database> <branch> [flags]
+
+A refresh replaces the data of a Postgres branch with a new copy of its parent, masked with the
+newest rules when the branch is anonymized. The branch keeps its name, address and credentials, and
+keeps its old data when a refresh fails. A protected or production branch is never refreshed.
+The schedule of an anonymized branch pauses when the parent gets a new column without a masking
+rule. Add rules for the sensitive ones, then set the schedule again.
 ```
 
 ## levelrail-cli db catalog

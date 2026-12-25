@@ -3,6 +3,7 @@ package dbupgrade
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sort"
 	"sync"
 
@@ -166,23 +167,26 @@ type fakeRuntime struct {
 	name  string
 	calls []string
 
-	busy             string
-	fail             map[string]bool
-	backupStatus     string
-	verifyStatus     string
-	unhealthy        map[string]bool
-	writesNewFormat  bool
-	newFormat        bool
-	suspended        bool
-	removedVolumes   []string
-	crashAt          string
-	cancel           context.CancelFunc
+	busy            string
+	fail            map[string]bool
+	backupStatus    string
+	verifyStatus    string
+	unhealthy       map[string]bool
+	writesNewFormat bool
+	newFormat       bool
+	suspended       bool
+	removedVolumes  []string
+	crashAt         string
+	cancel          context.CancelFunc
+	// lost cuts a call off that many times; offline is how often Reachable then fails, -1 forever.
+	lost             map[string]int
+	offline          int
 	backups, verifys map[string]string
 }
 
 func newFakeRuntime(s *fakeStore, name string) *fakeRuntime {
 	return &fakeRuntime{
-		store: s, name: name, fail: map[string]bool{}, unhealthy: map[string]bool{},
+		store: s, name: name, fail: map[string]bool{}, lost: map[string]int{}, unhealthy: map[string]bool{},
 		backupStatus: store.BackupStatusSucceeded, verifyStatus: store.BackupVerificationStatusPassed,
 		backups: map[string]string{}, verifys: map[string]string{},
 	}
@@ -197,10 +201,17 @@ func (f *fakeRuntime) hit(ctx context.Context, name string) error {
 		f.crashAt = ""
 	}
 	fail := f.fail[name]
+	lost := f.lost[name] > 0
+	if lost {
+		f.lost[name]--
+	}
 	f.mu.Unlock()
 	if crash && f.cancel != nil {
 		f.cancel()
 		return ctx.Err()
+	}
+	if lost {
+		return fmt.Errorf("%w: session closed", ErrServerLost)
 	}
 	if fail {
 		return errInjected
@@ -218,6 +229,18 @@ func (f *fakeRuntime) called(name string) int {
 		}
 	}
 	return n
+}
+
+func (f *fakeRuntime) Reachable(context.Context, string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.offline == 0 {
+		return nil
+	}
+	if f.offline > 0 {
+		f.offline--
+	}
+	return ErrServerLost
 }
 
 func (f *fakeRuntime) Busy(ctx context.Context, _ string) (string, error) {
@@ -264,7 +287,7 @@ func (f *fakeRuntime) VerifyStatus(_ context.Context, _, vid string) (string, er
 	return f.verifys[vid], nil
 }
 
-func (f *fakeRuntime) CheckImage(ctx context.Context, _, _ string) error {
+func (f *fakeRuntime) CheckImage(ctx context.Context, _, _, _ string) error {
 	return f.hit(ctx, "CheckImage")
 }
 
@@ -344,11 +367,14 @@ func (f *fakeRuntime) RestoreBackup(ctx context.Context, _, _ string, _ store.De
 	return f.hit(ctx, "RestoreBackup")
 }
 
-func (f *fakeRuntime) RemoveVolume(ctx context.Context, v string) error {
+func (f *fakeRuntime) RemoveVolume(ctx context.Context, _, v string) error {
+	if err := f.hit(ctx, "RemoveVolume"); err != nil {
+		return err
+	}
 	f.mu.Lock()
+	defer f.mu.Unlock()
 	f.removedVolumes = append(f.removedVolumes, v)
-	f.mu.Unlock()
-	return f.hit(ctx, "RemoveVolume")
+	return nil
 }
 
 type fakeNotifier struct {

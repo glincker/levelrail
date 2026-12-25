@@ -274,9 +274,9 @@ func (m *Manager) address(ctx context.Context, s Settings) string {
 	return m.d.Address(ctx)
 }
 
-// takesOver reports a name that devices look up on their own, as a proxy or a tunnel.
+// TakesOver reports a name that devices look up on their own, as a proxy or a tunnel.
 // Whoever holds it can redirect the traffic of the network, so it always needs a person.
-func takesOver(name string) bool {
+func TakesOver(name string) bool {
 	label, _, _ := strings.Cut(name, ".")
 	return label == "wpad" || label == "isatap"
 }
@@ -294,7 +294,7 @@ func (m *Manager) wanted(ctx context.Context, s Settings, addr string) (want []w
 	}
 	for i := range hosts {
 		hosts[i].Name = dnsrecords.NormalizeName(hosts[i].Name)
-		hosts[i].Auto = hosts[i].Auto && !takesOver(hosts[i].Name)
+		hosts[i].Auto = hosts[i].Auto && !TakesOver(hosts[i].Name)
 	}
 	slices.SortStableFunc(hosts, func(a, b Host) int { return strings.Compare(a.Name, b.Name) })
 	skipped = []string{}

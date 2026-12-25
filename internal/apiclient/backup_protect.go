@@ -14,6 +14,15 @@ type BackupProtectRequest struct {
 	Retain     int           `json:"retain,omitempty"`
 	RetainDays int           `json:"retain_days,omitempty"`
 	Only       []ProtectItem `json:"only,omitempty"`
+	// Recipes are the reviewed backup recipes to apply with the schedules.
+	Recipes []BackupProtectRecipe `json:"recipes,omitempty"`
+}
+
+// BackupProtectRecipe names one reviewed recipe by the fingerprint the plan showed.
+type BackupProtectRecipe struct {
+	AppName     string `json:"app_name"`
+	Name        string `json:"name"`
+	Fingerprint string `json:"fingerprint"`
 }
 
 // BackupProtectItem mirrors internal/api's backupProtectItem.
@@ -27,6 +36,11 @@ type BackupProtectItem struct {
 	BackupID   string `json:"backup_id,omitempty"`
 	DrillID    string `json:"drill_id,omitempty"`
 	ApprovalID string `json:"approval_id,omitempty"`
+	// Recipe is the backup recipe offered with a new volume schedule.
+	Recipe           *BackupRecipe `json:"recipe,omitempty"`
+	RecipeStatus     string        `json:"recipe_status,omitempty"`
+	RecipeReason     string        `json:"recipe_reason,omitempty"`
+	RecipeApprovalID string        `json:"recipe_approval_id,omitempty"`
 }
 
 // BackupProtectGap mirrors internal/api's backupProtectGap.

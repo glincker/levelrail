@@ -135,7 +135,7 @@ func (rt *Router) restartService(ctx context.Context, name string) error {
 	// Own attempt row, like a rollback: the rollout outcome lands on it
 	// instead of the deploy being restarted.
 	if svc, err := rt.apps.GetDesiredService(ctx, name); err == nil {
-		if rt.offlineNodeFor(ctx, *svc) != nil {
+		if rt.offlineOrUnknown(ctx, *svc) {
 			rt.recordPendingAttempt(ctx, *svc, svc.Image, store.DeployAttemptSourceRestart)
 		} else {
 			rt.recordInstantDeployAttempt(ctx, *svc, svc.Image, store.DeployAttemptSourceRestart)
@@ -175,7 +175,7 @@ func (rt *Router) handleStopApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A stop on a reachable node needs no row; a queued one does, so history matches intent.
-	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && rt.offlineNodeFor(r.Context(), *svc) != nil {
+	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && rt.offlineOrUnknown(r.Context(), *svc) {
 		rt.recordPendingAttempt(r.Context(), *svc, svc.Image, store.DeployAttemptSourceStop)
 	}
 
@@ -235,7 +235,7 @@ func (rt *Router) handleStartApp(w http.ResponseWriter, r *http.Request) {
 
 	// Own attempt, so a waiter follows this start and not the last serving deploy.
 	if svc, err := rt.apps.GetDesiredService(r.Context(), name); wasStopped && err == nil {
-		if rt.offlineNodeFor(r.Context(), *svc) != nil {
+		if rt.offlineOrUnknown(r.Context(), *svc) {
 			rt.recordPendingAttempt(r.Context(), *svc, svc.Image, store.DeployAttemptSourceStart)
 		} else {
 			rt.recordInstantDeployAttempt(r.Context(), *svc, svc.Image, store.DeployAttemptSourceStart)

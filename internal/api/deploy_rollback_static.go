@@ -37,10 +37,21 @@ func isStaticAttempt(a store.DeployAttempt) bool {
 	return a.DigestReason == store.DigestReasonStaticTree
 }
 
-// rollbackStatic re-points the app's static site at the tree target
-// published, after checking the tree still hashes to the recorded digest. It
-// records a new succeeded attempt so history shows the rollback.
+// staticRepoint says why a site is pointed at files that were built earlier.
+type staticRepoint struct {
+	reason, message, cdnTrigger string
+}
+
+// rollbackStatic re-points the app's static site at the tree target published.
 func (rt *Router) rollbackStatic(ctx context.Context, target store.DeployAttempt) (status int, msg, cdnWarning string) {
+	return rt.repointStatic(ctx, target, staticRepoint{
+		reason: "RollbackTo: " + target.ID, message: "Rolled back the published files to deploy " + target.ID, cdnTrigger: cdn.TriggerRollback,
+	})
+}
+
+// repointStatic points the site at the tree of target, after checking that it still hashes to the
+// recorded digest. It records a new succeeded attempt so history shows what went live.
+func (rt *Router) repointStatic(ctx context.Context, target store.DeployAttempt, why staticRepoint) (status int, msg, cdnWarning string) {
 	st, ok := rt.deployAttempts.(staticRollbackStore)
 	if !ok || rt.staticRootDir == "" {
 		return http.StatusNotImplemented, "static site rollback is not configured on this control plane", ""
@@ -75,23 +86,23 @@ func (rt *Router) rollbackStatic(ctx context.Context, target store.DeployAttempt
 		rt.logger.Error("api: static rollback: save site failed", slog.String("error", err.Error()), slog.String("name", target.ServiceName))
 		return http.StatusInternalServerError, "internal error", ""
 	}
-	if err := rt.recordStaticRollback(ctx, st, target, stats); err != nil {
+	if err := rt.recordStaticRepoint(ctx, st, target, stats, why); err != nil {
 		rt.logger.Warn("api: static rollback: record attempt failed", slog.String("error", err.Error()), slog.String("name", target.ServiceName))
 	}
 	rt.nudgeReconciler()
-	return 0, "", rt.purgeWarningFor(ctx, target.ServiceName, cdn.TriggerRollback)
+	return 0, "", rt.purgeWarningFor(ctx, target.ServiceName, why.cdnTrigger)
 }
 
-func (rt *Router) recordStaticRollback(ctx context.Context, st staticRollbackStore, target store.DeployAttempt, stats deploy.StaticTreeStats) error {
+func (rt *Router) recordStaticRepoint(ctx context.Context, st staticRollbackStore, target store.DeployAttempt, stats deploy.StaticTreeStats, why staticRepoint) error {
 	id, err := store.NewDeployAttemptID()
 	if err != nil {
 		return fmt.Errorf("mint attempt id: %w", err)
 	}
 	now := time.Now()
 	if err := rt.deployAttempts.SaveDeployAttempt(ctx, store.DeployAttempt{
-		ID: id, ServiceName: target.ServiceName, Image: target.Image, CommitSHA: target.CommitSHA,
+		ID: id, ServiceName: target.ServiceName, Image: target.Image, CommitSHA: target.CommitSHA, Branch: target.Branch,
 		Source: store.DeployAttemptSourceManual, Status: store.DeployAttemptStatusRunning, StartedAt: now,
-		Snapshot: target.Snapshot, Reason: "RollbackTo: " + target.ID,
+		Snapshot: target.Snapshot, Reason: why.reason,
 	}); err != nil {
 		return fmt.Errorf("save attempt: %w", err)
 	}
@@ -99,7 +110,7 @@ func (rt *Router) recordStaticRollback(ctx context.Context, st staticRollbackSto
 		return fmt.Errorf("record digest: %w", err)
 	}
 	for _, e := range []store.DeployGateEvent{
-		{Phase: deploysafety.PhaseCutover, Status: deploysafety.StatusPassed, Reason: "StaticSitePublished", Message: "Rolled back the published files to deploy " + target.ID},
+		{Phase: deploysafety.PhaseCutover, Status: deploysafety.StatusPassed, Reason: "StaticSitePublished", Message: why.message},
 		{Phase: deploysafety.PhaseWatch, Status: deploysafety.StatusPassed, Reason: "StaticSiteNoContainer", Message: "Static site: no container to watch"},
 	} {
 		e.DeployAttemptID, e.ServiceName, e.At = id, target.ServiceName, now

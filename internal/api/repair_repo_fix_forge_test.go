@@ -88,7 +88,7 @@ func TestRepoFixOnGitLab(t *testing.T) {
 		return out
 	}
 
-	source("https://bitbucket.org/acme/web.git", "")
+	source("https://git.example.net/acme/web.git", "")
 	if got := preview(); got.Reason != repoFixUnsupported {
 		t.Fatalf("unsupported host: %+v", got)
 	}
@@ -136,7 +136,11 @@ func TestForgeRepoFromURL(t *testing.T) {
 		{"dot segment", gitProviderGitLab, "https://git.test", "https://git.test/a/%2e%2e/web", ""},
 		{"no owner", gitProviderForgejo, "https://git.test", "https://git.test/web", ""},
 		{"cleartext instance", gitProviderGitea, "http://git.test:3000", "https://git.test:3000/a/web", ""},
-		{"no write back", gitProviderBitbucket, "https://bitbucket.org", "https://bitbucket.org/a/web", ""},
+		{"bitbucket cloud", gitProviderBitbucket, "https://bitbucket.org", "https://bitbucket.org/a/web.git", "a web"},
+		{"azure project", gitProviderAzureDevOps, "https://dev.azure.com/acme", "https://dev.azure.com/acme/My%20Shop/_git/app", "My Shop app"},
+		{"azure other organization", gitProviderAzureDevOps, "https://dev.azure.com/acme", "https://dev.azure.com/other/Shop/_git/app", ""},
+		{"azure dot segment", gitProviderAzureDevOps, "https://dev.azure.com/acme", "https://dev.azure.com/acme/%2e%2e/_git/app", ""},
+		{"no write back", gitProviderBitbucketServer, "https://git.test", "https://git.test/a/web", ""},
 	} {
 		repo, ok := forgeRepoFromURL(tc.repo, store.GitConnection{Provider: tc.provider, InstanceURL: tc.instance})
 		if got := strings.TrimSpace(repo.Owner + " " + repo.Name); got != tc.want || ok != (tc.want != "") {

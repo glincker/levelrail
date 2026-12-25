@@ -56,7 +56,11 @@
     "docs": "Anleitung lesen",
     "deployKey": "Ein Deploy Key mit Schreibzugriff funktioniert auch anstelle der App.",
     "connectionTitle": "Das verbundene Konto darf nicht schreiben",
-    "connections": "Git-Verbindungen öffnen"
+    "connections": "Git-Verbindungen öffnen",
+    "scopes": {
+      "bitbucket": "Das Token braucht Schreibzugriff auf Repositories und Pull Requests.",
+      "azureDevops": "Das Token braucht den Scope Code (read and write)."
+    }
   },
   "refused": {
     "title": "Commit abgelehnt",

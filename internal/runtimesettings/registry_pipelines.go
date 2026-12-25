@@ -43,6 +43,9 @@ const KeyPipelineMaxChainDepth = "pipelines.max_chain_depth"
 // KeyPipelineServiceHealthTimeout is the longest wait for one job service to become healthy.
 const KeyPipelineServiceHealthTimeout = "pipelines.service_health_timeout"
 
+// KeyPipelineServiceReapTimeout bounds one server's leftover service sweep.
+const KeyPipelineServiceReapTimeout = "pipelines.service_reap_timeout"
+
 // Caps on a job's service containers.
 const (
 	KeyPipelineServiceMaxPerJob = "pipelines.service_max_per_job"
@@ -124,6 +127,11 @@ func init() {
 		Key: KeyPipelineServiceHealthTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: "2m0s", Env: "APP_PIPELINE_SERVICE_HEALTH_TIMEOUT", Apply: ApplyLive,
 		CheckValue: durationRangeCheck(time.Second, 30*time.Minute),
 		Title:      "Pipeline services: longest health wait", Description: "How long a job waits for one service container to become healthy, from 1s to 30m. A shorter health.timeout in the pipeline file wins. A change applies to the next job.",
+	})
+	Register(Definition{
+		Key: KeyPipelineServiceReapTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: "30s", Env: "APP_PIPELINE_SERVICE_REAP_TIMEOUT", Apply: ApplyLive,
+		CheckValue: durationRangeCheck(time.Second, 10*time.Minute),
+		Title:      "Pipeline services: cleanup time per server", Description: "The longest one server may take to remove leftover service containers, from 1s to 10m. A change applies to the next cleanup.",
 	})
 	Register(Definition{
 		Key: KeyPipelineStreamPoll, Category: CategoryObservability, Kind: KindDuration, Default: PipelineStreamPollDefault.String(), Env: "APP_PIPELINE_STREAM_POLL", Apply: ApplyLive,

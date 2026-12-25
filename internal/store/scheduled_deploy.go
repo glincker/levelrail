@@ -17,6 +17,8 @@ import (
 const (
 	ScheduledDeployKindImage = "image"
 	ScheduledDeployKindGit   = "git"
+	// ScheduledDeployKindPromote moves SourceApp's pinned image onto ServiceName.
+	ScheduledDeployKindPromote = "promote"
 
 	ScheduledDeployPending         = "pending"
 	ScheduledDeployRunning         = "running"
@@ -54,6 +56,15 @@ type ScheduledDeploy struct {
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
 	FinishedAt    *time.Time
+
+	// Promotion fields, empty for the other kinds. PromoteEnv is the env diff the
+	// requester saw, cleared once the row is terminal and never sent to clients.
+	SourceApp     string
+	EnvironmentID string
+	ReleaseID     string
+	IncludeEnv    bool
+	PromoteEnv    string
+	BatchID       string
 }
 
 // NewScheduledDeployID mints an opaque scheduled deploy id.
@@ -66,14 +77,16 @@ func NewScheduledDeployID() (string, error) {
 }
 
 const scheduledDeployColumns = `id, service_name, kind, image, ref, run_at, status, reason, approval_id,
-	created_by_type, created_by, created_by_name, created_at, updated_at, finished_at`
+	created_by_type, created_by, created_by_name, created_at, updated_at, finished_at,
+	source_app, environment_id, release_id, include_env, promote_env, batch_id`
 
 func scanScheduledDeploy(scan func(dest ...any) error) (*ScheduledDeploy, error) {
 	var d ScheduledDeploy
 	var runAt, created, updated string
 	var finished sql.NullString
 	if err := scan(&d.ID, &d.ServiceName, &d.Kind, &d.Image, &d.Ref, &runAt, &d.Status, &d.Reason, &d.ApprovalID,
-		&d.CreatedByType, &d.CreatedBy, &d.CreatedByName, &created, &updated, &finished); err != nil {
+		&d.CreatedByType, &d.CreatedBy, &d.CreatedByName, &created, &updated, &finished,
+		&d.SourceApp, &d.EnvironmentID, &d.ReleaseID, &d.IncludeEnv, &d.PromoteEnv, &d.BatchID); err != nil {
 		return nil, err
 	}
 	var err error
@@ -108,9 +121,10 @@ func (db *DB) CreateScheduledDeploy(ctx context.Context, d ScheduledDeploy) (Sch
 	d.Status, d.CreatedAt, d.UpdatedAt = ScheduledDeployPending, now, now
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO scheduled_deploys (`+scheduledDeployColumns+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)
 	`, d.ID, d.ServiceName, d.Kind, d.Image, d.Ref, tsString(d.RunAt), d.Status, d.Reason, d.ApprovalID,
-		d.CreatedByType, d.CreatedBy, d.CreatedByName, tsString(now), tsString(now))
+		d.CreatedByType, d.CreatedBy, d.CreatedByName, tsString(now), tsString(now),
+		d.SourceApp, d.EnvironmentID, d.ReleaseID, d.IncludeEnv, d.PromoteEnv, d.BatchID)
 	if err != nil {
 		return ScheduledDeploy{}, fmt.Errorf("store: create scheduled deploy for %q: %w", d.ServiceName, err)
 	}
@@ -214,9 +228,10 @@ func (db *DB) transitionScheduledDeploy(ctx context.Context, id, from, to, reaso
 		UPDATE scheduled_deploys
 		SET status = ?, reason = CASE WHEN ? = '' THEN reason ELSE ? END,
 		    approval_id = CASE WHEN ? = '' THEN approval_id ELSE ? END,
-		    updated_at = ?, finished_at = COALESCE(?, finished_at)
+		    updated_at = ?, finished_at = COALESCE(?, finished_at),
+		    promote_env = CASE WHEN ? THEN '' ELSE promote_env END
 		WHERE id = ? AND status = ?
-	`, to, reason, reason, approvalID, approvalID, tsString(at), finished, id, from)
+	`, to, reason, reason, approvalID, approvalID, tsString(at), finished, finish, id, from)
 	if err != nil {
 		return fmt.Errorf("store: move scheduled deploy %q to %s: %w", id, to, err)
 	}

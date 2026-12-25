@@ -43,7 +43,7 @@ func newVolumeBackupOptions(db *store.DB, local docker.Runtime, registry *agent.
 	}
 	opts := &backup.VolumeBackupOptions{Sealer: sealer, Policies: db, Logger: logger}
 	opts.OptionsFromEnv(os.LookupEnv)
-	quiescer := &backup.ContainerQuiescer{Logger: logger, Resolve: func(ctx context.Context, serviceName string) (docker.Runtime, string, error) {
+	quiescer := &backup.ContainerQuiescer{Logger: logger, Owed: db, Resolve: func(ctx context.Context, serviceName string) (docker.Runtime, string, error) {
 		svc, err := db.GetDesiredService(ctx, serviceName)
 		if err != nil {
 			return nil, "", fmt.Errorf("load app %q: %w", serviceName, err)
@@ -100,6 +100,14 @@ func backupCreds(db *store.DB, mgr *secrets.Manager) backup.SecretsResolver {
 	return &objectstore.StorageCreds{Store: db, Secrets: mgr}
 }
 
+// runCancels is the one registry backups, restores and drills share, so the API can cancel any of them.
+func runCancels(runner *backup.Runner) *backup.RunCancels {
+	if runner == nil {
+		return nil
+	}
+	return runner.Cancels
+}
+
 // newBackupProtection builds the health, drill and restore-to service shared
 // by the API and the drill scheduler.
 func newBackupProtection(db *store.DB, creds backup.SecretsResolver, client *docker.Client, storage backup.Routed, runner *backup.Runner, logger *slog.Logger) *backup.Protection {
@@ -128,6 +136,7 @@ func newBackupProtection(db *store.DB, creds backup.SecretsResolver, client *doc
 		ImageFor: database.ImageRef,
 		Logger:   logger,
 	}
+	drills.Cancels = runCancels(runner)
 	drills.ScratchMemoryBytes, drills.ScratchNanoCPUs = backup.DrillLimitsFromEnv(os.LookupEnv)
 	drills.PidsLimit = backup.DrillPidsFromEnv(os.LookupEnv)
 	drillSettings := runtimesettings.New(db, nil)

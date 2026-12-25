@@ -32,6 +32,12 @@
     "error": "Could not approve preview."
   },
   "lifecycle": {
+    "workers": {
+      "label": "Run workers in previews",
+      "hint": "Starts one of each worker process in a pull request preview once its own database is attached. Single service apps only, never for forks.",
+      "needsDatabase": "Needs the fresh database strategy. A seeded copy can hold pending production jobs, so workers never run on it.",
+      "warning": "Shared queues are not isolated. Workers use the preview's variables, so a queue, mail or payment service that production also uses is reached from the preview."
+    },
     "title": "Lifecycle, resources and exposure",
     "description": "How many previews an app keeps, how big they are, what data they can reach, and who can see them.",
     "unavailable": "Preview settings are not available on this control plane.",
@@ -93,6 +99,7 @@
   "prCommands": {
     "title": "Pull request commands",
     "description": "Let people with write access to the repository run /levelrail redeploy, rollback, status and preview redeploy from a pull request comment. Freezes, approvals and deploy policy still apply. Add the Issue comments event to the repository webhook.",
+    "bitbucketHint": "Bitbucket: add the \"Pull request: Comment created\" trigger to the webhook if it was created earlier. The connected account needs admin permission on the repository.",
     "enabledLabel": "Pull request comment commands enabled",
     "forksTitle": "Allow commands on pull requests from forks",
     "forksDescription": "Off unless you enable it. A fork pull request can come from anyone.",
@@ -149,7 +156,7 @@
     "saved": "Preview settings saved.",
     "error": "Could not update preview settings."
   },
-  "pushOnlyProvider": "This repository comes from Azure DevOps, which deploys on push only. Pull request previews are not available.",
+  "azureHint": "Azure DevOps sends pull requests through service hooks. If this app was connected before pull request previews were supported, register its webhook again. The token also needs the \"PR threads (Read & write)\" scope to post the link.",
   "previewMode": {
     "groupLabel": "Deploy preview mode",
     "default": "{{label}} (default)",

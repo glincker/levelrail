@@ -143,6 +143,8 @@ A run moves through these phases, and `databases upgrades <name>` shows the stat
 
 A failed run reverts in this order, skipping steps that do not apply: the old image on the same data (not for MySQL and MariaDB, where the catalog does not allow it), then the volume snapshot, then the logical backup. If every step fails, the run says where the pre-upgrade data is kept so you can restore it by hand.
 
+A database on another connected server upgrades the same way. If that server disconnects during a run, [the run waits for it](/database-upgrades#databases-on-other-servers) and then continues or reverts.
+
 The timing knobs (`APP_DB_UPGRADE_INTERVAL`, `APP_DB_UPGRADE_HEALTH_TIMEOUT`, `APP_DB_EOL_WARN`) are listed in [Database upgrades](/database-upgrades#environment).
 
 ### Major upgrades (Postgres, MySQL, MariaDB)

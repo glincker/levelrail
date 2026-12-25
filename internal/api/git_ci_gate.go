@@ -697,9 +697,9 @@ func (rt *Router) tagPinner(name string, gs store.GitSource, tag string, pinned 
 // passed, so a freeze or approval requirement that began during the wait applies.
 func (rt *Router) deployGatedPush(ctx context.Context, name string, gs store.GitSource, ev webhook.PushEvent, prevHead string) {
 	if status, msg, handled := rt.admitGitPush(ctx, name, ev); handled {
-		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+		if holdCheckFailed(msg) {
 			// Record the attempt before restoring the head, so a poll in between never sees a pending commit and drops it.
-			rt.recordCIGateSkip(ctx, name, ev.After, "the deploy freeze could not be checked", store.DeployAttemptSourceWebhook)
+			rt.recordCIGateSkip(ctx, name, ev.After, gatedRefusalReason(msg), store.DeployAttemptSourceWebhook)
 			if undo := rt.headRollback(name, gs, ev.Ref, ev.After, prevHead); undo != nil {
 				undo()
 			}
@@ -737,6 +737,9 @@ func gateRef(ref string) string {
 func gatedRefusalReason(msg string) string {
 	if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
 		return "the deploy freeze could not be checked"
+	}
+	if strings.HasPrefix(msg, serverCheckFailedPrefix) {
+		return "the app's server could not be checked"
 	}
 	return "deploys are locked by an emergency lock"
 }

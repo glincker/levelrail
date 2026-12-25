@@ -344,6 +344,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			VolumeRestorer:   &backup.ContainerVolumeRestorer{Runtime: client},
 			Nodes:            appVolumeNodes(db, client, agentRegistry),
 			Identities:       backupIdentities(backupRunner),
+			Cancels:          runCancels(backupRunner),
 			Prober:           &backup.ContainerProber{Runtime: dbRT},
 			VolumeMountpoint: client.VolumeMountpointIfExists,
 			VolumeReportMaxFiles: func(ctx context.Context) int {
@@ -387,6 +388,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			composeBackupOption(db, client, agentRegistry, backupRunner, restoreRunner),
 			// Needs ExecWithInput on the local runtime, the same way ContainerDumper needs Exec.
 			api.WithRestoreRunner(restoreRunner),
+			api.WithRunCanceler(runCancels(backupRunner)),
 			api.WithServiceVolumeRestoreRunner(restoreRunner),
 			api.WithRehydrateStore(db),
 			// Waits for the new database to come up, unlike the restore it sits beside.

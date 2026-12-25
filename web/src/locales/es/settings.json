@@ -1443,7 +1443,7 @@
       "tokenHelp": "En Administrar cuenta, Tokens de acceso personal. El token no se vuelve a mostrar.",
       "verifying": "Verificando",
       "instanceHelpAzure": "La dirección de tu organización, por ejemplo https://dev.azure.com/ORG.",
-      "tokenHelpAzure": "Configuración de usuario, Tokens de acceso personal, con permiso Code (lectura y escritura). El token no se vuelve a mostrar."
+      "tokenHelpAzure": "Configuración de usuario, Tokens de acceso personal, con los permisos Code (lectura y escritura) y Code (estado). El token no se vuelve a mostrar."
     },
     "authorize": "Autorizar",
     "default": "Predeterminada",
@@ -2432,14 +2432,14 @@
         "azure_devops": [
           "Repositorios que el propietario del token puede leer",
           "Ramas y commits para despliegues",
-          "Entrega de webhooks para eventos push"
+          "Entrega de webhooks para eventos push y de pull request"
         ]
       }
     },
     "azure_devops": {
       "title": "Azure DevOps",
       "description": "Conecta una organización de Azure DevOps con un token de acceso personal para explorar repositorios y desplegar con cada push. Los repositorios aparecen como PROYECTO/repo.",
-      "banner": "Los despliegues se ejecutan con cada push. Las vistas previas de pull requests y los estados de commit no están disponibles en Azure DevOps."
+      "banner": "Los despliegues se ejecutan con cada push, y cada pull request puede tener su propia vista previa con un comentario con el enlace. El estado de compilación y despliegue aparece en los commits y pull requests abiertos."
     }
   },
   "registryVendors": {

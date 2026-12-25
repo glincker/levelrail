@@ -8,7 +8,14 @@ const QrCodeSvg = lazy(() => import('./QrCodeSvg'))
 
 const QR_SIZE = 160
 
-export function QrCode({ value }: { value: string }) {
+export function QrCode({
+  value,
+  label,
+}: {
+  value: string
+  /** What the code opens; defaults to the authenticator app wording. */
+  label?: string
+}) {
   const { t } = useTranslation('settings')
   return (
     <div className="flex justify-center">
@@ -18,14 +25,14 @@ export function QrCode({ value }: { value: string }) {
             <Skeleton
               className="size-[160px]"
               role="img"
-              aria-label={t('accountPage.twoFactor.qrLoading')}
+              aria-label={label ?? t('accountPage.twoFactor.qrLoading')}
             />
           }
         >
           <QrCodeSvg
             value={value}
             size={QR_SIZE}
-            label={t('accountPage.twoFactor.qrLabel')}
+            label={label ?? t('accountPage.twoFactor.qrLabel')}
           />
         </Suspense>
       </div>

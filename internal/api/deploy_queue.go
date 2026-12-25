@@ -416,6 +416,11 @@ func (rt *Router) runQueued(a store.DeployAttempt) {
 	defer rt.ownAttempt(a.ID)()
 	ctx := withAdoptedAttempt(context.Background(), a.ID) //nolint:gosec // a queued deploy outlives any request
 	err := rt.replayQueuedSafely(ctx, a)
+	if rt.settleWaitingBuild(ctx, a, err) {
+		rt.cancels.Release(a.ID)
+		rt.DrainDeployQueue(ctx)
+		return
+	}
 	status, msg := store.DeployAttemptStatusSucceeded, ""
 	if err != nil {
 		status, msg = store.DeployAttemptStatusFailed, err.Error()
@@ -449,6 +454,9 @@ func (rt *Router) replayQueued(ctx context.Context, a store.DeployAttempt) error
 	case deploy.HeldKindGit:
 		return rt.replayGitDeploy(ctx, a.ID, a.ServiceName, hr)
 	case deploy.HeldKindBuild:
+		if hr.NodeWait != nil {
+			return rt.releaseWaitingBuild(ctx, a, hr)
+		}
 		return rt.replayManualBuild(ctx, a.ServiceName, hr)
 	default:
 		return fmt.Errorf("no queue handler for %q", hr.Kind)
@@ -538,6 +546,9 @@ func (rt *Router) waitFor(ctx context.Context, a store.DeployAttempt, app []stor
 	case store.DeployAttemptStatusHeld:
 		if err := rt.attemptLockError(ctx, a); err != nil {
 			return waitState{Reason: err.Error()}
+		}
+		if hr, ok := queuedRequest(a); ok && hr.NodeWait != nil {
+			return waitState{Reason: nodeWaitReason(*hr.NodeWait)}
 		}
 		return waitState{Reason: heldWaitReason(a.Reason)}
 	case store.DeployAttemptStatusQueued:

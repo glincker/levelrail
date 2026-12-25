@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/appwizard"
+	"github.com/glincker/levelrail/internal/repolayout"
 )
 
 // Env vars bounding one preview.
@@ -173,7 +174,7 @@ func ParseTarget(raw, ref string) (Target, error) {
 }
 
 func (b *Builder) hostKnown(ctx context.Context, host string) bool {
-	if publicHosts[strings.TrimPrefix(host, "www.")] {
+	if publicHosts[strings.TrimPrefix(host, "www.")] || repolayout.IsAzureCloudHost(host) {
 		return true
 	}
 	if b.Extra == nil {

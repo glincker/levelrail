@@ -4,7 +4,7 @@ tag: "Beta"
 description: Read files from a connected repository and commit changes to a branch or pull request under a bot identity, with a secret scan and an audit entry on every write.
 ---
 
-Levelrail can write to a repository you connected on GitHub, GitLab, Gitea or Forgejo. A change always lands on a branch, and you can open a pull request from it in the same call. It never pushes to the default branch.
+Levelrail can write to a repository you connected on GitHub, GitLab, Gitea, Forgejo, Bitbucket Cloud or Azure DevOps. A change always lands on a branch, and you can open a pull request from it in the same call. It never pushes to the default branch.
 
 ## What you need
 
@@ -17,13 +17,16 @@ For GitHub:
 
 With no GitHub App access, or while the App still lacks write access, Levelrail falls back to the SSH deploy key of an app whose source is the same repository (an `ssh` repo URL with a deploy key and a pinned host key, see the git source settings). The deploy key needs write access on the repository. The same bot identity, secret scan, limits and audit entry apply. A deploy key can push a branch but cannot open a pull request: the response carries `pr_note` and the audit entry says `via: deploy_key`. Open the pull request on the git host.
 
-### GitLab, Gitea and Forgejo
+### GitLab, Gitea, Forgejo, Bitbucket Cloud and Azure DevOps
 
-Connect the account under Settings, Git connections, with a token or OAuth grant that may write (GitLab: the `api` scope and at least Developer on the project; Gitea and Forgejo: repository write). Name the host on each call: `?provider=gitlab`, `gitea` or `forgejo`, plus `&connection=<id>` to use an account other than the default. Without `provider` the call means GitHub. These calls never fall back to a deploy key.
+Connect the account under Settings, Git connections, with a token or OAuth grant that may write (GitLab: the `api` scope and at least Developer on the project; Gitea and Forgejo: repository write; Bitbucket Cloud: repository and pull request write; Azure DevOps: the **Code (Read & write)** scope). Name the host on each call: `?provider=gitlab`, `gitea`, `forgejo`, `bitbucket` or `azure_devops`, plus `&connection=<id>` to use an account other than the default. Without `provider` the call means GitHub. These calls never fall back to a deploy key.
 
 - A GitLab pull request is a merge request. Projects in subgroups work: the owner part is the whole group path.
 - GitLab records the bot as the commit author, and the connected account as the committer.
 - Gitea must be 1.20 or newer.
+- On Bitbucket Cloud the bot is the commit author. A symbolic link or submodule is never overwritten.
+- On Azure DevOps the owner part is the project, as in `Shop/app`, and the account decides the organization. Descriptions are cut at 4000 characters, the most it accepts.
+- On Bitbucket Cloud and Azure DevOps a `ref` is a branch, a tag or a full commit id. The token goes only to the connected host, and a redirect is refused.
 - The export to git stays GitHub only. The [failed build fix](/deploy-failures#fix-a-build-with-a-pull-request) works on all of these hosts.
 
 ## Identity
@@ -55,6 +58,7 @@ For another host add `--provider`, and `--connection <id>` for a non default acc
 
 ```sh
 levelrail-cli git file get acme/platform/web docs/setup.md --provider gitlab
+levelrail-cli git file get Shop/app docs/setup.md --provider azure_devops
 levelrail-cli git commit acme/web --provider forgejo --message "chore: bump config" --change app/config.yml=./config.yml --pr
 ```
 
@@ -119,4 +123,4 @@ Every commit, refusal and pull request writes an audit entry with the actor, the
 
 ## Not covered yet
 
-Bitbucket and Azure DevOps repositories, signed commits, and opening a pull request through a deploy key.
+Bitbucket Server (Data Center) repositories, signed commits, and opening a pull request through a deploy key.

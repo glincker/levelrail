@@ -16,7 +16,7 @@ func runAppsPlan(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs.StringVar(&ref, "ref", "", "branch, tag or commit to inspect (default: the repository default branch)")
 	fs.StringVar(&dir, "dir", "", "app directory inside the repository, for a monorepo")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps plan <git-url> [--ref R] [--dir D] [flags]\n\nShows the detected stack, a draft spec, env variable names (never values),\nports and warnings for a repository. Nothing is created.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps plan <git-url> [--ref R] [--dir D] [flags]\n\nShows the detected stack, a draft spec, env variable names (never values),\nports and warnings for a repository. Nothing is created. Works with GitHub,\nGitLab, Gitea, Forgejo, Bitbucket and Azure DevOps.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	client, repo, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps plan", "git URL"}, lookupEnv)

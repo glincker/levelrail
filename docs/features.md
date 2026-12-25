@@ -42,7 +42,7 @@ Guide: [Deploying apps](/deploying-apps).
 | Post-deploy watch | Roll back automatically when a new release returns errors or crash loops. | stable | App, Deploy settings | `apps watch set`, `apps auto-rollback enable` | `/api/v1/apps` | [Docs](/deploy-safety) |
 | Deploy approvals and freezes | Require a second person for protected environments, or block deploys for a period. | stable | Approvals | `deploy-approvals list`, `apps freeze set` | `/api/v1/deploy-approvals` | [Docs](/deploy-safety) |
 | Deploy policies | Warn on or block deploys that use `latest`, unpinned images or no resource limits. | beta | Settings, Deploy policies | `policy list` | `/api/v1/deploy-policies` | [Docs](/deploy-policies) |
-| Scheduled deploys | Deploy at a time you choose. | stable | App, Deploys | `apps deploy` | `/api/v1/apps` | [Docs](/scheduled-deploys) |
+| Scheduled deploys | Deploy or promote at a time you choose. | stable | App, Deploys | `apps deploy --at`, `apps promote --at` | `/api/v1/apps` | [Docs](/scheduled-deploys) |
 | Preview environments | Each pull request gets its own URL (beta for GitLab and Bitbucket). | stable | App, Previews | `previews list`, `apps previews enable` | `/api/v1/previews` | [Docs](/preview-environments) |
 | Deploy history, compare and trace | See what changed between releases and where a deploy spent time. | stable | Deployments | `deployments list`, `apps deploys timeline` | `/api/v1/deployments` | [Docs](/deployment-hub) |
 | Functions | Run a Node, Python or Go handler that sleeps when idle. | beta | Functions | `functions init`, `functions deploy` | `/api/v1/functions` | [Docs](/functions) |

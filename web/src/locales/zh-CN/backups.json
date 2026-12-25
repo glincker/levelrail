@@ -157,7 +157,14 @@
       "summary": "{{count}} backups would be deleted, {{size}} freed",
       "delete": "would be deleted",
       "keep": "kept: {{why}}"
-    }
+    },
+    "excludes": "不纳入备份",
+    "excludesHint": "每行一个文件夹或文件路径，相对于卷。* 是唯一的通配符。恢复会替换整个卷，这些文件将不复存在：只填写应用能够重新生成的内容。",
+    "excludesCheck": "检查大小",
+    "excludesChecking": "正在检查...",
+    "excludesResult": "将排除 {{total}} 中的 {{size}}",
+    "excludesNoMatch": "目前没有匹配项",
+    "excludesFiles": "{{count}} 个文件，{{size}}"
   },
   "drills": {
     "title": "恢复演练",
@@ -176,6 +183,7 @@
       "running": "运行中",
       "passed": "通过",
       "failed": "失败",
+      "canceled": "已取消",
       "unverified": "已恢复，内容未验证"
     },
     "trigger": {
@@ -749,6 +757,7 @@
     "running": "恢复测试运行中",
     "ok": "上次恢复测试：成功 {{when}}，{{seconds}} 秒，{{size}}",
     "failed": "上次恢复测试：失败 {{when}}，{{seconds}} 秒",
+    "canceled": "上次恢复测试：已取消 {{when}}",
     "startedTitle": "恢复测试已开始。",
     "startedBody": "完成后结果会显示在此处。",
     "startFailed": "无法开始恢复测试。",
@@ -873,6 +882,7 @@
     "passed": "Last drill passed",
     "failed": "Last drill failed",
     "running": "Drill running",
+    "canceled": "上次测试已取消",
     "trend": "Recent restore drills, oldest first",
     "saveFailed": "Could not save the drill schedule.",
     "choice": {
@@ -1010,6 +1020,72 @@
     "more": {
       "label": "更多提供商",
       "caption": "SFTP、NAS、其他 S3"
+    }
+  },
+  "restoreCompare": {
+    "title": "此次恢复会更改的内容",
+    "loading": "正在将备份与当前文件进行比较...",
+    "failed": "无法比较文件：{{error}}",
+    "retry": "重试",
+    "delete": "删除",
+    "overwrite": "覆盖",
+    "add": "新增",
+    "same": "当前文件已与此备份一致。",
+    "unchanged": "{{count}} 个文件保持不变。",
+    "leftOut": "此备份排除了 {{paths}}。其中 {{count}} 个当前文件（{{size}}）将被删除且无法找回。",
+    "acceptExcluded": "永久删除 {{paths}} 中的当前文件。此备份不包含这些文件。",
+    "incomplete": "读取期间文件发生了变化，因此可能有遗漏。",
+    "showFiles": "显示文件",
+    "truncated": "列表已截断。上方的总数是完整的。",
+    "showMore": "显示更多"
+  },
+  "cancelRun": {
+    "canceled": "已取消",
+    "canceling": "正在取消...",
+    "keep": "继续运行",
+    "backup": {
+      "action": "取消备份",
+      "title": "取消此备份？",
+      "body": "未完成的副本会被丢弃。已暂停的应用会恢复运行，其备份后命令仍会执行。"
+    },
+    "restore": {
+      "action": "取消恢复",
+      "title": "取消此恢复？",
+      "body": "只能在恢复开始替换数据之前取消。在此之前没有任何更改。之后恢复会一直运行到结束。"
+    },
+    "drill": {
+      "action": "取消测试",
+      "title": "取消此恢复测试？",
+      "body": "测试副本会被删除。备份和线上数据不受影响。"
+    }
+  },
+  "recipe": {
+    "title": "{{template}} 备份方案",
+    "description": "模板为此卷建议的设置。保存之前不会有任何更改。",
+    "use": "使用方案",
+    "used": "已填入下方。请检查命令，然后保存策略。",
+    "applied": "使用中",
+    "noAccess": "应用它需要此应用的 write:sensitive 权限。",
+    "offer": "{{template}} 为此卷提供了备份方案",
+    "review": "查看方案",
+    "include": "应用 {{template}} 备份方案",
+    "result": "备份方案：{{status}}。",
+    "excludes": "不包含",
+    "hooksWarning": "每次备份时，这些命令都会在应用容器内运行。",
+    "hooksKept": "保留您自己的钩子命令，不使用方案中的命令。",
+    "pause": "在归档流式传输期间暂停应用。",
+    "sqlite": "暂停可保持 SQLite 数据库一致：",
+    "afterRestore": "恢复之后",
+    "kind": {
+      "cache": "缓存",
+      "thumbnails": "缩略图",
+      "transcodes": "转码媒体",
+      "logs": "日志"
+    },
+    "step": {
+      "immich_jobs": "在 Immich 的任务页面，对所有资源运行缩略图和视频转码任务。",
+      "nextcloud_maintenance": "关闭 Nextcloud 维护模式。备份是在该模式开启时创建的。",
+      "nextcloud_previews": "重新扫描 Nextcloud 应用数据，以便重新生成预览。"
     }
   }
 }

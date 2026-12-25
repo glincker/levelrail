@@ -9,7 +9,6 @@ import (
 	"io"
 	"net/url"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 
@@ -51,8 +50,15 @@ func devResetPassword(prog string, o devOptions, stdout, stderr io.Writer, looku
 }
 
 func resetDevAdmin(prog string, o devOptions, lookupEnv func(string) (string, bool)) (res devResetPasswordResult, err error) {
-	if _, err := os.Stat(filepath.Join(o.dataDir, devDBFileName)); err != nil {
-		return res, fmt.Errorf("no local instance in %s; start one with: %s dev", o.dataDir, prog)
+	st, ok, err := localmode.ReadState(o.dataDir)
+	if err != nil {
+		return res, err
+	}
+	if !ok || !supervisorAlive(st) {
+		st = localmode.State{DataDir: o.dataDir}
+	}
+	if _, err := os.Stat(filepath.Join(o.dataDir, devDBFileName)); err != nil && st.Container == "" {
+		return res, fmt.Errorf("no local instance in %s, or it runs in Docker and is stopped; start it with: %s dev", o.dataDir, prog)
 	}
 	saved, _, err := localmode.LoadAdmin(o.dataDir)
 	if err != nil {
@@ -64,11 +70,6 @@ func resetDevAdmin(prog string, o devOptions, lookupEnv func(string) (string, bo
 	if user != admin {
 		target = filepath.Join(o.dataDir, devAccountPrefix+url.QueryEscape(user)+".json")
 	}
-	self, _ := os.Executable()
-	bin, err := controlPlaneBinary(prog, o.bin, lookupEnv, self, func(p string) bool { _, e := os.Stat(p); return e == nil }, exec.LookPath)
-	if err != nil {
-		return res, err
-	}
 	// The file is created and locked down first, so a reset is not left without a place to save it.
 	tmp, err := os.CreateTemp(o.dataDir, devAdminTmpPattern)
 	if err != nil {
@@ -78,7 +79,7 @@ func resetDevAdmin(prog string, o devOptions, lookupEnv func(string) (string, bo
 	if err := fsacl.ProtectLocal(tmp.Name()); err != nil {
 		return res, err
 	}
-	out, errOut, err := devLoginLinkRun(context.Background(), bin, controlPlaneEnv(o.dataDir), []string{"recover-admin", "--username", user})
+	out, errOut, err := runInstanceCommand(context.Background(), prog, o, st, lookupEnv, []string{"recover-admin", "--username", user})
 	if err != nil {
 		return res, errors.New(devResetAdvice.Replace(controlPlaneError(out, errOut, err).Error()))
 	}

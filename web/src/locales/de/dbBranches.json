@@ -131,5 +131,48 @@
     "loadFailed": "Maskierungsregeln konnten nicht geladen werden: {{error}}",
     "onBranch": "Dies ist ein Branch. Legen Sie die Maskierungsregeln auf der Quelldatenbank {{root}} fest.",
     "unsupported": "Maskierung ist nur für Postgres verfügbar, nicht für {{engine}}."
+  },
+  "refresh": {
+    "open": "Auffrischen",
+    "title": "{{name}} auffrischen",
+    "description": "Ersetzt die Daten dieses Branches durch eine neue Kopie der übergeordneten Datenbank. Adresse und Zugangsdaten bleiben gleich.",
+    "masked": "Die neuen Daten werden mit den neuesten Regeln maskiert, bevor sie in diesen Branch gelangen.",
+    "unmasked": "Dies ist eine vollständige Kopie ohne Maskierung.",
+    "refused": "Dieser Branch kann jetzt nicht aufgefrischt werden: {{reason}}.",
+    "on": "Aktiv",
+    "paused": "Pausiert",
+    "newColumns": "Die übergeordnete Datenbank hat neue Spalten ohne Maskierungsregel: {{columns}}. Lege Regeln für die sensiblen Spalten an und speichere den Zeitplan dann erneut. Spalten ohne Regel werden unmaskiert kopiert.",
+    "next": "Nächste Auffrischung {{date}}",
+    "pause": "Pausieren",
+    "remove": "Zeitplan entfernen",
+    "cron": "Zeitplan (Cron)",
+    "timezone": "Zeitzone",
+    "minInterval": "Kürzester Abstand zwischen Auffrischungen: {{interval}}",
+    "warning": "Alle Änderungen in diesem Branch werden ersetzt und offene Verbindungen getrennt. Schlägt eine Auffrischung fehl, bleiben die alten Daten erhalten.",
+    "runs": "Letzte Auffrischungen",
+    "noRuns": "Noch keine Auffrischungen.",
+    "runNow": "Jetzt auffrischen",
+    "save": "Zeitplan speichern",
+    "saved": "Zeitplan gespeichert",
+    "noAccess": "Du hast keinen Zugriff auf die Auffrischungseinstellungen dieses Branches.",
+    "loadFailed": "Auffrischungseinstellungen konnten nicht geladen werden: {{error}}",
+    "done": {
+      "run": "Auffrischung gestartet",
+      "pause": "Zeitplan pausiert",
+      "remove": "Zeitplan entfernt"
+    },
+    "status": {
+      "running": "Wird aufgefrischt",
+      "succeeded": "Aufgefrischt",
+      "failed": "Fehlgeschlagen",
+      "unknown": "Nicht bestätigt",
+      "skipped": "Übersprungen",
+      "missed": "Verpasst",
+      "interrupted": "Unterbrochen"
+    },
+    "startedBy": {
+      "schedule": "Nach Zeitplan",
+      "manual": "Manuell"
+    }
   }
 }

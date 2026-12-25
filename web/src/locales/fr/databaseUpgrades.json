@@ -15,7 +15,10 @@
     "blockersTitle": "Les mises à niveau sont bloquées",
     "manualReason": "Mise à niveau manuelle requise",
     "backupCtaTitle": "Configurez une destination de sauvegarde pour activer des mises à niveau sûres",
-    "backupCtaButton": "Configurer le stockage des sauvegardes"
+    "backupCtaButton": "Configurer le stockage des sauvegardes",
+    "serverOfflineTitle": "Serveur non connecté",
+    "serverOfflineBody": "Cette base de données tourne sur un serveur qui n'est pas connecté pour le moment. Les mises à niveau seront de nouveau possibles dès son retour.",
+    "serverOfflineButton": "Ouvrir le serveur"
   },
   "support": {
     "supported": "Pris en charge",
@@ -122,7 +125,8 @@
       "volume_snapshot": "Rollback effectué depuis un snapshot de volume",
       "backup_restore": "Rollback effectué depuis une restauration de sauvegarde"
     },
-    "reason": "Raison : {{reason}}"
+    "reason": "Raison : {{reason}}",
+    "waitingServer": "En attente du serveur depuis {{date}}. La mise à niveau reprendra à son retour et vos données restent en place."
   },
   "steps": {
     "backup": {

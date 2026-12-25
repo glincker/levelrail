@@ -46,25 +46,122 @@ type VolumeRuntime interface {
 	RemoveVolume(ctx context.Context, name string) error
 }
 
-// DockerRuntime implements Runtime against the local Docker daemon and the
-// existing backup, verification and restore runners.
+// DockerRuntime implements Runtime against the Docker daemon of the server each database
+// runs on and the existing backup, verification and restore runners.
 type DockerRuntime struct {
-	Store    DockerStore
-	Docker   VolumeRuntime
+	Store  DockerStore
+	Docker VolumeRuntime
+	// Server returns the runtime of a node and whether it is another server. It fails when that
+	// server is not connected. nil means every database runs on Docker.
+	Server   func(nodeID string) (rt VolumeRuntime, remote bool, err error)
 	Backups  BackupRunner
 	Verifier VerifyRunner
 	Restorer RestoreRunner
 	// CopyVolume and WipeVolume are internal/backup's volume helpers.
 	CopyVolume func(ctx context.Context, rt docker.Runtime, src, dst string) error
 	WipeVolume func(ctx context.Context, rt docker.Runtime, name string) error
-	Nudge      func()
+	// VolumeHasFiles guards every wipe: an empty copy is never put over real data.
+	VolumeHasFiles func(ctx context.Context, rt docker.Runtime, name string) (bool, error)
+	Nudge          func()
 	// StopWait bounds the wait for the reconciler to stop a database.
 	StopWait time.Duration
 }
 
+// ErrSnapshotEmpty means a snapshot holds nothing to restore, so trying again cannot help.
+var ErrSnapshotEmpty = errors.New("the snapshot volume is missing or empty")
+
 const verifiedBy = "database upgrade"
 
 func dataVolume(name string) string { return "db-" + name + "-data" }
+
+// server returns the runtime of nodeID, or ErrServerLost when it is not connected.
+func (d *DockerRuntime) server(nodeID string) (VolumeRuntime, bool, error) {
+	if d.Server == nil {
+		return d.Docker, false, nil
+	}
+	rt, remote, err := d.Server(nodeID)
+	if err != nil {
+		return nil, true, fmt.Errorf("%w: %w", ErrServerLost, err)
+	}
+	return rt, remote, nil
+}
+
+// onServer runs do against the server the database is on. A failure counts as ErrServerLost when
+// the session it used ended or the server stopped answering, whatever do reported.
+func (d *DockerRuntime) onServer(ctx context.Context, name string, do func(rt VolumeRuntime) error) error {
+	db, err := d.Store.GetDesiredDatabase(ctx, name)
+	if err != nil {
+		return fmt.Errorf("load database: %w", err)
+	}
+	used, remote, err := d.server(db.NodeID)
+	if err != nil {
+		return err
+	}
+	err = do(used)
+	if err == nil || !remote || ctx.Err() != nil {
+		return err
+	}
+	now, _, serr := d.server(db.NodeID)
+	if serr != nil {
+		return fmt.Errorf("%w (%w)", serr, err)
+	}
+	if now != used {
+		return fmt.Errorf("%w: it reconnected during this step: %w", ErrServerLost, err)
+	}
+	if _, perr := now.InspectByName(ctx, database.ContainerName(name)); perr != nil {
+		return fmt.Errorf("%w: %w (%w)", ErrServerLost, perr, err)
+	}
+	return err
+}
+
+// Reachable asks the database's server for its container. A deleted database counts as
+// reachable, so the runner looks again and ends the run.
+func (d *DockerRuntime) Reachable(ctx context.Context, name string) error {
+	err := d.onServer(ctx, name, func(rt VolumeRuntime) error {
+		_, err := rt.InspectByName(ctx, database.ContainerName(name))
+		return err
+	})
+	if errors.Is(err, store.ErrDatabaseNotFound) {
+		return nil
+	}
+	return err
+}
+
+// helperRuntime gives every helper container of one database the same name and removes a leftover
+// first. A copy cut off by a lost session can still be writing on that server.
+type helperRuntime struct {
+	docker.Runtime
+	name string
+}
+
+func helperName(name string) string { return "dbupgrade-helper-" + name }
+
+func helpers(rt docker.Runtime, name string) helperRuntime {
+	return helperRuntime{Runtime: rt, name: helperName(name)}
+}
+
+// Create implements docker.Runtime.
+func (h helperRuntime) Create(ctx context.Context, spec docker.ContainerSpec) (string, error) {
+	if err := h.clear(ctx); err != nil {
+		return "", err
+	}
+	spec.Name = h.name
+	return h.Runtime.Create(ctx, spec)
+}
+
+func (h helperRuntime) clear(ctx context.Context) error {
+	st, err := h.InspectByName(ctx, h.name)
+	if err != nil {
+		return fmt.Errorf("look for a leftover upgrade helper: %w", err)
+	}
+	if st == nil {
+		return nil
+	}
+	if err := h.Remove(ctx, st.ID, true); err != nil {
+		return fmt.Errorf("remove the leftover upgrade helper: %w", err)
+	}
+	return nil
+}
 
 // Busy reports a running major upgrade or restore of the same database.
 func (d *DockerRuntime) Busy(ctx context.Context, name string) (string, error) {
@@ -94,7 +191,9 @@ func (d *DockerRuntime) RunBackup(ctx context.Context, backupID string, db store
 	if d.Backups == nil {
 		return errors.New("backups are not configured on this control plane (no master key set)")
 	}
-	return d.Backups.RunBackup(ctx, backupID, db.Name, db.Engine, database.ContainerName(db.Name), db.BackupTargetID)
+	return d.onServer(ctx, db.Name, func(VolumeRuntime) error {
+		return d.Backups.RunBackup(ctx, backupID, db.Name, db.Engine, database.ContainerName(db.Name), db.BackupTargetID)
+	})
 }
 
 // BackupStatus returns "" when the backup row does not exist.
@@ -133,39 +232,65 @@ func (d *DockerRuntime) VerifyStatus(ctx context.Context, backupID, verification
 
 // CheckImage pulls the target image by creating and removing a throwaway
 // container, so a missing tag fails before the database stops.
-func (d *DockerRuntime) CheckImage(ctx context.Context, engine, version string) error {
+func (d *DockerRuntime) CheckImage(ctx context.Context, name, engine, version string) error {
 	ref := database.ImageRef(engine, version)
-	id, err := d.Docker.Create(ctx, docker.ContainerSpec{Name: "dbupgrade-imgcheck-" + newID(""), Image: ref, Command: []string{"true"}})
-	if err != nil {
-		return fmt.Errorf("image %s: %w", ref, err)
-	}
-	return d.Docker.Remove(ctx, id, true)
+	return d.onServer(ctx, name, func(rt VolumeRuntime) error {
+		id, err := helpers(rt, name).Create(ctx, docker.ContainerSpec{Image: ref, Command: []string{"true"}})
+		if err != nil {
+			return fmt.Errorf("image %s: %w", ref, err)
+		}
+		return rt.Remove(ctx, id, true)
+	})
 }
 
 // ImageDigest returns the image ID the database container runs now.
 func (d *DockerRuntime) ImageDigest(ctx context.Context, name string) (string, error) {
-	st, err := d.Docker.InspectByName(ctx, database.ContainerName(name))
-	if err != nil {
-		return "", err
-	}
-	if st == nil {
-		return "", errors.New("the database container does not exist")
-	}
-	return st.ImageID, nil
+	digest := ""
+	err := d.onServer(ctx, name, func(rt VolumeRuntime) error {
+		st, err := rt.InspectByName(ctx, database.ContainerName(name))
+		if err != nil {
+			return err
+		}
+		if st == nil {
+			return errors.New("the database container does not exist")
+		}
+		digest = st.ImageID
+		return nil
+	})
+	return digest, err
 }
 
 // SnapshotData stops the database and copies its data volume into volume.
 func (d *DockerRuntime) SnapshotData(ctx context.Context, name, volume string) error {
-	if err := d.stop(ctx, name); err != nil {
+	return d.onServer(ctx, name, func(rt VolumeRuntime) error {
+		if err := d.stop(ctx, rt, name); err != nil {
+			return err
+		}
+		if err := rt.EnsureVolume(ctx, volume); err != nil {
+			return fmt.Errorf("create snapshot volume: %w", err)
+		}
+		h := helpers(rt, name)
+		if err := d.WipeVolume(ctx, h, volume); err != nil {
+			return err
+		}
+		if err := d.CopyVolume(ctx, h, dataVolume(name), volume); err != nil {
+			return err
+		}
+		return d.requireFiles(ctx, h, volume)
+	})
+}
+
+// requireFiles refuses a missing or empty volume. Mounting a missing volume creates an empty one,
+// which would otherwise look like a good copy.
+func (d *DockerRuntime) requireFiles(ctx context.Context, rt docker.Runtime, volume string) error {
+	ok, err := d.VolumeHasFiles(ctx, rt, volume)
+	if err != nil {
 		return err
 	}
-	if err := d.Docker.EnsureVolume(ctx, volume); err != nil {
-		return fmt.Errorf("create snapshot volume: %w", err)
+	if !ok {
+		return fmt.Errorf("%w: %s", ErrSnapshotEmpty, volume)
 	}
-	if err := d.WipeVolume(ctx, d.Docker, volume); err != nil {
-		return err
-	}
-	return d.CopyVolume(ctx, d.Docker, dataVolume(name), volume)
+	return nil
 }
 
 // SetVersion is the set-version path: save the version, then let the
@@ -196,7 +321,17 @@ func (d *DockerRuntime) Resume(ctx context.Context, name string) error {
 
 // Health checks the container runs version's image, then the engine check.
 func (d *DockerRuntime) Health(ctx context.Context, db store.DesiredDatabase, version string, deep bool) (bool, string, error) {
-	st, err := d.Docker.InspectByName(ctx, database.ContainerName(db.Name))
+	ready, reported := false, ""
+	err := d.onServer(ctx, db.Name, func(rt VolumeRuntime) error {
+		var err error
+		ready, reported, err = health(ctx, rt, db, version, deep)
+		return err
+	})
+	return ready, reported, err
+}
+
+func health(ctx context.Context, rt docker.Runtime, db store.DesiredDatabase, version string, deep bool) (bool, string, error) {
+	st, err := rt.InspectByName(ctx, database.ContainerName(db.Name))
 	if err != nil {
 		return false, "", err
 	}
@@ -210,7 +345,7 @@ func (d *DockerRuntime) Health(ctx context.Context, db store.DesiredDatabase, ve
 	if err != nil {
 		return false, "", err
 	}
-	rc, err := d.Docker.Exec(ctx, database.ContainerName(db.Name), cmd)
+	rc, err := rt.Exec(ctx, database.ContainerName(db.Name), cmd)
 	if err != nil {
 		return false, "", err
 	}
@@ -222,15 +357,23 @@ func (d *DockerRuntime) Health(ctx context.Context, db store.DesiredDatabase, ve
 	return true, parseHealthVersion(string(out)), nil
 }
 
-// RestoreSnapshot puts the snapshot back as the data volume on version.
+// RestoreSnapshot puts the snapshot back as the data volume on version. The snapshot
+// is checked before anything is wiped, and stays until the old version is healthy.
 func (d *DockerRuntime) RestoreSnapshot(ctx context.Context, name, volume, version string) error {
-	if err := d.stop(ctx, name); err != nil {
-		return err
-	}
-	if err := d.WipeVolume(ctx, d.Docker, dataVolume(name)); err != nil {
-		return err
-	}
-	if err := d.CopyVolume(ctx, d.Docker, volume, dataVolume(name)); err != nil {
+	err := d.onServer(ctx, name, func(rt VolumeRuntime) error {
+		h := helpers(rt, name)
+		if err := d.requireFiles(ctx, h, volume); err != nil {
+			return err
+		}
+		if err := d.stop(ctx, rt, name); err != nil {
+			return err
+		}
+		if err := d.WipeVolume(ctx, h, dataVolume(name)); err != nil {
+			return err
+		}
+		return d.CopyVolume(ctx, h, volume, dataVolume(name))
+	})
+	if err != nil {
 		return err
 	}
 	return d.SetVersion(ctx, name, version)
@@ -238,10 +381,13 @@ func (d *DockerRuntime) RestoreSnapshot(ctx context.Context, name, volume, versi
 
 // ResetData empties the data volume and starts version on it fresh.
 func (d *DockerRuntime) ResetData(ctx context.Context, name, version string) error {
-	if err := d.stop(ctx, name); err != nil {
-		return err
-	}
-	if err := d.WipeVolume(ctx, d.Docker, dataVolume(name)); err != nil {
+	err := d.onServer(ctx, name, func(rt VolumeRuntime) error {
+		if err := d.stop(ctx, rt, name); err != nil {
+			return err
+		}
+		return d.WipeVolume(ctx, helpers(rt, name), dataVolume(name))
+	})
+	if err != nil {
 		return err
 	}
 	return d.SetVersion(ctx, name, version)
@@ -252,16 +398,27 @@ func (d *DockerRuntime) RestoreBackup(ctx context.Context, restoreID, backupID s
 	if d.Restorer == nil {
 		return errors.New("restores are not configured on this control plane")
 	}
-	return d.Restorer.RunRestore(ctx, restoreID, db.Name, backupID, db.Engine, database.ContainerName(db.Name))
+	return d.onServer(ctx, db.Name, func(VolumeRuntime) error {
+		return d.Restorer.RunRestore(ctx, restoreID, db.Name, backupID, db.Engine, database.ContainerName(db.Name))
+	})
 }
 
-// RemoveVolume deletes a snapshot volume.
-func (d *DockerRuntime) RemoveVolume(ctx context.Context, volume string) error {
-	return d.Docker.RemoveVolume(ctx, volume)
+// RemoveVolume deletes a snapshot volume, after any leftover helper that still mounts it.
+func (d *DockerRuntime) RemoveVolume(ctx context.Context, name, volume string) error {
+	err := d.onServer(ctx, name, func(rt VolumeRuntime) error {
+		if err := helpers(rt, name).clear(ctx); err != nil {
+			return err
+		}
+		return rt.RemoveVolume(ctx, volume)
+	})
+	if errors.Is(err, store.ErrDatabaseNotFound) {
+		return d.Docker.RemoveVolume(ctx, volume)
+	}
+	return err
 }
 
 // stop suspends the database and waits for the reconciler to remove it.
-func (d *DockerRuntime) stop(ctx context.Context, name string) error {
+func (d *DockerRuntime) stop(ctx context.Context, rt docker.Runtime, name string) error {
 	if err := d.Store.UpdateDatabaseSuspended(ctx, name, true); err != nil {
 		return fmt.Errorf("suspend database: %w", err)
 	}
@@ -272,11 +429,11 @@ func (d *DockerRuntime) stop(ctx context.Context, name string) error {
 	}
 	deadline := time.Now().Add(wait)
 	for {
-		st, err := d.Docker.InspectByName(ctx, database.ContainerName(name))
+		st, err := rt.InspectByName(ctx, database.ContainerName(name))
 		if err != nil {
 			return fmt.Errorf("inspect database container: %w", err)
 		}
-		if st == nil || !st.Running {
+		if st == nil { // A container that only stopped can still be restarted by Docker.
 			return nil
 		}
 		if !time.Now().Before(deadline) {

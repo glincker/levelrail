@@ -157,7 +157,14 @@
       "summary": "{{count}} backups would be deleted, {{size}} freed",
       "delete": "would be deleted",
       "keep": "kept: {{why}}"
-    }
+    },
+    "excludes": "Exclure des sauvegardes",
+    "excludesHint": "Un chemin de dossier ou de fichier par ligne, relatif au volume. * est le seul caractère générique. Une restauration remplace tout le volume et ces fichiers disparaissent : n'indiquez que ce que l'application peut recréer.",
+    "excludesCheck": "Vérifier la taille",
+    "excludesChecking": "Vérification...",
+    "excludesResult": "Exclut {{size}} sur {{total}}",
+    "excludesNoMatch": "ne correspond à rien actuellement",
+    "excludesFiles": "Fichiers : {{count}}, {{size}}"
   },
   "drills": {
     "title": "Tests de restauration",
@@ -176,6 +183,7 @@
       "running": "En cours",
       "passed": "Réussi",
       "failed": "Échec",
+      "canceled": "Annulé",
       "unverified": "restauré, contenu non vérifié"
     },
     "trigger": {
@@ -767,6 +775,7 @@
     "running": "Test de restauration en cours",
     "ok": "Dernier test de restauration : réussi {{when}}, {{seconds}} s, {{size}}",
     "failed": "Dernier test de restauration : échoué {{when}}, {{seconds}} s",
+    "canceled": "Dernier test de restauration : annulé {{when}}",
     "startedTitle": "Test de restauration lancé.",
     "startedBody": "Le résultat apparaît ici une fois terminé.",
     "startFailed": "Impossible de lancer le test de restauration.",
@@ -891,6 +900,7 @@
     "passed": "Last drill passed",
     "failed": "Last drill failed",
     "running": "Drill running",
+    "canceled": "Dernier test annulé",
     "trend": "Recent restore drills, oldest first",
     "saveFailed": "Could not save the drill schedule.",
     "choice": {
@@ -1016,6 +1026,72 @@
     "more": {
       "label": "Autres fournisseurs",
       "caption": "SFTP, NAS, autre S3"
+    }
+  },
+  "restoreCompare": {
+    "title": "Ce que cette restauration modifie",
+    "loading": "Comparaison de la sauvegarde avec les fichiers actuels...",
+    "failed": "Impossible de comparer les fichiers : {{error}}",
+    "retry": "Réessayer",
+    "delete": "Supprimer",
+    "overwrite": "Écraser",
+    "add": "Ajouter",
+    "same": "Les fichiers actuels correspondent déjà à cette sauvegarde.",
+    "unchanged": "Fichiers inchangés : {{count}}.",
+    "leftOut": "Cette sauvegarde a exclu {{paths}}. Les fichiers actuels à cet endroit ({{count}}, {{size}}) seront supprimés et ne reviendront pas.",
+    "acceptExcluded": "Supprimer définitivement les fichiers actuels de {{paths}}. Cette sauvegarde ne les contient pas.",
+    "incomplete": "Des fichiers ont changé pendant la lecture, certains peuvent donc manquer.",
+    "showFiles": "Afficher les fichiers",
+    "truncated": "La liste est tronquée. Les totaux ci-dessus sont complets.",
+    "showMore": "Afficher plus"
+  },
+  "cancelRun": {
+    "canceled": "Annulé",
+    "canceling": "Annulation...",
+    "keep": "Laisser continuer",
+    "backup": {
+      "action": "Annuler la sauvegarde",
+      "title": "Annuler cette sauvegarde ?",
+      "body": "La copie inachevée est supprimée. Une application en pause reprend et sa commande d'après sauvegarde s'exécute quand même."
+    },
+    "restore": {
+      "action": "Annuler la restauration",
+      "title": "Annuler cette restauration ?",
+      "body": "C'est possible seulement tant que la restauration n'a pas commencé à remplacer des données. Jusque-là, rien n'a changé. Ensuite, elle va jusqu'au bout."
+    },
+    "drill": {
+      "action": "Annuler le test",
+      "title": "Annuler ce test de restauration ?",
+      "body": "La copie de test est supprimée. La sauvegarde et vos données en service ne sont pas touchées."
+    }
+  },
+  "recipe": {
+    "title": "Recette de sauvegarde {{template}}",
+    "description": "Réglages que le modèle propose pour ce volume. Rien ne change avant l'enregistrement.",
+    "use": "Utiliser la recette",
+    "used": "Rempli ci-dessous. Vérifiez les commandes, puis enregistrez la politique.",
+    "applied": "Utilisée",
+    "noAccess": "L'appliquer nécessite la permission write:sensitive sur cette app.",
+    "offer": "{{template}} a une recette de sauvegarde pour ce volume",
+    "review": "Examiner la recette",
+    "include": "Appliquer la recette de sauvegarde {{template}}",
+    "result": "Recette de sauvegarde : {{status}}.",
+    "excludes": "Exclut",
+    "hooksWarning": "Ces commandes s'exécutent dans le conteneur de l'app à chaque sauvegarde.",
+    "hooksKept": "Vos propres commandes de hook sont conservées. Celles de la recette ne sont pas utilisées.",
+    "pause": "Met l'app en pause pendant le flux de l'archive.",
+    "sqlite": "La pause garde la base de données SQLite cohérente :",
+    "afterRestore": "Après une restauration",
+    "kind": {
+      "cache": "cache",
+      "thumbnails": "miniatures",
+      "transcodes": "médias convertis",
+      "logs": "journaux"
+    },
+    "step": {
+      "immich_jobs": "Lancez les tâches de miniatures et de transcodage vidéo pour tous les éléments sur la page des tâches d'Immich.",
+      "nextcloud_maintenance": "Désactivez le mode maintenance de Nextcloud. La sauvegarde est faite pendant qu'il est actif.",
+      "nextcloud_previews": "Analysez à nouveau les données d'application de Nextcloud pour recréer les aperçus."
     }
   }
 }

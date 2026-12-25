@@ -25,6 +25,11 @@ import { useApp, useDeleteApp } from '../../queries/apps'
 
 // Cards load on demand so the detail route keeps its first-load budget.
 const PageOverview = lazy(() => import('./PageOverview'))
+const DeployCandidateCard = lazy(() =>
+  import('../deployCandidate/DeployCandidateCard').then((m) => ({
+    default: m.DeployCandidateCard,
+  })),
+)
 const PageRoutes = lazy(() => import('./PageRoutes'))
 const SiteSettingsForm = lazy(() => import('./SiteSettingsForm'))
 const SiteGitCard = lazy(() => import('./SiteGitCard'))
@@ -209,7 +214,10 @@ export function PageDetail({
               />
             </Suspense>
           </TabsContent>
-          <TabsContent value="deployments">
+          <TabsContent value="deployments" className="space-y-6">
+            <Suspense fallback={null}>
+              <DeployCandidateCard appName={name} />
+            </Suspense>
             <Suspense fallback={fallback}>
               <Deployments name={name} uploading={uploading} />
             </Suspense>

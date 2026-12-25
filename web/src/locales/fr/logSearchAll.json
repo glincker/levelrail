@@ -27,5 +27,21 @@
     "app": "Applications",
     "node": "Nœuds (root)",
     "hub": "Activité du hub (root)"
+  },
+  "export": "Exporter",
+  "exportAs": "Exporter en {{format}}",
+  "exportTruncated": "Le fichier a été coupé à la limite d’export. Les lignes les plus récentes ont été conservées.",
+  "alert": "Créer une alerte",
+  "alertNeedsApps": "Aucune ligne de journal d’application dans ces résultats.",
+  "alertNeedsFilter": "Ajoutez un texte ou un niveau pour créer une alerte.",
+  "alertApps": "Applications à surveiller",
+  "alertAppsHint": "La même règle est créée sur chaque application choisie. Seules les applications des résultats affichés sont listées.",
+  "alertCreatedAcross_one": "Règle d’alerte créée sur {{count}} application",
+  "alertCreatedAcross_other": "Règle d’alerte créée sur {{count}} applications",
+  "alertPartial": "Créées : {{created}}, échecs : {{failed}}. Une nouvelle tentative crée la règle uniquement sur les applications en échec.",
+  "format": {
+    "csv": "CSV",
+    "ndjson": "NDJSON",
+    "text": "Texte"
   }
 }

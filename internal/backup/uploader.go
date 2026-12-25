@@ -2,8 +2,11 @@ package backup
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"log/slog"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
@@ -11,6 +14,9 @@ import (
 	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 )
+
+// s3AbortTimeout bounds removing the parts of a failed upload.
+const s3AbortTimeout = 15 * time.Second
 
 // S3Uploader is the real Uploader: every backup target this codebase
 // supports (AWS, R2, and any other S3-compatible custom endpoint) speaks
@@ -37,7 +43,8 @@ func (S3Uploader) Upload(ctx context.Context, dest Destination, key string, r io
 		return fmt.Errorf("backup: upload to %q: %w", dest.Bucket, err)
 	}
 
-	uploader := manager.NewUploader(client) //nolint:staticcheck // feature/s3/manager is deprecated in favor of transfermanager, which does not yet support an unbounded io.Reader body; see this method's doc comment
+	// The manager aborts on the upload's own context, which a cancel has already ended, so Upload aborts itself.
+	uploader := manager.NewUploader(client, func(u *manager.Uploader) { u.LeavePartsOnError = true }) //nolint:staticcheck // feature/s3/manager is deprecated in favor of transfermanager, which does not yet support an unbounded io.Reader body; see this method's doc comment
 
 	input := &s3.PutObjectInput{
 		Bucket: aws.String(dest.Bucket),
@@ -46,9 +53,25 @@ func (S3Uploader) Upload(ctx context.Context, dest Destination, key string, r io
 	}
 
 	if _, err := uploader.Upload(ctx, input); err != nil { //nolint:staticcheck // same deprecation as NewUploader above
+		var partial manager.MultiUploadFailure
+		if errors.As(err, &partial) {
+			abortUpload(ctx, client, dest.Bucket, key, partial.UploadID())
+		}
 		return fmt.Errorf("backup: upload to %q: %w", dest.Bucket, err)
 	}
 	return nil
+}
+
+// abortUpload removes the parts of a failed multipart upload, which the bucket would otherwise keep and bill.
+func abortUpload(ctx context.Context, client *s3.Client, bucket, key, uploadID string) {
+	actx, cancel := context.WithTimeout(context.WithoutCancel(ctx), s3AbortTimeout)
+	defer cancel()
+	if _, err := client.AbortMultipartUpload(actx, &s3.AbortMultipartUploadInput{
+		Bucket: aws.String(bucket), Key: aws.String(key), UploadId: aws.String(uploadID),
+	}); err != nil {
+		slog.Warn("backup: parts of a failed upload were left in the bucket", slog.String("bucket", bucket),
+			slog.String("key", key), slog.String("upload_id", uploadID), slog.String("error", err.Error()))
+	}
 }
 
 // newS3Client builds an S3 client scoped to a single Destination:

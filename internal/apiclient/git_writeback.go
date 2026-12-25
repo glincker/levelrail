@@ -68,7 +68,7 @@ type GitPullRequestRequest struct {
 
 // GitForge selects the git host of a write-back call. The zero value is GitHub.
 type GitForge struct {
-	// Provider is gitlab, gitea or forgejo.
+	// Provider is gitlab, gitea, forgejo, bitbucket or azure_devops.
 	Provider string
 	// Connection picks one connected account; empty means the default.
 	Connection string

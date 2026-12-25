@@ -285,6 +285,16 @@
     "provider": "Proveedor de Railpack",
     "providerAuto": "Detectar automáticamente",
     "noCache": "Omitir la caché de capas en compilaciones con Dockerfile",
+    "platforms": "Una imagen para servidores Intel, AMD y ARM",
+    "platformsHint": "Compila cada tipo de CPU y guarda ambos en una sola etiqueta, así la app cambia de servidor sin recompilar.",
+    "platformsBlocked": {
+      "registry_off": "Esto necesita el registro integrado y no hay ninguno configurado.",
+      "transfer_off": "Esto necesita que las compilaciones envíen al registro integrado. Cambia la transferencia de abajo a registry.",
+      "registry_key": "El registro integrado no tiene clave de firma. Define APP_REGISTRY_TOKEN_KEY_FILE en el plano de control y reinícialo.",
+      "registry_starting": "El registro integrado aún no acepta envíos de compilaciones. Comprueba que el panel tenga una dirección pública."
+    },
+    "platformsRecheck": "Comprobar de nuevo",
+    "platformsSetUp": "Configurar el registro",
     "needsGit": "Conecta un origen git para cambiar el compilador o la ruta del Dockerfile.",
     "save": "Guardar ajustes de compilación",
     "saving": "Guardando...",

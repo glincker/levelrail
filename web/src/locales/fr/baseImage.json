@@ -1,6 +1,6 @@
 {
   "title": "Images de base",
-  "description": "Reconstruire le commit en service quand le tag d’une image de base change. Rien n’est reconstruit automatiquement.",
+  "description": "Reconstruire le commit en service quand le tag d’une image de base change.",
   "none": "Aucune image de base enregistrée. La prochaine construction Dockerfile les enregistrera.",
   "scheduleOff": "Les vérifications planifiées sont désactivées.",
   "findings": "Critiques de {{critical}} à {{newCritical}}, élevées de {{high}} à {{newHigh}}",
@@ -24,5 +24,50 @@
     "deployPending": "Un déploiement est déjà en cours ou en file.",
     "protected": "Environnement protégé : poussez sur la branche pour que le déploiement soit approuvé.",
     "noBuilder": "Les constructions ne sont pas configurées ici."
+  },
+  "auto": {
+    "title": "Reconstruire pour les correctifs de sécurité",
+    "description": "Se reconstruit seule dès qu’un correctif est confirmé. Si l’app n’est pas saine après {{minutes}} min, la version précédente revient.",
+    "saved": "Enregistré.",
+    "loadFailed": "Le réglage de reconstruction automatique n’a pas pu être chargé.",
+    "retry": "Réessayer",
+    "noPermission": "Il faut l’accès au déploiement pour modifier ce réglage.",
+    "window": {
+      "label": "Fenêtre de mise à jour (UTC)",
+      "any": "À tout moment",
+      "nightly": "Chaque nuit à partir de 03:00",
+      "weekends": "Le week-end à partir de 03:00",
+      "shared": "La mise à jour automatique des images utilise la même fenêtre."
+    },
+    "blocked": {
+      "noFix": "Activé. Aucun correctif de sécurité confirmé pour le moment.",
+      "checksOff": "Les vérifications planifiées sont désactivées, les correctifs ne sont donc pas détectés.",
+      "scanOff": "Activez l’analyse de vulnérabilités. Elle confirme qu’une nouvelle image de base est un correctif de sécurité.",
+      "limitOff": "Les reconstructions automatiques sont désactivées sur cette instance.",
+      "hourlyLimit": "En attente : la limite horaire de reconstructions automatiques est atteinte.",
+      "stopped": "L’app est arrêtée ou en veille.",
+      "protected": "Protégée : reconstruisez-la à la main ou via une approbation.",
+      "publishLocked": "La publication est verrouillée pour cette app.",
+      "rolledBack": "Ce correctif a déjà été essayé puis annulé. Reconstruisez à la main pour réessayer.",
+      "noRollback": "Aucune image épinglée de la version en service ne permet de revenir en arrière. Déployez une fois pour la créer.",
+      "cooldown": "Reconstruite récemment. Prochaine possibilité : {{time}}.",
+      "window": "Un correctif est prêt. En attente de la fenêtre de mise à jour.",
+      "frozen": "Un correctif est prêt. En attente de la fin du gel des déploiements.",
+      "nodeFull": "Le nœud n’a plus de place.",
+      "unhealthy": "L’app n’est pas saine en ce moment, une reconstruction ne pourrait pas être évaluée."
+    },
+    "run": {
+      "running": "Reconstruction de sécurité en cours depuis {{time}}.",
+      "applied": "La reconstruction de sécurité du {{time}} est en ligne et saine.",
+      "rolledBack": "La reconstruction de sécurité du {{time}} a échoué au contrôle de santé. La version précédente a été restaurée.",
+      "failed": "La reconstruction de sécurité du {{time}} a échoué.",
+      "superseded": "La reconstruction de sécurité du {{time}} a été remplacée ou arrêtée.",
+      "inconclusive": "La reconstruction de sécurité du {{time}} est en ligne, mais sa santé n’a pas pu être confirmée."
+    },
+    "failure": {
+      "buildFailed": "Le build a échoué et la version en service n’a pas été touchée.",
+      "notQueued": "Elle n’a pas pu être mise en file.",
+      "rollbackUnavailable": "L’image précédente n’existe plus. Vérifiez l’app maintenant."
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -27,6 +27,15 @@ import type { PromoteAppPlan, PromoteResult } from '../queries/promote'
 import { isStepUpRequired } from '../queries/envProtection'
 import { useStepUpGate } from '../hooks/useStepUpGate'
 import { StepUpDialog } from './env/StepUpDialog'
+import {
+  ScheduleDeployField,
+  type ScheduleDeployValue,
+} from './deploy/ScheduleDeployField'
+import {
+  defaultScheduleWhen,
+  validateScheduleAt,
+  type ScheduleAtError,
+} from '../lib/scheduleAt'
 
 // Result rows that need the operator come first.
 const RESULT_ORDER = [
@@ -34,6 +43,7 @@ const RESULT_ORDER = [
   'blocked',
   'unmatched',
   'pending_approval',
+  'scheduled',
   'promoted',
   'unchanged',
 ]
@@ -106,6 +116,13 @@ export function PromoteAllDialog({
   const [confirm, setConfirm] = useState(false)
   const [includeEnv, setIncludeEnv] = useState(false)
   const [result, setResult] = useState<PromoteResult | null>(null)
+  const [schedule, setSchedule] = useState<ScheduleDeployValue>(() => ({
+    enabled: false,
+    when: defaultScheduleWhen(Date.now()),
+  }))
+  const [scheduleError, setScheduleError] = useState<ScheduleAtError | null>(
+    null,
+  )
   const preview = useQuery(
     promotePreviewQueryOptions(projectId, from, to, open),
   )
@@ -122,8 +139,8 @@ export function PromoteAllDialog({
   })
   const data = preview.data
   const needsConfirm = data?.needs_confirmation === true
-  const canRun =
-    data?.changed === true && (!needsConfirm || confirm) && !promote.isPending
+  const hasChanges = (data?.changed ?? 0) > 0
+  const canRun = hasChanges && (!needsConfirm || confirm) && !promote.isPending
 
   function nextUnverifiedApp(r: PromoteResult): string | undefined {
     return r.apps
@@ -143,12 +160,35 @@ export function PromoteAllDialog({
     void gate.guard({ action: 'manage', app: first ?? '' }, runApprove(r))
   }
 
+  function handleRun() {
+    let runAt: string | undefined
+    if (schedule.enabled) {
+      const { error, iso } = validateScheduleAt(schedule.when, Date.now())
+      setScheduleError(error)
+      if (error) return
+      runAt = iso
+    }
+    promote.mutate(
+      {
+        from,
+        to,
+        confirm,
+        include_env: includeEnv,
+        force: false,
+        run_at: runAt,
+      },
+      { onSuccess: setResult },
+    )
+  }
+
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
       setConfirm(false)
       setIncludeEnv(false)
       setResult(null)
+      setSchedule({ enabled: false, when: defaultScheduleWhen(Date.now()) })
+      setScheduleError(null)
       promote.reset()
       approve.reset()
       verifiedApps.current = []
@@ -178,7 +218,16 @@ export function PromoteAllDialog({
 
         {result ? (
           <div role="status" className="space-y-2 text-sm">
-            <p>{t('promoteAll.done', { count: result.promoted })}</p>
+            {result.scheduled ? (
+              <p>
+                {t('promoteAll.scheduled', { count: result.scheduled })}{' '}
+                <span className="text-muted-foreground">
+                  {t('promoteAll.scheduledHint')}
+                </span>
+              </p>
+            ) : (
+              <p>{t('promoteAll.done', { count: result.promoted })}</p>
+            )}
             <ul className="max-h-60 space-y-1 overflow-auto">
               {[...result.apps]
                 .sort((a, b) => resultRank(a.status) - resultRank(b.status))
@@ -227,7 +276,7 @@ export function PromoteAllDialog({
           </p>
         ) : (
           <div className="space-y-3">
-            {data.apps.length === 0 || !data.changed ? (
+            {data.apps.length === 0 || !hasChanges ? (
               <p className="text-sm text-muted-foreground">
                 {t('promoteAll.nothing')}
               </p>
@@ -243,7 +292,11 @@ export function PromoteAllDialog({
             )}
             {data.needs_approval ? (
               <p className="text-xs text-muted-foreground">
-                {t('promoteAll.needsApproval')}
+                {t(
+                  schedule.enabled
+                    ? 'promoteAll.scheduleApproval'
+                    : 'promoteAll.needsApproval',
+                )}
               </p>
             ) : null}
             {data.env_diff.length > 0 ? (
@@ -272,6 +325,23 @@ export function PromoteAllDialog({
                   </li>
                 ))}
               </ul>
+            ) : null}
+            {hasChanges ? (
+              <Suspense fallback={null}>
+                <ScheduleDeployField
+                  value={schedule}
+                  error={scheduleError}
+                  onChange={(next) => {
+                    setSchedule(next)
+                    setScheduleError(null)
+                  }}
+                />
+                {schedule.enabled ? (
+                  <p className="pl-6 text-xs text-muted-foreground">
+                    {t('promoteAll.scheduleNote')}
+                  </p>
+                ) : null}
+              </Suspense>
             ) : null}
             {needsConfirm ? (
               <div className="flex items-center gap-2">
@@ -317,23 +387,10 @@ export function PromoteAllDialog({
             {result ? t('promoteAll.close') : t('promoteAll.cancel')}
           </Button>
           {result ? null : (
-            <Button
-              type="button"
-              disabled={!canRun}
-              onClick={() => {
-                promote.mutate(
-                  {
-                    from,
-                    to,
-                    confirm,
-                    include_env: includeEnv,
-                    force: false,
-                  },
-                  { onSuccess: setResult },
-                )
-              }}
-            >
-              {t('promoteAll.run')}
+            <Button type="button" disabled={!canRun} onClick={handleRun}>
+              {t(
+                schedule.enabled ? 'promoteAll.scheduleRun' : 'promoteAll.run',
+              )}
             </Button>
           )}
         </ModalFooter>

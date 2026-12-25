@@ -112,6 +112,82 @@ export function useBranchAction(name: string) {
   )
 }
 
+export type BranchRefreshStatus =
+  | 'running'
+  | 'succeeded'
+  | 'failed'
+  | 'unknown'
+  | 'skipped'
+  | 'missed'
+  | 'interrupted'
+
+// Wire shapes of internal/api/database_branch_refresh.go.
+export interface BranchRefreshRun {
+  id: string
+  started_by: 'schedule' | 'manual'
+  status: BranchRefreshStatus
+  reason?: string
+  duration_ms: number
+  started_at: string
+}
+
+export interface BranchRefresh {
+  available: boolean
+  reason?: string
+  masked: boolean
+  min_interval: string
+  schedule?: {
+    cron: string
+    timezone: string
+    enabled: boolean
+    paused_reason?: string
+    /** Columns of the parent without a masking rule that paused the schedule. */
+    new_columns?: string[]
+    next_run_at?: string
+  }
+  runs: BranchRefreshRun[]
+}
+
+export function useBranchRefresh(name: string, branch: string) {
+  return useQuery({
+    queryKey: [...branchKey(name), 'refresh', branch] as const,
+    queryFn: () =>
+      call<BranchRefresh>(
+        `${base(name)}/branches/${encodeURIComponent(branch)}/refresh`,
+      ),
+    refetchInterval: (q) =>
+      q.state.data?.runs.some((r) => r.status === 'running') ? POLL_MS : false,
+    retry: false,
+  })
+}
+
+export type BranchRefreshInput =
+  | { kind: 'set'; cron: string; timezone: string }
+  | { kind: 'run' | 'pause' | 'remove' }
+
+export function useBranchRefreshAction(name: string, branch: string) {
+  return useBranchMutation(name, (v: BranchRefreshInput) => {
+    const url = `${base(name)}/branches/${encodeURIComponent(branch)}/refresh`
+    switch (v.kind) {
+      case 'set':
+        return call(
+          url,
+          json('PUT', {
+            cron: v.cron,
+            timezone: v.timezone,
+            confirm: branch,
+          }),
+        )
+      case 'run':
+        return call(`${url}/run`, json('POST', { confirm: branch }))
+      case 'pause':
+        return call(url, json('PUT', { enabled: false }))
+      case 'remove':
+        return call(url, { method: 'DELETE' })
+    }
+  })
+}
+
 // Wire shape of GET .../branches/{branch}/schema-diff (internal/api/database_branches_schema_diff.go).
 export interface SchemaDiffChange {
   object:

@@ -311,6 +311,13 @@ func (rt *Router) desiredVolumeNames(ctx context.Context) (map[string]bool, erro
 	for _, u := range snapshots {
 		names[u.SnapshotVolume] = true
 	}
+	runs, err := rt.majorUpgrades.ListActiveDBUpgradeRuns(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list running upgrades: %w", err)
+	}
+	for _, r := range runs {
+		names[r.SnapshotVolume] = true
+	}
 	platform, err := tailscale.DesiredVolumes(ctx, rt.tailscale, rt.brand.ShortName)
 	if err != nil {
 		return nil, fmt.Errorf("list platform volumes: %w", err)

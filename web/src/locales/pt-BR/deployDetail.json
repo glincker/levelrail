@@ -13,6 +13,7 @@
     "title": "Status do deploy",
     "now": "Agora",
     "next": {
+      "heldNode": "Ele roda sozinho quando o servidor voltar. Cancele para descartar.",
       "queued": "Ele inicia automaticamente quando o deploy à frente terminar.",
       "held": "Libere-o pelo histórico de deploys, ou espere a janela de congelamento terminar.",
       "building": "Quando o build for bem-sucedido, o novo container inicia e precisa passar na verificação de saúde antes de receber tráfego.",
@@ -37,6 +38,7 @@
       "buildDone": "Build concluído"
     },
     "headline": {
+      "heldNode": "Este deploy espera {{node}} voltar.",
       "queued": "Este deploy está na fila atrás de outro.",
       "queuedWhy": "Este deploy está na fila: {{reason}}.",
       "held": "Este deploy está retido. {{reason}}",

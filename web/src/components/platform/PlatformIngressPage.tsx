@@ -19,6 +19,7 @@ import {
 } from '../settingsKit/settingsPage'
 
 const LanDnsCard = lazy(() => import('./LanDnsCard'))
+const LanNamesCard = lazy(() => import('./LanNamesCard'))
 
 export function PlatformIngressPage() {
   const { t } = useTranslation('ingressSettings')
@@ -47,6 +48,11 @@ export function PlatformIngressPage() {
           </section>
           <div id={LAN_DOMAIN_ANCHOR} className="contents">
             <LanDomainCard id={`${LAN_DOMAIN_ANCHOR}-section`} />
+          </div>
+          <div id="lan-names" className="contents">
+            <Suspense fallback={null}>
+              <LanNamesCard id="lan-names-section" />
+            </Suspense>
           </div>
           <div id="lan-dns" className="contents">
             <Suspense fallback={null}>

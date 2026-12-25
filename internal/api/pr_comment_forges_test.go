@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/bitbucketapp"
 	"github.com/glincker/levelrail/internal/giteaapp"
 	"github.com/glincker/levelrail/internal/gitlabapp"
 )
@@ -27,10 +28,13 @@ func (s *forgeStub) RoundTrip(r *http.Request) (*http.Response, error) {
 	switch {
 	case r.Method == http.MethodPost && (strings.HasSuffix(r.URL.Path, "/comments") || strings.HasSuffix(r.URL.Path, "/notes")):
 		var in struct {
-			Body string `json:"body"`
+			Body    string `json:"body"`
+			Content struct {
+				Raw string `json:"raw"`
+			} `json:"content"`
 		}
 		_ = json.NewDecoder(r.Body).Decode(&in)
-		s.replies = append(s.replies, in.Body)
+		s.replies = append(s.replies, in.Body+in.Content.Raw)
 		rec.WriteHeader(http.StatusCreated)
 		_, _ = rec.WriteString(`{"id":1}`)
 	case ok:
@@ -168,6 +172,84 @@ func TestPRComment_GitLabAndGitea(t *testing.T) {
 				if err != nil || !strings.Contains(fmt.Sprint(events), tt.provider+":jo_doe") {
 					t.Errorf("no app event names %s:jo_doe: %v %v", tt.provider, events, err)
 				}
+			}
+		})
+	}
+}
+
+func TestPRComment_Bitbucket(t *testing.T) {
+	const (
+		uuid    = "{d301aafa-d676-4ee0-88be-962be7417567}"
+		permAPI = "GET /2.0/workspaces/org/permissions/repositories/web"
+		prAPI   = "GET /2.0/repositories/org/web/pullrequests/7"
+		ownRepo = `{"full_name":"org/web"}`
+	)
+	routes := func(perm, account, headRepo string) map[string]string {
+		return map[string]string{
+			permAPI: fmt.Sprintf(`{"values":[{"permission":%q,"user":{"uuid":%q}}]}`, perm, account),
+			prAPI:   fmt.Sprintf(`{"id":7,"state":"OPEN","source":{"branch":{"name":"x"},"commit":{"hash":"sha1"},"repository":%s},"destination":{"branch":{"name":"main"},"repository":{"full_name":"org/web"}}}`, headRepo),
+		}
+	}
+	comment := func(repo string) []byte {
+		user := map[string]any{"uuid": uuid, "type": "user", "nickname": "jo_doe"}
+		b, _ := json.Marshal(map[string]any{"actor": user, "repository": map[string]any{"full_name": repo}, "pullrequest": map[string]any{"id": 7},
+			"comment": map[string]any{"id": 900, "content": map[string]any{"raw": "/levelrail redeploy"}, "user": user}})
+		return b
+	}
+	tests := []struct {
+		name       string
+		routes     map[string]string
+		body       []byte
+		badSecret  bool
+		wantStatus int
+		wantRun    bool
+		wantReply  string
+	}{
+		{name: "writer runs", routes: routes("write", uuid, ownRepo), body: comment("org/web"), wantStatus: 202, wantRun: true, wantReply: "requested by `jo_doe`"},
+		{name: "wrong signature", routes: routes("write", uuid, ownRepo), body: comment("org/web"), badSecret: true, wantStatus: 401},
+		{name: "reader refused", routes: routes("read", uuid, ownRepo), body: comment("org/web"), wantStatus: 202},
+		{name: "other account refused", routes: routes("admin", "{other}", ownRepo), body: comment("org/web"), wantStatus: 202},
+		{name: "lookup failure refused", body: comment("org/web"), wantStatus: 202},
+		{name: "deleted fork refused", routes: routes("write", uuid, "null"), body: comment("org/web"), wantStatus: 202, wantReply: "forks"},
+		{name: "other repository ignored", routes: routes("write", uuid, ownRepo), body: comment("org/other"), wantStatus: 200},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &forgeStub{routes: tt.routes}
+			rt, db := newGitConnTestRouter(t, authorizedBitbucketSecrets(t), WithGitSourceSecrets(newFakeGitSourceSecrets()), WithPRCommentCommands(testPRCommentConfig()))
+			rt.prCommands.run = func(f func()) { f() }
+			cookie := loginTestSession(t, rt, db)
+			seedBitbucketAppConnection(t, db)
+			rt.bitbucketAppClient = &bitbucketapp.Client{HTTP: &http.Client{Transport: stub}}
+			seedApp(t, db, "web")
+			secret := connectGitSource(t, rt, cookie, `{"repo_url":"https://bitbucket.org/org/web.git","branch":"main"}`).WebhookSecret
+			if err := db.SetGitSourcePRCommentCommands(context.Background(), "web", true); err != nil {
+				t.Fatal(err)
+			}
+			builder := &sequencedBuilder{db: db, tag: "levelrail/web:sha1"}
+			rt.builder = builder
+			rt.gitSourceFetch = newFakeGitSourceFetch(&[]fakeGitSourceFetchCall{}, t.TempDir(), new(bool), nil)
+			rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) { return "sha1", nil }
+			if tt.badSecret {
+				secret = "wrong"
+			}
+
+			req := httptest.NewRequest(http.MethodPost, "/api/v1/webhooks/github/web", bytes.NewReader(tt.body))
+			req.Header.Set("X-Event-Key", "pullrequest:comment_created")
+			req.Header.Set("X-Hub-Signature", sign([]byte(secret), tt.body))
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, req)
+			if rec.Code != tt.wantStatus {
+				t.Fatalf("status = %d, want %d, body = %s", rec.Code, tt.wantStatus, rec.Body.String())
+			}
+			if ran := len(builder.calls) == 1; ran != tt.wantRun {
+				t.Errorf("builds = %d, want run = %v, replies = %q", len(builder.calls), tt.wantRun, stub.replies)
+			}
+			if tt.wantReply == "" && len(stub.replies) != 0 {
+				t.Errorf("replies = %q, want none", stub.replies)
+			}
+			if tt.wantReply != "" && !strings.Contains(strings.Join(stub.replies, ""), tt.wantReply) {
+				t.Errorf("replies = %q, want one with %q", stub.replies, tt.wantReply)
 			}
 		})
 	}

@@ -65,7 +65,7 @@ func runAppsPreviews(prog string, args []string, stdout, stderr io.Writer, looku
 func appsPreviewsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps previews list [app-name] [flags]                list previews for an app, or across every app
-  %[1]s apps previews create <app-name> --pr N --image REF [flags]   deploy a CI-built image as a preview (aliases: ls for list, rm for teardown)
+  %[1]s apps previews create <app-name> --pr N --image REF [flags]   deploy CI-built images as a preview (aliases: ls for list, rm for teardown)
   %[1]s apps previews limits [app-name] [flags]              show or change preview caps, fork policy and TTL
   %[1]s apps previews approve <app-name> <pr-number> --yes   deploy a held fork pull request once
   %[1]s apps previews teardown <app-name> <pr-number> [flags]   tear down one PR's preview right now (alias: delete)
@@ -79,7 +79,7 @@ func appsPreviewsUsage(prog string) string {
   %[1]s apps previews settings <app-name> [flags]            show or change lifecycle, resource, database and exposure policy
   %[1]s apps previews enable <app-name> [flags]              opt an app into preview environments
   %[1]s apps previews disable <app-name> [flags]             opt an app back out
-  %[1]s apps previews pr-status enable <app-name> [flags]    opt into a GitHub PR comment/commit status per preview deploy
+  %[1]s apps previews pr-status enable <app-name> [flags]    opt into one pull request comment and commit status per preview
   %[1]s apps previews pr-status disable <app-name> [flags]   opt back out
   %[1]s apps previews sweep [flags]                          tear down every stale preview now, across all apps
   %[1]s apps previews groups list [flags]                     list sibling previews by repository and pull request

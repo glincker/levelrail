@@ -823,8 +823,19 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 	c.sidecarsOn = len(desired.Sidecars) > 0
 
 	if !desired.Suspended {
+		// A failed listing is reported by the later steps, which never touch a paused container.
+		listed, _ := c.listPrefix(ctx, c.serviceName)
+		owned := c.filterStale(withNamePrefix(listed, c.serviceName+"-"), nil)
+		if backupHeld(owned) {
+			return heldResult(), nil
+		}
 		if err := c.endNap(ctx, desired); err != nil {
 			return notReady("WakeFailed", err), fmt.Errorf("application/%s: end nap: %w", c.serviceName, err)
+		}
+		if err := c.resumeOrphans(ctx, owned); errors.Is(err, errPausedMidPass) {
+			return heldResult(), nil
+		} else if err != nil {
+			return notReady("ResumeFailed", err), fmt.Errorf("application/%s: %w", c.serviceName, err)
 		}
 	}
 
@@ -843,6 +854,10 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		// The bare name also matches other services, so keep only this one's replicas and sidecars.
 		all := withNamePrefix(listed, c.serviceName+"-")
 		idled := c.filterStale(all, nil)
+		if backupHeld(idled) {
+			// The stop waits for the backup, which would otherwise archive an app killed mid-write.
+			return heldResult(), nil
+		}
 		c.restartBackoff.noteIdled(idled)
 		var napping []string
 		var dropped string
@@ -986,6 +1001,9 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		// wrong here means guessing wrong about whether it's safe to
 		// remove an old container.
 		return notReady("StrategyUnrecognized", fmt.Errorf("unrecognized deploy strategy %q", strategy)), nil
+	}
+	if errors.Is(err, errPausedMidPass) {
+		return heldResult(), nil
 	}
 	if isReady(result) {
 		if c.namesRequeue.Swap(false) && result.RequeueAfter == 0 {
@@ -1166,6 +1184,9 @@ func (c *Controller) reconcileRecreate(ctx context.Context, targets []string, de
 	if err != nil {
 		return notReady("CleanupFailed", err), fmt.Errorf("application/%s: list existing containers: %w", c.serviceName, err)
 	}
+	if slices.ContainsFunc(existing, pausedNow) {
+		return reconcile.Result{}, errPausedMidPass
+	}
 	stopped := func() {}
 	if anyRunning(existing) {
 		stopped = c.holdRequests(ctx)
@@ -1291,6 +1312,9 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 	state, err := c.inspectByName(ctx, target)
 	if err != nil {
 		return replicaOutcome{reason: "InspectFailed"}, fmt.Errorf("inspect %q: %w", target, err)
+	}
+	if state != nil && pausedNow(*state) {
+		return replicaOutcome{reason: "ContainerPaused"}, fmt.Errorf("%q: %w", target, errPausedMidPass)
 	}
 
 	if incarnationMismatch(state, desired) {

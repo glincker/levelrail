@@ -2,6 +2,7 @@ package deploy
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"maps"
 
@@ -145,6 +146,51 @@ func restoreProcesses(current store.DesiredService, snap store.DeployAttemptSnap
 	}
 	current.ProcessUpdate = &procs
 	return current
+}
+
+// stopPreviewWorkers zeroes the workers of a pull request preview an image deploy or rollback is about to
+// change: they start again only after the next push proves the database is its own. Unknown refuses.
+func stopPreviewWorkers(ctx context.Context, src any, svc store.DesiredService) (store.DesiredService, error) {
+	var procs map[string]spec.Process
+	if svc.ProcessUpdate != nil {
+		procs = *svc.ProcessUpdate
+	} else if r, ok := src.(processReader); ok {
+		var err error
+		if procs, err = r.GetServiceProcesses(ctx, svc.Name); err != nil {
+			return svc, fmt.Errorf("read worker processes: %w", err)
+		}
+	}
+	workers := spec.WorkerNames(procs)
+	if len(workers) == 0 {
+		return svc, nil
+	}
+	lookup, ok := src.(interface {
+		IsPreviewService(ctx context.Context, service string) (bool, error)
+	})
+	if !ok {
+		return svc, errors.New("cannot tell whether this app is a preview, refusing to start its workers")
+	}
+	preview, err := lookup.IsPreviewService(ctx, svc.Name)
+	if err != nil {
+		return svc, err
+	}
+	if !preview {
+		return svc, nil
+	}
+	procs = zeroWorkers(procs)
+	svc.ProcessUpdate, svc.RollbackNote = &procs, ""
+	return svc, nil
+}
+
+// zeroWorkers is procs with every worker at zero replicas.
+func zeroWorkers(procs map[string]spec.Process) map[string]spec.Process {
+	out := maps.Clone(procs)
+	for _, name := range spec.WorkerNames(out) {
+		w, none := out[name], 0
+		w.Replicas = &none
+		out[name] = w
+	}
+	return out
 }
 
 // legacyProcessesNote tells the operator a rollback could not restore workers.

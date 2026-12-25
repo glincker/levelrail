@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -1051,4 +1052,52 @@ func TestPersonRotatingAfterAnOwnerlessRotationRestoresApprovals(t *testing.T) {
 	}
 	h.waitIdle(t)
 	h.waitPendingImages(t)
+}
+
+func TestPushDeployThatWaitedForItsServerRechecksTheWebhook(t *testing.T) {
+	ctx := context.Background()
+	const before, after = "ghcr.io/acme/web:latest@" + oldDigest, "ghcr.io/acme/web:latest@" + newDigest
+	for _, tc := range []struct {
+		name, status, reason, image string
+		change                      func(t *testing.T, h *pushHarness, id string)
+	}{
+		{"unchanged", store.DeployAttemptStatusSucceeded, "Released", after, func(*testing.T, *pushHarness, string) {}},
+		{"opted out", store.DeployAttemptStatusFailed, "webhook was rotated", before, func(t *testing.T, h *pushHarness, _ string) {
+			if err := h.db.SetImageAutoUpdate(ctx, "web", false); err != nil {
+				t.Fatal(err)
+			}
+		}},
+		{"rotated", store.DeployAttemptStatusFailed, "webhook was rotated", before, func(t *testing.T, h *pushHarness, _ string) {
+			h.rotate(t, h.cookie, "")
+		}},
+		{"stored without a hash", store.DeployAttemptStatusFailed, "webhook was rotated", before, func(t *testing.T, h *pushHarness, id string) {
+			if _, err := h.db.ExecContext(ctx, `UPDATE deploy_attempts SET held_request = json_remove(held_request, '$.hook_hash') WHERE id = ?`, id); err != nil {
+				t.Fatal(err)
+			}
+		}},
+		{"outside the window", store.DeployAttemptStatusHeld, "outside the update window", before, func(t *testing.T, h *pushHarness, _ string) {
+			cron := fmt.Sprintf("0 %d * * *", time.Now().UTC().Add(6*time.Hour).Hour())
+			if err := h.db.SetImageAutoUpdateWindow(ctx, "web", cron, 30); err != nil {
+				t.Fatal(err)
+			}
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newPushHarness(t, before)
+			placeWebOnOfflineNode(t, h.db)
+			req := httptest.NewRequest(http.MethodPost, h.path, nil).WithContext(withRegistryPushActor(ctx, registryProviderGHCR, "web"))
+			push := withHook(h, &registryPush{Provider: registryProviderGHCR, Repo: "ghcr.io/acme/web", Tag: "latest", Digest: newDigest, signed: true})
+			if out, status := h.rt.runRegistryPushOnce(req, "web", push); status != http.StatusAccepted {
+				t.Fatalf("push = %d %q, want it to wait", status, out)
+			}
+			attempts, err := h.db.ListDeployAttempts(ctx, "web")
+			if err != nil || len(attempts) != 1 || nodeWaitOf(attempts[0]) == nil {
+				t.Fatalf("attempts = %+v, %v; want one waiting", attempts, err)
+			}
+			tc.change(t, h, attempts[0].ID)
+			setWorkerOnline(t, h.db)
+			releaseHeldDeploys(t, h.rt, h.db)
+			assertWait(t, h.db, attempts[0].ID, tc.status, tc.reason, tc.image)
+		})
+	}
 }

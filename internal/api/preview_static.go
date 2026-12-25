@@ -95,7 +95,7 @@ func (rt *Router) deployPreviewStatic(ctx context.Context, appName, previewName 
 	// A static build reads build args only, so app env never needs to reach it.
 	svcSpec.Port, svcSpec.Env = 0, nil
 	svcSpec.Domains = domainSlice(wantDomain)
-	req := deploy.Request{ServiceName: previewName, Service: svcSpec, Stored: prod, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepo: previewName, Preview: true, PreviewParent: appName, CheckBaseImage: rt.previewImageCheck(previewName), ProjectID: prod.ProjectID}
+	req := deploy.Request{ServiceName: previewName, AppID: previewName, Service: svcSpec, Stored: prod, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepo: previewName, Preview: true, PreviewParent: appName, CheckBaseImage: rt.previewImageCheck(previewName), ProjectID: prod.ProjectID}
 	ctx = imagesig.WithProjectID(ctx, prod.ProjectID)
 
 	if err := rt.inheritSitePassword(ctx, appName, previewName); err != nil {
@@ -171,11 +171,31 @@ func (rt *Router) teardownPreviewStatic(ctx context.Context, previewName string)
 	}
 	// Domains are read first: the site row (and its domain claims) is gone after removal.
 	var domains []string
-	if g, ok := rt.staticSites.(staticSiteGetter); ok {
-		if site, err := g.GetStaticSite(ctx, previewName); err == nil {
-			domains = site.Domains
-		}
+	if site, err := rt.lookupStaticSite(ctx, previewName); err == nil && site != nil {
+		domains = site.Domains
 	}
+	return rt.removePreviewSite(ctx, previewName, domains)
+}
+
+// teardownOwnedPreviewSite removes the site called name only when owner is the preview that
+// published it. A branch deploy name says nothing about ownership, so any other site is kept.
+func (rt *Router) teardownOwnedPreviewSite(ctx context.Context, name, owner string) []string {
+	site, err := rt.lookupStaticSite(ctx, name)
+	if err != nil {
+		rt.logger.Error("api: teardown preview static site: load failed", slog.String("error", err.Error()), slog.String("site", name))
+		return []string{"static:" + name}
+	}
+	if site == nil {
+		return nil
+	}
+	if site.Owner != owner {
+		rt.logger.Warn("api: teardown preview static site: kept a site it does not own", slog.String("site", name), slog.String("preview_app_id", owner))
+		return nil
+	}
+	return rt.removePreviewSite(ctx, name, site.Domains)
+}
+
+func (rt *Router) removePreviewSite(ctx context.Context, previewName string, domains []string) []string {
 	if err := rt.removeStaticSite(ctx, previewName); err != nil {
 		rt.logger.Error("api: teardown preview static site failed", slog.String("error", err.Error()), slog.String("preview_app_id", previewName))
 		return []string{"static:" + previewName}
@@ -206,10 +226,19 @@ func (rt *Router) removePreviewGates(ctx context.Context, domains []string) []st
 	return failed
 }
 
-// staticPreviewNames lists the site names that belong to a live preview row,
+// staticPreviewNames lists the site names that belong to a live preview or branch deploy row,
 // so the orphan sweep never removes a preview that has no service row.
 func (rt *Router) staticPreviewNames(ctx context.Context) (map[string]bool, error) {
 	out := map[string]bool{}
+	if rt.branchDeploys != nil {
+		branches, err := rt.branchDeploys.ListBranchDeploys(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("list branch deploys: %w", err)
+		}
+		for _, b := range branches {
+			out[b.DeployAppID] = true
+		}
+	}
 	if rt.previewEnvironments == nil {
 		return out, nil
 	}

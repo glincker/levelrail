@@ -1,4 +1,9 @@
 {
+  "waitingDeploy": {
+    "title": "Ein Deploy wartet auf Node {{node}}",
+    "body": "Er läuft automatisch, sobald der Node zurück ist und alle Prüfungen wiederholt wurden. Er verfällt {{until}}. Ein neuerer Deploy ersetzt ihn.",
+    "cancel": "Deploy abbrechen"
+  },
   "neverConnected": {
     "badge": "Nie verbunden",
     "title": "Dieser Node wurde registriert, aber sein Agent hat sich nie verbunden",
@@ -814,7 +819,7 @@
   "offlineApp": {
     "title": "Node {{node}} ist offline, seit {{since}} nicht gesehen",
     "titleUnknown": "Node {{node}} ist offline",
-    "body": "Container laufen darauf weiter, aber der Mesh-Ingress ist ausgefallen, und diese App lässt sich nicht ändern, bis der Node zurückkehrt.",
+    "body": "Container laufen darauf weiter, aber der Mesh-Ingress ist ausgefallen. Ein neuer Deploy wartet, bis der Node zurückkehrt, andere Änderungen werden abgelehnt.",
     "view": "Node anzeigen"
   },
   "taints": {

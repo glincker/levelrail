@@ -24,6 +24,8 @@ type staticOpts struct {
 	maxBytes          int64
 	dryRun, yes       bool
 	urlWait           time.Duration
+	// preview names a preview of an app that exists; the app itself is left as it is.
+	preview string
 }
 
 func isZipPath(p string) bool { return strings.EqualFold(filepath.Ext(p), ".zip") }
@@ -113,6 +115,9 @@ func runDeployStatic(prog, src string, o staticOpts, newClient func() *Client, s
 			return uploadZipFile(ctx, c, name, src, st.Size(), &res, stderr, jsonOut)
 		}
 	}
+	if o.preview != "" {
+		say("  preview %q: the app itself is not changed", o.preview)
+	}
 	if o.dryRun {
 		return writeScheduledTaskResult(stdout, stderr, of, res, func() {
 			for _, p := range res.FileList {
@@ -125,6 +130,9 @@ func runDeployStatic(prog, src string, o staticOpts, newClient func() *Client, s
 		return exitUsage
 	}
 	client := newClient()
+	if o.preview != "" {
+		return runPreviewDeploy(ctx, client, prog, previewDeploy{app: name, name: o.preview, build: previewBuild(inf), timeout: o.timeout, upload: upload}, stdout, stderr, of, jsonOut)
+	}
 	if err := ensureUploadApp(ctx, client, inf, newDeployEnv(), &res, say); err != nil {
 		return reportError(stdout, stderr, jsonOut, rollbackCreatedApp(ctx, client, prog, &res, err))
 	}

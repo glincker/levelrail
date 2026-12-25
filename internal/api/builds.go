@@ -152,6 +152,8 @@ type triggerBuildResponse struct {
 	Status        string `json:"status,omitempty"`
 	QueuePosition int    `json:"queue_position,omitempty"`
 	WaitReason    string `json:"wait_reason,omitempty"`
+	// WaitingForNode is set, with status "held", when the build waits for the app's offline server.
+	WaitingForNode *nodeWaitResource `json:"waiting_for_node,omitempty"`
 	// GitSourceNote says what the build did to the app's git source: connected it, or kept a different one.
 	GitSourceNote string `json:"git_source_note,omitempty"`
 	// Webhook is set when the build connected a new git source: whether push-to-deploy is on.
@@ -288,15 +290,18 @@ func (rt *Router) cloneCredential(ctx context.Context, name, repoURL string, all
 
 // triggerRepoAllowed keeps a team-scoped caller on the app's own connected
 // repository, so a request URL cannot borrow another source's cached mirror.
-func (rt *Router) triggerRepoAllowed(r *http.Request, name, repoURL string) bool {
-	if gitHubAppTokenAllowed(r.Context()) || rt.gitSources == nil {
-		return true
+func (rt *Router) triggerRepoAllowed(ctx context.Context, name, repoURL string) (bool, error) {
+	if gitHubAppTokenAllowed(ctx) || rt.gitSources == nil {
+		return true, nil
 	}
-	gs, err := rt.gitSources.GetGitSource(r.Context(), name)
-	if err != nil || gs == nil {
-		return true
+	gs, err := rt.gitSources.GetGitSource(ctx, name)
+	if errors.Is(err, store.ErrGitSourceNotFound) || (err == nil && gs == nil) {
+		return true, nil
 	}
-	return sameRepoURL(gs.RepoURL, repoURL)
+	if err != nil {
+		return false, fmt.Errorf("load git source: %w", err)
+	}
+	return sameRepoURL(gs.RepoURL, repoURL), nil
 }
 
 // gitHubAppTokenAllowed reports whether the request's caller may be handed a
@@ -500,7 +505,10 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, "ref is required")
 			return
 		}
-		if !rt.triggerRepoAllowed(r, name, req.RepoURL) {
+		if allowed, err := rt.triggerRepoAllowed(r.Context(), name, req.RepoURL); err != nil {
+			rt.internalError(w, "api: trigger build: check repository failed", err, slog.String("name", name))
+			return
+		} else if !allowed {
 			writeError(w, http.StatusForbidden, "repo_url must match the app's connected git source")
 			return
 		}
@@ -550,6 +558,18 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 	if inline.hash != "" {
 		source = store.DeployAttemptSourceUpload
 		attemptCtx = withInlineCommitMeta(attemptCtx, inline)
+	}
+
+	// Uploads and inline files expire on their own schedule, so only a source that can be fetched again may wait.
+	if req.UploadHash == "" && inline.hash == "" {
+		resp, handled := rt.holdBuildForNode(w, r, *existing, req, buildReq, freezeNote, allowPrivateRepoAuth)
+		if handled {
+			if resp != nil {
+				resp.GitSourceNote, resp.Webhook = gitNote, gitHook
+				writeJSON(w, http.StatusAccepted, *resp)
+			}
+			return
+		}
 	}
 
 	rt.buildStartMu.Lock()

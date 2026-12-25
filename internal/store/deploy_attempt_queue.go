@@ -62,6 +62,21 @@ func (db *DB) StartQueuedDeployAttempt(ctx context.Context, id string, now time.
 	return movedRows(res, err, "start queued deploy attempt", id)
 }
 
+// MoveWaitingDeploy moves a build that waited for its server into the queue, or from running back to held. startedAt
+// keeps the time it was asked for, which decides whether a newer deploy replaced it. Reports whether it moved.
+func (db *DB) MoveWaitingDeploy(ctx context.Context, id, from, to, reason string, startedAt, now time.Time) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
+	queuedAt := ""
+	if to == DeployAttemptStatusQueued {
+		queuedAt = now.UTC().Format(time.RFC3339Nano)
+	}
+	res, err := db.ExecContext(ctx, `
+		UPDATE deploy_attempts SET status = ?, reason = ?, started_at = ?, queued_at = ?
+		WHERE id = ? AND status = ?
+	`, to, secretmask.Mask(reason), startedAt.UTC().Format(time.RFC3339Nano), queuedAt, id, from)
+	return movedRows(res, err, "move waiting deploy attempt", id)
+}
+
 // FinishRunningDeployAttempt finishes an attempt only while it is still
 // running, so a queue replay never overwrites an outcome the deploy itself
 // already recorded. Reports whether it moved.

@@ -157,7 +157,14 @@
       "summary": "{{count}} backups would be deleted, {{size}} freed",
       "delete": "would be deleted",
       "keep": "kept: {{why}}"
-    }
+    },
+    "excludes": "Deixar fora dos backups",
+    "excludesHint": "Um caminho de pasta ou arquivo por linha, relativo ao volume. * é o único curinga. Uma restauração substitui o volume inteiro e esses arquivos somem: liste apenas o que o app consegue recriar.",
+    "excludesCheck": "Verificar tamanho",
+    "excludesChecking": "Verificando...",
+    "excludesResult": "Deixa de fora {{size}} de {{total}}",
+    "excludesNoMatch": "não corresponde a nada agora",
+    "excludesFiles": "Arquivos: {{count}}, {{size}}"
   },
   "drills": {
     "title": "Testes de restauração",
@@ -176,6 +183,7 @@
       "running": "Em execução",
       "passed": "Aprovado",
       "failed": "Falhou",
+      "canceled": "Cancelado",
       "unverified": "restaurado, conteúdo não verificado"
     },
     "trigger": {
@@ -767,6 +775,7 @@
     "running": "Teste de restauração em andamento",
     "ok": "Último teste de restauração: ok {{when}}, {{seconds}} s, {{size}}",
     "failed": "Último teste de restauração: falhou {{when}}, {{seconds}} s",
+    "canceled": "Último teste de restauração: cancelado {{when}}",
     "startedTitle": "Teste de restauração iniciado.",
     "startedBody": "O resultado aparece aqui quando terminar.",
     "startFailed": "Não foi possível iniciar o teste de restauração.",
@@ -891,6 +900,7 @@
     "passed": "Last drill passed",
     "failed": "Last drill failed",
     "running": "Drill running",
+    "canceled": "Último teste cancelado",
     "trend": "Recent restore drills, oldest first",
     "saveFailed": "Could not save the drill schedule.",
     "choice": {
@@ -1031,6 +1041,72 @@
     "more": {
       "label": "Mais provedores",
       "caption": "SFTP, NAS, outro S3"
+    }
+  },
+  "restoreCompare": {
+    "title": "O que esta restauração altera",
+    "loading": "Comparando o backup com os arquivos atuais...",
+    "failed": "Não foi possível comparar os arquivos: {{error}}",
+    "retry": "Tentar novamente",
+    "delete": "Excluir",
+    "overwrite": "Sobrescrever",
+    "add": "Adicionar",
+    "same": "Os arquivos atuais já correspondem a este backup.",
+    "unchanged": "Arquivos sem alteração: {{count}}.",
+    "leftOut": "Este backup deixou {{paths}} de fora. Os arquivos atuais ali ({{count}}, {{size}}) serão excluídos e não voltarão.",
+    "acceptExcluded": "Excluir definitivamente os arquivos atuais em {{paths}}. Este backup não os contém.",
+    "incomplete": "Arquivos mudaram durante a leitura, então alguns podem faltar.",
+    "showFiles": "Mostrar arquivos",
+    "truncated": "A lista está cortada. Os totais acima estão completos.",
+    "showMore": "Mostrar mais"
+  },
+  "cancelRun": {
+    "canceled": "Cancelado",
+    "canceling": "Cancelando...",
+    "keep": "Continuar executando",
+    "backup": {
+      "action": "Cancelar backup",
+      "title": "Cancelar este backup?",
+      "body": "A cópia incompleta é descartada. Um app pausado é retomado e o comando pós-backup dele ainda é executado."
+    },
+    "restore": {
+      "action": "Cancelar restauração",
+      "title": "Cancelar esta restauração?",
+      "body": "Só é possível até a restauração começar a substituir dados. Até lá, nada mudou. Depois disso, ela vai até o fim."
+    },
+    "drill": {
+      "action": "Cancelar teste",
+      "title": "Cancelar este teste de restauração?",
+      "body": "A cópia de teste é excluída. O backup e seus dados ativos não são alterados."
+    }
+  },
+  "recipe": {
+    "title": "Receita de backup do {{template}}",
+    "description": "Configurações que o modelo sugere para este volume. Nada muda até você salvar.",
+    "use": "Usar receita",
+    "used": "Preenchido abaixo. Revise os comandos e salve a política.",
+    "applied": "Em uso",
+    "noAccess": "Para aplicar, é preciso a permissão write:sensitive neste app.",
+    "offer": "{{template}} tem uma receita de backup para este volume",
+    "review": "Revisar receita",
+    "include": "Aplicar a receita de backup do {{template}}",
+    "result": "Receita de backup: {{status}}.",
+    "excludes": "Deixa de fora",
+    "hooksWarning": "Estes comandos rodam dentro do contêiner do app em cada backup.",
+    "hooksKept": "Seus próprios comandos de hook continuam. Os da receita não são usados.",
+    "pause": "Pausa o app enquanto o arquivo é transmitido.",
+    "sqlite": "A pausa mantém o banco de dados SQLite consistente:",
+    "afterRestore": "Depois de uma restauração",
+    "kind": {
+      "cache": "cache",
+      "thumbnails": "miniaturas",
+      "transcodes": "mídia convertida",
+      "logs": "logs"
+    },
+    "step": {
+      "immich_jobs": "Execute os trabalhos de miniaturas e transcodificação de vídeo para todos os itens na página de trabalhos do Immich.",
+      "nextcloud_maintenance": "Desative o modo de manutenção do Nextcloud. O backup é feito enquanto ele está ativo.",
+      "nextcloud_previews": "Verifique novamente os dados de apps do Nextcloud para que as prévias sejam geradas de novo."
     }
   }
 }

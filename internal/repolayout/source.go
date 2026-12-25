@@ -79,6 +79,7 @@ type Hosts struct {
 	GitLab          string
 	Gitea           string
 	BitbucketServer string
+	AzureDevOps     string
 }
 
 // ErrUnsupportedHost means no provider API matches the repository URL, and
@@ -99,6 +100,10 @@ func NewAPISource(client *http.Client, repoURL, branch, token string, hosts Host
 	host := strings.ToLower(u.Host)
 	base := u.Scheme + "://" + u.Host
 	switch {
+	case host == bitbucketCloudHost:
+		return newBitbucketCloudSource(client, u, branch, token)
+	case IsAzureCloudHost(u.Hostname()) || (hosts.AzureDevOps != "" && host == strings.ToLower(hosts.AzureDevOps)):
+		return newAzureSource(client, u, branch, token)
 	case host == "github.com" || host == "www.github.com":
 		return &githubSource{c: client, api: "https://api.github.com", repo: full, ref: branch, token: token}, nil
 	case hosts.GitHub != "" && host == strings.ToLower(hosts.GitHub):
@@ -142,6 +147,10 @@ func doGet(ctx context.Context, c *http.Client, rawURL string, hdr map[string]st
 		return nil, fmt.Errorf("get %s: %w", req.URL.Redacted(), err)
 	}
 	defer func() { _ = resp.Body.Close() }()
+	// Azure DevOps answers 203 with a sign-in page instead of 401.
+	if resp.StatusCode == http.StatusNonAuthoritativeInfo {
+		return nil, &StatusError{Status: http.StatusUnauthorized, Body: "sign-in required"}
+	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		snippet, _ := io.ReadAll(io.LimitReader(resp.Body, 256))
 		return nil, &StatusError{Status: resp.StatusCode, Body: strings.TrimSpace(string(snippet))}

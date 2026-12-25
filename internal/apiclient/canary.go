@@ -51,6 +51,16 @@ type CanaryResource struct {
 	CommitSHA    string          `json:"commit_sha,omitempty"`
 	Build        *CanaryBuild    `json:"build,omitempty"`
 	GitRef       string          `json:"git_ref,omitempty"`
+	Services     []CanaryService `json:"services,omitempty"`
+}
+
+// CanaryService is one service of a repository that deploys several. A canary of it is started on Name.
+type CanaryService struct {
+	Name    string `json:"name"`
+	Service string `json:"service"`
+	FromGit bool   `json:"from_git"`
+	Active  bool   `json:"active"`
+	Reason  string `json:"reason,omitempty"`
 }
 
 // CanaryBuild is a canary whose image is still being built from git.

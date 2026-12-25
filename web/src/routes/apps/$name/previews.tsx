@@ -1,15 +1,17 @@
 import { lazy, Suspense } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '../../../i18n/untypedNamespaceT'
+import { usePreviewTarget } from '../../../hooks/usePreviewTarget'
 import { useApp } from '../../../queries/apps'
 import { useGitSource } from '../../../queries/gitSources'
 import { usePreviewEnvironments } from '../../../queries/previewEnvironments'
 import { showPreviewExtras } from '../../../lib/appTabState'
-import { supportsPrFeatures } from '../../../lib/gitProviderSupport'
+import { isAzureDevOpsSource } from '../../../lib/gitProviderSupport'
 import { PreviewEnvironmentsCard } from '../../../components/PreviewEnvironmentsCard'
 import { PreviewTtlCard } from '../../../components/PreviewTtlCard'
 import { BranchDeploysCard } from '../../../components/BranchDeploysCard'
 import { DeployContextsCard } from '../../../components/DeployContextsCard'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // Policy and lifecycle forms sit below the fold, so they load on demand to keep the route chunk small.
 const PreviewPolicyCard = lazy(() =>
@@ -31,31 +33,34 @@ function PreviewsSection() {
   const { name } = Route.useParams()
   const { data: app } = useApp(name)
   const t = useUntypedNamespaceT('previews')
-  const source = useGitSource(name)
-  const prPreviews = supportsPrFeatures(source.data?.connection?.provider)
-  const previews = usePreviewEnvironments(name)
+  // Previews of a compose or multi-service app belong to the whole app, not to this service.
+  const { target, pending } = usePreviewTarget(name)
+  const source = useGitSource(target)
+  const isAzure = isAzureDevOpsSource(source.data)
+  const previews = usePreviewEnvironments(target)
   const extras = showPreviewExtras({
     loading: source.isLoading || previews.isLoading,
     prPreviewsOn: source.data?.preview_enabled ?? false,
     previewCount: previews.data?.length ?? 0,
   })
 
+  if (pending) return <LevelrailLoader />
+
   return (
     <div className="space-y-6">
-      {prPreviews ? (
-        <PreviewEnvironmentsCard app={app} />
-      ) : (
-        <p className="text-sm text-muted-foreground" role="status">
-          {t('pushOnlyProvider')}
-        </p>
-      )}
+      <PreviewEnvironmentsCard
+        app={target === name ? app : { ...app, name: target }}
+      />
+      {isAzure ? (
+        <p className="text-sm text-muted-foreground">{t('azureHint')}</p>
+      ) : null}
       {extras ? <PreviewTtlCard /> : null}
-      <BranchDeploysCard appName={name} />
-      {extras ? <DeployContextsCard appName={name} /> : null}
-      {extras && prPreviews ? (
+      <BranchDeploysCard appName={target} grouped={target !== name} />
+      {extras ? <DeployContextsCard appName={target} /> : null}
+      {extras ? (
         <Suspense fallback={null}>
-          <PreviewPolicyCard appName={name} />
-          <PreviewLifecycleCard appName={name} />
+          <PreviewPolicyCard appName={target} />
+          <PreviewLifecycleCard appName={target} />
         </Suspense>
       ) : null}
     </div>

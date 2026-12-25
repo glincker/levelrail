@@ -445,6 +445,7 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		// A static site can keep the group alive, but with no service left its push token must stop working.
 		if groupName != "" && groupName != name && (orphaned || rt.appGroupEmpty(ctx, existing.AppID)) {
 			rt.removeGroupPushRemote(ctx, existing.AppID)
+			rt.removeGroupUploads(ctx, groupName)
 		}
 		unlockSweep()
 		if groupGone {
@@ -713,6 +714,21 @@ func (rt *Router) removeGroupPushRemote(ctx context.Context, appID string) {
 		}
 	}
 	rt.removeAppPushMirror(appID)
+}
+
+// removeGroupUploads deletes the folders sent for previews of a multi-service or compose app, which are
+// kept under its name. A service of that name owns them instead and removes them with itself.
+func (rt *Router) removeGroupUploads(ctx context.Context, name string) {
+	st := rt.uploadStore()
+	if st == nil {
+		return
+	}
+	if _, err := rt.apps.GetDesiredService(ctx, name); !errors.Is(err, store.ErrServiceNotFound) {
+		return
+	}
+	if err := st.RemoveApp(name); err != nil {
+		rt.logger.Warn("api: delete app: remove uploads failed", slog.String("error", err.Error()), slog.String("name", name))
+	}
 }
 
 // deleteAppIfOrphaned deletes the store.App row identified by appID once

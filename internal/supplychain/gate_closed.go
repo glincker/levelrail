@@ -26,6 +26,8 @@ func scanFailureCause(err error) string {
 	switch {
 	case errors.Is(err, context.DeadlineExceeded):
 		return "scanner timed out"
+	case errors.Is(err, errPartsNotScanned):
+		return "one image for Intel and ARM servers cannot be scanned, turn that option off in the app's build settings"
 	}
 	var syn *json.SyntaxError
 	var typ *json.UnmarshalTypeError

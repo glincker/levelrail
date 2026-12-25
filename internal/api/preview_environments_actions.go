@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
 )
@@ -128,11 +129,15 @@ func (rt *Router) handleRedeployPreviewEnvironment(w http.ResponseWriter, r *htt
 // the image its service runs now; a git preview reuses its recorded head commit.
 func (rt *Router) redeployRunner(ctx context.Context, p store.PreviewEnvironment, gs store.GitSource) (func(context.Context), int, string) {
 	if isImagePreview(p) {
-		svc, err := rt.apps.GetDesiredService(ctx, p.PreviewAppID)
-		if err != nil || svc.Image == "" {
+		req := createPreviewRequest{PRNumber: p.PRNumber, Branch: p.Branch, SHA: p.HeadSHA}
+		if isGroupedPreviewSource(gs) {
+			req.Images = rt.recordedPreviewImages(ctx, p.PreviewAppID, gs)
+		} else if svc, err := rt.apps.GetDesiredService(ctx, p.PreviewAppID); err == nil {
+			req.Image = svc.Image
+		}
+		if req.Image == "" && len(req.Images) == 0 {
 			return nil, http.StatusConflict, "the image this preview ran is no longer recorded: create it again"
 		}
-		req := createPreviewRequest{PRNumber: p.PRNumber, Image: svc.Image, Branch: p.Branch, SHA: p.HeadSHA}
 		return func(dctx context.Context) {
 			_, status, msg := rt.deployPreviewFromImage(context.WithValue(dctx, previewNoEvictKey{}, true), p.AppName, gs, req)
 			if status >= http.StatusBadRequest {
@@ -157,6 +162,27 @@ func (rt *Router) redeployRunner(ctx context.Context, p store.PreviewEnvironment
 	return func(dctx context.Context) {
 		rt.deployPreviewEnvironment(dctx, p.AppName, gs, ev, p.IsFork)
 	}, 0, ""
+}
+
+// recordedPreviewImages are the images the services of a grouped preview run now, by service key.
+// Services with a fixed image in app.yaml are left out, so a redeploy follows that file.
+func (rt *Router) recordedPreviewImages(ctx context.Context, previewAppID string, gs store.GitSource) map[string]string {
+	members, err := rt.composeMembers(ctx, previewAppID)
+	if err != nil {
+		return nil
+	}
+	images := map[string]string{}
+	for _, m := range withoutPreviewMail(members) {
+		key, ok := strings.CutPrefix(m.Name, previewAppID+"-")
+		if !ok || m.Image == "" {
+			continue
+		}
+		if svc, known := gs.Services[key]; len(gs.Services) > 0 && (!known || svc.Build.Type == spec.BuildImage) {
+			continue
+		}
+		images[key] = m.Image
+	}
+	return images
 }
 
 // previewServiceNames lists the service names that make up one preview.

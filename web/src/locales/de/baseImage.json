@@ -1,6 +1,6 @@
 {
   "title": "Basis-Images",
-  "description": "Den laufenden Commit neu bauen, wenn sich ein Basis-Image-Tag ändert. Nichts wird von selbst neu gebaut.",
+  "description": "Den laufenden Commit neu bauen, wenn sich ein Basis-Image-Tag ändert.",
   "none": "Noch keine Basis-Images erfasst. Der nächste Dockerfile-Build erfasst sie.",
   "scheduleOff": "Geplante Prüfungen sind aus.",
   "findings": "Kritisch {{critical}} auf {{newCritical}}, hoch {{high}} auf {{newHigh}}",
@@ -24,5 +24,50 @@
     "deployPending": "Ein Deployment läuft bereits oder wartet.",
     "protected": "Geschützte Umgebung: In den Branch pushen, damit das Deployment freigegeben werden kann.",
     "noBuilder": "Builds sind hier nicht eingerichtet."
+  },
+  "auto": {
+    "title": "Bei Sicherheitsfixes neu bauen",
+    "description": "Baut von selbst neu, sobald ein Fix bestätigt ist. Ist die App nach {{minutes}} Min. nicht gesund, kommt das vorherige Release zurück.",
+    "saved": "Gespeichert.",
+    "loadFailed": "Die Einstellung für automatische Neubauten konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "noPermission": "Zum Ändern ist Deploy-Zugriff nötig.",
+    "window": {
+      "label": "Update-Fenster (UTC)",
+      "any": "Jederzeit",
+      "nightly": "Nachts ab 03:00",
+      "weekends": "Am Wochenende ab 03:00",
+      "shared": "Das automatische Image-Update nutzt dasselbe Fenster."
+    },
+    "blocked": {
+      "noFix": "Aktiv. Derzeit kein bestätigter Sicherheitsfix.",
+      "checksOff": "Geplante Prüfungen der Basis-Images sind aus, Fixes werden nicht bemerkt.",
+      "scanOff": "Schalte den Schwachstellen-Scan ein. Er bestätigt, dass ein neues Basis-Image ein Sicherheitsfix ist.",
+      "limitOff": "Automatische Neubauten sind für diese Instanz aus.",
+      "hourlyLimit": "Wartet: Das Stundenlimit für automatische Neubauten ist erreicht.",
+      "stopped": "Die App ist gestoppt oder schläft.",
+      "protected": "Geschützt: von Hand oder über eine Freigabe neu bauen.",
+      "publishLocked": "Die Veröffentlichung ist für diese App gesperrt.",
+      "rolledBack": "Dieser Fix wurde schon versucht und zurückgerollt. Für einen neuen Versuch von Hand neu bauen.",
+      "noRollback": "Für das laufende Release gibt es kein gesichertes Image zum Zurückkehren. Ein Deploy legt es an.",
+      "cooldown": "Kürzlich neu gebaut. Nächster Versuch ab {{time}}.",
+      "window": "Ein Fix ist bereit. Wartet auf das Update-Fenster.",
+      "frozen": "Ein Fix ist bereit. Wartet auf das Ende des Deploy-Freeze.",
+      "nodeFull": "Der Node hat keinen Platz mehr.",
+      "unhealthy": "Die App ist gerade nicht gesund, ein Neubau ließe sich nicht beurteilen."
+    },
+    "run": {
+      "running": "Sicherheits-Neubau läuft seit {{time}}.",
+      "applied": "Der Sicherheits-Neubau von {{time}} ist live und gesund.",
+      "rolledBack": "Der Sicherheits-Neubau von {{time}} hat die Zustandsprüfung nicht bestanden. Das vorherige Release wurde wiederhergestellt.",
+      "failed": "Der Sicherheits-Neubau von {{time}} ist fehlgeschlagen.",
+      "superseded": "Der Sicherheits-Neubau von {{time}} wurde ersetzt oder gestoppt.",
+      "inconclusive": "Der Sicherheits-Neubau von {{time}} ist live, sein Zustand ließ sich aber nicht bestätigen."
+    },
+    "failure": {
+      "buildFailed": "Der Build schlug fehl, das laufende Release blieb unberührt.",
+      "notQueued": "Er konnte nicht eingereiht werden.",
+      "rollbackUnavailable": "Das vorherige Image fehlt. Prüfe die App jetzt."
+    }
   }
 }

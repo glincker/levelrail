@@ -75,7 +75,8 @@ type deployCandidateResource struct {
 	Ref    string `json:"ref,omitempty"`
 	// CommitSHA is set once the source is fetched.
 	CommitSHA string `json:"commit_sha,omitempty"`
-	// Service is the hidden service that runs the copy; its logs are read under this name.
+	// Service is the hidden service that runs the copy; its logs are read under this name. The files of
+	// a static site are kept under it.
 	Service   string    `json:"service"`
 	DeployID  string    `json:"deploy_id,omitempty"`
 	CreatedBy string    `json:"created_by,omitempty"`
@@ -90,6 +91,10 @@ type deployCandidateState struct {
 	UnavailableReason string `json:"unavailable_reason,omitempty"`
 	// CanBuild is true when a candidate can be built from the connected git source.
 	CanBuild bool `json:"can_build"`
+	// Static is true for a static site, which is built from Git and never from an image.
+	Static bool `json:"static,omitempty"`
+	// Services lists what the repository deploys together; each one has its own trial.
+	Services []candidateServiceResource `json:"services,omitempty"`
 	// HasInitOrSidecars is true when the app has init containers or sidecars, which a copy leaves out by default.
 	HasInitOrSidecars bool                     `json:"has_init_or_sidecars"`
 	Candidate         *deployCandidateResource `json:"candidate,omitempty"`
@@ -108,6 +113,8 @@ type candidateStart struct {
 	gates releaseGates
 	// withHelpers runs the app's init containers and sidecars in the copy.
 	withHelpers bool
+	// static builds the files of a static site instead of a container.
+	static bool
 }
 
 func lockCandidate(app string) func() { return lockAppName("candidate:" + app) }
@@ -134,19 +141,32 @@ func (rt *Router) candidateUnavailable(ctx context.Context, svc store.DesiredSer
 		return "this entry only builds images and serves no traffic"
 	case store.IsCanaryService(svc.Name) || rt.isDeployURLCopy(ctx, svc.Name):
 		return "this is itself a copy of an app"
+	case rt.isStaticSiteApp(ctx, svc.Name):
+		if rt.staticRootDir == "" {
+			return "publishing static sites is not configured on this control plane"
+		}
+		return rt.candidateAddressMissing(ctx)
 	case svc.Image == "" || spec.IsPendingImage(svc.Image):
 		return "deploy this app once first, there is no live version to try a new one against"
 	case svc.Port == 0:
 		return "this app serves no HTTP port, so there is nothing to open"
-	case rt.isStaticSiteApp(ctx, svc.Name):
-		return "static sites have no container to run beside the live one"
+	}
+	if reason := rt.candidateAddressMissing(ctx); reason != "" {
+		return reason
+	}
+	if _, ok := rt.appK8sTargetOf(ctx, svc.Name); ok {
+		return "this app runs on a Kubernetes cluster"
+	}
+	return ""
+}
+
+// candidateAddressMissing says why no private address behind the sign-in can be made now, or "".
+func (rt *Router) candidateAddressMissing(ctx context.Context) string {
+	switch {
 	case !rt.loginGateAvailable(ctx):
 		return "set the platform primary domain first, the sign-in that protects the private address is served from it"
 	case rt.DeployURLHost(ctx, candidateHostPrefix) == "":
 		return "set an apps base domain first, the private address is created under it"
-	}
-	if _, ok := rt.appK8sTargetOf(ctx, svc.Name); ok {
-		return "this app runs on a Kubernetes cluster"
 	}
 	return ""
 }
@@ -194,14 +214,19 @@ func (rt *Router) candidateGitSource(ctx context.Context, name string) (*store.G
 }
 
 func (rt *Router) deployCandidateState(ctx context.Context, svc store.DesiredService) (deployCandidateState, error) {
-	out := deployCandidateState{App: svc.Name, Notes: candidateNotes(svc), HasInitOrSidecars: hasInitOrSidecars(svc)}
+	out := deployCandidateState{App: svc.Name, Static: rt.isStaticSiteApp(ctx, svc.Name)}
+	if out.Static {
+		out.Notes = staticCandidateNotes()
+	} else {
+		out.Notes, out.HasInitOrSidecars = candidateNotes(svc), hasInitOrSidecars(svc)
+	}
 	out.UnavailableReason = rt.candidateUnavailable(ctx, svc)
 	out.Available = out.UnavailableReason == ""
-	gs, _, err := rt.candidateGitSource(ctx, svc.Name)
+	from, _, err := rt.trialSource(ctx, svc, out.Static)
 	if err != nil {
 		return out, err
 	}
-	out.CanBuild = gs != nil
+	out.CanBuild = from != nil
 	c, err := rt.candidates.GetDeployCandidate(ctx, svc.Name)
 	if errors.Is(err, store.ErrDeployCandidateNotFound) {
 		return out, nil
@@ -210,7 +235,7 @@ func (rt *Router) deployCandidateState(ctx context.Context, svc store.DesiredSer
 		return out, err
 	}
 	// Already live: only the cleanup is left.
-	if candidateIsLive(c, svc) {
+	if rt.candidateIsLive(ctx, c, svc) {
 		return out, nil
 	}
 	res := &deployCandidateResource{
@@ -223,7 +248,10 @@ func (rt *Router) deployCandidateState(ctx context.Context, svc store.DesiredSer
 }
 
 // candidateIsLive reports whether the app already runs the candidate's version.
-func candidateIsLive(c store.DeployCandidate, app store.DesiredService) bool {
+func (rt *Router) candidateIsLive(ctx context.Context, c store.DeployCandidate, app store.DesiredService) bool {
+	if c.StaticDir != "" {
+		return rt.staticCandidateIsLive(ctx, c)
+	}
 	return c.Status == store.DeployCandidateRunning && c.Image != "" && c.Image == app.Image
 }
 
@@ -236,6 +264,9 @@ func (rt *Router) candidateHealth(ctx context.Context, c store.DeployCandidate) 
 		return candidateStateFailed, c.Reason
 	case store.DeployCandidateRemoving:
 		return candidateStateRemoving, ""
+	}
+	if c.StaticDir != "" {
+		return staticCandidateHealth(c)
 	}
 	svc, err := rt.apps.GetDesiredService(ctx, c.ServiceName)
 	if errors.Is(err, store.ErrServiceNotFound) {
@@ -274,10 +305,27 @@ func (rt *Router) writeCandidateState(w http.ResponseWriter, r *http.Request, st
 		rt.internalError(w, "api: deploy candidate: read failed", err, slog.String("name", svc.Name))
 		return
 	}
+	if res.Services, err = rt.candidateServices(r, svc); err != nil {
+		// The trial itself is known, so a failed lookup only hides the choices.
+		rt.logger.Warn("api: deploy candidate: read its repository failed", slog.String("name", svc.Name), slog.String("error", err.Error()))
+	}
 	writeJSON(w, status, res)
 }
 
 func (rt *Router) handleGetDeployCandidate(w http.ResponseWriter, r *http.Request) {
+	name := r.PathValue("name")
+	if _, err := rt.apps.GetDesiredService(r.Context(), name); errors.Is(err, store.ErrServiceNotFound) {
+		// The name of a group of services, which may have no service of its own.
+		services, err := rt.candidateServices(r, store.DesiredService{Name: name})
+		if err != nil {
+			rt.internalError(w, "api: deploy candidate: list services failed", err, slog.String("name", name))
+			return
+		}
+		if len(services) > 0 {
+			writeJSON(w, http.StatusOK, deployCandidateState{App: name, UnavailableReason: "choose one of its services", Services: services, Notes: []string{}})
+			return
+		}
+	}
 	if svc, ok := rt.candidateApp(w, r); ok {
 		rt.writeCandidateState(w, r, http.StatusOK, *svc)
 	}
@@ -308,13 +356,18 @@ func (rt *Router) handleStartDeployCandidate(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusConflict, "this app cannot have a trial copy: "+reason)
 		return
 	}
+	static := rt.isStaticSiteApp(ctx, svc.Name)
+	if static && req.Image != "" {
+		writeError(w, http.StatusBadRequest, "a static site is built from its connected git source, send a ref instead of an image")
+		return
+	}
 	// Read before the checks below, so a gate that closes in between is not taken for an accepted one.
 	gates, err := rt.readReleaseGates(ctx, *svc)
 	if err != nil {
 		rt.internalError(w, "api: deploy candidate: read release gates failed", err, slog.String("name", svc.Name))
 		return
 	}
-	start := candidateStart{gates: gates, withHelpers: req.WithInitAndSidecars}
+	start := candidateStart{gates: gates, withHelpers: req.WithInitAndSidecars, static: static}
 	// Same gates as a deploy: the copy runs new code with the app's secrets.
 	if rt.refuseIfProtectedEnvironment(w, r, svc.Name, hintCandidateProtected) {
 		return
@@ -354,7 +407,7 @@ func (rt *Router) clearFinishedCandidate(w http.ResponseWriter, r *http.Request,
 		return false
 	}
 	state, _ := rt.candidateHealth(r.Context(), old)
-	if state != candidateStateFailed && state != candidateStateRemoving && !candidateIsLive(old, svc) {
+	if state != candidateStateFailed && state != candidateStateRemoving && !rt.candidateIsLive(r.Context(), old, svc) {
 		writeError(w, http.StatusConflict, "this app already has a version on trial; make it live or discard it first")
 		return false
 	}
@@ -474,14 +527,8 @@ type candidateServiceStore interface {
 // runCandidate turns c into a running service. Its row must still be building, so a
 // discard during the build wins, and so does a gate that closed since start. The caller holds the candidate lock.
 func (rt *Router) runCandidate(ctx context.Context, c store.DeployCandidate, image, imageID string, start candidateStart) error {
-	cur, err := rt.candidates.GetDeployCandidate(ctx, c.AppName)
-	if errors.Is(err, store.ErrDeployCandidateNotFound) || (err == nil && (cur.ID != c.ID || cur.Status != store.DeployCandidateBuilding)) {
-		return errCandidateGone
-	}
+	cur, err := rt.builtCandidate(ctx, c, start)
 	if err != nil {
-		return err
-	}
-	if err := rt.recheckReleaseGates(ctx, c.AppName, start.gates); err != nil {
 		return err
 	}
 	ins, ok := rt.apps.(candidateServiceStore)
@@ -537,6 +584,19 @@ func (rt *Router) runCandidate(ctx context.Context, c store.DeployCandidate, ima
 	return nil
 }
 
+// builtCandidate reads the row of c again after its build. It fails when the trial was discarded
+// or a release gate closed meanwhile.
+func (rt *Router) builtCandidate(ctx context.Context, c store.DeployCandidate, start candidateStart) (store.DeployCandidate, error) {
+	cur, err := rt.candidates.GetDeployCandidate(ctx, c.AppName)
+	if errors.Is(err, store.ErrDeployCandidateNotFound) || (err == nil && (cur.ID != c.ID || cur.Status != store.DeployCandidateBuilding)) {
+		return cur, errCandidateGone
+	}
+	if err != nil {
+		return cur, err
+	}
+	return cur, rt.recheckReleaseGates(ctx, c.AppName, start.gates)
+}
+
 // candidateConfigHash fingerprints what the app's container is made from, image aside.
 // Values are hashed before they get here, so nothing readable is stored.
 func (rt *Router) candidateConfigHash(ctx context.Context, app store.DesiredService) (string, error) {
@@ -580,13 +640,21 @@ func (rt *Router) handlePromoteDeployCandidate(w http.ResponseWriter, r *http.Re
 		writeError(w, http.StatusConflict, reason)
 		return
 	}
+	if err := rt.candidateSigningRefusal(ctx, *svc, c); err != nil {
+		writeError(w, http.StatusConflict, err.Error())
+		return
+	}
+	if c.StaticDir != "" {
+		rt.promoteStaticCandidate(w, r, *svc, req)
+		return
+	}
 	// The cleanup pass removes the copy once the app runs this image, also after a later approval.
 	rt.applyDeploy(w, r, *svc, deployTriggerRequest{Image: c.Image, Confirm: req.Confirm, freezeOverride: req.freezeOverride, policyOverride: req.policyOverride}, "")
 }
 
 // candidatePromoteBlock says why c must not go live, or "": what was tried has to be what goes live.
 func (rt *Router) candidatePromoteBlock(ctx context.Context, c store.DeployCandidate, app store.DesiredService, now time.Time) (string, error) {
-	if candidateIsLive(c, app) {
+	if rt.candidateIsLive(ctx, c, app) {
 		return "this version is already live", nil
 	}
 	if !now.Before(c.ExpiresAt) {
@@ -599,12 +667,12 @@ func (rt *Router) candidatePromoteBlock(ctx context.Context, c store.DeployCandi
 	default:
 		return "this version is not ready yet, wait until it is running", nil
 	}
-	if app.Image != c.BaseImage {
-		return "another version went live since this trial started; discard it and try again on top of the current version", nil
-	}
-	hash, err := rt.candidateConfigHash(ctx, app)
+	base, hash, err := rt.candidateBase(ctx, c, app)
 	if err != nil {
 		return "", err
+	}
+	if base != c.BaseImage {
+		return "another version went live since this trial started; discard it and try again on top of the current version", nil
 	}
 	if hash != c.ConfigHash {
 		return "the app's variables or settings changed since this trial started, so it is not what would go live; discard it and try again", nil

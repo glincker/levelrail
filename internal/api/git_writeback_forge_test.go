@@ -27,6 +27,9 @@ func TestGitWritebackForgeSelection(t *testing.T) {
 		{"no connected account never falls back", "/api/v1/git/repos/a/b/tree?provider=gitlab", http.StatusConflict},
 		{"unknown account", "/api/v1/git/repos/a/b/tree?provider=gitea&connection=nope", http.StatusNotFound},
 		{"nested owner outside gitlab", "/api/v1/git/repos/a%2Fc/b/tree?provider=gitea", http.StatusBadRequest},
+		{"bitbucket without an account", "/api/v1/git/repos/a/b/tree?provider=bitbucket", http.StatusConflict},
+		{"azure without an account", "/api/v1/git/repos/a/b/tree?provider=azure_devops", http.StatusConflict},
+		{"nested azure project", "/api/v1/git/repos/a%2Fc/b/tree?provider=azure_devops", http.StatusBadRequest},
 		{"dot segment", "/api/v1/git/repos/a%2F%2E%2E/b/tree?provider=gitlab", http.StatusBadRequest},
 	} {
 		rec := httptest.NewRecorder()

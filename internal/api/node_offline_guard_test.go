@@ -13,8 +13,18 @@ import (
 
 func seedOfflineNodeApp(t *testing.T) (*Router, *store.DB, *http.Cookie) {
 	t.Helper()
-	rt, db := newTestRouter(t)
+	db := openTestDB(t)
+	rt := NewRouter(discardLogger(), testBrand(), db, WithDeploySafety(db, nil))
 	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "web", Image: "levelrail/web:1", Port: 3000}); err != nil {
+		t.Fatalf("seed app: %v", err)
+	}
+	placeWebOnOfflineNode(t, db)
+	return rt, db, cookie
+}
+
+func placeWebOnOfflineNode(t *testing.T, db *store.DB) {
+	t.Helper()
 	ctx := context.Background()
 	seen := time.Now().Add(-5 * time.Minute)
 	if err := db.SaveNode(ctx, store.Node{ID: "node-b", Name: "worker-b", Status: store.NodeStatusOffline, Schedulable: true, LastSeenAt: &seen}); err != nil {
@@ -23,13 +33,9 @@ func seedOfflineNodeApp(t *testing.T) (*Router, *store.DB, *http.Cookie) {
 	if err := db.UpdateNodeStatus(ctx, "node-b", store.NodeStatusOffline); err != nil {
 		t.Fatalf("UpdateNodeStatus: %v", err)
 	}
-	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "levelrail/web:1", Port: 3000}); err != nil {
-		t.Fatalf("seed app: %v", err)
-	}
 	if err := db.UpdateServiceNode(ctx, "web", "node-b"); err != nil {
 		t.Fatalf("UpdateServiceNode: %v", err)
 	}
-	return rt, db, cookie
 }
 
 func TestOfflineNodeRefusesLifecycleRequests(t *testing.T) {
@@ -66,10 +72,10 @@ func TestOfflineNodeRefusesLifecycleRequests(t *testing.T) {
 	}
 }
 
-func TestOfflineNodeDeployQueueOverrideRecordsPending(t *testing.T) {
+// A rollback keeps the older contract: it is saved at once and shows as pending.
+func TestOfflineNodeRollbackQueueOverrideRecordsPending(t *testing.T) {
 	rt, db, cookie := seedOfflineNodeApp(t)
-	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/deploys", `{"image":"levelrail/web:2","queue_while_offline":true}`))
+	rec := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/deploys", `{"image":"levelrail/web:0","rollback":true,"queue_while_offline":true}`))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("status = %d, want 202, body = %s", rec.Code, rec.Body.String())
 	}
@@ -77,11 +83,8 @@ func TestOfflineNodeDeployQueueOverrideRecordsPending(t *testing.T) {
 	if err != nil || len(attempts) != 1 {
 		t.Fatalf("attempts = %v, err = %v", attempts, err)
 	}
-	if attempts[0].Status != store.DeployAttemptStatusPending {
-		t.Errorf("status = %q, want pending", attempts[0].Status)
-	}
-	if !strings.Contains(attempts[0].Reason, "worker-b") {
-		t.Errorf("reason = %q, want node name", attempts[0].Reason)
+	if attempts[0].Status != store.DeployAttemptStatusPending || !strings.Contains(attempts[0].Reason, "worker-b") {
+		t.Errorf("attempt = %+v, want pending with the node name", attempts[0])
 	}
 }
 

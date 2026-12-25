@@ -585,3 +585,17 @@ func TestMajorUpgradeRunner_KeepsRecordingAFinishedUpgrade(t *testing.T) {
 type finisher interface {
 	FinishMajorUpgrade(ctx context.Context, id, status, msg, at string) error
 }
+
+// restartingRuntimeFake always has a container that is down for the moment.
+type restartingRuntimeFake struct{ *upgradeRuntimeFake }
+
+func (restartingRuntimeFake) InspectByName(_ context.Context, name string) (*docker.ContainerState, error) {
+	return &docker.ContainerState{ID: name}, nil
+}
+
+func TestMajorUpgradeWaitsForARestartingContainerToGo(t *testing.T) {
+	r := &MajorUpgradeRunner{Runtime: restartingRuntimeFake{&upgradeRuntimeFake{}}, Wait: time.Nanosecond, Poll: time.Nanosecond}
+	if err := r.waitContainerGone(context.Background(), "db-main"); err == nil {
+		t.Fatal("a container that can still restart counted as gone")
+	}
+}

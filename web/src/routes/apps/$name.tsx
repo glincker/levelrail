@@ -1,4 +1,5 @@
 import { NodeOfflineBanner } from '../../components/NodeOfflineBanner'
+import { WaitingDeployBanner } from '../../components/WaitingDeployBanner'
 import { StuckPanel } from '../../components/StuckPanel'
 import { DelayedFallback } from '../../components/ui/delayed-fallback'
 import { Suspense, useState, lazy } from 'react'
@@ -155,6 +156,10 @@ function AppDetailLayout() {
       ) : null}
       <AfterInstallSteps app={app} />
       <NodeOfflineBanner conditions={conditions} nodeName={app.node_name} />
+      <WaitingDeployBanner
+        appName={app.name}
+        nodeOffline={app.node_offline === true}
+      />
       <PendingDeployApprovalBanner appName={app.name} />
       <PublishLockBanner appName={app.name} />
       <WakeHoldBanner appName={app.name} />

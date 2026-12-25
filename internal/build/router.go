@@ -174,6 +174,12 @@ func (r *Router) build(ctx context.Context, req Request, progress func(ProgressE
 		if req.Platform, err = r.localPlatform(ctx, want); err != nil {
 			return nil, err
 		}
+		if partFrom(ctx) != "" {
+			return r.pushLocal(ctx, req.Tag, req.cacheID(), func(b partBuilder, push *PushGrant) (*Result, error) {
+				req.Push = push
+				return b.BuildPushed(ctx, req, progress)
+			})
+		}
 		if auth, done := r.localCacheAuth(ctx, req); auth != nil {
 			defer done()
 			req.CacheAuth = auth
@@ -258,6 +264,12 @@ func (r *Router) buildRailpack(ctx context.Context, req RailpackRequest, progres
 		if req.Platform, err = r.localPlatform(ctx, want); err != nil {
 			return nil, err
 		}
+		if partFrom(ctx) != "" {
+			return r.pushLocal(ctx, req.Tag, req.CacheID, func(b partBuilder, push *PushGrant) (*Result, error) {
+				req.Push = push
+				return b.BuildRailpackPushed(ctx, req, progress)
+			})
+		}
 		return r.local.BuildRailpack(ctx, req, progress)
 	}
 
@@ -298,7 +310,8 @@ func (r *Router) Decide(ctx context.Context, app string) Decision {
 	if err != nil {
 		return Decision{Reason: "control plane: could not list build nodes", Kind: FallbackUnconfigured}
 	}
-	if app != "" && d.Node == "" && d.Kind == FallbackPlatformMissing {
+	// A runner started on demand has no registry access, so a part never waits for one.
+	if app != "" && d.Node == "" && d.Kind == FallbackPlatformMissing && partFrom(ctx) == "" {
 		return r.waitForPlatform(ctx, app, d)
 	}
 	return d
@@ -353,13 +366,18 @@ func (r *Router) ImageSize(ctx context.Context, tag string) int64 {
 // selectNode honors a decision the Limiter already made for this build, so the
 // slot it queued on and the node it dispatches to cannot disagree.
 func (r *Router) selectNode(ctx context.Context, app string) (string, error) {
+	report := func(d Decision) {
+		if partFrom(ctx) == "" {
+			r.demand.emit(r.logger, app, d)
+		}
+	}
 	if d, ok := DecisionFrom(ctx); ok {
-		r.demand.emit(r.logger, app, d)
+		report(d)
 		return d.Node, blockedErr(d)
 	}
 	d, err := r.decide(ctx, app)
 	if err == nil {
-		r.demand.emit(r.logger, app, d)
+		report(d)
 		err = blockedErr(d)
 	}
 	return d.Node, err
@@ -381,9 +399,16 @@ func (r *Router) decide(ctx context.Context, app string) (Decision, error) {
 	if err != nil {
 		return Decision{}, fmt.Errorf("build: list build nodes: %w", err)
 	}
+	part := partFrom(ctx)
 	policy := r.policy
 	if policy == nil {
 		policy = currentRunnerPolicy()
+	}
+	if part != "" {
+		nodes = r.partNodes(nodes)
+		if policy == nil {
+			policy = func(context.Context) Policy { return Policy{} }
+		}
 	}
 	if policy == nil {
 		id := SelectBuildNode(nodes)
@@ -402,6 +427,13 @@ func (r *Router) decide(ctx context.Context, app string) (Decision, error) {
 	q.App = app
 	if p := PlatformFrom(ctx); p != "" {
 		q.TargetArch = p
+	}
+	if part != "" {
+		q.TargetArch = part
+		// A pinned runner builds only the part for its own CPU type.
+		if q.Pinned != "" && !SamePlatform(platformForNode(nodes, q.Pinned), part) {
+			q.Pinned = ""
+		}
 	}
 	if r.local != nil {
 		q.Driver = r.local.Describe().Name

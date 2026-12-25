@@ -717,6 +717,8 @@ export function createResources(op: Bind) {
       getBadgeSettings: op("handleGetBadgeSettings"),
       /** Base images of the running build and whether their tags moved. Requires `read`. GET /api/v1/apps/{name}/base-image */
       getBaseImage: op("handleGetBaseImage"),
+      /** Whether the app is rebuilt on its own when a base image gets a security fix, and the last such rebuild. Requires `read`. GET /api/v1/apps/{name}/base-image/auto-rebuild */
+      getBaseImageAutoRebuild: op("handleGetBaseImageAutoRebuild"),
       /** Returns the signed build attestation of an app build. Requires `read`. GET /api/v1/apps/{name}/builds/{id}/attestation */
       getBuildAttestation: op("handleGetBuildAttestation"),
       /** Get CI Templates Requires `read`. GET /api/v1/apps/{name}/ci/templates */
@@ -731,6 +733,8 @@ export function createResources(op: Bind) {
       getCapturedRequest: op("handleGetCapturedRequest"),
       /** Get Commit Signing Requires `read`. GET /api/v1/apps/{name}/commit-signing */
       getCommitSigning: op("handleGetCommitSigning"),
+      /** Git push deploy remote (git_push_remote.go): token management for the beta push remote, GET=Read, everythin... Requires `read`. GET /api/v1/apps/{name}/compose-profiles */
+      getComposeProfiles: op("handleGetComposeProfiles"),
       /** Get Compose Revision Requires `read`. GET /api/v1/apps/{name}/compose/revisions/{revision} */
       getComposeRevision: op("handleGetComposeRevision"),
       /** Get Compose Source Requires `read`. GET /api/v1/apps/{name}/compose-source */
@@ -797,7 +801,7 @@ export function createResources(op: Bind) {
       getFeatureFlag: op("handleGetFeatureFlag"),
       /** Get Form Fields Requires `read`. GET /api/v1/apps/{name}/forms/{form}/fields */
       getFormFields: op("handleGetFormFields"),
-      /** Git push deploy remote (git_push_remote.go): token management for the beta push remote, GET=Read, everythin... Requires `read`. GET /api/v1/apps/{name}/git-remote */
+      /** Reports the app's git push remote without its token. Requires `read`. GET /api/v1/apps/{name}/git-remote */
       getGitRemote: op("handleGetGitRemote"),
       /** SSH deploy key (git_ssh_key.go): the private half is write-only. Requires `read`. GET /api/v1/apps/{name}/git-source/ssh-key */
       getGitSSHKey: op("handleGetGitSSHKey"),
@@ -1121,6 +1125,8 @@ export function createResources(op: Bind) {
       logSignatures: op("handleLogSignatures"),
       /** move-with-volumes: the same AbilityRoot tier as the plain node move above, since this both changes placemen... Requires `root`. POST /api/v1/apps/{name}/move-with-volumes */
       moveAppWithVolumes: op("handleMoveAppWithVolumes"),
+      /** Handles POST .../pipelines/{pname}/tests/{tid}/mute. Requires `deploy`. POST /api/v1/apps/{name}/pipelines/{pname}/tests/{tid}/mute */
+      mutePipelineTest: op("handleMutePipelineTest"),
       /** Next.js checks of the saved app and its latest successful release, no build needed. Requires `read`. GET /api/v1/apps/{name}/next-advisor */
       nextAdvisor: op("handleNextAdvisor"),
       /** Open App LAN Requires `write:sensitive`. POST /api/v1/apps/{name}/open-network */
@@ -1443,6 +1449,8 @@ export function createResources(op: Bind) {
       setAutoRollbackSLOBurn: op("handleSetAutoRollbackSLOBurn"),
       /** Root-only: enabling it hands out an unauthenticated view of this app's deploy status. Requires `root`. PUT /api/v1/apps/{name}/badge */
       setBadgeSettings: op("handleSetBadgeSettings"),
+      /** Turn automatic security rebuilds on or off, and set the app's update window. Requires `deploy`. PUT /api/v1/apps/{name}/base-image/auto-rebuild */
+      setBaseImageAutoRebuild: op("handleSetBaseImageAutoRebuild"),
       /** Set Branch Deploy Settings Requires `write:sensitive`. PUT /api/v1/apps/{name}/branch-deploys */
       setBranchDeploySettings: op("handleSetBranchDeploySettings"),
       /** Sets the share by hand. Requires `deploy`. PUT /api/v1/apps/{name}/canary */
@@ -1451,6 +1459,8 @@ export function createResources(op: Bind) {
       setCancelSuperseded: op("handleSetCancelSuperseded"),
       /** Handles PUT .../compose-db-services/{service}/backup-schedule. Requires `write:sensitive`. PUT /api/v1/apps/{name}/compose-db-services/{service}/backup-schedule */
       setComposeDBBackupSchedule: op("handleSetComposeDBBackupSchedule"),
+      /** Saves which compose profiles an app runs. Requires `write:sensitive`. PUT /api/v1/apps/{name}/compose-profiles */
+      setComposeProfiles: op("handleSetComposeProfiles"),
       /** Same tier as PUT git-source: it stores a deploy token and mints a webhook secret. Requires `write:sensitive`. PUT /api/v1/apps/{name}/compose-source */
       setComposeSource: op("handleSetComposeSource"),
       /** Handles PUT .../redirects/aliases: the path domain becomes the primary, every listed app domain redirects t... Requires `deploy`. PUT /api/v1/apps/{name}/domains/{domain}/redirects/aliases */
@@ -1631,6 +1641,8 @@ export function createResources(op: Bind) {
       unallowSecretScan: op("handleUnallowSecretScan"),
       /** Unbind App Bucket Requires `write:sensitive`. DELETE /api/v1/apps/{name}/buckets/{id} */
       unbindAppBucket: op("handleUnbindAppBucket"),
+      /** Handles DELETE .../pipelines/{pname}/test-mutes/{mid}. Requires `deploy`. DELETE /api/v1/apps/{name}/pipelines/{pname}/test-mutes/{mid} */
+      unmutePipelineTest: op("handleUnmutePipelineTest"),
       /** Is the app-volume counterpart of handleUnpinBackup. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin */
       unpinVolumeBackup: op("handleUnpinVolumeBackup"),
       /** Unrestrict Domain Port Requires `write:sensitive`. DELETE /api/v1/apps/{name}/domains/{domain}/ports/{port}/restrict */
@@ -1663,8 +1675,12 @@ export function createResources(op: Bind) {
       verifyVolumeBackup: op("handleVerifyVolumeBackup"),
       /** Restore as a new volume (app_volume_clone_restore.go): the non-destructive counterpart just above, the same... Requires `write:sensitive`. POST /api/v1/apps/{name}/volumes/{volume}/restore-as-new */
       volumeCloneRestore: op("handleVolumeCloneRestore"),
+      /** Measure what a set of exclude paths would leave out of the next backup: read:sensitive like browsing the fi... Requires `read:sensitive`. GET /api/v1/apps/{name}/volumes/{volume}/backup-policy/exclude-check */
+      volumeExcludeCheck: op("handleVolumeExcludeCheck"),
       /** Checks whether a volume could reach a requested size given the free disk of its node, and changes nothing. Requires `read`. POST /api/v1/apps/{name}/volumes/{volume}/growth-check */
       volumeGrowCheck: op("handleVolumeGrowCheck"),
+      /** Compare a backup with the live files: what a restore would add, overwrite and delete. Requires `read:sensitive`. GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/restore-preview */
+      volumeRestorePreview: op("handleVolumeRestorePreview"),
       /** Volume Restore To Requires `write:sensitive`. POST /api/v1/apps/{name}/volumes/{volume}/restore-to */
       volumeRestoreTo: op("handleVolumeRestoreTo"),
       /** Volume Size History Requires `read`. GET /api/v1/apps/{name}/volumes/{volume}/size-history */

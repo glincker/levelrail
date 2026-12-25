@@ -224,6 +224,10 @@
     }
   },
   "canary": {
+    "servicesLabel": "接收金丝雀的服务",
+    "serviceRunning": "{{service}}（金丝雀运行中）",
+    "servicesHint": "此仓库会一起部署这些服务。只有所选服务会运行金丝雀，其他服务保持当前版本。",
+    "serviceBlocked": "此服务目前无法运行金丝雀：{{reason}}。",
     "title": "金丝雀发布",
     "infoTipLabel": "关于金丝雀发布",
     "description": "在当前版本旁边运行新镜像,并向其发送一部分请求。当它看起来健康时提升它,或中止,所有流量仍留在当前版本上。未就绪的金丝雀不会获得流量。需要单副本的镜像应用。",
@@ -818,6 +822,12 @@
       "restore_app": "恢复应用"
     }
   },
+  "approvalCompose": {
+    "file": "Compose 文件：{{path}}",
+    "profiles": "配置档：{{names}}",
+    "change": "配置档从 {{before}} 变为 {{after}}",
+    "none": "无"
+  },
   "approvalBanner": {
     "approved": "已批准:{{app}} 现在指向 {{image}}。",
     "approveError": "无法批准。",
@@ -1145,6 +1155,11 @@
     "failed": "无法检查配置漂移"
   },
   "promoteAll": {
+    "scheduleRun": "安排提升",
+    "scheduled": "已安排: {{count}}",
+    "scheduledHint": "在运行之前，可以在对应应用的部署页面取消提升。",
+    "scheduleNote": "此处列出的版本将在该时间提升。届时会再次检查访问权限、冻结窗口和应用健康状况。",
+    "scheduleApproval": "审批将在该时间作为一个批次发起。",
     "stepUpReason": "批准提升到 {{app}} 前需要快速验证是你本人。",
     "button": "全部提升",
     "title": "将 {{from}} 提升到 {{to}}",
@@ -1182,6 +1197,8 @@
     "failed": "测试失败:{{message}}"
   },
   "held": {
+    "nodeWaiting": "正在等待 {{node}} 恢复",
+    "node": "服务器恢复后会自动执行，等待截止时间为 {{until}}。如需放弃，请在行菜单中取消。",
     "approval": "需要另一位有部署权限的用户批准后才会执行。",
     "approvalLink": "批准或拒绝",
     "freeze": "冻结时段结束后会自动执行。如需放弃，请在行菜单中取消。",

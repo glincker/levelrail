@@ -18,3 +18,11 @@ export interface GitRemoteResource {
   token?: string
   add_command?: string
 }
+
+// Wire shape of GET/PUT /api/v1/apps/{name}/compose-profiles.
+export interface ComposeProfiles {
+  // What the next deploy from git starts.
+  selected: string[]
+  // What the last deployed compose file declares.
+  available: string[]
+}

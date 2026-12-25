@@ -936,7 +936,7 @@
         "azure_devops": [
           "令牌所有者可以读取的仓库",
           "用于部署的分支和提交",
-          "推送事件的 Webhook 投递"
+          "推送和拉取请求事件的 Webhook 投递"
         ]
       }
     },
@@ -953,7 +953,7 @@
     "azure_devops": {
       "title": "Azure DevOps",
       "description": "使用个人访问令牌连接 Azure DevOps 组织，用于浏览仓库和由推送驱动的部署。仓库显示为 PROJECT/repo。",
-      "banner": "部署在推送时运行。Azure DevOps 不支持拉取请求预览和提交状态。"
+      "banner": "部署在推送时运行，每个拉取请求都可以拥有自己的预览，并附带链接评论。构建和部署状态显示在提交和打开的拉取请求上。"
     }
   },
   "pendingPairings": {
@@ -3159,7 +3159,7 @@
       "callbackLabel": "回调 URL",
       "callbackCopied": "已复制",
       "instanceHelpAzure": "你的组织地址，例如 https://dev.azure.com/ORG。",
-      "tokenHelpAzure": "用户设置 → 个人访问令牌，选择 Code（读写）权限范围。令牌之后不会再次显示。"
+      "tokenHelpAzure": "用户设置 → 个人访问令牌，选择 Code（读写）和 Code（状态）权限范围。令牌之后不会再次显示。"
     },
     "token": {
       "title": "使用令牌连接",

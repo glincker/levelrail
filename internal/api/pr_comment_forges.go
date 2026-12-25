@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/bitbucketapp"
 	"github.com/glincker/levelrail/internal/giteaapp"
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/gitlabapp"
@@ -40,13 +41,25 @@ type giteaCommandClient interface {
 	GetPullRequest(ctx context.Context, instanceURL, accessToken, fullName string, number int) (giteaapp.PullRequest, error)
 }
 
+type bitbucketCommandClient interface {
+	GetRepositoryUserPermission(ctx context.Context, accessToken, fullName, userUUID string) (string, error)
+	GetPullRequest(ctx context.Context, accessToken, fullName string, prID int) (bitbucketapp.PullRequest, error)
+}
+
 var errCommenterIdentity = errors.New("the forge answered for a different account")
 
 // forgeLoginPattern covers GitLab and Gitea names. It holds no slash, space or
 // markdown character, so a match is safe in a path and in a code span.
 var forgeLoginPattern = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]{0,254}$`)
 
+// bitbucketUUIDPattern is safe inside a quoted Bitbucket query.
+var bitbucketUUIDPattern = regexp.MustCompile(`^\{[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\}$`)
+
 func validCommenterLogin(ev webhook.IssueCommentEvent) bool {
+	// Bitbucket is identified by account id; its name was cleaned by the parser.
+	if ev.Provider == webhook.CommentProviderBitbucket {
+		return ev.Commenter != "" && bitbucketUUIDPattern.MatchString(ev.CommenterAccount)
+	}
 	if isGitHubComment(ev) {
 		return githubLoginPattern.MatchString(ev.Commenter)
 	}
@@ -71,6 +84,10 @@ func prCommentActor(ev webhook.IssueCommentEvent, login string) string {
 	if isGitHubComment(ev) {
 		return prCommentActorTmpl + login
 	}
+	// Bitbucket names are not unique, so the actor carries the account id too.
+	if ev.CommenterAccount != "" {
+		return ev.Provider + ":" + login + " " + ev.CommenterAccount
+	}
 	return ev.Provider + ":" + login
 }
 
@@ -79,6 +96,9 @@ func prCommentActor(ev webhook.IssueCommentEvent, login string) string {
 func prCommandActorID(ev webhook.IssueCommentEvent) string {
 	if isGitHubComment(ev) {
 		return ev.Commenter
+	}
+	if ev.CommenterAccount != "" {
+		return ev.Provider + ":" + ev.CommenterAccount
 	}
 	return prCommentActor(ev, ev.Commenter)
 }
@@ -95,6 +115,9 @@ func prCommenterKey(instance string, ev webhook.IssueCommentEvent) string {
 	if ev.CommenterID > 0 {
 		who = "id:" + strconv.FormatInt(ev.CommenterID, 10)
 	}
+	if ev.CommenterAccount != "" {
+		who = "id:" + strings.ToLower(ev.CommenterAccount)
+	}
 	return provider + "|" + strings.ToLower(strings.TrimRight(instance, "/")) + "|" + who
 }
 
@@ -110,11 +133,16 @@ func repoInstance(repoURL string) string {
 // prCommandForgeFor resolves the forge that sent the comment. It is not ok when
 // the app's repository is not hosted on a connected instance of that forge.
 func (rt *Router) prCommandForgeFor(ctx context.Context, name string, gs store.GitSource, provider string) (prCommandForge, bool) {
+	if !connectionForgeAllowed(ctx, &gs) {
+		return prCommandForge{}, false
+	}
 	switch provider {
 	case webhook.CommentProviderGitLab:
 		return rt.gitlabCommandForge(ctx, name, gs)
 	case webhook.CommentProviderGitea:
 		return rt.giteaCommandForge(ctx, name, gs)
+	case webhook.CommentProviderBitbucket:
+		return rt.bitbucketCommandForge(ctx, name, gs)
 	}
 	inst, token, owner, repo, ok := rt.githubTargetFor(ctx, name, gs)
 	if !ok {
@@ -249,4 +277,50 @@ func (rt *Router) giteaCommandForge(ctx context.Context, name string, gs store.G
 	}
 	rt.logger.Info("api: pr comment command: no usable gitea connection", slog.String("app_name", name))
 	return prCommandForge{}, false
+}
+
+func (rt *Router) bitbucketCommandForge(ctx context.Context, name string, gs store.GitSource) (prCommandForge, bool) {
+	c, ok := rt.bitbucketAppClient.(bitbucketCommandClient)
+	if !ok || rt.gitConnSecrets == nil {
+		return prCommandForge{}, false
+	}
+	full, ok := bitbucketFullNameFromURL(gs.RepoURL)
+	if !ok {
+		return prCommandForge{}, false
+	}
+	_, token, err := rt.gitTokenForRepo(ctx, gitProviderBitbucket, gs.RepoURL, gs.ConnectionID)
+	if err != nil {
+		rt.logger.Info("api: pr comment command: no usable bitbucket connection", slog.String("app_name", name), slog.String("error", err.Error()))
+		return prCommandForge{}, false
+	}
+	return prCommandForge{
+		repo:     full,
+		instance: "https://bitbucket.org",
+		permKey: func(ev webhook.IssueCommentEvent) string {
+			return "bitbucket.org|" + full + "|" + ev.CommenterAccount
+		},
+		canWrite: func(ctx context.Context, ev webhook.IssueCommentEvent) (bool, error) {
+			perm, err := c.GetRepositoryUserPermission(ctx, token, full, ev.CommenterAccount)
+			return err == nil && (perm == "write" || perm == "admin"), err
+		},
+		pull: func(ctx context.Context, number int) (githubapp.PullRequest, error) {
+			pr, err := c.GetPullRequest(ctx, token, full, number)
+			if err != nil {
+				return githubapp.PullRequest{}, err
+			}
+			out := githubapp.PullRequest{
+				Number: pr.ID, State: "closed", Merged: pr.State == "MERGED",
+				HeadRef: pr.SourceBranch, HeadSHA: pr.SourceHash, HeadRepoFullName: pr.SourceRepo,
+				BaseRef: pr.DestBranch, BaseRepoFullName: pr.DestRepo,
+			}
+			if pr.State == "OPEN" {
+				out.State = "open"
+			}
+			return out, nil
+		},
+		reply: func(ctx context.Context, number int, body string) error {
+			_, err := rt.bitbucketAppClient.CreatePullRequestComment(ctx, token, full, number, body)
+			return err
+		},
+	}, true
 }

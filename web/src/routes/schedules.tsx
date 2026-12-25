@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CalendarClockGlassIcon } from '@thesvg/ui-react'
+import { ImageJobsCard } from '@/components/jobs/ImageJobsCard'
 import { SchedulesTimeline } from '@/components/schedules/SchedulesTimeline'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -40,6 +41,7 @@ function SchedulesPage() {
       ) : (
         <SchedulesTimeline data={data} />
       )}
+      <ImageJobsCard />
     </PageTemplate>
   )
 }

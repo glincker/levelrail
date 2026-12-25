@@ -45,6 +45,20 @@ describe('build settings form', () => {
     ).toEqual({})
   })
 
+  it('turns every CPU type on and off as one choice', () => {
+    const off = { ...base, platform_choices: ['linux/amd64', 'linux/arm64'] }
+    expect(
+      savePayload({ ...draftFrom(off), all_platforms: true }, off),
+    ).toEqual({ platforms: ['linux/amd64', 'linux/arm64'] })
+    const on = { ...off, platforms: ['linux/amd64', 'linux/arm64'] }
+    expect(savePayload(draftFrom(on), on)).toEqual({})
+    expect(savePayload({ ...draftFrom(on), all_platforms: false }, on)).toEqual(
+      {
+        platforms: [],
+      },
+    )
+  })
+
   it('sends only changed keys', () => {
     const d = { ...draftFrom(base), target: ' runtime ', no_cache: true }
     expect(savePayload(d, base)).toEqual({ target: 'runtime', no_cache: true })

@@ -507,6 +507,10 @@ func (s *Scheduler) runScheduled(ctx context.Context, d store.DesiredDatabase) e
 
 	containerName := scheduledBackupContainerName(d.Name)
 	if runErr := s.Runner.RunBackup(ctx, historyID, d.Name, d.Engine, containerName, d.BackupTargetID); runErr != nil {
+		if errors.Is(runErr, ErrRunCanceled) {
+			s.log().Info("backup: scheduled run canceled", slog.String("database", d.Name), slog.String("id", historyID))
+			return nil
+		}
 		s.log().Error("backup: scheduled run failed",
 			slog.String("database", d.Name), slog.String("id", historyID), slog.String("error", runErr.Error()))
 		return runErr
@@ -573,6 +577,10 @@ func (s *Scheduler) runScheduledVolume(ctx context.Context, v store.ServiceVolum
 	}
 
 	if runErr := s.Runner.RunVolumeBackup(ctx, historyID, v.ServiceName, v.VolumeName, dockerVolumeName, v.BackupTargetID, v.SqlitePath); runErr != nil {
+		if errors.Is(runErr, ErrRunCanceled) {
+			s.log().Info("backup: scheduled volume run canceled", slog.String("service_volume", label), slog.String("id", historyID))
+			return nil
+		}
 		s.log().Error("backup: scheduled volume run failed",
 			slog.String("service_volume", label), slog.String("id", historyID), slog.String("error", runErr.Error()))
 		return runErr

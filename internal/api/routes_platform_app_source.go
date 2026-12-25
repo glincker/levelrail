@@ -68,6 +68,9 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 
 	// Git push deploy remote (git_push_remote.go): token management for the
 	// beta push remote, GET=Read, everything else WriteSensitive like git-source.
+	// Which profiles a repository deploy starts: same tiers as git-source.
+	mux.HandleFunc("GET /api/v1/apps/{name}/compose-profiles", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetComposeProfiles))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/compose-profiles", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetComposeProfiles))
 	mux.HandleFunc("GET /api/v1/apps/{name}/git-remote", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetGitRemote))
 	mux.HandleFunc("POST /api/v1/apps/{name}/git-remote", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleIssueGitRemote))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/git-remote", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetGitRemoteBranch))

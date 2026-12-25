@@ -43,6 +43,7 @@ var registry = []Token{
 	{"approve_link", "Approval link", "https://deploy.example.com/deploy-approvals", ScopeEvent},
 	{"approval_action", "What the approval releases", "delete", ScopeEvent},
 	{"approval_details", "What a delete removes with the app, empty for a deploy", "This also removes: DNS records. Its data volumes are kept.", ScopeEvent},
+	{"compose_change", "Compose file and profiles a held compose deploy uses, empty for other deploys", "Compose file: compose.yaml. Profiles: none -> jobs.", ScopeEvent},
 	{"requester", "Who asked for the approval", "Alex Kim", ScopeEvent},
 	{"sign_in_code", "One-time sign-in code", "482913", ScopeEvent},
 	{"browser", "Browser or client description", "Firefox on macOS", ScopeEvent},

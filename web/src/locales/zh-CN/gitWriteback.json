@@ -56,7 +56,11 @@
     "docs": "阅读指南",
     "deployKey": "具有写入权限的部署密钥也可以代替 App 使用。",
     "connectionTitle": "已连接的账号没有写入权限",
-    "connections": "打开 Git 连接"
+    "connections": "打开 Git 连接",
+    "scopes": {
+      "bitbucket": "令牌需要对仓库和拉取请求的写入权限。",
+      "azureDevops": "令牌需要 Code (read and write) 权限范围。"
+    }
   },
   "refused": {
     "title": "提交被拒绝",

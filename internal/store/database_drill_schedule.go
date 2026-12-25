@@ -51,6 +51,7 @@ func (db *DB) ClearDatabaseDrillSchedule(ctx context.Context, name string) error
 }
 
 // TrimDatabaseDrills keeps the newest keep finished drills of each database and drops the rest.
+// Canceled drills are capped on their own and a running one is not counted, so neither pushes a result out.
 func (db *DB) TrimDatabaseDrills(ctx context.Context, keep int) (int64, error) {
 	if keep <= 0 {
 		return 0, nil
@@ -59,11 +60,11 @@ func (db *DB) TrimDatabaseDrills(ctx context.Context, keep int) (int64, error) {
 		DELETE FROM backup_drills
 		WHERE database_name != '' AND status != ? AND id NOT IN (
 			SELECT id FROM (
-				SELECT id, ROW_NUMBER() OVER (PARTITION BY database_name ORDER BY started_at DESC) AS rn
-				FROM backup_drills WHERE database_name != ''
+				SELECT id, ROW_NUMBER() OVER (PARTITION BY database_name, `+runCanceled+` ORDER BY started_at DESC) AS rn
+				FROM backup_drills WHERE database_name != '' AND status != ?
 			) WHERE rn <= ?
 		)
-	`, DrillStatusRunning, keep)
+	`, DrillStatusRunning, DrillStatusRunning, keep)
 	if err != nil {
 		return 0, fmt.Errorf("store: trim database drills: %w", err)
 	}

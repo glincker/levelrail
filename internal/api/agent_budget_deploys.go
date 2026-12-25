@@ -25,6 +25,9 @@ var agentConditionalDeploys = map[string]agentDeployCheck{
 	"POST /api/v1/apps/{name}/auto-update/check": func(_ *Router, _ context.Context, r *http.Request) (bool, error) {
 		return r.URL.Query().Get("apply") == "true", nil
 	},
+	// Turning either on starts deploys later that no other request of the agent would count.
+	"PUT /api/v1/apps/{name}/auto-update":             deploysWhen(func(b setImageAutoUpdateRequest) bool { return b.Enabled }),
+	"PUT /api/v1/apps/{name}/base-image/auto-rebuild": deploysWhen(func(b setBaseAutoRequest) bool { return b.Enabled != nil && *b.Enabled }),
 	"POST /api/v1/apps/import-bundle": func(_ *Router, _ context.Context, r *http.Request) (bool, error) {
 		q := r.URL.Query()
 		return q.Get("dry_run") != "true" && (q.Get("deploy") == "true" || q.Get("replace") == "true"), nil

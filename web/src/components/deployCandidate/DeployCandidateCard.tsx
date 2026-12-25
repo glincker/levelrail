@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ExternalLinkGlassIcon } from '@thesvg/ui-react'
@@ -15,6 +15,7 @@ import {
   type CandidateStatus,
   type DeployCandidate,
 } from '../../queries/deployCandidate'
+import { CanaryServicePicker } from '../CanaryServicePicker'
 import { RelativeTime, StatusPill, type Tone } from '../kit'
 import { StartCandidateDialog } from './StartCandidateDialog'
 
@@ -35,8 +36,62 @@ export function DeployCandidateCard({ appName }: { appName: string }) {
   const { t } = useTranslation('deployCandidate')
   const { can } = useAbilities()
   const { data } = useQuery(deployCandidateQueryOptions(appName))
-  const promote = usePromoteCandidate(appName)
-  const discard = useDiscardCandidate(appName)
+  const [picked, setPicked] = useState<string | null>(null)
+  const services = data?.services ?? []
+  const own = services.some((s) => s.name === appName)
+  const target =
+    picked ??
+    (own || data?.available || data?.candidate
+      ? appName
+      : (services.find((s) => s.active || !s.reason)?.name ?? appName))
+  const reason = services.find((s) => s.name === target)?.reason
+  const mayDeploy = can('deploy')
+  if (!data) return null
+  if (services.length < 2)
+    return <CandidateCard key={target} appName={target} listedOn={appName} />
+  // Nobody can start one and none is running: no dead card.
+  if (!services.some((s) => s.active || (mayDeploy && !s.reason))) return null
+
+  return (
+    <CandidateCard
+      key={target}
+      appName={target}
+      listedOn={appName}
+      blockedReason={reason}
+      picker={
+        <CanaryServicePicker
+          services={services}
+          selected={target}
+          onSelect={setPicked}
+          text={{
+            label: t('servicesLabel'),
+            hint: t('servicesHint'),
+            running: (service) => t('serviceOnTrial', { service }),
+          }}
+        />
+      }
+    />
+  )
+}
+
+/** The trial of one app or service. With a picker it stays visible, so another service can be chosen. */
+function CandidateCard({
+  appName,
+  listedOn,
+  picker,
+  blockedReason,
+}: {
+  appName: string
+  /** The app whose page shows the card. */
+  listedOn: string
+  picker?: ReactNode
+  blockedReason?: string
+}) {
+  const { t } = useTranslation('deployCandidate')
+  const { can } = useAbilities()
+  const { data } = useQuery(deployCandidateQueryOptions(appName))
+  const promote = usePromoteCandidate(appName, listedOn)
+  const discard = useDiscardCandidate(appName, listedOn)
   const [dialog, setDialog] = useState<'start' | 'promote' | 'discard' | null>(
     null,
   )
@@ -45,14 +100,17 @@ export function DeployCandidateCard({ appName }: { appName: string }) {
     setDialog(null)
   }
   const mayDeploy = can('deploy')
-  if (!data) return null
-  const c = data.candidate
+  if (!data && !picker) return null
+  const c = data?.candidate
+  const canStart =
+    mayDeploy && data?.available === true && (!data.static || data.can_build)
   // Nothing to offer: an app that cannot have one should not carry a dead card.
-  if (!c && (!data.available || !mayDeploy)) return null
+  if (!c && !canStart && !picker) return null
 
   return (
     <Card>
       <CardContent className="flex flex-wrap items-center justify-between gap-3">
+        {picker ? <div className="w-full">{picker}</div> : null}
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-sm font-medium text-foreground">
@@ -85,7 +143,9 @@ export function DeployCandidateCard({ appName }: { appName: string }) {
             </>
           ) : (
             <p className="text-xs text-pretty text-muted-foreground">
-              {t('hint')}
+              {blockedReason
+                ? t('serviceBlocked', { reason: blockedReason })
+                : t('hint')}
             </p>
           )}
         </div>
@@ -129,7 +189,7 @@ export function DeployCandidateCard({ appName }: { appName: string }) {
               {t('makeLive')}
             </Button>
           ) : null}
-          {mayDeploy && (!c || c.status === 'failed') ? (
+          {canStart && (!c || c.status === 'failed') ? (
             <Button
               variant={c ? 'default' : 'outline'}
               size="sm"
@@ -143,11 +203,13 @@ export function DeployCandidateCard({ appName }: { appName: string }) {
           ) : null}
         </div>
       </CardContent>
-      {dialog === 'start' ? (
+      {dialog === 'start' && data ? (
         <StartCandidateDialog
           appName={appName}
+          listedOn={listedOn}
           canBuild={data.can_build}
-          hasHelpers={data.has_init_or_sidecars}
+          isStatic={data.static === true}
+          hasHelpers={data.has_init_or_sidecars === true}
           notes={data.notes}
           onClose={close}
         />

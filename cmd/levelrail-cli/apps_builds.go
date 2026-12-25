@@ -119,6 +119,9 @@ func runAppsBuildsTrigger(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("trigger build for app %q: %w", name, err))
 	}
 
+	if result.WaitingForNode != nil {
+		return reportNodeWait(prog, name, result.ID, *result.WaitingForNode, false, stdout, stderr, of, result)
+	}
 	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
 		_, _ = fmt.Fprintf(stdout, "build triggered for app %q, deploy attempt %q (check \"apps deploys list %s\" or \"apps deploys logs %s %s\")\n", name, result.ID, name, name, result.ID)
 	})

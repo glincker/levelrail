@@ -224,6 +224,10 @@
     }
   },
   "canary": {
+    "servicesLabel": "Servicio que recibe el canary",
+    "serviceRunning": "{{service}} (canary en ejecución)",
+    "servicesHint": "Este repositorio despliega estos servicios juntos. Solo el elegido recibe un canary, los demás siguen en su versión actual.",
+    "serviceBlocked": "Este servicio no puede recibir un canary ahora: {{reason}}.",
     "title": "Release canary",
     "infoTipLabel": "Acerca de los releases canary",
     "description": "Ejecuta una imagen nueva junto a la versión actual y envíale una parte de las solicitudes. Promuévela cuando se vea en buen estado, o aborta y todo el tráfico se queda en la versión actual. Un canary que no está listo no recibe tráfico. Requiere una aplicación de imagen con una sola réplica.",
@@ -824,6 +828,12 @@
       "restore_app": "Restaurar la app"
     }
   },
+  "approvalCompose": {
+    "file": "Archivo Compose: {{path}}",
+    "profiles": "Perfiles: {{names}}",
+    "change": "Los perfiles cambian de {{before}} a {{after}}",
+    "none": "ninguno"
+  },
   "approvalBanner": {
     "approved": "Aprobado: {{app}} ahora apunta a {{image}}.",
     "approveError": "No se pudo aprobar.",
@@ -1157,6 +1167,11 @@
     "failed": "No se pudo comprobar la desviación"
   },
   "promoteAll": {
+    "scheduleRun": "Programar promoción",
+    "scheduled": "Programadas: {{count}}",
+    "scheduledHint": "Puedes cancelar una promoción desde la página de despliegues de su aplicación hasta que se ejecute.",
+    "scheduleNote": "Las versiones de esta lista se promueven en ese momento. El acceso, las congelaciones y el estado de las aplicaciones se comprueban de nuevo entonces.",
+    "scheduleApproval": "La aprobación se solicita en ese momento, como un solo lote.",
     "stepUpReason": "Aprobar la promoción a {{app}} requiere una comprobación rápida de que eres tú.",
     "button": "Promover todo",
     "title": "Promover de {{from}} a {{to}}",
@@ -1197,6 +1212,8 @@
     "failed": "La prueba falló: {{message}}"
   },
   "held": {
+    "nodeWaiting": "Esperando a que vuelva {{node}}",
+    "node": "Se ejecuta solo cuando vuelva el servidor y caduca {{until}}. Para descartarlo, cancélalo en el menú de la fila.",
     "approval": "Otra persona con permiso de despliegue debe aprobarlo antes de que se ejecute.",
     "approvalLink": "Aprobar o rechazar",
     "freeze": "Se ejecuta solo cuando termina la ventana de congelación. Para descartarlo, cancélalo en el menú de la fila.",

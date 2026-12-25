@@ -185,6 +185,14 @@
     "addBuildArg": "Ajouter un argument de build",
     "buildArgValuePlaceholder": "valeur"
   },
+  "composeProfiles": {
+    "title": "Profils Compose",
+    "description": "Un déploiement depuis git démarre les services sans profil, plus ceux cochés ici.",
+    "save": "Enregistrer les profils",
+    "saved": "Profils enregistrés. Ils s’appliquent dès le prochain déploiement.",
+    "notInFile": "absent du dernier fichier déployé",
+    "removes": "Le prochain déploiement supprime les services des profils décochés."
+  },
   "push": {
     "title": "Deployer avec git push",
     "description": "Bêta. Poussez une branche vers un remote sur ce serveur et il construit et deploie ce commit précis. Le clone et le fetch ne sont pas pris en charge.",

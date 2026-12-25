@@ -131,6 +131,18 @@ func dropDatabaseEnv(env map[string]spec.EnvVar, attachmentVar string) map[strin
 	return out
 }
 
+// dropSecretEnv removes every entry whose value comes from a secret store.
+func dropSecretEnv(env map[string]spec.EnvVar) map[string]spec.EnvVar {
+	out := make(map[string]spec.EnvVar, len(env))
+	for k, v := range env {
+		if v.Secret || v.Vault != nil || v.SecretRef != nil {
+			continue
+		}
+		out[k] = v
+	}
+	return out
+}
+
 // previewInheritsEnv reports whether a preview built for this pull request
 // may carry the app's environment at all. A fork never does unless the app
 // opted in, since fork code is untrusted.
@@ -149,6 +161,10 @@ func applyPreviewPolicy(svc *spec.Service, vars previewEnvVars, attachmentVar st
 		// Organization and project env merge at container start, so the service itself carries the limit.
 		svc.Labels = withLabel(svc.Labels, spec.NoSharedDatabaseEnvLabel)
 		svc.Env = dropDatabaseEnv(svc.Env, attachmentVar)
+	}
+	if vars.NoSecrets {
+		svc.Env = dropSecretEnv(svc.Env)
+		svc.Labels = withLabel(svc.Labels, spec.NoSharedEnvLabel)
 	}
 	memory, cpu := previewResourceLimits(vars.Policy)
 	clampPreviewResources(svc, memory, cpu)

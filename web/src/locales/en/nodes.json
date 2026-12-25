@@ -1,4 +1,9 @@
 {
+  "waitingDeploy": {
+    "title": "A deploy waits for node {{node}}",
+    "body": "It runs by itself when the node is back, after every check is repeated, and expires {{until}}. A newer deploy replaces it.",
+    "cancel": "Cancel deploy"
+  },
   "neverConnected": {
     "badge": "Never connected",
     "title": "This node enrolled but its agent never connected",
@@ -814,7 +819,7 @@
   "offlineApp": {
     "title": "Node {{node}} is offline, unseen for {{since}}",
     "titleUnknown": "Node {{node}} is offline",
-    "body": "Containers keep running on it, but mesh ingress is down and this app can't be changed until the node returns.",
+    "body": "Containers keep running on it, but mesh ingress is down. A new deploy waits until the node returns, other changes are refused.",
     "view": "View node"
   },
   "taints": {

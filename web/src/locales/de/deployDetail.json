@@ -13,6 +13,7 @@
     "title": "Deploy-Status",
     "now": "Gerade jetzt",
     "next": {
+      "heldNode": "Er läuft automatisch, sobald der Server zurück ist. Brechen Sie ihn ab, um ihn zu verwerfen.",
       "queued": "Er startet automatisch, wenn der Deploy vor ihm abgeschlossen ist.",
       "held": "Geben Sie ihn aus dem Deploy-Verlauf frei oder warten Sie, bis das Freeze-Fenster endet.",
       "building": "Wenn der Build gelingt, startet der neue Container und muss seinen Health-Check bestehen, bevor er Traffic erhält.",
@@ -37,6 +38,7 @@
       "buildDone": "Build abgeschlossen"
     },
     "headline": {
+      "heldNode": "Dieser Deploy wartet, bis {{node}} zurück ist.",
       "queued": "Dieser Deploy steht hinter einem anderen in der Warteschlange.",
       "queuedWhy": "Dieser Deploy steht in der Warteschlange: {{reason}}.",
       "held": "Dieser Deploy ist zurückgehalten. {{reason}}",

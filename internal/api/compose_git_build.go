@@ -35,6 +35,8 @@ type repoComposeResult struct {
 	// claimed are services with no app yet whose image repo this deploy claimed;
 	// the caller releases them when the deploy does not save them.
 	claimed []string
+	// profiles are the compose profiles the builds were chosen for, so the deploy enables the same ones.
+	profiles []string
 }
 
 // checkoutCommit is the commit a checkout is at, or ref when it is not a repository.
@@ -53,20 +55,20 @@ func checkoutCommit(dir, ref string) string {
 
 // resolveRepoCompose inlines the repository files body refers to and builds its
 // build: services from the checkout in dir. A non-zero status refuses the deploy.
-func (rt *Router) resolveRepoCompose(ctx context.Context, name string, gs store.GitSource, dir, ref string, body []byte) (repoComposeResult, int, string) {
+func (rt *Router) resolveRepoCompose(ctx context.Context, name string, gs store.GitSource, dir, ref string, body []byte, profiles []string) (repoComposeResult, int, string) {
 	members, err := rt.composeMembers(ctx, name)
 	if err != nil {
 		rt.logger.Error("api: compose git source: list services failed", slog.String("error", err.Error()), slog.String("name", name))
 		return repoComposeResult{}, http.StatusInternalServerError, "internal error"
 	}
-	return rt.buildRepoCompose(ctx, name, gs.ComposePath, dir, checkoutCommit(dir, ref), body, members, appInterpVars(members), composeBuildTee(ctx))
+	return rt.buildRepoCompose(ctx, name, gs.ComposePath, dir, checkoutCommit(dir, ref), body, members, appInterpVars(members), profiles, composeBuildTee(ctx))
 }
 
 // buildRepoCompose is resolveRepoCompose for source that may not be a git checkout.
 // tee, when set, also receives every progress event.
-func (rt *Router) buildRepoCompose(ctx context.Context, name, composePath, dir, commit string, body []byte, members []store.DesiredService, vars map[string]string, tee func(build.ProgressEvent)) (repoComposeResult, int, string) {
+func (rt *Router) buildRepoCompose(ctx context.Context, name, composePath, dir, commit string, body []byte, members []store.DesiredService, vars map[string]string, profiles []string, tee func(build.ProgressEvent)) (repoComposeResult, int, string) {
 	resolved, err := compose.ResolveRepo(body, compose.RepoSource{
-		Root: dir, ComposePath: composePath, Vars: vars,
+		Root: dir, ComposePath: composePath, Vars: vars, Profiles: profiles,
 		ImageFor: func(service string) string { return name + "-" + service + ":" + commit },
 	})
 	if err != nil {
@@ -78,7 +80,7 @@ func (rt *Router) buildRepoCompose(ctx context.Context, name, composePath, dir, 
 	if err := rt.scanInlined(ctx, name, resolved.Inlined); err != nil {
 		return repoComposeResult{}, http.StatusUnprocessableEntity, deployErrorMessage(err)
 	}
-	out := repoComposeResult{body: resolved.Body, built: map[string]deploy.ImageResolution{}}
+	out := repoComposeResult{body: resolved.Body, built: map[string]deploy.ImageResolution{}, profiles: profiles}
 	if len(resolved.Notes) == 0 && len(resolved.Builds) == 0 {
 		return out, 0, ""
 	}

@@ -362,6 +362,36 @@ Limits:
 - Masked tables are rewritten, but the copy's write ahead log can still hold original values until it is recycled. Anyone with superuser access to the copy could recover them.
 - Full branches, restores and the shared preview strategy are not masked.
 
+### Refresh a branch on a schedule
+
+A staging branch gets old. A refresh replaces its data with a new copy of its parent, and the branch keeps its name, address, credentials and database users. Open **Branches**, then **Refresh** on the branch, or use the CLI:
+
+```sh
+levelrail-cli databases branch refresh set <database> <branch> --cron "0 3 * * 1" --timezone Europe/Berlin --confirm <branch>
+levelrail-cli databases branch refresh run <database> <branch> --confirm <branch>
+levelrail-cli databases branch refresh show <database> <branch>
+levelrail-cli databases branch refresh pause <database> <branch>
+levelrail-cli databases branch refresh remove <database> <branch>
+```
+
+How a refresh works:
+
+- The new copy is made in a temporary database and masked there with the newest rules. Only a finished, masked copy is loaded into the branch.
+- The load is one transaction. If any step fails, the branch keeps its old data, the run shows the reason and a warning appears in the inbox.
+- The parent is only read, never changed.
+- Everything changed in the branch since the last refresh is replaced, and open connections to the branch are closed.
+
+A refresh is refused when:
+
+- the branch is protected, promoted, not ready, or part of a preview
+- the branch, or an app linked to it, is in a production or protected environment
+- the branch is anonymized and the source database has no masking rules, or the branch is a full copy and the source database has rules
+- the branch is schema only or not Postgres, or a database is stopped, being upgraded or on a remote node
+
+The access of the person who set the schedule is checked again before every run. If they lose it, the schedule is paused. Agents cannot set or start a refresh.
+
+A refresh needs one free branch slot and free disk for the temporary copy. The shortest interval, the number of refreshes at once and the runs kept are [runtime settings](/runtime-settings-deploys).
+
 ## Next steps
 
 <CardGroup cols={2}>

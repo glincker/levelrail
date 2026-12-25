@@ -39,6 +39,15 @@ export interface CanaryBuild {
   deploy_id: string
 }
 
+/** One service of a repository that deploys several; its canary runs on the app `name`. */
+export interface CanaryService {
+  name: string
+  service: string
+  from_git: boolean
+  active: boolean
+  reason?: string
+}
+
 export interface Canary {
   active: boolean
   image?: string
@@ -59,6 +68,7 @@ export interface Canary {
   build?: CanaryBuild
   /** Default branch to build from; missing when the app cannot be built. */
   git_ref?: string
+  services?: CanaryService[] | null
 }
 
 export interface CanaryStartBody {
@@ -105,10 +115,21 @@ export function canaryQueryOptions(appName: string) {
     queryKey: canaryKeys.detail(appName),
     queryFn: () => request(appName, 'GET', ''),
     refetchInterval: (query) =>
-      query.state.data?.staged || query.state.data?.build
+      query.state.data?.staged ||
+      query.state.data?.build ||
+      query.state.data?.services?.length
         ? LIVE_REFRESH_MS
         : false,
   })
+}
+
+/** The service to show first: the app's own, else one that can take a canary when the app only holds the repository. */
+export function defaultCanaryService(
+  services: CanaryService[],
+  appName: string,
+): string {
+  if (services.some((s) => s.name === appName)) return appName
+  return services.find((s) => !s.reason)?.name ?? appName
 }
 
 export function useCanary(appName: string) {
@@ -123,6 +144,11 @@ export function useCanaryActions(appName: string) {
       queryKey: appKeys.detail(appName),
       exact: true,
     })
+    // Each service's answer also lists its siblings, so theirs is stale now.
+    for (const { name } of result.services ?? []) {
+      if (name === appName) continue
+      void queryClient.invalidateQueries({ queryKey: canaryKeys.detail(name) })
+    }
   }
   const start = useMutation<Canary, ApiError, CanaryStartBody>({
     mutationFn: (body) => request(appName, 'POST', '', body),

@@ -134,6 +134,9 @@ func (rt *Router) handleGoLiveRun(w http.ResponseWriter, r *http.Request) {
 		if rt.refuseIfProtected(w, r, name) {
 			return
 		}
+		if !rt.refuseGuardedLANNames(w, r, name, []string{domain}) {
+			return
+		}
 		editor, ok := rt.apps.(serviceDomainsEditor)
 		if !ok {
 			writeError(w, http.StatusNotImplemented, "editing domains is not supported by this store")

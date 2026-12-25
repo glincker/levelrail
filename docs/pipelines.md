@@ -486,15 +486,40 @@ jobs:
 | `health.command` | Shell command run inside the service (the image needs `sh`) until it exits 0. Without it, the service only has to stay running, or pass the image's own health check. |
 | `health.interval`, `health.timeout` | Time between checks (default and minimum 1s), and a shorter wait than the setting. |
 
-Services start in the listed order, and each must be healthy before the next. A service that exits or is not healthy within `pipelines.service_health_timeout` (default 2m) fails the job with its name and the end of its log. Each job, including each matrix instance, gets its own private network. The containers, their anonymous volumes and the network are removed when the job ends, fails, is cancelled or times out, and leftovers from a control plane crash are removed after the restart.
+Services start in the listed order, and each must be healthy before the next. A service that exits or is not healthy within `pipelines.service_health_timeout` (default 2m) fails the job with its name and the end of its log. Each job, including each matrix instance, gets its own private network. The containers, their anonymous volumes and the network are removed when the job ends, fails, is cancelled or times out. Leftovers from a control plane crash are removed after the restart, and leftovers on a server that lost its connection are removed soon after it reconnects.
+
+Services run on the same server as their job. A job with services is placed like any other: name a server with `node`, ask for labels with `runs_on`, or leave both out and the [build placement](#where-jobs-run) decides. To keep test databases away from your apps, send the job to a build server:
+
+```yaml
+jobs:
+  test:
+    image: golang:1.25
+    runs_on: [ci]
+    services:
+      - name: postgres
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: test }
+        health: { command: pg_isready -h 127.0.0.1 -U postgres }
+    steps:
+      - run: go test ./...
+```
+
+In the visual editor, open a job and pick a server or labels under **Runs on**. The CLI does the same without touching your comments:
+
+```bash
+levelrail-cli pipelines edit --file ci.yaml --op '{"op":"set_placement","job":"test","runs_on":["ci"]}'
+levelrail-cli pipelines edit --file ci.yaml --op '{"op":"set_placement","job":"test","node":"<node-id>"}'
+```
+
+An op with neither `node` nor `runs_on` goes back to automatic placement.
 
 Limits:
 
-- Services run only on the control plane's own node. A job that names another node fails, and `runs_on` cannot be combined with `services`.
+- Another server needs a recent agent. Placement skips a server whose agent is too old and names it in the reason; a job that names such a server fails before anything starts.
 - Untrusted runs (fork pull requests, `secrets: none`) cannot use services.
-- A job with services waits while the control plane has no free job slot.
+- A job with services that is placed on the control plane waits while the control plane has no free job slot.
 - A job may declare `pipelines.service_max_per_job` services (default 5). Each gets `pipelines.service_memory_mib` (1024), `pipelines.service_cpu_millis` (1000) and `pipelines.service_pids_limit` (1024). The job's `resources` replaces the memory and CPU defaults for each service, up to `pipelines.service_max_memory_mib` (4096) and `pipelines.service_max_cpu_millis` (4000).
-- Services get no published ports, volumes, host paths, host network, extra privileges or Docker socket. They use the instance's container hardening, with `NET_RAW` and `MKNOD` also dropped.
+- Services get no published ports, volumes, host paths, host network, extra privileges or Docker socket. They use the container hardening of the server they run on, with `NET_RAW` and `MKNOD` also dropped.
 - The checkout and `build`, `deploy` and other control steps do not join the service network.
 
 ### Parallel shards
@@ -677,7 +702,38 @@ jobs:
       - run: gotestsum --junitfile reports/unit.xml ./...
 ```
 
-JUnit XML files are read after the job, also when it failed. The path is relative to the workspace, wildcards work in the file name only, and absolute paths, `..` and symlinks are refused. The run page, `levelrail-cli pipelines` run output and the job's GitHub check run show the counts. Failed cases are stored with their message after the job's secrets are masked. Fork pull requests and public repositories never quote failures in a check run. A report never changes the job result; problems show up as warnings.
+JUnit XML files are read after the job, also when it failed. The path is relative to the workspace, wildcards work in the file name only, and absolute paths, `..` and symlinks are refused. The run page, `levelrail-cli pipelines` run output and the job's GitHub check run show the counts. Failed cases are stored with their message after the job's secrets are masked. Fork pull requests and public repositories never quote failures in a check run. A report never changes the job result unless a test is [muted](#mute-a-flaky-test); problems show up as warnings.
+
+#### Mute a flaky test
+
+A mute stops one known failing test from failing its job until it expires. Mute it on the pipeline's test history page, or with the CLI:
+
+```bash
+levelrail-cli pipelines tests my-app ci --flaky
+levelrail-cli pipelines tests my-app ci --test 42 --mute --reason "times out under load" --days 7
+levelrail-cli pipelines tests my-app ci --unmute 3
+```
+
+A failed job passes only when all of this is true. Otherwise it stays failed and its log says why.
+
+- The failed step is a `uses: test` step whose `with.command` is one simple command on one line: no `;`, `&`, `|`, backtick, `(` or leading `!`, not even inside quotes. A `run` step is never excused.
+- It is the job's last step (finally steps aside), and no earlier step failed.
+- The step exited with code 1. A crash, a kill signal or a timeout fails the job.
+- Every declared JUnit report was written by that step, was read completely, and names every failure as a test case. A report written in the same second the step started counts as older than the step.
+- Every test from the job's last complete run is in the report. The last complete run is the newest one on the same branch, or else on any branch, whose job passed with whole reports. Without one, or with the test history off, nothing is excused.
+- The job does not use `parallel`, since one shard cannot show that every test ran.
+- Every failed or errored test is muted for that job.
+- No finally step failed, and the run is not an isolated pull request run.
+
+```yaml
+    steps:
+      - uses: test
+        with: {command: gotestsum --junitfile reports/unit.xml ./...}
+```
+
+The step stays marked failed, and the job reason says which muted tests were excused. Give builds and other commands their own job. A coverage threshold also needs its own job: most tools exit with code 1 for low coverage too, so a muted test failure would hide it. A job that declares `artifacts`, or has a step after the tests (also a notification), cannot be excused; put notifications in `finally`.
+
+A mute needs a reason and lasts at most `pipelines.test_mute.max_days` (30) days. It needs the `deploy` ability and a signed in person or a token owned by one, never an agent. Removing one is open to anyone with `deploy`. Both are in the audit log.
 
 #### Coverage summaries
 

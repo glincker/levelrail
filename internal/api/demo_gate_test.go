@@ -228,6 +228,13 @@ func TestDemoHidesOffboardingAndEnable(t *testing.T) {
 	}
 }
 
+func TestDemoDeniesLogSearchExport(t *testing.T) {
+	e := newDemoTestEnv(t)
+	if rec := e.do(http.MethodGet, "/api/v1/logs/search/export?format=csv", nil); rec.Code != http.StatusForbidden || demoErrCode(t, rec) != demoCodeDisabled {
+		t.Errorf("status = %d %s, want 403 %s", rec.Code, rec.Body, demoCodeDisabled)
+	}
+}
+
 func TestDemoReadElevation(t *testing.T) {
 	e := newDemoTestEnv(t)
 	tests := []struct {

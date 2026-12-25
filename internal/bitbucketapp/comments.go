@@ -6,7 +6,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/gitprovider"
 )
@@ -65,4 +67,84 @@ func (c *Client) UpdatePullRequestComment(ctx context.Context, accessToken, full
 	}
 	u := c.prCommentsURL(fullName, prID) + "/" + strconv.FormatInt(commentID, 10)
 	return c.do(ctx, http.MethodPut, u, authValue(accessToken), bytes.NewReader(payload), nil)
+}
+
+// PullRequest is the subset of a pull request comment commands need. A deleted
+// source repository leaves SourceRepo empty.
+type PullRequest struct {
+	ID           int
+	State        string
+	SourceBranch string
+	SourceHash   string
+	SourceRepo   string
+	DestBranch   string
+	DestRepo     string
+}
+
+type pullRequestSide struct {
+	Branch struct {
+		Name string `json:"name"`
+	} `json:"branch"`
+	Commit struct {
+		Hash string `json:"hash"`
+	} `json:"commit"`
+	Repository *struct {
+		FullName string `json:"full_name"`
+	} `json:"repository"`
+}
+
+func (s pullRequestSide) repo() string {
+	if s.Repository == nil {
+		return ""
+	}
+	return s.Repository.FullName
+}
+
+// GetPullRequest returns pull request prID of fullName.
+func (c *Client) GetPullRequest(ctx context.Context, accessToken, fullName string, prID int) (PullRequest, error) {
+	var resp struct {
+		ID          int             `json:"id"`
+		State       string          `json:"state"`
+		Source      pullRequestSide `json:"source"`
+		Destination pullRequestSide `json:"destination"`
+	}
+	u := c.apiBaseURL() + repositoriesAPI + fullName + "/pullrequests/" + strconv.Itoa(prID)
+	if err := c.do(ctx, http.MethodGet, u, authValue(accessToken), nil, &resp); err != nil {
+		return PullRequest{}, err
+	}
+	return PullRequest{
+		ID: resp.ID, State: resp.State,
+		SourceBranch: resp.Source.Branch.Name, SourceHash: resp.Source.Commit.Hash, SourceRepo: resp.Source.repo(),
+		DestBranch: resp.Destination.Branch.Name, DestRepo: resp.Destination.repo(),
+	}, nil
+}
+
+// GetRepositoryUserPermission returns the effective permission ("read", "write"
+// or "admin") of userUUID on fullName, or "" when none is listed. Bitbucket only
+// answers this for a token with admin permission on the repository.
+func (c *Client) GetRepositoryUserPermission(ctx context.Context, accessToken, fullName, userUUID string) (string, error) {
+	workspace, slug, ok := strings.Cut(fullName, "/")
+	if !ok {
+		return "", fmt.Errorf("bitbucketapp: repository %q is not workspace/slug", fullName)
+	}
+	var resp struct {
+		Values []struct {
+			Permission string `json:"permission"`
+			User       struct {
+				UUID string `json:"uuid"`
+			} `json:"user"`
+		} `json:"values"`
+	}
+	u := c.apiBaseURL() + "/workspaces/" + url.PathEscape(workspace) + "/permissions/repositories/" + url.PathEscape(slug) +
+		"?q=" + url.QueryEscape(`user.uuid="`+userUUID+`"`)
+	if err := c.do(ctx, http.MethodGet, u, authValue(accessToken), nil, &resp); err != nil {
+		return "", err
+	}
+	// The entry must name the asked user, so an ignored filter cannot lend rights.
+	for _, v := range resp.Values {
+		if v.User.UUID == userUUID {
+			return v.Permission, nil
+		}
+	}
+	return "", nil
 }

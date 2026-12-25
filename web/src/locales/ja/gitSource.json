@@ -280,6 +280,16 @@
     "provider": "Railpackプロバイダー",
     "providerAuto": "自動で検出",
     "noCache": "Dockerfileのビルドで、レイヤーキャッシュをスキップ",
+    "platforms": "Intel、AMD、ARMサーバー共通の1つのイメージ",
+    "platformsHint": "CPUの種類ごとにビルドし、両方を1つのタグに保存します。再ビルドなしでアプリを別のサーバーへ移動できます。",
+    "platformsBlocked": {
+      "registry_off": "組み込みレジストリが必要ですが、設定されていません。",
+      "transfer_off": "ビルドから組み込みレジストリへのプッシュが必要です。下の転送方法を registry にしてください。",
+      "registry_key": "組み込みレジストリに署名キーがありません。コントロールプレーンで APP_REGISTRY_TOKEN_KEY_FILE を設定し、再起動してください。",
+      "registry_starting": "組み込みレジストリはまだビルドのプッシュを受け付けていません。ダッシュボードに公開アドレスがあるか確認してください。"
+    },
+    "platformsRecheck": "再確認",
+    "platformsSetUp": "レジストリを設定",
     "needsGit": "ビルダーやDockerfileのパスを変更するには、Gitソースを接続してください。",
     "save": "ビルド設定を保存",
     "saving": "保存中...",

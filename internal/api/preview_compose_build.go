@@ -34,6 +34,13 @@ func (rt *Router) buildPreviewCompose(ctx context.Context, appName string, p *co
 	if err != nil {
 		return repoComposeResult{}, err
 	}
+	if p.imagesOnly && len(resolved.Builds) > 0 {
+		var missing []string
+		for _, b := range resolved.Builds {
+			missing = append(missing, b.Service)
+		}
+		return repoComposeResult{}, previewRefusal("send an image for every service the compose file builds, missing: " + strings.Join(missing, ", "))
+	}
 	if limit := rt.runtimeSettings.Limit(ctx, runtimesettings.KeyComposeRepoMaxBuilds); len(resolved.Builds) > limit {
 		return repoComposeResult{}, fmt.Errorf("this compose file builds %d services, over the limit of %d (%s)", len(resolved.Builds), limit, runtimesettings.KeyComposeRepoMaxBuilds)
 	}

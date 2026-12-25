@@ -15,7 +15,10 @@
     "blockersTitle": "Upgrades sind blockiert",
     "manualReason": "Manuelles Upgrade erforderlich",
     "backupCtaTitle": "Richten Sie ein Backup-Ziel ein, um sichere Upgrades zu ermöglichen",
-    "backupCtaButton": "Backup-Speicher einrichten"
+    "backupCtaButton": "Backup-Speicher einrichten",
+    "serverOfflineTitle": "Server nicht verbunden",
+    "serverOfflineBody": "Diese Datenbank läuft auf einem Server, der gerade nicht verbunden ist. Upgrades sind wieder möglich, sobald er zurück ist.",
+    "serverOfflineButton": "Server öffnen"
   },
   "support": {
     "supported": "Unterstützt",
@@ -122,7 +125,8 @@
       "volume_snapshot": "Aus Volume-Snapshot zurückgerollt",
       "backup_restore": "Per Backup-Wiederherstellung zurückgerollt"
     },
-    "reason": "Grund: {{reason}}"
+    "reason": "Grund: {{reason}}",
+    "waitingServer": "Wartet seit {{date}} auf den Server. Das Upgrade geht weiter, sobald er zurück ist, und deine Daten bleiben erhalten."
   },
   "steps": {
     "backup": {

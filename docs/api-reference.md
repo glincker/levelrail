@@ -420,6 +420,9 @@ Endpoints for:
 | GET | /api/v1/users/{id}/offboarding | AbilityRoot | handleGetUserOffboarding |
 | POST | /api/v1/users/{id}/offboarding | AbilityRoot | handleOffboardUser |
 | POST | /api/v1/users/{id}/enable | AbilityRoot | handleEnableUser |
+| GET | /api/v1/settings/lan-names | AbilityRoot | handleGetLANNames |
+| PATCH | /api/v1/settings/lan-names | AbilityRoot | handleUpdateLANNames |
+| POST | /api/v1/settings/lan-names/approve | AbilityRoot | handleApproveLANNames |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -1048,8 +1051,14 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/smoke-checks | AbilityDeploy | handlePutSmokeChecks |
 | POST | /api/v1/apps/{name}/smoke-checks/run | AbilityDeploy | handleRunSmokeChecks |
 | GET | /api/v1/apps/{name}/deploys/{deployId}/smoke | AbilityRead | handleGetDeploySmoke |
-| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | POST | /api/v1/apps/{name}/branch-deploys/local | AbilityDeploy | handleCreateLocalPreview |
+| GET | /api/v1/apps/{name}/base-image/auto-rebuild | AbilityRead | handleGetBaseImageAutoRebuild |
+| PUT | /api/v1/apps/{name}/base-image/auto-rebuild | AbilityDeploy | handleSetBaseImageAutoRebuild |
+| POST | /api/v1/apps/{name}/pipelines/{pname}/tests/{tid}/mute | AbilityDeploy | handleMutePipelineTest |
+| DELETE | /api/v1/apps/{name}/pipelines/{pname}/test-mutes/{mid} | AbilityDeploy | handleUnmutePipelineTest |
+| GET | /api/v1/apps/{name}/compose-profiles | AbilityRead | handleGetComposeProfiles |
+| PUT | /api/v1/apps/{name}/compose-profiles | AbilityWriteSensitive | handleSetComposeProfiles |
+| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -1344,6 +1353,10 @@ Endpoints for:
 | GET | /api/v1/databases/{name}/table-restores | AbilityReadSensitive | handleListTableRestores |
 | PATCH | /api/v1/databases/{name}/sql-schedules/{id} | AbilityReadSensitive | handleUpdateSQLSchedule |
 | POST | /api/v1/databases/{name}/sql-schedules/{id}/run | AbilityReadSensitive | handleRunSQLSchedule |
+| GET | /api/v1/databases/{name}/branches/{branch}/refresh | AbilityReadSensitive | handleGetBranchRefresh |
+| PUT | /api/v1/databases/{name}/branches/{branch}/refresh | AbilityRoot | handleSetBranchRefresh |
+| DELETE | /api/v1/databases/{name}/branches/{branch}/refresh | AbilityRoot | handleDeleteBranchRefresh |
+| POST | /api/v1/databases/{name}/branches/{branch}/refresh/run | AbilityRoot | handleRunBranchRefresh |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 
@@ -1507,6 +1520,10 @@ Endpoints for:
 | DELETE | /api/v1/projects/{id}/canvas-views/{viewId} | AbilityWrite | handleDeleteCanvasView |
 | GET | /api/v1/projects/{id}/move/preview | AbilityRoot | handlePreviewProjectMove |
 | POST | /api/v1/projects/{id}/move | AbilityRoot | handleStartProjectMove |
+| POST | /api/v1/projects/{id}/image-jobs | AbilityWrite | handleStartImageJob |
+| GET | /api/v1/projects/{id}/image-jobs | AbilityRead | handleListImageJobs |
+| GET | /api/v1/projects/{id}/image-jobs/{jobId} | AbilityRead | handleGetImageJob |
+| POST | /api/v1/projects/{id}/image-jobs/{jobId}/cancel | AbilityWrite | handleCancelImageJob |
 
 ## Nodes
 
@@ -1980,6 +1997,9 @@ Endpoints for:
 | GET | /api/v1/backups/posture | AbilityRead | handleBackupPosture |
 | GET | /api/v1/databases/{name}/restores/{restoreId}/verification | AbilityRead | handleGetRestoreVerification |
 | POST | /api/v1/databases/{name}/restores/{restoreId}/verify | AbilityWrite | handleVerifyRestore |
+| POST | /api/v1/backups/runs/{id}/cancel | AbilityWriteSensitive | handleCancelBackup |
+| POST | /api/v1/backups/drills/{id}/cancel | AbilityWriteSensitive | handleCancelBackupDrill |
+| POST | /api/v1/backups/restores/{id}/cancel | AbilityRoot | handleCancelRestore |
 
 ## App Volume Backups / Restore
 
@@ -2024,6 +2044,8 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification | AbilityRead | handleGetVolumeRestoreVerification |
 | POST | /api/v1/apps/{name}/volumes/{volume}/wipe | AbilityWriteSensitive | handleVolumeWipe |
 | POST | /api/v1/apps/{name}/volumes/{volume}/growth-check | AbilityRead | handleVolumeGrowCheck |
+| GET | /api/v1/apps/{name}/volumes/{volume}/backup-policy/exclude-check | AbilityReadSensitive | handleVolumeExcludeCheck |
+| GET | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/restore-preview | AbilityReadSensitive | handleVolumeRestorePreview |
 
 ## App Storage / Database Attach
 
@@ -3526,6 +3548,7 @@ Routes that do not fit an existing group.
 | PATCH | /api/v1/scheduled-maintenance/{id} | AbilityWriteSensitive | handleChangeScheduledMaintenance |
 | POST | /api/v1/scheduled-maintenance/{id}/end | AbilityWriteSensitive | handleEndScheduledMaintenance |
 | GET | /api/v1/firewall/protection | AbilityRead | handleFirewallProtection |
+| GET | /api/v1/logs/search/export | AbilityRead | handleExportAllLogs |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

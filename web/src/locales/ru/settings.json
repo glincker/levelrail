@@ -960,7 +960,7 @@
         "azure_devops": [
           "Репозитории, которые может читать владелец токена",
           "Ветки и коммиты для деплоев",
-          "Доставка вебхуков для событий push"
+          "Доставка вебхуков для событий push и pull request"
         ]
       }
     },
@@ -977,7 +977,7 @@
     "azure_devops": {
       "title": "Azure DevOps",
       "description": "Подключите организацию Azure DevOps по персональному токену доступа для просмотра репозиториев и деплоев по push. Репозитории отображаются как PROJECT/repo.",
-      "banner": "Деплои запускаются по push. Превью для pull request и статусы коммитов для Azure DevOps недоступны."
+      "banner": "Деплои запускаются по push, и каждый pull request может получить своё превью с комментарием со ссылкой. Статус сборки и деплоя виден в коммитах и открытых pull request."
     }
   },
   "pendingPairings": {
@@ -3259,7 +3259,7 @@
       "callbackLabel": "URL обратного вызова",
       "callbackCopied": "Скопировано",
       "instanceHelpAzure": "Адрес вашей организации, например https://dev.azure.com/ORG.",
-      "tokenHelpAzure": "User settings, Personal access tokens, с областью Code (read and write). Токен больше не показывается."
+      "tokenHelpAzure": "User settings, Personal access tokens, с областями Code (read and write) и Code (status). Токен больше не показывается."
     },
     "token": {
       "title": "Подключить по токену",

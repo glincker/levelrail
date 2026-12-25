@@ -185,6 +185,14 @@
     "addBuildArg": "Añadir build arg",
     "buildArgValuePlaceholder": "valor"
   },
+  "composeProfiles": {
+    "title": "Perfiles de Compose",
+    "description": "Un despliegue desde git inicia los servicios sin perfil y además los que marques aquí.",
+    "save": "Guardar perfiles",
+    "saved": "Perfiles guardados. Se aplican desde el próximo despliegue.",
+    "notInFile": "no está en el último archivo desplegado",
+    "removes": "El próximo despliegue elimina los servicios de los perfiles desmarcados."
+  },
   "push": {
     "title": "Desplegar con git push",
     "description": "Beta. Haz push de una rama a un remoto en este servidor y se compilará y desplegará ese commit exacto. No se admiten clone ni fetch.",

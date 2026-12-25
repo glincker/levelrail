@@ -12,11 +12,12 @@ Usage:
   levelrail-cli git remote show <app> [flags]           show the remote URL, deploy branch and last push
   levelrail-cli git remote rotate <app> [flags]         issue a new token, the old one stops working at once; --apply updates the repo's remote
   levelrail-cli git remote branch <app> <branch> [flags]   choose the branch that deploys (default main)
+  levelrail-cli git remote profiles <app> [flags]       show or choose the compose profiles a repository deploy starts
   levelrail-cli git remote revoke <app> [flags]         turn the remote off and invalidate its token
 
   levelrail-cli git file get|put, git commit, git pr open   write to a connected repository through a branch and pull request ("levelrail-cli git file -h")
 
-A compose app works the same way: a push builds and deploys every service of its compose file.
+A compose app works the same way: a push builds and deploys every service of its compose file, plus those of the profiles you choose.
 
 Run "levelrail-cli git remote <subcommand> -h" for a subcommand's own flags.
 ```
@@ -34,7 +35,8 @@ Usage:
   levelrail-cli git pr open <owner/repo> --head <branch> --title <text> [--base <branch>] [--body <text>]
 
 Writes go to a branch, never the default branch. get, put, commit and pr open also take
---provider gitlab|gitea|forgejo (default github) and --connection <id>. Flags for put and commit:
+--provider gitlab|gitea|forgejo|bitbucket|azure_devops (default github)
+and --connection <id>. An azure_devops repository is <project/repo>. Flags for put and commit:
   --branch <name>   branch to write (default: a new one under the configured prefix)
   --base <name>     branch a new branch starts from (default: the default branch)
   --pr              open a pull request after the commit
@@ -42,7 +44,7 @@ Writes go to a branch, never the default branch. get, put, commit and pr open al
 
 ## levelrail-cli git remote
 
-Subcommands: add, branch, revoke, rotate, show
+Subcommands: add, branch, profiles, revoke, rotate, show
 
 ```
 Usage:
@@ -50,11 +52,12 @@ Usage:
   levelrail-cli git remote show <app> [flags]           show the remote URL, deploy branch and last push
   levelrail-cli git remote rotate <app> [flags]         issue a new token, the old one stops working at once; --apply updates the repo's remote
   levelrail-cli git remote branch <app> <branch> [flags]   choose the branch that deploys (default main)
+  levelrail-cli git remote profiles <app> [flags]       show or choose the compose profiles a repository deploy starts
   levelrail-cli git remote revoke <app> [flags]         turn the remote off and invalidate its token
 
   levelrail-cli git file get|put, git commit, git pr open   write to a connected repository through a branch and pull request ("levelrail-cli git file -h")
 
-A compose app works the same way: a push builds and deploys every service of its compose file.
+A compose app works the same way: a push builds and deploys every service of its compose file, plus those of the profiles you choose.
 
 Run "levelrail-cli git remote <subcommand> -h" for a subcommand's own flags.
 ```

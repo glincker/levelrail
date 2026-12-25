@@ -264,7 +264,7 @@ type webhookTarget struct {
 
 func (rt *Router) webhookTargetFor(ctx context.Context, provider string, gs store.GitSource, path string) (webhookTarget, error) {
 	adapter, ok := rt.gitAdapter(provider)
-	if !ok {
+	if !ok || !gs.AppAuth {
 		return webhookTarget{}, errWebhookNoProvider
 	}
 	conn, token, err := rt.gitTokenForRepo(ctx, provider, gs.RepoURL, gs.ConnectionID)
@@ -319,7 +319,7 @@ func azureRepoHostAndPath(repoURL string) (host, path string) {
 	}
 	path = strings.Trim(u.Path, "/")
 	segs := strings.Split(path, "/")
-	if !slices.Contains(segs, azureGitSegment) || slices.Contains(segs, "..") || slices.Contains(segs, ".") {
+	if !slices.Contains(segs, azureGitSegment) || slices.Contains(segs, "..") || slices.Contains(segs, ".") || strings.Contains(path, "\\") {
 		return "", ""
 	}
 	return strings.ToLower(u.Hostname()), path
@@ -485,7 +485,8 @@ func (rt *Router) settleWebhookBase(ctx context.Context, name string, gs store.G
 	rt.rememberWebhookBase(ctx, name, base)
 }
 
-// removeGitSourceHook is a no-op when the hook is gone or the provider cannot remove hooks.
+// removeGitSourceHook is a no-op when the hook is gone, the provider cannot remove hooks or the
+// source may not use a connected account.
 func (rt *Router) removeGitSourceHook(ctx context.Context, gs store.GitSource, hookURL string) error {
 	_, err := rt.removeGitSourceHookChecked(ctx, gs, hookURL)
 	return err
@@ -493,6 +494,9 @@ func (rt *Router) removeGitSourceHook(ctx context.Context, gs store.GitSource, h
 
 // removeGitSourceHookChecked also reports whether anything connected could remove hooks at all.
 func (rt *Router) removeGitSourceHookChecked(ctx context.Context, gs store.GitSource, hookURL string) (supported bool, err error) {
+	if !gs.AppAuth {
+		return false, nil
+	}
 	host, path := repoHostAndPath(gs.RepoURL)
 	if gs.ConnectionID == "" {
 		if r, matched, err := rt.githubAppRepoFor(ctx, host, path); matched {

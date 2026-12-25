@@ -285,6 +285,16 @@
     "provider": "Railpack-Provider",
     "providerAuto": "Automatisch erkennen",
     "noCache": "Den Layer-Cache bei Dockerfile-Builds überspringen",
+    "platforms": "Ein Image für Intel-, AMD- und ARM-Server",
+    "platformsHint": "Baut jeden CPU-Typ und speichert beide unter einem Tag. So kann die App ohne neuen Build den Server wechseln.",
+    "platformsBlocked": {
+      "registry_off": "Dafür wird die integrierte Registry benötigt, und es ist keine eingerichtet.",
+      "transfer_off": "Dafür müssen Builds in die integrierte Registry pushen. Stellen Sie die Übertragung unten auf registry.",
+      "registry_key": "Die integrierte Registry hat keinen Signaturschlüssel. Setzen Sie APP_REGISTRY_TOKEN_KEY_FILE auf der Control Plane und starten Sie sie neu.",
+      "registry_starting": "Die integrierte Registry nimmt noch keine Build-Pushes an. Prüfen Sie, ob das Dashboard eine öffentliche Adresse hat."
+    },
+    "platformsRecheck": "Erneut prüfen",
+    "platformsSetUp": "Registry einrichten",
     "needsGit": "Verbinden Sie eine Git-Quelle, um den Builder oder den Dockerfile-Pfad zu ändern.",
     "save": "Build-Einstellungen speichern",
     "saving": "Wird gespeichert...",

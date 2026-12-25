@@ -121,6 +121,11 @@ func (rt *Router) createAppConnection(w http.ResponseWriter, r *http.Request, na
 		return
 	}
 
+	release, ok := rt.holdLinkedBranch(w, r, req.Database)
+	if !ok {
+		return
+	}
+	defer release()
 	if err := rt.apps.SetServiceDatabaseEnvVar(r.Context(), name, envVar, &store.DatabaseEnvRef{Database: req.Database, Field: field}); errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
 		return

@@ -257,14 +257,66 @@
     "none": "Noch keine interne CA. Sie entsteht, sobald der erste interne Name über HTTPS ausgeliefert wird.",
     "expires": "Signiert HTTPS für interne Namen. Gültig bis {{date}}.",
     "fingerprint": "SHA-256-Fingerabdruck",
-    "trust": "Auf Ihrem Computer als vertrauenswürdig einrichten",
     "os": {
       "macos": "macOS",
       "debian": "Debian oder Ubuntu",
       "fedora": "Fedora oder RHEL",
       "windows": "Windows (als Administrator)"
     },
-    "firefox": "Firefox hat einen eigenen Speicher: Importieren Sie die Datei unter Einstellungen, Zertifikate, Zertifikate anzeigen, Zertifizierungsstellen."
+    "firefox": "Firefox hat einen eigenen Speicher: Importieren Sie die Datei unter Einstellungen, Zertifikate, Zertifikate anzeigen, Zertifizierungsstellen.",
+    "device": {
+      "open": "Auf einem Gerät einrichten",
+      "title": "Diesem Zertifikat vertrauen",
+      "subtitle": "Wählen Sie das Gerät. Dessen Browser warnen dann nicht mehr vor Ihren internen Namen.",
+      "pick": "Gerät",
+      "iphone": "iPhone, iPad",
+      "android": "Android",
+      "windows": "Windows",
+      "mac": "Mac",
+      "linux": "Linux",
+      "compare": "Vergleichen Sie diesen Fingerabdruck mit dem auf dem Gerät, bevor Sie ihm vertrauen.",
+      "warning": "Nur auf eigenen Geräten einrichten. Wer diesen Server kontrolliert, kann dann Zertifikate für jede Website signieren, die das Gerät besucht.",
+      "qrLabel": "QR-Code, der den Zertifikat-Download öffnet",
+      "qrLoading": "QR-Code wird geladen",
+      "scan": "Mit der Kamera scannen oder die Adresse auf dem Gerät öffnen. Keine Anmeldung nötig.",
+      "address": "Adresse für das Gerät",
+      "expires": "Dieser Link gilt bis {{time}}.",
+      "newLink": "Neuer Link",
+      "localOnly": "Diese Seite ist über eine lokale Adresse geöffnet, ein Telefon erreicht sie nicht. Öffnen Sie das Dashboard über die Netzwerkadresse oder Domain, oder senden Sie die Datei an das Gerät.",
+      "plainHttp": "Diese Adresse nutzt unverschlüsseltes HTTP, jemand im Netzwerk könnte das Zertifikat austauschen. Öffnen Sie das Dashboard über HTTPS oder vergleichen Sie den Fingerabdruck, bevor Sie ihm vertrauen.",
+      "linkFailed": "Link für das Telefon konnte nicht erstellt werden",
+      "retry": "Erneut versuchen",
+      "steps": {
+        "iphone": {
+          "1": "Code scannen und auf Zulassen tippen, um das Profil zu laden.",
+          "2": "Einstellungen, Allgemein, VPN und Geräteverwaltung öffnen und das Profil antippen. Noch nicht installieren.",
+          "3": "Auf Weitere Details und dann auf das Zertifikat tippen. SHA-256 mit dem Wert unten vergleichen und nur bei Übereinstimmung installieren.",
+          "4": "Einstellungen, Allgemein, Info, Zertifikatsvertrauenseinstellungen öffnen.",
+          "5": "Volles Vertrauen für das Zertifikat einschalten."
+        },
+        "android": {
+          "1": "Code scannen und die Datei herunterladen.",
+          "2": "Einstellungen öffnen und nach CA-Zertifikat suchen.",
+          "3": "Trotzdem installieren wählen und die Datei auswählen. Browser nutzen es, manche Apps nicht."
+        },
+        "windows": {
+          "1": "Datei herunterladen und doppelklicken.",
+          "2": "Zertifikat installieren und dann Lokaler Computer wählen.",
+          "3": "Unter Vertrauenswürdige Stammzertifizierungsstellen ablegen und den Browser neu starten."
+        },
+        "mac": {
+          "1": "Profil herunterladen und doppelklicken.",
+          "2": "Systemeinstellungen, Allgemein, Geräteverwaltung öffnen und installieren.",
+          "3": "Browser neu starten."
+        },
+        "linux": {
+          "1": "Die Befehle für Ihr System im Ordner mit der geladenen Datei ausführen und den Browser neu starten."
+        }
+      },
+      "cliTrust": "Oder die CLI auf diesem Computer nutzen. Sie zeigt jede Änderung und fragt vorher.",
+      "cliLink": "Oder den Link mit der CLI ausgeben",
+      "manual": "Befehle ohne CLI"
+    }
   },
   "httpsFix": {
     "title": "HTTPS reparieren",

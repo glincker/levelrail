@@ -274,6 +274,9 @@ bad_release.min_window
 bad_release.release_count
 bad_release.settle
 bad_release.worse_ratio_percent
+base_images.auto_rebuild_gap_hours
+base_images.auto_rebuild_health_minutes
+base_images.auto_rebuild_max_per_hour
 base_images.check_hours
 base_images.max_checks_per_pass
 base_images.max_scans_per_pass
@@ -298,6 +301,11 @@ branches.max_total
 branches.max_total_bytes
 branches.min_ttl
 branches.preview_default_ttl
+branches.refresh_check_interval
+branches.refresh_late_window
+branches.refresh_max_concurrent
+branches.refresh_min_interval
+branches.refresh_runs_kept
 branches.size_interval
 branches.slow_path_headroom_factor
 branches.slow_path_max_bytes
@@ -700,6 +708,7 @@ deploy.inline_source_max_bytes
 deploy.inline_source_max_files
 deploy.max_concurrent
 deploy.max_concurrent_per_project
+deploy.offline_wait_hours
 deploy.orphan_grace_seconds
 deploy.preview_skip_drafts
 deploy.previous_release_hold
@@ -967,6 +976,15 @@ image_delivery.chunk_kb
 image_delivery.concurrency
 image_delivery.max_gb
 image_delivery.timeout
+image_jobs.cpu_limit_millis
+image_jobs.default_timeout_seconds
+image_jobs.history_keep
+image_jobs.max_concurrent_per_project
+image_jobs.max_cpu_limit_millis
+image_jobs.max_memory_limit_mb
+image_jobs.max_timeout_seconds
+image_jobs.memory_limit_mb
+image_jobs.pull_timeout_seconds
 images.integrity_interval
 images.keep_per_app
 images.max_pull_mb
@@ -1133,6 +1151,8 @@ networking.lan_dns_allow_private
 networking.lan_dns_max_backoff
 networking.lan_dns_requests_per_minute
 networking.lan_dns_sync_interval
+networking.lan_names_conflict_retry
+networking.lan_names_refresh_interval
 networking.lan_open_allow_unrestricted
 networking.lan_open_unrestricted_max_duration
 networking.notify_allow_private
@@ -1249,6 +1269,7 @@ pipelines.service_max_memory_mib
 pipelines.service_max_per_job
 pipelines.service_memory_mib
 pipelines.service_pids_limit
+pipelines.service_reap_timeout
 pipelines.status_link_ttl
 pipelines.status_links
 pipelines.step_cache.max_bytes
@@ -1260,6 +1281,7 @@ pipelines.test_history.max_cases
 pipelines.test_history.max_rows
 pipelines.test_history.max_scan_rows
 pipelines.test_history.max_total_rows
+pipelines.test_mute.max_days
 pipelines.test_reports.check_failures
 pipelines.test_reports.max_bytes
 pipelines.test_reports.max_cases
@@ -1650,6 +1672,8 @@ telemetry.log_budget_warn_pct
 telemetry.log_search_all_max_apps
 telemetry.log_search_all_max_rows
 telemetry.log_search_all_max_window
+telemetry.log_search_export_max_bytes
+telemetry.log_search_export_max_rows
 telemetry.logs_retention
 telemetry.metrics_retention
 telemetry.retention_batch_pause
@@ -1686,6 +1710,8 @@ tls.digest.enabled
 tls.digest.hour
 tls.digest.weekday
 tls.export.key_per_minute
+tls.internal_ca.link_minutes
+tls.internal_ca.link_rate_per_minute
 tls.library.enabled
 tls.library.expiry_warn_days
 tls.library.max_chain_certs

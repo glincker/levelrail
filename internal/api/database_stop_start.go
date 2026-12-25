@@ -57,7 +57,7 @@ func (rt *Router) handleStopDatabase(w http.ResponseWriter, r *http.Request) {
 }
 
 // setDatabaseSuspended is a manual stop or start, serialized with sleep and wake. A start returns
-// store.ErrDatabaseUpgradeActive while a major upgrade is open.
+// store.ErrDatabaseUpgradeActive while an upgrade is open.
 func (rt *Router) setDatabaseSuspended(ctx context.Context, name string, suspended bool) error {
 	defer dbsleep.Lock(name)()
 	return rt.setDatabaseSuspendedLocked(ctx, name, suspended)
@@ -107,7 +107,8 @@ func (rt *Router) holdDatabase(w http.ResponseWriter, r *http.Request, name stri
 
 const databaseUpgradingMessage = "an upgrade of this database is running: wait for it to finish"
 
-// majorUpgradeRunning reports an open major upgrade or rollback, which rewrites the data volume.
+// majorUpgradeRunning reports an open major upgrade or rollback, or an open minor or patch
+// upgrade run. Each of them stops the database and rewrites its data volume.
 func (rt *Router) majorUpgradeRunning(ctx context.Context, name string) (bool, error) {
 	if rt.majorUpgrades == nil {
 		return false, nil
@@ -116,7 +117,14 @@ func (rt *Router) majorUpgradeRunning(ctx context.Context, name string) (bool, e
 	if err != nil {
 		return false, fmt.Errorf("check running major upgrade: %w", err)
 	}
-	return slices.ContainsFunc(upgrades, func(u store.MajorUpgrade) bool { return u.Status == store.BackupStatusRunning }), nil
+	if slices.ContainsFunc(upgrades, func(u store.MajorUpgrade) bool { return u.Status == store.BackupStatusRunning }) {
+		return true, nil
+	}
+	runs, err := rt.majorUpgrades.ListDBUpgradeRuns(ctx, name, 0)
+	if err != nil {
+		return false, fmt.Errorf("check running upgrade: %w", err)
+	}
+	return slices.ContainsFunc(runs, func(u store.DBUpgradeRun) bool { return !store.DBUpgradeTerminal(u.State) }), nil
 }
 
 func (rt *Router) refuseWhileUpgrading(w http.ResponseWriter, r *http.Request, name string) bool {

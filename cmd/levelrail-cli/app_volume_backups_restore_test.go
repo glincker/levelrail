@@ -110,6 +110,10 @@ func TestRun_AppVolumeBackupsRestore_DryRunSendsNoPost(t *testing.T) {
 		if r.Method != http.MethodGet {
 			t.Fatalf("unexpected %s %s", r.Method, r.URL.Path)
 		}
+		if r.URL.Path == "/api/v1/apps/web/volumes/data/backups/bkh_1/restore-preview" {
+			_, _ = w.Write([]byte(`{"backup_id":"bkh_1","excluded_paths":["cache"],"delete":{"files":2,"bytes":9},"left_out":{"files":1,"bytes":4},"changes":[{"path":"bad\u001b[2Jname","change":"delete","size_bytes":5}]}`))
+			return
+		}
 		_, _ = w.Write([]byte(`[{"id":"bkh_1","size_bytes":42,"started_at":"2026-12-01T00:00:00Z"}]`))
 	}))
 	defer srv.Close()
@@ -118,8 +122,53 @@ func TestRun_AppVolumeBackupsRestore_DryRunSendsNoPost(t *testing.T) {
 	if got := run("levelrail-cli-test", args, &stdout, &stderr, envMap()); got != exitOK || !strings.Contains(stdout.String(), `"dry_run": true`) {
 		t.Fatalf("exit = %d stdout %q stderr %q", got, stdout.String(), stderr.String())
 	}
+	if !strings.Contains(stdout.String(), `"excluded_paths"`) {
+		t.Fatalf("no file comparison in %q", stdout.String())
+	}
+	stdout.Reset()
+	text := append(append([]string{}, args[:7]...), args[8:]...)
+	if got := run("levelrail-cli-test", text, &stdout, &stderr, envMap()); got != exitOK || !strings.Contains(stdout.String(), "delete 2 files") || !strings.Contains(stdout.String(), "left out cache: 1 live files") {
+		t.Fatalf("text exit = %d stdout %q", got, stdout.String())
+	}
+	if strings.Contains(stdout.String(), "\x1b") {
+		t.Fatal("a file name reached the terminal unescaped")
+	}
 	args[5] = "missing"
 	if got := run("levelrail-cli-test", args, &stdout, &stderr, envMap()); got != exitAPIError {
 		t.Fatalf("missing backup exit = %d, want %d", got, exitAPIError)
+	}
+}
+
+func TestRun_AppVolumeBackupsRestore_ExcludedPathsNeedFlag(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			AcceptExcluded bool `json:"accept_excluded"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode request: %v", err)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		if !body.AcceptExcluded {
+			w.WriteHeader(http.StatusConflict)
+			_, _ = w.Write([]byte(`{"error":"this backup left out cache","code":"backup_excluded_paths","excluded_paths":["cache"]}`))
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+		_, _ = w.Write([]byte(`{"id":"rsh_1","status":"running"}`))
+	}))
+	defer srv.Close()
+
+	args := []string{"app-volume-backups", "restore", "web", "data", "--backup", "bkh_1", "--confirm", "web/data", "--api-url", srv.URL, "--token", "x"}
+	var stdout, stderr bytes.Buffer
+	if got := run("levelrail-cli-test", args, &stdout, &stderr, envMap()); got == exitOK {
+		t.Fatalf("a refused restore exited 0, stdout %q", stdout.String())
+	}
+	for _, want := range []string{"left out cache", "--accept-excluded"} {
+		if !strings.Contains(stderr.String(), want) {
+			t.Errorf("stderr = %q, want %q", stderr.String(), want)
+		}
+	}
+	if got := run("levelrail-cli-test", append(args, "--accept-excluded"), &stdout, &stderr, envMap()); got != exitOK || !strings.Contains(stdout.String(), "rsh_1") {
+		t.Fatalf("accepted exit = %d stdout %q stderr %q", got, stdout.String(), stderr.String())
 	}
 }

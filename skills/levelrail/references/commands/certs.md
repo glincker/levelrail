@@ -12,7 +12,7 @@ Usage:
   levelrail-cli certs ct [--run] [flags]
   levelrail-cli certs trust list|add|remove|bundle [flags]
   levelrail-cli certs library <command> [flags]
-  levelrail-cli certs internal-ca get|trust [flags]
+  levelrail-cli certs internal-ca get|trust|link [flags]
   levelrail-cli certs served [--run] [flags]
   levelrail-cli certs hooks [test --host H] [flags]
 ```
@@ -71,15 +71,19 @@ Common flags:
 
 ## levelrail-cli certs internal-ca
 
-Subcommands: get, trust
+Subcommands: get, link, trust
 
 ```
 Usage:
-  levelrail-cli certs internal-ca get [--out <file>] [flags]
+  levelrail-cli certs internal-ca get [--format pem|cer|mobileconfig] [--out <file>] [flags]
   levelrail-cli certs internal-ca trust [--out <file>] [flags]
+  levelrail-cli certs internal-ca trust --apply [flags]
+  levelrail-cli certs internal-ca link [flags]
 
-The root certificate that signs HTTPS for internal names. get prints or saves it. trust saves it
-and prints the commands that trust it on your computer; it never runs them.
+The root certificate that signs HTTPS for internal names, never its key. get prints or saves it:
+cer is for Windows and Android, mobileconfig is a profile for iPhone, iPad and Mac. trust saves it
+and prints the commands that trust it on your computer. With --apply it shows what will change,
+asks, and then runs them. link prints addresses a phone can open for a few minutes without signing in.
 ```
 
 ## levelrail-cli certs library

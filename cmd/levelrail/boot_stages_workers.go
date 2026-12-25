@@ -430,6 +430,7 @@ func (s *bootState) startSchedulers() {
 	rtSettings := apiRouter.RuntimeSettings()
 	// Gated on backupRunner: a scheduled backup needs the same master-key-backed credentials as a manual one.
 	if backupRunner != nil {
+		go backupRunner.RunOwedPostHooks(ctx)
 		scheduler := backup.NewScheduler(db, backupRunner, routedStorage(agentRegistry), logger)
 		// Every scheduled backup is auto-verified right after it
 		// completes, no opt-in toggle: same "just works" default the
@@ -608,7 +609,7 @@ func (s *bootState) startSchedulers() {
 
 	startSecretRotation(ctx, logger, db, apiRouter, secretsManager != nil)
 
-	startDatabaseUpgrades(ctx, logger, db, creds, client, routedStorage(agentRegistry), engine.Nudge, backupRunner, backupVerifyRunner, alertingDB, deployDispatcher,
+	startDatabaseUpgrades(ctx, logger, db, creds, client, agentRegistry, routedStorage(agentRegistry), engine.Nudge, backupRunner, backupVerifyRunner, alertingDB, deployDispatcher,
 		func(nodeID string) bool { return nodeID == "" || (meshCfg != nil && nodeID == meshCfg.localNodeID) }, apiRouter)
 
 	startOfflineDrive(ctx, logger, agentDataDir, db, &backup.DownloadRunner{Store: db, Secrets: creds, Downloader: routedStorage(agentRegistry)},
@@ -666,6 +667,7 @@ func (s *bootState) startSchedulers() {
 	apiRouter.StartPreviewSweeper(ctx, previewSweepInterval(logger))
 	apiRouter.StartCloudflareSync(ctx)
 	startLANDNS(ctx, logger, apiRouter)
+	startLANNames(ctx, logger, apiRouter)
 	apiRouter.StartCertRenewalWatch(ctx)
 	apiRouter.StartCloudflareProtectRevert(ctx)
 	go func() {
@@ -766,7 +768,9 @@ func (s *bootState) startSchedulers() {
 	apiRouter.StartDebugCopySweeper(ctx)
 	apiRouter.StartDeployCandidateSweeper(ctx)
 	go apiRouter.RecoverMigrationRehearsals(ctx)
+	go apiRouter.RecoverImageJobs(ctx)
 	s.later(startSQLSchedules(ctx, logger, db, apiRouter))
+	s.later(startBranchRefreshes(ctx, logger, db, apiRouter))
 
 	// Keeps the shared security posture warm so the first page after idle is fast.
 	// Only a cache warmer: with no apps the first page computes cold and cheaply.

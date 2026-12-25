@@ -157,7 +157,14 @@
       "summary": "{{count}} backups would be deleted, {{size}} freed",
       "delete": "would be deleted",
       "keep": "kept: {{why}}"
-    }
+    },
+    "excludes": "Leave out of backups",
+    "excludesHint": "One folder or file path per line, relative to the volume. * is the only wildcard. A restore replaces the whole volume, so these files are gone after it: list only what the app can rebuild.",
+    "excludesCheck": "Check size",
+    "excludesChecking": "Checking...",
+    "excludesResult": "Leaves out {{size}} of {{total}}",
+    "excludesNoMatch": "matches nothing right now",
+    "excludesFiles": "Files: {{count}}, {{size}}"
   },
   "drills": {
     "title": "Restore drills",
@@ -176,6 +183,7 @@
       "running": "Running",
       "passed": "Passed",
       "failed": "Failed",
+      "canceled": "Canceled",
       "unverified": "restored, content unverified"
     },
     "trigger": {
@@ -763,6 +771,7 @@
     "running": "Restore test running",
     "ok": "Last restore test: ok {{when}}, {{seconds}}s, {{size}}",
     "failed": "Last restore test: failed {{when}}, {{seconds}}s",
+    "canceled": "Last restore test: canceled {{when}}",
     "startedTitle": "Restore test started.",
     "startedBody": "The result appears here once it finishes.",
     "startFailed": "Could not start restore test.",
@@ -897,6 +906,7 @@
     "passed": "Last drill passed",
     "failed": "Last drill failed",
     "running": "Drill running",
+    "canceled": "Last drill canceled",
     "trend": "Recent restore drills, oldest first",
     "saveFailed": "Could not save the drill schedule.",
     "choice": {
@@ -1021,6 +1031,72 @@
     "more": {
       "label": "More providers",
       "caption": "SFTP, NAS, other S3"
+    }
+  },
+  "restoreCompare": {
+    "title": "What this restore changes",
+    "loading": "Comparing the backup with the current files...",
+    "failed": "The files could not be compared: {{error}}",
+    "retry": "Try again",
+    "delete": "Delete",
+    "overwrite": "Overwrite",
+    "add": "Add",
+    "same": "The current files already match this backup.",
+    "unchanged": "Unchanged files: {{count}}.",
+    "leftOut": "This backup left out {{paths}}. The current files there ({{count}}, {{size}}) will be deleted and not come back.",
+    "acceptExcluded": "Delete the current files in {{paths}} for good. This backup does not contain them.",
+    "incomplete": "Files changed while they were read, so this can miss some.",
+    "showFiles": "Show files",
+    "truncated": "The list is cut. The totals above are complete.",
+    "showMore": "Show more"
+  },
+  "cancelRun": {
+    "canceled": "Canceled",
+    "canceling": "Canceling...",
+    "keep": "Keep running",
+    "backup": {
+      "action": "Cancel backup",
+      "title": "Cancel this backup?",
+      "body": "The unfinished copy is thrown away. A paused app is resumed and its post-backup command still runs."
+    },
+    "restore": {
+      "action": "Cancel restore",
+      "title": "Cancel this restore?",
+      "body": "This works only until the restore starts to replace data. Until then nothing has changed. After that it runs to the end."
+    },
+    "drill": {
+      "action": "Cancel drill",
+      "title": "Cancel this restore drill?",
+      "body": "The test copy is deleted. The backup and your live data are not touched."
+    }
+  },
+  "recipe": {
+    "title": "{{template}} backup recipe",
+    "description": "Settings the template suggests for this volume. Nothing changes until you save.",
+    "use": "Use recipe",
+    "used": "Filled in below. Review the commands, then save the policy.",
+    "applied": "In use",
+    "noAccess": "Applying it needs the write:sensitive ability on this app.",
+    "offer": "{{template}} has a backup recipe for this volume",
+    "review": "Review recipe",
+    "include": "Apply the {{template}} backup recipe",
+    "result": "Backup recipe: {{status}}.",
+    "excludes": "Leaves out",
+    "hooksWarning": "These commands run inside the app container at every backup.",
+    "hooksKept": "Your own hook commands stay. The recipe's commands are not used.",
+    "pause": "Pauses the app while the archive streams.",
+    "sqlite": "Pausing keeps the SQLite database consistent:",
+    "afterRestore": "After a restore",
+    "kind": {
+      "cache": "cache",
+      "thumbnails": "thumbnails",
+      "transcodes": "converted media",
+      "logs": "logs"
+    },
+    "step": {
+      "immich_jobs": "Run the thumbnail and video transcoding jobs for all assets on the Immich jobs page.",
+      "nextcloud_maintenance": "Turn Nextcloud maintenance mode off. The backup is taken while it is on.",
+      "nextcloud_previews": "Rescan the Nextcloud app data, so previews are built again."
     }
   }
 }

@@ -287,6 +287,9 @@ func (rt *Router) registerGitSourceWebhookAt(ctx context.Context, name string, g
 }
 
 func (rt *Router) createGitSourceHook(ctx context.Context, gs store.GitSource, host, path, hookURL, secret string) error {
+	if !gs.AppAuth {
+		return errWebhookNoProvider
+	}
 	if gs.ConnectionID != "" {
 		return rt.registerHookOnConnection(ctx, gs, path, hookURL, secret)
 	}

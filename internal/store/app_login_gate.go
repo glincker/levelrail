@@ -140,6 +140,15 @@ func (db *DB) LoginGateForDomain(ctx context.Context, domain string) (AppLoginGa
 		g, ok := gated[owner]
 		return g, ok, nil
 	}
+	// A static site on trial has no service, so its row alone names the host.
+	var copyName string
+	switch err := db.QueryRowContext(ctx, `SELECT service_name FROM deploy_candidates WHERE host = ?`, domain).Scan(&copyName); {
+	case err == nil:
+		g, ok := gated[copyName]
+		return g, ok, nil
+	case !errors.Is(err, sql.ErrNoRows):
+		return AppLoginGate{}, false, fmt.Errorf("store: find the version on trial at %q: %w", domain, err)
+	}
 	// Environment domain sets are not in service_domains.
 	for app, g := range gated {
 		domains, err := db.AppRoutedDomains(ctx, app)

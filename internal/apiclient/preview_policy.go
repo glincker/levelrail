@@ -62,6 +62,7 @@ type PreviewPolicyResource struct {
 	HeadExclude                    []string `json:"head_exclude"`
 	RequireLabels                  []string `json:"require_labels"`
 	CatchMail                      bool     `json:"catch_mail"`
+	RunWorkers                     bool     `json:"run_workers"`
 	// GateKeptDomains is set only by a change: hosts left alone because they have their own password.
 	GateKeptDomains []string `json:"gate_kept_domains,omitempty"`
 }
@@ -97,6 +98,7 @@ type SetPreviewPolicyRequest struct {
 	HeadExclude           *[]string `json:"head_exclude,omitempty"`
 	RequireLabels         *[]string `json:"require_labels,omitempty"`
 	CatchMail             *bool     `json:"catch_mail,omitempty"`
+	RunWorkers            *bool     `json:"run_workers,omitempty"`
 }
 
 type approvePreviewRequest struct {

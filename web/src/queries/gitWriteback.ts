@@ -88,7 +88,8 @@ export class WritebackRefusedError extends ApiError {
 
 /** The git host a write-back call means; github needs no query parameters. */
 export interface WritebackSource {
-  provider: 'github' | 'gitlab' | 'gitea' | 'forgejo'
+  provider:
+    'github' | 'gitlab' | 'gitea' | 'forgejo' | 'bitbucket' | 'azure_devops'
   connectionId?: string
 }
 

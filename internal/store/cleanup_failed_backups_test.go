@@ -70,3 +70,30 @@ func TestRetentionExpiresOldFailedBackupsOnly(t *testing.T) {
 		t.Fatalf("tombstones = %+v, %v, want the two expired objects", pending, err)
 	}
 }
+
+func TestRetentionCanceledBackupsKeepNewestFailure(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	target := seedBackupTarget(t, db)
+	for i, id := range []string{"fail", "stop-1", "stop-2"} {
+		at := time.Date(2026, 1, i+1, 3, 0, 0, 0, time.UTC)
+		if err := db.StartBackupHistory(ctx, BackupHistory{ID: id, DatabaseName: "main", TargetID: target.ID, ObjectKey: id, StartedAt: at.Format(time.RFC3339)}); err != nil {
+			t.Fatal(err)
+		}
+		if id != "fail" {
+			if err := db.MarkRunCanceled(ctx, RunKindBackup, id, at); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := db.FinishBackupHistory(ctx, id, BackupStatusFailed, 0, "", "x", at.Format(time.RFC3339)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cutoff := time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)
+	if n, err := db.RetentionDeleteOlder(ctx, RetentionFailedBackups, cutoff, 10); err != nil || n != 2 {
+		t.Fatalf("deleted = %d, %v, want the 2 canceled runs", n, err)
+	}
+	if _, err := db.GetBackupHistory(ctx, "fail"); err != nil {
+		t.Errorf("the newest real failure was pushed out: %v", err)
+	}
+}

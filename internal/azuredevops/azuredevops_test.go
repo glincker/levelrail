@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/gitprovider"
@@ -91,7 +92,7 @@ func TestRepoWebhookLookupAndDelete(t *testing.T) {
 		case r.Method == http.MethodDelete:
 			deleted = append(deleted, r.URL.Path)
 		case r.URL.Path == hooks:
-			_, _ = w.Write([]byte(`{"value":[{"id":"s0","publisherInputs":{"projectId":"p1","repository":"r2"},"consumerInputs":{"url":"https://cp/h"}},{"id":"s1","publisherInputs":{"projectId":"p1","repository":""},"consumerInputs":{"url":"https://cp/h"}},{"id":"s2","publisherInputs":{"projectId":"p1","repository":"r1"},"consumerInputs":{"url":"https://cp/h"}}]}`))
+			_, _ = w.Write([]byte(`{"value":[{"id":"s0","eventType":"git.push","publisherInputs":{"projectId":"p1","repository":"r2"},"consumerInputs":{"url":"https://cp/h"}},{"id":"s1","eventType":"git.push","publisherInputs":{"projectId":"p1","repository":""},"consumerInputs":{"url":"https://cp/h"}},{"id":"s2","eventType":"git.push","publisherInputs":{"projectId":"p1","repository":"r1"},"consumerInputs":{"url":"https://cp/h"}},{"id":"s3","eventType":"git.pullrequest.created","publisherInputs":{"projectId":"p1","repository":"r1"},"consumerInputs":{"url":"https://cp/h"}},{"id":"s4","eventType":"git.pullrequest.updated","publisherInputs":{"projectId":"p1","repository":"r1","notificationType":"PushNotification"},"consumerInputs":{"url":"https://cp/h"}},{"id":"s5","eventType":"git.pullrequest.updated","publisherInputs":{"projectId":"p1","repository":"r1","notificationType":"StatusUpdateNotification"},"consumerInputs":{"url":"https://cp/h"}},{"id":"p0","eventType":"git.push","publisherInputs":{"projectId":"p1","repository":"r1"},"consumerInputs":{"url":"https://cp/partial"}}]}`))
 		case r.URL.Path == "/acme/Shop/_apis/git/repositories/app":
 			_, _ = w.Write([]byte(`{"id":"r1","name":"app","project":{"id":"p1","name":"Shop"}}`))
 		default:
@@ -100,7 +101,7 @@ func TestRepoWebhookLookupAndDelete(t *testing.T) {
 	}))
 	defer srv.Close()
 	c := &Client{HTTP: srv.Client()}
-	for hookURL, want := range map[string]bool{"https://cp/h": true, "https://cp/none": false} {
+	for hookURL, want := range map[string]bool{"https://cp/h": true, "https://cp/partial": false, "https://cp/none": false} {
 		if got, err := c.HasRepoWebhook(t.Context(), srv.URL+"/acme", "pat", "Shop/app", hookURL); err != nil || got != want {
 			t.Errorf("exists(%s) = %v, %v, want %v", hookURL, got, err, want)
 		}
@@ -108,7 +109,9 @@ func TestRepoWebhookLookupAndDelete(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if len(deleted) != 1 || deleted[0] != "/acme/_apis/hooks/subscriptions/s2" {
+	slices.Sort(deleted)
+	want := []string{hooks + "/p0", hooks + "/s2", hooks + "/s3", hooks + "/s4", hooks + "/s5"}
+	if !slices.Equal(deleted, want) {
 		t.Errorf("deleted = %v, want only our hook", deleted)
 	}
 }

@@ -279,3 +279,46 @@ func TestDeleteDatabase_DeleteDataRemovesOnlyItsOwnUpgradeSnapshots(t *testing.T
 		}
 	}
 }
+
+// The snapshot of a running upgrade is the way back, wherever the database runs.
+func TestVolumeUse_KeepsTheSnapshotOfARunningUpgrade(t *testing.T) {
+	ctx := context.Background()
+	rt, db := newTestRouterWithOrphanedVolumeManager(t, &fakeOrphanedVolumeManager{})
+	seedDatabaseForCoverage(t, db, "pg")
+	const snapshot = "db-pg-data-preupgrade-1"
+	run := store.DBUpgradeRun{ID: "dbu_1", DatabaseName: "pg", Kind: "patch", Source: "manual", State: store.DBUpgradeStateVerifying,
+		SnapshotVolume: snapshot, CreatedAt: time.Now().Add(time.Second).UTC().Format(time.RFC3339Nano)}
+	if err := db.CreateDBUpgradeRun(ctx, run); err != nil {
+		t.Fatal(err)
+	}
+	check := func(held bool) {
+		t.Helper()
+		use, err := rt.volumeUse(ctx, "", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		names, err := rt.desiredVolumeNames(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if use.leftover("n2", snapshot) == held || names[snapshot] != held {
+			t.Fatalf("snapshot held = %v and %v, want %v", !use.leftover("n2", snapshot), names[snapshot], held)
+		}
+	}
+	check(true)
+	run.State = store.DBUpgradeStateFailed
+	if err := db.UpdateDBUpgradeRun(ctx, run); err != nil {
+		t.Fatal(err)
+	}
+	check(false)
+
+	d, err := db.GetDesiredDatabase(ctx, "pg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.NodeID = "n2"
+	got, err := rt.databaseUpgradeSnapshots(ctx, *d)
+	if err != nil || len(got) != 1 || got[0].node != "n2" {
+		t.Fatalf("databaseUpgradeSnapshots() = %+v, %v, want the copy on the database's server", got, err)
+	}
+}

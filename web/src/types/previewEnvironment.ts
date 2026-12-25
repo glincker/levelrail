@@ -123,6 +123,8 @@ export interface PreviewPolicy {
   require_labels: string[]
   // Absent on older servers: off.
   catch_mail?: boolean
+  // Absent on older servers, which never run preview workers.
+  run_workers?: boolean
   // Only on a change response: hosts left alone, they have their own password.
   gate_kept_domains?: string[]
 }
@@ -155,6 +157,7 @@ export interface PreviewPolicyUpdate {
   head_include?: string[]
   head_exclude?: string[]
   require_labels?: string[]
+  run_workers?: boolean
 }
 
 // POST .../preview-policy/reveal-gate-password. Never cached: the caller

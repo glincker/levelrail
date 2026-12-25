@@ -293,7 +293,12 @@
     "createSelected_one": "Crear una aplicación para el paquete seleccionado",
     "createSelected_other": "Crear una aplicación para cada paquete seleccionado ({{count}})",
     "createSelected_zero": "Crear una aplicación para cada paquete seleccionado",
-    "envNote": "Aquí no se piden las variables de entorno obligatorias. Agrégalas en cada aplicación y luego vuelve a desplegar."
+    "analyzing": "Leyendo el paquete...",
+    "envNeeded": "{{name}} necesita estas variables antes de poder arrancar.",
+    "createOne": "Crear {{name}}",
+    "skipEnv": "Omitir por ahora",
+    "skipHint": "Si las omites, agrégalas en la aplicación y luego vuelve a desplegar.",
+    "envNote": "Los paquetes a los que les faltan variables obligatorias las piden antes de crear la aplicación."
   },
   "plan": {
     "title": "Plan de importación",
@@ -575,6 +580,10 @@
       "connect": "Conectar una cuenta",
       "useToken": "Usar un token de despliegue",
       "tokenLabel": "Token de despliegue",
+      "tokenHint": {
+        "bitbucket": "Usa un token de acceso con permiso de lectura en el repositorio, o un token de API escrito como correo:token.",
+        "azure": "Usa un token de acceso personal con permiso Code (Read)."
+      },
       "tokenApply": "Vista previa",
       "continue": "Continuar"
     },

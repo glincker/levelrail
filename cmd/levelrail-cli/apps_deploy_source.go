@@ -31,6 +31,9 @@ func deployFromCache(prog string, client *Client, name, commit string, extra dep
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy app %q from cache: %w", name, err))
 	}
+	if result.WaitingForNode != nil {
+		return reportNodeWait(prog, name, result.ID, *result.WaitingForNode, waiter != nil, stdout, stderr, of, result)
+	}
 	return accepted(waiter, stdout, stderr, of, result, result.ID, func() {
 		_, _ = fmt.Fprintf(stdout, "deploying app %q from the source cache, deploy attempt %q (follow with \"%s apps deploys logs %s %s\")\n", name, result.ID, prog, name, result.ID)
 	})
@@ -63,6 +66,9 @@ func deployFromSource(prog string, client *Client, name string, f sourceDeployFl
 	result, err := client.TriggerBuild(ctx, name, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy app %q from commit %s: %w", name, shortSHA(ref), err))
+	}
+	if result.WaitingForNode != nil {
+		return reportNodeWait(prog, name, result.ID, *result.WaitingForNode, waiter != nil, stdout, stderr, of, result)
 	}
 	return accepted(waiter, stdout, stderr, of, result, result.ID, func() {
 		_, _ = fmt.Fprintf(stdout, "deploying %s of app %q, deploy attempt %q (follow with \"%s apps deploys logs %s %s\")\n", shortSHA(ref), name, result.ID, prog, name, result.ID)

@@ -15,7 +15,10 @@
     "blockersTitle": "Os upgrades estão bloqueados",
     "manualReason": "Upgrade manual necessário",
     "backupCtaTitle": "Configure um destino de backup para habilitar atualizações seguras",
-    "backupCtaButton": "Configurar armazenamento de backup"
+    "backupCtaButton": "Configurar armazenamento de backup",
+    "serverOfflineTitle": "Servidor desconectado",
+    "serverOfflineBody": "Este banco de dados está em um servidor que não está conectado no momento. Os upgrades voltam a ser possíveis assim que ele retornar.",
+    "serverOfflineButton": "Abrir servidor"
   },
   "support": {
     "supported": "Com suporte",
@@ -122,7 +125,8 @@
       "volume_snapshot": "Rollback feito a partir do snapshot do volume",
       "backup_restore": "Rollback feito a partir da restauração do backup"
     },
-    "reason": "Motivo: {{reason}}"
+    "reason": "Motivo: {{reason}}",
+    "waitingServer": "Aguardando o servidor desde {{date}}. O upgrade continua quando ele voltar, e seus dados são mantidos."
   },
   "steps": {
     "backup": {

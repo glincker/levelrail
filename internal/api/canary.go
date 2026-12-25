@@ -71,6 +71,8 @@ type canaryResource struct {
 	Build *canaryBuildResource `json:"build,omitempty"`
 	// GitRef is the branch a new canary is built from by default; empty when this app cannot be built.
 	GitRef string `json:"git_ref,omitempty"`
+	// Services lists what the repository deploys together; each one takes its own canary.
+	Services []canaryServiceResource `json:"services,omitempty"`
 }
 
 type canaryRequest struct {
@@ -94,7 +96,7 @@ type canaryStepRequest struct {
 
 func (rt *Router) toCanaryResource(ctx context.Context, name string, c store.CanaryRelease, ok bool) canaryResource {
 	if !ok {
-		out := canaryResource{GitRef: rt.canaryGitRef(ctx, name)}
+		out := canaryResource{}
 		if b, building := rt.runningCanaryBuild(name); building {
 			out.Build = &canaryBuildResource{Ref: b.rel.GitRef, Weight: b.rel.Weight, StartedAt: b.startedAt, DeployID: b.attemptID}
 			return out
@@ -126,7 +128,7 @@ func (rt *Router) handleGetCanary(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: get canary", err, slog.String("name", name))
 		return
 	}
-	writeJSON(w, http.StatusOK, rt.toCanaryResource(r.Context(), name, c, ok))
+	rt.writeCanary(w, r, http.StatusOK, name, c, ok)
 }
 
 // resolveCanaryPolicy layers env defaults, the app's saved policy and the
@@ -312,7 +314,7 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rel, _, _ = rt.canaries.GetCanaryRelease(r.Context(), name)
-	writeJSON(w, http.StatusCreated, rt.toCanaryResource(r.Context(), name, rel, true))
+	rt.writeCanary(w, r, http.StatusCreated, name, rel, true)
 }
 
 // canaryNameTaken says who holds the clone's name, or "". Only a free name may become the clone:
@@ -371,7 +373,8 @@ func (rt *Router) runCanary(ctx context.Context, source, clone store.DesiredServ
 	return nil
 }
 
-func (rt *Router) canaryBlockReason(ctx context.Context, svc store.DesiredService, fromGit bool) string {
+// canarySetupReason says why svc cannot run two releases with its current settings, or "".
+func canarySetupReason(svc store.DesiredService, fromGit bool) string {
 	switch {
 	case svc.HostPort != nil, len(svc.PublishedPorts) > 0:
 		return "an app with a pinned or published host port cannot run two releases at once"
@@ -381,7 +384,15 @@ func (rt *Router) canaryBlockReason(ctx context.Context, svc store.DesiredServic
 		return "this app is built from source, start the canary from a git ref instead of an image"
 	case svc.Suspended:
 		return "app is stopped"
-	case rt.hasRunningDeployAttempt(ctx, svc.Name):
+	}
+	return ""
+}
+
+func (rt *Router) canaryBlockReason(ctx context.Context, svc store.DesiredService, fromGit bool) string {
+	if reason := canarySetupReason(svc, fromGit); reason != "" {
+		return reason
+	}
+	if rt.hasRunningDeployAttempt(ctx, svc.Name) {
 		return "a deploy is already running"
 	}
 	frozen, reason, err := rt.freezeCheck(ctx, svc.Name)
@@ -423,7 +434,7 @@ func (rt *Router) handleSetCanaryWeight(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	rt.nudgeReconciler()
-	writeJSON(w, http.StatusOK, rt.toCanaryResource(r.Context(), name, c, true))
+	rt.writeCanary(w, r, http.StatusOK, name, c, true)
 }
 
 // handleAbortCanary removes the canary clone; all traffic returns to the stable release.
@@ -432,7 +443,7 @@ func (rt *Router) handleAbortCanary(w http.ResponseWriter, r *http.Request) {
 	defer lockCanary(name)()
 	if rel, building := rt.abortCanaryBuild(name); building {
 		rt.recordCanaryBuildOutcome(r.Context(), rel, store.CanaryOutcomeAborted, "aborted by an operator while it was being built")
-		writeJSON(w, http.StatusOK, rt.toCanaryResource(r.Context(), name, store.CanaryRelease{}, false))
+		rt.writeCanary(w, r, http.StatusOK, name, store.CanaryRelease{}, false)
 		return
 	}
 	c, ok, err := rt.canaries.GetCanaryRelease(r.Context(), name)
@@ -449,7 +460,7 @@ func (rt *Router) handleAbortCanary(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: abort canary", err, slog.String("name", name))
 		return
 	}
-	writeJSON(w, http.StatusOK, rt.toCanaryResource(r.Context(), name, store.CanaryRelease{}, false))
+	rt.writeCanary(w, r, http.StatusOK, name, store.CanaryRelease{}, false)
 }
 
 // handlePromoteCanary deploys (with ?step=true on a staged canary it only moves to the next step) the canary image to the stable app through the
@@ -477,7 +488,7 @@ func (rt *Router) handlePromoteCanary(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			rt.nudgeReconciler()
-			writeJSON(w, http.StatusOK, rt.toCanaryResource(r.Context(), name, c, true))
+			rt.writeCanary(w, r, http.StatusOK, name, c, true)
 			return
 		}
 	}
@@ -502,7 +513,7 @@ func (rt *Router) handlePromoteCanary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	contractDone()
-	writeJSON(w, http.StatusOK, rt.toCanaryResource(r.Context(), name, store.CanaryRelease{}, false))
+	rt.writeCanary(w, r, http.StatusOK, name, store.CanaryRelease{}, false)
 }
 
 type canaryRefusedError string

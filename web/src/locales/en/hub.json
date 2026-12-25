@@ -101,6 +101,7 @@
       "waiting": "Waiting"
     },
     "blocker": {
+      "node_offline": "Waiting for an offline server",
       "slot": "Waiting for a build slot",
       "project_slot": "Waiting for a project build slot",
       "memory_pressure": "Held by memory pressure",

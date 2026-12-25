@@ -30,10 +30,42 @@ func scheduleDeployAt(prog string, client *Client, name, at, image, ref, idemKey
 }
 
 func describeScheduledDeploy(sd apiclient.ScheduledDeploy) string {
-	if sd.Kind == "image" {
+	switch sd.Kind {
+	case "image":
 		return "image " + sd.Image
+	case "promote":
+		if sd.SourceApp == "" {
+			return "promotion of " + sd.Image
+		}
+		return "promotion of " + sd.Image + " from " + sd.SourceApp
 	}
 	return "git ref " + sd.Ref
+}
+
+// promoteRunAt turns a promote command's --at into run_at, or "" when the flag is not set.
+// clash names a flag that only makes sense for a promotion that runs now.
+func promoteRunAt(at, clash string) (string, error) {
+	if at == "" {
+		return "", nil
+	}
+	if clash != "" {
+		return "", newValidationError("--at cannot be combined with %s: a scheduled promotion runs later and every check runs again then", clash)
+	}
+	when, err := parseRunAt(at, time.Now())
+	if err != nil {
+		return "", newValidationError("--at: %v", err)
+	}
+	return when.UTC().Format(time.RFC3339), nil
+}
+
+// flagInUse returns the first of names whose flag is on, for a usage error.
+func flagInUse(on map[string]bool, names ...string) string {
+	for _, n := range names {
+		if on[n] {
+			return n
+		}
+	}
+	return ""
 }
 
 func runAppsScheduleList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

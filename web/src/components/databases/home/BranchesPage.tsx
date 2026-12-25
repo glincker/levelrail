@@ -17,6 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { ApiError } from '@/lib/apiError'
+import { BranchRefreshDialog } from './BranchRefreshDialog'
 import { SchemaDiffDrawer } from './SchemaDiffDrawer'
 import { orderTree } from './branchTree'
 import { ACTION_STATES, expiryAllowed, parseGoDuration } from './branchTtl'
@@ -37,6 +38,8 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 const MODES = ['full', 'schema', 'anonymized'] as const
 const EXPIRIES = ['1d', '7d', '30d', 'never'] as const
 const READY_STATES = new Set(['ready', 'promoted'])
+// Only these hold a copy of the parent's data that a refresh can replace.
+const REFRESH_MODES = new Set(['full', 'anonymized'])
 
 export function CreateBranchDialog({
   database,
@@ -282,6 +285,7 @@ export function BranchesPage({ name }: Readonly<{ name: string }>) {
   const protect = useProtectBranch(name)
   const [createOpen, setCreateOpen] = useState(false)
   const [diffBranch, setDiffBranch] = useState<string | null>(null)
+  const [refreshBranch, setRefreshBranch] = useState<string | null>(null)
   const [target, setTarget] = useState<{
     branch: string
     action: BranchAction
@@ -388,6 +392,18 @@ export function BranchesPage({ name }: Readonly<{ name: string }>) {
                 >
                   {t('schemaDiff.open')}
                 </Button>
+                {REFRESH_MODES.has(b.mode) ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={b.state !== 'ready'}
+                    onClick={() => {
+                      setRefreshBranch(b.name)
+                    }}
+                  >
+                    {t('refresh.open')}
+                  </Button>
+                ) : null}
                 {(['reset', 'promote', 'delete'] as const).map((a) => (
                   <Button
                     key={a}
@@ -420,6 +436,15 @@ export function BranchesPage({ name }: Readonly<{ name: string }>) {
           setDiffBranch(null)
         }}
       />
+      {refreshBranch ? (
+        <BranchRefreshDialog
+          database={name}
+          branch={refreshBranch}
+          onClose={() => {
+            setRefreshBranch(null)
+          }}
+        />
+      ) : null}
       <ConfirmDialog
         database={name}
         target={target}

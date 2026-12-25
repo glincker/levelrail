@@ -32,12 +32,13 @@ func truncateStatusDescription(s string, limit int) string {
 // every provider gs might be hosted on. Each provider's own
 // notifyPreviewPending<Provider> is a no-op unless gs.RepoURL actually
 // matches that provider's connected instance, so exactly one of these
-// four calls ever does real work for a given git source.
+// calls ever does real work for a given git source.
 func (rt *Router) notifyPreviewPending(ctx context.Context, appName string, gs store.GitSource, headSHA, description string) {
 	rt.notifyPreviewPendingGitHub(ctx, appName, gs, headSHA, description)
 	rt.notifyPreviewPendingGitLab(ctx, appName, gs, headSHA, description)
 	rt.notifyPreviewPendingBitbucket(ctx, appName, gs, headSHA, description)
 	rt.notifyPreviewPendingGitea(ctx, appName, gs, headSHA, description)
+	rt.notifyPreviewAzure(ctx, appName, gs, headSHA, previewStatePending, "", description)
 }
 
 // notifyPreviewSuccess fans out a success commit status, the same
@@ -48,6 +49,7 @@ func (rt *Router) notifyPreviewSuccess(ctx context.Context, appName string, gs s
 	rt.notifyPreviewSuccessGitLab(ctx, appName, gs, headSHA, previewURL)
 	rt.notifyPreviewSuccessBitbucket(ctx, appName, gs, headSHA, previewURL)
 	rt.notifyPreviewSuccessGitea(ctx, appName, gs, headSHA, previewURL)
+	rt.notifyPreviewSuccessAzure(ctx, appName, gs, headSHA, previewURL)
 }
 
 // notifyPreviewFailure fans out a failure commit-status notification,
@@ -58,6 +60,7 @@ func (rt *Router) notifyPreviewFailure(ctx context.Context, appName string, gs s
 	rt.notifyPreviewFailureGitLab(ctx, appName, gs, headSHA, reason)
 	rt.notifyPreviewFailureBitbucket(ctx, appName, gs, headSHA, reason)
 	rt.notifyPreviewFailureGitea(ctx, appName, gs, headSHA, reason)
+	rt.notifyPreviewAzure(ctx, appName, gs, headSHA, previewStateFailure, "", reason)
 }
 
 // notifyPreviewRemoved edits the pull request's status comment to say the

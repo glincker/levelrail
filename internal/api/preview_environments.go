@@ -359,6 +359,8 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		if migrateNote != "" {
 			notes = append(notes, migrateNote)
 		}
+		// Last, so a worker never starts before the database is attached and migrated.
+		notes = append(notes, rt.startPreviewWorkers(ctx, preview, appName, previewName, gs, vars)...)
 	}
 
 	preview.Status, preview.Domain, preview.StatusReason = store.PreviewStatusActive, usedDomain, strings.Join(notes, "; ")
@@ -454,6 +456,10 @@ type previewEnvVars struct {
 	Policy store.PreviewAppSettings
 	// StillCurrent is checked before each build and before the deploy; nil means nothing to check.
 	StillCurrent func(ctx context.Context) error
+	// NoSecrets keeps the app's secret, vault and shared values out of a preview of an uploaded folder or image.
+	NoSecrets bool
+	// Images are the images a compose preview runs, by service key: nothing is built.
+	Images map[string]string
 	// Siblings are the PREVIEW_URL_<APP> values of the group's other apps.
 	Siblings map[string]string
 }
@@ -565,6 +571,10 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 		if err != nil {
 			return "", false, fmt.Errorf("load branch env overrides for %q: %w", appName, err)
 		}
+		if vars.NoSecrets {
+			// The caller picks a folder preview's name, so a pattern must not hand it a branch's secret.
+			branchOverrides = slices.DeleteFunc(branchOverrides, func(o store.ServiceBranchEnvOverride) bool { return o.Secret })
+		}
 		if err := applyBranchEnvOverrides(ctx, &svcSpec, appName, vars.Branch, branchOverrides, rt.secrets); err != nil {
 			return "", false, fmt.Errorf("apply branch env overrides for %q: %w", appName, err)
 		}
@@ -578,6 +588,11 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 		return "", false, err
 	} else if mail != nil {
 		svcSpec.Env = catchPreviewMailEnv(svcSpec.Env, mail.shared)
+	}
+	if vars.PRNumber > 0 {
+		if svcSpec.Processes, err = rt.previewWorkerSpec(ctx, appName, gs, vars); err != nil {
+			return "", false, fmt.Errorf("load worker processes of %q: %w", appName, err)
+		}
 	}
 	req := deploy.Request{ServiceName: previewName, Service: svcSpec, Stored: prod, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepo: previewName, Preview: true, CheckBaseImage: rt.previewImageCheck(previewName), ProjectID: prod.ProjectID}
 	ctx = imagesig.WithProjectID(ctx, prod.ProjectID)

@@ -168,6 +168,11 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/settings/lan-dns/sync", rt.requireAbility(AbilityRoot, rt.handleSyncLANDNS))
 	// Previews or removes the entries Levelrail created, then deletes the credential; force forgets an unreachable server.
 	mux.HandleFunc("POST /api/v1/settings/lan-dns/disconnect", rt.requireAbility(AbilityRoot, rt.handleDisconnectLANDNS))
+	// App names under .local, answered on the server's own networks. Root: it shows private addresses.
+	mux.HandleFunc("GET /api/v1/settings/lan-names", rt.requireAbility(AbilityRoot, rt.handleGetLANNames))
+	mux.HandleFunc("PATCH /api/v1/settings/lan-names", rt.requireAbility(AbilityRoot, rt.handleUpdateLANNames))
+	// Allows names for the apps they were shown with; a typed .local domain is not answered before that.
+	mux.HandleFunc("POST /api/v1/settings/lan-names/approve", rt.requireAbility(AbilityRoot, rt.handleApproveLANNames))
 	mux.HandleFunc("GET /api/v1/settings/previews/domain/status", rt.requireAbility(AbilityRead, rt.handlePreviewDomainStatus))
 	mux.HandleFunc("POST /api/v1/settings/previews/domain/setup", rt.requireAbility(AbilityRoot, rt.handlePreviewDomainSetup))
 	mux.HandleFunc("DELETE /api/v1/settings/previews/domain", rt.requireAbility(AbilityRoot, rt.handlePreviewDomainDisable))

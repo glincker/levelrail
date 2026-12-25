@@ -3,7 +3,6 @@ package deploy
 import (
 	"context"
 	"errors"
-	"maps"
 
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -34,12 +33,7 @@ func (p *Pipeline) attachProcesses(req Request, desired *store.DesiredService) e
 	}
 	if req.Preview {
 		// A preview must not multiply queue consumers.
-		procs = maps.Clone(procs)
-		for _, name := range spec.WorkerNames(procs) {
-			w, none := procs[name], 0
-			w.Replicas = &none
-			procs[name] = w
-		}
+		procs = zeroWorkers(procs)
 	}
 	desired.ProcessUpdate = &procs
 	return nil

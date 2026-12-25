@@ -447,6 +447,13 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 	if _, err := rt.apps.GetDesiredService(r.Context(), appName); err == nil {
 		return true
 	}
+	if taken, err := rt.branchDeployNameTaken(r.Context(), appName); err != nil {
+		rt.internalError(w, "api: service names: check branch deploy name", err)
+		return false
+	} else if taken {
+		rt.writeNameTaken(r.Context(), w, appName, "an app named "+appName+" already exists")
+		return false
+	}
 	return rt.refuseDeniedNewName(w, r, appName)
 }
 

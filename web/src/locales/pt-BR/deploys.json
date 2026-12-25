@@ -224,6 +224,10 @@
     }
   },
   "canary": {
+    "servicesLabel": "Serviço que recebe o canário",
+    "serviceRunning": "{{service}} (canário em execução)",
+    "servicesHint": "Este repositório implanta estes serviços juntos. Só o escolhido recebe um canário, os outros continuam na versão atual.",
+    "serviceBlocked": "Este serviço não pode receber um canário agora: {{reason}}.",
     "title": "Release canário",
     "infoTipLabel": "Sobre as releases canário",
     "description": "Execute uma nova imagem ao lado da release atual e envie a ela uma parte das requisições. Promova-a quando parecer saudável, ou aborte e todo o tráfego continua na release atual. Um canário que não está pronto não recebe tráfego. Requer um app de imagem com uma única réplica.",
@@ -830,6 +834,12 @@
       "restore_app": "Restaurar o app"
     }
   },
+  "approvalCompose": {
+    "file": "Arquivo Compose: {{path}}",
+    "profiles": "Perfis: {{names}}",
+    "change": "Os perfis mudam de {{before}} para {{after}}",
+    "none": "nenhum"
+  },
   "approvalBanner": {
     "approved": "Aprovado: {{app}} agora aponta para {{image}}.",
     "approveError": "Não foi possível aprovar.",
@@ -1163,6 +1173,11 @@
     "failed": "Não foi possível verificar o desvio"
   },
   "promoteAll": {
+    "scheduleRun": "Agendar promoção",
+    "scheduled": "Agendadas: {{count}}",
+    "scheduledHint": "Você pode cancelar uma promoção na página de deploys do app até ela ser executada.",
+    "scheduleNote": "As versões listadas aqui são promovidas nesse horário. O acesso, os congelamentos e a saúde dos apps são verificados novamente na hora.",
+    "scheduleApproval": "A aprovação é solicitada nesse horário, como um único lote.",
     "stepUpReason": "Aprovar a promoção para {{app}} exige uma verificação rápida de que é você.",
     "button": "Promover todos",
     "title": "Promover de {{from}} para {{to}}",
@@ -1203,6 +1218,8 @@
     "failed": "O teste falhou: {{message}}"
   },
   "held": {
+    "nodeWaiting": "Esperando {{node}} voltar",
+    "node": "Ele roda sozinho quando o servidor voltar e expira {{until}}. Para descartar, cancele no menu da linha.",
     "approval": "Outra pessoa com permissão de deploy precisa aprovar antes da execução.",
     "approvalLink": "Aprovar ou rejeitar",
     "freeze": "Ele roda sozinho quando a janela de congelamento terminar. Para descartar, cancele no menu da linha.",

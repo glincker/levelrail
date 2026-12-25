@@ -11,14 +11,20 @@ import { useStartCandidate } from '../../queries/deployCandidate'
 /** Asks which version to try and says what the copy shares with the live app. */
 export function StartCandidateDialog({
   appName,
+  listedOn,
   canBuild,
+  isStatic,
   hasHelpers,
   notes,
   onClose,
 }: {
   appName: string
+  /** The app whose page shows the card. */
+  listedOn: string
   /** False when the app has no source to build, so only an image can be tried. */
   canBuild: boolean
+  /** A static site is only built from Git, so there is no image to name. */
+  isStatic: boolean
   /** True when the app has init containers or sidecars, which the copy leaves out unless asked. */
   hasHelpers: boolean
   notes: string[]
@@ -26,7 +32,7 @@ export function StartCandidateDialog({
 }) {
   const { t } = useTranslation('deployCandidate')
   const id = useId()
-  const start = useStartCandidate(appName)
+  const start = useStartCandidate(appName, listedOn)
   const [from, setFrom] = useState<'ref' | 'image'>(canBuild ? 'ref' : 'image')
   const [value, setValue] = useState('')
   const [withHelpers, setWithHelpers] = useState(false)
@@ -72,7 +78,7 @@ export function StartCandidateDialog({
           )
         }}
       >
-        {canBuild ? (
+        {canBuild && !isStatic ? (
           <div
             role="group"
             aria-label={t('source')}

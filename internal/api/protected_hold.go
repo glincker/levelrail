@@ -237,6 +237,9 @@ func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string,
 	if err != nil {
 		return fmt.Errorf("open held compose variables: %w", err)
 	}
+	if err := rt.cancels.Commit(attemptID); err != nil {
+		return err
+	}
 	hreq := httptest.NewRequestWithContext(withSystemDeploy(ctx), http.MethodPost, "/api/v1/apps/"+url.PathEscape(name)+"/compose", nil)
 	rec := httptest.NewRecorder()
 	_, ok := rt.lockedComposeDeploy(rec, hreq, name, []byte(req.Compose), composeDeployOpts{
@@ -276,13 +279,28 @@ func (rt *Router) holdProtected(ctx context.Context, name string, hr deploy.Held
 // holdResolvedProtected parks for approval using an environment the caller already read as protected,
 // so one read decides both the gate and the hold.
 func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environment, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor, supersedeBefore time.Time) (approvalID string, handled bool, status int, msg string) {
+	var barred []string
+	if hr.Kind == deploy.HeldKindGit || hr.Kind == deploy.HeldKindPush {
+		// Read before older holds expire, so a failed read leaves them decidable.
+		profiles, err := rt.repoDeployProfiles(ctx, name)
+		if err != nil {
+			rt.logger.Error("api: hold protected deploy: load compose profiles failed", slog.String("name", name), slog.String("error", err.Error()))
+			return "", true, http.StatusServiceUnavailable, "deferred: the compose profiles could not be read, retry later\n"
+		}
+		hr.Profiles = profiles
+		if hr.Kind == deploy.HeldKindGit {
+			// A path that cannot be read stays empty, and the approved replay then refuses.
+			hr.ComposePath = rt.connectedComposePath(ctx, name)
+		}
+		barred, err = rt.composeChangersOf(ctx, name, hr)
+		if err != nil {
+			rt.logger.Error("api: hold protected deploy: load compose changes failed", slog.String("name", name), slog.String("error", err.Error()))
+			return "", true, http.StatusServiceUnavailable, "deferred: the last compose changes could not be read, retry later\n"
+		}
+	}
 	rt.supersedeHeldDeploysBefore(ctx, name, supersedeBefore)
 	hr.BuildSettings = rt.snapshotBuildSettings(ctx, name)
-	if hr.Kind == deploy.HeldKindGit {
-		// A path that cannot be read stays empty, and the approved replay then refuses.
-		hr.ComposePath = rt.connectedComposePath(ctx, name)
-	}
-	id, err := rt.HoldForApproval(ctx, env, name, image, source, hr, actor)
+	id, err := rt.HoldForApproval(ctx, env, name, image, source, hr, actor, barred...)
 	if err != nil {
 		rt.logger.Error("api: hold protected deploy failed", slog.String("name", name), slog.String("error", err.Error()))
 		return "", true, http.StatusServiceUnavailable, "deferred: the deploy could not be parked for approval, retry later\n"
@@ -294,6 +312,9 @@ func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environme
 	what := "the deploy"
 	if hr.ComposePath != "" {
 		what += " of " + hr.ComposePath
+	}
+	if len(hr.Profiles) > 0 {
+		what += " with profiles " + strings.Join(hr.Profiles, ", ")
 	}
 	return id, true, http.StatusAccepted, fmt.Sprintf("held: environment %q %s, %s awaits approval %s\n", env.Name, state, what, id)
 }
@@ -458,7 +479,7 @@ func (rt *Router) holdGitPush(ctx context.Context, name string, plan *gitPushPla
 func (rt *Router) replayGitPush(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
 	name := a.ServiceName
 	defer rt.dropHeldRef(req)
-	ctx = withHeldBuildSettings(ctx, req.BuildSettings)
+	ctx = withReplayAttempt(withHeldBuildSettings(ctx, req.BuildSettings), a.ID)
 	if rt.builder == nil {
 		return errors.New("builds are not configured on this control plane")
 	}

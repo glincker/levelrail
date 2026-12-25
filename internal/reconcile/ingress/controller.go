@@ -1529,6 +1529,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		}
 	}
 
+	staticRoutes = append(staticRoutes, c.staticCandidateRoutes(ctx, claimedHosts)...)
+
 	// Platform primary domain (store.IngressSettings.PrimaryDomain): one
 	// more reverse-proxy route to the control plane's own dashboard,
 	// participating in the exact same claimedHosts dedup and the exact

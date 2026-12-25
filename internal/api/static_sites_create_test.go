@@ -200,3 +200,20 @@ func TestCreateStaticSiteMatchesAccountHostAndNormalisesOutput(t *testing.T) {
 		t.Fatalf("normalised create: %d %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestCreateStaticSiteRefusesRepoOutsideAccountPath(t *testing.T) {
+	rt, db := newTestRouterWithGitSourceSecrets(t, newFakeGitSourceSecrets())
+	cookie := loginTestSession(t, rt, db)
+	c := seedGitConn(t, db, newFakeGitConnSecrets(), gitProviderGitLab, "code.example.com/git", "gl", true)
+	for repo, want := range map[string]int{
+		"https://code.example.com/other/org/site.git": http.StatusBadRequest,
+		"https://code.example.com/git/org/site.git":   http.StatusCreated,
+	} {
+		rec := httptest.NewRecorder()
+		body := `{"name":"pathsite","git":{"repo_url":"` + repo + `","account_id":"` + c.ID + `"}}`
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/static-sites", body))
+		if rec.Code != want {
+			t.Errorf("create from %s = %d %s, want %d", repo, rec.Code, rec.Body.String(), want)
+		}
+	}
+}

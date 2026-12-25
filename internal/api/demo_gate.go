@@ -92,6 +92,7 @@ var demoReadDenylist = []string{
 	"/api/v1/external-apps/{name}/volumes",
 	"/api/v1/external-apps/{name}/volumes/{volume}/backups/{historyId}/download",
 	"/api/v1/apps/{name}/logs/download",
+	"/api/v1/logs/search/export",
 	"/api/v1/apps/{name}/deploys/{deployId}/logs/download",
 	"/api/v1/log-archive/objects",
 	"/api/v1/log-archive/objects/download",

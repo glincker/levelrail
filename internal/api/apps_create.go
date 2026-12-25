@@ -385,6 +385,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 
 	if autoDomain != "" {
 		req.AutoDomain = autoDomain
+		rt.approveCreatedLANName(r, req.Name, autoDomain)
 		req.DNS = rt.dnsForAutoDomain(r.Context(), r, req.Name, autoDomain)
 	}
 	rt.redactAppResponse(r.Context(), &req, desired)

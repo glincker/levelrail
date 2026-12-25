@@ -44,6 +44,7 @@ type devOptions struct {
 	noOpen    bool
 	reset     bool
 	bin       string
+	image     string
 	jsonOut   bool
 	helpOnly  bool
 	user      string
@@ -69,6 +70,7 @@ func parseDevArgs(prog string, args []string, stderr io.Writer) (devOptions, err
 	fs.BoolVar(&o.noOpen, "no-open", false, "do not open the dashboard in a browser")
 	fs.BoolVar(&o.reset, "reset", false, "delete the local instance's data and start fresh")
 	fs.StringVar(&o.bin, "bin", "", "control plane binary to run (default: next to this binary, then PATH, env "+envDevControlPlan+")")
+	fs.StringVar(&o.image, "image", "", "run this server image in Docker instead of a binary, macOS and Windows (default without a binary: the image of this CLI's version, env "+envDevImage+")")
 	fs.BoolVar(&o.jsonOut, "json", false, "status, login, login-link and reset-password: print the result as JSON")
 	fs.StringVar(&o.user, "user", "", "login-link and reset-password: account email or user id")
 	fs.DurationVar(&o.ttl, "ttl", 0, "login-link: how long the link stays usable (at most 15m)")
@@ -105,6 +107,9 @@ an admin sign-in (printed once, kept in the data directory with mode 0600) and
 serves deployed apps at <app>.localhost over plain http. Needs Docker running.
 Ctrl-C stops it cleanly.
 
+On macOS and Windows, when no control plane binary is found, it runs the published
+server image of this CLI's version in Docker instead and keeps the data in a Docker volume.
+
 The first start checks which ports are free, shows who holds the others and lets you
 choose; the choice is saved. Change it later with "%[1]s ports set --runtime dev".
 
@@ -116,11 +121,12 @@ Flags:
   --no-open         do not open the dashboard in a browser
   --reset           delete the local instance's data first
   --bin PATH        control plane binary (default: next to this binary, then PATH, env %[3]s)
+  --image REF       run this server image in Docker (macOS and Windows, env %[4]s)
   --json            status, login, login-link and reset-password: print JSON
   --user EMAIL      login-link: account to sign in as (default: the setup admin)
                     reset-password: account to reset (default: the saved one, else admin)
   --ttl DURATION    login-link: lifetime, at most 15m (default: the server setting)
-`, prog, envDevDataDir, envDevControlPlan)
+`, prog, envDevDataDir, envDevControlPlan, envDevImage)
 }
 
 func defaultDevDataDir(prog string, lookupEnv func(string) (string, bool)) (string, error) {
@@ -140,6 +146,9 @@ func defaultDevDataDir(prog string, lookupEnv func(string) (string, bool)) (stri
 	}
 	return filepath.Join(home, ".local", "share", stem+"-dev"), nil
 }
+
+// errNoControlPlane means nothing was asked for by name and no binary is installed.
+var errNoControlPlane = errors.New("control plane binary not found")
 
 // controlPlaneBinary finds the control plane executable: explicit setting, then beside the CLI, then PATH.
 func controlPlaneBinary(prog, flagBin string, lookupEnv func(string) (string, bool), self string, exists func(string) bool, lookPath func(string) (string, error)) (string, error) {
@@ -166,7 +175,7 @@ func controlPlaneBinary(prog, flagBin string, lookupEnv func(string) (string, bo
 	if p, err := lookPath(name); err == nil {
 		return p, nil
 	}
-	return "", fmt.Errorf("control plane binary %q not found next to %s or on PATH; install it or pass --bin", name, prog)
+	return "", fmt.Errorf("%w: %q is not next to %s or on PATH; install it or pass --bin", errNoControlPlane, name, prog)
 }
 
 type devEnvConfig struct {
@@ -271,8 +280,7 @@ func devStart(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv fun
 		_, _ = fmt.Fprintf(stderr, "%s dev: %v\n", prog, err)
 		return exitValidation
 	}
-	self, _ := os.Executable()
-	bin, err := controlPlaneBinary(prog, o.bin, lookupEnv, self, func(p string) bool { _, e := os.Stat(p); return e == nil }, exec.LookPath)
+	bin, box, err := devServerFor(prog, o, sock, stdout, lookupEnv)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s dev: %v\n", prog, err)
 		return exitValidation
@@ -284,7 +292,7 @@ func devStart(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv fun
 		return exitValidation
 	}
 	if o.reset {
-		if err := localmode.Wipe(o.dataDir); err != nil {
+		if err := box.wipe(context.Background(), o.dataDir); err != nil {
 			_, _ = fmt.Fprintf(stderr, "%s dev: reset: %v\n", prog, err)
 			return exitValidation
 		}
@@ -302,7 +310,7 @@ func devStart(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv fun
 	defer stop()
 	ctx, halt := context.WithCancel(ctx)
 	defer halt()
-	sup := &devSupervisor{halt: halt, prog: prog, opts: o, bin: bin, sock: sock, ports: ports, probe: hostPorts.probe, stdout: stdout, stderr: stderr}
+	sup := &devSupervisor{halt: halt, prog: prog, opts: o, bin: bin, box: box, sock: sock, ports: ports, probe: hostPorts.probe, stdout: stdout, stderr: stderr}
 	return sup.run(ctx)
 }
 
@@ -310,6 +318,7 @@ type devSupervisor struct {
 	prog           string
 	opts           devOptions
 	bin, sock      string
+	box            *devContainer // set when the server runs in Docker instead of from bin
 	ports          localmode.Ports
 	probe          func(ctx context.Context, port int) localmode.PortState
 	change         *portSwitch
@@ -344,7 +353,7 @@ func (s *devSupervisor) run(ctx context.Context) int {
 		}
 		if localmode.ResetRequested(s.opts.dataDir) {
 			_, _ = fmt.Fprintln(s.stdout, "reset requested from the dashboard: wiping local data")
-			if err := localmode.Wipe(s.opts.dataDir); err != nil {
+			if err := s.box.wipe(context.WithoutCancel(ctx), s.opts.dataDir); err != nil {
 				_, _ = fmt.Fprintf(s.stderr, "%s dev: reset: %v\n", s.prog, err)
 				return exitValidation
 			}
@@ -367,11 +376,25 @@ func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, firs
 	}
 	defer func() { _ = logFile.Close() }()
 
-	cmd := exec.CommandContext(ctx, s.bin) //nolint:gosec // the binary is the operator's own control plane
-	cmd.Env = devChildEnv(os.Environ(), devEnvConfig{DataDir: s.opts.dataDir, Ports: s.ports, Admin: admin, DockerSock: s.sock})
+	url := localmode.DashboardURL(s.ports.Dashboard)
+	st := localmode.State{PID: os.Getpid(), DataDir: s.opts.dataDir, Dashboard: url, HTTPPort: s.ports.HTTP, HTTPSPort: s.ports.HTTPS, PortChange: true}
+	if s.box != nil {
+		defer func() {
+			if err := s.box.finish(ctx, s.opts.dataDir); err != nil {
+				_, _ = fmt.Fprintf(s.stderr, "%s dev: warning: could not clean up containers: %v\n", s.prog, err)
+			}
+		}()
+	}
+	cmd, err := s.devServerCommand(ctx, admin, &st)
+	if err != nil {
+		if ctx.Err() != nil {
+			return exitOK, false
+		}
+		_, _ = fmt.Fprintf(s.stderr, "%s dev: %v\n", s.prog, err)
+		return exitNetwork, s.switchFailed(err)
+	}
 	cmd.Stdout, cmd.Stderr = logFile, logFile
 	cmd.SysProcAttr = childProcAttr()
-	cmd.Cancel = func() error { return interruptProcess(cmd.Process) }
 	cmd.WaitDelay = devChildGrace
 	if err := cmd.Start(); err != nil {
 		_, _ = fmt.Fprintf(s.stderr, "%s dev: start control plane: %v\n", s.prog, err)
@@ -384,7 +407,6 @@ func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, firs
 	exited := make(chan struct{})
 	go func() { waitErr = cmd.Wait(); close(exited) }()
 
-	url := localmode.DashboardURL(s.ports.Dashboard)
 	if err := waitDevReady(ctx, url, exited); err != nil {
 		if ctx.Err() == nil {
 			_, _ = fmt.Fprintf(s.stderr, "%s dev: control plane did not become ready: %v\n%s\nfull log: %s\n", s.prog, err, tailFile(logPath, devLogTailLines), logPath)
@@ -394,20 +416,23 @@ func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, firs
 		<-exited
 		return exitOK, false
 	}
-	st := localmode.State{PID: os.Getpid(), ChildPID: cmd.Process.Pid, DataDir: s.opts.dataDir, Dashboard: url, HTTPPort: s.ports.HTTP, HTTPSPort: s.ports.HTTPS, Started: time.Now().UTC(), PortChange: true}
+	st.Started = time.Now().UTC()
+	if s.box == nil {
+		st.ChildPID = cmd.Process.Pid
+	}
 	if err := localmode.WriteState(st); err != nil {
 		_, _ = fmt.Fprintf(s.stderr, "%s dev: %v\n", s.prog, err)
 	}
 	// A stopped or restarting control plane no longer vouches for its port.
 	defer func() {
-		st.ChildPID = 0
+		st.ChildPID, st.PublisherID = 0, ""
 		if err := localmode.WriteState(st); err != nil {
 			_, _ = fmt.Fprintf(s.stderr, "%s dev: %v\n", s.prog, err)
 		}
 	}()
 	switched := s.change != nil
 	s.finishSwitch(true, "")
-	setupURL := localmode.SetupLink(s.opts.dataDir, url)
+	setupURL := devSetupLink(ctx, st)
 	if first || switched || setupURL != "" {
 		printDevSummary(s.stdout, s.prog, st, admin, setupURL, logPath)
 	}
@@ -466,6 +491,9 @@ func (s *devSupervisor) waitForExit(ctx context.Context, cmd *exec.Cmd, exited <
 func printDevSummary(w io.Writer, prog string, st localmode.State, a localmode.Admin, setupURL, logPath string) {
 	_, _ = fmt.Fprintf(w, "\nLocal instance is running.\n  dashboard:  %s\n  data dir:   %s\n  apps:       %s (plain http on loopback)\n  log:        %s\n",
 		st.Dashboard, st.DataDir, localmode.AppURL("<app>.localhost", st.HTTPPort), logPath)
+	if st.Container != "" {
+		_, _ = fmt.Fprintf(w, "  container:  %s (its data is in a Docker volume, deleted by --reset)\n", st.Container)
+	}
 	_, _ = fmt.Fprintf(w, "  %s\n", devSignInLine(st.DataDir, a, setupURL))
 	_, _ = fmt.Fprintf(w, "\nPress Ctrl-C to stop, or run \"%s dev stop\" from another terminal.\n", prog)
 }
@@ -538,6 +566,7 @@ type devStatusResult struct {
 	DataDir   string `json:"data_dir"`
 	AdminFile string `json:"admin_file,omitempty"`
 	SetupURL  string `json:"setup_url,omitempty"`
+	Container string `json:"container,omitempty"`
 }
 
 func devStatus(prog string, o devOptions, stdout, stderr io.Writer) int {
@@ -558,7 +587,8 @@ func devStatus(prog string, o devOptions, stdout, stderr io.Writer) int {
 		if has {
 			res.AdminFile = localmode.AdminFilePath(st.DataDir)
 		}
-		res.SetupURL = localmode.SetupLink(st.DataDir, st.Dashboard)
+		res.SetupURL = devSetupLink(context.Background(), st)
+		res.Container = st.Container
 	}
 	if o.jsonOut {
 		enc := json.NewEncoder(stdout)
@@ -575,6 +605,9 @@ func devStatus(prog string, o devOptions, stdout, stderr io.Writer) int {
 	}
 	_, _ = fmt.Fprintf(stdout, "running (pid %d)\n  dashboard: %s\n  apps:      %s\n  data dir:  %s\n  %s\n",
 		res.PID, res.Dashboard, localmode.AppURL("<app>.localhost", res.AppsPort), res.DataDir, devSignInLine(res.DataDir, admin, res.SetupURL))
+	if res.Container != "" {
+		_, _ = fmt.Fprintf(stdout, "  container: %s\n", res.Container)
+	}
 	return exitOK
 }
 

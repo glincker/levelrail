@@ -291,7 +291,12 @@
     "open": "打开 {{name}} 的构建",
     "creatingAll": "正在创建应用...",
     "createSelected_other": "为每个所选的包创建一个应用（{{count}}）",
-    "envNote": "这里不会询问必填的环境变量。请在每个应用上添加，然后重新部署。",
+    "analyzing": "正在读取软件包...",
+    "envNeeded": "{{name}} 启动前需要这些变量。",
+    "createOne": "创建 {{name}}",
+    "skipEnv": "暂时跳过",
+    "skipHint": "如果跳过，请在应用中添加这些变量，然后重新部署。",
+    "envNote": "缺少必填变量的软件包会在创建应用前要求填写。",
     "createSelected_zero": "为每个选中的软件包创建一个应用"
   },
   "plan": {
@@ -567,6 +572,10 @@
       "connect": "连接账户",
       "useToken": "使用部署令牌",
       "tokenLabel": "部署令牌",
+      "tokenHint": {
+        "bitbucket": "请使用具有仓库读取权限的访问令牌，或以 邮箱:令牌 格式填写的 API 令牌。",
+        "azure": "请使用具有 Code (Read) 权限的个人访问令牌。"
+      },
       "tokenApply": "预览",
       "continue": "继续"
     },

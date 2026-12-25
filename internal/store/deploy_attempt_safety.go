@@ -42,7 +42,12 @@ const (
 
 // Reasons recorded on held and superseded attempts.
 const (
-	DeployReasonFrozen     = "Frozen"
+	DeployReasonFrozen = "Frozen"
+	// DeployReasonNodeOffline prefixes the reason of a deploy that waits for its server to reconnect.
+	DeployReasonNodeOffline = "NodeOffline"
+	// DeployReasonReleaseInterrupted ends the reason of a released hold that a restart sent back to held.
+	DeployReasonReleaseInterrupted = "release interrupted by restart"
+
 	DeployReasonSuperseded = "Superseded"
 	DeployReasonStale      = "StaleCommit"
 	// DeployReasonPolled marks a deploy the poller started for a missed webhook.
@@ -421,6 +426,22 @@ func (db *DB) SetDeployAttemptReplayDone(ctx context.Context, id string) error {
 		return fmt.Errorf("store: mark replay of deploy attempt %q done: %w", id, err)
 	}
 	return nil
+}
+
+// ParkHeldDeployForNode rewrites a still held attempt so it waits for an offline server. It reports whether the row was still held.
+func (db *DB) ParkHeldDeployForNode(ctx context.Context, id, heldRequest, reason string) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
+	res, err := db.ExecContext(ctx, `
+		UPDATE deploy_attempts SET held_request = ?, reason = ? WHERE id = ? AND status = ?
+	`, heldRequest, secretmask.Mask(reason), id, DeployAttemptStatusHeld)
+	if err != nil {
+		return false, fmt.Errorf("store: park held deploy attempt %q: %w", id, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("store: park held deploy attempt %q: rows affected: %w", id, err)
+	}
+	return n > 0, nil
 }
 
 // SetDeployAttemptReason records why an attempt was held, superseded or

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ChevronDownGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -19,10 +18,11 @@ import { formatBytes, formatDate } from '../../lib/format'
 import { useBackupTargetsOptional } from '../../queries/backupTargets'
 import {
   ALL_BACKUP_HISTORY_PAGE_SIZE,
-  allBackupHistoryQueryOptions,
   fetchAllBackupHistory,
+  useAllBackupHistory,
 } from '../../queries/allBackupHistory'
 import { RestoreStatusCell } from '../RestoreStatusCell'
+import { CancelRunButton } from './CancelRunButton'
 import {
   AnyBackupDeleteDialog,
   AnyBackupDownloadLink,
@@ -55,7 +55,7 @@ function ResourceLink({ backup }: { backup: BackupHistoryRecord }) {
 
 function ActivityTable() {
   const { t } = useTranslation('backups')
-  const first = useQuery(allBackupHistoryQueryOptions())
+  const first = useAllBackupHistory()
   const [more, setMore] = useState<BackupHistoryRecord[]>([])
   const [loadingMore, setLoadingMore] = useState(false)
   const [exhausted, setExhausted] = useState(false)
@@ -170,9 +170,11 @@ function ActivityTable() {
             {b.status === 'succeeded' ? (
               <AnyBackupDownloadLink backup={b} />
             ) : null}
-            {b.status !== 'running' ? (
+            {b.status === 'running' ? (
+              <CancelRunButton kind="backup" id={b.id} />
+            ) : (
               <AnyBackupDeleteDialog backup={b} />
-            ) : null}
+            )}
           </div>
         )}
       />

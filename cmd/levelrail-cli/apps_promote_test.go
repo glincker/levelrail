@@ -255,3 +255,41 @@ func TestPromoteVulnLine_Held(t *testing.T) {
 		t.Errorf("line = %q, want the hold wording and no force hint", line)
 	}
 }
+
+func TestRun_PromoteAtSchedulesInsteadOfPromoting(t *testing.T) {
+	var body map[string]any
+	posts := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		posts++
+		body = nil
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusAccepted)
+		if strings.HasPrefix(r.URL.Path, "/api/v1/projects/") {
+			_, _ = w.Write([]byte(`{"project_id":"p","batch_id":"b1","scheduled":1,"apps":[{"source_app":"web-staging","target_app":"web-prod","status":"scheduled","scheduled_deploy_id":"sdep_1"}]}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"scheduled":{"id":"sdep_1","service_name":"web-prod","kind":"promote","image":"web:2","source_app":"web-staging","run_at":"2099-01-01T03:00:00Z","status":"pending"}}`))
+	}))
+	defer srv.Close()
+	const at = "2099-01-01T03:00:00Z"
+	for name, base := range map[string][]string{
+		"app":         {"apps", "promote", "web-staging", "--to", "env_prod", "--api-url", srv.URL},
+		"environment": {"environments", "promote", "p", "--from", "e1", "--to", "e2", "--api-url", srv.URL},
+	} {
+		posts = 0
+		stdout, _ := runCLIExpectOK(t, append(base, "--at", at))
+		if posts != 1 || body["run_at"] != at {
+			t.Errorf("%s: posts = %d, run_at = %v", name, posts, body["run_at"])
+		}
+		if !strings.Contains(stdout, "apps schedule cancel web-prod sdep_1") {
+			t.Errorf("%s: stdout = %q, want the cancel command", name, stdout)
+		}
+		for _, extra := range [][]string{{"--at", at, "--wait"}, {"--at", at, "--force"}, {"--at", at, "--preview"}, {"--at", "soon"}} {
+			posts = 0
+			if code, _, _ := runIaC(append(append([]string{}, base...), append(extra, "--token", "t")...), nil); code == exitOK || posts != 0 {
+				t.Errorf("%s %v: code = %d, posts = %d; want a usage error and no request", name, extra, code, posts)
+			}
+		}
+	}
+}

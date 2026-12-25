@@ -224,6 +224,10 @@
     }
   },
   "canary": {
+    "servicesLabel": "Dienst, der das Canary erhält",
+    "serviceRunning": "{{service}} (Canary läuft)",
+    "servicesHint": "Dieses Repository stellt diese Dienste gemeinsam bereit. Nur der gewählte Dienst erhält ein Canary, die anderen bleiben beim aktuellen Release.",
+    "serviceBlocked": "Dieser Dienst kann gerade kein Canary erhalten: {{reason}}.",
     "title": "Canary-Release",
     "infoTipLabel": "Zu Canary-Releases",
     "description": "Führen Sie ein neues Image neben dem aktuellen Release aus und senden Sie ihm einen Anteil der Anfragen. Übernehmen Sie es, wenn es gesund wirkt, oder brechen Sie ab, dann bleibt der gesamte Traffic beim aktuellen Release. Ein Canary, das nicht bereit ist, erhält keinen Traffic. Benötigt eine Image-App mit einem Replikat.",
@@ -824,6 +828,12 @@
       "restore_app": "Die App wiederherstellen"
     }
   },
+  "approvalCompose": {
+    "file": "Compose-Datei: {{path}}",
+    "profiles": "Profile: {{names}}",
+    "change": "Profile ändern sich von {{before}} zu {{after}}",
+    "none": "keine"
+  },
   "approvalBanner": {
     "approved": "Genehmigt: {{app}} zielt jetzt auf {{image}}.",
     "approveError": "Genehmigung nicht möglich.",
@@ -1132,6 +1142,11 @@
     }
   },
   "promoteAll": {
+    "scheduleRun": "Übernahme planen",
+    "scheduled": "Geplant: {{count}}",
+    "scheduledHint": "Bis zur Ausführung können Sie eine Übernahme auf der Deploy-Seite ihrer App abbrechen.",
+    "scheduleNote": "Die hier aufgeführten Releases werden zu diesem Zeitpunkt übernommen. Zugriff, Freezes und App-Zustand werden dann erneut geprüft.",
+    "scheduleApproval": "Die Genehmigung wird zu diesem Zeitpunkt als ein Stapel angefragt.",
     "stepUpReason": "Die Freigabe der Übernahme nach {{app}} braucht eine kurze Bestätigung, dass Sie es sind.",
     "contractWarning": "Env-Vertragswarnung: {{keys}}",
     "envKeys": "Abweichende Env-Variablen"
@@ -1154,6 +1169,8 @@
     "failed": "Test fehlgeschlagen: {{message}}"
   },
   "held": {
+    "nodeWaiting": "Wartet, bis {{node}} zurück ist",
+    "node": "Er läuft automatisch, sobald der Server zurück ist, und verfällt {{until}}. Zum Verwerfen im Zeilenmenü abbrechen.",
     "approval": "Eine andere Person mit Deploy-Recht muss ihn freigeben, bevor er läuft.",
     "approvalLink": "Freigeben oder ablehnen",
     "freeze": "Er läuft automatisch, sobald das Freeze-Fenster endet. Zum Verwerfen im Zeilenmenü abbrechen.",

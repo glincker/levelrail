@@ -457,6 +457,24 @@ levelrail-cli compose deploy shop --dir . --env-file values.txt --wait
 
 The API is `POST /api/v1/apps/{name}/compose/upload` (deploy ability) with a `multipart/form-data` body: an optional `request` part with JSON (`compose_path`, `variables`), then an `archive` part with a zip or a gzip compressed tar. Send `Accept: application/x-ndjson` to get log lines while it builds. The last line has `done`, `status` and `body`, and `status` is the real result.
 
+## Choose profiles for git deploys
+
+A deploy from git (git push, a connected repository or **Deploy now**) starts the services without `profiles:` and those of the profiles you chose for the app. Tick them on the app's **Services** tab, or:
+
+```
+levelrail-cli git remote profiles <name>
+levelrail-cli git remote profiles <name> --set debug,jobs
+levelrail-cli git remote profiles <name> --clear
+```
+
+The API is `GET /api/v1/apps/{name}/compose-profiles` (read) and `PUT` on the same path with `{"profiles": ["debug"]}` (write:sensitive).
+
+- The choice applies from the next deploy. Turning a profile off removes its services then.
+- The list comes from the compose file that was deployed last. A profile added in a new commit shows up after that commit deploys once.
+- A deploy waiting for approval keeps the profiles chosen when it was filed, even if you change them before it is approved.
+- Approvers see the compose file, the profiles it would run and the ones running now, in the dashboard, the CLI, chat and email. Whoever last changed the profiles or the compose file path cannot approve the deploy that brings that change in.
+- Folder deploys and pull request previews do not use this setting.
+
 ## Deploy a compose app from a git repository
 
 Keep the compose file in a repository and let pushes redeploy the stack.
@@ -505,7 +523,7 @@ services:
 - `context`, `dockerfile`, `target` and `args` are read. Paths are relative to the compose file and must stay inside the repository, symlinks included. A URL context is refused.
 - `${VAR}` reads the plain env vars of the stack. A variable with no value and no default fails the deploy. Generated `SERVICE_*` values are refused, because build args stay in the image. Do not put secrets in `args`.
 - `cache_from`, `cache_to`, `labels`, `tags`, `platforms` and similar tuning keys are ignored with a note in the log. Every other key, such as `privileged`, `network`, `ssh`, `secrets` or `additional_contexts`, is refused.
-- Services behind `profiles:` are not built or started by a push.
+- Services behind `profiles:` are built and started only when you turn their profile on, see [Choose profiles for git deploys](#choose-profiles-for-git-deploys).
 - One file may build up to `compose.repo_max_builds` services (default 20). Two services or apps never share an image repository: a build whose image name belongs to another app is refused.
 - Builds follow the same secret scan, builder policy, build record and scan gates as any other app build. They count towards `compose.repo_deploy_timeout`, so raise it for slow builds.
 - A rollback runs the image built for that revision and does not build again. The image must still be on the server, so keep enough images in the image retention setting.

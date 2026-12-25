@@ -159,9 +159,14 @@ func foldNamedFreeze(ctx context.Context, nf NamedFreezeStore, app string, now t
 			return st, err
 		}
 	}
+	return withNamedFreeze(st, list, t, now), nil
+}
+
+// withNamedFreeze folds the active freeze of list that covers t into st.
+func withNamedFreeze(st FreezeStatus, list []store.DeployFreeze, t FreezeTarget, now time.Time) FreezeStatus {
 	f, until, ok := ActiveNamedFreeze(list, t, now)
 	if !ok {
-		return st, nil
+		return st
 	}
 	st.Named = true
 	if !st.Frozen || until.After(st.Until) {
@@ -172,5 +177,5 @@ func foldNamedFreeze(ctx context.Context, nf NamedFreezeStore, app string, now t
 		st.Until, st.Reason, st.WindowID, st.WindowName = until, reason, f.ID, f.Name
 	}
 	st.Frozen = true
-	return st, nil
+	return st
 }

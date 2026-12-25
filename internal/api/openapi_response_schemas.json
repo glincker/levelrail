@@ -1693,6 +1693,9 @@
         },
         "waiting": {
           "type": "boolean"
+        },
+        "waiting_for_node": {
+          "$ref": "#/components/schemas/NodeWaitResource"
         }
       },
       "required": [
@@ -2252,6 +2255,22 @@
       "required": [
         "pinned",
         "mismatch"
+      ],
+      "type": "object"
+    },
+    "NodeWaitResource": {
+      "properties": {
+        "expires_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "node",
+        "expires_at"
       ],
       "type": "object"
     },

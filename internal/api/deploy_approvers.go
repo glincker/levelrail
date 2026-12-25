@@ -351,6 +351,7 @@ func (rt *Router) auditRelease(ctx context.Context, a store.DeployApproval, deci
 func (rt *Router) withApproverCounts(ctx context.Context, a store.DeployApproval) deployApprovalResource {
 	res := toDeployApprovalResource(a)
 	res.Vulnerabilities = rt.approvalVulnReport(ctx, a)
+	res.ComposePath, res.Profiles, res.DeployedProfiles = rt.approvalComposeChange(ctx, a)
 	vs, ok := rt.approvalVotes()
 	if !ok || a.Status != store.DeployApprovalStatusPending {
 		return res

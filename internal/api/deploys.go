@@ -48,14 +48,16 @@ type deployTriggerRequest struct {
 	RerunOf string `json:"rerun_of,omitempty"`
 	// ReleaseID deploys this release of the app, by its digest pinned ref.
 	ReleaseID string `json:"release_id,omitempty"`
-	// QueueWhileOffline accepts the change for an offline node as a pending
-	// attempt instead of refusing it.
+	// QueueWhileOffline lets the deploy wait for an offline node instead of refusing it. Nothing is
+	// changed until the node is back; a rollback is saved at once as a pending attempt.
 	QueueWhileOffline bool `json:"queue_while_offline,omitempty"`
 	freezeOverride
 	policyOverride
 	// releaseID is set by a rollback while bindings are authoritative, after
 	// the ownership check on ReleaseID; it is never read from the body.
 	releaseID string
+	// hookHash is the registry webhook URL hash of a push deploy, so one that waits is checked against it again.
+	hookHash string
 	// contractDone records a warn-mode env contract finding; it runs only once the restore really happened.
 	contractDone func()
 	// release drops the caller's app lock once the desired row is saved, before notifications.
@@ -87,6 +89,11 @@ func (r deployTriggerRequest) bindingReasonOr(def string) string {
 type deployTriggerResult struct {
 	*appResource
 	PendingApproval *deployApprovalResource `json:"pending_approval,omitempty"`
+	// Scheduled is set instead of an app when a promotion was accepted for a later run_at.
+	Scheduled *scheduledDeployResource `json:"scheduled,omitempty"`
+	// WaitingForNode is set next to the unchanged app when the deploy waits for its offline node;
+	// DeployID is then the held attempt, which can be canceled like any deploy.
+	WaitingForNode *nodeWaitResource `json:"waiting_for_node,omitempty"`
 	// DeployID is the attempt this trigger created, so a waiter follows it
 	// rather than whichever deploy is newest.
 	DeployID string `json:"deploy_id,omitempty"`
@@ -236,7 +243,21 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 	if refuseBuildOnly(w, existing) {
 		return
 	}
-	if rt.refuseOfflineNode(r.Context(), w, existing, req.QueueWhileOffline) {
+	isRollback := rollbackTo != "" || req.Rollback
+	if rt.refuseOfflineNode(r.Context(), w, existing, req.QueueWhileOffline && (isRollback || rt.deploySafety != nil)) {
+		return
+	}
+	offline, err := rt.offlineNodeFor(r.Context(), existing)
+	if err != nil {
+		rt.writeNodeUnreadable(w, name, err)
+		return
+	}
+	var waitNode *store.Node
+	if req.QueueWhileOffline && !isRollback {
+		waitNode = offline
+	}
+	if waitNode != nil && (req.Override || req.PolicyOverride) {
+		writeError(w, http.StatusBadRequest, overrideWhileWaitingMessage)
 		return
 	}
 	note, ok := rt.freezeGate(w, r, name, req.freezeOverride)
@@ -301,6 +322,11 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 	if !protected && rt.riskyDeployGate(r.Context(), env) {
 		protected = true
 	}
+	// Before the approval request: it is filed when the node is back, against the rules of that moment.
+	if waitNode != nil {
+		rt.holdDeployForNode(w, r, existing, req, waitNode, lintNote)
+		return
+	}
 	if protected {
 		approval, ok := rt.requestDeployApproval(w, r, env, existing.Name, "", store.DeployApprovalActionDeploy, req.Image, deployApprovalOptions{freezeOverride: note, pull: req.Pull, releaseID: req.releaseID})
 		if !ok {
@@ -317,13 +343,13 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		return
 	}
 
-	if req.QueueWhileOffline && rt.offlineNodeFor(r.Context(), existing) != nil {
+	if req.QueueWhileOffline && isRollback && offline != nil {
 		if st, msg := rt.enforceImageSignatureFor(r.Context(), name, req.Image); st != 0 {
 			writeError(w, st, msg)
 			return
 		}
 		finishSnapshot := func(context.Context, string) {}
-		if !trustedRollback && (rollbackTo == "" || !rt.ranBefore(r.Context(), name, docker.ImageDigestOf(req.Image))) {
+		if !trustedRollback && !rt.ranBefore(r.Context(), name, docker.ImageDigestOf(req.Image)) {
 			var err error
 			if finishSnapshot, err = rt.BeforeRelease(r.Context(), name, ""); err != nil {
 				rt.writeSnapshotError(w, err, name)
@@ -340,10 +366,7 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 			rt.internalError(w, "api: queue deploy for offline node failed", err, slog.String("name", name))
 			return
 		}
-		finishSnapshot(r.Context(), rt.recordPendingAttempt(r.Context(), updated, req.Image, store.DeployAttemptSourceImage, lintNote))
-		if req.contractDone != nil && rollbackTo == "" {
-			req.contractDone()
-		}
+		finishSnapshot(r.Context(), rt.recordPendingAttempt(r.Context(), updated, req.Image, store.DeployAttemptSourceImage))
 		res := toAppResource(updated)
 		rt.attachSecretPolicy(r.Context(), &res, updated)
 		writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res, Warning: req.imageWarning})
@@ -442,6 +465,8 @@ type confirmedDeployOptions struct {
 	rollback bool
 	// claimedRollback is a rollback to an image the caller named; only content that ran before is exempt.
 	claimedRollback bool
+	// beforeSave runs right before the image is saved; an error stops the deploy.
+	beforeSave func(ctx context.Context) error
 }
 
 // ranBefore reports whether digest is the content of a succeeded deploy of the app.
@@ -464,7 +489,7 @@ func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.Des
 	// Read before Deploy, which records its own newest attempt.
 	recreate := rt.redeployNeedsRecreate(ctx, existing)
 	trigger := rt.imageTrigger(ctx, existing, opts.pull, opts.reason)
-	trigger.RerunOf, trigger.Rollback = opts.rerunOf, opts.rollback
+	trigger.RerunOf, trigger.Rollback, trigger.BeforeSave = opts.rerunOf, opts.rollback, opts.beforeSave
 	if opts.claimedRollback {
 		trigger.KnownGood = func(ctx context.Context, digest string) bool { return rt.ranBefore(ctx, existing.Name, digest) }
 	}
@@ -519,6 +544,14 @@ func (s deployTriggerImageStore) GetServiceProcesses(ctx context.Context, name s
 		return ps.GetServiceProcesses(ctx, name)
 	}
 	return nil, nil
+}
+
+// IsPreviewService lets a rollback keep a preview's workers stopped.
+func (s deployTriggerImageStore) IsPreviewService(ctx context.Context, name string) (bool, error) {
+	if ps, ok := s.rt.apps.(processAPIStore); ok {
+		return ps.IsPreviewService(ctx, name)
+	}
+	return false, errors.New("processes are not available")
 }
 
 func (s deployTriggerImageStore) SaveDeployAttempt(ctx context.Context, a store.DeployAttempt) error {

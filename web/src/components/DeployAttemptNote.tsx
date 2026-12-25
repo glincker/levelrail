@@ -5,6 +5,7 @@ import { InfoTip } from './kit'
 import { StatusReasonTip } from './StatusReasonTip'
 import { deployInterruption } from '../lib/deployInterruption'
 import { copyLabelKey, deployCopyOf } from '../lib/deployCopy'
+import { formatDateTime } from '../lib/formatDate'
 
 // The reason code a poll-started deploy carries; its label already says why.
 const POLLED_REASON = 'DetectedByPoll'
@@ -28,6 +29,15 @@ function attemptNote(attempt: DeployAttempt): string | undefined {
 // What the operator can do about a deploy that is parked rather than failed.
 function HeldNextStep({ attempt }: { attempt: DeployAttempt }) {
   const { t } = useTranslation('deploys')
+  if (attempt.waiting_for_node) {
+    return (
+      <p className="mt-0.5 text-xs text-muted-foreground">
+        {t('held.node', {
+          until: formatDateTime(attempt.waiting_for_node.expires_at),
+        })}
+      </p>
+    )
+  }
   const approval = attempt.status === 'awaiting_approval'
   const freeze =
     attempt.status === 'held' &&
@@ -56,7 +66,9 @@ export function DeployAttemptNote({ attempt }: { attempt: DeployAttempt }) {
     : undefined
   const note = kind
     ? td(`interruption.${kind}`)
-    : (copyNote ?? attemptNote(attempt))
+    : attempt.waiting_for_node
+      ? td('held.nodeWaiting', { node: attempt.waiting_for_node.node })
+      : (copyNote ?? attemptNote(attempt))
   if (!note) return <HeldNextStep attempt={attempt} />
   return (
     <>

@@ -14,9 +14,13 @@ import (
 	"github.com/glincker/levelrail/internal/deploycontext"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/secretconn"
 	"github.com/glincker/levelrail/internal/secretmask"
+	"github.com/glincker/levelrail/internal/secretsource"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/vault"
 )
 
 const (
@@ -215,32 +219,40 @@ func (rt *Router) checkPreviewMigrateEnv(ctx context.Context, appName, previewNa
 	if vars.Policy.MigrateCommand == "" || previewName == "" || gs.ComposePath != "" || vars.Policy.DatabaseStrategy == store.PreviewDatabaseStrategyShared {
 		return nil
 	}
+	if err := rt.checkPreviewDatabaseIsolation(ctx, appName, previewName, gs, vars); err != nil {
+		return fmt.Errorf("migration skipped: %w", err)
+	}
+	return nil
+}
+
+// checkPreviewDatabaseIsolation refuses a copy whose env or attachment could reach a database production uses.
+func (rt *Router) checkPreviewDatabaseIsolation(ctx context.Context, appName, previewName string, gs store.GitSource, vars previewEnvVars) error {
 	svc, err := rt.apps.GetDesiredService(ctx, previewName)
 	if errors.Is(err, store.ErrServiceNotFound) {
-		return nil // nothing to run in, runPreviewMigrate reports it
+		return nil // nothing to run in, the caller reports it
 	}
 	if err != nil {
-		return fmt.Errorf("migration skipped: load preview service: %w", err)
+		return fmt.Errorf("load preview service: %w", err)
 	}
 	prod, err := rt.apps.GetDesiredService(ctx, appName)
 	if err != nil {
-		return fmt.Errorf("migration skipped: load app: %w", err)
+		return fmt.Errorf("load app: %w", err)
 	}
 	if svc.ProjectID != "" && svc.Labels[spec.NoSharedEnvLabel] == "" && svc.Labels[spec.NoSharedDatabaseEnvLabel] == "" {
-		return errors.New("migration skipped: shared project variables are not filtered for this copy, deploy it again")
+		return errors.New("shared project variables are not filtered for this copy, deploy it again")
 	}
 	attached := ""
 	if a := svc.DatabaseAttachment; a != nil {
 		if p := prod.DatabaseAttachment; p != nil && p.DatabaseName == a.DatabaseName {
-			return errors.New("migration skipped: " + previewName + " is connected to the production database " + a.DatabaseName)
+			return errors.New(previewName + " is connected to the production database " + a.DatabaseName)
 		}
 		attached = a.EnvVar
 	}
 	explicit, err := rt.explicitPreviewEnv(ctx, appName, prod.PreviewEnvOverrides, gs, vars)
 	if err != nil {
-		return fmt.Errorf("migration skipped: %w", err)
+		return err
 	}
-	var unknown []string
+	var unknown, unreadable []string
 	check := func(key, value string) {
 		// The mail catcher's own URL, as in MAILER_DSN, is not a database.
 		if value == previewMailURL {
@@ -253,22 +265,98 @@ func (rt *Router) checkPreviewMigrateEnv(ctx context.Context, appName, previewNa
 	for k, v := range svc.Env {
 		check(k, v)
 	}
-	for _, k := range store.SecretEnvNames(svc.SecretEnv) {
-		check(k, "")
+	// A connection URL can hide under any name, so a value not set for this copy is read, in memory only.
+	checkStored := func(key string, read func() (string, error)) {
+		if _, ok := explicit[key]; ok || key == attached {
+			return
+		}
+		if spec.IsDatabaseEnvKey(key) {
+			unknown = append(unknown, key)
+			return
+		}
+		value, err := read()
+		if err != nil {
+			unreadable = append(unreadable, key)
+			return
+		}
+		check(key, value)
 	}
-	for k := range svc.VaultEnv {
-		check(k, "")
+	for _, ref := range svc.SecretEnv {
+		checkStored(ref.Name, func() (string, error) { return rt.previewSecretValue(ctx, svc.Name, ref) })
+	}
+	for k, ref := range svc.VaultEnv {
+		checkStored(k, func() (string, error) { return rt.previewVaultValue(ctx, svc.EnvironmentID, ref) })
 	}
 	for k := range svc.DatabaseEnv {
 		if k != attached {
 			unknown = append(unknown, k)
 		}
 	}
-	if len(unknown) == 0 {
-		return nil
+	// Key names only: a value or a reader's error could carry a credential.
+	if len(unknown) > 0 {
+		slices.Sort(unknown)
+		return fmt.Errorf("%s may point at production; set a preview override for it", strings.Join(slices.Compact(unknown), ", "))
 	}
-	slices.Sort(unknown)
-	return fmt.Errorf("migration skipped: %s may point at production; set a preview override for it", strings.Join(slices.Compact(unknown), ", "))
+	if len(unreadable) > 0 {
+		slices.Sort(unreadable)
+		return fmt.Errorf("%s could not be read, so it may point at production; set a preview override for it", strings.Join(slices.Compact(unreadable), ", "))
+	}
+	return nil
+}
+
+// previewSecretValue reads a secret the way the container gets it: an optional one with no value stays unset.
+func (rt *Router) previewSecretValue(ctx context.Context, previewName string, ref store.SecretEnvRef) (string, error) {
+	if rt.secrets == nil || spec.IsReservedName(previewName) {
+		return "", errors.New("secrets are not available")
+	}
+	exists, err := rt.secrets.Exists(ctx, previewName, ref.Name)
+	if err != nil {
+		return "", err
+	}
+	if !exists {
+		if ref.Required {
+			return "", errors.New("required secret has no value")
+		}
+		return "", nil
+	}
+	return rt.secrets.Resolve(ctx, previewName, ref.Name)
+}
+
+// previewVaultValue reads a Vault or connection reference behind the same gates as container creation.
+func (rt *Router) previewVaultValue(ctx context.Context, envID string, ref store.VaultEnvRef) (string, error) {
+	sc, ok := rt.secretConns.(*secretconn.Service)
+	if !ok || sc == nil || sc.Sources == nil {
+		return "", errors.New("no secret connections")
+	}
+	conn := ref.Conn
+	if conn == "" {
+		if ref.Unvetted && !rt.legacyVaultPathAllowed(ctx, ref.Path) {
+			return "", errors.New("vault path is not allowed")
+		}
+		conn = secretconn.LegacyVaultName
+	} else {
+		if err := sc.CheckResolve(ctx, conn, envID, ref.Path); err != nil {
+			return "", err
+		}
+		if ref.Unvetted {
+			if err := sc.CheckUnvettedRef(ctx, conn, envID, ref.Path); err != nil {
+				return "", err
+			}
+		}
+	}
+	v, err := sc.Sources.Resolve(ctx, secretsource.Ref{Conn: conn, Path: ref.Path, Key: ref.Key, Version: ref.Version})
+	if err != nil {
+		return "", err
+	}
+	return string(v.Reveal()), nil
+}
+
+func (rt *Router) legacyVaultPathAllowed(ctx context.Context, path string) bool {
+	var prefixes []string
+	if rt.runtimeSettings != nil {
+		prefixes = rt.runtimeSettings.List(ctx, runtimesettings.KeyVaultLegacyAllowedPrefixes)
+	}
+	return vault.LegacyPathAllowed(path, prefixes)
 }
 
 // explicitPreviewEnv is every variable an operator set for this copy on purpose, resolved the way the deploy does.

@@ -16,7 +16,7 @@ import (
 // or gs.RepoURL isn't hosted on the connected instance (mirrors
 // previewGitHubTarget).
 func (rt *Router) previewGiteaTarget(ctx context.Context, appName string, gs store.GitSource) (instanceURL, accessToken, fullName string, ok bool) {
-	if !gs.PostPRComments || rt.gitConnSecrets == nil {
+	if !gs.PostPRComments || rt.gitConnSecrets == nil || !connectionForgeAllowed(ctx, &gs) {
 		return "", "", "", false
 	}
 	conn, accessToken, err := rt.gitTokenForRepo(ctx, gitProviderGitea, gs.RepoURL, gs.ConnectionID)

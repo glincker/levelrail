@@ -36,6 +36,8 @@ type registryTransfer struct {
 	// ttl holds the live bearer TTL reader; settings lets the reconciler read build.transfer_mode itself.
 	ttl      atomic.Value
 	settings atomic.Pointer[runtimesettings.Service]
+	// live is the config builds read, kept so image delivery can fetch a part later.
+	live atomic.Pointer[func(ctx context.Context) build.TransferConfig]
 }
 
 var (
@@ -147,7 +149,7 @@ func (t *registryTransfer) config(db *store.DB, settings *runtimesettings.Servic
 			return settings.Duration(context.Background(), runtimesettings.KeyBuildTransferBearerTTL)
 		})
 	}
-	return func(ctx context.Context) build.TransferConfig {
+	read := func(ctx context.Context) build.TransferConfig {
 		mode, err := build.ParseTransferMode(settings.String(ctx, runtimesettings.KeyBuildTransferMode))
 		if err != nil || mode != build.TransferRegistry || t == nil {
 			return build.TransferConfig{Mode: build.TransferTar}
@@ -171,52 +173,73 @@ func (t *registryTransfer) config(db *store.DB, settings *runtimesettings.Servic
 			TokenTTL: settings.Duration(ctx, runtimesettings.KeyBuildTransferPushTTL),
 			Issuer:   t.issuer,
 			Verifier: &build.RegistryClient{Insecure: insecure, Bearer: t.tokens.MintPull},
-			Pull:     t.pull(cli),
+			Pull: func(ctx context.Context, ref, digest, tag string) error {
+				return t.pull(ctx, cli, ref, digest, tag, "")
+			},
+			PullPlatform: func(ctx context.Context, ref, digest, tag, platform string) error {
+				return t.pull(ctx, cli, ref, digest, tag, platform)
+			},
+			Exchange: func(pushToken, path string) (string, error) {
+				tok, _, err := t.tokens.Exchange(pushToken, []string{"repository:" + path + ":push,pull"})
+				return tok, err
+			},
 		}
 	}
+	if t != nil {
+		t.live.Store(&read)
+	}
+	return read
 }
 
-// pull fetches repo@digest and tags it locally; the registry tag is never consumed.
-func (t *registryTransfer) pull(cli *dockerclient.Client) func(ctx context.Context, ref, digest, tag string) error {
-	return func(ctx context.Context, ref, digest, tag string) error {
-		repo, _, err := build.SplitRef(ref)
-		if err != nil {
-			return err
+// sharedTransferConfig is the live transfer config, the zero value when registry transfer was never set up.
+func sharedTransferConfig(ctx context.Context) build.TransferConfig {
+	if t := sharedRegistryTransfer(); t != nil {
+		if read := t.live.Load(); read != nil {
+			return (*read)(ctx)
 		}
-		_, name, _ := strings.Cut(repo, "/")
-		tok, err := t.tokens.MintPull(name)
-		if err != nil {
-			return err
-		}
-		auth, err := registry.EncodeAuthConfig(registry.AuthConfig{RegistryToken: tok})
-		if err != nil {
-			return errors.New("registry transfer: encode pull auth")
-		}
-		byDigest := repo + "@" + digest
-		rc, err := cli.ImagePull(ctx, byDigest, image.PullOptions{RegistryAuth: auth})
-		if err != nil {
-			return fmt.Errorf("registry transfer: pull by digest: %w", err)
-		}
-		_, copyErr := io.Copy(io.Discard, rc)
-		_ = rc.Close()
-		if copyErr != nil {
-			return fmt.Errorf("registry transfer: pull stream: %w", copyErr)
-		}
-		insp, err := cli.ImageInspect(ctx, byDigest)
-		if err != nil {
-			return fmt.Errorf("registry transfer: inspect pulled image: %w", err)
-		}
-		found := false
-		for _, rd := range insp.RepoDigests {
-			if rd == byDigest {
-				found = true
-			}
-		}
-		if !found {
-			return errors.New("registry transfer: pulled image does not carry the expected digest")
-		}
-		return cli.ImageTag(ctx, byDigest, tag)
 	}
+	return build.TransferConfig{}
+}
+
+// pull fetches repo@digest and tags it locally; the registry tag is never consumed. An empty platform keeps the daemon's own.
+func (t *registryTransfer) pull(ctx context.Context, cli *dockerclient.Client, ref, digest, tag, platform string) error {
+	repo, _, err := build.SplitRef(ref)
+	if err != nil {
+		return err
+	}
+	_, name, _ := strings.Cut(repo, "/")
+	tok, err := t.tokens.MintPull(name)
+	if err != nil {
+		return err
+	}
+	auth, err := registry.EncodeAuthConfig(registry.AuthConfig{RegistryToken: tok})
+	if err != nil {
+		return errors.New("registry transfer: encode pull auth")
+	}
+	byDigest := repo + "@" + digest
+	rc, err := cli.ImagePull(ctx, byDigest, image.PullOptions{RegistryAuth: auth, Platform: platform})
+	if err != nil {
+		return fmt.Errorf("registry transfer: pull by digest: %w", err)
+	}
+	_, copyErr := io.Copy(io.Discard, rc)
+	_ = rc.Close()
+	if copyErr != nil {
+		return fmt.Errorf("registry transfer: pull stream: %w", copyErr)
+	}
+	insp, err := cli.ImageInspect(ctx, byDigest)
+	if err != nil {
+		return fmt.Errorf("registry transfer: inspect pulled image: %w", err)
+	}
+	found := false
+	for _, rd := range insp.RepoDigests {
+		if rd == byDigest {
+			found = true
+		}
+	}
+	if !found {
+		return errors.New("registry transfer: pulled image does not carry the expected digest")
+	}
+	return cli.ImageTag(ctx, byDigest, tag)
 }
 
 func decodeECPEM(b []byte) ([]byte, error) {

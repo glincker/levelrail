@@ -48,6 +48,9 @@ func testFailuresQuotable(run store.PipelineRun, r store.PipelineTestReport, lim
 func (rt *Router) testReportSummary(ctx context.Context, run store.PipelineRun, r store.PipelineTestReport, private func() bool) string {
 	var b strings.Builder
 	b.WriteString("Tests: " + testReportCounts(r) + "\n")
+	if len(r.Muted) > 0 {
+		fmt.Fprintf(&b, "Passed with %d muted test failure(s)\n", len(r.Muted))
+	}
 	limit := rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPipelineReportCheckFailures)
 	if !testFailuresQuotable(run, r, limit, private) {
 		return b.String()

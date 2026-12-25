@@ -66,7 +66,7 @@ func (db *DB) recoverOne(ctx context.Context, a DeployAttempt, now time.Time) (s
 	// build that never queued instead of running twice.
 	if a.HeldRequest != "" && kind != "build" {
 		// A released held deploy goes back to held so the releaser replays it.
-		moved, err := db.TransitionDeployAttempt(ctx, a.ID, DeployAttemptStatusRunning, DeployAttemptStatusHeld, DeployReasonFrozen+": release interrupted by restart")
+		moved, err := db.TransitionDeployAttempt(ctx, a.ID, DeployAttemptStatusRunning, DeployAttemptStatusHeld, DeployReasonFrozen+": "+DeployReasonReleaseInterrupted)
 		return RecoveredRequeued, moved, err
 	}
 	// Desired state naming this attempt's image means it cut over before the

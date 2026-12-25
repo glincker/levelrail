@@ -19,6 +19,7 @@ levelrail-cli apps promote web-staging --to env_production --target web-prod
 - A promotion into a protected environment needs `--confirm` and becomes a pending approval that a different person approves. See [Environments](/environments).
 - A source that is unhealthy or whose last deploy failed is refused unless you pass `--force`.
 - In the dashboard, use Promote on the source app's Deploys tab.
+- `--at "in 8h"` promotes the release you see now at a later time. See [Schedule a promotion](/scheduled-deploys#schedule-a-promotion).
 
 ## See what a deploy changed
 

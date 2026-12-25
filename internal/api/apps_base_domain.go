@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/lanname"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -83,13 +84,17 @@ func appBaseHost(app, base string) string {
 	return label + "." + base
 }
 
-// attachAppsBaseDomain sets req.Domains to <app>.<base> for a new app that
-// came without any domain, and returns that host (or "").
+// attachAppsBaseDomain sets req.Domains to <app>.<base>, or <app>.local when local
+// names are on for new apps, for an app that came without a domain. It returns that host (or "").
 func (rt *Router) attachAppsBaseDomain(ctx context.Context, req *appResource) string {
 	if len(req.Domains) > 0 {
 		return ""
 	}
-	host := appBaseHost(req.Name, rt.appsBaseDomain(ctx))
+	base := rt.appsBaseDomain(ctx)
+	if base == "" && rt.lanNamesForNewApps(ctx) {
+		base = lanname.Zone
+	}
+	host := appBaseHost(req.Name, base)
 	if host == "" {
 		return ""
 	}
@@ -104,6 +109,9 @@ func (rt *Router) attachAppsBaseDomain(ctx context.Context, req *appResource) st
 // domain is root-configured, so the app creator does not need root; a
 // wildcard record, when the policy asks for one, already covers the host.
 func (rt *Router) dnsForAutoDomain(ctx context.Context, r *http.Request, app, host string) *domainDNSResult {
+	if lanname.Supported(host) {
+		return &domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "this server answers for the name on the local network, no DNS record is needed"}
+	}
 	if rt.lanDNSOnly(ctx, host) {
 		return &domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "the connected local DNS server gets this name at its next sync"}
 	}

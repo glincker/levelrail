@@ -761,7 +761,7 @@ func (r *MajorUpgradeRunner) waitContainerGone(ctx context.Context, name string)
 		if err != nil {
 			return fmt.Errorf("inspect %q: %w", name, err)
 		}
-		if state == nil || !state.Running {
+		if state == nil { // A container that only stopped can still be restarted by Docker.
 			return nil
 		}
 		if !time.Now().Before(deadline) {

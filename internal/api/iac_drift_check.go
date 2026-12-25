@@ -131,6 +131,10 @@ func (rt *Router) checkIaCTarget(ctx context.Context, ts iacTargetStore, doer ia
 	if !ok {
 		return
 	}
+	// The check reads through the GitHub App, which serves instance level sources only.
+	if !rt.storedGitSourceAppAuth(ctx, t.App) {
+		return
+	}
 	repo := gitwriteback.Repo{Owner: owner, Name: name}
 	prov, tok, err := rt.connectWriteback(ctx, owner, name, false)
 	if err != nil {
@@ -181,7 +185,7 @@ func (rt *Router) postIaCDriftStatus(ctx context.Context, t store.IaCExportTarge
 	if !gitStatusEnabled() || rt.gitSources == nil {
 		return
 	}
-	f, err := rt.resolveForge(ctx, &store.GitSource{RepoURL: "https://github.com/" + t.Repo})
+	f, err := rt.resolveForge(ctx, &store.GitSource{RepoURL: "https://github.com/" + t.Repo, AppAuth: true})
 	if err != nil {
 		return
 	}

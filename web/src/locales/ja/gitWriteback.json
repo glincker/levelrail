@@ -56,7 +56,11 @@
     "docs": "ガイドを読む",
     "deployKey": "書き込み権限を持つデプロイキーでも、App の代わりに利用できます。",
     "connectionTitle": "接続中のアカウントには書き込み権限がありません",
-    "connections": "Git 接続を開く"
+    "connections": "Git 接続を開く",
+    "scopes": {
+      "bitbucket": "トークンには、リポジトリとプルリクエストへの書き込み権限が必要です。",
+      "azureDevops": "トークンには Code (read and write) スコープが必要です。"
+    }
   },
   "refused": {
     "title": "コミットが拒否されました",

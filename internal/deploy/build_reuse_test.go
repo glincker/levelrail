@@ -37,3 +37,13 @@ func TestPipeline_Deploy_Dockerfile_ReusesUnchangedBuild(t *testing.T) {
 		t.Fatalf("builds = %d, want 3: no-cache always rebuilds", builder.calls)
 	}
 }
+
+func TestWithPlatforms_ChangesTheHashOnlyWhenSet(t *testing.T) {
+	plain := buildSettingsHash("dockerfile", "target")
+	if got := buildSettingsHash(withPlatforms(nil, "dockerfile", "target")...); got != plain {
+		t.Error("a build without platforms must keep its settings hash")
+	}
+	if got := buildSettingsHash(withPlatforms(build.MultiPlatforms(), "dockerfile", "target")...); got == plain {
+		t.Error("platforms must change the settings hash")
+	}
+}

@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 490 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 492 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -757,6 +757,8 @@ description: The 490 runtime settings in the Observability area, with defaults, 
 | `telemetry.log_search_all_max_apps` | `200` | Apps one cross-app log search may scan, from 1 to 5000; the rest are reported as skipped. | int; value must be between 1 and 5000; seed `APP_LOG_SEARCH_ALL_MAX_APPS` |
 | `telemetry.log_search_all_max_rows` | `500` | Newest matching lines one cross-app log search returns, from 1 to 5000; larger requests are clamped. | int; value must be between 1 and 5000; seed `APP_LOG_SEARCH_ALL_MAX_ROWS` |
 | `telemetry.log_search_all_max_window` | `168h` | Longest time range one cross-app log search may cover, from 1m to 2160h. | duration; value must be a duration between 1m0s and 2160h0m0s; seed `APP_LOG_SEARCH_ALL_MAX_WINDOW` |
+| `telemetry.log_search_export_max_bytes` | `10485760` | Largest cross-app log export file in bytes, from 1024 to 104857600; older lines are left out past it. | int; value must be between 1024 and 104857600; seed `APP_LOG_SEARCH_EXPORT_MAX_BYTES` |
+| `telemetry.log_search_export_max_rows` | `10000` | Newest matching lines one cross-app log export holds, from 1 to 200000; the file is marked truncated past it. | int; value must be between 1 and 200000; seed `APP_LOG_SEARCH_EXPORT_MAX_ROWS` |
 | `telemetry.logs_retention` | `360h` | How long stored app logs, traces and error events are kept before the hourly sweep deletes them, from 1h to 8760h; the next sweep uses a changed value. | duration; value must be a duration between 1h0m0s and 8760h0m0s; seed `APP_LOGS_RETENTION` |
 | `telemetry.metrics_retention` | `360h` | How long raw container metric samples are kept before the prune job deletes them, from 1h to 8760h; older data stays available in the coarser rollup tiers. It must exceed the raw query range plus one minute and stay shorter than the 1 minute tier retention. | duration; value must be a duration between 1h0m0s and 8760h0m0s; seed `APP_METRICS_RETENTION` |
 | `telemetry.retention_batch_pause` | `50ms` | How long a retention sweep waits between delete batches so readers get the database, from 0s to 10s. | duration; value must be a duration between 0s and 10s; seed `APP_RETENTION_BATCH_PAUSE` |

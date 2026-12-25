@@ -45,6 +45,8 @@ type composeDeployOpts struct {
 	profiles   []string
 	source     string
 	templateID string
+	// repoPath is the repository file a git deploy read.
+	repoPath string
 	// createOnly refuses a name that already has services, so a paste never replaces a stack.
 	createOnly bool
 	// projectID scopes the policy gate for services a first deploy adds.
@@ -145,7 +147,7 @@ func (rt *Router) recordComposeRevision(r *http.Request, appID string, body []by
 	}
 	n, err := revs.AddComposeRevision(r.Context(), store.ComposeRevision{
 		AppID: appID, Compose: string(body), Profiles: opts.profiles, Source: opts.source,
-		TemplateID: opts.templateID, CreatedBy: actor,
+		TemplateID: opts.templateID, CreatedBy: actor, RepoPath: opts.repoPath,
 	})
 	if err != nil {
 		rt.logger.Error("api: compose: record revision failed", slog.String("error", err.Error()), slog.String("app", appID))

@@ -27,7 +27,7 @@ type gitSourcePlanMember struct {
 }
 
 // planConnectionToken resolves a picked provider connection's token, only for
-// a repo on that connection's own host so a pasted URL cannot carry it elsewhere.
+// a repo under that connection's own address so a pasted URL cannot carry it elsewhere.
 func (rt *Router) planConnectionToken(ctx context.Context, repoURL, connectionID string) string {
 	if rt.gitConns == nil {
 		return ""
@@ -39,7 +39,7 @@ func (rt *Router) planConnectionToken(ctx context.Context, repoURL, connectionID
 		}
 		return ""
 	}
-	if !repoOnConnectionInstance(repoURL, conn.InstanceURL) {
+	if !repoUnderInstance(repoURL, conn.InstanceURL) {
 		return ""
 	}
 	_, token, err := rt.gitTokenForRepo(ctx, conn.Provider, repoURL, conn.ID)

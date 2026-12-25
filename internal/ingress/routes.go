@@ -290,6 +290,9 @@ type StaticRoute struct {
 	// BasicAuth, if non-nil, puts the same basic auth handler a ProxyRoute
 	// gets ahead of the file server, so a gated static site is not public.
 	BasicAuth *BasicAuthAccount
+	// AuthGate, if non-nil, sends every request to an auth service first. Such a site serves its files
+	// only: Proxies and forms are left out, and no shared cache may keep a response.
+	AuthGate *AuthGate
 	// FormsDial and FormsApp, when both set, send /_forms/<name> on these
 	// hosts to the control plane's form endpoint for that app, same-origin.
 	FormsDial    string
@@ -667,13 +670,19 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		if opts.RequestStats {
 			staticHandle = append([]any{opts.requestStatsHandler(r.Hosts[0])}, staticHandle...)
 		}
-		if r.BasicAuth != nil {
-			staticHandle = append([]any{NewBasicAuthHandler(r.BasicAuth.Username, r.BasicAuth.Password)}, staticHandle...)
+		access, err := accessHandlers(r.BasicAuth, r.AuthGate, nil)
+		if err != nil {
+			return nil, fmt.Errorf("ingress: build routes config: static route %d: %w", i, err)
 		}
-		routes = append(routes, r.proxyRoutes()...)
-		if fr, ok := r.formsRoute(); ok {
-			routes = append(routes, fr)
+		if r.AuthGate != nil {
+			staticHandle = append([]any{newPrivateResponseHandler()}, staticHandle...)
+		} else {
+			routes = append(routes, r.proxyRoutes()...)
+			if fr, ok := r.formsRoute(); ok {
+				routes = append(routes, fr)
+			}
 		}
+		staticHandle = append(access, staticHandle...)
 		routes = append(routes, Route{
 			Match:  []Matcher{{Host: r.Hosts}},
 			Handle: staticHandle,
@@ -737,6 +746,9 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 	allHosts = append(allHosts, stableHosts...)
 
 	routes = exactHostsFirst(routes)
+	if guard, ok := lanOnlyRoute(allHosts); ok {
+		routes = append([]Route{guard}, routes...)
+	}
 	if opts.Firewall {
 		routes = append([]Route{{Handle: []any{NewFirewallHandler()}}}, routes...)
 	}

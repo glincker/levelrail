@@ -19,8 +19,8 @@ func TestBeginForgeDeploymentIsOffWithoutItsPrerequisites(t *testing.T) {
 		sha  string
 		off  bool
 	}{
-		{"status reporting disabled on the source", store.GitSource{RepoURL: "https://github.com/acme/web", ReportStatus: false}, "sha1", true},
-		{"no commit to report", store.GitSource{RepoURL: "https://github.com/acme/web", ReportStatus: true}, "", true},
+		{"status reporting disabled on the source", store.GitSource{RepoURL: "https://github.com/acme/web", ReportStatus: false, AppAuth: true}, "sha1", true},
+		{"no commit to report", store.GitSource{RepoURL: "https://github.com/acme/web", ReportStatus: true, AppAuth: true}, "", true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

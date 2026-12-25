@@ -25,6 +25,8 @@ const (
 	PhaseRevertImage    = "revert_image"
 	PhaseRevertSnapshot = "revert_snapshot"
 	PhaseRevertBackup   = "revert_backup"
+	// PhaseCleanup runs once a version is proven healthy: only the snapshot is left to remove.
+	PhaseCleanup = "cleanup"
 )
 
 // Revert paths recorded on a run so the history says how it was undone.
@@ -49,15 +51,17 @@ type Store interface {
 }
 
 // Runtime is every side effect a run has on the outside world. Each call
-// is safe to repeat after a restart.
+// is safe to repeat after a restart. A call cut off by a lost server returns ErrServerLost.
 type Runtime interface {
+	// Reachable returns nil when the server that runs the database answers.
+	Reachable(ctx context.Context, name string) error
 	// Busy returns a non-empty reason when another job owns the database.
 	Busy(ctx context.Context, name string) (string, error)
 	RunBackup(ctx context.Context, backupID string, db store.DesiredDatabase) error
 	BackupStatus(ctx context.Context, backupID string) (string, error)
 	RunVerify(ctx context.Context, verificationID, backupID, engine string) error
 	VerifyStatus(ctx context.Context, backupID, verificationID string) (string, error)
-	CheckImage(ctx context.Context, engine, version string) error
+	CheckImage(ctx context.Context, name, engine, version string) error
 	ImageDigest(ctx context.Context, name string) (string, error)
 	// SnapshotData stops the database and copies its data volume into volume; it stays stopped.
 	SnapshotData(ctx context.Context, name, volume string) error
@@ -71,7 +75,8 @@ type Runtime interface {
 	// ResetData empties the data volume and starts version on it fresh.
 	ResetData(ctx context.Context, name, version string) error
 	RestoreBackup(ctx context.Context, restoreID, backupID string, db store.DesiredDatabase) error
-	RemoveVolume(ctx context.Context, volume string) error
+	// RemoveVolume deletes a snapshot volume on the server that runs the database.
+	RemoveVolume(ctx context.Context, name, volume string) error
 }
 
 // Notifier sends a plain text message to notification channels.
@@ -90,10 +95,16 @@ type Runner struct {
 	// HealthTimeout bounds each wait for the database to come up healthy.
 	HealthTimeout time.Duration
 	Poll          time.Duration
+	// ServerWait bounds an outage before the database was changed, ServerGiveUp one after.
+	ServerWait   time.Duration
+	ServerGiveUp time.Duration
+	// Started is when this process started. Servers get ServerWait from then to connect again.
+	Started time.Time
 }
 
 // Drive advances run id until it reaches a final state or ctx ends.
 func (r *Runner) Drive(ctx context.Context, id string) error {
+	var lost outage
 	for first := true; ; first = false {
 		run, err := r.Store.GetDBUpgradeRun(ctx, id)
 		if err != nil {
@@ -102,8 +113,12 @@ func (r *Runner) Drive(ctx context.Context, id string) error {
 		if store.DBUpgradeTerminal(run.State) {
 			return nil
 		}
-		if reason := r.databaseChanged(ctx, run); reason != "" {
-			r.dropSnapshot(context.WithoutCancel(ctx), &run)
+		reason, moved := r.databaseChanged(ctx, run)
+		if moved {
+			return r.stopMoved(ctx, &run, reason)
+		}
+		if reason != "" {
+			_ = r.dropSnapshot(context.WithoutCancel(ctx), &run)
 			return r.finish(ctx, &run, store.DBUpgradeStateFailed, reason)
 		}
 		// A resumed health wait gets a full timeout: the reconciler may not
@@ -113,7 +128,11 @@ func (r *Runner) Drive(ctx context.Context, id string) error {
 				return err
 			}
 		}
-		if err := r.step(ctx, &run); err != nil {
+		err = r.step(ctx, &run)
+		if errors.Is(err, ErrServerLost) && ctx.Err() == nil {
+			err = r.waitForServer(ctx, &run, &lost, err)
+		}
+		if err != nil {
 			return err
 		}
 		if err := ctx.Err(); err != nil {
@@ -122,22 +141,37 @@ func (r *Runner) Drive(ctx context.Context, id string) error {
 	}
 }
 
-// databaseChanged explains why a run must stop: its database is gone, or the
-// name now belongs to a database created after the run started.
-func (r *Runner) databaseChanged(ctx context.Context, run store.DBUpgradeRun) string {
+// databaseChanged explains why a run must stop: its database is gone, the name now belongs to a
+// database created after the run started, or (moved) the database is on another server.
+func (r *Runner) databaseChanged(ctx context.Context, run store.DBUpgradeRun) (reason string, moved bool) {
 	db, err := r.Store.GetDesiredDatabase(ctx, run.DatabaseName)
 	if errors.Is(err, store.ErrDatabaseNotFound) {
-		return "the database was deleted after this run started"
+		return "the database was deleted after this run started", false
 	}
 	if err != nil || db == nil {
-		return ""
+		return "", false
 	}
 	created, err1 := time.Parse(time.RFC3339, db.CreatedAt)
 	started, err2 := time.Parse(time.RFC3339, run.CreatedAt)
 	if err1 == nil && err2 == nil && started.Before(created) {
-		return "the database was deleted and created again after this run started"
+		return "the database was deleted and created again after this run started", false
 	}
-	return ""
+	if db.NodeID != run.NodeID {
+		return "the database was moved to another server after this run started", true
+	}
+	return "", false
+}
+
+// stopMoved ends a run whose database is on another server now. It touches nothing: the snapshot
+// stayed on the old server, and the volume on the new one is not the one this run knows.
+func (r *Runner) stopMoved(ctx context.Context, run *store.DBUpgradeRun, moved string) error {
+	if untouched(run) {
+		return r.finish(ctx, run, store.DBUpgradeStateFailed, moved+"; nothing was changed")
+	}
+	if run.Phase == PhaseCleanup {
+		return r.finish(ctx, run, provenState(run), joinReason(run.Reason, moved+"; the snapshot volume "+run.SnapshotVolume+" is kept on the old one"))
+	}
+	return r.finish(ctx, run, store.DBUpgradeStateFailed, joinReason(run.Reason, moved+"; the upgrade was stopped and the database may be stopped too. The pre-upgrade data is kept on the old server in "+keptData(run)))
 }
 
 func (r *Runner) step(ctx context.Context, run *store.DBUpgradeRun) error {
@@ -185,6 +219,8 @@ func (r *Runner) stepBackup(ctx context.Context, run *store.DBUpgradeRun) error 
 		switch st {
 		case store.BackupStatusSucceeded:
 			return r.enter(ctx, run, store.DBUpgradeStateBackingUp, PhaseVerifyBackup)
+		case store.BackupStatusCanceled:
+			return r.finish(ctx, run, store.DBUpgradeStateFailed, "the pre-upgrade backup "+run.BackupID+" was canceled; nothing was changed")
 		case store.BackupStatusFailed:
 			return r.finish(ctx, run, store.DBUpgradeStateFailed, "the pre-upgrade backup "+run.BackupID+" failed; nothing was changed")
 		}
@@ -194,7 +230,9 @@ func (r *Runner) stepBackup(ctx context.Context, run *store.DBUpgradeRun) error 
 	if err := r.save(ctx, run); err != nil {
 		return err
 	}
-	if err := r.Runtime.RunBackup(ctx, run.BackupID, *db); err != nil {
+	if err := r.Runtime.RunBackup(ctx, run.BackupID, *db); errors.Is(err, ErrServerLost) {
+		return err
+	} else if err != nil {
 		return r.finish(ctx, run, store.DBUpgradeStateFailed, "the pre-upgrade backup failed, nothing was changed: "+err.Error())
 	}
 	return nil
@@ -236,10 +274,15 @@ func (r *Runner) stepUpgrade(ctx context.Context, run *store.DBUpgradeRun) error
 		if err := database.CheckInPlaceVersionChange(run.Engine, run.FromVersion, run.ToVersion); err != nil {
 			return r.finish(ctx, run, store.DBUpgradeStateFailed, err.Error())
 		}
-		if err := r.Runtime.CheckImage(ctx, run.Engine, run.ToVersion); err != nil {
+		if err := r.Runtime.CheckImage(ctx, run.DatabaseName, run.Engine, run.ToVersion); errors.Is(err, ErrServerLost) {
+			return err
+		} else if err != nil {
 			return r.finish(ctx, run, store.DBUpgradeStateFailed, "the target image is not available, nothing was changed: "+err.Error())
 		}
 		digest, err := r.Runtime.ImageDigest(ctx, run.DatabaseName)
+		if errors.Is(err, ErrServerLost) {
+			return err
+		}
 		if err != nil {
 			r.log().Warn("dbupgrade: could not record the pre-upgrade image", slog.String("run", run.ID), slog.String("error", err.Error()))
 		}
@@ -254,7 +297,9 @@ func (r *Runner) stepUpgrade(ctx context.Context, run *store.DBUpgradeRun) error
 		if err := r.save(ctx, run); err != nil {
 			return err
 		}
-		if err := r.Runtime.SnapshotData(ctx, run.DatabaseName, run.SnapshotVolume); err != nil {
+		if err := r.Runtime.SnapshotData(ctx, run.DatabaseName, run.SnapshotVolume); errors.Is(err, ErrServerLost) {
+			return err
+		} else if err != nil {
 			return r.abortBeforeBump(ctx, run, "snapshot of the data volume failed: "+err.Error())
 		}
 		return r.enter(ctx, run, store.DBUpgradeStateUpgrading, PhaseBump)
@@ -273,7 +318,7 @@ func (r *Runner) abortBeforeBump(ctx context.Context, run *store.DBUpgradeRun, r
 	if err := r.Runtime.Resume(bg, run.DatabaseName); err != nil {
 		reason += "; restarting the database also failed: " + err.Error()
 	}
-	r.dropSnapshot(bg, run)
+	_ = r.dropSnapshot(bg, run)
 	return r.finish(ctx, run, store.DBUpgradeStateFailed, reason+"; the version was not changed")
 }
 
@@ -281,16 +326,53 @@ func (r *Runner) stepVerify(ctx context.Context, run *store.DBUpgradeRun) error 
 	switch run.Phase {
 	case PhaseRevertImage, PhaseRevertSnapshot, PhaseRevertBackup:
 		return r.stepRevert(ctx, run)
+	case PhaseCleanup:
+		return r.stepCleanup(ctx, run)
 	}
 	ok, why, err := r.waitHealthy(ctx, run, run.ToVersion, run.VerifyAfter)
 	if err != nil {
 		return err
 	}
 	if ok {
-		r.dropSnapshot(context.WithoutCancel(ctx), run)
-		return r.finish(ctx, run, store.DBUpgradeStateSucceeded, "")
+		return r.settle(ctx, run)
 	}
 	return r.beginRevert(ctx, run, why)
+}
+
+// settle ends a run whose version is proven healthy. Removing the snapshot is its own
+// step: a server lost there must never send a proven database back into a revert.
+func (r *Runner) settle(ctx context.Context, run *store.DBUpgradeRun) error {
+	if run.SnapshotVolume == "" {
+		return r.finish(ctx, run, provenState(run), "")
+	}
+	return r.enter(ctx, run, store.DBUpgradeStateVerifying, PhaseCleanup)
+}
+
+func (r *Runner) stepCleanup(ctx context.Context, run *store.DBUpgradeRun) error {
+	if !run.VerifyAfter && run.RevertPath == "" {
+		// Only the image was checked so far. That is not proof enough to delete the way back.
+		ok, why, err := r.waitHealthy(ctx, run, run.ToVersion, true)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return r.finish(ctx, run, provenState(run), "verify_after is off and the check before removing the snapshot did not pass: "+why+"; "+keptSnapshot(run))
+		}
+	}
+	if err := r.dropSnapshot(ctx, run); errors.Is(err, ErrServerLost) {
+		return err
+	} else if err != nil {
+		return r.finish(ctx, run, provenState(run), joinReason(run.Reason, keptSnapshot(run)+", removing it failed: "+err.Error()))
+	}
+	return r.finish(ctx, run, provenState(run), "")
+}
+
+// provenState is the final state of a healthy run: RevertPath is set only by a revert.
+func provenState(run *store.DBUpgradeRun) string {
+	if run.RevertPath != "" {
+		return store.DBUpgradeStateReverted
+	}
+	return store.DBUpgradeStateSucceeded
 }
 
 // waitHealthy polls Health until it passes or HealthTimeout from the phase
@@ -309,6 +391,9 @@ func (r *Runner) waitHealthy(ctx context.Context, run *store.DBUpgradeRun, versi
 		}
 		ready, server, herr := r.Runtime.Health(ctx, *db, version, deep)
 		switch {
+		case errors.Is(herr, ErrServerLost):
+			// A lost server is not an unhealthy database, so it must not start a revert.
+			return false, "", herr
 		case herr != nil:
 			last = herr.Error()
 		case ready && deep && server != "" && !serverMatches(server, version):
@@ -365,6 +450,7 @@ func (r *Runner) finish(ctx context.Context, run *store.DBUpgradeRun, state, rea
 		run.Timings = map[string]string{}
 	}
 	run.Timings[state] = now
+	delete(run.Timings, TimingWaitingServer)
 	if err := r.save(context.WithoutCancel(ctx), run); err != nil {
 		return err
 	}
@@ -382,7 +468,11 @@ func (r *Runner) finish(ctx context.Context, run *store.DBUpgradeRun, state, rea
 func finishText(run *store.DBUpgradeRun) string {
 	switch run.State {
 	case store.DBUpgradeStateSucceeded:
-		return fmt.Sprintf("Database %s upgraded from %s to %s and passed its health checks. Pre-upgrade backup: %s.", run.DatabaseName, run.FromVersion, run.ToVersion, run.BackupID)
+		result := " and passed its health checks"
+		if run.Reason != "" {
+			result = " (note: " + run.Reason + ")"
+		}
+		return fmt.Sprintf("Database %s upgraded from %s to %s%s. Pre-upgrade backup: %s.", run.DatabaseName, run.FromVersion, run.ToVersion, result, run.BackupID)
 	case store.DBUpgradeStateReverted:
 		return fmt.Sprintf("Database %s upgrade to %s failed and was reverted to %s (path: %s). Reason: %s", run.DatabaseName, run.ToVersion, run.FromVersion, run.RevertPath, run.Reason)
 	default:
@@ -406,13 +496,15 @@ func (r *Runner) save(ctx context.Context, run *store.DBUpgradeRun) error {
 	return nil
 }
 
-func (r *Runner) dropSnapshot(ctx context.Context, run *store.DBUpgradeRun) {
+func (r *Runner) dropSnapshot(ctx context.Context, run *store.DBUpgradeRun) error {
 	if run.SnapshotVolume == "" {
-		return
+		return nil
 	}
-	if err := r.Runtime.RemoveVolume(ctx, run.SnapshotVolume); err != nil {
+	err := r.Runtime.RemoveVolume(ctx, run.DatabaseName, run.SnapshotVolume)
+	if err != nil {
 		r.log().Warn("dbupgrade: snapshot volume left behind", slog.String("volume", run.SnapshotVolume), slog.String("error", err.Error()))
 	}
+	return err
 }
 
 func (r *Runner) now() time.Time {

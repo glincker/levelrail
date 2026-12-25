@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { toast } from '@/components/ui/toast'
 import { BuildPatchesEditor } from './BuildPatchesEditor'
+import { PlatformsField } from './PlatformsField'
 import { TargetStageField } from './TargetStageField'
 import { useBuildSettings, useSaveBuildSettings } from './queries'
 import {
@@ -151,6 +152,12 @@ function BuildSettingsForm({
           />
           {t('buildSettings.noCache')}
         </label>
+        <PlatformsField
+          appName={appName}
+          settings={settings}
+          checked={draft.all_platforms}
+          onChange={(all_platforms) => setDraft({ ...draft, all_platforms })}
+        />
         {!settings.has_git_source && (
           <p className="text-xs text-muted-foreground">
             {t('buildSettings.needsGit')}

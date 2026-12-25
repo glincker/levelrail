@@ -105,7 +105,7 @@ func (rt *Router) bulkRebuildBase(ctx context.Context, svc store.DesiredService,
 	if dryRun {
 		return bulkStatusWouldRun, bulkActionRebuildBase
 	}
-	if _, err := rt.queueBaseRebuild(ctx, st, "", true); errors.Is(err, errBaseRebuildRaced) {
+	if _, err := rt.queueBaseRebuild(ctx, st, deploy.HeldRequest{BulkRebuild: true}); errors.Is(err, errBaseRebuildRaced) {
 		return bulkStatusSkipped, baseRebuildMessages[baseRebuildPending]
 	} else if err != nil {
 		return fail("queue rebuild", err)
@@ -234,6 +234,11 @@ func (rt *Router) dropRefusedRebuild(ctx context.Context, a store.DeployAttempt)
 		}
 		if p != nil {
 			why = "protected app"
+		}
+	}
+	if why == "" && hr.AutoRebuild {
+		if why, err = rt.autoRebuildStartRefusal(ctx, a.ServiceName, time.Now()); err != nil {
+			return unreadable(err)
 		}
 	}
 	if why == "" {

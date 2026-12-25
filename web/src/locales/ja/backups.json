@@ -157,7 +157,14 @@
       "summary": "{{count}} backups would be deleted, {{size}} freed",
       "delete": "would be deleted",
       "keep": "kept: {{why}}"
-    }
+    },
+    "excludes": "バックアップから除外",
+    "excludesHint": "ボリュームからの相対パスを1行に1つ入力します。使えるワイルドカードは * のみです。復元はボリューム全体を置き換えるため、これらのファイルは失われます。アプリが再作成できるものだけを指定してください。",
+    "excludesCheck": "サイズを確認",
+    "excludesChecking": "確認中...",
+    "excludesResult": "{{total}} のうち {{size}} を除外",
+    "excludesNoMatch": "現在一致するものはありません",
+    "excludesFiles": "{{count}} ファイル、{{size}}"
   },
   "drills": {
     "title": "リストア訓練",
@@ -176,6 +183,7 @@
       "running": "実行中",
       "passed": "合格",
       "failed": "失敗",
+      "canceled": "キャンセル済み",
       "unverified": "復元済み、内容は未検証"
     },
     "trigger": {
@@ -749,6 +757,7 @@
     "running": "リストアテスト実行中",
     "ok": "前回のリストアテスト: 成功 {{when}}、{{seconds}}秒、{{size}}",
     "failed": "前回のリストアテスト: 失敗 {{when}}、{{seconds}}秒",
+    "canceled": "前回のリストアテスト: キャンセル {{when}}",
     "startedTitle": "リストアテストを開始しました。",
     "startedBody": "完了するとここに結果が表示されます。",
     "startFailed": "リストアテストを開始できませんでした。",
@@ -873,6 +882,7 @@
     "passed": "Last drill passed",
     "failed": "Last drill failed",
     "running": "Drill running",
+    "canceled": "前回のテストはキャンセルされました",
     "trend": "Recent restore drills, oldest first",
     "saveFailed": "Could not save the drill schedule.",
     "choice": {
@@ -997,6 +1007,72 @@
     "more": {
       "label": "その他のプロバイダー",
       "caption": "SFTP、NAS、その他の S3"
+    }
+  },
+  "restoreCompare": {
+    "title": "この復元で変わる内容",
+    "loading": "バックアップと現在のファイルを比較しています...",
+    "failed": "ファイルを比較できませんでした: {{error}}",
+    "retry": "再試行",
+    "delete": "削除",
+    "overwrite": "上書き",
+    "add": "追加",
+    "same": "現在のファイルはすでにこのバックアップと一致しています。",
+    "unchanged": "{{count}} ファイルは変わりません。",
+    "leftOut": "このバックアップは {{paths}} を除外しています。そこにある現在の {{count}} ファイル ({{size}}) は削除され、元に戻りません。",
+    "acceptExcluded": "{{paths}} にある現在のファイルを完全に削除します。このバックアップには含まれていません。",
+    "incomplete": "読み取り中にファイルが変わったため、一部が含まれていない可能性があります。",
+    "showFiles": "ファイルを表示",
+    "truncated": "一覧は途中までです。上の合計は正確です。",
+    "showMore": "さらに表示"
+  },
+  "cancelRun": {
+    "canceled": "キャンセル済み",
+    "canceling": "キャンセル中...",
+    "keep": "実行を続ける",
+    "backup": {
+      "action": "バックアップをキャンセル",
+      "title": "このバックアップをキャンセルしますか?",
+      "body": "未完成のコピーは破棄されます。一時停止中のアプリは再開され、バックアップ後のコマンドも実行されます。"
+    },
+    "restore": {
+      "action": "リストアをキャンセル",
+      "title": "このリストアをキャンセルしますか?",
+      "body": "キャンセルできるのは、リストアがデータの置き換えを始めるまでです。それまでは何も変更されていません。その後は最後まで実行されます。"
+    },
+    "drill": {
+      "action": "テストをキャンセル",
+      "title": "このリストアテストをキャンセルしますか?",
+      "body": "テスト用のコピーは削除されます。バックアップと稼働中のデータには影響しません。"
+    }
+  },
+  "recipe": {
+    "title": "{{template}}のバックアップレシピ",
+    "description": "テンプレートがこのボリューム向けに提案する設定です。保存するまで何も変わりません。",
+    "use": "レシピを使う",
+    "used": "下の欄に入力しました。コマンドを確認してからポリシーを保存してください。",
+    "applied": "使用中",
+    "noAccess": "適用するには、このアプリのwrite:sensitive権限が必要です。",
+    "offer": "{{template}}にはこのボリューム用のバックアップレシピがあります",
+    "review": "レシピを確認",
+    "include": "{{template}}のバックアップレシピを適用",
+    "result": "バックアップレシピ: {{status}}。",
+    "excludes": "除外するもの",
+    "hooksWarning": "これらのコマンドはバックアップのたびにアプリのコンテナ内で実行されます。",
+    "hooksKept": "設定済みのフックコマンドはそのまま残ります。レシピのコマンドは使われません。",
+    "pause": "アーカイブのストリーミング中、アプリを一時停止します。",
+    "sqlite": "一時停止によりSQLiteデータベースの整合性を保ちます:",
+    "afterRestore": "復元後",
+    "kind": {
+      "cache": "キャッシュ",
+      "thumbnails": "サムネイル",
+      "transcodes": "変換済みメディア",
+      "logs": "ログ"
+    },
+    "step": {
+      "immich_jobs": "Immichのジョブページで、すべてのアセットに対してサムネイルと動画変換のジョブを実行してください。",
+      "nextcloud_maintenance": "Nextcloudのメンテナンスモードをオフにしてください。バックアップはオンの間に作成されます。",
+      "nextcloud_previews": "Nextcloudのアプリデータを再スキャンし、プレビューを作り直してください。"
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "title": "Base images",
-  "description": "Rebuild the running commit when a base image tag moves. Nothing is rebuilt on its own.",
+  "description": "Rebuild the running commit when a base image tag moves.",
   "none": "No base images recorded yet. The next Dockerfile build records them.",
   "scheduleOff": "Scheduled checks are off.",
   "findings": "Critical {{critical}} to {{newCritical}}, high {{high}} to {{newHigh}}",
@@ -24,5 +24,50 @@
     "deployPending": "A deploy is already running or queued.",
     "protected": "Protected environment: push to the branch so the deploy goes through approval.",
     "noBuilder": "Builds are not configured here."
+  },
+  "auto": {
+    "title": "Rebuild on security fixes",
+    "description": "Rebuilds on its own once a fix is confirmed. If the app is not healthy after {{minutes}} min, the previous release comes back.",
+    "saved": "Saved.",
+    "loadFailed": "The automatic rebuild setting could not be loaded.",
+    "retry": "Retry",
+    "noPermission": "You need deploy access to change this.",
+    "window": {
+      "label": "Update window (UTC)",
+      "any": "Any time",
+      "nightly": "Nightly from 03:00",
+      "weekends": "Weekends from 03:00",
+      "shared": "Image auto-update uses the same window."
+    },
+    "blocked": {
+      "noFix": "On. No confirmed security fix right now.",
+      "checksOff": "Scheduled base image checks are off, so fixes are not noticed.",
+      "scanOff": "Turn on vulnerability scanning. It confirms that a new base image is a security fix.",
+      "limitOff": "Automatic rebuilds are off for this instance.",
+      "hourlyLimit": "Waiting: the hourly limit of automatic rebuilds is reached.",
+      "stopped": "The app is stopped or asleep.",
+      "protected": "Protected: rebuild it by hand or through approval.",
+      "publishLocked": "Publishing is locked for this app.",
+      "rolledBack": "This fix was already tried and rolled back. Rebuild by hand to try again.",
+      "noRollback": "There is no pinned image of the running release to go back to. Deploy once to create it.",
+      "cooldown": "Rebuilt recently. Next possible at {{time}}.",
+      "window": "A fix is ready. Waiting for the update window.",
+      "frozen": "A fix is ready. Waiting for the deploy freeze to end.",
+      "nodeFull": "The node is out of room.",
+      "unhealthy": "The app is not healthy right now, so a rebuild could not be judged."
+    },
+    "run": {
+      "running": "Security rebuild in progress since {{time}}.",
+      "applied": "Security rebuild from {{time}} is live and healthy.",
+      "rolledBack": "Security rebuild from {{time}} failed its health check. The previous release was restored.",
+      "failed": "Security rebuild from {{time}} failed.",
+      "superseded": "Security rebuild from {{time}} was replaced or stopped.",
+      "inconclusive": "Security rebuild from {{time}} is live, but its health could not be confirmed."
+    },
+    "failure": {
+      "buildFailed": "The build failed and the running release was not touched.",
+      "notQueued": "It could not be queued.",
+      "rollbackUnavailable": "The previous image is gone. Check the app now."
+    }
   }
 }

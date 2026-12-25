@@ -10,6 +10,7 @@ const BRAND_HOSTS: Record<string, string> = {
   'gitlab.com': 'gitlab',
   'bitbucket.org': 'bitbucket',
   'codeberg.org': 'codeberg',
+  'dev.azure.com': 'azure-devops',
 }
 
 export function looksLikeRepoUrl(raw: string): boolean {
@@ -31,6 +32,7 @@ export function hostBrand(host: string | undefined): string {
   if (BRAND_HOSTS[h]) return BRAND_HOSTS[h]
   if (h.startsWith('gitlab.')) return 'gitlab'
   if (h.startsWith('gitea.') || h.startsWith('forgejo.')) return 'gitea'
+  if (h.endsWith('.visualstudio.com')) return 'azure-devops'
   return 'git'
 }
 

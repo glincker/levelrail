@@ -101,6 +101,7 @@
       "waiting": "En attente"
     },
     "blocker": {
+      "node_offline": "En attente d'un serveur hors ligne",
       "slot": "En attente d'un emplacement de build",
       "project_slot": "En attente d'un emplacement du projet",
       "memory_pressure": "Retenu par la pression mémoire",

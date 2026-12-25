@@ -35,6 +35,7 @@ func TestEvaluateDatabaseRule(t *testing.T) {
 	now := time.Now()
 	failed := store.BackupHistory{Status: store.BackupStatusFailed}
 	ok := store.BackupHistory{Status: store.BackupStatusSucceeded}
+	canceled := store.BackupHistory{Status: store.BackupStatusCanceled}
 	tests := []struct {
 		name       string
 		rule       Rule
@@ -49,6 +50,8 @@ func TestEvaluateDatabaseRule(t *testing.T) {
 		{"disk full", Rule{Kind: KindDatabaseDisk, Threshold: 90}, fakeDBHealth{disk: 95}, nil, true},
 		{"disk fine", Rule{Kind: KindDatabaseDisk}, fakeDBHealth{disk: 40}, nil, false},
 		{"backup failing", Rule{Kind: KindDatabaseBackupFailing}, nil, fakeDBBackups{failed, ok}, true},
+		{"canceled attempt keeps the streak", Rule{Kind: KindDatabaseBackupFailing}, nil, fakeDBBackups{canceled, failed}, true},
+		{"only canceled attempts", Rule{Kind: KindDatabaseBackupFailing}, nil, fakeDBBackups{canceled}, false},
 		{"backup recovered", Rule{Kind: KindDatabaseBackupFailing}, nil, fakeDBBackups{ok, failed}, false},
 		{"two failures needed", Rule{Kind: KindDatabaseBackupFailing, RestartCountThreshold: 2}, nil, fakeDBBackups{failed, ok}, false},
 	}

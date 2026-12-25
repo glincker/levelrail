@@ -104,7 +104,7 @@ func (rt *Router) handleEditAppDomains(w http.ResponseWriter, r *http.Request) {
 	if !rt.requireWildcardDNS01(w, r, append(slices.Clone(set), add...), existing) {
 		return
 	}
-	if !rt.refusePlatformDomains(w, r, append(slices.Clone(set), add...)) {
+	if claimed := append(slices.Clone(set), add...); !rt.refusePlatformDomains(w, r, claimed) || !rt.refuseGuardedLANNames(w, r, name, claimed) {
 		return
 	}
 

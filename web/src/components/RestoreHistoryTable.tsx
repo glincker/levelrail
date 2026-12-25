@@ -9,6 +9,7 @@ import { useRestoreHistory } from '../queries/restoreHistory'
 import { BackupSourceRef } from './BackupSourceRef'
 import type { BackupHistoryRecord } from '../types/backupHistory'
 import { formatDate } from '../lib/format'
+import { CancelRunButton } from './backups/CancelRunButton'
 import { RestoreStatusCell } from './RestoreStatusCell'
 import { RestoreVerificationCell } from './RestoreVerificationCell'
 import type { RestoreHistoryRecord } from '../types/restoreHistory'
@@ -101,6 +102,14 @@ export function RestoreHistoryTableView({
         columns={columns}
         getRowId={(r) => r.id}
         ariaLabel={t('tables.restores')}
+        renderActions={
+          history.some((r) => r.status === 'running')
+            ? (r) =>
+                r.status === 'running' ? (
+                  <CancelRunButton kind="restore" id={r.id} />
+                ) : null
+            : undefined
+        }
       />
     </div>
   )

@@ -32,6 +32,8 @@ type ServiceVolumeBackupScheduleStore interface {
 
 type triggerVolumeBackupRequest struct {
 	TargetID string `json:"target_id"`
+	// IncludeExcluded backs up the paths the volume's policy leaves out too.
+	IncludeExcluded bool `json:"include_excluded,omitempty"`
 }
 
 // volumeContinuousStore is the optional store capability behind short-interval copies.
@@ -89,8 +91,12 @@ func (rt *Router) handleTriggerVolumeBackup(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	runCtx := context.Background()
+	if req.IncludeExcluded {
+		runCtx = backup.WithoutUserExcludes(runCtx)
+	}
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, the same reasoning handleTriggerBackup's own goroutine gives
-		if err := rt.serviceVolumeBackupRunner.RunVolumeBackup(context.Background(), historyID, serviceName, volumeName, dockerVolumeName, req.TargetID, cfg.SqlitePath); err != nil {
+		if err := rt.serviceVolumeBackupRunner.RunVolumeBackup(runCtx, historyID, serviceName, volumeName, dockerVolumeName, req.TargetID, cfg.SqlitePath); err != nil {
 			rt.logger.Error("api: volume backup run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("service", serviceName), slog.String("volume", volumeName))
 		}
 	}()

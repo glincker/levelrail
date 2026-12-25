@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 608 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 625 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -134,6 +134,11 @@ description: The 608 runtime settings in the Deploys area, with defaults, ranges
 | `branches.max_total_bytes` | `53687091200` | Most disk all branches together may use. 0 means no limit. | int; value must be a byte count of at most 1125899906842624; seed `APP_BRANCHES_MAX_TOTAL_BYTES` |
 | `branches.min_ttl` | `5m` | Shortest auto delete time a branch may be given, so a tiny value cannot purge it at once. | duration; duration must be between 1m0s and 720h0m0s; seed `APP_BRANCHES_MIN_TTL` |
 | `branches.preview_default_ttl` | `72h` | Lifetime of a branch created for a pull request preview. | duration; duration must be between 1m0s and 87600h0m0s; seed `APP_BRANCHES_PREVIEW_DEFAULT_TTL` |
+| `branches.refresh_check_interval` | `30s` | How often due refreshes are looked for, from 1s to 5m. | duration; value must be a duration between 1s and 5m0s; seed `APP_BRANCHES_REFRESH_CHECK_INTERVAL` |
+| `branches.refresh_late_window` | `1h` | How late a refresh may still start, for example after a restart, from 1m to 24h. Later than this the run is recorded as missed. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_BRANCHES_REFRESH_LATE_WINDOW` |
+| `branches.refresh_max_concurrent` | `1` | Most branch refreshes running at the same time; the rest wait for the next check. | int; value must be between 1 and 20; seed `APP_BRANCHES_REFRESH_MAX_CONCURRENT` |
+| `branches.refresh_min_interval` | `1h` | Shortest time between two scheduled refreshes of a branch, from 5m to 720h. Existing schedules keep theirs. | duration; value must be a duration between 5m0s and 720h0m0s; seed `APP_BRANCHES_REFRESH_MIN_INTERVAL` |
+| `branches.refresh_runs_kept` | `20` | Finished refresh runs kept for each branch. | int; value must be between 1 and 500; seed `APP_BRANCHES_REFRESH_RUNS_KEPT` |
 | `branches.size_interval` | `15m` | How often branch disk use is measured. | duration; duration must be between 1m0s and 24h0m0s; seed `APP_BRANCHES_SIZE_INTERVAL` |
 | `branches.slow_path_headroom_factor` | `1.5` | Free space needed for a dump based branch, as a multiple of the parent size. | string; value must be a number between 1 and 10; seed `APP_BRANCHES_SLOW_PATH_HEADROOM` |
 | `branches.slow_path_max_bytes` | `21474836480` | Largest parent a dump based branch may copy. 0 means no limit. | int; value must be a byte count of at most 1125899906842624; seed `APP_BRANCHES_SLOW_PATH_MAX_BYTES` |
@@ -402,6 +407,7 @@ description: The 608 runtime settings in the Deploys area, with defaults, ranges
 | `deploy.next_asset_grace_max_held` | `1` | How many superseded Next.js releases per app stay running during the old asset grace window. Each one keeps its containers up, so it costs their memory and CPU for the whole window. 1 holds only the previous release. Read on every deploy. | int; value must be between 1 and 3; seed `APP_DEPLOY_NEXT_ASSET_GRACE_MAX_HELD` |
 | `deploy.next_asset_grace_seconds` | `1800` | Seconds after a cutover during which the previous Next.js release keeps serving its old static chunks and data requests. 0 turns it off. Read on every deploy. | int; value must be between 0 and 604800; seed `APP_DEPLOY_NEXT_ASSET_GRACE_SECONDS` |
 | `deploy.next_deployment_id` | `true` | Set NEXT_DEPLOYMENT_ID to the deploy id at build time and on the app containers of Next.js apps, so a browser tab on an old build can be matched to it. A value the app sets itself always wins. Read on every deploy; the environment variable only seeds the default. | bool; any valid bool; seed `APP_DEPLOY_NEXT_DEPLOYMENT_ID` |
+| `deploy.offline_wait_hours` | `72` | A deploy to a server that is offline waits and runs when the server is back. After this many hours it is marked failed instead of running late. From 1 to 720. A changed value applies to deploys that start waiting after it. | int; value must be between 1 and 720; seed `APP_DEPLOY_OFFLINE_WAIT_HOURS` |
 | `deploy.orphan_grace_seconds` | `120` | Seconds a deploy marked running must have been going before cancel or the periodic check may finish it as orphaned when nothing in this control plane owns it. It keeps a deploy that is just starting from being canceled by mistake. Between 10 and 3600; a change applies to the next check. | int; value must be between 10 and 3600; seed `APP_DEPLOY_ORPHAN_GRACE_SECONDS` |
 | `deploy.phases_samples` | `5` | How many recent successful deploys of an app are averaged into the typical phase times and the time left estimate, from 2 to 50. Read on every request; the environment variable only seeds the default. | int; value must be between 2 and 50; seed `APP_DEPLOY_PHASES_SAMPLES` |
 | `deploy.preview_cache_mode` | `isolated` | How pull request preview builds use the BuildKit cache. isolated gives each preview its own cache, shared_with_app reuses the app's cache (faster, but a preview can poison the production cache), off builds every preview with a fresh cache. Read on every preview build; the environment variable only seeds the default. | string; one of isolated, shared_with_app, off; seed `APP_DEPLOY_PREVIEW_CACHE_MODE` |
@@ -534,6 +540,20 @@ description: The 608 runtime settings in the Deploys area, with defaults, ranges
 | `image_delivery.max_gb` | `20` | The largest image archive in GB, from 1 to 1024, the control plane sends to a node. A larger one fails with a clear message. | int; value must be between 1 and 1024; seed `APP_IMAGE_DELIVERY_MAX_GB` |
 | `image_delivery.timeout` | `30m` | How long sending one image built on the control plane to the node that runs it may take, from 1m to 24h. Raise it for large images on a slow link. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_IMAGE_DELIVERY_TIMEOUT` |
 
+## image_jobs
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `image_jobs.cpu_limit_millis` | `1000` | CPU limit of a one-off image job in thousandths of a core (1000 is one core) when neither the request nor the environment sets one. | int; value must be between 10 and 1048576; seed `APP_IMAGE_JOBS_CPU_LIMIT_MILLIS` |
+| `image_jobs.default_timeout_seconds` | `600` | How long a one-off image job may run, in seconds, when the request sets no timeout. | int; value must be between 1 and 86400; seed `APP_IMAGE_JOBS_DEFAULT_TIMEOUT_SECONDS` |
+| `image_jobs.history_keep` | `50` | How many one-off image jobs a project keeps in its history. Older finished jobs are removed when a new one starts. | int; value must be between 1 and 500; seed `APP_IMAGE_JOBS_HISTORY_KEEP` |
+| `image_jobs.max_concurrent_per_project` | `3` | How many one-off image jobs may run in one project at the same time. A new job past the cap is refused with 429. | int; value must be between 1 and 100; seed `APP_IMAGE_JOBS_MAX_CONCURRENT_PER_PROJECT` |
+| `image_jobs.max_cpu_limit_millis` | `4000` | The most CPU a one-off image job may ask for, in thousandths of a core. | int; value must be between 10 and 1048576; seed `APP_IMAGE_JOBS_MAX_CPU_LIMIT_MILLIS` |
+| `image_jobs.max_memory_limit_mb` | `4096` | The most memory in MB a one-off image job may ask for. | int; value must be between 16 and 1048576; seed `APP_IMAGE_JOBS_MAX_MEMORY_LIMIT_MB` |
+| `image_jobs.max_timeout_seconds` | `3600` | The longest a one-off image job may run, in seconds. A longer requested timeout is lowered to this value. | int; value must be between 1 and 86400; seed `APP_IMAGE_JOBS_MAX_TIMEOUT_SECONDS` |
+| `image_jobs.memory_limit_mb` | `512` | Memory limit in MB of a one-off image job when neither the request nor the environment sets one. | int; value must be between 16 and 1048576; seed `APP_IMAGE_JOBS_MEMORY_LIMIT_MB` |
+| `image_jobs.pull_timeout_seconds` | `900` | How long pulling the image of a one-off image job may take, in seconds. It does not count towards the job timeout. | int; value must be between 10 and 7200; seed `APP_IMAGE_JOBS_PULL_TIMEOUT_SECONDS` |
+
 ## images
 
 | Key | Default | Description | Type, range, seed |
@@ -626,12 +646,14 @@ description: The 608 runtime settings in the Deploys area, with defaults, ranges
 | `pipelines.service_max_per_job` | `5` | Most service containers one job may declare, from 1 to 20. A job with more fails. A change applies to the next job. | int; value must be between 1 and 20; seed `APP_PIPELINE_SERVICE_MAX_PER_JOB` |
 | `pipelines.service_memory_mib` | `1024` | Memory limit of each service container in MiB, from 64 to 262144, used when the job sets no resources.memory. Never above the maximum. A change applies to the next job. | int; value must be between 64 and 262144; seed `APP_PIPELINE_SERVICE_MEMORY_MIB` |
 | `pipelines.service_pids_limit` | `1024` | Most processes in each service container, from 64 to 32768. A lower container hardening limit still wins. A change applies to the next job. | int; value must be between 64 and 32768; seed `APP_PIPELINE_SERVICE_PIDS_LIMIT` |
+| `pipelines.service_reap_timeout` | `30s` | The longest one server may take to remove leftover service containers, from 1s to 10m. A change applies to the next cleanup. | duration; value must be a duration between 1s and 10m0s; seed `APP_PIPELINE_SERVICE_REAP_TIMEOUT` |
 | `pipelines.test_history.flaky_flips` | `3` | Pass and fail changes on one branch that mark a test flaky, from 2 to 50. A pass and a fail on the same commit always does. | int; value must be between 2 and 50; seed `APP_PIPELINE_TEST_HISTORY_FLAKY_FLIPS` |
 | `pipelines.test_history.keep_runs` | `30` | Newest runs of each branch or ref of a pipeline whose test results are kept, from 2 to 500. Results also go when their run is pruned. | int; value must be between 2 and 500; seed `APP_PIPELINE_TEST_HISTORY_KEEP_RUNS` |
 | `pipelines.test_history.max_cases` | `5000` | Most tests of one job kept in history per run, failures first, from 0 (record nothing) to 50000. Applies to the next job. | int; value must be between 0 and 50000; seed `APP_PIPELINE_TEST_HISTORY_MAX_CASES` |
 | `pipelines.test_history.max_rows` | `100000` | Most test results kept for one pipeline, from 1000 to 2000000. Pull request runs are dropped first and the default branch last. Applies when the next job records results. | int; value must be between 1000 and 2000000; seed `APP_PIPELINE_TEST_HISTORY_MAX_ROWS` |
 | `pipelines.test_history.max_scan_rows` | `50000` | Most test results one history request reads, newest runs first, from 1000 to 2000000. The response says when older results were left out. | int; value must be between 1000 and 2000000; seed `APP_PIPELINE_TEST_HISTORY_MAX_SCAN_ROWS` |
 | `pipelines.test_history.max_total_rows` | `500000` | Most test results kept across all pipelines, dropped from the largest pipelines first, from 1000 to 10000000. Checked periodically as jobs record results. | int; value must be between 1000 and 10000000; seed `APP_PIPELINE_TEST_HISTORY_MAX_TOTAL_ROWS` |
+| `pipelines.test_mute.max_days` | `30` | Most days a muted test stays muted, from 1 to 365. Applies to new mutes. | int; value must be between 1 and 365; seed `APP_PIPELINE_TEST_MUTE_MAX_DAYS` |
 | `pipelines.test_reports.check_failures` | `5` | Failed test cases quoted in a job's GitHub check run, from 0 (counts only) to 20. Fork pull requests and public repositories never quote them. | int; value must be between 0 and 20; seed `APP_PIPELINE_REPORT_CHECK_FAILURES` |
 | `pipelines.test_reports.max_bytes` | `8388608` | Most report bytes read from one job, from 1024 to 67108864. Applies to the next job. | int; value must be between 1024 and 67108864; seed `APP_PIPELINE_REPORT_MAX_BYTES` |
 | `pipelines.test_reports.max_cases` | `20000` | Most test cases counted for one job, from 1 to 200000. Applies to the next job. | int; value must be between 1 and 200000; seed `APP_PIPELINE_REPORT_MAX_CASES` |

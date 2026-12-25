@@ -20,6 +20,7 @@ import {
 import { useVolumeRestoreHistory } from '../queries/volumeRestoreHistory'
 import { RestoreVolumeBackupDialog } from './RestoreVolumeBackupDialog'
 import { DeleteVolumeBackupDialog } from './DeleteBackupDialog'
+import { BackupRecipeOffer } from './backups/BackupRecipeOffer'
 import { SnapshotBrowser } from './backups/SnapshotBrowser'
 import { VolumeCloneRestoreDialog } from './VolumeCloneRestoreDialog'
 import { VolumeCloneRestoreHistoryTable } from './VolumeCloneRestoreHistoryTable'
@@ -249,6 +250,7 @@ export function AppVolumeBackupsSection({
         ) : null}
         {volumeName ? (
           <div className="space-y-4" key={volumeName}>
+            <BackupRecipeOffer app={appName} volume={volumeName} />
             <VolumeBackupScheduleForm
               appName={appName}
               volumeName={volumeName}

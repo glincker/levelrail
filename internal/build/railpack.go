@@ -66,6 +66,8 @@ type RailpackRequest struct {
 	CacheID string
 	// Platform is the os/arch to build for, empty for the builder's own. Set by the Router.
 	Platform string
+	// Platforms asks for one image that holds every listed os/arch. Handled by MultiPlatform, never by a driver.
+	Platforms []string
 	// Provider, when set, is the provider the app's build settings require.
 	Provider string
 	// InstanceID is the control plane the image is labelled for. Set by the Router.
@@ -508,7 +510,9 @@ func (c *Client) solveRailpack(ctx context.Context, req RailpackRequest, out io.
 		return nil, fmt.Errorf("build: railpack: apply work network: %w", err)
 	}
 	// One secrets provider per session, so the CA joins the app's env secrets.
-	solveOpt.Session = railpackSession(req.Env, wn.ca)
+	// The registry logins added after the env session stay.
+	logins := solveOpt.Session[len(railpackSession(req.Env, nil)):]
+	solveOpt.Session = append(railpackSession(req.Env, wn.ca), logins...)
 	for _, line := range wn.railpackNotes() {
 		progress(ProgressEvent{Step: "work network", Log: line, Stream: "stdout"})
 	}

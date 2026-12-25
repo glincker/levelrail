@@ -79,7 +79,7 @@ func (rt *Router) beginManualBuild(ctx context.Context, existing store.DesiredSe
 	id, progress, finish, setCommit := rt.beginBuildDeployAttempt(ctx, buildReq, existing, source, framework)
 	buildReq.AttemptID = id
 	if id != "" {
-		buildReq.Commit = func() error { return rt.cancels.Commit(id) }
+		buildReq.Commit = func() error { return rt.commitDeploy(ctx, id) }
 	}
 	if freezeNote != "" && id != "" && rt.deploySafety != nil {
 		if err := rt.deploySafety.SetDeployAttemptReason(ctx, id, freezeNote); err != nil {

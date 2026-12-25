@@ -1265,6 +1265,11 @@ func WithDashboardURL(u string) Option {
 	return func(rt *Router) { rt.publicDashboardURL = u }
 }
 
+// WithRunCanceler enables canceling a running backup, restore or drill. Without it those routes return 501.
+func WithRunCanceler(c RunCanceler) Option {
+	return func(rt *Router) { rt.runCancels = c }
+}
+
 // WithBackupProtection enables the backup health, restore drill, volume
 // backup policy and restore-to routes. Without it they return 501.
 func WithBackupProtection(p BackupProtection, st BackupProtectionStore) Option {

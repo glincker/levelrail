@@ -257,14 +257,66 @@
     "none": "Aún no hay CA interna. Se crea cuando se sirve el primer nombre interno por HTTPS.",
     "expires": "Firma HTTPS para nombres internos. Válida hasta {{date}}.",
     "fingerprint": "Huella SHA-256",
-    "trust": "Confiar en ella en su equipo",
     "os": {
       "macos": "macOS",
       "debian": "Debian o Ubuntu",
       "fedora": "Fedora o RHEL",
       "windows": "Windows (como administrador)"
     },
-    "firefox": "Firefox usa su propio almacén: importe el archivo en Ajustes, Certificados, Ver certificados, Autoridades."
+    "firefox": "Firefox usa su propio almacén: importe el archivo en Ajustes, Certificados, Ver certificados, Autoridades.",
+    "device": {
+      "open": "Confiar en un dispositivo",
+      "title": "Confiar en este certificado",
+      "subtitle": "Elija el dispositivo. Sus navegadores dejarán de avisar sobre sus nombres internos.",
+      "pick": "Dispositivo",
+      "iphone": "iPhone, iPad",
+      "android": "Android",
+      "windows": "Windows",
+      "mac": "Mac",
+      "linux": "Linux",
+      "compare": "Compare esta huella con la que muestra el dispositivo antes de confiar en él.",
+      "warning": "Hágalo solo en dispositivos propios. Quien controle este servidor podrá firmar certificados para cualquier sitio que visite el dispositivo.",
+      "qrLabel": "Código QR que abre la descarga del certificado",
+      "qrLoading": "Cargando el código QR",
+      "scan": "Escanee con la cámara o abra la dirección en el dispositivo. No hace falta iniciar sesión.",
+      "address": "Dirección para el dispositivo",
+      "expires": "Este enlace funciona hasta las {{time}}.",
+      "newLink": "Nuevo enlace",
+      "localOnly": "Esta página está abierta en una dirección local y un teléfono no puede acceder. Abra el panel por su dirección de red o dominio, o envíe el archivo descargado al dispositivo.",
+      "plainHttp": "Esta dirección usa HTTP sin cifrar y alguien en la red podría cambiar el certificado. Abra el panel por HTTPS o compare la huella antes de confiar en él.",
+      "linkFailed": "No se pudo crear el enlace para el teléfono",
+      "retry": "Reintentar",
+      "steps": {
+        "iphone": {
+          "1": "Escanee el código y toque Permitir para descargar el perfil.",
+          "2": "Abra Ajustes, General, VPN y gestión de dispositivos y toque el perfil. No lo instale todavía.",
+          "3": "Toque Más detalles y luego el certificado. Compare su SHA-256 con el de abajo e instálelo solo si coinciden.",
+          "4": "Abra Ajustes, General, Información, Ajustes de confianza de los certificados.",
+          "5": "Active la confianza total para el certificado."
+        },
+        "android": {
+          "1": "Escanee el código y descargue el archivo.",
+          "2": "Abra Ajustes y busque certificado de CA.",
+          "3": "Elija Instalar de todos modos y seleccione el archivo. Los navegadores lo usan, algunas apps no."
+        },
+        "windows": {
+          "1": "Descargue el archivo y haga doble clic en él.",
+          "2": "Elija Instalar certificado y luego Equipo local.",
+          "3": "Colóquelo en Entidades de certificación raíz de confianza y reinicie el navegador."
+        },
+        "mac": {
+          "1": "Descargue el perfil y haga doble clic en él.",
+          "2": "Abra Ajustes del Sistema, General, Gestión de dispositivos e instálelo.",
+          "3": "Reinicie el navegador."
+        },
+        "linux": {
+          "1": "Ejecute los comandos de su sistema en la carpeta del archivo descargado y reinicie el navegador."
+        }
+      },
+      "cliTrust": "O use la CLI en ese equipo. Muestra cada cambio y pregunta antes.",
+      "cliLink": "O muestre el enlace con la CLI",
+      "manual": "Comandos sin la CLI"
+    }
   },
   "httpsFix": {
     "title": "Arreglar mi HTTPS",

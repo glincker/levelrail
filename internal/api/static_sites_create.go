@@ -121,8 +121,8 @@ func (rt *Router) planStaticGit(w http.ResponseWriter, r *http.Request, name str
 		if err != nil {
 			return bad("git.account_id does not match a connected account")
 		}
-		if !repoOnConnectionInstance(repo, conn.InstanceURL) {
-			return bad("git.repo_url must be on the connected account's host")
+		if !repoUnderInstance(repo, conn.InstanceURL) {
+			return bad("git.repo_url must be under the connected account's address")
 		}
 	}
 	return &staticGitPlan{params: p, conn: g.AccountID}, true

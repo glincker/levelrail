@@ -8,6 +8,8 @@ If you run Pi-hole, AdGuard Home or Technitium, Levelrail can keep your app name
 
 Status: tested against stand-ins for the three server APIs. It has not yet been run against a real Pi-hole, AdGuard Home or Technitium server.
 
+No DNS server at home? Your server can [answer for .local names itself](/lan-names).
+
 ## Connect a server
 
 1. Go to **Settings, Platform, Ingress** and open **App names on your local network**.

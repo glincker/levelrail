@@ -51,3 +51,24 @@ func (c *Client) SetGitRemoteBranch(ctx context.Context, name, branch string) (G
 func (c *Client) DeleteGitRemote(ctx context.Context, name string) error {
 	return c.del(ctx, "/api/v1/apps/"+PathEscape(name)+"/git-remote")
 }
+
+// ComposeProfiles is what repository deploys of a compose app enable, and what its file declares.
+type ComposeProfiles struct {
+	Selected  []string `json:"selected"`
+	Available []string `json:"available"`
+}
+
+// GetComposeProfiles calls GET /api/v1/apps/{name}/compose-profiles.
+func (c *Client) GetComposeProfiles(ctx context.Context, name string) (ComposeProfiles, error) {
+	return getJSON[ComposeProfiles](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/compose-profiles")
+}
+
+// SetComposeProfiles calls PUT /api/v1/apps/{name}/compose-profiles; an empty list turns every profile off.
+func (c *Client) SetComposeProfiles(ctx context.Context, name string, profiles []string) (ComposeProfiles, error) {
+	if profiles == nil {
+		profiles = []string{}
+	}
+	var out ComposeProfiles
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/compose-profiles", map[string][]string{"profiles": profiles}, &out)
+	return out, err
+}

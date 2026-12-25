@@ -20,6 +20,9 @@ an admin sign-in (printed once, kept in the data directory with mode 0600) and
 serves deployed apps at <app>.localhost over plain http. Needs Docker running.
 Ctrl-C stops it cleanly.
 
+On macOS and Windows, when no control plane binary is found, it runs the published
+server image of this CLI's version in Docker instead and keeps the data in a Docker volume.
+
 The first start checks which ports are free, shows who holds the others and lets you
 choose; the choice is saved. Change it later with "levelrail-cli ports set --runtime dev".
 
@@ -31,6 +34,7 @@ Flags:
   --no-open         do not open the dashboard in a browser
   --reset           delete the local instance's data first
   --bin PATH        control plane binary (default: next to this binary, then PATH, env APP_DEV_CONTROL_PLANE_BIN)
+  --image REF       run this server image in Docker (macOS and Windows, env APP_DEV_IMAGE)
   --json            status, login, login-link and reset-password: print JSON
   --user EMAIL      login-link: account to sign in as (default: the setup admin)
                     reset-password: account to reset (default: the saved one, else admin)

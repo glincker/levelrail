@@ -20,9 +20,12 @@ const DIRECTORY_INPUT_ATTRS = { webkitdirectory: '', directory: '' }
 export function SiteDropZone({
   onSelect,
   disabled,
+  hint,
 }: {
   onSelect: (selection: DropSelection | null) => void
   disabled?: boolean
+  /** Replaces the site hint when the folder is not a finished site. */
+  hint?: string
 }) {
   const { t } = useTranslation('newApp')
   const [dragging, setDragging] = useState(false)
@@ -63,7 +66,7 @@ export function SiteDropZone({
           </p>
           <TruncatedText
             as="p"
-            text={t('drop.hint')}
+            text={hint ?? t('drop.hint')}
             className="line-clamp-2 max-w-md text-xs text-muted-foreground"
           />
         </div>

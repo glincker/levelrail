@@ -282,6 +282,11 @@ func (rt *Router) repoLayoutHosts(ctx context.Context) repolayout.Hosts {
 			hosts.Gitea = c.Host
 		case gitProviderBitbucketServer:
 			hosts.BitbucketServer = c.Host
+		case gitProviderAzureDevOps:
+			// Cloud hosts are recognised already; only a self-hosted server needs naming.
+			if !repolayout.IsAzureCloudHost(c.Host) {
+				hosts.AzureDevOps = c.Host
+			}
 		}
 	}
 	return hosts

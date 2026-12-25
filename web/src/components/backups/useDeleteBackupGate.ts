@@ -9,7 +9,10 @@ import {
   triggerVolumeBackup,
   volumeBackupHistoryListQueryOptions,
 } from '../../queries/volumeBackupHistory'
-import type { BackupHistoryRecord } from '../../types/backupHistory'
+import type {
+  BackupHistoryRecord,
+  BackupStatus,
+} from '../../types/backupHistory'
 
 const POLL_MS = 3_000
 
@@ -23,6 +26,11 @@ interface Attempt {
   resource: DeleteBackupResource
   record?: BackupHistoryRecord
   error?: string
+}
+
+// A canceled backup left no copy, so it must block the delete like a failed one.
+function endedWithoutCopy(status: BackupStatus | undefined): boolean {
+  return status === 'failed' || status === 'canceled'
 }
 
 function historyOptions(resource: DeleteBackupResource) {
@@ -65,10 +73,11 @@ export function useDeleteBackupGate(
 
   const failure =
     attempts.find((a) => a.error)?.error ??
-    latest.find((r) => r?.status === 'failed')?.error ??
+    latest.find((r) => endedWithoutCopy(r?.status))?.error ??
     null
   const failed =
-    attempts.some((a) => a.error) || latest.some((r) => r?.status === 'failed')
+    attempts.some((a) => a.error) ||
+    latest.some((r) => endedWithoutCopy(r?.status))
   let status: DeleteBackupStatus = 'idle'
   if (starting || latest.some((r) => r?.status === 'running'))
     status = 'running'

@@ -5,6 +5,7 @@ import { formatDate } from '../../lib/format'
 import { useBackupDrills } from '../../queries/backupProtection'
 import { useFixForCheck } from '../../queries/fixit'
 import { FixAction } from '../fixit/FixAction'
+import { CancelRunButton } from './CancelRunButton'
 import type { BackupDrill } from '../../types/backupProtection'
 
 const COLLAPSED_COUNT = 4
@@ -19,6 +20,7 @@ const DOT: Record<BackupDrill['status'], string> = {
   passed: 'bg-tone-success-solid',
   failed: 'bg-tone-danger-solid',
   running: 'bg-tone-info-solid',
+  canceled: 'bg-muted-foreground',
 }
 
 /** DrillTimeline is the small restore-drill history card: the latest drills, collapsed by default. */
@@ -82,6 +84,11 @@ export function DrillTimeline() {
                       : ''}
                   </p>
                 </div>
+                {d.status === 'running' ? (
+                  <div className="ml-auto shrink-0">
+                    <CancelRunButton kind="drill" id={d.id} />
+                  </div>
+                ) : null}
               </li>
             ))}
           </ol>

@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"time"
@@ -16,44 +17,64 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// gitCopySource returns the git source a copy of svc is built from, or answers why it cannot be built now.
-func (rt *Router) gitCopySource(w http.ResponseWriter, r *http.Request, svc store.DesiredService) (*store.GitSource, bool) {
-	ctx := r.Context()
-	gs, why, err := rt.candidateGitSource(ctx, svc.Name)
+// candidateCopySource returns what a trial of svc is built from, or answers why it cannot be built now.
+func (rt *Router) candidateCopySource(w http.ResponseWriter, r *http.Request, svc store.DesiredService, static bool) (*gitCopyFrom, bool) {
+	from, why, err := rt.trialSource(r.Context(), svc, static)
 	if err != nil {
 		rt.internalError(w, "api: build a copy: load git source failed", err, slog.String("name", svc.Name))
 		return nil, false
 	}
-	if gs == nil {
+	if from == nil {
 		writeError(w, http.StatusBadRequest, why)
 		return nil, false
 	}
+	if !rt.callerMayBuildFrom(w, r, svc, *from) || !rt.gitCopyReady(w, r, svc, from.source) {
+		return nil, false
+	}
+	return from, true
+}
+
+// trialSource is the source a trial of svc is built from; nil with the reason when it cannot be built.
+func (rt *Router) trialSource(ctx context.Context, svc store.DesiredService, static bool) (*gitCopyFrom, string, error) {
+	if !static {
+		return rt.canaryGitSource(ctx, svc)
+	}
+	gs, why, err := rt.staticGitSource(ctx, svc.Name)
+	if gs == nil {
+		return nil, why, err
+	}
+	return &gitCopyFrom{source: *gs}, "", nil
+}
+
+// gitCopyReady answers and returns false when a copy of svc cannot be built from gs right now.
+func (rt *Router) gitCopyReady(w http.ResponseWriter, r *http.Request, svc store.DesiredService, gs store.GitSource) bool {
+	ctx := r.Context()
 	if gitsshkey.IsSSHURL(gs.RepoURL) {
-		if msg := rt.sshTriggerRefusal(ctx, svc.Name, gs.RepoURL); msg != "" {
+		if msg := rt.sshTriggerRefusal(ctx, gs.ServiceName, gs.RepoURL); msg != "" {
 			writeError(w, http.StatusBadRequest, msg)
-			return nil, false
+			return false
 		}
 	}
 	if rt.buildsHeld(ctx) {
 		writeError(w, http.StatusConflict, "builds are paused on this server, try again when they resume")
-		return nil, false
+		return false
 	}
 	if status, msg := rt.checkFinalImageRepo(ctx, svc.Name, rt.ownImageRepo(ctx, svc.Name, svc.Image), true); status != 0 {
 		writeError(w, status, msg)
-		return nil, false
+		return false
 	}
-	return gs, true
+	return true
 }
 
-// startCandidateBuild records c and builds it in the background from the app's own git source.
+// startCandidateBuild records c and builds it in the background from the connected git source.
 func (rt *Router) startCandidateBuild(w http.ResponseWriter, r *http.Request, svc store.DesiredService, c store.DeployCandidate, start candidateStart) {
 	ctx := r.Context()
-	gs, ok := rt.gitCopySource(w, r, svc)
+	from, ok := rt.candidateCopySource(w, r, svc, start.static)
 	if !ok {
 		return
 	}
 	if c.GitRef == "" {
-		c.GitRef = productionBranch(*gs)
+		c.GitRef = productionBranch(from.source)
 	}
 	var err error
 	if c.AttemptID, err = store.NewDeployAttemptID(); err != nil {
@@ -71,7 +92,7 @@ func (rt *Router) startCandidateBuild(w http.ResponseWriter, r *http.Request, sv
 	go func() {
 		defer cancel()
 		defer rt.candidateBuilds.Delete(c.ID)
-		rt.buildCandidate(buildCtx, svc, *gs, c, start)
+		rt.buildCandidate(buildCtx, svc, *from, c, start)
 	}()
 	rt.writeCandidateState(w, r, http.StatusAccepted, svc)
 }
@@ -86,7 +107,7 @@ func (rt *Router) cancelCandidateBuild(id string) {
 
 // buildCandidate builds c, starts it and records the outcome. The build log is kept
 // under the copy's own name, so the app's deploy history stays what really went live.
-func (rt *Router) buildCandidate(ctx context.Context, svc store.DesiredService, gs store.GitSource, c store.DeployCandidate, start candidateStart) {
+func (rt *Router) buildCandidate(ctx context.Context, svc store.DesiredService, from gitCopyFrom, c store.DeployCandidate, start candidateStart) {
 	defer rt.ownAttempt(c.AttemptID)()
 	progress := build.SlogProgress(rt.logger)
 	if rt.deployRecorder != nil {
@@ -99,7 +120,7 @@ func (rt *Router) buildCandidate(ctx context.Context, svc store.DesiredService, 
 	}); err != nil {
 		rt.logger.Warn("api: deploy candidate: record build failed", slog.String("name", svc.Name), slog.String("error", err.Error()))
 	}
-	err := rt.buildAndRunCandidate(ctx, svc, gs, &c, start, progress)
+	err := rt.buildAndRunCandidate(ctx, svc, from, &c, start, progress)
 
 	// The outcome is written even when the build was canceled or timed out.
 	done := context.WithoutCancel(ctx)
@@ -113,7 +134,12 @@ func (rt *Router) buildCandidate(ctx context.Context, svc store.DesiredService, 
 	if ferr := rt.deployAttempts.FinishDeployAttempt(done, c.AttemptID, status, time.Now(), msg); ferr != nil && !errors.Is(err, errCandidateGone) {
 		rt.logger.Warn("api: deploy candidate: finish build record failed", slog.String("name", svc.Name), slog.String("error", ferr.Error()))
 	}
-	if err == nil || errors.Is(err, errCandidateGone) {
+	if errors.Is(err, errCandidateGone) {
+		// A build that lost to a discard may have written its files after the discard removed them.
+		rt.removeCandidateFiles(c)
+		return
+	}
+	if err == nil {
 		return
 	}
 	rt.logger.Error("api: deploy candidate failed", slog.String("name", svc.Name), slog.String("ref", c.GitRef), slog.String("error", msg))
@@ -122,6 +148,7 @@ func (rt *Router) buildCandidate(ctx context.Context, svc store.DesiredService, 
 	if uerr := rt.candidates.UpdateDeployCandidate(done, c); uerr != nil && !errors.Is(uerr, store.ErrDeployCandidateNotFound) {
 		rt.logger.Warn("api: deploy candidate: record failure failed", slog.String("name", svc.Name), slog.String("error", uerr.Error()))
 	}
+	rt.removeCandidateFiles(c)
 	if _, derr := rt.deleteApp(done, c.ServiceName); derr != nil && !errors.Is(derr, store.ErrServiceNotFound) {
 		rt.logger.Warn("api: deploy candidate: remove failed copy failed, retried later", slog.String("name", svc.Name), slog.String("error", derr.Error()))
 	}
@@ -133,8 +160,11 @@ func (b routerCandidateBuilder) Deploy(ctx context.Context, req deploy.Request, 
 	return b.rt.buildAndDeploy(ctx, req, progress)
 }
 
-func (rt *Router) buildAndRunCandidate(ctx context.Context, svc store.DesiredService, gs store.GitSource, c *store.DeployCandidate, start candidateStart, progress func(build.ProgressEvent)) error {
-	image, imageID, commit, err := rt.buildGitCopy(ctx, svc, gs, c.GitRef, c.AttemptID, progress)
+func (rt *Router) buildAndRunCandidate(ctx context.Context, svc store.DesiredService, from gitCopyFrom, c *store.DeployCandidate, start candidateStart, progress func(build.ProgressEvent)) error {
+	if start.static {
+		return rt.buildAndRunStaticCandidate(ctx, svc, from, c, start, progress)
+	}
+	image, imageID, commit, err := rt.buildGitCopy(ctx, svc, from, c.GitRef, c.AttemptID, progress)
 	c.CommitSHA = commit
 	if err != nil {
 		return err
@@ -143,34 +173,20 @@ func (rt *Router) buildAndRunCandidate(ctx context.Context, svc store.DesiredSer
 	return rt.runCandidate(ctx, *c, image, imageID, start)
 }
 
-// buildGitCopy builds ref of the app's git source for a copy that runs beside the live app. It
+// buildGitCopy builds ref of the connected git source for a copy that runs beside the live app. It
 // returns the image, its ID for a local build, and the commit, which is also set when the build fails.
-func (rt *Router) buildGitCopy(ctx context.Context, svc store.DesiredService, gs store.GitSource, ref, attemptID string, progress func(build.ProgressEvent)) (image, imageID, commit string, err error) {
-	if err := rt.envContractBuildRefusal(ctx, &svc, appEventActorSystem); err != nil {
-		return "", "", commit, err
-	}
-	token, scope, err := rt.resolveGitSourceDeployCredential(ctx, svc.Name)
+func (rt *Router) buildGitCopy(ctx context.Context, svc store.DesiredService, from gitCopyFrom, ref, attemptID string, progress func(build.ProgressEvent)) (image, imageID, commit string, err error) {
+	dir, commit, cleanup, err := rt.fetchGitCopy(ctx, svc, from, ref, attemptID)
 	if err != nil {
-		return "", "", commit, err
-	}
-	rt.emitStep(attemptID, "detecting", "running")
-	dir, sha, cleanup, err := rt.fetch(withCommitSigningApp(sourcecache.WithScope(ctx, scope), svc.Name), gs.RepoURL, ref, token)
-	if err != nil {
-		rt.emitStep(attemptID, "detecting", "failed")
 		return "", "", commit, err
 	}
 	defer cleanup()
-	commit = sha
-	if commit == "" {
-		return "", "", commit, candidateRefusedError("the commit of " + ref + " could not be resolved")
-	}
-	rt.emitStep(attemptID, "detecting", "done")
 	repo := rt.ownImageRepo(ctx, svc.Name, svc.Image)
 	// Building the live commit again would move the tag the live app runs from.
 	if svc.Image == repo+":"+commit {
 		return "", "", commit, candidateRefusedError("this commit is already live")
 	}
-	gitBuild, err := gs.SpecBuild()
+	gitBuild, err := from.specBuild(dir)
 	if err != nil {
 		return "", "", commit, err
 	}
@@ -181,7 +197,10 @@ func (rt *Router) buildGitCopy(ctx context.Context, svc store.DesiredService, gs
 		ServiceName: svc.Name, Service: specServiceFromDesired(svc, gitBuild), Stored: &svc, SourceDir: dir, CommitSHA: commit,
 		ImageRepo: repo, AttemptID: attemptID, ProjectID: svc.ProjectID,
 	}
-	rt.applyAppBuildSettings(ctx, svc.Name, &req)
+	// A push that deploys several services ignores these settings, and the copy must match it.
+	if !from.shared() {
+		rt.applyAppBuildSettings(ctx, svc.Name, &req)
+	}
 	rt.ensureNextActionsKey(ctx, &req, svc.Name, "")
 	rt.emitStep(attemptID, "building", "running")
 	image, imageID, err = deploy.BuildCandidate(ctx, routerCandidateBuilder{rt}, req, progress)
@@ -191,6 +210,40 @@ func (rt *Router) buildGitCopy(ctx context.Context, svc store.DesiredService, gs
 	}
 	rt.emitStep(attemptID, "building", "done")
 	return image, imageID, commit, nil
+}
+
+// fetchGitCopy checks out ref for a copy of svc after the env contract and commit signing checks of
+// both apps involved. commit is also set when the signing check fails; cleanup only without an error.
+func (rt *Router) fetchGitCopy(ctx context.Context, svc store.DesiredService, from gitCopyFrom, ref, attemptID string) (dir, commit string, cleanup func(), err error) {
+	if err := rt.envContractBuildRefusal(ctx, &svc, appEventActorSystem); err != nil {
+		return "", "", nil, err
+	}
+	owner := from.source.ServiceName
+	token, scope, err := rt.resolveGitSourceDeployCredential(ctx, owner)
+	if err != nil {
+		return "", "", nil, err
+	}
+	rt.emitStep(attemptID, "detecting", "running")
+	fetchCtx := sourcecache.WithScope(ctx, scope)
+	dir, commit, cleanup, err = rt.fetch(withCommitSigningApp(fetchCtx, owner), from.source.RepoURL, ref, token)
+	if err != nil {
+		rt.emitStep(attemptID, "detecting", "failed")
+		return "", "", nil, err
+	}
+	if commit == "" {
+		cleanup()
+		return "", "", nil, candidateRefusedError("the commit of " + ref + " could not be resolved")
+	}
+	if owner != svc.Name {
+		// The fetch applied the rules of the app that holds the repository; the service may have its own.
+		if err := rt.verifyCheckoutSigning(withCommitSigningApp(fetchCtx, svc.Name), from.source.RepoURL, commit); err != nil {
+			cleanup()
+			rt.emitStep(attemptID, "detecting", "failed")
+			return "", commit, nil, err
+		}
+	}
+	rt.emitStep(attemptID, "detecting", "done")
+	return dir, commit, cleanup, nil
 }
 
 // removeCandidate deletes the copy, then the row, so a failure leaves the row for the next pass.
@@ -207,6 +260,11 @@ func (rt *Router) removeCandidate(ctx context.Context, c store.DeployCandidate) 
 	}
 	if teardownErr != nil {
 		rt.logger.Warn("api: deploy candidate teardown pending", slog.String("name", c.ServiceName), slog.String("error", teardownErr.Error()))
+	}
+	if rt.staticRootDir != "" {
+		if err := deploy.RemoveStaticTree(rt.staticRootDir, c.ServiceName); err != nil {
+			return fmt.Errorf("remove the files of the version on trial: %w", err)
+		}
 	}
 	if d, ok := rt.deployAttempts.(interface {
 		DeleteDeployAttempts(ctx context.Context, ids []string) error
@@ -283,7 +341,7 @@ func (rt *Router) sweepCandidate(ctx context.Context, listed store.DeployCandida
 	if err != nil {
 		return err
 	}
-	if gone || expired || c.Status == store.DeployCandidateRemoving || candidateIsLive(c, *app) {
+	if gone || expired || c.Status == store.DeployCandidateRemoving || rt.candidateIsLive(ctx, c, *app) {
 		if err := rt.removeCandidate(ctx, c); err != nil {
 			return err
 		}
@@ -297,6 +355,7 @@ func (rt *Router) sweepCandidate(ctx context.Context, listed store.DeployCandida
 		}
 	}
 	if c.Status == store.DeployCandidateFailed {
+		rt.removeCandidateFiles(c)
 		if _, err := rt.deleteApp(ctx, c.ServiceName); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
 			return err
 		}

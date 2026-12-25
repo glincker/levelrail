@@ -63,6 +63,9 @@ func (r *Router) localCanBuild(ctx context.Context, want string) bool {
 
 // wantPlatform is the platform app's image must have, refusing a pin its node cannot run.
 func (r *Router) wantPlatform(ctx context.Context, app string) (string, error) {
+	if part := partFrom(ctx); part != "" {
+		return part, nil
+	}
 	var q Query
 	if r.query != nil && app != "" {
 		q = r.query(ctx, app)

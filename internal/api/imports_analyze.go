@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
@@ -59,7 +60,7 @@ func (rt *Router) handleAnalyzeImport(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	token := req.Token
 	if token == "" {
-		token = rt.analysisToken(ctx, req.RepoURL)
+		token = rt.analysisToken(r, req.RepoURL)
 	}
 	open := rt.repoLayoutSource
 	if open == nil {
@@ -97,7 +98,7 @@ func (rt *Router) handleAnalyzeImport(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if errors.Is(lastErr, repolayout.ErrUnsupportedHost) {
-		writeError(w, http.StatusUnprocessableEntity, "this host has no supported file API; connect a GitHub, GitLab, Gitea, Forgejo or Bitbucket Server provider, or import a compose file or image instead")
+		writeError(w, http.StatusUnprocessableEntity, "this host has no supported file API; use GitHub, GitLab, Bitbucket, Azure DevOps, Gitea or Forgejo, or connect your self-hosted provider, or import a compose file or image instead")
 		return
 	}
 	rt.writeDetectError(w, "", req.RepoURL, lastErr)
@@ -142,17 +143,91 @@ func defaultEngineVersion(engine string) string {
 }
 
 // analysisToken resolves a read credential for repoURL from the connected
-// provider apps, or "" for a public repository.
-func (rt *Router) analysisToken(ctx context.Context, repoURL string) string {
-	if t := rt.tokenForRepo(ctx, "", repoURL, gitHubAppTokenAllowed(ctx)); t != "" {
+// provider apps, or "" for a public repository. Connected accounts are instance
+// credentials: a caller without read:sensitive, or scoped to a team, gets none.
+func (rt *Router) analysisToken(r *http.Request, repoURL string) string {
+	ctx := r.Context()
+	if !rt.callerHasAbility(r, AbilityReadSensitive) || !gitHubAppTokenAllowed(ctx) {
+		return ""
+	}
+	if t := rt.tokenForRepo(ctx, "", repoURL, true); t != "" {
 		return t
 	}
+	if rt.gitConns == nil {
+		return ""
+	}
 	for _, p := range []string{gitProviderGitLab, gitProviderGitea, gitProviderForgejo, gitProviderBitbucketServer} {
-		if _, tok, err := rt.gitTokenForRepo(ctx, p, repoURL, ""); err == nil {
+		if tok := rt.instanceAnalysisToken(ctx, p, repoURL); tok != "" {
 			return tok
 		}
 	}
-	return ""
+	return rt.cloudAnalysisToken(ctx, repoURL)
+}
+
+// cloudAnalysisToken covers Bitbucket Cloud and Azure DevOps, over https only.
+// An Azure token is used only under its own organization's URL.
+func (rt *Router) cloudAnalysisToken(ctx context.Context, repoURL string) string {
+	u, err := url.Parse(repoURL)
+	if err != nil || u.Scheme != "https" {
+		return ""
+	}
+	if strings.EqualFold(u.Host, "bitbucket.org") {
+		_, tok, err := rt.gitTokenForRepo(ctx, gitProviderBitbucket, repoURL, "")
+		if err != nil {
+			return ""
+		}
+		return tok
+	}
+	return rt.instanceAnalysisToken(ctx, gitProviderAzureDevOps, repoURL)
+}
+
+// instanceAnalysisToken uses a provider connection only for a repo under that
+// connection's own scheme, host, port and path, the default connection first.
+func (rt *Router) instanceAnalysisToken(ctx context.Context, provider, repoURL string) string {
+	conns, err := rt.gitConns.ListGitConnections(ctx, provider)
+	if err != nil {
+		rt.logger.Warn("api: repo analysis: list git connections failed", slog.String("provider", provider), slog.String("error", err.Error()))
+		return ""
+	}
+	match := ""
+	for _, c := range conns {
+		if repoUnderInstanceScheme(repoURL, c.InstanceURL) && (match == "" || c.IsDefault) {
+			match = c.ID
+		}
+	}
+	if match == "" {
+		return ""
+	}
+	_, tok, err := rt.gitConnToken(ctx, match)
+	if err != nil {
+		return ""
+	}
+	return tok
+}
+
+// repoUnderInstanceScheme is repoUnderInstance that also accepts plain http
+// when the operator saved the connection itself as http.
+func repoUnderInstanceScheme(repoURL, instanceURL string) bool {
+	repo, repoHTTP := strings.CutPrefix(repoURL, "http://")
+	instance, instanceHTTP := strings.CutPrefix(instanceURL, "http://")
+	if repoHTTP && instanceHTTP {
+		return repoUnderInstance("https://"+repo, "https://"+instance)
+	}
+	return repoUnderInstance(repoURL, instanceURL)
+}
+
+// repoUnderInstance is repoOnConnectionInstance plus the instance's path, so
+// one organization's token is not sent for another on the same host.
+func repoUnderInstance(repoURL, instanceURL string) bool {
+	if !repoOnConnectionInstance(repoURL, instanceURL) {
+		return false
+	}
+	ru, rerr := url.Parse(repoURL)
+	iu, ierr := url.Parse(instanceURL)
+	if rerr != nil || ierr != nil || strings.Contains(ru.Path, "/../") {
+		return false
+	}
+	return strings.HasPrefix(strings.ToLower(ru.Path), strings.ToLower(strings.TrimRight(iu.Path, "/"))+"/")
 }
 
 func hostOf(raw string) string {

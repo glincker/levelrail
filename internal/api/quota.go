@@ -200,6 +200,11 @@ func (rt *Router) quotaDenialFor(ctx context.Context, db quotaStore, projectID, 
 		if err != nil {
 			return nil, err
 		}
+		jobs, err := imageJobQuotaUsage(ctx, db, t.scope, t.id)
+		if err != nil {
+			return nil, err
+		}
+		used.MemoryBytes, used.NanoCPUs = used.MemoryBytes+jobs.MemoryBytes, used.NanoCPUs+jobs.NanoCPUs
 		if vs := quota.Check(limits, used, delta); len(vs) > 0 {
 			return &quotaDenial{scope: t.scope, scopeName: rt.quotaScopeName(ctx, t.scope, t.id), v: vs[0]}, nil
 		}

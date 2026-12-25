@@ -15,7 +15,7 @@ const candidateWaitPoll = 2 * time.Second
 func appsCandidateUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps candidate create <app-name> [--ref BRANCH|TAG|COMMIT | --image REF] [--ttl 4h]
-                                             [--with-init-and-sidecars] [--wait]
+                                             [--service KEY] [--with-init-and-sidecars] [--wait]
                                              run a new version beside the live app, on a private address
   %[1]s apps candidate list <app-name>       show the version on trial and its address
   %[1]s apps candidate promote <app-name>    make the version on trial live
@@ -30,7 +30,13 @@ database. It gets no volumes, published ports or deploy hooks. The app's init
 containers and sidecars stay out too, because a migration in one of them would
 change the real database; --with-init-and-sidecars runs them in the copy.
 
-promote deploys exactly the image you tried, with the same approval, freeze and
+When one repository deploys several services, --service picks the one to try;
+the others stay as they are. "list" shows which services you can pick.
+
+A static site is built from its connected repository, and its copy serves the
+built files only: forms and rules that forward to another app do not work in it.
+
+promote deploys exactly the version you tried, with the same approval, freeze and
 signature checks as any deploy. It is refused when the app's settings or live
 version changed since the trial started. One version can be on trial per app,
 and it is removed at its time limit.
@@ -159,6 +165,26 @@ func waitForCandidate(ctx context.Context, client *Client, app string, st apicli
 	}
 }
 
+// printCandidateServices lists the services of the same repository, each with the command that tries it.
+func printCandidateServices(w io.Writer, prog string, services []apiclient.DeployCandidateService) {
+	if len(services) == 0 {
+		return
+	}
+	_, _ = fmt.Fprintln(w, "services of this repository, each can be tried on its own:")
+	for _, s := range services {
+		switch {
+		case s.Active:
+			_, _ = fmt.Fprintf(w, "  %s: on trial, see %s apps candidate list %s\n", s.Service, prog, s.Name)
+		case s.Reason != "":
+			_, _ = fmt.Fprintf(w, "  %s: not available, %s\n", s.Service, s.Reason)
+		case !s.FromGit:
+			_, _ = fmt.Fprintf(w, "  %s: %s apps candidate create %s --image REF\n", s.Service, prog, s.Name)
+		default:
+			_, _ = fmt.Fprintf(w, "  %s: %s apps candidate create %s\n", s.Service, prog, s.Name)
+		}
+	}
+}
+
 func printCandidate(w io.Writer, prog, app string, st apiclient.DeployCandidateState) {
 	c := st.Candidate
 	if c == nil {
@@ -166,6 +192,7 @@ func printCandidate(w io.Writer, prog, app string, st apiclient.DeployCandidateS
 		if !st.Available {
 			_, _ = fmt.Fprintf(w, "not available here: %s\n", st.UnavailableReason)
 		}
+		printCandidateServices(w, prog, st.Services)
 		return
 	}
 	version := c.CommitSHA

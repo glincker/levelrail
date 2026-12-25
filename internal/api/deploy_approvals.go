@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -65,6 +66,11 @@ type deployApprovalResource struct {
 	AlsoRemoves []string `json:"also_removes,omitempty"`
 	// Vulnerabilities is why the vulnerability gate held a promote for review.
 	Vulnerabilities *promoteVuln `json:"vulnerabilities,omitempty"`
+	// ComposePath and Profiles are what a held compose deploy releases; Profiles is set, maybe empty, only for one.
+	// DeployedProfiles is what the last deploy enabled, while the approval is still open.
+	ComposePath      string   `json:"compose_path,omitempty"`
+	Profiles         []string `json:"profiles,omitzero"`
+	DeployedProfiles []string `json:"deployed_profiles,omitzero"`
 }
 
 func toDeployApprovalResource(a store.DeployApproval) deployApprovalResource {
@@ -174,20 +180,37 @@ func (rt *Router) fileDeployApproval(ctx context.Context, actorType, actorID, ac
 		HeldPath: opts.heldPath,
 	}
 	// Barred people are saved first, so no approval exists without them.
-	if len(opts.coRequesters) > 0 {
-		st, ok := rt.deployApprovals.(coRequesterStore)
-		if !ok {
-			return store.DeployApproval{}, errors.New("this store cannot bar additional requesters")
-		}
-		if err := st.AddDeployApprovalCoRequesters(ctx, id, opts.coRequesters); err != nil {
-			return store.DeployApproval{}, fmt.Errorf("save co-requesters: %w", err)
-		}
+	if err := rt.barFromApproval(ctx, id, opts.coRequesters); err != nil {
+		return store.DeployApproval{}, err
 	}
 	if err := rt.deployApprovals.SaveDeployApproval(ctx, a); err != nil {
 		return store.DeployApproval{}, fmt.Errorf("save approval: %w", err)
 	}
 	rt.notifyApprovalRequested(ctx, a)
 	return a, nil
+}
+
+// barFromApproval saves people who may not decide approval id besides its requester.
+func (rt *Router) barFromApproval(ctx context.Context, id string, people []string) error {
+	if len(people) == 0 {
+		return nil
+	}
+	st, ok := rt.deployApprovals.(coRequesterStore)
+	if !ok {
+		return errors.New("this store cannot bar additional requesters")
+	}
+	if err := st.AddDeployApprovalCoRequesters(ctx, id, people); err != nil {
+		return fmt.Errorf("save co-requesters: %w", err)
+	}
+	return nil
+}
+
+// barredKey is how a co-requester is stored: the user behind a principal, or type:id when there is none.
+func barredKey(human, typ, id string) string {
+	if human != "" {
+		return human
+	}
+	return typ + ":" + id
 }
 
 // expireIfStale reports a's status as DeployApprovalStatusExpired,
@@ -368,8 +391,8 @@ func (rt *Router) loadDecidableApprovalAs(ctx context.Context, id, deciderType, 
 	if reqHuman != "" && reqHuman == decHuman {
 		return store.DeployApproval{}, errSameApprover
 	}
-	if st, ok := rt.deployApprovals.(coRequesterStore); ok && decHuman != "" {
-		barred, err := st.IsDeployApprovalCoRequester(ctx, a.ID, decHuman)
+	if st, ok := rt.deployApprovals.(coRequesterStore); ok {
+		barred, err := st.IsDeployApprovalCoRequester(ctx, a.ID, barredKey(decHuman, deciderType, deciderID))
 		if err != nil {
 			return store.DeployApproval{}, fmt.Errorf("api: check co-requesters: %w", err)
 		}
@@ -406,17 +429,42 @@ const requesterLostDeployReason = "the person who requested this deploy no longe
 
 var errRequesterLostAccess = &deployApprovalDecisionError{http.StatusConflict, requesterLostDeployReason}
 
-// requesterMayStillDeploy rechecks a user or token requester at release time, so access
-// removed while a deploy waited is honoured. Other requester types are not rechecked here.
-// strict closes the gap for a deleted user or purged token; only an ownerless CI token is exempt.
+// deployRoutePattern is the route the agent gates are replayed against for a stored plain deploy.
+const deployRoutePattern = "POST /api/v1/apps/{name}/deploys"
+
+// approvalRequesterMayStillRun rechecks the requester of a deploy, replay or promote approval.
+// A promote needs access to both apps; an undo has no source app and is checked on its target.
+func (rt *Router) approvalRequesterMayStillRun(ctx context.Context, a store.DeployApproval) (bool, error) {
+	ownerless := a.RequesterRecorded && a.RequesterUserID == "" && a.RequestedByType == store.PrincipalTypeToken
+	if a.Action != store.DeployApprovalActionPromote {
+		return rt.requesterMayStillDeploy(ctx, a.ServiceName, a.RequestedByType, a.RequestedBy, true, ownerless)
+	}
+	return rt.requesterMayStillRun(ctx, store.AppAutoPromote{
+		AppName: cmp.Or(a.SourceServiceName, a.ServiceName), TargetApp: a.ServiceName,
+		EnabledByType: a.RequestedByType, EnabledByID: a.RequestedBy,
+	}, a.EnvironmentID, true, ownerless)
+}
+
+// requesterMayStillDeploy is requesterMayStillRun for a plain deploy of one app.
 func (rt *Router) requesterMayStillDeploy(ctx context.Context, service, reqType, reqID string, strict, ownerless bool) (bool, error) {
+	return rt.requesterMayStillRun(withAgentRoute(ctx, deployRoutePattern), store.AppAutoPromote{
+		AppName: service, TargetApp: service, EnabledByType: reqType, EnabledByID: reqID,
+	}, "", strict, ownerless)
+}
+
+// requesterMayStillRun rechecks a user or token requester at release time, so access
+// removed while a deploy waited is honoured. Other requester types are not rechecked here.
+// An empty envID means the target app's own environment.
+// strict closes the gap for a deleted user or purged token; only an ownerless CI token is exempt.
+func (rt *Router) requesterMayStillRun(ctx context.Context, s store.AppAutoPromote, envID string, strict, ownerless bool) (bool, error) {
+	reqType, reqID := s.EnabledByType, s.EnabledByID
 	if reqType != store.PrincipalTypeUser && reqType != store.PrincipalTypeToken {
 		return true, nil
 	}
 	if reqID == "" || rt.apps == nil {
 		return true, nil
 	}
-	svc, err := rt.apps.GetDesiredService(ctx, service)
+	svc, err := rt.apps.GetDesiredService(ctx, s.TargetApp)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		return true, nil
 	}
@@ -437,8 +485,7 @@ func (rt *Router) requesterMayStillDeploy(ctx context.Context, service, reqType,
 	if gone {
 		return !strict || ownerless, nil
 	}
-	s := store.AppAutoPromote{AppName: service, TargetApp: service, EnabledByType: reqType, EnabledByID: reqID}
-	return rt.autoPromoteAllowed(ctx, s, svc.EnvironmentID)
+	return rt.principalMayPromote(ctx, s, cmp.Or(envID, svc.EnvironmentID), true)
 }
 
 // loadDecidableApproval is loadDecidableApprovalAs for a session/token
@@ -609,8 +656,7 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 	}
 	if a.Action != store.DeployApprovalActionMoveApp && a.Action != store.DeployApprovalActionMoveDatabase &&
 		a.Action != store.DeployApprovalActionDeleteApp && a.Action != store.DeployApprovalActionRestoreApp {
-		ownerless := a.RequesterRecorded && a.RequesterUserID == "" && a.RequestedByType == store.PrincipalTypeToken
-		ok, err := rt.requesterMayStillDeploy(ctx, a.ServiceName, a.RequestedByType, a.RequestedBy, true, ownerless)
+		ok, err := rt.approvalRequesterMayStillRun(ctx, a)
 		if err != nil {
 			return deployApprovalDecisionResponse{}, fmt.Errorf("api: approve deploy approval: %w", err)
 		}
@@ -967,7 +1013,7 @@ var SystemApprovalActor = ApprovalActor{Type: "system", ID: "system", Name: "sys
 // HoldForApproval parks a deploy as awaiting_approval and opens the replay
 // approval that releases it, returning the approval id. It never uses the
 // held status, so the freeze releaser leaves the attempt alone.
-func (rt *Router) HoldForApproval(ctx context.Context, env store.Environment, serviceName, image, source string, req deploy.HeldRequest, actor ApprovalActor) (string, error) {
+func (rt *Router) HoldForApproval(ctx context.Context, env store.Environment, serviceName, image, source string, req deploy.HeldRequest, actor ApprovalActor, barred ...string) (string, error) {
 	if rt.deploySafety == nil {
 		return "", errors.New("api: hold for approval: deploy safety store not configured")
 	}
@@ -990,6 +1036,10 @@ func (rt *Router) HoldForApproval(ctx context.Context, env store.Environment, se
 	human, err := rt.approvalHuman(ctx, actor.Type, actor.ID)
 	if err != nil {
 		return "", fmt.Errorf("api: hold %q for approval: resolve requester: %w", serviceName, err)
+	}
+	// Barred people are saved first, so no approval exists without them.
+	if err := rt.barFromApproval(ctx, approvalID, barred); err != nil {
+		return "", fmt.Errorf("api: hold %q for approval: %w", serviceName, err)
 	}
 	now := time.Now().UTC()
 	if err := rt.deploySafety.SaveDeployAttempt(ctx, store.DeployAttempt{
@@ -1036,6 +1086,8 @@ func (rt *Router) applyReplayApproval(ctx context.Context, a store.DeployApprova
 		rt.failAwaitingAttempt(ctx, a, "no release handler for "+req.Kind)
 		return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusConflict, "no release handler for " + req.Kind}
 	}
+	// Claimed before the row says running, so a cancel in between finds it.
+	defer rt.OwnRelease(attempt.ID)()
 	moved, err := rt.deploySafety.TransitionDeployAttempt(ctx, attempt.ID, store.DeployAttemptStatusAwaitingApproval, store.DeployAttemptStatusRunning, "Approved by "+a.ApprovedByName)
 	if err != nil {
 		return deployApprovalDecisionResponse{}, fmt.Errorf("api: replay approval: start attempt: %w", err)

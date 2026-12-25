@@ -6,19 +6,25 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/azuredevops"
 	"github.com/glincker/levelrail/internal/gitprovider/forgepreset"
 	"github.com/glincker/levelrail/internal/gitwriteback"
 	"github.com/glincker/levelrail/internal/store"
 )
 
-const defaultGitLabInstance = "https://gitlab.com"
+const (
+	defaultGitLabInstance    = "https://gitlab.com"
+	defaultBitbucketInstance = "https://bitbucket.org"
+)
 
 // repoFixTarget is the repository a fix is written to and the host that serves it.
 type repoFixTarget struct {
 	instance string
 	repo     gitwriteback.Repo
-	// provider is empty for GitHub, else gitlab, gitea or forgejo.
+	// provider is empty for GitHub, else a git connection provider.
 	provider string
+	// connection is the saved connection the instance came from, empty for a well known host.
+	connection string
 }
 
 // repoFixTargetOf finds the host of an app's own source. A self-hosted instance is known only
@@ -27,7 +33,13 @@ func (rt *Router) repoFixTargetOf(ctx context.Context, gs store.GitSource) (repo
 	if instance, repo, ok := rt.repoFixRepo(ctx, gs.RepoURL); ok {
 		return repoFixTarget{instance: instance, repo: repo}, true, nil
 	}
-	hosts := []store.GitConnection{{Provider: gitProviderGitLab, InstanceURL: defaultGitLabInstance}}
+	hosts := []store.GitConnection{
+		{Provider: gitProviderGitLab, InstanceURL: defaultGitLabInstance},
+		{Provider: gitProviderBitbucket, InstanceURL: defaultBitbucketInstance},
+	}
+	if org := azureCloudInstance(gs.RepoURL); org != "" {
+		hosts = append(hosts, store.GitConnection{Provider: gitProviderAzureDevOps, InstanceURL: org})
+	}
 	for _, p := range forgepreset.All() {
 		hosts = append(hosts, store.GitConnection{Provider: p.Kind, InstanceURL: p.InstanceURL})
 	}
@@ -50,16 +62,31 @@ func (rt *Router) repoFixTargetOf(ctx context.Context, gs store.GitSource) (repo
 			continue
 		}
 		if repo, ok := forgeRepoFromURL(gs.RepoURL, h); ok {
-			return repoFixTarget{instance: h.InstanceURL, repo: repo, provider: h.Provider}, true, nil
+			return repoFixTarget{instance: h.InstanceURL, repo: repo, provider: h.Provider, connection: h.ID}, true, nil
 		}
 	}
 	return repoFixTarget{}, false, nil
 }
 
-// forgeRepoFromURL reads owner and name below the instance's own path. Only GitLab nests groups.
+// azureCloudInstance is the organization root of a dev.azure.com repository. Every organization
+// shares that host, so the root is known without a connection.
+func azureCloudInstance(repoURL string) string {
+	u, err := url.Parse(repoURL)
+	if err != nil || u.Scheme != "https" || !strings.EqualFold(u.Host, azureCloudHost) {
+		return ""
+	}
+	org, _, _ := strings.Cut(strings.Trim(u.Path, "/"), "/")
+	if org == "" || org == "." || org == ".." {
+		return ""
+	}
+	return "https://" + azureCloudHost + "/" + url.PathEscape(org)
+}
+
+// forgeRepoFromURL reads owner and name below the instance's own path. Only GitLab nests groups,
+// and on Azure DevOps the owner is the project.
 func forgeRepoFromURL(repoURL string, conn store.GitConnection) (gitwriteback.Repo, bool) {
 	switch conn.Provider {
-	case gitProviderGitLab, gitProviderGitea, gitProviderForgejo:
+	case gitProviderGitLab, gitProviderGitea, gitProviderForgejo, gitProviderBitbucket, gitProviderAzureDevOps:
 	default:
 		return gitwriteback.Repo{}, false
 	}
@@ -71,6 +98,13 @@ func forgeRepoFromURL(repoURL string, conn store.GitConnection) (gitwriteback.Re
 	// An https source must never have its token sent to an http instance.
 	if err != nil || inst.Scheme != u.Scheme {
 		return gitwriteback.Repo{}, false
+	}
+	if conn.Provider == gitProviderAzureDevOps {
+		// RepoFor also compares the organization, which the host alone does not tell.
+		host, path := azureRepoHostAndPath(repoURL)
+		full, ok := azuredevops.RepoFor(conn.InstanceURL, host, path)
+		project, name, _ := strings.Cut(full, "/")
+		return gitwriteback.Repo{Owner: project, Name: name}, ok && project != "" && name != ""
 	}
 	p := strings.Trim(u.Path, "/")
 	if prefix := strings.Trim(inst.Path, "/"); prefix != "" {

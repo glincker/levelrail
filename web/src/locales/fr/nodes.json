@@ -1,4 +1,9 @@
 {
+  "waitingDeploy": {
+    "title": "Un deploy attend le node {{node}}",
+    "body": "Il s'exécute automatiquement au retour du node, après une nouvelle vérification complète, et expire {{until}}. Un deploy plus récent le remplace.",
+    "cancel": "Annuler le deploy"
+  },
   "neverConnected": {
     "badge": "Jamais connecté",
     "title": "Ce node s'est enrôlé mais son agent ne s'est jamais connecté",
@@ -825,7 +830,7 @@
   "offlineApp": {
     "title": "Le node {{node}} est hors ligne, inactif depuis {{since}}",
     "titleUnknown": "Le node {{node}} est hors ligne",
-    "body": "Les conteneurs continuent de s'y exécuter, mais l'ingress du mesh est hors service et cette app ne peut pas être modifiée tant que le node n'est pas revenu.",
+    "body": "Les conteneurs continuent de s'y exécuter, mais l'ingress du mesh est hors service. Un nouveau deploy attend le retour du node, les autres modifications sont refusées.",
     "view": "Voir le node"
   },
   "taints": {

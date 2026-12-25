@@ -189,7 +189,12 @@ func (rt *Router) fetchRepoComposeMeta(ctx context.Context, name string, gs stor
 	if err := checkRepoComposeRefs(body); err != nil {
 		return none, order, http.StatusUnprocessableEntity, err.Error()
 	}
-	res, status, msg := rt.resolveRepoCompose(ctx, name, gs, dir, ref, body)
+	profiles, err := rt.repoDeployProfiles(ctx, name)
+	if err != nil {
+		rt.logger.Error("api: compose git source: load profiles failed", slog.String("error", err.Error()), slog.String("name", name))
+		return none, order, http.StatusInternalServerError, "the app's compose profiles could not be read"
+	}
+	res, status, msg := rt.resolveRepoCompose(ctx, name, gs, dir, ref, body, profiles)
 	return res, order, status, msg
 }
 
@@ -208,13 +213,25 @@ func (rt *Router) composeMembers(ctx context.Context, appID string) ([]store.Des
 	return members, nil
 }
 
-// stackNameTaken reports whether name is an app without a service row of its own: a compose app, or a
-// group that only holds static sites.
+// stackNameTaken reports whether name is an app without a service row of its own: a compose app, a
+// group that only holds static sites, or a branch deploy.
 func (rt *Router) stackNameTaken(ctx context.Context, name string) (bool, error) {
 	if taken, err := rt.composeStackExists(ctx, name); err != nil || taken {
 		return taken, err
 	}
+	if taken, err := rt.branchDeployNameTaken(ctx, name); err != nil || taken {
+		return taken, err
+	}
 	return rt.siteGroupTaken(ctx, name)
+}
+
+// branchDeployNameTaken reports whether a branch deploy or folder preview deploys as name, also while
+// it is still building or failed: its removal deletes whatever runs under that name.
+func (rt *Router) branchDeployNameTaken(ctx context.Context, name string) (bool, error) {
+	if rt.branchDeploys == nil {
+		return false, nil
+	}
+	return rt.branchDeploys.BranchDeployAppExists(ctx, name)
 }
 
 // composeStackExists reports whether name is a compose app or a reserved deleted one.
@@ -339,10 +356,13 @@ func (rt *Router) handleSetComposeSource(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	if prev, err := rt.gitSources.GetGitSource(r.Context(), name); err == nil && prev.ComposePath == "" {
-		writeError(w, http.StatusConflict, errGitSourceKindConflict.Error())
-		return
-	} else if err != nil && !errors.Is(err, store.ErrGitSourceNotFound) {
+	prevPath := ""
+	if prev, err := rt.gitSources.GetGitSource(r.Context(), name); err == nil {
+		if prevPath = prev.ComposePath; prevPath == "" {
+			writeError(w, http.StatusConflict, errGitSourceKindConflict.Error())
+			return
+		}
+	} else if !errors.Is(err, store.ErrGitSourceNotFound) {
 		rt.internalError(w, "api: compose git source: load existing failed", err, slog.String("name", name))
 		return
 	}
@@ -374,6 +394,13 @@ func (rt *Router) handleSetComposeSource(w http.ResponseWriter, r *http.Request)
 	branch := strings.TrimSpace(req.Branch)
 	if branch == "" {
 		branch = webhook.DefaultBranch
+	}
+	if composePath != prevPath {
+		// Saved first, so a new path never exists without the person who chose it.
+		if err := rt.noteComposePathChange(r, name); err != nil {
+			rt.internalError(w, "api: compose git source: record path change failed", err, slog.String("name", name))
+			return
+		}
 	}
 	result, err := rt.connectGitSource(withRequestOrigin(r.Context(), r), name, connectGitSourceParams{
 		RepoURL: req.RepoURL, Branch: branch, BuildType: spec.BuildCompose, Token: req.Token,

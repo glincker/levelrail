@@ -129,6 +129,33 @@ describe('git write-back', () => {
     )
   })
 
+  it('names the scope an Azure DevOps token needs on a 409', async () => {
+    mockApi({ status: 409, body: { error: 'no write access' } })
+    await renderInRouter(
+      <WritebackEditor
+        owner="Shop"
+        repo="app"
+        source={{ provider: 'azure_devops', connectionId: 'c2' }}
+        path="README.md"
+        author={AUTHOR}
+        onDone={() => {}}
+      />,
+    )
+    await userEvent.type(await screen.findByLabelText('File content'), ' more')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Commit and open PR' }),
+    )
+    expect(
+      await screen.findByText(
+        'The token needs the Code (read and write) scope.',
+      ),
+    ).toBeInTheDocument()
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/v1/git/repos/Shop/app/commits?provider=azure_devops&connection=c2',
+      expect.anything(),
+    )
+  })
+
   it('flags the branch field and hides secret values on a 422', async () => {
     mockApi({
       status: 422,

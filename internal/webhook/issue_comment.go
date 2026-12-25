@@ -19,6 +19,8 @@ type IssueCommentEvent struct {
 	CommenterType string
 	// CommenterID is the forge's stable user id, 0 when the payload has none.
 	CommenterID int64
+	// CommenterAccount is the stable id of forges without numeric ones.
+	CommenterAccount string
 	// PerformedViaApp is true when a GitHub App wrote the comment.
 	PerformedViaApp bool
 	SenderType      string

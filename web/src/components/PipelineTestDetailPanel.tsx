@@ -4,18 +4,21 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { usePipelineTest } from '../queries/pipelineTests'
+import { MuteTestButton } from './PipelineTestMutes'
 
 export function PipelineTestDetailPanel({
   appName,
   pipelineName,
   testId,
   gitRef,
+  muteMaxDays,
   onClose,
 }: {
   appName: string
   pipelineName: string
   testId: number
   gitRef?: string
+  muteMaxDays?: number
   onClose: () => void
 }) {
   const { t, i18n } = useTranslation('pipelines')
@@ -50,6 +53,26 @@ export function PipelineTestDetailPanel({
           </p>
           {detail.test.flaky_reason ? (
             <p className="break-words">{detail.test.flaky_reason}</p>
+          ) : null}
+          {detail.test.mute ? (
+            <p className="break-words">
+              {t('testMute.current', {
+                until: new Date(detail.test.mute.expires_at).toLocaleString(
+                  i18n.language,
+                ),
+                reason: detail.test.mute.reason,
+              })}
+            </p>
+          ) : muteMaxDays ? (
+            <MuteTestButton
+              appName={appName}
+              pipelineName={pipelineName}
+              testId={testId}
+              testName={[detail.test.class, detail.test.name]
+                .filter(Boolean)
+                .join(' ')}
+              maxDays={muteMaxDays}
+            />
           ) : null}
           {detail.test.newly_failing && detail.test.last_pass_run_number ? (
             <p>

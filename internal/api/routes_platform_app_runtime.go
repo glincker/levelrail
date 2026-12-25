@@ -96,6 +96,7 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 
 	// Scheduled jobs and one-off runs: access tiers live in routes_jobs.go.
 	rt.registerJobRoutes(mux)
+	rt.registerImageJobRoutes(mux)
 
 	// Feature flags: CRUD at AbilityWrite/AbilityRead. Evaluate is a flat AbilityRead route an app
 	// calls at runtime with a read-only token.

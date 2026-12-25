@@ -29,6 +29,7 @@ export const HUB_BLOCKERS = [
   'concurrency',
   'dependency',
   'held',
+  'node_offline',
   'starting',
 ] as const
 

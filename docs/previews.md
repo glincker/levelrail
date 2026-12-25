@@ -147,9 +147,12 @@ levelrail-cli previews approve <app> <pr> --sha <commit> --yes [--share-secrets]
 
 ```
 levelrail-cli apps previews create web --pr 42 --image ghcr.io/acme/web:pr-42
+levelrail-cli apps previews create shop --pr 42 --image web=ghcr.io/acme/web:pr-42 --image api=ghcr.io/acme/api:pr-42
 ```
 
-The app needs a connected source repository with previews enabled. Image previews never evict another preview, so at the app's preview limit the request gets 409 and you remove one first. Apps with databases or more than one service are refused with 409, as are protected environments. The GitHub Action does this for you with the `preview`, `pr-number` and `preview-teardown` inputs, see `integrations/github-action/README.md`.
+An app with several services takes one `--image SERVICE=REF` for each service it builds (`images` in the API instead of `image`). Services that already run a published image keep it. A compose app uses the compose file from its production branch. The dashboard has the same under **New preview** on the **Previews** page.
+
+The app needs a connected source repository with previews enabled. Image previews never evict another preview, so at the app's preview limit the request gets 409 and you remove one first. Apps whose source declares databases and protected environments are refused with 409. So is a static site, which has no image: send its folder with `levelrail-cli deploy --preview` instead. The app's secret and Vault values and the shared variables are not passed to an image preview, only its plain and preview variables. The GitHub Action does this for you with the `preview`, `pr-number` and `preview-teardown` inputs, see `integrations/github-action/README.md`.
 
 ## API
 

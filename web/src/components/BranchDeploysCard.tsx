@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CircleAlertGlassIcon,
@@ -7,6 +7,7 @@ import {
   ExternalLinkGlassIcon,
   GitBranchGlassIcon,
   LoaderGlassIcon,
+  PlusGlassIcon,
   TrashGlassIcon,
   type UiIcon,
 } from '@thesvg/ui-react'
@@ -39,6 +40,10 @@ import type {
   BranchDeployStatus,
 } from '../types/branchDeploy'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useCanDeploy } from '../hooks/useCanDeploy'
+
+// Zip packing and the upload form load when the dialog is opened.
+const NewPreviewDialog = lazy(() => import('./NewPreviewDialog'))
 
 const SHORT_SHA_LENGTH = 8
 
@@ -193,8 +198,17 @@ function BranchDeployRow({
   )
 }
 
-export function BranchDeploysCard({ appName }: { appName: string }) {
+export function BranchDeploysCard({
+  appName,
+  grouped = false,
+}: {
+  appName: string
+  /** appName is an app of several services, not one service. */
+  grouped?: boolean
+}) {
   const { t } = useTranslation('branchDeploys')
+  const canDeploy = useCanDeploy()
+  const [creating, setCreating] = useState(false)
   const query = useBranchDeploys(appName)
   const save = useSetBranchDeploySettings(appName)
   const remove = useDeleteBranchDeploy(appName)
@@ -263,8 +277,39 @@ export function BranchDeploysCard({ appName }: { appName: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('title')}</CardTitle>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle>{t('title')}</CardTitle>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!canDeploy}
+            aria-describedby={
+              canDeploy ? undefined : 'new-preview-no-permission'
+            }
+            onClick={() => setCreating(true)}
+          >
+            <PlusGlassIcon size="1.4em" aria-hidden="true" />
+            {t('create.button')}
+          </Button>
+        </div>
         <p className="text-sm text-muted-foreground">{t('description')}</p>
+        {canDeploy ? null : (
+          <p
+            id="new-preview-no-permission"
+            className="text-xs text-muted-foreground"
+          >
+            {t('create.noPermission')}
+          </p>
+        )}
+        {creating ? (
+          <Suspense fallback={null}>
+            <NewPreviewDialog
+              appName={appName}
+              grouped={grouped}
+              onClose={() => setCreating(false)}
+            />
+          </Suspense>
+        ) : null}
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-4">

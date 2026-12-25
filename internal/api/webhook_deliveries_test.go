@@ -144,6 +144,35 @@ func TestHandleReplayWebhookDelivery_TriggersDeploy(t *testing.T) {
 	}
 }
 
+func TestHandleReplayWebhookDelivery_UnverifiedConflict(t *testing.T) {
+	rt, db := newTestRouterWithGitSourceSecrets(t, newFakeGitSourceSecrets())
+	cookie := loginTestSession(t, rt, db)
+	seedApp(t, db, "web")
+	connectGitSource(t, rt, cookie, `{"repo_url":"https://github.com/org/web.git","branch":"main","build_type":"dockerfile"}`)
+	var fetchCalls []fakeGitSourceFetchCall
+	rt.gitSourceFetch = newFakeGitSourceFetch(&fetchCalls, t.TempDir(), new(bool), nil)
+	fb := &fakeBuilder{tag: "web:sha1"}
+	rt.builder = fb
+
+	body := pushBody("refs/heads/main")
+	if rec := postGitWebhook(t, rt, "X-Hub-Signature-256", sign([]byte("wrong-secret"), body), body, nil); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("seed delivery: status = %d, want 401", rec.Code)
+	}
+	deliveries, err := db.ListWebhookDeliveries(context.Background(), "web", 10, nil)
+	if err != nil || len(deliveries) != 1 {
+		t.Fatalf("ListWebhookDeliveries() = %d rows, err = %v, want 1", len(deliveries), err)
+	}
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/webhook-deliveries/"+deliveries[0].ID+"/replay", ""))
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("replay: status = %d, want 409; body = %s", rec.Code, rec.Body.String())
+	}
+	if fb.calls != 0 || len(fetchCalls) != 0 {
+		t.Fatalf("builder calls = %d, fetch calls = %d, want none", fb.calls, len(fetchCalls))
+	}
+}
+
 func TestHandleReplayWebhookDelivery_RequiresAbilityDeploy(t *testing.T) {
 	secrets := newFakeGitSourceSecrets()
 	rt, db := newTestRouterWithGitSourceSecrets(t, secrets)

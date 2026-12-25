@@ -185,6 +185,14 @@
     "addBuildArg": "ビルド引数を追加",
     "buildArgValuePlaceholder": "値"
   },
+  "composeProfiles": {
+    "title": "Compose プロファイル",
+    "description": "git からのデプロイでは、プロファイルのないサービスと、ここで選んだプロファイルのサービスが起動します。",
+    "save": "プロファイルを保存",
+    "saved": "プロファイルを保存しました。次のデプロイから適用されます。",
+    "notInFile": "最後にデプロイしたファイルにありません",
+    "removes": "次のデプロイで、選択を外したプロファイルのサービスは削除されます。"
+  },
   "push": {
     "title": "git pushでデプロイ",
     "description": "ベータ版です。このサーバー上のリモートにブランチをpushすると、そのコミットをそのままビルドしてデプロイします。cloneとfetchはサポートされていません。",

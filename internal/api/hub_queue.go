@@ -52,6 +52,7 @@ const (
 	hubqBlockConcurrency = "concurrency"
 	hubqBlockDependency  = "dependency"
 	hubqBlockHeld        = "held"
+	hubqBlockNodeOffline = "node_offline"
 	hubqBlockStarting    = "starting"
 
 	hubqMaxActiveRows = 500
@@ -69,7 +70,7 @@ var (
 	hubqStates   = []string{hubqStateRunning, hubqStateWaiting}
 	hubqBlockers = []string{
 		hubqBlockSlot, hubqBlockProjectSlot, hubqBlockMemory, hubqBlockQueuePaused, hubqBlockFreeze, hubqBlockApproval,
-		hubqBlockRunner, hubqBlockAppBusy, hubqBlockConcurrency, hubqBlockDependency, hubqBlockHeld, hubqBlockStarting,
+		hubqBlockRunner, hubqBlockAppBusy, hubqBlockConcurrency, hubqBlockDependency, hubqBlockHeld, hubqBlockNodeOffline, hubqBlockStarting,
 	}
 )
 
@@ -372,7 +373,10 @@ func (rt *Router) hubqDeployItems(ctx context.Context, attempts []store.DeployAt
 			}
 		case store.DeployAttemptStatusHeld:
 			it.Kind, it.Blocker = hubqKindDeploy, &hubqBlocker{Code: hubqBlockHeld}
-			if strings.HasPrefix(a.Reason, store.DeployReasonFrozen) {
+			if wait := nodeWaitOf(a); wait != nil {
+				until := wait.ExpiresAt
+				it.Blocker = &hubqBlocker{Code: hubqBlockNodeOffline, Until: &until}
+			} else if strings.HasPrefix(a.Reason, store.DeployReasonFrozen) {
 				it.Blocker = freezeBlocker(freeze(a.ServiceName))
 			}
 		case store.DeployAttemptStatusAwaitingApproval:

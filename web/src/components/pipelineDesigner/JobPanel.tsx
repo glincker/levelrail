@@ -29,6 +29,10 @@ const NOTIFY_WHEN = ['failure', 'always'] as const
 
 type StepKind = (typeof STEP_KINDS)[number] | 'notify'
 
+// Select value for placement by labels; server ids carry a prefix, so none can equal it.
+const BY_LABELS = 'labels'
+const SERVER_PREFIX = 'server:'
+
 const ICON_BUTTON = 'size-7 shrink-0 p-0'
 
 export default function JobPanel({
@@ -37,6 +41,8 @@ export default function JobPanel({
   stages,
   pending,
   notifyChannels,
+  servers,
+  serversFailed = false,
   onOp,
   onRename,
   onRemove,
@@ -48,6 +54,9 @@ export default function JobPanel({
   pending: boolean
   /** Set for project and instance pipelines, which notify a channel. */
   notifyChannels?: { value: string; label: string }[]
+  /** Connected servers a job may name; empty for callers who cannot list them. */
+  servers?: { id: string; name: string }[]
+  serversFailed?: boolean
   onOp: (op: PipelineEditOp) => void
   onRename: (to: string) => void
   onRemove: () => void
@@ -62,6 +71,21 @@ export default function JobPanel({
   const [channel, setChannel] = useState('')
   const [message, setMessage] = useState('')
   const [when, setWhen] = useState<(typeof NOTIFY_WHEN)[number]>('failure')
+  const runsOn = node.runs_on ?? []
+  const [byLabels, setByLabels] = useState(!node.node && runsOn.length > 0)
+  const [labels, setLabels] = useState(runsOn.join(' '))
+  const wantedLabels = labels.split(/[\s,]+/).filter(Boolean)
+  const services = node.services ?? []
+  const serverOptions = [...(servers ?? [])]
+  // Keep the file's own server visible even when it cannot be listed.
+  if (node.node && !serverOptions.some((s) => s.id === node.node)) {
+    serverOptions.push({ id: node.node, name: node.node })
+  }
+  const placement = byLabels
+    ? BY_LABELS
+    : node.node
+      ? SERVER_PREFIX + node.node
+      : ''
   const kinds: readonly StepKind[] = notifyChannels ? SCOPED_KINDS : STEP_KINDS
   const incomplete =
     (kind === 'run' && command.trim() === '') ||
@@ -179,6 +203,78 @@ export default function JobPanel({
           </NativeSelect>
         ) : null}
       </div>
+
+      <form
+        className="flex flex-wrap items-center gap-1.5"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (byLabels && wantedLabels.length > 0) {
+            onOp({ op: 'set_placement', job, runs_on: wantedLabels })
+          }
+        }}
+      >
+        <span className="text-xs font-semibold">{t('designer.runsOn')}</span>
+        <NativeSelect
+          aria-label={t('designer.runsOn')}
+          value={placement}
+          disabled={pending}
+          onChange={(e) => {
+            const value = e.target.value
+            if (value === BY_LABELS) {
+              setByLabels(true)
+              return
+            }
+            setByLabels(false)
+            setLabels('')
+            onOp({
+              op: 'set_placement',
+              job,
+              node: value.slice(SERVER_PREFIX.length),
+            })
+          }}
+        >
+          <option value="">{t('designer.runsOnAuto')}</option>
+          <option value={BY_LABELS}>{t('designer.runsOnLabels')}</option>
+          {serverOptions.map((s) => (
+            <option key={s.id} value={SERVER_PREFIX + s.id}>
+              {s.name}
+            </option>
+          ))}
+        </NativeSelect>
+        {byLabels ? (
+          <>
+            <Input
+              aria-label={t('designer.labels')}
+              placeholder="gpu arch=arm64"
+              value={labels}
+              onChange={(e) => setLabels(e.target.value)}
+              className="min-w-0 flex-1"
+            />
+            <Button
+              type="submit"
+              size="sm"
+              variant="outline"
+              disabled={
+                pending ||
+                wantedLabels.length === 0 ||
+                wantedLabels.join(' ') === runsOn.join(' ')
+              }
+            >
+              {t('designer.setLabels')}
+            </Button>
+          </>
+        ) : null}
+        {serversFailed ? (
+          <p className="w-full text-xs text-muted-foreground">
+            {t('designer.serversFailed')}
+          </p>
+        ) : null}
+        {services.length > 0 ? (
+          <p className="w-full text-xs break-words text-muted-foreground">
+            {t('designer.services', { names: services.join(', ') })}
+          </p>
+        ) : null}
+      </form>
 
       <ol aria-label={t('definitionGraph.steps')} className="space-y-1">
         {steps.map((step, i) => (

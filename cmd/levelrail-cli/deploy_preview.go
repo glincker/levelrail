@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
-	"github.com/glincker/levelrail/internal/sourceupload"
 	"github.com/glincker/levelrail/internal/spec"
 )
 
@@ -54,7 +53,7 @@ func checkPreviewFlags(fs *flag.FlagSet) error {
 	var bad []string
 	fs.Visit(func(f *flag.Flag) {
 		switch f.Name {
-		case "env", "secret", "env-file", "build-env", "upload-hash", "static", "wait-url", "watch", "watch-timeout", "port":
+		case "env", "secret", "env-file", "build-env", "upload-hash", "wait-url", "watch", "watch-timeout", "port":
 			bad = append(bad, "--"+f.Name)
 		}
 	})
@@ -96,30 +95,64 @@ type previewDeployResult struct {
 	ExpiresAt string `json:"expires_at,omitempty"`
 }
 
-// runPreviewDeploy uploads plan and runs it as a preview of an app that already exists.
-func runPreviewDeploy(ctx context.Context, client *Client, prog string, inf upInference, plan sourceupload.Plan, name string, maxBytes int64, timeout time.Duration, up *deployUploadResult, stdout, stderr io.Writer, of outputFlags, jsonOut bool) int {
-	app := inf.Flags.name
-	if _, exists, err := lookupApp(ctx, client, app); err != nil {
+// inferPreview is what the folder says about its build. A preview runs with the app's own shape, so
+// a compose file, an app.yaml or a folder that is not recognized leaves the choice to the server.
+func inferPreview(dir, app string) upInference {
+	inf, err := inferUp(dir, upFlags{name: app, upload: true}, gitSource{})
+	if err != nil || (inf.Flags.buildType != spec.BuildDockerfile && inf.Flags.buildType != spec.BuildRailpack) {
+		return upInference{Dir: dir, Flags: createFlags{name: app}}
+	}
+	return inf
+}
+
+func previewBuild(inf upInference) apiclient.LocalPreviewBuild {
+	b := apiclient.LocalPreviewBuild{Type: inf.Flags.buildType}
+	if b.Type == spec.BuildDockerfile {
+		b.Path = inf.Flags.dockerfile
+	}
+	return b
+}
+
+// previewAppExists also finds an app that runs several services, which has no app row of its own.
+func previewAppExists(ctx context.Context, client *Client, app string) (bool, error) {
+	if _, exists, err := lookupApp(ctx, client, app); err != nil || exists {
+		return exists, err
+	}
+	_, err := client.GetAppGroup(ctx, app)
+	if isNotFound(err) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+// previewDeploy is one folder or zip to run as a preview of app.
+type previewDeploy struct {
+	app, name string
+	build     apiclient.LocalPreviewBuild
+	timeout   time.Duration
+	upload    func(*Client) (hash string, err error)
+}
+
+// runPreviewDeploy uploads d and runs it as a preview of an app that already exists.
+func runPreviewDeploy(ctx context.Context, client *Client, prog string, d previewDeploy, stdout, stderr io.Writer, of outputFlags, jsonOut bool) int {
+	app, name := d.app, d.name
+	if exists, err := previewAppExists(ctx, client, app); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("look up app %q: %w", app, err))
 	} else if !exists {
 		return reportError(stdout, stderr, jsonOut, newValidationError("app %q does not exist yet: a preview is a copy of a running app. Name another app with --app, or create this one with \"%s deploy\"", app, prog))
 	}
-	hash, err := packAndUpload(ctx, client, app, plan, maxBytes, up, stderr, jsonOut)
+	hash, err := d.upload(client)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	req := apiclient.LocalPreviewRequest{Name: name, UploadHash: hash, Build: apiclient.LocalPreviewBuild{Type: inf.Flags.buildType}}
-	if inf.Flags.buildType == spec.BuildDockerfile {
-		req.Build.Path = inf.Flags.dockerfile
-	}
-	started, err := client.CreateLocalPreview(ctx, app, req)
+	started, err := client.CreateLocalPreview(ctx, app, apiclient.LocalPreviewRequest{Name: name, UploadHash: hash, Build: d.build})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview %q of app %q: %w", name, app, err))
 	}
 	if !jsonOut {
 		_, _ = fmt.Fprintf(stderr, "building preview %q of app %q\n", name, app)
 	}
-	row, done, err := waitForPreview(ctx, client, app, started, timeout)
+	row, done, err := waitForPreview(ctx, client, app, started, d.timeout)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("the preview keeps deploying on the server, check it with \"%s apps branch-deploys list %s\": %w", prog, app, err))
 	}
@@ -147,7 +180,8 @@ func printPreviewResult(stdout, stderr io.Writer, prog string, res previewDeploy
 			_, _ = fmt.Fprintln(stdout, res.URL)
 		}
 		_, _ = fmt.Fprintf(stderr, "preview %q is ready\n", res.Name)
-		if res.URL == "" {
+		// The server's own note is more exact when no service has a domain.
+		if res.URL == "" && !strings.HasPrefix(res.Note, "no URL") {
 			_, _ = fmt.Fprintln(stderr, "it has no URL: set an apps base domain or a primary domain on the server")
 		}
 		if res.Note != "" {

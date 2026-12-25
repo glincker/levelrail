@@ -155,6 +155,23 @@ levelrail-cli apps previews settings web --database seed --seed-database web-db
 
 The strategy applies to single-service apps. A multi-service app, or an app whose `app.yaml` declares `databases:`, uses that file instead. Mark a database with `ephemeralInPreviews: true` there to give every preview its own copy.
 
+### Workers in previews
+
+Previews start no worker processes. To test queue features, turn them on:
+
+```sh
+levelrail-cli apps previews settings web --database fresh --run-workers
+```
+
+In the dashboard the switch is "Run workers in previews" on the app's Previews page. Turn it off with `--run-workers=false`, which also stops the workers of previews that are already running.
+
+- It needs the `fresh` database strategy and a single-service app. `seed` is refused, because the copy can hold pending jobs from production. A preview seeded before you switched to `fresh` keeps its data, so its workers stay off until you reopen the pull request. Workers start only after the preview's own database is attached and any migration command has succeeded. If that cannot be confirmed, the preview comes up without workers and its status says why.
+- Each worker runs once, within the preview's memory and CPU limits. A worker scaled to zero on the app stays at zero.
+- Fork pull requests never run workers, also not after approval or with fork secrets on.
+- **Shared queues are not isolated.** Workers use the preview's variables. A queue, mail or payment service that production also uses is reached from the preview. Give the preview its own values with preview environment overrides. Redis URLs inherited from production are removed like other database settings.
+- Workers do not start while a secret or Vault variable cannot be read, or holds a database address you did not set for previews. The preview status names the variable, never its value.
+- Rolling a preview back stops its workers. They start again with the next push.
+
 ## Resources, idle sleep, and visibility
 
 - Each preview gets 256Mi of memory and 0.25 CPU by default. Change them with `--memory` and `--cpu`.
@@ -181,12 +198,14 @@ From the next preview deploy, each preview gets its own mail inbox and its SMTP 
 
 ## Pull request feedback
 
-Previews can report back to GitHub: a commit status on each deploy, and one pull request comment that is updated in place. This is off by default and opts in per app:
+Previews can report back to the git provider (GitHub, GitLab, Bitbucket, Gitea, Forgejo or Azure DevOps): a commit status on each deploy, and one pull request comment that is updated in place. This is off by default and opts in per app:
 
 ```sh
 levelrail-cli apps previews pr-status enable web
 levelrail-cli apps previews pr-status disable web
 ```
+
+Azure DevOps needs extra token scopes and, for apps connected earlier, a new webhook registration. See [Azure DevOps](/azure-devops#pull-request-previews).
 
 The control plane can switch commit statuses and deployments off for every app with `APP_GIT_STATUS_ENABLED=false`.
 
@@ -230,10 +249,14 @@ levelrail-cli deploy --preview
 The folder is uploaded, built and started next to the app with its own URL, which is printed when it is ready. The app itself is not changed.
 
 - The name defaults to your user name and the current git branch, for example `dana/new-header`. Send the folder again to update the same preview, or pick a name with `--preview=NAME`.
-- It follows the branch deploy rules: same environment, limits, password protection, database setting, cap per app and idle time. It shows on the **Previews** page and in `apps branch-deploys list`, marked as sent from a computer.
+- In the dashboard, use **New preview** on the app's **Previews** page and pick a folder or a `.zip`, or give images your CI built. Files that usually hold secrets, such as `.env` and key files, are left out of a picked folder before it is sent.
+- The folder is built the way the app is: one service, a static site, every service of a multi-service app, or the compose file found in the folder.
+- The app's plain variables are passed. Its secret and Vault values and the shared variables are not, because anyone who can deploy can send a folder. Set what the preview needs as preview variables.
+- It follows the branch deploy rules: same limits, password protection, database setting, cap per app and idle time. It shows on the **Previews** page and in `apps branch-deploys list`, marked as sent from a computer.
 - Remove it on the **Previews** page or with `levelrail-cli apps branch-deploys delete <app> <slug>`. The command prints that line for you.
-- The app must exist and run a single service. Compose apps, static sites, multi-service apps and apps that require signed commits are refused. So are apps in a protected environment or a deploy freeze.
-- The API is `POST /api/v1/apps/{name}/branch-deploys/local` with a `name`, the `upload_hash` of an earlier upload and a `build` type.
+- The app must exist. A multi-service app needs a connected repository or a compose file. Apps that require signed commits are refused, also when only one of their services does. So are apps in a protected environment or a deploy freeze.
+- A compose folder that holds files which usually carry secrets is refused. Leave them out and send the values as variables.
+- The API is `POST /api/v1/apps/{name}/branch-deploys/local` with a `name`, the `upload_hash` of an earlier upload and a `build` with a `type` of `dockerfile`, `railpack`, `static` or `compose`. An empty type builds it like the app.
 
 ### A database for each branch
 
@@ -288,12 +311,12 @@ A command is a line at the start of a pull request comment, outside code fences,
 | `/levelrail preview redeploy` | Redeploys this pull request's preview (previews must be enabled). |
 | `/levelrail help` | Lists the commands. |
 
-The commenter must have `write` or `admin` permission on the repository, (on GitLab, the Developer role or higher), checked against the provider for each command and refused if the lookup fails. Comments from bots and GitHub Apps are ignored, each comment id runs once, and per-pull-request and per-user rate limits apply (`APP_PR_COMMENT_COMMANDS_PER_PR_PER_MINUTE`, `APP_PR_COMMENT_COMMANDS_PER_USER_PER_MINUTE`). The commands work on GitHub, and in beta on GitLab, Gitea and Forgejo. There is no `/destroy` or `/deploy` command: teardown stays with closing the pull request or the CLI. Built and tested, not proven on a real host.
+The commenter must have `write` or `admin` permission on the repository, (on GitLab, the Developer role or higher), checked against the provider for each command and refused if the lookup fails. Comments from bots and GitHub Apps are ignored, each comment id runs once, and per-pull-request and per-user rate limits apply (`APP_PR_COMMENT_COMMANDS_PER_PR_PER_MINUTE`, `APP_PR_COMMENT_COMMANDS_PER_USER_PER_MINUTE`). The commands work on GitHub, and in beta on GitLab, Gitea, Forgejo and Bitbucket Cloud (see [Pull request comment commands](/pr-comment-commands) for the webhook trigger and permission Bitbucket needs). There is no `/destroy` or `/deploy` command: teardown stays with closing the pull request or the CLI. Built and tested, not proven on a real host.
 
 ## Not yet
 
 - **Migration step with `shared`, `app.yaml` databases or a `fresh` database of another engine.** `migrate_command` works with the `none` and `seed` strategies, and with `fresh` on PostgreSQL, MySQL and MariaDB. With the others the preview fails with a message saying so.
-- **Comment commands on Bitbucket.** Bitbucket pull requests do not accept comment commands.
+- **Comment commands on Bitbucket Data Center.** Only Bitbucket Cloud pull requests accept comment commands.
 
 ## Preview host templates
 

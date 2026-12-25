@@ -80,12 +80,31 @@ func (db *DB) FinishRestoreHistory(ctx context.Context, id, status, errMsg, fini
 	return nil
 }
 
+const restoreHistoryColumns = `id, database_name, resource_kind, service_name, volume_name, backup_history_id, ` + runStatusColumn + `, error, started_at, finished_at`
+
+// GetRestoreHistory returns one restore attempt, or ErrRestoreHistoryNotFound.
+func (db *DB) GetRestoreHistory(ctx context.Context, id string) (RestoreHistory, error) {
+	rows, err := db.QueryContext(ctx, `SELECT `+restoreHistoryColumns+` FROM restore_history WHERE id = ?`, id)
+	if err != nil {
+		return RestoreHistory{}, fmt.Errorf("store: get restore history %q: %w", id, err)
+	}
+	defer func() { _ = rows.Close() }()
+	out, err := scanRestoreHistoryRows(rows)
+	if err != nil {
+		return RestoreHistory{}, fmt.Errorf("store: get restore history %q: %w", id, err)
+	}
+	if len(out) == 0 {
+		return RestoreHistory{}, ErrRestoreHistoryNotFound
+	}
+	return out[0], nil
+}
+
 // ListRestoreHistory returns every restore attempt for databaseName,
 // newest first (migrations/0019's own index is built for exactly this
 // query shape, the same as ListBackupHistory's).
 func (db *DB) ListRestoreHistory(ctx context.Context, databaseName string) ([]RestoreHistory, error) {
 	rows, err := db.reader().QueryContext(ctx, `
-		SELECT id, database_name, resource_kind, service_name, volume_name, backup_history_id, status, error, started_at, finished_at
+		SELECT `+restoreHistoryColumns+`
 		FROM restore_history
 		WHERE database_name = ?
 		ORDER BY started_at DESC
@@ -129,7 +148,7 @@ func scanRestoreHistoryRows(rows *sql.Rows) ([]RestoreHistory, error) {
 // ListRestoreHistory.
 func (db *DB) ListServiceVolumeRestoreHistory(ctx context.Context, serviceName, volumeName string) ([]RestoreHistory, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, database_name, resource_kind, service_name, volume_name, backup_history_id, status, error, started_at, finished_at
+		SELECT `+restoreHistoryColumns+`
 		FROM restore_history
 		WHERE resource_kind = ? AND service_name = ? AND volume_name = ?
 		ORDER BY started_at DESC

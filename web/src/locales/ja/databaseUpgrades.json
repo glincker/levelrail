@@ -15,7 +15,10 @@
     "blockersTitle": "アップグレードがブロックされています",
     "manualReason": "手動でのアップグレードが必要です",
     "backupCtaTitle": "安全にアップグレードするために、バックアップ先を設定してください",
-    "backupCtaButton": "バックアップ先を設定"
+    "backupCtaButton": "バックアップ先を設定",
+    "serverOfflineTitle": "サーバーが接続されていません",
+    "serverOfflineBody": "このデータベースのサーバーは現在接続されていません。接続が戻るとアップグレードできます。",
+    "serverOfflineButton": "サーバーを開く"
   },
   "support": {
     "supported": "サポート対象",
@@ -122,7 +125,8 @@
       "volume_snapshot": "ボリュームのスナップショットからロールバック",
       "backup_restore": "バックアップのリストアからロールバック"
     },
-    "reason": "理由: {{reason}}"
+    "reason": "理由: {{reason}}",
+    "waitingServer": "{{date}} からサーバーを待っています。接続が戻るとアップグレードを続行します。データはそのまま残ります。"
   },
   "steps": {
     "backup": {

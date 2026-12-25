@@ -23,6 +23,19 @@ export interface PipelineTestSummary {
   newly_failing: boolean
   last_pass_run_number?: number
   last_pass_commit_sha?: string
+  mute?: PipelineTestMute
+}
+
+export interface PipelineTestMute {
+  id: number
+  job: string
+  suite?: string
+  class?: string
+  name: string
+  reason: string
+  created_by: string
+  created_at: string
+  expires_at: string
 }
 
 export interface PipelineTestPage {
@@ -32,6 +45,8 @@ export interface PipelineTestPage {
   offset: number
   tests: PipelineTestSummary[]
   truncated?: boolean
+  mutes: PipelineTestMute[]
+  mute_max_days: number
 }
 
 export interface PipelineTestResult {

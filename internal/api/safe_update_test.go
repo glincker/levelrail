@@ -3,11 +3,14 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -66,5 +69,87 @@ func TestTemplateUpgrade_BadUpdateRollsBackAndRestoresSnapshot(t *testing.T) {
 	svc, err := db.GetDesiredService(context.Background(), "safe-web")
 	if err != nil || svc.Image != "nginx:1.27.0" {
 		t.Fatalf("service image = %v, %v; want the previous one", svc, err)
+	}
+}
+
+// discardBackup is the archive and the upload side of a real backup runner.
+type discardBackup struct{}
+
+func (discardBackup) Archive(context.Context, string) (io.ReadCloser, error) {
+	return io.NopCloser(strings.NewReader("tar")), nil
+}
+
+func (discardBackup) ArchiveExcluding(context.Context, string, []string) (io.ReadCloser, error) {
+	return io.NopCloser(strings.NewReader("tar")), nil
+}
+
+func (discardBackup) Upload(_ context.Context, _ backup.Destination, _ string, r io.Reader, _ int64) error {
+	_, err := io.Copy(io.Discard, r)
+	return err
+}
+
+// A rollback replaces the whole volume, so the snapshots behind it must hold what the policy leaves out.
+func TestSafetySnapshotsIgnoreUserExcludes(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	db := openTestDB(t)
+	runner := &backup.Runner{
+		Store: db, Uploader: discardBackup{}, VolumeArchiver: discardBackup{},
+		Volume: &backup.VolumeBackupOptions{Policies: db},
+	}
+	rt := NewRouter(discardLogger(), testBrand(), db, WithServiceVolumeBackupRunner(runner))
+	if err := db.SaveBackupTarget(ctx, store.BackupTarget{ID: "tgt_1", Name: "disk", Endpoint: store.LocalEndpointScheme + "/backups"}); err != nil {
+		t.Fatal(err)
+	}
+	seedScheduleProject(t, db, "p1", "web", false)
+	if err := db.SetVolumeBackupPolicy(ctx, store.VolumeBackupPolicy{ServiceName: "web", VolumeName: "data", Excludes: []string{"cache"}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rt.runtimeSettings.Set(ctx, runtimesettings.KeyProjectRestorePointPollSeconds, json.RawMessage("1"), "test"); err != nil {
+		t.Fatal(err)
+	}
+	excludes := func(id string) string {
+		t.Helper()
+		paths, err := db.GetBackupExcludes(ctx, id)
+		if err != nil {
+			t.Fatalf("excludes of %q: %v", id, err)
+		}
+		return strings.Join(paths, ",")
+	}
+
+	if err := runner.RunVolumeBackup(ctx, "bkh_plain", "web", "data", "app-web-data", "tgt_1", ""); err != nil {
+		t.Fatal(err)
+	}
+	if got := excludes("bkh_plain"); got != "cache" {
+		t.Fatalf("an ordinary backup left out %q, want cache", got)
+	}
+
+	svc, err := db.GetDesiredService(ctx, "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, _, err := rt.backupVolumeNow(ctx, *svc, "data", "tgt_1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := excludes(id); got != "" {
+		t.Errorf("the upgrade snapshot left out %q", got)
+	}
+
+	pt, err := rt.runScheduledRestorePoint(ctx, "p1", restoreSchedule{Enabled: true, Cron: "0 3 * * *", Keep: 2}, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, it := range pt.Items {
+		if it.Kind == "volume" {
+			found = true
+			if got := excludes(it.BackupHistoryID); got != "" || it.Status != store.RestorePointReady {
+				t.Errorf("restore point item %+v left out %q", it, got)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("the restore point holds no volume")
 	}
 }

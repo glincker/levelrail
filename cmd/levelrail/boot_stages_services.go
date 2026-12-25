@@ -81,6 +81,7 @@ func (s *bootState) buildRunners() error {
 			ArchiveExcludes:   mailKeyBackupExcludes(db),
 			SqliteSnapshotter: &backup.ContainerSqliteSnapshotter{Runtime: client},
 			Uploader:          routedStorage(agentRegistry),
+			Cancels:           &backup.RunCancels{},
 		}
 		backupRunner.Nodes = appVolumeNodes(db, client, agentRegistry)
 		backupVerifyRunner = &backup.VerifyRunner{

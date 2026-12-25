@@ -36,7 +36,11 @@ type DeployCandidate struct {
 	GitRef    string
 	CommitSHA string
 	Host      string
-	// BaseImage and ConfigHash are the live app's when the copy started.
+	// StaticDir holds the built files of a static site's candidate, which has no service; StaticDigest is their content.
+	StaticDir    string
+	StaticDigest string
+	// BaseImage and ConfigHash are the live app's when the copy started. For a static site BaseImage is
+	// the directory it was served from.
 	BaseImage  string
 	ConfigHash string
 	AttemptID  string
@@ -45,13 +49,13 @@ type DeployCandidate struct {
 	ExpiresAt  time.Time
 }
 
-const deployCandidateColumns = `id, app_name, service_name, status, reason, image, image_id, git_ref, commit_sha, host, base_image, config_hash, attempt_id, created_by, created_at, expires_at`
+const deployCandidateColumns = `id, app_name, service_name, status, reason, image, image_id, git_ref, commit_sha, host, base_image, config_hash, attempt_id, created_by, created_at, expires_at, static_dir, static_digest`
 
 func scanDeployCandidate(scan func(...any) error) (DeployCandidate, error) {
 	var c DeployCandidate
 	var created, expires string
 	if err := scan(&c.ID, &c.AppName, &c.ServiceName, &c.Status, &c.Reason, &c.Image, &c.ImageID, &c.GitRef, &c.CommitSHA,
-		&c.Host, &c.BaseImage, &c.ConfigHash, &c.AttemptID, &c.CreatedBy, &created, &expires); err != nil {
+		&c.Host, &c.BaseImage, &c.ConfigHash, &c.AttemptID, &c.CreatedBy, &created, &expires, &c.StaticDir, &c.StaticDigest); err != nil {
 		return DeployCandidate{}, err
 	}
 	var err error
@@ -67,9 +71,9 @@ func scanDeployCandidate(scan func(...any) error) (DeployCandidate, error) {
 // CreateDeployCandidate inserts c; an app holds at most one candidate.
 func (db *DB) CreateDeployCandidate(ctx context.Context, c DeployCandidate) error {
 	res, err := db.ExecContext(ctx, `INSERT INTO deploy_candidates (`+deployCandidateColumns+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
 		c.ID, c.AppName, c.ServiceName, c.Status, c.Reason, c.Image, c.ImageID, c.GitRef, c.CommitSHA, c.Host, c.BaseImage,
-		c.ConfigHash, c.AttemptID, c.CreatedBy, c.CreatedAt.UTC().Format(time.RFC3339), c.ExpiresAt.UTC().Format(time.RFC3339))
+		c.ConfigHash, c.AttemptID, c.CreatedBy, c.CreatedAt.UTC().Format(time.RFC3339), c.ExpiresAt.UTC().Format(time.RFC3339), c.StaticDir, c.StaticDigest)
 	if err != nil {
 		return fmt.Errorf("store: create deploy candidate of %q: %w", c.AppName, err)
 	}
@@ -85,8 +89,8 @@ func (db *DB) CreateDeployCandidate(ctx context.Context, c DeployCandidate) erro
 // never revived: it reports ErrDeployCandidateNotFound like a missing one.
 func (db *DB) UpdateDeployCandidate(ctx context.Context, c DeployCandidate) error {
 	res, err := db.ExecContext(ctx, `UPDATE deploy_candidates SET status = ?, reason = ?, image = ?, image_id = ?, commit_sha = ?,
-		base_image = ?, config_hash = ?, attempt_id = ? WHERE id = ? AND status <> ?`,
-		c.Status, c.Reason, c.Image, c.ImageID, c.CommitSHA, c.BaseImage, c.ConfigHash, c.AttemptID, c.ID, DeployCandidateRemoving)
+		base_image = ?, config_hash = ?, attempt_id = ?, static_dir = ?, static_digest = ? WHERE id = ? AND status <> ?`,
+		c.Status, c.Reason, c.Image, c.ImageID, c.CommitSHA, c.BaseImage, c.ConfigHash, c.AttemptID, c.StaticDir, c.StaticDigest, c.ID, DeployCandidateRemoving)
 	if err != nil {
 		return fmt.Errorf("store: update deploy candidate of %q: %w", c.AppName, err)
 	}

@@ -32,6 +32,12 @@
     "error": "Die Vorschau konnte nicht genehmigt werden."
   },
   "lifecycle": {
+    "workers": {
+      "label": "Worker in Vorschauen ausführen",
+      "hint": "Startet in einer Pull-Request-Vorschau je einen Worker-Prozess, sobald ihre eigene Datenbank verbunden ist. Nur für Apps mit einem Dienst, nie für Forks.",
+      "needsDatabase": "Erfordert die Strategie „Neu“. Eine befüllte Kopie kann ausstehende Jobs aus der Produktion enthalten, daher laufen Worker nie darauf.",
+      "warning": "Gemeinsame Warteschlangen sind nicht isoliert. Worker nutzen die Variablen der Vorschau. Eine Warteschlange, ein E-Mail- oder Zahlungsdienst, den auch die Produktion nutzt, wird also aus der Vorschau erreicht."
+    },
     "title": "Lebenszyklus, Ressourcen und Freigabe",
     "description": "Wie viele Vorschauen eine App behält, wie groß sie sind, auf welche Daten sie zugreifen können und wer sie sehen kann.",
     "unavailable": "Vorschau-Einstellungen sind auf dieser Control Plane nicht verfügbar.",
@@ -93,6 +99,7 @@
   "prCommands": {
     "title": "Pull-Request-Befehle",
     "description": "Erlauben Sie Personen mit Schreibzugriff auf das Repository, /levelrail redeploy, rollback, status und preview redeploy aus einem Pull-Request-Kommentar auszuführen. Freezes, Genehmigungen und Deploy-Richtlinien gelten weiterhin. Fügen Sie dem Repository-Webhook das Ereignis Issue comments hinzu.",
+    "bitbucketHint": "Bitbucket: Fügen Sie einem früher angelegten Webhook den Trigger \"Pull request: Comment created\" hinzu. Das verbundene Konto braucht Admin-Rechte am Repository.",
     "enabledLabel": "Kommentarbefehle für Pull Requests aktiviert",
     "forksTitle": "Befehle bei Pull Requests aus Forks erlauben",
     "forksDescription": "Aus, sofern Sie es nicht aktivieren. Ein Pull Request aus einem Fork kann von jedem stammen.",
@@ -149,7 +156,7 @@
     "saved": "Vorschau-Einstellungen gespeichert.",
     "error": "Die Vorschau-Einstellungen konnten nicht aktualisiert werden."
   },
-  "pushOnlyProvider": "Dieses Repository stammt von Azure DevOps, das nur bei Push deployt. Pull-Request-Vorschauen sind nicht verfügbar.",
+  "azureHint": "Azure DevOps sendet Pull Requests über Service Hooks. Wurde diese App verbunden, bevor Pull-Request-Vorschauen unterstützt wurden, registrieren Sie ihren Webhook erneut. Für den Link-Kommentar benötigt das Token außerdem den Bereich „PR threads (Read & write)“.",
   "previewMode": {
     "groupLabel": "Modus der Deploy-Vorschau",
     "default": "{{label}} (Standard)",

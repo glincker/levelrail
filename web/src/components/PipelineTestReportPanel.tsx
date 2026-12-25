@@ -73,6 +73,12 @@ export function PipelineTestReportPanel({
           />
         </div>
       ) : null}
+      {report.muted?.length ? (
+        <p className="text-xs break-words text-foreground">
+          <Badge variant="muted">{t('testMute.badge')}</Badge>{' '}
+          {t('testMute.report', { names: report.muted.join(', ') })}
+        </p>
+      ) : null}
       {report.truncated ? (
         <p className="text-xs text-muted-foreground">
           {t('testReport.truncated')}

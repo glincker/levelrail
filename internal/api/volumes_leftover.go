@@ -203,6 +203,16 @@ func (rt *Router) volumeUse(ctx context.Context, skipKind, skipName string) (vol
 		}
 		hold(s.SnapshotVolume, anyNode)
 	}
+	// A running upgrade may need its snapshot to revert.
+	runs, err := rt.majorUpgrades.ListActiveDBUpgradeRuns(ctx)
+	if err != nil {
+		return u, fmt.Errorf("list running upgrades: %w", err)
+	}
+	for _, r := range runs {
+		if r.SnapshotVolume != "" && (skipKind != store.NodeMoveKindDatabase || r.DatabaseName != skipName) {
+			hold(r.SnapshotVolume, anyNode)
+		}
+	}
 	moves, err := rt.finishedAndRunningMoves(ctx)
 	if err != nil {
 		return u, err
@@ -352,19 +362,19 @@ func (rt *Router) databaseUpgradeSnapshots(ctx context.Context, d store.DesiredD
 		return nil, err
 	}
 	var out []upgradeSnapshot
-	add := func(volume, startedAt, majorID string) {
+	add := func(volume, node, startedAt, majorID string) {
 		started, err := time.Parse(time.RFC3339Nano, startedAt)
 		if err != nil || started.Before(created) || !strings.HasPrefix(volume, databaseVolumePrefix+d.Name+"-data-pre") {
 			return
 		}
-		// Upgrades only run on the control plane's own Docker, so that is where the copy is.
-		out = append(out, upgradeSnapshot{volumeTarget{name: volume, shared: use.heldOn(volume, "")}, majorID})
+		out = append(out, upgradeSnapshot{volumeTarget{node: node, name: volume, shared: use.heldOn(volume, node)}, majorID})
 	}
 	for _, u := range majors {
-		add(u.SnapshotVolume, u.StartedAt, u.ID)
+		// Major upgrades only run on the control plane's own Docker, so that is where the copy is.
+		add(u.SnapshotVolume, "", u.StartedAt, u.ID)
 	}
 	for _, r := range runs {
-		add(r.SnapshotVolume, r.CreatedAt, "")
+		add(r.SnapshotVolume, rt.volumeNode(d.NodeID), r.CreatedAt, "")
 	}
 	return out, nil
 }

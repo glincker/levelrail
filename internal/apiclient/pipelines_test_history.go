@@ -68,6 +68,21 @@ type PipelineTestSummary struct {
 	NewlyFailing   bool      `json:"newly_failing"`
 	LastPassNumber int       `json:"last_pass_run_number,omitempty"`
 	LastPassSHA    string    `json:"last_pass_commit_sha,omitempty"`
+	// Mute is set while the test's failures do not fail its job.
+	Mute *PipelineTestMute `json:"mute,omitempty"`
+}
+
+// PipelineTestMute is a live mute of one test.
+type PipelineTestMute struct {
+	ID        int64     `json:"id"`
+	Job       string    `json:"job"`
+	Suite     string    `json:"suite,omitempty"`
+	Class     string    `json:"class,omitempty"`
+	Name      string    `json:"name"`
+	Reason    string    `json:"reason"`
+	CreatedBy string    `json:"created_by"`
+	CreatedAt time.Time `json:"created_at"`
+	ExpiresAt time.Time `json:"expires_at"`
 }
 
 // PipelineTestPage is one page of a pipeline's tests.
@@ -78,6 +93,9 @@ type PipelineTestPage struct {
 	Offset    int                   `json:"offset"`
 	Tests     []PipelineTestSummary `json:"tests"`
 	Truncated bool                  `json:"truncated,omitempty"`
+	// Mutes lists every live mute of the pipeline.
+	Mutes       []PipelineTestMute `json:"mutes"`
+	MuteMaxDays int                `json:"mute_max_days"`
 }
 
 // PipelineTestResult is one test's result in one run.
@@ -113,4 +131,16 @@ func (c *Client) ListPipelineTests(ctx context.Context, app, name string, q Pipe
 func (c *Client) GetPipelineTest(ctx context.Context, app, name string, id int64, q PipelineTestsQuery) (PipelineTestDetail, error) {
 	var out PipelineTestDetail
 	return out, c.do(ctx, http.MethodGet, pipelinePath(app, "pipelines", name, "tests", strconv.FormatInt(id, 10))+q.encode(), nil, &out)
+}
+
+// MutePipelineTest calls POST .../pipelines/{name}/tests/{id}/mute.
+func (c *Client) MutePipelineTest(ctx context.Context, app, name string, id int64, reason string, days int) (PipelineTestMute, error) {
+	var out PipelineTestMute
+	body := map[string]any{"reason": reason, "days": days}
+	return out, c.do(ctx, http.MethodPost, pipelinePath(app, "pipelines", name, "tests", strconv.FormatInt(id, 10), "mute"), body, &out)
+}
+
+// UnmutePipelineTest calls DELETE .../pipelines/{name}/test-mutes/{id}.
+func (c *Client) UnmutePipelineTest(ctx context.Context, app, name string, muteID int64) error {
+	return c.do(ctx, http.MethodDelete, pipelinePath(app, "pipelines", name, "test-mutes", strconv.FormatInt(muteID, 10)), nil, nil)
 }

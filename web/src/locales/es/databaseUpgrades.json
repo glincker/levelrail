@@ -15,7 +15,10 @@
     "blockersTitle": "Las actualizaciones están bloqueadas",
     "manualReason": "Se requiere una actualización manual",
     "backupCtaTitle": "Configura un destino de copias de seguridad para habilitar actualizaciones seguras",
-    "backupCtaButton": "Configurar almacenamiento de copias"
+    "backupCtaButton": "Configurar almacenamiento de copias",
+    "serverOfflineTitle": "Servidor sin conexión",
+    "serverOfflineBody": "Esta base de datos está en un servidor que ahora no está conectado. Podrás actualizarla en cuanto vuelva.",
+    "serverOfflineButton": "Abrir servidor"
   },
   "support": {
     "supported": "Con soporte",
@@ -122,7 +125,8 @@
       "volume_snapshot": "Revertida desde una instantánea del volumen",
       "backup_restore": "Revertida desde la restauración de una copia de seguridad"
     },
-    "reason": "Motivo: {{reason}}"
+    "reason": "Motivo: {{reason}}",
+    "waitingServer": "Esperando al servidor desde {{date}}. La actualización continúa cuando vuelva y tus datos se conservan."
   },
   "steps": {
     "backup": {

@@ -141,7 +141,8 @@ func IsPullRequestEvent(header http.Header) bool {
 	if header.Get(HeaderGiteaEventType) == "pull_request" {
 		return true
 	}
-	return strings.HasPrefix(header.Get(HeaderBitbucketEventKey), "pullrequest:")
+	key := header.Get(HeaderBitbucketEventKey)
+	return strings.HasPrefix(key, "pullrequest:") && key != bitbucketCommentCreated
 }
 
 // ParsePullRequestEventForProvider dispatches to the right provider's
