@@ -27,13 +27,13 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (702 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (701 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
 | [AI](#ai) | 55 |
 | [Analytics](#analytics) | 11 |
-| [Applications](#applications) | 55 |
+| [Applications](#applications) | 54 |
 | [Automation](#automation) | 14 |
 | [Communication](#communication) | 35 |
 | [Dashboard](#dashboard) | 9 |
@@ -157,7 +157,6 @@ Generated from `internal/catalog.Templates` plus registry-only templates (702 en
 | [Huginn](https://github.com/huginn/huginn/wiki) | A tool that builds agents which watch the web and act for you, such as tracking a page, filtering a feed or sending an email when something changes. This image bundles its own MySQL, so it is one container. | `huginn` |  |  |
 | [Joomla](https://docs.joomla.org) | A long-established CMS with a large extension ecosystem for business sites, portals, and communities. | `joomla` |  |  |
 | [Keila](https://www.keila.io/docs) | A newsletter tool for subscriber lists, campaigns and signup forms, with a visual editor and a PostgreSQL backend. The first admin is created from the email and password you set at deploy time, and open sign-up is off. Add your SMTP server details to send mail. | `keila` |  |  |
-| [Kiwix](https://github.com/kiwix/kiwix-tools/blob/main/docker/server/README.md) | Serves offline copies of Wikipedia and other sites from ZIM files, with an optional download on first start. | `kiwix` | offline, wikipedia, education, library |  |
 | [Kutt](https://docs.kutt.it/) | A modern URL shortener with custom domains, link analytics and an API, backed by Postgres and Redis. | `kutt` |  |  |
 | [LinkStack](https://docs.linkstack.org/) | A self hosted link in bio page builder with a web setup wizard and a data volume. Finish the setup on first visit, because the first visitor creates the admin account. | `linkstack` |  |  |
 | [Lowcoder](https://docs.lowcoder.cloud) | An open-source low-code platform for building internal apps, dashboards, and workflows with drag-and-drop. | `lowcoder` |  |  |

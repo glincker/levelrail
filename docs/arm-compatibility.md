@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 223 unknown, of 702 templates.
+464 listed, 15 amd64 only, 222 unknown, of 701 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -303,7 +303,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `keycloak-postgres` | listed | not tested |
 | `kimai` | listed | not tested |
 | `kitchenowl` | unknown | not tested |
-| `kiwix` | unknown | not tested |
 | `kokoro-fastapi` | listed | not tested |
 | `komga` | listed | not tested |
 | `kong` | unknown | not tested |

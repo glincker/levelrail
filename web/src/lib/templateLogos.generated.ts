@@ -223,7 +223,6 @@ export const TEMPLATE_LOGO_LOADERS: Record<
   keycloak: () => import('@thesvg/react/keycloak'),
   'keycloak-postgres': () => import('@thesvg/react/keycloak'),
   kimai: () => import('@thesvg/react/kimai'),
-  kiwix: () => import('@thesvg/react/kiwix'),
   'kokoro-fastapi': () => import('@thesvg/react/kokoro-tts'),
   komga: () => import('@thesvg/react/komga'),
   kong: () => import('@thesvg/react/kong'),

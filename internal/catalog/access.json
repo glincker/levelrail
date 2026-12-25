@@ -50,7 +50,6 @@
  "keycloak": {"kind": "generated", "service": "keycloak", "username_env": "KC_BOOTSTRAP_ADMIN_USERNAME", "password_env": "KC_BOOTSTRAP_ADMIN_PASSWORD", "source": "https://www.keycloak.org/server/bootstrap-admin-recovery"},
  "keycloak-postgres": {"kind": "generated", "service": "keycloak", "username_env": "KC_BOOTSTRAP_ADMIN_USERNAME", "password_env": "KC_BOOTSTRAP_ADMIN_PASSWORD", "source": "https://www.keycloak.org/server/bootstrap-admin-recovery"},
  "kimai": {"kind": "generated", "service": "kimai", "username_env": "ADMINMAIL", "password_env": "ADMINPASS", "source": "https://www.kimai.org/documentation/docker.html"},
- "kiwix": {"kind": "none", "service": "kiwix", "source": "https://github.com/kiwix/kiwix-tools/blob/main/docker/server/README.md"},
  "komga": {"kind": "first_visitor", "service": "komga", "source": "https://komga.org/docs/guides/webui"},
  "kopia": {"kind": "generated", "service": "kopia", "username_env": "KOPIA_SERVER_USERNAME", "password_env": "KOPIA_SERVER_PASSWORD", "source": "https://kopia.io/docs/reference/command-line/common/server-start/"},
  "langflow": {"kind": "generated", "service": "langflow", "username_env": "LANGFLOW_SUPERUSER", "password_env": "LANGFLOW_SUPERUSER_PASSWORD", "source": "https://docs.langflow.org/api-keys-and-authentication"},
