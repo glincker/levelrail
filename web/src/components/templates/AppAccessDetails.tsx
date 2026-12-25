@@ -22,7 +22,7 @@ export function AppAccessDetails({ app }: { app: AppDetail }) {
         <KeyGlassIcon className="size-5" aria-hidden="true" />
         {t('access.title')}
       </h2>
-      <TemplateAccessCard app={app} hideLinks />
+      <TemplateAccessCard app={app} hideLinks hideGuide />
     </section>
   )
 }

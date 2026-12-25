@@ -5,10 +5,12 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/certfallback"
+	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/cloudflareips"
 	"github.com/glincker/levelrail/internal/ingress"
 	ingressreconcile "github.com/glincker/levelrail/internal/reconcile/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/secrets"
 )
 
 // setupDNS01Check lets the settings API refuse enabling DNS-01 for every host while no provider is connected.
@@ -20,16 +22,78 @@ func (s *bootState) setupDNS01Check() {
 	})
 	s.startCloudflareIPsRefresh()
 	s.startCertFallbackRetry()
+	if sec == nil {
+		s.apiRouter.SetDNS01ProviderCheck(func(context.Context) bool { return false })
+		return
+	}
+	opts := []ingressreconcile.Option{
+		ingressreconcile.WithCloudflareDNSTokens(sec),
+		ingressreconcile.WithRoute53DNSCredentials(sec),
+		ingressreconcile.WithGoogleCloudDNSKey(sec),
+		ingressreconcile.WithDNSTokens(sec),
+		ingressreconcile.WithHubDNSToken(hubDNSToken(s.cloudflareHub)),
+		ingressreconcile.WithHubDNSTokenFor(hubDNSTokenFor(s.cloudflareHub)),
+		ingressreconcile.WithAutoDNS01(nil, s.apiRouter.AutoDNS01Zone),
+		delegationLimitsOption(s.apiRouter.RuntimeSettings),
+	}
 	s.apiRouter.SetDNS01ProviderCheck(func(ctx context.Context) bool {
-		if sec == nil {
-			return false
-		}
-		return ingressreconcile.DNSProviderConnected(ctx, db,
-			ingressreconcile.WithCloudflareDNSTokens(sec),
-			ingressreconcile.WithRoute53DNSCredentials(sec),
-			ingressreconcile.WithGoogleCloudDNSKey(sec),
-			ingressreconcile.WithDNSTokens(sec))
+		return ingressreconcile.DNSProviderConnected(ctx, db, opts...)
 	})
+	s.apiRouter.SetDNS01HostCheck(func(ctx context.Context, host string) bool {
+		return ingressreconcile.DNS01Covers(ctx, db, host, opts...)
+	})
+}
+
+// delegationLimitsOption reads the stored name server lookup limits on each use.
+func delegationLimitsOption(settings func() *runtimesettings.Service) ingressreconcile.Option {
+	return ingressreconcile.WithDelegationLimits(func(ctx context.Context) ingressreconcile.DelegationLimits {
+		rs := settings()
+		if rs == nil {
+			return ingressreconcile.DelegationLimits{}
+		}
+		return ingressreconcile.DelegationLimits{
+			TTL:    rs.Duration(ctx, runtimesettings.KeyIngressAutoDNS01DelegationTTL),
+			Retry:  rs.Duration(ctx, runtimesettings.KeyIngressAutoDNS01DelegationRetry),
+			Budget: rs.Duration(ctx, runtimesettings.KeyIngressAutoDNS01DelegationBudget),
+		}
+	})
+}
+
+// newCloudflareHub builds the Cloudflare service the API and DNS-01 share; nil without a master key.
+func (s *bootState) newCloudflareHub() *cloudflarehub.Service {
+	if s.secretsManager == nil {
+		return nil
+	}
+	return cloudflarehub.New(s.db, s.secretsManager, nil).WithSecretNotFound(secrets.ErrValueNotFound).
+		WithZonesTTL(func(c context.Context) time.Duration {
+			return s.apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyCloudflareAccountZonesTTL)
+		}).
+		WithZonesRetry(func(c context.Context) time.Duration {
+			return s.apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyCloudflareAccountZonesRetry)
+		})
+}
+
+// hubDNSToken says whether any connected Cloudflare account may edit DNS; hubDNSTokenFor names the one per host.
+func hubDNSToken(hub *cloudflarehub.Service) func(context.Context) (string, error) {
+	if hub == nil {
+		return nil
+	}
+	return func(ctx context.Context) (string, error) {
+		accounts, err := hub.AccountsWith(ctx, cloudflarehub.FeatureDNS)
+		if err != nil || len(accounts) == 0 {
+			return "", err
+		}
+		return accounts[0].Token, nil
+	}
+}
+
+func hubDNSTokenFor(hub *cloudflarehub.Service) func(context.Context, string) (string, error) {
+	if hub == nil {
+		return nil
+	}
+	return func(ctx context.Context, host string) (string, error) {
+		return hub.TokenForZone(ctx, cloudflarehub.FeatureDNS, host)
+	}
 }
 
 // startCloudflareIPsRefresh keeps the Cloudflare range list current; every knob is re-read from stored settings each round.

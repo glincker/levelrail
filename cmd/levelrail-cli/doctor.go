@@ -94,7 +94,7 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		if of.Format == outputTable {
 			_, _ = fmt.Fprintln(stderr, "no control plane configured, running local checks only (Docker, disk, ports)")
 		}
-		ex := doctorExtras{CLIUpdate: doctorCLIUpdateState(prog, time.Now())}
+		ex := doctorExtras{Prog: prog, CLIUpdate: doctorCLIUpdateState(prog, time.Now())}
 		return gate.finish(stdout, stderr, of, report, ex, plain(ex))
 	}
 
@@ -107,7 +107,7 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		clientFailed = !rep.OK
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	ex := doctorExtras{CLIUpdate: doctorCLIUpdateState(prog, time.Now()), WarmBaseImages: doctorWarmBaseState(ctx, client)}
+	ex := doctorExtras{Prog: prog, CLIUpdate: doctorCLIUpdateState(prog, time.Now()), WarmBaseImages: doctorWarmBaseState(ctx, client)}
 	report, err := client.GetSystemDoctor(ctx)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get system doctor report: %w", err))
@@ -222,7 +222,7 @@ func finishDoctor(stdout, stderr io.Writer, of outputFlags, data any, report sys
 
 func finishDoctorExtras(stdout, stderr io.Writer, of outputFlags, data any, report systemDoctorResource, ex doctorExtras) int {
 	render := func() {
-		printSystemDoctorHuman(stdout, report)
+		printSystemDoctorHuman(stdout, ex.Prog, report)
 		printDoctorExtras(stdout, ex)
 	}
 	if err := renderResult(stdout, of.Format, of.Query, data, render); err != nil {

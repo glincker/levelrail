@@ -32,7 +32,7 @@ func (rt *Router) repoPreviewBuilder() *repopreview.Builder {
 			Client: &repopreview.HTTPClient{HTTP: gitprovider.NewGuardedClient(), Hosts: rt.repoLayoutHosts},
 			Extra: func(ctx context.Context) []string {
 				h := rt.repoLayoutHosts(ctx)
-				return []string{h.GitHub, h.GitLab, h.Gitea, h.BitbucketServer}
+				return []string{h.GitHub, h.GitLab, h.Gitea, h.BitbucketServer, h.AzureDevOps}
 			},
 			Analyze: rt.previewAnalyze,
 		}
@@ -54,12 +54,12 @@ func (rt *Router) previewAnalyze(ctx context.Context, repoURL, ref, token string
 	})
 }
 
-// previewToken releases a picked connection's token only to a caller who may
-// read secrets and use instance credentials, and only to that connection's host.
+// previewToken releases a connected account's token, picked or matched by host,
+// only to a caller who may read secrets and use instance credentials.
 func (rt *Router) previewToken(r *http.Request, repoURL, accountID string) string {
 	ctx := r.Context()
 	if accountID == "" {
-		return rt.analysisToken(ctx, repoURL)
+		return rt.analysisToken(r, repoURL)
 	}
 	if !rt.callerHasAbility(r, AbilityReadSensitive) || !gitHubAppTokenAllowed(ctx) {
 		return ""

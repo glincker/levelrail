@@ -68,7 +68,8 @@
     "applying": "正在应用",
     "preview": "预览",
     "confirmTitle": "更新 {{name}}？",
-    "confirmBody": "将使用较新的镜像重新部署应用。回滚时不会恢复卷数据。"
+    "confirmBody": "将使用较新的镜像重新部署应用。回滚时不会恢复卷数据。",
+    "planFailed": "无法加载升级预览：{{message}}"
   },
   "backup": {
     "yes": "有备份",
@@ -79,5 +80,33 @@
   "to": {
     "newerImage": "较新的镜像",
     "inPreview": "在预览中选择"
+  },
+  "bulk": {
+    "button": "应用全部低风险更新 ({{total}})",
+    "title": "应用低风险更新",
+    "subtitle": "更新逐个执行。数据库会重启，应用会重新部署。",
+    "restartsDatabase": "重启数据库",
+    "redeploysApp": "重新部署应用",
+    "skipped": "未包含",
+    "checking": "正在检查计划",
+    "confirm": "应用 ({{total}})",
+    "stop": "完成当前项后停止",
+    "close": "关闭",
+    "changed": "自显示此计划后内容已发生变化。",
+    "status": {
+      "waiting": "等待中",
+      "running": "更新中",
+      "done": "已更新",
+      "failed": "失败",
+      "skipped": "未应用",
+      "pending": "仍在运行",
+      "unknown": "已启动，结果未知",
+      "notAttempted": "未尝试"
+    }
+  },
+  "agent": {
+    "title": "更新 {{name}} 上的代理?",
+    "body": "{{current}} -> {{target}}。将跳过维护窗口和任何暂停。代理会重启，更新失败时回滚。",
+    "queued": "已排队。节点将在下次检查时更新。"
   }
 }

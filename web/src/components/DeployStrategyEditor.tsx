@@ -6,6 +6,7 @@ import { RefreshCwGlassIcon } from '@thesvg/ui-react'
 import type { AppDetail } from '../types/appDetail'
 import { useQuery } from '@tanstack/react-query'
 import { useUpdateApp } from '../queries/apps'
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import { autoscaleQueryOptions } from '../queries/autoscale'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -68,7 +69,7 @@ export function DeployStrategyEditor({ app }: { app: AppDetail }) {
   // A policy owns the replica count; the API refuses manual edits then.
   const autoscale = useQuery(autoscaleQueryOptions(app.name))
   const autoscaleOwnsReplicas = autoscale.isSuccess && autoscale.data != null
-  const { control, register, handleSubmit, formState } = useForm<
+  const { control, register, handleSubmit, formState, reset } = useForm<
     DeployStrategyFormInput,
     unknown,
     DeployStrategyFormOutput
@@ -77,11 +78,14 @@ export function DeployStrategyEditor({ app }: { app: AppDetail }) {
     values: toFieldValues(app),
     resetOptions: { keepDirtyValues: true },
   })
+  const unsavedGuard = useUnsavedGuard(formState.isDirty)
+
   const onSubmit = handleSubmit((values) => {
     updateApp.mutate(
       { ...app, strategy: values.strategy, replicas: values.replicas },
       {
         onSuccess: () => {
+          reset(values)
           toast.add({ title: 'Deploy strategy saved.', type: 'success' })
         },
       },
@@ -184,6 +188,7 @@ export function DeployStrategyEditor({ app }: { app: AppDetail }) {
           ) : null}
         </form>
       </CardContent>
+      {unsavedGuard}
     </Card>
   )
 }

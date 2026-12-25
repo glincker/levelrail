@@ -53,5 +53,19 @@
   "detach": "Detach",
   "detached": "{{host}} detached",
   "hostPlaceholder": "app.example.com",
-  "servicePlaceholder": "http://localhost:8080"
+  "servicePlaceholder": "http://localhost:8080",
+  "route": {
+    "tunnel": "Tunnel: no open ports needed.",
+    "direct": "Public server: point DNS straight at it.",
+    "forward": "Behind NAT: forward ports 80 and 443 to this server.",
+    "dns": "Private address: the certificate needs DNS validation.",
+    "publish": "Publish through tunnel",
+    "replace": "Replace and publish",
+    "publishing": "Publishing",
+    "warn": "This replaces an existing record or connector.",
+    "old": "Old:",
+    "changed": "The plan changed. Review it and try again.",
+    "useTunnel": "Use the tunnel instead",
+    "useRecords": "Use DNS records instead"
+  }
 }

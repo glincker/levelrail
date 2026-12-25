@@ -84,20 +84,20 @@ function DeployUrlCopiesForm({ settings }: { settings: DeployUrlCopies }) {
         </>
       }
     >
-      <div className="space-y-4 px-4 py-3">
+      <div className="@container space-y-4 px-4 py-3">
         <div
           role="radiogroup"
           aria-label={t('deployUrlCopies.modeLabel')}
-          className="grid gap-2 sm:grid-cols-3"
+          className="grid gap-1.5 @xl:grid-cols-3"
         >
           {settings.modes.map((m) => (
             <label
               key={m}
               className={cn(
-                'flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-sm',
+                'flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2 text-sm',
                 settings.mode === m
                   ? 'border-state-accent bg-state-selected'
-                  : 'border-border hover:bg-muted/50',
+                  : 'border-transparent bg-foreground/5 hover:bg-foreground/10',
               )}
             >
               <input

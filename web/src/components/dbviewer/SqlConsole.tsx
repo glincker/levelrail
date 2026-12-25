@@ -1,6 +1,7 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useReducer, useState, lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  CalendarClockGlassIcon,
   DownloadGlassIcon,
   PlayGlassIcon,
   PlusGlassIcon,
@@ -41,6 +42,18 @@ import { ResultWarnings } from './ResultWarnings'
 import { SqlEditor } from './SqlEditor'
 import { WriteUnlockDialog } from './WriteUnlockDialog'
 
+const ScheduleSqlDialog = lazy(() =>
+  import('./ScheduleSqlDialog').then((m) => ({
+    default: m.ScheduleSqlDialog,
+  })),
+)
+
+const ScheduledSqlPanel = lazy(() =>
+  import('./ScheduledSqlPanel').then((m) => ({
+    default: m.ScheduledSqlPanel,
+  })),
+)
+
 interface Outcome {
   result: DbQueryResponse | null
   error: string | null
@@ -60,12 +73,15 @@ export function SqlConsole({
   databaseName,
   initialSql = '',
   readOnly = false,
+  canScheduleWrites = false,
 }: {
   databaseName: string
   initialSql?: string
   readOnly?: boolean
+  /** False for engines whose changes cannot run on a schedule. */
+  canScheduleWrites?: boolean
 }) {
-  const { t } = useTranslation('databases')
+  const { t } = useTranslation(['databases', 'sqlSchedules'])
   const [state, dispatch] = useReducer(
     tabsReducer,
     { database: databaseName, initialSql },
@@ -84,6 +100,7 @@ export function SqlConsole({
   const [typedObject, setTypedObject] = useState('')
   const [saveOpen, setSaveOpen] = useState(false)
   const [saveName, setSaveName] = useState('')
+  const [scheduleOpen, setScheduleOpen] = useState(false)
   const run = useRunDatabaseQuery()
   const save = useSaveQuery(databaseName)
 
@@ -326,6 +343,19 @@ export function SqlConsole({
             <SaveGlassIcon className="size-5" aria-hidden="true" />
             {t('viewer.console.saved.save')}
           </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            writeAction
+            disabled={sql.trim() === ''}
+            onClick={() => {
+              setScheduleOpen(true)
+            }}
+          >
+            <CalendarClockGlassIcon className="size-5" aria-hidden="true" />
+            {t('sqlSchedules:button')}
+          </Button>
         </div>
 
         <ResultsView
@@ -334,6 +364,12 @@ export function SqlConsole({
           error={outcome?.error ?? null}
           pending={run.isPending}
         />
+        <Suspense fallback={null}>
+          <ScheduledSqlPanel
+            databaseName={databaseName}
+            canScheduleWrites={canScheduleWrites}
+          />
+        </Suspense>
       </div>
 
       <ConsoleSidebar
@@ -342,6 +378,16 @@ export function SqlConsole({
           dispatch({ type: 'open', sql: openSql, title })
         }}
       />
+
+      <Suspense fallback={null}>
+        <ScheduleSqlDialog
+          databaseName={databaseName}
+          open={scheduleOpen}
+          onOpenChange={setScheduleOpen}
+          sql={sql}
+          canScheduleWrites={canScheduleWrites}
+        />
+      </Suspense>
 
       <WriteUnlockDialog
         databaseName={databaseName}
@@ -497,7 +543,7 @@ function ResultsView({
   error: string | null
   pending: boolean
 }) {
-  const { t } = useTranslation('databases')
+  const { t } = useTranslation(['databases', 'sqlSchedules'])
   if (error) {
     return (
       <pre

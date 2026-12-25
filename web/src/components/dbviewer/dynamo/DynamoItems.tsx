@@ -84,15 +84,22 @@ export function DynamoItems({
   const canRun =
     mode === 'scan' ? confirm : hash !== undefined && pkAttr !== null
 
+  // An unchanged read keeps its query key, so run it again by hand.
+  function apply(next: DynamoReadParams) {
+    if (start === undefined && JSON.stringify(next) === JSON.stringify(applied))
+      void read.refetch()
+    setApplied(next)
+  }
+
   function run() {
     setTrail([])
     setStart(undefined)
     if (mode === 'scan') {
-      setApplied({ op: 'scan', table: table.TableName, limit, confirm: true })
+      apply({ op: 'scan', table: table.TableName, limit, confirm: true })
       return
     }
     if (!hash || !pkAttr) return
-    setApplied({
+    apply({
       op: 'query',
       table: table.TableName,
       index: index || undefined,

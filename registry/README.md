@@ -18,6 +18,7 @@ registry/templates/<id>/
 - `requires_gpu`: true when the compose reserves an NVIDIA GPU.
 - `platforms`: os/arch pairs verified in the image manifests, empty means not checked.
 - `icon`: optional thesvg slug, empty for now.
+- `manifest.access`, `manifest.mail`: how to sign in after an install, and the variables the app reads for mail.
 - `manifest`: the install manifest (env prompts, domains, healthcheck) when the template has one.
 
 ## Add a template

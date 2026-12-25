@@ -15,6 +15,7 @@ import {
   buildClientConfig,
   buildRemoteClientConfig,
 } from '../../lib/agentClients'
+import { useServerBase } from '../../lib/serverAddress'
 
 // Windsurf has no print-config twin in the CLI, so the card lists the four clients the CLI prints.
 const LISTED = AGENT_CLIENTS.filter((c) => c.id !== 'windsurf')
@@ -25,7 +26,7 @@ export function AgentListingCard() {
   const [client, setClient] = useState(LISTED[0]!)
   const serverKey = brand.ShortName.toLowerCase()
   const cli = brand.CLIBinaryName ?? `${brand.BinaryName}-cli`
-  const apiURL = window.location.origin
+  const { base: apiURL } = useServerBase()
 
   return (
     <Card>

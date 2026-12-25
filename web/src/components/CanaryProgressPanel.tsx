@@ -103,9 +103,10 @@ export function CanaryOutcomeNotice({ canary }: { canary: Canary }) {
   const { t } = useTranslation('deploys')
   const last = canary.last_outcome
   if (!last) return null
-  const rolledBack = last.outcome === 'rolled_back'
+  const failed =
+    last.outcome === 'rolled_back' || last.outcome === 'build_failed'
   return (
-    <Alert variant={rolledBack ? 'destructive' : 'default'}>
+    <Alert variant={failed ? 'destructive' : 'default'}>
       <AlertTitle>{t(`canary.outcome.${last.outcome}`)}</AlertTitle>
       <AlertDescription>
         {t('canary.outcomeDetail', {

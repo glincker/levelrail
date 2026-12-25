@@ -269,7 +269,7 @@ export function AppBudgetCard({ appName }: { appName: string }) {
         ) : null}
         <Usage cap={cap} />
         <Summary cap={cap} />
-        <BudgetHistory appName={appName} />
+        <BudgetHistory appName={appName} onEdit={() => setEditing(true)} />
       </div>
     )
   }

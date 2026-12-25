@@ -1,0 +1,55 @@
+{
+  "note": {
+    "locked": "Somente leitura. Desbloqueie a escrita acima para editar ou excluir uma chave.",
+    "unlocked": "A escrita está desbloqueada. As mudanças valem na hora e ficam no log de auditoria."
+  },
+  "clients": {
+    "title": "Clientes conectados",
+    "titleCount_one": "{{count}} cliente conectado",
+    "titleCount_other": "{{count}} clientes conectados",
+    "refresh": "Atualizar",
+    "note": "Os mais ociosos primeiro. Cada carga fica no log de auditoria porque mostra endereços.",
+    "empty": "Nenhum cliente conectado.",
+    "seconds": "{{value}} s",
+    "truncated": "A lista foi cortada no limite de linhas.",
+    "col": {
+      "addr": "Endereço",
+      "user": "Usuário",
+      "db": "Banco",
+      "cmd": "Último comando",
+      "age": "Conectado",
+      "idle": "Ocioso",
+      "flags": "Sinalizadores"
+    }
+  },
+  "expiry": {
+    "title": "Definir expiração",
+    "open": "Definir expiração",
+    "amount": "Expira em",
+    "unit": "Unidade",
+    "units": {
+      "seconds": "Segundos",
+      "minutes": "Minutos",
+      "hours": "Horas",
+      "days": "Dias"
+    },
+    "note": "A chave é excluída quando esse tempo acaba.",
+    "remove": "Remover expiração",
+    "save": "Definir expiração"
+  },
+  "edit": {
+    "title": "Editar valor",
+    "open": "Editar valor",
+    "label": "Valor",
+    "note": "A expiração não muda. O valor não é salvo se mudou desde que você o abriu.",
+    "cancel": "Cancelar",
+    "save": "Salvar valor",
+    "blocked": "Este valor não pode ser editado aqui porque está cortado, é binário ou usa quebras de linha do Windows."
+  },
+  "delete": {
+    "title": "Excluir esta chave?",
+    "open": "Excluir chave",
+    "description": "{{key}} e o valor são removidos na hora. Não é possível desfazer.",
+    "confirm": "Excluir chave"
+  }
+}

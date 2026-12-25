@@ -208,6 +208,13 @@ type memHistory struct {
 	order    []string
 	finishAt map[string]string
 	noSeal   bool
+	kept     map[string]string
+	// keptErr makes the records of what is still needed unreadable.
+	keptErr error
+	// refuse are rows whose delete is refused, such as a backup pinned a moment ago.
+	refuse    map[string]error
+	excludes  map[string][]string
+	postHooks map[string]string
 }
 
 func newMemHistory() *memHistory {
@@ -216,6 +223,7 @@ func newMemHistory() *memHistory {
 		rows:     map[string]store.BackupHistory{},
 		drills:   map[string]store.BackupDrill{},
 		policies: map[string]store.VolumeBackupPolicy{},
+		excludes: map[string][]string{},
 		finishAt: map[string]string{},
 	}
 }
@@ -264,6 +272,23 @@ func (h *memHistory) SetBackupSealInfo(_ context.Context, id, codec, digest stri
 	return nil
 }
 
+func (h *memHistory) SetBackupExcludes(_ context.Context, id string, paths []string) error {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.excludes[id] = paths
+	return nil
+}
+
+func (h *memHistory) SetBackupPostHook(_ context.Context, id, hook string) error {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.postHooks == nil {
+		h.postHooks = map[string]string{}
+	}
+	h.postHooks[id] = hook
+	return nil
+}
+
 func (h *memHistory) StartBackupDrill(_ context.Context, d store.BackupDrill) error {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -303,9 +328,16 @@ func (h *memHistory) ListSucceededVolumeBackups(_ context.Context, svc, vol stri
 	return out, nil
 }
 
+func (h *memHistory) KeptBackups(context.Context, []string) (map[string]string, error) {
+	return h.kept, h.keptErr
+}
+
 func (h *memHistory) DeleteBackupHistory(_ context.Context, id string) error {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if err := h.refuse[id]; err != nil {
+		return err
+	}
 	delete(h.rows, id)
 	return nil
 }

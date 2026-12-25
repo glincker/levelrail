@@ -179,3 +179,10 @@ func TestRedactKeepsOrdinaryLines(t *testing.T) {
 		t.Errorf("a header mention swallowed the log: %q", got)
 	}
 }
+
+func TestRedactKeepsAuthProse(t *testing.T) {
+	s := "basic authentication required, bearer authorization missing"
+	if got := Redact(s); got != s {
+		t.Errorf("Redact(%q) = %q", s, got)
+	}
+}

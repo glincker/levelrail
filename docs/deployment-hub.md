@@ -28,6 +28,7 @@ in the URL, so a filtered view can be shared or bookmarked.
 | `app_busy` | Behind the current deploy of the same app |
 | `concurrency` | Behind another run in the same concurrency group |
 | `dependency` | A pipeline job waiting for earlier jobs |
+| `node_offline` | A deploy waiting for its offline server, with the time the wait ends |
 | `held` | A deploy held for another reason |
 | `starting` | Nothing blocks it, it starts on the next pass |
 

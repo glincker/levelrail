@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -40,7 +39,7 @@ func runNodesJoinToken(prog string, args []string, stdout, stderr io.Writer, loo
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("no cloud-config returned: pass --name and make sure the control plane address and CA fingerprint are known"))
 		}
 		// The file holds the one-time token, so it is owner-only.
-		if err := os.WriteFile(cloudInitFile, []byte(created.JoinCommands.CloudInit), 0o600); err != nil {
+		if err := writeSecretFile(cloudInitFile, []byte(created.JoinCommands.CloudInit)); err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("write cloud-config: %w", err))
 		}
 	}

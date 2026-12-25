@@ -1,0 +1,69 @@
+{
+  "progress": {
+    "label": "Progresso da instalação",
+    "steps": {
+      "downloading": "Baixar a listagem",
+      "verifying": "Verificar a assinatura",
+      "installing": "Instalar o pacote",
+      "starting": "Iniciar o plugin"
+    },
+    "states": {
+      "pending": "Aguardando",
+      "running": "Em execução",
+      "done": "Concluído",
+      "failed": "Falhou",
+      "skipped": "Ignorado"
+    },
+    "failed": "Falhou em: {{step}}",
+    "failedPlain": "A instalação falhou",
+    "restored": "A versão {{version}} está de volta.",
+    "undoFailed": "Nem tudo pôde ser desfeito. A mensagem acima diz o que está armazenado agora.",
+    "unchanged": "A versão instalada não foi alterada.",
+    "undone": "Nada ficou para trás.",
+    "lost": "Não foi possível ler o progresso: {{message}}. Recarregue a página para ver qual versão está instalada.",
+    "background": "Fechar esta janela não interrompe o trabalho.",
+    "next": {
+      "downloading": "Verifique se o plano de controle alcança a fonte, clique em Verificar novamente e tente de novo.",
+      "verifying": "Clique em Verificar novamente no marketplace e revise a listagem outra vez.",
+      "installing": "Verifique as chaves de publicadores confiáveis nesta página e tente de novo.",
+      "starting": "Envie o erro acima ao publicador antes de tentar esta versão novamente."
+    }
+  },
+  "card": {
+    "title_one": "{{count}} atualização de plugin",
+    "title_many": "{{count}} de atualizações de plugins",
+    "title_other": "{{count}} atualizações de plugins",
+    "version": "{{from}} para {{to}}",
+    "noChangelog": "O publicador não informou notas de mudança.",
+    "newAbilities": "Novas permissões",
+    "newHosts": "Novos hosts",
+    "removedAbilities": "Não pede mais",
+    "removedHosts": "Hosts que não são mais usados",
+    "same": "Não pede nada novo.",
+    "previewFailed": "Não foi possível verificar o que muda: {{message}}",
+    "review": "Revisar atualização",
+    "updateAll": "Atualizar tudo",
+    "loadFailed": "Não foi possível verificar atualizações de plugins: {{message}}",
+    "retry": "Tentar novamente",
+    "results": "Resultados",
+    "outcome": {
+      "updated": "Atualizado para {{version}}",
+      "failed": "Falhou",
+      "skipped": "Ignorado"
+    }
+  },
+  "dialog": {
+    "skip": "Pular",
+    "next": "Próximo",
+    "close": "Fechar",
+    "changed": "A listagem mudou depois que você a abriu. Revise-a novamente antes de confirmar.",
+    "removedAccess": "Removido: {{items}}",
+    "approveUpdate": "Aprovar e atualizar",
+    "position": "Atualização {{current}} de {{total}}",
+    "retryHint": "Tente novamente."
+  },
+  "tab": {
+    "publisher": "Publicador",
+    "allPublishers": "Todos os publicadores"
+  }
+}

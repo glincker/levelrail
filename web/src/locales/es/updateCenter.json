@@ -68,7 +68,8 @@
     "applying": "Aplicando",
     "preview": "Vista previa",
     "confirmTitle": "¿Actualizar {{name}}?",
-    "confirmBody": "Se vuelve a desplegar la app con la imagen más reciente. Al revertir no se restauran los datos de los volúmenes."
+    "confirmBody": "Se vuelve a desplegar la app con la imagen más reciente. Al revertir no se restauran los datos de los volúmenes.",
+    "planFailed": "No se pudo cargar la vista previa de la actualización: {{message}}"
   },
   "backup": {
     "yes": "Hay copia de seguridad",
@@ -79,5 +80,33 @@
   "to": {
     "newerImage": "imagen más reciente",
     "inPreview": "elegir en la vista previa"
+  },
+  "bulk": {
+    "button": "Aplicar todo lo de bajo riesgo ({{total}})",
+    "title": "Aplicar actualizaciones de bajo riesgo",
+    "subtitle": "Las actualizaciones se ejecutan de una en una. Las bases de datos se reinician y las apps se vuelven a desplegar.",
+    "restartsDatabase": "Reinicia la base de datos",
+    "redeploysApp": "Vuelve a desplegar la app",
+    "skipped": "No incluidas",
+    "checking": "Comprobando el plan",
+    "confirm": "Aplicar ({{total}})",
+    "stop": "Detener después de esta",
+    "close": "Cerrar",
+    "changed": "Ha cambiado desde que se mostró este plan.",
+    "status": {
+      "waiting": "En espera",
+      "running": "Actualizando",
+      "done": "Actualizada",
+      "failed": "Fallida",
+      "skipped": "No aplicada",
+      "pending": "Sigue en curso",
+      "unknown": "Iniciada, resultado desconocido",
+      "notAttempted": "No intentada"
+    }
+  },
+  "agent": {
+    "title": "¿Actualizar el agente de {{name}}?",
+    "body": "{{current}} -> {{target}}. Se omiten la ventana de mantenimiento y cualquier retención. El agente se reinicia y vuelve atrás si la actualización falla.",
+    "queued": "En cola. El nodo se actualiza en su próxima comprobación."
   }
 }

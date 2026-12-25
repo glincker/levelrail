@@ -2,11 +2,15 @@ package docker
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
 	cerrdefs "github.com/containerd/errdefs"
 )
+
+// ErrVolumeExistsUnsupported means the node runtime cannot say whether a volume exists.
+var ErrVolumeExistsUnsupported = errors.New("docker: this node's runtime cannot check whether a volume exists")
 
 // VolumeExists reports whether a named volume exists, whatever instance label
 // it carries. ListNamedVolumes hides volumes owned by another instance, so a

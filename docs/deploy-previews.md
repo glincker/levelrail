@@ -152,6 +152,15 @@ These rules apply to every source alike: screenshots, site images and cards.
 - The browser image is removed after 14 idle days, or at the next cleanup pass once the server switch is off, but only if this control plane pulled it and no container uses it. An image you pulled yourself is never touched.
 - **Prune now** (or `levelrail-cli preview prune <app>`) applies these rules immediately. `--all` deletes every preview of the app.
 
+## Before and after pictures
+
+The deploy compare page (**Deploys**, pick two, **Compare**) shows the pictures of both deploys with a slider, or side by side, and marks the areas that changed. It only informs: a change never blocks or fails a deploy.
+
+- The pictures are thumbnails, so this finds layout breaks, missing sections and blank pages, not single pixels.
+- Only two screenshots of the same path are compared. A site image or a card is shown without a verdict.
+- Deploys within `preview.min_interval_seconds` of each other share one render, so some have no picture. Pictures removed by cleanup cannot be compared either.
+- Pull request previews are not captured, so they have no before and after picture.
+
 ## Settings
 
 The render settings are runtime settings: change them in **Settings**, with `levelrail-cli settings runtime set <key> <value>` or through the API, and they apply to the next render without a restart. The environment variable only seeds the default. See the [runtime settings reference](/runtime-settings).
@@ -165,6 +174,8 @@ The render settings are runtime settings: change them in **Settings**, with `lev
 | `preview.idle_stop_seconds` | `120` | Stop the browser this long after the last render. |
 | `preview.browser_memory_mb` | `512` | Browser memory cap. |
 | `preview.browser_cpu_millis` | `1000` | Browser CPU cap in thousandths of a core. |
+| `preview.compare_tolerance` | `24` | Color difference (0 to 255) ignored when two pictures are compared. |
+| `preview.compare_min_change_percent` | `1` | Part of the picture that must differ before the page counts as changed. |
 
 The variables below are read at start, and unset or malformed values fall back to the default.
 
@@ -204,6 +215,7 @@ The variables below are read at start, and unset or malformed values fall back t
 | `POST /api/v1/apps/{name}/preview/capture` | Queue a recapture of the current release. |
 | `POST /api/v1/apps/{name}/preview/prune` | Prune now. Body `{"all": true}` deletes everything. |
 | `GET /api/v1/apps/{name}/preview/history` | One record per deployment, with status, reason, `source` (`screenshot`, `og_image` or `card`) and, for cards, `meta`. |
+| `GET /api/v1/apps/{name}/deploys/visual-compare?from=&to=` | Compare the pictures of two deploys. `state` is `ok`, `no_picture` or `not_comparable`; `areas` are fractions of the picture. Without `to`, the newest successful deploy is used. |
 | `GET /api/v1/apps/{name}/deployments/{id}/preview` | The thumbnail (JPEG). Cards have no image, only `meta`. |
 
 Reading needs the app read ability. Changing settings, capturing and pruning need write. `GET /api/v1/apps/{name}/deploy-attempts` includes `preview_image_url` on each attempt that has a thumbnail.

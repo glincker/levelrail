@@ -8,6 +8,7 @@ import {
   HashGlassIcon,
   PackageGlassIcon,
 } from '@thesvg/ui-react'
+import { setAiChatDraft } from '@/lib/aiChatSeed'
 import { BrandContext } from '@/lib/brandContext'
 import type { PaletteMode } from '@/lib/paletteMode'
 import { recordModeUse } from '@/lib/paletteModeUse'
@@ -40,7 +41,7 @@ export interface ModeItems {
 }
 
 // Results for the prefix modes. Docker Hub is only asked when the user typed
-// "docker ", "deploy ", "new " or "+", so ordinary searches never leave the server.
+// "docker ", "+" or an image reference, so ordinary searches never leave the server.
 export function usePaletteModeItems(
   mode: PaletteMode | null,
   setInput: (value: string) => void,
@@ -208,7 +209,10 @@ export function usePaletteModeItems(
               description: t('modes.assistant.preview'),
               primaryLabel: t('modes.assistant.open'),
             },
-            run: () => void navigate({ to: '/ai-assistant' }),
+            run: () => {
+              setAiChatDraft(term)
+              void navigate({ to: '/ai-assistant' })
+            },
           },
         ],
       }

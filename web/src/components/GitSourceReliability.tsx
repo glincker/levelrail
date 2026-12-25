@@ -1,20 +1,29 @@
 import { gitSettingsPath } from '../lib/gitAccounts'
 import { RefreshCwGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { useEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useIsRoot } from '../hooks/useIsRoot'
-import { useRegisterGitSourceWebhook } from '../queries/gitSources'
+import {
+  gitSourceKeys,
+  useRegisterGitSourceWebhook,
+} from '../queries/gitSources'
 import { useFixForCheck } from '../queries/fixit'
 import type { GitSourceResource } from '../types/gitSource'
 import { FixAction } from './fixit/FixAction'
+import { GitRepairSection } from './git/GitRepairSection'
+import { GitAutoDeployToggle } from './GitAutoDeployToggle'
 
 function when(iso?: string): string {
   if (!iso) return ''
   const d = new Date(iso)
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleString()
 }
+
+const REGISTERING_REFRESH_MS = 2000
 
 type ConnectableProvider = 'gitlab' | 'bitbucket' | 'gitea' | 'azure_devops'
 
@@ -42,9 +51,46 @@ export function GitSourceReliability({
   const urlFix = useFixForCheck('webhook_public_url')
   const reg = source.webhook_registration
   const poll = source.poll
+  const registering = reg?.state === 'registering'
+  const queryClient = useQueryClient()
+  const permissionProvider =
+    source.connection?.provider ??
+    (source.repo_url.includes('github.com') ? 'github' : null)
+
+  function reregister() {
+    register.mutate(undefined, {
+      onSuccess: (r) => {
+        if (r.webhook_registration?.state === 'registered') {
+          toast.add({
+            title: t('reliability.registration.done'),
+            type: 'success',
+          })
+        }
+      },
+      onError: (e) => {
+        toast.add({
+          title: t('reliability.registration.failedToast'),
+          description: e.message,
+          type: 'error',
+        })
+      },
+    })
+  }
+
+  useEffect(() => {
+    if (!registering) return
+    const id = setInterval(() => {
+      void queryClient.invalidateQueries({
+        queryKey: gitSourceKeys.detail(appName),
+      })
+    }, REGISTERING_REFRESH_MS)
+    return () => clearInterval(id)
+  }, [registering, queryClient, appName])
 
   return (
     <div className="space-y-2" data-testid="git-source-reliability">
+      <GitAutoDeployToggle appName={appName} source={source} />
+      <GitRepairSection app={appName} />
       {source.connection &&
       !['ok', 'rate_limited'].includes(source.connection.state) ? (
         <Alert variant="destructive">
@@ -94,7 +140,12 @@ export function GitSourceReliability({
           </AlertDescription>
         </Alert>
       ) : null}
-      {reg && reg.state !== 'registered' ? (
+      {registering ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {t('reliability.registration.registering')}
+        </p>
+      ) : null}
+      {reg && (reg.state === 'missing' || reg.state === 'failed') ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon
             className="size-6 text-tone-warning"
@@ -116,42 +167,61 @@ export function GitSourceReliability({
                 </code>
               </p>
             ) : null}
-            <Button
-              type="button"
-              size="sm"
-              disabled={register.isPending}
-              onClick={() => {
-                register.mutate(undefined, {
-                  onSuccess: (r) => {
-                    if (r.webhook_registration?.state === 'registered') {
-                      toast.add({
-                        title: t('reliability.registration.done'),
-                        type: 'success',
-                      })
-                    }
-                  },
-                  onError: (e) => {
-                    toast.add({
-                      title: t('reliability.registration.failedToast'),
-                      description: e.message,
-                      type: 'error',
-                    })
-                  },
-                })
-              }}
-            >
-              <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
-              {register.isPending
-                ? t('reliability.registration.registering')
-                : t('reliability.registration.repair')}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                disabled={register.isPending}
+                onClick={reregister}
+              >
+                <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
+                {register.isPending
+                  ? t('reliability.registration.registering')
+                  : t('reliability.registration.repair')}
+              </Button>
+              {reg.missing_permission && permissionProvider ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  render={<a href={gitSettingsPath(permissionProvider)} />}
+                  nativeButton={false}
+                >
+                  {t('reliability.registration.openSettings')}
+                </Button>
+              ) : null}
+            </div>
           </AlertDescription>
         </Alert>
       ) : null}
-      {reg?.state === 'registered' ? (
-        <p className="text-xs text-muted-foreground">
-          {t('reliability.registration.registered')}
+      {reg?.state === 'found' ? (
+        <p
+          data-testid="webhook-state"
+          className="text-xs text-muted-foreground"
+        >
+          <span className="font-medium text-foreground">
+            {t('reliability.registration.found')}
+          </span>{' '}
+          {t('reliability.registration.foundHint')}
         </p>
+      ) : null}
+      {reg?.state === 'registered' ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-xs text-muted-foreground">
+            {t('reliability.registration.registered')}
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={register.isPending}
+            onClick={reregister}
+          >
+            <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
+            {register.isPending
+              ? t('reliability.registration.registering')
+              : t('reliability.registration.reregister')}
+          </Button>
+        </div>
       ) : null}
       {poll ? (
         <p className="text-xs text-muted-foreground">
@@ -166,7 +236,10 @@ export function GitSourceReliability({
               })
             : t('reliability.poll.noWebhook')}
           {poll.error
-            ? ` ${t('reliability.poll.error', { error: poll.error })}`
+            ? ` ${t('reliability.poll.error', {
+                // The stored cause tag is for the server; the card above explains it.
+                error: poll.error.replace(/^\[[a-z_]+\] /, ''),
+              })}`
             : ''}
         </p>
       ) : null}

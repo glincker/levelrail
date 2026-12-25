@@ -48,6 +48,12 @@ func EnvColumnsEqual(a, b DesiredService) bool {
 		fmt.Sprint(a.VaultEnv) == fmt.Sprint(b.VaultEnv)
 }
 
+// EnvChangedSince reports whether fresh owes a restart that snapshot did not:
+// its env inputs changed, or a value it inherits latched env_dirty meanwhile.
+func EnvChangedSince(snapshot, fresh DesiredService) bool {
+	return !EnvColumnsEqual(snapshot, fresh) || (fresh.EnvDirty && !snapshot.EnvDirty)
+}
+
 // MergeEnvMap applies the changes mine made relative to base onto fresh, so keys
 // another writer added after base survive and only mine's own edits are re-applied.
 func MergeEnvMap(base, mine, fresh map[string]string) map[string]string {

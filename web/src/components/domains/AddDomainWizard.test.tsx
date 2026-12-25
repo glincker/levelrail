@@ -6,7 +6,12 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { AddDomainWizard } from './AddDomainWizard'
-import { classifyDomain, normalizeDomainInput } from '../../lib/domainWizard'
+import {
+  classifyDomain,
+  normalizeDomainInput,
+  suggestDomains,
+} from '../../lib/domainWizard'
+import attachEn from '../../locales/en/domainAttach.json'
 import domainsEn from '../../locales/en/domains.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -14,9 +19,9 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['domains'],
+  ns: ['domains', 'domainAttach'],
   defaultNS: 'domains',
-  resources: { en: { domains: domainsEn } },
+  resources: { en: { domains: domainsEn, domainAttach: attachEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -24,6 +29,7 @@ function res(body: unknown, status = 200): Response {
   return {
     ok: status >= 200 && status < 300,
     status,
+    headers: new Headers(),
     json: () => Promise.resolve(body),
   } as unknown as Response
 }
@@ -59,6 +65,20 @@ describe('domain wizard helpers', () => {
     expect(classifyDomain('nope')).toBe('invalid')
     expect(classifyDomain('')).toBe('empty')
   })
+
+  it('suggests free names on domains already in use here', () => {
+    const claimed = new Map([
+      ['example.com', 'site'],
+      ['www.example.com', 'site'],
+      ['web.other.org', 'web'],
+      ['other.org', 'site'],
+    ])
+    expect(suggestDomains('web', 'apps.test.dev', claimed)).toEqual([
+      'web.apps.test.dev',
+      'web.example.com',
+    ])
+    expect(suggestDomains('', 'apps.test.dev', claimed)).toEqual([])
+  })
 })
 
 describe('AddDomainWizard', () => {
@@ -80,6 +100,16 @@ describe('AddDomainWizard', () => {
     await user.type(box, 'taken.com')
     await user.tab()
     expect(screen.getByText(/app other already uses/)).toBeInTheDocument()
+  })
+
+  it('fills the field from a suggestion and says what will happen', async () => {
+    const user = userEvent.setup()
+    renderWizard()
+    await user.click(screen.getByRole('button', { name: 'web.taken.com' }))
+    expect(screen.getByRole('textbox', { name: 'Your domain' })).toHaveValue(
+      'web.taken.com',
+    )
+    expect(screen.getByText(/web\.taken\.com will open web/)).toBeVisible()
   })
 
   it('adds the domain, moves to step 2 and survives a reload', async () => {
@@ -114,5 +144,87 @@ describe('AddDomainWizard', () => {
     first.unmount()
     renderWizard()
     expect(screen.getByText('Point your domain here')).toBeInTheDocument()
+  })
+
+  it('shows the old record before replacing it and refuses a changed plan', async () => {
+    const writes: unknown[] = []
+    let old = 'A 198.51.100.1'
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = input instanceof Request ? input.url : input.toString()
+        if (init?.method === 'PATCH') return Promise.resolve(res({}))
+        if (!url.includes('domains/publish'))
+          return Promise.resolve(res({ connected: true, dns_provider: 'none' }))
+        const body = JSON.parse(init?.body as string) as { dry_run: boolean }
+        if (!body.dry_run) {
+          writes.push(body)
+          old = 'A 198.51.100.2'
+          return Promise.resolve(
+            res({ error: 'plan_changed', message: 'changed' }, 409),
+          )
+        }
+        return Promise.resolve(
+          res({
+            manual: false,
+            advice: { recommended: 'tunnel', reason: 'private_address' },
+            changes: [{ id: 'dns_record', action: 'replace', detail: old }],
+            needs_confirm: ['dns_record'],
+            plan_hash: old,
+          }),
+        )
+      }),
+    )
+    const user = userEvent.setup()
+    renderWizard()
+    await user.type(
+      screen.getByRole('textbox', { name: 'Your domain' }),
+      'shop.example.com',
+    )
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByText(/A 198\.51\.100\.1/)).toBeInTheDocument()
+    await user.click(
+      screen.getByRole('button', { name: 'Replace and publish' }),
+    )
+    expect(await screen.findByText(/The plan changed/)).toBeInTheDocument()
+    expect(await screen.findByText(/A 198\.51\.100\.2/)).toBeInTheDocument()
+    expect(writes).toEqual([
+      expect.objectContaining({ overwrite: true, plan_hash: 'A 198.51.100.1' }),
+    ])
+  })
+
+  it('picks the tunnel behind NAT and lets the user switch to records', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = input instanceof Request ? input.url : input.toString()
+        if (init?.method === 'PATCH') return Promise.resolve(res({}))
+        if (url.includes('server-address'))
+          return Promise.resolve(res({ behind_nat: true }))
+        if (url.includes('domains/publish'))
+          return Promise.resolve(
+            res({
+              manual: false,
+              advice: { recommended: 'tunnel', reason: 'private_address' },
+              changes: [],
+            }),
+          )
+        return Promise.resolve(res({ connected: true, dns_provider: 'none' }))
+      }),
+    )
+    const user = userEvent.setup()
+    renderWizard()
+    await user.type(
+      screen.getByRole('textbox', { name: 'Your domain' }),
+      'shop.example.com',
+    )
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(
+      await screen.findByRole('button', { name: 'Publish through tunnel' }),
+    ).toBeInTheDocument()
+    await user.click(
+      screen.getByRole('button', { name: 'Use DNS records instead' }),
+    )
+    expect(screen.getByText(/forward ports 80 and 443/)).toBeInTheDocument()
   })
 })

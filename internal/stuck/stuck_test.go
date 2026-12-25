@@ -3,6 +3,8 @@ package stuck
 import (
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/diagnose"
 )
 
 func TestExplain(t *testing.T) {
@@ -69,5 +71,27 @@ func TestExplainUsesClassifiedCrashCause(t *testing.T) {
 	if len(rep.Causes) == 0 || rep.Causes[0].Code != CauseCrashloop || rep.Causes[0].CauseKind != "bad_volume" ||
 		rep.Causes[0].Explanation != "restore it" || rep.Causes[0].Actions[0].Href == "" {
 		t.Fatalf("causes = %+v", rep.Causes)
+	}
+}
+
+func TestExplainDockerUnreachable(t *testing.T) {
+	rep := Explain(Input{Kind: KindApp, DockerDown: diagnose.DockerListUnreachable, Conditions: []Condition{{
+		Type: "Ready", Status: "False", Reason: "InspectFailed",
+		Message: `docker: list containers with prefix "": connection refused`,
+	}}})
+	if len(rep.Causes) == 0 || rep.Causes[0].Code != CauseDockerUnreachable {
+		t.Fatalf("causes = %+v, want %s first", rep.Causes, CauseDockerUnreachable)
+	}
+}
+
+func TestExplainListingErrorWithoutConnectionFailure(t *testing.T) {
+	rep := Explain(Input{Kind: KindApp, DockerDown: diagnose.DockerListUnreachable, Conditions: []Condition{{
+		Type: "Ready", Status: "False", Reason: "InspectFailed",
+		Message: `docker: list containers with prefix "": context deadline exceeded`,
+	}}})
+	for _, c := range rep.Causes {
+		if c.Code == CauseDockerUnreachable {
+			t.Fatalf("causes = %+v, want no %s", rep.Causes, CauseDockerUnreachable)
+		}
 	}
 }

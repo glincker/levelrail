@@ -10,9 +10,9 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
-const mailCertUsageLines = `  %[1]s mail cert status [--app name]            show the served certificate: subject, issuer, expiry, days left, self-signed or not
+const mailCertUsageLines = `  %[1]s mail cert status [--app name]            show the served certificate, where it comes from and when it renews
   %[1]s mail cert upload --cert F --key F [--app name] [--restart-now]   install your own certificate (asks your password)
-  %[1]s mail cert obtain [--app name]             get one through ACME (not yet implemented)
+  %[1]s mail cert obtain [--app name] [--no-auto-renew] [--restart-now] [--dry-run] [--yes]   get a free certificate and keep it renewed (asks your password)
 `
 
 // runMailCert handles "mail cert status|upload|obtain".
@@ -20,6 +20,9 @@ func runMailCert(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if len(args) == 0 || (args[0] != "status" && args[0] != "upload" && args[0] != "obtain") {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n"+mailCertUsageLines, prog)
 		return exitUsage
+	}
+	if args[0] == "obtain" {
+		return runMailCertObtain(prog, args[1:], stdout, stderr, lookupEnv)
 	}
 	sub, rest := args[0], args[1:]
 	name := "mail cert " + sub
@@ -39,12 +42,6 @@ func runMailCert(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	})
 	if !ok {
 		return code
-	}
-	if sub == "obtain" {
-		if err := c.client.ObtainMailCert(context.Background(), app); err != nil {
-			return c.fail(fmt.Errorf("mail cert obtain: %w", err))
-		}
-		return 0
 	}
 	if sub == "upload" {
 		if certFile == "" || keyFile == "" {
@@ -74,6 +71,7 @@ func runMailCert(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 	return c.result(st, func() {
 		_, _ = fmt.Fprintf(stdout, "app: %s\nmail host: %s\nsource: %s\nrestart window: %s\n", st.App, st.Hostname, st.Source, st.RestartWindow)
+		printMailCertRenewal(stdout, st.Renewal)
 		if !st.Served {
 			_, _ = fmt.Fprintf(stdout, "served: no (%s)\nnext: %s\n", st.ProbeError, st.NextStep)
 			return

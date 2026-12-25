@@ -92,5 +92,61 @@
     "raiseMemory": "Aumentar a memória para {{value}} MB",
     "raiseTimeout": "Aumentar o timeout para {{value}} minutos",
     "raised": "Limite aumentado. Tente o deploy novamente."
+  },
+  "guardrails": {
+    "title": "Limites seguros para seus servidores",
+    "description": "Compara os limites em vigor com o que cada servidor de build suporta junto com seus apps.",
+    "loadError": "Não foi possível comparar os limites com seus servidores.",
+    "retry": "Tentar novamente",
+    "empty": "Nenhum servidor de build enviou dados ainda.",
+    "freeMemory": "{{value}} MB livres para builds",
+    "unknownSize": "Este servidor não informou seu tamanho, então não é possível avaliar os limites dele.",
+    "exhausted": "Não há memória livre suficiente para um build aqui. Libere memória ou faça o build em outro servidor.",
+    "exhaustedLink": "Abrir servidores",
+    "notEnforced": "Este servidor não consegue aplicar tetos de CPU e memória, então esses dois limites não têm efeito aqui.",
+    "capsUnknown": "Não está confirmado que este servidor aplica tetos de CPU e memória.",
+    "fix": "Usar limites seguros",
+    "level": {
+      "safe": "Seguro",
+      "custom": "Personalizado",
+      "danger": "Inseguro"
+    },
+    "col": {
+      "limit": "Limite",
+      "effective": "Em vigor",
+      "safe": "Seguro",
+      "ceiling": "Teto",
+      "current": "Agora",
+      "next": "Novo",
+      "server": "Definido pelo servidor"
+    },
+    "field": {
+      "max_concurrent": "Builds simultâneos",
+      "memory_mb": "Memória por build",
+      "cpu_millis": "CPU por build",
+      "timeout_seconds": "Timeout",
+      "max_wait_seconds": "Espera máxima",
+      "pressure_shed": "Segurar builds sob pressão"
+    },
+    "value": {
+      "none": "Sem limite",
+      "unknown": "Desconhecido",
+      "noRoom": "Sem espaço",
+      "memory": "{{value}} MB",
+      "memoryTotal": "{{value}} MB para todos os builds",
+      "cores": "{{value}} núcleos",
+      "minutes": "{{value}} min"
+    },
+    "dialog": {
+      "title": "Usar limites seguros",
+      "description": "Os limites valem para todos os servidores, então cada um usa o menor valor seguro. Eles valem para builds iniciados depois de salvar.",
+      "appsNote": "Apps com limites de build próprios continuam com eles.",
+      "skippedUnknown": "Não considerados, tamanho desconhecido: {{servers}}",
+      "skippedExhausted": "Não considerados, sem espaço para um build: {{servers}}",
+      "notEnforced": "Os tetos de CPU e memória não são aplicados em: {{servers}}",
+      "cancel": "Cancelar",
+      "save": "Salvar limites seguros",
+      "saving": "Salvando..."
+    }
   }
 }

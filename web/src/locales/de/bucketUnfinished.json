@@ -1,0 +1,32 @@
+{
+  "find": "Unvollständige Uploads suchen",
+  "checking": "Der Speicheranbieter wird abgefragt.",
+  "failed": "Prüfung fehlgeschlagen: {{error}}",
+  "unsupported": "Das Auflisten unvollständiger Uploads wird hier nicht unterstützt.",
+  "none": "Der Anbieter hat keine aufgelistet. Manche S3-kompatiblen Server wie MinIO listen sie nur für einen exakten Dateinamen auf, daher ist das kein Beweis, dass es keine gibt.",
+  "summary_one": "{{count}} nie abgeschlossener Upload belegt {{size}}, begonnen am {{when}}.",
+  "summary_other": "{{count}} nie abgeschlossene Uploads belegen {{size}}, der älteste vom {{when}}.",
+  "truncated": "Es gibt mehr Uploads als angezeigt.",
+  "removed": "{{removed}} von {{total}} Uploads entfernt.",
+  "remove_one": "{{count}} älter als {{days}} Tage entfernen",
+  "remove_other": "{{count}} älter als {{days}} Tage entfernen",
+  "sizeUnknown": "Größe unbekannt",
+  "confirm": {
+    "title_one": "{{count}} unvollständigen Upload entfernen",
+    "title_other": "{{count}} unvollständige Uploads entfernen",
+    "lead": "Die Teile werden beim Speicheranbieter gelöscht und können nicht wiederhergestellt werden. Fertige Dateien bleiben unberührt. Ein noch laufender Upload wird abgebrochen und muss neu beginnen.",
+    "action": "Uploads entfernen"
+  },
+  "summaryAtLeast_one": "{{count}} nie abgeschlossener Upload belegt mindestens {{size}}, begonnen am {{when}}.",
+  "summaryAtLeast_other": "{{count}} nie abgeschlossene Uploads belegen mindestens {{size}}, der älteste vom {{when}}.",
+  "reason": {
+    "too_young": "Ein Upload hat kürzlich Daten empfangen.",
+    "gone": "Ein Upload war bereits abgeschlossen oder entfernt.",
+    "unsafe_key": "Ein Dateiname kann nicht sicher entfernt werden.",
+    "permission": "Die Speicherzugangsdaten dürfen keine Uploads entfernen.",
+    "unsupported": "Der Anbieter unterstützt das Entfernen nicht.",
+    "error": "Der Anbieter hat einen Fehler gemeldet.",
+    "stopped": "Der Vorgang wurde vorzeitig beendet.",
+    "activity_unknown": "Die letzte Aktivität eines Uploads konnte nicht gelesen werden."
+  }
+}

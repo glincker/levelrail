@@ -62,7 +62,7 @@ levelrail-cli apps previews wake web 42
 levelrail-cli apps previews sweep
 ```
 
-`levelrail-cli apps previews open web 42` opens the preview's URL in your browser (`--print` prints it instead).
+`levelrail-cli apps previews open web 42` opens the preview's URL in your browser (`--print` prints it instead). `levelrail-cli apps previews logs web 42 --follow` streams its container logs.
 
 `teardown` removes one pull request's preview now. `extend` keeps one preview past its TTL. `sweep` removes every stale preview across all apps.
 
@@ -107,18 +107,26 @@ named `<app>-pr-<number>`.
   compose previews, including approved fork ones. All production services must be in the same project.
 - The whole stack is capped by `preview.compose_max_services`,
   `preview.compose_max_memory_mib` and `preview.compose_max_cpu_millis`.
-- Images are not built. The preview runs the images the compose file names, so a
-  pull request that changes only source code needs a file that points at an image
-  built for it.
-- Closing the pull request removes the services, volumes and generated secrets.
+- Services with `build:` are built from the pull request head. Their images belong
+  to the preview and are named `<app>-pr-<number>-<service>`. Build arguments can
+  read only the preview variables above, never the app's own variables. A held
+  fork pull request builds nothing until someone approves it.
+- A preview cannot run an image this server built for another app, including the
+  production copy of the same app. Registry images work as before.
+- Single files mounted from the repository, `configs:` with `file:` and `env_file:`
+  are read from the pull request head too.
+- Closing the pull request removes the services, volumes, generated secrets and
+  the images built for it.
 
 ## Fork pull requests
 
 By default a pull request from a fork is held. It does not deploy until someone approves it. Approve a held pull request once with:
 
 ```sh
-levelrail-cli apps previews approve web 42 --yes
+levelrail-cli apps previews approve web 42 --sha <commit> --yes
 ```
+
+`--sha` is the full head commit you reviewed (`head_sha` in `apps previews list web --json`). If the pull request got a newer commit, the approval is refused.
 
 Add `--share-secrets` to give that one deploy the app's environment variables and secrets. Without it, a fork preview gets no app environment.
 
@@ -147,6 +155,23 @@ levelrail-cli apps previews settings web --database seed --seed-database web-db
 
 The strategy applies to single-service apps. A multi-service app, or an app whose `app.yaml` declares `databases:`, uses that file instead. Mark a database with `ephemeralInPreviews: true` there to give every preview its own copy.
 
+### Workers in previews
+
+Previews start no worker processes. To test queue features, turn them on:
+
+```sh
+levelrail-cli apps previews settings web --database fresh --run-workers
+```
+
+In the dashboard the switch is "Run workers in previews" on the app's Previews page. Turn it off with `--run-workers=false`, which also stops the workers of previews that are already running.
+
+- It needs the `fresh` database strategy and a single-service app. `seed` is refused, because the copy can hold pending jobs from production. A preview seeded before you switched to `fresh` keeps its data, so its workers stay off until you reopen the pull request. Workers start only after the preview's own database is attached and any migration command has succeeded. If that cannot be confirmed, the preview comes up without workers and its status says why.
+- Each worker runs once, within the preview's memory and CPU limits. A worker scaled to zero on the app stays at zero.
+- Fork pull requests never run workers, also not after approval or with fork secrets on.
+- **Shared queues are not isolated.** Workers use the preview's variables. A queue, mail or payment service that production also uses is reached from the preview. Give the preview its own values with preview environment overrides. Redis URLs inherited from production are removed like other database settings.
+- Workers do not start while a secret or Vault variable cannot be read, or holds a database address you did not set for previews. The preview status names the variable, never its value.
+- Rolling a preview back stops its workers. They start again with the next push.
+
 ## Resources, idle sleep, and visibility
 
 - Each preview gets 256Mi of memory and 0.25 CPU by default. Change them with `--memory` and `--cpu`.
@@ -161,14 +186,26 @@ levelrail-cli apps previews settings web --gate-username reviewer --gate-passwor
 
 Run `levelrail-cli apps previews settings web` with no policy flag to see the current values.
 
+## Preview mail
+
+Turn on **Catch preview mail** under Preview limits and safety, or from the CLI:
+
+```sh
+levelrail-cli apps previews settings web --catch-mail
+```
+
+From the next preview deploy, each preview gets its own mail inbox and its SMTP variables point there. With a preview domain set, the inbox has its own address behind the preview password, and the preview's status shows it. Mail an app sends through a mail provider's HTTP API is not caught, and the preview's status warns when it finds such a key. Turning the setting off removes the inbox and its messages on the next preview deploy.
+
 ## Pull request feedback
 
-Previews can report back to GitHub: a commit status on each deploy, and one pull request comment that is updated in place. This is off by default and opts in per app:
+Previews can report back to the git provider (GitHub, GitLab, Bitbucket, Gitea, Forgejo or Azure DevOps): a commit status on each deploy, and one pull request comment that is updated in place. This is off by default and opts in per app:
 
 ```sh
 levelrail-cli apps previews pr-status enable web
 levelrail-cli apps previews pr-status disable web
 ```
+
+Azure DevOps needs extra token scopes and, for apps connected earlier, a new webhook registration. See [Azure DevOps](/azure-devops#pull-request-previews).
 
 The control plane can switch commit statuses and deployments off for every app with `APP_GIT_STATUS_ENABLED=false`.
 
@@ -201,11 +238,54 @@ levelrail-cli apps branch-deploys delete web staging
 - `APP_BRANCH_DEPLOY_MAX_PER_APP` (default 10) caps live branch deploys per app. A push past the cap is ignored with a note.
 - Branch-scoped env overrides are set with `levelrail-cli apps branch-env`.
 
+### Preview a folder from your computer {#preview-a-folder}
+
+Try a change on the server before you push it. Run this in the project folder:
+
+```sh
+levelrail-cli deploy --preview
+```
+
+The folder is uploaded, built and started next to the app with its own URL, which is printed when it is ready. The app itself is not changed.
+
+- The name defaults to your user name and the current git branch, for example `dana/new-header`. Send the folder again to update the same preview, or pick a name with `--preview=NAME`.
+- In the dashboard, use **New preview** on the app's **Previews** page and pick a folder or a `.zip`, or give images your CI built. Files that usually hold secrets, such as `.env` and key files, are left out of a picked folder before it is sent.
+- The folder is built the way the app is: one service, a static site, every service of a multi-service app, or the compose file found in the folder.
+- The app's plain variables are passed. Its secret and Vault values and the shared variables are not, because anyone who can deploy can send a folder. Set what the preview needs as preview variables.
+- It follows the branch deploy rules: same limits, password protection, database setting, cap per app and idle time. It shows on the **Previews** page and in `apps branch-deploys list`, marked as sent from a computer.
+- Remove it on the **Previews** page or with `levelrail-cli apps branch-deploys delete <app> <slug>`. The command prints that line for you.
+- The app must exist. A multi-service app needs a connected repository or a compose file. Apps that require signed commits are refused, also when only one of their services does. So are apps in a protected environment or a deploy freeze.
+- A compose folder that holds files which usually carry secrets is refused. Leave them out and send the values as variables.
+- The API is `POST /api/v1/apps/{name}/branch-deploys/local` with a `name`, the `upload_hash` of an earlier upload and a `build` with a `type` of `dockerfile`, `railpack`, `static` or `compose`. An empty type builds it like the app.
+
+### A database for each branch
+
+By default a branch deploy gets no database of its own. Choose a strategy to give each branch one:
+
+```sh
+levelrail-cli apps branch-deploys set web --mode patterns --branch staging --database fresh
+```
+
+| `--database` | What each branch gets |
+| --- | --- |
+| `none` | No branch database. This is the default. |
+| `fresh` | An empty database with the engine and version of the app's attached database. |
+| `seed` | A copy of the latest backup. This copies production data, so set masking rules on the source database first if it holds personal data. The source and the required masking profile come from the app's preview policy (`--seed-database`), else the app's own database. |
+
+- Copying any database other than the app's own attached one, through `--seed-database` or `seedFrom: latest`, needs export access to it. The access of whoever saved the setting is checked again on each copy. If it is gone, or the setting predates this check, nothing is copied until someone with access saves the setting again. A branch database that already exists stays connected.
+- The database is created on the first push, kept with its data on later pushes, and never seeded twice.
+- Deleting the app deletes its branch databases right away. Undoing the delete does not bring them back, and the delete response lists them as `branch_databases` under `will_not_restore`.
+- Changing masking rules can replace a seeded branch database. If it was copied before its source had masking rules, the next push removes it with everything written to it, because it holds unmasked data. Delete the branch deploy and push again to get a masked copy. A copy that was already masked is kept.
+- It is deleted, with its data, when the branch deploy is removed: branch deleted, idle TTL reached, or `apps branch-deploys delete`. A removal that could not finish is retried by the preview sweep. Only databases created for that branch are deleted. If the name is already used by another database, that one is left alone and the branch gets none.
+- Changing the setting applies to branch deploys that have no database yet. Existing ones keep theirs until the branch deploy is removed.
+- Production database variables are never passed to a branch by default, with any strategy, also when the preview policy is `shared`. To give a branch a database of your choice, set a preview or branch variable override for it. With `fresh` or `seed`, the app's `migrate_command`, if set, runs on every push.
+- A multi-service app, or an app whose `app.yaml` declares `databases:`, gets one for each database marked `ephemeralInPreviews: true`. `seedFrom` there is used only with `seed`. `migrate_command` does not run for these apps, and `isolatedInPreviews` applies to pull request previews only.
+
 ## Migration step and prebuilt images
 
 Two optional settings per app, both off by default. They are set through `PUT /api/v1/apps/{name}/preview-policy` (`migrate_command`, `migrate_timeout_seconds`, `image_tag_template`).
 
-- **Migration step.** `migrate_command` (for example `npm run migrate`) runs once through `sh -c` inside the preview's container, after the database strategy has been applied and before the preview is marked active. The container carries the preview's environment. If the command exits non-zero or times out, the preview is marked failed and the masked output tail is the failure reason, shown in the preview list and the pull request comment. The timeout is `migrate_timeout_seconds`, else `APP_PREVIEW_MIGRATE_TIMEOUT` (default 10 minutes). The wait for the container to be running is `APP_PREVIEW_MIGRATE_WAIT` (default 2 minutes). It applies to single-service previews, not static or multi-service ones. With the `seed` strategy the restore finishes first (bounded by `APP_PREVIEW_SEED_TIMEOUT`), the command then runs in a container started after the database env was attached, and a seed that cannot run (no runner, no backup, low disk, restore error) fails the preview instead of migrating an empty database. If the migration or the seed fails, the preview's own database is removed and the live app and its database are not touched. With the `fresh` strategy the command waits until the new PostgreSQL database accepts connections (`pg_isready` inside its container, bounded by the migrate timeout) and the preview fails if it never does. `fresh` with another engine fails, since readiness cannot be checked. The `shared` strategy (it would migrate the production database) and `databases:` in `app.yaml` fail with a message saying so. The `seed` and `fresh` paths are built and tested with a fake runner, not proven against a live database. Set it from the CLI with `apps previews settings <app> --migrate-command ... --migrate-timeout ...`.
+- **Migration step.** `migrate_command` (for example `npm run migrate`) runs once through `sh -c` inside the preview's container, after the database strategy has been applied and before the preview is marked active. The container carries the preview's environment. If the command exits non-zero or times out, the preview is marked failed and the masked output tail is the failure reason, shown in the preview list and the pull request comment. The timeout is `migrate_timeout_seconds`, else `APP_PREVIEW_MIGRATE_TIMEOUT` (default 10 minutes). The wait for the container to be running is `APP_PREVIEW_MIGRATE_WAIT` (default 2 minutes). It applies to single-service previews, not static or multi-service ones. With the `seed` strategy the restore finishes first (bounded by `APP_PREVIEW_SEED_TIMEOUT`), the command then runs in a container started after the database env was attached, and a seed that cannot run (no runner, no backup, low disk, restore error) fails the preview instead of migrating an empty database. If the migration or the seed fails, the preview's own database is removed and the live app and its database are not touched. With the `fresh` strategy the command waits until the new PostgreSQL, MySQL or MariaDB database accepts connections (`pg_isready`, `mysqladmin ping` or `mariadb-admin ping` inside its container, bounded by the migrate timeout) and the preview fails if it never does. `fresh` with another engine fails, since readiness cannot be checked. The `shared` strategy (it would migrate the production database) and `databases:` in `app.yaml` fail with a message saying so. The `seed` and `fresh` paths are built and tested with a fake runner, not proven against a live database. Set it from the CLI with `apps previews settings <app> --migrate-command ... --migrate-timeout ...`.
 - **Prebuilt image.** `image_tag_template` deploys a registry image for the pull request with no build, for example `ghcr.io/org/app:pr-{number}`. Placeholders are `{number}`, `{sha}`, `{short_sha}` and `{branch}`, and at least one is required. Set it with `--image-tag-template`. Your CI must push that tag before the pull request event arrives, or the deploy fails. It applies to single-service previews.
 
 ## Static site previews
@@ -225,19 +305,18 @@ A command is a line at the start of a pull request comment, outside code fences,
 
 | Comment | Effect |
 | --- | --- |
-| `/lrail status` | Read-only status reply. |
+| `/levelrail status` | Read-only status reply. |
 | `/levelrail redeploy` | Redeploys the app. |
 | `/levelrail rollback` | Rolls back to the earlier deploy. |
 | `/levelrail preview redeploy` | Redeploys this pull request's preview (previews must be enabled). |
 | `/levelrail help` | Lists the commands. |
 
-The commenter must have `write` or `admin` permission on the repository, checked against GitHub for each command and refused if the lookup fails. Comments from bots and GitHub Apps are ignored, each comment id runs once, and per-pull-request and per-user rate limits apply (`APP_PR_COMMENT_COMMANDS_PER_PR_PER_MINUTE`, `APP_PR_COMMENT_COMMANDS_PER_USER_PER_MINUTE`). The commands are GitHub only. There is no `/destroy` or `/deploy` command: teardown stays with closing the pull request or the CLI. Built and tested, not proven on a real host.
+The commenter must have `write` or `admin` permission on the repository, (on GitLab, the Developer role or higher), checked against the provider for each command and refused if the lookup fails. Comments from bots and GitHub Apps are ignored, each comment id runs once, and per-pull-request and per-user rate limits apply (`APP_PR_COMMENT_COMMANDS_PER_PR_PER_MINUTE`, `APP_PR_COMMENT_COMMANDS_PER_USER_PER_MINUTE`). The commands work on GitHub, and in beta on GitLab, Gitea, Forgejo and Bitbucket Cloud (see [Pull request comment commands](/pr-comment-commands) for the webhook trigger and permission Bitbucket needs). There is no `/destroy` or `/deploy` command: teardown stays with closing the pull request or the CLI. Built and tested, not proven on a real host.
 
 ## Not yet
 
-- **Migration step with `shared`, `app.yaml` databases or a non-PostgreSQL `fresh` database.** `migrate_command` works with the `none` and `seed` strategies, and with `fresh` on PostgreSQL. With the others the preview fails with a message saying so.
-- **Preview databases for branch deploys.** Branch deploys are app-only. The branch deploy code path never creates, seeds or removes a database, so a branch deploy uses the app's own database env. Database strategies apply to pull request previews only.
-- **Comment commands outside GitHub.** GitLab, Gitea and Bitbucket pull requests do not accept comment commands.
+- **Migration step with `shared`, `app.yaml` databases or a `fresh` database of another engine.** `migrate_command` works with the `none` and `seed` strategies, and with `fresh` on PostgreSQL, MySQL and MariaDB. With the others the preview fails with a message saying so.
+- **Comment commands on Bitbucket Data Center.** Only Bitbucket Cloud pull requests accept comment commands.
 
 ## Preview host templates
 

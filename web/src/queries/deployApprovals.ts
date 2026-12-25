@@ -1,3 +1,4 @@
+import { leftovers } from './removalPlan'
 import { pollUnlessMissing } from '../lib/pollUnlessMissing'
 // Query-key factory, fetchers, and mutation hooks for
 // GET/POST /api/v1/deploy-approvals* (internal/api/deploy_approvals.go):
@@ -168,6 +169,13 @@ export function useApproveDeployApproval() {
       ) as Promise<DeployApprovalDecisionResult>,
     onSuccess: (result) => {
       const name = result.approval.service_name
+      const left = leftovers(result.cleanup)
+      // Loaded on use: this hook is part of first load, the list it shows is not.
+      if (left?.length) {
+        void import('../components/apps/removalToast').then((m) => {
+          m.toastLeftovers(name, left)
+        })
+      }
       void queryClient.invalidateQueries({ queryKey: appKeys.detail(name) })
       void queryClient.invalidateQueries({ queryKey: appKeys.list() })
       void queryClient.invalidateQueries({ queryKey: deployKeys.status(name) })

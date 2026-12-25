@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { MonitoringTabs } from '../../../components/databases/home/MonitoringTabs'
+import { AdvisorFindings } from '../../../components/databases/AdvisorFindings'
 import { DatabaseSlowQueriesPanel } from '../../../components/DatabaseSlowQueriesPanel'
 
 // Database-scoped slow query log section, the counterpart to logs.tsx/
@@ -16,6 +17,7 @@ function SlowQueriesSection() {
     <>
       <MonitoringTabs name={name} />
       <DatabaseSlowQueriesPanel databaseName={name} />
+      <AdvisorFindings databaseName={name} />
     </>
   )
 }

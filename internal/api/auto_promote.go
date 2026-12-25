@@ -107,83 +107,110 @@ func (rt *Router) autoPromoteTarget(ctx context.Context, s store.AppAutoPromote)
 // autoPromoteAllowed re-checks, on every pass, that whoever turned the switch
 // on may still deploy both apps. A revoked or expired caller stops it.
 func (rt *Router) autoPromoteAllowed(ctx context.Context, s store.AppAutoPromote, envID string) (bool, error) {
-	var abilities []string
-	switch s.EnabledByType {
-	case store.PrincipalTypeUser:
-		if rt.auth == nil {
-			return false, nil
-		}
-		// A due time-boxed role must end before its abilities are trusted.
-		if rt.roles != nil {
-			if _, err := rt.roles.RevertExpiredRoleGrants(ctx, s.EnabledByID, time.Now()); err != nil {
-				return false, fmt.Errorf("revert expired roles: %w", err)
-			}
-		}
-		if rt.accountDisabled(ctx, s.EnabledByID) {
-			return false, nil
-		}
-		u, err := rt.auth.GetUserByID(ctx, s.EnabledByID)
-		if errors.Is(err, store.ErrUserNotFound) {
-			return false, nil
-		}
-		if err != nil {
-			return false, fmt.Errorf("load enabling user: %w", err)
-		}
-		abilities = u.Abilities
-	case store.PrincipalTypeToken:
-		rec, err := rt.tokens.GetAPITokenByID(ctx, s.EnabledByID)
-		if errors.Is(err, store.ErrAPITokenNotFound) {
-			return false, nil
-		}
-		if err != nil {
-			return false, fmt.Errorf("load enabling token: %w", err)
-		}
-		if rec.RevokedAt != nil || rec.AgentName != "" || (rec.ExpiresAt != nil && !rec.ExpiresAt.After(time.Now())) {
-			return false, nil
-		}
-		// A narrowed or foreign-instance token may not stand in for a person.
-		if rt.tokenStackScoped(ctx, rec.ID) || rt.tokenSiteScoped(ctx, rec.ID) {
-			return false, nil
-		}
-		if rt.instance != nil {
-			info, err := rt.instanceInfo(ctx)
-			if err != nil {
-				return false, fmt.Errorf("load instance identity: %w", err)
-			}
-			ok, err := rt.instance.BindOrCheckToken(ctx, rec.ID, info.InstanceID, "")
-			if err != nil && !ok {
-				return false, fmt.Errorf("check token instance: %w", err)
-			}
-			if !ok {
-				return false, nil
-			}
-		}
-		gone, err := rt.tokenOwnerGone(ctx, rec)
-		if err != nil {
-			return false, fmt.Errorf("check token owner: %w", err)
-		}
-		if gone {
-			return false, nil
-		}
-		abilities = rt.clampToOwnerAbilities(ctx, rec.OwnerUserID, rec.Abilities)
-	default:
-		return false, nil
+	return rt.principalMayPromote(ctx, s, envID, false)
+}
+
+// principalMayPromote re-resolves a stored user or token from scratch. An agent token passes only
+// when agentsToo is set, and then has to clear the live agent gates a promote request would meet.
+func (rt *Router) principalMayPromote(ctx context.Context, s store.AppAutoPromote, envID string, agentsToo bool) (bool, error) {
+	abilities, _, ok, err := rt.principalAbilities(ctx, s, agentsToo)
+	if err != nil || !ok {
+		return false, err
 	}
 	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, s.EnabledByType, s.EnabledByID)
 	if err != nil {
 		return false, fmt.Errorf("list policies: %w", err)
 	}
 	c := &refCaller{principalType: s.EnabledByType, principalID: s.EnabledByID, abilities: abilities, policies: policies}
-	for _, ref := range []struct {
+	type need struct {
 		ability string
 		ref     resourceRef
-	}{{AbilityDeploy, appRef(s.AppName)}, {AbilityDeploy, appRef(s.TargetApp)}, {AbilityRead, environmentRef(envID)}} {
+	}
+	needs := []need{{AbilityDeploy, appRef(s.AppName)}, {AbilityDeploy, appRef(s.TargetApp)}}
+	if envID != "" { // an app outside any environment has nothing to read
+		needs = append(needs, need{AbilityRead, environmentRef(envID)})
+	}
+	for _, ref := range needs {
 		ok, err := rt.refAllowed(ctx, c, ref.ability, ref.ref)
 		if err != nil || !ok {
 			return false, err
 		}
 	}
 	return true, nil
+}
+
+// principalAbilities loads what a stored user or token may do now. ok false means it may not act at all.
+// rec is the token's record, nil for a user.
+func (rt *Router) principalAbilities(ctx context.Context, s store.AppAutoPromote, agentsToo bool) (abilities []string, rec *store.APIToken, ok bool, err error) {
+	switch s.EnabledByType {
+	case store.PrincipalTypeUser:
+		if rt.auth == nil {
+			return nil, nil, false, nil
+		}
+		// A due time-boxed role must end before its abilities are trusted.
+		if rt.roles != nil {
+			if _, err := rt.roles.RevertExpiredRoleGrants(ctx, s.EnabledByID, time.Now()); err != nil {
+				return nil, nil, false, fmt.Errorf("revert expired roles: %w", err)
+			}
+		}
+		if rt.accountDisabled(ctx, s.EnabledByID) {
+			return nil, nil, false, nil
+		}
+		u, err := rt.auth.GetUserByID(ctx, s.EnabledByID)
+		if errors.Is(err, store.ErrUserNotFound) {
+			return nil, nil, false, nil
+		}
+		if err != nil {
+			return nil, nil, false, fmt.Errorf("load enabling user: %w", err)
+		}
+		abilities = u.Abilities
+	case store.PrincipalTypeToken:
+		rec, err = rt.tokens.GetAPITokenByID(ctx, s.EnabledByID)
+		if errors.Is(err, store.ErrAPITokenNotFound) {
+			return nil, nil, false, nil
+		}
+		if err != nil {
+			return nil, nil, false, fmt.Errorf("load enabling token: %w", err)
+		}
+		if agentsToo {
+			if ok, err := rt.agentMayPromote(ctx, rec, s.AppName); err != nil || !ok {
+				return nil, nil, false, err
+			}
+		} else if rec.AgentName != "" {
+			return nil, nil, false, nil
+		}
+		if rec.RevokedAt != nil || (rec.ExpiresAt != nil && !rec.ExpiresAt.After(time.Now())) {
+			return nil, nil, false, nil
+		}
+		// A narrowed or foreign-instance token may not stand in for a person.
+		if rt.tokenStackScoped(ctx, rec.ID) || rt.tokenSiteScoped(ctx, rec.ID) {
+			return nil, nil, false, nil
+		}
+		if rt.instance != nil {
+			info, err := rt.instanceInfo(ctx)
+			if err != nil {
+				return nil, nil, false, fmt.Errorf("load instance identity: %w", err)
+			}
+			ok, err := rt.instance.BindOrCheckToken(ctx, rec.ID, info.InstanceID, "")
+			if err != nil && !ok {
+				return nil, nil, false, fmt.Errorf("check token instance: %w", err)
+			}
+			if !ok {
+				return nil, nil, false, nil
+			}
+		}
+		gone, err := rt.tokenOwnerGone(ctx, rec)
+		if err != nil {
+			return nil, nil, false, fmt.Errorf("check token owner: %w", err)
+		}
+		if gone {
+			return nil, nil, false, nil
+		}
+		abilities = rt.clampToOwnerAbilities(ctx, rec.OwnerUserID, rec.Abilities)
+	default:
+		return nil, nil, false, nil
+	}
+	return abilities, rec, true, nil
 }
 
 // evaluateAutoPromote gathers the facts and asks the decider. It changes nothing.
@@ -236,6 +263,9 @@ func (rt *Router) evaluateAutoPromote(ctx context.Context, st autoPromoteStore, 
 		}
 		if p != nil {
 			f.Blocked, ev.detail = true, "target app is protected"
+			if p.Held {
+				ev.detail = p.Reason
+			}
 		}
 	}
 	ev.verdict = core.JudgeAutoPromote(f)

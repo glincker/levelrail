@@ -23,6 +23,13 @@ type upgradeApplyOptions struct {
 	watch  bool
 	// skipBackup upgrades even when the disk check or the backup would refuse.
 	skipBackup bool
+	// freeSpace cleans up unused images and build cache when the disk is short.
+	freeSpace bool
+	yes       bool
+	// whenIdle waits for running work; anyway cuts it off.
+	whenIdle bool
+	anyway   bool
+	prog     string
 }
 
 // Refuses to upgrade until the flagged breaking changes are acknowledged.
@@ -32,6 +39,11 @@ func runUpgradeApply(ctx context.Context, client *Client, opts upgradeApplyOptio
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("upgrade plan: %w", err))
 	}
 	if opts.plan {
+		if opts.freeSpace && plan.Disk.Known && !plan.Disk.OK {
+			if _, err := previewFreeSpace(ctx, client, plan, stderr); err != nil {
+				return reportError(stdout, stderr, jsonOut, err)
+			}
+		}
 		if err := renderResult(stdout, of.Format, of.Query, plan, func() { printUpgradePlan(stdout, plan) }); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitCodeForError(err)
@@ -44,12 +56,37 @@ func runUpgradeApply(ctx context.Context, client *Client, opts upgradeApplyOptio
 	if !plan.CanApply {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("this host cannot apply the upgrade from the API: %s. Run on the host: %s", plan.CannotApplyWhy, plan.Command))
 	}
-	if plan.Disk.Known && !plan.Disk.OK && !opts.skipBackup {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("not enough free disk for the backup and the new release (%d MiB free, about %d MiB needed). Free space, or pass --skip-backup to upgrade without a database restore point", plan.Disk.FreeBytes>>20, plan.Disk.RequiredBytes>>20))
-	}
 	acked := splitCSV(opts.ack)
 	if missing := unackedBreaking(plan.Breaking, acked); len(missing) > 0 {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("breaking changes need acknowledgement: re-run with --ack-breaking %s", strings.Join(missing, ",")))
+	}
+	if plan.Disk.Known && !plan.Disk.OK && !opts.skipBackup {
+		if !opts.freeSpace {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("not enough free disk for the backup and the new release (%d MiB free, about %d MiB needed). Run `%s upgrade --apply --free-space` to remove unused images and build cache first, or pass --skip-backup to upgrade without a database restore point", plan.Disk.FreeBytes>>20, plan.Disk.RequiredBytes>>20, opts.prog))
+		}
+		out := stdout
+		if jsonOut {
+			out = stderr
+		}
+		plan, err = freeSpaceForUpgrade(ctx, client, plan, opts, out, stderr)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		// The new plan is what gets applied, so its acknowledgements must hold too.
+		if missing := unackedBreaking(plan.Breaking, acked); len(missing) > 0 {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("breaking changes need acknowledgement: re-run with --ack-breaking %s", strings.Join(missing, ",")))
+		}
+	}
+	if opts.whenIdle {
+		return startWhenIdle(ctx, client, plan.TargetVersion, acked, jsonOut, of, stdout, stderr)
+	}
+	// An older server has no list; its own start route still decides.
+	running, _ := client.GetRunningWork(ctx)
+	if len(running.Keys) > 0 {
+		printRunningWork(stderr, running)
+		if !opts.anyway {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("work is running that the restart would end. Run `%s upgrade --when-idle` to upgrade when it is done, or `%s upgrade --apply --anyway` to cut it off", opts.prog, opts.prog))
+		}
 	}
 	before := map[string]bool{}
 	if prior, lerr := client.ListSelfUpgradeAttempts(ctx); lerr == nil {
@@ -57,7 +94,17 @@ func runUpgradeApply(ctx context.Context, client *Client, opts upgradeApplyOptio
 			before[a.ID] = true
 		}
 	}
-	if _, err := client.StartSelfUpgrade(ctx, plan.TargetVersion, acked, opts.skipBackup); err != nil {
+	var base upgradeBaseline
+	if opts.watch {
+		base = captureUpgradeBaseline(ctx, client)
+	}
+	start := client.StartSelfUpgrade
+	if opts.anyway {
+		start = func(ctx context.Context, target string, ack []string, skipBackup bool) (apiclient.SelfUpgradeStarted, error) {
+			return client.StartSelfUpgradeAnyway(ctx, target, ack, skipBackup, running.Keys)
+		}
+	}
+	if _, err := start(ctx, plan.TargetVersion, acked, opts.skipBackup); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start upgrade: %w", err))
 	}
 	if !opts.watch {
@@ -69,12 +116,19 @@ func runUpgradeApply(ctx context.Context, client *Client, opts upgradeApplyOptio
 		}
 		return exitOK
 	}
-	return watchUpgrade(ctx, client, plan.TargetVersion, before, jsonOut, of, stdout, stderr)
+	return watchUpgrade(ctx, client, plan.TargetVersion, before, base, opts.prog, jsonOut, of, stdout, stderr)
+}
+
+// upgradeResult is the attempt with the post-upgrade check added to it.
+type upgradeResult struct {
+	apiclient.SelfUpgradeAttempt
+	PostUpgrade *upgradeAfter `json:"post_upgrade,omitempty"`
 }
 
 // watchUpgrade follows the run this command started (attempts that existed
-// before the start are ignored) and prints each live log line once.
-func watchUpgrade(ctx context.Context, client *Client, target string, before map[string]bool, jsonOut bool, of outputFlags, stdout, stderr io.Writer) int {
+// before the start are ignored) and prints each live log line once. A
+// successful run is followed by the check of what stopped working.
+func watchUpgrade(ctx context.Context, client *Client, target string, before map[string]bool, base upgradeBaseline, prog string, jsonOut bool, of outputFlags, stdout, stderr io.Writer) int {
 	deadline := time.Now().Add(upgradeWatchTimeout)
 	printed := 0
 	for time.Now().Before(deadline) {
@@ -107,11 +161,22 @@ func watchUpgrade(ctx context.Context, client *Client, target string, before map
 		if last.Outcome == "running" {
 			continue
 		}
-		if err := renderResult(stdout, of.Format, of.Query, *last, func() { printUpgradeAttempt(stdout, *last) }); err != nil {
+		result := upgradeResult{SelfUpgradeAttempt: *last}
+		if last.Outcome == "succeeded" {
+			_, _ = fmt.Fprintln(stderr, "checking apps, domains, certificates and backups")
+			after := checkAfterUpgrade(ctx, client, base, prog)
+			result.PostUpgrade = &after
+		}
+		if err := renderResult(stdout, of.Format, of.Query, result, func() {
+			printUpgradeAttempt(stdout, *last)
+			if result.PostUpgrade != nil {
+				printUpgradeAfter(stdout, *result.PostUpgrade)
+			}
+		}); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitCodeForError(err)
 		}
-		if last.Outcome == "succeeded" {
+		if result.PostUpgrade != nil && result.PostUpgrade.OK {
 			return exitOK
 		}
 		return exitCheckFailed

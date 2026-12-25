@@ -6,7 +6,6 @@ package configrev
 import (
 	"encoding/json"
 	"fmt"
-	"maps"
 	"reflect"
 	"slices"
 	"sort"
@@ -233,7 +232,8 @@ type Plan struct {
 
 // Apply returns the live service with the revertible fields set to the
 // target. A masked env key keeps its current value, and is reported in Skipped
-// when the target had it but the live service no longer does. Nothing outside
+// when the target had it but the live service no longer does. A key that is a
+// secret or vault reference now stays one: its old literal is not written back. Nothing outside
 // the revertible fields (databases, volumes, image) is touched.
 func Apply(live store.DesiredService, target Snapshot) Plan {
 	svc := live
@@ -243,7 +243,15 @@ func Apply(live store.DesiredService, target Snapshot) Plan {
 			env[k] = v
 		}
 	}
-	maps.Copy(env, target.Env)
+	secretNames := refNames(live.SecretEnv)
+	for k, v := range target.Env {
+		_, vault := live.VaultEnv[k]
+		if !vault && !slices.Contains(secretNames, k) {
+			env[k] = v
+		} else if cur, ok := live.Env[k]; ok {
+			env[k] = cur
+		}
+	}
 	svc.Env = env
 	var skipped []string
 	for _, k := range target.EnvMasked {
@@ -252,6 +260,13 @@ func Apply(live store.DesiredService, target Snapshot) Plan {
 		}
 	}
 	svc.SecretEnv = slices.Clone(target.SecretEnv)
+	inTarget := refNames(target.SecretEnv)
+	for _, ref := range live.SecretEnv {
+		_, literal := target.Env[ref.Name]
+		if (literal || slices.Contains(target.EnvMasked, ref.Name)) && !slices.Contains(inTarget, ref.Name) {
+			svc.SecretEnv = append(svc.SecretEnv, ref)
+		}
+	}
 	svc.Replicas = target.Replicas
 	svc.Strategy = target.Strategy
 	svc.Resources = target.Resources

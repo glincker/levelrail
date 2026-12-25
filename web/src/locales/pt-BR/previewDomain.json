@@ -49,7 +49,10 @@
     "domain": "Domínio",
     "wildcard": "Registro wildcard",
     "wildcardOk": "{{name}} aponta para {{value}}",
-    "wildcardMissing": "Ausente. Execute a configuração de novo para criá-lo.",
+    "wildcardMissing": "Ausente.",
+    "createWildcard": "Criar o registro curinga",
+    "checkAgain": "Verificar novamente",
+    "requested": "Solicitado",
     "certificate": "Certificado",
     "cert": {
       "ok": "Confiável",

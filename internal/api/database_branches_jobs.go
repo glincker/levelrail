@@ -160,7 +160,9 @@ func (rt *Router) StartBranchExpiry(ctx context.Context) {
 			return nil
 		},
 		Warn: rt.warnBranchExpiry,
-		Log:  rt.logger,
+		// The user never asked to keep a temporary copy, so turning branches off must not keep it.
+		Always: func(b store.DatabaseBranch) bool { return isRehearsalBranch(b.DatabaseName) || isRefreshCopy(b) },
+		Log:    rt.logger,
 	}
 	go func() {
 		rt.SweepInFlightBranches(ctx)
@@ -171,7 +173,7 @@ func (rt *Router) StartBranchExpiry(ctx context.Context) {
 // warnBranchExpiry writes an inbox entry through the same history path the DNS watch uses.
 func (rt *Router) warnBranchExpiry(ctx context.Context, b store.DatabaseBranch, expiresAt time.Time) {
 	h, ok := rt.inbox.(dnsWatchHistory)
-	if !ok {
+	if !ok || isRefreshCopy(b) {
 		return
 	}
 	_ = h.RecordHistory(ctx, alerting.HistoryEntry{

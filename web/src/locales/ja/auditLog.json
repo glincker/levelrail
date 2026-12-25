@@ -63,7 +63,9 @@
     "exportCsv": "CSVをエクスポート(一致するすべての行)",
     "exporting": "エクスポート中...",
     "exportFailed": "エクスポートに失敗しました。もう一度お試しください。",
-    "clearAgentId": "エージェント絞り込みを解除 ({{id}})"
+    "clearAgentId": "エージェント絞り込みを解除 ({{id}})",
+    "clearAll": "フィルターをクリア",
+    "onlyActor": "{{actor}} のみ表示"
   },
   "anchor": {
     "title": "監査アンカー",

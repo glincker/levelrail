@@ -1,12 +1,16 @@
+import { lazy, Suspense } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CalendarClockGlassIcon } from '@thesvg/ui-react'
+import { ImageJobsCard } from '@/components/jobs/ImageJobsCard'
 import { SchedulesTimeline } from '@/components/schedules/SchedulesTimeline'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { useScheduleOverview } from '@/queries/schedules'
+
+const CrowdedCard = lazy(() => import('@/components/schedules/CrowdedCard'))
 
 export const Route = createFileRoute('/schedules')({
   component: SchedulesPage,
@@ -22,6 +26,9 @@ function SchedulesPage() {
       description={t('description', { count: data?.days ?? 7 })}
       width="wide"
     >
+      <Suspense fallback={null}>
+        <CrowdedCard />
+      </Suspense>
       {isPending ? (
         <TableSkeleton columnCount={4} />
       ) : isError ? (
@@ -40,6 +47,7 @@ function SchedulesPage() {
       ) : (
         <SchedulesTimeline data={data} />
       )}
+      <ImageJobsCard />
     </PageTemplate>
   )
 }

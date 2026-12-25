@@ -24,6 +24,9 @@ func printTestReport(out io.Writer, r *apiclient.PipelineTestReport) {
 		}
 		_, _ = fmt.Fprintln(out)
 	}
+	if len(r.Muted) > 0 {
+		_, _ = fmt.Fprintf(out, "    muted: passed with %d muted test failure(s): %s\n", len(r.Muted), terminalSafe(strings.Join(r.Muted, ", ")))
+	}
 	if r.Truncated {
 		_, _ = fmt.Fprintln(out, "    tests: incomplete, over a report limit")
 	}

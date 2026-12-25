@@ -93,8 +93,11 @@ func TestAuthGatesByDomain_Builtin(t *testing.T) {
 	if !reflect.DeepEqual(g.CopyHeaders, []string{"X-User", "X-Email", "X-Name", "X-Groups"}) {
 		t.Errorf("copy headers = %v, want identity headers always stripped and copied", g.CopyHeaders)
 	}
-	if g.SetHeaders[ingress.GateHeaderSecret] != "s3cret" || g.SetHeaders[ingress.GateHeaderHost] != "{http.request.host}" {
+	if g.SetHeaders[ingress.GateHeaderSecret] != "s3cret" || g.SetHeaders[ingress.GateHeaderHost] != "{http.request.hostport}" {
 		t.Errorf("subrequest headers = %v", g.SetHeaders)
+	}
+	if mode, set := g.SetHeaders[ingress.GateHeaderMode]; !set || mode != "" {
+		t.Errorf("mode header = %q (set %v), want it always set and empty", mode, set)
 	}
 	if err := g.Validate(); err != nil {
 		t.Errorf("builtin gate does not compile: %v", err)

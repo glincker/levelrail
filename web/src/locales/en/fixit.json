@@ -126,5 +126,22 @@
     "refused": "Auto refused",
     "stopped": "Auto stopped",
     "label": "Apply automatically: {{title}}"
+  },
+  "connect": {
+    "open": "Connect a database",
+    "database": "Database",
+    "choose": "Choose a database",
+    "loading": "Loading...",
+    "none": "No managed database to connect yet. Create one first.",
+    "adds": "Adds {{envVar}}.",
+    "replacesValue": "Replaces {{envVar}}, now set to {{value}}.",
+    "replacesDatabase": "Replaces {{envVar}}, now connected to {{value}}.",
+    "replacesSecret": "Replaces the secret stored as {{envVar}}.",
+    "replacesHidden": "Replaces {{envVar}}. Its current value is hidden, so a change made to it in the meantime is not detected.",
+    "redeploy": "Redeploy after connecting",
+    "confirm": "Connect",
+    "connecting": "Connecting...",
+    "done": "Database connected.",
+    "freeSpace": "Free up disk space"
   }
 }

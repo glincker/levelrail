@@ -1,12 +1,17 @@
 import { NativeSelect } from '@/components/ui/native-select'
-import { ReachCell } from './domains/ReachCell'
+import { DomainHealthCell } from './domains/DomainHealthCell'
+import {
+  STATUS_FILTERS,
+  isExpiring,
+  needsAttention,
+  type StatusFilter,
+} from './domains/domainStats'
 import { loadTableSort, saveTableSort } from '@/lib/tablePrefs'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueries } from '@tanstack/react-query'
 import { useMemo, useState, type ReactNode } from 'react'
 import { FilterChips } from './FilterChips'
 import { useTranslation } from 'react-i18next'
-import { Term } from '@/components/ui/term'
 import {
   ArrowLeftRightGlassIcon,
   GlobeGlassIcon,
@@ -23,11 +28,7 @@ import {
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
-import {
-  certAttentionRank,
-  effectiveDomainCert,
-  sortByCertAttention,
-} from '../lib/certStatus'
+import { effectiveDomainCert, sortByCertAttention } from '../lib/certStatus'
 import { cn } from '../lib/utils'
 import { domainCheckQueryOptions } from '../queries/domainCheck'
 import { canParkOrMove } from '../lib/domainLifecycle'
@@ -49,22 +50,19 @@ import {
   SelectAllBox,
 } from './domains/DomainsBulkBar'
 import {
-  DomainCertCell,
-  DomainDnsCell,
   DomainEnvironmentCell,
   DomainNameCell,
   DomainRowActions,
   DomainTargetCell,
   DomainVisibilityCell,
 } from './DomainRow'
+import { matchesText } from '@/lib/textMatch'
 
-type StatusFilter = 'all' | 'attention' | 'notResolving' | 'noCert'
 type SortKey = 'attention' | 'name' | 'app' | 'expiry'
-const FILTERS: StatusFilter[] = ['all', 'attention', 'notResolving', 'noCert']
 const SORTS: SortKey[] = ['attention', 'name', 'app', 'expiry']
 
 export function DomainsTableSkeleton() {
-  return <TableSkeleton columnCount={6} rowCount={6} />
+  return <TableSkeleton columnCount={4} rowCount={6} />
 }
 
 export function DomainsTable({
@@ -74,6 +72,8 @@ export function DomainsTable({
   onAdd,
   query: controlledQuery,
   onQueryChange,
+  status: controlledStatus,
+  onStatusChange,
   toolbar,
 }: {
   domains: Domain[]
@@ -83,11 +83,12 @@ export function DomainsTable({
   // The page keeps the search in the URL; standalone uses keep it local.
   query?: string
   onQueryChange?: (next: string) => void
+  status?: StatusFilter
+  onStatusChange?: (next: StatusFilter) => void
   /** Extra controls on the search row, such as the saved views menu. */
   toolbar?: ReactNode
 }) {
   const { t } = useTranslation('domains')
-  const { t: tr } = useTranslation('domainReach')
   const { t: tf } = useTranslation('uiShared')
   useDomainsWatchRefresh()
   const navigate = useNavigate()
@@ -96,7 +97,9 @@ export function DomainsTable({
   const setQuery = onQueryChange ?? setLocalQuery
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [batchAction, setBatchAction] = useState<BatchAction | null>(null)
-  const [status, setStatus] = useState<StatusFilter>('all')
+  const [localStatus, setLocalStatus] = useState<StatusFilter>('all')
+  const status = controlledStatus ?? localStatus
+  const setStatus = onStatusChange ?? setLocalStatus
   const [sortKey, setSortKey] = useState<SortKey>(() =>
     loadTableSort('domains', SORTS, 'attention'),
   )
@@ -150,16 +153,15 @@ export function DomainsTable({
       const cert = effectiveDomainCert(d, certByDomain.get(d.domain))
       switch (status) {
         case 'attention':
-          return (
-            certAttentionRank(cert) > 0 ||
-            Boolean(d.issues?.length) ||
-            Boolean(d.acme_failure) ||
-            Boolean(d.fallback)
-          )
+          return needsAttention(d, certByDomain.get(d.domain))
+        case 'expiring':
+          return isExpiring(d, certByDomain.get(d.domain))
         case 'notResolving':
           return notResolving.has(d.domain)
         case 'noCert':
-          return !cert && d.tls_owner !== 'proxy'
+          return (
+            !cert && d.tls_owner !== 'proxy' && d.tls_days_left === undefined
+          )
         default:
           return true
       }
@@ -167,10 +169,7 @@ export function DomainsTable({
     return sorted.filter(
       (d) =>
         matches(d) &&
-        (needle === '' ||
-          d.domain.toLowerCase().includes(needle) ||
-          d.service_name.toLowerCase().includes(needle) ||
-          (d.target ?? '').toLowerCase().includes(needle)),
+        matchesText(needle, d.domain, d.service_name, d.target ?? ''),
     )
   }, [sorted, needle, status, certByDomain, notResolving])
 
@@ -184,7 +183,7 @@ export function DomainsTable({
   )
   const headerState = selectAllState(selected, selectable)
 
-  const allColumns = useMemo<ResponsiveColumn<Domain>[]>(
+  const columns = useMemo<ResponsiveColumn<Domain>[]>(
     () => [
       {
         id: 'select',
@@ -221,46 +220,31 @@ export function DomainsTable({
         primary: true,
         header: t('page.col.domain'),
         cell: (d) => (
-          <DomainNameCell domain={d} cert={certByDomain.get(d.domain)} />
+          <div className="min-w-0 space-y-0.5">
+            <DomainNameCell domain={d} cert={certByDomain.get(d.domain)} />
+            <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+              <span aria-hidden="true">{'->'}</span>
+              <span className="sr-only">{t('page.col.app')}</span>
+              <div className="min-w-0">
+                <DomainTargetCell domain={d} />
+              </div>
+              {d.environment ? (
+                <>
+                  <span className="sr-only">{t('page.col.environment')}</span>
+                  <DomainEnvironmentCell domain={d} />
+                </>
+              ) : null}
+            </div>
+          </div>
         ),
       },
       {
-        id: 'app',
-        header: t('page.col.app'),
-        width: 'w-40',
-        cell: (d) => <DomainTargetCell domain={d} />,
-      },
-      {
-        id: 'environment',
-        header: t('page.col.environment'),
-        priority: 3,
-        width: 'w-24',
-        cell: (d) => <DomainEnvironmentCell domain={d} />,
-      },
-      {
-        id: 'dns',
-        header: <Term term="aRecord">{t('page.col.dns')}</Term>,
-        cardLabel: t('page.col.dns'),
+        id: 'health',
+        header: t('page.col.health'),
         priority: 2,
-        width: 'w-40',
-        cell: (d) => <DomainDnsCell domain={d} />,
-      },
-      {
-        id: 'reach',
-        header: tr('column'),
-        cardLabel: tr('column'),
-        priority: 2,
-        width: 'w-32',
-        cell: (d) => <ReachCell domain={d} />,
-      },
-      {
-        id: 'certificate',
-        header: <Term term="cert">{t('page.col.certificate')}</Term>,
-        cardLabel: t('page.col.certificate'),
-        priority: 2,
-        width: 'w-60',
+        width: 'w-52',
         cell: (d) => (
-          <DomainCertCell domain={d} cert={certByDomain.get(d.domain)} />
+          <DomainHealthCell domain={d} cert={certByDomain.get(d.domain)} />
         ),
       },
       {
@@ -271,21 +255,12 @@ export function DomainsTable({
           </span>
         ),
         cardLabel: t('page.col.visibilityHint'),
-        priority: 3,
+        priority: 2,
         width: 'w-20',
         cell: (d) => <DomainVisibilityCell domain={d} />,
       },
     ],
-    [t, tr, certByDomain, selected, selectable, headerState],
-  )
-
-  // An all-dash column is noise, so it only shows when some row has a value.
-  const columns = useMemo(
-    () =>
-      domains.some((d) => d.environment)
-        ? allColumns
-        : allColumns.filter((c) => c.id !== 'environment'),
-    [allColumns, domains],
+    [t, certByDomain, selected, selectable, headerState],
   )
 
   if (domains.length === 0) {
@@ -348,39 +323,6 @@ export function DomainsTable({
         }}
       />
 
-      <FilterChips
-        filters={[
-          ...(status === 'all'
-            ? []
-            : [
-                {
-                  id: 'status',
-                  label: t(`page.filter.${status}`),
-                  onRemove: () => {
-                    setStatus('all')
-                  },
-                },
-              ]),
-          ...(needle === ''
-            ? []
-            : [
-                {
-                  id: 'search',
-                  label: tf('filterChips.search', { value: query.trim() }),
-                  onRemove: () => {
-                    setQuery('')
-                  },
-                },
-              ]),
-        ]}
-        shown={visible.length}
-        total={domains.length}
-        onClearAll={() => {
-          setQuery('')
-          setStatus('all')
-        }}
-      />
-
       <DataTableCard
         title={t('page.count', { count: visible.length })}
         toolbar={
@@ -405,9 +347,9 @@ export function DomainsTable({
               <div
                 role="group"
                 aria-label={t('page.filter.label')}
-                className="flex shrink-0 items-center gap-0.5 rounded-lg p-0.5 ring-1 ring-foreground/10 ring-inset"
+                className="flex max-w-full flex-wrap items-center gap-0.5 rounded-lg p-0.5 ring-1 ring-foreground/10 ring-inset"
               >
-                {FILTERS.map((f) => (
+                {STATUS_FILTERS.map((f) => (
                   <button
                     key={f}
                     type="button"
@@ -453,6 +395,46 @@ export function DomainsTable({
           </>
         }
       >
+        {/* Inside the card so the filter input never moves when chips appear. */}
+        <div
+          className={cn(
+            (status !== 'all' || needle !== '') &&
+              'space-y-2 px-(--card-spacing) py-2',
+          )}
+        >
+          <FilterChips
+            filters={[
+              ...(status === 'all'
+                ? []
+                : [
+                    {
+                      id: 'status',
+                      label: t(`page.filter.${status}`),
+                      onRemove: () => {
+                        setStatus('all')
+                      },
+                    },
+                  ]),
+              ...(needle === ''
+                ? []
+                : [
+                    {
+                      id: 'search',
+                      label: tf('filterChips.search', { value: query.trim() }),
+                      onRemove: () => {
+                        setQuery('')
+                      },
+                    },
+                  ]),
+            ]}
+            shown={visible.length}
+            total={domains.length}
+            onClearAll={() => {
+              setQuery('')
+              setStatus('all')
+            }}
+          />
+        </div>
         {visible.length === 0 ? null : (
           <ResponsiveTable
             flush
@@ -474,7 +456,7 @@ export function DomainsTable({
                     params: { name: domainScope(d), domain: d.domain },
                   }))
             }}
-            estimateRowHeight={60}
+            estimateRowHeight={76}
           />
         )}
       </DataTableCard>

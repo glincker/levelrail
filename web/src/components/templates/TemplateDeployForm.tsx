@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { recordRecentTemplate } from '../../queries/templateFavorites'
 import { DraftBanner } from '../DraftBanner'
@@ -20,18 +20,22 @@ import {
   type FormValues,
 } from '../../lib/templateForm'
 import { appSlug } from '../../lib/templateSummary'
+import { landingService } from '../../lib/templateLanding'
 import { useProjectListOptional } from '../../queries/projects'
 import { defaultCreateProject } from '../../lib/createProject'
 import { resolveSubmittedProjectId } from '../../lib/createResourcePlacement'
 import { NO_PROJECT_VALUE, ProjectSelectField } from '../PlacementFields'
 import type {
+  TemplateAccess,
   TemplateEnvPrompt,
+  TemplateMail,
   TemplateManagedDatabase,
   TemplateManifest,
 } from '../../types/compose'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SecretInput } from '@/components/ui/secret-input'
 import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
@@ -39,6 +43,7 @@ import { TemplateGeneratedField } from './TemplateGeneratedField'
 import { TemplateFileField } from './TemplateFileField'
 import { TemplateGrantDialog } from './TemplateGrantDialog'
 import { ManagedDatabaseField } from './ManagedDatabaseOption'
+import { TemplateHoldField, TemplateMailField } from './TemplateSetupOptions'
 import { TemplateInstallBlock } from './TemplateInstallBlock'
 import { NodePicker } from '../NodePicker'
 import { NodeTargetChip } from '../NodeTargetChip'
@@ -77,6 +82,7 @@ function EnvField({
     )
   }
   const required = !!error || (prompt.required && !prompt.default)
+  const ValueInput = prompt.secret ? SecretInput : Input
   return (
     <Field>
       <FieldLabel htmlFor={id}>
@@ -87,9 +93,8 @@ function EnvField({
           </span>
         ) : null}
       </FieldLabel>
-      <Input
+      <ValueInput
         id={id}
-        type={prompt.secret ? 'password' : 'text'}
         placeholder={prompt.default}
         aria-required={required}
         aria-invalid={!!error}
@@ -115,11 +120,15 @@ export function TemplateDeployForm({
   manifest,
   capabilities,
   database,
+  access,
+  mail,
   nodeParam,
 }: {
   manifest: TemplateManifest
   capabilities?: TemplateCapability[]
   database?: TemplateManagedDatabase
+  access?: TemplateAccess
+  mail?: TemplateMail
   /** Raw `node` link param; validated here, an explicit picker choice wins. */
   nodeParam?: string
 }) {
@@ -139,7 +148,14 @@ export function TemplateDeployForm({
       domains: {},
       project: defaultCreateProject(),
     },
-    { omit: prompts.filter((p) => p.secret).map((p) => p.key) },
+    {
+      // A stored provider can be gone, and opening early must be a fresh choice.
+      omit: [
+        ...prompts.filter((p) => p.secret).map((p) => p.key),
+        'mailProvider',
+        'openBeforeSetup',
+      ],
+    },
   )
   const target = useNodeParam(nodeParam)
   const linkedNode = target.status === 'ready' ? target.node.id : ''
@@ -150,6 +166,7 @@ export function TemplateDeployForm({
   const [attempted, setAttempted] = useState(false)
   const [reviewOpen, setReviewOpen] = useState(false)
   const [allowMismatch, setAllowMismatch] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
   const reviewed = grantsToReview(capabilities)
 
   const update = (next: FormValues) => {
@@ -160,12 +177,22 @@ export function TemplateDeployForm({
     update({ ...values, env: { ...values.env, [key]: value } })
   }
 
+  // Waits a frame so fields marked invalid by this submit can be found.
+  const focusFirstInvalid = () => {
+    requestAnimationFrame(() => {
+      formRef.current
+        ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        ?.focus()
+    })
+  }
+
   const submit = () => {
     const found = validateTemplateForm(prompts, values)
     setAttempted(true)
     setErrors(found)
     if (Object.keys(found).length > 0) {
       if (found.name !== undefined) setOptionalOpen(true)
+      focusFirstInvalid()
       return
     }
     if (reviewed.length > 0) {
@@ -190,11 +217,17 @@ export function TemplateDeployForm({
             title: t('form.success', { app: res.app_id }),
             type: 'success',
           })
-          const first = res.services[0]
+          for (const notice of res.notices ?? []) {
+            if (notice.level === 'warning') {
+              toast.add({ title: notice.message, type: 'warning' })
+            }
+          }
+          const first = landingService(res)
           if (first) {
             void navigate({
               to: '/apps/$name/services',
               params: { name: first.name },
+              search: { installed: res.app_id },
             })
           }
         },
@@ -228,6 +261,7 @@ export function TemplateDeployForm({
 
   return (
     <form
+      ref={formRef}
       noValidate
       className="space-y-5 rounded-xl border border-border bg-card p-4 sm:p-5"
       onSubmit={(e) => {
@@ -428,6 +462,24 @@ export function TemplateDeployForm({
           name={values.databaseName ?? ''}
           onChange={(managedDatabase, databaseName) => {
             update({ ...values, managedDatabase, databaseName })
+          }}
+        />
+      ) : null}
+
+      {access?.kind === 'first_visitor' || access?.kind === 'default' ? (
+        <TemplateHoldField
+          hold={!values.openBeforeSetup}
+          onChange={(hold) => {
+            update({ ...values, openBeforeSetup: !hold })
+          }}
+        />
+      ) : null}
+      {mail ? (
+        <TemplateMailField
+          providerId={values.mailProvider ?? ''}
+          from={values.mailFrom ?? ''}
+          onChange={(mailProvider, mailFrom) => {
+            update({ ...values, mailProvider, mailFrom })
           }}
         />
       ) : null}

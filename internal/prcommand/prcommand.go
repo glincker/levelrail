@@ -103,6 +103,10 @@ func parseLine(line string) (Command, bool) {
 		return Status, true
 	case string(PreviewRedeploy):
 		return PreviewRedeploy, true
+	case string(CIRerun):
+		return CIRerun, true
+	case string(CICancel):
+		return CICancel, true
 	case string(Help):
 		return Help, true
 	}

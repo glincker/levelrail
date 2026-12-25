@@ -1,0 +1,28 @@
+{
+  "title": "Nueva base de datos",
+  "subtitle": "Se crea junto a {{app}} y se conecta a ella.",
+  "engine": "Motor",
+  "name": "Nombre de la base de datos",
+  "submit": "Crear y conectar",
+  "creating": "Creando...",
+  "connecting": "Conectando...",
+  "connectAgain": "Volver a conectar",
+  "cancel": "Cancelar",
+  "done": "Listo",
+  "linkFailed": "La base de datos existe, pero no se pudo conectar: {{error}}",
+  "provisioning": "{{name}} está conectada como {{envVar}}. Esperando a que arranque...",
+  "ready": "{{name}} está en ejecución y conectada como {{envVar}}.",
+  "problem": {
+    "required": "Escribe un nombre.",
+    "reserved": "El motor reserva este nombre.",
+    "taken": "Ya existe una base de datos con este nombre."
+  },
+  "section": "Base de datos",
+  "add": "Añadir una base de datos",
+  "afterCreate": {
+    "createFailed": "{{app}} se creó, pero su base de datos no: {{error}}",
+    "linkFailed": "{{app}} se creó, pero no se pudo conectar {{name}}: {{error}}",
+    "retry": "La aplicación se mantiene. Vuelve a intentarlo desde su pestaña de integraciones.",
+    "open": "Abrir integraciones"
+  }
+}

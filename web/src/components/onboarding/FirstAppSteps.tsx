@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CopyGlassIcon, RocketGlassIcon } from '@thesvg/ui-react'
+import { RocketGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -8,16 +8,8 @@ import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { appListQueryOptions, useCreateApp } from '../../queries/apps'
 import { triggerBuild } from '../../queries/builds'
 import { useAccessSetup } from '../../queries/accessSetup'
-import { useAppNetwork } from '../../queries/appNetwork'
-import { useAppUrls } from '../../queries/appUrls'
 import { useDeployServiceTemplateNow } from '../../queries/serviceTemplates'
-import {
-  APP_POLL_INTERVAL_MS,
-  APP_SLOW_AFTER_MS,
-  SAMPLE_TEMPLATE_ID,
-  firstAppAddress,
-  firstAppPhase,
-} from '../../lib/firstApp'
+import { SAMPLE_TEMPLATE_ID } from '../../lib/firstApp'
 import {
   DEFAULT_VALUES,
   buildInputFrom,
@@ -25,10 +17,7 @@ import {
   createAppFromGitSchema,
   repoSlugFrom,
 } from '../../lib/createAppFromGit'
-import { copyText } from '../../lib/clipboard'
-import { setVisibleInterval } from '../../lib/pageVisibility'
-import { FirstAppStatus } from '../getStarted/FirstAppStatus'
-import { useDomainUrl } from '../overview/useAppUrl'
+import { AppLive } from './AppLive'
 
 type SourceKind = 'git' | 'image' | 'template'
 const SOURCES: SourceKind[] = ['template', 'image', 'git']
@@ -54,59 +43,6 @@ const nowMs = () => Date.now()
 function deriveName(kind: SourceKind, value: string): string {
   if (kind === 'template') return SAMPLE_TEMPLATE_ID
   return kind === 'git' ? repoSlugFrom(value) : nameFromImage(value)
-}
-
-function CopyAddress({ appName }: { appName: string }) {
-  const t = useUntypedNamespaceT('onboarding')
-  const { data: network } = useAppNetwork(appName)
-  const { data: urls } = useAppUrls(appName)
-  const toUrl = useDomainUrl()
-  const { data: apps } = useQuery(appListQueryOptions())
-  const app = (apps ?? []).find((a) => a.name === appName)
-  const url = app
-    ? firstAppAddress(app, network, urls, window.location.hostname, true, toUrl)
-        ?.url
-    : undefined
-  if (!url) return null
-  return (
-    <Button
-      size="sm"
-      variant="outline"
-      className="max-sm:min-h-11"
-      onClick={() => {
-        void copyText(url, undefined, { title: t('first.copied') })
-      }}
-    >
-      <CopyGlassIcon aria-hidden="true" size="1.2em" />
-      {t('first.copy')}
-    </Button>
-  )
-}
-
-function Progress({ name, since }: { name: string; since: number }) {
-  const apps = useQuery({
-    ...appListQueryOptions(),
-    refetchInterval: (q) =>
-      (q.state.data ?? []).find((a) => a.name === name)?.status.variant ===
-      'success'
-        ? false
-        : APP_POLL_INTERVAL_MS,
-  })
-  const [now, setNow] = useState(since)
-  // A tick lets a stuck deploy turn slow without new data.
-  useEffect(() => {
-    const stop = setVisibleInterval(() => setNow(nowMs()), APP_POLL_INTERVAL_MS)
-    return () => stop()
-  }, [])
-  const app = (apps.data ?? []).find((a) => a.name === name)
-  if (!app) return null
-  const phase = firstAppPhase(app, since, now, APP_SLOW_AFTER_MS)
-  return (
-    <div className="space-y-2" aria-live="polite">
-      <FirstAppStatus app={app} phase={phase} />
-      {phase === 'live' ? <CopyAddress appName={name} /> : null}
-    </div>
-  )
 }
 
 /** FirstAppSteps guides an empty canvas from a source to a live URL in three steps. */
@@ -241,7 +177,7 @@ export function FirstAppSteps() {
         ))}
       </ol>
       {started ? (
-        <Progress name={started.name} since={started.at} />
+        <AppLive name={started.name} since={started.at} />
       ) : (
         <fieldset className="flex flex-col gap-2 border-0 p-0">
           <legend className="sr-only">{stepLabel(step)}</legend>

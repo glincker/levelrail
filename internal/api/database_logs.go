@@ -46,8 +46,8 @@ func (rt *Router) handleDownloadDatabaseLogs(w http.ResponseWriter, r *http.Requ
 	rt.downloadResourceLogs(w, r, rt.lookupDatabaseResource, "download database logs", "database")
 }
 
-// handleLiveDatabaseLogStream handles
-// GET /api/v1/databases/{name}/logs/stream: the database-kind
+// handleLiveDatabaseLogStream streams one database's container logs over SSE,
+// where ?tail limits the backfilled lines (positive number, capped at 200). The
 // counterpart to handleLiveLogStream (live_logs.go); both share
 // streamResourceLogs's implementation, differing only in the
 // resourceLookup and the operation/noun strings used in log lines and

@@ -154,6 +154,8 @@ func TestConnectDecisions(t *testing.T) {
 		{"port not declared", true, StaticAllowlist{"mailer": {"api.test"}}, []string{"127.0.0.1"}, true, target, "403", ReasonHostNotListed},
 		{"private not allowed", true, StaticAllowlist{"mailer": {host}}, []string{"127.0.0.1"}, false, target, "403", ReasonBlockedAddr},
 		{"metadata blocked", true, StaticAllowlist{"mailer": {host}}, []string{"169.254.169.254"}, false, target, "403", ReasonBlockedAddr},
+		{"metadata blocked with private allowed", true, StaticAllowlist{"mailer": {host}}, []string{"169.254.169.254"}, true, target, "403", ReasonBlockedAddr},
+		{"nat64 metadata blocked with private allowed", true, StaticAllowlist{"mailer": {host}}, []string{"64:ff9b::a9fe:a9fe"}, true, target, "403", ReasonBlockedAddr},
 		{"rfc1918 blocked", true, StaticAllowlist{"mailer": {host}}, []string{"10.0.0.5"}, false, target, "403", ReasonBlockedAddr},
 		{"unresolvable", true, StaticAllowlist{"mailer": {host}}, nil, false, target, "502", ReasonResolveFailed},
 		{"case insensitive allowed", true, StaticAllowlist{"mailer": {host}}, []string{"127.0.0.1"}, true, strings.ToUpper("api.test") + fmt.Sprintf(":%d", port), "200", ""},

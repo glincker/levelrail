@@ -54,6 +54,9 @@ func onePerStackFailure(in []FailedWake) []FailedWake {
 	return out
 }
 
+// WakeHeldDetail opens the detail of a wake refused because the app's saved changes wait for approval.
+const WakeHeldDetail = "app has saved changes waiting for approval"
+
 // lastGoodWake is the newest wake that became healthy; failures after it are one episode.
 const lastGoodWake = `COALESCE((SELECT MAX(at) FROM sleep_events g WHERE g.service_name = %s AND g.resource_kind = 'app' AND g.kind = 'woke' AND g.wake_latency_ms IS NOT NULL), '')`
 
@@ -80,15 +83,18 @@ func (db *DB) noteWakeFailed(ctx context.Context, name, detail string) {
 }
 
 // ListFailedWakes returns apps with sleep enabled whose newest failed wake is at
-// or after since and has no healthy wake after it.
+// or after since and has no healthy wake after it. A held wake counts only during
+// the sleep it was refused in: starting the app by hand records no timed wake.
 func (db *DB) ListFailedWakes(ctx context.Context, since time.Time) ([]FailedWake, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT f.service_name, f.detail, f.at FROM sleep_events f
 		JOIN app_sleep a ON a.service_name = f.service_name AND a.idle_minutes > 0
 		WHERE f.resource_kind = 'app' AND f.kind = 'wake_failed' AND f.at >= ?
 		AND f.at > `+fmt.Sprintf(lastGoodWake, "f.service_name")+`
+		AND (instr(f.detail, ?) = 0 OR (a.sleeping = 1 AND f.at >= a.since
+			AND NOT EXISTS (SELECT 1 FROM desired_services s WHERE s.name = f.service_name AND s.suspended = 0)))
 		ORDER BY f.service_name, f.at DESC, f.id DESC
-	`, since.UTC().Format(appEventTimeFormat))
+	`, since.UTC().Format(appEventTimeFormat), WakeHeldDetail)
 	if err != nil {
 		return nil, fmt.Errorf("store: list failed wakes: %w", err)
 	}

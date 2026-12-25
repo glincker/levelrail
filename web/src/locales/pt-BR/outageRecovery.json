@@ -1,0 +1,172 @@
+{
+  "page": {
+    "title": "Recuperar após uma indisponibilidade",
+    "description": "Execute novamente o que falhou em um período. A reexecução é iniciada, sem garantia de que funcione.",
+    "link": "Recuperar após uma indisponibilidade",
+    "loading": "Lendo falhas",
+    "retry": "Tentar novamente",
+    "deniedTitle": "Sem acesso",
+    "deniedBody": "Sua conta não pode ler a lista de falhas."
+  },
+  "window": {
+    "label": "Período",
+    "1h": "1 h",
+    "6h": "6 h",
+    "24h": "24 h",
+    "3d": "3 dias",
+    "custom": "Próprio",
+    "from": "De",
+    "to": "Até (vazio: agora)",
+    "apply": "Mostrar",
+    "order": "O fim deve ser depois do início.",
+    "pick": "Escolha um horário inicial para ler as falhas.",
+    "app": "Aplicativo",
+    "allApps": "Todos os aplicativos"
+  },
+  "summary": {
+    "window": "De {{since}} até {{until}}",
+    "none": "Nenhuma falha listada para este período.",
+    "noneIncomplete": "Nenhuma falha listada, mas nem tudo foi lido.",
+    "failed_one": "{{count}} falha listada.",
+    "failed_other": "{{count}} falhas listadas.",
+    "canRerun_one": "{{count}} pode ser executada novamente.",
+    "canRerun_other": "{{count}} podem ser executadas novamente.",
+    "notChecked": "Não verificado, o servidor não conseguiu ler: {{kinds}}.",
+    "noAccess": "Sua função não inclui: {{kinds}}.",
+    "more": "Pode haver mais falhas do que as listadas em: {{kinds}}.",
+    "appFilter": "Com um aplicativo escolhido, webhooks e backups de bancos de dados não são incluídos.",
+    "notCovered": "Não incluídos: implantações e builds de aplicativos, execuções avulsas de tarefas, backups de bancos compose e backups base, backups do plano de controle e de e-mail, pipelines de projeto e de instância, webhooks de buckets, de página de status e webhooks git recebidos.",
+    "needsPick_one": "Mais {{count}} só é executada se você marcar.",
+    "needsPick_other": "Mais {{count}} só são executadas se você marcar."
+  },
+  "kind": {
+    "backup": "Backups",
+    "job": "Tarefas",
+    "function": "Chamadas de funções",
+    "webhook": "Webhooks",
+    "pipeline": "Pipelines"
+  },
+  "state": {
+    "not_checked": "Não verificado",
+    "no_access": "Sem acesso",
+    "off": "Não configurado"
+  },
+  "section": {
+    "listed_one": "{{count}} listada",
+    "listed_other": "{{count}} listadas",
+    "more": "Pode haver mais.",
+    "all": "Marcar tudo",
+    "none": "Desmarcar tudo",
+    "leftOut_one": "Marcar tudo deixa de fora {{count}} item que deve ser marcado manualmente.",
+    "leftOut_other": "Marcar tudo deixa de fora {{count}} itens que devem ser marcados manualmente."
+  },
+  "status": {
+    "failed": "Falhou",
+    "interrupted": "Interrompido",
+    "timeout": "Tempo esgotado",
+    "missed": "Perdido",
+    "container_not_running": "Contêiner parado",
+    "dead": "Desistiu"
+  },
+  "row": {
+    "attempts_one": "{{count}} tentativa com falha",
+    "attempts_other": "{{count}} tentativas com falha",
+    "needsPick": "Marque manualmente."
+  },
+  "effect": {
+    "deploys": "Implanta",
+    "runs_command": "Executa um comando",
+    "sends_call": "Envia uma chamada",
+    "unknown": "Efeito desconhecido",
+    "starts_pipelines": "Inicia pipelines"
+  },
+  "blocked": {
+    "succeeded_since": "Uma tentativa posterior teve sucesso.",
+    "running": "Está em execução agora.",
+    "newer_failure": "Uma tentativa mais recente falhou depois deste período. Execute essa novamente.",
+    "disabled": "Está desativado.",
+    "protected": "Ambiente protegido: um administrador da equipe precisa fazer isso.",
+    "no_permission": "Você não tem permissão para executar isto.",
+    "chained": "Executa depois de outra tarefa.",
+    "gone": "Não existe mais.",
+    "unavailable": "Não pode ser executado novamente aqui"
+  },
+  "result": {
+    "sending": "Enviando",
+    "started": "Iniciado",
+    "refused": "Recusado",
+    "unclear": "Incerto, verifique antes de reenviar",
+    "skipped": "Ignorado"
+  },
+  "skip": {
+    "stopped": "a execução foi interrompida",
+    "gone": "não está mais listado",
+    "blocked": "não pode mais ser executado",
+    "changed": "mudou desde a confirmação",
+    "unchecked": "não foi possível ler novamente"
+  },
+  "sent": {
+    "started": "Já iniciado a partir desta página.",
+    "unclear": "Enviado com resultado incerto. Não é reenviado nesta visita."
+  },
+  "run": {
+    "start_one": "Executar {{count}} novamente",
+    "start_other": "Executar {{count}} novamente",
+    "stop": "Parar",
+    "check": "Verificar resultados",
+    "progress": "{{done}} de {{total}} processados.",
+    "keepOpen": "Mantenha esta página aberta.",
+    "ended": "Iniciados: {{started}}. Recusados: {{refused}}. Incertos: {{unclear}}. Ignorados: {{skipped}}.",
+    "stopped": {
+      "auth": "Sua sessão terminou e a execução parou. Entre novamente.",
+      "limited": "O servidor limitou as requisições e a execução parou. Aguarde e execute o restante."
+    },
+    "checked_one": "{{count}} ainda está listada como falha neste período.",
+    "checked_other": "{{count}} ainda estão listadas como falha neste período.",
+    "checkedNone": "Lido novamente: nenhum item listado como falha. Veja acima o que não foi lido."
+  },
+  "confirm": {
+    "title_one": "Executar {{count}} item novamente?",
+    "title_other": "Executar {{count}} itens novamente?",
+    "subtitle": "Um de cada vez, na ordem exibida.",
+    "kind": {
+      "backup_one": "{{count}} backup",
+      "backup_other": "{{count}} backups",
+      "job_one": "{{count}} tarefa",
+      "job_other": "{{count}} tarefas",
+      "function_one": "{{count}} chamada de função",
+      "function_other": "{{count}} chamadas de funções",
+      "webhook_one": "{{count}} webhook",
+      "webhook_other": "{{count}} webhooks",
+      "pipeline_one": "{{count}} execução de pipeline",
+      "pipeline_other": "{{count}} execuções de pipeline"
+    },
+    "newBackup": "cria um novo backup agora",
+    "runsCommand_one": "{{count}} executa um comando",
+    "runsCommand_other": "{{count}} executam comandos",
+    "sendsCall_one": "{{count}} envia uma chamada",
+    "sendsCall_other": "{{count}} enviam chamadas",
+    "pipelineNote": "A reexecução de um pipeline repete os jobs sem sucesso. Se passar, pode iniciar outros pipelines em um commit antigo.",
+    "cancel": "Cancelar",
+    "run_one": "Iniciar {{count}}",
+    "run_other": "Iniciar {{count}}",
+    "targets": "Pode implantar: {{names}}",
+    "starts": "Pode iniciar: {{names}}",
+    "hidden_one": "Pode implantar {{count}} destino que você não vê.",
+    "hidden_other": "Pode implantar {{count}} destinos que você não vê.",
+    "picks_one": "{{count}} deles pode implantar, iniciar outros ou tem efeito desconhecido:",
+    "picks_other": "{{count}} deles podem implantar, iniciar outros ou têm efeitos desconhecidos:"
+  },
+  "leave": {
+    "title": "Sair e parar a execução?",
+    "body": "Nenhum outro item será iniciado. O que já foi enviado continua.",
+    "stay": "Ficar",
+    "leave": "Sair"
+  },
+  "pickReason": {
+    "deploys": "Pode implantar.",
+    "starts_pipelines": "Pode iniciar outros pipelines.",
+    "newer_deployment": "Há uma implantação mais recente que pode ser substituída.",
+    "unknown": "Não se sabe totalmente o que fará."
+  }
+}

@@ -116,3 +116,17 @@ func (c *Client) RunJanitor(ctx context.Context, dryRun, force bool) (JanitorRep
 	err := c.do(ctx, http.MethodPost, path, nil, &out)
 	return out, err
 }
+
+// JanitorSelection names the items of one stage a run may act on.
+type JanitorSelection struct {
+	Stage string   `json:"stage"`
+	Names []string `json:"names"`
+}
+
+// RunJanitorItems calls POST /api/v1/system/janitor/run limited to the listed
+// items, so a run removes nothing that was not previewed.
+func (c *Client) RunJanitorItems(ctx context.Context, items []JanitorSelection) (JanitorReport, error) {
+	var out JanitorReport
+	err := c.do(ctx, http.MethodPost, "/api/v1/system/janitor/run?dry_run=false&force=true", map[string]any{"items": items}, &out)
+	return out, err
+}

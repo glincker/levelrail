@@ -24,6 +24,10 @@ func (rt *Router) cancelOrphanedDeploy(w http.ResponseWriter, r *http.Request, a
 		rt.writeCancelConflict(w, r, a.ID, "this deploy is not in progress on this control plane; if it only just started, retry in "+strconv.Itoa(int(grace.Seconds()))+" seconds")
 		return false
 	}
+	if rt.attemptOwned(*a) {
+		rt.writeCancelConflict(w, r, a.ID, "this deploy is still being worked on and cannot be stopped at this point; wait for it to finish")
+		return false
+	}
 	moved, err := rt.deploySafety.CancelOrphanedDeployAttempt(ctx, a.ID, by, time.Now())
 	if err != nil {
 		rt.internalError(w, "api: cancel orphaned deploy failed", err, slog.String("attempt_id", a.ID))

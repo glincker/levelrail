@@ -1,7 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { redeployPulls } from '../lib/redeployPulls'
 import { toast, toastAction } from '@/components/ui/toast'
-import { isPendingApproval, useTriggerDeploy } from '../queries/deploys'
+import {
+  isPendingApproval,
+  nodeWaitOf,
+  useTriggerDeploy,
+} from '../queries/deploys'
 
 /**
  * Redeploys the app's current image, pulling the newest one for a moving tag.
@@ -20,13 +24,28 @@ export function useRedeployApp(
   },
 ) {
   const { t } = useTranslation('common')
+  const { t: td } = useTranslation('smartDeploy')
   const triggerDeploy = useTriggerDeploy(name)
   const run = (pull: boolean) => {
     triggerDeploy.mutate(
-      { image, pull, rerunOf: options?.rerunOf },
+      {
+        image,
+        pull,
+        rerunOf: options?.rerunOf,
+        queueWhileOffline: true,
+      },
       {
         onSuccess: (result) => {
           options?.onSuccess?.()
+          const wait = nodeWaitOf(result)
+          if (wait) {
+            toast.add({
+              title: td('waiting.title', { node: wait.node }),
+              description: td('waiting.body'),
+              type: 'info',
+            })
+            return
+          }
           const awaitingApproval = isPendingApproval(result)
           toast.add({
             title: awaitingApproval

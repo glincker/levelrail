@@ -4,6 +4,7 @@
     "invalidTitle": "Este link não funciona mais",
     "invalid": "Links de acesso funcionam uma única vez e expiram em poucos minutos. Este já foi usado, expirou ou foi revogado.",
     "newLink": "Crie um novo em um terminal:",
+    "whereToRun": "Execute em um computador onde a CLI já está conectada a este servidor.",
     "back": "Voltar ao login",
     "confirmTitle": "Confirme o login",
     "switchTitle": "Trocar de conta",

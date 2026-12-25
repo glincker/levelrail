@@ -3,6 +3,7 @@ package standalone
 import (
 	"net"
 	"net/netip"
+	"slices"
 
 	"github.com/glincker/levelrail/internal/docker"
 )
@@ -18,16 +19,37 @@ type Backends struct {
 func NewBackends(own []string) *Backends {
 	// ref: 0033faf451bf
 	b := &Backends{ports: map[int]bool{}, ips: map[netip.Addr]bool{}, own: map[netip.Addr]bool{}}
+	for _, a := range interfaceAddrs() { // loopback is refused even without this list
+		b.own[a] = true
+	}
 	for _, s := range own {
 		b.addOwn(s)
 	}
-	addrs, _ := net.InterfaceAddrs() // loopback is refused even without this list
+	return b
+}
+
+// interfaceAddrs is a variable so tests can give this server a LAN address.
+var interfaceAddrs = func() []netip.Addr {
+	addrs, _ := net.InterfaceAddrs()
+	out := make([]netip.Addr, 0, len(addrs))
 	for _, a := range addrs {
 		if p, err := netip.ParsePrefix(a.String()); err == nil {
-			b.own[p.Addr().Unmap()] = true
+			out = append(out, p.Addr().Unmap())
 		}
 	}
-	return b
+	return out
+}
+
+// onThisServer reports whether a is loopback, an interface of this server or one of own.
+func onThisServer(a netip.Addr, own []string) bool {
+	a = a.Unmap().WithZone("")
+	if a.IsLoopback() || slices.Contains(interfaceAddrs(), a) {
+		return true
+	}
+	return slices.ContainsFunc(own, func(s string) bool {
+		o, err := netip.ParseAddr(s)
+		return err == nil && o.Unmap() == a
+	})
 }
 
 func (b *Backends) addOwn(s string) {

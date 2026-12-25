@@ -68,6 +68,9 @@ type Manifest struct {
 	HostRequirements []HostRequirement `yaml:"host_requirements,omitempty" json:"host_requirements,omitempty"`
 	// Platforms lists the linux/<arch> pairs the images support; empty means unverified.
 	Platforms []string `yaml:"platforms,omitempty" json:"-"`
+	// Access says how to get in after an install, and Mail how to connect a sending provider. The template detail serves both.
+	Access *Access `yaml:"access,omitempty" json:"-"`
+	Mail   *Mail   `yaml:"mail,omitempty" json:"-"`
 	// RequiresGPU marks a template that reserves an NVIDIA GPU.
 	RequiresGPU bool   `yaml:"requires_gpu,omitempty" json:"-"`
 	Compose     string `yaml:"-" json:"-"`

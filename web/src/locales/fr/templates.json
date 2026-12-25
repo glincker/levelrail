@@ -92,6 +92,12 @@
       "hide": "Masquer les kits de démarrage",
       "show": "Afficher les kits de démarrage"
     },
+    "newInVersion": {
+      "title": "Nouveau dans cette version",
+      "subtitle": "Modèles inclus pour la première fois dans cette version.",
+      "hide": "Masquer les nouveaux modèles",
+      "show": "Afficher les nouveaux modèles"
+    },
     "card": {
       "favorite": "Ajouter {{name}} aux favoris",
       "recent": "Récent",
@@ -125,7 +131,10 @@
       "medium": "Jusqu'à {{medium}} de RAM",
       "large": "Plus de {{medium}} de RAM"
     },
-    "clearAll": "Effacer les filtres ({{count}})"
+    "clearAll": "Effacer les filtres ({{count}})",
+    "starred": "Favoris ({{count}})",
+    "retry": "Réessayer",
+    "savedFrom": "Enregistré depuis {{app}}"
   },
   "requirements": {
     "title": "Ce dont cela a besoin et ce que Levelrail ajoute",
@@ -327,7 +336,15 @@
     "toastRunning_many": "{{count}} services en cours d'exécution.",
     "services_one": "{{count}} service en cours de démarrage",
     "services_other": "{{count}} services en cours de démarrage",
-    "services_many": "{{count}} services en cours de démarrage"
+    "services_many": "{{count}} services en cours de démarrage",
+    "progress": {
+      "starting": "Démarrage : {{ready}} services prêts sur {{total}}",
+      "ready": "Prêt : tous les services sont en cours d'exécution",
+      "failed": "{{service}} n'a pas démarré",
+      "failedReason": "{{service}} n'a pas démarré : {{reason}}",
+      "logs": "Voir les journaux"
+    },
+    "stillDeploying": "Un autre déploiement démarre encore. Réessayez dans un instant."
   },
   "access": {
     "title": "Détails d'accès",
@@ -489,5 +506,81 @@
     "nameLabel": "Nom de la base de données",
     "nameHint": "Laissez vide pour reprendre le nom de l’application.",
     "deploy": "Déployer avec une base gérée"
+  },
+  "installed": {
+    "title": "Installation de {{name}}",
+    "open": "Ouvrir l’application",
+    "dismiss": "Masquer la progression de l’installation"
+  },
+  "batch": {
+    "select": "Sélectionner plusieurs",
+    "pick": "Sélectionner {{name}}",
+    "selected": "Sélectionnés : {{count}}",
+    "review": "Vérifier et installer",
+    "showProgress": "Voir la progression",
+    "clear": "Effacer la sélection",
+    "title": "Installer plusieurs modèles",
+    "subtitle": "Les modèles sont installés un par un avec leurs réglages par défaut.",
+    "install": "Installer",
+    "installing": "Installation...",
+    "retry": "Réessayer les échecs",
+    "done": "Terminé",
+    "summary": "{{done}} sur {{total}} installés",
+    "state": {
+      "waiting": "En attente",
+      "installing": "Installation",
+      "done": "Installé",
+      "failed": "Échec",
+      "setup": "Configuration requise"
+    },
+    "setUp": "Configurer",
+    "open": "Ouvrir l'application"
+  },
+  "login": {
+    "firstVisitor": "Créez maintenant le premier compte. Il devient l'administrateur.",
+    "signup": "Créez votre compte sur la page d'inscription.",
+    "none": "Cette application n'a pas de connexion propre.",
+    "default": "Connectez-vous en tant que {{user}} avec le mot de passe {{password}}. Le projet publie cette valeur, changez-la tout de suite.",
+    "file": "Connectez-vous en tant que {{user}}. Le premier mot de passe est dans {{file}} dans le conteneur.",
+    "logs": "Connectez-vous en tant que {{user}}. Le premier mot de passe est dans le journal de l'application.",
+    "generated": "Connectez-vous en tant que {{user}}. Le mot de passe généré est enregistré sous {{key}}.",
+    "generatedNoUser": "Le mot de passe généré est enregistré sous {{key}}.",
+    "openEnvironment": "L'afficher dans les paramètres d'environnement",
+    "checking": "Vérification de l'accès à l'application",
+    "stateUnknown": "Impossible de vérifier si l'application est ouverte aux visiteurs.",
+    "retry": "Réessayer",
+    "open": "Ouverte à tous. Le premier visiteur devient l'administrateur, créez donc votre compte maintenant.",
+    "gated": "Les visiteurs se connectent à cette installation avant d'accéder à l'application.",
+    "held": "Fermée pendant la configuration. Seules les personnes connectées à cette installation peuvent l'ouvrir jusqu'à ce que vous la libériez.",
+    "bypass": "Certaines adresses de cette application contournent cette connexion. Vérifiez ses paramètres d'accès.",
+    "release": "Configuration terminée, ouvrir l'application",
+    "releaseTitle": "Ouvrir cette application aux visiteurs ?",
+    "releaseDescription": "Ne le faites qu'après avoir créé le premier compte administrateur ou changé l'identifiant par défaut. Ensuite, toute personne ayant l'adresse pourra y accéder.",
+    "releasing": "Ouverture",
+    "released": "L'application est ouverte aux visiteurs.",
+    "mailUnknown": "Impossible de vérifier la connexion e-mail.",
+    "mailConnected": "Les e-mails sont envoyés via {{provider}}.",
+    "mailMissing": "L'e-mail n'est pas connecté, l'application ne peut donc pas envoyer d'invitations ni de réinitialisations de mot de passe.",
+    "mailAskRoot": "L'e-mail n'est pas connecté. Un compte root peut le connecter.",
+    "mailConnect": "Connecter l'e-mail",
+    "openSetup": "Ouvrir la page de configuration",
+    "openLogin": "Ouvrir la page de connexion"
+  },
+  "setupOptions": {
+    "holdTitle": "Jusqu'à la fin de la configuration",
+    "hold": "Garder l'application fermée jusqu'à la fin de sa configuration",
+    "holdHint": "La première personne à entrer peut prendre le contrôle de cette application : elle n'a pas encore d'administrateur, ou son identifiant par défaut est public. Les visiteurs doivent se connecter à cette installation jusqu'à ce que vous la libériez. Nécessite un domaine principal.",
+    "openHint": "L'application est ouverte dès qu'elle fonctionne. La première personne à entrer peut en prendre le contrôle.",
+    "mailTitle": "E-mail",
+    "mailLoading": "Chargement des fournisseurs d'e-mail",
+    "mailFailed": "Impossible de vérifier vos fournisseurs d'e-mail.",
+    "mailRootOnly": "Seul un compte root peut connecter un fournisseur d'e-mail. Vous pouvez installer sans e-mail.",
+    "mailNone": "Aucun fournisseur d'e-mail utilisable n'est encore connecté.",
+    "mailAdd": "En ajouter un dans les paramètres d'e-mail",
+    "mail": "Envoyer les e-mails via {{provider}}",
+    "mailHint": "Remplit les paramètres e-mail de l'application, pour les invitations et les réinitialisations de mot de passe. Le mot de passe n'est jamais affiché.",
+    "mailProvider": "Fournisseur",
+    "mailFrom": "Adresse d'expédition (facultatif)",
+    "mailFromHint": "Laissez vide pour utiliser l'adresse du fournisseur."
   }
 }

@@ -1,60 +1,76 @@
 ---
 title: "Publishing plugins"
 tag: "Experimental"
-description: "Sign a plugin, make a marketplace index entry and sign an index, all offline."
+description: "Make a plugin, sign it and publish your own signed index with the CLI, all offline."
 "og:url": "https://docs.levelrail.com/plugin-publishing"
 ---
 
-This page is for plugin publishers and for whoever maintains a marketplace index. Everything runs offline with `go run ./scripts/plugin-publish`; nothing is uploaded. Hosting the files and publishing the image are your steps.
+This page is for plugin publishers and for whoever maintains a marketplace index. Everything runs offline with `levelrail-cli plugins dev`: no server, no login and nothing uploaded. Levelrail hosts no index. You host your files and publish your image.
 
-There are two keys with two jobs. The publisher key signs each plugin manifest. The index root key signs the whole index, and an index also lists the publisher keys it vouches for. Keep both private keys off the servers that host the files.
+There are two keys with two jobs. The publisher key signs each plugin manifest. The index root key signs the whole index, and the index lists the publisher keys it vouches for. Keep both private keys off the servers that host the files.
 
-## 1. Make the keys
+## 1. Create the folder
 
 ```bash
-go run ./scripts/plugin-publish keygen -out publisher.key
-go run ./scripts/plugin-publish keygen -out root.key
+levelrail-cli plugins dev init my-plugin --kind notification_channel
 ```
 
-Each prints the public key and its fingerprint. The file holds a base64 ed25519 seed with mode 0600 and is never overwritten.
+`--kind` is `notification_channel`, `dns_provider`, `panel_provider` or `cloud_provider`. The folder holds `plugin.yaml`, a `README.md` with the next commands and a `Dockerfile` for a static binary named `plugin`. Existing files are never overwritten. The program itself is yours to write: see [Write a plugin](/plugins#write-a-plugin).
 
-## 2. Sign the manifest
-
-Build and push your image, then pin it by digest in `plugin.yaml` (see [plugins](/plugins)). Sign the manifest together with that digest:
+## 2. Check the manifest
 
 ```bash
-go run ./scripts/plugin-publish sign -manifest plugin.yaml -key publisher.key > plugin.sig
+levelrail-cli plugins dev validate my-plugin/plugin.yaml
 ```
 
-## 3. Make the index entry
+It runs the server's own manifest rules and lists the problems it finds, each with the field and a fix. It warns about a placeholder image digest and about outbound hosts that are not one specific public hostname. Add `--json` for scripts.
 
-Host `plugin.yaml` at an https URL, then:
+## 3. Pin the image and sign
+
+Build and push your image, then put its digest after `@` on the `image` line. Make the publisher key once, then sign:
 
 ```bash
-go run ./scripts/plugin-publish entry -manifest plugin.yaml -signature plugin.sig -key publisher.key \
-  -manifest-url https://plugins.example.com/example-notify/plugin.yaml \
-  -name "Example notify" -category chat -icon slack -changelog "First release" > entry.json
+levelrail-cli plugins dev keygen --out publisher.key
+levelrail-cli plugins dev sign my-plugin/plugin.yaml --key publisher.key --out my-plugin/plugin.sig
+levelrail-cli plugins dev verify my-plugin/plugin.yaml --public-key <publisher public key>
 ```
 
-The command refuses to continue if the signature does not verify under the key. Abilities, outbound hosts, version and digest are copied from the manifest, so the listing cannot disagree with it. `-icon` is a brand icon key, leave it empty for a monogram tile.
+The key file holds a base64 ed25519 seed, is readable only by you and is never overwritten. `sign` shows the name, version, digest, abilities and hosts being signed, and refuses an invalid or unpinned manifest.
 
-## 4. Sign the index
+Anyone who trusts your public key can now install the package directly:
 
 ```bash
-go run ./scripts/plugin-publish index-sign -entry entry.json \
-  -publisher "<publisher public key base64>=Example Org" \
-  -sequence 2 -key root.key -out index.json
+levelrail-cli plugins trust add --name "Example Org" --public-key <publisher public key>
+levelrail-cli plugins inspect --manifest my-plugin/plugin.yaml --signature my-plugin/plugin.sig
 ```
 
-`-sequence` must be higher than the last index you published: control planes reject an older sequence as a replay. Repeat `-entry` and `-publisher` for more plugins and publishers. Entries from several publishers go in one index, each needs its publisher key listed.
+## 4. Publish your own index
 
-Host `index.json` at an https URL. Operators add it with the URL and your root public key:
+An index lets people find and install your plugins from the Marketplace tab.
 
 ```bash
-levelrail-cli plugins marketplace sources add --url https://plugins.example.com/index.json --root-key <root public key base64>
+levelrail-cli plugins dev keygen --out root.key
+levelrail-cli plugins dev index build --out draft.json
+levelrail-cli plugins dev index add draft.json --manifest my-plugin/plugin.yaml --signature my-plugin/plugin.sig \
+  --public-key <publisher public key> --manifest-url https://plugins.example.com/my-plugin/plugin.yaml \
+  --name "My plugin" --category chat --changelog "First release"
+levelrail-cli plugins dev index sign draft.json --key root.key --out index.json
+levelrail-cli plugins dev index verify index.json --public-key <root public key>
+```
+
+`add` refuses a signature that does not verify, and copies abilities, outbound hosts, version and digest from the manifest, so the listing cannot disagree with it. Run it again to add another plugin or to replace a listing with a new version. Several publishers can share one index.
+
+Every index carries a sequence number, and control planes reject a lower one than they have seen. `sign` continues from the index already at `--out`, so keep that file, or pass `--sequence` yourself.
+
+Serve `index.json` and each `plugin.yaml` from your own web server over https. Operators add your source with its URL and your root public key:
+
+```bash
+levelrail-cli plugins marketplace sources add --url https://plugins.example.com/index.json --root-key <root public key>
 ```
 
 For a default source on a whole install, set `APP_MARKETPLACE_URL` and `APP_MARKETPLACE_ROOT_KEY` on the control plane.
+
+The same commands are listed under Publish your own on the Marketplace tab of the Plugins page.
 
 ## What the control plane checks
 
@@ -64,6 +80,6 @@ A sample index and manifest signed with throwaway keys live in `internal/plugin/
 
 ## What you must do yourself
 
-- Generate and protect the root and publisher keys.
+- Protect the root and publisher keys.
 - Host the index and manifests over https and publish the image to a registry.
-- Raise `-sequence` on every index you publish, and never reuse a root key you lost control of.
+- Keep the last signed index, and never reuse a root key you lost control of.

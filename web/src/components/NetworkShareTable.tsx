@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlugGlassIcon } from '@thesvg/ui-react'
 import {
@@ -12,6 +12,10 @@ import { EditNetworkShareDialog } from './EditNetworkShareDialog'
 import { useShareTest } from './networkShares/useShareTest'
 import type { NetworkShare } from '../types/networkShare'
 import { formatDateTime } from '@/lib/formatDate'
+
+const ChangePasswordDialog = lazy(
+  () => import('./networkShares/ChangePasswordDialog'),
+)
 
 function formatDate(iso: string): string {
   return formatDateTime(new Date(iso))
@@ -53,6 +57,8 @@ function TestButton({ share }: { share: NetworkShare }) {
 export function NetworkShareTable({ shares }: { shares: NetworkShare[] }) {
   const { t } = useTranslation('common')
   const { t: ts } = useTranslation('settings')
+  const { t: te } = useTranslation('networkShareEdit')
+  const [changing, setChanging] = useState(false)
   const columns = useMemo<ResponsiveColumn<NetworkShare>[]>(
     () => [
       {
@@ -97,18 +103,44 @@ export function NetworkShareTable({ shares }: { shares: NetworkShare[] }) {
   )
 
   return (
-    <ResponsiveTable
-      rows={shares}
-      columns={columns}
-      getRowId={(s) => s.id}
-      ariaLabel={t('tableLabels.networkShares')}
-      renderActions={(s) => (
-        <span className="flex flex-wrap justify-end gap-2">
-          <TestButton share={s} />
-          <EditNetworkShareDialog share={s} />
-          <DeleteNetworkShareDialog share={s} />
-        </span>
-      )}
-    />
+    <div className="grid gap-2">
+      {shares.some((s) => s.protocol === 'cifs') ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-haspopup="dialog"
+          className="justify-self-end"
+          onClick={() => {
+            setChanging(true)
+          }}
+        >
+          {te('change.button')}
+        </Button>
+      ) : null}
+      <ResponsiveTable
+        rows={shares}
+        columns={columns}
+        getRowId={(s) => s.id}
+        ariaLabel={t('tableLabels.networkShares')}
+        renderActions={(s) => (
+          <span className="flex flex-wrap justify-end gap-2">
+            <TestButton share={s} />
+            <EditNetworkShareDialog share={s} />
+            <DeleteNetworkShareDialog share={s} />
+          </span>
+        )}
+      />
+      {changing ? (
+        <Suspense fallback={null}>
+          <ChangePasswordDialog
+            shares={shares}
+            onClose={() => {
+              setChanging(false)
+            }}
+          />
+        </Suspense>
+      ) : null}
+    </div>
   )
 }

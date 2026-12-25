@@ -71,5 +71,10 @@
     "placeholder": "Pesquisar na documentação...",
     "label": "Pesquisar na documentação",
     "empty": "Nenhum resultado para “{{query}}”. Tente menos palavras ou outras, ou veja todas as páginas na barra lateral."
+  },
+  "missing": {
+    "title": "Página não encontrada",
+    "body": "{{path}} não é um documento incluído.",
+    "back": "Voltar à ajuda"
   }
 }

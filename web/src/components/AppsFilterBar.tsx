@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { TagFilter } from './TagFilter'
 import { CopyListView } from './CopyListView'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
@@ -26,6 +27,7 @@ export function AppsFilterBar({
   environments: string[]
   onChange: (next: AppListFilters) => void
 }) {
+  const { t } = useTranslation('appRows')
   const [text, setText] = useState(filters.query)
   const debounced = useDebouncedValue(text, SEARCH_DEBOUNCE_MS)
   const [urlQuery, setUrlQuery] = useState(filters.query)
@@ -43,9 +45,10 @@ export function AppsFilterBar({
     <div className="flex flex-wrap items-center gap-2">
       <Input
         value={text}
-        placeholder="Search apps"
-        aria-label="Search apps"
-        className="h-8 min-w-0 flex-1 sm:w-56 sm:flex-none"
+        type="search"
+        placeholder={t('listFilter.search')}
+        aria-label={t('listFilter.search')}
+        className="h-8 w-full min-w-0 sm:w-56"
         onChange={(e) => {
           setText(e.target.value)
         }}
@@ -103,7 +106,7 @@ export function AppsFilterBar({
             onChange(EMPTY_FILTERS)
           }}
         >
-          Clear
+          {t('listFilter.clear')}
         </Button>
       ) : null}
     </div>

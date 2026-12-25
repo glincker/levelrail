@@ -6,6 +6,7 @@
     "reset": "Rétablir les valeurs par défaut",
     "resetToast": "Alertes par défaut rétablies",
     "resetError": "Impossible de rétablir les alertes par défaut.",
+    "rootOnly": "Seul un compte root peut modifier ces alertes.",
     "emptyTitle": "Aucune alerte par défaut",
     "emptyBody": "Les alertes par défaut sont créées au premier démarrage. Celles que vous avez supprimées restent supprimées.",
     "toggleLabel": "Activer {{name}}",
@@ -115,7 +116,10 @@
       "approvalDetail": "{{action}} {{image}}, demandé par {{who}}",
       "deployTitle": "Le déploiement de {{app}} a échoué",
       "upgradeSucceeded": "Mise à niveau vers {{version}} réussie",
-      "upgradeDetail": "Mise à niveau de {{from}} vers {{to}}"
+      "upgradeDetail": "Mise à niveau de {{from}} vers {{to}}",
+      "previewApprovalTitle": "L'aperçu de {{app}} PR #{{number}} attend une approbation",
+      "previewFailedTitle": "L'aperçu de {{app}} PR #{{number}} a échoué",
+      "previewDetail": "Branche {{branch}}"
     },
     "count_one": "{{count}} élément, {{unread}} non lus",
     "count_other": "{{count}} éléments, {{unread}} non lus",

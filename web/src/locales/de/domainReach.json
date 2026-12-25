@@ -27,7 +27,10 @@
     "connector_route": "Läuft über deinen Tunnel.",
     "existing_certificate": "Öffentliches Zertifikat vorhanden.",
     "no_evidence": "Noch nicht geprüft.",
-    "tailnet_address": "Tailnet-Adresse erkannt."
+    "tailnet_address": "Tailnet-Adresse erkannt.",
+    "behind_nat_dns_provider": "Hinter NAT. DNS-Prüfung über deinen verbundenen DNS-Anbieter.",
+    "ports_unreachable_dns_provider": "Öffentliche Ports sind nicht erreichbar. Stattdessen wird die DNS-Prüfung genutzt.",
+    "dns01_failed": "DNS-Prüfung fehlgeschlagen. Zurück zur HTTP-Prüfung. Wähle Automatisch, um es erneut zu versuchen."
   },
   "help": {
     "auto": "Automatisch erkannt.",
@@ -66,7 +69,11 @@
     "use": "{{domain}} verwenden",
     "publish": "Veröffentlichen",
     "checkNow": "Jetzt prüfen",
-    "details": "Details"
+    "details": "Details",
+    "notConnected": "{{provider}}-Konto nicht verbunden",
+    "otherAccount": "Das DNS für {{zone}} liegt bei {{provider}}, in einem hier nicht verbundenen Konto.",
+    "otherHost": "Das DNS für {{zone}} liegt bei {{provider}}. Lege den Eintrag dort an.",
+    "fixHint": "Dein verbundenes Konto verwaltet diese Zone."
   },
   "tailscaleSettings": "Tailscale-Einstellungen"
 }

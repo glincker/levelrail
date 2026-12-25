@@ -63,6 +63,8 @@ type AlertContext struct {
 	NodeName string
 	Labels   map[string]string
 	Severity string
+	// WholeServer means the alert is about more than App, so naming apps or nodes does not mute it.
+	WholeServer bool
 }
 
 // SilenceMatcher selects alerts. Every non-empty field must match (AND);
@@ -106,6 +108,9 @@ func (m SilenceMatcher) Matches(c AlertContext) bool {
 		return false
 	}
 	if len(m.Kinds) > 0 && !containsString(m.Kinds, c.Kind) {
+		return false
+	}
+	if c.WholeServer && len(m.Apps)+len(m.Nodes) > 0 {
 		return false
 	}
 	if len(m.Apps) > 0 && (c.App == "" || !containsString(m.Apps, c.App)) {
@@ -330,6 +335,113 @@ func (db *DB) ExpireSilence(ctx context.Context, id string, now time.Time) (*Sil
 	n := now.UTC()
 	s.ExpiredAt = &n
 	return s, nil
+}
+
+// ForgetApp takes a deleted app out of every silence and window saved before the given time, so the next app
+// of that name starts unmuted. One that named only this app ends, since an empty list would match every app.
+func (db *DB) ForgetApp(ctx context.Context, app string, before time.Time) error {
+	if app == "" {
+		return nil
+	}
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("alerting: forget app %q: %w", app, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	if err := forgetAppInSilences(ctx, tx, app, before); err != nil {
+		return fmt.Errorf("alerting: forget app %q: silences: %w", app, err)
+	}
+	if err := forgetAppInWindows(ctx, tx, app, before); err != nil {
+		return fmt.Errorf("alerting: forget app %q: windows: %w", app, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("alerting: forget app %q: %w", app, err)
+	}
+	return nil
+}
+
+func forgetAppInSilences(ctx context.Context, tx *sql.Tx, app string, before time.Time) error {
+	list, err := scanAll(ctx, tx, silenceColumns+` WHERE expired_at IS NULL`, scanSilence)
+	if err != nil {
+		return err
+	}
+	for _, s := range list {
+		left := withoutApp(s.Matchers.Apps, app)
+		if len(left) == len(s.Matchers.Apps) || !s.CreatedAt.Before(before) || s.Status(before) == SilenceExpired {
+			continue
+		}
+		if len(left) == 0 {
+			if _, err := tx.ExecContext(ctx, `UPDATE alert_silences SET expired_at = ? WHERE id = ?`, fmtTime(before), s.ID); err != nil {
+				return err
+			}
+			continue
+		}
+		s.Matchers.Apps = left
+		raw, err := json.Marshal(s.Matchers)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE alert_silences SET matchers_json = ? WHERE id = ?`, string(raw), s.ID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func forgetAppInWindows(ctx context.Context, tx *sql.Tx, app string, before time.Time) error {
+	list, err := scanAll(ctx, tx, windowColumns+` WHERE scope = 'app'`, scanWindow)
+	if err != nil {
+		return err
+	}
+	for _, w := range list {
+		left := withoutApp(w.Targets, app)
+		if len(left) == len(w.Targets) || !w.UpdatedAt.Before(before) {
+			continue
+		}
+		if len(left) == 0 {
+			if _, err := tx.ExecContext(ctx, `DELETE FROM alert_maintenance_windows WHERE id = ?`, w.ID); err != nil {
+				return err
+			}
+			continue
+		}
+		raw, err := json.Marshal(left)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE alert_maintenance_windows SET targets_json = ?, updated_at = ? WHERE id = ?`, string(raw), fmtTime(before), w.ID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// scanAll reads every row before the caller writes, since both share one connection.
+func scanAll[T any](ctx context.Context, tx *sql.Tx, query string, scan func(func(dest ...any) error) (*T, error)) ([]T, error) {
+	rows, err := tx.QueryContext(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	var out []T
+	for rows.Next() {
+		v, err := scan(rows.Scan)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, *v)
+	}
+	return out, rows.Err()
+}
+
+// withoutApp compares names the way Matches does.
+func withoutApp(apps []string, app string) []string {
+	out := make([]string, 0, len(apps))
+	for _, a := range apps {
+		if !strings.EqualFold(a, app) {
+			out = append(out, a)
+		}
+	}
+	return out
 }
 
 func fmtTime(t time.Time) string { return t.UTC().Format(time.RFC3339Nano) }

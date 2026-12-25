@@ -8,6 +8,7 @@ import { TerminalCopyButton } from '@/components/ui/terminal-block'
 import { toast } from '@/components/ui/toast'
 import { requestJson } from '../queries/pipelines'
 import { formatDateTime } from '@/lib/formatDate'
+import { serverUrl, useServerBase } from '../lib/serverAddress'
 
 interface StatusLink {
   path: string
@@ -43,11 +44,10 @@ export function PipelineStatusLinkCard({
 }) {
   const { t } = useTranslation('pipelines')
   const { create, revoke } = useStatusLink(app, runId)
+  const { base } = useServerBase()
   const link = create.data
   // Without a configured public URL the server returns a relative link.
-  const href = link
-    ? new URL(link.url || link.path, window.location.origin).href
-    : ''
+  const href = link ? serverUrl(base, link.url || link.path) : ''
   return (
     <section
       aria-labelledby="status-link"

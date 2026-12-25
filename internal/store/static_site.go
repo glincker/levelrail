@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -32,6 +34,50 @@ type StaticSite struct {
 	// KeepAppDomains unions the app's stored domains into Domains inside the
 	// save transaction, so a redeploy keeps domains added through the API.
 	KeepAppDomains bool
+	// Owner is the app group that deployed the site, "" when unknown. Saving "" keeps the stored owner.
+	Owner string
+}
+
+var (
+	previewSiteName  = regexp.MustCompile(`^.+-pr-[0-9]+(-.+)?$`)
+	previewGroupName = regexp.MustCompile(`^.+-pr-[0-9]+$`)
+)
+
+// StaticSiteGroupNames lists every app group name that can produce a site called name: "a", "a-b" and
+// "a-b-c" for "a-b-c", and for a preview only the preview's own group.
+func StaticSiteGroupNames(name string) []string {
+	preview := previewSiteName.MatchString(name)
+	var out []string
+	for i := 1; i <= len(name); i++ {
+		if i < len(name) && name[i] != '-' {
+			continue
+		}
+		if !preview || previewGroupName.MatchString(name[:i]) {
+			out = append(out, name[:i])
+		}
+	}
+	return out
+}
+
+// groupHoldsStaticSite reports whether app group id owns a site, or may own one with no recorded owner.
+// A site named like a service belongs to that service.
+func groupHoldsStaticSite(ctx context.Context, tx *sql.Tx, id string) (bool, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT name, owner FROM static_sites
+		WHERE owner = ? OR (owner = '' AND name NOT IN (SELECT name FROM desired_services))`, id)
+	if err != nil {
+		return false, fmt.Errorf("static sites of app %q: %w", id, err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var name, owner string
+		if err := rows.Scan(&name, &owner); err != nil {
+			return false, fmt.Errorf("static sites of app %q: %w", id, err)
+		}
+		if owner == id || slices.Contains(StaticSiteGroupNames(name), id) {
+			return true, nil
+		}
+	}
+	return false, rows.Err()
 }
 
 // SaveStaticSite creates or fully replaces a static site's desired
@@ -79,13 +125,14 @@ func (db *DB) SaveStaticSite(ctx context.Context, site StaticSite) error {
 	}
 
 	_, err = tx.ExecContext(ctx, `
-		INSERT INTO static_sites (name, domains, root_dir, updated_at)
-		VALUES (?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+		INSERT INTO static_sites (name, domains, root_dir, updated_at, owner)
+		VALUES (?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), ?)
 		ON CONFLICT (name) DO UPDATE SET
 			domains    = excluded.domains,
 			root_dir   = excluded.root_dir,
-			updated_at = excluded.updated_at
-	`, site.Name, string(domainsJSON), site.RootDir)
+			updated_at = excluded.updated_at,
+			owner      = CASE WHEN excluded.owner = '' THEN static_sites.owner ELSE excluded.owner END
+	`, site.Name, string(domainsJSON), site.RootDir, site.Owner)
 	if err != nil {
 		return fmt.Errorf("store: save static site %q: %w", site.Name, err)
 	}
@@ -163,7 +210,7 @@ func claimStaticSiteDomains(ctx context.Context, tx *sql.Tx, siteName string, do
 // ListDesiredServices already gets.
 func (db *DB) ListStaticSites(ctx context.Context) ([]StaticSite, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT name, domains, root_dir, updated_at
+		SELECT name, domains, root_dir, updated_at, owner
 		FROM static_sites
 		ORDER BY name
 	`)
@@ -181,7 +228,7 @@ func (db *DB) ListStaticSites(ctx context.Context) ([]StaticSite, error) {
 			domainsJSON string
 			updatedAt   string
 		)
-		if err := rows.Scan(&site.Name, &domainsJSON, &site.RootDir, &updatedAt); err != nil {
+		if err := rows.Scan(&site.Name, &domainsJSON, &site.RootDir, &updatedAt, &site.Owner); err != nil {
 			return nil, fmt.Errorf("store: scan static site row: %w", err)
 		}
 		if err := json.Unmarshal([]byte(domainsJSON), &site.Domains); err != nil {
@@ -204,8 +251,8 @@ func (db *DB) GetStaticSite(ctx context.Context, name string) (*StaticSite, erro
 		domainsJSON string
 		updatedAt   string
 	)
-	err := db.QueryRowContext(ctx, `SELECT name, domains, root_dir, updated_at FROM static_sites WHERE name = ?`, name).
-		Scan(&site.Name, &domainsJSON, &site.RootDir, &updatedAt)
+	err := db.QueryRowContext(ctx, `SELECT name, domains, root_dir, updated_at, owner FROM static_sites WHERE name = ?`, name).
+		Scan(&site.Name, &domainsJSON, &site.RootDir, &updatedAt, &site.Owner)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrServiceNotFound
 	}

@@ -212,3 +212,14 @@ func TestRestoreRunner_RunVolumeRestore_InsufficientDiskSpace_RecordsFailedRow(t
 		t.Errorf("StartRestoreHistory rows: started=%d finished=%d, want one failed row", len(hs.started), len(hs.finished))
 	}
 }
+
+func TestCheckDirSpaceCountsWhatIsWritten(t *testing.T) {
+	t.Setenv(envMinDiskSpaceMB, "1")
+	withFakeDiskFree(t, map[string]int64{"/work": 10 << 20})
+	if err := CheckDirSpace("/work", 5<<20); err != nil {
+		t.Errorf("5 MB into 10 MB free = %v", err)
+	}
+	if err := CheckDirSpace("/work", 11<<20); err == nil {
+		t.Error("11 MB into 10 MB free was allowed")
+	}
+}

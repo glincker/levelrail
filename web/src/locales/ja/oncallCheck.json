@@ -1,0 +1,31 @@
+{
+  "title": "通知は誰かに届きますか",
+  "verdict": {
+    "reaches": "誰かに届きます",
+    "late": "遅れて届きます",
+    "nobody": "誰にも届きません"
+  },
+  "span": "{{from}} から {{until}}: {{verdict}}",
+  "issue": {
+    "empty_rotation": "ローテーションに誰もいません。",
+    "no_steps": "スケジュールにエスカレーション手順がありません。",
+    "no_next": "手順 {{step}}: 1人だけのローテーションには次の担当者がいません。",
+    "person_removed": "手順 {{step}}: {{name}} はユーザー一覧にありません。",
+    "person_unknown": "手順 {{step}}: {{name}} はユーザー一覧にありません。つづりを確認してください。",
+    "no_channel": "手順 {{step}}: チャンネルが設定されていません。",
+    "channel_missing": "手順 {{step}}: チャンネルは削除されています。",
+    "channel_disabled": "手順 {{step}}: チャンネル {{channel}} は無効です。",
+    "channel_failing": "手順 {{step}}: チャンネル {{channel}} の直近の配信は失敗しました。"
+  },
+  "test": "テストを送信",
+  "testSent": "テストを送信しました",
+  "cover": "代理を設定",
+  "coverTitle": "{{name}} の代理",
+  "coverPlan": "{{from}} から {{until}} の当番は {{current}} です。選んだ人がこの時間を引き継ぎます。",
+  "noOne": "なし",
+  "person": "担当者",
+  "noChannelFor": "{{name}} に届くチャンネルがありません。先にスケジュールの既定チャンネルを設定してください。",
+  "cancel": "キャンセル",
+  "covering": "追加中...",
+  "covered": "代理を追加しました"
+}

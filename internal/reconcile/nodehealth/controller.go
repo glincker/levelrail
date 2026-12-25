@@ -44,7 +44,11 @@ type pendingCleaner interface {
 	DeleteNode(ctx context.Context, id string) error
 	ListDesiredServicesByNode(ctx context.Context, nodeID string) ([]store.DesiredService, error)
 	ListDesiredDatabasesByNode(ctx context.Context, nodeID string) ([]store.DesiredDatabase, error)
+	LatestUnusedReenrollTokenExpiry(ctx context.Context, nodeID string) (time.Time, error)
 }
+
+// A signature drift would silently disable expiry, since it is found by type assertion.
+var _ pendingCleaner = (*store.DB)(nil)
 
 // WithPendingExpiry frees the name and placement of a node that never connected within d.
 func WithPendingExpiry(d time.Duration) Option {
@@ -213,6 +217,21 @@ func unknownResult(reason, message string) reconcile.Result {
 func (c *Controller) expirePending(ctx context.Context, node *store.Node) (reconcile.Result, bool, error) {
 	cleaner, ok := c.store.(pendingCleaner)
 	if !ok || c.pendingExpiry <= 0 || node.LastSeenAt != nil || c.now().Sub(node.CreatedAt) < c.pendingExpiry {
+		return reconcile.Result{}, false, nil
+	}
+	// A join command handed out since creation gets the same window, so it is not dead on arrival.
+	reenroll, err := cleaner.LatestUnusedReenrollTokenExpiry(ctx, node.ID)
+	if err != nil {
+		return unknownResult("StoreError", err.Error()), true, fmt.Errorf("node-health/%s: read re-enroll tokens: %w", c.nodeID, err)
+	}
+	since := node.CreatedAt
+	if node.CertRenewedAt != nil && node.CertRenewedAt.After(since) {
+		since = *node.CertRenewedAt
+	}
+	if reenroll.After(since) {
+		since = reenroll
+	}
+	if c.now().Sub(since) < c.pendingExpiry {
 		return reconcile.Result{}, false, nil
 	}
 	services, err := cleaner.ListDesiredServicesByNode(ctx, node.ID)

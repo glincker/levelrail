@@ -233,13 +233,6 @@ export function usePluginAction(action: 'enable' | 'disable') {
   )
 }
 
-export function useRemovePlugin() {
-  return useInvalidating(
-    (name: string) => send<void>('DELETE', plugin(name)),
-    [pluginKeys.all],
-  )
-}
-
 export function useAddPluginKey() {
   return useInvalidating(
     (v: { name: string; public_key: string }) =>

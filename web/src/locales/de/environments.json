@@ -105,6 +105,38 @@
     "cancel": "Abbrechen",
     "confirm": "Trotzdem entfernen"
   },
+  "sharedApply": {
+    "pending_one": "{{count}} App läuft noch mit dem alten Wert: {{apps}}.",
+    "pending_other": "{{count}} Apps laufen noch mit dem alten Wert: {{apps}}.",
+    "hidden_one": "Mindestens {{count}} für Sie nicht sichtbare App verwendet diese Variablen ebenfalls und wird nicht neu gestartet.",
+    "hidden_other": "Mindestens {{count}} für Sie nicht sichtbare Apps verwenden diese Variablen ebenfalls und werden nicht neu gestartet.",
+    "buildTime": "Beim Build fest eingebaut: {{keys}}. Ein Neustart übernimmt sie nicht, stellen Sie die betroffenen Apps neu bereit.",
+    "blocked": "Warten Sie, bis die laufenden Neustarts abgeschlossen sind.",
+    "alsoPending": "Ein Neustart wendet auch alle anderen ausstehenden Änderungen einer App an.",
+    "restart": "Nacheinander neu starten",
+    "retry": "Restliche neu starten",
+    "keepOpen": "Lassen Sie diese Seite geöffnet, bis die Neustarts abgeschlossen sind.",
+    "checkFailed": "Gespeichert, aber es konnte nicht geprüft werden, welche Apps die geänderten Variablen verwenden. Starten Sie sie selbst neu. {{error}}",
+    "state": {
+      "waiting": "Wartet",
+      "restarting": "Wird neu gestartet",
+      "healthy": "Fehlerfrei",
+      "skipped_stopped": "Übersprungen, gestoppt",
+      "skipped_protected": "Übersprungen, geschützt",
+      "refused": "Abgelehnt",
+      "failed": "Fehlgeschlagen",
+      "not_restarted": "Nicht neu gestartet"
+    },
+    "reason": {
+      "environment": "Die Umgebung ist geschützt oder nicht lesbar.",
+      "environments": "Geschützte Umgebungen konnten nicht geprüft werden: {{detail}}",
+      "app": "Die App ist geschützt.",
+      "noRecord": "Der Server hat kein Deployment für den Neustart erfasst.",
+      "timeout": "Nicht rechtzeitig fehlerfrei.",
+      "unhealthy": "Der Neustart endete mit {{detail}}.",
+      "stoppedAfter": "Angehalten, nachdem {{detail}} fehlgeschlagen ist."
+    }
+  },
   "promoteSoak": {
     "passed": "Die Mindestzeit von {{required}} im gesunden Zustand ist erreicht.",
     "waiting": "Die Quelle ist seit {{healthy}} gesund und unverändert. Für die Promotion sind {{required}} nötig, noch {{remaining}}.",
@@ -209,6 +241,30 @@
       "summary": "Jede App kehrt zu dem Image zurück, das sie vorher ausgeführt hat."
     },
     "undo_of": "Rückgängig gemacht: Promotion {{time}}",
-    "undo_of_earlier": "Rückgängig gemacht: frühere Promotion"
+    "undo_of_earlier": "Rückgängig gemacht: frühere Promotion",
+    "emptyAction": "Aus {{env}} übernehmen"
+  },
+  "panel": {
+    "title": "Umgebungen",
+    "compare": "Vergleichen",
+    "ladder": "dev, staging, production anlegen",
+    "ladderFailed": "Umgebungen konnten nicht angelegt werden",
+    "empty": "Noch keine Umgebungen. Lege staging oder production an und ordne Apps auf ihrer Übersichtsseite zu.",
+    "protected": "Geschützt",
+    "default": "Standard",
+    "makeDefault": "Als Standard",
+    "makeDefaultLabel": "{{name}} als Standardumgebung festlegen",
+    "defaultSet": "{{name}} ist jetzt Standard"
+  },
+  "create": {
+    "title": "Neue Umgebung",
+    "description": "Eine Kennzeichnung wie staging oder production für dieses Projekt. Ordne Apps auf ihrer Übersichtsseite zu.",
+    "submit": "Umgebung anlegen",
+    "pending": "Wird angelegt...",
+    "name": "Name",
+    "placeholder": "z. B. staging",
+    "protected": "Geschützt: Bestätigung verlangen, bevor ein Deployment, Rollback oder Promote eine App dieser Umgebung trifft",
+    "created": "Umgebung \"{{name}}\" angelegt.",
+    "taken": "Dieses Projekt hat bereits eine Umgebung mit diesem Namen."
   }
 }

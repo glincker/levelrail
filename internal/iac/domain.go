@@ -9,7 +9,7 @@ import (
 	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
-// Domain section names, in the order they are planned and written.
+// Domain sections with their own file types, in the order they are planned and written.
 const (
 	sectionRedirect  = "redirect"
 	sectionRedirects = "redirects"
@@ -174,6 +174,7 @@ func buildDomain(d *Document, r *Resource, s *issueSink, opts Options) {
 		Redirect  *domainRedirect  `yaml:"redirect"`
 		Redirects *domainRedirects `yaml:"redirects"`
 		Headers   *domainHeaders   `yaml:"headers"`
+		Edge      map[string]any   `yaml:",inline"`
 	}
 	decodeSpec(d, &sp, s)
 	r.Fields = map[string]any{"app": sp.App}
@@ -223,6 +224,7 @@ func buildDomain(d *Document, r *Resource, s *issueSink, opts Options) {
 		}
 		r.Fields[sectionHeaders] = toMap(v)
 	}
+	buildEdge(d, r, sp.Edge, s, opts)
 }
 
 // resolveHeaderValues refuses credential headers even through a variable, since plans print values.

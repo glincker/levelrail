@@ -1,0 +1,28 @@
+{
+  "title": "CSV importieren",
+  "file": "CSV-Datei",
+  "delimiter": {
+    "label": "Trennzeichen",
+    "comma": "Komma",
+    "semicolon": "Semikolon",
+    "tab": "Tabulator",
+    "pipe": "Senkrechter Strich"
+  },
+  "header": "Erste Zeile enthält die Spaltennamen",
+  "emptyNull": "Leere Zellen werden NULL",
+  "unreadable": "Die Datei konnte nicht gelesen werden.",
+  "preview": "Erste Zeilen der Datei",
+  "fills": "Tabellenspalte für {{column}}",
+  "skip": "Überspringen",
+  "status_one": "{{count}} Zeile wird in einer Transaktion hinzugefügt",
+  "status_other": "{{count}} Zeilen werden in einer Transaktion hinzugefügt",
+  "noMatch": "Ordne mindestens eine Spalte zu.",
+  "hint": "Bis zum Import wird nichts geändert.",
+  "cancel": "Abbrechen",
+  "importing": "Wird importiert...",
+  "import_one": "{{count}} Zeile importieren",
+  "import_other": "{{count}} Zeilen importieren",
+  "done_one": "{{count}} Zeile hinzugefügt",
+  "done_other": "{{count}} Zeilen hinzugefügt",
+  "doneUnknown": "Datei importiert. Die Anzahl der hinzugefügten Zeilen ist unbekannt."
+}

@@ -29,7 +29,7 @@ import {
   useRemoveCITrust,
 } from '../queries/ciDeploy'
 import {
-  isPasskeyResetConflict,
+  needsDashboardUrlConfirm,
   useUpdateDashboardUrl,
 } from '../queries/dashboardUrl'
 import { PasskeyResetConfirm } from './passkeys/PasskeyResetConfirm'
@@ -135,7 +135,7 @@ function DashboardUrlFix({ appName }: { appName: string }) {
       {
         onSuccess: onSaved,
         onError: (error) => {
-          if (isPasskeyResetConflict(error)) return
+          if (needsDashboardUrlConfirm(error)) return
           toast.add({
             title: t('ciDeploy.toast.addressError'),
             description: error.message,

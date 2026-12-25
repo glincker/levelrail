@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   ClockGlassIcon,
+  LogOutGlassIcon,
   SettingsGlassIcon,
   ShieldCheckGlassIcon,
   UsersGlassIcon,
@@ -18,20 +19,25 @@ import {
 } from '../../components/settingsKit/settingsPage'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import { SettingRow } from '../../components/settingsKit/SettingRow'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
+import { ModalShell } from '@/components/ui/modal-shell'
 import {
   SettingsCardSkeleton,
   SettingsHeaderSkeleton,
 } from '@/components/settings/SettingsSkeletons'
-import { SessionPolicyForm } from '@/components/settings/SessionPolicyForm'
+import { InstanceLimitsForm } from '@/components/sessionPolicy/InstanceLimitsForm'
+import {
+  formatSpan,
+  instanceDraftOf,
+} from '@/components/sessionPolicy/policyModel'
+import { SessionPolicyHero } from '@/components/sessionPolicy/SessionPolicyHero'
+import { SignOutSection } from '@/components/sessionPolicy/SignOutSection'
+import { TeamPolicyForm } from '@/components/sessionPolicy/TeamPolicyForm'
+import { ApiError } from '@/lib/apiError'
+import { parseGoDuration } from '@/lib/goDuration'
 import type { SessionPolicy } from '../../queries/sessionPolicy'
 import {
   effectiveSessionPolicyQueryOptions,
+  instanceSessionPolicyQueryOptions,
   sessionPoliciesQueryOptions,
 } from '../../queries/sessionPolicy'
 import type { TeamResource } from '../../queries/teams'
@@ -44,6 +50,8 @@ export const Route = createFileRoute('/settings/session-policy')({
       queryClient.ensureQueryData(sessionPoliciesQueryOptions()),
       queryClient.ensureQueryData(effectiveSessionPolicyQueryOptions()),
       queryClient.ensureQueryData(teamListQueryOptions()),
+      // Never rejects, so an older server without this route still shows the team policies.
+      queryClient.prefetchQuery(instanceSessionPolicyQueryOptions()),
     ]),
   component: SessionPolicyPage,
   pendingComponent: () => (
@@ -55,41 +63,39 @@ export const Route = createFileRoute('/settings/session-policy')({
 })
 
 function Summary({ policy }: { policy?: SessionPolicy }) {
-  const { t } = useTranslation('sso')
+  const { t, i18n } = useTranslation('sso')
   if (!policy) {
     return <Badge variant="muted">{t('policy.noPolicy')}</Badge>
   }
+  const span = (go: string) =>
+    formatSpan(parseGoDuration(go) ?? 0, i18n.language)
+  const parts = [
+    policy.idle_timeout
+      ? t('policy.summaryIdle', { value: span(policy.idle_timeout) })
+      : '',
+    policy.max_lifetime
+      ? t('policy.summaryMaxAge', { value: span(policy.max_lifetime) })
+      : '',
+    policy.max_concurrent_sessions > 0
+      ? t(
+          policy.on_limit === 'reject'
+            ? 'policy.summarySessionsReject'
+            : 'policy.summarySessionsEvict',
+          { count: policy.max_concurrent_sessions },
+        )
+      : '',
+    policy.require_mfa ? t('policy.summaryMfa') : '',
+    policy.ip_allowlist.length > 0
+      ? t('policy.summaryAllow', { count: policy.ip_allowlist.length })
+      : '',
+  ].filter(Boolean)
   return (
     <span className="flex flex-wrap gap-1">
-      {policy.idle_timeout ? (
-        <Badge variant="outline">
-          {t('policy.summaryIdle', { value: policy.idle_timeout })}
+      {parts.map((part) => (
+        <Badge key={part} variant="muted">
+          {part}
         </Badge>
-      ) : null}
-      {policy.max_lifetime ? (
-        <Badge variant="outline">
-          {t('policy.summaryMaxAge', { value: policy.max_lifetime })}
-        </Badge>
-      ) : null}
-      {policy.max_concurrent_sessions > 0 ? (
-        <Badge variant="outline">
-          {policy.on_limit === 'reject'
-            ? t('policy.summarySessionsReject', {
-                count: policy.max_concurrent_sessions,
-              })
-            : t('policy.summarySessionsEvict', {
-                count: policy.max_concurrent_sessions,
-              })}
-        </Badge>
-      ) : null}
-      {policy.require_mfa ? (
-        <Badge variant="outline">{t('policy.summaryMfa')}</Badge>
-      ) : null}
-      {policy.ip_allowlist.length > 0 ? (
-        <Badge variant="outline">
-          {t('policy.summaryAllow', { count: policy.ip_allowlist.length })}
-        </Badge>
-      ) : null}
+      ))}
     </span>
   )
 }
@@ -101,6 +107,7 @@ function SessionPolicyPage() {
     effectiveSessionPolicyQueryOptions(),
   )
   const { data: teams } = useSuspenseQuery(teamListQueryOptions())
+  const instance = useQuery(instanceSessionPolicyQueryOptions())
   const [editing, setEditing] = useState<TeamResource | null>(null)
   const byTeam = new Map(policies.map((p) => [p.team_id, p]))
 
@@ -111,14 +118,10 @@ function SessionPolicyPage() {
       title={t('policy.title')}
       description={t('policy.description')}
       helpPath="/session-policy"
-      status={
-        <Badge variant={effective.address_allowed ? 'success' : 'destructive'}>
-          {t('policy.yourAddress', { address: effective.your_address })}
-        </Badge>
-      }
     >
       <SettingsPage pageKey="settings-session-policy">
         <div className="space-y-3">
+          <SessionPolicyHero effective={effective} instance={instance.data} />
           <SettingsPageIndex
             label={t('sessionPolicyPage.sections.index', {
               ns: 'settingsSections',
@@ -126,30 +129,25 @@ function SessionPolicyPage() {
           />
           <SettingsSectionList>
             <SettingsSection
-              id="recovery"
-              icon={<ShieldCheckGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('policy.recoveryTitle')}
-              summary={t('sessionPolicyPage.sections.recoverySummary', {
-                ns: 'settingsSections',
-                address: effective.your_address,
-              })}
-              attention={
-                effective.address_allowed
-                  ? undefined
-                  : {
-                      label: t('sessionPolicyPage.sections.addressBlocked', {
-                        ns: 'settingsSections',
-                        address: effective.your_address,
-                      }),
-                    }
-              }
-              keywords={t('sessionPolicyPage.sections.recoveryKeywords', {
-                ns: 'settingsSections',
-              })}
+              id="limits"
+              icon={<ClockGlassIcon size="1.4em" aria-hidden="true" />}
+              title={t('policy.instance.title')}
             >
-              <p className="p-4 text-sm text-muted-foreground">
-                {t('policy.recoveryBody')}
-              </p>
+              {instance.data ? (
+                <InstanceLimitsForm
+                  key={JSON.stringify(instanceDraftOf(instance.data))}
+                  policy={instance.data}
+                />
+              ) : instance.isError ? (
+                <p className="p-4 text-sm text-muted-foreground">
+                  {instance.error instanceof ApiError &&
+                  instance.error.status === 404
+                    ? t('policy.instance.unavailable')
+                    : instance.error.message}
+                </p>
+              ) : (
+                <SettingsCardSkeleton description={false} rows={3} />
+              )}
             </SettingsSection>
             <SettingsSection
               id="teams"
@@ -185,33 +183,62 @@ function SessionPolicyPage() {
                 />
               ))}
             </SettingsSection>
+            <SettingsSection
+              id="sign-out"
+              icon={<LogOutGlassIcon size="1.4em" aria-hidden="true" />}
+              title={t('policy.signOut.title')}
+              description={t('policy.signOut.summary')}
+            >
+              <SignOutSection policy={instance.data} />
+            </SettingsSection>
+            <SettingsSection
+              id="recovery"
+              icon={<ShieldCheckGlassIcon size="1.4em" aria-hidden="true" />}
+              title={t('policy.recoveryTitle')}
+              summary={t('sessionPolicyPage.sections.recoverySummary', {
+                ns: 'settingsSections',
+                address: effective.your_address,
+              })}
+              attention={
+                effective.address_allowed
+                  ? undefined
+                  : {
+                      label: t('sessionPolicyPage.sections.addressBlocked', {
+                        ns: 'settingsSections',
+                        address: effective.your_address,
+                      }),
+                    }
+              }
+              keywords={t('sessionPolicyPage.sections.recoveryKeywords', {
+                ns: 'settingsSections',
+              })}
+            >
+              <p className="p-4 text-sm text-muted-foreground">
+                {t('policy.recoveryBody')}
+              </p>
+            </SettingsSection>
           </SettingsSectionList>
         </div>
       </SettingsPage>
-      <Sheet
+      <ModalShell
         open={editing !== null}
         onOpenChange={(open) => {
           if (!open) setEditing(null)
         }}
+        size="lg"
+        keepOpenOnOutsidePress
+        title={t('policy.sheetTitle', { team: editing?.name ?? '' })}
       >
-        <SheetContent className="data-[side=right]:sm:max-w-lg">
-          <SheetHeader className="border-b border-border pr-12">
-            <SheetTitle>
-              {t('policy.sheetTitle', { team: editing?.name ?? '' })}
-            </SheetTitle>
-          </SheetHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-            {editing ? (
-              <SessionPolicyForm
-                key={editing.id}
-                teamId={editing.id}
-                policy={byTeam.get(editing.id)}
-                onDone={() => setEditing(null)}
-              />
-            ) : null}
-          </div>
-        </SheetContent>
-      </Sheet>
+        {editing ? (
+          <TeamPolicyForm
+            key={editing.id}
+            teamId={editing.id}
+            policy={byTeam.get(editing.id)}
+            address={effective.your_address}
+            onDone={() => setEditing(null)}
+          />
+        ) : null}
+      </ModalShell>
     </PageTemplate>
   )
 }

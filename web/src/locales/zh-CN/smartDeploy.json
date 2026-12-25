@@ -1,4 +1,9 @@
 {
+  "waiting": {
+    "title": "部署正在等待 {{node}}。",
+    "body": "服务器恢复后会执行。可以在部署历史中取消。",
+    "offline": "此应用的服务器处于离线状态。部署会等待，并在服务器恢复后执行。"
+  },
   "title": "部署",
   "description": "部署此应用的新版本。",
   "git": {
@@ -160,6 +165,8 @@
       "strategy": "部署策略",
       "replicas": "副本数",
       "volumes": "卷",
+      "bind_mounts": "主机目录",
+      "published_ports": "发布的端口",
       "labels": "标签"
     }
   },
@@ -184,6 +191,8 @@
       "empty": "没有已安排的内容。",
       "image": "镜像 {{image}}",
       "ref": "{{ref}} 上的最新提交",
+      "promote": "提升 {{image}}",
+      "promoteFrom": "从 {{app}} 提升 {{image}}",
       "runsAt": "{{when}} 运行",
       "cancel": "取消",
       "canceling": "正在取消",

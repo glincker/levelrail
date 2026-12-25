@@ -445,6 +445,9 @@ type PushEvent struct {
 	// Changed lists the files the pushed commits touched. Nil means the
 	// payload did not say (no commit list, or a list the provider truncates).
 	Changed []string `json:"-"`
+	// TagPush is the tag pushed together with this branch. Only Bitbucket
+	// batches refs into one delivery; other forges send one per ref.
+	TagPush *PushEvent `json:"-"`
 }
 
 // maxPayloadCommits is the commit count at which GitHub, Gitea and GitLab

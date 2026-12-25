@@ -17,6 +17,8 @@ func privateNetworksUsage(prog string) string {
   %[1]s private-networks map [flags]                                   who can talk to whom, with blocked paths and fixes
   %[1]s private-networks create <name> [--members a,b] [--default-deny] [--project ID] [flags]
   %[1]s private-networks set <name|id> --members a,b [--default-deny] [flags]   replace members and default-deny
+  %[1]s private-networks add <name|id> <app>... [--project ID] [--dry-run] [--yes]   add apps, keeping the other members
+  %[1]s private-networks remove <name|id> <app>... [--project ID] [--dry-run] [--yes]   remove apps, keeping the other members
   %[1]s private-networks delete <name|id> [flags]                      remove a private network
   %[1]s private-networks allow <app> <app> [--note TEXT] [flags]       allow two apps to reach each other
   %[1]s private-networks deny <rule-id> [flags]                        remove an allow rule
@@ -44,6 +46,8 @@ func runPrivateNetworks(prog string, args []string, stdout, stderr io.Writer, lo
 		return pnRun(prog, "create", rest, stdout, stderr, lookupEnv, 1, pnMemberFlags, pnCreate)
 	case "set":
 		return pnRun(prog, "set", rest, stdout, stderr, lookupEnv, 1, pnMemberFlags, pnSet)
+	case "add", "remove":
+		return runPrivateNetworksMembers(prog, args[0], rest, stdout, stderr, lookupEnv)
 	case "delete":
 		return pnRun(prog, "delete", rest, stdout, stderr, lookupEnv, 1, nil, pnDelete)
 	case "allow":

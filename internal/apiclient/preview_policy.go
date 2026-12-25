@@ -61,6 +61,8 @@ type PreviewPolicyResource struct {
 	HeadInclude                    []string `json:"head_include"`
 	HeadExclude                    []string `json:"head_exclude"`
 	RequireLabels                  []string `json:"require_labels"`
+	CatchMail                      bool     `json:"catch_mail"`
+	RunWorkers                     bool     `json:"run_workers"`
 	// GateKeptDomains is set only by a change: hosts left alone because they have their own password.
 	GateKeptDomains []string `json:"gate_kept_domains,omitempty"`
 }
@@ -95,11 +97,14 @@ type SetPreviewPolicyRequest struct {
 	HeadInclude           *[]string `json:"head_include,omitempty"`
 	HeadExclude           *[]string `json:"head_exclude,omitempty"`
 	RequireLabels         *[]string `json:"require_labels,omitempty"`
+	CatchMail             *bool     `json:"catch_mail,omitempty"`
+	RunWorkers            *bool     `json:"run_workers,omitempty"`
 }
 
 type approvePreviewRequest struct {
-	Confirm      bool `json:"confirm"`
-	ShareSecrets bool `json:"share_secrets"`
+	Confirm      bool   `json:"confirm"`
+	HeadSHA      string `json:"head_sha"`
+	ShareSecrets bool   `json:"share_secrets"`
 }
 
 type extendPreviewRequest struct {
@@ -131,16 +136,16 @@ func (c *Client) SetPreviewPolicy(ctx context.Context, appName string, req SetPr
 
 // ApprovePreviewEnvironment calls POST /api/v1/apps/{name}/previews/{number}/approve
 // with the confirmation the server requires.
-func (c *Client) ApprovePreviewEnvironment(ctx context.Context, appName string, prNumber int) (ApprovePreviewResult, error) {
-	return c.ApprovePreviewEnvironmentShared(ctx, appName, prNumber, false)
+func (c *Client) ApprovePreviewEnvironment(ctx context.Context, appName string, prNumber int, headSHA string) (ApprovePreviewResult, error) {
+	return c.ApprovePreviewEnvironmentShared(ctx, appName, prNumber, headSHA, false)
 }
 
 // ApprovePreviewEnvironmentShared is ApprovePreviewEnvironment that can also
 // give this one deploy the app's environment variables and secrets.
-func (c *Client) ApprovePreviewEnvironmentShared(ctx context.Context, appName string, prNumber int, shareSecrets bool) (ApprovePreviewResult, error) {
+func (c *Client) ApprovePreviewEnvironmentShared(ctx context.Context, appName string, prNumber int, headSHA string, shareSecrets bool) (ApprovePreviewResult, error) {
 	var out ApprovePreviewResult
 	path := fmt.Sprintf("/api/v1/apps/%s/previews/%d/approve", PathEscape(appName), prNumber)
-	err := c.do(ctx, http.MethodPost, path, approvePreviewRequest{Confirm: true, ShareSecrets: shareSecrets}, &out)
+	err := c.do(ctx, http.MethodPost, path, approvePreviewRequest{Confirm: true, HeadSHA: headSHA, ShareSecrets: shareSecrets}, &out)
 	return out, err
 }
 

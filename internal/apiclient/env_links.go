@@ -25,6 +25,8 @@ type DatabaseLink struct {
 	App    string `json:"app"`
 	EnvVar string `json:"env_var"`
 	Field  string `json:"field"`
+	// Kind is "connection" or "attachment", empty from a server that cannot replace links in place.
+	Kind string `json:"kind,omitempty"`
 }
 
 // ScanAppEnv calls POST /api/v1/apps/{name}/env/scan.
@@ -48,5 +50,14 @@ func (c *Client) ConnectDatabaseApp(ctx context.Context, database, app, envVar, 
 	var out AppConnectionResource
 	body := map[string]string{"app": app, "env_var": envVar, "field": field}
 	err := c.do(ctx, http.MethodPost, "/api/v1/databases/"+PathEscape(database)+"/links", body, &out)
+	return out, err
+}
+
+// ReplaceDatabaseLink moves link from database from to database to. The server
+// answers 409 when the link no longer points at from.
+func (c *Client) ReplaceDatabaseLink(ctx context.Context, from, to string, link DatabaseLink) (AppConnectionResource, error) {
+	var out AppConnectionResource
+	body := map[string]string{"app": link.App, "env_var": link.EnvVar, "field": link.Field, "replaces": from}
+	err := c.do(ctx, http.MethodPost, "/api/v1/databases/"+PathEscape(to)+"/links", body, &out)
 	return out, err
 }

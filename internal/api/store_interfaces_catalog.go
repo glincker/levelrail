@@ -15,6 +15,7 @@ type AppGroupLister interface {
 	DeleteAppIfOrphaned(ctx context.Context, id string) (bool, error)
 	SaveApp(ctx context.Context, a store.App) error
 	GetAppByName(ctx context.Context, name string) (store.App, error)
+	ListApps(ctx context.Context) ([]store.App, error)
 }
 
 // AppComposeStore is the store surface POST /api/v1/apps/{name}/compose
@@ -87,6 +88,9 @@ type DatabaseStore interface {
 	// update reasoning as UpdateDatabaseNode/UpdateDatabaseProject, see
 	// store.DB.UpdateDatabaseSuspended's own doc comment.
 	UpdateDatabaseSuspended(ctx context.Context, name string, suspended bool) error
+	// StartDatabaseUnlessUpgrading is the only way this package starts a database: it returns
+	// store.ErrDatabaseUpgradeActive while an upgrade owns the data volume.
+	StartDatabaseUnlessUpgrading(ctx context.Context, name string) error
 	// UpdateDatabaseProject is AppStore.UpdateServiceProject's
 	// counterpart (projects.go).
 	UpdateDatabaseProject(ctx context.Context, name, projectID string) error

@@ -162,3 +162,10 @@ describe('template tags', () => {
     ])
   })
 })
+
+it('finds a template by its id when the name is written differently', () => {
+  const catalog = [...CATALOG, tpl('it-tools', 'IT Tools', 'Productivity')]
+  expect(
+    filterTemplates(catalog, 'it-tools', ALL_CATEGORIES).map((t) => t.id),
+  ).toEqual(['it-tools'])
+})

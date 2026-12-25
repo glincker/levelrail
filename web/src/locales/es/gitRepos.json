@@ -80,13 +80,17 @@
     "urlFixHint": "Define abajo una URL pública para los webhooks y vuelve a registrar el webhook.",
     "registration": {
       "registered": "Webhook registrado en el proveedor.",
+      "found": "Webhook encontrado, aún sin verificar.",
+      "foundHint": "La próxima entrega del servidor Git lo verificará.",
       "failed": "El webhook no se registró en el proveedor: {{error}}",
       "registering": "Registrando",
       "done": "Webhook registrado.",
       "failedToast": "No se pudo registrar el webhook.",
       "missing": "El webhook aun no se ha registrado en el proveedor.",
       "grant": "Concede este permiso y luego repara:",
-      "repair": "Reparar webhook"
+      "repair": "Reparar webhook",
+      "reregister": "Volver a registrar el webhook",
+      "openSettings": "Abrir ajustes del proveedor"
     },
     "poll": {
       "last": "Última comprobación {{time}}.",
@@ -101,6 +105,86 @@
       "needs_reauthorize": "Hay que volver a conectar la cuenta {{label}} para que funcionen los webhooks y las vistas previas de este origen.",
       "revoked": "La cuenta {{label}} se eliminó en el proveedor. Vuelve a conectarla para usar este origen de nuevo.",
       "reconnect": "Volver a conectar {{provider}}"
+    }
+  },
+  "autoDeploy": {
+    "label": "Desplegar al hacer push",
+    "failed": "No se pudieron cambiar los despliegues automáticos.",
+    "push": "Activado: cada push a {{branch}} despliega.",
+    "release": "Activado: un push de etiqueta o una versión publicada despliega.",
+    "off": "Desactivado: los push no despliegan. Despliegue desde el panel, la CLI o la API."
+  },
+  "repair": {
+    "heading": "Requiere reparación",
+    "title": "Reparar {{repo}}",
+    "subtitle": "Lee el plan y luego aplícalo. No se despliega nada.",
+    "button": "Reparar todo",
+    "reconnect": "Reconectar",
+    "openApp": "Abrir {{app}}",
+    "nowAt": "Ahora está en {{url}}.",
+    "stack": "El stack {{name}} no puede sincronizar desde {{url}} ({{code}}).",
+    "newAddress": "Nueva dirección del repositorio",
+    "branch": "Rama",
+    "guess": "Solo coincide el nombre del repositorio en una cuenta conectada. Comprueba que sea el tuyo.",
+    "showPlan": "Ver plan",
+    "apply_one": "Reparar {{count}} app",
+    "apply_other": "Reparar {{count}} apps",
+    "cancel": "Cancelar",
+    "done": "Cerrar",
+    "old": "Ahora",
+    "new": "Nuevo",
+    "confirmUnproven": "Mover esta app aunque no se encontró su último commit desplegado",
+    "deploy": "Desplegar",
+    "deployStarted": "Despliegue iniciado",
+    "webhookFailed": "No se pudo registrar el webhook. Abre la app para registrarlo.",
+    "hidden_one": "{{count}} app que no puedes ver también usa este repositorio.",
+    "hidden_other": "{{count}} apps que no puedes ver también usan este repositorio.",
+    "cause": {
+      "repo_not_found_one": "{{count}} app no puede leer {{repo}}: ya no existe o el acceso no lo ve.",
+      "repo_not_found_other": "{{count}} apps no pueden leer {{repo}}: ya no existe o el acceso no lo ve.",
+      "branch_missing_one": "{{count}} app sigue la rama {{branch}} de {{repo}}, que ya no existe.",
+      "branch_missing_other": "{{count}} apps siguen la rama {{branch}} de {{repo}}, que ya no existe.",
+      "login_refused_one": "{{repo}} rechaza el acceso de {{count}} app.",
+      "login_refused_other": "{{repo}} rechaza el acceso de {{count}} apps.",
+      "unreachable_one": "{{count}} app no llega al servidor de {{repo}}.",
+      "unreachable_other": "{{count}} apps no llegan al servidor de {{repo}}.",
+      "webhook_missing_one": "{{count}} app de {{repo}} no tiene webhook de push.",
+      "webhook_missing_other": "{{count}} apps de {{repo}} no tienen webhook de push.",
+      "repo_moved_one": "{{count}} app aún usa la dirección antigua {{repo}}.",
+      "repo_moved_other": "{{count}} apps aún usan la dirección antigua {{repo}}."
+    },
+    "commit": {
+      "found": "El último commit desplegado existe allí.",
+      "missing": "El último commit desplegado no está. Puede ser otro repositorio.",
+      "unknown": "No se pudo comprobar el último commit desplegado.",
+      "never_deployed": "Nunca se desplegó desde git, no hay nada que comparar."
+    },
+    "blocked": {
+      "not_allowed": "No puedes cambiar esta app o una app que despliega con ella.",
+      "locked": "La app está bloqueada.",
+      "bind_mounts_need_root": "Esta app usa montajes bind, así que debe moverla un administrador.",
+      "ssh_needs_same_host": "Una dirección SSH solo puede cambiar dentro del mismo servidor.",
+      "connection_other_host": "Esa conexión git es de otro servidor.",
+      "needs_connection": "Conecta primero una cuenta en el nuevo servidor.",
+      "repo_not_readable": "No se puede leer el nuevo repositorio. Puede que no exista o que el acceso no lo vea.",
+      "login_refused": "El servidor git rechazó el acceso.",
+      "branch_missing": "La rama no existe allí. Rama por defecto: {{branch}}",
+      "nothing_changes": "No cambiaría nada.",
+      "connection_unusable": "La cuenta conectada no se puede usar ahora. Vuelve a conectarla primero.",
+      "app_access_off": "Esta app no puede usar las cuentas conectadas de la instancia. Guarda primero un token de despliegue para ella.",
+      "changed": "La app cambió desde que se hizo este plan. Vuelve a ver el plan."
+    },
+    "status": {
+      "repointed": "Reparada",
+      "skipped": "Omitida",
+      "failed": "Fallida"
+    },
+    "credential": {
+      "deploy_token": "Lo lee con el token guardado de la app.",
+      "git_connection": "Lo lee con la cuenta conectada.",
+      "github_app": "Lo lee con la GitHub App.",
+      "ssh_key": "Lo lee con la clave SSH de la app.",
+      "none": "Lo lee sin iniciar sesión."
     }
   }
 }

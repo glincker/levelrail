@@ -1,11 +1,104 @@
 ---
 title: "What's new in Levelrail"
 sidebarTitle: "What's new"
-description: "The most useful features from Levelrail 1.6.0 to 1.6.2, each with a short guide: pipelines, recovery, alerts, deploy safety and AI agent sign-in."
+description: "The most useful features from Levelrail 1.6.0 to 2.0.0, each with a short guide: guided setup, app moves, safer rollbacks, certificates, backups and pipelines."
 "og:url": "https://docs.levelrail.com/whats-new"
 ---
 
-The features from 1.6.2, 1.6.1 and 1.6.0 that are worth trying, grouped by what you want to do. Every line links to the how-to. The full list is in the [changelog](/changelog).
+The features from 1.6.0 to 2.0.0 that are worth trying, grouped by what you want to do. Every line links to the how-to. The full list is in the [changelog](/changelog).
+
+## New in 2.0.0
+
+<CardGroup cols={2}>
+  <Card title="Guided first run" href="/first-15-minutes">
+    Full screen setup checks your server, with optional sign-in, email and backup steps.
+  </Card>
+  <Card title="Canvas mode (beta)" href="/canvas-mode">
+    A project wall, a live project map and an editor where you plan before you save. Off until you turn it on.
+  </Card>
+  <Card title="Move apps between servers" href="/node-placement-and-moves">
+    Move apps, databases and whole projects with a preview, progress and rollback.
+  </Card>
+  <Card title="Safer rollbacks" href="/deploying-apps-deploy-and-roll-back">
+    Roll back with a preview, or in one click after a failed deploy.
+  </Card>
+  <Card title="Fix a domain" href="/domain-diagnosis">
+    See the next step for each domain, retry a certificate and renew it in place.
+  </Card>
+  <Card title="Cloudflare Tunnel setup" href="/cloudflare-tunnel">
+    A setup guide, a one click hub tunnel and route health.
+  </Card>
+  <Card title="Add servers" href="/multi-cloud-provisioning">
+    A guided wizard, plus Linode servers from the dashboard, API and CLI.
+  </Card>
+  <Card title="Run on a NAS" href="/synology">
+    Run the full server on a NAS, with a homelab view and a Synology guide.
+  </Card>
+  <Card title="Adopt running stacks" href="/adopt-docker-host">
+    See stacks run by other tools as external apps, without copying or restarting them.
+  </Card>
+  <Card title="Preview settings" href="/preview-environments">
+    Idle previews expire with notice. Trigger, cap and size are live settings.
+  </Card>
+</CardGroup>
+
+### Before you upgrade to 2.0.0
+
+- Previews and branch deploys are now password protected by default.
+- If you installed with Docker Compose, replace your `docker-compose.yml`. The new file uses host networking.
+
+Follow the [2.0 upgrade guide](/upgrade-to-2-0).
+
+## New in 1.8.0
+
+<CardGroup cols={2}>
+  <Card title="Your own certificates" href="/domain-certificates">
+    Upload certificates, with versions, rollback and expiry alerts, in one certificate hub.
+  </Card>
+  <Card title="Pipeline designer" href="/pipelines">
+    Edit a pipeline visually and keep your YAML and its comments.
+  </Card>
+  <Card title="Files in a running container" href="/app-files">
+    Edit, upload and delete files from the dashboard, CLI and API.
+  </Card>
+  <Card title="Import a compose file" href="/migrate-from-docker-compose">
+    A dry run explains what cannot be mapped, and database services become managed databases.
+  </Card>
+</CardGroup>
+
+## New in 1.7
+
+<CardGroup cols={2}>
+  <Card title="Incremental backups" href="/backups">
+    Encrypted incremental volume backups, with a NAS share as a destination.
+  </Card>
+  <Card title="Sign-in in front of an app" href="/domain-edge-controls#built-in-sign-in-sso-for-apps">
+    Put a sign-in in front of any app.
+  </Card>
+  <Card title="Find the bad release" href="/find-bad-release">
+    A guided bisect finds the release that broke an app.
+  </Card>
+  <Card title="Time travel" href="/time-travel">
+    Compare an app with an earlier point and revert with a guard.
+  </Card>
+  <Card title="Cloudflare and other hubs" href="/hubs">
+    Manage provider accounts, DNS and certificates from the dashboard.
+  </Card>
+  <Card title="Usage modes" href="/usage-modes">
+    Choose how you use Levelrail and the sidebar and templates follow.
+  </Card>
+</CardGroup>
+
+## New in 1.6.3
+
+<CardGroup cols={2}>
+  <Card title="Request inspector" href="/request-inspector">
+    Inspect the requests an app receives.
+  </Card>
+  <Card title="Readable browser errors" href="/error-tracking">
+    Source maps turn browser stack traces into readable ones.
+  </Card>
+</CardGroup>
 
 ## New in 1.6.2
 

@@ -21,7 +21,13 @@
     "removed": "已删除镜像 {{name}}。",
     "actionsFor": "{{name}} 的操作",
     "emptyTitle": "没有镜像",
-    "emptyDescription": "此节点上还没有镜像。"
+    "emptyDescription": "此节点上还没有镜像。",
+    "retry": "重试",
+    "filter": "按标签筛选",
+    "noMatch": "没有匹配该标签的镜像。",
+    "copy": "复制镜像引用",
+    "copied": "已复制镜像引用。",
+    "copyFailed": "无法复制到剪贴板。"
   },
   "events": {
     "title": "Docker 事件",

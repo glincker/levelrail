@@ -79,6 +79,9 @@ func newSyslogSink(target, programTag string) (*SyslogSink, error) {
 	return &SyslogSink{writer: w}, nil
 }
 
+// Close releases the connection.
+func (s *SyslogSink) Close() error { return s.writer.Close() }
+
 // Send implements DrainSink. log/syslog's Writer takes no context, so
 // this only checks ctx before each line rather than mid-write, enough to
 // stop promptly on shutdown without needing a custom transport.

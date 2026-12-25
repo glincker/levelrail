@@ -65,9 +65,12 @@ function Card({
 export function DetectionSummary({
   detection: d,
   hideWarnings = [],
+  hideFields = [],
 }: {
   detection: Detection
   hideWarnings?: string[]
+  /** Fields the page already shows as editable inputs. */
+  hideFields?: string[]
 }) {
   const { t } = useTranslation('newApp')
   const all = d.reasons.map((r) => r.detail)
@@ -144,7 +147,7 @@ export function DetectionSummary({
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
         {cards
-          .filter((c) => c.value !== '')
+          .filter((c) => c.value !== '' && !hideFields.includes(c.id))
           .map((c) => (
             <Card key={c.id} label={c.label} value={c.value} lines={c.lines} />
           ))}

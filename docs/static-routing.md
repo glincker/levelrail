@@ -188,6 +188,22 @@ levelrail-cli static-sites routes lint my-site --redirects ./public/_redirects -
 
 `lint` exits non-zero when the text has problems, so it fits a CI step.
 
+## Redirect broken links
+
+After you move pages, list the most requested addresses that answer 404 and redirect the clear matches in one save:
+
+```bash
+levelrail-cli pages broken-links my-site --dir ./dist
+levelrail-cli pages broken-links my-site --dir ./dist --fix
+```
+
+- `--window` is `24h`, `7d` (default) or `30d`. The list is a top list, not every broken address.
+- A target is suggested only when the live site serves it and it matches apart from `.html`, or has the same file name in another folder. Redirect rules ignore case and trailing slashes, so for those publish the page at the old address. With two equal matches nothing is added. The front page is never a target.
+- `--dir` is your local build folder. Without it, targets come from the most visited pages.
+- Redirects use status 302. `--permanent` uses 301, which browsers keep for a long time.
+- Scanner requests and addresses that a rule already covers are skipped. Existing rules and headers are kept, and the run stops if they changed since the plan.
+- `--dry-run` shows the plan, `--yes` skips the question. If the save gets no clear answer, check `pages routes list` before you run it again.
+
 ## Default caching and compression
 
 Static sites get these defaults when your rules set nothing for the path.

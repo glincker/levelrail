@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"log/slog"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/secretmask"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
@@ -29,6 +31,9 @@ type logEntryResource struct {
 	Level string `json:"level,omitempty"`
 	// Container is the id of the container that wrote the line.
 	Container string `json:"container,omitempty"`
+	// Process is web or a worker's name, set for apps with workers while the
+	// container still exists.
+	Process string `json:"process,omitempty"`
 	// Count, First and Last are set only on a collapsed run of identical
 	// lines (collapse=1); Timestamp then equals First.
 	Count int       `json:"count,omitempty"`
@@ -38,8 +43,9 @@ type logEntryResource struct {
 
 // logContainer is one container seen in a log query, with its line count.
 type logContainer struct {
-	ID    string `json:"id"`
-	Count int    `json:"count"`
+	ID      string `json:"id"`
+	Count   int    `json:"count"`
+	Process string `json:"process,omitempty"`
 }
 
 // logsResponse is the log query result. Total counts the entries that
@@ -186,7 +192,43 @@ func (rt *Router) queryResourceLogs(w http.ResponseWriter, r *http.Request, look
 			out[i] = toLogEntryResource(e)
 		}
 	}
+	if noun == "app" && len(entries) > 0 {
+		procs := rt.logProcesses(r.Context(), name)
+		for i := range out {
+			out[i].Process = procs[out[i].Container]
+		}
+		for i := range containers {
+			containers[i].Process = procs[containers[i].ID]
+		}
+	}
 	writeJSON(w, http.StatusOK, logsResponse{Entries: out, Total: total, Containers: containers})
+}
+
+// logProcesses maps the app's live container ids to their process, nil when the
+// app has no workers. Best effort: an unreachable node only loses the names.
+func (rt *Router) logProcesses(ctx context.Context, name string) map[string]string {
+	ps, ok := rt.apps.(processAPIStore)
+	if !ok {
+		return nil
+	}
+	procs, err := ps.GetServiceProcesses(ctx, name)
+	if err != nil || len(spec.WorkerNames(procs)) == 0 {
+		return nil
+	}
+	svc, err := rt.apps.GetDesiredService(ctx, name)
+	if err != nil {
+		return nil
+	}
+	states, err := rt.listProcessContainers(ctx, svc)
+	if err != nil {
+		rt.logger.Warn("api: query logs: process names unavailable", slog.String("name", name), slog.String("error", err.Error()))
+		return nil
+	}
+	out := make(map[string]string, len(states))
+	for _, s := range states {
+		out[s.ID] = s.process
+	}
+	return out
 }
 
 func toLogEntryResource(e telemetry.LogEntry) logEntryResource {

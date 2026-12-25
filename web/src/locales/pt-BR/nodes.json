@@ -1,21 +1,29 @@
 {
+  "waitingDeploy": {
+    "title": "Um deploy espera o node {{node}}",
+    "body": "Ele roda sozinho quando o node voltar, depois de repetir todas as verificações, e expira {{until}}. Um deploy mais novo o substitui.",
+    "cancel": "Cancelar deploy"
+  },
   "neverConnected": {
     "badge": "Nunca conectou",
     "title": "Este node se registrou, mas o agent nunca conectou",
-    "description": "O token de adesão já foi usado, então o agent não consegue tentar de novo sozinho. Verifique os logs do agent no host (por exemplo, o diretório de identidade pode não ser gravável), depois limpe este node e registre-o novamente com um novo token de adesão. Um node que nunca conecta também é removido automaticamente depois de um tempo.",
+    "description": "O token de entrada já foi usado, então o agente não consegue tentar de novo sozinho. Verifique os logs do agente no host (por exemplo, o diretório de identidade pode não permitir escrita) e depois obtenha um novo comando de entrada para este nó, ou remova-o. Um nó que nunca se conecta também é removido automaticamente após um tempo.",
     "cleanUp": "Limpar node",
     "cleaningUp": "Limpando",
     "cleanedUp": "{{name}} removido, o nome está livre novamente",
     "token": "Token de entrada",
     "tokenState": "Usado",
-    "tokenFix": "O agent não pode tentar de novo com ele. Limpe o node e registre-o de novo com um novo token.",
+    "tokenFix": "O agente não consegue tentar novamente com ele. Obtenha um novo comando de entrada para este nó.",
     "agent": "Conexão do agent",
     "agentState": "Nunca conectou",
     "agentFix": "Um node que nunca conecta também é removido automaticamente depois de um tempo.",
     "host": "Diretório de identidade no host",
     "hostState": "Não verificado",
     "hostFix": "O servidor não consegue ver o host. Leia os logs do agent, por exemplo, de um diretório sem permissão de escrita.",
-    "logs": "Logs do agent, executar no node"
+    "logs": "Logs do agent, executar no node",
+    "newCommand": "Novo comando de entrada",
+    "waiting": "Aguardando o agente. Execute o novo comando no nó; a página é atualizada quando ele se conectar.",
+    "connected": "{{name}} está conectado"
   },
   "join": {
     "trigger": "Adicionar node",
@@ -278,7 +286,7 @@
   },
   "allocation": {
     "title": "Capacidade",
-    "description": "O que os apps e bancos de dados deste node solicitam, em relação ao que o node pode alocar.",
+    "description": "O que os apps, os bancos de dados e o espaço reservado deste node solicitam, em relação ao que o node pode alocar.",
     "dimension": {
       "cpu": "CPU",
       "memory": "Memória",
@@ -404,9 +412,11 @@
   "uncordon": {
     "trigger": "Remover isolamento",
     "title": "Remover o isolamento de \"{{name}}\"?",
-    "description": "Este node volta a aceitar novos posicionamentos de apps e bancos de dados. Nada é movido de volta para ele automaticamente.",
+    "description": "Este node volta a aceitar novos posicionamentos de apps e bancos de dados. Os apps que uma drenagem moveu não voltam sozinhos.",
     "confirm": "Remover isolamento do node",
-    "done": "Isolamento do node \"{{name}}\" removido."
+    "done": "Isolamento do node \"{{name}}\" removido.",
+    "undoDrain": "Desfazer drenagem",
+    "deleting": "O servidor deste node está sendo excluído, então ele não pode voltar ao serviço."
   },
   "delete": {
     "trigger": "Excluir",
@@ -414,7 +424,11 @@
     "description": "Isso remove o node apenas do registro. Não drena o node nem para o agent dele. Se o agent ainda estiver rodando, ele continua conectado e suas cargas de trabalho continuam rodando.",
     "confirm": "Excluir node",
     "deleting": "Excluindo...",
-    "deleted": "Node \"{{name}}\" excluído."
+    "deleted": "Node \"{{name}}\" excluído.",
+    "blockedTitle": "\"{{name}}\" ainda executa cargas",
+    "blockedDescription": "Drene o servidor primeiro. Estes apps e bancos de dados estão nele.",
+    "blockedList": "Cargas neste servidor",
+    "drainFirst": "Drenar primeiro"
   },
   "sshVerify": {
     "verifyButton": "Verificar servidor",
@@ -816,7 +830,7 @@
   "offlineApp": {
     "title": "O node {{node}} está offline, sem sinal há {{since}}",
     "titleUnknown": "O node {{node}} está offline",
-    "body": "Os containers continuam rodando nele, mas o ingress da mesh está fora do ar e este app não pode ser alterado até o node voltar.",
+    "body": "Os containers continuam rodando nele, mas o ingress da mesh está fora do ar. Um novo deploy espera o node voltar; outras alterações são recusadas.",
     "view": "Ver node"
   },
   "taints": {
@@ -933,19 +947,6 @@
     "description_one": "Deixe um campo em branco para seguir o padrão da plataforma. Os alertas de CPU e memória disparam após {{count}} avaliação acima do limite.",
     "description_many": "Deixe um campo em branco para seguir o padrão da plataforma. Os alertas de CPU e memória disparam após {{count}} avaliações seguidas acima do limite.",
     "description_other": "Deixe um campo em branco para seguir o padrão da plataforma. Os alertas de CPU e memória disparam após {{count}} avaliações seguidas acima do limite."
-  },
-  "provisionDestroy": {
-    "trigger": "Destruir servidor",
-    "title": "Destruir o servidor \"{{name}}\"?",
-    "description": "Isso exclui permanentemente o servidor na nuvem em {{provider}} e remove o nó. O provedor para de cobrar quando o servidor some. Não dá para desfazer.",
-    "confirm": "Destruir servidor",
-    "destroying": "Destruindo...",
-    "destroyed": "Servidor \"{{name}}\" destruído.",
-    "workloadsTitle": "Este nó ainda executa cargas",
-    "workloadsBody": "Esvazie-o antes ou destrua mesmo assim. Apps e bancos de dados nele serão perdidos.",
-    "force": "Destruir mesmo assim, aceito perder as cargas deste nó",
-    "statusDestroying": "Destruindo",
-    "statusDestroyed": "Destruído"
   },
   "provisionGuard": {
     "title": "Limite de servidores atingido",
@@ -1287,6 +1288,7 @@
     "stealLine": "Steal {{steal}}",
     "alertsTitle": "Alertas de CPU",
     "alertsHint": "Os alertas integrados cobrem todos os servidores e apps. Desligue um para desativá-lo.",
+    "alertsRootOnly": "Somente uma conta root pode alterar estes alertas.",
     "alertsError": "Não foi possível carregar os alertas integrados.",
     "alertsNone": "Este servidor não tem alertas de CPU integrados.",
     "allAlerts": "Todos os alertas",
@@ -1509,5 +1511,41 @@
     "amount": "{{used}} de {{total}}",
     "memory": "Memória",
     "disk": "Disco"
+  },
+  "filter": {
+    "search": "Filtrar por nome, endereço ou região",
+    "state": "Filtrar por estado",
+    "states": {
+      "online": "Online",
+      "offline": "Offline",
+      "pending": "Pendente",
+      "cordoned": "Isolado",
+      "outdated": "Agente desatualizado"
+    },
+    "noMatch": "Nenhum servidor carregado corresponde a este filtro."
+  },
+  "lifecycle": {
+    "state": {
+      "creating": "Criando",
+      "enrolling": "Registrando",
+      "ready": "Pronto",
+      "offline": "Offline",
+      "cordoned": "Isolado (cordoned)",
+      "draining": "Drenando",
+      "drained": "Drenado",
+      "deleting": "Excluindo",
+      "delete_failed": "Falha ao excluir",
+      "failed": "Falhou",
+      "deleted": "Excluído"
+    },
+    "since": "Desde {{when}}",
+    "providerAnswer": "Última resposta: {{answer}}",
+    "failedReason": "Motivo: {{reason}}",
+    "tryAgain": "Tentar novamente",
+    "deletingTitle": "O servidor na nuvem está sendo excluído",
+    "failedTitle": "Não foi possível excluir o servidor na nuvem e ele pode continuar sendo cobrado",
+    "cardTitle": "Servidores na nuvem em andamento ({{count}})",
+    "cardDescription": "Servidores que estão sendo criados ou excluídos. Um servidor excluído fica aqui até o provedor confirmar que ele não existe mais.",
+    "loadError": "Não foi possível carregar os servidores na nuvem: {{message}}"
   }
 }

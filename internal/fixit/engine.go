@@ -253,6 +253,11 @@ func (e *Engine) apply(ctx context.Context, id, actor string, params map[string]
 	if v.Kind == KindAuto {
 		runErr = f.Run(ctx, Input{Actor: actor, Params: params})
 	}
+	// Not recorded: a recorded failure would demote a fix that works once DNS or a certificate is there.
+	if errors.Is(runErr, ErrNotReady) {
+		res.Outcome, res.Detail = OutcomeStillFailing, runErr.Error()
+		return res, nil
+	}
 	after, derr := f.Detect(ctx)
 	outcome, detail := OutcomeFixed, "check passes"
 	switch {

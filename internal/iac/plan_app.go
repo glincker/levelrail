@@ -27,20 +27,28 @@ func copyFields(in map[string]any) map[string]any {
 }
 
 // desiredDomains folds Domain documents that target the app into its own
-// domain list, so the two declaration styles never fight over ownership.
-func (p *planner) desiredDomains(r *Resource) []string {
-	hosts := stringList(r.Fields["domains"])
+// domain list, so the two declaration styles never fight over ownership. A new
+// host with declared protections is held: its Domain item attaches it.
+func (p *planner) desiredDomains(r *Resource) (hosts []string, held bool) {
+	hosts = slices.Clone(stringList(r.Fields["domains"]))
 	if p.domainsByApp == nil {
-		p.domainsByApp = map[string][]string{}
+		p.domainsByApp = map[string][]*Resource{}
 		for _, o := range p.res {
 			if o.Kind == KindDomain {
 				app := stringField(o.Fields, "app")
-				p.domainsByApp[app] = append(p.domainsByApp[app], o.Name)
+				p.domainsByApp[app] = append(p.domainsByApp[app], o)
 			}
 		}
 	}
-	hosts = append(hosts, p.domainsByApp[r.Name]...)
-	return sortedUnique(hosts)
+	for _, d := range p.domainsByApp[r.Name] {
+		if p.st.hostAttached(r.Name, d.Name) || !declaresProtection(d) {
+			hosts = append(hosts, d.Name)
+			continue
+		}
+		held = true
+		hosts = slices.DeleteFunc(hosts, func(h string) bool { return strings.EqualFold(h, d.Name) })
+	}
+	return sortedUnique(hosts), held
 }
 
 func (p *planner) secretValue(app, name string) (string, bool) {
@@ -64,8 +72,11 @@ func (p *planner) planApp(r *Resource) {
 		return
 	}
 	f := copyFields(r.Fields)
-	if d := p.desiredDomains(r); len(d) > 0 {
-		f["domains"] = anyList(d)
+	hosts, held := p.desiredDomains(r)
+	if len(hosts) > 0 {
+		f["domains"] = anyList(hosts)
+	} else if held {
+		delete(f, "domains")
 	}
 	if !p.checkAppDNS(r, f) {
 		return
@@ -105,8 +116,18 @@ func (p *planner) planApp(r *Resource) {
 	managed := p.st.managed[r.Name]
 	prune := p.opts.Prune && managed
 	var liveRef *liveApp
+	liveMap := map[string]any{}
 	if exists {
 		liveRef = live
+		liveMap = toMap(appFromWire(live.wire, idNames{p.st}))
+	}
+	src, ok := p.planSource(r, f, liveRef)
+	if !ok {
+		return
+	}
+	snapshot, snapshotMark, ok := p.planSnapshot(r, f, liveMap, liveRef)
+	if !ok {
+		return
 	}
 	jobChanges, jobKept, jobOps := p.planJobs(r, jobs, liveRef, prune)
 	if len(jobOps) > 0 && p.jobTierGate(r) {
@@ -122,15 +143,35 @@ func (p *planner) planApp(r *Resource) {
 		it := p.add(r, ActionCreate, fields, nil, nil)
 		it.DependsOn = deps
 		it.exec = func(ctx context.Context, x *executor) error {
-			if err := x.createApp(ctx, r, f, setSecrets); err != nil {
+			create := ctx
+			if held {
+				create = context.WithValue(ctx, noAutoDomainKey{}, true)
+			}
+			if err := x.createApp(create, r, f, setSecrets); err != nil {
 				return err
 			}
-			return x.syncJobs(ctx, r.Name, jobOps)
+			if err := x.syncSnapshot(ctx, r.Name, snapshot, snapshotMark); err != nil {
+				return err
+			}
+			if err := x.syncSource(ctx, r.Name, src); err != nil {
+				return src.unbuilt(r.Name, x.opts.NoDeploy, err)
+			}
+			if err := x.syncJobs(ctx, r.Name, jobOps); err != nil {
+				return src.unbuilt(r.Name, x.opts.NoDeploy, err)
+			}
+			return x.startBuild(ctx, r.Name, src)
 		}
 		p.checkAppPolicy(it, f, nil)
 		return
 	}
-	liveMap := toMap(appFromWire(live.wire, idNames{p.st}))
+	if src != nil {
+		delete(liveMap, "image")
+		delete(liveMap, "registryCredential")
+		for k, v := range src.live {
+			liveMap[k] = v
+		}
+	}
+	keptVault := keepLiveVaultRefs(liveMap, f)
 	for _, k := range []string{"project", "environment", "volumes", "publishedPorts", "restart"} {
 		if _, want := f[k]; !want {
 			delete(liveMap, k)
@@ -169,7 +210,11 @@ func (p *planner) planApp(r *Resource) {
 	changes, kept := diffFields(f, liveMap, additiveApp, prune)
 	changes = append(changes, jobChanges...)
 	kept = append(kept, jobKept...)
-	if u := unsupportedApp(live.wire); len(u) > 0 {
+	u := unsupportedApp(live.wire)
+	if keptVault {
+		u = append(u, "vault env")
+	}
+	if len(u) > 0 {
 		r.Warnings = append(r.Warnings, "live settings apply does not manage are kept: "+strings.Join(u, ", "))
 	}
 	for _, n := range setSecrets {
@@ -185,21 +230,43 @@ func (p *planner) planApp(r *Resource) {
 		return
 	}
 	weak := egressWidening(egressFromWire(live.wire.Egress), want.Egress)
-	if weak != "" && !p.st.egressWeaken {
+	if weak != "" && !p.st.allowWeaken {
 		p.fail(r, "app %s: the egress change weakens the policy (%s); apply with allow_weaken from a human root session, or change it from the dashboard or the CLI", r.Name, weak)
 		return
 	}
 	sort.SliceStable(changes, func(i, j int) bool { return changes[i].Path < changes[j].Path })
 	it := p.add(r, ActionUpdate, changes, kept, nil)
+	var marks []string
 	if weak != "" {
-		it.Reason = EgressWeakenReason + ": " + weak
+		marks = append(marks, EgressWeakenReason+": "+weak)
 	}
+	var loosened []string
+	if src != nil {
+		loosened = src.weakens()
+	}
+	if snapshotMark != "" {
+		loosened = append(loosened, snapshotMark)
+	}
+	if len(loosened) > 0 {
+		marks = append(marks, DeployWeakenReason+": "+strings.Join(loosened, "; "))
+	}
+	it.Reason = strings.Join(marks, "; ")
 	it.DependsOn = deps
 	it.exec = func(ctx context.Context, x *executor) error {
-		if err := x.updateApp(ctx, r, f, live, prune, setSecrets); err != nil {
+		// The policy and repository are saved first, so no deploy runs ahead of them.
+		if err := x.syncSnapshot(ctx, r.Name, snapshot, snapshotMark); err != nil {
 			return err
 		}
-		return x.syncJobs(ctx, r.Name, jobOps)
+		if err := x.syncSource(ctx, r.Name, src); err != nil {
+			return src.unbuilt(r.Name, x.opts.NoDeploy, err)
+		}
+		if err := x.updateApp(src.withoutRestart(ctx), r, f, live, prune, setSecrets); err != nil {
+			return src.unbuilt(r.Name, x.opts.NoDeploy, err)
+		}
+		if err := x.syncJobs(ctx, r.Name, jobOps); err != nil {
+			return src.unbuilt(r.Name, x.opts.NoDeploy, err)
+		}
+		return x.startBuild(ctx, r.Name, src)
 	}
 	p.checkAppPolicy(it, f, live)
 }

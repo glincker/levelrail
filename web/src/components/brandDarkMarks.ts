@@ -10,4 +10,14 @@ export const DARK_MARK_CLASS: Partial<Record<BrandIconName, string>> = {
   rust: 'dark:invert',
 }
 
+// Marks the library draws in white: they vanish on a white tile and in the light theme.
+export const WHITE_MARKS: ReadonlySet<BrandIconName> = new Set<BrandIconName>([
+  'cursor',
+  'dokploy',
+  'ngrok',
+  'planetscale',
+  'resend',
+  'windsurf',
+])
+
 // ref: 0c31e6efd474

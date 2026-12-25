@@ -42,6 +42,10 @@ export function LogFilterBar({
   const [op, setOp] = useState<FieldOp>('=')
   const [value, setValue] = useState('')
   const draft = parseFieldFilter(`${key}${op}${value}`)
+  // Links may carry a short id, which the API matches by prefix.
+  const selected = container
+    ? (containers.find((c) => c.id.startsWith(container))?.id ?? container)
+    : ''
 
   const add = () => {
     if (draft) {
@@ -58,12 +62,15 @@ export function LogFilterBar({
           {t('logs.container')}
           <NativeSelect
             className="h-8 text-xs"
-            value={container ?? ''}
+            value={selected}
             onChange={(e) => {
               onContainer(e.target.value || undefined)
             }}
           >
             <option value="">{t('logs.allContainers')}</option>
+            {selected && !containers.some((c) => c.id === selected) ? (
+              <option value={selected}>{selected.slice(0, 12)}</option>
+            ) : null}
             {containers.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.id.slice(0, 12)} ({c.count})

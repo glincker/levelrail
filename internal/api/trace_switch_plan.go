@@ -195,7 +195,7 @@ func (rt *Router) userEnvKeys(ctx context.Context, svc store.DesiredService) (ma
 	for k := range svc.VaultEnv {
 		keys[k] = true
 	}
-	for _, e := range rt.boundEnvEntries(ctx, &svc, false) {
+	for _, e := range rt.boundEnvEntries(ctx, &svc, boundReveal{}) {
 		keys[e.Key] = true
 	}
 	var env store.Environment

@@ -6,6 +6,7 @@
     "reset": "Restaurar padrões",
     "resetToast": "Alertas padrão restaurados",
     "resetError": "Não foi possível restaurar os alertas padrão.",
+    "rootOnly": "Somente uma conta root pode alterar estes alertas.",
     "emptyTitle": "Nenhum alerta padrão",
     "emptyBody": "Os alertas padrão são criados na primeira inicialização. Os que você excluiu continuam excluídos.",
     "toggleLabel": "Ativar {{name}}",
@@ -115,7 +116,10 @@
       "approvalDetail": "{{action}} {{image}}, solicitado por {{who}}",
       "deployTitle": "O deploy de {{app}} falhou",
       "upgradeSucceeded": "A atualização para {{version}} foi concluída",
-      "upgradeDetail": "Atualizado de {{from}} para {{to}}"
+      "upgradeDetail": "Atualizado de {{from}} para {{to}}",
+      "previewApprovalTitle": "A prévia de {{app}} PR #{{number}} aguarda aprovação",
+      "previewFailedTitle": "A prévia de {{app}} PR #{{number}} falhou",
+      "previewDetail": "Branch {{branch}}"
     },
     "count_one": "{{count}} item, {{unread}} não lidos",
     "count_many": "{{count}} itens, {{unread}} não lidos",

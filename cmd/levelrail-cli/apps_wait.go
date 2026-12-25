@@ -335,6 +335,9 @@ func runAppsWait(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if outcome.state == "succeeded" {
 		return exitOK
 	}
+	if !jsonOut {
+		_, _ = io.WriteString(stderr, failedRolloutNext(prog, name))
+	}
 	return exitDeployFailed
 }
 

@@ -1,0 +1,33 @@
+{
+  "open": "Gehostete Datenbank importieren",
+  "title": "Aus einem gehosteten Postgres importieren",
+  "subtitle": "Kopiert deine Daten nach {{name}}.",
+  "url": {
+    "label": "Verbindungs-URL der Quelle",
+    "hint": "postgres://user:password@host:port/database. Wird einmal gesendet und nie gespeichert."
+  },
+  "frozen": "Ich habe Schreibzugriffe auf die Quelle gestoppt",
+  "allowLarge": "Trotz Überschreitung der Größengrenze importieren",
+  "createRoles": "Fehlende Rollen in dieser Datenbank anlegen",
+  "check": "Quelle prüfen",
+  "checking": "Wird geprüft...",
+  "run": "Import starten",
+  "starting": "Wird gestartet...",
+  "cancel": "Abbrechen",
+  "close": "Schließen",
+  "failed": "Die Anfrage ist fehlgeschlagen.",
+  "findings": "Ergebnisse der Vorabprüfung",
+  "ready": "Bereit zum Import von {{source}}",
+  "blocked": "Behebe die blockierenden Punkte für {{source}}",
+  "replaces": "Der Import ersetzt den Inhalt von {{name}}.",
+  "severity": {
+    "ok": "OK",
+    "warn": "Warnung",
+    "block": "Blockiert"
+  },
+  "status": {
+    "copying": "Daten werden kopiert. Du kannst dieses Fenster schließen.",
+    "verified": "Letzter Import verifiziert. Geprüfte Tabellen: {{tables}}",
+    "failed": "Letzter Import fehlgeschlagen: {{reason}}"
+  }
+}

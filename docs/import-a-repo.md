@@ -21,7 +21,20 @@ Deploy creates the databases, the app and its connections, links the repository 
 
 ### Preview endpoint
 
-`POST /api/v1/git-sources/preview` takes `repo_url`, optional `ref`, `account_id` and `token`, needs the same write ability as analyze, and returns the card data plus the analysis. `kind` is one of `public`, `private_needs_account`, `not_found`, `rate_limited`, `unsupported_host` or `invalid_url`. Only github.com, gitlab.com, bitbucket.org, codeberg.org and the hosts of your connected providers are contacted, through the same SSRF-guarded client as the rest of the git layer, so URLs such as `http://169.254.169.254` or `http://localhost` are answered `unsupported_host` without any request. Tokens are never returned or logged. Tune it with `APP_REPO_PREVIEW_TIMEOUT`, `APP_REPO_PREVIEW_CACHE_TTL`, `APP_REPO_PREVIEW_CACHE_MAX`, `APP_REPO_PREVIEW_MAX_BRANCHES` and `APP_REPO_PREVIEW_README_CHARS`. Bitbucket Cloud has no rich preview yet; it falls back to the classic analysis step.
+`POST /api/v1/git-sources/preview` takes `repo_url`, optional `ref`, `account_id` and `token`, needs the same write ability as analyze, and returns the card data plus the analysis. `kind` is one of `public`, `private_needs_account`, `not_found`, `rate_limited`, `unsupported_host` or `invalid_url`. Only github.com, gitlab.com, bitbucket.org, codeberg.org and the hosts of your connected providers are contacted, through the same SSRF-guarded client as the rest of the git layer, so URLs such as `http://169.254.169.254` or `http://localhost` are answered `unsupported_host` without any request. Tokens are never returned or logged. Tune it with `APP_REPO_PREVIEW_TIMEOUT`, `APP_REPO_PREVIEW_CACHE_TTL`, `APP_REPO_PREVIEW_CACHE_MAX`, `APP_REPO_PREVIEW_MAX_BRANCHES` and `APP_REPO_PREVIEW_README_CHARS`. dev.azure.com and visualstudio.com are contacted too.
+
+### Bitbucket Cloud and Azure DevOps
+
+Paste the repository address and you get the same preview and plan as for GitHub. Accepted forms are `https://bitbucket.org/workspace/repo` (also a `/src/branch/folder` web address) and `https://dev.azure.com/org/project/_git/repo` (also the older `org.visualstudio.com` form, and a self-hosted Azure DevOps Server you have connected).
+
+For a private repository, either connect an account or give a one-time token:
+
+| Host | Token |
+| --- | --- |
+| Bitbucket Cloud | An access token with read access to the repository, or an API token written as `email:token`. |
+| Azure DevOps | A personal access token with Code (Read). |
+
+A connected account is shared by the instance, so it is used only for instance-level callers, never for team-scoped ones, and only over https. An Azure DevOps token is used only for repositories under the organization it was connected to. Azure DevOps sends a whole file list in one answer, so a very large repository may fail to analyze; Bitbucket Cloud listings stop at 10 folders deep and say the result is partial.
 
 The flow survives a page reload: the repository and step are kept in `sessionStorage` (never tokens or env values), and the analysis runs again.
 
@@ -131,7 +144,7 @@ Detection explains the setup; the build still fails at its own `RUN` step, which
 ## What are the limits? {#limits}
 
 - Analysis reads at most a few dozen small files per repository (`APP_WIZARD_MAX_FILES`, `APP_WIZARD_MAX_FILE_BYTES`), so a huge tree can be partly read; a warning says so.
-- It works through the GitHub, GitLab and Gitea APIs. A host without a file API can still be connected by URL, but analysis answers that it cannot read it.
+- It works through the GitHub, GitLab, Gitea, Forgejo, Bitbucket and Azure DevOps APIs. A host without a file API can still be connected by URL, but analysis answers that it cannot read it.
 - Port and health guesses for Express and Fastify are conventions, not facts. Check them against the server code.
 
 Related: [Deploying and managing apps](/deploying-apps), [Git integrations](/git-integrations), [Monorepos](/monorepos).

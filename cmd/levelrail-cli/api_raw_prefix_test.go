@@ -22,6 +22,9 @@ func TestDomainListCert(t *testing.T) {
 	if got := domainListCert(domainResource{TLSDaysLeft: &days}); got != "issued" {
 		t.Errorf("issued: got %q", got)
 	}
+	if got := domainListCert(domainResource{TLSDaysLeft: &days, TLSOwner: "internal"}); got != "internal (untrusted)" {
+		t.Errorf("internal: got %q", got)
+	}
 	if got := domainListCert(domainResource{}); got != "pending" {
 		t.Errorf("pending: got %q", got)
 	}

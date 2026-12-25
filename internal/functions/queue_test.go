@@ -19,8 +19,28 @@ type fakeQueueStore struct {
 	code   int
 }
 
-func (f *fakeQueueStore) ClaimFunctionInvocation(context.Context, time.Time) (store.FunctionInvocation, bool, error) {
+func (f *fakeQueueStore) ListDueFunctions(context.Context, time.Time) ([]string, error) {
+	return nil, nil
+}
+
+func (f *fakeQueueStore) ClaimFunctionInvocationFor(context.Context, string, time.Time) (store.FunctionInvocation, bool, error) {
 	return store.FunctionInvocation{}, false, nil
+}
+
+func (f *fakeQueueStore) ReturnFunctionInvocation(context.Context, string, time.Time) error {
+	return nil
+}
+
+func (f *fakeQueueStore) GiveUpFunctionQueue(context.Context, string, string, time.Time) (int, error) {
+	return 0, nil
+}
+
+func (f *fakeQueueStore) GiveUpFunctionOverflow(context.Context, string, int, string, time.Time) (int, error) {
+	return 0, nil
+}
+
+func (f *fakeQueueStore) GiveUpFunctionOlderThan(context.Context, string, time.Time, string, time.Time) (int, error) {
+	return 0, nil
 }
 
 func (f *fakeQueueStore) SettleFunctionInvocation(_ context.Context, _, status string, next time.Time, code int, _ string, _ time.Time) error {
@@ -40,7 +60,7 @@ type fakeApps struct{ missing bool }
 
 func (a fakeApps) GetDesiredService(_ context.Context, name string) (*store.DesiredService, error) {
 	if a.missing {
-		return nil, errors.New("nope")
+		return nil, store.ErrServiceNotFound
 	}
 	return &store.DesiredService{Name: name}, nil
 }

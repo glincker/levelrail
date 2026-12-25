@@ -14,13 +14,10 @@ import {
 import type { PreviewEnvironment } from '../types/previewEnvironment'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { gitSourceKeys } from './gitSources'
+import { previewEnvironmentKeys } from './previewEnvironmentKeys'
 import type { GitSourceResource } from '../types/gitSource'
 
-export const previewEnvironmentKeys = {
-  all: ['preview-environments'] as const,
-  list: (appName: string) =>
-    [...previewEnvironmentKeys.all, 'list', appName] as const,
-}
+export { previewEnvironmentKeys }
 
 export async function fetchPreviewEnvironments(
   appName: string,
@@ -40,7 +37,7 @@ export async function fetchPreviewEnvironments(
   return ((await res.json()) as PreviewEnvironment[] | null) ?? []
 }
 
-// Polls while any preview is still 'deploying', the same conditional
+// Polls while any preview is still deploying or being removed, the same conditional
 // shape queries/deployAttempts.ts already uses for a running attempt:
 // a preview transitions deploying -> active/failed from a webhook
 // delivery this tab has no other way to learn about.
@@ -51,7 +48,11 @@ export function previewEnvironmentsQueryOptions(appName: string) {
     queryKey: previewEnvironmentKeys.list(appName),
     queryFn: () => fetchPreviewEnvironments(appName),
     refetchInterval: (query) =>
-      query.state.data?.some((p) => p.status === 'deploying')
+      query.state.data?.some(
+        (p) =>
+          p.status === 'deploying' ||
+          (p.status === 'removing' && !p.status_reason),
+      )
         ? DEPLOYING_PREVIEW_POLL_INTERVAL_MS
         : false,
   })
@@ -61,10 +62,48 @@ export function usePreviewEnvironments(appName: string) {
   return useQuery(previewEnvironmentsQueryOptions(appName))
 }
 
+// 'partial' means something is left: the preview stays listed and is retried.
+export type PreviewTeardownOutcome = 'removed' | 'partial'
+
+export interface ImagePreviewRequest {
+  pr_number: number
+  // image is for an app with one service, images (by service key) for the others.
+  image?: string
+  images?: Record<string, string>
+}
+
+export function useCreateImagePreview(appName: string) {
+  const queryClient = useQueryClient()
+  return useMutation<PreviewEnvironment, ApiError, ImagePreviewRequest>({
+    mutationFn: async (req) => {
+      const res = await fetch(
+        `/api/v1/apps/${encodeURIComponent(appName)}/previews`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(req),
+        },
+      )
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `create preview failed: ${res.status}`),
+        )
+      }
+      return (await res.json()) as PreviewEnvironment
+    },
+    // A failed deploy leaves a row that says why, so the list is stale either way.
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: previewEnvironmentKeys.list(appName),
+      }),
+  })
+}
+
 export async function teardownPreviewEnvironment(
   appName: string,
   prNumber: number,
-): Promise<void> {
+): Promise<PreviewTeardownOutcome> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(appName)}/previews/${prNumber}/teardown`,
     { method: 'POST' },
@@ -75,15 +114,17 @@ export async function teardownPreviewEnvironment(
       await readErrorMessage(res, `teardown preview failed: ${res.status}`),
     )
   }
+  return res.status === 207 ? 'partial' : 'removed'
 }
 
 export function useTeardownPreviewEnvironment(appName: string) {
   const queryClient = useQueryClient()
-  return useMutation<void, ApiError, number>({
+  return useMutation<PreviewTeardownOutcome, ApiError, number>({
     mutationFn: (prNumber) => teardownPreviewEnvironment(appName, prNumber),
-    onSuccess: () => {
+    // On an error too: a removal that was cut off still changed the row.
+    onSettled: () => {
       void queryClient.invalidateQueries({
-        queryKey: previewEnvironmentKeys.list(appName),
+        queryKey: previewEnvironmentKeys.all,
       })
     },
   })

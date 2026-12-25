@@ -132,7 +132,7 @@ func (rt *Router) takenHostPorts(ctx context.Context, self string) map[int]portH
 	for _, p := range rt.firewallRequiredPorts {
 		add(p, holderKindControl, "required by the firewall guard")
 	}
-	for _, p := range rt.hostFirewallSSHPorts {
+	for _, p := range rt.firewallSSHPorts(ctx) {
 		add(p, holderKindControl, "ssh")
 	}
 	svcs, err := rt.apps.ListDesiredServices(ctx)

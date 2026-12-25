@@ -90,7 +90,7 @@ func TestHeadersValidate(t *testing.T) {
 
 func TestForwardersValidate(t *testing.T) {
 	l := DefaultLimits()
-	c := Context{Domain: "app.example.com", AppExists: func(n string) bool { return n == "api" }}
+	c := Context{Domain: "app.example.com", AppAvailable: func(n string) bool { return n == "api" }}
 	prefix := func(p string) Match { return Match{Kind: MatchPrefix, Path: p} }
 	tests := []struct {
 		name  string

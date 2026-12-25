@@ -93,7 +93,16 @@
     "expires": "Expire",
     "download": "Télécharger",
     "downloadLabel": "Télécharger l'artefact de {{job}}",
-    "retention": "Conservé jusqu'au {{date}}"
+    "retention": "Conservé jusqu'au {{date}}",
+    "view": "Voir les fichiers",
+    "viewLabel": "Voir les fichiers de {{job}}",
+    "viewerTitle": "Fichiers de {{job}}",
+    "viewerNote": "Texte et images uniquement. Les fichiers HTML et SVG affichent leur source.",
+    "files": "Fichiers",
+    "noFiles": "Cet artefact ne contient aucun fichier.",
+    "moreFiles": "Seuls les {{count}} premiers fichiers sont listés. Téléchargez l'artefact pour voir le reste.",
+    "truncated": "Coupé à la limite d'aperçu. Téléchargez l'artefact pour obtenir le fichier complet.",
+    "close": "Fermer"
   },
   "webhook": {
     "button": "Webhook",
@@ -216,7 +225,72 @@
     "title": "Nécessite votre attention",
     "failed": "Échoué",
     "approve": "Approuver",
-    "reject": "Rejeter"
+    "reject": "Rejeter",
+    "rerun": {
+      "open": "Relancer les échecs",
+      "title": "Relancer les exécutions en échec",
+      "subtitle": "Exécutions en échec des dernières 24 heures. Une relance répète les tâches en échec avec le commit et le fichier de pipeline de l'exécution, elle peut donc déployer.",
+      "checking": "Vérification des exécutions en échec...",
+      "none": "Aucune exécution en échec des dernières 24 heures à relancer.",
+      "more": "Il y a plus d'exécutions en échec que celles listées ici.",
+      "notTicked": "Non cochée par défaut :",
+      "noDeploy": "Aucune étape de déploiement",
+      "deploysTo": "Peut déployer vers : {{targets}}",
+      "hiddenTargets": "applications que vous ne pouvez pas voir : {{number}}",
+      "starts": "Son résultat peut lancer d'autres pipelines : {{pipelines}}",
+      "newerDeployment": "Une application qu'elle déploie a été redéployée après le début de cette exécution, la relancer peut donc remettre une ancienne version",
+      "effectsUnknown": "Tout ce que cette exécution peut modifier n'a pas pu être lu, elle peut donc déployer ou lancer autre chose",
+      "oldCommit": "Une relance utilise l'ancien commit de cette exécution, pas le plus récent",
+      "protected": "protégé",
+      "protectionUnknown": "protection inconnue",
+      "otherEffects": "Exécute aussi une commande, une sauvegarde ou une release",
+      "pick": "Relancer {{run}}",
+      "canDeploy_one": "{{count}} exécution sélectionnée peut déployer",
+      "canDeploy_many": "{{count}} exécutions sélectionnées peuvent déployer",
+      "canDeploy_other": "{{count}} exécutions sélectionnées peuvent déployer",
+      "confirm_one": "Relancer {{count}} exécution",
+      "confirm_many": "Relancer {{count}} exécutions",
+      "confirm_other": "Relancer {{count}} exécutions",
+      "close": "Fermer",
+      "check": "Vérifier les résultats",
+      "progress": "{{sent}} sur {{total}} traitées.",
+      "keepOpen": "Gardez cette page ouverte.",
+      "finished_one": "{{count}} exécution sur {{total}} démarrée. Démarrée ne veut pas dire réussie.",
+      "finished_many": "{{count}} exécutions sur {{total}} démarrées. Démarrée ne veut pas dire réussie.",
+      "finished_other": "{{count}} exécutions sur {{total}} démarrées. Démarrée ne veut pas dire réussie.",
+      "waiting": "En attente",
+      "leftOut": {
+        "newer": "Écartée : une exécution plus récente de ce pipeline existe",
+        "changed": "Écartée : cette exécution n'est plus en échec",
+        "unchecked": "Écartée : les exécutions plus récentes ou les détails n'ont pas pu être vérifiés",
+        "sent": "Écartée : une relance a déjà été envoyée sans réponse claire. Ouvrez l'exécution."
+      },
+      "state": {
+        "started": "Démarrée",
+        "refused": "Refusée",
+        "newer": "Non envoyée : une exécution plus récente existe maintenant",
+        "deployed": "Non envoyée : une application qu'elle déploie a été déployée depuis son affichage",
+        "changed": "Non envoyée : l'exécution ou ce qu'elle peut modifier a changé depuis son affichage",
+        "unchecked": "Non envoyée : l'exécution n'a pas pu être vérifiée",
+        "unclear": "Pas de réponse claire, non renvoyée. Ouvrez l'exécution.",
+        "notSent": "Non envoyée"
+      },
+      "outcome": {
+        "passed": "Réussie",
+        "failedAgain": "De nouveau en échec",
+        "running": "Encore en cours ou en attente",
+        "unknown": "Résultat illisible"
+      },
+      "stopped": {
+        "auth": "Arrêté : votre session est terminée. Reconnectez-vous.",
+        "forbidden": "Arrêté : vous n'avez pas l'autorisation.",
+        "limited": "Arrêté : trop de requêtes. Réessayez plus tard."
+      },
+      "leaveTitle": "Arrêter les relances ?",
+      "leaveBody": "Les exécutions non envoyées ne seront pas démarrées. Une exécution déjà envoyée continue.",
+      "leave": "Arrêter et quitter",
+      "stay": "Rester"
+    }
   },
   "runView": {
     "jobsLabel": "Jobs",
@@ -268,7 +342,7 @@
     "trusted": "Même dépôt",
     "why": "Pourquoi certaines étapes ou certains secrets sont indisponibles",
     "noSecrets": "Aucun secret de pipeline ni jeton OIDC. Une étape qui référence un secret échoue.",
-    "noSteps": "Seules les étapes run, test, artifact, approval et notify fonctionnent. Les étapes build, deploy, promote, rollback, backup et run-job échouent.",
+    "noSteps": "Seules les étapes run, test, artifact, approval et notify fonctionnent. Les étapes build, deploy, promote, rollback, backup, run-job et release échouent.",
     "hardened": "Le conteneur du job retire des capacités, active no-new-privileges et limite le nombre de processus.",
     "noCache": "Les entrées de cache du job ne sont pas montées, l’exécution démarre sans cache.",
     "offControlPlane": "Les jobs ne s’exécutent pas sur l’hôte du plan de contrôle sauf autorisation d’un administrateur. Sinon un nœud de build est requis.",
@@ -327,6 +401,22 @@
     "coverage": "Couverture",
     "coverageLines": "{{covered}} lignes sur {{total}}",
     "coverageBranches": "Branches {{value}} %"
+  },
+  "testMute": {
+    "mute": "Mettre le test en sourdine",
+    "unmute": "Réactiver",
+    "badge": "En sourdine",
+    "title": "Mettre ce test en sourdine",
+    "explain": "Une tâche dont les seuls échecs sont des tests en sourdine réussit et le signale. Les plantages, les délais dépassés et les rapports manquants échouent toujours.",
+    "reason": "Raison",
+    "days": "Jours (de 1 à {{max}})",
+    "cancel": "Annuler",
+    "confirm": "Mettre en sourdine",
+    "listTitle": "Tests en sourdine",
+    "meta": "Mis en sourdine par {{by}}, jusqu’au {{until}}",
+    "current": "En sourdine jusqu’au {{until}} : {{reason}}",
+    "report": "Les échecs en sourdine n’ont pas fait échouer cette tâche : {{names}}",
+    "noAccess": "Un accès au déploiement est nécessaire pour mettre un test en sourdine."
   },
   "testHistory": {
     "title": "Historique des tests : {{name}}",
@@ -427,7 +517,8 @@
       }
     },
     "design": "Conception",
-    "designNamed": "Afficher la conception de {{name}}"
+    "designNamed": "Afficher la conception de {{name}}",
+    "clearFilters": "Effacer les filtres"
   },
   "designer": {
     "edit": "Modifier",
@@ -439,6 +530,13 @@
     "rename": "Renommer",
     "close": "Fermer le panneau du job",
     "noStage": "Aucune étape",
+    "runsOn": "S'exécute sur",
+    "runsOnAuto": "Automatique",
+    "runsOnLabels": "Serveurs avec étiquettes",
+    "labels": "Étiquettes du nœud",
+    "setLabels": "Appliquer les étiquettes",
+    "serversFailed": "Impossible de charger les serveurs. Vous pouvez toujours utiliser des étiquettes.",
+    "services": "Services sur le même serveur : {{names}}",
     "addNeed": "Ajouter une dépendance",
     "removeNeed": "Ne plus dépendre de {{name}}",
     "moveUp": "Monter l’action {{number}}",
@@ -460,11 +558,38 @@
     "saved": "Pipeline enregistré.",
     "changes_one": "{{count}} modification",
     "changes_many": "{{count}} de modifications",
-    "changes_other": "{{count}} modifications"
+    "changes_other": "{{count}} modifications",
+    "releaseTag": "Tag (facultatif)",
+    "prerelease": "Préversion",
+    "releaseHint": "Crée un brouillon de release GitHub avec des notes tirées des commits. Une personne le publie sur GitHub. Sans tag, celui qui a lancé l'exécution est utilisé. La GitHub App doit pouvoir écrire le contenu."
   },
   "stepList": {
     "copied": "Lien copié",
     "finally": "toujours",
     "copyLink": "Copier le lien vers l’étape {{name}}"
+  },
+  "compare": {
+    "title": "Comparer les exécutions",
+    "open": "Comparer les exécutions",
+    "hide": "Masquer la comparaison",
+    "base": "De",
+    "next": "À",
+    "job": "Tâche",
+    "delta": "Écart de durée",
+    "change": "Résultat",
+    "steady": "Aucune tâche ne s'est mise à échouer ni n'a ralenti.",
+    "failedStep": "à l'étape {{step}}",
+    "newFailures_one": "{{count}} tâche s'est mise à échouer",
+    "newFailures_other": "{{count}} tâches se sont mises à échouer",
+    "slowerJobs_one": "{{count}} tâche plus lente",
+    "slowerJobs_other": "{{count}} tâches plus lentes",
+    "kind": {
+      "newFailure": "Nouvel échec",
+      "slower": "Plus lente",
+      "fixed": "Corrigée",
+      "added": "Nouvelle tâche",
+      "removed": "Supprimée",
+      "same": "Inchangée"
+    }
   }
 }

@@ -41,7 +41,9 @@
     "remove": "Entfernen",
     "removeLabel": "{{name}} entfernen",
     "target": "Ziel (privat)",
-    "addRunning": "Alle laufenden Apps hinzufügen ({{n}})"
+    "addRunning": "Alle laufenden Apps hinzufügen ({{n}})",
+    "confirmTitle": "{{name}} entfernen?",
+    "confirmBody": "Sie verschwindet von der öffentlichen Statusseite. Die App oder Prüfung selbst bleibt unverändert."
   },
   "groups": {
     "add": "Gruppe hinzufügen",
@@ -98,7 +100,9 @@
     "typeIncident": "Vorfall",
     "typeMaintenance": "Geplante Wartung",
     "updateMessage": "Update-Nachricht",
-    "updateStatus": "Status aktualisieren"
+    "updateStatus": "Status aktualisieren",
+    "confirmTitle": "{{name}} löschen?",
+    "confirmBody": "Der öffentliche Update-Verlauf wird mitgelöscht. Das lässt sich nicht rückgängig machen."
   },
   "links": {
     "atom": "Atom-Feed",
@@ -150,7 +154,10 @@
     "empty": "No subscribers yet.",
     "remove": "Remove {{email}}",
     "pending": "Pending",
-    "confirmed": "Confirmed"
+    "confirmed": "Confirmed",
+    "confirmTitle": "{{email}} entfernen?",
+    "confirmBody": "Diese Adresse erhält keine Vorfall-Mails mehr.",
+    "confirmAction": "Entfernen"
   },
   "webhooks": {
     "active": "Aktiv",
@@ -181,7 +188,10 @@
     "test": "Test senden",
     "testFailed": "Test-Ping fehlgeschlagen: {{error}}",
     "testOk": "Test-Ping zugestellt, der Empfänger antwortete mit HTTP {{code}}.",
-    "url": "Webhook-URL"
+    "url": "Webhook-URL",
+    "confirmTitle": "{{name}} löschen?",
+    "confirmBody": "Es werden keine Ereignisse mehr zugestellt. Das Signatur-Secret kann nicht wiederhergestellt werden.",
+    "confirmAction": "Löschen"
   },
   "fields": {
     "webhook": {

@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"errors"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -105,5 +106,43 @@ func TestNodeProvision_UpdateStatus_NotFound(t *testing.T) {
 func TestNodeProviderSecretsKey(t *testing.T) {
 	if got, want := NodeProviderSecretsKey("hetzner"), "node-provider/hetzner"; got != want {
 		t.Errorf("NodeProviderSecretsKey(hetzner) = %q, want %q", got, want)
+	}
+}
+
+func TestMigration3990_ExistingProvisionsHaveNoAcceptedDelete(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "state.db")
+	old, err := Open(ctx, path, WithMigrationCeiling(3989))
+	if err != nil {
+		t.Fatalf("open at 3989: %v", err)
+	}
+	// A raw insert: the save SQL names the column added after this ceiling.
+	if _, err := old.ExecContext(ctx, `INSERT INTO node_provisions (id, provider, region, size, name, status, provider_server_id, created_at, updated_at)
+		VALUES ('npv_old', 'hetzner', 'fsn1', 'cx22', 'n1', 'destroying', 'srv-1', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')`); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	if err := old.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	cur, err := Open(ctx, path)
+	if err != nil {
+		t.Fatalf("upgrade: %v", err)
+	}
+	defer func() { _ = cur.Close() }()
+	got, err := cur.GetNodeProvision(ctx, "npv_old")
+	if err != nil || got.Status != NodeProvisionStatusDestroying || !got.DeleteAcceptedAt.IsZero() {
+		t.Fatalf("upgraded row = %+v, %v, want it unchanged with no accepted delete", got, err)
+	}
+
+	at := time.Now().UTC()
+	if err := cur.SetNodeProvisionDeleteAccepted(ctx, "npv_old", at); err != nil {
+		t.Fatal(err)
+	}
+	if got, err = cur.GetNodeProvision(ctx, "npv_old"); err != nil || !got.DeleteAcceptedAt.Equal(at) {
+		t.Fatalf("row = %+v, %v, want the delete accepted at %v", got, err, at)
+	}
+	if err := cur.SetNodeProvisionDeleteAccepted(ctx, "missing", at); !errors.Is(err, ErrNodeProvisionNotFound) {
+		t.Fatalf("err = %v, want ErrNodeProvisionNotFound", err)
 	}
 }

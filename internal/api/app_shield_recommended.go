@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
@@ -117,5 +116,5 @@ func (rt *Router) clientIPHidden(r *http.Request) bool {
 	if !s.TLSTerminatedUpstream && !s.DNSProxied {
 		return false
 	}
-	return strings.TrimSpace(rt.domainPolicy.env(ingress.EnvTrustedProxies)) == "" && !rt.edgeTrustedProxiesSet(r.Context())
+	return !rt.trustedProxiesActive(r.Context())
 }

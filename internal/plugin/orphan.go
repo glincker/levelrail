@@ -32,6 +32,24 @@ func (m *Manager) SetOrphanAge(fn func() time.Duration) {
 	m.mu.Unlock()
 }
 
+// SetOrphanHold sets why unknown plugins must be left alone; fn returns "" when they may be removed.
+func (m *Manager) SetOrphanHold(fn func() string) {
+	m.mu.Lock()
+	m.orphanHold = fn
+	m.mu.Unlock()
+}
+
+// orphansHeld is why no unknown plugin may be removed on its own, empty when it may.
+func (m *Manager) orphansHeld() string {
+	m.mu.Lock()
+	fn := m.orphanHold
+	m.mu.Unlock()
+	if fn == nil {
+		return ""
+	}
+	return fn()
+}
+
 func (m *Manager) busyInstall(id string) bool {
 	m.mu.Lock()
 	fn := m.installBusy
@@ -50,31 +68,20 @@ func (m *Manager) startAndCheck(ctx context.Context, name string, replace bool) 
 		return err
 	}
 	m.ensureRunning(ctx, rec)
-	if m.Running(name) {
-		return nil
-	}
 	cur, err := m.store.GetPlugin(ctx, name)
-	if err == nil && cur.LastError != "" {
+	switch {
+	case errors.Is(err, ErrNotFound), err == nil && cur.State == StateRemoving:
+		return invalid("the plugin was removed while it started")
+	case m.Running(name):
+		return nil
+	case ctx.Err() != nil:
+		return invalid("the time limit ended before the image was downloaded and the plugin had started")
+	case err == nil && cur.State != StateEnabled:
+		return invalid("the plugin was switched off while it started")
+	case err == nil && cur.LastError != "":
 		return invalid("the plugin did not start: %s", cur.LastError)
 	}
 	return invalid("the plugin did not start")
-}
-
-// restoreRecord puts a previously installed version back and restarts it.
-func (m *Manager) restoreRecord(ctx context.Context, prev Record) {
-	if err := m.store.UpdatePlugin(ctx, prev); err != nil {
-		m.log.Warn("plugin install rollback: restore failed", "plugin", prev.Name, "error", sanitizeJobError(err))
-		return
-	}
-	m.stopPlugin(ctx, prev.Name)
-	// The failed start set a backoff; the restored version must start now.
-	in := m.inst(prev.Name)
-	in.mu.Lock()
-	in.nextAttempt, in.failures = time.Time{}, 0
-	in.mu.Unlock()
-	if prev.State == StateEnabled {
-		m.ensureRunning(ctx, prev)
-	}
 }
 
 // RemoveOrphans deletes files and containers for an id that has no installed record.
@@ -165,6 +172,10 @@ func (m *Manager) sweepOnStart(ctx context.Context) {
 	m.mu.Lock()
 	fn := m.orphanAge
 	m.mu.Unlock()
+	if why := m.orphansHeld(); why != "" {
+		m.log.Warn("plugin orphan sweep skipped", "reason", why)
+		return
+	}
 	if fn != nil {
 		m.SweepOrphans(ctx, fn())
 	}

@@ -1,0 +1,25 @@
+{
+  "title": "Verlauf und Bereinigungsregeln",
+  "uncovered": "{{size}} der Datenbank sind Verlauf, den keine Regel bereinigt.",
+  "allCovered": "Für jede Verlaufstabelle hier ist eine Bereinigungsregel aktiv.",
+  "oldest": "Ältester Eintrag: {{when}}.",
+  "on": "Aktiv",
+  "off": "Keine Bereinigung",
+  "preview": "Vorschau",
+  "tableLine": "{{table}}: {{rows}} Zeilen",
+  "loading": "Es wird geprüft, was gelöscht würde",
+  "keepForever": "Dieser Verlauf wird dauerhaft aufbewahrt. Legen Sie zuerst auf der Bereinigungsseite eine Aufbewahrungsdauer fest.",
+  "effect": "{{rows}} Zeilen, die älter als {{days}} Tage sind, würden gelöscht, weitere sobald sie dieses Alter erreichen.",
+  "effectFailedCalls": "{{rows}} fehlgeschlagene Aufrufe, die älter als {{days}} Tage sind, würden gelöscht und könnten nicht mehr wiederholt werden.",
+  "compactNote": "Die Datenbankdatei wird erst nach einer Komprimierung kleiner.",
+  "cancel": "Abbrechen",
+  "turnOn": "Regel aktivieren",
+  "turnedOn": "Aktiviert: {{rule}}",
+  "turnOnFailed": "Die Regel konnte nicht aktiviert werden.",
+  "rules": {
+    "failedCalls": "Fehlgeschlagene Funktionsaufrufe",
+    "buildQueue": "Änderungen der Build-Warteschlange",
+    "runHistory": "Verlauf der Automatisierungsläufe",
+    "usedLinks": "Verwendete Anmeldelinks"
+  }
+}

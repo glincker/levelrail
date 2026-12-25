@@ -365,7 +365,10 @@ func writePrivateFile(path string, body []byte, force bool) error {
 		return fmt.Errorf("write receipt: %w", err)
 	}
 	name := tmp.Name()
-	_, werr := tmp.Write(body)
+	werr := protectSecretFile(tmp)
+	if werr == nil {
+		_, werr = tmp.Write(body)
+	}
 	cerr := tmp.Close()
 	if werr == nil {
 		werr = cerr

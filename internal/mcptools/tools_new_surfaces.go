@@ -69,7 +69,7 @@ type presignInput struct {
 }
 
 type linkDatabaseInput struct {
-	Database string `json:"database" jsonschema:"database name"`
+	Database string `json:"database"`
 	App      string `json:"app" jsonschema:"app that receives the connection env var"`
 	EnvVar   string `json:"env_var,omitempty" jsonschema:"env var name, default derived from the database"`
 	Field    string `json:"field,omitempty" jsonschema:"connection field to inject, default the full URL"`
@@ -260,7 +260,7 @@ func registerNewSurfaceTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "link_database_app",
-		Description: "Link an app to a database; a connection env var is injected on the next deploy. Reports host, mesh DNS and whether the link crosses nodes.",
+		Description: "Link an app to a database; a connection env var is injected on the next deploy.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in linkDatabaseInput) (*mcp.CallToolResult, apiclient.AppConnectionResource, error) {
 		out, err := client.ConnectDatabaseApp(ctx, in.Database, in.App, in.EnvVar, in.Field)
 		if err != nil {

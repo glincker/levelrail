@@ -9,6 +9,7 @@ import type { SessionInfo } from '../queries/security'
 import type { ScenarioData, ScenarioName } from './fixtures/scenarios'
 import { NO_FIXTURE, isAbsentRead, staticRead } from './fixtures/reads'
 import { areaRead } from './fixtures/areaReads'
+import { demoQueryResult } from './fixtures/databaseViewerReads'
 import { DEV_PREVIEW_GATE_PASSWORD } from './fixtures/previewGateFixtures'
 import { capabilityFixture } from './fixtures/hubFixtures'
 import { createInstallJobs } from './fixtures/providerCatalog'
@@ -41,7 +42,7 @@ const LATENCY_SPAN_MS = 2000
 const DEPLOY_PAGE_MAX = 100
 
 // Static product identity so the root loader boots in every scenario.
-const BRAND: Brand = {
+export const BRAND: Brand = {
   Name: 'Levelrail',
   ShortName: 'Levelrail',
   BinaryName: 'levelrail',
@@ -454,6 +455,28 @@ export function createScenarioFetch(opts: InterceptorOptions): FetchLike {
     }
     if (method !== 'GET' && method !== 'HEAD') {
       opts.onMutation(method, url.pathname)
+      // The create dialog shows the name and secret once, so an empty body renders "undefined".
+      if (method === 'POST' && url.pathname === '/api/v1/tokens') {
+        const sent = (await readJsonBody(input, init)) as {
+          name?: string
+          abilities?: string[]
+        } | null
+        return json(
+          {
+            id: 'tok-demo',
+            name: sent?.name ?? 'demo',
+            abilities: sent?.abilities ?? ['read'],
+            created_at: new Date().toISOString(),
+            token: 'demo-value-not-a-real-token',
+          },
+          201,
+        )
+      }
+      const run = /^\/api\/v1\/databases\/[^/]+\/(query|explain)$/.exec(
+        url.pathname,
+      )
+      if (method === 'POST' && run)
+        return json(demoQueryResult(run[1] === 'explain' ? 'explain' : 'read'))
       const made = /^\/api\/v1\/(apps|databases)$/.exec(url.pathname)
       if (method !== 'POST' || !made) return json({})
       const kind = made[1] as CreatedKind

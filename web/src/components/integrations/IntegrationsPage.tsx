@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlugGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
@@ -13,6 +13,7 @@ import {
 } from '../../lib/connections'
 import { useConnections } from '../../queries/connections'
 import { CardGrid, ObjectCardSkeleton } from '../cards/ObjectCard'
+import { TrackingServersSection } from '../errorTracking/TrackingServersSection'
 import { AttentionStrip } from './AttentionStrip'
 import { CloudAccountsSection } from '../cloudAccounts/CloudAccountsSection'
 import { AgentListingCard } from './AgentListingCard'
@@ -20,6 +21,13 @@ import { CatalogSection } from './CatalogSection'
 import { ConnectionCard } from './ConnectionCard'
 import { FilterBar } from './FilterBar'
 import { InfraGroups } from './InfraGroups'
+
+// Lazy: most installs have nothing to repair.
+const GitRepairSection = lazy(() =>
+  import('../git/GitRepairSection').then((m) => ({
+    default: m.GitRepairSection,
+  })),
+)
 
 export function IntegrationsPage({
   focusCatalog = false,
@@ -156,10 +164,14 @@ export function IntegrationsPage({
       width="wide"
     >
       <div className="space-y-6">
+        <Suspense fallback={null}>
+          <GitRepairSection />
+        </Suspense>
         {noConnections ? (
           <>
             {catalog}
             <InfraGroups />
+            <TrackingServersSection />
             <CloudAccountsSection />
             <AgentListingCard />
           </>
@@ -167,6 +179,7 @@ export function IntegrationsPage({
           <>
             <AttentionStrip items={attentionList(all, now)} now={now} />
             <InfraGroups />
+            <TrackingServersSection />
             <CloudAccountsSection />
             <AgentListingCard />
             <section

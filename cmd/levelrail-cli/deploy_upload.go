@@ -46,6 +46,12 @@ type deployUploadResult struct {
 	Error    string                   `json:"error,omitempty"`
 	DryRun   bool                     `json:"dry_run,omitempty"`
 	FileList []string                 `json:"file_list,omitempty"`
+	// FixCommand applies the known fix for a failed deploy.
+	FixCommand string `json:"fix_command,omitempty"`
+	// askFix is the terminal the fix may be offered on, nil means never ask.
+	askFix     io.Reader
+	retryFlags string
+	retryNamed []string
 }
 
 // wantsUploadDeploy reports whether "deploy" args mean a local directory rather than a git or image deploy.
@@ -93,12 +99,13 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	var port int
 	var dryRun, yes, static, waitURL, watch bool
 	var watchTimeout string
-	env, buildEnv := stringMapFlag{}, stringMapFlag{}
+	var notify bool
+	vars, buildEnv := newDeployEnv(), stringMapFlag{}
 	var include []string
 	fs.StringVar(&appName, "app", "", "app to deploy to (default: the directory name, created on the first deploy)")
 	fs.StringVar(&name, "name", "", "same as --app")
 	fs.IntVar(&port, "port", 0, "container port (default: the app spec, the Dockerfile or the detected framework)")
-	fs.Var(env, "env", "runtime env var as KEY=VALUE, repeatable (stored on the app, visible in its env list)")
+	vars.bind(fs)
 	fs.Var(buildEnv, "build-env", "Dockerfile build argument as KEY=VALUE, repeatable (other builds read --env at build time)")
 	fs.Func("include", "upload a path the ignore rules would skip, for example .env; repeatable", func(s string) error {
 		include = append(include, s)
@@ -110,6 +117,9 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	fs.BoolVar(&waitURL, "wait-url", false, "after a healthy deploy, wait for the domain certificate to be issued (limit: "+envDeployCertWait+")")
 	fs.BoolVar(&watch, "watch", false, "follow the deploy live with folded phase logs and a final verdict; with a deploy id, re-attach to it")
 	fs.StringVar(&watchTimeout, "watch-timeout", "", "stop watching after this long, exit code 6 (default: "+envWatchTimeout+", then "+defaultWatchTimeout+")")
+	fs.BoolVar(&notify, "notify", false, "with --watch: ring the terminal bell and show a desktop notice when the deploy ends")
+	var preview previewFlag
+	fs.Var(&preview, "preview", "deploy this folder as a preview with its own URL and leave the app as it is; --preview=NAME picks the name")
 	fs.BoolVar(&dryRun, "dry-run", false, "list the files that would be uploaded and change nothing")
 	fs.BoolVar(&yes, "yes", false, "do not ask for confirmation on a terminal")
 	fs.BoolVar(&yes, "y", false, "shorthand for --yes")
@@ -119,10 +129,19 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	if !ok {
 		return exitCode
 	}
+	if notify && !watch {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--notify needs --watch"))
+	}
+	if preview.on {
+		if err := checkPreviewFlags(fs); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+	}
+	watchOpts := deployWatchOpts{timeoutFlag: watchTimeout, notify: notify}
 	if watch && len(fs.Args()) == 1 && !strings.ContainsAny(fs.Args()[0], `/\.`) {
 		if _, serr := os.Stat(fs.Args()[0]); serr != nil {
 			client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-			return runWatchedDeploy(context.Background(), client, prog, fs.Args()[0], watchTimeout, stdout, stderr, jsonOut, lookupEnv)
+			return runWatchedDeploy(context.Background(), client, prog, fs.Args()[0], watchOpts, stdout, stderr, jsonOut, lookupEnv)
 		}
 	}
 	dir := "."
@@ -136,11 +155,21 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 		return exitUsage
 	}
 	staticDrop := static || isZipPath(dir)
+	if preview.on && preview.name == "" {
+		source := dir
+		if isZipPath(dir) {
+			source = strings.TrimSuffix(dir, filepath.Ext(dir))
+		}
+		preview.name = defaultPreviewName(source, lookupEnv)
+	}
 	if st, err := os.Stat(dir); !staticDrop && (err != nil || !st.IsDir()) {
 		return reportError(stdout, stderr, jsonOut, newValidationError("%q is not a directory; to deploy an image use \"%s deploy APP --image IMAGE\"", dir, prog))
 	}
 	if appName == "" {
 		appName = name
+	}
+	if err := vars.validate(); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
 	}
 	timeout, err := parseDurationOrZero(timeoutStr)
 	if err != nil || timeout <= 0 {
@@ -161,27 +190,37 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 		if len(buildEnv) > 0 {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--build-env does not apply to a static site, there is no build"))
 		}
-		opts := staticOpts{appName: appName, fromHash: fromHash, include: include, timeout: timeout, maxBytes: maxBytes, dryRun: dryRun, yes: yes, urlWait: urlWait}
+		if len(vars.secrets) > 0 || vars.file != "" {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--secret and --env-file do not apply to a static site, it has no running container"))
+		}
+		opts := staticOpts{appName: appName, fromHash: fromHash, include: include, timeout: timeout, maxBytes: maxBytes, dryRun: dryRun, yes: yes, urlWait: urlWait, preview: preview.name}
 		newClient := func() *Client { return apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv) }
 		return runDeployStatic(prog, dir, opts, newClient, stdout, stderr, of, jsonOut, func() bool {
 			return !isTerminal(stdin) || confirmUp(stdin, stderr)
 		})
 	}
-	if looksLikeStaticSite(dir) {
+	if looksLikeStaticSite(dir) && !preview.on {
 		_, _ = fmt.Fprintf(stderr, "hint: %s looks like a static site; publish it without a build using \"%s pages deploy %s\"\n", dir, prog, dir)
 	}
 	if appName == "" {
 		appName = dirAppName(dir)
 	}
-	inf, err := inferUp(dir, upFlags{name: appName, port: port, upload: true}, gitSource{})
-	if err != nil {
-		return reportError(stdout, stderr, jsonOut, err)
-	}
-	if err := checkUploadBuildType(inf); err != nil {
-		return reportError(stdout, stderr, jsonOut, err)
-	}
-	if err := validateUploadFlags(prog, inf, buildEnv, fromHash); err != nil {
-		return reportError(stdout, stderr, jsonOut, err)
+	var inf upInference
+	if preview.on {
+		if appName == "" {
+			return reportError(stdout, stderr, jsonOut, newValidationError("could not derive an app name from %q, pass --app", dir))
+		}
+		inf = inferPreview(dir, appName)
+	} else {
+		if inf, err = inferUp(dir, upFlags{name: appName, port: port, upload: true}, gitSource{}); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		if err := checkUploadBuildType(inf); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		if err := validateUploadFlags(prog, inf, buildEnv, fromHash); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
 	}
 	say := func(format string, a ...any) {
 		if !jsonOut {
@@ -190,8 +229,12 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	}
 	ctx := context.Background()
 	res := deployUploadResult{App: inf.Flags.name, DryRun: dryRun}
+	if deployFixAsks(stdin, yes, jsonOut) {
+		res.askFix = stdin
+	}
+	res.retryFlags, res.retryNamed = retryFlags(args)
 	if watch {
-		res.watch = &deployWatchOpts{timeoutFlag: watchTimeout}
+		res.watch = &watchOpts
 	}
 
 	if fromHash == "" {
@@ -199,12 +242,23 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, uploadScanError(err, maxBytes))
 		}
+		vars.dropEnvFile(&plan, include)
 		if len(plan.Files) == 0 {
 			return reportError(stdout, stderr, jsonOut, newValidationError("nothing to upload in %s: every file is ignored", dir))
 		}
 		res.Files, res.Bytes = len(plan.Files), plan.Total
 		printUploadPlan(stderr, jsonOut, inf, plan, dryRun)
+		if preview.on {
+			say("  preview %q: the app itself is not changed", preview.name)
+		}
 		if dryRun {
+			// No server is asked on a dry run, so the app counts as new here.
+			if err := vars.addFile(ctx, nil, deployEnvTarget{dir: dir}, say); err != nil {
+				return reportError(stdout, stderr, jsonOut, err)
+			}
+			if need := vars.missing(ctx, nil, deployEnvTarget{dir: dir}); len(need) > 0 {
+				say("  has no value here (a new app needs one, an existing app only warns): %s", neededNames(need))
+			}
 			for _, f := range plan.Files {
 				res.FileList = append(res.FileList, f.Path)
 			}
@@ -226,7 +280,16 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 			return exitUsage
 		}
 		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-		if err := ensureUploadApp(ctx, client, inf, env, &res, say); err != nil {
+		if preview.on {
+			upload := func(c *Client) (string, error) {
+				return packAndUpload(ctx, c, inf.Flags.name, plan, maxBytes, &res, stderr, jsonOut)
+			}
+			return runPreviewDeploy(ctx, client, prog, previewDeploy{app: inf.Flags.name, name: preview.name, build: previewBuild(inf), timeout: timeout, upload: upload}, stdout, stderr, of, jsonOut)
+		}
+		if err := prepareUploadEnv(ctx, client, inf, vars, true, canAskEnv(stdin, yes, jsonOut), stdin, stderr, say); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		if err := ensureUploadApp(ctx, client, inf, vars, &res, say); err != nil {
 			return reportError(stdout, stderr, jsonOut, rollbackCreatedApp(ctx, client, prog, &res, err))
 		}
 		hash, err := packAndUpload(ctx, client, inf.Flags.name, plan, maxBytes, &res, stderr, jsonOut)
@@ -247,7 +310,11 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	if err := ensureUploadApp(ctx, client, inf, env, &res, say); err != nil {
+	// The rebuilt upload may differ from this directory, so its example file is not consulted.
+	if err := prepareUploadEnv(ctx, client, inf, vars, false, false, stdin, stderr, say); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	if err := ensureUploadApp(ctx, client, inf, vars, &res, say); err != nil {
 		return reportError(stdout, stderr, jsonOut, rollbackCreatedApp(ctx, client, prog, &res, err))
 	}
 	res.Hash = fromHash
@@ -289,7 +356,13 @@ func printUploadPlan(w io.Writer, quiet bool, inf upInference, plan sourceupload
 	if quiet {
 		return
 	}
-	_, _ = fmt.Fprintf(w, "deploy: %s as app %q (%s)\n", plan.Root, inf.Flags.name, inf.Stack.Label)
+	if inf.Flags.buildType == "" {
+		// Only a preview gets here without a build type: the app on the server decides it.
+		_, _ = fmt.Fprintf(w, "deploy: %s as app %q, built the way the app is\n", plan.Root, inf.Flags.name)
+	} else {
+		_, _ = fmt.Fprintf(w, "deploy: %s as app %q (%s)\n", plan.Root, inf.Flags.name, inf.Stack.Label)
+		_, _ = fmt.Fprintf(w, "  port %s, build %s\n", portLabel(inf.Flags.port), buildDescription(inf))
+	}
 	_, _ = fmt.Fprintf(w, "  %d files, %s to upload (.gitignore, node_modules, .git and .env files are skipped)\n", len(plan.Files), humanBytes(plan.Total))
 	_, _ = fmt.Fprintln(w, "  largest files:")
 	for _, f := range plan.Largest(uploadTopFiles) {
@@ -307,7 +380,28 @@ func printUploadPlan(w io.Writer, quiet bool, inf upInference, plan sourceupload
 	}
 }
 
-func ensureUploadApp(ctx context.Context, client *Client, inf upInference, env map[string]string, res *deployUploadResult, say func(string, ...any)) error {
+// prepareUploadEnv resolves every variable of this deploy before the app is touched.
+func prepareUploadEnv(ctx context.Context, client *Client, inf upInference, vars *deployEnv, checkNeeded, interactive bool, stdin io.Reader, stderr io.Writer, say func(string, ...any)) error {
+	if vars.empty() && (!checkNeeded || len(projectNeededEnv(inf.Dir, nil)) == 0) {
+		return nil
+	}
+	app, exists, err := lookupApp(ctx, client, inf.Flags.name)
+	if err != nil {
+		return fmt.Errorf("look up app %q: %w", inf.Flags.name, err)
+	}
+	target := deployEnvTarget{dir: inf.Dir, app: app, exists: exists}
+	if err := vars.addFile(ctx, client, target, say); err != nil {
+		return err
+	}
+	if checkNeeded {
+		if err := vars.fillMissing(inf.Flags.name, exists, vars.missing(ctx, client, target), interactive, stdin, stderr, say); err != nil {
+			return err
+		}
+	}
+	return vars.check()
+}
+
+func ensureUploadApp(ctx context.Context, client *Client, inf upInference, vars *deployEnv, res *deployUploadResult, say func(string, ...any)) error {
 	name := inf.Flags.name
 	existing, exists, err := lookupApp(ctx, client, name)
 	if err != nil {
@@ -315,8 +409,11 @@ func ensureUploadApp(ctx context.Context, client *Client, inf upInference, env m
 	}
 	if !exists {
 		body := appResource{Name: name, Image: pendingImageTag(name), Port: inf.Flags.port}
-		if len(env) > 0 {
-			body.Env = map[string]string(env)
+		if len(vars.plain) > 0 {
+			body.Env = vars.plain
+		}
+		if len(vars.secrets) > 0 {
+			body.Secrets = vars.secrets
 		}
 		if _, err := client.CreateApp(ctx, body); err != nil {
 			return fmt.Errorf("create app %q: %w", name, err)
@@ -325,22 +422,15 @@ func ensureUploadApp(ctx context.Context, client *Client, inf upInference, env m
 		say("created app %q on port %d", name, inf.Flags.port)
 		return nil
 	}
-	if len(env) == 0 {
-		return nil
+	if len(vars.plain) > 0 {
+		existing.Env = mergedEnv(existing.Env, vars.plain)
+		existing.Image = desiredImage(existing) // never write the older serving image back
+		if _, err := client.UpdateApp(ctx, name, existing); err != nil {
+			return fmt.Errorf("update env of app %q: %w", name, err)
+		}
+		say("updated %d env var(s) on app %q", len(vars.plain), name)
 	}
-	merged := map[string]string{}
-	for k, v := range existing.Env {
-		merged[k] = v
-	}
-	for k, v := range env {
-		merged[k] = v
-	}
-	existing.Env = merged
-	if _, err := client.UpdateApp(ctx, name, existing); err != nil {
-		return fmt.Errorf("update env of app %q: %w", name, err)
-	}
-	say("updated %d env var(s) on app %q", len(env), name)
-	return nil
+	return setAppSecrets(ctx, client, name, vars.secrets, say)
 }
 
 func packAndUpload(ctx context.Context, client *Client, app string, plan sourceupload.Plan, maxBytes int64, res *deployUploadResult, stderr io.Writer, quiet bool) (string, error) {
@@ -422,7 +512,7 @@ func finishUploadDeploy(ctx context.Context, client *Client, prog string, inf up
 	}
 	res.DeployID = trig.ID
 	if res.watch != nil {
-		return runWatchedDeploy(ctx, client, prog, trig.ID, res.watch.timeoutFlag, stdout, stderr, jsonOut, lookupEnv)
+		return runWatchedDeploy(ctx, client, prog, trig.ID, *res.watch, stdout, stderr, jsonOut, lookupEnv)
 	}
 	buildStart := time.Now()
 	var logDone chan struct{}
@@ -481,6 +571,13 @@ func finishUploadDeploy(ctx context.Context, client *Client, prog string, inf up
 	if res.Status == apiclient.DeployOutcomeHealthy && res.CertificateKind == "" && res.Certificate == "" && res.URL != "" {
 		res.CertificateKind = fallbackCertKind(ctx, client, res.URL)
 	}
+	var offer *deployFixOffer
+	if !inf.Static {
+		retry := prog + " deploy --app " + shellQuote(name) + res.retryFlags
+		if offer = findDeployFix(ctx, client, prog, name, res.DeployID, res.Status, retry, inf.Dir, res.retryNamed, res.Failure); offer != nil {
+			res.FixCommand = offer.command
+		}
+	}
 	code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
 		if res.Status == apiclient.DeployOutcomeHealthy && res.URL != "" {
 			_, _ = fmt.Fprintln(stdout, res.URL)
@@ -509,6 +606,11 @@ func finishUploadDeploy(ctx context.Context, client *Client, prog string, inf up
 	if code != exitOK {
 		return code
 	}
+	if offer != nil && !jsonOut {
+		if fixed, ran := offer.run(ctx, client, timeout, res.askFix, stdout, stderr, deployFixNotes(inf, offer)); ran {
+			return fixed
+		}
+	}
 	switch {
 	case !wait.Done:
 		return exitDeployTimeout
@@ -530,6 +632,11 @@ later deploys update it. Files matching .gitignore, plus node_modules, .git,
 build caches and .env or key files, are never uploaded unless --include names
 them. The file count and the largest files are shown before anything is sent.
 
+Names left blank in .env.example (or .env.sample, .env.template, .env.dist) that
+the app does not have yet are asked for on a terminal, hidden when they look
+secret. Without a terminal, or with --yes, the deploy stops and lists them.
+That is for a new app: one that already exists only gets a warning.
+
 Static sites need no build: "%[1]s deploy ./site --static" or "%[1]s deploy site.zip"
 publishes the folder or zip as is (_redirects, _headers and a 404.html are honored).
 A folder or zip wrapped in one top-level directory is unwrapped for you.
@@ -544,8 +651,14 @@ Flags:
   --name string         same as --app
   --port int            container port (default: Dockerfile EXPOSE or detected framework)
   --env KEY=VALUE       runtime env var, repeatable
+  --secret KEY=VALUE    secret env var, repeatable, stored encrypted
+  --env-file PATH       set the variables of a .env file; sensitive names become secrets, flags win over the file, and it is not uploaded
+  --allow-missing-env   deploy even when a variable the project needs has no value
   --build-env KEY=VALUE Dockerfile build argument, repeatable (other builds: use --env, it is read at build time)
   --include PATH        upload a normally ignored path, repeatable
+  --preview[=NAME]      run this folder as a preview with its own URL; the app itself is not changed
+                        (default name: your user name and the git branch; send it again to update it)
+                        works for compose, app.yaml and static apps too; add --static, or pass a .zip, for a built site
   --upload-hash HASH    rebuild an earlier upload that is still stored: the full digest or a unique prefix of 8+ characters (default retention 7 days)
   --timeout duration    stop following the deploy after this long (default %[2]s)
   --static              publish as a static site, no build (implied for a .zip)
@@ -553,14 +666,17 @@ Flags:
   --watch               follow the deploy live: phases, folded logs, final verdict (Ctrl-C detaches, the deploy keeps running)
                         "%[1]s deploy --watch DEPLOY-ID" re-attaches. Exit 0 healthy, 7 failed, 6 watch timeout, 130 detached
   --watch-timeout dur   stop watching after this long (env APP_DEPLOY_WATCH_TIMEOUT, default 30m)
+  --notify              with --watch: terminal bell and desktop notice when the deploy ends (macOS, Linux with notify-send)
   --dry-run             list the files that would be uploaded, send nothing
   --yes, -y             do not ask for confirmation on a terminal
   --token, --api-url, --profile, --json, --output, --query as for every command
 
 Size limit: %[3]s (default 512 MiB, compressed), also enforced by the server.
 
-Example:
+Examples:
   %[1]s deploy ./my-app --env LOG_LEVEL=info
+  %[1]s deploy ./my-app --preview
+  %[1]s deploy ./dist --static --preview --app my-site
 `, prog, defaultDeployUploadWait, envUploadMaxBytes, envDeployCertWait, defaultDeployCertWait)
 }
 

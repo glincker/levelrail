@@ -86,7 +86,8 @@ describe('Alerts page states', () => {
     )
     renderPage()
     expect(screen.queryByRole('tablist')).toBeNull()
-    expect(screen.queryByRole('link')).toBeNull()
+    // Only the outage recovery link of the page header is there.
+    expect(screen.queryAllByRole('link')).toHaveLength(1)
     expect(screen.queryByRole('button')).toBeNull()
   })
 

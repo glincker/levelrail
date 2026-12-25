@@ -18,6 +18,7 @@ import (
 
 	"github.com/distribution/reference"
 
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -481,6 +482,22 @@ func (rt *Router) runRegistryPushOnce(r *http.Request, name string, push *regist
 	return rt.deployPushedDigest(r, *svc, spelled, push)
 }
 
+// waitedPushRefusal repeats the opt-in, webhook and window checks for a push deploy that waited for its server.
+func (rt *Router) waitedPushRefusal(ctx context.Context, svc store.DesiredService, req deploy.HeldRequest) error {
+	u, err := rt.imageAutoUpdates.GetImageAutoUpdate(ctx, svc.Name)
+	if err != nil {
+		return fmt.Errorf("%w: the update settings could not be checked", deploy.ErrDeferred)
+	}
+	// A deploy stored before the hash was kept cannot prove its webhook is still the live one.
+	if !u.Enabled || req.HookHash == "" || u.WebhookHash != req.HookHash {
+		return errors.New("auto-update was turned off or the webhook was rotated since the push")
+	}
+	if reason := rt.imagePushWindowReason(ctx, svc, u); reason != "" {
+		return fmt.Errorf("%w: %s", deploy.ErrDeferred, reason)
+	}
+	return nil
+}
+
 func (rt *Router) deployPushedDigest(r *http.Request, svc store.DesiredService, spelledRepo string, push *registryPush) (string, int) {
 	ctx := r.Context()
 	// The registry is the truth: a payload digest is only a claim, and a replayed or forged one must not pick the image.
@@ -512,7 +529,7 @@ func (rt *Router) deployPushedDigest(r *http.Request, svc store.DesiredService, 
 		}
 	}
 	cw := &captureWriter{header: http.Header{}}
-	rt.applyDeploy(cw, r, svc, deployTriggerRequest{Image: image, Confirm: true, Pull: true}, "")
+	rt.applyDeploy(cw, r, svc, deployTriggerRequest{Image: image, Confirm: true, Pull: true, QueueWhileOffline: true, hookHash: push.hookHash}, "")
 	if cw.status >= 200 && cw.status < 300 {
 		rt.supersedePushApprovals(r, svc.Name, image, *push)
 	}
@@ -637,9 +654,18 @@ func (rt *Router) pushRotator(ctx context.Context, name string) (string, error) 
 // pushOutcome turns what applyDeploy wrote into the one-line result the UI and CLI show.
 func pushOutcome(cw *captureWriter, digest string) string {
 	if cw.status >= 200 && cw.status < 300 {
-		var res deployTriggerResult
-		if json.Unmarshal(cw.body.Bytes(), &res) == nil && res.PendingApproval != nil {
-			return "awaiting approval to deploy " + shortDigest(digest)
+		// Not deployTriggerResult: its embedded app pointer is unexported, so decoding an app into it fails.
+		var res struct {
+			PendingApproval *json.RawMessage  `json:"pending_approval"`
+			WaitingForNode  *nodeWaitResource `json:"waiting_for_node"`
+		}
+		if json.Unmarshal(cw.body.Bytes(), &res) == nil {
+			if res.PendingApproval != nil {
+				return "awaiting approval to deploy " + shortDigest(digest)
+			}
+			if res.WaitingForNode != nil {
+				return "waiting for server " + res.WaitingForNode.Node + " to come back to deploy " + shortDigest(digest)
+			}
 		}
 		return "deployed pushed digest " + shortDigest(digest)
 	}

@@ -12,6 +12,7 @@ import (
 type MailDNSRequest struct {
 	mailrecords.Spec
 	ReplaceExisting []string `json:"replace_existing,omitempty"`
+	Only            []string `json:"only,omitempty"`
 	Confirm         bool     `json:"confirm,omitempty"`
 	PlanHash        string   `json:"plan_hash,omitempty"`
 }

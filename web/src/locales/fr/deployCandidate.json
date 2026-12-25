@@ -1,0 +1,43 @@
+{
+  "title": "Essayer une version avant sa mise en ligne",
+  "hint": "Lance une nouvelle version à côté de l'app en ligne, à une adresse privée. Les visiteurs gardent la version en ligne.",
+  "start": "Essayer une version",
+  "startTitle": "Essayer une version de {{name}}",
+  "starting": "Démarrage...",
+  "cancel": "Annuler",
+  "source": "Origine de la version",
+  "from": {
+    "ref": "Construire depuis Git",
+    "image": "Utiliser une image"
+  },
+  "label": {
+    "ref": "Branche, tag ou commit",
+    "image": "Image"
+  },
+  "refHint": "Laissez vide pour construire la branche connectée.",
+  "helpers": "Exécuter aussi les conteneurs d'initialisation et les sidecars",
+  "helpersHint": "Ils utilisent les variables de l'app : une migration dans l'un d'eux modifie la vraie base de données.",
+  "onTrial": "Essai de {{version}}",
+  "visitorsStay": "Les visiteurs gardent la version en ligne.",
+  "waitingApproval": "En attente d'approbation avant la mise en ligne.",
+  "removed": "Suppression",
+  "open": "Ouvrir",
+  "makeLive": "Mettre en ligne",
+  "discard": "Abandonner",
+  "tryAgain": "Réessayer",
+  "promoteTitle": "Mettre cette version en ligne sur {{name}} ?",
+  "promoteDescription": "Déploie exactement la version essayée, avec les vérifications habituelles. L'adresse privée est ensuite supprimée.",
+  "discardTitle": "Abandonner cette version ?",
+  "discardDescription": "Arrête la copie et supprime son adresse privée. L'app en ligne n'est pas modifiée.",
+  "servicesLabel": "Service à essayer",
+  "serviceOnTrial": "{{service}} (à l'essai)",
+  "servicesHint": "Ce dépôt déploie ces services ensemble. Seul le service choisi est construit et mis en ligne, les autres ne changent pas.",
+  "serviceBlocked": "Ce service ne peut pas être essayé pour le moment : {{reason}}.",
+  "status": {
+    "building": "Construction",
+    "starting": "Démarrage",
+    "ready": "Prête à ouvrir",
+    "failed": "Échec",
+    "removing": "Suppression"
+  }
+}

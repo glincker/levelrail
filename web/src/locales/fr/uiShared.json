@@ -49,14 +49,18 @@
     "shownOf": "{{shown}} lignes sur {{total}}",
     "wrap": "Renvoyer à la ligne",
     "copySelection": "Copier la sélection",
-    "copyAll": "Copier tout le visible"
+    "copyAll": "Copier tout le visible",
+    "noErrors": "Aucune erreur dans ces lignes",
+    "errorPosition": "{{position}} sur {{total}}"
   },
   "filterChips": {
     "group": "Filtres actifs",
     "clearAll": "Effacer tous les filtres",
     "showing": "{{shown}} affichés sur {{total}}",
     "emptyTitle": "Rien ne correspond à ces filtres",
-    "emptyBody": "Les {{total}} éléments sont toujours là. Retirez un filtre ou effacez-les tous.",
+    "emptyBody_one": "{{count}} élément est toujours là. Retirez un filtre ou effacez-les tous.",
+    "emptyBody_many": "Les {{count}} éléments sont toujours là. Retirez un filtre ou effacez-les tous.",
+    "emptyBody_other": "Les {{count}} éléments sont toujours là. Retirez un filtre ou effacez-les tous.",
     "status": "Statut : {{value}}",
     "search": "Recherche : {{value}}",
     "tag": "Tag : {{value}}",
@@ -91,5 +95,22 @@
     "teamBadge": "Équipe",
     "save": "Enregistrer la vue"
   },
-  "sidebarPrimary": "Primary"
+  "sidebarPrimary": "Primary",
+  "pasteField": "Coller",
+  "effects": {
+    "label": "Effets visuels : {{name}}",
+    "menu": "Effets visuels",
+    "full": {
+      "name": "Complets",
+      "hint": "Lumière lente et étapes fluides"
+    },
+    "calm": {
+      "name": "Calmes",
+      "hint": "Images fixes, fondus courts"
+    },
+    "simple": {
+      "name": "Simple",
+      "hint": "Page sobre, sans effets"
+    }
+  }
 }

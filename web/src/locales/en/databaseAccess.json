@@ -64,7 +64,13 @@
     "deleteBody": "The login is removed and its sessions end. Anything it created is kept and handed to the admin role.",
     "deleteConfirm": "Delete user",
     "cancel": "Cancel",
-    "rotateRestarted": "Restarted to pick up the new credential: {{apps}}."
+    "rotateRestarted": "Restarted to pick up the new credential: {{apps}}.",
+    "rotateConfirmTitle": "Rotate the password for {{name}}?",
+    "rotateConsequence": "{{name}} gets a new password and open sessions end. Connected apps may restart or lose access.",
+    "disableConfirmTitle": "Disable {{name}}?",
+    "disableConsequence": "{{name}} can no longer log in. Connected apps may lose access.",
+    "copyName": "Copy username {{name}}",
+    "nameCopied": "Username copied"
   },
   "create": {
     "title": "Create a database user",

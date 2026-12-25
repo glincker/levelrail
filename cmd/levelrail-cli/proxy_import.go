@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/caddyconf"
 	"github.com/glincker/levelrail/internal/iac"
 	"github.com/glincker/levelrail/internal/nginxconf"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
@@ -29,9 +30,9 @@ func (a appOverrides) Set(v string) error {
 	return nil
 }
 
-// runProxyImport converts nginx files on this machine; it never contacts a server.
+// runProxyImport converts nginx or Caddy files on this machine; it never contacts a server.
 func runProxyImport(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs := flag.NewFlagSet(prog+" proxy import nginx", flag.ContinueOnError)
+	fs := flag.NewFlagSet(prog+" proxy import", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	apps := appOverrides{}
 	out := fs.String("out", "", "directory for the documents and the report (default: print to stdout)")
@@ -44,7 +45,7 @@ func runProxyImport(prog string, args []string, stdout, stderr io.Writer, lookup
 	asJSON := fs.Bool("json", false, "print the report as JSON")
 	fs.Var(apps, "app", "app for a host name, upstream or address, as NAME=APP (repeatable)")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s proxy import nginx <file or dir> [--out dir] [--app NAME=APP] [--strict]\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s proxy import nginx|caddy <file or dir> [--out dir] [--app NAME=APP] [--strict]\n", prog)
 		fs.PrintDefaults()
 	}
 	usage := fs.Usage
@@ -52,8 +53,12 @@ func runProxyImport(prog string, args []string, stdout, stderr io.Writer, lookup
 		usage()
 		return exitUsage
 	}
+	format := args[0]
+	convert := nginxconf.Import
 	switch args[0] {
 	case "nginx":
+	case "caddy":
+		convert = caddyconf.Import
 	default:
 		usage()
 		return exitUsage
@@ -75,25 +80,25 @@ func runProxyImport(prog string, args []string, stdout, stderr io.Writer, lookup
 		usage()
 		return exitUsage
 	}
-	res, err := nginxconf.Import(paths[0], nginxconf.Options{
+	res, err := convert(paths[0], nginxconf.Options{
 		Limits: nginxconf.LimitsFromEnv(lookupEnv), Prefix: *prefix, Apps: apps,
 		Valid: validConfigDocument, MaxHeaderRules: trafficpolicy.LimitsFromEnv(os.Getenv).MaxHeaderRules,
 	})
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "import nginx: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "import %s: %v\n", format, err)
 		return exitValidation
 	}
-	if *container != "" && *certDir != "" && *dynamicDir != "" {
+	if format == "nginx" && *container != "" && *certDir != "" && *dynamicDir != "" {
 		doc, err := iac.RenderProxyDocument(map[string]string{"integration": "nginx_file", "container": *container, "cert_dir": *certDir, "dynamic_dir": *dynamicDir})
 		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "import nginx: %v\n", err)
+			_, _ = fmt.Fprintf(stderr, "import %s: %v\n", format, err)
 			return exitValidation
 		}
 		res.Files = append(res.Files, nginxconf.File{Name: "proxy-integration.yaml", Data: []byte(doc)})
 	}
 	report, err := json.MarshalIndent(res.Report, "", "  ")
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "import nginx: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "import %s: %v\n", format, err)
 		return exitValidation
 	}
 	if *out != "" {
@@ -101,7 +106,7 @@ func runProxyImport(prog string, args []string, stdout, stderr io.Writer, lookup
 			nginxconf.File{Name: "import-report.md", Data: []byte(res.Report.Markdown())},
 			nginxconf.File{Name: "import-report.json", Data: report})
 		if err := writeImportFiles(*out, files, *force); err != nil {
-			_, _ = fmt.Fprintf(stderr, "import nginx: %v\n", err)
+			_, _ = fmt.Fprintf(stderr, "import %s: %v\n", format, err)
 			return exitValidation
 		}
 	}
@@ -123,7 +128,7 @@ func runProxyImport(prog string, args []string, stdout, stderr io.Writer, lookup
 		}
 	}
 	if n := res.Report.Counts()[nginxconf.StatusUnsupported]; *strict && n > 0 {
-		_, _ = fmt.Fprintf(stderr, "import nginx: %d unsupported directive(s) and --strict is set\n", n)
+		_, _ = fmt.Fprintf(stderr, "import %s: %d unsupported directive(s) and --strict is set\n", format, n)
 		return exitValidation
 	}
 	return exitOK

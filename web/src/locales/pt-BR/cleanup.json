@@ -199,7 +199,7 @@
   },
   "unused": {
     "title": "Itens sem uso",
-    "noDelete": "Esta lista apenas informa. Nada é excluído.",
+    "noDelete": "Nada é excluído. Um banco de dados sem uso pode receber backup e ser parado.",
     "stopped_one": "Parado há {{count}} dia",
     "stopped_other": "Parado há {{count}} dias",
     "reason": {
@@ -208,7 +208,62 @@
       "no_reference": "Nada faz referência a isso"
     },
     "empty": "Nada sem uso no momento.",
-    "error": "Não foi possível carregar o relatório de itens sem uso."
+    "error": "Não foi possível carregar o relatório de itens sem uso.",
+    "databases": {
+      "unsupported": "Este servidor não consegue verificar se um banco de dados está em uso. Atualize-o primeiro.",
+      "noPermission": "Parar um banco de dados exige a permissão write:sensitive.",
+      "action": "Fazer backup e parar",
+      "actionFor": "Fazer backup e parar {{name}}",
+      "kept_one": "{{count}} banco de dados é mantido",
+      "kept_other": "{{count}} bancos de dados são mantidos",
+      "dialog": {
+        "title": "Fazer backup e parar {{name}}",
+        "nothingDeleted": "Nada é excluído: os dados ficam no servidor e o banco pode ser iniciado novamente.",
+        "schedule": "O agendamento de backup ({{schedule}}) fica pausado enquanto ele estiver parado.",
+        "loading": "Carregando destinos de backup...",
+        "targetError": "Não foi possível carregar os destinos de backup: {{message}}",
+        "noTarget": "Ainda não há destino de backup, então não é possível fazer backup.",
+        "addTarget": "Adicionar um destino de backup",
+        "target": "Destino de backup",
+        "pickTarget": "Escolha um destino",
+        "typeName": "Digite {{name}} para confirmar",
+        "progress": "Progresso",
+        "keepOpen": "Mantenha esta página aberta",
+        "cancel": "Cancelar",
+        "close": "Fechar",
+        "blindSpot_one": "Um cliente que se conecta menos de uma vez em {{count}} dia, ou só por um instante, pode não ter sido visto.",
+        "blindSpot_other": "Um cliente que se conecta menos de uma vez em {{count}} dias, ou só por um instante, pode não ter sido visto."
+      },
+      "step": {
+        "check": "Verificar se continua sem uso",
+        "backup": "Fazer um novo backup do banco principal",
+        "pin": "Fixar o backup",
+        "stop": "Parar o banco de dados"
+      },
+      "state": {
+        "stopped": "parado",
+        "running": "em execução",
+        "unknown": "não foi possível ler"
+      },
+      "result": {
+        "stopped": "{{name}} está parado. Os dados e o backup {{backup}} são mantidos, e o backup está fixado.",
+        "changed": "O banco de dados mudou desde que o plano foi mostrado, então nada foi feito. {{detail}}",
+        "unclear": "A resposta se perdeu, então o resultado da parada é incerto. Estado atual do banco: {{state}}. O backup {{backup}} é mantido.",
+        "timeout": "O backup não terminou a tempo. Ele ainda pode terminar.",
+        "notSuspended": "O servidor não o parou.",
+        "backupFailed": "O backup falhou: {{detail}}",
+        "notStopped": "O banco de dados não foi parado. Etapa com falha: {{step}}.",
+        "backupKept": "O backup {{backup}} foi feito e é mantido.",
+        "backupStarted": "O backup {{backup}} foi iniciado. Confira-o no histórico de backups.",
+        "notPinned": "Não foi possível protegê-lo da limpeza."
+      },
+      "start": {
+        "action": "Iniciar novamente",
+        "started": "{{name}} está sendo iniciado novamente.",
+        "failed": "Não foi possível iniciar. {{detail}}",
+        "unclear": "A resposta se perdeu. Estado atual do banco: {{state}}."
+      }
+    }
   },
   "disk": {
     "title": "Disco",
@@ -266,5 +321,14 @@
       "label": "Disco {{percent}}% usado",
       "title": "O disco passou do limite de limpeza, abrir a central de limpeza"
     }
+  },
+  "pressure": {
+    "critical": "Disco quase cheio",
+    "low": "O espaço em disco está ficando baixo",
+    "free": "{{size}} livres ({{percent}}%) no volume de dados.",
+    "reclaimable": "Cerca de {{size}} de dados do Docker sem uso podem ser recuperados.",
+    "risk": "Builds e deploys podem falhar se o espaço acabar.",
+    "seeUsage": "Ver o que ocupa o disco",
+    "dismiss": "Dispensar por enquanto"
   }
 }

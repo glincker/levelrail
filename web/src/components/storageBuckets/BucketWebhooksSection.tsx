@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -19,6 +19,10 @@ import {
   useDeleteBucketWebhook,
   type BucketWebhook,
 } from '../../queries/bucketWebhooks'
+
+const BucketResendFailed = lazy(
+  () => import('../webhookCatchup/BucketResendFailed'),
+)
 
 const EVENT_KEY = {
   'object.created': 'events.created',
@@ -131,6 +135,11 @@ function WebhookRow({
       {open ? (
         <>
           <Deliveries bucketId={bucketId} id={hook.id} />
+          {canWrite ? (
+            <Suspense fallback={null}>
+              <BucketResendFailed bucketId={bucketId} hookId={hook.id} />
+            </Suspense>
+          ) : null}
           <WebhookAttempts kind="bucket" targetId={hook.id} />
         </>
       ) : null}

@@ -18,6 +18,7 @@ func main() {
 	prog := normalizeProg(os.Args[0])
 	// Piped stdin or stdout implies CI mode; run() only sees env so tests stay deterministic.
 	forceCI = !isTerminal(os.Stdin) || !isTerminal(os.Stdout)
+	restoreConsole := enableConsoleANSI(os.Stdout, os.Stderr)
 	finishHint := startUpdateHint(prog, os.Args[1:], os.Stderr, os.LookupEnv)
 	args, noPager := extractNoPagerFlag(os.Args[1:])
 	out, stopPager := startPager(prog, args, noPager, os.Stdout, os.LookupEnv)
@@ -27,6 +28,7 @@ func main() {
 	if code == exitOK {
 		maybeSkewWarn(prog, os.Args[1:], os.Stderr, isTerminal(os.Stderr), os.LookupEnv, time.Now)
 	}
+	restoreConsole()
 	os.Exit(code)
 }
 
@@ -95,6 +97,10 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		apiclient.SetDebugTrace(nil)
 	}
 
+	// Only a person at a terminal gets the overview; scripts keep the usage text and exit code.
+	if len(args) == 0 && !ciMode && homeIsTerminal(stdout) {
+		return runHome(prog, stdout, stderr, lookupEnv)
+	}
 	if len(args) == 0 {
 		printLogo(stderr, lookupEnv, clistyle.LogoState{Context: clistyle.CtxHelp})
 		_, _ = fmt.Fprint(stderr, simpleUsage(prog))
@@ -167,6 +173,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runBackupAlias(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore":
 		return runRestoreAlias(prog, args[1:], stdout, stderr, lookupEnv)
+	case "errors":
+		return runFleetErrors(prog, args[1:], stdout, stderr, lookupEnv)
 	case "incidents":
 		return runIncidents(prog, args[1:], stdout, stderr, lookupEnv)
 	case "analysis":
@@ -237,6 +245,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runSleep(prog, args[1:], stdout, stderr, lookupEnv)
 	case "schedules":
 		return runSchedules(prog, args[1:], stdout, stderr, lookupEnv)
+	case "recover":
+		return runRecover(prog, args[1:], stdout, stderr, lookupEnv)
 	case "backups":
 		return runBackups(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pitr":
@@ -644,6 +654,7 @@ Usage:
   %[1]s git remote add|show|rotate|branch|revoke <app> [flags]   deploy with git push to your own server (beta)
   %[1]s apps rollback <name> [flags]   redeploy an older image (same endpoint as deploy)
   %[1]s apps restart <name> [flags]     recreate the running container, no image change
+  %[1]s apps open <name> [--print]   open the app's public URL in your browser
   %[1]s apps status <name> [flags]   show an app's current reconcile conditions
   %[1]s apps network <name> [flags]   show the live traffic path: container port, host port, running
   %[1]s apps aliases <name> [--set a,b | --clear]   extra DNS names for this app on shared private networks
@@ -667,6 +678,7 @@ Usage:
   %[1]s preview status|enable|disable|capture|prune <app> [flags]   deploy preview screenshots (opt-in per app)
   %[1]s previews list|delete|extend|settings|approve [flags]   per pull request preview environments
   %[1]s deployments list|summary|watch [flags]   deploys across all apps, filterable, with live stream
+  %[1]s errors list|causes|resolve|ignore [flags]   errors of all apps, grouped by shared cause
   %[1]s environments list|create|update|delete [flags]   instance-wide dev, test, uat, production and custom environments
   %[1]s apps move-env <name> <environment-id> [--confirm]   move an app to another environment
   %[1]s databases move-env <name> <environment-id> [--confirm]   move a database to another environment
@@ -676,7 +688,7 @@ Usage:
   %[1]s cloudflare-tunnel get|set|disconnect [flags]   expose the control plane through a Cloudflare Tunnel
   %[1]s tailscale status|connect|serve|unserve|disconnect [flags]   reach the dashboard and apps over your tailnet
   %[1]s vault get|set|disconnect [flags]               configure resolving app secrets from an external HashiCorp Vault
-  %[1]s channels list|create|delete|test [flags]           manage notification channels (Slack, Discord, Telegram, email, Pushover, webhook)
+  %[1]s channels list|create|delete|test|kinds [flags]          manage notification channels (Slack, Discord, Telegram, email, Pushover, webhook)
   %[1]s push-subscriptions list|revoke [flags]             list or revoke registered browser push subscriptions
   %[1]s alerts silences|silence|maintenance|history        mute alerts, schedule maintenance windows, review alert history
   %[1]s status-page get|set|preview|components|incidents    manage the opt-in public status page
@@ -848,7 +860,7 @@ Usage:
   %[1]s profile list [flags]           list configured credentials profiles and their API URLs
   %[1]s tokens create|list|revoke [flags]   manage API tokens (requires a live session, see "%[1]s tokens -h")
   %[1]s mobile pair|devices [flags]   pair a phone with the mobile app and manage paired phones
-  %[1]s server-links list|show|status|invite|accept|phrase|confirm|grants|suspend|resume|revoke [flags]   link this server to another one and choose what it may see or deploy
+  %[1]s server-links list|show|status|invite|accept|phrase|confirm|grants|suspend|resume|revoke [flags]   link this server to another one and choose what it may see
   %[1]s pairings list|revoke [flags]   list and revoke pending CLI, mobile and node pairing codes
   %[1]s plugins list|show|inspect|install|upgrade|approve|enable|disable|restart|uninstall|run|trust [flags]   signed plugins (needs the plugins experimental feature)
   %[1]s import apps --from coolify|dokploy|caprover --url URL --token-stdin --plan   move apps from another platform (start here)

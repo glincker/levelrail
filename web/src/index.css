@@ -583,7 +583,8 @@ body {
   --sidebar-accent: var(--glinr-surface-overlay);
   --sidebar-accent-foreground: var(--glinr-color-fg);
   --border: var(--glinr-border);
-  --input: var(--glinr-border-control);
+  /* Faint on purpose: controls read by their fill. The strong control border stays on checkboxes and radios. */
+  --input: oklch(1 0 0 / 8%);
   --sidebar-border: var(--glinr-border);
 }
 
@@ -1099,5 +1100,25 @@ body {
     ):not(a, button, table, .border-0) {
     margin: 0.75rem 1rem;
     max-width: calc(100% - 2rem);
+  }
+}
+
+/* Icons answer the pointer: only the icon grows, never the row or card around it. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(a[href], button, [role='menuitem'], [role='tab'], summary) svg,
+  [data-slot='glass-tile'] svg {
+    transition: scale 160ms ease-out;
+  }
+  :where(
+      a[href],
+      button:not(:disabled),
+      [role='menuitem'],
+      [role='tab'],
+      summary
+    ):hover
+    svg,
+  :where([data-slot='card'], li):hover > * [data-slot='glass-tile'] svg,
+  [data-slot='glass-tile']:hover svg {
+    scale: 1.12;
   }
 }

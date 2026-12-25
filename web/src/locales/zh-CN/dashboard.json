@@ -3,7 +3,9 @@
     "askAi": "询问 AI",
     "review": "查看",
     "retryCopy": "重试复制",
-    "openDatabase": "打开数据库"
+    "openDatabase": "打开数据库",
+    "runAgain": "重新运行",
+    "openTasks": "打开任务"
   },
   "fleet": {
     "reserved": {
@@ -169,7 +171,8 @@
       "canceled": "已取消",
       "pending": "排队至节点恢复",
       "refused": "已拒绝"
-    }
+    },
+    "connectRepo": "连接仓库"
   },
   "strip": {
     "unchecked": "无法完成全部检查,状态未知",
@@ -203,7 +206,9 @@
       "grid": "网格视图",
       "list": "列表视图"
     },
-    "open": "打开 {{domain}}"
+    "open": "打开 {{domain}}",
+    "clearSearch": "清除搜索",
+    "logs": "{{name}} 的日志"
   },
   "widgets": {
     "attention": "推荐的下一步",
@@ -466,6 +471,7 @@
     "afternoonPlain": "下午好",
     "eveningPlain": "晚上好",
     "latePlain": "夜深了还在忙",
+    "firstRun": "还没有应用。从下方上线第一个吧。",
     "failing_other": "{{count}} 个应用出现故障",
     "disk": "磁盘已用 {{percent}}%",
     "backups_other": "{{count}} 个资源需要检查备份",
@@ -479,6 +485,21 @@
     "nameDismiss": "暂不"
   },
   "problems": {
+    "run": {
+      "backupStarted": "正在备份 {{name}}",
+      "backupDone": "{{name}} 备份成功",
+      "backupFailed": "{{name}} 备份失败：{{error}}",
+      "drillStarted": "正在对 {{name}} 进行恢复演练",
+      "drillDone": "{{name}} 恢复演练通过",
+      "drillFailed": "{{name}} 恢复演练失败：{{error}}",
+      "noTarget": "{{name}} 没有备份目标。请打开数据库进行设置。",
+      "noBackup": "{{name}} 还没有可测试的成功备份。",
+      "slow": "仍在运行。打开 {{name}} 查看进度。",
+      "notRecorded": "服务器没有记录本次运行。请检查服务器日志。",
+      "taskStarted": "{{name}} 的任务正在运行",
+      "taskDone": "{{name}} 的任务已成功",
+      "taskFailed": "{{name}} 的任务失败：{{error}}"
+    },
     "critical": "严重",
     "warning": "警告",
     "actionFor": "{{action}}:{{title}}",
@@ -523,9 +544,12 @@
       "capacity": "可用磁盘或内存不足。",
       "node": "服务器已停止上报。",
       "cert": "访问者可能会看到安全警告。",
-      "generic": "详情中有服务器上报的内容。"
+      "generic": "详情中有服务器上报的内容。",
+      "task": "某个定时任务持续失败。"
     },
     "action": {
+      "backupNow": "立即备份",
+      "drill": "运行演练",
       "recreate": "用新容器重启",
       "restart": "重启",
       "rollback": "回滚",
@@ -534,7 +558,8 @@
       "seeCheck": "查看检查",
       "backup": "设置备份",
       "review": "查看",
-      "retryCopy": "重试复制"
+      "retryCopy": "重试复制",
+      "runTask": "重新运行"
     }
   },
   "rail": {

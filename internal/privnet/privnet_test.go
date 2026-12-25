@@ -317,3 +317,53 @@ func TestNamesPublishesExtraDNSNamesAsAliases(t *testing.T) {
 		t.Errorf("a1 withheld = %s, want cache", got)
 	}
 }
+
+func TestControllerLeavesHeldReleaseWithoutNames(t *testing.T) {
+	held, current := ctr("c1", "web"), ctr("c2", "web")
+	held.Name, current.Name = "web-0123abcd", "web-4567abcd"
+	held.Networks = append(held.Networks, docker.ContainerNetwork{Name: "t-pn-n1"})
+	rt := &aliasRuntime{
+		aliases:     map[string][]string{"t-app-web/c1": {"held.release"}, "t-app-web/c2": {"web"}, "t-pn-n1/c1": {"web"}},
+		fakeRuntime: &fakeRuntime{networks: map[string]bool{}, containers: []docker.ContainerState{held, current}},
+	}
+	src := fakeSource{
+		apps: []store.App{{ID: "web", Name: "web"}},
+		nets: []store.PrivateNetwork{{ID: "n1", Name: "data", Members: []string{"web"}}},
+		svcs: []store.DesiredService{{Name: "web", AppID: "web"}},
+	}
+	if _, err := NewController(&src, &dropAliases{rt}, "t", "").Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got := rt.aliases["t-pn-n1/c1"]; len(got) != 0 {
+		t.Errorf("held release aliases = %v, want none", got)
+	}
+	if got := strings.Join(rt.aliases["t-pn-n1/c2"], ","); got != "c2,web" {
+		t.Errorf("current release aliases = %q", got)
+	}
+}
+
+func TestControllerKeepsUnknownContainersAndNetworksWhileHeld(t *testing.T) {
+	member, known := ctr("c1", "unknown"), ctr("c2", "a")
+	known.Networks = append(known.Networks, docker.ContainerNetwork{Name: "t-pl-old"})
+	member.Networks = append(member.Networks, docker.ContainerNetwork{Name: "t-pl-old"})
+	rt := &fakeRuntime{networks: map[string]bool{"t-pl-old": true}, containers: []docker.ContainerState{member, known}}
+	src := fakeSource{apps: []store.App{{ID: "a", Name: "a"}}}
+	why := "a restore waits"
+	c := NewController(&src, rt, "t", "").WithHold(func() string { return why })
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(rt.removed) != 0 || len(rt.containers[0].Networks) != 2 {
+		t.Fatalf("removed = %v, networks = %v while held", rt.removed, rt.containers[0].Networks)
+	}
+	if len(rt.containers[1].Networks) != 1 {
+		t.Fatalf("networks = %v, want a known app off the network it is no longer part of", rt.containers[1].Networks)
+	}
+	why = ""
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(rt.removed) != 1 || len(rt.containers[0].Networks) != 1 {
+		t.Fatalf("removed = %v, networks = %v after the hold ended", rt.removed, rt.containers[0].Networks)
+	}
+}

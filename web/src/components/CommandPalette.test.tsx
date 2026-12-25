@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -6,10 +13,11 @@ import palette from '../locales/en/palette.json'
 import common from '../locales/en/common.json'
 import settings from '../locales/en/settings.json'
 import paletteSettings from '../locales/en/paletteSettings.json'
-import type { SearchHit } from '../queries/search'
+import type { SearchHit, SearchInterpretation } from '../queries/search'
 import { appListQueryOptions } from '../queries/apps'
 import type { AttentionItem } from '../lib/attention'
 import { CommandPalette } from './CommandPalette'
+import { usePaletteBaseItems } from '../hooks/usePaletteBaseItems'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 let experimentalOn: string[] = ['ai-chat']
@@ -20,6 +28,7 @@ const onOpenChange = vi.fn()
 const router = { routesByPath: {} }
 let problems: AttentionItem[] = []
 let routeSearch: Record<string, unknown> = {}
+let pathname = '/'
 let canDeploy = true
 let canvasShell = false
 
@@ -32,7 +41,7 @@ vi.mock('@tanstack/react-router', () => ({
     select: (s: {
       location: { pathname: string; search: Record<string, unknown> }
     }) => unknown
-  }) => select({ location: { pathname: '/', search: routeSearch } }),
+  }) => select({ location: { pathname, search: routeSearch } }),
 }))
 vi.mock('react-i18next', () => ({
   useTranslation: (ns?: string) => ({
@@ -97,7 +106,9 @@ const hit = (over: Partial<SearchHit> & Pick<SearchHit, 'kind' | 'title'>) => ({
 })
 
 let searchHits: SearchHit[] = []
+let interpretation: SearchInterpretation | undefined
 let templateRows: unknown[] = []
+let alternatives: { type: string; query: string }[] = []
 let searchStatus = 200
 const fetchMock = vi.fn((url: string, init?: RequestInit) => {
   const json = (body: unknown, status = 200) =>
@@ -118,7 +129,12 @@ const fetchMock = vi.fn((url: string, init?: RequestInit) => {
   if (url.startsWith('/api/v1/search/usage')) return json({}, 204)
   if (url.startsWith('/api/v1/search?')) {
     if (searchStatus !== 200) return json({ error: 'boom' }, searchStatus)
-    return json({ hits: searchHits, total: searchHits.length })
+    return json({
+      hits: searchHits,
+      total: searchHits.length,
+      interpretation,
+      alternatives,
+    })
   }
   return json({}, 404)
 })
@@ -148,10 +164,12 @@ beforeEach(() => {
   canvasShell = false
   problems = []
   routeSearch = {}
+  pathname = '/'
   canDeploy = true
   experimentalOn = ['ai-chat']
   searchHits = []
   templateRows = []
+  alternatives = []
   searchStatus = 200
   window.localStorage.clear()
   vi.stubGlobal('fetch', fetchMock)
@@ -163,6 +181,21 @@ afterEach(() => {
 })
 
 describe('CommandPalette', () => {
+  it('sends the current page as context and drops it from its chip', async () => {
+    const user = userEvent.setup()
+    pathname = '/apps/blog/logs'
+    interpretation = { verb: 'restart', context: 'app:blog', parts: [] }
+    renderPalette()
+    await user.type(screen.getByRole('combobox'), 'restart')
+    const chip = await screen.findByRole('button', {
+      name: 'Stop using blog from this page',
+    })
+    expect(searchCalls().at(-1)).toContain('context=app%3Ablog')
+    interpretation = undefined
+    await user.click(chip)
+    await waitFor(() => expect(searchCalls().at(-1)).not.toContain('context='))
+  })
+
   it('shows only the pill until the user types or presses Down', async () => {
     const user = userEvent.setup()
     renderPalette()
@@ -701,6 +734,107 @@ describe('CommandPalette', () => {
       await screen.findByRole('option', { name: /Ask the assistant/ }),
     )
     expect(navigate).toHaveBeenCalledWith({ to: '/ai-assistant' })
+  })
+
+  it('offers the closest name and log search, with the assistant last', async () => {
+    alternatives = [
+      { type: 'closest', query: 'zzzzqa' },
+      { type: 'logs', query: 'zzzzqq' },
+    ]
+    const user = userEvent.setup()
+    renderPalette()
+    await user.type(screen.getByRole('combobox'), 'zzzzqq')
+    await screen.findByRole('option', { name: /Did you mean "zzzzqa"/ })
+    const rows = screen.getAllByRole('option').map((o) => o.textContent)
+    expect(rows[rows.length - 1]).toMatch(/Ask the assistant/)
+    await user.click(screen.getByRole('option', { name: /Search logs for/ }))
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/log-search',
+      search: { q: 'zzzzqq' },
+    })
+  })
+
+  it('selects the intent hit and reruns without a removed part', async () => {
+    searchHits = [
+      hit({ kind: 'app', title: 'web' }),
+      hit({ kind: 'deployment', title: 'Failed deployments', ref: 'page:x' }),
+    ]
+    interpretation = {
+      intent_ref: 'page:x',
+      parts: [{ type: 'state', value: 'failed', without: 'deploys' }],
+    }
+    const user = userEvent.setup()
+    renderPalette()
+    await user.type(screen.getByRole('combobox'), 'failed deploys')
+    const first = await screen.findByRole('option', {
+      name: /Failed deployments/,
+    })
+    expect(first).toHaveAttribute('aria-selected', 'true')
+    await user.click(
+      screen.getByRole('button', { name: 'Remove state failed' }),
+    )
+    expect(screen.getByRole('combobox')).toHaveValue('deploys ')
+    interpretation = undefined
+  })
+
+  it('gives every base item a unique key', () => {
+    router.routesByPath = { '/dns': {} }
+    const client = createTestQueryClient()
+    const { result } = renderHook(() => usePaletteBaseItems(vi.fn()), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    })
+    const keys = result.current.map((i) => i.key)
+    expect(keys).toContain('nav-dns')
+    expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([])
+    router.routesByPath = {}
+  })
+
+  it('answers "why is my site down" with the failing apps only', async () => {
+    problems = [
+      {
+        id: 'p1',
+        severity: 'critical',
+        title: 'blog is down',
+        detail: '',
+        target: { kind: 'app', name: 'blog' },
+      },
+    ]
+    templateRows = [
+      {
+        id: 'kuma',
+        name: 'Site monitor',
+        category: 'x',
+        slogan: 'why is my site down',
+      },
+    ]
+    interpretation = { verb: 'diagnose', state: 'failing', parts: [] }
+    const user = userEvent.setup()
+    renderPalette()
+    await user.type(screen.getByRole('combobox'), 'why is my site down')
+    const first = await screen.findByRole('option', { name: /Diagnose blog/ })
+    expect(first).toHaveAttribute('aria-selected', 'true')
+    expect(screen.queryByRole('option', { name: /Site monitor/ })).toBeNull()
+    interpretation = undefined
+  })
+
+  it('lists a typo hit for a safe verb above pages', async () => {
+    searchHits = [
+      hit({
+        kind: 'action',
+        title: 'Deploy blog',
+        ref: 'action:app.deploy:blog',
+        action: { id: 'app.deploy', ability: 'deploy', confirm: true },
+      }),
+    ]
+    interpretation = { verb: 'deploy', parts: [] }
+    const user = userEvent.setup()
+    renderPalette()
+    await user.type(screen.getByRole('combobox'), 'deploy blgo')
+    await screen.findByRole('option', { name: /Deploy blog/ })
+    expect(screen.getAllByRole('option')[0]).toHaveTextContent('Deploy blog')
+    interpretation = undefined
   })
 
   it('lists the create group when typing new', async () => {

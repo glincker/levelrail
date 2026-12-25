@@ -1,0 +1,28 @@
+{
+  "title": "Import CSV",
+  "file": "CSV file",
+  "delimiter": {
+    "label": "Delimiter",
+    "comma": "Comma",
+    "semicolon": "Semicolon",
+    "tab": "Tab",
+    "pipe": "Pipe"
+  },
+  "header": "First line holds the column names",
+  "emptyNull": "Empty cells become NULL",
+  "unreadable": "The file could not be read.",
+  "preview": "First rows of the file",
+  "fills": "Table column for {{column}}",
+  "skip": "Skip",
+  "status_one": "{{count}} row will be added in one transaction",
+  "status_other": "{{count}} rows will be added in one transaction",
+  "noMatch": "Match at least one column.",
+  "hint": "Nothing is changed until you import.",
+  "cancel": "Cancel",
+  "importing": "Importing...",
+  "import_one": "Import {{count}} row",
+  "import_other": "Import {{count}} rows",
+  "done_one": "{{count}} row added",
+  "done_other": "{{count}} rows added",
+  "doneUnknown": "File imported. The number of added rows is unknown."
+}

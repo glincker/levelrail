@@ -3,7 +3,9 @@
     "askAi": "Ask AI",
     "review": "Review",
     "retryCopy": "Retry the copy",
-    "openDatabase": "Open database"
+    "openDatabase": "Open database",
+    "runAgain": "Run again",
+    "openTasks": "Open tasks"
   },
   "fleet": {
     "reserved": {
@@ -182,7 +184,8 @@
       "canceled": "Canceled",
       "pending": "Queued until node returns",
       "refused": "Refused"
-    }
+    },
+    "connectRepo": "Connect a repository"
   },
   "strip": {
     "unchecked": "Could not check everything, health is unknown",
@@ -223,7 +226,9 @@
       "grid": "Grid view",
       "list": "List view"
     },
-    "open": "Open {{domain}}"
+    "open": "Open {{domain}}",
+    "clearSearch": "Clear search",
+    "logs": "Logs for {{name}}"
   },
   "widgets": {
     "attention": "Recommended next steps",
@@ -491,6 +496,7 @@
     "afternoonPlain": "Good afternoon",
     "eveningPlain": "Good evening",
     "latePlain": "Working late",
+    "firstRun": "No apps yet. Get the first one live below.",
     "failing_one": "{{count}} app is failing",
     "failing_other": "{{count}} apps are failing",
     "disk": "Disk is {{percent}}% full",
@@ -510,6 +516,21 @@
     "nameDismiss": "Not now"
   },
   "problems": {
+    "run": {
+      "backupStarted": "Backup of {{name}} is running",
+      "backupDone": "Backup of {{name}} succeeded",
+      "backupFailed": "Backup of {{name}} failed: {{error}}",
+      "drillStarted": "Restore drill of {{name}} is running",
+      "drillDone": "Restore drill of {{name}} passed",
+      "drillFailed": "Restore drill of {{name}} failed: {{error}}",
+      "noTarget": "{{name}} has no backup target. Open the database and set one.",
+      "noBackup": "{{name}} has no successful backup to test yet.",
+      "slow": "Still running. Open {{name}} to follow it.",
+      "notRecorded": "The server recorded nothing for this run. Check the server logs.",
+      "taskStarted": "A task of {{name}} is running",
+      "taskDone": "The task of {{name}} succeeded",
+      "taskFailed": "The task of {{name}} failed: {{error}}"
+    },
     "critical": "Critical",
     "warning": "Warning",
     "actionFor": "{{action}}: {{title}}",
@@ -554,9 +575,12 @@
       "capacity": "Free disk or memory is low.",
       "node": "The server stopped reporting in.",
       "cert": "Visitors may see a security warning.",
-      "generic": "Details has what the server reported."
+      "generic": "Details has what the server reported.",
+      "task": "A scheduled task keeps failing."
     },
     "action": {
+      "backupNow": "Back up now",
+      "drill": "Run drill",
       "recreate": "Restart with a new container",
       "restart": "Restart",
       "rollback": "Roll back",
@@ -565,7 +589,8 @@
       "seeCheck": "See the check",
       "backup": "Set up backups",
       "review": "Review",
-      "retryCopy": "Retry copy"
+      "retryCopy": "Retry copy",
+      "runTask": "Run again"
     }
   },
   "rail": {

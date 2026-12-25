@@ -25,9 +25,12 @@ Flags:
   --confirm              confirm promoting into a protected environment
   --include-env          also apply added and removed plain env keys
   --force                promote even if a source app is unhealthy
+  --at TIME              promote the current releases at this time instead of now, RFC 3339 or a duration
+                         like "in 2h"; every check runs again then
   --approve-batch BATCH  approve every promotion in a batch
   --idempotency-key KEY  a retried run with the same key is applied once (default: from project, envs and CI run id)
-  --wait                 block until every promoted app is healthy; exit 0 healthy, 5 failed, 6 timed out
+  --wait                 block until every promoted app is healthy; exit 0 healthy, 5 failed, 6 timed out,
+                         7 when an app was blocked or is held for approval, so it was not promoted
   --timeout string       with --wait, give up and exit 6 after this long (default 5m)
 `, prog)
 }
@@ -36,7 +39,7 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "environments promote", "print the result as JSON to stdout and nothing else", stderr)
 	var req apiclient.EnvironmentPromoteRequest
 	var preview bool
-	var batch, idemKey string
+	var batch, idemKey, at string
 	fs.StringVar(&req.From, "from", "", "source environment ID")
 	fs.StringVar(&req.To, "to", "", "destination environment ID")
 	fs.BoolVar(&preview, "preview", false, "show the diff without promoting")
@@ -45,6 +48,7 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 	fs.BoolVar(&req.Confirm, "confirm", false, "confirm promoting into a protected environment")
 	fs.BoolVar(&req.IncludeEnv, "include-env", false, "also apply added and removed plain env keys")
 	fs.BoolVar(&req.Force, "force", false, "promote even if a source app is unhealthy")
+	fs.StringVar(&at, "at", "", "promote at this time instead of now (RFC 3339 or a duration like \"in 2h\")")
 	fs.StringVar(&batch, "approve-batch", "", "approve every pending approval of this batch")
 	waitP, timeoutP := opWaitFlags(fs, "promoted apps are healthy")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, environmentsPromoteUsage(prog)) }
@@ -74,6 +78,11 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 	if preview && *waitP {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--dry-run and --preview cannot be combined with --wait, nothing is promoted"))
 	}
+	runAt, err := promoteRunAt(at, flagInUse(map[string]bool{"--preview": preview, "--wait": *waitP, "--force": req.Force}, "--preview", "--wait", "--force"))
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	req.RunAt = runAt
 	if preview {
 		prev, err := client.PreviewEnvironmentPromote(ctx, project, req.From, req.To)
 		if err != nil {
@@ -99,7 +108,11 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 		}
 	}
 	if idemKey == "" {
-		idemKey = idempotencyKey(lookupEnv, time.Now(), "environments-promote", project, req.From, req.To)
+		parts := []string{project, req.From, req.To}
+		if at != "" {
+			parts = append(parts, "at", at)
+		}
+		idemKey = idempotencyKey(lookupEnv, time.Now(), "environments-promote", parts...)
 	}
 	res, err := client.PromoteEnvironment(apiclient.WithIdempotencyKey(ctx, idemKey), project, req)
 	if err != nil {
@@ -107,6 +120,10 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 	}
 	code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
 		printPromoteRows(stdout, res.Apps)
+		if req.RunAt != "" {
+			printScheduledPromotions(stdout, prog, req.RunAt, res)
+			return
+		}
 		if res.BatchID != "" {
 			_, _ = fmt.Fprintf(stdout, "approval batch %s: %d pending; approve with: %s environments promote --approve-batch %s\n", res.BatchID, res.Pending, prog, res.BatchID)
 		}
@@ -117,18 +134,46 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 	return code
 }
 
-// waitPromotedApps waits for each promoted target app, returning the worst exit code.
+func printScheduledPromotions(out io.Writer, prog, runAt string, res apiclient.EnvironmentPromoteResult) {
+	_, _ = fmt.Fprintf(out, "%d scheduled for %s; every check runs again then\n", res.Scheduled, runAt)
+	for _, r := range res.Apps {
+		if r.ScheduledDeployID != "" {
+			_, _ = fmt.Fprintf(out, "cancel %s with: %s apps schedule cancel %s %s\n", r.TargetApp, prog, r.TargetApp, r.ScheduledDeployID)
+		}
+	}
+}
+
+// waitPromotedApps waits for each promoted target app, returning the worst exit code. An app that was
+// held back never deployed, so it must not let a CI job go green.
 func waitPromotedApps(client *Client, rows []apiclient.EnvironmentPromoteApp, prior map[string]string, timeout time.Duration, stdout, stderr io.Writer, jsonOut bool) int {
 	deadline := time.Now().Add(timeout)
 	worst := exitOK
+	held := false
 	for _, r := range rows {
+		switch r.Status {
+		case "failed":
+			_, _ = fmt.Fprintf(stderr, "not promoted: %s: %s\n", r.TargetApp, orDefault(r.Reason, "the promotion failed"))
+			worst = exitDeployFailed
+			continue
+		case "blocked", "pending_approval":
+			why := r.Reason
+			if r.Status == "pending_approval" {
+				why = "it needs approval first"
+			}
+			_, _ = fmt.Fprintf(stderr, "not promoted: %s: %s\n", r.TargetApp, orDefault(why, "it was blocked"))
+			held = true
+			continue
+		}
 		if r.Status != "promoted" || r.TargetApp == "" {
 			continue
 		}
-		rc := waitForAppRollout(client, r.TargetApp, prior[r.TargetApp], time.Until(deadline), "promotion", stdout, stderr, jsonOut)
+		rc := waitForAppRollout(client, r.TargetApp, prior[r.TargetApp], "", time.Until(deadline), "promotion", stdout, stderr, jsonOut)
 		if rc != exitOK && (worst == exitOK || rc == exitDeployFailed) {
 			worst = rc
 		}
+	}
+	if held && worst == exitOK {
+		return exitDeployNotHealthy
 	}
 	return worst
 }

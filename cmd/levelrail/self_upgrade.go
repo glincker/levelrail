@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/cpbackup"
+	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/rollback"
 	"github.com/glincker/levelrail/internal/selfupgrade"
 	"github.com/glincker/levelrail/internal/store"
@@ -556,7 +557,13 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 		WaitHealthy: func(ctx context.Context, t time.Duration) error { return rollback.WaitHealthy(ctx, healthBase, t) },
 		SoakProbe:   func(ctx context.Context) error { return rollback.WaitHealthy(ctx, healthBase, soakProbeTimeout) },
 		RestoreDB: func(_ context.Context, snapshot string) (string, error) {
-			return rollback.SwapInBackup(live, snapshot, time.Now())
+			var kept string
+			_, err := swapWithHold(dataDir, orphans.HoldKindUpgradeRollback, backupTimeOf(snapshot), func() error {
+				var swapErr error
+				kept, swapErr = rollback.SwapInBackup(live, snapshot, time.Now())
+				return swapErr
+			})
+			return kept, err
 		},
 		WriteMarker: func(_ context.Context, a selfupgrade.Attempt) error {
 			return upgradehistory.WriteMarker(dataDir, upgradehistory.Marker{

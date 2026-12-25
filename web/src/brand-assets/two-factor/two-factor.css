@@ -1,0 +1,120 @@
+/* Copyright (c) GLINCKER. All rights reserved. See ../LICENSE. Not Apache-2.0. */
+/* Loads with the story only, so its one-off utilities stay out of the first-load sheet. */
+@reference '../../index.css';
+
+.tfs-tile {
+  @apply shadow-black/20 ring-black/5;
+}
+.tfs-row-primary {
+  @apply bg-linear-to-br from-(--brand-accent) to-[color-mix(in_oklab,var(--brand-accent),black_35%)] shadow-lg shadow-brand/40;
+}
+.tfs-field {
+  @apply bg-black/5 dark:bg-white/10;
+}
+.tfs-phone {
+  @apply h-120 w-66 transform-3d;
+}
+.tfs-rim {
+  @apply rounded-4xl bg-neutral-700 dark:bg-neutral-500;
+}
+.tfs-rim-back {
+  @apply -translate-z-4 shadow-2xl shadow-black/60;
+}
+.tfs-rim-3 {
+  @apply -translate-z-3;
+}
+.tfs-rim-2 {
+  @apply -translate-z-2;
+}
+.tfs-rim-1 {
+  @apply -translate-z-1;
+}
+.tfs-bezel {
+  @apply rounded-4xl bg-linear-to-br from-neutral-300 via-neutral-600 to-neutral-400 dark:from-neutral-200 dark:via-neutral-500 dark:to-neutral-300;
+}
+.tfs-glass {
+  @apply rounded-4xl;
+}
+.tfs-screen {
+  @apply bg-white text-black dark:bg-neutral-900 dark:text-white;
+}
+.tfs-screen-glow {
+  @apply bg-linear-to-b from-brand/30 to-transparent;
+}
+.tfs-glare {
+  @apply -inset-y-10 -left-10 rotate-12 bg-linear-to-r from-transparent via-white/20 to-transparent dark:via-white/15;
+}
+.tfs-mock {
+  @apply bg-white text-black shadow-2xl shadow-black/50 ring-black/10 dark:bg-neutral-800 dark:text-white dark:ring-white/15;
+}
+.tfs-digit-ok {
+  @apply bg-success/15 ring-success;
+}
+.tfs-digit-off {
+  @apply ring-destructive/70;
+}
+.tfs-badge {
+  @apply shadow-xl shadow-black/40 inset-shadow-sm inset-shadow-white/40;
+}
+.tfs-badge-ok {
+  @apply -top-16 -right-3 bg-linear-to-br from-brand to-(--brand-accent);
+}
+.tfs-badge-away {
+  @apply scale-75 opacity-0;
+}
+.tfs-glide {
+  @apply transition-[transform,translate,scale,opacity] duration-1000 ease-in-out;
+}
+
+/* Short windows shrink the art so the modal still fits without scrolling it away. */
+.tfs-scene {
+  @apply -mx-8 -mt-8 h-92 [@media(38rem<height<=47rem)]:h-74 [@media(max-height:38rem)]:h-50;
+}
+.tfs-art {
+  @apply h-92 origin-top;
+}
+.tfs-art-fit {
+  @apply [@media(38rem<height<=47rem)]:scale-80 [@media(max-height:38rem)]:scale-55;
+}
+.tfs-art-small {
+  @apply scale-80;
+}
+.tfs-fade {
+  @apply mask-b-from-80%;
+}
+.tfs-halo {
+  @apply w-104 bg-radial from-brand/70 to-transparent to-70%;
+}
+.tfs-stage {
+  @apply perspective-distant;
+}
+.tfs-tilt {
+  @apply top-12 -ml-33 transform-3d;
+}
+.tfs-tilt-left {
+  @apply translate-x-20 scale-90 rotate-x-6 -rotate-y-35;
+}
+.tfs-tilt-center {
+  @apply rotate-x-10 -rotate-y-18 rotate-z-3;
+}
+.tfs-tilt-right {
+  @apply -translate-x-20 scale-90 rotate-x-6 rotate-y-35;
+}
+.tfs-signin {
+  @apply top-36 -ml-32;
+}
+.tfs-signin-left {
+  @apply -translate-x-6 sm:-translate-x-10;
+}
+.tfs-signin-away {
+  @apply translate-y-10 opacity-0;
+}
+.tfs-signin-right {
+  @apply translate-x-6 sm:translate-x-10;
+}
+.tfs-focus {
+  @apply focus-visible:ring-brand;
+}
+.tfs-dot {
+  @apply bg-foreground/35 group-hover:bg-foreground/60;
+}

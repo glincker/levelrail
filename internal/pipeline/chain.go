@@ -69,14 +69,9 @@ func (e *Engine) startDownstream(ctx context.Context, run store.PipelineRun, sta
 	payload, _ := json.Marshal(next)
 	isolation, prNumber := InheritedTrust(run)
 	ev := Event{Kind: TriggerPipeline}
-	for _, p := range pipes {
-		if !p.Enabled || p.ID == run.PipelineID || p.AppName != run.AppName {
-			continue
-		}
-		def, issues := Validate([]byte(p.YAML))
-		if len(issues) > 0 || !def.On.Pipeline.accepts(src.Name, status) {
-			continue
-		}
+	listening, _ := listeners(pipes, src, status)
+	for _, l := range listening {
+		p := l.Pipeline
 		if limit := e.maxChainDepth(ctx); next.Depth > limit {
 			e.logTrigger(ctx, p.AppName, p.Name, ev, run.Ref, run.CommitSHA, store.TriggerSkipped,
 				fmt.Sprintf("chain after %q is longer than the pipelines.max_chain_depth setting (%d)", src.Name, limit), "")
@@ -95,6 +90,52 @@ func (e *Engine) startDownstream(ctx context.Context, run store.PipelineRun, sta
 		e.logTrigger(ctx, p.AppName, p.Name, ev, run.Ref, run.CommitSHA, store.TriggerStarted,
 			fmt.Sprintf("%q %s", src.Name, status), started.ID)
 	}
+}
+
+// Chained is a pipeline another one starts, with its current definition.
+type Chained struct {
+	Pipeline store.Pipeline
+	Def      *Definition
+}
+
+// listeners returns the pipelines of pipes that src starts when it ends with one
+// of statuses. readable is false when an enabled one is invalid, which never starts as it is now.
+func listeners(pipes []store.Pipeline, src store.Pipeline, statuses ...string) (out []Chained, readable bool) {
+	readable = true
+	for _, p := range pipes {
+		if !p.Enabled || p.ID == src.ID || p.AppName != src.AppName {
+			continue
+		}
+		def, issues := Validate([]byte(p.YAML))
+		if len(issues) > 0 {
+			readable = false
+			continue
+		}
+		if slices.ContainsFunc(statuses, func(s string) bool { return def.On.Pipeline.accepts(src.Name, s) }) {
+			out = append(out, Chained{Pipeline: p, Def: def})
+		}
+	}
+	return out, readable
+}
+
+// Downstream follows the chain from src through pipes, whatever each run's result,
+// and visits each pipeline once. src is part of the result when the chain comes back to it. The chain
+// depth limit is not applied, so the result can name more than will start, never less.
+func Downstream(pipes []store.Pipeline, src store.Pipeline) (out []Chained, readable bool) {
+	readable = true
+	seen := map[string]bool{}
+	for queue := []store.Pipeline{src}; len(queue) > 0; queue = queue[1:] {
+		next, ok := listeners(pipes, queue[0], store.PipelineStatusSucceeded, store.PipelineStatusFailed)
+		readable = readable && ok
+		for _, c := range next {
+			if !seen[c.Pipeline.ID] {
+				seen[c.Pipeline.ID] = true
+				out = append(out, c)
+				queue = append(queue, c.Pipeline)
+			}
+		}
+	}
+	return out, readable
 }
 
 func (t *UpstreamTrigger) accepts(name, status string) bool {

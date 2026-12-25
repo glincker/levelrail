@@ -122,6 +122,7 @@ type NodeProvisionStore interface {
 	GetNodeProvision(ctx context.Context, id string) (store.NodeProvision, error)
 	ListNodeProvisions(ctx context.Context) ([]store.NodeProvision, error)
 	UpdateNodeProvisionStatus(ctx context.Context, id, status, providerServerID, ipAddress, nodeID, failureReason string, updatedAt time.Time) error
+	SetNodeProvisionDeleteAccepted(ctx context.Context, id string, at time.Time) error
 }
 
 // NodeProviderSecrets is the surface the node provider credential
@@ -311,25 +312,28 @@ func (rt *Router) resolveNodeProvisioner(ctx context.Context, providerName strin
 
 // nodeProvisionResource is the wire shape for a node provision.
 type nodeProvisionResource struct {
-	ID            string    `json:"id"`
-	Provider      string    `json:"provider"`
-	Region        string    `json:"region"`
-	Size          string    `json:"size"`
-	Name          string    `json:"name"`
-	Role          string    `json:"role"`
-	Status        string    `json:"status"`
-	IPAddress     string    `json:"ip_address,omitempty"`
-	NodeID        string    `json:"node_id,omitempty"`
-	FailureReason string    `json:"failure_reason,omitempty"`
-	CreatedAt     time.Time `json:"created_at"`
-	UpdatedAt     time.Time `json:"updated_at"`
+	ID            string `json:"id"`
+	Provider      string `json:"provider"`
+	Region        string `json:"region"`
+	Size          string `json:"size"`
+	Name          string `json:"name"`
+	Role          string `json:"role"`
+	Status        string `json:"status"`
+	IPAddress     string `json:"ip_address,omitempty"`
+	NodeID        string `json:"node_id,omitempty"`
+	ServerID      string `json:"server_id,omitempty"`
+	FailureReason string `json:"failure_reason,omitempty"`
+	// Lifecycle says in one word where the server is, with the reason and the next step when a delete did not finish.
+	Lifecycle *serverLifecycle `json:"lifecycle,omitempty"`
+	CreatedAt time.Time        `json:"created_at"`
+	UpdatedAt time.Time        `json:"updated_at"`
 }
 
 func toNodeProvisionResource(p store.NodeProvision) nodeProvisionResource {
 	return nodeProvisionResource{
 		ID: p.ID, Provider: p.Provider, Region: p.Region, Size: p.Size, Name: p.Name, Role: p.Role,
-		Status: p.Status, IPAddress: p.IPAddress, NodeID: p.NodeID, FailureReason: p.FailureReason,
-		CreatedAt: p.CreatedAt, UpdatedAt: p.UpdatedAt,
+		Status: p.Status, IPAddress: p.IPAddress, NodeID: p.NodeID, ServerID: p.ProviderServerID, FailureReason: p.FailureReason,
+		Lifecycle: provisionLifecycle(p), CreatedAt: p.CreatedAt, UpdatedAt: p.UpdatedAt,
 	}
 }
 
@@ -594,15 +598,17 @@ func (rt *Router) refreshNodeProvision(ctx context.Context, p store.NodeProvisio
 		}
 		reason := fmt.Sprintf("timed out after %s waiting for the node to enroll", timeout)
 		if p.ProviderServerID != "" {
-			provisioner, ok, _, _ := rt.resolveProvisionerForRow(ctx, p)
-			if !ok {
-				return rt.saveNodeProvisionUpdate(ctx, p, p.Status, p.IPAddress, "", reason+"; the provider token is unavailable so the server was not deleted, delete server "+p.ProviderServerID+" in the provider console")
+			gone, kept := rt.deleteUnenrolledServer(ctx, p)
+			switch {
+			case gone:
+				reason += provisionServerDeletedNote
+			case kept == serverKeptRemoving:
+				reason = withKeptNote(reason, kept)
+			default:
+				// Nothing was deleted, so the row stays open: a node that enrolls late still wins.
+				// Written even when nothing changed: UpdatedAt spaces out the next try.
+				return rt.writeNodeProvisionUpdate(ctx, p, p.Status, p.IPAddress, "", withKeptNote(reason, kept))
 			}
-			if derr := deleteRecordedServer(ctx, provisioner, p.ProviderServerID); derr != nil {
-				rt.logger.Error("api: node provision: delete timed-out server failed", slog.String("provision_id", p.ID), slog.String("server_id", p.ProviderServerID), slog.Int("provider_status", providerErrorStatus(derr)))
-				return rt.saveNodeProvisionUpdate(ctx, p, p.Status, p.IPAddress, "", reason+"; deleting the server failed, retrying: "+providerErrorText(derr))
-			}
-			reason += provisionServerDeletedNote
 		}
 		return rt.saveNodeProvisionUpdate(ctx, p, store.NodeProvisionStatusFailed, p.IPAddress, "", reason)
 	}
@@ -632,11 +638,12 @@ func (rt *Router) refreshNodeProvision(ctx context.Context, p store.NodeProvisio
 	case provision.ServerStatusError:
 		// Deleted like the timeout path: an errored server still bills.
 		reason := "the provider reports this server errored"
-		if derr := deleteRecordedServer(ctx, provisioner, p.ProviderServerID); derr != nil {
-			rt.logger.Error("api: node provision: delete errored server failed", slog.String("provision_id", p.ID), slog.String("server_id", p.ProviderServerID), slog.Int("provider_status", providerErrorStatus(derr)))
-			return rt.saveNodeProvisionUpdate(ctx, p, store.NodeProvisionStatusFailed, ipAddr, "", reason+"; deleting the server failed, retrying: "+providerErrorText(derr))
+		if gone, kept := rt.deleteUnenrolledServer(ctx, p); gone {
+			reason += provisionServerDeletedNote
+		} else {
+			reason = withKeptNote(reason, kept)
 		}
-		return rt.saveNodeProvisionUpdate(ctx, p, store.NodeProvisionStatusFailed, ipAddr, "", reason+provisionServerDeletedNote)
+		return rt.saveNodeProvisionUpdate(ctx, p, store.NodeProvisionStatusFailed, ipAddr, "", reason)
 	default:
 		return rt.saveNodeProvisionUpdate(ctx, p, store.NodeProvisionStatusBooting, ipAddr, "", "")
 	}
@@ -648,6 +655,10 @@ func (rt *Router) saveNodeProvisionUpdate(ctx context.Context, p store.NodeProvi
 	if status == p.Status && ipAddr == p.IPAddress && nodeID == p.NodeID && failureReason == p.FailureReason {
 		return p
 	}
+	return rt.writeNodeProvisionUpdate(ctx, p, status, ipAddr, nodeID, failureReason)
+}
+
+func (rt *Router) writeNodeProvisionUpdate(ctx context.Context, p store.NodeProvision, status, ipAddr, nodeID, failureReason string) store.NodeProvision {
 	cur, err := rt.transitionNodeProvision(ctx, p.ID, provisionNotSettled, status, p.ProviderServerID, ipAddr, nodeID, failureReason)
 	if errors.Is(err, errProvisionStatusChanged) {
 		return cur
@@ -696,20 +707,24 @@ func firstSet(current, fallback string) string {
 	return fallback
 }
 
-// deleteOrphanedServer deletes a server whose row may not hold its id and
-// returns the failure text, noting the delete outcome.
-func (rt *Router) deleteOrphanedServer(ctx context.Context, p NodeProvisioner, provisionID, serverID, failure string) string {
-	if derr := deleteRecordedServer(ctx, p, serverID); derr != nil {
-		rt.logger.Error("api: node provision: delete orphaned server failed, it may still be running and billable", slog.String("provision_id", provisionID), slog.String("provider_server_id", serverID), slog.Int("provider_status", providerErrorStatus(derr)))
-		return failure + "; deleting the server failed, delete server " + serverID + " in the provider console"
+// deleteOrphanedServer deletes the server of a create that failed and returns the failure text with the delete outcome.
+// p carries the server id, which its stored row may not hold.
+func (rt *Router) deleteOrphanedServer(ctx context.Context, provisioner NodeProvisioner, p store.NodeProvision, failure string) string {
+	gone, err := rt.sendServerDelete(ctx, p, &confirmedServer{provisioner: provisioner, askedAt: p.CreatedAt}, false)
+	switch {
+	case err != nil:
+		rt.logger.Error("api: node provision: delete orphaned server failed, it may still be running and billable", slog.String("provision_id", p.ID), slog.String("provider_server_id", p.ProviderServerID), slog.Int("provider_status", providerErrorStatus(err)))
+		return withKeptNote(failure, serverDeleteFailed+providerErrorText(err)+". If it stays, delete server "+p.ProviderServerID+" in the provider console")
+	case gone:
+		return failure + provisionServerDeletedNote
 	}
-	return failure + provisionServerDeletedNote
+	return withKeptNote(failure, serverKeptRemoving)
 }
 
 // reconcileBatch bounds how many stale rows one list call may repair.
 const reconcileBatch = 5
 
-// reconcileStaleNodeProvisions runs on list: it fails Creating rows with no
+// reconcileStaleNodeProvisions runs on list and with the build runner loop: it fails Creating rows with no
 // recorded server past the enroll timeout, retries the delete of any recorded
 // server that a failed row still tracks, and finishes destroys cut off midway.
 func (rt *Router) reconcileStaleNodeProvisions(ctx context.Context, rows []store.NodeProvision) {
@@ -720,22 +735,37 @@ func (rt *Router) reconcileStaleNodeProvisions(ctx context.Context, rows []store
 		if done >= reconcileBatch {
 			return
 		}
-		switch {
-		case p.Status == store.NodeProvisionStatusCreating && p.ProviderServerID == "" && time.Since(p.CreatedAt) > timeout+grace:
+		if rt.reconcileStaleRow(ctx, p, timeout, grace) {
 			done++
-			rt.failUnrecordedCreate(ctx, p)
-		case provisionServerLeaked(p):
-			done++
-			rt.retryLeakedDelete(ctx, p)
-		// The elastic worker resumes its own rows.
-		case p.Status == store.NodeProvisionStatusDestroying && !p.Elastic && time.Since(p.UpdatedAt) > grace:
-			done++
-			rt.retryStuckDestroy(ctx, p)
-		case !nodeProvisionSettled(p.Status) && p.ProviderServerID != "" && time.Since(p.CreatedAt) > timeout:
-			done++
-			rt.refreshNodeProvision(ctx, p)
 		}
 	}
+}
+
+// reconcileStaleRow repairs one row and reports whether it did. A row that panics is logged and does not
+// use up the batch, so it can never keep the other rows from their turn.
+func (rt *Router) reconcileStaleRow(ctx context.Context, p store.NodeProvision, timeout, grace time.Duration) (repaired bool) {
+	defer func() {
+		if r := recover(); r != nil {
+			repaired = false
+			rt.logger.Error("api: node provision: reconcile panicked", slog.String("provision_id", p.ID), slog.Any("panic", r))
+		}
+	}()
+	// The first try is immediate, later ones are spaced out.
+	due := !serverDeleteTried(p) || time.Since(p.UpdatedAt) > grace
+	switch {
+	case p.Status == store.NodeProvisionStatusCreating && p.ProviderServerID == "" && time.Since(p.CreatedAt) > timeout+grace:
+		rt.failUnrecordedCreate(ctx, p)
+	case provisionServerLeaked(p) && due:
+		rt.retryLeakedDelete(ctx, p)
+	// The elastic worker resumes its own rows.
+	case p.Status == store.NodeProvisionStatusDestroying && !p.Elastic && time.Since(p.UpdatedAt) > grace:
+		rt.retryStuckDestroy(ctx, p)
+	case !nodeProvisionSettled(p.Status) && due && p.ProviderServerID != "" && time.Since(p.CreatedAt) > timeout:
+		rt.refreshNodeProvision(ctx, p)
+	default:
+		return false
+	}
+	return true
 }
 
 // failUnrecordedCreate keeps a create with no recorded id marked unknown, so its budget stays held.
@@ -753,21 +783,25 @@ func (rt *Router) failUnrecordedCreate(ctx context.Context, p store.NodeProvisio
 
 // retryLeakedDelete never deletes a server whose node still reports in or holds workloads: a create can time out and still succeed.
 func (rt *Router) retryLeakedDelete(ctx context.Context, p store.NodeProvision) {
-	if why := rt.serverDeleteRefusal(ctx, p); why != "" {
-		rt.logger.Warn("api: node provision: leaked server kept", slog.String("provision_id", p.ID), slog.String("reason", why))
-		rt.noteServerKept(ctx, p, why)
-		return
+	gone, kept := false, rt.refusalAfterAccept(ctx, p, rt.serverDeleteRefusal(ctx, p))
+	if kept == "" {
+		confirmed, fail := rt.confirmDestroy(ctx, p, false)
+		gone, kept = rt.deleteOnce(ctx, p, confirmed, fail)
 	}
-	provisioner, ok, _, _ := rt.resolveProvisionerForRow(ctx, p)
-	if !ok {
-		return
+	reason, nodeID := withoutKeptNote(p.FailureReason)+provisionServerDeletedNote, ""
+	if !gone {
+		nodeID = p.NodeID
+		rt.logger.Warn("api: node provision: leaked server kept", slog.String("provision_id", p.ID), slog.String("reason", kept))
+		reason = withKeptNote(p.FailureReason, kept)
 	}
-	if err := deleteRecordedServer(ctx, provisioner, p.ProviderServerID); err != nil {
-		rt.logger.Error("api: node provision: retry delete failed", slog.String("provision_id", p.ID), slog.Int("provider_status", providerErrorStatus(err)))
-		return
+	// Written even when nothing changed: UpdatedAt spaces out the next try.
+	_, err := rt.transitionNodeProvision(context.WithoutCancel(ctx), p.ID, provisionServerLeaked, store.NodeProvisionStatusFailed, "", p.IPAddress, nodeID, reason)
+	switch {
+	case err == nil && gone:
+		rt.auditLeakedServerDelete(ctx, p)
+	case err != nil && !errors.Is(err, errProvisionStatusChanged):
+		rt.logger.Error("api: node provision: record leaked server failed", slog.String("provision_id", p.ID), slog.String("error", err.Error()))
 	}
-	rt.auditLeakedServerDelete(ctx, p)
-	_, _ = rt.transitionNodeProvision(ctx, p.ID, provisionServerLeaked, store.NodeProvisionStatusFailed, "", p.IPAddress, "", withoutKeptNote(p.FailureReason)+provisionServerDeletedNote)
 }
 
 // regionTagLookup is implemented by compiled in drivers that tag servers with the provision id.

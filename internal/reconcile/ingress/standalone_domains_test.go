@@ -225,6 +225,8 @@ func TestStandaloneRebindToAdminPortRefused(t *testing.T) {
 	dns := fakeStandaloneDNS{
 		"rebind.example.net": {netip.MustParseAddr("127.0.0.1")},
 		"lan.example.net":    {netip.MustParseAddr("10.0.0.7")},
+		"self.example.net":   {netip.MustParseAddr("::ffff:192.0.2.10")},
+		"panel.example.net":  {netip.MustParseAddr("192.0.2.10")},
 	}
 	tests := []struct {
 		name, target, wantErr string
@@ -234,6 +236,9 @@ func TestStandaloneRebindToAdminPortRefused(t *testing.T) {
 		{"literal loopback admin port", "127.0.0.1:2019", "never be exposed"},
 		{"literal loopback dashboard port was confirmed at save", "127.0.0.1:8080", ""},
 		{"name on a private address keeps routing", "lan.example.net:2019", ""},
+		{"name now on own address admin port", "self.example.net:2019", "never be exposed"},
+		{"name now on own address dashboard port", "self.example.net:8080", "save the target again"},
+		{"literal own address admin port", "192.0.2.10:2019", "never be exposed"},
 		{"name on loopback other port keeps routing", "rebind.example.net:3000", ""},
 	}
 	for _, tt := range tests {
@@ -241,7 +246,7 @@ func TestStandaloneRebindToAdminPortRefused(t *testing.T) {
 			const host = "edge.example.com"
 			st := &standaloneFakeStore{fakeStore: &fakeStore{}, standalone: []store.StandaloneDomain{{Domain: host, Target: tt.target}}}
 			applier := &fakeApplier{}
-			c := New(st, newFakeRuntime(), applier, WithLogger(slog.New(slog.DiscardHandler)), WithStandaloneControlPorts(ports))
+			c := New(st, newFakeRuntime(), applier, WithLogger(slog.New(slog.DiscardHandler)), WithStandaloneControlPorts(ports), WithPublicHost("panel.example.net"))
 			c.standaloneDNS = dns
 			res, err := c.Reconcile(context.Background())
 			if err != nil {

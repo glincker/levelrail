@@ -3,6 +3,7 @@ package api
 import (
 	"crypto/rand"
 	"errors"
+	"fmt"
 	"net/url"
 	"os"
 	"os/exec"
@@ -102,6 +103,33 @@ func TestGitPushLive_RealClientDeploysAndShowsRemoteLines(t *testing.T) {
 	}
 	if e.b.callCount() != 2 {
 		t.Fatalf("deploys = %d, want 2", e.b.callCount())
+	}
+}
+
+func TestGitPushLive_RealClientSecondPushWithDelta(t *testing.T) {
+	e := newPushEnv(t)
+	token := e.issue(t, "web")
+	var lines strings.Builder
+	for i := range 2000 {
+		fmt.Fprintf(&lines, "line %d of a file large enough to be sent as a delta\n", i)
+	}
+	dir := realGitRepo(t, map[string][]byte{"hello.txt": []byte(lines.String())})
+	if out, err := runRealGit(t, dir, "push", authedRemote(t, e, token), "main"); err != nil {
+		t.Fatalf("first push: %v\n%s", err, out)
+	}
+
+	changed := lines.String() + "one more line\n"
+	if err := os.WriteFile(filepath.Join(dir, "hello.txt"), []byte(changed), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := runRealGit(t, dir, "commit", "-q", "-a", "-m", "second"); err != nil {
+		t.Fatalf("commit: %v %s", err, out)
+	}
+	if out, err := runRealGit(t, dir, "push", authedRemote(t, e, token), "main"); err != nil {
+		t.Fatalf("second push: %v\n%s", err, out)
+	}
+	if e.b.callCount() != 2 || e.b.pushedHello() != changed {
+		t.Fatalf("deploys = %d, want 2 with the changed file", e.b.callCount())
 	}
 }
 

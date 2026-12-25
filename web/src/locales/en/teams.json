@@ -47,7 +47,10 @@
     "transferTitle": "Transfer ownership",
     "transferConfirm": "Transfer ownership of this team to {{email}}? You become an admin and cannot undo this yourself.",
     "transferred": "Ownership transferred. You are now an admin.",
-    "roleLabel": "Role for {{email}}"
+    "roleLabel": "Role for {{email}}",
+    "removeTitle": "Remove member",
+    "removeConfirm": "Remove {{email}} from this team? They lose access to its projects.",
+    "leaveConfirm": "Leave this team? You lose access to its projects until someone invites you again."
   },
   "invites": {
     "tableLabel": "Team invites",
@@ -114,7 +117,9 @@
     "submit": "Join team",
     "joined": "You joined the team",
     "invalid": "This invite is invalid, expired, revoked or already used. Ask the team admin for a new one.",
-    "missing": "This link has no invite token."
+    "missing": "This link has no invite token.",
+    "haveAccount": "I already have an account",
+    "emailHint": "An invite sent to an email address always uses that address."
   },
   "quota": {
     "title": "Quotas",
@@ -184,5 +189,14 @@
       "read_sensitive": "Read secrets",
       "write_sensitive": "Write secrets"
     }
+  },
+  "manage": {
+    "title": "Team settings",
+    "rename": "Rename",
+    "renamed": "Team renamed",
+    "delete": "Delete team",
+    "deleteTitle": "Delete team {{name}}?",
+    "deleteBody": "Members lose access granted by this team. Move or delete its projects first. This cannot be undone.",
+    "deleted": "Team deleted"
   }
 }

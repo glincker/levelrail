@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/brand"
 )
 
 func appEntry(name, variant string) apiclient.AppStatusEntry {
@@ -94,5 +95,12 @@ func TestSeverityCellAlignsIgnoringEscapes(t *testing.T) {
 	}
 	if severityCell(termStyle{color: true}, "info") != "info    " {
 		t.Fatal("info must stay uncolored")
+	}
+}
+
+func TestAttentionCommandsUseTheBrandClient(t *testing.T) {
+	items := buildAttentionItems(attentionInput{Failed: []failedDeployResource{{DeployAttemptResource: deployAttemptResource{ServiceName: "api"}}}})
+	if want := brand.DefaultClientCommand() + " attention fix deploy:api"; len(items) != 1 || items[0].Command != want {
+		t.Fatalf("items = %+v, want command %q", items, want)
 	}
 }

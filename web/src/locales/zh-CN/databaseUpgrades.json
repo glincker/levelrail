@@ -15,7 +15,10 @@
     "blockersTitle": "升级已被阻止",
     "manualReason": "需要手动升级",
     "backupCtaTitle": "设置备份目标以启用安全升级",
-    "backupCtaButton": "设置备份存储"
+    "backupCtaButton": "设置备份存储",
+    "serverOfflineTitle": "服务器未连接",
+    "serverOfflineBody": "此数据库所在的服务器当前未连接。服务器恢复后即可再次升级。",
+    "serverOfflineButton": "打开服务器"
   },
   "support": {
     "supported": "受支持",
@@ -122,7 +125,8 @@
       "volume_snapshot": "通过卷快照回滚",
       "backup_restore": "通过备份恢复回滚"
     },
-    "reason": "原因：{{reason}}"
+    "reason": "原因：{{reason}}",
+    "waitingServer": "自 {{date}} 起等待服务器。服务器恢复后升级会继续，您的数据会保留。"
   },
   "steps": {
     "backup": {
@@ -143,5 +147,12 @@
     "majorWarning": "这是大版本跳跃。数据文件会改变格式，并且无法原地回退。请在继续之前做好备份并测试，同时确认你的应用支持新版本。",
     "rollbackAuto": "回滚：如果升级失败，会自动恢复到之前的版本。不提供手动一键回滚，因此如果之后需要回退，请从第 1 步的备份中恢复。",
     "rollbackManual": "回滚：自动回退已关闭，也没有手动一键回滚。如果出现问题，请恢复第 1 步的备份。如需自动回退路径，请在策略卡片中开启失败时回滚。"
+  },
+  "strip": {
+    "label": "数据库升级",
+    "waiting_one": "{{count}} 个数据库有可用升级",
+    "waiting_other": "{{count}} 个数据库有可用升级",
+    "security": "安全修复",
+    "more": "再显示 {{count}} 个"
   }
 }

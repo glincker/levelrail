@@ -39,6 +39,12 @@ func (rn *run) checkApp(context.Context) Check {
 		return c
 	}
 	switch {
+	case a.DockerDown:
+		c.State = StateFail
+		c.Title = "Docker is not reachable"
+		c.Detail = a.Detail
+		c.Cause = "Docker is not reachable, so the app cannot run."
+		c.Fix = &Fix{Summary: "Start Docker on the server that runs this app, then press Re-check."}
 	case rn.facts.App == "":
 		c.State, c.Detail = StateSkipped, "no app serves this domain"
 	case !a.Known:
@@ -145,6 +151,9 @@ func (rn *run) checkStoredCert(context.Context) Check {
 		c.State, c.Title = StateFail, "Certificate renewal is stalled"
 		c.Detail = fmt.Sprintf("expires in %d days and has not renewed", days)
 		c.Fix = &Fix{Summary: "Renew the certificate and check that port 80 reaches this server.", Action: renew}
+	case internalIssuer(cert.Issuer):
+		c.State = StatePass
+		c.Detail = fmt.Sprintf("issued by %s, expires in %s, renews automatically", cert.Issuer, timeLeft(cert.NotAfter.Sub(rn.opts.Now())))
 	case cert.Status == certStatusExpiringSoon || days < rn.opts.ExpiryWarnDays:
 		c.State, c.Tier, c.Title = StateWarn, TierSoon, fmt.Sprintf("Certificate expires in %d days", days)
 		c.Detail = "issued by " + cert.Issuer

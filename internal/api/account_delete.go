@@ -48,11 +48,11 @@ func (rt *Router) deleteBlockers(ctx context.Context, user *store.User) ([]delet
 	if slices.Contains(user.Abilities, AbilityRoot) && rt.roles == nil {
 		out = append(out, deleteBlocker{Code: deleteBlockLastRoot, FixPath: "/settings/users"})
 	} else if slices.Contains(user.Abilities, AbilityRoot) {
-		others, err := rt.roles.CountRootUsersExcept(ctx, user.ID)
+		covered, err := rt.anotherRootCanSignIn(ctx, user.ID)
 		if err != nil {
-			return nil, fmt.Errorf("count root users: %w", err)
+			return nil, err
 		}
-		if others == 0 {
+		if !covered {
 			out = append(out, deleteBlocker{Code: deleteBlockLastRoot, FixPath: "/settings/users"})
 		}
 	}
@@ -61,6 +61,98 @@ func (rt *Router) deleteBlockers(ctx context.Context, user *store.User) ([]delet
 		return nil, err
 	}
 	return append(out, teams...), nil
+}
+
+// anotherRootCanSignIn reports whether a permanent root user other than userID could still sign in.
+// A disabled account does not count: with only that one left nobody could manage the instance.
+func (rt *Router) anotherRootCanSignIn(ctx context.Context, userID string) (bool, error) {
+	others, err := rt.roles.CountRootUsersExcept(ctx, userID)
+	if err != nil {
+		return false, fmt.Errorf("count root users: %w", err)
+	}
+	if others == 0 {
+		return false, nil
+	}
+	return rt.usableRootExists(ctx, func(u store.User) (bool, error) { return u.ID != userID, nil })
+}
+
+// rootOutsideRoleCanSignIn is anotherRootCanSignIn for everyone holding a role that is about to lose root.
+func (rt *Router) rootOutsideRoleCanSignIn(ctx context.Context, roleID string) (bool, error) {
+	others, err := rt.roles.CountRootUsersOutsideRole(ctx, roleID)
+	if err != nil {
+		return false, fmt.Errorf("count root users: %w", err)
+	}
+	if others == 0 {
+		return false, nil
+	}
+	return rt.usableRootExists(ctx, func(u store.User) (bool, error) {
+		held, err := rt.roles.UserRoleID(ctx, u.ID)
+		return held != roleID, err
+	})
+}
+
+// usableRootExists looks for a permanent root user accepted by counts whose account is not disabled.
+func (rt *Router) usableRootExists(ctx context.Context, counts func(store.User) (bool, error)) (bool, error) {
+	users, err := rt.auth.ListUsers(ctx)
+	if err != nil {
+		return false, fmt.Errorf("list users: %w", err)
+	}
+	for _, u := range users {
+		if !slices.Contains(u.Abilities, AbilityRoot) {
+			continue
+		}
+		ok, err := counts(u)
+		if err != nil {
+			return false, fmt.Errorf("check root user: %w", err)
+		}
+		if !ok {
+			continue
+		}
+		_, temporary, err := rt.roles.ActiveRoleGrant(ctx, u.ID)
+		if err != nil {
+			return false, fmt.Errorf("read role grant: %w", err)
+		}
+		disabled, err := rt.readAccountDisabled(ctx, u.ID)
+		if err != nil {
+			return false, fmt.Errorf("read disabled state: %w", err)
+		}
+		if !temporary && !disabled {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// refuseRemovingLastRoot writes the refusal when giving userID these abilities would leave nobody with
+// root who can sign in. The caller holds accountMutationMu until the change is stored.
+func (rt *Router) refuseRemovingLastRoot(w http.ResponseWriter, r *http.Request, userID string, abilities []string) bool {
+	if slices.Contains(abilities, AbilityRoot) {
+		return false
+	}
+	switch err := rt.guardLastRoot(r.Context(), userID); {
+	case err == nil:
+		return false
+	case errors.Is(err, store.ErrUserNotFound):
+		writeError(w, http.StatusNotFound, "user not found")
+	case errors.Is(err, errLastRoot):
+		writeError(w, http.StatusConflict, "cannot remove root from the last remaining root user")
+	default:
+		rt.internalError(w, "api: last root check failed", err, slog.String("user_id", userID))
+	}
+	return true
+}
+
+// deleteUserAndTrust deletes the account, then the grants, sessions and remembered devices kept outside its row.
+func (rt *Router) deleteUserAndTrust(r *http.Request, userID string) error {
+	ctx := r.Context()
+	if err := rt.auth.DeleteUser(ctx, userID); err != nil {
+		return err
+	}
+	rt.dropCloudGrantsFor(ctx, store.CloudPrincipalUser, userID)
+	rt.sessions.revokeAll(userID)
+	rt.revokeTrustedDevices(ctx, r, anonymousSignIn(userID), userID, "user_deleted")
+	rt.retireSignInRequests(ctx, r, userID, "user_deleted")
+	return nil
 }
 
 // soleOwnedTeams finds teams the user alone owns that still have other members or projects.
@@ -172,7 +264,7 @@ func (rt *Router) handleDeleteAccount(w http.ResponseWriter, r *http.Request) {
 	}
 	rt.recordAccountAction(r, userID, viaSession, accountEventDeleted, http.StatusNoContent)
 	rt.revokeOwnedTokens(r.Context(), userID)
-	if err := rt.auth.DeleteUser(r.Context(), userID); err != nil {
+	if err := rt.deleteUserAndTrust(r, userID); err != nil {
 		if errors.Is(err, store.ErrUserNotFound) {
 			writeError(w, http.StatusNotFound, "user not found")
 			return
@@ -180,10 +272,6 @@ func (rt *Router) handleDeleteAccount(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: delete account failed", err, slog.String("user_id", userID))
 		return
 	}
-	rt.dropCloudGrantsFor(r.Context(), store.CloudPrincipalUser, userID)
-	rt.sessions.revokeAll(userID)
-	rt.revokeTrustedDevices(r.Context(), r, anonymousSignIn(userID), userID, "user_deleted")
-	rt.retireSignInRequests(r.Context(), r, userID, "user_deleted")
 	w.WriteHeader(http.StatusNoContent)
 }
 

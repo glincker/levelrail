@@ -27,6 +27,8 @@ type codeLoginSettingsRequest struct {
 type loginOptionsResponse struct {
 	CodeLogin         bool `json:"code_login"`
 	TrustedDeviceDays int  `json:"trusted_device_days"`
+	// RememberDays is how long Keep me signed in lasts; 0 hides the choice.
+	RememberDays int `json:"remember_days"`
 	// EmailConfigured is whether this server can send email at all, so the
 	// sign-in page can say so instead of promising a code that cannot arrive.
 	EmailConfigured bool `json:"email_configured"`
@@ -123,16 +125,19 @@ func (rt *Router) handleLoginOptions(w http.ResponseWriter, r *http.Request) {
 	out.InstallKind = installKind()
 	out.SSORoute = rt.routeSSODomain(r)
 	out.SSOAutoRedirect, out.SSOProvider = rt.ssoAutoRedirect(r)
+	if lim, err := rt.sessionLimits(r.Context()); err == nil && lim.remembers() {
+		out.RememberDays = lim.RememberDays
+	}
 	if rt.newDeviceApproval {
 		out.TrustedDeviceDays = max(1, int(rt.codeLogin.trustTTL.Hours()/24))
 	}
 	writeJSON(w, http.StatusOK, out)
 }
 
-// localVM also honors the forwarded app port, which only the VM's unit or drop-in sets.
+// localVM also honors the forwarded app port, which the VM's unit or drop-in sets; a relayed container also has one but is no VM.
 func localVM() bool {
 	managed, _ := managedVM()
-	return managed || localmode.PublicHTTPPort(os.Getenv) > 0
+	return managed || (localmode.PublicHTTPPort(os.Getenv) > 0 && !localmode.Relayed(os.Getenv))
 }
 
 // signInAttentionItems is at most one item per kind for the session user:

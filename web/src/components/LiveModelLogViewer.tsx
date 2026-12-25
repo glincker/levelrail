@@ -18,6 +18,7 @@ export function LiveModelLogViewer({ modelName }: { modelName: string }) {
         <LogConnectionBadge state={connectionState} />
       </div>
       <LogTerminal
+        resourceName={modelName}
         lines={lines}
         isPaused={isPaused}
         pause={pause}

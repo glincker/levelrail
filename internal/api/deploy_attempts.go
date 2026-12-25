@@ -40,6 +40,59 @@ import (
 // endpoint's shape in place would silently break all three. A real
 // attempt-history list belongs at its own URL instead.
 
+// recordAttemptSequence stores the trigger order on a row saved before the order was known.
+func (rt *Router) recordAttemptSequence(ctx context.Context, id string, seq int64) {
+	setter, ok := rt.deployAttempts.(interface {
+		SetDeployAttemptSequence(ctx context.Context, id string, seq int64) error
+	})
+	if !ok {
+		return
+	}
+	if err := setter.SetDeployAttemptSequence(ctx, id, seq); err != nil {
+		rt.logger.Warn("api: record deploy sequence failed", slog.String("attempt_id", id), slog.String("error", err.Error()))
+	}
+}
+
+type replayAttemptKey struct{}
+
+// withReplayAttempt names the held or queued row a git replay runs for, which may not be the row its build reports on.
+func withReplayAttempt(ctx context.Context, id string) context.Context {
+	return context.WithValue(ctx, replayAttemptKey{}, id)
+}
+
+// cancelWithReplay marks build row id canceled when the held row it replays was canceled.
+func (rt *Router) cancelWithReplay(ctx context.Context, id string) {
+	replay, _ := ctx.Value(replayAttemptKey{}).(string)
+	if by, ok := rt.cancels.Canceled(replay); ok && replay != id {
+		rt.cancels.Cancel(id, by)
+	}
+}
+
+// commitDeploy is the point of no return of build row id and of the held row it replays, which is the
+// one an operator sees and cancels.
+func (rt *Router) commitDeploy(ctx context.Context, id string) error {
+	replay, _ := ctx.Value(replayAttemptKey{}).(string)
+	if err := rt.cancels.Commit(replay); err != nil {
+		rt.cancelWithReplay(ctx, id)
+		return err
+	}
+	return rt.cancels.Commit(id)
+}
+
+// markReplayDone records on a replayed row that its deploy returned with nothing left to write. The row's own deploy
+// order cannot say that: it moves before the rest of the deploy, and ordering siblings would refuse their own deploys.
+func (rt *Router) markReplayDone(ctx context.Context, id string) {
+	marker, ok := rt.deployAttempts.(interface {
+		SetDeployAttemptReplayDone(ctx context.Context, id string) error
+	})
+	if id == "" || !ok {
+		return
+	}
+	if err := marker.SetDeployAttemptReplayDone(ctx, id); err != nil {
+		rt.logger.Warn("api: record finished replay failed", slog.String("attempt_id", id), slog.String("error", err.Error()))
+	}
+}
+
 // beginBuildDeployAttempt mints a deploy_attempts row for req (shared by
 // handleTriggerBuild and handleGitPushWebhook) and returns its id plus the
 // progress/finish funcs for Builder.Deploy. source distinguishes the two
@@ -109,13 +162,7 @@ func (rt *Router) beginBuildDeployAttempt(ctx context.Context, req deploy.Reques
 	}
 	if adopted && seq > 0 {
 		// A queued row has no order until it starts; a retry of this attempt needs it.
-		if setter, ok := rt.deployAttempts.(interface {
-			SetDeployAttemptSequence(ctx context.Context, id string, seq int64) error
-		}); ok {
-			if err := setter.SetDeployAttemptSequence(ctx, id, seq); err != nil {
-				rt.logger.Warn("api: trigger build: record deploy sequence failed", slog.String("attempt_id", id), slog.String("error", err.Error()))
-			}
-		}
+		rt.recordAttemptSequence(ctx, id, seq)
 	}
 	if note := freezeOverrideNoteFrom(ctx); note != "" && rt.deploySafety != nil {
 		if err := rt.deploySafety.SetDeployAttemptReason(ctx, id, note); err != nil {
@@ -271,6 +318,8 @@ type deployAttemptResource struct {
 	BlockedBy     string     `json:"blocked_by,omitempty"`
 	// Waiting marks a running deploy whose build has not started; WaitReason says why.
 	Waiting bool `json:"waiting,omitempty"`
+	// WaitingForNode is set while the deploy waits for its offline server to reconnect.
+	WaitingForNode *nodeWaitResource `json:"waiting_for_node,omitempty"`
 	// SupersededBy is the newer deploy that replaced a queued one.
 	SupersededBy string `json:"superseded_by,omitempty"`
 	// CanceledBy is who canceled the deploy.
@@ -294,6 +343,10 @@ type deployAttemptResource struct {
 	VulnCounts   *supplychain.Counts `json:"vuln_counts,omitempty"`
 	// Failure classifies why the deploy failed or is blocked; absent otherwise.
 	Failure *failure.Failure `json:"failure,omitempty"`
+	// RegistryPullDenied is set by GetDeploy when the image pull itself was refused.
+	RegistryPullDenied bool `json:"registry_pull_denied,omitempty"`
+	// ControlPlaneCause is set by GetDeploy when the control plane's own text proves a retryable cause.
+	ControlPlaneCause string `json:"control_plane_cause,omitempty"`
 	// Outcome is in_progress, healthy, failed, canceled, superseded or
 	// blocked, on every response that carries an attempt.
 	Outcome string `json:"outcome,omitempty"`
@@ -354,6 +407,7 @@ func toDeployAttemptResource(a store.DeployAttempt) deployAttemptResource {
 		Sequence:          a.Sequence,
 		Reason:            a.Reason,
 		QueuedAt:          a.QueuedAt,
+		WaitingForNode:    nodeWaitOf(a),
 		SupersededBy:      a.SupersededBy,
 		CanceledBy:        a.CanceledBy,
 		RerunOf:           a.RerunOf,
@@ -530,7 +584,7 @@ type cacheWarningSetter interface {
 type sseLogEvent struct {
 	Line   string `json:"line"`
 	Stream string `json:"stream"`
-	// At is additive and live-only; older consumers ignore it.
+	// At is additive; older consumers ignore it.
 	At string `json:"at,omitempty"`
 }
 
@@ -636,7 +690,7 @@ func (rt *Router) serveFinishedDeployLog(ctx context.Context, w http.ResponseWri
 	flusher.Flush()
 
 	rt.followTraceLog(ctx, w, flusher, deployID, true, sent)
-	<-ctx.Done()
+	pingUntilDone(ctx, w, flusher)
 }
 
 // serveLiveDeployLog serves deployID's in-progress log: Snapshot's
@@ -684,10 +738,14 @@ func (rt *Router) serveLiveDeployLog(w http.ResponseWriter, r *http.Request, dep
 
 	traceTick := time.NewTicker(durationEnv(EnvTracePollInterval, time.Second))
 	defer traceTick.Stop()
+	ping := newLogPingTicker()
+	defer ping.Stop()
 	for {
 		select {
 		case <-r.Context().Done():
 			return
+		case <-ping.C:
+			writeLogPing(w, flusher)
 		case <-masked.Idle():
 			masked.Flush()
 			flusher.Flush()
@@ -705,7 +763,7 @@ func (rt *Router) serveLiveDeployLog(w http.ResponseWriter, r *http.Request, dep
 				masked.Flush()
 				flusher.Flush()
 				rt.followTraceLog(r.Context(), w, flusher, deployID, true, sent)
-				<-r.Context().Done()
+				pingUntilDone(r.Context(), w, flusher)
 				return
 			}
 			masked.Write(sseLogEvent{Line: ev.Line, Stream: ev.Stream, At: eventAt(ev.At)})
@@ -799,7 +857,7 @@ func (rt *Router) requireAppOrStack(w http.ResponseWriter, r *http.Request, name
 		rt.internalError(w, "api: load app failed", err, slog.String("name", name))
 		return false
 	}
-	taken, err := rt.stackNameTaken(r.Context(), name)
+	taken, err := rt.composeStackExists(r.Context(), name)
 	if err != nil {
 		rt.internalError(w, "api: check stack name failed", err, slog.String("name", name))
 		return false

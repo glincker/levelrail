@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   CircleCheckGlassIcon,
@@ -14,14 +15,14 @@ import {
   usePasskeys,
   useTestPasskey,
 } from '../queries/passkeys'
+import { DASHBOARD_URL_ANCHOR } from '../queries/dashboardUrl'
 import { loginOptionsQueryOptions } from '../queries/signIn'
 import { classifyPasskeyError } from '@/lib/passkeyErrors'
 import { passkeyBlock } from '@/lib/passkeyHost'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { SecurityRow } from './account/AccountCardStates'
 import { AddPasskeyDialog } from './passkeys/AddPasskeyDialog'
-import { PasskeyBlockedNotice } from './passkeys/PasskeyBlockedNotice'
 import { PasskeyRow } from './passkeys/PasskeyRow'
 
 export function PasskeysRow({ id }: { id: string }) {
@@ -51,16 +52,16 @@ export function PasskeysRow({ id }: { id: string }) {
       icon={<FingerprintPatternGlassIcon />}
       title={t('card.title')}
       info={t('card.description')}
-      badge={{
-        label:
-          count > 0
-            ? ts('accountPage.signIn.on')
-            : ts('accountPage.signIn.off'),
-        on: count > 0,
-      }}
+      on={count > 0}
+      badge={
+        count > 0 ? ts('accountPage.signIn.on') : ts('accountPage.signIn.off')
+      }
       hint={
         blocked
-          ? undefined
+          ? t(`blocked.${blocked}`, {
+              rpId: options.data?.passkey_rp_id ?? '',
+              host: window.location.hostname,
+            })
           : !supported
             ? t('errors.unsupported')
             : count > 0
@@ -68,39 +69,47 @@ export function PasskeysRow({ id }: { id: string }) {
               : undefined
       }
       actions={
-        count > 0 ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            aria-expanded={expanded}
-            aria-controls={panelId}
-            onClick={() => setExpanded((v) => !v)}
-          >
-            {ts('accountPage.signIn.manage')}
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            aria-label={t('card.add')}
-            disabled={!usable}
-            onClick={() => setAddOpen(true)}
-          >
-            {ts('accountPage.signIn.add')}
-          </Button>
-        )
+        <>
+          {blocked ? (
+            <Link
+              to="/settings/platform/addresses"
+              hash={DASHBOARD_URL_ANCHOR}
+              className={buttonVariants({ variant: 'tinted', size: 'sm' })}
+              aria-label={ts('accountPage.signIn.setUpLabel', {
+                name: t('card.title'),
+              })}
+            >
+              {ts('accountPage.signIn.setUp')}
+            </Link>
+          ) : null}
+          {count > 0 ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              aria-expanded={expanded}
+              aria-controls={panelId}
+              onClick={() => setExpanded((v) => !v)}
+            >
+              {ts('accountPage.signIn.manage')}
+            </Button>
+          ) : blocked ? null : (
+            <Button
+              type="button"
+              size="sm"
+              variant="tinted"
+              aria-label={t('card.add')}
+              disabled={!usable}
+              onClick={() => setAddOpen(true)}
+            >
+              {ts('accountPage.signIn.add')}
+            </Button>
+          )}
+        </>
       }
     >
-      {blocked ? (
-        <PasskeyBlockedNotice
-          reason={blocked}
-          rpId={options.data?.passkey_rp_id}
-        />
-      ) : null}
       {count > 0 && expanded ? (
-        <div id={panelId} className="space-y-3 sm:pl-12">
+        <div id={panelId} className="space-y-3 sm:pl-13">
           <ul className="divide-y divide-border">
             {passkeys.map((p) => (
               <PasskeyRow

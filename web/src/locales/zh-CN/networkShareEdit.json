@@ -5,5 +5,66 @@
   "passwordHint": "留空则保留当前密码。",
   "passwordAgain": "请重新输入密码：它将被发送到其他服务器或以其他方式发送。",
   "submit": "保存更改",
-  "saved": "已保存 {{name}}。"
+  "saved": "已保存 {{name}}。",
+  "change": {
+    "button": "修改密码",
+    "title": "修改 NAS 密码",
+    "subtitle": "为同一账户的 SMB 共享设置一个新密码。NFS 共享没有密码。",
+    "account": "账户",
+    "choose": "选择账户",
+    "accountOption": "{{host}} 上的 {{username}} (共享数: {{count}})",
+    "grouping": "通过 IP 地址和名称分别访问的 NAS 会算作两个账户。仅当确为同一账户时才勾选另一个。",
+    "list": "SMB 共享",
+    "password": "新密码",
+    "noUndo": "旧密码无法读取或恢复。第一个共享会先保存并在服务器上测试,测试通过后才修改其余共享。",
+    "restart": "运行中的应用在下次部署或重启前仍使用旧挂载。系统不会替你重启任何应用,其他服务器上的应用仍可能挂载失败。",
+    "submit": "修改密码 (共享数: {{count}})",
+    "close": "关闭",
+    "continue": "修改其余共享",
+    "running": "正在修改密码。请保持此页面打开。",
+    "tested": "{{name}} 已通过新密码测试。",
+    "portOnly": "{{name}} 仅检查了端口,密码未得到验证。{{name}} 已保存。仍要修改其余共享吗?",
+    "alreadySaved": "{{name}} 已保存新密码。如需恢复,请使用旧密码重新运行。",
+    "leaveTitle": "停止修改密码?",
+    "leaveBody": "尚未保存的共享保留旧密码。已发送的保存仍可能完成。",
+    "leave": "停止",
+    "stay": "继续",
+    "state": {
+      "running": "正在保存",
+      "changed": "已修改",
+      "refused": "被拒绝",
+      "unclear": "结果不明,未重新发送",
+      "skipped": "未发送"
+    },
+    "skipped": {
+      "edited": "列表显示后它已被编辑",
+      "gone": "它已不存在",
+      "unread": "无法读取它"
+    },
+    "readBack": {
+      "same": "已重新读取: 共享仍在,但密码无法读取",
+      "edited": "已重新读取: 期间共享已被编辑",
+      "gone": "已重新读取: 共享已不存在",
+      "failed": "无法重新读取"
+    },
+    "stop": {
+      "test_failed": "{{name}} 测试失败,其他共享未修改。请检查密码后重新运行。",
+      "test_unclear": "{{name}} 的测试没有明确结果,因此其他共享未修改。",
+      "port_only": "仅检查了端口。",
+      "save_failed": "未能确认 {{name}} 已保存,因此其他共享未修改。",
+      "not_configured": "服务器没有主密钥,无法存储密码,因此已停止。",
+      "denied": "服务器拒绝了你的账户,因此已停止。修改共享需要 write:sensitive 权限。",
+      "rate_limited": "请求过多,因此已停止。请稍等片刻后重新运行。",
+      "stopped": "运行已停止。",
+      "signed_out": "你的登录已失效,因此已停止。请登录后重新运行。"
+    },
+    "apps": {
+      "checking": "正在查找使用这些共享的应用...",
+      "title": "请重启或重新部署以下应用,使其使用新密码:",
+      "none": "你可见的应用中没有使用这些共享的。",
+      "unchecked": "未检查: {{names}}",
+      "failed": "无法列出应用: {{message}}",
+      "skipped": "未检查使用这些共享的应用。"
+    }
+  }
 }

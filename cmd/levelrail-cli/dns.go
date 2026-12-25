@@ -21,6 +21,8 @@ func dnsUsage(prog string) string {
   %[1]s dns zones verify <zone>                              check delegation through public resolvers
   %[1]s dns providers list|help|validate|test|add            DNS provider setup help and credential checks
   %[1]s dns records list|add|update|delete|import|export|template <zone> [flags]
+  %[1]s dns leftovers [zone]                                  records that point here and serve nothing
+  %[1]s dns leftovers delete <zone> --name N | --all [--dry-run] [--yes]
   %[1]s dns check <name> [--type T] [--zone Z]                answers from resolvers and the zone's own servers
   %[1]s dns who-answers <domain>                             name servers, answers, proxy and the failover risks
   %[1]s dns queries [--app A] [--qname P] [--rcode C] [--since 15m] [--limit N]   mesh DNS queries (beta)
@@ -49,6 +51,8 @@ func runDNS(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 		return runDNSZones(prog, rest, stdout, stderr, lookupEnv)
 	case "providers":
 		return runDNSProviders(prog, rest, stdout, stderr, lookupEnv, os.Stdin)
+	case "leftovers":
+		return runDNSLeftovers(prog, rest, stdout, stderr, lookupEnv)
 	case "records":
 		return runDNSRecords(prog, rest, stdout, stderr, lookupEnv)
 	case "check":

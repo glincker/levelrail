@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -13,6 +14,8 @@ import (
 
 	"github.com/coder/websocket"
 
+	"github.com/glincker/levelrail/internal/dbauthz"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -249,4 +252,116 @@ func TestStreamingRoutesAreWrappedForReauth(t *testing.T) {
 	if seen < 6 {
 		t.Fatalf("found only %d streaming routes, the pattern has drifted", seen)
 	}
+}
+
+// readUntilClosed closes the returned channel when r stops delivering.
+func readUntilClosed(r io.Reader) <-chan struct{} {
+	ended := make(chan struct{})
+	go func() {
+		defer close(ended)
+		_, _ = io.Copy(io.Discard, r)
+	}()
+	return ended
+}
+
+func openTestStream(t *testing.T, rt *Router, path string, auth http.Header) <-chan struct{} {
+	t.Helper()
+	server := httptest.NewServer(rt.Handler())
+	t.Cleanup(server.Close)
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, server.URL+path, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header = auth
+	req.Header.Set("Accept", "text/event-stream")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("open stream: %v", err)
+	}
+	t.Cleanup(func() { _ = resp.Body.Close() })
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("open stream = %d", resp.StatusCode)
+	}
+	return readUntilClosed(resp.Body)
+}
+
+func stillOpen(t *testing.T, ended <-chan struct{}, what string) {
+	t.Helper()
+	select {
+	case <-ended:
+		t.Fatalf("%s ended while access was still good", what)
+	case <-time.After(150 * time.Millisecond):
+	}
+}
+
+func dialTestTunnel(t *testing.T, rt *Router, path string, cookie *http.Cookie) <-chan struct{} {
+	t.Helper()
+	server := httptest.NewServer(rt.Handler())
+	t.Cleanup(server.Close)
+	ws, _, err := websocket.Dial(context.Background(), "ws"+strings.TrimPrefix(server.URL, "http")+path,
+		&websocket.DialOptions{HTTPHeader: http.Header{"Cookie": {cookie.String()}}})
+	if err != nil {
+		t.Fatalf("dial: %v", err)
+	}
+	t.Cleanup(func() { _ = ws.CloseNow() })
+	return readUntilClosed(websocket.NetConn(context.Background(), ws, websocket.MessageBinary))
+}
+
+func TestDomainsWatch_RevokedTokenEndsStream(t *testing.T) {
+	shortenStreamRecheck(t)
+	rt, db := newTestRouter(t)
+	plain := seedMatrixToken(t, db, "watch-tok", []string{AbilityRead})
+	ended := openTestStream(t, rt, "/api/v1/domains/watch", http.Header{"Authorization": {"Bearer " + plain}})
+	stillOpen(t, ended, "domains watch")
+	if err := db.RevokeAPIToken(context.Background(), "watch-tok"); err != nil {
+		t.Fatal(err)
+	}
+	waitClosed(t, ended, "domains watch")
+}
+
+func TestDockerEvents_LosingRootEndsStream(t *testing.T) {
+	shortenStreamRecheck(t)
+	rt, db := newAppTunnelRouter(t, 8080)
+	u := storeUserWithAbilitiesForTest(t, db, "ops@example.com", []string{AbilityRoot})
+	ended := openTestStream(t, rt, "/api/v1/system/docker/events", http.Header{"Cookie": {sessionCookieForTest(t, rt, u.ID).String()}})
+	stillOpen(t, ended, "docker events")
+	// Read access alone is not enough to keep a root stream.
+	if err := db.UpdateUserAbilities(context.Background(), u.ID, []string{AbilityRead}); err != nil {
+		t.Fatal(err)
+	}
+	waitClosed(t, ended, "docker events")
+}
+
+func TestRootStreamReauth_KeepsDemoVisitor(t *testing.T) {
+	shortenStreamRecheck(t)
+	e := newDemoTestEnv(t)
+	req := authedRequest(t, e.cookie, http.MethodGet, "/api/v1/system/docker/events", "")
+	req = req.WithContext(context.WithValue(req.Context(), demoCtxKey{}, true))
+	e.rt.withRootStreamReauth(func(_ http.ResponseWriter, r *http.Request) {
+		stillOpen(t, r.Context().Done(), "demo stream")
+	})(httptest.NewRecorder(), req)
+}
+
+func TestAppTunnel_IAMDenyEndsOpenTunnel(t *testing.T) {
+	shortenStreamRecheck(t)
+	rt, db := newAppTunnelRouter(t, echoListener(t))
+	u := storeUserWithAbilitiesForTest(t, db, "ops@example.com", []string{AbilityRoot})
+	ended := dialTestTunnel(t, rt, "/api/v1/apps/web/tunnel", sessionCookieForTest(t, rt, u.ID))
+	stillOpen(t, ended, "app tunnel")
+	attachTestPolicy(t, db, "deny-web", "Deny", "*", "app:web", store.PrincipalTypeUser, u.ID)
+	waitClosed(t, ended, "app tunnel")
+}
+
+func TestDatabaseTunnel_RecheckFollowsTheTunnelAction(t *testing.T) {
+	shortenStreamRecheck(t)
+	rt, db, fake := newViewerTestRouter(t, echoOnEnginePort(t))
+	fake.inspectState = &docker.ContainerState{ID: "c1", Running: true, Networks: []docker.ContainerNetwork{{Name: "bridge", IPAddress: "127.0.0.1"}}}
+	u := storeUserWithAbilitiesForTest(t, db, "dev@example.com", []string{AbilityRead})
+	action := string(dbauthz.ActionTunnel)
+	attachTestPolicy(t, db, "allow-tunnel", "Allow", action, "database:main", store.PrincipalTypeUser, u.ID)
+	ended := dialTestTunnel(t, rt, "/api/v1/databases/main/tunnel", sessionCookieForTest(t, rt, u.ID))
+	// The caller holds no root, only the tunnel action, and must keep the connection.
+	stillOpen(t, ended, "database tunnel")
+	attachTestPolicy(t, db, "deny-tunnel", "Deny", action, "database:main", store.PrincipalTypeUser, u.ID)
+	waitClosed(t, ended, "database tunnel")
 }

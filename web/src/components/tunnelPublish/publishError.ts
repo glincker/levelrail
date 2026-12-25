@@ -9,6 +9,7 @@ const OWN_CODES = new Set([
   'domain_in_use',
   'confirm_required',
   'not_published',
+  'plan_changed',
 ])
 
 export function publishErrorMessage(

@@ -2,7 +2,7 @@
   "title": "Volumen de logs",
   "description": "Tamaño de logs almacenado por app, de más a menos ruidosa. A una app que supera su presupuesto se le recortan las líneas más antiguas en la limpieza horaria; las demás apps nunca se tocan.",
   "defaultBudget": "Presupuesto por defecto de la flota: {{size}} por app",
-  "noDefaultBudget": "No hay presupuesto por defecto de la flota (define APP_LOG_BUDGET_MB para aplicar uno).",
+  "noDefaultBudget": "No hay presupuesto por defecto de la flota.",
   "loadError": "No se pudo cargar el uso de logs.",
   "emptyTitle": "Aún no hay logs almacenados",
   "emptyDescription": "Cuando una app escriba salida, su volumen almacenado aparecerá aquí.",

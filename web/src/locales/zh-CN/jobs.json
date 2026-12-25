@@ -68,7 +68,67 @@
     "starting": "启动中...",
     "started": "任务已启动。",
     "startedWithId": "任务已启动（运行 {{id}}）。",
-    "running": "运行中..."
+    "running": "运行中...",
+    "viewOutput": "查看输出"
+  },
+  "bulk": {
+    "pauseAll": "全部暂停",
+    "turnOn": "启用任务",
+    "pauseTitle": "暂停 {{app}} 的任务",
+    "enableTitle": "启用 {{app}} 的任务",
+    "pauseSubtitle": "所选任务将停止按计划运行。正在进行的运行会继续。",
+    "enableSubtitle": "所选任务将恢复计划。现在不会启动任何任务，错过的运行也不会补跑。",
+    "reading": "正在读取任务...",
+    "readFailed": "无法读取任务，因此未发送任何请求：{{message}}",
+    "noneOn": "没有已启用的任务。",
+    "noneOff": "没有已停用的任务。",
+    "noList": "此浏览器没有暂停任务的列表，因此未勾选任何项。请勾选需要的任务。",
+    "pausedHere": "由此浏览器暂停，{{time}}",
+    "changedSince": "由此浏览器暂停（{{time}}），但之后有变化（编辑或运行结束）。启用前请检查。",
+    "notPausedHere": "不在此浏览器的暂停列表中",
+    "nextRun": "下次运行：{{time}}",
+    "nextNever": "下次运行：永不",
+    "after": "在 {{name}} 成功后运行",
+    "afterOff": "在 {{name}} 之后运行，但该任务仍为停用，因此不会按计划运行",
+    "running": "正在运行且会继续运行：{{names}}",
+    "seeRuns": "查看运行记录",
+    "chainNote": "依赖另一个任务的任务，在前一个任务暂停期间不会按计划运行。",
+    "specNote": "标记为 app.yaml 的任务：下次部署会恢复为 app.yaml 中的设置。",
+    "accessNote": "启用任务需要此应用的 root 权限并已启用 exec。",
+    "keepOpen": "请保持此页面打开。任务会逐个更改。",
+    "notConfirmed": "未确认：{{names}}",
+    "notSaved": "此浏览器无法保存暂停任务列表。请记下这些名称：{{names}}",
+    "gone": "该任务已不存在",
+    "close": "关闭",
+    "cancel": "取消",
+    "leaveTitle": "任务仍在更改中",
+    "leaveBody": "如果现在停止，尚未发送的任务保持原状。已发送的请求仍可能生效。",
+    "leave": "停止并离开",
+    "stay": "留下",
+    "alreadyOff_other": "{{count}} 个任务已停用，保持不变。",
+    "paused_other": "已暂停 {{count}} 个任务。",
+    "turnedOn_other": "已启用 {{count}} 个任务。",
+    "pauseAction_other": "暂停 {{count}} 个任务",
+    "enableAction_other": "启用 {{count}} 个任务",
+    "resumeThese_other": "恢复这 {{count}} 个",
+    "state": {
+      "pause": {
+        "waiting": "等待中",
+        "done": "已暂停",
+        "already": "原本已停用，未加入暂停列表",
+        "refused": "已拒绝",
+        "unclear": "结果不明，请查看任务列表",
+        "unlisted": "当前已停用，但无法确定是本次暂停所致，因此未加入暂停列表"
+      },
+      "enable": {
+        "waiting": "等待中",
+        "done": "已启用",
+        "already": "原本已启用",
+        "refused": "已拒绝",
+        "unclear": "结果不明，请查看任务列表",
+        "changed": "之后已有变化，请检查"
+      }
+    }
   },
   "toggle": {
     "label": "启用 {{name}}"

@@ -22,6 +22,24 @@ export type FwRange = '1h' | '6h' | '24h'
 export type FwOutcome =
   'allowed' | 'denied' | 'challenged' | 'logged' | 'rate_limited'
 
+export type FwSource = 'apps' | 'platform' | 'other' | 'all'
+export type FwClass =
+  | 'page'
+  | 'api'
+  | 'asset'
+  | 'bot'
+  | 'monitor'
+  | 'prefetch'
+  | 'ignored'
+  | 'other'
+
+/** Whose traffic a view counts: one host, one app with all its domains, or one kind of traffic. */
+export interface FwSelection {
+  scope?: string
+  app?: string
+  source?: FwSource
+}
+
 export const FW_OUTCOMES: readonly FwOutcome[] = [
   'allowed',
   'denied',
@@ -47,6 +65,8 @@ export interface FwRuleInput {
   action: FwAction
   rate_count?: number
   rate_window_seconds?: number
+  /** Counts what the rule would stop without stopping it. */
+  dry_run?: boolean
 }
 
 export interface FwRule extends FwRuleInput {
@@ -70,6 +90,7 @@ export interface FwStatus {
   range: FwRange
   totals: Record<FwOutcome, number>
   reasons: { reason: string; count: number }[]
+  classes?: Record<FwClass, number>
   attack_suggestion: {
     suggested: boolean
     per_minute: number
@@ -106,6 +127,44 @@ export interface FwTraffic {
   tables: Record<FwTopTable, FwTopRow[]>
 }
 
+export interface FwNumbers {
+  requests: number
+  blocked: number
+  bots: number
+  errors: number
+  client_errors: number
+  classes: Record<FwClass, number>
+  cached: number
+  origin: number
+  cache_hit_rate: number
+}
+
+export interface FwDomainRow extends FwNumbers {
+  domain: string
+  part?: string
+  cache_enabled: boolean
+}
+
+export interface FwGroup extends FwNumbers {
+  app?: string
+  cache_enabled: boolean
+  domains: FwDomainRow[]
+}
+
+export interface FwBreakdown {
+  range: FwRange
+  from: string
+  totals: FwNumbers
+  apps: FwGroup[]
+  other_domains?: FwGroup
+  platform?: FwGroup
+  direct?: FwGroup
+  unknown?: FwGroup
+  overflow?: FwGroup
+  dashboard_on_edge: boolean
+  limited: boolean
+}
+
 export interface FwBan {
   ip: string
   reason: string
@@ -123,6 +182,49 @@ export interface FwSettings {
   attack_challenge: boolean
   default_ai_bot_agents: string[]
   max_ai_bot_agents: number
+  verified_bots: boolean
+  verified_clients: FwVerifiedClient[]
+  default_verified_clients: FwVerifiedClient[]
+  max_verified_clients: number
+  scanner_mode: FwScanMode
+  /** Empty means the shipped list is in use. */
+  scanner_paths: string[]
+  default_scanner_paths: string[]
+  max_scanner_paths: number
+}
+
+export type FwScanMode = 'off' | 'suggest' | 'block'
+
+/** Matches internal/edgefw.Suspect: a client that behaves like a scanner. */
+export interface FwSuspect {
+  ip: string
+  kind: 'probe_paths' | 'not_found_burst'
+  probes: number
+  not_found: number
+  paths: string[]
+  hosts: string[]
+  user_agent: string
+  first_seen: string
+  last_seen: string
+}
+
+/** Matches internal/edgefw.VerifiedClient: a user agent plus proof of the address. */
+export interface FwVerifiedClient {
+  name: string
+  user_agent: string
+  dns_suffixes?: string[]
+  ranges?: string[]
+}
+
+/** Matches internal/edgefw.Preview. */
+export interface FwPreview {
+  scanned: number
+  matched: number
+  matched_ok: number
+  clients: number
+  since?: string
+  samples: { method: string; host: string; path: string; count: number }[]
+  unsupported: FwField[]
 }
 
 export interface FwAuditEntry {
@@ -178,9 +280,11 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T
 }
 
-function query(scope: string, range?: FwRange): string {
+function query({ scope, app, source }: FwSelection, range?: FwRange): string {
   const q = new URLSearchParams()
   if (scope) q.set('scope', scope)
+  if (app) q.set('app', app)
+  if (source) q.set('source', source)
   if (range) q.set('range', range)
   const s = q.toString()
   return s ? `?${s}` : ''
@@ -188,18 +292,36 @@ function query(scope: string, range?: FwRange): string {
 
 export const firewallKeys = {
   all: ['firewall'] as const,
-  status: (scope: string, range: FwRange) =>
-    ['firewall', 'status', scope, range] as const,
-  series: (scope: string, range: FwRange) =>
-    ['firewall', 'series', scope, range] as const,
-  traffic: (scope: string) => ['firewall', 'traffic', scope] as const,
+  status: (sel: FwSelection, range: FwRange) =>
+    ['firewall', 'status', sel, range] as const,
+  series: (sel: FwSelection, range: FwRange) =>
+    ['firewall', 'series', sel, range] as const,
+  traffic: (sel: FwSelection) => ['firewall', 'traffic', sel] as const,
+  breakdown: (range: FwRange) => ['firewall', 'breakdown', range] as const,
   rules: ['firewall', 'rules'] as const,
   bans: ['firewall', 'bans'] as const,
   settings: ['firewall', 'settings'] as const,
   audit: ['firewall', 'audit'] as const,
+  scanners: ['firewall', 'scanners'] as const,
 }
 
-export function useFirewallStatus(scope: string, range: FwRange) {
+// A plain host is what the rule views pass; the traffic views pass a full selection.
+function toSelection(sel: string | FwSelection): FwSelection {
+  return typeof sel === 'string' ? { scope: sel || undefined } : sel
+}
+
+export function useFirewallBreakdown(range: FwRange) {
+  return useQuery(
+    queryOptions({
+      queryKey: firewallKeys.breakdown(range),
+      queryFn: () => call<FwBreakdown>(`/breakdown${query({}, range)}`),
+      refetchInterval: REFRESH_MS,
+    }),
+  )
+}
+
+export function useFirewallStatus(sel: string | FwSelection, range: FwRange) {
+  const scope = toSelection(sel)
   return useQuery(
     queryOptions({
       queryKey: firewallKeys.status(scope, range),
@@ -209,7 +331,8 @@ export function useFirewallStatus(scope: string, range: FwRange) {
   )
 }
 
-export function useFirewallSeries(scope: string, range: FwRange) {
+export function useFirewallSeries(sel: string | FwSelection, range: FwRange) {
+  const scope = toSelection(sel)
   return useQuery(
     queryOptions({
       queryKey: firewallKeys.series(scope, range),
@@ -219,7 +342,8 @@ export function useFirewallSeries(scope: string, range: FwRange) {
   )
 }
 
-export function useFirewallTraffic(scope: string) {
+export function useFirewallTraffic(sel: string | FwSelection) {
+  const scope = toSelection(sel)
   return useQuery(
     queryOptions({
       queryKey: firewallKeys.traffic(scope),
@@ -246,6 +370,22 @@ export function useFirewallBans() {
       queryFn: () => call<FwBan[]>('/bans'),
       refetchInterval: REFRESH_MS,
     }),
+  )
+}
+
+export function useFirewallScanners() {
+  return useQuery(
+    queryOptions({
+      queryKey: firewallKeys.scanners,
+      queryFn: () => call<FwSuspect[]>('/scanners'),
+      refetchInterval: REFRESH_MS,
+    }),
+  )
+}
+
+export function useDismissFirewallScanner() {
+  return useInvalidating((ip: string) =>
+    call<void>(`/scanners/${encodeURIComponent(ip)}`, json('DELETE')),
   )
 }
 
@@ -291,6 +431,15 @@ export function useCreateFirewallRule() {
   return useInvalidating(({ rule, force }: RuleWrite) =>
     call<FwRule>(`/rules${forceSuffix(force)}`, json('POST', rule)),
   )
+}
+
+/** Replays recent requests against a rule; nothing is saved. */
+export function usePreviewFirewallRule() {
+  return useApiMutation({
+    fn: (rule: FwRuleInput) =>
+      call<FwPreview>('/rules/preview', json('POST', rule)),
+    invalidate: [],
+  })
 }
 
 export function useUpdateFirewallRule() {
@@ -342,7 +491,13 @@ export function useLiftFirewallBan() {
 export type FwSettingsInput = Pick<
   FwSettings,
   'bot_mode' | 'ai_bot_mode' | 'ai_bot_agents' | 'bans_enabled'
->
+> &
+  Partial<
+    Pick<
+      FwSettings,
+      'verified_bots' | 'verified_clients' | 'scanner_mode' | 'scanner_paths'
+    >
+  >
 
 export function useSaveFirewallSettings() {
   return useInvalidating((s: FwSettingsInput) =>

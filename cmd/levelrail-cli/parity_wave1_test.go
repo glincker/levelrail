@@ -56,3 +56,23 @@ func TestRun_ParityWave1UnknownVerb(t *testing.T) {
 		t.Fatalf("exit %d", code)
 	}
 }
+
+func TestRun_AlertEmailSetSaysItNeedsRoot(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/instance" {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		w.WriteHeader(http.StatusForbidden)
+		_, _ = w.Write([]byte(`{"error":"forbidden"}`))
+	}))
+	defer srv.Close()
+	var stdout, stderr bytes.Buffer
+	args := []string{"mailtools", "alert-email-set", "--set", "enabled=true", "--api-url", srv.URL, "--token", "tok"}
+	if code := run("levelrail-cli", args, &stdout, &stderr, func(string) (string, bool) { return "", false }); code != exitAPIError {
+		t.Errorf("exit = %d, want %d", code, exitAPIError)
+	}
+	if !strings.Contains(stderr.String(), "needs a token with the root ability") {
+		t.Errorf("message = %q, want it to name the root ability", stderr.String())
+	}
+}

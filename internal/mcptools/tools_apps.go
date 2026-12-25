@@ -41,6 +41,41 @@ type listAppsOutput struct {
 	NextOffset int                     `json:"next_offset,omitempty"`
 }
 
+// appProcessStatus leaves out the command: it can carry inline credentials.
+type appProcessStatus struct {
+	Name     string `json:"name"`
+	Replicas int    `json:"replicas"`
+}
+
+type appStatusOutput struct {
+	Conditions []apiclient.ConditionResource `json:"conditions"`
+	Processes  []appProcessStatus            `json:"processes,omitempty"`
+	// ReleaseStatus is empty when the app has no release command. Its output is never copied.
+	ReleaseStatus string `json:"release_status,omitempty"`
+	ProcessesNote string `json:"processes_note,omitempty"`
+}
+
+func appStatus(ctx context.Context, client *apiclient.Client, name string) (appStatusOutput, error) {
+	conditions, err := client.GetDeployStatus(ctx, name)
+	if err != nil {
+		return appStatusOutput{}, fmt.Errorf("get status for app %q: %w", name, err)
+	}
+	out := appStatusOutput{Conditions: conditions}
+	procs, err := client.GetAppProcesses(ctx, name)
+	if err != nil {
+		// Conditions still answer the question when processes cannot be read.
+		out.ProcessesNote = "processes could not be read: " + err.Error()
+		return out, nil
+	}
+	for _, p := range procs.Processes {
+		out.Processes = append(out.Processes, appProcessStatus{Name: p.Name, Replicas: p.Replicas})
+	}
+	if procs.Release != nil {
+		out.ReleaseStatus = procs.Release.Status
+	}
+	return out, nil
+}
+
 func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_apps",
@@ -132,7 +167,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "clone_app",
-		Description: "Duplicate an app. Domains stay empty unless domain_suffix; secrets copy only with copy_secrets (needs read:sensitive); volumes never.",
+		Description: "Copy an app. No domains unless domain_suffix; secrets only with copy_secrets (needs read:sensitive); never volumes.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in cloneAppInput) (*mcp.CallToolResult, apiclient.AppResource, error) {
 		app, err := client.CloneAppWith(ctx, in.Name, apiclient.CloneAppRequest{NewName: in.NewName, CopySecrets: in.CopySecrets, DomainSuffix: in.DomainSuffix, EnvironmentID: in.EnvironmentID, Domains: cloneDomainMode(in.DomainSuffix)})
 		if err != nil {
@@ -165,18 +200,15 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_status",
-		Description: "Get an app's current reconcile conditions (type, status, reason, message). Current status only, not history.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, []apiclient.ConditionResource, error) {
-		conditions, err := client.GetDeployStatus(ctx, in.Name)
-		if err != nil {
-			return nil, nil, fmt.Errorf("get status for app %q: %w", in.Name, err)
-		}
-		return nil, conditions, nil
+		Description: "App's current conditions, process replicas and release status.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, appStatusOutput, error) {
+		out, err := appStatus(ctx, client, in.Name)
+		return nil, out, err
 	})
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_deploys",
-		Description: "An app's deploy and reconcile conditions. Same data as get_app_status; no separate deploy history.",
+		Description: "An app's deploy and reconcile conditions, no history.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, []apiclient.ConditionResource, error) {
 		conditions, err := client.GetDeployStatus(ctx, in.Name)
 		if err != nil {
@@ -224,7 +256,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_deploy_attempts",
-		Description: "An app's deploy attempts, newest first: trigger, status, image, commit, times. A log of what was tried, unlike get_app_status.",
+		Description: "An app's deploy attempts, newest first: trigger, status, image, commit, times.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listDeployAttemptsInput) (*mcp.CallToolResult, []apiclient.DeployAttemptResource, error) {
 		attempts, err := client.ListDeployAttemptsFiltered(ctx, in.Name, apiclient.DeployAttemptFilter{Branch: in.Branch, Author: in.Author, Commit: in.Commit, Status: in.Status, Query: in.Query, Limit: in.Limit})
 		if err != nil {

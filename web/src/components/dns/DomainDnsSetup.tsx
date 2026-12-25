@@ -39,6 +39,7 @@ import { startDomainConnectApply } from '@/queries/domainConnect'
 import { useServerAddress } from '@/queries/serverAddress'
 import { DnsApplyOptions } from './DnsApplyOptions'
 import { DnsConnectPopover } from './DnsConnectPopover'
+import { DomainDnsFix } from './DomainDnsFix'
 import { DnsHostTile } from './DnsHostChip'
 import { DnsPickStep, type PickCandidate } from './DnsPickStep'
 import { DnsRecordTable, StatusIcon } from './DnsRecordTable'
@@ -58,6 +59,7 @@ import {
   type SetupStep,
 } from './dnsSetup'
 import { useBoundedRecheck } from './useBoundedRecheck'
+import { useDnsFixAvailable } from './useDnsFixAvailable'
 
 // Public preset ids from internal/mailrecords/presets.go; the API owns the values.
 const PRESETS = [
@@ -278,6 +280,7 @@ export function DomainDnsSetup({
     : []
   const { live, total } = progressOf(statuses, liveStatus)
   const undelegated = det?.delegation_warning === true
+  const fixable = useDnsFixAvailable(kind === 'app' ? (app ?? '') : '', domain)
   const allLive = total > 0 && live === total && !undelegated
 
   const runCheck = async () => {
@@ -560,7 +563,11 @@ export function DomainDnsSetup({
                 {state === 'connected' &&
                   t('detect.connected', { provider: label })}
                 {state === 'notConnected' &&
-                  t('detect.notConnected', { provider: label })}
+                  t('dnsElsewhere', {
+                    ns: 'domains',
+                    zone: det?.zone || domain,
+                    provider: label,
+                  })}
                 {state === 'unknown' && t('detect.unknown')}
               </p>
             </div>
@@ -686,9 +693,12 @@ export function DomainDnsSetup({
                 live={live}
                 total={total}
                 checked={hasChecks}
-                primary={showCards ? null : primaryNode}
+                primary={showCards || fixable ? null : primaryNode}
                 onCopy={copyAs}
               />
+              {fixable && app ? (
+                <DomainDnsFix app={app} domain={domain} />
+              ) : null}
               {undelegated && (
                 <p role="alert" className="text-xs text-tone-warning">
                   {t('verify.undelegated', {

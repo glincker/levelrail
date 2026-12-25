@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CopyGlassIcon,
@@ -29,7 +29,19 @@ import {
 import { ApiErrorAlert } from '../ApiErrorAlert'
 import { formatDateTime } from '@/lib/formatDate'
 
-export function DatabaseDataActionsCard({ database }: { database: string }) {
+const HostedImportDialog = lazy(() =>
+  import('./HostedImportDialog').then((m) => ({
+    default: m.HostedImportDialog,
+  })),
+)
+
+export function DatabaseDataActionsCard({
+  database,
+  engine,
+}: {
+  database: string
+  engine?: string
+}) {
   const { t } = useTranslation('databases')
   const { can } = useAbilities()
   const history = useBackupHistory(database)
@@ -90,8 +102,32 @@ export function DatabaseDataActionsCard({ database }: { database: string }) {
           allowed={canClone}
         />
         <ImportForm database={database} allowed={canImport} />
+        {canImport && engine === 'postgres' ? (
+          <HostedImportEntry database={database} />
+        ) : null}
       </CardContent>
     </Card>
+  )
+}
+
+function HostedImportEntry({ database }: { database: string }) {
+  const { t } = useTranslation('hostedImport')
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+        <UploadGlassIcon className="size-4" aria-hidden="true" />
+        {t('open')}
+      </Button>
+      {open ? (
+        <Suspense fallback={null}>
+          <HostedImportDialog
+            database={database}
+            onClose={() => setOpen(false)}
+          />
+        </Suspense>
+      ) : null}
+    </>
   )
 }
 

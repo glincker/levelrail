@@ -1,6 +1,7 @@
 package nginxconf
 
 import (
+	"cmp"
 	"fmt"
 	"regexp"
 	"strings"
@@ -26,6 +27,8 @@ type Row struct {
 
 // Report lists every directive read, plus warnings that deserve a look before applying.
 type Report struct {
+	// Source names the converted format in the heading, nginx when empty.
+	Source   string   `json:"-"`
 	Rows     []Row    `json:"rows"`
 	Warnings []string `json:"warnings,omitempty"`
 }
@@ -49,7 +52,7 @@ func (r Report) Summary() string {
 // Markdown renders the report as a table.
 func (r Report) Markdown() string {
 	var b strings.Builder
-	b.WriteString("# nginx import report\n\n" + r.Summary() + "\n\n")
+	b.WriteString("# " + cmp.Or(r.Source, "nginx") + " import report\n\n" + r.Summary() + "\n\n")
 	for _, w := range r.Warnings {
 		b.WriteString("- Warning: " + cell(w) + "\n")
 	}

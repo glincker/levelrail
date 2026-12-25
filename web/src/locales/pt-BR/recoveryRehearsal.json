@@ -1,0 +1,81 @@
+{
+  "title": "Ensaio de recuperação",
+  "description": "Uma execução cronometrada que mostra se este servidor pode ser recuperado e quanto tempo leva. Nunca toca nos dados reais nem nos apps em execução.",
+  "run": "Iniciar um ensaio",
+  "runAgain": "Executar de novo",
+  "starting": "Iniciando...",
+  "rootOnly": "Só um usuário root pode iniciar um ensaio.",
+  "notConfigured": "Configure primeiro um destino de backup e um destinatário.",
+  "openFromReport": "Ensaiar uma recuperação",
+  "loadFailed": "Não foi possível carregar o ensaio: {{message}}",
+  "retry": "Tentar de novo",
+  "started": "Ensaio iniciado.",
+  "alreadyRunning": "Já há um ensaio em andamento.",
+  "confirm": {
+    "title": "Iniciar um ensaio de recuperação?",
+    "download": "Baixa o backup completo mais recente para um espaço temporário.",
+    "downloadSize": "Baixa o backup completo mais recente ({{size}}) para um espaço temporário.",
+    "safe": "Os dados reais e os apps em execução não são tocados. A cópia temporária é apagada no final.",
+    "time": "Pode levar vários minutos. Você pode sair desta página."
+  },
+  "never": "Nenhum ensaio foi executado ainda.",
+  "running": "Ensaio em andamento, iniciado {{when}}.",
+  "runningStep": "Agora: {{step}}",
+  "interruptedTitle": "O último ensaio foi interrompido",
+  "interruptedBody": "O plano de controle parou durante a execução, por isso não há resultado. A próxima inicialização apaga qualquer cópia temporária que tenha sobrado. Nada é repetido sozinho.",
+  "lastRun": "Última execução concluída {{when}}",
+  "state": {
+    "passed": "Aprovado",
+    "failed": "Falhou",
+    "running": "Em andamento",
+    "interrupted": "Interrompido"
+  },
+  "stepState": {
+    "pass": "Aprovado",
+    "partial": "Verificado em parte",
+    "fail": "Falhou",
+    "skipped": "Não verificado",
+    "running": "Em andamento"
+  },
+  "step": {
+    "preflight": "Encontrar um backup e conferir a chave",
+    "restore_drill": "Restaurar o backup mais recente",
+    "rehydrate_plan": "Conferir bancos de dados e volumes"
+  },
+  "reason": {
+    "not_configured": "Nenhum destino de backup está configurado.",
+    "no_backup": "Ainda não há um backup completo no destino.",
+    "backup_damaged": "O backup mais recente não corresponde ao manifesto.",
+    "newer_schema": "O backup foi feito por uma versão mais nova que esta.",
+    "drill_key_missing": "Só a soma de verificação foi conferida. Sem uma chave de teste o backup não pode ser aberto.",
+    "drill_key_wrong": "A chave de teste não abre o backup mais recente.",
+    "resources_blocked": "Alguns bancos de dados ou volumes não têm um backup utilizável.",
+    "busy": "Um teste de restauração já estava em andamento.",
+    "timed_out": "O tempo da etapa acabou.",
+    "unsupported": "Esta verificação não está disponível aqui.",
+    "could_not_run": "A etapa não pôde ser executada. A causa está no log do plano de controle."
+  },
+  "fix": {
+    "destination": "Configurar o destino",
+    "key": "Adicionar a chave de teste",
+    "backup": "Fazer backup agora",
+    "gaps": "Ver o que está sem backup",
+    "update": "Abrir atualizações"
+  },
+  "backupStarted": "Backup iniciado.",
+  "measured": {
+    "rto": "Tempo de recuperação",
+    "rpo": "Janela de perda de dados",
+    "none": "não medida",
+    "target": "meta {{target}}",
+    "noTarget": "sem meta",
+    "met": "Dentro da meta",
+    "missed": "Acima da meta"
+  },
+  "history": {
+    "title": "Ensaios anteriores",
+    "chart": "Tempo de recuperação dos últimos ensaios, do mais antigo ao mais recente",
+    "bar": "{{when}}: {{time}}, {{state}}",
+    "target": "A linha tracejada é a meta de {{target}}."
+  }
+}

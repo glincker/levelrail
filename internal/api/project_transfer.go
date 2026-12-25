@@ -100,7 +100,7 @@ func (rt *Router) handleExportProjectArchive(w http.ResponseWriter, r *http.Requ
 			return
 		}
 	}
-	exp, err := iac.Export(ctx, rt.iacDoer(r), iac.ExportOptions{Project: proj.Name, IncludeEnvValues: true})
+	exp, err := iac.Export(ctx, rt.iacDoer(r), iac.ExportOptions{Project: proj.Name, IncludeEnvValues: true, Portable: true})
 	if err != nil {
 		var se *iac.StatusError
 		if errors.As(err, &se) && se.Status >= 400 && se.Status < 500 {
@@ -408,6 +408,11 @@ func (rt *Router) prepareProjectImport(w http.ResponseWriter, r *http.Request, t
 	ctx := r.Context()
 	var req projectImportRequest
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, int64(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyProjectsImportMaxBytes)))).Decode(&req); err != nil || len(req.Archive) == 0 {
+		var tooBig *http.MaxBytesError
+		if errors.As(err, &tooBig) {
+			writeError(w, http.StatusRequestEntityTooLarge, "the archive is larger than the upload limit (setting "+runtimesettings.KeyProjectsImportMaxBytes+")")
+			return nil, false
+		}
 		writeError(w, http.StatusBadRequest, "archive is required and must be base64 of a .lrx file")
 		return nil, false
 	}
@@ -509,7 +514,10 @@ func (rt *Router) prepareProjectImport(w http.ResponseWriter, r *http.Request, t
 			pl.Conflicts = append(pl.Conflicts, projectImportConflict{Kind: string(c.Kind), Name: c.Name, Detail: "a " + strings.ToLower(string(c.Kind)) + " with this name already exists (" + string(c.Action) + "), use rename or remove it first"})
 		}
 	}
-	rt.importGateConflicts(ctx, files, &pl)
+	if err := rt.importGateConflicts(ctx, files, &pl); err != nil {
+		rt.internalError(w, "api: project import: conflict check failed", err)
+		return nil, false
+	}
 	pl.Manual = importManualSteps(files, arc.Manifest, &pl)
 	return &preparedImport{plan: pl, iac: ir, res: res, opts: opts, expected: req.ExpectedPlanHash, full: plan}, true
 }
@@ -551,11 +559,10 @@ func parseImportDocs(files map[string][]byte) []importDoc {
 
 // importGateConflicts adds the conflicts the declarative plan cannot see:
 // a hostname another app serves and an image repo another app owns.
-func (rt *Router) importGateConflicts(ctx context.Context, files map[string][]byte, pl *projectImportPlan) {
+func (rt *Router) importGateConflicts(ctx context.Context, files map[string][]byte, pl *projectImportPlan) error {
 	live, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
-		pl.Warnings = append(pl.Warnings, "could not check hostnames against live apps")
-		return
+		return fmt.Errorf("check hostnames against live apps: %w", err)
 	}
 	host := map[string]string{}
 	for _, s := range live {
@@ -579,6 +586,7 @@ func (rt *Router) importGateConflicts(ctx context.Context, files map[string][]by
 			}
 		}
 	}
+	return nil
 }
 
 // importManualSteps lists what an import never does for the operator.

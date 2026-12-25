@@ -925,9 +925,6 @@
     "pendingActionHint": "Verfügbar, sobald die Datenbank erstellt ist",
     "colLocation": "Wo es läuft",
     "summary": "{{total}} Datenbanken: {{local}} auf diesem Server, {{node}} auf Knoten, {{hosted}} extern gehostet",
-    "viewGroup": "Listenansicht",
-    "viewTable": "Tabelle",
-    "viewCards": "Karten",
     "connect": "Verbinden",
     "explorer": "Explorer",
     "colData": "Datengröße",
@@ -959,7 +956,13 @@
     "stopNoApps": "Mit dieser Datenbank ist keine App verknüpft.",
     "stopChecking": "Verknüpfte Apps werden geprüft...",
     "stopUnknownApps": "Verknüpfte Apps konnten nicht geprüft werden. Jede App, die diese Datenbank nutzt, verliert sie.",
-    "stopConfirm": "Datenbank stoppen"
+    "stopConfirm": "Datenbank stoppen",
+    "restartTitle": "{{name}} neu starten?",
+    "restartDescription": "Die Datenbank wird neu gestartet und trennt offene Verbindungen.",
+    "startTitle": "{{name}} starten?",
+    "startDescription": "Die Datenbank wird wieder gestartet.",
+    "paletteAlreadyStopped": "{{name}} ist bereits gestoppt.",
+    "paletteAlreadyRunning": "{{name}} läuft bereits."
   },
   "connection": {
     "forApps": "Für Apps (über das Mesh)",
@@ -1224,7 +1227,7 @@
       "label": "Mehr",
       "caption": "Weitere Engines"
     },
-    "optionsToggle": "Optionen: Version, Größe, Backups, Platzierung",
+    "optionsToggle": "Optionen: Version, Backups, Platzierung",
     "otherEngine": "Andere Engine"
   },
   "provision": {

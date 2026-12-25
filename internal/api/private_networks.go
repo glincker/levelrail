@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"regexp"
@@ -410,17 +411,25 @@ func (rt *Router) handleCreatePrivateNetworkRule(w http.ResponseWriter, r *http.
 		writeError(w, http.StatusBadRequest, "a rule needs two different apps")
 		return
 	}
+	id, enforced, err := rt.addPrivateNetworkRule(r.Context(), cfg, ids[0], ids[1], strings.TrimSpace(req.Note))
+	if err != nil {
+		rt.internalError(w, "api: create private network rule", err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"id": id, "enforced": enforced})
+}
+
+// addPrivateNetworkRule saves and enforces one allow rule. The caller checks the root ability.
+func (rt *Router) addPrivateNetworkRule(ctx context.Context, cfg *PrivateNetworkConfig, from, to, note string) (string, bool, error) {
 	id, err := newPrivateNetworkID()
 	if err != nil {
-		rt.internalError(w, "api: create private network rule: id", err)
-		return
+		return "", false, fmt.Errorf("rule id: %w", err)
 	}
-	rule := store.PrivateNetworkRule{ID: id, FromApp: ids[0], ToApp: ids[1], Note: strings.TrimSpace(req.Note), CreatedAt: time.Now().UTC().Format(time.RFC3339)}
-	if err := cfg.Store.SavePrivateNetworkRule(r.Context(), rule); err != nil {
-		rt.internalError(w, "api: create private network rule: save", err)
-		return
+	rule := store.PrivateNetworkRule{ID: id, FromApp: from, ToApp: to, Note: note, CreatedAt: time.Now().UTC().Format(time.RFC3339)}
+	if err := cfg.Store.SavePrivateNetworkRule(ctx, rule); err != nil {
+		return "", false, fmt.Errorf("save rule: %w", err)
 	}
-	writeJSON(w, http.StatusCreated, map[string]any{"id": id, "enforced": cfg.enforce(r.Context(), rt)})
+	return id, cfg.enforce(ctx, rt), nil
 }
 
 func (rt *Router) handleDeletePrivateNetworkRule(w http.ResponseWriter, r *http.Request) {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -9,8 +9,22 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { appKeys } from '../../queries/apps'
 import type { WorkspacePackage } from '../../queries/importAnalyze'
-import { createPackageApp, type PackageAppState } from '../../lib/packageApps'
+import {
+  analyzePackage,
+  createPackageApp,
+  packageMissingEnv,
+  type PackageAppState,
+} from '../../lib/packageApps'
+import { ApplyStepError } from '../../lib/newApp'
 import type { GitRepoSourceValue } from '../GitRepoSourcePicker'
+
+const PackageEnvFields = lazy(() => import('./PackageEnvFields'))
+
+/** Waiting on the operator's values, on the first try or after a failure. */
+function asksEnv(st: PackageAppState | undefined): boolean {
+  if (!st?.needs?.length || st.appCreated) return false
+  return st.status === 'needsEnv' || st.status === 'failed'
+}
 
 /**
  * Workspace packages found in a monorepo: create one app per selected
@@ -30,30 +44,81 @@ export function MonorepoPackages({
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [state, setState] = useState<Record<string, PackageAppState>>({})
   const [busy, setBusy] = useState(false)
+  // Typed values stay here only: they may be secrets.
+  const [values, setValues] = useState<Record<string, Record<string, string>>>(
+    {},
+  )
 
   const patch = (dir: string, next: PackageAppState) => {
     setState((prev) => ({ ...prev, [dir]: next }))
   }
 
+  const actionable = packages.filter((pkg) => {
+    const st = state[pkg.dir]
+    return (
+      selected.has(pkg.dir) &&
+      st?.status !== 'done' &&
+      !st?.appCreated &&
+      !asksEnv(st)
+    )
+  })
+
+  async function create(pkg: WorkspacePackage, prev: PackageAppState) {
+    patch(pkg.dir, { ...prev, status: 'creating', message: undefined })
+    try {
+      const analysis = prev.analysis ?? (await analyzePackage(source, pkg))
+      const res = await createPackageApp(source, pkg, analysis, values[pkg.dir])
+      setValues((all) => ({ ...all, [pkg.dir]: {} }))
+      patch(pkg.dir, {
+        status: 'done',
+        appName: res.appName,
+        deployId: res.deployId,
+      })
+    } catch (err) {
+      const appCreated = err instanceof ApplyStepError && err.appCreated
+      patch(pkg.dir, {
+        ...prev,
+        status: 'failed',
+        appCreated,
+        appName: appCreated ? prev.analysis?.name.value : undefined,
+        message: err instanceof Error ? err.message : String(err),
+      })
+    }
+  }
+
+  async function createOne(pkg: WorkspacePackage) {
+    setBusy(true)
+    await create(pkg, state[pkg.dir] ?? { status: 'idle' })
+    void queryClient.invalidateQueries({ queryKey: appKeys.list() })
+    setBusy(false)
+  }
+
   async function createAll() {
     setBusy(true)
-    for (const pkg of packages) {
-      if (!selected.has(pkg.dir) || state[pkg.dir]?.status === 'done') continue
-      patch(pkg.dir, { status: 'creating' })
+    // Analyze everything first, so the questions show up before the builds.
+    const ready: [WorkspacePackage, PackageAppState][] = []
+    for (const pkg of actionable) {
+      let analysis = state[pkg.dir]?.analysis
       try {
-        const res = await createPackageApp(source, pkg)
-        patch(pkg.dir, {
-          status: 'done',
-          appName: res.appName,
-          deployId: res.deployId,
-        })
+        if (!analysis) {
+          patch(pkg.dir, { status: 'analyzing' })
+          analysis = await analyzePackage(source, pkg)
+        }
       } catch (err) {
         patch(pkg.dir, {
           status: 'failed',
           message: err instanceof Error ? err.message : String(err),
         })
+        continue
+      }
+      const needs = packageMissingEnv(analysis)
+      if (needs.length > 0) {
+        patch(pkg.dir, { status: 'needsEnv', analysis, needs })
+      } else {
+        ready.push([pkg, { status: 'idle', analysis }])
       }
     }
+    for (const [pkg, st] of ready) await create(pkg, st)
     void queryClient.invalidateQueries({ queryKey: appKeys.list() })
     setBusy(false)
   }
@@ -108,6 +173,11 @@ export function MonorepoPackages({
                   {t('packages.configure')}
                 </Button>
               </div>
+              {st.status === 'analyzing' ? (
+                <p className="text-xs text-muted-foreground" role="status">
+                  {t('packages.analyzing')}
+                </p>
+              ) : null}
               {st.status === 'creating' ? (
                 <p className="text-xs text-muted-foreground" role="status">
                   {t('packages.creating')}
@@ -129,20 +199,51 @@ export function MonorepoPackages({
                   <AlertDescription>{st.message}</AlertDescription>
                 </Alert>
               ) : null}
+              {st.appCreated && st.appName ? (
+                <p className="text-xs">
+                  <Link
+                    className="underline underline-offset-2"
+                    to="/apps/$name"
+                    params={{ name: st.appName }}
+                  >
+                    {t('review.openApp')}
+                  </Link>
+                </p>
+              ) : null}
+              {asksEnv(st) && selected.has(pkg.dir) ? (
+                <Suspense fallback={null}>
+                  <PackageEnvFields
+                    pkg={pkg}
+                    analysis={st.analysis}
+                    needs={st.needs ?? []}
+                    values={values[pkg.dir] ?? {}}
+                    busy={busy}
+                    onChange={(key, value) => {
+                      setValues((all) => ({
+                        ...all,
+                        [pkg.dir]: { ...all[pkg.dir], [key]: value },
+                      }))
+                    }}
+                    onCreate={() => {
+                      void createOne(pkg)
+                    }}
+                  />
+                </Suspense>
+              ) : null}
             </li>
           )
         })}
       </ul>
       <Button
         type="button"
-        disabled={busy || selected.size === 0}
+        disabled={busy || actionable.length === 0}
         onClick={() => {
           void createAll()
         }}
       >
         {busy
           ? t('packages.creatingAll')
-          : t('packages.createSelected', { count: selected.size })}
+          : t('packages.createSelected', { count: actionable.length })}
       </Button>
       <p className="text-xs text-muted-foreground">{t('packages.envNote')}</p>
     </section>

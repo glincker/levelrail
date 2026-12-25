@@ -11,6 +11,27 @@ waits through the cold start and is then answered, so API callers see one slower
 response instead of an error page. It runs on your own server next to your other
 apps, with the same logs, metrics, secrets, domains and rollbacks.
 
+## Deploy a starter without a repository
+
+The fastest way to a live function needs no git repository. In the dashboard open
+Functions, press Deploy function, pick Go, Node.js or Python and press **Deploy
+now**. From a terminal:
+
+```
+levelrail-cli functions deploy hello --starter node
+```
+
+`--starter` takes `node`, `python`, `go` or one of the ready-made starters, such
+as `url-shortener`. The control plane stores the starter's own files as an upload
+of the function and builds them with Railpack. A starter that needs variables is
+deployed too, and the command names the ones still to set. An app that is not a
+function is refused, so a starter cannot replace its code. To change the handler
+later, put the files in a repository and deploy with `--repo`.
+
+The API is `POST /api/v1/functions/{name}/starter` with `{"starter":"node"}` on an
+app that already sleeps with request hold. It returns `upload.hash`, which goes
+into `upload_hash` of `POST /api/v1/apps/{name}/builds`.
+
 ## From a handler to a live URL
 
 Start from a starter handler (Node, Python or Go, about ten lines each):
@@ -34,8 +55,10 @@ Deploy function button:
 1. **What to run.** Pick a starter (Go, Node.js, Python), an idea that prefills
    the runtime, sleep period and a suggested name (webhook receiver, scheduled
    job runner, form to email, URL shortener, chat bot), your own repository, or a
-   container image. Ideas show copyable starter code to push first.
-2. **Where the code is.** Choose from the repositories of your connected git
+   container image.
+2. **Where the code is.** Starters and ideas can be deployed as they are ("Use
+   this starter", the default for Go, Node.js and Python) or from your own
+   repository, with the code to copy. For a repository, choose from the repositories of your connected git
    providers (search, most recently updated first) or paste a URL, then pick a
    branch. The build is checked and the detected framework is shown. For an image,
    enter the reference with a tag.
@@ -118,6 +141,25 @@ levelrail-cli functions versions hello
 levelrail-cli functions rollback hello --to <deploy id> --pin
 ```
 
+Copy one function's limits to others:
+
+```
+levelrail-cli functions settings hello --memory 512Mi
+levelrail-cli functions copy-settings hello --to api,worker --dry-run
+levelrail-cli functions copy-settings hello --to api,worker --only timeout,memory --yes
+```
+
+The dashboard has "Copy limits to other functions" under Settings. It copies the
+request timeout, max concurrency and memory limit, shows old and new values first
+and reports a result for each function. A function whose settings changed after
+the plan is skipped. When the memory limit would change, a function is left alone
+if its swap limit (memory plus swap) is below the new limit or the limit would be
+removed, if the app is protected, or if its environment is protected. A memory limit applies to the running container when Docker
+allows it, otherwise at the next restart.
+
+Retries have no per-function setting: queued calls use the server-wide
+`APP_FUNCTION_QUEUE_MAX_ATTEMPTS`.
+
 The API is `GET|PUT /api/v1/functions/{name}/settings`,
 `GET /api/v1/functions/{name}/versions` and
 `POST /api/v1/functions/{name}/rollback?to=<id>&pin=true`. Without `--to`,
@@ -184,6 +226,42 @@ at least once: the function gets `X-Function-Invocation` (stable id) and
 
 Not yet verified on a real host. Request bodies are stored in the control plane
 database until delivered, so do not queue secrets you would not keep there.
+
+### One function does not hold up the others
+
+Queued calls are sent per function. A function uses at most one queue worker at a
+time by default, and one worker stays free for the others.
+
+Calls are held, in the order they arrived and without using up tries, while the
+function is stopped, over its spend limit, being deployed, or on an offline
+server. A sleeping function is not held: a call wakes it. After three timeouts in
+a row, delivery pauses and one call is tried every five minutes.
+
+Held calls are not kept for ever. A call that has waited more than 72 hours is
+moved to the dead letters and says why. So are the oldest ones beyond
+`functions.queue_held_max`, when you set it below the queue limit. A deploy or a
+short pause after timeouts gives nothing up. Deleting a function removes its
+calls, so a new one with the same name never receives them.
+
+`queue retry` asks for `--yes`, sends what it showed, leaves out calls a person
+skipped or dropped, and stops when the queue is full.
+
+```bash
+levelrail-cli functions queue status hello    # how many wait and why
+levelrail-cli functions queue release hello   # send now, ends a timeout pause
+levelrail-cli functions queue skip hello      # give up the oldest waiting call
+levelrail-cli functions queue drop hello --yes
+levelrail-cli functions queue retry hello     # queue the given up calls again
+```
+
+The dashboard shows the same on the function's overview and under Triggers, with
+a button to start a stopped function. Agent tokens can read the status but cannot
+change the queue. Request bodies are never shown in these lists.
+
+The limits are runtime settings and apply live: `functions.queue_per_function`,
+`functions.queue_held_max`, `functions.queue_hold_max_age`,
+`functions.queue_pause_after_timeouts`, `functions.queue_probe_interval` and
+`functions.queue_attention_after`.
 
 ## What a caller sees
 
@@ -281,6 +359,39 @@ bytes reached) or `400` (bad key). Expired keys disappear and free their space.
 The store has no compare-and-set. Two writers racing on one key both succeed and
 the later write wins.
 
+### Export and import
+
+```
+levelrail-cli functions kv export hello --out hello-kv.json [--prefix p] [--force]
+levelrail-cli functions kv import hello hello-kv.json --dry-run
+levelrail-cli functions kv import hello hello-kv.json [--replace] [--yes]
+```
+
+The dashboard has Export and Import buttons on the Key-value store tab.
+
+Values can hold passwords or tokens. The CLI writes the file with mode `0600`
+and does not overwrite an existing one without `--force`. A file downloaded by
+the browser has your system's default permissions, so move it somewhere safe.
+
+The list endpoint returns 500 keys at most. A larger store is not exported in one
+file: use `--prefix` (or the prefix filter in the dashboard) and export in parts.
+A value that is not text, or that expires during the export, is left out and
+named.
+
+Import accepts an export file, an object such as `{"slug": "https://example.com"}`,
+or a list of `{"key", "value", "ttl_seconds"}`. It shows a plan first: new,
+changed, unchanged, too large and refused. By default only new keys are written;
+`--replace` also overwrites changed ones. Keys that are only on the server are
+never deleted. If the result would pass the key or size limit, nothing is written.
+
+A key counts as unchanged when the value is the same and both sides either expire
+or do not. A different `ttl_seconds` alone is not written, so the stored expiry
+stays.
+
+Each key is written once. The run stops on `401`, `403` and `429`, and when a
+write gets no clear answer the key is read back instead of being sent again. Run
+the import again to continue: keys already stored show as unchanged.
+
 ## Utility starters
 
 Five ready handlers back the ideas in the deploy flow. Each is a complete Node
@@ -303,6 +414,8 @@ levelrail-cli functions deploy links --repo <git url> \
   --env ADMIN_TOKEN=change-me
 levelrail-cli functions kv enable links
 ```
+
+To run one unchanged, skip the repository: `functions deploy links --starter url-shortener`.
 
 Set secrets such as `ADMIN_TOKEN` or `WEBHOOK_SECRET` in the function's
 Environment and secrets tab rather than `--env`, which stores them as plain

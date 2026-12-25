@@ -20,6 +20,7 @@ export interface OrphanReport {
   failed?: { kind: string; name: string; error: string }[]
   unreachable?: string[]
   halted?: string
+  after_restore?: 'open' | 'unreadable' | 'closed'
 }
 
 export const orphanKeys = { all: ['orphans'] as const }

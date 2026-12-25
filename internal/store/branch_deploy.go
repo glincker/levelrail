@@ -15,6 +15,8 @@ const (
 	BranchDeployDeploying = PreviewStatusDeploying
 	BranchDeployActive    = PreviewStatusActive
 	BranchDeployFailed    = PreviewStatusFailed
+	// BranchDeployRemoving is final: the app is gone, so the row only waits for its resources to be removed.
+	BranchDeployRemoving = "removing"
 )
 
 // ErrBranchDeployNotFound is returned when no branch deploy row matches.
@@ -27,6 +29,8 @@ type BranchDeploySettings struct {
 	Mode      string
 	Patterns  []string
 	UpdatedAt string
+	// DatabaseStrategy is none, fresh or seed; empty reads and saves as none.
+	DatabaseStrategy string
 }
 
 // BranchDeploy is one live branch deployment: a service named DeployAppID
@@ -52,17 +56,17 @@ func NewBranchDeployID() (string, error) {
 	if _, err := rand.Read(buf); err != nil {
 		return "", fmt.Errorf("store: generate branch deploy id: %w", err)
 	}
-	return "brd_" + base64.RawURLEncoding.EncodeToString(buf), nil
+	return branchDeployIDPrefix + base64.RawURLEncoding.EncodeToString(buf), nil
 }
 
 // GetBranchDeploySettings returns the app's policy, or an off policy when none is saved.
 func (db *DB) GetBranchDeploySettings(ctx context.Context, appName string) (BranchDeploySettings, error) {
 	var s BranchDeploySettings
 	var patterns string
-	err := db.QueryRowContext(ctx, `SELECT app_name, mode, patterns, updated_at FROM branch_deploy_settings WHERE app_name = ?`, appName).
-		Scan(&s.AppName, &s.Mode, &patterns, &s.UpdatedAt)
+	err := db.QueryRowContext(ctx, `SELECT app_name, mode, patterns, updated_at, database_strategy FROM branch_deploy_settings WHERE app_name = ?`, appName).
+		Scan(&s.AppName, &s.Mode, &patterns, &s.UpdatedAt, &s.DatabaseStrategy)
 	if errors.Is(err, sql.ErrNoRows) {
-		return BranchDeploySettings{AppName: appName, Mode: "off", Patterns: []string{}}, nil
+		return BranchDeploySettings{AppName: appName, Mode: "off", Patterns: []string{}, DatabaseStrategy: PreviewDatabaseStrategyNone}, nil
 	}
 	if err != nil {
 		return BranchDeploySettings{}, fmt.Errorf("store: get branch deploy settings for %q: %w", appName, err)
@@ -82,10 +86,14 @@ func (db *DB) SaveBranchDeploySettings(ctx context.Context, s BranchDeploySettin
 	if err != nil {
 		return fmt.Errorf("store: encode branch deploy patterns: %w", err)
 	}
+	strategy := s.DatabaseStrategy
+	if strategy == "" {
+		strategy = PreviewDatabaseStrategyNone
+	}
 	_, err = db.ExecContext(ctx, `
-		INSERT INTO branch_deploy_settings (app_name, mode, patterns, updated_at) VALUES (?, ?, ?, ?)
-		ON CONFLICT(app_name) DO UPDATE SET mode = excluded.mode, patterns = excluded.patterns, updated_at = excluded.updated_at
-	`, s.AppName, s.Mode, string(patterns), s.UpdatedAt)
+		INSERT INTO branch_deploy_settings (app_name, mode, patterns, updated_at, database_strategy) VALUES (?, ?, ?, ?, ?)
+		ON CONFLICT(app_name) DO UPDATE SET mode = excluded.mode, patterns = excluded.patterns, updated_at = excluded.updated_at, database_strategy = excluded.database_strategy
+	`, s.AppName, s.Mode, string(patterns), s.UpdatedAt, strategy)
 	if err != nil {
 		return fmt.Errorf("store: save branch deploy settings for %q: %w", s.AppName, err)
 	}
@@ -112,11 +120,21 @@ func (db *DB) SaveBranchDeploy(ctx context.Context, b BranchDeploy) error {
 	return nil
 }
 
-// UpdateBranchDeploy rewrites the mutable columns of an existing row.
+// MarkBranchDeploysRemoving hands every branch deploy of a deleted app to the cleanup, so a later
+// app of the same name never picks one up.
+func (db *DB) MarkBranchDeploysRemoving(ctx context.Context, appName string) error {
+	if _, err := db.ExecContext(ctx, `UPDATE branch_deploys SET status = ? WHERE app_name = ?`, BranchDeployRemoving, appName); err != nil {
+		return fmt.Errorf("store: mark branch deploys of %q for removal: %w", appName, err)
+	}
+	return nil
+}
+
+// UpdateBranchDeploy rewrites the mutable columns of an existing row. A deploy that finishes after
+// its app was deleted does not take the row back from the cleanup.
 func (db *DB) UpdateBranchDeploy(ctx context.Context, b BranchDeploy) error {
 	res, err := db.ExecContext(ctx, `
-		UPDATE branch_deploys SET head_sha = ?, head_message = ?, domain = ?, status = ?, status_reason = ?, updated_at = ? WHERE id = ?
-	`, b.HeadSHA, b.HeadMessage, b.Domain, b.Status, b.StatusReason, b.UpdatedAt, b.ID)
+		UPDATE branch_deploys SET head_sha = ?, head_message = ?, domain = ?, status = CASE WHEN status = ? THEN status ELSE ? END, status_reason = ?, updated_at = ? WHERE id = ?
+	`, b.HeadSHA, b.HeadMessage, b.Domain, BranchDeployRemoving, b.Status, b.StatusReason, b.UpdatedAt, b.ID)
 	if err != nil {
 		return fmt.Errorf("store: update branch deploy %q: %w", b.ID, err)
 	}
@@ -136,6 +154,15 @@ func (db *DB) GetBranchDeployBySlug(ctx context.Context, appName, slug string) (
 		return nil, fmt.Errorf("store: get branch deploy %q/%q: %w", appName, slug, err)
 	}
 	return b, nil
+}
+
+// BranchDeployAppExists reports whether any branch deploy, in any state, deploys as deployAppID.
+func (db *DB) BranchDeployAppExists(ctx context.Context, deployAppID string) (bool, error) {
+	var exists bool
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM branch_deploys WHERE deploy_app_id = ?)`, deployAppID).Scan(&exists); err != nil {
+		return false, fmt.Errorf("store: check branch deploy app %q: %w", deployAppID, err)
+	}
+	return exists, nil
 }
 
 // ListBranchDeploysByApp returns an app's branch deploys, newest update first.

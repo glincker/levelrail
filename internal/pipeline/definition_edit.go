@@ -13,15 +13,16 @@ import (
 
 // Edit operation names accepted by ApplyEdits.
 const (
-	OpAddJob     = "add_job"
-	OpRemoveJob  = "remove_job"
-	OpRenameJob  = "rename_job"
-	OpAddNeed    = "add_need"
-	OpRemoveNeed = "remove_need"
-	OpSetStage   = "set_stage"
-	OpAddStep    = "add_step"
-	OpRemoveStep = "remove_step"
-	OpMoveStep   = "move_step"
+	OpAddJob       = "add_job"
+	OpRemoveJob    = "remove_job"
+	OpRenameJob    = "rename_job"
+	OpAddNeed      = "add_need"
+	OpRemoveNeed   = "remove_need"
+	OpSetStage     = "set_stage"
+	OpAddStep      = "add_step"
+	OpRemoveStep   = "remove_step"
+	OpMoveStep     = "move_step"
+	OpSetPlacement = "set_placement"
 )
 
 // MaxEditOps bounds one edit request, since every op re-reads the whole file.
@@ -37,17 +38,20 @@ var jobKeyRe = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]*$`)
 // EditOp is one structural change to a pipeline file. Step indexes are zero
 // based and count the steps as written, before templates expand.
 type EditOp struct {
-	Op    string            `json:"op"`
-	Job   string            `json:"job"`
-	To    string            `json:"to,omitempty"`
-	Need  string            `json:"need,omitempty"`
-	Needs []string          `json:"needs,omitempty"`
-	Stage string            `json:"stage,omitempty"`
-	Uses  string            `json:"uses,omitempty"`
-	Run   string            `json:"run,omitempty"`
-	With  map[string]string `json:"with,omitempty"`
-	Index int               `json:"index,omitempty"`
-	Dest  int               `json:"dest,omitempty"`
+	Op    string   `json:"op"`
+	Job   string   `json:"job"`
+	To    string   `json:"to,omitempty"`
+	Need  string   `json:"need,omitempty"`
+	Needs []string `json:"needs,omitempty"`
+	Stage string   `json:"stage,omitempty"`
+	// Node and RunsOn are the server or node labels of set_placement; both empty clears them.
+	Node   string            `json:"node,omitempty"`
+	RunsOn []string          `json:"runs_on,omitempty"`
+	Uses   string            `json:"uses,omitempty"`
+	Run    string            `json:"run,omitempty"`
+	With   map[string]string `json:"with,omitempty"`
+	Index  int               `json:"index,omitempty"`
+	Dest   int               `json:"dest,omitempty"`
 }
 
 // ApplyEdits applies ops to a pipeline file, rewriting only the lines each op
@@ -166,6 +170,8 @@ func (d *editDoc) apply(op EditOp) ([]string, error) {
 			value = strNode(op.Stage)
 		}
 		return d.setField(job, "stage", value)
+	case OpSetPlacement:
+		return d.setPlacement(job, op)
 	case OpAddStep:
 		return d.addStep(job, op)
 	case OpRemoveStep, OpMoveStep:
@@ -519,6 +525,33 @@ func (d *editDoc) setField(job *yaml.Node, field string, value *yaml.Node) ([]st
 		return nil, err
 	}
 	return splice(d.lines, start, end, add), nil
+}
+
+// setPlacement writes node or runs_on and drops the other, since a job with node ignores runs_on.
+func (d *editDoc) setPlacement(job *yaml.Node, op EditOp) ([]string, error) {
+	if op.Node != "" && len(op.RunsOn) > 0 {
+		return nil, errors.New("set either node or runs_on, not both")
+	}
+	var node, labels *yaml.Node
+	if op.Node != "" {
+		node = strNode(op.Node)
+	}
+	if len(op.RunsOn) > 0 {
+		labels = flowList(op.RunsOn)
+	}
+	lines, err := d.setField(job, "node", node)
+	if err != nil {
+		return nil, err
+	}
+	// Read again so line numbers stay true after the first change.
+	next, err := readEditDoc(lines)
+	if err != nil {
+		return nil, err
+	}
+	if _, job, err = next.job(op.Job); err != nil {
+		return nil, err
+	}
+	return next.setField(job, "runs_on", labels)
 }
 
 func (d *editDoc) steps(job *yaml.Node, name string) (*yaml.Node, error) {

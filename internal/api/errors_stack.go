@@ -70,9 +70,9 @@ func (rt *Router) resolveErrorStacks(ctx context.Context, resourceID string, sam
 				}
 				wanted[key] = append(wanted[key], frameRef{event: i, exception: j, frame: k})
 			}
-			events[i].Exceptions = append(events[i].Exceptions, res)
+			events[i].Exceptions = append(events[i].Exceptions, res) //nolint:gosec // callers pass one event per sample
 		}
-		events[i].platform = platform
+		events[i].platform = platform //nolint:gosec // callers pass one event per sample
 	}
 	rt.applySourceMaps(ctx, resourceID, order, wanted, events)
 }

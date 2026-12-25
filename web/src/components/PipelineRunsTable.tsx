@@ -1,8 +1,10 @@
-import { useMemo } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   ResponsiveTable,
   type ResponsiveColumn,
@@ -16,6 +18,12 @@ import { formatDateTime } from '@/lib/formatDate'
 import { PipelineUpstream } from './PipelineUpstream'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
+const PipelineRunCompare = lazy(() =>
+  import('./PipelineRunCompare').then((m) => ({
+    default: m.PipelineRunCompare,
+  })),
+)
+
 export function PipelineRunsTable({
   appName,
   pipeline,
@@ -24,6 +32,8 @@ export function PipelineRunsTable({
   pipeline?: string
 }) {
   const { t } = useTranslation('backups')
+  const { t: tp } = useTranslation('pipelines')
+  const [comparing, setComparing] = useState(false)
   const { data, isLoading, error } = usePipelineRuns(appName, pipeline)
   type Run = NonNullable<typeof data>[number]
   const columns = useMemo<ResponsiveColumn<Run>[]>(
@@ -124,12 +134,31 @@ export function PipelineRunsTable({
   if (runs.length === 0) {
     return <p className="text-sm text-muted-foreground">No runs yet.</p>
   }
+  const canCompare = new Set(runs.map((r) => r.pipeline_id)).size < runs.length
   return (
-    <ResponsiveTable
-      rows={runs}
-      columns={columns}
-      getRowId={(r) => r.id}
-      ariaLabel={t('tables.pipelineRuns')}
-    />
+    <div className="space-y-3">
+      {canCompare ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          aria-expanded={comparing}
+          onClick={() => setComparing((v) => !v)}
+        >
+          {comparing ? tp('compare.hide') : tp('compare.open')}
+        </Button>
+      ) : null}
+      {comparing && canCompare ? (
+        <Suspense fallback={<Skeleton className="h-16 w-full" />}>
+          <PipelineRunCompare appName={appName} runs={runs} />
+        </Suspense>
+      ) : null}
+      <ResponsiveTable
+        rows={runs}
+        columns={columns}
+        getRowId={(r) => r.id}
+        ariaLabel={t('tables.pipelineRuns')}
+      />
+    </div>
   )
 }

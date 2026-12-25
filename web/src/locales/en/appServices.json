@@ -18,6 +18,7 @@
     "description": "Background processes built from the same image. The next app.yaml deploy that declares processes sets the counts again.",
     "replicas": "Replicas for {{name}}",
     "stopped": "Stopped",
+    "running": "{{running}}/{{replicas}} running",
     "release": "Release command",
     "retry": "Retry release",
     "output": "Release output",
@@ -28,5 +29,22 @@
       "failed": "Failed",
       "skipped": "Skipped"
     }
+  },
+  "backing": {
+    "restartHint": "Restart the app to apply the change.",
+    "restartNow": "Restart app",
+    "restarted": "{{app}} is restarting.",
+    "backUpNow": "Back up now",
+    "backupsRestore": "Backups and restore",
+    "openDatabase": "Open database",
+    "provisioning": "Provisioning. The variable resolves once it is running.",
+    "failed": "Setup failed",
+    "backupStarted": "Backup of {{name}} started.",
+    "backupFailed": "Could not start the backup.",
+    "title": "Services",
+    "addStorage": "Add storage",
+    "manage": "Manage services",
+    "variables": "Injected variables",
+    "connectBucket": "Connect a bucket"
   }
 }

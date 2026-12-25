@@ -6,6 +6,8 @@ export interface AppProcess {
   name: string
   command?: string[]
   replicas: number
+  /** Live container count, absent when the node cannot be read. */
+  running?: number
 }
 
 export type ReleaseStatus =
@@ -17,6 +19,7 @@ export interface AppProcesses {
 }
 
 const RELEASE_POLL_MS = 3000
+const WORKER_POLL_MS = 10_000
 
 export const appProcessKeys = {
   list: (app: string) => ['appProcesses', app] as const,
@@ -45,9 +48,11 @@ export function useAppProcesses(app: string) {
     // A release moves on its own, so follow it until it settles.
     refetchInterval: (q) => {
       const status = q.state.data?.release?.status
-      return status === 'pending' || status === 'running'
-        ? RELEASE_POLL_MS
-        : false
+      if (status === 'pending' || status === 'running') return RELEASE_POLL_MS
+      const converging = q.state.data?.processes.some(
+        (p) => p.running !== undefined && p.running !== p.replicas,
+      )
+      return converging ? WORKER_POLL_MS : false
     },
   })
 }

@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -8,43 +7,25 @@ import { toast } from '@/components/ui/toast'
 import { FormErrorSummary } from '@/components/ui/form-error-summary'
 import { useAppForm } from '../../hooks/useAppForm'
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard'
-import { useEmailProviders } from '../../queries/emailProviders'
+import { providerByRole, useEmailProviders } from '../../queries/emailProviders'
 import {
   useUpdateEmailSettings,
   type EmailSettings,
 } from '../../queries/emailSettings'
 import { EmailField } from './EmailField'
 import { SMTP_BACKENDS } from './emailProviderForm'
+import {
+  emailSenderSchema,
+  toSenderValues,
+  withSender,
+  type EmailSenderInput,
+  type EmailSenderOutput,
+} from './emailSenderForm'
 import { CARD_FLOAT, INPUT_RECESSED, PRESS } from './emailStyles'
+import { SenderAdviceNote, SenderPreview } from './SenderAdviceNote'
+import { useSenderAdvice } from './senderAdvice'
 import { SuggestionChip } from './SuggestionChip'
 import { EMAIL_RE, useEmailSuggestions } from './useEmailSuggestions'
-
-const optionalEmail = z
-  .string()
-  .trim()
-  .refine((v) => v === '' || EMAIL_RE.test(v), 'validation.emailInvalid')
-
-const schema = z.object({
-  fromName: z.string().trim(),
-  fromAddress: optionalEmail,
-  replyTo: optionalEmail,
-  envelopeFrom: optionalEmail,
-  sendsPerMinute: z.coerce.number().int().min(0),
-  sendsPerDay: z.coerce.number().int().min(0),
-})
-type FormInput = z.input<typeof schema>
-type FormOutput = z.output<typeof schema>
-
-function toValues(s: EmailSettings): FormInput {
-  return {
-    fromName: s.from_name ?? '',
-    fromAddress: s.from_address ?? '',
-    replyTo: s.reply_to ?? '',
-    envelopeFrom: s.envelope_from ?? '',
-    sendsPerMinute: s.sends_per_minute ?? 0,
-    sendsPerDay: s.sends_per_day ?? 0,
-  }
-}
 
 /** EmailSenderCard holds the identity every provider sends as, and the send caps. */
 export function EmailSenderCard({
@@ -54,12 +35,16 @@ export function EmailSenderCard({
   const save = useUpdateEmailSettings()
   const { data: providers } = useEmailProviders()
   const suggestions = useEmailSuggestions()
+  const advice = useSenderAdvice(providerByRole(providers ?? [], 'primary'))
   const smtpBased = (providers ?? []).some((p) => SMTP_BACKENDS.has(p.backend))
-  const form = useAppForm<FormInput, FormOutput>(schema, {
-    mode: 'onChange',
-    values: toValues(settings),
-    resetOptions: { keepDirtyValues: true },
-  })
+  const form = useAppForm<EmailSenderInput, EmailSenderOutput>(
+    emailSenderSchema,
+    {
+      mode: 'onChange',
+      values: toSenderValues(settings),
+      resetOptions: { keepDirtyValues: true },
+    },
+  )
   const { register, formState, setError, setValue, watch } = form
   const unsavedGuard = useUnsavedGuard(formState.isDirty)
   const fromRequired = settings.backend !== ''
@@ -67,7 +52,7 @@ export function EmailSenderCard({
   const fromAddress = watch('fromAddress') ?? ''
   const replyTo = watch('replyTo') ?? ''
   const envelopeFrom = watch('envelopeFrom') ?? ''
-  const fill = (name: keyof FormInput, value: string) => {
+  const fill = (name: keyof EmailSenderInput, value: string) => {
     setValue(name, value, { shouldDirty: true, shouldValidate: true })
   }
 
@@ -90,24 +75,13 @@ export function EmailSenderCard({
       setError('fromAddress', { message: 'validation.fromRequired' })
       return
     }
-    save.mutate(
-      {
-        ...settings,
-        from_name: v.fromName,
-        from_address: v.fromAddress,
-        reply_to: v.replyTo,
-        envelope_from: v.envelopeFrom,
-        sends_per_minute: v.sendsPerMinute,
-        sends_per_day: v.sendsPerDay,
+    save.mutate(withSender(settings, v), {
+      onSuccess: () => {
+        // Re-baseline so the next edit is dirty again.
+        form.reset(v)
+        toast.add({ title: t('email.saveSuccess'), type: 'success' })
       },
-      {
-        onSuccess: () => {
-          // Re-baseline so the next edit is dirty again.
-          form.reset(v)
-          toast.add({ title: t('email.saveSuccess'), type: 'success' })
-        },
-      },
-    )
+    })
   })
 
   return (
@@ -176,13 +150,23 @@ export function EmailSenderCard({
               label={t('emailDelivery.sender.fromAddress')}
               error={formState.errors.fromAddress}
               trailing={
-                <SuggestionChip
-                  value={suggestions.fromAddress}
-                  current={fromAddress}
-                  onUse={(v) => {
-                    fill('fromAddress', v)
-                  }}
-                />
+                advice ? (
+                  <SenderAdviceNote
+                    advice={advice}
+                    current={fromAddress}
+                    onUse={(v) => {
+                      fill('fromAddress', v)
+                    }}
+                  />
+                ) : (
+                  <SuggestionChip
+                    value={suggestions.fromAddress}
+                    current={fromAddress}
+                    onUse={(v) => {
+                      fill('fromAddress', v)
+                    }}
+                  />
+                )
               }
             >
               <Input
@@ -278,6 +262,7 @@ export function EmailSenderCard({
               </Button>
             </div>
           </div>
+          <SenderPreview name={fromName} address={fromAddress} />
           <p className="text-xs text-muted-foreground">
             {t('emailSender.capsHelp')}
           </p>

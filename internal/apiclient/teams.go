@@ -43,6 +43,8 @@ type TeamInviteResource struct {
 	Token      string   `json:"token,omitempty"`
 	Link       string   `json:"link,omitempty"`
 	ProjectIDs []string `json:"project_ids,omitempty"`
+	// EmailQueued is set on creation when the server is mailing the link.
+	EmailQueued bool `json:"email_queued,omitempty"`
 }
 
 // CreateTeamInviteRequest is POST /api/v1/teams/{id}/invites' body.

@@ -1,0 +1,43 @@
+{
+  "title": "Direcciones que usan los servidores",
+  "using_one": "{{count}} servidor aún usa {{address}}. Sigue funcionando, también tras un reinicio.",
+  "using_many": "{{count}} servidores aún usan {{address}}. Siguen funcionando, también tras un reinicio.",
+  "using_other": "{{count}} servidores aún usan {{address}}. Siguen funcionando, también tras un reinicio.",
+  "unclear_one": "No se ve ningún servidor en {{address}}, pero {{count}} servidor no se puede comprobar.",
+  "unclear_many": "No se ve ningún servidor en {{address}}, pero {{count}} servidores no se pueden comprobar.",
+  "unclear_other": "No se ve ningún servidor en {{address}}, pero {{count}} servidores no se pueden comprobar.",
+  "unused": "Nadie usa {{address}}.",
+  "allCurrent": "Todos los servidores usan la dirección actual.",
+  "forget": "Olvidar",
+  "forgetLabel": "Olvidar {{address}}",
+  "forgotten": "{{address}} se ha olvidado.",
+  "state": {
+    "current": "Dirección actual",
+    "old": "Dirección antigua",
+    "other": "Nombre desconocido",
+    "unknown_ip": "Una dirección IP, no se sabe cuál",
+    "waiting": "Esperando a que se conecte",
+    "offline": "Sin conexión"
+  },
+  "notSince": "Sin conexión desde {{when}}.",
+  "never": "Nunca se ha conectado.",
+  "otherHint": "Este nombre no está guardado, así que la próxima conexión fallará. Añádelo abajo o cambia el servidor.",
+  "copy": "Copiar el comando para cambiarlo",
+  "copyLabel": "Copiar para {{name}}",
+  "manual": "Pon {{line}} donde esté configurado este agente y reinicia el agente.",
+  "help": "Cómo cambiar un servidor",
+  "addOpen": "Añadir una dirección antigua",
+  "addHint": "Si perdiste un servidor tras un cambio anterior, escribe la dirección que aún usa.",
+  "add": "Añadir",
+  "added": "{{address}} se acepta de nuevo.",
+  "dialog": {
+    "title": "Olvidar {{address}}",
+    "safe": "Ningún servidor usa esta dirección. Se rechazará a los que la usen más adelante.",
+    "risk": "Estos servidores no podrán volver a conectarse si usan esta dirección. Sus aplicaciones siguen en marcha, pero no podrás gestionarlas hasta que edites el agente en el servidor.",
+    "using": "La usa ahora",
+    "unclear": "Puede que la use, no se puede comprobar",
+    "force": "Olvidar de todos modos",
+    "cancel": "Cancelar",
+    "migration": "Los agentes de migración en marcha no aparecen aquí. Si uno usaba esta dirección, inícialo de nuevo con un comando nuevo."
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "title": "Índices de texto",
+  "checkAgain": "Verificar novamente",
+  "checking": "Verificando",
+  "rebuild": "Reconstruir índices",
+  "needsRoot": "Somente um usuário root pode reconstruir os índices.",
+  "amount": "Índices a reconstruir: {{n}}, cerca de {{size}}. O banco de dados continua online.",
+  "unusable": "O Postgres não usa estes índices, porque a criação deles não terminou:",
+  "stop": "Parar",
+  "stopping": "Parando",
+  "progress": "Progresso da reconstrução dos índices",
+  "current": "Trabalhando em {{index}}",
+  "mayLeave": "Você pode sair desta página, a reconstrução continua.",
+  "dialogTitle": "Reconstruir os índices de texto de {{database}}",
+  "dialogSubtitle": "Um índice por vez, com o banco de dados online.",
+  "unknownVersion": "desconhecida",
+  "truncated": "A lista está resumida. Os totais contam todos os índices.",
+  "online": "Leituras e gravações continuam. Cada índice só é substituído quando a nova cópia está completa.",
+  "waits": "Backups, restaurações e atualizações deste banco de dados esperam até a reconstrução terminar.",
+  "schemaChanges": "Não implante mudanças de esquema neste banco de dados até a reconstrução terminar.",
+  "disk": "Espaço livre em disco necessário: {{need}}. Livre agora: {{free}}.",
+  "readCopies": "Cópias de leitura que seguem este servidor: {{n}}. Elas recebem dele os novos índices e precisam usar a mesma imagem.",
+  "allowBlocking": "Reconstruir também as restrições de exclusão ({{n}}). As leituras e gravações nas tabelas delas esperam enquanto isso.",
+  "removeLeftovers": "Remover também as cópias de índices inacabadas ({{n}}).",
+  "confirm": "Digite {{database}} para confirmar",
+  "planChanged": "Os índices mudaram desde que você abriu este plano. Revise e confirme novamente.",
+  "cancel": "Cancelar",
+  "starting": "Iniciando",
+  "badge": {
+    "ok": "Em dia",
+    "changed": "Reconstrução necessária",
+    "unknown": "Não é possível saber",
+    "unreadable": "Não legível"
+  },
+  "state": {
+    "ok": "Os índices de texto de {{database}} correspondem à biblioteca do sistema da imagem.",
+    "changed": "{{database}} foi criado com outra biblioteca do sistema, que ordena texto de outra forma. Os índices de texto podem estar fora de ordem e uma busca pode deixar linhas de fora.",
+    "unknown": "Esta imagem ou versão do Postgres não informa com quais regras de ordenação os índices de {{database}} foram criados. Reconstrua uma vez para ter certeza.",
+    "unreadable": "Nem todos os bancos de dados deste servidor puderam ser lidos."
+  },
+  "run": {
+    "running": "Reconstruindo: {{done}} de {{total}} índices prontos",
+    "succeeded": "{{done}} de {{total}} índices reconstruídos, nenhum problema encontrado",
+    "incomplete": "{{done}} de {{total}} índices reconstruídos, alguns precisam da sua atenção",
+    "canceled": "Parado após {{done}} de {{total}} índices. Inicie novamente para continuar.",
+    "failed": "Encerrado após {{done}} de {{total}} índices"
+  },
+  "column": {
+    "database": "Banco de dados",
+    "recorded": "Criado com",
+    "actual": "A imagem tem",
+    "indexes": "Índices"
+  }
+}

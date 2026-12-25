@@ -76,14 +76,11 @@
       "title": "Einladung erstellt",
       "copy": "Link kopieren",
       "done": "Fertig",
-      "showFull": "Ganzen Link anzeigen",
-      "hideFull": "Ganzen Link ausblenden",
       "email": "Per E-Mail senden",
       "share": "Teilen",
       "shareSubject": "Deine Einladung",
       "shareText": "Nimm deine Einladung über diesen Link an:",
       "expires": "Läuft ab {{when}}",
-      "expiresExact": "Läuft ab am {{date}}",
       "localOnly": "{{host}} ist eine private Netzwerkadresse. Nur Personen in diesem Netzwerk können den Link öffnen.",
       "plainHttp": "Dieser Link nutzt unverschlüsseltes HTTP.",
       "setDomain": "Dashboard-Domain festlegen",
@@ -95,8 +92,27 @@
         "sent": "Einladung per E-Mail an {{email}} gesendet.",
         "failed": "Die Einladung an {{email}} konnte nicht gesendet werden. Teile den Link selbst.",
         "setup": "E-Mail einrichten",
-        "log": "E-Mail-Protokoll öffnen"
-      }
+        "log": "E-Mail-Protokoll öffnen",
+        "notSent": "Für diese Einladung wurde keine E-Mail gesendet. Teilen Sie den Link oder senden Sie ihn jetzt per E-Mail.",
+        "noRecord": "Im E-Mail-Protokoll steht keine Nachricht an {{email}} für diese Einladung.",
+        "noAccess": "Dieses Konto kann nicht sehen, ob eine E-Mail an {{email}} gesendet wurde."
+      },
+      "qr": "QR-Code anzeigen",
+      "qrLabel": "QR-Code des Einladungslinks für {{email}}",
+      "qrHint": "Scannen, um die Einladung auf einem Telefon zu öffnen."
+    },
+    "createLink": "Link erstellen",
+    "creatingLink": "Link wird erstellt...",
+    "linkOnly": "E-Mail ist nicht eingerichtet, daher erhalten Sie einen Link zum Teilen.",
+    "exists": "Für {{email}} gibt es schon eine offene Einladung. Senden Sie sie unten erneut oder widerrufen Sie sie.",
+    "row": {
+      "details": "Details der Einladung für {{email}}",
+      "copy": "Link für {{email}} kopieren",
+      "linkGone": "Der Link wurde nur beim Erstellen der Einladung angezeigt.",
+      "sendNow": "Per E-Mail senden",
+      "sendAgain": "Erneut senden",
+      "replaces": "Ein neuer Link ersetzt den alten.",
+      "revokeConfirm": "Jetzt widerrufen"
     }
   },
   "moveNode": {
@@ -108,6 +124,21 @@
     "cardsLabel": "Ziel-Node",
     "automaticCard": "Automatisch (empfohlen)",
     "automaticCaption": "Der Scheduler wählt den besten bereiten Node."
+  },
+  "registryFix": {
+    "noLogin": "Das Abrufen von {{image}} von {{host}} ist fehlgeschlagen und diese App hat keine Registry-Anmeldung.",
+    "hasLogin": "Das Abrufen von {{image}} von {{host}} ist fehlgeschlagen, obwohl diese App die Anmeldung {{login}} verwendet.",
+    "plan": "Eine hinzugefügte oder gewählte Anmeldung wird an {{app}} angehängt (jetzt: {{login}}) und {{image}} wird neu bereitgestellt.",
+    "none": "keine",
+    "add": "Anmeldung hinzufügen",
+    "use": "{{name}} verwenden und neu bereitstellen",
+    "working": "Anmeldung wird angehängt und neu bereitgestellt...",
+    "done": "Anmeldung {{name}} angehängt und neue Bereitstellung gestartet.",
+    "approval": "Anmeldung {{name}} angehängt. Die Bereitstellung wartet auf Genehmigung.",
+    "changed": "Die App wurde seit der Anzeige dieser Werte geändert, daher wurde nichts angehängt. Bitte prüfen und erneut versuchen.",
+    "wrongHost": "Anmeldung {{name}} ist gespeichert, gehört aber zu einer anderen Registry und wurde nicht angehängt.",
+    "attachFailed": "Anmeldung {{name}} ist gespeichert, das Anhängen ist aber fehlgeschlagen: {{error}}",
+    "redeployFailed": "Anmeldung {{name}} ist angehängt, die neue Bereitstellung ist aber fehlgeschlagen: {{error}}"
   },
   "deployNext": {
     "title": "Empfohlener nächster Schritt",

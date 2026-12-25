@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"io"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Never touches the source database's data, so no --confirm gate is needed.
@@ -15,6 +17,7 @@ func runBackupsRestoreAsNew(prog string, args []string, stdout, stderr io.Writer
 	fs.StringVar(&newName, "new-name", "", "name for the brand-new database this backup is restored into (required)")
 	fs.StringVar(&version, "version", "", "engine version for the new database (default: the source database's own current version)")
 	fs.StringVar(&projectID, "project", "", "project id to assign the new database to")
+	waitP, timeoutP := opWaitFlags(fs, "restore")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, backupsRestoreAsNewUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -22,7 +25,7 @@ func runBackupsRestoreAsNew(prog string, args []string, stdout, stderr io.Writer
 		return exitCode
 	}
 
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "backups restore-as-new", "a database name", fs.Args())
 	if len(rest) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: backups restore-as-new requires exactly one database name\n\n", prog)
 		fs.Usage()
@@ -37,6 +40,10 @@ func runBackupsRestoreAsNew(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, newValidationError("--new-name is required"))
 	}
 
+	waitLimit, err := opWaitLimit(waitP, timeoutP)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	started, err := client.TriggerCloneRestore(context.Background(), name, triggerCloneRestoreRequest{
@@ -48,9 +55,16 @@ func runBackupsRestoreAsNew(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore database %q as new database %q: %w", name, newName, err))
 	}
+	if waitLimit > 0 {
+		return finishListedWait(stdout, stderr, jsonOut, of, "clone-restore", started, waitLimit,
+			func(r apiclient.CloneRestoreResource) listedAttempt { return listedAttempt{r.ID, r.Status, r.Error} },
+			func(ctx context.Context) ([]apiclient.CloneRestoreResource, error) {
+				return client.ListCloneRestores(ctx, name)
+			})
+	}
 
 	if err := renderResult(stdout, of.Format, of.Query, started, func() {
-		_, _ = fmt.Fprintf(stdout, "clone-restore %q of database %q from backup %q into new database %q started; check \"%s databases get %s\" for status\n", started.ID, name, backupID, newName, prog, newName)
+		_, _ = fmt.Fprintf(stdout, "clone-restore %q of database %q from backup %q into new database %q started; check \"%s backups clone-restores %s\" for status\n", started.ID, name, backupID, newName, prog, name)
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
@@ -72,6 +86,8 @@ Flags:
   --new-name string        name for the brand-new database (required)
   --version string         engine version for the new database (default: the source database's own current version)
   --project string         project id to assign the new database to
+  --wait                   block until it finishes; exit 0 succeeded, 5 failed, 6 timed out
+  --timeout string         with --wait, give up and exit 6 after this long (default 5m)
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")

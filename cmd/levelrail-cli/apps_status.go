@@ -91,7 +91,13 @@ func runAppsStatus(prog string, args []string, stdout, stderr io.Writer, lookupE
 // saved but not yet running, and how long the previous release is kept.
 // Best effort: a failure just omits the line.
 func printStatusExtras(ctx context.Context, client *Client, prog, name string, out io.Writer, conditions []conditionResource) {
-	if pending, err := client.GetPendingChanges(ctx, name); err == nil && pending.Pending {
+	pending, err := client.GetPendingChanges(ctx, name)
+	if err == nil && pending.Released != nil {
+		_, _ = fmt.Fprintf(out, "\nreleased settings: %s\n", pending.Released.Message)
+		if pending.Released.Waiting > 0 {
+			_, _ = fmt.Fprintf(out, "waiting for a deploy: %s\n", describePendingChanges(apiclient.PendingChanges{Changes: pending.Released.Changes}))
+		}
+	} else if err == nil && pending.Pending {
 		// A restart in flight recreates the container from saved state, so
 		// "apps apply" would only restart it a second time.
 		for _, c := range conditions {

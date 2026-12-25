@@ -99,7 +99,7 @@ describe('BrowseTemplatesFields', () => {
     expect(
       await screen.findByText('~6.0 GiB RAM recommended'),
     ).toBeInTheDocument()
-    expect(await screen.findByText('n8n')).toBeInTheDocument()
+    expect((await screen.findAllByText('n8n')).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/RAM recommended/)).toHaveLength(1)
   })
 
@@ -141,5 +141,103 @@ describe('BrowseTemplatesFields', () => {
     expect(
       await screen.findByText(templatesEn.result.noCredentials),
     ).toBeInTheDocument()
+  })
+
+  it('files a one-click deploy under the chosen project', async () => {
+    const calls: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = input instanceof Request ? input.url : input.toString()
+        calls.push(`${init?.method ?? 'GET'} ${url}`)
+        if (url.endsWith('/projects')) {
+          return Promise.resolve(fakeJsonResponse([{ id: 'p1', name: 'Shop' }]))
+        }
+        if (url.endsWith('/service-templates/n8n/deploy')) {
+          return Promise.resolve(
+            fakeJsonResponse({
+              app_id: 'n8n-ab12c',
+              services: [{ name: 'n8n-ab12c', secret_env: [] }],
+            }),
+          )
+        }
+        if (url.endsWith('/service-templates')) {
+          return Promise.resolve(
+            fakeJsonResponse([
+              {
+                id: 'n8n',
+                name: 'n8n',
+                slogan: 'Build automations.',
+                category: 'Automation',
+                requires_configuration: false,
+              },
+            ]),
+          )
+        }
+        return Promise.resolve(fakeJsonResponse({}, 404))
+      }),
+    )
+    renderFields()
+    await userEvent.click(await screen.findByRole('combobox'))
+    await userEvent.click(await screen.findByRole('option', { name: 'Shop' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: templatesEn.card.deployNow }),
+    )
+    await screen.findByText(templatesEn.result.noCredentials)
+    expect(calls.some((c) => c.includes('n8n-ab12c/project'))).toBe(true)
+  })
+
+  it('names the template on a configured deploy and shows its warnings', async () => {
+    const posts: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = input instanceof Request ? input.url : input.toString()
+        if (init?.method === 'POST') {
+          posts.push(url)
+          return Promise.resolve(
+            fakeJsonResponse({
+              app_id: 'n8n',
+              services: [{ name: 'n8n-n8n', image: 'n8nio/n8n' }],
+              notices: [{ level: 'warning', message: 'n8n-n8n is open' }],
+            }),
+          )
+        }
+        if (url.endsWith('/service-templates/n8n')) {
+          return Promise.resolve(
+            fakeJsonResponse({
+              id: 'n8n',
+              name: 'n8n',
+              slogan: 'Build automations.',
+              category: 'Automation',
+              compose: 'services:\n  n8n:\n    image: n8nio/n8n\n',
+              requirements: {
+                level: 'standard',
+                capabilities: [],
+                findings: [],
+                protections: [],
+              },
+            }),
+          )
+        }
+        return Promise.resolve(fakeJsonResponse([]))
+      }),
+    )
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <BrowseTemplatesFields
+            open
+            onCreated={() => {}}
+            initialTemplateId="n8n"
+          />
+        </QueryClientProvider>
+      </I18nextProvider>,
+    )
+    await userEvent.click(
+      await screen.findByRole('button', { name: templatesEn.wizard.deploy }),
+    )
+    expect(await screen.findByText('n8n-n8n is open')).toBeInTheDocument()
+    expect(posts).toEqual(['/api/v1/apps/n8n/compose?template=n8n'])
   })
 })

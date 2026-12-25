@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"net"
 	"net/http"
 	"net/url"
@@ -31,6 +32,28 @@ func deviceVerificationBase(r *http.Request) string {
 		host = fwd
 	}
 	return scheme + "://" + host
+}
+
+// advertisedURL is the address to print in links: the saved dashboard address, the pinned one, or the
+// primary domain once it serves HTTPS. Empty when there is none; it never comes from the request Host.
+// Only signed-in callers get it, so nobody learns the domain by calling the server's IP address.
+func (rt *Router) advertisedURL(ctx context.Context) string {
+	if rt.ingressSettings == nil {
+		return configuredDashboardURL()
+	}
+	if saved, err := rt.ingressSettings.GetDashboardURL(ctx); err == nil {
+		if base, nerr := normalizeDashboardURL(saved); nerr == nil && base != "" {
+			return base
+		}
+	}
+	if base := configuredDashboardURL(); base != "" {
+		return base
+	}
+	s, err := rt.ingressSettings.GetIngressSettings(ctx)
+	if err != nil || s.PrimaryDomain == "" || (!s.ACMEEnabled && !s.TLSTerminatedUpstream) {
+		return ""
+	}
+	return httpsURL(s.PrimaryDomain, s.PublicLinkPort())
 }
 
 func configuredDashboardURL() string {

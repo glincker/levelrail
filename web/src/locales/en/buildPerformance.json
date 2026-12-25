@@ -89,5 +89,61 @@
     "raiseMemory": "Raise memory to {{value}} MB",
     "raiseTimeout": "Raise timeout to {{value}} minutes",
     "raised": "Limit raised. Retry the deploy."
+  },
+  "guardrails": {
+    "title": "Safe limits for your servers",
+    "description": "Compares the limits in effect with what each build server can take next to its apps.",
+    "loadError": "Could not check the limits against your servers.",
+    "retry": "Try again",
+    "empty": "No build server has reported in yet.",
+    "freeMemory": "{{value}} MB free for builds",
+    "unknownSize": "This server has not reported its size, so its limits cannot be judged.",
+    "exhausted": "There is not enough free memory for one build here. Free some memory, or build on another server.",
+    "exhaustedLink": "Open servers",
+    "notEnforced": "This server cannot apply CPU and memory caps, so those two limits do nothing here.",
+    "capsUnknown": "It is not confirmed that this server applies CPU and memory caps.",
+    "fix": "Use safe limits",
+    "level": {
+      "safe": "Safe",
+      "custom": "Custom",
+      "danger": "Unsafe"
+    },
+    "col": {
+      "limit": "Limit",
+      "effective": "In effect",
+      "safe": "Safe",
+      "ceiling": "Ceiling",
+      "current": "Now",
+      "next": "New",
+      "server": "Set by server"
+    },
+    "field": {
+      "max_concurrent": "Builds at once",
+      "memory_mb": "Memory per build",
+      "cpu_millis": "CPU per build",
+      "timeout_seconds": "Timeout",
+      "max_wait_seconds": "Longest wait",
+      "pressure_shed": "Hold builds under pressure"
+    },
+    "value": {
+      "none": "No limit",
+      "unknown": "Unknown",
+      "noRoom": "No room",
+      "memory": "{{value}} MB",
+      "memoryTotal": "{{value}} MB for all builds",
+      "cores": "{{value}} cores",
+      "minutes": "{{value}} min"
+    },
+    "dialog": {
+      "title": "Use safe limits",
+      "description": "The limits apply to every server, so each one takes the lowest safe value. Builds that start after saving use them.",
+      "appsNote": "Apps with their own build limits keep them.",
+      "skippedUnknown": "Not counted, size unknown: {{servers}}",
+      "skippedExhausted": "Not counted, no room for a build: {{servers}}",
+      "notEnforced": "CPU and memory caps are not applied on: {{servers}}",
+      "cancel": "Cancel",
+      "save": "Save safe limits",
+      "saving": "Saving..."
+    }
   }
 }

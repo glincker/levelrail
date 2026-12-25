@@ -5,6 +5,7 @@ import {
   type AppSleep,
   type SleepSuggestion,
 } from '../../queries/appSleep'
+import { wakeHoldText } from './sleepSummary'
 
 export interface SleepCta {
   label: string
@@ -44,9 +45,11 @@ export function useSleepCta(
   if (sleep.sleeping) {
     return {
       label: td('appSleep.wakeNow'),
-      hint: t('page.cta.wakeHint'),
+      hint: sleep.wake_hold
+        ? wakeHoldText(t, sleep.wake_hold)
+        : t('page.cta.wakeHint'),
       pending: wake.isPending,
-      disabled: false,
+      disabled: sleep.wake_hold !== undefined,
       run: () => wake.mutate(undefined, { onError }),
     }
   }

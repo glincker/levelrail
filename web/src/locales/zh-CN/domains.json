@@ -1,4 +1,5 @@
 {
+  "dnsElsewhere": "{{zone}} 的 DNS 位于 {{provider}}，但该账户未在此连接。",
   "readOnlyNotice": "你只有只读权限。如需修改这些设置,请联系管理员获取部署权限。",
   "authGate": {
     "badgeOn": "认证网关已开启",
@@ -247,10 +248,32 @@
     "notReachable": "暂时不可达。",
     "error": "无法生成配置"
   },
+  "hero": {
+    "reach": {
+      "ip": "通过服务器 IP {{value}} 访问",
+      "domain": "通过 {{value}} 访问",
+      "tunnel": "通过 Cloudflare 隧道访问"
+    },
+    "statsLabel": "域名概览",
+    "statDomains": "域名",
+    "statAttention": "需要处理",
+    "statExpiring": "即将过期",
+    "httpsOn": "开启",
+    "httpsOff": "关闭"
+  },
+  "next": {
+    "attentionTitle_one": "{{count}} 个域名需要处理",
+    "attentionTitle_other": "{{count}} 个域名需要处理",
+    "attentionBody": "发现证书、重定向或路由问题。",
+    "show": "查看",
+    "httpsTitle": "开启 HTTPS",
+    "dashboardTitle": "为控制台设置专属域名"
+  },
   "page": {
     "title": "域名",
     "description": "路由到你的应用的所有域名。",
     "helpLabel": "域名与入口指南",
+    "railLabel": "服务器访问",
     "add": "添加域名",
     "count_other": "{{count}} 个域名",
     "search": "筛选域名",
@@ -259,6 +282,7 @@
     "noMatchBody": "请检查拼写或清除筛选。",
     "clearSearch": "清除筛选",
     "col": {
+      "health": "状态",
       "domain": "域名",
       "app": "应用",
       "dns": "DNS",
@@ -326,7 +350,6 @@
       "open": "在新标签页中打开 {{domain}}",
       "dnsRecord": "显示 DNS 记录",
       "diagnose": "诊断",
-      "hideDiagnose": "隐藏诊断",
       "copy": "复制域名",
       "copied": "域名已复制",
       "recheck": "重新检查 DNS",
@@ -404,6 +427,7 @@
       "target_unavailable": "未路由:其目标不可用。"
     },
     "filter": {
+      "expiring": "即将过期",
       "label": "按状态筛选",
       "all": "全部",
       "attention": "需要处理",
@@ -673,6 +697,8 @@
     "doneLabel": "完成"
   },
   "serverAddress": {
+    "nasPorts": "端口 80 和 443 由 NAS 系统占用。Levelrail 监听 {{http}} (HTTP)、{{https}} (HTTPS) 和 {{dashboard}} (控制台)。",
+    "nasTunnel": "设置隧道",
     "title": "服务器地址",
     "ipv4": "IPv4",
     "ipv6": "IPv6",
@@ -700,7 +726,9 @@
     "recordValue": "值",
     "orInstead": "或者改用",
     "recordsNone": "设置公网地址以查看需要创建的记录。",
-    "dnsStatus": "DNS 状态"
+    "dnsStatus": "DNS 状态",
+    "unset": "尚未设置此服务器的公网地址。",
+    "unsetLink": "设置服务器地址"
   },
   "enforcement": {
     "savedNotEnforced": "已保存,未强制执行",
@@ -857,16 +885,6 @@
     "reset": "使用服务器值",
     "saved": "请求大小上限已保存。"
   },
-  "banner": {
-    "description": "将你自己的网址指向应用。HTTPS 证书会自动为你设置。",
-    "diagram": {
-      "domain": "app.example.com",
-      "certificate": "证书",
-      "server": "服务器",
-      "browser": "浏览器"
-    },
-    "noAppsAction": "新建应用"
-  },
   "editor": {
     "title": "域名",
     "descriptionBefore": "通过入口层路由到此应用的域名。平台范围的 ACME 和主域名设置位于",
@@ -946,9 +964,6 @@
     }
   },
   "statusBar": {
-    "label": "域名状态",
-    "httpsOn": "已启用 HTTPS",
-    "httpsOff": "未启用 HTTPS",
     "enableHttps": "启用 HTTPS",
     "parked": "{{count}} 个已暂放",
     "httpsLabel": "HTTPS",
@@ -1341,9 +1356,7 @@
   },
   "firstRun": {
     "label": "第一步",
-    "step": "第 {{n}} 步",
     "done": "完成",
-    "current": "下一步",
     "deploy": {
       "title": "部署应用",
       "body": "域名指向应用,因此请先部署一个。",
@@ -1516,7 +1529,9 @@
       "kindApex": "这是主域名。我们会在最后一步建议同时连接 www。",
       "kindSubdomain": "这是子域名,只需要一条记录。",
       "kindWww": "这是 www 地址。",
-      "adding": "正在添加..."
+      "adding": "正在添加...",
+      "suggestions": "建议",
+      "preview": "{{domain}} 将打开 {{app}}。下一步：将域名指向此服务器。"
     },
     "errors": {
       "empty": "请输入你购买的域名,例如 example.com。",
@@ -1662,6 +1677,32 @@
       "off": "HTTPS 未启用",
       "failed": "HTTPS 失败"
     },
-    "httpsSettings": "HTTPS 设置"
+    "httpsSettings": "HTTPS 设置",
+    "urlOffer": "同时将其用作控制台 URL，使通行密钥和链接随之更新。",
+    "urlSkip": "暂不",
+    "urlUse": "用作控制台 URL",
+    "urlSaved": "控制台 URL 已保存。"
+  },
+  "fixAll": {
+    "button_other": "修复 {{count}} 个异常域名",
+    "title": "修复异常域名",
+    "group": {
+      "create": "新记录",
+      "replace": "替换"
+    },
+    "old": "原值:",
+    "new": "新值:",
+    "connector": "将替换隧道连接器。",
+    "exists": "记录已正确。",
+    "none": "无法在此修复。",
+    "planning": "检查中...",
+    "cancelled": "已取消",
+    "result": {
+      "running": "写入中...",
+      "done": "完成",
+      "changed": "内容已变化，未写入。请重新打开查看。"
+    },
+    "summary": "成功 {{done}}，失败 {{failed}}",
+    "confirm_other": "写入 {{count}} 条记录"
   }
 }

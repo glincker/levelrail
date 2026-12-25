@@ -1,0 +1,15 @@
+{
+  "title": "Publier le vôtre",
+  "description": "Créez, signez et référencez un plugin avec la CLI. Toutes les commandes fonctionnent hors ligne et sans connexion à un compte.",
+  "steps": {
+    "create": "Créer le dossier du plugin",
+    "validate": "Vérifier le manifeste, puis publier l’image et épingler son empreinte",
+    "publisherKey": "Créer votre clé d’éditeur",
+    "sign": "Signer le manifeste",
+    "rootKey": "Créer une clé distincte pour votre index",
+    "draft": "Démarrer un brouillon d’index",
+    "add": "Ajouter le plugin au brouillon",
+    "signIndex": "Signer l’index"
+  },
+  "host": "Levelrail n’héberge aucun index. Servez index.json et chaque manifeste depuis votre propre serveur web HTTPS, puis ajoutez la source ci-dessus avec la clé publique de votre index."
+}

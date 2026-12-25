@@ -222,7 +222,7 @@ func TestHandleSlackInteraction_InvalidSignatureRejected(t *testing.T) {
 
 	id := requestPendingApproval(t, rt, requester)
 
-	// Signed with the wrong secret: verifySlackChannelSignature must
+	// Signed with the wrong secret: slackVerifiedChannels must
 	// fail to match any configured channel.
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, slackInteractionRequest(t, "an-attackers-guess", alerting.SlackApprovalActionApprove, id))

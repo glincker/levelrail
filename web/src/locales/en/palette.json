@@ -6,6 +6,7 @@
   "filtersLabel": "Search filters",
   "removeChip": "Remove filter {{chip}}",
   "groups": {
+    "Alternatives": "Try instead",
     "Suggested": "Suggested",
     "Recent": "Recent",
     "Domain actions": "Domain actions",
@@ -35,7 +36,13 @@
     "Page actions": "Page actions",
     "Jump": "Jump to",
     "Problems": "Needs attention",
-    "Best": "Pages and settings"
+    "Best": "Pages and settings",
+    "Intent": "Best match"
+  },
+  "broken": {
+    "diagnose": "Diagnose {{name}}",
+    "none": "Nothing is failing",
+    "noneHint": "Open deployments to check recent releases."
   },
   "kind": {
     "app": "Apps",
@@ -56,7 +63,9 @@
     "certificate": "Certificates",
     "backup-target": "Backup targets",
     "tailscale": "Tailscale",
-    "env-var": "Environment variables"
+    "env-var": "Environment variables",
+    "static-site": "Static sites",
+    "scheduled-task": "Scheduled tasks"
   },
   "showAll": "Show all {{count}}",
   "loading": "Searching...",
@@ -255,7 +264,8 @@
     "restart": "Restart",
     "status": "Status",
     "url": "URL",
-    "image": "Image"
+    "image": "Image",
+    "nav-recover": "Run again the backups, jobs, functions, webhooks and pipelines that failed."
   },
   "modes": {
     "docs": {
@@ -400,7 +410,9 @@
     "checkTls": "Check TLS for {{name}}",
     "reissueCert": "Re-issue the certificate for {{name}}",
     "cordoned": "Cordoned \"{{name}}\".",
-    "uncordoned": "Uncordoned \"{{name}}\"."
+    "uncordoned": "Uncordoned \"{{name}}\".",
+    "stop": "Stop {{name}}",
+    "start": "Start {{name}}"
   },
   "problems": {
     "open": "Open",
@@ -435,6 +447,9 @@
     "area": "Settings › {{area}}"
   },
   "fallback": {
+    "didYouMean": "Did you mean \"{{term}}\"?",
+    "fewerWords": "Search for \"{{term}}\"",
+    "logs": "Search logs for \"{{term}}\"",
     "docs": "Search the docs for \"{{term}}\"",
     "settings": "Browse all settings"
   },
@@ -485,6 +500,24 @@
       "users": "Users",
       "updates": "Updates",
       "general": "General"
+    }
+  },
+  "interpretation": {
+    "page": "On this page: {{name}}",
+    "removePage": "Stop using {{name}} from this page",
+    "label": "Understood as",
+    "remove": "Remove {{type}} {{value}}",
+    "part": {
+      "verb": "action",
+      "kind": "kind",
+      "state": "state",
+      "time": "time",
+      "domain": "domain",
+      "app": "app",
+      "env": "environment",
+      "tag": "tag",
+      "node": "node",
+      "text": "word"
     }
   }
 }

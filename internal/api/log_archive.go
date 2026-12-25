@@ -163,6 +163,9 @@ func (rt *Router) handleSetLogArchivePolicy(w http.ResponseWriter, r *http.Reque
 	if _, ok := rt.loadStorageTarget(w, r, req.TargetID); !ok {
 		return
 	}
+	if rt.refuseNonS3Target(w, r, req.TargetID, "the log archive") {
+		return
+	}
 	if !rt.authorizeAppOrEmpty(w, r, req.AppName) {
 		return
 	}
@@ -243,7 +246,7 @@ func (rt *Router) handleLogArchiveDump(w http.ResponseWriter, r *http.Request) {
 	if !rt.authorizeAppOrEmpty(w, r, req.AppName) {
 		return
 	}
-	if rt.refuseHiddenTargetWrite(w, r) || rt.rejectHiddenTargets(w, r, req.TargetID) {
+	if rt.refuseHiddenTargetWrite(w, r) || rt.rejectHiddenTargets(w, r, req.TargetID) || rt.refuseNonS3Target(w, r, req.TargetID, "the log archive") {
 		return
 	}
 	run, err := d.Archiver.StartDump(r.Context(), objectstore.DumpRequest{TargetID: req.TargetID, AppName: req.AppName, From: from, To: to})

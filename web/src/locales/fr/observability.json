@@ -25,6 +25,47 @@
     "cpuUnit": "Pourcentage d'un cœur",
     "cpuAlertLine": "Alerte {{percent}}%"
   },
+  "chartAlert": {
+    "button": "M'alerter",
+    "buttonFor": "M'alerter sur {{chart}}",
+    "titleCpu": "Alerte CPU pour {{app}}",
+    "titleMemory": "Alerte mémoire pour {{app}}",
+    "found": "La valeur la plus haute de {{from}} à {{to}} était {{highest}}. La limite est fixée {{headroom}}% au-dessus : {{limit}}.",
+    "capped": "La valeur la plus haute de {{from}} à {{to}} était {{highest}}. La limite reste à {{limit}}, soit {{cap}}% de la limite mémoire ({{memoryLimit}}), pour que l'alerte puisse encore se déclencher.",
+    "none": {
+      "noData": "Aucune limite proposée : aucune mesure de {{from}} à {{to}}. Saisissez-en une.",
+      "zero": "Aucune limite proposée : toutes les mesures de {{from}} à {{to}} sont à zéro. Saisissez-en une.",
+      "fewPoints": "Aucune limite proposée : {{points}} mesures de {{from}} à {{to}}, il en faut au moins {{min}}. Saisissez-en une.",
+      "shortRange": "Aucune limite proposée : la période affichée ({{from}} à {{to}}) dure moins de {{minutes}} minutes. Saisissez-en une."
+    },
+    "replicaNote": "Avec plusieurs copies de l'application, la règle vérifie la plus chargée. Le graphique montre leur moyenne.",
+    "platform": "Une alerte CPU intégrée surveille déjà chaque application à {{percent}}%.",
+    "limitCpu": "Limite (% d'un cœur)",
+    "limitMemory": "Limite (Mio)",
+    "duration": "Pendant au moins",
+    "enterLimit": "Saisissez une limite supérieure à zéro.",
+    "crossings": "Nombre de dépassements de cette limite sur les mesures affichées : {{times}}",
+    "channel": "Canal de notification",
+    "noChannelOption": "Aucun canal",
+    "nobody": "Sans canal, personne ne serait prévenu.",
+    "channelsUnknown": "Les canaux n'ont pas pu être lus, personne ne sera peut-être prévenu.",
+    "channelsLink": "Canaux de notification",
+    "exists": "Cette application a déjà une règle pour cette mesure.",
+    "existingRule": "{{name}} : {{comparator}} {{limit}}",
+    "existingDisabled": "{{name}} : {{comparator}} {{limit}} (désactivée)",
+    "openAlerts": "Ouvrir les alertes de l'application",
+    "checking": "Vérification des règles existantes...",
+    "rulesError": "Les règles existantes n'ont pas pu être lues, rien ne peut être créé : {{message}}",
+    "noPermission": "Vous n'avez pas le droit de gérer les alertes de cette application.",
+    "unclear": "Pas de réponse claire. La liste ne montre pas la règle. Vous pouvez réessayer.",
+    "foundAfter": "Pas de réponse claire, mais la règle est là.",
+    "unread": "On ne sait pas si la règle a été créée. Vérifiez les règles avant de réessayer.",
+    "checkAgain": "Vérifier à nouveau",
+    "close": "Fermer",
+    "create": "Créer la règle",
+    "creating": "Création...",
+    "created": "Règle d'alerte \"{{name}}\" créée."
+  },
   "series": {
     "CPU": "CPU",
     "usage": "Utilisation",
@@ -492,5 +533,16 @@
       "database": "Aucune sortie capturée pour cette base de données sur la période choisie."
     },
     "clear": "Effacer les filtres"
+  },
+  "logFiles": {
+    "tab": "Fichiers",
+    "explain": "Ce qu'une application écrit dans un fichier n'apparaît pas dans les journaux. Choisissez un fichier pour lire ses dernières lignes.",
+    "pathLabel": "Chemin du fichier dans le conteneur",
+    "show": "Afficher",
+    "follow": "Suivre",
+    "none": "Aucun fichier journal trouvé. Saisissez le chemin ci-dessus.",
+    "noFind": "Cette image ne permet pas de chercher des fichiers. Saisissez le chemin ci-dessus.",
+    "truncated": "Seule la fin du fichier est affichée.",
+    "empty": "Le fichier est vide."
   }
 }

@@ -1,0 +1,57 @@
+{
+  "title": "Imagens externas",
+  "description": "Se a imagem que cada app executa ainda existe no registro e se você mantém uma cópia.",
+  "keep": "Manter uma cópia",
+  "keepFor": "Manter uma cópia da imagem de {{app}}",
+  "checkNow": "Verificar agora",
+  "checking": "Verificando...",
+  "close": "Fechar",
+  "kept": "Mantida",
+  "copies": "Cópias mantidas",
+  "more": "Mostrar mais {{count}}",
+  "goneSummary": "{{gone}} das suas {{total}} imagens sumiram do registro. Mantenha uma cópia enquanto ela ainda está neste servidor.",
+  "skipped": "{{count}} imagens não foram consultadas de novo (verificadas há pouco ou limitadas pelo registro).",
+  "columns": {
+    "app": "App",
+    "image": "Imagem",
+    "source": "Origem",
+    "state": "Estado",
+    "copy": "Cópia"
+  },
+  "state": {
+    "available": "Disponível",
+    "moved": "Tag movida",
+    "gone": "Sumiu",
+    "not_allowed": "Não permitido",
+    "rate_limited": "Limite de requisições",
+    "not_checked": "Não verificada"
+  },
+  "status": {
+    "ready": "Pronta",
+    "already_kept": "Já mantida",
+    "kept": "Mantida",
+    "blocked": "Bloqueada",
+    "failed": "Falhou",
+    "not_found": "Não encontrada"
+  },
+  "dialog": {
+    "title": "Manter uma cópia",
+    "subtitle": "Copia a imagem exata que cada app executa para um registro seu.",
+    "destination": "Destino",
+    "builtin": "Registro integrado",
+    "planning": "Montando o plano...",
+    "sizeUnknown": "tamanho desconhecido",
+    "total": "{{size}} para copiar em {{registry}}.",
+    "platform": "Só a plataforma da imagem neste servidor é copiada.",
+    "done": "{{kept}} mantidas, {{failed}} com falha.",
+    "copying": "Copiando..."
+  },
+  "remove": {
+    "title": "Remover cópia mantida",
+    "blocked": "Não é possível remover: {{apps}} precisa dela.",
+    "otherApps": "apps que você não vê",
+    "forgetOnly": "Só o registro da cópia é removido. A imagem continua no registro.",
+    "deletes": "A cópia é apagada do registro integrado.",
+    "confirm": "Remover"
+  }
+}

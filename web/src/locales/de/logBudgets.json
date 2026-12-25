@@ -2,7 +2,7 @@
   "title": "Log-Volumen",
   "description": "Gespeicherte Log-Größe pro App, die lautesten zuerst. Bei einer App über ihrem Budget werden im stündlichen Durchlauf die ältesten Zeilen gekürzt, andere Apps bleiben unberührt.",
   "defaultBudget": "Standardbudget der Flotte: {{size}} pro App",
-  "noDefaultBudget": "Kein Standardbudget der Flotte (setzen Sie APP_LOG_BUDGET_MB, um eines anzuwenden).",
+  "noDefaultBudget": "Kein Standardbudget der Flotte.",
   "loadError": "Die Log-Nutzung konnte nicht geladen werden.",
   "emptyTitle": "Noch keine Logs gespeichert",
   "emptyDescription": "Sobald eine App Ausgaben schreibt, erscheint ihr gespeichertes Volumen hier.",

@@ -21,7 +21,13 @@
     "removed": "Imagen {{name}} eliminada.",
     "actionsFor": "Acciones de {{name}}",
     "emptyTitle": "Sin imágenes",
-    "emptyDescription": "Este nodo aún no tiene imágenes."
+    "emptyDescription": "Este nodo aún no tiene imágenes.",
+    "retry": "Reintentar",
+    "filter": "Filtrar por etiqueta",
+    "noMatch": "Ninguna imagen coincide con esa etiqueta.",
+    "copy": "Copiar referencia de imagen",
+    "copied": "Referencia de imagen copiada.",
+    "copyFailed": "No se pudo copiar al portapapeles."
   },
   "events": {
     "title": "Eventos de Docker",

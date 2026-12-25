@@ -43,6 +43,7 @@
     "buildHooks": "ビルドフック",
     "buildCache": "ビルドキャッシュ",
     "buildRunner": "ビルドランナー",
+    "registryLogin": "レジストリのログイン",
     "port": "ポート",
     "strategy": "デプロイ戦略",
     "rolloutPolicy": "ロールアウトポリシー",

@@ -216,9 +216,18 @@
       "save": "範囲を保存",
       "saved": "バージョン範囲を保存しました。",
       "invalid": "無効な範囲です。1.x、^1.2.3、~1.2.3、>=1.2.0 <2.0.0 の形式を使用してください。"
+    },
+    "summary": {
+      "off": "オフ。デプロイするまで現在のイメージのままです。",
+      "anytime": "タグが更新されるとすぐ再デプロイします。",
+      "window": "ウィンドウ {{cron}}（{{minutes}} 分間）でのみ再デプロイします。"
     }
   },
   "canary": {
+    "servicesLabel": "カナリアを受け取るサービス",
+    "serviceRunning": "{{service}}（カナリア実行中）",
+    "servicesHint": "このリポジトリはこれらのサービスをまとめてデプロイします。カナリアは選択したサービスだけに適用され、ほかは現在のリリースのままです。",
+    "serviceBlocked": "このサービスでは現在カナリアを実行できません: {{reason}}",
     "title": "カナリアリリース",
     "infoTipLabel": "カナリアリリースについて",
     "description": "現在のリリースと並行して新しいイメージを実行し、リクエストの一部を振り分けます。正常に見えたらプロモートし、中止すればすべてのトラフィックは現在のリリースに残ります。準備ができていないカナリアにはトラフィックが送られません。単一レプリカのイメージアプリが必要です。",
@@ -250,7 +259,8 @@
     "outcome": {
       "promoted": "前回のカナリアはプロモートされました",
       "aborted": "前回のカナリアは中止されました",
-      "rolled_back": "前回のカナリアは自動的にロールバックされました"
+      "rolled_back": "前回のカナリアは自動的にロールバックされました",
+      "build_failed": "前回のカナリアは開始されませんでした"
     },
     "outcomeDetail": "{{image}} {{reason}}",
     "toast": {
@@ -258,8 +268,18 @@
       "weightSet": "トラフィックの割合を更新しました。",
       "promoted": "カナリアをプロモートし、デプロイしています。",
       "aborted": "カナリアを削除しました。",
-      "errorTitle": "カナリアの操作に失敗しました"
-    }
+      "errorTitle": "カナリアの操作に失敗しました",
+      "buildStarted": "カナリアをビルドしています。"
+    },
+    "refLabel": "ブランチ、タグ、またはコミット",
+    "buildAndStart": "ビルドしてカナリアを開始",
+    "runningCommit": "カナリア {{ref}} ({{commit}}) がリクエストの {{weight}}% を受信しています。",
+    "building": "{{ref}} をビルド中です。起動後にリクエストの {{weight}}% を受信します。それまではすべてのトラフィックが現在のリリースに送られます。",
+    "quickLabel": "おすすめの展開方法",
+    "quickShare": "{{weight}}% テスト",
+    "quickStaged": "段階的 {{stages}}",
+    "summaryShare": "リクエストの {{weight}}% を新リリースに送ります。昇格は手動です。",
+    "summaryStaged": "{{stages}}% と段階的に進め、エラーや遅延が増えると戻します。"
   },
   "templateUpgrade": {
     "badge": "テンプレートの更新があります",
@@ -299,7 +319,21 @@
     "restart": "再起動して適用",
     "redeploy": "再デプロイして適用",
     "applying": "適用中",
-    "failed": "変更を適用できませんでした"
+    "failed": "変更を適用できませんでした",
+    "releasedRunning": "{{at}} にリリースされた設定で動作しています。承認済みデプロイ待ちの変更: {{count}} 件",
+    "releasedStopped": "停止中です。{{at}} にリリースされた設定で起動します。承認済みデプロイ待ちの変更: {{count}} 件",
+    "releasedUnreadable": "前回リリースの設定を読み取れないため、保存済みの変更をリリースせずに起動できません。デプロイして変更をリリースしてください。",
+    "releasedSecrets": "削除または変更したシークレットは次のリリースまで使われ続けます。ローテーションした場合はすぐに置き換わります。",
+    "startReleased": "リリース済みの設定で起動",
+    "releaseAndStart": "リリースして起動",
+    "releaseTitle": "変更をリリースして {{name}} を起動しますか?",
+    "releaseDescription": "保存済みの変更が承認なしで本番に反映されます。この操作は監査ログに記録されます。",
+    "kind": {
+      "env": "変数",
+      "secret": "シークレット",
+      "config": "設定",
+      "shared": "共有変数"
+    }
   },
   "envCompare": {
     "title": "他のアプリと環境変数を比較",
@@ -559,7 +593,14 @@
       "copied": "URLをコピーしました。",
       "copyFailed": "クリップボードにコピーできませんでした。",
       "allowSaved": "許可リストを保存しました。"
-    }
+    },
+    "suggestLabel": "名前の候補",
+    "suggest": {
+      "cms": "cms-publish",
+      "cron": "nightly-cron"
+    },
+    "summaryAny": "新しい URL は {{branch}} をビルドします。URL を知る人は誰でも呼び出せます。",
+    "summaryLimited": "新しい URL は {{branch}} をビルドします。呼び出せるのは {{cidrs}} のみです。"
   },
   "banner": {
     "title": "デプロイメント",
@@ -708,7 +749,10 @@
       "status": "ステータス",
       "app": "アプリ",
       "branch": "ブランチ",
-      "trigger": "トリガー"
+      "trigger": "トリガー",
+      "date": "日付",
+      "since": "開始",
+      "until": "終了"
     },
     "status": {
       "building": "ビルド中",
@@ -792,6 +836,12 @@
       "restore_app": "アプリを復元"
     }
   },
+  "approvalCompose": {
+    "file": "Compose ファイル: {{path}}",
+    "profiles": "プロファイル: {{names}}",
+    "change": "プロファイルの変更: {{before}} から {{after}}",
+    "none": "なし"
+  },
   "approvalBanner": {
     "approved": "承認しました: {{app}} は {{image}} を対象にするようになりました。",
     "approveError": "承認できませんでした。",
@@ -806,7 +856,9 @@
     "approving": "承認中...",
     "viewQueue": "キューを表示",
     "progress": "これまでに {{required}} 人中 {{received}} 人の異なる承認者が承認しました。最後の承認者が承認するとデプロイが実行されます。",
-    "recorded": "承認を記録しました: {{required}} 人中 {{received}} 人の異なる承認者。"
+    "recorded": "承認を記録しました: {{required}} 人中 {{received}} 人の異なる承認者。",
+    "from": "コピー元: {{source}}",
+    "listTitle": "承認待ち"
   },
   "interruption": {
     "interrupted": "中断: このデプロイの実行中にコントロールプレーンが再起動しました",
@@ -1094,8 +1146,14 @@
     }
   },
   "promoteAll": {
+    "scheduleRun": "昇格を予約",
+    "scheduled": "予約済み: {{count}}",
+    "scheduledHint": "実行されるまでは、対象アプリのデプロイページから昇格をキャンセルできます。",
+    "scheduleNote": "ここに表示されているリリースがその時刻に昇格されます。アクセス権、フリーズ、アプリの状態はその時点で再度確認されます。",
+    "scheduleApproval": "承認はその時刻に 1 つのバッチとしてリクエストされます。",
     "stepUpReason": "{{app}} へのプロモートを承認するには、本人確認が必要です。",
-    "contractWarning": "環境変数コントラクトの警告: {{keys}}"
+    "contractWarning": "環境変数コントラクトの警告: {{keys}}",
+    "envKeys": "値が異なる環境変数"
   },
   "lane": {
     "title": "ビルド中",
@@ -1106,5 +1164,59 @@
     "longRunning": "長時間実行中",
     "showAll": "{{count}} 件すべて表示",
     "showLess": "表示を減らす"
+  },
+  "notifyTest": {
+    "send": "テストを送信",
+    "sending": "送信中",
+    "ok": "テストメッセージを送信しました",
+    "failed": "テストに失敗しました: {{message}}"
+  },
+  "held": {
+    "nodeWaiting": "{{node}} の復帰を待っています",
+    "node": "サーバーが復帰すると自動で実行されます。期限は {{until}} です。取りやめる場合は行のメニューからキャンセルしてください。",
+    "approval": "実行するには、デプロイ権限を持つ別のユーザーの承認が必要です。",
+    "approvalLink": "承認または却下",
+    "freeze": "フリーズ期間が終わると自動で実行されます。取りやめる場合は行のメニューからキャンセルしてください。",
+    "freezeLink": "フリーズ期間を確認"
+  },
+  "probeForm": {
+    "currently": "現在: {{probe}}、{{interval}}ごと",
+    "notConfigured": "現在: 未設定",
+    "tcpSummary": "サービスポートへの TCP 接続",
+    "httpSummary": "{{scheme}} {{path}}、期待値 {{status}}",
+    "execToggle": "HTTP の代わりにコマンドを実行",
+    "execToggleHelp": "コンテナ内で終了コード 0 なら正常です。",
+    "tcpToggle": "HTTP の代わりに TCP 接続を確認",
+    "tcpToggleHelp": "サービスポートへの接続が開けば正常です。",
+    "command": "コマンド",
+    "commandHelp": "コンテナ内で /bin/sh -c により実行されます。",
+    "healthPath": "ヘルスチェックのパス",
+    "presetGroup": "{{title}} のパスプリセット",
+    "customPath": "任意のパス",
+    "noCheck": "チェックなし",
+    "presetHelp": "プリセットは間隔、タイムアウト、失敗しきい値も入力します。",
+    "path": "パス",
+    "probeOff": "プローブは未設定です。",
+    "advanced": "詳細設定",
+    "https": "HTTPS",
+    "skipTls": "TLS 検証をスキップ",
+    "skipTlsHelp": "コンテナ内の自己署名証明書向けです。",
+    "followRedirects": "リダイレクトを追跡",
+    "followRedirectsHelp": "オフの場合、3xx 応答そのものを期待ステータスと照合します。",
+    "expectedStatus": "期待するステータス",
+    "expectedStatusHelp": "コードまたは範囲。例: 200-399、200,204",
+    "hostHeader": "Host ヘッダー",
+    "interval": "間隔（秒）",
+    "timeout": "タイムアウト（秒）",
+    "failures": "失敗しきい値"
+  },
+  "probeDetect": {
+    "run": "自動検出",
+    "running": "検出中...",
+    "probing": "実行中のコンテナを確認しています。数秒かかります。",
+    "failed": "自動検出に失敗しました。",
+    "found": "<code>{{path}}</code> で有効なヘルスチェックが見つかりました。",
+    "useIt": "これを使う",
+    "use": "使う"
   }
 }

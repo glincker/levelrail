@@ -16,7 +16,7 @@ func TestDoctorCheckSecretReveal(t *testing.T) {
 		t.Run(tt.policy+"/"+tt.tokens, func(t *testing.T) {
 			t.Setenv(envSecretReveal, tt.policy)
 			t.Setenv(envSecretRevealTokens, tt.tokens)
-			got := doctorCheckSecretReveal()
+			got := (&Router{}).doctorCheckSecretReveal(t.Context())
 			if got.Status != tt.want || got.Code != "secret_reveal_policy" || got.Message == "" {
 				t.Fatalf("check = %+v", got)
 			}

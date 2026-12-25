@@ -1,0 +1,31 @@
+{
+  "title": "Erreicht ein Alarm jemanden?",
+  "verdict": {
+    "reaches": "Erreicht jemanden",
+    "late": "Erreicht jemanden verspätet",
+    "nobody": "Erreicht niemanden"
+  },
+  "span": "{{from}} bis {{until}}: {{verdict}}",
+  "issue": {
+    "empty_rotation": "Niemand ist in der Rotation.",
+    "no_steps": "Der Plan hat keine Eskalationsstufen.",
+    "no_next": "Stufe {{step}}: Bei einer Rotation mit einer Person gibt es keine nächste.",
+    "person_removed": "Stufe {{step}}: {{name}} steht nicht in der Benutzerliste.",
+    "person_unknown": "Stufe {{step}}: {{name}} steht nicht in der Benutzerliste. Prüfen Sie die Schreibweise.",
+    "no_channel": "Stufe {{step}}: Es ist kein Kanal festgelegt.",
+    "channel_missing": "Stufe {{step}}: Der Kanal wurde gelöscht.",
+    "channel_disabled": "Stufe {{step}}: Kanal {{channel}} ist deaktiviert.",
+    "channel_failing": "Stufe {{step}}: Die letzten Zustellungen an Kanal {{channel}} sind fehlgeschlagen."
+  },
+  "test": "Test senden",
+  "testSent": "Test gesendet",
+  "cover": "Vertreten",
+  "coverTitle": "{{name}} vertreten",
+  "coverPlan": "Von {{from}} bis {{until}} hat {{current}} Bereitschaft. Die gewählte Person übernimmt diese Zeit.",
+  "noOne": "niemand",
+  "person": "Person",
+  "noChannelFor": "Kein Kanal würde {{name}} erreichen. Legen Sie zuerst einen Standardkanal im Plan fest.",
+  "cancel": "Abbrechen",
+  "covering": "Wird hinzugefügt...",
+  "covered": "Vertretung hinzugefügt"
+}

@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"errors"
+	"maps"
 	"testing"
 	"time"
 )
@@ -559,5 +560,136 @@ func TestDeleteBackupHistory_DependentsVerificationCascadesRestoreBlocks(t *test
 	}
 	if _, err := db.GetBackupHistory(ctx, "bkh_r"); err != nil {
 		t.Fatalf("restored backup row must survive: %v", err)
+	}
+}
+
+func TestPruneHandlesVerifiedAndRestoredBackups(t *testing.T) {
+	ctx := context.Background()
+	for _, tc := range []struct {
+		name, restore string
+		row           BackupHistory
+		prune         func(*DB) ([]PrunedBackup, error)
+	}{
+		{"database", `INSERT INTO clone_restores (id, source_database_name, new_database_name, backup_history_id, status, started_at) VALUES ('r', 'mydb', 'copy', 'restored', 'succeeded', '2026-08-05T00:00:00Z')`,
+			BackupHistory{DatabaseName: "mydb"},
+			func(db *DB) ([]PrunedBackup, error) { return db.PruneBackupHistory(ctx, "mydb", 1, time.Time{}) }},
+		{"volume", `INSERT INTO volume_clone_restores (id, source_service_name, source_volume_name, new_volume_name, backup_history_id, status, started_at) VALUES ('r', 'web', 'data', 'copy', 'restored', 'succeeded', '2026-08-05T00:00:00Z')`,
+			BackupHistory{ResourceKind: BackupResourceKindVolume, ServiceName: "web", VolumeName: "data"},
+			func(db *DB) ([]PrunedBackup, error) {
+				return db.PruneServiceVolumeBackupHistory(ctx, "web", "data", 1, time.Time{})
+			}},
+		{"short-interval copies", `INSERT INTO restore_history (id, database_name, resource_kind, service_name, volume_name, backup_history_id, status, started_at) VALUES ('r', '', 'volume', 'web', 'data', 'restored', 'succeeded', '2026-08-05T00:00:00Z')`,
+			BackupHistory{ResourceKind: BackupResourceKindVolume, ServiceName: "web", VolumeName: "data", ObjectKey: ContinuousCopyMarker},
+			func(db *DB) ([]PrunedBackup, error) { return db.PruneContinuousVolumeBackups(ctx, "web", "data", 1) }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db := openTestDB(t)
+			target := seedBackupTarget(t, db)
+			prefix := tc.row.ObjectKey
+			for i, id := range []string{"plain", "restored", "verified", "newest"} {
+				h := tc.row
+				h.ID, h.TargetID, h.ObjectKey = id, target.ID, prefix+id
+				h.StartedAt = time.Date(2026, 8, 1+i, 0, 0, 0, 0, time.UTC).Format(time.RFC3339)
+				if err := db.StartBackupHistory(ctx, h); err != nil {
+					t.Fatal(err)
+				}
+				if err := db.FinishBackupHistory(ctx, id, BackupStatusSucceeded, 1, "", "", h.StartedAt); err != nil {
+					t.Fatal(err)
+				}
+			}
+			for _, id := range []string{"restored", "verified"} {
+				if err := db.StartBackupVerification(ctx, BackupVerification{ID: "v-" + id, BackupHistoryID: id, StartedAt: "2026-08-05T00:00:00Z"}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err := db.ExecContext(ctx, tc.restore); err != nil {
+				t.Fatal(err)
+			}
+
+			pruned, err := tc.prune(db)
+			if err != nil {
+				t.Fatalf("prune error = %v", err)
+			}
+			keys := map[string]bool{}
+			for _, p := range pruned {
+				keys[p.ObjectKey] = true
+			}
+			if len(pruned) != 2 || !keys[prefix+"plain"] || !keys[prefix+"verified"] {
+				t.Fatalf("pruned = %+v, want plain and verified only", pruned)
+			}
+			for _, id := range []string{"restored", "newest"} {
+				if _, err := db.GetBackupHistory(ctx, id); err != nil {
+					t.Errorf("backup %q must stay: %v", id, err)
+				}
+			}
+			var verifications int
+			if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM backup_verification`).Scan(&verifications); err != nil || verifications != 1 {
+				t.Errorf("verifications = %d, %v, want only the one of the kept backup", verifications, err)
+			}
+		})
+	}
+}
+
+func TestPruneKeepsReferencedBackupsUntilTheReferenceEnds(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	target := seedBackupTarget(t, db)
+	ids := []string{"point", "snapshot", "upgrade", "deleted-point", "gone-project", "gone-app", "past-upgrade", "newest"}
+	for i, id := range ids {
+		at := time.Date(2026, 8, 1+i, 0, 0, 0, 0, time.UTC).Format(time.RFC3339)
+		if err := db.StartBackupHistory(ctx, BackupHistory{ID: id, DatabaseName: "mydb", TargetID: target.ID, ObjectKey: id, StartedAt: at}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.FinishBackupHistory(ctx, id, BackupStatusSucceeded, 1, "", "", at); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.StartBackupVerification(ctx, BackupVerification{ID: "v-" + id, BackupHistoryID: id, StartedAt: at}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "nginx:1"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{
+		`INSERT INTO projects (id, name) VALUES ('prj', 'Shop')`,
+		`INSERT INTO project_restore_points (id, project_id, status, created_at) VALUES ('rp', 'prj', 'ready', ''), ('rp-gone', 'prj-gone', 'ready', '')`,
+		`INSERT INTO project_restore_point_items (point_id, kind, name, backup_history_id, status) VALUES
+			('rp', 'database', 'mydb', 'point', 'succeeded'), ('rp-deleted', 'database', 'mydb', 'deleted-point', 'succeeded'), ('rp-gone', 'database', 'mydb', 'gone-project', 'succeeded')`,
+		`INSERT INTO deploy_db_snapshots (id, app, database_name, backup_history_id, status, created_at) VALUES
+			('s1', 'web', 'mydb', 'snapshot', 'succeeded', ''), ('s2', 'gone', 'mydb', 'gone-app', 'succeeded', '')`,
+		`INSERT INTO db_upgrade_runs (id, database_name, engine, from_version, to_version, kind, source, state, backup_id, created_at) VALUES
+			('u1', 'mydb', 'postgres', '15', '16', 'major', 'manual', 'succeeded', 'past-upgrade', '2026-08-01T00:00:00Z'),
+			('u2', 'mydb', 'postgres', '16', '17', 'major', 'manual', 'failed', 'upgrade', '2026-08-02T00:00:00Z')`,
+	} {
+		if _, err := db.ExecContext(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	want := map[string]string{"point": BackupKeptReferenced, "snapshot": BackupKeptReferenced, "upgrade": BackupKeptReferenced}
+	kept, err := db.KeptBackups(ctx, ids)
+	if err != nil || !maps.Equal(kept, want) {
+		t.Fatalf("kept = %v, %v, want %v", kept, err, want)
+	}
+	rows, err := db.ListBackupObjectRows(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range rows {
+		if r.KeptFor != want[r.Key] {
+			t.Errorf("the plan keeps %s for %q, want %q", r.Key, r.KeptFor, want[r.Key])
+		}
+	}
+	pruned, err := db.PruneBackupHistory(ctx, "mydb", 1, time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pruned) != 4 {
+		t.Errorf("pruned = %+v, want the four whose reference ended", pruned)
+	}
+	for _, id := range []string{"point", "snapshot", "upgrade", "newest"} {
+		if _, err := db.GetBackupHistory(ctx, id); err != nil {
+			t.Errorf("backup %q must stay: %v", id, err)
+		}
 	}
 }

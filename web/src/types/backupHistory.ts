@@ -10,7 +10,7 @@
 // wire yet at that point, the same "not filled in until later" shape
 // finished_at already has for that same placeholder.
 
-export type BackupStatus = 'running' | 'succeeded' | 'failed'
+export type BackupStatus = 'running' | 'succeeded' | 'failed' | 'canceled'
 
 export type BackupResourceKind = 'database' | 'volume'
 

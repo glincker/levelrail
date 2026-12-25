@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import {
   deriveMonitorState,
+  latestFailure,
   uptimePercent,
   suggestMonitorName,
 } from '@/lib/monitors'
+import { MonitorForm } from './MonitorForm'
 import { MonitorsList } from './MonitorsSection'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { Monitor, MonitorResults } from '../../types/monitor'
@@ -112,5 +114,39 @@ describe('MonitorsList pause toggle', () => {
     fireEvent.click(screen.getByLabelText(/resume\.action/))
     expect(onToggle).toHaveBeenCalledTimes(2)
     expect(screen.getByLabelText(/pause\.action/)).toBeTruthy()
+  })
+})
+
+describe('MonitorForm edit', () => {
+  it('starts from the stored values and sends only what changed', async () => {
+    const calls: { url: string; init?: RequestInit }[] = []
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      calls.push({ url, init })
+      return Promise.resolve(new Response(JSON.stringify(mon)))
+    })
+    const onDone = vi.fn()
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MonitorForm monitor={mon} onDone={onDone} />
+      </QueryClientProvider>,
+    )
+    const url = screen.getByLabelText<HTMLInputElement>(/form\.url|^URL$/)
+    expect(url.value).toBe('https://example.com')
+    fireEvent.change(url, { target: { value: 'https://example.com/b' } })
+    fireEvent.click(screen.getByRole('button', { name: /edit\.save|^Save$/ }))
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalled()
+    })
+    const patch = calls.find((c) => c.init?.method === 'PATCH')
+    expect(patch?.url).toBe('/api/v1/monitors/m1')
+    expect(patch?.init?.body).toBe('{"url":"https://example.com/b"}')
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('latestFailure', () => {
+  it('returns the newest failed result only', () => {
+    expect(latestFailure(results([false, false, true]))?.at).toBe(2)
+    expect(latestFailure(results([true]))).toBeUndefined()
   })
 })

@@ -376,7 +376,11 @@
     "rollbackFailed": "Échec du retour arrière",
     "rollbackStarted": "Retour arrière de « {{name}} ».",
     "pending": "Traitement...",
-    "alreadyStopped": "{{name}} est déjà arrêtée."
+    "alreadyStopped": "{{name}} est déjà arrêtée.",
+    "startTitle": "Démarrer {{name}} ?",
+    "startDescription": "L’application démarre et reçoit à nouveau le trafic.",
+    "startConfirm": "Démarrer",
+    "alreadyRunning": "{{name}} est déjà en cours d’exécution."
   },
   "unsavedGuard": {
     "title": "Abandonner les modifications non enregistrées ?",
@@ -408,7 +412,16 @@
   },
   "cascadeDelete": {
     "label": "Supprimer aussi tout ce qu'il contient",
-    "hint": "Supprime chaque application et base de données qu'il contient, ainsi que leurs conteneurs. Les volumes sont conservés. Si un élément ne peut pas être supprimé, rien d'autre n'est perdu et vous pouvez relancer l'opération."
+    "hint": "Supprime chaque application et base de données qu'il contient, ainsi que leurs conteneurs. Les volumes sont conservés. Si un élément ne peut pas être supprimé, rien d'autre n'est perdu et vous pouvez relancer l'opération.",
+    "loading": "Inventaire du contenu...",
+    "loadFailed": "Impossible de lister le contenu : {{error}}",
+    "empty": "Il n'y a rien à l'intérieur.",
+    "listLabel": "Ce qui sera supprimé",
+    "kind": {
+      "app": "Application",
+      "database": "Base de données"
+    },
+    "typeName": "Saisissez {{name}} pour confirmer"
   },
   "loginHelp": {
     "lockedOut": "Bloqué ? Sur le serveur, lancez",
@@ -443,6 +456,10 @@
     "add_domain": {
       "title": "Aucun domaine pour l'instant",
       "button": "Ajouter un domaine"
+    },
+    "enable_volume_backups": {
+      "title": "Sauvegardez les données de {{name}}",
+      "button": "Configurer la sauvegarde"
     },
     "enable_backups": {
       "title": "Une base de données n'a pas de planification de sauvegarde",
@@ -552,7 +569,8 @@
         "keys": "Clés et jetons",
         "team": "Équipe",
         "auditLog": "Journal d'audit",
-        "incidents": "Incidents"
+        "incidents": "Incidents",
+        "recover": "Reprise"
       }
     },
     "pins": {
@@ -649,6 +667,7 @@
       "launch": "Lanceur",
       "dashboard": "Tableau de bord",
       "incidents": "Incidents",
+      "recover": "Se remettre d’une panne",
       "status": "Statut",
       "apps": "Applications",
       "deployments": "Déploiements",
@@ -657,6 +676,7 @@
       "fleet-map": "Carte du parc",
       "oncall": "Astreinte",
       "projects": "Projets",
+      "template-sources": "Sources de modèles",
       "templates": "Modèles",
       "tags": "Étiquettes",
       "get-started": "Démarrer",
@@ -688,6 +708,7 @@
       "pipelines": "Pipelines",
       "approvals": "Approbations de déploiement",
       "inbox": "Boîte de réception",
+      "errors": "Erreurs",
       "alerts": "Alertes",
       "query": "Requête",
       "assistant": "Assistant IA",
@@ -1093,7 +1114,9 @@
       "success": "Identifiant de registre « {{name}} » supprimé.",
       "consequence0": "Tout service qui référence cet identifiant ne pourra plus récupérer d'image privée lors de son prochain déploiement.",
       "consequence1": "Cette action est irréversible.",
-      "error": "Impossible de supprimer « {{name}} »."
+      "error": "Impossible de supprimer « {{name}} ».",
+      "unused": "Aucune application ne les utilise.",
+      "usedBy": "Utilisés par {{apps}}. Leur image privée ne pourra plus être téléchargée au prochain déploiement."
     },
     "model": {
       "trigger": "Supprimer",
@@ -1220,6 +1243,7 @@
       "buildCache": "Réutilise les couches inchangées entre les builds pour que les builds répétés finissent plus vite.",
       "supplyChain": "Analyse chaque image construite à la recherche de vulnérabilités connues et peut bloquer les versions risquées.",
       "secretScan": "Recherche les identifiants exposés dans votre source avant la mise en production.",
+      "registryLogin": "Choisit les identifiants enregistrés utilisés pour récupérer une image privée.",
       "port": "Définit le port sur lequel écoute votre application pour que le trafic arrive au bon endroit.",
       "strategy": "Choisit comment une nouvelle version remplace l'ancienne, et combien de réplicas tournent.",
       "hooks": "Exécute une commande, comme une migration de base de données, avant le démarrage d'une nouvelle version.",
@@ -1544,6 +1568,7 @@
     "envValue": "Valeur de la variable, ligne {{row}}"
   },
   "appPower": {
+    "releasedChanges": "« {{name}} » a été démarrée et ses modifications enregistrées ont été publiées sans approbation.",
     "restartTitle": "Redémarrer {{name}} ?",
     "restartDescription": "Les conteneurs sont remplacés par de nouveaux, l'application est donc brièvement indisponible.",
     "restartConsequenceRequests": "Les requêtes en cours peuvent échouer pendant son retour.",
@@ -1616,6 +1641,7 @@
     "domainRow": "{{requests}} requêtes, {{visitors}} visiteurs",
     "partial": "Les données commencent {{when}}, après le début de cette période, les chiffres peuvent donc être partiels.",
     "empty": "Aucune requête sur cette période pour l'instant.",
+    "emptyAction": "Vérifier les domaines",
     "loadError": "Les chiffres des visiteurs sont indisponibles pour le moment.",
     "retry": "Réessayer",
     "viewTraffic": "Détails du trafic",
@@ -1994,7 +2020,8 @@
     "detach": "Détacher",
     "detaching": "Détachement...",
     "none": "Aucune base de données attachée. Attachez une base de données gérée pour injecter sa valeur de connexion en variable d’environnement, sans recopier hôte, port ni mot de passe.",
-    "noDatabases": "Aucune base de données gérée pour le moment. Créez-en une depuis la page Bases de données.",
+    "noDatabases": "Aucune base de données gérée pour le moment.",
+    "newDatabase": "Nouvelle base de données",
     "collision": "Cette application a déjà une variable <code>{{envVar}}</code>. Attacher cette base la remplacera sans avertissement au démarrage du conteneur.",
     "choose": "Choisir une base de données gérée",
     "attach": "Attacher",
@@ -2018,5 +2045,58 @@
       "database": "Nom de la base"
     },
     "specNote": "Équivaut à la syntaxe <code>{{syntax}}</code> d’app.yaml, pour une application sans fichier de spécification édité à la main."
+  },
+  "deleteProject": {
+    "trigger": "Supprimer",
+    "title": "Supprimer « {{name}} » ?",
+    "description": "Seule l'étiquette du projet est retirée. Les applications et bases de données qu'il contient continuent de fonctionner, sans projet. Cette action est irréversible ici.",
+    "cascadeDescription": "Le projet et les applications et bases de données listées ci-dessous sont supprimés, avec leurs conteneurs. Les volumes sont conservés. Cette action est irréversible ici.",
+    "cancel": "Annuler",
+    "confirm": "Supprimer le projet",
+    "pending": "Suppression...",
+    "deleted": "Projet \"{{name}}\" supprimé."
+  },
+  "deleteEnvironment": {
+    "triggerLabel": "Supprimer {{name}}",
+    "title": "Supprimer « {{name}} » ?",
+    "description": "Les applications de cet environnement continuent de fonctionner, sans environnement. Cette action est irréversible ici.",
+    "cascadeDescription": "L'environnement et les applications et bases de données listées ci-dessous sont supprimés, avec leurs conteneurs. Les volumes sont conservés. Cette action est irréversible ici.",
+    "cancel": "Annuler",
+    "confirm": "Supprimer",
+    "pending": "Suppression...",
+    "deleted": "Environnement \"{{name}}\" supprimé."
+  },
+  "featureFlagTargeting": {
+    "envTitle": "Environnements",
+    "envHelp": "Une valeur ici remplace l'interrupteur Activé quand un appelant demande cet environnement.",
+    "envName": "Nom de l'environnement",
+    "envOn": "Activé",
+    "addEnv": "Ajouter un environnement",
+    "removeEnv": "Retirer l'environnement",
+    "rulesTitle": "Règles par attribut",
+    "rulesHelp": "Un appelant qui respecte une règle reçoit le flag activé. Les autres suivent le pourcentage de déploiement.",
+    "attribute": "Attribut",
+    "operator": "Opérateur",
+    "equals": "égal à",
+    "inList": "parmi",
+    "values": "Valeurs, une par ligne",
+    "addRule": "Ajouter une règle",
+    "removeRule": "Retirer la règle",
+    "tryTitle": "Essayer",
+    "tryHelp": "Teste le flag enregistré. Enregistrez d'abord vos modifications.",
+    "identifier": "Identifiant",
+    "tryAttributes": "Attributs, un nom=valeur par ligne",
+    "tryRun": "Évaluer",
+    "tryOn": "Le flag est activé",
+    "tryOff": "Le flag est désactivé",
+    "summaryEnvOn": "{{name}} : activé",
+    "summaryEnvOff": "{{name}} : désactivé",
+    "summaryRules": "Règles : {{total}}",
+    "stillOnIn": "Toujours activé dans : {{names}}",
+    "envDuplicate": "L'environnement {{name}} figure deux fois."
+  },
+  "serverAddress": {
+    "note": "Cette commande utilise {{host}}.",
+    "setDomain": "Définissez un domaine pour le tableau de bord afin d’obtenir une adresse stable."
   }
 }

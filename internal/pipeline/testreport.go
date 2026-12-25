@@ -83,6 +83,34 @@ type junitCase struct {
 	depth              int
 }
 
+// junitSuite is a test suite while its element is open.
+type junitSuite struct {
+	name string
+	// declared is the failures plus errors the suite claims, before how many failed cases preceded it.
+	declared, before int
+}
+
+func (b *reportBuilder) openSuite(t xml.StartElement) junitSuite {
+	s := junitSuite{before: len(b.failing)}
+	// The root groups suites; its name is not a suite name.
+	if t.Name.Local == "testsuite" {
+		s.name = attr(t, "name")
+	}
+	for _, name := range []string{"failures", "errors"} {
+		v := strings.TrimSpace(attr(t, name))
+		if v == "" {
+			continue
+		}
+		n, err := strconv.ParseUint(v, 10, 31)
+		if err != nil {
+			b.unreliable = true
+			continue
+		}
+		s.declared += int(n)
+	}
+	return s
+}
+
 // reportBuilder accumulates counts and redacted failures across files.
 type reportBuilder struct {
 	rep  *store.PipelineTestReport
@@ -94,17 +122,25 @@ type reportBuilder struct {
 	// history collects every case for the per test history.
 	history bool
 	cases   []store.PipelineTestCase
+	// failing lists every failed or errored test, for muting.
+	failing []testID
+	// unreliable marks reports that cannot show every failure of the step.
+	unreliable bool
 }
 
 // parseJUnit reads one document. Entities are never defined or expanded, and a DTD is refused.
 func (b *reportBuilder) parseJUnit(data []byte) error {
 	d := xml.NewDecoder(bytes.NewReader(data))
-	var suites []string
+	var suites []junitSuite
+	rooted := false
 	var cur *junitCase
 	depth, capture := 0, 0
 	for {
 		tok, err := d.Token()
 		if errors.Is(err, io.EOF) {
+			if !rooted {
+				return errors.New("no testsuite root element")
+			}
 			return nil
 		}
 		if err != nil {
@@ -115,12 +151,17 @@ func (b *reportBuilder) parseJUnit(data []byte) error {
 			return errReportDirective
 		case xml.StartElement:
 			depth++
+			// A suite level error names no test, so no mute can account for it.
+			if cur == nil && (t.Name.Local == "failure" || t.Name.Local == "error") {
+				b.unreliable = true
+			}
 			if depth > maxReportDepth {
 				return errors.New("XML is nested too deeply")
 			}
 			switch t.Name.Local {
-			case "testsuite":
-				suites = append(suites, attr(t, "name"))
+			case "testsuite", "testsuites":
+				rooted = rooted || depth == 1
+				suites = append(suites, b.openSuite(t))
 			case "testcase":
 				if b.rep.Total >= b.lim.MaxCases {
 					b.rep.Truncated = true
@@ -128,7 +169,7 @@ func (b *reportBuilder) parseJUnit(data []byte) error {
 				}
 				cur = &junitCase{class: attr(t, "classname"), name: attr(t, "name"), depth: depth}
 				if len(suites) > 0 {
-					cur.suite = suites[len(suites)-1]
+					cur.suite = suites[len(suites)-1].name
 				}
 				if s, perr := strconv.ParseFloat(attr(t, "time"), 64); perr == nil && s > 0 && s < math.MaxInt32 {
 					b.seconds += s
@@ -156,7 +197,10 @@ func (b *reportBuilder) parseJUnit(data []byte) error {
 				capture = 0
 			}
 			switch {
-			case t.Name.Local == "testsuite" && len(suites) > 0:
+			case (t.Name.Local == "testsuite" || t.Name.Local == "testsuites") && len(suites) > 0:
+				// A failure the suite counts but no case shows cannot be matched to a mute.
+				s := suites[len(suites)-1]
+				b.unreliable = b.unreliable || s.declared > len(b.failing)-s.before
 				suites = suites[:len(suites)-1]
 			case cur != nil && depth == cur.depth:
 				b.add(cur)
@@ -188,6 +232,9 @@ func (b *reportBuilder) add(c *junitCase) {
 	if c.kind == "" {
 		return
 	}
+	id := testID{b.clean(c.suite, maxReportName), b.clean(c.class, maxReportName), b.clean(c.name, maxReportName)}
+	b.unreliable = b.unreliable || id.name == ""
+	b.failing = append(b.failing, id)
 	if len(b.rep.Failures) >= b.lim.MaxFailures {
 		return
 	}

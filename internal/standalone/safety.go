@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/netip"
+	"slices"
 	"strings"
 	"time"
 )
@@ -34,7 +35,7 @@ type Resolver interface {
 type Env struct {
 	Resolver     Resolver
 	ControlPorts []ControlPort
-	// OwnAddresses are this server's public addresses, for loop detection.
+	// OwnAddresses are this server's addresses beyond its interfaces, for loop and control port checks.
 	OwnAddresses []string
 	// IngressPorts are the ports the ingress itself listens on (80, 443 or
 	// their overrides); a target on this server at one of them loops.
@@ -63,7 +64,7 @@ var metadataPrefixes = []netip.Prefix{
 // metadata, link-local, unspecified and multicast. Loopback and private are
 // allowed on purpose.
 func CheckAddr(a netip.Addr) error {
-	a = a.Unmap()
+	a = a.Unmap().WithZone("") // a prefix never contains a zoned address
 	if !a.IsValid() || a.IsUnspecified() || a.IsMulticast() {
 		return fmt.Errorf("%w: %s is not a routable address", ErrBlocked, a)
 	}
@@ -118,7 +119,7 @@ func Assess(ctx context.Context, t Target, env Env) (Assessment, error) {
 	if loop := loopReason(t, addrs, env); loop != "" {
 		return a, fmt.Errorf("%w: %s", ErrLoop, loop)
 	}
-	if a.Loopback {
+	if slices.ContainsFunc(addrs, func(addr netip.Addr) bool { return onThisServer(addr, env.OwnAddresses) }) {
 		for i := range env.ControlPorts {
 			cp := env.ControlPorts[i]
 			if cp.Port != t.Port {
@@ -138,13 +139,13 @@ func Assess(ctx context.Context, t Target, env Env) (Assessment, error) {
 }
 
 // CheckDial re-applies the control-port rules to the address a reconcile pass
-// is about to dial, since a name can resolve to loopback long after it was
-// saved. A literal address was assessed in full at save time.
-func CheckDial(t Target, addr netip.Addr, ports []ControlPort) error {
+// is about to dial, since a name can resolve to this server long after it was
+// saved. A literal address was assessed in full at save time. own is as in Env.OwnAddresses.
+func CheckDial(t Target, addr netip.Addr, ports []ControlPort, own []string) error {
 	if err := CheckAddr(addr); err != nil {
 		return err
 	}
-	if !addr.Unmap().IsLoopback() {
+	if !onThisServer(addr, own) {
 		return nil
 	}
 	_, literalErr := netip.ParseAddr(t.Host)

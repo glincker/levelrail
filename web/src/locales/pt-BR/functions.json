@@ -63,6 +63,7 @@
     "back": "Voltar",
     "next": "Continuar",
     "submit": "Fazer deploy",
+    "now": "Implantar agora",
     "submitting": "Fazendo deploy",
     "stepLabel": "Etapa {{current}} de {{total}}",
     "steps": {
@@ -123,6 +124,11 @@
     "source": {
       "headingRepo": "Onde está o código?",
       "headingImage": "Qual imagem de container?",
+      "choice": "Como implantar",
+      "choiceStarter": "Usar este modelo",
+      "choiceRepo": "Usar meu repositório",
+      "directBody": "Estes arquivos são compilados e implantados como estão, sem repositório git. Mude para o seu próprio repositório quando quiser alterar o código.",
+      "directEnv": "Até você definir as variáveis obrigatórias no ambiente da função, ela recusa as requisições.",
       "starterTitle": "Código inicial para começar",
       "starterBody": "Copie estes arquivos para um novo repositório e envie. Depois escolha esse repositório abaixo.",
       "utilityBody": "Um handler completo e testado. Copie os arquivos para um novo repositório e envie, depois escolha esse repositório abaixo.",
@@ -344,7 +350,24 @@
     "result": "Resposta",
     "warm": "Quente",
     "stored": "Entrada armazenada para reprodução",
-    "truncated": "O corpo foi cortado no limite de tamanho."
+    "truncated": "O corpo foi cortado no limite de tamanho.",
+    "mode": "Tipo de chamada",
+    "modeSync": "Aguardar resposta",
+    "modeAsync": "Assíncrona com novas tentativas",
+    "headersAsync": "Uma chamada assíncrona envia apenas o cabeçalho Content-Type.",
+    "queue": "Enfileirar chamada",
+    "async": {
+      "title": "Chamada assíncrona",
+      "queued": "Na fila",
+      "running": "Em execução",
+      "done": "Entregue",
+      "dead": "Falhou",
+      "attempts": "Tentativa {{attempts}} de {{max}}",
+      "next": "Próxima tentativa {{date}}",
+      "lastStatus": "Último status {{code}}",
+      "gone": "Esta chamada não está mais no histórico da fila.",
+      "retry": "Tentar agora"
+    }
   },
   "banner": {
     "title": "Functions",
@@ -357,5 +380,92 @@
       "coldStart": "cold start de cerca de 1s",
       "sleeps": "dorme quando ocioso"
     }
+  },
+  "transfer": {
+    "export": "Exportar",
+    "import": "Importar",
+    "exportTitle": "Exportar as chaves de {{name}}?",
+    "exportWarning": "Os valores podem conter senhas ou tokens. O arquivo baixado é texto puro: guarde com segurança e não envie ao git. Com um filtro de prefixo, só as chaves correspondentes são exportadas.",
+    "download": "Baixar arquivo",
+    "exported": "Chaves exportadas: {{number}}",
+    "notExported": "Não exportadas: {{keys}}",
+    "tooMany": "O armazenamento tem {{number}} chaves, mais do que é possível listar de uma vez. Filtre por prefixo e exporte em partes.",
+    "importTitle": "Importar chaves em {{name}}",
+    "importHelp": "Nada é gravado até você confirmar. Chaves que só existem no servidor nunca são excluídas.",
+    "fileLabel": "Arquivo JSON",
+    "reading": "Lendo o arquivo e os valores atuais",
+    "storeOff": "O armazenamento chave-valor está desligado. Ative primeiro; a função reinicia.",
+    "replace": "Sobrescrever chaves com valor diferente",
+    "oldValue": "Armazenado agora: {{value}}",
+    "apply": "Gravar chaves ({{number}})",
+    "running": "Gravando chaves, mantenha aberto",
+    "close": "Fechar",
+    "stored": "Chaves gravadas: {{number}}.",
+    "stopped": "Interrompido, {{number}} não enviadas: {{message}}",
+    "file": {
+      "utf8": "O arquivo não é texto UTF-8.",
+      "json": "O arquivo não é um JSON válido.",
+      "shape": "Use um objeto de chave para valor, ou uma lista de key, value e ttl_seconds.",
+      "notText": "O valor de {{key}} não é texto.",
+      "duplicate": "A chave {{key}} aparece duas vezes no arquivo."
+    },
+    "count": {
+      "new": "Novas: {{number}}",
+      "changed": "alteradas: {{number}}",
+      "unchanged": "sem alteração: {{number}}",
+      "tooLarge": "grandes demais: {{number}}",
+      "refused": "recusadas: {{number}}"
+    },
+    "action": {
+      "new": "Nova",
+      "changed": "Alterada",
+      "unchanged": "Sem alteração",
+      "tooLarge": "Grande demais",
+      "refused": "Recusada"
+    },
+    "blocked": {
+      "keys": "Nada pode ser importado: o armazenamento passaria do limite de {{limit}} chaves.",
+      "bytes": "Nada pode ser importado: o armazenamento passaria do limite de {{limit}} bytes."
+    },
+    "status": {
+      "stored": "gravada",
+      "skipped": "ignorada, mudou depois do plano",
+      "failed": "falhou",
+      "unconfirmed": "não confirmada, não reenviada"
+    }
+  },
+  "copy": {
+    "open": "Copiar limites para outras funções",
+    "title": "Copiar os limites de {{name}}",
+    "help": "Novas tentativas não têm ajuste por função, por isso não são copiadas. Um limite de memória pode valer só na próxima reinicialização.",
+    "settings": "Ajustes a copiar",
+    "targets": "Funções a alterar",
+    "none": "Não há outras funções.",
+    "same": "já é igual",
+    "plan": "Ver plano",
+    "apply": "Alterar funções ({{number}})",
+    "running": "Alterando funções, mantenha aberto",
+    "change": "{{field}}: de {{from}} para {{to}}",
+    "noLimit": "sem limite",
+    "serverDefault": "padrão do servidor",
+    "mib": "{{number}} MiB",
+    "field": {
+      "timeout": "Tempo limite da requisição",
+      "concurrency": "Concorrência máxima",
+      "memory": "Limite de memória"
+    },
+    "status": {
+      "updated": "atualizada",
+      "skipped": "ignorada, mudou depois do plano",
+      "failed": "falhou",
+      "unconfirmed": "não confirmada, verifique",
+      "notSent": "Não enviada"
+    },
+    "blocked": {
+      "swap": "o limite de swap não comporta esse limite de memória, sem alteração",
+      "protected": "o app está protegido, sem alteração",
+      "environment": "o app está em um ambiente protegido, sem alteração"
+    },
+    "saved": "Gravado mesmo assim: {{fields}}"
   }
 }

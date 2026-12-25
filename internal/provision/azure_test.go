@@ -342,6 +342,19 @@ func TestAzure_GetServer_StatusMapping(t *testing.T) {
 	}
 }
 
+func TestAzure_GetServer_MissingAddressIsNotAMissingServer(t *testing.T) {
+	a := newTestAzure(t, func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "/publicIPAddresses/") {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"properties": map[string]any{"provisioningState": "Succeeded"}})
+	})
+	if status, ip, err := a.GetServer(context.Background(), "build-1"); err != nil || status != ServerStatusRunning || ip != "" {
+		t.Fatalf("GetServer = %q %q %v, want a running server without an address", status, ip, err)
+	}
+}
+
 func TestAzure_DeleteServer_ErrorResponse(t *testing.T) {
 	a := newTestAzure(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodDelete {

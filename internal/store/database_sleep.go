@@ -96,6 +96,7 @@ func (db *DB) SleepDatabase(ctx context.Context, name string, auto bool, since t
 
 // WakeDatabase starts a sleeping database and clears its mark in one transaction. It reports
 // false, changing nothing, when the database is not asleep, so a plain stop is never undone.
+// ErrDatabaseUpgradeActive means an upgrade owns the data volume.
 func (db *DB) WakeDatabase(ctx context.Context, name string) (bool, error) {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
@@ -105,7 +106,7 @@ func (db *DB) WakeDatabase(ctx context.Context, name string) (bool, error) {
 	res, err := tx.ExecContext(ctx, `
 		UPDATE desired_databases SET suspended = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 		WHERE name = ? AND suspended = 1 AND EXISTS (SELECT 1 FROM database_sleep s WHERE s.name = desired_databases.name AND s.sleeping = 1)
-	`, name)
+		  AND NOT `+databaseUpgradeOpen, name, name, name)
 	if err != nil {
 		return false, fmt.Errorf("store: wake database %q: %w", name, err)
 	}
@@ -114,6 +115,13 @@ func (db *DB) WakeDatabase(ctx context.Context, name string) (bool, error) {
 		return false, fmt.Errorf("store: wake database %q: rows affected: %w", name, err)
 	}
 	if n == 0 {
+		var upgrading bool
+		if err := tx.QueryRowContext(ctx, `SELECT `+databaseUpgradeOpen, name, name).Scan(&upgrading); err != nil {
+			return false, fmt.Errorf("store: wake database %q: check upgrades: %w", name, err)
+		}
+		if upgrading {
+			return false, ErrDatabaseUpgradeActive
+		}
 		return false, nil
 	}
 	if _, err := tx.ExecContext(ctx, `UPDATE database_sleep SET sleeping = 0, since = '', auto = 0 WHERE name = ?`, name); err != nil {

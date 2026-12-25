@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { UserTable } from '../UserTable'
 import accessEn from '../../locales/en/access.json'
 import settingsEn from '../../locales/en/settings.json'
@@ -47,27 +47,28 @@ const users: UserResource[] = [
   },
 ]
 
-function renderTable() {
+function renderTable(rows = users) {
   const qc = new QueryClient()
   qc.setQueryData(roleKeys.list(), [])
   return render(
     <QueryClientProvider client={qc}>
       <I18nextProvider i18n={testI18n}>
         <Suspense fallback={null}>
-          <UserTable users={users} />
+          <UserTable users={rows} />
         </Suspense>
       </I18nextProvider>
     </QueryClientProvider>,
   )
 }
 
-async function openRowActions() {
+async function openRowActions(rows = users) {
   const user = userEvent.setup()
-  renderTable()
+  renderTable(rows)
   await user.click(
     screen.getByRole('button', { name: 'Actions for g@example.com' }),
   )
   await screen.findByRole('menu')
+  return user
 }
 
 describe('UserTable role assignment', () => {
@@ -97,6 +98,56 @@ describe('UserTable role assignment', () => {
     await openRowActions()
     expect(
       screen.queryByRole('menuitem', { name: 'Change role' }),
+    ).not.toBeInTheDocument()
+  })
+})
+
+describe('UserTable enable account', () => {
+  beforeEach(() => {
+    state.root = true
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+  const disabled = users.map((u) => ({ ...u, disabled: true }))
+
+  it('enables a disabled account after a confirmation', async () => {
+    const sent: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) => {
+        if (init?.method === 'POST') sent.push(url)
+        return Promise.resolve(
+          new Response(JSON.stringify(users[0]), {
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }),
+    )
+    const user = await openRowActions(disabled)
+    await user.click(screen.getByRole('menuitem', { name: 'Enable account' }))
+    expect(
+      await screen.findByText(/Tokens, sessions, invites, teams/),
+    ).toBeInTheDocument()
+    expect(sent).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'Enable account' }))
+    await vi.waitFor(() => {
+      expect(sent).toEqual(['/api/v1/users/user_1/enable'])
+    })
+  })
+
+  it('does not offer it for an active account', async () => {
+    await openRowActions()
+    expect(
+      screen.queryByRole('menuitem', { name: 'Enable account' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('hides it from a non-root user', async () => {
+    state.root = false
+    await openRowActions(disabled)
+    expect(
+      screen.queryByRole('menuitem', { name: 'Enable account' }),
     ).not.toBeInTheDocument()
   })
 })

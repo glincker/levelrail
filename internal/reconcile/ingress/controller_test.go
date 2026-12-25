@@ -2,9 +2,11 @@ package ingress
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"log/slog"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -972,5 +974,110 @@ func TestController_Reconcile_WildcardDNSIssuanceGate(t *testing.T) {
 		if onDemand == allow {
 			t.Errorf("allow=%v: on demand = %v, want %v", allow, onDemand, !allow)
 		}
+	}
+}
+
+// A new server address adds the new automatic name and keeps the old URL routed without ordering
+// a certificate for it; a failed lookup keeps the last names, and a host someone chose always wins.
+func TestController_Reconcile_LivePublicHost(t *testing.T) {
+	web := store.DesiredService{Name: "web", Image: "img:v1", Port: 80}
+	api := store.DesiredService{Name: "api", Image: "img:v1", Port: 80}
+	owner := store.DesiredService{Name: "owner", Image: "img:v1", Port: 80, Domains: []string{"api.203-0-113-5.sslip.io"}}
+	rt := newFakeRuntime()
+	for i, svc := range []store.DesiredService{web, api, owner} {
+		rt.seedRunning(application.ContainerName(svc.Name, svc.Image, ""), 34567+i)
+	}
+	applier := &fakeApplier{}
+	live, previous := "203.0.113.5", []string(nil)
+	c := New(&fakeStore{services: []store.DesiredService{web, api, owner}, staticSites: []store.StaticSite{{Name: "docs", RootDir: "/data/static/docs/1"}}}, rt, applier,
+		WithLogger(slog.New(slog.DiscardHandler)), WithPublicHost("203.0.113.5"),
+		WithLivePublicHost(func(context.Context) (string, []string) { return live, previous }))
+	pass := func() (backends map[string]string, onDemand map[string]bool) {
+		t.Helper()
+		if _, err := c.Reconcile(context.Background()); err != nil {
+			t.Fatalf("Reconcile() error = %v", err)
+		}
+		backends, onDemand = map[string]string{}, map[string]bool{}
+		for _, r := range applier.routes(t) {
+			raw, err := json.Marshal(r.Handle)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, h := range r.Match[0].Host {
+				if _, dup := backends[h]; dup {
+					t.Errorf("%s is routed twice", h)
+				}
+				backends[h] = string(raw)
+			}
+		}
+		for _, p := range applier.lastCfg.Apps.TLS.Automation.Policies {
+			for _, h := range p.Subjects {
+				onDemand[h] = p.OnDemand
+			}
+		}
+		return backends, onDemand
+	}
+	pass()
+	live, previous = "198.51.100.7", []string{"203.0.113.5"}
+	check := func(when string) {
+		t.Helper()
+		got, onDemand := pass()
+		for host, lazy := range map[string]bool{
+			"web.198-51-100-7.sslip.io": false, "web.203-0-113-5.sslip.io": true,
+			"docs.198-51-100-7.sslip.io": false, "docs.203-0-113-5.sslip.io": true,
+			"api.198-51-100-7.sslip.io": false, "api.203-0-113-5.sslip.io": false,
+		} {
+			if got[host] == "" || onDemand[host] != lazy {
+				t.Errorf("%s: %s routed = %v on demand = %v, want on demand %v", when, host, got[host] != "", onDemand[host], lazy)
+			}
+		}
+		if len(got) != 6 {
+			t.Errorf("%s: %d hosts routed, want 6: %v", when, len(got), got)
+		}
+		if !strings.Contains(got["api.203-0-113-5.sslip.io"], "34569") {
+			t.Errorf("%s: the chosen domain must reach its owner, got %s", when, got["api.203-0-113-5.sslip.io"])
+		}
+	}
+	check("changed")
+	live, previous = "", nil
+	check("lookup failed")
+}
+
+// An earlier name of a preview that needs a password is routed only with its own gate row.
+func TestAutoHostnames_PreviousNameNeedsItsGate(t *testing.T) {
+	a := autoHostnames{
+		live:     ingress.NewFallbackResolver("198.51.100.7", ingress.ProviderChoice{}, nil),
+		previous: []ingress.FallbackResolver{ingress.NewFallbackResolver("203.0.113.5", ingress.ProviderChoice{}, nil)},
+	}
+	const now, old = "pr.198-51-100-7.sslip.io", "pr.203-0-113-5.sslip.io"
+	if live, prev := a.routable("pr", nil, true, map[string]store.DomainBasicAuth{now: {}}); live != now || len(prev) != 0 {
+		t.Errorf("ungated old name: got %q %v, want only %s", live, prev, now)
+	}
+	if live, prev := a.routable("pr", nil, true, map[string]store.DomainBasicAuth{old: {}}); live != "" || !slices.Equal(prev, []string{old}) {
+		t.Errorf("ungated live name: got %q %v, want only %s", live, prev, old)
+	}
+}
+
+// Without any address change, a live automatic name still never takes a host someone chose.
+func TestAutoHostnames_LiveNameNeverTakesAChosenHost(t *testing.T) {
+	const taken, free = "web.203-0-113-5.sslip.io", "api.203-0-113-5.sslip.io"
+	services := []store.DesiredService{
+		{Name: "web", Image: "img:v1", Port: 80},
+		{Name: "api", Image: "img:v1", Port: 80},
+		{Name: "zed", Image: "img:v1", Port: 80, Domains: []string{taken}},
+	}
+	c := New(&fakeStore{services: services}, newFakeRuntime(), &fakeApplier{}, WithPublicHost("203.0.113.5"))
+	a := c.loadAutoHostnames(t.Context(), services, nil, nil)
+	if live, _ := a.hosts("web", nil); live != "" {
+		t.Errorf("web took %s, which zed chose", live)
+	}
+	if got := a.capped("web", nil); len(got) != 0 {
+		t.Errorf("a cap on web must not reach %v", got)
+	}
+	if got := a.capped("api", nil); !slices.Equal(got, []string{free}) {
+		t.Errorf("capped hosts of api = %v, want %s", got, free)
+	}
+	if got := a.capped("api", map[string]string{free: dashboardRouteOwner}); len(got) != 0 {
+		t.Errorf("a cap must not reach the dashboard host, got %v", got)
 	}
 }

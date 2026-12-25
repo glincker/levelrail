@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { SlidersHorizontalGlassIcon } from '@thesvg/ui-react'
 import {
   Card,
@@ -117,6 +118,7 @@ function PreviewPolicyForm({
   isImageApp: boolean
 }) {
   const setPolicy = useSetPreviewPolicy(appName)
+  const t = useUntypedNamespaceT('previews')
   const [ttl, setTtl] = useState(String(policy.ttl_hours))
   const ttlValue = Number(ttl)
   const ttlValid = Number.isInteger(ttlValue) && ttlValue >= 0
@@ -222,6 +224,32 @@ function PreviewPolicyForm({
             </AlertDescription>
           </Alert>
         ) : null}
+      </div>
+
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-foreground">
+            {t('catchMail.label')}
+          </p>
+          <p
+            id="preview-catch-mail-hint"
+            className="text-sm text-muted-foreground"
+          >
+            {t('catchMail.hint')}
+          </p>
+        </div>
+        <Switch
+          checked={policy.catch_mail ?? false}
+          disabled={setPolicy.isPending}
+          onCheckedChange={(next) => {
+            save(
+              { catch_mail: next },
+              t(next ? 'catchMail.on' : 'catchMail.off'),
+            )
+          }}
+          aria-label={t('catchMail.label')}
+          aria-describedby="preview-catch-mail-hint"
+        />
       </div>
 
       <div className="space-y-1.5">

@@ -1,0 +1,64 @@
+{
+  "title": "Job health",
+  "summary_zero": "No job needs a change.",
+  "summary_one": "{{count}} job has limits or timing to look at.",
+  "summary_other": "{{count}} jobs have limits or timing to look at.",
+  "review": "Review",
+  "allApps": "All apps",
+  "dialogTitleApp": "Job health of {{app}}",
+  "dialogTitleAll": "Job health of all apps",
+  "dialogSubtitle": "Suggestions come from recorded runs only. A change needs at least {{count}} of them and applies from the next run.",
+  "loading": "Reading run history...",
+  "allFit": "The recorded runs show nothing to change.",
+  "basis": "Based on {{count}} recorded runs since {{since}}, 95% finished within {{p95}}.",
+  "declared": "This job is declared in app.yaml. Change it there.",
+  "apply": "Apply",
+  "applyAndRun": "Apply and run now",
+  "undo": "Undo",
+  "runStarted": "A run was started.",
+  "mib": "{{value}} MiB",
+  "defaultTimeout": "default ({{value}})",
+  "off": "off",
+  "policy": {
+    "allow": "Allow overlap",
+    "forbid": "Skip while running",
+    "replace": "Replace the running one",
+    "queue": "Queue",
+    "queue-one": "Queue one"
+  },
+  "field": {
+    "timeout_seconds": "Timeout",
+    "concurrency_policy": "Overlapping runs",
+    "memory_limit_mb": "Memory limit",
+    "warn_after_seconds": "Warn when longer than"
+  },
+  "finding": {
+    "out_of_memory": "The runtime killed this job for using too much memory ({{kills}} recent times).",
+    "never_finishes": "It hit its timeout ({{timeouts}} times) and never came close to finishing, so more time is unlikely to help.",
+    "timeout_too_short": "It can finish, but its timeout stopped it ({{timeouts}} times). The longest successful run took {{longest}}.",
+    "longer_than_interval": "A run usually takes {{median}}, longer than the time until the next one is due.",
+    "overlaps_itself": "Runs started while the previous one was still running ({{overlaps}} times).",
+    "slower_than_before": "Newer runs take {{percent}}% longer than older ones.",
+    "no_warning_set": "No warning is set for a run that takes unusually long."
+  },
+  "note": {
+    "too_few_runs": "Too few recorded runs to suggest a value.",
+    "check_output": "Look at the output of the last run.",
+    "at_timeout_ceiling": "The timeout is already at the server maximum.",
+    "app_limit": "The job shares the app's memory limit. Change the limit on the app.",
+    "server_memory_unknown": "The server's memory size is not known, so no limit is suggested.",
+    "at_server_limit": "The limit is already as high as one job may take on this server.",
+    "choose_interval": "Choosing a longer interval is up to you."
+  },
+  "status": {
+    "applied": "Changed.",
+    "would_apply": "Would change.",
+    "changed": "Skipped, the job changed since it was checked.",
+    "refused": "Refused.",
+    "not_found": "Job not found.",
+    "invalid": "Not a valid change.",
+    "failed": "The change failed."
+  },
+  "rowFailed": "The run history of this job could not be read.",
+  "truncated": "Not all jobs are listed. Open an app to see its jobs."
+}

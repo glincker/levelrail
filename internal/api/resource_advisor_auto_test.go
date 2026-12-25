@@ -85,6 +85,19 @@ func TestResourceAdvisorAutoApply(t *testing.T) {
 		t.Fatal("opted out app was changed")
 	}
 	put(`{"opt_out":false}`)
+	if err := db.UpdateServiceReplicaNodes(ctx, "web", []string{"n1", "n2"}); err != nil {
+		t.Fatal(err)
+	}
+	if tick(now); memory() != 1000*testMiB {
+		t.Fatal("app with replicas on two servers was changed from one server's history")
+	}
+	seed()
+	if rec := advisorPost(t, rt, cookie, "memory_over_provisioned:app:web", "apply", `{"confirm":true}`); rec.Code != http.StatusConflict || memory() != 1000*testMiB {
+		t.Fatalf("manual apply on a spread app = %d %s, memory %d", rec.Code, rec.Body.String(), memory())
+	}
+	if err := db.UpdateServiceReplicaNodes(ctx, "web", nil); err != nil {
+		t.Fatal(err)
+	}
 
 	a := tick(now)
 	if a.Status != store.AdvisorAutoVerifying || memory() != 750*testMiB {

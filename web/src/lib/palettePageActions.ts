@@ -2,7 +2,7 @@
 // `cli` is the real CLI verb shown as secondary text; `chordTo` resolves a go chord when one exists.
 
 export type PageActionKind =
-  'restart' | 'redeploy' | 'navigate' | 'cordon' | 'uncordon'
+  'restart' | 'redeploy' | 'stop' | 'start' | 'navigate' | 'cordon' | 'uncordon'
 
 export interface PageActionSpec {
   id: string
@@ -25,6 +25,10 @@ export interface PageActionContext {
   resource: string
   /** Node schedulable flag, when known; picks cordon or uncordon. */
   schedulable?: boolean
+  /** App suspended flag; unknown offers neither stop nor start. */
+  suspended?: boolean
+  /** Static sites have no container to stop or start. */
+  isStatic?: boolean
   /** Owning app of the domain on the page, needed to verify it. */
   domainApp?: string
 }
@@ -58,6 +62,20 @@ export function pageResource(
   return null
 }
 
+function powerActions(ctx: PageActionContext): PageActionSpec[] {
+  if (ctx.isStatic || ctx.suspended === undefined) return []
+  const verb = ctx.suspended ? 'start' : 'stop'
+  return [
+    {
+      id: verb,
+      kind: verb,
+      labelKey: verb,
+      cli: `lrail apps ${verb} {name}`,
+      confirm: verb === 'stop',
+    },
+  ]
+}
+
 export function pageActionSpecs(
   kind: PageResource,
   ctx: PageActionContext,
@@ -65,6 +83,7 @@ export function pageActionSpecs(
   switch (kind) {
     case 'app':
       return [
+        ...powerActions(ctx),
         {
           id: 'restart',
           kind: 'restart',

@@ -1,0 +1,38 @@
+{
+  "find": "Procurar registros sobrando",
+  "checking": "Lendo a zona e seus domínios.",
+  "failed": "Não foi possível verificar: {{error}}",
+  "title": "Registros sobrando",
+  "summary_one": "{{count}} de {{total}} registros de endereço aponta para cá ou para nada e não serve nada.",
+  "summary_many": "{{count}} de {{total}} registros de endereço apontam para cá ou para nada e não servem nada.",
+  "summary_other": "{{count}} de {{total}} registros de endereço apontam para cá ou para nada e não servem nada.",
+  "addressUnknown": "Nenhum endereço público deste servidor é conhecido, então nenhum registro é informado como apontando para cá.",
+  "select": "Selecionar {{name}} {{type}}",
+  "inUse": "Em uso: {{count}}.",
+  "elsewhere": "Apontando para outro lugar: {{count}}.",
+  "delete": "Excluir selecionados ({{count}})",
+  "reason": {
+    "nothing_serves": "Aponta para este servidor, mas o Levelrail não serve este nome. Outro programa aqui ainda pode usá-lo.",
+    "target_missing": "O destino não está nesta zona. Não é oferecido, pois os provedores podem servir esses nomes fora dos registros."
+  },
+  "dialog": {
+    "title_one": "Excluir {{count}} registro",
+    "title_many": "Excluir {{count}} registros",
+    "title_other": "Excluir {{count}} registros",
+    "lead": "Estes registros e valores são removidos no seu provedor DNS. Os que tiverem mudado ou estiverem em uso são ignorados.",
+    "backup": "Primeiro uma cópia da zona (JSON) é salva. Se isso falhar, nada é excluído.",
+    "close": "Fechar",
+    "cancel": "Cancelar",
+    "confirm": "Excluir registros"
+  },
+  "result": {
+    "deleted": "Excluído",
+    "changed": "Ignorado, o valor mudou",
+    "not_leftover": "Ignorado, não sobra mais",
+    "not_found": "Já não existe",
+    "failed": "Falhou",
+    "not_attempted": "Não tentado"
+  },
+  "notChecked": "Não verificado: nem todas as contas DNS podem ser lidas, então nada é oferecido.",
+  "zoneIsBase": "Nomes automáticos são criados sob toda esta zona, então todo nome conta como em uso."
+}

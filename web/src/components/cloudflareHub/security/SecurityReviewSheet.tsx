@@ -10,6 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { useHubStepUp } from '../../../hooks/useHubStepUp'
 import {
@@ -37,6 +38,8 @@ export function SecurityReviewSheet({
   const { t } = useTranslation('cloudflareHub')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [force, setForce] = useState(false)
+  const missing = plan.missing ?? []
   const apply = useApplySecurity(zoneId)
   const stepUp = useHubStepUp('cloudflare', (e) =>
     setError(securityErrorMessage(e, t)),
@@ -48,7 +51,7 @@ export function SecurityReviewSheet({
       // Step-up opens before the real call whenever the dry run asks for it.
       await stepUp.settle(
         async () => {
-          await apply.mutateAsync(patch)
+          await apply.mutateAsync(force ? { ...patch, force } : patch)
           toast.add({ type: 'success', title: t('security.applied') })
           onApplied()
         },
@@ -110,6 +113,20 @@ export function SecurityReviewSheet({
               </li>
             ))}
           </ul>
+          {missing.length > 0 ? (
+            <div className="grid gap-1.5">
+              <p className="text-sm font-medium">{t('certs.ssl.missing')}</p>
+              <ul className="grid gap-0.5 font-mono text-xs">
+                {missing.map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+              <label className="flex items-center gap-2 text-sm">
+                <Switch checked={force} onCheckedChange={setForce} />
+                {t('certs.ssl.force')}
+              </label>
+            </div>
+          ) : null}
           {error ? (
             <p role="alert" className="text-sm text-destructive">
               {error}
@@ -123,7 +140,7 @@ export function SecurityReviewSheet({
           <Button
             type="button"
             variant={plan.critical ? 'destructive' : 'default'}
-            disabled={busy}
+            disabled={busy || (missing.length > 0 && !force)}
             onClick={() => void run()}
           >
             {t('security.apply')}

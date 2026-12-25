@@ -57,7 +57,7 @@ func envUsage(prog string) string {
   %[1]s env restore <app> <revision> --confirm <app> [flags]            restore an earlier env revision as a new one
   %[1]s env pull <app> [--file .env] [--masked] [flags]                 write an app's env vars to a local .env file
   %[1]s env push <app> [--file .env] [--dry-run] [--keep-existing] [flags]   merge a local .env file into an app's env vars
-  %[1]s env run <app> [--include-secrets] [--keep-env] -- <command> [args...]   run a local command with the app's plain variables, nothing written to disk
+  %[1]s env run <app> [--include-secrets] [--with-databases] [--branch NAME] [--keep-env] -- <command> [args...]   run a local command with the app's plain variables, nothing written to disk
   %[1]s env check <app> [--file F] [--schema F] [--compose F] [--format text|json|github]   fail when the app lacks keys the repo needs
   %[1]s env lint <file>... [--format text|json|github]   check dotenv files offline for bad keys, duplicates and credential-looking values
 

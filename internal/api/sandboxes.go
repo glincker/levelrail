@@ -463,7 +463,7 @@ func (rt *Router) applySandboxOverrides(ctx context.Context, source store.Desire
 			c.ServiceName, c.Branch = newName, req.Ref
 			// A copy never inherits the root approval for host bind mounts.
 			c.BindMountsApproved = false
-			if err := rt.gitSources.SaveGitSource(ctx, c); err != nil {
+			if err := rt.gitSources.SaveGitSourceWithAppAuth(ctx, c, gs.AppAuth); err != nil {
 				return false, fmt.Errorf("point git source at ref: %w", err)
 			}
 			if err := rt.copySandboxGitCredentials(ctx, source.Name, newName); err != nil {
@@ -564,6 +564,7 @@ func (rt *Router) buildSandboxApp(ctx context.Context, name, ref string) error {
 			return fmt.Errorf("resolve ref: %w", err)
 		}
 	}
+	ctx = withRefBranch(ctx, ref)
 	status, msg := rt.deployFromGitSourceAs(ctx, name, *gs, sha, sha, rt.nextOrder(ctx, name, sha, "", time.Time{}), store.DeployAttemptSourceManual)
 	if status >= http.StatusBadRequest {
 		return fmt.Errorf("deploy status %d: %s", status, strings.TrimSpace(msg))
@@ -588,6 +589,9 @@ func (rt *Router) sandboxBlock(ctx context.Context, svc store.DesiredService, en
 		p, err := st.GetAppProtection(ctx, svc.Name)
 		if err != nil {
 			return "could not check app protection: " + err.Error()
+		}
+		if p != nil && p.Held {
+			return p.Reason
 		}
 		if p != nil {
 			return "app is protected: " + p.Reason

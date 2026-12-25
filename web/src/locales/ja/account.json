@@ -18,7 +18,7 @@
     "themeLight": "ライト",
     "themeDark": "ダーク",
     "themeOled": "OLED",
-    "landing": "サインイン後に開くページ",
+    "landing": "開始ページ",
     "landingDefault": "ダッシュボードの概要",
     "landingApps": "アプリ",
     "landingDatabases": "データベース",
@@ -45,7 +45,8 @@
     "landingDeploymentsHint": "最近のデプロイと実行中のデプロイ",
     "landingAlertsHint": "未対応のアラート",
     "landingAccountHint": "このページ",
-    "reset": "既定値に戻す"
+    "reset": "既定値に戻す",
+    "moreAppearance": "その他の外観オプション"
   },
   "activity": {
     "title": "自分のアクティビティ",
@@ -96,6 +97,7 @@
       "account_provider_unlinked": "サインインプロバイダーの連携を解除しました",
       "account_email_change_requested": "メールアドレスの変更を要求しました",
       "account_email_changed": "メールアドレスを変更しました",
+      "account_session_extended": "セッションを継続",
       "account_deleted": "アカウントを削除しました",
       "step_up_verified": "本人確認を再実施しました",
       "step_up_failed": "本人確認に失敗しました",
@@ -132,7 +134,6 @@
     "rateLimited": "メールアドレスの変更リクエストが多すぎます。1時間後にもう一度お試しください。",
     "badAddress": "有効なメールアドレスを入力してください。",
     "notConfigured": "このサーバーはまだメールを送信できないため、アドレスの変更を確認できません。",
-    "configure": "メールを設定",
     "confirming": "新しいアドレスを確認中",
     "confirmed": "メールアドレスを{{email}}に変更しました。",
     "confirmFailed": "この確認リンクは、無効、期限切れ、または使用済みです。新しいリンクを要求してください。",

@@ -6,16 +6,22 @@ import {
   ShieldCheckGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { useCloudflareConnected } from '@/hooks/useCloudflareSource'
+import { useCloudflareZones } from '@/queries/cloudflareZones'
 
-/** The zone a routed hostname belongs to, for prefilling the next forms. */
-function zoneOf(hostname: string): string {
-  const labels = hostname.split('.')
-  return labels.length > 2 ? labels.slice(1).join('.') : hostname
+// Matched against the account's zones, since names like example.co.uk cannot be split by label.
+function zoneOf(hostname: string, zones: readonly { name: string }[]): string {
+  const matches = zones
+    .map((z) => z.name)
+    .filter((z) => hostname === z || hostname.endsWith(`.${z}`))
+  return matches.sort((a, b) => b.length - a.length)[0] ?? ''
 }
 
 export function NextSteps({ hostname }: Readonly<{ hostname?: string }>) {
   const { t } = useTranslation('cloudflareTunnel')
-  const zone = hostname ? zoneOf(hostname) : ''
+  const connected = useCloudflareConnected()
+  const zones = useCloudflareZones(connected).data?.zones ?? []
+  const zone = hostname ? zoneOf(hostname, zones) : ''
   const links = [
     {
       key: 'dashboard',
@@ -24,7 +30,7 @@ export function NextSteps({ hostname }: Readonly<{ hostname?: string }>) {
         ? `/domains?tunnelZone=${encodeURIComponent(zone)}`
         : '/domains',
     },
-    { key: 'app', Icon: LinkGlassIcon, href: '/domains' },
+    { key: 'app', Icon: LinkGlassIcon, href: '/apps' },
     { key: 'twoFactor', Icon: KeyGlassIcon, href: '/settings/account' },
     {
       key: 'access',

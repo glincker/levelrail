@@ -76,14 +76,11 @@
       "title": "邀请已创建",
       "copy": "复制链接",
       "done": "完成",
-      "showFull": "显示完整链接",
-      "hideFull": "隐藏完整链接",
       "email": "用邮件发送",
       "share": "分享",
       "shareSubject": "您的邀请",
       "shareText": "请使用此链接接受邀请：",
       "expires": "{{when}}过期",
-      "expiresExact": "过期时间 {{date}}",
       "localOnly": "{{host}} 是内网地址，只有该网络内的人可以打开此链接。",
       "plainHttp": "此链接使用未加密的 HTTP。",
       "setDomain": "设置控制台域名",
@@ -95,8 +92,27 @@
         "sent": "邀请邮件已发送至 {{email}}。",
         "failed": "发给 {{email}} 的邀请邮件发送失败，请自行分享链接。",
         "setup": "设置邮件",
-        "log": "打开邮件日志"
-      }
+        "log": "打开邮件日志",
+        "notSent": "此邀请未发送邮件。请分享链接，或立即通过邮件发送。",
+        "noRecord": "邮件日志中没有此邀请发给 {{email}} 的邮件。",
+        "noAccess": "此账户无法查看是否已向 {{email}} 发送邮件。"
+      },
+      "qr": "显示二维码",
+      "qrLabel": "{{email}} 的邀请链接二维码",
+      "qrHint": "扫码即可在手机上打开邀请。"
+    },
+    "createLink": "创建链接",
+    "creatingLink": "正在创建链接...",
+    "linkOnly": "尚未设置邮件，因此您将获得一个可分享的链接。",
+    "exists": "{{email}} 已有待接受的邀请。请在下方重新发送或撤销。",
+    "row": {
+      "details": "{{email}} 的邀请详情",
+      "copy": "复制 {{email}} 的链接",
+      "linkGone": "链接仅在创建邀请时显示。",
+      "sendNow": "通过邮件发送",
+      "sendAgain": "重新发送",
+      "replaces": "新链接会取代旧链接。",
+      "revokeConfirm": "立即撤销"
     }
   },
   "moveNode": {
@@ -108,6 +124,21 @@
     "cardsLabel": "目标节点",
     "automaticCard": "自动(推荐)",
     "automaticCaption": "调度器会选择最合适的就绪节点。"
+  },
+  "registryFix": {
+    "noLogin": "从 {{host}} 拉取 {{image}} 失败，且此应用没有绑定镜像仓库登录。",
+    "hasLogin": "此应用使用登录 {{login}}，但从 {{host}} 拉取 {{image}} 仍然失败。",
+    "plan": "添加或选择的登录将绑定到 {{app}}（当前：{{login}}），并重新部署 {{image}}。",
+    "none": "无",
+    "add": "添加登录",
+    "use": "使用 {{name}} 并重新部署",
+    "working": "正在绑定登录并重新部署...",
+    "done": "已绑定登录 {{name}} 并开始重新部署。",
+    "approval": "已绑定登录 {{name}}。重新部署正在等待审批。",
+    "changed": "显示这些值之后应用已发生变化，因此未绑定任何内容。请检查后重试。",
+    "wrongHost": "登录 {{name}} 已保存，但它属于另一个镜像仓库，因此未绑定。",
+    "attachFailed": "登录 {{name}} 已保存，但绑定失败：{{error}}",
+    "redeployFailed": "登录 {{name}} 已绑定，但重新部署失败：{{error}}"
   },
   "deployNext": {
     "title": "推荐的下一步",

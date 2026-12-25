@@ -55,22 +55,31 @@
     "pick": "Pick the system of the machine that will run the connector. It can differ from this computer.",
     "systems": "Operating system",
     "system": {
-      "linux": "Linux",
+      "apt": "Debian, Ubuntu",
+      "rpm": "RHEL, CentOS",
+      "arm": "ARM (Raspberry Pi)",
+      "docker": "Docker",
       "macos": "macOS",
       "windows": "Windows",
-      "docker": "Docker"
+      "nas": "NAS"
     },
     "install": {
-      "linux": "Install cloudflared (Debian and Ubuntu; other distributions: see Cloudflare's package repository).",
+      "apt": "Install cloudflared from the Cloudflare apt repository.",
+      "rpm": "Install cloudflared from the Cloudflare rpm repository.",
+      "arm": "For 64-bit ARM on a Debian based system. On 32-bit, replace arm64 with arm.",
+      "docker": "Docker must be installed. The image is pulled on first run.",
       "macos": "Install cloudflared with Homebrew.",
       "windows": "Download and run the installer.",
-      "docker": "Docker must be installed. The image is pulled on first run."
+      "nas": "Turn on SSH and install Container Manager or Docker."
     },
     "run": {
-      "linux": "Install it as a service with the token.",
+      "apt": "Install it as a service with the token.",
+      "rpm": "Install it as a service with the token.",
+      "arm": "Install it as a service with the token.",
+      "docker": "Start the connector container.",
       "macos": "Install it as a service with the token.",
       "windows": "In PowerShell run as administrator, install the service.",
-      "docker": "Start the connector container."
+      "nas": "Over SSH, start the connector container. In Container Manager, use image cloudflare/cloudflared and the same command after the image name."
     },
     "verify": "Check that it is running. The tunnel shows a connected connector within a minute.",
     "download": "Download the Windows installer",
@@ -88,7 +97,14 @@
     "turnOn": "Turn on",
     "open": "Open",
     "fix": "Fix routes",
-    "settings": "Token and settings"
+    "settings": "Token and settings",
+    "linked": "Connected",
+    "noRoutes": "Connected, add a route",
+    "addRoute": "Add a route",
+    "retry": "Retry",
+    "dockerDown": "Docker is not reachable on this server.",
+    "stalled": "No connection yet. Check the token and Docker.",
+    "detail": "Details"
   },
   "routes": {
     "title": "Routes",

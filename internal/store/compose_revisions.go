@@ -30,6 +30,8 @@ type ComposeRevision struct {
 	TemplateID string
 	CreatedBy  string
 	CreatedAt  time.Time
+	// RepoPath is the repository file the revision came from, empty for a pasted one.
+	RepoPath string
 }
 
 // AddComposeRevision stores rev as appID's next revision number and
@@ -45,10 +47,10 @@ func (db *DB) AddComposeRevision(ctx context.Context, rev ComposeRevision) (int,
 	}
 	var next int
 	err = db.QueryRowContext(ctx, `
-		INSERT INTO compose_revisions (app_id, revision, compose, profiles, source, template_id, created_by, created_at)
-		VALUES (?, (SELECT COALESCE(MAX(revision), 0) + 1 FROM compose_revisions WHERE app_id = ?), ?, ?, ?, ?, ?, ?)
+		INSERT INTO compose_revisions (app_id, revision, compose, profiles, source, template_id, created_by, created_at, repo_path)
+		VALUES (?, (SELECT COALESCE(MAX(revision), 0) + 1 FROM compose_revisions WHERE app_id = ?), ?, ?, ?, ?, ?, ?, ?)
 		RETURNING revision
-	`, rev.AppID, rev.AppID, rev.Compose, string(profiles), source, rev.TemplateID, rev.CreatedBy, time.Now().UTC().Format(time.RFC3339Nano)).Scan(&next)
+	`, rev.AppID, rev.AppID, rev.Compose, string(profiles), source, rev.TemplateID, rev.CreatedBy, time.Now().UTC().Format(time.RFC3339Nano), rev.RepoPath).Scan(&next)
 	if err != nil {
 		return 0, fmt.Errorf("store: add compose revision for %q: %w", rev.AppID, err)
 	}
@@ -61,7 +63,7 @@ func (db *DB) ListComposeRevisions(ctx context.Context, appID string, limit int)
 		limit = -1
 	}
 	rows, err := db.QueryContext(ctx, `
-		SELECT app_id, revision, compose, profiles, source, template_id, created_by, created_at
+		SELECT app_id, revision, compose, profiles, source, template_id, created_by, created_at, repo_path
 		FROM compose_revisions WHERE app_id = ? ORDER BY revision DESC LIMIT ?
 	`, appID, limit)
 	if err != nil {
@@ -84,11 +86,11 @@ func (db *DB) ListComposeRevisions(ctx context.Context, appID string, limit int)
 
 // GetComposeRevision returns one revision; revision 0 means the latest.
 func (db *DB) GetComposeRevision(ctx context.Context, appID string, revision int) (ComposeRevision, error) {
-	query := `SELECT app_id, revision, compose, profiles, source, template_id, created_by, created_at
+	query := `SELECT app_id, revision, compose, profiles, source, template_id, created_by, created_at, repo_path
 		FROM compose_revisions WHERE app_id = ? AND revision = ?`
 	args := []any{appID, revision}
 	if revision == 0 {
-		query = `SELECT app_id, revision, compose, profiles, source, template_id, created_by, created_at
+		query = `SELECT app_id, revision, compose, profiles, source, template_id, created_by, created_at, repo_path
 		FROM compose_revisions WHERE app_id = ? ORDER BY revision DESC LIMIT 1`
 		args = []any{appID}
 	}
@@ -140,7 +142,7 @@ func scanComposeRevision(scan func(dest ...any) error) (ComposeRevision, error) 
 		profiles  string
 		createdAt string
 	)
-	if err := scan(&rev.AppID, &rev.Revision, &rev.Compose, &profiles, &rev.Source, &rev.TemplateID, &rev.CreatedBy, &createdAt); err != nil {
+	if err := scan(&rev.AppID, &rev.Revision, &rev.Compose, &profiles, &rev.Source, &rev.TemplateID, &rev.CreatedBy, &createdAt, &rev.RepoPath); err != nil {
 		return ComposeRevision{}, err
 	}
 	if err := json.Unmarshal([]byte(profiles), &rev.Profiles); err != nil {

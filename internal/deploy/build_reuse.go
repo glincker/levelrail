@@ -61,6 +61,14 @@ func buildSettingsHash(parts ...string) string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
+// withPlatforms adds platforms to the hash parts only when set, so the hash of a normal build does not change.
+func withPlatforms(platforms []string, parts ...string) []string {
+	if len(platforms) == 0 {
+		return parts
+	}
+	return append(parts, strings.Join(platforms, ","))
+}
+
 func sortedPairs(m map[string]string) string {
 	keys := make([]string, 0, len(m))
 	for k := range m {

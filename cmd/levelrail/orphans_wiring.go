@@ -7,11 +7,34 @@ import (
 	"os"
 
 	"github.com/glincker/levelrail/internal/agent"
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/reconcile/tailscale"
 	"github.com/glincker/levelrail/internal/store"
 )
+
+// baseVariables come from almost every image and are never entered by a person.
+var baseVariables = map[string]bool{"PATH": true, "HOME": true, "HOSTNAME": true}
+
+// localVariableNames lists variable names by container ID. The Docker client never hands out values.
+func localVariableNames(local *docker.Client) func(context.Context) (map[string][]string, error) {
+	return func(ctx context.Context) (map[string][]string, error) {
+		hosts, err := local.InspectHostContainers(ctx, func(_, _ string) bool { return true })
+		if err != nil {
+			return nil, err
+		}
+		out := make(map[string][]string, len(hosts))
+		for _, h := range hosts {
+			for _, e := range h.Env {
+				if !baseVariables[e.Name] {
+					out[h.ID] = append(out[h.ID], e.Name)
+				}
+			}
+		}
+		return out, nil
+	}
+}
 
 // newOrphanReaper builds the reaper shared by the reconcile loop and the API.
 // Remote nodes are scanned for containers through their agents; volumes are
@@ -45,9 +68,20 @@ func newOrphanReaper(db *store.DB, local *docker.Client, registry *agent.Registr
 		Volumes:     local,
 		Certs:       db,
 		ServedHosts: db.ServedHosts,
-		KeepVolumes: func(ctx context.Context) ([]string, error) { return tailscale.DesiredVolumes(ctx, db, prefix) },
-		InstanceID:  instanceID,
-		Config:      orphans.ConfigFromEnv(os.LookupEnv),
-		Logger:      logger,
+		KeepVolumes: func(ctx context.Context) ([]string, error) {
+			keep, err := tailscale.DesiredVolumes(ctx, db, prefix)
+			if err != nil {
+				return nil, err
+			}
+			// A cut off restore may still need the copy made before it.
+			copies, err := backup.UnfinishedRestorePatterns(ctx, db)
+			return append(keep, copies...), err
+		},
+		Hold:       orphans.NewHoldStore(dataDirFromEnv()),
+		EnvNames:   localVariableNames(local),
+		EndedMoves: db.ListRestoreEndedMoves,
+		InstanceID: instanceID,
+		Config:     orphans.ConfigFromEnv(os.LookupEnv),
+		Logger:     logger,
 	})
 }

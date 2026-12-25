@@ -32,6 +32,9 @@
   "moreActions": "Weitere Projektaktionen",
   "deleteAction": "Löschen",
   "lifecycle": {
+    "releasedToast": "Gespeicherte Änderungen wurden ohne Genehmigung freigegeben: {{apps}}.",
+    "startSkippedTitle": "Einige Apps wurden nicht gestartet",
+    "startSkippedDescription": "Diese Apps bleiben gestoppt.",
     "stop": "Projekt stoppen",
     "start": "Projekt starten",
     "stopping": "Wird gestoppt...",

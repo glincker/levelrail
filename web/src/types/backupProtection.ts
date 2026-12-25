@@ -69,7 +69,7 @@ export interface BackupDrill {
   service_name?: string
   volume_name?: string
   trigger: 'manual' | 'scheduled'
-  status: 'running' | 'passed' | 'failed'
+  status: 'running' | 'passed' | 'failed' | 'canceled'
   stage: string
   object_ok: boolean
   checksum_ok: boolean
@@ -92,8 +92,29 @@ export interface VolumeBackupPolicy {
   pre_hook: string
   post_hook: string
   quiesce: '' | 'pause'
+  /** Paths backups leave out, relative to the volume root. */
+  excludes?: string[]
   /** Set when the caller lacks write:sensitive, so the hook commands are withheld. */
   hooks_hidden?: boolean
+  /** The template's advice for this volume, absent when it has none. */
+  recipe?: BackupRecipe
+}
+
+export interface BackupRecipe {
+  template_id: string
+  template_name: string
+  /** no_access: the caller may not change this volume's hooks. */
+  state: 'available' | 'applied' | 'no_access'
+  excludes: { path: string; kind: string }[] | null
+  sqlite_path?: string
+  pre_hook?: string
+  post_hook?: string
+  pause: boolean
+  after_restore: string[] | null
+  /** The volume has its own hooks, which a recipe never replaces. */
+  hooks_kept?: boolean
+  /** Proves which recipe was reviewed when it is applied from a plan. */
+  fingerprint?: string
 }
 
 export interface VolumeRestoreToRequest {

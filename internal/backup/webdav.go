@@ -240,7 +240,7 @@ func newWebDAV(dest Destination) (*webDAV, error) {
 	tr.ResponseHeaderTimeout = set.HeaderTimeout
 	// The dial check reads the setting per connection so a toggle applies without a new client.
 	dialer := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second, Control: davDialControl}
-	tr.DialContext = dialer.DialContext
+	tr.DialContext = netguard.LiveDial(dialer)
 	tr.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: pool}
 	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	return &webDAV{base: base, client: c, user: dest.AccessKeyID, pass: dest.SecretAccessKey,
@@ -261,8 +261,16 @@ type guardedBody struct {
 	idle   time.Duration
 }
 
+// newGuardedBody starts disarmed: only a read in progress may time out, never a slow consumer.
+func newGuardedBody(body io.ReadCloser, cancel context.CancelFunc, idle time.Duration) *guardedBody {
+	g := &guardedBody{ReadCloser: body, cancel: cancel, timer: time.AfterFunc(idle, cancel), idle: idle}
+	g.timer.Stop()
+	return g
+}
+
 func (g *guardedBody) Read(p []byte) (int, error) {
 	g.timer.Reset(g.idle)
+	defer g.timer.Stop()
 	return g.ReadCloser.Read(p)
 }
 
@@ -295,7 +303,7 @@ func (w *webDAV) do(ctx context.Context, method, target string, body io.Reader, 
 		cancel()
 		return nil, err
 	}
-	resp.Body = &guardedBody{ReadCloser: resp.Body, cancel: cancel, timer: time.AfterFunc(w.idle, cancel), idle: w.idle}
+	resp.Body = newGuardedBody(resp.Body, cancel, w.idle)
 	return resp, nil
 }
 

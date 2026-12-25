@@ -11,6 +11,9 @@ vi.mock('../queries/deployGate', () => ({
     data: undefined,
   }),
 }))
+vi.mock('./migrationRehearsal/MigrationRehearsalCard', () => ({
+  MigrationRehearsalCard: () => null,
+}))
 vi.mock('./RollbackTargetsList', () => ({
   RollbackTargetsList: () => <p>targets-list</p>,
 }))

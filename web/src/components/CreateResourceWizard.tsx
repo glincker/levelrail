@@ -1,6 +1,6 @@
 // tag: 70ff6af62ac8
 
-import { useState, useRef, cloneElement } from 'react'
+import { cloneElement, lazy, Suspense, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { SectionTitle } from '@/components/ui/typography'
 import { useTranslation } from 'react-i18next'
@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BrandIcon, BRAND_ICON_NAMES } from './BrandIcon'
 import { DatabasePicker } from './DatabasePicker'
@@ -29,12 +30,17 @@ import { CreateGoalAppFields } from './CreateGoalAppFields'
 import { GoalPicker } from './GoalPicker'
 import { goalById, type GoalDef, type GoalId } from '../lib/createGoals'
 import { CreateAppFromGitFields } from './CreateAppFromGitFields'
-import { CreateComposeFields } from './CreateComposeFields'
 import { CreateDatabaseFields } from './CreateDatabaseFields'
 import { ImportFrontDoor } from './ImportFrontDoor'
 import { ImportPlanPreview } from './ImportPlanPreview'
 import type { ImportPlan, ImportPlanRequest } from '../queries/imports'
 import { useDatabaseEnginesOptional } from '../queries/databaseEngines'
+
+const CreateComposeFields = lazy(() =>
+  import('./CreateComposeFields').then((m) => ({
+    default: m.CreateComposeFields,
+  })),
+)
 
 // Step 1's fixed application starting points. Database cards are
 // appended dynamically below, from GET /api/v1/database-engines
@@ -588,11 +594,13 @@ export function CreateResourceWizard({
               />
             ) : null}
             {selected === 'docker-compose' ? (
-              <CreateComposeFields
-                key={selected}
-                open={open}
-                onCreated={handleCreated}
-              />
+              <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+                <CreateComposeFields
+                  key={selected}
+                  open={open}
+                  onCreated={handleCreated}
+                />
+              </Suspense>
             ) : null}
             {selected === 'browse-templates' ? (
               <BrowseTemplatesFields

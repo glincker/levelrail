@@ -26,12 +26,15 @@ type projectSkippedApp struct {
 }
 
 // restartGuard reports why a restart or stop must leave svc alone, "" when it may run.
-// ?force=true overrides the disruption budget only, never app protection.
+// ?force=true overrides the disruption budget only, never app protection or a protected environment.
 func (rt *Router) restartGuard(r *http.Request, svc store.DesiredService, action string) (string, error) {
 	if prot, ok := rt.apps.(appProtectionStore); ok {
 		p, err := prot.GetAppProtection(r.Context(), svc.Name)
 		if err != nil {
 			return "", err
+		}
+		if p != nil && p.Held {
+			return p.Reason, nil
 		}
 		if p != nil {
 			return "app is protected: " + p.Reason, nil
@@ -39,6 +42,11 @@ func (rt *Router) restartGuard(r *http.Request, svc store.DesiredService, action
 	}
 	if svc.Suspended {
 		return "", nil
+	}
+	if action == disruptionRestart {
+		if reason, err := rt.protectedRestartReason(r.Context(), svc); err != nil || reason != "" {
+			return reason, err
+		}
 	}
 	if err := rt.checkDisruption(r, svc, action); err != nil {
 		return err.Error() + " (use force to override)", nil
@@ -109,7 +117,7 @@ func (rt *Router) handleRestartProject(w http.ResponseWriter, r *http.Request) {
 			resp.Skipped = append(resp.Skipped, projectSkippedApp{Name: svc.Name, Reason: reason})
 			continue
 		}
-		if err := rt.apps.RestartService(ctx, svc.Name); err != nil {
+		if err := rt.restartRequested(ctx, svc.Name, svc.Suspended); err != nil {
 			rt.logger.Error("api: restart project: restart app failed", slog.String("error", err.Error()), slog.String("project_id", id), slog.String("name", svc.Name))
 			resp.Failed = append(resp.Failed, svc.Name)
 			continue

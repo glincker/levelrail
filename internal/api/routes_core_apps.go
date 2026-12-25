@@ -26,6 +26,7 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/keep", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleKeepTrialApp))
 	mux.HandleFunc("PUT /api/v1/apps/{name}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleUpdateApp))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleDeleteApp))
+	mux.HandleFunc("GET /api/v1/apps/{name}/removal-plan", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppRemovalPlan))
 	mux.HandleFunc("GET /api/v1/recently-deleted", rt.requireAbility(AbilityRead, rt.handleListRecentlyDeleted))
 	mux.HandleFunc("POST /api/v1/recently-deleted/{kind}/{name}/restore", rt.requireAbility(AbilityWrite, rt.handleRestoreRecentlyDeleted))
 	mux.HandleFunc("DELETE /api/v1/recently-deleted/{kind}/{name}", rt.requireAbility(AbilityRoot, rt.handlePurgeRecentlyDeleted))
@@ -162,6 +163,14 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/apps/{name}/auto-update", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetImageAutoUpdate))
 	mux.HandleFunc("POST /api/v1/apps/{name}/auto-update/check", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCheckImageAutoUpdate))
 	mux.HandleFunc("POST /api/v1/apps/{name}/auto-update/webhook", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleRotateImageUpdateWebhook))
+	// The version of an app that is on trial at a private address, if any.
+	mux.HandleFunc("GET /api/v1/apps/{name}/candidate", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetDeployCandidate))
+	// Starts a new version beside the live app, behind the sign-in, without sending it any visitors.
+	mux.HandleFunc("POST /api/v1/apps/{name}/candidate", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleStartDeployCandidate))
+	// Stops the version on trial and removes its address.
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/candidate", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDiscardDeployCandidate))
+	// Makes the version on trial live through the normal deploy path, with every deploy gate.
+	mux.HandleFunc("POST /api/v1/apps/{name}/candidate/promote", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handlePromoteDeployCandidate))
 	mux.HandleFunc("GET /api/v1/apps/{name}/canary", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetCanary))
 	mux.HandleFunc("POST /api/v1/apps/{name}/canary", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleStartCanary))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/canary", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetCanaryWeight))
@@ -242,6 +251,14 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// WebSocket rather than SSE, which that file's own doc comment
 	// argues for at length.
 	mux.HandleFunc("GET /api/v1/apps/{name}/terminal", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleAppTerminal))
+	// Opens a shell in a copy of a version that will not start, through the terminal route above.
+	mux.HandleFunc("POST /api/v1/apps/{name}/debug-copies", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleCreateDebugCopy))
+	mux.HandleFunc("GET /api/v1/apps/{name}/debug-copies", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleListDebugCopies))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/debug-copies/{id}", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleDeleteDebugCopy))
+	// Runs the app's migration command from an image against a temporary copy of its database.
+	mux.HandleFunc("POST /api/v1/apps/{name}/migration-rehearsals", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleCreateMigrationRehearsal))
+	mux.HandleFunc("GET /api/v1/apps/{name}/migration-rehearsals", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleListMigrationRehearsals))
+	mux.HandleFunc("GET /api/v1/apps/{name}/migration-rehearsals/{id}", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleGetMigrationRehearsal))
 	mux.HandleFunc("GET /api/v1/apps/{name}/tunnel", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleAppTunnel))
 
 	// Exec access opt-out: a second gate checked by exec and terminal on top of AbilityRoot.
@@ -457,6 +474,10 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// Exposure: port, direct host port and its tagged firewall rule. The write
 	// opens a host port, so it is AbilityWriteSensitive like firewall rules.
 	mux.HandleFunc("GET /api/v1/apps/{name}/urls", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppURLs))
+	// Who can reach an app over its domains and published ports, read from the live rules and bindings.
+	mux.HandleFunc("GET /api/v1/apps/{name}/reach", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppReach))
+	// Computes the firewall rule and sign-in calls that apply an access preset, and changes nothing.
+	mux.HandleFunc("GET /api/v1/apps/{name}/reach/plan", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePlanAppReach))
 	mux.HandleFunc("GET /api/v1/apps/{name}/exposure", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppExposure))
 	mux.HandleFunc("POST /api/v1/apps/{name}/exposure/preview", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePreviewAppExposure))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/exposure", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetAppExposure))

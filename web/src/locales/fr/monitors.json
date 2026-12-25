@@ -67,6 +67,16 @@
     "pending": "Suppression...",
     "done": "Moniteur {{name}} supprimé"
   },
+  "edit": {
+    "action": "Modifier {{name}}",
+    "title": "Modifier le moniteur {{name}}",
+    "description": "L'historique et l'URL de ping sont conservés. La prochaine vérification utilise les nouveaux réglages.",
+    "kindHint": "Le type ne peut pas changer. Créez un nouveau moniteur.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "done": "Moniteur {{name}} mis à jour",
+    "error": "Impossible de mettre à jour le moniteur : {{message}}"
+  },
   "pause": {
     "action": "Mettre {{name}} en pause"
   },
@@ -192,5 +202,9 @@
     "unsupported": "Agent trop ancien",
     "unreachable": "Pas de réponse",
     "refused": "Cible refusée"
+  },
+  "cause": {
+    "label": "Cause : {{cause}}",
+    "code": "statut {{code}}"
   }
 }

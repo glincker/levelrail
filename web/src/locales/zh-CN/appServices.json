@@ -18,6 +18,7 @@
     "description": "基于同一镜像运行的后台进程。下一次声明了 processes 的 app.yaml 部署会重新设置数量。",
     "replicas": "{{name}} 的副本数",
     "stopped": "已停止",
+    "running": "{{running}}/{{replicas}} 运行中",
     "release": "发布命令",
     "retry": "重试发布",
     "output": "发布输出",
@@ -28,5 +29,22 @@
       "failed": "失败",
       "skipped": "已跳过"
     }
+  },
+  "backing": {
+    "restartHint": "重启应用以使更改生效。",
+    "restartNow": "重启应用",
+    "restarted": "{{app}} 正在重启。",
+    "backUpNow": "立即备份",
+    "backupsRestore": "备份与恢复",
+    "openDatabase": "打开数据库",
+    "provisioning": "正在准备。运行后该变量即可解析。",
+    "failed": "设置失败",
+    "backupStarted": "已开始备份 {{name}}。",
+    "backupFailed": "无法开始备份。",
+    "title": "服务",
+    "addStorage": "添加存储",
+    "manage": "管理服务",
+    "variables": "注入的变量",
+    "connectBucket": "连接存储桶"
   }
 }

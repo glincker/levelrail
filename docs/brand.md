@@ -30,7 +30,7 @@ Keep clear space around the mark of at least a quarter of its width. Do not reco
 
 ## Social images
 
-Link preview cards are 1200x630, the size most platforms expect. The platform banners below are rendered at 2x so they stay sharp on high density screens. The sizes listed are the logical size.
+Link preview cards are 1200x630, the size most platforms expect.
 
 ### Headlines
 
@@ -38,16 +38,16 @@ Pick the line that fits where you are posting.
 
 | Image | Where |
 | --- | --- |
-| [Your own Vercel. One binary.](/assets/og-home.png) 1200x630 | Link previews, the default |
+| [Your own Vercel. On your server.](/assets/og-home.png) 1200x630 | Link previews, the default |
 | [Push to git. Get a running app.](/assets/brand/social/headline-push-1200x630.jpg) 1200x630 | Link previews, the plain version |
 | [One command. Your own cloud.](/assets/og/install.jpg) 1200x630 | Install guides |
 | [Leaving Coolify? Bring your apps.](/assets/og/migrate.jpg) 1200x630 | Migration posts |
-| [Templates. One click each.](/assets/og/templates.jpg) 1200x630 | Template posts |
+| [690+ templates. One click each.](/assets/og/templates.jpg) 1200x630 | Template posts |
 | [Canary deploys, no service mesh.](/assets/og/canary.jpg) 1200x630 | Deploy strategy posts |
 | [Idle apps sleep. Requests wake.](/assets/og/sleep.jpg) 1200x630 | Resource and cost posts |
 | [Ask your server what broke.](/assets/og/mcp.jpg) 1200x630 | AI and MCP posts |
 
-<img src="/assets/og-home.png" alt="Levelrail social card: Your own Vercel. One binary." loading="lazy" style="width:100%;border-radius:8px" />
+<img src="/assets/og-home.png" alt="Levelrail social card: Your own Vercel. On your server." loading="lazy" style="width:100%;border-radius:8px" />
 
 ### Sizes per platform
 

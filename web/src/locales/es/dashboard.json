@@ -3,7 +3,9 @@
     "askAi": "Preguntar a la IA",
     "review": "Revisar",
     "retryCopy": "Reintentar la copia",
-    "openDatabase": "Abrir la base de datos"
+    "openDatabase": "Abrir la base de datos",
+    "runAgain": "Ejecutar de nuevo",
+    "openTasks": "Abrir tareas"
   },
   "fleet": {
     "reserved": {
@@ -182,7 +184,8 @@
       "canceled": "Cancelado",
       "pending": "En cola hasta que el nodo vuelva",
       "refused": "Rechazado"
-    }
+    },
+    "connectRepo": "Conectar un repositorio"
   },
   "strip": {
     "unchecked": "No se pudo comprobar todo, el estado es desconocido",
@@ -223,7 +226,9 @@
       "grid": "Vista de cuadrícula",
       "list": "Vista de lista"
     },
-    "open": "Abrir {{domain}}"
+    "open": "Abrir {{domain}}",
+    "clearSearch": "Borrar búsqueda",
+    "logs": "Registros de {{name}}"
   },
   "widgets": {
     "attention": "Próximos pasos recomendados",
@@ -491,6 +496,7 @@
     "afternoonPlain": "Buenas tardes",
     "eveningPlain": "Buenas noches",
     "latePlain": "Trabajando hasta tarde",
+    "firstRun": "Aún no hay apps. Publica la primera aquí abajo.",
     "failing_one": "{{count}} app está fallando",
     "failing_other": "{{count}} apps están fallando",
     "disk": "El disco está al {{percent}} %",
@@ -510,6 +516,21 @@
     "nameDismiss": "Ahora no"
   },
   "problems": {
+    "run": {
+      "backupStarted": "El respaldo de {{name}} está en curso",
+      "backupDone": "El respaldo de {{name}} se completó",
+      "backupFailed": "El respaldo de {{name}} falló: {{error}}",
+      "drillStarted": "La prueba de restauración de {{name}} está en curso",
+      "drillDone": "La prueba de restauración de {{name}} se superó",
+      "drillFailed": "La prueba de restauración de {{name}} falló: {{error}}",
+      "noTarget": "{{name}} no tiene destino de respaldo. Abre la base de datos y define uno.",
+      "noBackup": "{{name}} todavía no tiene un respaldo correcto para probar.",
+      "slow": "Sigue en curso. Abre {{name}} para seguirlo.",
+      "notRecorded": "El servidor no registró nada de esta ejecución. Revisa los registros del servidor.",
+      "taskStarted": "Se está ejecutando una tarea de {{name}}",
+      "taskDone": "La tarea de {{name}} terminó bien",
+      "taskFailed": "La tarea de {{name}} falló: {{error}}"
+    },
     "critical": "Crítico",
     "warning": "Advertencia",
     "actionFor": "{{action}}: {{title}}",
@@ -554,9 +575,12 @@
       "capacity": "Queda poco disco o memoria libre.",
       "node": "El servidor dejó de informar.",
       "cert": "Los visitantes pueden ver una advertencia de seguridad.",
-      "generic": "Los detalles muestran lo que informó el servidor."
+      "generic": "Los detalles muestran lo que informó el servidor.",
+      "task": "Una tarea programada falla una y otra vez."
     },
     "action": {
+      "backupNow": "Respaldar ahora",
+      "drill": "Ejecutar prueba",
       "recreate": "Reiniciar con un contenedor nuevo",
       "restart": "Reiniciar",
       "rollback": "Revertir",
@@ -565,7 +589,8 @@
       "seeCheck": "Ver la comprobación",
       "backup": "Configurar copias",
       "review": "Revisar",
-      "retryCopy": "Reintentar copia"
+      "retryCopy": "Reintentar copia",
+      "runTask": "Ejecutar de nuevo"
     }
   },
   "rail": {

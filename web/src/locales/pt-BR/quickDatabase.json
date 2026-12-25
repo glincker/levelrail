@@ -1,0 +1,28 @@
+{
+  "title": "Novo banco de dados",
+  "subtitle": "Criado junto de {{app}} e conectado a ele.",
+  "engine": "Mecanismo",
+  "name": "Nome do banco de dados",
+  "submit": "Criar e conectar",
+  "creating": "Criando...",
+  "connecting": "Conectando...",
+  "connectAgain": "Conectar novamente",
+  "cancel": "Cancelar",
+  "done": "Concluído",
+  "linkFailed": "O banco de dados existe, mas não pôde ser conectado: {{error}}",
+  "provisioning": "{{name}} está conectado como {{envVar}}. Aguardando iniciar...",
+  "ready": "{{name}} está em execução e conectado como {{envVar}}.",
+  "problem": {
+    "required": "Digite um nome.",
+    "reserved": "Este nome é reservado pelo mecanismo.",
+    "taken": "Já existe um banco de dados com este nome."
+  },
+  "section": "Banco de dados",
+  "add": "Adicionar um banco de dados",
+  "afterCreate": {
+    "createFailed": "{{app}} foi criado, mas o banco de dados não: {{error}}",
+    "linkFailed": "{{app}} foi criado, mas não foi possível conectar {{name}}: {{error}}",
+    "retry": "O aplicativo continua igual. Tente de novo na aba de integrações dele.",
+    "open": "Abrir integrações"
+  }
+}

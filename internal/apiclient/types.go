@@ -27,6 +27,17 @@ type ServiceResources struct {
 	NetMbit    int64 `json:"net_mbit,omitempty"`
 	// ReadOnlyRootfs is the per-app read-only root choice; nil inherits.
 	ReadOnlyRootfs *bool `json:"read_only_rootfs,omitempty"`
+	// The block is replaced whole on a write, so every server field has to round trip.
+	RequestMemoryBytes int64       `json:"request_memory_bytes,omitempty"`
+	RequestNanoCPUs    int64       `json:"request_nano_cpus,omitempty"`
+	GPU                *ServiceGPU `json:"gpu,omitempty"`
+	ShmSizeBytes       int64       `json:"shm_size_bytes,omitempty"`
+}
+
+// ServiceGPU is a GPU request: Count -1 means every GPU, DeviceIDs take precedence over Count.
+type ServiceGPU struct {
+	Count     int      `json:"count,omitempty"`
+	DeviceIDs []string `json:"device_ids,omitempty"`
 }
 
 // ServiceProbe mirrors one of AppResource.Health's two probes (readiness
@@ -109,8 +120,14 @@ type AppResource struct {
 	// Helpers and HelpersNote are filled by GetApp only.
 	Helpers     []AppHelper `json:"helpers,omitempty"`
 	HelpersNote string      `json:"helpers_note,omitempty"`
-	Name        string      `json:"name"`
-	Image       string      `json:"image"`
+	// ReleasedSavedChanges is filled by StartApp only: the start put saved changes live without approval.
+	ReleasedSavedChanges bool `json:"released_saved_changes,omitempty"`
+	// StartedOnRelease is filled by StartApp only: the app runs on its last released settings and SavedChangesWaiting
+	// changes still wait for a deploy.
+	StartedOnRelease    bool   `json:"started_on_release,omitempty"`
+	SavedChangesWaiting int    `json:"saved_changes_waiting,omitempty"`
+	Name                string `json:"name"`
+	Image               string `json:"image"`
 	// Target is set when the app runs on a connected Kubernetes cluster instead of a local container.
 	Target *AppTarget `json:"target,omitempty"`
 	// RegistryCredential names a stored registry credential, set on create, replaced or cleared on update.
@@ -152,8 +169,13 @@ type AppResource struct {
 	Replicas int `json:"replicas,omitempty"`
 	// ReplicaNodes is response-only: the node of each replica, "" being the control plane node.
 	ReplicaNodes []string `json:"replica_nodes,omitempty"`
-	Strategy     string   `json:"strategy,omitempty"`
-	Domains      []string `json:"domains,omitempty"`
+	// Workload, Suspended and ManagedByStack (GET only) are response-only: "per-node" for one
+	// replica on every node, whether the app is stopped, and the stack that owns it.
+	Workload       string   `json:"workload,omitempty"`
+	Suspended      bool     `json:"suspended,omitempty"`
+	ManagedByStack string   `json:"managed_by_stack,omitempty"`
+	Strategy       string   `json:"strategy,omitempty"`
+	Domains        []string `json:"domains,omitempty"`
 	// Env holds MaskedEnvValue for sensitive keys; sending it back keeps the stored value.
 	Env map[string]string `json:"env,omitempty"`
 	// SecretEnv mirrors internal/api's appResource.SecretEnv: names of
@@ -208,7 +230,7 @@ type AppResource struct {
 	// Status is the rollup the list endpoint attaches; nil on every other endpoint.
 	Status *AppStatusSummary `json:"status,omitempty"`
 	// RebuildRequired and RebuildKeys are response-only on PUT: build-time
-	// env keys (NEXT_PUBLIC_, VITE_) changed, which need a rebuild to apply.
+	// env keys (such as NEXT_PUBLIC_ or VITE_) changed, which need a rebuild to apply.
 	RebuildRequired bool     `json:"rebuild_required,omitempty"`
 	RebuildKeys     []string `json:"rebuild_keys,omitempty"`
 	// PreviousReleaseHeldUntil mirrors internal/api's GET app payload: when
@@ -396,6 +418,19 @@ type LogDrainResource struct {
 	TokenSet bool   `json:"token_set,omitempty"`
 	// Username is the basic auth user of an elasticsearch drain.
 	Username string `json:"username,omitempty"`
+	// Delivery is nil for a disabled drain or an older server.
+	Delivery *LogDrainDelivery `json:"delivery,omitempty"`
+}
+
+// LogDrainDelivery mirrors internal/api's logDrainDelivery. State is "no_data", "ok" or "failing".
+type LogDrainDelivery struct {
+	State         string     `json:"state"`
+	LastSuccessAt *time.Time `json:"last_success_at,omitempty"`
+	LastErrorAt   *time.Time `json:"last_error_at,omitempty"`
+	LastError     string     `json:"last_error,omitempty"`
+	Failures      int        `json:"failures,omitempty"`
+	DroppedLines  int64      `json:"dropped_lines,omitempty"`
+	Fix           string     `json:"fix,omitempty"`
 }
 
 // SetLogDrainRequest mirrors internal/api's setLogDrainRequest.
@@ -473,10 +508,18 @@ type BuildTriggerResponse struct {
 	Status        string `json:"status,omitempty"`
 	QueuePosition int    `json:"queue_position,omitempty"`
 	WaitReason    string `json:"wait_reason,omitempty"`
+	// WaitingForNode is set, with status "held", when the build waits for the app's offline server.
+	WaitingForNode *NodeWait `json:"waiting_for_node,omitempty"`
 	// GitSourceNote says what the build did to the app's git source.
 	GitSourceNote string `json:"git_source_note,omitempty"`
 	// Webhook says whether push-to-deploy was set up when the build connected a git source.
 	Webhook *BuildWebhookOutcome `json:"webhook,omitempty"`
+}
+
+// NodeWait mirrors internal/api nodeWaitResource: the offline server a deploy waits for and until when.
+type NodeWait struct {
+	Node      string    `json:"node"`
+	ExpiresAt time.Time `json:"expires_at"`
 }
 
 // BuildWebhookOutcome mirrors internal/api pushWebhookStatus.
@@ -511,6 +554,10 @@ type DeployTriggerRequest struct {
 type DeployTriggerResult struct {
 	*AppResource
 	PendingApproval *DeployApprovalResource `json:"pending_approval,omitempty"`
+	// Scheduled is set instead of an app when a promotion was accepted for later.
+	Scheduled *ScheduledDeploy `json:"scheduled,omitempty"`
+	// WaitingForNode is set when nothing changed yet because the app's server is offline.
+	WaitingForNode *NodeWait `json:"waiting_for_node,omitempty"`
 	// DeployID is the attempt this trigger created; empty from older servers.
 	DeployID string `json:"deploy_id,omitempty"`
 	// Serving is "live" or "pending" for a Pages rollback; empty for other deploys.
@@ -542,6 +589,15 @@ type DeployApprovalResource struct {
 	ApprovalsReceived int    `json:"approvals_received,omitempty"`
 	// Vulnerabilities is why the vulnerability gate held a promote for review.
 	Vulnerabilities *PromoteVuln `json:"vulnerabilities,omitempty"`
+	// HeldPath is the request a release replays, set for a held agent action or a delete with options.
+	HeldPath string `json:"held_path,omitempty"`
+	// AlsoRemoves lists what approving a parked app delete removes besides the app.
+	AlsoRemoves []string `json:"also_removes,omitempty"`
+	// ComposePath and Profiles are what a held compose deploy releases; Profiles is nil for any other approval.
+	// DeployedProfiles is what the last deploy enabled, nil when unknown or already decided.
+	ComposePath      string   `json:"compose_path,omitempty"`
+	Profiles         []string `json:"profiles,omitzero"`
+	DeployedProfiles []string `json:"deployed_profiles,omitzero"`
 }
 
 // DeployApprovalListResult mirrors internal/api's
@@ -567,6 +623,8 @@ type ApproveDeployApprovalRequest struct {
 type DeployApprovalDecisionResult struct {
 	Approval DeployApprovalResource `json:"approval"`
 	App      AppResource            `json:"app"`
+	// Cleanup reports what an approved delete removed or kept outside the app.
+	Cleanup []RemovalResult `json:"cleanup,omitempty"`
 }
 
 // PublishedPort is one host-published port, protocol tcp or udp.
@@ -584,6 +642,8 @@ type ComposeDeployResult struct {
 	AppID    string          `json:"app_id"`
 	Services []AppResource   `json:"services"`
 	Notices  []ComposeNotice `json:"notices,omitempty"`
+	// Setup says how a template deploy handled the first login and mail.
+	Setup *TemplateSetupResult `json:"setup,omitempty"`
 }
 
 // ComposeNotice mirrors internal/api's composeNoticeResult: a compose key
@@ -646,6 +706,9 @@ type LogEntryResource struct {
 	FieldsJSON json.RawMessage `json:"fields,omitempty"`
 	// Level is the server-detected level, empty when the line has none.
 	Level string `json:"level,omitempty"`
+	// Container and Process say what wrote the line; Process is empty when unknown.
+	Container string `json:"container,omitempty"`
+	Process   string `json:"process,omitempty"`
 	// Count, First and Last describe a collapsed run of identical lines.
 	Count int       `json:"count,omitempty"`
 	First time.Time `json:"first,omitzero"`
@@ -654,12 +717,12 @@ type LogEntryResource struct {
 
 // LogStreamEntry mirrors internal/api's sseLogEvent
 // (internal/api/deploy_attempts.go), the exact JSON payload
-// GET /api/v1/apps/{name}/logs/stream sends on each SSE "data:" line: no
-// timestamp, unlike LogEntryResource's historical shape, since a live
-// tail has no persisted-store round trip to attach one from.
+// GET /api/v1/apps/{name}/logs/stream sends on each SSE "data:" line. At is
+// RFC3339Nano, empty for synthesized lines and older servers.
 type LogStreamEntry struct {
 	Line   string `json:"line"`
 	Stream string `json:"stream"`
+	At     string `json:"at,omitempty"`
 }
 
 // logsResponse mirrors internal/api's logsResponse (internal/api/logs.go).
@@ -720,6 +783,9 @@ type DomainResource struct {
 	// Kind is app or standalone; Target is where a standalone domain proxies.
 	Kind   string `json:"kind,omitempty"`
 	Target string `json:"target,omitempty"`
+	// MaintenanceEnabled and HasBasicAuth say what visitors currently meet on this domain.
+	MaintenanceEnabled bool `json:"maintenance_enabled,omitempty"`
+	HasBasicAuth       bool `json:"has_basic_auth,omitempty"`
 	// Issues are problems the last ingress pass found for this domain.
 	Issues []DomainIssue `json:"issues,omitempty"`
 	// Fallback is true when the stored certificate is the untrusted local-issuer fallback.
@@ -821,6 +887,8 @@ type CloudflareTunnelCheck struct {
 	Message    string `json:"message"`
 	// Service is the value to paste into the public hostname.
 	Service string `json:"service,omitempty"`
+	// ThisServer is true only when the request arrived at this instance over https.
+	ThisServer bool `json:"this_server"`
 }
 
 // CloudflareTunnelLoggedRoute is one route read from the connector log.
@@ -841,6 +909,7 @@ type PublishAppRequest struct {
 	DryRun           bool   `json:"dry_run"`
 	Overwrite        bool   `json:"overwrite"`
 	ReplaceConnector bool   `json:"replace_connector"`
+	PlanHash         string `json:"plan_hash,omitempty"`
 }
 
 // PublishAdvice is the suggested way to make an app public.
@@ -864,10 +933,12 @@ type PublishApp struct {
 	Advice       PublishAdvice           `json:"advice"`
 	Manual       bool                    `json:"manual,omitempty"`
 	Service      string                  `json:"service"`
+	Target       string                  `json:"target,omitempty"`
 	TunnelName   string                  `json:"tunnel_name,omitempty"`
 	DryRun       bool                    `json:"dry_run"`
 	Changes      []DashboardTunnelChange `json:"changes"`
 	NeedsConfirm []string                `json:"needs_confirm,omitempty"`
+	PlanHash     string                  `json:"plan_hash,omitempty"`
 	CheckResult  string                  `json:"check_result,omitempty"`
 }
 
@@ -1390,6 +1461,7 @@ type CloneAppRequest struct {
 	Domains       string `json:"domains,omitempty"`
 	DomainSuffix  string `json:"domain_suffix,omitempty"`
 	EnvironmentID string `json:"environment_id,omitempty"`
+	CopyData      bool   `json:"copy_data,omitempty"`
 }
 
 // ImageResource mirrors internal/api's imageResource
@@ -1681,6 +1753,8 @@ type PromoteAppRequest struct {
 	// OverrideFreeze and OverrideReason bypass an active deploy freeze window.
 	OverrideFreeze bool   `json:"override_freeze,omitempty"`
 	OverrideReason string `json:"override_reason,omitempty"`
+	// RunAt (RFC 3339) schedules the promotion instead of running it now.
+	RunAt string `json:"run_at,omitempty"`
 }
 
 // RestoreHistoryResource mirrors internal/api's restoreHistoryResource
@@ -2000,10 +2074,12 @@ type SessionLinkResource struct {
 // settable at create time as an explicit placement override, the same
 // boundary AppResource's own NodeID field documents.
 type DatabaseResource struct {
-	Name    string `json:"name"`
-	Engine  string `json:"engine"`
-	Version string `json:"version"`
-	NodeID  string `json:"node_id,omitempty"`
+	Name string `json:"name"`
+	// InstanceID is set by GetDatabase only and differs after a delete and recreate under the same name.
+	InstanceID string `json:"instance_id,omitempty"`
+	Engine     string `json:"engine"`
+	Version    string `json:"version"`
+	NodeID     string `json:"node_id,omitempty"`
 	// TLS and Auth are request-only create options for Redis, Valkey and KeyDB:
 	// tls is required, optional or off; auth is auto or none.
 	TLS  string `json:"tls,omitempty"`
@@ -2046,6 +2122,8 @@ type DatabaseResource struct {
 	PoolerEnabled bool `json:"pooler_enabled,omitempty"`
 	// Sleeping is response-only: suspended by database sleep.
 	Sleeping bool `json:"sleeping,omitempty"`
+	// Status is the list response's rollup; other database routes omit it.
+	Status *AppStatusSummary `json:"status,omitempty"`
 }
 
 // DatabaseEngineResource mirrors internal/api's databaseEngineResource
@@ -2187,6 +2265,30 @@ type ServiceTemplateDetail struct {
 	TemplateFacts
 	// ManagedDatabase is set when the template can use a managed database.
 	ManagedDatabase *TemplateManagedDatabase `json:"managed_database,omitempty"`
+	// Access says how to get in after an install; nil when the template does not record it.
+	Access *TemplateAccess `json:"access,omitempty"`
+	// Mail lists the variables the app reads for mail.
+	Mail *TemplateMail `json:"mail,omitempty"`
+}
+
+// TemplateAccess mirrors internal/catalog's Access. Password is only ever a default the project publishes.
+type TemplateAccess struct {
+	Kind        string `json:"kind"`
+	Service     string `json:"service"`
+	Path        string `json:"path,omitempty"`
+	Username    string `json:"username,omitempty"`
+	UsernameEnv string `json:"username_env,omitempty"`
+	PasswordEnv string `json:"password_env,omitempty"`
+	Password    string `json:"password,omitempty"` //nolint:gosec // a published default, never a secret
+	File        string `json:"file,omitempty"`
+	Source      string `json:"source"`
+}
+
+// TemplateMail mirrors internal/catalog's Mail.
+type TemplateMail struct {
+	Services []string          `json:"services"`
+	Env      map[string]string `json:"env"`
+	Source   string            `json:"source"`
 }
 
 // TemplateManagedDatabase is the engine and the bundled service a managed database replaces.
@@ -2509,6 +2611,7 @@ type GitBuildDetection struct {
 	RootHasApp         bool                 `json:"root_has_app"`
 	Tools              []string             `json:"tools"`
 	Dockerfiles        []string             `json:"dockerfiles"`
+	DockerfileStages   map[string][]string  `json:"dockerfile_stages,omitempty"`
 	ComposeFiles       []string             `json:"compose_files"`
 	Suggestions        []GitBuildSuggestion `json:"suggestions"`
 	Truncated          bool                 `json:"truncated"`
@@ -2610,6 +2713,12 @@ type ScheduledDeploy struct {
 	CreatedBy   string     `json:"created_by,omitempty"`
 	CreatedAt   time.Time  `json:"created_at"`
 	FinishedAt  *time.Time `json:"finished_at,omitempty"`
+	// The fields below are set for a scheduled promotion only.
+	SourceApp     string `json:"source_app,omitempty"`
+	EnvironmentID string `json:"environment_id,omitempty"`
+	ReleaseID     string `json:"release_id,omitempty"`
+	IncludeEnv    bool   `json:"include_env,omitempty"`
+	BatchID       string `json:"batch_id,omitempty"`
 }
 
 // AppScheduleHistoryEntry mirrors internal/api's appScheduleHistoryResource
@@ -2640,6 +2749,8 @@ type NotificationChannelResource struct {
 	FailingStreak            int    `json:"failing_streak"`
 	CreatedAt                string `json:"created_at"`
 	UpdatedAt                string `json:"updated_at"`
+	ProjectID                string `json:"project_id,omitempty"`
+	InteractiveApprovals     bool   `json:"interactive_approvals,omitempty"`
 }
 
 // CreateNotificationChannelRequest mirrors internal/api's
@@ -2655,6 +2766,10 @@ type CreateNotificationChannelRequest struct {
 	NotifyDeviceLoginExpired bool `json:"notify_device_login_expired,omitempty"`
 	// MessageTemplate replaces the text of deploy and alert messages.
 	MessageTemplate string `json:"message_template,omitempty"`
+	// ProjectID limits the channel to one project; blank is instance wide.
+	ProjectID string `json:"project_id,omitempty"`
+	// InteractiveApprovals keeps the Slack and Discord opt-in; a blank secret keeps the stored one.
+	InteractiveApprovals bool `json:"interactive_approvals,omitempty"`
 }
 
 // TestNotificationChannelRequest mirrors internal/api's
@@ -2863,6 +2978,16 @@ type FeatureFlagResource struct {
 	RolloutPercentage int       `json:"rollout_percentage"`
 	CreatedAt         time.Time `json:"created_at,omitempty"`
 	UpdatedAt         time.Time `json:"updated_at,omitempty"`
+	// Environments overrides Enabled per environment name.
+	Environments map[string]bool   `json:"environments,omitempty"`
+	Rules        []FeatureFlagRule `json:"rules,omitempty"`
+}
+
+// FeatureFlagRule mirrors one attribute rule of a feature flag.
+type FeatureFlagRule struct {
+	Attribute string   `json:"attribute"`
+	Operator  string   `json:"operator"`
+	Values    []string `json:"values"`
 }
 
 // FeatureFlagRequest mirrors the fields internal/api's featureFlagResource
@@ -2875,6 +3000,9 @@ type FeatureFlagRequest struct {
 	Description       string `json:"description,omitempty"`
 	Enabled           bool   `json:"enabled"`
 	RolloutPercentage int    `json:"rollout_percentage"`
+	// Nil keeps the saved value on update; a pointer to an empty one clears it.
+	Environments *map[string]bool   `json:"environments,omitempty"`
+	Rules        *[]FeatureFlagRule `json:"rules,omitempty"`
 }
 
 // EvaluateFlagResource mirrors internal/api's evaluateFlagResource: the
@@ -3368,7 +3496,9 @@ type ProjectLifecycleResult struct {
 	SucceededDatabases []string `json:"succeeded_databases"`
 	FailedApps         []string `json:"failed_apps,omitempty"`
 	FailedDatabases    []string `json:"failed_databases,omitempty"`
-	// SkippedApps lists apps a stop left running, with why.
+	// ReleasedApps lists started apps whose saved changes went live without approval.
+	ReleasedApps []string `json:"released_apps,omitempty"`
+	// SkippedApps lists apps a stop left running or a start left stopped, with why.
 	SkippedApps []ProjectSkippedApp `json:"skipped_apps,omitempty"`
 	// SkippedDatabases lists databases a stop left up for apps still running.
 	SkippedDatabases []ProjectSkippedApp `json:"skipped_databases,omitempty"`
@@ -3578,14 +3708,19 @@ type PreviewEnvironmentResource struct {
 	Gated        bool   `json:"gated"`
 	Status       string `json:"status"`
 	StatusReason string `json:"status_reason,omitempty"`
-	CreatedAt    string `json:"created_at"`
-	UpdatedAt    string `json:"updated_at"`
-	Stale        bool   `json:"stale"`
-	ExpiresAt    string `json:"expires_at,omitempty"`
-	Extended     bool   `json:"extended"`
-	Stopped      bool   `json:"stopped"`
-	IsFork       bool   `json:"is_fork"`
-	HeadRepo     string `json:"head_repo,omitempty"`
+	// State is running, not_running, asleep, stopped, expiring, removing or removal_failed,
+	// or the status of a preview that is not live. Empty on an older server or when unknown.
+	State string `json:"state,omitempty"`
+	// MailURL is the dashboard path of the preview's mail inbox, set when the caller may read it.
+	MailURL   string `json:"mail_url,omitempty"`
+	CreatedAt string `json:"created_at"`
+	UpdatedAt string `json:"updated_at"`
+	Stale     bool   `json:"stale"`
+	ExpiresAt string `json:"expires_at,omitempty"`
+	Extended  bool   `json:"extended"`
+	Stopped   bool   `json:"stopped"`
+	IsFork    bool   `json:"is_fork"`
+	HeadRepo  string `json:"head_repo,omitempty"`
 	// EphemeralDatabases mirrors internal/api's own EphemeralDatabases
 	// field: every disposable, preview-scoped database instance
 	// provisioned for this preview (spec.Database.EphemeralInPreviews),
@@ -3595,6 +3730,8 @@ type PreviewEnvironmentResource struct {
 	// field: every isolated Postgres role provisioned on an existing
 	// database for this preview (spec.Database.IsolatedInPreviews).
 	DatabaseIsolations []PreviewDatabaseIsolationResource `json:"database_isolations,omitempty"`
+	// DatabasesUnknown is true when they could not be read, so an empty list does not mean none.
+	DatabasesUnknown bool `json:"databases_unknown,omitempty"`
 }
 
 // PreviewDatabaseIsolationResource mirrors internal/api's
@@ -3830,6 +3967,8 @@ type NodeResource struct {
 	Taints          []NodeTaint       `json:"taints,omitempty"`
 	// SSHHostKey is set while a changed ssh host key waits for an explicit accept.
 	SSHHostKey *NodeSSHHostKey `json:"ssh_host_key,omitempty"`
+	// Lifecycle is the one word state of the server, see ServerLifecycle.
+	Lifecycle *ServerLifecycle `json:"lifecycle,omitempty"`
 }
 
 // NodeSSHHostKey is the pinned and pending ssh host key of a node.
@@ -4606,6 +4745,9 @@ type AuditLogEntryResource struct {
 	// self-reported MCP client name and version.
 	AgentName   string `json:"agent_name,omitempty"`
 	AgentClient string `json:"agent_client,omitempty"`
+	// Action and Detail are set on lifecycle rows only.
+	Action string          `json:"action,omitempty"`
+	Detail json.RawMessage `json:"detail,omitempty"`
 }
 
 // ListAuditLogOptions is ListAuditLog's and DownloadAuditLogCSV's shared
@@ -4736,10 +4878,12 @@ type DeployAttemptResource struct {
 	QueuedAt      *time.Time `json:"queued_at,omitempty"`
 	QueuePosition int        `json:"queue_position,omitempty"`
 	WaitReason    string     `json:"wait_reason,omitempty"`
-	BlockedBy     string     `json:"blocked_by,omitempty"`
-	SupersededBy  string     `json:"superseded_by,omitempty"`
-	CanceledBy    string     `json:"canceled_by,omitempty"`
-	RerunOf       string     `json:"rerun_of,omitempty"`
+	// WaitingForNode is set while the deploy waits for its offline server to reconnect.
+	WaitingForNode *NodeWait `json:"waiting_for_node,omitempty"`
+	BlockedBy      string    `json:"blocked_by,omitempty"`
+	SupersededBy   string    `json:"superseded_by,omitempty"`
+	CanceledBy     string    `json:"canceled_by,omitempty"`
+	RerunOf        string    `json:"rerun_of,omitempty"`
 	// Retry is set when the deploy is an automatic retry of a network or rate limit failure.
 	Retry *DeployRetry `json:"retry,omitempty"`
 	// Pinned is true when retention keeps this deploy and its image.
@@ -4748,6 +4892,10 @@ type DeployAttemptResource struct {
 	VulnCounts   *VulnCounts `json:"vuln_counts,omitempty"`
 	// Failure classifies why the deploy failed or is blocked; absent otherwise.
 	Failure *DeployFailure `json:"failure,omitempty"`
+	// RegistryPullDenied is the server's proof that the image pull was refused.
+	RegistryPullDenied bool `json:"registry_pull_denied,omitempty"`
+	// ControlPlaneCause is the retryable cause the control plane's own text proves; app logs never set it.
+	ControlPlaneCause string `json:"control_plane_cause,omitempty"`
 	// Outcome is in_progress, healthy, failed, canceled, superseded or
 	// blocked; OutcomeReason is the one-line why.
 	Outcome       string `json:"outcome,omitempty"`
@@ -5077,6 +5225,7 @@ type EnableHTTPSRequest struct {
 // DashboardURLResource mirrors internal/api's dashboardURLResource (GET/PUT /api/v1/settings/dashboard-url).
 type DashboardURLResource struct {
 	DashboardURL string `json:"dashboard_url"`
+	EffectiveURL string `json:"effective_url,omitempty"`
 }
 
 // DeployURLCopiesResource mirrors internal/api's deployURLCopiesResource

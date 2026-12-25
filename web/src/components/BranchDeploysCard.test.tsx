@@ -146,6 +146,7 @@ describe('BranchDeploysCard', () => {
       expect(JSON.parse(bodyOf(put?.[1] as RequestInit | undefined))).toEqual({
         mode: 'patterns',
         patterns: ['feature/*'],
+        database_strategy: 'none',
       })
     })
   })
@@ -166,5 +167,42 @@ describe('BranchDeploysCard', () => {
       )
       expect(String(del?.[0])).toBe('/api/v1/apps/web/branch-deploys/staging')
     })
+  })
+
+  it('says so when the databases of a branch could not be read', async () => {
+    const [deploy] = fixture().deploys
+    if (!deploy) throw new Error('fixture has no deploy')
+    current = fixture({ deploys: [{ ...deploy, databases_unknown: true }] })
+    const user = userEvent.setup()
+    renderCard()
+    await user.click(
+      await screen.findByRole('button', { name: 'Delete the staging deploy' }),
+    )
+    expect(
+      await screen.findByText(branchDeploysEn.deleteDialog.databasesUnknown),
+    ).toBeInTheDocument()
+  })
+
+  it('shows a folder sent from a computer as its own kind of row', async () => {
+    const [deploy] = fixture().deploys
+    if (!deploy) throw new Error('fixture has no deploy')
+    current = fixture({
+      deploys: [
+        {
+          ...deploy,
+          branch: 'dana/try',
+          source: 'local',
+          slug: 'local-dana-try-abc123',
+          head_message: 'Sent by dana, 4 files',
+        },
+      ],
+    })
+    renderCard()
+    expect(await screen.findByText('dana/try')).toBeInTheDocument()
+    expect(screen.getByText(/Sent by dana, 4 files/)).toBeInTheDocument()
+    expect(screen.queryByText('01234567')).not.toBeInTheDocument()
+    expect(
+      screen.getByText('levelrail-cli deploy --preview --app web'),
+    ).toBeInTheDocument()
   })
 })

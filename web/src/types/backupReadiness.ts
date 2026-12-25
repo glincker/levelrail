@@ -1,3 +1,5 @@
+import type { BackupRecipe } from './backupProtection'
+
 export type ReadinessVerdict = 'ready' | 'at_risk' | 'not_ready' | 'unknown'
 
 export type ReadinessReasonCode =
@@ -65,6 +67,16 @@ export interface BackupProtectItem {
   status: ProtectStatus
   reason?: string
   approval_id?: string
+  recipe?: BackupRecipe
+  recipe_status?: ProtectStatus
+  recipe_reason?: string
+}
+
+/** A reviewed recipe, named by the fingerprint the plan showed. */
+export interface ProtectRecipeChoice {
+  app_name: string
+  name: string
+  fingerprint: string
 }
 
 export interface BackupProtectGap {

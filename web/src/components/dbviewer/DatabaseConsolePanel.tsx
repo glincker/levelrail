@@ -3,7 +3,11 @@ import { useDatabase } from '../../queries/databases'
 import { BetaBadge } from '../BetaBadge'
 import { ExplorerStatusStrip } from './ExplorerStatusStrip'
 import { SqlConsole } from './SqlConsole'
-import { READ_ONLY_ENGINES, SQL_ENGINES } from './engines'
+import {
+  READ_ONLY_ENGINES,
+  SCHEDULED_WRITE_ENGINES,
+  SQL_ENGINES,
+} from './engines'
 import { UnsupportedEngine } from './UnsupportedEngine'
 
 export function DatabaseConsolePanel({
@@ -31,6 +35,7 @@ export function DatabaseConsolePanel({
           databaseName={databaseName}
           initialSql={initialSql}
           readOnly={READ_ONLY_ENGINES.has(database.engine)}
+          canScheduleWrites={SCHEDULED_WRITE_ENGINES.has(database.engine)}
         />
       ) : (
         <UnsupportedEngine engine={database.engine} />

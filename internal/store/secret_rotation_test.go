@@ -124,3 +124,26 @@ func TestCountStaleSecrets_NoSecretsAtAll(t *testing.T) {
 		t.Errorf("CountStaleSecrets() on a fresh store = %d, want 0", n)
 	}
 }
+
+func TestStaleSecrets_LeaveOutComposeRevisionVariables(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	for _, name := range []string{"_cp/compose-variables/shop", "_cp/monitor-1"} {
+		if err := db.SaveServiceDEK(ctx, name, []byte("dek")); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.SaveSecretValue(ctx, name, "k", []byte("ct")); err != nil {
+			t.Fatal(err)
+		}
+		backdateSecretValueUpdatedAt(t, db, name, "k", time.Now().Add(-100*24*time.Hour))
+	}
+	cutoff := time.Now().Add(-90 * 24 * time.Hour)
+	n, err := db.CountStaleSecrets(ctx, cutoff)
+	if err != nil || n != 1 {
+		t.Errorf("CountStaleSecrets() = %d, %v; want 1", n, err)
+	}
+	list, err := db.ListStaleSecrets(ctx, cutoff, 10)
+	if err != nil || len(list) != 1 || list[0].Owner != "_cp/monitor-1" {
+		t.Errorf("ListStaleSecrets() = %+v, %v; want only the monitor header", list, err)
+	}
+}

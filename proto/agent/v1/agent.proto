@@ -399,6 +399,9 @@ message AgentRequest {
     // InspectImage reads one image's identity from the node's own store. Sent
     // only to agents advertising "image_load".
     InspectImageRequest inspect_image = 35;
+    // ContainerNetworks reads one container's networks and aliases. Sent only
+    // to agents advertising "network_aliases".
+    ContainerNetworksRequest container_networks = 37;
   }
   // image_mirror is the control plane's mirror policy for this one request. The agent keeps it
   // in memory only. Sent only to agents advertising "image_mirror".
@@ -450,6 +453,7 @@ message AgentResponse {
     MonitorProbeResponse monitor_probe = 22;
     SSHGuardResponse ssh_guard = 23;
     InspectImageResponse inspect_image = 24;
+    ContainerNetworksResponse container_networks = 25;
   }
 }
 
@@ -899,6 +903,17 @@ message RemoveNetworkRequest {
 message NetworkConnectRequest {
   string network = 1;
   string container_id = 2;
+  // aliases are DNS names for the new endpoint. An older agent ignores them, so
+  // they are set only for agents advertising "network_aliases".
+  repeated string aliases = 3;
+}
+
+message ContainerNetworksRequest {
+  string container_id = 1;
+}
+
+message ContainerNetworksResponse {
+  repeated ContainerNetworkDetail networks = 1;
 }
 
 message NetworkDisconnectRequest {

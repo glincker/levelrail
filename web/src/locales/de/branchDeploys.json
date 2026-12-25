@@ -14,7 +14,13 @@
     "save": "Speichern",
     "saving": "Wird gespeichert",
     "saved": "Einstellungen für Branch-Deployments gespeichert.",
-    "saveError": "Die Einstellungen konnten nicht gespeichert werden."
+    "saveError": "Die Einstellungen konnten nicht gespeichert werden.",
+    "database": "Datenbank pro Branch",
+    "databaseNone": "Keine",
+    "databaseFresh": "Leere Datenbank",
+    "databaseSeed": "Kopie des neuesten Backups",
+    "databaseHint": "Jedes Branch-Deployment erhält eine eigene Datenbank, die über Pushes hinweg bestehen bleibt und mit dem Deployment entfernt wird. Vorhandene Datenbanken bleiben bei einer Änderung erhalten.",
+    "databaseSeedWarning": "Daten aus deiner Datenbank werden in jedes Branch-Deployment kopiert. Lege Maskierungsregeln für die Datenbank fest, um personenbezogene Daten zu verbergen."
   },
   "list": {
     "title": "Aktive Branch-Deployments",
@@ -27,7 +33,12 @@
     "openLabel": "Deployment von {{branch}} öffnen",
     "delete": "Löschen",
     "deleteLabel": "Deployment von {{branch}} löschen",
-    "loadError": "Branch-Deployments konnten nicht geladen werden."
+    "loadError": "Branch-Deployments konnten nicht geladen werden.",
+    "database": "Datenbank",
+    "local": "Von einem Computer",
+    "expiresLocal": "Wird entfernt, wenn der Ordner nicht erneut gesendet wird:",
+    "localHint": "Ordner ohne Push als Vorschau ansehen. Führen Sie dies im Projekt aus:",
+    "localCopy": "Vorschau-Befehl kopieren"
   },
   "status": {
     "deploying": "Wird deployt",
@@ -41,6 +52,50 @@
     "confirm": "Deployment löschen",
     "pending": "Wird gelöscht",
     "success": "Branch-Deployment gelöscht.",
-    "error": "Das Branch-Deployment konnte nicht gelöscht werden."
+    "error": "Das Branch-Deployment konnte nicht gelöscht werden.",
+    "consequenceDatabase": "Die eigene Datenbank und alle Daten darin werden gelöscht.",
+    "databasesUnknown": "Die Datenbanken konnten nicht gelesen werden. Vorhandene Datenbanken dieses Branches werden ebenfalls gelöscht.",
+    "descriptionLocal": "Seine URL funktioniert nicht mehr. Senden Sie den Ordner erneut, um die Vorschau wiederherzustellen."
+  },
+  "create": {
+    "button": "Neue Vorschau",
+    "noPermission": "Zum Starten einer Vorschau brauchen Sie Deploy-Zugriff.",
+    "title": "Neue Vorschau",
+    "subtitle": "Läuft neben {{app}} mit eigener URL. Die App selbst wird nicht geändert.",
+    "source": "Vorschau aus",
+    "sourceFolder": "Ordner oder ZIP",
+    "sourceImages": "Images aus der CI",
+    "folderHint": "Ihr Projektordner oder eine .zip davon. Er wird so gebaut wie die App.",
+    "selectedFolder": "{{name}}, Dateien: {{files}}, {{size}}",
+    "selectedZip": "{{name}}, {{size}}",
+    "secretsLeftOut": "Ausgelassene Dateien, weil sie meist Secrets enthalten: {{files}}",
+    "empty": "In diesem Ordner gibt es nichts für eine Vorschau. Wählen Sie den Ordner mit Ihrem Projekt.",
+    "name": "Name der Vorschau",
+    "nameHint": "Senden Sie denselben Namen erneut, um die Vorschau zu aktualisieren.",
+    "nameInvalid": "Verwenden Sie 1 bis 200 Buchstaben, Ziffern, Punkte, Bindestriche, Unterstriche oder Schrägstriche.",
+    "build": "Build-Art",
+    "buildApp": "Wie die App",
+    "buildDockerfile": "Dockerfile",
+    "buildDetect": "Automatisch erkennen",
+    "buildStatic": "Fertige Website, kein Build",
+    "stage": {
+      "packing": "Ordner wird gepackt",
+      "uploading": "Wird hochgeladen",
+      "starting": "Wird gestartet"
+    },
+    "folderStarted": "Vorschau gestartet. Sie erscheint unten in der Liste.",
+    "pr": "Nummer des Pull Requests",
+    "prHint": "Die Vorschau gehört zu diesem Pull Request.",
+    "image": "Image",
+    "imagesServices": "Geben Sie für jeden gebauten Dienst ein Image an.",
+    "imagesCompose": "Geben Sie für jeden Dienst, den die Compose-Datei baut, ein Image an. Lassen Sie einen Dienst leer, um das Image aus der Datei zu behalten.",
+    "imagesNeedSource": "Für Images wird ein verbundenes Repository benötigt. Verbinden Sie eines auf der Seite Quelle oder zeigen Sie stattdessen einen Ordner als Vorschau an.",
+    "imagesNeedPreviews": "Aktivieren Sie zuerst Pull-Request-Vorschauen für diese App.",
+    "imagesStatic": "Eine statische Website hat kein Image. Zeigen Sie stattdessen ihren Ordner als Vorschau an.",
+    "imagesDone": "Die Vorschau für Pull Request {{number}} läuft.",
+    "submit": "Vorschau starten",
+    "cancel": "Abbrechen",
+    "error": "Die Vorschau konnte nicht gestartet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "loadError": "Die Einrichtung dieser App konnte nicht geladen werden."
   }
 }

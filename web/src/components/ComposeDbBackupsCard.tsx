@@ -1,5 +1,5 @@
 import { EmptyState } from '@/components/ui/empty-state'
-import { useState } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -10,6 +10,8 @@ import {
   RestoreGlassIcon,
   TrashGlassIcon,
   InboxGlassIcon,
+  PauseGlassIcon,
+  PlayGlassIcon,
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -33,6 +35,7 @@ import {
   useClearComposeDbSchedule,
   useComposeDbRuns,
   useComposeDbServices,
+  usePauseComposeDbSchedule,
   useSetComposeDbSchedule,
   useTriggerComposeDbBackup,
 } from '../queries/composeDbBackups'
@@ -51,6 +54,13 @@ import type {
 import { ComposeDbRestoreDialog } from './ComposeDbRestoreDialog'
 import { CronScheduleFields } from './CronScheduleFields'
 import { formatDateTime } from '@/lib/formatDate'
+import { formatBytes } from '../lib/format'
+
+const CreateBackupTargetDialog = lazy(() =>
+  import('./CreateBackupTargetDialog').then((m) => ({
+    default: m.CreateBackupTargetDialog,
+  })),
+)
 
 function toFieldValues(svc: ComposeDbService): ScheduleFormValues {
   return {
@@ -115,6 +125,11 @@ function RunsList({ app, service }: { app: string; service: string }) {
             >
               {formatDateTime(new Date(run.started_at))}
             </time>
+            {run.status === 'succeeded' && run.size_bytes > 0 ? (
+              <span className="text-muted-foreground tabular-nums">
+                {formatBytes(run.size_bytes)}
+              </span>
+            ) : null}
             {run.error ? (
               <span className="min-w-0 break-words text-destructive">
                 {run.error}
@@ -172,6 +187,7 @@ function ServiceRow({
   const setSchedule = useSetComposeDbSchedule(app, svc.service)
   const clearSchedule = useClearComposeDbSchedule(app, svc.service)
   const trigger = useTriggerComposeDbBackup(app, svc.service)
+  const pause = usePauseComposeDbSchedule(app, svc.service)
   const [enabled, setEnabled] = useState(svc.scheduled ? svc.enabled : true)
   const [showRuns, setShowRuns] = useState(false)
   const [confirmRemove, setConfirmRemove] = useState(false)
@@ -219,6 +235,30 @@ function ServiceRow({
           type: 'error',
         }),
     })
+  }
+
+  function handlePauseToggle() {
+    const paused = svc.enabled
+    pause.mutate(
+      { paused },
+      {
+        onSuccess: () => {
+          setEnabled(!paused)
+          toast.add({
+            title: paused
+              ? t('composeDb.pausedToast')
+              : t('composeDb.resumedToast'),
+            type: 'success',
+          })
+        },
+        onError: (error) =>
+          toast.add({
+            title: t('composeDb.saveFailed'),
+            description: error.message,
+            type: 'error',
+          }),
+      },
+    )
   }
 
   function handleBackupNow() {
@@ -348,6 +388,22 @@ function ServiceRow({
                 type="button"
                 variant="outline"
                 size="sm"
+                disabled={pause.isPending}
+                onClick={handlePauseToggle}
+              >
+                {svc.enabled ? (
+                  <PauseGlassIcon className="size-5" aria-hidden="true" />
+                ) : (
+                  <PlayGlassIcon className="size-5" aria-hidden="true" />
+                )}
+                {svc.enabled ? t('composeDb.pause') : t('composeDb.resume')}
+              </Button>
+            ) : null}
+            {svc.scheduled ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setConfirmRemove(true)}
               >
                 <TrashGlassIcon className="size-5" aria-hidden="true" />
@@ -430,15 +486,18 @@ export function ComposeDbBackupsCard({ appName }: { appName: string }) {
       </CardHeader>
       <CardContent className="space-y-3">
         {canWrite && targets.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {t('composeDb.noTargets')}{' '}
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            <span>{t('composeDb.noTargets')}</span>
+            <Suspense fallback={null}>
+              <CreateBackupTargetDialog />
+            </Suspense>
             <Link
               to="/settings/backup-targets"
-              className="text-primary underline underline-offset-2"
+              className="text-xs underline underline-offset-2"
             >
               {t('composeDb.connectTarget')}
             </Link>
-          </p>
+          </div>
         ) : null}
         <ul className="divide-y divide-border">
           {list.map((svc) => (

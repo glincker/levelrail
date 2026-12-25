@@ -117,11 +117,13 @@ func titleOf(c runtimesettings.Category) string {
 	return strings.ToUpper(s[:1]) + s[1:]
 }
 
+var mdxReplacer = strings.NewReplacer("<", "&lt;", "{", "&#123;", "}", "&#125;")
+
 func esc(s string) string {
-	// The docs site reads these pages as MDX, where a bare angle bracket outside code starts a tag.
+	// The docs site reads these pages as MDX: outside code a bare angle bracket starts a tag and a brace an expression.
 	parts := strings.Split(strings.ReplaceAll(strings.TrimSpace(s), "|", `\|`), "`")
 	for i := 0; i < len(parts); i += 2 {
-		parts[i] = strings.ReplaceAll(parts[i], "<", "&lt;")
+		parts[i] = mdxReplacer.Replace(parts[i])
 	}
 	return strings.Join(parts, "`")
 }

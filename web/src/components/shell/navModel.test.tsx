@@ -19,6 +19,7 @@ import { sidebarArea } from './sidebarArea'
 import { isBoolRecord, readJson, writeJson } from './persist'
 
 const EXPECTED_GLOBAL = [
+  '/templates/sources',
   '/launch',
   '/',
   '/homelab',
@@ -59,7 +60,9 @@ const EXPECTED_GLOBAL = [
   '/mail',
   '/storage',
   '/inbox',
+  '/errors',
   '/incidents',
+  '/recover',
   '/integrations',
   '/settings/registry',
   '/settings/registry-credentials',

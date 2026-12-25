@@ -67,6 +67,7 @@ type EmitApp struct {
 	// Connections maps an env var to the emitted database it reads from.
 	Connections map[string]EmitConnection
 	Jobs        []EmitJob
+	Processes   []Process
 	// Policy lists proxy flags for the domain steps in MIGRATION.md.
 	Policy DomainPolicy
 	// Static, when set, emits a build.type: static service (no image, no port).
@@ -170,18 +171,29 @@ type emitAppSpec struct {
 }
 
 type emitSvc struct {
-	Build     emitBuild            `yaml:"build"`
-	Port      int                  `yaml:"port,omitempty"`
-	Replicas  int                  `yaml:"replicas,omitempty"`
-	Command   []string             `yaml:"command,omitempty"`
-	Resources *emitResources       `yaml:"resources,omitempty"`
-	Health    *emitHealth          `yaml:"health,omitempty"`
-	Hooks     *emitHooks           `yaml:"hooks,omitempty"`
-	Env       map[string]emitValue `yaml:"env,omitempty"`
-	Jobs      []emitJob            `yaml:"jobs,omitempty"`
-	Routes    []spec.Route         `yaml:"routes,omitempty"`
-	Headers   []spec.HeaderRule    `yaml:"headers,omitempty"`
+	Build     emitBuild              `yaml:"build"`
+	Port      int                    `yaml:"port,omitempty"`
+	Replicas  int                    `yaml:"replicas,omitempty"`
+	Command   []string               `yaml:"command,omitempty"`
+	Resources *emitResources         `yaml:"resources,omitempty"`
+	Health    *emitHealth            `yaml:"health,omitempty"`
+	Hooks     *emitHooks             `yaml:"hooks,omitempty"`
+	Env       map[string]emitValue   `yaml:"env,omitempty"`
+	Jobs      []emitJob              `yaml:"jobs,omitempty"`
+	Processes map[string]emitProcess `yaml:"processes,omitempty"`
+	Routes    []spec.Route           `yaml:"routes,omitempty"`
+	Headers   []spec.HeaderRule      `yaml:"headers,omitempty"`
 }
+
+type emitProcess struct {
+	Command  []string `yaml:"command,flow"`
+	Replicas *int     `yaml:"replicas,omitempty"`
+}
+
+// ProcessCommandPlaceholder stands in for a process command the source does not report.
+const ProcessCommandPlaceholder = "SET_COMMAND_FROM_PROCFILE"
+
+const maxProcessName = 24
 
 type emitJob struct {
 	Name     string   `yaml:"name"`
@@ -430,6 +442,19 @@ func emitAppDoc(a *EmitApp, o EmitOptions) (emitDoc, []EmitSecret, error) {
 	}
 	for _, j := range a.Jobs {
 		svc.Jobs = append(svc.Jobs, emitJob(j))
+	}
+	for _, p := range a.Processes {
+		if svc.Processes == nil {
+			svc.Processes = map[string]emitProcess{}
+		}
+		e := emitProcess{Command: []string{ProcessCommandPlaceholder}}
+		if p.Command != "" {
+			e.Command = []string{"sh", "-c", p.Command}
+		}
+		if p.Name != spec.ProcessRelease {
+			e.Replicas = &p.Replicas
+		}
+		svc.Processes[p.Name] = e
 	}
 	sort.SliceStable(svc.Jobs, func(i, j int) bool { return svc.Jobs[i].Name < svc.Jobs[j].Name })
 	spec := emitAppSpec{Project: firstNonEmpty(a.Project, o.Project), Environment: firstNonEmpty(a.Environment, o.Environment), Service: svc}

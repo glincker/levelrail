@@ -45,6 +45,25 @@ func markerPath(dataDir string) string { return filepath.Join(dataDir, instanceM
 // SetupTokenPath is the control plane's one-time first-admin token inside dataDir.
 func SetupTokenPath(dataDir string) string { return filepath.Join(dataDir, setupTokenName) }
 
+// MakeDataDir creates dataDir and calls protect to limit a new or empty one to this user. A folder
+// already in use keeps its permissions, since others may rely on what else it holds.
+func MakeDataDir(dataDir string, protect func(path string) error) error {
+	if err := os.MkdirAll(dataDir, 0o750); err != nil {
+		return fmt.Errorf("localmode: create data dir: %w", err)
+	}
+	entries, err := os.ReadDir(dataDir)
+	if err != nil {
+		return fmt.Errorf("localmode: read data dir: %w", err)
+	}
+	if !onlyPortChoice(entries) {
+		return nil
+	}
+	if err := protect(dataDir); err != nil {
+		return fmt.Errorf("localmode: protect data dir: %w", err)
+	}
+	return nil
+}
+
 // MarkInstance records that dataDir belongs to a local instance.
 func MarkInstance(dataDir string) error {
 	if err := os.WriteFile(markerPath(dataDir), []byte("local\n"), 0o600); err != nil {

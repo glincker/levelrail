@@ -18,7 +18,7 @@ Tools outside the starting set need `enable_toolset` first. Tools that change so
 | Explain a failure, roll back | `diagnose_app`, `get_app_logs`, `rollback_app` |
 | Promote to another environment | `preview_promote_app`, `promote_app` |
 | Domains and certificates | `set_app_domains`, `domain_doctor`, `get_domain_tls_cert_status` |
-| Databases and backups | `list_databases`, `link_database_app`, `backups_health` |
+| Databases and backups | `list_databases`, `create_database`, `link_database_app`, `backups_health` |
 | Pipeline runs (app, `@instance` or `@project:<id>` as `name`) | `list_pipeline_runs`, `explain_pipeline_run` |
 | Logs across apps and alerts | `search_all_logs`, `list_alert_history` |
 
@@ -50,7 +50,7 @@ New tokens are read only unless you opt in to changes, see [Connect an AI assist
 
 A call the server refuses for a missing ability returns a short structured error such as `forbidden: {"missing_ability":"write:sensitive","use_instead":"plan_change"}`: the ability to ask for, and a read-only tool to call instead. Refusals from AI control or step-up keep their own message.
 
-`deploy_template` (toolset `deploys`, `standard` mode) installs a catalog template as a new app with the same deploy ability as `deploy_app`. Inputs: `id` (from `list_service_templates`), `name` (default is the id plus a random suffix), `env` (template settings, see `get_service_template`), `wait` and `max_wait_seconds`. It has no domains input. The result lists the app, each service with its image and URL, and only the names of generated secret keys (`secret_keys`), never values, with a pointer to the reveal flow: the app's environment page in the dashboard, or `apps env get <app> <KEY> --reveal`, which needs `secrets:reveal`. With `wait` it blocks on the newest deploy of the app.
+`deploy_template` (toolset `deploys`, `standard` mode) installs a catalog template as a new app with the same deploy ability as `deploy_app`. Inputs: `id` (from `list_service_templates`), `name` (default is the id plus a random suffix), `env` (template settings, see `get_service_template`), `wait` and `max_wait_seconds`. It has no domains input. The result lists the app, each service with its image and URL, and only the names of generated secret keys (`secret_keys`), never values, with a pointer to the reveal flow: the app's environment page in the dashboard, or `apps env get <app> <KEY> --reveal`, which needs `secrets:reveal`. `setup` says whether the app is closed until its first login is set up (`held`), and `hold_reason` why it is not. With `wait` it blocks on the newest deploy of the app.
 
 `get_model_endpoint_health` (toolset `models`, enable it on demand) returns the last probe of an external inference endpoint registered with `models endpoint`.
 
@@ -76,6 +76,7 @@ All are `read` class and available in every mode. Tools marked untrusted return 
 | `traffic_summary` | Domain and certificate counts, domains not resolving, attention count. | no |
 | `backups_health` | Per resource backup state, last backup and verified restore, target warnings. Unhealthy first. | no |
 | `list_backup_drills` | Restore drill history. | yes |
+| `list_database_backups` | One database's backups, newest first. | no |
 | `get_restore_proof` | Whether an app's data was restored in a passed drill recently: state, N of N resources, last proven time. | no |
 | `get_upgrade_readiness` | Upgrade plan: breaking changes and whether it can be applied. Never applies one. | yes |
 | `get_template_upgrade_plan` | Risk, blockers and changes if a template app moved to the current template. Never applies one. | no |

@@ -1,0 +1,33 @@
+{
+  "open": "Importar una base de datos alojada",
+  "title": "Importar desde un Postgres alojado",
+  "subtitle": "Copia tus datos en {{name}}.",
+  "url": {
+    "label": "URL de conexión de origen",
+    "hint": "postgres://user:password@host:port/database. Se envía una vez y no se guarda."
+  },
+  "frozen": "He detenido las escrituras en el origen",
+  "allowLarge": "Importar aunque la base supere el límite de tamaño",
+  "createRoles": "Crear los roles que faltan en esta base de datos",
+  "check": "Comprobar origen",
+  "checking": "Comprobando...",
+  "run": "Ejecutar importación",
+  "starting": "Iniciando...",
+  "cancel": "Cancelar",
+  "close": "Cerrar",
+  "failed": "La solicitud falló.",
+  "findings": "Resultados de la comprobación previa",
+  "ready": "Listo para importar desde {{source}}",
+  "blocked": "Corrige los puntos bloqueados de {{source}}",
+  "replaces": "La importación reemplaza el contenido de {{name}}.",
+  "severity": {
+    "ok": "OK",
+    "warn": "Aviso",
+    "block": "Bloqueado"
+  },
+  "status": {
+    "copying": "Copiando datos. Puedes cerrar esta ventana.",
+    "verified": "Última importación verificada. Tablas comprobadas: {{tables}}",
+    "failed": "La última importación falló: {{reason}}"
+  }
+}

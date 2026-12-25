@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { appNameMessage, appNameProblem } from './appName'
 import type { TriggerBuildInput } from '../queries/builds'
 import { setGitSource } from '../queries/gitSources'
 import { connectGitHubRepoAsSource } from '../queries/githubApp'
@@ -23,7 +24,16 @@ export const DOMAIN_PATTERN =
 // repoUrl/ref are required for every build type except image, and image is the reverse.
 export const createAppFromGitSchema = z
   .object({
-    name: z.string().trim().min(1, 'Name is required'),
+    name: z
+      .string()
+      .trim()
+      .min(1, 'Name is required')
+      .superRefine((value, ctx) => {
+        const problem = appNameProblem(value)
+        if (problem) {
+          ctx.addIssue({ code: 'custom', message: appNameMessage(problem) })
+        }
+      }),
     port: z.coerce
       .number({ error: 'Port is required' })
       .int('Port must be a whole number')

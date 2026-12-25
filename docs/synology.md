@@ -13,12 +13,19 @@ There are two ways to use a NAS:
 
 Pick one. Two instances on one NAS would compete for containers and ports.
 
+For a server with a working HTTPS name and no router changes, follow these in order:
+
+1. [Install the server](#install-the-server).
+2. [Sign in](#first-sign-in) on your own network.
+3. [Get an HTTPS name through a tunnel](#https-through-a-tunnel).
+4. [Check it](#check-it).
+
 ## What has been tested
 
 | Status | What |
 | --- | --- |
 | Done on a real NAS | Creating the folder and the Container Manager Project in the DSM interface, pulling `levelrail/levelrail` from Docker Hub and starting the container |
-| Not yet tested on a NAS | First sign-in, deploying apps, public traffic through the router or a tunnel, joining an agent, updating, restoring a backup, uninstalling, building from source |
+| Not yet tested on a NAS | First sign-in, deploying apps, public traffic through the router or a tunnel, the DSM reverse proxy, joining an agent, updating, restoring a backup, uninstalling, building from source |
 
 Treat the untested steps with care, and keep a copy of anything you cannot afford to lose.
 
@@ -27,7 +34,7 @@ Treat the untested steps with care, and keep a copy of anything you cannot affor
 - A Synology NAS with DSM 7 and **Container Manager** installed from Package Center. The published image supports `amd64` and `arm64`. Your model must be one that Synology offers Container Manager for.
 - An administrator account on DSM.
 - The NAS LAN address. This guide writes it as `NAS_LAN_IP`. Give the NAS a fixed address (a DHCP reservation in your router), because the dashboard binds to it.
-- For public apps: a domain, and either router port forwarding or a tunnel.
+- For a public HTTPS name: a domain whose DNS is on Cloudflare and a Cloudflare account (for the tunnel), or router port forwarding.
 
 ## Read these warnings first
 
@@ -45,7 +52,7 @@ Treat the untested steps with care, and keep a copy of anything you cannot affor
 
 ## Ports
 
-DSM already uses 80, 443, 5000 and 5001 for its web interface and web services, so Levelrail must not take them.
+DSM already uses 80, 443, 5000 and 5001 for its web interface and web services, so Levelrail must not take them. On a detected Synology, the server address card under **Domains** shows the ports Levelrail listens on and a button to set up a tunnel.
 
 | Listener | Port in this guide | Setting |
 | --- | --- | --- |
@@ -53,6 +60,8 @@ DSM already uses 80, 443, 5000 and 5001 for its web interface and web services, 
 | App traffic, HTTP | `18080` | `APP_INGRESS_HTTP_ADDR` |
 | App traffic, HTTPS | `18443` | `APP_INGRESS_HTTPS_ADDR` |
 | Agent connections | `127.0.0.1:19443` | `APP_AGENT_ADDR` |
+
+With a tunnel, nothing is opened or forwarded on your router: the connector only dials out. On the NAS it reaches the dashboard at `http://NAS_LAN_IP:18081` and your apps at `https://host.docker.internal:18443`. Port `18080` is needed only for plain HTTP visitors on your network or a router forward.
 
 The usual agent port is 9443. OpenVPN Access Server often uses 9443 on a NAS, so this guide uses 19443.
 
@@ -157,14 +166,38 @@ DSM has no terminal window, so you run the command from your computer.
 5. Paste the code after `token:` into **Setup token** on the sign-in page, or open the link after `open:`.
 
 <Note>
-The dashboard is plain HTTP here, so the password crosses your network unencrypted. Use it only on a network you trust, and never forward port 18081 from your router. For HTTPS on the LAN, you can set `APP_HTTP_ADDR` to `127.0.0.1:18081` and add a DSM reverse proxy (**Control Panel**, **Login Portal**, **Advanced**, **Reverse Proxy**) that forwards an HTTPS source to `http://localhost:18081`. This route is untested.
+The dashboard is plain HTTP here, so the password crosses your network unencrypted. Use it only on a network you trust, and never forward port 18081 from your router.
 </Note>
 
-## Public traffic
+## HTTPS through a tunnel
 
-Apps answer on 18080 and 18443. Visitors expect 80 and 443. Choose one way to connect them.
+A Cloudflare tunnel gives the dashboard and your apps HTTPS names with no open port and no router change. It also works behind carrier-grade NAT. These steps follow the product code and have **not been tested on a NAS**.
 
-**Router port forwarding**
+1. **Turn on two-factor sign-in** for your admin account. The next steps put the sign-in page on the internet, and applying them asks for an authenticator code.
+2. **Allow the connector through the DSM firewall**, only if the firewall is on (**Control Panel**, **Security**, **Firewall**). Allow TCP ports 18081 and 18443 from the connector network. It takes its subnet from `APP_NETWORK_POOL`, by default inside `10.88.0.0/14`.
+3. **Connect Cloudflare.** Open the Cloudflare hub in the dashboard and save an API token for the account that holds your domain. The hub lists any permission the token lacks.
+4. **Name the dashboard.** Open **Domains**, find **Dashboard through Cloudflare** and choose **Set up tunnel**. Pick a subdomain, choose **Preview changes**, then **Apply**. Levelrail creates the tunnel, route and DNS record and starts the connector container. From your computer, the same step is:
+
+   ```bash
+   levelrail-cli cloudflare-tunnel dashboard panel.example.com --dry-run
+   levelrail-cli cloudflare-tunnel dashboard panel.example.com --otp 123456
+   ```
+
+5. **Open `https://panel.example.com`.** Once Levelrail reaches itself there, it saves that address as the dashboard URL and **refuses sign-in over plain HTTP**, including `http://NAS_LAN_IP:18081`. Use the HTTPS name from then on, for the CLI too. If the check does not pass, the old address stays: run the step again.
+6. **Publish an app.** Open the app, then **Domains**, and use **Publish through Cloudflare tunnel**, or run:
+
+   ```bash
+   levelrail-cli domains publish app.example.com --app myapp --dry-run
+   levelrail-cli domains publish app.example.com --app myapp --otp 123456
+   ```
+
+If a name times out or returns 502, the status on **Settings**, **Cloudflare Tunnel** names what is blocked. To paste a tunnel token by hand instead of connecting an account, see [Cloudflare Tunnel](/cloudflare-tunnel).
+
+## Other ways to reach it
+
+### Router port forwarding
+
+Apps answer on 18080 and 18443, and visitors expect 80 and 443. This needs changes on your router.
 
 1. Forward external port 80 to `NAS_LAN_IP:18080`.
 2. Forward external port 443 to `NAS_LAN_IP:18443`.
@@ -172,9 +205,15 @@ Apps answer on 18080 and 18443. Visitors expect 80 and 443. Choose one way to co
 
 Forward both, so automatic certificates and HTTPS visitors work. After forwarding, set the public HTTPS port to `443` in the ingress settings, so plain HTTP visitors are redirected to HTTPS on port 443. Leave it empty if you open apps directly on 18443: redirects then keep port 18443. Some internet providers block ports 80 or 443, or put you behind carrier-grade NAT, and then forwarding cannot work.
 
-**A tunnel**
+### DSM reverse proxy (LAN only)
 
-A [Cloudflare tunnel](/cloudflare-tunnel) needs no open ports on your router. It has not been tested with this DSM setup.
+For HTTPS to the dashboard on your own network only, without a domain on Cloudflare. This route is untested.
+
+1. Set `APP_HTTP_ADDR` to `127.0.0.1:18081` in the Project and build it again.
+2. Open **Control Panel**, **Login Portal**, **Advanced**, **Reverse Proxy**.
+3. Create a rule with an HTTPS source and the destination `http://localhost:18081`.
+
+Do not forward the source port from your router. A dashboard on `127.0.0.1` cannot be reached by the tunnel connector, so do not combine this with the dashboard tunnel above.
 
 ## Check it
 
@@ -304,7 +343,7 @@ Levelrail then polls each added NAS, every 5 minutes by default. When its health
 | The log says a port is already in use | Something else holds it. Change that port in the compose file and in your router forward. Never use 80, 443, 5000 or 5001. |
 | The log says it cannot assign the requested address | `NAS_LAN_IP` is wrong or the NAS address changed. Fix the address and build again. |
 | The dashboard does not load soon after the first start | The first start sets up the database and can take many minutes on a busy drive. Check **Storage Manager** for running data scrubbing and pause it or wait. |
-| The dashboard does not load | Check the Project is running, that you use `http://` and port 18081, that you are on the same network, and that the DSM firewall allows the port. |
+| The dashboard does not load | Check the Project is running, that you use `http://` and port 18081 (or your HTTPS name, once set), that you are on the same network, and that the DSM firewall allows the port. |
 | Permission error on `docker.sock` | Check the group of `/var/run/docker.sock` over SSH and put its number in `group_add`. |
 | Apps return a gateway error | Check the Project uses `network_mode: host`. |
 | Certificates are not issued | Check DNS points at your public address and that 80 and 443 reach 18080 and 18443 from outside your network. |
@@ -316,7 +355,7 @@ Logs are in **Container Manager**, **Container**, **Details**, **Log**.
 
 ## FAQ
 
-**Can I use port 80 and 443 directly?** No. DSM uses them. Forward them from your router to 18080 and 18443.
+**Can I use port 80 and 443 directly?** No. DSM uses them. Use a tunnel, or forward them from your router to 18080 and 18443.
 
 **Does it need a privileged container?** No. It runs without `privileged` and without extra capabilities. It does need the Docker socket, which is powerful on its own.
 

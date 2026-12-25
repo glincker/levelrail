@@ -12,7 +12,7 @@ import {
   useEditAppDomains,
   type EnvironmentDomainSet,
 } from '../queries/appEnvironmentDomains'
-import { isValidDomain } from '../lib/domainWizard'
+import { isValidDomain, normalizeDomainInput } from '../lib/domainWizard'
 import { DomainRowTools } from './domains/DomainRowTools'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
@@ -28,7 +28,7 @@ function EnvironmentSet({
   const { t } = useTranslation('domains')
   const [value, setValue] = useState('')
   const edit = useEditAppDomains(appName)
-  const next = value.trim().toLowerCase()
+  const next = normalizeDomainInput(value)
 
   function run(input: { add?: string[]; remove?: string[] }) {
     edit.mutate(
@@ -102,6 +102,9 @@ function EnvironmentSet({
           aria-label={t('environmentTabs.addLabel')}
           onChange={(e) => {
             setValue(e.target.value)
+          }}
+          onBlur={() => {
+            setValue(next)
           }}
         />
         <Button

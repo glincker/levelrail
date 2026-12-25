@@ -114,6 +114,31 @@ describe('PauseResumeProjectButton', () => {
     expect((init as RequestInit).method).toBe('POST')
   })
 
+  it('lists apps a start left stopped, without a forced retry', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          fakeJsonResponse({
+            succeeded_apps: [],
+            succeeded_databases: [],
+            skipped_apps: [{ name: 'web', reason: 'saved changes' }],
+          }),
+        ),
+      ),
+    )
+    renderButton()
+
+    await user.click(screen.getByRole('button', { name: /start project/i }))
+
+    expect(await screen.findByText('saved changes')).toBeInTheDocument()
+    expect(screen.getByText('Some apps were not started')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /anyway/i }),
+    ).not.toBeInTheDocument()
+  })
+
   it('does not throw when the stop request fails', async () => {
     const user = userEvent.setup()
     vi.stubGlobal(

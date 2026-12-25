@@ -5,10 +5,8 @@ import (
 	"errors"
 	"log/slog"
 	"math"
-	"net"
 	"net/http"
 	"runtime"
-	"strconv"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
@@ -227,7 +225,7 @@ func (rt *Router) handleCreateNodeReenrollToken(w http.ResponseWriter, r *http.R
 	rt.logger.Info("api: node re-enrollment token issued", slog.String("node_id", id))
 	writeJSON(w, http.StatusCreated, reenrollTokenResponse{
 		Token: plaintext, NodeID: id, ExpiresAt: rec.ExpiresAt, CAFingerprint: rt.agentCAFingerprint, AgentBinary: rt.brand.BinaryName + "-agent",
-		ControlPlaneAddress: rt.agentDialAddress(),
+		ControlPlaneAddress: rt.defaultControlPlaneAddr(),
 	})
 }
 
@@ -267,11 +265,4 @@ func (rt *Router) handleRevokeNodeCert(w http.ResponseWriter, r *http.Request) {
 // nodeResourceFromPath is the IAM resource for a node route: "node:<id>".
 func nodeResourceFromPath(r *http.Request) string {
 	return resourcePrefixNode + r.PathValue("id")
-}
-
-func (rt *Router) agentDialAddress() string {
-	if rt.doctorAgentAdvertiseHost == "" || rt.doctorAgentAdvertisePort <= 0 {
-		return ""
-	}
-	return net.JoinHostPort(rt.doctorAgentAdvertiseHost, strconv.Itoa(rt.doctorAgentAdvertisePort))
 }

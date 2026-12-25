@@ -1,0 +1,20 @@
+{
+  "order": "将按从旧到新的顺序发送到已保存的地址。在你选择之前不会发送任何内容。",
+  "send": "全部发送",
+  "latest": "每个事故只发送最新一条",
+  "skip": "跳过",
+  "capped": "列表已满，更早的错过更新已被丢弃。",
+  "earlier": "安装此版本之前错过的更新无法列出。",
+  "done": "已排队 {{queued}}，已跳过 {{skipped}}，因未发布而略过 {{unpublished}}。",
+  "resendFailed": "重新发送失败的投递",
+  "open_one": "未发送的事件 ({{count}})",
+  "open_other": "未发送的事件 ({{count}})",
+  "missedTitle_one": "暂停期间错过了 {{count}} 条更新",
+  "missedTitle_other": "暂停期间错过了 {{count}} 条更新",
+  "failedTitle_one": "{{count}} 条更新发送失败",
+  "failedTitle_other": "{{count}} 条更新发送失败",
+  "queued_one": "已将 {{count}} 条投递加入队列",
+  "queued_other": "已将 {{count}} 条投递加入队列",
+  "dropped_one": "由于队列已满，服务器启动以来丢弃了 {{count}} 个事件。",
+  "dropped_other": "由于队列已满，服务器启动以来丢弃了 {{count}} 个事件。"
+}

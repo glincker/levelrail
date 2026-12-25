@@ -3,8 +3,10 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/dbsleep"
@@ -17,19 +19,27 @@ import (
 var errCloneFilling = errors.New("a restore is still filling this database, wait for it to finish")
 
 // handleStopDatabase handles POST /api/v1/databases/{name}/stop: sets
-// Suspended, the database counterpart to handleStopApp. No request
-// body. The reconciler (not this handler) is what actually removes the
+// Suspended, the database counterpart to handleStopApp. The body is
+// optional, see stopDatabaseRequest. The reconciler (not this handler) is what actually removes the
 // container, on its next pass; see
 // internal/reconcile/database's own Suspended handling in Reconcile.
 // Unlike delete, this keeps the desired database row (and its data
 // volume) exactly as they are.
 func (rt *Router) handleStopDatabase(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	var req stopDatabaseRequest
+	if err := decodeJSONBody(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, errBadBody)
+		return
+	}
 	release, ok := rt.holdDatabase(w, r, name)
 	if !ok {
 		return
 	}
 	defer release()
+	if req != (stopDatabaseRequest{}) && rt.refuseUnlessUnused(w, r, name, req) {
+		return
+	}
 
 	if err := rt.setDatabaseSuspended(r.Context(), name, true); errors.Is(err, store.ErrDatabaseNotFound) {
 		writeError(w, http.StatusNotFound, "database not found")
@@ -46,13 +56,23 @@ func (rt *Router) handleStopDatabase(w http.ResponseWriter, r *http.Request) {
 	rt.reloadAndWriteDatabase(w, r, name, "stop database")
 }
 
-// setDatabaseSuspended is a manual stop or start, serialized with sleep and wake.
+// setDatabaseSuspended is a manual stop or start, serialized with sleep and wake. A start returns
+// store.ErrDatabaseUpgradeActive while an upgrade is open.
 func (rt *Router) setDatabaseSuspended(ctx context.Context, name string, suspended bool) error {
+	defer dbsleep.Lock(name)()
+	return rt.setDatabaseSuspendedLocked(ctx, name, suspended)
+}
+
+// setDatabaseSuspendedLocked is setDatabaseSuspended for a caller already holding dbsleep.Lock,
+// which is not reentrant.
+func (rt *Router) setDatabaseSuspendedLocked(ctx context.Context, name string, suspended bool) error {
 	if backup.CloneFilling(name) {
 		return errCloneFilling
 	}
-	defer dbsleep.Lock(name)()
-	return rt.databases.UpdateDatabaseSuspended(ctx, name, suspended)
+	if !suspended {
+		return rt.databases.StartDatabaseUnlessUpgrading(ctx, name)
+	}
+	return rt.databases.UpdateDatabaseSuspended(ctx, name, true)
 }
 
 // holdDatabase keeps imports, restores and sleep off the database while its
@@ -74,26 +94,49 @@ func (rt *Router) holdDatabase(w http.ResponseWriter, r *http.Request, name stri
 		unlock()
 		clearBusy()
 	}
-	if rt.majorUpgrades != nil {
-		upgrades, err := rt.majorUpgrades.ListMajorUpgrades(r.Context(), name)
-		if err != nil {
-			release()
-			rt.internalError(w, "api: check running major upgrade failed", err, slog.String("name", name))
-			return nil, false
-		}
-		for _, u := range upgrades {
-			if u.Status == store.BackupStatusRunning {
-				release()
-				writeError(w, http.StatusConflict, "an upgrade of this database is running: wait for it to finish")
-				return nil, false
-			}
-		}
+	if rt.refuseWhileUpgrading(w, r, name) {
+		release()
+		return nil, false
 	}
 	if rt.refuseWhileMoving(w, r, name) {
 		release()
 		return nil, false
 	}
 	return release, true
+}
+
+const databaseUpgradingMessage = "an upgrade of this database is running: wait for it to finish"
+
+// majorUpgradeRunning reports an open major upgrade or rollback, or an open minor or patch
+// upgrade run. Each of them stops the database and rewrites its data volume.
+func (rt *Router) majorUpgradeRunning(ctx context.Context, name string) (bool, error) {
+	if rt.majorUpgrades == nil {
+		return false, nil
+	}
+	upgrades, err := rt.majorUpgrades.ListMajorUpgrades(ctx, name)
+	if err != nil {
+		return false, fmt.Errorf("check running major upgrade: %w", err)
+	}
+	if slices.ContainsFunc(upgrades, func(u store.MajorUpgrade) bool { return u.Status == store.BackupStatusRunning }) {
+		return true, nil
+	}
+	runs, err := rt.majorUpgrades.ListDBUpgradeRuns(ctx, name, 0)
+	if err != nil {
+		return false, fmt.Errorf("check running upgrade: %w", err)
+	}
+	return slices.ContainsFunc(runs, func(u store.DBUpgradeRun) bool { return !store.DBUpgradeTerminal(u.State) }), nil
+}
+
+func (rt *Router) refuseWhileUpgrading(w http.ResponseWriter, r *http.Request, name string) bool {
+	running, err := rt.majorUpgradeRunning(r.Context(), name)
+	if err != nil {
+		rt.internalError(w, "api: check running major upgrade failed", err, slog.String("name", name))
+		return true
+	}
+	if running {
+		writeError(w, http.StatusConflict, databaseUpgradingMessage)
+	}
+	return running
 }
 
 // checkRebuildable fails when the reconciler could not recreate the container
@@ -152,11 +195,14 @@ func (rt *Router) handleStartDatabase(w http.ResponseWriter, r *http.Request) {
 	if d, err := rt.databases.GetDesiredDatabase(r.Context(), name); err == nil {
 		wasSuspended = d.Suspended
 	}
-	err := rt.databases.UpdateDatabaseSuspended(r.Context(), name, false)
+	err := rt.databases.StartDatabaseUnlessUpgrading(r.Context(), name)
 	unlock()
 
 	if errors.Is(err, store.ErrDatabaseNotFound) {
 		writeError(w, http.StatusNotFound, "database not found")
+		return
+	} else if errors.Is(err, store.ErrDatabaseUpgradeActive) {
+		writeError(w, http.StatusConflict, databaseUpgradingMessage)
 		return
 	} else if err != nil {
 		rt.logger.Error("api: start database failed", slog.String("error", err.Error()), slog.String("name", name))

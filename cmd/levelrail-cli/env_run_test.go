@@ -60,7 +60,7 @@ func fakeRunServer(t *testing.T, env map[string]string) *httptest.Server {
 
 func envRunSetup(t *testing.T, extra map[string]string) *httptest.Server {
 	t.Helper()
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", "")
 	env := map[string]string{"PORT": "80", "PLAIN_KEY": runPlainValue, "ENVRUN_HELPER": "1", "DB_PASSWORD": apiclient.MaskedEnvValue}
 	for k, v := range extra {

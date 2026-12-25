@@ -7,6 +7,7 @@ import {
   LockOpenGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
+import { useAuthUsername } from '../hooks/useAuthUsername'
 import { useNow } from '../hooks/useNow'
 import { useFinishSignIn } from '../queries/auth'
 import {
@@ -18,14 +19,16 @@ import { clearSessionCache } from '../queries/shell'
 import { ApiError } from '../lib/apiError'
 import { activeClient } from '../lib/cliCommand'
 import { isInsecureRemoteConnection } from '../lib/connection'
+import { ServerAddressNote } from './ServerAddressNote'
 import { TwoFactorVerifyForm } from './TwoFactorVerifyForm'
 import { UserAvatar } from './UserAvatar'
 import { Alert, AlertDescription } from './ui/alert'
 import { Badge } from './ui/badge'
 import { Button, buttonVariants } from './ui/button'
-import { TerminalCopyButton } from './ui/terminal-block'
+import { CommandBlock } from './ui/code-block'
 import { Display, Lede } from './ui/typography'
 import { cn } from '@/lib/utils'
+import { useServerBase } from '../lib/serverAddress'
 
 /** LoginLinkPanel redeems a one-time link only after a click, so link previewers cannot use it up. */
 export function LoginLinkPanel({
@@ -217,7 +220,9 @@ function AccountRow({
 /** UnusableLink explains a refused link and how to get a new one. */
 function UnusableLink({ back }: { back: ReactNode }) {
   const { t } = useTranslation('loginLinks')
-  const command = `${activeClient()} auth login-link`
+  const signedIn = useAuthUsername() !== null
+  const { base } = useServerBase()
+  const command = `${activeClient()} auth login-link --api-url ${base}`
   return (
     <div className="space-y-4">
       <div role="alert" className="space-y-1.5">
@@ -229,12 +234,11 @@ function UnusableLink({ back }: { back: ReactNode }) {
       </div>
       <div className="space-y-1.5">
         <p className="text-sm text-muted-foreground">{t('redeem.newLink')}</p>
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 py-1.5 pr-1.5 pl-3">
-          <code className="min-w-0 font-mono text-sm break-all text-foreground">
-            {command}
-          </code>
-          <TerminalCopyButton text={command} />
-        </div>
+        <CommandBlock code={command} wrap />
+        <p className="text-xs text-muted-foreground">
+          {t('redeem.whereToRun')}
+        </p>
+        {signedIn ? <ServerAddressNote /> : null}
       </div>
       {back}
     </div>

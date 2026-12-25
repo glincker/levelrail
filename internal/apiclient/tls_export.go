@@ -39,9 +39,9 @@ func (c *Client) ExportTLSCertificate(ctx context.Context, req TLSExportRequest)
 	if err != nil {
 		return nil, "", fmt.Errorf("encode request body: %w", err)
 	}
-	hr, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/api/v1/tls/export", bytes.NewReader(payload)) //nolint:gosec // c.baseURL is the operator-supplied API target
+	hr, err := c.newRequest(ctx, http.MethodPost, "/api/v1/tls/export", bytes.NewReader(payload))
 	if err != nil {
-		return nil, "", fmt.Errorf("build request: %w", err)
+		return nil, "", err
 	}
 	hr.Header.Set(headerContentType, contentTypeJSON)
 	if c.token != "" {

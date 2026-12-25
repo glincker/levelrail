@@ -8,6 +8,7 @@ import (
 	"io"
 	"strings"
 	"text/tabwriter"
+	"time"
 )
 
 // runAppsScheduledTasks dispatches "apps scheduled-tasks <verb> [flags]"
@@ -37,6 +38,8 @@ func runAppsScheduledTasks(prog string, args []string, stdout, stderr io.Writer,
 		return runAppsScheduledTasksRun(prog, args[1:], stdout, stderr, lookupEnv)
 	case "runs":
 		return runAppsScheduledTasksRuns(prog, args[1:], stdout, stderr, lookupEnv)
+	case "run-failed":
+		return runAppsScheduledTasksRunFailed(prog, args[1:], stdout, stderr, lookupEnv)
 	case "rerun":
 		return runAppsScheduledTasksRerun(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -51,9 +54,10 @@ func appsScheduledTasksUsage(prog string) string {
   %[1]s apps scheduled-tasks create <app> --schedule CRON [--disabled] -- <command> [args...]
   %[1]s apps scheduled-tasks list <app> [flags]
   %[1]s apps scheduled-tasks get <app> <id> [flags]
-  %[1]s apps scheduled-tasks update <app> <id> --schedule CRON [--disabled] -- <command> [args...]
+  %[1]s apps scheduled-tasks update <app> <id> [--schedule CRON] [--disabled] [-- <command> [args...]]
   %[1]s apps scheduled-tasks delete <app> <id> [flags]
   %[1]s apps scheduled-tasks run <app> <id> [flags]
+  %[1]s apps scheduled-tasks run-failed [--app NAME] [--since 24h] [--dry-run] [--yes] [--wait]
   %[1]s apps scheduled-tasks runs <app> <id> [--status S] [--grep TEXT] [--since 7d] [--until T]
   %[1]s apps scheduled-tasks rerun <app> <id> <run> [-- <command> [args...]]
 
@@ -72,7 +76,7 @@ flags.
 func scheduledTaskFlags(fs *flag.FlagSet, schedule *string, disabled *bool, concurrencyPolicy *string) {
 	fs.StringVar(schedule, "schedule", "", "standard 5-field cron expression, e.g. \"*/5 * * * *\" (required)")
 	fs.BoolVar(disabled, "disabled", false, "create/save the task disabled (default: enabled)")
-	fs.StringVar(concurrencyPolicy, "concurrency-policy", "", "what happens if a previous run is still in flight when this task's next run is due: allow, forbid, or replace (default: allow)")
+	fs.StringVar(concurrencyPolicy, "concurrency-policy", "", "what happens if a previous run is still in flight when this task's next run is due: allow, forbid, or replace, or queue (default: allow)")
 }
 
 // ok is false once help, a parse error, or a missing command has been reported.
@@ -145,7 +149,7 @@ as argv inside the app's container, no shell involved.
 Flags:
   --schedule string       standard 5-field cron expression (required)
   --disabled                 create the task disabled (default: enabled)
-  --concurrency-policy string  allow, forbid, or replace: what happens if a previous run is still in flight when this task's next run is due (default: allow)
+  --concurrency-policy string  allow, forbid, replace, or queue: what happens if a previous run is still in flight when this task's next run is due (default: allow)
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")
@@ -304,11 +308,19 @@ func runAppsScheduledTasksUpdate(prog string, args []string, stdout, stderr io.W
 	scheduledTaskFlags(fs, &schedule, &disabled, &concurrencyPolicy)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsScheduledTasksUpdateUsage(prog)) }
 
-	leading, command, code, ok := parseScheduledTaskArgs(fs, args, stderr, prog, "apps scheduled-tasks update", 2)
-	if !ok {
-		return code
+	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return exitOK
+		}
+		return exitUsage
 	}
-	appName, id := leading[0], leading[1]
+	rest := fs.Args()
+	if len(rest) < 2 {
+		_, _ = fmt.Fprintf(stderr, "%s: apps scheduled-tasks update requires %s\n\n", prog, appAndTaskIDLabel)
+		fs.Usage()
+		return exitUsage
+	}
+	appName, id, command := rest[0], rest[1], rest[2:]
 	tokenFlag, apiURLFlag, profileFlag, jsonOut := *tokenFlagP, *apiURLFlagP, *profileFlagP, *jsonOutP
 	format, ferr := resolveOutputFormat(jsonOut, *outputFlagP)
 	if ferr != nil {
@@ -317,14 +329,26 @@ func runAppsScheduledTasksUpdate(prog string, args []string, stdout, stderr io.W
 	}
 	of := outputFlags{format, *queryFlagP}
 
-	if schedule == "" {
-		return reportError(stdout, stderr, jsonOut, newValidationError("--schedule is required"))
-	}
-
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	updated, err := client.UpdateScheduledTask(context.Background(), appName, id, scheduledTaskRequest{
-		Command: command, Schedule: schedule, Enabled: !disabled, ConcurrencyPolicy: concurrencyPolicy,
-	})
+	// The route replaces every field, so anything not passed is resent as saved.
+	current, err := client.GetScheduledTask(context.Background(), appName, id)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get scheduled task %q: %w", id, err))
+	}
+	req := scheduledTaskRequest{Command: current.Command, Schedule: current.Schedule, Enabled: current.Enabled, ConcurrencyPolicy: current.ConcurrencyPolicy}
+	if len(command) > 0 {
+		req.Command = command
+	}
+	if flagWasSet(fs, "schedule") {
+		req.Schedule = schedule
+	}
+	if flagWasSet(fs, "disabled") {
+		req.Enabled = !disabled
+	}
+	if flagWasSet(fs, "concurrency-policy") {
+		req.ConcurrencyPolicy = concurrencyPolicy
+	}
+	updated, err := client.UpdateScheduledTask(context.Background(), appName, id, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update scheduled task %q: %w", id, err))
 	}
@@ -336,17 +360,15 @@ func runAppsScheduledTasksUpdate(prog string, args []string, stdout, stderr io.W
 
 func appsScheduledTasksUpdateUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s apps scheduled-tasks update <app> <id> --schedule CRON [--disabled] -- <command> [args...]
+  %[1]s apps scheduled-tasks update <app> <id> [--schedule CRON] [--disabled] [-- <command> [args...]]
 
-Replaces every editable field of an existing scheduled task (a full
-replace, not a partial patch): --schedule and the command must be
-supplied on every call, the same as the value already saved. Omitting
---concurrency-policy resets it to allow, the same full-replace rule.
+Changes a scheduled task. Only what you pass changes: every flag or
+command left out keeps its saved value.
 
 Flags:
-  --schedule string       standard 5-field cron expression (required)
-  --disabled                 save the task disabled (default: enabled)
-  --concurrency-policy string  allow, forbid, or replace: what happens if a previous run is still in flight when this task's next run is due (default: allow; resupply the current value to keep it)
+  --schedule string       standard 5-field cron expression
+  --disabled                 save the task disabled (--disabled=false enables it)
+  --concurrency-policy string  allow, forbid, replace, or queue: what happens if a previous run is still in flight when this task's next run is due
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")
@@ -402,6 +424,8 @@ Flags:
 
 func runAppsScheduledTasksRun(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps scheduled-tasks run", "print the task as JSON to stdout and nothing else", stderr)
+	wait := fs.Bool("wait", false, "block until the run settles, print its output; exit 5 when it failed")
+	poll := fs.Duration("poll", 2*time.Second, "status poll interval with --wait")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsScheduledTasksRunUsage(prog)) }
 
 	appName, id, code, ok := parseAppAndTaskID(fs, args, stderr, prog, "apps scheduled-tasks run")
@@ -421,6 +445,9 @@ func runAppsScheduledTasksRun(prog string, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("run scheduled task %q: %w", id, err))
 	}
+	if *wait {
+		return waitForJobRun(prog, client, appName, id, started.RunID, *poll, of, stdout, stderr, jsonOut)
+	}
 
 	return writeScheduledTaskResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "run started for scheduled task %q (use \"%s apps scheduled-tasks get %s %s\" to see the result)\n", id, prog, appName, id)
@@ -433,10 +460,11 @@ func appsScheduledTasksRunUsage(prog string) string {
 
 Triggers an immediate run of a scheduled task, the same command the cron
 schedule itself would run. Returns as soon as the attempt is recorded and
-under way, not once the command finishes; "%[1]s apps scheduled-tasks
-get" is how you see the outcome.
+under way, not once the command finishes, unless --wait is set.
 
 Flags:
+  --wait                   wait for the run, print its output, exit 5 when it failed
+  --poll duration         status poll interval with --wait (default 2s)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

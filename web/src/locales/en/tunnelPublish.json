@@ -70,6 +70,7 @@
     "invalid_hostname": "Use a plain hostname inside a zone of the connected account, such as app.example.com.",
     "domain_in_use": "Another app already serves this hostname.",
     "confirm_required": "This would replace something that exists. Preview again and confirm.",
-    "not_published": "This hostname was not published from here."
+    "not_published": "This hostname was not published from here.",
+    "plan_changed": "This changed since you previewed it. Preview again."
   }
 }

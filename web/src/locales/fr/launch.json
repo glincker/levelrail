@@ -10,5 +10,19 @@
   "emptyTitle": "Aucune application",
   "emptyBody": "Déployez une application et elle apparaîtra ici.",
   "loadFailed": "Impossible de charger vos applications.",
-  "more": "Afficher plus"
+  "more": "Afficher plus",
+  "group": "Grouper par projet",
+  "noProject": "Aucun projet",
+  "otherProject": "Autre projet",
+  "groupFailed": "Impossible de charger vos projets, les applications ne sont donc pas groupées.",
+  "arrange": "Organiser",
+  "done": "Terminé",
+  "reset": "Réinitialiser l'ordre",
+  "arrangeHint": "Déplacez ou masquez des tuiles. La disposition est enregistrée dans ce navigateur.",
+  "moveBack": "Avancer {{name}}",
+  "moveForward": "Reculer {{name}}",
+  "moved": "{{name}} est maintenant {{position}} sur {{total}}",
+  "hideApp": "Masquer {{name}}",
+  "showApp": "Afficher {{name}}",
+  "allHidden": "Toutes les applications chargées sont masquées. Choisissez Organiser pour en réafficher une."
 }

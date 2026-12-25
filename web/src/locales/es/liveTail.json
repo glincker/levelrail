@@ -1,0 +1,24 @@
+{
+  "mode": "Vista",
+  "addApp": "Añadir una app",
+  "full": "El límite es de {{count}} apps",
+  "filter": "Filtrar líneas",
+  "pause": "Pausar",
+  "resume": "Reanudar ({{count}} nuevas)",
+  "retry": "Reintentar",
+  "remove": "Dejar de seguir {{app}}",
+  "label": "Logs en vivo",
+  "empty": "Añade hasta {{count}} apps para seguir sus logs juntas.",
+  "noMatch": "Ninguna línea coincide con el filtro.",
+  "waiting": "Esperando la primera línea.",
+  "modes": {
+    "search": "Búsqueda",
+    "live": "En vivo"
+  },
+  "state": {
+    "connecting": "Conectando",
+    "open": "En vivo",
+    "reconnecting": "Reconectando",
+    "closed": "Detenido"
+  }
+}

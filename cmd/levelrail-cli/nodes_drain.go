@@ -71,7 +71,12 @@ func runNodesDrain(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("wait for drain %s: %w", d.ID, err))
 		}
 	}
-	if err := renderResult(stdout, of.Format, of.Query, d, func() { printDrainHuman(stdout, d, wait) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, d, func() {
+		printDrainHuman(stdout, d, wait)
+		if wait && len(d.Moves) > 0 {
+			_, _ = fmt.Fprintf(stdout, "after maintenance, undo with: %s nodes undrain %s --bring-back\n", prog, d.NodeID)
+		}
+	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}

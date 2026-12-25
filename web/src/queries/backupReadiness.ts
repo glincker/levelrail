@@ -6,8 +6,10 @@ import { useApiMutation } from './useApiMutation'
 import type {
   BackupProtectReport,
   BackupReadiness,
+  ProtectRecipeChoice,
 } from '../types/backupReadiness'
 import { backupCoverageKeys } from './backupCoverage'
+import { backupProtectionKeys } from './backupProtection'
 
 export async function fetchBackupReadiness(): Promise<BackupReadiness> {
   const res = await fetch('/api/v1/backups/readiness')
@@ -60,14 +62,20 @@ export function useProtectPlan(targetId: string, enabled: boolean) {
 }
 
 export function useApplyProtect() {
-  return useApiMutation<BackupProtectReport, string>({
-    fn: (targetId) =>
+  return useApiMutation<
+    BackupProtectReport,
+    { targetId: string; recipes: ProtectRecipeChoice[] }
+  >({
+    fn: ({ targetId, recipes }) =>
       protectReport('/api/v1/backups/protect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(targetId ? { target_id: targetId } : {}),
+        body: JSON.stringify({
+          target_id: targetId || undefined,
+          recipes: recipes.length > 0 ? recipes : undefined,
+        }),
       }),
-    invalidate: [backupCoverageKeys.all],
+    invalidate: [backupCoverageKeys.all, backupProtectionKeys.all],
   })
 }
 

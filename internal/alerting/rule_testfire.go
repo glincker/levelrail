@@ -18,7 +18,7 @@ func (d *DeployDispatcher) SendRuleTest(ctx context.Context, r Rule) error {
 	if !hasOwnDestination(r) {
 		return ErrRuleTestNoChannel
 	}
-	target, err := d.db.RevealChannelTarget(ctx, r.ChannelID, r.NotifyURL)
+	target, err := d.db.RevealChannelTarget(ctx, r.ChannelID, r.NotifyKind, r.NotifyURL)
 	if err != nil {
 		return err
 	}
@@ -28,5 +28,5 @@ func (d *DeployDispatcher) SendRuleTest(ctx context.Context, r Rule) error {
 	}
 	r.Name = RuleTestPrefix + r.Name
 	r.Firing = true
-	return NewNotifier(d.client, d.sender, d.pushSender, r).Notify(ctx, Event{Rule: r, skipRoutes: true})
+	return NewNotifierWithPlugins(d.client, d.sender, d.pushSender, d.plugins, r).Notify(ctx, Event{Rule: r, skipRoutes: true})
 }

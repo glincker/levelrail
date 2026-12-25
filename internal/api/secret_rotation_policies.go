@@ -3,9 +3,11 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"github.com/glincker/levelrail/internal/secrets"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -116,6 +118,14 @@ func (b rotationBackend) SetValue(ctx context.Context, app, key, value string) e
 	if err := secrets.AppNamespace(app); err != nil {
 		return err
 	}
+	defer lockAppName(app)()
+	// A rename can finish while rotation waits; writing then would bring the old name back.
+	base := strings.TrimSuffix(key, secretrotation.PreviousSuffix)
+	if exists, err := b.rt.secrets.Exists(ctx, app, base); err != nil {
+		return err
+	} else if !exists {
+		return fmt.Errorf("secret %q no longer exists", base)
+	}
 	if err := b.rt.secrets.SetValueGuarded(ctx, app, key, value, false); err != nil {
 		return err
 	}
@@ -131,11 +141,17 @@ func (b rotationBackend) DeleteValue(ctx context.Context, app, key string) error
 	if !ok {
 		return errors.New("secret deletion is not supported by this store")
 	}
+	defer lockAppName(app)()
 	if _, err := b.rt.declareSecretEnv(ctx, app, key, false); err != nil {
 		return err
 	}
-	_, err := deleter.DeleteSecretValue(ctx, app, key)
-	return err
+	if _, err := deleter.DeleteSecretValue(ctx, app, key); err != nil {
+		return err
+	}
+	if !secretrotation.IsPreviousKey(key) {
+		return nil
+	}
+	return b.dropReleasedPrevious(ctx, app, app, key)
 }
 
 func (b rotationBackend) KeyState(ctx context.Context, app, key string) (bool, bool, time.Time, error) {
@@ -157,8 +173,38 @@ func (b rotationBackend) KeyState(ctx context.Context, app, key string) (bool, b
 	return false, false, time.Time{}, nil
 }
 
+const rotationHeldTitle = "Secret rotation waits, the app is protected"
+
+// HoldIfLocked notes the wait once per protection and key. The timeline remembers it, so neither the
+// next sweep nor a control plane restart repeats it.
+func (b rotationBackend) HoldIfLocked(ctx context.Context, app, key string) (bool, error) {
+	p, err := b.rt.appLock(ctx, app)
+	if err != nil || p == nil {
+		return false, err
+	}
+	events := b.rt.appEvents()
+	if events == nil {
+		return true, nil
+	}
+	// An unreadable time leaves since zero, which searches the whole timeline.
+	since, _ := time.Parse(time.RFC3339, p.ProtectedAt)
+	noted, err := events.ListAppEvents(ctx, app, nil, since, []string{store.AppEventConfigChange}, 0)
+	if err != nil || slices.ContainsFunc(noted, func(e store.AppEvent) bool {
+		return e.Title == rotationHeldTitle && slices.Contains(e.Keys, key)
+	}) {
+		return true, nil
+	}
+	if err := events.AddAppEvent(ctx, store.AppEvent{
+		AppName: app, Kind: store.AppEventConfigChange, Actor: appEventActorSystem, Title: rotationHeldTitle,
+		Detail: key + " stays as it is until the app is unprotected (" + p.Reason + ")", Keys: []string{key},
+	}); err != nil {
+		b.rt.logger.Warn("api: record held secret rotation failed", slog.String("error", err.Error()), slog.String("name", app))
+	}
+	return true, nil
+}
+
 func (b rotationBackend) Restart(ctx context.Context, app string) error {
-	if err := b.rt.apps.RestartService(ctx, app); err != nil {
+	if err := b.rt.restartKeepingPending(ctx, app); err != nil {
 		return err
 	}
 	if s := b.rt.appEvents(); s != nil {

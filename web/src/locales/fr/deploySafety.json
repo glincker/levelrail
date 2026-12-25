@@ -16,7 +16,8 @@
     "drain": "Drainage",
     "watch": "Surveillance post-déploiement",
     "rollback": "Rollback",
-    "pin": "Épingle de rollback"
+    "pin": "Épingle de rollback",
+    "smoke": "Tests de fumée"
   },
   "stage": {
     "pending": "En attente",
@@ -223,5 +224,56 @@
     "description": "L'app redéploie cette version antérieure.",
     "consequence": "L'app redéploie {{ref}}. Les versions suivantes restent dans l'historique.",
     "confirm": "Restaurer"
+  },
+  "smoke": {
+    "title": "Tests de fumée",
+    "unavailable": "Impossible de charger les tests de fumée.",
+    "retry": "Réessayer",
+    "run": "Vérifier maintenant",
+    "running": "Vérification",
+    "edit": "Modifier",
+    "setUp": "Configurer",
+    "answered": "{{code}} en {{ms}} ms",
+    "otherRelease": "Ce déploiement n'est pas la version active. La version active a répondu :",
+    "state": {
+      "passed": "Réussi",
+      "failed": "Échoué",
+      "skipped": "Ignoré",
+      "pending": "En attente",
+      "off": "Désactivé",
+      "none": "Non vérifié"
+    },
+    "hint": {
+      "off": "Listez les chemins auxquels votre application doit répondre après chaque déploiement. Un échec envoie une alerte ou annule la version.",
+      "waiting": "Pas encore de résultat pour ce déploiement. Les tests s'exécutent quand une version reçoit du trafic."
+    },
+    "trigger": {
+      "auto": "Vérifié après le déploiement",
+      "manual": "Vérifié à la main"
+    },
+    "form": {
+      "subtitle": "Chemins de cette application demandés après chaque déploiement.",
+      "enabled": "Vérifier chaque déploiement",
+      "paths": "Chemins et statut attendu",
+      "path": "Chemin {{n}}",
+      "status": "Statut attendu du chemin {{n}}",
+      "remove": "Retirer le chemin {{n}}",
+      "add": "Ajouter un chemin",
+      "pathsHint": "Jusqu'à {{max}} chemins. Un statut est un code, une liste ou une plage, comme 200 ou 200-399. Ne mettez pas de jeton dans un chemin.",
+      "onFailure": "En cas d'échec",
+      "notify": "Envoyer une alerte",
+      "rollback": "Revenir à la version précédente",
+      "onFailureHint": "Une application injoignable est ignorée et n'est jamais annulée.",
+      "attempts": "Échecs avant prise en compte",
+      "attemptsHint": "Une vérification toutes les {{interval}}.",
+      "timeout": "Délai par chemin",
+      "timeoutHint": "Par exemple 5s.",
+      "default": "Par défaut",
+      "nextDeploy": "S'applique dès le prochain déploiement.",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement",
+      "saved": "Tests de fumée enregistrés"
+    }
   }
 }

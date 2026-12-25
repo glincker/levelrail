@@ -26,9 +26,13 @@ import { formatTime } from '@/lib/formatDate'
 export function ReenrollNodeDialog({
   node,
   defaultOpen = false,
+  triggerLabel,
+  onCreated,
 }: {
   node: NodeResource
   defaultOpen?: boolean
+  triggerLabel?: string
+  onCreated?: () => void
 }) {
   const { t } = useTranslation('nodes')
   const [open, setOpen] = useState(defaultOpen)
@@ -63,7 +67,7 @@ export function ReenrollNodeDialog({
         }}
       >
         <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
-        {t('reenroll.trigger')}
+        {triggerLabel ?? t('reenroll.trigger')}
       </Button>
       <ModalShell
         open={open}
@@ -158,7 +162,12 @@ export function ReenrollNodeDialog({
                   type="button"
                   disabled={createToken.isPending}
                   onClick={() => {
-                    createToken.mutate(node.id, { onSuccess: setCreated })
+                    createToken.mutate(node.id, {
+                      onSuccess: (res) => {
+                        setCreated(res)
+                        onCreated?.()
+                      },
+                    })
                   }}
                 >
                   {createToken.isPending

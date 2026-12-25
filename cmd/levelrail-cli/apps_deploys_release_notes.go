@@ -21,7 +21,7 @@ func runAppsDeploysReleaseNotes(prog string, args []string, stdout, stderr io.Wr
 	if !ok {
 		return exitCode
 	}
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "apps deploys release-notes", "an app name", fs.Args())
 	if len(rest) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: apps deploys release-notes requires exactly one app name\n\n", prog)
 		fs.Usage()

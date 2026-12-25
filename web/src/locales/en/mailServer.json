@@ -446,10 +446,6 @@
     "fingerprint": "SHA-256",
     "selfSigned": "Self-signed",
     "notServed": "No certificate is served yet",
-    "probeError": "Probe failed: {{message}}",
-    "obtain": "Obtain certificate",
-    "obtaining": "Requesting",
-    "obtained": "Certificate requested",
-    "failed": "Could not obtain a certificate"
+    "probeError": "Probe failed: {{message}}"
   }
 }

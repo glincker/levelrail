@@ -478,7 +478,12 @@ func (e *Engine) certReminderReset(id string, now time.Time, keep bool) {
 
 // SetNoiseControl enables silences, grouping, flapping control and alert
 // history. Unset, every transition notifies directly.
-func (e *Engine) SetNoiseControl(n *NoiseControl) { e.noise = n }
+func (e *Engine) SetNoiseControl(n *NoiseControl) {
+	e.noise = n
+	if n != nil {
+		n.enrich = e.enrichEvent
+	}
+}
 
 // Tick evaluates every enabled rule once; one rule's error is joined into the result and never stops the others.
 func (e *Engine) Tick(ctx context.Context) error {
@@ -490,6 +495,11 @@ func (e *Engine) Tick(ctx context.Context) error {
 	now := e.now()
 	var errs []error
 	if e.noise != nil {
+		live := make(map[string]bool, len(rules))
+		for _, r := range rules {
+			live[r.ID] = e.defaultsOn == nil || !IsDefaultRule(r) || e.defaultsOn(ctx)
+		}
+		e.noise.forgetGone(live)
 		defer e.noise.Sweep(ctx, now, e.sendEvent)
 	}
 
@@ -538,7 +548,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 			if r.ID == DefaultCrashloopRuleID && r.ResourceID == DefaultRuleResource {
 				next, backupMissingNoticeText = EvaluateCrashloopAll(e.tracker, r, e.defaultThresholds(ctx).CrashloopRestarts, now)
 			} else {
-				next = EvaluateCrashloop(e.tracker, r, now)
+				next, backupMissingNoticeText = evaluateCrashloop(e.tracker, r, now)
 			}
 		case KindOOMKilled:
 			next = EvaluateOOMKilled(e.tracker, r, now)
@@ -1044,6 +1054,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 		}
 
 		if e.noise != nil {
+			e.noise.restoreHeld(ctx, r, next, now)
 			next = e.noise.ApplyStreak(r, next, now)
 		}
 		becameFiring := next.Firing && !r.Firing
@@ -1085,7 +1096,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 			if e.onFiring != nil {
 				e.onFiring(ctx, next)
 			}
-			if r.Kind == KindCrashloop && e.autoRollback != nil && r.ResourceID != DefaultRuleResource {
+			if r.Kind == KindCrashloop && e.autoRollback != nil && r.ResourceID != DefaultRuleResource && e.tracker.webCrashlooping(r, now) {
 				MaybeAutoRollback(ctx, e.autoRollback, e.autoRollbackNudger, e.autoRollbackTracker, next.ResourceID, e.logger)
 			}
 			if r.Kind == KindSLOBurn && e.sloAutoRollback != nil {
@@ -1117,6 +1128,9 @@ func (e *Engine) Tick(ctx context.Context) error {
 			}
 			e.dispatch(ctx, next, true, nil, nil, nil, nil, nil, nil, "", "", "", "")
 		case stillFiring:
+			if e.noise != nil && next.Enabled {
+				e.noise.refreshHeld(ctx, e.buildEvent(next, false, certNotices, patchNotices, diskSpaceNotices, resourceUsageNotices, domainHealthNotices, nodeNotices, taskFailureNotice, backupMissingNoticeText, sloNotice, versionSkewNotice), now)
+			}
 			if e.escalationDue(ctx, next, now) {
 				e.escalate(ctx, next, Event{Rule: next})
 			}
@@ -1145,7 +1159,9 @@ func (e *Engine) Tick(ctx context.Context) error {
 			}
 			// A still-firing rule sends no repeat notification, so re-check auto-rollback each tick for a new bad deploy.
 			// Gated on an existing autoRollbackTracker entry to skip a store round trip for other rules.
-			if r.Kind == KindCrashloop && e.autoRollback != nil && e.autoRollbackTracker.armed(next.ResourceID) {
+			// A rule a worker set firing still owes web its first check once web loops too.
+			if r.Kind == KindCrashloop && e.autoRollback != nil && r.ResourceID != DefaultRuleResource && e.tracker.webCrashlooping(r, now) &&
+				(e.autoRollbackTracker.armed(next.ResourceID) || e.tracker.workerCrashlooping(r, now)) {
 				MaybeAutoRollback(ctx, e.autoRollback, e.autoRollbackNudger, e.autoRollbackTracker, next.ResourceID, e.logger)
 			}
 			// Same as the crashloop check above, for SLO-burn rules.
@@ -1187,10 +1203,33 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 		return
 	}
 
-	ev := Event{Rule: r, Resolved: resolved}
-	if (r.Kind == KindCrashloop || r.Kind == KindOOMKilled) && !resolved {
-		ev.LogLines = e.fetchRecentLogLines(ctx, r.target())
+	ev := e.buildEvent(r, resolved, certNotices, patchNotices, diskSpaceNotices, resourceUsageNotices, domainHealthNotices, nodeNotices, taskFailureNotice, backupMissingNotice, sloNotice, versionSkewNotice)
+	if e.noise == nil {
+		e.enrichEvent(ctx, &ev)
+		_ = e.sendEvent(ctx, ev)
+		return
 	}
+	// A rule that watches every app is enriched once it is known which app the notice is about.
+	if len(r.firing) == 0 {
+		e.enrichEvent(ctx, &ev)
+	}
+	e.noise.Route(ctx, ev, time.Now(), e.sendEvent)
+}
+
+// enrichEvent adds the log lines and recent changes of the app a firing event is about.
+func (e *Engine) enrichEvent(ctx context.Context, ev *Event) {
+	if ev.Resolved {
+		return
+	}
+	if ev.Rule.Kind == KindCrashloop || ev.Rule.Kind == KindOOMKilled {
+		ev.LogLines = e.fetchRecentLogLines(ctx, ev.Rule.target())
+	}
+	e.attachChanges(ctx, ev)
+}
+
+// buildEvent puts what the evaluation found into an event. It reads nothing, so it is cheap on every tick.
+func (e *Engine) buildEvent(r Rule, resolved bool, certNotices, patchNotices, diskSpaceNotices, resourceUsageNotices, domainHealthNotices, nodeNotices []string, taskFailureNotice, backupMissingNotice, sloNotice, versionSkewNotice string) Event {
+	ev := Event{Rule: r, Resolved: resolved}
 	if (r.Kind == KindCertExpiry || r.Kind == KindCertExpiring || r.Kind == KindCertRenewalStalled || r.Kind == KindParkedDomainCertExpiry) && !resolved {
 		ev.CertNotices = certNotices
 		if r.Kind == KindCertExpiry {
@@ -1218,7 +1257,7 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 	if (r.Kind == KindDomainHealth || r.Kind == KindDomainNotResolving || r.Kind == KindDomainTrafficDrop) && !resolved {
 		ev.DomainHealthNotices = domainHealthNotices
 	}
-	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindCostAnomaly || r.Kind == KindBackupUnprotected || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindSecretExpiring || r.Kind == KindCertWriteFailing || r.Kind == KindCertServedMismatch || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindMonitorUnknown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || r.Kind == KindQueryWatch || r.Kind == KindMeshLinkDown || IsDefaultRule(r)) && !resolved {
+	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindCostAnomaly || r.Kind == KindBackupUnprotected || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindSecretExpiring || r.Kind == KindCertWriteFailing || r.Kind == KindCertServedMismatch || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindMonitorUnknown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || r.Kind == KindQueryWatch || r.Kind == KindMeshLinkDown || r.Kind == KindCrashloop || IsDefaultRule(r)) && !resolved {
 		ev.BackupMissingNotice = backupMissingNotice
 	}
 	if r.Kind == KindVersionSkew && !resolved {
@@ -1235,15 +1274,7 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 		ev.LogNotice, ev.LogLines = e.logRule.take(r.ID)
 	}
 
-	if !resolved {
-		e.attachChanges(ctx, &ev)
-	}
-
-	if e.noise != nil {
-		e.noise.Route(ctx, ev, time.Now(), e.sendEvent)
-		return
-	}
-	_ = e.sendEvent(ctx, ev)
+	return ev
 }
 
 func (e *Engine) attachChanges(ctx context.Context, ev *Event) {
@@ -1295,7 +1326,12 @@ func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 		out.Rule = target
 		if e.noise != nil {
 			if err := e.noise.allowRoute(ctx, target, ev.Resolved, e.now()); err != nil {
-				recordDelivery(ctx, e.rules, e.logger, target.ChannelID, deliveryTrigger(ev), err)
+				if ev.released == "" || !e.noise.heldAgain(r.ID, target.ChannelID, err) {
+					recordDelivery(ctx, e.rules, e.logger, target.ChannelID, triggerAlertHeld, err)
+				}
+				if ev.released != "" {
+					sendErrs = append(sendErrs, err)
+				}
 				continue
 			}
 		}
@@ -1309,8 +1345,17 @@ func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 	if !hasOwn && !delivered {
 		errs = append(errs, sendErrs...)
 	}
-	return errors.Join(errs...)
+	err := errors.Join(errs...)
+	if err != nil && delivered {
+		return &partialDeliveryError{err}
+	}
+	return err
 }
+
+// partialDeliveryError is a failed send that at least one routed channel did take.
+type partialDeliveryError struct{ error }
+
+func (p *partialDeliveryError) Unwrap() error { return p.error }
 
 func deliveryTrigger(ev Event) string {
 	if ev.Resolved {
@@ -1353,12 +1398,12 @@ func (e *Engine) deliverTo(ctx context.Context, ev Event) error {
 // channelTargetRevealer is the optional RuleStore surface that decrypts
 // a sealed channel's destination at send time.
 type channelTargetRevealer interface {
-	RevealChannelTarget(ctx context.Context, channelID, target string) (string, error)
+	RevealChannelTarget(ctx context.Context, channelID string, kind NotifyKind, target string) (string, error)
 }
 
 func (e *Engine) revealRuleTarget(ctx context.Context, r *Rule) error {
 	if rv, ok := e.rules.(channelTargetRevealer); ok {
-		target, err := rv.RevealChannelTarget(ctx, r.ChannelID, r.NotifyURL)
+		target, err := rv.RevealChannelTarget(ctx, r.ChannelID, r.NotifyKind, r.NotifyURL)
 		if err != nil {
 			return err
 		}

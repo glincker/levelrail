@@ -278,6 +278,8 @@ type createWebhookRequest struct {
 	PushEvents            bool   `json:"push_events"`
 	TagPushEvents         bool   `json:"tag_push_events"`
 	MergeRequestsEvents   bool   `json:"merge_requests_events"`
+	NoteEvents            bool   `json:"note_events"`
+	ReleasesEvents        bool   `json:"releases_events"`
 	Token                 string `json:"token"`
 	EnableSSLVerification bool   `json:"enable_ssl_verification"`
 }
@@ -290,15 +292,61 @@ type createWebhookRequest struct {
 // GitLab never sends the "Merge Request Hook" delivery
 // internal/webhook's GitLab pull-request parsing expects, so preview
 // environments would silently never trigger for a connected project.
+// note_events carries the merge request comments that comment commands read.
 func (c *Client) CreateProjectWebhook(ctx context.Context, instanceURL, accessToken string, projectID int64, hookURL, secretToken string) error {
 	body, err := json.Marshal(createWebhookRequest{
-		URL: hookURL, PushEvents: true, TagPushEvents: true, MergeRequestsEvents: true, Token: secretToken, EnableSSLVerification: true,
+		URL: hookURL, PushEvents: true, TagPushEvents: true, MergeRequestsEvents: true, NoteEvents: true, ReleasesEvents: true, Token: secretToken, EnableSSLVerification: true,
 	})
 	if err != nil {
 		return fmt.Errorf("gitlabapp: marshal webhook request: %w", err)
 	}
 	u := apiBaseURL(instanceURL) + "/projects/" + strconv.FormatInt(projectID, 10) + "/hooks"
 	return c.do(ctx, http.MethodPost, u, "Bearer "+accessToken, bytes.NewReader(body), nil)
+}
+
+// projectWebhookIDs lists the hooks of projectID that point at hookURL.
+func (c *Client) projectWebhookIDs(ctx context.Context, instanceURL, accessToken string, projectID int64, hookURL string) ([]int64, error) {
+	var out []int64
+	for page := 1; page <= listPageCap; page++ {
+		var resp []struct {
+			ID  int64  `json:"id"`
+			URL string `json:"url"`
+		}
+		u := fmt.Sprintf("%s/projects/%d/hooks?per_page=%d&page=%d", apiBaseURL(instanceURL), projectID, listPerPage, page)
+		if err := c.do(ctx, http.MethodGet, u, "Bearer "+accessToken, nil, &resp); err != nil {
+			return nil, err
+		}
+		for _, h := range resp {
+			if h.URL == hookURL {
+				out = append(out, h.ID)
+			}
+		}
+		if len(resp) < listPerPage {
+			break
+		}
+	}
+	return out, nil
+}
+
+// HasProjectWebhook reports whether a hook of projectID already points at hookURL.
+func (c *Client) HasProjectWebhook(ctx context.Context, instanceURL, accessToken string, projectID int64, hookURL string) (bool, error) {
+	ids, err := c.projectWebhookIDs(ctx, instanceURL, accessToken, projectID, hookURL)
+	return len(ids) > 0, err
+}
+
+// DeleteProjectWebhook removes the hooks pointing at hookURL; it is a no-op when none exists.
+func (c *Client) DeleteProjectWebhook(ctx context.Context, instanceURL, accessToken string, projectID int64, hookURL string) error {
+	ids, err := c.projectWebhookIDs(ctx, instanceURL, accessToken, projectID, hookURL)
+	if err != nil {
+		return err
+	}
+	for _, id := range ids {
+		u := fmt.Sprintf("%s/projects/%d/hooks/%d", apiBaseURL(instanceURL), projectID, id)
+		if err := c.do(ctx, http.MethodDelete, u, "Bearer "+accessToken, nil, nil); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // encodedProjectID escapes projectPath ("namespace/project" or

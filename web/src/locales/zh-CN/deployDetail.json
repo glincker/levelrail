@@ -13,6 +13,7 @@
     "title": "部署状态",
     "now": "当前",
     "next": {
+      "heldNode": "服务器恢复后会自动执行。如需放弃，请取消。",
       "queued": "排在它前面的部署完成后会自动开始。",
       "held": "请从部署历史中释放它,或等待冻结窗口结束。",
       "building": "构建成功后,新容器会启动,并且必须通过健康检查才会接收流量。",
@@ -37,6 +38,7 @@
       "buildDone": "构建完成"
     },
     "headline": {
+      "heldNode": "此部署正在等待 {{node}} 恢复。",
       "queued": "此部署正排在另一个部署之后。",
       "queuedWhy": "此部署已排队:{{reason}}。",
       "held": "此部署已暂缓。{{reason}}",
@@ -430,6 +432,27 @@
     "rollbackFailed": "无法回滚。",
     "retryWhy": "重新构建分支上的最新提交，而不是失败的那次提交。"
   },
+  "repoFix": {
+    "title": "在仓库中修复",
+    "intro": "对 {{repo}} 的这项更改可解决失败原因。在您打开拉取请求之前不会写入任何内容，也绝不会自动合并。",
+    "newFile": "{{path}}（新文件）",
+    "changed": "此文件在部署失败后已更改。预览显示的是当前版本。",
+    "switchBuild": "合并后，请将构建方式改为 Dockerfile。",
+    "open": "打开拉取请求",
+    "opening": "正在打开...",
+    "target": "将打开合并到 {{base}} 的拉取请求。",
+    "defaultBranch": "默认分支",
+    "opened": "拉取请求 #{{number}} 已打开",
+    "diffLabel": "对 {{path}} 的更改",
+    "noConnection": "更改代码可能修复此构建，但此应用没有可以打开拉取请求的 Git 连接。",
+    "hasSecret": "更改代码可能修复此构建，但该文件似乎包含凭据，因此未显示。请先移除凭据。",
+    "mergeRequest": {
+      "intro": "对 {{repo}} 的这项更改可解决失败原因。在您打开合并请求之前不会写入任何内容，也绝不会自动合并。",
+      "open": "打开合并请求",
+      "target": "将打开合并到 {{base}} 的合并请求。",
+      "opened": "合并请求 #{{number}} 已打开"
+    }
+  },
   "repair": {
     "title": "修复助手",
     "intro": "为这次失败的部署提供类型化的修复方案。在您批准之前不会做任何更改。",
@@ -527,6 +550,18 @@
       "cached": "本服务器已有",
       "noCredential": "公共镜像，无需登录",
       "other": "无需执行"
-    }
+    },
+    "pace": {
+      "faster": "比上次成功部署（{{last}}）快 {{diff}}",
+      "slower": "比上次成功部署（{{last}}）慢 {{diff}}",
+      "same": "与上次成功部署（{{last}}）基本持平",
+      "reference": "上次成功部署耗时 {{last}}"
+    },
+    "fix": "修复方法：{{fix}}"
+  },
+  "liveUrl": {
+    "title": "应用已上线",
+    "copy": "复制 URL",
+    "addDomain": "添加域名"
   }
 }

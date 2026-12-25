@@ -7,6 +7,7 @@ import (
 	"io"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/edgefw"
@@ -36,6 +37,8 @@ func (w *whenList) Set(v string) error { *w = append(*w, v); return nil }
 
 type fwRuleFlags struct {
 	name, note, scope, action string
+	app                       string
+	try                       bool
 	when                      whenList
 	disabled                  bool
 	rate, window              int
@@ -46,6 +49,8 @@ func (rf *fwRuleFlags) define(fs *flag.FlagSet) {
 	fs.StringVar(&rf.name, "name", "", "rule name")
 	fs.StringVar(&rf.note, "note", "", "optional note")
 	fs.StringVar(&rf.scope, "scope", "", "host the rule applies to (default: every host)")
+	fs.StringVar(&rf.app, "app", "", "app the rule applies to, on every domain it has (instead of --scope)")
+	fs.BoolVar(&rf.try, "try", false, "only count what the rule would stop; promote it later")
 	fs.StringVar(&rf.action, "action", "", "allow, deny, challenge, log or rate_limit")
 	fs.Var(&rf.when, "when", `condition "FIELD OP VALUE", repeat to require all`)
 	fs.BoolVar(&rf.disabled, "disabled", false, "create or keep the rule switched off")
@@ -64,6 +69,15 @@ func (rf *fwRuleFlags) apply(base edgefw.Rule, set func(string) bool) (edgefw.Ru
 	}
 	if set("scope") {
 		r.Scope = rf.scope
+	}
+	if rf.app != "" {
+		if rf.scope != "" {
+			return edgefw.Rule{}, errors.New("use --scope or --app, not both")
+		}
+		r.Scope = edgefw.AppScopePrefix + rf.app
+	}
+	if set("try") {
+		r.DryRun = rf.try
 	}
 	if set("action") {
 		r.Action = edgefw.Action(rf.action)
@@ -126,6 +140,10 @@ func runFwRules(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 			return c.fail(stdout, stderr, "delete firewall rule", err)
 		}
 		return c.emit(stdout, stderr, map[string]bool{"deleted": true}, func() { _, _ = fmt.Fprintf(stdout, "rule %s deleted\n", c.args[0]) })
+	case "promote":
+		return runFwRulePromote(prog, rest, stdout, stderr, lookupEnv)
+	case "preview":
+		return runFwRulePreview(prog, rest, stdout, stderr, lookupEnv)
 	case "move":
 		return runFwRuleMove(prog, rest, stdout, stderr, lookupEnv)
 	}
@@ -159,18 +177,9 @@ func runFwRuleUpdate(prog string, args []string, stdout, stderr io.Writer, looku
 	if !ok {
 		return code
 	}
-	rules, err := c.client.ListFirewallEdgeRules(bg())
+	cur, err := c.loadRule(c.args[0])
 	if err != nil {
-		return c.fail(stdout, stderr, "load firewall rules", err)
-	}
-	var cur *apiclient.FirewallEdgeRule
-	for i := range rules {
-		if rules[i].ID == c.args[0] {
-			cur = &rules[i]
-		}
-	}
-	if cur == nil {
-		return c.fail(stdout, stderr, "update firewall rule", errors.New("no rule with id "+c.args[0]))
+		return c.fail(stdout, stderr, "update firewall rule", err)
 	}
 	r, err := rf.apply(cur.Rule, visited(fs))
 	if err != nil {
@@ -315,7 +324,7 @@ func runFwBots(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 
 func runFwAttack(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	usage := func() int {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s firewall ingress attack-mode on [--minutes N] [--challenge]\n  %[1]s firewall ingress attack-mode off\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s firewall ingress attack-mode on [--for 1h|6h|24h] [--challenge]\n  %[1]s firewall ingress attack-mode off\n", prog)
 		return exitUsage
 	}
 	if len(args) == 0 {
@@ -328,15 +337,23 @@ func runFwAttack(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 	var minutes int
 	var challenge bool
+	var lasts time.Duration
 	c, code, ok := parseFirewallCall(prog, args[1:], stderr, lookupEnv, fwSpec{label: "firewall ingress attack-mode " + args[0], summary: "Turns instance-wide attack mode on or off. It lapses by itself.",
 		define: func(fs *flag.FlagSet) {
 			if args[0] == "on" {
 				fs.IntVar(&minutes, "minutes", 0, "how long to stay on (0 = instance default)")
+				fs.DurationVar(&lasts, "for", 0, "how long to stay on, such as 1h, 6h or 24h (instead of --minutes)")
 				fs.BoolVar(&challenge, "challenge", false, "also challenge every visitor with the browser check")
 			}
 		}})
 	if !ok {
 		return code
+	}
+	if lasts != 0 {
+		if minutes != 0 || lasts < time.Minute {
+			return reportError(stdout, stderr, c.jsonOut, newValidationError("use --for with at least 1m, or --minutes, not both"))
+		}
+		minutes = int(lasts / time.Minute)
 	}
 	var res apiclient.FirewallEdgeAttack
 	var err error

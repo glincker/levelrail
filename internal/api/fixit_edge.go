@@ -10,9 +10,13 @@ import (
 
 	"github.com/glincker/levelrail/internal/fixit"
 	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
-const settingObservedProxy = "ingress_observed_proxy"
+const (
+	settingObservedProxy = "ingress_observed_proxy"
+	trustedProxiesFixID  = "settings.ingress.trusted_proxies"
+)
 
 // observeUpstreamProxy remembers the proxy seen on an authenticated dashboard
 // request. Unauthenticated callers never reach it: a spoofed header must not become a trust suggestion.
@@ -56,18 +60,21 @@ func (rt *Router) observedProxy(ctx context.Context) *edgeDetection {
 }
 
 func (rt *Router) trustedProxiesActive(ctx context.Context) bool {
+	if list, saved, err := rt.runtimeSettings.SavedList(ctx, runtimesettings.KeyIngressTrustedProxies); saved || err != nil {
+		return len(list) > 0
+	}
 	return strings.TrimSpace(rt.domainPolicy.env(ingress.EnvTrustedProxies)) != "" || rt.edgeTrustedProxiesSet(ctx)
 }
 
 func (rt *Router) trustedProxiesFix() fixit.Fix {
 	return fixit.Fix{
-		ID: "settings.ingress.trusted_proxies", CheckID: "trusted_proxies", Subject: SubjectSettings, Kind: fixit.KindAuto,
+		ID: trustedProxiesFixID, CheckID: "trusted_proxies", Subject: SubjectSettings, Kind: fixit.KindAuto,
 		Title: "Trust the proxy in front of this server",
 		Why:   "Requests arrive through a proxy, so apps and per-visitor limits see the proxy address instead of the real visitor.",
 		Risk:  fixit.RiskSafe, Reversible: true, Needs: AbilityRoot, NoStanding: true,
 		Detect: func(ctx context.Context) (fixit.Applicability, error) {
 			a := fixit.Applicability{Changes: []fixit.Change{}}
-			if rt.edgeStore() == nil || rt.trustedProxiesActive(ctx) {
+			if rt.edgeStore() == nil || rt.trustedProxiesSaved(ctx) || rt.trustedProxiesActive(ctx) {
 				return a, nil
 			}
 			det := rt.observedProxy(ctx)
@@ -90,7 +97,7 @@ func (rt *Router) trustedProxiesFix() fixit.Fix {
 			if st == nil || det == nil || det.Suggested == "" {
 				return fixit.ErrCannotFixHere
 			}
-			if rt.trustedProxiesActive(ctx) {
+			if rt.trustedProxiesSaved(ctx) || rt.trustedProxiesActive(ctx) {
 				return errors.New("trusted proxies are already set")
 			}
 			cur, err := st.GetIngressEdgeSettings(ctx)

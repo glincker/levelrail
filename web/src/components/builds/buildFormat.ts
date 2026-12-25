@@ -78,3 +78,20 @@ export function matchesBuildStatus(
     ? status === 'queued' || status === 'held'
     : status === filter
 }
+
+export function matchesBuildQuery(
+  row: {
+    app: string
+    id: string
+    branch?: string
+    commit_sha?: string
+    node?: string
+  },
+  query: string,
+): boolean {
+  const q = query.trim().toLowerCase()
+  if (!q) return true
+  return [row.app, row.id, row.branch, row.commit_sha, row.node].some((v) =>
+    v?.toLowerCase().includes(q),
+  )
+}

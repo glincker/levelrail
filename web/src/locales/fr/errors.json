@@ -26,7 +26,8 @@
     "last1": "Dernière heure",
     "last24": "24 dernières heures",
     "last168": "7 derniers jours",
-    "last720": "30 derniers jours"
+    "last720": "30 derniers jours",
+    "search": "Rechercher dans les titres"
   },
   "list": {
     "empty": "Aucune erreur dans cette période. Dès que votre SDK en signale une, elle apparaît ici.",
@@ -39,7 +40,82 @@
     "deploy": "Déploiement {{id}}",
     "emptyTitle": "Aucune erreur",
     "emptyOff": "Le suivi des erreurs est désactivé pour cette app, rien n'est donc collecté. Activez-le pour obtenir un DSN.",
-    "emptyAction": "Configurer le suivi des erreurs"
+    "emptyAction": "Configurer le suivi des erreurs",
+    "noMatch": "Aucun titre ne correspond à la recherche.",
+    "select": "Sélectionner {{title}}"
+  },
+  "bulk": {
+    "label": "Modifier plusieurs erreurs",
+    "selectShown": "Sélectionner tout ce qui est affiché",
+    "selected": "{{selected}} sur {{shown}} affichées sélectionnées",
+    "noAccess": "Vous n'avez pas le droit de modifier le statut des erreurs.",
+    "confirmTitle": {
+      "resolved_one": "Résoudre {{count}} erreur ?",
+      "resolved_other": "Résoudre {{count}} erreurs ?",
+      "resolved_many": "Résoudre {{count}} erreurs ?",
+      "ignored_one": "Ignorer {{count}} erreur ?",
+      "ignored_other": "Ignorer {{count}} erreurs ?",
+      "ignored_many": "Ignorer {{count}} erreurs ?",
+      "open_one": "Rouvrir {{count}} erreur ?",
+      "open_other": "Rouvrir {{count}} erreurs ?",
+      "open_many": "Rouvrir {{count}} erreurs ?"
+    },
+    "confirmBody": {
+      "resolved": "Une erreur résolue se rouvre si elle se reproduit.",
+      "ignored_one": "Ignorer masque aussi les événements suivants de cette erreur. Elle reste masquée jusqu'à sa réouverture.",
+      "ignored_other": "Ignorer masque aussi les événements suivants de ces erreurs. Elles restent masquées jusqu'à leur réouverture.",
+      "ignored_many": "Ignorer masque aussi les événements suivants de ces erreurs. Elles restent masquées jusqu'à leur réouverture.",
+      "open": "Les erreurs rouvertes reviennent dans la liste des erreurs ouvertes."
+    },
+    "title": {
+      "resolved": "Résolution des erreurs",
+      "ignored": "Mise en sourdine des erreurs",
+      "open": "Réouverture des erreurs",
+      "undo": "Annulation du changement"
+    },
+    "progress": "{{processed}} sur {{total}} traitées",
+    "keepOpen": "Gardez cette page ouverte jusqu'à la fin.",
+    "done": {
+      "resolved_one": "{{count}} résolue.",
+      "resolved_other": "{{count}} résolues.",
+      "resolved_many": "{{count}} résolues.",
+      "ignored_one": "{{count}} ignorée.",
+      "ignored_other": "{{count}} ignorées.",
+      "ignored_many": "{{count}} ignorées.",
+      "open_one": "{{count}} rouverte.",
+      "open_other": "{{count}} rouvertes.",
+      "open_many": "{{count}} rouvertes.",
+      "undo_one": "{{count}} rétablie.",
+      "undo_other": "{{count}} rétablies.",
+      "undo_many": "{{count}} rétablies."
+    },
+    "changed_one": "{{count}} a changé entre-temps et reste en l'état.",
+    "changed_other": "{{count}} ont changé entre-temps et restent en l'état.",
+    "changed_many": "{{count}} ont changé entre-temps et restent en l'état.",
+    "gone_one": "{{count}} n'existe plus.",
+    "gone_other": "{{count}} n'existent plus.",
+    "gone_many": "{{count}} n'existent plus.",
+    "left_one": "{{count}} sans confirmation de modification.",
+    "left_other": "{{count}} sans confirmation de modification.",
+    "left_many": "{{count}} sans confirmation de modification.",
+    "stopped": {
+      "auth": "Arrêté : votre session est terminée. Reconnectez-vous.",
+      "forbidden": "Arrêté : vous n'avez pas le droit de modifier les erreurs.",
+      "limited": "Arrêté : trop de requêtes. Patientez un instant puis réessayez."
+    },
+    "state": {
+      "changed": "Modifiée entre-temps, laissée en l'état",
+      "gone": "N'existe plus",
+      "refused": "Refusée",
+      "unclear": "Incertain, vérifiez dans la liste",
+      "notSent": "Non envoyée"
+    },
+    "undo": "Annuler",
+    "close": "Fermer",
+    "leaveTitle": "Arrêter l'exécution ?",
+    "leaveBody": "Les erreurs non envoyées restent en l'état.",
+    "leave": "Arrêter et quitter",
+    "stay": "Continuer"
   },
   "level": {
     "fatal": "Fatale",
@@ -74,5 +150,30 @@
     "files_one": "{{count}} fichier",
     "files_other": "{{count}} fichiers",
     "files_many": "{{count}} fichiers"
+  },
+  "suspects": {
+    "title": "Cause probable",
+    "copy": "Copier comme ticket",
+    "deploy": "Déploiement {{ref}}",
+    "live": "En ligne",
+    "byRelease": "L'erreur a signalé cette version",
+    "byTime": "En ligne à la première apparition de l'erreur",
+    "likely": "Probable",
+    "files": "Modifie {{files}}",
+    "loadError": "Impossible de trouver la cause probable : {{message}}",
+    "notes": {
+      "no_deploy": "Aucun déploiement enregistré n'était en ligne à la première apparition de cette erreur.",
+      "deploy_in_progress": "Un autre déploiement était en cours à la première apparition de cette erreur, elle peut donc lui appartenir.",
+      "no_previous": "C'est le plus ancien déploiement enregistré, il n'y a donc rien à comparer.",
+      "same_commit": "Ce déploiement utilise le même commit que le précédent. Vérifiez plutôt ses paramètres et variables.",
+      "no_commit": "L'un des deux déploiements n'a pas de commit enregistré, les commits ne peuvent donc pas être listés.",
+      "no_source": "Cette application n'a pas de source Git connectée, les commits ne peuvent donc pas être listés.",
+      "history_unavailable": "Le fournisseur Git n'a pas renvoyé l'historique des commits.",
+      "out_of_range": "Le commit du déploiement précédent n'est pas dans l'historique récent, les commits ne peuvent donc pas être listés.",
+      "files_unavailable": "Les fichiers modifiés n'ont pas pu être lus chez le fournisseur Git, les commits sont donc seulement triés par date.",
+      "no_stack_files": "La trace ne nomme aucun fichier de cette application, les commits sont donc seulement triés par date.",
+      "no_match": "Aucun commit listé ne modifie un fichier de la trace.",
+      "commits_truncated": "Seuls les commits les plus récents de ce déploiement sont listés."
+    }
   }
 }

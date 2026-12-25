@@ -22,7 +22,7 @@ func identityTestServer(id, finger string) *httptest.Server {
 }
 
 func TestCheckLoginServer_RefusesPinnedProfileWithoutReauth(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	srv := identityTestServer("inst_BBBBBBBBBBBBBBBB", "cccc-dddd")
 	defer srv.Close()
 	pinned := credentials{APIURL: srv.URL, Token: "t", InstanceID: "inst_AAAAAAAAAAAAAAAA", Fingerprint: "aaaa-bbbb", ServerName: "Alpha"}
@@ -51,7 +51,7 @@ func TestCheckLoginServer_RefusesPinnedProfileWithoutReauth(t *testing.T) {
 }
 
 func TestConfirmTrust_PinsOnYesAndRefusesNonInteractive(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	if err := writeCredentialsFile("cli", "default", credentials{APIURL: "http://x", Token: "t"}); err != nil {
 		t.Fatal(err)
 	}

@@ -33,6 +33,7 @@ type approvalPollResponse struct {
 	Status      string `json:"status"`
 	Username    string `json:"username"`
 	MFARequired bool   `json:"mfa_required"`
+	MFAToken    string `json:"mfa_token"`
 }
 
 type approvalOptions struct {
@@ -146,6 +147,17 @@ func (c *authSessionClient) awaitApproval(ctx context.Context, prog string, logi
 	return c.pollApproval(ctx, prog, timeout, stderr)
 }
 
+// twoFactorRequiredError stops a password sign-in that still owes a second factor and names the flows that can finish it.
+func twoFactorRequiredError(prog, done string) error {
+	if ciMode {
+		return &apiError{StatusCode: http.StatusUnauthorized, Message: fmt.Sprintf(
+			"%s, but two-factor authentication is on and CI cannot answer it: use the OIDC exchange (%s apps ci token <app> --provider github|gitlab|circleci, see docs/use-any-ci.md), or set %s to a scoped API token that expires (%s tokens create --name ci --preset deployer --expires-in-days 30)",
+			done, prog, envLevelrailToken, prog)}
+	}
+	return &apiError{StatusCode: http.StatusUnauthorized, Message: fmt.Sprintf(
+		"%s, but two-factor authentication is on: use %s auth login --device, or %s auth login --code XXXX-XXXX with a code from the dashboard's \"Connect your CLI\" card", done, prog, prog)}
+}
+
 func wantOpen(mode string, interactive bool, lookupEnv func(string) (string, bool)) bool {
 	switch mode {
 	case "true":
@@ -183,7 +195,7 @@ func (c *authSessionClient) pollApproval(ctx context.Context, prog string, timeo
 			}
 		case "approved":
 			if poll.MFARequired {
-				return loginResponse{}, &apiError{StatusCode: http.StatusUnauthorized, Message: "approved, but two-factor authentication is on: use " + prog + " auth login --device"}
+				return loginResponse{Username: poll.Username, MFARequired: true, MFAToken: poll.MFAToken}, nil
 			}
 			return loginResponse{Username: poll.Username}, nil
 		case "denied":

@@ -127,7 +127,9 @@ export function SettingsSection({
   const page = useSettingsPage()
   const hash = useLocationHash()
   const { copied, copy } = useCopyToClipboard()
-  const collapsible = summary !== undefined && page !== null
+  // A section with no body has nothing to open, so its actions stay visible.
+  const collapsible =
+    summary !== undefined && page !== null && Boolean(children)
   const pinned = id ? (page?.pinned.includes(id) ?? false) : false
   const [userOpen, setUserOpen] = useState<boolean>()
   const query = page?.query ?? ''
@@ -287,7 +289,7 @@ export function SettingsSection({
       >
         <span
           aria-hidden="true"
-          className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/50 ring-1 ring-foreground/10 text-foreground"
+          className="relative inline-flex size-7 shrink-0 items-center justify-center text-foreground/80 [&_svg]:size-6"
         >
           {icon}
           {attention ? (

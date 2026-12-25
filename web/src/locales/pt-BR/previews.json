@@ -15,7 +15,8 @@
     "gateOff": "Público",
     "gateNeedsPassword": "O portão precisa de uma senha",
     "gateTipLabel": "Sobre o portão do preview",
-    "gateTip": "Se este preview fica atrás de basic auth. Altere a configuração do app inteiro em Ciclo de vida, recursos e exposição."
+    "gateTip": "Se este preview fica atrás de basic auth. Altere a configuração do app inteiro em Ciclo de vida, recursos e exposição.",
+    "openMail": "Abrir e-mails"
   },
   "approve": {
     "button": "Aprovar preview",
@@ -31,6 +32,12 @@
     "error": "Não foi possível aprovar o preview."
   },
   "lifecycle": {
+    "workers": {
+      "label": "Executar workers nas prévias",
+      "hint": "Inicia um de cada processo worker na prévia de um pull request depois que o banco de dados próprio dela é conectado. Apenas apps de um serviço, nunca para forks.",
+      "needsDatabase": "Exige a estratégia de banco novo. Uma cópia com dados pode conter jobs pendentes da produção, por isso os workers nunca são executados nela.",
+      "warning": "Filas compartilhadas não são isoladas. Os workers usam as variáveis da prévia, então uma fila, um serviço de e-mail ou de pagamento que a produção também usa é acessado pela prévia."
+    },
     "title": "Ciclo de vida, recursos e exposição",
     "description": "Quantos previews um app mantém, qual o tamanho deles, quais dados eles podem acessar e quem pode vê-los.",
     "unavailable": "As configurações de preview não estão disponíveis neste control plane.",
@@ -92,6 +99,7 @@
   "prCommands": {
     "title": "Comandos de pull request",
     "description": "Permita que pessoas com acesso de escrita ao repositório executem /levelrail redeploy, rollback, status e preview redeploy por um comentário de pull request. Congelamentos, aprovações e a política de deploy continuam valendo. Adicione o evento Issue comments ao webhook do repositório.",
+    "bitbucketHint": "Bitbucket: adicione o gatilho \"Pull request: Comment created\" a um webhook criado antes. A conta conectada precisa de permissão de administrador no repositório.",
     "enabledLabel": "Comandos por comentário de pull request ativados",
     "forksTitle": "Permitir comandos em pull requests de forks",
     "forksDescription": "Desativado, a menos que você ative. Um pull request de fork pode vir de qualquer pessoa.",
@@ -148,7 +156,7 @@
     "saved": "Configurações de preview salvas.",
     "error": "Não foi possível atualizar as configurações de preview."
   },
-  "pushOnlyProvider": "Este repositório vem do Azure DevOps, que faz deploy somente em push. Os previews de pull request não estão disponíveis.",
+  "azureHint": "O Azure DevOps envia pull requests por service hooks. Se este app foi conectado antes do suporte a previews de pull request, registre o webhook novamente. O token também precisa do escopo \"PR threads (Read & write)\" para publicar o link.",
   "previewMode": {
     "groupLabel": "Modo de preview do deploy",
     "default": "{{label}} (padrão)",
@@ -203,5 +211,167 @@
     "keptDomains": "Estes domínios têm senha própria e não foram alterados: {{domains}}",
     "revealError": "Não foi possível revelar a senha.",
     "notGenerated": "Somente uma senha gerada pode ser revelada."
+  },
+  "teardown": {
+    "button": "Desmontar",
+    "title": "Desmontar a prévia do PR #{{number}}?",
+    "removes": "A prévia do PR #{{number}} (branch {{branch}}) e a URL dela são removidas.",
+    "databases": "Bancos de dados de prévia apagados com os dados: {{names}}",
+    "noDatabases": "Não há bancos de dados de prévia ligados a ela.",
+    "success": "Prévia do PR #{{number}} desmontada.",
+    "error": "Não foi possível desmontar a prévia.",
+    "partial": "A prévia do PR #{{number}} ainda não foi totalmente removida.",
+    "leftNext": "O Levelrail tenta de novo na próxima limpeza de prévias. Corrija a causa ou tente novamente agora.",
+    "retry": "Tentar novamente",
+    "retryLabel": "Tentar novamente remover a prévia do PR #{{number}}"
+  },
+  "sweep": {
+    "button": "Limpar prévias obsoletas",
+    "title": "Limpar prévias obsoletas de todos os apps?",
+    "allApps": "As prévias obsoletas de todos os apps são desmontadas, não só as deste.",
+    "databases": "Os bancos de dados de prévia e os dados delas também são apagados.",
+    "confirm": "Limpar todos os apps",
+    "error": "Não foi possível limpar as prévias obsoletas.",
+    "success_one": "{{count}} prévia obsoleta removida em todos os apps.",
+    "success_many": "{{count}} de prévias obsoletas removidas em todos os apps.",
+    "success_other": "{{count}} prévias obsoletas removidas em todos os apps."
+  },
+  "overview": {
+    "title": "Prévias abertas",
+    "liveOfLimit": "{{live}} de {{max}} prévias ativas",
+    "liveNoLimit": "{{live}} prévias ativas, sem limite da plataforma",
+    "emptyTitle": "Nenhuma prévia aberta",
+    "emptyDescription": "Abra um pull request em um repositório conectado com prévias ativadas.",
+    "row": "{{app}} PR #{{number}}",
+    "expires": "Expira",
+    "status": {
+      "deploying": "Implantando",
+      "active": "Ativa",
+      "failed": "Falhou",
+      "awaiting_approval": "Aguardando aprovação",
+      "limit_reached": "Não implantada (limite)",
+      "running": "Em execução",
+      "not_running": "Não está em execução",
+      "asleep": "Em repouso",
+      "stopped": "Parada",
+      "expiring": "Prestes a expirar",
+      "removing": "Removendo",
+      "removal_failed": "Falha ao remover"
+    },
+    "switch": {
+      "label": "Visão das implantações",
+      "deploys": "Deploys",
+      "previews": "Prévias"
+    },
+    "bulk": {
+      "label": "Ações para as prévias marcadas",
+      "select": "Selecionar {{app}} PR #{{number}}",
+      "selectOldest": "Selecionar a próxima mais antiga",
+      "selected": "{{selected}} de {{total}} selecionadas",
+      "clear": "Limpar seleção",
+      "extend": "Estender por um dia",
+      "stop": "Parar",
+      "remove": "Remover",
+      "removeBody": "Cada prévia, sua URL, seus bancos de dados e seus volumes no servidor do plano de controle são excluídos definitivamente. Se o pull request ainda estiver aberto, o próximo push pode trazer a prévia de volta.",
+      "noDatabases": "Nenhuma delas tem banco de dados próprio.",
+      "databasesUnknown": "Não foi possível ler os bancos de dados. Os bancos de dados de prévia que existirem também serão excluídos.",
+      "isolated": "Os usuários isolados delas em bancos compartilhados são removidos. Os bancos compartilhados permanecem.",
+      "progress": "{{sent}} de {{total}} processadas",
+      "keepOpen": "Mantenha esta página aberta. Se você sair, as prévias não enviadas ficam como estão.",
+      "stillCounts": "Prévias paradas continuam contando para o limite.",
+      "expiresNow": "Expira em {{when}}",
+      "close": "Fechar",
+      "leaveTitle": "Parar a execução?",
+      "leaveBody": "As prévias não enviadas ficam como estão. Uma requisição já enviada é concluída.",
+      "leave": "Parar e sair",
+      "stay": "Continuar",
+      "stoppedBadge": "Parada",
+      "title": {
+        "extend": "Estendendo prévias",
+        "stop": "Parando prévias",
+        "remove": "Removendo prévias"
+      },
+      "state": {
+        "done": "Concluído",
+        "gone": "Já não existia",
+        "partial": "Não foi removida por completo, continua na lista",
+        "refused": "Recusada",
+        "unclear": "Incerto, confira antes de tentar de novo",
+        "notSent": "Não enviada"
+      },
+      "stopped": {
+        "auth": "Sua sessão terminou e a execução parou. Entre novamente.",
+        "forbidden": "Você não tem permissão e a execução parou.",
+        "limited": "O servidor limita as requisições e a execução parou. Tente de novo em instantes."
+      },
+      "cannotStop_one": "{{count}} não pode ser parada",
+      "cannotStop_many": "{{count}} não podem ser paradas",
+      "cannotStop_other": "{{count}} não podem ser paradas",
+      "removeTitle_one": "Remover {{count}} prévia?",
+      "removeTitle_many": "Remover {{count}} prévias?",
+      "removeTitle_other": "Remover {{count}} prévias?",
+      "removeConfirm_one": "Remover {{count}} prévia",
+      "removeConfirm_many": "Remover {{count}} prévias",
+      "removeConfirm_other": "Remover {{count}} prévias",
+      "databases_one": "{{count}} prévia tem bancos de dados, excluídos com os dados: {{names}}",
+      "databases_many": "{{count}} prévias têm bancos de dados, excluídos com os dados: {{names}}",
+      "databases_other": "{{count}} prévias têm bancos de dados, excluídos com os dados: {{names}}",
+      "gone_one": "{{count}} prévia já não existia",
+      "gone_many": "{{count}} prévias já não existiam",
+      "gone_other": "{{count}} prévias já não existiam",
+      "left_one": "{{count}} prévia precisa de verificação",
+      "left_many": "{{count}} prévias precisam de verificação",
+      "left_other": "{{count}} prévias precisam de verificação",
+      "done": {
+        "extend_one": "{{count}} prévia estendida",
+        "extend_many": "{{count}} prévias estendidas",
+        "extend_other": "{{count}} prévias estendidas",
+        "stop_one": "{{count}} prévia parada",
+        "stop_many": "{{count}} prévias paradas",
+        "stop_other": "{{count}} prévias paradas",
+        "remove_one": "{{count}} prévia removida",
+        "remove_many": "{{count}} prévias removidas",
+        "remove_other": "{{count}} prévias removidas"
+      }
+    }
+  },
+  "share": {
+    "button": "Compartilhar",
+    "label": "Compartilhar a prévia do pull request {{number}}",
+    "title": "Compartilhar a prévia do PR #{{number}}",
+    "description": "Quem tiver o link pode abrir esta prévia até ela expirar, sem senha e sem acesso ao painel.",
+    "done": "Concluir"
+  },
+  "compare": {
+    "button": "Comparar",
+    "label": "Comparar a prévia do pull request {{number}} com a produção",
+    "title": "PR #{{number}} em relação à produção",
+    "description": "As variáveis aparecem só pelo nome. Os valores nunca são lidos.",
+    "what": "Configuração",
+    "commit": "Commit",
+    "imageSize": "Tamanho da imagem",
+    "memory": "Limite de memória",
+    "cpu": "Limite de CPU",
+    "replicas": "Réplicas",
+    "variable": "Variável",
+    "production": "Produção",
+    "preview": "Prévia",
+    "missing": "Ausente",
+    "unknown": "Desconhecido",
+    "noLimit": "Sem limite",
+    "noVariables": "Nenhum dos lados tem variáveis.",
+    "close": "Fechar",
+    "kind": {
+      "literal": "Texto simples",
+      "secret": "Segredo",
+      "database": "Banco de dados",
+      "vault": "Vault"
+    }
+  },
+  "catchMail": {
+    "label": "Capturar e-mails das prévias",
+    "hint": "Cada prévia recebe sua própria caixa de entrada e as configurações de SMTP apontam para ela, a partir do próximo deploy de prévia. E-mails que um app envia pela API HTTP de um provedor de e-mail não são capturados.",
+    "on": "Os e-mails das prévias serão capturados.",
+    "off": "Captura de e-mails das prévias desativada."
   }
 }

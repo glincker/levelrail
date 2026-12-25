@@ -27,7 +27,10 @@
     "connector_route": "Routed through your tunnel.",
     "existing_certificate": "Public certificate issued.",
     "no_evidence": "Not checked yet.",
-    "tailnet_address": "Tailnet address detected."
+    "tailnet_address": "Tailnet address detected.",
+    "behind_nat_dns_provider": "Behind NAT. DNS validation uses your connected DNS provider.",
+    "ports_unreachable_dns_provider": "Public ports are unreachable. DNS validation is used instead.",
+    "dns01_failed": "DNS validation failed. Switched back to HTTP validation. Choose Automatic to retry."
   },
   "help": {
     "auto": "Detected automatically.",
@@ -66,7 +69,11 @@
     "use": "Use {{domain}}",
     "publish": "Publish",
     "checkNow": "Check now",
-    "details": "Details"
+    "details": "Details",
+    "notConnected": "{{provider}} account not connected",
+    "otherAccount": "DNS for {{zone}} is at {{provider}}, in an account not connected here.",
+    "otherHost": "DNS for {{zone}} is at {{provider}}. Add the record there.",
+    "fixHint": "Your connected account holds this zone."
   },
   "tailscaleSettings": "Tailscale settings"
 }

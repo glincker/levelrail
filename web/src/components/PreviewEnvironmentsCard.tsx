@@ -1,31 +1,29 @@
 import {
-  BanGlassIcon,
   BroomGlassIcon,
-  CircleAlertGlassIcon,
-  CircleCheckGlassIcon,
   ClockGlassIcon,
   DatabaseGlassIcon,
   ExternalLinkGlassIcon,
   GitForkGlassIcon,
   GitPullRequestGlassIcon,
-  HandGlassIcon,
-  LoaderGlassIcon,
   ShieldCheckGlassIcon,
   TrashGlassIcon,
-  type UiIcon,
 } from '@thesvg/ui-react'
-import type { VariantProps } from 'class-variance-authority'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge, type badgeVariants } from '@/components/ui/badge'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { InfoTip, RelativeTime } from './kit'
 import { ApprovePreviewDialog } from './ApprovePreviewDialog'
 import { ExtendPreviewButton } from './ExtendPreviewButton'
 import { PreviewRunControls } from './PreviewRunControls'
 import { PreviewLogsLink } from './PreviewLogsLink'
+import { PreviewMailLink } from './PreviewMailLink'
+import { PreviewRemovalRetry } from './PreviewRemovalRetry'
+import { PreviewRowTools } from './PreviewRowTools'
+import { PreviewStateBadge } from './PreviewStateBadge'
 import { PrCommentCommandsSetting } from './PrCommentCommandsSetting'
 import { PreviewPrEnvEditor } from './PreviewPrEnvEditor'
 import { useGitSource } from '../queries/gitSources'
@@ -38,15 +36,15 @@ import {
 } from '../queries/previewEnvironments'
 import { usePreviewPolicy } from '../queries/previewPolicy'
 import { ApiError } from '../lib/apiError'
+import { previewStateOf } from '../lib/previewState'
 import type { AppDetail } from '../types/appDetail'
 import type {
   PreviewDatabaseIsolation,
-  PreviewEnvironmentStatus,
+  PreviewEnvironment,
   PreviewEphemeralDatabase,
 } from '../types/previewEnvironment'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
-import { SpinIcon } from '@/components/ui/levelrail-loader'
 import { useDomainUrl } from './overview/useAppUrl'
 
 // Preview environments per pull request (internal/api/preview_environments.go):
@@ -58,33 +56,6 @@ import { useDomainUrl } from './overview/useAppUrl'
 // preview down automatically too. "Tear down" here is the manual safety
 // net for a stuck build or a retry after a partially-failed automatic
 // teardown, not the primary path.
-
-const STATUS_LABEL: Record<PreviewEnvironmentStatus, string> = {
-  deploying: 'Deploying',
-  active: 'Active',
-  failed: 'Failed',
-  awaiting_approval: 'Awaiting approval',
-  limit_reached: 'Not deployed (limit)',
-}
-
-const STATUS_BADGE_VARIANT: Record<
-  PreviewEnvironmentStatus,
-  VariantProps<typeof badgeVariants>['variant']
-> = {
-  deploying: 'muted',
-  active: 'success',
-  failed: 'destructive',
-  awaiting_approval: 'warning',
-  limit_reached: 'muted',
-}
-
-const STATUS_ICON: Record<PreviewEnvironmentStatus, UiIcon> = {
-  deploying: LoaderGlassIcon,
-  active: CircleCheckGlassIcon,
-  failed: CircleAlertGlassIcon,
-  awaiting_approval: HandGlassIcon,
-  limit_reached: BanGlassIcon,
-}
 
 // Per-preview gate flag from the list API; the app-wide policy is only the
 // fallback when the flag is absent, so the list never claims Public blindly.
@@ -121,20 +92,6 @@ function PreviewGateBadge({
       </Badge>
       <InfoTip label={t('row.gateTipLabel')}>{t('row.gateTip')}</InfoTip>
     </>
-  )
-}
-
-function PreviewStatusBadge({ status }: { status: PreviewEnvironmentStatus }) {
-  const StatusIcon = STATUS_ICON[status]
-  return (
-    <Badge variant={STATUS_BADGE_VARIANT[status]} className="rounded-full">
-      <SpinIcon
-        icon={StatusIcon}
-        className={status === 'deploying' ? 'size-3.5 lr-spin' : 'size-3.5'}
-        aria-hidden="true"
-      />
-      {STATUS_LABEL[status]}
-    </Badge>
   )
 }
 
@@ -236,6 +193,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
   const sweep = useSweepStalePreviewEnvironments()
   const previews = usePreviewEnvironments(app.name)
   const toUrl = useDomainUrl()
+  const { t } = useTranslation('previews')
 
   const connected = !!gitSource.data
   const enabled = gitSource.data?.preview_enabled ?? false
@@ -284,15 +242,22 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
 
   function tearDown(prNumber: number) {
     teardown.mutate(prNumber, {
-      onSuccess: () => {
-        toast.add({
-          title: `Preview for PR #${prNumber} torn down.`,
-          type: 'success',
-        })
+      onSuccess: (outcome) => {
+        toast.add(
+          outcome === 'removed'
+            ? {
+                title: t('teardown.success', { number: prNumber }),
+                type: 'success',
+              }
+            : {
+                title: t('teardown.partial', { number: prNumber }),
+                type: 'warning',
+              },
+        )
       },
       onError: (error: ApiError) => {
         toast.add({
-          title: 'Could not tear down preview.',
+          title: t('teardown.error'),
           description: error.message,
           type: 'error',
         })
@@ -304,18 +269,37 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
     sweep.mutate(undefined, {
       onSuccess: (result) => {
         toast.add({
-          title: `Swept ${result.swept} stale preview environment(s) across all apps.`,
+          title: t('sweep.success', { count: result.swept }),
           type: 'success',
         })
       },
       onError: (error: ApiError) => {
         toast.add({
-          title: 'Could not sweep stale previews.',
+          title: t('sweep.error'),
           description: error.message,
           type: 'error',
         })
       },
     })
+  }
+
+  function teardownConsequences(
+    preview: PreviewEnvironment,
+  ): [string, ...string[]] {
+    const databases = (preview.ephemeral_databases ?? []).map(
+      (d) => d.database_name,
+    )
+    return [
+      t('teardown.removes', {
+        number: preview.pr_number,
+        branch: preview.branch,
+      }),
+      databases.length > 0
+        ? t('teardown.databases', { names: databases.join(', ') })
+        : preview.databases_unknown
+          ? t('overview.bulk.databasesUnknown')
+          : t('teardown.noDatabases'),
+    ]
   }
 
   return (
@@ -327,17 +311,28 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
             Preview environments
           </CardTitle>
           {hasStale ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={sweep.isPending}
-              onClick={sweepStale}
-              title="Tears down every stale preview across all apps, not just this one."
-            >
-              <BroomGlassIcon size="1.4em" />
-              Sweep stale previews
-            </Button>
+            <ConfirmAction
+              trigger={(open) => (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={sweep.isPending}
+                  onClick={open}
+                >
+                  <BroomGlassIcon size="1.4em" />
+                  {t('sweep.button')}
+                </Button>
+              )}
+              title={t('sweep.title')}
+              consequences={[t('sweep.allApps'), t('sweep.databases')]}
+              confirmLabel={t('sweep.confirm')}
+              pending={sweep.isPending}
+              onConfirm={(close) => {
+                sweepStale()
+                close()
+              }}
+            />
           ) : null}
         </div>
       </CardHeader>
@@ -371,8 +366,8 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                 Keep one comment on the pull request up to date (building, ready
                 with the URL, failed, removed) and set a commit status, using
                 the connected GitHub App, GitLab OAuth application, Bitbucket
-                OAuth consumer, or Gitea OAuth2 application. Also explains why a
-                fork pull request was not deployed.
+                OAuth consumer, Gitea OAuth2 application or Azure DevOps token.
+                Also explains why a fork pull request was not deployed.
               </p>
             </div>
             <Switch
@@ -404,7 +399,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                       <span className="break-all font-mono text-sm">
                         PR #{preview.pr_number}
                       </span>
-                      <PreviewStatusBadge status={preview.status} />
+                      <PreviewStateBadge state={previewStateOf(preview)} />
                       {preview.is_fork ? (
                         <Badge variant="muted" className="rounded-full">
                           <GitForkGlassIcon
@@ -420,7 +415,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                           gated={preview.gated}
                         />
                       ) : null}
-                      {preview.stale ? (
+                      {preview.stale && preview.state !== 'expiring' ? (
                         <Badge variant="warning" className="rounded-full">
                           <ClockGlassIcon
                             className="size-4.5"
@@ -455,7 +450,8 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                         nothing changes
                       </p>
                     ) : null}
-                    {preview.status_reason ? (
+                    {preview.status_reason &&
+                    preview.state !== 'removal_failed' ? (
                       <p className="text-xs text-amber-700 dark:text-amber-400">
                         {preview.status_reason}
                       </p>
@@ -491,6 +487,8 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                       />
                     ) : null}
                     <PreviewLogsLink previewApp={preview.preview_app_id} />
+                    <PreviewMailLink preview={preview} />
+                    <PreviewRowTools appName={app.name} preview={preview} />
                     {preview.status === 'active' ||
                     preview.status === 'deploying' ? (
                       <ExtendPreviewButton
@@ -498,27 +496,45 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                         prNumber={preview.pr_number}
                       />
                     ) : null}
-                    {preview.status === 'active' ||
-                    preview.status === 'failed' ? (
+                    {(preview.status === 'active' ||
+                      preview.status === 'failed') &&
+                    preview.state !== 'removal_failed' ? (
                       <PreviewRunControls
                         appName={app.name}
                         prNumber={preview.pr_number}
                         stopped={preview.stopped === true}
                       />
                     ) : null}
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={teardown.isPending}
-                      onClick={() => {
-                        tearDown(preview.pr_number)
-                      }}
-                    >
-                      <TrashGlassIcon size="1.4em" />
-                      Tear down
-                    </Button>
+                    {preview.state === 'removal_failed' ? null : (
+                      <ConfirmAction
+                        trigger={(open) => (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={teardown.isPending}
+                            onClick={open}
+                          >
+                            <TrashGlassIcon size="1.4em" />
+                            {t('teardown.button')}
+                          </Button>
+                        )}
+                        title={t('teardown.title', {
+                          number: preview.pr_number,
+                        })}
+                        consequences={teardownConsequences(preview)}
+                        confirmLabel={t('teardown.button')}
+                        pending={teardown.isPending}
+                        onConfirm={(close) => {
+                          tearDown(preview.pr_number)
+                          close()
+                        }}
+                      />
+                    )}
                   </div>
+                  {preview.state === 'removal_failed' ? (
+                    <PreviewRemovalRetry preview={preview} />
+                  ) : null}
                   <PreviewPrEnvEditor
                     appName={app.name}
                     prNumber={preview.pr_number}

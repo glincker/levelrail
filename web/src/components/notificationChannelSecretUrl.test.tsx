@@ -72,11 +72,16 @@ function renderWithClient(ui: React.ReactElement) {
 beforeEach(() => {
   vi.stubGlobal(
     'fetch',
-    vi.fn<typeof fetch>(() =>
+    vi.fn<typeof fetch>((url) =>
       Promise.resolve({
         ok: true,
         status: 200,
-        json: () => Promise.resolve({ name: 'notification-channels', fields }),
+        json: () =>
+          Promise.resolve(
+            url === '/api/v1/dev-mode'
+              ? { enabled: false, experimental: [] }
+              : { name: 'notification-channels', fields },
+          ),
       } as unknown as Response),
     ),
   )

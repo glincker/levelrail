@@ -35,6 +35,10 @@ func runAlerts(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return runAlertsRoutes(prog, args[1:], stdout, stderr, lookupEnv)
 		case "defaults":
 			return runAlertsDefaults(prog, args[1:], stdout, stderr, lookupEnv)
+		case "tune":
+			return runAPICmd(prog, tuneCommand(stderr), args[1:], stdout, stderr, lookupEnv)
+		case "backtest":
+			return runAPICmd(prog, backtestCommand(), args[1:], stdout, stderr, lookupEnv)
 		case "digest":
 			return runAlertsDigest(prog, args[1:], stdout, stderr, lookupEnv)
 		}
@@ -55,6 +59,8 @@ func alertsUsage(prog string) string {
   %[1]s alerts routes list|create|delete|preview        send matching alerts to extra channels
   %[1]s alerts defaults show|list|enable|disable|reset   the alerts seeded on first boot, and their master switch
   %[1]s alerts digest preview|schedule                   the weekly summary mail
+  %[1]s alerts tune [--days N] [--app NAME] [--apply]    rules that are noisy, muted, silent or without a channel, and a better limit
+  %[1]s alerts backtest <app> <rule-id> --threshold X    how often a rule would have fired with another limit
 
 Alert rules themselves live under "%[1]s apps alerts".
 Run "%[1]s alerts <subcommand> -h" for its flags.
@@ -65,12 +71,16 @@ func alertsSilencesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s alerts silences list [--all]
   %[1]s alerts silences create --for DURATION [--rule ID] [--app NAME] [--node NAME] [--kind KIND] [--severity S] [--metric M] [--label k=v] [--reason TEXT]
+  %[1]s alerts silences create --dry-run [filters]     count the rules it would cover, save nothing
   %[1]s alerts silences delete <id>
 
 A silence keeps matching alerts evaluating and recorded in history but
 stops them notifying. Every filter given must match (AND); repeat a
 flag to accept any of several values. "delete" ends a silence now and
 keeps it in history ("list --all").
+
+You can silence alerts of apps you can change. A silence without --app or
+--rule reaches every app, so it needs the root ability.
 `, prog)
 }
 
@@ -80,6 +90,8 @@ func alertsMaintenanceUsage(prog string) string {
   %[1]s alerts maintenance create --name NAME --cron "0 3 * * 0" --duration 2h [--tz Europe/Berlin] [--scope all|app|node] [--target NAME]...
   %[1]s alerts maintenance update <id> (same flags as create, plus --disabled)
   %[1]s alerts maintenance delete <id>
+
+--scope all and --scope node reach every app there, so they need the root ability.
 `, prog)
 }
 
@@ -104,6 +116,7 @@ func silenceCreateCommand() apiCmd {
 	var (
 		rules, apps, nodes, kinds, severities, labels, metrics stringList
 		dur, reason                                            string
+		dryRun                                                 bool
 	)
 	return apiCmd{
 		label: "alerts silences create",
@@ -118,9 +131,10 @@ func silenceCreateCommand() apiCmd {
 			fs.Var(&labels, "label", "match a rule label, key=value (repeatable)")
 			fs.StringVar(&dur, "for", "", "how long the silence lasts, e.g. 1h, 4h, 24h (required)")
 			fs.StringVar(&reason, "reason", "", "why (shown in the dashboard)")
+			fs.BoolVar(&dryRun, "dry-run", false, "show what would be covered and save nothing")
 		},
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
-			if dur == "" {
+			if dur == "" && !dryRun {
 				return nil, nil, newValidationError("--for is required, e.g. --for 1h")
 			}
 			lm, err := labelMap(labels)
@@ -128,11 +142,28 @@ func silenceCreateCommand() apiCmd {
 				return nil, nil, err
 			}
 			m := apiclient.SilenceMatchers{RuleIDs: rules, Apps: apps, Nodes: nodes, Kinds: kinds, Severities: severities, Labels: lm, Metrics: metrics}
+			if dryRun {
+				p, err := c.PreviewAlertSilence(ctx, m)
+				return p, func(w io.Writer) { printSilencePreview(w, p, len(lm) > 0) }, err
+			}
 			s, err := c.CreateAlertSilence(ctx, apiclient.CreateSilenceRequest{Matchers: m, Duration: dur, Reason: reason})
 			return s, func(w io.Writer) {
 				_, _ = fmt.Fprintf(w, "silence %s active until %s\n", s.ID, s.EndsAt.Format(time.RFC3339))
 			}, err
 		},
+	}
+}
+
+func printSilencePreview(w io.Writer, p apiclient.AlertSilencePreview, labelled bool) {
+	_, _ = fmt.Fprintf(w, "covers %d alert rules, nothing was saved\n", p.Rules)
+	if p.NeedsRoot {
+		_, _ = fmt.Fprintln(w, "needs root: it reaches further than named apps or rules")
+	}
+	if !p.Allowed {
+		_, _ = fmt.Fprintf(w, "you may not create it: %s\n", p.Reason)
+	}
+	if labelled {
+		_, _ = fmt.Fprintln(w, "note: the count ignores --label, the real mute also requires the labels to match")
 	}
 }
 
@@ -186,6 +217,14 @@ func describeMatchers(m apiclient.SilenceMatchers) string {
 	return strings.Join(parts, " ")
 }
 
+// broadMark flags an entry that is not limited to named apps or rules.
+func broadMark(broad bool) string {
+	if broad {
+		return " (broad)"
+	}
+	return ""
+}
+
 func printSilences(out io.Writer, list []apiclient.SilenceResource) {
 	if len(list) == 0 {
 		_, _ = fmt.Fprintln(out, "no silences")
@@ -194,7 +233,7 @@ func printSilences(out io.Writer, list []apiclient.SilenceResource) {
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "ID\tSTATUS\tMATCHES\tUNTIL\tBY\tREASON")
 	for _, s := range list {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.ID, s.Status, describeMatchers(s.Matchers), s.EndsAt.Format(time.RFC3339), orDash(s.CreatedBy), orDash(s.Reason))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.ID, s.Status, describeMatchers(s.Matchers)+broadMark(s.Broad), s.EndsAt.Format(time.RFC3339), orDash(s.CreatedBy), orDash(s.Reason))
 	}
 	_ = tw.Flush()
 }

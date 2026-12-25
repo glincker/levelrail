@@ -156,6 +156,9 @@ type fakeDocker struct {
 	existingInternal bool
 	connects         []string
 
+	// logs is what TailLogs returns for an existing container.
+	logs string
+
 	createErr error
 	startErr  error
 	removeErr error
@@ -172,6 +175,16 @@ func (f *fakeDocker) InspectByName(_ context.Context, name string) (*docker.Cont
 		return &cp, nil
 	}
 	return nil, nil
+}
+
+// logs holds what TailLogs returns per container name; a removed container has none.
+func (f *fakeDocker) TailLogs(_ context.Context, name string, _ int) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if _, ok := f.containers[name]; !ok {
+		return "", fmt.Errorf("no such container %s", name)
+	}
+	return f.logs, nil
 }
 
 func (f *fakeDocker) ListByPrefix(_ context.Context, prefix string) ([]docker.ContainerState, error) {

@@ -21,9 +21,12 @@ function FirewallOverviewRoute() {
       range={nav.range}
       onScope={nav.setScope}
       onRange={nav.setRange}
+      selection={nav.selection}
+      onSelection={nav.setSelection}
     >
       <OverviewView
-        scope={nav.scope}
+        selection={nav.selection}
+        onSelect={nav.setSelection}
         range={nav.range}
         actions={actions}
         onOpenRules={nav.openRules}

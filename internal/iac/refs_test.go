@@ -64,7 +64,7 @@ func TestDatabaseRefIssues(t *testing.T) {
 		"bad field":    {"{from: {database: main, field: token}}", "field"},
 		"bare string":  {"{from: main}", "<database>.<field>"},
 		"extra key":    {"{from: {database: main, value: x}}", "value"},
-		"vault refuse": {"{vault: {path: a, key: b}}", "vault"},
+		"vault no key": {"{vault: {path: a}}", "missing property 'key'"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			docs, issues := ParseDocuments([]Source{{Name: "t.yaml", Data: []byte(base + c.val + "\n")}})
@@ -80,6 +80,19 @@ func TestDatabaseRefIssues(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestComposeAppRefusesVaultRef(t *testing.T) {
+	enableCompose(t)
+	att := map[string][]byte{"compose/shop.yaml": []byte("services: {web: {image: nginx}}\n")}
+	doc := composeDoc + "      DB: {vault: {path: a, key: b}}\n"
+	_, issues := buildCompose(t, doc, att)
+	for _, is := range issues {
+		if strings.Contains(is.Message, "vault references are not supported in a compose App") {
+			return
+		}
+	}
+	t.Fatalf("issues = %v, want a vault refusal", issues)
 }
 
 func TestDatabaseRefUnknownDatabaseFailsPlan(t *testing.T) {

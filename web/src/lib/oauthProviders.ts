@@ -52,3 +52,18 @@ export const PROVIDER_NAMES: Record<string, string> = {
   kakao: 'Kakao',
   patreon: 'Patreon',
 }
+
+// Where each provider lets you register an app. Self-hosted ones have no fixed address.
+export const PROVIDER_CONSOLES: Record<string, string> = {
+  google: 'https://console.cloud.google.com/auth/clients',
+  github: 'https://github.com/settings/developers',
+  microsoft: 'https://entra.microsoft.com/',
+  gitlab: 'https://gitlab.com/-/user_settings/applications',
+  discord: 'https://discord.com/developers/applications',
+  slack: 'https://api.slack.com/apps',
+  linkedin: 'https://www.linkedin.com/developers/apps',
+  twitch: 'https://dev.twitch.tv/console/apps',
+  facebook: 'https://developers.facebook.com/apps',
+  dropbox: 'https://www.dropbox.com/developers/apps',
+  huggingface: 'https://huggingface.co/settings/applications/new',
+}

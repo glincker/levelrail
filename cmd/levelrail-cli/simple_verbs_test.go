@@ -2,7 +2,9 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -43,7 +45,7 @@ func cliArgs(srv *httptest.Server, args ...string) []string {
 func TestAppsScaleSetsResourceLimits(t *testing.T) {
 	bodies := map[string][]byte{}
 	srv := routeServer(t, map[string]any{
-		"GET /api/v1/apps/web": appResource{Name: "web", Image: "x:1", Port: 80, Replicas: 1, Resources: &serviceResources{SwapMemoryBytes: 7}},
+		"GET /api/v1/apps/web": appResource{Name: "web", Image: "x:1", Port: 80, Replicas: 1, Resources: &serviceResources{SwapMemoryBytes: 2 << 30}},
 		"PUT /api/v1/apps/web": appResource{Name: "web", Image: "x:1", Port: 80},
 	}, bodies)
 	runCLIExpectOK(t, cliArgs(srv, "apps", "scale", "web", "--memory", "1Gi", "--cpu", "0.5"))
@@ -51,10 +53,12 @@ func TestAppsScaleSetsResourceLimits(t *testing.T) {
 	if err := json.Unmarshal(bodies["PUT /api/v1/apps/web"], &sent); err != nil {
 		t.Fatal(err)
 	}
-	if sent.Resources == nil || sent.Resources.MemoryBytes != 1<<30 || sent.Resources.NanoCPUs != 5e8 || sent.Resources.SwapMemoryBytes != 7 {
+	if sent.Resources == nil || sent.Resources.MemoryBytes != 1<<30 || sent.Resources.NanoCPUs != 5e8 || sent.Resources.SwapMemoryBytes != 2<<30 {
 		t.Errorf("resources = %+v, want memory and cpu set and swap kept", sent.Resources)
 	}
 	runCLIExpectValidationError(t, cliArgs(srv, "apps", "scale", "web", "--memory", "lots"))
+	// Above the stored memory plus swap total, which the container runtime would reject.
+	runCLIExpectValidationError(t, cliArgs(srv, "apps", "scale", "web", "--memory", "3Gi"))
 	runCLIExpectValidationError(t, cliArgs(srv, "apps", "scale", "web"))
 }
 
@@ -226,5 +230,26 @@ func TestHelpTiers(t *testing.T) {
 	}
 	if code := run("lr", []string{"help", "advanced"}, &adv, &bytes.Buffer{}, envMap()); code != exitOK || !strings.Contains(adv.String(), "nodes join-token") {
 		t.Errorf("help advanced should print the full list, code=%d", code)
+	}
+}
+
+func TestAppsOpenLaunchesOnlyFromATerminal(t *testing.T) {
+	oldLaunch, oldTTY := launchURL, stdoutIsTerminal
+	t.Cleanup(func() { launchURL, stdoutIsTerminal = oldLaunch, oldTTY })
+	var opened []string
+	launchURL = func(_ context.Context, u string) error { opened = append(opened, u); return nil }
+	srv := routeServer(t, map[string]any{
+		"GET /api/v1/apps/web": appResource{Name: "web", Domains: []string{"*.a.test", "a.test"}},
+	}, nil)
+
+	runCLIExpectOK(t, cliArgs(srv, "apps", "open", "web"))
+	stdoutIsTerminal = func(io.Writer) bool { return true }
+	runCLIExpectOK(t, cliArgs(srv, "apps", "open", "web", "--print"))
+	if len(opened) != 0 {
+		t.Fatalf("opened = %v, want nothing for a pipe or --print", opened)
+	}
+	out, _ := runCLIExpectOK(t, cliArgs(srv, "apps", "open", "web"))
+	if len(opened) != 1 || !strings.HasSuffix(opened[0], "://a.test") || !strings.Contains(out, "a.test") {
+		t.Errorf("opened = %v, stdout = %q, want the first address that is not a wildcard", opened, out)
 	}
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { BugGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -6,6 +6,9 @@ import { Badge } from '@/components/ui/badge'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Checkbox } from '@/components/ui/checkbox'
+import { useCanWriteSensitive } from '@/hooks/useCanWriteSensitive'
 import {
   Select,
   SelectContent,
@@ -15,8 +18,15 @@ import {
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { errorsPanelState } from '../../lib/appTabState'
+import {
+  DEFAULT_ERROR_STATUS,
+  DEFAULT_ERROR_WINDOW,
+  ERROR_STATUSES as STATUSES,
+  ERROR_WINDOWS as WINDOWS,
+  parseErrorsSearch,
+  type ErrorsSearch,
+} from '../../lib/errorsSearch'
 import { useErrorIssues, useErrorTracking } from '../../queries/errorTracking'
-import type { ErrorFilters } from '../../queries/errorTracking'
 import type { ErrorStatus } from '../../types/errorTracking'
 import { ErrorIssueDetail } from './ErrorIssueDetail'
 import { ErrorTrackingSetupCard } from './ErrorTrackingSetupCard'
@@ -24,8 +34,7 @@ import { SourceMapList } from './SourceMapList'
 import { formatDateTime } from '@/lib/formatDate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
-const STATUSES = ['all', 'open', 'resolved', 'ignored'] as const
-const WINDOWS = ['1', '24', '168', '720'] as const
+const ErrorsBulkBar = lazy(() => import('./ErrorsBulkBar'))
 
 type BadgeVariant = 'destructive' | 'warning' | 'info' | 'muted'
 
@@ -47,11 +56,27 @@ function whenNs(ns: number): string {
 }
 
 /** ErrorsPanel is the app's Errors section: setup, filters, issues, detail. */
-export function ErrorsPanel({ app }: { app: string }) {
+export function ErrorsPanel({
+  app,
+  search,
+  onSearch,
+}: {
+  app: string
+  search?: ErrorsSearch
+  onSearch?: (next: ErrorsSearch) => void
+}) {
   const { t } = useTranslation('errors')
-  const [status, setStatus] = useState<ErrorFilters['status']>('open')
-  const [windowHours, setWindowHours] = useState<string>('24')
-  const [selected, setSelected] = useState<string | null>(null)
+  const [local, setLocal] = useState<ErrorsSearch>({})
+  const view = search ?? local
+  const update = (patch: Partial<ErrorsSearch>) => {
+    const next = parseErrorsSearch({ ...view, ...patch })
+    if (onSearch) onSearch(next)
+    else setLocal(next)
+  }
+  const status = view.status ?? DEFAULT_ERROR_STATUS
+  const windowHours = view.window ?? DEFAULT_ERROR_WINDOW
+  const query = view.q ?? ''
+  const selected = view.issue ?? null
   const tracking = useErrorTracking(app)
   const list = useErrorIssues(app, {
     status,
@@ -63,8 +88,44 @@ export function ErrorsPanel({ app }: { app: string }) {
     trackingOn: tracking.data?.enabled ?? false,
     listLoading: list.isPending,
     issueCount: list.data?.length ?? 0,
-    filtersChanged: status !== 'open' || windowHours !== '24',
+    filtersChanged:
+      status !== DEFAULT_ERROR_STATUS || windowHours !== DEFAULT_ERROR_WINDOW,
   })
+  const needle = query.trim().toLowerCase()
+  const issues = (list.data ?? []).filter(
+    (i) => i.fingerprint === selected || i.title.toLowerCase().includes(needle),
+  )
+
+  // Ticks belong to one app, filter and search, so a hidden group is never changed.
+  const canWrite = useCanWriteSensitive()
+  const scope = JSON.stringify([app, status, windowHours, needle])
+  const [pick, setPick] = useState({ scope, ids: new Set<string>() })
+  const listed = new Set(issues.map((i) => i.fingerprint))
+  if (pick.scope !== scope) {
+    setPick({ scope, ids: new Set() })
+  } else if (list.data && [...pick.ids].some((id) => !listed.has(id))) {
+    setPick({
+      scope,
+      ids: new Set([...pick.ids].filter((id) => listed.has(id))),
+    })
+  }
+  const ticked = issues.filter((i) => pick.ids.has(i.fingerprint))
+  const tick = (fingerprints: string[], on: boolean) => {
+    setPick((p) => {
+      const ids = new Set(p.ids)
+      for (const id of fingerprints) {
+        if (on) ids.add(id)
+        else ids.delete(id)
+      }
+      return { ...p, ids }
+    })
+  }
+  const settle = useCallback((fingerprints: string[]) => {
+    setPick((p) => ({
+      ...p,
+      ids: new Set([...p.ids].filter((id) => !fingerprints.includes(id))),
+    }))
+  }, [])
 
   return (
     <div className="space-y-4">
@@ -82,9 +143,7 @@ export function ErrorsPanel({ app }: { app: string }) {
                   <Select
                     value={status}
                     onValueChange={(v) => {
-                      if (STATUSES.some((s) => s === v)) {
-                        setStatus(v as ErrorFilters['status'])
-                      }
+                      update({ status: STATUSES.find((s) => s === v) })
                     }}
                   >
                     <SelectTrigger className="w-44">
@@ -104,7 +163,7 @@ export function ErrorsPanel({ app }: { app: string }) {
                   <Select
                     value={windowHours}
                     onValueChange={(v) => {
-                      if (typeof v === 'string') setWindowHours(v)
+                      update({ window: WINDOWS.find((w) => w === v) })
                     }}
                   >
                     <SelectTrigger className="w-44">
@@ -118,6 +177,17 @@ export function ErrorsPanel({ app }: { app: string }) {
                       ))}
                     </SelectContent>
                   </Select>
+                </label>
+                <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+                  {t('filters.search')}
+                  <Input
+                    type="search"
+                    value={query}
+                    className="w-56"
+                    onChange={(e) => {
+                      update({ q: e.target.value })
+                    }}
+                  />
                 </label>
               </div>
             ) : null}
@@ -139,56 +209,91 @@ export function ErrorsPanel({ app }: { app: string }) {
                 description={t('list.empty')}
               />
             ) : null}
-            {list.data && list.data.length > 0 ? (
+            {list.data && list.data.length > 0 && issues.length === 0 ? (
+              <p className="text-sm text-muted-foreground" role="status">
+                {t('list.noMatch')}
+              </p>
+            ) : null}
+            <Suspense fallback={null}>
+              <ErrorsBulkBar
+                key={app}
+                app={app}
+                shown={issues.length}
+                selected={ticked}
+                canWrite={canWrite}
+                onSelectAll={(on) => {
+                  tick([...listed], on)
+                }}
+                onSettled={settle}
+              />
+            </Suspense>
+            {issues.length > 0 ? (
               <ul className="divide-y divide-border">
-                {list.data.map((issue) => (
+                {issues.map((issue) => (
                   <li key={issue.fingerprint}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelected((cur) =>
-                          cur === issue.fingerprint ? null : issue.fingerprint,
-                        )
-                      }}
-                      aria-expanded={selected === issue.fingerprint}
-                      className={cn(
-                        'grid w-full grid-cols-1 items-center gap-2 px-2 py-2 text-left text-sm outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4',
-                        selected === issue.fingerprint && 'bg-muted/60',
-                      )}
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate font-medium text-foreground">
-                          <ClipReveal text={issue.title} />
-                          {issue.title}
+                    <div className="flex items-start gap-2">
+                      {canWrite ? (
+                        <Checkbox
+                          className="ml-2 mt-3"
+                          aria-label={t('list.select', { title: issue.title })}
+                          checked={pick.ids.has(issue.fingerprint)}
+                          onCheckedChange={(on) => {
+                            tick([issue.fingerprint], on)
+                          }}
+                        />
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          update({
+                            issue:
+                              selected === issue.fingerprint
+                                ? undefined
+                                : issue.fingerprint,
+                          })
+                        }}
+                        aria-expanded={selected === issue.fingerprint}
+                        className={cn(
+                          'grid min-w-0 flex-1 grid-cols-1 items-center gap-2 px-2 py-2 text-left text-sm outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4',
+                          selected === issue.fingerprint && 'bg-muted/60',
+                        )}
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium text-foreground">
+                            <ClipReveal text={issue.title} />
+                            {issue.title}
+                          </span>
+                          <span className="block text-xs text-muted-foreground">
+                            {t('list.firstSeen')} {whenNs(issue.first_seen_ns)}{' '}
+                            · {t('list.lastSeen')} {whenNs(issue.last_seen_ns)}
+                            {issue.last_release
+                              ? ` · ${t('list.release', { release: issue.last_release })}`
+                              : ''}
+                            {issue.last_deploy_id
+                              ? ` · ${t('list.deploy', { id: issue.last_deploy_id.slice(0, 8) })}`
+                              : ''}
+                          </span>
                         </span>
-                        <span className="block text-xs text-muted-foreground">
-                          {t('list.firstSeen')} {whenNs(issue.first_seen_ns)} ·{' '}
-                          {t('list.lastSeen')} {whenNs(issue.last_seen_ns)}
-                          {issue.last_release
-                            ? ` · ${t('list.release', { release: issue.last_release })}`
-                            : ''}
-                          {issue.last_deploy_id
-                            ? ` · ${t('list.deploy', { id: issue.last_deploy_id.slice(0, 8) })}`
-                            : ''}
+                        <span className="flex flex-wrap items-center gap-2 sm:justify-end">
+                          <span className="text-xs tabular-nums text-muted-foreground">
+                            {t('list.count', { count: issue.count })}
+                          </span>
+                          <Badge variant={levelVariant(issue.level)}>
+                            {t(`level.${issue.level}`, {
+                              defaultValue: issue.level,
+                            })}
+                          </Badge>
+                          <Badge variant={statusVariant(issue.status)}>
+                            {t(`filters.${issue.status}`)}
+                          </Badge>
+                          {issue.regressed ? (
+                            <Badge variant="warning">
+                              {t('list.regressed')}
+                            </Badge>
+                          ) : null}
                         </span>
-                      </span>
-                      <span className="flex flex-wrap items-center gap-2 sm:justify-end">
-                        <span className="text-xs tabular-nums text-muted-foreground">
-                          {t('list.count', { count: issue.count })}
-                        </span>
-                        <Badge variant={levelVariant(issue.level)}>
-                          {t(`level.${issue.level}`, {
-                            defaultValue: issue.level,
-                          })}
-                        </Badge>
-                        <Badge variant={statusVariant(issue.status)}>
-                          {t(`filters.${issue.status}`)}
-                        </Badge>
-                        {issue.regressed ? (
-                          <Badge variant="warning">{t('list.regressed')}</Badge>
-                        ) : null}
-                      </span>
-                    </button>
+                      </button>
+                    </div>
                     {selected === issue.fingerprint ? (
                       <div className="px-2 pb-4 pt-2">
                         <ErrorIssueDetail

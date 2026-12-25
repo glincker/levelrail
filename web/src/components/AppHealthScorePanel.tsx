@@ -12,6 +12,7 @@ import { Badge, type badgeVariants } from '@/components/ui/badge'
 import type { VariantProps } from 'class-variance-authority'
 import { Skeleton } from '@/components/ui/skeleton'
 import { buttonVariants } from '@/components/ui/button'
+import { InfoTip } from '@/components/ui/info-tip'
 import { useAppHealthScore } from '../queries/healthScore'
 import { AppHealthExplainLine } from './AppHealthExplainLine'
 import type { HealthScoreStatus } from '../types/healthScore'
@@ -62,17 +63,13 @@ export function AppHealthScorePanel({ appName }: { appName: string }) {
   )
 
   return (
-    <Card>
-      <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
+    <Card size="sm">
+      <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle className="text-sm font-semibold">
           {t('healthScore.title')}
         </CardTitle>
         {score ? (
-          <Badge variant={STATUS_BADGE_VARIANT[score.status]} className="gap-1">
-            {(() => {
-              const Icon = STATUS_ICON[score.status]
-              return <Icon size="1.4em" aria-hidden="true" />
-            })()}
+          <Badge variant={STATUS_BADGE_VARIANT[score.status]}>
             {t(STATUS_LABEL_KEY[score.status])}
           </Badge>
         ) : null}
@@ -80,13 +77,12 @@ export function AppHealthScorePanel({ appName }: { appName: string }) {
       <CardContent>
         {isLoading ? (
           <div className="space-y-2" aria-hidden="true">
-            {Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} className="h-10 w-full" />
-            ))}
+            <Skeleton className="h-5 w-full" />
+            <Skeleton className="h-5 w-2/3" />
           </div>
         ) : error ? (
-          <div className="flex flex-col items-start gap-2 py-2">
-            <p className="text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="min-w-0 text-xs text-muted-foreground">
               {notFound
                 ? t('healthScore.notFound', { appName })
                 : t('healthScore.loadFailed', { message: error.message })}
@@ -94,7 +90,7 @@ export function AppHealthScorePanel({ appName }: { appName: string }) {
             {notFound ? (
               <Link
                 to="/apps"
-                className={buttonVariants({ size: 'sm', variant: 'outline' })}
+                className={buttonVariants({ size: 'xs', variant: 'outline' })}
               >
                 {t('actions.backToApps')}
               </Link>
@@ -102,9 +98,9 @@ export function AppHealthScorePanel({ appName }: { appName: string }) {
               <button
                 type="button"
                 onClick={() => void refetch()}
-                className={buttonVariants({ size: 'sm', variant: 'outline' })}
+                className={buttonVariants({ size: 'xs', variant: 'outline' })}
               >
-                <RotateCcwGlassIcon className="size-5" />
+                <RotateCcwGlassIcon className="size-4" aria-hidden="true" />
                 {t('actions.retry')}
               </button>
             )}
@@ -112,7 +108,7 @@ export function AppHealthScorePanel({ appName }: { appName: string }) {
         ) : (
           <>
             <AppHealthExplainLine appName={appName} />
-            <p className="mb-2 text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {actionable.length === 0
                 ? t('healthScore.allClear')
                 : t('healthScore.summary', {
@@ -120,31 +116,25 @@ export function AppHealthScorePanel({ appName }: { appName: string }) {
                     total: score?.categories.length ?? 0,
                   })}
             </p>
-            <ul className="divide-y divide-border">
+            <ul className="mt-1 divide-y divide-border">
               {actionable.map((category) => {
                 const Icon = STATUS_ICON[category.status]
                 return (
                   <li
                     key={category.key}
-                    className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0"
+                    className="flex items-center gap-2 py-1 text-sm"
                   >
                     <Icon
-                      className={`mt-0.5 size-5 shrink-0 ${STATUS_ICON_CLASS[category.status]}`}
+                      className={`size-4 shrink-0 ${STATUS_ICON_CLASS[category.status]}`}
                       aria-hidden="true"
                     />
-                    <div className="flex-1 space-y-0.5">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-foreground">
-                          {category.label}
-                        </span>
-                        <Badge variant={STATUS_BADGE_VARIANT[category.status]}>
-                          {t(STATUS_LABEL_KEY[category.status])}
-                        </Badge>
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {category.reason}
-                      </p>
-                    </div>
+                    <span className="min-w-0 flex-1">
+                      {category.label}
+                      <span className="sr-only">
+                        : {t(STATUS_LABEL_KEY[category.status])}
+                      </span>
+                    </span>
+                    <InfoTip label={category.label}>{category.reason}</InfoTip>
                   </li>
                 )
               })}

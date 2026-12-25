@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlayGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -6,6 +7,8 @@ import { useRunScheduledTaskNow } from '../queries/scheduledTasks'
 import { jobErrorMessage } from '../lib/jobAccess'
 import type { ScheduledTask } from '../types/scheduledTasks'
 import { CopyAsCommand } from './CopyAsCommand'
+
+const StartedRunOutput = lazy(() => import('./StartedRunOutput'))
 
 // One job's "run now" trigger: a one-click action like a manual restart,
 // since it only runs the operator's own already-saved command on demand.
@@ -18,6 +21,7 @@ export function RunScheduledTaskButton({
 }) {
   const { t } = useTranslation('jobs')
   const runNow = useRunScheduledTaskNow(appName)
+  const [runId, setRunId] = useState('')
 
   return (
     <span className="inline-flex items-center gap-1">
@@ -28,6 +32,7 @@ export function RunScheduledTaskButton({
         onClick={() => {
           runNow.mutate(task.id, {
             onSuccess: (started) => {
+              setRunId(started.run_id ?? '')
               toast.add({
                 title: started.run_id
                   ? t('run.startedWithId', { id: started.run_id })
@@ -55,6 +60,11 @@ export function RunScheduledTaskButton({
         subject={task.name ?? task.id}
         actions={[{ kind: 'job.run', app: appName, jobId: task.id }]}
       />
+      {runId ? (
+        <Suspense fallback={null}>
+          <StartedRunOutput appName={appName} taskId={task.id} runId={runId} />
+        </Suspense>
+      ) : null}
     </span>
   )
 }

@@ -12,5 +12,13 @@
     "upstream": "Erreur en amont",
     "emptyTitle": "Aucune requête pour l'instant",
     "emptyAction": "Vérifier les domaines"
+  },
+  "actions": {
+    "logs": "Journaux",
+    "logsFor": "Journaux autour de {{request}}",
+    "trace": "Trace",
+    "traceFor": "Trace de {{request}}",
+    "copyId": "Copier l’ID de requête",
+    "copied": "Copié"
   }
 }

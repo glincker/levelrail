@@ -3,6 +3,7 @@ import { createScenarioFetch, resetUnmockedReads } from '../interceptor'
 import { buildScenario, type ScenarioName } from './scenarios'
 import { areaRead } from './areaReads'
 import { NO_FIXTURE } from './noFixture'
+import type { SearchResponse } from '../../queries/search'
 
 const PATHS = [
   '/system/restart',
@@ -23,6 +24,10 @@ const PATHS = [
   '/teams/t-1/members',
   '/images?node=local',
   '/fixes',
+  '/stacks',
+  '/iac/unmanaged',
+  '/project-templates',
+  '/search?q=restart+api',
 ]
 
 function fetcher(scenario: ScenarioName) {
@@ -46,6 +51,16 @@ describe('area fixtures', () => {
       }
     },
   )
+
+  it('reads a sentence search and offers alternatives on a miss', async () => {
+    const get = async (q: string) =>
+      (await (
+        await fetcher('rich')(`/api/v1/search?q=${q}`)
+      ).json()) as SearchResponse
+    const read = await get('restart+zzz')
+    expect(read.interpretation?.verb).toBe('restart')
+    expect(read.alternatives?.map((a) => a.type)).toContain('logs')
+  })
 
   it('keeps token rows masked and lists empty when the scenario is empty', async () => {
     const rich = (await (

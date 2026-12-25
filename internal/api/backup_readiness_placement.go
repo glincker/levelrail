@@ -46,6 +46,7 @@ var readinessLocalNets = func() (own []net.IP, bridges []*net.IPNet, err error) 
 func endpointHost(endpoint string) string {
 	// ref: f57823bc3f61
 	raw := strings.TrimPrefix(strings.TrimPrefix(endpoint, store.SFTPEndpointScheme), store.WebDAVEndpointScheme)
+	raw = strings.TrimPrefix(raw, store.AzureEndpointScheme)
 	if !strings.Contains(raw, "://") {
 		raw = "tcp://" + raw
 	}

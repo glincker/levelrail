@@ -17,7 +17,7 @@ const promptTestProg = "levelrail-cli-test"
 
 func promptEnv(t *testing.T, url, profile string) func(string) (string, bool) {
 	t.Helper()
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	env := map[string]string{envLevelrailToken: "tok-secret", envLevelrailAPIURL: url, envPromptTTL: "30s"}
 	if profile != "" {
 		env[envLevelrailProfile] = profile
@@ -120,7 +120,7 @@ func TestPrompt_ProfileNameSanitized(t *testing.T) {
 }
 
 func TestPrompt_NoProfileIsEmpty(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	out, code := promptRun(t, func(string) (string, bool) { return "", false })
 	if code != exitOK || out != "" {
 		t.Fatalf("code %d out %q", code, out)

@@ -13,6 +13,7 @@ import (
 // retentionPreviewStore is the optional history surface the preview reads.
 type retentionPreviewStore interface {
 	ListSucceededVolumeBackups(ctx context.Context, serviceName, volumeName string) ([]store.BackupHistory, error)
+	KeptBackups(ctx context.Context, ids []string) (map[string]string, error)
 }
 
 type retentionPreviewRequest struct {
@@ -86,9 +87,9 @@ func (rt *Router) handleRetentionPreview(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: retention preview: list backups failed", err)
 		return
 	}
-	res, err := rt.buildRetentionPreview(r.Context(), svc, vol, pol, rows)
+	res, err := rt.buildRetentionPreview(r.Context(), ps, svc, vol, pol, rows)
 	if err != nil {
-		rt.internalError(w, "api: retention preview: read pins failed", err)
+		rt.internalError(w, "api: retention preview: read backups to keep failed", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, res)
@@ -101,26 +102,29 @@ func pick(v *int, fallback int) int {
 	return fallback
 }
 
-func (rt *Router) buildRetentionPreview(ctx context.Context, svc, vol string, pol backup.RetentionPolicy, rows []store.BackupHistory) (retentionPreviewResource, error) {
+func (rt *Router) buildRetentionPreview(ctx context.Context, ps retentionPreviewStore, svc, vol string, pol backup.RetentionPolicy, rows []store.BackupHistory) (retentionPreviewResource, error) {
+	ids := make([]string, len(rows))
+	for i, h := range rows {
+		ids[i] = h.ID
+	}
+	kept, err := ps.KeptBackups(ctx, ids)
+	if err != nil {
+		return retentionPreviewResource{}, err
+	}
 	pinned := map[string]bool{}
 	if pr, ok := rt.backupProtectionStore.(interface {
 		PinnedBackups(ctx context.Context, ids []string) (map[string]bool, error)
 	}); ok {
-		ids := make([]string, len(rows))
-		for i, h := range rows {
-			ids[i] = h.ID
-		}
-		var err error
 		if pinned, err = pr.PinnedBackups(ctx, ids); err != nil {
 			return retentionPreviewResource{}, err
 		}
 	}
-	return planRetentionPreview(svc, vol, pol, rows, pinned), nil
+	return planRetentionPreview(svc, vol, pol, rows, pinned, kept), nil
 }
 
-// planRetentionPreview is the pure core of the preview: pinned backups and
-// rows with an unreadable start time are kept, exactly as the pruner does.
-func planRetentionPreview(svc, vol string, pol backup.RetentionPolicy, rows []store.BackupHistory, pinned map[string]bool) retentionPreviewResource {
+// planRetentionPreview is the pure core of the preview: pinned and still
+// needed backups and rows with an unreadable start time are kept, exactly as the pruner does.
+func planRetentionPreview(svc, vol string, pol backup.RetentionPolicy, rows []store.BackupHistory, pinned map[string]bool, kept map[string]string) retentionPreviewResource {
 	res := retentionPreviewResource{
 		ServiceName: svc, VolumeName: vol, RetainDaily: pol.Daily, RetainWeekly: pol.Weekly,
 		RetainMonthly: pol.Monthly, Active: pol.Active(), Items: []retentionPreviewItem{},
@@ -140,7 +144,11 @@ func planRetentionPreview(svc, vol string, pol backup.RetentionPolicy, rows []st
 	}
 	for _, d := range backup.PlanRetention(items, pol) {
 		it := retentionPreviewItem{ID: d.ID, At: d.At.UTC().Format(time.RFC3339), SizeBytes: byID[d.ID].SizeBytes, Action: retentionActionKeep, Reasons: d.Reasons}
-		if res.Active && len(d.Reasons) == 0 {
+		expired := res.Active && len(d.Reasons) == 0
+		if expired && kept[d.ID] != "" {
+			it.Reasons = []string{kept[d.ID]}
+		}
+		if expired && kept[d.ID] == "" {
 			it.Action = retentionActionDelete
 			res.DeleteCount++
 			res.FreedBytes += it.SizeBytes

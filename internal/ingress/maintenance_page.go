@@ -32,7 +32,7 @@ type MaintenanceGate struct {
 }
 
 // ClientIPMatcher mirrors Caddy's http.matchers.client_ip, which honours the
-// server's trusted proxies.
+// server's trusted proxies. The remote_ip matcher has the same shape.
 type ClientIPMatcher struct {
 	Ranges []string `json:"ranges"`
 }

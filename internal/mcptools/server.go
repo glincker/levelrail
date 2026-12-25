@@ -84,6 +84,7 @@ func NewServerWithOptions(client *apiclient.Client, opts Options) (*mcp.Server, 
 	registerGetEnvTool(server, client)
 	registerBackupTargetTools(server, client)
 	registerVolumeBackupTools(server, client)
+	registerDatabaseBackupTools(server, client)
 	registerScheduledTaskTools(server, client)
 	registerEnvironmentTools(server, client)
 	registerGlobalEnvironmentTools(server, client)

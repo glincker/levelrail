@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { certTruth } from './certTruth'
+import { certTruth, storedCertTrusted } from './certTruth'
 import type { CertificateStatus } from '../queries/certificates'
 
 type C = Parameters<typeof certTruth>[0]
@@ -60,5 +60,28 @@ describe('certTruth', () => {
   ]
   it.each(cases)('%s', (_name, cert, want) => {
     expect(certTruth(cert)).toMatchObject(want)
+  })
+})
+
+describe('storedCertTrusted', () => {
+  const cert = (over: Partial<CertificateStatus>): CertificateStatus => ({
+    domain: 'app.example.com',
+    not_before: '2026-01-01T00:00:00Z',
+    not_after: '2026-12-01T00:00:00Z',
+    status: 'healthy',
+    source: 'acme',
+    kind: 'letsencrypt',
+    ...over,
+  })
+
+  it('accepts a public certificate by name or wildcard only', () => {
+    expect(storedCertTrusted([cert({})], 'app.example.com')).toBe(true)
+    expect(
+      storedCertTrusted([cert({ domain: '*.example.com' })], 'a.example.com'),
+    ).toBe(true)
+    expect(
+      storedCertTrusted([cert({ kind: 'internal' })], 'app.example.com'),
+    ).toBe(false)
+    expect(storedCertTrusted([cert({})], 'other.example.com')).toBe(false)
   })
 })

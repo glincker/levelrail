@@ -8,7 +8,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"path"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -20,6 +22,7 @@ import (
 	"github.com/moby/buildkit/client/llb"
 	"github.com/moby/buildkit/session"
 	"github.com/moby/buildkit/session/secrets/secretsprovider"
+	"github.com/moby/buildkit/solver/pb"
 	specs "github.com/opencontainers/image-spec/specs-go/v1"
 	rpbuildkit "github.com/railwayapp/railpack/buildkit"
 	"github.com/railwayapp/railpack/buildkit/build_llb"
@@ -63,10 +66,14 @@ type RailpackRequest struct {
 	CacheID string
 	// Platform is the os/arch to build for, empty for the builder's own. Set by the Router.
 	Platform string
+	// Platforms asks for one image that holds every listed os/arch. Handled by MultiPlatform, never by a driver.
+	Platforms []string
 	// Provider, when set, is the provider the app's build settings require.
 	Provider string
 	// InstanceID is the control plane the image is labelled for. Set by the Router.
 	InstanceID string
+	// PullBase resolves every image of the plan at its registry instead of reusing a local copy.
+	PullBase bool
 
 	perAppCache bool
 }
@@ -195,6 +202,53 @@ func generateRailpackPlan(req RailpackRequest) (*core.BuildResult, error) {
 	return result, nil
 }
 
+// RailpackImages lists every image req's build plan reads. A railpack.json in the source can name any.
+func RailpackImages(req RailpackRequest) ([]string, error) {
+	result, err := generateRailpackPlan(req)
+	if err != nil {
+		return nil, err
+	}
+	return planImages(result.Plan), nil
+}
+
+func planImages(plan *rpplan.BuildPlan) []string {
+	var images []string
+	add := func(image string) {
+		if image != "" && !slices.Contains(images, image) {
+			images = append(images, image)
+		}
+	}
+	add(plan.Deploy.Base.Image)
+	for _, l := range plan.Deploy.Inputs {
+		add(l.Image)
+	}
+	for _, st := range plan.Steps {
+		for _, l := range st.Inputs {
+			add(l.Image)
+		}
+		for _, cmd := range st.Commands {
+			if c, ok := cmd.(rpplan.CopyCommand); ok {
+				add(c.Image)
+			}
+		}
+	}
+	return images
+}
+
+// pullSources makes BuildKit resolve every image of def at its registry.
+func pullSources(def *llb.Definition) (*llb.Definition, error) {
+	return rewriteOps(def, func(op *pb.Op) {
+		src := op.GetSource()
+		if src == nil || !strings.HasPrefix(src.Identifier, "docker-image://") {
+			return
+		}
+		if src.Attrs == nil {
+			src.Attrs = map[string]string{}
+		}
+		src.Attrs[pb.AttrImageResolveMode] = pb.AttrImageResolveModeForcePull
+	})
+}
+
 // railpackLogSummary renders a core.BuildResult's diagnostic logs into
 // one line for an error message, so a failed plan generation says why,
 // not just that it failed.
@@ -272,6 +326,11 @@ func newRailpackSolveOpt(ctx context.Context, plan *rpplan.BuildPlan, req Railpa
 
 	if def, err = req.Network.applyRailpack(def); err != nil {
 		return nil, nil, err
+	}
+	if req.PullBase {
+		if def, err = pullSources(def); err != nil {
+			return nil, nil, fmt.Errorf("build: railpack: refresh base images: %w", err)
+		}
 	}
 	if def, err = mirrorSources(ctx, def); err != nil {
 		return nil, nil, fmt.Errorf("build: railpack: apply image mirror: %w", err)
@@ -373,17 +432,18 @@ func copyLayerFiltered(destState, srcState llb.State, filter rpplan.Filter, isLo
 	return destState
 }
 
+// deployLayerPaths returns paths inside the image, so they use slashes on every host.
 func deployLayerPaths(include string, isLocal bool) (srcPath, destPath string) {
 	if isLocal {
-		return include, filepath.Join(rpbuildkit.WorkingDir, filepath.Base(include))
+		return include, path.Join(rpbuildkit.WorkingDir, path.Base(filepath.ToSlash(include)))
 	}
 	switch {
 	case include == "." || include == rpbuildkit.WorkingDir || include == rpbuildkit.WorkingDir+"/":
 		return rpbuildkit.WorkingDir, rpbuildkit.WorkingDir
-	case filepath.IsAbs(include):
+	case path.IsAbs(include):
 		return include, include
 	default:
-		return filepath.Join(rpbuildkit.WorkingDir, include), filepath.Join(rpbuildkit.WorkingDir, include)
+		return path.Join(rpbuildkit.WorkingDir, include), path.Join(rpbuildkit.WorkingDir, include)
 	}
 }
 
@@ -450,7 +510,9 @@ func (c *Client) solveRailpack(ctx context.Context, req RailpackRequest, out io.
 		return nil, fmt.Errorf("build: railpack: apply work network: %w", err)
 	}
 	// One secrets provider per session, so the CA joins the app's env secrets.
-	solveOpt.Session = railpackSession(req.Env, wn.ca)
+	// The registry logins added after the env session stay.
+	logins := solveOpt.Session[len(railpackSession(req.Env, nil)):]
+	solveOpt.Session = append(railpackSession(req.Env, wn.ca), logins...)
 	for _, line := range wn.railpackNotes() {
 		progress(ProgressEvent{Step: "work network", Log: line, Stream: "stdout"})
 	}

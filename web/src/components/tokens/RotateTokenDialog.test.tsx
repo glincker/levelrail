@@ -83,9 +83,20 @@ describe('RotateTokenDialog', () => {
     expect(await screen.findByText('lr_secret_value')).toBeInTheDocument()
     expect(screen.getByText(/shown once/)).toBeInTheDocument()
     expect(spy).toHaveBeenCalled()
+    await user.click(document.body)
+    expect(onClose).not.toHaveBeenCalled()
     await user.click(screen.getByRole('button', { name: 'Done' }))
     expect(onClose).toHaveBeenCalled()
     expect(screen.queryByText('lr_secret_value')).not.toBeInTheDocument()
+  })
+
+  it('closes on an outside press before a secret is shown', async () => {
+    const user = userEvent.setup()
+    const { onClose } = setup()
+    await user.click(document.body)
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalled()
+    })
   })
 
   it('says a platform token cannot be rotated on 403', async () => {

@@ -2065,6 +2065,28 @@ func TestRestartService_ClearsEnvDirty(t *testing.T) {
 	}
 }
 
+// A stopped app has no container to recreate, so its unapplied changes must stay marked.
+func TestRestartService_KeepsEnvDirtyOfStoppedApp(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	for _, err := range []error{
+		db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "img:v1", Port: 8080, EnvDirty: true}),
+		db.UpdateServiceSuspended(ctx, "web", true),
+		db.RestartService(ctx, "web"),
+	} {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := db.GetDesiredService(ctx, "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.EnvDirty || got.RestartNonce == "" {
+		t.Errorf("env_dirty = %v, nonce %q, want the latch kept and a new nonce", got.EnvDirty, got.RestartNonce)
+	}
+}
+
 // TestUpdateServiceSuspended_ResumeClearsEnvDirty covers
 // UpdateServiceSuspended(false)'s explicit env_dirty = 0: resuming a
 // stopped app makes the reconciler create brand new containers (every

@@ -21,7 +21,7 @@ Recommended memory: about 256 MiB.
 
 | Service | Variable | Value |
 | --- | --- | --- |
-| `pihole` | `FTLCONF_webserver_api_password` | Generated at deploy |
+| `pihole` | `WEBPASSWORD` | Generated at deploy |
 
 Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
 
@@ -32,7 +32,7 @@ Level: **Standard**.
 What this template needs:
 
 - Publishes ports directly on the host (`pihole`): 80:80.
-- Passwords and keys are generated at deploy time (`pihole`): FTLCONF_webserver_api_password.
+- Passwords and keys are generated at deploy time (`pihole`): WEBPASSWORD.
 - Stores data in named volumes (`pihole`): pihole_data.
 
 What Levelrail adds around it:

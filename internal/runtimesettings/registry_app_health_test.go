@@ -4,15 +4,16 @@ import "testing"
 
 func TestAppHealthKeysAreLiveAndChecked(t *testing.T) {
 	cases := map[string][2]string{
-		KeyHealthReadyBudget:      {"1m", "0s"},
-		KeyHealthLivenessInterval: {"30s", "0s"},
-		KeyHealthLivenessFailures: {"3", "0"},
-		KeyHealthStartupInterval:  {"5s", "0s"},
-		KeyHealthStartupFailures:  {"30", "0"},
-		KeyRestartBackoffBase:     {"5s", "2h"},
-		KeyRestartBackoffMax:      {"2m", "48h"},
-		KeyRestartQuarantineAfter: {"8", "-1"},
-		KeyRestartQuarantineWin:   {"10m", "48h"},
+		KeyHealthReadyBudget:       {"1m", "0s"},
+		KeyHealthLivenessInterval:  {"30s", "0s"},
+		KeyHealthLivenessFailures:  {"3", "0"},
+		KeyHealthStartupInterval:   {"5s", "0s"},
+		KeyHealthStartupFailures:   {"30", "0"},
+		KeyHealthMissingFileErrors: {"50", "-1"},
+		KeyRestartBackoffBase:      {"5s", "2h"},
+		KeyRestartBackoffMax:       {"2m", "48h"},
+		KeyRestartQuarantineAfter:  {"8", "-1"},
+		KeyRestartQuarantineWin:    {"10m", "48h"},
 	}
 	defs := map[string]Definition{}
 	for _, d := range Definitions() {

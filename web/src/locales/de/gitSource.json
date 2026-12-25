@@ -97,7 +97,8 @@
     "rotateDescription": "Generates a fresh secret and makes it this app's live webhook secret immediately. The current secret keeps verifying for the grace period set in runtime settings (none when it is 0), so update the repository's webhook settings before it ends or deliveries will fail signature verification.",
     "rotateRevokeOld": "Stop the old secret working right now",
     "edit": "Bearbeiten",
-    "disconnect": "Trennen"
+    "disconnect": "Trennen",
+    "openRepo": "Repository öffnen"
   },
   "justConnected": {
     "autoRegistered": "Git-Quelle verbunden. Ein Push-Webhook wurde automatisch registriert, eine manuelle Einrichtung ist nicht nötig.",
@@ -284,6 +285,16 @@
     "provider": "Railpack-Provider",
     "providerAuto": "Automatisch erkennen",
     "noCache": "Den Layer-Cache bei Dockerfile-Builds überspringen",
+    "platforms": "Ein Image für Intel-, AMD- und ARM-Server",
+    "platformsHint": "Baut jeden CPU-Typ und speichert beide unter einem Tag. So kann die App ohne neuen Build den Server wechseln.",
+    "platformsBlocked": {
+      "registry_off": "Dafür wird die integrierte Registry benötigt, und es ist keine eingerichtet.",
+      "transfer_off": "Dafür müssen Builds in die integrierte Registry pushen. Stellen Sie die Übertragung unten auf registry.",
+      "registry_key": "Die integrierte Registry hat keinen Signaturschlüssel. Setzen Sie APP_REGISTRY_TOKEN_KEY_FILE auf der Control Plane und starten Sie sie neu.",
+      "registry_starting": "Die integrierte Registry nimmt noch keine Build-Pushes an. Prüfen Sie, ob das Dashboard eine öffentliche Adresse hat."
+    },
+    "platformsRecheck": "Erneut prüfen",
+    "platformsSetUp": "Registry einrichten",
     "needsGit": "Verbinden Sie eine Git-Quelle, um den Builder oder den Dockerfile-Pfad zu ändern.",
     "save": "Build-Einstellungen speichern",
     "saving": "Wird gespeichert...",
@@ -296,7 +307,9 @@
       "provider": "Wählen Sie einen unterstützten Provider."
     },
     "dockerfilePlaceholder": "Dockerfile",
-    "targetPlaceholder": "runtime"
+    "targetPlaceholder": "runtime",
+    "targetLast": "Letzte Stage (Standard)",
+    "targetMissing": "{{stage}} (nicht im Dockerfile)"
   },
   "signing": {
     "title": "Signierte Commits",
@@ -328,5 +341,14 @@
       "deploy_paths": "Deploy-Pfade",
       "paths_ignored": "Ignorierte Pfade"
     }
+  },
+  "connectFailed": {
+    "title": "App „{{name}}“ erstellt, aber das Repository wurde nicht verbunden",
+    "description": "Pushes werden erst nach dem Verbinden deployt. {{reason}}",
+    "action": "Repository verbinden"
+  },
+  "deliveries": {
+    "refresh": "Aktualisieren",
+    "failedOnly": "Nur Fehler ({{n}})"
   }
 }

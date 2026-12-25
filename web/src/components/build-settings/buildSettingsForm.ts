@@ -6,6 +6,7 @@ import type { BuildPatch, BuildPatchesPayload } from './buildPatchesForm'
 export interface BuildSettings {
   builder: string
   dockerfile_path: string
+  base_directory?: string
   target: string
   no_cache: boolean
   provider: string
@@ -18,6 +19,9 @@ export interface BuildSettings {
   override_max_bytes?: number
   patch_max_count?: number
   patch_max_bytes?: number
+  platforms?: string[] | null
+  platform_choices?: string[] | null
+  platforms_blocked?: string
 }
 
 export interface BuildSettingsDraft {
@@ -26,10 +30,13 @@ export interface BuildSettingsDraft {
   target: string
   no_cache: boolean
   provider: string
+  /** One image for every CPU type in platform_choices. */
+  all_platforms: boolean
 }
 
-export type BuildSettingsPayload = Partial<BuildSettingsDraft> &
-  BuildPatchesPayload
+export type BuildSettingsPayload = Partial<
+  Omit<BuildSettingsDraft, 'all_platforms'>
+> & { platforms?: string[] } & BuildPatchesPayload
 
 export type BuildSettingsError =
   'tooLong' | 'targetCharset' | 'pathRelative' | 'provider'
@@ -38,6 +45,10 @@ export const BUILDERS = ['dockerfile', 'railpack', 'static'] as const
 
 const TARGET_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
 
+function buildsAllPlatforms(s: BuildSettings): boolean {
+  return (s.platforms ?? []).length > 0
+}
+
 export function draftFrom(s: BuildSettings): BuildSettingsDraft {
   return {
     builder: s.builder,
@@ -45,7 +56,28 @@ export function draftFrom(s: BuildSettings): BuildSettingsDraft {
     target: s.target,
     no_cache: s.no_cache,
     provider: s.provider,
+    all_platforms: buildsAllPlatforms(s),
   }
+}
+
+/** The Dockerfile a build of this draft reads, relative to the repository root. */
+export function dockerfileOf(d: BuildSettingsDraft, s: BuildSettings): string {
+  const path = d.dockerfile_path.trim()
+  if (path !== '') return path.replace(/^(\.\/)+/, '')
+  return s.base_directory ? `${s.base_directory}/Dockerfile` : 'Dockerfile'
+}
+
+/** A replaced or patched Dockerfile can have other stages than the one in the repository. */
+export function usesRepoDockerfile(
+  d: BuildSettingsDraft,
+  s: BuildSettings,
+): boolean {
+  return (
+    s.has_git_source &&
+    d.builder === 'dockerfile' &&
+    !s.dockerfile_override &&
+    (s.patches ?? []).length === 0
+  )
 }
 
 export function validateDraft(
@@ -80,6 +112,8 @@ export function savePayload(
   if (d.target.trim() !== s.target) out.target = d.target.trim()
   if (d.provider !== s.provider) out.provider = d.provider
   if (d.no_cache !== s.no_cache) out.no_cache = d.no_cache
+  if (d.all_platforms !== buildsAllPlatforms(s))
+    out.platforms = d.all_platforms ? (s.platform_choices ?? []) : []
   if (s.has_git_source) {
     if (d.builder !== s.builder) out.builder = d.builder
     if (d.dockerfile_path.trim() !== s.dockerfile_path)

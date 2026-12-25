@@ -1,6 +1,6 @@
 ---
 title: "Data retention runtime settings"
-description: The 126 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+description: The 154 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-data-retention"
 ---
 
@@ -30,6 +30,7 @@ description: The 126 runtime settings in the Data retention area, with defaults,
 | `backup.auto_protect_keep_weekly` | `4` | Retention written to a volume's policy when it is protected automatically. Existing policies are not changed. | int; value must be between 1 and 120; seed `APP_BACKUP_AUTO_PROTECT_KEEP_WEEKLY` |
 | `backup.auto_protect_target` | empty | ID of an existing backup target used by backup.auto_protect and backup.auto_protect_volumes. Empty means backup.auto_protect does nothing, and newly attached volumes use the oldest off disk target, else a local one. The next created resource uses a changed value. | string; any valid string; seed `APP_BACKUP_AUTO_PROTECT_TARGET` |
 | `backup.auto_protect_volumes` | `true` | A volume attached from now on gets a daily backup once a backup target exists. Volumes that were already attached are not changed. Clearing a volume's schedule opts it out. Shares are not included. | bool; any valid bool; seed `APP_BACKUP_AUTO_PROTECT_VOLUMES` |
+| `backup.catch_up_min_gap_hours` | `12` | After a restart, a missed daily backup is skipped when the last one succeeded less than this many hours before the missed time, as after its time was moved. 0 always catches up. | int; value must be between 0 and 23 |
 | `backup.default_retention_hours` | `168` | Hours a scheduled backup is kept when its database or volume has no count or age rule of its own. The newest backup is never removed. 0 keeps them until a rule or a person deletes them. | int; one of 0, 24, 48, 168, 720, 1440, 2160; seed `APP_BACKUP_DEFAULT_RETENTION_HOURS` |
 | `backup.hook_max_output_bytes` | `4096` | Bytes of a failing hook's output kept with the backup record, from 256 to 65536, with the command text and known secret shapes masked. The rest is read and discarded. The next hook uses a changed value. | int; value must be between 256 and 65536; seed `APP_BACKUP_HOOK_MAX_OUTPUT_BYTES` |
 | `backup.hook_timeout_seconds` | `60` | Seconds a volume backup's pre or post command may run inside the app's container, from 1 to 600, and never above APP_BACKUP_HOOK_MAX_SECONDS. A pre command that runs longer is killed and the backup is not taken; the post command still runs. The next hook uses a changed value. | int; value must be between 1 and 600; seed `APP_BACKUP_HOOK_TIMEOUT_SECONDS` |
@@ -39,6 +40,8 @@ description: The 126 runtime settings in the Data retention area, with defaults,
 | `backup.repo_check_subsets` | `10` | Each repository check reads one slice of this many, so all data is read after this many checks. | int; value must be between 1 and 100; seed `APP_BACKUP_REPO_CHECK_SUBSETS` |
 | `backup.restic_image` | empty | Image for incremental volume backups, for example a mirrored copy. Empty uses the built-in image pinned by digest. The next backup uses a changed value. | string; any valid string; seed `APP_BACKUP_RESTIC_IMAGE` |
 | `backup.restore_probe_timeout_seconds` | `30` | Seconds the table and row count probe may run against a database after a restore, from 1 to 600. A probe that runs longer fails the verification report with a timeout reason; the restore itself is unaffected. The next restore uses a changed value. | int; value must be between 1 and 600; seed `APP_BACKUP_RESTORE_PROBE_TIMEOUT_SECONDS` |
+| `backup.retention_notice_above` | `10` | When scheduled retention removes more backups of one database or volume than this in one run, it is logged, saved to the audit log and shown under needs attention. From 0 to 100000. | int; value must be between 0 and 100000; seed `APP_BACKUP_RETENTION_NOTICE_ABOVE` |
+| `backup.retention_notice_days` | `7` | How many days a notice about backups removed by retention stays under needs attention, from 1 to 90. | int; value must be between 1 and 90; seed `APP_BACKUP_RETENTION_NOTICE_DAYS` |
 | `backup.run_window` | empty | Server local time window such as 22:00-05:00 (it may wrap midnight). A backup that comes due outside it waits until the window opens. Empty runs backups at any time. | string; use HH:MM-HH:MM, for example 22:00-05:00 |
 | `backup.size_anomaly_baseline` | `3` | How many earlier successful backups of the same database or volume set its usual size for the size anomaly alert. A resource needs more backups than this before it is checked. | int; value must be between 1 and 30; seed `APP_BACKUP_SIZE_ANOMALY_BASELINE` |
 | `backup.size_anomaly_percent` | `25` | A backup that succeeded but is smaller than this percent of the typical earlier size raises a backup_size_anomaly alert, which catches empty dumps and truncated volumes. 0 turns the check off. | int; value must be between 0 and 100; seed `APP_BACKUP_SIZE_ANOMALY_PERCENT` |
@@ -47,6 +50,11 @@ description: The 126 runtime settings in the Data retention area, with defaults,
 | `backup.sqlite_continuous_keep` | `24` | How many short-interval copies stay per volume. They are counted apart from scheduled backups; pinned ones are never removed. | int; value must be between 1 and 10000; seed `APP_BACKUP_SQLITE_CONTINUOUS_KEEP` |
 | `backup.sqlite_continuous_max_mb` | `256` | A database larger than this, counting its WAL, is not copied and the reason is shown on the schedule. | int; value must be between 1 and 65536; seed `APP_BACKUP_SQLITE_CONTINUOUS_MAX_MB` |
 | `backup.sqlite_continuous_timeout` | `120s` | A copy and its upload are stopped after this long. | duration; value must be a duration between 10s and 1h0m0s; seed `APP_BACKUP_SQLITE_CONTINUOUS_TIMEOUT` |
+| `backup.storage_check_cooldown` | `1m` | Shortest time between the starts of two storage checks of the same backup target, from 1s to 24h. | duration; value must be a duration between 1s and 24h0m0s; seed `APP_BACKUP_STORAGE_CHECK_COOLDOWN` |
+| `backup.storage_check_max_objects` | `100000` | Most objects one storage check of a backup target lists, from 1000 to 5000000. A check that reaches it is marked partial. Listing can be billed by the provider. | int; value must be between 1000 and 5000000; seed `APP_BACKUP_STORAGE_CHECK_MAX_OBJECTS` |
+| `backup.storage_check_time_limit` | `2m` | Longest one storage check of a backup target may run, from 10s to 1h. A check that reaches it is marked partial. | duration; value must be a duration between 10s and 1h0m0s; seed `APP_BACKUP_STORAGE_CHECK_TIME_LIMIT` |
+| `backup.storage_clean_max_items` | `100` | Most failed deletes one cleanup request repeats, from 1 to 1000. Run it again for the rest. | int; value must be between 1 and 1000; seed `APP_BACKUP_STORAGE_CLEAN_MAX_ITEMS` |
+| `backup.storage_orphan_min_age` | `48h` | How old a stored object must be before the storage check offers to repeat its failed delete, from 1h to 8760h. The next check or cleanup uses a changed value. | duration; value must be a duration between 1h0m0s and 8760h0m0s; seed `APP_BACKUP_STORAGE_ORPHAN_MIN_AGE` |
 | `backup.upload_kb_per_sec` | `0` | Caps how fast one backup upload sends data so a nightly run does not starve apps on a small VPS. 0 means no limit. | int; value must be between 0 and 10000000 |
 | `backup.volume_report_max_files` | `200000` | Most files the report counts in a restored volume, from 100 to 5000000. A larger volume is reported as a partial count and the restore itself is unaffected. The next volume restore uses a changed value. | int; value must be between 100 and 5000000; seed `APP_BACKUP_VOLUME_REPORT_MAX_FILES` |
 
@@ -75,6 +83,13 @@ description: The 126 runtime settings in the Data retention area, with defaults,
 | `backups.target_rpo_hours` | `0` | The most data you accept to lose. The recovery posture card turns red for a resource whose newest backup is older than this. 0 sets no target. | int; value must be between 0 and 8760; seed `APP_BACKUP_TARGET_RPO_HOURS` |
 | `backups.target_rto_minutes` | `0` | The longest restore you accept. The recovery posture card turns red for a resource whose last restore drill took longer than this. 0 sets no target. | int; value must be between 0 and 10080; seed `APP_BACKUP_TARGET_RTO_MINUTES` |
 | `backups.unprotected_alert_include_never_ran` | `true` | The backup_unprotected alert always counts resources with no backup schedule. When on, it also counts resources that are scheduled but whose first backup never completed. The rule's own wait time is the grace period. | bool; any valid bool; seed `APP_BACKUP_UNPROTECTED_INCLUDE_NEVER_RAN` |
+
+## bucket_unfinished
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `bucket_unfinished.list_max` | `500` | Most unfinished uploads one check lists and one removal takes, from 10 to 1000. | int; value must be between 10 and 1000; seed `APP_BUCKET_UNFINISHED_LIST_MAX` |
+| `bucket_unfinished.min_age` | `168h` | How long an upload must have received no data before it can be removed from a storage bucket, from 24h to 8760h. Removing one that is still running stops it, and it must start again. | duration; value must be a duration between 24h0m0s and 8760h0m0s; seed `APP_BUCKET_UNFINISHED_MIN_AGE` |
 
 ## canvas
 
@@ -119,6 +134,7 @@ description: The 126 runtime settings in the Data retention area, with defaults,
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `cp_dr.drill_target_minutes` | `0` | The doctor warns when the last restore drill took longer than this, a stand-in for the recovery time you can accept. 0 turns the check off. A real restore also needs a machine and DNS, so the drill time is a lower bound. | int; value must be between 0 and 10080; seed `APP_CONTROL_PLANE_DR_DRILL_TARGET_MINUTES` |
+| `cp_dr.rehearsal_max_age_days` | `90` | The inbox reminds root users to run a new recovery rehearsal when the last one is older than this many days, from 1 to 3650. 0 turns the reminder off. A failed rehearsal or a missed target is always shown. | int; value must be between 0 and 3650; seed `APP_CONTROL_PLANE_DR_REHEARSAL_MAX_AGE_DAYS` |
 
 ## cp_standby
 
@@ -151,6 +167,12 @@ description: The 126 runtime settings in the Data retention area, with defaults,
 | `disk.pressure_preview_pct` | `0` | Used percent at which the cleanup dry run is shown for one confirm, nothing is removed on its own (0 to 100, 0 turns the rung off). | int; value must be between 0 and 100; seed `APP_DISK_PRESSURE_PREVIEW_PCT` |
 | `disk.pressure_warn_pct` | `0` | Used percent of a disk at which the ladder reaches warn and an alert is raised (0 to 100, 0 leaves the free space floors in charge). Also the successor to APP_VOLUMES_USAGE_ALERT_PERCENT for filesystem pressure. | int; value must be between 0 and 100; seed `APP_DISK_PRESSURE_WARN_PCT` |
 
+## domain_moves
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `domain_moves.undo_window` | `720h` | How long the encrypted old variable values of a domain move are kept so an undo can put them back, from 1h to 8760h. After that an undo no longer changes variables. The next move or read uses a changed value. | duration; value must be a duration between 1h0m0s and 8760h0m0s; seed `APP_DOMAIN_MOVES_UNDO_WINDOW` |
+
 ## env
 
 | Key | Default | Description | Type, range, seed |
@@ -178,6 +200,22 @@ description: The 126 runtime settings in the Data retention area, with defaults,
 | --- | --- | --- | --- |
 | `nodes.patch_run_history` | `20` | How many recent patch runs per node the control plane lists. History lives in memory and resets on restart; the audit log keeps every run. | int; value must be between 1 and 500; seed `APP_NODES_PATCH_RUN_HISTORY` |
 
+## offline_drive
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `offline_drive.allow_unencrypted` | `false` | Off, only encrypted backups are copied, so a lost drive gives nothing away. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_OFFLINE_DRIVE_ALLOW_UNENCRYPTED` |
+| `offline_drive.drive_ids` | empty | Ids of the drives that may receive backups, added by backups drive init. A drive with any other id gets nothing. Weakening it asks for confirmation. | string_list; colon separated list; seed `APP_OFFLINE_DRIVE_IDS` |
+| `offline_drive.failure_notice_after` | `5` | A notification is sent when one backup failed to copy this many times in a row. | int; value must be between 1 and 100; seed `APP_OFFLINE_DRIVE_FAILURE_NOTICE_AFTER` |
+| `offline_drive.interval` | `1m` | How often the drive is looked for and missing backups are copied. | duration; value must be a duration between 10s and 1h0m0s; seed `APP_OFFLINE_DRIVE_INTERVAL` |
+| `offline_drive.max_age` | `168h` | Backups finished within this time are copied to the drive when they are not on it yet. | duration; value must be a duration between 1h0m0s and 8760h0m0s; seed `APP_OFFLINE_DRIVE_MAX_AGE` |
+| `offline_drive.min_free_mb` | `512` | A backup is not copied when it would leave less than this free on the drive. | int; value must be between 0 and 1048576; seed `APP_OFFLINE_DRIVE_MIN_FREE_MB` |
+| `offline_drive.notify_interval` | `1h` | Shortest time between two notifications about the backup drive. | duration; value must be a duration between 1m0s and 168h0m0s; seed `APP_OFFLINE_DRIVE_NOTIFY_INTERVAL` |
+| `offline_drive.path` | empty | Folder where a removable drive is mounted on this server. New backups are copied to it while it carries the marker written by backups drive init. Empty turns it off. Levelrail never formats or mounts the drive and deletes only its own unfinished files. Mount it with nodev,nosuid,noexec. Weakening it asks for confirmation. | string; value must be empty or a clean absolute folder path below /; seed `APP_OFFLINE_DRIVE_PATH` |
+| `offline_drive.retry_backoff` | `5m` | Wait after a backup first fails to copy. It doubles after each further failure. | duration; value must be a duration between 10s and 24h0m0s; seed `APP_OFFLINE_DRIVE_RETRY_BACKOFF` |
+| `offline_drive.retry_backoff_max` | `24h` | The retry wait never grows past this. | duration; value must be a duration between 1m0s and 168h0m0s; seed `APP_OFFLINE_DRIVE_RETRY_BACKOFF_MAX` |
+| `offline_drive.unseen_after` | `168h` | A reminder is sent when the drive was not seen for this long, and again after the same time. | duration; value must be a duration between 24h0m0s and 8760h0m0s; seed `APP_OFFLINE_DRIVE_UNSEEN_AFTER` |
+
 ## pages
 
 | Key | Default | Description | Type, range, seed |
@@ -204,11 +242,14 @@ description: The 126 runtime settings in the Data retention area, with defaults,
 | `retention.audit_log_days` | `90` | Days an audit log entry is kept before the cleanup removes it. Sign-in and policy entries follow their own, longer window. 0 keeps everything. Weakening it asks for confirmation. | int; one of 0, 30, 60, 90, 180, 365; retention cannot be shorter than 90 days, choose 90 or more (or 0 to keep forever); seed `APP_AUDIT_LOG_RETENTION_DAYS` |
 | `retention.audit_security_days` | `365` | Days sign-in, step-up, token and policy audit entries are kept. Never shorter than the general window. 0 keeps them forever. Weakening it asks for confirmation. | int; one of 0, 30, 60, 90, 180, 365; retention cannot be shorter than 365 days, choose 365 or more (or 0 to keep forever); seed `APP_AUDIT_LOG_SECURITY_RETENTION_DAYS` |
 | `retention.auth_expired_days` | `30` | Days an expired session, device login code or magic link stays stored after it expired. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365; seed `APP_RETENTION_AUTH_EXPIRED_DAYS` |
+| `retention.build_queue_history_days` | `180` | Days a build queue pause, drain or resume entry is kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365 |
 | `retention.deploy_attempt_days` | `365` | Days a finished deploy attempt stays in an app's history. The newest succeeded deploy and pinned deploys are always kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365 |
 | `retention.email_log_days` | `30` | Days an email delivery log row is kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365; seed `APP_EMAIL_LOG_RETENTION_DAYS` |
 | `retention.event_webhook_days` | `30` | Days a finished outbound event webhook delivery is kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365; seed `APP_EVENT_WEBHOOK_RETENTION` |
 | `retention.expired_token_days` | `90` | Days an expired API token stays listed before the cleanup removes it. 0 keeps them forever. | int; one of 0, 30, 60, 90, 365; seed `APP_RETENTION_EXPIRED_TOKEN_DAYS` |
+| `retention.failed_call_days` | `180` | Days a failed function call and its input are kept for replay. The newest one of each function always stays. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365 |
 | `retention.forge_status_days` | `30` | Days a commit status Levelrail posted to a git forge stays on the app delivery timeline. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365; seed `APP_RETENTION_FORGE_STATUS_DAYS` |
+| `retention.history_delete_batch` | `500` | Most rows one delete statement of the history cleanup rules removes, from 10 to 5000. A smaller value blocks other writes for less time. | int; value must be between 10 and 5000 |
 | `retention.max_rows_per_app` | `0` | Newest app events and finished deploy attempts kept for each app, on top of the day windows. Runs with those windows. 0 means no row limit. | int; must be 0 (no limit) or more |
 | `retention.node_event_days` | `90` | Days a node status change or node security event is kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365 |
 | `retention.pipeline_artifact_keep_days` | `0` | Cleanup removes pipeline artifacts older than this many days. A project can set its own value. 0 keeps them until they expire. | int; must be 0 (no limit) or more |
@@ -219,8 +260,10 @@ description: The 126 runtime settings in the Data retention area, with defaults,
 | `retention.registry_keep_tags` | `0` | Older tags in the built-in registry are removed by cleanup. A tag an app uses is never removed. 0 keeps every tag. | int; must be 0 (no limit) or more |
 | `retention.restore_history_days` | `90` | Days a finished restore, point-in-time restore or backup drill record is kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365; seed `APP_RETENTION_RESTORE_HISTORY_DAYS` |
 | `retention.revoked_token_days` | `90` | Days a revoked API token stays listed before the cleanup removes it. 0 keeps them forever. | int; one of 0, 30, 60, 90, 365; seed `APP_RETENTION_REVOKED_TOKEN_DAYS` |
+| `retention.run_history_days` | `180` | Days finished log archive, sync, domain automation and fix runs and closed forge deployments are kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365 |
 | `retention.status_incident_days` | `365` | Days a resolved incident or completed maintenance stays on the status page record. Open ones are never removed. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365; seed `APP_RETENTION_STATUS_INCIDENT_DAYS` |
 | `retention.usage_cost_days` | `90` | Days a daily cost showback snapshot is kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365; seed `APP_RETENTION_USAGE_COST_DAYS` |
+| `retention.used_link_days` | `90` | Days a used, revoked or expired one-time sign-in link is kept. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365 |
 | `retention.webhook_delivery_days` | `30` | Days a received git webhook delivery is kept for troubleshooting. 0 keeps them forever. | int; one of 0, 30, 60, 90, 180, 365; seed `APP_WEBHOOK_DELIVERY_RETENTION_DAYS` |
 
 ## scheduled_tasks
@@ -241,7 +284,7 @@ description: The 126 runtime settings in the Data retention area, with defaults,
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
-| `unused.idle_days` | `30` | Days an app must have been stopped or asleep, with no deploy, before the unused report lists it, from 1 to 3650. The report only lists; nothing is deleted. | int; value must be between 1 and 3650 |
+| `unused.idle_days` | `30` | Days an app must have been stopped or asleep, with no deploy, before the unused report lists it, and days a running database must have had no use, from 1 to 3650. The report only lists; nothing is deleted. | int; value must be between 1 and 3650 |
 
 ## vitals
 

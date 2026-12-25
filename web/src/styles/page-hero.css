@@ -1,0 +1,48 @@
+/* Page hero: a still colour mesh in the brand blue, teal and a hint of violet, as a faint tint inside a thin edge. */
+.page-hero {
+  --hero-blue: var(--tone-accent-solid);
+  --hero-teal: oklch(0.72 0.13 185);
+  --hero-violet: oklch(0.6 0.2 295);
+  --hero-strength: 14%;
+  --hero-edge: var(--glinr-glass-edge);
+  background-color: var(--card);
+  border: 1px solid var(--hero-edge);
+  background-image:
+    radial-gradient(
+      46% 130% at 6% 0%,
+      color-mix(in oklab, var(--hero-blue) var(--hero-strength), transparent),
+      transparent 74%
+    ),
+    radial-gradient(
+      40% 120% at 46% 110%,
+      color-mix(in oklab, var(--hero-teal) var(--hero-strength), transparent),
+      transparent 74%
+    ),
+    radial-gradient(
+      38% 130% at 96% 0%,
+      color-mix(in oklab, var(--hero-violet) 10%, transparent),
+      transparent 74%
+    );
+}
+.dark .page-hero {
+  --hero-strength: 18%;
+  --hero-edge: oklch(1 0 0 / 6%);
+}
+
+.page-hero-stat {
+  background-color: color-mix(in oklab, var(--card) 45%, transparent);
+  border: 1px solid var(--hero-edge);
+  box-shadow: var(--glinr-specular), var(--glinr-shadow-1);
+}
+.page-hero-stat:hover {
+  background-color: color-mix(in oklab, var(--card) 75%, transparent);
+}
+
+.page-hero-ring {
+  background-image: linear-gradient(
+    135deg,
+    var(--tone-accent-solid),
+    oklch(0.72 0.13 185) 55%,
+    oklch(0.6 0.2 295)
+  );
+}

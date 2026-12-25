@@ -8,6 +8,7 @@ import {
   KeyGlassIcon,
   PencilGlassIcon,
   PlugGlassIcon,
+  StarGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -21,6 +22,7 @@ import type { GitAccount, GitAccountHealth } from '../../lib/gitAccounts'
 import {
   useDisconnectGitConnection,
   useRenameGitConnection,
+  useSetDefaultGitConnection,
 } from '../../queries/gitConnections'
 import { useDeleteGitHubAppInstallation } from '../../queries/githubApp'
 
@@ -86,6 +88,7 @@ function Stat({ label, value }: Readonly<{ label: string; value?: number }>) {
 export function GitAccountRow({ account }: Readonly<{ account: GitAccount }>) {
   const { t } = useTranslation('settings')
   const rename = useRenameGitConnection()
+  const setDefault = useSetDefaultGitConnection()
   const disconnectConnection = useDisconnectGitConnection()
   const disconnectInstallation = useDeleteGitHubAppInstallation()
   const [renaming, setRenaming] = useState(false)
@@ -249,6 +252,18 @@ export function GitAccountRow({ account }: Readonly<{ account: GitAccount }>) {
               {t('gitConnections.reconnect')}
             </Button>
           )
+        ) : null}
+        {account.connectionId && !account.isDefault ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={setDefault.isPending}
+            onClick={() => setDefault.mutate(account.connectionId ?? '')}
+          >
+            <StarGlassIcon className="size-5" aria-hidden="true" />
+            {t('gitConnections.setDefault')}
+          </Button>
         ) : null}
         {account.connectionId ? (
           <Button

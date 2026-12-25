@@ -1,0 +1,58 @@
+{
+  "title": "Connexions",
+  "description": "Variables qui appellent une autre app à une adresse qui ne fonctionne pas.",
+  "check": "Vérifier",
+  "fix": "Corriger",
+  "fixed": "L'adresse de {{app}} a été corrigée.",
+  "rebuildNeeded": "L'adresse de {{app}} a été enregistrée. Reconstruisez l'app pour l'appliquer.",
+  "rebuildMaybe": "L'adresse de {{app}} a été enregistrée. Une reconstruction peut être nécessaire si la valeur est intégrée à l'app.",
+  "checkAgain": "Les deux apps peuvent maintenant communiquer. Vérifiez à nouveau le port.",
+  "notFixed": "L'adresse de {{app}} n'a pas été modifiée.",
+  "ruleNotApplied": "Les réseaux privés n'ont pas pu être appliqués : la règle a été retirée et {{app}} n'a pas été modifiée. Une autre app peut en être la cause : voir Réseaux privés.",
+  "notReadable": "{{app}} : {{key}} est un secret, il n'a donc pas été vérifié.",
+  "alsoNotConnected": "De plus, les deux apps ne sont pas connectées.",
+  "checks": {
+    "ok": "La connexion fonctionne",
+    "failed": "Échec de la connexion",
+    "not_checked": "Non vérifié"
+  },
+  "problems": {
+    "target_stopped": "{{app}} appelle {{address}} dans {{key}}, mais {{target}} est arrêtée.",
+    "browser_internal": "{{app}} place {{address}} dans {{key}}, une adresse inaccessible au navigateur d'un visiteur.",
+    "loopback": "{{app}} appelle {{address}} dans {{key}}, et dans un conteneur cela désigne {{app}} elle-même.",
+    "other_server": "{{app}} appelle {{address}} dans {{key}}, mais {{target}} tourne sur un autre serveur.",
+    "unknown_name": "{{app}} appelle {{address}} dans {{key}}, et aucune app joignable ne répond à ce nom.",
+    "wrong_port": "{{app}} appelle {{address}} dans {{key}}, mais {{target}} écoute sur un autre port.",
+    "not_connected": "{{app}} appelle {{address}} dans {{key}}, mais elle n'est pas connectée à {{target}}.",
+    "public_domain": "{{app}} utilise dans {{key}} l'adresse publique de {{target}}, alors qu'elle tourne à côté."
+  },
+  "noFix": {
+    "browser_no_domain": "Donnez d'abord un domaine public à l'app cible",
+    "ambiguous_target": "Plusieurs apps correspondent : modifiez vous-même",
+    "no_target": "Aucune app ne correspond : modifiez vous-même",
+    "target_stopped": "Démarrez l'app cible",
+    "hint_only": "Fonctionne tel quel",
+    "no_name": "Aucun nom interne utilisable",
+    "mesh_off": "Activez d'abord le DNS du maillage",
+    "no_published_port": "L'app cible ne publie aucun port accessible aux autres serveurs",
+    "mesh_hidden": "L'app cible est isolée du maillage",
+    "networks_off": "Les réseaux privés ne sont pas disponibles",
+    "connection_works": "La connexion fonctionne",
+    "check_first": "Vérifiez d'abord : la correction est possible après un échec de la vérification",
+    "host_network": "Pas de correction automatique avec le réseau de l'hôte"
+  },
+  "dialog": {
+    "title": "Corriger l'adresse dans {{app}}",
+    "cancel": "Annuler",
+    "apply": "Appliquer",
+    "planning": "Préparation du plan...",
+    "old": "Actuellement",
+    "new": "Ensuite",
+    "rule": "Autoriser {{from}} et {{to}} à communiquer.",
+    "restart": "{{app}} redémarre.",
+    "rebuild": "La valeur est intégrée à {{app}}, elle s'applique donc après une reconstruction.",
+    "ruleOnly": "Le port reste inchangé. Lancez ensuite une nouvelle vérification.",
+    "needsRoot": "L'ajout de la règle exige un accès root, rien ne changera donc. Demandez à un administrateur d'exécuter cette commande.",
+    "targetNotWritable": "Vous ne pouvez pas modifier l'app cible, rien ne changera donc."
+  }
+}

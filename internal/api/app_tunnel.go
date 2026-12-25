@@ -250,6 +250,10 @@ func (rt *Router) handleAppTunnel(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	client := websocket.NetConn(ctx, ws, websocket.MessageBinary)
 	defer func() { _ = client.Close() }()
+	defer rt.watchAuthorization(r, AbilityRoot, appResourceFromPath, func() {
+		rt.logger.Warn("api: app tunnel: caller lost access, closing", slog.String("name", target.Name))
+		cancel()
+	})()
 
 	detail := fmt.Sprintf("service=%s,port=%d", target.Name, port)
 	rt.auditAppTunnel(r, "app.tunnel.open", name, detail, http.StatusSwitchingProtocols)

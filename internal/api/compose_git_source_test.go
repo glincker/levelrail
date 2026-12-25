@@ -17,6 +17,7 @@ import (
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/plumbing/object"
 
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -164,17 +165,16 @@ func TestComposeGitSourcePushDeploysConfiguredPath(t *testing.T) {
 	}
 }
 
-func TestCheckRepoComposeKeysRefusesOutsideFiles(t *testing.T) {
+func TestCheckRepoComposeRefsRefusesOutsideFiles(t *testing.T) {
 	for _, body := range []string{
-		"services:\n  web:\n    build: .\n",
 		"include:\n  - ../other.yml\nservices:\n  web:\n    image: nginx\n",
 		"services:\n  web:\n    image: nginx\n    extends:\n      file: ../base.yml\n      service: base\n",
 	} {
-		if err := checkRepoComposeKeys([]byte(body)); err == nil {
+		if err := checkRepoComposeRefs([]byte(body)); err == nil {
 			t.Errorf("accepted %q", body)
 		}
 	}
-	if err := checkRepoComposeKeys([]byte("services:\n  web:\n    image: nginx\n    env_file: .env\n")); err != nil {
+	if err := checkRepoComposeRefs([]byte("services:\n  web:\n    image: nginx\n    env_file: .env\n")); err != nil {
 		t.Errorf("env_file is ignored like a pasted file, got %v", err)
 	}
 }
@@ -491,6 +491,31 @@ func TestComposeGitSourceProtectedEnvironmentHolds(t *testing.T) {
 	}
 }
 
+func TestComposeGitSourceApprovalKeepsTheHeldPath(t *testing.T) {
+	rt, db, cookie, _, _ := newComposeGitRouter(t)
+	ctx := context.Background()
+	gs := connectStack(t, rt, db, cookie)
+	protectStackWeb(t, db)
+	status, msg := rt.processGitPushWebhookPayload(ctx, "stack", gs, []byte(`{"ref":"refs/heads/main","before":"aaa","after":"bbb"}`), http.Header{})
+	if status != http.StatusAccepted || !strings.Contains(msg, "the deploy of docker/compose.yml awaits approval") {
+		t.Fatalf("protected push = %d %q", status, msg)
+	}
+	gs.ComposePath = "docker/other.yml"
+	if err := db.SaveGitSource(ctx, gs); err != nil {
+		t.Fatal(err)
+	}
+	// A hold saved without a path does not say what was approved.
+	unnamed := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: "bbb", CommitLabel: "bbb", CommitSHA: "bbb"}
+	a := store.DeployAttempt{ID: "old", ServiceName: "stack", Status: store.DeployAttemptStatusAwaitingApproval}
+	if err := rt.ReleaseHandlers()[deploy.HeldKindGit](ctx, a, unnamed); err == nil || !strings.Contains(err.Error(), "does not name a compose file") {
+		t.Fatalf("approval without a path = %v, want a refusal", err)
+	}
+	approveStackHold(t, rt, db)
+	if members, _ := db.ListServicesByApp(ctx, "stack"); len(members) != 2 {
+		t.Fatalf("members after approval = %+v, want the held file deployed", members)
+	}
+}
+
 func TestComposeGitSourceRejectsPollTriggerMode(t *testing.T) {
 	rt, _, cookie, _, _ := newComposeGitRouter(t)
 	rec := putComposeSource(t, rt, cookie, "stack", `{"repo_url":"https://github.com/org/stack.git","trigger_mode":"poll"}`)
@@ -686,5 +711,123 @@ func TestComposeGitSourceDeployNowFailureAndRestart(t *testing.T) {
 	}
 	if a, err = db.GetDeployAttempt(context.Background(), id); err != nil || a.Status != store.DeployAttemptStatusFailed {
 		t.Fatalf("recovered = %+v, %v", a, err)
+	}
+}
+
+// Whoever chose what a held deploy changes must not be the one who approves it.
+func TestComposeApprovalBarsWhoChangedIt(t *testing.T) {
+	const profiles, source = "/api/v1/apps/stack/compose-profiles", "/api/v1/apps/stack/compose-source"
+	const samePath = `{"repo_url":"https://github.com/org/stack.git","branch":"main","compose_path":"docker/compose.yml"}`
+	const otherPath = `{"repo_url":"https://github.com/org/stack.git","branch":"main","compose_path":"docker/other.yml"}`
+	for _, tc := range []struct {
+		name, target, body string
+		barred             bool
+	}{
+		{"profiles changed", profiles, `{"profiles":["jobs"]}`, true},
+		{"profiles saved as deployed", profiles, `{"profiles":[]}`, false},
+		{"path changed", source, otherPath, true},
+		{"path saved as deployed", source, samePath, false},
+	} {
+		for _, ownerless := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s ownerless=%v", tc.name, ownerless), func(t *testing.T) {
+				rt, db, cookie, _, _ := newComposeGitRouter(t)
+				ctx := context.Background()
+				gs := connectStack(t, rt, db, cookie)
+				if _, _, a := pushCompose(t, rt, db, gs, `{"ref":"refs/heads/main","before":"aaa","after":"bbb"}`); a.Status != store.DeployAttemptStatusSucceeded {
+					t.Fatalf("first deploy = %+v", a)
+				}
+				protectStackWeb(t, db)
+
+				abilities := []string{AbilityRead, AbilityDeploy, AbilityWriteSensitive}
+				typ, id := store.PrincipalTypeUser, storeUserWithAbilitiesForTest(t, db, "changer@example.com", abilities).ID
+				req := httptest.NewRequest(http.MethodPut, tc.target, strings.NewReader(tc.body))
+				if ownerless {
+					typ, id = store.PrincipalTypeToken, "tok_changer"
+					if err := db.SaveAPIToken(ctx, store.APIToken{ID: id, Name: id, TokenHash: hashToken("changer-plain"), Abilities: abilities, CreatedAt: time.Now()}); err != nil {
+						t.Fatal(err)
+					}
+					req.Header.Set("Authorization", "Bearer changer-plain")
+				} else {
+					req.AddCookie(sessionCookieForTest(t, rt, id))
+				}
+				if rec := serve(rt, req); rec.Code != http.StatusOK {
+					t.Fatalf("change = %d %s", rec.Code, rec.Body.String())
+				}
+				saved, err := db.GetGitSource(ctx, "stack")
+				if err != nil {
+					t.Fatal(err)
+				}
+				if status, msg := rt.processGitPushWebhookPayload(ctx, "stack", *saved, []byte(`{"ref":"refs/heads/main","before":"bbb","after":"ccc"}`), http.Header{}); status != http.StatusAccepted || !strings.HasPrefix(msg, "held:") {
+					t.Fatalf("protected push = %d %q", status, msg)
+				}
+				pending, err := db.ListDeployApprovals(ctx, store.DeployApprovalStatusPending, "stack")
+				if err != nil || len(pending) != 1 {
+					t.Fatalf("pending = %+v, %v", pending, err)
+				}
+				if _, err := rt.loadDecidableApprovalAs(ctx, pending[0].ID, typ, id); errors.Is(err, errSameApprover) != tc.barred || (!tc.barred && err != nil) {
+					t.Fatalf("changer deciding = %v, want barred %v", err, tc.barred)
+				}
+				other := storeUserWithAbilitiesForTest(t, db, "other@example.com", abilities)
+				if _, err := rt.loadDecidableApprovalAs(ctx, pending[0].ID, store.PrincipalTypeUser, other.ID); err != nil {
+					t.Fatalf("another user deciding = %v", err)
+				}
+			})
+		}
+	}
+}
+
+type approvalInfoNotifier struct{ info alerting.ApprovalRequestInfo }
+
+func (n *approvalInfoNotifier) SendApprovalRequest(_ context.Context, _ alerting.NotificationChannel, info alerting.ApprovalRequestInfo) error {
+	n.info = info
+	return nil
+}
+
+type oneChatChannel struct{ NotificationChannels }
+
+func (oneChatChannel) ListNotificationChannels(context.Context) ([]alerting.NotificationChannel, error) {
+	return []alerting.NotificationChannel{{ID: "chn", Kind: alerting.NotifySlack, Enabled: true, InteractiveApprovals: true}}, nil
+}
+
+func TestComposeApprovalShowsFileAndProfiles(t *testing.T) {
+	rt, db, cookie, _, _ := newComposeGitRouter(t)
+	ctx := context.Background()
+	gs := connectStack(t, rt, db, cookie)
+	protectStackWeb(t, db)
+	if rec := serve(rt, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/stack/compose-profiles", `{"profiles":["jobs"]}`)); rec.Code != http.StatusOK {
+		t.Fatalf("set profiles = %d %s", rec.Code, rec.Body.String())
+	}
+	if status, msg := rt.processGitPushWebhookPayload(ctx, "stack", gs, []byte(`{"ref":"refs/heads/main","before":"aaa","after":"bbb"}`), http.Header{}); status != http.StatusAccepted {
+		t.Fatalf("protected push = %d %q", status, msg)
+	}
+	pending, err := db.ListDeployApprovals(ctx, store.DeployApprovalStatusPending, "stack")
+	if err != nil || len(pending) != 1 {
+		t.Fatalf("pending = %+v, %v", pending, err)
+	}
+	for _, target := range []string{"/api/v1/deploy-approvals?service=stack", "/api/v1/deploy-approvals/" + pending[0].ID} {
+		body := serve(rt, authedRequest(t, cookie, http.MethodGet, target, "")).Body.String()
+		for _, want := range []string{`"compose_path":"docker/compose.yml"`, `"profiles":["jobs"]`, `"deployed_profiles":[]`} {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s misses %s: %s", target, want, body)
+			}
+		}
+		// Only the file and the profiles leave the held request.
+		if strings.Contains(body, "checkout_ref") || strings.Contains(body, "build_settings") {
+			t.Errorf("%s leaks the held request: %s", target, body)
+		}
+	}
+
+	notifier := &approvalInfoNotifier{}
+	rt.approvalChatNotifier = notifier
+	mail := newFakeEmailSender()
+	rt.emailSender = mail
+	rt.notificationChannels = oneChatChannel{}
+	rt.notifyApprovalRequested(ctx, pending[0])
+	if notifier.info.ComposePath != "docker/compose.yml" || notifier.info.ProfilesChange != "none -> jobs" {
+		t.Fatalf("chat info = %+v", notifier.info)
+	}
+	rt.emailApprovalRequest(ctx, alerting.NotificationChannel{NotifyURL: "ops@example.com"}, pending[0], notifier.info)
+	if sent := fmt.Sprintf("%+v", waitForSend(t, mail.calls)); !strings.Contains(sent, "Compose file: docker/compose.yml. Profiles: none -> jobs.") {
+		t.Fatalf("mail = %s", sent)
 	}
 }

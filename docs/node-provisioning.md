@@ -257,11 +257,72 @@ The join token and CA fingerprint are container environment variables, so `docke
 
 ## Cost
 
-Every provider bills by the hour for as long as the server exists. Provisioning never deletes a server for you. If a provision fails partway, or you stop using a node, delete the server at the provider. `levelrail-cli nodes delete <id>` removes the node record but not the VM.
+Every provider bills by the hour for as long as the server exists. Levelrail deletes a server on its own only when it created that server and it is of no use: the create failed partway, the node never enrolled within `APP_NODE_PROVISION_TIMEOUT`, or the provider reports the server as errored. Idle elastic build runners are deleted too. See [Server states](#server-states) for how a delete is followed up. `levelrail-cli nodes delete <id>` removes the node record but not the VM, and warns when a cloud server still runs. To stop using a node and its server, [retire it](#retire-a-server).
 
 Azure and GCP also bill for the networking resources created next to the VM: a public IP on Azure, and an external IPv4 address on GCP. These are small but not free.
 
 The size picker shows a live monthly price for Hetzner, DigitalOcean, Vultr and Linode, because each returns it from their APIs. For AWS, Azure and GCP it shows "pricing varies, see provider console", since those catalogs need a separate pricing API that Levelrail does not call. A `build` role node benefits from more CPU and memory.
+
+### Server states
+
+The server list, a server's page, `nodes list`, `nodes get` and the `lifecycle` field of the API show the same state:
+
+| State | Meaning |
+| --- | --- |
+| `creating` | The provider is creating or booting the server. |
+| `enrolling` | The server runs, and its agent has not connected yet. |
+| `ready` | The agent is connected and the server takes new apps. |
+| `offline` | The agent stopped reporting in. |
+| `cordoned`, `draining`, `drained` | Closed for new apps, being emptied, or emptied by a drain that finished. |
+| `deleting` | A delete was sent, and the provider has not confirmed that the server is gone. Shows since when and the last answer. |
+| `delete_failed` | The server is still there and may be billed. Shows the reason and the command to run. |
+| `failed`, `deleted` | The create failed and no server is left on record, or the server is gone. |
+
+An accepted delete is not a finished one. Levelrail keeps the record, the provider's server id and the budget until the provider says that the server does not exist. An error, a refused credential or a different address is never read as gone. Deletes that did not finish are checked again in the background, also after a restart of the control plane, and at most once per `APP_NODE_PROVISION_CREATE_TIMEOUT` (default 3 minutes) after the first try. Failed deletes of build runners follow the build runner interval.
+
+While a delete is accepted but not confirmed, the server stays in `deleting` even if its agent still reports in. The end of a maintenance window or a recovered agent does not open it for apps again.
+
+GCP, Azure and provider plugins identify a server by a name that a later server can take. If such a server never connected and has no recorded address, Levelrail deletes it only when the provider finds it by its provision tag. Otherwise it is shown as `delete_failed`: check the provider console.
+
+For a server in `delete_failed`, choose **Try again** in the dashboard or run `levelrail-cli nodes provisions destroy <provision-id>`. If Levelrail cannot identify the server, delete it in the provider console first, then run the command again.
+
+### Retire a server
+
+```bash
+levelrail-cli nodes retire <id>          # shows the plan, changes nothing
+levelrail-cli nodes retire <id> --apply  # type the node name to go on
+```
+
+It drains the node, checks that nothing is left, then destroys the cloud server. In a script, pass `--apply --confirm <node name> --plan <plan id>`, with the id that the plan prints.
+
+The server is destroyed only when:
+
+- Levelrail created it, the provision is linked to this node, and the node's agent connects from the address the provider gave the server. If the agent reaches the control plane through a proxy, another address or IPv6, the match fails and nothing is destroyed.
+- No app, database, model, read copy or replica is on it.
+- Its agent answers and lists no container except itself, and no volume whose name starts with `app-` or `db-`.
+- The provider confirms the server under its recorded id, with its recorded address. If it answers "not found" or with an error, nothing is destroyed: check the credential and the provider console.
+
+A move leaves the old copy of its data on the server, and those copies count. Retire then stops after the drain. For moved apps it prints the command that removes the copies. Copies of a database have to be removed on the server itself. Then run the same command again.
+
+Other volumes are not listed and do not stop it: `dbcopy-` volumes of old read copies, AI model caches (named like `<prefix>-model-<name>-cache`), and volumes you made by hand. One that is in use shows through its container. These volumes, and files outside Docker, are destroyed with the server, so copy what you need first.
+
+For a server Levelrail did not create, only the node is removed. The machine still runs and may still be billed.
+
+In the dashboard, open a server Levelrail created and choose **Retire server**. It shows what moves where, what is on the disk and which cloud server is deleted; type the server name, and keep the page open while it drains, checks again, destroys and removes the node. It stops at the first doubt, never forces, and leaves leftover volumes for you to remove before you retire again. While the provider is still removing a server, **Check again** finishes it.
+
+### Destroy a server without a drain
+
+```bash
+levelrail-cli nodes provisions destroy <provision-id>
+```
+
+It names the server (provider, name, id and region) and asks first. The server is deleted only when the provider reports the recorded address for the recorded id. On an error, a missing permission or another address, nothing is deleted and the provision keeps its status, so you can try again. A server without a recorded address is matched by its id alone where the provider never reuses ids. GCP and Azure ids are built from the server name, and a provider plugin does not promise unique ids, so there the linked node's agent must also connect from the address the provider reports. Without that nothing is deleted: delete the server in the provider console, then run the command again.
+
+The node is closed for new apps before the delete is sent. If the provider then fails to delete the server, the node stays closed: open it again with `levelrail-cli nodes uncordon <node-id>`. Once the provider has accepted the delete, uncordon is refused.
+
+The provision becomes `destroyed`, and its budget is released, only when the provider no longer has the server. Levelrail looks for up to 20 seconds (`APP_NODE_PROVISION_DESTROY_WAIT`, every `APP_NODE_PROVISION_DESTROY_POLL_INTERVAL`, default 2 seconds). After that the provision stays `destroying`, and the command exits with code 4, like `nodes retire` does for a server that is still being removed. Run the printed command to check again.
+
+If the provider says "not found" and its credential changed after the create, another account may have answered. Once the provider has accepted the delete, only a change after that counts. Check the console of the original account, then repeat with `--force`.
 
 ### Server prices on the costs page
 

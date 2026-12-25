@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -121,6 +122,32 @@ func TestAppExpiry_ExpiredAppStoppedThenDeletedAfterGrace(t *testing.T) {
 	}
 }
 
+// A hold for a file copy ends by itself, so it only delays the expiry.
+func TestAppExpiry_HeldAppExpiresOnALaterSweep(t *testing.T) {
+	t.Parallel()
+	rt, db := newExpiryRouter(t, false)
+	ctx := context.Background()
+	seedApp(t, db, "demo")
+	setExpired(t, db, "demo", nil)
+	if err := db.UpdateServiceMaintenanceHold(ctx, "demo", store.KeepFilesHoldPrefix+"x"); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	for range 3 {
+		_, _ = rt.SweepAppExpiry(ctx, now) // the refused stop may be reported
+	}
+	if svc, _ := db.GetDesiredService(ctx, "demo"); svc.Suspended {
+		t.Fatal("a held app was stopped")
+	}
+	if err := db.UpdateServiceMaintenanceHold(ctx, "demo", ""); err != nil {
+		t.Fatal(err)
+	}
+	sweepTimes(t, rt, now, now)
+	if svc, _ := db.GetDesiredService(ctx, "demo"); !svc.Suspended {
+		t.Fatal("the app never expires after the hold")
+	}
+}
+
 func TestAppExpiry_DeleteSwitchOffOnlyStops(t *testing.T) {
 	t.Parallel()
 	rt, db := newExpiryRouter(t, false)
@@ -136,6 +163,29 @@ func TestAppExpiry_DeleteSwitchOffOnlyStops(t *testing.T) {
 	e, _ := db.GetAppExpiry(ctx, "demo")
 	if res := rt.toAppExpiryResource(ctx, "demo", e); res.DeleteEnabled || res.State != "stopped" || res.DeleteAfter != "" {
 		t.Fatalf("resource = %+v, want stopped with delete disabled", res)
+	}
+}
+
+// optInApprovals files the app under project p1 and saves the raw approval project list.
+func optInApprovals(raw string) func(*testing.T, *Router, *store.DB) {
+	return func(t *testing.T, rt *Router, db *store.DB) {
+		t.Helper()
+		ctx := context.Background()
+		at := time.Now().UTC().Format(time.RFC3339)
+		if err := db.SaveProject(ctx, store.Project{ID: "p1", Name: "p1", CreatedAt: at}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.SaveEnvironment(ctx, store.Environment{ID: "env-dev", ProjectID: "p1", Name: "dev", CreatedAt: at}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.SetServiceEnvironment(ctx, "app", "env-dev"); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.SetRuntimeSetting(ctx, runtimesettings.KeyApprovalsRiskyProjects, raw, "test", time.Now()); err != nil {
+			t.Fatal(err)
+		}
+		// A fresh service, so the row written past the cache is read.
+		rt.runtimeSettings = runtimesettings.New(db, func(string) (string, bool) { return "", false })
 	}
 }
 
@@ -188,6 +238,16 @@ func TestAppExpiry_KeepRules(t *testing.T) {
 		{name: "retained list error retries, never kept", setup: func(_ *testing.T, rt *Router, db *store.DB) {
 			rt.deployAttempts = failingDeployURLs{db}
 		}, want: "", sweepErr: true},
+		{name: "project requires delete approval", setup: optInApprovals(`["p1"]`), want: "project requires approval for deletes"},
+		{name: "project requires delete approval with delete_data", mod: func(e *store.AppExpiry) {
+			e.DeleteData, e.SetterType, e.SetterID = true, store.PrincipalTypeToken, "tok_admin"
+		}, setup: func(t *testing.T, rt *Router, db *store.DB) {
+			if err := db.SaveAPIToken(context.Background(), store.APIToken{ID: "tok_admin", Name: "a", TokenHash: hashToken("lr_admin_setter"), Abilities: []string{AbilityWrite, AbilityWriteSensitive}, CreatedAt: time.Now()}); err != nil {
+				t.Fatal(err)
+			}
+			optInApprovals(`["p1"]`)(t, rt, db)
+		}, want: "project requires approval for deletes"},
+		{name: "unreadable approval setting retries", setup: optInApprovals(`[broken`), want: "", sweepErr: true},
 		{name: "protected environment", setup: func(t *testing.T, _ *Router, db *store.DB) {
 			ctx := context.Background()
 			if err := db.SaveProject(ctx, store.Project{ID: "p1", Name: "p1", CreatedAt: time.Now().UTC().Format(time.RFC3339)}); err != nil {

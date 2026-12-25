@@ -27,5 +27,21 @@
     "app": "Aplicativos",
     "node": "Nós (root)",
     "hub": "Atividade do hub (root)"
+  },
+  "export": "Exportar",
+  "exportAs": "Exportar como {{format}}",
+  "exportTruncated": "O arquivo foi cortado no limite de exportação. As linhas mais recentes foram mantidas.",
+  "alert": "Criar alerta",
+  "alertNeedsApps": "Nenhuma linha de log de app nestes resultados.",
+  "alertNeedsFilter": "Adicione um texto ou nível para criar um alerta.",
+  "alertApps": "Apps a monitorar",
+  "alertAppsHint": "A mesma regra é criada em cada app escolhido. Só aparecem os apps dos resultados exibidos.",
+  "alertCreatedAcross_one": "Regra de alerta criada em {{count}} app",
+  "alertCreatedAcross_other": "Regra de alerta criada em {{count}} apps",
+  "alertPartial": "Criadas: {{created}}, falhas: {{failed}}. Tentar de novo cria a regra apenas nos apps que falharam.",
+  "format": {
+    "csv": "CSV",
+    "ndjson": "NDJSON",
+    "text": "Texto"
   }
 }

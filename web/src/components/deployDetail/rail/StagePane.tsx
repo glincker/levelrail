@@ -221,6 +221,7 @@ export function StagePane(props: StagePaneProps) {
             events={stage.events}
             showService={props.showService}
             live={rail.outcome === 'deploying'}
+            fix={props.attempt.failure?.suggested_fix}
           />
         ) : (
           <p className="text-sm text-muted-foreground">

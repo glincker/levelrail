@@ -1,0 +1,82 @@
+{
+  "title": "Fehlerverfolgung und Analyse",
+  "description": "Verbinde diese App mit einem angebundenen Server. Ein Projekt wird angelegt, die Schlüssel werden gesetzt und jedes Deployment wird dort vermerkt.",
+  "loadFailed": "Die verbundenen Server konnten nicht geladen werden",
+  "retry": "Erneut versuchen",
+  "noReleases": "Das nächste Deployment wird hier vermerkt.",
+  "servers": {
+    "title": "Fehlerverfolgung und Analyse",
+    "description": "Verbinde einen Server einmal und hänge dann beliebige Apps an.",
+    "connect": "Server verbinden",
+    "connectThis": "Verbinden",
+    "suggestion": "{{app}} läuft hier unter {{url}} und ist noch nicht verbunden.",
+    "emptyTitle": "Kein Server verbunden",
+    "emptyBody": "Verbinde Sentry, GlitchTip, PostHog oder Grafana, um jedes Deployment zu vermerken und neue Fehler danach zu sehen.",
+    "working": "Schlüssel gültig",
+    "failing": "Prüfung fehlgeschlagen",
+    "shared": "Für App-Besitzer freigegeben",
+    "usedBy": "Verwendet von {{apps}}",
+    "unused": "Noch von keiner App verwendet",
+    "recheck": "Schlüssel prüfen",
+    "checking": "Wird geprüft...",
+    "disconnect": "Trennen",
+    "disconnecting": "Wird getrennt...",
+    "disconnectTitle": "{{name}} trennen?",
+    "disconnectBody": "Der gespeicherte Schlüssel wird gelöscht. Auf dem Server selbst ändert sich nichts."
+  },
+  "connect": {
+    "title": "Server verbinden",
+    "subtitle": "Der Schlüssel wird vor dem Speichern geprüft.",
+    "provider": "Dienst",
+    "beta": "{{name}} (Beta)",
+    "url": "Serveradresse",
+    "key": "API-Schlüssel",
+    "scopes": "Benötigte Berechtigungen: {{scopes}}.",
+    "where": "Wo bekomme ich einen Schlüssel?",
+    "org": "Kürzel des Arbeitsbereichs",
+    "orgHint": "Nur nötig, wenn der Schlüssel mehrere sieht.",
+    "team": "Team-Kürzel",
+    "teamHint": "Neue Projekte landen hier. Leer bedeutet das erste Team.",
+    "name": "Name der Verbindung",
+    "shared": "App-Besitzer dürfen sie nutzen",
+    "sharedHint": "Ohne diese Option können nur Instanz-Admins Apps anhängen.",
+    "sealed": "Der Schlüssel wird verschlüsselt gespeichert und nie wieder angezeigt.",
+    "submit": "Verbinden",
+    "checking": "Schlüssel wird geprüft...",
+    "done": "{{name}} ist verbunden"
+  },
+  "attach": {
+    "server": "Server",
+    "project": "Projekt",
+    "create": "Neues Projekt namens {{app}}",
+    "action": "Anhängen",
+    "pending": "Wird angehängt...",
+    "done": "Mit {{name}} verbunden",
+    "nextDeploy": "Die Schlüssel erreichen die App beim nächsten Deployment."
+  },
+  "detach": {
+    "title": "{{name}} abhängen?",
+    "body": "{{app}} verliert diese Schlüssel beim nächsten Deployment. Das Projekt und seine Daten bleiben auf dem Server.",
+    "action": "Abhängen",
+    "pending": "Wird abgehängt..."
+  },
+  "event": {
+    "send": "Testereignis senden",
+    "sending": "Wird gesendet...",
+    "arrived": "Ereignisse kommen an",
+    "failed": "Testereignis fehlgeschlagen",
+    "waiting": "Noch nicht getestet"
+  },
+  "release": {
+    "recorded": "Deployment vermerkt",
+    "notRecorded": "Dieses Deployment ist dort nicht vermerkt.",
+    "failed": "Das Deployment konnte nicht vermerkt werden: {{error}}",
+    "newErrors": "Neue Fehler: {{n}}",
+    "open": "Fehler öffnen"
+  },
+  "empty": {
+    "title": "Kein Server zum Anhängen",
+    "admin": "Verbinde zuerst Sentry, GlitchTip, PostHog oder Grafana. Danach hängst du diese App mit einem Klick an.",
+    "member": "Bitte einen Instanz-Admin, einen Server zu verbinden und für App-Besitzer freizugeben."
+  }
+}

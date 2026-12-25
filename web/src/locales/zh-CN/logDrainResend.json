@@ -1,0 +1,15 @@
+{
+  "missed": "{{first}} 至 {{last}} 之间有 {{count}} 行已存储的日志未送达。",
+  "plan": "将发送到已保存的 drain:{{host}}。该时段内已送达的行会重复出现。",
+  "expired": "部分时段早于日志保留期限,无法发送。",
+  "limit": "单次最多发送 {{count}} 行。剩余部分请再次发送。",
+  "progress": "发送中:{{sent}} / {{total}} 行。",
+  "state": {
+    "done": "已发送 {{sent}} / {{total}} 行。",
+    "failed": "发送 {{sent}} / {{total}} 行后失败。",
+    "stopped": "发送 {{sent}} / {{total}} 行后已停止。"
+  },
+  "send": "发送",
+  "stop": "停止",
+  "planHidden": "将发送到已保存的 drain。该时段内已送达的行会重复出现。"
+}

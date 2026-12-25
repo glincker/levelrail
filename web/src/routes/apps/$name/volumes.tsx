@@ -14,6 +14,13 @@ const ComposeDbBackupsCard = lazy(() =>
   })),
 )
 
+const UnsavedDataCard = lazy(
+  () => import('../../../components/unsavedData/UnsavedDataCard'),
+)
+const InterruptedWorkPanel = lazy(
+  () => import('../../../components/interruptedWork/InterruptedWorkPanel'),
+)
+
 // Real deep-linkable route for an app's named Docker volumes: attach/
 // detach (AppVolumesEditor, PUT /api/v1/apps/{name}/volumes) plus the
 // existing backup history, manual trigger, restore, and schedule,
@@ -37,8 +44,19 @@ function VolumesSection() {
 
   return (
     <div className="space-y-6">
+      <Suspense fallback={null}>
+        <InterruptedWorkPanel appName={name} />
+        <UnsavedDataCard appName={name} />
+      </Suspense>
       <AppVolumesEditor appName={name} volumes={app.volumes} />
-      <AppVolumeBackupsSection appName={name} volumes={app.volumes} />
+      <div id="volume-backups" className="scroll-mt-24">
+        <AppVolumeBackupsSection
+          key={`backups-${volume ?? ''}`}
+          appName={name}
+          volumes={app.volumes}
+          initialVolume={volume}
+        />
+      </div>
       <Suspense fallback={null}>
         <ComposeDbBackupsCard appName={name} />
       </Suspense>

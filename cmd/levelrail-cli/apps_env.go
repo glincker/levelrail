@@ -28,6 +28,10 @@ func runAppsEnv(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runAppsEnvExport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list":
 		return runAppsEnvList(prog, args[1:], stdout, stderr, lookupEnv)
+	case "edit":
+		return runAppsEnvEdit(prog, args[1:], stdout, stderr, lookupEnv)
+	case "note":
+		return runAppsEnvNote(prog, args[1:], stdout, stderr, lookupEnv)
 	case "get":
 		return runAppsEnvGet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pull":
@@ -40,6 +44,8 @@ func runAppsEnv(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runAppsEnvCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	case "convert-to-secret":
 		return runAppsEnvConvertToSecret(prog, args[1:], stdout, stderr, lookupEnv)
+	case "rename":
+		return runAppsEnvRename(prog, args[1:], stdout, stderr, lookupEnv)
 	case "contract":
 		return runAppsEnvContract(prog, args[1:], stdout, stderr, lookupEnv)
 	case "history":
@@ -55,9 +61,12 @@ func appsEnvUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps env import <name> --file .env [--dry-run] [--keep-existing] [--all-secrets|--all-plain] [--secret-pattern GLOBS] [flags]   merge a .env file: sensitive keys to secrets, the rest to plain env
   %[1]s apps env export <name> [--out FILE] [--reveal] [--format dotenv|json]      write an app's env vars as .env text
-  %[1]s apps env list <name> [flags]                                              list variable names and types, never values
+  %[1]s apps env list <name> [flags]                                              list variable names, types and notes, never values
+  %[1]s apps env note <name> <KEY> <text> [flags]                                 say what a variable is and where to get it
   %[1]s apps env get <name> <KEY> [--reveal] [flags]                              print one variable
+  %[1]s apps env edit <name> [--yes] [--apply|--no-apply] [flags]                 edit plain variables in your editor, review, then save
   %[1]s apps env convert-to-secret <name> <KEY> [flags]                           move a plain variable into the secret store
+  %[1]s apps env rename <name> <OLD> <NEW> [--overwrite-locked] [flags]           rename a variable or secret and keep its value
   %[1]s apps env diff <app-a> <app-b> [flags]                                     compare two apps' env vars (secrets by key only)
   %[1]s apps env check <name> [--fix] [flags]                                     find empty, shadowed, duplicate and missing variables
   %[1]s apps env history <name> [--limit N] [flags]                               list who added, changed or removed which variable
@@ -356,7 +365,7 @@ func runAppsEnvExport(prog string, args []string, stdout, stderr io.Writer, look
 		_, _ = io.WriteString(stdout, text)
 		return exitOK
 	}
-	if err := os.WriteFile(out, []byte(text), 0o600); err != nil {
+	if err := writeSecretFile(out, []byte(text)); err != nil {
 		return reportError(stdout, stderr, false, newValidationError("write %q: %v", out, err))
 	}
 	_, _ = fmt.Fprintf(stdout, "wrote %d line(s) to %s\n", strings.Count(text, "\n"), out)

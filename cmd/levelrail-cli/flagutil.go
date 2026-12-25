@@ -189,6 +189,12 @@ func apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag string, lookupE
 	if token != "" {
 		noteExpiry(prog, profile, token, lookupEnv, os.Stderr)
 	}
+	if token == "" {
+		// Nothing to send yet, so on the server itself name the server that really runs here.
+		if u := localServerFor(apiURLFlag, prog, profile, lookupEnv); u != "" {
+			apiURL = u
+		}
+	}
 	if token == "" && firstRunInteractive() {
 		if u, t, ok := offerFirstRunLogin(prog, profile, apiURL, lookupEnv, os.Stdin, os.Stdout, os.Stderr); ok {
 			apiURL, token = u, t
@@ -253,8 +259,16 @@ func loggedInSessionClient(ctx context.Context, sf sessionFlags, prog string, lo
 		sessionClient.seedTrustedDevice(saved.TrustedDevice)
 	}
 	loginResp, err := sessionClient.Login(ctx, resolvedUsername, resolvedPassword)
+	done := "the password was accepted"
 	if err == nil && loginResp.ApprovalRequired {
+		done = "approved"
 		loginResp, err = sessionClient.awaitApproval(ctx, prog, loginResp, lookupEnv, stderr)
+	}
+	if err == nil && loginResp.MFARequired {
+		err = sessionClient.finishTwoFactor(ctx, prog, done, loginResp.MFAToken, stdin, stderr)
+		if loginResp.Username == "" {
+			loginResp.Username = resolvedUsername
+		}
 	}
 	if err != nil {
 		return nil, loginResponse{}, fmt.Errorf("log in as %q: %w", resolvedUsername, err)
@@ -264,6 +278,9 @@ func loggedInSessionClient(ctx context.Context, sf sessionFlags, prog string, lo
 
 func requireArgs(fs *flag.FlagSet, stderr io.Writer, prog, cmdLabel, argsLabel string, n int) ([]string, bool) {
 	rest := fs.Args()
+	if n == 1 {
+		rest = fillName(fs, stderr, prog, cmdLabel, argsLabel, rest)
+	}
 	if len(rest) != n {
 		_, _ = fmt.Fprintf(stderr, "%s: %s requires %s\n\n", prog, cmdLabel, argsLabel)
 		fs.Usage()
@@ -278,9 +295,6 @@ func requireArgs(fs *flag.FlagSet, stderr io.Writer, prog, cmdLabel, argsLabel s
 func requireOneArg(fs *flag.FlagSet, stderr io.Writer, prog, cmdLabel, argLabel string) (string, bool) {
 	if wantsAppArg(argLabel) && fs.NArg() == 0 {
 		if name, _ := linkedAppName(); name != "" {
-			return name, true
-		}
-		if name, ok := pickAppForArg(fs, stderr, prog); ok {
 			return name, true
 		}
 	}

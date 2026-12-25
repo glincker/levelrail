@@ -2,6 +2,8 @@ import { Fragment, useState } from 'react'
 import { ListKeyboardHint } from '@/components/ListKeyboardHint'
 import { useListKeyboard } from '../hooks/useListKeyboard'
 import { useTranslation } from 'react-i18next'
+import { Link, useRouter } from '@tanstack/react-router'
+import { Button } from '@/components/ui/button'
 import { AlertKindGuidance } from './AlertKindGuidance'
 import { AlertKindIcon } from './AlertKindIcon'
 import { StatusShape } from './kit/StatusShape'
@@ -32,7 +34,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { RecentChanges } from './RecentChanges'
-import { useAlertHistory } from '../queries/alertNoise'
+import { useAlertHistoryPages } from '../queries/alertNoise'
 import type {
   AlertEventName,
   AlertOutcome,
@@ -74,6 +76,21 @@ const EVENT_STATE: Record<AlertEventName, StatusState> = {
   resolved: 'healthy',
   flapping: 'degraded',
   flap_ended: 'stopped',
+}
+
+// Plain text when mounted without a router.
+function AppName({ app }: { app: string }) {
+  const router = useRouter({ warn: false }) as object | null
+  if (!router) return app
+  return (
+    <Link
+      to="/apps/$name"
+      params={{ name: app }}
+      className="text-foreground underline underline-offset-2"
+    >
+      {app}
+    </Link>
+  )
 }
 
 // Below md each row becomes a wrapped card: rule first, then chips and context.
@@ -132,7 +149,7 @@ function HistoryRow({ entry }: { entry: AlertHistoryEntry }) {
         <TableCell
           className={`${CARD_CELL} text-muted-foreground max-md:text-xs`}
         >
-          {entry.app ?? '-'}
+          {entry.app ? <AppName app={entry.app} /> : '-'}
           {entry.node ? ` on ${entry.node}` : ''}
         </TableCell>
         <TableCell className={`${CARD_CELL} max-md:order-first`}>
@@ -172,8 +189,15 @@ export function AlertHistoryTable({ app }: { app?: string }) {
   const { t } = useTranslation('settings')
   const [outcome, setOutcome] = useState<AlertOutcome | ''>('')
   const [event, setEvent] = useState<AlertEventName | ''>('')
-  const { data, isLoading, error } = useAlertHistory({ app, outcome, event })
-  const entries = data ?? []
+  const {
+    data,
+    isLoading,
+    error,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useAlertHistoryPages({ app, outcome, event })
+  const entries = data?.pages.flat() ?? []
   const {
     setContainer: setListContainer,
     hintOpen,
@@ -230,7 +254,7 @@ export function AlertHistoryTable({ app }: { app?: string }) {
 
       {isLoading ? (
         <TableSkeleton columnCount={6} rowCount={4} />
-      ) : error ? (
+      ) : error && entries.length === 0 ? (
         <p className="text-sm text-destructive">{error.message}</p>
       ) : entries.length === 0 ? (
         <EmptyState
@@ -268,6 +292,26 @@ export function AlertHistoryTable({ app }: { app?: string }) {
           </Table>
         </div>
       )}
+      {error && entries.length > 0 ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error.message}
+        </p>
+      ) : null}
+      {hasNextPage ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isFetchingNextPage}
+          onClick={() => {
+            void fetchNextPage()
+          }}
+        >
+          {isFetchingNextPage
+            ? t('alertHistoryLoadingOlder')
+            : t('alertHistoryLoadOlder')}
+        </Button>
+      ) : null}
     </section>
   )
 }

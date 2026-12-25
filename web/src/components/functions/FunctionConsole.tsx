@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SendGlassIcon } from '@thesvg/ui-react'
 import { StatusPill } from '@/components/kit'
@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { CodeBlock } from '@/components/ui/code-block'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
@@ -20,20 +21,48 @@ import {
   type InvokeInput,
   type InvokeResult,
 } from '../../queries/functionInvocations'
+import { useEnqueueInvocation } from '../../queries/functionAsync'
 import { formatDuration, parseHeaderLines } from '../../lib/functionFormat'
+
+const AsyncCallStatus = lazy(() => import('./AsyncCallStatus'))
 
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const
 
 export function FunctionConsole({ name }: Readonly<{ name: string }>) {
   const { t } = useTranslation('functions')
   const invoke = useInvokeFunction(name)
+  const enqueue = useEnqueueInvocation(name)
+  const [mode, setMode] = useState<'sync' | 'async'>('sync')
+  const isAsync = mode === 'async'
+  const pending = invoke.isPending || enqueue.isPending
   const [method, setMethod] = useState<string>('GET')
   const [path, setPath] = useState('/')
   const [headers, setHeaders] = useState('')
   const [body, setBody] = useState('')
   const [result, setResult] = useState<InvokeResult | null>(null)
 
+  const onError = (err: Error) => {
+    toast.add({
+      title: t('console.failed', { message: err.message }),
+      type: 'error',
+    })
+  }
+
+  const guessedType = looksLikeJSON(body) ? 'application/json' : 'text/plain'
+
   const send = () => {
+    if (isAsync) {
+      enqueue.mutate(
+        {
+          method,
+          path: path.trim() || '/',
+          body,
+          content_type: body.trim() === '' ? '' : guessedType,
+        },
+        { onError },
+      )
+      return
+    }
     const input: InvokeInput = {
       method,
       path: path.trim() || '/',
@@ -41,23 +70,26 @@ export function FunctionConsole({ name }: Readonly<{ name: string }>) {
       body,
     }
     if (body.trim() !== '' && !('content-type' in lowerKeys(input.headers))) {
-      input.headers['Content-Type'] = looksLikeJSON(body)
-        ? 'application/json'
-        : 'text/plain'
+      input.headers['Content-Type'] = guessedType
     }
     invoke.mutate(input, {
       onSuccess: setResult,
-      onError: (err) => {
-        toast.add({
-          title: t('console.failed', { message: err.message }),
-          type: 'error',
-        })
-      },
+      onError,
     })
   }
 
   return (
     <div className="space-y-4">
+      <SegmentedControl
+        aria-label={t('console.mode')}
+        value={mode}
+        onValueChange={setMode}
+        options={[
+          { value: 'sync', label: t('console.modeSync') },
+          { value: 'async', label: t('console.modeAsync') },
+        ]}
+        className="sm:max-w-md"
+      />
       <div className="grid gap-3 sm:grid-cols-[8rem_1fr]">
         <div className="space-y-1.5">
           <Label htmlFor="fn-console-method">{t('console.method')}</Label>
@@ -97,11 +129,21 @@ export function FunctionConsole({ name }: Readonly<{ name: string }>) {
             value={headers}
             rows={4}
             placeholder={t('console.headersPlaceholder')}
+            disabled={isAsync}
+            aria-describedby={isAsync ? 'fn-console-headers-note' : undefined}
             onChange={(e) => {
               setHeaders(e.target.value)
             }}
             className="font-mono text-xs"
           />
+          {isAsync ? (
+            <p
+              id="fn-console-headers-note"
+              className="text-xs text-muted-foreground"
+            >
+              {t('console.headersAsync')}
+            </p>
+          ) : null}
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="fn-console-body">{t('console.body')}</Label>
@@ -117,16 +159,27 @@ export function FunctionConsole({ name }: Readonly<{ name: string }>) {
           />
         </div>
       </div>
-      <Button onClick={send} disabled={invoke.isPending}>
+      <Button onClick={send} disabled={pending}>
         <SendGlassIcon className="size-5" aria-hidden="true" />
-        {invoke.isPending ? t('console.sending') : t('console.send')}
+        {pending
+          ? t('console.sending')
+          : t(isAsync ? 'console.queue' : 'console.send')}
       </Button>
       {invoke.isPending ? (
         <p className="text-sm text-muted-foreground" role="status">
           {t('console.wakeHint')}
         </p>
       ) : null}
-      {result ? <ConsoleResult result={result} /> : null}
+      {!isAsync && result ? <ConsoleResult result={result} /> : null}
+      {isAsync && enqueue.data ? (
+        <Suspense fallback={null}>
+          <AsyncCallStatus
+            key={enqueue.data.id}
+            name={name}
+            call={enqueue.data}
+          />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

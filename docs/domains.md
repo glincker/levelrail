@@ -104,6 +104,7 @@ Hints do not change the saved port. If the container listens on a different port
 
 ## Next steps
 
+- [Move every app to a new domain](move-to-a-new-domain.md)
 - [Go live checklist](/go-live): firewall, DNS, certificate and a final HTTPS check, in order.
 - [Domains and ingress](/domains-and-ingress): routing, TLS and redirects for every domain.
 - [DNS zones and records](/dns-zones): check nameserver delegation at a connected DNS provider.

@@ -93,7 +93,7 @@ func (rt *Router) handleListAppStreams(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleCreateAppStream handles POST /api/v1/apps/{name}/streams.
-// Restart-bumps the owning service so the new port is published on the next recreate.
+// The port is only published by a recreate, so an app that must not restart refuses the write.
 func (rt *Router) handleCreateAppStream(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	if _, err := rt.apps.GetDesiredService(r.Context(), name); err != nil {
@@ -136,6 +136,11 @@ func (rt *Router) handleCreateAppStream(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 
+	svc, ok := rt.loadRestartable(w, r, name)
+	if !ok || rt.refuseRestartNow(w, r, *svc) {
+		return
+	}
+
 	id, err := randomAppStreamID()
 	if err != nil {
 		rt.internalError(w, "api: create app stream: generate id failed", err)
@@ -149,21 +154,18 @@ func (rt *Router) handleCreateAppStream(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	if err := rt.apps.RestartService(r.Context(), name); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
-		// A failed restart bump only delays publishing the port until the next deploy or restart, so it is logged, not returned.
-		rt.logger.Warn("api: create app stream: restart bump failed", slog.String("error", err.Error()), slog.String("name", name))
-	}
-
 	rt.recordAppEvent(r, store.AppEvent{
 		AppName: name, Kind: store.AppEventConfigChange, Keys: []string{"streams"},
 		Title:  "Config changed: streams",
 		Detail: fmt.Sprintf("+ %d/%s -> container %d", stream.HostPort, stream.Protocol, stream.ContainerPort),
 	})
-	rt.nudgeReconciler()
+	if !rt.applyStreamChange(w, r, *svc, "the stream was saved") {
+		return
+	}
 	writeJSON(w, http.StatusCreated, toAppStreamResource(stream))
 }
 
-// handleDeleteAppStream handles DELETE /api/v1/apps/{name}/streams/{id}, restart-bumping the owning service.
+// handleDeleteAppStream handles DELETE /api/v1/apps/{name}/streams/{id}, restarting the owning app like a create.
 func (rt *Router) handleDeleteAppStream(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	id := r.PathValue("id")
@@ -182,6 +184,20 @@ func (rt *Router) handleDeleteAppStream(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	// A cluster or static app has no container here, but a stream it kept must stay deletable.
+	_, onCluster := rt.appK8sTargetOf(r.Context(), name)
+	var svc *store.DesiredService
+	if onCluster || rt.isStaticSiteApp(r.Context(), name) {
+		if rt.refuseIfProtected(w, r, name) {
+			return
+		}
+	} else {
+		var ok bool
+		if svc, ok = rt.loadRestartable(w, r, name); !ok || rt.refuseRestartNow(w, r, *svc) {
+			return
+		}
+	}
+
 	if err := rt.appStreams.DeleteAppStream(r.Context(), id); err != nil {
 		if errors.Is(err, store.ErrAppStreamNotFound) {
 			writeError(w, http.StatusNotFound, "app stream not found")
@@ -191,17 +207,26 @@ func (rt *Router) handleDeleteAppStream(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	if err := rt.apps.RestartService(r.Context(), name); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
-		rt.logger.Warn("api: delete app stream: restart bump failed", slog.String("error", err.Error()), slog.String("name", name))
-	}
-
 	rt.recordAppEvent(r, store.AppEvent{
 		AppName: name, Kind: store.AppEventConfigChange, Keys: []string{"streams"},
 		Title:  "Config changed: streams",
 		Detail: fmt.Sprintf("- %d/%s -> container %d", stream.HostPort, stream.Protocol, stream.ContainerPort),
 	})
-	rt.nudgeReconciler()
+	if svc == nil {
+		rt.nudgeReconciler()
+	} else if !rt.applyStreamChange(w, r, *svc, "the stream was deleted") {
+		return
+	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// applyStreamChange restarts a running app to apply a stored stream change. A stopped app stays stopped
+// and only gets a new restart nonce, so its next start cannot reuse a container made before the change.
+func (rt *Router) applyStreamChange(w http.ResponseWriter, r *http.Request, svc store.DesiredService, stored string) bool {
+	if svc.Suspended {
+		return rt.answerStoredRestart(w, svc.Name, stored, rt.restartRequested(r.Context(), svc.Name, true))
+	}
+	return rt.restartAfterWrite(w, r, svc.Name, stored)
 }
 
 // randomAppStreamID mirrors randomFirewallRuleID's exact shape.

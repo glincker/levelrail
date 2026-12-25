@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -25,6 +26,7 @@ type gateBuilder struct {
 
 	mu        sync.Mutex
 	committed []string
+	args      map[string]string
 }
 
 func newGateBuilder() *gateBuilder {
@@ -32,6 +34,9 @@ func newGateBuilder() *gateBuilder {
 }
 
 func (g *gateBuilder) Deploy(ctx context.Context, req deploy.Request, _ func(build.ProgressEvent)) (string, error) {
+	g.mu.Lock()
+	g.args = req.Service.Build.Args
+	g.mu.Unlock()
 	g.started <- req.AttemptID
 	select {
 	case <-ctx.Done():
@@ -171,7 +176,7 @@ func TestQueue_SecondBuildWaitsThenRunsInOrder(t *testing.T) {
 		byID[a.ID] = a
 	}
 	q := byID[second.ID]
-	if q.Status != "queued" || q.QueuePosition != 1 || q.BlockedBy != first.ID || q.QueuedAt == nil {
+	if q.Status != "queued" || q.QueuePosition != 1 || q.BlockedBy != first.ID || q.QueuedAt == nil || q.Branch != "feature" {
 		t.Fatalf("listed queued attempt = %+v", q)
 	}
 
@@ -390,6 +395,162 @@ func TestQueue_RestartedControlPlaneResumesQueuedDeploy(t *testing.T) {
 	}
 	gb.release <- struct{}{}
 	awaitAttemptStatus(t, db, "dep_q1", store.DeployAttemptStatusSucceeded)
+}
+
+// A queued manual build that a restart cut off ends with a redeploy hint, or as succeeded once it cut over, and never builds again.
+func TestQueue_InterruptedManualBuildIsNotReleased(t *testing.T) {
+	ctx := context.Background()
+	rt, db, _, gb := newQueueRouter(t)
+	svc, err := db.GetDesiredService(ctx, "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const held = `{"kind":"build","build":{"repo_url":"https://example.com/web.git","ref":"main"}}`
+	for _, tc := range []struct{ name, image, from, want string }{
+		{"mid build", "web:new", store.DeployAttemptStatusRunning, store.DeployAttemptStatusFailed},
+		{"after cut over", svc.Image, store.DeployAttemptStatusRunning, store.DeployAttemptStatusSucceeded},
+		{"held by an older version", "web:new", store.DeployAttemptStatusHeld, store.DeployAttemptStatusFailed},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			id, err := store.NewDeployAttemptID()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{
+				ID: id, ServiceName: "web", Image: tc.image, Source: store.DeployAttemptSourceManual,
+				Status: tc.from, StartedAt: time.Now(), HeldRequest: held,
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := db.RecoverInterruptedDeployAttempts(ctx, time.Now()); err != nil {
+				t.Fatal(err)
+			}
+			r := deploy.Releaser{Store: db, Freeze: noFreezeWindows{}, Handlers: rt.ReleaseHandlers()}
+			if _, err := r.ReleaseDue(ctx); err != nil {
+				t.Fatal(err)
+			}
+			a := attemptStatus(t, db, id)
+			if a.Status != tc.want || strings.Contains(a.HeldRequest, "repo_url") {
+				t.Fatalf("attempt = %q %q, want %q with the build body cleared", a.Status, a.Reason, tc.want)
+			}
+			if tc.want == store.DeployAttemptStatusFailed && !strings.Contains(a.Reason+a.Error, "deploy it again") {
+				t.Fatalf("reason %q, error %q give no way out", a.Reason, a.Error)
+			}
+		})
+	}
+	gb.assertNoStart(t)
+}
+
+// A git deploy cut off by a restart while it still builds or deploys runs again, even once its image is live.
+func TestQueue_InterruptedGitDeployReplays(t *testing.T) {
+	ctx := context.Background()
+	const held = `{"kind":"git","checkout_ref":"bbb","commit_label":"bbb","commit_sha":"bbb","branch":"main","requested_by_type":"system","requested_by":"system","origin":"webhook"}`
+	for _, tc := range []struct {
+		name, from string
+		cut        bool
+	}{
+		{"queued, before cut over", store.DeployAttemptStatusQueued, false},
+		{"queued, cut over but not returned", store.DeployAttemptStatusQueued, true},
+		{"freeze release, before cut over", store.DeployAttemptStatusHeld, false},
+		{"freeze release, cut over but not returned", store.DeployAttemptStatusHeld, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rt, db, gb, _ := newWebhookQueueRouter(t)
+			svc, err := db.GetDesiredService(ctx, "web")
+			if err != nil {
+				t.Fatal(err)
+			}
+			now := time.Now()
+			if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{
+				ID: "dep_git", ServiceName: "web", Image: svc.Image, CommitSHA: "bbb", Source: store.DeployAttemptSourceWebhook,
+				Status: tc.from, StartedAt: now, QueuedAt: &now, HeldRequest: held,
+			}); err != nil {
+				t.Fatal(err)
+			}
+			r := deploy.Releaser{Store: db, Freeze: noFreezeWindows{}, Handlers: rt.ReleaseHandlers()}
+			release := func() { _, _ = r.ReleaseDue(ctx) }
+			if tc.from == store.DeployAttemptStatusQueued {
+				rt.DrainDeployQueue(ctx)
+			} else {
+				go release()
+			}
+			gb.awaitStart(t)
+			a := attemptStatus(t, db, "dep_git")
+			if a.Status != store.DeployAttemptStatusRunning || a.Sequence == 0 {
+				t.Fatalf("replaying attempt = %q order %d, want running with an order", a.Status, a.Sequence)
+			}
+			if tc.cut {
+				order := store.DeployOrder{Sequence: a.Sequence, Automatic: true, CommitSHA: "bbb"}
+				if err := db.SaveDesiredServiceOrdered(ctx, *svc, order, deploy.CheckOrder); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err := db.RecoverInterruptedDeployAttempts(ctx, time.Now()); err != nil {
+				t.Fatal(err)
+			}
+			if got := attemptStatus(t, db, "dep_git"); got.Status != store.DeployAttemptStatusHeld {
+				t.Fatalf("recovered attempt = %q %q, want held", got.Status, got.Reason)
+			}
+			go release()
+			gb.awaitStart(t)
+		})
+	}
+}
+
+// A queued manual build reaches the builder with its args, and no form of its body stays on the finished row.
+func TestQueue_ManualBuildBodySealedAndCleared(t *testing.T) {
+	const value = "queued-build-arg-value"
+	for _, mode := range []string{"sealed", "no master key"} {
+		t.Run(mode, func(t *testing.T) {
+			ctx := context.Background()
+			rt, db, cookie, gb := newQueueRouter(t)
+			rt.secrets = nil
+			if mode == "sealed" {
+				mk, err := secrets.GenerateMasterKey()
+				if err != nil {
+					t.Fatal(err)
+				}
+				rt.secrets = secrets.NewManager(db, mk)
+			}
+			first := postBuild(t, rt, cookie, "web", "main")
+			gb.awaitStart(t)
+			rec := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/builds",
+				`{"repo_url":"https://example.com/web.git","ref":"dev","build":{"args":{"TOKEN":"`+value+`"}}}`))
+			var second triggerBuildResponse
+			if err := json.Unmarshal(rec.Body.Bytes(), &second); err != nil || second.Status != store.DeployAttemptStatusQueued {
+				t.Fatalf("second build = %d %+v, %v; want queued", rec.Code, second, err)
+			}
+			queued := attemptStatus(t, db, second.ID).HeldRequest
+			if strings.Contains(queued, value) != (mode != "sealed") {
+				t.Fatal("the queued body must be plain only without a master key")
+			}
+			gb.release <- struct{}{}
+			awaitAttemptStatus(t, db, first.ID, store.DeployAttemptStatusSucceeded)
+			gb.awaitStart(t)
+			gb.mu.Lock()
+			got := gb.args["TOKEN"]
+			gb.mu.Unlock()
+			if got != value {
+				t.Fatal("the queued build lost its build args")
+			}
+			gb.release <- struct{}{}
+			done := awaitAttemptStatus(t, db, second.ID, store.DeployAttemptStatusSucceeded)
+			if strings.Contains(done.HeldRequest, `"build":`) || strings.Contains(done.HeldRequest, `"build_sealed"`) || !strings.Contains(done.HeldRequest, `"branch":"dev"`) {
+				t.Fatal("the finished row must lose only the build body")
+			}
+			// Older versions left the plain body on finished rows; the boot recovery clears those.
+			old := `{"kind":"build","build":{"build":{"args":{"TOKEN":"` + value + `"}}}}`
+			if _, err := db.ExecContext(ctx, `UPDATE deploy_attempts SET held_request = ? WHERE id = ?`, old, second.ID); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := db.RecoverInterruptedDeployAttempts(ctx, time.Now()); err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(attemptStatus(t, db, second.ID).HeldRequest, value) {
+				t.Fatal("an old finished row still has the plain body")
+			}
+		})
+	}
 }
 
 func TestComputeWait(t *testing.T) {

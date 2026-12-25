@@ -49,14 +49,18 @@
     "shownOf": "{{shown}} de {{total}} líneas",
     "wrap": "Ajustar líneas",
     "copySelection": "Copiar selección",
-    "copyAll": "Copiar todo lo visible"
+    "copyAll": "Copiar todo lo visible",
+    "noErrors": "No hay errores en estas líneas",
+    "errorPosition": "{{position}} de {{total}}"
   },
   "filterChips": {
     "group": "Filtros activos",
     "clearAll": "Quitar todos los filtros",
     "showing": "Mostrando {{shown}} de {{total}}",
     "emptyTitle": "Nada coincide con estos filtros",
-    "emptyBody": "Los {{total}} elementos siguen aquí. Quita un filtro o quítalos todos.",
+    "emptyBody_one": "{{count}} elemento sigue aquí. Quita un filtro o quítalos todos.",
+    "emptyBody_many": "Los {{count}} elementos siguen aquí. Quita un filtro o quítalos todos.",
+    "emptyBody_other": "Los {{count}} elementos siguen aquí. Quita un filtro o quítalos todos.",
     "status": "Estado: {{value}}",
     "search": "Búsqueda: {{value}}",
     "tag": "Etiqueta: {{value}}",
@@ -91,5 +95,22 @@
     "teamBadge": "Equipo",
     "save": "Guardar vista"
   },
-  "sidebarPrimary": "Primary"
+  "sidebarPrimary": "Primary",
+  "pasteField": "Pegar",
+  "effects": {
+    "label": "Efectos visuales: {{name}}",
+    "menu": "Efectos visuales",
+    "full": {
+      "name": "Completos",
+      "hint": "Luz lenta y pasos suaves"
+    },
+    "calm": {
+      "name": "Tranquilos",
+      "hint": "Imágenes fijas y fundidos cortos"
+    },
+    "simple": {
+      "name": "Sencillo",
+      "hint": "Página simple, sin efectos"
+    }
+  }
 }

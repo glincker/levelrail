@@ -20,6 +20,7 @@ import {
   repoLinkMarkdown,
 } from '../../lib/deployRepoLink'
 import { useServiceTemplates } from '../../queries/serviceTemplates'
+import { useServerBase } from '../../lib/serverAddress'
 
 type Mode = 'template' | 'repo' | 'image'
 
@@ -41,7 +42,7 @@ export default function DeployButtonBuilder() {
   const [health, setHealth] = useState('')
   const [copied, setCopied] = useState<'md' | 'html' | null>(null)
 
-  const origin = window.location.origin
+  const { base: origin } = useServerBase()
   const templateId = template !== '' ? template : (catalog[0]?.id ?? '')
   let built: { url: string | null; invalid: string[] }
   let touched: boolean

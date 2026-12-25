@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"time"
@@ -153,69 +152,36 @@ func Swap(ctx context.Context, dataDir, dbFile, src string, now time.Time) (asid
 	if version > latest {
 		return "", 0, fmt.Errorf("backup is at schema version %d, newer than the %d this binary supports; use a newer release", version, latest)
 	}
+	if err := os.MkdirAll(dataDir, 0o750); err != nil { //nolint:gosec // operator-controlled data dir
+		return "", 0, fmt.Errorf("create data dir: %w", err)
+	}
 	live := filepath.Join(dataDir, dbFile)
+	staged := live + ".restoring"
+	if err := store.StageRestored(ctx, src, staged, now); err != nil {
+		return "", 0, fmt.Errorf("prepare backup: %w", err)
+	}
+	defer func() { _ = os.Remove(staged) }()
 	if _, statErr := os.Stat(live); statErr == nil {
 		aside = live + ".before-restore-" + now.UTC().Format("20060102T150405Z")
 		if err := os.Rename(live, aside); err != nil {
 			return "", 0, fmt.Errorf("move current database aside: %w", err)
 		}
 	}
+	putBack := func(err error) error {
+		if aside == "" {
+			return err
+		}
+		return errors.Join(err, os.Rename(aside, live))
+	}
 	for _, suffix := range []string{"-wal", "-shm"} {
 		if err := os.Remove(live + suffix); err != nil && !os.IsNotExist(err) {
-			return "", 0, fmt.Errorf("remove stale %s file: %w", suffix, err)
+			return "", 0, putBack(fmt.Errorf("remove stale %s file: %w", suffix, err))
 		}
 	}
-	if err := os.MkdirAll(dataDir, 0o750); err != nil { //nolint:gosec // operator-controlled data dir
-		return "", 0, fmt.Errorf("create data dir: %w", err)
-	}
-	if err := copySynced(src, live); err != nil {
-		return "", 0, fmt.Errorf("put backup in place: %w", err)
-	}
-	if err := prepareRestored(ctx, live); err != nil {
-		// Never leave a half prepared snapshot live: links in it could still be active.
-		_ = os.Remove(live)
-		if aside != "" {
-			err = errors.Join(err, os.Rename(aside, live))
-		}
-		return "", 0, err
+	if err := os.Rename(staged, live); err != nil {
+		return "", 0, putBack(fmt.Errorf("put backup in place: %w", err))
 	}
 	return aside, version, nil
-}
-
-func prepareRestored(ctx context.Context, path string) error {
-	if err := store.KeepRestoredAppExpiries(ctx, path); err != nil {
-		return err
-	}
-	_, err := store.SuspendRestoredLinks(ctx, path)
-	return err
-}
-
-func copySynced(src, dst string) error {
-	in, err := os.Open(src) //nolint:gosec // caller validated the snapshot path
-	if err != nil {
-		return err
-	}
-	defer func() { _ = in.Close() }()
-	tmp := dst + ".restoring"
-	out, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600) //nolint:gosec // operator-controlled data dir
-	if err != nil {
-		return err
-	}
-	if _, err := io.Copy(out, in); err != nil {
-		_ = out.Close()
-		_ = os.Remove(tmp)
-		return err
-	}
-	if err := out.Sync(); err != nil {
-		_ = out.Close()
-		_ = os.Remove(tmp)
-		return err
-	}
-	if err := out.Close(); err != nil {
-		_ = os.Remove(tmp)
-		return err
-	}
-	return os.Rename(tmp, dst)
 }
 
 // Candidates lists snapshots newest first with their last recorded verification.

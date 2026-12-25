@@ -304,6 +304,15 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 		if !s.policyAllows(ctx, a, d, now) {
 			continue
 		}
+		targets := stacks[a.ServiceName]
+		if len(targets) < 2 {
+			targets = []string{a.ServiceName}
+		}
+		// Asleep it could not wake again until someone approves its saved changes.
+		if held := sleepHeld(ctx, targets); held != "" {
+			s.holdBy(a.ServiceName, held)
+			continue
+		}
 		if err := s.sleep(ctx, svc, a.IdleMinutes, now); err != nil {
 			errs = append(errs, fmt.Errorf("app %q: %w", a.ServiceName, err))
 		}
@@ -607,6 +616,9 @@ func Wake(ctx context.Context, sleep interface {
 		return false, nil
 	}
 	if err := backup.CheckNoImport(name); err != nil {
+		return false, err
+	}
+	if err := stoppedStartHeld(ctx, apps, name); err != nil {
 		return false, err
 	}
 	// Before any store write, so no ingress pass sees the app neither asleep nor waking.

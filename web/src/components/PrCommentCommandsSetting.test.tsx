@@ -115,4 +115,22 @@ describe('PrCommentCommandsSetting', () => {
       }),
     ).toHaveAttribute('aria-checked', 'false')
   })
+
+  it('tells a Bitbucket repository which trigger to add', async () => {
+    source = { ...source, repo_url: 'https://bitbucket.org/org/web.git' }
+    renderSetting()
+    expect(
+      await screen.findByText(/Pull request: Comment created/),
+    ).toBeInTheDocument()
+  })
+
+  it('shows nothing for Azure DevOps, which has no comment commands', async () => {
+    source = { ...source, repo_url: 'https://dev.azure.com/acme/Shop/_git/app' }
+    renderSetting()
+    await waitFor(() => {
+      expect(fetch).toHaveBeenCalled()
+    })
+    await Promise.resolve()
+    expect(screen.queryByRole('switch')).toBeNull()
+  })
 })

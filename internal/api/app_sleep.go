@@ -46,6 +46,8 @@ type appSleepResource struct {
 	Sleeping    bool `json:"sleeping"`
 	// Since is when the app went to sleep, present only while it is asleep.
 	Since *time.Time `json:"since,omitempty"`
+	// WakeHold says why nothing may wake the sleeping app now, absent when it can wake.
+	WakeHold *wakeHoldResource `json:"wake_hold,omitempty"`
 	// HoldRequests is function mode: a request that wakes the app waits for it.
 	HoldRequests bool `json:"hold_requests"`
 	// HoldPageLoads makes a browser page load wait for the app instead of showing the waking page.
@@ -80,6 +82,11 @@ type appSleepResource struct {
 	Suggestion *sleepSuggestionResource `json:"suggestion,omitempty"`
 	// EstimatedMemoryFreedBytes is deprecated: it mirrors measured_memory_bytes for older clients.
 	EstimatedMemoryFreedBytes *int64 `json:"estimated_memory_freed_bytes"`
+}
+
+type wakeHoldResource struct {
+	Code   string `json:"code"`
+	Detail string `json:"detail"`
 }
 
 type appSleepRequest struct {
@@ -185,6 +192,10 @@ func (rt *Router) handleSetAppSleep(w http.ResponseWriter, r *http.Request) {
 		woke, err := appsleep.Wake(r.Context(), rt.appSleep, rt.apps, rt.reconcileNudger, name, start)
 		if isImportBusy(err) {
 			writeImportBusy(w)
+			return
+		}
+		if errors.Is(err, appsleep.ErrStartHeld) {
+			writeError(w, http.StatusConflict, err.Error())
 			return
 		}
 		if err != nil {
@@ -331,6 +342,10 @@ func (rt *Router) handleWakeApp(w http.ResponseWriter, r *http.Request) {
 		writeImportBusy(w)
 		return
 	}
+	if errors.Is(err, appsleep.ErrStartHeld) {
+		writeError(w, http.StatusConflict, err.Error())
+		return
+	}
 	if err != nil {
 		rt.recordSleepEvent(r.Context(), store.SleepEvent{ServiceName: name, Kind: store.SleepEventWakeFailed, At: start, Reason: store.SleepReasonManual, Detail: err.Error(), Actor: rt.eventActor(r)})
 		if errors.Is(err, appsleep.ErrCapped) {
@@ -376,11 +391,14 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if rt.spendCapped(r.Context(), name) {
-		writeSleepingNoWake(w)
+		writeHeldDown(w)
 		return
 	}
-	if code, _, err := rt.wakeHold(r.Context(), name); err != nil || code != "" {
-		writeSleepingNoWake(w)
+	if code, detail, err := rt.wakeHold(r.Context(), name); err != nil || code != "" {
+		if code == holdChangesPending {
+			rt.recordHeldWake(r, name, appsleep.StartHeldError(detail))
+		}
+		writeHeldDown(w)
 		return
 	}
 	if !looksLikeBrowserVisit(r) && rt.isDeployURLCopy(r.Context(), name) {
@@ -456,6 +474,11 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 	woke, err := appsleep.Wake(r.Context(), rt.appSleep, rt.apps, rt.reconcileNudger, name, start)
 	if isImportBusy(err) {
 		writeImportBusy(w)
+		return
+	}
+	if errors.Is(err, appsleep.ErrStartHeld) {
+		rt.recordHeldWake(r, name, err)
+		writeHeldDown(w)
 		return
 	}
 	var eventID int64

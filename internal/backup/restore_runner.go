@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 	"time"
 
 	"filippo.io/age"
@@ -77,6 +78,8 @@ type RestoreRunner struct {
 	// target, matching Runner.WorkDir's own fallback-to-APP_DATA_DIR,
 	// skip-if-still-empty behavior.
 	WorkDir string
+	// Cancels lets a person stop a run; nil means runs cannot be canceled.
+	Cancels *RunCancels
 	// Now returns the current time, matching Runner.Now's own "field, not
 	// time.Now called directly" reasoning for deterministic tests.
 	Now func() time.Time
@@ -95,6 +98,8 @@ func (r *RestoreRunner) now() time.Time {
 func (r *RestoreRunner) RunRestore(ctx context.Context, historyID, databaseName, backupHistoryID, engine, containerName string) error {
 	startedAt := r.now()
 
+	runCtx, canceler := r.Cancels.begin(ctx, store.RunKindRestore, historyID)
+	defer canceler.end()
 	if err := r.Store.StartRestoreHistory(ctx, store.RestoreHistory{
 		ID:              historyID,
 		DatabaseName:    databaseName,
@@ -105,15 +110,19 @@ func (r *RestoreRunner) RunRestore(ctx context.Context, historyID, databaseName,
 	}
 
 	// Locked after the row exists, so a refused run still resolves the id the caller holds.
-	locked, release, runErr := LockRestore(ctx, containerName)
+	locked, release, runErr := LockRestore(runCtx, containerName)
 	if runErr == nil {
-		ctx = locked
+		runCtx = locked
 		defer release()
 		runErr = checkDiskSpace(resolveWorkDir(r.WorkDir))
 	}
 	if runErr == nil {
-		runErr = r.runDownloadAndRestore(ctx, databaseName, backupHistoryID, engine, containerName)
+		runErr = r.runDownloadAndRestore(runCtx, databaseName, backupHistoryID, engine, containerName)
 	}
+
+	runErr = canceler.settle(ctx, r.Store, r.now(), runErr)
+	// The row must finish even if the run's context ended.
+	ctx = context.WithoutCancel(runCtx)
 
 	var stepErr *restoreStepError
 	if engine == store.EngineDocumentDB && errors.As(runErr, &stepErr) {
@@ -127,10 +136,12 @@ func (r *RestoreRunner) RunRestore(ctx context.Context, historyID, databaseName,
 		errMsg = runErr.Error()
 	}
 	finishedAt := r.now().UTC().Format(time.RFC3339)
-	if err := r.Store.FinishRestoreHistory(ctx, historyID, status, errMsg, finishedAt); err != nil {
-		return fmt.Errorf("backup: finish restore history %q: %w", historyID, err)
+	if err := r.finishRestore(ctx, historyID, status, errMsg, finishedAt); err != nil {
+		return err
 	}
-	r.recordVerification(ctx, historyID, engine, containerName, backupHistoryID, startedAt, runErr)
+	if !errors.Is(runErr, ErrRunCanceled) {
+		r.recordVerification(ctx, historyID, engine, containerName, backupHistoryID, startedAt, runErr)
+	}
 	return runErr
 }
 
@@ -213,6 +224,9 @@ func downloadAndRestore(ctx context.Context, resolver backupResolver, secrets Se
 		plain = sealed
 	}
 
+	if err := startSwap(ctx); err != nil {
+		return err
+	}
 	if err := restorer.Restore(withRestoreSource(ctx, bh.DatabaseName), engine, containerName, plain); err != nil {
 		return &restoreStepError{fmt.Errorf("restore database %q from backup %q: %w", databaseName, backupHistoryID, err)}
 	}
@@ -236,9 +250,18 @@ func (e *restoreStepError) Unwrap() error { return e.err }
 // proceed against a backup whose Status isn't store.BackupStatusSucceeded.
 func (r *RestoreRunner) RunVolumeRestore(ctx context.Context, historyID, serviceName, volumeName, dockerVolumeName, backupHistoryID string) error {
 	startedAt := r.now()
+	touch := volumeTouch{done: true}
+	proof := ""
+	if m, ok := r.Store.(changingMarker); ok {
+		touch = volumeTouch{mark: func(ctx context.Context) error { return m.MarkVolumeRestoreChanging(ctx, historyID) }}
+		proof = store.VolumeRestoreDownloadingMessage
+	}
 
+	runCtx, canceler := r.Cancels.begin(ctx, store.RunKindRestore, historyID)
+	defer canceler.end()
 	if err := r.Store.StartRestoreHistory(ctx, store.RestoreHistory{
 		ID:              historyID,
+		Error:           proof,
 		ResourceKind:    store.BackupResourceKindVolume,
 		ServiceName:     serviceName,
 		VolumeName:      volumeName,
@@ -248,7 +271,8 @@ func (r *RestoreRunner) RunVolumeRestore(ctx context.Context, historyID, service
 		return fmt.Errorf("backup: start restore history %q: %w", historyID, err)
 	}
 
-	runErr := r.restoreStoppedVolume(ctx, serviceName, dockerVolumeName, backupHistoryID)
+	runErr := r.restoreStoppedVolume(context.WithValue(withRestoreRun(runCtx, historyID), volumeTouchKey{}, &touch), serviceName, volumeName, dockerVolumeName, backupHistoryID)
+	runErr = canceler.settle(ctx, r.Store, r.now(), runErr)
 
 	// The row must finish even if the run's context ended.
 	ctx = context.WithoutCancel(ctx)
@@ -257,13 +281,64 @@ func (r *RestoreRunner) RunVolumeRestore(ctx context.Context, historyID, service
 	if runErr != nil {
 		status = store.BackupStatusFailed
 		errMsg = runErr.Error()
+		if !touch.done && !strings.Contains(errMsg, NothingChanged) {
+			errMsg += " (" + NothingChanged + ")"
+		}
 	}
 	finishedAt := r.now().UTC().Format(time.RFC3339)
-	if err := r.Store.FinishRestoreHistory(ctx, historyID, status, errMsg, finishedAt); err != nil {
+	if err := r.finishRestore(ctx, historyID, status, errMsg, finishedAt); err != nil {
+		return err
+	}
+	if !errors.Is(runErr, ErrRunCanceled) {
+		r.recordVolumeVerification(ctx, historyID, serviceName, dockerVolumeName, startedAt, runErr)
+	}
+	return runErr
+}
+
+// finishRestore ends the row of a restore. A row left running holds its app until the next boot.
+func (r *RestoreRunner) finishRestore(ctx context.Context, historyID, status, errMsg, finishedAt string) error {
+	if err := FinishWithRetry(ctx, func() error {
+		return r.Store.FinishRestoreHistory(ctx, historyID, status, errMsg, finishedAt)
+	}); err != nil {
 		return fmt.Errorf("backup: finish restore history %q: %w", historyID, err)
 	}
-	r.recordVolumeVerification(ctx, historyID, serviceName, dockerVolumeName, startedAt, runErr)
-	return runErr
+	return nil
+}
+
+// Parts of the error of a failed volume restore that prove its volume holds the files from before.
+const (
+	NothingChanged    = "nothing was changed"
+	previousFilesBack = "previous files were put back"
+	canceledUntouched = "before any data was changed"
+)
+
+// LeftVolumeAsBefore reports whether the recorded error of a failed volume restore proves that it did no harm.
+func LeftVolumeAsBefore(errMsg string) bool {
+	return strings.Contains(errMsg, NothingChanged) || strings.Contains(errMsg, previousFilesBack) || strings.Contains(errMsg, canceledUntouched)
+}
+
+type changingMarker interface {
+	MarkVolumeRestoreChanging(ctx context.Context, id string) error
+}
+
+type volumeTouchKey struct{}
+
+// volumeTouch records the moment from which a restore may change its volume.
+type volumeTouch struct {
+	mark func(ctx context.Context) error
+	done bool
+}
+
+func beforeVolumeChange(ctx context.Context) error {
+	t, ok := ctx.Value(volumeTouchKey{}).(*volumeTouch)
+	if !ok || t.done {
+		return nil
+	}
+	if err := t.mark(ctx); err != nil {
+		return fmt.Errorf("record the start of the restore: %w", err)
+	}
+	t.done = true
+	return nil
 }
 
 // AppStopper stops an app and returns the call that brings it back to how it was.
@@ -276,27 +351,70 @@ func WithAppStopper(ctx context.Context, stop AppStopper) context.Context {
 	return context.WithValue(ctx, appStopperKey{}, stop)
 }
 
-func (r *RestoreRunner) restoreStoppedVolume(ctx context.Context, serviceName, dockerVolumeName, backupHistoryID string) (runErr error) {
+func (r *RestoreRunner) restoreStoppedVolume(ctx context.Context, serviceName, volumeName, dockerVolumeName, backupHistoryID string) (runErr error) {
 	release, ok := r.volumeRestores.tryLock(serviceName, "")
 	if !ok {
 		return ErrRestoreInProgress
 	}
 	defer release()
+	// After the row exists: an import marks itself first and then looks for the row, so one of the two always sees the other.
+	if err := CheckNoImport(serviceName); err != nil {
+		return err
+	}
 	if err := checkDiskSpace(resolveWorkDir(r.WorkDir)); err != nil {
 		return err
 	}
 	if stop, ok := ctx.Value(appStopperKey{}).(AppStopper); ok {
-		resume, err := stop(ctx, serviceName)
+		// Not cancelable: a stop cut short could leave the app down with nothing to start it again.
+		resume, err := stop(context.WithoutCancel(ctx), serviceName)
 		if err != nil {
-			return fmt.Errorf("stop app %q before restoring: %w", serviceName, err)
+			return &recoveryError{fmt.Errorf("stop app %q before restoring: %w", serviceName, err)}
 		}
 		defer func() {
 			if err := resume(context.WithoutCancel(ctx)); err != nil {
-				runErr = errors.Join(runErr, fmt.Errorf("start app %q again: %w", serviceName, err))
+				runErr = errors.Join(runErr, &recoveryError{fmt.Errorf("start app %q again: %w", serviceName, err)})
 			}
 		}()
 	}
-	return r.runDownloadAndRestoreVolume(ctx, serviceName, dockerVolumeName, backupHistoryID)
+	if err := r.runDownloadAndRestoreVolume(ctx, serviceName, dockerVolumeName, backupHistoryID); err != nil {
+		return err
+	}
+	if err := r.oweRestoredPostHook(context.WithoutCancel(ctx), serviceName, volumeName, backupHistoryID); err != nil {
+		return &recoveryError{fmt.Errorf("the files are restored, but the post-backup hook cannot run: %w", err)}
+	}
+	return nil
+}
+
+// restoredPostHookStore is what a restore needs to run the post-hook its backup was taken with.
+type restoredPostHookStore interface {
+	VolumePolicyLookup
+	GetBackupPostHook(ctx context.Context, id string) (hook string, known bool, err error)
+	OwePostHook(ctx context.Context, h store.OwedPostHook) error
+}
+
+// oweRestoredPostHook leaves the backup's post-hook to RunOwedPostHooks, which runs it once the
+// app is up: the restored files are from after the pre-hook, so they can hold its frozen state.
+func (r *RestoreRunner) oweRestoredPostHook(ctx context.Context, serviceName, volumeName, backupHistoryID string) error {
+	hooks, ok := r.Store.(restoredPostHookStore)
+	if !ok {
+		return nil
+	}
+	hook, known, err := hooks.GetBackupPostHook(ctx, backupHistoryID)
+	if err != nil {
+		return err
+	}
+	if !known {
+		// An older backup did not keep its hook, so the volume's saved policy is the best answer.
+		p, err := hooks.GetVolumeBackupPolicy(ctx, serviceName, volumeName)
+		if err != nil && !errors.Is(err, store.ErrVolumeBackupPolicyNotFound) {
+			return err
+		}
+		hook = p.PostHook
+	}
+	if hook == "" {
+		return nil
+	}
+	return hooks.OwePostHook(ctx, store.OwedPostHook{ServiceName: serviceName, VolumeName: volumeName, PostHook: hook})
 }
 
 // runDownloadAndRestoreVolume is RunVolumeRestore's actual work, the
@@ -341,7 +459,12 @@ func downloadAndRestoreVolume(ctx context.Context, resolver backupResolver, secr
 		if err != nil {
 			return err
 		}
-		restore = func(in io.Reader) error { return files.RestoreSQLite(ctx, dockerVolumeName, relPath, in) }
+		restore = func(in io.Reader) error {
+			if err := startSwap(ctx); err != nil {
+				return err
+			}
+			return files.RestoreSQLite(ctx, dockerVolumeName, relPath, in)
+		}
 	}
 
 	if err := verifyObjectBeforeRestore(ctx, downloader, dest, bh); err != nil {
@@ -364,6 +487,9 @@ func downloadAndRestoreVolume(ctx context.Context, resolver backupResolver, secr
 		_ = archive.Close()
 	}()
 
+	if err := beforeVolumeChange(ctx); err != nil {
+		return err
+	}
 	if err := restore(archive); err != nil {
 		return fmt.Errorf("restore volume %q from backup %q: %w", dockerVolumeName, backupHistoryID, err)
 	}

@@ -1,7 +1,11 @@
 // DEV only: typed bodies for the shell and page reads that need no per scenario data.
+import { databaseViewerRead } from './databaseViewerReads'
+import { statusPageRead } from './statusPageReads'
+import { buildRead } from './buildReads'
 import type { AccountAppearanceBody } from './readTypes'
 import type { AppsSummary } from '../../queries/appPages'
 import type { BackupCoverage } from '../../types/backupCoverage'
+import type { BackupHealth } from '../../types/backupProtection'
 import type { AppMetricsSummary } from '../../types/appsMetrics'
 import type { ChangelogResponse } from '../../queries/changelog'
 import type { DockerHealth } from '../../queries/dockerIntegration'
@@ -58,6 +62,10 @@ import type { ScenarioData } from './scenarios'
 import { NO_FIXTURE } from './noFixture'
 import { databaseRead } from './databaseReads'
 import { dialogRead } from './dialogReads'
+import type { ClonePreview } from '../../queries/apps'
+import type { AppGroup } from '../../types/appGroup'
+import type { AppProcesses } from '../../queries/appProcesses'
+import type { RuntimeOptionsResource } from '../../queries/runtimeOptions'
 import { recoveryFixture } from './recoveryFixtures'
 import type { ZonesView } from '../../types/placementDecision'
 import type { NodeDomains } from '../../types/nodeOnboarding'
@@ -179,6 +187,12 @@ const BACKUP_COVERAGE: BackupCoverage = {
   targets: [],
   defaults: { schedule: '0 3 * * *', retain: 7, retain_days: 30 },
   encryption: { enabled: false, key_stored_off_box: false },
+}
+
+const BACKUP_HEALTH: BackupHealth = {
+  resources: [],
+  targets: [],
+  encryption: { enabled: false, codec: '' },
 }
 
 const CREDENTIALS: MyCredentials = { sessions: [], tokens: [] }
@@ -505,13 +519,55 @@ export function isAbsentRead(path: string): boolean {
   return ABSENT.some((re) => re.test(path))
 }
 
+// Only the first app owns a volume, matching the storage inventory fixture.
+function clonePreview(data: ScenarioData, name: string): ClonePreview {
+  const app = data.apps.find((a) => a.name === name)
+  return {
+    source: name,
+    will_copy: ['image, port and command', 'plain environment variables'],
+    will_not_copy: ['domains', 'volume data (unless copy_data is set)'],
+    secret_names: [],
+    data_volumes: app && app === data.apps[0] ? ['uploads'] : [],
+    source_domains: app?.domains ?? [],
+  }
+}
+
+// A scenario app is a single service group, so app_id (compose only) stays unset.
+function appGroup(data: ScenarioData, name: string): AppGroup | null {
+  const app = data.apps.find((a) => a.name === name)
+  return app ? { services: [app], status: app.status } : null
+}
+
+function runtimeOptions(app: string, service: string): RuntimeOptionsResource {
+  return {
+    app,
+    service,
+    revision: 'demo',
+    runtime: {},
+    editable: ['init', 'stop_timeout', 'pids_limit', 'tmpfs', 'dns'],
+    bounds: {
+      tmpfs_max: 8,
+      tmpfs_bytes_max: 1 << 30,
+      extra_hosts_max: 16,
+      dns_max: 3,
+      stop_timeout_max_seconds: 600,
+      pids_limit_max: 4096,
+      ulimit_count_max: 1 << 20,
+      ulimit_bytes_max: 1 << 30,
+      ulimits: ['nofile', 'nproc'],
+      sysctls: ['net.core.somaxconn'],
+    },
+  }
+}
+
 // Reads keyed by app, domain, database or project name.
 function scopedRead(data: ScenarioData, path: string): unknown {
   const m = /^\/api\/v1\/(apps|databases|projects)\/([^/]+)\/(.+)$/.exec(path)
   if (!m) return dialogRead(path) ?? NO_FIXTURE
   const name = decodeURIComponent(m[2] ?? '')
   const tail = m[3] ?? ''
-  if (m[1] === 'databases') return databaseRead(data, name, tail)
+  if (m[1] === 'databases')
+    return databaseViewerRead(tail) ?? databaseRead(data, name, tail)
   if (m[1] === 'projects')
     return tail === 'environments' || tail === 'env' ? [] : NO_FIXTURE
   const domain = /^domains\/([^/]+)\/search-visibility$/.exec(tail)
@@ -522,15 +578,24 @@ function scopedRead(data: ScenarioData, path: string): unknown {
     }
     return body
   }
+  const service = /^services\/([^/]+)\/runtime$/.exec(tail)
+  if (service) return runtimeOptions(name, decodeURIComponent(service[1] ?? ''))
   switch (tail) {
     case 'deploy-attempts':
     case 'secret-leaks':
     case 'alert-history':
       return []
     case 'containers':
+    case 'connections':
       return []
     case 'timeline':
       return { items: [] }
+    case 'group':
+      return appGroup(data, name) ?? NO_FIXTURE
+    case 'processes':
+      return { processes: [] } satisfies AppProcesses
+    case 'clone/preview':
+      return clonePreview(data, name)
     case 'restart-schedule':
       return restartSchedule(name)
     case 'network':
@@ -585,6 +650,11 @@ function appsMetrics(data: ScenarioData): AppMetricsSummary[] {
 
 // Exact path reads; a body built from scenario data takes the function form.
 export function staticRead(data: ScenarioData, path: string): unknown {
+  // The empty scenario keeps the unconfigured status page.
+  const status = data.apps.length > 0 ? statusPageRead(path) : undefined
+  if (status !== undefined) return status
+  const builds = buildRead(data, path)
+  if (builds !== undefined) return builds
   switch (path) {
     case '/api/v1/settings/runtime':
       return RUNTIME
@@ -600,6 +670,11 @@ export function staticRead(data: ScenarioData, path: string): unknown {
       return DOCKER
     case '/api/v1/changelog':
       return CHANGELOG
+    case '/api/v1/previews':
+      return {
+        limits: { max_per_app: 5, max_total: 20, live_total: 0 },
+        previews: [],
+      }
     case '/api/v1/silences':
       return { silences: [] }
     case '/api/v1/inbox':
@@ -690,6 +765,11 @@ export function staticRead(data: ScenarioData, path: string): unknown {
       return []
     case '/api/v1/resource-advisor/findings':
       return { generated_at: NOW, findings: [] } satisfies AdvisorFindings
+    case '/api/v1/backups/health':
+      return BACKUP_HEALTH
+    case '/api/v1/node-provisions':
+    case '/api/v1/sleep/schedules':
+      return []
     case '/api/v1/backups/readiness':
       return BACKUP_READINESS
     case '/api/v1/builds/queue':

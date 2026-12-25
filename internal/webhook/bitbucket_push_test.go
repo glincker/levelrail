@@ -98,3 +98,34 @@ func TestParsePushEventForProvider(t *testing.T) {
 		}
 	})
 }
+
+func TestBitbucketTagPush(t *testing.T) {
+	const cloud, server = "repo:push", "repo:refs_changed"
+	cases := []struct {
+		name, key, body, ref, after, tagRef string
+		deleted                             bool
+	}{
+		{"cloud tag", cloud, `{"push":{"changes":[{"old":null,"new":{"type":"tag","name":"v1.0","target":{"hash":"c1"}}}]}}`, "refs/tags/v1.0", "c1", "", false},
+		{"cloud tag named like a branch", cloud, `{"push":{"changes":[{"new":{"type":"tag","name":"main","target":{"hash":"c1"}}}]}}`, "refs/tags/main", "c1", "", false},
+		{"cloud branch and tag, tag first", cloud, `{"push":{"changes":[{"new":{"type":"tag","name":"v1","target":{"hash":"c1"}}},{"new":{"type":"branch","name":"main","target":{"hash":"c1"}}}]}}`, "refs/heads/main", "c1", "refs/tags/v1", false},
+		{"cloud newest tag", cloud, `{"push":{"changes":[{"new":{"type":"tag","name":"v2","target":{"hash":"c2","date":"2026-02-01T00:00:00+00:00"}}},{"new":{"type":"tag","name":"v1","target":{"hash":"c1","date":"2026-01-01T00:00:00+00:00"}}}]}}`, "refs/tags/v2", "c2", "", false},
+		{"cloud tag delete", cloud, `{"push":{"changes":[{"new":null,"old":{"type":"tag","name":"v1","target":{"hash":"c1"}}}]}}`, "refs/tags/v1", "", "", true},
+		{"server tag", server, `{"changes":[{"ref":{"id":"refs/tags/v1","type":"TAG"},"fromHash":"0000000000000000000000000000000000000000","toHash":"s1","type":"ADD"}]}`, "refs/tags/v1", "s1", "", false},
+		{"server branch and tag", server, `{"changes":[{"ref":{"id":"refs/heads/main"},"toHash":"s1","type":"UPDATE"},{"ref":{"id":"refs/tags/v1"},"toHash":"s2","type":"ADD"}]}`, "refs/heads/main", "s1", "refs/tags/v1", false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := ParsePushEventForProvider([]byte(tc.body), tc.key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			tagRef := ""
+			if got.TagPush != nil {
+				tagRef = got.TagPush.Ref
+			}
+			if got.Ref != tc.ref || got.After != tc.after || got.Deleted != tc.deleted || tagRef != tc.tagRef {
+				t.Errorf("got %+v (tag %q)", got, tagRef)
+			}
+		})
+	}
+}

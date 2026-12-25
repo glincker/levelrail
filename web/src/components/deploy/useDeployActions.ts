@@ -2,8 +2,13 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@/components/ui/toast'
 import { useTriggerBuild } from '../../queries/builds'
-import { isPendingApproval, useTriggerDeploy } from '../../queries/deploys'
+import {
+  isPendingApproval,
+  nodeWaitOf,
+  useTriggerDeploy,
+} from '../../queries/deploys'
 import { useQueryClient } from '@tanstack/react-query'
+import type { NodeWait } from '../../types/deployAttempt'
 import type { GitSourceResource } from '../../types/gitSource'
 
 interface DeployActionsOptions {
@@ -25,6 +30,15 @@ export function useDeployActions({
   const triggerBuild = useTriggerBuild(appName)
   const triggerDeploy = useTriggerDeploy(appName)
 
+  const toastWaiting = (wait: NodeWait) => {
+    toast.add({
+      title: t('waiting.title', { node: wait.node }),
+      description: t('waiting.body'),
+      type: 'info',
+    })
+    onDone()
+  }
+
   const deployCommit = (ref: string) => {
     if (!source) return
     triggerBuild.mutate(
@@ -40,6 +54,10 @@ export function useDeployActions({
           void queryClient.invalidateQueries({
             queryKey: ['git-source-commits', appName],
           })
+          if (result.waiting_for_node) {
+            toastWaiting(result.waiting_for_node)
+            return
+          }
           toast.add({
             title: t('git.toast.started'),
             description: t('git.toast.startedFor', { sha: ref.slice(0, 7) }),
@@ -69,12 +87,22 @@ export function useDeployActions({
     opts: { confirm?: boolean; pull?: boolean } = {},
   ) => {
     triggerDeploy.mutate(
-      { image, confirm: opts.confirm ?? false, pull: opts.pull ?? false },
+      {
+        image,
+        confirm: opts.confirm ?? false,
+        pull: opts.pull ?? false,
+        queueWhileOffline: true,
+      },
       {
         onSuccess: (result) => {
           void queryClient.invalidateQueries({
             queryKey: ['git-source-commits', appName],
           })
+          const wait = nodeWaitOf(result)
+          if (wait) {
+            toastWaiting(wait)
+            return
+          }
           toast.add({
             title: isPendingApproval(result)
               ? t('image.toast.approval')

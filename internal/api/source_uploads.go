@@ -96,6 +96,7 @@ func (rt *Router) StartUploadCleanup(ctx context.Context) {
 	footprint.After(ctx, 0, time.Hour, func(ctx context.Context) {
 		rt.CleanupUploads(ctx)
 		rt.CleanupInlineSources(ctx)
+		rt.CleanupComposeUploads(ctx)
 	})
 }
 
@@ -107,7 +108,8 @@ func (rt *Router) handleUploadSource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := r.PathValue("name")
-	if _, err := rt.apps.GetDesiredService(r.Context(), name); errors.Is(err, store.ErrServiceNotFound) {
+	// An app of several services has no row of its own, its folder is uploaded for a preview.
+	if _, err := rt.previewParents(r.Context(), name); errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
 		return
 	} else if err != nil {
@@ -130,7 +132,7 @@ func (rt *Router) handleUploadSource(w http.ResponseWriter, r *http.Request) {
 		defer cleanup()
 		body, zipRes = zb, &zr
 	}
-	meta, deduped, err := st.Put(name, body, limit)
+	meta, deduped, err := st.Put(r.Context(), name, body, limit)
 	switch {
 	case errors.Is(err, sourceupload.ErrTooLarge):
 		writeError(w, http.StatusRequestEntityTooLarge, "upload is too large: "+err.Error())
@@ -209,7 +211,7 @@ func uploadMessage(m sourceupload.Meta) string {
 }
 
 // fetchUpload extracts a stored upload into a temp directory the way fetch checks out a git ref.
-func (rt *Router) fetchUpload(app, repoURL string) (dir, commit string, cleanup func(), err error) {
+func (rt *Router) fetchUpload(ctx context.Context, app, repoURL string) (dir, commit string, cleanup func(), err error) {
 	st := rt.uploadStore()
 	if st == nil {
 		return "", "", nil, errors.New("source upload is not configured")
@@ -220,7 +222,7 @@ func (rt *Router) fetchUpload(app, repoURL string) (dir, commit string, cleanup 
 		return "", "", nil, fmt.Errorf("create build directory: %w", err)
 	}
 	cleanup = func() { _ = os.RemoveAll(tmp) }
-	if _, err := st.Extract(app, hash, tmp); err != nil {
+	if _, err := st.Extract(ctx, app, hash, tmp); err != nil {
 		cleanup()
 		return "", "", nil, fmt.Errorf("extract upload %s: %w", hash, err)
 	}

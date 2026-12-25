@@ -37,6 +37,8 @@ type pluginResource struct {
 	EgressMode string `json:"egress_mode"`
 	// EgressDenials is the proxy's refusal tally for this plugin. Empty in open mode.
 	EgressDenials pluginEgressDenials `json:"egress_denials"`
+	// NeedsSettings lists required settings a running plugin declares and that are empty.
+	NeedsSettings []string `json:"needs_settings"`
 }
 
 // pluginEgressDenials counts refusals by reason. Hosts and payloads are never stored.
@@ -88,10 +90,16 @@ func (rt *Router) installRequest(ctx context.Context, req installPluginRequest) 
 			signature = s
 		}
 	}
-	return plugin.InstallRequest{
+	ir := plugin.InstallRequest{
 		Manifest: []byte(manifest), Signature: signature, KeyID: strings.TrimSpace(req.KeyID),
 		ExpectedDigest: strings.TrimSpace(req.ExpectedDigest), ConfigJSON: req.ConfigJSON, Approve: req.ApproveAbilities,
-	}, nil
+	}
+	if rt.plugins != nil {
+		if err := rt.plugins.RestoreMarkers(ctx, &ir); err != nil {
+			return plugin.InstallRequest{}, err
+		}
+	}
+	return ir, nil
 }
 
 type approvePluginRequest struct {
@@ -120,16 +128,18 @@ func (rt *Router) pluginActor(r *http.Request) string {
 }
 
 func (rt *Router) toPluginResource(ctx context.Context, m *plugin.Manager, rec plugin.Record) pluginResource {
-	return rt.pluginResourceWith(ctx, m, rec, m.EgressDenials(ctx))
+	return rt.pluginResourceWith(ctx, m, rec, m.EgressDenials(ctx), m.ConfigSummaries(ctx, []plugin.Record{rec})[rec.Name])
 }
 
-func (rt *Router) pluginResourceWith(ctx context.Context, m *plugin.Manager, rec plugin.Record, denials map[string][]egress.DenialCount) pluginResource {
+func (rt *Router) pluginResourceWith(ctx context.Context, m *plugin.Manager, rec plugin.Record, denials map[string][]egress.DenialCount, settings plugin.ConfigSummary) pluginResource {
 	st := m.StatusOf(ctx, rec)
 	panels, commands := []plugin.Panel{}, []plugin.Command{}
 	if man, err := plugin.ParseManifest([]byte(rec.Manifest)); err == nil {
 		panels, commands = man.Contributes.Panels, man.Contributes.Commands
 	}
-	return pluginResource{Record: rec, Running: m.Running(rec.Name), Health: st.Health, Verification: st.Verification, Fix: st.Fix, Panels: panels, Commands: commands, EgressMode: m.EgressMode(), EgressDenials: summarizeDenials(denials[rec.Name])}
+	out := pluginResource{Record: rec, Running: m.Running(rec.Name), Health: st.Health, Verification: st.Verification, Fix: st.Fix, Panels: panels, Commands: commands, EgressMode: m.EgressMode(), EgressDenials: summarizeDenials(denials[rec.Name]), NeedsSettings: settings.NeedsSettings}
+	out.ConfigJSON = settings.Config
+	return out
 }
 
 func (rt *Router) writePluginError(w http.ResponseWriter, what string, err error) {
@@ -145,6 +155,8 @@ func (rt *Router) writePluginError(w http.ResponseWriter, what string, err error
 		writeError(w, http.StatusConflict, "approve the plugin's abilities before enabling it")
 	case errors.Is(err, plugin.ErrState):
 		writeError(w, http.StatusConflict, "the plugin is being removed")
+	case errors.Is(err, plugin.ErrPluginChanged):
+		writeError(w, http.StatusConflict, err.Error())
 	case errors.Is(err, plugin.ErrUntrusted):
 		writeError(w, http.StatusUnprocessableEntity, "the signing key is not in the trust list, add the publisher's key first")
 	case errors.Is(err, plugin.ErrBadSignature):
@@ -173,8 +185,9 @@ func (rt *Router) handleListPlugins(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]pluginResource, 0, len(recs))
 	denials := m.EgressDenials(r.Context())
+	settings := m.ConfigSummaries(r.Context(), recs)
 	for _, rec := range recs {
-		out = append(out, rt.pluginResourceWith(r.Context(), m, rec, denials))
+		out = append(out, rt.pluginResourceWith(r.Context(), m, rec, denials, settings[rec.Name]))
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -322,6 +335,9 @@ func (rt *Router) handleDisablePlugin(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if !rt.confirmPluginUses(w, r, m) {
+		return
+	}
 	rec, err := m.Disable(r.Context(), r.PathValue("name"), rt.pluginActor(r))
 	if err != nil {
 		rt.writePluginError(w, "disable", err)
@@ -334,6 +350,9 @@ func (rt *Router) handleDisablePlugin(w http.ResponseWriter, r *http.Request) {
 func (rt *Router) handleRemovePlugin(w http.ResponseWriter, r *http.Request) {
 	m, ok := rt.pluginManager(w)
 	if !ok {
+		return
+	}
+	if !rt.confirmPluginUses(w, r, m) {
 		return
 	}
 	if err := m.Remove(r.Context(), r.PathValue("name"), rt.pluginActor(r)); err != nil {
@@ -385,6 +404,9 @@ func (rt *Router) handleAddPluginKey(w http.ResponseWriter, r *http.Request) {
 func (rt *Router) handleRemovePluginKey(w http.ResponseWriter, r *http.Request) {
 	m, ok := rt.pluginManager(w)
 	if !ok {
+		return
+	}
+	if !rt.confirmPluginKeyUses(w, r, m) {
 		return
 	}
 	if err := m.TrustRemove(r.Context(), r.PathValue("id"), rt.pluginActor(r)); err != nil {

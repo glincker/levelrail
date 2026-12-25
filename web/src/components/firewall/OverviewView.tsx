@@ -10,9 +10,12 @@ import {
   useFirewallStatus,
   useFirewallTraffic,
   type FwRange,
+  type FwSelection,
 } from '../../queries/firewallEdge'
 import { ActionChart, ActionChartSkeleton } from './ActionChart'
 import { AlertsCard } from './AlertsCard'
+import { BreakdownCard } from './BreakdownCard'
+import { ClassSplit } from './ClassSplit'
 import { BansTable } from './BansTable'
 import { LoadError } from './LoadError'
 import { StatusCard, StatusCardSkeleton } from './StatusCard'
@@ -24,24 +27,26 @@ import { formatTime } from '@/lib/formatDate'
 
 /** OverviewView is the firewall at a glance: state, outcomes over time, alerts, busiest rules and clients. */
 export function OverviewView({
-  scope,
+  selection,
   range,
   actions,
+  onSelect,
   onOpenRules,
   onNewRule,
 }: {
-  scope: string
+  selection: FwSelection
   range: FwRange
   actions: FirewallActions
+  onSelect: (next: FwSelection) => void
   onOpenRules: () => void
   onNewRule: () => void
 }) {
   const { t } = useTranslation('firewall')
   const labels = useFirewallLabels()
-  const status = useFirewallStatus(scope, range)
-  const series = useFirewallSeries(scope, range)
+  const status = useFirewallStatus(selection, range)
+  const series = useFirewallSeries(selection, range)
   const rules = useFirewallRules()
-  const traffic = useFirewallTraffic(scope)
+  const traffic = useFirewallTraffic(selection)
 
   if (status.error) {
     return (
@@ -111,6 +116,9 @@ export function OverviewView({
         )}
         {st && series.data ? (
           <ActionChart
+            footer={
+              st.classes ? <ClassSplit classes={st.classes} /> : undefined
+            }
             points={series.data}
             totals={st.totals}
             outcomeLabels={labels.outcome}
@@ -126,6 +134,8 @@ export function OverviewView({
           <ActionChartSkeleton />
         )}
       </div>
+
+      <BreakdownCard range={range} onSelect={onSelect} />
 
       <div className="grid items-start gap-(--glinr-page-gap) lg:grid-cols-2">
         <div className="space-y-(--glinr-page-gap)">

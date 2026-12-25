@@ -51,7 +51,7 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 		return exitCode
 	}
 
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "backups restore", "a database name", fs.Args())
 	if len(rest) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: backups restore requires exactly one database name\n\n", prog)
 		fs.Usage()
@@ -126,7 +126,7 @@ func runBackupsRestore(prog string, args []string, stdout, stderr io.Writer, loo
 	}
 
 	if err := renderResult(stdout, of.Format, of.Query, started, func() {
-		_, _ = fmt.Fprintf(stdout, "restore %q of database %q from backup %q started; check \"%s backups list %s\" for status\n", started.ID, name, backupID, prog, name)
+		_, _ = fmt.Fprintf(stdout, "restore %q of database %q from backup %q started; check \"%s backups restores %s\" for status\n", started.ID, name, backupID, prog, name)
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)

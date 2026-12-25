@@ -41,12 +41,13 @@ func runEnvApply(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if !ok {
 		return exitCode
 	}
-	if fs.NArg() != 1 {
+	pos := fillName(fs, stderr, prog, "env apply", "an app name", fs.Args())
+	if len(pos) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: env apply requires exactly one app name\n\n", prog)
 		fs.Usage()
 		return exitUsage
 	}
-	name := fs.Arg(0)
+	name := pos[0]
 	req, err := buildEnvApplyRequest(file, sets, secretSets)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)

@@ -2,6 +2,8 @@ import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import commonEn from '../locales/en/common.json'
 import databasesEn from '../locales/en/databases.json'
+import databaseSwitchEn from '../locales/en/databaseSwitch.json'
+import sqlSchedulesEn from '../locales/en/sqlSchedules.json'
 import functionsEn from '../locales/en/functions.json'
 import imagesEn from '../locales/en/images.json'
 import appExpiryEn from '../locales/en/appExpiry.json'
@@ -16,6 +18,8 @@ void newSurfacesI18n.use(initReactI18next).init({
   ns: [
     'common',
     'databases',
+    'databaseSwitch',
+    'sqlSchedules',
     'functions',
     'images',
     'storageBuckets',
@@ -28,6 +32,8 @@ void newSurfacesI18n.use(initReactI18next).init({
     en: {
       common: commonEn,
       databases: databasesEn,
+      databaseSwitch: databaseSwitchEn,
+      sqlSchedules: sqlSchedulesEn,
       functions: functionsEn,
       images: imagesEn,
       appExpiry: appExpiryEn,

@@ -12,9 +12,15 @@ import (
 	"github.com/glincker/levelrail/internal/docker"
 )
 
-const safetyMountPath = "/safety"
+// The files sit in a folder of their own, so the marks beside them are never put back into the app's volume.
+const (
+	safetyRootPath  = "/safety"
+	safetyMountPath = safetyRootPath + "/files"
+)
 
 const wipeVolumeScript = "cd " + volumeMountPath + " && rm -rf -- ..?* .[!.]* *"
+
+const putBackScript = wipeVolumeScript + " && cp -a " + safetyMountPath + "/. " + volumeMountPath + "/"
 
 type volumeRemover interface {
 	RemoveVolume(ctx context.Context, name string) error
@@ -36,27 +42,30 @@ type safetyCopy struct {
 	keep   bool
 }
 
-func takeSafetyCopy(ctx context.Context, rt docker.Runtime, volumeName string) (*safetyCopy, error) {
+// takeSafetyCopy copies volumeName aside. restoreHelper is the container that will replace the files.
+func takeSafetyCopy(ctx context.Context, rt docker.Runtime, volumeName, restoreHelper string) (*safetyCopy, error) {
 	suffix, err := randomHelperSuffix()
 	if err != nil {
 		return nil, fmt.Errorf("generate safety copy name: %w", err)
 	}
-	c := &safetyCopy{rt: rt, volume: volumeName + "-safety-" + suffix}
-	spec := docker.ContainerSpec{
-		Name:    "volsafety-" + suffix,
-		Image:   volumeHelperImage,
-		Command: []string{"sleep", "86400"},
-		Volumes: []docker.VolumeMount{
-			{Name: volumeName, ContainerPath: volumeMountPath},
-			{Name: c.volume, ContainerPath: safetyMountPath},
-		},
+	c := &safetyCopy{rt: rt, volume: volumeName + safetyVolumeInfix + suffix}
+	mark, err := newSafetyMark(ctx, volumeName, restoreHelper)
+	if err != nil {
+		return nil, err
 	}
-	if c.id, err = rt.Create(ctx, spec); err != nil {
+	if c.id, err = rt.Create(ctx, safetyHelperSpec(writerName(safetyHelperPrefix, volumeName, suffix), volumeName, c.volume)); err != nil {
 		c.remove()
 		return nil, fmt.Errorf("create safety copy helper: %w", err)
 	}
 	if err = rt.Start(ctx, c.id); err == nil {
+		err = writeSafetyMark(ctx, rt, c.id, safetyStartedFile, mark)
+	}
+	if err == nil {
 		_, err = helperOutput(ctx, rt, c.id, "cp -a "+volumeMountPath+"/. "+safetyMountPath+"/")
+	}
+	if err == nil {
+		// Written only here, before the volume is touched: after a restart it is the proof that the copy is whole.
+		err = writeSafetyMark(ctx, rt, c.id, safetyCompleteFile, mark)
 	}
 	if err != nil {
 		c.remove()
@@ -67,7 +76,7 @@ func takeSafetyCopy(ctx context.Context, rt docker.Runtime, volumeName string) (
 
 // rollback puts the previous files back; if that fails the copy is kept for a person.
 func (c *safetyCopy) rollback(ctx context.Context) error {
-	if _, err := helperOutput(ctx, c.rt, c.id, wipeVolumeScript+" && cp -a "+safetyMountPath+"/. "+volumeMountPath+"/"); err != nil {
+	if _, err := helperOutput(ctx, c.rt, c.id, putBackScript); err != nil {
 		c.keep = true
 		return err
 	}

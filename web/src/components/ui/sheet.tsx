@@ -146,7 +146,7 @@ function SheetContent({
       >
         {children}
         {_showCloseButton !== false && (
-          <CornerTab className="rounded-se-[inherit]">
+          <CornerTab fade className="rounded-se-[inherit]">
             <SheetPrimitive.Close
               aria-label={t('sheet.close')}
               render={<CornerButton data-tab="close" />}

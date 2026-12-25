@@ -41,3 +41,22 @@ func TestUpWaitsForHealthyDeploy(t *testing.T) {
 		})
 	}
 }
+
+func TestUpFirstRunShowsStackAndEndsWithURL(t *testing.T) {
+	_, srv := newFakeUp(t)
+	code, out, errOut := runUpCLI(t, srv, newUpProject(t), "--allow-unpushed")
+	if code != exitOK {
+		t.Fatalf("code = %d\n%s", code, errOut)
+	}
+	if out != "https://shop.1-2-3-4.sslip.io\n" {
+		t.Errorf("stdout = %q, want only the URL", out)
+	}
+	for _, want := range []string{"framework       Node.js", "port            3000", "railpack (no Dockerfile needed)", "build output (deploy b1)"} {
+		if !strings.Contains(errOut, want) {
+			t.Errorf("stderr lacks %q:\n%s", want, errOut)
+		}
+	}
+	if !strings.HasSuffix(errOut, "\"shop\" is live at:\n") {
+		t.Errorf("the URL is not introduced last:\n%s", errOut)
+	}
+}

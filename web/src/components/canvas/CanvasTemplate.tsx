@@ -178,6 +178,8 @@ export function CanvasTemplateReview({
           manifest={template.manifest}
           capabilities={template.requirements.capabilities}
           database={template.managed_database}
+          access={template.access}
+          mail={template.mail}
         />
       ) : null}
     </section>

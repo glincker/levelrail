@@ -360,6 +360,9 @@ func (f *fakeProjectLifecycleDatabaseStore) UpdateDatabaseSuspended(_ context.Co
 	}
 	return nil
 }
+func (f *fakeProjectLifecycleDatabaseStore) StartDatabaseUnlessUpgrading(ctx context.Context, name string) error {
+	return f.UpdateDatabaseSuspended(ctx, name, false)
+}
 func (fakeProjectLifecycleDatabaseStore) SetDatabaseBackupSchedule(context.Context, string, string, string, int, int) error {
 	return nil
 }

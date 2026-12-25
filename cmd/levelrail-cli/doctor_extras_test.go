@@ -14,7 +14,7 @@ import (
 
 func TestDoctor_CLIUpdateLine_FromCacheOnly(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	dir := filepath.Join(home, ".config", "levelrail-cli-test")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
@@ -60,7 +60,7 @@ func TestDoctor_CLIUpdateLine_FromCacheOnly(t *testing.T) {
 }
 
 func TestDoctor_WarmBaseImages_OffAndUnreadable(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	cases := map[string]struct {
 		status int
 		body   string

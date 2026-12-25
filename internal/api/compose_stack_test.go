@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -10,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/reconcile"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -132,12 +134,123 @@ func TestComposeStack_DeployStatusRollbackDown(t *testing.T) {
 	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/stack/compose/rollback", "", http.StatusNotFound)
 }
 
+// Clients tell a plain app from a stack by this answer: itself as the only service, no revision.
+func TestGetComposeStack_PlainApp(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps", `{"name":"plain","image":"nginx:1.27","port":80}`, http.StatusCreated)
+	var got map[string]any
+	_ = json.Unmarshal(composeDo(t, rt, cookie, http.MethodGet, "/api/v1/apps/plain/compose", "", http.StatusOK), &got)
+	services, _ := got["services"].([]any)
+	if _, has := got["revision"]; has || got["app_id"] != "plain" || len(services) != 1 {
+		t.Fatalf("plain app answer = %v", got)
+	}
+	if svc, _ := services[0].(map[string]any); svc["name"] != "plain" {
+		t.Errorf("service = %v, want the app itself", svc)
+	}
+
+	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/solo/compose", "services:\n  web:\n    image: nginx:1.27\n", http.StatusOK)
+	composeDo(t, rt, cookie, http.MethodGet, "/api/v1/apps/solo-web/compose", "", http.StatusNotFound)
+	var stack composeStackResource
+	_ = json.Unmarshal(composeDo(t, rt, cookie, http.MethodGet, "/api/v1/apps/solo/compose", "", http.StatusOK), &stack)
+	if stack.Revision != 1 || len(stack.Services) != 1 || stack.Services[0].Name != "solo-web" {
+		t.Errorf("one service stack = %+v", stack)
+	}
+}
+
 func TestComposeStack_RollbackWithoutEarlierRevision(t *testing.T) {
 	t.Parallel()
 	rt, db := newTestRouter(t)
 	cookie := loginTestSession(t, rt, db)
 	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/solo/compose", stackV2, http.StatusOK)
 	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/solo/compose/rollback", "", http.StatusConflict)
+}
+
+// TestComposeStack_RollbackRestoresVariables checks a file with a required variable rolls back with its own
+// value, which is stored sealed, never returned, and gone once the stack is.
+func TestComposeStack_RollbackRestoresVariables(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	mk, err := secrets.GenerateMasterKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	vault := secrets.NewManager(db, mk)
+	rt.secrets, rt.composeSecrets = vault, vault
+	deployWith := func(value string) {
+		t.Helper()
+		body, _ := json.Marshal(map[string]any{
+			"compose_yaml": "services:\n  api:\n    image: levelrail/api:2\n    environment:\n      API_LOGIN: \"${LOGIN_VALUE:?set it}\"\n",
+			"variables":    map[string]string{"LOGIN_VALUE": value},
+		})
+		req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/vars/compose", string(body))
+		req.Header.Set("Content-Type", "application/json")
+		if rec := serve(rt, req); rec.Code != http.StatusOK {
+			t.Fatalf("deploy = %d %s", rec.Code, rec.Body.String())
+		}
+	}
+	deployWith("first-value")
+	deployWith("second-value")
+	for _, target := range []struct {
+		body, want string
+	}{{`{"revision":1}`, "first-value"}, {`{"revision":2}`, "second-value"}, {`{"revision":3}`, "first-value"}} {
+		composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/vars/compose/rollback", target.body, http.StatusOK)
+		svc, err := db.GetDesiredService(ctx, "vars-api")
+		if err != nil || svc.Env["API_LOGIN"] != target.want {
+			t.Fatalf("rollback %s: service = %+v, %v; want %s", target.body, svc, err, target.want)
+		}
+	}
+	ns := composeVariablesNamespace("vars")
+	sealed, err := db.GetSecretValue(ctx, ns, composeVariablesKey(1))
+	if err != nil || len(sealed) == 0 || strings.Contains(string(sealed), "first-value") {
+		t.Fatalf("stored variables are missing or plain: %v", err)
+	}
+	for _, path := range []string{"revisions", "revisions/1"} {
+		if got := composeDo(t, rt, cookie, http.MethodGet, "/api/v1/apps/vars/compose/"+path, "", http.StatusOK); strings.Contains(string(got), "first-value") {
+			t.Errorf("%s returns a variable value", path)
+		}
+	}
+	if teardownErr, err := rt.deleteApp(ctx, "vars-api"); err != nil || teardownErr != nil {
+		t.Fatalf("delete = %v, %v", teardownErr, err)
+	}
+	if vars, err := rt.loadComposeVariables(ctx, "vars", 1); err != nil || vars != nil {
+		t.Errorf("after the stack is gone %d variables remain, %v", len(vars), err)
+	}
+}
+
+func TestComposeRollbackKeepsInheritedVariables(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	mk, err := secrets.GenerateMasterKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	vault := secrets.NewManager(db, mk)
+	rt.secrets, rt.composeSecrets = vault, vault
+	deploy := func(image string, variables map[string]string) {
+		t.Helper()
+		body, _ := json.Marshal(map[string]any{
+			"compose_yaml": "services:\n  api:\n    image: " + image + "\n    environment:\n      LOGIN: \"${LOGIN:-none}\"\n",
+			"variables":    variables,
+		})
+		req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/inherit/compose", string(body))
+		req.Header.Set("Content-Type", "application/json")
+		if rec := serve(rt, req); rec.Code != http.StatusOK {
+			t.Fatalf("deploy = %d %s", rec.Code, rec.Body.String())
+		}
+	}
+	deploy("nginx:1", map[string]string{"LOGIN": "first-value"})
+	deploy("nginx:2", nil)
+	deploy("nginx:3", map[string]string{"LOGIN": "second-value"})
+	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/inherit/compose/rollback", `{"revision":2}`, http.StatusOK)
+	svc, err := db.GetDesiredService(context.Background(), "inherit-api")
+	if err != nil || svc.Env["LOGIN"] != "first-value" {
+		t.Fatalf("service = %+v, %v; want first-value", svc, err)
+	}
 }
 
 func TestComposeStackPhase(t *testing.T) {
@@ -245,4 +358,101 @@ func TestComposeServiceControlsUnknownService(t *testing.T) {
 		composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/stack/compose/services/nope/"+path, "", http.StatusNotFound)
 	}
 	composeDo(t, rt, cookie, http.MethodGet, "/api/v1/apps/stack/compose/services/nope/logs", "", http.StatusNotFound)
+}
+
+func TestTemplateUpgradeRollback_NeedsSameStackAndVariables(t *testing.T) {
+	rt, db := newTestRouter(t)
+	mk, err := secrets.GenerateMasterKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	vault := secrets.NewManager(db, mk)
+	rt.secrets, rt.composeSecrets = vault, vault
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	deploy := func(image string) store.ComposeRevision {
+		t.Helper()
+		body, _ := json.Marshal(map[string]any{
+			"compose_yaml": "services:\n  api:\n    image: " + image + "\n    environment:\n      API_LOGIN: \"${LOGIN_VALUE:?set it}\"\n",
+			"variables":    map[string]string{"LOGIN_VALUE": "saved-value"},
+		})
+		req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/upg/compose", string(body))
+		req.Header.Set("Content-Type", "application/json")
+		if rec := serve(rt, req); rec.Code != http.StatusOK {
+			t.Fatalf("deploy = %d %s", rec.Code, rec.Body.String())
+		}
+		rev, err := db.GetComposeRevision(ctx, "upg", 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return rev
+	}
+	from, to := deploy("levelrail/api:1"), deploy("levelrail/api:2")
+	try := func(from store.ComposeRevision, upgraded, wantStatus int, wantImage string) {
+		t.Helper()
+		st := templateUpgradeState{latest: from}
+		st.plan.AppID = "upg"
+		w := &captureWriter{header: http.Header{}}
+		r := authedRequest(t, cookie, http.MethodPost, "/", "")
+		_, _, ok := rt.rollbackTemplateUpgrade(w, r.WithContext(withSystemDeploy(r.Context())), st, upgraded)
+		if ok != (wantStatus == 0) || w.status != wantStatus || strings.Contains(w.body.String(), "saved-value") {
+			t.Errorf("rollback ok = %v, status %d %s; want status %d", ok, w.status, w.body.String(), wantStatus)
+		}
+		svc, err := db.GetDesiredService(ctx, "upg-api")
+		if err != nil || svc.Image != wantImage || svc.Env["API_LOGIN"] != "saved-value" {
+			t.Errorf("service image = %v, %v; want %s with the saved variable", svc, err, wantImage)
+		}
+	}
+	replaced := from
+	replaced.CreatedAt = from.CreatedAt.Add(-time.Hour)
+	try(replaced, to.Revision, http.StatusConflict, "levelrail/api:2")
+	try(from, to.Revision-1, http.StatusConflict, "levelrail/api:2")
+	if err := db.SaveSecretValue(ctx, composeVariablesNamespace("upg"), composeVariablesKey(from.Revision), []byte("damaged")); err != nil {
+		t.Fatal(err)
+	}
+	try(from, to.Revision, http.StatusInternalServerError, "levelrail/api:2")
+	deploy("levelrail/api:3")
+	try(to, to.Revision+1, 0, "levelrail/api:2")
+}
+
+func TestComposeRedeployRefusedMemberRestartsNothing(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		set  func(ctx context.Context, db *store.DB) error
+		want int
+	}{
+		{"locked", func(ctx context.Context, db *store.DB) error {
+			return db.SetAppProtection(ctx, "stack-web", "demo week", "admin")
+		}, http.StatusLocked},
+		{"offline", func(ctx context.Context, db *store.DB) error {
+			return moveToOfflineNode(ctx, db, "stack-web")
+		}, http.StatusConflict},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			rt, db := newTestRouter(t)
+			cookie := loginTestSession(t, rt, db)
+			ctx := context.Background()
+			composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/stack/compose", stackV1, http.StatusOK)
+			if err := tc.set(ctx, db); err != nil {
+				t.Fatal(err)
+			}
+			nonces := func() map[string]string {
+				out := map[string]string{}
+				for _, n := range []string{"stack-api", "stack-db", "stack-web"} {
+					out[n] = guardedNonce(t, db, n)
+				}
+				return out
+			}
+			before := nonces()
+			composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/stack/compose/redeploy", `{}`, tc.want)
+			if after := nonces(); !maps.Equal(before, after) {
+				t.Errorf("a refused redeploy restarted members: %v to %v", before, after)
+			}
+			// A redeploy of another member is not held back by this one.
+			composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/stack/compose/redeploy", `{"service":"api"}`, http.StatusAccepted)
+		})
+	}
 }

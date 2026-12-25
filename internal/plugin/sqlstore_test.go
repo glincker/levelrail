@@ -30,9 +30,13 @@ func TestSQLStoreRoundTrip(t *testing.T) {
 	if err := s.InsertPlugin(ctx, rec); !errors.Is(err, ErrExists) {
 		t.Fatalf("duplicate insert = %v", err)
 	}
+	old := rec
 	rec.State, rec.ApprovedAbilities = StateEnabled, []string{"read"}
-	if err := s.UpdatePlugin(ctx, rec); err != nil {
-		t.Fatal(err)
+	if ok, err := s.SwapPlugin(ctx, old, rec); err != nil || !ok {
+		t.Fatalf("swap = %v, %v", ok, err)
+	}
+	if ok, err := s.SwapPlugin(ctx, old, rec); err != nil || ok {
+		t.Fatalf("swap of a changed record = %v, %v", ok, err)
 	}
 	if err := s.SetLastError(ctx, "example", "boom", "t2"); err != nil {
 		t.Fatal(err)
@@ -44,8 +48,8 @@ func TestSQLStoreRoundTrip(t *testing.T) {
 	if got.State != StateEnabled || !reflect.DeepEqual(got.ApprovedAbilities, []string{"read"}) || got.LastError != "boom" || !reflect.DeepEqual(got.OutboundHosts, []string{"a.example"}) {
 		t.Fatalf("round trip = %+v", got)
 	}
-	if err := s.UpdatePlugin(ctx, Record{Name: "nope"}); !errors.Is(err, ErrNotFound) {
-		t.Fatalf("update of a missing plugin = %v", err)
+	if ok, err := s.SwapPlugin(ctx, Record{Name: "nope"}, Record{Name: "nope"}); err != nil || ok {
+		t.Fatalf("swap of a missing plugin = %v, %v", ok, err)
 	}
 	if err := s.DeletePlugin(ctx, "example"); err != nil {
 		t.Fatal(err)

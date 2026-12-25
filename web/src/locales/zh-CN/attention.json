@@ -54,6 +54,15 @@
     "allRead": "没有未读项"
   },
   "items": {
+    "pluginDownTitle": "插件 {{name}} 未运行",
+    "pluginDownDetail": "它已启用，但上次检查失败，因此未在运行。",
+    "pluginKeyTitle": "插件 {{name}} 的签名密钥已不再受信任",
+    "pluginKeyDetail": "在重新信任发布者密钥之前，它不会运行。",
+    "pluginSourceTitle": "插件来源 {{name}} 出现故障",
+    "pluginSourceDetail": "上次检查时无法获取或验证其索引。",
+    "pluginSourceSavedDetail": "无法连接到该来源。正在使用 {{at}} 保存的副本。",
+    "pluginUpdatesTitle": "有可用的插件更新",
+    "pluginUpdatesDetail": "{{names}} 有更新的已签名版本。",
     "deviceLoginTitle": "来自 {{name}} 的 CLI 登录正在等待",
     "deviceLoginDetail": "{{time}} 后过期。打开 CLI 访问以核对验证码并批准。",
     "deviceExpiredTitle": "来自 {{name}} 的 CLI 登录已过期",
@@ -78,6 +87,10 @@
     "dataCopyFailedTitle": "向 {{name}} 复制数据失败",
     "dataCopyStalledTitle": "向 {{name}} 复制数据似乎已停滞",
     "dataCopyReason": "{{reason}}",
+    "retentionRemovedTitle_other": "保留规则删除了 {{name}} 的 {{count}} 个旧备份",
+    "retentionTiers": "保留：每日 {{daily}}、每周 {{weekly}}、每月 {{monthly}}。",
+    "retentionKeep": "保留最新的 {{keep}} 个。",
+    "retentionBefore": "已删除 {{date}} 之前的备份。",
     "backupOverdueTitle": "{{name}} 的备份已逾期",
     "backupOverdueDetail": "自 {{date}} 起没有成功的备份。",
     "dbSecurityTitle_other": "{{count}} 个数据库有可用的安全更新",
@@ -133,7 +146,23 @@
     "tokenGroupExpiredDetail": "{{names}}。使用它们的请求会被拒绝。请从令牌列表中删除。",
     "tokenGroupExpiredInUseDetail": "{{names}}。可能仍有客户端依赖它们。请替换并更新该调用方。",
     "buildQueuePausedTitle": "构建队列已暂停",
-    "buildQueueDrainingTitle": "构建队列正在排空"
+    "buildQueueDrainingTitle": "构建队列正在排空",
+    "taskFailingTitle": "{{name}} 的定时任务持续失败",
+    "taskFailingDetail_other": "任务 {{task}} 已连续失败 {{count}} 次。",
+    "sqlPausedTitle": "{{database}} 上的定时 SQL 已自动暂停",
+    "sqlPausedUnsure": "“{{name}}”上次运行的结果不明，更改可能已经生效。请先检查数据，再恢复。",
+    "sqlPausedAccess": "“{{name}}”已停止，因为其创建者不能再在此数据库上运行它。",
+    "sqlFailingTitle": "{{database}} 上的定时 SQL 持续失败",
+    "dbRotationTitle": "{{name}} 的密码轮换需要您处理",
+    "dbRotation": {
+      "copies": "计划的轮换正在等待,因为此密码的已保存副本仍在使用。请查看副本后再轮换。",
+      "unchecked": "计划的轮换正在等待,因为事前检查失败,下次运行时会重试。",
+      "protected": "计划的轮换正在等待,因为它要重启的某个应用受保护或有更改等待审批。",
+      "emergency": "计划的轮换正在等待,因为紧急锁定已开启。",
+      "failed": "上次轮换失败,旧密码仍在使用。",
+      "stuck": "轮换已开始,但尚不清楚数据库当前使用哪个密码。"
+    },
+    "sqlFailingDetail_other": "“{{name}}”已连续失败 {{count}} 次。"
   },
   "channel": {
     "notifyDeviceLogin": "CLI 登录等待时通知",

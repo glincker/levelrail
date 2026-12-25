@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -5,19 +6,29 @@ import {
   type AnalyticsCount,
   type AnalyticsRange,
 } from '../../queries/pagesAnalytics'
+import { SiteShareStep } from './SiteShareStep'
 
 const nf = new Intl.NumberFormat()
 
 function Column({
   title,
   rows,
-}: Readonly<{ title: string; rows: AnalyticsCount[] }>) {
+  nextStep,
+}: Readonly<{
+  title: string
+  rows: AnalyticsCount[]
+  /** Offered under the empty line. */
+  nextStep?: ReactNode
+}>) {
   const { t } = useTranslation('pagesSites')
   return (
     <div className="min-w-0 space-y-1">
       <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
       {rows.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{t('analytics.none')}</p>
+        <div className="space-y-1.5">
+          <p className="text-xs text-muted-foreground">{t('analytics.none')}</p>
+          {nextStep}
+        </div>
       ) : (
         <ul className="space-y-0.5">
           {rows.slice(0, 5).map((r) => (
@@ -56,7 +67,11 @@ export function SiteAnalyticsPanel({
       className="grid gap-4 border-t border-border pt-3 sm:grid-cols-3"
     >
       <Column title={t('analytics.pages')} rows={d.top_pages} />
-      <Column title={t('analytics.referrers')} rows={d.top_referrers} />
+      <Column
+        title={t('analytics.referrers')}
+        rows={d.top_referrers}
+        nextStep={<SiteShareStep name={name} />}
+      />
       <Column title={t('analytics.codes')} rows={codes} />
       <p className="text-xs text-muted-foreground sm:col-span-3">
         {t('analytics.privacy', { days: d.retention_days })}

@@ -302,7 +302,7 @@ func (s *SqliteContinuous) upload(ctx context.Context, v store.ServiceVolumeBack
 		status, msg, sum = store.BackupStatusFailed, err.Error(), ""
 	}
 	record := context.WithoutCancel(ctx)
-	if ferr := finishHistoryWithRetry(record, func() error {
+	if ferr := FinishWithRetry(record, func() error {
 		return s.Runner.Store.FinishBackupHistory(record, id, status, counted.n, sum, msg, s.Runner.now().UTC().Format(time.RFC3339))
 	}); ferr != nil {
 		return 0, errors.Join(err, fmt.Errorf("finish history: %w", ferr))

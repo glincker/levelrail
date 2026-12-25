@@ -43,6 +43,8 @@ describe('language sync across controls', () => {
     await userEvent.click(
       await screen.findByRole('menuitem', { name: /Español/ }),
     )
-    await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue('es'))
+    await waitFor(() =>
+      expect(screen.getByRole('combobox')).toHaveTextContent('Español'),
+    )
   })
 })

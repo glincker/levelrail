@@ -243,6 +243,9 @@ func (h upgradeHost) Preflight(ctx context.Context, target string) (upgradesched
 	return upgradesched.PreflightResult{Checks: res.Checks, Blocked: res.Blocked, Edge: res.ReleaseKind == upgrade.KindEdgeImage}, nil
 }
 
+// Busy says why the restart should wait, checked once more after the backup.
+func (h upgradeHost) Busy(ctx context.Context) string { return h.rt.upgradeHoldReason(ctx) }
+
 // controlPlaneBackupConfigured is the one check both the apply path and the status line use.
 func (rt *Router) controlPlaneBackupConfigured() bool { return rt.cpBackups != nil }
 

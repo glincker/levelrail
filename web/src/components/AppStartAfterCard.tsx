@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { BoxesGlassIcon } from '@thesvg/ui-react'
+import { buttonVariants } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   Card,
@@ -24,6 +26,7 @@ interface Choice {
 // What this app waits for before it starts, after a reboot or restart.
 export function AppStartAfterCard({ appName }: { appName: string }) {
   const { t } = useTranslation('appStartAfter')
+  const { t: to } = useTranslation('appOverview')
   const current = useAppStartAfter(appName)
   const save = useSetAppStartAfter(appName)
   const apps = useQuery(appListQueryOptions())
@@ -71,7 +74,21 @@ export function AppStartAfterCard({ appName }: { appName: string }) {
       </CardHeader>
       <CardContent className="space-y-2">
         {choices.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('empty')}</p>
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            <span>{t('empty')}</span>
+            <Link
+              to="/apps/new"
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              {to('deploys.createApp')}
+            </Link>
+            <Link
+              to="/databases"
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              {to('deploys.createDatabase')}
+            </Link>
+          </div>
         ) : null}
         {choices.map((c) => {
           const state = entries.find((e) => e.ref === c.ref)?.state

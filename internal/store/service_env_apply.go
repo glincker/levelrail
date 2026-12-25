@@ -44,6 +44,13 @@ type EnvPlan struct {
 	VaultClear      []string
 	OverwriteLocked bool
 	DryRun          bool
+	// Rename maps an old key to its new one. The value move itself is in the
+	// Set, SecretSet or VaultSet fields; this carries what is stored beside it.
+	Rename map[string]string
+	// RenameSource is the ciphertext each renamed secret's value was read from.
+	RenameSource map[string][]byte
+	// Sensitive holds the sensitivity override each renamed key ends up with.
+	Sensitive map[string]bool
 }
 
 // EnvPlanChange is one planned change, names only.
@@ -135,6 +142,9 @@ func (db *DB) applyEnvPlanTx(ctx context.Context, name string, plan EnvPlan) (En
 	if plan.ExpectedVersion != nil && *plan.ExpectedVersion != version {
 		return EnvApplyResult{Version: version}, &EnvVersionConflict{Current: version}
 	}
+	if err := txCheckRenames(ctx, conn, name, plan); err != nil {
+		return EnvApplyResult{}, wrap("rename", err)
+	}
 	var env map[string]string
 	if err := decodeJSONCol(envRaw, &env); err != nil {
 		return EnvApplyResult{}, wrap("decode env", err)
@@ -205,6 +215,11 @@ func (db *DB) applyEnvPlanTx(ctx context.Context, name string, plan EnvPlan) (En
 		}
 		add(k, "secret_set")
 	}
+	for from, to := range plan.Rename {
+		if old, isSecret := declared[from]; isSecret {
+			declared[to] = SecretEnvRef{Name: to, Required: old.Required}
+		}
+	}
 	for _, k := range deleteKeys {
 		delete(declared, k)
 		add(k, "secret_delete")
@@ -242,6 +257,9 @@ func (db *DB) applyEnvPlanTx(ctx context.Context, name string, plan EnvPlan) (En
 			return EnvApplyResult{}, wrap("save secret "+k, err)
 		}
 	}
+	if err := txCarryRenames(ctx, conn, name, plan); err != nil {
+		return EnvApplyResult{}, wrap("rename", err)
+	}
 	for _, k := range deleteKeys {
 		if _, err := conn.ExecContext(ctx, `DELETE FROM service_secret_values WHERE service_name = ? AND env_key = ?`, name, k); err != nil {
 			return EnvApplyResult{}, wrap("delete secret "+k, err)
@@ -273,6 +291,9 @@ func (db *DB) applyEnvPlanTx(ctx context.Context, name string, plan EnvPlan) (En
 			updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`,
 		string(envJSON), string(secretJSON), string(vaultJSON), name); err != nil {
 		return EnvApplyResult{}, wrap("write", err)
+	}
+	if err := dropVariableNotes(ctx, conn, name, slices.Concat(plan.Unset, plan.SecretDelete, plan.VaultClear)...); err != nil {
+		return EnvApplyResult{}, err
 	}
 	if _, err := conn.ExecContext(ctx, `COMMIT`); err != nil {
 		return EnvApplyResult{}, wrap("commit", err)

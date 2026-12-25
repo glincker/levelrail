@@ -16,6 +16,11 @@ export const EMPTY_PROMOTE_OPTIONS: PromoteOptions = {
   overrideReason: '',
 }
 
+// A scheduled promotion takes no override: soak and freeze are judged when it runs, blockers stop it now.
+export function promoteScheduleReady(preview: PromotePreviewResource): boolean {
+  return (preview.blockers?.length ?? 0) === 0
+}
+
 // Whether the current option choices satisfy the preview's blockers and freeze.
 export function promoteOptionsReady(
   preview: PromotePreviewResource,

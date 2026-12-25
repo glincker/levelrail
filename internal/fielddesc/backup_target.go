@@ -11,6 +11,7 @@ func init() {
 	sftp := []Condition{{Field: "provider", Equals: []string{"sftp"}}}
 	sftpKey := []Condition{{Field: "provider", Equals: []string{"sftp"}}, {Field: "auth", Equals: []string{"key"}}}
 	sftpPass := []Condition{{Field: "provider", Equals: []string{"sftp"}}, {Field: "auth", Equals: []string{"password"}}}
+	azure := []Condition{{Field: "provider", Equals: []string{"azure"}}}
 	local := []Condition{{Field: "provider", Equals: []string{"local"}}}
 	share := []Condition{{Field: "provider", Equals: []string{"share"}}}
 	lb := func(id string) (string, string) {
@@ -21,8 +22,8 @@ func init() {
 		return Field{ID: id, Key: key, Type: t, LabelKey: l, HelpKey: h, Required: req, Secret: t == TypeSecret || secretText[id], ShowWhen: show, Flag: flag, Placeholder: placeholders[id], Doc: doc}
 	}
 	name := f("name", "name", TypeString, true, nil, "name", "display name for the backup target")
-	provider := f("provider", "provider", TypeSelect, true, nil, "provider", "provider: aws, r2, custom, local, webdav, sftp or share")
-	provider.Options = []string{"aws", "r2", "custom", "local", "webdav", "sftp", "share"}
+	provider := f("provider", "provider", TypeSelect, true, nil, "provider", "provider: aws, r2, custom, azure, local, webdav, sftp or share")
+	provider.Options = []string{"aws", "r2", "custom", "azure", "local", "webdav", "sftp", "share"}
 	provider.Default = "aws"
 	auth := f("sftp.auth", "auth", TypeSelect, true, sftp, "", "sftp authentication method, password or key (form only, the CLI infers it)")
 	auth.Options = []string{"password", "key"}
@@ -38,6 +39,10 @@ func init() {
 		f("s3.access_key_id", "access_key_id", TypeString, true, s3, "access-key-id", "access key id"),
 		f("s3.secret_access_key", "secret_access_key", TypeSecret, true, s3, "secret-access-key", "secret access key, write only"),
 		f("custom.region", "region", TypeString, true, custom, "", "bucket region required by custom providers"),
+		f("azure.container", "bucket", TypeString, true, azure, "", "Blob container name, it must already exist"),
+		f("azure.account", "access_key_id", TypeString, true, azure, "", "storage account name"),
+		f("azure.key", "secret_access_key", TypeSecret, true, azure, "", "storage account key, write only"),
+		f("azure.endpoint", "endpoint", TypeString, false, azure, "", "Blob service URL, default https://ACCOUNT.blob.core.windows.net"),
 		f("local.path", "bucket", TypeString, true, local, "path", "directory under the control plane local backup root"),
 		f("share.share_id", "share_id", TypeString, true, share, "share", "name or id of a registered NFS or SMB network share"),
 		f("share.folder", "bucket", TypeString, false, share, "", "folder inside the share, default its root"),

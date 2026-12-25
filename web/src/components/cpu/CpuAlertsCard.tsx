@@ -8,6 +8,7 @@ import {
   useSetDefaultAlertEnabled,
 } from '../../queries/alertDefaults'
 import { useRuntimeSettings } from '../../queries/runtimeSettings'
+import { useRootAnswer } from '../../hooks/useIsRoot'
 import {
   CPU_ALERT_SETTINGS,
   CPU_ALERT_SETTING_KEYS,
@@ -28,6 +29,7 @@ function BuiltInCpuAlerts() {
   const defaults = useDefaultAlerts()
   const settings = useRuntimeSettings(CPU_ALERT_SETTING_KEYS)
   const set = useSetDefaultAlertEnabled()
+  const { root } = useRootAnswer()
 
   if (defaults.isPending) return <Skeleton className="h-24 w-full" />
   if (defaults.isError) {
@@ -44,51 +46,61 @@ function BuiltInCpuAlerts() {
     )
   }
   return (
-    <ul className="divide-y divide-border">
-      {list.map((a) => {
-        const keys = isCpuAlertId(a.id) ? CPU_ALERT_SETTINGS[a.id] : undefined
-        const percent = keys
-          ? settingNumber(settings.data?.settings, keys.percent)
-          : undefined
-        const minutes = keys
-          ? settingNumber(settings.data?.settings, keys.minutes)
-          : undefined
-        return (
-          <li
-            key={a.id}
-            className="flex items-center justify-between gap-3 py-2"
-          >
-            <div className="min-w-0">
-              <p className="text-sm">
-                {a.name}{' '}
-                {a.firing ? (
-                  <Badge variant="destructive">{t('cpu.firing')}</Badge>
-                ) : null}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {percent !== undefined && minutes !== undefined
-                  ? t('cpu.threshold', { percent, minutes })
-                  : t('cpu.thresholdUnknown')}
-              </p>
-            </div>
-            <Switch
-              aria-label={t('cpu.toggle', { name: a.name })}
-              checked={a.enabled}
-              disabled={set.isPending}
-              onCheckedChange={(enabled) =>
-                set.mutate(
-                  { id: a.id, enabled },
-                  {
-                    onError: () =>
-                      toast.add({ title: t('cpu.toggleError'), type: 'error' }),
-                  },
-                )
-              }
-            />
-          </li>
-        )
-      })}
-    </ul>
+    <>
+      {root === false ? (
+        <p className="text-xs text-muted-foreground">
+          {t('cpu.alertsRootOnly')}
+        </p>
+      ) : null}
+      <ul className="divide-y divide-border">
+        {list.map((a) => {
+          const keys = isCpuAlertId(a.id) ? CPU_ALERT_SETTINGS[a.id] : undefined
+          const percent = keys
+            ? settingNumber(settings.data?.settings, keys.percent)
+            : undefined
+          const minutes = keys
+            ? settingNumber(settings.data?.settings, keys.minutes)
+            : undefined
+          return (
+            <li
+              key={a.id}
+              className="flex items-center justify-between gap-3 py-2"
+            >
+              <div className="min-w-0">
+                <p className="text-sm">
+                  {a.name}{' '}
+                  {a.firing ? (
+                    <Badge variant="destructive">{t('cpu.firing')}</Badge>
+                  ) : null}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {percent !== undefined && minutes !== undefined
+                    ? t('cpu.threshold', { percent, minutes })
+                    : t('cpu.thresholdUnknown')}
+                </p>
+              </div>
+              <Switch
+                aria-label={t('cpu.toggle', { name: a.name })}
+                checked={a.enabled}
+                disabled={root !== true || set.isPending}
+                onCheckedChange={(enabled) =>
+                  set.mutate(
+                    { id: a.id, enabled },
+                    {
+                      onError: () =>
+                        toast.add({
+                          title: t('cpu.toggleError'),
+                          type: 'error',
+                        }),
+                    },
+                  )
+                }
+              />
+            </li>
+          )
+        })}
+      </ul>
+    </>
   )
 }
 

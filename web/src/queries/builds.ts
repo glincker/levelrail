@@ -17,6 +17,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { deployKeys } from './deploys'
 import { deployAttemptKeys } from './deployAttempts'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import type { NodeWait } from '../types/deployAttempt'
 
 export interface TriggerBuildInput {
   /** Not required by the backend when buildType is "image": nothing gets cloned. */
@@ -59,6 +60,8 @@ export interface TriggerBuildInput {
 // blocks the build).
 export interface TriggerBuildResult {
   id?: string
+  /** Set when the build waits for the app's offline server. */
+  waiting_for_node?: NodeWait
 }
 
 export async function triggerBuild(

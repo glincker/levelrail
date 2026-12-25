@@ -13,7 +13,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Levelrail documentation](/index): Levelrail is an open source, self-hosted deployment platform in one Go binary: git deploys, templates, databases, TLS, backups, observability and MCP.
 - [What is Levelrail](/what-is-levelrail): Levelrail is a self-hosted control plane that runs apps, databases, domains, TLS, backups and logs on your own servers or cloud accounts, with CLI, API and MCP.
 - [All features](/features): Every Levelrail feature by area, with where to use it, a docs link and a stable, beta or experimental label.
-- [What's new in Levelrail](/whats-new): The most useful features from Levelrail 1.6.0 to 1.6.2, each with a short guide: pipelines, recovery, alerts, deploy safety and AI agent sign-in.
+- [What's new in Levelrail](/whats-new): The most useful features from Levelrail 1.6.0 to 2.0.0, each with a short guide: guided setup, app moves, safer rollbacks, certificates, backups and pipelines.
 - [Sleep when idle](/sleep-when-idle): Idle apps stop using CPU and, by default, memory, then wake on the next request. Turn it on per app from the dashboard, CLI or an AI agent.
 - [Cloudflare Tunnel](/cloudflare-tunnel): Publish apps and the dashboard through your Cloudflare account with no open inbound port. Paste a tunnel token and Levelrail runs the connector.
 - [Tailscale](/tailscale): Reach the dashboard and your apps privately over your Tailscale network, with HTTPS and no open inbound port.
@@ -30,7 +30,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Install on a cloud VM](/install-on-cloud): Copy-paste user data and startup scripts that install the control plane on a fresh AWS, Google Cloud, Azure, DigitalOcean or Hetzner VM, with the ports to open.
 - [Cloud firewall rules](/cloud-firewall-rules): Copy-paste cloud firewall rules for DigitalOcean, Hetzner, AWS, Google Cloud, Oracle Cloud and Azure: ports 80 and 443, and optionally 8080 from your own IP.
 - [Install on Oracle Cloud Always Free (Arm)](/install-on-oracle-cloud): Create an Always Free Arm VM on Oracle Cloud, open both firewall layers, install Levelrail, and what to know about capacity and idle reclamation.
-- [Run it on your laptop](/local-development): Start a private Levelrail instance on macOS or Linux with one command, deploy apps to name.localhost addresses, and reset it whenever you like.
+- [Run it on your laptop](/local-development): Start a private Levelrail instance on macOS, Windows or Linux with one command, deploy apps to name.localhost addresses, and reset it whenever you like.
 - [Desktop runtime (managed VM)](/desktop-runtime): Run Levelrail in a private Linux VM on your Mac. Experimental, Apple silicon first. Apps run isolated from your files, with no host Docker install.
 - [Desktop app](/desktop-app): A macOS app for Apple silicon that runs Levelrail on your Mac, watches your other Levelrail servers from the menu bar and opens their dashboards.
 - [Getting started](/getting-started): Install Levelrail on a Linux server with one command, open the dashboard, deploy a template and a Git app, then add a domain with HTTPS in about ten minutes.
@@ -174,8 +174,10 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Static pages](/pages): Deploy static HTML sites directly from git with no container, served by the embedded ingress with full TLS and domain routing.
 - [Static site routing rules](/static-routing): Redirects, rewrites, response headers, single page app fallback, a custom 404 page and clean URLs for a static site, published with each deploy.
 - [Deploy safety](/deploy-safety): What stands between a deploy trigger and serving: readiness gate, drain, pinned rollback targets, post-deploy watch with auto rollback, and freeze windows.
+- [Protected apps](/protected-apps): What protecting an app stops, what stays allowed, and how to unprotect it.
 - [Publish lock](/publish-lock): Lock publishing on an app so what is live stays exactly as it is. New builds still run and finish, but wait as held builds until you publish them.
 - [Deploy failures](/deploy-failures): The structured failure object every failed or blocked deploy carries, and what each failure code means.
+- [Language versions](/language-versions): Find apps on a language or base image past end of life and open the pull request that moves them.
 - [Status reasons](/status-reasons): Every reason a deploy can fail its gate or be rolled back, what it means and the next step.
 - [Deploying through git host outages](/git-host-outages): What still deploys when GitHub, GitLab or your own git server is down, how the source cache works, and how to deploy from it.
 - [Deploy trace](/deploy-trace): The step-by-step pipeline every deploy records, with or without a build, and how to read it in the dashboard, the CLI and the log stream.
@@ -185,16 +187,17 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Build center](/build-center): One place to see and control builds: the queue, running builds, history with duration and cache hit ratio, and the BuildKit cache of each node.
 - [Deployment hub](/deployment-hub): A fleet wide view of what is running, what is waiting and why, what changed recently, and how loaded each builder and pipeline runner is.
 - [Hub inventory](/hubs/inventory): One read-only view of what you run where across every connected hub: servers, firewalls or security groups, networks, volumes, DNS zones and load balancers.
+- [Several Cloudflare accounts](/hubs/cloudflare-accounts): Connect more than one Cloudflare account. DNS records, tunnels and certificates use the account that holds the domain's zone.
 - [Hetzner Cloud hub](/hubs/hetzner): Connect a Hetzner Cloud project to see its servers, firewalls, volumes, floating IPs and primary IPs next to your other hubs.
-- [Scheduled deploys](/scheduled-deploys): Redeploy the latest commit on a branch on a cron schedule, or schedule a one-shot image or git ref deploy, with freeze windows and catch-up.
-- [Pull request comment commands](/pr-comment-commands): Redeploy, roll back or check an app from a GitHub pull request comment. Limited to users with write access, off by default, with the same policy checks.
+- [Scheduled deploys](/scheduled-deploys): Redeploy the latest commit on a branch on a cron schedule, or schedule a one-shot image deploy, git ref deploy or promotion, with freeze windows and catch-up.
+- [Pull request comment commands](/pr-comment-commands): Redeploy, roll back or check an app from a GitHub, GitLab, Gitea or Bitbucket pull request comment. Limited to users with write access, off by default, with the same policy checks.
 - [Scheduled jobs](/scheduled-jobs): Run commands on a cron schedule against your app, in a fresh container with the app's env, secrets and volumes, with run history, logs, retries and alerts.
 - [Scheduled and background functions](/scheduled-functions): Call a path on your app on a cron schedule, wake it if it sleeps, and let long calls finish in the background with retries, overlap control and run history.
 - [Jobs](/jobs): Run a command once, to completion, with N completions, a parallelism cap, retries with exponential backoff and a final Succeeded or Failed status.
 - [Image auto-update](/image-auto-update): Redeploy an image-based app automatically when its tag points at a new digest, with the same freeze and protection gates as a manual deploy.
 - [Build hooks](/build-hooks): Secret URLs that build and deploy an app when POSTed to, for headless CMS publishes and cron triggers.
 - [Functions](/functions): Deploy a ten line Node, Python or Go handler as a function that sleeps when idle and answers the first request after a cold start, on your own server.
-- [Canary deploys](/canary-deploys): Send a share of an app's traffic to a new image in stages, promote it, or let the control plane roll it back when errors or latency rise.
+- [Canary deploys](/canary-deploys): Send a share of an app's traffic to a new image or git commit in stages, promote it, or let the control plane roll it back when errors or latency rise.
 - [Split testing](/split-testing): Send a share of an app's visitors to a branch deploy or a retained release, sticky per visitor, then promote the winner.
 - [Deployments page](/deployments-page): The cross-app Deployments page lists every deploy live, with filters kept in the URL, a details drawer, redeploy and rollback actions, and keyboard shortcuts.
 - [Images](/images): See every container image on a node with its size, layers and deploy lineage, promote images by digest without a rebuild, and check signatures.
@@ -206,10 +209,12 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Next.js shared cache for multiple replicas](/nextjs-shared-cache): Share the ISR page and data cache between Next.js replicas so revalidation reaches all of them.
 - [Next.js skew protection, deploy side](/nextjs-skew-protection): What the deploy side does so a browser tab on an old Next.js build keeps working after a cutover.
 - [Deploy URLs](/deploy-urls): Every recent successful deploy keeps its own address, so you can open and compare a past deployment without rolling back.
+- [Try a version before it goes live](/try-before-live): Run a new version beside the live app on a private address, open it, then make it live or discard it.
 - [Deploy links and badge](/deploy-link): Put a Deploy with button in your README. A visitor enters their own server once and lands on a create-app form with your image, port and env names prefilled.
 - [Deploy timeline](/deploy-timeline): The fleet deploy timeline shows every deploy across your apps as bars on one time axis, with live updates, filters, a hover card and a matching CLI command.
 - [Deploy receipts](/deploy-receipts): A downloadable record of one deploy, with the commit, image digest, who asked, who approved and which gates ran.
 - [Pull request preview defaults and safety](/previews): What a pull request preview gets by default: domain and DNS record, data and secret defaults, password protection, TTL, cap and idle sleep.
+- [Chat commands](/chat-commands): Ask for an app's status and latest deploys from Slack or Discord.
 - [Chat-interactive deploy approvals](/chat-deploy-approvals): Approve or deny a protected-environment deploy directly from the Slack or Discord notification, without opening the dashboard.
 - [Supply chain visibility](/supply-chain): A software bill of materials per Dockerfile build, an optional vulnerability scan in a short-lived container and a gate that can block a release. Costs, limits.
 - [Secret scanning](/secret-scanning): Find credentials committed to a repo or stored as plain env variables before a deploy builds, with a per-app off, warn or block policy and an allow-list.
@@ -234,14 +239,18 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Standalone domains](/standalone-domains): Proxy a domain to a port on this server, a network address, an external URL, another app's port or a container, with no app needed, and find the DNS target.
 - [Domain setup stepper](/domains): The four-step guide on the app Domains tab that adds a domain, shows the DNS records, watches DNS resolve and reports the certificate.
 - [Dynamic DNS](/dynamic-dns): Keep a DNS name pointed at a server whose public IPv4 changes. Configure it from the dashboard or the CLI, no restart needed.
+- [App names on your network without a DNS server](/lan-names): Open an app as photos.local from any phone or computer on your home or office network. No DNS server, no public domain and nothing to install.
+- [App names in Pi-hole, AdGuard Home or Technitium](/lan-dns): Write app names into the DNS server on your own network, so every device at home opens an app by name. No public domain and no DNS entry by hand.
 - [DNS zones and records](/dns): Manage DNS zones and records at Cloudflare, Route53 or Google Cloud DNS, move name servers, verify delegation and propagation, and serve wildcard subdomains.
 - [DNS zones and nameserver delegation](/dns-zones): Check that your registrar points a domain at the nameservers of its DNS zone, and what each delegation state means.
+- [dns-leftovers](/dns-leftovers)
 - [DNS query visibility (beta)](/dns-visibility): See which app asks the mesh DNS server for which name, with per-app counters, a bounded in-memory log and three privacy levels. Off by default.
 - [Egress dry run (beta)](/egress-dry-run): See which names an app asked the mesh DNS server for that its egress allowlist would deny, before you rely on the allowlist. Read only, nothing is enforced.
 - [Mesh DNS on the bridge gateways (beta)](/mesh-dns): Let app containers on this node resolve through the mesh DNS server, with the firewall rule and checks it needs. Off by default.
 - [Mail DNS](/mail-dns): Build, review, apply and check the DNS records a domain needs for email, for your own mail server or an external provider. Add-only by default.
-- [Mail server template](/mail-template): Install the mox mail server as a one-click template, with private admin ports, your own certificate, optional relay mode and backup notes.
+- [Mail server template](/mail-template): Install the mox mail server as a one-click template, with private admin ports, a free certificate that renews itself or your own, optional relay mode and backup notes.
 - [Mailboxes, aliases and the mail queue](/mail-mailboxes): Create team owned mailboxes on the mox mail server, suspend and reset them, forward addresses with aliases, and hold or release outgoing mail.
+- [Mail that does not arrive](/mail-delivery): See why queued mail is stuck, fix DNS records, reverse name or port 25, then send it again or give up in one step.
 - [Mail backup and restore](/mail-backup): Back up, verify and restore the mox mail server from the Mail page, the CLI or the API. Everything here needs the experimental mail module.
 - [Mail storage](/mail-storage): Each mail service brings its own S3 compatible bucket for backups, mailbox archives and exports. Mailbox addresses appear only as hashes in keys.
 - [Diagnose a domain](/domain-diagnosis): Find out why a domain is not working, see the exact DNS record to create, and fix it from the dashboard, the CLI or the API.
@@ -326,6 +335,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Control plane backup and restore](/control-plane-backup): Back up the Levelrail control plane SQLite database with a verified snapshot taken while the server runs, and restore it offline.
 - [Whole-server recovery](/whole-server-recovery): After restoring the control plane, pull every app volume and database back from its latest backup, with a dry-run plan and a per-resource report.
 - [Archives](/archives): Move cold audit events, deploy attempts and pipeline runs into compressed bundles instead of deleting them.
+- [Recover after an outage](/recovery): See every backup, job, function call, webhook delivery and pipeline run that failed in a time window, and rerun them with one command.
 - [Disaster recovery](/disaster-recovery): Encrypted off-box backups of the control plane database, master key escrow, offline restore and scheduled restore drills, with the threat model.
 - [Control plane recovery](/control-plane-recovery): What happens when the single control plane machine is lost, what survives, and how to recover onto a new host.
 - [Upgrade safely](/upgrade-safely): Upgrade a running Levelrail server with pre-flight checks, a data snapshot, a migration dry run and an automatic rollback if the new release is unhealthy.
@@ -346,7 +356,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Pipelines quickstart](/pipelines-quickstart): Pick a starter template, lint it on your laptop, keep it at project level, apply it to an app and watch the run.
 - [Pipelines: import from other CI](/pipelines-import): Convert GitHub Actions, Gitea, Forgejo, Woodpecker, Drone, GitLab CI and declarative Jenkins files into pipeline files, with a report that accounts for every construct.
 - [Git integrations](/git-integrations): Connect GitHub, GitLab, Bitbucket or Gitea for automatic git-triggered deploys, per-pull-request preview environments, and webhook history with replay.
-- [Azure DevOps](/azure-devops): Deploy from Azure Repos with a personal access token and a push service hook.
+- [Azure DevOps](/azure-devops): Deploy from Azure Repos with a personal access token, with a preview and a link comment for each pull request.
 - [Git reliability](/git-reliability): What the control plane caches and polls, what connection and webhook statuses mean, the variables behind them, and how to recover a push that did not deploy.
 - [Wait for CI before deploying](/ci-gate): Hold an automatic git deploy until the commit's CI checks conclude. Works with GitHub and GitLab, and the push is answered at once while the wait runs in the background.
 - [Deploy with git push](/git-push-deploy): Push a branch to a git remote on your own server and it builds and deploys that exact commit. On by default, with a per-app token.
@@ -359,6 +369,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Host firewall](/host-firewall): Manage allow and deny rules for the control plane host's ufw firewall from the dashboard, CLI or API, with a lockout guard against blocking essential ports.
 - [Exposure audit](/exposure-audit): Find which published container ports are reachable from the internet, why ufw does not cover them, and how to restrict one with a reversible allow-list.
 - [Container changes](/container-changes): See which files changed inside a running app container since it started from its image, with executables, system files and credential files flagged.
+- [Keep files an app writes inside its container](/keep-app-data): Find apps that store files outside a volume, where the next deploy deletes them, and move those files onto a new volume with one button or one command.
 - [Image signing](/image-signing): Check cosign key pair signatures before a deploy, per project, with off, warn and enforce modes and a dry verify command.
 - [Workload identity for running apps](/workload-identity): Give a running app signed OIDC tokens as files, so it reaches AWS, GCP, Azure or Vault with no stored secret.
 - [Credential broker](/credential-broker): Let an app call an API without ever holding the key. A small proxy next to the app adds the header from a stored secret, only for the host you allow.
@@ -387,7 +398,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [SAML single sign-on](/sso-saml): Sign in through Okta, Microsoft Entra ID, Keycloak or any SAML 2.0 identity provider, map directory groups to roles, require SSO and keep a break-glass path.
 - [OAuth and OIDC single sign-on](/sso-oidc): Map identity provider groups to roles, create accounts on first sign-in only when allowed, restrict email domains and route users by email domain.
 - [SCIM provisioning](/scim): Provision and deprovision accounts and groups from Okta, Microsoft Entra ID or any SCIM 2.0 client, with hashed bearer tokens, instant revocation and audit.
-- [Session policy](/session-policy): Per-team idle timeout, maximum session age, IP allowlist and required two-factor sign-in, enforced on every request, plus a host-side lockout recovery.
+- [Session policy](/session-policy): How long a session stays signed in for everyone and per team: idle timeout, maximum session age, IP allowlist and required two-factor sign-in, enforced on every request, plus a host-side lockout recovery.
 - [Projects, organizations, and environments](/projects-and-organizations): Organize apps and databases into optional projects, organizations, and environments with shared configuration and deployment gates.
 
 ### Scale and operations
@@ -406,7 +417,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Spend caps](/spend-caps): Set a monthly egress and cost limit per app, get alerts at 50, 80 and 100 percent, and choose whether the app is throttled or paused when the limit is reached.
 - [Spend budget lock](/spend-budget-lock): Set a monthly limit on the cloud servers Levelrail creates, refuse creates that would pass it, and release the budget held by a failed create.
 - [Cleanup center](/cleanup-center): Keep control plane data bounded with per-data-type retention, a scheduled cleanup with preview mode, floors for security data, and an exportable run history.
-- [Integrations](/integrations): Attach curated third-party tools (PostHog, Sentry, Datadog, and more) to an app, injecting their env vars automatically at deploy time.
+- [Integrations](/integrations): Connect Sentry, GlitchTip, PostHog or Grafana so every deploy is recorded there, or attach other third-party tools to inject their env vars at deploy time.
 - [Cloud integrations](/cloud-integrations): What works today with AWS, Google Cloud, Azure, Cloudflare, DigitalOcean and Hetzner for nodes, DNS, backups, registries and events, and what is not built.
 - [Rolling back the control plane](/rollback): How to roll the control plane back to a previous release: what the dashboard shows and what you run on the server.
 - [Pre-deploy database snapshots](/predeploy-snapshot): Snapshot an app's linked databases before each deploy and roll back the code together with the data.
@@ -418,6 +429,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Observability: metrics, logs, and alerts](/observability): Node-local metrics, logs, and alerts with federated queries, no central ingestion.
 - [Log archive](/log-archive): Ship container logs to a storage destination as gzip compressed NDJSON on a schedule, per app or for every app, so logs outlive the node-local store.
 - [Alert rules and notification channels](/alert-rules-and-channels): Create alert rules, silence noise, review alert history, set SLO burn-rate alerts and send notifications to email, Slack, Discord, webhooks or push.
+- [On-call schedules](/on-call): Rotate who is paged, escalate unacknowledged alerts, and check that a page will reach someone.
 - [Metrics, capacity forecast and retention](/metrics-reference): Which metrics are collected, request metrics, route and referrer breakdowns, fleet capacity forecast, health score, rollups, retention and delivery metrics.
 - [Export logs, metrics and traces](/telemetry-export): Send telemetry to Grafana, Datadog, Axiom, Honeycomb, Better Stack or any OTLP endpoint, set up log drains, view traces and database slow queries.
 - [Observability API and CLI reference](/observability-api): Endpoints and levelrail-cli commands for metrics, logs, alert rules, notification channels and the current scope of node-local observability.
@@ -429,7 +441,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Monitors](/monitors): Experimental http, tcp, heartbeat, tls, dns and ping uptime monitors with hourly rollups. Off until the monitors.enabled setting is on.
 - [Incidents and postmortems](/incidents): Internal incidents opened from monitors and alerts, with notes, a draft public update, publishing to the status page and a structured postmortem.
 - [External monitoring](/external-monitoring): Watch Levelrail from outside the server with the built-in public status page and the off-host heartbeat ping, and know which one answers which question.
-- [Scheduled maintenance](/scheduled-maintenance): Announce planned downtime ahead of time with a dashboard banner, a status page entry and a channel notice, and optionally hold automatic deploys for the window.
+- [Scheduled maintenance](/scheduled-maintenance): Announce planned downtime ahead of time with a dashboard banner, a status page entry and a channel notice, and optionally hold automatic deploys and quiet alerts for the window.
 - [Deploy policies](/deploy-policies): Guardrails checked before every deploy at organization, project and environment scope, with warn or enforce modes and an audited override.
 - [What's new panel](/whats-new-panel): The dashboard's "What's new" panel shows recent release notes after an upgrade, sourced from the control plane's own CHANGELOG.md.
 - [Connect and deploy to an existing Kubernetes cluster](/kubernetes-clusters): Connect a Kubernetes cluster you already run, deploy a public image to it, and read status and logs from Levelrail. Experimental and off by default.
@@ -553,17 +565,16 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Terminal UI](/cli-tui): Run Levelrail from the terminal with a live, keyboard-driven UI for apps, databases, deploys, nodes, domains, alerts and backups.
 - [Environment variables](/environment-variables): Reference for operator-facing APP_ environment variables not covered on feature pages, with defaults, units, and which component reads each one.
 - [Runtime settings](/runtime-settings): Find a runtime setting by area and key prefix, and change it from the dashboard or CLI.
-- [Security runtime settings](/runtime-settings-security): The 266 runtime settings in the Security area, with defaults, ranges and environment seed variables.
-- [Networking runtime settings](/runtime-settings-networking): The 223 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
-- [Deploys runtime settings](/runtime-settings-deploys): The 583 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
-- [Observability runtime settings](/runtime-settings-observability): The 469 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
-- [Data retention runtime settings](/runtime-settings-data-retention): The 126 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
-- [Experimental runtime settings](/runtime-settings-experimental): The 96 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
+- [Security runtime settings](/runtime-settings-security): The 309 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+- [Networking runtime settings](/runtime-settings-networking): The 265 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+- [Deploys runtime settings](/runtime-settings-deploys): The 653 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+- [Observability runtime settings](/runtime-settings-observability): The 553 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+- [Data retention runtime settings](/runtime-settings-data-retention): The 154 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+- [Experimental runtime settings](/runtime-settings-experimental): The 97 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
 - [API getting started: your first call](/api-getting-started): Point a client at your own control plane, check it is reachable, confirm who the token belongs to, and make the first authenticated call with curl or the CLI.
 - [API authentication: tokens and abilities](/api-authentication): Create a scoped API token, send it as a bearer credential from curl or the CLI, choose its abilities, and set its expiry and revocation.
 - [API recipes: apps, deploys, domains, DNS and health](/api-recipes): Five working recipes for the Levelrail API (list apps, create and deploy an app, read domains, list DNS records, check health) with curl and CLI examples.
 - [REST API Reference](/api-reference): Complete HTTP API reference for the control plane, organized by resource group.
-- [cli-api-parity](/cli-api-parity)
 - [DNS provider fields](/dns-provider-fields): Every credential field of the Cloudflare, Route53 and Google Cloud DNS providers with its type, requirement, visibility rule and CLI flag, plus setup help for every supported DNS provider.
 - [Event webhook fields](/event-webhook-fields): Every field of an outbound event webhook with its type, requirement and CLI flag.
 - [Notification channel fields](/notification-channel-fields): Every field of a notification channel with its type, requirement, visibility rule and CLI flag.
@@ -574,7 +585,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [SDKs](/sdks): Go and Python clients for the Levelrail control plane API, with scoped tokens, cursor pagination, the change stream and deploy helpers.
 - [Mobile API](/mobile-api): Pair a phone with the control plane: one-time pairing codes, scoped device tokens, revocation, and the single round trip overview endpoint.
 - [Plugins](/plugins): Run signed, operator-approved plugins in locked-down containers. The first release supports notification channels.
-- [Publishing plugins](/plugin-publishing): Sign a plugin, make a marketplace index entry and sign an index, all offline.
+- [Publishing plugins](/plugin-publishing): Make a plugin, sign it and publish your own signed index with the CLI, all offline.
 - [First-party plugins](/plugins-first-party): Notification channel plugins for services the built-in channels do not cover, built on the same public contract as any third-party plugin.
 - [MCP tool surface](/mcp-tool-surface): Estimated model context cost of the Levelrail MCP tool list, by toolset, so you can choose which toolsets to enable.
 - [Agent tooling audit](/agent-tooling-audit): Size, overlap and annotation audit of the levelrail-mcp tool surface, with the token budget test that keeps it from regressing.

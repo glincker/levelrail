@@ -244,7 +244,8 @@
     "confirmTitle": "Restaurar {{version}}?",
     "confirmWithData": "O programa e o banco de dados voltam ao estado em que estavam em {{time}}. Tudo o que foi salvo desde então é descartado. O banco de dados substituído é mantido no host.",
     "confirmBinaryOnly": "O programa volta à versão anterior. O banco de dados já é compatível, então nenhuma alteração salva é perdida.",
-    "started": "Restaurando {{version}} no host. O resultado aparece nas tentativas de atualização acima."
+    "started": "Restaurando {{version}} no host. O resultado aparece nas tentativas de atualização acima.",
+    "summary": "Criado automaticamente antes de cada atualização"
   },
   "selfUpgrade": {
     "dbRestored": "O banco de dados foi restaurado a partir do snapshot. {{minutes}} minutos de alterações feitas desde o snapshot foram revertidos.",

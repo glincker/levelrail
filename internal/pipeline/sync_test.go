@@ -320,6 +320,12 @@ func TestGitFetcherReadsPipelineDir(t *testing.T) {
 	if got.SHA != hash.String() || got.Dir != ".pipelines" || len(got.Files) != 1 || string(got.Files["ci.yaml"]) != syncYAMLA {
 		t.Fatalf("got = %+v", got)
 	}
+	if b, err := got.Read("nested/x.yaml"); err != nil || string(b) != "ignored" {
+		t.Errorf("read nested file = %q, %v", b, err)
+	}
+	if _, err := got.Read("nested/none.yaml"); err == nil {
+		t.Error("read a missing file")
+	}
 
 	none, err := GitFetcher{}.FetchFiles(context.Background(), dir, "", "", "", []string{".missing"})
 	if err != nil || len(none.Files) != 0 || none.SHA == "" {

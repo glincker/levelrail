@@ -97,6 +97,11 @@ func TestEnvSetValueSourceStdinAndErrors(t *testing.T) {
 	if got := sentEnv(t, bodies)["A"]; got != "s3cret\nmore" {
 		t.Errorf("stdin value = %q", got)
 	}
+	envSetStdin = strings.NewReader("s3cret\r\n")
+	runCLIExpectOK(t, cliArgs(srv, "env", "set", "web", "A=@-"))
+	if got := sentEnv(t, bodies)["A"]; got != "s3cret" {
+		t.Errorf("PowerShell stdin value = %q", got)
+	}
 
 	dir := t.TempDir()
 	big := filepath.Join(dir, "big")
@@ -130,8 +135,7 @@ func TestEnvSetFileValueNeedsOptIn(t *testing.T) {
 	if err := os.WriteFile(pem, []byte("line1\nline2\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("HOME", dir)
-	t.Setenv("USERPROFILE", dir)
+	setTestHome(t, dir)
 	bodies := map[string][]byte{}
 	srv := routeServer(t, envSetRoutes(nil), bodies)
 	for _, arg := range []string{"A=@" + pem, "A=@./k.pem", "A=@../x", "A=@~/k.pem"} {

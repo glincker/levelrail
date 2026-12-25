@@ -80,13 +80,17 @@
     "urlFixHint": "Legen Sie unten eine öffentliche URL für Webhooks fest und registrieren Sie den Webhook dann erneut.",
     "registration": {
       "registered": "Webhook beim Anbieter registriert.",
+      "found": "Webhook gefunden, noch nicht verifiziert.",
+      "foundHint": "Die nächste Zustellung des Git-Hosts verifiziert ihn.",
       "failed": "Der Webhook wurde beim Anbieter nicht registriert: {{error}}",
       "registering": "Wird registriert",
       "done": "Webhook registriert.",
       "failedToast": "Der Webhook konnte nicht registriert werden.",
       "grant": "Erteilen Sie diese Berechtigung und reparieren Sie dann:",
       "missing": "Der Webhook wurde beim Anbieter noch nicht registriert.",
-      "repair": "Webhook reparieren"
+      "repair": "Webhook reparieren",
+      "reregister": "Webhook neu registrieren",
+      "openSettings": "Anbietereinstellungen öffnen"
     },
     "poll": {
       "last": "Zuletzt geprüft {{time}}.",
@@ -101,6 +105,86 @@
       "needs_reauthorize": "Das Konto {{label}} muss neu verbunden werden, damit die Webhooks und Vorschauen dieser Quelle funktionieren.",
       "revoked": "Das Konto {{label}} wurde beim Anbieter entfernt. Verbinden Sie es neu, um diese Quelle wieder zu verwenden.",
       "reconnect": "{{provider}} neu verbinden"
+    }
+  },
+  "autoDeploy": {
+    "label": "Bei Push deployen",
+    "failed": "Automatische Deployments konnten nicht geändert werden.",
+    "push": "An: Jeder Push auf {{branch}} löst ein Deployment aus.",
+    "release": "An: Ein Tag-Push oder ein veröffentlichtes Release löst ein Deployment aus.",
+    "off": "Aus: Pushes lösen kein Deployment aus. Deployen Sie über Dashboard, CLI oder API."
+  },
+  "repair": {
+    "heading": "Reparatur nötig",
+    "title": "{{repo}} reparieren",
+    "subtitle": "Plan prüfen und dann anwenden. Es wird nichts bereitgestellt.",
+    "button": "Alle reparieren",
+    "reconnect": "Neu verbinden",
+    "openApp": "{{app}} öffnen",
+    "nowAt": "Jetzt unter {{url}}.",
+    "stack": "Stack {{name}} kann nicht von {{url}} synchronisieren ({{code}}).",
+    "newAddress": "Neue Repository-Adresse",
+    "branch": "Branch",
+    "guess": "Das ist nur derselbe Repository-Name in einem verbundenen Konto. Prüfen Sie, ob es Ihres ist.",
+    "showPlan": "Plan anzeigen",
+    "apply_one": "{{count}} App reparieren",
+    "apply_other": "{{count}} Apps reparieren",
+    "cancel": "Abbrechen",
+    "done": "Schließen",
+    "old": "Bisher",
+    "new": "Neu",
+    "confirmUnproven": "Diese App umstellen, obwohl ihr zuletzt bereitgestellter Commit nicht gefunden wurde",
+    "deploy": "Bereitstellen",
+    "deployStarted": "Bereitstellung gestartet",
+    "webhookFailed": "Der Webhook konnte nicht registriert werden. Öffnen Sie die App, um ihn zu registrieren.",
+    "hidden_one": "{{count}} App, die Sie nicht sehen, nutzt dieses Repository ebenfalls.",
+    "hidden_other": "{{count}} Apps, die Sie nicht sehen, nutzen dieses Repository ebenfalls.",
+    "cause": {
+      "repo_not_found_one": "{{count}} App kann {{repo}} nicht lesen: Es ist weg oder für die Anmeldung nicht sichtbar.",
+      "repo_not_found_other": "{{count}} Apps können {{repo}} nicht lesen: Es ist weg oder für die Anmeldung nicht sichtbar.",
+      "branch_missing_one": "{{count}} App folgt dem Branch {{branch}} von {{repo}}, den es nicht mehr gibt.",
+      "branch_missing_other": "{{count}} Apps folgen dem Branch {{branch}} von {{repo}}, den es nicht mehr gibt.",
+      "login_refused_one": "{{repo}} weist die Anmeldung von {{count}} App ab.",
+      "login_refused_other": "{{repo}} weist die Anmeldung von {{count}} Apps ab.",
+      "unreachable_one": "{{count}} App erreicht den Host von {{repo}} nicht.",
+      "unreachable_other": "{{count}} Apps erreichen den Host von {{repo}} nicht.",
+      "webhook_missing_one": "{{count}} App von {{repo}} hat keinen Push-Webhook.",
+      "webhook_missing_other": "{{count}} Apps von {{repo}} haben keinen Push-Webhook.",
+      "repo_moved_one": "{{count}} App nutzt noch die alte Adresse {{repo}}.",
+      "repo_moved_other": "{{count}} Apps nutzen noch die alte Adresse {{repo}}."
+    },
+    "commit": {
+      "found": "Der zuletzt bereitgestellte Commit existiert dort.",
+      "missing": "Der zuletzt bereitgestellte Commit fehlt. Es könnte ein anderes Repository sein.",
+      "unknown": "Der zuletzt bereitgestellte Commit konnte nicht geprüft werden.",
+      "never_deployed": "Noch nie aus Git bereitgestellt, es gibt also nichts zu vergleichen."
+    },
+    "blocked": {
+      "not_allowed": "Sie dürfen diese App oder eine mitbereitgestellte App nicht ändern.",
+      "locked": "Die App ist gesperrt.",
+      "bind_mounts_need_root": "Diese App nutzt Bind-Mounts, daher muss ein Administrator sie umstellen.",
+      "ssh_needs_same_host": "Eine SSH-Adresse kann nur innerhalb desselben Hosts wechseln.",
+      "connection_other_host": "Diese Git-Verbindung gehört zu einem anderen Host.",
+      "needs_connection": "Verbinden Sie zuerst ein Konto auf dem neuen Host.",
+      "repo_not_readable": "Das neue Repository kann nicht gelesen werden. Es fehlt oder ist für die Anmeldung nicht sichtbar.",
+      "login_refused": "Der Git-Host hat die Anmeldung abgewiesen.",
+      "branch_missing": "Der Branch existiert dort nicht. Standard-Branch: {{branch}}",
+      "nothing_changes": "Es würde sich nichts ändern.",
+      "connection_unusable": "Das verbundene Konto ist gerade nicht nutzbar. Verbinden Sie es zuerst neu.",
+      "app_access_off": "Diese App darf die verbundenen Konten der Instanz nicht nutzen. Speichern Sie zuerst ein Deploy-Token für sie.",
+      "changed": "Die App wurde seit diesem Plan geändert. Zeigen Sie den Plan erneut an."
+    },
+    "status": {
+      "repointed": "Repariert",
+      "skipped": "Übersprungen",
+      "failed": "Fehlgeschlagen"
+    },
+    "credential": {
+      "deploy_token": "Liest es mit dem gespeicherten Token der App.",
+      "git_connection": "Liest es mit dem verbundenen Konto.",
+      "github_app": "Liest es mit der GitHub App.",
+      "ssh_key": "Liest es mit dem SSH-Schlüssel der App.",
+      "none": "Liest es ohne Anmeldung."
     }
   }
 }

@@ -122,6 +122,11 @@ type Host interface {
 	Attempt(ctx context.Context, initiator string) (AttemptInfo, bool, error)
 }
 
+// busyHost is a Host that can say, right before the launch, why the restart should wait.
+type busyHost interface {
+	Busy(ctx context.Context) string
+}
+
 // Store is the persistence the scheduler uses. *store.DB satisfies it.
 type Store interface {
 	GetUpgradePolicy(ctx context.Context) (store.UpgradePolicy, error)
@@ -323,6 +328,9 @@ func (s *Scheduler) maybeFire(ctx context.Context, sc store.UpgradeSchedule) err
 	from := []string{store.UpgradeSchedulePending, store.UpgradeScheduleBlocked}
 	if now.After(until) {
 		reason := "the maintenance window ended before the checks passed"
+		if sc.Mode == store.UpgradeModeAt {
+			reason = "the wait time ran out before the checks passed, nothing was upgraded"
+		}
 		if sc.LastReason != "" {
 			reason += ": " + sc.LastReason
 		}
@@ -416,6 +424,12 @@ func (s *Scheduler) maybeFire(ctx context.Context, sc store.UpgradeSchedule) err
 		// An automatic upgrade never runs without a fresh backup; a person who clicked upgrade has already seen the preflight.
 		if _, err := s.Host.BackupNow(ctx); err != nil && (sc.Source == store.UpgradeSourceAuto || !errors.Is(err, ErrBackupNotAvail)) {
 			return s.block(ctx, sc, "backup failed: "+err.Error(), true)
+		}
+	}
+	// The backup takes time, so work may have started since the preflight.
+	if h, ok := s.Host.(busyHost); ok {
+		if reason := h.Busy(ctx); reason != "" {
+			return s.block(ctx, sc, reason, true)
 		}
 	}
 	return s.launch(ctx, sc, acked, from)

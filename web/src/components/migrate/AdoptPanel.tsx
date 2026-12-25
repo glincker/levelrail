@@ -173,7 +173,8 @@ export function AdoptPanel() {
   )
 }
 
-function HostContainers() {
+/** HostContainers lists what already runs on this server and can be kept as it is. */
+export function HostContainers() {
   const { t } = useTranslation('migrate')
   const q = useAdoptDiscovery()
   if (q.isPending) return <Skeleton className="h-40 w-full rounded-lg" />

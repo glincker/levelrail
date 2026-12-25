@@ -118,7 +118,7 @@ func (rt *Router) handlePutServiceRuntime(w http.ResponseWriter, r *http.Request
 		return
 	}
 	svc, service, ok := rt.serviceRuntimeTarget(w, r)
-	if !ok {
+	if !ok || rt.refuseIfProtected(w, r, svc.Name) {
 		return
 	}
 	match := strings.Trim(strings.TrimPrefix(strings.TrimSpace(r.Header.Get("If-Match")), "W/"), `"`)

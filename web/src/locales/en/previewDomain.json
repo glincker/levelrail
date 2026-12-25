@@ -49,7 +49,10 @@
     "domain": "Domain",
     "wildcard": "Wildcard record",
     "wildcardOk": "{{name}} points to {{value}}",
-    "wildcardMissing": "Missing. Run setup again to create it.",
+    "wildcardMissing": "Missing.",
+    "createWildcard": "Create the wildcard record",
+    "checkAgain": "Check again",
+    "requested": "Requested",
     "certificate": "Certificate",
     "cert": {
       "ok": "Trusted",

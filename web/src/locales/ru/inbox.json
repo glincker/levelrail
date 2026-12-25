@@ -6,6 +6,7 @@
     "reset": "Сбросить к значениям по умолчанию",
     "resetToast": "Оповещения по умолчанию сброшены",
     "resetError": "Не удалось сбросить оповещения по умолчанию.",
+    "rootOnly": "Менять эти оповещения может только аккаунт root.",
     "emptyTitle": "Нет оповещений по умолчанию",
     "emptyBody": "Оповещения по умолчанию создаются при первом запуске. Удалённые вами остаются удалёнными.",
     "toggleLabel": "Включить {{name}}",
@@ -117,7 +118,10 @@
       "approvalDetail": "{{action}} {{image}}, запросил {{who}}",
       "deployTitle": "Деплой {{app}} не удался",
       "upgradeSucceeded": "Обновление до {{version}} выполнено",
-      "upgradeDetail": "Обновлено с {{from}} до {{to}}"
+      "upgradeDetail": "Обновлено с {{from}} до {{to}}",
+      "previewApprovalTitle": "Превью {{app}} PR #{{number}} ждет одобрения",
+      "previewFailedTitle": "Превью {{app}} PR #{{number}} завершилось ошибкой",
+      "previewDetail": "Ветка {{branch}}"
     },
     "count_one": "{{count}} элемент, непрочитанных: {{unread}}",
     "count_few": "{{count}} элемента, непрочитанных: {{unread}}",

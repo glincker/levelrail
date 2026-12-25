@@ -96,6 +96,12 @@ func (c *viewerCache) put(key, db string, gen uint64, v any) {
 	c.entries[key] = viewerCacheEntry{val: v, at: time.Now(), db: db}
 }
 
+// refresh makes the next do for key load again instead of returning a stored value or joining a load already running.
+func (c *viewerCache) refresh(db, key string) {
+	c.invalidate(db)
+	c.flight.Forget(key)
+}
+
 // invalidate drops every entry of one database, for writes and state changes.
 func (c *viewerCache) invalidate(db string) {
 	c.mu.Lock()

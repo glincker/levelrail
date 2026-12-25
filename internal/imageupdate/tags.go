@@ -39,6 +39,12 @@ const maxTagBody = 8 << 20
 // maxTagPages bounds pagination so a misbehaving registry cannot loop forever.
 const maxTagPages = 50
 
+// maxSuggestTags and maxSuggestBytes bound a suggestion's whole walk, across pages.
+const (
+	maxSuggestTags  = 20_000
+	maxSuggestBytes = 8 << 20
+)
+
 // HTTPTagLister reads /v2/<repo>/tags/list from an OCI registry, following
 // Link pagination and the Bearer token challenge.
 type HTTPTagLister struct {
@@ -53,9 +59,51 @@ var digestPattern = regexp.MustCompile(`^sha256:[a-f0-9]{64}$`)
 
 // ListTags implements TagLister.
 func (l HTTPTagLister) ListTags(ctx context.Context, ref string, auth *docker.RegistryAuth) ([]string, error) {
+	var tags []string
+	err := l.walkTags(ctx, ref, auth, func(page []string, _ int) error {
+		tags = append(tags, page...)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return tags, nil
+}
+
+// SuggestTags returns the existing tags nearest to ref's own. Past the caps it fails,
+// since a partial list could hide the nearest one.
+func (l HTTPTagLister) SuggestTags(ctx context.Context, ref string, auth *docker.RegistryAuth) ([]string, error) {
 	named, err := reference.ParseNormalizedNamed(ref)
 	if err != nil {
 		return nil, fmt.Errorf("imageupdate: parse %q: %w", ref, err)
+	}
+	tagged, ok := reference.TagNameOnly(named).(reference.Tagged)
+	if !ok {
+		return nil, fmt.Errorf("imageupdate: %q has no tag to compare", ref)
+	}
+	best := newBestTags(tagged.Tag())
+	count, size := 0, 0
+	err = l.walkTags(ctx, ref, auth, func(page []string, n int) error {
+		count, size = count+len(page), size+n
+		if count > maxSuggestTags || size > maxSuggestBytes {
+			return ErrRegistryRequest
+		}
+		for _, tag := range page {
+			best.add(tag)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return best.list(), nil
+}
+
+// walkTags hands each page of ref's repository, and its size in bytes, to visit.
+func (l HTTPTagLister) walkTags(ctx context.Context, ref string, auth *docker.RegistryAuth, visit func(page []string, size int) error) error {
+	named, err := reference.ParseNormalizedNamed(ref)
+	if err != nil {
+		return fmt.Errorf("imageupdate: parse %q: %w", ref, err)
 	}
 	host := reference.Domain(named)
 	if host == "docker.io" {
@@ -63,30 +111,31 @@ func (l HTTPTagLister) ListTags(ctx context.Context, ref string, auth *docker.Re
 	}
 	client := guardedClient(l.Client)
 	next := "https://" + host + "/v2/" + reference.Path(named) + "/tags/list"
-	var tags []string
 	token := ""
 	for page := 0; next != "" && page < maxTagPages; page++ {
 		body, link, status, hdr, err := l.get(ctx, client, next, token, auth)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if status == http.StatusUnauthorized && token == "" {
 			if token, err = fetchToken(ctx, client, hdr.Get("Www-Authenticate"), auth); err != nil {
-				return nil, err
+				return err
 			}
 			page--
 			continue
 		}
 		if status != http.StatusOK {
-			return nil, ErrRegistryRequest
+			return ErrRegistryRequest
 		}
 		var out struct {
 			Tags []string `json:"tags"`
 		}
 		if err := json.Unmarshal(body, &out); err != nil {
-			return nil, ErrRegistryRequest
+			return ErrRegistryRequest
 		}
-		tags = append(tags, out.Tags...)
+		if err := visit(out.Tags, len(body)); err != nil {
+			return err
+		}
 		next = ""
 		if link != "" {
 			base, _ := url.Parse("https://" + host)
@@ -96,9 +145,9 @@ func (l HTTPTagLister) ListTags(ctx context.Context, ref string, auth *docker.Re
 		}
 	}
 	if next != "" {
-		return nil, ErrRegistryRequest // page cap hit: a partial list could hide the newest tag
+		return ErrRegistryRequest // page cap hit: a partial list could hide the newest tag
 	}
-	return tags, nil
+	return nil
 }
 
 func (l HTTPTagLister) get(ctx context.Context, c *http.Client, u, token string, auth *docker.RegistryAuth) (body []byte, link string, status int, hdr http.Header, err error) {
@@ -131,14 +180,27 @@ func (l HTTPTagLister) get(ctx context.Context, c *http.Client, u, token string,
 	return raw, link, resp.StatusCode, resp.Header, nil
 }
 
+// challengeParams reads a Bearer challenge. A second realm is refused, so the host that was
+// checked is always the one that is asked.
+func challengeParams(challenge string) (map[string]string, error) {
+	params := map[string]string{}
+	for _, m := range challengeParam.FindAllStringSubmatch(challenge, -1) {
+		if _, repeated := params[m[1]]; repeated && m[1] == "realm" {
+			return nil, ErrRegistryRequest
+		}
+		params[m[1]] = m[2]
+	}
+	return params, nil
+}
+
 // fetchToken answers a Bearer challenge, sending basic credentials when given.
 func fetchToken(ctx context.Context, c *http.Client, challenge string, auth *docker.RegistryAuth) (string, error) {
 	if !strings.HasPrefix(strings.ToLower(challenge), "bearer ") {
 		return "", errors.New("imageupdate: registry requires credentials this app does not have")
 	}
-	params := map[string]string{}
-	for _, m := range challengeParam.FindAllStringSubmatch(challenge, -1) {
-		params[m[1]] = m[2]
+	params, err := challengeParams(challenge)
+	if err != nil {
+		return "", err
 	}
 	realm, err := url.Parse(params["realm"])
 	if err != nil || realm.Scheme != "https" || !realmHostAllowed(realm.Hostname()) {
@@ -164,7 +226,12 @@ func fetchToken(ctx context.Context, c *http.Client, challenge string, auth *doc
 		return "", ErrRegistryRequest
 	}
 	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode != http.StatusOK {
+	switch {
+	case resp.StatusCode == http.StatusTooManyRequests:
+		return "", ErrRateLimited
+	case resp.StatusCode >= http.StatusBadRequest && resp.StatusCode < http.StatusInternalServerError:
+		return "", ErrCredentialsRequired
+	case resp.StatusCode != http.StatusOK:
 		return "", ErrRegistryRequest
 	}
 	var out struct {

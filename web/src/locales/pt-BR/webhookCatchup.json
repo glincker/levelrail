@@ -1,0 +1,20 @@
+{
+  "order": "São enviadas da mais antiga para a mais recente, ao endereço salvo. Nada é enviado até você escolher.",
+  "send": "Enviar todas",
+  "latest": "Enviar só a última de cada incidente",
+  "skip": "Ignorar",
+  "capped": "A lista está cheia, então as atualizações perdidas mais antigas foram descartadas.",
+  "earlier": "Atualizações perdidas antes desta versão ser instalada não podem ser listadas.",
+  "done": "Na fila {{queued}}, ignoradas {{skipped}}, deixadas de fora por não publicadas {{unpublished}}.",
+  "resendFailed": "Reenviar entregas com falha",
+  "open_one": "Evento não enviado ({{count}})",
+  "open_other": "Eventos não enviados ({{count}})",
+  "missedTitle_one": "{{count}} atualização perdida durante a pausa",
+  "missedTitle_other": "{{count}} atualizações perdidas durante a pausa",
+  "failedTitle_one": "{{count}} atualização falhou",
+  "failedTitle_other": "{{count}} atualizações falharam",
+  "queued_one": "{{count}} entrega na fila",
+  "queued_other": "{{count}} entregas na fila",
+  "dropped_one": "{{count}} evento foi descartado desde que o servidor iniciou porque a fila estava cheia.",
+  "dropped_other": "{{count}} eventos foram descartados desde que o servidor iniciou porque a fila estava cheia."
+}

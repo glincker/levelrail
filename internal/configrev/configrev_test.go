@@ -1,6 +1,7 @@
 package configrev
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -52,5 +53,24 @@ func TestRevertSkipsMissingMaskedValue(t *testing.T) {
 	}
 	if _, ok := plan.Service.Env["API_TOKEN"]; ok {
 		t.Fatal("secret value must not reappear")
+	}
+}
+
+func TestRevertKeepsKeysThatBecameSecrets(t *testing.T) {
+	snap := Capture(store.DesiredService{Env: map[string]string{"MODE": "old", "REGION": "eu", "HOST": "db1", "API_TOKEN": "s3cr3t-value-123"}})
+	live := store.DesiredService{
+		Env:       map[string]string{"MODE": "new"},
+		SecretEnv: []store.SecretEnvRef{{Name: "REGION", Required: true}, {Name: "API_TOKEN"}, {Name: "ADDED"}},
+		VaultEnv:  map[string]store.VaultEnvRef{"HOST": {Path: "kv/app", Key: "host"}},
+	}
+	got := Apply(live, snap).Service
+	if len(got.Env) != 1 || got.Env["MODE"] != "old" {
+		t.Errorf("env = %v, want only MODE restored", got.Env)
+	}
+	if want := live.SecretEnv[:2]; !slices.Equal(got.SecretEnv, want) {
+		t.Errorf("secret refs = %v, want %v", got.SecretEnv, want)
+	}
+	if len(got.VaultEnv) != 1 {
+		t.Errorf("vault refs = %v, want HOST kept", got.VaultEnv)
 	}
 }

@@ -10,5 +10,19 @@
   "emptyTitle": "Aún no hay apps",
   "emptyBody": "Despliega una app y aparecerá aquí.",
   "loadFailed": "No se pudieron cargar tus apps.",
-  "more": "Mostrar más"
+  "more": "Mostrar más",
+  "group": "Agrupar por proyecto",
+  "noProject": "Sin proyecto",
+  "otherProject": "Otro proyecto",
+  "groupFailed": "No se pudieron cargar tus proyectos, así que las apps no están agrupadas.",
+  "arrange": "Organizar",
+  "done": "Listo",
+  "reset": "Restablecer orden",
+  "arrangeHint": "Mueve u oculta mosaicos. La disposición se guarda en este navegador.",
+  "moveBack": "Mover {{name}} antes",
+  "moveForward": "Mover {{name}} después",
+  "moved": "{{name}} es ahora {{position}} de {{total}}",
+  "hideApp": "Ocultar {{name}}",
+  "showApp": "Mostrar {{name}}",
+  "allHidden": "Todas las apps cargadas están ocultas. Elige Organizar para volver a mostrar una."
 }

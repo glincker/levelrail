@@ -1,19 +1,24 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GitForkGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { InfoTip } from '@/components/kit'
+import { InfoTip, SkeletonLine } from '@/components/kit'
 import { toast } from '@/components/ui/toast'
 import {
+  defaultCanaryService,
   useCanary,
   useCanaryActions,
   type CanaryStartBody,
 } from '../queries/canary'
 import { CanaryOutcomeNotice, CanaryProgressPanel } from './CanaryProgressPanel'
+import { CanaryServicePicker } from './CanaryServicePicker'
 
 const DEFAULT_WEIGHT = 10
+const SHORT_SHA = 7
+const QUICK_WEIGHTS = [5, DEFAULT_WEIGHT, 25]
+const QUICK_STAGES = '10,25,50,100'
 
 interface StagedForm {
   stages: string
@@ -22,8 +27,10 @@ interface StagedForm {
   maxP95Ratio: string
 }
 
+type CanarySource = Pick<CanaryStartBody, 'image' | 'ref'>
+
 function startBody(
-  image: string,
+  source: CanarySource,
   weight: string,
   form: StagedForm,
 ): CanaryStartBody {
@@ -31,8 +38,8 @@ function startBody(
     .split(',')
     .map((part) => Number(part.trim()))
     .filter((n) => Number.isFinite(n) && n > 0)
-  if (stages.length === 0) return { image, weight: Number(weight) }
-  const body: CanaryStartBody = { image, stages }
+  if (stages.length === 0) return { ...source, weight: Number(weight) }
+  const body: CanaryStartBody = { ...source, stages }
   if (form.interval.trim()) body.interval = form.interval.trim()
   if (Number(form.maxErrorPoints) > 0)
     body.max_error_rate = Number(form.maxErrorPoints) / 100
@@ -41,12 +48,60 @@ function startBody(
   return body
 }
 
-/** CanaryCard sends a share of traffic to a new image before it replaces the running release. */
+/** CanaryCard sends a share of traffic to a new image or commit before it replaces the running release. */
 export function CanaryCard({ appName }: { appName: string }) {
   const { t } = useTranslation('deploys')
   const { data: canary } = useCanary(appName)
+  const services = canary.services ?? []
+  const [picked, setPicked] = useState<string | null>(null)
+  const target = picked ?? defaultCanaryService(services, appName)
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <GitForkGlassIcon className="size-5 text-muted-foreground" />
+          {t('canary.title')}
+          <InfoTip label={t('canary.infoTipLabel')}>
+            {t('canary.description')}
+          </InfoTip>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {services.length > 0 ? (
+          <CanaryServicePicker
+            services={services}
+            selected={target}
+            onSelect={setPicked}
+          />
+        ) : null}
+        <Suspense fallback={<SkeletonLine className="h-24" />}>
+          <CanaryControls
+            key={target}
+            appName={target}
+            blockedReason={services.find((s) => s.name === target)?.reason}
+          />
+        </Suspense>
+      </CardContent>
+    </Card>
+  )
+}
+
+/** CanaryControls starts, follows and ends the canary of one app or service. */
+function CanaryControls({
+  appName,
+  blockedReason,
+}: {
+  appName: string
+  blockedReason?: string
+}) {
+  const { t } = useTranslation('deploys')
+  const { data: canary } = useCanary(appName)
   const { start, setWeight, promote, abort } = useCanaryActions(appName)
-  const [image, setImage] = useState('')
+  const fromGit = Boolean(canary.git_ref)
+  // Null until edited, so the field follows the connected branch.
+  const [typed, setTyped] = useState<string | null>(null)
+  const source = (typed ?? canary.git_ref ?? '').trim()
   const [weight, setWeightInput] = useState(String(DEFAULT_WEIGHT))
   const [staged, setStaged] = useState<StagedForm>({
     stages: '',
@@ -79,171 +134,232 @@ export function CanaryCard({ appName }: { appName: string }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <GitForkGlassIcon className="size-5 text-muted-foreground" />
-          {t('canary.title')}
-          <InfoTip label={t('canary.infoTipLabel')}>
-            {t('canary.description')}
-          </InfoTip>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {canary.active ? (
-          <>
-            <p className="text-sm text-foreground" role="status">
-              {t('canary.running', {
-                image: canary.image,
-                weight: canary.weight,
-              })}
-            </p>
-            {canary.staged ? (
-              <CanaryProgressPanel canary={canary} />
-            ) : (
-              <div className="flex items-end gap-2">
-                <label className="space-y-1 text-xs text-muted-foreground">
-                  {t('canary.weightLabel')}
-                  <Input
-                    type="number"
-                    min={0}
-                    max={99}
-                    value={weight}
-                    onChange={(e) => setWeightInput(e.target.value)}
-                    className="w-24"
-                  />
-                </label>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() =>
-                    run(setWeight, Number(weight), t('canary.toast.weightSet'))
-                  }
-                >
-                  {t('canary.setWeight')}
-                </Button>
-              </div>
-            )}
-            <div className="flex gap-2 border-t border-border pt-3">
-              <Button
-                type="button"
-                size="sm"
-                disabled={busy}
-                onClick={() =>
-                  run(promote, undefined, t('canary.toast.promoted'))
-                }
-              >
-                {t('canary.promoteNow')}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={busy}
-                onClick={() => run(abort, undefined, t('canary.toast.aborted'))}
-              >
-                {t('canary.abort')}
-              </Button>
-            </div>
-          </>
-        ) : (
-          <form
-            className="flex flex-wrap items-end gap-2"
-            onSubmit={(e) => {
-              e.preventDefault()
-              run(
-                start,
-                startBody(image.trim(), weight, staged),
-                t('canary.toast.started'),
-              )
-            }}
-          >
-            <div className="w-full">
-              <CanaryOutcomeNotice canary={canary} />
-            </div>
-            <label className="min-w-48 flex-1 space-y-1 text-xs text-muted-foreground">
-              {t('canary.imageLabel')}
-              <Input
-                value={image}
-                onChange={(e) => setImage(e.target.value)}
-                placeholder={t('canary.imagePlaceholder')}
-              />
-            </label>
-            {isStaged ? null : (
+    <div className="space-y-3">
+      {canary.active ? (
+        <>
+          <p className="text-sm text-foreground" role="status">
+            {canary.commit_sha
+              ? t('canary.runningCommit', {
+                  ref: canary.ref,
+                  commit: canary.commit_sha.slice(0, SHORT_SHA),
+                  weight: canary.weight,
+                })
+              : t('canary.running', {
+                  image: canary.image,
+                  weight: canary.weight,
+                })}
+          </p>
+          {canary.staged ? (
+            <CanaryProgressPanel canary={canary} />
+          ) : (
+            <div className="flex items-end gap-2">
               <label className="space-y-1 text-xs text-muted-foreground">
                 {t('canary.weightLabel')}
                 <Input
                   type="number"
-                  min={1}
+                  min={0}
                   max={99}
                   value={weight}
                   onChange={(e) => setWeightInput(e.target.value)}
                   className="w-24"
                 />
               </label>
-            )}
-            <label className="space-y-1 text-xs text-muted-foreground">
-              {t('canary.stagesLabel')}
-              <Input
-                value={staged.stages}
-                onChange={(e) =>
-                  setStaged({ ...staged, stages: e.target.value })
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() =>
+                  run(setWeight, Number(weight), t('canary.toast.weightSet'))
                 }
-                placeholder={t('canary.stagesPlaceholder')}
-                className="w-40"
+              >
+                {t('canary.setWeight')}
+              </Button>
+            </div>
+          )}
+          <div className="flex gap-2 border-t border-border pt-3">
+            <Button
+              type="button"
+              size="sm"
+              disabled={busy}
+              onClick={() =>
+                run(promote, undefined, t('canary.toast.promoted'))
+              }
+            >
+              {t('canary.promoteNow')}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              onClick={() => run(abort, undefined, t('canary.toast.aborted'))}
+            >
+              {t('canary.abort')}
+            </Button>
+          </div>
+        </>
+      ) : canary.build ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-foreground" role="status">
+            {t('canary.building', {
+              ref: canary.build.ref,
+              weight: canary.build.weight,
+            })}
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            onClick={() => run(abort, undefined, t('canary.toast.aborted'))}
+          >
+            {t('canary.abort')}
+          </Button>
+        </div>
+      ) : blockedReason ? (
+        <>
+          <CanaryOutcomeNotice canary={canary} />
+          <p className="text-sm text-muted-foreground" role="status">
+            {t('canary.serviceBlocked', { reason: blockedReason })}
+          </p>
+        </>
+      ) : (
+        <form
+          className="flex flex-wrap items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            run(
+              start,
+              startBody(
+                fromGit ? { ref: source } : { image: source },
+                weight,
+                staged,
+              ),
+              fromGit
+                ? t('canary.toast.buildStarted')
+                : t('canary.toast.started'),
+            )
+          }}
+        >
+          <div className="w-full">
+            <CanaryOutcomeNotice canary={canary} />
+          </div>
+          <div
+            className="flex w-full flex-wrap gap-1.5"
+            role="group"
+            aria-label={t('canary.quickLabel')}
+          >
+            {QUICK_WEIGHTS.map((w) => (
+              <Button
+                key={w}
+                type="button"
+                size="xs"
+                variant="outline"
+                aria-pressed={!isStaged && weight === String(w)}
+                onClick={() => {
+                  setWeightInput(String(w))
+                  setStaged({ ...staged, stages: '' })
+                }}
+              >
+                {t('canary.quickShare', { weight: w })}
+              </Button>
+            ))}
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              aria-pressed={staged.stages === QUICK_STAGES}
+              onClick={() => setStaged({ ...staged, stages: QUICK_STAGES })}
+            >
+              {t('canary.quickStaged', { stages: QUICK_STAGES })}
+            </Button>
+          </div>
+          <label className="min-w-48 flex-1 space-y-1 text-xs text-muted-foreground">
+            {fromGit ? t('canary.refLabel') : t('canary.imageLabel')}
+            <Input
+              value={typed ?? canary.git_ref ?? ''}
+              onChange={(e) => setTyped(e.target.value)}
+              placeholder={
+                fromGit ? canary.git_ref : t('canary.imagePlaceholder')
+              }
+            />
+          </label>
+          {isStaged ? null : (
+            <label className="space-y-1 text-xs text-muted-foreground">
+              {t('canary.weightLabel')}
+              <Input
+                type="number"
+                min={1}
+                max={99}
+                value={weight}
+                onChange={(e) => setWeightInput(e.target.value)}
+                className="w-24"
               />
             </label>
-            {isStaged ? (
-              <>
-                <label className="space-y-1 text-xs text-muted-foreground">
-                  {t('canary.intervalLabel')}
-                  <Input
-                    value={staged.interval}
-                    onChange={(e) =>
-                      setStaged({ ...staged, interval: e.target.value })
-                    }
-                    placeholder="5m"
-                    className="w-20"
-                  />
-                </label>
-                <label className="space-y-1 text-xs text-muted-foreground">
-                  {t('canary.maxErrorLabel')}
-                  <Input
-                    type="number"
-                    min={0}
-                    step={0.5}
-                    value={staged.maxErrorPoints}
-                    onChange={(e) =>
-                      setStaged({ ...staged, maxErrorPoints: e.target.value })
-                    }
-                    placeholder="2"
-                    className="w-24"
-                  />
-                </label>
-                <label className="space-y-1 text-xs text-muted-foreground">
-                  {t('canary.maxP95Label')}
-                  <Input
-                    type="number"
-                    min={1}
-                    step={0.1}
-                    value={staged.maxP95Ratio}
-                    onChange={(e) =>
-                      setStaged({ ...staged, maxP95Ratio: e.target.value })
-                    }
-                    placeholder="1.5"
-                    className="w-24"
-                  />
-                </label>
-              </>
-            ) : null}
-            <Button type="submit" size="sm" disabled={busy || !image.trim()}>
-              {t('canary.start')}
-            </Button>
-          </form>
-        )}
-      </CardContent>
-    </Card>
+          )}
+          <label className="space-y-1 text-xs text-muted-foreground">
+            {t('canary.stagesLabel')}
+            <Input
+              value={staged.stages}
+              onChange={(e) => setStaged({ ...staged, stages: e.target.value })}
+              placeholder={t('canary.stagesPlaceholder')}
+              className="w-40"
+            />
+          </label>
+          {isStaged ? (
+            <>
+              <label className="space-y-1 text-xs text-muted-foreground">
+                {t('canary.intervalLabel')}
+                <Input
+                  value={staged.interval}
+                  onChange={(e) =>
+                    setStaged({ ...staged, interval: e.target.value })
+                  }
+                  placeholder="5m"
+                  className="w-20"
+                />
+              </label>
+              <label className="space-y-1 text-xs text-muted-foreground">
+                {t('canary.maxErrorLabel')}
+                <Input
+                  type="number"
+                  min={0}
+                  step={0.5}
+                  value={staged.maxErrorPoints}
+                  onChange={(e) =>
+                    setStaged({ ...staged, maxErrorPoints: e.target.value })
+                  }
+                  placeholder="2"
+                  className="w-24"
+                />
+              </label>
+              <label className="space-y-1 text-xs text-muted-foreground">
+                {t('canary.maxP95Label')}
+                <Input
+                  type="number"
+                  min={1}
+                  step={0.1}
+                  value={staged.maxP95Ratio}
+                  onChange={(e) =>
+                    setStaged({ ...staged, maxP95Ratio: e.target.value })
+                  }
+                  placeholder="1.5"
+                  className="w-24"
+                />
+              </label>
+            </>
+          ) : null}
+          <Button type="submit" size="sm" disabled={busy || !source}>
+            {fromGit ? t('canary.buildAndStart') : t('canary.start')}
+          </Button>
+          <p className="w-full text-xs text-muted-foreground">
+            {isStaged
+              ? t('canary.summaryStaged', { stages: staged.stages })
+              : t('canary.summaryShare', { weight })}
+          </p>
+        </form>
+      )}
+    </div>
   )
 }

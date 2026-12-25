@@ -2,8 +2,11 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"net/http"
+	"strings"
 )
 
 // The server refuses with 409 while services or databases are placed on the node; its message is shown as-is.
@@ -25,9 +28,19 @@ func runNodesDelete(prog string, args []string, stdout, stderr io.Writer, lookup
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
+	// Read first: the answer must not depend on the record that is about to go.
+	provisions, listErr := client.ListNodeProvisions(context.Background())
+
 	if err := client.DeleteNode(context.Background(), id); err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete node %q: %w", id, err))
+		code := reportError(stdout, stderr, jsonOut, fmt.Errorf("delete node %q: %w", id, err))
+		var apiErr *apiError
+		// Other 409s on this route (spread replicas) are not fixed by a drain.
+		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusConflict && strings.Contains(apiErr.Message, "drain it first") {
+			_, _ = fmt.Fprintf(stderr, "run: %s nodes drain %s --wait\n", prog, id)
+		}
+		return code
 	}
+	warnServerStillRuns(stderr, prog, id, provisions, listErr, goBackFlags(apiURLFlag, profileFlag))
 
 	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
 		_, _ = fmt.Fprintf(stdout, "node %q deleted\n", id)
@@ -38,12 +51,27 @@ func runNodesDelete(prog string, args []string, stdout, stderr io.Writer, lookup
 	return exitOK
 }
 
+// warnServerStillRuns says that deleting the record did not delete the cloud server.
+func warnServerStillRuns(stderr io.Writer, prog, id string, provisions []nodeProvisionResource, listErr error, flags []string) {
+	if listErr != nil {
+		_, _ = fmt.Fprintf(stderr, "warning: could not check whether a cloud server was created for this node; see %s nodes provisions list\n", prog)
+		return
+	}
+	for _, p := range provisions {
+		if p.NodeID == id && p.Status != nodeProvisionDestroyed {
+			_, _ = fmt.Fprintf(stderr, "warning: the %s server %s was not deleted, so it still runs and may be billed. To destroy it: %s\n",
+				p.Provider, p.Name, quoteArgv(append([]string{prog, "nodes", "provisions", "destroy", p.ID}, flags...)))
+		}
+	}
+}
+
 func nodesDeleteUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s nodes delete <id> [flags]
 
 Deletes a node. Refused (409) while any service or database is still
 placed on it; drain it first with "%[1]s nodes drain <id>".
+A cloud server is not deleted with it: use "%[1]s nodes retire <id>" for that.
 
 Flags:
   --yes                     accepted for scripts; this command does not prompt

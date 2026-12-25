@@ -182,10 +182,11 @@ func (rt *Router) routeClaims(ctx context.Context) ([]hostClaim, error) {
 	if err != nil {
 		return nil, fmt.Errorf("list apps: %w", err)
 	}
-	res := rt.fallbackResolver(ctx)
-	for _, svc := range svcs {
-		if d, ok := res.Domain(svc.Name); ok {
-			add(d, fmt.Sprintf("app %q (its automatic hostname)", svc.Name), svc.Name)
+	for _, res := range rt.servedResolvers(ctx) {
+		for _, svc := range svcs {
+			if d, ok := res.Domain(svc.Name); ok {
+				add(d, fmt.Sprintf("app %q (its automatic hostname)", svc.Name), svc.Name)
+			}
 		}
 	}
 	sites, err := rt.staticSites.ListStaticSites(ctx)

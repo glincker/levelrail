@@ -3,6 +3,7 @@ package alerting
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"strings"
 	"sync"
@@ -37,13 +38,15 @@ const containerHashLen = 8
 // RestartTracker counts each container start after a container's first as a restart, since a crashloop is repeated restarts.
 type RestartTracker struct {
 	mu       sync.Mutex
-	restarts map[string][]time.Time   // resourceID -> restart timestamps, oldest first
-	byName   map[string][]time.Time   // container name -> restart timestamps, oldest first
-	ooms     map[string][]time.Time   // resourceID -> kernel OOM kill timestamps, oldest first
-	seen     map[string]bool          // container names whose first start has already been observed
-	exits    map[string]containerExit // container name -> how it last stopped, until its next start
-	history  RestartHistory           // optional
-	recorder RestartRecorder          // optional: persists each restart as a metric sample, nil in every existing test in this package
+	restarts map[string][]time.Time    // resourceID -> restart timestamps, oldest first
+	workers  map[workerKey][]time.Time // worker process -> restart timestamps, kept apart so they never count as the web release's
+	byName   map[string][]time.Time    // container name -> restart timestamps, oldest first
+	ooms     map[string][]time.Time    // resourceID -> kernel OOM kill timestamps, oldest first
+	seen     map[string]bool           // container names whose first start has already been observed
+	exits    map[string]containerExit  // container name -> how it last stopped, until its next start
+	history  RestartHistory            // optional
+	stops    StopObserver              // optional
+	recorder RestartRecorder           // optional: persists each restart as a metric sample, nil in every existing test in this package
 	logger   *slog.Logger
 }
 
@@ -51,6 +54,7 @@ type RestartTracker struct {
 func NewRestartTracker() *RestartTracker {
 	return &RestartTracker{
 		restarts: make(map[string][]time.Time),
+		workers:  make(map[workerKey][]time.Time),
 		byName:   make(map[string][]time.Time),
 		ooms:     make(map[string][]time.Time),
 		seen:     make(map[string]bool),
@@ -70,6 +74,11 @@ func (t *RestartTracker) WithRecorder(recorder RestartRecorder, logger *slog.Log
 
 // Observe records one start event for containerName, owned by resourceID, and is safe for concurrent use.
 func (t *RestartTracker) Observe(resourceID, containerName string, at time.Time) {
+	t.observe(resourceID, "", containerName, at)
+}
+
+// observe is Observe with the worker process containerName runs, empty for web.
+func (t *RestartTracker) observe(resourceID, process, containerName string, at time.Time) {
 	t.mu.Lock()
 	exit := t.exits[containerName]
 	delete(t.exits, containerName)
@@ -83,14 +92,20 @@ func (t *RestartTracker) Observe(resourceID, containerName string, at time.Time)
 		}
 		return
 	}
-	t.restarts[resourceID] = append(t.restarts[resourceID], at)
+	if process == "" {
+		t.restarts[resourceID] = append(t.restarts[resourceID], at)
+	} else {
+		key := workerKey{resourceID, process}
+		t.workers[key] = append(t.workers[key], at)
+	}
 	t.byName[containerName] = append(t.byName[containerName], at)
 	recorder := t.recorder
 	logger := t.logger
 	t.mu.Unlock()
 	t.recordHistory(history, resourceID, containerName, at, exit)
 
-	if recorder == nil {
+	// The restart metric describes the web release, and rollback decisions read it.
+	if recorder == nil || process != "" {
 		return
 	}
 	serviceName, ok := strings.CutPrefix(resourceID, "service:")
@@ -162,6 +177,7 @@ func (t *RestartTracker) Prune(olderThan time.Time) {
 		}
 	}
 	pruneTimes(t.ooms, olderThan)
+	pruneTimes(t.workers, olderThan)
 	for name, e := range t.exits {
 		if !e.at.After(olderThan) {
 			delete(t.exits, name)
@@ -219,12 +235,24 @@ func (t *RestartTracker) Run(ctx context.Context, source EventSource, services S
 			if !ok {
 				return nil
 			}
-			if ev.Action != docker.EventStart && ev.Action != docker.EventOOM && ev.Action != docker.EventDie {
+			switch ev.Action {
+			case docker.EventStart, docker.EventOOM, docker.EventDie, docker.EventKill, docker.EventStop:
+			default:
 				continue
 			}
+			process := ""
 			resourceID, ok := resolveResourceID(known, ev.ContainerName)
 			if !ok {
+				resourceID, process, ok = resolveWorker(known, ev.ContainerName)
+			}
+			if !ok {
 				continue // not a container this tracker's known services own (someone else's container, or a service deleted since the last refresh)
+			}
+			if process == "" {
+				t.observeStop(ctx, resourceID, ev)
+			}
+			if ev.Action == docker.EventKill || ev.Action == docker.EventStop {
+				continue
 			}
 			if ev.Action == docker.EventDie {
 				t.noteExit(ev.ContainerName, ev.Time, ev.ExitCode, ev.HasExitCode)
@@ -232,10 +260,12 @@ func (t *RestartTracker) Run(ctx context.Context, source EventSource, services S
 			}
 			if ev.Action == docker.EventOOM {
 				t.noteOOM(ev.ContainerName, ev.Time)
-				t.ObserveOOM(resourceID, ev.Time)
+				if process == "" {
+					t.ObserveOOM(resourceID, ev.Time)
+				}
 				continue
 			}
-			t.Observe(resourceID, ev.ContainerName, ev.Time)
+			t.observe(resourceID, process, ev.ContainerName, ev.Time)
 		}
 	}
 }
@@ -250,17 +280,19 @@ func resolveResourceID(services []store.DesiredService, containerName string) (r
 		if !hasPrefix {
 			continue
 		}
-		// Replicas 1 and up carry an extra "-rN" after the hash.
-		hash, replica, hasReplica := strings.Cut(suffix, "-r")
-		if len(hash) != containerHashLen || !isHexString(hash) {
-			continue
-		}
-		if hasReplica && !isDecimal(replica) {
+		if !isReleaseSuffix(suffix) {
 			continue
 		}
 		return "service:" + svc.Name, true
 	}
 	return "", false
+}
+
+// isReleaseSuffix matches the image hash ending of a container name; replicas 1
+// and up carry an extra "-rN" after it.
+func isReleaseSuffix(suffix string) bool {
+	hash, replica, hasReplica := strings.Cut(suffix, "-r")
+	return len(hash) == containerHashLen && isHexString(hash) && (!hasReplica || isDecimal(replica))
 }
 
 func isDecimal(s string) bool {
@@ -286,14 +318,111 @@ func isHexString(s string) bool {
 
 // EvaluateCrashloop evaluates one crashloop rule with no extra debounce, since RestartWindow already requires sustained restarts.
 func EvaluateCrashloop(tracker *RestartTracker, r Rule, now time.Time) Rule {
-	count := tracker.CountSince(r.ResourceID, now.Add(-r.RestartWindow))
+	next, _ := evaluateCrashloop(tracker, r, now)
+	return next
+}
 
-	next := r
+// evaluateCrashloop adds a notice naming the worker when a worker process, not web, is the one looping.
+func evaluateCrashloop(tracker *RestartTracker, r Rule, now time.Time) (Rule, string) {
+	since := now.Add(-r.RestartWindow)
+	count := tracker.CountSince(r.ResourceID, since)
+	next, notice := r, ""
+	if process, n := tracker.WorstWorkerSince(r.ResourceID, since); n > count {
+		if count < r.RestartCountThreshold && n >= r.RestartCountThreshold {
+			next.Subject = strings.TrimPrefix(r.ResourceID, "service:")
+			notice = workerNotice(next.Subject, process, n, r.RestartWindow)
+		}
+		count = n
+	}
+
 	next.LastEvaluatedAt = &now
 	v := float64(count)
 	next.LastValue = &v
 
-	return advanceState(next, r, count >= r.RestartCountThreshold, 0, now)
+	return advanceState(next, r, count >= r.RestartCountThreshold, 0, now), notice
+}
+
+// workerSep and releaseProcess mirror the application reconciler's container names.
+const (
+	workerSep      = "_p_"
+	releaseProcess = "release"
+)
+
+type workerKey struct{ resourceID, process string }
+
+// resolveWorker matches a worker container, SERVICE_p_PROCESS-HASH. Release and
+// init containers exit by design and are not workers.
+func resolveWorker(services []store.DesiredService, containerName string) (resourceID, process string, ok bool) {
+	for _, svc := range services {
+		rest, found := strings.CutPrefix(containerName, svc.Name+workerSep)
+		if !found {
+			continue
+		}
+		for i := range rest {
+			if i > 0 && rest[i] == '-' && isReleaseSuffix(rest[i+1:]) {
+				return "service:" + svc.Name, rest[:i], rest[:i] != releaseProcess
+			}
+		}
+	}
+	return "", "", false
+}
+
+// WorstWorkerSince returns resourceID's worker process with the most restarts after since.
+func (t *RestartTracker) WorstWorkerSince(resourceID string, since time.Time) (process string, count int) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	for key, stamps := range t.workers {
+		if key.resourceID != resourceID {
+			continue
+		}
+		n := countAfter(stamps, since)
+		if n > count || (n == count && n > 0 && key.process < process) {
+			process, count = key.process, n
+		}
+	}
+	return process, count
+}
+
+// worstWorkerAnyApp is WorstWorkerSince over every app.
+func (t *RestartTracker) worstWorkerAnyApp(since time.Time) (resourceID, process string, count int) {
+	if t == nil {
+		return "", "", 0
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	for key, stamps := range t.workers {
+		n := countAfter(stamps, since)
+		before := key.resourceID < resourceID || (key.resourceID == resourceID && key.process < process)
+		if n > count || (n == count && n > 0 && before) {
+			resourceID, process, count = key.resourceID, key.process, n
+		}
+	}
+	return resourceID, process, count
+}
+
+// webCrashlooping reports whether web itself meets the rule. Auto rollback asks
+// this, since a looping worker is no reason to roll the web release back.
+func (t *RestartTracker) webCrashlooping(r Rule, now time.Time) bool {
+	return t.CountSince(r.ResourceID, now.Add(-r.RestartWindow)) >= r.RestartCountThreshold
+}
+
+func (t *RestartTracker) workerCrashlooping(r Rule, now time.Time) bool {
+	_, n := t.WorstWorkerSince(r.ResourceID, now.Add(-r.RestartWindow))
+	return n >= r.RestartCountThreshold
+}
+
+func countAfter(stamps []time.Time, since time.Time) int {
+	n := 0
+	for _, ts := range stamps {
+		if ts.After(since) {
+			n++
+		}
+	}
+	return n
+}
+
+func workerNotice(app, process string, count int, window time.Duration) string {
+	return fmt.Sprintf("%s worker %s restarted %d times in %s", app, process, count, window)
 }
 
 // AutoRollbackTracker records the image each service was last auto-rolled back to, so a new bad deploy can trigger another rollback while the rule still fires.

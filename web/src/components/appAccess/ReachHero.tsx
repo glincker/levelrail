@@ -91,8 +91,8 @@ export function ReachHero({
           <ClipReveal text={addr.display} />
           {addr.display}
         </code>
-        <SecurityChip security={resolveSecurity(addr, probe)} />
-        <ScopeChip scope={addr.scope} />
+        <SecurityChip security={resolveSecurity(addr, probe, running)} />
+        {running ? <ScopeChip scope={addr.scope} /> : null}
         <div className="flex shrink-0 items-center gap-1">
           <a
             href={addr.href}

@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"sort"
 
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -86,6 +87,10 @@ func (x *executor) createApp(ctx context.Context, r *Resource, f map[string]any,
 	}
 	body := appBody(fields)
 	body["name"] = r.Name
+	if fields.Source != nil {
+		// No container runs until the first build replaces this marker.
+		body["image"], body["registry_credential"] = r.Name+spec.PendingImageTag, nil
+	}
 	// The policy goes in the create body, so the app never exists without it.
 	if fields.Egress != nil && fields.Egress.Mode != egressModeOpen {
 		body["egress"] = fields.Egress
@@ -137,6 +142,11 @@ func (x *executor) updateApp(ctx context.Context, r *Resource, f map[string]any,
 	// An unset field goes as an explicit null: PUT keeps omitted fields, and apply must clear them.
 	for k, v := range appBody(merged) {
 		body[k] = v
+	}
+	if fields.Source != nil {
+		// Builds own the image: sending it back would revert one that just finished.
+		delete(body, "image")
+		delete(body, "registry_credential")
 	}
 	if prune && len(merged.SecretEnv) == 0 && len(lw.SecretEnv) > 0 {
 		body["secret_env"] = []string{}
@@ -214,6 +224,9 @@ func (x *executor) afterApp(ctx context.Context, r *Resource, want appFields, li
 	volsChanged, err := x.syncVolumes(ctx, r.Name, want.Volumes, live, prune)
 	if err != nil {
 		return err
+	}
+	if held, _ := ctx.Value(noRestartKey{}).(bool); held {
+		return nil
 	}
 	if !x.opts.NoDeploy && live != nil && (len(envDirty) > 0 && envDirty[0] || len(setSecrets) > 0 || connsChanged || refsChanged || volsChanged || filesChanged) {
 		return x.do(ctx, http.MethodPost, app+"/restart", nil, nil)

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getStoredUsername } from '../lib/authStore'
+import { redactDraft } from '../lib/draftRedact'
 
 export const DRAFT_SAVE_DEBOUNCE_MS = 500
 const DEFAULT_TTL_HOURS = 72
 const HOUR_MS = 3_600_000
-const SECRET_FIELD = /password|secret|token|key/i
 const STORAGE_PREFIX = 'draft'
 
 export interface DraftOptions {
@@ -38,18 +38,6 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
 }
 
-function stripSecrets(value: unknown, omit: readonly string[]): unknown {
-  if (Array.isArray(value)) return value.map((v) => stripSecrets(v, omit))
-  if (!isRecord(value)) return value
-  const names = new Set(omit.map((n) => n.toLowerCase()))
-  const out: Record<string, unknown> = {}
-  for (const [k, v] of Object.entries(value)) {
-    if (SECRET_FIELD.test(k) || names.has(k.toLowerCase())) continue
-    out[k] = stripSecrets(v, omit)
-  }
-  return out
-}
-
 function read(storageKey: string, version: number): StoredDraft | null {
   try {
     const raw = window.localStorage.getItem(storageKey)
@@ -63,7 +51,16 @@ function read(storageKey: string, version: number): StoredDraft | null {
       window.localStorage.removeItem(storageKey)
       return null
     }
-    return { v: parsed.v, savedAt: parsed.savedAt, value: parsed.value }
+    const draft = {
+      v: parsed.v,
+      savedAt: parsed.savedAt,
+      value: redactDraft(parsed.value),
+    }
+    // Drafts saved before redaction may still hold values: scrub them.
+    if (JSON.stringify(draft.value) !== JSON.stringify(parsed.value)) {
+      write(storageKey, draft)
+    }
+    return draft
   } catch {
     return null
   }
@@ -118,8 +115,8 @@ export function useDraft<T extends object>(
 
   const save = useCallback(
     (next: T) => {
-      const safe = stripSecrets(next, omitRef.current)
-      const blank = stripSecrets(initialRef.current, omitRef.current)
+      const safe = redactDraft(next, omitRef.current)
+      const blank = redactDraft(initialRef.current, omitRef.current)
       if (JSON.stringify(safe) === JSON.stringify(blank)) {
         remove(storageKey)
         return

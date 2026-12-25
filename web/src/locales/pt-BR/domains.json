@@ -1,4 +1,5 @@
 {
+  "dnsElsewhere": "O DNS de {{zone}} está na {{provider}}, em uma conta não conectada aqui.",
   "readOnlyNotice": "Você tem acesso somente leitura. Peça a um administrador acesso de deploy para alterar estas configurações.",
   "authGate": {
     "badgeOn": "Gate de autenticação ativo",
@@ -248,10 +249,32 @@
     "notReachable": "Ainda não alcançável.",
     "error": "Não foi possível gerar a configuração"
   },
+  "hero": {
+    "reach": {
+      "ip": "Acessado pelo IP do servidor {{value}}",
+      "domain": "Acessado em {{value}}",
+      "tunnel": "Acessado por um túnel da Cloudflare"
+    },
+    "statsLabel": "Resumo de domínios",
+    "statDomains": "Domínios",
+    "statAttention": "Precisam de atenção",
+    "statExpiring": "Expirando",
+    "httpsOn": "Ativo",
+    "httpsOff": "Inativo"
+  },
+  "next": {
+    "attentionTitle_one": "{{count}} domínio precisa de atenção",
+    "attentionTitle_other": "{{count}} domínios precisam de atenção",
+    "attentionBody": "Há um problema de certificado, redirecionamento ou roteamento.",
+    "show": "Mostrar",
+    "httpsTitle": "Ativar HTTPS",
+    "dashboardTitle": "Dê ao painel um domínio próprio"
+  },
   "page": {
     "title": "Domínios",
     "description": "Todo domínio roteado para os seus apps.",
     "helpLabel": "Guia de domínios e ingress",
+    "railLabel": "Acesso ao servidor",
     "add": "Adicionar domínio",
     "count_one": "{{count}} domínio",
     "count_other": "{{count}} domínios",
@@ -261,6 +284,7 @@
     "noMatchBody": "Confira a grafia ou limpe o filtro.",
     "clearSearch": "Limpar filtro",
     "col": {
+      "health": "Situação",
       "domain": "Domínio",
       "app": "App",
       "dns": "DNS",
@@ -330,7 +354,6 @@
       "open": "Abrir {{domain}} em uma nova aba",
       "dnsRecord": "Mostrar registro DNS",
       "diagnose": "Diagnosticar",
-      "hideDiagnose": "Ocultar diagnóstico",
       "copy": "Copiar domínio",
       "copied": "Domínio copiado",
       "recheck": "Verificar DNS novamente",
@@ -410,6 +433,7 @@
       "target_unavailable": "Não roteado: o destino está indisponível."
     },
     "filter": {
+      "expiring": "Expirando",
       "label": "Filtrar por status",
       "all": "Todos",
       "attention": "Precisa de atenção",
@@ -680,6 +704,8 @@
     "doneLabel": "Concluído"
   },
   "serverAddress": {
+    "nasPorts": "As portas 80 e 443 pertencem ao sistema do NAS. O Levelrail escuta em {{http}} (HTTP), {{https}} (HTTPS) e {{dashboard}} (painel).",
+    "nasTunnel": "Configurar um túnel",
     "title": "Endereço do servidor",
     "ipv4": "IPv4",
     "ipv6": "IPv6",
@@ -707,7 +733,9 @@
     "recordValue": "Valor",
     "orInstead": "ou em vez disso",
     "recordsNone": "Defina um endereço público para ver o registro a criar.",
-    "dnsStatus": "Status do DNS"
+    "dnsStatus": "Status do DNS",
+    "unset": "O endereço público deste servidor não está definido.",
+    "unsetLink": "Definir endereço do servidor"
   },
   "enforcement": {
     "savedNotEnforced": "Salvo, mas não aplicado",
@@ -867,16 +895,6 @@
     "reset": "Usar o valor do servidor",
     "saved": "Limite de tamanho da requisição salvo."
   },
-  "banner": {
-    "description": "Aponte o seu próprio endereço web para um app. Os certificados HTTPS são configurados para você.",
-    "diagram": {
-      "domain": "app.example.com",
-      "certificate": "certificado",
-      "server": "servidor",
-      "browser": "navegador"
-    },
-    "noAppsAction": "Novo app"
-  },
   "editor": {
     "title": "Domínios",
     "descriptionBefore": "Domínios roteados para este app pela camada de ingress. O ACME e as configurações de domínio principal da plataforma ficam em ",
@@ -956,9 +974,6 @@
     }
   },
   "statusBar": {
-    "label": "Status dos domínios",
-    "httpsOn": "HTTPS ativado",
-    "httpsOff": "HTTPS não ativado",
     "enableHttps": "Ativar HTTPS",
     "parked": "{{count}} em espera",
     "httpsLabel": "HTTPS",
@@ -1362,9 +1377,7 @@
   },
   "firstRun": {
     "label": "Primeiros passos",
-    "step": "Passo {{n}}",
     "done": "Concluído",
-    "current": "Próximo",
     "deploy": {
       "title": "Fazer deploy de um app",
       "body": "Um domínio aponta para um app, então faça o deploy de um primeiro.",
@@ -1540,7 +1553,9 @@
       "kindApex": "Este é um domínio principal. Vamos sugerir conectar o www também no último passo.",
       "kindSubdomain": "Este é um subdomínio, ele precisa de um único registro.",
       "kindWww": "Este é um endereço www.",
-      "adding": "Adicionando..."
+      "adding": "Adicionando...",
+      "suggestions": "Sugestões",
+      "preview": "{{domain}} abrirá {{app}}. A seguir: apontar o domínio para este servidor."
     },
     "errors": {
       "empty": "Digite o domínio que você comprou, por exemplo example.com.",
@@ -1686,6 +1701,34 @@
       "off": "HTTPS desativado",
       "failed": "HTTPS falhou"
     },
-    "httpsSettings": "Configurações de HTTPS"
+    "httpsSettings": "Configurações de HTTPS",
+    "urlOffer": "Use também como URL do painel, para que passkeys e links o sigam.",
+    "urlSkip": "Agora não",
+    "urlUse": "Usar como URL do painel",
+    "urlSaved": "URL do painel salva."
+  },
+  "fixAll": {
+    "button_one": "Corrigir {{count}} domínio com problema",
+    "button_other": "Corrigir {{count}} domínios com problema",
+    "title": "Corrigir domínios com problema",
+    "group": {
+      "create": "Novos registros",
+      "replace": "Substituições"
+    },
+    "old": "Antes:",
+    "new": "Depois:",
+    "connector": "Substitui o conector do túnel.",
+    "exists": "O registro já está correto.",
+    "none": "Não é possível corrigir aqui.",
+    "planning": "Verificando...",
+    "cancelled": "Cancelado",
+    "result": {
+      "running": "Gravando...",
+      "done": "Concluído",
+      "changed": "Mudou e não foi gravado. Reabra para revisar."
+    },
+    "summary": "{{done}} concluídos, {{failed}} com falha",
+    "confirm_one": "Gravar {{count}} registro",
+    "confirm_other": "Gravar {{count}} registros"
   }
 }

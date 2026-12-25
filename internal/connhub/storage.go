@@ -120,6 +120,10 @@ func (s *Service) listBackupTargets(ctx context.Context) ([]Connection, error) {
 	}
 	out := make([]Connection, 0, len(rows))
 	for _, r := range rows {
+		// An Azure account key is not an S3 key, so it cannot be lent.
+		if strings.HasPrefix(r.Endpoint, store.AzureEndpointScheme) {
+			continue
+		}
 		out = append(out, Connection{
 			Ref: store.ConnectionRefBackupTarget + r.ID, Kind: KindBackup, Provider: r.Provider, Label: orDefault(r.Name, r.ID), Host: r.Endpoint,
 			AuthMethod: AuthToken, Health: HealthUnknown, Capabilities: []string{CapObjectStorage}, CreatedAt: parseTime(r.CreatedAt),

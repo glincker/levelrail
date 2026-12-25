@@ -17,7 +17,6 @@ import (
 
 	"github.com/glincker/levelrail/internal/catalog"
 	"github.com/glincker/levelrail/internal/compose"
-	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/quota"
 	"github.com/glincker/levelrail/internal/secrets"
@@ -35,6 +34,8 @@ type composeDeployResponse struct {
 	Notices  []composeNoticeResult `json:"notices,omitempty"`
 	Revision int                   `json:"revision,omitempty"`
 	Skipped  []string              `json:"skipped_services,omitempty"`
+	// Setup says how the first login and mail were handled when a template was installed.
+	Setup *templateSetupResult `json:"setup,omitempty"`
 }
 
 // composeNoticeResult is the wire shape of compose.Notice: a compose
@@ -80,12 +81,18 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 	}
 
 	opts := composeDeployOpts{profiles: splitProfiles(r.URL.Query().Get("profiles")), source: store.ComposeRevisionSourceAPI}
-	body, promptedEnv, ok := splitComposeEnvelope(w, r, body)
+	envelope, ok := splitComposeEnvelope(w, r, body)
 	if !ok {
 		return
 	}
-	opts.promptedArgs = promptedEnv
+	body = []byte(envelope.ComposeYAML)
+	opts.promptedArgs, opts.variables = envelope.Env, envelope.Variables
 	if in, ok := r.Context().Value(iacComposeKey{}).(iacComposeInput); ok {
+		// The declared environment is the only variable source there, so nothing undeclared slips in.
+		if len(opts.variables) > 0 {
+			writeError(w, http.StatusBadRequest, "variables are not accepted here, declare them in the app's env")
+			return
+		}
 		if !strictIaCCompose(w, body, in.env) {
 			return
 		}
@@ -99,6 +106,15 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 		// A tenant's template label is ignored: provenance comes from the catalog paths.
 		if _, ok := catalog.TemplateByID(id); ok && callerIsInstance(r) {
 			opts.source, opts.templateID = store.ComposeRevisionSourceTemplate, id
+		}
+		// The hold only closes the caller's own app, so it is planned whatever becomes of the label.
+		tpl, _, err := rt.resolveTemplate(r.Context(), id)
+		if err != nil {
+			rt.internalError(w, "api: deploy compose: resolve template failed", err, slog.String("template", id))
+			return
+		}
+		if opts.setup, ok = rt.planTemplateSetup(w, r, name, tpl.Access, tpl.Mail, nil, nil); !ok {
+			return
 		}
 	}
 	node, ok := rt.resolveRequestNode(w, r, r.URL.Query().Get("node_id"), r.URL.Query().Get("node_selector"))
@@ -199,6 +215,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		rt.internalError(w, "api: deploy compose: list previous services failed", err, slog.String("name", name))
 		return composeDeployResponse{}, false
 	}
+	// A preview's mail catcher is not in the file, so a redeploy must not prune it.
+	if opts.preview != nil {
+		previousServices = withoutPreviewMail(previousServices)
+	}
 	// A replace never moves an existing stack to another project.
 	if len(previousServices) > 0 {
 		opts.projectID = ""
@@ -206,6 +226,16 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	if opts.createOnly && len(previousServices) > 0 {
 		writeError(w, http.StatusConflict, msgNameUnavailable)
 		return composeDeployResponse{}, false
+	}
+	// The route checked the name before the lock, so another team's stack may hold it by now.
+	if len(previousServices) > 0 && !opts.noCaller && !opts.approved && !opts.sameStack {
+		ability := AbilityDeploy
+		if opts.suspended {
+			ability = AbilityWrite
+		}
+		if !rt.authorizeRefs(w, r, ability, notFoundAs(http.StatusNotFound, "app not found"), appRef(name)) {
+			return composeDeployResponse{}, false
+		}
 	}
 	file.InterpVars = appInterpVars(previousServices)
 	// Prompted command values never join InterpVars, so env, labels, user and
@@ -221,6 +251,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		}
 		file.InterpVars[k] = v
 	}
+	maps.Copy(file.InterpVars, opts.variables)
 	if opts.preview != nil {
 		opts.preview.prepareFile(file)
 	}
@@ -240,6 +271,12 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			MissingVariables: missing,
 		})
 		return composeDeployResponse{}, false
+	}
+	if len(previousServices) == 0 && opts.preview == nil {
+		if err := rt.dropComposeVariables(r.Context(), name); err != nil {
+			rt.internalError(w, "api: deploy compose: clear old variables failed", err, slog.String("name", name))
+			return composeDeployResponse{}, false
+		}
 	}
 	pending := &pendingComposeSecrets{rt: rt}
 	secretEnv, unresolved, err := compose.ResolveMagicVars(file, rt.generateComposeSecret(r.Context(), name, pending), rt.persistComposeSecret(r.Context(), name, pending))
@@ -266,6 +303,11 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		return composeDeployResponse{}, false
 	}
 	applyDatabaseLinks(name, services, previousServices, opts.databaseLinks)
+	builtHere, err := rt.pinBuiltImages(r.Context(), services, opts.built)
+	if err != nil {
+		rt.internalError(w, "api: deploy compose: look up built images failed", err, slog.String("name", name))
+		return composeDeployResponse{}, false
+	}
 	// New services join the target project before the gates, quota and save see them.
 	if opts.projectID != "" {
 		for i := range services {
@@ -288,6 +330,14 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	if !rt.composePolicyGate(w, r, previousServices, services, opts) {
 		return composeDeployResponse{}, false
 	}
+	// Before the protected gate, which already writes an approval hold.
+	untouched, ok := rt.composeLockGate(w, r, composeLockInput{
+		app: name, previous: previousServices, next: services, secretEnv: secretEnv, pending: pending, templateID: opts.templateID,
+		preview: opts.preview, noCaller: opts.noCaller,
+	})
+	if !ok {
+		return composeDeployResponse{}, false
+	}
 	// Every caller saves desired state below, so the protected gate lives here, before any write.
 	if !rt.composeProtectedGate(w, r, name, body, opts, bindMounts) {
 		return composeDeployResponse{}, false
@@ -301,14 +351,24 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		services[i].SecretEnv = append(services[i].SecretEnv, store.SecretEnvRefsFromNames(secretEnv[key])...)
 		services[i].IsTrial = isTrial
 		services[i].TemplateID = opts.templateID
+		// Generated secrets were appended after shape and would override the catcher's values.
+		if opts.preview != nil && opts.preview.mail != nil {
+			catchPreviewMailService(&services[i], opts.preview.mail.shared)
+		}
 	}
 	if msg := rt.composeEnvRefusal(r.Context(), services); msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
 		return composeDeployResponse{}, false
 	}
 	nodePins, ok := rt.applyComposeNodeTargets(w, r, name, file, services, opts.node)
-	if !ok {
+	if !ok || rt.refuseLockedPins(w, r, name, previousServices, untouched, nodePins) {
 		return composeDeployResponse{}, false
+	}
+	// From here on the protected members are out of the deploy: no save, secret, snapshot, attempt or prune.
+	members := previousServices
+	if len(untouched) > 0 {
+		services, previousServices = withoutMembers(services, untouched), withoutMembers(previousServices, untouched)
+		pending.dropNamespaces(untouched)
 	}
 	rt.applyFirstBootTimeout(r.Context(), opts.templateID, services)
 	if !rt.reviewCapabilityChange(w, name, previousServices, services, opts) {
@@ -327,6 +387,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 
 	// After the foreign volume check, so teardown never records a volume this preview may not touch.
 	if opts.preview != nil {
+		if err := rt.refuseLocalImagesOfOthers(r.Context(), name, services, nodePins); err != nil {
+			writeError(w, http.StatusForbidden, err.Error())
+			return composeDeployResponse{}, false
+		}
 		if err := rt.isolatePreviewVolumes(r.Context(), name, services); err != nil {
 			writeError(w, http.StatusConflict, err.Error())
 			return composeDeployResponse{}, false
@@ -368,7 +432,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		// Runs before the name locks release, so no other owner can take a name in between.
 		defer func() {
 			if !applied {
-				if len(previousServices) == 0 {
+				if len(members) == 0 {
 					// A half applied first deploy has no gate or usable preview, so none of it may stay.
 					opts.preview.leftover = rt.teardownPreviewApp(context.WithoutCancel(r.Context()), name)
 				}
@@ -408,11 +472,18 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	app := store.App{ID: name, Name: name, CreatedAt: now, UpdatedAt: now}
 	if opts.preview != nil {
 		app.ProjectID = opts.preview.project
+	} else if app.ProjectID, err = rt.composeGroupProject(r.Context(), name, members); err != nil {
+		rt.internalError(w, "api: deploy compose: load app failed", err, slog.String("name", name))
+		return composeDeployResponse{}, false
 	}
 	if err := rt.appCompose.SaveApp(r.Context(), app); err != nil {
 		rt.internalError(w, "api: deploy compose: save app failed", err, slog.String("name", name))
 		return composeDeployResponse{}, false
 	}
+	if !rt.holdTemplateSetup(w, r, opts.setup, services, previousServices) {
+		return composeDeployResponse{}, false
+	}
+	defer rt.dropUnusedHold(context.WithoutCancel(r.Context()), opts.setup)
 
 	traceComposePlan(r.Context(), trace, name, services)
 	out := make([]appResource, 0, len(services))
@@ -432,6 +503,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			rt.internalError(w, "api: deploy compose: save service failed", err, slog.String("service", svc.Name))
 			return composeDeployResponse{}, false
 		}
+		opts.setup.serviceSaved(svc.Name)
 		// The save does not write the project column, so file a new service here under the same lock.
 		newInProject := opts.projectID != "" && svc.ProjectID == opts.projectID && !composeHadService(previousServices, svc.Name)
 		if newInProject || (opts.preview != nil && svc.ProjectID != "") {
@@ -446,9 +518,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 				return composeDeployResponse{}, false
 			}
 		}
+		rt.templateServiceSaved(r, opts.setup, name, svc)
 		svcTrace := trace.Clone()
 		svcTrace.Note(r.Context(), deploytrace.StepComposeService, store.TraceStatusDone, "", composeServiceLine(svc))
-		attemptID := rt.recordResolvedDeployAttempt(r.Context(), svc, svc.Image, store.DeployAttemptSourceCompose, deploy.ImageResolution{}, svcTrace)
+		attemptID := rt.recordResolvedDeployAttempt(r.Context(), svc, svc.Image, store.DeployAttemptSourceCompose, builtHere[svc.Name], svcTrace)
 		if finish := finishSnapshot[svc.Name]; finish != nil {
 			finish(r.Context(), attemptID)
 		}
@@ -456,8 +529,14 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		out = append(out, toAppResource(svc))
 	}
 
+	for _, m := range members {
+		if untouched[m.Name] {
+			out = append(out, toAppResource(m))
+		}
+	}
+
 	rt.saveTemplateDefaults(r.Context(), templateDefaults)
-	rt.pruneStaleComposeServices(r.Context(), name, previousServices, services)
+	kept := rt.pruneStaleComposeServices(r.Context(), name, previousServices, services)
 
 	fileNotices := file.Notices()
 	notices := make([]composeNoticeResult, 0, len(fileNotices))
@@ -468,22 +547,30 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	if n := firewallNotice(services); n != nil {
 		notices = append(notices, *n)
 	}
+	if len(kept) > 0 {
+		notices = append(notices, composeKeptNotice(kept))
+	}
+	notices = append(notices, opts.setup.setupNotices()...)
 
 	revision := 0
 	// A preview is disposable: nothing that would outlive its teardown or lock its volumes.
 	if opts.preview == nil {
 		if stored := redactedComposeBody(rt.logger, body); stored != nil {
+			// Inherited values count too, or a rollback to this revision would pick up newer ones.
+			opts.variables = file.InterpVars
 			revision = rt.recordComposeRevision(r, name, stored, opts)
 		}
 		rt.autoProtectNewVolumes(r.Context(), previousServices, services)
 	}
 	rt.nudgeReconciler()
 	contractDone()
-	if seeds := envContractSeedRules(name, file, envContractSeedSource(opts.templateID)); len(seeds) > 0 && opts.preview == nil {
+	seeds := envContractSeedRules(name, file, envContractSeedSource(opts.templateID))
+	maps.DeleteFunc(seeds, func(member string, _ []store.EnvContractRule) bool { return untouched[member] })
+	if len(seeds) > 0 && opts.preview == nil {
 		go rt.seedEnvContract(r.Context(), seeds)
 	}
 	applied = true
-	return composeDeployResponse{AppID: name, Services: out, Notices: notices, Revision: revision, Skipped: skipped}, true
+	return composeDeployResponse{AppID: name, Services: out, Notices: notices, Revision: revision, Skipped: skipped, Setup: opts.setup.setupResult()}, true
 }
 
 // missingVariablesError is the 400 body listing every unset required variable.
@@ -521,7 +608,10 @@ func composeConfigChanged(prev, next store.DesiredService) bool {
 		!jsonEqual(prev.Runtime, next.Runtime) ||
 		prev.Port != next.Port ||
 		!ptrIntEqual(prev.HostPort, next.HostPort) ||
-		!slices.Equal(prev.PublishedPorts, next.PublishedPorts)
+		!slices.Equal(prev.PublishedPorts, next.PublishedPorts) ||
+		composeFilesChanged(prev, next) ||
+		// A rebuild under the same tag is new content the reference alone does not show.
+		(prev.Image == next.Image && prev.LocalImageID() != next.LocalImageID() && next.LocalImageID() != "")
 }
 
 func ptrIntEqual(a, b *int) bool {
@@ -534,19 +624,59 @@ func ptrIntEqual(a, b *int) bool {
 // recreateIfConfigChanged makes a redeploy apply its own edits: an existing
 // member whose config changed is recreated now, since the pending-changes
 // snapshot only exists for releases that went live and a broken one never did.
+// What the deploy approved is everything that was saved, so a member that still
+// waits for an earlier edit is recreated too. A stopped member stays stopped and
+// only gets a new identity, so its next start uses what was approved.
 func (rt *Router) recreateIfConfigChanged(ctx context.Context, previous []store.DesiredService, next store.DesiredService, forced bool) {
 	if rt.apps == nil {
 		return
 	}
 	for _, prev := range previous {
-		if prev.Name != next.Name || (!forced && !composeConfigChanged(prev, next)) {
+		if prev.Name != next.Name {
 			continue
 		}
+		stored, waits := rt.composeMemberWaits(ctx, prev, next)
+		if !forced && !waits && !composeConfigChanged(prev, next) {
+			return
+		}
+		mark := rt.newRecreateMark(ctx, stored)
 		if err := rt.apps.RestartService(ctx, next.Name); err != nil {
 			slog.Error("api: deploy compose: recreate changed service failed", "service", next.Name, "error", err)
+			return
+		}
+		if fresh, err := rt.apps.GetDesiredService(ctx, next.Name); err == nil && !fresh.Suspended {
+			mark.nonce = fresh.RestartNonce
+			rt.recreates.Store(next.Name, mark)
 		}
 		return
 	}
+}
+
+// composeMemberWaits returns next as stored, and whether it runs without something that was saved for it: this
+// deploy's mounts and address, or an older edit. Another image makes a new container by itself.
+func (rt *Router) composeMemberWaits(ctx context.Context, prev, next store.DesiredService) (store.DesiredService, bool) {
+	stored, err := rt.apps.GetDesiredService(ctx, next.Name)
+	if err != nil {
+		slog.Error("api: deploy compose: reload service failed", "service", next.Name, "error", err)
+		return next, false
+	}
+	if stored.ReleaseKey() != prev.ReleaseKey() {
+		return *stored, false
+	}
+	was, now := store.AppliedFields(prev), store.AppliedFields(*stored)
+	for _, field := range []string{store.AppliedFieldVolumes, store.AppliedFieldBindMounts, store.AppliedFieldBindAddr} {
+		if was[field] != now[field] {
+			return *stored, true
+		}
+	}
+	up := *stored
+	up.Suspended = false
+	res, err := rt.computePendingChanges(ctx, up)
+	if err != nil {
+		slog.Error("api: deploy compose: read waiting changes failed", "service", next.Name, "error", err)
+		return *stored, false
+	}
+	return *stored, res.Pending && !rt.recreateInFlight(ctx, up, up)
 }
 
 // pruneStaleComposeServices deletes every member of appName's previous
@@ -561,14 +691,20 @@ func (rt *Router) recreateIfConfigChanged(ctx context.Context, previous []store.
 // error: the new services this deploy actually asked for already
 // deployed successfully by the time this runs, and a stale sibling
 // left behind by a failed prune is a real but lesser problem than
-// discarding an otherwise-successful deploy over it.
-func (rt *Router) pruneStaleComposeServices(ctx context.Context, appName string, previous, current []store.DesiredService) {
+// discarding an otherwise-successful deploy over it. A protected member is
+// never deleted here; its name is returned so the deploy can report it.
+func (rt *Router) pruneStaleComposeServices(ctx context.Context, appName string, previous, current []store.DesiredService) []string {
+	var kept []string
 	keep := make(map[string]bool, len(current))
 	for _, svc := range current {
 		keep[svc.Name] = true
 	}
 	for _, svc := range previous {
 		if keep[svc.Name] {
+			continue
+		}
+		if rt.composePruneKept(ctx, appName, svc.Name) {
+			kept = append(kept, svc.Name)
 			continue
 		}
 		if err := rt.apps.DeleteDesiredService(ctx, svc.Name); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
@@ -584,6 +720,7 @@ func (rt *Router) pruneStaleComposeServices(ctx context.Context, appName string,
 			}
 		}
 	}
+	return kept
 }
 
 // generateComposeSecret resolves one compose.ResolveMagicVars
@@ -755,10 +892,49 @@ func (rt *Router) admitComposeNamespaces(w http.ResponseWriter, r *http.Request,
 			return false
 		}
 	}
+	fresh := names
 	if noCaller {
-		return rt.refuseForeignServiceNames(r.Context(), w, name, previous, names)
+		if !rt.refuseForeignServiceNames(r.Context(), w, name, previous, names) {
+			return false
+		}
+	} else {
+		if !rt.authorizeServiceNames(w, r, name, append([]string{name}, names...)) {
+			return false
+		}
+		// A push deploy already recorded its own row under the stack name, a caller's deploy has none.
+		if len(previous) == 0 {
+			fresh = append([]string{name}, names...)
+		}
 	}
-	return rt.authorizeServiceNames(w, r, name, names)
+	// The caller holds every name lock and nothing is written yet.
+	for _, n := range fresh {
+		if member[n] {
+			continue
+		}
+		if err := rt.clearStaleDeployHistory(r.Context(), n); err != nil {
+			rt.internalError(w, "api: deploy compose: clear stale history", err, slog.String("name", n))
+			return false
+		}
+	}
+	return true
+}
+
+// composeGroupProject is the project a redeploy keeps on the app group: static sites of the group are
+// authorized by it once no service is left. A leftover empty group gives none.
+func (rt *Router) composeGroupProject(ctx context.Context, name string, previous []store.DesiredService) (string, error) {
+	app, err := rt.appGroups.GetAppByName(ctx, name)
+	if errors.Is(err, store.ErrAppNotFound) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("look up app group %q: %w", name, err)
+	}
+	if len(previous) == 0 {
+		if refs, err := rt.siteGroupRefs(ctx, name); err != nil || len(refs) == 0 {
+			return "", err
+		}
+	}
+	return app.ProjectID, nil
 }
 
 func composeSecretStorageKey(kind, key string) string {
@@ -991,34 +1167,46 @@ func (rt *Router) promptedArgSealed(ctx context.Context, app string, previous []
 type composeEnvelope struct {
 	ComposeYAML string            `json:"compose_yaml"`
 	Env         map[string]string `json:"env"`
+	// Variables fill ${VAR} forms in the file, so a first deploy can supply required ones.
+	Variables map[string]string `json:"variables"`
 }
+
+// composeVariableRe is the name shape ${VAR} accepts.
+var composeVariableRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 // promptedSecretKeyRe limits the envelope env to the keys a saved template
 // prompts for, so it cannot override other interpolation variables.
 var promptedSecretKeyRe = regexp.MustCompile(`^[A-Z0-9_]+_(COMMAND|ENTRYPOINT)_SECRET_[0-9]+$`)
 
-// splitComposeEnvelope returns the YAML and the prompted values. A body that is
+// splitComposeEnvelope returns the YAML with the prompted values and variables. A body that is
 // not JSON stays raw YAML whatever its Content-Type says; values are never logged.
-func splitComposeEnvelope(w http.ResponseWriter, r *http.Request, body []byte) ([]byte, map[string]string, bool) {
+func splitComposeEnvelope(w http.ResponseWriter, r *http.Request, body []byte) (composeEnvelope, bool) {
+	raw := composeEnvelope{ComposeYAML: string(body)}
 	mt, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	// Older clients label raw YAML as application/json, so only real JSON is an envelope.
 	if mt != "application/json" || !json.Valid(body) {
-		return body, nil, true
+		return raw, true
 	}
 	var env composeEnvelope
 	if err := json.Unmarshal(body, &env); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid compose request body")
-		return nil, nil, false
+		return composeEnvelope{}, false
 	}
 	// A JSON compose body from an SDK has no envelope key, so it stays raw YAML.
 	if env.ComposeYAML == "" {
-		return body, nil, true
+		return raw, true
 	}
 	for k := range env.Env {
 		if !promptedSecretKeyRe.MatchString(k) {
 			writeError(w, http.StatusBadRequest, "env key is not an install prompt: "+k)
-			return nil, nil, false
+			return composeEnvelope{}, false
 		}
 	}
-	return []byte(env.ComposeYAML), env.Env, true
+	for k := range env.Variables {
+		if !composeVariableRe.MatchString(k) {
+			writeError(w, http.StatusBadRequest, "variable name is not valid: "+k)
+			return composeEnvelope{}, false
+		}
+	}
+	return env, true
 }

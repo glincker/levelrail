@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"slices"
 	"testing"
 )
 
@@ -45,4 +46,43 @@ func TestDashboardURL_SurvivesIngressSettingsUpdate(t *testing.T) {
 	if got != "https://dash.example.com" {
 		t.Errorf("GetDashboardURL() = %q, want it untouched by UpdateIngressSettings", got)
 	}
+}
+
+func TestPreviousDashboardHosts(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	move := func(host string) {
+		t.Helper()
+		if err := db.UpdateIngressSettings(ctx, IngressSettings{PrimaryDomain: host}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := func(want ...string) {
+		t.Helper()
+		got, err := db.PreviousDashboardHosts(ctx)
+		if err != nil || !slices.Equal(got, want) {
+			t.Fatalf("PreviousDashboardHosts() = %v, %v; want %v", got, err, want)
+		}
+	}
+	move("a.example.com")
+	check()
+	move("typo.example.com")
+	move("b.example.com")
+	check("a.example.com", "typo.example.com")
+	move("b.example.com")
+	check("a.example.com", "typo.example.com")
+
+	if err := db.RetirePreviousDashboardHosts(ctx, "typo.example.com"); err != nil {
+		t.Fatal(err)
+	}
+	check("a.example.com", "typo.example.com")
+	if err := db.RetirePreviousDashboardHosts(ctx, "b.example.com"); err != nil {
+		t.Fatal(err)
+	}
+	check()
+
+	move("c.example.com")
+	check("b.example.com")
+	move("")
+	check()
 }

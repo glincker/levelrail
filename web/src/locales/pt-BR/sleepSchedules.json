@@ -2,7 +2,8 @@
   "title": "Agendamentos de suspensão",
   "rules": "Um agendamento roda com as permissões atuais da pessoa ou do token que o criou. Ele nunca acorda nada parado manualmente. Os apps precisam da suspensão por inatividade ativada.",
   "loading": "Carregando agendamentos...",
-  "empty": "Nenhuma agenda ainda. Escolha um modelo abaixo.",
+  "empty": "Nenhum ainda. Apps e bancos de dados ociosos podem ser suspensos à noite ou nos fins de semana.",
+  "emptyAction": "Criar um agendamento",
   "preset": {
     "nights": "Noites",
     "weekends": "Fins de semana off",

@@ -126,6 +126,11 @@ func (rt *Router) newRefCaller(r *http.Request) (*refCaller, error) {
 		c := m.caller
 		return &c, nil
 	}
+	// A typed nil memo is authMemoBypass: that caller wants a fresh answer.
+	memo, set := r.Context().Value(authMemoKey{}).(*authMemo)
+	if c, ok := r.Context().Value(readCallerKey{}).(refCaller); ok && (!set || memo != nil) {
+		return &c, nil
+	}
 	principalType, principalID, abilities, err := rt.callerPrincipal(r)
 	if err != nil {
 		return nil, fmt.Errorf("resolve caller: %w", err)
@@ -135,6 +140,18 @@ func (rt *Router) newRefCaller(r *http.Request) (*refCaller, error) {
 		return nil, fmt.Errorf("list policies: %w", err)
 	}
 	return &refCaller{principalType: principalType, principalID: principalID, abilities: abilities, policies: policies}, nil
+}
+
+type readCallerKey struct{}
+
+// withReadCaller resolves the caller once for a read that asks about it many times. Never use it
+// on a path that writes: a later policy change is not seen. On error each check resolves for itself.
+func (rt *Router) withReadCaller(r *http.Request) *http.Request {
+	c, err := rt.newRefCaller(r)
+	if err != nil {
+		return r
+	}
+	return r.WithContext(context.WithValue(r.Context(), readCallerKey{}, *c))
 }
 
 // authorizeReadableServices drops the services the caller may not read, the
@@ -392,15 +409,30 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 		rt.internalError(w, "api: service names: list members", err)
 		return false
 	}
+	// Joining a group with no service left would take over the static sites it holds.
+	groupRefs, err := rt.siteGroupRefs(r.Context(), appName)
+	if err != nil {
+		rt.internalError(w, "api: service names: check static sites of the app", err)
+		return false
+	}
+	if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusConflict, "an app named "+appName+" already exists"), groupRefs...) {
+		return false
+	}
 	member := map[string]bool{appName: true}
 	for _, p := range previous {
 		member[p.Name] = true
 	}
 	for _, n := range names {
-		if member[n] {
+		if member[n] && n != appName {
 			continue
 		}
 		if _, err := rt.apps.GetDesiredService(r.Context(), n); errors.Is(err, store.ErrServiceNotFound) {
+			if !rt.authorizeStaticSiteName(w, r, n) {
+				return false
+			}
+			if n == appName {
+				continue
+			}
 			taken, terr := rt.stackNameTaken(r.Context(), n)
 			if terr != nil {
 				rt.internalError(w, "api: service names: check stack name", terr)
@@ -418,6 +450,9 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 			rt.internalError(w, "api: service names: check existing service", err)
 			return false
 		}
+		if n == appName {
+			continue
+		}
 		if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusConflict, "an app named "+n+" already exists"), appRef(n)) {
 			return false
 		}
@@ -428,6 +463,13 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 	}
 	if _, err := rt.apps.GetDesiredService(r.Context(), appName); err == nil {
 		return true
+	}
+	if taken, err := rt.branchDeployNameTaken(r.Context(), appName); err != nil {
+		rt.internalError(w, "api: service names: check branch deploy name", err)
+		return false
+	} else if taken {
+		rt.writeNameTaken(r.Context(), w, appName, "an app named "+appName+" already exists")
+		return false
 	}
 	return rt.refuseDeniedNewName(w, r, appName)
 }

@@ -24,8 +24,12 @@ export type IdleChoice = (typeof IDLE_CHOICES)[number]
 const NAME_PATTERN = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
 const IMAGE_PATTERN = /^[^\s:@]+([:@]\S+)?$/
 
+export type FunctionSource = 'repo' | 'image' | 'starter'
+
 export interface FlowValues {
-  source: 'repo' | 'image'
+  source: FunctionSource
+  /** Preset id of the built-in starter to deploy when source is starter. */
+  starter?: string
   repoUrl: string
   ref: string
   directory: string
@@ -76,11 +80,12 @@ export function nameFromImage(image: string): string {
 }
 
 export function suggestName(input: {
-  source: 'repo' | 'image'
+  source: FunctionSource
   repoUrl: string
   image: string
   presetName: string
 }): string {
+  if (input.source === 'starter') return toKebab(input.presetName)
   const fromSource =
     input.source === 'image'
       ? nameFromImage(input.image)
@@ -110,6 +115,7 @@ export function isHttpUrl(raw: string): boolean {
 }
 
 function validateSource(v: FlowValues, e: FieldErrors) {
+  if (v.source === 'starter') return
   if (v.source === 'repo') {
     if (v.repoUrl.trim() === '') e.repoUrl = 'validation.repoRequired'
     else if (!isHttpUrl(v.repoUrl)) e.repoUrl = 'validation.repoInvalid'

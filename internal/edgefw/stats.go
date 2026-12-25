@@ -88,10 +88,14 @@ type Observation struct {
 	UA      string
 	Path    string
 	Host    string
+	Served  Served
 }
 
 type scope struct {
 	mu      sync.Mutex
+	owner   Owner
+	last    int64
+	detail  [detailSlots]detailBucket
 	minutes [ringMinutes]minuteBucket
 	hours   [ringHours]hourBucket
 	top     *topSet
@@ -107,6 +111,13 @@ func (s *scope) record(o Observation, withTop bool, capacity int) {
 		*b = minuteBucket{min: m}
 	}
 	b.c[o.Outcome]++
+	s.last = max(s.last, m)
+	slot := o.At.Unix() / detailSeconds
+	db := &s.detail[slot%detailSlots]
+	if db.slot != slot {
+		*db = detailBucket{slot: slot}
+	}
+	db.add(o)
 	if o.Reason != ReasonNone {
 		hb := &s.hours[h%ringHours]
 		if hb.hour != h {
@@ -160,13 +171,19 @@ type Stats struct {
 	mu     sync.RWMutex
 	global scope
 	hosts  map[string]*scope
+	shared map[OwnerKind]*scope
+	owners map[string]Owner
 	rules  map[string]*ruleCounter
 	tick   atomic.Uint64
+
+	maxHosts  func() int
+	liveMax   int
+	lastSweep time.Time
 }
 
 // NewStats builds empty stats.
 func NewStats(l Limits) *Stats {
-	return &Stats{lim: l, hosts: make(map[string]*scope), rules: make(map[string]*ruleCounter)}
+	return &Stats{lim: l, hosts: make(map[string]*scope), shared: make(map[OwnerKind]*scope), rules: make(map[string]*ruleCounter)}
 }
 
 // SetLimits replaces the capacities used for new tables.
@@ -176,25 +193,15 @@ func (s *Stats) SetLimits(l Limits) {
 	s.mu.Unlock()
 }
 
-// Observe records one request under the global scope and, within the host
-// cap, under its own host.
+// Observe records one request under the global scope and under the host it was for.
 func (s *Stats) Observe(o Observation) {
 	n := s.tick.Add(1)
 	s.mu.RLock()
 	lim := s.lim
-	h := s.hosts[o.Host]
 	s.mu.RUnlock()
 	withTop := lim.TopSample <= 1 || n%uint64(lim.TopSample) == 0
-	if h == nil && o.Host != "" {
-		s.mu.Lock()
-		if h = s.hosts[o.Host]; h == nil && len(s.hosts) < lim.MaxStatScopes {
-			h = &scope{}
-			s.hosts[o.Host] = h
-		}
-		s.mu.Unlock()
-	}
 	s.global.record(o, withTop, lim.TopCapacity)
-	if h != nil {
+	if h := s.scopeOf(o); h != nil {
 		h.record(o, withTop, lim.TopCapacity)
 	}
 }
@@ -258,20 +265,25 @@ func (s *Stats) RuleHits(id string, now time.Time) RuleHit {
 	return out
 }
 
-func (s *Stats) scopeFor(host string) *scope {
-	if host == "" {
-		return &s.global
-	}
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.hosts[host]
+// Series is the outcome series of one host, or of everything when host is empty.
+func (s *Stats) Series(host string, from, to time.Time, points int) []SeriesPoint {
+	return s.View(Filter{Host: host}).Series(from, to, points)
+}
+
+// Totals sums the outcome counts of one host, or of everything when host is empty.
+func (s *Stats) Totals(host string, from, to time.Time) [OutcomeCount]uint64 {
+	return s.View(Filter{Host: host}).Totals(from, to)
+}
+
+// Reasons sums the reason counters of one host, or of everything when host is empty.
+func (s *Stats) Reasons(host string, from, to time.Time) []ReasonCountRow {
+	return s.View(Filter{Host: host}).Reasons(from, to)
 }
 
 // Series returns outcome counts between from and to in at most points
 // buckets, each a whole number of minutes.
-func (s *Stats) Series(host string, from, to time.Time, points int) []SeriesPoint {
-	sc := s.scopeFor(host)
-	if sc == nil || !to.After(from) {
+func (v View) Series(from, to time.Time, points int) []SeriesPoint {
+	if len(v.scopes) == 0 || !to.After(from) {
 		return []SeriesPoint{}
 	}
 	if oldest := to.Add(-ringMinutes * time.Minute); from.Before(oldest) {
@@ -285,26 +297,30 @@ func (s *Stats) Series(host string, from, to time.Time, points int) []SeriesPoin
 	startMin := from.Unix() / 60
 	endMin := to.Unix() / 60
 	out := make([]SeriesPoint, 0, int(span/step)+1)
-	sc.mu.Lock()
-	defer sc.mu.Unlock()
 	for m := startMin; m <= endMin; m += step {
-		p := SeriesPoint{Time: time.Unix(m*60, 0).UTC()}
-		for k := m; k < m+step && k <= endMin; k++ {
-			if b := sc.minutes[k%ringMinutes]; b.min == k {
-				for i := range p.Counts {
-					p.Counts[i] += uint64(b.c[i])
-				}
+		out = append(out, SeriesPoint{Time: time.Unix(m*60, 0).UTC()})
+	}
+	for _, sc := range v.scopes {
+		sc.mu.Lock()
+		for k := startMin; k <= endMin; k++ {
+			b := &sc.minutes[k%ringMinutes]
+			if b.min != k {
+				continue
+			}
+			p := &out[(k-startMin)/step]
+			for i := range p.Counts {
+				p.Counts[i] += uint64(b.c[i])
 			}
 		}
-		out = append(out, p)
+		sc.mu.Unlock()
 	}
 	return out
 }
 
 // Totals sums the outcome counts between from and to.
-func (s *Stats) Totals(host string, from, to time.Time) [OutcomeCount]uint64 {
+func (v View) Totals(from, to time.Time) [OutcomeCount]uint64 {
 	var t [OutcomeCount]uint64
-	for _, p := range s.Series(host, from, to, ringMinutes) {
+	for _, p := range v.Series(from, to, ringMinutes) {
 		for i, n := range p.Counts {
 			t[i] += n
 		}
@@ -313,22 +329,20 @@ func (s *Stats) Totals(host string, from, to time.Time) [OutcomeCount]uint64 {
 }
 
 // Reasons sums reason counters over whole hours overlapping from..to.
-func (s *Stats) Reasons(host string, from, to time.Time) []ReasonCountRow {
-	sc := s.scopeFor(host)
+func (v View) Reasons(from, to time.Time) []ReasonCountRow {
 	out := []ReasonCountRow{}
-	if sc == nil {
-		return out
-	}
 	var sum [ReasonCount]uint64
-	sc.mu.Lock()
-	for h := from.Unix() / 3600; h <= to.Unix()/3600; h++ {
-		if b := sc.hours[h%ringHours]; b.hour == h {
-			for i, n := range b.c {
-				sum[i] += uint64(n)
+	for _, sc := range v.scopes {
+		sc.mu.Lock()
+		for h := from.Unix() / 3600; h <= to.Unix()/3600; h++ {
+			if b := sc.hours[h%ringHours]; b.hour == h {
+				for i, n := range b.c {
+					sum[i] += uint64(n)
+				}
 			}
 		}
+		sc.mu.Unlock()
 	}
-	sc.mu.Unlock()
 	for i := 1; i < int(ReasonCount); i++ {
 		if sum[i] > 0 {
 			out = append(out, ReasonCountRow{Reason: Reason(i).String(), Count: sum[i]})
@@ -360,16 +374,20 @@ type TopRow struct {
 // Top returns the busiest keys of dim over the last hour (the retained
 // window), most first.
 func (s *Stats) Top(host string, dim Dimension, now time.Time, n int) []TopRow {
-	sc := s.scopeFor(host)
-	if sc == nil {
-		return []TopRow{}
+	return s.View(Filter{Host: host}).Top(dim, now, n)
+}
+
+// Top merges the busiest keys of dim across the view, most first.
+func (v View) Top(dim Dimension, now time.Time, n int) []TopRow {
+	merged := map[tkey]*[sparkSlots]uint32{}
+	for _, sc := range v.scopes {
+		sc.mu.Lock()
+		if sc.top != nil {
+			sc.top.collect(dim, now, merged)
+		}
+		sc.mu.Unlock()
 	}
-	sc.mu.Lock()
-	defer sc.mu.Unlock()
-	if sc.top == nil {
-		return []TopRow{}
-	}
-	return sc.top.rows(dim, now, n)
+	return topRows(merged, n)
 }
 
 const routeDepth = 3

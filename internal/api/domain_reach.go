@@ -2,11 +2,17 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"net/http"
+	"slices"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/dnsrecords"
+	"github.com/glincker/levelrail/internal/dnszones"
 	"github.com/glincker/levelrail/internal/domainreach"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/tailnet"
 )
@@ -89,7 +95,8 @@ func (rt *Router) reachBlocked(ctx context.Context, domain string) (string, erro
 
 func reachResource(row store.DomainReach, blocked string, publicCert bool) domainReachResource {
 	res := domainreach.Detect(domainreach.Facts{
-		Override: domainreach.Mode(row.Override), Previous: domainreach.Mode(row.Detected), Blocked: blocked, PublicCert: publicCert,
+		Override: domainreach.Mode(row.Override), Previous: domainreach.Mode(row.Detected), PreviousReason: row.Reason,
+		Blocked: blocked, PublicCert: publicCert,
 		TailnetAddress: domainreach.Mode(row.Detected) == domainreach.Tailnet || tailnet.IsName(row.Domain),
 	})
 	out := domainReachResource{Domain: row.Domain, Mode: string(res.Mode), Source: res.Source, Reason: res.Reason, Suggestion: string(res.Suggestion)}
@@ -97,6 +104,150 @@ func reachResource(row store.DomainReach, blocked string, publicCert bool) domai
 		out.DetectedAt = &row.DetectedAt
 	}
 	return out
+}
+
+// autoDNS01Cache keeps the public address and each provider's zones between reconcile
+// passes, so a pass rarely waits on the network.
+type autoDNS01Cache struct {
+	mu     sync.Mutex
+	ip     string
+	ipAt   time.Time
+	ipMiss bool
+	zones  map[string]autoDNS01Zones
+}
+
+// autoDNS01Zones is one provider's last good zone list; known is false until one was read.
+type autoDNS01Zones struct {
+	list   []dnszones.Zone
+	known  bool
+	missed bool
+	at     time.Time
+}
+
+// autoDNS01Fresh reports whether an answer from at still stands; a missed one is retried sooner.
+func (rt *Router) autoDNS01Fresh(ctx context.Context, at time.Time, missed bool, ttlKey string) bool {
+	if missed {
+		ttlKey = runtimesettings.KeyIngressAutoDNS01Retry
+	}
+	return !at.IsZero() && time.Since(at) < rt.runtimeSettings.Duration(ctx, ttlKey)
+}
+
+// ServerBehindNAT reports that no local interface carries the public IPv4; false when unknown.
+func (rt *Router) ServerBehindNAT(ctx context.Context) bool {
+	ip := splitFamilies(rt.serverAddressOverrideIPs(ctx)).IPv4
+	if ip == "" {
+		ip = rt.autoDNS01PublicIPv4(ctx)
+	}
+	return rt.behindNAT(ip)
+}
+
+// autoDNS01PublicIPv4 is the probed public IPv4; a failed probe keeps the last one.
+func (rt *Router) autoDNS01PublicIPv4(ctx context.Context) string {
+	c := &rt.autoDNS01
+	c.mu.Lock()
+	ip, at, missed := c.ip, c.ipAt, c.ipMiss
+	c.mu.Unlock()
+	if rt.autoDNS01Fresh(ctx, at, missed, runtimesettings.KeyIngressAutoDNS01NATTTL) {
+		return ip
+	}
+	lctx, cancel := context.WithTimeout(ctx, rt.runtimeSettings.Duration(ctx, runtimesettings.KeyIngressAutoDNS01LookupTimeout))
+	defer cancel()
+	got := splitFamilies(rt.probedPublicIPs(lctx)).IPv4
+	if got != "" {
+		ip = got
+	}
+	c.mu.Lock()
+	c.ip, c.ipAt, c.ipMiss = ip, time.Now(), got == ""
+	c.mu.Unlock()
+	return ip
+}
+
+// AutoDNS01Zone says whether provider manages host's zone. Plugin zones do not count:
+// certificate DNS-01 cannot write to them.
+func (rt *Router) AutoDNS01Zone(ctx context.Context, provider, host string) domainreach.Zone {
+	zones, known := rt.autoDNS01ZoneList(ctx, provider)
+	if !known {
+		return domainreach.ZoneUnknown
+	}
+	names := make([]string, 0, len(zones))
+	for _, z := range zones {
+		names = append(names, z.Name)
+	}
+	name, ok := dnsrecords.MatchZone(host, names)
+	if !ok {
+		return domainreach.ZoneNotManaged
+	}
+	// Cloudflare lists zones it does not serve yet, and a CA cannot see records there.
+	if provider == dnszones.ProviderCloudflare && !slices.ContainsFunc(zones, func(z dnszones.Zone) bool {
+		return z.Status == "active" && dnsrecords.NormalizeName(z.Name)+"." == name
+	}) {
+		return domainreach.ZoneInactive
+	}
+	return domainreach.ZoneManaged
+}
+
+// autoDNS01ZoneList lists provider's public zones, at most one call per pass for all hosts.
+// An error or timeout keeps the last good list.
+func (rt *Router) autoDNS01ZoneList(ctx context.Context, provider string) ([]dnszones.Zone, bool) {
+	c := &rt.autoDNS01
+	c.mu.Lock()
+	hit := c.zones[provider]
+	c.mu.Unlock()
+	if rt.autoDNS01Fresh(ctx, hit.at, hit.missed, runtimesettings.KeyIngressAutoDNS01ZoneTTL) {
+		return hit.list, hit.known
+	}
+	lctx, cancel := context.WithTimeout(ctx, rt.runtimeSettings.Duration(ctx, runtimesettings.KeyIngressAutoDNS01LookupTimeout))
+	defer cancel()
+	// The list is shared by every caller, so it is read as the server, not as this caller.
+	list, err := rt.listProviderZones(asCloudflareSystem(lctx), provider)
+	hit.missed = err != nil
+	if err != nil {
+		rt.dnsDebug("auto dns01 zone lookup", err)
+	} else {
+		hit.list, hit.known = list, true
+	}
+	hit.at = time.Now()
+	c.mu.Lock()
+	if c.zones == nil {
+		c.zones = map[string]autoDNS01Zones{}
+	}
+	c.zones[provider] = hit
+	c.mu.Unlock()
+	return hit.list, hit.known
+}
+
+func (rt *Router) listProviderZones(ctx context.Context, provider string) ([]dnszones.Zone, error) {
+	all, err := rt.zoneProviders(ctx)
+	if err != nil {
+		return nil, err
+	}
+	p := all[provider]
+	if p == nil {
+		return nil, fmt.Errorf("api: dns provider %s is not connected", provider)
+	}
+	return publicZoneProvider{p}.ListZones(ctx)
+}
+
+// usesDNS01 reports that domain's certificate is ordered over DNS-01, so port 80 is not needed.
+func (rt *Router) usesDNS01(ctx context.Context, domain string) bool {
+	if rt.dns01ProviderCheck == nil || !rt.dns01ProviderCheck(ctx) {
+		return false
+	}
+	if rt.dns01HostCheck != nil && !rt.dns01HostCheck(ctx, domain) {
+		return false
+	}
+	if rt.runtimeSettings != nil && rt.runtimeSettings.Bool(ctx, runtimesettings.KeyIngressDNS01AllHosts) {
+		return true
+	}
+	if rt.domainReach == nil {
+		return false
+	}
+	row, err := rt.domainReach.GetDomainReach(ctx, domain)
+	if err != nil {
+		rt.logger.WarnContext(ctx, "api: domain reach: read", "error", err.Error())
+		return false
+	}
+	return reachResource(row, "", false).Mode == string(domainreach.DNS01)
 }
 
 func (rt *Router) loadReach(w http.ResponseWriter, r *http.Request) (row store.DomainReach, blocked string, ok bool) {

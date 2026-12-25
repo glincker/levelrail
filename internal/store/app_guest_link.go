@@ -11,6 +11,9 @@ import (
 // ErrGuestLinkNotFound is returned for a link that does not exist on that app.
 var ErrGuestLinkNotFound = errors.New("store: guest link not found")
 
+// ErrGuestLinkAppGone is returned when the app or preview was removed before the link was saved.
+var ErrGuestLinkAppGone = errors.New("store: guest link app was removed")
+
 // GuestLink invites someone to one signed-in app until it expires or is revoked.
 type GuestLink struct {
 	ID         string
@@ -52,12 +55,22 @@ func scanGuestLink(row interface{ Scan(...any) error }, extra ...any) (GuestLink
 	return l, nil
 }
 
-// CreateGuestLink stores l.
+// CreateGuestLink stores l while its app or preview exists: a link saved after the removal
+// would come back to life with a new app of the same name.
 func (db *DB) CreateGuestLink(ctx context.Context, l GuestLink) error {
-	_, err := db.ExecContext(ctx, `INSERT INTO app_guest_links (id, app, label, token_hash, created_by, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-		l.ID, l.App, l.Label, l.TokenHash, l.CreatedBy, gateTime(l.CreatedAt), gateTime(l.ExpiresAt))
+	res, err := db.ExecContext(ctx, `INSERT INTO app_guest_links (id, app, label, token_hash, created_by, created_at, expires_at)
+		SELECT ?, ?, ?, ?, ?, ?, ?
+		WHERE EXISTS (SELECT 1 FROM desired_services WHERE name = ?) OR EXISTS (SELECT 1 FROM preview_environments WHERE preview_app_id = ?)`,
+		l.ID, l.App, l.Label, l.TokenHash, l.CreatedBy, gateTime(l.CreatedAt), gateTime(l.ExpiresAt), l.App, l.App)
 	if err != nil {
 		return fmt.Errorf("store: create guest link: %w", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("store: create guest link: %w", err)
+	}
+	if n == 0 {
+		return ErrGuestLinkAppGone
 	}
 	return nil
 }

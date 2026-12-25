@@ -35,6 +35,8 @@ type drainPlanResponse struct {
 	Items  []drainPlanItem `json:"items"`
 	Moves  int             `json:"moves"`
 	Stays  int             `json:"stays"`
+	// Retire is set only with ?retire=true, because it asks the server's agent.
+	Retire *nodeRetireCheck `json:"retire,omitempty"`
 }
 
 // handleGetDrainPlan previews a drain: where each app and database would move and what cannot.
@@ -43,7 +45,8 @@ func (rt *Router) handleGetDrainPlan(w http.ResponseWriter, r *http.Request) {
 	// ref: 367d6f67868c
 	id := r.PathValue("id")
 	ctx := r.Context()
-	if _, err := rt.nodes.GetNode(ctx, id); errors.Is(err, store.ErrNodeNotFound) {
+	node, err := rt.nodes.GetNode(ctx, id)
+	if errors.Is(err, store.ErrNodeNotFound) {
 		writeError(w, http.StatusNotFound, "node not found")
 		return
 	} else if err != nil {
@@ -81,7 +84,6 @@ func (rt *Router) handleGetDrainPlan(w http.ResponseWriter, r *http.Request) {
 		}
 		out.Items = append(out.Items, item)
 	}
-	var err error
 	if rt.multiNode != nil {
 		methods := map[string]string{}
 		err = rt.planViaExecutor(ctx, id, target, add, methods)
@@ -94,6 +96,14 @@ func (rt *Router) handleGetDrainPlan(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		rt.internalError(w, "api: drain plan failed", err, slog.String("node_id", id))
 		return
+	}
+	if r.URL.Query().Get("retire") == "true" {
+		check, err := rt.checkNodeRetire(ctx, node)
+		if err != nil {
+			rt.internalError(w, "api: node retire check failed", err, slog.String("node_id", id))
+			return
+		}
+		out.Retire = &check
 	}
 	writeJSON(w, http.StatusOK, out)
 }

@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/alert'
 import {
   PlugGlassIcon,
@@ -16,6 +19,7 @@ import {
 } from '@/components/ui/select'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
+import { offerRestart } from '../lib/offerRestart'
 import { DisconnectConnectionDialog } from './ConnectionCard'
 import { useSetAppStorage, useClearAppStorage } from '../queries/apps'
 import { useBackupTargetsOptional } from '../queries/backupTargets'
@@ -42,6 +46,8 @@ import type { AppDetail } from '../types/appDetail'
 export function StorageAttachmentCard({ app }: { app: AppDetail }) {
   const [selectedTargetId, setSelectedTargetId] = useState('')
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const queryClient = useQueryClient()
+  const { t: tSvc } = useTranslation('appServices')
   const targetsQuery = useBackupTargetsOptional()
   const targets = targetsQuery.data ?? []
   const setAppStorage = useSetAppStorage()
@@ -72,11 +78,12 @@ export function StorageAttachmentCard({ app }: { app: AppDetail }) {
       {
         onSuccess: () => {
           setSelectedTargetId('')
-          toast.add({
-            title: 'Storage attached.',
-            description: `${app.name} now gets its bucket credentials as env vars.`,
-            type: 'success',
-          })
+          void offerRestart(
+            queryClient,
+            app.name,
+            'Storage attached.',
+            `${app.name} gets its bucket credentials as env vars.`,
+          )
         },
         onError: (error) => {
           toast.add({
@@ -93,11 +100,12 @@ export function StorageAttachmentCard({ app }: { app: AppDetail }) {
     clearAppStorage.mutate(app.name, {
       onSuccess: () => {
         setConfirmOpen(false)
-        toast.add({
-          title: 'Storage detached.',
-          description: `${app.name} no longer gets bucket credentials as env vars.`,
-          type: 'success',
-        })
+        void offerRestart(
+          queryClient,
+          app.name,
+          'Storage detached.',
+          `${app.name} drops the bucket env vars.`,
+        )
       },
       onError: (error) => {
         toast.add({
@@ -131,6 +139,18 @@ export function StorageAttachmentCard({ app }: { app: AppDetail }) {
                     ? `Bucket "${attachedTarget.bucket}". Credentials are injected as S3_* env vars at container start.`
                     : 'Credentials are injected as S3_* env vars at container start.'}
                 </p>
+                <ul
+                  aria-label={tSvc('backing.variables')}
+                  className="mt-2 flex flex-wrap gap-1"
+                >
+                  {(storageEnvKeysQuery.data ?? []).map((key) => (
+                    <li key={key}>
+                      <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs">
+                        {key}
+                      </code>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
             <DisconnectConnectionDialog
@@ -159,7 +179,13 @@ export function StorageAttachmentCard({ app }: { app: AppDetail }) {
             {targets.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 No buckets connected yet. Connect one from Settings &rarr;
-                Backup targets first.
+                Backup targets first.{' '}
+                <Link
+                  to="/settings/backup-targets"
+                  className="underline underline-offset-2"
+                >
+                  {tSvc('backing.connectBucket')}
+                </Link>
               </p>
             ) : (
               <Field>

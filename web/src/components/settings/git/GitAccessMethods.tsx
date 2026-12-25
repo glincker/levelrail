@@ -22,6 +22,7 @@ import {
 import type { GitConnectProvider } from '../../../lib/gitHost'
 import type { GitAccessInfo } from '../../../types/gitAccess'
 import type { GitProviderConnection } from '../../../types/gitConnections'
+import { useServerBase } from '../../../lib/serverAddress'
 
 const ICON: Record<AccessMethodId, UiIcon> = {
   oauth: PlugGlassIcon,
@@ -46,7 +47,7 @@ export function GitAccessMethods({
   provider,
   connections,
   info,
-  origin = window.location.origin,
+  origin,
   onOAuth,
   onToken,
 }: Readonly<{
@@ -59,7 +60,8 @@ export function GitAccessMethods({
 }>) {
   const { t } = useTranslation('gitConnect')
   const methods = GIT_ACCESS_METHODS[provider]
-  const recommended = recommendedMethod(provider, origin)
+  const { base } = useServerBase()
+  const recommended = recommendedMethod(provider, origin ?? base)
   const [now] = useState(() => Date.now())
 
   return (

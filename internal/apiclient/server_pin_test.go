@@ -125,9 +125,9 @@ func TestUnpinnedProfile_TrustOnFirstUse(t *testing.T) {
 }
 
 func TestCredentialsFile_RoundTripsServerPin(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	in := Credentials{APIURL: "https://x", Token: "t", InstanceID: "inst_1", Fingerprint: "ab-cd", ServerName: "Alpha"}
-	if err := WriteCredentialsFile("cli", "default", in); err != nil {
+	if err := WriteCredentialsFile("cli", "default", in, noProtect); err != nil {
 		t.Fatal(err)
 	}
 	out, err := ReadCredentialsFile("cli", "default")

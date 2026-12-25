@@ -1,0 +1,83 @@
+{
+  "column": "Déplacer les apps",
+  "open": "Déplacer les apps ici",
+  "title": "Déplacer les apps vers cette base",
+  "backTitle": "Ramener les apps",
+  "subtitle": "De {{from}} vers {{to}}",
+  "checking": "Vérification des deux bases et de chaque app liée...",
+  "close": "Fermer",
+  "confirm": "Déplacer les apps",
+  "goBack": "Revenir en arrière",
+  "tryLeft": "Réessayer les liens restants",
+  "keepOpen": "Gardez cette page ouverte jusqu'à la fin de l'opération.",
+  "planLabel": "Apps et variables qui seront déplacées",
+  "none": "Aucune app visible pour vous n'est liée à {{from}}.",
+  "noneMovable": "Aucune app ne peut être déplacée. Voir les raisons ci-dessus.",
+  "notMoved": "Non déplacée : {{reason}}",
+  "typeName": "Saisissez {{to}} pour confirmer",
+  "oneAtATime": "Chaque app redémarre, une à la fois. Tant que la dernière n'est pas déplacée, les apps écrivent dans les deux bases.",
+  "lost": "Les données écrites dans {{from}} depuis la sauvegarde ne sont pas dans {{to}}.",
+  "kept": "{{from}} est conservée, pas supprimée.",
+  "appYaml": "Un déploiement ultérieur d'un app.yaml qui nomme {{from}} ramène cette app. Modifiez-le aussi.",
+  "hidden": "Les apps que vous ne pouvez pas voir ne sont pas listées.",
+  "unrestarted": "Ces apps sont liées à {{to}} mais n'ont pas redémarré depuis le changement de leurs variables. Vérifiez-les, puis appliquez les changements en attente sur la page de l'app :",
+  "unrestartedUnknown": "Impossible de vérifier si une app attend encore un redémarrage.",
+  "progress": "Apps déplacées : {{done}} sur {{total}}",
+  "unverified": "Le serveur n'a pas pu afficher ses conteneurs, vérifiez à la main qu'elle fonctionne.",
+  "goBackNote": "{{from}} est conservée. Le retour n'est proposé que tant que cette fenêtre est ouverte. Les données écrites dans {{to}} y restent.",
+  "warning": {
+    "noRestore": "Aucune restauration terminée entre {{from}} et {{to}} n'a été trouvée. Vérifiez que {{to}} contient les données dont ces apps ont besoin.",
+    "versions": "Les versions diffèrent : {{engine}} {{fromVersion}} et {{toVersion}}.",
+    "backupSchedule": "{{from}} a une sauvegarde planifiée et {{to}} n'en a aucune."
+  },
+  "blocked": {
+    "managed": "elle est gérée par la stack {{detail}}, changez la base dans son fichier de stack",
+    "oneShot": "elle s'exécute jusqu'à son terme, un redémarrage relancerait sa tâche",
+    "stopped": "elle est arrêtée, démarrez-la d'abord",
+    "compose": "c'est un service de la stack compose {{detail}}, changez la base dans son fichier compose",
+    "pending": "elle a des changements enregistrés qu'un redémarrage appliquerait aussi ({{detail}}), appliquez-les d'abord"
+  },
+  "state": {
+    "waiting": "En attente",
+    "moving": "Déplacement",
+    "moved": "Déplacée",
+    "unverified": "Déplacée, non vérifiée",
+    "failed": "Échec",
+    "notStarted": "Non commencée",
+    "blocked": "Non déplacée"
+  },
+  "undo": {
+    "untouched": "L'app n'a pas été modifiée.",
+    "restored": "L'app a été remise sur {{from}} et un redémarrage a été demandé. Vérifiez qu'elle fonctionne.",
+    "pendingChange": "L'app a été remise sur {{from}} sans redémarrage. Elle affiche un changement en attente : appliquez-le sur la page de l'app avant de réessayer.",
+    "restartNeeded": "L'app a été remise sur {{from}} mais le redémarrage a échoué. Elle tourne peut-être encore sur {{to}} tant que vous ne la redémarrez pas.",
+    "mayChange": "Le déplacement n'a pas donné de réponse. L'app pointe maintenant vers {{from}}, mais sa variable peut encore passer à {{to}}. Vérifiez ses variables avant d'appliquer un changement en attente ou de la redémarrer.",
+    "stuck": "L'app n'a pas pu être remise en place. Elle pointe peut-être encore vers {{to}}. Vérifiez ses variables avant de la redémarrer."
+  },
+  "observed": {
+    "from": "{{envVar}} pointe maintenant vers {{from}}",
+    "to": "{{envVar}} pointe maintenant vers {{to}}",
+    "unknown": "{{envVar}} : impossible de lire sa cible"
+  },
+  "error": {
+    "same": "L'ancienne et la nouvelle base sont la même.",
+    "engines": "{{from}} est {{fromEngine}} et {{to}} est {{toEngine}}. Les apps ne peuvent passer qu'au même moteur.",
+    "oldServer": "Ce serveur ne peut pas encore déplacer les liens de base de données. Mettez-le d'abord à jour.",
+    "notProvisioned": "{{to}} n'est pas prête ({{status}}). Attendez qu'elle fonctionne.",
+    "targetStopped": "{{to}} est arrêtée. Démarrez-la d'abord.",
+    "targetNotReady": "{{to}} n'est pas encore prête. Attendez qu'elle fonctionne.",
+    "restoreUnfinished": "La restauration dans {{to}} est à l'état {{status}}, aucune app n'a donc été déplacée. Attendez sa réussite ou restaurez à nouveau.",
+    "notLinked": "{{app}} ne lie plus {{envVar}} à {{from}}.",
+    "selectedBlocked": "{{app}} ne peut pas être déplacée : {{detail}}",
+    "changed": "Les bases ou leurs liens ont changé depuis l'affichage du plan, rien n'a donc été déplacé. Lisez le nouveau plan et confirmez à nouveau.",
+    "nowBlocked": "Non modifiée : {{detail}}",
+    "cannotRestart": "Non modifiée, l'app ne peut pas être redémarrée maintenant : {{detail}}",
+    "unreadable": "Impossible de lire l'état de l'app : {{detail}}",
+    "linkFailed": "Le déplacement de {{envVar}} a échoué ou n'a pas donné de réponse claire : {{detail}}",
+    "noNetwork": "L'app tourne sur un autre serveur que {{to}} et aucun réseau privé ne les relie.",
+    "restartFailed": "Le redémarrage a échoué ou n'a pas donné de réponse claire : {{detail}}",
+    "noRestart": "Le serveur n'a enregistré aucun redémarrage de l'app.",
+    "deployFailed": "L'app n'a pas démarré sur {{to}} : {{detail}}",
+    "timeout": "L'app n'a pas fonctionné sur {{to}} à temps."
+  }
+}

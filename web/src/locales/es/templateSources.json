@@ -1,0 +1,88 @@
+{
+  "title": "Fuentes de plantillas",
+  "description": "Añade repositorios Git con tus propias plantillas, mira qué cambió y aprueba cada una.",
+  "permission": {
+    "title": "Se necesita acceso de administrador",
+    "description": "Solo un administrador puede gestionar las fuentes de plantillas."
+  },
+  "loadError": "No se pudieron cargar las fuentes de plantillas",
+  "retry": "Reintentar",
+  "cancel": "Cancelar",
+  "close": "Cerrar",
+  "keyFrom": "Clave de deploy de {{app}}",
+  "off": {
+    "title": "Las fuentes de plantillas están desactivadas",
+    "description": "Actívalas para añadir repositorios de plantillas. Nada se puede instalar hasta que lo apruebes.",
+    "action": "Activar",
+    "confirmTitle": "¿Permitir repositorios de plantillas externos?",
+    "confirmDescription": "Los administradores podrán añadir repositorios Git en hosts públicos. Cada plantilla se valida y necesita tu aprobación antes de instalarse.",
+    "done": "Las fuentes de plantillas están activadas"
+  },
+  "empty": {
+    "title": "Aún no hay fuentes de plantillas",
+    "description": "Añade un repositorio Git, sincronízalo y aprueba las plantillas en las que confías."
+  },
+  "add": {
+    "open": "Añadir fuente",
+    "title": "Añadir una fuente de plantillas",
+    "description": "El repositorio se guarda ahora y solo se descarga al sincronizarlo.",
+    "url": "Dirección del repositorio",
+    "urlHint": "HTTPS o SSH, en un host público. No incluyas una contraseña ni un token.",
+    "name": "Nombre",
+    "nameHint": "Letras minúsculas, dígitos y guiones. Las plantillas aparecen como nombre/plantilla.",
+    "ref": "Rama",
+    "refHint": "Déjalo vacío para usar la rama predeterminada.",
+    "keyApp": "App con la clave de deploy",
+    "keyAppHint": "Los repositorios SSH reutilizan la clave de deploy guardada en esta app.",
+    "footer": "Siguiente paso: sincronizar",
+    "submit": "Añadir fuente",
+    "done": "Se añadió {{name}}. Sincronízala para cargar sus plantillas."
+  },
+  "status": {
+    "ok": "Sincronizada",
+    "partial": "Sincronizada en parte",
+    "error": "Error de sincronización",
+    "pending": "Sin sincronizar"
+  },
+  "sync": {
+    "action": "Sincronizar",
+    "last": "Sincronizada",
+    "never": "Nunca sincronizada. Sincroniza para cargar sus plantillas.",
+    "added": "Nuevas:",
+    "changed": "Cambiadas, necesitan revisión:",
+    "removed": "Eliminadas:",
+    "skipped": "Omitidas:",
+    "noChanges": "Sin cambios desde la última sincronización."
+  },
+  "remove": {
+    "action": "Eliminar {{name}}",
+    "title": "¿Eliminar {{name}}?",
+    "description": "Se eliminan sus plantillas y aprobaciones. Las apps que ya instalaste desde ella siguen funcionando.",
+    "confirm": "Eliminar fuente",
+    "done": "Se eliminó {{name}}"
+  },
+  "entries": {
+    "label": "Plantillas de {{name}}",
+    "none": "No se encontraron plantillas válidas en este repositorio.",
+    "approved": "Aprobada",
+    "needsReview": "Necesita revisión",
+    "review": "Revisar",
+    "view": "Ver",
+    "reviewName": "Revisar {{name}}",
+    "more": "Mostrar más (quedan {{left}})"
+  },
+  "review": {
+    "title": "Revisar {{name}}",
+    "description": "Estos archivos vienen de un repositorio externo. Lee lo que ejecutan antes de aprobar.",
+    "hash": "Hash del contenido",
+    "exact": "Los archivos se muestran tal como son.",
+    "flagged": "Estos valores escritos directamente parecen secretos. Revísalos antes de aprobar.",
+    "flagLine": "{{file}}, línea {{line}}:",
+    "already": "Esta versión está aprobada.",
+    "approve": "Aprobar esta versión",
+    "reload": "Volver a cargar",
+    "done": "Se aprobó {{name}}",
+    "manifestFile": "Manifiesto (template.yaml)",
+    "composeFile": "Servicios (compose.yaml)"
+  }
+}

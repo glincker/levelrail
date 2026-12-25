@@ -38,7 +38,7 @@ func (rt *Router) DeployURLHost(ctx context.Context, serviceName string) string 
 	if base := rt.appsBaseDomain(ctx); base != "" {
 		return appBaseHost(serviceName, base)
 	}
-	if rt.publicHost == "" {
+	if rt.autoHostAddress(ctx) == "" {
 		return ""
 	}
 	// A retained copy carries an explicit domain, so it would be routed and get a
@@ -77,7 +77,22 @@ func (rt *Router) retainedDeployServices(ctx context.Context) map[string]bool {
 	for _, r := range rows {
 		out[r.ServiceName] = true
 	}
+	if err := rt.addCandidateServices(ctx, out); err != nil {
+		rt.logger.Warn("api: list deploy candidate services failed", slog.String("error", err.Error()))
+	}
 	return out
+}
+
+// addCandidateServices adds the services of versions on trial, which are hidden and managed like retained copies.
+func (rt *Router) addCandidateServices(ctx context.Context, out map[string]bool) error {
+	list, err := rt.candidates.ListDeployCandidates(ctx)
+	if err != nil {
+		return err
+	}
+	for _, c := range list {
+		out[c.ServiceName] = true
+	}
+	return nil
 }
 
 // listPublicApps is ListDesiredServices without the retained deploy services,

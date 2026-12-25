@@ -242,7 +242,8 @@
     "confirmTitle": "¿Restaurar {{version}}?",
     "confirmWithData": "El programa y la base de datos vuelven a como estaban en {{time}}. Todo lo guardado desde entonces se descarta. La base de datos reemplazada se conserva en el host.",
     "confirmBinaryOnly": "El programa vuelve a la versión anterior. La base de datos ya es compatible, así que no se pierde ningún cambio guardado.",
-    "started": "Restaurando {{version}} en el host. El resultado aparece en los intentos de actualización de arriba."
+    "started": "Restaurando {{version}} en el host. El resultado aparece en los intentos de actualización de arriba.",
+    "summary": "Se crea automáticamente antes de cada actualización"
   },
   "selfUpgrade": {
     "dbRestored": "La base de datos se restauró desde el snapshot. Se revirtieron {{minutes}} minutos de cambios hechos desde el snapshot.",

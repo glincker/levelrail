@@ -186,3 +186,49 @@ func TestDiffViewKindChangeDropsOldKind(t *testing.T) {
 		t.Errorf("materialized to ordinary:\n%s", back)
 	}
 }
+
+func TestDiffKeepsHostileNamesInsideQuotesAndComments(t *testing.T) {
+	evil := "x\n; DROP TABLE users; --"
+	base := Snapshot{Tables: []Table{{Schema: "public", Name: "t", Columns: []Column{{Name: evil, Type: "integer"}}}}}
+	head := Snapshot{Tables: []Table{{Schema: "public", Name: "t", Columns: []Column{{Name: evil, Type: "integer", Default: "(1)", Generated: "s"}}}}}
+	for _, line := range strings.Split(strings.TrimSpace(Diff(base, head).SQL), "\n") {
+		if !strings.HasPrefix(line, "--") {
+			t.Errorf("name escaped its comment: %q", line)
+		}
+	}
+	// Two different tables whose joined names look alike must not be merged.
+	r := Diff(Snapshot{Tables: []Table{{Schema: "a.b", Name: "c"}}}, Snapshot{Tables: []Table{{Schema: "a", Name: "b.c"}}})
+	if r.Summary.Added != 1 || r.Summary.Removed != 1 {
+		t.Errorf("dotted names merged: %+v", r.Summary)
+	}
+	if got, ok := referencedTable("public", `FOREIGN KEY ("a REFERENCES z(") REFERENCES "s""x"."t.y"(id)`); !ok || got != key(`s"x`, "t.y") {
+		t.Errorf("referenced table = %q %v", got, ok)
+	}
+}
+
+func TestDiffMarksDataLossAndOrdersDrops(t *testing.T) {
+	r := Diff(baseSnap(), headSnap())
+	for _, c := range r.Changes {
+		want := c.Kind == ChangeRemoved && (c.Object == ObjectTable || c.Object == ObjectColumn)
+		if c.DataLoss != want {
+			t.Errorf("%s %s %s data loss = %v, want %v", c.Kind, c.Object, c.Name, c.DataLoss, want)
+		}
+	}
+	if !strings.Contains(r.SQL, `DROP COLUMN "legacy";`+dataLossNote) || strings.Contains(r.SQL, `TYPE bigint;`+dataLossNote) {
+		t.Errorf("wrong data loss notes:\n%s", r.SQL)
+	}
+	if strings.Index(r.SQL, "DROP VIEW") > strings.Index(r.SQL, "DROP TABLE") {
+		t.Errorf("a view must be dropped before the table it reads:\n%s", r.SQL)
+	}
+	for _, c := range []struct {
+		from, to string
+		want     bool
+	}{
+		{"character varying(10)", "character varying(20)", false}, {"character varying(20)", "character varying(10)", true},
+		{"character varying(20)", "text", false}, {"text", "character varying(5)", true}, {"bigint", "integer", true},
+	} {
+		if got := (colAlter{from: Column{Type: c.from}, to: Column{Type: c.to}}).mayLoseData(); got != c.want {
+			t.Errorf("%s to %s = %v, want %v", c.from, c.to, got, c.want)
+		}
+	}
+}

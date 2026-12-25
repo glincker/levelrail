@@ -173,6 +173,13 @@ func (rt *Router) setStatusWebhookPaused(w http.ResponseWriter, r *http.Request,
 	if paused {
 		reason = "paused by an operator"
 	}
+	// Queued rows are held first, so a resume sends nothing until a person asks.
+	if !paused {
+		if err := rt.holdIfPaused(r.Context(), r.PathValue("id")); err != nil {
+			rt.webhookError(w, "resume", err)
+			return
+		}
+	}
 	if err := rt.statusHooksStore.SetStatusWebhookPaused(r.Context(), r.PathValue("id"), paused, reason); err != nil {
 		rt.webhookError(w, "pause", err)
 		return
@@ -183,6 +190,14 @@ func (rt *Router) setStatusWebhookPaused(w http.ResponseWriter, r *http.Request,
 		return
 	}
 	writeJSON(w, http.StatusOK, toStatusWebhookResource(hook))
+}
+
+func (rt *Router) holdIfPaused(ctx context.Context, id string) error {
+	hook, err := rt.statusHooksStore.GetStatusWebhook(ctx, id)
+	if err != nil || !hook.Paused {
+		return err
+	}
+	return rt.statusHooks.Hold(ctx, id)
 }
 
 func (rt *Router) handlePauseStatusWebhook(w http.ResponseWriter, r *http.Request) {

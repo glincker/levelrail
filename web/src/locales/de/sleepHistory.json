@@ -136,6 +136,13 @@
     "sheetHelp": "Leerlaufzeit, Anfragen halten, Port-Wecken und Pfade, die nicht als Traffic zählen.",
     "static": "Eine statische Seite hat keinen Container, es gibt also nichts schlafen zu legen.",
     "open": "Tab Ruhezustand öffnen",
-    "pointer": "Diese App stoppen, solange niemand sie nutzt, im Tab Ruhezustand."
+    "pointer": "Diese App stoppen, solange niemand sie nutzt, im Tab Ruhezustand.",
+    "hold": {
+      "title": "Diese App kann gerade nicht aufwachen",
+      "changesPending": "Sie hat gespeicherte Änderungen, die beim Aufwachen ohne Genehmigung freigegeben werden könnten. Bitte einen Administrator, sie zu starten.",
+      "expired": "Sie ist abgelaufen. Entferne oder verlängere das Ablaufdatum und starte sie dann.",
+      "moving": "Sie wird gerade verschoben und kann danach wieder aufwachen.",
+      "unchecked": "Es konnte nicht geprüft werden, ob diese App aufwachen darf. Versuche es später erneut."
+    }
   }
 }

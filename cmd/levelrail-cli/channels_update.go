@@ -6,15 +6,15 @@ import (
 	"io"
 )
 
-// Full replace: every field to keep must be passed again, as with registry-credentials update.
+// The API replaces the whole channel, so anything not passed is filled from the stored one.
 func runChannelsUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "channels update", "print the updated channel as JSON to stdout and nothing else", stderr)
 	var messageTemplate, name, kind, notifyURL, pushoverUserKey, pushoverAPIToken, pagerDutyRoutingKey string
 	var resendAPIKey, resendTo, resendFrom, opsgenieAPIKey string
 	var disabled, notifyDeviceLogin, notifyDeviceLoginExpired bool
-	fs.StringVar(&name, "name", "", "display name for the channel (required)")
-	fs.StringVar(&kind, "kind", "", "channel kind: generic, slack, discord, telegram, email, pushover, pagerduty, teams, resend, ntfy, gotify, mattermost, lark, rocketchat, opsgenie, webex, googlechat, matrix, zulip (required)")
-	fs.StringVar(&notifyURL, "notify-url", "", "destination (webhook URL, Telegram sendMessage URL, email address, or PagerDuty routing key); required unless a kind-specific alternative below is set")
+	fs.StringVar(&name, "name", "", "display name for the channel (omit to keep)")
+	fs.StringVar(&kind, "kind", "", "channel kind: generic, slack, discord, telegram, email, pushover, pagerduty, teams, resend, ntfy, gotify, mattermost, lark, rocketchat, opsgenie, webex, googlechat, matrix, zulip (omit to keep; changing it needs a new destination)")
+	fs.StringVar(&notifyURL, "notify-url", "", "destination (webhook URL, Telegram sendMessage URL, email address, or PagerDuty routing key); omit to keep")
 	fs.StringVar(&pushoverUserKey, "pushover-user-key", "", "Pushover User Key (--kind pushover only, an alternative to --notify-url)")
 	fs.StringVar(&pushoverAPIToken, "pushover-api-token", "", "Pushover Application API Token (--kind pushover only, an alternative to --notify-url)")
 	fs.StringVar(&pagerDutyRoutingKey, "pagerduty-routing-key", "", "PagerDuty Events API v2 Integration/Routing Key (--kind pagerduty only, an alternative to --notify-url)")
@@ -38,13 +38,31 @@ func runChannelsUpdate(prog string, args []string, stdout, stderr io.Writer, loo
 		return exitUsage
 	}
 
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	all, err := client.ListNotificationChannels(context.Background())
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read notification channel %q: %w", id, err))
+	}
+	var stored *notificationChannelResource
+	for i := range all {
+		if all[i].ID == id {
+			stored = &all[i]
+		}
+	}
+	if stored != nil {
+		if name == "" {
+			name = stored.Name
+		}
+		if kind == "" {
+			kind = stored.Kind
+		}
+	}
 	if name == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--name is required"))
 	}
 	if kind == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--kind is required"))
 	}
-
 	resolvedURL := notifyURL
 	if resolvedURL == "" && kind == "pushover" && pushoverUserKey != "" && pushoverAPIToken != "" {
 		resolvedURL = buildPushoverNotifyURL(pushoverUserKey, pushoverAPIToken)
@@ -58,37 +76,35 @@ func runChannelsUpdate(prog string, args []string, stdout, stderr io.Writer, loo
 	if resolvedURL == "" && kind == "opsgenie" && opsgenieAPIKey != "" {
 		resolvedURL = buildOpsgenieNotifyURL(opsgenieAPIKey)
 	}
-	if resolvedURL == "" {
+	// A masked stored URL is fine to send back: the server keeps the real one.
+	keepURL := resolvedURL == "" && stored != nil && kind == stored.Kind
+	if keepURL {
+		resolvedURL = stored.NotifyURL
+	}
+	if resolvedURL == "" && !keepURL {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--notify-url is required (or, for --kind pushover, both --pushover-user-key and --pushover-api-token; or, for --kind pagerduty, --pagerduty-routing-key; or, for --kind resend, both --resend-api-key and --resend-to; or, for --kind opsgenie, --opsgenie-api-key)"))
 	}
 
 	enabled := !disabled
-	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-
 	req := updateNotificationChannelRequest{
 		Name: name, Kind: kind, NotifyURL: resolvedURL, Enabled: &enabled, NotifyDeviceLogin: notifyDeviceLogin, NotifyDeviceLoginExpired: notifyDeviceLoginExpired, MessageTemplate: messageTemplate,
 	}
-	all, err := client.ListNotificationChannels(context.Background())
-	if err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read notification channel %q: %w", id, err))
-	}
-	for _, c := range all {
-		if c.ID != id {
-			continue
-		}
-		// Optional settings the caller did not pass keep their stored values.
+	if stored != nil {
 		if !flagWasSet(fs, "disabled") {
-			enabled = c.Enabled
+			enabled = stored.Enabled
 		}
 		if !flagWasSet(fs, "notify-device-login") {
-			req.NotifyDeviceLogin = c.NotifyDeviceLogin
+			req.NotifyDeviceLogin = stored.NotifyDeviceLogin
 		}
 		if !flagWasSet(fs, "notify-device-login-expired") {
-			req.NotifyDeviceLoginExpired = c.NotifyDeviceLoginExpired
+			req.NotifyDeviceLoginExpired = stored.NotifyDeviceLoginExpired
 		}
 		if !flagWasSet(fs, "message-template") {
-			req.MessageTemplate = c.MessageTemplate
+			req.MessageTemplate = stored.MessageTemplate
 		}
+		// No flags for these; a full replace would otherwise drop them.
+		req.ProjectID = stored.ProjectID
+		req.InteractiveApprovals = stored.InteractiveApprovals && kind == stored.Kind
 	}
 	updated, err := client.UpdateNotificationChannel(context.Background(), id, req)
 	if err != nil {
@@ -106,22 +122,20 @@ func runChannelsUpdate(prog string, args []string, stdout, stderr io.Writer, loo
 
 func channelsUpdateUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s channels update <id> --name NAME --kind KIND --notify-url URL [flags]
-  %[1]s channels update <id> --name NAME --kind pushover --pushover-user-key KEY --pushover-api-token TOKEN [flags]
-  %[1]s channels update <id> --name NAME --kind pagerduty --pagerduty-routing-key KEY [flags]
-  %[1]s channels update <id> --name NAME --kind resend --resend-api-key KEY --resend-to EMAIL [flags]
-  %[1]s channels update <id> --name NAME --kind opsgenie --opsgenie-api-key KEY [flags]
+  %[1]s channels update <id> [--disabled] [--name NAME] [--notify-url URL] [flags]
+  %[1]s channels update <id> --kind pushover --pushover-user-key KEY --pushover-api-token TOKEN [flags]
+  %[1]s channels update <id> --kind pagerduty --pagerduty-routing-key KEY [flags]
+  %[1]s channels update <id> --kind resend --resend-api-key KEY --resend-to EMAIL [flags]
+  %[1]s channels update <id> --kind opsgenie --opsgenie-api-key KEY [flags]
 
-Fully replaces an existing notification channel's configuration: every
-flag you want kept must be passed again on this call, the same
-convention "registry-credentials update" uses. Fixing a typo'd
---notify-url no longer requires disconnecting and reconnecting the
-channel (which would also drop its recorded delivery history).
+Changes only what you pass: name, kind, destination and the other
+settings keep their stored values. Changing --kind needs a new
+destination. Delivery history is kept.
 
 Flags:
-  --name string                        display name for the channel (required)
-  --kind string                        channel kind: generic, slack, discord, telegram, email, pushover, pagerduty, teams, resend, ntfy, gotify, mattermost, lark, rocketchat, opsgenie, webex, googlechat, matrix, zulip (required)
-  --notify-url string                  destination (webhook URL, Telegram sendMessage URL, email address, or PagerDuty routing key)
+  --name string                        display name for the channel (omit to keep)
+  --kind string                        channel kind: generic, slack, discord, telegram, email, pushover, pagerduty, teams, resend, ntfy, gotify, mattermost, lark, rocketchat, opsgenie, webex, googlechat, matrix, zulip (omit to keep)
+  --notify-url string                  destination (webhook URL, Telegram sendMessage URL, email address, or PagerDuty routing key); omit to keep
   --pushover-user-key string           Pushover User Key (--kind pushover only, an alternative to --notify-url)
   --pushover-api-token string          Pushover Application API Token (--kind pushover only, an alternative to --notify-url)
   --pagerduty-routing-key string       PagerDuty Events API v2 Integration/Routing Key (--kind pagerduty only, an alternative to --notify-url)

@@ -66,3 +66,21 @@ func TestHandleCancelDeploy_RegisteredBuildIsNotOrphaned(t *testing.T) {
 		t.Errorf("a live build is canceled normally, not orphaned: %+v, %v", got, err)
 	}
 }
+
+// A released deploy that cannot be stopped any more is still working, so it is not an orphan.
+func TestCancelRefusesAnOwnedAttemptItCannotStop(t *testing.T) {
+	t.Parallel()
+	rt, db, cookie := newTimelineRouter(t)
+	saveOldRunning(t, db, "att_owned", 48*time.Minute)
+	defer rt.ownAttempt("att_owned")()
+
+	if rec := cancelRequest(t, rt, cookie, "att_owned"); rec.Code != http.StatusConflict {
+		t.Fatalf("status = %d, want 409; body = %s", rec.Code, rec.Body.String())
+	}
+	if item := rt.killRunningBuild(context.Background(), attemptStatus(t, db, "att_owned"), "alice"); item.Error == "" {
+		t.Error("kill all builds reported an owned attempt as canceled")
+	}
+	if got := attemptStatus(t, db, "att_owned"); got.Status != store.DeployAttemptStatusRunning {
+		t.Errorf("attempt = %q, want running", got.Status)
+	}
+}

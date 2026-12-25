@@ -14,7 +14,13 @@
     "save": "Guardar",
     "saving": "Guardando",
     "saved": "Ajustes de despliegues de ramas guardados.",
-    "saveError": "No se pudieron guardar los ajustes."
+    "saveError": "No se pudieron guardar los ajustes.",
+    "database": "Base de datos por rama",
+    "databaseNone": "Ninguna",
+    "databaseFresh": "Base de datos vacía",
+    "databaseSeed": "Copia de la última copia de seguridad",
+    "databaseHint": "Cada despliegue de rama tiene su propia base de datos, que se conserva entre pushes y se elimina con el despliegue. Los que ya tienen una la conservan si cambias esto.",
+    "databaseSeedWarning": "Los datos de tu base de datos se copian en cada despliegue de rama. Define reglas de enmascaramiento para ocultar los datos personales."
   },
   "list": {
     "title": "Despliegues de ramas activos",
@@ -27,7 +33,12 @@
     "openLabel": "Abrir el despliegue de {{branch}}",
     "delete": "Eliminar",
     "deleteLabel": "Eliminar el despliegue de {{branch}}",
-    "loadError": "No se pudieron cargar los despliegues de ramas."
+    "loadError": "No se pudieron cargar los despliegues de ramas.",
+    "database": "Base de datos",
+    "local": "Desde un ordenador",
+    "expiresLocal": "Se elimina si no se vuelve a enviar:",
+    "localHint": "Previsualiza una carpeta sin hacer push. Ejecuta esto en el proyecto:",
+    "localCopy": "Copiar el comando de vista previa"
   },
   "status": {
     "deploying": "Desplegando",
@@ -41,6 +52,50 @@
     "confirm": "Eliminar despliegue",
     "pending": "Eliminando",
     "success": "Despliegue de rama eliminado.",
-    "error": "No se pudo eliminar el despliegue de la rama."
+    "error": "No se pudo eliminar el despliegue de la rama.",
+    "consequenceDatabase": "Se eliminan su propia base de datos y todos sus datos.",
+    "databasesUnknown": "No se pudieron leer sus bases de datos. Las bases de datos creadas para esta rama también se eliminan.",
+    "descriptionLocal": "Su URL deja de funcionar. Envía la carpeta de nuevo para recuperarla."
+  },
+  "create": {
+    "button": "Nueva vista previa",
+    "noPermission": "Necesitas acceso de despliegue para iniciar una vista previa.",
+    "title": "Nueva vista previa",
+    "subtitle": "Se ejecuta junto a {{app}} con su propia URL. La app no cambia.",
+    "source": "Vista previa desde",
+    "sourceFolder": "Carpeta o zip",
+    "sourceImages": "Imágenes de CI",
+    "folderHint": "La carpeta de tu proyecto o un .zip de ella. Se compila igual que la app.",
+    "selectedFolder": "{{name}}, archivos: {{files}}, {{size}}",
+    "selectedZip": "{{name}}, {{size}}",
+    "secretsLeftOut": "Archivos omitidos porque suelen contener secretos: {{files}}",
+    "empty": "No hay nada que previsualizar en esa carpeta. Elige la carpeta que contiene tu proyecto.",
+    "name": "Nombre de la vista previa",
+    "nameHint": "Envía el mismo nombre otra vez para actualizar la vista previa.",
+    "nameInvalid": "Usa de 1 a 200 letras, dígitos, puntos, guiones, guiones bajos o barras.",
+    "build": "Cómo compilarla",
+    "buildApp": "Como la app",
+    "buildDockerfile": "Dockerfile",
+    "buildDetect": "Detectar automáticamente",
+    "buildStatic": "Sitio terminado, sin compilación",
+    "stage": {
+      "packing": "Empaquetando la carpeta",
+      "uploading": "Subiendo",
+      "starting": "Iniciando"
+    },
+    "folderStarted": "Vista previa iniciada. Aparece en la lista de abajo.",
+    "pr": "Número de pull request",
+    "prHint": "La vista previa queda ligada a este pull request.",
+    "image": "Imagen",
+    "imagesServices": "Indica una imagen para cada servicio que se compila.",
+    "imagesCompose": "Indica una imagen para cada servicio que compila el archivo compose. Deja un servicio vacío para conservar la imagen del archivo.",
+    "imagesNeedSource": "Las imágenes necesitan un repositorio conectado. Conecta uno en la página Origen o previsualiza una carpeta.",
+    "imagesNeedPreviews": "Activa primero las vistas previas de pull requests para esta app.",
+    "imagesStatic": "Un sitio estático no tiene imagen. Previsualiza su carpeta.",
+    "imagesDone": "La vista previa del pull request {{number}} está activa.",
+    "submit": "Iniciar vista previa",
+    "cancel": "Cancelar",
+    "error": "No se pudo iniciar la vista previa. Comprueba tu conexión e inténtalo de nuevo.",
+    "loadError": "No se pudo cargar la configuración de esta app."
   }
 }

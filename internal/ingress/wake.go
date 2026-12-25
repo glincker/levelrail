@@ -34,7 +34,9 @@ type WakeRoute struct {
 	BasicAuth *BasicAuthAccount
 	WAF       *WAFConfig
 	AuthGate  *AuthGate
-	Abuse     *AbusePolicy
+	// PreviewGuest works as on an awake route.
+	PreviewGuest *AuthGate
+	Abuse        *AbusePolicy
 	// FrontPolicy is the host's shield, redirect, geo and header rules when CachePolicy is unset.
 	FrontPolicy *RoutePolicy
 	// Stable makes this the wake chain of the app's switch route (stable_route.go).
@@ -86,16 +88,11 @@ func (r WakeRoute) handlers() ([]any, error) {
 		handle = append([]any{ReachedAppHandler{Handler: "levelrail_reached_app"}}, handle...)
 	}
 	// Same order as an awake route: WAF and rate limit, basic auth, auth gate.
-	if r.AuthGate != nil {
-		gate, err := r.AuthGate.handlers()
-		if err != nil {
-			return nil, err
-		}
-		handle = append(gate, handle...)
+	access, err := accessHandlers(r.BasicAuth, r.AuthGate, r.PreviewGuest)
+	if err != nil {
+		return nil, err
 	}
-	if r.BasicAuth != nil {
-		handle = append([]any{NewBasicAuthHandler(r.BasicAuth.Username, r.BasicAuth.Password)}, handle...)
-	}
+	handle = append(access, handle...)
 	if r.WAF != nil {
 		var waf []any
 		if r.WAF.RateLimitRPS > 0 {

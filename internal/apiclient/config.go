@@ -130,6 +130,8 @@ type Credentials struct {
 	TokenExpiresAt string
 	// TokenID is the server's id of a token this machine issued, so only that one is revoked later.
 	TokenID string
+	// LocalDevDataDir marks a token of a "dev" instance: it binds the token to that instance.
+	LocalDevDataDir string
 }
 
 // Credentials file keys for the server pin. Not env vars: the file is the only reader.
@@ -140,6 +142,7 @@ const (
 	keyTrustedDev  = "APP_TRUSTED_DEVICE"
 	keyTokenExpiry = "APP_TOKEN_EXPIRES_AT" //nolint:gosec // a file key name, not a credential
 	keyTokenID     = "APP_TOKEN_ID"         //nolint:gosec // a file key name, not a credential
+	keyLocalDevDir = "APP_LOCAL_DEV_DATA_DIR"
 )
 
 // ConfigDir is "~/.config/<prog>", prog being the caller's own binary
@@ -264,6 +267,8 @@ func (p *parsedCredentialsFile) setKeyValueLine(section, line string) {
 		creds.TokenExpiresAt = value
 	case keyTokenID:
 		creds.TokenID = value
+	case keyLocalDevDir:
+		creds.LocalDevDataDir = value
 	}
 	p.sections[section] = creds
 }
@@ -288,7 +293,8 @@ func ReadCredentialsFile(prog, profile string) (Credentials, error) {
 		return Credentials{}, err
 	}
 	creds := parsed.sections[profile]
-	if profile == LocalProfile {
+	// A dev token stays bound to its instance after its profile is renamed.
+	if profile == LocalProfile || creds.LocalDevDataDir != "" {
 		registerLocalToken(creds)
 	}
 	return creds, nil
@@ -330,7 +336,8 @@ func ListProfiles(prog string) ([]ProfileSummary, error) {
 // ReadCredentialsFile's own comment on the file needing to stay
 // hand-editable: a freshly minted API token is a live credential, not a
 // value that should ever be group- or world-readable by default.
-func WriteCredentialsFile(prog, profile string, creds Credentials) error {
+// protect limits the file to this user where a mode cannot, before the token is written to it.
+func WriteCredentialsFile(prog, profile string, creds Credentials, protect func(path string) error) error {
 	dir, err := ConfigDir(prog)
 	if err != nil {
 		return err
@@ -368,7 +375,7 @@ func WriteCredentialsFile(prog, profile string, creds Credentials) error {
 		if c.Token != "" {
 			sb.WriteString(EnvAPIToken + "=" + c.Token + "\n")
 		}
-		for _, kv := range [][2]string{{keyInstanceID, c.InstanceID}, {keyFingerprint, c.Fingerprint}, {keyServerName, c.ServerName}, {keyTrustedDev, c.TrustedDevice}, {keyTokenExpiry, c.TokenExpiresAt}, {keyTokenID, c.TokenID}} {
+		for _, kv := range [][2]string{{keyInstanceID, c.InstanceID}, {keyFingerprint, c.Fingerprint}, {keyServerName, c.ServerName}, {keyTrustedDev, c.TrustedDevice}, {keyTokenExpiry, c.TokenExpiresAt}, {keyTokenID, c.TokenID}, {keyLocalDevDir, c.LocalDevDataDir}} {
 			if kv[1] != "" {
 				sb.WriteString(kv[0] + "=" + kv[1] + "\n")
 			}
@@ -383,6 +390,11 @@ func WriteCredentialsFile(prog, profile string, creds Credentials) error {
 	}
 	defer func() { _ = os.Remove(tmp.Name()) }()
 	if err := tmp.Chmod(0o600); err != nil {
+		_ = tmp.Close()
+		return fmt.Errorf("write credentials file %s: %w", path, err)
+	}
+	// The rename below keeps these permissions.
+	if err := protect(tmp.Name()); err != nil {
 		_ = tmp.Close()
 		return fmt.Errorf("write credentials file %s: %w", path, err)
 	}

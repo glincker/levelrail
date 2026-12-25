@@ -47,12 +47,21 @@ func (db *DB) StartRestoreHistory(ctx context.Context, h RestoreHistory) error {
 	if kind == "" {
 		kind = BackupResourceKindDatabase
 	}
-	_, err := db.ExecContext(ctx, `
+	// Part of the insert, so a volume restore and a move of the same app cannot both start.
+	res, err := db.ExecContext(ctx, `
 		INSERT INTO restore_history (id, database_name, resource_kind, service_name, volume_name, backup_history_id, status, error, started_at, finished_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, '', ?, '')
-	`, h.ID, h.DatabaseName, kind, h.ServiceName, h.VolumeName, h.BackupHistoryID, BackupStatusRunning, h.StartedAt)
+		SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ''
+		WHERE ? != 'volume' OR NOT EXISTS (SELECT 1 FROM app_volume_moves WHERE service_name = ? AND status = 'running')
+	`, h.ID, h.DatabaseName, kind, h.ServiceName, h.VolumeName, h.BackupHistoryID, BackupStatusRunning, h.Error, h.StartedAt, kind, h.ServiceName)
 	if err != nil {
 		return fmt.Errorf("store: start restore history %q: %w", h.ID, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("store: start restore history %q: %w", h.ID, err)
+	}
+	if n == 0 {
+		return ErrAppVolumeMoveRunning
 	}
 	return nil
 }
@@ -80,12 +89,31 @@ func (db *DB) FinishRestoreHistory(ctx context.Context, id, status, errMsg, fini
 	return nil
 }
 
+const restoreHistoryColumns = `id, database_name, resource_kind, service_name, volume_name, backup_history_id, ` + runStatusColumn + `, error, started_at, finished_at`
+
+// GetRestoreHistory returns one restore attempt, or ErrRestoreHistoryNotFound.
+func (db *DB) GetRestoreHistory(ctx context.Context, id string) (RestoreHistory, error) {
+	rows, err := db.QueryContext(ctx, `SELECT `+restoreHistoryColumns+` FROM restore_history WHERE id = ?`, id)
+	if err != nil {
+		return RestoreHistory{}, fmt.Errorf("store: get restore history %q: %w", id, err)
+	}
+	defer func() { _ = rows.Close() }()
+	out, err := scanRestoreHistoryRows(rows)
+	if err != nil {
+		return RestoreHistory{}, fmt.Errorf("store: get restore history %q: %w", id, err)
+	}
+	if len(out) == 0 {
+		return RestoreHistory{}, ErrRestoreHistoryNotFound
+	}
+	return out[0], nil
+}
+
 // ListRestoreHistory returns every restore attempt for databaseName,
 // newest first (migrations/0019's own index is built for exactly this
 // query shape, the same as ListBackupHistory's).
 func (db *DB) ListRestoreHistory(ctx context.Context, databaseName string) ([]RestoreHistory, error) {
 	rows, err := db.reader().QueryContext(ctx, `
-		SELECT id, database_name, resource_kind, service_name, volume_name, backup_history_id, status, error, started_at, finished_at
+		SELECT `+restoreHistoryColumns+`
 		FROM restore_history
 		WHERE database_name = ?
 		ORDER BY started_at DESC
@@ -129,7 +157,7 @@ func scanRestoreHistoryRows(rows *sql.Rows) ([]RestoreHistory, error) {
 // ListRestoreHistory.
 func (db *DB) ListServiceVolumeRestoreHistory(ctx context.Context, serviceName, volumeName string) ([]RestoreHistory, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, database_name, resource_kind, service_name, volume_name, backup_history_id, status, error, started_at, finished_at
+		SELECT `+restoreHistoryColumns+`
 		FROM restore_history
 		WHERE resource_kind = ? AND service_name = ? AND volume_name = ?
 		ORDER BY started_at DESC

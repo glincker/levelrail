@@ -37,6 +37,7 @@ export const APP_SETTINGS: readonly AppSettingEntry[] = [
   entry('build', 'buildCache', 'buildkit layers bucket'),
   entry('build', 'buildRunner', 'builder node placement'),
   entry('run', 'port', 'listen expose http', true),
+  entry('run', 'registryLogin', 'private image pull credential docker ghcr'),
   entry('run', 'strategy', 'rolling recreate blue-green replicas'),
   entry('run', 'rolloutPolicy', 'surge unavailable waves'),
   entry('run', 'devices', 'usb serial radio video camera gpu'),

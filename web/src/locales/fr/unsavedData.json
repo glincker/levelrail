@@ -1,0 +1,110 @@
+{
+  "card": {
+    "setAside": "Rien ne ressemble à des données, mais le prochain déploiement supprimera des fichiers modifiés classés comme démarrage, code ou système. Nombre : {{files}}. La plupart sont dans {{where}}.",
+    "title": "Fichiers que le prochain déploiement supprimera",
+    "lastCopy": "Dernière copie des fichiers du conteneur",
+    "summary": "{{app}} conserve {{size}} dans {{where}}, que le prochain déploiement ou redémarrage supprimera, car aucun volume n’y est monté.",
+    "incomplete": "Aucun fichier menacé n’a été trouvé, mais tous n’ont pas pu être examinés.",
+    "keep": "Conserver ces fichiers",
+    "refused": "Conservation impossible pour le moment : {{why}}",
+    "checkAgain": "Vérifier à nouveau",
+    "checking": "Vérification...",
+    "startAgain": "Réessayer"
+  },
+  "giveUp": {
+    "button": "Démarrer sans les fichiers",
+    "title": "Démarrer l’application sans ses fichiers ?",
+    "text": "Les fichiers présents uniquement dans l’ancien conteneur sont supprimés définitivement. Copiez d’abord ce dont vous avez besoin. Les volumes contenant une copie ne sont pas supprimés."
+  },
+  "ended": {
+    "given_up": "L’application a été démarrée sans les fichiers de son ancien conteneur.",
+    "done": "Les fichiers sont conservés et l’application tourne avec eux.",
+    "kept_not_ready": "Les fichiers sont en sécurité sur leur volume, mais l’application n’est pas encore prête.",
+    "failed": "Les fichiers n’ont pas été conservés.",
+    "stopped": "L’application est retenue tant que ses fichiers ne sont pas en sécurité.",
+    "where": "{{path}} est sur le volume {{volume}}",
+    "backup": "Planifier la sauvegarde de ce volume"
+  },
+  "note": {
+    "not_copied": "Les capacités de fichier, les attributs étendus et les bits setuid ou setgid ne sont pas copiés. Les noms, propriétaires, droits et contenus le sont.",
+    "offline": "L’application est arrêtée pendant la copie, aucune écriture n’est donc perdue. Elle redémarre juste après.",
+    "old_files": "L’ancien conteneur et ses fichiers sont supprimés dès que le volume fait partie de l’application. Le volume contient alors la seule copie.",
+    "hides_image": "Un volume masque les fichiers qu’une image plus récente fournit dans le même dossier.",
+    "pending_changes": "Modifications enregistrées pas encore actives : {{count}}. Le redémarrage les active : {{keys}}",
+    "incomplete": "Tous les fichiers n’ont pas pu être examinés : le redémarrage peut en supprimer qui ne figurent pas ici.",
+    "other_files": "Autres fichiers modifiés non conservés : {{count}}. Ils semblent liés au démarrage, au cache ou au système.",
+    "declare": "Un fichier compose ou app.yaml remplace les volumes au prochain déploiement. Ajoutez-y d’abord ces lignes, sinon les fichiers seront de nouveau exclus."
+  },
+  "notChecked": {
+    "other_server": "Les fichiers du conteneur n’ont pas été vérifiés : l’application tourne sur un autre serveur.",
+    "engine_unsupported": "Les fichiers du conteneur n’ont pas été vérifiés : ce moteur de conteneurs ne peut pas les lister.",
+    "static_site": "Un site statique n’a pas de conteneur propre à vérifier.",
+    "cluster": "Les fichiers du conteneur n’ont pas été vérifiés : l’application tourne sur un cluster.",
+    "not_running": "Les fichiers du conteneur n’ont pas été vérifiés : l’application n’est pas démarrée.",
+    "unreadable": "Les fichiers du conteneur n’ont pas pu être vérifiés.",
+    "waiting": "Les fichiers du conteneur n’ont pas encore été vérifiés."
+  },
+  "reason": {
+    "sqlite": "Base de données SQLite",
+    "uploads": "Fichiers envoyés",
+    "image_volume": "Dossier de données de l’image",
+    "files": "Fichiers écrits par l’application"
+  },
+  "size": {
+    "atLeast": "au moins {{size}}",
+    "folders": "{{count}} dossiers",
+    "files": "Fichiers : {{count}}",
+    "lastWrite": "dernière écriture {{when}}"
+  },
+  "blocked": {
+    "root": "Aucun volume possible ici : c’est le dossier racine.",
+    "system_folder": "Aucun volume possible ici : c’est un dossier système.",
+    "symlink": "Aucun volume possible ici : c’est un lien vers un autre dossier.",
+    "contains_mount": "Aucun volume possible ici : il contient déjà un autre montage.",
+    "other": "Aucun volume possible ici.",
+    "working_dir": "Aucun volume possible ici : il figerait le code à la version actuelle. Faites écrire l’application dans un dossier à part.",
+    "code_folder": "Aucun volume possible ici : il figerait le code à la version actuelle. Faites écrire l’application dans un dossier à part.",
+    "already_mounted": "Aucun volume possible ici : il contient déjà un autre montage."
+  },
+  "dialog": {
+    "title": "Conserver ces fichiers",
+    "keepFolder": "Conserver {{path}}",
+    "volume": "Nouveau volume",
+    "space": "{{need}} nécessaires, {{free}} libres",
+    "noVolumes": "Cette application n’a aucun volume pour l’instant.",
+    "volumesNow": "Volumes actuels, qui restent inchangés : {{list}}",
+    "lost": "Le redémarrage supprime définitivement les fichiers de {{where}}.",
+    "acceptLoss": "Les supprimer, je n’en ai pas besoin",
+    "readAgain": "Relire le plan",
+    "confirm": "Copier et redémarrer",
+    "close": "Fermer"
+  },
+  "step": {
+    "hold": "Préparation",
+    "stop": "Arrêt de l’application",
+    "copy": "Copie des fichiers et comparaison",
+    "save": "Ajout du volume à l’application",
+    "wait": "En attente que l’application soit prête",
+    "undo": "Annulation de la copie et redémarrage",
+    "of": "Étape {{at}} sur {{total}}"
+  },
+  "deploy": {
+    "notice": "Ce déploiement supprime {{size}} que l’application conserve dans {{where}}.",
+    "keep": "Les conserver d’abord"
+  },
+  "fleet": {
+    "title": "Applications avec des fichiers qu’un déploiement supprimerait",
+    "loading": "Chargement des fichiers menacés",
+    "loadFailed": "Impossible de charger les fichiers menacés : {{error}}",
+    "retry": "Réessayer",
+    "none": "Aucun fichier menacé trouvé dans les applications vérifiées.",
+    "checking": "Vérification des applications en cours.",
+    "folders": "Dossiers : {{count}}",
+    "open": "Ouvrir les volumes",
+    "openName": "Ouvrir les volumes de {{app}}",
+    "showMore": "Afficher {{count}} de plus",
+    "unchecked": "Pas entièrement vérifiées : {{count}}",
+    "incomplete": "Certains fichiers n’ont pas pu être examinés.",
+    "set_aside": "Des fichiers de démarrage ou système modifiés ont été mis de côté."
+  }
+}

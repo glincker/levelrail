@@ -1,0 +1,24 @@
+{
+  "mode": "Vue",
+  "addApp": "Ajouter une app",
+  "full": "La limite est de {{count}} apps",
+  "filter": "Filtrer les lignes",
+  "pause": "Pause",
+  "resume": "Reprendre ({{count}} nouvelles)",
+  "retry": "Réessayer",
+  "remove": "Ne plus suivre {{app}}",
+  "label": "Logs en direct",
+  "empty": "Ajoutez jusqu'à {{count}} apps pour suivre leurs logs ensemble.",
+  "noMatch": "Aucune ligne ne correspond au filtre.",
+  "waiting": "En attente de la première ligne.",
+  "modes": {
+    "search": "Recherche",
+    "live": "En direct"
+  },
+  "state": {
+    "connecting": "Connexion",
+    "open": "En direct",
+    "reconnecting": "Reconnexion",
+    "closed": "Arrêté"
+  }
+}

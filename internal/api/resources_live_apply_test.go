@@ -127,6 +127,18 @@ func TestApplyResourcesLiveToReplicas_PartiallyRunning(t *testing.T) {
 // every other name as not found, for
 // TestApplyResourcesLiveToReplicas_PartiallyRunning. Embeds
 // fakeExecAppRuntime for every method that test doesn't exercise.
+func TestApplyResourcesLiveCountedUsesEachReplicaNode(t *testing.T) {
+	desired := store.DesiredService{Name: "web", Image: "web:v1", NodeID: "n1", Replicas: 3, ReplicaNodes: []string{"n1", "n2", "n3"}}
+	names := desiredServiceContainerNames(desired)
+	fakes := map[string]*partialFakeRuntime{"n1": {running: "none"}, "n2": {running: names[1]}, "n3": {running: "none"}}
+	rt, _ := newTestRouter(t)
+	rt.execRuntime = func(node string) (docker.Runtime, error) { return fakes[node], nil }
+	got := rt.applyResourcesLiveCounted(context.Background(), desired)
+	if want := (liveApplyCount{Applied: 1, Running: 1, Replicas: 3}); got != want || fakes["n2"].updateCalls != 1 {
+		t.Errorf("count = %+v, n2 updates %d, want %+v on n2", got, fakes["n2"].updateCalls, want)
+	}
+}
+
 type partialFakeRuntime struct {
 	fakeExecAppRuntime
 	running     string

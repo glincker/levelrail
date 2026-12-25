@@ -1,0 +1,52 @@
+{
+  "title": "Heures de départ chargées",
+  "spread": "Les répartir",
+  "explain_one": "{{count}} planification démarre à la même minute.",
+  "explain_other": "{{count}} planifications démarrent à la même minute, ce qui peut ralentir le serveur ou faire échouer des exécutions.",
+  "strip": "Départs par heure de la journée",
+  "hour": "{{hour}}:00, départs : {{count}}",
+  "spot": "{{time}}, {{count}} ensemble, {{server}}",
+  "thisServer": "ce serveur",
+  "basis": "Heures en {{zone}}. La charge est le nombre de départs, pas le CPU ou la mémoire mesurés.",
+  "hidden_one": "{{count}} planification que vous ne voyez pas n'est pas incluse.",
+  "hidden_other": "{{count}} planifications que vous ne voyez pas ne sont pas incluses.",
+  "dialogTitle": "Répartir les heures de départ",
+  "dialogSubtitle": "Nouvelles heures entre {{window}}. Les jours ne changent pas.",
+  "planning": "Calcul des nouvelles heures",
+  "nothing": "Rien à déplacer.",
+  "pick": "Déplacer {{name}}",
+  "change": "{{from}} vers {{to}} ({{zone}})",
+  "apply_one": "Déplacer {{count}} planification",
+  "apply_other": "Déplacer {{count}} planifications",
+  "undo": "Annuler",
+  "close": "Fermer",
+  "queueNote": "Les sauvegardes s'exécutent déjà l'une après l'autre : les déplacer rend surtout leurs heures exactes.",
+  "status": {
+    "applied": "Déplacée",
+    "would_apply": "Serait déplacée",
+    "changed": "Modifiée depuis le plan",
+    "refused": "Non déplacée"
+  },
+  "kind": {
+    "backup": "Sauvegarde",
+    "task": "Tâche",
+    "restart": "Redémarrage",
+    "deploy": "Redéploiement",
+    "sql": "SQL planifié"
+  },
+  "reason": {
+    "not_plain": "Reste : pas une heure fixe",
+    "declared_in_file": "Reste : à modifier dans app.yaml",
+    "chained": "Reste : fait partie d'une chaîne de tâches",
+    "fixed": "Reste : marquée comme fixe",
+    "no_access": "Reste : vous ne pouvez pas la modifier",
+    "office_hours": "Reste : définit les heures de fonctionnement de l'application",
+    "base_backup": "Reste : sauvegarde de base",
+    "no_room": "Reste : aucune minute libre dans la plage"
+  },
+  "warning": {
+    "maintenance_window": "L'ancienne ou la nouvelle heure tombe dans une fenêtre de maintenance",
+    "deploy_freeze": "L'ancienne ou la nouvelle heure tombe pendant un gel des déploiements",
+    "zone_shifts": "Son fuseau se décale par rapport au serveur : les heures bougent avec l'heure d'été"
+  }
+}

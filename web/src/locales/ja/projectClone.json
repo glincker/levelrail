@@ -32,6 +32,9 @@
   "moreActions": "その他のプロジェクト操作",
   "deleteAction": "削除",
   "lifecycle": {
+    "releasedToast": "保存済みの変更を承認なしで反映しました: {{apps}}。",
+    "startSkippedTitle": "一部のアプリは開始されませんでした",
+    "startSkippedDescription": "次のアプリは停止したままです。",
     "stop": "プロジェクトを停止",
     "start": "プロジェクトを開始",
     "stopping": "停止しています...",

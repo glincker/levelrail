@@ -44,6 +44,7 @@
     "buildHooks": "Hooks de compilación",
     "buildCache": "Caché de compilación",
     "buildRunner": "Ejecutor de compilación",
+    "registryLogin": "Acceso al registro",
     "port": "Puerto",
     "strategy": "Estrategia de despliegue",
     "rolloutPolicy": "Política de rollout",

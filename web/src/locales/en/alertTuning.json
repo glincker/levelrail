@@ -1,0 +1,86 @@
+{
+  "tab": "Tuning",
+  "loading": "Checking your alert rules",
+  "retry": "Try again",
+  "intro": "Rules checked over the last {{days}} days: {{checked}}. Nothing changes until you confirm.",
+  "applySelected": "Review selected ({{total}})",
+  "limitFor": "{{limit}} for {{wait}}",
+  "empty": {
+    "title": "No rule needs tuning",
+    "body": "Rules that fire too often, get no data or are always muted show up here."
+  },
+  "finding": {
+    "target_gone": "Target is gone",
+    "always_muted": "Always muted",
+    "no_data": "No data",
+    "no_channel": "Tells nobody",
+    "flapping": "Flapping",
+    "noisy": "Noisy"
+  },
+  "reason": {
+    "target_gone": "The app or server this rule watches no longer exists, so it can never fire.",
+    "always_muted": "It fired while muted every time in the last {{days}} days: {{total}} firings nobody was told about.",
+    "no_data": "The metric this rule watches has not sent data lately, so the rule cannot fire.",
+    "no_channel": "This rule has no channel or route, so nobody is told when it fires.",
+    "flapping": "It switched between firing and resolved many times in the last {{days}} days. Firings: {{total}}.",
+    "noisy": "It fired more often than your noise limit in the last {{days}} days. Firings: {{total}}."
+  },
+  "row": {
+    "select": "Select {{name}}",
+    "suggest": "Change {{old}} to {{new}}. Firings: {{now}} before, {{then}} after.",
+    "suggestAtLeast": "Change {{old}} to {{new}}. Firings: at least {{now}} before, at least {{then}} after.",
+    "lastFired": "Last fired {{date}}",
+    "apply": "Review change",
+    "endMute": "End the mute",
+    "remove": "Remove rule",
+    "showChart": "Show past firings",
+    "hideChart": "Hide past firings",
+    "setChannel": "Set a channel",
+    "look": "Look at the cause"
+  },
+  "chart": {
+    "now": "Limit now: {{limit}}",
+    "then": "New limit: {{limit}}",
+    "summary": "Firings in the last {{days}} days: {{now}} with the limit now, {{then}} with the new one.",
+    "summaryAtLeast": "Firings in the last {{days}} days: at least {{now}} with the limit now, at least {{then}} with the new one. Older readings are averages."
+  },
+  "rule": {
+    "testing": "Testing on past data",
+    "would": "Would have fired in the last {{days}} days: {{total}} times",
+    "wouldAtLeast": "Would have fired in the last {{days}} days: at least {{total}} times",
+    "cannotTest": "This cannot be tested, there are no stored readings for it."
+  },
+  "confirm": {
+    "set_limit": {
+      "title": "Change these limits?",
+      "body": "The rules use the new limits from their next check. You can undo this.",
+      "button": "Change limits"
+    },
+    "end_mute": {
+      "title": "End the mute on {{name}}?",
+      "body": "Its alerts notify again right away.",
+      "button": "End the mute"
+    },
+    "remove": {
+      "title": "Remove {{name}}?",
+      "body": "The rule is deleted and stops checking. Its past alerts stay in the history. This cannot be undone.",
+      "button": "Remove rule"
+    },
+    "broad": "This mute also covers other alerts. They notify again too.",
+    "oldNew": "{{old}} → {{new}}"
+  },
+  "result": {
+    "applied": "Changed {{applied}} of {{total}}",
+    "undone": "Undone: {{applied}} of {{total}}",
+    "undo": "Undo"
+  },
+  "status": {
+    "changed": "Changed since you looked. Check it again.",
+    "refused": "You do not have the rights for this change.",
+    "not_found": "It no longer exists.",
+    "invalid": "This change is not possible for this rule.",
+    "failed": "Could not be saved. Try again.",
+    "would_apply": "Ready to change.",
+    "applied": "Changed."
+  }
+}

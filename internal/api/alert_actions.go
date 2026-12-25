@@ -102,6 +102,11 @@ func (rt *Router) runAppRuleAction(ctx context.Context, action, app string) (str
 		return "skipped: " + why, nil
 	}
 	if action == alerting.ActionRestartApp {
+		if reason, err := rt.protectedRestartReason(ctx, *svc); err != nil {
+			return "", err
+		} else if reason != "" {
+			return "skipped: a restart would release saved changes without approval", nil
+		}
 		rt.resumeCrashBreaker(app)
 		if err := rt.restartService(ctx, app); err != nil {
 			return "", err

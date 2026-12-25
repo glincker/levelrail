@@ -10,6 +10,8 @@ type AppProcess struct {
 	Name     string   `json:"name"`
 	Command  []string `json:"command,omitempty"`
 	Replicas int      `json:"replicas"`
+	// Running is the live container count, absent when unknown.
+	Running *int `json:"running,omitempty"`
 }
 
 // AppRelease mirrors internal/api's appReleaseResource.

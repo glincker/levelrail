@@ -2,9 +2,12 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/localmode"
@@ -36,6 +39,26 @@ func applyLocalMode(ctx context.Context, logger *slog.Logger, db *store.DB) erro
 			return fmt.Errorf("local mode: serve apps over plain http: %w", err)
 		}
 	}
+	if localmode.Relayed(os.Getenv) {
+		if err := localmode.ServeRelay(ctx, os.Getenv(localmode.EnvRelayDir), map[string]string{
+			localmode.RoleDashboard: httpAddr(), localmode.RoleHTTP: ingressHTTPAddr(), localmode.RoleHTTPS: ingressHTTPSAddr(),
+		}); err != nil {
+			return fmt.Errorf("local mode: %w", err)
+		}
+	}
 	logger.Info("local mode: loopback only, apps are served at <app>.localhost over plain http")
 	return nil
+}
+
+// localRelayCommand runs the port publisher of a containerized local instance.
+const localRelayCommand = "local-relay"
+
+// runLocalRelay needs neither the data directory nor the engine socket, so its container gets neither.
+func runLocalRelay() error {
+	if !localmode.Relayed(os.Getenv) {
+		return errors.New(localmode.EnvRelayDir + " is not set")
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	return localmode.PublishRelay(ctx, os.Getenv(localmode.EnvRelayDir))
 }

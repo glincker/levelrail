@@ -84,7 +84,8 @@ func pipelineInstanceID(ctx context.Context, db *store.DB, logger *slog.Logger) 
 // the API router and git webhook path, and runs both until ctx is done.
 func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *store.DB, secretsManager *secrets.Manager, client *docker.Client,
 	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) *pipeline.Engine {
-	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil), approvalSettings: apiRouter.RuntimeSettings()}
+	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil), approvalSettings: apiRouter.RuntimeSettings(), pullRequestImageCheck: apiRouter.PullRequestImageCheck()}
+	instanceID := pipelineInstanceID(ctx, db, logger)
 	cfg := pipeline.Config{
 		Store:                db,
 		ProjectEnv:           db,
@@ -121,9 +122,14 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 				},
 			}
 		},
-		Services: client,
+		Services:     client,
+		NodeServices: pipelineNodeServices(registry, instanceID),
+		ServiceNodes: connectedNodes(db, registry),
 		ServiceHealthTimeout: func(ctx context.Context) time.Duration {
 			return acts.settings.Duration(ctx, runtimesettings.KeyPipelineServiceHealthTimeout)
+		},
+		ServiceReapTimeout: func(ctx context.Context) time.Duration {
+			return acts.settings.Duration(ctx, runtimesettings.KeyPipelineServiceReapTimeout)
 		},
 		MaxParallel: func(ctx context.Context) int {
 			return acts.settings.Limit(ctx, runtimesettings.KeyPipelineMaxParallel)
@@ -137,7 +143,7 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		ServiceLimits: func(ctx context.Context) pipeline.ServiceLimits {
 			return pipelineServiceLimits(ctx, acts.settings)
 		},
-		InstanceID: pipelineInstanceID(ctx, db, logger),
+		InstanceID: instanceID,
 		RunEnv:     apiRouter.PipelineRunEnv,
 		Logger:     logger,
 		NamePrefix: b.ShortName,
@@ -184,6 +190,7 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 	}
 	if artifacts != nil {
 		apiRouter.SetPipelineArtifactFiles(artifacts)
+		apiRouter.SetPipelineArtifactPreviewLimits(int64(envInt("APP_PIPELINE_ARTIFACT_PREVIEW_MAX_BYTES", 0)), envInt("APP_PIPELINE_ARTIFACT_PREVIEW_MAX_FILES", 0))
 		apiRouter.SetArtifactRetention(db)
 		cleanup.Default.Register(cleanup.PipelineArtifactTarget(artifactRetention{db: db, files: artifacts}, apiRouter.RuntimeSettings()))
 	}
@@ -260,6 +267,8 @@ type pipelineActions struct {
 	settings *runtimesettings.Service // nil serves env then default
 	// approvalSettings is the API router's service, so a changed approval list applies at once.
 	approvalSettings *runtimesettings.Service
+	// pullRequestImageCheck vets the base images of pull request builds. Nil refuses those builds.
+	pullRequestImageCheck func(ctx context.Context, image string) error
 }
 
 func (a *pipelineActions) RepoInfo(ctx context.Context, app string) (string, string, error) {
@@ -289,6 +298,12 @@ func (a *pipelineActions) Build(ctx context.Context, req pipeline.BuildRequest, 
 	if a.builder == nil {
 		return "", errors.New("the builder is not configured on this control plane")
 	}
+	var check func(context.Context, string) error
+	if req.PullRequest {
+		if check = a.pullRequestImageCheck; check == nil {
+			return "", errors.New("pull request builds need the base image check, which is not configured")
+		}
+	}
 	url, token, err := a.RepoInfo(ctx, req.App)
 	if err != nil {
 		return "", fmt.Errorf("build needs a connected repository: %w", err)
@@ -303,8 +318,15 @@ func (a *pipelineActions) Build(ctx context.Context, req pipeline.BuildRequest, 
 		return "", err
 	}
 	defer cleanup()
+	// Before BuildOnly, so its base image check reads the Dockerfile that is really built.
+	if req.AddFiles != nil {
+		if err := req.AddFiles(ctx, dir); err != nil {
+			return "", err
+		}
+	}
 	tag, err := a.builder.BuildOnly(ctx, deploy.BuildOnlyRequest{
 		App: req.App, Type: req.Type, SourceDir: dir, BaseDirectory: req.Context, Dockerfile: req.Dockerfile, Tag: req.Image + ":" + req.Tag,
+		CheckBaseImage: check, PullBase: req.PullRequest,
 	}, func(ev build.ProgressEvent) {
 		if ev.Log != "" {
 			log(strings.TrimRight(ev.Log, "\n"))
@@ -374,6 +396,9 @@ func cloneForBuild(ctx context.Context, url string, auth transport.AuthMethod, r
 }
 
 func (a *pipelineActions) protectedCheck(ctx context.Context, svc *store.DesiredService) error {
+	if why := deploy.AppLockReason(ctx, a.db, svc.Name); why != "" {
+		return fmt.Errorf("cannot deploy to %q: %s", svc.Name, why)
+	}
 	if svc.EnvironmentID == "" {
 		return nil
 	}

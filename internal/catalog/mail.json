@@ -1,0 +1,687 @@
+{
+ "activepieces": {
+  "services": [
+   "activepieces"
+  ],
+  "env": {
+   "AP_SMTP_HOST": "{host}",
+   "AP_SMTP_PORT": "{port}",
+   "AP_SMTP_USERNAME": "{username}",
+   "AP_SMTP_PASSWORD": "{password}",
+   "AP_SMTP_SENDER_EMAIL": "{from}",
+   "AP_SMTP_SENDER_NAME": "Activepieces"
+  },
+  "source": "https://www.activepieces.com/docs/install/reference/environment-variables"
+ },
+ "appsmith": {
+  "services": [
+   "appsmith"
+  ],
+  "env": {
+   "APPSMITH_MAIL_ENABLED": "true",
+   "APPSMITH_MAIL_HOST": "{host}",
+   "APPSMITH_MAIL_PORT": "{port}",
+   "APPSMITH_MAIL_USERNAME": "{username}",
+   "APPSMITH_MAIL_PASSWORD": "{password}",
+   "APPSMITH_MAIL_FROM": "{from}",
+   "APPSMITH_REPLY_TO": "{from}",
+   "APPSMITH_MAIL_SMTP_AUTH": "{has_auth:true|false}",
+   "APPSMITH_MAIL_SMTP_TLS_ENABLED": "{tls:true|true|false}"
+  },
+  "source": "https://docs.appsmith.com/getting-started/setup/environment-variables"
+ },
+ "authentik": {
+  "services": [
+   "authentik",
+   "worker"
+  ],
+  "env": {
+   "AUTHENTIK_EMAIL__HOST": "{host}",
+   "AUTHENTIK_EMAIL__PORT": "{port}",
+   "AUTHENTIK_EMAIL__USERNAME": "{username}",
+   "AUTHENTIK_EMAIL__PASSWORD": "{password}",
+   "AUTHENTIK_EMAIL__USE_TLS": "{tls:true|false|false}",
+   "AUTHENTIK_EMAIL__USE_SSL": "{tls:false|true|false}",
+   "AUTHENTIK_EMAIL__FROM": "{from}"
+  },
+  "source": "https://docs.goauthentik.io/install-config/configuration/"
+ },
+ "baserow": {
+  "services": [
+   "baserow"
+  ],
+  "env": {
+   "EMAIL_SMTP": "true",
+   "FROM_EMAIL": "{from}",
+   "EMAIL_SMTP_HOST": "{host}",
+   "EMAIL_SMTP_PORT": "{port}",
+   "EMAIL_SMTP_USER": "{username}",
+   "EMAIL_SMTP_PASSWORD": "{password}",
+   "EMAIL_SMTP_USE_TLS": "{tls:true||}",
+   "EMAIL_SMTP_USE_SSL": "{tls:|true|}"
+  },
+  "source": "https://baserow.io/docs/installation/configuration"
+ },
+ "bookstack": {
+  "services": [
+   "bookstack"
+  ],
+  "env": {
+   "MAIL_HOST": "{host}",
+   "MAIL_PORT": "{port}",
+   "MAIL_USERNAME": "{username}",
+   "MAIL_PASSWORD": "{password}",
+   "MAIL_DRIVER": "smtp",
+   "MAIL_FROM": "{from}",
+   "MAIL_ENCRYPTION": "{tls:tls|tls|null}"
+  },
+  "source": "https://www.bookstackapp.com/docs/admin/email-webhooks/"
+ },
+ "budibase": {
+  "services": [
+   "worker-service"
+  ],
+  "env": {
+   "SMTP_HOST": "{host}",
+   "SMTP_PORT": "{port}",
+   "SMTP_USER": "{username}",
+   "SMTP_PASSWORD": "{password}",
+   "SMTP_FROM_ADDRESS": "{from}"
+  },
+  "source": "https://docs.budibase.com/docs/hosting-settings"
+ },
+ "bugsink": {
+  "services": [
+   "web"
+  ],
+  "env": {
+   "EMAIL_HOST": "{host}",
+   "EMAIL_PORT": "{port}",
+   "EMAIL_HOST_USER": "{username}",
+   "EMAIL_HOST_PASSWORD": "{password}",
+   "EMAIL_USE_TLS": "{tls:True|False|False}",
+   "EMAIL_USE_SSL": "{tls:False|True|False}",
+   "DEFAULT_FROM_EMAIL": "{from}"
+  },
+  "source": "https://www.bugsink.com/docs/settings/"
+ },
+ "chatwoot": {
+  "services": [
+   "chatwoot"
+  ],
+  "env": {
+   "SMTP_ADDRESS": "{host}",
+   "SMTP_PORT": "{port}",
+   "SMTP_USERNAME": "{username}",
+   "SMTP_PASSWORD": "{password}",
+   "MAILER_SENDER_EMAIL": "{from}",
+   "SMTP_AUTHENTICATION": "{has_auth:plain|}",
+   "SMTP_ENABLE_STARTTLS_AUTO": "{tls:true|false|false}",
+   "SMTP_TLS": "{tls:|true|}"
+  },
+  "source": "https://github.com/chatwoot/chatwoot/blob/develop/.env.example"
+ },
+ "directus": {
+  "services": [
+   "directus"
+  ],
+  "env": {
+   "EMAIL_TRANSPORT": "smtp",
+   "EMAIL_FROM": "{from}",
+   "EMAIL_SMTP_HOST": "{host}",
+   "EMAIL_SMTP_PORT": "{port}",
+   "EMAIL_SMTP_USER": "{username}",
+   "EMAIL_SMTP_PASSWORD": "{password}",
+   "EMAIL_SMTP_SECURE": "{tls:false|true|false}"
+  },
+  "source": "https://directus.com/docs/configuration/email"
+ },
+ "docmost": {
+  "services": [
+   "docmost"
+  ],
+  "env": {
+   "SMTP_HOST": "{host}",
+   "SMTP_PORT": "{port}",
+   "SMTP_USERNAME": "{username}",
+   "SMTP_PASSWORD": "{password}",
+   "MAIL_DRIVER": "smtp",
+   "SMTP_SECURE": "{tls:false|true|false}",
+   "MAIL_FROM_ADDRESS": "{from}"
+  },
+  "source": "https://docmost.com/docs/self-hosting/environment-variables"
+ },
+ "firefly-iii": {
+  "services": [
+   "firefly"
+  ],
+  "env": {
+   "MAIL_HOST": "{host}",
+   "MAIL_PORT": "{port}",
+   "MAIL_USERNAME": "{username}",
+   "MAIL_PASSWORD": "{password}",
+   "MAIL_MAILER": "smtp",
+   "MAIL_ENCRYPTION": "{tls:tls|ssl|}",
+   "MAIL_FROM": "{from}"
+  },
+  "source": "https://github.com/firefly-iii/firefly-iii/blob/main/.env.example"
+ },
+ "flowise": {
+  "services": [
+   "flowise"
+  ],
+  "env": {
+   "SMTP_HOST": "{host}",
+   "SMTP_PORT": "{port}",
+   "SMTP_USER": "{username}",
+   "SMTP_PASSWORD": "{password}",
+   "SMTP_SECURE": "{tls:false|true|false}",
+   "SENDER_EMAIL": "{from}"
+  },
+  "source": "https://docs.flowiseai.com/configuration/authorization/app-level"
+ },
+ "forgejo": {
+  "services": [
+   "forgejo"
+  ],
+  "env": {
+   "FORGEJO__mailer__ENABLED": "true",
+   "FORGEJO__mailer__PROTOCOL": "{tls:smtp+starttls|smtps|smtp}",
+   "FORGEJO__mailer__SMTP_ADDR": "{host}",
+   "FORGEJO__mailer__SMTP_PORT": "{port}",
+   "FORGEJO__mailer__USER": "{username}",
+   "FORGEJO__mailer__PASSWD": "{password}",
+   "FORGEJO__mailer__FROM": "{from}"
+  },
+  "source": "https://forgejo.org/docs/latest/admin/setup/email/"
+ },
+ "formbricks": {
+  "services": [
+   "formbricks"
+  ],
+  "env": {
+   "SMTP_HOST": "{host}",
+   "SMTP_PORT": "{port}",
+   "SMTP_USER": "{username}",
+   "SMTP_PASSWORD": "{password}",
+   "MAIL_FROM": "{from}",
+   "MAIL_FROM_NAME": "Formbricks",
+   "SMTP_AUTHENTICATED": "{has_auth:1|0}",
+   "SMTP_SECURE_ENABLED": "{tls:0|1|0}"
+  },
+  "source": "https://formbricks.com/docs/self-hosting/configuration/environment-variables"
+ },
+ "ghost": {
+  "services": [
+   "ghost"
+  ],
+  "env": {
+   "mail__transport": "SMTP",
+   "mail__from": "{from}",
+   "mail__options__host": "{host}",
+   "mail__options__port": "{port}",
+   "mail__options__secure": "{tls:false|true|false}",
+   "mail__options__auth__user": "{username}",
+   "mail__options__auth__pass": "{password}"
+  },
+  "source": "https://docs.ghost.org/config#mail"
+ },
+ "gitea": {
+  "services": [
+   "gitea"
+  ],
+  "env": {
+   "GITEA__mailer__ENABLED": "true",
+   "GITEA__mailer__PROTOCOL": "{tls:smtp+starttls|smtps|smtp}",
+   "GITEA__mailer__SMTP_ADDR": "{host}",
+   "GITEA__mailer__SMTP_PORT": "{port}",
+   "GITEA__mailer__USER": "{username}",
+   "GITEA__mailer__PASSWD": "{password}",
+   "GITEA__mailer__FROM": "{from}"
+  },
+  "source": "https://docs.gitea.com/administration/email-setup"
+ },
+ "grafana": {
+  "services": [
+   "grafana"
+  ],
+  "env": {
+   "GF_SMTP_ENABLED": "true",
+   "GF_SMTP_HOST": "{host}:{port}",
+   "GF_SMTP_USER": "{username}",
+   "GF_SMTP_PASSWORD": "{password}",
+   "GF_SMTP_FROM_ADDRESS": "{from}",
+   "GF_SMTP_STARTTLS_POLICY": "{tls:MandatoryStartTLS||NoStartTLS}"
+  },
+  "source": "https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/#smtp"
+ },
+ "grafana-postgres": {
+  "services": [
+   "grafana"
+  ],
+  "env": {
+   "GF_SMTP_ENABLED": "true",
+   "GF_SMTP_HOST": "{host}:{port}",
+   "GF_SMTP_USER": "{username}",
+   "GF_SMTP_PASSWORD": "{password}",
+   "GF_SMTP_FROM_ADDRESS": "{from}",
+   "GF_SMTP_STARTTLS_POLICY": "{tls:MandatoryStartTLS||NoStartTLS}"
+  },
+  "source": "https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/#smtp"
+ },
+ "healthchecks": {
+  "services": [
+   "healthchecks"
+  ],
+  "env": {
+   "EMAIL_HOST": "{host}",
+   "EMAIL_PORT": "{port}",
+   "EMAIL_HOST_USER": "{username}",
+   "EMAIL_HOST_PASSWORD": "{password}",
+   "EMAIL_USE_TLS": "{tls:True|False|False}",
+   "EMAIL_USE_SSL": "{tls:False|True|False}",
+   "DEFAULT_FROM_EMAIL": "{from}"
+  },
+  "source": "https://healthchecks.io/docs/self_hosted_configuration/"
+ },
+ "infisical": {
+  "services": [
+   "infisical"
+  ],
+  "env": {
+   "SMTP_HOST": "{host}",
+   "SMTP_PORT": "{port}",
+   "SMTP_USERNAME": "{username}",
+   "SMTP_PASSWORD": "{password}",
+   "SMTP_FROM_ADDRESS": "{from}",
+   "SMTP_FROM_NAME": "Infisical",
+   "SMTP_REQUIRE_TLS": "{tls:true|false|false}",
+   "SMTP_IGNORE_TLS": "{tls:false|false|true}"
+  },
+  "source": "https://infisical.com/docs/self-hosting/configuration/envars"
+ },
+ "invoice-ninja": {
+  "services": [
+   "invoiceninja"
+  ],
+  "env": {
+   "MAIL_HOST": "{host}",
+   "MAIL_PORT": "{port}",
+   "MAIL_USERNAME": "{username}",
+   "MAIL_PASSWORD": "{password}",
+   "MAIL_MAILER": "smtp",
+   "MAIL_ENCRYPTION": "{tls:tls|ssl|}",
+   "MAIL_FROM_ADDRESS": "{from}"
+  },
+  "source": "https://github.com/invoiceninja/dockerfiles"
+ },
+ "kimai": {
+  "services": [
+   "kimai"
+  ],
+  "env": {
+   "MAILER_FROM": "{from}",
+   "MAILER_URL": "{scheme}://{auth}{host}:{port}"
+  },
+  "source": "https://www.kimai.org/documentation/emails.html"
+ },
+ "langfuse": {
+  "services": [
+   "langfuse-web"
+  ],
+  "env": {
+   "SMTP_CONNECTION_URL": "{scheme}://{auth}{host}:{port}",
+   "EMAIL_FROM_ADDRESS": "{from}"
+  },
+  "source": "https://langfuse.com/self-hosting/configuration/transactional-emails"
+ },
+ "linkwarden": {
+  "services": [
+   "linkwarden"
+  ],
+  "env": {
+   "NEXT_PUBLIC_EMAIL_PROVIDER": "true",
+   "EMAIL_FROM": "{from}",
+   "EMAIL_SERVER": "{scheme}://{auth}{host}:{port}"
+  },
+  "source": "https://docs.linkwarden.app/self-hosting/environment-variables"
+ },
+ "mattermost": {
+  "services": [
+   "mattermost"
+  ],
+  "env": {
+   "MM_EMAILSETTINGS_SMTPSERVER": "{host}",
+   "MM_EMAILSETTINGS_SMTPPORT": "{port}",
+   "MM_EMAILSETTINGS_SMTPUSERNAME": "{username}",
+   "MM_EMAILSETTINGS_SMTPPASSWORD": "{password}",
+   "MM_EMAILSETTINGS_ENABLESMTPAUTH": "{has_auth:true|false}",
+   "MM_EMAILSETTINGS_CONNECTIONSECURITY": "{tls:STARTTLS|TLS|}",
+   "MM_EMAILSETTINGS_SENDEMAILNOTIFICATIONS": "true",
+   "MM_EMAILSETTINGS_FEEDBACKEMAIL": "{from}",
+   "MM_EMAILSETTINGS_REPLYTOADDRESS": "{from}"
+  },
+  "source": "https://docs.mattermost.com/administration-guide/configure/environment-configuration-settings.html"
+ },
+ "mealie": {
+  "services": [
+   "mealie"
+  ],
+  "env": {
+   "SMTP_HOST": "{host}",
+   "SMTP_PORT": "{port}",
+   "SMTP_USER": "{username}",
+   "SMTP_PASSWORD": "{password}",
+   "SMTP_FROM_EMAIL": "{from}",
+   "SMTP_AUTH_STRATEGY": "{tls:TLS|SSL|NONE}"
+  },
+  "source": "https://docs.mealie.io/documentation/getting-started/installation/backend-config/"
+ },
+ "metabase": {
+  "services": [
+   "metabase"
+  ],
+  "env": {
+   "MB_EMAIL_SMTP_HOST": "{host}",
+   "MB_EMAIL_SMTP_PORT": "{port}",
+   "MB_EMAIL_SMTP_USERNAME": "{username}",
+   "MB_EMAIL_SMTP_PASSWORD": "{password}",
+   "MB_EMAIL_SMTP_SECURITY": "{tls:starttls|ssl|none}",
+   "MB_EMAIL_FROM_ADDRESS": "{from}"
+  },
+  "source": "https://www.metabase.com/docs/latest/configuring-metabase/environment-variables"
+ },
+ "metabase-postgres": {
+  "services": [
+   "metabase"
+  ],
+  "env": {
+   "MB_EMAIL_SMTP_HOST": "{host}",
+   "MB_EMAIL_SMTP_PORT": "{port}",
+   "MB_EMAIL_SMTP_USERNAME": "{username}",
+   "MB_EMAIL_SMTP_PASSWORD": "{password}",
+   "MB_EMAIL_SMTP_SECURITY": "{tls:starttls|ssl|none}",
+   "MB_EMAIL_FROM_ADDRESS": "{from}"
+  },
+  "source": "https://www.metabase.com/docs/latest/configuring-metabase/environment-variables"
+ },
+ "monica": {
+  "services": [
+   "monica"
+  ],
+  "env": {
+   "MAIL_HOST": "{host}",
+   "MAIL_PORT": "{port}",
+   "MAIL_USERNAME": "{username}",
+   "MAIL_PASSWORD": "{password}",
+   "MAIL_MAILER": "smtp",
+   "MAIL_ENCRYPTION": "{tls:tls|ssl|}",
+   "MAIL_FROM_ADDRESS": "{from}"
+  },
+  "source": "https://github.com/monicahq/monica/blob/4.x/.env.example"
+ },
+ "n8n": {
+  "services": [
+   "n8n"
+  ],
+  "env": {
+   "N8N_SMTP_HOST": "{host}",
+   "N8N_SMTP_PORT": "{port}",
+   "N8N_SMTP_USER": "{username}",
+   "N8N_SMTP_PASS": "{password}",
+   "N8N_EMAIL_MODE": "smtp",
+   "N8N_SMTP_SENDER": "{from}",
+   "N8N_SMTP_SSL": "{tls:false|true|false}",
+   "N8N_SMTP_STARTTLS": "{tls:true|false|false}"
+  },
+  "source": "https://docs.n8n.io/hosting/configuration/environment-variables/user-management-smtp-2fa/"
+ },
+ "n8n-postgres": {
+  "services": [
+   "n8n"
+  ],
+  "env": {
+   "N8N_SMTP_HOST": "{host}",
+   "N8N_SMTP_PORT": "{port}",
+   "N8N_SMTP_USER": "{username}",
+   "N8N_SMTP_PASS": "{password}",
+   "N8N_EMAIL_MODE": "smtp",
+   "N8N_SMTP_SENDER": "{from}",
+   "N8N_SMTP_SSL": "{tls:false|true|false}",
+   "N8N_SMTP_STARTTLS": "{tls:true|false|false}"
+  },
+  "source": "https://docs.n8n.io/hosting/configuration/environment-variables/user-management-smtp-2fa/"
+ },
+ "n8n-queue": {
+  "services": [
+   "n8n"
+  ],
+  "env": {
+   "N8N_SMTP_HOST": "{host}",
+   "N8N_SMTP_PORT": "{port}",
+   "N8N_SMTP_USER": "{username}",
+   "N8N_SMTP_PASS": "{password}",
+   "N8N_EMAIL_MODE": "smtp",
+   "N8N_SMTP_SENDER": "{from}",
+   "N8N_SMTP_SSL": "{tls:false|true|false}",
+   "N8N_SMTP_STARTTLS": "{tls:true|false|false}"
+  },
+  "source": "https://docs.n8n.io/hosting/configuration/environment-variables/user-management-smtp-2fa/"
+ },
+ "nextcloud": {
+  "services": [
+   "nextcloud"
+  ],
+  "env": {
+   "SMTP_HOST": "{host}",
+   "SMTP_PORT": "{port}",
+   "SMTP_SECURE": "{tls:tls|ssl|}",
+   "SMTP_NAME": "{username}",
+   "SMTP_PASSWORD": "{password}",
+   "MAIL_FROM_ADDRESS": "{from_local}",
+   "MAIL_DOMAIN": "{from_domain}"
+  },
+  "source": "https://github.com/nextcloud/docker/blob/master/README.md"
+ },
+ "nextcloud-postgres": {
+  "services": [
+   "nextcloud"
+  ],
+  "env": {
+   "SMTP_HOST": "{host}",
+   "SMTP_PORT": "{port}",
+   "SMTP_SECURE": "{tls:tls|ssl|}",
+   "SMTP_NAME": "{username}",
+   "SMTP_PASSWORD": "{password}",
+   "MAIL_FROM_ADDRESS": "{from_local}",
+   "MAIL_DOMAIN": "{from_domain}"
+  },
+  "source": "https://github.com/nextcloud/docker/blob/master/README.md"
+ },
+ "nocodb": {
+  "services": [
+   "nocodb"
+  ],
+  "env": {
+   "NC_SMTP_HOST": "{host}",
+   "NC_SMTP_PORT": "{port}",
+   "NC_SMTP_USERNAME": "{username}",
+   "NC_SMTP_PASSWORD": "{password}",
+   "NC_SMTP_FROM": "{from}",
+   "NC_SMTP_SECURE": "{tls:false|true|false}"
+  },
+  "source": "https://nocodb.com/docs/self-hosting/environment-variables"
+ },
+ "outline": {
+  "services": [
+   "outline"
+  ],
+  "env": {
+   "SMTP_HOST": "{host}",
+   "SMTP_PORT": "{port}",
+   "SMTP_USERNAME": "{username}",
+   "SMTP_PASSWORD": "{password}",
+   "SMTP_FROM_EMAIL": "{from}",
+   "SMTP_SECURE": "{tls:false|true|false}"
+  },
+  "source": "https://github.com/outline/outline/blob/main/.env.sample"
+ },
+ "paperless-ngx": {
+  "services": [
+   "paperless"
+  ],
+  "env": {
+   "PAPERLESS_EMAIL_HOST": "{host}",
+   "PAPERLESS_EMAIL_PORT": "{port}",
+   "PAPERLESS_EMAIL_HOST_USER": "{username}",
+   "PAPERLESS_EMAIL_HOST_PASSWORD": "{password}",
+   "PAPERLESS_EMAIL_USE_TLS": "{tls:true|false|false}",
+   "PAPERLESS_EMAIL_USE_SSL": "{tls:false|true|false}",
+   "PAPERLESS_EMAIL_FROM": "{from}"
+  },
+  "source": "https://docs.paperless-ngx.com/configuration/"
+ },
+ "plausible": {
+  "services": [
+   "plausible"
+  ],
+  "env": {
+   "SMTP_HOST_ADDR": "{host}",
+   "SMTP_HOST_PORT": "{port}",
+   "SMTP_USER_NAME": "{username}",
+   "SMTP_USER_PWD": "{password}",
+   "MAILER_EMAIL": "{from}",
+   "SMTP_HOST_SSL_ENABLED": "{tls:false|true|false}"
+  },
+  "source": "https://github.com/plausible/community-edition/wiki/configuration"
+ },
+ "postiz": {
+  "services": [
+   "postiz"
+  ],
+  "env": {
+   "EMAIL_HOST": "{host}",
+   "EMAIL_PORT": "{port}",
+   "EMAIL_USER": "{username}",
+   "EMAIL_PASS": "{password}",
+   "EMAIL_PROVIDER": "nodemailer",
+   "EMAIL_SECURE": "{tls:false|true|false}",
+   "EMAIL_FROM_ADDRESS": "{from}",
+   "EMAIL_FROM_NAME": "Postiz"
+  },
+  "source": "https://docs.postiz.com/configuration/reference"
+ },
+ "rallly": {
+  "services": [
+   "rallly"
+  ],
+  "env": {
+   "SMTP_HOST": "{host}",
+   "SMTP_PORT": "{port}",
+   "SMTP_USER": "{username}",
+   "SMTP_PWD": "{password}",
+   "NOREPLY_EMAIL": "{from}",
+   "SMTP_SECURE": "{tls:false|true|false}"
+  },
+  "source": "https://support.rallly.co/self-hosting/configuration"
+ },
+ "snipe-it": {
+  "services": [
+   "snipeit"
+  ],
+  "env": {
+   "MAIL_HOST": "{host}",
+   "MAIL_PORT": "{port}",
+   "MAIL_USERNAME": "{username}",
+   "MAIL_PASSWORD": "{password}",
+   "MAIL_MAILER": "smtp",
+   "MAIL_FROM_ADDR": "{from}",
+   "MAIL_REPLYTO_ADDR": "{from}"
+  },
+  "source": "https://github.com/snipe/snipe-it/blob/master/.env.docker"
+ },
+ "tandoor-recipes": {
+  "services": [
+   "tandoor"
+  ],
+  "env": {
+   "EMAIL_HOST": "{host}",
+   "EMAIL_PORT": "{port}",
+   "EMAIL_HOST_USER": "{username}",
+   "EMAIL_HOST_PASSWORD": "{password}",
+   "EMAIL_USE_TLS": "{tls:1|0|0}",
+   "EMAIL_USE_SSL": "{tls:0|1|0}",
+   "DEFAULT_FROM_EMAIL": "{from}"
+  },
+  "source": "https://docs.tandoor.dev/system/configuration/"
+ },
+ "twenty": {
+  "services": [
+   "twenty"
+  ],
+  "env": {
+   "EMAIL_DRIVER": "smtp",
+   "EMAIL_FROM_ADDRESS": "{from}",
+   "EMAIL_SMTP_HOST": "{host}",
+   "EMAIL_SMTP_PORT": "{port}",
+   "EMAIL_SMTP_USER": "{username}",
+   "EMAIL_SMTP_PASSWORD": "{password}",
+   "EMAIL_SMTP_NO_TLS": "{tls:||true}"
+  },
+  "source": "https://docs.twenty.com/developers/self-host/capabilities/setup"
+ },
+ "vaultwarden": {
+  "services": [
+   "vaultwarden"
+  ],
+  "env": {
+   "SMTP_HOST": "{host}",
+   "SMTP_PORT": "{port}",
+   "SMTP_USERNAME": "{username}",
+   "SMTP_PASSWORD": "{password}",
+   "SMTP_FROM": "{from}",
+   "SMTP_SECURITY": "{tls:starttls|force_tls|off}"
+  },
+  "source": "https://github.com/dani-garcia/vaultwarden/wiki/SMTP-configuration"
+ },
+ "vikunja": {
+  "services": [
+   "vikunja"
+  ],
+  "env": {
+   "VIKUNJA_MAILER_ENABLED": "true",
+   "VIKUNJA_MAILER_HOST": "{host}",
+   "VIKUNJA_MAILER_PORT": "{port}",
+   "VIKUNJA_MAILER_USERNAME": "{username}",
+   "VIKUNJA_MAILER_PASSWORD": "{password}",
+   "VIKUNJA_MAILER_FROMEMAIL": "{from}",
+   "VIKUNJA_MAILER_FORCESSL": "{tls:false|true|false}"
+  },
+  "source": "https://vikunja.io/docs/config-options/"
+ },
+ "wakapi": {
+  "services": [
+   "wakapi"
+  ],
+  "env": {
+   "WAKAPI_MAIL_ENABLED": "true",
+   "WAKAPI_MAIL_SENDER": "{from}",
+   "WAKAPI_MAIL_SMTP_HOST": "{host}",
+   "WAKAPI_MAIL_SMTP_PORT": "{port}",
+   "WAKAPI_MAIL_SMTP_USER": "{username}",
+   "WAKAPI_MAIL_SMTP_PASS": "{password}",
+   "WAKAPI_MAIL_SMTP_TLS": "{tls:false|true|false}"
+  },
+  "source": "https://github.com/muety/wakapi/blob/master/README.md"
+ },
+ "wallabag": {
+  "services": [
+   "wallabag"
+  ],
+  "env": {
+   "SYMFONY__ENV__MAILER_DSN": "{scheme}://{auth}{host}:{port}",
+   "SYMFONY__ENV__FROM_EMAIL": "{from}"
+  },
+  "source": "https://github.com/wallabag/docker"
+ }
+}

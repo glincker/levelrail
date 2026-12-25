@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import {
@@ -10,9 +10,11 @@ import {
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
+import { formatDateTime } from '@/lib/formatDate'
 import { RelativeTime } from '../kit/RelativeTime'
 import {
   exportUrl,
@@ -22,16 +24,22 @@ import {
   type SpamFilter,
 } from '../../queries/forms'
 
+const FormInboxBulkBar = lazy(() => import('./FormInboxBulkBar'))
+
 const FILTERS: SpamFilter[] = ['inbox', 'spam', 'all']
 const ROW_ESTIMATE = 96
 const SHOWN_FIELDS = 5
 
 function SubmissionRow({
   s,
+  selected,
+  onSelect,
   onSpam,
   onRemove,
 }: {
   s: FormSubmission
+  selected: boolean
+  onSelect: (id: number, on: boolean) => void
   onSpam: (s: FormSubmission) => void
   onRemove: (s: FormSubmission) => void
 }) {
@@ -39,6 +47,15 @@ function SubmissionRow({
   const entries = Object.entries(s.fields)
   return (
     <div className="flex items-start gap-3 border-b border-border px-4 py-3">
+      <Checkbox
+        className="mt-0.5"
+        aria-label={t('inbox.bulk.select', {
+          id: s.id,
+          time: formatDateTime(new Date(s.created_at)),
+        })}
+        checked={selected}
+        onCheckedChange={(on) => onSelect(s.id, on)}
+      />
       <dl className="min-w-0 flex-1 space-y-0.5 text-sm">
         {entries.slice(0, SHOWN_FIELDS).map(([k, v]) => (
           <div key={k} className="flex gap-2">
@@ -96,13 +113,43 @@ export function FormInbox({ app, form }: { app: string; form: string }) {
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<SpamFilter>('inbox')
   const inbox = useFormInbox(app, form, q, filter)
-  const { setSpam, removeSubmission } = useFormActions(app)
+  const { setSpam } = useFormActions(app)
+  // A tick only counts for the form, search and filter it was made under.
+  const scope = JSON.stringify([app, form, q, filter])
+  const [picked, setPicked] = useState({ scope, ids: new Set<number>() })
+  const [deleteId, setDeleteId] = useState<number | null>(null)
   const parentRef = useRef<HTMLDivElement>(null)
 
   const rows = useMemo(
     () => inbox.data?.pages.flatMap((p) => p.submissions) ?? [],
     [inbox.data],
   )
+  const selected = rows.filter(
+    (r) => picked.scope === scope && picked.ids.has(r.id),
+  )
+  const selectedIds = new Set(selected.map((r) => r.id))
+  const rowDelete = rows.find((r) => r.id === deleteId) ?? null
+  // A question about a row that left the list must not reopen when it returns.
+  if (deleteId !== null && !rowDelete) setDeleteId(null)
+  // Drop ticks on rows that are gone or filtered out, so they never come back.
+  if (picked.ids.size > selectedIds.size) {
+    setPicked({ scope, ids: selectedIds })
+  }
+  const select = (ids: Iterable<number>) =>
+    setPicked({ scope, ids: new Set(ids) })
+  const toggleSelect = (id: number, on: boolean) => {
+    const next = new Set(selectedIds)
+    if (on) next.add(id)
+    else next.delete(id)
+    select(next)
+  }
+  const settle = useCallback((gone: number[]) => {
+    setPicked((p) => ({
+      scope: p.scope,
+      ids: new Set([...p.ids].filter((id) => !gone.includes(id))),
+    }))
+  }, [])
+
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => parentRef.current,
@@ -114,10 +161,7 @@ export function FormInbox({ app, form }: { app: string; form: string }) {
     toast.add({ title: t('inbox.actionFailed'), type: 'error' })
   const toggleSpam = (s: FormSubmission) =>
     setSpam.mutate({ form, id: s.id, spam: !s.spam }, { onError: fail })
-  const remove = (s: FormSubmission) => {
-    if (!window.confirm(t('inbox.removeConfirm'))) return
-    removeSubmission.mutate({ form, id: s.id }, { onError: fail })
-  }
+  const remove = (s: FormSubmission) => setDeleteId(s.id)
 
   return (
     <section aria-label={t('inbox.title')} className="space-y-3">
@@ -126,7 +170,10 @@ export function FormInbox({ app, form }: { app: string; form: string }) {
           <SearchGlassIcon className="pointer-events-none absolute top-1/2 left-2.5 size-5 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => {
+              setQ(e.target.value)
+              setDeleteId(null)
+            }}
             placeholder={t('inbox.search')}
             aria-label={t('inbox.search')}
             className="pl-8"
@@ -139,7 +186,10 @@ export function FormInbox({ app, form }: { app: string; form: string }) {
               size="sm"
               variant={filter === f ? 'secondary' : 'ghost'}
               aria-pressed={filter === f}
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                setFilter(f)
+                setDeleteId(null)
+              }}
             >
               {t(
                 f === 'all'
@@ -185,6 +235,20 @@ export function FormInbox({ app, form }: { app: string; form: string }) {
           )}
         />
       )}
+      <Suspense fallback={null}>
+        <FormInboxBulkBar
+          app={app}
+          form={form}
+          shown={rows.length}
+          selected={selected}
+          more={inbox.hasNextPage}
+          exportHref={exportUrl(app, form, q, 'all')}
+          rowDelete={rowDelete}
+          onRowDeleteClose={() => setDeleteId(null)}
+          onSelectAll={(on) => select(on ? rows.map((r) => r.id) : [])}
+          onSettled={settle}
+        />
+      </Suspense>
       {rows.length > 0 && (
         <div
           ref={parentRef}
@@ -205,7 +269,13 @@ export function FormInbox({ app, form }: { app: string; form: string }) {
                   className="absolute top-0 left-0 w-full"
                   style={{ transform: `translateY(${v.start}px)` }}
                 >
-                  <SubmissionRow s={s} onSpam={toggleSpam} onRemove={remove} />
+                  <SubmissionRow
+                    s={s}
+                    selected={selectedIds.has(s.id)}
+                    onSelect={toggleSelect}
+                    onSpam={toggleSpam}
+                    onRemove={remove}
+                  />
                 </div>
               )
             })}
@@ -217,7 +287,10 @@ export function FormInbox({ app, form }: { app: string; form: string }) {
           variant="outline"
           size="sm"
           disabled={inbox.isFetchingNextPage}
-          onClick={() => void inbox.fetchNextPage()}
+          onClick={() => {
+            select([])
+            void inbox.fetchNextPage()
+          }}
         >
           {t('inbox.loadMore')}
         </Button>

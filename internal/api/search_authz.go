@@ -34,6 +34,10 @@ type searchAuthorizer struct {
 	services   map[string]bool
 	groups     map[string][]string
 	groupsErr  error
+
+	sitesOnce sync.Once
+	canSeeApp func(string) bool
+	sitesErr  error
 }
 
 func (a *searchAuthorizer) loadGroups() {
@@ -59,6 +63,16 @@ func (a *searchAuthorizer) appAllowed(ability, name string) bool {
 		return false
 	}
 	return stackReadable(name, a.groups[name], func(n string) bool { return a.composeAwareAllowed(ability, n) })
+}
+
+// siteAllowed is the static site list's own predicate, so search and the list never disagree.
+func (a *searchAuthorizer) siteAllowed(name string) bool {
+	a.sitesOnce.Do(func() { a.canSeeApp, a.sitesErr = a.rt.appVisibilityFilter(a.r) })
+	if a.sitesErr != nil {
+		a.rt.logger.Warn("api: search: resolve static site visibility failed", slog.String("error", a.sitesErr.Error()))
+		return false
+	}
+	return a.canSeeApp(name)
 }
 
 // composeAwareAllowed mirrors composeAwareRead from the request's one listing,
@@ -103,6 +117,8 @@ func (rt *Router) newSearchCaller(r *http.Request) (search.Caller, error) {
 // Allowed fails closed: an error resolving a reference hides the hit.
 func (a *searchAuthorizer) Allowed(prefix, name, ability string) bool {
 	switch prefix {
+	case searchPrefixStaticSite:
+		return ability == AbilityRead && a.siteAllowed(name)
 	case resourcePrefixApp:
 		return a.appAllowed(ability, name)
 	case resourcePrefixDatabase:

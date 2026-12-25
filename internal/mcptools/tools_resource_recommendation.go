@@ -22,7 +22,7 @@ func registerResourceRecommendationTools(server *mcp.Server, client *apiclient.C
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_database_resource_recommendation",
-		Description: "Suggest memory and CPU limits for a managed database from its p95/p99 usage. Same engine as get_resource_recommendation.",
+		Description: "Suggest memory and CPU limits for a managed database from its p95/p99 usage.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseResourceRecommendationInput) (*mcp.CallToolResult, apiclient.ResourceRecommendationResource, error) {
 		result, err := client.GetDatabaseResourceRecommendation(ctx, in.Name)
 		if err != nil {

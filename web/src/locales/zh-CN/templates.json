@@ -92,6 +92,12 @@
       "hide": "隐藏入门套件",
       "show": "显示入门套件"
     },
+    "newInVersion": {
+      "title": "此版本新增",
+      "subtitle": "此版本首次提供的模板。",
+      "hide": "隐藏新增模板",
+      "show": "显示新增模板"
+    },
     "card": {
       "favorite": "收藏 {{name}}",
       "recent": "最近使用",
@@ -125,7 +131,10 @@
       "medium": "最多 {{medium}} RAM",
       "large": "超过 {{medium}} RAM"
     },
-    "clearAll": "清除筛选 ({{count}})"
+    "clearAll": "清除筛选 ({{count}})",
+    "starred": "已收藏 ({{count}})",
+    "retry": "重试",
+    "savedFrom": "保存自 {{app}}"
   },
   "requirements": {
     "title": "此模板的需求，以及 Levelrail 会添加什么",
@@ -309,7 +318,15 @@
     "accessDetails": "访问详情",
     "toastDeployed": "“{{name}}”已部署",
     "toastRunning_other": "现已运行 {{count}} 个服务。",
-    "services_other": "{{count}} 个服务正在启动"
+    "services_other": "{{count}} 个服务正在启动",
+    "progress": {
+      "starting": "正在启动: {{total}} 个服务中 {{ready}} 个已就绪",
+      "ready": "已就绪: 所有服务正在运行",
+      "failed": "{{service}} 启动失败",
+      "failedReason": "{{service}} 启动失败: {{reason}}",
+      "logs": "查看日志"
+    },
+    "stillDeploying": "另一个部署仍在启动，请稍后重试。"
   },
   "access": {
     "title": "访问详情",
@@ -469,5 +486,81 @@
     "nameLabel": "数据库名称",
     "nameHint": "留空则按应用名称命名。",
     "deploy": "使用托管数据库部署"
+  },
+  "installed": {
+    "title": "正在安装 {{name}}",
+    "open": "打开应用",
+    "dismiss": "关闭安装进度"
+  },
+  "batch": {
+    "select": "多选",
+    "pick": "选择 {{name}}",
+    "selected": "已选择：{{count}}",
+    "review": "检查并安装",
+    "showProgress": "查看进度",
+    "clear": "清除选择",
+    "title": "安装多个模板",
+    "subtitle": "模板将使用默认设置逐个安装。",
+    "install": "安装",
+    "installing": "安装中...",
+    "retry": "重试失败项",
+    "done": "完成",
+    "summary": "已安装 {{done}}/{{total}}",
+    "state": {
+      "waiting": "等待中",
+      "installing": "安装中",
+      "done": "已安装",
+      "failed": "失败",
+      "setup": "需要配置"
+    },
+    "setUp": "去配置",
+    "open": "打开应用"
+  },
+  "login": {
+    "firstVisitor": "请立即创建第一个账号，它将成为管理员。",
+    "signup": "请在注册页面创建账号。",
+    "none": "此应用没有自己的登录。",
+    "default": "使用 {{user}} 和密码 {{password}} 登录。这是项目公开的默认值，请立即修改。",
+    "file": "使用 {{user}} 登录。初始密码在容器内的 {{file}} 中。",
+    "logs": "使用 {{user}} 登录。初始密码在应用日志中。",
+    "generated": "使用 {{user}} 登录。生成的密码保存为 {{key}}。",
+    "generatedNoUser": "生成的密码保存为 {{key}}。",
+    "openEnvironment": "在环境设置中显示",
+    "checking": "正在检查谁可以打开此应用",
+    "stateUnknown": "无法检查此应用是否对访客开放。",
+    "retry": "重试",
+    "open": "对所有人开放。第一个访问者将成为管理员，请立即创建账号。",
+    "gated": "访客需先登录此安装，然后才能访问应用。",
+    "held": "设置期间已关闭。在您开放之前，只有登录此安装的人可以打开它。",
+    "bypass": "此应用的部分地址会绕过该登录。请检查访问设置。",
+    "release": "设置完成，开放应用",
+    "releaseTitle": "向访客开放此应用？",
+    "releaseDescription": "请在创建第一个管理员账号或更改默认登录信息后再执行。之后，任何知道地址的人都可以访问该应用。",
+    "releasing": "正在开放",
+    "released": "应用已对访客开放。",
+    "mailUnknown": "无法检查邮件连接。",
+    "mailConnected": "邮件通过 {{provider}} 发送。",
+    "mailMissing": "邮件未连接，应用无法发送邀请或密码重置邮件。",
+    "mailAskRoot": "邮件未连接。root 账号可以连接。",
+    "mailConnect": "连接邮件",
+    "openSetup": "打开设置页面",
+    "openLogin": "打开登录页面"
+  },
+  "setupOptions": {
+    "holdTitle": "设置完成之前",
+    "hold": "在设置完成之前保持应用关闭",
+    "holdHint": "最先进入的人可以接管此应用：它还没有管理员，或者其默认登录信息是公开的。在您开放应用之前，访客必须登录此安装。需要主域名。",
+    "openHint": "应用运行后立即开放。最先进入的人可以接管它。",
+    "mailTitle": "邮件",
+    "mailLoading": "正在加载邮件服务商",
+    "mailFailed": "无法检查您的邮件服务商。",
+    "mailRootOnly": "只有 root 账号可以连接邮件服务商。您可以不带邮件安装。",
+    "mailNone": "尚未连接可用的邮件服务商。",
+    "mailAdd": "在邮件设置中添加",
+    "mail": "通过 {{provider}} 发送邮件",
+    "mailHint": "填写应用自身的邮件设置，用于邀请和密码重置。密码不会显示。",
+    "mailProvider": "服务商",
+    "mailFrom": "发件人地址（可选）",
+    "mailFromHint": "留空则使用服务商的地址。"
   }
 }

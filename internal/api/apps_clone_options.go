@@ -119,10 +119,12 @@ func (rt *Router) rollbackClone(reqCtx context.Context, name string) {
 }
 
 type clonePreviewResource struct {
-	Source       string   `json:"source"`
-	WillCopy     []string `json:"will_copy"`
-	WillNotCopy  []string `json:"will_not_copy"`
-	SecretNames  []string `json:"secret_names"`
+	Source      string   `json:"source"`
+	WillCopy    []string `json:"will_copy"`
+	WillNotCopy []string `json:"will_not_copy"`
+	SecretNames []string `json:"secret_names"`
+	// DataVolumes are the volumes copy_data would copy.
+	DataVolumes  []string `json:"data_volumes"`
 	SourceDomain []string `json:"source_domains"`
 }
 
@@ -151,9 +153,10 @@ func (rt *Router) handleClonePreview(w http.ResponseWriter, r *http.Request) {
 			"project",
 		},
 		WillNotCopy: []string{
-			"domains (unless domains is suffix, which derives new names)", "volume data", "scheduled tasks", "node placement", "host port pin", "deploy history and metrics",
+			"domains (unless domains is suffix, which derives new names)", "volume data (unless copy_data is set)", "scheduled tasks", "node placement", "host port pin", "deploy history and metrics",
 		},
 		SecretNames:  secretNames,
+		DataVolumes:  ownedVolumeNames(*source),
 		SourceDomain: source.Domains,
 	})
 }

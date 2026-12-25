@@ -567,6 +567,10 @@ func (rt *Router) killRunningBuild(ctx context.Context, a store.DeployAttempt, b
 			item.Error = "not in progress on this control plane yet; retry shortly"
 			return item
 		}
+		if rt.attemptOwned(a) {
+			item.Error = "still being worked on and cannot be stopped at this point"
+			return item
+		}
 		moved, err := rt.deploySafety.CancelOrphanedDeployAttempt(ctx, a.ID, by, time.Now())
 		if err != nil || !moved {
 			item.Error = "the build finished before the cancel landed"

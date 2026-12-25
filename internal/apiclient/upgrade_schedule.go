@@ -54,6 +54,7 @@ type UpgradeScheduleRequest struct {
 	Ack              []string `json:"ack,omitempty"`
 	AcknowledgeMajor bool     `json:"acknowledge_major,omitempty"`
 	Replace          bool     `json:"replace,omitempty"`
+	WhenIdle         bool     `json:"when_idle,omitempty"`
 }
 
 // UpgradePolicy is the automatic upgrade policy.

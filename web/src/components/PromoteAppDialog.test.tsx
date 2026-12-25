@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { UserEvent } from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -11,13 +17,14 @@ import type { EnvironmentResource } from '../types/environment'
 import type { PromotePreviewResource } from '../types/promote'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import envDialogsEn from '../locales/en/envDialogs.json'
+import smartDeployEn from '../locales/en/smartDeploy.json'
 
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['envDialogs'],
+  ns: ['envDialogs', 'smartDeploy'],
   defaultNS: 'envDialogs',
-  resources: { en: { envDialogs: envDialogsEn } },
+  resources: { en: { envDialogs: envDialogsEn, smartDeploy: smartDeployEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -267,6 +274,59 @@ describe('PromoteAppDialog', () => {
     await waitFor(() => {
       expect(postedBody(fetchMock)).toMatchObject({
         to: 'env-prod',
+      })
+    })
+  })
+
+  it('schedules without overrides during a freeze and lists what is pending', async () => {
+    const scheduled = {
+      id: 'sdep_1',
+      service_name: 'web-staging',
+      kind: 'promote',
+      image: 'ghcr.io/acme/app:v2',
+      run_at: '2099-01-01T03:00:00Z',
+      status: 'pending',
+      created_at: '2026-01-01T00:00:00Z',
+    }
+    const fetchMock = mockFetchRoutes({
+      'GET /api/v1/projects/proj1/environments': jsonRoute(environments),
+      'GET /api/v1/apps': jsonRoute(apps),
+      'GET /api/v1/apps/web/promote/preview': jsonRoute({
+        ...fakePreview('web-staging'),
+        frozen: true,
+      }),
+      'GET /api/v1/apps/web-staging/scheduled-deploys': jsonRoute([scheduled]),
+      'DELETE /api/v1/apps/web-staging/scheduled-deploys/sdep_1':
+        jsonRoute(scheduled),
+      'POST /api/v1/apps/web/promote': jsonRoute({ scheduled }, 202),
+    })
+    const user = userEvent.setup()
+    renderDialog()
+    fireEvent.click(screen.getByText('Promote to...'))
+    await chooseEnvironment(user, 'staging')
+    const pending = await screen.findByRole('region', {
+      name: 'Scheduled promotions onto web-staging',
+    })
+    await user.click(within(pending).getByRole('button', { name: 'Cancel' }))
+    expect(
+      fetchMock.mock.calls.some(
+        ([, init]) => (init as RequestInit | undefined)?.method === 'DELETE',
+      ),
+    ).toBe(true)
+
+    expect(screen.getByRole('button', { name: 'Promote' })).toBeDisabled()
+    await user.click(
+      screen.getByRole('checkbox', { name: 'Schedule for later' }),
+    )
+    fireEvent.change(screen.getByLabelText('Deploy at'), {
+      target: { value: '2099-01-01T03:00' },
+    })
+    await user.click(screen.getByRole('button', { name: 'Schedule promotion' }))
+    await waitFor(() => {
+      expect(postedBody(fetchMock)).toEqual({
+        to: 'env-staging',
+        confirm: false,
+        run_at: new Date('2099-01-01T03:00').toISOString(),
       })
     })
   })

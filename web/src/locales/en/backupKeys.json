@@ -25,5 +25,42 @@
       "backupTarget": "Key from backup target {{name}}",
       "saved": "Borrows a saved key"
     }
+  },
+  "recover": {
+    "label": "Failed backups on \"{{name}}\"",
+    "checking": "Checking for failed backups on \"{{name}}\"...",
+    "testFailed": "The target still fails its test, so nothing was started: {{detail}}",
+    "checkFailed": "Could not check for failed backups: {{detail}}",
+    "failed_one": "The last backup of {{count}} item failed on this target.",
+    "failed_other": "The last backup of {{count}} items failed on this target.",
+    "run": "Back them up now",
+    "retry": "Try the failed ones again",
+    "progress": "{{done}} of {{total}} done.",
+    "keepOpen": "Keep this page open.",
+    "kind": {
+      "database": "database",
+      "volume": "volume",
+      "compose": "compose database"
+    },
+    "state": {
+      "waiting": "waiting",
+      "backingUp": "backing up",
+      "succeeded": "backed up",
+      "failed": "failed",
+      "stillRunning": "still running",
+      "alreadyRunning": "already running, not started again",
+      "notNeeded": "no longer needed",
+      "notChecked": "not checked"
+    },
+    "unchecked": {
+      "item": "Not checked: {{label}}: {{detail}}",
+      "compose": "Not checked: compose databases of {{label}}: {{detail}}",
+      "composeApps": "Not checked: compose databases: {{detail}}"
+    },
+    "everything": "Recover from an outage",
+    "leaveTitle": "Leave and stop backing up?",
+    "leaveBody": "No more backups will be started. One already running keeps going.",
+    "stay": "Stay",
+    "leave": "Leave"
   }
 }

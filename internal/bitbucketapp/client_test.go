@@ -156,7 +156,7 @@ func TestClient_CreateRepoWebhook_SendsSecret(t *testing.T) {
 		t.Errorf("body secret = %v, want whsecret", gotBody["secret"])
 	}
 	events, _ := gotBody["events"].([]any)
-	want := []string{"repo:push", "pullrequest:created", "pullrequest:updated", "pullrequest:fulfilled", "pullrequest:rejected"}
+	want := []string{"repo:push", "pullrequest:created", "pullrequest:updated", "pullrequest:fulfilled", "pullrequest:rejected", "pullrequest:comment_created"}
 	if len(events) != len(want) {
 		t.Fatalf("body events = %v, want %v", gotBody["events"], want)
 	}
@@ -262,5 +262,33 @@ func TestClient_CreateCommitBuildStatus_ErrorResponse(t *testing.T) {
 	err := c.CreateCommitBuildStatus(context.Background(), "tok", "acme/widgets", "sha1", BuildStatusFailed, "", "failed", "levelrail/preview")
 	if err == nil {
 		t.Fatal("CreateCommitBuildStatus() error = nil, want an error for a 404 response")
+	}
+}
+
+func TestClient_RepoWebhookLookupAndDelete(t *testing.T) {
+	const hooks = "/repositories/acme/widgets/hooks"
+	var deleted []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodDelete:
+			deleted = append(deleted, r.URL.Path)
+		case r.URL.Path == hooks:
+			_, _ = w.Write([]byte(`{"values":[{"uuid":"{a}","url":"https://other/h"},{"uuid":"{b}","url":"https://cp/h"}]}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	c := &Client{HTTP: srv.Client(), APIBaseURL: srv.URL}
+	for hookURL, want := range map[string]bool{"https://cp/h": true, "https://cp/none": false} {
+		if got, err := c.HasRepoWebhook(t.Context(), "tok", "acme/widgets", hookURL); err != nil || got != want {
+			t.Errorf("exists(%s) = %v, %v, want %v", hookURL, got, err, want)
+		}
+		if err := c.DeleteRepoWebhook(t.Context(), "tok", "acme/widgets", hookURL); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(deleted) != 1 || deleted[0] != "/repositories/acme/widgets/hooks/{b}" {
+		t.Errorf("deleted = %v, want only our hook", deleted)
 	}
 }

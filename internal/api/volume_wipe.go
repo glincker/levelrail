@@ -93,6 +93,9 @@ func (rt *Router) handleVolumeWipe(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "a volume import is running for this app: wait for it to finish")
 		return
 	}
+	if rt.refuseVolumeWork(r.Context(), w, app) {
+		return
+	}
 	// An already removed volume is answered before the password step-up is spent on it.
 	if rt.orphanedVolumes != nil && rt.volumeGoneOnNode(r.Context(), svc.NodeID, dockerVolume) {
 		writeError(w, http.StatusConflict, "this volume was already deleted and is created empty the next time the app starts")

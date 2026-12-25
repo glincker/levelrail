@@ -96,13 +96,11 @@
     "unknown": "A solicitação da passkey falhou. Tente novamente."
   },
   "blocked": {
-    "title": "As passkeys ainda não funcionam aqui",
     "no_url": "Nenhuma URL do painel foi definida. As passkeys são vinculadas a esse endereço.",
     "ip_address": "A URL do painel é um endereço IP. As passkeys precisam de um nome de domínio.",
     "invalid": "A URL do painel não pode ser usada para passkeys. Confira o endereço.",
     "other_host": "As passkeys são vinculadas a {{rpId}}, mas esta página está aberta em {{host}}. Abra o painel em {{rpId}}.",
-    "insecure": "Esta página não usa https. Abra o painel por https para usar passkeys.",
-    "link": "Configurações da URL do painel"
+    "insecure": "Esta página não usa https. Abra o painel por https para usar passkeys."
   },
   "urlChange": {
     "title": "As passkeys registradas deixarão de funcionar",
@@ -110,5 +108,10 @@
     "fallback": "Confirme que cada conta consegue entrar de outra forma, como com uma senha.",
     "confirm": "Salvar mesmo assim",
     "cancel": "Cancelar"
+  },
+  "urlUnverified": {
+    "title": "Não foi possível verificar este endereço",
+    "body": "O servidor não consegue comprovar que este endereço leva a este painel. Se não levar, os links e o acesso param de funcionar para todos.",
+    "recovery": "Se ele parar de funcionar, entre no servidor por um túnel SSH para localhost, ou defina APP_ALLOW_INSECURE_LOGIN=true nele e reinicie."
   }
 }

@@ -16,5 +16,11 @@
   "cleared": "Calendrier de redémarrage supprimé",
   "failed": "Échec de la modification du calendrier de redémarrage",
   "clear": "Supprimer le calendrier",
-  "hint": "Par exemple 0 3 * * * ou @every 24h. Les apps arrêtées, les environnements protégés, les gels et les déploiements en cours sont ignorés, jamais forcés."
+  "hint": "Par exemple 0 3 * * * ou @every 24h. Les apps arrêtées, les environnements protégés, les gels et les déploiements en cours sont ignorés, jamais forcés.",
+  "presets": {
+    "label": "Préréglages",
+    "daily": "Chaque jour à 03:00",
+    "weekly": "Chaque dimanche",
+    "halfDay": "Toutes les 12 heures"
+  }
 }

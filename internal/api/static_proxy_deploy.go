@@ -33,7 +33,7 @@ func (rt *Router) proxyScopeOf(ctx context.Context, app string) (string, bool, e
 	return owner.TeamID + "/" + owner.ProjectID, true, nil
 }
 
-// proxyFacts loads the current domain access configuration of one app.
+// proxyFacts loads the current domain access configuration of one app, or of all apps when app is empty.
 func (rt *Router) proxyFacts(ctx context.Context, app string) (proxyguard.Facts, error) {
 	var f proxyguard.Facts
 	if rt.domains == nil {
@@ -44,7 +44,7 @@ func (rt *Router) proxyFacts(ctx context.Context, app string) (proxyguard.Facts,
 		return f, err
 	}
 	for _, d := range all {
-		if d.ServiceName == app {
+		if app == "" || d.ServiceName == app {
 			f.Domains = append(f.Domains, d)
 		}
 	}
@@ -81,6 +81,12 @@ func (rt *Router) proxyTargetRestricted(ctx context.Context, app string) (bool, 
 	if env, _, err := rt.protectedEnvironmentOf(ctx, app); err != nil || env.Protected {
 		return env.Protected, err
 	}
+	return rt.appAccessRestricted(ctx, app)
+}
+
+// appAccessRestricted is the visitor side of that rule: a login gate, or access
+// control on any of the app's domains.
+func (rt *Router) appAccessRestricted(ctx context.Context, app string) (bool, error) {
 	if rt.gate != nil {
 		gated, err := rt.gate.ListLoginGatedApps(ctx)
 		if err != nil {

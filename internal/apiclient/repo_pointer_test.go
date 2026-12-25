@@ -24,8 +24,8 @@ func TestResolveProfileSource_PointerPrecedence(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Chdir(nested)
-	t.Setenv("HOME", t.TempDir())
-	if err := WriteCredentialsFile("lr-test-none", "work", Credentials{APIURL: "https://work.example.com"}); err != nil {
+	setTestHome(t, t.TempDir())
+	if err := WriteCredentialsFile("lr-test-none", "work", Credentials{APIURL: "https://work.example.com"}, noProtect); err != nil {
 		t.Fatal(err)
 	}
 
@@ -75,12 +75,12 @@ func TestFindRepoPointer_NoneAndSecretKeysIgnored(t *testing.T) {
 
 func TestWriteCredentialsFile_KeepsTrustedDeviceAndMode(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	const prog = "lr-test-device"
-	if err := WriteCredentialsFile(prog, "p", Credentials{APIURL: "http://x", Token: "t1", TrustedDevice: "dev-1", TokenExpiresAt: "2030-01-01T00:00:00Z"}); err != nil { //nolint:gosec // test fixture values
+	if err := WriteCredentialsFile(prog, "p", Credentials{APIURL: "http://x", Token: "t1", TrustedDevice: "dev-1", TokenExpiresAt: "2030-01-01T00:00:00Z"}, noProtect); err != nil { //nolint:gosec // test fixture values
 		t.Fatal(err)
 	}
-	if err := WriteCredentialsFile(prog, "p", Credentials{APIURL: "http://x", Token: "t2"}); err != nil {
+	if err := WriteCredentialsFile(prog, "p", Credentials{APIURL: "http://x", Token: "t2"}, noProtect); err != nil {
 		t.Fatal(err)
 	}
 	c, err := ReadCredentialsFile(prog, "p")

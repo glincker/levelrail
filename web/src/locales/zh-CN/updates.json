@@ -240,7 +240,8 @@
     "confirmTitle": "恢复 {{version}}？",
     "confirmWithData": "程序和数据库都会回到 {{time}} 时的状态。此后保存的所有内容都将被丢弃。被替换的数据库会保留在主机上。",
     "confirmBinaryOnly": "程序会回到较早的版本。数据库已经兼容，因此不会丢失任何已保存的更改。",
-    "started": "正在主机上恢复 {{version}}。结果会显示在上方的升级尝试中。"
+    "started": "正在主机上恢复 {{version}}。结果会显示在上方的升级尝试中。",
+    "summary": "每次升级前自动创建"
   },
   "selfUpgrade": {
     "dbRestored": "数据库已从快照恢复。自快照以来的 {{minutes}} 分钟更改已被回滚。",

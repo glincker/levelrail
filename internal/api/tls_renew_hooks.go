@@ -151,6 +151,10 @@ func (rt *Router) scanCertRenewals(ctx context.Context, w *alerting.CertRenewalW
 		rt.logger.Warn("api: certificate renewal scan failed", slog.String("error", err.Error()))
 	}
 	rt.publishCertRenewed(ctx, events, false)
+	if len(events) > 0 {
+		// The event is only a nudge: the check compares stored state, so a missed one is caught up later.
+		go rt.checkMailCerts(ctx)
+	}
 }
 
 // publishCertRenewed hands events to subscribed webhooks and pipelines.

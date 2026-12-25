@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
 import { useDropPublish } from '../../hooks/useDropPublish'
-import { ApiError } from '../../lib/apiError'
+import { dropErrorKey } from '../../lib/dropError'
 import { formatSize } from '../../lib/format'
 import { siteNameFrom, type DropSelection } from '../../lib/zipSite'
 import type { PublishDroppedSiteResult } from '../../queries/dropDeploy'
@@ -16,32 +16,6 @@ interface Props {
   /** Existing app to publish to. Omit to create a new static site from the drop. */
   appName?: string
   onPublished?: (appName: string, result: PublishDroppedSiteResult) => void
-}
-
-type DropErrorKey =
-  | 'drop.errors.tooLarge'
-  | 'drop.errors.nameTaken'
-  | 'drop.errors.rejected'
-  | 'drop.errors.nameHeld'
-  | 'drop.errors.network'
-  | 'drop.errors.tooManyFiles'
-  | 'drop.errors.generic'
-
-function errorKey(err: unknown): { key: DropErrorKey; detail?: string } {
-  if (err instanceof ApiError) {
-    if (err.status === 413)
-      return { key: 'drop.errors.tooLarge', detail: err.message }
-    if (err.code === 'app_name_held') return { key: 'drop.errors.nameHeld' }
-    if (err.status === 409) return { key: 'drop.errors.nameTaken' }
-    if (err.status === 400)
-      return { key: 'drop.errors.rejected', detail: err.message }
-    if (err.status === 0) return { key: 'drop.errors.network' }
-    return { key: 'drop.errors.generic', detail: err.message }
-  }
-  if (err instanceof Error && err.message === 'too-many-files') {
-    return { key: 'drop.errors.tooManyFiles' }
-  }
-  return { key: 'drop.errors.generic' }
 }
 
 /** Drop zone, preview and publish button for one static site, new or existing. */
@@ -85,7 +59,7 @@ export function SitePublisher({ appName, onPublished }: Props) {
   const fileCount = selection.kind === 'folder' ? selection.files.length : null
   const stageLabel =
     phase.state === 'busy' ? t(`drop.stage.${phase.stage}`) : ''
-  const failure = phase.state === 'error' ? errorKey(phase.error) : null
+  const failure = phase.state === 'error' ? dropErrorKey(phase.error) : null
 
   return (
     <div className="space-y-3">

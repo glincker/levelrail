@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"strings"
 )
 
 const previewEphemeralDatabaseIDPrefix = "pedb_"
@@ -56,6 +57,67 @@ type PreviewEphemeralDatabase struct {
 	StatusReason         string
 	CreatedAt            string
 	UpdatedAt            string
+	// InstanceID and Strategy are set only for databases a branch deploy owns.
+	InstanceID string
+	Strategy   string
+}
+
+const (
+	branchDeployIDPrefix         = "brd_"
+	branchDeployDatabaseIDPrefix = "brdb_"
+)
+
+// IsBranchDeployID reports whether an ephemeral database owner is a branch deploy, not a pull request preview.
+func IsBranchDeployID(id string) bool { return strings.HasPrefix(id, branchDeployIDPrefix) }
+
+// NewBranchDeployDatabaseID mints the ID of a branch deploy's database row.
+func NewBranchDeployDatabaseID() (string, error) {
+	buf := make([]byte, 9)
+	if _, err := rand.Read(buf); err != nil {
+		return "", fmt.Errorf("store: generate branch deploy database id: %w", err)
+	}
+	return branchDeployDatabaseIDPrefix + base64.RawURLEncoding.EncodeToString(buf), nil
+}
+
+// ephemeralDatabaseTable picks the table by minted ID prefix, so previews and
+// branch deploys share one provisioning and teardown path.
+func ephemeralDatabaseTable(id string) (table, ownerColumn, extraColumns string) {
+	if IsBranchDeployID(id) || strings.HasPrefix(id, branchDeployDatabaseIDPrefix) {
+		return "branch_deploy_databases", "branch_deploy_id", "instance_id, strategy"
+	}
+	return "preview_ephemeral_databases", "preview_environment_id", "'', ''"
+}
+
+// CreateBranchDeployDatabase creates the managed database and its ownership row
+// together. It fails with ErrDatabaseExists when the name is taken, so a branch
+// deploy can never adopt, and later remove, a database it did not create.
+func (db *DB) CreateBranchDeployDatabase(ctx context.Context, p PreviewEphemeralDatabase) (PreviewEphemeralDatabase, error) {
+	if err := db.checkNewDatabaseName(ctx, p.DatabaseName); err != nil {
+		return p, err
+	}
+	if err := db.checkNewNameKind(ctx, p.DatabaseName, NameKindDatabase); err != nil {
+		return p, err
+	}
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return p, fmt.Errorf("store: create branch deploy database %q: %w", p.DatabaseName, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	p.InstanceID, err = insertDesiredDatabase(ctx, tx, DesiredDatabase{Name: p.DatabaseName, Engine: p.Engine, Version: p.Version})
+	if err != nil {
+		return p, err
+	}
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO branch_deploy_databases
+			(id, branch_deploy_id, database_name, source_key, engine, version, status, status_reason, created_at, updated_at, instance_id, strategy)
+		VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?)
+	`, p.ID, p.PreviewEnvironmentID, p.DatabaseName, p.SourceKey, p.Engine, p.Version, p.Status, p.CreatedAt, p.UpdatedAt, p.InstanceID, p.Strategy); err != nil {
+		return p, fmt.Errorf("store: save branch deploy database %q: %w", p.DatabaseName, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return p, fmt.Errorf("store: create branch deploy database %q: %w", p.DatabaseName, err)
+	}
+	return p, nil
 }
 
 // SavePreviewEphemeralDatabase inserts a new tracking row. Insert-only:
@@ -83,9 +145,10 @@ func (db *DB) SavePreviewEphemeralDatabase(ctx context.Context, p PreviewEphemer
 // ErrPreviewEphemeralDatabaseNotFound: provisioning's own idempotency
 // check, matching the table's own unique index.
 func (db *DB) GetPreviewEphemeralDatabaseByPreviewAndKey(ctx context.Context, previewEnvironmentID, sourceKey string) (*PreviewEphemeralDatabase, error) {
+	table, owner, extra := ephemeralDatabaseTable(previewEnvironmentID)
 	row := db.QueryRowContext(ctx, `
-		SELECT `+previewEphemeralDatabaseColumns+`
-		FROM preview_ephemeral_databases WHERE preview_environment_id = ? AND source_key = ?
+		SELECT id, `+owner+previewEphemeralDatabaseColumns+extra+`
+		FROM `+table+` WHERE `+owner+` = ? AND source_key = ?
 	`, previewEnvironmentID, sourceKey)
 	p, err := scanPreviewEphemeralDatabase(row.Scan)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -101,9 +164,10 @@ func (db *DB) GetPreviewEphemeralDatabaseByPreviewAndKey(ctx context.Context, pr
 // tracking row for previewEnvironmentID, for the API's own status
 // surface and for teardown to find everything it owns.
 func (db *DB) ListPreviewEphemeralDatabasesByPreview(ctx context.Context, previewEnvironmentID string) ([]PreviewEphemeralDatabase, error) {
+	table, owner, extra := ephemeralDatabaseTable(previewEnvironmentID)
 	rows, err := db.QueryContext(ctx, `
-		SELECT `+previewEphemeralDatabaseColumns+`
-		FROM preview_ephemeral_databases WHERE preview_environment_id = ? ORDER BY source_key ASC
+		SELECT id, `+owner+previewEphemeralDatabaseColumns+extra+`
+		FROM `+table+` WHERE `+owner+` = ? ORDER BY source_key ASC
 	`, previewEnvironmentID)
 	if err != nil {
 		return nil, fmt.Errorf("store: list preview ephemeral databases for %q: %w", previewEnvironmentID, err)
@@ -132,8 +196,9 @@ func (db *DB) ListPreviewEphemeralDatabasesByPreview(ctx context.Context, previe
 // itself. Returns ErrPreviewEphemeralDatabaseNotFound if id doesn't
 // exist.
 func (db *DB) UpdatePreviewEphemeralDatabaseStatus(ctx context.Context, id, status, statusReason, updatedAt string) error {
+	table, _, _ := ephemeralDatabaseTable(id)
 	res, err := db.ExecContext(ctx, `
-		UPDATE preview_ephemeral_databases SET status = ?, status_reason = ?, updated_at = ?
+		UPDATE `+table+` SET status = ?, status_reason = ?, updated_at = ?
 		WHERE id = ?
 	`, status, sql.NullString{String: statusReason, Valid: statusReason != ""}, updatedAt, id)
 	if err != nil {
@@ -153,7 +218,8 @@ func (db *DB) UpdatePreviewEphemeralDatabaseStatus(ctx context.Context, id, stat
 // database has actually been torn down; returns
 // ErrPreviewEphemeralDatabaseNotFound if id doesn't exist.
 func (db *DB) DeletePreviewEphemeralDatabase(ctx context.Context, id string) error {
-	res, err := db.ExecContext(ctx, `DELETE FROM preview_ephemeral_databases WHERE id = ?`, id)
+	table, _, _ := ephemeralDatabaseTable(id)
+	res, err := db.ExecContext(ctx, `DELETE FROM `+table+` WHERE id = ?`, id)
 	if err != nil {
 		return fmt.Errorf("store: delete preview ephemeral database %q: %w", id, err)
 	}
@@ -167,14 +233,14 @@ func (db *DB) DeletePreviewEphemeralDatabase(ctx context.Context, id string) err
 	return nil
 }
 
-const previewEphemeralDatabaseColumns = "id, preview_environment_id, database_name, source_key, engine, version, status, status_reason, created_at, updated_at"
+const previewEphemeralDatabaseColumns = ", database_name, source_key, engine, version, status, status_reason, created_at, updated_at, "
 
 func scanPreviewEphemeralDatabase(scan func(dest ...any) error) (*PreviewEphemeralDatabase, error) {
 	var (
 		p            PreviewEphemeralDatabase
 		statusReason sql.NullString
 	)
-	if err := scan(&p.ID, &p.PreviewEnvironmentID, &p.DatabaseName, &p.SourceKey, &p.Engine, &p.Version, &p.Status, &statusReason, &p.CreatedAt, &p.UpdatedAt); err != nil {
+	if err := scan(&p.ID, &p.PreviewEnvironmentID, &p.DatabaseName, &p.SourceKey, &p.Engine, &p.Version, &p.Status, &statusReason, &p.CreatedAt, &p.UpdatedAt, &p.InstanceID, &p.Strategy); err != nil {
 		return nil, err
 	}
 	p.StatusReason = statusReason.String

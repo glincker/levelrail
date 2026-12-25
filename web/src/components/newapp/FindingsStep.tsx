@@ -1,6 +1,6 @@
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleCheckGlassIcon } from '@thesvg/ui-react'
+import { CircleCheckGlassIcon, DatabaseGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -32,10 +32,18 @@ import type { GitSourceBuildType } from '../../types/gitSource'
 import type { GitRepoSourceValue } from '../GitRepoSourcePicker'
 import { DatabaseFinding, EnvFinding, Finding } from './FindingParts'
 import { DetectionSummary } from './DetectionSummary'
+import { AppMemoryCards } from '../AppMemoryCards'
 import { MonorepoPackages } from './MonorepoPackages'
 
 const ImportPlanPreview = lazy(() =>
   import('./ImportPlanPreview').then((m) => ({ default: m.ImportPlanPreview })),
+)
+
+const CustomEnvList = lazy(() => import('./CustomEnvList'))
+const DatabaseSection = lazy(() =>
+  import('./import/DatabaseSection').then((m) => ({
+    default: m.DatabaseSection,
+  })),
 )
 
 const BUILD_TYPES: GitSourceBuildType[] = ['railpack', 'dockerfile', 'static']
@@ -66,6 +74,7 @@ export function FindingsStep({
   onNext: () => void
 }) {
   const { t } = useTranslation('newApp')
+  const [addingDb, setAddingDb] = useState(false)
   const analysis = useMemo(() => normalizeAnalysis(rawAnalysis), [rawAnalysis])
   const set = <K extends keyof NewAppEdits>(key: K, value: NewAppEdits[K]) => {
     onEdits({ ...edits, [key]: value })
@@ -90,6 +99,11 @@ export function FindingsStep({
         <DetectionSummary
           detection={analysis.detection}
           hideWarnings={analysis.warnings.map((w) => w.code)}
+          hideFields={[
+            'port',
+            'health',
+            ...(analysis.start?.value ? ['start'] : []),
+          ]}
         />
       ) : null}
 
@@ -117,34 +131,36 @@ export function FindingsStep({
         <h3 id="f-app" className="text-sm font-semibold">
           {t('findings.app.title')}
         </h3>
-        <Finding
-          id="f-name"
-          label={t('findings.app.name')}
-          evidence={analysis.name.evidence}
-        >
-          <Input
+        <div className="grid items-start gap-3 sm:grid-cols-2">
+          <Finding
             id="f-name"
-            value={edits.name}
-            aria-invalid={!APP_NAME_PATTERN.test(edits.name)}
-            onChange={(e) => {
-              set('name', e.target.value.toLowerCase())
-            }}
-          />
-        </Finding>
-        <Finding
-          id="f-domain"
-          label={t('findings.app.domain')}
-          evidence={analysis.domain.evidence}
-        >
-          <Input
+            label={t('findings.app.name')}
+            evidence={analysis.name.evidence}
+          >
+            <Input
+              id="f-name"
+              value={edits.name}
+              aria-invalid={!APP_NAME_PATTERN.test(edits.name)}
+              onChange={(e) => {
+                set('name', e.target.value.toLowerCase())
+              }}
+            />
+          </Finding>
+          <Finding
             id="f-domain"
-            value={edits.domain}
-            placeholder="app.example.com"
-            onChange={(e) => {
-              set('domain', e.target.value.trim())
-            }}
-          />
-        </Finding>
+            label={t('findings.app.domain')}
+            evidence={analysis.domain.evidence}
+          >
+            <Input
+              id="f-domain"
+              value={edits.domain}
+              placeholder="app.example.com"
+              onChange={(e) => {
+                set('domain', e.target.value.trim())
+              }}
+            />
+          </Finding>
+        </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge variant="info">
             {analysis.stack.framework ?? analysis.stack.runtime}
@@ -199,35 +215,50 @@ export function FindingsStep({
         <p className="text-xs text-muted-foreground">
           {analysis.build.evidence}
         </p>
-        <Finding
-          id="f-port"
-          label={t('findings.port.label')}
-          evidence={analysis.port.evidence}
-        >
-          <Input
+        <div className="grid items-start gap-3 sm:grid-cols-2">
+          <Finding
             id="f-port"
-            inputMode="numeric"
-            value={edits.port > 0 ? String(edits.port) : ''}
-            aria-invalid={problems.includes('port')}
-            onChange={(e) => {
-              set('port', Number.parseInt(e.target.value, 10) || 0)
-            }}
-          />
-        </Finding>
-        <Finding
-          id="f-health"
-          label={t('findings.health.label')}
-          evidence={analysis.health.evidence}
-        >
-          <Input
+            label={t('findings.port.label')}
+            evidence={analysis.port.evidence}
+          >
+            <Input
+              id="f-port"
+              inputMode="numeric"
+              value={edits.port > 0 ? String(edits.port) : ''}
+              aria-invalid={problems.includes('port')}
+              onChange={(e) => {
+                set('port', Number.parseInt(e.target.value, 10) || 0)
+              }}
+            />
+          </Finding>
+          <Finding
             id="f-health"
-            value={edits.healthPath}
-            className="font-mono text-xs"
-            onChange={(e) => {
-              set('healthPath', e.target.value)
+            label={t('findings.health.label')}
+            evidence={analysis.health.evidence}
+          >
+            <Input
+              id="f-health"
+              value={edits.healthPath}
+              className="font-mono text-xs"
+              onChange={(e) => {
+                set('healthPath', e.target.value)
+              }}
+            />
+          </Finding>
+        </div>
+        <div className="space-y-1.5">
+          <p className="text-sm font-medium">{t('import.form.size')}</p>
+          <AppMemoryCards
+            value={edits.memoryMb}
+            detectedMiB={Math.max(
+              1,
+              Math.round(analysis.memory.bytes / 1_048_576),
+            )}
+            onChange={(memoryMb) => {
+              set('memoryMb', memoryMb)
             }}
           />
-        </Finding>
+        </div>
         {analysis.start?.value ? (
           <Finding
             id="f-start"
@@ -271,6 +302,34 @@ export function FindingsStep({
         </section>
       ) : null}
 
+      {analysis.databases.length > 0 ? null : addingDb ||
+        edits.databases.length > 0 ? (
+        <Suspense fallback={null}>
+          <DatabaseSection
+            analysis={analysis}
+            appName={edits.name}
+            initial={edits.databases[0]}
+            defaultOpen
+            onChange={(databases) => {
+              // null means nothing chosen yet, which must not drop an earlier pick.
+              if (databases) set('databases', databases)
+            }}
+          />
+        </Suspense>
+      ) : (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            setAddingDb(true)
+          }}
+        >
+          <DatabaseGlassIcon aria-hidden="true" className="size-5" />
+          {t('importDatabase.title')}
+        </Button>
+      )}
+
       <section className="space-y-3" aria-labelledby="f-env">
         <h3 id="f-env" className="text-sm font-semibold">
           {t('findings.env.title')}
@@ -309,6 +368,15 @@ export function FindingsStep({
             </CollapsiblePanel>
           </Collapsible>
         ) : null}
+        <Suspense fallback={null}>
+          <CustomEnvList
+            declared={new Set(analysis.env.map((k) => k.key))}
+            env={edits.env}
+            onChange={(env) => {
+              set('env', env)
+            }}
+          />
+        </Suspense>
         <p className="text-xs text-muted-foreground">
           {t('findings.env.noValues')}
         </p>

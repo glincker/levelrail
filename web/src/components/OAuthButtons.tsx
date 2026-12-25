@@ -44,7 +44,7 @@ export function OAuthButtons() {
       : (PROVIDER_NAMES[p.provider] ?? p.provider)
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-2">
+    <div className="flex w-full flex-col gap-2">
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
         {t('foundation.signIn.or')}

@@ -32,6 +32,7 @@ export function ModelKeyRevealDialog({
         if (!next) onClose()
       }}
       size="md"
+      keepOpenOnOutsidePress
       logo={<KeyGlassIcon className="size-5" aria-hidden="true" />}
       title={t('keyReveal.title', { name: modelName })}
       subtitle={t('keyReveal.description')}

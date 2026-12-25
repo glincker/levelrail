@@ -1,9 +1,11 @@
 package main
 
 import (
-	"github.com/glincker/levelrail/internal/defparse"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/defparse"
+	"github.com/glincker/levelrail/internal/spec"
 )
 
 func TestInferUpDefinitionFile(t *testing.T) {
@@ -42,5 +44,27 @@ func TestInferUpDefinitionFile(t *testing.T) {
 				t.Errorf("dockerfile = %q (%s), want %q (%s)", inf.Flags.dockerfile, inf.Sources["dockerfile"], tc.wantDocker, tc.wantSrc)
 			}
 		})
+	}
+}
+
+func TestUpStaticGeneratorKeepsBuildCommand(t *testing.T) {
+	root := t.TempDir()
+	initRepo(t, root, "https://example.com/a/b.git")
+	writeTree(t, root, map[string]string{"hugo.toml": "title = 'x'\n"})
+	inf, err := inferUp(root, upFlags{name: "blog"}, detectGitAt(root))
+	if err != nil {
+		t.Fatalf("inferUp: %v", err)
+	}
+	plan, err := inf.createPlan()
+	if err != nil || plan.DeploySpec == nil {
+		t.Fatalf("createPlan = %+v, %v, want a deploy spec", plan, err)
+	}
+	for _, svc := range plan.DeploySpec.Request.Services {
+		if svc.Build.Command == "" || svc.Build.Command != inf.Stack.BuildCommand || svc.Build.Publish != inf.Stack.Publish {
+			t.Errorf("build sent = %+v, want command %q publish %q", svc.Build, inf.Stack.BuildCommand, inf.Stack.Publish)
+		}
+		if err := spec.ValidateStaticBuild("blog", svc.Build.Type, svc.Build.Command, svc.Build.Publish, svc.Build.Path, nil); err != nil {
+			t.Errorf("the server would refuse the build: %v", err)
+		}
 	}
 }

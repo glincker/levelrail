@@ -413,9 +413,15 @@ func (rt *Router) ensureCounterpart(w http.ResponseWriter, r *http.Request, app,
 		writeError(w, http.StatusForbidden, fmt.Sprintf("adding %s to the app needs the write ability; add the domain first, then apply the preset", twin))
 		return errCanonicalConflict
 	}
+	if !rt.refuseGuardedLANNames(w, r, app, []string{twin}) {
+		return errCanonicalConflict
+	}
 	editor, ok := rt.apps.(serviceDomainsEditor)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "editing domains is not supported by this store")
+		return errCanonicalConflict
+	}
+	if rt.refuseIfProtected(w, r, app) {
 		return errCanonicalConflict
 	}
 	var before []string

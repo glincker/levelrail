@@ -43,6 +43,8 @@ type Item struct {
 	Status  string `json:"status"`
 	Message string `json:"message"`
 	Value   string `json:"value,omitempty"`
+	// TooManyLookups is set when the SPF record itself is over the lookup limit.
+	TooManyLookups bool `json:"-"`
 }
 
 // Report is the full live check of a domain.
@@ -74,7 +76,7 @@ func Check(ctx context.Context, r Resolver, domain string, exp Expect) (Report, 
 		checkAutoconfig(ctx, r, domain))
 	rep.Items = append(rep.Items, checkFCrDNS(ctx, r, host)...)
 	rep.PTRHint = ptrHintFor(ctx, r, host)
-	rep.Items = append(rep.Items, Item{ID: "port25", Status: StatusNotTested, Message: "Outbound port 25 is not probed here. Many cloud hosts block it by default; ask the host to open it before sending."})
+	rep.Items = append(rep.Items, Item{ID: "port25", Status: StatusNotTested, Message: "Outbound port 25 is not probed here. Many cloud hosts block it by default. With mail waiting in the queue, the delivery check tests it: levelrail-cli mail delivery check, or Check now in the mail queue."})
 	return rep, nil
 }
 
@@ -105,7 +107,7 @@ func checkMX(ctx context.Context, r Resolver, domain, want string) (Item, string
 }
 
 func fromEmail(rc email.RecordCheck, failOnMissing bool) Item {
-	it := Item{ID: rc.Type, Status: StatusPass, Message: rc.Message, Value: rc.Value}
+	it := Item{ID: rc.Type, Status: StatusPass, Message: rc.Message, Value: rc.Value, TooManyLookups: rc.Code == email.CodeSPFTooManyLookups}
 	if rc.Status != email.CheckPass {
 		it.Status = StatusWarn
 		switch rc.Code {

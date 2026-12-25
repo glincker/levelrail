@@ -2,6 +2,7 @@ package iac
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -183,9 +184,17 @@ func (p *planner) planDatabase(r *Resource) {
 		return
 	}
 	wantBackup := backupField(r.Fields)
+	node := databaseNode(r.Fields)
+	nodeID, nodeOK := p.databaseNodeID(r, node)
+	if !nodeOK {
+		return
+	}
 	if !ok {
 		p.add(r, ActionCreate, addAll(r.Fields, nil), nil, func(ctx context.Context, x *executor) error {
 			body := map[string]string{"name": r.Name, "engine": stringField(r.Fields, "engine"), "version": stringField(r.Fields, "version")}
+			if nodeID != "" {
+				body["node_id"] = nodeID
+			}
 			if err := x.do(ctx, http.MethodPost, "/api/v1/databases", body, nil); err != nil {
 				return err
 			}
@@ -210,6 +219,10 @@ func (p *planner) planDatabase(r *Resource) {
 	}
 	if v := stringField(r.Fields, "version"); v != "" && v != "latest" && v != live.Version {
 		p.failCode(r, CodeImmutableField, "version cannot change through apply (live %s, declared %s)", live.Version, v)
+		return
+	}
+	if node != "" && nodeID != live.NodeID {
+		p.failCode(r, CodeImmutableField, "database %s does not run on node %s and apply never moves its data; move it from the database page or the CLI, or fix the node name", r.Name, node)
 		return
 	}
 	var ch []FieldChange
@@ -269,30 +282,38 @@ func (p *planner) planDomain(r *Resource) {
 		return
 	}
 	attached := p.st.hostAttached(app, r.Name)
-	changes, writes, err := domainSectionChanges(r, p.st.domains[r.Name])
+	secret := func(name string) (string, bool) { return p.secretValue(app, name) }
+	diff, err := domainSectionChanges(r, p.st.domains[r.Name], secret)
 	if err != nil {
-		p.failCode(r, CodeReadFailed, "compare domain settings: %v", err)
+		var missing *missingSecretError
+		if errors.As(err, &missing) {
+			p.failCode(r, CodeRefSecretMissing, "%v", err)
+		} else {
+			p.failCode(r, CodeReadFailed, "compare domain settings: %v", err)
+		}
 		return
 	}
+	if !p.domainAllowed(r, app, diff) {
+		return
+	}
+	changes := diff.changes
 	action := ActionUpdate
 	if !attached {
 		action = ActionCreate
 		changes = append([]FieldChange{{Path: "app", Op: OpAdd, New: app}}, changes...)
-	} else if len(writes) == 0 {
+	} else if len(diff.writes) == 0 {
 		p.add(r, ActionNoop, nil, nil, nil)
 		return
 	}
-	p.add(r, action, changes, nil, func(ctx context.Context, x *executor) error {
+	it := p.add(r, action, changes, nil, func(ctx context.Context, x *executor) error {
 		if x.appsFailed[app] {
 			return fmt.Errorf("app %s was not applied", app)
 		}
-		if !attached && !x.appsDone[app] {
-			if err := x.addDomain(ctx, app, r.Name); err != nil {
-				return err
-			}
-		}
-		return x.writeDomain(ctx, app, r.Name, writes)
+		return x.syncDomain(ctx, app, r, diff.loosened, attached, secret)
 	})
+	if len(diff.loosened) > 0 {
+		it.Reason = DomainWeakenReason + ": " + reasonsOf(diff.loosened)
+	}
 }
 
 func (p *planner) planLB(r *Resource) {

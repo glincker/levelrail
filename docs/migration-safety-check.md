@@ -22,15 +22,15 @@ The command runs locally, so it needs no server or token. By default it only rep
 
 ## What it finds
 
-| Finding | Severity |
-| --- | --- |
-| `drop_table`, `drop_database` (also `DROP SCHEMA`), `drop_column`, `drop_partition`, `truncate` | critical |
-| `delete_without_where`, `update_without_where` | critical |
-| `not_null_without_default` (new `NOT NULL` column with no default) | critical |
-| `concurrently_in_transaction` | critical |
-| `index_not_concurrent` (Postgres `CREATE INDEX`, `DROP INDEX`, `REINDEX`) | warn |
-| `column_type_change`, `set_not_null`, `table_rewrite`, `constraint_validation_lock` | warn |
-| `unparsed` (an unclosed comment or quote, `COPY FROM stdin` without its `\.` line, a statement too long to check, or one that does not start with a keyword) | warn |
+| Finding                                                                                                                                                      | Severity |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| `drop_table`, `drop_database` (also `DROP SCHEMA`), `drop_column`, `drop_partition`, `truncate`                                                              | critical |
+| `delete_without_where`, `update_without_where`                                                                                                               | critical |
+| `not_null_without_default` (new `NOT NULL` column with no default)                                                                                           | critical |
+| `concurrently_in_transaction`                                                                                                                                | critical |
+| `index_not_concurrent` (Postgres `CREATE INDEX`, `DROP INDEX`, `REINDEX`)                                                                                    | warn     |
+| `column_type_change`, `set_not_null`, `table_rewrite`, `constraint_validation_lock`                                                                          | warn     |
+| `unparsed` (an unclosed comment or quote, `COPY FROM stdin` without its `\.` line, a statement too long to check, or one that does not start with a keyword) | warn     |
 
 Tables created earlier in the same script are skipped, because they are empty. MySQL and MariaDB executable comments (`/*! */`, `/*M! */`) are checked.
 
@@ -62,10 +62,31 @@ levelrail-cli settings runtime set databases.migration_lint_mode block
 
 `APP_MIGRATION_LINT_MODE` only seeds the default. A saved setting applies to the next deploy without a restart. `databases.migration_lint_max_bytes` limits the SQL the API accepts, `databases.migration_lint_max_findings` stops a check after that many findings, and `databases.migration_lint_concurrency` limits running checks per caller.
 
+## Rehearse on a copy of the database
+
+A rehearsal runs the migration for real, before the deploy, against a temporary copy of the app's database. It reports the exit code, the output, how long it took and, on PostgreSQL, what changed in the schema. The copy is deleted afterwards.
+
+In the dashboard, open the app's deploy safety settings and use **Rehearse the migration**. From CI:
+
+```bash
+levelrail-cli apps rehearse web --image ghcr.io/acme/web:2.0
+```
+
+The command waits for the result and exits non-zero when the migration fails or could not run.
+
+- **Command.** The release command, else the pre-deploy hook, else the preview migrate command. `--command` runs another one. It runs in the image with the app's variables; the image needs `/bin/sh` and `sleep`.
+- **Isolation.** Only the address of the database is replaced by the one of the copy. The container and the copy sit together on a network of their own and are taken off every other one, so neither can reach the live database, other services or the internet. The network has no address on the server either, which needs Docker Engine 28 or later: on older engines and on Podman no rehearsal is started. The isolation is checked before, during and after the migration, and the rehearsal stops with an error if it does not hold, for example because an app was linked to the copy.
+- **Variables.** If a variable still names the live database, belongs to another linked database, or looks like a database address that is not linked, the rehearsal stops before the migration and names it. Leave it out with `--skip-env NAME`.
+- **Data.** A database with [masking rules](database-branch-per-pull-request.md) is only ever copied masked. The copy counts against the branch limits, and is refused when the disk or the size limit does not allow it. A copy left behind by a crash is deleted when its lifetime ends, also while database branches are turned off.
+- **Access.** Root on the app, the exec setting turned on, and the right to copy the database. An app in a protected environment only rehearses the running image or an approved deploy. The audit log records the start and the end of a rehearsal, without the command.
+- **Where.** The app and the database must run on the control plane server. SQL databases and MongoDB are supported.
+
+A rehearsal is started by hand and never blocks a deploy. The time is a hint: a copy has no live traffic, so waiting for locks does not show. `APP_MIGRATION_REHEARSAL_KEEP` (default 20) sets how many results are kept per app.
+
 ## Limits
 
 - At deploy time only SQL in `psql -c`, `mysql -e` and similar arguments is read, including through `sh -c`, `su -c`, `eval` and `$'...'` quoting, three levels deep. Not read: heredocs and here-strings, SQL piped in (`echo ... | psql`), input redirects, `-f` files, scripts, `ssh`, `xargs` with SQL from input, encoded text and other language runtimes. Block mode is a guard against mistakes, not against someone trying to get around it.
 - A `-c` value that is a variable or command substitution cannot be read and is reported as `unparsed`.
 - It reads text only, so it cannot know how large a table is or whether it holds rows.
 - SQL inside function bodies, `DO` blocks, dollar quoted text and strings is not inspected.
-- It is a keyword level check, not a full SQL parser. A clean result is not a proof that a migration is safe. Combine it with [pre-deploy snapshots](predeploy-snapshot.md) and test on a [database branch](database-branch-per-pull-request.md).
+- It is a keyword level check, not a full SQL parser. A clean result is not a proof that a migration is safe. Combine it with [pre-deploy snapshots](predeploy-snapshot.md) and a rehearsal on a copy.

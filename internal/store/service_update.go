@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"reflect"
 )
 
 // UpdateServiceNode reassigns svc to run on nodeID ("" for this control
@@ -51,28 +52,50 @@ func (db *DB) moveServiceNode(ctx context.Context, name, nodeID string) error {
 
 // UpdateServiceProject reassigns svc to projectID, the only writer of
 // project_id (see SaveDesiredService). Empty is stored as SQL NULL because
-// the column is nullable, unlike node_id.
+// the column is nullable, unlike node_id. The app group follows its members in the same transaction.
 func (db *DB) UpdateServiceProject(ctx context.Context, name, projectID string) error {
-	if err := db.updateServiceRow(ctx, "update project", name, `
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: update project for service %q: %w", name, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	var appID string
+	err = tx.QueryRowContext(ctx, `
 		UPDATE desired_services SET project_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
-	`, sql.NullString{String: projectID, Valid: projectID != ""}, name); err != nil {
-		return err
+		RETURNING COALESCE(app_id, '')
+	`, sql.NullString{String: projectID, Valid: projectID != ""}, name).Scan(&appID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrServiceNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("store: update project for service %q: %w", name, err)
+	}
+	if err := syncAppProject(ctx, tx, appID); err != nil {
+		return fmt.Errorf("store: update project for service %q: %w", name, err)
 	}
 	// Claims follow the app to its new team, so a later release is held for that team.
-	if _, err := db.ExecContext(ctx, `UPDATE service_domains SET team_id = (SELECT COALESCE(p.org_id, '`+DefaultTeamID+`')
+	if _, err := tx.ExecContext(ctx, `UPDATE service_domains SET team_id = (SELECT COALESCE(p.org_id, '`+DefaultTeamID+`')
 		FROM desired_services r LEFT JOIN projects p ON p.id = r.project_id WHERE r.name = ?) WHERE service_name = ?`, name, name); err != nil {
 		return fmt.Errorf("store: update project of %q: retag domains: %w", name, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: update project for service %q: commit: %w", name, err)
 	}
 	return db.noteAppChange(ctx, name)
 }
 
 // UpdateServiceStorageTarget reassigns svc's storage credential source, the
 // only writer of storage_target_id. Empty is stored as SQL NULL. The caller
-// validates the target exists; this method just writes.
+// validates the target exists; this method just writes. A changed target
+// latches env_dirty: a running container keeps the old bucket credentials.
 func (db *DB) UpdateServiceStorageTarget(ctx context.Context, name, storageTargetID string) error {
+	target := sql.NullString{String: storageTargetID, Valid: storageTargetID != ""}
 	return db.updateServiceRow(ctx, "update storage target", name, `
-		UPDATE desired_services SET storage_target_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
-	`, sql.NullString{String: storageTargetID, Valid: storageTargetID != ""}, name)
+		UPDATE desired_services
+		SET env_dirty = CASE WHEN storage_target_id IS NOT ? THEN 1 ELSE env_dirty END,
+			storage_target_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		WHERE name = ?
+	`, target, target, name)
 }
 
 // UpdateServiceEgressPolicy replaces svc's egress allowlist as a whole
@@ -102,6 +125,9 @@ func (db *DB) UpdateServiceVolumes(ctx context.Context, name string, volumes []S
 	if volumes == nil {
 		volumes = []ServiceVolume{}
 	}
+	if err := db.CheckNewServiceVolumes(ctx, name, volumes); err != nil {
+		return err
+	}
 	return db.updateServiceJSONColumn(ctx, name, "volumes", `
 		UPDATE desired_services SET volumes = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
 	`, volumes)
@@ -113,6 +139,40 @@ func (db *DB) UpdateServiceHealth(ctx context.Context, name string, health *Serv
 	return db.updateServiceJSONColumn(ctx, name, "health", `
 		UPDATE desired_services SET health = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
 	`, health)
+}
+
+// UpdateServiceHealthIf is UpdateServiceHealth for a row whose health is still
+// expected. False means it changed, and nothing was written.
+func (db *DB) UpdateServiceHealthIf(ctx context.Context, name string, expected, next *ServiceHealth) (bool, error) {
+	var stored string
+	err := db.QueryRowContext(ctx, `SELECT health FROM desired_services WHERE name = ?`, name).Scan(&stored)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, ErrServiceNotFound
+	}
+	if err != nil {
+		return false, fmt.Errorf("store: read health for service %q: %w", name, err)
+	}
+	// The stored key order can differ from Go's (json_set appends), so compare decoded and swap on the raw text.
+	var current *ServiceHealth
+	if err := json.Unmarshal([]byte(stored), &current); err != nil {
+		return false, fmt.Errorf("store: decode health for service %q: %w", name, err)
+	}
+	if !reflect.DeepEqual(current, expected) {
+		return false, nil
+	}
+	set, err := json.Marshal(next)
+	if err != nil {
+		return false, fmt.Errorf("store: marshal health for service %q: %w", name, err)
+	}
+	res, err := db.ExecContext(ctx, `UPDATE desired_services SET health = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ? AND health = ?`, string(set), name, stored)
+	if err != nil {
+		return false, fmt.Errorf("store: update health for service %q: %w", name, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("store: update health for service %q: %w", name, err)
+	}
+	return n == 1, nil
 }
 
 // SetServiceSelfHealOverride writes only the operator switch, so a concurrent probe edit is never lost.
@@ -223,6 +283,11 @@ func (db *DB) SetServiceVaultEnvVar(ctx context.Context, name, envVar string, re
 	`, string(updated), name); err != nil {
 		return fmt.Errorf("store: set vault env var for service %q: %w", name, err)
 	}
+	if ref == nil {
+		if err := dropVariableNotes(ctx, tx, name, envVar); err != nil {
+			return err
+		}
+	}
 
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: set vault env var for service %q: commit: %w", name, err)
@@ -279,6 +344,11 @@ func (db *DB) SetServiceDatabaseEnvVar(ctx context.Context, name, envVar string,
 		UPDATE desired_services SET database_env = ?, env_dirty = 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
 	`, string(updated), name); err != nil {
 		return fmt.Errorf("store: set database env var for service %q: %w", name, err)
+	}
+	if ref == nil {
+		if err := dropVariableNotes(ctx, tx, name, envVar); err != nil {
+			return err
+		}
 	}
 
 	if err := tx.Commit(); err != nil {
@@ -374,6 +444,23 @@ func replicaPlacementMoved(cur *DesiredService, next []string) bool {
 	return false
 }
 
+// MarkServicesEnvDirty latches env_dirty on the named apps after a value they
+// inherit changed. It restarts nothing; rows already latched keep their rev.
+func (db *DB) MarkServicesEnvDirty(ctx context.Context, names []string) error {
+	if len(names) == 0 {
+		return nil
+	}
+	list, err := json.Marshal(names)
+	if err != nil {
+		return fmt.Errorf("store: mark env changed: marshal: %w", err)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE desired_services SET env_dirty = 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		WHERE env_dirty = 0 AND name IN (SELECT value FROM json_each(?))`, string(list)); err != nil {
+		return fmt.Errorf("store: mark env changed: %w", err)
+	}
+	return nil
+}
+
 // UpdateServiceMaintenanceHold sets or clears (hold == "") the service's maintenance hold.
 func (db *DB) UpdateServiceMaintenanceHold(ctx context.Context, name, hold string) error {
 	res, err := db.ExecContext(ctx, `UPDATE desired_services SET maintenance_hold = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`, hold, name)
@@ -400,7 +487,17 @@ func (db *DB) UpdateServiceMaintenanceHold(ctx context.Context, name, hold strin
 // DeleteDesiredService's own doc comment describes for delete.
 func (db *DB) UpdateServiceSuspended(ctx context.Context, name string, suspended bool) error {
 	query := `UPDATE desired_services SET suspended = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`
+	held := !suspended && !isVolumeWorkStart(ctx)
+	if held {
+		// Every start ends here, so none can run on a volume that is being replaced or was left half filled.
+		query += ` AND NOT (suspended = 1 AND ` + startHeldByVolumeWork + `)`
+	}
 	if err := db.updateServiceRow(ctx, "update suspended", name, query, suspended, name); err != nil {
+		if held && errors.Is(err, ErrServiceNotFound) {
+			if why, herr := db.VolumeWorkStartHold(ctx, name); herr != nil || why != "" {
+				return errors.Join(fmt.Errorf("%w: %s", ErrStartHeldByVolumeWork, why), herr)
+			}
+		}
 		return err
 	}
 	// Any plain stop ends a nap: only SuspendServiceForNap arms one.
@@ -412,8 +509,11 @@ func (db *DB) UpdateServiceSuspended(ctx context.Context, name string, suspended
 	if !suspended {
 		// Resuming creates fresh containers, so env_dirty clears. Only a dirty row is
 		// written: naming the column bumps rev, which would make every wake a new release.
-		if _, err := db.ExecContext(ctx, `UPDATE desired_services SET env_dirty = 0 WHERE name = ? AND env_dirty = 1`, name); err != nil {
+		if _, err := db.ExecContext(ctx, clearEnvDirtyOnStart, name); err != nil {
 			return fmt.Errorf("store: clear env dirty for %q: %w", name, err)
+		}
+		if err := db.EndInterruptedWork(ctx, name); err != nil {
+			return err
 		}
 		if err := db.keepStartedAppExpiry(ctx, name); err != nil {
 			return err
@@ -476,9 +576,10 @@ func (db *DB) RestartService(ctx context.Context, name string) error {
 
 	// Also clears env_dirty: a restart recreates the container from
 	// current desired state, the same "fresh container creation" moment
-	// DesiredService.EnvDirty's own doc comment says clears it.
+	// DesiredService.EnvDirty's own doc comment says clears it. A stopped
+	// app gets no container, so its changes are still not live.
 	res, err := db.ExecContext(ctx, `
-		UPDATE desired_services SET restart_nonce = ?, env_dirty = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
+		UPDATE desired_services SET restart_nonce = ?, env_dirty = CASE WHEN suspended = 1 THEN env_dirty ELSE 0 END, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
 	`, nonce, name)
 	if err != nil {
 		return fmt.Errorf("store: restart service %q: %w", name, err)

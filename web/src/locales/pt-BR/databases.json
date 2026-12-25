@@ -933,9 +933,6 @@
     "pendingActionHint": "Disponível quando o banco de dados for criado",
     "colLocation": "Onde executa",
     "summary": "{{total}} bancos de dados: {{local}} neste servidor, {{node}} em nós, {{hosted}} hospedados fora",
-    "viewGroup": "Visualização da lista",
-    "viewTable": "Tabela",
-    "viewCards": "Cartões",
     "connect": "Conectar",
     "explorer": "Explorador",
     "colData": "Tamanho dos dados",
@@ -967,7 +964,13 @@
     "stopNoApps": "Nenhum app está vinculado a este banco.",
     "stopChecking": "Verificando apps vinculados...",
     "stopUnknownApps": "Não foi possível verificar os apps vinculados. Qualquer app que use este banco o perderá.",
-    "stopConfirm": "Parar banco de dados"
+    "stopConfirm": "Parar banco de dados",
+    "restartTitle": "Reiniciar {{name}}?",
+    "restartDescription": "O banco de dados é reiniciado e encerra as conexões abertas.",
+    "startTitle": "Iniciar {{name}}?",
+    "startDescription": "O banco de dados é iniciado novamente.",
+    "paletteAlreadyStopped": "{{name}} já está parado.",
+    "paletteAlreadyRunning": "{{name}} já está em execução."
   },
   "connection": {
     "forApps": "Para apps (pela malha)",
@@ -1232,7 +1235,7 @@
       "label": "Mais",
       "caption": "Outros mecanismos"
     },
-    "optionsToggle": "Opções: versão, tamanho, backups, posicionamento",
+    "optionsToggle": "Opções: versão, backups, posicionamento",
     "otherEngine": "Outro mecanismo"
   },
   "provision": {

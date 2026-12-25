@@ -121,7 +121,7 @@ func buildersAdd(ctx context.Context, prog string, client *Client, name string, 
 	if err != nil {
 		return nil, nil, err
 	}
-	line := builderJoinLine(prog, client.BaseURL(), name, created)
+	line := builderJoinLine(prog, client.PublicURL(ctx), name, created)
 	out := map[string]any{"token": created.Token, "expires_at": created.ExpiresAt, "join_command": line}
 	return out, func() {
 		_, _ = fmt.Fprintf(stdout, "Run this on the machine that will build (the token is shown once, expires %s):\n\n  %s\n\n", created.ExpiresAt.Format(time.RFC3339), line)

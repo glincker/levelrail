@@ -93,7 +93,16 @@
     "expires": "Läuft ab",
     "download": "Herunterladen",
     "downloadLabel": "Das Artefakt von {{job}} herunterladen",
-    "retention": "Aufbewahrt bis {{date}}"
+    "retention": "Aufbewahrt bis {{date}}",
+    "view": "Dateien ansehen",
+    "viewLabel": "Dateien von {{job}} ansehen",
+    "viewerTitle": "Dateien von {{job}}",
+    "viewerNote": "Nur Text und Bilder. HTML- und SVG-Dateien zeigen ihren Quelltext.",
+    "files": "Dateien",
+    "noFiles": "Dieses Artefakt enthält keine Dateien.",
+    "moreFiles": "Nur die ersten {{count}} Dateien sind aufgeführt. Laden Sie das Artefakt für den Rest herunter.",
+    "truncated": "An der Vorschaugrenze gekürzt. Laden Sie das Artefakt für die ganze Datei herunter.",
+    "close": "Schließen"
   },
   "webhook": {
     "button": "Webhook",
@@ -216,7 +225,69 @@
     "title": "Erfordert Aufmerksamkeit",
     "failed": "Fehlgeschlagen",
     "approve": "Genehmigen",
-    "reject": "Ablehnen"
+    "reject": "Ablehnen",
+    "rerun": {
+      "open": "Fehlgeschlagene neu starten",
+      "title": "Fehlgeschlagene Läufe neu starten",
+      "subtitle": "Läufe, die in den letzten 24 Stunden fehlgeschlagen sind. Ein Neustart wiederholt die fehlgeschlagenen Jobs mit Commit und Pipeline-Datei des Laufs und kann deshalb deployen.",
+      "checking": "Fehlgeschlagene Läufe werden geprüft...",
+      "none": "Kein fehlgeschlagener Lauf der letzten 24 Stunden zum Neustarten.",
+      "more": "Es gibt mehr fehlgeschlagene Läufe als hier aufgeführt.",
+      "notTicked": "Nicht vorausgewählt:",
+      "noDeploy": "Kein Deploy-Schritt",
+      "deploysTo": "Kann deployen nach: {{targets}}",
+      "hiddenTargets": "Apps, die du nicht sehen kannst: {{number}}",
+      "starts": "Das Ergebnis kann weitere Pipelines starten: {{pipelines}}",
+      "newerDeployment": "Eine App, die der Lauf deployt, wurde nach dem Start dieses Laufs erneut deployt. Ein Neustart kann eine ältere Version zurückbringen",
+      "effectsUnknown": "Nicht alles, was dieser Lauf ändern kann, konnte gelesen werden. Er kann mehr deployen oder starten",
+      "oldCommit": "Ein Neustart verwendet den alten Commit dieses Laufs, nicht den neuesten",
+      "protected": "geschützt",
+      "protectionUnknown": "Schutz unbekannt",
+      "otherEffects": "Führt auch einen Befehl, ein Backup oder ein Release aus",
+      "pick": "{{run}} neu starten",
+      "canDeploy_one": "{{count}} ausgewählter Lauf kann deployen",
+      "canDeploy_other": "{{count}} ausgewählte Läufe können deployen",
+      "confirm_one": "{{count}} Lauf neu starten",
+      "confirm_other": "{{count}} Läufe neu starten",
+      "close": "Schließen",
+      "check": "Ergebnisse prüfen",
+      "progress": "{{sent}} von {{total}} bearbeitet.",
+      "keepOpen": "Lass diese Seite geöffnet.",
+      "finished_one": "{{count}} von {{total}} Lauf gestartet. Gestartet heißt nicht bestanden.",
+      "finished_other": "{{count}} von {{total}} Läufen gestartet. Gestartet heißt nicht bestanden.",
+      "waiting": "Wartet",
+      "leftOut": {
+        "newer": "Ausgelassen: Es gibt einen neueren Lauf dieser Pipeline",
+        "changed": "Ausgelassen: Dieser Lauf ist nicht mehr fehlgeschlagen",
+        "unchecked": "Ausgelassen: Neuere Läufe oder Details konnten nicht geprüft werden",
+        "sent": "Ausgelassen: Ein Neustart wurde bereits ohne klare Antwort gesendet. Öffne den Lauf."
+      },
+      "state": {
+        "started": "Gestartet",
+        "refused": "Abgelehnt",
+        "newer": "Nicht gesendet: Jetzt gibt es einen neueren Lauf",
+        "deployed": "Nicht gesendet: Eine App, die der Lauf deployt, wurde seit dem Auflisten deployt",
+        "changed": "Nicht gesendet: Der Lauf oder seine Auswirkungen haben sich seit dem Auflisten geändert",
+        "unchecked": "Nicht gesendet: Der Lauf konnte nicht geprüft werden",
+        "unclear": "Keine klare Antwort, nicht erneut gesendet. Öffne den Lauf.",
+        "notSent": "Nicht gesendet"
+      },
+      "outcome": {
+        "passed": "Bestanden",
+        "failedAgain": "Erneut fehlgeschlagen",
+        "running": "Läuft noch oder wartet",
+        "unknown": "Ergebnis konnte nicht gelesen werden"
+      },
+      "stopped": {
+        "auth": "Angehalten: Deine Sitzung ist abgelaufen. Melde dich erneut an.",
+        "forbidden": "Angehalten: Du hast keine Berechtigung.",
+        "limited": "Angehalten: Zu viele Anfragen. Versuche es später erneut."
+      },
+      "leaveTitle": "Neustarten abbrechen?",
+      "leaveBody": "Noch nicht gesendete Läufe werden nicht gestartet. Ein bereits gesendeter Lauf läuft weiter.",
+      "leave": "Abbrechen und verlassen",
+      "stay": "Bleiben"
+    }
   },
   "runView": {
     "jobsLabel": "Jobs",
@@ -268,7 +339,7 @@
     "trusted": "Gleiches Repository",
     "why": "Warum einige Schritte oder Secrets nicht verfügbar sind",
     "noSecrets": "Keine Pipeline-Secrets und keine OIDC-Tokens. Ein Schritt, der ein Secret referenziert, schlägt fehl.",
-    "noSteps": "Nur die Schritte run, test, artifact, approval und notify funktionieren. Die Schritte build, deploy, promote, rollback, backup und run-job schlagen fehl.",
+    "noSteps": "Nur die Schritte run, test, artifact, approval und notify funktionieren. Die Schritte build, deploy, promote, rollback, backup, run-job und release schlagen fehl.",
     "hardened": "Der Job-Container entzieht Capabilities, setzt no-new-privileges und hat ein Prozesslimit.",
     "noCache": "Job-Cache-Einträge werden nicht eingebunden, der Lauf startet ohne Cache.",
     "offControlPlane": "Jobs laufen nicht auf dem Host der Steuerungsebene, außer ein Administrator erlaubt es. Sonst brauchen sie einen Build-Knoten.",
@@ -327,6 +398,22 @@
     "coverage": "Abdeckung",
     "coverageLines": "{{covered}} von {{total}} Zeilen",
     "coverageBranches": "Zweige {{value}} %"
+  },
+  "testMute": {
+    "mute": "Test stummschalten",
+    "unmute": "Stummschaltung aufheben",
+    "badge": "Stumm",
+    "title": "Diesen Test stummschalten",
+    "explain": "Ein Job, dessen einzige Fehler stummgeschaltete Tests sind, gilt als erfolgreich und weist darauf hin. Abstürze, Zeitüberschreitungen und fehlende Berichte schlagen weiterhin fehl.",
+    "reason": "Grund",
+    "days": "Tage (1 bis {{max}})",
+    "cancel": "Abbrechen",
+    "confirm": "Stummschalten",
+    "listTitle": "Stummgeschaltete Tests",
+    "meta": "Stummgeschaltet von {{by}}, bis {{until}}",
+    "current": "Stumm bis {{until}}: {{reason}}",
+    "report": "Stummgeschaltete Fehler haben diesen Job nicht fehlschlagen lassen: {{names}}",
+    "noAccess": "Zum Stummschalten eines Tests ist Deploy-Zugriff erforderlich."
   },
   "testHistory": {
     "title": "Testverlauf: {{name}}",
@@ -427,7 +514,8 @@
       }
     },
     "design": "Entwurf",
-    "designNamed": "Entwurf von {{name}} anzeigen"
+    "designNamed": "Entwurf von {{name}} anzeigen",
+    "clearFilters": "Filter zurücksetzen"
   },
   "designer": {
     "edit": "Bearbeiten",
@@ -439,6 +527,13 @@
     "rename": "Umbenennen",
     "close": "Jobbereich schließen",
     "noStage": "Keine Stufe",
+    "runsOn": "Läuft auf",
+    "runsOnAuto": "Automatisch",
+    "runsOnLabels": "Server mit Labels",
+    "labels": "Node-Labels",
+    "setLabels": "Labels setzen",
+    "serversFailed": "Server konnten nicht geladen werden. Labels funktionieren weiterhin.",
+    "services": "Dienste auf demselben Server: {{names}}",
     "addNeed": "Abhängigkeit hinzufügen",
     "removeNeed": "Nicht mehr auf {{name}} warten",
     "moveUp": "Schritt {{number}} nach oben",
@@ -459,11 +554,38 @@
     "save": "Pipeline speichern",
     "saved": "Pipeline gespeichert.",
     "changes_one": "{{count}} Änderung",
-    "changes_other": "{{count}} Änderungen"
+    "changes_other": "{{count}} Änderungen",
+    "releaseTag": "Tag (optional)",
+    "prerelease": "Vorabversion",
+    "releaseHint": "Erstellt einen Entwurf für ein GitHub-Release mit Notizen aus den Commits. Eine Person veröffentlicht ihn auf GitHub. Ohne Tag wird der Tag verwendet, der den Lauf gestartet hat. Die GitHub App braucht Schreibzugriff auf Inhalte."
   },
   "stepList": {
     "copied": "Link kopiert",
     "finally": "immer",
     "copyLink": "Link zum Schritt {{name}} kopieren"
+  },
+  "compare": {
+    "title": "Läufe vergleichen",
+    "open": "Läufe vergleichen",
+    "hide": "Vergleich ausblenden",
+    "base": "Von",
+    "next": "Zu",
+    "job": "Job",
+    "delta": "Zeitänderung",
+    "change": "Ergebnis",
+    "steady": "Kein Job ist neu fehlgeschlagen oder langsamer geworden.",
+    "failedStep": "bei Schritt {{step}}",
+    "newFailures_one": "{{count}} Job schlägt neu fehl",
+    "newFailures_other": "{{count}} Jobs schlagen neu fehl",
+    "slowerJobs_one": "{{count}} Job ist langsamer",
+    "slowerJobs_other": "{{count}} Jobs sind langsamer",
+    "kind": {
+      "newFailure": "Neu fehlgeschlagen",
+      "slower": "Langsamer",
+      "fixed": "Behoben",
+      "added": "Neuer Job",
+      "removed": "Entfernt",
+      "same": "Unverändert"
+    }
   }
 }

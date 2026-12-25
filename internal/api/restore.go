@@ -18,6 +18,7 @@ import (
 // needs.
 type RestoreHistoryStore interface {
 	ListRestoreHistory(ctx context.Context, databaseName string) ([]store.RestoreHistory, error)
+	GetRestoreHistory(ctx context.Context, id string) (store.RestoreHistory, error)
 }
 
 // RestoreRunner is the surface the restore trigger handler needs from
@@ -47,6 +48,10 @@ type restoreHistoryResource struct {
 }
 
 func toRestoreHistoryResource(h store.RestoreHistory) restoreHistoryResource {
+	if h.Status == store.BackupStatusRunning {
+		// A running row holds a note for the next start, not an error.
+		h.Error = ""
+	}
 	return restoreHistoryResource{
 		ID:              h.ID,
 		DatabaseName:    h.DatabaseName,
@@ -106,6 +111,13 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 
 	db, ok := rt.loadDatabaseForRunner(w, r, name, "api: trigger restore: load database failed")
 	if !ok || refuseNoBackups(w, db.Engine) {
+		return
+	}
+	if db.Suspended {
+		writeError(w, http.StatusConflict, msgRestoreStoppedDatabase)
+		return
+	}
+	if rt.refuseWhileUpgrading(w, r, name) {
 		return
 	}
 
@@ -176,6 +188,8 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 		Status:          store.BackupStatusRunning,
 	})
 }
+
+const msgRestoreStoppedDatabase = "database is stopped, start it before restoring into it, or restore the backup as a new database"
 
 // handleListRestoreHistory handles GET /api/v1/databases/{name}/restores.
 // AbilityRead: passive visibility into attempts already made, the same

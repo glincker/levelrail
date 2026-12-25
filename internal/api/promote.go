@@ -121,6 +121,8 @@ type promoteTriggerRequest struct {
 	OverrideSoak bool `json:"override_soak,omitempty"`
 	// ReleaseID promotes this release of the source app instead of its bound one.
 	ReleaseID string `json:"release_id,omitempty"`
+	// RunAt (RFC 3339) schedules the promotion of the release picked now instead of running it.
+	RunAt string `json:"run_at,omitempty"`
 	freezeOverride
 }
 
@@ -143,6 +145,10 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	sched, ok := rt.promotionScheduleFor(w, r, req.RunAt, req.Force || req.OverrideSoak || req.Override)
+	if !ok {
+		return
+	}
 	res, ok := rt.resolvePromotion(w, r, name, req.To, req.Target)
 	if !ok {
 		return
@@ -156,7 +162,11 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 		}
 		blockers = append(blockers, rt.promoteVulnBlockers(r.Context(), res.source.Name, promoteImageRef(res.source), res.env.Protected)...)
 		if len(blockers) > 0 {
-			writeError(w, http.StatusConflict, strings.Join(blockers, "; ")+"; set force: true to promote anyway")
+			hint := "; set force: true to promote anyway"
+			if sched != nil {
+				hint = ""
+			}
+			writeError(w, http.StatusConflict, strings.Join(blockers, "; ")+hint)
 			return
 		}
 	}
@@ -166,7 +176,8 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	soakUnmet := soak != nil && soak.RemainingSeconds > 0
-	if soakUnmet && !req.OverrideSoak {
+	// A scheduled promotion measures the healthy time when it runs.
+	if soakUnmet && !req.OverrideSoak && sched == nil {
 		writePromoteSoakRefusal(w, res.source.Name, *soak)
 		return
 	}
@@ -189,6 +200,10 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 	}
 	if promoteNeedsConfirmation(res.env, req.Confirm) {
 		writeEnvironmentConfirmationRequired(w, res.env)
+		return
+	}
+	if sched != nil {
+		rt.schedulePromotion(w, r, *sched, res, rel, req.IncludeEnv)
 		return
 	}
 	freezeNote, ok := rt.freezeGate(w, r, res.target.Name, req.freezeOverride)
@@ -294,6 +309,8 @@ const (
 	codePromoteNoNextEnvironment = "promote_no_next_environment"
 	codePromoteNoTargetApp       = "promote_no_target_app"
 	codePromoteMultipleTargets   = "promote_multiple_targets"
+	// Shared with auto-promote, whose dashboard card already translates it.
+	codePromoteTargetEnvironment = "auto_promote_target_wrong_environment"
 )
 
 type promoteRefusal struct {
@@ -400,6 +417,10 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 		}
 		if targetProject != env.ProjectID {
 			writeError(w, http.StatusBadRequest, "target app "+targetName+" is not in the same project as environment "+envID)
+			return promoteResolution{}, false
+		}
+		if target.EnvironmentID != "" && target.EnvironmentID != env.ID {
+			writePromoteRefusal(w, http.StatusConflict, codePromoteTargetEnvironment, env.Name, "target app "+targetName+" is in a different environment than "+env.Name+"; pick its own environment or another target app")
 			return promoteResolution{}, false
 		}
 		return promoteResolution{source: *source, target: *target, env: env}, true

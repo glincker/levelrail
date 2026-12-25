@@ -446,10 +446,6 @@
     "fingerprint": "SHA-256",
     "selfSigned": "Selbstsigniert",
     "notServed": "Es wird noch kein Zertifikat ausgeliefert",
-    "probeError": "Prüfung fehlgeschlagen: {{message}}",
-    "obtain": "Zertifikat anfordern",
-    "obtaining": "Wird angefordert",
-    "obtained": "Zertifikat angefordert",
-    "failed": "Ein Zertifikat konnte nicht bezogen werden"
+    "probeError": "Prüfung fehlgeschlagen: {{message}}"
   }
 }

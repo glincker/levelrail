@@ -155,6 +155,8 @@ type Rule struct {
 	ResourceID string
 	// Subject is the app a platform-wide rule is firing for right now; never stored.
 	Subject string
+	// firing lists the apps a rule that watches every app fires for right now, worst first; never stored.
+	firing []firingApp
 	// WorstReplica is the replica slot behind LastValue, set only during evaluation; never stored.
 	WorstReplica *int
 

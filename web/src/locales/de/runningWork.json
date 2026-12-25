@@ -1,0 +1,23 @@
+{
+  "title": "Es läuft Arbeit, die ein Upgrade abbrechen würde",
+  "item": "{{kind}} von {{name}}, gestartet {{since}}",
+  "resumes": "{{kind}} von {{name}}, gestartet {{since}}, läuft nach dem Neustart weiter",
+  "hidden_one": "{{count}} weitere an etwas, das Sie nicht sehen dürfen",
+  "hidden_other": "{{count}} weitere an Dingen, die Sie nicht sehen dürfen",
+  "whenDone": "Upgrade, wenn das fertig ist",
+  "anyway": "Trotzdem upgraden",
+  "confirmWhenDone": "Warten, dann upgraden",
+  "waitExplain": "Das Upgrade auf diese Version startet von selbst, sobald die Arbeit fertig ist. Dauert es zu lange, wird nicht aktualisiert.",
+  "cutOffExplain": "Der Neustart bricht diese Arbeit ab:",
+  "waitingStarted": "Das Upgrade startet, wenn die laufende Arbeit fertig ist",
+  "started": "Upgrade gestartet",
+  "kind": {
+    "volume_move": "Volume-Umzug",
+    "restore": "Wiederherstellung",
+    "clone": "Kopie",
+    "backup": "Backup",
+    "data_import": "Datenimport",
+    "database_upgrade": "Datenbank-Upgrade",
+    "server_move": "Server-Umzug"
+  }
+}

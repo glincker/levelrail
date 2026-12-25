@@ -57,6 +57,7 @@ type rootDeps struct {
 	telemetryDB         *telemetry.DB
 	alertingDB          *alerting.DB
 	secretsManager      *secrets.Manager
+	cloudflareHub       *cloudflarehub.Service
 	masterKeyFilePath   string
 	webhookHandler      http.Handler
 	client              *docker.Client
@@ -212,6 +213,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithScheduledTaskRunner(scheduledTaskRunner),
 		api.WithJobLimits(jobsPerAppCap(scheduledTaskRunner)),
 		api.WithFunctionTriggers(db, fq.Config, fq.Kick),
+		api.WithFunctionQueue(d.functionQueue),
 		api.WithCertExpiryWarningWindow(certExpiryWarningWindow(logger)),
 		api.WithCertRenewalTracking(alertingDB, certRenewalStalledThreshold(logger)),
 		api.WithNodeAlertThresholds(
@@ -283,7 +285,9 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// Tunnel connector token above) goes through the same
 		// secretsManager, same nil-interface hazard.
 		opts = append(opts, api.WithCloudflareDNSSecrets(secretsManager))
-		opts = append(opts, api.WithCloudflareHub(cloudflarehub.New(db, secretsManager, nil).WithSecretNotFound(secrets.ErrValueNotFound)))
+		if d.cloudflareHub != nil {
+			opts = append(opts, api.WithCloudflareHub(d.cloudflareHub))
+		}
 		opts = append(opts, api.WithHetznerHub(hetznerhub.New(secretsManager)))
 		opts = append(opts, api.WithAWSHub(awshub.New(secretsManager, cloudconn.NewAWSProvider(cloudconn.AWSOptions{}))))
 		opts = append(opts, api.WithDigitalOceanHub(dohub.New(secretsManager, secrets.ErrValueNotFound)))
@@ -341,6 +345,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			VolumeRestorer:   &backup.ContainerVolumeRestorer{Runtime: client},
 			Nodes:            appVolumeNodes(db, client, agentRegistry),
 			Identities:       backupIdentities(backupRunner),
+			Cancels:          runCancels(backupRunner),
 			Prober:           &backup.ContainerProber{Runtime: dbRT},
 			VolumeMountpoint: client.VolumeMountpointIfExists,
 			VolumeReportMaxFiles: func(ctx context.Context) int {
@@ -384,6 +389,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			composeBackupOption(db, client, agentRegistry, backupRunner, restoreRunner),
 			// Needs ExecWithInput on the local runtime, the same way ContainerDumper needs Exec.
 			api.WithRestoreRunner(restoreRunner),
+			api.WithRunCanceler(runCancels(backupRunner)),
 			api.WithServiceVolumeRestoreRunner(restoreRunner),
 			api.WithRehydrateStore(db),
 			// Waits for the new database to come up, unlike the restore it sits beside.
@@ -456,7 +462,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 				Identities: backupIdentities(backupRunner),
 				Nudge:      engine.Nudge,
 			}),
-			api.WithMajorUpgrader(newMajorUpgradeRunner(db, newLocalOnlyDBRuntime(client, d.db, func(nodeID string) (docker.Runtime, error) {
+			api.WithMajorUpgrader(newMajorUpgradeRunner(db, creds, newLocalOnlyDBRuntime(client, d.db, func(nodeID string) (docker.Runtime, error) {
 				return resolveNodeTransport(client, agentRegistry, nodeID)
 			}, "a major version upgrade"), engine.Nudge, logger)),
 		)
@@ -508,6 +514,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		alertingDB.SetHistoryNotifier(rt.NoteInboxChange)
 	}
 	rt.RecoverMailHolds(context.Background())
+	rt.RecoverKeepFilesHolds(context.Background())
 	// The writer flushes when the process context ends, and on its own interval until then.
 	auditCtx := d.ctx
 	if auditCtx == nil {

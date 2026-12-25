@@ -8,7 +8,10 @@ import {
 import { Alert } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import { parentPath } from '@/lib/gitWriteback'
-import { writebackTreeQueryOptions } from '@/queries/gitWriteback'
+import {
+  writebackTreeQueryOptions,
+  type WritebackSource,
+} from '@/queries/gitWriteback'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
@@ -18,6 +21,7 @@ const ROW =
 export function WritebackTree({
   owner,
   repo,
+  source,
   dir,
   selected,
   onDir,
@@ -25,13 +29,14 @@ export function WritebackTree({
 }: Readonly<{
   owner: string
   repo: string
+  source: WritebackSource
   dir: string
   selected: string
   onDir: (path: string) => void
   onFile: (path: string) => void
 }>) {
   const { t } = useTranslation('gitWriteback', { keyPrefix: 'tree' })
-  const tree = useQuery(writebackTreeQueryOptions(owner, repo, '', dir))
+  const tree = useQuery(writebackTreeQueryOptions(owner, repo, '', dir, source))
 
   let body: React.ReactNode
   if (tree.isLoading) {

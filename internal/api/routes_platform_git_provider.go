@@ -25,6 +25,8 @@ func (rt *Router) registerGitProviderRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/github-app", rt.requireAbility(AbilityRoot, rt.handleGetGitHubAppStatus))
 	mux.HandleFunc("DELETE /api/v1/github-app", rt.requireAbility(AbilityRoot, rt.handleDisconnectGitHubApp))
 	mux.HandleFunc("PUT /api/v1/github-app/manual", rt.requireAbility(AbilityRoot, rt.handleConnectGitHubAppManually))
+	mux.HandleFunc("POST /api/v1/github-app/existing/preview", rt.requireAbility(AbilityRoot, rt.handlePreviewExistingGitHubApp))
+	mux.HandleFunc("POST /api/v1/github-app/existing", rt.requireAbility(AbilityRoot, rt.handleConnectExistingGitHubApp))
 	mux.HandleFunc("GET /api/v1/github-app/register/preview", rt.requireAbility(AbilityRoot, rt.handleGetGitHubAppManifestPreview))
 	mux.HandleFunc("GET /api/v1/github-app/register/start", rt.requireAbility(AbilityRoot, rt.handleStartGitHubAppRegistration))
 	mux.HandleFunc("GET /api/v1/github-app/callback", rt.requireAbility(AbilityRoot, rt.handleGitHubAppCallback))

@@ -22,8 +22,8 @@ type PlacementRequest struct {
 	Isolated bool
 	// RunsOn is the node labels the job requires; an empty value means any.
 	RunsOn map[string]string
-	// LocalOnly marks a job that can only run on the control plane's own node.
-	LocalOnly bool
+	// Services marks a job that starts service containers, which older servers cannot run.
+	Services bool
 	// Active counts the pipeline jobs this engine runs per node ("" is the control plane).
 	Active map[string]int
 }
@@ -65,13 +65,13 @@ func (e *Engine) place(ctx context.Context, run store.PipelineRun, j store.Pipel
 	e.mu.Unlock()
 	pl, err := e.cfg.Placer(ctx, PlacementRequest{
 		App: run.AppName, PipelineID: run.PipelineID, JobKey: j.Key, Untrusted: untrustedRun(run), Fork: forkRun(run),
-		Isolated: run.Isolation != "", RunsOn: want, Active: active, LocalOnly: hasServices,
+		Isolated: run.Isolation != "", RunsOn: want, Active: active, Services: hasServices,
 	})
 	if err != nil {
 		return j, err
 	}
-	if hasServices && !e.localNode(pl.NodeID) {
-		return j, errServicesRemote
+	if err := e.refuseServices(run, jd, pl.NodeID); err != nil {
+		return j, err
 	}
 	if err := e.refuseNode(ctx, run, pl.NodeID); err != nil {
 		return j, err

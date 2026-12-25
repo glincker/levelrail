@@ -16,7 +16,7 @@ import (
 // Bitbucket OAuth consumer is authorized, or gs.RepoURL isn't hosted on
 // bitbucket.org (Cloud only, mirrors previewGitHubTarget).
 func (rt *Router) previewBitbucketTarget(ctx context.Context, appName string, gs store.GitSource) (accessToken, fullName string, ok bool) {
-	if !gs.PostPRComments || rt.gitConnSecrets == nil {
+	if !gs.PostPRComments || rt.gitConnSecrets == nil || !connectionForgeAllowed(ctx, &gs) {
 		return "", "", false
 	}
 	_, accessToken, err := rt.gitTokenForRepo(ctx, gitProviderBitbucket, gs.RepoURL, gs.ConnectionID)
@@ -52,14 +52,14 @@ func bitbucketFullNameFromURL(repoURL string) (fullName string, ok bool) {
 // notifyPreviewPendingBitbucket sets an in-progress build status on
 // headSHA right before a preview deploy/redeploy actually starts
 // building, mirroring notifyPreviewPendingGitHub's own reasoning.
-func (rt *Router) notifyPreviewPendingBitbucket(ctx context.Context, appName string, gs store.GitSource, headSHA string) {
+func (rt *Router) notifyPreviewPendingBitbucket(ctx context.Context, appName string, gs store.GitSource, headSHA, description string) {
 	accessToken, fullName, ok := rt.previewBitbucketTarget(ctx, appName, gs)
 	if !ok {
 		return
 	}
 	err := rt.bitbucketAppClient.CreateCommitBuildStatus(ctx, accessToken, fullName, headSHA,
-		bitbucketapp.BuildStatusInProgress, "", "Deploying preview environment...", previewStatusContext)
-	rt.recordPreviewStatus(ctx, appName, forgeBitbucket, headSHA, previewStatePending, "", "Deploying preview environment...", err)
+		bitbucketapp.BuildStatusInProgress, "", description, previewStatusContext)
+	rt.recordPreviewStatus(ctx, appName, forgeBitbucket, headSHA, previewStatePending, "", description, err)
 	if err != nil {
 		rt.logger.Warn("api: post preview pending bitbucket build status failed", slog.String("error", err.Error()), slog.String("app_name", appName))
 	}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/fsacl"
 )
 
 const (
@@ -57,7 +59,7 @@ func readCredentialsFile(prog, profile string) (credentials, error) {
 // writeCredentialsFile writes creds under profile's section of prog's
 // credentials file. See apiclient.WriteCredentialsFile.
 func writeCredentialsFile(prog, profile string, creds credentials) error {
-	return apiclient.WriteCredentialsFile(prog, profile, creds)
+	return apiclient.WriteCredentialsFile(prog, profile, creds, fsacl.ProtectLocal)
 }
 
 // listProfiles lists every profile configured in prog's credentials
@@ -147,7 +149,7 @@ func editCredentialsBlocks(prog string, edit func(blocks []credBlock) ([]credBlo
 		return fmt.Errorf("write credentials file: %w", err)
 	}
 	defer func() { _ = os.Remove(tmp.Name()) }()
-	if err := tmp.Chmod(0o600); err != nil {
+	if err := errors.Join(tmp.Chmod(0o600), protectSecretFile(tmp)); err != nil {
 		_ = tmp.Close()
 		return fmt.Errorf("write credentials file: %w", err)
 	}

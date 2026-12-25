@@ -253,3 +253,20 @@ func TestHandleCompareDeploys_ConfigSnapshotDiff(t *testing.T) {
 		})
 	}
 }
+
+func TestDiffDeployCompareMounts(t *testing.T) {
+	old := deployCompareSide{}
+	live := deployCompareSide{mountsRecorded: true}
+	next := deployCompareSide{
+		mountsRecorded: true,
+		bindMounts:     []store.ServiceBindMount{{HostPath: "/srv/data", ContainerPath: "/data", ReadOnly: true}},
+		publishedPorts: []store.PublishedPort{{ContainerPort: 25, HostPort: 2525}},
+	}
+	if got := diffDeployCompareMounts(old, next); got != nil {
+		t.Errorf("unrecorded side: %v", got)
+	}
+	got := diffDeployCompareMounts(live, next)
+	if len(got) != 2 || got[0].Field != "bind_mounts" || got[0].To != "/srv/data:/data:ro" || got[1].Field != "published_ports" {
+		t.Errorf("changes = %+v", got)
+	}
+}

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"os"
 	"strconv"
 	"time"
 
@@ -305,6 +306,11 @@ func (rt *Router) handleTriggerBackup(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, msgBackupStoppedDatabase)
 		return
 	}
+	// A dump taken mid-import or mid-restore would capture half-written data and still record success.
+	if backup.CheckNoImport(backup.DatabaseBusyKey(name)) != nil {
+		writeError(w, http.StatusConflict, msgBackupBusyDatabase)
+		return
+	}
 
 	var req triggerBackupRequest
 	if !decodeReq(w, r, &req) {
@@ -316,6 +322,17 @@ func (rt *Router) handleTriggerBackup(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+
+	release, ok := rt.claimDatabaseBackup(w, r, db)
+	if !ok {
+		return
+	}
+	started := false
+	defer func() {
+		if !started {
+			release()
+		}
+	}()
 
 	historyID, ok := rt.prepareBackupTrigger(w, r, req.TargetID, "api: trigger backup", db.BackupTargetID)
 	if !ok {
@@ -329,7 +346,9 @@ func (rt *Router) handleTriggerBackup(w http.ResponseWriter, r *http.Request) {
 	}
 
 	containerName := databaseContainerName(name)
+	started = true
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, which would abort the backup within microseconds of starting it; see this handler's own doc comment
+		defer release()
 		if err := rt.backupRunner.RunBackup(context.Background(), historyID, name, db.Engine, containerName, req.TargetID); err != nil {
 			rt.logger.Error("api: backup run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("database", name))
 		}
@@ -344,7 +363,37 @@ func (rt *Router) handleTriggerBackup(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-const msgBackupStoppedDatabase = "database is stopped, start it before taking a backup"
+// claimDatabaseBackup answers 409 while a manual backup of db is in flight or a non stale row says one is running.
+func (rt *Router) claimDatabaseBackup(w http.ResponseWriter, r *http.Request, db *store.DesiredDatabase) (release func(), ok bool) {
+	// The in-process claim covers the gap before the runner writes its row.
+	if _, busy := rt.databaseBackups.LoadOrStore(db.Name, struct{}{}); busy {
+		writeError(w, http.StatusConflict, msgBackupRunningDatabase)
+		return nil, false
+	}
+	release = func() { rt.databaseBackups.Delete(db.Name) }
+	history, err := rt.backupHistory.ListBackupHistory(r.Context(), db.Name, defaultBackupHistoryLimit, nil)
+	if err != nil {
+		release()
+		rt.internalError(w, "api: trigger backup: list history failed", err, slog.String("name", db.Name))
+		return nil, false
+	}
+	cutoff := time.Now().Add(-backup.StaleRunningFromEnv(os.LookupEnv))
+	for _, h := range history {
+		at, err := time.Parse(time.RFC3339, h.StartedAt)
+		if h.Status == store.BackupStatusRunning && err == nil && at.After(cutoff) && db.OwnsBackup(h.InstanceID, h.StartedAt) {
+			release()
+			writeError(w, http.StatusConflict, msgBackupRunningDatabase)
+			return nil, false
+		}
+	}
+	return release, true
+}
+
+const (
+	msgBackupRunningDatabase = "another backup of this database is running"
+	msgBackupStoppedDatabase = "database is stopped, start it before taking a backup"
+	msgBackupBusyDatabase    = "a restore, import, sleep or wake is running on this database, take the backup when it finishes"
+)
 
 const (
 	defaultBackupHistoryLimit = 50
@@ -486,7 +535,7 @@ func (rt *Router) handleSetBackupSchedule(w http.ResponseWriter, r *http.Request
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if req.Retain == 0 {
+	if req.Retain == 0 && !keepsStoredRetention(r.Context()) {
 		req.Retain = rt.tunableInt(r.Context(), runtimesettings.KeyBackupsScheduleRetainDefault, "APP_BACKUP_SCHEDULE_RETAIN_DEFAULT", 0)
 	}
 	if !validateBackupScheduleRequest(w, req.TargetID, req.Schedule, req.Retain, req.RetainDays) {

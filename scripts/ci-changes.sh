@@ -131,7 +131,8 @@ for f in "${files[@]}"; do
 	*.go)
 		# Nested modules: root golangci-lint cannot typecheck them (core-lane vets coreapi).
 		case "$f" in tools/* | kit/* | coreapi/* | integrations/terraform-provider/* | */testdata/* | test/fixtures/*) continue ;; esac
-		dir="$(dirname "$f")"
+		dir=. # parameter expansion, not dirname: one fork per file is minutes on big diffs
+		[[ "$f" == */* ]] && dir="${f%/*}"
 		[ -d "$dir" ] && lint_dirs["./$dir/"]=1
 		;;
 	esac

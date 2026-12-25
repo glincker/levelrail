@@ -7,7 +7,9 @@ import (
 	"io"
 	"os"
 	"strings"
+	"time"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/fielddesc"
 )
 
@@ -26,7 +28,14 @@ func runAppsLogDrain(prog string, args []string, stdout, stderr io.Writer, looku
 	case "get":
 		return runAppsLogDrainGet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "set":
+		if drainAllSelected(args[1:]) {
+			return runAppsLogDrainSetAll(prog, args[1:], stdout, stderr, lookupEnv)
+		}
 		return runAppsLogDrainSet(prog, args[1:], stdout, stderr, lookupEnv)
+	case "missed":
+		return runAppsLogDrainMissed(prog, args[1:], stdout, stderr, lookupEnv)
+	case "resend":
+		return runAppsLogDrainResend(prog, args[1:], stdout, stderr, lookupEnv)
 	case "clear":
 		return runAppsLogDrainClear(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -40,7 +49,10 @@ func appsLogDrainUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps log-drain get <name> [flags]     show an app's configured log drain
   %[1]s apps log-drain set <name> [flags]   configure or change a log drain
+  %[1]s apps log-drain set --all|--project ID|--app NAME [flags]   one drain for many apps
   %[1]s apps log-drain clear <name> [flags]   remove an app's log drain
+  %[1]s apps log-drain missed <name> [flags]   show the lines the drain never received
+  %[1]s apps log-drain resend <name> [flags]   send those lines again
 
 Forwards an app's container logs to an external HTTP, syslog, Splunk HEC or Elasticsearch/OpenSearch sink, in
 addition to (never instead of) the built-in node-local log store.
@@ -196,5 +208,25 @@ func printLogDrainHuman(out io.Writer, d logDrainResource) {
 	}
 	if d.HeaderName != "" {
 		_, _ = fmt.Fprintf(out, "header: %s (value stored, not shown)\n", d.HeaderName)
+	}
+	printLogDrainDelivery(out, d.Delivery)
+}
+
+func printLogDrainDelivery(out io.Writer, d *apiclient.LogDrainDelivery) {
+	if d == nil {
+		return
+	}
+	last := "never"
+	if d.LastSuccessAt != nil {
+		last = d.LastSuccessAt.UTC().Format(time.RFC3339)
+	}
+	switch d.State {
+	case "failing":
+		_, _ = fmt.Fprintf(out, "delivery: failing, %s (%d batches in a row, %d lines dropped, last success %s)\nfix:    %s\n",
+			d.LastError, d.Failures, d.DroppedLines, last, d.Fix)
+	case "ok":
+		_, _ = fmt.Fprintf(out, "delivery: ok, last batch sent %s\n", last)
+	default:
+		_, _ = fmt.Fprintln(out, "delivery: no data yet")
 	}
 }

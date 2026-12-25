@@ -1,0 +1,43 @@
+{
+  "title": "Prueba una versión antes de publicarla",
+  "hint": "Ejecuta una versión nueva junto a la app en vivo en una dirección privada. Los visitantes siguen recibiendo la versión en vivo.",
+  "start": "Probar una versión",
+  "startTitle": "Probar una versión de {{name}}",
+  "starting": "Iniciando...",
+  "cancel": "Cancelar",
+  "source": "De dónde viene la versión",
+  "from": {
+    "ref": "Compilar desde Git",
+    "image": "Usar una imagen"
+  },
+  "label": {
+    "ref": "Rama, etiqueta o commit",
+    "image": "Imagen"
+  },
+  "refHint": "Déjalo vacío para compilar la rama conectada.",
+  "helpers": "Ejecutar también los contenedores de inicio y sidecars",
+  "helpersHint": "Usan las variables de la app, así que una migración en uno de ellos cambia la base de datos real.",
+  "onTrial": "Probando {{version}}",
+  "visitorsStay": "Los visitantes siguen recibiendo la versión en vivo.",
+  "waitingApproval": "Esperando aprobación antes de publicarse.",
+  "removed": "Se elimina",
+  "open": "Abrir",
+  "makeLive": "Publicar",
+  "discard": "Descartar",
+  "tryAgain": "Reintentar",
+  "promoteTitle": "¿Publicar esta versión en {{name}}?",
+  "promoteDescription": "Despliega exactamente la versión que probaste, con las comprobaciones habituales. Después se elimina la dirección privada.",
+  "discardTitle": "¿Descartar esta versión?",
+  "discardDescription": "Detiene la copia y elimina su dirección privada. La app en vivo no cambia.",
+  "servicesLabel": "Servicio que quieres probar",
+  "serviceOnTrial": "{{service}} (en prueba)",
+  "servicesHint": "Este repositorio despliega estos servicios juntos. Solo se compila y publica el elegido, los demás no cambian.",
+  "serviceBlocked": "Este servicio no se puede probar ahora: {{reason}}.",
+  "status": {
+    "building": "Compilando",
+    "starting": "Iniciando",
+    "ready": "Lista para abrir",
+    "failed": "Falló",
+    "removing": "Eliminando"
+  }
+}

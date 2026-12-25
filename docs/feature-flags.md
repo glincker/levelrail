@@ -13,8 +13,34 @@ Env vars are fixed when a container is created, so changing one needs a redeploy
 ## How flags behave
 
 - Scope: a flag belongs to one app, and the dashboard and CLI manage it per app. Its `key`, the string your app looks up, is unique across the whole control plane, not just within the app. The evaluate endpoint is flat (`/api/v1/flags/evaluate/{key}`, no app in the path) because API tokens are not scoped to an app.
-- Kill switch: `enabled: false` turns the flag off for every caller.
+- Main switch: `enabled: false` turns the flag off, except for callers naming an environment whose own value is on. The dashboard and `flags set` list those environments.
 - Rollout: when `enabled` is true, `rollout_percentage` (0 to 100) decides which callers get it. Callers are bucketed by a consistent hash (FNV-1a) of the `identifier` query parameter, so the same identifier always lands on the same side of a partial rollout. Pass a stable per-user or per-device value. Callers that send no identifier all share one outcome.
+
+## Environments and attribute rules
+
+A flag can carry an on or off value for named environments (up to 20), and up to ten attribute rules. A caller names the environment with the `environment` query parameter and sends attributes in the `X-Flag-Attributes` header, written as `name=value` pairs joined by `&` (URL encode values that contain `&`, `+`, `%` or non-ASCII text).
+
+```bash
+curl -s \
+  -H "Authorization: Bearer $FLAGS_TOKEN" \
+  -H "X-Flag-Attributes: plan=pro&country=DE" \
+  "https://your-control-plane/api/v1/flags/evaluate/new-checkout?environment=staging&identifier=user-123"
+```
+
+The answer is decided in this order:
+
+1. If the flag has a value for the requested environment, it replaces `enabled`. Otherwise `enabled` applies.
+2. If that is off, the answer is off.
+3. If any rule matches, the answer is on, whatever the rollout percentage.
+4. Otherwise the rollout percentage decides.
+
+So to turn a feature on in staging only, create it disabled with `staging` set to on. To turn it on for one plan only, set the rollout to 0 and add a rule `plan` equals `pro`. Turning `enabled` off does not override an environment that is set to on.
+
+An environment name the flag has no value for, including one that differs only in case, falls back to `enabled`.
+
+A rule is `equals` (one value) or `in` (up to 50 values). Matching is exact and case sensitive, and numbers compare as text (`1.0` does not match `1`). Attribute names use letters, digits, dots, hyphens and underscores. A request may carry at most 20 attributes in 4 KB. Attribute values are used for that one answer only: they are not stored, logged or audited. They travel in a header so that they stay out of URLs. Rule values are part of the flag's settings and are saved.
+
+A call with no environment and no attributes is answered as before.
 
 ## Set up a flag
 
@@ -64,18 +90,31 @@ Flip the switch or move the rollout slider in the dashboard, or use `flags set`.
 ## CLI
 
 ```bash
-levelrail-cli flags create <app> --key KEY --name NAME [--description DESC] [--disabled] [--rollout PERCENT]
+levelrail-cli flags create <app> --key KEY --name NAME [--description DESC] [--disabled] [--rollout PERCENT] [--env NAME=on|off] [--rule RULE]
 levelrail-cli flags list <app>
 levelrail-cli flags get <app> <id>
 levelrail-cli flags set <app> <id> --name NAME [--description DESC] [--disabled] [--rollout PERCENT]
+levelrail-cli flags set <app> <id> [--env NAME=on|off|inherit] [--rule RULE] [--clear-rules]
 levelrail-cli flags delete <app> <id>
 ```
 
-`flags set` replaces the flag's settings. It requires `--name`, and any option you leave out returns to its default (enabled, rollout 100, empty description). To change only the rollout, repeat the others:
+`flags set` replaces the name, description, enabled state and rollout. It requires `--name`, and any of those options you leave out returns to its default (enabled, rollout 100, empty description). Environment values and rules are kept unless you name them. To change only the rollout, repeat the others:
 
 ```bash
 levelrail-cli flags set my-app <id> --name "New checkout" --rollout 50
 ```
+
+With `--env`, `--rule` or `--clear-rules`, every other option you leave out keeps its saved value, so `--name` is not needed:
+
+```bash
+levelrail-cli flags set my-app <id> --env staging=on --env production=off
+levelrail-cli flags set my-app <id> --rule "plan=pro" --rule "country in DE,AT"
+levelrail-cli flags set my-app <id> --env staging=inherit --clear-rules
+```
+
+`--env` changes only the environments you name (`inherit` removes one). `--rule` replaces the whole rule list.
+
+In the dashboard, the flag dialog edits both, and **Try it** asks the evaluate endpoint about the saved flag.
 
 ## API reference
 
@@ -86,13 +125,15 @@ levelrail-cli flags set my-app <id> --name "New checkout" --rollout 50
 | `GET` | `/api/v1/apps/{name}/flags/{id}` | `read` |
 | `PUT` | `/api/v1/apps/{name}/flags/{id}` | `write` |
 | `DELETE` | `/api/v1/apps/{name}/flags/{id}` | `write` |
-| `GET` | `/api/v1/flags/evaluate/{key}?identifier=...` | `read` |
+| `GET` | `/api/v1/flags/evaluate/{key}?identifier=...&environment=...` | `read` |
+
+`POST` and `PUT` accept `environments` (an object of name to boolean) and `rules` (a list of `attribute`, `operator`, `values`). On `PUT`, leaving one out keeps the saved value and sending an empty one clears it.
 
 The evaluate response is only `key` and `enabled`, because apps may call it on every request.
 
 ## Not supported
 
-Rollout is a flat percentage by identifier, so you cannot target by user attribute such as plan. A flag also has one value for the whole control plane, so there is no per-environment targeting: use a separate flag key per environment. There is also no flag-specific history view: create, update and delete show up in the generic audit log (`GET /api/v1/audit-log`).
+Rules only turn a flag on: there is no "off for this attribute" rule, no combining conditions with "and", and no percentage per rule. There is also no flag-specific history view: create, update and delete show up in the generic audit log (`GET /api/v1/audit-log`).
 
 ## Next steps
 

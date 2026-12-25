@@ -179,7 +179,7 @@ func sparsePin(ctx context.Context, rawURL string) (pin, code string, err error)
 	allowAll := envTrue(EnvGitAllowPrivate) || netguard.AllowPrivate()
 	ips := make([]string, 0, len(addrs))
 	for _, a := range addrs {
-		if !allowAll && netguard.IsBlocked(a) {
+		if netguard.Refused(a, allowAll) {
 			return "", sparseAddrBlocked, errAddressBlocked
 		}
 		ip := a.Unmap().WithZone("")

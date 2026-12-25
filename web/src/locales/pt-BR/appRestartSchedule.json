@@ -16,5 +16,11 @@
   "cleared": "Agendamento de reinício removido",
   "failed": "Falha ao alterar o agendamento de reinício",
   "clear": "Remover agendamento",
-  "hint": "Por exemplo 0 3 * * * ou @every 24h. Apps parados, ambientes protegidos, congelamentos e deploys em andamento são ignorados, nunca forçados."
+  "hint": "Por exemplo 0 3 * * * ou @every 24h. Apps parados, ambientes protegidos, congelamentos e deploys em andamento são ignorados, nunca forçados.",
+  "presets": {
+    "label": "Predefinições",
+    "daily": "Todo dia às 03:00",
+    "weekly": "Todo domingo",
+    "halfDay": "A cada 12 horas"
+  }
 }

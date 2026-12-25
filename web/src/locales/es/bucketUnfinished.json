@@ -1,0 +1,36 @@
+{
+  "find": "Buscar subidas sin terminar",
+  "checking": "Consultando al proveedor de almacenamiento.",
+  "failed": "No se pudo comprobar: {{error}}",
+  "unsupported": "Aquí no se admite listar las subidas sin terminar.",
+  "none": "El proveedor no listó ninguna. Algunos servidores compatibles con S3, como MinIO, solo las listan para un nombre de archivo exacto, así que esto no demuestra que no haya ninguna.",
+  "summary_one": "{{count}} subida que nunca terminó ocupa {{size}}, iniciada el {{when}}.",
+  "summary_many": "{{count}} subidas que nunca terminaron ocupan {{size}}, la más antigua del {{when}}.",
+  "summary_other": "{{count}} subidas que nunca terminaron ocupan {{size}}, la más antigua del {{when}}.",
+  "truncated": "Hay más subidas de las que se muestran.",
+  "removed": "Eliminadas {{removed}} de {{total}} subidas.",
+  "remove_one": "Eliminar {{count}} de más de {{days}} días",
+  "remove_many": "Eliminar {{count}} de más de {{days}} días",
+  "remove_other": "Eliminar {{count}} de más de {{days}} días",
+  "sizeUnknown": "tamaño desconocido",
+  "confirm": {
+    "title_one": "Eliminar {{count}} subida sin terminar",
+    "title_many": "Eliminar {{count}} subidas sin terminar",
+    "title_other": "Eliminar {{count}} subidas sin terminar",
+    "lead": "Sus partes se borran en el proveedor de almacenamiento y no se pueden recuperar. Los archivos terminados no se tocan. Una subida que aún esté en curso se detiene y debe empezar de nuevo.",
+    "action": "Eliminar subidas"
+  },
+  "summaryAtLeast_one": "{{count}} subida que nunca terminó ocupa al menos {{size}}, iniciada el {{when}}.",
+  "summaryAtLeast_many": "{{count}} subidas que nunca terminaron ocupan al menos {{size}}, la más antigua del {{when}}.",
+  "summaryAtLeast_other": "{{count}} subidas que nunca terminaron ocupan al menos {{size}}, la más antigua del {{when}}.",
+  "reason": {
+    "too_young": "Una subida recibió datos hace poco.",
+    "gone": "Una subida ya había terminado o se había eliminado.",
+    "unsafe_key": "Un nombre de archivo no se puede eliminar con seguridad.",
+    "permission": "La credencial de almacenamiento no permite eliminar subidas.",
+    "unsupported": "El proveedor no admite la eliminación.",
+    "error": "El proveedor devolvió un error.",
+    "stopped": "La ejecución se detuvo antes de terminar.",
+    "activity_unknown": "No se pudo leer la última actividad de una subida."
+  }
+}

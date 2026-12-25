@@ -325,13 +325,15 @@
     "signingIn": "Connexion en cours...",
     "continue": "Continuer",
     "signingInAs": "Connexion en tant que <name>{{name}}</name>",
-    "notYou": "Ce n'est pas vous ?"
+    "notYou": "Ce n'est pas vous ?",
+    "remember": "Rester connecté",
+    "rememberHint": "Dure {{days}}. Uniquement sur un appareil de confiance."
   },
   "otherWays": {
     "label": "Autres façons de se connecter",
     "code": "Utiliser un code",
     "terminal": "Utiliser votre terminal",
-    "terminalNeeds": "Fonctionne seulement si la CLI est déjà connectée à ce serveur.",
+    "terminalNeeds": "À exécuter sur votre ordinateur, où la CLI est déjà connectée à ce serveur.",
     "terminalOpens": "Un onglet du navigateur s'ouvre, déjà connecté.",
     "terminalFallback": "La CLI n'est pas encore connectée ? Connectez-la :",
     "noEmail": "L'e-mail n'est pas configuré ici : un code de connexion n'arrive que sur un tableau de bord déjà connecté. Sinon, utilisez votre mot de passe, votre terminal ou l'hôte du serveur.",
@@ -369,7 +371,28 @@
     "exists": "Un compte administrateur existe déjà",
     "switchToSignIn": "Passer à la connexion",
     "submit": "Créer le compte administrateur",
-    "submitting": "Création du compte..."
+    "submitting": "Création du compte...",
+    "tokenFromLink": "Depuis votre lien",
+    "tokenChange": "Modifier",
+    "tokenHelp": "Où le trouver ?",
+    "tokenPaste": "Coller le jeton ou le lien de configuration",
+    "tokenPlaceholder": "Collez le jeton ou le lien complet",
+    "pasteFailed": "Le navigateur a bloqué le presse-papiers. Collez avec le clavier.",
+    "usernameSuggestions": "Noms d'utilisateur suggérés",
+    "usernameHint": "Une adresse e-mail convient aussi et permet de réinitialiser le mot de passe par e-mail.",
+    "usernameCharacters": "Pas d'espaces ni de caractères invisibles",
+    "usernameLong": "Au plus {{max}} caractères",
+    "generate": "Générer un mot de passe fort",
+    "generated": "Mot de passe fort renseigné. Enregistrez-le avant de continuer.",
+    "generatedCopy": "Copier le mot de passe",
+    "strength": {
+      "label": "Robustesse du mot de passe",
+      "level0": "Vide",
+      "level1": "Faible",
+      "level2": "Moyen",
+      "level3": "Bon",
+      "level4": "Fort"
+    }
   },
   "invite": {
     "title": "Vous êtes invité à rejoindre {{name}}",
@@ -397,5 +420,10 @@
     "used": "Elle a été acceptée ou retirée. Si vous avez déjà choisi un mot de passe, connectez-vous.",
     "existsTitle": "Vous avez déjà un compte",
     "exists": "Un compte existe déjà pour cette adresse e-mail. Connectez-vous."
+  },
+  "welcome": {
+    "title": "Bienvenue sur {{name}}",
+    "line": "Votre serveur est prêt. Mettons-y quelque chose à vous.",
+    "start": "Commencer"
   }
 }

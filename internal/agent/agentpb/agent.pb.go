@@ -144,7 +144,7 @@ func (x VolumeFileOp_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use VolumeFileOp_Kind.Descriptor instead.
 func (VolumeFileOp_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{92, 0}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{94, 0}
 }
 
 type FileOp_Kind int32
@@ -199,7 +199,7 @@ func (x FileOp_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FileOp_Kind.Descriptor instead.
 func (FileOp_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{93, 0}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{95, 0}
 }
 
 type UpdateCheckRequest struct {
@@ -2000,6 +2000,7 @@ type AgentRequest struct {
 	//	*AgentRequest_EnsureShareVolume
 	//	*AgentRequest_SshGuard
 	//	*AgentRequest_InspectImage
+	//	*AgentRequest_ContainerNetworks
 	Op isAgentRequest_Op `protobuf_oneof:"op"`
 	// image_mirror is the control plane's mirror policy for this one request. The agent keeps it
 	// in memory only. Sent only to agents advertising "image_mirror".
@@ -2358,6 +2359,15 @@ func (x *AgentRequest) GetInspectImage() *InspectImageRequest {
 	return nil
 }
 
+func (x *AgentRequest) GetContainerNetworks() *ContainerNetworksRequest {
+	if x != nil {
+		if x, ok := x.Op.(*AgentRequest_ContainerNetworks); ok {
+			return x.ContainerNetworks
+		}
+	}
+	return nil
+}
+
 func (x *AgentRequest) GetImageMirror() *ImageMirror {
 	if x != nil {
 		return x.ImageMirror
@@ -2546,6 +2556,12 @@ type AgentRequest_InspectImage struct {
 	InspectImage *InspectImageRequest `protobuf:"bytes,35,opt,name=inspect_image,json=inspectImage,proto3,oneof"`
 }
 
+type AgentRequest_ContainerNetworks struct {
+	// ContainerNetworks reads one container's networks and aliases. Sent only
+	// to agents advertising "network_aliases".
+	ContainerNetworks *ContainerNetworksRequest `protobuf:"bytes,37,opt,name=container_networks,json=containerNetworks,proto3,oneof"`
+}
+
 func (*AgentRequest_InspectByName) isAgentRequest_Op() {}
 
 func (*AgentRequest_Create) isAgentRequest_Op() {}
@@ -2613,6 +2629,8 @@ func (*AgentRequest_EnsureShareVolume) isAgentRequest_Op() {}
 func (*AgentRequest_SshGuard) isAgentRequest_Op() {}
 
 func (*AgentRequest_InspectImage) isAgentRequest_Op() {}
+
+func (*AgentRequest_ContainerNetworks) isAgentRequest_Op() {}
 
 // ImageMirror mirrors the registry.mirror_* settings. The login is set only on requests that pull.
 type ImageMirror struct {
@@ -2725,6 +2743,7 @@ type AgentResponse struct {
 	//	*AgentResponse_MonitorProbe
 	//	*AgentResponse_SshGuard
 	//	*AgentResponse_InspectImage
+	//	*AgentResponse_ContainerNetworks
 	Result        isAgentResponse_Result `protobuf_oneof:"result"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2979,6 +2998,15 @@ func (x *AgentResponse) GetInspectImage() *InspectImageResponse {
 	return nil
 }
 
+func (x *AgentResponse) GetContainerNetworks() *ContainerNetworksResponse {
+	if x != nil {
+		if x, ok := x.Result.(*AgentResponse_ContainerNetworks); ok {
+			return x.ContainerNetworks
+		}
+	}
+	return nil
+}
+
 type isAgentResponse_Result interface {
 	isAgentResponse_Result()
 }
@@ -3075,6 +3103,10 @@ type AgentResponse_InspectImage struct {
 	InspectImage *InspectImageResponse `protobuf:"bytes,24,opt,name=inspect_image,json=inspectImage,proto3,oneof"`
 }
 
+type AgentResponse_ContainerNetworks struct {
+	ContainerNetworks *ContainerNetworksResponse `protobuf:"bytes,25,opt,name=container_networks,json=containerNetworks,proto3,oneof"`
+}
+
 func (*AgentResponse_InspectByName) isAgentResponse_Result() {}
 
 func (*AgentResponse_Create) isAgentResponse_Result() {}
@@ -3118,6 +3150,8 @@ func (*AgentResponse_MonitorProbe) isAgentResponse_Result() {}
 func (*AgentResponse_SshGuard) isAgentResponse_Result() {}
 
 func (*AgentResponse_InspectImage) isAgentResponse_Result() {}
+
+func (*AgentResponse_ContainerNetworks) isAgentResponse_Result() {}
 
 // SSHGuardRequest and SSHGuardResponse carry internal/sshguard JSON.
 type SSHGuardRequest struct {
@@ -6671,9 +6705,12 @@ func (x *RemoveNetworkRequest) GetFenceTarget() string {
 }
 
 type NetworkConnectRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Network       string                 `protobuf:"bytes,1,opt,name=network,proto3" json:"network,omitempty"`
-	ContainerId   string                 `protobuf:"bytes,2,opt,name=container_id,json=containerId,proto3" json:"container_id,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Network     string                 `protobuf:"bytes,1,opt,name=network,proto3" json:"network,omitempty"`
+	ContainerId string                 `protobuf:"bytes,2,opt,name=container_id,json=containerId,proto3" json:"container_id,omitempty"`
+	// aliases are DNS names for the new endpoint. An older agent ignores them, so
+	// they are set only for agents advertising "network_aliases".
+	Aliases       []string `protobuf:"bytes,3,rep,name=aliases,proto3" json:"aliases,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -6722,6 +6759,101 @@ func (x *NetworkConnectRequest) GetContainerId() string {
 	return ""
 }
 
+func (x *NetworkConnectRequest) GetAliases() []string {
+	if x != nil {
+		return x.Aliases
+	}
+	return nil
+}
+
+type ContainerNetworksRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ContainerId   string                 `protobuf:"bytes,1,opt,name=container_id,json=containerId,proto3" json:"container_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ContainerNetworksRequest) Reset() {
+	*x = ContainerNetworksRequest{}
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[77]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ContainerNetworksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ContainerNetworksRequest) ProtoMessage() {}
+
+func (x *ContainerNetworksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[77]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ContainerNetworksRequest.ProtoReflect.Descriptor instead.
+func (*ContainerNetworksRequest) Descriptor() ([]byte, []int) {
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{77}
+}
+
+func (x *ContainerNetworksRequest) GetContainerId() string {
+	if x != nil {
+		return x.ContainerId
+	}
+	return ""
+}
+
+type ContainerNetworksResponse struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	Networks      []*ContainerNetworkDetail `protobuf:"bytes,1,rep,name=networks,proto3" json:"networks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ContainerNetworksResponse) Reset() {
+	*x = ContainerNetworksResponse{}
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[78]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ContainerNetworksResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ContainerNetworksResponse) ProtoMessage() {}
+
+func (x *ContainerNetworksResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[78]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ContainerNetworksResponse.ProtoReflect.Descriptor instead.
+func (*ContainerNetworksResponse) Descriptor() ([]byte, []int) {
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{78}
+}
+
+func (x *ContainerNetworksResponse) GetNetworks() []*ContainerNetworkDetail {
+	if x != nil {
+		return x.Networks
+	}
+	return nil
+}
+
 type NetworkDisconnectRequest struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	Network     string                 `protobuf:"bytes,1,opt,name=network,proto3" json:"network,omitempty"`
@@ -6736,7 +6868,7 @@ type NetworkDisconnectRequest struct {
 
 func (x *NetworkDisconnectRequest) Reset() {
 	*x = NetworkDisconnectRequest{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[77]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6748,7 +6880,7 @@ func (x *NetworkDisconnectRequest) String() string {
 func (*NetworkDisconnectRequest) ProtoMessage() {}
 
 func (x *NetworkDisconnectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[77]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6761,7 +6893,7 @@ func (x *NetworkDisconnectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkDisconnectRequest.ProtoReflect.Descriptor instead.
 func (*NetworkDisconnectRequest) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{77}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *NetworkDisconnectRequest) GetNetwork() string {
@@ -6808,7 +6940,7 @@ type ListNetworksByPrefixRequest struct {
 
 func (x *ListNetworksByPrefixRequest) Reset() {
 	*x = ListNetworksByPrefixRequest{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[78]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6820,7 +6952,7 @@ func (x *ListNetworksByPrefixRequest) String() string {
 func (*ListNetworksByPrefixRequest) ProtoMessage() {}
 
 func (x *ListNetworksByPrefixRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[78]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6833,7 +6965,7 @@ func (x *ListNetworksByPrefixRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListNetworksByPrefixRequest.ProtoReflect.Descriptor instead.
 func (*ListNetworksByPrefixRequest) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{78}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *ListNetworksByPrefixRequest) GetPrefix() string {
@@ -6852,7 +6984,7 @@ type ListNetworksByPrefixResponse struct {
 
 func (x *ListNetworksByPrefixResponse) Reset() {
 	*x = ListNetworksByPrefixResponse{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[79]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6864,7 +6996,7 @@ func (x *ListNetworksByPrefixResponse) String() string {
 func (*ListNetworksByPrefixResponse) ProtoMessage() {}
 
 func (x *ListNetworksByPrefixResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[79]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6877,7 +7009,7 @@ func (x *ListNetworksByPrefixResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListNetworksByPrefixResponse.ProtoReflect.Descriptor instead.
 func (*ListNetworksByPrefixResponse) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{79}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *ListNetworksByPrefixResponse) GetNetworks() []*NetworkInfo {
@@ -6903,7 +7035,7 @@ type CPUStatsRaw struct {
 
 func (x *CPUStatsRaw) Reset() {
 	*x = CPUStatsRaw{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[80]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6915,7 +7047,7 @@ func (x *CPUStatsRaw) String() string {
 func (*CPUStatsRaw) ProtoMessage() {}
 
 func (x *CPUStatsRaw) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[80]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6928,7 +7060,7 @@ func (x *CPUStatsRaw) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CPUStatsRaw.ProtoReflect.Descriptor instead.
 func (*CPUStatsRaw) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{80}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *CPUStatsRaw) GetTotalUsageNanos() uint64 {
@@ -6969,7 +7101,7 @@ type ContainerStats struct {
 
 func (x *ContainerStats) Reset() {
 	*x = ContainerStats{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[81]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6981,7 +7113,7 @@ func (x *ContainerStats) String() string {
 func (*ContainerStats) ProtoMessage() {}
 
 func (x *ContainerStats) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[81]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6994,7 +7126,7 @@ func (x *ContainerStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerStats.ProtoReflect.Descriptor instead.
 func (*ContainerStats) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{81}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *ContainerStats) GetCpuPercent() float64 {
@@ -7071,7 +7203,7 @@ type InspectContainersRequest struct {
 
 func (x *InspectContainersRequest) Reset() {
 	*x = InspectContainersRequest{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[82]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7083,7 +7215,7 @@ func (x *InspectContainersRequest) String() string {
 func (*InspectContainersRequest) ProtoMessage() {}
 
 func (x *InspectContainersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[82]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7096,7 +7228,7 @@ func (x *InspectContainersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InspectContainersRequest.ProtoReflect.Descriptor instead.
 func (*InspectContainersRequest) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{82}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *InspectContainersRequest) GetNamePrefix() string {
@@ -7139,7 +7271,7 @@ type ContainerHealthDetail struct {
 
 func (x *ContainerHealthDetail) Reset() {
 	*x = ContainerHealthDetail{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[83]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7151,7 +7283,7 @@ func (x *ContainerHealthDetail) String() string {
 func (*ContainerHealthDetail) ProtoMessage() {}
 
 func (x *ContainerHealthDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[83]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7164,7 +7296,7 @@ func (x *ContainerHealthDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerHealthDetail.ProtoReflect.Descriptor instead.
 func (*ContainerHealthDetail) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{83}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *ContainerHealthDetail) GetStatus() string {
@@ -7199,7 +7331,7 @@ type ContainerNetworkDetail struct {
 
 func (x *ContainerNetworkDetail) Reset() {
 	*x = ContainerNetworkDetail{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[84]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7211,7 +7343,7 @@ func (x *ContainerNetworkDetail) String() string {
 func (*ContainerNetworkDetail) ProtoMessage() {}
 
 func (x *ContainerNetworkDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[84]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7224,7 +7356,7 @@ func (x *ContainerNetworkDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerNetworkDetail.ProtoReflect.Descriptor instead.
 func (*ContainerNetworkDetail) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{84}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *ContainerNetworkDetail) GetName() string {
@@ -7260,7 +7392,7 @@ type ContainerMountDetail struct {
 
 func (x *ContainerMountDetail) Reset() {
 	*x = ContainerMountDetail{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[85]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7272,7 +7404,7 @@ func (x *ContainerMountDetail) String() string {
 func (*ContainerMountDetail) ProtoMessage() {}
 
 func (x *ContainerMountDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[85]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7285,7 +7417,7 @@ func (x *ContainerMountDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerMountDetail.ProtoReflect.Descriptor instead.
 func (*ContainerMountDetail) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{85}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *ContainerMountDetail) GetType() string {
@@ -7340,7 +7472,7 @@ type ContainerDetail struct {
 
 func (x *ContainerDetail) Reset() {
 	*x = ContainerDetail{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[86]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7352,7 +7484,7 @@ func (x *ContainerDetail) String() string {
 func (*ContainerDetail) ProtoMessage() {}
 
 func (x *ContainerDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[86]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7365,7 +7497,7 @@ func (x *ContainerDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerDetail.ProtoReflect.Descriptor instead.
 func (*ContainerDetail) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{86}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *ContainerDetail) GetId() string {
@@ -7477,7 +7609,7 @@ type InspectContainersResponse struct {
 
 func (x *InspectContainersResponse) Reset() {
 	*x = InspectContainersResponse{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[87]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7489,7 +7621,7 @@ func (x *InspectContainersResponse) String() string {
 func (*InspectContainersResponse) ProtoMessage() {}
 
 func (x *InspectContainersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[87]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7502,7 +7634,7 @@ func (x *InspectContainersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InspectContainersResponse.ProtoReflect.Descriptor instead.
 func (*InspectContainersResponse) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{87}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *InspectContainersResponse) GetContainers() []*ContainerDetail {
@@ -7528,7 +7660,7 @@ type StatsRequest struct {
 
 func (x *StatsRequest) Reset() {
 	*x = StatsRequest{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[88]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7540,7 +7672,7 @@ func (x *StatsRequest) String() string {
 func (*StatsRequest) ProtoMessage() {}
 
 func (x *StatsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[88]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7553,7 +7685,7 @@ func (x *StatsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StatsRequest.ProtoReflect.Descriptor instead.
 func (*StatsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{88}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *StatsRequest) GetContainerId() string {
@@ -7572,7 +7704,7 @@ type StatsResponse struct {
 
 func (x *StatsResponse) Reset() {
 	*x = StatsResponse{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[89]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7584,7 +7716,7 @@ func (x *StatsResponse) String() string {
 func (*StatsResponse) ProtoMessage() {}
 
 func (x *StatsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[89]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7597,7 +7729,7 @@ func (x *StatsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StatsResponse.ProtoReflect.Descriptor instead.
 func (*StatsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{89}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *StatsResponse) GetStats() *ContainerStats {
@@ -7651,7 +7783,7 @@ type ExecRequest struct {
 
 func (x *ExecRequest) Reset() {
 	*x = ExecRequest{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[90]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7663,7 +7795,7 @@ func (x *ExecRequest) String() string {
 func (*ExecRequest) ProtoMessage() {}
 
 func (x *ExecRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[90]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7676,7 +7808,7 @@ func (x *ExecRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecRequest.ProtoReflect.Descriptor instead.
 func (*ExecRequest) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{90}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *ExecRequest) GetContainerId() string {
@@ -7760,7 +7892,7 @@ type ImageLoadOp struct {
 
 func (x *ImageLoadOp) Reset() {
 	*x = ImageLoadOp{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[91]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7772,7 +7904,7 @@ func (x *ImageLoadOp) String() string {
 func (*ImageLoadOp) ProtoMessage() {}
 
 func (x *ImageLoadOp) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[91]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7785,7 +7917,7 @@ func (x *ImageLoadOp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageLoadOp.ProtoReflect.Descriptor instead.
 func (*ImageLoadOp) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{91}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *ImageLoadOp) GetRef() string {
@@ -7824,7 +7956,7 @@ type VolumeFileOp struct {
 
 func (x *VolumeFileOp) Reset() {
 	*x = VolumeFileOp{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[92]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7836,7 +7968,7 @@ func (x *VolumeFileOp) String() string {
 func (*VolumeFileOp) ProtoMessage() {}
 
 func (x *VolumeFileOp) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[92]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7849,7 +7981,7 @@ func (x *VolumeFileOp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VolumeFileOp.ProtoReflect.Descriptor instead.
 func (*VolumeFileOp) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{92}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *VolumeFileOp) GetKind() VolumeFileOp_Kind {
@@ -7909,7 +8041,7 @@ type FileOp struct {
 
 func (x *FileOp) Reset() {
 	*x = FileOp{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[93]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7921,7 +8053,7 @@ func (x *FileOp) String() string {
 func (*FileOp) ProtoMessage() {}
 
 func (x *FileOp) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[93]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7934,7 +8066,7 @@ func (x *FileOp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FileOp.ProtoReflect.Descriptor instead.
 func (*FileOp) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{93}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *FileOp) GetKind() FileOp_Kind {
@@ -7972,7 +8104,7 @@ type ArchiveOp struct {
 
 func (x *ArchiveOp) Reset() {
 	*x = ArchiveOp{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[94]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7984,7 +8116,7 @@ func (x *ArchiveOp) String() string {
 func (*ArchiveOp) ProtoMessage() {}
 
 func (x *ArchiveOp) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[94]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7997,7 +8129,7 @@ func (x *ArchiveOp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveOp.ProtoReflect.Descriptor instead.
 func (*ArchiveOp) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{94}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *ArchiveOp) GetCopyIn() bool {
@@ -8034,7 +8166,7 @@ type ArchiveStat struct {
 
 func (x *ArchiveStat) Reset() {
 	*x = ArchiveStat{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[95]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8046,7 +8178,7 @@ func (x *ArchiveStat) String() string {
 func (*ArchiveStat) ProtoMessage() {}
 
 func (x *ArchiveStat) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[95]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8059,7 +8191,7 @@ func (x *ArchiveStat) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveStat.ProtoReflect.Descriptor instead.
 func (*ArchiveStat) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{95}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *ArchiveStat) GetName() string {
@@ -8100,7 +8232,7 @@ type ExecTTYSize struct {
 
 func (x *ExecTTYSize) Reset() {
 	*x = ExecTTYSize{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[96]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8112,7 +8244,7 @@ func (x *ExecTTYSize) String() string {
 func (*ExecTTYSize) ProtoMessage() {}
 
 func (x *ExecTTYSize) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[96]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8125,7 +8257,7 @@ func (x *ExecTTYSize) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecTTYSize.ProtoReflect.Descriptor instead.
 func (*ExecTTYSize) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{96}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *ExecTTYSize) GetRows() uint32 {
@@ -8156,7 +8288,7 @@ type ExecResize struct {
 
 func (x *ExecResize) Reset() {
 	*x = ExecResize{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[97]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8168,7 +8300,7 @@ func (x *ExecResize) String() string {
 func (*ExecResize) ProtoMessage() {}
 
 func (x *ExecResize) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[97]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8181,7 +8313,7 @@ func (x *ExecResize) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecResize.ProtoReflect.Descriptor instead.
 func (*ExecResize) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{97}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *ExecResize) GetExecId() string {
@@ -8222,7 +8354,7 @@ type ExecInput struct {
 
 func (x *ExecInput) Reset() {
 	*x = ExecInput{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[98]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8234,7 +8366,7 @@ func (x *ExecInput) String() string {
 func (*ExecInput) ProtoMessage() {}
 
 func (x *ExecInput) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[98]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8247,7 +8379,7 @@ func (x *ExecInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecInput.ProtoReflect.Descriptor instead.
 func (*ExecInput) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{98}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *ExecInput) GetExecId() string {
@@ -8291,7 +8423,7 @@ type ExecCancel struct {
 
 func (x *ExecCancel) Reset() {
 	*x = ExecCancel{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[99]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8303,7 +8435,7 @@ func (x *ExecCancel) String() string {
 func (*ExecCancel) ProtoMessage() {}
 
 func (x *ExecCancel) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[99]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8316,7 +8448,7 @@ func (x *ExecCancel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecCancel.ProtoReflect.Descriptor instead.
 func (*ExecCancel) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{99}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *ExecCancel) GetExecId() string {
@@ -8342,7 +8474,7 @@ type ExecCredit struct {
 
 func (x *ExecCredit) Reset() {
 	*x = ExecCredit{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[100]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8354,7 +8486,7 @@ func (x *ExecCredit) String() string {
 func (*ExecCredit) ProtoMessage() {}
 
 func (x *ExecCredit) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[100]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8367,7 +8499,7 @@ func (x *ExecCredit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecCredit.ProtoReflect.Descriptor instead.
 func (*ExecCredit) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{100}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *ExecCredit) GetExecId() string {
@@ -8400,7 +8532,7 @@ type ExecOutput struct {
 
 func (x *ExecOutput) Reset() {
 	*x = ExecOutput{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[101]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8412,7 +8544,7 @@ func (x *ExecOutput) String() string {
 func (*ExecOutput) ProtoMessage() {}
 
 func (x *ExecOutput) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[101]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8425,7 +8557,7 @@ func (x *ExecOutput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecOutput.ProtoReflect.Descriptor instead.
 func (*ExecOutput) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{101}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *ExecOutput) GetExecId() string {
@@ -8472,7 +8604,7 @@ type ExecFailure struct {
 
 func (x *ExecFailure) Reset() {
 	*x = ExecFailure{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[102]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8484,7 +8616,7 @@ func (x *ExecFailure) String() string {
 func (*ExecFailure) ProtoMessage() {}
 
 func (x *ExecFailure) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[102]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8497,7 +8629,7 @@ func (x *ExecFailure) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecFailure.ProtoReflect.Descriptor instead.
 func (*ExecFailure) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{102}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *ExecFailure) GetMessage() string {
@@ -8526,7 +8658,7 @@ type ExecExit struct {
 
 func (x *ExecExit) Reset() {
 	*x = ExecExit{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[103]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8538,7 +8670,7 @@ func (x *ExecExit) String() string {
 func (*ExecExit) ProtoMessage() {}
 
 func (x *ExecExit) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[103]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8551,7 +8683,7 @@ func (x *ExecExit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecExit.ProtoReflect.Descriptor instead.
 func (*ExecExit) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{103}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *ExecExit) GetCmd() []string {
@@ -8623,7 +8755,7 @@ type BuildRequest struct {
 
 func (x *BuildRequest) Reset() {
 	*x = BuildRequest{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[104]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8635,7 +8767,7 @@ func (x *BuildRequest) String() string {
 func (*BuildRequest) ProtoMessage() {}
 
 func (x *BuildRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[104]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8648,7 +8780,7 @@ func (x *BuildRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildRequest.ProtoReflect.Descriptor instead.
 func (*BuildRequest) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{104}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *BuildRequest) GetKind() BuildKind {
@@ -8754,7 +8886,7 @@ type PushTarget struct {
 
 func (x *PushTarget) Reset() {
 	*x = PushTarget{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[105]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8766,7 +8898,7 @@ func (x *PushTarget) String() string {
 func (*PushTarget) ProtoMessage() {}
 
 func (x *PushTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[105]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8779,7 +8911,7 @@ func (x *PushTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PushTarget.ProtoReflect.Descriptor instead.
 func (*PushTarget) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{105}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *PushTarget) GetRef() string {
@@ -8817,7 +8949,7 @@ type BuildCache struct {
 
 func (x *BuildCache) Reset() {
 	*x = BuildCache{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[106]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8829,7 +8961,7 @@ func (x *BuildCache) String() string {
 func (*BuildCache) ProtoMessage() {}
 
 func (x *BuildCache) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[106]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8842,7 +8974,7 @@ func (x *BuildCache) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildCache.ProtoReflect.Descriptor instead.
 func (*BuildCache) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{106}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *BuildCache) GetRegistryRef() string {
@@ -8875,7 +9007,7 @@ type BuildInput struct {
 
 func (x *BuildInput) Reset() {
 	*x = BuildInput{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[107]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8887,7 +9019,7 @@ func (x *BuildInput) String() string {
 func (*BuildInput) ProtoMessage() {}
 
 func (x *BuildInput) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[107]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8900,7 +9032,7 @@ func (x *BuildInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildInput.ProtoReflect.Descriptor instead.
 func (*BuildInput) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{107}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *BuildInput) GetBuildId() string {
@@ -8942,7 +9074,7 @@ type BuildCancel struct {
 
 func (x *BuildCancel) Reset() {
 	*x = BuildCancel{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[108]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8954,7 +9086,7 @@ func (x *BuildCancel) String() string {
 func (*BuildCancel) ProtoMessage() {}
 
 func (x *BuildCancel) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[108]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8967,7 +9099,7 @@ func (x *BuildCancel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildCancel.ProtoReflect.Descriptor instead.
 func (*BuildCancel) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{108}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *BuildCancel) GetBuildId() string {
@@ -8989,7 +9121,7 @@ type BuildCredit struct {
 
 func (x *BuildCredit) Reset() {
 	*x = BuildCredit{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[109]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9001,7 +9133,7 @@ func (x *BuildCredit) String() string {
 func (*BuildCredit) ProtoMessage() {}
 
 func (x *BuildCredit) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[109]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9014,7 +9146,7 @@ func (x *BuildCredit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildCredit.ProtoReflect.Descriptor instead.
 func (*BuildCredit) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{109}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *BuildCredit) GetBuildId() string {
@@ -9050,7 +9182,7 @@ type BuildOutput struct {
 
 func (x *BuildOutput) Reset() {
 	*x = BuildOutput{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[110]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9062,7 +9194,7 @@ func (x *BuildOutput) String() string {
 func (*BuildOutput) ProtoMessage() {}
 
 func (x *BuildOutput) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[110]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9075,7 +9207,7 @@ func (x *BuildOutput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildOutput.ProtoReflect.Descriptor instead.
 func (*BuildOutput) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{110}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *BuildOutput) GetBuildId() string {
@@ -9173,7 +9305,7 @@ type BuildProgress struct {
 
 func (x *BuildProgress) Reset() {
 	*x = BuildProgress{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[111]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9185,7 +9317,7 @@ func (x *BuildProgress) String() string {
 func (*BuildProgress) ProtoMessage() {}
 
 func (x *BuildProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[111]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9198,7 +9330,7 @@ func (x *BuildProgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildProgress.ProtoReflect.Descriptor instead.
 func (*BuildProgress) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{111}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *BuildProgress) GetStep() string {
@@ -9257,7 +9389,7 @@ type BuildDone struct {
 
 func (x *BuildDone) Reset() {
 	*x = BuildDone{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[112]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9269,7 +9401,7 @@ func (x *BuildDone) String() string {
 func (*BuildDone) ProtoMessage() {}
 
 func (x *BuildDone) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[112]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9282,7 +9414,7 @@ func (x *BuildDone) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildDone.ProtoReflect.Descriptor instead.
 func (*BuildDone) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{112}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *BuildDone) GetDurationMs() int64 {
@@ -9321,7 +9453,7 @@ type BuildFailure struct {
 
 func (x *BuildFailure) Reset() {
 	*x = BuildFailure{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[113]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9333,7 +9465,7 @@ func (x *BuildFailure) String() string {
 func (*BuildFailure) ProtoMessage() {}
 
 func (x *BuildFailure) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[113]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9346,7 +9478,7 @@ func (x *BuildFailure) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildFailure.ProtoReflect.Descriptor instead.
 func (*BuildFailure) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{113}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *BuildFailure) GetMessage() string {
@@ -9387,7 +9519,7 @@ type WatchEventsRequest struct {
 
 func (x *WatchEventsRequest) Reset() {
 	*x = WatchEventsRequest{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[114]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9399,7 +9531,7 @@ func (x *WatchEventsRequest) String() string {
 func (*WatchEventsRequest) ProtoMessage() {}
 
 func (x *WatchEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[114]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9412,7 +9544,7 @@ func (x *WatchEventsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchEventsRequest.ProtoReflect.Descriptor instead.
 func (*WatchEventsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{114}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *WatchEventsRequest) GetWatchId() string {
@@ -9441,7 +9573,7 @@ type ExitState struct {
 
 func (x *ExitState) Reset() {
 	*x = ExitState{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[115]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9453,7 +9585,7 @@ func (x *ExitState) String() string {
 func (*ExitState) ProtoMessage() {}
 
 func (x *ExitState) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[115]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9466,7 +9598,7 @@ func (x *ExitState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExitState.ProtoReflect.Descriptor instead.
 func (*ExitState) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{115}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *ExitState) GetRunning() bool {
@@ -9513,7 +9645,7 @@ type InspectExitStateRequest struct {
 
 func (x *InspectExitStateRequest) Reset() {
 	*x = InspectExitStateRequest{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[116]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9525,7 +9657,7 @@ func (x *InspectExitStateRequest) String() string {
 func (*InspectExitStateRequest) ProtoMessage() {}
 
 func (x *InspectExitStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[116]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9538,7 +9670,7 @@ func (x *InspectExitStateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InspectExitStateRequest.ProtoReflect.Descriptor instead.
 func (*InspectExitStateRequest) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{116}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *InspectExitStateRequest) GetName() string {
@@ -9561,7 +9693,7 @@ type InspectExitStateResponse struct {
 
 func (x *InspectExitStateResponse) Reset() {
 	*x = InspectExitStateResponse{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[117]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9573,7 +9705,7 @@ func (x *InspectExitStateResponse) String() string {
 func (*InspectExitStateResponse) ProtoMessage() {}
 
 func (x *InspectExitStateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[117]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9586,7 +9718,7 @@ func (x *InspectExitStateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InspectExitStateResponse.ProtoReflect.Descriptor instead.
 func (*InspectExitStateResponse) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{117}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *InspectExitStateResponse) GetFound() bool {
@@ -9630,7 +9762,7 @@ type PeerConfig struct {
 
 func (x *PeerConfig) Reset() {
 	*x = PeerConfig{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[118]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9642,7 +9774,7 @@ func (x *PeerConfig) String() string {
 func (*PeerConfig) ProtoMessage() {}
 
 func (x *PeerConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[118]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9655,7 +9787,7 @@ func (x *PeerConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PeerConfig.ProtoReflect.Descriptor instead.
 func (*PeerConfig) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{118}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{120}
 }
 
 func (x *PeerConfig) GetNodeId() string {
@@ -9719,7 +9851,7 @@ type DeviceConfig struct {
 
 func (x *DeviceConfig) Reset() {
 	*x = DeviceConfig{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[119]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9731,7 +9863,7 @@ func (x *DeviceConfig) String() string {
 func (*DeviceConfig) ProtoMessage() {}
 
 func (x *DeviceConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[119]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9744,7 +9876,7 @@ func (x *DeviceConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceConfig.ProtoReflect.Descriptor instead.
 func (*DeviceConfig) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{119}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *DeviceConfig) GetNodeId() string {
@@ -9789,7 +9921,7 @@ type NodeIdentity struct {
 
 func (x *NodeIdentity) Reset() {
 	*x = NodeIdentity{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[120]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9801,7 +9933,7 @@ func (x *NodeIdentity) String() string {
 func (*NodeIdentity) ProtoMessage() {}
 
 func (x *NodeIdentity) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[120]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9814,7 +9946,7 @@ func (x *NodeIdentity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeIdentity.ProtoReflect.Descriptor instead.
 func (*NodeIdentity) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{120}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{122}
 }
 
 func (x *NodeIdentity) GetPublicKey() string {
@@ -9853,7 +9985,7 @@ type ApplyMeshRequest struct {
 
 func (x *ApplyMeshRequest) Reset() {
 	*x = ApplyMeshRequest{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[121]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9865,7 +9997,7 @@ func (x *ApplyMeshRequest) String() string {
 func (*ApplyMeshRequest) ProtoMessage() {}
 
 func (x *ApplyMeshRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[121]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9878,7 +10010,7 @@ func (x *ApplyMeshRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyMeshRequest.ProtoReflect.Descriptor instead.
 func (*ApplyMeshRequest) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{121}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{123}
 }
 
 func (x *ApplyMeshRequest) GetConfig() *DeviceConfig {
@@ -9897,7 +10029,7 @@ type ApplyMeshResponse struct {
 
 func (x *ApplyMeshResponse) Reset() {
 	*x = ApplyMeshResponse{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[122]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9909,7 +10041,7 @@ func (x *ApplyMeshResponse) String() string {
 func (*ApplyMeshResponse) ProtoMessage() {}
 
 func (x *ApplyMeshResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[122]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9922,7 +10054,7 @@ func (x *ApplyMeshResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyMeshResponse.ProtoReflect.Descriptor instead.
 func (*ApplyMeshResponse) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{122}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{124}
 }
 
 func (x *ApplyMeshResponse) GetIdentity() *NodeIdentity {
@@ -9946,7 +10078,7 @@ type RotateMeshKeyRequest struct {
 
 func (x *RotateMeshKeyRequest) Reset() {
 	*x = RotateMeshKeyRequest{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[123]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9958,7 +10090,7 @@ func (x *RotateMeshKeyRequest) String() string {
 func (*RotateMeshKeyRequest) ProtoMessage() {}
 
 func (x *RotateMeshKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[123]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9971,7 +10103,7 @@ func (x *RotateMeshKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateMeshKeyRequest.ProtoReflect.Descriptor instead.
 func (*RotateMeshKeyRequest) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{123}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{125}
 }
 
 type MeshStatusRequest struct {
@@ -9982,7 +10114,7 @@ type MeshStatusRequest struct {
 
 func (x *MeshStatusRequest) Reset() {
 	*x = MeshStatusRequest{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[124]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9994,7 +10126,7 @@ func (x *MeshStatusRequest) String() string {
 func (*MeshStatusRequest) ProtoMessage() {}
 
 func (x *MeshStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[124]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10007,7 +10139,7 @@ func (x *MeshStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MeshStatusRequest.ProtoReflect.Descriptor instead.
 func (*MeshStatusRequest) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{124}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{126}
 }
 
 // MeshPeerStatus is one WireGuard peer as the reporting node sees it.
@@ -10026,7 +10158,7 @@ type MeshPeerStatus struct {
 
 func (x *MeshPeerStatus) Reset() {
 	*x = MeshPeerStatus{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[125]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10038,7 +10170,7 @@ func (x *MeshPeerStatus) String() string {
 func (*MeshPeerStatus) ProtoMessage() {}
 
 func (x *MeshPeerStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[125]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10051,7 +10183,7 @@ func (x *MeshPeerStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MeshPeerStatus.ProtoReflect.Descriptor instead.
 func (*MeshPeerStatus) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{125}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{127}
 }
 
 func (x *MeshPeerStatus) GetNodeId() string {
@@ -10107,7 +10239,7 @@ type MeshStatusResponse struct {
 
 func (x *MeshStatusResponse) Reset() {
 	*x = MeshStatusResponse{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[126]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10119,7 +10251,7 @@ func (x *MeshStatusResponse) String() string {
 func (*MeshStatusResponse) ProtoMessage() {}
 
 func (x *MeshStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[126]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10132,7 +10264,7 @@ func (x *MeshStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MeshStatusResponse.ProtoReflect.Descriptor instead.
 func (*MeshStatusResponse) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{126}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{128}
 }
 
 func (x *MeshStatusResponse) GetAddress() string {
@@ -10159,7 +10291,7 @@ type RotateMeshKeyResponse struct {
 
 func (x *RotateMeshKeyResponse) Reset() {
 	*x = RotateMeshKeyResponse{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[127]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10171,7 +10303,7 @@ func (x *RotateMeshKeyResponse) String() string {
 func (*RotateMeshKeyResponse) ProtoMessage() {}
 
 func (x *RotateMeshKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[127]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10184,7 +10316,7 @@ func (x *RotateMeshKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateMeshKeyResponse.ProtoReflect.Descriptor instead.
 func (*RotateMeshKeyResponse) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{127}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{129}
 }
 
 func (x *RotateMeshKeyResponse) GetOldPublicKey() string {
@@ -10221,7 +10353,7 @@ type CleanupRequest struct {
 
 func (x *CleanupRequest) Reset() {
 	*x = CleanupRequest{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[128]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10233,7 +10365,7 @@ func (x *CleanupRequest) String() string {
 func (*CleanupRequest) ProtoMessage() {}
 
 func (x *CleanupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[128]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10246,7 +10378,7 @@ func (x *CleanupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CleanupRequest.ProtoReflect.Descriptor instead.
 func (*CleanupRequest) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{128}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{130}
 }
 
 func (x *CleanupRequest) GetDryRun() bool {
@@ -10303,7 +10435,7 @@ type CleanupItem struct {
 
 func (x *CleanupItem) Reset() {
 	*x = CleanupItem{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[129]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10315,7 +10447,7 @@ func (x *CleanupItem) String() string {
 func (*CleanupItem) ProtoMessage() {}
 
 func (x *CleanupItem) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[129]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10328,7 +10460,7 @@ func (x *CleanupItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CleanupItem.ProtoReflect.Descriptor instead.
 func (*CleanupItem) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{129}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{131}
 }
 
 func (x *CleanupItem) GetName() string {
@@ -10371,7 +10503,7 @@ type CleanupClass struct {
 
 func (x *CleanupClass) Reset() {
 	*x = CleanupClass{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[130]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10383,7 +10515,7 @@ func (x *CleanupClass) String() string {
 func (*CleanupClass) ProtoMessage() {}
 
 func (x *CleanupClass) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[130]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10396,7 +10528,7 @@ func (x *CleanupClass) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CleanupClass.ProtoReflect.Descriptor instead.
 func (*CleanupClass) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{130}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{132}
 }
 
 func (x *CleanupClass) GetName() string {
@@ -10439,7 +10571,7 @@ type CleanupResponse struct {
 
 func (x *CleanupResponse) Reset() {
 	*x = CleanupResponse{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[131]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10451,7 +10583,7 @@ func (x *CleanupResponse) String() string {
 func (*CleanupResponse) ProtoMessage() {}
 
 func (x *CleanupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[131]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10464,7 +10596,7 @@ func (x *CleanupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CleanupResponse.ProtoReflect.Descriptor instead.
 func (*CleanupResponse) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{131}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{133}
 }
 
 func (x *CleanupResponse) GetClasses() []*CleanupClass {
@@ -10515,7 +10647,7 @@ type MonitorProbeRequest struct {
 
 func (x *MonitorProbeRequest) Reset() {
 	*x = MonitorProbeRequest{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[132]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10527,7 +10659,7 @@ func (x *MonitorProbeRequest) String() string {
 func (*MonitorProbeRequest) ProtoMessage() {}
 
 func (x *MonitorProbeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[132]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10540,7 +10672,7 @@ func (x *MonitorProbeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MonitorProbeRequest.ProtoReflect.Descriptor instead.
 func (*MonitorProbeRequest) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{132}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{134}
 }
 
 func (x *MonitorProbeRequest) GetKind() string {
@@ -10623,7 +10755,7 @@ type MonitorStatusRange struct {
 
 func (x *MonitorStatusRange) Reset() {
 	*x = MonitorStatusRange{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[133]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10635,7 +10767,7 @@ func (x *MonitorStatusRange) String() string {
 func (*MonitorStatusRange) ProtoMessage() {}
 
 func (x *MonitorStatusRange) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[133]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10648,7 +10780,7 @@ func (x *MonitorStatusRange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MonitorStatusRange.ProtoReflect.Descriptor instead.
 func (*MonitorStatusRange) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{133}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{135}
 }
 
 func (x *MonitorStatusRange) GetMin() int32 {
@@ -10678,7 +10810,7 @@ type MonitorProbeResponse struct {
 
 func (x *MonitorProbeResponse) Reset() {
 	*x = MonitorProbeResponse{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[134]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[136]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10690,7 +10822,7 @@ func (x *MonitorProbeResponse) String() string {
 func (*MonitorProbeResponse) ProtoMessage() {}
 
 func (x *MonitorProbeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[134]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[136]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10703,7 +10835,7 @@ func (x *MonitorProbeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MonitorProbeResponse.ProtoReflect.Descriptor instead.
 func (*MonitorProbeResponse) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{134}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{136}
 }
 
 func (x *MonitorProbeResponse) GetOk() bool {
@@ -10875,7 +11007,7 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x0esilence_config\x18\v \x01(\v2!.levelrail.agent.v1.SilenceConfigH\x00R\rsilenceConfig\x12D\n" +
 	"\ftrust_bundle\x18\f \x01(\v2\x1f.levelrail.agent.v1.TrustBundleH\x00R\vtrustBundleB\t\n" +
 	"\apayload\"\b\n" +
-	"\x06GoAway\"\xfb\x14\n" +
+	"\x06GoAway\"\xda\x15\n" +
 	"\fAgentRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12R\n" +
@@ -10918,7 +11050,8 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\rmonitor_probe\x18  \x01(\v2'.levelrail.agent.v1.MonitorProbeRequestH\x00R\fmonitorProbe\x12^\n" +
 	"\x13ensure_share_volume\x18! \x01(\v2,.levelrail.agent.v1.EnsureShareVolumeRequestH\x00R\x11ensureShareVolume\x12B\n" +
 	"\tssh_guard\x18\" \x01(\v2#.levelrail.agent.v1.SSHGuardRequestH\x00R\bsshGuard\x12N\n" +
-	"\rinspect_image\x18# \x01(\v2'.levelrail.agent.v1.InspectImageRequestH\x00R\finspectImage\x12B\n" +
+	"\rinspect_image\x18# \x01(\v2'.levelrail.agent.v1.InspectImageRequestH\x00R\finspectImage\x12]\n" +
+	"\x12container_networks\x18% \x01(\v2,.levelrail.agent.v1.ContainerNetworksRequestH\x00R\x11containerNetworks\x12B\n" +
 	"\fimage_mirror\x18$ \x01(\v2\x1f.levelrail.agent.v1.ImageMirrorR\vimageMirrorB\x04\n" +
 	"\x02op\"\x92\x01\n" +
 	"\vImageMirror\x12\x16\n" +
@@ -10927,7 +11060,7 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
 	"login_host\x18\x03 \x01(\tR\tloginHost\x12\x1a\n" +
 	"\busername\x18\x04 \x01(\tR\busername\x12\x1a\n" +
-	"\bpassword\x18\x05 \x01(\tR\bpassword\"\xcb\r\n" +
+	"\bpassword\x18\x05 \x01(\tR\bpassword\"\xab\x0e\n" +
 	"\rAgentResponse\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x14\n" +
@@ -10958,7 +11091,8 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\flist_volumes\x18\x15 \x01(\v2'.levelrail.agent.v1.ListVolumesResponseH\x00R\vlistVolumes\x12O\n" +
 	"\rmonitor_probe\x18\x16 \x01(\v2(.levelrail.agent.v1.MonitorProbeResponseH\x00R\fmonitorProbe\x12C\n" +
 	"\tssh_guard\x18\x17 \x01(\v2$.levelrail.agent.v1.SSHGuardResponseH\x00R\bsshGuard\x12O\n" +
-	"\rinspect_image\x18\x18 \x01(\v2(.levelrail.agent.v1.InspectImageResponseH\x00R\finspectImageB\b\n" +
+	"\rinspect_image\x18\x18 \x01(\v2(.levelrail.agent.v1.InspectImageResponseH\x00R\finspectImage\x12^\n" +
+	"\x12container_networks\x18\x19 \x01(\v2-.levelrail.agent.v1.ContainerNetworksResponseH\x00R\x11containerNetworksB\b\n" +
 	"\x06result\"%\n" +
 	"\x0fSSHGuardRequest\x12\x12\n" +
 	"\x04body\x18\x01 \x01(\fR\x04body\"&\n" +
@@ -11247,10 +11381,15 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1f\n" +
 	"\vfence_token\x18\x02 \x01(\x04R\n" +
 	"fenceToken\x12!\n" +
-	"\ffence_target\x18\x03 \x01(\tR\vfenceTarget\"T\n" +
+	"\ffence_target\x18\x03 \x01(\tR\vfenceTarget\"n\n" +
 	"\x15NetworkConnectRequest\x12\x18\n" +
 	"\anetwork\x18\x01 \x01(\tR\anetwork\x12!\n" +
-	"\fcontainer_id\x18\x02 \x01(\tR\vcontainerId\"\xb1\x01\n" +
+	"\fcontainer_id\x18\x02 \x01(\tR\vcontainerId\x12\x18\n" +
+	"\aaliases\x18\x03 \x03(\tR\aaliases\"=\n" +
+	"\x18ContainerNetworksRequest\x12!\n" +
+	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\"c\n" +
+	"\x19ContainerNetworksResponse\x12F\n" +
+	"\bnetworks\x18\x01 \x03(\v2*.levelrail.agent.v1.ContainerNetworkDetailR\bnetworks\"\xb1\x01\n" +
 	"\x18NetworkDisconnectRequest\x12\x18\n" +
 	"\anetwork\x18\x01 \x01(\tR\anetwork\x12!\n" +
 	"\fcontainer_id\x18\x02 \x01(\tR\vcontainerId\x12\x14\n" +
@@ -11609,7 +11748,7 @@ func file_proto_agent_v1_agent_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_agent_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_proto_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 143)
+var file_proto_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 145)
 var file_proto_agent_v1_agent_proto_goTypes = []any{
 	(BuildKind)(0),                       // 0: levelrail.agent.v1.BuildKind
 	(VolumeFileOp_Kind)(0),               // 1: levelrail.agent.v1.VolumeFileOp.Kind
@@ -11691,103 +11830,105 @@ var file_proto_agent_v1_agent_proto_goTypes = []any{
 	(*EnsureNetworkResponse)(nil),        // 77: levelrail.agent.v1.EnsureNetworkResponse
 	(*RemoveNetworkRequest)(nil),         // 78: levelrail.agent.v1.RemoveNetworkRequest
 	(*NetworkConnectRequest)(nil),        // 79: levelrail.agent.v1.NetworkConnectRequest
-	(*NetworkDisconnectRequest)(nil),     // 80: levelrail.agent.v1.NetworkDisconnectRequest
-	(*ListNetworksByPrefixRequest)(nil),  // 81: levelrail.agent.v1.ListNetworksByPrefixRequest
-	(*ListNetworksByPrefixResponse)(nil), // 82: levelrail.agent.v1.ListNetworksByPrefixResponse
-	(*CPUStatsRaw)(nil),                  // 83: levelrail.agent.v1.CPUStatsRaw
-	(*ContainerStats)(nil),               // 84: levelrail.agent.v1.ContainerStats
-	(*InspectContainersRequest)(nil),     // 85: levelrail.agent.v1.InspectContainersRequest
-	(*ContainerHealthDetail)(nil),        // 86: levelrail.agent.v1.ContainerHealthDetail
-	(*ContainerNetworkDetail)(nil),       // 87: levelrail.agent.v1.ContainerNetworkDetail
-	(*ContainerMountDetail)(nil),         // 88: levelrail.agent.v1.ContainerMountDetail
-	(*ContainerDetail)(nil),              // 89: levelrail.agent.v1.ContainerDetail
-	(*InspectContainersResponse)(nil),    // 90: levelrail.agent.v1.InspectContainersResponse
-	(*StatsRequest)(nil),                 // 91: levelrail.agent.v1.StatsRequest
-	(*StatsResponse)(nil),                // 92: levelrail.agent.v1.StatsResponse
-	(*ExecRequest)(nil),                  // 93: levelrail.agent.v1.ExecRequest
-	(*ImageLoadOp)(nil),                  // 94: levelrail.agent.v1.ImageLoadOp
-	(*VolumeFileOp)(nil),                 // 95: levelrail.agent.v1.VolumeFileOp
-	(*FileOp)(nil),                       // 96: levelrail.agent.v1.FileOp
-	(*ArchiveOp)(nil),                    // 97: levelrail.agent.v1.ArchiveOp
-	(*ArchiveStat)(nil),                  // 98: levelrail.agent.v1.ArchiveStat
-	(*ExecTTYSize)(nil),                  // 99: levelrail.agent.v1.ExecTTYSize
-	(*ExecResize)(nil),                   // 100: levelrail.agent.v1.ExecResize
-	(*ExecInput)(nil),                    // 101: levelrail.agent.v1.ExecInput
-	(*ExecCancel)(nil),                   // 102: levelrail.agent.v1.ExecCancel
-	(*ExecCredit)(nil),                   // 103: levelrail.agent.v1.ExecCredit
-	(*ExecOutput)(nil),                   // 104: levelrail.agent.v1.ExecOutput
-	(*ExecFailure)(nil),                  // 105: levelrail.agent.v1.ExecFailure
-	(*ExecExit)(nil),                     // 106: levelrail.agent.v1.ExecExit
-	(*BuildRequest)(nil),                 // 107: levelrail.agent.v1.BuildRequest
-	(*PushTarget)(nil),                   // 108: levelrail.agent.v1.PushTarget
-	(*BuildCache)(nil),                   // 109: levelrail.agent.v1.BuildCache
-	(*BuildInput)(nil),                   // 110: levelrail.agent.v1.BuildInput
-	(*BuildCancel)(nil),                  // 111: levelrail.agent.v1.BuildCancel
-	(*BuildCredit)(nil),                  // 112: levelrail.agent.v1.BuildCredit
-	(*BuildOutput)(nil),                  // 113: levelrail.agent.v1.BuildOutput
-	(*BuildProgress)(nil),                // 114: levelrail.agent.v1.BuildProgress
-	(*BuildDone)(nil),                    // 115: levelrail.agent.v1.BuildDone
-	(*BuildFailure)(nil),                 // 116: levelrail.agent.v1.BuildFailure
-	(*WatchEventsRequest)(nil),           // 117: levelrail.agent.v1.WatchEventsRequest
-	(*ExitState)(nil),                    // 118: levelrail.agent.v1.ExitState
-	(*InspectExitStateRequest)(nil),      // 119: levelrail.agent.v1.InspectExitStateRequest
-	(*InspectExitStateResponse)(nil),     // 120: levelrail.agent.v1.InspectExitStateResponse
-	(*PeerConfig)(nil),                   // 121: levelrail.agent.v1.PeerConfig
-	(*DeviceConfig)(nil),                 // 122: levelrail.agent.v1.DeviceConfig
-	(*NodeIdentity)(nil),                 // 123: levelrail.agent.v1.NodeIdentity
-	(*ApplyMeshRequest)(nil),             // 124: levelrail.agent.v1.ApplyMeshRequest
-	(*ApplyMeshResponse)(nil),            // 125: levelrail.agent.v1.ApplyMeshResponse
-	(*RotateMeshKeyRequest)(nil),         // 126: levelrail.agent.v1.RotateMeshKeyRequest
-	(*MeshStatusRequest)(nil),            // 127: levelrail.agent.v1.MeshStatusRequest
-	(*MeshPeerStatus)(nil),               // 128: levelrail.agent.v1.MeshPeerStatus
-	(*MeshStatusResponse)(nil),           // 129: levelrail.agent.v1.MeshStatusResponse
-	(*RotateMeshKeyResponse)(nil),        // 130: levelrail.agent.v1.RotateMeshKeyResponse
-	(*CleanupRequest)(nil),               // 131: levelrail.agent.v1.CleanupRequest
-	(*CleanupItem)(nil),                  // 132: levelrail.agent.v1.CleanupItem
-	(*CleanupClass)(nil),                 // 133: levelrail.agent.v1.CleanupClass
-	(*CleanupResponse)(nil),              // 134: levelrail.agent.v1.CleanupResponse
-	(*MonitorProbeRequest)(nil),          // 135: levelrail.agent.v1.MonitorProbeRequest
-	(*MonitorStatusRange)(nil),           // 136: levelrail.agent.v1.MonitorStatusRange
-	(*MonitorProbeResponse)(nil),         // 137: levelrail.agent.v1.MonitorProbeResponse
-	nil,                                  // 138: levelrail.agent.v1.ContainerSpec.EnvEntry
-	nil,                                  // 139: levelrail.agent.v1.ContainerSpec.LabelsEntry
-	nil,                                  // 140: levelrail.agent.v1.ContainerSpec.SysctlsEntry
-	nil,                                  // 141: levelrail.agent.v1.ContainerState.LabelsEntry
-	nil,                                  // 142: levelrail.agent.v1.EnsureShareVolumeRequest.DriverOptsEntry
-	nil,                                  // 143: levelrail.agent.v1.EnsureNetworkRequest.LabelsEntry
-	nil,                                  // 144: levelrail.agent.v1.BuildRequest.BuildArgsEntry
-	nil,                                  // 145: levelrail.agent.v1.BuildDone.ExporterResponseEntry
-	(*timestamppb.Timestamp)(nil),        // 146: google.protobuf.Timestamp
+	(*ContainerNetworksRequest)(nil),     // 80: levelrail.agent.v1.ContainerNetworksRequest
+	(*ContainerNetworksResponse)(nil),    // 81: levelrail.agent.v1.ContainerNetworksResponse
+	(*NetworkDisconnectRequest)(nil),     // 82: levelrail.agent.v1.NetworkDisconnectRequest
+	(*ListNetworksByPrefixRequest)(nil),  // 83: levelrail.agent.v1.ListNetworksByPrefixRequest
+	(*ListNetworksByPrefixResponse)(nil), // 84: levelrail.agent.v1.ListNetworksByPrefixResponse
+	(*CPUStatsRaw)(nil),                  // 85: levelrail.agent.v1.CPUStatsRaw
+	(*ContainerStats)(nil),               // 86: levelrail.agent.v1.ContainerStats
+	(*InspectContainersRequest)(nil),     // 87: levelrail.agent.v1.InspectContainersRequest
+	(*ContainerHealthDetail)(nil),        // 88: levelrail.agent.v1.ContainerHealthDetail
+	(*ContainerNetworkDetail)(nil),       // 89: levelrail.agent.v1.ContainerNetworkDetail
+	(*ContainerMountDetail)(nil),         // 90: levelrail.agent.v1.ContainerMountDetail
+	(*ContainerDetail)(nil),              // 91: levelrail.agent.v1.ContainerDetail
+	(*InspectContainersResponse)(nil),    // 92: levelrail.agent.v1.InspectContainersResponse
+	(*StatsRequest)(nil),                 // 93: levelrail.agent.v1.StatsRequest
+	(*StatsResponse)(nil),                // 94: levelrail.agent.v1.StatsResponse
+	(*ExecRequest)(nil),                  // 95: levelrail.agent.v1.ExecRequest
+	(*ImageLoadOp)(nil),                  // 96: levelrail.agent.v1.ImageLoadOp
+	(*VolumeFileOp)(nil),                 // 97: levelrail.agent.v1.VolumeFileOp
+	(*FileOp)(nil),                       // 98: levelrail.agent.v1.FileOp
+	(*ArchiveOp)(nil),                    // 99: levelrail.agent.v1.ArchiveOp
+	(*ArchiveStat)(nil),                  // 100: levelrail.agent.v1.ArchiveStat
+	(*ExecTTYSize)(nil),                  // 101: levelrail.agent.v1.ExecTTYSize
+	(*ExecResize)(nil),                   // 102: levelrail.agent.v1.ExecResize
+	(*ExecInput)(nil),                    // 103: levelrail.agent.v1.ExecInput
+	(*ExecCancel)(nil),                   // 104: levelrail.agent.v1.ExecCancel
+	(*ExecCredit)(nil),                   // 105: levelrail.agent.v1.ExecCredit
+	(*ExecOutput)(nil),                   // 106: levelrail.agent.v1.ExecOutput
+	(*ExecFailure)(nil),                  // 107: levelrail.agent.v1.ExecFailure
+	(*ExecExit)(nil),                     // 108: levelrail.agent.v1.ExecExit
+	(*BuildRequest)(nil),                 // 109: levelrail.agent.v1.BuildRequest
+	(*PushTarget)(nil),                   // 110: levelrail.agent.v1.PushTarget
+	(*BuildCache)(nil),                   // 111: levelrail.agent.v1.BuildCache
+	(*BuildInput)(nil),                   // 112: levelrail.agent.v1.BuildInput
+	(*BuildCancel)(nil),                  // 113: levelrail.agent.v1.BuildCancel
+	(*BuildCredit)(nil),                  // 114: levelrail.agent.v1.BuildCredit
+	(*BuildOutput)(nil),                  // 115: levelrail.agent.v1.BuildOutput
+	(*BuildProgress)(nil),                // 116: levelrail.agent.v1.BuildProgress
+	(*BuildDone)(nil),                    // 117: levelrail.agent.v1.BuildDone
+	(*BuildFailure)(nil),                 // 118: levelrail.agent.v1.BuildFailure
+	(*WatchEventsRequest)(nil),           // 119: levelrail.agent.v1.WatchEventsRequest
+	(*ExitState)(nil),                    // 120: levelrail.agent.v1.ExitState
+	(*InspectExitStateRequest)(nil),      // 121: levelrail.agent.v1.InspectExitStateRequest
+	(*InspectExitStateResponse)(nil),     // 122: levelrail.agent.v1.InspectExitStateResponse
+	(*PeerConfig)(nil),                   // 123: levelrail.agent.v1.PeerConfig
+	(*DeviceConfig)(nil),                 // 124: levelrail.agent.v1.DeviceConfig
+	(*NodeIdentity)(nil),                 // 125: levelrail.agent.v1.NodeIdentity
+	(*ApplyMeshRequest)(nil),             // 126: levelrail.agent.v1.ApplyMeshRequest
+	(*ApplyMeshResponse)(nil),            // 127: levelrail.agent.v1.ApplyMeshResponse
+	(*RotateMeshKeyRequest)(nil),         // 128: levelrail.agent.v1.RotateMeshKeyRequest
+	(*MeshStatusRequest)(nil),            // 129: levelrail.agent.v1.MeshStatusRequest
+	(*MeshPeerStatus)(nil),               // 130: levelrail.agent.v1.MeshPeerStatus
+	(*MeshStatusResponse)(nil),           // 131: levelrail.agent.v1.MeshStatusResponse
+	(*RotateMeshKeyResponse)(nil),        // 132: levelrail.agent.v1.RotateMeshKeyResponse
+	(*CleanupRequest)(nil),               // 133: levelrail.agent.v1.CleanupRequest
+	(*CleanupItem)(nil),                  // 134: levelrail.agent.v1.CleanupItem
+	(*CleanupClass)(nil),                 // 135: levelrail.agent.v1.CleanupClass
+	(*CleanupResponse)(nil),              // 136: levelrail.agent.v1.CleanupResponse
+	(*MonitorProbeRequest)(nil),          // 137: levelrail.agent.v1.MonitorProbeRequest
+	(*MonitorStatusRange)(nil),           // 138: levelrail.agent.v1.MonitorStatusRange
+	(*MonitorProbeResponse)(nil),         // 139: levelrail.agent.v1.MonitorProbeResponse
+	nil,                                  // 140: levelrail.agent.v1.ContainerSpec.EnvEntry
+	nil,                                  // 141: levelrail.agent.v1.ContainerSpec.LabelsEntry
+	nil,                                  // 142: levelrail.agent.v1.ContainerSpec.SysctlsEntry
+	nil,                                  // 143: levelrail.agent.v1.ContainerState.LabelsEntry
+	nil,                                  // 144: levelrail.agent.v1.EnsureShareVolumeRequest.DriverOptsEntry
+	nil,                                  // 145: levelrail.agent.v1.EnsureNetworkRequest.LabelsEntry
+	nil,                                  // 146: levelrail.agent.v1.BuildRequest.BuildArgsEntry
+	nil,                                  // 147: levelrail.agent.v1.BuildDone.ExporterResponseEntry
+	(*timestamppb.Timestamp)(nil),        // 148: google.protobuf.Timestamp
 }
 var file_proto_agent_v1_agent_proto_depIdxs = []int32{
 	7,   // 0: levelrail.agent.v1.EnrollRequest.agent:type_name -> levelrail.agent.v1.AgentInfo
-	146, // 1: levelrail.agent.v1.EnrollResponse.not_after:type_name -> google.protobuf.Timestamp
-	146, // 2: levelrail.agent.v1.RenewResponse.not_after:type_name -> google.protobuf.Timestamp
+	148, // 1: levelrail.agent.v1.EnrollResponse.not_after:type_name -> google.protobuf.Timestamp
+	148, // 2: levelrail.agent.v1.RenewResponse.not_after:type_name -> google.protobuf.Timestamp
 	7,   // 3: levelrail.agent.v1.ReenrollRequest.agent:type_name -> levelrail.agent.v1.AgentInfo
-	146, // 4: levelrail.agent.v1.ReenrollResponse.not_after:type_name -> google.protobuf.Timestamp
+	148, // 4: levelrail.agent.v1.ReenrollResponse.not_after:type_name -> google.protobuf.Timestamp
 	24,  // 5: levelrail.agent.v1.AgentMessage.response:type_name -> levelrail.agent.v1.AgentResponse
 	60,  // 6: levelrail.agent.v1.AgentMessage.event:type_name -> levelrail.agent.v1.ProxiedEvent
-	104, // 7: levelrail.agent.v1.AgentMessage.exec_output:type_name -> levelrail.agent.v1.ExecOutput
-	103, // 8: levelrail.agent.v1.AgentMessage.exec_credit:type_name -> levelrail.agent.v1.ExecCredit
-	113, // 9: levelrail.agent.v1.AgentMessage.build_output:type_name -> levelrail.agent.v1.BuildOutput
-	112, // 10: levelrail.agent.v1.AgentMessage.build_credit:type_name -> levelrail.agent.v1.BuildCredit
+	106, // 7: levelrail.agent.v1.AgentMessage.exec_output:type_name -> levelrail.agent.v1.ExecOutput
+	105, // 8: levelrail.agent.v1.AgentMessage.exec_credit:type_name -> levelrail.agent.v1.ExecCredit
+	115, // 9: levelrail.agent.v1.AgentMessage.build_output:type_name -> levelrail.agent.v1.BuildOutput
+	114, // 10: levelrail.agent.v1.AgentMessage.build_credit:type_name -> levelrail.agent.v1.BuildCredit
 	45,  // 11: levelrail.agent.v1.AgentMessage.heartbeat:type_name -> levelrail.agent.v1.Heartbeat
 	55,  // 12: levelrail.agent.v1.AgentMessage.gpu_report:type_name -> levelrail.agent.v1.GPUReport
 	7,   // 13: levelrail.agent.v1.AgentMessage.hello:type_name -> levelrail.agent.v1.AgentInfo
 	57,  // 14: levelrail.agent.v1.AgentMessage.host_report:type_name -> levelrail.agent.v1.HostReport
 	16,  // 15: levelrail.agent.v1.AgentMessage.renewal:type_name -> levelrail.agent.v1.RenewalReport
 	15,  // 16: levelrail.agent.v1.AgentMessage.onboarding:type_name -> levelrail.agent.v1.OnboardingReport
-	146, // 17: levelrail.agent.v1.RenewalReport.next_renew_at:type_name -> google.protobuf.Timestamp
-	146, // 18: levelrail.agent.v1.RenewalReport.last_failed_at:type_name -> google.protobuf.Timestamp
-	146, // 19: levelrail.agent.v1.RenewalReport.next_retry_at:type_name -> google.protobuf.Timestamp
+	148, // 17: levelrail.agent.v1.RenewalReport.next_renew_at:type_name -> google.protobuf.Timestamp
+	148, // 18: levelrail.agent.v1.RenewalReport.last_failed_at:type_name -> google.protobuf.Timestamp
+	148, // 19: levelrail.agent.v1.RenewalReport.next_retry_at:type_name -> google.protobuf.Timestamp
 	22,  // 20: levelrail.agent.v1.ControlMessage.request:type_name -> levelrail.agent.v1.AgentRequest
-	101, // 21: levelrail.agent.v1.ControlMessage.exec_input:type_name -> levelrail.agent.v1.ExecInput
-	102, // 22: levelrail.agent.v1.ControlMessage.exec_cancel:type_name -> levelrail.agent.v1.ExecCancel
-	103, // 23: levelrail.agent.v1.ControlMessage.exec_credit:type_name -> levelrail.agent.v1.ExecCredit
-	110, // 24: levelrail.agent.v1.ControlMessage.build_input:type_name -> levelrail.agent.v1.BuildInput
-	111, // 25: levelrail.agent.v1.ControlMessage.build_cancel:type_name -> levelrail.agent.v1.BuildCancel
-	112, // 26: levelrail.agent.v1.ControlMessage.build_credit:type_name -> levelrail.agent.v1.BuildCredit
-	100, // 27: levelrail.agent.v1.ControlMessage.exec_resize:type_name -> levelrail.agent.v1.ExecResize
+	103, // 21: levelrail.agent.v1.ControlMessage.exec_input:type_name -> levelrail.agent.v1.ExecInput
+	104, // 22: levelrail.agent.v1.ControlMessage.exec_cancel:type_name -> levelrail.agent.v1.ExecCancel
+	105, // 23: levelrail.agent.v1.ControlMessage.exec_credit:type_name -> levelrail.agent.v1.ExecCredit
+	112, // 24: levelrail.agent.v1.ControlMessage.build_input:type_name -> levelrail.agent.v1.BuildInput
+	113, // 25: levelrail.agent.v1.ControlMessage.build_cancel:type_name -> levelrail.agent.v1.BuildCancel
+	114, // 26: levelrail.agent.v1.ControlMessage.build_credit:type_name -> levelrail.agent.v1.BuildCredit
+	102, // 27: levelrail.agent.v1.ControlMessage.exec_resize:type_name -> levelrail.agent.v1.ExecResize
 	21,  // 28: levelrail.agent.v1.ControlMessage.go_away:type_name -> levelrail.agent.v1.GoAway
 	17,  // 29: levelrail.agent.v1.ControlMessage.renew_now:type_name -> levelrail.agent.v1.RenewNow
 	18,  // 30: levelrail.agent.v1.ControlMessage.silence_config:type_name -> levelrail.agent.v1.SilenceConfig
@@ -11800,140 +11941,143 @@ var file_proto_agent_v1_agent_proto_depIdxs = []int32{
 	69,  // 37: levelrail.agent.v1.AgentRequest.list_images:type_name -> levelrail.agent.v1.ListImagesRequest
 	71,  // 38: levelrail.agent.v1.AgentRequest.list_by_prefix:type_name -> levelrail.agent.v1.ListByPrefixRequest
 	74,  // 39: levelrail.agent.v1.AgentRequest.ensure_volume:type_name -> levelrail.agent.v1.EnsureVolumeRequest
-	117, // 40: levelrail.agent.v1.AgentRequest.watch_events:type_name -> levelrail.agent.v1.WatchEventsRequest
+	119, // 40: levelrail.agent.v1.AgentRequest.watch_events:type_name -> levelrail.agent.v1.WatchEventsRequest
 	68,  // 41: levelrail.agent.v1.AgentRequest.update_resources:type_name -> levelrail.agent.v1.UpdateResourcesRequest
 	76,  // 42: levelrail.agent.v1.AgentRequest.ensure_network:type_name -> levelrail.agent.v1.EnsureNetworkRequest
 	78,  // 43: levelrail.agent.v1.AgentRequest.remove_network:type_name -> levelrail.agent.v1.RemoveNetworkRequest
-	81,  // 44: levelrail.agent.v1.AgentRequest.list_networks_by_prefix:type_name -> levelrail.agent.v1.ListNetworksByPrefixRequest
-	93,  // 45: levelrail.agent.v1.AgentRequest.exec:type_name -> levelrail.agent.v1.ExecRequest
-	107, // 46: levelrail.agent.v1.AgentRequest.build:type_name -> levelrail.agent.v1.BuildRequest
-	119, // 47: levelrail.agent.v1.AgentRequest.inspect_exit_state:type_name -> levelrail.agent.v1.InspectExitStateRequest
-	124, // 48: levelrail.agent.v1.AgentRequest.apply_mesh:type_name -> levelrail.agent.v1.ApplyMeshRequest
-	126, // 49: levelrail.agent.v1.AgentRequest.rotate_mesh_key:type_name -> levelrail.agent.v1.RotateMeshKeyRequest
+	83,  // 44: levelrail.agent.v1.AgentRequest.list_networks_by_prefix:type_name -> levelrail.agent.v1.ListNetworksByPrefixRequest
+	95,  // 45: levelrail.agent.v1.AgentRequest.exec:type_name -> levelrail.agent.v1.ExecRequest
+	109, // 46: levelrail.agent.v1.AgentRequest.build:type_name -> levelrail.agent.v1.BuildRequest
+	121, // 47: levelrail.agent.v1.AgentRequest.inspect_exit_state:type_name -> levelrail.agent.v1.InspectExitStateRequest
+	126, // 48: levelrail.agent.v1.AgentRequest.apply_mesh:type_name -> levelrail.agent.v1.ApplyMeshRequest
+	128, // 49: levelrail.agent.v1.AgentRequest.rotate_mesh_key:type_name -> levelrail.agent.v1.RotateMeshKeyRequest
 	79,  // 50: levelrail.agent.v1.AgentRequest.network_connect:type_name -> levelrail.agent.v1.NetworkConnectRequest
-	80,  // 51: levelrail.agent.v1.AgentRequest.network_disconnect:type_name -> levelrail.agent.v1.NetworkDisconnectRequest
-	91,  // 52: levelrail.agent.v1.AgentRequest.stats:type_name -> levelrail.agent.v1.StatsRequest
-	127, // 53: levelrail.agent.v1.AgentRequest.mesh_status:type_name -> levelrail.agent.v1.MeshStatusRequest
+	82,  // 51: levelrail.agent.v1.AgentRequest.network_disconnect:type_name -> levelrail.agent.v1.NetworkDisconnectRequest
+	93,  // 52: levelrail.agent.v1.AgentRequest.stats:type_name -> levelrail.agent.v1.StatsRequest
+	129, // 53: levelrail.agent.v1.AgentRequest.mesh_status:type_name -> levelrail.agent.v1.MeshStatusRequest
 	34,  // 54: levelrail.agent.v1.AgentRequest.logs:type_name -> levelrail.agent.v1.LogsRequest
 	43,  // 55: levelrail.agent.v1.AgentRequest.remove_volume:type_name -> levelrail.agent.v1.RemoveVolumeRequest
-	85,  // 56: levelrail.agent.v1.AgentRequest.inspect_containers:type_name -> levelrail.agent.v1.InspectContainersRequest
+	87,  // 56: levelrail.agent.v1.AgentRequest.inspect_containers:type_name -> levelrail.agent.v1.InspectContainersRequest
 	32,  // 57: levelrail.agent.v1.AgentRequest.probe:type_name -> levelrail.agent.v1.ProbeRequest
 	27,  // 58: levelrail.agent.v1.AgentRequest.tunnel_open:type_name -> levelrail.agent.v1.TunnelOpenRequest
-	131, // 59: levelrail.agent.v1.AgentRequest.cleanup:type_name -> levelrail.agent.v1.CleanupRequest
+	133, // 59: levelrail.agent.v1.AgentRequest.cleanup:type_name -> levelrail.agent.v1.CleanupRequest
 	37,  // 60: levelrail.agent.v1.AgentRequest.pull_image:type_name -> levelrail.agent.v1.PullImageRequest
 	40,  // 61: levelrail.agent.v1.AgentRequest.list_volumes:type_name -> levelrail.agent.v1.ListVolumesRequest
-	135, // 62: levelrail.agent.v1.AgentRequest.monitor_probe:type_name -> levelrail.agent.v1.MonitorProbeRequest
+	137, // 62: levelrail.agent.v1.AgentRequest.monitor_probe:type_name -> levelrail.agent.v1.MonitorProbeRequest
 	73,  // 63: levelrail.agent.v1.AgentRequest.ensure_share_volume:type_name -> levelrail.agent.v1.EnsureShareVolumeRequest
 	25,  // 64: levelrail.agent.v1.AgentRequest.ssh_guard:type_name -> levelrail.agent.v1.SSHGuardRequest
 	38,  // 65: levelrail.agent.v1.AgentRequest.inspect_image:type_name -> levelrail.agent.v1.InspectImageRequest
-	23,  // 66: levelrail.agent.v1.AgentRequest.image_mirror:type_name -> levelrail.agent.v1.ImageMirror
-	62,  // 67: levelrail.agent.v1.AgentResponse.inspect_by_name:type_name -> levelrail.agent.v1.InspectByNameResponse
-	64,  // 68: levelrail.agent.v1.AgentResponse.create:type_name -> levelrail.agent.v1.CreateResponse
-	70,  // 69: levelrail.agent.v1.AgentResponse.list_images:type_name -> levelrail.agent.v1.ListImagesResponse
-	72,  // 70: levelrail.agent.v1.AgentResponse.list_by_prefix:type_name -> levelrail.agent.v1.ListByPrefixResponse
-	44,  // 71: levelrail.agent.v1.AgentResponse.empty:type_name -> levelrail.agent.v1.Empty
-	77,  // 72: levelrail.agent.v1.AgentResponse.ensure_network:type_name -> levelrail.agent.v1.EnsureNetworkResponse
-	82,  // 73: levelrail.agent.v1.AgentResponse.list_networks_by_prefix:type_name -> levelrail.agent.v1.ListNetworksByPrefixResponse
-	120, // 74: levelrail.agent.v1.AgentResponse.inspect_exit_state:type_name -> levelrail.agent.v1.InspectExitStateResponse
-	125, // 75: levelrail.agent.v1.AgentResponse.apply_mesh:type_name -> levelrail.agent.v1.ApplyMeshResponse
-	130, // 76: levelrail.agent.v1.AgentResponse.rotate_mesh_key:type_name -> levelrail.agent.v1.RotateMeshKeyResponse
-	92,  // 77: levelrail.agent.v1.AgentResponse.stats:type_name -> levelrail.agent.v1.StatsResponse
-	129, // 78: levelrail.agent.v1.AgentResponse.mesh_status:type_name -> levelrail.agent.v1.MeshStatusResponse
-	98,  // 79: levelrail.agent.v1.AgentResponse.archive_stat:type_name -> levelrail.agent.v1.ArchiveStat
-	36,  // 80: levelrail.agent.v1.AgentResponse.logs:type_name -> levelrail.agent.v1.LogsResponse
-	90,  // 81: levelrail.agent.v1.AgentResponse.inspect_containers:type_name -> levelrail.agent.v1.InspectContainersResponse
-	33,  // 82: levelrail.agent.v1.AgentResponse.probe:type_name -> levelrail.agent.v1.ProbeResponse
-	28,  // 83: levelrail.agent.v1.AgentResponse.tunnel_open:type_name -> levelrail.agent.v1.TunnelOpenResponse
-	134, // 84: levelrail.agent.v1.AgentResponse.cleanup:type_name -> levelrail.agent.v1.CleanupResponse
-	42,  // 85: levelrail.agent.v1.AgentResponse.list_volumes:type_name -> levelrail.agent.v1.ListVolumesResponse
-	137, // 86: levelrail.agent.v1.AgentResponse.monitor_probe:type_name -> levelrail.agent.v1.MonitorProbeResponse
-	26,  // 87: levelrail.agent.v1.AgentResponse.ssh_guard:type_name -> levelrail.agent.v1.SSHGuardResponse
-	39,  // 88: levelrail.agent.v1.AgentResponse.inspect_image:type_name -> levelrail.agent.v1.InspectImageResponse
-	29,  // 89: levelrail.agent.v1.TunnelFrame.hello:type_name -> levelrail.agent.v1.TunnelHello
-	44,  // 90: levelrail.agent.v1.TunnelFrame.half_close:type_name -> levelrail.agent.v1.Empty
-	30,  // 91: levelrail.agent.v1.TunnelFrame.reset:type_name -> levelrail.agent.v1.TunnelReset
-	35,  // 92: levelrail.agent.v1.LogsResponse.lines:type_name -> levelrail.agent.v1.LogLine
-	41,  // 93: levelrail.agent.v1.ListVolumesResponse.volumes:type_name -> levelrail.agent.v1.VolumeEntry
-	46,  // 94: levelrail.agent.v1.ContainerSpec.ports:type_name -> levelrail.agent.v1.PortBinding
-	138, // 95: levelrail.agent.v1.ContainerSpec.env:type_name -> levelrail.agent.v1.ContainerSpec.EnvEntry
-	47,  // 96: levelrail.agent.v1.ContainerSpec.resources:type_name -> levelrail.agent.v1.Resources
-	48,  // 97: levelrail.agent.v1.ContainerSpec.volumes:type_name -> levelrail.agent.v1.VolumeMount
-	53,  // 98: levelrail.agent.v1.ContainerSpec.gpu:type_name -> levelrail.agent.v1.GPURequest
-	139, // 99: levelrail.agent.v1.ContainerSpec.labels:type_name -> levelrail.agent.v1.ContainerSpec.LabelsEntry
-	52,  // 100: levelrail.agent.v1.ContainerSpec.bind_mounts:type_name -> levelrail.agent.v1.BindMount
-	51,  // 101: levelrail.agent.v1.ContainerSpec.files:type_name -> levelrail.agent.v1.FileMount
-	50,  // 102: levelrail.agent.v1.ContainerSpec.ulimits:type_name -> levelrail.agent.v1.Ulimit
-	140, // 103: levelrail.agent.v1.ContainerSpec.sysctls:type_name -> levelrail.agent.v1.ContainerSpec.SysctlsEntry
-	54,  // 104: levelrail.agent.v1.GPUReport.devices:type_name -> levelrail.agent.v1.GPUDevice
-	56,  // 105: levelrail.agent.v1.HostReport.other_containers:type_name -> levelrail.agent.v1.UnmanagedContainer
-	46,  // 106: levelrail.agent.v1.ContainerState.ports:type_name -> levelrail.agent.v1.PortBinding
-	141, // 107: levelrail.agent.v1.ContainerState.labels:type_name -> levelrail.agent.v1.ContainerState.LabelsEntry
-	146, // 108: levelrail.agent.v1.ContainerState.created:type_name -> google.protobuf.Timestamp
-	146, // 109: levelrail.agent.v1.ImageInfo.created_at:type_name -> google.protobuf.Timestamp
-	146, // 110: levelrail.agent.v1.ProxiedEvent.time:type_name -> google.protobuf.Timestamp
-	58,  // 111: levelrail.agent.v1.InspectByNameResponse.state:type_name -> levelrail.agent.v1.ContainerState
-	49,  // 112: levelrail.agent.v1.CreateRequest.spec:type_name -> levelrail.agent.v1.ContainerSpec
-	47,  // 113: levelrail.agent.v1.UpdateResourcesRequest.resources:type_name -> levelrail.agent.v1.Resources
-	59,  // 114: levelrail.agent.v1.ListImagesResponse.images:type_name -> levelrail.agent.v1.ImageInfo
-	58,  // 115: levelrail.agent.v1.ListByPrefixResponse.containers:type_name -> levelrail.agent.v1.ContainerState
-	142, // 116: levelrail.agent.v1.EnsureShareVolumeRequest.driver_opts:type_name -> levelrail.agent.v1.EnsureShareVolumeRequest.DriverOptsEntry
-	143, // 117: levelrail.agent.v1.EnsureNetworkRequest.labels:type_name -> levelrail.agent.v1.EnsureNetworkRequest.LabelsEntry
-	75,  // 118: levelrail.agent.v1.ListNetworksByPrefixResponse.networks:type_name -> levelrail.agent.v1.NetworkInfo
-	83,  // 119: levelrail.agent.v1.ContainerStats.cpu_raw:type_name -> levelrail.agent.v1.CPUStatsRaw
-	86,  // 120: levelrail.agent.v1.ContainerDetail.health:type_name -> levelrail.agent.v1.ContainerHealthDetail
-	146, // 121: levelrail.agent.v1.ContainerDetail.started_at:type_name -> google.protobuf.Timestamp
-	146, // 122: levelrail.agent.v1.ContainerDetail.finished_at:type_name -> google.protobuf.Timestamp
-	46,  // 123: levelrail.agent.v1.ContainerDetail.ports:type_name -> levelrail.agent.v1.PortBinding
-	87,  // 124: levelrail.agent.v1.ContainerDetail.networks:type_name -> levelrail.agent.v1.ContainerNetworkDetail
-	88,  // 125: levelrail.agent.v1.ContainerDetail.mounts:type_name -> levelrail.agent.v1.ContainerMountDetail
-	89,  // 126: levelrail.agent.v1.InspectContainersResponse.containers:type_name -> levelrail.agent.v1.ContainerDetail
-	84,  // 127: levelrail.agent.v1.StatsResponse.stats:type_name -> levelrail.agent.v1.ContainerStats
-	99,  // 128: levelrail.agent.v1.ExecRequest.tty_size:type_name -> levelrail.agent.v1.ExecTTYSize
-	97,  // 129: levelrail.agent.v1.ExecRequest.archive:type_name -> levelrail.agent.v1.ArchiveOp
-	96,  // 130: levelrail.agent.v1.ExecRequest.file:type_name -> levelrail.agent.v1.FileOp
-	95,  // 131: levelrail.agent.v1.ExecRequest.volume_file:type_name -> levelrail.agent.v1.VolumeFileOp
-	94,  // 132: levelrail.agent.v1.ExecRequest.image_load:type_name -> levelrail.agent.v1.ImageLoadOp
-	1,   // 133: levelrail.agent.v1.VolumeFileOp.kind:type_name -> levelrail.agent.v1.VolumeFileOp.Kind
-	2,   // 134: levelrail.agent.v1.FileOp.kind:type_name -> levelrail.agent.v1.FileOp.Kind
-	105, // 135: levelrail.agent.v1.ExecOutput.failure:type_name -> levelrail.agent.v1.ExecFailure
-	106, // 136: levelrail.agent.v1.ExecFailure.exit:type_name -> levelrail.agent.v1.ExecExit
-	0,   // 137: levelrail.agent.v1.BuildRequest.kind:type_name -> levelrail.agent.v1.BuildKind
-	144, // 138: levelrail.agent.v1.BuildRequest.build_args:type_name -> levelrail.agent.v1.BuildRequest.BuildArgsEntry
-	109, // 139: levelrail.agent.v1.BuildRequest.cache:type_name -> levelrail.agent.v1.BuildCache
-	108, // 140: levelrail.agent.v1.BuildRequest.push:type_name -> levelrail.agent.v1.PushTarget
-	114, // 141: levelrail.agent.v1.BuildOutput.progress:type_name -> levelrail.agent.v1.BuildProgress
-	115, // 142: levelrail.agent.v1.BuildOutput.done:type_name -> levelrail.agent.v1.BuildDone
-	116, // 143: levelrail.agent.v1.BuildOutput.failure:type_name -> levelrail.agent.v1.BuildFailure
-	145, // 144: levelrail.agent.v1.BuildDone.exporter_response:type_name -> levelrail.agent.v1.BuildDone.ExporterResponseEntry
-	146, // 145: levelrail.agent.v1.ExitState.started_at:type_name -> google.protobuf.Timestamp
-	146, // 146: levelrail.agent.v1.ExitState.finished_at:type_name -> google.protobuf.Timestamp
-	118, // 147: levelrail.agent.v1.InspectExitStateResponse.state:type_name -> levelrail.agent.v1.ExitState
-	121, // 148: levelrail.agent.v1.DeviceConfig.peers:type_name -> levelrail.agent.v1.PeerConfig
-	122, // 149: levelrail.agent.v1.ApplyMeshRequest.config:type_name -> levelrail.agent.v1.DeviceConfig
-	123, // 150: levelrail.agent.v1.ApplyMeshResponse.identity:type_name -> levelrail.agent.v1.NodeIdentity
-	128, // 151: levelrail.agent.v1.MeshStatusResponse.peers:type_name -> levelrail.agent.v1.MeshPeerStatus
-	132, // 152: levelrail.agent.v1.CleanupClass.items:type_name -> levelrail.agent.v1.CleanupItem
-	133, // 153: levelrail.agent.v1.CleanupResponse.classes:type_name -> levelrail.agent.v1.CleanupClass
-	136, // 154: levelrail.agent.v1.MonitorProbeRequest.expect:type_name -> levelrail.agent.v1.MonitorStatusRange
-	5,   // 155: levelrail.agent.v1.AgentService.Enroll:input_type -> levelrail.agent.v1.EnrollRequest
-	14,  // 156: levelrail.agent.v1.AgentService.Session:input_type -> levelrail.agent.v1.AgentMessage
-	8,   // 157: levelrail.agent.v1.AgentService.Renew:input_type -> levelrail.agent.v1.RenewRequest
-	10,  // 158: levelrail.agent.v1.AgentService.Reenroll:input_type -> levelrail.agent.v1.ReenrollRequest
-	12,  // 159: levelrail.agent.v1.AgentService.CheckIdentity:input_type -> levelrail.agent.v1.CheckIdentityRequest
-	3,   // 160: levelrail.agent.v1.AgentService.UpdateCheck:input_type -> levelrail.agent.v1.UpdateCheckRequest
-	31,  // 161: levelrail.agent.v1.AgentService.Tunnel:input_type -> levelrail.agent.v1.TunnelFrame
-	6,   // 162: levelrail.agent.v1.AgentService.Enroll:output_type -> levelrail.agent.v1.EnrollResponse
-	20,  // 163: levelrail.agent.v1.AgentService.Session:output_type -> levelrail.agent.v1.ControlMessage
-	9,   // 164: levelrail.agent.v1.AgentService.Renew:output_type -> levelrail.agent.v1.RenewResponse
-	11,  // 165: levelrail.agent.v1.AgentService.Reenroll:output_type -> levelrail.agent.v1.ReenrollResponse
-	13,  // 166: levelrail.agent.v1.AgentService.CheckIdentity:output_type -> levelrail.agent.v1.CheckIdentityResponse
-	4,   // 167: levelrail.agent.v1.AgentService.UpdateCheck:output_type -> levelrail.agent.v1.UpdateCheckResponse
-	31,  // 168: levelrail.agent.v1.AgentService.Tunnel:output_type -> levelrail.agent.v1.TunnelFrame
-	162, // [162:169] is the sub-list for method output_type
-	155, // [155:162] is the sub-list for method input_type
-	155, // [155:155] is the sub-list for extension type_name
-	155, // [155:155] is the sub-list for extension extendee
-	0,   // [0:155] is the sub-list for field type_name
+	80,  // 66: levelrail.agent.v1.AgentRequest.container_networks:type_name -> levelrail.agent.v1.ContainerNetworksRequest
+	23,  // 67: levelrail.agent.v1.AgentRequest.image_mirror:type_name -> levelrail.agent.v1.ImageMirror
+	62,  // 68: levelrail.agent.v1.AgentResponse.inspect_by_name:type_name -> levelrail.agent.v1.InspectByNameResponse
+	64,  // 69: levelrail.agent.v1.AgentResponse.create:type_name -> levelrail.agent.v1.CreateResponse
+	70,  // 70: levelrail.agent.v1.AgentResponse.list_images:type_name -> levelrail.agent.v1.ListImagesResponse
+	72,  // 71: levelrail.agent.v1.AgentResponse.list_by_prefix:type_name -> levelrail.agent.v1.ListByPrefixResponse
+	44,  // 72: levelrail.agent.v1.AgentResponse.empty:type_name -> levelrail.agent.v1.Empty
+	77,  // 73: levelrail.agent.v1.AgentResponse.ensure_network:type_name -> levelrail.agent.v1.EnsureNetworkResponse
+	84,  // 74: levelrail.agent.v1.AgentResponse.list_networks_by_prefix:type_name -> levelrail.agent.v1.ListNetworksByPrefixResponse
+	122, // 75: levelrail.agent.v1.AgentResponse.inspect_exit_state:type_name -> levelrail.agent.v1.InspectExitStateResponse
+	127, // 76: levelrail.agent.v1.AgentResponse.apply_mesh:type_name -> levelrail.agent.v1.ApplyMeshResponse
+	132, // 77: levelrail.agent.v1.AgentResponse.rotate_mesh_key:type_name -> levelrail.agent.v1.RotateMeshKeyResponse
+	94,  // 78: levelrail.agent.v1.AgentResponse.stats:type_name -> levelrail.agent.v1.StatsResponse
+	131, // 79: levelrail.agent.v1.AgentResponse.mesh_status:type_name -> levelrail.agent.v1.MeshStatusResponse
+	100, // 80: levelrail.agent.v1.AgentResponse.archive_stat:type_name -> levelrail.agent.v1.ArchiveStat
+	36,  // 81: levelrail.agent.v1.AgentResponse.logs:type_name -> levelrail.agent.v1.LogsResponse
+	92,  // 82: levelrail.agent.v1.AgentResponse.inspect_containers:type_name -> levelrail.agent.v1.InspectContainersResponse
+	33,  // 83: levelrail.agent.v1.AgentResponse.probe:type_name -> levelrail.agent.v1.ProbeResponse
+	28,  // 84: levelrail.agent.v1.AgentResponse.tunnel_open:type_name -> levelrail.agent.v1.TunnelOpenResponse
+	136, // 85: levelrail.agent.v1.AgentResponse.cleanup:type_name -> levelrail.agent.v1.CleanupResponse
+	42,  // 86: levelrail.agent.v1.AgentResponse.list_volumes:type_name -> levelrail.agent.v1.ListVolumesResponse
+	139, // 87: levelrail.agent.v1.AgentResponse.monitor_probe:type_name -> levelrail.agent.v1.MonitorProbeResponse
+	26,  // 88: levelrail.agent.v1.AgentResponse.ssh_guard:type_name -> levelrail.agent.v1.SSHGuardResponse
+	39,  // 89: levelrail.agent.v1.AgentResponse.inspect_image:type_name -> levelrail.agent.v1.InspectImageResponse
+	81,  // 90: levelrail.agent.v1.AgentResponse.container_networks:type_name -> levelrail.agent.v1.ContainerNetworksResponse
+	29,  // 91: levelrail.agent.v1.TunnelFrame.hello:type_name -> levelrail.agent.v1.TunnelHello
+	44,  // 92: levelrail.agent.v1.TunnelFrame.half_close:type_name -> levelrail.agent.v1.Empty
+	30,  // 93: levelrail.agent.v1.TunnelFrame.reset:type_name -> levelrail.agent.v1.TunnelReset
+	35,  // 94: levelrail.agent.v1.LogsResponse.lines:type_name -> levelrail.agent.v1.LogLine
+	41,  // 95: levelrail.agent.v1.ListVolumesResponse.volumes:type_name -> levelrail.agent.v1.VolumeEntry
+	46,  // 96: levelrail.agent.v1.ContainerSpec.ports:type_name -> levelrail.agent.v1.PortBinding
+	140, // 97: levelrail.agent.v1.ContainerSpec.env:type_name -> levelrail.agent.v1.ContainerSpec.EnvEntry
+	47,  // 98: levelrail.agent.v1.ContainerSpec.resources:type_name -> levelrail.agent.v1.Resources
+	48,  // 99: levelrail.agent.v1.ContainerSpec.volumes:type_name -> levelrail.agent.v1.VolumeMount
+	53,  // 100: levelrail.agent.v1.ContainerSpec.gpu:type_name -> levelrail.agent.v1.GPURequest
+	141, // 101: levelrail.agent.v1.ContainerSpec.labels:type_name -> levelrail.agent.v1.ContainerSpec.LabelsEntry
+	52,  // 102: levelrail.agent.v1.ContainerSpec.bind_mounts:type_name -> levelrail.agent.v1.BindMount
+	51,  // 103: levelrail.agent.v1.ContainerSpec.files:type_name -> levelrail.agent.v1.FileMount
+	50,  // 104: levelrail.agent.v1.ContainerSpec.ulimits:type_name -> levelrail.agent.v1.Ulimit
+	142, // 105: levelrail.agent.v1.ContainerSpec.sysctls:type_name -> levelrail.agent.v1.ContainerSpec.SysctlsEntry
+	54,  // 106: levelrail.agent.v1.GPUReport.devices:type_name -> levelrail.agent.v1.GPUDevice
+	56,  // 107: levelrail.agent.v1.HostReport.other_containers:type_name -> levelrail.agent.v1.UnmanagedContainer
+	46,  // 108: levelrail.agent.v1.ContainerState.ports:type_name -> levelrail.agent.v1.PortBinding
+	143, // 109: levelrail.agent.v1.ContainerState.labels:type_name -> levelrail.agent.v1.ContainerState.LabelsEntry
+	148, // 110: levelrail.agent.v1.ContainerState.created:type_name -> google.protobuf.Timestamp
+	148, // 111: levelrail.agent.v1.ImageInfo.created_at:type_name -> google.protobuf.Timestamp
+	148, // 112: levelrail.agent.v1.ProxiedEvent.time:type_name -> google.protobuf.Timestamp
+	58,  // 113: levelrail.agent.v1.InspectByNameResponse.state:type_name -> levelrail.agent.v1.ContainerState
+	49,  // 114: levelrail.agent.v1.CreateRequest.spec:type_name -> levelrail.agent.v1.ContainerSpec
+	47,  // 115: levelrail.agent.v1.UpdateResourcesRequest.resources:type_name -> levelrail.agent.v1.Resources
+	59,  // 116: levelrail.agent.v1.ListImagesResponse.images:type_name -> levelrail.agent.v1.ImageInfo
+	58,  // 117: levelrail.agent.v1.ListByPrefixResponse.containers:type_name -> levelrail.agent.v1.ContainerState
+	144, // 118: levelrail.agent.v1.EnsureShareVolumeRequest.driver_opts:type_name -> levelrail.agent.v1.EnsureShareVolumeRequest.DriverOptsEntry
+	145, // 119: levelrail.agent.v1.EnsureNetworkRequest.labels:type_name -> levelrail.agent.v1.EnsureNetworkRequest.LabelsEntry
+	89,  // 120: levelrail.agent.v1.ContainerNetworksResponse.networks:type_name -> levelrail.agent.v1.ContainerNetworkDetail
+	75,  // 121: levelrail.agent.v1.ListNetworksByPrefixResponse.networks:type_name -> levelrail.agent.v1.NetworkInfo
+	85,  // 122: levelrail.agent.v1.ContainerStats.cpu_raw:type_name -> levelrail.agent.v1.CPUStatsRaw
+	88,  // 123: levelrail.agent.v1.ContainerDetail.health:type_name -> levelrail.agent.v1.ContainerHealthDetail
+	148, // 124: levelrail.agent.v1.ContainerDetail.started_at:type_name -> google.protobuf.Timestamp
+	148, // 125: levelrail.agent.v1.ContainerDetail.finished_at:type_name -> google.protobuf.Timestamp
+	46,  // 126: levelrail.agent.v1.ContainerDetail.ports:type_name -> levelrail.agent.v1.PortBinding
+	89,  // 127: levelrail.agent.v1.ContainerDetail.networks:type_name -> levelrail.agent.v1.ContainerNetworkDetail
+	90,  // 128: levelrail.agent.v1.ContainerDetail.mounts:type_name -> levelrail.agent.v1.ContainerMountDetail
+	91,  // 129: levelrail.agent.v1.InspectContainersResponse.containers:type_name -> levelrail.agent.v1.ContainerDetail
+	86,  // 130: levelrail.agent.v1.StatsResponse.stats:type_name -> levelrail.agent.v1.ContainerStats
+	101, // 131: levelrail.agent.v1.ExecRequest.tty_size:type_name -> levelrail.agent.v1.ExecTTYSize
+	99,  // 132: levelrail.agent.v1.ExecRequest.archive:type_name -> levelrail.agent.v1.ArchiveOp
+	98,  // 133: levelrail.agent.v1.ExecRequest.file:type_name -> levelrail.agent.v1.FileOp
+	97,  // 134: levelrail.agent.v1.ExecRequest.volume_file:type_name -> levelrail.agent.v1.VolumeFileOp
+	96,  // 135: levelrail.agent.v1.ExecRequest.image_load:type_name -> levelrail.agent.v1.ImageLoadOp
+	1,   // 136: levelrail.agent.v1.VolumeFileOp.kind:type_name -> levelrail.agent.v1.VolumeFileOp.Kind
+	2,   // 137: levelrail.agent.v1.FileOp.kind:type_name -> levelrail.agent.v1.FileOp.Kind
+	107, // 138: levelrail.agent.v1.ExecOutput.failure:type_name -> levelrail.agent.v1.ExecFailure
+	108, // 139: levelrail.agent.v1.ExecFailure.exit:type_name -> levelrail.agent.v1.ExecExit
+	0,   // 140: levelrail.agent.v1.BuildRequest.kind:type_name -> levelrail.agent.v1.BuildKind
+	146, // 141: levelrail.agent.v1.BuildRequest.build_args:type_name -> levelrail.agent.v1.BuildRequest.BuildArgsEntry
+	111, // 142: levelrail.agent.v1.BuildRequest.cache:type_name -> levelrail.agent.v1.BuildCache
+	110, // 143: levelrail.agent.v1.BuildRequest.push:type_name -> levelrail.agent.v1.PushTarget
+	116, // 144: levelrail.agent.v1.BuildOutput.progress:type_name -> levelrail.agent.v1.BuildProgress
+	117, // 145: levelrail.agent.v1.BuildOutput.done:type_name -> levelrail.agent.v1.BuildDone
+	118, // 146: levelrail.agent.v1.BuildOutput.failure:type_name -> levelrail.agent.v1.BuildFailure
+	147, // 147: levelrail.agent.v1.BuildDone.exporter_response:type_name -> levelrail.agent.v1.BuildDone.ExporterResponseEntry
+	148, // 148: levelrail.agent.v1.ExitState.started_at:type_name -> google.protobuf.Timestamp
+	148, // 149: levelrail.agent.v1.ExitState.finished_at:type_name -> google.protobuf.Timestamp
+	120, // 150: levelrail.agent.v1.InspectExitStateResponse.state:type_name -> levelrail.agent.v1.ExitState
+	123, // 151: levelrail.agent.v1.DeviceConfig.peers:type_name -> levelrail.agent.v1.PeerConfig
+	124, // 152: levelrail.agent.v1.ApplyMeshRequest.config:type_name -> levelrail.agent.v1.DeviceConfig
+	125, // 153: levelrail.agent.v1.ApplyMeshResponse.identity:type_name -> levelrail.agent.v1.NodeIdentity
+	130, // 154: levelrail.agent.v1.MeshStatusResponse.peers:type_name -> levelrail.agent.v1.MeshPeerStatus
+	134, // 155: levelrail.agent.v1.CleanupClass.items:type_name -> levelrail.agent.v1.CleanupItem
+	135, // 156: levelrail.agent.v1.CleanupResponse.classes:type_name -> levelrail.agent.v1.CleanupClass
+	138, // 157: levelrail.agent.v1.MonitorProbeRequest.expect:type_name -> levelrail.agent.v1.MonitorStatusRange
+	5,   // 158: levelrail.agent.v1.AgentService.Enroll:input_type -> levelrail.agent.v1.EnrollRequest
+	14,  // 159: levelrail.agent.v1.AgentService.Session:input_type -> levelrail.agent.v1.AgentMessage
+	8,   // 160: levelrail.agent.v1.AgentService.Renew:input_type -> levelrail.agent.v1.RenewRequest
+	10,  // 161: levelrail.agent.v1.AgentService.Reenroll:input_type -> levelrail.agent.v1.ReenrollRequest
+	12,  // 162: levelrail.agent.v1.AgentService.CheckIdentity:input_type -> levelrail.agent.v1.CheckIdentityRequest
+	3,   // 163: levelrail.agent.v1.AgentService.UpdateCheck:input_type -> levelrail.agent.v1.UpdateCheckRequest
+	31,  // 164: levelrail.agent.v1.AgentService.Tunnel:input_type -> levelrail.agent.v1.TunnelFrame
+	6,   // 165: levelrail.agent.v1.AgentService.Enroll:output_type -> levelrail.agent.v1.EnrollResponse
+	20,  // 166: levelrail.agent.v1.AgentService.Session:output_type -> levelrail.agent.v1.ControlMessage
+	9,   // 167: levelrail.agent.v1.AgentService.Renew:output_type -> levelrail.agent.v1.RenewResponse
+	11,  // 168: levelrail.agent.v1.AgentService.Reenroll:output_type -> levelrail.agent.v1.ReenrollResponse
+	13,  // 169: levelrail.agent.v1.AgentService.CheckIdentity:output_type -> levelrail.agent.v1.CheckIdentityResponse
+	4,   // 170: levelrail.agent.v1.AgentService.UpdateCheck:output_type -> levelrail.agent.v1.UpdateCheckResponse
+	31,  // 171: levelrail.agent.v1.AgentService.Tunnel:output_type -> levelrail.agent.v1.TunnelFrame
+	165, // [165:172] is the sub-list for method output_type
+	158, // [158:165] is the sub-list for method input_type
+	158, // [158:158] is the sub-list for extension type_name
+	158, // [158:158] is the sub-list for extension extendee
+	0,   // [0:158] is the sub-list for field type_name
 }
 
 func init() { file_proto_agent_v1_agent_proto_init() }
@@ -12004,6 +12148,7 @@ func file_proto_agent_v1_agent_proto_init() {
 		(*AgentRequest_EnsureShareVolume)(nil),
 		(*AgentRequest_SshGuard)(nil),
 		(*AgentRequest_InspectImage)(nil),
+		(*AgentRequest_ContainerNetworks)(nil),
 	}
 	file_proto_agent_v1_agent_proto_msgTypes[21].OneofWrappers = []any{
 		(*AgentResponse_InspectByName)(nil),
@@ -12028,6 +12173,7 @@ func file_proto_agent_v1_agent_proto_init() {
 		(*AgentResponse_MonitorProbe)(nil),
 		(*AgentResponse_SshGuard)(nil),
 		(*AgentResponse_InspectImage)(nil),
+		(*AgentResponse_ContainerNetworks)(nil),
 	}
 	file_proto_agent_v1_agent_proto_msgTypes[28].OneofWrappers = []any{
 		(*TunnelFrame_Hello)(nil),
@@ -12038,7 +12184,7 @@ func file_proto_agent_v1_agent_proto_init() {
 	file_proto_agent_v1_agent_proto_msgTypes[38].OneofWrappers = []any{}
 	file_proto_agent_v1_agent_proto_msgTypes[46].OneofWrappers = []any{}
 	file_proto_agent_v1_agent_proto_msgTypes[54].OneofWrappers = []any{}
-	file_proto_agent_v1_agent_proto_msgTypes[110].OneofWrappers = []any{
+	file_proto_agent_v1_agent_proto_msgTypes[112].OneofWrappers = []any{
 		(*BuildOutput_Progress)(nil),
 		(*BuildOutput_ImageChunk)(nil),
 		(*BuildOutput_Done)(nil),
@@ -12050,7 +12196,7 @@ func file_proto_agent_v1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_agent_v1_agent_proto_rawDesc), len(file_proto_agent_v1_agent_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   143,
+			NumMessages:   145,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -196,6 +196,20 @@ func (c *Client) CreateGitConnection(ctx context.Context, req CreateGitConnectio
 	return out, err
 }
 
+// ReplaceGitTokenResult is a connection after its token was replaced, and the apps that use it.
+type ReplaceGitTokenResult struct {
+	GitProviderConnectionResource
+	Sources []string `json:"sources"`
+}
+
+// ReplaceGitConnectionToken saves a new access token on an existing token
+// connection. The server refuses a token of another account.
+func (c *Client) ReplaceGitConnectionToken(ctx context.Context, id, token string) (ReplaceGitTokenResult, error) {
+	var out ReplaceGitTokenResult
+	err := c.do(ctx, http.MethodPost, "/api/v1/git-connections", map[string]string{"replace_connection_id": id, "token": token}, &out)
+	return out, err
+}
+
 // TestGitConnectionRequest checks an instance URL and optional token without saving a connection.
 type TestGitConnectionRequest struct {
 	Provider    string `json:"provider"`

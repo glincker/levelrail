@@ -50,6 +50,8 @@ func runSecrets(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runSecretsExpiring(prog, args[1:], stdout, stderr, lookupEnv)
 	case "share":
 		return runSecretsShare(prog, args[1:], stdout, stderr, lookupEnv)
+	case "reuse":
+		return runSecretsReuse(prog, args[1:], stdout, stderr, lookupEnv)
 	case "stale":
 		return runSecretsStale(prog, args[1:], stdout, stderr, lookupEnv)
 	case "scan":
@@ -73,6 +75,7 @@ func secretsUsage(prog string) string {
   %[1]s secrets rebind [flags]
   %[1]s secrets ages <app> | stale | expiring [--days N] [flags]
   %[1]s secrets share create [--from-app APP --key KEY | --stdin] [--ttl 24h] | list | revoke ID [flags]
+  %[1]s secrets reuse [--project P] | share <group> --to project:ID | replace <group> --value-stdin [flags]
   %[1]s secrets scan [<app> | --path DIR] [flags]
   %[1]s secrets connection list|create|update|delete|test [flags]
   %[1]s secrets key-status | rotate-dek <app>|--all | key-policy [flags]
@@ -241,7 +244,7 @@ func runSecretsGenerateMasterKey(prog string, args []string, stdout, stderr io.W
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitUsage
 	}
-	f, err := os.OpenFile(out, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // operator-chosen output path
+	f, err := openSecretFile(out, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s: secrets generate-master-key: %s\n", prog, err)
 		return exitUsage

@@ -76,14 +76,11 @@
       "title": "Invite created",
       "copy": "Copy link",
       "done": "Done",
-      "showFull": "Show full link",
-      "hideFull": "Hide full link",
       "email": "Email it",
       "share": "Share",
       "shareSubject": "Your invite",
       "shareText": "Use this link to accept your invite:",
       "expires": "Expires {{when}}",
-      "expiresExact": "Expires {{date}}",
       "localOnly": "{{host}} is a private network address. Only people on that network can open this link.",
       "plainHttp": "This link uses plain HTTP, so it is not encrypted in transit.",
       "setDomain": "Set dashboard domain",
@@ -95,8 +92,27 @@
         "sent": "Invite email sent to {{email}}.",
         "failed": "The invite email to {{email}} failed. Share the link yourself.",
         "setup": "Set up email",
-        "log": "Open email log"
-      }
+        "log": "Open email log",
+        "notSent": "No email was sent for this invite. Share the link or send it by email now.",
+        "noRecord": "The email log has no message to {{email}} for this invite.",
+        "noAccess": "This account cannot see whether an email to {{email}} was sent."
+      },
+      "qr": "Show QR code",
+      "qrLabel": "QR code of the invite link for {{email}}",
+      "qrHint": "Scan to open the invite on a phone."
+    },
+    "createLink": "Create link",
+    "creatingLink": "Creating link...",
+    "linkOnly": "Email is not set up, so you get a link to share.",
+    "exists": "{{email}} already has an open invite. Send it again or revoke it below.",
+    "row": {
+      "details": "Details of the invite for {{email}}",
+      "copy": "Copy link for {{email}}",
+      "linkGone": "The link was only shown when the invite was created.",
+      "sendNow": "Send by email",
+      "sendAgain": "Send again",
+      "replaces": "A new link replaces the old one.",
+      "revokeConfirm": "Revoke now"
     }
   },
   "moveNode": {
@@ -108,6 +124,21 @@
     "cardsLabel": "Target node",
     "automaticCard": "Automatic (recommended)",
     "automaticCaption": "The scheduler picks the best ready node."
+  },
+  "registryFix": {
+    "noLogin": "The pull of {{image}} from {{host}} failed and this app has no registry login attached.",
+    "hasLogin": "The pull of {{image}} from {{host}} failed while this app used the login {{login}}.",
+    "plan": "Adding or picking a login attaches it to {{app}} (now: {{login}}) and redeploys {{image}}.",
+    "none": "none",
+    "add": "Add login",
+    "use": "Use {{name}} and redeploy",
+    "working": "Attaching the login and redeploying...",
+    "done": "Login {{name}} attached and a redeploy started.",
+    "approval": "Login {{name}} attached. The redeploy is waiting for approval.",
+    "changed": "This app changed since these values were shown, so nothing was attached. Check them and try again.",
+    "wrongHost": "Login {{name}} is saved, but it is for another registry, so it was not attached.",
+    "attachFailed": "Login {{name}} is saved, but attaching it failed: {{error}}",
+    "redeployFailed": "Login {{name}} is attached, but the redeploy failed: {{error}}"
   },
   "deployNext": {
     "title": "Recommended next step",

@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KeyGlassIcon } from '@thesvg/ui-react'
-import { Input } from '@/components/ui/input'
+import { SecretInput } from '@/components/ui/secret-input'
 import { Field, FieldLabel } from '@/components/ui/field'
 import type { SecretPrompt } from '../../lib/composeVariables'
 
@@ -35,11 +35,9 @@ export function TemplateComposeVariables({
                 <KeyGlassIcon className="size-5" aria-hidden="true" />
                 {t(`wizard.variables.${p.kind}Secret`, { service: p.service })}
               </FieldLabel>
-              <Input
+              <SecretInput
                 id={id}
-                type="password"
                 required
-                autoComplete="new-password"
                 spellCheck={false}
                 value={values[p.key] ?? ''}
                 onChange={(e) => onChange(p.key, e.target.value)}

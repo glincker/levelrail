@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
 	"strconv"
 	"text/tabwriter"
 )
@@ -31,6 +32,8 @@ func runGitHubApp(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runGitHubAppUseAsSource(prog, args[1:], stdout, stderr, lookupEnv)
 	case "register-url":
 		return runGitHubAppRegisterURL(prog, args[1:], stdout, stderr, lookupEnv)
+	case "use-existing":
+		return runGitHubAppUseExisting(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "quick":
 		return runGitHubAppQuick(prog, args[1:], stdout, stderr, lookupEnv)
 	case "installations":
@@ -51,6 +54,7 @@ func githubAppUsage(prog string) string {
   %[1]s github-app branches <owner> <repo> [flags]                        list a repo's branches
   %[1]s github-app use-as-source <owner> <repo> --app-name NAME [flags]   connect a repo as an app's git source
   %[1]s github-app register-url [--owner ORG] [--public] [flags]          print the URL that starts App registration in a browser
+  %[1]s github-app use-existing --app-id ID --private-key-file PATH|-     connect an App you already own
   %[1]s github-app installations list [flags]                             list every connected account/org
   %[1]s github-app installations add [flags]                              print the URL to install the App on another account/org
   %[1]s github-app installations preview <installation-id> [flags]        show the account awaiting confirmation

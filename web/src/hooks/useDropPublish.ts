@@ -8,6 +8,7 @@ import {
   publishDroppedSite,
   type DropStage,
   type PublishDroppedSiteResult,
+  type UploadBuildType,
 } from '../queries/dropDeploy'
 import { staticSitesKeys } from '../queries/staticSites'
 
@@ -27,7 +28,12 @@ export function useDropPublish(
   const reset = useCallback(() => setPhase({ state: 'idle' }), [])
 
   const run = useCallback(
-    async (selection: DropSelection, appName: string, create: boolean) => {
+    async (
+      selection: DropSelection,
+      appName: string,
+      create: boolean,
+      build?: { buildType: UploadBuildType; port?: number },
+    ) => {
       setPhase({ state: 'busy', stage: 'packing', progress: 0 })
       try {
         const zip =
@@ -38,6 +44,7 @@ export function useDropPublish(
           appName,
           create,
           zip,
+          ...build,
           onStage: (stage) => setPhase({ state: 'busy', stage, progress: 0 }),
           onProgress: (progress) =>
             setPhase({ state: 'busy', stage: 'uploading', progress }),

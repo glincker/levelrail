@@ -87,17 +87,19 @@ Tune a running engine without a custom image: `GET /api/v1/databases/{name}/para
 | Engine | Parameters |
 | --- | --- |
 | Postgres | `max_connections`, `shared_buffers`, `effective_cache_size`, `work_mem`, `maintenance_work_mem`, `max_wal_size`, `checkpoint_completion_target`, `random_page_cost`, `effective_io_concurrency`, `default_statistics_target`, `statement_timeout`, `idle_in_transaction_session_timeout`, `jit` |
-| MySQL, MariaDB | `max_connections`, `innodb_buffer_pool_size`, `max_allowed_packet`, `tmp_table_size`, `max_heap_table_size`, `sort_buffer_size`, `table_open_cache`, `wait_timeout`, `interactive_timeout`, `innodb_flush_log_at_trx_commit`, `character_set_server` |
+| MySQL, MariaDB | `max_connections`, `innodb_buffer_pool_size`, `max_allowed_packet`, `tmp_table_size`, `max_heap_table_size`, `sort_buffer_size`, `table_open_cache`, `wait_timeout`, `interactive_timeout`, `innodb_lock_wait_timeout`, `innodb_flush_log_at_trx_commit`, `character_set_server` |
 | Redis, Valkey | `maxmemory`, `maxmemory-policy`, `maxclients`, `timeout`, `tcp-keepalive`, `hz`, `appendfsync`, `lazyfree-lazy-eviction` |
 | MongoDB | `wiredTigerCacheSizeGB`, `maxConns`, `slowms` |
 
 Settings that change network exposure, TLS, authentication, file paths, archiving, plugins or included files (for example `listen_addresses`, `archive_command`, `shared_preload_libraries`, `local_infile`, `secure_file_priv`, `requirepass`, `rename-command`, `bind_ip`, Redis `appendonly`) are managed by the platform and always refused. The connection parameters are capped by the `databases.params_max_connections` runtime setting (default 5000). Memory sizes are capped at 75 percent of the database memory limit, or by `databases.params_max_memory_mb` (default 4096) when it has none. The memory cap is applied again when the container is rendered: a stored size above the current cap runs at the cap, in the same unit. A change to `databases.params_max_memory_mb` never restarts a database by itself, it applies when the database next restarts or a change is applied. The connection cap is checked only when a change is staged. `appendonly` stays refused for Redis and Valkey because in-place restores of a server that runs with an append only file are not AOF-aware yet.
 
-A change never restarts the database by itself. `PUT .../params` with `{"set": {...}, "unset": [...]}` (or `{"rollback": true}` for the set that ran before the last apply) stages it and needs write ability on the database. `POST .../params/apply` with `{"confirm": true}` (write:sensitive) promotes it, and the reconciler replaces the container through its usual sequential replace and recreate guard; the next `databases start` applies a staged change too. `DELETE .../params/pending` discards it. Every stage, apply and discard is in the audit log with the parameter names and values. The dashboard has a **Engine parameters** card on the database overview. It is built and tested with fakes, not yet proven on a real host.
+A change never restarts the database by itself. `PUT .../params` with `{"set": {...}, "unset": [...]}` (or `{"rollback": true}` for the set that ran before the last apply) stages it and needs write ability on the database. `POST .../params/apply` with `{"confirm": true}` (write:sensitive) promotes it (refused in a protected environment or under an emergency lock), and the reconciler replaces the container through its usual sequential replace and recreate guard; the next `databases start` or restart applies a staged change too, unless an emergency lock is on. `DELETE .../params/pending` discards it. Every stage, apply and discard is in the audit log with the parameter names and values. The dashboard has a **Engine parameters** card on the database overview. It is built and tested with fakes, not yet proven on a real host.
 
 If a running database is replaced with a newly applied set and the new container then never accepts connections within the readiness timeout (`APP_DB_READY_TIMEOUT`, measured from when the new container started), crash loops (`APP_DB_CRASH_LOOP_RESTARTS`), or exits with a non-zero code on two starts in a row, the reconciler restores the set that ran before, once per apply, and replaces the container again over the same data volume. The failed set is kept as the previous set, so it can be staged again with `{"rollback": true}`. Image pull, volume and replace failures never trigger it, and neither does a fresh create (for example the start of a stopped database) since there is no running baseline to return to. A replace that also changes the image (a version change) is not watched, so a failing upgrade never rolls back a good set, and databases on remote agent nodes are not watched because the control plane cannot probe their containers. The watch lives in the control plane process, so a restart during that window skips the rollback. `GET .../params` then shows `rolled_back` with `at` and `reason`, and the audit log has a `database.params.auto_rollback` entry from the system actor. If the restored set fails too it stays as is, and the next explicit apply clears the record.
 
 A version change never applies a staged set: `PUT .../version` answers with a `Levelrail-Params-Pending: staged` header and `upgrade-now` with `params_pending: true`, and `databases upgrade-now` prints a note to run `databases params apply`. Both re-check the running set against the new version with the same validators staging uses. A parameter the new version refuses blocks the change with 409 listing it, unless `drop_incompatible_params` (`--drop-incompatible-params` in the CLI) removes it, which is audited as `database.params.drop_incompatible`. On `PUT .../version` the drop and the version change commit together; on `upgrade-now` the drop happens right after the upgrade was accepted and before its backup finishes, outside the upgrade run itself. An apply also refuses a staged set the current version would not accept.
+
+Stuck sessions: **Live activity** on the monitoring page (and `databases sessions timeouts <name>`) offers `idle_in_transaction_session_timeout` on Postgres and `innodb_lock_wait_timeout` on MySQL and MariaDB, with the old and new value before applying and an undo. `statement_timeout` is an unchecked option on Postgres: it cancels every longer statement, including migrations, index builds and reports. The suggested values are the `databases.sessions_*` runtime settings.
 
 ## Put an idle database to sleep
 
@@ -119,10 +121,11 @@ levelrail-cli databases set-version <name> 16.4
 
 | Engine | What is accepted |
 | --- | --- |
-| Postgres, MySQL, MariaDB, MongoDB, ClickHouse | Only minor and patch changes. A major change would corrupt the data directory and is refused with a `409`. |
+| Postgres, MongoDB, ClickHouse | Only minor and patch changes. A major change would corrupt the data directory and is refused with a `409`. |
+| MySQL, MariaDB | Only patch changes inside one release series, such as `8.4.5` to `8.4.6`. Another series is refused with a `409`. |
 | Redis, Valkey, KeyDB, Dragonfly | A newer major is allowed, but never going back. |
 
-For a Postgres major upgrade, use the guarded flow below. For the other engines, back up, then restore into a new database on the new version with `backups restore-as-new`. To see which patch and minor releases are available, which fix CVEs, and to apply them automatically in a maintenance window with a backup first and an automatic revert, see [Database upgrades](/database-upgrades).
+For a Postgres, MySQL or MariaDB major upgrade, use the guarded flows below. For the other engines, back up, then restore into a new database on the new version with `backups restore-as-new`. To see which patch and minor releases are available, which fix CVEs, and to apply them automatically in a maintenance window with a backup first and an automatic revert, see [Database upgrades](/database-upgrades).
 
 <Note>
 Postgres 18 and newer images moved their default data directory outside the path this platform mounts, which would lose data on any container recreate. For version 18 and above the controller pins `PGDATA` back to the mounted path.
@@ -186,7 +189,7 @@ The server must report the target major, and every public table's row count must
 </Step>
 </Steps>
 
-A failure before the wipe unsuspends the database on the old version and removes the snapshot, so nothing changed. A failure after the wipe (a restore error, a count mismatch, the new version not starting) rolls back automatically: the snapshot is copied back, the old version is restored, and the attempt is marked `rolled_back`. If a control plane restart interrupts an upgrade, it settles the attempt the same way on the next start. If a rollback itself fails, the attempt is marked `failed` with the snapshot volume's name, and that volume is left intact.
+A failure before the wipe unsuspends the database on the old version and removes the snapshot, so nothing changed. A failure after the wipe (a restore error, a count mismatch, the new version not starting) rolls back automatically: the snapshot is copied back, the old version is restored, and the attempt is marked `rolled_back`. If a control plane restart interrupts an upgrade, it settles the attempt the same way on the next start. If a rollback itself fails after the live volume was emptied, the attempt stays `running` with the error and the snapshot volume's name, that volume is left intact, and the database stays stopped. Fix the cause and restart the control plane to try again.
 
 After a success the snapshot is kept so `major-upgrade-rollback` can undo the upgrade (every write since is lost) until you run `major-upgrade-discard` to free the disk. A recorded snapshot volume is protected from orphaned volume cleanup.
 
@@ -198,7 +201,40 @@ Limits:
 - It needs free disk for the snapshot (the data volume's size again) on the Docker host, plus the dump file in the data directory. A copy that runs out of disk fails before the wipe and changes nothing.
 - Apps connected to the database see downtime for the whole run.
 - Each wait (a container stopping, starting, accepting connections) is bounded by `APP_MAJOR_UPGRADE_WAIT`, a Go duration defaulting to 5 minutes. Raise it for a large cluster that needs longer crash recovery.
-- Postgres only. The other engines use backup and restore-as-new.
+- Postgres, and MySQL and MariaDB as described next. The other engines use backup and restore-as-new.
+
+### MySQL and MariaDB major version upgrade
+
+The same commands and API routes upgrade MySQL and MariaDB. The dashboard card is Postgres only, so use the CLI. A major version here is a release series, such as MySQL 8.0 to 8.4 or MariaDB 10.11 to 11.4.
+
+```bash
+levelrail-cli databases major-upgrade <name> --version 8.4 --check
+levelrail-cli databases major-upgrade <name> --version 8.4 --wait --timeout 1h
+levelrail-cli databases major-upgrade-rollback <name> <id>
+```
+
+The database is offline while it runs. The steps differ from Postgres in one way: the dump is loaded into a private container on the new version and checked there, and the database only comes back after that check passed.
+
+1. **Preflight** reads the running server and refuses before any downtime if something would be lost.
+2. **Suspend and snapshot** stop the database and copy its data volume.
+3. **Dump** starts the old version on the snapshot with the event scheduler off and dumps the managed schema with views, triggers, routines and events.
+4. **Restore and verify** load the dump on the new version, then compare row counts per table, character sets, column names and types, indexes, constraints, views, triggers, routines and events with the old server.
+5. **Handover** starts the database on the new version.
+
+The database cannot be started, woken, restored in place or deleted while an upgrade or rollback runs (starting a project lists it under failed databases), and neither can begin while a patch or minor upgrade or a restore of it is running. A failure between emptying the live volume and the handover puts the snapshot and the old version back. From the handover on, apps may already write, so nothing is rolled back automatically: the attempt is marked `failed` and you decide. The snapshot is kept after a success until you run `major-upgrade-discard`.
+
+It is refused when:
+
+- There is no successful backup, or the newest is older than the `databases.major_upgrade_restore_point_max_age_hours` setting.
+- The target is an older series, the same series, or a prerelease.
+- MySQL would skip 8.4 on the way to 9, or runs a version before 8.0.
+- The server holds something the dump leaves behind: other logins or schemas, extra or reduced privileges of the owner login, `SET PERSIST` settings, plugins, loadable functions, or system versioned tables.
+- The MySQL owner login uses a sign-in plugin other than `caching_sha2_password`.
+- A table has a `FLOAT` column. The dump prints `FLOAT` with six digits, so values would change. `DOUBLE` holds every `FLOAT` value exactly, so change the column type first.
+- Point-in-time restore is enabled.
+- The database runs on another node.
+
+A rollback is refused, with nothing changed, if the snapshot does not accept the current password. That happens when the password was rotated after the upgrade. `major-upgrades` shows the reason in the ERROR column.
 
 ## Engine notes
 

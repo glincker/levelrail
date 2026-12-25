@@ -33,7 +33,9 @@
     "vaultKey": "字段",
     "hidesIn": "{{seconds}} 秒后隐藏",
     "replacePlaceholder": "新值",
-    "valuePlaceholder": "值"
+    "valuePlaceholder": "值",
+    "retype": "请重新输入值",
+    "retypeBlocked": "查看更改前，请重新输入值或将其移除：{{keys}}。"
   },
   "sensitive": {
     "badge": "敏感",
@@ -53,7 +55,8 @@
     "markSensitive": "标记为敏感",
     "markPlain": "向读者显示值",
     "useAutomatic": "使用自动检测",
-    "convert": "转换为密钥"
+    "convert": "转换为密钥",
+    "rename": "重命名"
   },
   "toolbar": {
     "add": "添加变量",
@@ -153,6 +156,18 @@
     "pending": "转换中...",
     "done": "{{key}} 现已成为密钥。"
   },
+  "rename": {
+    "title": "重命名 {{key}}",
+    "description": "该值保持不变，并在服务器上移动。它绝不会显示。",
+    "label": "新名称",
+    "consequence": "在你重启或重新部署之前，运行中的应用仍使用旧名称。请更新读取它的代码。",
+    "cancel": "取消",
+    "confirm": "重命名",
+    "pending": "重命名中...",
+    "done": "{{from}} 现已改为 {{to}}。",
+    "locked": "此密钥已锁定。仍要重命名吗？它会保留其值并保持锁定。",
+    "confirmLocked": "重命名已锁定的密钥"
+  },
   "errors": {
     "revealDisabled": "此服务器已关闭显示功能。",
     "writeOnly": "此应用的密钥为只写。",
@@ -161,6 +176,12 @@
   "advanced": {
     "title": "预览、分支和环境对比",
     "description": "仅供预览部署和按分支构建使用的值，以及与其他环境的对比。"
+  },
+  "runLocally": {
+    "title": "在本地运行",
+    "description": "使用此应用的变量在您的电脑上运行命令。请将 npm run dev 替换为您自己的命令。",
+    "withDatabases": "使用此应用的变量在您的电脑上运行命令，并在命令结束前为每个关联的数据库打开一个本地端口。请将 npm run dev 替换为您自己的命令。",
+    "secrets": "不包含密钥值。先用 levelrail-cli env run --enable-secrets 启用一次，再添加 --include-secrets。系统会要求输入密码，且不会向磁盘写入任何内容。"
   },
   "bound": {
     "title": "已连接的资源",
@@ -270,5 +291,16 @@
   "filter": {
     "label": "按名称筛选",
     "none": "没有变量名包含“{{query}}”。"
+  },
+  "note": {
+    "add": "添加备注",
+    "edit": "编辑备注",
+    "title": "{{key}} 的备注",
+    "label": "备注",
+    "placeholder": "用途以及从哪里获取",
+    "hint": "所有能查看此应用的人都能看到备注。请勿在此填写变量值。清空文本即可删除备注。",
+    "save": "保存备注",
+    "saving": "正在保存...",
+    "cancel": "取消"
   }
 }

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"time"
@@ -156,6 +157,11 @@ func (c *Client) DownloadBucketObject(ctx context.Context, id, key string) ([]by
 	return c.downloadRaw(ctx, bucketPath(id)+"/objects/download?"+url.Values{"key": {key}}.Encode())
 }
 
+// DownloadBucketObjectTo streams the object into w, so it has no size cap.
+func (c *Client) DownloadBucketObjectTo(ctx context.Context, id, key string, w io.Writer) (int64, error) {
+	return c.downloadTo(ctx, bucketPath(id)+"/objects/download?"+url.Values{"key": {key}}.Encode(), w)
+}
+
 // DeleteBucketObject calls DELETE /api/v1/storage/buckets/{id}/objects.
 func (c *Client) DeleteBucketObject(ctx context.Context, id, key string) error {
 	return c.del(ctx, bucketPath(id)+"/objects?"+url.Values{"key": {key}}.Encode())
@@ -178,12 +184,24 @@ func (c *Client) RunBucketLifecycle(ctx context.Context, id string) (BucketSweep
 
 // UploadBucketObject calls PUT /api/v1/storage/buckets/{id}/objects with data as the raw body.
 func (c *Client) UploadBucketObject(ctx context.Context, id, key string, data []byte) (BucketObject, error) {
+	return c.UploadBucketObjectFrom(ctx, id, key, bytes.NewReader(data), int64(len(data)))
+}
+
+// UploadBucketObjectFrom is UploadBucketObject for a body of size bytes read from r.
+func (c *Client) UploadBucketObjectFrom(ctx context.Context, id, key string, r io.Reader, size int64) (BucketObject, error) {
 	var out BucketObject
 	path := bucketPath(id) + "/objects?" + url.Values{"key": {key}}.Encode()
-	req, err := http.NewRequestWithContext(ctx, http.MethodPut, c.baseURL+path, bytes.NewReader(data)) //nolint:gosec // c.baseURL is the operator-supplied API target, same as do()
+	if c.dryRun {
+		return out, &DryRunError{Method: http.MethodPut, Path: path}
+	}
+	if size == 0 {
+		r = http.NoBody
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPut, c.baseURL+path, r) //nolint:gosec // c.baseURL is the operator-supplied API target, same as do()
 	if err != nil {
 		return out, fmt.Errorf("build request: %w", err)
 	}
+	req.ContentLength = size
 	if c.token != "" {
 		req.Header.Set(headerAuthorization, bearerPrefix+c.token)
 	}

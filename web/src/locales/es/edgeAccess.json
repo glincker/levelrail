@@ -12,5 +12,13 @@
     "upstream": "Error del servidor de origen",
     "emptyTitle": "Aún no hay solicitudes",
     "emptyAction": "Revisar dominios"
+  },
+  "actions": {
+    "logs": "Registros",
+    "logsFor": "Registros en torno a {{request}}",
+    "trace": "Traza",
+    "traceFor": "Traza de {{request}}",
+    "copyId": "Copiar ID de solicitud",
+    "copied": "Copiado"
   }
 }

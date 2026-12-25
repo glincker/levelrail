@@ -2,6 +2,7 @@ package ups
 
 import (
 	"context"
+	"fmt"
 	"net"
 	"slices"
 	"strconv"
@@ -28,9 +29,11 @@ func (f fakeSettings) List(_ context.Context, k string) []string { v, _ := f[k].
 // fakeWorld is both the stop store and the workloads: "web" starts after
 // database "db"; "idle" was stopped by the user.
 type fakeWorld struct {
-	suspended map[startorder.Ref]bool
-	rows      map[startorder.Ref]store.UPSStopped
-	calls     []string
+	suspended  map[startorder.Ref]bool
+	rows       map[startorder.Ref]store.UPSStopped
+	calls      []string
+	upgrading  startorder.Ref
+	volumeWork startorder.Ref
 }
 
 var (
@@ -70,6 +73,12 @@ func (f *fakeWorld) DeleteUPSStopped(_ context.Context, ref startorder.Ref) erro
 }
 
 func (f *fakeWorld) SetSuspended(_ context.Context, ref startorder.Ref, on bool) error {
+	if !on && ref == f.upgrading {
+		return store.ErrDatabaseUpgradeActive
+	}
+	if !on && ref == f.volumeWork {
+		return fmt.Errorf("%w: a restore waits", store.ErrStartHeldByVolumeWork)
+	}
 	f.suspended[ref] = on
 	verb := "start "
 	if on {
@@ -157,4 +166,24 @@ func port(t *testing.T, addr string) int {
 		t.Fatal(err)
 	}
 	return n
+}
+
+func TestRestoreLeavesHeldWorkloadsAndContinues(t *testing.T) {
+	for name, world := range map[string]*fakeWorld{
+		"major upgrade": {upgrading: db},
+		"volume work":   {volumeWork: db},
+	} {
+		t.Run(name, func(t *testing.T) {
+			world.suspended = map[startorder.Ref]bool{db: true, web: true}
+			world.rows = map[startorder.Ref]store.UPSStopped{
+				db: {Ref: db, Stage: 1, State: store.UPSStoppedByUs}, web: {Ref: web, State: store.UPSStoppedByUs},
+			}
+			if err := (&Stopper{Store: world, Workloads: world}).RestoreNow(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			if !world.suspended[db] || world.suspended[web] || len(world.rows) != 0 {
+				t.Errorf("suspended %v rows %v, want the held one left alone and web started", world.suspended, world.rows)
+			}
+		})
+	}
 }

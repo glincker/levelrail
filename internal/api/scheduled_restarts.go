@@ -409,6 +409,12 @@ func (rt *Router) restartSkipReason(ctx context.Context, svc store.DesiredServic
 	case svc.Suspended:
 		return "app is stopped", nil
 	}
+	// Starting stays allowed, like the start button.
+	if action != store.AppScheduleActionStart {
+		if why := rt.appProtectedReason(ctx, svc.Name); why != "" {
+			return why, nil
+		}
+	}
 	if svc.EnvironmentID != "" {
 		if rt.environments == nil {
 			return "environment protection unknown", nil
@@ -419,6 +425,22 @@ func (rt *Router) restartSkipReason(ctx context.Context, svc store.DesiredServic
 		}
 		if env.Protected {
 			return "app is in a protected environment", nil
+		}
+		// A start is covered by wakeHold above. A stop is held too: the matching start would be refused.
+		if action != store.AppScheduleActionStart {
+			reason, err := rt.protectedRestartReason(ctx, svc)
+			if err == nil && reason != "" && action == store.AppScheduleActionStop {
+				reason, err = rt.unattendedStartReason(ctx, svc)
+			}
+			if err != nil {
+				return "", err
+			}
+			if reason != "" {
+				if action == store.AppScheduleActionStop {
+					return "saved changes wait for approval, so it could not be started again", nil
+				}
+				return "a restart would release saved changes without approval", nil
+			}
 		}
 	}
 	if rt.deploySafety != nil {
@@ -435,7 +457,9 @@ func (rt *Router) restartSkipReason(ctx context.Context, svc store.DesiredServic
 	} else if busy {
 		return "a deploy is running", nil
 	}
-	if rt.offlineNodeFor(ctx, svc) != nil {
+	if n, err := rt.offlineNodeFor(ctx, svc); err != nil {
+		return "", err
+	} else if n != nil {
 		return "the app's node is offline", nil
 	}
 	// checkDisruption fails open for an operator; the unattended sweep must not.

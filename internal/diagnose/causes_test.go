@@ -259,3 +259,20 @@ func TestFirstDeployEvidenceMasksSecrets(t *testing.T) {
 		}
 	}
 }
+
+func TestImagePullAuthFailureIsNotReportedAsNotFound(t *testing.T) {
+	for _, msg := range []string{
+		"failed to resolve reference \"reg.example.com/web:v1\": pull access denied, repository does not exist or may require authorization: authorization failed: no basic auth credentials",
+		"Head https://reg.example.com/v2/web/manifests/v1: no basic auth credentials",
+	} {
+		res := Diagnose(Input{Attempt: &AttemptInput{Status: "failed", Error: msg}})
+		if len(res.Causes) == 0 || res.Causes[0].Title != "Registry denied access" {
+			t.Fatalf("causes for %q = %+v", msg, res.Causes)
+		}
+		for _, e := range res.Causes[0].Evidence {
+			if !strings.Contains(e.Excerpt, "no basic auth credentials") {
+				t.Fatalf("garbled excerpt %q", e.Excerpt)
+			}
+		}
+	}
+}

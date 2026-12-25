@@ -51,7 +51,7 @@ func runGitHubAppRegisterURL(prog string, args []string, stdout, stderr io.Write
 		q.Set("instance_url", i)
 	}
 
-	base := strings.TrimRight(resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv)), "/")
+	base := publicURLOf(prog, apiURLFlag, profileFlag, lookupEnv)
 	target := base + "/api/v1/github-app/register/start"
 	if len(q) > 0 {
 		target += "?" + q.Encode()

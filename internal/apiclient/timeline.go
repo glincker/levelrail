@@ -44,6 +44,21 @@ type PendingChanges struct {
 	Pending     bool            `json:"pending"`
 	Changes     []PendingChange `json:"changes"`
 	ApplyAction string          `json:"apply_action"`
+	// Released is set where saved changes need an approved deploy and the last release's settings are kept.
+	Released *ReleasedStatus `json:"released,omitempty"`
+}
+
+// ReleasedStatus mirrors internal/api's releasedStatus: key names only, never values.
+type ReleasedStatus struct {
+	ReleasedAt string          `json:"released_at"`
+	Stopped    bool            `json:"stopped"`
+	Readable   bool            `json:"readable"`
+	Waiting    int             `json:"waiting"`
+	Changes    []PendingChange `json:"changes"`
+	CanRelease bool            `json:"can_release"`
+	// Plan goes to StartAppReleasing, so a start releases only the changes shown here.
+	Plan    string `json:"plan,omitempty"`
+	Message string `json:"message"`
 }
 
 // EditDomainsRequest mirrors internal/api's editDomainsRequest: Set, or Add

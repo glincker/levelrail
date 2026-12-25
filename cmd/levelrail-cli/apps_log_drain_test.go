@@ -8,6 +8,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestRun_AppsLogDrainSet(t *testing.T) {
@@ -83,7 +85,8 @@ func TestRun_AppsLogDrainGet(t *testing.T) {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		_ = json.NewEncoder(w).Encode(logDrainResource{AppName: "web", Type: "http", Target: "https://collector.example.com", Enabled: true})
+		_ = json.NewEncoder(w).Encode(logDrainResource{AppName: "web", Type: "http", Target: "https://collector.example.com", Enabled: true,
+			Delivery: &apiclient.LogDrainDelivery{State: "failing", LastError: "the receiver answered 401", Failures: 3, Fix: "cli apps log-drain set web --token-file <file>"}})
 	}))
 	defer srv.Close()
 
@@ -94,6 +97,9 @@ func TestRun_AppsLogDrainGet(t *testing.T) {
 	}
 	if !strings.Contains(stdout.String(), "target: https://collector.example.com") {
 		t.Errorf("stdout = %q, want the target line", stdout.String())
+	}
+	if !strings.Contains(stdout.String(), "delivery: failing, the receiver answered 401") || !strings.Contains(stdout.String(), "fix:    cli apps log-drain set web") {
+		t.Errorf("stdout = %q, want the delivery state and fix", stdout.String())
 	}
 }
 

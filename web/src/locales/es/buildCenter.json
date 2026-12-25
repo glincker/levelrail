@@ -130,5 +130,15 @@
     "chart": "Slots en uso por hora, {{peak}} en el pico",
     "seconds": "{{value}} s",
     "sizeHint": "Un pico cercano al límite de slots o una espera p95 larga indica que la granja necesita otro nodo o más slots."
+  },
+  "search": {
+    "label": "Buscar compilaciones",
+    "placeholder": "App, rama, commit o nodo",
+    "chip": "Búsqueda: {{value}}",
+    "none": "Ninguna compilación coincide con estos filtros."
+  },
+  "commit": {
+    "copy": "Copiar commit {{sha}}",
+    "copied": "Commit copiado"
   }
 }

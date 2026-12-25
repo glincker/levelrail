@@ -27,6 +27,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "get":
 		return runAppsGet(prog, args[1:], stdout, stderr, lookupEnv)
+	case "registry-login":
+		return runAppsRegistryLogin(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin) //nolint:gosec // same guard as below
 	case "deploy":
 		return runAppsDeploy(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "wait":
@@ -43,6 +45,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsValidate(prog, args[1:], stdout, stderr, lookupEnv)
 	case "validate-spec":
 		return runAppsValidateSpec(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
+	case "addresses":
+		return runAppsAddresses(prog, args[1:], stdout, stderr, lookupEnv)
 	case "listening-ports":
 		return runAppsListeningPorts(prog, args[1:], stdout, stderr, lookupEnv)
 	case "next-advisor":
@@ -141,6 +145,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsErrors(prog, args[1:], stdout, stderr, lookupEnv)
 	case "error-tracking":
 		return runAppsErrorTracking(prog, args[1:], stdout, stderr, lookupEnv)
+	case "candidate":
+		return runAppsCandidate(prog, args[1:], stdout, stderr, lookupEnv)
 	case "canary":
 		return runAppsCanary(prog, args[1:], stdout, stderr, lookupEnv)
 	case "split":
@@ -151,6 +157,10 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsCancelSuperseded(prog, args[1:], stdout, stderr, lookupEnv)
 	case "watch":
 		return runAppsWatch(prog, args[1:], stdout, stderr, lookupEnv)
+	case "tracking":
+		return runAppsTracking(prog, args[1:], stdinSource, stdout, stderr, lookupEnv)
+	case "smoke":
+		return runAppsSmoke(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploy-safety":
 		return runAppsDeploySafety(prog, args[1:], stdout, stderr, lookupEnv)
 	case "inspect":
@@ -191,6 +201,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsResume(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "scale":
 		return runAppsScale(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "stops":
+		return runAppsStops(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "stop":
 		return runAppsStop(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "maintenance":
@@ -223,6 +235,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsCostEstimate(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "exposure", "ports":
 		return runAppsExposure(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "open":
+		return runOpen(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "open-network":
 		return runAppsOpenNetwork(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "aliases":
@@ -247,6 +261,10 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsOverview(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "run":
 		return runAppsRun(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "rehearse":
+		return runAppsRehearse(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "debug":
+		return runAppsDebug(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "exec":
 		return runAppsExec(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "console":
@@ -261,6 +279,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsScheduledTasks(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "base-image":
 		return runAppsBaseImage(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "runtimes":
+		return runAppsRuntimes(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "sbom":
 		return runAppsSBOM(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "scan":
@@ -336,6 +356,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsRollout(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "bulk":
 		return runAppsBulk(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin) //nolint:gosec // same guard as below
+	case "copy-settings":
+		return runAppsCopySettings(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "clone":
 		return runAppsClone(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "save-as-template":
@@ -378,6 +400,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsTag(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "untag":
 		return runAppsUntag(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "log-files":
+		return runAppsLogFiles(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "container-files":
 		return runAppsContainerFiles(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "files":
@@ -423,6 +447,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 			return runAppsVitalsRotateKey(prog, args[2:], stdout, stderr, lookupEnv)
 		}
 		return runAppsVitals(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "unsaved":
+		return runAppsUnsaved(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "volumes":
 		return runAppsVolumes(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "shares":
@@ -442,6 +468,7 @@ func appsUsage(prog string) string {
   %[1]s apps get <name> [flags]       show one app
   %[1]s apps drill <app> [flags]      restore the newest backup of every volume and database into a scratch copy and check it
   %[1]s apps validate-spec <app> --file PATH|- [flags]   check an app.yaml on the server without deploying
+  %[1]s apps addresses [<app>] [--check] [--fix] [--yes]   find and fix wrong addresses between apps
   %[1]s apps listening-ports <app> [flags]   show which ports the running container listens on
   %[1]s apps next-advisor <app> [flags]   check a Next.js app's saved config and list what to fix
   %[1]s apps skew <name> [flags]      show skew protection and the held previous release
@@ -479,6 +506,8 @@ func appsUsage(prog string) string {
   %[1]s apps autoscale show|set|clear|history <name> [flags]   scale replicas on CPU, memory or request load within a minimum and maximum
   %[1]s apps auto-rollback enable|disable|status <name> [flags]   opt an app into (or out of) automatic rollback when a crashloop alert fires
   %[1]s apps watch get|set|stop <name> [flags]   post-deploy watch: mode (off, notify, auto), window, thresholds, current state
+  %[1]s apps tracking <verb> [flags]                       connect Sentry, GlitchTip, PostHog or Grafana, attach apps, see new errors per deploy
+  %[1]s apps smoke get|set|off|run|result <name> [flags]   paths every new release must answer, with an alert or a rollback when one does not
   %[1]s apps deploy-safety show|set|targets <name> [flags]   readiness gate, drain and post-deploy watch thresholds, and pinned rollback targets
   %[1]s apps rollback-targets <name> [flags]                 pinned releases and whether each rollback image is protected, unprotected or gone
   %[1]s apps sleep enable|disable|status|wake|now|history <name> [flags]   stop an idle app and wake it on the next request
@@ -491,8 +520,10 @@ func appsUsage(prog string) string {
   %[1]s apps cdn get|set|resync <name> [flags]    per app Cloudflare proxy setting, with a safe re-sync of existing DNS records
   %[1]s apps abuse get|set|dry-run <name> [flags]   per app rate limit and deny lists, log_only first, with a replay of recent traffic
   %[1]s apps access <name> [--slow-ms N] [--min-status N] [flags]   recent edge requests with request and trace ids
+  %[1]s apps access <name> who|public|local|only|login [--address CIDR] [--open-path P] [--preview] [flags]   who can reach the app, and presets that change it
   %[1]s apps auto-host <name> [--on|--off]   show or stop the automatic hostname and its certificate (saves certificate budget)
   %[1]s apps runtime show|set <name>         container options (tmpfs, ulimits, init, stop timeout, hosts, dns, sysctls, pids)
+  %[1]s apps stops [name] | stops fix <name>|--all   apps that are killed when stopped, why, and a measured fix
   %[1]s apps visitors <name> [--domain D] [--window 1h|24h|7d|30d]   privacy-safe visitors, requests, status classes, top pages and referrers
   %[1]s apps traces list|get <name> [flags]   OTLP traces received for an app: list, or one trace as a tree
   %[1]s apps log-pipeline get|set|clear|preview <name> [flags]   redact, parse, drop or join log lines before they are stored
@@ -501,6 +532,7 @@ func appsUsage(prog string) string {
   %[1]s apps errors list|get|resolve|ignore|reopen <name> [fingerprint] [flags]   Sentry-compatible error issues grouped per app
   %[1]s apps errors sourcemaps upload|list|delete <name> [flags]   source maps that make browser stacks readable
   %[1]s apps error-tracking enable|status|disable <name> [flags]   the app's Sentry DSN to set as SENTRY_DSN
+  %[1]s apps candidate create|list|promote|discard <name> [flags]   try a new version on a private address, then make it live
   %[1]s apps canary start|status|weight|promote|abort <name> [flags]   send a share of traffic to a new image before promoting it
   %[1]s apps split start|status|weights|promote|stop <name> [flags]   split testing: send a share of visitors to a branch deploy or release, sticky per visitor
   %[1]s apps build-hooks list|create|allow|rotate|revoke <name> [flags]   secret URLs that build and deploy the app when POSTed to
@@ -540,6 +572,7 @@ func appsUsage(prog string) string {
   %[1]s apps scale <name> web=2 worker=1 [flags]   set replicas per service
   %[1]s apps delete <name> [flags]      remove an app and stop its containers
   %[1]s apps tree <name> [flags]     show what an app consists of as a tree (--watch to redraw)
+  %[1]s apps open <name> [--print]   open the app's public URL in your browser
   %[1]s apps status <name> [flags]   show an app's current reconcile conditions
   %[1]s apps diagnose <name> [--deploy ID] [--apply-fix N] [flags]   explain a failed deploy or crashloop, optionally apply a fix
   %[1]s apps repair <name> [--session ID] [--approve N] [flags]   propose and apply a fix for a failed deploy
@@ -559,16 +592,18 @@ func appsUsage(prog string) string {
   %[1]s apps overview [name ...] [flags]   CPU, memory, traffic and errors for every app in one request
   %[1]s apps exec <name> --<cmd> [args...]   run a command in the app's container, exits with its real exit code
   %[1]s apps run <name> [--service S] -- <cmd> [args...]   run a command once in a fresh container, exits with its exit code
+  %[1]s apps rehearse <name> [--image REF] [--database DB]   run the migration on a copy of the database and exit non-zero when it fails
+  %[1]s apps debug <name> [--deploy ID] [--ttl 30m]   open a shell in a copy of an app that will not start
   %[1]s apps console <name> [-- command...]   open the console its template declares (for example rcon-cli)
   %[1]s apps tunnel <name> [--service s] [--port p] [--local-port n]   reach a private app port from 127.0.0.1
   %[1]s apps exec-access enable|disable|status <name> [flags]   opt an app into (or out of) shell/exec access, on by default
   %[1]s apps log-drain get|set|clear <name> [flags]   configure an external log drain
   %[1]s apps scheduled-tasks <verb> [flags]   manage cron-scheduled commands run inside the app's container
-  %[1]s apps base-image <show|check|rebuild> <app>   rebuild when a base image changed
+  %[1]s apps base-image <show|check|rebuild|auto-rebuild> <app>   rebuild when a base image changed, by hand or on its own
   %[1]s apps sbom <app> [deploy-id] [--download]   show a deploy's software bill of materials
   %[1]s apps scan <verb> <app> [flags]    enable/disable/status/run/gate/override vulnerability scanning
   %[1]s apps cache <show|clear> <name>    show or clear one app's BuildKit build cache on the builder
-  %[1]s apps backups restore <app> <service> <run> [--yes]   restore a compose database service from a backup run
+  %[1]s apps backups restore <app> <service> <run> [--yes] [--wait]   restore a compose database service from a backup run
   %[1]s apps build-cache <verb> [flags]   show/set/clear/remove the BuildKit remote cache on a storage destination
   %[1]s apps build-settings <verb> [flags]  show/set builder, Dockerfile path, target stage, no-cache and provider
   %[1]s apps build-stats <name> [--limit N]   build duration trend (p50, p95) and cache hits
@@ -595,6 +630,7 @@ func appsUsage(prog string) string {
   %[1]s apps analyze <repo-url> [flags]  explain what is detected in a repo, creates nothing
   %[1]s apps git-source <verb> [flags]   connect a repo for auto-deploy-on-push
   %[1]s apps webhook-deliveries <verb> [flags]   inspect and replay recent inbound git webhook requests
+  %[1]s apps copy-settings <from> --to a,b [--yes]   copy rollout and rollback settings to other apps, preview first
   %[1]s apps clone <name> <new-name> [flags]   duplicate an app's desired state under a new name
   %[1]s apps save-as-template <name> [flags]   save an app's current desired state as a reusable one-click template
   %[1]s apps images <name> [flags]   list locally-present image tags under an app's current image repo
@@ -617,6 +653,7 @@ func appsUsage(prog string) string {
   %[1]s apps untag <name> <tag> [flags]   detach a tag (by name) from an app
   %[1]s apps files <ls|set|rm> <name> [flags]   manage an app's inline config files
   %[1]s apps container-files <name> | put|mkdir|rm <name> <path>   list and change files in the running container
+  %[1]s apps log-files <name> [--path <file>] [--follow]          read log files inside the running container
   %[1]s apps alert-history|buckets|badge <name> [flags]   read the app's alert history, bound buckets or badge settings
   %[1]s apps broker <verb> [flags]        list/set/remove an app's credential broker routes
   %[1]s apps egress <verb> [flags]        get/set/clear an app's outbound network allowlist
@@ -625,6 +662,7 @@ func appsUsage(prog string) string {
   %[1]s apps health <verb> [flags]        get/set/clear an app's readiness and liveness probes
   %[1]s apps containers <name> [flags]    per replica container: state, image, ports, usage
   %[1]s apps container-changes <name> [flags]  files changed inside the running containers, suspicious ones flagged
+  %[1]s apps unsaved [app] [flags]             files that only live in a container and that the next deploy deletes; keep them with apps unsaved keep
   %[1]s apps auto-promote <app> [on|off|status]  promote to the next environment after a soak
   %[1]s apps self-heal <name> [on|off|inherit]  show or set automatic repair for an app
   %[1]s apps probes <name> [flags]        recent liveness and startup probe results

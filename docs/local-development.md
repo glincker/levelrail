@@ -2,7 +2,7 @@
 title: "Run it on your laptop"
 icon: "/assets/icons/download-simple.svg"
 sidebarTitle: "Run on your laptop"
-description: Start a private Levelrail instance on macOS or Linux with one command, deploy apps to name.localhost addresses, and reset it whenever you like.
+description: Start a private Levelrail instance on macOS, Windows or Linux with one command, deploy apps to name.localhost addresses, and reset it whenever you like.
 "og:url": "https://docs.levelrail.com/local-development"
 ---
 
@@ -10,7 +10,12 @@ description: Start a private Levelrail instance on macOS or Linux with one comma
 
 ## Start it
 
-You need Docker running (Docker Desktop on macOS, or the Docker daemon on Linux) and the `levelrail` control plane binary next to `levelrail-cli` or on your `PATH`. `dev` does not download it. On Linux, take `levelrail-linux-amd64` or `levelrail-linux-arm64` from the [releases page](https://github.com/glincker/levelrail/releases) and rename it to `levelrail`. On macOS, build it from a checkout: `(cd web && npm install && npm run build)`, then `go build -tags embedweb -o levelrail ./cmd/levelrail`, and pass it with `--bin ./levelrail`. See [Build from source](/installing#option-3-build-from-source).
+You need Docker running and the `levelrail-cli` command. What runs the server depends on your machine:
+
+- **macOS and Windows:** nothing else to install. When `dev` finds no `levelrail` binary, it downloads the published server image of the same version as your CLI and runs it in Docker. See [The server in Docker](#the-server-in-docker).
+- **Linux:** put the control plane binary next to `levelrail-cli` or on your `PATH`. Take `levelrail-linux-amd64` or `levelrail-linux-arm64` from the [releases page](https://github.com/glincker/levelrail/releases) and rename it to `levelrail`.
+
+A `levelrail` binary next to the CLI or on your `PATH` always wins. To run your own build, pass it with `--bin ./levelrail` (see [Build from source](/installing#option-3-build-from-source)).
 
 ```bash
 levelrail-cli dev
@@ -26,6 +31,7 @@ The command checks that Docker answers, checks which ports are free (see [Ports]
 | `--no-open` | Do not open a browser. |
 | `--reset` | Delete the instance's data first and start fresh. |
 | `--bin PATH` | Control plane binary to run, or `APP_DEV_CONTROL_PLANE_BIN`. |
+| `--image REF` | macOS and Windows: run this server image in Docker even when a binary is installed. `APP_DEV_IMAGE` changes the image used when there is no binary. |
 
 From another terminal:
 
@@ -35,6 +41,23 @@ levelrail-cli dev stop      # same as Ctrl-C in the first terminal
 ```
 
 `dev` never reads `APP_DATA_DIR`, so a server data directory in your environment cannot be wiped by mistake, and a reset refuses any non-empty directory it did not create.
+
+## The server in Docker
+
+On macOS and Windows without a binary, `dev` starts two containers from one image, `ghcr.io/glincker/levelrail` tagged with your CLI's version:
+
+- **The server** has the Docker socket, which it needs to run your apps and which gives it control of every container in that Docker engine. It is not a privileged container, runs with only three capabilities (`CHOWN`, `DAC_OVERRIDE`, `FOWNER`), and listens on the loopback address of Docker's virtual machine.
+- **The port publisher** opens the dashboard and app ports on `127.0.0.1` and passes connections to the server. It has no Docker socket, no access to your data, no capabilities and a read-only file system.
+
+The instance's data is in a Docker volume, not in the data directory, which keeps only the ports, the log and the state of the running instance. `--reset` and the dashboard's **Reset** button delete the volume. Stopping `dev` removes both containers and keeps the volume, so the next start continues where you left off.
+
+- Every `dev` subcommand works the same way. `dev status` also prints the container name.
+- `APP_*` variables from your shell are not passed to the server.
+- To upgrade, update the CLI and start `dev` again. The dashboard cannot upgrade this instance in place.
+- A CLI built from source has no published version, so it uses the `edge` image. Pass `--image` to choose another.
+- The `docker` command must be on your `PATH`, the engine must run Linux containers, and it must be on this machine. A remote `DOCKER_HOST` is refused.
+- Raw TCP and UDP ports that the ingress opens for an app are not published. HTTP apps and ports Docker publishes itself are.
+- A data directory that already holds an instance made with a binary is refused, so its data is not hidden by an empty one. Pass `--bin` or another `--data-dir`.
 
 ## Where your apps live
 

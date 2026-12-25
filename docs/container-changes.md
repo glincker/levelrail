@@ -6,7 +6,7 @@ description: "See which files changed inside a running app container since it st
 
 An app container normally writes very little outside its volumes and temporary directories. A new program in `/usr/bin` or an edited `/etc/passwd` is worth a look. This is a hint about where to look. It cannot show that a container is clean: changes made only in memory or in volumes, files restored after use, and a compromised host are all invisible to it.
 
-This check lists what differs between each running container and the image it was created from. For recent deploy and configuration history, use `apps changes` instead.
+This check lists what differs between each running container and the image it was created from. For recent deploy and configuration history, use `apps changes` instead. To keep files an app writes outside a volume, see [Keep files an app writes inside its container](/keep-app-data).
 
 ```
 levelrail-cli apps container-changes my-app

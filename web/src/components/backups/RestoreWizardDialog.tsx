@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -14,9 +14,14 @@ import {
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
 import { formatBytes, formatDate } from '../../lib/format'
+import { appVolumePrefix, mountableVolumeName } from '../../lib/volumeSwitch'
 import { useNodeListOptional } from '../../queries/nodes'
 import { useRestoreVolumeTo } from '../../queries/backupProtection'
 import { useVolumeBackupHistory } from '../../queries/volumeBackupHistory'
+
+const VolumeSwitchPanel = lazy(() =>
+  import('./VolumeSwitchPanel').then((m) => ({ default: m.VolumeSwitchPanel })),
+)
 
 const SAME_NODE = '__same__'
 type Destination = 'same' | 'other'
@@ -43,8 +48,10 @@ export function RestoreWizardDialog({
   const [destination, setDestination] = useState<Destination>('same')
   const [targetApp, setTargetApp] = useState('')
   const [nodeId, setNodeId] = useState(SAME_NODE)
-  const [newName, setNewName] = useState('')
+  // The server's own default name cannot be mounted by the app, so propose one that can.
+  const [newName, setNewName] = useState(() => mountableVolumeName(app, volume))
   const [restoredName, setRestoredName] = useState('')
+  const [restoreId, setRestoreId] = useState('')
 
   const succeeded = (history.data ?? []).filter((b) => b.status === 'succeeded')
   const chosen = backupId || succeeded[0]?.id || ''
@@ -64,8 +71,9 @@ export function RestoreWizardDialog({
       setDestination('same')
       setTargetApp('')
       setNodeId(SAME_NODE)
-      setNewName('')
+      setNewName(mountableVolumeName(app, volume))
       setRestoredName('')
+      setRestoreId('')
       restore.reset()
     }
   }
@@ -74,7 +82,9 @@ export function RestoreWizardDialog({
     restore.mutate(
       {
         backup_id: chosen,
-        new_volume_name: newName.trim() || undefined,
+        // Another app's volume is named by the server, after that app.
+        new_volume_name:
+          destination === 'same' ? newName.trim() || undefined : undefined,
         target_app: destination === 'other' ? trimmedApp : undefined,
         node_id: nodeId === SAME_NODE ? undefined : nodeId,
       },
@@ -86,6 +96,7 @@ export function RestoreWizardDialog({
             type: 'success',
           })
           setRestoredName(res.new_volume_name)
+          setRestoreId(res.id)
           setStep(3)
         },
         onError: (err) => {
@@ -222,7 +233,11 @@ export function RestoreWizardDialog({
                     setNewName(e.target.value)
                   }}
                 />
-                <FieldHint>{t('restoreWizard.newNameHint')}</FieldHint>
+                <FieldHint>
+                  {t('restoreWizard.newNameHint', {
+                    prefix: appVolumePrefix(app),
+                  })}
+                </FieldHint>
               </Field>
             ) : null}
           </div>
@@ -241,7 +256,21 @@ export function RestoreWizardDialog({
           </p>
         ) : null}
 
-        {step === 3 ? (
+        {step === 3 && destination === 'same' ? (
+          <Suspense fallback={null}>
+            <VolumeSwitchPanel
+              app={app}
+              volume={volume}
+              restored={restoredName}
+              restoreId={restoreId}
+              onClose={() => {
+                close(false)
+              }}
+            />
+          </Suspense>
+        ) : null}
+
+        {step === 3 && destination === 'other' ? (
           <div className="space-y-3 text-sm">
             <p className="font-medium text-foreground">
               {t('restoreWizard.checkTitle')}
@@ -253,7 +282,7 @@ export function RestoreWizardDialog({
             </ol>
             <Link
               to="/apps/$name"
-              params={{ name: destination === 'other' ? trimmedApp : app }}
+              params={{ name: trimmedApp }}
               className="text-primary underline underline-offset-2"
               onClick={() => {
                 close(false)
@@ -264,47 +293,55 @@ export function RestoreWizardDialog({
           </div>
         ) : null}
 
-        <ModalFooter>
-          {step === 3 ? (
-            <Button
-              type="button"
-              onClick={() => {
-                close(false)
-              }}
-            >
-              {t('restoreWizard.done')}
-            </Button>
-          ) : null}
-          {step === 3 ? null : (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                if (step === 0) close(false)
-                else setStep(step - 1)
-              }}
-            >
-              {step === 0 ? t('restoreWizard.cancel') : t('restoreWizard.back')}
-            </Button>
-          )}
-          {step === 3 ? null : step < 2 ? (
-            <Button
-              type="button"
-              disabled={
-                (step === 0 && !chosen) || (step === 1 && !destinationValid)
-              }
-              onClick={() => {
-                setStep(step + 1)
-              }}
-            >
-              {t('restoreWizard.next')}
-            </Button>
-          ) : (
-            <Button type="button" disabled={restore.isPending} onClick={start}>
-              {t('restoreWizard.start')}
-            </Button>
-          )}
-        </ModalFooter>
+        {step === 3 && destination === 'same' ? null : (
+          <ModalFooter>
+            {step === 3 ? (
+              <Button
+                type="button"
+                onClick={() => {
+                  close(false)
+                }}
+              >
+                {t('restoreWizard.done')}
+              </Button>
+            ) : null}
+            {step === 3 ? null : (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  if (step === 0) close(false)
+                  else setStep(step - 1)
+                }}
+              >
+                {step === 0
+                  ? t('restoreWizard.cancel')
+                  : t('restoreWizard.back')}
+              </Button>
+            )}
+            {step === 3 ? null : step < 2 ? (
+              <Button
+                type="button"
+                disabled={
+                  (step === 0 && !chosen) || (step === 1 && !destinationValid)
+                }
+                onClick={() => {
+                  setStep(step + 1)
+                }}
+              >
+                {t('restoreWizard.next')}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                disabled={restore.isPending}
+                onClick={start}
+              >
+                {t('restoreWizard.start')}
+              </Button>
+            )}
+          </ModalFooter>
+        )}
       </div>
     </ModalShell>
   )

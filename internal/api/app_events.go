@@ -26,6 +26,7 @@ const (
 type appEventStore interface {
 	AddAppEvent(ctx context.Context, e store.AppEvent) error
 	ListAppEvents(ctx context.Context, name string, before *store.AppEventCursor, after time.Time, kinds []string, limit int) ([]store.AppEvent, error)
+	ListRecentAppEvents(ctx context.Context, names []string, kind string, perApp int) (map[string][]store.AppEvent, error)
 	GetAppliedConfig(ctx context.Context, name string) (*store.AppliedConfig, error)
 }
 

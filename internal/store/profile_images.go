@@ -72,19 +72,24 @@ func (db *DB) DeleteOrganizationBannerImage(ctx context.Context, orgID string) e
 // SetUserAvatar stores the user's own photo, replacing any earlier one.
 func (db *DB) SetUserAvatar(ctx context.Context, userID string, a OrgAvatar) error {
 	_, err := db.ExecContext(ctx, `
-		INSERT INTO user_avatars (user_id, mime, bytes, sha, updated_at) VALUES (?, ?, ?, ?, ?)
-		ON CONFLICT(user_id) DO UPDATE SET mime = excluded.mime, bytes = excluded.bytes, sha = excluded.sha, updated_at = excluded.updated_at`,
-		userID, a.Mime, a.Bytes, a.SHA, time.Now().UTC().Format(time.RFC3339))
+		INSERT INTO user_avatars (user_id, mime, bytes, small, sha, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+		ON CONFLICT(user_id) DO UPDATE SET mime = excluded.mime, bytes = excluded.bytes, small = excluded.small, sha = excluded.sha, updated_at = excluded.updated_at`,
+		userID, a.Mime, a.Bytes, a.Small, a.SHA, time.Now().UTC().Format(time.RFC3339))
 	if err != nil {
 		return fmt.Errorf("store: set user avatar: %w", err)
 	}
 	return nil
 }
 
-// GetUserAvatar returns the photo or ErrUserAvatarNotFound.
-func (db *DB) GetUserAvatar(ctx context.Context, userID string) (OrgAvatar, error) {
+// GetUserAvatar returns the photo or ErrUserAvatarNotFound. Only the asked size is read, into Bytes;
+// a photo stored before small copies existed answers with the large one.
+func (db *DB) GetUserAvatar(ctx context.Context, userID string, small bool) (OrgAvatar, error) {
 	var a OrgAvatar
-	err := db.QueryRowContext(ctx, `SELECT mime, bytes, sha, updated_at FROM user_avatars WHERE user_id = ?`, userID).
+	query := `SELECT mime, bytes, sha, updated_at FROM user_avatars WHERE user_id = ?`
+	if small {
+		query = `SELECT mime, COALESCE(small, bytes), sha, updated_at FROM user_avatars WHERE user_id = ?`
+	}
+	err := db.QueryRowContext(ctx, query, userID).
 		Scan(&a.Mime, &a.Bytes, &a.SHA, &a.UpdatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return OrgAvatar{}, ErrUserAvatarNotFound
@@ -95,17 +100,17 @@ func (db *DB) GetUserAvatar(ctx context.Context, userID string) (OrgAvatar, erro
 	return a, nil
 }
 
-// HasUserAvatar reports whether the user stored a photo, without reading it.
-func (db *DB) HasUserAvatar(ctx context.Context, userID string) (bool, error) {
-	var one int
-	err := db.QueryRowContext(ctx, `SELECT 1 FROM user_avatars WHERE user_id = ?`, userID).Scan(&one)
+// UserAvatarSHA returns the photo's hash without reading the image, or ErrUserAvatarNotFound.
+func (db *DB) UserAvatarSHA(ctx context.Context, userID string) (string, error) {
+	var sha string
+	err := db.QueryRowContext(ctx, `SELECT sha FROM user_avatars WHERE user_id = ?`, userID).Scan(&sha)
 	if errors.Is(err, sql.ErrNoRows) {
-		return false, nil
+		return "", ErrUserAvatarNotFound
 	}
 	if err != nil {
-		return false, fmt.Errorf("store: has user avatar: %w", err)
+		return "", fmt.Errorf("store: user avatar sha: %w", err)
 	}
-	return true, nil
+	return sha, nil
 }
 
 // DeleteUserAvatar removes the photo, or returns ErrUserAvatarNotFound.

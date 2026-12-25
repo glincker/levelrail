@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -106,6 +107,39 @@ func TestGitSourceCommits_AheadByAndShortcuts(t *testing.T) {
 	layoutReq(t, rt, cookie, http.MethodGet, "/api/v1/apps/web/git-source/commits?refresh=1", "")
 	if src.calls != 2 {
 		t.Fatalf("refresh did not bypass cache, calls = %d", src.calls)
+	}
+}
+
+func TestGitCommitsCacheKeepsCredentialScopesApart(t *testing.T) {
+	instance := context.WithValue(context.Background(), teamScopeKey{}, &teamScope{instance: true})
+	team := context.WithValue(context.Background(), teamScopeKey{}, &teamScope{})
+	reads := map[string]func(*Router, context.Context){
+		"commits list": func(rt *Router, ctx context.Context) {
+			req := httptest.NewRequest(http.MethodGet, "/api/v1/apps/web/git-source/commits", nil).WithContext(ctx)
+			req.SetPathValue("name", "web")
+			rt.handleListGitSourceCommits(httptest.NewRecorder(), req)
+		},
+		"release notes": func(rt *Router, ctx context.Context) {
+			rt.commitsForRange(ctx, "web", "a1a1a1a1a1", "c3c3c3c3c3")
+		},
+	}
+	for name, read := range reads {
+		t.Run(name, func(t *testing.T) {
+			rt, db := newTestRouterWithGitSourceSecrets(t, newFakeGitSourceSecrets())
+			cookie := loginTestSession(t, rt, db)
+			seedApp(t, db, "web")
+			connectGitSource(t, rt, cookie, `{"repo_url":"https://github.com/org/app.git","branch":"main","build_type":"dockerfile"}`)
+			src := commitsFixture()
+			useFakeLayout(rt, src)
+			// The last caller has no request, so only the stored source decides its credential.
+			for i, ctx := range []context.Context{instance, team, context.Background()} {
+				read(rt, ctx)
+				read(rt, ctx)
+				if src.calls != i+1 {
+					t.Fatalf("caller %d: provider called %d times, want %d", i, src.calls, i+1)
+				}
+			}
+		})
 	}
 }
 

@@ -127,7 +127,7 @@ func (rt *Router) handleSetDatabaseTLSEnabled(w http.ResponseWriter, r *http.Req
 	rt.logger.Info("api: database tls switched", slog.String("database", d.Name), slog.String("mode", mode))
 	// The url scheme and password resolve when an app's container is created, so linked apps need a restart.
 	rt.flagPoolerLinkedApps(r.Context(), d.Name)
-	rt.nudgeReconciler()
+	rt.nudgeController(database.ControllerName(d.Name))
 	writeJSON(w, http.StatusOK, databaseTLSToggleResponse{Database: d.Name, Mode: mode, Enabled: req.Enabled})
 }
 

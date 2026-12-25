@@ -109,7 +109,7 @@ func (rt *Router) admitPreview(ctx context.Context, appName string, existing *st
 		return "Preview limit reached: " + plan[0].reason + ".", nil
 	}
 	for _, ev := range plan {
-		status, msg := rt.teardownPreviewRecordReason(ctx, ev.victim, "Evicted to make room for a newer preview: "+ev.reason+".")
+		status, msg := rt.teardownIdlePreviewRecord(ctx, ev.victim, "Evicted to make room for a newer preview: "+ev.reason+".")
 		rt.logger.Info("api: evicted oldest preview at the limit",
 			slog.String("app_name", ev.victim.AppName), slog.Int("pr_number", ev.victim.PRNumber),
 			slog.Int("teardown_status", status), slog.String("teardown_message", msg))
@@ -176,6 +176,17 @@ func (rt *Router) upsertPreviewRow(ctx context.Context, existing *store.PreviewE
 // row already marked deploying. When gated it returns done=true with the
 // webhook response to send.
 func (rt *Router) beginPreview(ctx context.Context, appName string, gs store.GitSource, ev webhook.PullRequestEvent, approved bool) (preview *store.PreviewEnvironment, done bool, status int, message string) {
+	var posts []func()
+	preview, done, status, message = rt.admitPreviewEvent(ctx, appName, gs, ev, approved, &posts)
+	// Git host calls run after previewAdmitMu is free; the caller's deploy lock keeps their order.
+	for _, post := range posts {
+		post()
+	}
+	return preview, done, status, message
+}
+
+// admitPreviewEvent is beginPreview's locked section. It queues provider calls on posts.
+func (rt *Router) admitPreviewEvent(ctx context.Context, appName string, gs store.GitSource, ev webhook.PullRequestEvent, approved bool, posts *[]func()) (preview *store.PreviewEnvironment, done bool, status int, message string) {
 	rt.previewAdmitMu.Lock()
 	defer rt.previewAdmitMu.Unlock()
 
@@ -197,6 +208,18 @@ func (rt *Router) beginPreview(ctx context.Context, appName string, gs store.Git
 		if taken {
 			return nil, true, http.StatusConflict, fmt.Sprintf("refused: preview name %q is already an app\n", previewName)
 		}
+		if taken, terr = rt.previewNameHeld(ctx, previewName); terr != nil {
+			rt.logger.Error("api: pull request webhook: check preview name failed", slog.String("error", terr.Error()), slog.String("preview", previewName))
+			return nil, true, http.StatusInternalServerError, "internal error\n"
+		}
+		if taken {
+			return nil, true, http.StatusConflict, fmt.Sprintf("refused: preview name %q is already an app\n", previewName)
+		}
+	} else if foreign, _, ferr := rt.previewNameIsForeign(ctx, *existing); ferr != nil {
+		rt.logger.Error("api: pull request webhook: check preview name failed", slog.String("error", ferr.Error()), slog.String("preview", previewName))
+		return nil, true, http.StatusInternalServerError, "internal error\n"
+	} else if foreign {
+		return nil, true, http.StatusConflict, fmt.Sprintf("refused: preview name %q is already an app\n", previewName)
 	}
 
 	settings := rt.previewSettings(ctx, appName)
@@ -220,7 +243,14 @@ func (rt *Router) beginPreview(ctx context.Context, appName string, gs store.Git
 		return nil, true, http.StatusOK, "ignored: approval is no longer current for this pull request\n"
 	}
 	if base.IsFork && !approved && !settings.AllowForkPreviews {
-		held, status, message := rt.holdForkPreview(ctx, gs, existing, base)
+		held, status, message := rt.holdForkPreview(ctx, existing, base)
+		if held != nil {
+			*posts = append(*posts, func() {
+				rt.upsertPreviewComment(ctx, gs, held, previewCommentAwaitingApproval, forkHoldDetail)
+				rt.supersedePreviewStatus(ctx, gs, existing, held.HeadSHA, "")
+				rt.notifyPreviewPending(ctx, appName, gs, held.HeadSHA, previewStatusAwaitingApprovalText)
+			})
+		}
 		return held, true, status, message
 	}
 
@@ -233,6 +263,10 @@ func (rt *Router) beginPreview(ctx context.Context, appName string, gs store.Git
 		// An unverified pull request number leaves no row and no git host comment.
 		return nil, true, http.StatusConflict, reason + "\n"
 	}
+	if reason != "" && existing != nil && previewRemovalPending(*existing) {
+		// The row still names what an unfinished removal left, so it stays until the sweep is done.
+		return nil, true, http.StatusOK, fmt.Sprintf("ignored: %s The earlier preview is still being removed.\n", reason)
+	}
 	if reason != "" {
 		base.Status, base.StatusReason = store.PreviewStatusLimitReached, reason
 		held, saveErr := rt.upsertPreviewRow(ctx, existing, base)
@@ -240,7 +274,10 @@ func (rt *Router) beginPreview(ctx context.Context, appName string, gs store.Git
 			rt.logger.Error("api: pull request webhook: record rejected preview failed", slog.String("error", saveErr.Error()), slog.String("app_name", appName))
 			return nil, true, http.StatusInternalServerError, "internal error\n"
 		}
-		rt.upsertPreviewComment(ctx, gs, held, previewCommentLimitReached, reason)
+		*posts = append(*posts, func() {
+			rt.supersedePreviewStatus(ctx, gs, existing, ev.HeadSHA, previewStatusLimitText)
+			rt.upsertPreviewComment(ctx, gs, held, previewCommentLimitReached, reason)
+		})
 		return held, true, http.StatusOK, fmt.Sprintf("ignored: %s\n", reason)
 	}
 
@@ -249,15 +286,33 @@ func (rt *Router) beginPreview(ctx context.Context, appName string, gs store.Git
 		rt.logger.Error("api: pull request webhook: save preview failed", slog.String("error", err.Error()), slog.String("app_name", appName))
 		return nil, true, http.StatusInternalServerError, "internal error\n"
 	}
+	*posts = append(*posts, func() { rt.supersedePreviewStatus(ctx, gs, existing, ev.HeadSHA, "") })
 	return row, false, 0, ""
+}
+
+// previewNameHeld reports whether an app or service already has the name a new preview would take.
+// Taking it over would also let the later teardown delete it.
+func (rt *Router) previewNameHeld(ctx context.Context, name string) (bool, error) {
+	if _, err := rt.apps.GetDesiredService(ctx, name); err == nil {
+		return true, nil
+	} else if !errors.Is(err, store.ErrServiceNotFound) {
+		return false, fmt.Errorf("load service: %w", err)
+	}
+	if _, err := rt.appGroups.GetAppByName(ctx, name); err == nil {
+		return true, nil
+	} else if !errors.Is(err, store.ErrAppNotFound) {
+		return false, fmt.Errorf("load app: %w", err)
+	}
+	return false, nil
 }
 
 const forkHoldDetail = "This pull request comes from a fork, so no preview was deployed and no secrets or environment variables were shared with it. " +
 	"A maintainer can review the changes and approve a one-time preview from the app's Previews page in the dashboard or with the CLI."
 
 // holdForkPreview records a fork pull request as awaiting approval instead
-// of deploying it, and removes anything an earlier approval had deployed.
-func (rt *Router) holdForkPreview(ctx context.Context, gs store.GitSource, existing *store.PreviewEnvironment, base store.PreviewEnvironment) (*store.PreviewEnvironment, int, string) {
+// of deploying it, and removes anything an earlier approval had deployed. While any of that is
+// left the row stays removing, so the sweep still finds it.
+func (rt *Router) holdForkPreview(ctx context.Context, existing *store.PreviewEnvironment, base store.PreviewEnvironment) (*store.PreviewEnvironment, int, string) {
 	base.Status = store.PreviewStatusAwaitingApproval
 	base.StatusReason = "Fork pull request from " + base.HeadRepo + " needs operator approval before it can deploy."
 	if base.HeadRepo == "" {
@@ -265,12 +320,15 @@ func (rt *Router) holdForkPreview(ctx context.Context, gs store.GitSource, exist
 	}
 
 	if existing != nil && existing.Status != store.PreviewStatusAwaitingApproval && existing.Status != store.PreviewStatusLimitReached {
-		failed := append(rt.removePreviewDNS(ctx, *existing), rt.teardownPreviewApp(ctx, existing.PreviewAppID)...)
-		failed = append(failed, rt.teardownPreviewEphemeralDatabases(ctx, existing.ID)...)
-		failed = append(failed, rt.teardownPreviewDatabaseIsolations(ctx, existing.ID)...)
-		if len(failed) > 0 {
-			rt.logger.Error("api: fork preview hold: remove earlier deployment failed", slog.Any("failed_resources", failed), slog.String("app_name", base.AppName))
-			base.StatusReason += " The earlier approved deployment could not be fully removed and may still be running: use Tear down."
+		leaving := *existing
+		if err := rt.markPreviewRemoving(ctx, &leaving); err != nil {
+			rt.logger.Error("api: fork preview hold: mark removing failed", slog.String("error", err.Error()), slog.String("app_name", base.AppName))
+			return nil, http.StatusInternalServerError, "internal error\n"
+		}
+		if left := rt.removePreviewParts(ctx, leaving); len(left) > 0 {
+			rt.logger.Error("api: fork preview hold: remove earlier deployment failed", slog.Any("failed_resources", left), slog.String("app_name", base.AppName))
+			rt.recordPreviewLeft(ctx, leaving, left)
+			return nil, http.StatusOK, fmt.Sprintf("ignored: fork pull request #%d needs operator approval, and its earlier deployment is still being removed\n", base.PRNumber)
 		}
 	}
 
@@ -279,6 +337,5 @@ func (rt *Router) holdForkPreview(ctx context.Context, gs store.GitSource, exist
 		rt.logger.Error("api: fork preview hold: record failed", slog.String("error", err.Error()), slog.String("app_name", base.AppName))
 		return nil, http.StatusInternalServerError, "internal error\n"
 	}
-	rt.upsertPreviewComment(ctx, gs, held, previewCommentAwaitingApproval, forkHoldDetail)
 	return held, http.StatusOK, fmt.Sprintf("ignored: fork pull request #%d needs operator approval\n", base.PRNumber)
 }

@@ -246,6 +246,9 @@ func rollupDrills(drills []store.BackupDrill) backupFleetRestore {
 	var out backupFleetRestore
 	seen := map[string]bool{}
 	for _, d := range drills {
+		if d.Status == store.DrillStatusCanceled {
+			continue
+		}
 		if out.LastAt == "" {
 			out.LastAt, out.LastStatus = d.StartedAt, d.Status
 		}
@@ -302,6 +305,8 @@ func (rt *Router) handleBackupsFleet(w http.ResponseWriter, r *http.Request) {
 			out.Succeeded++
 		case store.BackupStatusFailed:
 			out.Failed++
+		case store.BackupStatusCanceled:
+			// Stopped by a person: neither a result nor a failure.
 		default:
 			out.Running++
 		}

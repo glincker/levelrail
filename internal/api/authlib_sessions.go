@@ -153,7 +153,7 @@ func (rt *Router) finishLibSession(w http.ResponseWriter, r *http.Request, user 
 	if err := rt.auth.UpdateUserLastLogin(r.Context(), user.ID, time.Now()); err != nil {
 		rt.logger.Warn("api: update last_login_at failed", slog.String("error", err.Error()), slog.String("user_id", user.ID))
 	}
-	setSessionCookie(w, r, token, time.Now().Add(rt.sessions.ttl))
+	setSessionCookie(w, r, token, rt.startSessionClock(w, r, user.ID, token))
 	rt.noticeSignIn(r, user, token)
 	rt.recordAccountEvent(context.WithoutCancel(r.Context()), r, user.ID, accountEventSignIn, http.StatusOK)
 }
@@ -164,7 +164,8 @@ func (rt *Router) establishLibSession(w http.ResponseWriter, r *http.Request, us
 	if err != nil {
 		return fmt.Errorf("create session: %w", err)
 	}
-	if linkID := loginLinkFrom(r.Context()); linkID != "" {
+	linkID := loginLinkFrom(r.Context())
+	if linkID != "" {
 		sid, ok := rt.libSessions.SessionIDFor(r.Context(), token)
 		if !ok {
 			rt.libSessions.Revoke(r.Context(), token)
@@ -177,6 +178,9 @@ func (rt *Router) establishLibSession(w http.ResponseWriter, r *http.Request, us
 		}
 	}
 	rt.finishLibSession(w, r, user, token)
+	if linkID != "" {
+		rt.endMintingSession(r, user, linkID)
+	}
 	return nil
 }
 
@@ -365,7 +369,7 @@ func (rt *Router) consumeLibSessionLink(w http.ResponseWriter, r *http.Request, 
 		writeError(w, http.StatusBadRequest, errInvalidOrExpiredSessionLink.Error())
 		return false
 	}
-	rt.finishLibSession(w, withSignInNoticeSuppressed(r), *user, token)
+	rt.finishLibSession(w, withoutRemember(withSignInNoticeSuppressed(r)), *user, token)
 	writeJSON(w, http.StatusOK, loginResponse{Email: user.Email, DisplayName: user.DisplayName})
 	return true
 }
@@ -380,12 +384,26 @@ func (rt *Router) watchLibSession(r *http.Request, revoked func()) (stop func())
 	if err != nil || c.Value == "" {
 		return func() {}
 	}
-	if _, ok := rt.libSessions.Lookup(r.Context(), c.Value); !ok {
+	info, ok := rt.libSessions.Lookup(r.Context(), c.Value)
+	if !ok {
 		return func() {}
 	}
 	ctx, cancel := rt.libSessions.Watch(context.WithoutCancel(r.Context()), c.Value, authengine.StreamWatchInterval())
 	go func() {
-		<-ctx.Done()
+		t := time.NewTicker(accessPolicyTouchEvery)
+		defer t.Stop()
+		for live := true; live; {
+			select {
+			case <-ctx.Done():
+				live = false
+			case <-t.C:
+				// The library only knows its own expiry, not a limit lowered since sign-in.
+				if rt.sessionPastLimits(ctx, info.LegacyUserID, info.SessionID) {
+					revoked()
+					return
+				}
+			}
+		}
 		if context.Cause(ctx) != nil && !errors.Is(context.Cause(ctx), context.Canceled) {
 			revoked()
 		}

@@ -111,6 +111,17 @@ func Merge(policies []Policy) (Rules, error) {
 	return r, nil
 }
 
+// Tighten adds one more policy's timeouts and session cap to r, keeping the strictest of each.
+// It never loosens a rule, and it ignores p's allowlist and MFA, which only Merge can parse and combine.
+func (r Rules) Tighten(p Policy) Rules {
+	r.IdleTimeout = stricter(r.IdleTimeout, p.IdleTimeout)
+	r.MaxLifetime = stricter(r.MaxLifetime, p.MaxLifetime)
+	if p.MaxSessions > 0 && (r.MaxSessions == 0 || p.MaxSessions < r.MaxSessions) {
+		r.MaxSessions = p.MaxSessions
+	}
+	return r
+}
+
 // IPAllowed reports whether addr satisfies every allowlist. An invalid
 // address never passes a non-empty allowlist.
 func (r Rules) IPAllowed(addr netip.Addr) bool {

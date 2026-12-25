@@ -1,0 +1,43 @@
+{
+  "title": "Endereços usados pelos servidores",
+  "using_one": "{{count}} servidor ainda usa {{address}}. Ele continua funcionando, também após uma reinicialização.",
+  "using_many": "{{count}} servidores ainda usam {{address}}. Eles continuam funcionando, também após uma reinicialização.",
+  "using_other": "{{count}} servidores ainda usam {{address}}. Eles continuam funcionando, também após uma reinicialização.",
+  "unclear_one": "Nenhum servidor é visto em {{address}}, mas {{count}} servidor não pode ser verificado.",
+  "unclear_many": "Nenhum servidor é visto em {{address}}, mas {{count}} servidores não podem ser verificados.",
+  "unclear_other": "Nenhum servidor é visto em {{address}}, mas {{count}} servidores não podem ser verificados.",
+  "unused": "Ninguém usa {{address}}.",
+  "allCurrent": "Todos os servidores usam o endereço atual.",
+  "forget": "Esquecer",
+  "forgetLabel": "Esquecer {{address}}",
+  "forgotten": "{{address}} foi esquecido.",
+  "state": {
+    "current": "Endereço atual",
+    "old": "Endereço antigo",
+    "other": "Nome desconhecido",
+    "unknown_ip": "Um endereço IP, não se sabe qual",
+    "waiting": "Aguardando a conexão",
+    "offline": "Não conectado"
+  },
+  "notSince": "Não conectado desde {{when}}.",
+  "never": "Nunca se conectou.",
+  "otherHint": "Este nome não está salvo, então a próxima conexão vai falhar. Adicione-o abaixo ou altere o servidor.",
+  "copy": "Copiar o comando para alterar",
+  "copyLabel": "Copiar para {{name}}",
+  "manual": "Defina {{line}} onde este agente está configurado e reinicie o agente.",
+  "help": "Como alterar um servidor",
+  "addOpen": "Adicionar um endereço antigo",
+  "addHint": "Se um servidor foi perdido após uma mudança anterior, informe o endereço que ele ainda usa.",
+  "add": "Adicionar",
+  "added": "{{address}} é aceito novamente.",
+  "dialog": {
+    "title": "Esquecer {{address}}",
+    "safe": "Nenhum servidor usa este endereço. Os que o usarem depois serão recusados.",
+    "risk": "Estes servidores não poderão se conectar de novo se usarem este endereço. Os apps deles continuam rodando, mas você só poderá gerenciá-los depois de editar o agente no servidor.",
+    "using": "Usa agora",
+    "unclear": "Pode estar usando, não é possível verificar",
+    "force": "Esquecer mesmo assim",
+    "cancel": "Cancelar",
+    "migration": "Os agentes de migração em execução não aparecem aqui. Se algum usava este endereço, inicie-o de novo com um novo comando."
+  }
+}

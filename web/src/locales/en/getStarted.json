@@ -205,6 +205,11 @@
     "started": "Sample app is running. Open it to get its address."
   },
   "first": {
+    "import": {
+      "title": "Another platform",
+      "description": "Bring apps over from Coolify, Dokku and others, step by step.",
+      "cta": "Import apps"
+    },
     "title": "Deploy your first app",
     "titleLive": "Your first app is running",
     "primary": "Choose how to deploy",
@@ -249,6 +254,11 @@
       "viewLogs": "View logs",
       "goLive": "Add a domain",
       "done": "Go to the dashboard"
+    },
+    "waysTitle": "Or deploy your own way",
+    "popular": {
+      "title": "Ready in one click",
+      "all": "All templates"
     }
   },
   "more": {

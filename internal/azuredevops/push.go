@@ -42,10 +42,7 @@ type pushPayload struct {
 
 // IsPushPayload reports whether body is an Azure DevOps git.push service hook delivery.
 func IsPushPayload(body []byte) bool {
-	var p struct {
-		EventType string `json:"eventType"`
-	}
-	return json.Unmarshal(body, &p) == nil && p.EventType == pushEventType
+	return EventType(body) == pushEventType
 }
 
 // ParsePushEvent decodes a git.push delivery into a webhook.PushEvent. The

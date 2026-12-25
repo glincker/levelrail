@@ -15,12 +15,19 @@ type firewallSettingsResource struct {
 	edgefw.Settings
 	DefaultAIBotAgents []string `json:"default_ai_bot_agents"`
 	MaxAIBotAgents     int      `json:"max_ai_bot_agents"`
+
+	DefaultVerifiedClients []edgefw.VerifiedClient `json:"default_verified_clients"`
+	MaxVerifiedClients     int                     `json:"max_verified_clients"`
+	DefaultScannerPaths    []string                `json:"default_scanner_paths"`
+	MaxScannerPaths        int                     `json:"max_scanner_paths"`
 }
 
 func (rt *Router) settingsResource() firewallSettingsResource {
 	return firewallSettingsResource{
 		Settings: rt.edgeFW.engine.CurrentSettings(), DefaultAIBotAgents: edgefw.DefaultAIBotAgents(),
-		MaxAIBotAgents: rt.edgeFW.engine.Limits().MaxBotAgents,
+		MaxAIBotAgents:         rt.edgeFW.engine.Limits().MaxBotAgents,
+		DefaultVerifiedClients: edgefw.DefaultVerifiedClients(), MaxVerifiedClients: rt.edgeFW.engine.Limits().MaxVerified,
+		DefaultScannerPaths: edgefw.DefaultScannerPaths(), MaxScannerPaths: rt.edgeFW.engine.Limits().MaxScanPaths,
 	}
 }
 
@@ -34,6 +41,11 @@ type firewallSettingsRequest struct {
 	AIBotMode   edgefw.Mode `json:"ai_bot_mode"`
 	AIBotAgents []string    `json:"ai_bot_agents"`
 	BansEnabled bool        `json:"bans_enabled"`
+	// Absent keeps what is stored, so an older client cannot reset them.
+	VerifiedBots    *bool                    `json:"verified_bots"`
+	VerifiedClients *[]edgefw.VerifiedClient `json:"verified_clients"`
+	ScannerMode     *edgefw.ScanMode         `json:"scanner_mode"`
+	ScannerPaths    *[]string                `json:"scanner_paths"`
 }
 
 func (rt *Router) saveSettings(w http.ResponseWriter, r *http.Request, s edgefw.Settings) bool {
@@ -67,10 +79,22 @@ func (rt *Router) handleSetFirewallEdgeSettings(w http.ResponseWriter, r *http.R
 	defer d.mu.Unlock()
 	s := d.engine.CurrentSettings()
 	s.BotMode, s.AIBotMode, s.AIBotAgents, s.BansEnabled = req.BotMode, req.AIBotMode, req.AIBotAgents, req.BansEnabled
+	if req.VerifiedBots != nil {
+		s.VerifiedBots = *req.VerifiedBots
+	}
+	if req.VerifiedClients != nil {
+		s.VerifiedClients = *req.VerifiedClients
+	}
+	if req.ScannerMode != nil {
+		s.ScannerMode = *req.ScannerMode
+	}
+	if req.ScannerPaths != nil {
+		s.ScannerPaths = *req.ScannerPaths
+	}
 	if !rt.saveSettings(w, r, s) {
 		return
 	}
-	rt.auditFirewall(r, auditFirewallSettings, map[string]string{"bot_mode": string(s.BotMode), "ai_bot_mode": string(s.AIBotMode), "bans_enabled": strconv.FormatBool(s.BansEnabled)})
+	rt.auditFirewall(r, auditFirewallSettings, map[string]string{"scanner_mode": string(s.ScannerMode), "verified_bots": strconv.FormatBool(s.VerifiedBots), "verified_clients": strconv.Itoa(len(s.VerifiedClients)), "bot_mode": string(s.BotMode), "ai_bot_mode": string(s.AIBotMode), "bans_enabled": strconv.FormatBool(s.BansEnabled)})
 	writeJSON(w, http.StatusOK, rt.settingsResource())
 }
 

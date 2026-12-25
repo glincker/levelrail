@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { InfoGlassIcon, RotateCcwGlassIcon } from '@thesvg/ui-react'
 import type { DeployCompare, DeployCompareSide } from '../types/deployCompare'
 import type { EnvironmentResource } from '../types/environment'
@@ -19,6 +19,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { toast } from '@/components/ui/toast'
 import { formatDateTime } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+
+const VisualCompareCard = lazy(
+  () => import('./visualCompare/VisualCompareCard'),
+)
 
 // DeployCompareView renders GET .../deploys/compare's before/after diff:
 // two side cards (each with its own "Roll back to this" CTA, distinct
@@ -64,6 +68,16 @@ export function DeployCompareView({
           ackProtected={ackProtected}
         />
       </div>
+
+      {compare.from.deploy_id ? (
+        <Suspense fallback={null}>
+          <VisualCompareCard
+            appName={appName}
+            from={compare.from.deploy_id}
+            to={compare.to.deploy_id}
+          />
+        </Suspense>
+      ) : null}
 
       <DeployDiffPanel compare={compare} />
 

@@ -41,6 +41,10 @@ type Forwarder struct {
 	TimeoutSeconds int   `json:"timeout_seconds,omitempty"`
 }
 
+// AppUnavailable is the one answer for a target app that is missing and one the
+// caller may not use, so a rule cannot probe for app names.
+func AppUnavailable(app string) string { return fmt.Sprintf("app %q is not available", app) }
+
 // Forwarders is a domain's ordered path rules.
 type Forwarders struct {
 	Rules []Forwarder `json:"rules"`
@@ -80,8 +84,8 @@ func (fw *Forwarders) Validate(l Limits, c Context) error {
 		case ActionApp:
 			if f.App == "" {
 				col.add(field+".app", "is required")
-			} else if c.AppExists != nil && !c.AppExists(f.App) {
-				col.add(field+".app", "app %q does not exist", f.App)
+			} else if c.AppAvailable != nil && !c.AppAvailable(f.App) {
+				col.add(field+".app", "%s", AppUnavailable(f.App))
 			}
 		case ActionURL:
 			if err := validateExternalURL(f.URL, c.Domain); err != "" {

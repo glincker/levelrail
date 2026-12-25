@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -25,7 +26,19 @@ type VolumeBackupPolicy struct {
 	PreHook       string
 	PostHook      string
 	Quiesce       string
-	UpdatedAt     string
+	// Excludes are paths relative to the volume root that its backups leave out.
+	Excludes  []string
+	UpdatedAt string
+}
+
+// joinExcludes stores one path per line; validated paths cannot hold a newline.
+func joinExcludes(paths []string) string { return strings.Join(paths, "\n") }
+
+func splitExcludes(s string) []string {
+	if s == "" {
+		return nil
+	}
+	return strings.Split(s, "\n")
 }
 
 // HasRetention reports whether any grandfather-father-son count is set.
@@ -39,8 +52,8 @@ func (db *DB) SetVolumeBackupPolicy(ctx context.Context, p VolumeBackupPolicy) e
 		p.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
 	}
 	_, err := db.ExecContext(ctx, `
-		INSERT INTO volume_backup_policies (service_name, volume_name, retain_daily, retain_weekly, retain_monthly, pre_hook, post_hook, quiesce, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO volume_backup_policies (service_name, volume_name, retain_daily, retain_weekly, retain_monthly, pre_hook, post_hook, quiesce, excludes, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (service_name, volume_name) DO UPDATE SET
 			retain_daily = excluded.retain_daily,
 			retain_weekly = excluded.retain_weekly,
@@ -48,8 +61,9 @@ func (db *DB) SetVolumeBackupPolicy(ctx context.Context, p VolumeBackupPolicy) e
 			pre_hook = excluded.pre_hook,
 			post_hook = excluded.post_hook,
 			quiesce = excluded.quiesce,
+			excludes = excluded.excludes,
 			updated_at = excluded.updated_at
-	`, p.ServiceName, p.VolumeName, p.RetainDaily, p.RetainWeekly, p.RetainMonthly, p.PreHook, p.PostHook, p.Quiesce, p.UpdatedAt)
+	`, p.ServiceName, p.VolumeName, p.RetainDaily, p.RetainWeekly, p.RetainMonthly, p.PreHook, p.PostHook, p.Quiesce, joinExcludes(p.Excludes), p.UpdatedAt)
 	if err != nil {
 		return fmt.Errorf("store: set volume backup policy %q/%q: %w", p.ServiceName, p.VolumeName, err)
 	}
@@ -59,17 +73,128 @@ func (db *DB) SetVolumeBackupPolicy(ctx context.Context, p VolumeBackupPolicy) e
 // GetVolumeBackupPolicy returns a volume's policy or ErrVolumeBackupPolicyNotFound.
 func (db *DB) GetVolumeBackupPolicy(ctx context.Context, serviceName, volumeName string) (VolumeBackupPolicy, error) {
 	var p VolumeBackupPolicy
+	var excludes string
 	err := db.QueryRowContext(ctx, `
-		SELECT service_name, volume_name, retain_daily, retain_weekly, retain_monthly, pre_hook, post_hook, quiesce, updated_at
+		SELECT service_name, volume_name, retain_daily, retain_weekly, retain_monthly, pre_hook, post_hook, quiesce, excludes, updated_at
 		FROM volume_backup_policies WHERE service_name = ? AND volume_name = ?
-	`, serviceName, volumeName).Scan(&p.ServiceName, &p.VolumeName, &p.RetainDaily, &p.RetainWeekly, &p.RetainMonthly, &p.PreHook, &p.PostHook, &p.Quiesce, &p.UpdatedAt)
+	`, serviceName, volumeName).Scan(&p.ServiceName, &p.VolumeName, &p.RetainDaily, &p.RetainWeekly, &p.RetainMonthly, &p.PreHook, &p.PostHook, &p.Quiesce, &excludes, &p.UpdatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return VolumeBackupPolicy{}, ErrVolumeBackupPolicyNotFound
 	}
 	if err != nil {
 		return VolumeBackupPolicy{}, fmt.Errorf("store: get volume backup policy %q/%q: %w", serviceName, volumeName, err)
 	}
+	p.Excludes = splitExcludes(excludes)
 	return p, nil
+}
+
+// SetBackupExcludes records the paths a backup was told to leave out.
+func (db *DB) SetBackupExcludes(ctx context.Context, id string, paths []string) error {
+	res, err := db.ExecContext(ctx, `UPDATE backup_history SET excludes = ? WHERE id = ?`, joinExcludes(paths), id)
+	if err != nil {
+		return fmt.Errorf("store: set backup excludes %q: %w", id, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrBackupHistoryNotFound
+	}
+	return nil
+}
+
+// GetBackupExcludes returns the paths a backup left out, none for backups older than the column.
+func (db *DB) GetBackupExcludes(ctx context.Context, id string) ([]string, error) {
+	var excludes string
+	err := db.QueryRowContext(ctx, `SELECT excludes FROM backup_history WHERE id = ?`, id).Scan(&excludes)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrBackupHistoryNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("store: get backup excludes %q: %w", id, err)
+	}
+	return splitExcludes(excludes), nil
+}
+
+// SetBackupPostHook records the post-hook a volume backup was taken with, empty when it had none.
+func (db *DB) SetBackupPostHook(ctx context.Context, id, hook string) error {
+	res, err := db.ExecContext(ctx, `UPDATE backup_history SET post_hook = ? WHERE id = ?`, hook, id)
+	if err != nil {
+		return fmt.Errorf("store: set backup post hook %q: %w", id, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrBackupHistoryNotFound
+	}
+	return nil
+}
+
+// GetBackupPostHook returns the post-hook a backup was taken with; known is false for backups older than the column.
+func (db *DB) GetBackupPostHook(ctx context.Context, id string) (hook string, known bool, err error) {
+	var h sql.NullString
+	err = db.QueryRowContext(ctx, `SELECT post_hook FROM backup_history WHERE id = ?`, id).Scan(&h)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", false, ErrBackupHistoryNotFound
+	}
+	if err != nil {
+		return "", false, fmt.Errorf("store: get backup post hook %q: %w", id, err)
+	}
+	return h.String, h.Valid, nil
+}
+
+// OwedPostHook is a post-hook that still has to run in the app's container.
+type OwedPostHook struct {
+	ServiceName string
+	VolumeName  string
+	PostHook    string
+	Attempts    int
+}
+
+// OwePostHook records that a post-hook has to run; owing it again starts its attempts over.
+func (db *DB) OwePostHook(ctx context.Context, h OwedPostHook) error {
+	_, err := db.ExecContext(ctx, `
+		INSERT INTO backup_owed_post_hooks (service_name, volume_name, post_hook, owed_at) VALUES (?, ?, ?, ?)
+		ON CONFLICT (service_name, volume_name, post_hook) DO UPDATE SET attempts = 0, owed_at = excluded.owed_at
+	`, h.ServiceName, h.VolumeName, h.PostHook, time.Now().UTC().Format(time.RFC3339))
+	if err != nil {
+		return fmt.Errorf("store: owe post hook of %q/%q: %w", h.ServiceName, h.VolumeName, err)
+	}
+	return nil
+}
+
+// ClaimOwedPostHook counts one attempt and reports false when the hook is no longer owed.
+func (db *DB) ClaimOwedPostHook(ctx context.Context, h OwedPostHook) (bool, error) {
+	res, err := db.ExecContext(ctx, `UPDATE backup_owed_post_hooks SET attempts = attempts + 1 WHERE service_name = ? AND volume_name = ? AND post_hook = ?`, h.ServiceName, h.VolumeName, h.PostHook)
+	if err != nil {
+		return false, fmt.Errorf("store: claim post hook of %q/%q: %w", h.ServiceName, h.VolumeName, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("store: claim post hook of %q/%q: %w", h.ServiceName, h.VolumeName, err)
+	}
+	return n > 0, nil
+}
+
+// ClearOwedPostHook removes a post-hook that ran.
+func (db *DB) ClearOwedPostHook(ctx context.Context, h OwedPostHook) error {
+	if _, err := db.ExecContext(ctx, `DELETE FROM backup_owed_post_hooks WHERE service_name = ? AND volume_name = ? AND post_hook = ?`, h.ServiceName, h.VolumeName, h.PostHook); err != nil {
+		return fmt.Errorf("store: clear post hook of %q/%q: %w", h.ServiceName, h.VolumeName, err)
+	}
+	return nil
+}
+
+// ListOwedPostHooks returns every post-hook that still has to run, oldest first.
+func (db *DB) ListOwedPostHooks(ctx context.Context) ([]OwedPostHook, error) {
+	rows, err := db.QueryContext(ctx, `SELECT service_name, volume_name, post_hook, attempts FROM backup_owed_post_hooks ORDER BY owed_at, service_name, volume_name`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list owed post hooks: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []OwedPostHook
+	for rows.Next() {
+		var h OwedPostHook
+		if err := rows.Scan(&h.ServiceName, &h.VolumeName, &h.PostHook, &h.Attempts); err != nil {
+			return nil, fmt.Errorf("store: scan owed post hook: %w", err)
+		}
+		out = append(out, h)
+	}
+	return out, rows.Err()
 }
 
 // SetBackupSealInfo records how a succeeded backup object was encoded and its
@@ -88,7 +213,7 @@ func (db *DB) SetBackupSealInfo(ctx context.Context, id, codec, manifestDigest s
 	return nil
 }
 
-const backupHistoryColumns = `id, database_name, resource_kind, service_name, volume_name, target_id, object_key, size_bytes, status, error, started_at, finished_at, checksum_sha256, codec, manifest_digest, manifest_files, manifest_bytes, instance_id`
+const backupHistoryColumns = `id, database_name, resource_kind, service_name, volume_name, target_id, object_key, size_bytes, ` + runStatusColumn + `, error, started_at, finished_at, checksum_sha256, codec, manifest_digest, manifest_files, manifest_bytes, instance_id`
 
 // ListSucceededVolumeBackups returns every succeeded backup of one volume,
 // newest first, with no paging: retention needs the whole set.
@@ -201,15 +326,15 @@ func (db *DB) StartBackupDrill(ctx context.Context, d BackupDrill) error {
 	return nil
 }
 
-// PruneBackupDrills deletes finished drills that started before cutoff, always
-// keeping the newest drill of each resource so the health and alert state survives.
+// PruneBackupDrills deletes finished drills that started before cutoff, always keeping the newest result
+// of each resource so the health and alert state survives. A canceled or running drill is not a result.
 func (db *DB) PruneBackupDrills(ctx context.Context, cutoff string) (int64, error) {
 	res, err := db.ExecContext(ctx, `
-		DELETE FROM backup_drills WHERE status != ? AND started_at < ? AND EXISTS (
-			SELECT 1 FROM backup_drills n WHERE n.resource_kind = backup_drills.resource_kind
+		DELETE FROM backup_drills WHERE status != ? AND started_at < ? AND (`+runCanceled+` OR EXISTS (
+			SELECT 1 FROM (SELECT * FROM backup_drills WHERE status != ? AND NOT `+runCanceled+`) n WHERE n.resource_kind = backup_drills.resource_kind
 			AND n.database_name = backup_drills.database_name AND n.service_name = backup_drills.service_name
-			AND n.volume_name = backup_drills.volume_name AND n.started_at > backup_drills.started_at)
-	`, DrillStatusRunning, cutoff)
+			AND n.volume_name = backup_drills.volume_name AND n.started_at > backup_drills.started_at))
+	`, DrillStatusRunning, cutoff, DrillStatusRunning)
 	if err != nil {
 		return 0, fmt.Errorf("store: prune backup drills: %w", err)
 	}
@@ -233,7 +358,7 @@ func (db *DB) FinishBackupDrill(ctx context.Context, d BackupDrill) error {
 	return nil
 }
 
-const backupDrillColumns = `id, backup_history_id, resource_kind, database_name, service_name, volume_name, target_id, trigger, status, stage, object_ok, checksum_ok, restore_ok, content_ok, files, bytes, duration_ms, error, started_at, finished_at`
+const backupDrillColumns = `id, backup_history_id, resource_kind, database_name, service_name, volume_name, target_id, trigger, ` + runStatusColumn + `, stage, object_ok, checksum_ok, restore_ok, content_ok, files, bytes, duration_ms, error, started_at, finished_at`
 
 func scanBackupDrills(rows *sql.Rows) ([]BackupDrill, error) {
 	var out []BackupDrill

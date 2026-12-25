@@ -20,6 +20,7 @@ import {
 import { useVolumeRestoreHistory } from '../queries/volumeRestoreHistory'
 import { RestoreVolumeBackupDialog } from './RestoreVolumeBackupDialog'
 import { DeleteVolumeBackupDialog } from './DeleteBackupDialog'
+import { BackupRecipeOffer } from './backups/BackupRecipeOffer'
 import { SnapshotBrowser } from './backups/SnapshotBrowser'
 import { VolumeCloneRestoreDialog } from './VolumeCloneRestoreDialog'
 import { VolumeCloneRestoreHistoryTable } from './VolumeCloneRestoreHistoryTable'
@@ -29,6 +30,7 @@ import { RestoreHistoryTableView } from './RestoreHistoryTable'
 import {
   BackupHistoryTableView,
   DownloadBackupLinkView,
+  RetryBackupButton,
   TriggerBackupRowView,
   useBackupHistoryPagination,
 } from './BackupsSection'
@@ -79,6 +81,7 @@ function VolumeBackupHistoryTable({
   volumeName: string
 }) {
   const targetsQuery = useBackupTargetsOptional()
+  const triggerBackup = useTriggerVolumeBackup(appName, volumeName)
   const { data, isLoading, error } = useVolumeBackupHistory(appName, volumeName)
   const firstPage = useMemo(() => data ?? [], [data])
   const pagination = useBackupHistoryPagination(
@@ -106,6 +109,14 @@ function VolumeBackupHistoryTable({
         void pagination.handleLoadMore()
       }}
       targetName={targetName}
+      renderRetry={(record) =>
+        targetsQuery.data?.some((t) => t.id === record.target_id) ? (
+          <RetryBackupButton
+            targetId={record.target_id}
+            trigger={triggerBackup}
+          />
+        ) : null
+      }
       renderVerification={(record) => (
         <VolumeBackupVerificationBadge
           appName={appName}
@@ -159,8 +170,10 @@ function VolumeRestoreHistoryTable({
     appName,
     volumeName,
   )
+  const { data: backups } = useVolumeBackupHistory(appName, volumeName)
   return (
     <RestoreHistoryTableView
+      backups={backups}
       history={data ?? []}
       isLoading={isLoading}
       error={error}
@@ -185,14 +198,15 @@ function NoVolumesDeclared() {
 export function AppVolumeBackupsSection({
   appName,
   volumes,
+  initialVolume,
 }: {
   appName: string
   volumes: AppVolume[] | undefined
+  initialVolume?: string
 }) {
-  const [selected, setSelected] = useState<string | undefined>(
-    volumes?.[0]?.name,
-  )
-  const volumeName = selected ?? volumes?.[0]?.name
+  const [selected, setSelected] = useState<string | undefined>(initialVolume)
+  const volumeName =
+    volumes?.find((v) => v.name === selected)?.name ?? volumes?.[0]?.name
 
   if (!volumes || volumes.length === 0) {
     return (
@@ -237,6 +251,7 @@ export function AppVolumeBackupsSection({
         ) : null}
         {volumeName ? (
           <div className="space-y-4" key={volumeName}>
+            <BackupRecipeOffer app={appName} volume={volumeName} />
             <VolumeBackupScheduleForm
               appName={appName}
               volumeName={volumeName}

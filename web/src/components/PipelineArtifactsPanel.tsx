@@ -1,7 +1,12 @@
+import { lazy, Suspense, useState } from 'react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useTranslation } from 'react-i18next'
-import { DownloadGlassIcon, PackageGlassIcon } from '@thesvg/ui-react'
-import { buttonVariants } from '@/components/ui/button'
+import {
+  DownloadGlassIcon,
+  EyeGlassIcon,
+  PackageGlassIcon,
+} from '@thesvg/ui-react'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { RunTarget } from '../lib/pipelineScope'
 import { formatSize } from '../lib/format'
@@ -11,6 +16,8 @@ import {
 } from '../queries/pipelineExtras'
 import { formatDate } from '@/lib/formatDate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+
+const PipelineArtifactViewer = lazy(() => import('./PipelineArtifactViewer'))
 
 export function PipelineArtifactsPanel({
   app,
@@ -24,6 +31,9 @@ export function PipelineArtifactsPanel({
   const { t } = useTranslation('pipelines')
   const { data, isLoading, error } = usePipelineArtifacts(app, runId, revision)
   const list = data ?? []
+  const [viewing, setViewing] = useState<{ id: string; job: string } | null>(
+    null,
+  )
   return (
     <section aria-labelledby="run-artifacts" className="space-y-2">
       <h3
@@ -71,6 +81,18 @@ export function PipelineArtifactsPanel({
                   date: formatDate(new Date(a.expires_at)),
                 })}
               </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-label={t('artifacts.viewLabel', { job: a.job })}
+                onClick={() => {
+                  setViewing({ id: a.id, job: a.job })
+                }}
+              >
+                <EyeGlassIcon size="1.4em" aria-hidden="true" />
+                {t('artifacts.view')}
+              </Button>
               <a
                 href={artifactDownloadUrl(app, runId, a.id)}
                 download
@@ -84,6 +106,19 @@ export function PipelineArtifactsPanel({
           ))}
         </ul>
       )}
+      {viewing ? (
+        <Suspense fallback={null}>
+          <PipelineArtifactViewer
+            app={app}
+            runId={runId}
+            artifactId={viewing.id}
+            job={viewing.job}
+            onClose={() => {
+              setViewing(null)
+            }}
+          />
+        </Suspense>
+      ) : null}
     </section>
   )
 }

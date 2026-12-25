@@ -36,14 +36,19 @@ function CloneOptions({
   onCopySecrets,
   copyDomains,
   onCopyDomains,
+  copyData,
+  onCopyData,
 }: {
   preview: ClonePreview | undefined
   copySecrets: boolean
   onCopySecrets: (next: boolean) => void
   copyDomains: boolean
   onCopyDomains: (next: boolean) => void
+  copyData: boolean
+  onCopyData: (next: boolean) => void
 }) {
   if (!preview) return null
+  const volumes = preview.data_volumes ?? []
   return (
     <div className="space-y-3 rounded-md border border-border p-3 text-xs">
       <div className="space-y-1">
@@ -56,6 +61,18 @@ function CloneOptions({
           {preview.will_not_copy.join('; ')}
         </p>
       </div>
+      {volumes.length > 0 ? (
+        <label className="flex items-start gap-2 text-sm">
+          <Checkbox checked={copyData} onCheckedChange={onCopyData} />
+          <span>
+            Copy volume data ({volumes.join(', ')})
+            <span className="block text-xs text-muted-foreground">
+              The clone starts once the copy ends. A running app may be copied
+              mid write; stop it first for a consistent copy.
+            </span>
+          </span>
+        </label>
+      ) : null}
       {preview.secret_names.length > 0 ? (
         <label className="flex items-start gap-2 text-sm">
           <Checkbox checked={copySecrets} onCheckedChange={onCopySecrets} />
@@ -121,6 +138,7 @@ export function CloneAppDialog({
   const preview = useClonePreview(name, open)
   const [copySecrets, setCopySecrets] = useState(false)
   const [copyDomains, setCopyDomains] = useState(false)
+  const [copyData, setCopyData] = useState(false)
   const { register, handleSubmit, formState, reset } =
     useForm<CloneAppFormValues>({
       resolver: zodResolver(cloneAppSchema),
@@ -133,6 +151,7 @@ export function CloneAppDialog({
       reset({ newName: '' })
       setCopySecrets(false)
       setCopyDomains(false)
+      setCopyData(false)
       cloneApp.reset()
     }
   }
@@ -144,6 +163,7 @@ export function CloneAppDialog({
         newName: values.newName.trim(),
         options: {
           copySecrets,
+          copyData,
           domainSuffix: copyDomains ? values.newName.trim() : undefined,
         },
       },
@@ -211,6 +231,8 @@ export function CloneAppDialog({
             onCopySecrets={setCopySecrets}
             copyDomains={copyDomains}
             onCopyDomains={setCopyDomains}
+            copyData={copyData}
+            onCopyData={setCopyData}
           />
 
           {cloneApp.isError ? (

@@ -10,6 +10,7 @@ import (
 type envListEntry struct {
 	Name string `json:"name"`
 	Type string `json:"type"`
+	Note string `json:"note,omitempty"`
 }
 
 type envListResult struct {
@@ -20,7 +21,7 @@ type envListResult struct {
 func runAppsEnvList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps env list", "print the result as JSON", stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps env list <name> [flags]\n\nLists variable names and whether each is plain or secret. Values are never printed.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps env list <name> [flags]\n\nLists variable names, whether each is plain or secret, and its note. Values are never printed.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -48,10 +49,18 @@ func runAppsEnvList(prog string, args []string, stdout, stderr io.Writer, lookup
 			result.Variables = append(result.Variables, envListEntry{Name: k, Type: "plain"})
 		}
 	}
+	notes := envNotesOrWarn(context.Background(), client, prog, name, stderr)
+	for i := range result.Variables {
+		result.Variables[i].Note = notes[result.Variables[i].Name]
+	}
 	sort.Slice(result.Variables, func(i, j int) bool { return result.Variables[i].Name < result.Variables[j].Name })
 	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
 		for _, v := range result.Variables {
-			_, _ = fmt.Fprintf(stdout, "%s\t%s\n", v.Name, v.Type)
+			line := v.Name + "\t" + v.Type
+			if v.Note != "" {
+				line += "\t" + v.Note
+			}
+			_, _ = fmt.Fprintln(stdout, line)
 		}
 	})
 }

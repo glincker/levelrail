@@ -10,6 +10,7 @@ import {
 import { ActionMenu } from '@/components/kit'
 import { Badge } from '@/components/ui/badge'
 import { ProviderWarningChip } from './ProviderWarningChip'
+import { NodeDeleteNotice, NodeLifecycleChip } from './ServerLifecycle'
 import { Button } from '@/components/ui/button'
 import { PageBanner } from '../PageBanner'
 import { LazyNodesDiagram } from '../banners/LazyInfraDiagrams'
@@ -63,6 +64,10 @@ export function NodeDetailHeader({
             {node.is_local ? (
               <Badge variant="info">{t('row.thisServer')}</Badge>
             ) : null}
+            {/* DestroyServerAction already says so while a delete runs. */}
+            {node.lifecycle?.state === 'deleting' ? null : (
+              <NodeLifecycleChip node={node} />
+            )}
             <ProviderWarningChip node={node} />
             <WakeButton node={node} />
             <CordonNodeDialog node={node} />
@@ -133,6 +138,7 @@ export function NodeDetailHeader({
           </>
         }
       />
+      <NodeDeleteNotice node={node} />
       {children}
     </div>
   )

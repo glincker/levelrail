@@ -26,6 +26,7 @@ func buildsUsage(prog string) string {
   %[1]s builds runners [--json]
   %[1]s builds runners elastic preview [-o json]
   %[1]s builds guardrails [show] [--json]
+  %[1]s builds guardrails --fix [--yes] [--json]
   %[1]s builds drivers [--json]
   %[1]s builds drivers set <buildkit|buildah|ko>
   %[1]s builds placement show [-o json]

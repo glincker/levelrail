@@ -55,6 +55,7 @@ func (m *Manager) PanelData(ctx context.Context, name, panelID string, scope map
 	}
 	cctx, cancel := context.WithTimeout(ctx, m.cfg.CallTimeout)
 	defer cancel()
+	m.noteSent(in, rec, "")
 	resp, err := client.PanelData(cctx, panelDataRequest(panel, panelID, scope, rec.ConfigJSON))
 	if err != nil {
 		m.noteCallResult(in, false)
@@ -92,6 +93,7 @@ func (m *Manager) PanelAction(ctx context.Context, name, panelID, actionID strin
 	}
 	cctx, cancel := context.WithTimeout(ctx, m.cfg.CallTimeout)
 	defer cancel()
+	m.noteSent(in, rec, "")
 	resp, err := client.PanelAction(cctx, panelActionRequest(panelID, actionID, scope, rec.ConfigJSON))
 	if err != nil {
 		m.noteCallResult(in, false)

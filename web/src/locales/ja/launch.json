@@ -10,5 +10,19 @@
   "emptyTitle": "アプリはまだありません",
   "emptyBody": "アプリをデプロイするとここに表示されます。",
   "loadFailed": "アプリを読み込めませんでした。",
-  "more": "さらに表示"
+  "more": "さらに表示",
+  "group": "プロジェクト別に表示",
+  "noProject": "プロジェクトなし",
+  "otherProject": "別のプロジェクト",
+  "groupFailed": "プロジェクトを読み込めなかったため、アプリはグループ化されていません。",
+  "arrange": "並べ替え",
+  "done": "完了",
+  "reset": "順序をリセット",
+  "arrangeHint": "タイルを移動または非表示にできます。配置はこのブラウザに保存されます。",
+  "moveBack": "{{name}} を前へ移動",
+  "moveForward": "{{name}} を後ろへ移動",
+  "moved": "{{name}} は {{total}} 件中 {{position}} 番目です",
+  "hideApp": "{{name}} を非表示",
+  "showApp": "{{name}} を表示",
+  "allHidden": "読み込まれたアプリはすべて非表示です。「並べ替え」から再表示できます。"
 }

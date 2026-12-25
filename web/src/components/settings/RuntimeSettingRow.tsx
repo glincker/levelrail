@@ -38,9 +38,18 @@ import type {
   RuntimeSettingValue,
   RuntimeSettingWrite,
 } from '../../types/runtimeSettings'
+import { StepUpDialog } from '../env/StepUpDialog'
+import { useStepUpGate } from '../../hooks/useStepUpGate'
+import { isStepUpRequired } from '../../queries/envProtection'
 import { INLINE_MAX, splitSentence } from '@/lib/splitSentence'
 
 const INT_RE = /^-?\d+$/
+// Must match the scope the server checks when secret reveal is weakened.
+const STEP_UP_SCOPE = {
+  action: 'manage',
+  app: 'secret-reveal-setting',
+} as const
+
 export function RuntimeSettingRow({
   setting,
   canEdit,
@@ -66,6 +75,12 @@ export function RuntimeSettingRow({
   const [syncedFrom, setSyncedFrom] = useState(syncKey)
   const [confirming, setConfirming] = useState<RuntimeSettingWrite | null>(null)
   const [confirmingReset, setConfirmingReset] = useState(false)
+  const gate = useStepUpGate((err) => {
+    toast.add({
+      type: 'error',
+      title: err instanceof Error ? err.message : String(err),
+    })
+  })
   const itemId = settingItemId(setting.key)
   // Locale item first, then the API text, so a new registry key still reads.
   const title = t(`items.${itemId}.title`, {
@@ -108,7 +123,15 @@ export function RuntimeSettingRow({
             setConfirming(next)
             return
           }
-          if (confirmWeakening) return
+          if (isStepUpRequired(err)) {
+            setConfirming(null)
+            gate.hold(STEP_UP_SCOPE, () => {
+              submit(next, confirmWeakening)
+              return Promise.resolve()
+            })
+            return
+          }
+          if (confirmWeakening && confirming !== null) return
           toast.add({
             type: 'error',
             title: t('toast.saveError', { title, message: err.message }),
@@ -133,7 +156,15 @@ export function RuntimeSettingRow({
             setConfirmingReset(true)
             return
           }
-          if (confirmWeakening) return
+          if (isStepUpRequired(err)) {
+            setConfirmingReset(false)
+            gate.hold(STEP_UP_SCOPE, () => {
+              doReset(confirmWeakening)
+              return Promise.resolve()
+            })
+            return
+          }
+          if (confirmWeakening && confirmingReset) return
           toast.add({
             type: 'error',
             title: t('toast.resetError', { title, message: err.message }),
@@ -390,6 +421,14 @@ export function RuntimeSettingRow({
           if (confirmingReset) doReset(true)
           else if (confirming !== null) submit(confirming, true)
         }}
+      />
+      <StepUpDialog
+        scope={gate.pending?.scope ?? null}
+        description={t('confirm.body', { title })}
+        onVerified={() => {
+          void gate.onVerified()
+        }}
+        onCancel={gate.cancel}
       />
     </SettingRow>
   )

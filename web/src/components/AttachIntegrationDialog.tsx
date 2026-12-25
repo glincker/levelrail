@@ -147,7 +147,7 @@ export function AttachIntegrationDialog({
           <DialogDescription>
             {selected
               ? 'Fill in the field(s) this integration needs. Values are stored encrypted and never shown again.'
-              : 'Env var injection only in this version, no deep webhook or API wiring.'}
+              : 'Pick a tool, then paste its keys. They reach the app as env vars at its next deploy.'}
           </DialogDescription>
         </ModalHeader>
 

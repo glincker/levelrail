@@ -27,5 +27,21 @@
     "app": "Apps",
     "node": "Knoten (Root)",
     "hub": "Hub-Aktivität (Root)"
+  },
+  "export": "Exportieren",
+  "exportAs": "Als {{format}} exportieren",
+  "exportTruncated": "Die Datei wurde an der Exportgrenze gekürzt. Die neuesten Zeilen wurden behalten.",
+  "alert": "Alarm dafür erstellen",
+  "alertNeedsApps": "Keine App-Logzeilen in diesen Ergebnissen.",
+  "alertNeedsFilter": "Suchtext oder Level angeben, um einen Alarm zu erstellen.",
+  "alertApps": "Zu überwachende Apps",
+  "alertAppsHint": "Für jede ausgewählte App wird dieselbe Regel erstellt. Nur Apps aus den angezeigten Ergebnissen sind aufgeführt.",
+  "alertCreatedAcross_one": "Alarmregel für {{count}} App erstellt",
+  "alertCreatedAcross_other": "Alarmregel für {{count}} Apps erstellt",
+  "alertPartial": "{{created}} erstellt, {{failed}} fehlgeschlagen. Ein erneuter Versuch erstellt die Regel nur für die fehlgeschlagenen Apps.",
+  "format": {
+    "csv": "CSV",
+    "ndjson": "NDJSON",
+    "text": "Text"
   }
 }

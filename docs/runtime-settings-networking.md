@@ -1,6 +1,6 @@
 ---
 title: "Networking runtime settings"
-description: The 223 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+description: The 265 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-networking"
 ---
 
@@ -46,6 +46,8 @@ description: The 223 runtime settings in the Networking area, with defaults, ran
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `cloudflare.account_zones_retry` | `1m` | The shortest time between two listings of every connected Cloudflare account for a domain none of them is known to hold, and before an account whose listing failed is asked again, from 10s to 1h. A zone added at Cloudflare can take this long to be found. | duration; value must be a duration between 10s and 1h0m0s |
+| `cloudflare.account_zones_ttl` | `15m` | How long the zones listed for each connected Cloudflare account are used to pick the account for a domain before they are listed again, from 1m to 24h. Replacing a token clears its list at once. | duration; value must be a duration between 1m0s and 24h0m0s |
 | `cloudflare.activity_export_max_rows` | `10000` | The most rows one hub activity export (CSV or NDJSON) streams, from 100 to 1000000. A cut export is flagged in its response headers. | int; value must be between 100 and 1000000; seed `APP_CLOUDFLARE_ACTIVITY_EXPORT_MAX_ROWS` |
 | `cloudflare.activity_page_max` | `100` | The most rows one page of the hub activity feed returns, from 10 to 1000. A larger limit in the request is cut to this. | int; value must be between 10 and 1000; seed `APP_CLOUDFLARE_ACTIVITY_PAGE_MAX` |
 | `cloudflare.activity_saved_filters_max` | `20` | How many saved activity filters each user may keep, from 1 to 200. Saving past it is refused until one is deleted. | int; value must be between 1 and 200; seed `APP_CLOUDFLARE_ACTIVITY_SAVED_FILTERS_MAX` |
@@ -112,7 +114,7 @@ description: The 223 runtime settings in the Networking area, with defaults, ran
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
-| `databases.import_max_bytes` | `1073741824` | Largest dump in bytes accepted by a database import (databases import, POST /api/v1/databases/{name}/import); a bigger upload is refused with HTTP 413 and nothing is restored. Between 1 MiB and 1 TiB; imports are exempt from the API request body limit and obey only this one. A change applies to the next import. Weakening it asks for confirmation. | int; value must be between 1048576 and 1099511627776; seed `APP_DATABASE_IMPORT_MAX_BYTES` |
+| `databases.import_max_bytes` | `1073741824` | Largest dump in bytes accepted by a database import (databases import, POST /api/v1/databases/&#123;name&#125;/import); a bigger upload is refused with HTTP 413 and nothing is restored. Between 1 MiB and 1 TiB; imports are exempt from the API request body limit and obey only this one. A change applies to the next import. Weakening it asks for confirmation. | int; value must be between 1048576 and 1099511627776; seed `APP_DATABASE_IMPORT_MAX_BYTES` |
 
 ## digitalocean
 
@@ -133,6 +135,9 @@ description: The 223 runtime settings in the Networking area, with defaults, ran
 | `dns.forward_enabled` | `true` | Answer names outside the mesh zone by asking the host's upstream resolvers instead of refusing them. Only has an effect while the mesh resolver on bridge gateways is on. | bool; any valid bool; seed `LEVELRAIL_DNS_FORWARD_ENABLED` |
 | `dns.forward_query_timeout` | `2s` | Longest a forwarded lookup may take across all upstreams before the client gets SERVFAIL. | duration; value must be a duration between 100ms and 1m0s; seed `LEVELRAIL_DNS_FORWARD_QUERY_TIMEOUT` |
 | `dns.forward_upstreams` | empty | IPs or ip:port entries to forward to, in order. Empty means the host's own resolv.conf. | string_list; colon separated list; seed `LEVELRAIL_DNS_FORWARD_UPSTREAMS` |
+| `dns.leftovers_cache_seconds` | `60` | Seconds the check reuses what it read from other zones, to stay within provider rate limits. A delete never uses it. From 0 to 3600. | int; value must be between 0 and 3600 |
+| `dns.leftovers_delete_max` | `20` | How many leftover DNS records one delete request may remove, one after the other. From 1 to 20. | int; value must be between 1 and 20 |
+| `dns.leftovers_max_zones` | `100` | The leftover DNS record check reads every zone to find records that point into the checked zone. With more zones than this it answers with an error instead of guessing. From 1 to 1000. | int; value must be between 1 and 1000 |
 | `dns.mesh_resolver_enabled` | `false` | Bind the mesh DNS server to each managed bridge gateway on port 53, open the host firewall for it, and point new app containers on this node at it. Needs mesh networking. Off by default. | bool; any valid bool; seed `LEVELRAIL_DNS_MESH_RESOLVER_ENABLED` |
 | `dns.mesh_resolver_interval` | `15s` | How often bridge gateway listeners and the firewall rule are reconciled with Docker's networks. | duration; value must be a duration between 1s and 1h0m0s; seed `LEVELRAIL_DNS_MESH_RESOLVER_INTERVAL` |
 | `dns.rate_limit_burst` | `400` | How many upstream lookups one container may send at once before the rate limit applies. | int; value must be between 1 and 1000000; seed `LEVELRAIL_DNS_RATE_LIMIT_BURST` |
@@ -145,6 +150,15 @@ description: The 223 runtime settings in the Networking area, with defaults, ran
 | --- | --- | --- | --- |
 | `doctor.reachability_dialback_allow_private` | `false` | Lets the reachability dial-back URL resolve to a private or loopback address. Off by default so the check cannot be pointed at internal services. Only turn it on for a dial-back service you run on your own network. Weakening it asks for confirmation. | bool; any valid bool |
 | `doctor.reachability_dialback_url` | empty | HTTPS URL of a service that dials this server back from the internet. When set, the reachability check POSTs the list of listening ports as JSON to it, and the service learns this server's public IP from the connection. Empty (the default) means nothing is ever contacted. The service answers with reachable and unreachable port lists. | string; must be an https URL |
+
+## domain_moves
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `domain_moves.group_size` | `3` | How many new hosts a domain move adds before it waits for them to serve, from 1 to 20. A small group keeps certificate and DNS provider requests apart. The next group uses a changed value. | int; value must be between 1 and 20; seed `APP_DOMAIN_MOVES_GROUP_SIZE` |
+| `domain_moves.max_hosts` | `100` | The largest number of hosts one domain move takes on, from 1 to 500. A larger plan is refused; name fewer apps. The next plan uses a changed value. | int; value must be between 1 and 500; seed `APP_DOMAIN_MOVES_MAX_HOSTS` |
+| `domain_moves.poll_interval` | `5s` | How often a domain move checks whether a step is finished, from 10ms to 1m. The next check uses a changed value. | duration; value must be a duration between 10ms and 1m0s; seed `APP_DOMAIN_MOVES_POLL_INTERVAL` |
+| `domain_moves.serve_timeout` | `5m` | How long a domain move waits for a group of new hosts to serve over HTTPS, or for an app to be healthy again, from 1s to 1h. The next wait uses a changed value. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_DOMAIN_MOVES_SERVE_TIMEOUT` |
 
 ## domainconnect
 
@@ -202,6 +216,13 @@ description: The 223 runtime settings in the Networking area, with defaults, ran
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `ingress.allow_local_domains` | `true` | Accept private names such as app.corp, app.lan or app.internal as the access domain and the dashboard primary domain. They never go to a public certificate authority: an own certificate that covers them is served, else the internal CA. Turn off to require a public domain, except for names an uploaded own certificate covers. Saved names stay as they are. | bool; any valid bool |
+| `ingress.auto_dns01_delegation_budget` | `2s` | Longest all name server lookups together may hold up one ingress update, from 500ms to 30s. | duration; value must be a duration between 500ms and 30s; seed `APP_DNS01_DELEGATION_BUDGET` |
+| `ingress.auto_dns01_delegation_retry` | `1m` | How long to wait after a failed name server lookup before asking again, from 10s to 1h. The last good answer stands meanwhile. | duration; value must be a duration between 10s and 1h0m0s; seed `APP_DNS01_DELEGATION_RETRY` |
+| `ingress.auto_dns01_delegation_ttl` | `10m` | With several DNS providers connected, how long the name servers found for a domain are reused when choosing the provider, from 1m to 24h. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_DNS01_DELEGATION_TTL` |
+| `ingress.auto_dns01_lookup_timeout` | `3s` | Longest one public address or zone lookup may hold up an ingress update, from 500ms to 30s. Raise it when the DNS provider account holds many zones. | duration; value must be a duration between 500ms and 30s |
+| `ingress.auto_dns01_nat_ttl` | `10m` | How long the detected public address is reused when deciding whether this server is behind NAT, from 1m to 24h. A server address you set yourself applies at once. | duration; value must be a duration between 1m0s and 24h0m0s |
+| `ingress.auto_dns01_retry` | `1m` | How long to wait after a failed public address or zone lookup before asking again, from 10s to 1h. The last good answer stands meanwhile. | duration; value must be a duration between 10s and 1h0m0s |
+| `ingress.auto_dns01_zone_ttl` | `10m` | How long the DNS provider's zone list is reused when deciding whether a domain can use DNS-01, from 1m to 24h. A zone added at the provider is noticed after this time. | duration; value must be a duration between 1m0s and 24h0m0s |
 | `ingress.body_read_timeout_seconds` | `1800` | Seconds a request body may take to arrive on routes that are not websockets or event streams. From 60 to 86400. A saved change re-renders the ingress config at once. | int; value must be between 60 and 86400; seed `APP_INGRESS_BODY_READ_TIMEOUT_SECONDS` |
 | `ingress.ca_switch_retry_base` | `1m` | First wait before retrying a certificate authority switch that failed to load; it doubles on each failure up to the maximum. | duration; any valid duration; seed `APP_INGRESS_CA_RETRY_BACKOFF` |
 | `ingress.ca_switch_retry_max` | `1h` | Upper bound on the wait between retries of a failed certificate authority switch. | duration; any valid duration; seed `APP_INGRESS_CA_RETRY_BACKOFF_MAX` |
@@ -216,6 +237,7 @@ description: The 223 runtime settings in the Networking area, with defaults, ran
 | `ingress.diagnostic_show_state` | `false` | When on, the 'no app is serving this address' page tells anyone who knows a hostname whether it is attached and its deploy state (building, stopped, starting, unhealthy). Off by default: every host then gets the same generic 404 page. Enable only on hosts where that disclosure is acceptable. Applies live. | bool; any valid bool; seed `LEVELRAIL_INGRESS_DIAGNOSTIC_SHOW_STATE` |
 | `ingress.dns01_all_hosts` | `false` | Issue certificates for single hosts over DNS-01 as well as wildcards, so servers with port 80 closed can still get one. Needs a connected DNS provider; not yet verified against a real CA. | bool; any valid bool; seed `APP_INGRESS_DNS01_ALL_HOSTS` |
 | `ingress.fallback_certs` | `eager` | When an app has no domain and gets an automatic sslip.io style hostname, eager orders its certificate as soon as the route exists (today's behavior) and lazy orders it on the first TLS request for that hostname. Lazy keeps a burst of new apps from spending certificate rate limits on hosts nobody opens. A saved change re-renders the ingress config at once, with no restart; domains you configured yourself are always eager. | string; one of eager, lazy; seed `APP_INGRESS_FALLBACK_CERTS` |
+| `ingress.geoip_database` | empty | Absolute path on the server of a MaxMind or DB-IP country database (.mmdb) used by country rules. A change or a replaced file is loaded within one reconcile pass. Clearing it leaves country rules without a source unless a trusted proxy sends the country. Weakening it asks for confirmation. | string; must be the absolute path of an .mmdb file, without .. parts; seed `APP_GEOIP_DB` |
 | `ingress.internal_suffixes` | empty | Comma list of private DNS suffixes (for example intra.example.net). Hosts under them never go to a public certificate authority and get an internal certificate, like .internal and .lan names. A host under a newly added suffix switches from its public certificate to the internal one unless an own certificate covers it. A saved change re-renders the ingress config at once, with no restart. | string_list; colon separated list |
 | `ingress.issue_for_wildcard_dns_hosts` | `false` | When off, creating an app never orders a public certificate for its automatic sslip.io or nip.io style hostname; the order waits for the first TLS request to that host. When on, the order follows the fallback domain certificates mode. A saved change re-renders the ingress config at once, with no restart. | bool; any valid bool; seed `APP_INGRESS_ISSUE_FOR_WILDCARD_DNS_HOSTS` |
 | `ingress.lan_address` | empty | The private IPv4 address that LAN domain records point at. Empty detects it from this host's network interfaces. | string; "-1" is not a private IPv4 address such as 192.168.1.10; seed `APP_INGRESS_LAN_ADDRESS` |
@@ -223,12 +245,33 @@ description: The 223 runtime settings in the Networking area, with defaults, ran
 | `ingress.max_body_bytes` | `1073741824` | Largest request body in bytes the ingress accepts for each route before answering HTTP 413, from 1 MiB to 10 GiB. A saved change re-renders the ingress config at once, with no restart; a per-app override still applies. An environment value below the minimum is raised to it and 0 no longer disables the cap. Weakening it asks for confirmation. | int; value must be between 1048576 and 10737418240; seed `APP_INGRESS_MAX_BODY_BYTES` |
 | `ingress.max_requests_per_ip` | `256` | Most requests one client address may have in flight at once. Websockets and event streams are not counted. From 8 to 100000. A saved change re-renders the ingress config at once. | int; value must be between 8 and 100000; seed `APP_INGRESS_MAX_REQUESTS_PER_IP` |
 | `ingress.proxy_cert_wait` | `5m0s` | How long a domain behind an existing proxy may be without a certificate before the status says the proxy is stuck instead of still requesting one, from 1m to 24h. The dashboard also rechecks on its own for this long; a change applies on the next check. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_PROXY_CERT_WAIT` |
+| `ingress.shield_bot_agents` | empty | User-Agent fragments, case-insensitive, that replace the built-in bad bot list for every shielded domain, 3 to 64 printable characters each. Empty uses the file named by APP_SHIELD_BOT_LIST_FILE, else the built-in list. Weakening it asks for confirmation. | string_list; colon separated list |
 | `ingress.stable_sleep_routes` | `false` | Route apps that sleep when idle through a live switch, so a sleep or wake no longer reloads the ingress and drops idle keep-alive connections. Apps with a load balancer, canary, failover or version skew routing still reload. Saving the change reloads the ingress once. | bool; any valid bool; seed `APP_INGRESS_STABLE_SLEEP_ROUTES` |
 | `ingress.tls_cipher_profile` | `modern` | modern keeps the built-in TLS 1.2 suites (ECDHE with AES-GCM or ChaCha20). compatible adds the wider ECDHE CBC suites for old clients and has no effect with a TLS 1.3 minimum. A saved change re-renders the ingress config at once, with no restart. | string; one of modern, compatible; seed `APP_INGRESS_TLS_CIPHER_PROFILE` |
 | `ingress.tls_min_version` | `1.2` | Lowest TLS version the ingress accepts, 1.2 or 1.3; TLS 1.0 and 1.1 are never allowed. 1.3 turns away older clients. A saved change re-renders the ingress config at once, with no restart. | string; one of 1.2, 1.3; seed `APP_INGRESS_TLS_MIN_VERSION` |
+| `ingress.trusted_proxies` | empty | IP addresses and CIDR ranges of the proxies in front of this server, or private_ranges. Only these may tell the ingress the real visitor address. Give a JSON array to include IPv6. A saved list replaces the one from the environment and from the edge settings; an empty saved list trusts nobody. Weakening it asks for confirmation. | string_list; colon separated list; seed `APP_INGRESS_TRUSTED_PROXIES` |
 | `ingress.trusted_proxy_preset` | `none` | cloudflare makes the ingress take the visitor address from CF-Connecting-IP, but only when the connection comes from Cloudflare's published ranges (kept current in the background); a spoofed header from any other peer is ignored. Any Cloudflare customer can reach your server through a proxied record of their own, so this does not prove a request came through your zone. APP_INGRESS_TRUSTED_PROXIES entries stay trusted as well. Weakening it asks for confirmation. | string; one of none, cloudflare; seed `APP_INGRESS_TRUSTED_PROXY_PRESET` |
 | `ingress.unmatched_mode` | `diagnostic` | What the ingress answers for a host no app claims, including the bare server address. diagnostic shows the help page, not_found answers a plain 404 with no detail, redirect sends visitors to the URL in ingress.unmatched_redirect_url. A saved change re-renders the ingress config at once, with no restart. | string; one of diagnostic, not_found, redirect; seed `APP_INGRESS_UNMATCHED_MODE` |
 | `ingress.unmatched_redirect_url` | empty | HTTP or HTTPS URL that unmatched hosts are redirected to when ingress.unmatched_mode is redirect. Empty with redirect mode falls back to the diagnostic page. A saved change re-renders the ingress config at once. | string; must be an absolute http or https URL; seed `APP_INGRESS_UNMATCHED_REDIRECT_URL` |
+
+## mail
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `mail.cert_check_minutes` | `60` | Minutes between checks of the certificate the mail server shows. A renewed certificate is installed at the latest by the next check. From 5 to 1440. | int; value must be between 5 and 1440; seed `APP_MAIL_CERT_CHECK_MINUTES` |
+| `mail.cert_order_wait_minutes` | `10` | Minutes to wait for the certificate authority before an order counts as failed. No second order starts in this time. From 2 to 120. | int; value must be between 2 and 120; seed `APP_MAIL_CERT_ORDER_WAIT_MINUTES` |
+| `mail.cert_retry_max_minutes` | `1440` | The wait between tries never grows past this many minutes. From 60 to 10080. | int; value must be between 60 and 10080; seed `APP_MAIL_CERT_RETRY_MAX_MINUTES` |
+| `mail.cert_retry_minutes` | `30` | Minutes before a failed order or installation can be tried again. The wait doubles with every failure. From 5 to 1440. | int; value must be between 5 and 1440; seed `APP_MAIL_CERT_RETRY_MINUTES` |
+| `mail.cert_urgent_days` | `5` | In this many last days before the old mail certificate ends, a renewed one is installed outside the restart window too. From 1 to 30. | int; value must be between 1 and 30; seed `APP_MAIL_CERT_URGENT_DAYS` |
+| `mail.cert_warn_days` | `14` | Days before its end date a mail certificate is shown under needs attention. From 1 to 60. | int; value must be between 1 and 60; seed `APP_MAIL_CERT_WARN_DAYS` |
+| `mail.delivery_block_lists` | empty | DNS block lists asked about the mail server's address, such as zen.spamhaus.org. Empty means none is asked. Check the terms of each list first. | string_list; colon separated list; seed `APP_MAIL_DELIVERY_BLOCK_LISTS` |
+| `mail.delivery_check_cooldown_seconds` | `30` | A delivery check asked for again within this many seconds returns the last result. From 5 to 3600. | int; value must be between 5 and 3600; seed `APP_MAIL_DELIVERY_CHECK_COOLDOWN_SECONDS` |
+| `mail.delivery_check_domains` | `5` | Most sending domains whose DNS records one delivery check reads. From 1 to 50. | int; value must be between 1 and 50; seed `APP_MAIL_DELIVERY_CHECK_DOMAINS` |
+| `mail.delivery_connect_timeout_seconds` | `5` | Seconds the port 25 test waits for the receiving mail server. From 1 to 30. | int; value must be between 1 and 30; seed `APP_MAIL_DELIVERY_CONNECT_TIMEOUT_SECONDS` |
+| `mail.delivery_queue_limit` | `200` | Most queued messages, oldest first, read and grouped by cause. Also the most messages one retry or give up may change. From 10 to 2000. | int; value must be between 10 and 2000; seed `APP_MAIL_DELIVERY_QUEUE_LIMIT` |
+| `mail.delivery_retry_window_minutes` | `15` | Minutes before the same cause can be sent again. Trying too often makes receivers trust the server less. From 1 to 1440. | int; value must be between 1 and 1440; seed `APP_MAIL_DELIVERY_RETRY_WINDOW_MINUTES` |
+| `mail.delivery_stuck_minutes` | `60` | Minutes a failing message may wait before it is shown under needs attention. From 5 to 10080. | int; value must be between 5 and 10080; seed `APP_MAIL_DELIVERY_STUCK_MINUTES` |
+| `mail.delivery_watch_minutes` | `30` | Minutes between background checks of the queue and the mail DNS records. 0 turns the watch off. From 0 to 1440. | int; value must be between 0 and 1440; seed `APP_MAIL_DELIVERY_WATCH_MINUTES` |
 
 ## mesh
 
@@ -270,6 +313,8 @@ description: The 223 runtime settings in the Networking area, with defaults, ran
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `network.address_check_budget` | `30s` | How long one check of the addresses between apps may take in total, from 1s to 5m. Addresses not reached in time show as not checked. The next check uses a changed value. | duration; value must be a duration between 1s and 5m0s; seed `APP_NETWORK_ADDRESS_CHECK_BUDGET` |
+| `network.address_check_ttl` | `5m` | How long a failed address check allows a fix that needs one, from 30s to 1h. After that the fix asks for a new check. | duration; value must be a duration between 30s and 1h0m0s; seed `APP_NETWORK_ADDRESS_CHECK_TTL` |
 | `network.devices.check_interval` | `1m` | How often each added network device is checked for an answer, from 10s to 1h. | duration; value must be a duration between 10s and 1h0m0s; seed `APP_NETWORK_DEVICES_CHECK_INTERVAL` |
 | `network.devices.check_ports` | `80:443:22:53` | TCP ports tried for a device added without a port or admin URL. An answer or a refusal on any of them means online. | string_list; colon separated list; seed `APP_NETWORK_DEVICES_CHECK_PORTS` |
 | `network.devices.check_timeout` | `3s` | How long one device check waits for an answer, from 200ms to 30s. | duration; value must be a duration between 200ms and 30s; seed `APP_NETWORK_DEVICES_CHECK_TIMEOUT` |
@@ -281,6 +326,11 @@ description: The 223 runtime settings in the Networking area, with defaults, ran
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `networking.lan_dns_max_backoff` | `30m` | The wait doubles after each failed sync up to this, so a wrong password does not lock the DNS server. From 1m to 24h. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_LAN_DNS_MAX_BACKOFF` |
+| `networking.lan_dns_requests_per_minute` | `12` | How many connect, sync and disconnect requests may contact the local DNS server each minute, from 1 to 600. Scheduled syncs do not count. | int; value must be between 1 and 600; seed `APP_LAN_DNS_REQUESTS_PER_MINUTE` |
+| `networking.lan_dns_sync_interval` | `1m` | How often app names are compared with the connected local DNS server, from 15s to 24h. | duration; value must be a duration between 15s and 24h0m0s; seed `APP_LAN_DNS_SYNC_INTERVAL` |
+| `networking.lan_names_conflict_retry` | `5m` | How long a .local name that another device already uses rests before this server asks for it again, from 10s to 24h. | duration; value must be a duration between 10s and 24h0m0s; seed `APP_LAN_NAMES_CONFLICT_RETRY` |
+| `networking.lan_names_refresh_interval` | `15s` | How often the answered .local names are compared with the app domains and the networks of this server, from 5s to 1h. | duration; value must be a duration between 5s and 1h0m0s; seed `APP_LAN_NAMES_REFRESH_INTERVAL` |
 | `networking.lan_open_allow_unrestricted` | `false` | Only for hosts that cannot enforce a subnet limit, such as macOS. When on, an app can be opened on the private network address after an extra confirmation, and anyone on that network can reach it over plain HTTP. Do not use it on public Wi-Fi. Never applies on Linux. Turning it off closes such openings. Weakening it asks for confirmation. | bool; any valid bool |
 | `networking.lan_open_default_duration` | `1h0m0s` | How long a temporary network opening lasts when no duration is given. Never longer than the maximum. | duration; value must be between 1m0s and 24h0m0s |
 | `networking.lan_open_max_duration` | `8h0m0s` | Longest a temporary network opening may be requested for. | duration; value must be between 1m0s and 24h0m0s |
@@ -372,6 +422,8 @@ description: The 223 runtime settings in the Networking area, with defaults, ran
 | `tls.digest.hour` | `8` | Hour of day the digest is sent. From 0 to 23. | int; value must be between 0 and 23 |
 | `tls.digest.weekday` | `1` | Day the digest is sent, 0 is Sunday and 6 is Saturday, in the server's time zone. | int; value must be between 0 and 6 |
 | `tls.export.key_per_minute` | `5` | Most private key exports one person or token may run per minute. From 1 to 600. | int; value must be between 1 and 600 |
+| `tls.internal_ca.link_minutes` | `15` | Minutes a phone link to the internal CA certificate keeps working. From 1 to 1440. | int; value must be between 1 and 1440 |
+| `tls.internal_ca.link_rate_per_minute` | `30` | Internal CA link requests one client address may make a minute. From 1 to 600. | int; value must be between 1 and 600 |
 | `tls.library.enabled` | `true` | Serves certificates from the own certificates library on every host their names cover. Off keeps them stored but unused. | bool; any valid bool |
 | `tls.library.expiry_warn_days` | `30` | Days before expiry that validation warns about a library certificate. From 1 to 365. | int; value must be between 1 and 365 |
 | `tls.library.max_chain_certs` | `10` | Most certificates one uploaded chain may hold, the server certificate included. From 1 to 50. | int; value must be between 1 and 50 |

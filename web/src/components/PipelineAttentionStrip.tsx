@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   CircleAlertGlassIcon,
@@ -22,6 +23,10 @@ import { Alert } from '@/components/ui/alert'
 
 const PENDING_LIMIT = 10
 const FAILED_LIMIT = 5
+
+const RerunFailedDialog = lazy(
+  () => import('./pipelinesPage/RerunFailedDialog'),
+)
 
 function AttentionItem({ row }: { row: PipelineRunRow }) {
   const { t } = useTranslation('pipelines')
@@ -80,33 +85,59 @@ export function PipelineAttentionStrip() {
   )
   const held = useAttentionRuns({ status: 'held' }, PENDING_LIMIT)
   const failed = useAttentionRuns({ status: 'failed' }, FAILED_LIMIT)
+  const [rerunOpen, setRerunOpen] = useState(false)
+  const [unclear] = useState(() => new Set<string>())
   const rows = attentionRows(
     [...(waiting.data?.runs ?? []), ...(held.data?.runs ?? [])],
     failed.data?.runs ?? [],
     failed.dataUpdatedAt,
   )
-  if (rows.length === 0) {
-    return null
-  }
+  // Kept mounted while open: a rerun empties the strip before the results are read.
+  const dialog = rerunOpen ? (
+    <Suspense fallback={null}>
+      <RerunFailedDialog
+        unclear={unclear}
+        onClose={() => setRerunOpen(false)}
+      />
+    </Suspense>
+  ) : null
+  // One return keeps the dialog mounted when a rerun empties the strip.
   return (
-    <Alert
-      variant="warning"
-      role="region"
-      aria-label={t('attention.title')}
-      className="block p-3"
-    >
-      <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-        <CircleAlertGlassIcon
-          className="size-5 text-tone-danger"
-          aria-hidden="true"
-        />
-        {t('attention.title')}
-      </h2>
-      <ul className="mt-1 divide-y divide-tone-warning-border">
-        {rows.map((row) => (
-          <AttentionItem key={row.id} row={row} />
-        ))}
-      </ul>
-    </Alert>
+    <>
+      {rows.length > 0 ? (
+        <Alert
+          variant="warning"
+          role="region"
+          aria-label={t('attention.title')}
+          className="block p-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <CircleAlertGlassIcon
+                className="size-5 text-tone-danger"
+                aria-hidden="true"
+              />
+              {t('attention.title')}
+            </h2>
+            {rows.some((row) => row.status === 'failed') ? (
+              <Button
+                writeAction
+                size="sm"
+                variant="outline"
+                onClick={() => setRerunOpen(true)}
+              >
+                {t('attention.rerun.open')}
+              </Button>
+            ) : null}
+          </div>
+          <ul className="mt-1 divide-y divide-tone-warning-border">
+            {rows.map((row) => (
+              <AttentionItem key={row.id} row={row} />
+            ))}
+          </ul>
+        </Alert>
+      ) : null}
+      {dialog}
+    </>
   )
 }

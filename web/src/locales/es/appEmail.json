@@ -10,7 +10,7 @@
   "attached": "Proveedor de correo conectado.",
   "attachedDescription": "La app recibe {{vars}} en el próximo arranque del contenedor.",
   "attachFailed": "No se pudo conectar el proveedor.",
-  "hint": "Añade SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD y SMTP_FROM. La contraseña nunca se muestra.",
+  "hint": "Añade SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD y SMTP_FROM. La contraseña nunca se muestra. Una aplicación de plantilla recibe los nombres que ella misma lee.",
   "noAccess": "No tienes acceso a los proveedores de correo.",
   "detach": "Desconectar",
   "detaching": "Desconectando...",

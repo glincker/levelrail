@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -7,6 +7,10 @@ import { readRemindUntil } from './twoFactorNudgeStore'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import { AllI18n } from '@/test/allI18n'
 import { setStoredUsername, clearStoredUsername } from '../../lib/authStore'
+import {
+  leaveOnboarding,
+  resetOnboardingTakeover,
+} from '../../lib/onboardingTakeover'
 
 const navigate = vi.fn()
 
@@ -32,6 +36,7 @@ interface Scenario {
 interface Late {
   onboardingDelayMs?: number
   onboardingState?: string
+  completedAt?: string
 }
 
 function stubApi({ enabled, available, passkeys }: Scenario, late: Late = {}) {
@@ -55,7 +60,11 @@ function stubApi({ enabled, available, passkeys }: Scenario, late: Late = {}) {
         body = Array.from({ length: passkeys }, (_, i) => ({ id: `p${i}` }))
       } else if (url.endsWith('/me/onboarding')) {
         if (late.onboardingState) {
-          body = { enabled: true, state: late.onboardingState }
+          body = {
+            enabled: true,
+            state: late.onboardingState,
+            completed_at: late.completedAt,
+          }
         } else {
           status = 404
         }
@@ -100,6 +109,7 @@ describe('TwoFactorNudge', () => {
   })
   afterEach(() => {
     clearStoredUsername()
+    resetOnboardingTakeover()
     vi.unstubAllGlobals()
   })
 
@@ -109,6 +119,39 @@ describe('TwoFactorNudge', () => {
     expect(
       await screen.findByRole('dialog', { name: /secure your account/i }),
     ).toBeInTheDocument()
+  })
+
+  it.each([
+    ['leaving setup', true, {}],
+    [
+      'a reload after finishing setup',
+      false,
+      { onboardingState: 'completed', completedAt: new Date().toISOString() },
+    ],
+  ])('is a notice, not a dialog, after %s', async (_name, left, late) => {
+    if (left) leaveOnboarding()
+    stubApi(OPEN, late)
+    renderNudge()
+    expect(
+      await screen.findByRole('region', { name: /secure your account/i }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await userEvent.click(
+      screen.getByRole('button', { name: /set up authenticator app/i }),
+    )
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/settings/account',
+      hash: 'two-factor',
+    })
+  })
+
+  it('is a dialog again when setup ended long ago', async () => {
+    stubApi(OPEN, {
+      onboardingState: 'completed',
+      completedAt: '2020-01-01T00:00:00Z',
+    })
+    renderNudge()
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 
   it('hides when 2FA is enabled', async () => {
@@ -170,6 +213,88 @@ describe('TwoFactorNudge', () => {
       to: '/settings/account',
       hash: 'two-factor',
     })
+  })
+
+  it('setup also navigates from the design preview', async () => {
+    window.history.replaceState(null, '', '/apps?preview=2fa')
+    try {
+      stubApi({ ...OPEN, enabled: true })
+      renderNudge()
+      await userEvent.click(
+        await screen.findByRole('button', {
+          name: /set up authenticator app/i,
+        }),
+      )
+      expect(navigate).toHaveBeenCalledWith({
+        to: '/settings/account',
+        hash: 'two-factor',
+      })
+      expect(readRemindUntil('ada')).toBe(0)
+    } finally {
+      window.history.replaceState(null, '', '/')
+    }
+  })
+
+  it('a dot picks its slide', async () => {
+    stubApi(OPEN)
+    renderNudge()
+    const dot = await screen.findByRole('button', {
+      name: /enter the code and you are in/i,
+    })
+    expect(dot).not.toHaveAttribute('aria-current')
+    await userEvent.click(dot)
+    expect(dot).toHaveAttribute('aria-current', 'step')
+  })
+
+  it('loops with the pointer over it and stops only when paused', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      stubApi(OPEN)
+      const { client, view } = renderNudge()
+      const phone = await screen.findByRole('button', {
+        name: /your phone shows a new code/i,
+      })
+      // A mouse click on a dot hovers and focuses it; neither may freeze the story.
+      fireEvent.mouseEnter(phone)
+      fireEvent.click(phone)
+      act(() => phone.focus())
+      const first = screen.getByRole('button', { name: /a stolen password/i })
+      act(() => {
+        vi.advanceTimersByTime(12_100)
+      })
+      expect(first).toHaveAttribute('aria-current', 'step')
+      act(() => {
+        vi.advanceTimersByTime(6000)
+      })
+      expect(phone).toHaveAttribute('aria-current', 'step')
+      fireEvent.click(screen.getByRole('button', { name: /pause animation/i }))
+      act(() => {
+        vi.advanceTimersByTime(20_000)
+      })
+      expect(phone).toHaveAttribute('aria-current', 'step')
+      view.unmount()
+      client.clear()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('rests on the phone slide with no pause control under reduced motion', async () => {
+    document.documentElement.dataset.motion = 'on'
+    try {
+      stubApi(OPEN)
+      renderNudge()
+      expect(
+        await screen.findByRole('button', {
+          name: /your phone shows a new code/i,
+        }),
+      ).toHaveAttribute('aria-current', 'step')
+      expect(
+        screen.queryByRole('button', { name: /pause animation/i }),
+      ).toBeNull()
+    } finally {
+      delete document.documentElement.dataset.motion
+    }
   })
 
   it('remind sets a 24 hour snooze', async () => {

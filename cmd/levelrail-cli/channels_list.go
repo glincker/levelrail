@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strconv"
 	"text/tabwriter"
 )
 
@@ -38,11 +39,20 @@ func printNotificationChannelsTable(out io.Writer, channels []notificationChanne
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "ID\tNAME\tKIND\tENABLED\tCREATED")
+	_, _ = fmt.Fprintln(tw, "ID\tNAME\tKIND\tENABLED\tFAILING\tCREATED")
+	failingID := ""
 	for _, c := range channels {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\t%s\n", c.ID, c.Name, c.Kind, c.Enabled, c.CreatedAt)
+		streak := "-"
+		if c.FailingStreak > 0 {
+			streak = strconv.Itoa(c.FailingStreak)
+			failingID = c.ID
+		}
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%t\t%s\t%s\n", c.ID, c.Name, c.Kind, c.Enabled, streak, c.CreatedAt)
 	}
 	_ = tw.Flush()
+	if failingID != "" {
+		_, _ = fmt.Fprintf(out, "\nFailing deliveries: run \"channels deliveries %s --failing\"\n", failingID)
+	}
 }
 
 func channelsListUsage(prog string) string {

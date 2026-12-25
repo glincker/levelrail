@@ -18,18 +18,20 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const DURATIONS = ['1d', '7d', '30d'] as const
 
-// Invites someone to this one app without giving them a dashboard account.
-export function GuestLinkCard({ appName }: { appName: string }) {
+// Creates, lists and revokes guest links of one app, or of one preview when prNumber is set.
+export function GuestLinkPanel({
+  appName,
+  prNumber,
+}: {
+  appName: string
+  prNumber?: number
+}) {
   const { t } = useTranslation('domains')
-  const { data: gate } = useAppLoginGate(appName)
-  const open = Boolean(gate?.enabled && !gate.inherited_from)
-  const { data: links } = useGuestLinks(appName, open)
-  const create = useCreateGuestLink(appName)
-  const revoke = useRevokeGuestLink(appName)
+  const { data: links, error } = useGuestLinks(appName, true, prNumber)
+  const create = useCreateGuestLink(appName, prNumber)
+  const revoke = useRevokeGuestLink(appName, prNumber)
   const [label, setLabel] = useState('')
   const [expiresIn, setExpiresIn] = useState('7d')
-
-  if (!open) return null
 
   const fail = (err: Error) => toast.add({ title: err.message, type: 'error' })
   const url = create.data?.url
@@ -37,13 +39,12 @@ export function GuestLinkCard({ appName }: { appName: string }) {
   const date = (l: GuestLink) => formatDateTime(l.expires_at)
 
   return (
-    <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
-      <div>
-        <p className="text-sm font-medium">{t('guestLink.title')}</p>
-        <p className="text-xs text-muted-foreground">
-          {t('guestLink.description')}
+    <div className="space-y-2">
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error.message}
         </p>
-      </div>
+      ) : null}
       <form
         className="flex flex-wrap items-center gap-2"
         onSubmit={(e) => {
@@ -131,6 +132,25 @@ export function GuestLinkCard({ appName }: { appName: string }) {
           />
         </div>
       ))}
+    </div>
+  )
+}
+
+// Invites someone to this one app without giving them a dashboard account.
+export function GuestLinkCard({ appName }: { appName: string }) {
+  const { t } = useTranslation('domains')
+  const { data: gate } = useAppLoginGate(appName)
+  if (!gate?.enabled || gate.inherited_from) return null
+
+  return (
+    <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
+      <div>
+        <p className="text-sm font-medium">{t('guestLink.title')}</p>
+        <p className="text-xs text-muted-foreground">
+          {t('guestLink.description')}
+        </p>
+      </div>
+      <GuestLinkPanel appName={appName} />
     </div>
   )
 }

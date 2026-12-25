@@ -1,0 +1,110 @@
+{
+  "card": {
+    "setAside": "Nichts sieht nach Daten aus, aber das nächste Deployment löscht geänderte Dateien, die als Start-, Code- oder Systemdateien eingestuft wurden. Anzahl: {{files}}. Die meisten liegen in {{where}}.",
+    "title": "Dateien, die das nächste Deployment löscht",
+    "lastCopy": "Letzte Kopie der Containerdateien",
+    "summary": "{{app}} speichert {{size}} in {{where}}. Das nächste Deployment oder der nächste Neustart löscht sie, weil dort kein Volume eingebunden ist.",
+    "incomplete": "Es wurden keine gefährdeten Dateien gefunden, aber nicht jede Datei konnte geprüft werden.",
+    "keep": "Diese Dateien behalten",
+    "refused": "Kann jetzt nicht behalten werden: {{why}}",
+    "checkAgain": "Erneut prüfen",
+    "checking": "Wird geprüft...",
+    "startAgain": "Erneut versuchen"
+  },
+  "giveUp": {
+    "button": "Ohne die Dateien starten",
+    "title": "App ohne ihre Dateien starten?",
+    "text": "Dateien, die nur im alten Container liegen, werden endgültig gelöscht. Kopieren Sie vorher heraus, was Sie brauchen. Volumes mit einer Kopie werden nicht gelöscht."
+  },
+  "ended": {
+    "given_up": "Die App wurde ohne die Dateien ihres alten Containers gestartet.",
+    "done": "Die Dateien sind gesichert und die App läuft damit.",
+    "kept_not_ready": "Die Dateien sind sicher auf dem Volume, aber die App ist noch nicht bereit.",
+    "failed": "Die Dateien wurden nicht gesichert.",
+    "stopped": "Die App wird angehalten, bis ihre Dateien sicher sind.",
+    "where": "{{path}} liegt auf Volume {{volume}}",
+    "backup": "Dieses Volume regelmäßig sichern"
+  },
+  "note": {
+    "not_copied": "Datei-Capabilities, erweiterte Attribute und setuid- oder setgid-Bits werden nicht kopiert. Namen, Eigentümer, Rechte und Inhalte schon.",
+    "offline": "Die App ist während des Kopierens gestoppt, damit nichts verloren geht. Danach startet sie sofort wieder.",
+    "old_files": "Der alte Container und seine Dateien werden gelöscht, sobald das Volume zur App gehört. Ab dann enthält das Volume die einzige Kopie.",
+    "hides_image": "Ein Volume verdeckt Dateien, die ein neueres Image im selben Ordner mitbringt.",
+    "pending_changes": "Gespeicherte, noch nicht aktive Änderungen: {{count}}. Der Neustart aktiviert sie: {{keys}}",
+    "incomplete": "Nicht jede Datei konnte geprüft werden. Der Neustart kann also Dateien löschen, die hier nicht stehen.",
+    "other_files": "Weitere geänderte Dateien, die nicht behalten werden: {{count}}. Sie sehen nach Start-, Cache- oder Systemdateien aus.",
+    "declare": "Eine Compose-Datei oder app.yaml ersetzt die Volumes beim nächsten Deployment. Fügen Sie diese Zeilen vorher ein, sonst fehlen die Dateien wieder."
+  },
+  "notChecked": {
+    "other_server": "Die Dateien im Container wurden nicht geprüft: Die App läuft auf einem anderen Server.",
+    "engine_unsupported": "Die Dateien im Container wurden nicht geprüft: Diese Container-Engine kann sie nicht auflisten.",
+    "static_site": "Eine statische Website hat keinen eigenen Container, der geprüft werden könnte.",
+    "cluster": "Die Dateien im Container wurden nicht geprüft: Die App läuft in einem Cluster.",
+    "not_running": "Die Dateien im Container wurden nicht geprüft: Die App läuft nicht.",
+    "unreadable": "Die Dateien im Container konnten nicht geprüft werden.",
+    "waiting": "Die Dateien im Container wurden noch nicht geprüft."
+  },
+  "reason": {
+    "sqlite": "SQLite-Datenbank",
+    "uploads": "Hochgeladene Dateien",
+    "image_volume": "Datenordner des Images",
+    "files": "Von der App geschriebene Dateien"
+  },
+  "size": {
+    "atLeast": "mindestens {{size}}",
+    "folders": "{{count}} Ordnern",
+    "files": "Dateien: {{count}}",
+    "lastWrite": "zuletzt geschrieben {{when}}"
+  },
+  "blocked": {
+    "root": "Hier ist kein Volume möglich: Es ist der Stammordner.",
+    "system_folder": "Hier ist kein Volume möglich: Es ist ein Systemordner.",
+    "symlink": "Hier ist kein Volume möglich: Es ist ein Link auf einen anderen Ordner.",
+    "contains_mount": "Hier ist kein Volume möglich: Darin liegt bereits eine andere Einbindung.",
+    "other": "Hier ist kein Volume möglich.",
+    "working_dir": "Hier ist kein Volume möglich: Es würde den App-Code auf dem heutigen Stand einfrieren. Lassen Sie die App in einen eigenen Ordner schreiben.",
+    "code_folder": "Hier ist kein Volume möglich: Es würde den App-Code auf dem heutigen Stand einfrieren. Lassen Sie die App in einen eigenen Ordner schreiben.",
+    "already_mounted": "Hier ist kein Volume möglich: Darin liegt bereits eine andere Einbindung."
+  },
+  "dialog": {
+    "title": "Diese Dateien behalten",
+    "keepFolder": "{{path}} behalten",
+    "volume": "Neues Volume",
+    "space": "Benötigt {{need}}, {{free}} frei",
+    "noVolumes": "Diese App hat derzeit kein Volume.",
+    "volumesNow": "Heutige Volumes, die unverändert bleiben: {{list}}",
+    "lost": "Der Neustart löscht die Dateien in {{where}} endgültig.",
+    "acceptLoss": "Löschen, ich brauche sie nicht",
+    "readAgain": "Plan neu laden",
+    "confirm": "Kopieren und neu starten",
+    "close": "Schließen"
+  },
+  "step": {
+    "hold": "Wird vorbereitet",
+    "stop": "App wird gestoppt",
+    "copy": "Dateien werden kopiert und verglichen",
+    "save": "Volume wird zur App hinzugefügt",
+    "wait": "Warten, bis die App bereit ist",
+    "undo": "Kopie wird rückgängig gemacht, App startet wieder",
+    "of": "Schritt {{at}} von {{total}}"
+  },
+  "deploy": {
+    "notice": "Dieses Deployment löscht {{size}}, die die App in {{where}} speichert.",
+    "keep": "Zuerst behalten"
+  },
+  "fleet": {
+    "title": "Apps mit Dateien, die ein Deployment löschen würde",
+    "loading": "Liste gefährdeter Dateien wird geladen",
+    "loadFailed": "Liste gefährdeter Dateien konnte nicht geladen werden: {{error}}",
+    "retry": "Erneut versuchen",
+    "none": "In den geprüften Apps wurden keine gefährdeten Dateien gefunden.",
+    "checking": "Apps werden gerade geprüft.",
+    "folders": "Ordner: {{count}}",
+    "open": "Volumes öffnen",
+    "openName": "Volumes von {{app}} öffnen",
+    "showMore": "{{count}} weitere anzeigen",
+    "unchecked": "Nicht vollständig geprüft: {{count}}",
+    "incomplete": "Nicht jede Datei konnte geprüft werden.",
+    "set_aside": "Geänderte Start- oder Systemdateien wurden ausgesondert."
+  }
+}

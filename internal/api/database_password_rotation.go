@@ -6,9 +6,13 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
+	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/dbrotate"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -22,6 +26,8 @@ const (
 	dbPasswordRotationStepUpApp = "database-password"
 	errDBPasswordRotationOff    = "database password rotation is not configured on this control plane"
 	hoursPerDay                 = 24
+
+	defaultDBPasswordCommandTimeoutSeconds = 60
 )
 
 // databasePasswordRotationResource never carries a password.
@@ -41,11 +47,18 @@ type databasePasswordRotationResource struct {
 	NextDue         string   `json:"next_due,omitempty"`
 	RestartedApps   []string `json:"restarted_apps,omitempty"`
 	RotatedAt       string   `json:"rotated_at,omitempty"`
+	// Waiting says why the schedule holds back a rotation.
+	Waiting string `json:"waiting,omitempty"`
+	// RestartingApps have a newer release than the one that is live.
+	RestartingApps []string `json:"restarting_apps,omitempty"`
+	// NotRestartedApps still run with the old password after this rotation.
+	NotRestartedApps []string `json:"not_restarted_apps,omitempty"`
 }
 
 type databasePasswordRotateRequest struct {
-	DryRun bool         `json:"dry_run"`
-	StepUp *stepUpProof `json:"step_up,omitempty"`
+	DryRun bool                                  `json:"dry_run"`
+	StepUp *stepUpProof                          `json:"step_up,omitempty"`
+	Copies *apiclient.DatabasePasswordCopyChoice `json:"copies,omitempty"`
 }
 
 type databasePasswordPolicyRequest struct {
@@ -66,7 +79,11 @@ func (rt *Router) dbRotationService() *dbrotate.Service {
 			Target:    dbRotationTarget{rt},
 			Apps:      dbRotationApps{rt},
 			Auditor:   dbRotationAuditor{rt},
-			Logger:    rt.logger,
+			Gate:      dbRotationGate{rt},
+			CommandTimeout: func(ctx context.Context) time.Duration {
+				return time.Duration(rt.settingInt(ctx, runtimesettings.KeyDBPasswordCommandTimeoutSeconds, defaultDBPasswordCommandTimeoutSeconds)) * time.Second
+			},
+			Logger: rt.logger,
 		}
 	})
 	return rt.dbRotationSvc
@@ -190,7 +207,7 @@ func rotationResource(p dbrotate.Preview, now time.Time) databasePasswordRotatio
 	res := databasePasswordRotationResource{
 		Database: p.Database, Engine: p.Engine, Supported: p.Supported, Reason: p.Reason,
 		RestartRequired: p.RestartRequired, Apps: nonNil(p.Apps), SuspendedApps: nonNil(p.SuspendedApps),
-		State: p.State, LastError: p.LastError, IntervalDays: p.IntervalDays,
+		State: p.State, LastError: p.LastError, IntervalDays: p.IntervalDays, Waiting: p.Waiting,
 	}
 	if !p.LastChangedAt.IsZero() {
 		res.LastChangedAt = p.LastChangedAt.UTC().Format(time.RFC3339)
@@ -205,9 +222,22 @@ func rotationResource(p dbrotate.Preview, now time.Time) databasePasswordRotatio
 
 // visibleApps drops apps the caller may not read, so the preview never names them.
 func (rt *Router) visibleApps(r *http.Request, names []string) []string {
+	return rt.allowedApps(r, AbilityRead, names)
+}
+
+// allowedApps keeps the names the caller holds ability on, resolving the caller once for all of them.
+func (rt *Router) allowedApps(r *http.Request, ability string, names []string) []string {
 	out := []string{}
+	if len(names) == 0 {
+		return out
+	}
+	c, err := rt.newRefCaller(r)
+	if err != nil {
+		rt.logger.Warn("api: resolve caller for app list failed", slog.String("error", err.Error()))
+		return out
+	}
 	for _, n := range names {
-		denied, err := rt.firstDeniedRef(r, AbilityRead, appRefs([]string{n}))
+		denied, err := rt.firstDeniedRefFor(r.Context(), c, ability, appRefs([]string{n}))
 		if err == nil && denied == nil {
 			out = append(out, n)
 		}
@@ -223,6 +253,7 @@ func (rt *Router) previewResource(r *http.Request, svc *dbrotate.Service, name s
 	res := rotationResource(p, time.Now())
 	res.Apps = rt.visibleApps(r, p.Apps)
 	res.SuspendedApps = rt.visibleApps(r, p.SuspendedApps)
+	res.RestartingApps = rt.restartingApps(r.Context(), res.Apps)
 	return res, nil
 }
 
@@ -241,8 +272,17 @@ func (rt *Router) handleGetDatabasePasswordRotation(w http.ResponseWriter, r *ht
 	writeJSON(w, http.StatusOK, res)
 }
 
+type dbRotationKey struct {
+	rt   *Router
+	name string
+}
+
+// dbRotationsRunning refuses a second click: two rotations in a row would restart the connected apps twice.
+var dbRotationsRunning sync.Map
+
 // handleRotateDatabasePassword handles POST /api/v1/databases/{name}/password-rotation.
-// dry_run answers the preview without a step-up. A real rotation needs one.
+// dry_run answers the preview without a step-up. A real rotation needs one, and an answer for every
+// app that holds a copy of the password.
 func (rt *Router) handleRotateDatabasePassword(w http.ResponseWriter, r *http.Request) {
 	svc := rt.rotationOrOff(w)
 	if svc == nil {
@@ -263,7 +303,29 @@ func (rt *Router) handleRotateDatabasePassword(w http.ResponseWriter, r *http.Re
 		writeJSON(w, http.StatusOK, res)
 		return
 	}
+	if rt.refuseAgentForPasswordCopies(w, r) {
+		return
+	}
 	userID, ok := rt.stepUpOwner(w, r, req.StepUp, dbPasswordRotationStepUpApp+":"+name, "rotate a database password", "password rotation")
+	if !ok {
+		return
+	}
+	running := dbRotationKey{rt, name}
+	if _, busy := dbRotationsRunning.LoadOrStore(running, true); busy {
+		writeError(w, http.StatusConflict, "the password of this database is being rotated right now: wait for that to finish")
+		return
+	}
+	defer dbRotationsRunning.Delete(running)
+	if err := svc.Ready(r.Context(), name); err != nil {
+		rt.writeDBRotationError(w, "api: database password rotation not possible", name, err)
+		return
+	}
+	if rt.refuseHeldDependents(w, r, name) {
+		return
+	}
+	// A closed browser tab must not stop between linking, rotating and restarting.
+	r = r.WithContext(context.WithoutCancel(r.Context()))
+	kept, ok := rt.settlePasswordCopies(w, r, name, req.Copies)
 	if !ok {
 		return
 	}
@@ -276,12 +338,18 @@ func (rt *Router) handleRotateDatabasePassword(w http.ResponseWriter, r *http.Re
 		rt.writeDBRotationError(w, "api: database password rotation failed", name, err)
 		return
 	}
+	rt.auditKeptPasswordCopies(r, name, kept)
 	res, perr := rt.previewResource(r, svc, name)
 	if perr != nil {
 		rt.writeDBRotationError(w, "api: database password rotation status failed", name, perr)
 		return
 	}
 	res.RestartedApps = rt.visibleApps(r, out.RestartedApps)
+	for _, app := range res.Apps {
+		if !slices.Contains(out.RestartedApps, app) {
+			res.NotRestartedApps = append(res.NotRestartedApps, app)
+		}
+	}
 	res.RotatedAt = out.RotatedAt.UTC().Format(time.RFC3339)
 	writeJSON(w, http.StatusOK, res)
 }

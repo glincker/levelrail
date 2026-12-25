@@ -1,4 +1,8 @@
 {
+  "retryFailed": {
+    "button": "Try again",
+    "started": "Backup started."
+  },
   "volumeRestoreNote": "The app is stopped while files are replaced, then started again. If the restore fails, the current files are put back.",
   "health": {
     "title": "Backup health",
@@ -71,7 +75,7 @@
     "node": "Node",
     "sameNode": "Same node as the app",
     "newName": "Volume name",
-    "newNameHint": "Leave empty to generate one.",
+    "newNameHint": "Keep the {{prefix}} prefix so the app can use the volume. Empty generates a name the app cannot mount.",
     "summary": "Restore backup {{backup}} into a new volume {{name}} on {{node}}.",
     "generatedName": "a generated name",
     "next": "Next",
@@ -87,6 +91,50 @@
     "checkSwitch": "Point the app at {{name}} (its volume setting), then redeploy so it uses the restored data.",
     "checkLink": "Open the app",
     "done": "Done"
+  },
+  "useRestored": {
+    "title": "Use restored data",
+    "confirm": "Use restored data",
+    "close": "Close",
+    "goBack": "Go back to the old volume",
+    "restoring": "Restoring into {{name}}. You can use it in the app as soon as it finishes.",
+    "restoreFailed": "The restore failed, so the app was not changed. {{error}}",
+    "checking": "Checking the app and the restored volume...",
+    "explain": "{{app}} will mount the restored volume at {{path}} and restart.",
+    "now": "Now",
+    "after": "After",
+    "kept": "{{from}} is kept, not deleted. You can go back to it.",
+    "lost": "Anything written to {{from}} since the backup is not in the restored volume.",
+    "schedule": "The backup schedule is copied to the new volume and paused on {{from}}. Retention buckets and hooks are not copied.",
+    "copyPaused": "The backup schedule of {{from}} is paused, so backups of {{to}} are paused too. Once the app uses {{to}}, resume them on the app's Volumes tab.",
+    "declared": "Warning: a later deploy of an app.yaml or compose file that declares {{from}} mounts the old volume again and leaves its backup schedule paused. Rename it to {{to}} there first.",
+    "ackDeclared": "No app.yaml or compose file still declares {{from}}, or I renamed it there.",
+    "working": "Restarting {{app}} and waiting until it runs. Keep this page open.",
+    "switched": "{{app}} now runs on {{name}}.",
+    "unverified": "{{app}} was set to {{name}} and restarted, but the server could not show which volume its containers mount. Check it by hand.",
+    "scheduleNotCopied": "The backup schedule of {{from}} is paused and was not fully copied to {{to}}. Check or set the schedule of {{to}}.",
+    "pausedSchedule": "The backup schedule of {{volume}} is still paused. Resume it on the app's Volumes tab once the app uses that volume.",
+    "backLater": "To go back later, remove the restored volume in the app's volume settings, add {{from}} at {{path}} and restart the app. Then resume its backup schedule if it had one.",
+    "wrongName": "The app cannot mount this name. Restore again with a name that starts with {{prefix}}.",
+    "refused": {
+      "name": "{{app}} cannot mount a volume named {{name}}. Restore again and keep the suggested name.",
+      "notAttached": "The app no longer uses this volume.",
+      "alreadyUsed": "The app already uses {{name}}.",
+      "stack": "{{app}} belongs to a compose stack. Its compose file decides which volume it mounts.",
+      "managed": "{{app}} is managed by a stack file. Change the volume there.",
+      "missing": "{{name}} was not found on the server this app runs on, or that server could not be checked. The app was not changed.",
+      "changed": "The app's volumes or server changed since this was shown. Close and try again.",
+      "spread": "{{app}} runs on several servers, and the restored volume is only on one of them.",
+      "stopped": "{{app}} is stopped. Start it, then try again.",
+      "oneShot": "{{app}} runs to completion, so switching would run its job again. Its volume was not changed.",
+      "pending": "{{app}} has saved changes that are not applied yet, so its volume was not changed. Apply them, wait until the app runs, then try again.",
+      "unreadable": "You may not read a stack that {{app}} could belong to, so the app was not changed. Ask someone with access to it.",
+      "notStarted": "The app did not start on {{to}}. {{detail}}",
+      "timeout": "The app did not run on {{to}} in time.",
+      "undone": "{{detail}} The app was set back to {{from}}.",
+      "restartNeeded": "{{detail}} The app was set back to {{from}} but may still run on {{to}}. Restart it.",
+      "halfway": "{{detail}} {{from}} could not be put back, so the app may mount {{to}} at its next restart. Check its volume settings."
+    }
   },
   "policy": {
     "title": "Backup policy for {{app}}/{{volume}}",
@@ -109,7 +157,14 @@
       "summary": "{{count}} backups would be deleted, {{size}} freed",
       "delete": "would be deleted",
       "keep": "kept: {{why}}"
-    }
+    },
+    "excludes": "Leave out of backups",
+    "excludesHint": "One folder or file path per line, relative to the volume. * is the only wildcard. A restore replaces the whole volume, so these files are gone after it: list only what the app can rebuild.",
+    "excludesCheck": "Check size",
+    "excludesChecking": "Checking...",
+    "excludesResult": "Leaves out {{size}} of {{total}}",
+    "excludesNoMatch": "matches nothing right now",
+    "excludesFiles": "Files: {{count}}, {{size}}"
   },
   "drills": {
     "title": "Restore drills",
@@ -128,6 +183,7 @@
       "running": "Running",
       "passed": "Passed",
       "failed": "Failed",
+      "canceled": "Canceled",
       "unverified": "restored, content unverified"
     },
     "trigger": {
@@ -347,7 +403,7 @@
   },
   "orphans": {
     "title": "Orphaned data",
-    "description": "Data kept after its database or app was deleted. Deleting a database never removes its data by itself, so nothing here is removed until you reclaim it.",
+    "description": "Data kept after its database or app was deleted. Deleting a database never removes its data by itself, so nothing here is removed until you reclaim it. The data of a deleted database stays locked while the database can still be restored.",
     "empty": "No orphaned data. Every volume belongs to a database or app that still exists.",
     "loadFailed": "Could not list orphaned data: {{error}}",
     "large": "Orphaned data uses {{size}}. Review it and reclaim what you no longer need.",
@@ -388,7 +444,14 @@
     "label": "Also delete the data",
     "databaseHint": "Removes the data volume with the database. Without this, the volume is kept and listed under Orphaned data on the Backups page.",
     "appHint": "Removes the app's volumes with the app. Without this, they are kept and listed under Orphaned data on the Backups page.",
-    "warning": "The data is destroyed and cannot be recovered unless a backup exists."
+    "warning": "The data is destroyed and cannot be recovered unless a backup exists.",
+    "lastBackup": "Last good backup: {{when}}",
+    "noBackup": "No good backup yet.",
+    "backupNow": "Back up now",
+    "running": "Backing up. Delete unlocks when it finishes.",
+    "succeeded": "Backup finished.",
+    "failed": "Backup failed.",
+    "waive": "Delete without this backup"
   },
   "firstRun": {
     "title": "Set up backups",
@@ -547,7 +610,11 @@
     "restoreStarting": "Starting...",
     "restoreCancel": "Cancel",
     "restoreClose": "Close",
-    "restoreAccepted": "Restore started. Safety dump: {{id}}. It runs in the background, so check run history and the audit log for the outcome."
+    "restoreAccepted": "Restore started. Safety dump: {{id}}. It runs in the background, so check run history and the audit log for the outcome.",
+    "pause": "Pause schedule",
+    "resume": "Resume schedule",
+    "pausedToast": "Backup schedule paused.",
+    "resumedToast": "Backup schedule resumed."
   },
   "sftpTarget": {
     "host": "Server",
@@ -677,6 +744,24 @@
           "label": "Folder",
           "help": "Folder inside the share. Empty uses its root."
         }
+      },
+      "azure": {
+        "container": {
+          "label": "Container",
+          "help": "Blob container that receives the backups. It must already exist."
+        },
+        "account": {
+          "label": "Storage account",
+          "help": "Name of the Azure storage account."
+        },
+        "key": {
+          "label": "Account key",
+          "help": "Stored encrypted and never shown again."
+        },
+        "endpoint": {
+          "label": "Blob service URL",
+          "help": "Leave empty for https://ACCOUNT.blob.core.windows.net."
+        }
       }
     }
   },
@@ -686,6 +771,7 @@
     "running": "Restore test running",
     "ok": "Last restore test: ok {{when}}, {{seconds}}s, {{size}}",
     "failed": "Last restore test: failed {{when}}, {{seconds}}s",
+    "canceled": "Last restore test: canceled {{when}}",
     "startedTitle": "Restore test started.",
     "startedBody": "The result appears here once it finishes.",
     "startFailed": "Could not start restore test.",
@@ -795,7 +881,9 @@
         "failed": "Failed",
         "pending_approval": "Waiting for approval"
       }
-    }
+    },
+    "addTarget": "Add backup target",
+    "useOtherTarget": "Change target or copies"
   },
   "posture": {
     "title": "Recovery posture",
@@ -818,6 +906,7 @@
     "passed": "Last drill passed",
     "failed": "Last drill failed",
     "running": "Drill running",
+    "canceled": "Last drill canceled",
     "trend": "Recent restore drills, oldest first",
     "saveFailed": "Could not save the drill schedule.",
     "choice": {
@@ -942,6 +1031,72 @@
     "more": {
       "label": "More providers",
       "caption": "SFTP, NAS, other S3"
+    }
+  },
+  "restoreCompare": {
+    "title": "What this restore changes",
+    "loading": "Comparing the backup with the current files...",
+    "failed": "The files could not be compared: {{error}}",
+    "retry": "Try again",
+    "delete": "Delete",
+    "overwrite": "Overwrite",
+    "add": "Add",
+    "same": "The current files already match this backup.",
+    "unchanged": "Unchanged files: {{count}}.",
+    "leftOut": "This backup left out {{paths}}. The current files there ({{count}}, {{size}}) will be deleted and not come back.",
+    "acceptExcluded": "Delete the current files in {{paths}} for good. This backup does not contain them.",
+    "incomplete": "Files changed while they were read, so this can miss some.",
+    "showFiles": "Show files",
+    "truncated": "The list is cut. The totals above are complete.",
+    "showMore": "Show more"
+  },
+  "cancelRun": {
+    "canceled": "Canceled",
+    "canceling": "Canceling...",
+    "keep": "Keep running",
+    "backup": {
+      "action": "Cancel backup",
+      "title": "Cancel this backup?",
+      "body": "The unfinished copy is thrown away. A paused app is resumed and its post-backup command still runs."
+    },
+    "restore": {
+      "action": "Cancel restore",
+      "title": "Cancel this restore?",
+      "body": "This works only until the restore starts to replace data. Until then nothing has changed. After that it runs to the end."
+    },
+    "drill": {
+      "action": "Cancel drill",
+      "title": "Cancel this restore drill?",
+      "body": "The test copy is deleted. The backup and your live data are not touched."
+    }
+  },
+  "recipe": {
+    "title": "{{template}} backup recipe",
+    "description": "Settings the template suggests for this volume. Nothing changes until you save.",
+    "use": "Use recipe",
+    "used": "Filled in below. Review the commands, then save the policy.",
+    "applied": "In use",
+    "noAccess": "Applying it needs the write:sensitive ability on this app.",
+    "offer": "{{template}} has a backup recipe for this volume",
+    "review": "Review recipe",
+    "include": "Apply the {{template}} backup recipe",
+    "result": "Backup recipe: {{status}}.",
+    "excludes": "Leaves out",
+    "hooksWarning": "These commands run inside the app container at every backup.",
+    "hooksKept": "Your own hook commands stay. The recipe's commands are not used.",
+    "pause": "Pauses the app while the archive streams.",
+    "sqlite": "Pausing keeps the SQLite database consistent:",
+    "afterRestore": "After a restore",
+    "kind": {
+      "cache": "cache",
+      "thumbnails": "thumbnails",
+      "transcodes": "converted media",
+      "logs": "logs"
+    },
+    "step": {
+      "immich_jobs": "Run the thumbnail and video transcoding jobs for all assets on the Immich jobs page.",
+      "nextcloud_maintenance": "Turn Nextcloud maintenance mode off. The backup is taken while it is on.",
+      "nextcloud_previews": "Rescan the Nextcloud app data, so previews are built again."
     }
   }
 }

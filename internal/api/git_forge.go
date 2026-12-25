@@ -7,9 +7,11 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 	"log/slog"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/azuredevops"
 	"github.com/glincker/levelrail/internal/bitbucketapp"
 	"github.com/glincker/levelrail/internal/giteaapp"
 	"github.com/glincker/levelrail/internal/githubapp"
@@ -28,6 +30,8 @@ const (
 	forgeGitLab    = "gitlab"
 	forgeGitea     = "gitea"
 	forgeBitbucket = "bitbucket"
+	// forgeAzureDevOps only reports statuses, so only resolveStatusForge returns it.
+	forgeAzureDevOps = gitProviderAzureDevOps
 )
 
 const bitbucketKeyMax = 40
@@ -67,20 +71,34 @@ type bitbucketForgeClient interface {
 	PullRequestChangedFiles(ctx context.Context, accessToken, fullName string, prID int) ([]string, error)
 }
 
+type azureForgeClient interface {
+	CreateCommitStatus(ctx context.Context, instanceURL, token, repo, sha string, s azuredevops.Status) error
+	CreatePullRequestStatuses(ctx context.Context, instanceURL, token, repo, sha string, s azuredevops.Status, opts gitprovider.ListOptions) error
+}
+
 // forge is one repository on one connected git provider, with the
 // credentials to talk to it.
 type forge struct {
 	kind        string
 	instanceURL string
 	token       string
-	// repo is "owner/name" (GitHub, Gitea, Bitbucket) or the namespaced
-	// project path (GitLab).
+	// repo is "owner/name" (GitHub, Gitea, Bitbucket), "PROJECT/repo" (Azure
+	// DevOps) or the namespaced project path (GitLab).
 	repo string
 
 	github    githubForgeClient
 	gitlab    gitlabForgeClient
 	gitea     giteaForgeClient
 	bitbucket bitbucketForgeClient
+	azure     azureForgeClient
+	// listOpts bounds the Azure DevOps pull request lookup.
+	listOpts gitprovider.ListOptions
+}
+
+// connectionForgeAllowed reports whether gs may use a connected account: only an
+// instance level source, and never for a team scoped caller.
+func connectionForgeAllowed(ctx context.Context, gs *store.GitSource) bool {
+	return gs.AppAuth && gitHubAppTokenAllowed(ctx)
 }
 
 // resolveForge finds the connected provider that hosts repoURL, preferring
@@ -88,10 +106,10 @@ type forge struct {
 // errNoForge when none does.
 func (rt *Router) resolveForge(ctx context.Context, gs *store.GitSource) (*forge, error) {
 	repoURL, connectionID := gs.RepoURL, gs.ConnectionID
-	if repoURL == "" {
+	if repoURL == "" || !connectionForgeAllowed(ctx, gs) {
 		return nil, errNoForge
 	}
-	if c, ok := rt.githubAppClient.(githubForgeClient); ok && rt.githubApp != nil && rt.githubAppSecrets != nil && gitHubAppTokenAllowed(ctx) {
+	if c, ok := rt.githubAppClient.(githubForgeClient); ok && rt.githubApp != nil && rt.githubAppSecrets != nil {
 		// InstanceURL is a property of the App registration, shared by
 		// every installation, so it's known before minting a token:
 		// owner (needed to pick which installation covers this repo)
@@ -139,6 +157,69 @@ func (rt *Router) resolveForge(ctx context.Context, gs *store.GitSource) (*forge
 	return nil, errNoForge
 }
 
+// resolveStatusForge is resolveForge plus the forges that take statuses but
+// have no changed-files, comment or deployment API here.
+func (rt *Router) resolveStatusForge(ctx context.Context, gs *store.GitSource) (*forge, error) {
+	f, err := rt.resolveForge(ctx, gs)
+	if !errors.Is(err, errNoForge) {
+		return f, err
+	}
+	return rt.azureStatusForge(ctx, gs)
+}
+
+// azureStatusForge picks a connection for the repository's own organization,
+// the default one first. A connection of another organization is never used.
+// errNoForge means there is none; any other error means that is not known.
+func (rt *Router) azureStatusForge(ctx context.Context, gs *store.GitSource) (*forge, error) {
+	c, ok := rt.azureDevOpsClient.(azureForgeClient)
+	if !ok || rt.gitConns == nil || !connectionForgeAllowed(ctx, gs) {
+		return nil, errNoForge
+	}
+	var conns []store.GitConnection
+	var err error
+	if gs.ConnectionID != "" {
+		var one store.GitConnection
+		if one, err = rt.resolveGitConn(ctx, gitProviderAzureDevOps, gs.ConnectionID); err == nil {
+			conns = []store.GitConnection{one}
+		}
+	} else {
+		conns, err = rt.gitConns.ListGitConnections(ctx, gitProviderAzureDevOps)
+	}
+	if errors.Is(err, store.ErrGitConnectionNotFound) {
+		return nil, errNoForge
+	}
+	if err != nil {
+		return nil, fmt.Errorf("azure devops connections: %w", err)
+	}
+	slices.SortStableFunc(conns, func(a, b store.GitConnection) int {
+		switch {
+		case a.IsDefault == b.IsDefault:
+			return 0
+		case a.IsDefault:
+			return -1
+		}
+		return 1
+	})
+	host, path := repoHostAndPath(gs.RepoURL)
+	failed := errNoForge
+	for _, conn := range conns {
+		repo, ok := azuredevops.RepoFor(conn.InstanceURL, host, path)
+		if !ok {
+			continue
+		}
+		_, token, err := rt.gitConnToken(ctx, conn.ID)
+		if err != nil {
+			rt.logger.Warn("api: azure devops token unavailable", slog.String("connection_id", conn.ID), slog.String("error", err.Error()))
+			if !errors.Is(err, store.ErrGitConnectionNotFound) {
+				failed = fmt.Errorf("azure devops token: %w", err)
+			}
+			continue
+		}
+		return &forge{kind: forgeAzureDevOps, instanceURL: conn.InstanceURL, token: token, repo: repo, azure: c, listOpts: rt.repoListOptions()}, nil
+	}
+	return nil, failed
+}
+
 func (f *forge) ownerName() (owner, name string) {
 	owner, name, _ = strings.Cut(f.repo, "/")
 	return owner, name
@@ -163,8 +244,29 @@ func (f *forge) postStatus(ctx context.Context, sha, state, targetURL, descripti
 			key = key[:bitbucketKeyMax]
 		}
 		return f.bitbucket.CreateCommitBuildStatus(ctx, f.token, f.repo, sha, bitbucketStatusState(state), targetURL, description, key)
+	case forgeAzureDevOps:
+		s := azuredevops.Status{State: azureStatusState(state), TargetURL: targetURL, Description: description, Context: name}
+		if err := f.azure.CreateCommitStatus(ctx, f.instanceURL, f.token, f.repo, sha, s); err != nil {
+			return err
+		}
+		if err := f.azure.CreatePullRequestStatuses(ctx, f.instanceURL, f.token, f.repo, sha, s, f.listOpts); err != nil {
+			return fmt.Errorf("pull request status: %w", err)
+		}
+		return nil
 	}
 	return errNoForge
+}
+
+func azureStatusState(state string) azuredevops.StatusState {
+	switch state {
+	case pipeline.ReportSuccess:
+		return azuredevops.StatusSucceeded
+	case pipeline.ReportFailure:
+		return azuredevops.StatusFailed
+	case pipeline.ReportError:
+		return azuredevops.StatusError
+	}
+	return azuredevops.StatusPending
 }
 
 func githubStatusState(state string) githubapp.CommitStatusState {

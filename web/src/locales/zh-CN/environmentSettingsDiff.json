@@ -1,0 +1,47 @@
+{
+  "title": "应用设置差异",
+  "empty": "这些环境中没有应用。",
+  "same": "设置相同。",
+  "none": "无",
+  "open": "打开 {{name}}",
+  "copy": "将健康检查复制到 {{name}}",
+  "group": {
+    "look": "值得查看",
+    "expected": "通常是有意的"
+  },
+  "field": {
+    "health": "健康检查",
+    "health_config": "健康检查详情",
+    "memory": "内存上限",
+    "cpu": "CPU 上限",
+    "port": "端口",
+    "strategy": "部署策略",
+    "volumes": "仅一侧存在的卷路径",
+    "processes": "仅一侧存在的进程",
+    "env_keys": "仅一侧存在的变量名",
+    "replicas": "副本数",
+    "domains": "域名",
+    "labels": "不同的标签",
+    "host_port": "主机端口"
+  },
+  "status": {
+    "missing_in_a": "{{app}}：在 {{env}} 中未找到或您无权查看。",
+    "missing_in_b": "{{app}}：在 {{env}} 中未找到或您无权查看。",
+    "cannot_pair": "{{app}}：无法配对，多个应用使用此名称。"
+  },
+  "refused": {
+    "protected_environment": "{{name}} 位于受保护环境中，请在应用页面修改健康检查。",
+    "locked_app": "{{name}} 已锁定，请先解锁。",
+    "no_write_access": "您无权修改 {{name}}。"
+  },
+  "dialog": {
+    "title": "将健康检查复制到 {{name}}",
+    "subtitle": "从 {{source}} 到 {{target}}。",
+    "before": "当前",
+    "after": "修改后",
+    "portDiffers": "两个应用端口不同，请确认探针适用。",
+    "effect": "现在不会重新部署或重启。readiness 在下次部署时生效。liveness 检查立即开始，持续失败会重启应用。",
+    "cancel": "取消",
+    "confirm": "修改 {{name}}"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "change": "Change",
+  "changeLabel": "Change {{title}}",
+  "dialog": {
+    "retry": "Try again",
+    "done": "Done"
+  },
+  "titles": {
+    "disk": "disk space limits",
+    "logs": "log budgets",
+    "localBackups": "local backup limits",
+    "sshPorts": "SSH ports",
+    "geoip": "the GeoIP database",
+    "bots": "the bot list",
+    "secretReveal": "secret reveal",
+    "advisories": "the advisory feed",
+    "exportPrivate": "private network exports",
+    "importPrivate": "private network imports",
+    "trustedProxies": "trusted proxies"
+  },
+  "mesh": {
+    "off": "Servers cannot reach each other privately, so an app cannot use a database on another server.",
+    "pinned": "{{envVar}} on the server keeps this off. Remove it there to turn it on here."
+  },
+  "session": {
+    "title": "Your sessions",
+    "hint": "See every signed-in browser and sign any of them out.",
+    "manage": "Manage sessions"
+  },
+  "login": {
+    "secondFactor": "Your second step",
+    "secondFactorHint": "A code or passkey stops someone who only has your password.",
+    "on": "On",
+    "off": "Off",
+    "setUpTwoFactor": "Set up two-factor",
+    "manageTwoFactor": "Manage two-factor",
+    "addPasskey": "Add a passkey",
+    "managePasskeys": "Manage passkeys",
+    "manageProviders": "Manage providers"
+  },
+  "preview": {
+    "run": "Preview now",
+    "running": "Checking...",
+    "result": "{{size}} could be freed"
+  },
+  "trustedProxies": {
+    "managed": "Kept as a live setting. Use Change to edit the list."
+  }
+}

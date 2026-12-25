@@ -1,0 +1,110 @@
+{
+  "card": {
+    "setAside": "Nothing looks like data, but the next deploy deletes changed files that were set aside as start-up, code or system files. Number: {{files}}. Most are in {{where}}.",
+    "title": "Files the next deploy deletes",
+    "lastCopy": "Last copy of container files",
+    "summary": "{{app}} keeps {{size}} in {{where}} that the next deploy or restart deletes, because no volume is mounted there.",
+    "incomplete": "No files at risk were found, but not every file could be looked at.",
+    "keep": "Keep these files",
+    "refused": "Cannot be kept now: {{why}}",
+    "checkAgain": "Check again",
+    "checking": "Checking...",
+    "startAgain": "Try again"
+  },
+  "giveUp": {
+    "button": "Start without the files",
+    "title": "Start the app without its files?",
+    "text": "Files that exist only in the old container are deleted for good. Copy out what you need first. Volumes with a copy are not deleted."
+  },
+  "ended": {
+    "given_up": "The app was started without the files of its old container.",
+    "done": "The files are kept and the app is running with them.",
+    "kept_not_ready": "The files are safe on their volume, but the app is not ready yet.",
+    "failed": "The files were not kept.",
+    "stopped": "The app is held until its files are safe.",
+    "where": "{{path}} is on volume {{volume}}",
+    "backup": "Back this volume up on a schedule"
+  },
+  "note": {
+    "not_copied": "File capabilities, extended attributes and setuid or setgid bits are not copied. Names, owners, modes and contents are.",
+    "offline": "The app is stopped while its files are copied, so no write is missed. It starts again right after.",
+    "old_files": "The old container and its files are deleted as soon as the volume is part of the app. From then on the volume holds the only copy.",
+    "hides_image": "A volume hides files that a newer image ships in the same folder.",
+    "pending_changes": "Saved changes that are not live yet: {{count}}. The restart makes them live: {{keys}}",
+    "incomplete": "Not every file could be looked at, so the restart may delete files that are not listed here.",
+    "other_files": "Other changed files that are not kept: {{count}}. They look like start-up, cache or system files.",
+    "declare": "A compose file or an app.yaml replaces the volumes at its next deploy. Add these lines to it first, or the files are left out again."
+  },
+  "notChecked": {
+    "other_server": "Files inside the container were not checked: the app runs on another server.",
+    "engine_unsupported": "Files inside the container were not checked: this container engine cannot list them.",
+    "static_site": "A static site has no container of its own to check.",
+    "cluster": "Files inside the container were not checked: the app runs on a cluster.",
+    "not_running": "Files inside the container were not checked: the app is not running.",
+    "unreadable": "Files inside the container could not be checked.",
+    "waiting": "Files inside the container have not been checked yet."
+  },
+  "reason": {
+    "sqlite": "SQLite database",
+    "uploads": "Uploads",
+    "image_volume": "Data folder of the image",
+    "files": "Files written by the app"
+  },
+  "size": {
+    "atLeast": "at least {{size}}",
+    "folders": "{{count}} folders",
+    "files": "Files: {{count}}",
+    "lastWrite": "last write {{when}}"
+  },
+  "blocked": {
+    "root": "No volume can go here: it is the root folder.",
+    "system_folder": "No volume can go here: it is a system folder.",
+    "symlink": "No volume can go here: it is a link to another folder.",
+    "contains_mount": "No volume can go here: another mount is inside it.",
+    "other": "No volume can go here.",
+    "working_dir": "No volume can go here: it would freeze the app code at today’s version. Set the app to write to a folder of its own.",
+    "code_folder": "No volume can go here: it would freeze the app code at today’s version. Set the app to write to a folder of its own.",
+    "already_mounted": "No volume can go here: another mount is inside it."
+  },
+  "dialog": {
+    "title": "Keep these files",
+    "keepFolder": "Keep {{path}}",
+    "volume": "New volume",
+    "space": "Needs {{need}}, {{free}} free",
+    "noVolumes": "This app has no volume today.",
+    "volumesNow": "Volumes today, which stay as they are: {{list}}",
+    "lost": "The restart deletes the files in {{where}} for good.",
+    "acceptLoss": "Delete them, I do not need them",
+    "readAgain": "Read the plan again",
+    "confirm": "Copy and restart",
+    "close": "Close"
+  },
+  "step": {
+    "hold": "Getting ready",
+    "stop": "Stopping the app",
+    "copy": "Copying the files and comparing the copy",
+    "save": "Adding the volume to the app",
+    "wait": "Waiting until the app is ready",
+    "undo": "Undoing the copy and starting the app again",
+    "of": "Step {{at}} of {{total}}"
+  },
+  "deploy": {
+    "notice": "This deploy deletes {{size}} the app keeps in {{where}}.",
+    "keep": "Keep them first"
+  },
+  "fleet": {
+    "title": "Apps with files a deploy would delete",
+    "loading": "Loading the list of files at risk",
+    "loadFailed": "Could not load the list of files at risk: {{error}}",
+    "retry": "Try again",
+    "none": "No files at risk were found in the checked apps.",
+    "checking": "Checking apps now.",
+    "folders": "Folders: {{count}}",
+    "open": "Open volumes",
+    "openName": "Open volumes of {{app}}",
+    "showMore": "Show {{count}} more",
+    "unchecked": "Not fully checked: {{count}}",
+    "incomplete": "Not every file could be looked at.",
+    "set_aside": "Changed start-up or system files were set aside."
+  }
+}

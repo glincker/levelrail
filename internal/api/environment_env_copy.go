@@ -150,8 +150,13 @@ func (rt *Router) handleCopyEnvironmentEnv(w http.ResponseWriter, r *http.Reques
 	}
 
 	if !req.DryRun {
-		results, ok = rt.applyEnvironmentEnvCopy(w, r, source.ID, target.ID, canReadSecrets, srcPlain, dstPlain, results)
+		var changed []string
+		results, changed, ok = rt.applyEnvironmentEnvCopy(w, r, source.ID, target.ID, canReadSecrets, srcPlain, dstPlain, results)
+		// A copy that failed half way still changed values apps inherit.
 		if !ok {
+			if err := rt.markSharedKeysChanged(ctx, sharedKindEnvironment, target.ID, changed); err != nil {
+				rt.logger.Error("api: mark apps after environment env copy failed", slog.String("error", err.Error()), slog.String("environment_id", target.ID))
+			}
 			return
 		}
 		applied := make([]string, 0, len(results))
@@ -163,6 +168,9 @@ func (rt *Router) handleCopyEnvironmentEnv(w http.ResponseWriter, r *http.Reques
 		if len(applied) > 0 {
 			actorType, actorID, _, _ := rt.currentActor(r)
 			rt.auditSystemEvent(ctx, actorType+":"+actorID, "environment.env.copy", fmt.Sprintf("%s -> %s keys: %s", source.ID, target.ID, strings.Join(applied, ",")))
+		}
+		if !rt.sharedKeysMarked(w, r, sharedKindEnvironment, target.ID, changed) {
+			return
 		}
 	}
 
@@ -176,45 +184,58 @@ func (rt *Router) handleCopyEnvironmentEnv(w http.ResponseWriter, r *http.Reques
 
 // applyEnvironmentEnvCopy writes every non-skipped result onto the target.
 // A secret whose source ciphertext is gone downgrades to skip so no empty
-// secret is declared. It writes the error response itself when ok is false.
-func (rt *Router) applyEnvironmentEnvCopy(w http.ResponseWriter, r *http.Request, sourceID, targetID string, canReadSecrets bool, srcPlain, dstPlain map[string]string, results []environmentEnvCopyResult) ([]environmentEnvCopyResult, bool) {
+// secret is declared. changed names the keys whose value is new, also when ok is
+// false, in which case it already wrote the error response.
+func (rt *Router) applyEnvironmentEnvCopy(w http.ResponseWriter, r *http.Request, sourceID, targetID string, canReadSecrets bool, srcPlain, dstPlain map[string]string, results []environmentEnvCopyResult) (_ []environmentEnvCopyResult, changed []string, ok bool) {
 	ctx := r.Context()
 	merged := make(map[string]string, len(dstPlain))
 	for k, v := range dstPlain {
 		merged[k] = v
 	}
-	plainChanged := false
+	plainCopied := false
 	for _, res := range results {
 		if res.Action != envCopySkip && !res.Secret {
+			if old, ok := dstPlain[res.Key]; !ok || old != srcPlain[res.Key] {
+				changed = append(changed, res.Key)
+			}
 			merged[res.Key] = srcPlain[res.Key]
-			plainChanged = true
+			plainCopied = true
 		}
 	}
 	// Plain keys go first: SetEnvironmentEnvVars would turn a secret marker
 	// written earlier for the same key back into a plain row.
-	if plainChanged {
+	if plainCopied {
 		if err := rt.environments.SetEnvironmentEnvVars(ctx, targetID, merged); err != nil {
 			rt.internalError(w, "api: copy environment env: write target vars failed", err, slog.String("environment_id", targetID))
-			return nil, false
+			return nil, changed, false
 		}
 	}
 
+	scope := rt.environmentEnvSecretScope()
+	declared, err := scope.listKeys(ctx, targetID)
+	if err != nil {
+		rt.internalError(w, "api: copy environment env: list target secret keys failed", err, slog.String("environment_id", targetID))
+		return nil, changed, false
+	}
 	for i, res := range results {
 		if res.Action == envCopySkip || !res.Secret {
 			continue
 		}
 		if !canReadSecrets {
+			if !slices.Contains(declared, res.Key) {
+				changed = append(changed, res.Key)
+			}
 			// Declared as a needs-value key, no plaintext crosses.
 			if err := rt.environments.SetEnvironmentSecretEnvVar(ctx, targetID, res.Key); err != nil {
 				rt.internalError(w, "api: copy environment env: mark target secret failed", err, slog.String("environment_id", targetID), slog.String("key", res.Key))
-				return nil, false
+				return nil, changed, false
 			}
 			results[i].Action = envCopyDeclared
 			continue
 		}
 		if rt.secrets == nil {
 			writeError(w, http.StatusNotImplemented, "secrets are not configured on this control plane (no master key set)")
-			return nil, false
+			return nil, changed, false
 		}
 		value, err := rt.secrets.Resolve(ctx, store.EnvironmentEnvSecretsKey(sourceID), res.Key)
 		if errors.Is(err, secrets.ErrValueNotFound) {
@@ -223,16 +244,24 @@ func (rt *Router) applyEnvironmentEnvCopy(w http.ResponseWriter, r *http.Request
 		}
 		if err != nil {
 			rt.internalError(w, "api: copy environment env: resolve source secret failed", err, slog.String("environment_id", sourceID), slog.String("key", res.Key))
-			return nil, false
+			return nil, changed, false
+		}
+		unchanged, err := rt.sharedSecretUnchanged(ctx, scope, targetID, res.Key, value)
+		if err != nil {
+			rt.internalError(w, "api: copy environment env: load target secret failed", err, slog.String("environment_id", targetID), slog.String("key", res.Key))
+			return nil, changed, false
+		}
+		if !unchanged {
+			changed = append(changed, res.Key)
 		}
 		if err := rt.secrets.SetValueGuarded(ctx, store.EnvironmentEnvSecretsKey(targetID), res.Key, value, true); err != nil {
 			rt.internalError(w, "api: copy environment env: write target secret failed", err, slog.String("environment_id", targetID), slog.String("key", res.Key))
-			return nil, false
+			return nil, changed, false
 		}
 		if err := rt.environments.SetEnvironmentSecretEnvVar(ctx, targetID, res.Key); err != nil {
 			rt.internalError(w, "api: copy environment env: mark target secret failed", err, slog.String("environment_id", targetID), slog.String("key", res.Key))
-			return nil, false
+			return nil, changed, false
 		}
 	}
-	return results, true
+	return results, changed, true
 }

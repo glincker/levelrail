@@ -85,7 +85,7 @@ function RunStep({
       </p>
     )
   }
-  if (latest.status === 'failed') {
+  if (latest.status !== 'succeeded') {
     return (
       <p
         className="flex items-start gap-2 text-sm text-destructive"

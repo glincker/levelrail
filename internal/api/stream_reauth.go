@@ -128,18 +128,35 @@ func (rt *Router) watchGate(r *http.Request, revoked func(), allowed func(contex
 	}
 }
 
-// withStreamReauth wraps a streaming handler so its request context is
-// cancelled as soon as the caller loses read access mid-stream. Every
-// streaming route is read-tier; the terminal calls watchAuthorization
-// directly with its own ability.
+// withStreamReauth wraps a read-tier streaming handler so its request
+// context is cancelled as soon as the caller loses read access mid-stream.
+// Terminals and tunnels watch their own, stronger gate directly.
 func (rt *Router) withStreamReauth(resourceFn func(*http.Request) string, next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithCancel(r.Context())
-		defer cancel()
-		stop := rt.watchGate(r, cancel, rt.readStreamGate(r, resourceFn(r)))
-		defer stop()
-		next(w, r.WithContext(ctx))
+		rt.serveWatchedStream(w, r, rt.readStreamGate(r, resourceFn(r)), next)
 	}
+}
+
+// withRootStreamReauth is withStreamReauth for a fleet wide stream behind requireAbility(AbilityRoot).
+func (rt *Router) withRootStreamReauth(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		rt.serveWatchedStream(w, r, func(ctx context.Context, probe *http.Request) bool {
+			required := AbilityRoot
+			// The route gate decides a demo visitor's root reads as plain reads, so the recheck does too.
+			if pt, pid, _, err := rt.resolveCaller(ctx, probe); err == nil && rt.demoElevates(ctx, pt, pid) {
+				required = AbilityRead
+			}
+			return rt.stillAuthorized(ctx, probe, required, "")
+		}, next)
+	}
+}
+
+func (rt *Router) serveWatchedStream(w http.ResponseWriter, r *http.Request, allowed func(context.Context, *http.Request) bool, next http.HandlerFunc) {
+	ctx, cancel := context.WithCancel(r.Context())
+	defer cancel()
+	stop := rt.watchGate(r, cancel, allowed)
+	defer stop()
+	next(w, r.WithContext(ctx))
 }
 
 // readStreamGate is the recheck for a streaming route. Scoped pipeline runs keep

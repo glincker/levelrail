@@ -26,5 +26,6 @@ func imageDeliveryOption(db *store.DB, client *docker.Client) agent.Option {
 				Concurrency: settings.Int(ctx, runtimesettings.KeyImageDeliveryConcurrency),
 			}
 		},
+		Variant: nodeImageVariant(db, client),
 	})
 }

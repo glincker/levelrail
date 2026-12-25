@@ -36,7 +36,7 @@ func (b *staticPreviewBuilder) Deploy(ctx context.Context, req deploy.Request, _
 	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte(req.CommitSHA), 0o600); err != nil { //nolint:gosec // temp dir in a test
 		return "", err
 	}
-	return dir, b.db.SaveStaticSite(ctx, store.StaticSite{Name: req.ServiceName, Domains: req.Service.Domains, RootDir: dir})
+	return dir, b.db.SaveStaticSite(ctx, store.StaticSite{Name: req.ServiceName, Domains: req.Service.Domains, RootDir: dir, Owner: req.AppID})
 }
 
 func (b *staticPreviewBuilder) DeploySpec(context.Context, deploy.MultiRequest, func(string, build.ProgressEvent)) ([]deploy.ServiceOutcome, error) {

@@ -161,6 +161,9 @@ func (rt *Router) StartParkedRetentionSweeper(ctx context.Context) {
 		if _, serr := rt.SweepExpiredSecretShares(ctx, time.Now()); serr != nil {
 			rt.logger.Warn("api: purge expired secret shares failed", slog.String("error", serr.Error()))
 		}
+		if st, ok := rt.apps.(domainMoveStore); ok {
+			rt.pruneMoveValues(ctx, st)
+		}
 		return err
 	})
 }

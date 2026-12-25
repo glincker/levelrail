@@ -172,6 +172,9 @@
   },
   "held": {
     "label": "Агент удержан",
-    "context": "{{agent}} достиг лимита: {{reason}}"
+    "context": "{{agent}} достиг лимита: {{reason}}",
+    "forgeAccount": "Запись в {{provider}}, аккаунт: {{connection}}",
+    "forge": "Запись в {{provider}}",
+    "defaultAccount": "аккаунт по умолчанию"
   }
 }

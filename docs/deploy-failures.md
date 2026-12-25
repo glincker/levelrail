@@ -174,9 +174,29 @@ A retry is a new attempt that points back at the failed one (`rerun_of`) and car
 
 Runtime settings control it, each applies to the next failed deploy: `deploys.auto_retry` (the switch, on by default), `deploys.auto_retry_max` (default 2, 0 turns it off), `deploys.auto_retry_backoff_seconds` (default 60), `deploys.auto_retry_max_wait_seconds` (total wait cap), `deploys.auto_retry_max_in_flight` (retries waiting across apps) and `deploys.auto_retry_registry_cooldown_seconds` (spacing per registry). A retry keeps its original deploy order, so it never overwrites a newer deploy, and it is refused for tag deploys, after the deploy step started, and when the environment became protected. See [Runtime settings](/runtime-settings#deploys). `levelrail-cli apps deploys show <app> <id>` prints the retry state.
 
+## Retry what one outage broke
+
+When a registry, git host or Docker was down, several deploys fail for the same reason. After it is repaired:
+
+```bash
+levelrail-cli apps deploys failed --retry --dry-run
+levelrail-cli apps deploys failed --retry
+```
+
+The plan is grouped by cause and shows the image each app has now. After you confirm (or pass `--yes`), deploys run one at a time and each result is printed. The command exits non-zero when any retry failed.
+
+- Without `--code`, only `registry_rate_limited`, `registry_push_failed`, `git_host_unreachable` and `docker_unreachable` are retried.
+- A cause counts only when the control plane's own error shows it. A matching line in an app or build log does not, and a rollout counts only when creating the container failed.
+- Only builds from a webhook, manual, poll, schedule or PR comment deploy with a recorded branch are rebuilt. Uploads and git pushes are skipped.
+- `disk_full` and `node_out_of_room` need `--code`. The command shows the control plane server's free space and cleans nothing.
+- A failed image deploy or rollout runs the same image again. A failed build is rebuilt from its branch, which can hold a newer commit than the one that failed.
+- Skipped: apps with a newer deploy, stopped apps, protected apps and apps in a protected environment. Compose apps are listed with `compose redeploy`.
+- Rollouts that failed after the build are found on apps that show as needing attention. An app that does not is not covered.
+- After two retries in a row fail with the same outage cause, the rest are not tried.
+
 ## Repair a failed deploy
 
-A repair session turns one failed deploy into typed proposals, applies the one you approve, redeploys and checks the result. It uses the same deterministic rules as the diagnosis. No model is called and nothing is written to your repository.
+A repair session turns one failed deploy into typed proposals, applies the one you approve, redeploys and checks the result. It uses the same deterministic rules as the diagnosis. No model is called and a repair never writes to your repository. For a change in the repository itself, see [Fix a build with a pull request](#fix-a-build-with-a-pull-request).
 
 1. Open a session from the failed deploy: the "Fix-it repair" panel on the deploy page, or `levelrail-cli apps repair <name>`.
 2. Review a proposal. It is an environment variable edit, a port, memory limit or health path change, a plain redeploy, or advice only.
@@ -253,3 +273,26 @@ When a build fails, the log is also matched against common errors (registry time
 If the control plane stops while a deploy is running (an out-of-memory kill, a crash, a host reboot), the build dies with it. On the next start every attempt still marked running is settled before the queue drains: it is marked failed with the reason `interrupted: the control plane restarted while this deploy was running`, the app gets a timeline event and an attention item, and queued deploys stay queued and run again. A deploy that had already written desired state is not failed: it is marked succeeded and the reconciler finishes the rollout.
 
 A stuck running deploy can also be canceled by hand. When no build in this control plane owns it and it started longer ago than `deploy.orphan_grace_seconds` (default 120, `APP_DEPLOY_ORPHAN_GRACE_SECONDS`), cancel finishes it as canceled with the reason `orphaned: no build is running for this deploy`. Inside the grace window cancel answers 409, so a deploy that is only just starting is never canceled by mistake. Deploy the app again afterwards.
+
+## Fix a build with a pull request
+
+Some failed builds need a change in the repository. For these causes the failed deploy page shows the exact file change with an "Open pull request" button:
+
+| Cause | Change |
+| --- | --- |
+| The build uses the wrong Node version | `engines.node` in `package.json`, or the `FROM node:` lines of your Dockerfile |
+| No start script was found | `scripts.start` in `package.json`, from a `start:prod` script, a known framework, `main` or a common entry file |
+| Railpack cannot work out how to build the project | A new Dockerfile for a recognised Go, Spring Boot, Quarkus or Micronaut project. After merging, set the build method to Dockerfile |
+| A language or base image is past end of life (no failed build needed) | The `FROM` lines and version files of the branch. See [Language versions](/language-versions) |
+
+From the CLI, `levelrail-cli apps repair <name> --repo-fix` prints the change, and the command to open the pull request.
+
+- The change comes from fixed rules. No model is called, and build log text is never copied into the change or the pull request.
+- The pull request goes from a new branch into the branch the app deploys from. That branch is never written to and nothing is merged for you.
+- Opening needs `write:sensitive` on the app, and reading the change needs `read:sensitive`. Agents cannot open it.
+- Only the app's own git connection is used: its access token, its selected connection, or the GitHub App when the app was connected with it. An ssh deploy key cannot open a pull request.
+- If the file changes after you looked at it, the request is refused and you review the new change. A file that looks like it contains a credential is not shown or written.
+- Works for https repositories on GitHub, GitHub Enterprise Server, GitLab, Gitea, Forgejo, Bitbucket Cloud and Azure DevOps. On GitLab it opens a merge request.
+- Outside GitHub the app needs its own access token or a selected connection on the same host, with permission to write to the repository. A self-hosted instance is recognised once an account on it is connected under Settings, Git connections.
+- An Azure DevOps connection is used only for repositories of its own organization. The token needs **Code (Read & write)**.
+- Bitbucket Server (Data Center) is not supported.

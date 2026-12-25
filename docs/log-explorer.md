@@ -42,6 +42,24 @@ A caller without root who asks for `node` or `hub` gets a 403 instead of a narro
 levelrail-cli logs find --q "timeout" --level warn --source app --source hub --since 6h
 ```
 
+### Export a cross-app search
+
+The Export buttons on `/log-search`, `levelrail-cli logs find --export` and `GET /api/v1/logs/search/export?format=csv|ndjson|text` write the same search as a file. The export takes the same filters, reads only apps you can read and masks credentials in messages. Newest lines come first.
+
+The file is cut at `telemetry.log_search_export_max_rows` (default 10000) or `telemetry.log_search_export_max_bytes` (default 10485760), on a whole line. A cut file sets the `X-Log-Export-Truncated` response header, and apps left out of the search are counted in `X-Log-Export-Apps-Skipped`. In CSV, a cell a spreadsheet would run as a formula gets a leading quote.
+
+```bash
+levelrail-cli logs find --q "timeout" --level warn --since 6h --export csv --out timeouts.csv
+```
+
+### Alert from a cross-app search
+
+Alert rules belong to one app. "Alert on this" on `/log-search` creates the same rule on each app you pick from the results, and the CLI takes a comma list. You need write access to every app. If some fail, the rules already made stay and the failed apps are reported.
+
+```bash
+levelrail-cli logs alert-from web,api --name "upstream timeouts" --q timeout --count 10 --window 5m
+```
+
 ## Search syntax
 
 The search box and `apps logs --q` take an expression, not just a phrase.

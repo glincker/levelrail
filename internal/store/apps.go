@@ -58,16 +58,74 @@ func (db *DB) CreateAppIfAbsent(ctx context.Context, a App) error {
 }
 
 // ClaimApp stamps a project on an app that has none. Only one concurrent
-// claimant changes the row; callers re-read to see who won.
+// claimant changes the row; callers re-read to see who won. A group that holds a static
+// site is in use even with no service, so it is never claimed.
 func (db *DB) ClaimApp(ctx context.Context, id, projectID string) error {
-	_, err := db.ExecContext(ctx, `
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: claim app %q: %w", id, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	// The write goes first so the check below runs under the write lock.
+	_, err = tx.ExecContext(ctx, `
 		UPDATE apps SET project_id = ?, updated_at = ?
 		WHERE id = ? AND (project_id IS NULL OR project_id = '')
 	`, projectID, time.Now().UTC().Format(time.RFC3339Nano), id)
 	if err != nil {
 		return fmt.Errorf("store: claim app %q: %w", id, err)
 	}
+	if held, err := groupHoldsStaticSite(ctx, tx, id); err != nil {
+		return fmt.Errorf("store: claim app %q: %w", id, err)
+	} else if held {
+		return nil
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: claim app %q: commit: %w", id, err)
+	}
 	return nil
+}
+
+// appMemberFilter selects an app's member services: retained deploy copies share the app but are not members.
+const appMemberFilter = `app_id = ? AND name NOT IN (SELECT service_name FROM deploy_urls UNION ALL SELECT service_name FROM deploy_candidates)`
+
+// syncAppProject files an app group under the project all its members share, or under none when they
+// differ. Static sites are authorized by it once no member is left. A memberless app is unchanged.
+func syncAppProject(ctx context.Context, tx *sql.Tx, appID string) error {
+	if appID == "" {
+		return nil
+	}
+	_, err := tx.ExecContext(ctx, `
+		UPDATE apps SET updated_at = ?, project_id = (
+			SELECT CASE WHEN COUNT(DISTINCT COALESCE(project_id, '')) = 1 THEN NULLIF(MAX(COALESCE(project_id, '')), '') END
+			FROM desired_services WHERE `+appMemberFilter+`)
+		WHERE id = ? AND EXISTS (SELECT 1 FROM desired_services WHERE `+appMemberFilter+`)
+	`, time.Now().UTC().Format(time.RFC3339Nano), appID, appID, appID)
+	if err != nil {
+		return fmt.Errorf("sync project of app %q: %w", appID, err)
+	}
+	return nil
+}
+
+// syncProjectOfLastMember is syncAppProject for a service about to be deleted: when it is the last
+// member, the group keeps that service's current project. It must run before the row goes. A row with no
+// project says nothing about the group: retained copies and fan-out services never record one.
+func syncProjectOfLastMember(ctx context.Context, tx *sql.Tx, name string) error {
+	var appID, projectID string
+	err := tx.QueryRowContext(ctx, `SELECT COALESCE(app_id, ''), COALESCE(project_id, '') FROM desired_services WHERE name = ?`, name).Scan(&appID, &projectID)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && (appID == "" || projectID == "")) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("app of %q: %w", name, err)
+	}
+	var others int
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM desired_services WHERE `+appMemberFilter+` AND name <> ?`, appID, name).Scan(&others); err != nil {
+		return fmt.Errorf("members of app %q: %w", appID, err)
+	}
+	if others > 0 {
+		return nil
+	}
+	return syncAppProject(ctx, tx, appID)
 }
 
 // GetApp returns the app with this ID, or ErrAppNotFound.
@@ -147,7 +205,7 @@ func (db *DB) ListApps(ctx context.Context) ([]App, error) {
 // lifecycle, a project is only a label. Returns ErrAppNotFound if id
 // doesn't exist.
 func (db *DB) DeleteApp(ctx context.Context, id string) error {
-	n, err := db.deleteAppRow(ctx, `DELETE FROM apps WHERE id = ?`, id, id)
+	n, err := db.deleteAppRow(ctx, `DELETE FROM apps WHERE id = ?`, id, nil, id)
 	if err != nil {
 		return fmt.Errorf("store: delete app %q: %w", id, err)
 	}
@@ -157,11 +215,11 @@ func (db *DB) DeleteApp(ctx context.Context, id string) error {
 	return nil
 }
 
-// DeleteAppIfOrphaned drops the app row only when no service references it,
-// in one statement so a concurrent create cannot link between check and delete
+// DeleteAppIfOrphaned drops the app row only when no service references it and it holds no static site,
+// in one transaction so a concurrent create cannot link between check and delete
 // (the FK cascade would otherwise delete the new service). Reports whether a row was removed.
 func (db *DB) DeleteAppIfOrphaned(ctx context.Context, id string) (bool, error) {
-	n, err := db.deleteAppRow(ctx, `DELETE FROM apps WHERE id = ? AND NOT EXISTS (SELECT 1 FROM desired_services WHERE app_id = ?)`, id, id, id)
+	n, err := db.deleteAppRow(ctx, `DELETE FROM apps WHERE id = ? AND NOT EXISTS (SELECT 1 FROM desired_services WHERE app_id = ?)`, id, groupHoldsStaticSite, id, id)
 	if err != nil {
 		return false, fmt.Errorf("store: delete orphaned app %q: %w", id, err)
 	}
@@ -169,8 +227,8 @@ func (db *DB) DeleteAppIfOrphaned(ctx context.Context, id string) (bool, error) 
 }
 
 // deleteAppRow runs an apps delete and, when a row went, drops the history keyed by its id,
-// so a later app of the same name does not show it.
-func (db *DB) deleteAppRow(ctx context.Context, query, id string, args ...any) (int64, error) {
+// so a later app of the same name does not show it. A non-nil keep that answers true keeps the app.
+func (db *DB) deleteAppRow(ctx context.Context, query, id string, keep func(context.Context, *sql.Tx, string) (bool, error), args ...any) (int64, error) {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return 0, err
@@ -179,6 +237,11 @@ func (db *DB) deleteAppRow(ctx context.Context, query, id string, args ...any) (
 	// Runs first: the cascade removes the services these rows are found through.
 	if _, err := tx.ExecContext(ctx, `DELETE FROM advisor_auto_apply WHERE app_name IN (SELECT name FROM desired_services WHERE app_id = ?)`, id); err != nil {
 		return 0, fmt.Errorf("advisor auto apply: %w", err)
+	}
+	if keep != nil {
+		if held, err := keep(ctx, tx, id); err != nil || held {
+			return 0, err
+		}
 	}
 	if err := dropAppGroupSettings(ctx, tx, id); err != nil {
 		return 0, err
@@ -209,7 +272,7 @@ func (db *DB) ListServicesByApp(ctx context.Context, appID string) ([]DesiredSer
 	rows, err := db.QueryContext(ctx, `
 		SELECT `+desiredServiceColumns+`
 		FROM desired_services
-		WHERE app_id = ? AND name NOT IN (SELECT service_name FROM deploy_urls)
+		WHERE `+appMemberFilter+`
 		ORDER BY name
 	`, appID)
 	if err != nil {

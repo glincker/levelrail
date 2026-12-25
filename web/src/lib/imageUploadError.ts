@@ -9,6 +9,7 @@ export type ImageUploadErrorKey =
   | 'imageUpload.urlBlocked'
   | 'imageUpload.urlFetchFailed'
   | 'imageUpload.urlDisabled'
+  | 'imageUpload.rateLimited'
   | 'imageUpload.generic'
 
 const KEYS: Record<string, ImageUploadErrorKey> = {
@@ -20,12 +21,16 @@ const KEYS: Record<string, ImageUploadErrorKey> = {
   image_url_blocked: 'imageUpload.urlBlocked',
   image_url_fetch_failed: 'imageUpload.urlFetchFailed',
   image_url_import_disabled: 'imageUpload.urlDisabled',
+  image_import_busy: 'imageUpload.rateLimited',
 }
 
 // Maps the server's image error codes to a short i18n key in the settings namespace.
 export function imageUploadErrorKey(err: unknown): ImageUploadErrorKey {
   if (err instanceof ApiError && err.code) {
     return KEYS[err.code] ?? 'imageUpload.generic'
+  }
+  if (err instanceof ApiError && err.status === 429) {
+    return 'imageUpload.rateLimited'
   }
   return 'imageUpload.generic'
 }

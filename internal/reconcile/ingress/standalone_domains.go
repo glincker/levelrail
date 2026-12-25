@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net"
 	"net/netip"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -183,7 +184,7 @@ func (c *Controller) standaloneDial(ctx context.Context, t standalone.Target, se
 	switch t.Kind {
 	case standalone.KindPort:
 		if addr, perr := netip.ParseAddr(t.Host); perr == nil {
-			if err := standalone.CheckDial(t, addr, c.standaloneControlPorts); err != nil {
+			if err := standalone.CheckDial(t, addr, c.standaloneControlPorts, c.ownAddresses(ctx, t.Port)); err != nil {
 				return "", "", err
 			}
 		}
@@ -195,7 +196,7 @@ func (c *Controller) standaloneDial(ctx context.Context, t standalone.Target, se
 			return "", "", err
 		}
 		// The save-time check saw an older answer; re-check what is dialed now.
-		if err := standalone.CheckDial(t, resolved.Addr, c.standaloneControlPorts); err != nil {
+		if err := standalone.CheckDial(t, resolved.Addr, c.standaloneControlPorts, c.ownAddresses(ctx, t.Port)); err != nil {
 			return "", "", err
 		}
 		return resolved.Dial(), t.Host, nil
@@ -273,7 +274,7 @@ func (c *Controller) containerDial(ctx context.Context, t standalone.Target) (st
 		if p.ContainerPort == t.Port && p.HostPort > 0 {
 			// Host is the container name, so any of this server's own ports is refused.
 			published := standalone.Target{Kind: standalone.KindPort, Host: t.Container, Port: p.HostPort}
-			if err := standalone.CheckDial(published, netip.AddrFrom4([4]byte{127, 0, 0, 1}), c.standaloneControlPorts); err != nil {
+			if err := standalone.CheckDial(published, netip.AddrFrom4([4]byte{127, 0, 0, 1}), c.standaloneControlPorts, nil); err != nil {
 				return "", "", err
 			}
 			return "127.0.0.1:" + strconv.Itoa(p.HostPort), "", nil
@@ -284,7 +285,7 @@ func (c *Controller) containerDial(ctx context.Context, t standalone.Target) (st
 		if err != nil {
 			continue
 		}
-		if err := standalone.CheckDial(t, addr, c.standaloneControlPorts); err != nil {
+		if err := standalone.CheckDial(t, addr, c.standaloneControlPorts, c.ownAddresses(ctx, t.Port)); err != nil {
 			return "", "", err
 		}
 		return net.JoinHostPort(addr.String(), strconv.Itoa(t.Port)), "", nil
@@ -316,6 +317,33 @@ func (c *Controller) refuseControlPlane(ctx context.Context, id string) error {
 // standalone dial is re-checked against them, not only the save.
 func WithStandaloneControlPorts(ports []standalone.ControlPort) Option {
 	return func(c *Controller) { c.standaloneControlPorts = ports }
+}
+
+const ownAddressLookupTimeout = 3 * time.Second
+
+// ownAddresses are the addresses behind this server's public host, looked up only
+// for a port CheckDial guards. A failed lookup leaves the interface addresses.
+func (c *Controller) ownAddresses(ctx context.Context, port int) []string {
+	if !slices.ContainsFunc(c.standaloneControlPorts, func(cp standalone.ControlPort) bool { return cp.Port == port }) {
+		return nil
+	}
+	var out []string
+	for _, host := range withAutoHost(c.publicHost, c.previousHosts) {
+		if _, err := netip.ParseAddr(host); err == nil {
+			out = append(out, host)
+			continue
+		}
+		lctx, cancel := context.WithTimeout(ctx, ownAddressLookupTimeout)
+		addrs, err := c.standaloneResolver().LookupNetIP(lctx, "ip", host)
+		cancel()
+		if err != nil {
+			continue
+		}
+		for _, a := range addrs {
+			out = append(out, a.String())
+		}
+	}
+	return out
 }
 
 func (c *Controller) standaloneResolver() trafficpolicy.Resolver {

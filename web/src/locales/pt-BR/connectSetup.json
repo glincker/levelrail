@@ -76,14 +76,11 @@
       "title": "Convite criado",
       "copy": "Copiar link",
       "done": "Concluir",
-      "showFull": "Mostrar link completo",
-      "hideFull": "Ocultar link completo",
       "email": "Enviar por e-mail",
       "share": "Compartilhar",
       "shareSubject": "Seu convite",
       "shareText": "Use este link para aceitar seu convite:",
       "expires": "Expira {{when}}",
-      "expiresExact": "Expira em {{date}}",
       "localOnly": "{{host}} é um endereço de rede privada. Somente quem está nessa rede pode abrir este link.",
       "plainHttp": "Este link usa HTTP sem criptografia.",
       "setDomain": "Definir domínio do painel",
@@ -95,8 +92,27 @@
         "sent": "E-mail de convite enviado para {{email}}.",
         "failed": "O e-mail de convite para {{email}} falhou. Compartilhe o link você mesmo.",
         "setup": "Configurar e-mail",
-        "log": "Abrir log de e-mail"
-      }
+        "log": "Abrir log de e-mail",
+        "notSent": "Nenhum e-mail foi enviado para este convite. Compartilhe o link ou envie por e-mail agora.",
+        "noRecord": "O log de e-mail não tem nenhuma mensagem para {{email}} sobre este convite.",
+        "noAccess": "Esta conta não pode ver se um e-mail foi enviado para {{email}}."
+      },
+      "qr": "Mostrar código QR",
+      "qrLabel": "Código QR do link de convite para {{email}}",
+      "qrHint": "Escaneie para abrir o convite em um celular."
+    },
+    "createLink": "Criar link",
+    "creatingLink": "Criando link...",
+    "linkOnly": "O e-mail não está configurado, então você recebe um link para compartilhar.",
+    "exists": "{{email}} já tem um convite aberto. Envie de novo ou revogue abaixo.",
+    "row": {
+      "details": "Detalhes do convite para {{email}}",
+      "copy": "Copiar link para {{email}}",
+      "linkGone": "O link só foi exibido na criação do convite.",
+      "sendNow": "Enviar por e-mail",
+      "sendAgain": "Enviar de novo",
+      "replaces": "Um novo link substitui o anterior.",
+      "revokeConfirm": "Revogar agora"
     }
   },
   "moveNode": {
@@ -108,6 +124,21 @@
     "cardsLabel": "Node de destino",
     "automaticCard": "Automático (recomendado)",
     "automaticCaption": "O agendador escolhe o melhor node pronto."
+  },
+  "registryFix": {
+    "noLogin": "Não foi possível baixar {{image}} de {{host}} e este app não tem login de registro vinculado.",
+    "hasLogin": "Não foi possível baixar {{image}} de {{host}}, mesmo com o login {{login}}.",
+    "plan": "O login adicionado ou escolhido é vinculado a {{app}} (atual: {{login}}) e {{image}} é implantada novamente.",
+    "none": "nenhum",
+    "add": "Adicionar login",
+    "use": "Usar {{name}} e reimplantar",
+    "working": "Vinculando o login e reimplantando...",
+    "done": "Login {{name}} vinculado e nova implantação iniciada.",
+    "approval": "Login {{name}} vinculado. A nova implantação aguarda aprovação.",
+    "changed": "O app mudou desde que estes valores foram exibidos, então nada foi vinculado. Confira e tente novamente.",
+    "wrongHost": "O login {{name}} foi salvo, mas é de outro registro e não foi vinculado.",
+    "attachFailed": "O login {{name}} foi salvo, mas não foi possível vinculá-lo: {{error}}",
+    "redeployFailed": "O login {{name}} está vinculado, mas a nova implantação falhou: {{error}}"
   },
   "deployNext": {
     "title": "Próximo passo recomendado",

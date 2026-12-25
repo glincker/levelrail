@@ -10,6 +10,7 @@ import {
   type AppImportItem,
   type AppImportSession,
 } from '../queries/appImport'
+import { useConnectDatabaseApp } from '../queries/databaseLinks'
 import { formatMemory, sourceLabel, verdictVariant } from './appImportFormat'
 import { AppImportConnect } from './AppImportConnect'
 import { EngineMark } from './EngineMark'
@@ -45,6 +46,41 @@ function Facts({ item }: { item: AppImportItem }) {
     )
   }
   return <p className="text-xs text-muted-foreground">{facts.join(' | ')}</p>
+}
+
+// The app only exists here once its stage step has run.
+const unstaged = ['planned', 'stage-failed', 'rolled-back']
+
+function LinkDatabase({ database, app }: { database: string; app: string }) {
+  const { t } = useTranslation('migration')
+  const link = useConnectDatabaseApp(database)
+  if (link.isSuccess)
+    return (
+      <p role="status" className="text-xs">
+        {t('appImport.inventory.linked', { name: database, app })}
+      </p>
+    )
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        size="sm"
+        variant="outline"
+        aria-label={t('appImport.inventory.linkLabel', {
+          name: database,
+          app,
+        })}
+        disabled={link.isPending}
+        onClick={() => link.mutate({ app })}
+      >
+        {t('appImport.inventory.link', { app })}
+      </Button>
+      {link.isError ? (
+        <span role="alert" className="text-xs text-destructive">
+          {link.error.message}
+        </span>
+      ) : null}
+    </div>
+  )
 }
 
 function Row({
@@ -123,6 +159,17 @@ function Row({
                 .join('; ')}
             </p>
           ) : null}
+          {item.target && !unstaged.includes(item.state)
+            ? e.databases?.map((d) =>
+                d.target ? (
+                  <LinkDatabase
+                    key={d.source_id}
+                    database={d.target}
+                    app={item.target ?? ''}
+                  />
+                ) : null,
+              )
+            : null}
         </div>
       </div>
       {e.findings && e.findings.length > 0 ? (

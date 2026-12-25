@@ -8,6 +8,7 @@ const (
 	KeyPipelineTestHistoryMaxTotalRows = "pipelines.test_history.max_total_rows"
 	KeyPipelineTestHistoryFlakyFlips   = "pipelines.test_history.flaky_flips"
 	KeyPipelineTestHistoryMaxScanRows  = "pipelines.test_history.max_scan_rows"
+	KeyPipelineTestMuteMaxDays         = "pipelines.test_mute.max_days"
 )
 
 func init() {
@@ -42,4 +43,9 @@ func init() {
 		Title:       "Pipeline test history: results read per request",
 		Description: "Most test results one history request reads, newest runs first, from 1000 to 2000000. The response says when older results were left out.",
 	}, 1000, 2000000)
+	registerLimit(Definition{
+		Key: KeyPipelineTestMuteMaxDays, Category: CategoryDeploys, Default: "30", Env: "APP_PIPELINE_TEST_MUTE_MAX_DAYS", Apply: ApplyLive,
+		Title:       "Pipeline test mutes: longest mute",
+		Description: "Most days a muted test stays muted, from 1 to 365. Applies to new mutes.",
+	}, 1, 365)
 }

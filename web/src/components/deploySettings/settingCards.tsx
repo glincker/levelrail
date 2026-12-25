@@ -38,6 +38,9 @@ export const SETTING_CARDS: Record<SettingsCardKey, Card> = {
         .RunnerPreferenceCard,
   ),
   port: byApp(async () => (await import('../PortEditor')).PortEditor),
+  registryLogin: byApp(
+    async () => (await import('../AppRegistryLoginCard')).AppRegistryLoginCard,
+  ),
   strategy: byApp(
     async () => (await import('../DeployStrategyEditor')).DeployStrategyEditor,
   ),

@@ -22,7 +22,9 @@ type appLoginGateResource struct {
 	App     string `json:"app"`
 	Enabled bool   `json:"enabled"`
 	// Allow is "app_viewers" or "admins".
-	Allow            string     `json:"allow"`
+	Allow string `json:"allow"`
+	// SetupHold is true while an install keeps the app closed until its setup is done.
+	SetupHold        bool       `json:"setup_hold,omitempty"`
 	InheritedFrom    string     `json:"inherited_from,omitempty"`
 	Domains          []string   `json:"domains"`
 	Warnings         []string   `json:"warnings"`
@@ -157,6 +159,7 @@ func (rt *Router) appLoginGateState(ctx context.Context, svc *store.DesiredServi
 	if found {
 		at := own.UpdatedAt
 		res.Enabled, res.Allow, res.UpdatedAt = own.Enabled, own.Allow, &at
+		res.SetupHold = own.Enabled && own.SetupHold
 	}
 	if !res.Enabled {
 		gated, err := rt.gate.ListLoginGatedApps(ctx)
@@ -226,6 +229,10 @@ func (rt *Router) handleSetAppLoginGate(w http.ResponseWriter, r *http.Request) 
 	state, err := rt.appLoginGateState(ctx, svc)
 	if err != nil {
 		rt.internalError(w, "api: login gate: read failed", err, slog.String("name", svc.Name))
+		return
+	}
+	if !req.Enabled && state.SetupHold && rt.callerIsAgentOrLink(r) {
+		writeError(w, http.StatusForbidden, "this app is closed until its setup is done; a person has to open it")
 		return
 	}
 	switch req.Allow {

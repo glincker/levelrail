@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderInRouter } from '@/test/renderInRouter'
 import { AgentBudgetControl } from './AgentBudgetControl'
 import { AgentTimeline } from './AgentTimeline'
-import { isAgentHeld, undoLink } from '../../lib/agentOperator'
+import { heldTarget, isAgentHeld, undoLink } from '../../lib/agentOperator'
 import type { DeployApprovalResource } from '../../types/deployApproval'
 
 const budget = {
@@ -111,5 +111,20 @@ describe('agent operator helpers', () => {
     } as DeployApprovalResource
     expect(isAgentHeld(a)).toBe(true)
     expect(isAgentHeld({ ...a, held_agent_id: undefined })).toBe(false)
+  })
+
+  it.each([
+    ['/apps/web/deploys', { path: '/apps/web/deploys' }],
+    ['/r/commits?provider=github', { path: '/r/commits', provider: 'github' }],
+    [
+      '/r/commits?connection=default&provider=gitlab',
+      { path: '/r/commits', provider: 'gitlab', connection: null },
+    ],
+    [
+      '/r/commits?connection=gc_2&provider=gitlab',
+      { path: '/r/commits', provider: 'gitlab', connection: 'gc_2' },
+    ],
+  ])('reads the provider and account of %s', (held_path, want) => {
+    expect(heldTarget({ held_path } as DeployApprovalResource)).toEqual(want)
   })
 })

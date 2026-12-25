@@ -207,3 +207,21 @@ func TestErrorFormat_RunPaths(t *testing.T) {
 }
 
 func x509UnknownAuthority() error { return x509.UnknownAuthorityError{} }
+
+func TestErrorNextStepForNamesACommandThatFits(t *testing.T) {
+	for _, tc := range []struct {
+		status    int
+		msg, want string
+	}{
+		{404, "get database \"x\": database not found", "databases list"},
+		{404, "app not found", "apps list"},
+		{409, "deploy already running", "status --apps"},
+		{429, "slow down", "again"},
+		{501, "telemetry is not configured", "doctor"},
+		{503, "unavailable", "doctor"},
+	} {
+		if got := errorNextStepFor(tc.status, tc.msg); !strings.Contains(got, tc.want) {
+			t.Errorf("%d %q: next = %q, want it to name %q", tc.status, tc.msg, got, tc.want)
+		}
+	}
+}

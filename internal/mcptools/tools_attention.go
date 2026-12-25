@@ -9,6 +9,9 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
+// The API and the CLI replace this with the brand's command in their own init, which runs later.
+func init() { attention.ClientCommand = cliName }
+
 // attentionOutput wraps the items because MCP structured output must be an object.
 type attentionOutput struct {
 	Items []attention.Item `json:"items"`

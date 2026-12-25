@@ -109,6 +109,7 @@ type controllerGuard struct {
 	panics     int64
 	throttled  int64
 	skippedOpn int64
+	revision   string
 }
 
 // BreakerStatus is one controller's circuit breaker and rate limit state.
@@ -261,6 +262,20 @@ func (g *Guard) After(name string, err error, panicked bool) {
 		c.trips++
 	}
 	c.state, c.openUntil = BreakerOpen, now.Add(wait)
+}
+
+// Revise notes the desired-state revision name runs with and reports whether it
+// moved since the last call. An empty revision is never tracked.
+func (g *Guard) Revise(name, revision string) bool {
+	if revision == "" {
+		return false
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	c := g.entry(name)
+	moved := c.revision != "" && c.revision != revision
+	c.revision = revision
+	return moved
 }
 
 // Status snapshots the guard for the health page.

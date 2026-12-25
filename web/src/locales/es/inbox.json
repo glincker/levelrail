@@ -6,6 +6,7 @@
     "reset": "Restablecer valores predeterminados",
     "resetToast": "Alertas predeterminadas restablecidas",
     "resetError": "No se pudieron restablecer las alertas predeterminadas.",
+    "rootOnly": "Solo una cuenta root puede cambiar estas alertas.",
     "emptyTitle": "No hay alertas predeterminadas",
     "emptyBody": "Las alertas predeterminadas se crean en el primer arranque. Las que hayas eliminado siguen eliminadas.",
     "toggleLabel": "Activar {{name}}",
@@ -113,7 +114,10 @@
       "approvalDetail": "{{action}} {{image}}, solicitado por {{who}}",
       "deployTitle": "Falló el despliegue de {{app}}",
       "upgradeSucceeded": "La actualización a {{version}} se completó",
-      "upgradeDetail": "Actualizado de {{from}} a {{to}}"
+      "upgradeDetail": "Actualizado de {{from}} a {{to}}",
+      "previewApprovalTitle": "La vista previa de {{app}} PR #{{number}} espera aprobación",
+      "previewFailedTitle": "Falló la vista previa de {{app}} PR #{{number}}",
+      "previewDetail": "Rama {{branch}}"
     },
     "count_one": "{{count}} elemento, {{unread}} sin leer",
     "count_other": "{{count}} elementos, {{unread}} sin leer",

@@ -4,13 +4,17 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { FirewallTestProviders } from '../../test/firewallI18n'
 import { jsonResponse, mockFirewallApi } from '../../test/firewallApi'
 import type {
+  FwBreakdown,
+  FwNumbers,
   FwRule,
+  FwSelection,
   FwSettings,
   FwStatus,
   FwTraffic,
 } from '../../queries/firewallEdge'
 import { AuditView } from './AuditView'
 import { BansTable } from './BansTable'
+import { BreakdownCard } from './BreakdownCard'
 import { PortsView } from './PortsView'
 import { OverviewView } from './OverviewView'
 import { RulesView } from './RulesView'
@@ -108,19 +112,68 @@ const settings: FwSettings = {
   attack_challenge: false,
   default_ai_bot_agents: ['gptbot', 'claudebot'],
   max_ai_bot_agents: 256,
+  verified_bots: true,
+  verified_clients: [],
+  default_verified_clients: [],
+  max_verified_clients: 32,
+  scanner_mode: 'suggest',
+  scanner_paths: [],
+  default_scanner_paths: [],
+  max_scanner_paths: 256,
+}
+
+const numbers = (over: Partial<FwNumbers> = {}): FwNumbers => ({
+  requests: 0,
+  blocked: 0,
+  bots: 0,
+  errors: 0,
+  client_errors: 0,
+  classes: {
+    page: 0,
+    api: 0,
+    asset: 0,
+    bot: 0,
+    monitor: 0,
+    prefetch: 0,
+    ignored: 0,
+    other: 0,
+  },
+  cached: 0,
+  origin: 0,
+  cache_hit_rate: 0,
+  ...over,
+})
+
+const breakdown: FwBreakdown = {
+  range: '1h',
+  from: '2026-10-17T10:00:00Z',
+  totals: numbers(),
+  apps: [],
+  dashboard_on_edge: true,
+  limited: false,
 }
 
 function install(routes: Record<string, unknown>) {
-  const api = mockFirewallApi(routes)
+  const api = mockFirewallApi({
+    'GET /api/v1/firewall/edge/breakdown': breakdown,
+    ...routes,
+  })
   vi.stubGlobal('fetch', vi.fn(api.fn))
   return api
 }
 
-function OverviewHarness({ onNew = vi.fn() }: { onNew?: () => void }) {
+function OverviewHarness({
+  onNew = vi.fn(),
+  onSelect = vi.fn(),
+}: {
+  onNew?: () => void
+  onSelect?: (next: FwSelection) => void
+}) {
   const actions = useFirewallActions({ scope: '', onCreateRule: vi.fn() })
   return (
     <OverviewView
-      scope=""
+      selection={{ source: 'apps' }}
+      onSelect={onSelect}
       range="1h"
       actions={actions}
       onOpenRules={vi.fn()}
@@ -131,7 +184,7 @@ function OverviewHarness({ onNew = vi.fn() }: { onNew?: () => void }) {
 
 function TrafficHarness({ onCreate = vi.fn() }: { onCreate?: () => void }) {
   const actions = useFirewallActions({ scope: '', onCreateRule: onCreate })
-  return <TrafficView scope="" actions={actions} />
+  return <TrafficView selection={{}} actions={actions} />
 }
 
 function RulesHarness({
@@ -283,6 +336,50 @@ describe('OverviewView', () => {
     expect(
       screen.queryByRole('button', { name: 'Try again' }),
     ).not.toBeInTheDocument()
+  })
+})
+
+describe('BreakdownCard', () => {
+  it('keeps Levelrail apart from the apps and filters on a click', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    install({
+      'GET /api/v1/firewall/edge/breakdown': {
+        ...breakdown,
+        apps: [
+          {
+            app: 'shop',
+            cache_enabled: true,
+            domains: [
+              {
+                domain: 'shop.example.com',
+                cache_enabled: true,
+                ...numbers({ requests: 90 }),
+              },
+            ],
+            ...numbers({
+              requests: 90,
+              cached: 60,
+              origin: 30,
+              cache_hit_rate: 0.75,
+            }),
+          },
+        ],
+        platform: {
+          cache_enabled: false,
+          domains: [],
+          ...numbers({ requests: 12 }),
+        },
+      } satisfies FwBreakdown,
+    })
+    wrap(<BreakdownCard range="1h" onSelect={onSelect} />)
+    expect(await screen.findByText('75% hits')).toBeInTheDocument()
+    expect(screen.getByText('60 cached, 30 from the app')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Levelrail itself' }))
+    expect(onSelect).toHaveBeenLastCalledWith({ source: 'platform' })
+    await user.click(screen.getByRole('button', { name: 'Domains of shop' }))
+    await user.click(screen.getByRole('button', { name: /shop\.example\.com/ }))
+    expect(onSelect).toHaveBeenLastCalledWith({ scope: 'shop.example.com' })
   })
 })
 

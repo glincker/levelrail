@@ -11,6 +11,7 @@ import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { Switch } from '@/components/ui/switch'
 import { useEdgeAccess } from '../../queries/edgeAccess'
 import { formatTime } from '@/lib/formatDate'
+import { RequestActions } from './RequestActions'
 
 /** EdgeAccessPanel lists recent edge requests with their request and trace ids. */
 export function EdgeAccessPanel({ app }: { app: string }) {
@@ -107,6 +108,7 @@ export function EdgeAccessPanel({ app }: { app: string }) {
                       {formatTime(new Date(r.time))} {r.request_id}
                       {r.trace_id ? ` ${r.trace_id}` : ''}
                     </span>
+                    <RequestActions app={app} record={r} />
                   </span>
                   <span className="tabular-nums text-muted-foreground">
                     {Math.round(r.duration_ms)} ms

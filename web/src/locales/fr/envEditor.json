@@ -33,7 +33,9 @@
     "vaultKey": "Champ",
     "hidesIn": "Se masque dans {{seconds}} s",
     "replacePlaceholder": "Nouvelle valeur",
-    "valuePlaceholder": "Valeur"
+    "valuePlaceholder": "Valeur",
+    "retype": "Saisissez à nouveau la valeur",
+    "retypeBlocked": "Avant la vérification, saisissez à nouveau la valeur ou retirez la variable : {{keys}}."
   },
   "sensitive": {
     "badge": "Sensible",
@@ -53,7 +55,8 @@
     "markSensitive": "Marquer comme sensible",
     "markPlain": "Afficher la valeur aux lecteurs",
     "useAutomatic": "Utiliser la détection automatique",
-    "convert": "Convertir en secret"
+    "convert": "Convertir en secret",
+    "rename": "Renommer"
   },
   "toolbar": {
     "add": "Ajouter une variable",
@@ -153,6 +156,18 @@
     "pending": "Conversion...",
     "done": "{{key}} est maintenant un secret."
   },
+  "rename": {
+    "title": "Renommer {{key}}",
+    "description": "La valeur reste la même et est déplacée sur le serveur. Elle n'est jamais affichée.",
+    "label": "Nouveau nom",
+    "consequence": "L'app en cours d'exécution conserve l'ancien nom jusqu'à ce que vous la redémarriez ou la redéployiez. Mettez à jour le code qui le lit.",
+    "cancel": "Annuler",
+    "confirm": "Renommer",
+    "pending": "Renommage...",
+    "done": "{{from}} s'appelle maintenant {{to}}.",
+    "locked": "Ce secret est verrouillé. Le renommer quand même ? Il garde sa valeur et reste verrouillé.",
+    "confirmLocked": "Renommer le secret verrouillé"
+  },
   "errors": {
     "revealDisabled": "La révélation est désactivée sur ce serveur.",
     "writeOnly": "Les secrets de cette app sont en écriture seule.",
@@ -161,6 +176,12 @@
   "advanced": {
     "title": "Aperçu, branche et comparaison d'environnements",
     "description": "Valeurs utilisées uniquement par les déploiements d'aperçu et les builds par branche, ainsi qu'une comparaison avec d'autres environnements."
+  },
+  "runLocally": {
+    "title": "Exécuter en local",
+    "description": "Exécute une commande sur votre ordinateur avec les variables de cette application. Remplacez npm run dev par votre commande.",
+    "withDatabases": "Exécute une commande sur votre ordinateur avec les variables de cette application et ouvre un port local vers chaque base de données liée jusqu'à la fin. Remplacez npm run dev par votre commande.",
+    "secrets": "Les valeurs secrètes sont omises. Activez-les une fois avec levelrail-cli env run --enable-secrets, puis ajoutez --include-secrets. Votre mot de passe est demandé et rien n'est écrit sur le disque."
   },
   "bound": {
     "title": "Ressources connectées",
@@ -272,5 +293,16 @@
   "filter": {
     "label": "Filtrer par nom",
     "none": "Aucun nom de variable ne contient « {{query}} »."
+  },
+  "note": {
+    "add": "Ajouter une note",
+    "edit": "Modifier la note",
+    "title": "Note sur {{key}}",
+    "label": "Note",
+    "placeholder": "À quoi elle sert et où la trouver",
+    "hint": "Toute personne qui voit cette application peut lire la note. N'y mettez pas la valeur. Effacez le texte pour supprimer la note.",
+    "save": "Enregistrer la note",
+    "saving": "Enregistrement...",
+    "cancel": "Annuler"
   }
 }

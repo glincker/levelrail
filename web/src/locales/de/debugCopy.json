@@ -1,0 +1,19 @@
+{
+  "button": "Diese Version debuggen",
+  "title": "{{name}} debuggen",
+  "description": "Öffnet eine Shell in einer Kopie dieser Version, die wartet, statt die App zu starten. So können Sie Dateien ansehen und den Startbefehl von Hand ausführen.",
+  "factSame": "Sie hat das Image, die Variablen, die Secrets und das Netzwerk der App.",
+  "factIsolated": "Sie bekommt keine Domain, keine Ports und keine Volumes. Kein Besucher erreicht sie, und gespeicherte Daten bleiben unberührt.",
+  "factLimit": "Sie hat ein Speicher- und Zeitlimit und wird nach Ablauf entfernt.",
+  "start": "Kopie starten und Shell öffnen",
+  "starting": "Kopie wird gestartet...",
+  "existing": "Bereits laufende Kopien",
+  "expires": "Wird entfernt um {{time}}",
+  "terminal": "Eine echte Shell in dieser Debug-Kopie, nicht in der laufenden App. Beim Schließen des Fensters endet die Shell, die Kopie bleibt bis zu ihrem Ablauf bestehen.",
+  "open": "Shell öffnen",
+  "remove": "Kopie entfernen",
+  "removing": "Wird entfernt...",
+  "command": "Die App startet mit diesem Befehl",
+  "copy": "Kopieren",
+  "copied": "Kopiert"
+}

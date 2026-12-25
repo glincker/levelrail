@@ -23,7 +23,7 @@ func (db *DB) ReapDeployAttempt(ctx context.Context, a DeployAttempt, reason str
 	// One statement, so a late finish never sees a failed row without the reason that closes it.
 	reason = secretmask.Mask(reason)
 	res, err := db.ExecContext(ctx, `
-		UPDATE deploy_attempts SET status = ?, finished_at = ?, error = ?, reason = ?
+		UPDATE deploy_attempts SET status = ?, finished_at = ?, error = ?, reason = ?, `+dropHeldVariables+`
 		WHERE id = ? AND status = ?
 	`, DeployAttemptStatusFailed, now.UTC().Format(time.RFC3339Nano), reason, reason, a.ID, DeployAttemptStatusRunning)
 	moved, err := movedRows(res, err, "reap deploy attempt", a.ID)

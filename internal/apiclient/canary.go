@@ -47,6 +47,28 @@ type CanaryResource struct {
 	StatusReason string          `json:"status_reason,omitempty"`
 	Progress     *CanaryProgress `json:"progress,omitempty"`
 	LastOutcome  *CanaryOutcome  `json:"last_outcome,omitempty"`
+	Ref          string          `json:"ref,omitempty"`
+	CommitSHA    string          `json:"commit_sha,omitempty"`
+	Build        *CanaryBuild    `json:"build,omitempty"`
+	GitRef       string          `json:"git_ref,omitempty"`
+	Services     []CanaryService `json:"services,omitempty"`
+}
+
+// CanaryService is one service of a repository that deploys several. A canary of it is started on Name.
+type CanaryService struct {
+	Name    string `json:"name"`
+	Service string `json:"service"`
+	FromGit bool   `json:"from_git"`
+	Active  bool   `json:"active"`
+	Reason  string `json:"reason,omitempty"`
+}
+
+// CanaryBuild is a canary whose image is still being built from git.
+type CanaryBuild struct {
+	Ref       string    `json:"ref"`
+	Weight    int       `json:"weight"`
+	StartedAt time.Time `json:"started_at"`
+	DeployID  string    `json:"deploy_id"`
 }
 
 // CanaryStep is one weight and how long to hold it: a duration or "manual".
@@ -59,7 +81,8 @@ type CanaryStep struct {
 // starts a manual canary; Stages (or Staged) starts one the control plane walks
 // up and rolls back on its own. Zero values use the server defaults.
 type CanaryStartRequest struct {
-	Image        string       `json:"image"`
+	Image        string       `json:"image,omitempty"`
+	Ref          string       `json:"ref,omitempty"`
 	Weight       int          `json:"weight,omitempty"`
 	Staged       bool         `json:"staged,omitempty"`
 	Stages       []int        `json:"stages,omitempty"`

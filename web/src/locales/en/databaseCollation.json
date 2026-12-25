@@ -1,0 +1,54 @@
+{
+  "title": "Text indexes",
+  "checkAgain": "Check again",
+  "checking": "Checking",
+  "rebuild": "Rebuild indexes",
+  "needsRoot": "Only a root user can rebuild the indexes.",
+  "amount": "Indexes to rebuild: {{n}}, about {{size}}. The database stays online.",
+  "unusable": "Postgres does not use these indexes, because building them did not finish:",
+  "stop": "Stop",
+  "stopping": "Stopping",
+  "progress": "Index rebuild progress",
+  "current": "Working on {{index}}",
+  "mayLeave": "You can leave this page, the rebuild goes on.",
+  "dialogTitle": "Rebuild text indexes of {{database}}",
+  "dialogSubtitle": "One index at a time, while the database stays online.",
+  "unknownVersion": "unknown",
+  "truncated": "The list is shortened. The totals count every index.",
+  "online": "Reads and writes go on. Each index is replaced only when its new copy is complete.",
+  "waits": "Backups, restores and upgrades of this database wait until the rebuild ends.",
+  "schemaChanges": "Do not deploy schema changes to this database until the rebuild ends.",
+  "disk": "Free disk space needed: {{need}}. Free now: {{free}}.",
+  "readCopies": "Read copies that follow this server: {{n}}. They get the new indexes from it and must run the same image.",
+  "allowBlocking": "Also rebuild exclusion constraints ({{n}}). Reads and writes of their tables wait meanwhile.",
+  "removeLeftovers": "Also remove unfinished index copies ({{n}}).",
+  "confirm": "Type {{database}} to confirm",
+  "planChanged": "The indexes changed since you opened this plan. Review it and confirm again.",
+  "cancel": "Cancel",
+  "starting": "Starting",
+  "badge": {
+    "ok": "Up to date",
+    "changed": "Rebuild needed",
+    "unknown": "Cannot tell",
+    "unreadable": "Not readable"
+  },
+  "state": {
+    "ok": "The text indexes of {{database}} match the system library of its image.",
+    "changed": "{{database}} was created with another system library, which sorts text differently. Its text indexes may be out of order, so a search can miss rows.",
+    "unknown": "This image or Postgres version does not say which sorting rules the indexes of {{database}} were built with. Rebuild them once to be sure.",
+    "unreadable": "Not every database on this server could be read."
+  },
+  "run": {
+    "running": "Rebuilding: {{done}} of {{total}} indexes done",
+    "succeeded": "Rebuilt {{done}} of {{total}} indexes, no problems found",
+    "incomplete": "Rebuilt {{done}} of {{total}} indexes, some need your attention",
+    "canceled": "Stopped after {{done}} of {{total}} indexes. Start again to go on.",
+    "failed": "Ended after {{done}} of {{total}} indexes"
+  },
+  "column": {
+    "database": "Database",
+    "recorded": "Built with",
+    "actual": "Image has",
+    "indexes": "Indexes"
+  }
+}

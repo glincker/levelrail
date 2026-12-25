@@ -269,8 +269,8 @@ func TestTeardownPreviewEphemeralDatabase_HalfSucceeded_ThenRetrySucceeds(t *tes
 	if err != nil {
 		t.Fatalf("preview environment row missing after failed teardown: %v", err)
 	}
-	if failedPreview.Status != store.PreviewStatusFailed {
-		t.Errorf("preview.Status = %q, want %q", failedPreview.Status, store.PreviewStatusFailed)
+	if failedPreview.Status != store.PreviewStatusRemoving {
+		t.Errorf("preview.Status = %q, want %q", failedPreview.Status, store.PreviewStatusRemoving)
 	}
 
 	runtime.removeErr = nil

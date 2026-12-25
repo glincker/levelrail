@@ -13,6 +13,7 @@
     "title": "Deploy status",
     "now": "Right now",
     "next": {
+      "heldNode": "It runs by itself when the server is back. Cancel it to drop it.",
       "queued": "It starts automatically when the deploy ahead of it finishes.",
       "held": "Release it from the deploy history, or wait for the freeze window to end.",
       "building": "When the build succeeds, the new container starts and must pass its health check before it receives traffic.",
@@ -37,6 +38,7 @@
       "buildDone": "Build finished"
     },
     "headline": {
+      "heldNode": "This deploy waits for {{node}} to come back.",
       "queued": "This deploy is queued behind another one.",
       "queuedWhy": "This deploy is queued: {{reason}}.",
       "held": "This deploy is held. {{reason}}",
@@ -434,6 +436,27 @@
     "rollbackStarted": "Rollback triggered.",
     "rollbackFailed": "Could not roll back."
   },
+  "repoFix": {
+    "title": "Fix in your repository",
+    "intro": "This change to {{repo}} addresses the cause. Nothing is written until you open the pull request, and it is never merged for you.",
+    "newFile": "{{path}} (new file)",
+    "changed": "This file changed after the failed deploy. The preview shows the current version.",
+    "switchBuild": "After you merge, set the build method to Dockerfile.",
+    "open": "Open pull request",
+    "opening": "Opening...",
+    "target": "Opens a pull request into {{base}}.",
+    "defaultBranch": "the default branch",
+    "opened": "Pull request #{{number}} is open",
+    "diffLabel": "Change to {{path}}",
+    "noConnection": "A code change could fix this build, but this app has no git connection that can open a pull request.",
+    "hasSecret": "A code change could fix this build, but the file looks like it contains a credential, so it is not shown. Remove the credential first.",
+    "mergeRequest": {
+      "intro": "This change to {{repo}} addresses the cause. Nothing is written until you open the merge request, and it is never merged for you.",
+      "open": "Open merge request",
+      "target": "Opens a merge request into {{base}}.",
+      "opened": "Merge request #{{number}} is open"
+    }
+  },
   "repair": {
     "title": "Fix-it repair",
     "intro": "Get typed fix proposals for this failed deploy. Nothing changes until you approve one.",
@@ -531,6 +554,18 @@
       "cached": "already on this server",
       "noCredential": "public image, no sign-in",
       "other": "not needed"
-    }
+    },
+    "pace": {
+      "faster": "{{diff}} faster than the last successful deploy ({{last}})",
+      "slower": "{{diff}} slower than the last successful deploy ({{last}})",
+      "same": "About the same as the last successful deploy ({{last}})",
+      "reference": "The last successful deploy took {{last}}"
+    },
+    "fix": "Fix: {{fix}}"
+  },
+  "liveUrl": {
+    "title": "Your app is live",
+    "copy": "Copy URL",
+    "addDomain": "Add a domain"
   }
 }

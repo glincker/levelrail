@@ -17,6 +17,8 @@ const appsRepairUsageText = `Usage:
   %[1]s apps repair <name> --session ID --approve N --rev R [--wait]  apply proposal N and redeploy
   %[1]s apps repair <name> --session ID --close               end the repair
   %[1]s apps repair <name> --list                             list this app's repairs
+  %[1]s apps repair <name> --repo-fix [--deploy ID]           show the repository change that fixes a failed build
+  %[1]s apps repair <name> --open-pr CODE --digest D --deploy ID  open a pull request with the change you reviewed
 
 Fixes are deterministic proposals; no external model is called and nothing
 changes until a proposal is approved. Approving needs the same permissions as
@@ -33,6 +35,8 @@ type repairFlags struct {
 	confirm, override       bool
 	interval, timeout       time.Duration
 	inputs                  stringMapFlag
+	repoFix                 bool
+	openPR, digest          string
 }
 
 func runAppsRepair(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -52,6 +56,9 @@ func runAppsRepair(prog string, args []string, stdout, stderr io.Writer, lookupE
 	fs.BoolVar(&f.wait, "wait", false, "wait until the repair result is known; exits non-zero unless fixed")
 	fs.DurationVar(&f.interval, "poll-interval", 5*time.Second, "with --wait, how often to check")
 	fs.DurationVar(&f.timeout, "timeout", 20*time.Minute, "with --wait, how long to wait")
+	fs.BoolVar(&f.repoFix, "repo-fix", false, "show the file change in the repository that would fix a failed build (GitHub)")
+	fs.StringVar(&f.openPR, "open-pr", "", "open a pull request with the change of this code, as printed by --repo-fix")
+	fs.StringVar(&f.digest, "digest", "", "with --open-pr, the digest of the change you reviewed")
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, appsRepairUsageText, prog)
 		fs.PrintDefaults()
@@ -66,7 +73,13 @@ func runAppsRepair(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if f.approve != 0 && f.rev == 0 {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--approve needs --rev, printed with the proposals you reviewed"))
 	}
+	if f.openPR != "" && (f.digest == "" || f.deploy == "") {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--open-pr needs --digest and --deploy, printed by --repo-fix with the change you reviewed"))
+	}
 	ctx := context.Background()
+	if f.repoFix || f.openPR != "" {
+		return runRepoFix(ctx, prog, client, name, f, stdout, stderr, jsonOut, of)
+	}
 	if f.list {
 		sessions, err := client.ListRepairs(ctx, name)
 		if err != nil {

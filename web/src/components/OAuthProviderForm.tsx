@@ -17,8 +17,10 @@ import {
 } from './ui/field'
 import { FormSection, StickySaveBar } from './ui/form-section'
 import { Input } from './ui/input'
+import { Summary } from './ui/summary'
 import { Switch } from './ui/switch'
 import { toast } from './ui/toast'
+import { useServerBase } from '../lib/serverAddress'
 
 interface SchemaMessages {
   clientId: string
@@ -111,9 +113,12 @@ type FormValues = z.infer<ReturnType<typeof buildSchema>>
 export function OAuthProviderForm({
   settings,
   label,
+  guided,
 }: {
   settings: OAuthProviderSettings
   label: string
+  /** Asks for the credentials alone and turns sign-in on with them. */
+  guided?: { submitLabel: string; onSaved: () => void }
 }) {
   const { t } = useTranslation('settings')
   const updateSettings = useUpdateOAuthProviderSettings()
@@ -121,7 +126,8 @@ export function OAuthProviderForm({
   const isGitLab = settings.provider === 'gitlab'
   const isCognito = settings.provider === 'cognito'
   const isMicrosoft = settings.provider === 'microsoft'
-  const callback = callbackUrl(window.location.origin, settings.provider)
+  const { base } = useServerBase()
+  const callback = callbackUrl(base, settings.provider)
   const id = (suffix: string) => `${settings.provider}-${suffix}`
 
   const { control, register, handleSubmit, reset, formState } =
@@ -137,7 +143,7 @@ export function OAuthProviderForm({
         }),
       ),
       values: {
-        enabled: settings.enabled,
+        enabled: Boolean(guided) || settings.enabled,
         clientId: settings.client_id ?? '',
         clientSecret: '',
         allowedEmailDomain: settings.allowed_email_domain ?? '',
@@ -168,6 +174,7 @@ export function OAuthProviderForm({
             title: t('oauthPage.saved', { provider: label }),
             type: 'success',
           })
+          guided?.onSaved()
         },
       },
     )
@@ -177,12 +184,189 @@ export function OAuthProviderForm({
     void copyText(callback, undefined, { title: t('oauthPage.callbackCopied') })
   }
 
+  const credentials = (
+    <FieldGroup className="grid gap-4 @xl:grid-cols-2">
+      {guided ? null : (
+        <Field className="@xl:col-span-2">
+          <FieldLabel htmlFor={id('callback')}>
+            {t('oauthPage.callbackLabel')}
+          </FieldLabel>
+          <div className="flex gap-2">
+            <Input
+              id={id('callback')}
+              readOnly
+              value={callback}
+              className="font-mono"
+              onFocus={(e) => {
+                e.currentTarget.select()
+              }}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label={t('oauthPage.copyCallback')}
+              onClick={copyCallback}
+            >
+              <CopyGlassIcon size="1.4em" aria-hidden="true" />
+            </Button>
+          </div>
+        </Field>
+      )}
+      {isGitLab ? (
+        <Field>
+          <FieldLabel htmlFor={id('issuer-url')}>
+            {t('oauthPage.instanceUrl.label')}
+          </FieldLabel>
+          <Input
+            id={id('issuer-url')}
+            {...register('issuerUrl')}
+            placeholder="https://gitlab.example.com"
+            className="font-mono"
+          />
+          <FieldDescription>{t('oauthPage.instanceUrl.hint')}</FieldDescription>
+          <FieldError errors={[formState.errors.issuerUrl]} />
+        </Field>
+      ) : null}
+      {isCognito ? (
+        <Field>
+          <FieldLabel htmlFor={id('issuer-url')}>
+            {t('oauthPage.userPoolId.label')}
+          </FieldLabel>
+          <Input
+            id={id('issuer-url')}
+            {...register('issuerUrl')}
+            placeholder="us-east-1_AbC123"
+            className="font-mono"
+          />
+          <FieldDescription>{t('oauthPage.userPoolId.hint')}</FieldDescription>
+          <FieldError errors={[formState.errors.issuerUrl]} />
+        </Field>
+      ) : null}
+      {isMicrosoft ? (
+        <Field>
+          <FieldLabel htmlFor={id('tenant-id')}>
+            {t('oauthPage.tenantId.label')}
+          </FieldLabel>
+          <Input
+            id={id('tenant-id')}
+            {...register('tenantId')}
+            placeholder="00000000-0000-0000-0000-000000000000"
+            className="font-mono"
+          />
+          <FieldDescription>{t('oauthPage.tenantId.hint')}</FieldDescription>
+          <FieldError errors={[formState.errors.tenantId]} />
+        </Field>
+      ) : null}
+      {isOIDC ? (
+        <>
+          <Field>
+            <FieldLabel htmlFor={id('issuer-url')}>
+              {t('oauthPage.issuerUrl.label')}
+            </FieldLabel>
+            <Input
+              id={id('issuer-url')}
+              {...register('issuerUrl')}
+              placeholder="https://idp.example.com"
+              className="font-mono"
+            />
+            <FieldDescription>{t('oauthPage.issuerUrl.hint')}</FieldDescription>
+            <FieldError errors={[formState.errors.issuerUrl]} />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={id('display-name')}>
+              {t('oauthPage.displayName.label')}
+            </FieldLabel>
+            <Input
+              id={id('display-name')}
+              {...register('displayName')}
+              placeholder="Okta"
+            />
+            <FieldDescription>
+              {t('oauthPage.displayName.hint')}
+            </FieldDescription>
+          </Field>
+        </>
+      ) : null}
+      <Field>
+        <FieldLabel htmlFor={id('client-id')}>
+          {t('oauthPage.clientId')}
+        </FieldLabel>
+        <Input
+          id={id('client-id')}
+          {...register('clientId')}
+          className="font-mono"
+          autoComplete="off"
+        />
+        <FieldError errors={[formState.errors.clientId]} />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor={id('client-secret')}>
+          {t('oauthPage.clientSecret.label')}
+        </FieldLabel>
+        <Input
+          id={id('client-secret')}
+          type="password"
+          autoComplete="new-password"
+          {...register('clientSecret')}
+          placeholder={
+            settings.has_client_secret
+              ? t('oauthPage.clientSecret.unchanged')
+              : ''
+          }
+        />
+        <FieldDescription>
+          {settings.has_client_secret
+            ? t('oauthPage.clientSecret.stored')
+            : t('oauthPage.clientSecret.neverShown')}
+        </FieldDescription>
+        <FieldError errors={[formState.errors.clientSecret]} />
+      </Field>
+    </FieldGroup>
+  )
+  const restrict = (
+    <Field>
+      <FieldLabel htmlFor={id('domain')}>
+        {t('oauthPage.restrict.label')}
+      </FieldLabel>
+      <Input
+        id={id('domain')}
+        {...register('allowedEmailDomain')}
+        placeholder="example.com"
+      />
+    </Field>
+  )
+
+  if (guided)
+    return (
+      <form
+        onSubmit={(e) => {
+          void onSubmit(e)
+        }}
+        className="@container space-y-4"
+      >
+        {credentials}
+        <details>
+          <Summary className="text-sm">{t('oauthPage.restrict.title')}</Summary>
+          <div className="pt-3">{restrict}</div>
+        </details>
+        {updateSettings.isError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {updateSettings.error.message}
+          </p>
+        ) : null}
+        <Button type="submit" disabled={updateSettings.isPending}>
+          {guided.submitLabel}
+        </Button>
+      </form>
+    )
+
   return (
     <form
       onSubmit={(e) => {
         void onSubmit(e)
       }}
-      className="space-y-2"
+      className="@container space-y-2"
     >
       <div className="flex items-center justify-between gap-3 pb-2">
         <FieldLabel htmlFor={id('enabled')} className="text-sm font-normal">
@@ -210,150 +394,7 @@ export function OAuthProviderForm({
           updateSettings.isError ? updateSettings.error.message : undefined
         }
       >
-        <FieldGroup className="gap-4">
-          <Field>
-            <FieldLabel htmlFor={id('callback')}>
-              {t('oauthPage.callbackLabel')}
-            </FieldLabel>
-            <div className="flex gap-2">
-              <Input
-                id={id('callback')}
-                readOnly
-                value={callback}
-                className="font-mono"
-                onFocus={(e) => {
-                  e.currentTarget.select()
-                }}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label={t('oauthPage.copyCallback')}
-                onClick={copyCallback}
-              >
-                <CopyGlassIcon size="1.4em" aria-hidden="true" />
-              </Button>
-            </div>
-          </Field>
-          {isGitLab ? (
-            <Field>
-              <FieldLabel htmlFor={id('issuer-url')}>
-                {t('oauthPage.instanceUrl.label')}
-              </FieldLabel>
-              <Input
-                id={id('issuer-url')}
-                {...register('issuerUrl')}
-                placeholder="https://gitlab.example.com"
-                className="font-mono"
-              />
-              <FieldDescription>
-                {t('oauthPage.instanceUrl.hint')}
-              </FieldDescription>
-              <FieldError errors={[formState.errors.issuerUrl]} />
-            </Field>
-          ) : null}
-          {isCognito ? (
-            <Field>
-              <FieldLabel htmlFor={id('issuer-url')}>
-                {t('oauthPage.userPoolId.label')}
-              </FieldLabel>
-              <Input
-                id={id('issuer-url')}
-                {...register('issuerUrl')}
-                placeholder="us-east-1_AbC123"
-                className="font-mono"
-              />
-              <FieldDescription>
-                {t('oauthPage.userPoolId.hint')}
-              </FieldDescription>
-              <FieldError errors={[formState.errors.issuerUrl]} />
-            </Field>
-          ) : null}
-          {isMicrosoft ? (
-            <Field>
-              <FieldLabel htmlFor={id('tenant-id')}>
-                {t('oauthPage.tenantId.label')}
-              </FieldLabel>
-              <Input
-                id={id('tenant-id')}
-                {...register('tenantId')}
-                placeholder="00000000-0000-0000-0000-000000000000"
-                className="font-mono"
-              />
-              <FieldDescription>
-                {t('oauthPage.tenantId.hint')}
-              </FieldDescription>
-              <FieldError errors={[formState.errors.tenantId]} />
-            </Field>
-          ) : null}
-          {isOIDC ? (
-            <>
-              <Field>
-                <FieldLabel htmlFor={id('issuer-url')}>
-                  {t('oauthPage.issuerUrl.label')}
-                </FieldLabel>
-                <Input
-                  id={id('issuer-url')}
-                  {...register('issuerUrl')}
-                  placeholder="https://idp.example.com"
-                  className="font-mono"
-                />
-                <FieldDescription>
-                  {t('oauthPage.issuerUrl.hint')}
-                </FieldDescription>
-                <FieldError errors={[formState.errors.issuerUrl]} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor={id('display-name')}>
-                  {t('oauthPage.displayName.label')}
-                </FieldLabel>
-                <Input
-                  id={id('display-name')}
-                  {...register('displayName')}
-                  placeholder="Okta"
-                />
-                <FieldDescription>
-                  {t('oauthPage.displayName.hint')}
-                </FieldDescription>
-              </Field>
-            </>
-          ) : null}
-          <Field>
-            <FieldLabel htmlFor={id('client-id')}>
-              {t('oauthPage.clientId')}
-            </FieldLabel>
-            <Input
-              id={id('client-id')}
-              {...register('clientId')}
-              className="font-mono"
-              autoComplete="off"
-            />
-            <FieldError errors={[formState.errors.clientId]} />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor={id('client-secret')}>
-              {t('oauthPage.clientSecret.label')}
-            </FieldLabel>
-            <Input
-              id={id('client-secret')}
-              type="password"
-              autoComplete="new-password"
-              {...register('clientSecret')}
-              placeholder={
-                settings.has_client_secret
-                  ? t('oauthPage.clientSecret.unchanged')
-                  : ''
-              }
-            />
-            <FieldDescription>
-              {settings.has_client_secret
-                ? t('oauthPage.clientSecret.stored')
-                : t('oauthPage.clientSecret.neverShown')}
-            </FieldDescription>
-            <FieldError errors={[formState.errors.clientSecret]} />
-          </Field>
-        </FieldGroup>
+        {credentials}
       </FormSection>
 
       <FormSection
@@ -361,16 +402,7 @@ export function OAuthProviderForm({
         title={t('oauthPage.restrict.title')}
         description={t('oauthPage.restrict.description')}
       >
-        <Field>
-          <FieldLabel htmlFor={id('domain')}>
-            {t('oauthPage.restrict.label')}
-          </FieldLabel>
-          <Input
-            id={id('domain')}
-            {...register('allowedEmailDomain')}
-            placeholder="example.com"
-          />
-        </Field>
+        {restrict}
       </FormSection>
 
       <StickySaveBar

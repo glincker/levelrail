@@ -33,17 +33,22 @@ func (rt *Router) ComplianceSecuritySnapshot(ctx context.Context) (any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("security policy: %w", err)
 	}
+	limits, err := rt.sessionLimits(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("session limits: %w", err)
+	}
 	checks, at := rt.posture(ctx, time.Now())
 	return map[string]any{
 		"policy":                 policy,
 		"posture_checks":         checks,
 		"posture_generated_at":   at,
-		"session_ttl_hours":      rt.sessionLifetime().Hours(),
+		"session_ttl_hours":      limits.Lifetime.Hours(),
 		"audit_retention_days":   int(rt.effectiveAuditLogRetention(ctx).Hours() / 24),
 		"new_device_approval_on": rt.newDeviceApproval,
 	}, nil
 }
 
+// sessionLifetime is the boot value behind sessions.max_lifetime.
 func (rt *Router) sessionLifetime() time.Duration {
 	if rt.sessionTTL > 0 {
 		return rt.sessionTTL
@@ -62,6 +67,8 @@ func (c complianceUserRemover) RemoveUser(ctx context.Context, userID, actorID s
 	if userID == actorID {
 		return errors.New("cannot remove your own account")
 	}
+	accountMutationMu.Lock()
+	defer accountMutationMu.Unlock()
 	n, err := rt.auth.CountUsers(ctx)
 	if err != nil {
 		return fmt.Errorf("count users: %w", err)
@@ -70,11 +77,11 @@ func (c complianceUserRemover) RemoveUser(ctx context.Context, userID, actorID s
 		return errors.New("cannot remove the last remaining user")
 	}
 	if target, gerr := rt.auth.GetUserByID(ctx, userID); gerr == nil && slices.Contains(target.Abilities, AbilityRoot) {
-		others, cerr := rt.roles.CountRootUsersExcept(ctx, userID)
+		covered, cerr := rt.anotherRootCanSignIn(ctx, userID)
 		if cerr != nil {
-			return fmt.Errorf("count root users: %w", cerr)
+			return cerr
 		}
-		if others == 0 {
+		if !covered {
 			return errors.New("cannot remove the last remaining root user")
 		}
 	}

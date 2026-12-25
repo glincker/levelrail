@@ -79,18 +79,21 @@
     "copySql": "复制迁移 SQL",
     "copied": "已复制迁移 SQL",
     "review": "运行前请先检查。Levelrail 不会执行此 SQL。",
+    "dataLoss": "可能丢失数据",
     "group": {
       "added": "新增",
       "removed": "删除",
       "changed": "更改"
     },
     "object": {
+      "schema": "架构",
       "table": "表",
       "column": "列",
       "index": "索引",
       "constraint": "约束",
       "view": "视图",
-      "sequence": "序列"
+      "sequence": "序列",
+      "enum": "枚举类型"
     }
   },
   "masking": {
@@ -127,5 +130,48 @@
     "loadFailed": "无法加载脱敏规则：{{error}}",
     "onBranch": "这是一个分支。请在源数据库 {{root}} 上设置脱敏规则。",
     "unsupported": "仅 Postgres 支持脱敏，{{engine}} 不支持。"
+  },
+  "refresh": {
+    "open": "刷新",
+    "title": "刷新 {{name}}",
+    "description": "用父数据库的新副本替换此分支的数据。地址和凭据保持不变。",
+    "masked": "新数据在进入此分支之前会按最新规则脱敏。",
+    "unmasked": "这是未脱敏的完整副本。",
+    "refused": "此分支目前无法刷新：{{reason}}。",
+    "on": "已启用",
+    "paused": "已暂停",
+    "newColumns": "父数据库中有新列没有脱敏规则：{{columns}}。请为敏感列添加规则，然后重新保存计划。没有规则的列会以未脱敏的形式复制。",
+    "next": "下次刷新 {{date}}",
+    "pause": "暂停",
+    "remove": "移除计划",
+    "cron": "计划 (cron)",
+    "timezone": "时区",
+    "minInterval": "两次刷新的最短间隔：{{interval}}",
+    "warning": "此分支中的所有更改都会被替换，打开的连接会被关闭。如果刷新失败，旧数据会保留。",
+    "runs": "最近的刷新",
+    "noRuns": "还没有刷新记录。",
+    "runNow": "立即刷新",
+    "save": "保存计划",
+    "saved": "计划已保存",
+    "noAccess": "你无权访问此分支的刷新设置。",
+    "loadFailed": "无法加载刷新设置：{{error}}",
+    "done": {
+      "run": "刷新已开始",
+      "pause": "计划已暂停",
+      "remove": "计划已移除"
+    },
+    "status": {
+      "running": "正在刷新",
+      "succeeded": "已刷新",
+      "failed": "失败",
+      "unknown": "未确认",
+      "skipped": "已跳过",
+      "missed": "已错过",
+      "interrupted": "已中断"
+    },
+    "startedBy": {
+      "schedule": "按计划",
+      "manual": "手动"
+    }
   }
 }

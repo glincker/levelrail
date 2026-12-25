@@ -120,6 +120,21 @@ export function useClearComposeDbSchedule(app: string, service: string) {
   })
 }
 
+export function usePauseComposeDbSchedule(app: string, service: string) {
+  const qc = useQueryClient()
+  return useMutation<void, ApiError, { paused: boolean }>({
+    mutationFn: async ({ paused }) => {
+      const res = await fetch(
+        `${servicePath(app, service)}/backup-schedule/${paused ? 'pause' : 'resume'}`,
+        { method: 'POST' },
+      )
+      await ensureOk(res, 'change compose db backup schedule')
+    },
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: composeDbKeys.services(app) }),
+  })
+}
+
 export function useTriggerComposeDbBackup(app: string, service: string) {
   const qc = useQueryClient()
   return useMutation<unknown, ApiError, { target_id: string }>({

@@ -618,6 +618,8 @@ func peekBody(r *http.Request) ([]byte, *http.Request, error) {
 const (
 	auditStackSettingWeaken = "stack.setting_weaken"
 	auditStackEgressWeaken  = "stack.egress_weaken"
+	auditStackDomainWeaken  = "stack.domain_weaken"
+	auditStackDeployWeaken  = "stack.deploy_weaken"
 )
 
 // weakenAllowed is the allow_weaken gate: a human root session only. Any
@@ -642,6 +644,14 @@ func (rt *Router) auditSettingWeakens(r *http.Request, stack string, rev int, ou
 	for _, res := range out.Results {
 		if res.Status == iac.StatusApplied && iac.IsEgressWeaken(res.Change) {
 			rt.auditStack(r, auditStackEgressWeaken, map[string]any{"stack": stack, "revision": rev, "app": res.Name, "reason": res.Reason})
+		}
+		// An item that failed halfway may still have weakened something before it stopped.
+		for _, why := range res.Weakened {
+			if res.Kind == iac.KindApp {
+				rt.auditStack(r, auditStackDeployWeaken, map[string]any{"stack": stack, "revision": rev, "app": res.Name, "status": res.Status, "reason": iac.DeployWeakenReason + ": " + why})
+				continue
+			}
+			rt.auditStack(r, auditStackDomainWeaken, map[string]any{"stack": stack, "revision": rev, "domain": res.Name, "status": res.Status, "reason": iac.DomainWeakenReason + ": " + why})
 		}
 		if res.Status != iac.StatusApplied || !iac.IsSettingWeaken(res.Change) {
 			continue

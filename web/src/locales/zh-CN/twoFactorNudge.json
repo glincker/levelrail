@@ -1,24 +1,39 @@
 {
   "title": "使用双重验证保护你的账户",
+  "slides": {
+    "label": "双重验证登录的工作方式",
+    "password": "仅凭被盗的密码无法登录。",
+    "phone": "手机每 30 秒显示一个新验证码。",
+    "done": "输入验证码，即可登录。",
+    "pause": "暂停动画",
+    "play": "播放动画"
+  },
   "preview": {
     "label": "示例验证码，非真实",
+    "app": "验证器",
     "account": {
       "google": "Google",
-      "github": "GitHub",
-      "levelrail": "Levelrail"
+      "github": "GitHub"
     }
   },
   "future": "将来可能要求使用验证器应用。",
   "remind": "1 天后提醒我",
   "setup": "设置验证器应用",
-  "rows": {
-    "second": {
-      "title": "Add a second check",
-      "body": "Help protect your account if your login details are stolen."
-    },
+  "intro": {
+    "body": "三个简单步骤，大约一分钟。",
     "app": {
-      "title": "Have an authenticator app ready",
-      "body": "Use an app like 1Password or Google Authenticator. You will add this instance to the app and save your recovery codes."
-    }
+      "title": "打开验证器应用",
+      "body": "在手机上或密码管理器中打开。"
+    },
+    "scan": {
+      "title": "扫描并确认",
+      "body": "扫描二维码，然后输入显示的 6 位数字。"
+    },
+    "recovery": {
+      "title": "保存恢复代码",
+      "body": "手机丢失时可用它们登录。"
+    },
+    "worksWith": "支持",
+    "continue": "继续"
   }
 }

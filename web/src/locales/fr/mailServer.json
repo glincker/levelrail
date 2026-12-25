@@ -448,10 +448,6 @@
     "fingerprint": "SHA-256",
     "selfSigned": "Auto-signé",
     "notServed": "Aucun certificat n'est encore servi",
-    "probeError": "Échec de la sonde : {{message}}",
-    "obtain": "Obtenir un certificat",
-    "obtaining": "Demande en cours",
-    "obtained": "Certificat demandé",
-    "failed": "Impossible d'obtenir un certificat"
+    "probeError": "Échec de la sonde : {{message}}"
   }
 }

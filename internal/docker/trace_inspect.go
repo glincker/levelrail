@@ -3,20 +3,23 @@ package docker
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
-	"github.com/distribution/reference"
 	"github.com/docker/docker/api/types/events"
 	"github.com/docker/docker/api/types/filters"
 )
 
 // ImageDetails is what a deploy trace reports about a local image.
 type ImageDetails struct {
-	ID             string
+	ID string
+	// ConfigDigest is "" when the engine names images by manifest and does not report it.
+	ConfigDigest   string
 	Arch, OS       string
+	Variant        string
 	SizeBytes      int64
 	Entrypoint     []string
 	Cmd            []string
@@ -43,7 +46,14 @@ func (c *Client) InspectImageDetails(ctx context.Context, ref string) (*ImageDet
 	if err != nil {
 		return nil, fmt.Errorf("docker: inspect image %q: %w", ref, err)
 	}
-	d := &ImageDetails{ID: info.ID, Arch: info.Architecture, OS: info.Os, SizeBytes: info.Size}
+	d := &ImageDetails{ID: info.ID, Arch: info.Architecture, OS: info.Os, Variant: info.Variant, SizeBytes: info.Size}
+	// With the containerd image store the id is the manifest digest, which is also a repo digest.
+	byManifest := info.Descriptor != nil || slices.ContainsFunc(info.RepoDigests, func(d string) bool {
+		return info.ID != "" && strings.HasSuffix(d, "@"+info.ID)
+	})
+	if !byManifest {
+		d.ConfigDigest = info.ID
+	}
 	if cfg := info.Config; cfg != nil {
 		d.Entrypoint, d.Cmd = cfg.Entrypoint, cfg.Cmd
 		for p := range cfg.ExposedPorts {
@@ -154,13 +164,4 @@ func lifecycleFrom(msg events.Message) (LifecycleEvent, bool) {
 		return LifecycleEvent{}, false
 	}
 	return ev, true
-}
-
-// RegistryHost returns the registry domain a reference pulls from.
-func RegistryHost(ref string) string {
-	named, err := reference.ParseNormalizedNamed(ref)
-	if err != nil {
-		return ""
-	}
-	return reference.Domain(named)
 }

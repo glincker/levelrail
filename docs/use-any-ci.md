@@ -23,6 +23,8 @@ levelrail-cli apps deploy my-app --image registry.example.com/team/my-app:"$TAG"
 levelrail-cli apps wait my-app --timeout 5m
 ```
 
+In one command, `apps deploy --wait --timeout 10m` follows the new deploy, prints progress on stderr and exits like `apps deploys wait`: 0 healthy, 7 failed, canceled, superseded or blocked, 6 timeout. A deploy held for approval returns at once and says so.
+
 `apps deploy` requires `--image` here; add `--confirm` to deploy into a protected environment. `apps wait` also takes `--attempt-id` and `--poll-interval` (default `3s`).
 
 On GitHub Actions, GitLab CI and CircleCI you can skip the stored token and use [OIDC](#oidc-support) instead. Elsewhere, create the token once and store it in your CI's secret store:
@@ -271,7 +273,7 @@ Keep the secrets in your agent environment hook, a secrets manager plugin, or **
 
 ## Gate on the result
 
-- `apps wait`, `backups restore --wait`, `backups trigger --wait`, `pitr restore --wait`, `apps rollback --wait`, `apps previews create --wait` (prints the URL) and `environments promote --wait` (or `--dry-run` first) take `--timeout`.
+- `apps wait`, `backups restore --wait`, `backups trigger --wait`, `backups restore-as-new --wait`, `app-volume-backups restore-as-new --wait`, `apps backups run --wait`, `databases major-upgrade --wait`, `pitr restore --wait`, `apps rollback --wait`, `apps previews create --wait` (prints the URL) and `environments promote --wait` (or `--dry-run` first) take `--timeout`.
 - `nodes wait <id> --for online` blocks until the node is up.
 - `upgrade check` exits 0 when ready and 1 when blocked; `doctor` exits 1 on any finding in every output format.
 - Exit 0 is success, 1 or 5 is a failed run or gate, 6 is a timeout.

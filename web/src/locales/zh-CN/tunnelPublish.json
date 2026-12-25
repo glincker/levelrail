@@ -70,6 +70,7 @@
     "invalid_hostname": "请使用已连接账户某个区域内的主机名,例如 app.example.com。",
     "domain_in_use": "该主机名已由另一个应用使用。",
     "confirm_required": "这会替换现有内容。请重新预览并确认。",
-    "not_published": "该主机名不是从这里发布的。"
+    "not_published": "该主机名不是从这里发布的。",
+    "plan_changed": "预览后内容已更改。请重新预览。"
   }
 }

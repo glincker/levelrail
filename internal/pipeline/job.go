@@ -45,6 +45,7 @@ type jobRun struct {
 	failReason   string
 	oidcReqToken string
 	cacheTally   jobCacheTally
+	mute         muteState
 }
 
 // outcome of running a job's plan.
@@ -162,6 +163,8 @@ func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definit
 	if e.base.Err() != nil {
 		return
 	}
+	// Only a plain step failure can be excused: never a timeout, cancel or finally failure.
+	jr.mute.eligible = status == finallyStatusFailure && reason == jr.failReason && finallyFailure == "" && !aborted
 	jr.collectTestReports(cleanupCtx)
 	jr.teardown(cleanupCtx)
 	res := outcomeSucceeded
@@ -174,6 +177,10 @@ func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definit
 		res, reason = outcomeCancelled, reasonFinallyAborted
 	case finallyFailure != "":
 		res, reason = outcomeFailed, finallyFailure
+	}
+	if len(jr.mute.names) > 0 {
+		res, reason = outcomeSucceeded, mutedPassReason(jr.mute.names)
+		jr.logJob(reason)
 	}
 	jr.finish(cleanupCtx, res, reason)
 }
@@ -384,6 +391,7 @@ func (jr *jobRun) runStepWithRetries(ctx context.Context, k int, p plannedStep, 
 	}
 	for attempt := 0; ; attempt++ {
 		jr.setStep(ctx, k, store.PipelineStatusRunning, "", nil, attempt)
+		jr.markStepStart(ctx, k, p.Kind)
 		sctx, cancel := context.WithTimeout(ctx, timeout)
 		exit, err := jr.execStep(sctx, k, p, step)
 		timedOut := errors.Is(sctx.Err(), context.DeadlineExceeded) && ctx.Err() == nil
@@ -411,6 +419,9 @@ func (jr *jobRun) runStepWithRetries(ctx context.Context, k int, p plannedStep, 
 		if attempt < step.Retries {
 			jr.sink.Line(k, "stdout", fmt.Sprintf("[pipeline] retrying step (attempt %d of %d)", attempt+2, step.Retries+1))
 			continue
+		}
+		if !timedOut && !step.ContinueOnError {
+			jr.noteStepFailure(k, exit)
 		}
 		jr.recordFailure(ctx, k, step, msg, exit)
 		return

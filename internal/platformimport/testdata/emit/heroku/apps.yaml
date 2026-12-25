@@ -31,23 +31,12 @@ spec:
       REDIS_URL: {from: {database: redis-deep-2, field: url}}
       SENDGRID_URL: {secretRef: SENDGRID_URL}
       SESSION_SECRET: {secretRef: SESSION_SECRET}
----
-version: 1
-kind: App
-metadata:
-  name: shop-worker
-spec:
-  project: heroku-import
-  environment: production
-  service:
-    build:
-      type: image
-      image: registry.example.com/acme/shop-worker:latest
-    port: 80
-    replicas: 1
-    env:
-      DATABASE_URL: {from: {database: postgresql-round-1, field: url}}
-      NODE_ENV: production
-      REDIS_URL: {from: {database: redis-deep-2, field: url}}
-      SENDGRID_URL: {secretRef: SENDGRID_URL}
-      SESSION_SECRET: {secretRef: SESSION_SECRET}
+    processes:
+      mail-queue:
+        command: [sh, -c, bundle exec sidekiq -q mail]
+        replicas: 2
+      release:
+        command: [sh, -c, 'bin/rails db:migrate']
+      worker:
+        command: [SET_COMMAND_FROM_PROCFILE]
+        replicas: 1

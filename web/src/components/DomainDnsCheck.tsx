@@ -37,6 +37,7 @@ import { DnsProviderBadge } from './DnsProviderBadge'
 import { ProxyManagedCertNote } from './ProxyManagedCertNote'
 import { DomainReadinessSteps } from './domains/DomainReadinessSteps'
 import { useDomainCheckState } from './domains/useDomainCheckState'
+import { useStoredCertTrusted } from '../queries/certificates'
 import { DomainProblemCard } from './domains/DomainProblemCard'
 import { dnsRecordOptions, type DnsRecordType } from '../lib/dnsRecordOptions'
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -343,6 +344,22 @@ function DnsResolverReport({ data }: { data: DomainCheckPanelData }) {
   )
 }
 
+/** Shown instead of a record when the server has no usable public address. */
+export function ServerAddressUnset({ domain }: { domain: string }) {
+  const { t } = useTranslation('domains')
+  return (
+    <div className="mt-2 space-y-1.5">
+      <DnsRecordRow label={t('serverAddress.recordName')} value={domain} />
+      <p className="text-xs text-tone-warning">
+        {t('serverAddress.unset')}{' '}
+        <a href="/domains" className="underline underline-offset-2">
+          {t('serverAddress.unsetLink')}
+        </a>
+      </p>
+    </div>
+  )
+}
+
 // The rendering half of the DNS-check guidance layer: the exact record
 // to add and a status badge, driven entirely by props so both the
 // per-app check (DomainDnsCheck below) and the platform-level primary
@@ -354,21 +371,23 @@ export function DomainCheckPanel({
   isFetching,
   onRefetch,
   proxyRow,
+  storedTrusted = false,
 }: {
   domain: string
   data?: DomainCheckPanelData
   isFetching: boolean
   onRefetch: () => void
   proxyRow?: ProxyDomain
+  // This server's own certificate for domain is publicly trusted.
+  storedTrusted?: boolean
 }) {
   const { t } = useTranslation('domains')
   const proxyOwned = data?.tls_owner === 'proxy'
+  const certTrusted =
+    proxyCertTrusted(proxyRow, data?.proxy_certificate) ||
+    (!proxyRow && storedTrusted)
   const pill = data
-    ? dnsPillState(
-        data.status,
-        proxyOwned,
-        proxyCertTrusted(proxyRow, data.proxy_certificate),
-      )
+    ? dnsPillState(data.status, proxyOwned, certTrusted)
     : undefined
   const meta = pill ? STATUS_META[pill] : undefined
   const StatusIcon = meta?.icon
@@ -396,6 +415,10 @@ export function DomainCheckPanel({
           </Badge>
         ) : null}
       </div>
+
+      {data && data.status !== 'connected' && !active ? (
+        <ServerAddressUnset domain={domain} />
+      ) : null}
 
       {data && data.status !== 'connected' && active ? (
         <div className="mt-2 space-y-1.5">
@@ -493,7 +516,7 @@ export function DomainCheckPanel({
             verdict: data.verdict,
             tlsOwner: data.tls_owner,
             hasAcmeFailure: Boolean(data.acme_failure),
-            certTrusted: proxyCertTrusted(proxyRow, data.proxy_certificate),
+            certTrusted,
             proxyCertificate: data.proxy_certificate,
             proxyRow,
             route: data.route,
@@ -544,8 +567,10 @@ export function DomainDnsCheck({
     appName,
     domain,
   )
+  const storedTrusted = useStoredCertTrusted(domain, data?.tls_owner)
   const panel = (
     <DomainCheckPanel
+      storedTrusted={storedTrusted}
       proxyRow={proxyRow}
       domain={domain}
       data={data}

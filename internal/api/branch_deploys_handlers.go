@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -23,10 +24,15 @@ type branchDeploySettingsResource struct {
 	Patterns         []string `json:"patterns"`
 	ProductionBranch string   `json:"production_branch"`
 	IdleTTLHours     int      `json:"idle_ttl_hours"`
+	// DatabaseStrategy is none (default), fresh or seed.
+	DatabaseStrategy string `json:"database_strategy"`
 }
 
 type branchDeployResource struct {
-	Branch       string `json:"branch"`
+	// Branch is the git branch, or the preview's name when Source is "local".
+	Branch string `json:"branch"`
+	// Source is "local" for a folder sent from a computer, empty for a pushed branch.
+	Source       string `json:"source,omitempty"`
 	Slug         string `json:"slug"`
 	DeployAppID  string `json:"deploy_app_id"`
 	URL          string `json:"url,omitempty"`
@@ -38,6 +44,10 @@ type branchDeployResource struct {
 	CreatedAt    string `json:"created_at"`
 	UpdatedAt    string `json:"updated_at"`
 	ExpiresAt    string `json:"expires_at,omitempty"`
+	// Databases are the ones created for this branch, removed with it.
+	Databases []previewEphemeralDatabaseResource `json:"databases,omitempty"`
+	// DatabasesUnknown is true when they could not be read, so an empty list does not mean none.
+	DatabasesUnknown bool `json:"databases_unknown,omitempty"`
 }
 
 type branchDeploysResponse struct {
@@ -48,6 +58,8 @@ type branchDeploysResponse struct {
 type setBranchDeploySettingsRequest struct {
 	Mode     string   `json:"mode"`
 	Patterns []string `json:"patterns"`
+	// DatabaseStrategy keeps the saved value when omitted.
+	DatabaseStrategy *string `json:"database_strategy,omitempty"`
 }
 
 func (rt *Router) branchDeploysResponseFor(r *http.Request, name string) (branchDeploysResponse, int, string) {
@@ -68,21 +80,29 @@ func (rt *Router) branchDeploysResponseFor(r *http.Request, name string) (branch
 	}
 	ttl := branchDeployTTL()
 	out := branchDeploysResponse{
-		Settings: branchDeploySettingsResource{Mode: cfg.Mode, Patterns: cfg.Patterns, ProductionBranch: prod, IdleTTLHours: int(ttl / time.Hour)},
+		Settings: branchDeploySettingsResource{Mode: cfg.Mode, Patterns: cfg.Patterns, ProductionBranch: prod, IdleTTLHours: int(ttl / time.Hour), DatabaseStrategy: cfg.DatabaseStrategy},
 		Deploys:  make([]branchDeployResource, 0, len(rows)),
 	}
 	for _, b := range rows {
-		res := branchDeployResource{
-			Branch: b.Branch, Slug: b.Slug, DeployAppID: b.DeployAppID, Domain: b.Domain, HeadSHA: b.HeadSHA, HeadMessage: b.HeadMessage,
-			Status: b.Status, StatusReason: b.StatusReason, CreatedAt: b.CreatedAt, UpdatedAt: b.UpdatedAt,
-			URL: rt.previewURLFor(ctx, b.Domain),
-		}
-		if updated, perr := time.Parse(time.RFC3339Nano, b.UpdatedAt); perr == nil {
-			res.ExpiresAt = updated.Add(ttl).UTC().Format(time.RFC3339)
-		}
-		out.Deploys = append(out.Deploys, res)
+		out.Deploys = append(out.Deploys, rt.toBranchDeployResource(ctx, b, ttl))
 	}
 	return out, 0, ""
+}
+
+func (rt *Router) toBranchDeployResource(ctx context.Context, b store.BranchDeploy, ttl time.Duration) branchDeployResource {
+	databases, databasesKnown := rt.listPreviewEphemeralDatabaseResources(ctx, b.ID)
+	res := branchDeployResource{
+		Branch: b.Branch, Slug: b.Slug, DeployAppID: b.DeployAppID, Domain: b.Domain, HeadSHA: b.HeadSHA, HeadMessage: b.HeadMessage,
+		Status: b.Status, StatusReason: b.StatusReason, CreatedAt: b.CreatedAt, UpdatedAt: b.UpdatedAt,
+		URL: rt.previewURLFor(ctx, b.Domain), Databases: databases, DatabasesUnknown: !databasesKnown,
+	}
+	if name, ok := strings.CutPrefix(b.Branch, localPreviewPrefix); ok {
+		res.Branch, res.Source = name, "local"
+	}
+	if updated, err := time.Parse(time.RFC3339Nano, b.UpdatedAt); err == nil {
+		res.ExpiresAt = updated.Add(ttl).UTC().Format(time.RFC3339)
+	}
+	return res
 }
 
 // handleListBranchDeploys handles GET /api/v1/apps/{name}/branch-deploys.
@@ -129,6 +149,10 @@ func (rt *Router) handleSetBranchDeploySettings(w http.ResponseWriter, r *http.R
 		writeError(w, http.StatusBadRequest, "mode must be off, all or patterns")
 		return
 	}
+	if req.DatabaseStrategy != nil && !validBranchDatabaseStrategy(*req.DatabaseStrategy) {
+		writeError(w, http.StatusBadRequest, "database_strategy must be none, fresh or seed")
+		return
+	}
 	patterns, bad := cleanBranchPatterns(req.Patterns)
 	if bad != "" {
 		writeError(w, http.StatusBadRequest, bad)
@@ -145,9 +169,31 @@ func (rt *Router) handleSetBranchDeploySettings(w http.ResponseWriter, r *http.R
 		rt.internalError(w, "api: branch deploys: load git source failed", err, slog.String("name", name))
 		return
 	}
-	cfg := store.BranchDeploySettings{AppName: name, Mode: req.Mode, Patterns: patterns, UpdatedAt: time.Now().UTC().Format(time.RFC3339Nano)}
+	cur, err := rt.branchDeploys.GetBranchDeploySettings(ctx, name)
+	if err != nil {
+		rt.internalError(w, "api: branch deploys: load settings failed", err, slog.String("name", name))
+		return
+	}
+	strategy := cur.DatabaseStrategy
+	if req.DatabaseStrategy != nil {
+		strategy = *req.DatabaseStrategy
+	}
+	// The preview policy names the seed source, so turning seeding on here needs the same access as naming it there.
+	var seedSources []string
+	if source := rt.previewSettings(ctx, name).SeedDatabase; source != "" && strategy == store.PreviewDatabaseStrategySeed && strategy != cur.DatabaseStrategy {
+		seedSources = []string{source}
+	}
+	seedGrants, ok := rt.authorizeSeedSources(w, r, name, seedSources, nil)
+	if !ok {
+		return
+	}
+	cfg := store.BranchDeploySettings{AppName: name, Mode: req.Mode, Patterns: patterns, DatabaseStrategy: strategy, UpdatedAt: time.Now().UTC().Format(time.RFC3339Nano)}
 	if err := rt.branchDeploys.SaveBranchDeploySettings(ctx, cfg); err != nil {
 		rt.internalError(w, "api: branch deploys: save settings failed", err, slog.String("name", name))
+		return
+	}
+	if err := rt.recordSeedGrants(r, name, seedGrants); err != nil {
+		rt.internalError(w, "api: branch deploys: record seed access failed", err, slog.String("name", name))
 		return
 	}
 	out, status, msg := rt.branchDeploysResponseFor(r, name)

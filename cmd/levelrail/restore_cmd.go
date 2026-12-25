@@ -19,6 +19,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/objectstore"
+	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/secrets"
 )
 
@@ -78,20 +79,42 @@ func runRestore(ctx context.Context, args []string, dataDir string, stdout io.Wr
 		}
 		_, _ = fmt.Fprintln(stdout, "WARNING: the control plane must be stopped while restoring.")
 	}
+	var hold *restoreHold
 	rep, err := cpbackup.Restore(ctx, src, cpbackup.RestoreOptions{LivePath: live, Identities: ids, DryRun: *dryRun, ForceInstallID: *force, MasterKey: keyCheck, BeforeInstall: func() error {
 		if inUse(ctx, live) {
 			return errors.New("the control plane database became busy during the restore: stop the control plane and retry")
 		}
-		return nil
+		var holdErr error
+		hold, holdErr = openRestoreHold(ctx, dataDir, orphans.HoldKindRestore, src)
+		return holdErr
 	}})
+	if err != nil {
+		err = errors.Join(err, hold.failed())
+	}
 	if *asJSON {
 		if encErr := json.NewEncoder(stdout).Encode(rep); encErr != nil && err == nil {
 			err = encErr
 		}
 	} else {
 		printRestoreReport(stdout, rep, err == nil)
+		switch {
+		case err != nil:
+		case rep.DryRun:
+			printNewerContainers(ctx, stdout, live, rep.Manifest.CreatedAt)
+		default:
+			printUnknownContainers(ctx, stdout, live, false)
+		}
 	}
 	return err
+}
+
+// openRestoreHold leaves the after restore marker for an encrypted backup, with the time its manifest names.
+func openRestoreHold(ctx context.Context, dataDir, kind string, src cpbackup.Source) (*restoreHold, error) {
+	var at *time.Time
+	if m, err := src.ReadManifest(ctx); err == nil {
+		at = &m.CreatedAt
+	}
+	return openHold(dataDir, kind, at)
 }
 
 func printRestoreReport(w io.Writer, rep cpbackup.RestoreReport, ok bool) {

@@ -41,11 +41,15 @@ func (rt *Router) systemVolumeOwnership(ctx context.Context) (volumeOwnership, e
 	if err != nil {
 		return o, err
 	}
+	released, err := rt.releasedVolumes(ctx)
+	if err != nil {
+		return o, err
+	}
 	for _, svc := range services {
-		for _, v := range svc.Volumes {
-			o.usedBy[v.Name] = append(o.usedBy[v.Name], svc.Name)
-			if _, ok := o.owner[v.Name]; !ok {
-				o.owner[v.Name] = svc.Name
+		for _, v := range volumesInUse(svc, released) {
+			o.usedBy[v] = append(o.usedBy[v], svc.Name)
+			if _, ok := o.owner[v]; !ok {
+				o.owner[v] = svc.Name
 			}
 		}
 	}
@@ -63,11 +67,20 @@ func (rt *Router) systemVolumeOwnership(ctx context.Context) (volumeOwnership, e
 
 func (rt *Router) toSystemVolume(v docker.NamedVolume, o volumeOwnership) systemVolumeResource {
 	res := systemVolumeResource{Name: v.Name, CreatedAt: v.CreatedAt, Mounted: v.Mounted, UsedBy: o.usedBy[v.Name]}
+	if len(res.UsedBy) == 0 && o.owner[v.Name] == "" {
+		// Nothing names it, but an app whose released volume list is damaged may still need it.
+		for _, k := range store.VolumeKeys(o.usedBy, v.Name) {
+			res.UsedBy = append(res.UsedBy, o.usedBy[k]...)
+		}
+	}
 	if v.SizeBytes >= 0 {
 		size := v.SizeBytes
 		res.SizeBytes = &size
 	}
 	res.Owner = o.owner[v.Name]
+	if res.Owner == "" && len(res.UsedBy) > 0 {
+		res.Owner = res.UsedBy[0]
+	}
 	if res.Owner == "" {
 		res.Owner = v.Owner
 	}
@@ -179,7 +192,7 @@ func (rt *Router) handleDeleteSystemVolume(w http.ResponseWriter, r *http.Reques
 	}
 	res := rt.toSystemVolume(v, own)
 	if res.Protected {
-		writeError(w, http.StatusConflict, "volume is protected and cannot be removed")
+		writeError(w, http.StatusConflict, "volume is protected and cannot be removed here; data left by a deleted database is removed from the orphaned volumes list")
 		return
 	}
 	if res.Mounted {
@@ -201,11 +214,11 @@ func (rt *Router) handleDeleteSystemVolume(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: remove volume failed", err)
 		return
 	}
-	rt.auditSystemVolume(r, name, res.Owner, force)
+	rt.auditSystemVolume(r, name, res.Owner, http.StatusNoContent, force)
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (rt *Router) auditSystemVolume(r *http.Request, name, owner string, force bool) {
+func (rt *Router) auditSystemVolume(r *http.Request, name, owner string, status int, force bool) {
 	if rt.auditLog == nil {
 		return
 	}
@@ -217,7 +230,7 @@ func (rt *Router) auditSystemVolume(r *http.Request, name, owner string, force b
 	detail, _ := json.Marshal(map[string]any{"volume": name, "owner": owner, "force": force})
 	entry := store.AuditEntry{
 		ID: id, ActorType: a.kind, ActorID: a.id, ActorName: a.name,
-		Ability: AbilityRoot, Method: r.Method, Path: r.URL.Path, StatusCode: http.StatusNoContent,
+		Ability: AbilityRoot, Method: r.Method, Path: r.URL.Path, StatusCode: status,
 		RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
 		ClientKind: clientKindFromUserAgent(r.UserAgent()), Action: auditActionSystemVolumeRemoved, Detail: string(detail),
 	}

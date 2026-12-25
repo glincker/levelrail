@@ -1,6 +1,10 @@
 import type { TFunction } from 'i18next'
 import { formatBytes } from '../../lib/format'
-import type { AppSleep, SleepSuggestion } from '../../queries/appSleep'
+import type {
+  AppSleep,
+  SleepSuggestion,
+  WakeHold,
+} from '../../queries/appSleep'
 import type { Tone } from '../kit/tone'
 
 /** The largest whole unit of a quiet window, never rounded up. */
@@ -30,6 +34,25 @@ export function sleepPageState(sleep: AppSleep): SleepPageState {
   return sleep.eligible ? 'off' : 'blocked'
 }
 
+/** wakeHoldText says why nothing may wake the app; an unknown code shows the server's text. */
+export function wakeHoldText(
+  t: TFunction<'sleepHistory'>,
+  hold: WakeHold,
+): string {
+  switch (hold.code) {
+    case 'changes_pending':
+      return t('page.hold.changesPending')
+    case 'expired':
+      return t('page.hold.expired')
+    case 'move_in_progress':
+      return t('page.hold.moving')
+    case 'unchecked':
+      return t('page.hold.unchecked')
+    default:
+      return hold.detail
+  }
+}
+
 /** sleepSentence says what is true now, preferring measured idle time when off. */
 export function sleepSentence(
   t: TFunction<'sleepHistory'>,
@@ -37,7 +60,10 @@ export function sleepSentence(
   suggestion: SleepSuggestion | null,
 ): string {
   const state = sleepPageState(sleep)
-  if (state === 'asleep') return t('page.asleepBody')
+  if (state === 'asleep')
+    return sleep.wake_hold
+      ? wakeHoldText(t, sleep.wake_hold)
+      : t('page.asleepBody')
   if (state === 'awake')
     return t('page.awakeBody', { minutes: sleep.settings.idle_minutes })
   if (state === 'blocked')

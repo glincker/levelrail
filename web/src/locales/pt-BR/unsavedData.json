@@ -1,0 +1,110 @@
+{
+  "card": {
+    "setAside": "Nada parece ser dados, mas o próximo deploy apaga arquivos alterados que foram tratados como de inicialização, código ou sistema. Quantidade: {{files}}. A maioria está em {{where}}.",
+    "title": "Arquivos que o próximo deploy vai apagar",
+    "lastCopy": "Última cópia dos arquivos do contêiner",
+    "summary": "{{app}} guarda {{size}} em {{where}} que o próximo deploy ou reinício vai apagar, porque não há volume montado ali.",
+    "incomplete": "Nenhum arquivo em risco foi encontrado, mas nem todos puderam ser verificados.",
+    "keep": "Manter estes arquivos",
+    "refused": "Não é possível manter agora: {{why}}",
+    "checkAgain": "Verificar de novo",
+    "checking": "Verificando...",
+    "startAgain": "Tentar novamente"
+  },
+  "giveUp": {
+    "button": "Iniciar sem os arquivos",
+    "title": "Iniciar o app sem os arquivos dele?",
+    "text": "Os arquivos que existem só no contêiner antigo são apagados de vez. Copie antes o que precisar. Volumes com uma cópia não são apagados."
+  },
+  "ended": {
+    "given_up": "O app foi iniciado sem os arquivos do contêiner antigo.",
+    "done": "Os arquivos foram mantidos e o app está rodando com eles.",
+    "kept_not_ready": "Os arquivos estão seguros no volume, mas o app ainda não está pronto.",
+    "failed": "Os arquivos não foram mantidos.",
+    "stopped": "O app fica retido até que os arquivos estejam seguros.",
+    "where": "{{path}} está no volume {{volume}}",
+    "backup": "Agendar backups deste volume"
+  },
+  "note": {
+    "not_copied": "Capabilities de arquivo, atributos estendidos e bits setuid ou setgid não são copiados. Nomes, donos, permissões e conteúdo são.",
+    "offline": "O app fica parado durante a cópia, então nenhuma gravação se perde. Ele volta logo em seguida.",
+    "old_files": "O contêiner antigo e seus arquivos são apagados assim que o volume passa a fazer parte do app. A partir daí, o volume tem a única cópia.",
+    "hides_image": "Um volume esconde arquivos que uma imagem mais nova traga na mesma pasta.",
+    "pending_changes": "Alterações salvas ainda não ativas: {{count}}. O reinício as ativa: {{keys}}",
+    "incomplete": "Nem todos os arquivos puderam ser verificados, então o reinício pode apagar alguns que não estão listados aqui.",
+    "other_files": "Outros arquivos alterados que não são mantidos: {{count}}. Parecem ser de inicialização, cache ou sistema.",
+    "declare": "Um arquivo compose ou app.yaml substitui os volumes no próximo deploy. Adicione estas linhas antes, ou os arquivos ficarão de fora de novo."
+  },
+  "notChecked": {
+    "other_server": "Os arquivos do contêiner não foram verificados: o app roda em outro servidor.",
+    "engine_unsupported": "Os arquivos do contêiner não foram verificados: este mecanismo de contêiner não consegue listá-los.",
+    "static_site": "Um site estático não tem contêiner próprio para verificar.",
+    "cluster": "Os arquivos do contêiner não foram verificados: o app roda em um cluster.",
+    "not_running": "Os arquivos do contêiner não foram verificados: o app não está em execução.",
+    "unreadable": "Não foi possível verificar os arquivos do contêiner.",
+    "waiting": "Os arquivos do contêiner ainda não foram verificados."
+  },
+  "reason": {
+    "sqlite": "Banco de dados SQLite",
+    "uploads": "Uploads",
+    "image_volume": "Pasta de dados da imagem",
+    "files": "Arquivos gravados pelo app"
+  },
+  "size": {
+    "atLeast": "pelo menos {{size}}",
+    "folders": "{{count}} pastas",
+    "files": "Arquivos: {{count}}",
+    "lastWrite": "última gravação {{when}}"
+  },
+  "blocked": {
+    "root": "Não pode haver volume aqui: é a pasta raiz.",
+    "system_folder": "Não pode haver volume aqui: é uma pasta do sistema.",
+    "symlink": "Não pode haver volume aqui: é um link para outra pasta.",
+    "contains_mount": "Não pode haver volume aqui: há outra montagem dentro dela.",
+    "other": "Não pode haver volume aqui.",
+    "working_dir": "Não pode haver volume aqui: ele congelaria o código do app na versão de hoje. Faça o app gravar em uma pasta própria.",
+    "code_folder": "Não pode haver volume aqui: ele congelaria o código do app na versão de hoje. Faça o app gravar em uma pasta própria.",
+    "already_mounted": "Não pode haver volume aqui: há outra montagem dentro dela."
+  },
+  "dialog": {
+    "title": "Manter estes arquivos",
+    "keepFolder": "Manter {{path}}",
+    "volume": "Novo volume",
+    "space": "Precisa de {{need}}, {{free}} livres",
+    "noVolumes": "Este app não tem nenhum volume hoje.",
+    "volumesNow": "Volumes atuais, que não mudam: {{list}}",
+    "lost": "O reinício apaga de vez os arquivos em {{where}}.",
+    "acceptLoss": "Apagar, não preciso deles",
+    "readAgain": "Ler o plano de novo",
+    "confirm": "Copiar e reiniciar",
+    "close": "Fechar"
+  },
+  "step": {
+    "hold": "Preparando",
+    "stop": "Parando o app",
+    "copy": "Copiando os arquivos e comparando a cópia",
+    "save": "Adicionando o volume ao app",
+    "wait": "Aguardando o app ficar pronto",
+    "undo": "Desfazendo a cópia e reiniciando o app",
+    "of": "Etapa {{at}} de {{total}}"
+  },
+  "deploy": {
+    "notice": "Este deploy apaga {{size}} que o app guarda em {{where}}.",
+    "keep": "Mantenha-os antes"
+  },
+  "fleet": {
+    "title": "Apps com arquivos que um deploy apagaria",
+    "loading": "Carregando a lista de arquivos em risco",
+    "loadFailed": "Não foi possível carregar a lista de arquivos em risco: {{error}}",
+    "retry": "Tentar novamente",
+    "none": "Nenhum arquivo em risco encontrado nos apps verificados.",
+    "checking": "Verificando os apps.",
+    "folders": "Pastas: {{count}}",
+    "open": "Abrir volumes",
+    "openName": "Abrir os volumes de {{app}}",
+    "showMore": "Mostrar mais {{count}}",
+    "unchecked": "Não verificados por completo: {{count}}",
+    "incomplete": "Nem todos os arquivos puderam ser examinados.",
+    "set_aside": "Arquivos de inicialização ou do sistema alterados foram deixados de lado."
+  }
+}

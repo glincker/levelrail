@@ -21,6 +21,10 @@ const (
 	ActionRateLimit Action = "rate_limit"
 )
 
+// AccessPresetNote starts the note of every rule an access preset owns. Such a
+// rule that allows a path skips the later rules, never the bans and bot checks.
+const AccessPresetNote = "Access preset for "
+
 // Field is the request attribute a condition reads.
 type Field string
 
@@ -70,8 +74,9 @@ type Condition struct {
 	Value string `json:"value,omitempty"`
 }
 
-// Rule is one ordered firewall rule. Scope is a host or empty for every
-// host; Position orders rules, lowest first.
+// Rule is one ordered firewall rule. Scope is a host, "app:NAME" for every
+// host of one app, or empty for all; Position orders rules, lowest first.
+// DryRun counts what a deny, challenge or rate limit would stop without stopping it.
 type Rule struct {
 	ID                string      `json:"id"`
 	Name              string      `json:"name"`
@@ -81,6 +86,7 @@ type Rule struct {
 	Position          int         `json:"position"`
 	Conditions        []Condition `json:"conditions"`
 	Action            Action      `json:"action"`
+	DryRun            bool        `json:"dry_run,omitempty"`
 	RateCount         int         `json:"rate_count,omitempty"`
 	RateWindowSeconds int         `json:"rate_window_seconds,omitempty"`
 	CreatedAt         string      `json:"created_at,omitempty"`
@@ -169,8 +175,11 @@ func ValidateRule(r *Rule) error {
 	if len(r.Note) > maxNoteLen {
 		v.add("note", "at most %d characters", maxNoteLen)
 	}
-	if r.Scope != "" && !validHost(r.Scope) {
-		v.add("scope", "must be a host name such as app.example.com")
+	if r.Scope != "" && !validScope(r.Scope) {
+		v.add("scope", "must be a host name such as app.example.com, or app:NAME")
+	}
+	if r.DryRun && (r.Action == ActionAllow || r.Action == ActionLog) {
+		v.add("dry_run", "only a deny, challenge or rate limit rule can be tried first")
 	}
 	switch r.Action {
 	case ActionAllow, ActionDeny, ActionChallenge, ActionLog:

@@ -42,12 +42,46 @@ const (
 
 // Reasons recorded on held and superseded attempts.
 const (
-	DeployReasonFrozen     = "Frozen"
+	DeployReasonFrozen = "Frozen"
+	// DeployReasonNodeOffline prefixes the reason of a deploy that waits for its server to reconnect.
+	DeployReasonNodeOffline = "NodeOffline"
+	// DeployReasonReleaseInterrupted ends the reason of a released hold that a restart sent back to held.
+	DeployReasonReleaseInterrupted = "release interrupted by restart"
+
 	DeployReasonSuperseded = "Superseded"
 	DeployReasonStale      = "StaleCommit"
 	// DeployReasonPolled marks a deploy the poller started for a missed webhook.
 	DeployReasonPolled = "DetectedByPoll"
 )
+
+// SetDeployAttemptGateBlocked records whether a build, supply chain or secret scan gate holds an attempt back.
+func (db *DB) SetDeployAttemptGateBlocked(ctx context.Context, id string, blocked bool) error {
+	if _, err := db.ExecContext(ctx, `UPDATE deploy_attempts SET gate_blocked = ? WHERE id = ?`, blocked, id); err != nil {
+		return fmt.Errorf("store: set deploy attempt %q gate state: %w", id, err)
+	}
+	return nil
+}
+
+// DeployAttemptGateBlocked reports whether a gate refused the attempt, or refused a build of the
+// same app and tag that no later deploy replaced, since the tag then names the refused image.
+func (db *DB) DeployAttemptGateBlocked(ctx context.Context, id string) (bool, error) {
+	var blocked bool
+	err := db.QueryRowContext(ctx, `
+		SELECT EXISTS (
+			SELECT 1 FROM deploy_attempts a
+			JOIN deploy_attempts b ON b.service_name = a.service_name AND b.image = a.image
+			WHERE a.id = ? AND b.gate_blocked = 1 AND b.status != ?
+			AND (b.id = a.id OR NOT EXISTS (
+				SELECT 1 FROM deploy_attempts c
+				WHERE c.service_name = b.service_name AND c.image = b.image AND c.status = ? AND c.started_at >= b.finished_at
+			))
+		)
+	`, id, DeployAttemptStatusSucceeded, DeployAttemptStatusSucceeded).Scan(&blocked)
+	if err != nil {
+		return false, fmt.Errorf("store: read deploy attempt %q gate state: %w", id, err)
+	}
+	return blocked, nil
+}
 
 // SetDeployAttemptDigest records the content identity an attempt resolved to.
 func (db *DB) SetDeployAttemptDigest(ctx context.Context, id, digest, reason string) error {
@@ -314,6 +348,42 @@ func (db *DB) ListHeldDeployAttempts(ctx context.Context) ([]DeployAttempt, erro
 	return out, nil
 }
 
+// dropHeldVariables removes variables, build args and a queued build body from a held request once nothing can replay it.
+const dropHeldVariables = `held_request = CASE WHEN json_valid(held_request)
+	THEN json_remove(held_request, '$.compose_variables_sealed', '$.build_args', '$.build_args_sealed',
+		'$.build', '$.build_sealed') ELSE held_request END`
+
+// dropHeldVariablesIf is dropHeldVariables behind one bound flag, for updates whose target status varies.
+const dropHeldVariablesIf = `held_request = CASE WHEN ? AND json_valid(held_request)
+	THEN json_remove(held_request, '$.compose_variables_sealed', '$.build_args', '$.build_args_sealed',
+		'$.build', '$.build_sealed') ELSE held_request END`
+
+// deployAttemptSettled reports whether status is final, so its held request is never replayed.
+func deployAttemptSettled(status string) bool {
+	switch status {
+	case DeployAttemptStatusSucceeded, DeployAttemptStatusFailed, DeployAttemptStatusSuperseded,
+		DeployAttemptStatusCanceled, DeployAttemptStatusRefused:
+		return true
+	}
+	return false
+}
+
+// dropSettledHeldBuildArgs clears build args and queued build bodies that older versions left on finished
+// attempts. Only settled statuses are listed, so a row that can still replay keeps its values.
+func (db *DB) dropSettledHeldBuildArgs(ctx context.Context) error {
+	_, err := db.ExecContext(ctx, `
+		UPDATE deploy_attempts SET `+dropHeldVariables+`
+		WHERE status IN (?, ?, ?, ?, ?)
+		AND CASE WHEN json_valid(held_request)
+			THEN COALESCE(json_type(held_request, '$.build_args'), json_type(held_request, '$.build')) END IS NOT NULL
+	`, DeployAttemptStatusSucceeded, DeployAttemptStatusFailed, DeployAttemptStatusSuperseded,
+		DeployAttemptStatusCanceled, DeployAttemptStatusRefused)
+	if err != nil {
+		return fmt.Errorf("store: clear build args on finished deploy attempts: %w", err)
+	}
+	return nil
+}
+
 // TransitionDeployAttempt moves an attempt from one status to another only
 // if it is still in from, so two releasers can never both act on it. A
 // terminal to status also stamps finished_at. Reports whether it moved.
@@ -325,9 +395,9 @@ func (db *DB) TransitionDeployAttempt(ctx context.Context, id, from, to, reason 
 		finished = sql.NullString{String: time.Now().UTC().Format(time.RFC3339Nano), Valid: true}
 	}
 	res, err := db.ExecContext(ctx, `
-		UPDATE deploy_attempts SET status = ?, reason = ?, finished_at = COALESCE(?, finished_at)
+		UPDATE deploy_attempts SET status = ?, reason = ?, finished_at = COALESCE(?, finished_at), `+dropHeldVariablesIf+`
 		WHERE id = ? AND status = ?
-	`, to, reason, finished, id, from)
+	`, to, reason, finished, deployAttemptSettled(to), id, from)
 	if err != nil {
 		return false, fmt.Errorf("store: transition deploy attempt %q: %w", id, err)
 	}
@@ -344,6 +414,34 @@ func (db *DB) SetDeployAttemptSequence(ctx context.Context, id string, seq int64
 		return fmt.Errorf("store: set deploy attempt %q sequence: %w", id, err)
 	}
 	return nil
+}
+
+// SetDeployAttemptReplayDone marks a held or queued attempt whose replay returned with nothing left to write. The mark
+// lives in the held request, so it goes with it; a row without one has nothing to replay and is left alone.
+func (db *DB) SetDeployAttemptReplayDone(ctx context.Context, id string) error {
+	if _, err := db.ExecContext(ctx, `
+		UPDATE deploy_attempts SET held_request = json_set(held_request, '$.replay_done', json('true'))
+		WHERE id = ? AND json_valid(held_request)
+	`, id); err != nil {
+		return fmt.Errorf("store: mark replay of deploy attempt %q done: %w", id, err)
+	}
+	return nil
+}
+
+// ParkHeldDeployForNode rewrites a still held attempt so it waits for an offline server. It reports whether the row was still held.
+func (db *DB) ParkHeldDeployForNode(ctx context.Context, id, heldRequest, reason string) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
+	res, err := db.ExecContext(ctx, `
+		UPDATE deploy_attempts SET held_request = ?, reason = ? WHERE id = ? AND status = ?
+	`, heldRequest, secretmask.Mask(reason), id, DeployAttemptStatusHeld)
+	if err != nil {
+		return false, fmt.Errorf("store: park held deploy attempt %q: %w", id, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("store: park held deploy attempt %q: rows affected: %w", id, err)
+	}
+	return n > 0, nil
 }
 
 // SetDeployAttemptReason records why an attempt was held, superseded or

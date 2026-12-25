@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import {
@@ -26,9 +26,14 @@ import {
   useVerifyArchive,
 } from '../queries/archives'
 import type { ArchiveBundle } from '../queries/archives'
-import { ArchiveBrowseDialog } from './ArchiveBrowseDialog'
 import { ArchivePolicyForm } from './ArchivePolicyForm'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+
+const ArchiveBrowseDialog = lazy(() =>
+  import('./ArchiveBrowseDialog').then((m) => ({
+    default: m.ArchiveBrowseDialog,
+  })),
+)
 
 function VerifiedLabel({ bundle }: { bundle: ArchiveBundle }) {
   const { t } = useTranslation('archives')
@@ -306,12 +311,14 @@ export function ArchivesCard() {
           </>
         ) : null}
       </div>
-      <ArchiveBrowseDialog
-        bundle={browsing}
-        onClose={() => {
-          setBrowsing(null)
-        }}
-      />
+      <Suspense fallback={null}>
+        <ArchiveBrowseDialog
+          bundle={browsing}
+          onClose={() => {
+            setBrowsing(null)
+          }}
+        />
+      </Suspense>
       <ConfirmDialog
         open={restoring !== null}
         onOpenChange={(open) => {

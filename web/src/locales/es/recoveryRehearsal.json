@@ -1,0 +1,81 @@
+{
+  "title": "Ensayo de recuperación",
+  "description": "Una ejecución cronometrada que indica si este servidor se puede recuperar y cuánto tarda. Nunca toca los datos reales ni las apps en marcha.",
+  "run": "Iniciar un ensayo",
+  "runAgain": "Repetir",
+  "starting": "Iniciando...",
+  "rootOnly": "Solo un usuario root puede iniciar un ensayo.",
+  "notConfigured": "Configura primero un destino de copias y un destinatario.",
+  "openFromReport": "Ensayar una recuperación",
+  "loadFailed": "No se pudo cargar el ensayo: {{message}}",
+  "retry": "Reintentar",
+  "started": "Ensayo iniciado.",
+  "alreadyRunning": "Ya hay un ensayo en curso.",
+  "confirm": {
+    "title": "¿Iniciar un ensayo de recuperación?",
+    "download": "Descarga la última copia completa en un espacio temporal.",
+    "downloadSize": "Descarga la última copia completa ({{size}}) en un espacio temporal.",
+    "safe": "No toca los datos reales ni las apps en marcha. La copia temporal se borra al terminar.",
+    "time": "Puede tardar varios minutos. Puedes salir de esta página."
+  },
+  "never": "Todavía no se ha hecho ningún ensayo.",
+  "running": "Ensayo en curso, iniciado {{when}}.",
+  "runningStep": "Ahora: {{step}}",
+  "interruptedTitle": "El último ensayo se interrumpió",
+  "interruptedBody": "El plano de control se detuvo durante la ejecución, así que no hay resultado. El siguiente arranque borra cualquier copia temporal que quedara. Nada se repite por sí solo.",
+  "lastRun": "Última ejecución terminada {{when}}",
+  "state": {
+    "passed": "Superado",
+    "failed": "Fallido",
+    "running": "En curso",
+    "interrupted": "Interrumpido"
+  },
+  "stepState": {
+    "pass": "Superado",
+    "partial": "Comprobado en parte",
+    "fail": "Fallido",
+    "skipped": "Sin comprobar",
+    "running": "En curso"
+  },
+  "step": {
+    "preflight": "Buscar una copia y comprobar la clave",
+    "restore_drill": "Restaurar la última copia",
+    "rehydrate_plan": "Comprobar bases de datos y volúmenes"
+  },
+  "reason": {
+    "not_configured": "No hay un destino de copias configurado.",
+    "no_backup": "Aún no hay una copia completa en el destino.",
+    "backup_damaged": "La última copia no coincide con su manifiesto.",
+    "newer_schema": "La copia se hizo con una versión más nueva que esta.",
+    "drill_key_missing": "Solo se verificó la suma de comprobación. Sin una clave de ensayo no se puede abrir la copia.",
+    "drill_key_wrong": "La clave de ensayo no abre la última copia.",
+    "resources_blocked": "Algunas bases de datos o volúmenes no tienen una copia utilizable.",
+    "busy": "Ya había una prueba de restauración en curso.",
+    "timed_out": "El paso agotó el tiempo.",
+    "unsupported": "Esta comprobación no está disponible aquí.",
+    "could_not_run": "El paso no se pudo ejecutar. La causa está en el registro del plano de control."
+  },
+  "fix": {
+    "destination": "Configurar el destino",
+    "key": "Añadir la clave de ensayo",
+    "backup": "Hacer una copia ahora",
+    "gaps": "Ver lo que no tiene copia",
+    "update": "Abrir actualizaciones"
+  },
+  "backupStarted": "Copia iniciada.",
+  "measured": {
+    "rto": "Tiempo de recuperación",
+    "rpo": "Ventana de pérdida de datos",
+    "none": "sin medir",
+    "target": "objetivo {{target}}",
+    "noTarget": "sin objetivo",
+    "met": "Dentro del objetivo",
+    "missed": "Fuera del objetivo"
+  },
+  "history": {
+    "title": "Ensayos anteriores",
+    "chart": "Tiempo de recuperación de los últimos ensayos, del más antiguo al más reciente",
+    "bar": "{{when}}: {{time}}, {{state}}",
+    "target": "La línea discontinua es el objetivo de {{target}}."
+  }
+}

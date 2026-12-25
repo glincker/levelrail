@@ -110,6 +110,7 @@ export interface PipelineTestReport {
   failures?: PipelineTestFailure[]
   warnings?: string[]
   coverage?: PipelineCoverage
+  muted?: string[]
 }
 
 export interface PipelineApproval {
@@ -161,6 +162,20 @@ export interface PipelineRun {
   cost_micros?: number
   // view is the additive shared run model: stages with node and cache info.
   view?: PipelineRunView
+  // Only on the single read of a failed or cancelled run.
+  rerun?: PipelineRerunEffects
+}
+
+// PipelineRerunEffects says what repeating a run can change.
+export interface PipelineRerunEffects {
+  // false when something could not be read: the rest may be incomplete.
+  known: boolean
+  targets?: string[]
+  // Apps the caller may not see.
+  hidden_targets?: number
+  // Pipelines the result of the run starts.
+  starts?: string[]
+  newer_deployment?: boolean
 }
 
 export type PipelineCacheState = 'hit' | 'partial' | 'miss' | 'unknown'
@@ -380,6 +395,12 @@ export interface PipelineGraphNode {
   steps: string[]
   /** Steps as written in the file, the indexes edit operations use. */
   source_steps?: string[]
+  /** Server id the job names; empty with no labels means automatic. */
+  node?: string
+  /** Node labels the job requires, as key or key=value. */
+  runs_on?: string[]
+  /** Names of the job's service containers. */
+  services?: string[]
 }
 
 export type PipelineEditOp =
@@ -388,6 +409,7 @@ export type PipelineEditOp =
   | { op: 'rename_job'; job: string; to: string }
   | { op: 'add_need' | 'remove_need'; job: string; need: string }
   | { op: 'set_stage'; job: string; stage: string }
+  | { op: 'set_placement'; job: string; node?: string; runs_on?: string[] }
   | {
       op: 'add_step'
       job: string

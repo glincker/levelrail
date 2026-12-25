@@ -1,0 +1,19 @@
+version: 1
+kind: Project
+metadata: { name: shop }
+---
+version: 1
+kind: App
+metadata: { name: web }
+spec:
+  project: shop
+  source:
+    repository: https://github.com/acme/shop
+    branch: main
+    trigger: push
+    previews: true
+  service:
+    build: { type: dockerfile }
+    port: 3000
+    health:
+      readiness: { path: /healthz, interval: 5s, timeout: 2s }

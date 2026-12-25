@@ -87,6 +87,7 @@ func (e *Engine) EvaluateDomainTrafficDrop(ctx context.Context, r Rule, now time
 	}
 	app, scopedApp := strings.CutPrefix(r.ResourceID, "service:")
 	one, scopedDomain := strings.CutPrefix(r.ResourceID, "domain:")
+	next.firing = nil
 	var notices []string
 	for _, d := range domains {
 		if scopedApp && app != "" && d.ServiceName != app {
@@ -102,7 +103,11 @@ func (e *Engine) EvaluateDomainTrafficDrop(ctx context.Context, r Rule, now time
 			continue
 		}
 		if float64(cur) < float64(base)*percent/100 {
-			notices = append(notices, fmt.Sprintf("%s: %d requests in the last %s, down from %d the same time yesterday", d.Domain, cur, window, base))
+			notice := fmt.Sprintf("%s: %d requests in the last %s, down from %d the same time yesterday", d.Domain, cur, window, base)
+			notices = append(notices, notice)
+			if !scopedApp {
+				next.firing = addFiringApp(next.firing, d.ServiceName, notice)
+			}
 		}
 	}
 	sort.Strings(notices)

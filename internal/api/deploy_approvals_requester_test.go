@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -204,5 +205,90 @@ func TestTokenOwnerOf_FailsClosed(t *testing.T) {
 	rt.tokens = failingTokenLookup{rt.tokens}
 	if _, err := rt.tokenOwnerOf(context.Background(), "tok_ci"); err == nil {
 		t.Fatal("store error: want an error, got nil")
+	}
+}
+
+func pendingFor(t *testing.T, db *store.DB, app string) string {
+	t.Helper()
+	rows, err := db.ListDeployApprovals(context.Background(), store.DeployApprovalStatusPending, app)
+	if err != nil || len(rows) != 1 {
+		t.Fatalf("pending approvals for %s = %+v, %v; want one", app, rows, err)
+	}
+	return rows[0].ID
+}
+
+// A promote approval needs its requester to keep deploy access to the source app too.
+func TestPromoteApprovalRechecksSourceAccess(t *testing.T) {
+	for _, lost := range []bool{false, true} {
+		rt, db := newTestRouter(t)
+		seedBulkPromoteFixture(t, db)
+		req := storeUserWithAbilitiesForTest(t, db, "req@example.com", []string{AbilityRead, AbilityDeploy})
+		approver := storeUserWithAbilitiesForTest(t, db, "ok@example.com", []string{AbilityRead, AbilityDeploy})
+		if rec := serve(rt, authedRequest(t, sessionCookieForTest(t, rt, req.ID), http.MethodPost, promoteStagingPath, `{"to":"env_prod","confirm":true}`)); rec.Code != http.StatusAccepted {
+			t.Fatalf("request = %d %s", rec.Code, rec.Body.String())
+		}
+		id := pendingFor(t, db, "web-production")
+		want, image := http.StatusOK, "levelrail/web:2"
+		if lost {
+			attachTestPolicy(t, db, "deny-source", "Deny", AbilityDeploy, "app:web-staging", store.PrincipalTypeUser, req.ID)
+			want, image = http.StatusConflict, "levelrail/web:1"
+		}
+		cookie := sessionCookieForTest(t, rt, approver.ID)
+		grantApprovalStepUp(t, rt, cookie, "web-production")
+		if rec := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/deploy-approvals/"+id+"/approve", "")); rec.Code != want {
+			t.Errorf("lost=%v: approve = %d, want %d: %s", lost, rec.Code, want, rec.Body.String())
+		}
+		if got := imageOf(t, db, "web-production"); got != image {
+			t.Errorf("lost=%v: target runs %s, want %s", lost, got, image)
+		}
+	}
+}
+
+func TestAgentRequestedApprovalsRunOnceApproved(t *testing.T) {
+	for _, tc := range []struct{ name, path, body, app string }{
+		{"deploy", "/api/v1/apps/web-production/deploys", `{"image":"levelrail/web:2","confirm":true}`, "web-production"},
+		{"promote", promoteStagingPath, `{"to":"env_prod","confirm":true}`, "web-production"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rt, db, tokens := gateFixture(t, "operate", []string{"dev", "staging", "production", "custom"})
+			seedBulkPromoteFixture(t, db)
+			if rec := gateDo(rt, http.MethodPost, tc.path, tokens["agent-write"], tc.body); rec.Code != http.StatusAccepted {
+				t.Fatalf("request = %d %s", rec.Code, rec.Body.String())
+			}
+			id := pendingFor(t, db, tc.app)
+			if rec := gateDo(rt, http.MethodPost, "/api/v1/deploy-approvals/"+id+"/approve", tokens["human-root"], ""); rec.Code != http.StatusOK {
+				t.Fatalf("approve = %d %s", rec.Code, rec.Body.String())
+			}
+			if got := imageOf(t, db, tc.app); got != "levelrail/web:2" {
+				t.Errorf("app runs %s, want levelrail/web:2", got)
+			}
+		})
+	}
+}
+
+// An undo approval has no source app; it is checked on the app it restores.
+func TestPromotionUndoApprovalRuns(t *testing.T) {
+	rt, db := newTestRouter(t)
+	seedPromotionHistoryFixture(t, db)
+	if err := db.SaveEnvironmentPromotion(context.Background(), store.EnvironmentPromotion{
+		ID: "prm_1", ProjectID: "proj_1", FromEnvironmentID: "env_b", ToEnvironmentID: "env_prod", ActorName: "ops", CreatedAt: "2026-08-21T00:00:00Z",
+		Apps: []store.PromotionApp{{App: "web-gate", FromImage: "levelrail/web:4", ToImage: "levelrail/web:5", Result: promotionResultPromoted}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	rec := serve(rt, authedRequest(t, loginTestSession(t, rt, db), http.MethodPost, "/api/v1/environments/env_prod/promotions/prm_1/undo", `{"confirm":true}`))
+	var res promotionUndoResult
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil || res.Pending != 1 {
+		t.Fatalf("undo = %d %s", rec.Code, rec.Body.String())
+	}
+	id := pendingFor(t, db, "web-gate")
+	approver := storeUserWithAbilitiesForTest(t, db, "ok@example.com", []string{AbilityRead, AbilityDeploy})
+	cookie := sessionCookieForTest(t, rt, approver.ID)
+	grantApprovalStepUp(t, rt, cookie, "web-gate")
+	if rec := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/deploy-approvals/"+id+"/approve", "")); rec.Code != http.StatusOK {
+		t.Fatalf("approve = %d %s", rec.Code, rec.Body.String())
+	}
+	if got := imageOf(t, db, "web-gate"); got != "levelrail/web:4" {
+		t.Errorf("app runs %s, want the restored image", got)
 	}
 }

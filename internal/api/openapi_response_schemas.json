@@ -490,6 +490,46 @@
       },
       "type": "object"
     },
+    "AppRemovalPlan": {
+      "properties": {
+        "app": {
+          "type": "string"
+        },
+        "encrypted_checked": {
+          "type": "boolean"
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/components/schemas/RemovalGroup"
+          },
+          "type": "array"
+        },
+        "note": {
+          "type": "string"
+        },
+        "used_by": {
+          "items": {
+            "$ref": "#/components/schemas/RemovalReference"
+          },
+          "type": "array"
+        },
+        "used_by_hidden": {
+          "type": "integer"
+        },
+        "used_by_incomplete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "app",
+        "groups",
+        "used_by",
+        "used_by_hidden",
+        "encrypted_checked",
+        "note"
+      ],
+      "type": "object"
+    },
     "AppStatusSummary": {
       "properties": {
         "cause": {
@@ -814,6 +854,9 @@
         "secrets_write_only": {
           "type": "boolean"
         },
+        "status": {
+          "$ref": "#/components/schemas/AppStatusSummary"
+        },
         "storage_target_id": {
           "type": "string"
         },
@@ -978,6 +1021,9 @@
         },
         "external": {
           "$ref": "#/components/schemas/ExternalDatabaseResource"
+        },
+        "instance_id": {
+          "type": "string"
         },
         "managed_by_stack": {
           "type": "string"
@@ -1522,6 +1568,9 @@
         "commit_sha": {
           "type": "string"
         },
+        "control_plane_cause": {
+          "type": "string"
+        },
         "deploy_url": {
           "type": "string"
         },
@@ -1593,6 +1642,9 @@
         "reason": {
           "type": "string"
         },
+        "registry_pull_denied": {
+          "type": "boolean"
+        },
         "rerun_of": {
           "type": "string"
         },
@@ -1641,6 +1693,9 @@
         },
         "waiting": {
           "type": "boolean"
+        },
+        "waiting_for_node": {
+          "$ref": "#/components/schemas/NodeWaitResource"
         }
       },
       "required": [
@@ -2097,6 +2152,9 @@
           "format": "date-time",
           "type": "string"
         },
+        "lifecycle": {
+          "$ref": "#/components/schemas/ServerLifecycle"
+        },
         "name": {
           "type": "string"
         },
@@ -2200,6 +2258,22 @@
       ],
       "type": "object"
     },
+    "NodeWaitResource": {
+      "properties": {
+        "expires_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "node",
+        "expires_at"
+      ],
+      "type": "object"
+    },
     "PreviewCardResource": {
       "properties": {
         "card": {
@@ -2236,6 +2310,82 @@
         "container_port",
         "host_port",
         "protocol"
+      ],
+      "type": "object"
+    },
+    "RemovalGroup": {
+      "properties": {
+        "after_undo": {
+          "type": "boolean"
+        },
+        "allowed": {
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/components/schemas/RemovalItem"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "allowed",
+        "items"
+      ],
+      "type": "object"
+    },
+    "RemovalItem": {
+      "properties": {
+        "detail": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "removable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "removable"
+      ],
+      "type": "object"
+    },
+    "RemovalReference": {
+      "properties": {
+        "app": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "app",
+        "kind"
       ],
       "type": "object"
     },
@@ -2335,6 +2485,33 @@
       "required": [
         "not_after",
         "status"
+      ],
+      "type": "object"
+    },
+    "ServerLifecycle": {
+      "properties": {
+        "next_step": {
+          "type": "string"
+        },
+        "provider_answer": {
+          "type": "string"
+        },
+        "provision_id": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "since": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state"
       ],
       "type": "object"
     },
@@ -2672,6 +2849,9 @@
         "$ref": "#/components/schemas/Condition"
       },
       "type": "array"
+    },
+    "GET /api/v1/apps/{name}/removal-plan": {
+      "$ref": "#/components/schemas/AppRemovalPlan"
     },
     "GET /api/v1/databases": {
       "items": {

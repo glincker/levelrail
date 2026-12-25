@@ -85,7 +85,7 @@ func (rt *Router) desiredNodeFirewallRules(ctx context.Context, link store.NodeP
 	if p := rt.nodeRecordedSSHPort(ctx, link); p > 0 {
 		add(p, "TCP")
 	}
-	for _, p := range rt.hostFirewallSSHPorts {
+	for _, p := range rt.firewallSSHPorts(ctx) {
 		add(p, "TCP")
 	}
 	add(httpTCPPort, "TCP")

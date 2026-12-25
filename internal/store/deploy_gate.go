@@ -177,7 +177,9 @@ type DeployGateEvent struct {
 	Reason    string
 	Message   string
 	Container string
-	At        time.Time
+	// ContainerID is recorded for a cutover, empty when it could not be read.
+	ContainerID string
+	At          time.Time
 }
 
 // RecordGateEvent stores e. With no DeployAttemptID it attaches to the
@@ -193,17 +195,17 @@ func (db *DB) RecordGateEvent(ctx context.Context, e DeployGateEvent) error {
 	var err error
 	if e.DeployAttemptID != "" {
 		_, err = db.ExecContext(ctx, `
-			INSERT INTO deploy_gate_events (deploy_attempt_id, service_name, phase, status, reason, message, container, at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-		`, e.DeployAttemptID, e.ServiceName, e.Phase, e.Status, e.Reason, e.Message, e.Container, at)
+			INSERT INTO deploy_gate_events (deploy_attempt_id, service_name, phase, status, reason, message, container, container_id, at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+		`, e.DeployAttemptID, e.ServiceName, e.Phase, e.Status, e.Reason, e.Message, e.Container, e.ContainerID, at)
 	} else {
 		_, err = db.ExecContext(ctx, `
-			INSERT INTO deploy_gate_events (deploy_attempt_id, service_name, phase, status, reason, message, container, at)
-			SELECT id, service_name, ?, ?, ?, ?, ?, ?
+			INSERT INTO deploy_gate_events (deploy_attempt_id, service_name, phase, status, reason, message, container, container_id, at)
+			SELECT id, service_name, ?, ?, ?, ?, ?, ?, ?
 			FROM deploy_attempts
 			WHERE service_name = ? AND image = ? AND status IN (?, ?)
 			ORDER BY started_at DESC LIMIT 1
-		`, e.Phase, e.Status, e.Reason, e.Message, e.Container, at,
+		`, e.Phase, e.Status, e.Reason, e.Message, e.Container, e.ContainerID, at,
 			e.ServiceName, e.Image, DeployAttemptStatusSucceeded, DeployAttemptStatusFailed)
 	}
 	if err != nil {
@@ -212,7 +214,7 @@ func (db *DB) RecordGateEvent(ctx context.Context, e DeployGateEvent) error {
 	return nil
 }
 
-const gateEventColumns = "id, deploy_attempt_id, service_name, phase, status, reason, message, container, at"
+const gateEventColumns = "id, deploy_attempt_id, service_name, phase, status, reason, message, container, container_id, at"
 
 func (db *DB) queryGateEvents(ctx context.Context, what, where string, args ...any) ([]DeployGateEvent, error) {
 	rows, err := db.QueryContext(ctx, `SELECT `+gateEventColumns+` FROM deploy_gate_events WHERE `+where, args...)
@@ -226,7 +228,7 @@ func (db *DB) queryGateEvents(ctx context.Context, what, where string, args ...a
 			e  DeployGateEvent
 			at string
 		)
-		if err := rows.Scan(&e.ID, &e.DeployAttemptID, &e.ServiceName, &e.Phase, &e.Status, &e.Reason, &e.Message, &e.Container, &at); err != nil {
+		if err := rows.Scan(&e.ID, &e.DeployAttemptID, &e.ServiceName, &e.Phase, &e.Status, &e.Reason, &e.Message, &e.Container, &e.ContainerID, &at); err != nil {
 			return nil, fmt.Errorf("store: %s: scan: %w", what, err)
 		}
 		e.At, _ = time.Parse(time.RFC3339Nano, at)

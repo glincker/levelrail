@@ -1,0 +1,50 @@
+{
+  "title": "Arrêts propres",
+  "loadError": "Impossible de charger les résultats d'arrêt : {{error}}",
+  "state": {
+    "forced": "Tuée lors de {{forced}} de ses {{stops}} derniers arrêts.",
+    "clean": "Le dernier arrêt était propre.",
+    "no_data": "Aucun arrêt enregistré pour le moment.",
+    "not_measured": "Non mesuré sur ce serveur."
+  },
+  "reason": {
+    "no_handler": "L'application ne traite pas le signal d'arrêt. Il lui faut un petit processus init.",
+    "slow_handler": "L'application a besoin de plus de temps pour s'arrêter que ce qui lui est accordé. Une attente plus longue allonge les déploiements.",
+    "shell_wrapper": "Un shell lance la commande de démarrage et ne transmet pas le signal d'arrêt. Placez exec devant la dernière commande.",
+    "unknown": "La raison est inconnue, rien n'est donc modifié automatiquement.",
+    "init_first": "L'application ne s'est pas arrêtée à la demande. En tant que premier processus elle peut ignorer le signal, un petit processus init est donc essayé d'abord.",
+    "unmeasured": "L'attente plus longue n'a pas encore été mesurée. Redémarrez ou déployez d'abord l'application."
+  },
+  "plan": {
+    "init": "Processus init : {{from}} vers {{to}}. L'application redémarre pour mesurer.",
+    "stop_timeout": "Attente à l'arrêt : {{from}} s vers {{to}} s. L'application redémarre pour mesurer."
+  },
+  "fix": "Corriger et vérifier",
+  "checking": "Vérification du prochain arrêt",
+  "check": {
+    "checking": "Vérification du prochain arrêt",
+    "fixed": "Arrêt propre en {{seconds}} s.",
+    "put_back": "Elle a encore été tuée, l'ancienne valeur a donc été rétablie.",
+    "kept": "Le nouveau réglage est enregistré, mais la vérification n'est pas terminée.",
+    "failed": "La vérification a échoué. Consultez la chronologie de l'application."
+  },
+  "confirm": {
+    "title": "Corriger et redémarrer {{app}} ?",
+    "replacements": "Le conteneur est remplacé deux fois, trois si l'ancienne valeur est rétablie.",
+    "downtime": "Une application à une seule réplique est indisponible pendant son remplacement."
+  },
+  "list": {
+    "title": "Arrêt des applications",
+    "loading": "Chargement des arrêts",
+    "retry": "Réessayer",
+    "empty": "Aucune application à afficher.",
+    "forced": "Forcé au dernier arrêt ({{forced}} sur {{stops}})",
+    "clean": "Propre",
+    "no_data": "Aucun arrêt enregistré",
+    "not_measured": "Non mesuré",
+    "seconds": "{{seconds}} s",
+    "fix": "Corriger sur l’application",
+    "fixName": "Corriger l’arrêt de {{app}}",
+    "showMore": "Afficher {{count}} de plus"
+  }
+}

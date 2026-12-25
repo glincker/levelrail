@@ -78,5 +78,178 @@
     "until": "临时，截止 {{time}}",
     "toastTimed": "{{email}} 已临时成为 {{role}}。",
     "stepUp": "请确认是您本人以更改此角色。"
+  },
+  "userFilter": {
+    "search": "按邮箱或姓名搜索",
+    "label": "筛选用户",
+    "noMatch": "没有符合此筛选条件的用户。",
+    "states": {
+      "all": "全部",
+      "admin": "管理员",
+      "disabled": "已停用",
+      "passwordChange": "须修改密码",
+      "never": "从未登录"
+    }
+  },
+  "invitesExpired": {
+    "remove_one": "移除 {{count}} 个过期邀请",
+    "remove_other": "移除 {{count}} 个过期邀请"
+  },
+  "inviteMany": {
+    "hint": "可粘贴多个地址，用逗号、空格或换行分隔。按 Shift+Enter 换行。",
+    "roleForAll": "所有人都将获得 {{role}} 角色。",
+    "rejected": "第 {{line}} 行未发送：{{text}}",
+    "rejectedLabel": "未发送的行",
+    "duplicates": "重复地址只发送一次：{{list}}",
+    "members": "已是成员：{{list}}",
+    "pending": "已邀请：{{list}}",
+    "unchecked": "无法检查哪些人已是成员或已被邀请。",
+    "resultsTitle": "邀请结果",
+    "progress": "已完成 {{done}}/{{total}}。",
+    "keepOpen": "请保持此页面打开。",
+    "mail": {
+      "handedOff": "邀请已创建。邮件已提交发送，但不代表已送达。",
+      "notConfigured": "尚未设置邮件，因此未发送任何邮件。请自行分享每个链接。",
+      "unknown": "无法检查邮件发送状态。请自行分享每个链接。"
+    },
+    "copy": "复制链接",
+    "copyFor": "复制 {{email}} 的链接",
+    "copyAll": "复制全部链接",
+    "copyFailed": "复制失败。请选中此处显示的链接。",
+    "recheck": "检查并重试",
+    "linksOnce": "这些链接只显示一次，且尚未复制。",
+    "close": "关闭结果",
+    "closeAnyway": "仍然关闭",
+    "state": {
+      "queued": "等待中",
+      "sending": "发送中",
+      "invited": "已邀请",
+      "refused": "被拒绝",
+      "unclear": "没有响应，邀请可能已创建",
+      "alreadyInvited": "已邀请过",
+      "linkLost": "已有待接受的邀请，但未收到链接。请在待处理邀请中重新生成。",
+      "member": "已是成员",
+      "notSent": "未发送"
+    },
+    "sendPeople_one": "邀请 {{count}} 人",
+    "sendPeople_other": "邀请 {{count}} 人",
+    "sendAdmins_one": "邀请 {{count}} 名管理员",
+    "sendAdmins_other": "邀请 {{count}} 名管理员"
+  },
+  "tokenCreated": {
+    "title": "令牌已创建",
+    "ready": "“{{name}}”已可使用。",
+    "copyNow": "请立即复制此令牌，之后不会再显示。",
+    "tryIt": "测试：将令牌存入 LEVELRAIL_TOKEN，然后运行以下命令。",
+    "done": "完成"
+  },
+  "offboarding": {
+    "title": "移除 {{email}}",
+    "description": "查看此人持有的内容，然后一次全部终止。",
+    "loading": "正在检查此人持有的内容...",
+    "noPermission": "移除人员需要 root 权限。",
+    "loadFailed": "无法读取此人持有的内容：{{reason}}",
+    "planChanged": "打开后内容已变化。请重新检查列表再继续。",
+    "runFailed": "运行未完成：{{reason}}。请重新检查剩余内容。",
+    "keepUser": "保留账户，仅停用。登录会被拒绝，历史记录保留姓名。",
+    "typeEmail": "输入 {{email}} 以确认",
+    "keepOpen": "在每个步骤都有结果之前，请保持打开。",
+    "close": "关闭",
+    "cancel": "取消",
+    "checkAgain": "重新检查",
+    "running": "正在终止访问...",
+    "confirmDisable": "终止访问并停用",
+    "confirmRemove": "终止访问并移除",
+    "blockedTitle": "请先处理",
+    "openTeams": "打开团队",
+    "progressLabel": "离职步骤",
+    "never": "从未",
+    "itemOn": "{{kind}}：{{name}}，位于 {{target}}",
+    "item": "{{kind}}：{{name}}",
+    "empty": "此人没有令牌、会话、邀请或团队。",
+    "tokensTitle": "将撤销的 API 令牌",
+    "token": "{{name}}（{{kind}}），上次使用：{{used}}，过期：{{expires}}",
+    "sessionsTitle": "将结束的会话",
+    "session": "{{browser}}，{{address}}，最后活动 {{seen}}",
+    "invitesTitle": "将关闭的未用邀请",
+    "teamsTitle": "将退出的团队",
+    "team": "{{name}}（{{role}}）",
+    "stopsTitle": "将停止工作。如需保留，请以其他人的身份重新保存。",
+    "staysTitle": "将继续工作。请自行检查。",
+    "unknownTitle": "Levelrail 无法判断这些由谁设置。请自行检查。",
+    "blocker": {
+      "last_user": "这是最后一个用户。",
+      "last_root": "没有其他拥有 root 权限的人可以登录。",
+      "team_owner": "此人是正在使用的团队 {{name}} 的唯一所有者。请先移交给其他人。",
+      "own_account": "这是你自己的账户。",
+      "scim_managed": "目录服务 (SCIM) 管理此账户，并会重新创建它。请在那里移除此人，或仅停用账户。",
+      "sso_managed": "使用 {{name}} 登录会重新创建此账户。请在那里取消访问权限，或仅停用账户。"
+    },
+    "step": {
+      "sign_in": "阻止登录",
+      "tokens": "撤销 API 令牌",
+      "sessions": "结束会话",
+      "invites": "关闭邀请",
+      "memberships": "退出团队",
+      "account": "移除账户",
+      "mailboxes": "停用邮箱"
+    },
+    "status": {
+      "running": "运行中",
+      "done": "完成",
+      "nothing_to_do": "无需处理",
+      "failed": "失败",
+      "not_run": "未运行",
+      "pending": "尚未完成"
+    },
+    "outcome": {
+      "removed": "{{email}} 已移除，无法访问。",
+      "disabled": "{{email}} 已停用，无法访问。",
+      "incomplete": "某个步骤失败，其余步骤未运行。已撤销的内容保持撤销。请重新检查以继续。"
+    },
+    "kind": {
+      "pipeline": "含特权步骤的流水线",
+      "database_sql_schedule": "定时 SQL",
+      "database_query_watch": "查询监视",
+      "sleep_schedule": "休眠计划",
+      "auto_promote": "自动晋级",
+      "app_expiry": "应用到期",
+      "git_connection": "Git 连接",
+      "ssh_key": "SSH 密钥",
+      "oncall_schedule": "值班计划",
+      "instance_invite": "邀请",
+      "team_invite": "团队邀请",
+      "node_join": "服务器加入命令"
+    },
+    "tokenKind": {
+      "user": "个人",
+      "agent": "AI 代理",
+      "emergency": "应急",
+      "system": "系统"
+    },
+    "role": {
+      "owner": "所有者",
+      "admin": "管理员",
+      "developer": "开发者",
+      "viewer": "查看者"
+    },
+    "unknown": {
+      "scheduled_tasks": "应用的定时任务",
+      "event_webhooks": "事件 Webhook",
+      "shared_tokens": "此人可能复制过的无所有者令牌",
+      "node_join_tokens": "未使用的服务器加入命令。请在服务器页面检查。"
+    },
+    "keepHint": "此人将无法登录，其令牌、会话、邀请和团队都会失去。你可以在用户列表中重新启用此账户，但只恢复登录。",
+    "mailboxesTitle": "将停用的邮箱",
+    "pendingMail": "未完成：邮件服务器没有停用 {{list}}。这些邮箱仍可登录。请在邮件页面停用。",
+    "enable": {
+      "action": "启用账户",
+      "title": "启用 {{email}}？",
+      "body": "此人可以用原来的角色重新登录。令牌、会话、邀请、团队和已停用的邮箱不会恢复。",
+      "confirm": "启用账户",
+      "running": "正在启用...",
+      "cancel": "取消",
+      "done": "{{email}} 可以重新登录"
+    }
   }
 }

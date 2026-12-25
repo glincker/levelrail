@@ -50,7 +50,17 @@ func (e *Engine) escalationDue(ctx context.Context, r Rule, now time.Time) bool 
 
 // escalate sends the firing alert to the rule's second channel; a missing or disabled channel is logged and skipped.
 func (e *Engine) escalate(ctx context.Context, r Rule, ev Event) {
-	if e.noise != nil {
+	if e.noise != nil && len(r.firing) > 0 {
+		loud, _ := e.noise.splitCovered(ctx, r, e.now())
+		if len(loud) == 0 {
+			return
+		}
+		if oneNoticePerApp(r.Kind) {
+			loud = loud[:1]
+		}
+		ev = e.noise.narrow(ctx, ev, loud)
+		r = ev.Rule
+	} else if e.noise != nil {
 		if _, muted := e.noise.silencedBy(ctx, e.noise.describe(ctx, r).ac, e.now()); muted {
 			return
 		}

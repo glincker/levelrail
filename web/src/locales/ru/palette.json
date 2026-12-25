@@ -6,6 +6,7 @@
   "filtersLabel": "Фильтры поиска",
   "removeChip": "Убрать фильтр {{chip}}",
   "groups": {
+    "Alternatives": "Попробуйте так",
     "Suggested": "Рекомендуемое",
     "Recent": "Недавнее",
     "Domain actions": "Действия с доменом",
@@ -35,7 +36,13 @@
     "Page actions": "Page actions",
     "Jump": "Jump to",
     "Problems": "Требуют внимания",
-    "Best": "Страницы и настройки"
+    "Best": "Страницы и настройки",
+    "Intent": "Лучшее совпадение"
+  },
+  "broken": {
+    "diagnose": "Диагностировать {{name}}",
+    "none": "Сбоев нет",
+    "noneHint": "Откройте деплои, чтобы проверить последние релизы."
   },
   "kind": {
     "app": "Приложения",
@@ -56,7 +63,9 @@
     "certificate": "Сертификаты",
     "backup-target": "Хранилища резервных копий",
     "tailscale": "Tailscale",
-    "env-var": "Переменные окружения"
+    "env-var": "Переменные окружения",
+    "static-site": "Статические сайты",
+    "scheduled-task": "Задачи по расписанию"
   },
   "showAll": "Показать все {{count}}",
   "loading": "Поиск...",
@@ -255,7 +264,8 @@
     "restart": "Перезапуск",
     "status": "Статус",
     "url": "URL",
-    "image": "Образ"
+    "image": "Образ",
+    "nav-recover": "Повторный запуск неудачных копий, заданий, функций, вебхуков и конвейеров."
   },
   "modes": {
     "docs": {
@@ -402,7 +412,9 @@
     "checkTls": "Check TLS for {{name}}",
     "reissueCert": "Re-issue the certificate for {{name}}",
     "cordoned": "Cordoned \"{{name}}\".",
-    "uncordoned": "Uncordoned \"{{name}}\"."
+    "uncordoned": "Uncordoned \"{{name}}\".",
+    "stop": "Остановить {{name}}",
+    "start": "Запустить {{name}}"
   },
   "problems": {
     "open": "Открыть",
@@ -437,6 +449,9 @@
     "area": "Настройки › {{area}}"
   },
   "fallback": {
+    "didYouMean": "Возможно, вы имели в виду \"{{term}}\"?",
+    "fewerWords": "Искать \"{{term}}\"",
+    "logs": "Искать \"{{term}}\" в логах",
     "docs": "Искать «{{term}}» в документации",
     "settings": "Все настройки"
   },
@@ -487,6 +502,24 @@
       "users": "Пользователи",
       "updates": "Обновления",
       "general": "Общие"
+    }
+  },
+  "interpretation": {
+    "page": "На этой странице: {{name}}",
+    "removePage": "Не использовать {{name}} с этой страницы",
+    "label": "Распознано как",
+    "remove": "Убрать: {{type}} {{value}}",
+    "part": {
+      "verb": "действие",
+      "kind": "вид",
+      "state": "состояние",
+      "time": "время",
+      "domain": "домен",
+      "app": "приложение",
+      "env": "окружение",
+      "tag": "тег",
+      "node": "узел",
+      "text": "слово"
     }
   }
 }

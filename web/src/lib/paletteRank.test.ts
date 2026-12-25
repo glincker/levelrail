@@ -9,7 +9,7 @@ import {
   THEME_ACTION,
 } from '../components/commandPaletteData'
 import { PALETTE_FIELDS } from './paletteFields'
-import { arrangeResults, type Rankable } from './paletteRank'
+import { arrangeResults, strictScore, type Rankable } from './paletteRank'
 import { visibleSettingsSections } from './settingsNav'
 import { settingsPaletteEntries } from './settingsPaletteEntries'
 
@@ -109,5 +109,13 @@ describe('palette ranking', () => {
     })
     expect(out.map((s) => s.id)).toEqual(['best', 'doc', 'template'])
     expect(out.at(-1)?.items).toHaveLength(3)
+  })
+})
+
+describe('strictScore filler and verbs', () => {
+  it('ignores filler and never matches a verb inside a word', () => {
+    expect(strictScore('why is my site down', 'MySQL', 'database')).toBeNull()
+    expect(strictScore('start api', 'Restart api')).toBeNull()
+    expect(strictScore('restart api', 'Restart api')).not.toBeNull()
   })
 })

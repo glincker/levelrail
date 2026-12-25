@@ -27,6 +27,9 @@ func TestRetainedCopyDoesNotReturnAfterDelete(t *testing.T) {
 		if err := db.SaveDeployAttempt(ctx, a); err != nil {
 			t.Fatal(err)
 		}
+		if err := db.SetDeployAttemptRollout(ctx, a.ID, store.RolloutStateSuperseded); err != nil {
+			t.Fatal(err)
+		}
 	}
 	s := &deployurls.Syncer{
 		Store: db, Config: deployurls.Config{Keep: 3, IdleMinutes: 5, Interval: time.Minute, MaxCopies: 2, Mode: deployurls.ModePublic},

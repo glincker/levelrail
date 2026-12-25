@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -28,8 +29,10 @@ type databaseResource struct {
 	// ManagedByStack is response-only: the owning stack, omitted when none.
 	ManagedByStack string `json:"managed_by_stack,omitempty"`
 	Name           string `json:"name"`
-	Engine         string `json:"engine"`
-	Version        string `json:"version"`
+	// InstanceID is response-only, on GET of one database: it differs after a delete and recreate under the same name.
+	InstanceID string `json:"instance_id,omitempty"`
+	Engine     string `json:"engine"`
+	Version    string `json:"version"`
 	// VersionResolution is response-only: set when the request omitted the version or sent "latest".
 	VersionResolution *versionResolution `json:"version_resolution,omitempty"`
 	NodeID            string             `json:"node_id,omitempty"`
@@ -413,6 +416,10 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 			rt.writeDatabaseNameTaken(w, r, "a database with this name already exists", req.Name)
 			return false
 		}
+		if errors.Is(err, store.ErrInvalidServiceName) {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return false
+		}
 		rt.logger.Error("api: create database failed", slog.String("error", err.Error()), slog.String("name", req.Name))
 		writeError(w, http.StatusInternalServerError, "internal error")
 		return false
@@ -535,7 +542,7 @@ func (rt *Router) handleGetDatabase(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(err, store.ErrDatabaseNotFound) {
 		if ext, eerr := rt.externalDatabases.GetExternalDatabase(r.Context(), name); eerr == nil {
 			writeJSON(w, http.StatusOK, databaseListResource{
-				databaseResource: databaseResource{Name: ext.Name, Engine: ext.Engine, NodeID: ext.NodeID, ProjectID: ext.ProjectID},
+				databaseResource: databaseResource{Name: ext.Name, InstanceID: ext.CreatedAt, Engine: ext.Engine, NodeID: ext.NodeID, ProjectID: ext.ProjectID},
 				Status:           externalStatusSummary(ext.HealthStatus),
 				External:         ptrTo(rt.toExternalDatabaseResource(r.Context(), *ext)),
 			})
@@ -551,6 +558,7 @@ func (rt *Router) handleGetDatabase(w http.ResponseWriter, r *http.Request) {
 	}
 	res := rt.toDatabaseResourceWithStatus(r.Context(), *d)
 	res.ManagedByStack = rt.loadStackOwners(r.Context()).of("Database", "Database/"+d.Name)
+	res.InstanceID = cmp.Or(d.InstanceID, d.CreatedAt)
 	if d.Suspended {
 		if res.Sleeping, err = rt.databaseAsleep(r.Context(), d.Name); err != nil {
 			rt.internalError(w, "api: get database: sleep state", err, slog.String("name", name))
@@ -601,9 +609,14 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var movedCopies []volumeTarget
+	var snapshots []upgradeSnapshot
 	if purge {
 		if movedCopies, err = rt.databaseMovedCopies(r.Context(), *existing); err != nil {
 			rt.internalError(w, "api: delete database: plan data removal failed", err, slog.String("name", name))
+			return
+		}
+		if snapshots, err = rt.databaseUpgradeSnapshots(r.Context(), *existing); err != nil {
+			rt.internalError(w, "api: delete database: plan snapshot removal failed", err, slog.String("name", name))
 			return
 		}
 	}
@@ -646,6 +659,7 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 	}
 	rowGone = true
 	kept := rt.removeDataVolumes(context.WithoutCancel(r.Context()), "database/"+name, movedCopies)
+	kept = append(kept, rt.removeUpgradeSnapshots(context.WithoutCancel(r.Context()), name, snapshots)...)
 	rt.detachDatabaseRefs(r.Context(), w, r, name)
 	// Under the name lock, right after the row went: a same-name create cannot write what this erase removes.
 	var credErr error
@@ -772,6 +786,9 @@ func (rt *Router) handleSetDatabaseNode(w http.ResponseWriter, r *http.Request) 
 		return
 	} else if errors.Is(err, store.ErrDatabaseHasCopies) {
 		writeError(w, http.StatusConflict, databaseHasCopiesMessage)
+		return
+	} else if errors.Is(err, store.ErrDatabaseUpgradeActive) {
+		writeError(w, http.StatusConflict, databaseUpgradingMessage)
 		return
 	} else if err != nil {
 		rt.logger.Error("api: set database node failed", slog.String("error", err.Error()), slog.String("name", name))

@@ -26,6 +26,13 @@
     },
     "timeout": { "$ref": "#/$defs/duration" },
     "report_status": { "type": "boolean" },
+    "include": {
+      "description": "Files next to this one whose templates and jobs are merged in by repository sync and the CLI.",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      ]
+    },
     "templates": {
       "type": "object",
       "additionalProperties": {

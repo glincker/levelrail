@@ -46,6 +46,12 @@ type scheduledDeployResource struct {
 	CreatedBy   string     `json:"created_by,omitempty"`
 	CreatedAt   time.Time  `json:"created_at"`
 	FinishedAt  *time.Time `json:"finished_at,omitempty"`
+	// SourceApp, EnvironmentID, ReleaseID, IncludeEnv and BatchID are set for a scheduled promotion.
+	SourceApp     string `json:"source_app,omitempty"`
+	EnvironmentID string `json:"environment_id,omitempty"`
+	ReleaseID     string `json:"release_id,omitempty"`
+	IncludeEnv    bool   `json:"include_env,omitempty"`
+	BatchID       string `json:"batch_id,omitempty"`
 }
 
 func toScheduledDeployResource(d store.ScheduledDeploy) scheduledDeployResource {
@@ -53,6 +59,7 @@ func toScheduledDeployResource(d store.ScheduledDeploy) scheduledDeployResource 
 		ID: d.ID, ServiceName: d.ServiceName, Kind: d.Kind, Image: d.Image, Ref: d.Ref, RunAt: d.RunAt,
 		Status: d.Status, Reason: d.Reason, ApprovalID: d.ApprovalID, CreatedBy: d.CreatedByName,
 		CreatedAt: d.CreatedAt, FinishedAt: d.FinishedAt,
+		SourceApp: d.SourceApp, EnvironmentID: d.EnvironmentID, ReleaseID: d.ReleaseID, IncludeEnv: d.IncludeEnv, BatchID: d.BatchID,
 	}
 }
 
@@ -108,8 +115,10 @@ func (rt *Router) handleCreateScheduledDeploy(w http.ResponseWriter, r *http.Req
 		return
 	}
 	d.RunAt = runAt
-	if t, id, n, ok := rt.currentActor(r); ok {
-		d.CreatedByType, d.CreatedBy, d.CreatedByName = t, id, n
+	var known bool
+	if d.CreatedByType, d.CreatedBy, d.CreatedByName, known = rt.currentActor(r); !known {
+		writeError(w, http.StatusUnauthorized, "authentication required")
+		return
 	}
 	created, err := rt.scheduledDeploys.CreateScheduledDeploy(r.Context(), d)
 	if err != nil {
@@ -122,8 +131,11 @@ func (rt *Router) handleCreateScheduledDeploy(w http.ResponseWriter, r *http.Req
 }
 
 func scheduledDeployTarget(d store.ScheduledDeploy) string {
-	if d.Kind == store.ScheduledDeployKindImage {
+	switch d.Kind {
+	case store.ScheduledDeployKindImage:
 		return "image " + d.Image
+	case store.ScheduledDeployKindPromote:
+		return "promotion of " + d.Image
 	}
 	return "git ref " + d.Ref
 }
@@ -151,7 +163,7 @@ func (rt *Router) handleListScheduledDeploys(w http.ResponseWriter, r *http.Requ
 	}
 	out := make([]scheduledDeployResource, 0, len(rows))
 	for _, d := range rows {
-		out = append(out, toScheduledDeployResource(d))
+		out = append(out, rt.visibleScheduledDeploy(r, d))
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -167,7 +179,7 @@ func (rt *Router) handleGetScheduledDeploy(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: get scheduled deploy failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, toScheduledDeployResource(*d))
+	writeJSON(w, http.StatusOK, rt.visibleScheduledDeploy(r, *d))
 }
 
 // handleCancelScheduledDeploy handles DELETE /api/v1/apps/{name}/scheduled-deploys/{id}.
@@ -188,7 +200,7 @@ func (rt *Router) handleCancelScheduledDeploy(w http.ResponseWriter, r *http.Req
 	}
 	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: appEventScheduledDeploy,
 		Title: "Scheduled deploy canceled", Detail: scheduledDeployTarget(*d)})
-	writeJSON(w, http.StatusOK, toScheduledDeployResource(*d))
+	writeJSON(w, http.StatusOK, rt.visibleScheduledDeploy(r, *d))
 }
 
 // ExecuteScheduledDeploy runs a due scheduled deploy through the same gates a
@@ -205,6 +217,19 @@ func (rt *Router) ExecuteScheduledDeploy(ctx context.Context, d store.ScheduledD
 	if rt.hasRunningDeployAttempt(ctx, d.ServiceName) {
 		return scheduledeploy.Outcome{}, errors.New("a deploy for this app is already running")
 	}
+	if d.Kind == store.ScheduledDeployKindPromote {
+		return rt.executeScheduledPromotion(ctx, d, *existing)
+	}
+	if d.CreatedByType == "" || d.CreatedBy == "" {
+		return scheduledeploy.Outcome{}, errors.New("who scheduled this deploy is not recorded; schedule it again")
+	}
+	allowed, err := rt.requesterMayStillDeploy(ctx, d.ServiceName, d.CreatedByType, d.CreatedBy, true, false)
+	if err != nil {
+		return scheduledeploy.Outcome{}, fmt.Errorf("check requester access: %w", err)
+	}
+	if !allowed {
+		return scheduledeploy.Outcome{}, errors.New(requesterLostDeployReason)
+	}
 	env, protected, err := rt.scheduledDeployEnvironment(ctx, *existing)
 	if err != nil {
 		return scheduledeploy.Outcome{}, err
@@ -219,10 +244,10 @@ func (rt *Router) ExecuteScheduledDeploy(ctx context.Context, d store.ScheduledD
 
 	candidate := *existing
 	candidate.Image = d.Image
-	if set, perr := rt.effectivePolicy(ctx, existing.ProjectID, existing.EnvironmentID); perr != nil {
-		return scheduledeploy.Outcome{}, fmt.Errorf("load deploy policy: %w", perr)
-	} else if blocking := policy.Blocking(policy.Evaluate(set, rt.subjectWithBackup(ctx, set, candidate))); len(blocking) > 0 {
-		return scheduledeploy.Outcome{}, fmt.Errorf("blocked by deploy policy: %s", blocking[0].Message)
+	if msg, perr := rt.deployPolicyRefusal(ctx, candidate); perr != nil {
+		return scheduledeploy.Outcome{}, perr
+	} else if msg != "" {
+		return scheduledeploy.Outcome{}, errors.New(msg)
 	}
 	if status, msg := rt.enforceImageSignatureFor(ctx, d.ServiceName, d.Image); status != 0 {
 		return scheduledeploy.Outcome{}, errors.New(msg)
@@ -241,6 +266,18 @@ func (rt *Router) ExecuteScheduledDeploy(ctx context.Context, d store.ScheduledD
 	}
 	contractDone()
 	return scheduledeploy.Outcome{Message: "deployed " + d.Image}, nil
+}
+
+// deployPolicyRefusal is the first blocking deploy policy message for candidate, or "".
+func (rt *Router) deployPolicyRefusal(ctx context.Context, candidate store.DesiredService) (string, error) {
+	set, err := rt.effectivePolicy(ctx, candidate.ProjectID, candidate.EnvironmentID)
+	if err != nil {
+		return "", fmt.Errorf("load deploy policy: %w", err)
+	}
+	if blocking := policy.Blocking(policy.Evaluate(set, rt.subjectWithBackup(ctx, set, candidate))); len(blocking) > 0 {
+		return "blocked by deploy policy: " + blocking[0].Message, nil
+	}
+	return "", nil
 }
 
 func (rt *Router) scheduledDeployEnvironment(ctx context.Context, svc store.DesiredService) (store.Environment, bool, error) {

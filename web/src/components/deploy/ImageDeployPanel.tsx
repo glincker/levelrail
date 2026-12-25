@@ -199,6 +199,12 @@ export function ImageDeployPanel({
         />
       ) : null}
 
+      {app.node_offline && !scheduling ? (
+        <p role="note" className="text-xs text-muted-foreground">
+          {t('waiting.offline')}
+        </p>
+      ) : null}
+
       <MigrationBlockedNotice error={actions.imageError} />
 
       <Button

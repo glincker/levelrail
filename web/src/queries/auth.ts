@@ -20,7 +20,7 @@ import { useCallback } from 'react'
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { isServerReturnPath, safeReturnPath } from '../lib/connectionState'
-import { setupTokenFromHash } from '../lib/setupTokenHash'
+import { forgetSetupToken, setupTokenFromHash } from '../lib/setupTokenHash'
 import { setStoredUsername, clearStoredUsername } from '../lib/authStore'
 import { clearSessionCache } from './shell'
 
@@ -363,6 +363,7 @@ export function useRegister() {
     mutationFn: ({ username, password, setupToken }) =>
       register(username, password, setupToken),
     onSuccess: (user) => {
+      forgetSetupToken()
       queryClient.setQueryData(setupStatusQueryOptions().queryKey, {
         needs_setup: false,
       })

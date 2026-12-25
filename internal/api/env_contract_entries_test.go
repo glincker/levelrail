@@ -171,7 +171,9 @@ func TestEnvContractEntries_ApprovalRequestAndExecution(t *testing.T) {
 func TestEnvContractEntries_ScheduledDeploy(t *testing.T) {
 	rt, db, _ := newSafetyRouter(t, inspectResolver{})
 	requireEnvKey(t, db, "NEED_ME")
-	d := store.ScheduledDeploy{ID: "sd1", ServiceName: "web", Kind: store.ScheduledDeployKindImage, Image: "nginx:2"}
+	u := storeUserWithAbilitiesForTest(t, db, "scheduler@example.com", []string{AbilityRead, AbilityDeploy})
+	d := store.ScheduledDeploy{ID: "sd1", ServiceName: "web", Kind: store.ScheduledDeployKindImage, Image: "nginx:2",
+		CreatedByType: store.PrincipalTypeUser, CreatedBy: u.ID}
 
 	setEnvContractMode(rt, db, "block")
 	if _, err := rt.ExecuteScheduledDeploy(context.Background(), d); err == nil {

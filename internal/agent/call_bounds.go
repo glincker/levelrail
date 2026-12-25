@@ -89,7 +89,7 @@ func quickRead(req *agentpb.AgentRequest) bool {
 	switch req.GetOp().(type) {
 	case *agentpb.AgentRequest_InspectByName, *agentpb.AgentRequest_InspectExitState,
 		*agentpb.AgentRequest_InspectContainers, *agentpb.AgentRequest_ListByPrefix,
-		*agentpb.AgentRequest_ListNetworksByPrefix:
+		*agentpb.AgentRequest_ListNetworksByPrefix, *agentpb.AgentRequest_ContainerNetworks:
 		return true
 	}
 	return false

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func writeTree(t *testing.T, dir string, files map[string]string) {
@@ -225,5 +227,34 @@ func TestRequireIdleRefusesOpenAndUnreadableJournals(t *testing.T) {
 	}
 	if err := j.RequireIdle(); !errors.Is(err, ErrBusy) {
 		t.Errorf("damaged journal: %v", err)
+	}
+}
+
+func TestRestoreArchiveDropsOldRemovals(t *testing.T) {
+	dir, ctx := t.TempDir(), context.Background()
+	path := filepath.Join(dir, archiveDBFile)
+	db, err := store.Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDatabaseTeardownJob(ctx, "orders", "", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	info, err := CreateArchive(ctx, dir, "su-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RestoreArchive(ctx, dir, info.Path, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if db, err = store.Open(ctx, path); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	if jobs, err := db.ListDatabaseTeardownJobs(ctx); err != nil || len(jobs) != 0 {
+		t.Fatalf("jobs = %+v, %v, want the old purge gone", jobs, err)
 	}
 }

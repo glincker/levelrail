@@ -28,6 +28,11 @@ type backupProtectItem struct {
 	BackupID   string `json:"backup_id,omitempty"`
 	DrillID    string `json:"drill_id,omitempty"`
 	ApprovalID string `json:"approval_id,omitempty"`
+	// Recipe is offered with a new volume schedule and applied only when the caller names its fingerprint.
+	Recipe           *backupRecipeResource `json:"recipe,omitempty"`
+	RecipeStatus     string                `json:"recipe_status,omitempty"`
+	RecipeReason     string                `json:"recipe_reason,omitempty"`
+	RecipeApprovalID string                `json:"recipe_approval_id,omitempty"`
 }
 
 // backupProtectGap is something the plan cannot fix; Kind and Name are empty for an install wide gap.
@@ -119,6 +124,15 @@ func (rt *Router) buildProtectReport(r *http.Request, p templateProtectRequest, 
 			it.Status, it.Reason = protectStatusGap, targetGap
 		default:
 			it.Status = protectStatusPlanned
+		}
+		if it.Status == protectStatusPlanned && it.Action == protectActionSchedule && it.Kind == store.BackupResourceKindVolume {
+			rec, _, err := rt.loadVolumeRecipe(r, it.AppName, it.Name)
+			if err != nil {
+				return rep, err
+			}
+			if rec != nil && rec.State == recipeStateAvailable {
+				it.Recipe = rec
+			}
 		}
 	}
 	return rep, nil

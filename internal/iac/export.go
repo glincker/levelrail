@@ -32,6 +32,11 @@ type ExportOptions struct {
 	Settings bool
 	// Proxy exports only the managed proxy integration.
 	Proxy bool
+	// Domain exports only the Domain document of one host, even with no settings.
+	Domain string
+	// Portable leaves out what another install would refuse: secrets it does not
+	// hold, sign-in rules naming local people and routes to apps outside the export.
+	Portable bool
 	// IncludeEnvValues writes literal env values; when false every value
 	// becomes a ${{ env.NAME }} placeholder.
 	IncludeEnvValues bool
@@ -63,9 +68,15 @@ type outMeta struct {
 }
 
 type outBuild struct {
-	Type               string `yaml:"type"`
-	Image              string `yaml:"image"`
-	RegistryCredential string `yaml:"registryCredential,omitempty"`
+	Type               string   `yaml:"type"`
+	Image              string   `yaml:"image,omitempty"`
+	RegistryCredential string   `yaml:"registryCredential,omitempty"`
+	Path               string   `yaml:"path,omitempty"`
+	BaseDirectory      string   `yaml:"baseDirectory,omitempty"`
+	Command            string   `yaml:"command,omitempty"`
+	Publish            string   `yaml:"publish,omitempty"`
+	WatchPaths         []string `yaml:"watchPaths,omitempty"`
+	WatchPathsIgnore   []string `yaml:"watchPathsIgnore,omitempty"`
 }
 
 type outService struct {
@@ -100,10 +111,12 @@ type outVolume struct {
 }
 
 type outAppSpec struct {
-	Project     string     `yaml:"project,omitempty"`
-	Environment string     `yaml:"environment,omitempty"`
-	Tags        []string   `yaml:"tags,omitempty"`
-	Service     outService `yaml:"service"`
+	Project     string          `yaml:"project,omitempty"`
+	Environment string          `yaml:"environment,omitempty"`
+	Tags        []string        `yaml:"tags,omitempty"`
+	Snapshot    *snapshotFields `yaml:"preDeploySnapshot,omitempty"`
+	Source      *sourceFields   `yaml:"source,omitempty"`
+	Service     outService      `yaml:"service"`
 }
 
 type exporter struct {
@@ -151,8 +164,12 @@ func Export(ctx context.Context, d Doer, opts ExportOptions) (ExportResult, erro
 			return ExportResult{}, &StatusError{Status: http.StatusNotFound, Message: fmt.Sprintf("database %q was not found", opts.Database)}
 		}
 		e.loadBackupTargets(ctx, l)
+		e.loadDatabaseNodes(ctx, l)
 		e.databases()
 		return e.render()
+	}
+	if opts.Domain != "" {
+		return e.oneDomain(ctx)
 	}
 	if err := e.projects(ctx, l); err != nil {
 		return ExportResult{}, err
@@ -170,6 +187,7 @@ func Export(ctx context.Context, d Doer, opts ExportOptions) (ExportResult, erro
 		}
 	}
 	e.loadBackupTargets(ctx, l)
+	e.loadDatabaseNodes(ctx, l)
 	e.databases()
 	if opts.App == "" && opts.Project == "" {
 		// Unattached tags have no app to carry them, so a full export reads them from live state.
@@ -332,6 +350,14 @@ func (e *exporter) app(ctx context.Context, l loader, a wireApp) error {
 		return fmt.Errorf("read files of %s: %w", a.Name, err)
 	}
 	svc.Files = files
+	source, err := e.appSource(ctx, l, a.Name, &svc.Build)
+	if err != nil {
+		return err
+	}
+	snapshot, err := e.appSnapshot(ctx, l, a.Name)
+	if err != nil {
+		return err
+	}
 	if f.Placement != nil {
 		if f.Placement.Tolerations != nil {
 			svc.Tolerations = *f.Placement.Tolerations
@@ -359,7 +385,7 @@ func (e *exporter) app(ctx context.Context, l loader, a wireApp) error {
 		env[n] = map[string]string{"secretRef": n}
 	}
 	for k, ref := range f.SecretRefs {
-		env[k] = ref
+		env[k] = secretRefDoc(ref)
 	}
 	for k, ref := range f.Connections {
 		db, field := splitConnRef(ref)
@@ -371,7 +397,7 @@ func (e *exporter) app(ctx context.Context, l loader, a wireApp) error {
 	if u := unsupportedApp(a); len(u) > 0 {
 		e.warns = append(e.warns, fmt.Sprintf("app %s: %s are not exported and are kept when the export is applied", a.Name, strings.Join(u, ", ")))
 	}
-	if strings.HasPrefix(f.Image, ":") || f.Image == "" {
+	if source == nil && (strings.HasPrefix(f.Image, ":") || f.Image == "" || spec.IsPendingImage(f.Image)) {
 		e.warns = append(e.warns, fmt.Sprintf("app %s has no built image yet; its export cannot be applied until it does", a.Name))
 	}
 	var tags []string
@@ -382,7 +408,7 @@ func (e *exporter) app(ctx context.Context, l loader, a wireApp) error {
 		}
 	}
 	e.docs = append(e.docs, outDoc{Version: SchemaVersion, Kind: KindApp, Metadata: outMeta{Name: a.Name},
-		Spec: outAppSpec{Project: f.Project, Environment: f.Environment, Tags: tags, Service: svc}})
+		Spec: outAppSpec{Project: f.Project, Environment: f.Environment, Tags: tags, Snapshot: snapshot, Source: source, Service: svc}})
 	return e.appExtras(ctx, l, a.Name)
 }
 
@@ -475,6 +501,9 @@ func (e *exporter) databases() {
 		s := map[string]any{"engine": db.Engine}
 		putIf(s, "version", db.Version)
 		putIf(s, "project", project)
+		if node := e.st.nodeNames[db.NodeID]; node != "" {
+			s["placement"] = map[string]any{"node": node}
+		}
 		if db.Pooler {
 			pm := map[string]any{"enabled": true}
 			if db.PoolSize > 0 {

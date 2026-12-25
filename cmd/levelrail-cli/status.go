@@ -22,11 +22,20 @@ func runStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "status", "print status as JSON to stdout and nothing else", stderr)
 	wo := registerWatch(fs, lookupEnv)
 	allProfilesP := registerAllProfiles(fs)
+	allAppsP := fs.Bool("apps", false, "list every app with its health, running commit, last deploy and URL")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, statusUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
+	}
+
+	if fs.NArg() > 0 || *allAppsP {
+		if fs.NArg() > 1 || (fs.NArg() == 1 && *allAppsP) || *allProfilesP {
+			return reportError(stdout, stderr, jsonOut, newValidationError("status takes one app name, or --apps for all of them, and neither works with --all-profiles"))
+		}
+		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+		return runStatusApps(prog, fs.Arg(0), client, wo, stdout, stderr, jsonOut, of)
 	}
 
 	if *allProfilesP {
@@ -77,6 +86,12 @@ func runStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 func statusUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s status [flags]
+  %[1]s status <app> [flags]
+  %[1]s status --apps [flags]
+
+With an app name, shows that app's health, the commit serving traffic, the
+last deploy and its URLs. --apps shows the same for every app, one per line,
+failed apps first. Without either, the server view:
 
 One-screen summary: server, apps by state, the last deploys and firing
 alerts, then the control plane's own configured signals (including whether
@@ -84,6 +99,7 @@ its local Docker daemon is reachable). A failing section prints
 "unavailable (reason)"; only an unreachable server fails the command.
 
 Flags:
+  --apps                   every app with its health, running commit, last deploy and URL
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

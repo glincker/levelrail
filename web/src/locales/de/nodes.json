@@ -1,21 +1,29 @@
 {
+  "waitingDeploy": {
+    "title": "Ein Deploy wartet auf Node {{node}}",
+    "body": "Er läuft automatisch, sobald der Node zurück ist und alle Prüfungen wiederholt wurden. Er verfällt {{until}}. Ein neuerer Deploy ersetzt ihn.",
+    "cancel": "Deploy abbrechen"
+  },
   "neverConnected": {
     "badge": "Nie verbunden",
     "title": "Dieser Node wurde registriert, aber sein Agent hat sich nie verbunden",
-    "description": "Das Join-Token ist bereits verbraucht, daher kann der Agent nicht selbst erneut versuchen. Prüfen Sie die Agent-Logs auf dem Host (zum Beispiel ist das Identitätsverzeichnis möglicherweise nicht beschreibbar), räumen Sie diesen Node dann auf und registrieren Sie ihn mit einem neuen Join-Token erneut. Ein Node, der sich nie verbindet, wird nach einer Weile auch automatisch entfernt.",
+    "description": "Das Beitritts-Token ist bereits verbraucht, der Agent kann es also nicht selbst erneut versuchen. Prüfe die Agent-Logs auf dem Host (zum Beispiel könnte das Identitätsverzeichnis nicht beschreibbar sein) und hole dann einen neuen Beitrittsbefehl für diesen Knoten oder entferne ihn. Ein Knoten, der sich nie verbindet, wird nach einiger Zeit auch automatisch entfernt.",
     "cleanUp": "Node aufräumen",
     "cleaningUp": "Wird aufgeräumt",
     "cleanedUp": "{{name}} entfernt, sein Name ist wieder frei",
     "token": "Join-Token",
     "tokenState": "Verwendet",
-    "tokenFix": "Der Agent kann damit nicht erneut versuchen. Räumen Sie auf und registrieren Sie den Node mit einem neuen Token erneut.",
+    "tokenFix": "Der Agent kann es damit nicht erneut versuchen. Hole einen neuen Beitrittsbefehl für diesen Knoten.",
     "agent": "Agent-Verbindung",
     "agentState": "Nie verbunden",
     "agentFix": "Ein Node, der nie eine Verbindung herstellt, wird nach einiger Zeit automatisch entfernt.",
     "host": "Identitätsverzeichnis auf dem Host",
     "hostState": "Nicht geprüft",
     "hostFix": "Der Server kann den Host nicht sehen. Lesen Sie die Agent-Logs, zum Beispiel bei einem nicht beschreibbaren Verzeichnis.",
-    "logs": "Agent-Logs, auf dem Node ausführen"
+    "logs": "Agent-Logs, auf dem Node ausführen",
+    "newCommand": "Neuer Beitrittsbefehl",
+    "waiting": "Warten auf den Agent. Führe den neuen Befehl auf dem Knoten aus; die Seite aktualisiert sich, sobald er sich verbindet.",
+    "connected": "{{name}} ist verbunden"
   },
   "join": {
     "trigger": "Node hinzufügen",
@@ -276,7 +284,7 @@
   },
   "allocation": {
     "title": "Kapazität",
-    "description": "Was die Apps und Datenbanken auf diesem Node anfordern, im Vergleich zu dem, was der Node zuteilen kann.",
+    "description": "Was die Apps, Datenbanken und der reservierte Platz auf diesem Node anfordern, im Vergleich zu dem, was der Node zuteilen kann.",
     "dimension": {
       "cpu": "CPU",
       "memory": "Arbeitsspeicher",
@@ -400,9 +408,11 @@
   "uncordon": {
     "trigger": "Entsperren",
     "title": "\"{{name}}\" entsperren?",
-    "description": "Dieser Node nimmt wieder neue Platzierungen von Apps und Datenbanken an. Es wird nichts automatisch zurück auf ihn verschoben.",
+    "description": "Dieser Node nimmt wieder neue Platzierungen von Apps und Datenbanken an. Apps, die ein Drain verschoben hat, kommen nicht von selbst zurück.",
     "confirm": "Node entsperren",
-    "done": "Node \"{{name}}\" entsperrt."
+    "done": "Node \"{{name}}\" entsperrt.",
+    "undoDrain": "Drain rückgängig machen",
+    "deleting": "Der Server dieses Nodes wird gelöscht und kann daher nicht wieder in Betrieb genommen werden."
   },
   "delete": {
     "trigger": "Löschen",
@@ -410,7 +420,11 @@
     "description": "Dadurch wird der Node nur aus der Registry entfernt. Er wird weder gedraint noch wird sein Agent gestoppt. Läuft der Agent noch, bleibt er verbunden, und seine Workloads laufen weiter.",
     "confirm": "Node löschen",
     "deleting": "Wird gelöscht...",
-    "deleted": "Node \"{{name}}\" gelöscht."
+    "deleted": "Node \"{{name}}\" gelöscht.",
+    "blockedTitle": "Auf \"{{name}}\" laufen noch Workloads",
+    "blockedDescription": "Leeren Sie zuerst den Server. Diese Apps und Datenbanken liegen darauf.",
+    "blockedList": "Workloads auf diesem Server",
+    "drainFirst": "Zuerst leeren"
   },
   "sshVerify": {
     "verifyButton": "Server verifizieren",
@@ -805,7 +819,7 @@
   "offlineApp": {
     "title": "Node {{node}} ist offline, seit {{since}} nicht gesehen",
     "titleUnknown": "Node {{node}} ist offline",
-    "body": "Container laufen darauf weiter, aber der Mesh-Ingress ist ausgefallen, und diese App lässt sich nicht ändern, bis der Node zurückkehrt.",
+    "body": "Container laufen darauf weiter, aber der Mesh-Ingress ist ausgefallen. Ein neuer Deploy wartet, bis der Node zurückkehrt, andere Änderungen werden abgelehnt.",
     "view": "Node anzeigen"
   },
   "taints": {
@@ -919,19 +933,6 @@
     "invalid": "Verwenden Sie eine ganze Zahl von 1 bis 100 oder lassen Sie das Feld für den Standard leer.",
     "description_one": "Lassen Sie ein Feld leer, um dem Plattformstandard zu folgen. CPU- und Arbeitsspeicher-Alarme lösen nach {{count}} Auswertung über dem Limit aus.",
     "description_other": "Lassen Sie ein Feld leer, um dem Plattformstandard zu folgen. CPU- und Arbeitsspeicher-Alarme lösen nach {{count}} Auswertungen in Folge über dem Limit aus."
-  },
-  "provisionDestroy": {
-    "trigger": "Server zerstören",
-    "title": "Server \"{{name}}\" zerstören?",
-    "description": "Dies löscht den Cloud-Server bei {{provider}} dauerhaft und entfernt den Knoten. Der Anbieter rechnet nicht mehr ab, sobald der Server weg ist. Das lässt sich nicht rückgängig machen.",
-    "confirm": "Server zerstören",
-    "destroying": "Wird zerstört...",
-    "destroyed": "Server \"{{name}}\" zerstört.",
-    "workloadsTitle": "Dieser Knoten führt noch Workloads aus",
-    "workloadsBody": "Leere ihn zuerst oder zerstöre ihn trotzdem. Apps und Datenbanken darauf gehen verloren.",
-    "force": "Trotzdem zerstören, der Verlust der Workloads auf diesem Knoten ist mir bewusst",
-    "statusDestroying": "Wird zerstört",
-    "statusDestroyed": "Zerstört"
   },
   "provisionGuard": {
     "title": "Serverlimit erreicht",
@@ -1272,6 +1273,7 @@
     "stealLine": "Steal {{steal}}",
     "alertsTitle": "CPU-Alarme",
     "alertsHint": "Integrierte Alarme gelten für alle Server und Apps. Zum Deaktivieren ausschalten.",
+    "alertsRootOnly": "Nur ein Root-Konto kann diese Alarme ändern.",
     "alertsError": "Integrierte Alarme konnten nicht geladen werden.",
     "alertsNone": "Auf diesem Server gibt es keine integrierten CPU-Alarme.",
     "allAlerts": "Alle Alarme",
@@ -1494,5 +1496,41 @@
     "amount": "{{used}} von {{total}}",
     "memory": "Arbeitsspeicher",
     "disk": "Festplatte"
+  },
+  "filter": {
+    "search": "Nach Name, Adresse oder Region filtern",
+    "state": "Nach Status filtern",
+    "states": {
+      "online": "Online",
+      "offline": "Offline",
+      "pending": "Ausstehend",
+      "cordoned": "Gesperrt",
+      "outdated": "Veralteter Agent"
+    },
+    "noMatch": "Kein geladener Server passt zu diesem Filter."
+  },
+  "lifecycle": {
+    "state": {
+      "creating": "Wird erstellt",
+      "enrolling": "Wird registriert",
+      "ready": "Bereit",
+      "offline": "Offline",
+      "cordoned": "Gesperrt",
+      "draining": "Wird geleert",
+      "drained": "Geleert",
+      "deleting": "Wird gelöscht",
+      "delete_failed": "Löschen fehlgeschlagen",
+      "failed": "Fehlgeschlagen",
+      "deleted": "Gelöscht"
+    },
+    "since": "Seit {{when}}",
+    "providerAnswer": "Letzte Antwort: {{answer}}",
+    "failedReason": "Grund: {{reason}}",
+    "tryAgain": "Erneut versuchen",
+    "deletingTitle": "Der Cloud-Server wird gelöscht",
+    "failedTitle": "Der Cloud-Server konnte nicht gelöscht werden und wird möglicherweise weiter berechnet",
+    "cardTitle": "Cloud-Server in Bearbeitung ({{count}})",
+    "cardDescription": "Server, die gerade erstellt oder gelöscht werden. Ein gelöschter Server bleibt hier, bis der Anbieter bestätigt, dass er weg ist.",
+    "loadError": "Cloud-Server konnten nicht geladen werden: {{message}}"
   }
 }

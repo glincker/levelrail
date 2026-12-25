@@ -345,3 +345,31 @@ func TestClient_CreateCommitStatus_ErrorResponse(t *testing.T) {
 		t.Fatal("CreateCommitStatus() error = nil, want an error for a 404 response")
 	}
 }
+
+func TestClient_ProjectWebhookLookupAndDelete(t *testing.T) {
+	const hooks = "/api/v4/projects/42/hooks"
+	var deleted []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodDelete:
+			deleted = append(deleted, r.URL.Path)
+		case r.URL.Path == hooks:
+			_, _ = w.Write([]byte(`[{"id":7,"url":"https://other/h"},{"id":9,"url":"https://cp/h"}]`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	c := &Client{HTTP: srv.Client()}
+	for hookURL, want := range map[string]bool{"https://cp/h": true, "https://cp/none": false} {
+		if got, err := c.HasProjectWebhook(t.Context(), srv.URL, "tok", 42, hookURL); err != nil || got != want {
+			t.Errorf("exists(%s) = %v, %v, want %v", hookURL, got, err, want)
+		}
+		if err := c.DeleteProjectWebhook(t.Context(), srv.URL, "tok", 42, hookURL); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(deleted) != 1 || deleted[0] != "/api/v4/projects/42/hooks/9" {
+		t.Errorf("deleted = %v, want only our hook", deleted)
+	}
+}

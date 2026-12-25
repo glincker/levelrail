@@ -14,7 +14,13 @@
     "save": "Enregistrer",
     "saving": "Enregistrement",
     "saved": "Paramètres de déploiement de branche enregistrés.",
-    "saveError": "Impossible d'enregistrer les paramètres."
+    "saveError": "Impossible d'enregistrer les paramètres.",
+    "database": "Base de données par branche",
+    "databaseNone": "Aucune",
+    "databaseFresh": "Base de données vide",
+    "databaseSeed": "Copie de la dernière sauvegarde",
+    "databaseHint": "Chaque déploiement de branche a sa propre base de données, conservée entre les pushs et supprimée avec le déploiement. Celles qui existent déjà sont conservées si vous changez ce réglage.",
+    "databaseSeedWarning": "Les données de votre base sont copiées dans chaque déploiement de branche. Définissez des règles de masquage pour cacher les données personnelles."
   },
   "list": {
     "title": "Déploiements de branche actifs",
@@ -27,7 +33,12 @@
     "openLabel": "Ouvrir le déploiement {{branch}}",
     "delete": "Supprimer",
     "deleteLabel": "Supprimer le déploiement {{branch}}",
-    "loadError": "Impossible de charger les déploiements de branche."
+    "loadError": "Impossible de charger les déploiements de branche.",
+    "database": "Base de données",
+    "local": "Depuis un ordinateur",
+    "expiresLocal": "Supprimé s'il n'est pas renvoyé :",
+    "localHint": "Prévisualisez un dossier sans push. Exécutez ceci dans le projet :",
+    "localCopy": "Copier la commande d'aperçu"
   },
   "status": {
     "deploying": "Déploiement en cours",
@@ -41,6 +52,50 @@
     "confirm": "Supprimer le déploiement",
     "pending": "Suppression",
     "success": "Déploiement de branche supprimé.",
-    "error": "Impossible de supprimer le déploiement de branche."
+    "error": "Impossible de supprimer le déploiement de branche.",
+    "consequenceDatabase": "Sa propre base de données et toutes ses données sont supprimées.",
+    "databasesUnknown": "Ses bases de données n'ont pas pu être lues. Les bases de données créées pour cette branche sont aussi supprimées.",
+    "descriptionLocal": "Son URL cesse de fonctionner. Renvoyez le dossier pour le rétablir."
+  },
+  "create": {
+    "button": "Nouvel aperçu",
+    "noPermission": "Vous avez besoin de l'accès au déploiement pour lancer un aperçu.",
+    "title": "Nouvel aperçu",
+    "subtitle": "S'exécute à côté de {{app}} avec sa propre URL. L'application n'est pas modifiée.",
+    "source": "Aperçu depuis",
+    "sourceFolder": "Dossier ou zip",
+    "sourceImages": "Images de la CI",
+    "folderHint": "Le dossier de votre projet ou un .zip de celui-ci. Il est construit comme l'application.",
+    "selectedFolder": "{{name}}, fichiers : {{files}}, {{size}}",
+    "selectedZip": "{{name}}, {{size}}",
+    "secretsLeftOut": "Fichiers écartés car ils contiennent souvent des secrets : {{files}}",
+    "empty": "Rien à prévisualiser dans ce dossier. Choisissez le dossier qui contient votre projet.",
+    "name": "Nom de l'aperçu",
+    "nameHint": "Envoyez à nouveau le même nom pour mettre l'aperçu à jour.",
+    "nameInvalid": "Utilisez de 1 à 200 lettres, chiffres, points, tirets, tirets bas ou barres obliques.",
+    "build": "Mode de build",
+    "buildApp": "Comme l'application",
+    "buildDockerfile": "Dockerfile",
+    "buildDetect": "Détecter automatiquement",
+    "buildStatic": "Site terminé, sans build",
+    "stage": {
+      "packing": "Préparation du dossier",
+      "uploading": "Envoi en cours",
+      "starting": "Démarrage"
+    },
+    "folderStarted": "Aperçu lancé. Il apparaît dans la liste ci-dessous.",
+    "pr": "Numéro de la pull request",
+    "prHint": "L'aperçu est lié à cette pull request.",
+    "image": "Image",
+    "imagesServices": "Indiquez une image pour chaque service construit.",
+    "imagesCompose": "Indiquez une image pour chaque service construit par le fichier compose. Laissez un service vide pour garder l'image du fichier.",
+    "imagesNeedSource": "Les images nécessitent un dépôt connecté. Connectez-en un sur la page Source ou prévisualisez plutôt un dossier.",
+    "imagesNeedPreviews": "Activez d'abord les aperçus de pull request pour cette application.",
+    "imagesStatic": "Un site statique n'a pas d'image. Prévisualisez plutôt son dossier.",
+    "imagesDone": "L'aperçu de la pull request {{number}} est en ligne.",
+    "submit": "Lancer l'aperçu",
+    "cancel": "Annuler",
+    "error": "L'aperçu n'a pas pu être lancé. Vérifiez votre connexion et réessayez.",
+    "loadError": "Impossible de charger la configuration de cette application."
   }
 }

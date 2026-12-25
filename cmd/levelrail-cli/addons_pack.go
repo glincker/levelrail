@@ -154,7 +154,7 @@ func writeFileReplace(path string, data []byte) error {
 	if err != nil {
 		return err
 	}
-	defer func() { _ = os.Remove(tmp.Name()) }()
+	defer func() { _ = os.Remove(tmp.Name()) }() //nolint:gosec // G703: temp file beside the output path the user passed
 	if _, err := tmp.Write(data); err != nil {
 		_ = tmp.Close()
 		return err
@@ -165,5 +165,5 @@ func writeFileReplace(path string, data []byte) error {
 	if err := os.Chmod(tmp.Name(), 0o644); err != nil { //nolint:gosec // pack files are public release assets
 		return err
 	}
-	return os.Rename(tmp.Name(), path)
+	return os.Rename(tmp.Name(), path) //nolint:gosec // G703: output path the user passed on their own machine
 }

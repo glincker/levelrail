@@ -13,6 +13,7 @@ import { BrandTile } from './BrandLogoBadge'
 import { registryBrandForHost } from '../lib/providerBrands'
 import { BrowseRegistryCredentialDialog } from './BrowseRegistryCredentialDialog'
 import { DeleteRegistryCredentialDialog } from './DeleteRegistryCredentialDialog'
+import { UpdateRegistryCredentialDialog } from './UpdateRegistryCredentialDialog'
 import { useTestRegistryCredential } from '../queries/registryCredentials'
 import { useRegistryCredentialUsage } from '../queries/registryVendors'
 import type {
@@ -206,6 +207,10 @@ export function RegistryCredentialTable({
         <div className="flex flex-wrap justify-end gap-2">
           <BrowseRegistryCredentialDialog credential={cred} />
           <TestButton credential={cred} />
+          {/* Preset logins are minted and renewed by the server. */}
+          {cred.preset ? null : (
+            <UpdateRegistryCredentialDialog credential={cred} />
+          )}
           <DeleteRegistryCredentialDialog credential={cred} />
         </div>
       )}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
 	"strconv"
 	"strings"
 	"text/tabwriter"
@@ -19,18 +20,23 @@ const jobsUsage = `Usage:
   %[1]s jobs create <app> <name> --schedule CRON --spark FILE [--spark-arg ARG]...
   %[1]s jobs create <app> <name> --after JOB [flags] -- <command> [args...]
   %[1]s jobs update <app> <job> [flags] [-- <command> [args...]]
-  %[1]s jobs run <app> <job>
+  %[1]s jobs run <app> <job> [--wait] [--poll D]
   %[1]s jobs run <app> --command "CMD" [--completions N] [--parallelism P] [--backoff-limit B] [--timeout D] [--wait]
+  %[1]s jobs run --image IMAGE --project P [flags] [-- <command> [args...]]
+  %[1]s jobs image list|get|cancel [<job-id>] --project P
   %[1]s jobs rerun <app> <job-id> <run-id> [-- <command> [args...]]
   %[1]s jobs cancel <job-id>                 cancel a running one-off job
   %[1]s jobs pause <app> <job>
   %[1]s jobs resume <app> <job>
   %[1]s jobs next --schedule CRON [--timezone ZONE] [--count N]
+  %[1]s jobs import-crontab <app> --file FILE|- [--timezone ZONE] [--system] [--enable] [--dry-run] [--yes]
   %[1]s jobs history <app> [<job>] [--status STATUS] [--limit N]
   %[1]s jobs logs <app> <job> [--run RUN_ID]
   %[1]s jobs enable <app> <job>
   %[1]s jobs disable <app> <job>
   %[1]s jobs delete <app> <job>
+  %[1]s jobs health [--app NAME]
+  %[1]s jobs tune <app>/<job> [--yes] [--run] [--dry-run]
 
 A job runs a command, or in http mode calls a path on the app, on a cron
 schedule (5 fields, or @hourly, @daily, @weekly, @monthly, @yearly). By default each run starts a fresh
@@ -94,13 +100,24 @@ func runJobs(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprintf(stdout, jobsUsage, prog)
 		return exitOK
+	case "image":
+		return runJobsImage(prog, args[1:], stdout, stderr, lookupEnv)
 	case "run":
+		if wantsImageJob(args[1:]) {
+			return runJobsRunImage(prog, args[1:], stdout, stderr, lookupEnv)
+		}
 		if wantsOneShot(args[1:]) {
 			return runJobsOneShot(prog, args[1:], stdout, stderr, lookupEnv)
 		}
 		return runJobsVerb(prog, "run", args[1:], stdout, stderr, lookupEnv)
 	case "rerun":
 		return runRunRerun(prog, "jobs rerun", (*Client).RerunJobRun, args[1:], stdout, stderr, lookupEnv)
+	case "import-crontab":
+		return runJobsImportCrontab(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+	case "health":
+		return runAPICmd(prog, jobsHealthCommand(), args[1:], stdout, stderr, lookupEnv)
+	case "tune":
+		return runJobsTune(prog, args[1:], stdout, stderr, lookupEnv)
 	case "cancel":
 		return runJobsCancel(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list", "get", "create", "update", "history", "logs", "enable", "disable", "pause", "resume", "delete", "next":
@@ -230,6 +247,12 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 	fs.StringVar(&f.status, "status", "", "history: only runs with this status")
 	fs.StringVar(&f.runID, "run", "", "logs: a specific run ID (default the latest)")
 	fs.IntVar(&f.limit, "limit", 0, "history: at most this many runs")
+	var wait bool
+	var poll time.Duration
+	if verb == "run" {
+		fs.BoolVar(&wait, "wait", false, "block until the run settles, print its output; exit 5 when it failed")
+		fs.DurationVar(&poll, "poll", 2*time.Second, "status poll interval with --wait")
+	}
 	fs.Usage = func() { _, _ = fmt.Fprintf(stderr, jobsUsage, prog) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -320,6 +343,9 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 		if err != nil {
 			return fail(fmt.Errorf("run job %q: %w", pos[1], err))
 		}
+		if wait {
+			return waitForJobRun(prog, client, app, pos[1], job.RunID, poll, of, stdout, stderr, jsonOut)
+		}
 		return writeScheduledTaskResult(stdout, stderr, of, job, func() {
 			_, _ = fmt.Fprintf(stdout, "job %q started (run %s); follow it with: %s jobs logs %s %s --run %s\n",
 				jobLabelOf(job), job.RunID, prog, app, pos[1], job.RunID)
@@ -369,19 +395,7 @@ func jobsLogs(ctx context.Context, client *Client, app, job, runID string, of ou
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get run %q: %w", runID, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, run, func() {
-		_, _ = fmt.Fprintf(stderr, "run %s: %s (trigger %s, %d attempt(s), %s)\n", run.ID, run.Status, run.Trigger, run.Attempts, time.Duration(run.DurationMS)*time.Millisecond)
-		if run.Message != "" {
-			_, _ = fmt.Fprintf(stderr, "%s\n", run.Message)
-		}
-		_, _ = fmt.Fprint(stdout, run.Output)
-		if run.Output != "" && !strings.HasSuffix(run.Output, "\n") {
-			_, _ = fmt.Fprintln(stdout)
-		}
-		if run.OutputWithheld {
-			_, _ = fmt.Fprintln(stderr, "output withheld: this token lacks the read_sensitive ability, so only the status and exit code are shown")
-		}
-	})
+	return writeScheduledTaskResult(stdout, stderr, of, run, func() { printJobRun(run, stdout, stderr) })
 }
 
 func jobLabelOf(j scheduledTaskResource) string {

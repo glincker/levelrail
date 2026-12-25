@@ -3,6 +3,7 @@ package mcptools
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -29,17 +30,48 @@ func registerScheduledTaskTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_scheduled_task",
-		Description: "One scheduled task: command, cron schedule, enabled state, and the latest run's status, exit code and output.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in scheduledTaskInput) (*mcp.CallToolResult, apiclient.ScheduledTaskResource, error) {
+		Description: "One scheduled task: command, cron, latest run; runs adds history.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in scheduledTaskInput) (*mcp.CallToolResult, scheduledTaskOutput, error) {
 		task, err := client.GetScheduledTask(ctx, in.Name, in.ID)
 		if err != nil {
-			return nil, apiclient.ScheduledTaskResource{}, fmt.Errorf("get scheduled task %q for app %q: %w", in.ID, in.Name, err)
+			return nil, scheduledTaskOutput{}, fmt.Errorf("get scheduled task %q for app %q: %w", in.ID, in.Name, err)
 		}
-		return nil, task, nil
+		out := scheduledTaskOutput{ScheduledTaskResource: task}
+		if in.Runs <= 0 {
+			return nil, out, nil
+		}
+		runs, err := client.ListJobRuns(ctx, in.Name, in.ID, "", min(in.Runs, maxTaskRuns))
+		if err != nil {
+			return nil, scheduledTaskOutput{}, fmt.Errorf("list runs of task %q for app %q: %w", in.ID, in.Name, err)
+		}
+		for _, r := range runs {
+			out.Runs = append(out.Runs, taskRun{ID: r.ID, Trigger: r.Trigger, Status: r.Status, StartedAt: r.StartedAt, ExitCode: r.ExitCode, DurationMS: r.DurationMS, Message: r.Message})
+		}
+		return nil, out, nil
 	})
+}
+
+// maxTaskRuns bounds one history answer so it cannot flood the agent's context.
+const maxTaskRuns = 50
+
+// taskRun leaves out run output, which can print secrets.
+type taskRun struct {
+	ID         string    `json:"id"`
+	Trigger    string    `json:"trigger"`
+	Status     string    `json:"status"`
+	StartedAt  time.Time `json:"started_at"`
+	ExitCode   *int      `json:"exit_code,omitempty"`
+	DurationMS int64     `json:"duration_ms"`
+	Message    string    `json:"message,omitempty"`
+}
+
+type scheduledTaskOutput struct {
+	apiclient.ScheduledTaskResource
+	Runs []taskRun `json:"runs,omitempty"`
 }
 
 type scheduledTaskInput struct {
 	Name string `json:"name" jsonschema:"the app's name that owns the task"`
 	ID   string `json:"id" jsonschema:"the scheduled task's id"`
+	Runs int    `json:"runs,omitempty" jsonschema:"max 50"`
 }

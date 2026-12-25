@@ -23,15 +23,17 @@ function useDebounced<T>(value: T, ms: number): T {
 }
 
 // Input state (chips plus free text) and the debounced server search for the palette.
-export function usePaletteSearch(open: boolean) {
+export function usePaletteSearch(open: boolean, pageContext?: string) {
   const [chips, setChips] = React.useState<Chip[]>([])
   const [text, setText] = React.useState('')
+  const [dropped, setDropped] = React.useState<string>()
+  const context = pageContext === dropped ? undefined : pageContext
 
   const serverQuery = buildServerQuery(chips, text)
   const debounced = useDebounced(serverQuery, DEBOUNCE_MS)
   const inMode = parseMode(text) !== null
   const search = useSearch(
-    { q: debounced, limit: SEARCH_LIMIT },
+    { q: debounced, limit: SEARCH_LIMIT, context },
     open && debounced !== '' && !inMode,
   )
 
@@ -57,7 +59,13 @@ export function usePaletteSearch(open: boolean) {
   const reset = React.useCallback(() => {
     setChips([])
     setText('')
+    setDropped(undefined)
   }, [])
+
+  const dropContext = React.useCallback(
+    () => setDropped(pageContext),
+    [pageContext],
+  )
 
   const removeChip = React.useCallback((chip: Chip) => {
     setChips((prev) =>
@@ -87,8 +95,13 @@ export function usePaletteSearch(open: boolean) {
   const suggestData = suggest.data
   // Hits for an earlier query must never be shown as answers to this one.
   const stale = debounced !== serverQuery || Boolean(search.isPlaceholderData)
+  const interpretation =
+    stale || search.isError || serverQuery === ''
+      ? undefined
+      : search.data?.interpretation
   return React.useMemo(
     () => ({
+      interpretation,
       chips,
       text,
       serverQuery,
@@ -102,8 +115,10 @@ export function usePaletteSearch(open: boolean) {
       popChip,
       applyQuery,
       acceptScope,
+      dropContext,
     }),
     [
+      interpretation,
       chips,
       text,
       serverQuery,
@@ -117,6 +132,7 @@ export function usePaletteSearch(open: boolean) {
       popChip,
       applyQuery,
       acceptScope,
+      dropContext,
     ],
   )
 }

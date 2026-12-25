@@ -1,0 +1,65 @@
+{
+  "title": "实时活动",
+  "unsupported": "实时活动仅适用于 Postgres、MySQL 和 MariaDB。",
+  "noAccess": "需要对此数据库的查询权限才能查看会话。",
+  "error": "无法读取会话：{{message}}",
+  "diagnosis": {
+    "blocked": "会话 {{pid}}（{{app}}，{{age}}）正在阻塞其他会话。排在其后等待的会话数：{{count}}。",
+    "idle_transaction": "会话 {{pid}}（{{app}}）已保持事务打开 {{age}}，且没有执行任何操作。",
+    "connections": "已使用 {{percent}}% 的连接。{{app}} 占用 {{connections}} 个。",
+    "unknown": "无法确定是否存在阻塞，因为未能读取全部锁等待。"
+  },
+  "poolerHint": "使用连接池可以减少连接数。",
+  "blindSpot": {
+    "row": "未能读取行锁等待：{{cause}}。",
+    "metadata": "未能读取表元数据锁等待：{{cause}}。"
+  },
+  "cause": {
+    "no_grant": "此登录账号没有读取权限",
+    "timeout": "查询耗时过长",
+    "unsupported": "此服务器不提供该信息",
+    "disabled": "服务器已关闭锁信息收集",
+    "failed": "查询失败"
+  },
+  "missingGrants": "缺少的权限：{{grants}}",
+  "blocking": "阻塞关系",
+  "sessions": "会话",
+  "connections": "连接数：{{used}} / {{max}}",
+  "empty": "没有会话。",
+  "showMore": "显示更多",
+  "truncated": "会话列表已按配置的上限截断，阻塞者排在前面。",
+  "byApp": "各应用的连接数",
+  "unknownBlocker": "没有对应会话的阻塞者，例如预备事务。",
+  "cancel": "取消",
+  "end": "结束",
+  "confirm": {
+    "cancel": {
+      "title": "要取消会话 {{pid}} 的语句吗？",
+      "body": "{{app}} 正在执行的语句将停止，连接保持打开。"
+    },
+    "end": {
+      "title": "要结束会话 {{pid}} 吗？",
+      "body": "{{app}} 的连接将关闭，其事务将回滚。大型回滚可能需要很长时间。"
+    }
+  },
+  "blockingAgain": "{{app}} 又在阻塞了。",
+  "rollingBack": "正在回滚",
+  "protected": {
+    "replication": "复制",
+    "backup": "Levelrail 备份",
+    "maintenance": "维护",
+    "levelrail": "Levelrail"
+  },
+  "viewBackups": "查看备份",
+  "timeouts": {
+    "set": "设置会话超时",
+    "undo": "撤销超时设置",
+    "title": "更改会话超时",
+    "restart": "应用后数据库将重启，所有连接都会关闭。",
+    "apply": "应用并重启",
+    "default": "默认值",
+    "change": "{{old}} 改为 {{next}}",
+    "otherStaged": "还有其他待处理的参数更改。请先在设置页面应用或丢弃。",
+    "optional": "同时将 {{name}} 设为 {{value}} 毫秒。这会取消所有超时的语句，包括迁移、索引创建和报表。"
+  }
+}

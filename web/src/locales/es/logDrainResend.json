@@ -1,0 +1,15 @@
+{
+  "missed": "{{count}} líneas guardadas entre {{first}} y {{last}} nunca llegaron.",
+  "plan": "Se envían al drain guardado en {{host}}. Las líneas de ese periodo que sí llegaron quedarán duplicadas.",
+  "expired": "Parte de este periodo es más antigua que la retención de logs y no se puede enviar.",
+  "limit": "Cada ejecución envía como máximo {{count}} líneas. Envía de nuevo para el resto.",
+  "progress": "Enviando: {{sent}} de {{total}} líneas.",
+  "state": {
+    "done": "Enviadas {{sent}} de {{total}} líneas.",
+    "failed": "El envío falló tras {{sent}} de {{total}} líneas.",
+    "stopped": "Detenido tras {{sent}} de {{total}} líneas."
+  },
+  "send": "Enviarlas",
+  "stop": "Detener",
+  "planHidden": "Se envían al drain guardado. Las líneas de ese periodo que sí llegaron quedarán duplicadas."
+}

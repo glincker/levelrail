@@ -94,13 +94,11 @@
     "unknown": "The passkey request failed. Try again."
   },
   "blocked": {
-    "title": "Passkeys cannot work here yet",
     "no_url": "No dashboard URL is set. Passkeys are tied to that address.",
     "ip_address": "The dashboard URL is an IP address. Passkeys need a domain name.",
     "invalid": "The dashboard URL cannot be used for passkeys. Check the address.",
     "other_host": "Passkeys are tied to {{rpId}}, but this page is open on {{host}}. Open the dashboard on {{rpId}}.",
-    "insecure": "This page is not on https. Open the dashboard over https to use passkeys.",
-    "link": "Dashboard URL settings"
+    "insecure": "This page is not on https. Open the dashboard over https to use passkeys."
   },
   "urlChange": {
     "title": "Registered passkeys will stop working",
@@ -108,5 +106,10 @@
     "fallback": "Make sure every account can sign in another way, such as a password.",
     "confirm": "Save anyway",
     "cancel": "Cancel"
+  },
+  "urlUnverified": {
+    "title": "This address could not be checked",
+    "body": "The server cannot prove that this address leads to this dashboard. If it does not, links and sign-in stop working for everyone.",
+    "recovery": "If it ever stops working, sign in on the server through an SSH tunnel to localhost, or set APP_ALLOW_INSECURE_LOGIN=true there and restart."
   }
 }

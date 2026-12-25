@@ -315,6 +315,18 @@ describe('DashboardHome', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('greets on first run and says there are no apps yet', async () => {
+    routeFetch({})
+    renderHome([])
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: /^(Good (morning|afternoon|evening)|Working late)/,
+      }),
+    ).toBeInTheDocument()
+    expect(await screen.findByText(/^No apps yet/)).toBeInTheDocument()
+  })
+
   it('first run leads with setup when the onboarding card applies', async () => {
     routeFetch({
       '/api/v1/me/onboarding': {

@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	pkcs12 "software.sslmate.com/src/go-pkcs12"
 	"gopkg.in/yaml.v3"
+	pkcs12 "software.sslmate.com/src/go-pkcs12"
 
 	"github.com/glincker/levelrail/internal/store"
 )

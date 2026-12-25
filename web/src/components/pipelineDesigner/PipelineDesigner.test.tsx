@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import '../../i18n'
 import { jobLine, layoutDesign } from '../../lib/pipelineDesign'
 import type { PipelineDefinitionGraphData } from '../../types/pipelines'
+import JobPanel from './JobPanel'
 import PipelineDesigner from './PipelineDesigner'
 
 const graph: PipelineDefinitionGraphData = {
@@ -75,6 +76,9 @@ function renderEditable(edit: () => Response) {
         sent.push(JSON.parse(init?.body as string))
         return Promise.resolve(edit())
       }
+      if (url.startsWith('/api/v1/nodes')) {
+        return Promise.resolve(Response.json([]))
+      }
       return Promise.resolve(Response.json({ graph }))
     }),
   )
@@ -123,6 +127,70 @@ describe('pipeline designer editing', () => {
       },
     ])
     expect(screen.getByRole('button', { name: '1 change' })).toBeInTheDocument()
+  })
+
+  it('places a job with services on a server or by labels', () => {
+    const onOp = vi.fn()
+    render(
+      <JobPanel
+        node={{ ...graph.nodes[0]!, services: ['postgres'] }}
+        jobs={['compile']}
+        stages={[]}
+        pending={false}
+        servers={[{ id: 'n1', name: 'build-1' }]}
+        onOp={onOp}
+        onRename={vi.fn()}
+        onRemove={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    )
+    expect(screen.getByText(/postgres/)).toBeInTheDocument()
+    const select = screen.getByRole('combobox', { name: 'Runs on' })
+    fireEvent.change(select, { target: { value: 'server:n1' } })
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: 'set_placement',
+      job: 'compile',
+      node: 'n1',
+    })
+    fireEvent.change(select, { target: { value: 'labels' } })
+    fireEvent.change(screen.getByLabelText('Node labels'), {
+      target: { value: 'gpu, arch=arm64' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Set labels' }))
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: 'set_placement',
+      job: 'compile',
+      runs_on: ['gpu', 'arch=arm64'],
+    })
+  })
+
+  it('adds a release step with its tag', () => {
+    const onOp = vi.fn()
+    render(
+      <JobPanel
+        node={graph.nodes[1]!}
+        jobs={['compile', 'deploy']}
+        stages={[]}
+        pending={false}
+        onOp={onOp}
+        onRename={vi.fn()}
+        onRemove={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    )
+    fireEvent.change(screen.getByLabelText('Step type'), {
+      target: { value: 'release' },
+    })
+    fireEvent.change(screen.getByLabelText('Tag (optional)'), {
+      target: { value: 'v1.2.0' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Add step' }))
+    expect(onOp).toHaveBeenCalledWith({
+      op: 'add_step',
+      job: 'deploy',
+      uses: 'release',
+      with: { tag: 'v1.2.0' },
+    })
   })
 
   it('confirms a delete and shows why the server rejected it', async () => {

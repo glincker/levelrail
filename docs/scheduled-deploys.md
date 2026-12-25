@@ -1,6 +1,6 @@
 ---
 title: "Scheduled deploys"
-description: "Redeploy the latest commit on a branch on a cron schedule, or schedule a one-shot image or git ref deploy, with freeze windows and catch-up."
+description: "Redeploy the latest commit on a branch on a cron schedule, or schedule a one-shot image deploy, git ref deploy or promotion, with freeze windows and catch-up."
 "og:url": "https://docs.levelrail.com/scheduled-deploys"
 ---
 
@@ -186,7 +186,67 @@ rows whose `run_at` has passed, so it is level-triggered and survives a restart.
 - **History:** the attempt is recorded with trigger `schedule`, the same as a
   recurring scheduled deploy.
 
-Promotions between environments cannot be scheduled yet.
+## Schedule a promotion
+
+Promote a tested release into the next environment at a set time, without being
+there to click. The image and release are picked when you schedule: if the source
+app moves on before then, the scheduled promotion still ships the one you saw. An
+image whose digest is not known is kept by its tag.
+
+<Tabs>
+<Tab title="UI">
+
+In the **Promote** dialog of an app, or **Promote all** between two environments,
+tick **Schedule for later** and pick a time. Pending promotions onto the target
+are listed in the Promote dialog and in the target app's **Scheduled deploys**
+card, each with **Cancel**.
+
+</Tab>
+<Tab title="CLI">
+
+```bash
+levelrail-cli apps promote web-staging --to env_production --at "in 8h" --confirm
+levelrail-cli environments promote PROJECT_ID --from env_staging --to env_production --at 2026-12-01T03:00:00Z --confirm
+levelrail-cli apps schedule list web-prod --status pending
+levelrail-cli apps schedule cancel web-prod sdep_0123456789abcdef
+```
+
+`--at` cannot be combined with `--wait`, `--preview`, `--force` or an override flag.
+
+</Tab>
+<Tab title="API">
+
+Add `run_at` to `POST /api/v1/apps/{name}/promote` or
+`POST /api/v1/projects/{id}/environments/promote`. The first answers 202 with
+`scheduled`, the second gives each changed app the status `scheduled` and a
+`scheduled_deploy_id`. List, read and cancel them under the **target** app's
+`/scheduled-deploys`.
+
+</Tab>
+</Tabs>
+
+The checks run when you schedule and again when the promotion is due. The second
+time decides:
+
+- **Access:** it runs as you. If you, or the token you used, no longer have deploy
+  access to both apps, it fails.
+- **Freezes and locks:** a freeze window that covers the chosen time, a publish
+  lock or app protection on the target refuses it.
+- **Source health:** the source app must be healthy and its last deploy must not
+  have failed. The minimum healthy time is measured when the promotion runs.
+- **Policies:** the vulnerability gate, deploy policies, image signatures and the
+  target's env contract apply.
+- **Approval:** with a protected target the approval is requested when the
+  promotion is due, attributed to you, so a second person approves it after that. A
+  scheduled **Promote all** raises one approval batch.
+- **Agents:** scheduling counts as a deploy against an agent's daily cap. When the
+  promotion runs on a later day it counts against that day too, and fails when the
+  cap is used up.
+
+`force` and the override options are refused with `run_at`, because they judge the
+state at this moment. A promotion that fails a check is marked `failed` with the
+reason and is not retried. With `include_env`, the env key changes you saw are the
+ones applied.
 
 ## API
 

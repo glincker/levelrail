@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -46,24 +47,12 @@ func (rt *Router) createPATGitConnection(w http.ResponseWriter, r *http.Request,
 		ID: id, Provider: adapter.provider, Label: req.Label, Host: host, InstanceURL: req.InstanceURL,
 		SecretsKey: store.GitConnectionSecretsKey(id), Scopes: adapter.scopes, CreatedAt: time.Now().UTC().Format(time.RFC3339),
 	}
-	acct, err := rt.lookupGitAccount(ctx, adapter, conn, req.Token)
-	if err != nil || acct.ID == "" {
-		rt.logger.Warn("api: verify git personal access token failed", slog.String("provider", adapter.provider), slog.String("instance_url", redactURLCredentials(req.InstanceURL)), slog.String("error", errString(err)))
-		writeError(w, http.StatusBadGateway, adapter.label+" did not accept the token; check the instance URL and that the token can read repositories")
+	acct, scopes, refusal := rt.verifyGitPAT(ctx, adapter, conn, req.Token)
+	if refusal != nil {
+		writeError(w, refusal.status, refusal.msg)
 		return
 	}
-	if !adapter.patAuth {
-		details, derr := rt.inspectGitToken(ctx, adapter.provider, conn, req.Token)
-		if derr != nil {
-			writeError(w, http.StatusBadGateway, adapter.label+" accepted the token but would not list repositories; the token needs repository read access")
-			return
-		}
-		if len(details.Missing) > 0 {
-			writeError(w, http.StatusBadRequest, "the token is missing the scopes: "+strings.Join(details.Missing, ", "))
-			return
-		}
-		conn.Scopes = joinGitScopes(details.Scopes)
-	}
+	conn.Scopes = scopes
 	if existing, found, err := rt.gitConns.FindGitConnectionByAccount(ctx, adapter.provider, host, acct.ID, "", ""); err == nil && found {
 		writeError(w, http.StatusConflict, "this account is already connected as "+existing.Label)
 		return
@@ -94,6 +83,33 @@ func (rt *Router) createPATGitConnection(w http.ResponseWriter, r *http.Request,
 	rt.markGitConnOK(ctx, id)
 	rt.logger.Info("api: git connection created", slog.String("connection", id), slog.String("provider", adapter.provider), slog.String("host", host))
 	writeJSON(w, http.StatusCreated, rt.gitConnectionResourceFor(ctx, created))
+}
+
+// gitPATRefusal says why a pasted token cannot be used; msg never holds the token.
+type gitPATRefusal struct {
+	status int
+	msg    string
+}
+
+// verifyGitPAT asks the connection's own host who a pasted token belongs to and
+// what it may do. Nothing is stored.
+func (rt *Router) verifyGitPAT(ctx context.Context, adapter gitProviderAdapter, conn store.GitConnection, token string) (gitAccountInfo, string, *gitPATRefusal) {
+	acct, err := rt.lookupGitAccount(ctx, adapter, conn, token)
+	if err != nil || acct.ID == "" {
+		rt.logger.Warn("api: verify git personal access token failed", slog.String("provider", adapter.provider), slog.String("instance_url", redactURLCredentials(conn.InstanceURL)), slog.String("error", errString(err)))
+		return gitAccountInfo{}, "", &gitPATRefusal{http.StatusBadGateway, adapter.label + " did not accept the token; check the instance URL and that the token can read repositories"}
+	}
+	if adapter.patAuth {
+		return acct, conn.Scopes, nil
+	}
+	details, err := rt.inspectGitToken(ctx, adapter.provider, conn, token)
+	if err != nil {
+		return gitAccountInfo{}, "", &gitPATRefusal{http.StatusBadGateway, adapter.label + " accepted the token but would not list repositories; the token needs repository read access"}
+	}
+	if len(details.Missing) > 0 {
+		return gitAccountInfo{}, "", &gitPATRefusal{http.StatusBadRequest, "the token is missing the scopes: " + strings.Join(details.Missing, ", ")}
+	}
+	return acct, joinGitScopes(details.Scopes), nil
 }
 
 func errString(err error) string {

@@ -15,13 +15,22 @@ func runBackupsProtect(prog string, args []string, stdout, stderr io.Writer, loo
 	c := newProtectionCmd(prog, "backups protect", backupsProtectUsage(prog), stdout, stderr, lookupEnv)
 	var req apiclient.BackupProtectRequest
 	var dryRun bool
+	var recipes repeatedFlag
 	c.fs.StringVar(&req.TargetID, "target", "", "backup target ID")
 	c.fs.StringVar(&req.Schedule, "schedule", "", "cron schedule")
 	c.fs.IntVar(&req.Retain, "retain", 0, "number of backups to keep")
 	c.fs.IntVar(&req.RetainDays, "retain-days", 0, "maximum backup age in days")
 	c.fs.BoolVar(&dryRun, "dry-run", false, "print the plan and change nothing")
+	c.fs.Var(&recipes, "recipe", "backup recipe to apply, as APP/VOLUME=FINGERPRINT from --dry-run (repeatable)")
 	if _, exit, ok := c.parse(args, 0); !ok {
 		return exit
+	}
+	for _, v := range recipes {
+		rec, err := parseRecipeFlag(v)
+		if err != nil {
+			return c.fail(err)
+		}
+		req.Recipes = append(req.Recipes, rec)
 	}
 	call := c.client.ApplyBackupProtect
 	if dryRun {
@@ -42,6 +51,9 @@ func runBackupsProtect(prog string, args []string, stdout, stderr io.Writer, loo
 func backupProtectIncomplete(res apiclient.BackupProtectReport) bool {
 	for _, it := range res.Items {
 		if it.Status != "created" && it.Status != "pending_approval" {
+			return true
+		}
+		if it.RecipeStatus != "" && it.RecipeStatus != "created" && it.RecipeStatus != "pending_approval" {
 			return true
 		}
 	}
@@ -65,6 +77,7 @@ func printBackupProtect(out io.Writer, res apiclient.BackupProtectReport) {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", coverageName(it.Kind, it.AppName, it.Name), it.Action, it.Status, orDash(detail))
 		}
 		_ = tw.Flush()
+		printProtectRecipes(out, res)
 	}
 	if len(res.Gaps) > 0 {
 		_, _ = fmt.Fprintln(out, "\nnot fixed by this:")
@@ -83,12 +96,14 @@ func printBackupProtect(out io.Writer, res apiclient.BackupProtectReport) {
 
 func backupsProtectUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s backups protect [--dry-run] [--target ID] [--schedule CRON] [--retain N] [--retain-days N] [flags]
+  %[1]s backups protect [--dry-run] [--target ID] [--schedule CRON] [--retain N] [--retain-days N] [--recipe APP/VOLUME=FINGERPRINT ...] [flags]
 
 Acts on "backups readiness": schedules a backup for resources that have none
 and starts a restore drill where no recent restore is proven. Each item is
 sent with your own access, so some can be denied or wait for approval while
 others succeed. Nothing is rolled back. Gaps it cannot fix are listed.
+Apps installed from a template can come with a backup recipe. --dry-run shows
+its paths and commands, and it is applied only when you pass its --recipe.
 
 Flags:
   --dry-run             print the plan and change nothing
@@ -96,6 +111,7 @@ Flags:
   --schedule string     cron schedule (default: the instance default)
   --retain int          backups to keep (default: the instance default)
   --retain-days int     maximum backup age in days (default: the instance default)
+  --recipe string       backup recipe to apply, as APP/VOLUME=FINGERPRINT from --dry-run (repeatable)
   --token string        API token (default: %[2]s env var, then the credentials file)
   --api-url string      control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string      named credentials profile to read

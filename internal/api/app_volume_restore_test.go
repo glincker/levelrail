@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -10,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/rehydrate"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -171,6 +174,76 @@ func TestHandleTriggerVolumeRestore_Success(t *testing.T) {
 	call := runner.awaitCall(t)
 	if call.serviceName != "web" || call.volumeName != "data" || call.dockerVolumeName != "app-web-data" || call.backupHistoryID != "bkh_1" {
 		t.Errorf("RunVolumeRestore call = %+v, want service=web volume=data dockerVolume=app-web-data backupID=bkh_1", call)
+	}
+}
+
+func TestHandleTriggerVolumeRestore_ExcludedPathsNeedAcceptance(t *testing.T) {
+	t.Parallel()
+	runner := newFakeVolumeRestoreRunner()
+	rt, db := newTestRouterWithVolumeRestoreRunner(t, runner)
+	cookie := loginTestSession(t, rt, db)
+	seedServiceWithVolume(t, db)
+	seedVolumeBackup(t, db, "bkh_1", store.BackupStatusSucceeded)
+	if err := db.SetBackupExcludes(context.Background(), "bkh_1", []string{"cache", "tmp"}); err != nil {
+		t.Fatal(err)
+	}
+	const path = "/api/v1/apps/web/volumes/data/restore"
+
+	for _, body := range []string{`{"backup_id":"bkh_1"}`, `{"backup_id":"bkh_1","accept_excluded":false}`} {
+		rec := do(t, rt, cookie, http.MethodPost, path, body)
+		var got volumeRestoreRefusal
+		if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || rec.Code != http.StatusConflict {
+			t.Fatalf("%s = %d %s", body, rec.Code, rec.Body.String())
+		}
+		if got.Code != codeBackupExcludedPaths || strings.Join(got.ExcludedPaths, ",") != "cache,tmp" {
+			t.Fatalf("refusal = %+v", got)
+		}
+	}
+	if len(runner.calls) != 0 {
+		t.Fatal("a refused restore reached the runner")
+	}
+	if rec := do(t, rt, cookie, http.MethodPost, path, `{"backup_id":"bkh_1","accept_excluded":true}`); rec.Code != http.StatusAccepted {
+		t.Fatalf("accepted = %d %s", rec.Code, rec.Body.String())
+	}
+	runner.awaitCall(t)
+}
+
+// emptyVolumeNode reports that the volume does not exist yet.
+type emptyVolumeNode struct{ compareNode }
+
+func (emptyVolumeNode) VolumeExists(context.Context, string) (bool, error) { return false, nil }
+
+func TestRehydrateRestoreVolume_ExcludedBackupNeverWipesData(t *testing.T) {
+	t.Parallel()
+	node := func(n docker.Runtime, err error) func(string) (docker.Runtime, error) {
+		return func(string) (docker.Runtime, error) { return n, err }
+	}
+	for name, c := range map[string]struct {
+		excludes []string
+		node     func(string) (docker.Runtime, error)
+		restored bool
+	}{
+		"full backup over data":      {node: node(compareNode{}, nil), restored: true},
+		"excludes over data":         {excludes: []string{"cache"}, node: node(compareNode{}, nil)},
+		"excludes, no volume yet":    {excludes: []string{"cache"}, node: node(emptyVolumeNode{}, nil), restored: true},
+		"excludes, node offline":     {excludes: []string{"cache"}, node: node(nil, errors.New("offline"))},
+		"excludes, nothing to check": {excludes: []string{"cache"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			runner := newFakeVolumeRestoreRunner()
+			rt, db := newTestRouterWithVolumeRestoreRunner(t, runner)
+			rt.execRuntime = c.node
+			seedServiceWithVolume(t, db)
+			seedVolumeBackup(t, db, "bkh_1", store.BackupStatusSucceeded)
+			if err := db.SetBackupExcludes(context.Background(), "bkh_1", c.excludes); err != nil {
+				t.Fatal(err)
+			}
+			_, err := rehydrateRestorer{rt}.RestoreVolume(context.Background(), rehydrate.Volume{App: "web", Name: "data"}, "bkh_1")
+			if (err == nil) != c.restored || (len(runner.calls) == 1) != c.restored {
+				t.Fatalf("err = %v, runner calls = %d, want restored %v", err, len(runner.calls), c.restored)
+			}
+		})
 	}
 }
 

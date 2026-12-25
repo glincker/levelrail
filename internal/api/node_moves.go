@@ -178,6 +178,11 @@ func (rt *Router) planMove(w http.ResponseWriter, r *http.Request, kind, name, n
 	if err != nil {
 		return plan, err
 	}
+	if kind == store.NodeMoveKindApp {
+		if err := rt.appLockError(r.Context(), name); err != nil {
+			return plan, &moveRefusal{http.StatusLocked, err.Error()}
+		}
+	}
 	plan.from = from
 	if plan.volumes, err = rt.moveVolumes(r, kind, name); err != nil {
 		return plan, fmt.Errorf("list volumes: %w", err)
@@ -232,7 +237,14 @@ func (rt *Router) moveVolumes(r *http.Request, kind, name string) ([]string, err
 	if err != nil {
 		return nil, err
 	}
-	return serviceVolumes(*s), nil
+	_, why, err := rt.withReleasedMounts(r.Context(), *s)
+	if err != nil {
+		return nil, err
+	}
+	if why != "" {
+		return nil, &moveRefusal{http.StatusConflict, why}
+	}
+	return rt.volumesToMove(r.Context(), *s)
 }
 
 // handleListNodeMoves handles GET /api/v1/node-moves with optional kind,

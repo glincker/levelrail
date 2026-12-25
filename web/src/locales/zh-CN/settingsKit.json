@@ -43,6 +43,7 @@
     "buildHooks": "构建钩子",
     "buildCache": "构建缓存",
     "buildRunner": "构建执行器",
+    "registryLogin": "镜像仓库登录",
     "port": "端口",
     "strategy": "部署策略",
     "rolloutPolicy": "发布策略",

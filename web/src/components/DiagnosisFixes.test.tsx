@@ -1,7 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import i18n from '../i18n'
 import type { Diagnosis } from '../types/diagnosis'
 import { DiagnosisFixes } from './DiagnosisFixes'
+
+await i18n.loadNamespaces('fixit')
 
 const mutate = vi.fn()
 const diagnosis: Diagnosis = {
@@ -41,12 +44,53 @@ const diagnosis: Diagnosis = {
         },
       ],
     },
+    {
+      code: 'DEPENDENCY_UNREACHABLE',
+      title: 'App cannot reach its database',
+      explanation: 'Could not reach localhost:5432.',
+      confidence: 'high',
+      evidence: [],
+      fixes: [
+        {
+          n: 4,
+          label: 'Connect a database as DATABASE_URL',
+          kind: 'manual',
+          changes: [{ field: 'connection.DATABASE_URL', from: '', to: '' }],
+        },
+      ],
+    },
+    {
+      code: 'BUILD_OUT_OF_DISK',
+      title: 'No space left on device',
+      explanation: 'The disk is full.',
+      confidence: 'high',
+      evidence: [],
+      fixes: [],
+    },
   ],
 }
+
+const connect = vi.fn()
+
+vi.mock('@tanstack/react-query', () => ({
+  useQuery: () => ({
+    data: { env: { DATABASE_URL: 'postgres://u:pw@localhost:5432/app' } },
+  }),
+}))
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ to }: { to: string }) => <a href={to}>cleanup</a>,
+}))
+vi.mock('../queries/apps', () => ({ appDetailQueryOptions: () => ({}) }))
+vi.mock('../queries/appConnections', () => ({
+  useConnectableDatabases: () => ({
+    data: [{ name: 'main', engine: 'postgres' }],
+  }),
+}))
 
 vi.mock('../queries/diagnosis', () => ({
   useDiagnosis: () => ({ data: diagnosis }),
   useApplyDiagnosisFix: () => ({ isPending: false, mutate }),
+  useConnectDatabaseFix: () => ({ isPending: false, mutate: connect }),
 }))
 
 function previewButton(index: number): HTMLElement {
@@ -79,5 +123,26 @@ describe('DiagnosisFixes', () => {
       target: { value: 'k' },
     })
     expect((apply as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('connects only a picked database and shows what it replaces', () => {
+    render(<DiagnosisFixes appName="web" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Connect a database' }))
+    const confirm = screen.getByRole('button', { name: 'Connect' })
+    expect((confirm as HTMLButtonElement).disabled).toBe(true)
+    expect(
+      screen.getByText(/now set to postgres:\/\/localhost:5432\./),
+    ).toBeTruthy()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Database' }), {
+      target: { value: 'main' },
+    })
+    fireEvent.click(confirm)
+    expect(connect.mock.calls.at(0)?.at(0)).toMatchObject({
+      database: 'main',
+      envVar: 'DATABASE_URL',
+    })
+    expect(screen.getByRole('link').getAttribute('href')).toBe(
+      '/settings/cleanup',
+    )
   })
 })

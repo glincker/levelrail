@@ -1,6 +1,11 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SendGlassIcon, WebhookGlassIcon } from '@thesvg/ui-react'
+import {
+  PauseGlassIcon,
+  PlayGlassIcon,
+  SendGlassIcon,
+  WebhookGlassIcon,
+} from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -13,14 +18,18 @@ import { BrandTile } from './BrandLogoBadge'
 import { DeleteNotificationChannelDialog } from './DeleteNotificationChannelDialog'
 import { EditNotificationChannelDialog } from './EditNotificationChannelDialog'
 import { NotificationDeliveryHistoryDialog } from './NotificationDeliveryHistoryDialog'
+import { channelKindBrand, channelKindLabel } from './notificationChannelKind'
 import {
-  CHANNEL_KIND_BRAND_ICON,
-  CHANNEL_KIND_LABEL,
-} from './notificationChannelKind'
-import { useTestExistingNotificationChannel } from '../queries/notificationChannels'
+  useTestExistingNotificationChannel,
+  useUpdateNotificationChannel,
+} from '../queries/notificationChannels'
 import type { NotificationChannel } from '../types/notificationChannel'
 import { formatDateTime } from '@/lib/formatDate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+
+const TestChannelsDialog = lazy(
+  () => import('./notifications/TestChannelsDialog'),
+)
 
 function formatDate(iso: string): string {
   return formatDateTime(new Date(iso))
@@ -72,6 +81,68 @@ function TestButton({ channel }: { channel: NotificationChannel }) {
   )
 }
 
+// The update is a full replace, so every stored field is resent. The masked
+// URL and a blank secret both keep what the server already holds.
+function PauseButton({ channel }: { channel: NotificationChannel }) {
+  const { t } = useTranslation('settings')
+  const update = useUpdateNotificationChannel()
+  const toggle = () => {
+    const enabled = !channel.enabled
+    update.mutate(
+      {
+        id: channel.id,
+        req: {
+          name: channel.name,
+          kind: channel.kind,
+          notify_url: channel.notify_url,
+          enabled,
+          interactive_approvals: channel.interactive_approvals,
+          interactive_secret: '',
+          notify_device_login: channel.notify_device_login,
+          notify_device_login_expired: channel.notify_device_login_expired,
+          message_template: channel.message_template ?? '',
+          project_id: channel.project_id,
+        },
+      },
+      {
+        onSuccess: () => {
+          toast.add({
+            title: enabled
+              ? t('channelsPage.table.resumed', { name: channel.name })
+              : t('channelsPage.table.paused', { name: channel.name }),
+            type: 'success',
+          })
+        },
+        onError: (error) => {
+          toast.add({
+            title: t('channelsPage.table.toggleFailed'),
+            description: error.message,
+            type: 'error',
+          })
+        },
+      },
+    )
+  }
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      disabled={update.isPending}
+      onClick={toggle}
+    >
+      {channel.enabled ? (
+        <PauseGlassIcon className="size-5" aria-hidden="true" />
+      ) : (
+        <PlayGlassIcon className="size-5" aria-hidden="true" />
+      )}
+      {channel.enabled
+        ? t('channelsPage.table.pause')
+        : t('channelsPage.table.resume')}
+    </Button>
+  )
+}
+
 export function NotificationChannelTable({
   channels,
   action,
@@ -80,7 +151,19 @@ export function NotificationChannelTable({
   action?: ReactNode
 }) {
   const { t } = useTranslation('settings')
-  if (channels.length === 0) {
+  const [testingAll, setTestingAll] = useState(false)
+  // Outside the table branches, so an emptied list cannot unmount a run.
+  const testAllDialog = testingAll ? (
+    <Suspense fallback={null}>
+      <TestChannelsDialog
+        channels={channels}
+        onClose={() => {
+          setTestingAll(false)
+        }}
+      />
+    </Suspense>
+  ) : null
+  if (channels.length === 0 && !testingAll) {
     return (
       <EmptyState
         className="gap-2 border-0 bg-transparent py-4"
@@ -106,15 +189,14 @@ export function NotificationChannelTable({
       header: t('channelsPage.table.type'),
       priority: 2,
       cell: (channel) => {
-        const brandIcon = CHANNEL_KIND_BRAND_ICON[channel.kind]
         return (
           <Badge variant="outline" className="gap-1.5">
             <BrandTile
-              name={brandIcon ?? ''}
-              label={CHANNEL_KIND_LABEL[channel.kind]}
+              name={channelKindBrand(channel.kind)}
+              label={channelKindLabel(channel.kind)}
               size="xs"
             />
-            {CHANNEL_KIND_LABEL[channel.kind]}
+            {channelKindLabel(channel.kind)}
           </Badge>
         )
       },
@@ -163,19 +245,37 @@ export function NotificationChannelTable({
   ]
 
   return (
-    <ResponsiveTable
-      rows={channels}
-      columns={columns}
-      getRowId={(channel) => channel.id}
-      ariaLabel={t('channelsPage.table.label')}
-      renderActions={(channel) => (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <TestButton channel={channel} />
-          <NotificationDeliveryHistoryDialog channel={channel} />
-          <EditNotificationChannelDialog channel={channel} />
-          <DeleteNotificationChannelDialog channel={channel} />
-        </div>
-      )}
-    />
+    <div className="space-y-2">
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          writeAction
+          onClick={() => {
+            setTestingAll(true)
+          }}
+        >
+          <SendGlassIcon className="size-5" aria-hidden="true" />
+          {t('channelsPage.testAll.open')}
+        </Button>
+      </div>
+      {testAllDialog}
+      <ResponsiveTable
+        rows={channels}
+        columns={columns}
+        getRowId={(channel) => channel.id}
+        ariaLabel={t('channelsPage.table.label')}
+        renderActions={(channel) => (
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <TestButton channel={channel} />
+            <PauseButton channel={channel} />
+            <NotificationDeliveryHistoryDialog channel={channel} />
+            <EditNotificationChannelDialog channel={channel} />
+            <DeleteNotificationChannelDialog channel={channel} />
+          </div>
+        )}
+      />
+    </div>
   )
 }

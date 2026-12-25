@@ -49,7 +49,10 @@
     "domain": "Domain",
     "wildcard": "Wildcard-Eintrag",
     "wildcardOk": "{{name}} zeigt auf {{value}}",
-    "wildcardMissing": "Fehlt. Führe die Einrichtung erneut aus, um ihn anzulegen.",
+    "wildcardMissing": "Fehlt.",
+    "createWildcard": "Wildcard-Eintrag anlegen",
+    "checkAgain": "Erneut prüfen",
+    "requested": "Angefordert",
     "certificate": "Zertifikat",
     "cert": {
       "ok": "Vertrauenswürdig",

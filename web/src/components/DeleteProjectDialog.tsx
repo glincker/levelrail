@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CascadeDeleteOption } from './CascadeDeleteOption'
+import { useTranslation } from 'react-i18next'
+import { CascadeContents, CascadeDeleteOption } from './CascadeDeleteOption'
 import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
   DialogDescription,
@@ -13,15 +14,13 @@ import {
 } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
+import { useCascadeMembers } from '../queries/cascadeMembers'
 import { useDeleteProject } from '../queries/projects'
+import { PROJECT_CLEANUP_KINDS, type CleanupKind } from '../queries/removalPlan'
+import { CleanupKindOptions } from './apps/RemovalPlan'
+import { toastLeftovers } from './apps/removalToast'
 
-// One project's delete action, mirroring DeleteNodeDialog's confirm-
-// dialog shape. The description states plainly what
-// store.DB.DeleteProject's own doc comment (and handleDeleteProject's)
-// says: this only removes the project label. Every app and database
-// that belonged to it keeps running, unmodified, simply project-less
-// again, never deleted or stopped. That's the one thing worth a confirm
-// dialog at all here, since the delete itself is otherwise harmless.
+// Without cascade the delete only removes the label; with it, members go too.
 export function DeleteProjectDialog({
   id,
   name,
@@ -48,12 +47,20 @@ export function DeleteProjectDialog({
     onOpenChange?.(next)
   }
   const [cascade, setCascade] = useState(false)
+  const [cleanup, setCleanup] = useState<CleanupKind[]>([])
+  const [typed, setTyped] = useState('')
   const deleteProject = useDeleteProject()
+  const contents = useCascadeMembers({ kind: 'project', id }, open && cascade)
+  const blocked = cascade && (typed !== name || !contents.ready)
+  const { t } = useTranslation('common')
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
       deleteProject.reset()
+      setCascade(false)
+      setCleanup([])
+      setTyped('')
     }
   }
 
@@ -66,7 +73,7 @@ export function DeleteProjectDialog({
         controlled ? null : (
           <DialogTrigger render={<Button variant="destructive" size="sm" />}>
             <TrashGlassIcon className="size-5" aria-hidden="true" />
-            Delete
+            {t('deleteProject.trigger')}
           </DialogTrigger>
         )
       }
@@ -79,12 +86,14 @@ export function DeleteProjectDialog({
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
-            Delete &ldquo;{name}&rdquo;?
+            {t('deleteProject.title', { name })}
           </DialogTitle>
           <DialogDescription>
-            This removes the project label only. Any apps or databases filed
-            under it keep running exactly as they are, they just become
-            project-less again. This cannot be undone from here.
+            {t(
+              cascade
+                ? 'deleteProject.cascadeDescription'
+                : 'deleteProject.description',
+            )}
           </DialogDescription>
         </ModalHeader>
         {deleteProject.isError ? (
@@ -93,6 +102,21 @@ export function DeleteProjectDialog({
           </p>
         ) : null}
         <CascadeDeleteOption checked={cascade} onChange={setCascade} />
+        {cascade ? (
+          <>
+            <CleanupKindOptions
+              kinds={PROJECT_CLEANUP_KINDS}
+              value={cleanup}
+              onChange={setCleanup}
+            />
+            <CascadeContents
+              name={name}
+              contents={contents}
+              typed={typed}
+              onTyped={setTyped}
+            />
+          </>
+        ) : null}
         <ModalFooter>
           <Button
             type="button"
@@ -101,29 +125,34 @@ export function DeleteProjectDialog({
               handleOpenChange(false)
             }}
           >
-            Cancel
+            {t('deleteProject.cancel')}
           </Button>
           <Button
             type="button"
             variant="destructive"
-            disabled={deleteProject.isPending}
+            disabled={deleteProject.isPending || blocked}
             onClick={() => {
               deleteProject.mutate(
-                { id, cascade },
+                { id, cascade, cleanup },
                 {
-                  onSuccess: () => {
+                  onSuccess: (left) => {
                     setOpen(false)
                     toast.add({
-                      title: `Project "${name}" deleted.`,
+                      title: t('deleteProject.deleted', { name }),
                       type: 'success',
                     })
+                    toastLeftovers(name, left)
                     onDeleted?.()
                   },
                 },
               )
             }}
           >
-            {deleteProject.isPending ? 'Deleting...' : 'Delete project'}
+            {t(
+              deleteProject.isPending
+                ? 'deleteProject.pending'
+                : 'deleteProject.confirm',
+            )}
           </Button>
         </ModalFooter>
       </div>

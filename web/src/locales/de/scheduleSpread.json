@@ -1,0 +1,52 @@
+{
+  "title": "Gleichzeitige Startzeiten",
+  "spread": "Verteilen",
+  "explain_one": "{{count}} Zeitplan startet in derselben Minute.",
+  "explain_other": "{{count}} Zeitpläne starten in derselben Minute. Das kann den Server bremsen oder Läufe scheitern lassen.",
+  "strip": "Starts pro Stunde des Tages",
+  "hour": "{{hour}}:00, Starts: {{count}}",
+  "spot": "{{time}}, {{count}} gleichzeitig, {{server}}",
+  "thisServer": "dieser Server",
+  "basis": "Zeiten in {{zone}}. Als Last zählt die Anzahl der Starts, nicht gemessene CPU oder Speicher.",
+  "hidden_one": "{{count}} Zeitplan, den Sie nicht sehen, ist nicht enthalten.",
+  "hidden_other": "{{count}} Zeitpläne, die Sie nicht sehen, sind nicht enthalten.",
+  "dialogTitle": "Startzeiten verteilen",
+  "dialogSubtitle": "Neue Zeiten zwischen {{window}}. Tage und Wochentage bleiben gleich.",
+  "planning": "Neue Zeiten werden berechnet",
+  "nothing": "Nichts zu verschieben.",
+  "pick": "{{name}} verschieben",
+  "change": "{{from}} zu {{to}} ({{zone}})",
+  "apply_one": "{{count}} Zeitplan verschieben",
+  "apply_other": "{{count}} Zeitpläne verschieben",
+  "undo": "Rückgängig",
+  "close": "Schließen",
+  "queueNote": "Backups laufen bereits nacheinander, das Verschieben macht vor allem ihre Zeiten zutreffend.",
+  "status": {
+    "applied": "Verschoben",
+    "would_apply": "Würde verschoben",
+    "changed": "Seit dem Plan geändert",
+    "refused": "Nicht verschoben"
+  },
+  "kind": {
+    "backup": "Backup",
+    "task": "Job",
+    "restart": "Neustart",
+    "deploy": "Neubereitstellung",
+    "sql": "Geplantes SQL"
+  },
+  "reason": {
+    "not_plain": "Bleibt: keine feste Uhrzeit",
+    "declared_in_file": "Bleibt: in app.yaml ändern",
+    "chained": "Bleibt: Teil einer Job-Kette",
+    "fixed": "Bleibt: als fest markiert",
+    "no_access": "Bleibt: Sie dürfen ihn nicht ändern",
+    "office_hours": "Bleibt: legt die Laufzeiten der App fest",
+    "base_backup": "Bleibt: Basis-Backup",
+    "no_room": "Bleibt: keine freie Minute im Fenster"
+  },
+  "warning": {
+    "maintenance_window": "Die alte oder neue Zeit liegt in einem Wartungsfenster",
+    "deploy_freeze": "Die alte oder neue Zeit liegt in einer Bereitstellungssperre",
+    "zone_shifts": "Die Zeitzone verschiebt sich gegenüber dem Server, die Zeiten wandern mit der Sommerzeit"
+  }
+}

@@ -108,10 +108,16 @@ func (c *Controller) recordGate(ctx context.Context, desired *store.DesiredServi
 	if c.gateRecorder == nil {
 		return
 	}
+	var containerID string
+	if phase == deploysafety.PhaseCutover {
+		if state, err := c.inspectByName(ctx, container); err == nil && state != nil {
+			containerID = state.ID
+		}
+	}
 	// Best effort: the timeline annotates a deploy, it never decides one.
 	_ = c.gateRecorder.RecordGateEvent(ctx, store.DeployGateEvent{
 		ServiceName: c.serviceName, Image: desired.Image, Phase: phase, Status: status,
-		Reason: reason, Message: message, Container: container, At: time.Now(),
+		Reason: reason, Message: message, Container: container, ContainerID: containerID, At: time.Now(),
 	})
 }
 

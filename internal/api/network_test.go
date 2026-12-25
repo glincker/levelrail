@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -321,6 +322,34 @@ func TestHandleListDomains_AutomaticHostnames(t *testing.T) {
 	}
 	if got = list(); len(got) != 0 {
 		t.Fatalf("domains = %+v with the toggle off, want none", got)
+	}
+}
+
+// Retained deploy copies are managed by the platform, so neither the domains list
+// nor the fleet audit (the source of "health discover --all") may show them.
+func TestRetainedCopyHiddenFromDomainsAndFleetAudit(t *testing.T) {
+	db := openTestDB(t)
+	rt := NewRouter(discardLogger(), testBrand(), db, WithPublicHost("203.0.113.5"))
+	cookie := loginTestSession(t, rt, db)
+	seedExecApp(t, db)
+	copySvc := store.DesiredService{Name: "web-depkaa9", Image: "web:old", Port: 80}
+	if err := db.SaveSuspendedDesiredService(t.Context(), copySvc); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDeployURL(t.Context(), store.DeployURL{ServiceName: copySvc.Name, AppName: "web", AttemptID: "dep_kaa9"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/api/v1/domains", "/api/v1/fleet-audit"} {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, path, ""))
+		if body := rec.Body.String(); rec.Code != http.StatusOK || !strings.Contains(body, `"web"`) || strings.Contains(body, copySvc.Name) {
+			t.Errorf("%s = %d %s, want web without its retained copy", path, rec.Code, body)
+		}
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodDelete, "/api/v1/apps/"+copySvc.Name, ""))
+	if rec.Code != http.StatusConflict {
+		t.Errorf("delete copy = %d %s, want 409 saying the platform manages it", rec.Code, rec.Body.String())
 	}
 }
 

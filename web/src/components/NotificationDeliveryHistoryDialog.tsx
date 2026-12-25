@@ -1,16 +1,33 @@
 import { useState } from 'react'
-import { RestoreGlassIcon } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
+import {
+  PauseGlassIcon,
+  RestoreGlassIcon,
+  SendGlassIcon,
+} from '@thesvg/ui-react'
 import {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
-import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
+import { toast } from '@/components/ui/toast'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
-import { useNotificationDeliveries } from '../queries/notificationChannels'
-import type { NotificationChannel } from '../types/notificationChannel'
+import {
+  useNotificationDeliveries,
+  useTestExistingNotificationChannel,
+} from '../queries/notificationChannels'
+import {
+  deliveryOutcome,
+  heldReason,
+  type NotificationChannel,
+} from '../types/notificationChannel'
 import { formatDateTime } from '@/lib/formatDate'
 import { formatRelativeTime } from '@/lib/relativeTime'
 import { NotificationDeliveryTimeline } from './NotificationDeliveryTimeline'
@@ -20,17 +37,13 @@ function formatDate(iso: string): string {
   return formatDateTime(new Date(iso))
 }
 
-const TRIGGER_LABEL: Record<string, string> = {
-  test: 'Test',
-  'deploy-succeeded': 'Deploy succeeded',
-  'deploy-failed': 'Deploy failed',
-  'alert-fired': 'Alert fired',
-  'alert-resolved': 'Alert resolved',
-}
-
-function triggerLabel(trigger: string): string {
-  return TRIGGER_LABEL[trigger] ?? trigger
-}
+const TRIGGERS = [
+  'test',
+  'deploy-succeeded',
+  'deploy-failed',
+  'alert-fired',
+  'alert-resolved',
+] as const
 
 const MAX_ERROR_LENGTH = 140
 
@@ -50,11 +63,37 @@ export function NotificationDeliveryHistoryDialog({
 }: {
   channel: NotificationChannel
 }) {
+  const { t } = useTranslation(['settings', 'alertSetup'])
   const [open, setOpen] = useState(false)
+  const [failedOnly, setFailedOnly] = useState(false)
+  const test = useTestExistingNotificationChannel()
   const { data, isLoading, isError, error } = useNotificationDeliveries(
     channel.id,
     open,
   )
+  const failedCount =
+    data?.filter((d) => deliveryOutcome(d) === 'failed').length ?? 0
+  const rows = failedOnly
+    ? data?.filter((d) => deliveryOutcome(d) === 'failed')
+    : data
+
+  const triggerLabel = (trigger: string): string => {
+    const known = TRIGGERS.find((id) => id === trigger)
+    return known ? t(`deliveryHistory.trigger.${known}`) : trigger
+  }
+
+  const sendTest = () => {
+    test.mutate(channel.id, {
+      onSuccess: () =>
+        toast.add({ title: t('deliveryHistory.testOk'), type: 'success' }),
+      onError: (err) =>
+        toast.add({
+          title: t('deliveryHistory.testFailed'),
+          description: err.message,
+          type: 'error',
+        }),
+    })
+  }
 
   return (
     <ModalShell
@@ -66,7 +105,7 @@ export function NotificationDeliveryHistoryDialog({
           render={<Button type="button" variant="outline" size="sm" />}
         >
           <RestoreGlassIcon className="size-5" aria-hidden="true" />
-          History
+          {t('deliveryHistory.button')}
         </DialogTrigger>
       }
       focusBody
@@ -74,10 +113,10 @@ export function NotificationDeliveryHistoryDialog({
       <div className="grid gap-4">
         <ModalHeader>
           <DialogTitle>
-            &ldquo;{channel.name}&rdquo; delivery history
+            {t('deliveryHistory.title', { name: channel.name })}
           </DialogTitle>
           <DialogDescription>
-            Recent send attempts through this channel, newest first.
+            {t('deliveryHistory.description')}
           </DialogDescription>
         </ModalHeader>
         {isLoading ? (
@@ -87,8 +126,21 @@ export function NotificationDeliveryHistoryDialog({
         ) : data && data.length > 0 ? (
           <div className="space-y-3">
             <NotificationDeliveryTimeline deliveries={data} />
+            {failedCount > 0 ? (
+              <Button
+                type="button"
+                size="sm"
+                variant={failedOnly ? 'default' : 'outline'}
+                aria-pressed={failedOnly}
+                onClick={() => {
+                  setFailedOnly((v) => !v)
+                }}
+              >
+                {t('deliveryHistory.failedOnly', { n: failedCount })}
+              </Button>
+            ) : null}
             <ul className="max-h-80 space-y-2 overflow-y-auto">
-              {data.map((delivery) => (
+              {rows?.map((delivery) => (
                 <li
                   key={delivery.id}
                   className="rounded-md border border-border p-2.5 text-sm"
@@ -100,16 +152,35 @@ export function NotificationDeliveryHistoryDialog({
                     >
                       {formatRelativeTime(delivery.created_at)}
                     </span>
-                    <Badge variant="outline">
-                      {triggerLabel(delivery.trigger)}
-                    </Badge>
-                    {delivery.success ? (
-                      <Badge variant="success">Delivered</Badge>
+                    {deliveryOutcome(delivery) === 'held' ? (
+                      <Badge variant="outline">
+                        <PauseGlassIcon className="size-4" aria-hidden="true" />
+                        {t('alertSetup:held.label')}
+                      </Badge>
                     ) : (
-                      <Badge variant="destructive">Failed</Badge>
+                      <>
+                        <Badge variant="outline">
+                          {triggerLabel(delivery.trigger)}
+                        </Badge>
+                        {delivery.success ? (
+                          <Badge variant="success">
+                            {t('deliveryHistory.delivered')}
+                          </Badge>
+                        ) : (
+                          <Badge variant="destructive">
+                            {t('deliveryHistory.failed')}
+                          </Badge>
+                        )}
+                      </>
                     )}
                   </div>
-                  {!delivery.success && delivery.error ? (
+                  {deliveryOutcome(delivery) === 'held' ? (
+                    <p className="mt-1.5 text-xs text-muted-foreground">
+                      {t(
+                        `alertSetup:held.reason.${heldReason(delivery.error)}`,
+                      )}
+                    </p>
+                  ) : !delivery.success && delivery.error ? (
                     <p className="mt-1.5 truncate text-xs text-destructive">
                       <ClipReveal text={delivery.error} />
                       {truncateError(delivery.error)}
@@ -121,10 +192,18 @@ export function NotificationDeliveryHistoryDialog({
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
-            No recorded deliveries yet. Use &ldquo;Test&rdquo; to send one.
+            {t('deliveryHistory.empty')}
           </p>
         )}
       </div>
+      <ModalFooter>
+        <Button type="button" disabled={test.isPending} onClick={sendTest}>
+          <SendGlassIcon className="size-5" aria-hidden="true" />
+          {test.isPending
+            ? t('deliveryHistory.sending')
+            : t('deliveryHistory.sendTest')}
+        </Button>
+      </ModalFooter>
     </ModalShell>
   )
 }

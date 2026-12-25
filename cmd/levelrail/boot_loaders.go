@@ -340,7 +340,7 @@ func loadBuilder(ctx context.Context, logger *slog.Logger, db *store.DB, telemet
 			return ""
 		}, func(c context.Context) bool { return fairSettings.Bool(c, runtimesettings.KeyBuildFairShare) }),
 		build.WithCgroupProvisioner(build.NewCgroupProvisioner(os.Getenv(build.EnvBuildCgroupRoot))))
-	return deploy.New(limiter, db, deployOpts...), limiter, closer, nil
+	return deploy.New(build.NewMultiPlatform(limiter, router, imageParts{db: db}), db, deployOpts...), limiter, closer, nil
 }
 
 // Requires every input, so any missing one returns an error rather than a partially wired handler.

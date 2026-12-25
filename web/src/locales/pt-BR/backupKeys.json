@@ -25,5 +25,43 @@
       "backupTarget": "Chave do destino de backup {{name}}",
       "saved": "Usa uma chave salva"
     }
+  },
+  "recover": {
+    "label": "Backups com falha em \"{{name}}\"",
+    "checking": "Procurando backups com falha em \"{{name}}\"...",
+    "testFailed": "O teste do destino ainda falha, então nada foi iniciado: {{detail}}",
+    "checkFailed": "Não foi possível verificar os backups com falha: {{detail}}",
+    "failed_one": "O último backup de {{count}} item falhou neste destino.",
+    "failed_many": "O último backup de {{count}} itens falhou neste destino.",
+    "failed_other": "O último backup de {{count}} itens falhou neste destino.",
+    "run": "Fazer backup agora",
+    "retry": "Tentar as falhas novamente",
+    "progress": "{{done}} de {{total}} concluídos.",
+    "keepOpen": "Mantenha esta página aberta.",
+    "kind": {
+      "database": "banco de dados",
+      "volume": "volume",
+      "compose": "banco de dados do compose"
+    },
+    "state": {
+      "waiting": "aguardando",
+      "backingUp": "fazendo backup",
+      "succeeded": "backup feito",
+      "failed": "falhou",
+      "stillRunning": "ainda em execução",
+      "alreadyRunning": "já em execução, não foi iniciado outro",
+      "notNeeded": "não é mais necessário",
+      "notChecked": "não verificado"
+    },
+    "unchecked": {
+      "item": "Não verificado: {{label}}: {{detail}}",
+      "compose": "Não verificado: bancos de dados do compose de {{label}}: {{detail}}",
+      "composeApps": "Não verificado: bancos de dados do compose: {{detail}}"
+    },
+    "everything": "Recuperar após uma indisponibilidade",
+    "leaveTitle": "Sair e parar os backups?",
+    "leaveBody": "Nenhum outro backup será iniciado. O que já está em execução continua.",
+    "stay": "Ficar",
+    "leave": "Sair"
   }
 }

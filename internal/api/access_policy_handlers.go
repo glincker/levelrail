@@ -49,6 +49,8 @@ type effectivePolicyResource struct {
 	AllowLists  int    `json:"allowlists"`
 	YourAddress string `json:"your_address"`
 	Allowed     bool   `json:"address_allowed"`
+	// Remembered is true when the caller's own session uses the longer remember lifetime.
+	Remembered bool `json:"remembered"`
 }
 
 func formatPolicyDuration(d time.Duration) string {
@@ -148,7 +150,10 @@ func parseSessionPolicyRequest(teamID string, req sessionPolicyRequest) (store.S
 // lockoutCheck refuses a policy that would shut out the admin saving it: the
 // caller's own address must pass and, when MFA becomes required, they need a factor.
 func (rt *Router) lockoutCheck(r *http.Request, next store.SessionPolicy) error {
-	sub := rt.subjectOf(r)
+	sub, err := rt.subjectOf(r)
+	if err != nil {
+		return err
+	}
 	if sub.userID == "" {
 		return nil
 	}
@@ -243,16 +248,33 @@ func (rt *Router) handleEffectiveSessionPolicy(w http.ResponseWriter, r *http.Re
 	if !rt.accessPolicyReady(w) {
 		return
 	}
-	sub := rt.subjectOf(r)
+	sub, err := rt.subjectOf(r)
+	if err != nil {
+		rt.internalError(w, "api: effective session policy failed", err)
+		return
+	}
 	rules, err := rt.effectiveRules(r.Context(), sub.userID)
 	if err != nil {
+		rt.internalError(w, "api: effective session policy failed", err)
+		return
+	}
+	remembered := false
+	if sub.sessionID != "" {
+		act, err := rt.accessPolicy.GetSessionActivity(r.Context(), sub.sessionID)
+		if err != nil {
+			rt.internalError(w, "api: effective session policy failed", err)
+			return
+		}
+		remembered = act.Remembered
+	}
+	if rules, err = rt.withInstanceLimits(r.Context(), rules, remembered); err != nil {
 		rt.internalError(w, "api: effective session policy failed", err)
 		return
 	}
 	addr := policyClientAddr(r)
 	writeJSON(w, http.StatusOK, effectivePolicyResource{IdleTimeout: formatPolicyDuration(rules.IdleTimeout),
 		MaxLifetime: formatPolicyDuration(rules.MaxLifetime), RequireMFA: rules.RequireMFA, MaxSessions: rules.MaxSessions, OnLimit: ruleOnLimit(rules), AllowLists: len(rules.AllowLists),
-		YourAddress: addr.String(), Allowed: rules.IPAllowed(addr)})
+		YourAddress: addr.String(), Allowed: rules.IPAllowed(addr), Remembered: remembered})
 }
 
 func ruleOnLimit(r accesspolicy.Rules) string {

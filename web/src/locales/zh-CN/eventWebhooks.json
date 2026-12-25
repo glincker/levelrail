@@ -61,6 +61,49 @@
       "dead": "死信"
     }
   },
+  "resend": {
+    "open": "重新发送失败事件",
+    "title": "向 {{name}} 重新发送失败事件",
+    "subtitle": "先发送一个测试事件，然后按从旧到新的顺序逐个发送。",
+    "disabled": "此 Webhook 已停用。新事件不会排队，但在这里重新发送的事件仍会发出。",
+    "reading": "正在读取投递日志",
+    "readFailed": "无法读取投递日志：{{message}}",
+    "repeat": "你的端点可能已经处理过其中一些事件，重新发送会在那里重复其副作用。请取消勾选不应再次接收的事件。旧事件会延迟且乱序到达。请用事件 ID 去重。",
+    "cut": "仅读取了最近 {{limit}} 条投递记录。可能还有更早的失败事件，这里不会列出。",
+    "none": "已读取的投递记录中没有失败事件。",
+    "recentOnly": "仅最近 {{hours}} 小时",
+    "listLabel": "失败事件",
+    "pick": "重新发送 {{time}} 的 {{type}}",
+    "action": "重新发送所选（{{total}}）",
+    "cancel": "取消",
+    "close": "关闭",
+    "testing": "先发送测试事件。",
+    "testStatus": "端点返回 HTTP {{status}}",
+    "testNoAnswer": "端点没有响应",
+    "testFailed": "测试失败，未重新发送任何事件：{{message}}",
+    "progress": "已完成 {{done}}/{{total}}。",
+    "keepOpen": "请保持此页面打开。",
+    "summary": "已投递：{{delivered}}。失败：{{failed}}。不确定：{{unclear}}。未发送：{{unsent}}。",
+    "stopped": "连续多次失败后已停止。请先检查端点再重试。",
+    "leaveTitle": "停止重新发送？",
+    "leaveBody": "尚未发送的事件仍为失败状态。已排队的事件仍会投递。",
+    "leave": "停止并离开",
+    "stay": "继续发送",
+    "state": {
+      "waiting": "等待中",
+      "sending": "已排队，等待响应",
+      "delivered": "已投递",
+      "failed": "失败，HTTP {{status}}",
+      "retrying": "失败，HTTP {{status}}。服务器会自动重试。",
+      "unclear": "不确定。请查看投递日志后再决定是否重发。",
+      "refused": "未发送",
+      "delivered_elsewhere": "未发送，已投递过",
+      "queued_elsewhere": "未发送，已在队列中",
+      "gone": "未发送，已不在最近的投递记录中",
+      "unread": "未发送，无法读取状态",
+      "stopped": "未发送"
+    }
+  },
   "fields": {
     "name": {
       "help": "此订阅方的简短名称。"

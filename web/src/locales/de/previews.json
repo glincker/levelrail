@@ -15,7 +15,8 @@
     "gateOff": "Öffentlich",
     "gateNeedsPassword": "Schranke braucht ein Passwort",
     "gateTipLabel": "Zur Vorschau-Schranke",
-    "gateTip": "Ob diese Vorschau hinter Basic Auth liegt. Ändern Sie die App-weite Einstellung unter Lebenszyklus, Ressourcen und Freigabe."
+    "gateTip": "Ob diese Vorschau hinter Basic Auth liegt. Ändern Sie die App-weite Einstellung unter Lebenszyklus, Ressourcen und Freigabe.",
+    "openMail": "E-Mails öffnen"
   },
   "approve": {
     "button": "Vorschau genehmigen",
@@ -31,6 +32,12 @@
     "error": "Die Vorschau konnte nicht genehmigt werden."
   },
   "lifecycle": {
+    "workers": {
+      "label": "Worker in Vorschauen ausführen",
+      "hint": "Startet in einer Pull-Request-Vorschau je einen Worker-Prozess, sobald ihre eigene Datenbank verbunden ist. Nur für Apps mit einem Dienst, nie für Forks.",
+      "needsDatabase": "Erfordert die Strategie „Neu“. Eine befüllte Kopie kann ausstehende Jobs aus der Produktion enthalten, daher laufen Worker nie darauf.",
+      "warning": "Gemeinsame Warteschlangen sind nicht isoliert. Worker nutzen die Variablen der Vorschau. Eine Warteschlange, ein E-Mail- oder Zahlungsdienst, den auch die Produktion nutzt, wird also aus der Vorschau erreicht."
+    },
     "title": "Lebenszyklus, Ressourcen und Freigabe",
     "description": "Wie viele Vorschauen eine App behält, wie groß sie sind, auf welche Daten sie zugreifen können und wer sie sehen kann.",
     "unavailable": "Vorschau-Einstellungen sind auf dieser Control Plane nicht verfügbar.",
@@ -92,6 +99,7 @@
   "prCommands": {
     "title": "Pull-Request-Befehle",
     "description": "Erlauben Sie Personen mit Schreibzugriff auf das Repository, /levelrail redeploy, rollback, status und preview redeploy aus einem Pull-Request-Kommentar auszuführen. Freezes, Genehmigungen und Deploy-Richtlinien gelten weiterhin. Fügen Sie dem Repository-Webhook das Ereignis Issue comments hinzu.",
+    "bitbucketHint": "Bitbucket: Fügen Sie einem früher angelegten Webhook den Trigger \"Pull request: Comment created\" hinzu. Das verbundene Konto braucht Admin-Rechte am Repository.",
     "enabledLabel": "Kommentarbefehle für Pull Requests aktiviert",
     "forksTitle": "Befehle bei Pull Requests aus Forks erlauben",
     "forksDescription": "Aus, sofern Sie es nicht aktivieren. Ein Pull Request aus einem Fork kann von jedem stammen.",
@@ -148,7 +156,7 @@
     "saved": "Vorschau-Einstellungen gespeichert.",
     "error": "Die Vorschau-Einstellungen konnten nicht aktualisiert werden."
   },
-  "pushOnlyProvider": "Dieses Repository stammt von Azure DevOps, das nur bei Push deployt. Pull-Request-Vorschauen sind nicht verfügbar.",
+  "azureHint": "Azure DevOps sendet Pull Requests über Service Hooks. Wurde diese App verbunden, bevor Pull-Request-Vorschauen unterstützt wurden, registrieren Sie ihren Webhook erneut. Für den Link-Kommentar benötigt das Token außerdem den Bereich „PR threads (Read & write)“.",
   "previewMode": {
     "groupLabel": "Modus der Deploy-Vorschau",
     "default": "{{label}} (Standard)",
@@ -203,5 +211,157 @@
     "keptDomains": "Diese Domains haben ein eigenes Passwort und wurden nicht geändert: {{domains}}",
     "revealError": "Das Passwort konnte nicht angezeigt werden.",
     "notGenerated": "Nur ein generiertes Passwort kann angezeigt werden."
+  },
+  "teardown": {
+    "button": "Entfernen",
+    "title": "Vorschau für PR #{{number}} entfernen?",
+    "removes": "Die Vorschau von PR #{{number}} (Branch {{branch}}) und ihre URL werden entfernt.",
+    "databases": "Vorschau-Datenbanken, die mit ihren Daten gelöscht werden: {{names}}",
+    "noDatabases": "Es sind keine Vorschau-Datenbanken angehängt.",
+    "success": "Vorschau für PR #{{number}} entfernt.",
+    "error": "Die Vorschau konnte nicht entfernt werden.",
+    "partial": "Die Vorschau für PR #{{number}} ist noch nicht vollständig entfernt.",
+    "leftNext": "Levelrail versucht es beim nächsten Vorschau-Durchlauf erneut. Behebe die Ursache oder versuche es jetzt noch einmal.",
+    "retry": "Erneut versuchen",
+    "retryLabel": "Entfernen der Vorschau für PR #{{number}} erneut versuchen"
+  },
+  "sweep": {
+    "button": "Veraltete Vorschauen aufräumen",
+    "title": "Veraltete Vorschauen in allen Apps aufräumen?",
+    "allApps": "Veraltete Vorschauen aller Apps werden entfernt, nicht nur die dieser App.",
+    "databases": "Ihre Vorschau-Datenbanken und Daten werden ebenfalls gelöscht.",
+    "confirm": "Alle Apps aufräumen",
+    "error": "Veraltete Vorschauen konnten nicht aufgeräumt werden.",
+    "success_one": "{{count}} veraltete Vorschau in allen Apps entfernt.",
+    "success_other": "{{count}} veraltete Vorschauen in allen Apps entfernt."
+  },
+  "overview": {
+    "title": "Offene Vorschauen",
+    "liveOfLimit": "{{live}} von {{max}} Vorschauen aktiv",
+    "liveNoLimit": "{{live}} Vorschauen aktiv, kein Plattformlimit",
+    "emptyTitle": "Keine offenen Vorschauen",
+    "emptyDescription": "Öffne einen Pull Request in einem verbundenen Repo mit aktivierten Vorschauen.",
+    "row": "{{app}} PR #{{number}}",
+    "expires": "Läuft ab",
+    "status": {
+      "deploying": "Wird bereitgestellt",
+      "active": "Aktiv",
+      "failed": "Fehlgeschlagen",
+      "awaiting_approval": "Wartet auf Freigabe",
+      "limit_reached": "Nicht bereitgestellt (Limit)",
+      "running": "Läuft",
+      "not_running": "Läuft nicht",
+      "asleep": "Im Ruhezustand",
+      "stopped": "Gestoppt",
+      "expiring": "Läuft bald ab",
+      "removing": "Wird entfernt",
+      "removal_failed": "Entfernen fehlgeschlagen"
+    },
+    "switch": {
+      "label": "Ansicht der Bereitstellungen",
+      "deploys": "Deploys",
+      "previews": "Vorschauen"
+    },
+    "bulk": {
+      "label": "Aktionen für ausgewählte Vorschauen",
+      "select": "{{app}} PR #{{number}} auswählen",
+      "selectOldest": "Nächstälteste auswählen",
+      "selected": "{{selected}} von {{total}} ausgewählt",
+      "clear": "Auswahl aufheben",
+      "extend": "Um einen Tag verlängern",
+      "stop": "Stoppen",
+      "remove": "Entfernen",
+      "removeBody": "Jede Vorschau wird mit URL, Datenbanken und Volumes auf dem Control-Plane-Server endgültig gelöscht. Ist der Pull Request noch offen, kann der nächste Push die Vorschau wiederherstellen.",
+      "noDatabases": "Keine davon hat eine eigene Vorschau-Datenbank.",
+      "databasesUnknown": "Die Datenbanken konnten nicht gelesen werden. Vorhandene Vorschau-Datenbanken werden ebenfalls gelöscht.",
+      "isolated": "Ihre isolierten Benutzer in gemeinsamen Datenbanken werden entfernt. Die gemeinsamen Datenbanken bleiben.",
+      "progress": "{{sent}} von {{total}} bearbeitet",
+      "keepOpen": "Lassen Sie diese Seite offen. Beim Verlassen bleiben nicht gesendete Vorschauen unverändert.",
+      "stillCounts": "Gestoppte Vorschauen zählen weiterhin zum Limit.",
+      "expiresNow": "Läuft ab am {{when}}",
+      "close": "Schließen",
+      "leaveTitle": "Lauf abbrechen?",
+      "leaveBody": "Nicht gesendete Vorschauen bleiben unverändert. Eine bereits gesendete Anfrage läuft zu Ende.",
+      "leave": "Abbrechen und verlassen",
+      "stay": "Weiterlaufen lassen",
+      "stoppedBadge": "Gestoppt",
+      "title": {
+        "extend": "Vorschauen werden verlängert",
+        "stop": "Vorschauen werden gestoppt",
+        "remove": "Vorschauen werden entfernt"
+      },
+      "state": {
+        "done": "Erledigt",
+        "gone": "Schon weg",
+        "partial": "Nicht vollständig entfernt, noch in der Liste",
+        "refused": "Abgelehnt",
+        "unclear": "Unklar, vor einem neuen Versuch prüfen",
+        "notSent": "Nicht gesendet"
+      },
+      "stopped": {
+        "auth": "Ihre Sitzung ist abgelaufen, der Lauf wurde beendet. Melden Sie sich erneut an.",
+        "forbidden": "Ihnen fehlt die Berechtigung, der Lauf wurde beendet.",
+        "limited": "Der Server begrenzt Anfragen, der Lauf wurde beendet. Versuchen Sie es gleich noch einmal."
+      },
+      "cannotStop_one": "{{count}} kann nicht gestoppt werden",
+      "cannotStop_other": "{{count}} können nicht gestoppt werden",
+      "removeTitle_one": "{{count}} Vorschau entfernen?",
+      "removeTitle_other": "{{count}} Vorschauen entfernen?",
+      "removeConfirm_one": "{{count}} Vorschau entfernen",
+      "removeConfirm_other": "{{count}} Vorschauen entfernen",
+      "databases_one": "{{count}} Vorschau hat Datenbanken, die samt Daten gelöscht werden: {{names}}",
+      "databases_other": "{{count}} Vorschauen haben Datenbanken, die samt Daten gelöscht werden: {{names}}",
+      "gone_one": "{{count}} Vorschau war schon weg",
+      "gone_other": "{{count}} Vorschauen waren schon weg",
+      "left_one": "{{count}} Vorschau muss geprüft werden",
+      "left_other": "{{count}} Vorschauen müssen geprüft werden",
+      "done": {
+        "extend_one": "{{count}} Vorschau verlängert",
+        "extend_other": "{{count}} Vorschauen verlängert",
+        "stop_one": "{{count}} Vorschau gestoppt",
+        "stop_other": "{{count}} Vorschauen gestoppt",
+        "remove_one": "{{count}} Vorschau entfernt",
+        "remove_other": "{{count}} Vorschauen entfernt"
+      }
+    }
+  },
+  "share": {
+    "button": "Teilen",
+    "label": "Vorschau für Pull Request {{number}} teilen",
+    "title": "Vorschau von PR #{{number}} teilen",
+    "description": "Jeder mit dem Link kann diese Vorschau bis zum Ablauf öffnen, ohne Passwort und ohne Dashboard-Zugriff.",
+    "done": "Fertig"
+  },
+  "compare": {
+    "button": "Vergleichen",
+    "label": "Vorschau für Pull Request {{number}} mit der Produktion vergleichen",
+    "title": "PR #{{number}} im Vergleich zur Produktion",
+    "description": "Variablen werden nur mit Namen aufgeführt. Werte werden nie gelesen.",
+    "what": "Einstellung",
+    "commit": "Commit",
+    "imageSize": "Image-Größe",
+    "memory": "Speicherlimit",
+    "cpu": "CPU-Limit",
+    "replicas": "Replikate",
+    "variable": "Variable",
+    "production": "Produktion",
+    "preview": "Vorschau",
+    "missing": "Fehlt",
+    "unknown": "Unbekannt",
+    "noLimit": "Kein Limit",
+    "noVariables": "Auf keiner Seite gibt es Variablen.",
+    "close": "Schließen",
+    "kind": {
+      "literal": "Klartext",
+      "secret": "Secret",
+      "database": "Datenbank",
+      "vault": "Vault"
+    }
+  },
+  "catchMail": {
+    "label": "Vorschau-E-Mails abfangen",
+    "hint": "Jede Vorschau bekommt ab dem nächsten Vorschau-Deployment ein eigenes E-Mail-Postfach, auf das ihre SMTP-Einstellungen zeigen. E-Mails, die eine App über die HTTP-API eines E-Mail-Anbieters sendet, werden nicht abgefangen.",
+    "on": "Vorschau-E-Mails werden abgefangen.",
+    "off": "Abfangen der Vorschau-E-Mails ausgeschaltet."
   }
 }

@@ -33,7 +33,9 @@ class LevelrailCli < Formula
   def install
     bin.install Dir["levelrail-cli-*"].first => "levelrail-cli"
     chmod 0555, bin/"levelrail-cli"
+    bin.install_symlink "levelrail-cli" => "lrail"
     generate_completions_from_executable(bin/"levelrail-cli", "completion", base_name: "levelrail-cli")
+    generate_completions_from_executable(bin/"lrail", "completion", base_name: "lrail")
   end
 
   test do

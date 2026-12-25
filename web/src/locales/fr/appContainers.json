@@ -121,5 +121,7 @@
     "logs": "Journaux",
     "loading": "Chargement des journaux",
     "empty": "Aucune sortie de journal conservée pour ce conteneur."
-  }
+  },
+  "logs": "Journaux",
+  "logsFor": "Journaux de {{container}}"
 }

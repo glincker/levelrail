@@ -92,7 +92,8 @@
     "rotateDescription": "Generates a fresh secret and makes it this app's live webhook secret immediately. The current secret keeps verifying for the grace period set in runtime settings (none when it is 0), so update the repository's webhook settings before it ends or deliveries will fail signature verification.",
     "rotateRevokeOld": "Stop the old secret working right now",
     "edit": "編集",
-    "disconnect": "接続を解除"
+    "disconnect": "接続を解除",
+    "openRepo": "リポジトリを開く"
   },
   "justConnected": {
     "autoRegistered": "Gitソースを接続しました。プッシュ用のWebhookが自動で登録されたため、手動での設定は不要です。",
@@ -279,6 +280,16 @@
     "provider": "Railpackプロバイダー",
     "providerAuto": "自動で検出",
     "noCache": "Dockerfileのビルドで、レイヤーキャッシュをスキップ",
+    "platforms": "Intel、AMD、ARMサーバー共通の1つのイメージ",
+    "platformsHint": "CPUの種類ごとにビルドし、両方を1つのタグに保存します。再ビルドなしでアプリを別のサーバーへ移動できます。",
+    "platformsBlocked": {
+      "registry_off": "組み込みレジストリが必要ですが、設定されていません。",
+      "transfer_off": "ビルドから組み込みレジストリへのプッシュが必要です。下の転送方法を registry にしてください。",
+      "registry_key": "組み込みレジストリに署名キーがありません。コントロールプレーンで APP_REGISTRY_TOKEN_KEY_FILE を設定し、再起動してください。",
+      "registry_starting": "組み込みレジストリはまだビルドのプッシュを受け付けていません。ダッシュボードに公開アドレスがあるか確認してください。"
+    },
+    "platformsRecheck": "再確認",
+    "platformsSetUp": "レジストリを設定",
     "needsGit": "ビルダーやDockerfileのパスを変更するには、Gitソースを接続してください。",
     "save": "ビルド設定を保存",
     "saving": "保存中...",
@@ -291,7 +302,9 @@
       "provider": "対応しているプロバイダーを選んでください。"
     },
     "dockerfilePlaceholder": "Dockerfile",
-    "targetPlaceholder": "runtime"
+    "targetPlaceholder": "runtime",
+    "targetLast": "最後のステージ (デフォルト)",
+    "targetMissing": "{{stage}} (Dockerfile にありません)"
   },
   "signing": {
     "title": "署名付きコミット",
@@ -323,5 +336,14 @@
       "deploy_paths": "デプロイ対象パス",
       "paths_ignored": "無視するパス"
     }
+  },
+  "connectFailed": {
+    "title": "アプリ「{{name}}」を作成しましたが、リポジトリを接続できませんでした",
+    "description": "接続するまでプッシュしてもデプロイされません。{{reason}}",
+    "action": "リポジトリを接続"
+  },
+  "deliveries": {
+    "refresh": "更新",
+    "failedOnly": "失敗のみ（{{n}}）"
   }
 }

@@ -31,7 +31,7 @@ func TestProxyImportNginx(t *testing.T) {
 	if code, o, _ := run("nginx", "--strict", src); code != exitValidation || !strings.Contains(o, "kind: Domain") {
 		t.Fatalf("strict: code %d out %q", code, o)
 	}
-	if code, _, _ := run("caddy", src); code != exitUsage {
+	if code, _, _ := run("apache", src); code != exitUsage {
 		t.Fatalf("unknown source: code %d", code)
 	}
 }

@@ -110,6 +110,22 @@ describe('sleep on the app overview', () => {
     expect(screen.getByText(/Unknown \(asleep/)).toBeInTheDocument()
   })
 
+  it('says why a held app cannot wake and blocks the button', async () => {
+    stub({
+      ...off,
+      enabled: true,
+      sleeping: true,
+      wake_hold: { code: 'changes_pending', detail: 'server text' },
+    })
+    renderRow()
+    expect(
+      await screen.findByRole('button', { name: 'Wake now' }),
+    ).toBeDisabled()
+    expect(
+      screen.getByText(/Ask an administrator to start it/),
+    ).toBeInTheDocument()
+  })
+
   it('offers no action while blocked', async () => {
     stub({
       ...off,

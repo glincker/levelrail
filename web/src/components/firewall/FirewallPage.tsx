@@ -9,8 +9,9 @@ import { PageBanner } from '../PageBanner'
 import { LazyFirewallDiagram } from '../banners/LazyPass3Diagrams'
 import { cn } from '@/lib/utils'
 import { domainsQueryOptions } from '../../queries/domains'
-import type { FwRange } from '../../queries/firewallEdge'
+import type { FwRange, FwSelection } from '../../queries/firewallEdge'
 import { RuleSelect } from '../rules/RuleSelect'
+import { TrafficScopeSelect } from './TrafficScopeSelect'
 
 export type FirewallTab = 'overview' | 'traffic' | 'rules' | 'ports' | 'audit'
 
@@ -26,6 +27,8 @@ export function FirewallPage({
   range,
   onScope,
   onRange,
+  selection,
+  onSelection,
   actions,
   children,
 }: {
@@ -34,6 +37,9 @@ export function FirewallPage({
   range: FwRange
   onScope: (scope: string) => void
   onRange: (range: FwRange) => void
+  /** The traffic views filter by app and source as well as host. */
+  selection?: FwSelection
+  onSelection?: (next: FwSelection) => void
   actions?: ReactNode
   children: ReactNode
 }) {
@@ -46,7 +52,12 @@ export function FirewallPage({
     '6h': t('page.ranges.6h'),
     '24h': t('page.ranges.24h'),
   }
-  const search = { scope: scope || undefined, range }
+  const search = {
+    scope: scope || undefined,
+    app: selection?.app,
+    source: selection?.source === 'apps' ? undefined : selection?.source,
+    range,
+  }
   const current = (id: FirewallTab) => (tab === id ? 'page' : undefined)
 
   const tabs = (
@@ -94,16 +105,20 @@ export function FirewallPage({
         </Link>
       </nav>
       <div className={cn('flex flex-wrap items-center gap-2 pb-2')}>
-        <RuleSelect
-          aria-label={t('page.scope')}
-          value={scope}
-          options={[
-            { value: '', label: t('page.allHosts') },
-            ...hosts.map((h) => ({ value: h, label: h })),
-          ]}
-          className="max-w-56"
-          onChange={(e) => onScope(e.target.value)}
-        />
+        {selection && onSelection ? (
+          <TrafficScopeSelect value={selection} onChange={onSelection} />
+        ) : (
+          <RuleSelect
+            aria-label={t('page.scope')}
+            value={scope}
+            options={[
+              { value: '', label: t('page.allHosts') },
+              ...hosts.map((h) => ({ value: h, label: h })),
+            ]}
+            className="max-w-56"
+            onChange={(e) => onScope(e.target.value)}
+          />
+        )}
         {tab === 'overview' ? (
           <RuleSelect
             aria-label={t('page.range')}

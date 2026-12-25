@@ -133,6 +133,10 @@ func (rt *Router) handlePruneSystemNetworks(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusServiceUnavailable, err.Error())
 		return
 	}
+	if why := rt.orphanReaper.Held(); why != "" && !req.DryRun {
+		writeError(w, http.StatusConflict, why)
+		return
+	}
 	res := systemNetworksPruneResponse{DryRun: req.DryRun, Candidates: []string{}, Removed: []string{}}
 	for _, v := range views {
 		if !v.Removable {

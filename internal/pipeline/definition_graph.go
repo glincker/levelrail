@@ -10,6 +10,11 @@ type GraphNode struct {
 	Depth int      `json:"depth"`
 	Needs []string `json:"needs"`
 	Steps []string `json:"steps"`
+	// Node and RunsOn say where the job must run; both empty leaves it to the build placement.
+	Node   string   `json:"node,omitempty"`
+	RunsOn []string `json:"runs_on,omitempty"`
+	// Services are the names of the job's service containers.
+	Services []string `json:"services,omitempty"`
 	// SourceSteps are the steps as written, set only for graphs of a YAML file.
 	SourceSteps []string `json:"source_steps,omitempty"`
 }
@@ -70,11 +75,15 @@ func BuildGraph(def *Definition) DefinitionGraph {
 		for _, s := range j.Steps {
 			steps = append(steps, s.DisplayName())
 		}
+		var services []string
+		for _, s := range j.Services {
+			services = append(services, s.Name)
+		}
 		name := j.Name
 		if name == "" {
 			name = k
 		}
-		g.Nodes = append(g.Nodes, GraphNode{Key: k, Name: name, Stage: j.Stage, Depth: depthOf(k, map[string]bool{}), Needs: needs, Steps: steps})
+		g.Nodes = append(g.Nodes, GraphNode{Key: k, Name: name, Stage: j.Stage, Depth: depthOf(k, map[string]bool{}), Needs: needs, Steps: steps, Node: j.Node, RunsOn: j.RunsOn, Services: services})
 	}
 	sort.SliceStable(g.Nodes, func(i, j int) bool { return g.Nodes[i].Depth < g.Nodes[j].Depth })
 	return g

@@ -93,7 +93,16 @@
     "expires": "过期时间",
     "download": "下载",
     "downloadLabel": "下载 {{job}} 的制品",
-    "retention": "保留至 {{date}}"
+    "retention": "保留至 {{date}}",
+    "view": "查看文件",
+    "viewLabel": "查看 {{job}} 的文件",
+    "viewerTitle": "{{job}} 的文件",
+    "viewerNote": "仅支持文本和图片。HTML 和 SVG 文件显示源代码。",
+    "files": "文件",
+    "noFiles": "此制品不包含文件。",
+    "moreFiles": "仅列出前 {{count}} 个文件。下载制品可查看其余文件。",
+    "truncated": "已按预览上限截断。下载制品可获取完整文件。",
+    "close": "关闭"
   },
   "webhook": {
     "button": "Webhook",
@@ -216,7 +225,66 @@
     "title": "需要处理",
     "failed": "失败",
     "approve": "批准",
-    "reject": "拒绝"
+    "reject": "拒绝",
+    "rerun": {
+      "open": "重跑失败项",
+      "title": "重跑失败的运行",
+      "subtitle": "过去 24 小时内失败的运行。重跑会使用该运行自身的提交和流水线文件重复失败的任务，因此可能会部署。",
+      "checking": "正在检查失败的运行...",
+      "none": "过去 24 小时内没有可重跑的失败运行。",
+      "more": "失败的运行多于此处列出的数量。",
+      "notTicked": "未自动勾选：",
+      "noDeploy": "没有部署步骤",
+      "deploysTo": "可能部署到：{{targets}}",
+      "hiddenTargets": "你无权查看的应用：{{number}} 个",
+      "starts": "其结果可能启动其他流水线：{{pipelines}}",
+      "newerDeployment": "它部署的应用在此运行开始后又部署过，重新运行可能会恢复旧版本",
+      "effectsUnknown": "无法读取此运行可能更改的全部内容，它可能还会部署或启动其他内容",
+      "oldCommit": "重新运行使用此运行的旧提交，而不是最新提交",
+      "protected": "受保护",
+      "protectionUnknown": "保护状态未知",
+      "otherEffects": "还会执行命令、备份或发布",
+      "pick": "重跑 {{run}}",
+      "canDeploy_other": "所选运行中有 {{count}} 个可能部署",
+      "confirm_other": "重跑 {{count}} 个运行",
+      "close": "关闭",
+      "check": "查看结果",
+      "progress": "已处理 {{sent}} / {{total}}。",
+      "keepOpen": "请保持此页面打开。",
+      "finished_other": "已启动 {{count}} / {{total}} 个运行。已启动不代表已通过。",
+      "waiting": "等待中",
+      "leftOut": {
+        "newer": "已排除：此流水线有更新的运行",
+        "changed": "已排除：此运行已不是失败状态",
+        "unchecked": "已排除：无法检查更新的运行或详细信息",
+        "sent": "已排除：之前发送过重跑但未得到明确答复。请打开该运行。"
+      },
+      "state": {
+        "started": "已启动",
+        "refused": "被拒绝",
+        "newer": "未发送：现在有更新的运行",
+        "deployed": "未发送：列出后，它部署的应用已有新的部署",
+        "changed": "未发送：列出后，该运行或其影响已发生变化",
+        "unchecked": "未发送：无法检查该运行",
+        "unclear": "未得到明确答复，不会重发。请打开该运行。",
+        "notSent": "未发送"
+      },
+      "outcome": {
+        "passed": "已通过",
+        "failedAgain": "再次失败",
+        "running": "仍在运行或等待",
+        "unknown": "无法读取结果"
+      },
+      "stopped": {
+        "auth": "已停止：会话已结束。请重新登录。",
+        "forbidden": "已停止：你没有权限。",
+        "limited": "已停止：请求过多。请稍后再试。"
+      },
+      "leaveTitle": "停止重跑？",
+      "leaveBody": "尚未发送的运行不会启动。已发送的运行会继续。",
+      "leave": "停止并离开",
+      "stay": "留下"
+    }
   },
   "runView": {
     "jobsLabel": "作业",
@@ -268,7 +336,7 @@
     "trusted": "同一仓库",
     "why": "为什么部分步骤或密钥不可用",
     "noSecrets": "没有流水线密钥，也没有 OIDC 令牌。引用密钥的步骤会失败。",
-    "noSteps": "仅 run、test、artifact、approval 和 notify 步骤可用。build、deploy、promote、rollback、backup 和 run-job 步骤会失败。",
+    "noSteps": "仅 run、test、artifact、approval 和 notify 步骤可用。build、deploy、promote、rollback、backup、run-job 和 release 步骤会失败。",
     "hardened": "作业容器会移除内核能力，设置 no-new-privileges 并限制进程数。",
     "noCache": "不挂载作业缓存，因此运行从零开始。",
     "offControlPlane": "除非管理员允许，作业不会在控制平面主机上运行，否则需要构建节点。",
@@ -327,6 +395,22 @@
     "coverage": "覆盖率",
     "coverageLines": "{{total}} 行中覆盖 {{covered}} 行",
     "coverageBranches": "分支 {{value}}%"
+  },
+  "testMute": {
+    "mute": "静音测试",
+    "unmute": "取消静音",
+    "badge": "已静音",
+    "title": "静音此测试",
+    "explain": "如果作业仅有已静音的测试失败，该作业会通过并注明。崩溃、超时和缺少报告仍会导致失败。",
+    "reason": "原因",
+    "days": "天数（1 到 {{max}}）",
+    "cancel": "取消",
+    "confirm": "静音",
+    "listTitle": "已静音的测试",
+    "meta": "由 {{by}} 静音，截至 {{until}}",
+    "current": "静音至 {{until}}：{{reason}}",
+    "report": "已静音的失败未导致此作业失败：{{names}}",
+    "noAccess": "需要部署权限才能静音测试。"
   },
   "testHistory": {
     "title": "测试历史：{{name}}",
@@ -427,7 +511,8 @@
       }
     },
     "design": "设计",
-    "designNamed": "查看 {{name}} 的设计"
+    "designNamed": "查看 {{name}} 的设计",
+    "clearFilters": "清除筛选"
   },
   "designer": {
     "edit": "编辑",
@@ -439,6 +524,13 @@
     "rename": "重命名",
     "close": "关闭任务面板",
     "noStage": "无阶段",
+    "runsOn": "运行位置",
+    "runsOnAuto": "自动",
+    "runsOnLabels": "带标签的服务器",
+    "labels": "节点标签",
+    "setLabels": "设置标签",
+    "serversFailed": "无法加载服务器，仍可使用标签。",
+    "services": "同一服务器上的服务：{{names}}",
     "addNeed": "添加依赖",
     "removeNeed": "移除对 {{name}} 的依赖",
     "moveUp": "上移步骤 {{number}}",
@@ -458,11 +550,38 @@
     "removeBody": "该任务及其步骤将从 YAML 中移除，其他任务不再等待它。",
     "save": "保存流水线",
     "saved": "流水线已保存。",
-    "changes_other": "{{count}} 处更改"
+    "changes_other": "{{count}} 处更改",
+    "releaseTag": "标签（可选）",
+    "prerelease": "预发布",
+    "releaseHint": "创建 GitHub Release 草稿，并根据提交生成说明，由人工在 GitHub 上发布。不填标签时使用触发本次运行的标签。GitHub App 需要内容写入权限。"
   },
   "stepList": {
     "copied": "链接已复制",
     "finally": "始终执行",
     "copyLink": "复制步骤 {{name}} 的链接"
+  },
+  "compare": {
+    "title": "比较运行",
+    "open": "比较运行",
+    "hide": "隐藏比较",
+    "base": "基准",
+    "next": "对比",
+    "job": "作业",
+    "delta": "耗时变化",
+    "change": "结果",
+    "steady": "没有作业开始失败或变慢。",
+    "failedStep": "步骤 {{step}}",
+    "newFailures_one": "{{count}} 个作业开始失败",
+    "newFailures_other": "{{count}} 个作业开始失败",
+    "slowerJobs_one": "{{count}} 个作业变慢",
+    "slowerJobs_other": "{{count}} 个作业变慢",
+    "kind": {
+      "newFailure": "开始失败",
+      "slower": "变慢",
+      "fixed": "已修复",
+      "added": "新作业",
+      "removed": "已移除",
+      "same": "无变化"
+    }
   }
 }

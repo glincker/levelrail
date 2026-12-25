@@ -161,3 +161,29 @@ func TestComposeEnvelope_ForeignNamespaceRefusalIgnoresSealedState(t *testing.T)
 		t.Fatalf("response depends on foreign sealed state: %d %s vs %d %s", codeUnsealed, bodyUnsealed, codeSealed, bodySealed)
 	}
 }
+
+func TestComposeEnvelope_VariablesFillRequiredOnFirstDeploy(t *testing.T) {
+	var logs bytes.Buffer
+	rt, cookie, _ := promptedRouter(t, &logs)
+	const value = "first-deploy-value"
+	yaml := "services:\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_PASSWORD: \"${DB_PASSWORD:?set it}\"\n"
+	send := func(vars map[string]string) (int, string) {
+		return sendPrompted(t, rt, cookie, map[string]any{"compose_yaml": yaml, "variables": vars})
+	}
+	if code, body := send(nil); code != http.StatusBadRequest || !strings.Contains(body, "DB_PASSWORD") {
+		t.Fatalf("missing variable: %d %s", code, body)
+	}
+	if code, _ := send(map[string]string{"BAD-NAME": value}); code != http.StatusBadRequest {
+		t.Fatalf("bad name accepted: %d", code)
+	}
+	if code, body := send(map[string]string{"DB_PASSWORD": value}); code != http.StatusOK {
+		t.Fatalf("deploy: %d %s", code, body)
+	}
+	svc, err := rt.apps.GetDesiredService(context.Background(), "tpl-db")
+	if err != nil || svc.Env["POSTGRES_PASSWORD"] != value {
+		t.Fatalf("service = %+v, %v", svc, err)
+	}
+	if strings.Contains(logs.String(), value) {
+		t.Error("variable value leaked into logs")
+	}
+}

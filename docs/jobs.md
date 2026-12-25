@@ -65,8 +65,55 @@ Limits are runtime settings (Settings, `levelrail-cli settings` or the API), see
 ### Limits today
 
 - Job status is stored, so `GET` keeps answering after a restart. A job that was still running when the control plane restarted is marked `Failed` with a message saying so, and its progress counts are kept. It is not resumed, because that could run the command twice: start a new job to redo the remaining work.
-- The command runs against an app. Running a bare image with no app is not supported yet.
+- These jobs run against an app. To run an image that has no app, see [Run an image without an app](#run-an-image-without-an-app).
 - Each job leaves a hidden, disabled task row so its runs have a history to live in. It is named `oneshot-<job id>`, shows in `jobs list` and is removed when the job is pruned.
+
+## Run an image without an app
+
+An image job runs any image once in a project. There is no app to create and delete: you see the output while it runs, get the exit code, and the container is removed when it ends. The project keeps the history.
+
+```bash
+levelrail-cli jobs run --image curlimages/curl:8.10.1 --project shop -- curl -sS https://example.com
+levelrail-cli jobs run --image ghcr.io/acme/tools:3 --project shop --environment staging \
+  --env REGION=eu --secret API_TOKEN=env:API_TOKEN --memory 256 --timeout 5m -- ./sync-orders
+```
+
+The CLI waits and exits with the command's own exit code. A timeout exits 124, and a job that ended without an exit code exits 5. Ctrl-C cancels the job on the server. `--detach` returns at once. See earlier jobs with `jobs image list --project shop`, one job with its output with `jobs image get <job-id> --project shop`, and stop one with `jobs image cancel <job-id> --project shop`.
+
+In the dashboard, open **Schedules** and choose **Run an image**. The same page lists the image jobs of a project with their output.
+
+| Flag | Meaning |
+| --- | --- |
+| `--image` | The image. It is always pulled from its registry, never taken from the server's own copy, and it runs pinned to the digest the tag had at the start. |
+| `--project` | The project the job belongs to, by id or name. |
+| `-- <command>` | Exact words that replace the entrypoint and command of the image. No shell is involved. Leave it out to run the image as it is. |
+| `--environment` | The environment whose rules and limits apply. Without it the project's default environment is used. |
+| `--env K=V` | A variable. Repeatable. |
+| `--secret K=env:VAR` | A secret from a local variable, or `K=file:PATH` from a file. Its value is hidden in the output, so it must have at least 8 characters. |
+| `--memory`, `--cpu`, `--timeout` | Limits of the job. Without them the environment's defaults apply, then the settings below. |
+| `--registry-credential` | A saved registry credential, for a private image. |
+
+What to know:
+
+- **Access.** Starting and cancelling a job needs write on the project, like creating an app. The history needs read, and the output needs `read_sensitive`.
+- **Same rules as a deploy.** Deploy policies, image signature rules, project and environment quotas, deploy freezes and the emergency lock all apply. An environment that is protected or needs approval refuses image jobs, because a job cannot wait for one. For a linked agent, each job counts as one deploy of its daily cap.
+- **Isolated.** The container gets a network of its own, and no volumes, host paths, published ports, devices or Docker socket.
+- **Values are not stored.** The history keeps the names of the variables, never their values.
+- **Where it runs.** Image jobs run on the control plane server.
+- **Restarts.** A job that was running when the control plane restarted is marked `interrupted` and its container is removed. It is not started again, because that could run the command twice.
+- **Output.** The last `APP_JOBS_MAX_OUTPUT_BYTES` bytes are kept.
+
+### Image jobs in the API
+
+`POST /api/v1/projects/{id}/image-jobs` answers 202 with the job once every check passed. Poll `GET /api/v1/projects/{id}/image-jobs/{jobId}` for the status and output. `output_start` says how many bytes of output came before `output`, so a client can print only what is new. `GET /api/v1/projects/{id}/image-jobs` lists the jobs without output, and `POST /api/v1/projects/{id}/image-jobs/{jobId}/cancel` stops one.
+
+```json
+{ "image": "ghcr.io/acme/tools:3", "command": ["./sync-orders"], "env": { "REGION": "eu" }, "memory_limit_mb": 256, "timeout_seconds": 300 }
+```
+
+The status is `starting`, `running`, `succeeded`, `failed`, `timed_out`, `cancelled` or `interrupted`.
+
+The limits are live settings under `image_jobs` in [Deploys runtime settings](/runtime-settings-deploys#image_jobs): how many jobs a project may run at once (default 3), the default and longest timeout (10 minutes and 1 hour), the pull timeout, the default and highest memory (512 MB and 4096 MB) and CPU (1 and 4 cores), and how many jobs the history keeps (50 per project).
 
 ## Run history, logs and overlap
 

@@ -13,6 +13,8 @@ import (
 type ChannelSecrets interface {
 	SetValue(ctx context.Context, serviceName, envKey, plaintext string) error
 	Resolve(ctx context.Context, serviceName, envKey string) (string, error)
+	Exists(ctx context.Context, serviceName, envKey string) (bool, error)
+	DeleteValue(ctx context.Context, serviceName, envKey string) error
 	DeleteAll(ctx context.Context, serviceName string) error
 }
 
@@ -23,6 +25,8 @@ const MaskedChannelSecret = "(hidden)"
 const (
 	channelSecretNotifyURL   = "notify_url"
 	channelSecretInteractive = "interactive_secret"
+	// channelSecretPlugin records which plugin publisher notify_url was entered for.
+	channelSecretPlugin = "plugin_binding"
 )
 
 var (
@@ -32,6 +36,8 @@ var (
 	// ErrChannelSecretNotRevealed means a send was attempted with the
 	// masked placeholder instead of the decrypted credential.
 	ErrChannelSecretNotRevealed = errors.New("alerting: notification target is still masked")
+	// ErrChannelCredentialRequired means a save asked to keep a stored credential that does not belong to the new settings.
+	ErrChannelCredentialRequired = errors.New("the stored credential cannot be kept for this channel. Enter the credential again and save")
 )
 
 // NotificationChannelSecretsKey is the internal/secrets serviceName a
@@ -77,6 +83,62 @@ func (db *DB) secretsOrNil() ChannelSecrets {
 	return db.channelSecrets
 }
 
+// settleCredential decides whether a masked value in c may keep what prev stored.
+// prev is nil for a new channel. A plugin's credential and any other kind's never replace each other silently.
+func settleCredential(prev *NotificationChannel, c NotificationChannel) (NotificationChannel, error) {
+	if c.Kind == NotifyWebpush && IsMaskedNotifyTarget(c.NotifyURL) {
+		c.NotifyURL = ""
+	}
+	keepsURL, keepsSecret := IsMaskedNotifyTarget(c.NotifyURL), c.InteractiveSecret == MaskedChannelSecret
+	if prev == nil {
+		if keepsURL || keepsSecret {
+			return c, ErrChannelCredentialRequired
+		}
+		return c, nil
+	}
+	crosses := CrossesPlugin(prev.Kind, c.Kind)
+	if keepsURL && (crosses || !kindSealsTarget(prev.Kind) || !kindSealsTarget(c.Kind) || !IsMaskedNotifyTarget(prev.NotifyURL)) {
+		return c, ErrChannelCredentialRequired
+	}
+	// A row from before sealing holds the credential itself, so an unchanged value is also a kept one.
+	if crosses && kindSealsTarget(prev.Kind) && c.NotifyURL != "" && c.NotifyURL == prev.NotifyURL {
+		return c, ErrChannelCredentialRequired
+	}
+	if keepsSecret && (crosses || prev.InteractiveSecret != MaskedChannelSecret) {
+		return c, ErrChannelCredentialRequired
+	}
+	return c, nil
+}
+
+// sealForSave seals c's typed credentials and returns c as its columns are stored.
+func (db *DB) sealForSave(ctx context.Context, cs ChannelSecrets, prev *NotificationChannel, c NotificationChannel) (NotificationChannel, error) {
+	binding := ""
+	typed := kindSealsTarget(c.Kind) && c.NotifyURL != "" && !IsMaskedNotifyTarget(c.NotifyURL)
+	if typed && IsPluginKind(c.Kind) && db.pluginIdentityOrNil() != nil {
+		var err error
+		if binding, err = db.installedPluginBinding(ctx, c.Kind); err != nil {
+			return c, err
+		}
+	}
+	// Void first: an interrupted save must leave no credential tied to the wrong plugin.
+	if prev != nil && IsPluginKind(prev.Kind) && (typed || !kindSealsTarget(c.Kind)) {
+		if err := db.voidPluginBinding(ctx, cs, c.ID); err != nil {
+			return c, err
+		}
+	}
+	urlCol, secretCol, err := db.sealChannel(ctx, cs, c)
+	if err != nil {
+		return c, err
+	}
+	if binding != "" {
+		if err := cs.SetValue(ctx, NotificationChannelSecretsKey(c.ID), channelSecretPlugin, binding); err != nil {
+			return c, fmt.Errorf("alerting: bind credential of channel %q: %w", c.ID, err)
+		}
+	}
+	c.NotifyURL, c.InteractiveSecret = urlCol, secretCol
+	return c, nil
+}
+
 // sealChannel stores c's credentials as ciphertext and returns the column
 // values to persist in their place.
 func (db *DB) sealChannel(ctx context.Context, cs ChannelSecrets, c NotificationChannel) (urlCol, secretCol string, err error) {
@@ -99,8 +161,20 @@ func (db *DB) sealChannel(ctx context.Context, cs ChannelSecrets, c Notification
 
 // RevealNotificationChannel returns c with its sealed credentials
 // decrypted. Call it only on the send or verify path, and never persist
-// or return the result to a client.
+// or return the result to a client. A plugin channel opens only for the
+// publisher its credential was entered for.
 func (db *DB) RevealNotificationChannel(ctx context.Context, c NotificationChannel) (NotificationChannel, error) {
+	db.channelMu.RLock()
+	defer db.channelMu.RUnlock()
+	if IsPluginKind(c.Kind) {
+		if err := db.checkPluginBinding(ctx, c.ID, c.Kind); err != nil {
+			return NotificationChannel{}, err
+		}
+	}
+	return db.openChannel(ctx, c)
+}
+
+func (db *DB) openChannel(ctx context.Context, c NotificationChannel) (NotificationChannel, error) {
 	var err error
 	if IsMaskedNotifyTarget(c.NotifyURL) {
 		if c.NotifyURL, err = db.resolveChannelSecret(ctx, c.ID, channelSecretNotifyURL); err != nil {
@@ -116,8 +190,16 @@ func (db *DB) RevealNotificationChannel(ctx context.Context, c NotificationChann
 }
 
 // RevealChannelTarget decrypts target when it is a sealed channel's
-// masked destination, as joined into a deploy target or alert rule.
-func (db *DB) RevealChannelTarget(ctx context.Context, channelID, target string) (string, error) {
+// masked destination, as joined into a deploy target or alert rule. kind is
+// the kind the caller sends through.
+func (db *DB) RevealChannelTarget(ctx context.Context, channelID string, kind NotifyKind, target string) (string, error) {
+	db.channelMu.RLock()
+	defer db.channelMu.RUnlock()
+	if channelID != "" && IsPluginKind(kind) {
+		if err := db.checkPluginBinding(ctx, channelID, kind); err != nil {
+			return "", err
+		}
+	}
 	if channelID == "" || !IsMaskedNotifyTarget(target) {
 		return target, nil
 	}
@@ -209,7 +291,7 @@ func (db *DB) sealRow(ctx context.Context, cs ChannelSecrets, r plaintextChannel
 		return false, err
 	}
 	sealedView := NotificationChannel{ID: r.id, NotifyURL: urlCol, InteractiveSecret: secretCol}
-	revealed, err := db.RevealNotificationChannel(ctx, sealedView)
+	revealed, err := db.openChannel(ctx, sealedView)
 	if err != nil {
 		return false, fmt.Errorf("alerting: verify sealed channel %q: %w", r.id, err)
 	}

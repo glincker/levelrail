@@ -36,7 +36,7 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if !ok {
 		return exitCode
 	}
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "apps scale", "an app name", fs.Args())
 	if len(rest) == 0 {
 		_, _ = fmt.Fprintf(stderr, "%s: apps scale requires an app name\n\n", prog)
 		fs.Usage()
@@ -127,6 +127,11 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 				return reportError(stdout, stderr, jsonOut, newValidationError("--swap-memory (%s) must be at least the memory limit: it is memory+swap combined, not swap alone", swap))
 			}
 			res.SwapMemoryBytes = swapBytes
+		}
+		if memoryBytes > 0 {
+			if err := checkSwapFitsMemory(res); err != nil {
+				return reportError(stdout, stderr, jsonOut, err)
+			}
 		}
 		if cpuset != "" {
 			res.CPUSetCPUs = cpuset

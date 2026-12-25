@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 218 unknown, of 697 templates.
+464 listed, 15 amd64 only, 222 unknown, of 701 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -130,6 +130,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `dbgate` | unknown | not tested |
 | `ddns-updater` | unknown | not tested |
 | `deluge` | listed | not tested |
+| `dependency-track` | unknown | not tested |
 | `dex` | unknown | not tested |
 | `dgraph` | listed | not tested |
 | `dillinger` | unknown | not tested |
@@ -162,6 +163,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `emby` | listed | not tested |
 | `embystat` | listed | not tested |
 | `emqx` | unknown | not tested |
+| `endurain` | unknown | not tested |
 | `envoy` | unknown | not tested |
 | `esphome` | unknown | not tested |
 | `espocrm` | listed | not tested |
@@ -514,6 +516,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `plunk` | listed | not tested |
 | `pocket-id` | listed | pass |
 | `pocketbase` | listed | pass |
+| `podfetch` | unknown | not tested |
 | `portabase` | unknown | not tested |
 | `portainer` | listed | pass |
 | `portkey-gateway` | listed | not tested |
@@ -716,6 +719,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `yopass` | listed | not tested |
 | `yourls` | listed | not tested |
 | `zabbix` | listed | not tested |
+| `zigbee2mqtt` | unknown | not tested |
 | `zipkin` | unknown | not tested |
 | `zipline` | listed | not tested |
 | `zitadel` | listed | not tested |

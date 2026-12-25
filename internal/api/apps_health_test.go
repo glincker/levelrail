@@ -136,3 +136,42 @@ func TestHandleAppHealth_NotFoundAndClear(t *testing.T) {
 		t.Errorf("health after DELETE = %+v (err %v), want nil", saved.Health, err)
 	}
 }
+
+func TestHandleSetAppHealth_IfMatch(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedWebAppForTest(t, db)
+	// json_set appends its key, so the stored text is not Go's own key order.
+	ctx := context.Background()
+	if err := db.SetServiceSelfHealOverride(ctx, "web", "off"); err != nil {
+		t.Fatal(err)
+	}
+	do := func(method, match, body string) (int, appHealthResource) {
+		req := authedRequest(t, cookie, method, "/api/v1/apps/web/health", body)
+		if match != "" {
+			req.Header.Set("If-Match", `"`+match+`"`)
+		}
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		var got appHealthResource
+		_ = json.Unmarshal(rec.Body.Bytes(), &got)
+		return rec.Code, got
+	}
+	_, read := do(http.MethodGet, "", "")
+	if read.Revision == "" {
+		t.Fatal("GET returned no revision")
+	}
+	if code, _ := do(http.MethodPut, "", `{"readiness":{"path":"/theirs"}}`); code != http.StatusOK {
+		t.Fatalf("PUT without If-Match = %d, want 200", code)
+	}
+	if code, _ := do(http.MethodPut, read.Revision, `{"readiness":{"path":"/mine"}}`); code != http.StatusConflict {
+		t.Fatalf("PUT with a stale revision = %d, want 409", code)
+	}
+	_, read = do(http.MethodGet, "", "")
+	if read.Health == nil || read.Health.Readiness.Path != "/theirs" {
+		t.Fatalf("health = %+v, want the other writer's", read.Health)
+	}
+	if code, got := do(http.MethodPut, read.Revision, `{"readiness":{"path":"/mine"}}`); code != http.StatusOK || got.Revision == read.Revision {
+		t.Fatalf("PUT with the current revision = %d, revision %q", code, got.Revision)
+	}
+}

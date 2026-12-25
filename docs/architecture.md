@@ -1,6 +1,6 @@
 ---
 title: "Architecture"
-description: See what runs on your server and how it fits together: control plane, node agent, reconciler, ingress, store, trust boundaries and where state lives on disk.
+description: "See what runs on your server and how it fits together: control plane, node agent, reconciler, ingress, store, trust boundaries and where state lives on disk."
 "og:image": "https://docs.levelrail.com/public/og/architecture.png"
 "twitter:image": "https://docs.levelrail.com/public/og/architecture.png"
 "og:url": "https://docs.levelrail.com/architecture"

@@ -41,7 +41,9 @@
     "remove": "削除",
     "removeLabel": "{{name}}を削除",
     "target": "対象(非公開)",
-    "addRunning": "稼働中のアプリをすべて追加 ({{n}})"
+    "addRunning": "稼働中のアプリをすべて追加 ({{n}})",
+    "confirmTitle": "{{name}} を削除しますか？",
+    "confirmBody": "公開ステータスページから消えます。アプリやチェック自体は変更されません。"
   },
   "groups": {
     "add": "グループを追加",
@@ -98,7 +100,9 @@
     "typeIncident": "インシデント",
     "typeMaintenance": "予定メンテナンス",
     "updateMessage": "更新メッセージ",
-    "updateStatus": "ステータスを更新"
+    "updateStatus": "ステータスを更新",
+    "confirmTitle": "{{name}} を削除しますか？",
+    "confirmBody": "公開された更新履歴も削除されます。元に戻せません。"
   },
   "links": {
     "atom": "Atomフィード",
@@ -150,7 +154,10 @@
     "empty": "No subscribers yet.",
     "remove": "Remove {{email}}",
     "pending": "Pending",
-    "confirmed": "Confirmed"
+    "confirmed": "Confirmed",
+    "confirmTitle": "{{email}} を削除しますか？",
+    "confirmBody": "このアドレスにはインシデントのメールが届かなくなります。",
+    "confirmAction": "削除"
   },
   "webhooks": {
     "active": "有効",
@@ -181,7 +188,10 @@
     "test": "テストを送信",
     "testFailed": "テストPingに失敗しました: {{error}}",
     "testOk": "テストPingを配信しました。受信側はHTTP {{code}}で応答しました。",
-    "url": "Webhook URL"
+    "url": "Webhook URL",
+    "confirmTitle": "{{name}} を削除しますか？",
+    "confirmBody": "イベントを受信しなくなります。署名シークレットは復元できません。",
+    "confirmAction": "削除"
   },
   "fields": {
     "webhook": {

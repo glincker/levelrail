@@ -25,7 +25,7 @@ func ruleOOMKilled(in Input, lines []line) *Cause {
 	case f.OOMKilled:
 		conf = ConfidenceHigh
 		ev = append(ev, Signal{Source: "container_state", Excerpt: fmt.Sprintf("OOMKilled=true, exit code %d", f.ExitCode)})
-	case f.HasExit && f.ExitCode == 137:
+	case f.HasExit && f.ExitCode == 137 && !f.ForcedStop:
 		conf = ConfidenceMedium
 		ev = append(ev, Signal{Source: "container_state", Excerpt: "exit code 137 (SIGKILL)"})
 	}
@@ -135,13 +135,24 @@ func ruleMissingEnv(in Input, lines []line) *Cause {
 		Explanation: "The app exited because it expected environment variables that are not configured: " + strings.Join(names, ", ") + ".",
 		Confidence:  ConfidenceHigh,
 		Evidence:    ev,
-		Fixes: []Fix{{
+		Fixes: append([]Fix{{
 			Label:    "Set " + strings.Join(names, ", "),
 			Kind:     FixInput,
 			Changes:  changes,
 			Redeploy: true,
-		}},
+		}}, databaseConnectFixes(names)...),
 	}
+}
+
+// databaseConnectFixes offers a managed database for each missing connection URL.
+func databaseConnectFixes(names []string) []Fix {
+	var out []Fix
+	for _, n := range names {
+		if databaseEnvRe.MatchString(n) {
+			out = append(out, connectFix(n))
+		}
+	}
+	return out
 }
 
 func zodRequiredNear(lines []line, i int) bool {
@@ -156,7 +167,7 @@ func zodRequiredNear(lines []line, i int) bool {
 var (
 	pullNotFoundNeedles  = []string{"manifest unknown", "not found: manifest", "manifest for", "no such image", "repository does not exist", "name unknown"}
 	pullRateLimitNeedles = []string{"toomanyrequests", "rate limit", "too many requests"}
-	pullAuthNeedles      = []string{"unauthorized", "authentication required", "pull access denied", "requested access to the resource is denied", "denied:", "incorrect username or password"}
+	pullAuthNeedles      = []string{"unauthorized", "authentication required", "pull access denied", "requested access to the resource is denied", "denied:", "incorrect username or password", "no basic auth credentials"}
 )
 
 func ruleImagePull(_ Input, lines []line) *Cause {
@@ -168,8 +179,9 @@ func ruleImagePull(_ Input, lines []line) *Cause {
 		conf    string
 	}{
 		{pullRateLimitNeedles, "Registry rate limit reached", "The registry refused the pull because too many anonymous or free-tier requests were made.", "Add registry credentials for this image so pulls are authenticated, or wait for the limit to reset and redeploy.", ConfidenceHigh},
-		{pullNotFoundNeedles, "Image or tag not found", "The registry has no image with this name and tag.", "Check the image name and tag for typos and confirm the tag was pushed.", ConfidenceHigh},
+		// Auth first: a private registry also says the repository "does not exist".
 		{pullAuthNeedles, "Registry denied access", "The registry rejected the pull as unauthorized. For most registries this also appears when the image name is wrong.", "Add a registry credential for this image's registry, and double check the image name.", ConfidenceHigh},
+		{pullNotFoundNeedles, "Image or tag not found", "The registry has no image with this name and tag.", "Check the image name and tag for typos and confirm the tag was pushed.", ConfidenceHigh},
 	}
 	for _, k := range kinds {
 		if l, ok := firstContains(lines, k.needles...); ok {

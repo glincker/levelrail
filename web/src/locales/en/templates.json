@@ -92,6 +92,12 @@
       "hide": "Hide starter kits",
       "show": "Show starter kits"
     },
+    "newInVersion": {
+      "title": "New in this version",
+      "subtitle": "Templates this release ships for the first time.",
+      "hide": "Hide new templates",
+      "show": "Show new templates"
+    },
     "card": {
       "favorite": "Favorite {{name}}",
       "recent": "Recent",
@@ -125,7 +131,10 @@
       "medium": "Up to {{medium}} RAM",
       "large": "More than {{medium}} RAM"
     },
-    "clearAll": "Clear filters ({{count}})"
+    "clearAll": "Clear filters ({{count}})",
+    "starred": "Starred ({{count}})",
+    "retry": "Try again",
+    "savedFrom": "Saved from {{app}}"
   },
   "requirements": {
     "title": "What this needs and what Levelrail adds",
@@ -318,7 +327,15 @@
     "toastRunning_one": "{{count}} service running now.",
     "toastRunning_other": "{{count}} services running now.",
     "services_one": "{{count}} service starting",
-    "services_other": "{{count}} services starting"
+    "services_other": "{{count}} services starting",
+    "progress": {
+      "starting": "Starting: {{ready}} of {{total}} services ready",
+      "ready": "Ready: all services are running",
+      "failed": "{{service}} failed to start",
+      "failedReason": "{{service}} failed to start: {{reason}}",
+      "logs": "View logs"
+    },
+    "stillDeploying": "Another deploy is still starting. Try again in a moment."
   },
   "access": {
     "title": "Access details",
@@ -479,5 +496,81 @@
     "nameLabel": "Database name",
     "nameHint": "Leave empty to name it after the app.",
     "deploy": "Deploy with managed database"
+  },
+  "installed": {
+    "title": "Installing {{name}}",
+    "open": "Open app",
+    "dismiss": "Dismiss install progress"
+  },
+  "batch": {
+    "select": "Select several",
+    "pick": "Select {{name}}",
+    "selected": "Selected: {{count}}",
+    "review": "Review and install",
+    "showProgress": "Show progress",
+    "clear": "Clear selection",
+    "title": "Install several templates",
+    "subtitle": "Templates install one at a time with their default settings.",
+    "install": "Install",
+    "installing": "Installing...",
+    "retry": "Retry failed",
+    "done": "Done",
+    "summary": "Installed {{done}} of {{total}}",
+    "state": {
+      "waiting": "Waiting",
+      "installing": "Installing",
+      "done": "Installed",
+      "failed": "Failed",
+      "setup": "Needs setup"
+    },
+    "setUp": "Set up",
+    "open": "Open app"
+  },
+  "login": {
+    "firstVisitor": "Create the first account now. It becomes the administrator.",
+    "signup": "Create your account on the sign-up page.",
+    "none": "This app has no login of its own.",
+    "default": "Sign in as {{user}} with the password {{password}}. The project publishes this default, so change it right away.",
+    "file": "Sign in as {{user}}. The first password is in {{file}} inside the container.",
+    "logs": "Sign in as {{user}}. The first password is in the app's log.",
+    "generated": "Sign in as {{user}}. The generated password is stored as {{key}}.",
+    "generatedNoUser": "The generated password is stored as {{key}}.",
+    "openEnvironment": "Reveal it in the environment settings",
+    "checking": "Checking who can open this app",
+    "stateUnknown": "Could not check whether this app is open to visitors.",
+    "retry": "Try again",
+    "open": "Open to everyone. Whoever visits first becomes the administrator, so create your account now.",
+    "gated": "Visitors sign in to this installation before they reach the app.",
+    "held": "Closed for setup. Only people signed in to this installation can open it until you release it.",
+    "bypass": "Some addresses of this app skip that sign-in. Check its access settings.",
+    "release": "Setup is done, open the app",
+    "releaseTitle": "Open this app to visitors?",
+    "releaseDescription": "Do this only after you created the first administrator account or changed the default login. After that, anyone with the address can reach the app.",
+    "releasing": "Opening",
+    "released": "The app is open to visitors.",
+    "mailUnknown": "Could not check the mail connection.",
+    "mailConnected": "Mail is sent through {{provider}}.",
+    "mailMissing": "Mail is not connected, so the app cannot send invites or password resets.",
+    "mailAskRoot": "Mail is not connected. A root account can connect it.",
+    "mailConnect": "Connect mail",
+    "openSetup": "Open the setup page",
+    "openLogin": "Open the login page"
+  },
+  "setupOptions": {
+    "holdTitle": "Until setup is done",
+    "hold": "Keep the app closed until its setup is done",
+    "holdHint": "Whoever gets in first can take over this app: it has no administrator yet, or its default login is public. Visitors have to sign in to this installation until you release the app. Needs a primary domain.",
+    "openHint": "The app is open as soon as it runs. Whoever gets in first can take it over.",
+    "mailTitle": "Mail",
+    "mailLoading": "Loading mail providers",
+    "mailFailed": "Could not check your mail providers.",
+    "mailRootOnly": "Only a root account can connect a mail provider. You can install without mail.",
+    "mailNone": "No usable mail provider is connected yet.",
+    "mailAdd": "Add one in the email settings",
+    "mail": "Send mail through {{provider}}",
+    "mailHint": "Fills in the app's own mail settings, for invites and password resets. The password is never shown.",
+    "mailProvider": "Provider",
+    "mailFrom": "Sender address (optional)",
+    "mailFromHint": "Leave empty to use the provider's own address."
   }
 }

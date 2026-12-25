@@ -3,8 +3,9 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { usePageTitle } from '../../hooks/usePageTitle'
-import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { cn } from '@/lib/utils'
+import { ViewToggle } from '../../components/apps/AppsStatusChips'
 import { FilterChips, type ActiveFilter } from '../../components/FilterChips'
 import { ListKeyboardHint } from '../../components/ListKeyboardHint'
 import { usePersistedFlag } from '../../hooks/usePersistedFlag'
@@ -12,7 +13,7 @@ import { useListKeyboard } from '../../hooks/useListKeyboard'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 import { routeErrorMessage } from '../../lib/apiError'
 import { databaseListQueryOptions } from '../../queries/databases'
-import { LabelFilterInput } from '../../components/LabelFilterInput'
+import { LabelFilterField } from '../../components/LabelFilterInput'
 import { useLabelMatches } from '../../queries/resourceLabels'
 import {
   DatabasesError,
@@ -48,6 +49,12 @@ import {
 // Filters live in the URL so a filtered list can be linked and survives reloads.
 const SleepSchedulesSection = lazy(
   () => import('../../components/sleep/SleepSchedulesSection'),
+)
+
+const UpgradeSummaryStrip = lazy(() =>
+  import('../../components/databases/UpgradeSummaryStrip').then((m) => ({
+    default: m.UpgradeSummaryStrip,
+  })),
 )
 
 export const Route = createFileRoute('/databases/')({
@@ -209,57 +216,36 @@ function DatabaseListPage() {
   }
 
   return (
-    <DatabasesShell size="compact" empty={false}>
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted-foreground">
-            {t('list.summary', {
+    <DatabasesShell
+      size="compact"
+      empty={false}
+      summary={
+        where.local === labelled.length
+          ? t('list.count', { count: labelled.length })
+          : t('list.summary', {
               total: labelled.length,
               local: where.local,
               node: where.node,
               hosted: where.hosted,
-            })}
-          </p>
-          <div
-            role="group"
-            aria-label={t('list.viewGroup')}
-            className="flex items-center gap-1"
-          >
-            <Button
-              type="button"
-              size="sm"
-              variant={cards ? 'outline' : 'default'}
-              aria-pressed={!cards}
-              onClick={() => {
-                setCards(false)
-              }}
-            >
-              {t('list.viewTable')}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={cards ? 'default' : 'outline'}
-              aria-pressed={cards}
-              onClick={() => {
-                setCards(true)
-              }}
-            >
-              {t('list.viewCards')}
-            </Button>
-          </div>
-        </div>
-        <DatabasesStatusStrip
-          counts={counts}
-          active={filters.status}
-          onChange={(status) => {
-            setFilters({ ...filters, status })
-          }}
-        />
+            })
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <Suspense fallback={null}>
+          <UpgradeSummaryStrip />
+        </Suspense>
         <div className="flex flex-wrap items-center gap-2">
+          <DatabasesStatusStrip
+            counts={counts}
+            active={filters.status}
+            onChange={(status) => {
+              setFilters({ ...filters, status })
+            }}
+          />
           <DatabasesFilterBar
             filters={filters}
             engines={engines}
+            locations={where}
             tags={tags}
             onChange={setFilters}
           />
@@ -274,7 +260,7 @@ function DatabaseListPage() {
               labelSelector !== ''
             }
           />
-          <LabelFilterInput
+          <LabelFilterField
             value={labelSelector}
             onChange={setLabelSelector}
             invalid={labelMatches.isError}
@@ -289,6 +275,14 @@ function DatabaseListPage() {
               }}
             />
           </Suspense>
+          <div className="ml-auto">
+            <ViewToggle
+              mode={cards ? 'grid' : 'table'}
+              onChange={(next) => {
+                setCards(next === 'grid')
+              }}
+            />
+          </div>
         </div>
         <FilterChips
           filters={activeFilters}
@@ -303,7 +297,13 @@ function DatabaseListPage() {
             onKeyDown={onListKeyDown}
             className="flex flex-col gap-2"
           >
-            <label className="flex w-fit items-center gap-2 text-sm text-muted-foreground">
+            {/* The table header holds this checkbox from md up. */}
+            <label
+              className={cn(
+                'flex w-fit items-center gap-2 text-sm text-muted-foreground',
+                !cards && 'md:hidden',
+              )}
+            >
               <Checkbox
                 checked={allSelected}
                 indeterminate={selectedRows.length > 0 && !allSelected}
@@ -317,6 +317,7 @@ function DatabaseListPage() {
               <DatabasesTable
                 databases={shown}
                 selected={selected}
+                onSelectAll={toggleAll}
                 onSelect={(name, checked) => {
                   setSelected((cur) =>
                     checked ? [...cur, name] : cur.filter((n) => n !== name),

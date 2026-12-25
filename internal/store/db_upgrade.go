@@ -39,6 +39,9 @@ const DBUpgradePlatformDefault = "*"
 // ErrDBUpgradeRunNotFound is returned when an upgrade run id matches no row.
 var ErrDBUpgradeRunNotFound = errors.New("store: database upgrade run not found")
 
+// ErrDBUpgradeActive means another run of the same database has not finished.
+var ErrDBUpgradeActive = errors.New("store: an upgrade of this database is still running")
+
 // DBUpgradeTerminal reports whether state is a final state.
 func DBUpgradeTerminal(state string) bool {
 	return state == DBUpgradeStateSucceeded || state == DBUpgradeStateReverted || state == DBUpgradeStateFailed
@@ -65,6 +68,8 @@ type DBUpgradeRun struct {
 	RevertPath      string
 	Reason          string
 	RequestedBy     string
+	// NodeID is the server the database was on when the run was created.
+	NodeID string
 	// Timings maps each state and phase entered to its RFC3339 start time.
 	Timings        map[string]string
 	CreatedAt      string
@@ -74,23 +79,38 @@ type DBUpgradeRun struct {
 
 const dbUpgradeRunColumns = `id, database_name, engine, from_version, to_version, kind, source, state, phase,
 	verify_after, revert_on_failure, notify_json, backup_id, verification_id, from_image_digest,
-	snapshot_volume, revert_path, reason, requested_by, timings_json, created_at, phase_started_at, finished_at`
+	snapshot_volume, revert_path, reason, requested_by, timings_json, created_at, phase_started_at, finished_at, node_id`
 
-// CreateDBUpgradeRun inserts a new run.
+const dbUpgradeActive = `EXISTS (SELECT 1 FROM db_upgrade_runs WHERE database_name = ? AND state NOT IN ('` +
+	DBUpgradeStateSucceeded + `', '` + DBUpgradeStateReverted + `', '` + DBUpgradeStateFailed + `'))`
+
+// CreateDBUpgradeRun inserts a new run. The active run check is part of the insert, so two callers cannot both pass it.
+// An open major upgrade refuses too: both would rewrite the same volume and version.
 func (db *DB) CreateDBUpgradeRun(ctx context.Context, r DBUpgradeRun) error {
 	notify, timings, err := encodeRunJSON(r)
 	if err != nil {
 		return err
 	}
 	res, err := db.ExecContext(ctx, `INSERT INTO db_upgrade_runs (`+dbUpgradeRunColumns+`)
-		SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE `+databaseNotMoving,
+		SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE `+databaseNotMoving+` AND NOT `+dbUpgradeActive+` AND NOT `+majorUpgradeRunning,
 		r.ID, r.DatabaseName, r.Engine, r.FromVersion, r.ToVersion, r.Kind, r.Source, r.State, r.Phase,
 		boolToInt(r.VerifyAfter), boolToInt(r.RevertOnFailure), notify, r.BackupID, r.VerificationID, r.FromImageDigest,
-		r.SnapshotVolume, r.RevertPath, r.Reason, r.RequestedBy, timings, r.CreatedAt, r.PhaseStartedAt, r.FinishedAt, r.DatabaseName)
+		r.SnapshotVolume, r.RevertPath, r.Reason, r.RequestedBy, timings, r.CreatedAt, r.PhaseStartedAt, r.FinishedAt, r.NodeID, r.DatabaseName, r.DatabaseName, r.DatabaseName)
 	if err != nil {
 		return fmt.Errorf("store: create database upgrade run %q: %w", r.ID, err)
 	}
-	return movingUnlessChanged(res)
+	refused := movingUnlessChanged(res)
+	if !errors.Is(refused, ErrDatabaseMoving) {
+		return refused
+	}
+	var active bool
+	if err := db.QueryRowContext(ctx, `SELECT `+dbUpgradeActive+` OR `+majorUpgradeRunning, r.DatabaseName, r.DatabaseName).Scan(&active); err != nil {
+		return fmt.Errorf("store: create database upgrade run %q: %w", r.ID, err)
+	}
+	if active {
+		return ErrDBUpgradeActive
+	}
+	return refused
 }
 
 // UpdateDBUpgradeRun rewrites every mutable field of a run.
@@ -146,7 +166,7 @@ func scanDBUpgradeRun(scan func(dest ...any) error) (DBUpgradeRun, error) {
 	)
 	if err := scan(&r.ID, &r.DatabaseName, &r.Engine, &r.FromVersion, &r.ToVersion, &r.Kind, &r.Source, &r.State, &r.Phase,
 		&verify, &revert, &notifyJSON, &r.BackupID, &r.VerificationID, &r.FromImageDigest,
-		&r.SnapshotVolume, &r.RevertPath, &r.Reason, &r.RequestedBy, &timingJSON, &r.CreatedAt, &r.PhaseStartedAt, &r.FinishedAt); err != nil {
+		&r.SnapshotVolume, &r.RevertPath, &r.Reason, &r.RequestedBy, &timingJSON, &r.CreatedAt, &r.PhaseStartedAt, &r.FinishedAt, &r.NodeID); err != nil {
 		return DBUpgradeRun{}, err
 	}
 	r.VerifyAfter = verify != 0

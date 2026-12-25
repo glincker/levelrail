@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { WebhookGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
@@ -9,6 +10,10 @@ import { ApiError } from '../../lib/apiError'
 import { useEventWebhooks } from '../../queries/eventWebhooks'
 import { EventWebhookCard } from '../../components/eventWebhooks/EventWebhookCard'
 import { CreateEventWebhookDialog } from '../../components/eventWebhooks/CreateEventWebhookDialog'
+
+const DroppedEvents = lazy(
+  () => import('../../components/webhookCatchup/DroppedEvents'),
+)
 
 export const Route = createFileRoute('/settings/event-webhooks')({
   component: EventWebhooksPage,
@@ -26,6 +31,9 @@ function EventWebhooksPage() {
       description={t('description')}
       actions={notConfigured ? null : <CreateEventWebhookDialog />}
     >
+      <Suspense fallback={null}>
+        <DroppedEvents />
+      </Suspense>
       {isPending ? (
         <div className="space-y-4" aria-hidden="true">
           <Skeleton className="h-40 w-full" />

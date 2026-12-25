@@ -45,10 +45,13 @@ export function DatabaseExplorerPanel({
       </h1>
       <ExplorerStatusStrip
         databaseName={databaseName}
-        writable={SQL_ENGINES.has(engine) && !READ_ONLY_ENGINES.has(engine)}
+        writable={
+          (SQL_ENGINES.has(engine) || KV_ENGINES.has(engine)) &&
+          !READ_ONLY_ENGINES.has(engine)
+        }
       />
       {SQL_ENGINES.has(engine) ? (
-        <SchemaExplorer databaseName={databaseName} />
+        <SchemaExplorer key={databaseName} databaseName={databaseName} />
       ) : KV_ENGINES.has(engine) ? (
         <Suspense fallback={<Skeleton className="h-48 w-full" />}>
           <RedisKeyBrowser databaseName={databaseName} />

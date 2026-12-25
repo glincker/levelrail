@@ -169,31 +169,6 @@
       ]
     },
     {
-      "id": "inbox",
-      "route": "/inbox",
-      "viewport": "1440x900",
-      "scenario": "calm",
-      "out": "docs/assets/screenshots/inbox.png",
-      "globs": [
-        "web/src/routes/inbox.tsx",
-        "web/src/components/inbox/**"
-      ],
-      "usedIn": []
-    },
-    {
-      "id": "app-releases",
-      "route": "/apps/marketing-site/overview",
-      "viewport": "1440x900",
-      "scenario": "calm",
-      "out": "docs/assets/screenshots/app-releases.png",
-      "globs": [
-        "web/src/routes/apps/$name/overview.tsx",
-        "web/src/components/*Release*.tsx",
-        "scripts/screenshots/demo-extra-seed.sql"
-      ],
-      "usedIn": []
-    },
-    {
       "id": "app-analysis",
       "route": "/apps/marketing-site/overview",
       "viewport": "1440x900",
@@ -249,45 +224,6 @@
       "usedIn": [
         "docs/how-to/deploy-a-docker-app.md"
       ]
-    },
-    {
-      "id": "settings-hub",
-      "route": "/settings",
-      "viewport": "1440x900",
-      "scenario": "calm",
-      "out": "docs/assets/screenshots/settings-hub.png",
-      "globs": [
-        "web/src/routes/settings/index.tsx",
-        "web/src/components/SettingsCard.tsx",
-        "web/src/components/SettingsScopedSidebar.tsx",
-        "web/src/components/settings/**"
-      ],
-      "usedIn": []
-    },
-    {
-      "id": "app-runtime-options",
-      "route": "/apps/storefront-web/services",
-      "viewport": "1440x900",
-      "scenario": "calm",
-      "out": "docs/assets/screenshots/app-runtime-options.png",
-      "globs": [
-        "web/src/routes/apps/$name/services.tsx",
-        "web/src/components/apps/RuntimeOptionsCard.tsx",
-        "web/src/locales/en/runtimeOptions.json"
-      ],
-      "usedIn": []
-    },
-    {
-      "id": "dashboard-import",
-      "route": "/?board=start",
-      "viewport": "1440x900",
-      "scenario": "calm",
-      "out": "docs/assets/screenshots/dashboard-import.png",
-      "globs": [
-        "web/src/components/dashboard/ImportBoardDialog.tsx",
-        "web/src/components/dashboard/DashboardViews.tsx"
-      ],
-      "usedIn": []
     },
     {
       "id": "app-requests",
@@ -372,26 +308,6 @@
       ],
       "usedIn": [
         "docs/app-spec-reference.md"
-      ]
-    },
-    {
-      "id": "app-environment",
-      "route": "/apps/storefront-web/environment",
-      "viewport": "1440x900",
-      "scenario": "calm",
-      "out": "docs/assets/screenshots/app-environment.png",
-      "globs": [
-        "web/src/routes/apps/$name/environment.tsx",
-        "web/src/components/env/**",
-        "web/src/components/*EnvOverridesEditor.tsx",
-        "web/src/components/PreviewEnvExcludeRow.tsx"
-      ],
-      "usedIn": [
-        "docs/deploying-apps-configure.md",
-        "docs/environment-and-secrets.md",
-        "docs/how-to/set-environment-variables-and-secrets.md",
-        "docs/product-tour.mdx",
-        "scripts/screenshots/site-names.txt"
       ]
     },
     {
@@ -526,16 +442,103 @@
       "usedIn": [
         "docs/features.md"
       ]
+    },
+    {
+      "id": "app-env-overrides",
+      "route": "/apps/storefront-web/environment",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-env-overrides.png",
+      "globs": [
+        "web/src/routes/apps/$name/environment.tsx",
+        "web/src/components/env/**",
+        "web/src/components/*EnvOverridesEditor.tsx",
+        "web/src/components/PreviewEnvExcludeRow.tsx"
+      ],
+      "usedIn": [
+        "docs/environment-and-secrets.md"
+      ]
+    },
+    {
+      "id": "app-health",
+      "route": "/apps/storefront-web/health",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-health.png",
+      "globs": [
+        "web/src/routes/apps/$name/health.tsx",
+        "web/src/components/health/**"
+      ],
+      "usedIn": [
+        "docs/deploying-apps-configure.md"
+      ]
+    },
+    {
+      "id": "app-resources",
+      "route": "/apps/storefront-web/resources",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-resources.png",
+      "globs": [
+        "web/src/routes/apps/$name/resources.tsx"
+      ],
+      "usedIn": [
+        "docs/cost-estimate.md",
+        "docs/deploying-apps-configure.md",
+        "docs/product-tour.mdx"
+      ]
+    },
+    {
+      "id": "app-overview-page",
+      "route": "/apps/storefront-api/overview",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-overview-page.png",
+      "globs": [
+        "web/src/routes/apps/$name/overview.tsx",
+        "web/src/components/overview/**",
+        "web/src/components/appAccess/**"
+      ],
+      "usedIn": [
+        "docs/deploying-apps.md",
+        "docs/product-tour.mdx"
+      ]
+    },
+    {
+      "id": "command-palette-search",
+      "route": "/apps/storefront-web/overview",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/command-palette-search.png",
+      "globs": [
+        "web/src/components/palette/**"
+      ],
+      "usedIn": [
+        "scripts/screenshots/site-names.txt"
+      ]
+    },
+    {
+      "id": "domains-list",
+      "route": "/domains/",
+      "viewport": "1600x1000",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/domains-list.png",
+      "globs": [
+        "web/src/routes/domains/index.tsx",
+        "web/src/components/domains/**"
+      ],
+      "usedIn": [
+        "docs/domains-and-ingress.md",
+        "docs/features.md",
+        "docs/how-to/add-a-domain-with-https.md",
+        "docs/product-tour.mdx",
+        "scripts/screenshots/site-names.txt"
+      ]
     }
   ],
   "defaultThemes": [
     "oled",
     "light"
   ],
-  "darkAlso": [
-    "dashboard-home",
-    "deploy-live-log",
-    "certificate-hub",
-    "ingress-settings"
-  ]
+  "darkAlso": []
 }

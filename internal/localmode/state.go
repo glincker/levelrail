@@ -42,7 +42,9 @@ func SetupLink(dataDir, dashboard string) string {
 
 // State is what a running supervisor records so stop and status can find it.
 type State struct {
-	PID       int       `json:"pid"`
+	PID int `json:"pid"`
+	// ChildPID is the control plane process, 0 while it is not running.
+	ChildPID  int       `json:"child_pid,omitempty"`
 	DataDir   string    `json:"data_dir"`
 	Dashboard string    `json:"dashboard_url"`
 	HTTPPort  int       `json:"http_port"`
@@ -50,6 +52,11 @@ type State struct {
 	Started   time.Time `json:"started"`
 	// PortChange marks a supervisor that can move ports while running.
 	PortChange bool `json:"port_change,omitempty"`
+	// Container is the control plane's container name when it runs in Docker, on the engine at Engine.
+	Container string `json:"container,omitempty"`
+	Engine    string `json:"engine,omitempty"`
+	// PublisherID is the container that publishes the loopback ports, empty while it is not running.
+	PublisherID string `json:"publisher_id,omitempty"`
 }
 
 // WriteState records st in its data dir.

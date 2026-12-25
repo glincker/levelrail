@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -66,7 +67,7 @@ func init() {
 		Key: KeyAppExpiryDeleteEnabled, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindBool,
 		Default: "false", Apply: runtimesettings.ApplyLive,
 		Title:       "App expiry deletes apps",
-		Description: "Off by default: expired apps are only noticed and stopped. Turn on to let the sweep delete them after the grace period.",
+		Description: "Off by default: expired apps are only noticed and stopped. Turn on to let the sweep delete them after the grace period. Apps in a project that requires approval for deletes are stopped but never deleted.",
 	})
 	runtimesettings.Register(runtimesettings.Definition{
 		Key: KeyAppExpiryClaimTTL, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindDuration,
@@ -394,7 +395,7 @@ func (rt *Router) retainedDeployServicesStrict(ctx context.Context) (map[string]
 	for _, r := range rows {
 		out[r.ServiceName] = true
 	}
-	return out, nil
+	return out, rt.addCandidateServices(ctx, out)
 }
 
 // appExpiryStopKeepReason says why the sweep must not even stop svc. A lookup
@@ -404,6 +405,10 @@ func (rt *Router) appExpiryStopKeepReason(ctx context.Context, svc store.Desired
 		p, err := st.GetAppProtection(ctx, svc.Name)
 		if err != nil {
 			return "", err
+		}
+		if p != nil && p.Held {
+			// The hold ends by itself, so the next sweep has to look again.
+			return "", errors.New(p.Reason)
 		}
 		if p != nil {
 			return "app is protected", nil
@@ -431,6 +436,26 @@ func (rt *Router) appExpiryStopKeepReason(ctx context.Context, svc store.Desired
 	return "", nil
 }
 
+// appExpiryApprovalKeepReason keeps an app whose project wants a second admin for deletes.
+// An unreadable list is an error, so the next sweep retries.
+func (rt *Router) appExpiryApprovalKeepReason(ctx context.Context, svc store.DesiredService) (string, error) {
+	if svc.EnvironmentID == "" || rt.environments == nil || rt.runtimeSettings == nil {
+		return "", nil
+	}
+	env, err := rt.environments.GetEnvironment(ctx, svc.EnvironmentID)
+	if err != nil {
+		return "", err
+	}
+	ids, err := rt.runtimeSettings.ListChecked(ctx, runtimesettings.KeyApprovalsRiskyProjects)
+	if err != nil {
+		return "", fmt.Errorf("read approval projects: %w", err)
+	}
+	if env.ProjectID != "" && slices.Contains(ids, env.ProjectID) {
+		return "project requires approval for deletes", nil
+	}
+	return "", nil
+}
+
 // appExpiryKeepReason says why the sweep must not delete svc, or "" when it may.
 // Data, bind mounts, databases and dependents keep unless delete_data.
 func (rt *Router) appExpiryKeepReason(ctx context.Context, svc store.DesiredService, e store.AppExpiry) (string, error) {
@@ -440,6 +465,9 @@ func (rt *Router) appExpiryKeepReason(ctx context.Context, svc store.DesiredServ
 	if reason, err := rt.appExpiryStopKeepReason(ctx, svc, e); reason != "" || err != nil {
 		return reason, err
 	}
+	if reason, err := rt.appExpiryApprovalKeepReason(ctx, svc); reason != "" || err != nil {
+		return reason, err
+	}
 	if e.DeleteData {
 		return rt.appExpirySetterReason(ctx, e)
 	}
@@ -447,6 +475,13 @@ func (rt *Router) appExpiryKeepReason(ctx context.Context, svc store.DesiredServ
 		if v.Name != deploy.NextImageCacheVolume(svc.Name) {
 			return "app has persistent volumes", nil
 		}
+	}
+	released, err := rt.releasedVolumes(ctx)
+	if err != nil {
+		return "", err
+	}
+	if slices.ContainsFunc(released[svc.Name], func(v string) bool { return v != deploy.NextImageCacheVolume(svc.Name) }) {
+		return "app has persistent volumes", nil
 	}
 	if len(svc.BindMounts) > 0 {
 		return "app has bind mounts", nil
@@ -647,8 +682,8 @@ func (rt *Router) stopExpiredApp(ctx context.Context, st appExpiryStore, e store
 	}
 	stoppedBy := "already_stopped"
 	if !svc.Suspended {
-		if rt.offlineNodeFor(ctx, *svc) != nil {
-			return false, nil // retried next sweep, once the node is back
+		if n, nerr := rt.offlineNodeFor(ctx, *svc); nerr != nil || n != nil {
+			return false, nerr // retried next sweep, once the node is back or readable
 		}
 		req, rerr := http.NewRequestWithContext(ctx, http.MethodPost, "/", nil)
 		if rerr != nil {

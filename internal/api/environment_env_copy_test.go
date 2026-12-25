@@ -128,3 +128,28 @@ func TestEnvironmentEnvCopy_SourceReadRefused(t *testing.T) {
 		t.Fatalf("status = %d, want 403; body = %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestEnvironmentEnvCopy_MarksAppsOnlyOnChange(t *testing.T) {
+	rt, db, _, cookie := copyEnvFixture(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "envapp", Image: "nginx:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetServiceEnvironment(ctx, "envapp", "env_b"); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"ENV_PLAIN_A", "ENV_ONLY_SECRET", "MIXED"} {
+		for _, want := range []bool{true, false} {
+			if err := db.RestartService(ctx, "envapp"); err != nil {
+				t.Fatal(err)
+			}
+			rec := postEnvCopy(t, rt, cookie, `{"from_environment_id":"env_a","keys":["`+key+`"],"overwrite":true}`)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("copy %s = %d", key, rec.Code)
+			}
+			if got, _ := db.GetDesiredService(ctx, "envapp"); got.EnvDirty != want {
+				t.Errorf("copy %s: env_dirty = %v, want %v", key, got.EnvDirty, want)
+			}
+		}
+	}
+}

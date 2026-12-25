@@ -9,16 +9,6 @@ import { PromoteSoakNotice } from './PromoteSoakNotice'
 import { PromoteSbomLink } from './PromoteSbomLink'
 import { PromoteVulnNotice } from './PromoteVulnNotice'
 
-function KeyList({ label, keys }: { label: string; keys: string[] }) {
-  if (keys.length === 0) return null
-  return (
-    <p className="text-xs text-muted-foreground">
-      {label}:{' '}
-      <span className="font-mono text-foreground">{keys.join(', ')}</span>
-    </p>
-  )
-}
-
 export function PromotePlan({
   preview,
   options,
@@ -47,20 +37,6 @@ export function PromotePlan({
       ) : null}
       {d ? (
         <div className="space-y-1">
-          <KeyList label="Env keys to add" keys={d.env_added} />
-          <KeyList label="Env keys to remove" keys={d.env_removed} />
-          <KeyList
-            label="Env keys with different values (kept)"
-            keys={d.env_changed}
-          />
-          <KeyList
-            label="Secret keys only on source"
-            keys={d.secret_keys_added}
-          />
-          <KeyList
-            label="Secret keys only on target"
-            keys={d.secret_keys_removed}
-          />
           <p className="text-xs text-muted-foreground">
             Left untouched: {d.untouched.join(', ')}. Values are never shown.
           </p>

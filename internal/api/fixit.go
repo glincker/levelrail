@@ -14,6 +14,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
 
+	"github.com/glincker/levelrail/internal/agentaddr"
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/fixit"
@@ -23,7 +24,7 @@ import (
 )
 
 // settingAgentAdvertiseHost overrides APP_AGENT_ADVERTISE_HOST without a restart.
-const settingAgentAdvertiseHost = "agent_advertise_host"
+const settingAgentAdvertiseHost = agentaddr.SettingHost
 
 // FixitStore is the persistence the fix engine needs; *store.DB satisfies it.
 type FixitStore interface {
@@ -40,6 +41,10 @@ type fixitState struct {
 	engine   *fixit.Engine
 	override atomic.Pointer[string]
 	observed atomic.Pointer[edgeDetection]
+	// addrMu serializes changes of the agent address and its history.
+	addrMu sync.Mutex
+	// logLimit lets one log limit rollout run at a time.
+	logLimit sync.Mutex
 	// env is injectable for tests; nil reads the real host.
 	host func() fixit.HostEnv
 }
@@ -141,13 +146,7 @@ func (rt *Router) fixitFixes() []fixit.Fix {
 		fixit.PublicAddressFix(fixit.PublicAddressDeps{
 			Check:      rt.meshCheck(network.CheckPublicAddress),
 			Candidates: rt.addressCandidates,
-			Save: func(ctx context.Context, host, actor string) error {
-				if err := rt.fixit.store.SetFixitSetting(ctx, settingAgentAdvertiseHost, host, actor, time.Now()); err != nil {
-					return err
-				}
-				rt.fixit.override.Store(&host)
-				return nil
-			},
+			Save:       rt.changeAgentHost,
 		}),
 		fixit.WireGuardPrivilegeFix(fixit.WireGuardDeps{Check: rt.meshCheck(network.CheckWireGuard), Host: hostFn, FallbackUnit: unit}),
 		fixit.UDPPortFix(fixit.UDPPortDeps{
@@ -159,7 +158,7 @@ func (rt *Router) fixitFixes() []fixit.Fix {
 		}),
 		fixit.DiskFix(fixit.DiskDeps{
 			Free:            rt.fixitDiskFree,
-			Reclaimable:     rt.fixitReclaimable,
+			Reclaimable:     rt.fixitDiskReclaimable,
 			Prune:           rt.fixitPrune,
 			WarnFreePercent: envFloat("APP_FIXIT_DISK_FREE_PERCENT", 10),
 		}),
@@ -190,6 +189,7 @@ func (rt *Router) fixitFixes() []fixit.Fix {
 		rt.openWebPortsFix(),
 		rt.databasePoolerFix(),
 		rt.proxyInstallFix(),
+		rt.logRotationFix(),
 	}...)
 }
 
@@ -272,6 +272,10 @@ func (rt *Router) fixitReclaimable(ctx context.Context) (fixit.DiskReclaim, erro
 		}
 		r.ContainersBytes, r.ImagesBytes = u.ContainersReclaimableBytes, u.ImagesReclaimableBytes
 		r.VolumesBytes, r.BuildCacheBytes = u.VolumesReclaimableBytes, u.BuildCacheReclaimableBytes
+		if rt.janitor == nil {
+			// Mirrors fixitPrune: these are only ever removed by the janitor and its policy.
+			r.ContainersBytes, r.VolumesBytes = 0, 0
+		}
 	}
 	if names, err := rt.orphanNetworkNames(ctx); err == nil {
 		r.OrphanNetworks = names
@@ -279,29 +283,61 @@ func (rt *Router) fixitReclaimable(ctx context.Context) (fixit.DiskReclaim, erro
 	return r, nil
 }
 
+// fixitDiskReclaimable drops the networks fixitPrune leaves alone without a janitor.
+func (rt *Router) fixitDiskReclaimable(ctx context.Context) (fixit.DiskReclaim, error) {
+	r, err := rt.fixitReclaimable(ctx)
+	if rt.janitor == nil {
+		r.OrphanNetworks = nil
+	}
+	return r, err
+}
+
+// imageCachePruner is the part of a Docker client that cannot lose app data.
+type imageCachePruner interface {
+	PruneDanglingImagesKeeping(ctx context.Context, protected []string) (docker.PruneImagesResult, error)
+	PruneBuildCache(ctx context.Context) (docker.PruneBuildCacheResult, error)
+}
+
+var _ imageCachePruner = (*docker.Client)(nil)
+
+// fixitPrune runs the janitor, whose policy holds the volume opt-in. Without
+// one it removes only unused images and build cache.
 func (rt *Router) fixitPrune(ctx context.Context) (int64, error) {
 	if rt.janitor != nil {
 		freed, err := rt.janitorDiskFix(ctx)
 		_, _ = rt.pruneOrphanNetworks(ctx)
+		if why := rt.orphanReaper.Held(); err == nil && freed == 0 && why != "" {
+			return 0, errors.New(why)
+		}
 		return freed, err
 	}
-	if rt.dockerPruner == nil {
+	p, ok := rt.dockerPruner.(imageCachePruner)
+	if !ok {
 		return 0, fixit.ErrCannotFixHere
 	}
-	keep, err := rt.desiredContainerNames(ctx)
+	protected, err := rt.stoppedAppImages(ctx)
 	if err != nil {
 		return 0, err
 	}
-	res, err := rt.pruneDocker(ctx, keep)
-	if err != nil {
-		return 0, err
+	var images docker.PruneImagesResult
+	var imagesErr error
+	if why := rt.orphanReaper.AskNow(ctx).Held; why != "" {
+		imagesErr = errors.New("images kept: " + why)
+	} else {
+		images, imagesErr = p.PruneDanglingImagesKeeping(ctx, protected)
 	}
-	_, _ = rt.pruneOrphanNetworks(ctx)
-	freed := int64(res.ContainersReclaimedBytes + res.ImagesReclaimedBytes + res.VolumesReclaimedBytes + res.BuildCacheReclaimedBytes) //nolint:gosec // byte counts fit int64
-	if len(res.Errors) > 0 {
-		return freed, errors.New(strings.Join(res.Errors, "; "))
+	cache, cacheErr := p.PruneBuildCache(ctx)
+	freed := int64(images.ReclaimedBytes + cache.ReclaimedBytes) //nolint:gosec // byte counts fit int64
+	return freed, errors.Join(imagesErr, cacheErr)
+}
+
+// fixitPruneOrphans also removes empty orphan networks, which the orphans check counts.
+func (rt *Router) fixitPruneOrphans(ctx context.Context) (int64, error) {
+	freed, err := rt.fixitPrune(ctx)
+	if err == nil && rt.janitor == nil {
+		_, _ = rt.pruneOrphanNetworks(ctx)
 	}
-	return freed, nil
+	return freed, err
 }
 
 func (rt *Router) orphanNetworkNames(ctx context.Context) ([]string, error) {
@@ -324,6 +360,9 @@ func (rt *Router) pruneOrphanNetworks(ctx context.Context) ([]string, error) {
 		return nil, err
 	}
 	var removed []string
+	if rt.orphanReaper.Held() != "" {
+		return removed, nil
+	}
 	for _, v := range views {
 		if !v.Removable {
 			continue
@@ -397,6 +436,18 @@ func (rt *Router) handleApplyFix(w http.ResponseWriter, r *http.Request) {
 		}
 		if serr != nil {
 			rt.writeAccessError(w, "api: apply fix failed", serr)
+			return
+		}
+	}
+	if r.PathValue("id") == fixit.LogLimitFixID {
+		if !rt.fixit.logLimit.TryLock() {
+			writeError(w, http.StatusConflict, "this fix is already running")
+			return
+		}
+		defer rt.fixit.logLimit.Unlock()
+		// A closed client must not stop a rollout halfway or lose its record; the fix bounds itself.
+		ctx = context.WithoutCancel(ctx)
+		if rt.refuseLogLimitRequest(ctx, w, req.Params) {
 			return
 		}
 	}

@@ -25,7 +25,9 @@ import (
 type createFlags struct {
 	name  string
 	image string
-	port  int
+	// registryCredential names the saved registry login the image is pulled with.
+	registryCredential string
+	port               int
 	// hostPort backs --host-port; 0 means unset (auto-assign).
 	hostPort int
 	// bindAddress backs --bind-address: "" means unset (falls through to
@@ -774,6 +776,12 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if f.strategy != "" {
 		plan.CreateBody.Strategy = f.strategy
 	}
+	if f.registryCredential != "" {
+		if plan.Build != nil || plan.DeploySpec != nil {
+			return reportError(stdout, stderr, f.jsonOut, newValidationError("--registry-credential applies to a prebuilt image: use it with --image, or with a --file whose build.type is image"))
+		}
+		plan.CreateBody.RegistryCredential = f.registryCredential
+	}
 	if f.cluster != "" {
 		plan.CreateBody.Target = &apiclient.AppTarget{Kind: "kubernetes", Cluster: f.cluster, Namespace: f.clusterNamespace}
 	}
@@ -1024,6 +1032,7 @@ func parseCreateFlags(prog string, args []string, errOut io.Writer, tokenFlag, a
 	var f createFlags
 	fs.StringVar(&f.name, "name", "", "app name (default: the repo name on the git-build path, or the single service key with --file)")
 	fs.StringVar(&f.image, "image", "", "existing image to deploy, e.g. registry.example.com/org/app:tag (existing-image path)")
+	fs.StringVar(&f.registryCredential, "registry-credential", "", "name of the saved registry login to pull a private --image with (default: none, the pull is anonymous)")
 	fs.IntVar(&f.port, "port", 0, "container port the app listens on (git-build default: detected from the checkout, the Dockerfile or the server's scan)")
 	fs.IntVar(&f.hostPort, "host-port", 0, "host port to pin the container port to (default: auto-assigned by Docker)")
 	fs.StringVar(&f.bindAddress, "bind-address", "", "network interface the port binds to: \"private\" (loopback only, the default), \"public\" (every interface), or a literal IP")
@@ -1188,6 +1197,7 @@ Interactive path:
 Existing-image path:
   --name string        app name (required)
   --image string        image reference to deploy, e.g. registry.example.com/org/app:tag (required)
+  --registry-credential string  name of the saved registry login to pull a private image with
   --port int             container port (required)
   --host-port int      host port to pin the container port to (default: auto-assigned by Docker)
   --bind-address string  network interface the port binds to: "private" (default), "public", or a literal IP

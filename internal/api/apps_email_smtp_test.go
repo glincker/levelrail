@@ -3,8 +3,10 @@ package api
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -62,5 +64,22 @@ func TestResolveAppSMTP(t *testing.T) {
 	got, err := resolveAppSMTP(context.Background(), fakeSMTPSource{ses}, secrets, "p", "")
 	if err != nil || got.Username != "AKIA" || got.Password == "iam" || len(got.Password) != 44 {
 		t.Fatalf("ses: got user %q err %v", got.Username, err)
+	}
+}
+
+type fakeAttachedSMTP struct{ fakeSMTPSource }
+
+func (f fakeAttachedSMTP) GetAppEmailAttachment(_ context.Context, app string) (store.AppEmailAttachment, error) {
+	return store.AppEmailAttachment{AppName: app, ProviderID: "p"}, nil
+}
+
+func TestAppEmailEnv_MasksTheDerivedSESPassword(t *testing.T) {
+	src := fakeAttachedSMTP{fakeSMTPSource{store.EmailProvider{Backend: "ses", SESRegion: "eu-west-1", SESAccessKeyID: "AKIA", SESFrom: "a@b.co"}}}
+	env, err := AppEmailEnv(src, fakeSMTPSecrets{store.EmailSecretSESSecretKey: "only-this-test-key"})(context.Background(), "web")
+	if err != nil || env[envSMTPPassword] == "" {
+		t.Fatalf("password set = %v, err %v", env[envSMTPPassword] != "", err)
+	}
+	if strings.Contains(secretmask.Mask("login "+env[envSMTPPassword]), env[envSMTPPassword]) {
+		t.Error("the derived SMTP password is readable in output")
 	}
 }

@@ -77,6 +77,10 @@ type mailState struct {
 	// statusResolver is nil in production (net.DefaultResolver); statusCache absorbs retry bursts.
 	statusResolver dnsstatus.Resolver
 	statusCache    dnsstatus.Cache
+	// delivery keeps the last delivery check and retry times in memory (mail_delivery.go).
+	delivery mailDeliveryState
+	// cert keeps what the last certificate check saw (mail_cert_renew.go).
+	cert mailCertWatch
 	// The queue loop exists only while the mail module is on.
 	queueMu   sync.Mutex
 	queueCtx  context.Context
@@ -123,6 +127,8 @@ func (rt *Router) syncMailQueue() {
 			rt.mail.runner.Tick(ctx, time.Now())
 			return nil
 		})
+		rt.startMailDeliveryWatch(ctx)
+		rt.startMailCertWatch(ctx)
 	}
 }
 

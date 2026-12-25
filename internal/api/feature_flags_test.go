@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -384,5 +385,124 @@ func TestEvaluateFeatureFlag_RolloutDistributionRoughlyMatchesPercentage(t *test
 	pct := float64(on) / float64(n) * 100
 	if pct < 20 || pct > 40 {
 		t.Errorf("rollout at 30%% produced %.1f%% enabled across %d distinct identifiers, want roughly 30%% (20-40%% tolerance)", pct, n)
+	}
+}
+
+func TestEvaluateTargetedFeatureFlag(t *testing.T) {
+	rules := []store.FeatureFlagRule{
+		{Attribute: "plan", Operator: store.FeatureFlagOperatorEquals, Values: []string{"pro"}},
+		{Attribute: "country", Operator: store.FeatureFlagOperatorIn, Values: []string{"DE", "AT"}},
+	}
+	envs := map[string]bool{"staging": true, "production": false}
+	for _, tc := range []struct {
+		name  string
+		flag  store.FeatureFlag
+		env   string
+		attrs map[string]string
+		want  bool
+	}{
+		{"staging on while switched off", store.FeatureFlag{Environments: envs, RolloutPercentage: 100}, "staging", nil, true},
+		{"production off while switched on", store.FeatureFlag{Enabled: true, Environments: envs, RolloutPercentage: 100}, "production", nil, false},
+		{"unknown environment uses the switch", store.FeatureFlag{Enabled: true, Environments: envs, RolloutPercentage: 100}, "qa", nil, true},
+		{"equals matches at zero rollout", store.FeatureFlag{Enabled: true, Rules: rules}, "", map[string]string{"plan": "pro"}, true},
+		{"in list matches", store.FeatureFlag{Enabled: true, Rules: rules}, "", map[string]string{"country": "AT"}, true},
+		{"no match falls to rollout", store.FeatureFlag{Enabled: true, Rules: rules}, "", map[string]string{"plan": "free"}, false},
+		{"switched off beats rules", store.FeatureFlag{Rules: rules}, "", map[string]string{"plan": "pro"}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := evaluateTargetedFeatureFlag(tc.flag, tc.env, "u1", tc.attrs); got != tc.want {
+				t.Errorf("evaluate = %t, want %t", got, tc.want)
+			}
+		})
+	}
+
+	// With no environment or attributes, a targeted flag answers as an untargeted one.
+	for _, enabled := range []bool{true, false} {
+		for _, rollout := range []int{0, 37, 100} {
+			plain := store.FeatureFlag{ID: "ff_1", Enabled: enabled, RolloutPercentage: rollout}
+			targeted := plain
+			targeted.Environments, targeted.Rules = envs, rules
+			for _, id := range []string{"", "a", "b", "c", "d"} {
+				if got, want := evaluateTargetedFeatureFlag(targeted, "", id, nil), evaluateFeatureFlag(plain, id); got != want {
+					t.Errorf("enabled=%t rollout=%d id=%q: got %t, want %t", enabled, rollout, id, got, want)
+				}
+			}
+		}
+	}
+}
+
+func TestHandleFeatureFlagTargeting(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedFeatureFlagApp(t, db, "web")
+	token := seedFlagWithReadToken(t, rt, db, cookie, "beta",
+		`{"key":"beta","name":"Beta","enabled":false,"rollout_percentage":0,"environments":{"staging":true},"rules":[{"attribute":"plan","operator":"equals","values":["pro"]}]}`)
+
+	evaluate := func(query, attributes string) (int, bool) {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/flags/evaluate/beta"+query, nil)
+		req.Header.Set("Authorization", "Bearer "+token)
+		if attributes != "" {
+			req.Header.Set(featureFlagAttributesHeader, attributes)
+		}
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		var got evaluateFlagResource
+		_ = json.Unmarshal(rec.Body.Bytes(), &got)
+		return rec.Code, got.Enabled
+	}
+	for _, tc := range []struct {
+		query, attributes string
+		code              int
+		want              bool
+	}{
+		{"", "", http.StatusOK, false},
+		{"?environment=staging", "plan=pro", http.StatusOK, true},
+		{"?environment=staging", "plan=free", http.StatusOK, false},
+		{"?environment=production", "plan=pro", http.StatusOK, false},
+		{"", "plan=a&plan=b", http.StatusBadRequest, false},
+	} {
+		if code, on := evaluate(tc.query, tc.attributes); code != tc.code || on != tc.want {
+			t.Errorf("evaluate(%q, %q) = %d %t, want %d %t", tc.query, tc.attributes, code, on, tc.code, tc.want)
+		}
+	}
+
+	repeated := httptest.NewRequest(http.MethodGet, "/api/v1/flags/evaluate/beta?environment=staging", nil)
+	repeated.Header.Set("Authorization", "Bearer "+token)
+	repeated.Header.Add(featureFlagAttributesHeader, "plan=pro")
+	repeated.Header.Add(featureFlagAttributesHeader, "country=DE")
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, repeated)
+	if rec.Code != http.StatusBadRequest {
+		t.Errorf("two attribute headers = %d, want %d", rec.Code, http.StatusBadRequest)
+	}
+
+	flag, err := db.GetFeatureFlagByKey(t.Context(), "beta")
+	if err != nil {
+		t.Fatalf("load: %v", err)
+	}
+	put := func(body string) int {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/flags/"+flag.ID, body))
+		return rec.Code
+	}
+	if code := put(`{"name":"Beta 2","enabled":true,"rollout_percentage":10}`); code != http.StatusOK {
+		t.Fatalf("partial update status = %d", code)
+	}
+	kept, err := db.GetFeatureFlag(t.Context(), flag.ID)
+	if err != nil || len(kept.Rules) != 1 || !kept.Environments["staging"] {
+		t.Errorf("after partial update = %+v, err %v, want rules and environments kept", kept, err)
+	}
+
+	rule := `{"attribute":"plan","operator":"equals","values":["x"]}`
+	tooMany := `{"name":"x","enabled":true,"rollout_percentage":10,"rules":[` + strings.Repeat(rule+",", maxFeatureFlagRules) + rule + `]}`
+	if code := put(tooMany); code != http.StatusBadRequest {
+		t.Errorf("over the rule limit status = %d, want %d", code, http.StatusBadRequest)
+	}
+	if code := put(`{"name":"x","enabled":true,"rollout_percentage":10,"environments":{},"rules":[]}`); code != http.StatusOK {
+		t.Fatalf("clear status = %d", code)
+	}
+	cleared, err := db.GetFeatureFlag(t.Context(), flag.ID)
+	if err != nil || cleared.Rules != nil || cleared.Environments != nil {
+		t.Errorf("after clear = %+v, err %v", cleared, err)
 	}
 }

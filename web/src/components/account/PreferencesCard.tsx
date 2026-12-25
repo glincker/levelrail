@@ -1,9 +1,19 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { RotateCcwGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import {
+  ArrowRightGlassIcon,
+  ClockGlassIcon,
+  LanguagesGlassIcon,
+  PaletteGlassIcon,
+  RocketGlassIcon,
+  RotateCcwGlassIcon,
+  TriangleAlertGlassIcon,
+} from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import {
   Card,
   CardAction,
@@ -11,25 +21,34 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { GlassTile } from '@/components/ui/glass-tile'
 import { SaveStatus } from '@/components/ui/save-status'
 import { SearchSelect } from '@/components/ui/search-select'
-import { SettingRow, SettingRows } from '@/components/ui/setting-row'
 import { Switch } from '@/components/ui/switch'
 import { InfoTip } from '@/components/ui/info-tip'
 import { SettingsCardSkeleton } from '../settings/SettingsSkeletons'
+import { RailRow } from './AccountCardStates'
 import { DEFAULT_PREFERENCES } from './preferenceDefaults'
 import { LanguageSelect } from '../language/LanguageSelect'
 import { LandingSelect } from './LandingSelect'
-import { useZoneOptions } from './preferenceOptions'
+import { landingFor, useZoneOptions } from './preferenceOptions'
 import { ThemeChoice, type ThemeValue } from './ThemeChoice'
 import { useAutoSavePreferences } from './useAutoSavePreferences'
+import { UserAvatar } from './UserAvatar'
+import { setVisibleInterval } from '../../lib/pageVisibility'
+import { zoneClock } from '../../lib/timezoneOptions'
+import { browserTimezone } from '../../lib/userPreferences'
 import { useQuickstartRestore } from '../../queries/meQuickstart'
 import {
   preferencesQueryOptions,
   type Preferences,
 } from '../../queries/accountSelf'
+import { useSession } from '../../queries/security'
 
-function QuickstartRow({ className }: { className: string }) {
+// One width for every picker in the rail, so their edges line up.
+const CONTROL = 'w-44 md:w-48'
+
+function QuickstartRow() {
   const { t } = useTranslation('getStarted')
   const quickstart = useQuickstartRestore({
     done: t('quickstart.shownAgain'),
@@ -37,30 +56,56 @@ function QuickstartRow({ className }: { className: string }) {
   })
   if (!quickstart.canRestore) return null
   return (
-    <SettingRow
-      className={className}
+    <RailRow
+      icon={
+        <GlassTile size="sm">
+          <RocketGlassIcon />
+        </GlassTile>
+      }
       title={t('quickstart.title')}
-      badge={
+      info={
         <InfoTip label={t('quickstart.title')}>
           {t('quickstart.showAgainHint')}
         </InfoTip>
       }
-    >
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        disabled={quickstart.pending}
-        onClick={quickstart.restore}
-      >
-        {t('quickstart.showAgain')}
-      </Button>
-    </SettingRow>
+      control={
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={quickstart.pending}
+          onClick={quickstart.restore}
+        >
+          {t('quickstart.showAgain')}
+        </Button>
+      }
+    />
   )
 }
 
+/** The wall clock of the chosen zone, so a wrong pick is obvious at once. */
+function ZoneClock({ zone }: { zone: string }) {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const stop = setVisibleInterval(() => setNow(new Date()), 30_000)
+    return () => stop()
+  }, [])
+  return (
+    <span className="tabular-nums">
+      {zoneClock(zone, now)} {zone.split('/').pop()?.replaceAll('_', ' ')}
+    </span>
+  )
+}
+
+const THEME_LABEL = {
+  system: 'preferences.themeBrowser',
+  light: 'preferences.themeLight',
+  dark: 'preferences.themeDark',
+} as const
+
 function PreferencesForm({ saved }: { saved: Preferences }) {
   const { t } = useTranslation('account')
+  const { data: session } = useSession()
   const { draft, apply, patch, save } = useAutoSavePreferences(saved)
   const [now, setNow] = useState(() => new Date())
   const themeLabelId = useId()
@@ -73,19 +118,17 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
     JSON.stringify(draft) === JSON.stringify(DEFAULT_PREFERENCES)
 
   const themeValue: ThemeValue = draft.theme === '' ? 'system' : draft.theme
-  const rowCls =
-    'items-center py-2.5 sm:grid-cols-[minmax(0,1fr)_20rem] md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_20rem]'
 
   return (
     <>
-      <CardHeader>
+      <CardHeader className="items-center">
         <CardTitle className="flex items-center gap-2">
           {t('preferences.title')}
           <InfoTip label={t('preferences.title')}>
             {t('preferences.description')}
           </InfoTip>
         </CardTitle>
-        <CardAction className="flex items-center gap-2">
+        <CardAction className="flex items-center gap-1 self-center">
           <SaveStatus
             state={
               save.isPending ? 'saving' : save.isSuccess ? 'saved' : 'idle'
@@ -93,29 +136,35 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
           />
           <Button
             type="button"
-            size="sm"
+            size="icon-sm"
             variant="ghost"
+            aria-label={t('preferences.reset')}
+            title={t('preferences.reset')}
             disabled={isDefault || save.isPending}
             onClick={() => apply(DEFAULT_PREFERENCES)}
           >
-            <RotateCcwGlassIcon size="1.4em" aria-hidden="true" />
-            {t('preferences.reset')}
+            <RotateCcwGlassIcon aria-hidden="true" />
           </Button>
         </CardAction>
       </CardHeader>
-      <CardContent>
-        <SettingRows>
-          <SettingRow
-            className={rowCls}
-            title={<label htmlFor={zoneId}>{t('preferences.timezone')}</label>}
-            badge={
-              <InfoTip label={t('preferences.timezone')}>
-                {t('preferences.timezoneHint')}
-              </InfoTip>
-            }
-          >
+      <CardContent className="-mt-4 -mb-2">
+        <RailRow
+          icon={
+            <GlassTile size="sm">
+              <ClockGlassIcon />
+            </GlassTile>
+          }
+          title={<label htmlFor={zoneId}>{t('preferences.timezone')}</label>}
+          info={
+            <InfoTip label={t('preferences.timezone')}>
+              {t('preferences.timezoneHint')}
+            </InfoTip>
+          }
+          hint={<ZoneClock zone={draft.timezone || browserTimezone()} />}
+          control={
             <SearchSelect
               id={zoneId}
+              className={CONTROL}
               options={zoneOptions}
               value={draft.timezone}
               onValueChange={(v) => patch({ timezone: v })}
@@ -129,76 +178,116 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
                 if (open) setNow(new Date())
               }}
             />
-          </SettingRow>
-          <SettingRow
-            className={rowCls}
-            title={
-              <label htmlFor={languageId}>{t('preferences.language')}</label>
-            }
-            badge={
-              <InfoTip label={t('preferences.language')}>
-                {t('preferences.languageHint')}
-              </InfoTip>
-            }
-          >
+          }
+        />
+        <RailRow
+          icon={
+            <GlassTile size="sm">
+              <LanguagesGlassIcon />
+            </GlassTile>
+          }
+          title={
+            <label htmlFor={languageId}>{t('preferences.language')}</label>
+          }
+          info={
+            <InfoTip label={t('preferences.language')}>
+              {t('preferences.languageHint')}
+            </InfoTip>
+          }
+          control={
             <LanguageSelect
               id={languageId}
+              className={CONTROL}
               allowDefault
               value={draft.language}
               onChange={(v) => patch({ language: v })}
             />
-          </SettingRow>
-          <SettingRow
-            className={rowCls}
-            title={<span id={themeLabelId}>{t('preferences.theme')}</span>}
-            badge={
-              <InfoTip label={t('preferences.theme')}>
-                {t('preferences.themeHint')}
-              </InfoTip>
-            }
-          >
+          }
+        />
+        <RailRow
+          icon={
+            <GlassTile size="sm">
+              <PaletteGlassIcon />
+            </GlassTile>
+          }
+          title={<span id={themeLabelId}>{t('preferences.theme')}</span>}
+          info={
+            <InfoTip label={t('preferences.theme')}>
+              {t('preferences.themeHint')}
+            </InfoTip>
+          }
+          hint={t(THEME_LABEL[themeValue])}
+          control={
             <ThemeChoice
+              compact
               value={themeValue}
               labelledBy={themeLabelId}
               onChange={(v) => patch({ theme: v })}
             />
-          </SettingRow>
-          <SettingRow
-            className={rowCls}
-            title={
-              <label htmlFor={landingId}>{t('preferences.landing')}</label>
-            }
-            badge={
-              <InfoTip label={t('preferences.landing')}>
-                {t('preferences.landingHint')}
-              </InfoTip>
-            }
-          >
-            <LandingSelect
-              id={landingId}
-              value={draft.landing_page}
-              onChange={(v) => patch({ landing_page: v })}
+          }
+        />
+        <RailRow
+          icon={
+            <GlassTile size="sm">
+              {landingFor(draft.landing_page).icon}
+            </GlassTile>
+          }
+          title={<label htmlFor={landingId}>{t('preferences.landing')}</label>}
+          info={
+            <InfoTip label={t('preferences.landing')}>
+              {t('preferences.landingHint')}
+            </InfoTip>
+          }
+          control={
+            <div className={CONTROL}>
+              <LandingSelect
+                hideIcon
+                id={landingId}
+                value={draft.landing_page}
+                onChange={(v) => patch({ landing_page: v })}
+              />
+            </div>
+          }
+        />
+        <RailRow
+          icon={
+            <UserAvatar
+              name={session.display_name || session.username}
+              seed={session.username}
+              email={
+                session.username.includes('@') ? session.username : undefined
+              }
+              gravatar={draft.gravatar}
+              size="sm"
             />
-          </SettingRow>
-          <SettingRow
-            className={rowCls}
-            title={
-              <label htmlFor={gravatarId}>{t('preferences.gravatar')}</label>
-            }
-            badge={
-              <InfoTip label={t('preferences.gravatar')}>
-                {t('preferences.gravatarHint')}
-              </InfoTip>
-            }
-          >
+          }
+          title={
+            <label htmlFor={gravatarId}>{t('preferences.gravatar')}</label>
+          }
+          info={
+            <InfoTip label={t('preferences.gravatar')}>
+              {t('preferences.gravatarHint')}
+            </InfoTip>
+          }
+          control={
             <Switch
               id={gravatarId}
               checked={draft.gravatar}
               onCheckedChange={(checked) => patch({ gravatar: checked })}
             />
-          </SettingRow>
-          <QuickstartRow className={rowCls} />
-        </SettingRows>
+          }
+        />
+        <QuickstartRow />
+        <Link
+          to="/settings/appearance"
+          className={cn(
+            buttonVariants({ variant: 'link', size: 'sm' }),
+            'px-0',
+          )}
+        >
+          {t('preferences.moreAppearance')}
+          <ArrowRightGlassIcon aria-hidden="true" />
+        </Link>
       </CardContent>
     </>
   )
@@ -238,7 +327,7 @@ export function PreferencesCard() {
     )
   }
   return (
-    <Card>
+    <Card id="preferences" className="scroll-mt-24">
       <PreferencesForm saved={prefs.data} />
     </Card>
   )

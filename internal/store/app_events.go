@@ -60,6 +60,8 @@ const (
 	AppEventImageLost = "image_lost"
 	// AppEventSelfHeal marks a repair the reconciler made on its own; Detail starts with the reason code.
 	AppEventSelfHeal = "self_heal"
+	// AppEventContainerStop is one measured stop of a container, Detail says if it had to be killed.
+	AppEventContainerStop = "container_stop"
 )
 
 const (
@@ -161,6 +163,47 @@ func (db *DB) ListAppEvents(ctx context.Context, name string, before *AppEventCu
 		return nil, fmt.Errorf("store: list app events for %q: %w", name, err)
 	}
 	defer func() { _ = rows.Close() }()
+	out, err := scanAppEvents(rows)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// ListRecentAppEvents returns up to perApp newest events of one kind for each named app, newest first, in one statement.
+func (db *DB) ListRecentAppEvents(ctx context.Context, names []string, kind string, perApp int) (map[string][]AppEvent, error) {
+	if len(names) == 0 {
+		return map[string][]AppEvent{}, nil
+	}
+	if perApp <= 0 {
+		perApp = defaultAppEventListLimit
+	}
+	namesJSON, err := json.Marshal(names)
+	if err != nil {
+		return nil, fmt.Errorf("store: marshal app names: %w", err)
+	}
+	rows, err := db.QueryContext(ctx, `
+		SELECT id, app_name, kind, actor, title, detail, keys, created_at FROM (
+			SELECT *, ROW_NUMBER() OVER (PARTITION BY app_name ORDER BY created_at DESC, id DESC) AS rn
+			FROM app_events WHERE kind = ? AND app_name IN (SELECT value FROM json_each(?))
+		) WHERE rn <= ? ORDER BY app_name, created_at DESC, id DESC
+	`, kind, string(namesJSON), perApp)
+	if err != nil {
+		return nil, fmt.Errorf("store: list recent app events: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	events, err := scanAppEvents(rows)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string][]AppEvent{}
+	for _, e := range events {
+		out[e.AppName] = append(out[e.AppName], e)
+	}
+	return out, nil
+}
+
+func scanAppEvents(rows *sql.Rows) ([]AppEvent, error) {
 	var out []AppEvent
 	for rows.Next() {
 		var (
@@ -199,10 +242,16 @@ type AppliedConfig struct {
 	// HeldUntil is when the held previous release is due for removal, zero
 	// when none is held.
 	HeldUntil time.Time
+	// CopyHash is the settings hash of the released copy a container was recreated from, else empty. Never stored.
+	CopyHash string
 }
 
 // SaveAppliedConfig replaces name's applied config snapshot.
 func (db *DB) SaveAppliedConfig(ctx context.Context, c AppliedConfig) error {
+	return saveAppliedConfig(ctx, db, c)
+}
+
+func saveAppliedConfig(ctx context.Context, db execContexter, c AppliedConfig) error {
 	hashes, err := json.Marshal(nonNilMap(c.EnvHashes))
 	if err != nil {
 		return fmt.Errorf("store: marshal applied env hashes: %w", err)
@@ -226,6 +275,23 @@ func (db *DB) SaveAppliedConfig(ctx context.Context, c AppliedConfig) error {
 	`, c.ServiceName, c.Release, string(hashes), string(fields), at.UTC().Format(appEventTimeFormat))
 	if err != nil {
 		return fmt.Errorf("store: save applied config for %q: %w", c.ServiceName, err)
+	}
+	return nil
+}
+
+// BackfillAppliedFields adds fields a snapshot of release does not have yet.
+// Known values are never replaced, so a pending change stays pending. When the app was saved after the container went
+// live, fields may name settings the container never got, so AppliedFieldUnknown is stored and they read as pending.
+func (db *DB) BackfillAppliedFields(ctx context.Context, name, release string, fields map[string]string) error {
+	for field, value := range fields {
+		if _, err := db.ExecContext(ctx, `
+			UPDATE applied_config SET fields = json_set(fields, '$.' || ?, CASE WHEN EXISTS (
+				SELECT 1 FROM desired_services s WHERE s.name = applied_config.service_name
+				AND julianday(s.updated_at) > julianday(applied_config.applied_at)) THEN ? ELSE ? END)
+			WHERE service_name = ? AND release = ? AND json_type(fields, '$.' || ?) IS NULL
+		`, field, AppliedFieldUnknown, value, name, release, field); err != nil {
+			return fmt.Errorf("store: backfill applied field %q for %q: %w", field, name, err)
+		}
 	}
 	return nil
 }
@@ -294,5 +360,5 @@ func (db *DB) DeleteAppTimelineData(ctx context.Context, name string) error {
 	if _, err := db.ExecContext(ctx, `DELETE FROM applied_config WHERE service_name = ?`, name); err != nil {
 		return fmt.Errorf("store: delete applied config for %q: %w", name, err)
 	}
-	return nil
+	return db.DeleteReleasedSettings(ctx, name)
 }

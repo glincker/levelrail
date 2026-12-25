@@ -1,6 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { InfoGlassIcon } from '@thesvg/ui-react'
-import { useFirewallTraffic, type FwTopTable } from '../../queries/firewallEdge'
+import {
+  useFirewallTraffic,
+  type FwSelection,
+  type FwTopTable,
+} from '../../queries/firewallEdge'
 import { LoadError } from './LoadError'
 import { TopList, TopListSkeleton } from './TopList'
 import type { FirewallActions } from './useFirewallActions'
@@ -21,14 +25,14 @@ function spanFor(i: number, n: number): string {
 
 /** TrafficView shows who and what is hitting the instance: approximate top tables for the last hour. */
 export function TrafficView({
-  scope,
+  selection,
   actions,
 }: {
-  scope: string
+  selection: FwSelection
   actions: FirewallActions
 }) {
   const { t } = useTranslation('firewall')
-  const { data, error, refetch } = useFirewallTraffic(scope)
+  const { data, error, refetch } = useFirewallTraffic(selection)
 
   const titles: Record<FwTopTable, string> = {
     ip: t('traffic.ips'),

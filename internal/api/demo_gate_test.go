@@ -205,6 +205,36 @@ func TestDemoReadDenylistMatchesRegisteredRoutes(t *testing.T) {
 	}
 }
 
+func TestDemoDeniesReadsThatCallTheGitProvider(t *testing.T) {
+	e := newDemoTestEnv(t)
+	for _, target := range []string{"/api/v1/apps/web/errors/fp/suspects", "/api/v1/apps/web/deploys/release-notes?from=a"} {
+		if rec := e.do(http.MethodGet, target, nil); rec.Code != http.StatusForbidden || demoErrCode(t, rec) != demoCodeDisabled {
+			t.Errorf("GET %s = %d %s, want 403 %s", target, rec.Code, rec.Body, demoCodeDisabled)
+		}
+	}
+}
+
+// The visitor reads root GETs, so the plan of the shared account would list every visitor's address.
+func TestDemoHidesOffboardingAndEnable(t *testing.T) {
+	e := newDemoTestEnv(t)
+	base := "/api/v1/users/" + demoTestVisitorID
+	if rec := e.do(http.MethodGet, base+"/offboarding", nil); rec.Code != http.StatusForbidden || demoErrCode(t, rec) != demoCodeDisabled {
+		t.Errorf("GET offboarding = %d %s", rec.Code, rec.Body)
+	}
+	for _, p := range []string{"/offboarding", "/enable"} {
+		if rec := e.do(http.MethodPost, base+p, nil); rec.Code != http.StatusForbidden || demoErrCode(t, rec) != demoCodeReadonly {
+			t.Errorf("POST %s = %d %s", p, rec.Code, rec.Body)
+		}
+	}
+}
+
+func TestDemoDeniesLogSearchExport(t *testing.T) {
+	e := newDemoTestEnv(t)
+	if rec := e.do(http.MethodGet, "/api/v1/logs/search/export?format=csv", nil); rec.Code != http.StatusForbidden || demoErrCode(t, rec) != demoCodeDisabled {
+		t.Errorf("status = %d %s, want 403 %s", rec.Code, rec.Body, demoCodeDisabled)
+	}
+}
+
 func TestDemoReadElevation(t *testing.T) {
 	e := newDemoTestEnv(t)
 	tests := []struct {

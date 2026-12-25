@@ -1,0 +1,43 @@
+{
+  "title": "上线前先试用版本",
+  "hint": "在私有地址上与线上应用并行运行新版本。访客仍访问线上版本。",
+  "start": "试用版本",
+  "startTitle": "试用 {{name}} 的版本",
+  "starting": "正在启动...",
+  "cancel": "取消",
+  "source": "版本来源",
+  "from": {
+    "ref": "从 Git 构建",
+    "image": "使用镜像"
+  },
+  "label": {
+    "ref": "分支、标签或提交",
+    "image": "镜像"
+  },
+  "refHint": "留空则构建已连接的分支。",
+  "helpers": "同时运行初始化容器和边车",
+  "helpersHint": "它们使用应用的变量，因此其中的迁移会更改真实数据库。",
+  "onTrial": "正在试用 {{version}}",
+  "visitorsStay": "访客仍访问线上版本。",
+  "waitingApproval": "等待批准后上线。",
+  "removed": "移除时间",
+  "open": "打开",
+  "makeLive": "上线",
+  "discard": "放弃",
+  "tryAgain": "重试",
+  "promoteTitle": "将此版本上线到 {{name}}?",
+  "promoteDescription": "部署您试用过的同一版本，并执行常规部署检查。随后移除私有地址。",
+  "discardTitle": "放弃此版本?",
+  "discardDescription": "停止副本并移除其私有地址。线上应用不受影响。",
+  "servicesLabel": "要试用的服务",
+  "serviceOnTrial": "{{service}}（试用中）",
+  "servicesHint": "此仓库会一起部署这些服务。只有所选服务会被构建并上线，其他服务保持不变。",
+  "serviceBlocked": "此服务目前无法试用：{{reason}}。",
+  "status": {
+    "building": "构建中",
+    "starting": "启动中",
+    "ready": "可以打开",
+    "failed": "失败",
+    "removing": "正在移除"
+  }
+}

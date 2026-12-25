@@ -93,3 +93,29 @@ func TestRun_ImagesProtect_AddAndList(t *testing.T) {
 		t.Errorf("stdout = %q", stdout)
 	}
 }
+
+func TestRun_ImagesKeep_FollowsTheJob(t *testing.T) {
+	polls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		res := apiclient.ImageKeepResponse{PlanHash: "h", Registry: "reg.example.com", Items: []apiclient.ImageKeepItem{{App: "web", Status: "ready"}}}
+		switch r.URL.Path {
+		case "/api/v1/images/keep/job":
+			polls++
+			res.State, res.Kept, res.Items[0].Status = "done", 1, "kept"
+		default:
+			var req apiclient.ImageKeepRequest
+			_ = json.NewDecoder(r.Body).Decode(&req)
+			if res.DryRun = req.DryRun; !req.DryRun {
+				res.State = "running"
+				w.WriteHeader(http.StatusAccepted)
+			}
+		}
+		_ = json.NewEncoder(w).Encode(res)
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"images", "keep", "web", "--yes", "--api-url", srv.URL})
+	if polls != 1 || !strings.Contains(stdout, "1 kept, 0 failed.") {
+		t.Errorf("polls = %d, stdout = %q", polls, stdout)
+	}
+}

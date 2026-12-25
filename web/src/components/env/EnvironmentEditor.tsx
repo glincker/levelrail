@@ -1,5 +1,12 @@
 import { copyText } from '@/lib/clipboard'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { ListGlassIcon, RefreshCwGlassIcon } from '@thesvg/ui-react'
 import type { AppDetail } from '../../types/appDetail'
@@ -16,7 +23,9 @@ import {
   useUpdateEnvSettings,
   type ExportFormat,
 } from '../../queries/envProtection'
+import { useEnvNotes } from '../../queries/envNotes'
 import { useEnvEditorState } from '../../hooks/useEnvEditorState'
+import { useUnsavedGuard } from '../../hooks/useUnsavedGuard'
 import { envFileTooLarge, useEnvFileDrop } from '../../hooks/useEnvFileDrop'
 import { parseEnvBlock } from '../../lib/envParse'
 import { useRevealedValues } from '../../hooks/useRevealedValues'
@@ -31,6 +40,7 @@ import { HelpLink } from '../HelpLink'
 import { BoundEnvSection } from './BoundEnvSection'
 import { AddVariableRow } from './AddVariableRow'
 import { EnvEditorToolbar } from './EnvEditorToolbar'
+import { RuntimeSettingsButton } from '../settingsKit/RuntimeSettingsButton'
 import { EnvPolicyNotice } from './EnvPolicyNotice'
 import { EnvRowList } from './EnvRowList'
 import { ENV_ROW_GRID, EnvVarRow } from './EnvVarRow'
@@ -56,7 +66,12 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Textarea } from '@/components/ui/textarea'
 import { toast, toastAction } from '@/components/ui/toast'
 
+const RenameVariableDialog = lazy(() => import('./RenameVariableDialog'))
+const EnvNoteDialog = lazy(() => import('./EnvNoteDialog'))
+
 // A name filter only helps once the list no longer fits on a screen.
+const REVEAL_KEYS = ['auth.secret_reveal'] as const
+
 const FILTER_AFTER = 8
 
 function download(name: string, text: string, json: boolean) {
@@ -88,7 +103,10 @@ export function EnvironmentEditor({
   const { t } = useTranslation('envEditor')
   const { t: tc } = useTranslation('envContract')
   const state = useEnvEditorState(app)
+  const { t: ti } = useTranslation('inlineSettings')
   const settings = useEnvSettings(app.name)
+  const notes = useEnvNotes(app.name).data
+  const [noteKey, setNoteKey] = useState<string | null>(null)
   const revealed = useRevealedValues()
   const updateSettings = useUpdateEnvSettings(app.name)
   const convert = useConvertToSecret(app.name)
@@ -100,11 +118,15 @@ export function EnvironmentEditor({
   const [mode, setMode] = useState<'table' | 'bulk'>('table')
   const [filter, setFilter] = useState('')
   const [bulkText, setBulkText] = useState('')
+  const [bulkStart, setBulkStart] = useState('')
+  const guard = useUnsavedGuard(mode === 'bulk' && bulkText !== bulkStart)
+  const retypeBlocked = state.retypeKeys.length > 0
   const [adding, setAdding] = useState<{ key?: string } | null>(null)
   const [reviewOpen, setReviewOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [convertKey, setConvertKey] = useState<string | null>(null)
+  const [renameKey, setRenameKey] = useState<string | null>(null)
   const [focusNote, setFocusNote] = useState<{
     key: string
     reason: string
@@ -252,7 +274,9 @@ export function EnvironmentEditor({
 
   const toggleMode = () => {
     if (mode === 'table') {
-      setBulkText(rowsToDotenv(state.rows, revealed.values))
+      const text = rowsToDotenv(state.rows, revealed.values)
+      setBulkText(text)
+      setBulkStart(text)
       setMode('bulk')
       return
     }
@@ -334,6 +358,21 @@ export function EnvironmentEditor({
       onConvert={() => {
         setConvertKey(row.key)
       }}
+      onRename={
+        state.dirty
+          ? undefined
+          : () => {
+              setRenameKey(row.key)
+            }
+      }
+      note={row.origin === 'own' ? notes?.[row.key] : undefined}
+      onNote={
+        notes && row.original
+          ? () => {
+              setNoteKey(row.key)
+            }
+          : undefined
+      }
     />
   )
 
@@ -371,6 +410,7 @@ export function EnvironmentEditor({
             setSaveError(null)
             setReviewOpen(true)
           }}
+          reviewBlocked={retypeBlocked}
           onDiscard={state.discard}
           filter={canFilter && mode === 'table' ? filter : undefined}
           onFilter={setFilter}
@@ -382,6 +422,18 @@ export function EnvironmentEditor({
           {drop.over ? t('drop.release') : t('drop.hint')}
         </p>
         <EnvPolicyNotice settings={policy} />
+        <div className="flex justify-end">
+          <RuntimeSettingsButton
+            title={ti('titles.secretReveal')}
+            settingKeys={REVEAL_KEYS}
+            onClosed={() => void settings.refetch()}
+          />
+        </div>
+        {retypeBlocked ? (
+          <p role="status" className="text-sm text-warning">
+            {t('value.retypeBlocked', { keys: state.retypeKeys.join(', ') })}
+          </p>
+        ) : null}
         {focusNote ? (
           <p role="status" className="text-sm text-warning">
             {tc('focusNote', {
@@ -617,7 +669,7 @@ export function EnvironmentEditor({
       ) : null}
       <ReviewChangesDialog
         open={reviewOpen}
-        confirmDisabled={state.lockedBlocked}
+        confirmDisabled={state.lockedBlocked || retypeBlocked}
         changes={state.changes}
         saving={saving}
         error={saveError}
@@ -629,6 +681,19 @@ export function EnvironmentEditor({
         }}
         onOpenChange={setReviewOpen}
       />
+      {guard}
+      {noteKey !== null ? (
+        <Suspense fallback={null}>
+          <EnvNoteDialog
+            app={app.name}
+            envKey={noteKey}
+            note={notes?.[noteKey] ?? ''}
+            onClose={() => {
+              setNoteKey(null)
+            }}
+          />
+        </Suspense>
+      ) : null}
       <StepUpDialog
         scope={gate.pending?.scope ?? null}
         subject={gate.pending?.subject}
@@ -637,6 +702,17 @@ export function EnvironmentEditor({
         }}
         onCancel={gate.cancel}
       />
+      {renameKey !== null ? (
+        <Suspense fallback={null}>
+          <RenameVariableDialog
+            app={app.name}
+            name={renameKey}
+            onClose={() => {
+              setRenameKey(null)
+            }}
+          />
+        </Suspense>
+      ) : null}
       <ConfirmDialog
         open={convertKey !== null}
         onOpenChange={(open) => {

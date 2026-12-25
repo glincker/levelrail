@@ -44,7 +44,7 @@ export function SecurityChip({ security }: { security: ReachSecurity }) {
   const variant =
     security === 'secure'
       ? 'success'
-      : security === 'selfSigned'
+      : security === 'selfSigned' || security === 'pending'
         ? 'warning'
         : 'outline'
   return (

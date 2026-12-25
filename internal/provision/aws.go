@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sort"
 
@@ -332,6 +333,31 @@ func (a *AWS) GetServer(ctx context.Context, id string) (ServerStatus, string, e
 		}
 	}
 	return "", "", fmt.Errorf("provision: aws get server %q: not found", id)
+}
+
+// ServerRemoved reports whether the instance is terminated. EC2 still lists one for about an hour after that.
+func (a *AWS) ServerRemoved(ctx context.Context, id string) (bool, error) {
+	region, instanceID, err := decodeAWSServerID(id)
+	if err != nil {
+		return false, fmt.Errorf("provision: aws server removed: %w", err)
+	}
+	client, err := a.client(ctx, region)
+	if err != nil {
+		return false, fmt.Errorf("provision: aws server removed %q: %w", id, err)
+	}
+	out, err := client.DescribeInstances(ctx, &ec2.DescribeInstancesInput{InstanceIds: []string{instanceID}})
+	if errors.Is(classifyAWS(err), ErrInstanceNotFound) {
+		return true, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("provision: aws server removed %q: %w", id, err)
+	}
+	for _, res := range out.Reservations {
+		for _, inst := range res.Instances {
+			return inst.State != nil && inst.State.Name == types.InstanceStateNameTerminated, nil
+		}
+	}
+	return false, fmt.Errorf("provision: aws server removed %q: empty answer", id)
 }
 
 // DeleteServer terminates the EC2 instance. The shared security group

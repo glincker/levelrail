@@ -47,7 +47,7 @@ func pitrUsage(prog string) string {
   %[1]s pitr base-backups list <database> [flags]                                  list physical base backup attempts
   %[1]s pitr base-backups trigger <database> --target ID [flags]                   trigger a manual physical base backup
   %[1]s pitr restores <database> [flags]                                           list point-in-time restore attempts
-  %[1]s pitr restore <database> --base-backup ID --target-time RFC3339 [--confirm NAME] [flags]
+  %[1]s pitr restore <database> --target-time RFC3339 [--base-backup ID] [--dry-run] [--confirm NAME] [flags]
                                                                                      restore a database to an exact point in time (destructive)
   %[1]s pitr oplog enable|disable|status <database> [flags]                        MongoDB oplog capture
 

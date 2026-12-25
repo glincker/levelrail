@@ -79,18 +79,21 @@
     "copySql": "Copiar SQL de migración",
     "copied": "SQL de migración copiado",
     "review": "Revísalo antes de ejecutarlo. Levelrail nunca ejecuta este SQL.",
+    "dataLoss": "puede perder datos",
     "group": {
       "added": "Añadidos",
       "removed": "Eliminados",
       "changed": "Cambiados"
     },
     "object": {
+      "schema": "esquema",
       "table": "tabla",
       "column": "columna",
       "index": "índice",
       "constraint": "restricción",
       "view": "vista",
-      "sequence": "secuencia"
+      "sequence": "secuencia",
+      "enum": "tipo enum"
     }
   },
   "masking": {
@@ -128,5 +131,48 @@
     "loadFailed": "No se pudieron cargar las reglas de enmascaramiento: {{error}}",
     "onBranch": "Esta es una rama. Defina las reglas de enmascaramiento en la base de datos de origen {{root}}.",
     "unsupported": "El enmascaramiento solo está disponible para Postgres, no para {{engine}}."
+  },
+  "refresh": {
+    "open": "Actualizar",
+    "title": "Actualizar {{name}}",
+    "description": "Reemplaza los datos de esta rama con una copia nueva de su base de origen. La dirección y las credenciales no cambian.",
+    "masked": "Los datos nuevos se enmascaran con las reglas más recientes antes de llegar a esta rama.",
+    "unmasked": "Es una copia completa sin enmascarar.",
+    "refused": "Esta rama no se puede actualizar ahora: {{reason}}.",
+    "on": "Activa",
+    "paused": "En pausa",
+    "newColumns": "La base de datos de origen tiene columnas nuevas sin regla de enmascaramiento: {{columns}}. Añade reglas para las sensibles y vuelve a guardar la programación. Las columnas sin regla se copian sin enmascarar.",
+    "next": "Próxima actualización {{date}}",
+    "pause": "Pausar",
+    "remove": "Quitar programación",
+    "cron": "Programación (cron)",
+    "timezone": "Zona horaria",
+    "minInterval": "Tiempo mínimo entre actualizaciones: {{interval}}",
+    "warning": "Se reemplazan todos los cambios hechos en esta rama y se cierran las conexiones abiertas. Si una actualización falla, se conservan los datos anteriores.",
+    "runs": "Actualizaciones recientes",
+    "noRuns": "Todavía no hay actualizaciones.",
+    "runNow": "Actualizar ahora",
+    "save": "Guardar programación",
+    "saved": "Programación guardada",
+    "noAccess": "No tienes acceso a los ajustes de actualización de esta rama.",
+    "loadFailed": "No se pudieron cargar los ajustes de actualización: {{error}}",
+    "done": {
+      "run": "Actualización iniciada",
+      "pause": "Programación en pausa",
+      "remove": "Programación quitada"
+    },
+    "status": {
+      "running": "Actualizando",
+      "succeeded": "Actualizada",
+      "failed": "Falló",
+      "unknown": "Sin confirmar",
+      "skipped": "Omitida",
+      "missed": "Perdida",
+      "interrupted": "Interrumpida"
+    },
+    "startedBy": {
+      "schedule": "Programada",
+      "manual": "Manual"
+    }
   }
 }

@@ -48,7 +48,11 @@ func parityWave4Verbs() map[string]map[string]extraVerb {
 			"account-probe":        {pv: pathVerb{mPost, "/api/v1/cloud-accounts/%s/probe", "<id>", 1, "probe a cloud account for what it can reach", false}},
 			"aws-control-identity": {pv: pathVerb{mGet, "/api/v1/cloud-accounts/aws/control-identity", "", 0, "the AWS identity Levelrail acts as", false}},
 		},
+		"apps": {
+			"visual-compare": {pv: pathVerb{mGet, "/api/v1/apps/%s/deploys/visual-compare", "<name>", 1, "compare the pictures of two deploys, --param from=<id> and optionally to=<id>", false}, params: true},
+		},
 		"databases": {
+			"session-cancel": {pv: pathVerb{mPost, "/api/v1/databases/%s/sessions/%s/cancel", "<name> <pid>", 2, "stop the statement one session is running", false}, ask: "cancel the running statement"},
 			"external-parse": {pv: pathVerb{mPost, "/api/v1/external-databases/parse", "", 0, "split a connection string into its parts with --set url=<value>", true}},
 		},
 		"pipelines": {

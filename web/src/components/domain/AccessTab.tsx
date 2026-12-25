@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -7,13 +8,15 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { DomainBasicAuthControl } from '../DomainBasicAuthControl'
 import { DomainWafControl } from '../DomainWafControl'
-import { useGeoLookup } from '../../queries/domainPolicies'
+import { domainPolicyKeys, useGeoLookup } from '../../queries/domainPolicies'
+import { RuntimeSettingsButton } from '../settingsKit/RuntimeSettingsButton'
 import { PreviewControls } from './PreviewControls'
 import { FieldMessage, NativeSelect, SaveBar, Section } from './PolicyShared'
 import { splitList } from './policyUtils'
 import { usePolicyEditor } from './usePolicyEditor'
 import type { DomainPolicies, GeoSpec } from '../../queries/domainPolicyTypes'
 
+const GEO_KEYS = ['ingress.geoip_database'] as const
 const DEFAULT_GEO: GeoSpec = {
   mode: 'deny',
   countries: [],
@@ -78,6 +81,8 @@ export function AccessTab({
   policies: DomainPolicies
 }) {
   const { t } = useTranslation('domainPolicies')
+  const { t: ti } = useTranslation('inlineSettings')
+  const queryClient = useQueryClient()
   const saved = policies.policy.geo ?? DEFAULT_GEO
   const ed = usePolicyEditor(app, domain, 'geo', saved)
   const g = ed.draft
@@ -103,6 +108,15 @@ export function AccessTab({
             {geo.error ? (
               <span className="text-destructive">{geo.error}</span>
             ) : null}
+            <RuntimeSettingsButton
+              title={ti('titles.geoip')}
+              settingKeys={GEO_KEYS}
+              onClosed={() =>
+                void queryClient.invalidateQueries({
+                  queryKey: domainPolicyKeys.all(app, domain),
+                })
+              }
+            />
           </div>
           {!geo.active ? (
             <p className="text-xs text-muted-foreground">

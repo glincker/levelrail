@@ -15,6 +15,18 @@ const LogDrainCard = lazy(() =>
   })),
 )
 
+const AppTrackingCard = lazy(() =>
+  import('../../../components/errorTracking/AppTrackingCard').then((m) => ({
+    default: m.AppTrackingCard,
+  })),
+)
+
+const MissedLogs = lazy(() =>
+  import('../../../components/logDrainResend/MissedLogs').then((m) => ({
+    default: m.MissedLogs,
+  })),
+)
+
 // Below the fold, split out so the tab chunk stays within its budget.
 const AppModelsCard = lazy(() =>
   import('../../../components/AppModelsCard').then((m) => ({
@@ -41,6 +53,9 @@ function IntegrationsSection() {
 
   return (
     <div className="space-y-6">
+      <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+        <AppTrackingCard appName={name} />
+      </Suspense>
       <AppIntegrationsCard appName={name} />
       <CredentialBrokersPanel appName={name} />
       <StorageAttachmentCard app={app} />
@@ -48,6 +63,11 @@ function IntegrationsSection() {
       <Suspense fallback={<Skeleton className="h-40 w-full" />}>
         <LogDrainCard app={app} />
       </Suspense>
+      {app.log_drain?.enabled ? (
+        <Suspense fallback={null}>
+          <MissedLogs appName={name} />
+        </Suspense>
+      ) : null}
       <DatabaseAttachmentCard app={app} />
       <DatabaseConnectionsCard app={app} />
       <Suspense fallback={null}>

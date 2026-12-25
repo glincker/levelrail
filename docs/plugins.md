@@ -5,7 +5,7 @@ description: "Run signed, operator-approved plugins in locked-down containers. T
 "og:url": "https://docs.levelrail.com/plugins"
 ---
 
-A plugin is a separate program that extends the control plane without being loaded into it. It runs in its own container, talks to the control plane over a local socket, and can only do what you approved. It supports three kinds: a notification channel that delivers alert events somewhere the built-in channels do not, a panel provider, and a DNS provider that writes DNS records (see [DNS provider plugins](/plugins-first-party#dns-provider-plugins)).
+A plugin is a separate program that extends the control plane without being loaded into it. It runs in its own container, talks to the control plane over a local socket, and can only do what you approved. It supports four kinds: a notification channel that delivers alert events somewhere the built-in channels do not, a panel provider, a DNS provider that writes DNS records (see [DNS provider plugins](/plugins-first-party#dns-provider-plugins)) and a cloud provider that creates servers.
 
 Plugins are experimental and off by default. Set `APP_EXPERIMENTAL=plugins` and restart (see [experimental features](/experimental-features)). The decisions behind this design are in ADR 034.
 
@@ -102,9 +102,55 @@ levelrail-cli plugins uninstall example-notify
 
 An upgrade is a new signed package for an installed plugin. If it asks for an ability or an outbound host the installed version did not, the plugin is stopped and loses its approval until you approve the wider set (the dashboard shows the added abilities highlighted, and approving there grants exactly the listed set). An upgrade that asks for the same or less keeps your approval and the plugin keeps running on the new image. Use `disable` to stop a plugin and keep its approval, and `uninstall` to delete it. If the container cannot be removed right away the plugin stays in a removing state and cleanup is retried.
 
+## Change a plugin's settings
+
+A plugin installed from the marketplace may need settings before it can work. The Plugins page shows **Needs settings** when a running plugin declares a required field that is still empty. Press **Configure** to fill in the form. A JSON editor is offered when the plugin is stopped or declares no fields.
+
+```bash
+levelrail-cli plugins config get mailgun
+levelrail-cli plugins config set mailgun domain=mg.example.com from=alerts@example.com to=ops@example.com
+levelrail-cli plugins config set zulip base_url=https://zulip.example.com stream=ops --confirm-hosts zulip.example.com
+```
+
+Saving restarts an enabled plugin. If it does not start, the previous settings and hosts are restored and the answer names the start failure. If the server itself stops during that restart, the new settings stay saved, so check them once it is back. A change that lets the plugin reach a new host is saved only after you confirm exactly those hosts. A `cloud_provider` plugin never gets extra hosts from its settings.
+
+Fields marked secret, named like a password or token, or holding a value that looks like a credential (a URL with a password, for example) are never shown. Every response that carries settings (`config get`, `list --json`, `show --json`, the API) puts `__unchanged_secret__` in their place. Until a plugin has run since the control plane started, its secret fields are not known, so every text and number value is hidden this way. The same holds for a plugin that publishes no schema, or one that uses more than plain `properties` and `items`.
+
+Sending `__unchanged_secret__` back, through `config set`, `upgrade --config` or the API, keeps the stored value. `null` in a JSON file removes it, and so does **Remove saved value** in the form. The marker is refused for a field with nothing stored, and in an install or upgrade signed by another key than the installed package. A save also keeps a hidden value that is left out or sent as an empty string. In a list, hidden values are kept only while the number and order of the entries stay the same; otherwise send the whole list with its real values. API keys belong in the credential of the channel or provider that uses the plugin, not in its settings.
+
+## Before you remove a plugin
+
+Disabling or removing a plugin stops whatever depends on it. In the dashboard, Disable and Uninstall (in the installed list, the marketplace and the provider page) first list it: notification channels of the plugin's kind and what is routed to them (alert rules, deploy notices, alert routes, on-call schedules), the DNS choice, servers the plugin created that are not known to be gone, and dashboard panels (information only). If something cannot be read, the list says so instead of calling the plugin unused.
+
+```bash
+levelrail-cli plugins uses example-notify
+levelrail-cli plugins disable example-notify --if-unused
+levelrail-cli plugins uninstall example-notify --if-unused
+```
+
+`disable` and `uninstall` print the list and then go ahead, so existing scripts keep working. With `--if-unused` they change nothing when anything uses the plugin or could not be checked. Move a channel's users from the dialog, switch DNS back with `plugins dns-provider --off`, and delete servers the plugin created while it is still enabled, because a disabled or removed provider plugin cannot delete them.
+
 ## Health and fixes
 
 Each plugin shows its health (healthy, unhealthy, stopped), its verification status (verified, unsigned, key not trusted, not verified) and, when something is wrong, a Fix button on the Plugins page: restart an unhealthy plugin (clears the failure backoff and circuit breaker), jump to the trusted keys when its signing key was removed, approve a plugin that is waiting, or reinstall a signed package when verification no longer passes. `levelrail-cli plugins restart <name>` does the same restart. The MCP tools `list_plugins` and `get_plugin` expose the same data read only.
+
+### When a plugin breaks
+
+The attention list and the Plugins page say when an enabled plugin is down, when its signing key is no longer trusted, when a marketplace source failed its last check (a source that is only offline is a low priority note while the saved, still verified copy is younger than `APP_PLUGIN_SOURCE_STALE_AFTER`), and when a newer signed version is listed. Only people who can open the Plugins page see these items.
+
+After a failed start or health check, the last lines the plugin printed are kept in memory together with the failure count and the next retry time:
+
+```sh
+levelrail-cli plugins logs example-notify
+```
+
+If that run had received a credential, or settings that are or may be secret, its output is hidden and only the failure count, reason, exit code, capture time and next retry are shown. A plugin that publishes no settings schema cannot mark its secrets, so any text or number in its settings counts. Otherwise settings that look secret are removed from the lines. The output is not written to logs, the audit log or the database. It is dropped after an upgrade, a settings change, a good start or a server restart.
+
+Before you stop trusting a publisher key, list the plugins it signed. `plugins trust remove` prints the same list and, in a terminal, asks first (`--yes` skips the question). In a script it prints the list and goes ahead:
+
+```sh
+levelrail-cli plugins trust uses <key-id>
+```
 
 ## Contributed panels
 
@@ -161,7 +207,7 @@ Each panel shows its own loading, error and Retry state, so one failing plugin n
 
 ## Use it as an alert channel
 
-Once a plugin is enabled, add a notification channel whose kind is `plugin:<name>` (for example `plugin:example-notify`). The channel's target field holds the credential the plugin needs, such as a token. It is stored sealed like any other channel credential and sent to the plugin on each call only. Alert rules then deliver through the plugin like any other channel, with the same delivery history. Test sends and deploy notices are not supported for plugin channels yet.
+Once a plugin is enabled, add a notification channel whose kind is `plugin:<name>` (for example `plugin:example-notify`). The channel's target field holds the credential the plugin needs, such as a token. It is stored sealed like any other channel credential and sent to the plugin on each call only. Alert rules then deliver through the plugin like any other channel, with the same delivery history. Test sends and deploy notices go through the plugin too, so a plugin that is stopped, disabled or not approved refuses them and the error says so. In the dashboard, installed notification plugins appear as cards under Connect channel. From the CLI, `levelrail-cli channels kinds` lists them, `levelrail-cli channels create --name NAME --kind plugin:<name> --notify-url CREDENTIAL` connects one and `levelrail-cli channels test <id>` sends a real message.
 
 ## Write a plugin
 
@@ -202,6 +248,7 @@ The operator sets these limits on the control plane:
 | `APP_PLUGIN_BREAKER_FAILURES` | 5 | failures before the circuit breaker opens |
 | `APP_PLUGIN_BACKOFF_MAX` | 5m | longest wait between restarts |
 | `APP_PLUGIN_MAX_PAYLOAD_KB` | 64 | KiB per event |
+| `APP_PLUGIN_SOURCE_STALE_AFTER` | 168h | age of a saved marketplace index after which an unreachable source is a warning |
 
 ### Credentials
 
@@ -232,7 +279,7 @@ The manifest is validated against `internal/plugin/manifest.schema.json`. Unknow
 | `api_version` | yes | Must be `1`. |
 | `name` | yes | 2 to 40 characters: lowercase letters, digits and dashes, starting with a letter. |
 | `version` | yes | Version string, up to 40 characters. |
-| `kind` | yes | `notification_channel`, `panel_provider` or `dns_provider`. |
+| `kind` | yes | `notification_channel`, `panel_provider`, `dns_provider` or `cloud_provider`. |
 | `publisher` | yes | Shown at install, up to 80 characters. |
 | `description` | no | Up to 400 characters. |
 | `image` | yes | Registry reference pinned by digest (`name@sha256:<64 hex>`). Tags are refused. |
@@ -279,25 +326,40 @@ levelrail-cli plugins enable zulip
 - With `PLUGINS_KEY` unset, the script signs with a throwaway test key. Use it only against a test control plane. For your own key and image, follow [publishing plugins](/plugin-publishing).
 - `inspect` verifies the package and shows the abilities and hosts. It installs nothing.
 - `install` records the plugin in the installed state. `--approve` must list exactly the abilities the manifest requests, and `enable` starts it.
-- Test a channel by adding an alert channel of kind `plugin:zulip` (see [Use it as an alert channel](#use-it-as-an-alert-channel)). For a DNS plugin, run `levelrail-cli plugins test <name>`.
+- Test a channel by adding an alert channel of kind `plugin:zulip` and running `levelrail-cli channels test <id>` (see [Use it as an alert channel](#use-it-as-an-alert-channel)). For a DNS plugin, run `levelrail-cli plugins test <name>`.
 
 ## Marketplace
 
 The Marketplace tab on the Plugins page lists plugins from signed indexes. An index is a JSON file signed by a root key; the control plane only shows listings whose index signature verifies against that source's root key. To publish your own, see [publishing plugins](/plugin-publishing).
 
-Sources: set `APP_MARKETPLACE_URL` and `APP_MARKETPLACE_ROOT_KEY` (base64 ed25519 public key) for a default source, and add more under Marketplace sources in the dashboard or with the CLI. With neither, the tab is empty and nothing is fetched. Fetches are https only, go through the same SSRF guard as every other outbound request, are capped at 1 MiB, cached with an ETag and refreshed once a day or when you press Re-check.
+Sources: set `APP_MARKETPLACE_URL` and `APP_MARKETPLACE_ROOT_KEY` (base64 ed25519 public key) for a default source, and add more under Marketplace sources in the dashboard or with the CLI. With neither, the tab is empty and nothing is fetched. Fetches are https only, go through the same SSRF guard as every other outbound request, are capped at 1 MiB, cached with an ETag, and fetched again when the copy is more than a day old and someone opens the list, or when you press Re-check. Nothing is fetched in the background.
 
 An index that fails its signature, is malformed, is too large, or is older than one the control plane already saw (each index has a `generated_at` and an ever increasing `sequence`) is ignored and shown with a typed error and a Re-check button. A network failure keeps showing the last good copy, marked stale.
 
-Install is one confirmed step. The sheet shows the publisher, the publisher key fingerprint, the image digest, the abilities that will be approved and the outbound hosts. If the publisher key is not on your trust list you must tick "Trust the publisher key" too; the key is added labelled "added from marketplace", and declining does nothing. On confirm the control plane fetches the manifest again, checks that its name, version, digest, abilities and hosts equal the signed listing and that its signature verifies under the publisher key the index vouches for, then installs, approves exactly the abilities the sheet showed and enables. If the listing changed after you opened the sheet, the install is refused and you review again. A failed install removes the key and plugin it added. Installs and updates are written to the audit log.
+Install is one confirmed step. The sheet shows the publisher, the publisher key fingerprint, the image digest, the abilities that will be approved and the outbound hosts. If the publisher key is not on your trust list you must tick "Trust the publisher key" too; the key is added labelled "added from marketplace", and declining does nothing. The dashboard and the CLI then start an install job that carries the version, digest, abilities, hosts and key you confirmed. The control plane fetches the manifest again, checks that its name, version, digest, abilities and hosts equal the signed listing and that its signature verifies under the publisher key the index vouches for, then installs, approves exactly those abilities and enables. If the version, digest, abilities or hosts no longer match what you confirmed, the job is refused and you review again. A failed install removes the key and plugin it added. Installs and updates are written to the audit log.
 
-An update appears as an Update available badge. If it asks for an ability or outbound host the installed version did not, the sheet highlights it and you approve the exact new set; the control plane never approves more than you saw. It refuses to roll a plugin back to an older version and refuses a listing signed by a different publisher key than the installed plugin.
+An API client may send the reviewed hosts as `outbound_hosts` to `POST /api/v1/plugins/install-jobs`. It must equal the preview's `effective_hosts` (order and case do not matter, an empty list means no hosts), otherwise the answer is 409 with the difference. A request without the field is not checked.
+
+### Updates
+
+The Plugins page shows an Updates card above the installed list: the installed and new version, the publisher's change notes and what the new version asks for that the old one did not (new abilities and new outbound hosts are marked), plus what it no longer asks for. Each update is confirmed on its own sheet; "Update all" walks through them one at a time and reports each result. There is no automatic update.
+
+An update that does not start is undone: the previous version goes back and runs again. Settings you saved while it ran are kept, and a plugin you switched off or removed meanwhile stays that way. If something could not be undone, the job says which version is stored now. If the control plane stops in the middle of an update, that update is not undone: after the restart the Plugins page shows the version that is stored, and the control plane starts that one. The dashboard and the CLI name the step that failed and what to do next. The control plane refuses to roll a plugin back to an older version and refuses a listing signed by a different publisher key than the installed plugin.
+
+```bash
+levelrail-cli plugins outdated                 # installed and latest version, new abilities and hosts
+levelrail-cli plugins outdated --exit-code     # exit 1 when an update waits or a source could not be checked
+levelrail-cli plugins update --all --yes       # updates those that ask for nothing new, one result each
+levelrail-cli plugins update zulip --approve-abilities read --approve-hosts chat.example.com --yes
+```
+
+`update --all` leaves a plugin that asks for a new ability or host untouched and prints the command that confirms it. It goes on after a failure. It exits 4 when an update failed, 1 when a source could not be read and 7 when every waiting update needs your review. With `--json`, `install` returns one object and `update` a list, each with `plugin`, `action` and `trust_added`; `update` entries also carry `id`, `state`, `step`, `error` and `next`.
 
 ```bash
 levelrail-cli plugins marketplace search chat
 levelrail-cli plugins marketplace info example-notify
 levelrail-cli plugins marketplace install example-notify --approve-abilities read --trust-publisher --yes
-levelrail-cli plugins marketplace update --all --approve-abilities read --yes
+levelrail-cli plugins marketplace update --all --yes
 levelrail-cli plugins marketplace sources add --url https://plugins.example.com/index.json --root-key <base64>
 ```
 

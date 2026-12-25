@@ -118,7 +118,15 @@ function Chips({ items, empty }: { items: ReactNode[]; empty: string }) {
 }
 
 // now comes from the query's last fetch time so render stays pure.
-export function AppContainerCard({ c, now }: { c: AppContainer; now: number }) {
+export function AppContainerCard({
+  c,
+  now,
+  actions,
+}: {
+  c: AppContainer
+  now: number
+  actions?: ReactNode
+}) {
   const { t } = useTranslation('appContainers')
   const missing = (field: string) => c.unavailable.includes(field)
   const view = STATE_VIEW[c.state] ?? OTHER_STATE
@@ -162,6 +170,7 @@ export function AppContainerCard({ c, now }: { c: AppContainer; now: number }) {
             t('uptime', { duration: uptime })
           ) : null}
         </span>
+        {actions ? <span className="ml-auto">{actions}</span> : null}
       </header>
       <div className="grid gap-x-8 px-3 py-1.5 md:grid-cols-2">
         <dl className="min-w-0">

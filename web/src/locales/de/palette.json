@@ -6,6 +6,7 @@
   "filtersLabel": "Suchfilter",
   "removeChip": "Filter {{chip}} entfernen",
   "groups": {
+    "Alternatives": "Stattdessen versuchen",
     "Suggested": "Vorgeschlagen",
     "Recent": "Zuletzt",
     "Domain actions": "Domain-Aktionen",
@@ -35,7 +36,13 @@
     "Page actions": "Page actions",
     "Jump": "Jump to",
     "Problems": "Braucht Aufmerksamkeit",
-    "Best": "Seiten und Einstellungen"
+    "Best": "Seiten und Einstellungen",
+    "Intent": "Bester Treffer"
+  },
+  "broken": {
+    "diagnose": "{{name}} diagnostizieren",
+    "none": "Nichts schlägt fehl",
+    "noneHint": "Deployments öffnen und die letzten Releases prüfen."
   },
   "kind": {
     "app": "Apps",
@@ -56,7 +63,9 @@
     "certificate": "Zertifikate",
     "backup-target": "Backup-Ziele",
     "tailscale": "Tailscale",
-    "env-var": "Umgebungsvariablen"
+    "env-var": "Umgebungsvariablen",
+    "static-site": "Statische Websites",
+    "scheduled-task": "Geplante Aufgaben"
   },
   "showAll": "Alle {{count}} anzeigen",
   "loading": "Suche läuft...",
@@ -255,7 +264,8 @@
     "restart": "Neu starten",
     "status": "Status",
     "url": "URL",
-    "image": "Image"
+    "image": "Image",
+    "nav-recover": "Fehlgeschlagene Backups, Jobs, Funktionen, Webhooks und Pipelines erneut ausführen."
   },
   "modes": {
     "docs": {
@@ -400,7 +410,9 @@
     "checkTls": "Check TLS for {{name}}",
     "reissueCert": "Re-issue the certificate for {{name}}",
     "cordoned": "Cordoned \"{{name}}\".",
-    "uncordoned": "Uncordoned \"{{name}}\"."
+    "uncordoned": "Uncordoned \"{{name}}\".",
+    "stop": "{{name}} stoppen",
+    "start": "{{name}} starten"
   },
   "problems": {
     "open": "Öffnen",
@@ -435,6 +447,9 @@
     "area": "Einstellungen › {{area}}"
   },
   "fallback": {
+    "didYouMean": "Meintest du \"{{term}}\"?",
+    "fewerWords": "Nach \"{{term}}\" suchen",
+    "logs": "Logs nach \"{{term}}\" durchsuchen",
     "docs": "Doku nach \"{{term}}\" durchsuchen",
     "settings": "Alle Einstellungen ansehen"
   },
@@ -485,6 +500,24 @@
       "users": "Benutzer",
       "updates": "Updates",
       "general": "Allgemein"
+    }
+  },
+  "interpretation": {
+    "page": "Auf dieser Seite: {{name}}",
+    "removePage": "{{name}} von dieser Seite nicht verwenden",
+    "label": "Verstanden als",
+    "remove": "{{type}} {{value}} entfernen",
+    "part": {
+      "verb": "Aktion",
+      "kind": "Art",
+      "state": "Zustand",
+      "time": "Zeit",
+      "domain": "Domain",
+      "app": "App",
+      "env": "Umgebung",
+      "tag": "Tag",
+      "node": "Knoten",
+      "text": "Wort"
     }
   }
 }

@@ -86,5 +86,61 @@
     "raiseMemory": "将内存提高到 {{value}} MB",
     "raiseTimeout": "将超时提高到 {{value}} 分钟",
     "raised": "限制已提高。请重试部署。"
+  },
+  "guardrails": {
+    "title": "适合您服务器的安全限制",
+    "description": "将当前生效的限制与每台构建服务器在运行应用的同时能承受的值进行比较。",
+    "loadError": "无法将限制与您的服务器进行比对。",
+    "retry": "重试",
+    "empty": "还没有构建服务器上报数据。",
+    "freeMemory": "可用于构建的空闲内存：{{value}} MB",
+    "unknownSize": "此服务器尚未上报其规格，因此无法评估其限制。",
+    "exhausted": "此处的空闲内存不足以运行一次构建。请释放内存，或在其他服务器上构建。",
+    "exhaustedLink": "打开服务器",
+    "notEnforced": "此服务器无法应用 CPU 和内存上限，因此这两项限制在此不起作用。",
+    "capsUnknown": "尚未确认此服务器会应用 CPU 和内存上限。",
+    "fix": "使用安全限制",
+    "level": {
+      "safe": "安全",
+      "custom": "自定义",
+      "danger": "不安全"
+    },
+    "col": {
+      "limit": "限制",
+      "effective": "当前生效",
+      "safe": "安全值",
+      "ceiling": "上限",
+      "current": "当前",
+      "next": "新值",
+      "server": "决定值的服务器"
+    },
+    "field": {
+      "max_concurrent": "并发构建数",
+      "memory_mb": "每次构建的内存",
+      "cpu_millis": "每次构建的 CPU",
+      "timeout_seconds": "超时",
+      "max_wait_seconds": "最长等待时间",
+      "pressure_shed": "高负载时暂缓构建"
+    },
+    "value": {
+      "none": "无限制",
+      "unknown": "未知",
+      "noRoom": "空间不足",
+      "memory": "{{value}} MB",
+      "memoryTotal": "所有构建共 {{value}} MB",
+      "cores": "{{value}} 核",
+      "minutes": "{{value}} 分钟"
+    },
+    "dialog": {
+      "title": "使用安全限制",
+      "description": "这些限制适用于所有服务器，因此每项都取最低的安全值。保存后开始的构建会使用新值。",
+      "appsNote": "设有自己构建限制的应用会保留其限制。",
+      "skippedUnknown": "未计入（规格未知）：{{servers}}",
+      "skippedExhausted": "未计入（没有构建空间）：{{servers}}",
+      "notEnforced": "以下服务器不会应用 CPU 和内存上限：{{servers}}",
+      "cancel": "取消",
+      "save": "保存安全限制",
+      "saving": "正在保存..."
+    }
   }
 }

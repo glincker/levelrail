@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -167,8 +168,7 @@ func logTargets(db *store.DB, runtime docker.Runtime, registry *agent.Registry, 
 					slog.String("service", svc.Name), slog.String("node_id", nodeID), slog.String("error", err.Error()))
 				continue
 			}
-			listing := listingFor(listings, nodeID, nodeRuntime)
-			containers, err := listing.withPrefix(ctx, svc.Name+"-")
+			containers, err := appLogContainers(ctx, listingFor(listings, nodeID, nodeRuntime), svc.Name)
 			if err != nil {
 				if nodeID == "" {
 					return nil, fmt.Errorf("list containers for %s: %w", svc.Name, err)
@@ -178,9 +178,6 @@ func logTargets(db *store.DB, runtime docker.Runtime, registry *agent.Registry, 
 				continue
 			}
 			for _, c := range containers {
-				if !application.OwnsContainer(svc.Name, c.Name) {
-					continue
-				}
 				targets = append(targets, telemetry.LogTarget{
 					ResourceID:  "service:" + svc.Name,
 					ContainerID: c.ID,
@@ -197,6 +194,22 @@ func logTargets(db *store.DB, runtime docker.Runtime, registry *agent.Registry, 
 		targets = append(targets, dbTargets...)
 		return targets, nil
 	}
+}
+
+// appLogContainers lists the app's web and worker containers. Metrics leave
+// workers out, they would skew the web average autoscaling reads.
+func appLogContainers(ctx context.Context, listing *tickListing, app string) ([]docker.ContainerState, error) {
+	all, err := listing.withPrefix(ctx, app)
+	if err != nil {
+		return nil, err
+	}
+	var out []docker.ContainerState
+	for _, c := range all {
+		if _, worker := application.WorkerProcess(app, c.Name); worker || application.OwnsContainer(app, c.Name) {
+			out = append(out, c)
+		}
+	}
+	return out, nil
 }
 
 // databaseLogTargets is logTargets' database-kind counterpart, with the same exact-name match.
@@ -274,39 +287,62 @@ func drainTargets(db *store.DB, secretResolver drainSecretResolver) func(context
 			if svc.LogDrain == nil || !svc.LogDrain.Enabled {
 				continue
 			}
-			cfg := telemetry.DrainConfig{
-				ResourceID: "service:" + svc.Name,
-				Type:       telemetry.DrainSinkType(svc.LogDrain.Type),
-				Target:     svc.LogDrain.Target,
-				Enabled:    true,
-			}
-			if svc.LogDrain.Type == store.LogDrainSplunk || svc.LogDrain.Type == store.LogDrainElasticsearch {
-				cfg.Index = svc.LogDrain.Index
-				if svc.LogDrain.Type == store.LogDrainElasticsearch {
-					cfg.Username = svc.LogDrain.Username
-					cfg.RetryAttempts = settings.Limit(ctx, runtimesettings.KeyLogDrainRetryAttempts)
-					cfg.RetryBackoff = settings.Duration(ctx, runtimesettings.KeyLogDrainRetryBackoff)
-				}
-				if secretResolver != nil {
-					token, err := secretResolver.Resolve(ctx, store.LogDrainSecretService(svc.Name), store.LogDrainSecretKey)
-					if err != nil {
-						slog.Warn("log drain token unavailable, drain skipped", slog.String("app", svc.Name))
-						continue
-					}
-					cfg.Token = token
-				}
-			} else if name := svc.LogDrain.HeaderName; name != "" && secretResolver != nil {
-				value, err := secretResolver.Resolve(ctx, store.LogDrainSecretService(svc.Name), store.LogDrainSecretKey)
-				if err != nil {
-					// Skip the drain rather than send logs without the credential the receiver expects.
-					slog.Warn("log drain header unavailable, drain skipped", slog.String("app", svc.Name))
-					continue
-				}
-				cfg.HeaderName, cfg.HeaderValue = name, value
-			}
-			configs = append(configs, cfg)
+			configs = append(configs, drainConfigFor(ctx, svc, secretResolver, settings))
 		}
 		return configs, nil
+	}
+}
+
+func drainConfigFor(ctx context.Context, svc store.DesiredService, secretResolver drainSecretResolver, settings *runtimesettings.Service) telemetry.DrainConfig {
+	cfg := telemetry.DrainConfig{
+		ResourceID:  "service:" + svc.Name,
+		Incarnation: svc.Incarnation,
+		Type:        telemetry.DrainSinkType(svc.LogDrain.Type),
+		Target:      svc.LogDrain.Target,
+		Enabled:     true,
+	}
+	if svc.LogDrain.Type == store.LogDrainSplunk || svc.LogDrain.Type == store.LogDrainElasticsearch {
+		cfg.Index = svc.LogDrain.Index
+		if svc.LogDrain.Type == store.LogDrainElasticsearch {
+			cfg.Username = svc.LogDrain.Username
+			cfg.RetryAttempts = settings.Limit(ctx, runtimesettings.KeyLogDrainRetryAttempts)
+			cfg.RetryBackoff = settings.Duration(ctx, runtimesettings.KeyLogDrainRetryBackoff)
+		}
+		if secretResolver != nil {
+			token, err := secretResolver.Resolve(ctx, store.LogDrainSecretService(svc.Name), store.LogDrainSecretKey)
+			if err != nil {
+				slog.Warn("log drain token unavailable, nothing is sent", slog.String("app", svc.Name))
+				cfg.CredentialUnavailable = true
+			}
+			cfg.Token = token
+		}
+	} else if name := svc.LogDrain.HeaderName; name != "" && secretResolver != nil {
+		value, err := secretResolver.Resolve(ctx, store.LogDrainSecretService(svc.Name), store.LogDrainSecretKey)
+		if err != nil {
+			// Never send logs without the credential the receiver expects.
+			slog.Warn("log drain header unavailable, nothing is sent", slog.String("app", svc.Name))
+			cfg.CredentialUnavailable = true
+		}
+		cfg.HeaderName, cfg.HeaderValue = name, value
+	}
+	return cfg
+}
+
+// drainConfigOf reads one app's saved drain, for a resend that must follow it.
+func drainConfigOf(db *store.DB, secretResolver drainSecretResolver) telemetry.DrainLookup {
+	settings := runtimesettings.New(db, nil)
+	return func(ctx context.Context, app string) (telemetry.DrainConfig, bool, error) {
+		svc, err := db.GetDesiredService(ctx, app)
+		if errors.Is(err, store.ErrServiceNotFound) {
+			return telemetry.DrainConfig{}, false, nil
+		}
+		if err != nil {
+			return telemetry.DrainConfig{}, false, fmt.Errorf("get app %q: %w", app, err)
+		}
+		if svc.LogDrain == nil || !svc.LogDrain.Enabled {
+			return telemetry.DrainConfig{}, false, nil
+		}
+		return drainConfigFor(ctx, *svc, secretResolver, settings), true, nil
 	}
 }
 

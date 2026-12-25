@@ -18,7 +18,7 @@
     "themeLight": "Светлая",
     "themeDark": "Тёмная",
     "themeOled": "OLED",
-    "landing": "Открывать эту страницу после входа",
+    "landing": "Стартовая страница",
     "landingDefault": "Обзор панели",
     "landingApps": "Приложения",
     "landingDatabases": "Базы данных",
@@ -45,7 +45,8 @@
     "landingDeploymentsHint": "Недавние и текущие деплои",
     "landingAlertsHint": "Открытые оповещения",
     "landingAccountHint": "Эта страница",
-    "reset": "Сбросить к значениям по умолчанию"
+    "reset": "Сбросить к значениям по умолчанию",
+    "moreAppearance": "Другие параметры оформления"
   },
   "activity": {
     "title": "Моя активность",
@@ -96,6 +97,7 @@
       "account_provider_unlinked": "Провайдер входа отвязан",
       "account_email_change_requested": "Запрошена смена email",
       "account_email_changed": "Email изменён",
+      "account_session_extended": "Сеанс продлён",
       "account_deleted": "Аккаунт удалён",
       "step_up_verified": "Личность подтверждена повторно",
       "step_up_failed": "Проверка личности не пройдена",
@@ -132,7 +134,6 @@
     "rateLimited": "Слишком много запросов на смену email. Повторите через час.",
     "badAddress": "Введите корректный адрес email.",
     "notConfigured": "Этот сервер пока не может отправлять email, поэтому смену адреса нельзя подтвердить.",
-    "configure": "Настроить email",
     "confirming": "Подтверждение нового адреса",
     "confirmed": "Теперь ваш адрес email: {{email}}.",
     "confirmFailed": "Эта ссылка недействительна, просрочена или уже использована. Запросите новую.",

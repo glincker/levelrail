@@ -97,7 +97,8 @@
     "rotateDescription": "Generates a fresh secret and makes it this app's live webhook secret immediately. The current secret keeps verifying for the grace period set in runtime settings (none when it is 0), so update the repository's webhook settings before it ends or deliveries will fail signature verification.",
     "rotateRevokeOld": "Stop the old secret working right now",
     "edit": "Editar",
-    "disconnect": "Desconectar"
+    "disconnect": "Desconectar",
+    "openRepo": "Abrir repositorio"
   },
   "justConnected": {
     "autoRegistered": "Origen Git conectado. Se registró un webhook de push automáticamente, sin configuración manual.",
@@ -284,6 +285,16 @@
     "provider": "Proveedor de Railpack",
     "providerAuto": "Detectar automáticamente",
     "noCache": "Omitir la caché de capas en compilaciones con Dockerfile",
+    "platforms": "Una imagen para servidores Intel, AMD y ARM",
+    "platformsHint": "Compila cada tipo de CPU y guarda ambos en una sola etiqueta, así la app cambia de servidor sin recompilar.",
+    "platformsBlocked": {
+      "registry_off": "Esto necesita el registro integrado y no hay ninguno configurado.",
+      "transfer_off": "Esto necesita que las compilaciones envíen al registro integrado. Cambia la transferencia de abajo a registry.",
+      "registry_key": "El registro integrado no tiene clave de firma. Define APP_REGISTRY_TOKEN_KEY_FILE en el plano de control y reinícialo.",
+      "registry_starting": "El registro integrado aún no acepta envíos de compilaciones. Comprueba que el panel tenga una dirección pública."
+    },
+    "platformsRecheck": "Comprobar de nuevo",
+    "platformsSetUp": "Configurar el registro",
     "needsGit": "Conecta un origen git para cambiar el compilador o la ruta del Dockerfile.",
     "save": "Guardar ajustes de compilación",
     "saving": "Guardando...",
@@ -296,7 +307,9 @@
       "provider": "Elige un proveedor compatible."
     },
     "dockerfilePlaceholder": "Dockerfile",
-    "targetPlaceholder": "runtime"
+    "targetPlaceholder": "runtime",
+    "targetLast": "Última etapa (predeterminada)",
+    "targetMissing": "{{stage}} (no está en el Dockerfile)"
   },
   "signing": {
     "title": "Commits firmados",
@@ -328,5 +341,14 @@
       "deploy_paths": "Rutas de despliegue",
       "paths_ignored": "Rutas ignoradas"
     }
+  },
+  "connectFailed": {
+    "title": "Aplicación \"{{name}}\" creada, pero el repositorio no se conectó",
+    "description": "Los push no se desplegarán hasta que lo conectes. {{reason}}",
+    "action": "Conectar repositorio"
+  },
+  "deliveries": {
+    "refresh": "Actualizar",
+    "failedOnly": "Solo fallidos ({{n}})"
   }
 }

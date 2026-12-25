@@ -71,5 +71,10 @@
     "placeholder": "Search docs...",
     "label": "Search docs",
     "empty": "No docs match “{{query}}”. Try fewer or different words, or browse all pages in the sidebar."
+  },
+  "missing": {
+    "title": "Page not found",
+    "body": "{{path}} is not a bundled doc.",
+    "back": "Back to Help"
   }
 }

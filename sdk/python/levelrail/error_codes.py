@@ -61,8 +61,10 @@ ENV_KEY_INVALID = "env_key_invalid"
 ENVIRONMENT_PROTECTED = "environment_protected"
 FORBIDDEN = "forbidden"
 FREEZE_WINDOW_HOLD = "freeze_window_hold"
+GIT_CONNECTION_NOT_FOUND = "git_connection_not_found"
 GIT_HOST_UNREACHABLE = "git_host_unreachable"
 GIT_SOURCE_MISSING = "git_source_missing"
+GIT_SOURCE_REFUSED = "git_source_refused"
 HEALTH_CHECK_FAILED = "health_check_failed"
 IMAGE_CORRUPT = "image_corrupt"
 IMAGE_DIMENSIONS_TOO_LARGE = "image_dimensions_too_large"
@@ -217,8 +219,10 @@ ALL_CODES: Tuple[str, ...] = (
     ENVIRONMENT_PROTECTED,
     FORBIDDEN,
     FREEZE_WINDOW_HOLD,
+    GIT_CONNECTION_NOT_FOUND,
     GIT_HOST_UNREACHABLE,
     GIT_SOURCE_MISSING,
+    GIT_SOURCE_REFUSED,
     HEALTH_CHECK_FAILED,
     IMAGE_CORRUPT,
     IMAGE_DIMENSIONS_TOO_LARGE,

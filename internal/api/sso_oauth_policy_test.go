@@ -172,6 +172,7 @@ func TestOIDCNeverGrantsRootFromClaims(t *testing.T) {
 	if _, err := h.rt.libSessions.SyncUser(context.Background(), toLibUser(existing)); err != nil {
 		t.Fatal(err)
 	}
+	h.verifyEmail("viewer@corp.test")
 	if got := oauthResult(h.signIn("oidc", groupsID("r2", "viewer@corp.test", "admins"))); got != locNoRole {
 		t.Fatalf("existing user with a root mapping: %q, want %q", got, locNoRole)
 	}
@@ -181,6 +182,26 @@ func TestOIDCNeverGrantsRootFromClaims(t *testing.T) {
 	}
 	if !reflect.DeepEqual(u.Abilities, []string{AbilityRead}) {
 		t.Errorf("abilities = %v, want unchanged [read]", u.Abilities)
+	}
+}
+
+// verifyEmail marks a synced account as confirmed, which a provider needs before it links to it.
+func (h *oauthHarness) verifyEmail(email string) {
+	h.t.Helper()
+	if _, err := h.db.Exec(`UPDATE theauth_users SET email_verified_at = ? WHERE email = ?`, time.Now().UTC().UnixMicro(), email); err != nil {
+		h.t.Fatal(err)
+	}
+}
+
+func TestOIDCNeverLinksAnUnverifiedAccount(t *testing.T) {
+	h := newOAuthHarness(t, modeLibrary)
+	h.enable("oidc", "")
+	u := storeUserWithAbilitiesForTest(t, h.db, "person@corp.test", []string{AbilityRead})
+	if _, err := h.rt.libSessions.SyncUser(context.Background(), toLibUser(u)); err != nil {
+		t.Fatal(err)
+	}
+	if got := oauthResult(h.signIn("oidc", groupsID("u1", "person@corp.test"))); got == locComplete {
+		t.Fatal("a provider signed in to an account whose email was never verified")
 	}
 }
 
@@ -220,6 +241,7 @@ func TestOIDCRoleSync(t *testing.T) {
 			if _, err := h.rt.libSessions.SyncUser(context.Background(), toLibUser(u)); err != nil {
 				t.Fatal(err)
 			}
+			h.verifyEmail("person@corp.test")
 			before, _ := h.db.UserRoleID(context.Background(), u.ID)
 			if got := oauthResult(h.signIn("oidc", groupsID("p1", "person@corp.test", tc.groups...))); got != tc.wantLoc {
 				t.Fatalf("sign-in: %q, want %q", got, tc.wantLoc)

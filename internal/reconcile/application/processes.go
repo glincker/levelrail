@@ -107,6 +107,9 @@ func (c *Controller) releaseGate(ctx context.Context, ps processStore, procs map
 			}
 			return nil, nil
 		}
+		if c.releasedErr != nil {
+			return block(ReasonReleasedSettingsUnreadable, c.releasedErr)
+		}
 		if !c.replicaIndexes.holdsPrimary() {
 			return block(reasonReleaseRunning, errors.New("waiting for the primary node to run the release command"))
 		}

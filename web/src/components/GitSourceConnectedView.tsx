@@ -1,11 +1,12 @@
-import { absoluteUrl } from '@/lib/utils'
 import { Suspense, lazy } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ExternalLinkGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { AppDetail } from '../types/appDetail'
 import type { GitSourceResource } from '../types/gitSource'
 import { TRIGGER_MODES } from '../lib/gitSourceForm'
 import { isSshRepoUrl } from '../lib/gitSshUrl'
+import { gitRepoWebUrl } from '../lib/gitRepoWebUrl'
 import { GitAccessValidate } from './GitAccessValidate'
 import { GitBuildSettings } from './GitBuildSettings'
 import { GitSourceCopyField } from './GitSourceCopyField'
@@ -13,6 +14,7 @@ import { RotateWebhookSecretDialog } from './RotateWebhookSecretDialog'
 import { formatDateTime } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+import { serverUrl, useServerBase } from '../lib/serverAddress'
 
 // Lazy: the reliability panel only shows for connected sources, so keep it out of the source route chunk.
 const GitSourceReliability = lazy(() =>
@@ -46,9 +48,11 @@ export function GitSourceConnectedView({
   onEdit: () => void
   onDisconnect: () => void
 }) {
+  const { base } = useServerBase()
   const { t } = useTranslation('gitSource')
   const additional = Object.keys(source.additional_services ?? {})
   const services = Object.keys(source.services ?? {})
+  const repoWebUrl = gitRepoWebUrl(source.repo_url)
   return (
     <div className="space-y-3">
       <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-sm">
@@ -111,7 +115,7 @@ export function GitSourceConnectedView({
       <GitSourceCopyField
         id="git-source-webhook-url-connected"
         label={t('connected.webhookUrl')}
-        value={absoluteUrl(source.webhook_url)}
+        value={serverUrl(base, source.webhook_url)}
         description={t('connected.webhookNote')}
       />
 
@@ -123,7 +127,20 @@ export function GitSourceConnectedView({
         </p>
       ) : null}
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
+        {repoWebUrl ? (
+          <Button
+            size="sm"
+            variant="outline"
+            render={
+              <a href={repoWebUrl} target="_blank" rel="noopener noreferrer" />
+            }
+            nativeButton={false}
+          >
+            <ExternalLinkGlassIcon className="size-5" aria-hidden="true" />
+            {t('connected.openRepo')}
+          </Button>
+        ) : null}
         <Button type="button" size="sm" variant="outline" onClick={onEdit}>
           {t('connected.edit')}
         </Button>

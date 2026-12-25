@@ -37,6 +37,9 @@ func (db *DB) saveDesiredService(ctx context.Context, svc DesiredService, inTx f
 	if err := db.checkStackNameNotDatabase(ctx, svc); err != nil {
 		return err
 	}
+	if err := db.CheckNewServiceVolumes(ctx, svc.Name, svc.Volumes); err != nil {
+		return err
+	}
 	if err := db.checkDesiredImage(ctx, svc); err != nil {
 		return err
 	}

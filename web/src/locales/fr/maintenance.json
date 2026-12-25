@@ -29,7 +29,8 @@
     "active": "Maintenance en cours : {{title}}, jusqu'à {{end}}.",
     "upcoming": "Maintenance planifiée : {{title}}, de {{start}} à {{end}}.",
     "freeze": "Les deploys automatiques sont suspendus pendant la fenêtre.",
-    "more": "{{count}} autres fenêtres de maintenance sont planifiées."
+    "more": "{{count}} autres fenêtres de maintenance sont planifiées.",
+    "quiet": "Les alertes sont en sourdine jusqu'à la fin."
   },
   "form": {
     "title": "Planifier une maintenance",
@@ -50,7 +51,10 @@
     "freeze": "Suspendre les deploys automatiques pendant la fenêtre",
     "badRange": "La fin doit être postérieure au début.",
     "cancel": "Annuler",
-    "submit": "Planifier"
+    "submit": "Planifier",
+    "silence": "Mettre les alertes en sourdine pendant la fenêtre",
+    "silenceHint": "Les alertes d'indisponibilité, de domaine, de certificat, de requêtes, de plantages en boucle et de moniteurs attendent. Ce qui pose encore problème à la fin est alors notifié.",
+    "silenceRefused": "Vous ne pouvez pas mettre les alertes en sourdine pour cette portée. Il faut un accès en écriture à la cible, ou root pour tout."
   },
   "domainBanner": {
     "title": "Le mode maintenance est activé pour {{domain}}",
@@ -162,6 +166,62 @@
     "showExpired": "Afficher les expirées",
     "sectionLabel": "Mises en sourdine",
     "emptyTitle": "Aucune mise en sourdine active",
-    "emptyDescription": "Mettez une alerte en sourdine depuis sa ligne, ou créez une mise en sourdine ici pour un changement planifié."
+    "emptyDescription": "Mettez une alerte en sourdine depuis sa ligne, ou créez une mise en sourdine ici pour un changement planifié.",
+    "createdByWindow": "Maintenance planifiée",
+    "covers": "Règles d'alerte mises en sourdine maintenant : {{total}}",
+    "needsRoot": "Cela met en sourdine plus que les apps que vous pouvez modifier, le droit root est donc nécessaire. Indiquez plutôt les apps concernées.",
+    "needsWrite": "Vous ne pouvez mettre en sourdine que les alertes des apps que vous pouvez modifier.",
+    "broad": "Large",
+    "windowNeedsRoot": "Une fenêtre pour tout ou pour des nœuds entiers nécessite le droit root."
+  },
+  "quietBadge": "Alertes en sourdine",
+  "linkedDomain": "Appartient à la maintenance de {{domain}}. Modifiez-la là-bas.",
+  "plan": {
+    "title": "Pendant cette fenêtre",
+    "failed": "L'aperçu n'a pas pu être chargé. Vous pouvez quand même planifier la fenêtre.",
+    "quiet": "Mis en sourdine",
+    "stillFiring": "Toujours notifié",
+    "sharedHint": "Les alertes de certificats, de bases de données et de moniteurs surveillent tout le serveur. Elles ne se taisent que si la portée couvre tout.",
+    "allFire": "Toutes les alertes restent actives.",
+    "apps": "Applications concernées : {{total}}",
+    "hiddenApps": "Non visibles pour vous : {{total}}",
+    "scheduled": "Exécutions planifiées (elles ont toujours lieu)",
+    "nothingScheduled": "Rien n'est planifié dans cette fenêtre.",
+    "runs": "et d'autres, {{total}} exécutions au total",
+    "copyPause": "Copier la commande de pause",
+    "truncated": "Certaines planifications s'exécutent plus souvent qu'indiqué.",
+    "group": {
+      "down": "Application ou base de données indisponible",
+      "domain": "Domaine",
+      "certificate": "Certificat",
+      "request": "Erreurs et latence des requêtes",
+      "crash_loop": "Plantage en boucle",
+      "monitor": "Moniteur",
+      "backup": "Sauvegarde",
+      "disk": "Espace disque",
+      "resource": "CPU et mémoire",
+      "server": "Serveur hors ligne",
+      "audit": "Chaîne d'audit",
+      "secret": "Secrets",
+      "advisory": "Avis de sécurité",
+      "job": "Échec de tâche"
+    }
+  },
+  "actions": {
+    "extend": "Prolonger",
+    "end": "Terminer maintenant",
+    "extendTitle": "Prolonger {{title}}",
+    "extendBy": "Prolonger de",
+    "minutes": "{{total}} min",
+    "extendFreeze": "Les deploys automatiques restent suspendus jusqu'à la nouvelle fin.",
+    "extendQuiet": "Les alertes restent en sourdine jusqu'à la nouvelle fin.",
+    "notify": "Prévenir les canaux de notification",
+    "extended": "Maintenance prolongée.",
+    "endTitle": "Terminer {{title}} maintenant ?",
+    "endQuiet": "Les alertes toujours actives sont notifiées à nouveau.",
+    "endFreeze": "Les deploys automatiques suspendus sont libérés.",
+    "endHistory": "La fenêtre reste dans l'historique de la page de statut.",
+    "ended": "Maintenance terminée.",
+    "noticeNotSent": "Aucun canal n'a accepté l'avis."
   }
 }

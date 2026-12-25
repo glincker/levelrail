@@ -192,8 +192,8 @@ func TestClient_CreateRepoWebhook_SendsGiteaShapedConfig(t *testing.T) {
 		t.Errorf("body config = %v, unexpected", config)
 	}
 	events, _ := gotBody["events"].([]any)
-	if len(events) != 2 || events[0] != "push" || events[1] != "pull_request" {
-		t.Errorf("body events = %v, want [push pull_request]", gotBody["events"])
+	if len(events) != 3 || events[0] != "push" || events[1] != "pull_request" || events[2] != "release" {
+		t.Errorf("body events = %v, want [push pull_request release]", gotBody["events"])
 	}
 }
 

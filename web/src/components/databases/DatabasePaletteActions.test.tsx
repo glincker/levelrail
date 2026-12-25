@@ -13,6 +13,12 @@ const backupMutate = vi.fn()
 vi.mock('../../queries/backupHistory', () => ({
   useTriggerBackup: () => ({ mutate: backupMutate, isPending: false }),
 }))
+const power = vi.hoisted(() => ({ restart: vi.fn(), start: vi.fn() }))
+vi.mock('../../queries/databases', () => ({
+  useRestartDatabase: () => ({ mutate: power.restart, isPending: false }),
+  useStartDatabase: () => ({ mutate: power.start, isPending: false }),
+  useStopDatabase: () => ({ mutate: vi.fn(), isPending: false }),
+}))
 vi.mock('@/lib/databaseCatalog', () => ({ engineHasBackups: () => true }))
 
 const db = {
@@ -52,6 +58,21 @@ describe('DatabasePaletteActions', () => {
       />,
     )
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it.each([
+    ['restart', false],
+    ['start', true],
+  ] as const)('%s waits for confirm', async (action, suspended) => {
+    render(
+      <DatabasePaletteActions
+        database={{ ...db, suspended }}
+        action={action}
+      />,
+    )
+    expect(power[action]).not.toHaveBeenCalled()
+    await userEvent.click(confirmButton())
+    expect(power[action]).toHaveBeenCalledWith('main', expect.anything())
   })
 
   it('ignores a missing action', () => {

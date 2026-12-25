@@ -23,6 +23,19 @@ The feature is off by default. Turn it on in Settings, Runtime settings (`monito
 
 Header values are stored encrypted with the same secret store as app secrets. They are never returned by the API or the CLI, and results keep only a short failure class such as `timeout` or `status_mismatch`, never a body or header value.
 
+## Cover every domain
+
+`monitors cover` adds one `http` monitor for each public domain that has none:
+
+```
+levelrail-cli monitors cover --dry-run
+levelrail-cli monitors cover --yes
+```
+
+A monitor on the same scheme, host and port counts, whatever its name or path, so running it again adds only what is missing. Without `--yes` it shows the list and asks first. `--interval`, `--timeout` and `--status-link` apply to every monitor it creates.
+
+It skips these and says why: automatic addresses, wildcards, domains in maintenance or with an open issue, and domains with no reachable URL. Each other domain is checked once first. One that answers 500 or above, or does not answer, is skipped. One behind a password or answering 4xx is listed with the `monitors create ... --expect` command. Targets refused by the address guard are reported per domain, and it stops at the server's monitor limit and says how many are left. Turn monitors on first, the command does not do it for you.
+
 ## Network safety
 
 Every connection, including redirects, goes through the outbound address guard. Private, loopback and link local addresses are refused unless the control plane has explicitly allowed private outbound targets. A refused target shows as `blocked_address` and is rejected at create time.
@@ -56,6 +69,7 @@ Results are written in batches, with the hourly rollup updated in the same trans
 ```
 levelrail-cli monitors create --name "Site" --kind http --url https://example.com/health
 levelrail-cli monitors results mon_1a2b3c4d5e6f7a8b --window 6h
+levelrail-cli monitors edit mon_1a2b3c4d5e6f7a8b --url https://example.com/ready --interval 30s
 ```
 
 ## Settings
@@ -162,7 +176,7 @@ levelrail-cli incidents postmortem publish <id>
 
 A monitor can open a public status page incident while it is confirmed down and resolve it on recovery. It is off by default, so existing monitors do not change.
 
-- Turn it on with the "Open status page incidents" checkbox, `levelrail-cli monitors create --status-link`, or `levelrail-cli monitors update <id> --status-link`. The API field is `status_link` (`PATCH /api/v1/monitors/{id}`).
+- Turn it on with the "Open status page incidents" checkbox, `levelrail-cli monitors create --status-link`, or `levelrail-cli monitors edit <id> --status-link`. The API field is `status_link` (`PATCH /api/v1/monitors/{id}`).
 - The incident lists the status page components of kind monitor that target this monitor, with the impact from `APP_MONITOR_LINK_IMPACT` (minor or major, default major). Add the monitor as a component to see its state change.
 - One incident per outage: a repeated down never opens a second one, and a monitor that flaps back inside the recovery period keeps the same incident.
 - Confirmation: `APP_MONITOR_LINK_CONFIRM_FAILURES` (default 1) failed checks, or `--link-confirm` per monitor. Recovery: `APP_MONITOR_LINK_RECOVERY_PERIOD` (default 2m) of continuous health, or `--link-recovery` per monitor. `APP_MONITOR_LINK_SWEEP_INTERVAL` (default 30s) sets how often both are re-evaluated.

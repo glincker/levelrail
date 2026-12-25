@@ -104,6 +104,36 @@
     "cancel": "取消",
     "confirm": "仍然删除"
   },
+  "sharedApply": {
+    "pending_other": "{{count}} 个应用仍在使用旧值：{{apps}}。",
+    "hidden_other": "至少还有 {{count}} 个你无权查看的应用使用这些变量，它们不会被重启。",
+    "buildTime": "以下变量在构建时写入：{{keys}}。重启不会生效，请重新部署使用它们的应用。",
+    "blocked": "请等待当前的重启完成。",
+    "alsoPending": "重启还会应用该应用其他待生效的更改。",
+    "restart": "逐个重启",
+    "retry": "重启其余应用",
+    "keepOpen": "重启完成前请保持此页面打开。",
+    "checkFailed": "已保存，但无法检查哪些应用使用了更改的变量。请自行重启。{{error}}",
+    "state": {
+      "waiting": "等待中",
+      "restarting": "正在重启",
+      "healthy": "健康",
+      "skipped_stopped": "已跳过（已停止）",
+      "skipped_protected": "已跳过（受保护）",
+      "refused": "被拒绝",
+      "failed": "失败",
+      "not_restarted": "未重启"
+    },
+    "reason": {
+      "environment": "其环境受保护或无法读取。",
+      "environments": "无法检查哪些环境受保护：{{detail}}",
+      "app": "该应用受保护。",
+      "noRecord": "服务器没有记录此次重启的部署。",
+      "timeout": "未在限定时间内恢复健康。",
+      "unhealthy": "重启结果为 {{detail}}。",
+      "stoppedAfter": "{{detail}} 失败后已停止。"
+    }
+  },
   "promoteSoak": {
     "passed": "已满足 {{required}} 的最短健康时间。",
     "waiting": "来源已健康且无变更 {{healthy}}。提升需要 {{required}}，还剩 {{remaining}}。",
@@ -205,6 +235,30 @@
       "summary": "每个应用都会恢复到之前运行的镜像。"
     },
     "undo_of": "撤销{{time}}的推广",
-    "undo_of_earlier": "撤销较早的推广"
+    "undo_of_earlier": "撤销较早的推广",
+    "emptyAction": "从 {{env}} 提升"
+  },
+  "panel": {
+    "title": "环境",
+    "compare": "对比",
+    "ladder": "创建 dev、staging、production",
+    "ladderFailed": "无法创建环境",
+    "empty": "暂无环境。创建 staging 或 production，然后在应用的概览页面进行归类。",
+    "protected": "受保护",
+    "default": "默认",
+    "makeDefault": "设为默认",
+    "makeDefaultLabel": "将 {{name}} 设为默认环境",
+    "defaultSet": "{{name}} 现在是默认环境"
+  },
+  "create": {
+    "title": "新建环境",
+    "description": "此项目的 staging 或 production 标签。在应用的概览页面进行归类。",
+    "submit": "创建环境",
+    "pending": "正在创建...",
+    "name": "名称",
+    "placeholder": "例如 staging",
+    "protected": "受保护：对该环境中的应用执行部署、回滚或晋级前需要确认",
+    "created": "环境“{{name}}”已创建。",
+    "taken": "此项目中已存在同名环境。"
   }
 }

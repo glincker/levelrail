@@ -15,7 +15,8 @@
     "gateOff": "公开",
     "gateNeedsPassword": "门禁需要密码",
     "gateTipLabel": "关于预览门禁",
-    "gateTip": "此预览是否位于基本认证之后。请在生命周期、资源与暴露下更改应用级设置。"
+    "gateTip": "此预览是否位于基本认证之后。请在生命周期、资源与暴露下更改应用级设置。",
+    "openMail": "打开邮件"
   },
   "approve": {
     "button": "批准预览",
@@ -31,6 +32,12 @@
     "error": "无法批准预览。"
   },
   "lifecycle": {
+    "workers": {
+      "label": "在预览中运行工作进程",
+      "hint": "预览自己的数据库连接后，在拉取请求预览中启动每种工作进程各一个。仅适用于单服务应用，从不用于派生仓库。",
+      "needsDatabase": "需要使用全新数据库策略。填充的副本可能包含生产环境中待处理的任务，因此工作进程不会在其上运行。",
+      "warning": "共享队列未隔离。工作进程使用预览的环境变量，因此生产环境同时使用的队列、邮件或支付服务也会被预览访问。"
+    },
     "title": "生命周期、资源与暴露",
     "description": "应用保留多少个预览、每个预览多大、能访问哪些数据,以及谁能看到它们。",
     "unavailable": "此控制面不支持预览设置。",
@@ -92,6 +99,7 @@
   "prCommands": {
     "title": "拉取请求命令",
     "description": "允许对仓库有写权限的人在拉取请求评论中运行 /levelrail redeploy、rollback、status 和 preview redeploy。冻结、审批和部署策略仍然适用。请在仓库 webhook 中添加 Issue comments 事件。",
+    "bitbucketHint": "Bitbucket:如果 webhook 是此前创建的,请添加 \"Pull request: Comment created\" 触发器。已连接的账户需要该仓库的管理员权限。",
     "enabledLabel": "已启用拉取请求评论命令",
     "forksTitle": "允许在来自 fork 的拉取请求上使用命令",
     "forksDescription": "除非你启用,否则关闭。来自 fork 的拉取请求可能来自任何人。",
@@ -148,7 +156,7 @@
     "saved": "预览设置已保存。",
     "error": "无法更新预览设置。"
   },
-  "pushOnlyProvider": "此仓库来自 Azure DevOps,它只在推送时部署。不支持拉取请求预览。",
+  "azureHint": "Azure DevOps 通过服务挂钩发送拉取请求。如果此应用在支持拉取请求预览之前就已连接，请重新注册其 Webhook。令牌还需要“PR threads (Read & write)”权限才能发布链接。",
   "previewMode": {
     "groupLabel": "部署预览模式",
     "default": "{{label}}(默认)",
@@ -203,5 +211,147 @@
     "keptDomains": "以下域名设有自己的密码，未做更改：{{domains}}",
     "revealError": "无法显示密码。",
     "notGenerated": "只能显示自动生成的密码。"
+  },
+  "teardown": {
+    "button": "销毁",
+    "title": "要销毁 PR #{{number}} 的预览吗？",
+    "removes": "PR #{{number}}（分支 {{branch}}）的预览及其 URL 将被移除。",
+    "databases": "将连同数据一起删除的预览数据库：{{names}}",
+    "noDatabases": "它没有关联的预览数据库。",
+    "success": "PR #{{number}} 的预览已销毁。",
+    "error": "无法销毁预览。",
+    "partial": "PR #{{number}} 的预览尚未完全移除。",
+    "leftNext": "Levelrail 会在下次清理预览时重试。请排除原因，或立即重试。",
+    "retry": "重试",
+    "retryLabel": "重试移除 PR #{{number}} 的预览"
+  },
+  "sweep": {
+    "button": "清理过期预览",
+    "title": "要清理所有应用中的过期预览吗？",
+    "allApps": "将销毁所有应用的过期预览，而不仅是当前应用。",
+    "databases": "它们的预览数据库和数据也会一并删除。",
+    "confirm": "清理所有应用",
+    "error": "无法清理过期预览。",
+    "success_other": "已在所有应用中清理 {{count}} 个过期预览。"
+  },
+  "overview": {
+    "title": "开放中的预览",
+    "liveOfLimit": "{{live}} / {{max}} 个预览正在运行",
+    "liveNoLimit": "{{live}} 个预览正在运行，平台无上限",
+    "emptyTitle": "没有开放中的预览",
+    "emptyDescription": "在已启用预览的已连接仓库中发起拉取请求。",
+    "row": "{{app}} PR #{{number}}",
+    "expires": "过期时间",
+    "status": {
+      "deploying": "部署中",
+      "active": "运行中",
+      "failed": "失败",
+      "awaiting_approval": "等待审批",
+      "limit_reached": "未部署（已达上限）",
+      "running": "正在运行",
+      "not_running": "未运行",
+      "asleep": "休眠中",
+      "stopped": "已停止",
+      "expiring": "即将过期",
+      "removing": "正在移除",
+      "removal_failed": "移除失败"
+    },
+    "switch": {
+      "label": "部署视图",
+      "deploys": "部署",
+      "previews": "预览"
+    },
+    "bulk": {
+      "label": "对勾选预览的操作",
+      "select": "选择 {{app}} PR #{{number}}",
+      "selectOldest": "选择下一个最早的",
+      "selected": "已选择 {{selected}} / {{total}}",
+      "clear": "清除选择",
+      "extend": "延长一天",
+      "stop": "停止",
+      "remove": "删除",
+      "removeBody": "每个预览及其 URL、数据库和控制平面服务器上的卷都会被永久删除。如果拉取请求仍处于打开状态，下一次推送可能会重新创建预览。",
+      "noDatabases": "它们都没有专属的预览数据库。",
+      "databasesUnknown": "无法读取数据库。如有预览数据库，也会一并删除。",
+      "isolated": "它们在共享数据库上的隔离用户会被删除，共享数据库保留。",
+      "progress": "已处理 {{sent}} / {{total}}",
+      "keepOpen": "请保持此页面打开。离开后，尚未发送的预览保持原样。",
+      "stillCounts": "已停止的预览仍计入上限。",
+      "expiresNow": "到期时间 {{when}}",
+      "close": "关闭",
+      "leaveTitle": "停止本次执行？",
+      "leaveBody": "尚未发送的预览保持原样。已发送的请求仍会完成。",
+      "leave": "停止并离开",
+      "stay": "继续执行",
+      "stoppedBadge": "已停止",
+      "title": {
+        "extend": "正在延长预览",
+        "stop": "正在停止预览",
+        "remove": "正在删除预览"
+      },
+      "state": {
+        "done": "完成",
+        "gone": "已不存在",
+        "partial": "未完全删除，仍在列表中",
+        "refused": "被拒绝",
+        "unclear": "结果不明，请检查后再重试",
+        "notSent": "未发送"
+      },
+      "stopped": {
+        "auth": "会话已结束，执行已停止。请重新登录。",
+        "forbidden": "你没有权限，执行已停止。",
+        "limited": "服务器正在限制请求，执行已停止。请稍后重试。"
+      },
+      "cannotStop_other": "{{count}} 个无法停止",
+      "removeTitle_other": "删除 {{count}} 个预览？",
+      "removeConfirm_other": "删除 {{count}} 个预览",
+      "databases_other": "{{count}} 个预览带有数据库，将连同数据一起删除：{{names}}",
+      "gone_other": "{{count}} 个预览已不存在",
+      "left_other": "{{count}} 个预览需要检查",
+      "done": {
+        "extend_other": "已延长 {{count}} 个预览",
+        "stop_other": "已停止 {{count}} 个预览",
+        "remove_other": "已删除 {{count}} 个预览"
+      }
+    }
+  },
+  "share": {
+    "button": "分享",
+    "label": "分享拉取请求 {{number}} 的预览",
+    "title": "分享 PR #{{number}} 的预览",
+    "description": "持有链接的人在过期前都可以打开此预览，无需密码，也无法访问控制台。",
+    "done": "完成"
+  },
+  "compare": {
+    "button": "对比",
+    "label": "将拉取请求 {{number}} 的预览与生产环境对比",
+    "title": "PR #{{number}} 与生产环境对比",
+    "description": "仅列出变量名称，从不读取变量值。",
+    "what": "设置",
+    "commit": "提交",
+    "imageSize": "镜像大小",
+    "memory": "内存限制",
+    "cpu": "CPU 限制",
+    "replicas": "副本数",
+    "variable": "变量",
+    "production": "生产环境",
+    "preview": "预览",
+    "missing": "缺失",
+    "unknown": "未知",
+    "noLimit": "无限制",
+    "noVariables": "两侧都没有变量。",
+    "close": "关闭",
+    "kind": {
+      "literal": "明文",
+      "secret": "密钥",
+      "database": "数据库",
+      "vault": "Vault"
+    }
+  },
+  "catchMail": {
+    "label": "拦截预览环境邮件",
+    "hint": "从下一次预览部署起，每个预览环境都有自己的邮件收件箱，其 SMTP 设置会指向该收件箱。应用通过邮件服务商的 HTTP API 发送的邮件不会被拦截。",
+    "on": "将拦截预览环境邮件。",
+    "off": "已关闭预览环境邮件拦截。"
   }
 }

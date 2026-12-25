@@ -14,7 +14,8 @@
     "drain": "排空",
     "watch": "部署后观察",
     "rollback": "回滚",
-    "pin": "回滚固定"
+    "pin": "回滚固定",
+    "smoke": "冒烟检查"
   },
   "stage": {
     "pending": "待处理",
@@ -217,5 +218,56 @@
     "description": "应用将重新部署这个较早的版本。",
     "consequence": "应用将重新部署 {{ref}}。之后的版本保留在部署历史中。",
     "confirm": "回滚"
+  },
+  "smoke": {
+    "title": "冒烟检查",
+    "unavailable": "无法加载冒烟检查。",
+    "retry": "重试",
+    "run": "立即检查",
+    "running": "正在检查",
+    "edit": "编辑",
+    "setUp": "设置",
+    "answered": "{{code}}，{{ms}} 毫秒",
+    "otherRelease": "此部署不是当前运行的版本。当前运行的版本响应如下：",
+    "state": {
+      "passed": "通过",
+      "failed": "失败",
+      "skipped": "已跳过",
+      "pending": "等待中",
+      "off": "已关闭",
+      "none": "未检查"
+    },
+    "hint": {
+      "off": "列出应用在每次部署后必须响应的路径。检查失败时会发送告警或回滚版本。",
+      "waiting": "此部署暂无结果。版本开始接收流量后才会运行检查。"
+    },
+    "trigger": {
+      "auto": "部署后检查",
+      "manual": "手动检查"
+    },
+    "form": {
+      "subtitle": "每次部署后请求的本应用路径。",
+      "enabled": "检查每次部署",
+      "paths": "路径和预期状态码",
+      "path": "路径 {{n}}",
+      "status": "路径 {{n}} 的预期状态码",
+      "remove": "移除路径 {{n}}",
+      "add": "添加路径",
+      "pathsHint": "最多 {{max}} 个路径。状态码可以是单个代码、列表或范围，例如 200 或 200-399。请勿在路径中放入令牌。",
+      "onFailure": "检查失败时",
+      "notify": "发送告警",
+      "rollback": "回滚到上一个版本",
+      "onFailureHint": "无法访问的应用会被跳过，绝不会回滚。",
+      "attempts": "连续失败多少轮才算失败",
+      "attemptsHint": "每 {{interval}} 一轮。",
+      "timeout": "每个路径的时间限制",
+      "timeoutHint": "例如 5s。",
+      "default": "默认",
+      "nextDeploy": "从下次部署开始生效。",
+      "cancel": "取消",
+      "save": "保存",
+      "saving": "正在保存",
+      "saved": "冒烟检查已保存"
+    }
   }
 }

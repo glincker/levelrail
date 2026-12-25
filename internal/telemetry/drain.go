@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"sync"
 	"time"
 )
 
@@ -42,9 +43,11 @@ const (
 // LogDrain, for application services).
 type DrainConfig struct {
 	ResourceID string
-	Type       DrainSinkType
-	Target     string
-	Enabled    bool
+	// Incarnation tells two lives of the same app name apart.
+	Incarnation string
+	Type        DrainSinkType
+	Target      string
+	Enabled     bool
 	// HeaderName and HeaderValue add one request header on http delivery. HeaderValue is a secret.
 	HeaderName  string
 	HeaderValue string
@@ -56,6 +59,8 @@ type DrainConfig struct {
 	// RetryAttempts and RetryBackoff come from runtime settings and bound bulk retries.
 	RetryAttempts int
 	RetryBackoff  time.Duration
+	// CredentialUnavailable keeps the drain listed as failing instead of sending without its credential.
+	CredentialUnavailable bool
 }
 
 // DrainSink is the narrow surface a log drain forwarder needs from a
@@ -77,6 +82,10 @@ type DrainForwarder struct {
 	broadcaster *LogBroadcaster
 	logger      *slog.Logger
 	buildSink   func(DrainConfig) (DrainSink, error)
+
+	mu     sync.Mutex
+	states map[string]*drainState
+	gaps   map[string][]DrainGap
 }
 
 // NewDrainForwarder builds a DrainForwarder reading from broadcaster.
@@ -127,6 +136,7 @@ func (f *DrainForwarder) Run(ctx context.Context, resync time.Duration, configFu
 			if w, ok := wanted[id]; !ok || w != a.cfg {
 				a.cancel()
 				delete(active, id)
+				f.dropState(id)
 			}
 		}
 
@@ -136,7 +146,7 @@ func (f *DrainForwarder) Run(ctx context.Context, resync time.Duration, configFu
 			}
 			drainCtx, cancel := context.WithCancel(ctx) //nolint:gosec // cancel is stored in active and called from the two loops above, gosec's static check can't trace a func value stored in a map
 			active[id] = activeDrain{cancel: cancel, cfg: cfg}
-			go f.forwardOne(drainCtx, cfg)
+			go f.forwardOne(drainCtx, cfg, f.newState(id))
 		}
 	}
 
@@ -160,19 +170,40 @@ func (f *DrainForwarder) Run(ctx context.Context, resync time.Duration, configFu
 // forwardOne subscribes to cfg.ResourceID on the broadcaster and batches
 // every line it receives (drainBatchMaxLines/drainBatchMaxWait) into
 // sink.Send calls, until ctx is cancelled. A sink build failure or a
-// Send failure is logged and otherwise swallowed: a misconfigured or
+// Send failure is logged and recorded in state: a misconfigured or
 // temporarily unreachable external sink must never affect log ingestion,
 // storage, or the live tail, only this resource's own forwarding.
-func (f *DrainForwarder) forwardOne(ctx context.Context, cfg DrainConfig) {
-	sink, err := f.buildSink(cfg)
-	if err != nil {
-		f.logger.Error("telemetry: build log drain sink failed",
-			slog.String("resource_id", cfg.ResourceID), slog.String("error", err.Error()))
-		return
+func (f *DrainForwarder) forwardOne(ctx context.Context, cfg DrainConfig, state *drainState) {
+	var sink DrainSink
+	// build is tried again with each batch, so a sink that was unreachable at start recovers.
+	build := func(lines int) bool {
+		if sink != nil {
+			return true
+		}
+		var err error
+		if cfg.CredentialUnavailable {
+			err = errDrainCredential
+		} else {
+			sink, err = f.buildSink(cfg)
+		}
+		if err != nil {
+			sink = nil
+			state.failed(time.Now(), err, lines, true)
+			f.logger.Error("telemetry: build log drain sink failed",
+				slog.String("resource_id", cfg.ResourceID), slog.String("error", safeDrainLogError(err)))
+			return false
+		}
+		return true
 	}
+	build(0)
 
-	ch, unsubscribe := f.broadcaster.Subscribe(cfg.ResourceID)
+	ch, takeDropped, unsubscribe := f.broadcaster.SubscribeCounted(cfg.ResourceID)
 	defer unsubscribe()
+	var drops dropWatch
+	lost := func(from, to time.Time, lines int64) {
+		f.recordHole(cfg.ResourceID, cfg.Incarnation, from, to, lines)
+	}
+	var lastRead, lastAt time.Time
 
 	ticker := time.NewTicker(drainBatchMaxWait)
 	defer ticker.Stop()
@@ -182,9 +213,16 @@ func (f *DrainForwarder) forwardOne(ctx context.Context, cfg DrainConfig) {
 		if len(batch) == 0 {
 			return
 		}
-		if err := sink.Send(sendCtx, batch); err != nil {
+		if !build(len(batch)) {
+			f.recordGap(cfg.ResourceID, cfg.Incarnation, batch)
+		} else if err := sink.Send(sendCtx, batch); err != nil {
+			state.failed(time.Now(), err, len(batch), false)
+			f.recordGap(cfg.ResourceID, cfg.Incarnation, batch)
 			f.logger.Error("telemetry: log drain send failed",
-				slog.String("resource_id", cfg.ResourceID), slog.String("error", err.Error()))
+				slog.String("resource_id", cfg.ResourceID), slog.String("error", safeDrainLogError(err)))
+		} else {
+			state.sent(time.Now())
+			f.closeGap(cfg.ResourceID)
 		}
 		batch = batch[:0]
 	}
@@ -192,20 +230,39 @@ func (f *DrainForwarder) forwardOne(ctx context.Context, cfg DrainConfig) {
 	for {
 		select {
 		case <-ctx.Done():
+			drops.flush(time.Now(), takeDropped, lost)
 			flushCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			flush(flushCtx)
 			cancel()
+			// Lines still queued are never sent by this forwarder.
+			var queued []LogEntry
+			for n := len(ch); n > 0; n-- {
+				queued = append(queued, <-ch)
+			}
+			f.recordGap(cfg.ResourceID, cfg.Incarnation, queued)
+			if n := len(queued); n > 0 {
+				lastAt = queued[n-1].Timestamp
+			}
+			if n := takeDropped(); n > 0 {
+				lost(lastAt, time.Now(), n)
+			}
 			return
 		case entry, ok := <-ch:
 			if !ok {
+				drops.flush(time.Now(), takeDropped, lost)
 				flush(ctx)
 				return
 			}
 			batch = append(batch, entry)
+			lastRead, lastAt = time.Now(), entry.Timestamp
+			drops.received(entry.Timestamp, len(ch), takeDropped, lost)
 			if len(batch) >= drainBatchMaxLines {
 				flush(ctx)
 			}
 		case <-ticker.C:
+			if len(ch) == 0 && time.Since(lastRead) >= drainBatchMaxWait {
+				drops.flush(time.Now(), takeDropped, lost)
+			}
 			flush(ctx)
 		}
 	}

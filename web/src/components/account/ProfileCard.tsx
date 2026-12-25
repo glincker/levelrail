@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { HeroRing } from '@/components/ui/page-hero'
 import { toast } from '@/components/ui/toast'
 import {
   Tooltip,
@@ -30,6 +31,7 @@ import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export function ProfileCard() {
   const { t } = useTranslation('settings')
+  const { t: ta } = useTranslation('account')
   const { data: session } = useSession()
   const teams = useQuery(teamListQueryOptions()).data
   const role = teams?.length === 1 ? teams[0]?.role : undefined
@@ -61,15 +63,19 @@ export function ProfileCard() {
     })
   }
 
+  // The sign-in name can be a plain username, and then there is nothing to verify.
+  const hasEmail = session.username.includes('@')
   const verified = session.email_verified
   const VerifiedIcon = verified ? BadgeCheckGlassIcon : CircleAlertGlassIcon
   return (
     <header className="flex items-center gap-4">
-      <ProfilePhotoControl
-        name={name}
-        username={session.username}
-        onError={setPhotoError}
-      />
+      <HeroRing online>
+        <ProfilePhotoControl
+          name={name}
+          username={session.username}
+          onError={setPhotoError}
+        />
+      </HeroRing>
       <div className="min-w-0 flex-1 space-y-1">
         {editing ? (
           <div className="space-y-1">
@@ -142,29 +148,38 @@ export function ProfileCard() {
           </div>
         )}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          <TruncatedText
-            as="span"
-            text={session.username}
-            className="truncate"
-          />
-          <Tooltip>
-            <TooltipTrigger
-              type="button"
-              className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Badge variant={verified ? 'success' : 'muted'}>
-                <VerifiedIcon size="1.3em" aria-hidden="true" />
+          {session.username === name ? null : (
+            <TruncatedText
+              as="span"
+              text={session.username}
+              className="truncate"
+            />
+          )}
+          {hasEmail ? (
+            <Tooltip>
+              <TooltipTrigger
+                type="button"
+                className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Badge variant={verified ? 'success' : 'muted'}>
+                  <VerifiedIcon size="1.3em" aria-hidden="true" />
+                  {verified
+                    ? t('accountPage.profile.emailVerified')
+                    : t('accountPage.profile.emailUnverified')}
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent>
                 {verified
-                  ? t('accountPage.profile.emailVerified')
-                  : t('accountPage.profile.emailUnverified')}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent>
-              {verified
-                ? t('accountPage.profile.emailVerifiedTip')
-                : t('accountPage.profile.emailUnverifiedTip')}
-            </TooltipContent>
-          </Tooltip>
+                  ? t('accountPage.profile.emailVerifiedTip')
+                  : t('accountPage.profile.emailUnverifiedTip')}
+              </TooltipContent>
+            </Tooltip>
+          ) : (
+            <Badge variant="muted">
+              <CircleAlertGlassIcon size="1.3em" aria-hidden="true" />
+              {ta('email.noAddress')}
+            </Badge>
+          )}
           {role ? <TeamRoleBadge role={role} /> : null}
         </div>
         {photoError ? (

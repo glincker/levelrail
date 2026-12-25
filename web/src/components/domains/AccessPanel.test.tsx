@@ -73,9 +73,6 @@ vi.mock('../../queries/proxyIntegration', () => ({
 vi.mock('../../lib/publicIp', () => ({
   usePublicIp: () => ({ ip: '203.0.113.7' }),
 }))
-vi.mock('../platform/usePlatformStatus', () => ({
-  usePlatformStatus: () => ({ httpsOff: true }),
-}))
 vi.mock('../ProxySetupCard', () => ({ ProxySetupCard: () => null }))
 vi.mock('../getStarted/SetupStepHint', () => ({ SetupStepHint: () => null }))
 vi.mock('./ReachabilityPill', () => ({ ReachabilityPill: () => null }))
@@ -93,7 +90,6 @@ describe('AccessPanel', () => {
         <AccessPanel onAdd={vi.fn()} />
       </QueryClientProvider>,
     )
-    expect(screen.getByText('statusBar.enableHttps')).toBeTruthy()
     expect(screen.getByRole('group', { name: 'mode.domain.name' })).toBeTruthy()
     fireEvent.click(screen.getByText('check.primary_domain.fix'))
     fireEvent.click(screen.getByText('apply.confirm'))

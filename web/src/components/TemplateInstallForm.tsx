@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { defaultTemplateDomain } from './templateDomainDefaults'
+import { landingService } from '../lib/templateLanding'
 import { TemplateProtectSection } from './templates/TemplateProtectSection'
 
 const NAME_PATTERN = /^[a-z][a-z0-9-]{0,39}$/
@@ -107,11 +108,12 @@ export function TemplateInstallForm({
               : undefined,
           type: unreported || missed.length ? 'warning' : 'success',
         })
-        const first = res.services[0]
+        const first = landingService(res)
         if (first) {
           void navigate({
             to: '/apps/$name/services',
             params: { name: first.name },
+            search: { installed: res.app_id },
           })
         }
       },

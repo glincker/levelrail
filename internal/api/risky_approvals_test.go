@@ -19,6 +19,16 @@ func enableRiskyProjects(t *testing.T, rt *Router, ids string) {
 	}
 }
 
+// seedSecondApprovalFixture puts web in an unprotected production environment whose project holds deploys for approval.
+func seedSecondApprovalFixture(t *testing.T, rt *Router, db *store.DB) {
+	t.Helper()
+	seedProtectedDeployFixture(t, db)
+	if err := db.SetEnvironmentProtected(context.Background(), "env_prod", false); err != nil {
+		t.Fatal(err)
+	}
+	enableRiskyProjects(t, rt, `["proj_1"]`)
+}
+
 func pendingApprovals(t *testing.T, db *store.DB, action string) []store.DeployApproval {
 	t.Helper()
 	all, err := db.ListDeployApprovals(context.Background(), store.DeployApprovalStatusPending, "")

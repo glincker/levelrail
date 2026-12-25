@@ -80,6 +80,10 @@ const DeployStatusCard = lazy(() =>
   ),
 )
 
+const DeployLiveUrl = lazy(
+  () => import('../../../../../components/deployDetail/DeployLiveUrl'),
+)
+
 // Sources whose deploy pulls an image as is: no build runs.
 const IMAGE_ONLY_SOURCES: ReadonlySet<string> = new Set([
   'image',
@@ -220,6 +224,7 @@ function DeployLogsPage() {
         </div>
         {lines.length > 0 ? (
           <LogTerminal
+            resourceName={name}
             lines={lines}
             isPaused={isPaused}
             pause={pause}
@@ -336,6 +341,7 @@ function DeployLogsPage() {
         previousGood={
           lastGood && lastGood.image !== attempt.image ? lastGood : undefined
         }
+        lastGood={lastGood}
         build={buildRow}
       />
 
@@ -364,6 +370,12 @@ function DeployLogsPage() {
         </section>
       ) : null}
       {statusCard}
+      {isLatestAttempt &&
+      ['live', 'published', 'deployed'].includes(rail.outcome) ? (
+        <Suspense fallback={null}>
+          <DeployLiveUrl app={app} />
+        </Suspense>
+      ) : null}
 
       <StreamDropBanner
         transport={transport}

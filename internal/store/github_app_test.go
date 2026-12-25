@@ -273,3 +273,40 @@ func TestSaveGitHubAppConnection_PersistsSlug(t *testing.T) {
 		t.Errorf("GetGitHubAppConnection().Slug = %v, want %q", got.Slug, slug)
 	}
 }
+
+func TestReplaceGitHubApp_FailureKeepsPreviousApp(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	key := GitHubAppSecretsKey()
+	old := newTestGitHubAppConnection()
+	if err := db.SaveGitHubAppConnection(ctx, old); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveServiceDEK(ctx, key, []byte("dek")); err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"private_key", "webhook_secret"} {
+		if err := db.SaveSecretValue(ctx, key, k, []byte("old")); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	next := old
+	next.AppID = 7
+	r := GitHubAppReplacement{
+		Connection: next, SealedPrivateKey: []byte("new"),
+		// The CHECK on account_type fails the last write.
+		Installations: []GitHubAppInstallation{{InstallationID: 1, AccountLogin: "acme", AccountType: "bogus"}},
+	}
+	if err := db.ReplaceGitHubApp(ctx, r); err == nil {
+		t.Fatal("ReplaceGitHubApp() error = nil, want the CHECK failure")
+	}
+	if got, err := db.GetGitHubAppConnection(ctx); err != nil || got.AppID != old.AppID {
+		t.Errorf("connection = %+v, %v; want the previous app", got, err)
+	}
+	for _, k := range []string{"private_key", "webhook_secret"} {
+		if got, err := db.GetSecretValue(ctx, key, k); err != nil || string(got) != "old" {
+			t.Errorf("%s = %q, %v; want the previous value", k, got, err)
+		}
+	}
+}

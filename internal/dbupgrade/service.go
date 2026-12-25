@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/glincker/levelrail/internal/dbcollation"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -61,7 +62,7 @@ func (m *Manager) Overview(ctx context.Context, name string) (Overview, error) {
 		}
 	}
 	out.Blockers = blockers(*db, out.Advice, policy)
-	if why := m.unreachable(*db); why != "" {
+	if why := m.unreachable(ctx, *db); why != "" {
 		out.Blockers = append(out.Blockers, why)
 	}
 	runs, err := m.Store.ListDBUpgradeRuns(ctx, name, historyLimit)
@@ -81,7 +82,7 @@ func (m *Manager) Overview(ctx context.Context, name string) (Overview, error) {
 func blockers(db store.DesiredDatabase, a Advice, p Policy) []string {
 	var out []string
 	if db.BackupTargetID == "" {
-		out = append(out, "no backup target is configured: every upgrade starts from a fresh backup, so none can run")
+		out = append(out, "no saved backup target: every upgrade starts from a fresh backup, so none can run. Set one on the Backups tab of this database, or with the CLI command \"backups schedule set "+db.Name+" --target ID --cron EXPR\"")
 	}
 	if db.Suspended {
 		out = append(out, "the database is stopped")
@@ -131,7 +132,7 @@ func (m *Manager) UpgradeNow(ctx context.Context, name, version, by string) (sto
 	if db.BackupTargetID == "" {
 		return store.DBUpgradeRun{}, fmt.Errorf("%w: configure a backup target first, every upgrade starts from a fresh backup", ErrConflict)
 	}
-	if why := m.unreachable(*db); why != "" {
+	if why := m.unreachable(ctx, *db); why != "" {
 		return store.DBUpgradeRun{}, fmt.Errorf("%w: %s", ErrConflict, why)
 	}
 	target, err := m.manualTarget(*db, version)
@@ -158,9 +159,12 @@ func (m *Manager) manualTarget(db store.DesiredDatabase, version string) (Target
 	advice := m.Advisor.Advise(db.Engine, db.Version, m.now())
 	if t, ok := advice.FindTarget(version); ok {
 		if t.Kind == KindMajor {
-			return Target{}, fmt.Errorf("%w: %s is a major upgrade; use the guarded major upgrade (Postgres) or restore a backup into a new database", ErrInvalid, version)
+			return Target{}, fmt.Errorf("%w: %s is a major upgrade; use the guarded major upgrade (Postgres, MySQL and MariaDB) or restore a backup into a new database", ErrInvalid, version)
 		}
 		return t, nil
+	}
+	if err := dbcollation.CheckBaseChange(db.Engine, db.Version, version); err != nil {
+		return Target{}, fmt.Errorf("%w: %w", ErrInvalid, err)
 	}
 	if err := database.CheckInPlaceVersionChange(db.Engine, db.Version, version); err != nil {
 		return Target{}, fmt.Errorf("%w: %w", ErrInvalid, err)
@@ -176,7 +180,7 @@ func (m *Manager) manualTarget(db store.DesiredDatabase, version string) (Target
 	}
 	kind := classify(ec.Levels, from, to)
 	if kind == KindMajor {
-		return Target{}, fmt.Errorf("%w: %s is a major upgrade; use the guarded major upgrade (Postgres) or restore a backup into a new database", ErrInvalid, version)
+		return Target{}, fmt.Errorf("%w: %s is a major upgrade; use the guarded major upgrade (Postgres, MySQL and MariaDB) or restore a backup into a new database", ErrInvalid, version)
 	}
 	return Target{Version: version, Kind: kind}, nil
 }

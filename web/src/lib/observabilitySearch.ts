@@ -20,7 +20,7 @@ export interface MetricsSearch {
 }
 
 export type LogsTab =
-  'live' | 'search' | 'errors' | 'archive' | 'requests' | 'helpers'
+  'live' | 'search' | 'errors' | 'archive' | 'requests' | 'helpers' | 'files'
 
 export interface LogsSearch {
   tab?: LogsTab
@@ -44,6 +44,7 @@ const LOG_TABS = new Set<string>([
   'archive',
   'requests',
   'helpers',
+  'files',
 ])
 
 function isoOrUndefined(value: unknown): string | undefined {

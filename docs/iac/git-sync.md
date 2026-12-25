@@ -77,7 +77,7 @@ The webhook answers at once and never waits for the fetch. Only the ref and the 
 
 ## Commit status on the repository
 
-After each sync of a commit, Levelrail posts one commit status named `levelrail/stack-sync/<stack>` to the git host of the repository (GitHub, GitLab, Gitea or Bitbucket, using the connected app or the `credential-ref` app's connection):
+After each sync of a commit, Levelrail posts one commit status named `levelrail/stack-sync/<stack>` to the git host of the repository (the connected GitHub App, or the `credential-ref` app's connection, which GitLab, Gitea, Bitbucket and Azure DevOps need):
 
 | State | When |
 | --- | --- |

@@ -2,6 +2,8 @@ package telemetry
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"log/slog"
 	"strings"
 	"sync"
@@ -56,12 +58,20 @@ type LeakDetector struct {
 	mu      sync.Mutex
 	pending map[leakKey]leakTally
 	perApp  map[string]int
+	// lost is the time of the newest hit per app that was seen but never written.
+	lost map[string]time.Time
+
+	// flushMu makes a flush wait for one already writing, so its hits are stored when it returns.
+	flushMu sync.Mutex
 }
+
+// ErrLeaksUnconfirmed means hits may exist that are not in the store, so nothing can be said about them.
+var ErrLeaksUnconfirmed = errors.New("telemetry: secret hits in the logs could not be confirmed")
 
 // NewLeakDetector detects against the process-wide mask registry.
 func NewLeakDetector(sink LeakSink, config func(context.Context) LeakConfig, logger *slog.Logger) *LeakDetector {
 	// ref: ad30b8549a7e
-	return &LeakDetector{sink: sink, config: config, reg: secretmask.Default(), logger: logger, pending: map[leakKey]leakTally{}, perApp: map[string]int{}}
+	return &LeakDetector{sink: sink, config: config, reg: secretmask.Default(), logger: logger, pending: map[leakKey]leakTally{}, perApp: map[string]int{}, lost: map[string]time.Time{}}
 }
 
 // SetLeakDetector turns on leak detection for app log lines; call it before Run.
@@ -102,6 +112,7 @@ func (d *LeakDetector) count(k leakKey, at time.Time, cfg LeakConfig) {
 	defer d.mu.Unlock()
 	t, ok := d.pending[k]
 	if !ok && (len(d.pending) >= cfg.MaxPending || (cfg.PerApp > 0 && d.perApp[k.app] >= cfg.PerApp)) {
+		d.markLost(k.app, at)
 		return
 	}
 	if !ok {
@@ -115,6 +126,12 @@ func (d *LeakDetector) count(k leakKey, at time.Time, cfg LeakConfig) {
 	}
 	t.count++
 	d.pending[k] = t
+}
+
+func (d *LeakDetector) markLost(app string, at time.Time) {
+	if at.After(d.lost[app]) {
+		d.lost[app] = at
+	}
 }
 
 // defaultLeakFlushEvery applies when the setting is unavailable, so the loop never spins.
@@ -150,15 +167,44 @@ func (d *LeakDetector) Flush(ctx context.Context) {
 	if d == nil {
 		return
 	}
+	if err := d.write(ctx, ""); err != nil {
+		d.logger.Warn("telemetry: record secret leaks failed", slog.String("error", err.Error()))
+	}
+}
+
+// Confirm stores every hit counted for app so far. It fails when detection is off or a hit after since was
+// dropped, because the store then cannot tell whether the secret was seen again.
+func (d *LeakDetector) Confirm(ctx context.Context, app string, since time.Time) error {
+	if !d.settings(ctx).Alerts {
+		return fmt.Errorf("%w: detection is off", ErrLeaksUnconfirmed)
+	}
+	if err := d.write(ctx, app); err != nil {
+		return fmt.Errorf("%w: %w", ErrLeaksUnconfirmed, err)
+	}
 	d.mu.Lock()
-	batch := d.pending
-	if len(batch) > 0 {
-		d.pending = map[leakKey]leakTally{}
-		d.perApp = map[string]int{}
+	defer d.mu.Unlock()
+	if d.lost[app].After(since) {
+		return fmt.Errorf("%w: some were dropped", ErrLeaksUnconfirmed)
+	}
+	return nil
+}
+
+// write hands the pending hits of one app, or of all apps when app is empty, to the sink.
+func (d *LeakDetector) write(ctx context.Context, app string) error {
+	d.flushMu.Lock()
+	defer d.flushMu.Unlock()
+	batch := map[leakKey]leakTally{}
+	d.mu.Lock()
+	for k, t := range d.pending {
+		if app == "" || k.app == app {
+			batch[k] = t
+			delete(d.pending, k)
+			delete(d.perApp, k.app)
+		}
 	}
 	d.mu.Unlock()
 	if len(batch) == 0 {
-		return
+		return nil
 	}
 	seen := make([]LeakObservation, 0, len(batch))
 	for k, t := range batch {
@@ -168,7 +214,13 @@ func (d *LeakDetector) Flush(ctx context.Context) {
 		}
 		seen = append(seen, o)
 	}
-	if err := d.sink.RecordLeaks(ctx, seen); err != nil {
-		d.logger.Warn("telemetry: record secret leaks failed", slog.String("error", err.Error()))
+	err := d.sink.RecordLeaks(ctx, seen)
+	if err != nil {
+		d.mu.Lock()
+		for k, t := range batch {
+			d.markLost(k.app, t.last)
+		}
+		d.mu.Unlock()
 	}
+	return err
 }

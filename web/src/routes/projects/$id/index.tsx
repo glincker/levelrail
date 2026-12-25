@@ -67,6 +67,17 @@ import { SharedEnvSecretsCard } from '../../../components/SharedEnvSecretsCard'
 import { ProjectNewMenu } from '../../../components/projects/ProjectNewMenu'
 import { ProjectCreateActions } from '../../../components/projects/ProjectCreateActions'
 import { rememberViewedProject } from '../../../lib/createProject'
+const ConnectionsCard = lazy(
+  () => import('../../../components/addresses/ConnectionsCard'),
+)
+const SecretReuseCard = lazy(
+  () => import('../../../components/sharedEnv/SecretReuseCard'),
+)
+const ProjectSetupCard = lazy(() =>
+  import('../../../components/projects/setup/ProjectSetupCard').then((m) => ({
+    default: m.ProjectSetupCard,
+  })),
+)
 import { resourceErrorComponent } from '@/components/resourceErrorComponent'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { buttonVariants } from '@/components/ui/button'
@@ -273,6 +284,9 @@ function ProjectDetailPage() {
       ) : (
         <>
           <ProjectServicesPanel projectId={id} />
+          <Suspense fallback={null}>
+            <ConnectionsCard project={id} />
+          </Suspense>
           <ExternalAppsCard projectId={id} />
           {focus && focusPath ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -339,6 +353,9 @@ function ProjectDetailPage() {
         </>
       )}
 
+      <Suspense fallback={null}>
+        <ProjectSetupCard key={project.id} projectId={project.id} />
+      </Suspense>
       <ProjectActivity apps={projectApps.map((a) => a.name)} />
       <ProjectEnvironmentsPanel projectId={project.id} />
       <QuotaCard scope="project" scopeId={project.id} />
@@ -350,6 +367,9 @@ function ProjectDetailPage() {
       <RiskyApprovalsSwitch projectId={project.id} />
       <ProjectEnvEditor projectId={project.id} />
       <SharedEnvSecretsCard scope="project" id={project.id} />
+      <Suspense fallback={null}>
+        <SecretReuseCard key={project.id} projectId={project.id} />
+      </Suspense>
     </div>
   )
 }

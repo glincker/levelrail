@@ -25,5 +25,42 @@
       "backupTarget": "Schlüssel aus Backup-Ziel {{name}}",
       "saved": "Nutzt einen gespeicherten Schlüssel"
     }
+  },
+  "recover": {
+    "label": "Fehlgeschlagene Sicherungen auf \"{{name}}\"",
+    "checking": "Suche nach fehlgeschlagenen Sicherungen auf \"{{name}}\"...",
+    "testFailed": "Der Test des Ziels schlägt weiterhin fehl, deshalb wurde nichts gestartet: {{detail}}",
+    "checkFailed": "Fehlgeschlagene Sicherungen konnten nicht geprüft werden: {{detail}}",
+    "failed_one": "Die letzte Sicherung von {{count}} Element ist auf diesem Ziel fehlgeschlagen.",
+    "failed_other": "Die letzte Sicherung von {{count}} Elementen ist auf diesem Ziel fehlgeschlagen.",
+    "run": "Jetzt sichern",
+    "retry": "Fehlgeschlagene erneut versuchen",
+    "progress": "{{done}} von {{total}} erledigt.",
+    "keepOpen": "Lassen Sie diese Seite geöffnet.",
+    "kind": {
+      "database": "Datenbank",
+      "volume": "Volume",
+      "compose": "Compose-Datenbank"
+    },
+    "state": {
+      "waiting": "wartet",
+      "backingUp": "wird gesichert",
+      "succeeded": "gesichert",
+      "failed": "fehlgeschlagen",
+      "stillRunning": "läuft noch",
+      "alreadyRunning": "läuft bereits, nicht erneut gestartet",
+      "notNeeded": "nicht mehr nötig",
+      "notChecked": "nicht geprüft"
+    },
+    "unchecked": {
+      "item": "Nicht geprüft: {{label}}: {{detail}}",
+      "compose": "Nicht geprüft: Compose-Datenbanken von {{label}}: {{detail}}",
+      "composeApps": "Nicht geprüft: Compose-Datenbanken: {{detail}}"
+    },
+    "everything": "Nach einem Ausfall wiederherstellen",
+    "leaveTitle": "Seite verlassen und Sichern stoppen?",
+    "leaveBody": "Es werden keine weiteren Backups gestartet. Ein laufendes läuft weiter.",
+    "stay": "Bleiben",
+    "leave": "Verlassen"
   }
 }

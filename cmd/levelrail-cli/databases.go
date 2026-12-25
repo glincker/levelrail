@@ -101,6 +101,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesPendingSettings(prog, rest, stdout, stderr, lookupEnv)
 	case "pooler":
 		return runDatabasesPooler(prog, rest, stdout, stderr, lookupEnv)
+	case "collation":
+		return runDatabasesCollation(prog, rest, os.Stdin, stdout, stderr, lookupEnv)
 	case "extensions":
 		return runDatabasesExtensions(prog, rest, stdout, stderr, lookupEnv)
 	case "params":
@@ -109,6 +111,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesExport(prog, rest, stdout, stderr, lookupEnv)
 	case "import":
 		return runDatabasesImport(prog, rest, os.Stdin, stdout, stderr, lookupEnv)
+	case "import-csv":
+		return runDatabasesImportCSV(prog, rest, os.Stdin, stdout, stderr, lookupEnv)
 	case "clone":
 		return runDatabasesClone(prog, rest, stdout, stderr, lookupEnv)
 	case "integrations":
@@ -131,8 +135,14 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesNetwork(prog, rest, stdout, stderr, lookupEnv)
 	case "engine-stats":
 		return runDatabasesEngineStats(prog, rest, stdout, stderr, lookupEnv)
+	case "diff":
+		return runDatabasesDiff(prog, rest, stdout, stderr, lookupEnv)
 	case "lint":
 		return runDatabasesLint(prog, rest, stdout, stderr)
+	case "sessions":
+		return runDatabasesSessions(prog, rest, stdout, stderr, lookupEnv)
+	case "unblock":
+		return runDatabasesUnblock(prog, rest, stdout, stderr, lookupEnv)
 	case "advisor":
 		return runDatabasesAdvisor(prog, rest, stdout, stderr, lookupEnv)
 	case "explorer":
@@ -149,6 +159,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesQueryHistory(prog, rest, stdout, stderr, lookupEnv)
 	case "saved-queries":
 		return runDatabasesSavedQueries(prog, rest, stdout, stderr, lookupEnv)
+	case "sql-schedules":
+		return runDatabasesSQLSchedules(prog, rest, stdout, stderr, lookupEnv)
 	case "set-resources":
 		return runDatabasesSetResources(prog, rest, stdout, stderr, lookupEnv)
 	case "set-version":
@@ -177,6 +189,10 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesLink(prog, rest, stdout, stderr, lookupEnv)
 	case "links":
 		return runDatabasesLinks(prog, rest, stdout, stderr, lookupEnv)
+	case "switch":
+		return runDatabasesSwitch(prog, rest, stdout, stderr, lookupEnv)
+	case "retire":
+		return runDatabasesRetire(prog, rest, stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown databases subcommand %q\n\n", prog, sub)
 		_, _ = fmt.Fprint(stderr, databasesUsage(prog))
@@ -189,20 +205,27 @@ func databasesUsage(prog string) string {
   %[1]s databases create [flags]     create a managed database
   %[1]s databases notes <name> [--description TEXT] [--notes-file F|-] [flags]  show or change a database's description and notes
   %[1]s databases create --interactive  guided, step-by-step creation
+  %[1]s databases sessions <name> [--blocked]  live sessions and who blocks whom (Postgres, MySQL, MariaDB)
+  %[1]s databases sessions cancel|end <name> <pid> [--yes --started T --statement ID]  stop a statement or a connection
+  %[1]s databases sessions timeouts <name> [--set k=v --expect k=old --yes]  timeouts that stop it returning
+  %[1]s databases unblock <name> [--yes --session PID --started T]  show the root blocker, then end it
   %[1]s databases connect --name N --engine E --host H [flags]  connect an existing database where it is, no data moved (--password-stdin, --test)
   %[1]s databases connect --url-stdin | --url CONNECTION_STRING [--name N] [--save-anyway] [--test]  connect a hosted database (Neon, RDS, Supabase, Atlas, ...) from its connection string; tested before it is saved
   %[1]s databases connect <name> [--user U] [--launch] [flags]  tunnel to a managed database, print a connection string, optionally start psql, mysql or redis-cli
   %[1]s databases tunnel <name> [--port N] [--bind ADDR] [flags]  open a local port to a managed database through the control plane
   %[1]s databases adopt --container C [--node N] [flags]  adopt a running database container without touching it (--list to browse)
   %[1]s databases integrations list <database> [flags]  integration catalog with per card status
-  %[1]s databases branch create|ls|show|reset|promote|protect|rm ...  copy a database into a branch, or from a backup or point in time
+  %[1]s databases branch create|ls|show|reset|refresh|promote|protect|rm ...  copy a database into a branch, or from a backup or point in time
   %[1]s databases masking show|set <database> [flags]  column masking rules for anonymized branches and previews
   %[1]s databases export <name> [--out FILE|-] [--fresh | --latest] [--wait DURATION] [flags]  write a dump of a database to a file or stdout
   %[1]s databases import <name> --in FILE|- [--force] [--yes] [flags]  restore a dump into a database
   %[1]s databases clone <source> <new-name> [--backup ID] [flags]  new database from a fresh or chosen backup
   %[1]s databases link <name> <app> [--env-var VAR] [--field F] [flags]  connect an app: injects the connection env var
   %[1]s databases links <name> [flags]  list the apps connected to a database
+  %[1]s databases switch <from> <to> [--app NAME[:VAR]]... [--dry-run] [flags]  move apps to another database, such as a restored copy
+  %[1]s databases retire <name> [--dry-run] [flags]  back up and stop a database that has no known use, never deletes it
   %[1]s databases probe <name> [flags]  re-check an external database's connectivity
+  %[1]s databases import-csv <name> [<schema>.]<table> --in FILE|- [--map FILE_COLUMN=TABLE_COLUMN] [--dry-run] [--yes] [flags]  add the rows of a CSV file to a PostgreSQL, MySQL or MariaDB table
   %[1]s databases import-hosted <name> (--from-env VAR | --from-stdin) [--writes-frozen] [--allow-large] [--create-missing-roles] [--dry-run] [flags]  copy a hosted Postgres (Heroku) into this database
   %[1]s databases list [flags]         list databases
   %[1]s databases get <name> [flags]   show one database
@@ -236,12 +259,13 @@ func databasesUsage(prog string) string {
   %[1]s databases public-access clear <name> [flags]  return a database to internal-network-only
   %[1]s databases credentials <name> [flags]  print the owner password (owner only, audited)
   %[1]s databases users list|create|rotate|disable|enable|delete <name> ...  manage database logins
-  %[1]s databases rotate-password <name> [--dry-run|--status|--every-days N] [flags]  rotate the owner password, restart linked apps
+  %[1]s databases rotate-password <name> [--link-copies] [--leave-copies] [--dry-run|--status|--every-days N] [flags]  rotate the owner password, restart linked apps
   %[1]s databases access temp|list|revoke|who|grant <name> ...  temporary credentials and who can access
   %[1]s databases network show|allow|deny|make-private|scope|tls <name> ...  reachability, allowed sources, scope, TLS
   %[1]s databases engine-stats <name> [flags]  live counts for a search engine or Memcached database
+  %[1]s databases diff <database> <other> [--sql] [--exit-code] [flags]  compare two PostgreSQL schemas and print the SQL that makes the first match the second (never run)
   %[1]s databases lint [--dialect mysql] [--fail-on warn|critical] <file.sql ...|->  check migration SQL locally for data loss and locking
-  %[1]s databases advisor <name> [--severity warn] [flags]  read-only Postgres performance findings with suggested fixes as text (needs query access)
+  %[1]s databases advisor <name> [--severity warn] [--sql] [--refresh] [flags]  read-only Postgres performance findings and suggested fixes, --sql prints only the SQL (needs query access)
   %[1]s databases explorer capabilities <name> [flags]  which explorer features the engine supports and the viewer limits
   %[1]s databases dynamo tables|query|scan <name> ...  read-only DynamoDB local tables and items
   %[1]s databases mongo collections|find <name> ...  read-only MongoDB collections and documents
@@ -249,10 +273,12 @@ func databasesUsage(prog string) string {
   %[1]s databases audit <name> [--principal ID] [--action A] [--since 24h] [flags]  explorer statement audit (root)
   %[1]s databases query-history list|clear <name> ...  your recent statements (clear needs --yes)
   %[1]s databases saved-queries list|add|delete <name> ...  your saved statements (delete needs --yes)
+  %[1]s databases sql-schedules list|add|edit|run|runs|pause|resume|delete <name> ...  run a statement on a cron schedule and see each run
   %[1]s databases set-resources <name> [--memory 512Mi] [--cpu 0.5] [flags]  apply memory/CPU limits
   %[1]s databases set-version <name> <version> [flags]  minor or patch image change, same data
-  %[1]s databases major-upgrade <name> --version V [flags]  guarded Postgres major upgrade with rollback snapshot
+  %[1]s databases major-upgrade <name> --version V [flags]  guarded Postgres, MySQL or MariaDB major upgrade with rollback snapshot
   %[1]s databases major-upgrades <name> [flags]  list a database's major upgrade attempts
+  %[1]s databases collation check|fix|stop <name> [flags]   Find and rebuild text indexes after the image's base system changed
   %[1]s databases extensions list|enable|disable <name> [ext] [flags]  PostgreSQL extensions (vector, postgis, pg_trgm)
   %[1]s databases major-upgrade-rollback <name> <id> [flags]  restore the pre-upgrade data
   %[1]s databases major-upgrade-discard <name> <id> [flags]  delete a rollback snapshot to free disk

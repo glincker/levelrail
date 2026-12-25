@@ -14,7 +14,7 @@ func runAppsProcesses(prog string, args []string, stdout, stderr io.Writer, look
 	scale := fs.String("scale", "", "set a worker's replica count, as name=count")
 	retry := fs.Bool("retry-release", false, "run a failed release command again for the current image")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps processes <name> [flags]\n\nShows an app's web, worker and release processes (app.yaml's processes:\nblock). A later deploy of that block sets replica counts again.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps processes <name> [flags]\n\nShows an app's web, worker and release processes (app.yaml's processes:\nblock) with running/wanted counts. A later deploy of that block sets replica counts again.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps processes", "app name"}, lookupEnv)
@@ -44,7 +44,11 @@ func runAppsProcesses(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, out, func() {
 		for _, p := range out.Processes {
-			_, _ = fmt.Fprintf(stdout, "%-24s %3d  %s\n", p.Name, p.Replicas, strings.Join(p.Command, " "))
+			count := strconv.Itoa(p.Replicas)
+			if p.Running != nil {
+				count = fmt.Sprintf("%d/%d", *p.Running, p.Replicas)
+			}
+			_, _ = fmt.Fprintf(stdout, "%-24s %7s  %s\n", p.Name, count, strings.Join(p.Command, " "))
 		}
 		if out.Release != nil {
 			_, _ = fmt.Fprintf(stdout, "release (%s): %s\n%s\n", out.Release.Status, strings.Join(out.Release.Command, " "), out.Release.Output)

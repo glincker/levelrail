@@ -63,6 +63,7 @@
     "back": "Retour",
     "next": "Continuer",
     "submit": "Déployer",
+    "now": "Déployer maintenant",
     "submitting": "Déploiement",
     "stepLabel": "Étape {{current}} sur {{total}}",
     "steps": {
@@ -123,6 +124,11 @@
     "source": {
       "headingRepo": "Où se trouve le code ?",
       "headingImage": "Quelle image de conteneur ?",
+      "choice": "Mode de déploiement",
+      "choiceStarter": "Utiliser ce modèle",
+      "choiceRepo": "Utiliser mon dépôt",
+      "directBody": "Ces fichiers sont compilés et déployés tels quels, sans dépôt git. Passez à votre propre dépôt quand vous voulez modifier le code.",
+      "directEnv": "Tant que les variables requises ne sont pas définies dans l'environnement de la fonction, elle refuse les requêtes.",
       "starterTitle": "Code de démarrage pour commencer",
       "starterBody": "Copiez ces fichiers dans un nouveau dépôt et poussez-le. Choisissez ensuite ce dépôt ci-dessous.",
       "utilityBody": "Un handler complet et testé. Copiez les fichiers dans un nouveau dépôt et poussez-le, puis choisissez ce dépôt ci-dessous.",
@@ -344,7 +350,24 @@
     "result": "Réponse",
     "warm": "Chaud",
     "stored": "Entrée stockée pour relecture",
-    "truncated": "Le corps a été coupé à la limite de taille."
+    "truncated": "Le corps a été coupé à la limite de taille.",
+    "mode": "Type d'appel",
+    "modeSync": "Attendre la réponse",
+    "modeAsync": "Asynchrone avec reprises",
+    "headersAsync": "Un appel asynchrone n'envoie que l'en-tête Content-Type.",
+    "queue": "Mettre en file",
+    "async": {
+      "title": "Appel asynchrone",
+      "queued": "En file",
+      "running": "En cours",
+      "done": "Livré",
+      "dead": "Échoué",
+      "attempts": "Tentative {{attempts}} sur {{max}}",
+      "next": "Prochaine tentative {{date}}",
+      "lastStatus": "Dernier statut {{code}}",
+      "gone": "Cet appel n'est plus dans l'historique de la file.",
+      "retry": "Réessayer maintenant"
+    }
   },
   "banner": {
     "title": "Functions",
@@ -357,5 +380,92 @@
       "coldStart": "démarrage à froid d'environ 1 s",
       "sleeps": "veille au repos"
     }
+  },
+  "transfer": {
+    "export": "Exporter",
+    "import": "Importer",
+    "exportTitle": "Exporter les clés de {{name}} ?",
+    "exportWarning": "Les valeurs peuvent contenir des mots de passe ou des jetons. Le fichier téléchargé est en clair : conservez-le en lieu sûr et hors de git. Avec un filtre de préfixe, seules les clés correspondantes sont exportées.",
+    "download": "Télécharger le fichier",
+    "exported": "Clés exportées : {{number}}",
+    "notExported": "Non exportées : {{keys}}",
+    "tooMany": "Le magasin contient {{number}} clés, plus qu’il n’est possible de lister en une fois. Filtrez par préfixe et exportez par parties.",
+    "importTitle": "Importer des clés dans {{name}}",
+    "importHelp": "Rien n’est écrit avant votre confirmation. Les clés présentes uniquement sur le serveur ne sont jamais supprimées.",
+    "fileLabel": "Fichier JSON",
+    "reading": "Lecture du fichier et des valeurs actuelles",
+    "storeOff": "Le magasin clé-valeur est désactivé. Activez-le d’abord ; la fonction redémarre.",
+    "replace": "Écraser les clés dont la valeur diffère",
+    "oldValue": "Valeur actuelle : {{value}}",
+    "apply": "Écrire les clés ({{number}})",
+    "running": "Écriture des clés, gardez cette fenêtre ouverte",
+    "close": "Fermer",
+    "stored": "Clés enregistrées : {{number}}.",
+    "stopped": "Arrêt, {{number}} non envoyées : {{message}}",
+    "file": {
+      "utf8": "Le fichier n’est pas du texte UTF-8.",
+      "json": "Le fichier n’est pas un JSON valide.",
+      "shape": "Utilisez un objet clé vers valeur, ou une liste de key, value et ttl_seconds.",
+      "notText": "La valeur de {{key}} n’est pas du texte.",
+      "duplicate": "La clé {{key}} figure deux fois dans le fichier."
+    },
+    "count": {
+      "new": "Nouvelles : {{number}}",
+      "changed": "modifiées : {{number}}",
+      "unchanged": "inchangées : {{number}}",
+      "tooLarge": "trop grandes : {{number}}",
+      "refused": "refusées : {{number}}"
+    },
+    "action": {
+      "new": "Nouvelle",
+      "changed": "Modifiée",
+      "unchanged": "Inchangée",
+      "tooLarge": "Trop grande",
+      "refused": "Refusée"
+    },
+    "blocked": {
+      "keys": "Rien ne peut être importé : le magasin dépasserait sa limite de {{limit}} clés.",
+      "bytes": "Rien ne peut être importé : le magasin dépasserait sa limite de {{limit}} octets."
+    },
+    "status": {
+      "stored": "enregistrée",
+      "skipped": "ignorée, modifiée après le plan",
+      "failed": "échec",
+      "unconfirmed": "non confirmée, non renvoyée"
+    }
+  },
+  "copy": {
+    "open": "Copier les limites vers d’autres fonctions",
+    "title": "Copier les limites de {{name}}",
+    "help": "Les nouvelles tentatives n’ont pas de réglage par fonction et ne sont pas copiées. Une limite mémoire peut ne s’appliquer qu’au prochain redémarrage.",
+    "settings": "Réglages à copier",
+    "targets": "Fonctions à modifier",
+    "none": "Il n’y a pas d’autres fonctions.",
+    "same": "déjà identique",
+    "plan": "Afficher le plan",
+    "apply": "Modifier les fonctions ({{number}})",
+    "running": "Modification des fonctions, gardez cette fenêtre ouverte",
+    "change": "{{field}} : de {{from}} à {{to}}",
+    "noLimit": "aucune limite",
+    "serverDefault": "valeur du serveur",
+    "mib": "{{number}} Mio",
+    "field": {
+      "timeout": "Délai de requête",
+      "concurrency": "Concurrence maximale",
+      "memory": "Limite mémoire"
+    },
+    "status": {
+      "updated": "mise à jour",
+      "skipped": "ignorée, modifiée après le plan",
+      "failed": "échec",
+      "unconfirmed": "non confirmée, à vérifier",
+      "notSent": "Non envoyée"
+    },
+    "blocked": {
+      "swap": "sa limite de swap ne permet pas cette limite mémoire, non modifiée",
+      "protected": "l’application est protégée, non modifiée",
+      "environment": "l’application est dans un environnement protégé, non modifiée"
+    },
+    "saved": "Enregistré malgré tout : {{fields}}"
   }
 }

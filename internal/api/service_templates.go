@@ -104,6 +104,10 @@ type serviceTemplateDetail struct {
 	Manifest               *catalog.Manifest    `json:"manifest,omitempty"`
 	Requirements           catalog.Requirements `json:"requirements"`
 	NextSteps              []catalog.NextStep   `json:"next_steps,omitempty"`
+	// Access says how to get in after an install. It names the secret that holds a password, never the value.
+	Access *catalog.Access `json:"access,omitempty"`
+	// Mail lists the variables the app reads for mail; absent when the template does not record them.
+	Mail *catalog.Mail `json:"mail,omitempty"`
 	templateFacts
 	ManagedDatabase *templateManagedDatabase `json:"managed_database,omitempty"`
 }
@@ -121,7 +125,7 @@ func (rt *Router) handleListServiceTemplates(w http.ResponseWriter, r *http.Requ
 	out := make([]serviceTemplateListItem, 0, len(tpls))
 	now, window := time.Now(), rt.proofWindow(r.Context())
 	for _, tpl := range tpls {
-		facts := factsFor(tpl.ID)
+		facts := factsFor(tpl)
 		if !filter.keep(facts) || !filter.keepTag(tpl.Tags()) {
 			continue
 		}
@@ -199,6 +203,8 @@ type templateView struct {
 	Manifest               *catalog.Manifest
 	Requirements           catalog.Requirements
 	NextSteps              []catalog.NextStep
+	Access                 *catalog.Access
+	Mail                   *catalog.Mail
 	templateFacts
 	ManagedDatabase *templateManagedDatabase
 }
@@ -230,7 +236,9 @@ func (rt *Router) resolveTemplate(ctx context.Context, id string) (templateView,
 			Manifest:               publicManifest(tpl.Manifest),
 			Requirements:           catalog.ComputeRequirementsFor(tpl.Compose, tpl.Manifest),
 			NextSteps:              catalog.NextSteps(tpl.ID),
-			templateFacts:          factsFor(tpl.ID),
+			Access:                 catalog.AccessFor(tpl),
+			Mail:                   catalog.MailFor(tpl),
+			templateFacts:          factsFor(tpl),
 			ManagedDatabase:        managedDatabaseInfo(tpl.ID),
 		}, true, nil
 	}
@@ -291,10 +299,15 @@ func (rt *Router) handleDeployServiceTemplateNow(w http.ResponseWriter, r *http.
 		return
 	}
 
+	setup, ok := rt.planTemplateSetup(w, r, name, tpl.Access, tpl.Mail, nil, nil)
+	if !ok {
+		return
+	}
+
 	// isTrial: true, the one-click path's whole point is an obviously-
 	// temporary instance the operator tears down from the app detail
 	// page's trial banner, not a deploy meant to stick around.
-	resp, ok := rt.lockedComposeDeploy(w, r, name, []byte(tpl.Compose), composeDeployOpts{isTrial: true, source: store.ComposeRevisionSourceTemplate, templateID: tpl.ID})
+	resp, ok := rt.lockedComposeDeploy(w, r, name, []byte(tpl.Compose), composeDeployOpts{isTrial: true, source: store.ComposeRevisionSourceTemplate, templateID: tpl.ID, setup: setup})
 	if !ok {
 		return
 	}

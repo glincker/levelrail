@@ -1,3 +1,4 @@
+import { Suspense, lazy, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CircleCheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
@@ -25,6 +26,7 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const SHOWN = 5
+const RollbackQuickDialog = lazy(() => import('./RollbackQuickDialog'))
 
 function CopySha({ attempt }: Readonly<{ attempt: DeployAttempt }>) {
   const { t } = useTranslation('appOverview')
@@ -73,43 +75,38 @@ function StateCell({
   )
 }
 
-/** Latest deploys as a compact table; a row opens the deploy logs, Rollback sits in the last cell. */
+/** Latest deploys as a compact table inside DeployActivity; a row opens the deploy logs, the last cell rolls back or compares. */
 export function AppDeploys({
   name,
   attempts,
   appDown = false,
+  onDeploy,
 }: Readonly<{
   name: string
   attempts: DeployAttempt[]
   appDown?: boolean
+  onDeploy?: () => void
 }>) {
   const { t } = useTranslation('appOverview')
   const navigate = useNavigate()
   const rows = attempts.slice(0, SHOWN)
+  const [target, setTarget] = useState<DeployAttempt | null>(null)
   const open = (deployId: string) =>
     void navigate({
       to: '/apps/$name/deploys/$deployId/logs',
       params: { name, deployId },
     })
   return (
-    <section
-      aria-labelledby="app-deploys-title"
-      className="space-y-2 rounded-lg border border-border bg-card p-3"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="app-deploys-title" className="text-sm font-semibold">
-          {t('deploys.title')}
-        </h2>
-        <Link
-          to="/apps/$name/deploys"
-          params={{ name }}
-          className={buttonVariants({ variant: 'ghost', size: 'xs' })}
-        >
-          {t('deploys.viewAll')}
-        </Link>
-      </div>
+    <div>
       {rows.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{t('deploys.none')}</p>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span>{t('deploys.none')}</span>
+          {onDeploy ? (
+            <Button size="xs" variant="outline" onClick={onDeploy}>
+              {t('deploys.deployNow')}
+            </Button>
+          ) : null}
+        </div>
       ) : (
         <Table density="compact">
           <TableHeader>
@@ -202,17 +199,30 @@ export function AppDeploys({
                   >
                     {t('deploys.logs')}
                   </Link>
-                  {a.status === 'succeeded' && i > 0 && !a.live ? (
-                    <Link
-                      to="/apps/$name/deploys"
-                      params={{ name }}
-                      className={buttonVariants({
-                        variant: 'outline',
-                        size: 'xs',
-                      })}
-                    >
-                      {t('deploys.rollback')}
-                    </Link>
+                  {a.status === 'succeeded' &&
+                  i > 0 &&
+                  !a.live &&
+                  a.publish_state !== 'held' ? (
+                    <>
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        onClick={() => setTarget(a)}
+                      >
+                        {t('deploys.rollback')}
+                      </Button>
+                      <Link
+                        to="/apps/$name/deploys/compare"
+                        params={{ name }}
+                        search={{ from: a.id }}
+                        className={cn(
+                          buttonVariants({ variant: 'ghost', size: 'xs' }),
+                          'max-sm:hidden',
+                        )}
+                      >
+                        {t('deploys.compare')}
+                      </Link>
+                    </>
                   ) : null}
                 </TableCell>
               </TableRow>
@@ -220,6 +230,15 @@ export function AppDeploys({
           </TableBody>
         </Table>
       )}
-    </section>
+      {target ? (
+        <Suspense fallback={null}>
+          <RollbackQuickDialog
+            appName={name}
+            attempt={target}
+            onClose={() => setTarget(null)}
+          />
+        </Suspense>
+      ) : null}
+    </div>
   )
 }

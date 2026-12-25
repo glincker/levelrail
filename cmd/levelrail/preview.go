@@ -110,11 +110,22 @@ func (r previewResolver) Resolve(ctx context.Context, app, image string) (previe
 	if state == nil || !state.Running {
 		return preview.Target{}, skip(preview.ReasonUnreachable, "the app is not running")
 	}
+	network := application.NetworkName(r.networkPrefix, svc.AppID)
 	return preview.Target{
 		DeploymentID: id, Image: svc.Image,
-		Network: application.NetworkName(r.networkPrefix, svc.AppID),
-		Host:    application.ServiceAlias(svc), Port: svc.Port,
+		Network: network, Host: releaseHost(state, network, svc), Port: svc.Port,
 	}, nil
+}
+
+// releaseHost addresses this release's own container: while the old release
+// drains, the service alias resolves to both.
+func releaseHost(state *docker.ContainerState, network string, svc *store.DesiredService) string {
+	for _, n := range state.Networks {
+		if n.Name == network && n.IPAddress != "" {
+			return n.IPAddress
+		}
+	}
+	return application.ServiceAlias(svc)
 }
 
 // previewContainerInspector looks up a service's running container.

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/footprint"
@@ -28,7 +29,9 @@ const (
 type HeldRequest struct {
 	Kind string `json:"kind"`
 	// BulkRebuild marks a bulk base image rebuild, which the queue starts a few at a time.
-	BulkRebuild bool      `json:"bulk_rebuild,omitempty"`
+	BulkRebuild bool `json:"bulk_rebuild,omitempty"`
+	// AutoRebuild marks a bulk rebuild no person asked for, so its opt-in and window are checked again at start.
+	AutoRebuild bool      `json:"auto_rebuild,omitempty"`
 	Image       string    `json:"image,omitempty"`
 	CheckoutRef string    `json:"checkout_ref,omitempty"`
 	CommitLabel string    `json:"commit_label,omitempty"`
@@ -37,19 +40,29 @@ type HeldRequest struct {
 	CommitAt    time.Time `json:"commit_at,omitempty"`
 	// Sequence is the original trigger order of a retry, so the retry cannot overtake a newer deploy.
 	Sequence int64 `json:"sequence,omitempty"`
+	// LostImage marks the rebuild of the running commit after its image vanished. App protection does not
+	// stop it, or a protected app would stay down. Only the control plane sets it.
+	LostImage bool `json:"lost_image,omitempty"`
 	// Branch lets a newer queued deploy supersede older ones of the same branch.
 	Branch string `json:"branch,omitempty"`
 	// FreezeNote is set when a manual deploy overrode a freeze window, so the
 	// queue does not hold it behind that window again.
 	FreezeNote string `json:"freeze_note,omitempty"`
-	// Build is a queued manual build's original request body.
-	Build json.RawMessage `json:"build,omitempty"`
-	// BuildArgs are the trigger build args a replay passes to the build again.
-	BuildArgs map[string]string `json:"build_args,omitempty"`
+	// Build is a queued manual build's original request body. Its args, URLs and inline files can carry
+	// secrets, so it is sealed and cleared like BuildArgs below.
+	Build       json.RawMessage `json:"build,omitempty"`
+	BuildSealed []byte          `json:"build_sealed,omitempty"`
+	// BuildArgs are the trigger build args a replay passes to the build again. A stored row has them in
+	// plain text only when there was no master key or it predates sealing; the store removes both by JSON name.
+	BuildArgs       map[string]string `json:"build_args,omitempty"`
+	BuildArgsSealed []byte            `json:"build_args_sealed,omitempty"`
 	// PushMirror and HeldRef locate a held push: the mirror and the ref that
 	// keeps its commit until the hold is decided.
 	PushMirror string `json:"push_mirror,omitempty"`
 	HeldRef    string `json:"held_ref,omitempty"`
+	// ComposePath is the compose file a git or push hold deploys, so an approval binds it. Empty for a
+	// single-service app, and on a queued or frozen deploy, which reads the connected path when it runs.
+	ComposePath string `json:"compose_path,omitempty"`
 	// AllowPrivateRepoAuth records the requester's ability to mint repo tokens.
 	AllowPrivateRepoAuth bool `json:"allow_private_repo_auth,omitempty"`
 	// BuildSettings snapshots the app's build settings at hold time, so an
@@ -64,6 +77,9 @@ type HeldRequest struct {
 	CapGrants         map[string][]string `json:"cap_grants,omitempty"`
 	DropUngrantedCaps bool                `json:"drop_ungranted_caps,omitempty"`
 	AllowBindMounts   bool                `json:"allow_bind_mounts,omitempty"`
+	// ComposeVariablesSealed holds the caller's ${VAR} values encrypted, so the approved file resolves the same
+	// way. The store removes it by this JSON name once the attempt is final.
+	ComposeVariablesSealed []byte `json:"compose_variables_sealed,omitempty"`
 	// ForceFresh builds without cache and pulls the base images again.
 	ForceFresh bool `json:"force_fresh,omitempty"`
 	// Retry is set on an automatic retry; it survives the attempt starting, so history can show it.
@@ -74,6 +90,26 @@ type HeldRequest struct {
 	RequestedBy     string `json:"requested_by,omitempty"`
 	RequestedByName string `json:"requested_by_name,omitempty"`
 	Origin          string `json:"origin,omitempty"`
+	// Pull and ReleaseID are the options of a manual image deploy that waits for its server.
+	Pull      bool   `json:"pull,omitempty"`
+	ReleaseID string `json:"release_id,omitempty"`
+	// HookHash is the hash of the registry webhook URL a push deploy arrived on, checked again at release.
+	HookHash string `json:"hook_hash,omitempty"`
+	// NodeWait is set while the deploy waits for an offline server to come back.
+	NodeWait *NodeWait `json:"node_wait,omitempty"`
+}
+
+// NodeWait names the offline server a held deploy waits for and when the wait ends.
+type NodeWait struct {
+	NodeID    string    `json:"node_id"`
+	NodeName  string    `json:"node_name"`
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+// IsLostImageRebuild reports whether an attempt puts back the image its app already runs.
+func IsLostImageRebuild(a store.DeployAttempt) bool {
+	var req HeldRequest
+	return a.HeldRequest != "" && json.Unmarshal([]byte(a.HeldRequest), &req) == nil && req.LostImage
 }
 
 // ErrDeferred is returned by a release handler that could not decide yet, so the
@@ -106,6 +142,7 @@ type HeldBuildSettings struct {
 	// DockerfileOverride and Patches bind the approved source changes to the hold.
 	DockerfileOverride string      `json:"dockerfile_override,omitempty"`
 	Patches            []HeldPatch `json:"patches,omitempty"`
+	Platforms          []string    `json:"platforms,omitempty"`
 }
 
 // HeldPatch is a source patch as a hold stores it.
@@ -123,6 +160,25 @@ type HeldStore interface {
 
 // HoldDeploy records an automatic deploy parked by a freeze window.
 func HoldDeploy(ctx context.Context, st HeldStore, serviceName, image, source string, req HeldRequest, status FreezeStatus) (string, error) {
+	reason := store.DeployReasonFrozen
+	if !status.Until.IsZero() {
+		reason += " until " + status.Until.UTC().Format(time.RFC3339)
+	}
+	return holdDeploy(ctx, st, serviceName, image, source, req, reason)
+}
+
+// HoldForNode records a deploy that waits for its offline server. note is added to the reason.
+func HoldForNode(ctx context.Context, st HeldStore, serviceName, image, source string, req HeldRequest, wait NodeWait, note string) (string, error) {
+	req.NodeWait = &wait
+	return holdDeploy(ctx, st, serviceName, image, source, req, strings.TrimSpace(NodeWaitReason(wait)+" "+note))
+}
+
+// NodeWaitReason is the stored reason of a deploy that waits for wait's server.
+func NodeWaitReason(wait NodeWait) string {
+	return store.DeployReasonNodeOffline + ": server " + wait.NodeName + " is offline"
+}
+
+func holdDeploy(ctx context.Context, st HeldStore, serviceName, image, source string, req HeldRequest, reason string) (string, error) {
 	payload, err := json.Marshal(req)
 	if err != nil {
 		return "", fmt.Errorf("deploy: hold %q: marshal: %w", serviceName, err)
@@ -130,10 +186,6 @@ func HoldDeploy(ctx context.Context, st HeldStore, serviceName, image, source st
 	id, err := store.NewDeployAttemptID()
 	if err != nil {
 		return "", fmt.Errorf("deploy: hold %q: %w", serviceName, err)
-	}
-	reason := store.DeployReasonFrozen
-	if !status.Until.IsZero() {
-		reason += " until " + status.Until.UTC().Format(time.RFC3339)
 	}
 	if req.Origin != "" {
 		source = req.Origin
@@ -151,18 +203,39 @@ func HoldDeploy(ctx context.Context, st HeldStore, serviceName, image, source st
 // ReleaseHandler replays one held request of its kind.
 type ReleaseHandler func(ctx context.Context, attempt store.DeployAttempt, req HeldRequest) error
 
+// GateVerdict is what a ReleaseGate decides about a held deploy.
+type GateVerdict int
+
+// The verdicts of a ReleaseGate. Expired and superseded end the deploy without running it.
+const (
+	GateOpen GateVerdict = iota
+	GateWait
+	GateExpired
+	GateSuperseded
+)
+
+// ReleaseGate is asked on every pass before a held deploy runs. frozen says a freeze window blocks it now.
+type ReleaseGate func(ctx context.Context, a store.DeployAttempt, frozen bool) (GateVerdict, string)
+
 // Releaser replays held deploys once their service is no longer frozen.
 // Only the newest held deploy per service runs; older ones are superseded.
 type Releaser struct {
 	Store    HeldStore
 	Freeze   FreezeStore
 	Handlers map[string]ReleaseHandler
-	Logger   *slog.Logger
-	Now      func() time.Time
+	// Gate, when set, can keep a deploy waiting or end it. Expired is called once for a deploy it let expire.
+	Gate    ReleaseGate
+	Expired func(ctx context.Context, a store.DeployAttempt, reason string)
+	// Own, when set, claims an attempt before it is marked running and returns the func that lets it go.
+	Own func(id string) func()
+	// Spawn, when set, runs each replay detached, so one long deploy does not hold up the others.
+	Spawn  func(run func())
+	Logger *slog.Logger
+	Now    func() time.Time
 }
 
 // ReleaseDue releases every service whose freeze has ended, returning how
-// many deploys were replayed.
+// many deploys were replayed, or started when Spawn is set.
 func (r Releaser) ReleaseDue(ctx context.Context) (int, error) {
 	held, err := r.Store.ListHeldDeployAttempts(ctx)
 	if err != nil {
@@ -186,7 +259,8 @@ func (r Releaser) ReleaseDue(ctx context.Context) (int, error) {
 			r.logger().Warn("deploy: release held: check freeze failed", slog.String("service", svc), slog.String("error", err.Error()))
 			continue
 		}
-		if status.Frozen {
+		// A protected app keeps its held deploy until someone unprotects it.
+		if !r.admit(ctx, a, status.Frozen) || (!IsLostImageRebuild(a) && AppLockReason(ctx, r.Freeze, svc) != "") {
 			continue
 		}
 		if r.release(ctx, a) {
@@ -194,6 +268,25 @@ func (r Releaser) ReleaseDue(ctx context.Context) (int, error) {
 		}
 	}
 	return released, nil
+}
+
+// admit reports whether a may run now, and ends it when the gate says its wait is over.
+func (r Releaser) admit(ctx context.Context, a store.DeployAttempt, frozen bool) bool {
+	if r.Gate == nil {
+		return !frozen
+	}
+	verdict, why := r.Gate(ctx, a, frozen)
+	switch verdict {
+	case GateOpen:
+		return !frozen
+	case GateExpired:
+		if r.transition(ctx, a.ID, store.DeployAttemptStatusFailed, why) && r.Expired != nil {
+			r.Expired(ctx, a, why)
+		}
+	case GateSuperseded:
+		r.transition(ctx, a.ID, store.DeployAttemptStatusSuperseded, why)
+	}
+	return false
 }
 
 func (r Releaser) release(ctx context.Context, a store.DeployAttempt) bool {
@@ -207,11 +300,31 @@ func (r Releaser) release(ctx context.Context, a store.DeployAttempt) bool {
 		r.transition(ctx, a.ID, store.DeployAttemptStatusFailed, "no release handler for "+req.Kind)
 		return false
 	}
+	disown := func() {}
+	if r.Own != nil {
+		disown = r.Own(a.ID)
+	}
 	moved, err := r.Store.TransitionDeployAttempt(ctx, a.ID, store.DeployAttemptStatusHeld, store.DeployAttemptStatusRunning, "Released")
 	if err != nil || !moved {
+		disown()
 		return false
 	}
-	err = handler(ctx, a, req)
+	if r.Spawn == nil {
+		defer disown()
+		return r.replay(ctx, a, req, handler)
+	}
+	// A detached replay outlives the pass that started it.
+	ctx = context.WithoutCancel(ctx)
+	r.Spawn(func() {
+		defer disown()
+		r.replay(ctx, a, req, handler)
+	})
+	return true
+}
+
+// replay runs the handler of a released attempt and records its outcome. It reports false when it was put back.
+func (r Releaser) replay(ctx context.Context, a store.DeployAttempt, req HeldRequest, handler ReleaseHandler) bool {
+	err := handler(ctx, a, req)
 	var parked *ParkedError
 	switch {
 	case errors.As(err, &parked):
@@ -233,10 +346,13 @@ func (r Releaser) release(ctx context.Context, a store.DeployAttempt) bool {
 	return true
 }
 
-func (r Releaser) transition(ctx context.Context, id, to, reason string) {
-	if _, err := r.Store.TransitionDeployAttempt(ctx, id, store.DeployAttemptStatusHeld, to, reason); err != nil {
+// transition ends a held attempt and reports whether it was still held.
+func (r Releaser) transition(ctx context.Context, id, to, reason string) bool {
+	moved, err := r.Store.TransitionDeployAttempt(ctx, id, store.DeployAttemptStatusHeld, to, reason)
+	if err != nil {
 		r.logger().Warn("deploy: transition held deploy failed", slog.String("attempt_id", id), slog.String("error", err.Error()))
 	}
+	return err == nil && moved
 }
 
 func (r Releaser) finish(ctx context.Context, id, to, reason string) {

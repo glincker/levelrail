@@ -99,7 +99,15 @@ export function useLoginLinks(enabled: boolean) {
 }
 
 export function useMintLoginLink() {
-  return useApiMutation<MintedLoginLink, { user?: string }>({
+  return useApiMutation<
+    MintedLoginLink,
+    {
+      user?: string
+      ttl_seconds?: number
+      /** Ends this browser session once the link has signed in elsewhere. */
+      move_session?: boolean
+    }
+  >({
     meta: { errorToast: false },
     // The URL is a credential: keep it out of the query and mutation caches.
     gcTime: 0,

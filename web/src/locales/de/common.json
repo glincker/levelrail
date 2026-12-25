@@ -376,7 +376,11 @@
     "rollbackFailed": "Zurückrollen fehlgeschlagen",
     "rollbackStarted": "\"{{name}}\" wird zurückgerollt.",
     "pending": "Wird bearbeitet...",
-    "alreadyStopped": "{{name}} ist bereits gestoppt."
+    "alreadyStopped": "{{name}} ist bereits gestoppt.",
+    "startTitle": "{{name}} starten?",
+    "startDescription": "Die App wird gestartet und nimmt wieder Anfragen an.",
+    "startConfirm": "Starten",
+    "alreadyRunning": "{{name}} läuft bereits."
   },
   "unsavedGuard": {
     "title": "Nicht gespeicherte Änderungen verwerfen?",
@@ -408,7 +412,16 @@
   },
   "cascadeDelete": {
     "label": "Auch alles darin löschen",
-    "hint": "Entfernt jede App und jede Datenbank darin sowie deren Container. Volumes bleiben erhalten. Lässt sich etwas nicht entfernen, geht nichts anderes verloren und Sie können dies erneut ausführen."
+    "hint": "Entfernt jede App und jede Datenbank darin sowie deren Container. Volumes bleiben erhalten. Lässt sich etwas nicht entfernen, geht nichts anderes verloren und Sie können dies erneut ausführen.",
+    "loading": "Inhalt wird aufgelistet...",
+    "loadFailed": "Inhalt konnte nicht aufgelistet werden: {{error}}",
+    "empty": "Nichts enthalten.",
+    "listLabel": "Was gelöscht wird",
+    "kind": {
+      "app": "App",
+      "database": "Datenbank"
+    },
+    "typeName": "Zum Bestätigen {{name}} eingeben"
   },
   "loginHelp": {
     "lockedOut": "Ausgesperrt? Führen Sie auf dem Server aus:",
@@ -443,6 +456,10 @@
     "add_domain": {
       "title": "Noch keine Domain",
       "button": "Domain hinzufügen"
+    },
+    "enable_volume_backups": {
+      "title": "Daten in {{name}} sichern",
+      "button": "Backup einrichten"
     },
     "enable_backups": {
       "title": "Eine Datenbank hat keinen Backup-Zeitplan",
@@ -552,7 +569,8 @@
         "keys": "Schlüssel und Tokens",
         "team": "Team",
         "auditLog": "Audit-Log",
-        "incidents": "Vorfälle"
+        "incidents": "Vorfälle",
+        "recover": "Wiederherstellen"
       }
     },
     "pins": {
@@ -648,6 +666,7 @@
       "launch": "Launcher",
       "dashboard": "Dashboard",
       "incidents": "Vorfälle",
+      "recover": "Nach einem Ausfall wiederherstellen",
       "status": "Status",
       "apps": "Apps",
       "deployments": "Deployments",
@@ -656,6 +675,7 @@
       "fleet-map": "Flottenkarte",
       "oncall": "Bereitschaft",
       "projects": "Projekte",
+      "template-sources": "Vorlagenquellen",
       "templates": "Vorlagen",
       "tags": "Tags",
       "get-started": "Erste Schritte",
@@ -687,6 +707,7 @@
       "pipelines": "Pipelines",
       "approvals": "Deploy-Freigaben",
       "inbox": "Posteingang",
+      "errors": "Fehler",
       "alerts": "Alarme",
       "query": "Abfrage",
       "assistant": "KI-Assistent",
@@ -1090,7 +1111,9 @@
       "success": "Registry-Zugangsdaten \"{{name}}\" gelöscht.",
       "consequence0": "Jeder Dienst, der diese Zugangsdaten verwendet, kann beim nächsten Deployment kein privates Image mehr abrufen.",
       "consequence1": "Dies kann nicht rückgängig gemacht werden.",
-      "error": "\"{{name}}\" konnte nicht gelöscht werden."
+      "error": "\"{{name}}\" konnte nicht gelöscht werden.",
+      "unused": "Keine App verwendet diese Zugangsdaten.",
+      "usedBy": "Verwendet von {{apps}}. Deren privates Image kann beim nächsten Deployment nicht geladen werden."
     },
     "model": {
       "trigger": "Löschen",
@@ -1217,6 +1240,7 @@
       "buildCache": "Verwendet unveränderte Layer zwischen Builds wieder, damit wiederholte Builds schneller fertig sind.",
       "supplyChain": "Prüft jedes gebaute Image auf bekannte Schwachstellen und kann riskante Releases blockieren.",
       "secretScan": "Sucht in Ihrem Quellcode nach geleakten Zugangsdaten, bevor er ausgeliefert wird.",
+      "registryLogin": "Wählt die gespeicherte Registry-Anmeldung, mit der ein privates Image geladen wird.",
       "port": "Legt den Port fest, auf dem Ihre App lauscht, damit der Datenverkehr am richtigen Ziel ankommt.",
       "strategy": "Legt fest, wie ein neues Release das alte ersetzt und wie viele Replikate laufen.",
       "hooks": "Führt einen Befehl aus, etwa eine Datenbankmigration, bevor ein neues Release startet.",
@@ -1541,6 +1565,7 @@
     "envValue": "Variablenwert, Zeile {{row}}"
   },
   "appPower": {
+    "releasedChanges": "\"{{name}}\" wurde gestartet und die gespeicherten Änderungen wurden ohne Genehmigung freigegeben.",
     "restartTitle": "{{name}} neu starten?",
     "restartDescription": "Container werden durch neue ersetzt, daher ist die App kurz nicht erreichbar.",
     "restartConsequenceRequests": "Laufende Anfragen können fehlschlagen, während sie wieder hochfährt.",
@@ -1613,6 +1638,7 @@
     "domainRow": "{{requests}} Anfragen, {{visitors}} Besucher",
     "partial": "Die Daten beginnen {{when}}, später als dieses Fenster, daher können die Zahlen unvollständig sein.",
     "empty": "Noch keine Anfragen in diesem Fenster.",
+    "emptyAction": "Domains prüfen",
     "loadError": "Besucherzahlen sind momentan nicht verfügbar.",
     "retry": "Erneut versuchen",
     "viewTraffic": "Datenverkehrsdetails",
@@ -1991,7 +2017,8 @@
     "detach": "Trennen",
     "detaching": "Wird getrennt...",
     "none": "Keine Datenbank verbunden. Verbinden Sie eine vorhandene verwaltete Datenbank, um ihren Verbindungswert als Umgebungsvariable zu injizieren, ohne Host, Port oder Passwort zu kopieren.",
-    "noDatabases": "Noch keine verwalteten Datenbanken. Erstellen Sie zuerst eine auf der Seite Datenbanken.",
+    "noDatabases": "Noch keine verwalteten Datenbanken.",
+    "newDatabase": "Neue Datenbank",
     "collision": "Diese App hat bereits eine Umgebungsvariable <code>{{envVar}}</code>. Das Verbinden überschreibt sie beim Containerstart stillschweigend.",
     "choose": "Verwaltete Datenbank wählen",
     "attach": "Verbinden",
@@ -2015,5 +2042,58 @@
       "database": "Datenbankname"
     },
     "specNote": "Entspricht der Variablensyntax <code>{{syntax}}</code> in app.yaml, für Apps ohne manuell bearbeitete Spec-Datei."
+  },
+  "deleteProject": {
+    "trigger": "Löschen",
+    "title": "„{{name}}“ löschen?",
+    "description": "Dadurch wird nur das Projektlabel entfernt. Zugehörige Apps und Datenbanken laufen unverändert weiter und gehören dann zu keinem Projekt mehr. Dies kann hier nicht rückgängig gemacht werden.",
+    "cascadeDescription": "Dadurch werden das Projekt und die unten aufgeführten Apps und Datenbanken samt Containern gelöscht. Volumes bleiben erhalten. Dies kann hier nicht rückgängig gemacht werden.",
+    "cancel": "Abbrechen",
+    "confirm": "Projekt löschen",
+    "pending": "Wird gelöscht...",
+    "deleted": "Projekt \"{{name}}\" gelöscht."
+  },
+  "deleteEnvironment": {
+    "triggerLabel": "{{name}} löschen",
+    "title": "„{{name}}“ löschen?",
+    "description": "Apps mit dieser Umgebung laufen unverändert weiter und verlieren nur die Zuordnung. Dies kann hier nicht rückgängig gemacht werden.",
+    "cascadeDescription": "Dadurch werden die Umgebung und die unten aufgeführten Apps und Datenbanken samt Containern gelöscht. Volumes bleiben erhalten. Dies kann hier nicht rückgängig gemacht werden.",
+    "cancel": "Abbrechen",
+    "confirm": "Löschen",
+    "pending": "Wird gelöscht...",
+    "deleted": "Umgebung \"{{name}}\" gelöscht."
+  },
+  "featureFlagTargeting": {
+    "envTitle": "Umgebungen",
+    "envHelp": "Ein Wert hier ersetzt den Schalter Aktiviert, wenn ein Aufrufer diese Umgebung abfragt.",
+    "envName": "Name der Umgebung",
+    "envOn": "An",
+    "addEnv": "Umgebung hinzufügen",
+    "removeEnv": "Umgebung entfernen",
+    "rulesTitle": "Attributregeln",
+    "rulesHelp": "Trifft eine Regel zu, ist das Flag für den Aufrufer an. Für alle anderen gilt der Rollout-Prozentsatz.",
+    "attribute": "Attribut",
+    "operator": "Operator",
+    "equals": "ist gleich",
+    "inList": "ist eines von",
+    "values": "Werte, einer pro Zeile",
+    "addRule": "Regel hinzufügen",
+    "removeRule": "Regel entfernen",
+    "tryTitle": "Ausprobieren",
+    "tryHelp": "Prüft das gespeicherte Flag. Speichern Sie zuerst Ihre Änderungen.",
+    "identifier": "Kennung",
+    "tryAttributes": "Attribute, je Zeile ein name=wert",
+    "tryRun": "Auswerten",
+    "tryOn": "Das Flag ist an",
+    "tryOff": "Das Flag ist aus",
+    "summaryEnvOn": "{{name}}: an",
+    "summaryEnvOff": "{{name}}: aus",
+    "summaryRules": "Regeln: {{total}}",
+    "stillOnIn": "Noch an in: {{names}}",
+    "envDuplicate": "Umgebung {{name}} ist doppelt aufgeführt."
+  },
+  "serverAddress": {
+    "note": "Dieser Befehl verwendet {{host}}.",
+    "setDomain": "Lege eine Dashboard-Domain fest, um eine stabile Adresse zu erhalten."
   }
 }

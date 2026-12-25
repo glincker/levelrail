@@ -155,6 +155,8 @@ func protectItems(app string, services []store.DesiredService) []templateProtect
 			it := templateProtectItem{Kind: protectKindVolume, App: svc.Name, Name: v.Name}
 			if isDB {
 				it.Note = "file copy of a running database; prefer the database dump for restores"
+			} else if _, ok := catalog.BackupRecipeFor(svc.TemplateID, v.Name); ok {
+				it.Note = "a backup recipe is available; review it in the volume's backup policy"
 			}
 			items = append(items, it)
 		}
@@ -343,6 +345,9 @@ func (rt *Router) planTemplateProtection(w http.ResponseWriter, r *http.Request,
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
+	}
+	for i := range services {
+		services[i].TemplateID = tpl.ID
 	}
 	rep := rt.newProtectReport(r, p, withDatabaseItem(protectItems(name, services), database))
 	allowed, err := rt.authorizeRefPredicate(r, AbilityWriteSensitive)

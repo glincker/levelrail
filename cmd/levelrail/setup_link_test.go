@@ -1,6 +1,7 @@
 package main
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -28,6 +29,8 @@ func TestChooseSetupLink(t *testing.T) {
 		{"hostname bind", func(i *SetupLinkInput) { i.ListenHost = "nas.local" }, "http://nas.local:8080/login#setup=tok", false, ""},
 		{"loopback bind", func(i *SetupLinkInput) { i.ListenHost = "127.0.0.1" }, "http://127.0.0.1:8080/login#setup=tok", false, "ssh -L"},
 		{"container, address unknown", func(i *SetupLinkInput) { i.ListenHost, i.LANHost = "0.0.0.0", serverAddressPlaceholder }, "http://<server-address>:8080/login#setup=tok", false, ""},
+		{"configured dashboard wins", func(i *SetupLinkInput) { i.Dashboard, i.ListenHost = "https://panel.example.com", "192.168.1.20" }, "https://panel.example.com/login#setup=tok", true, ""},
+		{"configured domain not ready", func(i *SetupLinkInput) { i.PendingDomain = "panel.example.com" }, "http://203.0.113.7:8080/login#setup=tok", false, "panel.example.com has no trusted"},
 		{"no cert yet", func(*SetupLinkInput) {}, "http://203.0.113.7:8080/login#setup=tok", false, "https enable"},
 	}
 	for _, c := range cases {
@@ -63,4 +66,35 @@ func TestIssuingFromLedger(t *testing.T) {
 	if issuingFromLedger([]store.CertLedgerEntry{row(certflow.KindStarted, time.Hour)}, "d", now, w) {
 		t.Fatal("stale start is not issuing")
 	}
+}
+
+func TestConfiguredDashboard(t *testing.T) {
+	ctx := t.Context()
+	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "state.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	t.Setenv("APP_INGRESS_HTTPS_ADDR", "127.0.0.1:1")
+	check := func(wantOrigin, wantPending string) {
+		t.Helper()
+		if origin, pending := configuredDashboard(ctx, db); origin != wantOrigin || pending != wantPending {
+			t.Fatalf("got %q, %q, want %q, %q", origin, pending, wantOrigin, wantPending)
+		}
+	}
+	check("", "")
+	settings := store.IngressSettings{PrimaryDomain: "panel.example.com"}
+	if err := db.UpdateIngressSettings(ctx, settings); err != nil {
+		t.Fatal(err)
+	}
+	check("", "panel.example.com")
+	settings.TLSTerminatedUpstream, settings.PublicHTTPSPort = true, 8443
+	if err := db.UpdateIngressSettings(ctx, settings); err != nil {
+		t.Fatal(err)
+	}
+	check("https://panel.example.com:8443", "")
+	if err := db.SetDashboardURL(ctx, "https://dash.example.com"); err != nil {
+		t.Fatal(err)
+	}
+	check("https://dash.example.com", "")
 }

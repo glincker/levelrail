@@ -8,8 +8,6 @@ description: "Map identity provider groups to roles, create accounts on first si
 
 OAuth and OpenID Connect providers (enabled under **Settings, OAuth sign-in**, see [Identity and access](identity-and-access.md#oauth-sign-in)) get the same controls SAML connections have. For each provider you decide who may sign in, whether a first sign-in creates an account, which role each group earns and whether the role follows the group on later sign-ins.
 
-<InlineToc default-open />
-
 ## The defaults are least privilege
 
 | Setting | Default | Meaning |

@@ -22,7 +22,7 @@ import (
 func WithNodeFailure(s nodefailure.Store, cfg nodefailure.Config) Option {
 	return func(rt *Router) {
 		rt.nodeFailure = nodefailure.New(s, &failureExecutor{rt: rt, move: &moveExecutor{rt: rt}}, cfg, rt.logger,
-			nodefailure.WithJudge(core.JudgeNode), nodefailure.WithPlanner(rt.planEvacuation))
+			nodefailure.WithJudge(core.JudgeNode), nodefailure.WithPlanner(rt.planEvacuation), nodefailure.WithReopen(rt.ReopenNode))
 	}
 }
 
@@ -226,6 +226,8 @@ func (rt *Router) failureError(w http.ResponseWriter, err error) {
 		writeError(w, http.StatusConflict, blocked.Reason)
 	case errors.Is(err, store.ErrDatabaseHasCopies):
 		writeError(w, http.StatusConflict, databaseHasCopiesMessage)
+	case errors.Is(err, store.ErrDatabaseUpgradeActive):
+		writeError(w, http.StatusConflict, databaseUpgradingMessage)
 	case errors.Is(err, store.ErrNodeNotFound):
 		writeError(w, http.StatusNotFound, "node not found")
 	case errors.Is(err, nodefailure.ErrNodeHealthy):

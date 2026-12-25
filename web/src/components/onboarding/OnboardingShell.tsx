@@ -1,184 +1,195 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
-import { Badge } from '@/components/ui/badge'
+import { CircleCheckGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import { ModalFooter } from '@/components/ui/modal-shell'
 import { cn } from '@/lib/utils'
-import { OPTIONAL_STEPS, type OnboardingStepId } from './onboardingSteps'
+import type { OnboardingStepId } from './onboardingSteps'
+import { StepRail } from './StepRail'
 
 export interface OnboardingShellProps {
   steps: readonly OnboardingStepId[]
-  index: number
+  step: OnboardingStepId
+  /** Where the step stands on the rail: itself, or the hub that opened it. */
+  stop: OnboardingStepId
   children: ReactNode
-  busy?: boolean
-  /** Steps the server reports as set up. */
+  /** Steps the server or this run reports as set up. */
   done?: ReadonlySet<OnboardingStepId>
-  /** Jumps to a step from the rail. */
-  onSelect: (index: number) => void
-  /** Label of the primary button; defaults to Continue. */
-  continueLabel?: string
+  /** What is still running in the background. */
+  tray?: ReactNode
+  onSelect: (step: OnboardingStepId) => void
+  continueLabel: string
   /** The step body has its own primary action, so Continue steps back. */
   quietContinue?: boolean
-  onBack: () => void
-  onSkip: () => void
+  /** The picture fills the card and the body waits behind it. */
+  full?: boolean
+  /** Opens the body from a full picture; left out when there is none. */
+  onOpenBody?: () => void
+  /** Words of a full picture that follow what happens, instead of the fixed ones. */
+  headline?: { title: string; line: string }
+  /** Shown beside a full picture, under the actions where there is no room. */
+  aside?: ReactNode
+  onBack?: () => void
   onContinue: () => void
+  /** Jumps to the end; offered on the optional steps. */
+  onFinish?: () => void
   /** Opts out for good; offered on the first step. */
   onDismiss?: () => void
 }
 
-/** OnboardingShell frames one step: a rail (compact stepper under lg), the step body and the modal footer. */
+/** OnboardingShell lays out one step beside its picture: the progress rail, the body and the actions. */
 export function OnboardingShell({
   steps,
-  index,
+  step,
+  stop,
   children,
-  busy = false,
-  done: doneSteps,
+  done,
+  tray,
   onSelect,
   continueLabel,
   quietContinue = false,
+  full = false,
+  onOpenBody,
+  headline,
+  aside,
   onBack,
-  onSkip,
   onContinue,
+  onFinish,
   onDismiss,
 }: OnboardingShellProps) {
   const { t } = useTranslation('onboarding')
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
   const first = useRef(true)
-  const id = steps[index] ?? 'profile'
+  const confirmed = full && !headline && step !== 'finish'
+  const continueButton = (
+    <Button
+      type="button"
+      size={full ? 'lg' : undefined}
+      variant={quietContinue ? 'outline' : 'default'}
+      onClick={onContinue}
+    >
+      {continueLabel}
+    </Button>
+  )
 
-  // Move focus to the heading on a step change so screen readers announce it; never on first paint.
+  // Move focus to the heading when the step or its layout changes so screen readers announce it; never on first paint.
   useEffect(() => {
     if (first.current) {
       first.current = false
       return
     }
+    bodyRef.current?.scrollTo?.({ top: 0 })
     headingRef.current?.focus()
-  }, [index])
+  }, [step, full])
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
-      <nav aria-label={t('rail.label')} className="hidden lg:block">
-        <ol className="space-y-1">
-          {steps.map((step, i) => {
-            const done = doneSteps?.has(step) ?? false
-            const current = i === index
-            return (
-              <li key={step}>
-                <button
-                  type="button"
-                  aria-current={current ? 'step' : undefined}
-                  disabled={busy}
-                  onClick={() => onSelect(i)}
-                  aria-label={[
-                    t('rail.progress', {
-                      current: i + 1,
-                      total: steps.length,
-                      name: t(`steps.${step}.label`),
-                    }),
-                    ...(done ? [t('rail.done')] : []),
-                  ].join(', ')}
-                  className={cn(
-                    'flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                    current
-                      ? 'bg-muted font-medium text-foreground'
-                      : 'text-muted-foreground hover:bg-muted/50',
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs tabular-nums',
-                      done
-                        ? 'border-transparent bg-state-accent text-background'
-                        : 'border-border',
-                    )}
-                  >
-                    {done ? <CheckGlassIcon className="size-3.5" /> : i + 1}
-                  </span>
-                  {t(`steps.${step}.label`)}
-                </button>
-              </li>
-            )
-          })}
-        </ol>
-      </nav>
-
-      <div className="min-w-0 space-y-5">
-        <p className="text-sm text-muted-foreground tabular-nums lg:hidden">
-          {t('rail.progress', {
-            current: index + 1,
-            total: steps.length,
-            name: t(`steps.${id}.label`),
-          })}
-        </p>
-        <div className="max-w-2xl space-y-1">
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="text-lg font-semibold text-foreground outline-none"
-          >
-            {t(`steps.${id}.title`)}
-            {OPTIONAL_STEPS.includes(id) ? (
-              <span className="ml-2 text-sm font-normal text-muted-foreground">
-                {t('optional')}
-              </span>
-            ) : null}
-          </h2>
-          {doneSteps?.has(id) ? (
-            <Badge variant="success">
-              <CircleCheckGlassIcon aria-hidden="true" />
-              {t('setUp')}
-            </Badge>
-          ) : null}
-          <p className="text-sm text-muted-foreground">
-            {t(`steps.${id}.description`)}
-          </p>
-        </div>
-        <div className="max-w-2xl">{children}</div>
-        <ModalFooter
-          status={
-            onDismiss && index === 0 ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={busy}
-                onClick={onDismiss}
-              >
-                {t('footer.dismiss')}
-              </Button>
-            ) : undefined
+    <>
+      <StepRail
+        steps={steps}
+        step={stop}
+        done={done}
+        label={t('rail.label')}
+        onSelect={onSelect}
+      />
+      <div
+        ref={bodyRef}
+        className="onboarding-step min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-7 sm:py-5"
+      >
+        <div
+          className={
+            full
+              ? 'flex min-h-full flex-col items-center justify-end gap-5 text-center'
+              : 'space-y-5'
           }
         >
-          {index > 0 ? (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={onBack}
+          <div className={full ? 'space-y-2' : 'space-y-1'}>
+            {confirmed ? (
+              <p className="flex items-center justify-center gap-2 text-base font-medium">
+                <CircleCheckGlassIcon
+                  aria-hidden="true"
+                  className="size-7 shrink-0 text-tone-success"
+                />
+                {t('finish.set')}
+              </p>
+            ) : null}
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className={cn(
+                'font-semibold tracking-tight text-balance outline-none',
+                full ? 'text-4xl sm:text-5xl' : 'text-2xl',
+              )}
             >
-              {t('footer.back')}
-            </Button>
+              {headline?.title ??
+                t(`steps.${step}.${confirmed ? 'label' : 'title'}`)}
+            </h2>
+            <p
+              className={cn(
+                'text-pretty',
+                full ? 'text-lg' : 'text-base text-muted-foreground',
+              )}
+            >
+              {headline?.line ??
+                (full
+                  ? t(confirmed ? 'moment.line' : 'moment.ready')
+                  : t(`steps.${step}.description`))}
+            </p>
+          </div>
+          {full && aside ? (
+            <div className="onboarding-aside order-last w-full max-w-md rounded-2xl p-4 text-left xl:absolute xl:top-1/5 xl:right-7 xl:w-76">
+              {aside}
+            </div>
           ) : null}
+          {full ? (
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {onOpenBody ? (
+                <Button
+                  type="button"
+                  size="lg"
+                  variant="outline"
+                  onClick={onOpenBody}
+                >
+                  {t(confirmed ? 'moment.change' : 'moment.summary')}
+                </Button>
+              ) : null}
+              {continueButton}
+            </div>
+          ) : (
+            children
+          )}
+        </div>
+      </div>
+      <footer className="flex shrink-0 flex-wrap items-center gap-2 px-4 py-3 sm:px-7 sm:py-4">
+        {onBack ? (
+          <Button type="button" variant="outline" onClick={onBack}>
+            {t('footer.back')}
+          </Button>
+        ) : null}
+        {onDismiss ? (
           <Button
             type="button"
             variant="ghost"
-            disabled={busy}
-            onClick={onSkip}
+            className="text-muted-foreground"
+            onClick={onDismiss}
           >
-            {t('footer.skip')}
+            {t('footer.dismiss')}
           </Button>
-          <Button
-            type="button"
-            variant={quietContinue ? 'outline' : 'default'}
-            disabled={busy}
-            onClick={onContinue}
-          >
-            {continueLabel ?? t('footer.continue')}
-          </Button>
-        </ModalFooter>
-      </div>
-    </div>
+        ) : null}
+        {tray}
+        <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          {onFinish ? (
+            <Button
+              type="button"
+              variant="ghost"
+              className="text-muted-foreground"
+              onClick={onFinish}
+            >
+              {t('footer.finishSetup')}
+            </Button>
+          ) : null}
+          {full ? null : continueButton}
+        </span>
+      </footer>
+    </>
   )
 }

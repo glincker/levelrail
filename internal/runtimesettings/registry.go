@@ -102,7 +102,9 @@ type Definition struct {
 	Risk       Risk
 	Onboarding bool
 	// Sensitive masks the value in API responses and audit rows; required for credential-like settings.
-	Sensitive   bool
+	Sensitive bool
+	// AuditPlain lets the audit log show a sensitive value that is a mode word, not a credential.
+	AuditPlain  bool
 	TitleKey    string
 	DescKey     string
 	Title       string
@@ -121,12 +123,18 @@ type Definition struct {
 	EnvLoose bool
 	// FailClosed makes StringChecked fail instead of falling back to the default when a saved or env value is invalid.
 	FailClosed bool
-	// HigherIsWeaker marks an int limit where raising the value weakens a protection, so a raise asks for confirmation.
+	// HigherIsWeaker marks an int or duration limit where raising the value weakens a protection, so a raise asks for confirmation.
 	HigherIsWeaker bool
 	// StrengthOrder lists a string setting's allowed values from weakest to strongest, so WeakensTo can tell a downgrade.
 	StrengthOrder []string
 	// RemovalIsWeaker marks a string_list of protections, where dropping an entry weakens and adding one does not.
 	RemovalIsWeaker bool
+	// AdditionIsWeaker marks a string_list of trusted entries, where any new entry weakens, also into an empty list.
+	AdditionIsWeaker bool
+	// ReplaceIsWeaker asks for confirmation when a set value is replaced or cleared, because the direction cannot be judged.
+	ReplaceIsWeaker bool
+	// GuardReset compares a reset with the built-in default too, for a setting where that default is not the strictest value.
+	GuardReset bool
 	// TrueIsWeaker marks a bool that opens something up when on, so turning it on asks for confirmation.
 	TrueIsWeaker bool
 }

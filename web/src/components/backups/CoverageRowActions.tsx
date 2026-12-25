@@ -12,7 +12,7 @@ import { useDrillRefusedTargetIds } from './drillRefusal'
 import { RestoreWizardDialog } from './RestoreWizardDialog'
 import { VolumePolicyDialog } from './VolumePolicyDialog'
 
-function ProtectButton({
+export function ProtectButton({
   row,
   targets,
   onNeedTarget,
@@ -82,7 +82,7 @@ function useBackupNowCallbacks(name: string) {
   }
 }
 
-function DatabaseBackupNow({ row }: { row: CoverageRow }) {
+export function DatabaseBackupNow({ row }: { row: CoverageRow }) {
   const { t } = useTranslation('backups')
   const trigger = useTriggerBackup(row.name)
   const callbacks = useBackupNowCallbacks(row.name)
@@ -100,7 +100,7 @@ function DatabaseBackupNow({ row }: { row: CoverageRow }) {
   )
 }
 
-function VolumeBackupNow({ row }: { row: CoverageRow }) {
+export function VolumeBackupNow({ row }: { row: CoverageRow }) {
   const { t } = useTranslation('backups')
   const trigger = useTriggerVolumeBackup(row.app_name ?? '', row.name)
   const callbacks = useBackupNowCallbacks(row.name)
@@ -118,7 +118,7 @@ function VolumeBackupNow({ row }: { row: CoverageRow }) {
   )
 }
 
-function ProveRestoreButton({ row }: { row: CoverageRow }) {
+export function ProveRestoreButton({ row }: { row: CoverageRow }) {
   const { t } = useTranslation('backups')
   const drill = useStartBackupDrill()
   const refused = useDrillRefusedTargetIds()

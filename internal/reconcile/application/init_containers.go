@@ -32,6 +32,9 @@ func (c *Controller) initDefaultTimeout(ctx context.Context) time.Duration {
 // app container is created or started. The first failure stops the chain and
 // returns the tail of its output.
 func (c *Controller) runInitContainers(ctx context.Context, desired *store.DesiredService) error {
+	if c.releasedErr != nil && len(desired.InitContainers) > 0 {
+		return c.releasedErr
+	}
 	for _, ic := range desired.InitContainers {
 		d := *desired
 		if ic.Image != "" {
@@ -41,14 +44,14 @@ func (c *Controller) runInitContainers(ctx context.Context, desired *store.Desir
 		if p, err := time.ParseDuration(ic.Timeout); err == nil && p > 0 {
 			timeout = p
 		}
-		if err := c.runInitContainer(ctx, &d, ic.Name, ic.Command, ic.Env, timeout); err != nil {
+		if err := c.runInitContainer(ctx, &d, desired.Image, ic.Name, ic.Command, ic.Env, timeout); err != nil {
 			return fmt.Errorf("init container %q: %w", ic.Name, err)
 		}
 	}
 	return nil
 }
 
-func (c *Controller) runInitContainer(ctx context.Context, desired *store.DesiredService, name string, command []string, env map[string]string, timeout time.Duration) error {
+func (c *Controller) runInitContainer(ctx context.Context, desired *store.DesiredService, releaseImage, name string, command []string, env map[string]string, timeout time.Duration) error {
 	runCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	cname := InitContainerName(c.serviceName, name)
@@ -64,7 +67,7 @@ func (c *Controller) runInitContainer(ctx context.Context, desired *store.Desire
 			return fmt.Errorf("remove old container: %w", err)
 		}
 	}
-	built, err := c.BuildJobSpec(runCtx, desired, cname, command, nil)
+	built, err := c.buildJobSpec(runCtx, desired, releaseImage, cname, command, nil)
 	if err != nil {
 		return fmt.Errorf("build container: %w", err)
 	}

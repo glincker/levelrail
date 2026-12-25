@@ -55,6 +55,8 @@ type JobLimits struct {
 	Retention     time.Duration
 	MaxConcurrent int
 	ListLimit     int
+	// ImagePull is the longest one job may spend on the image download.
+	ImagePull time.Duration
 }
 
 func (l JobLimits) withDefaults() JobLimits {
@@ -68,6 +70,9 @@ func (l JobLimits) withDefaults() JobLimits {
 	if l.ListLimit <= 0 {
 		l.ListLimit = 20
 	}
+	if l.ImagePull <= 0 {
+		l.ImagePull = 10 * time.Minute
+	}
 	return l
 }
 
@@ -80,6 +85,8 @@ type InstallJobRequest struct {
 	Digest     string   `json:"digest,omitempty"`
 	Abilities  []string `json:"abilities,omitempty"`
 	TrustKeyID string   `json:"trust_key_id,omitempty"`
+	// OutboundHosts are the hosts the person reviewed. Absent means not checked, empty means none.
+	OutboundHosts []string `json:"outbound_hosts,omitempty"`
 }
 
 // JobStep is one stage of a job.
@@ -93,14 +100,16 @@ type JobStep struct {
 
 // InstallJob is the public view of one job.
 type InstallJob struct {
-	ID        string    `json:"id"`
-	PluginID  string    `json:"plugin_id"`
-	Version   string    `json:"version"`
-	State     string    `json:"state"`
-	Steps     []JobStep `json:"steps"`
-	Error     string    `json:"error,omitempty"`
-	CreatedAt string    `json:"created_at"`
-	UpdatedAt string    `json:"updated_at"`
+	ID       string    `json:"id"`
+	PluginID string    `json:"plugin_id"`
+	Version  string    `json:"version"`
+	State    string    `json:"state"`
+	Steps    []JobStep `json:"steps"`
+	Error    string    `json:"error,omitempty"`
+	// UndoFailed is true when a failed job could not be taken back in full; Error says what is stored now.
+	UndoFailed bool   `json:"undo_failed,omitempty"`
+	CreatedAt  string `json:"created_at"`
+	UpdatedAt  string `json:"updated_at"`
 }
 
 type jobEntry struct {
@@ -142,6 +151,14 @@ func (j *InstallJobs) SetLimits(fn func() JobLimits) {
 	j.mu.Unlock()
 }
 
+// runLimit is the longest one run, or taking one back, may last.
+func (j *InstallJobs) runLimit() time.Duration {
+	j.mu.Lock()
+	limits := j.limits
+	j.mu.Unlock()
+	return j.mk.mgr.cfg.StartTimeout*5 + limits().withDefaults().ImagePull
+}
+
 func (j *InstallJobs) busy(id string) bool {
 	j.mu.Lock()
 	defer j.mu.Unlock()
@@ -159,14 +176,19 @@ func newJobID() string {
 
 // Start queues a job and runs it in the background. It never blocks on the install.
 func (j *InstallJobs) Start(req InstallJobRequest, actor string) (InstallJob, error) {
+	pctx, pcancel := context.WithTimeout(context.Background(), indexFetchTimeout)
+	defer pcancel()
+	if err := j.mk.precheckHosts(pctx, req); err != nil {
+		return InstallJob{}, err
+	}
 	e, err := j.begin(req.SourceID, req.PluginID, req.Version, actor)
 	if err != nil {
 		return InstallJob{}, err
 	}
 	out := j.snapshot(e)
-	mreq := MarketInstallRequest{SourceID: req.SourceID, ID: req.PluginID, Version: req.Version, Digest: req.Digest, Abilities: req.Abilities, TrustKeyID: req.TrustKeyID}
+	mreq := MarketInstallRequest{SourceID: req.SourceID, ID: req.PluginID, Version: req.Version, Digest: req.Digest, Abilities: req.Abilities, TrustKeyID: req.TrustKeyID, ReviewedHosts: req.OutboundHosts}
 	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), j.mk.mgr.cfg.StartTimeout*5)
+		ctx, cancel := context.WithTimeout(context.Background(), j.runLimit())
 		defer cancel()
 		_, _ = j.run(ctx, e, mreq, actor, installOpts{fill: true, waitStart: true})
 	}()
@@ -275,6 +297,8 @@ func (j *InstallJobs) finish(e *jobEntry, cur string, err error, rolled bool, ac
 		}
 	}
 	e.view.UpdatedAt = now
+	var undo *undoError
+	e.view.UndoFailed = errors.As(err, &undo)
 	action, detail := AuditInstallJobFinish, map[string]string{"job": e.view.ID, "version": e.view.Version}
 	switch {
 	case err == nil:

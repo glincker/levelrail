@@ -3,18 +3,16 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardTitle } from '@/components/ui/card'
+import { GlassTile } from '@/components/ui/glass-tile'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { InfoTip } from '@/components/ui/info-tip'
+import { InlineDisclosure } from '@/components/ui/inline-disclosure'
 import { toast } from '@/components/ui/toast'
 import { SettingsCardSkeleton } from '../settings/SettingsSkeletons'
+import { RailRow } from './AccountCardStates'
 import { StepUpDialog } from '../env/StepUpDialog'
 import {
   AccountApiError,
@@ -29,8 +27,8 @@ function BlockerRow({ blocker }: { blocker: DeleteBlocker }) {
   const { t } = useTranslation('account')
   const teams = blocker.code === 'team_owner'
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 text-sm">
-      <span>
+    <li className="flex items-center justify-between gap-3 py-2.5 text-sm">
+      <span className="min-w-0">
         {t(`danger.blockers.${blocker.code}`, {
           name: blocker.resource_name || t('danger.teamUnnamed'),
         })}
@@ -90,49 +88,62 @@ export function DangerZoneCard() {
   if (check.isPending) return <SettingsCardSkeleton rows={1} />
 
   return (
-    <Card className="border-destructive/40">
-      <CardHeader>
-        <CardTitle className="text-destructive">{t('danger.title')}</CardTitle>
-        <CardDescription>{t('danger.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {check.isError ? (
-          <Alert variant="destructive">
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-            <AlertDescription className="flex items-center justify-between gap-3">
-              <span>{t('danger.checkFailed')}</span>
+    <Card>
+      <CardContent className="-my-2">
+        <RailRow
+          icon={
+            <GlassTile size="sm" tone="danger">
+              <TriangleAlertGlassIcon />
+            </GlassTile>
+          }
+          title={
+            <CardTitle className="text-tone-danger">
+              {t('danger.title')}
+            </CardTitle>
+          }
+          info={
+            check.data?.can_delete ? null : (
+              <InfoTip label={t('danger.title')}>
+                {t('danger.description')}
+              </InfoTip>
+            )
+          }
+          hint={check.data?.can_delete ? t('danger.description') : null}
+          control={
+            check.data?.can_delete ? (
               <Button
                 type="button"
+                variant="destructive"
                 size="sm"
-                variant="outline"
-                onClick={() => void check.refetch()}
+                onClick={() => setStepUp(true)}
               >
-                {t('common.retry')}
+                {t('danger.delete')}
               </Button>
-            </AlertDescription>
-          </Alert>
-        ) : check.data.can_delete ? (
-          <Button
-            type="button"
-            variant="destructive"
-            size="sm"
-            onClick={() => setStepUp(true)}
-          >
-            {t('danger.delete')}
-          </Button>
-        ) : (
-          <Alert>
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-            <AlertTitle>{t('danger.blockedTitle')}</AlertTitle>
-            <AlertDescription className="space-y-3">
-              <p>{t('danger.blockedIntro')}</p>
-              <ul className="space-y-2">
+            ) : null
+          }
+        >
+          {check.isError ? (
+            <Alert variant="destructive">
+              <TriangleAlertGlassIcon
+                className="text-tone-warning"
+                size="1.7em"
+              />
+              <AlertDescription className="flex items-center justify-between gap-3">
+                <span>{t('danger.checkFailed')}</span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void check.refetch()}
+                >
+                  {t('common.retry')}
+                </Button>
+              </AlertDescription>
+            </Alert>
+          ) : check.data.can_delete ? null : (
+            <InlineDisclosure summary={t('danger.blockedTitle')}>
+              <p className="text-sm">{t('danger.blockedIntro')}</p>
+              <ul className="divide-y divide-border">
                 {check.data.blockers.map((b) => (
                   <BlockerRow
                     key={`${b.code}:${b.resource_id ?? ''}`}
@@ -149,9 +160,9 @@ export function DangerZoneCard() {
               >
                 {t('danger.recheck')}
               </Button>
-            </AlertDescription>
-          </Alert>
-        )}
+            </InlineDisclosure>
+          )}
+        </RailRow>
       </CardContent>
       <StepUpDialog
         scope={stepUp ? STEP_UP_SCOPE : null}

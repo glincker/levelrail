@@ -1,0 +1,25 @@
+{
+  "title": "Historique et règles de nettoyage",
+  "uncovered": "{{size}} de la base de données est un historique qu’aucune règle ne nettoie.",
+  "allCovered": "Chaque table d’historique ici a une règle de nettoyage active.",
+  "oldest": "Entrée la plus ancienne : {{when}}.",
+  "on": "Active",
+  "off": "Aucun nettoyage",
+  "preview": "Aperçu",
+  "tableLine": "{{table}} : {{rows}} lignes",
+  "loading": "Vérification de ce qui serait supprimé",
+  "keepForever": "Cet historique est conservé indéfiniment. Définissez d’abord une durée de conservation sur la page de nettoyage.",
+  "effect": "{{rows}} lignes de plus de {{days}} jours seraient supprimées, puis d’autres à mesure qu’elles vieillissent.",
+  "effectFailedCalls": "{{rows}} appels en échec de plus de {{days}} jours seraient supprimés et ne pourraient plus être rejoués.",
+  "compactNote": "Le fichier de base de données ne diminue qu’après un compactage.",
+  "cancel": "Annuler",
+  "turnOn": "Activer la règle",
+  "turnedOn": "Activée : {{rule}}",
+  "turnOnFailed": "Impossible d’activer la règle.",
+  "rules": {
+    "failedCalls": "Appels de fonction en échec",
+    "buildQueue": "Changements de la file de build",
+    "runHistory": "Historique des exécutions automatiques",
+    "usedLinks": "Liens de connexion utilisés"
+  }
+}

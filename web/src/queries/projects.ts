@@ -9,8 +9,9 @@
 // start of a permission system (internal/api/projects.go's own package
 // doc comment): create/list/get/delete only, nothing scoped to it.
 
-import { deleteWithCascade } from '../lib/cascadeDelete'
+import { deleteWithCleanup } from '../lib/cascadeDelete'
 import type { CascadeDeleteArgs } from '../lib/cascadeDelete'
+import type { RemovalResult } from './removalPlan'
 import {
   queryOptions,
   useMutation,
@@ -176,8 +177,10 @@ export function useRenameProject() {
 // field just changed for every row that belonged to this project, the
 // same cross-resource invalidation reasoning useDrainNode already
 // applies to its own multi-resource side effect.
-export function deleteProject(args: CascadeDeleteArgs): Promise<void> {
-  return deleteWithCascade('/api/v1/projects', args, 'delete project failed')
+export function deleteProject(
+  args: CascadeDeleteArgs,
+): Promise<RemovalResult[]> {
+  return deleteWithCleanup('/api/v1/projects', args, 'delete project failed')
 }
 
 // POST /api/v1/projects/{id}/stop and .../start (handleStopProject/
@@ -295,6 +298,9 @@ export function useDeleteProject() {
     mutationFn: deleteProject,
     onSuccess: (_data, { id }) => {
       queryClient.removeQueries({ queryKey: projectKeys.detail(id) })
+    },
+    // A partial delete (207) rejects but has already removed some members.
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: projectKeys.list() })
       void queryClient.invalidateQueries({ queryKey: appKeys.list() })
       void queryClient.invalidateQueries({ queryKey: databaseKeys.list() })

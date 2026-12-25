@@ -293,7 +293,12 @@
     "createSelected_one": "Crear una aplicación para el paquete seleccionado",
     "createSelected_other": "Crear una aplicación para cada paquete seleccionado ({{count}})",
     "createSelected_zero": "Crear una aplicación para cada paquete seleccionado",
-    "envNote": "Aquí no se piden las variables de entorno obligatorias. Agrégalas en cada aplicación y luego vuelve a desplegar."
+    "analyzing": "Leyendo el paquete...",
+    "envNeeded": "{{name}} necesita estas variables antes de poder arrancar.",
+    "createOne": "Crear {{name}}",
+    "skipEnv": "Omitir por ahora",
+    "skipHint": "Si las omites, agrégalas en la aplicación y luego vuelve a desplegar.",
+    "envNote": "Los paquetes a los que les faltan variables obligatorias las piden antes de crear la aplicación."
   },
   "plan": {
     "title": "Plan de importación",
@@ -432,7 +437,12 @@
     "portFromImage": "La imagen declara el puerto {{ports}}.",
     "portNotExposed": "La imagen declara el puerto {{ports}}, no el {{port}}. Comprueba que tu app escucha en {{port}}.",
     "registryAdd": "Añadir acceso al registro",
-    "registryAttached": "Se usará el acceso {{name}} para descargar esta imagen. Esta comprobación lee de forma anónima, así que el aviso puede seguir."
+    "registryAttached": "Se usará el acceso {{name}} para descargar esta imagen. Esta comprobación lee de forma anónima, así que el aviso puede seguir.",
+    "nameFormat": "Usa letras minúsculas, dígitos y guiones, empezando por una letra.",
+    "nameTooLong": "Usa 63 caracteres como máximo.",
+    "namePreviewSuffix": "Los nombres terminados en -pr-<number> están reservados para las vistas previas de pull requests.",
+    "nameCanarySuffix": "Los nombres terminados en --canary están reservados para las versiones canary.",
+    "nameUse": "Usar {{name}}"
   },
   "upload": {
     "title": "Desplegar desde tu computadora",
@@ -448,6 +458,23 @@
     "hideToken": "Ya los copié, ocultar",
     "createFailed": "No se pudo crear un token: {{reason}}",
     "openTokens": "Crea uno en Ajustes"
+  },
+  "zipApp": {
+    "cardTitle": "Recompilar desde un zip nuevo",
+    "cardDescription": "Sube un nuevo .zip del código fuente para compilarlo y desplegarlo.",
+    "file": "Código en .zip",
+    "name": "Nombre de la app",
+    "port": "Puerto",
+    "build": "Compilación",
+    "auto": "Detección automática",
+    "dockerfile": "Dockerfile",
+    "create": "Crear y compilar",
+    "rebuild": "Subir y recompilar",
+    "hint": "Se sube todo lo que hay en el zip, así que deja fuera secretos y carpetas de dependencias.",
+    "notZip": "Elige un archivo .zip.",
+    "tooLarge": "Este zip supera los límites de subida. Quita los archivos grandes que no necesites o pide a un administrador que amplíe los límites.",
+    "done": "Archivo recibido y compilación iniciada. Consulta el resultado en el historial de despliegues.",
+    "orCli": "O usa la CLI desde la carpeta de tu proyecto."
   },
   "drop": {
     "cardTitle": "Publicar soltando una carpeta",
@@ -553,6 +580,10 @@
       "connect": "Conectar una cuenta",
       "useToken": "Usar un token de despliegue",
       "tokenLabel": "Token de despliegue",
+      "tokenHint": {
+        "bitbucket": "Usa un token de acceso con permiso de lectura en el repositorio, o un token de API escrito como correo:token.",
+        "azure": "Usa un token de acceso personal con permiso Code (Read)."
+      },
       "tokenApply": "Vista previa",
       "continue": "Continuar"
     },
@@ -582,10 +613,12 @@
       "directory": "Directorio",
       "buildType": "Tipo de compilación",
       "deploy": "Desplegar",
-      "deploying": "Desplegando..."
+      "deploying": "Desplegando...",
+      "size": "Memoria"
     },
     "pushOn": "Se despliega con cada push.",
-    "pushOff": "Los push no desplegarán."
+    "pushOff": "Los push no desplegarán.",
+    "memoryNote": "Hasta {{memory}} MB de memoria."
   },
   "deployOptions": {
     "title": "Opciones de despliegue",
@@ -660,7 +693,7 @@
     },
     "computer": {
       "title": "Desde tu computadora",
-      "hint": "Despliega una carpeta con la CLI."
+      "hint": "Sube un zip o usa la CLI."
     }
   },
   "deployButton": {
@@ -772,5 +805,16 @@
     "short": "Copiar enlace",
     "copy": "Copiar un enlace a esta vista",
     "copied": "Enlace copiado"
+  },
+  "envPaste": {
+    "open": "Pegar archivo dotenv",
+    "label": "Variables en líneas KEY=value",
+    "cancel": "Cancelar",
+    "badKey": "Los nombres usan letras, números y guiones bajos, y no pueden empezar por un número.",
+    "add_one": "Añadir {{count}} variable",
+    "add_many": "Añadir {{count}} variables",
+    "add_other": "Añadir {{count}} variables",
+    "added": "Variables añadidas",
+    "remove": "Quitar {{key}}"
   }
 }

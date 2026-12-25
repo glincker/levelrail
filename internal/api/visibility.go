@@ -323,6 +323,11 @@ func (rt *Router) authorizeForOwners(ctx context.Context, teams *teamScope, abil
 		if protectedDenied(role, ability, oref) {
 			return false, false, nil
 		}
+		if o.policyResource != "" {
+			if matched, ok := evaluatePolicies(policies, ability, o.policyResource); matched && !ok {
+				return false, false, nil
+			}
+		}
 		if !authorizeResource(capAbilities(abilities, ownerTeam(o.owner), role), policies, ability, resource, environmentResources(oref)...) {
 			return false, false, nil
 		}

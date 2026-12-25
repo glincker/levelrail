@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { buttonVariants } from '@/components/ui/button'
+import { DomainDnsFix } from '../dns/DomainDnsFix'
 import { RenewCertButton } from '../domains/RenewCertButton'
 import {
   FIX_TARGETS,
@@ -72,6 +73,18 @@ function FixButton({
   }
   const cls = buttonVariants({ variant: 'outline', size: 'xs' })
   const label = t(`fix.${check.id}`)
+  const link = (
+    <Link
+      to="/hubs/cloudflare"
+      search={{
+        tab: target.kind === 'hub' ? target.tab : undefined,
+        zone: detail.cloudflare?.zone_id,
+      }}
+      className={cls}
+    >
+      {label}
+    </Link>
+  )
   if (target.kind === 'app') {
     return detail.app ? (
       <Link to="/apps/$name" params={{ name: detail.app.name }} className={cls}>
@@ -79,14 +92,15 @@ function FixButton({
       </Link>
     ) : null
   }
-  return (
-    <Link
-      to="/hubs/cloudflare"
-      search={{ tab: target.tab, zone: detail.cloudflare?.zone_id }}
-      className={cls}
-    >
-      {label}
-    </Link>
+  const missing = check.id === 'dns_not_resolving' || check.id === 'dns_drift'
+  return missing && detail.app ? (
+    <DomainDnsFix
+      app={detail.app.name}
+      domain={detail.hostname}
+      fallback={link}
+    />
+  ) : (
+    link
   )
 }
 
@@ -108,7 +122,9 @@ export function NeedsAttention({
         {failing.map((item) => (
           <li key={item.key} className="dd-attention-row">
             <StateDot state={item.state} />
-            <span>{item.check?.message}</span>
+            <span className="min-w-0 flex-[1_1_14rem]">
+              {item.check?.message}
+            </span>
             <FixButton item={item} detail={detail} />
           </li>
         ))}

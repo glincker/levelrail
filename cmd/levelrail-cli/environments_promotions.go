@@ -132,7 +132,7 @@ func runEnvironmentsUndoPromotion(prog string, args []string, stdout, stderr io.
 			if a.Result != "restored" {
 				continue
 			}
-			rc := waitForAppRollout(client, a.App, prior[a.App], time.Until(deadline), "undo", stdout, stderr, jsonOut)
+			rc := waitForAppRollout(client, a.App, prior[a.App], "", time.Until(deadline), "undo", stdout, stderr, jsonOut)
 			if rc != exitOK && (worst == exitOK || rc == exitDeployFailed) {
 				worst = rc
 			}

@@ -1,6 +1,7 @@
 package deploy
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -73,7 +74,7 @@ func (p *Pipeline) deployStaticBuilt(ctx context.Context, req Request, progress 
 	if err != nil {
 		return fail("%w", err)
 	}
-	destRel, err := staticDestRel(req.ServiceName, req.CommitSHA)
+	destRel, err := staticDestRel(cmp.Or(req.CandidateTree, req.ServiceName), req.CommitSHA)
 	if err != nil {
 		return fail("%w", err)
 	}
@@ -100,9 +101,12 @@ func (p *Pipeline) deployStaticBuilt(ctx context.Context, req Request, progress 
 	if err := os.WriteFile(dockerfile, []byte(text), 0o600); err != nil {
 		return fail("write build file: %w", err)
 	}
+	if err := req.checkDockerfile(ctx, dockerfile, b.Args); err != nil {
+		return fail("%w", err)
+	}
 	emitStatic(progress, stepStaticBuild, "running "+b.Command+" in a build container", false)
 	start := time.Now()
-	if _, err := p.builder.Build(ctx, build.Request{ContextDir: buildRoot, DockerfilePath: dockerfile, Tag: tag, BuildArgs: b.Args, Attest: false}, progress); err != nil {
+	if _, err := p.builder.Build(ctx, build.Request{ContextDir: buildRoot, DockerfilePath: dockerfile, Tag: tag, BuildArgs: b.Args, Attest: false, PullBase: req.pullBase()}, progress); err != nil {
 		return fail("static build: %w (check build.command, and that build.publish %q is where it writes)", err, b.Publish)
 	}
 	emitStatic(progress, stepStaticBuild, "", true)

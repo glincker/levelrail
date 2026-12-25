@@ -41,7 +41,9 @@
     "remove": "Remove",
     "removeLabel": "Remove {{name}}",
     "target": "Target (private)",
-    "addRunning": "Add all running apps ({{n}})"
+    "addRunning": "Add all running apps ({{n}})",
+    "confirmTitle": "Remove {{name}}?",
+    "confirmBody": "It disappears from the public status page. The app or check itself is not touched."
   },
   "groups": {
     "add": "Add group",
@@ -98,7 +100,9 @@
     "typeIncident": "Incident",
     "typeMaintenance": "Scheduled maintenance",
     "updateMessage": "Update message",
-    "updateStatus": "Update status"
+    "updateStatus": "Update status",
+    "confirmTitle": "Delete {{name}}?",
+    "confirmBody": "Its public update history is deleted with it. This cannot be undone."
   },
   "links": {
     "atom": "Atom feed",
@@ -150,7 +154,10 @@
     "empty": "No subscribers yet.",
     "remove": "Remove {{email}}",
     "pending": "Pending",
-    "confirmed": "Confirmed"
+    "confirmed": "Confirmed",
+    "confirmTitle": "Remove {{email}}?",
+    "confirmBody": "This address stops receiving incident mail.",
+    "confirmAction": "Remove"
   },
   "webhooks": {
     "active": "Active",
@@ -181,7 +188,10 @@
     "test": "Send test",
     "testFailed": "Test ping failed: {{error}}",
     "testOk": "Test ping delivered, receiver answered HTTP {{code}}.",
-    "url": "Webhook URL"
+    "url": "Webhook URL",
+    "confirmTitle": "Delete {{name}}?",
+    "confirmBody": "It stops receiving events. The signing secret cannot be recovered.",
+    "confirmAction": "Delete"
   },
   "fields": {
     "webhook": {

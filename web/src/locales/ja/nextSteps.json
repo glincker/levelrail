@@ -1,0 +1,11 @@
+{
+  "title": "インストール後: {{name}}",
+  "dismiss": "閉じる",
+  "steps": {
+    "open_admin": "管理ページを開く",
+    "create_login": "初回アクセス時に管理者ログインを作成",
+    "change_default_login": "初期ログイン（admin / umami）でログインし、パスワードを変更",
+    "point_domain": "ドメインをこのアプリに向ける"
+  },
+  "domainsLink": "ドメインを追加"
+}

@@ -167,7 +167,7 @@ func (rt *Router) refuseOrphaningDelete(w http.ResponseWriter, r *http.Request, 
 		rt.internalError(w, "api: delete "+kind+": members", err)
 		return true
 	}
-	if len(sc.services) == 0 && len(sc.databases) == 0 && (kind == "project" || len(sc.projects) == 0) {
+	if len(sc.services) == 0 && len(sc.databases) == 0 && len(sc.siteGroups) == 0 && (kind == "project" || len(sc.projects) == 0) {
 		return false
 	}
 	writeError(w, http.StatusConflict, "this "+kind+" still holds apps or databases of a team; delete with cascade=true, or move them first")

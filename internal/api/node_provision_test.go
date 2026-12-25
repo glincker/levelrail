@@ -83,6 +83,9 @@ type fakeNodeProvisioner struct {
 	createCalls int
 	getCalls    int
 	deletedIDs  []string
+	// gone holds servers whose delete worked; with slowDelete the provider keeps listing them.
+	gone       map[string]bool
+	slowDelete bool
 }
 
 func (f *fakeNodeProvisioner) ListRegions(context.Context) ([]provision.Region, error) {
@@ -109,10 +112,13 @@ func (f *fakeNodeProvisioner) CreateServer(_ context.Context, opts provision.Cre
 	return f.createServerID, f.createIPAddr, f.createErr
 }
 
-func (f *fakeNodeProvisioner) GetServer(context.Context, string) (provision.ServerStatus, string, error) {
+func (f *fakeNodeProvisioner) GetServer(_ context.Context, id string) (provision.ServerStatus, string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.getCalls++
+	if f.gone[id] && !f.slowDelete {
+		return "", "", &provision.ProviderError{Status: http.StatusNotFound}
+	}
 	return f.getStatus, f.getIPAddr, f.getErr
 }
 
@@ -120,6 +126,12 @@ func (f *fakeNodeProvisioner) DeleteServer(_ context.Context, id string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.deletedIDs = append(f.deletedIDs, id)
+	if f.deleteErr == nil || providerErrorStatus(f.deleteErr) == http.StatusNotFound {
+		if f.gone == nil {
+			f.gone = map[string]bool{}
+		}
+		f.gone[id] = true
+	}
 	return f.deleteErr
 }
 

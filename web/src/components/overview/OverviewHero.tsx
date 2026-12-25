@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { StatusPill } from '@/components/kit'
 import { PlusGlassIcon } from '@thesvg/ui-react'
+import { PageHero } from '@/components/ui/page-hero'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import type { AppDetail } from '../../types/appDetail'
@@ -37,6 +38,7 @@ export function OverviewHero({
   isStatic = false,
   preview,
   statStrip,
+  facts,
   recent,
   summary,
   domainCount = 0,
@@ -57,6 +59,8 @@ export function OverviewHero({
   preview?: ReactNode
   /** Static sites: stat strip shown under the summary in the left column. */
   statStrip?: ReactNode
+  /** The hero's numbers, shown on its right. */
+  facts?: ReactNode
   /** Static sites: recent deploys under the stat bar. */
   recent?: ReactNode
   /** Replaces the default summary row (the app overview passes its slim strip). */
@@ -102,92 +106,96 @@ export function OverviewHero({
           : undefined
       }
     >
-      <div className="min-w-0 space-y-4">
-        <section
-          aria-label={t('overviewHero.stickyLabel')}
-          className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 rounded-[var(--glinui-radius-lg)] border border-border bg-card px-3 py-2 shadow-sm"
-        >
-          <div className="flex min-w-0 items-center gap-x-3">
-            <Display as="h1" size="page" className="truncate">
-              {app.name}
-            </Display>
-            <StatusPill
-              tone={status.tone}
-              label={
-                status.label === ASLEEP_LABEL
-                  ? tRows('status.asleep')
-                  : status.label
-              }
-              live={status.live}
-              title={status.title}
-            />
-            {status.label === ASLEEP_LABEL ? null : (
-              <span className="max-sm:hidden">
-                <AppLiveBadge app={app.name} skipLocal={isStatic} />
-              </span>
-            )}
-            {runningStage && latestAttempt ? (
-              <Link
-                to="/apps/$name/deploys/$deployId/logs"
-                params={{ name: app.name, deployId: latestAttempt.id }}
-                className="text-xs whitespace-nowrap text-primary underline underline-offset-2 max-sm:hidden"
+      <div className="min-w-0 space-y-3">
+        <PageHero stats={facts}>
+          <div className="space-y-3">
+            <section
+              aria-label={t('overviewHero.stickyLabel')}
+              className="flex flex-wrap items-center justify-between gap-2"
+            >
+              <div className="flex min-w-0 items-center gap-x-3">
+                <Display as="h1" size="page" className="truncate">
+                  {app.name}
+                </Display>
+                <StatusPill
+                  tone={status.tone}
+                  label={
+                    status.label === ASLEEP_LABEL
+                      ? tRows('status.asleep')
+                      : status.label
+                  }
+                  live={status.live}
+                  title={status.title}
+                />
+                {status.label === ASLEEP_LABEL ? null : (
+                  <span className="max-sm:hidden">
+                    <AppLiveBadge app={app.name} skipLocal={isStatic} />
+                  </span>
+                )}
+                {runningStage && latestAttempt ? (
+                  <Link
+                    to="/apps/$name/deploys/$deployId/logs"
+                    params={{ name: app.name, deployId: latestAttempt.id }}
+                    className="text-xs whitespace-nowrap text-primary underline underline-offset-2 max-sm:hidden"
+                  >
+                    Watch live
+                  </Link>
+                ) : null}
+              </div>
+              <HeroActions
+                app={app}
+                url={url}
+                onDeploy={onDeploy}
+                primary={primary}
+                gitMissing={gitMissing}
+              />
+            </section>
+            {summary ?? (
+              <section
+                aria-label={tApp('appSummaryLabel')}
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 px-1"
               >
-                Watch live
-              </Link>
-            ) : null}
+                <div className="flex min-w-0 items-center gap-0.5">
+                  <UrlLine appName={app.name} url={url} />
+                  <AutoUrlInfo appName={app.name} />
+                </div>
+                {isStatic && domainCount === 0 ? (
+                  <Link
+                    to="/apps/$name/domains"
+                    params={{ name: app.name }}
+                    className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                  >
+                    <PlusGlassIcon size="1.2em" aria-hidden="true" />
+                    {tApp('staticStrip.addDomain')}
+                  </Link>
+                ) : null}
+                {isStatic ? (
+                  <span className="flex items-center gap-2 text-xs">
+                    <Badge variant="muted">{tAccess('static.badge')}</Badge>
+                    <Link
+                      to="/pages/$name"
+                      params={{ name: app.name }}
+                      className="text-primary underline underline-offset-2"
+                    >
+                      {tAccess('static.manage')}
+                    </Link>
+                  </span>
+                ) : null}
+                {isStatic ? (
+                  <StaticDeployLine latest={released ?? latestAttempt} />
+                ) : (
+                  <ReleaseLine app={app} latest={released ?? latestAttempt} />
+                )}
+                <TagChips appName={app.name} tags={app.tags} />
+                <AppHeaderBadges
+                  app={app}
+                  attentionCount={attentionCount}
+                  isStatic={isStatic}
+                />
+              </section>
+            )}
           </div>
-          <HeroActions
-            app={app}
-            url={url}
-            onDeploy={onDeploy}
-            primary={primary}
-            gitMissing={gitMissing}
-          />
-        </section>
-        {summary ?? (
-          <section
-            aria-label={tApp('appSummaryLabel')}
-            className="flex flex-wrap items-center gap-x-3 gap-y-2 px-1"
-          >
-            <div className="flex min-w-0 items-center gap-0.5">
-              <UrlLine appName={app.name} url={url} />
-              <AutoUrlInfo appName={app.name} />
-            </div>
-            {isStatic && domainCount === 0 ? (
-              <Link
-                to="/apps/$name/domains"
-                params={{ name: app.name }}
-                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-              >
-                <PlusGlassIcon size="1.2em" aria-hidden="true" />
-                {tApp('staticStrip.addDomain')}
-              </Link>
-            ) : null}
-            {isStatic ? (
-              <span className="flex items-center gap-2 text-xs">
-                <Badge variant="muted">{tAccess('static.badge')}</Badge>
-                <Link
-                  to="/pages/$name"
-                  params={{ name: app.name }}
-                  className="text-primary underline underline-offset-2"
-                >
-                  {tAccess('static.manage')}
-                </Link>
-              </span>
-            ) : null}
-            {isStatic ? (
-              <StaticDeployLine latest={released ?? latestAttempt} />
-            ) : (
-              <ReleaseLine app={app} latest={released ?? latestAttempt} />
-            )}
-            <TagChips appName={app.name} tags={app.tags} />
-            <AppHeaderBadges
-              app={app}
-              attentionCount={attentionCount}
-              isStatic={isStatic}
-            />
-          </section>
-        )}
+        </PageHero>
         {statStrip}
         {recent}
       </div>

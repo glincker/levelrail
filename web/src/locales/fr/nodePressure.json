@@ -16,6 +16,7 @@
     "alertOn": "Alerte disque active",
     "alertEnabled": "Alerte disque activée",
     "alertBannerNoPct": "M'alerter quand un disque de nœud est presque plein",
-    "alertError": "Impossible d'activer l'alerte disque"
+    "alertError": "Impossible d'activer l'alerte disque",
+    "alertRootOnly": "Seul un compte root peut modifier ces alertes."
   }
 }

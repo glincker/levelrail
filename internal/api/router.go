@@ -151,6 +151,7 @@ import (
 	"github.com/glincker/levelrail/internal/giteaapp"
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/gitlabapp"
+	"github.com/glincker/levelrail/internal/gitprovider"
 	"github.com/glincker/levelrail/internal/heartbeat"
 	"github.com/glincker/levelrail/internal/imagelife"
 	"github.com/glincker/levelrail/internal/importplan"
@@ -171,11 +172,17 @@ import (
 
 // Router wires every internal/api handler onto one http.Handler.
 type Router struct {
+	// databaseBackups holds the names with a manual database backup in flight.
+	databaseBackups sync.Map
+
 	// hubScope keeps one router's Cloudflare read cache entries apart from another's in the shared layer.
 	hubScopeOnce sync.Once
 	hubScope     string
 
 	containerUploads containerUploadGate
+	addressChecks    appAddressChecks
+	composeUploads   containerUploadGate // folder deploys being received, built or applied
+	recreates        sync.Map            // app name to recreateMark, the last redeploy that recreated it
 	sshGuard         sshGuardState
 
 	doctorEdge *DoctorIngressEdge // set via SetDoctorIngressEdge
@@ -245,6 +252,7 @@ type Router struct {
 	secrets              SecretSetter                        // nil is valid: a control plane with no master key configured serves everything except secret-setting
 	compliance           *compliance.Service                 // nil until SetCompliance: compliance routes answer 501
 	rotation             atomic.Pointer[secretRotationState] // nil until SetSecretRotation: rotation policy endpoints answer 501
+	secretLeakChecker    atomic.Pointer[SecretLeakChecker]   // nil until SetSecretLeakChecker: a finding cannot be closed as resolved
 	composeSecrets       ComposeSecretStore                  // nil is valid: a compose file needing a generated secret fails loudly instead, see handleDeployCompose
 	crashBreaker         atomic.Pointer[CrashBreaker]
 	restartCounter       atomic.Pointer[RestartCounter]
@@ -270,6 +278,7 @@ type Router struct {
 	loadShed                loadShedder
 	slowRequests            slowRequestRing       // latest requests over the slow threshold, shown on the health page
 	presence                *telemetry.Presence   // nil is valid: touches are no-ops
+	logDrainHealth          logDrainHealthReader  // nil is valid: drain reads carry no delivery state
 	alertRules              AlertRules            // nil is valid: alert rule routes return 501, same shape as secrets/telemetry above
 	lb                      lbDeps                // zero value is valid: load balancer routes return 501
 	iac                     iacDeps               // zero value is valid: lazily builds the in-process handler apply calls
@@ -300,6 +309,8 @@ type Router struct {
 	setupTokenGuess         *loginLimiter       // failed setup-token guesses per client IP
 	restorePreflightBusy    atomic.Bool         // one restore preflight at a time
 	restorePreflightHTTP    *http.Client        // test seam; nil uses the guarded client
+	tableRestores           tableRestoreRuns    // one-table restores of this process
+	collation               collationState      // index rebuilds and checks of this process
 	wakeTokenGuess          *loginLimiter       // failed wake-token guesses per client IP
 	functionLimiter         functions.Limiter   // requests held per function while it wakes
 	wakeWaiters             appsleep.WaiterGate // requests held per app while it wakes
@@ -468,6 +479,7 @@ type Router struct {
 	certWatchdogOnce        sync.Once
 	// publicHostSource is how publicHost was found; see WithPublicHostSource.
 	publicHostSource string
+	autoHosts        autoHostState // addresses automatic hostnames were served under
 	// hstsEnabled sends Strict-Transport-Security when true. Defaults to
 	// false: this control plane's own HTTP server never terminates TLS
 	// itself (the embedded Caddy ingress does, see WithDashboardDial in
@@ -544,6 +556,9 @@ type Router struct {
 	emailAttachMu     sync.Mutex
 	appEmailTestOnce  sync.Once
 	appEmailTestLimit *apiRateLimiter
+	// teamInviteMail caps mailed team invites per recipient and per team; built lazily.
+	teamInviteMailOnce sync.Once
+	teamInviteMail     teamInviteMailLimits
 
 	// tokenRedeemRateLimit throttles the unauthenticated token-redeeming
 	// routes (reset-password, invite accept) per client IP. nil means unthrottled.
@@ -626,8 +641,14 @@ type Router struct {
 	previewAdmitMu sync.Mutex
 	// previewDeployLocks serializes deploys of the same preview.
 	previewDeployLocks keyedLocks
+	// previewPolicyLocks makes a policy change and the worker stop it asks for one step per app.
+	previewPolicyLocks keyedLocks
+	// previewClosing holds the row IDs a teardown is waiting to remove, so a running build stops early.
+	previewClosing sync.Map
 	// quotaMu makes a quota check and the create it guards one atomic step.
 	quotaMu sync.Mutex
+	// branchRefresher tracks the branch refreshes this process is working on.
+	branchRefresher branchRefresher
 	// previewDeploys tracks approval-triggered background deploys.
 	previewDeploys sync.WaitGroup
 	ciGate         atomic.Pointer[ciGateTracker]
@@ -693,6 +714,7 @@ type Router struct {
 	webhookAttempts              WebhookAttemptStore             // nil answers 501 on /api/v1/webhook-deliveries
 	ups                          UPSController                   // nil is valid: the UPS routes report disabled
 	scheduledMaintenance         ScheduledMaintenanceStore       // nil is valid: scheduled maintenance routes return 501
+	maintenanceBroadcaster       MaintenanceBroadcaster          // nil is valid: a change or end is saved without a notice
 	nodeMaint                    *nodemaint.Manager              // nil is valid: node maintenance routes return 501
 	registryCredentials          RegistryCredentialStore         // always set, same "core Store interface" shape as backupTargets above
 	registryRefresher            RegistryTokenRefresher          // nil is valid: registry presets return 501
@@ -733,6 +755,7 @@ type Router struct {
 	backupDeleter                BackupDeleter                                                                       // nil is valid: DELETE .../backups/{historyId} returns 501, same shape as backupDownloader above
 	backupVerifications          BackupVerificationStore                                                             // always set, same "core Store interface" shape as backupHistory above: listing verification attempts needs no runner configuration, only triggering a new one does
 	backupVerifier               BackupVerifier                                                                      // nil is valid: POST .../backups/{historyId}/verify returns 501, same shape as backupRunner above
+	storageChecks                storageCheckState                                                                   // last storage check per target, in memory
 	backupTargetTester           BackupTargetTester                                                                  // nil is valid: POST /api/v1/backup-targets/{id}/test returns 501, same shape as registryAuthTester above
 	restoreHistory               RestoreHistoryStore                                                                 // always set, same "core Store interface" shape as backupHistory above
 	restoreRunner                RestoreRunner                                                                       // nil is valid: POST /api/v1/databases/{name}/restore returns 501, same shape as backupRunner above
@@ -798,6 +821,7 @@ type Router struct {
 	functionTriggers             FunctionTriggerStore
 	functionCfg                  functions.TriggerConfig
 	functionKick                 func()
+	functionQueue                FunctionQueueControl // nil: queue status and actions return 501
 	functionWebhookLimit         *apiRateLimiter
 	appSleep                     AppSleepStore                                         // always set, sleep-when-idle settings
 	dataImports                  DataImportStore                                       // always set, live data copy status
@@ -825,8 +849,12 @@ type Router struct {
 	anchorKey                    *auditanchor.KeyInfo                                  // nil is valid: GET anchor-key then answers 404 (no master key, so no signing key)
 	anchorStatus                 func(context.Context) auditanchor.Status              // nil is valid: GET anchor-status then reports the export as off
 	scheduleScan                 schedulescan.Source                                   // nil is valid: the schedule never runs doctor check then reports unknown
+	candidates                   DeployCandidateStore                                  // always set, versions on trial at a private address
+	canaryBuilds                 sync.Map                                              // app name to the *canaryBuild this process runs
+	candidateBuilds              sync.Map                                              // candidate id to the cancel func of the start this process runs
 	canaryProgress               CanaryProgress                                        // nil is valid: GET canary then omits the live stage comparison
 	dbQueries                    DatabaseQueryStore                                    // always set, console history and saved queries
+	sqlRunner                    atomic.Pointer[sqlScheduler]                          // nil while the scheduled SQL loop is not running
 	dbAudit                      *dbaudit.Writer                                       // nil until WithDatabaseAudit; explorer audit stays off then
 	dbAuditStore                 DatabaseStatementAuditStore                           // always set, GET /databases/{name}/audit
 	githubActions                AppGitHubActionsStore                                 // always set, per-app GitHub Actions report settings
@@ -849,6 +877,7 @@ type Router struct {
 	repoLayoutSource             repoLayoutSourceFunc     // nil uses defaultRepoLayoutSource; tests serve a fake tree
 	repoPreview                  repoPreviewState         // lazily built repository preview builder
 	gitCommits                   *gitCommitsCache         // brief provider-side cache for the deploy sheet's commits list
+	suspectGit                   suspectGitCache          // provider answers behind the error suspects panel
 	gitConn                      gitConnectionStore       // nil is valid: provider connection health is then not recorded
 	gitRel                       gitReliabilityStore      // nil is valid: webhook registration and poll bookkeeping are then not recorded
 	retryRegistryNext            map[string]time.Time     // guarded by gitEnqueueMu: when the last automatic retry per registry host is due
@@ -858,6 +887,7 @@ type Router struct {
 	repoCache                    *repolist.Cache          // always set: per-connection repository list cache behind every git repo picker
 	backupProtection             BackupProtection         // nil is valid: backup health, drill, policy and restore-to routes return 501
 	backupProtectionStore        BackupProtectionStore    // nil is valid, same as backupProtection above
+	runCancels                   RunCanceler              // nil is valid: the backup, restore and drill cancel routes return 501
 	cutover                      cutoverService           // in-memory cutover workers, zero value is ready
 	takeover                     takeoverService          // port takeover test seams, zero value is ready
 	githubAppSecrets             GitHubAppSecrets         // nil is valid: every github-app route that needs it (register/start, callback, installed, repos, branches) returns 501, same shape as backupSecrets above
@@ -912,6 +942,7 @@ type Router struct {
 	dnsRecordManager             dnsRecordManagerFunc                                       // always set, defaulted to rt.resolveDNSRecordManager below, overridable in this package's own tests, the same "seam, not an interface" shape lookupHost already uses
 	dnsRecordStatus              dnsRecordStatusFunc                                        // always set, defaulted to defaultDNSRecordStatus below, overridable in this package's own tests so none of them perform a real DNS query
 	domainAuto                   domainAutoSeams                                            // zero value uses the real DNS provider, TLS and HTTP probes; tests replace single funcs
+	autoDNS01                    autoDNS01Cache                                             // public address and zone answers reused between reconcile passes
 	dnsZoneProviders             dnsZoneProvidersFunc                                       // nil uses rt.resolveDNSZoneProviders (dns_zones.go); tests swap in fakes
 	dnsQuerier                   dnszones.Querier                                           // nil uses a real miekg/dns querier; tests swap in a fake
 	dnsNS                        dnsNameserverState                                         // lazy delegation checker, registrar lookup and demo zones (dns_zones_delegation.go)
@@ -921,6 +952,7 @@ type Router struct {
 	registrySecrets              RegistrySecrets                                            // nil is valid: PUT/DELETE /api/v1/settings/registry return 501, same shape as cloudflareTunnelSecrets above
 	secretConns                  SecretConnectionService                                    // nil until boot wires it: reads return an empty list, writes 501
 	k8sDeploymentRows            K8sDeploymentRows                                          // nil when the store lacks deployment tables: routes return 501
+	trackingRows                 TrackingStore                                              // nil when the store lacks tracking tables: routes return 501
 	k8sClusterRows               K8sClusterRows                                             // nil when the store lacks cluster tables: routes return 501
 	k8sRelay                     K8sRelayOpener                                             // nil until boot wires the agent server: agent clusters report offline
 	cloudConnRows                cloudconn.Rows                                             // nil when the store lacks cloud connections: routes return 501
@@ -940,9 +972,11 @@ type Router struct {
 	forgotPasswordByEmail        *loginLimiter                                              // per-(IP,email) forgot-password budget; both this and forgotPasswordByIP must allow a request
 	loginLinks                   LoginLinkStore                                             // nil when the store lacks it: login links then read as off
 	auditLog                     AuditStore                                                 // always set, same "core Store interface" shape as backupTargets/certs above: requireAbility's audit hook (auth.go) writes through this on every request, GET /api/v1/audit-log (audit.go) reads through it
+	stopFixes                    stopRuns                                                   // fix and check runs of forced stops
 	scheduledTasks               ScheduledTaskStore                                         // always set, same "core Store interface" shape as backupTargets above: CRUD on a scheduled task needs no runner configuration, only actually running one does
 	idempotency                  IdempotencyStore                                           // nil when the store lacks it: Idempotency-Key is then ignored
 	jobsMaxPerApp                int                                                        // 0 means defaultJobsMaxPerApp
+	debugCopySweep               debugCopySweeper                                           // timer that removes expired debug copies
 	scheduledTaskRunner          ScheduledTaskRunner                                        // nil is valid: POST .../scheduled-tasks/{id}/run returns 501, same shape as backupRunner above
 	preview                      PreviewService                                             // nil is valid: preview routes return 501 (SetPreview)
 	baseImages                   BaseImageService                                           // nil is valid: base image routes return 501 (SetBaseImages)
@@ -956,6 +990,7 @@ type Router struct {
 	imageSigning                 ImageSigningStore                                          // nil is valid: the image signing routes return 501
 	imageSigRegistry             func(image string) (imagesig.Registry, error)              // nil uses the HTTP registry client; tests set it
 	pipelineArtifactFiles        PipelineArtifactFiles                                      // nil is valid: artifact downloads return 501
+	artifactPreview              artifactPreviewLimits                                      // zero values mean the defaults
 	pipelineWebhookMaxBody       int64                                                      // inbound pipeline webhook body cap in bytes, 0 means the default
 	pipelineWebhookKeep          int                                                        // deliveries kept per pipeline, 0 means the default
 	pipelineEvents               PipelineEvents                                             // nil is valid: git events start no pipelines
@@ -991,6 +1026,8 @@ type Router struct {
 	certReset                    certResetGate
 	doctorHTTPSPort              int                  // 0 means "use defaultDoctorHTTPSPort (443)", set via WithDoctorIngressPorts
 	webhookBodies                webhookBodySeen      // recent signed webhook bodies, replay guard
+	lanDNS                       lanDNSState          // see lan_dns.go
+	lanNames                     lanNamesState        // see lan_names.go
 	ddnsMgr                      *ddns.Manager        // nil serves 501 on /settings/ddns
 	heartbeatSvc                 *heartbeat.Service   // nil serves 501 on /settings/heartbeat
 	jobPings                     *heartbeat.JobPinger // nil rejects per-job heartbeat URLs
@@ -1003,6 +1040,8 @@ type Router struct {
 	runtimeSettings              *runtimesettings.Service // nil only in unit tests of other packages; nil serves env then default
 	pipelineProg                 pipelineProgress
 	containerChanges             singleflight.Group // one diff per container at a time
+	unsaved                      unsavedState       // cached checks and keep runs; zero value works
+	languageVersions             languageState      // cached versions and hourly provider caps; zero value works
 	settle                       settleGate
 	changes                      changeBus            // topic nudges for GET /api/v1/events/changes; the zero value is ready
 	webhookDeliveries            WebhookDeliveryStore // always set, same "core Store interface" shape as deployAttempts above
@@ -1161,6 +1200,8 @@ type Router struct {
 
 	// dns01ProviderCheck nil means no provider, so enabling dns01 is refused.
 	dns01ProviderCheck func(context.Context) bool
+	// dns01HostCheck nil means a connected provider covers every host.
+	dns01HostCheck func(ctx context.Context, host string) bool
 
 	// dnsCredCache holds the last scheduled DNS credential access check.
 	dnsCredCache dnsCredentialCache
@@ -1168,6 +1209,12 @@ type Router struct {
 	secretRefCache secretRefHealthCache
 
 	tunnelRoutes cloudflaretunnel.RouteReader
+
+	// Seams and cache of the git source health and repoint routes; nil funcs use the real calls.
+	listRemoteRefs listRemoteRefsFunc
+	lookupRepo     func(context.Context, gitprovider.RepoTarget) (gitprovider.RepoInfo, error)
+	commitExists   func(context.Context, gitprovider.RepoTarget, string) (bool, error)
+	gitHealth      gitHealthCache
 }
 
 // NewRouter builds a Router. logger defaults to slog.Default() if nil.
@@ -1182,6 +1229,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		cloudflareInventory:         cloudflareInventoryStoreOf(s),
 		nodeWake:                    nodeWakeStoreOf(s),
 		cloudConnRows:               cloudConnStoreOf(s),
+		trackingRows:                trackingStoreOf(s),
 		k8sClusterRows:              k8sClusterStoreOf(s),
 		k8sDeploymentRows:           k8sDeploymentStoreOf(s),
 		logger:                      logger,
@@ -1271,6 +1319,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		advisor:                     newAdvisorCache(),
 		externalDatabases:           s,
 		canaries:                    s,
+		candidates:                  s,
 		dbQueries:                   s,
 		dbAuditStore:                s,
 		resolveBranchSHA:            resolveRemoteBranchSHA,
@@ -1425,6 +1474,12 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	// sessionStore reads its TTL once at construction, it isn't a field
 	// re-read on every create() call.
 	rt.sessions = newSessionStore(rt.sessionTTL)
+	if rt.sessionTTL > 0 && rt.runtimeSettings != nil {
+		// WithSessionTTL seeds the default only; a saved sessions.max_lifetime wins.
+		_ = rt.runtimeSettings.SetDefault(runtimesettings.KeySessionsMaxLifetime,
+			min(max(rt.sessionTTL, runtimesettings.SessionLifetimeFloor), runtimesettings.SessionLimitCeiling).String())
+	}
+	rt.sessions.liveTTL = rt.pinnedLifetime
 	if ps, ok := any(s).(PinnedSessionStore); ok {
 		rt.sessions.db = ps
 	}

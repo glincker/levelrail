@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -135,29 +136,68 @@ type commitSigningError struct{ code, msg string }
 
 func (e *commitSigningError) Error() string { return e.code + ": " + e.msg }
 
-// verifyCheckoutSigning refuses a checked out commit that fails the policy of the app in ctx.
+// requiredCommitSigning lists the policies a commit of name must satisfy. A compose app has no service
+// row of its own, so its members' policies apply. An error means a policy could not be read.
+func (rt *Router) requiredCommitSigning(ctx context.Context, name string) ([]store.CommitSigning, error) {
+	st, ok := rt.apps.(commitSigningStore)
+	if !ok {
+		return nil, nil
+	}
+	names := []string{name}
+	_, err := rt.apps.GetDesiredService(ctx, name)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		members, merr := rt.composeMembers(ctx, name)
+		if merr != nil && !errors.Is(merr, store.ErrServiceNotFound) {
+			return nil, fmt.Errorf("list compose members: %w", merr)
+		}
+		for _, m := range members {
+			names = append(names, m.Name)
+		}
+	} else if err != nil {
+		return nil, fmt.Errorf("load app: %w", err)
+	}
+	var required []store.CommitSigning
+	for _, n := range names {
+		p, err := st.GetCommitSigning(ctx, n)
+		if err != nil {
+			return nil, err
+		}
+		if p.Required {
+			required = append(required, p)
+		}
+	}
+	return required, nil
+}
+
+// commitSigningCodeFor returns the first refusal code of raw under policies, empty when all allow it.
+func commitSigningCodeFor(raw []byte, policies []store.CommitSigning) string {
+	for _, p := range policies {
+		if code := commitSigningCode(commitsig.Check(raw, p.AllowedKeys)); code != "" {
+			return code
+		}
+	}
+	return ""
+}
+
+// verifyCheckoutSigning refuses a checked out commit that fails a policy of the app in ctx.
 // The commit is already in the mirror, so this never touches the network.
 func (rt *Router) verifyCheckoutSigning(ctx context.Context, repoURL, commit string) error {
 	name, _ := ctx.Value(commitSigningAppKey{}).(string)
 	if name == "" {
 		return nil
 	}
-	st, ok := rt.apps.(commitSigningStore)
-	if !ok {
-		return nil
-	}
-	policy, err := st.GetCommitSigning(ctx, name)
+	policies, err := rt.requiredCommitSigning(ctx, name)
 	if err != nil {
 		return &commitSigningError{errCodeCommitUnverifiable, "the signing policy could not be read"}
 	}
-	if !policy.Required {
+	if len(policies) == 0 {
 		return nil
 	}
 	raw, err := rt.sourceCache.CommitObject(sourcecache.WithOffline(ctx), repoURL, commit, "")
 	if err != nil {
 		return &commitSigningError{errCodeCommitUnverifiable, "commit " + webhookShortSHA(commit) + " could not be read to check its signature"}
 	}
-	if code := commitSigningCode(commitsig.Check(raw, policy.AllowedKeys)); code != "" {
+	if code := commitSigningCodeFor(raw, policies); code != "" {
 		return &commitSigningError{code, "commit " + webhookShortSHA(commit) + " is not signed by an allowed key"}
 	}
 	return nil
@@ -167,16 +207,15 @@ func (rt *Router) verifyCheckoutSigning(ctx context.Context, repoURL, commit str
 // trusting a provider's verified flag. It returns a refusal code and message,
 // or empty strings when the push may deploy. A commit that cannot be fetched is refused.
 func (rt *Router) commitSigningRefusal(ctx context.Context, name, sha string) (string, string) {
-	st, ok := rt.apps.(commitSigningStore)
-	if !ok || sha == "" || rt.sourceCache == nil || rt.gitSources == nil {
+	if sha == "" || rt.sourceCache == nil || rt.gitSources == nil {
 		return "", ""
 	}
-	policy, err := st.GetCommitSigning(ctx, name)
+	policies, err := rt.requiredCommitSigning(ctx, name)
 	if err != nil {
 		rt.logger.Error("api: commit signing: load policy failed", slog.String("name", name), slog.String("error", err.Error()))
 		return errCodeCommitUnverifiable, "refused: " + errCodeCommitUnverifiable + ": the signing policy could not be read\n"
 	}
-	if !policy.Required {
+	if len(policies) == 0 {
 		return "", ""
 	}
 	gs, err := rt.gitSources.GetGitSource(ctx, name)
@@ -189,7 +228,7 @@ func (rt *Router) commitSigningRefusal(ctx context.Context, name, sha string) (s
 		rt.logger.Warn("api: commit signing: fetch commit failed", slog.String("name", name), slog.String("error", err.Error()))
 		return errCodeCommitUnverifiable, "refused: " + errCodeCommitUnverifiable + ": commit " + webhookShortSHA(sha) + " could not be fetched to check its signature\n"
 	}
-	if code := commitSigningCode(commitsig.Check(raw, policy.AllowedKeys)); code != "" {
+	if code := commitSigningCodeFor(raw, policies); code != "" {
 		return code, "refused: " + code + ": commit " + webhookShortSHA(sha) + " is not signed by an allowed key\n"
 	}
 	return "", ""

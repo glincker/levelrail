@@ -49,14 +49,17 @@
     "shownOf": "{{shown}} of {{total}} lines",
     "wrap": "Wrap lines",
     "copySelection": "Copy selection",
-    "copyAll": "Copy all visible"
+    "copyAll": "Copy all visible",
+    "noErrors": "No errors in these lines",
+    "errorPosition": "{{position}} of {{total}}"
   },
   "filterChips": {
     "group": "Active filters",
     "clearAll": "Clear all filters",
     "showing": "Showing {{shown}} of {{total}}",
     "emptyTitle": "Nothing matches these filters",
-    "emptyBody": "All {{total}} items are still here. Remove a filter or clear them all.",
+    "emptyBody_one": "Your {{count}} item is still here. Remove a filter or clear them all.",
+    "emptyBody_other": "All {{count}} items are still here. Remove a filter or clear them all.",
     "status": "Status: {{value}}",
     "search": "Search: {{value}}",
     "tag": "Tag: {{value}}",
@@ -91,5 +94,22 @@
     "teamBadge": "Team",
     "save": "Save view"
   },
-  "sidebarPrimary": "Primary"
+  "sidebarPrimary": "Primary",
+  "pasteField": "Paste",
+  "effects": {
+    "label": "Visual effects: {{name}}",
+    "menu": "Visual effects",
+    "full": {
+      "name": "Full",
+      "hint": "Slow light and smooth steps"
+    },
+    "calm": {
+      "name": "Calm",
+      "hint": "Still pictures, short fades"
+    },
+    "simple": {
+      "name": "Simple",
+      "hint": "Plain page, no effects"
+    }
+  }
 }

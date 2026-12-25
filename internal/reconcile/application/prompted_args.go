@@ -28,6 +28,9 @@ func (c *Controller) fillPromptedArgs(ctx context.Context, spec *docker.Containe
 	if c.secretResolver == nil {
 		return fmt.Errorf("service declares prompted command values but no secret resolver is configured")
 	}
+	if err := c.refuseReservedSecretOwner(); err != nil {
+		return err
+	}
 	lookup := func(key string) (string, bool, error) {
 		sk := promptarg.SecretKey(key)
 		ok, err := c.secretResolver.Exists(ctx, c.serviceName, sk)

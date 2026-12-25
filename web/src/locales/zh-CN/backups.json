@@ -1,4 +1,8 @@
 {
+  "retryFailed": {
+    "button": "重试",
+    "started": "备份已开始。"
+  },
   "volumeRestoreNote": "替换文件期间应用会停止，完成后重新启动。如果恢复失败，将放回当前文件。",
   "health": {
     "title": "备份健康状况",
@@ -71,7 +75,7 @@
     "node": "节点",
     "sameNode": "与应用在同一节点",
     "newName": "卷名称",
-    "newNameHint": "留空则自动生成。",
+    "newNameHint": "请保留前缀 {{prefix}}，应用才能使用该卷。留空会生成应用无法挂载的名称。",
     "summary": "将备份 {{backup}} 恢复到 {{node}} 上的新卷 {{name}}。",
     "generatedName": "一个自动生成的名称",
     "next": "下一步",
@@ -87,6 +91,50 @@
     "checkSwitch": "把应用指向 {{name}} (其卷设置)，然后重新部署，让它使用恢复后的数据。",
     "checkLink": "打开应用",
     "done": "完成"
+  },
+  "useRestored": {
+    "title": "使用恢复的数据",
+    "confirm": "使用恢复的数据",
+    "close": "关闭",
+    "goBack": "切换回旧卷",
+    "restoring": "正在恢复到 {{name}}。完成后即可在应用中使用。",
+    "restoreFailed": "恢复失败，应用未更改。{{error}}",
+    "checking": "正在检查应用和恢复的卷...",
+    "explain": "{{app}} 将在 {{path}} 挂载恢复的卷并重启。",
+    "now": "当前",
+    "after": "之后",
+    "kept": "{{from}} 会保留，不会删除。你可以切换回去。",
+    "lost": "备份之后写入 {{from}} 的内容不在恢复的卷中。",
+    "schedule": "备份计划会复制到新卷，并在 {{from}} 上暂停。保留分级和钩子不会复制。",
+    "copyPaused": "{{from}} 的备份计划已暂停，因此 {{to}} 的备份也会暂停。应用使用 {{to}} 后，请在卷标签页中恢复。",
+    "declared": "警告：如果之后部署的 app.yaml 或 compose 文件声明了 {{from}}，旧卷会被重新挂载，且其备份计划仍处于暂停状态。请先在那里改名为 {{to}}。",
+    "ackDeclared": "没有 app.yaml 或 compose 文件仍声明 {{from}}，或者我已在那里改名。",
+    "working": "正在重启 {{app}} 并等待其运行。请保持此页面打开。",
+    "switched": "{{app}} 现在使用 {{name}} 运行。",
+    "unverified": "{{app}} 已设置为使用 {{name}} 并已重启，但服务器无法显示其容器挂载的是哪个卷。请手动检查。",
+    "scheduleNotCopied": "{{from}} 的备份计划已暂停，且未完整复制到 {{to}}。请检查或设置 {{to}} 的备份计划。",
+    "pausedSchedule": "{{volume}} 的备份计划仍处于暂停状态。应用使用该卷后，请在卷标签页中恢复。",
+    "backLater": "如需之后切换回去，请在应用的卷设置中移除恢复的卷，在 {{path}} 添加 {{from}}，然后重启应用。如果之前有备份计划，再恢复它。",
+    "wrongName": "应用无法挂载此名称。请使用以 {{prefix}} 开头的名称重新恢复。",
+    "refused": {
+      "name": "{{app}} 无法挂载名为 {{name}} 的卷。请重新恢复并保留建议的名称。",
+      "notAttached": "应用已不再使用此卷。",
+      "alreadyUsed": "应用已在使用 {{name}}。",
+      "stack": "{{app}} 属于某个 compose 堆栈，挂载哪个卷由其 compose 文件决定。",
+      "managed": "{{app}} 由堆栈文件管理。请在那里更改卷。",
+      "missing": "在此应用所在的服务器上未找到 {{name}}，或无法检查该服务器。应用未更改。",
+      "changed": "显示此内容后，应用的卷或服务器发生了变化。请关闭后重试。",
+      "spread": "{{app}} 运行在多台服务器上，而恢复的卷只在其中一台上。",
+      "stopped": "{{app}} 已停止。请先启动再重试。",
+      "oneShot": "{{app}} 是运行至完成的应用，切换会再次执行其任务。其卷未更改。",
+      "pending": "{{app}} 有已保存但尚未应用的更改，因此未更改其卷。请先应用这些更改，等应用运行后再重试。",
+      "unreadable": "你无权查看 {{app}} 可能所属的堆栈，因此未更改应用。请联系有权限的人。",
+      "notStarted": "应用未能使用 {{to}} 启动。{{detail}}",
+      "timeout": "应用未能及时使用 {{to}} 运行。",
+      "undone": "{{detail}} 应用已换回 {{from}}。",
+      "restartNeeded": "{{detail}} 应用已换回 {{from}}，但可能仍在使用 {{to}} 运行。请重启应用。",
+      "halfway": "{{detail}} 无法换回 {{from}}，应用下次重启时可能会挂载 {{to}}。请检查卷设置。"
+    }
   },
   "policy": {
     "title": "{{app}}/{{volume}} 的备份策略",
@@ -109,7 +157,14 @@
       "summary": "{{count}} backups would be deleted, {{size}} freed",
       "delete": "would be deleted",
       "keep": "kept: {{why}}"
-    }
+    },
+    "excludes": "不纳入备份",
+    "excludesHint": "每行一个文件夹或文件路径，相对于卷。* 是唯一的通配符。恢复会替换整个卷，这些文件将不复存在：只填写应用能够重新生成的内容。",
+    "excludesCheck": "检查大小",
+    "excludesChecking": "正在检查...",
+    "excludesResult": "将排除 {{total}} 中的 {{size}}",
+    "excludesNoMatch": "目前没有匹配项",
+    "excludesFiles": "{{count}} 个文件，{{size}}"
   },
   "drills": {
     "title": "恢复演练",
@@ -128,6 +183,7 @@
       "running": "运行中",
       "passed": "通过",
       "failed": "失败",
+      "canceled": "已取消",
       "unverified": "已恢复，内容未验证"
     },
     "trigger": {
@@ -337,7 +393,7 @@
   },
   "orphans": {
     "title": "孤立数据",
-    "description": "在其数据库或应用被删除后仍保留的数据。删除数据库绝不会自动删除其数据，因此在你回收之前，这里的任何内容都不会被移除。",
+    "description": "在其数据库或应用被删除后仍保留的数据。删除数据库绝不会自动删除其数据，因此在你回收之前，这里的任何内容都不会被移除。已删除的数据库仍可恢复期间，其数据保持锁定。",
     "empty": "没有孤立数据。每个卷都属于仍然存在的数据库或应用。",
     "loadFailed": "无法列出孤立数据：{{error}}",
     "large": "孤立数据占用了 {{size}}。请检查它们，并回收你不再需要的部分。",
@@ -375,7 +431,14 @@
     "label": "同时删除数据",
     "databaseHint": "会连同数据库一起删除数据卷。如果不勾选，该卷会被保留，并列在“备份”页面的“孤立数据”下。",
     "appHint": "会连同应用一起删除应用的卷。如果不勾选，它们会被保留，并列在“备份”页面的“孤立数据”下。",
-    "warning": "数据会被销毁，除非存在备份，否则无法恢复。"
+    "warning": "数据会被销毁，除非存在备份，否则无法恢复。",
+    "lastBackup": "上次成功备份：{{when}}",
+    "noBackup": "还没有成功的备份。",
+    "backupNow": "立即备份",
+    "running": "正在备份，完成后即可删除。",
+    "succeeded": "备份已完成。",
+    "failed": "备份失败。",
+    "waive": "不使用此备份，直接删除"
   },
   "firstRun": {
     "title": "设置备份",
@@ -533,7 +596,11 @@
     "restoreStarting": "启动中...",
     "restoreCancel": "取消",
     "restoreClose": "关闭",
-    "restoreAccepted": "恢复已开始。安全转储：{{id}}。它在后台运行，请在运行历史和审计日志中查看结果。"
+    "restoreAccepted": "恢复已开始。安全转储：{{id}}。它在后台运行，请在运行历史和审计日志中查看结果。",
+    "pause": "暂停计划",
+    "resume": "恢复计划",
+    "pausedToast": "备份计划已暂停。",
+    "resumedToast": "备份计划已恢复。"
   },
   "sftpTarget": {
     "host": "服务器",
@@ -663,6 +730,24 @@
           "label": "文件夹",
           "help": "共享内的文件夹。留空则使用根目录。"
         }
+      },
+      "azure": {
+        "container": {
+          "label": "容器",
+          "help": "接收备份的 Blob 容器，必须已经存在。"
+        },
+        "account": {
+          "label": "存储账户",
+          "help": "Azure 存储账户的名称。"
+        },
+        "key": {
+          "label": "账户密钥",
+          "help": "加密存储，之后不再显示。"
+        },
+        "endpoint": {
+          "label": "Blob 服务 URL",
+          "help": "留空则使用 https://ACCOUNT.blob.core.windows.net。"
+        }
       }
     }
   },
@@ -672,6 +757,7 @@
     "running": "恢复测试运行中",
     "ok": "上次恢复测试：成功 {{when}}，{{seconds}} 秒，{{size}}",
     "failed": "上次恢复测试：失败 {{when}}，{{seconds}} 秒",
+    "canceled": "上次恢复测试：已取消 {{when}}",
     "startedTitle": "恢复测试已开始。",
     "startedBody": "完成后结果会显示在此处。",
     "startFailed": "无法开始恢复测试。",
@@ -786,7 +872,9 @@
         "failed": "失败",
         "pending_approval": "等待审批"
       }
-    }
+    },
+    "addTarget": "添加备份目标",
+    "useOtherTarget": "更改目标或副本"
   },
   "drillSchedule": {
     "label": "Restore drill",
@@ -794,6 +882,7 @@
     "passed": "Last drill passed",
     "failed": "Last drill failed",
     "running": "Drill running",
+    "canceled": "上次测试已取消",
     "trend": "Recent restore drills, oldest first",
     "saveFailed": "Could not save the drill schedule.",
     "choice": {
@@ -931,6 +1020,72 @@
     "more": {
       "label": "更多提供商",
       "caption": "SFTP、NAS、其他 S3"
+    }
+  },
+  "restoreCompare": {
+    "title": "此次恢复会更改的内容",
+    "loading": "正在将备份与当前文件进行比较...",
+    "failed": "无法比较文件：{{error}}",
+    "retry": "重试",
+    "delete": "删除",
+    "overwrite": "覆盖",
+    "add": "新增",
+    "same": "当前文件已与此备份一致。",
+    "unchanged": "{{count}} 个文件保持不变。",
+    "leftOut": "此备份排除了 {{paths}}。其中 {{count}} 个当前文件（{{size}}）将被删除且无法找回。",
+    "acceptExcluded": "永久删除 {{paths}} 中的当前文件。此备份不包含这些文件。",
+    "incomplete": "读取期间文件发生了变化，因此可能有遗漏。",
+    "showFiles": "显示文件",
+    "truncated": "列表已截断。上方的总数是完整的。",
+    "showMore": "显示更多"
+  },
+  "cancelRun": {
+    "canceled": "已取消",
+    "canceling": "正在取消...",
+    "keep": "继续运行",
+    "backup": {
+      "action": "取消备份",
+      "title": "取消此备份？",
+      "body": "未完成的副本会被丢弃。已暂停的应用会恢复运行，其备份后命令仍会执行。"
+    },
+    "restore": {
+      "action": "取消恢复",
+      "title": "取消此恢复？",
+      "body": "只能在恢复开始替换数据之前取消。在此之前没有任何更改。之后恢复会一直运行到结束。"
+    },
+    "drill": {
+      "action": "取消测试",
+      "title": "取消此恢复测试？",
+      "body": "测试副本会被删除。备份和线上数据不受影响。"
+    }
+  },
+  "recipe": {
+    "title": "{{template}} 备份方案",
+    "description": "模板为此卷建议的设置。保存之前不会有任何更改。",
+    "use": "使用方案",
+    "used": "已填入下方。请检查命令，然后保存策略。",
+    "applied": "使用中",
+    "noAccess": "应用它需要此应用的 write:sensitive 权限。",
+    "offer": "{{template}} 为此卷提供了备份方案",
+    "review": "查看方案",
+    "include": "应用 {{template}} 备份方案",
+    "result": "备份方案：{{status}}。",
+    "excludes": "不包含",
+    "hooksWarning": "每次备份时，这些命令都会在应用容器内运行。",
+    "hooksKept": "保留您自己的钩子命令，不使用方案中的命令。",
+    "pause": "在归档流式传输期间暂停应用。",
+    "sqlite": "暂停可保持 SQLite 数据库一致：",
+    "afterRestore": "恢复之后",
+    "kind": {
+      "cache": "缓存",
+      "thumbnails": "缩略图",
+      "transcodes": "转码媒体",
+      "logs": "日志"
+    },
+    "step": {
+      "immich_jobs": "在 Immich 的任务页面，对所有资源运行缩略图和视频转码任务。",
+      "nextcloud_maintenance": "关闭 Nextcloud 维护模式。备份是在该模式开启时创建的。",
+      "nextcloud_previews": "重新扫描 Nextcloud 应用数据，以便重新生成预览。"
     }
   }
 }

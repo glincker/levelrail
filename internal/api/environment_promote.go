@@ -26,6 +26,7 @@ const (
 	bulkPromotePromoted  = "promoted"
 	bulkPromotePending   = "pending_approval"
 	bulkPromoteFailed    = "failed"
+	bulkPromoteScheduled = "scheduled"
 )
 
 type environmentPromoteApp struct {
@@ -40,6 +41,8 @@ type environmentPromoteApp struct {
 	SBOMURL         string       `json:"sbom_url,omitempty"`
 	// Warnings names env contract keys the promotion goes past in warn mode, never values.
 	Warnings []string `json:"warnings,omitempty"`
+	// ScheduledDeployID is the target app's scheduled deploy when run_at was set.
+	ScheduledDeployID string `json:"scheduled_deploy_id,omitempty"`
 }
 
 type environmentPromotePreview struct {
@@ -60,6 +63,8 @@ type environmentPromoteRequest struct {
 	IncludeEnv   bool   `json:"include_env,omitempty"`
 	Force        bool   `json:"force,omitempty"`
 	OverrideSoak bool   `json:"override_soak,omitempty"`
+	// RunAt (RFC 3339) schedules one promotion per changed app instead of running them.
+	RunAt string `json:"run_at,omitempty"`
 }
 
 type environmentPromoteResult struct {
@@ -68,6 +73,7 @@ type environmentPromoteResult struct {
 	Apps      []environmentPromoteApp `json:"apps"`
 	Promoted  int                     `json:"promoted"`
 	Pending   int                     `json:"pending"`
+	Scheduled int                     `json:"scheduled,omitempty"`
 }
 
 // promotePairKey strips the environment name from an app name so
@@ -263,6 +269,10 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	sched, ok := rt.promotionScheduleFor(w, r, req.RunAt, req.Force || req.OverrideSoak)
+	if !ok {
+		return
+	}
 	plan, ok := rt.loadBulkPromotePlan(w, r, req.From, req.To)
 	if !ok {
 		return
@@ -273,7 +283,7 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 	}
 	batchID := ""
 	needsApproval := rt.deployNeedsApproval(r.Context(), plan.to)
-	if needsApproval {
+	if needsApproval || sched != nil {
 		id, err := store.NewDeployApprovalID()
 		if err != nil {
 			rt.internalError(w, "api: bulk promote: mint batch id failed", err)
@@ -289,6 +299,14 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 			continue
 		}
 		src, dst := pairByNames(plan.pairs, row.SourceApp)
+		if sched != nil {
+			rt.scheduleBulkPromotion(r, *sched, promoteResolution{source: src, target: dst, env: plan.to}, req.IncludeEnv, batchID, &row)
+			if row.Status == bulkPromoteScheduled {
+				out.Scheduled++
+			}
+			out.Apps = append(out.Apps, row)
+			continue
+		}
 		reason, gateSoak, err := rt.bulkPromoteGate(r, req, src, dst, plan.to.Protected)
 		if err != nil {
 			rt.internalError(w, "api: bulk promote: gate failed", err, slog.String("source", src.Name))

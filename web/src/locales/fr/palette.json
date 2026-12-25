@@ -6,6 +6,7 @@
   "filtersLabel": "Filtres de recherche",
   "removeChip": "Retirer le filtre {{chip}}",
   "groups": {
+    "Alternatives": "Essayez plutôt",
     "Suggested": "Suggestions",
     "Recent": "Récents",
     "Domain actions": "Actions de domaine",
@@ -35,7 +36,13 @@
     "Page actions": "Page actions",
     "Jump": "Jump to",
     "Problems": "À traiter",
-    "Best": "Pages et réglages"
+    "Best": "Pages et réglages",
+    "Intent": "Meilleur résultat"
+  },
+  "broken": {
+    "diagnose": "Diagnostiquer {{name}}",
+    "none": "Rien n’est en échec",
+    "noneHint": "Ouvrez les déploiements pour vérifier les dernières versions."
   },
   "kind": {
     "app": "Apps",
@@ -56,7 +63,9 @@
     "certificate": "Certificats",
     "backup-target": "Cibles de sauvegarde",
     "tailscale": "Tailscale",
-    "env-var": "Variables d'environnement"
+    "env-var": "Variables d'environnement",
+    "static-site": "Sites statiques",
+    "scheduled-task": "Tâches planifiées"
   },
   "showAll": "Afficher les {{count}}",
   "loading": "Recherche...",
@@ -255,7 +264,8 @@
     "restart": "Redémarrer",
     "status": "Statut",
     "url": "URL",
-    "image": "Image"
+    "image": "Image",
+    "nav-recover": "Relancez les sauvegardes, tâches, fonctions, webhooks et pipelines en échec."
   },
   "modes": {
     "docs": {
@@ -401,7 +411,9 @@
     "checkTls": "Check TLS for {{name}}",
     "reissueCert": "Re-issue the certificate for {{name}}",
     "cordoned": "Cordoned \"{{name}}\".",
-    "uncordoned": "Uncordoned \"{{name}}\"."
+    "uncordoned": "Uncordoned \"{{name}}\".",
+    "stop": "Arrêter {{name}}",
+    "start": "Démarrer {{name}}"
   },
   "problems": {
     "open": "Ouvrir",
@@ -436,6 +448,9 @@
     "area": "Réglages › {{area}}"
   },
   "fallback": {
+    "didYouMean": "Vouliez-vous dire \"{{term}}\" ?",
+    "fewerWords": "Rechercher \"{{term}}\"",
+    "logs": "Rechercher \"{{term}}\" dans les journaux",
     "docs": "Chercher \"{{term}}\" dans la documentation",
     "settings": "Voir tous les réglages"
   },
@@ -486,6 +501,24 @@
       "users": "Utilisateurs",
       "updates": "Mises à jour",
       "general": "Général"
+    }
+  },
+  "interpretation": {
+    "page": "Sur cette page : {{name}}",
+    "removePage": "Ne plus utiliser {{name}} de cette page",
+    "label": "Compris comme",
+    "remove": "Retirer {{type}} {{value}}",
+    "part": {
+      "verb": "action",
+      "kind": "type",
+      "state": "état",
+      "time": "période",
+      "domain": "domaine",
+      "app": "application",
+      "env": "environnement",
+      "tag": "étiquette",
+      "node": "nœud",
+      "text": "mot"
     }
   }
 }

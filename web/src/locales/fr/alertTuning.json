@@ -1,0 +1,86 @@
+{
+  "tab": "Réglage",
+  "loading": "Vérification de vos règles d'alerte",
+  "retry": "Réessayer",
+  "intro": "Règles vérifiées sur les {{days}} derniers jours : {{checked}}. Rien ne change sans votre confirmation.",
+  "applySelected": "Vérifier la sélection ({{total}})",
+  "limitFor": "{{limit}} pendant {{wait}}",
+  "empty": {
+    "title": "Aucune règle à régler",
+    "body": "Les règles qui se déclenchent trop, ne reçoivent pas de données ou sont toujours en sourdine apparaissent ici."
+  },
+  "finding": {
+    "target_gone": "Cible disparue",
+    "always_muted": "Toujours en sourdine",
+    "no_data": "Aucune donnée",
+    "no_channel": "Ne prévient personne",
+    "flapping": "Instable",
+    "noisy": "Bruyante"
+  },
+  "reason": {
+    "target_gone": "L'app ou le serveur surveillé par cette règle n'existe plus, elle ne peut donc jamais se déclencher.",
+    "always_muted": "Sur les {{days}} derniers jours, elle était en sourdine à chaque déclenchement : {{total}} déclenchements dont personne n'a été averti.",
+    "no_data": "La métrique surveillée n'a pas envoyé de données récemment, la règle ne peut donc pas se déclencher.",
+    "no_channel": "Cette règle n'a ni canal ni route, personne n'est donc averti.",
+    "flapping": "Elle a souvent alterné entre déclenchée et résolue sur les {{days}} derniers jours. Déclenchements : {{total}}.",
+    "noisy": "Elle s'est déclenchée plus que votre limite de bruit sur les {{days}} derniers jours. Déclenchements : {{total}}."
+  },
+  "row": {
+    "select": "Sélectionner {{name}}",
+    "suggest": "Passer de {{old}} à {{new}}. Déclenchements : {{now}} avant, {{then}} après.",
+    "suggestAtLeast": "Passer de {{old}} à {{new}}. Déclenchements : au moins {{now}} avant, au moins {{then}} après.",
+    "lastFired": "Dernier déclenchement : {{date}}",
+    "apply": "Vérifier le changement",
+    "endMute": "Terminer la sourdine",
+    "remove": "Supprimer la règle",
+    "showChart": "Voir les déclenchements passés",
+    "hideChart": "Masquer les déclenchements passés",
+    "setChannel": "Définir un canal",
+    "look": "Voir la cause"
+  },
+  "chart": {
+    "now": "Limite actuelle : {{limit}}",
+    "then": "Nouvelle limite : {{limit}}",
+    "summary": "Déclenchements sur les {{days}} derniers jours : {{now}} avec la limite actuelle, {{then}} avec la nouvelle.",
+    "summaryAtLeast": "Déclenchements sur les {{days}} derniers jours : au moins {{now}} avec la limite actuelle, au moins {{then}} avec la nouvelle. Les anciennes mesures sont des moyennes."
+  },
+  "rule": {
+    "testing": "Test sur les données passées",
+    "would": "Déclenchements qu'elle aurait eus sur les {{days}} derniers jours : {{total}}",
+    "wouldAtLeast": "Déclenchements qu'elle aurait eus sur les {{days}} derniers jours : au moins {{total}}",
+    "cannotTest": "Test impossible, aucune mesure n'est enregistrée."
+  },
+  "confirm": {
+    "set_limit": {
+      "title": "Modifier ces limites ?",
+      "body": "Les règles utilisent les nouvelles limites dès leur prochaine vérification. Vous pouvez annuler.",
+      "button": "Modifier les limites"
+    },
+    "end_mute": {
+      "title": "Terminer la sourdine de {{name}} ?",
+      "body": "Ses alertes préviennent de nouveau immédiatement.",
+      "button": "Terminer la sourdine"
+    },
+    "remove": {
+      "title": "Supprimer {{name}} ?",
+      "body": "La règle est supprimée et ne vérifie plus rien. Ses anciennes alertes restent dans l'historique. Cette action est définitive.",
+      "button": "Supprimer la règle"
+    },
+    "broad": "Cette sourdine couvre aussi d'autres alertes. Elles préviendront de nouveau aussi.",
+    "oldNew": "{{old}} → {{new}}"
+  },
+  "result": {
+    "applied": "Modifiées : {{applied}} sur {{total}}",
+    "undone": "Annulées : {{applied}} sur {{total}}",
+    "undo": "Annuler"
+  },
+  "status": {
+    "changed": "Modifiée depuis votre consultation. Vérifiez-la à nouveau.",
+    "refused": "Vous n'avez pas les droits pour ce changement.",
+    "not_found": "Elle n'existe plus.",
+    "invalid": "Ce changement n'est pas possible pour cette règle.",
+    "failed": "Enregistrement impossible. Réessayez.",
+    "would_apply": "Prête à être modifiée.",
+    "applied": "Modifiée."
+  }
+}

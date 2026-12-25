@@ -1,3 +1,5 @@
+import { subdomainFor } from './formPrefill'
+
 // A leading "*." marks a wildcard, which only DNS-01 can validate.
 export const DOMAIN_PATTERN =
   /^(\*\.)?[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/i
@@ -95,6 +97,22 @@ export function classifyDomain(value: string): DomainKind {
   if (pair?.typed === 'apex') return 'apex'
   if (pair?.typed === 'www') return 'www'
   return 'subdomain'
+}
+
+const MAX_SUGGESTIONS = 3
+
+// suggestDomains offers <app>.<domain> on the apps base domain and on every
+// main domain already in use here, leaving out names another app holds.
+export function suggestDomains(
+  app: string,
+  appsBase: string | undefined,
+  claimedBy: ReadonlyMap<string, string>,
+): string[] {
+  const apexes = [...claimedBy.keys()].flatMap((d) => wwwPair(d)?.apex ?? [])
+  const names = [appsBase, ...apexes].map((base) => subdomainFor(app, base))
+  return [...new Set(names)]
+    .filter((d) => isValidDomain(d) && !claimedBy.has(d))
+    .slice(0, MAX_SUGGESTIONS)
 }
 
 export type WizardStep = 1 | 2 | 3

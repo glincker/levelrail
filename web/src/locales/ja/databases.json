@@ -917,9 +917,6 @@
     "pendingActionHint": "データベースの作成後に利用できます",
     "colLocation": "実行場所",
     "summary": "データベース {{total}} 件: このサーバー {{local}}、ノード {{node}}、外部ホスト {{hosted}}",
-    "viewGroup": "一覧表示",
-    "viewTable": "表",
-    "viewCards": "カード",
     "connect": "接続",
     "explorer": "エクスプローラー",
     "colData": "データサイズ",
@@ -951,7 +948,13 @@
     "stopNoApps": "このデータベースに接続しているアプリはありません。",
     "stopChecking": "接続中のアプリを確認しています...",
     "stopUnknownApps": "接続中のアプリを確認できませんでした。このデータベースを使うアプリは利用できなくなります。",
-    "stopConfirm": "データベースを停止"
+    "stopConfirm": "データベースを停止",
+    "restartTitle": "{{name}} を再起動しますか?",
+    "restartDescription": "データベースが再起動し、開いている接続は切断されます。",
+    "startTitle": "{{name}} を起動しますか?",
+    "startDescription": "データベースを再び起動します。",
+    "paletteAlreadyStopped": "{{name}} はすでに停止しています。",
+    "paletteAlreadyRunning": "{{name}} はすでに実行中です。"
   },
   "connection": {
     "forApps": "アプリ向け(メッシュ経由)",
@@ -1216,7 +1219,7 @@
       "label": "その他",
       "caption": "他のエンジン"
     },
-    "optionsToggle": "オプション: バージョン、サイズ、バックアップ、配置",
+    "optionsToggle": "オプション: バージョン、バックアップ、配置",
     "otherEngine": "他のエンジン"
   },
   "provision": {

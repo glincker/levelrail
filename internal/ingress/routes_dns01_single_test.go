@@ -107,3 +107,61 @@ func TestDNS01SingleHostPolicyOnly(t *testing.T) {
 		}
 	})
 }
+
+func TestDNS01ProviderPerZone(t *testing.T) {
+	cf := CloudflareDNSProvider{Name: "cloudflare", APIToken: "cf-token"}
+	r53 := Route53DNSProvider{Name: "route53", AccessKeyID: "r53-id", SecretAccessKey: "r53-secret"}
+	route := ProxyRoute{Hosts: []string{"*.one.dev", "x.one.dev", "a.two.dev", "*.two.dev", "lost.dev"}, BackendDial: "127.0.0.1:9001"}
+	build := func(all bool, pick func(string) DNS01Provider) []AutomationPolicy {
+		t.Helper()
+		o := dns01SingleOpts(all, false, route)
+		o.DNSProvider, o.DNSProviderFor = cf, pick
+		cfg, err := BuildRoutesConfig(o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return cfg.Apps.TLS.Automation.Policies
+	}
+	bySuffix := func(host string) DNS01Provider {
+		switch {
+		case strings.HasSuffix(host, "two.dev"):
+			return r53
+		case strings.HasSuffix(host, "one.dev"):
+			return cf
+		}
+		return nil
+	}
+	for _, tc := range []struct {
+		name string
+		all  bool
+		pick func(string) DNS01Provider
+		want string
+	}{
+		{"default for every host changes nothing", true, func(string) DNS01Provider { return cf }, "cloudflare:*.one.dev,*.two.dev,x.one.dev,a.two.dev,lost.dev"},
+		{"exact hosts come before wildcards", true, bySuffix, "cloudflare:x.one.dev,lost.dev route53:a.two.dev cloudflare:*.one.dev route53:*.two.dev"},
+		{"http-01 hosts are left alone", false, bySuffix, "cloudflare:*.one.dev route53:*.two.dev http:x.one.dev,a.two.dev,lost.dev"},
+		{"one provider that is not the default", true, func(string) DNS01Provider { return r53 }, "route53:x.one.dev,a.two.dev,lost.dev route53:*.one.dev,*.two.dev"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var got []string
+			for _, p := range build(tc.all, tc.pick) {
+				label := "http"
+				if usesDNS01(p) {
+					switch p.Issuers[0].(ACMEIssuer).Challenges.DNS.Provider {
+					case cf:
+						label = cf.Name
+					case r53:
+						label = r53.Name
+					}
+				}
+				if len(p.Issuers) != 2 {
+					t.Errorf("%v lost its fallback issuer", p.Subjects)
+				}
+				got = append(got, label+":"+strings.Join(p.Subjects, ","))
+			}
+			if s := strings.Join(got, " "); s != tc.want {
+				t.Errorf("policies = %s\nwant       %s", s, tc.want)
+			}
+		})
+	}
+}

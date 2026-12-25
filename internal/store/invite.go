@@ -55,11 +55,34 @@ func nullEmptyString(s string) sql.NullString {
 	return sql.NullString{String: s, Valid: true}
 }
 
-// SaveInvite inserts a new invite row.
+// revokeExpiredInvite frees the pending-email slot an expired invite holds.
+// Revoking only ever narrows the old token, which stays unusable.
+func (db *DB) revokeExpiredInvite(ctx context.Context, email string) error {
+	inv, err := db.getPendingInviteByEmail(ctx, email)
+	if errors.Is(err, ErrInviteNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !time.Now().After(inv.ExpiresAt) {
+		return nil
+	}
+	err = db.RevokeInvite(ctx, inv.ID)
+	if errors.Is(err, ErrInviteAlreadyRevoked) || errors.Is(err, ErrInviteAlreadyAccepted) {
+		return nil
+	}
+	return err
+}
+
+// SaveInvite inserts a new invite row, revoking an expired pending one for the same email.
 func (db *DB) SaveInvite(ctx context.Context, inv Invite) error {
 	abilitiesJSON, err := json.Marshal(nonNilSlice(inv.Abilities))
 	if err != nil {
 		return fmt.Errorf("store: marshal abilities for invite %q: %w", inv.ID, err)
+	}
+	if err := db.revokeExpiredInvite(ctx, inv.Email); err != nil {
+		return fmt.Errorf("store: replace expired invite: %w", err)
 	}
 	_, err = db.ExecContext(ctx, `
 		INSERT INTO invites (id, email, role, abilities, token_hash, created_by, created_at, expires_at, accepted_at, revoked_at)

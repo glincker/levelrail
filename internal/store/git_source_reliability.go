@@ -12,13 +12,15 @@ import (
 const (
 	GitWebhookRegistered = "registered"
 	GitWebhookFailed     = "failed"
+	// GitWebhookFound is a hook somebody else added; its secret is unproven until a delivery passes.
+	GitWebhookFound = "found"
 )
 
 // GitSourceReliability is the webhook and poll bookkeeping of one git
 // source. The zero value means nothing was ever recorded.
 type GitSourceReliability struct {
 	ServiceName string
-	// WebhookState is registered, failed, or empty when the control plane
+	// WebhookState is registered, found, failed, or empty when the control plane
 	// never tried (a manually added webhook).
 	WebhookState     string
 	WebhookError     string

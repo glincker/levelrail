@@ -13,7 +13,7 @@ import (
 // gatedBackends collects every local address that serves a login gated app, canary clone included.
 func (c *Controller) gatedBackends(ctx context.Context, gated map[string]store.AppLoginGate, services map[string]*store.DesiredService) (*standalone.Backends, error) {
 	// ref: 5307da06498d
-	b := standalone.NewBackends([]string{c.publicHost})
+	b := standalone.NewBackends(append([]string{c.publicHost}, c.previousHosts...))
 	for app := range gated {
 		for _, name := range []string{app, store.CanaryServiceName(app)} {
 			containers, err := c.listLocal(ctx, name+"-")
@@ -49,14 +49,14 @@ func reachesGatedApp(t standalone.Target, dial string, gated map[string]store.Ap
 	return backends.Reaches(dial)
 }
 
-// forwardDials drops login gated apps from a host's forwarder targets. Only the
-// app's own host behind its sign-in may still forward to it.
-func forwardDials[V any](all map[string]V, gated map[string]store.AppLoginGate, owner string, behindGate bool) map[string]V {
-	if len(gated) == 0 {
-		return all
-	}
+// forwardDials drops apps of another project and login gated apps from a host's
+// forwarder targets. Only a gated app's own host behind its sign-in may still forward to it.
+func forwardDials[V any](all map[string]V, owners map[string]*store.ResourceOwner, gated map[string]store.AppLoginGate, owner string, behindGate bool) map[string]V {
 	out := make(map[string]V, len(all))
 	for app, v := range all {
+		if !sameProject(owners, owner, app) {
+			continue
+		}
 		if _, ok := gated[app]; !ok || (app == owner && behindGate) {
 			out[app] = v
 		}

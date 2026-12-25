@@ -22,9 +22,38 @@ var _ pipeline.OpsActions = (*Router)(nil)
 // job routes require, so a pipeline never grants more than they do.
 func (rt *Router) authorizePipelineSteps(w http.ResponseWriter, r *http.Request, def *pipeline.Definition, app string) bool {
 	// ref: b617ed5ace52
-	jobApps, databases := pipeline.PrivilegedSteps(def, app)
-	return rt.authorizeRefs(w, r, AbilityRoot, notFoundAs(http.StatusForbidden, "run-job steps require the root ability on the target app"), appRefs(jobApps)...) &&
-		rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusForbidden, "backup steps require the write_sensitive ability on the database"), databaseRefs(databases)...)
+	steps := pipeline.PrivilegedSteps(def, app)
+	return rt.authorizeReleaseSteps(w, r, steps.ReleaseApps) &&
+		rt.authorizeRefs(w, r, AbilityRoot, notFoundAs(http.StatusForbidden, "run-job steps require the root ability on the target app"), appRefs(steps.JobApps)...) &&
+		rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusForbidden, "release steps require the write_sensitive ability on the app"), appRefs(steps.ReleaseApps)...) &&
+		rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusForbidden, "backup steps require the write_sensitive ability on the database"), databaseRefs(steps.Databases)...)
+}
+
+// authorizeReleaseSteps keeps the GitHub App's write access from team scoped callers, and
+// from agents, whose repository writes must stay behind the git write hold.
+func (rt *Router) authorizeReleaseSteps(w http.ResponseWriter, r *http.Request, apps []string) bool {
+	if len(apps) == 0 {
+		return true
+	}
+	if !gitHubAppTokenAllowed(r.Context()) {
+		writeError(w, http.StatusForbidden, msgReleaseTeamScoped)
+		return false
+	}
+	rec, err := rt.callerTokenRecord(r)
+	if err != nil {
+		rt.internalError(w, "api: authorize release steps: resolve caller", err)
+		return false
+	}
+	if rt.callerIsAgent(r) || isAgentToken(rec) {
+		writeError(w, http.StatusForbidden, msgReleaseAgent)
+		return false
+	}
+	return true
+}
+
+// isAgentToken covers registered agents and tokens that only carry an agent label.
+func isAgentToken(rec *store.APIToken) bool {
+	return rec != nil && (rec.AgentID != "" || rec.AgentName != "")
 }
 
 // authorizePipelineTargets applies callerBackupTarget to backup steps at save time, as runs have no caller.

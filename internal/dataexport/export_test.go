@@ -392,3 +392,23 @@ func TestCollectResourceSeriesBoundsLabelsAndFilters(t *testing.T) {
 		}
 	}
 }
+
+func TestHTTPClientOptOutStopsPooledConnection(t *testing.T) {
+	t.Setenv(AllowPrivateEnv, "true")
+	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defer srv.Close()
+	client := newHTTPClient()
+	resp, err := client.Get(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	t.Setenv(AllowPrivateEnv, "false")
+	resp, err = client.Get(srv.URL)
+	if err == nil {
+		_ = resp.Body.Close()
+	}
+	if !errors.Is(err, ErrBlockedDestination) {
+		t.Fatalf("GET after opting out = %v, want ErrBlockedDestination", err)
+	}
+}

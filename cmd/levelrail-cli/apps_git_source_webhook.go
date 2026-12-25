@@ -53,7 +53,7 @@ func runAppsGitSourceWebhook(prog string, args []string, stdout, stderr io.Write
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get webhook settings for app %q: %w", name, err))
 	}
 	info := gitSourceWebhookInfo{
-		URL:         absoluteWebhookURL(client.BaseURL(), gs.WebhookURL),
+		URL:         absoluteWebhookURL(client.PublicURL(context.Background()), gs.WebhookURL),
 		ContentType: "application/json",
 		Events:      []string{"push", "pull_request"},
 	}

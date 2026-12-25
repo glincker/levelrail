@@ -75,5 +75,67 @@
     "channel_missing": "el canal ya no existe",
     "channel_other_project": "el canal pertenece a otro proyecto",
     "duplicate_channel": "el canal ya la recibe"
+  },
+  "replaceChannel": {
+    "title": "¿Eliminar \"{{name}}\"?",
+    "subtitle": "Todo lo que usa este canal dejará de enviar mensajes al eliminarlo. Esta acción no se puede deshacer.",
+    "checking": "Comprobando qué usa este canal...",
+    "unused": "Ninguna regla de alerta, mensaje de despliegue ni ruta usa este canal.",
+    "count": {
+      "rule_one": "{{count}} regla de alerta",
+      "rule_other": "{{count}} reglas de alerta",
+      "deploy_one": "{{count}} mensaje de despliegue",
+      "deploy_other": "{{count}} mensajes de despliegue",
+      "route_one": "{{count}} ruta",
+      "route_other": "{{count}} rutas"
+    },
+    "item": {
+      "rule": "Regla de alerta {{name}} ({{app}})",
+      "deploy": "Mensajes de despliegue de {{app}}",
+      "route": "Ruta {{name}}"
+    },
+    "state": {
+      "moved": "movido",
+      "failed": "error",
+      "unclear": "sin confirmar",
+      "gone": "ya no lo usa",
+      "needsEscalation": "necesita otro canal de escalado"
+    },
+    "unchecked": {
+      "title": "Sin comprobar",
+      "apps": "No se pudo leer la lista de aplicaciones",
+      "rules": "Reglas de alerta de {{app}}",
+      "deploys": "Mensajes de despliegue de {{app}}",
+      "routes": "Rutas de alerta",
+      "defaults": "Alertas predeterminadas de la plataforma, que pueden enviar aquí",
+      "visibility": "Solo se comprobaron las aplicaciones y rutas visibles para usted con la organización y el proyecto seleccionados"
+    },
+    "checkYourself": "Revise esto usted mismo: las alertas predeterminadas de la plataforma, las guardias, los formularios, los sitios estáticos, la política de actualización, las políticas de actualización de bases de datos, los pasos notify de los pipelines y los resúmenes no aparecen aquí.",
+    "target": "Canal de sustitución",
+    "choose": "Elija un canal",
+    "noTarget": "Añada o active otro canal para moverlos a él.",
+    "projectLimit": "Este canal está limitado a un proyecto. Se rechazará lo que esté fuera de él.",
+    "testFirst": "Primero se envía un mensaje de prueba. Si falla, no se mueve nada.",
+    "testFailed": "El mensaje de prueba falló y no se movió nada. {{message}}",
+    "testUnclear": "El mensaje de prueba no obtuvo respuesta, así que no se movió nada.",
+    "movedCount_one": "Se movió {{count}} elemento a {{to}}.",
+    "movedCount_other": "Se movieron {{count}} elementos a {{to}}.",
+    "deleted": "Canal \"{{name}}\" eliminado.",
+    "kept": "El canal \"{{name}}\" se conservó porque queda algo por mover o comprobar.",
+    "deleteUnclear": "No se pudo confirmar si \"{{name}}\" se eliminó.",
+    "deleteRefused": "\"{{name}}\" no se eliminó.",
+    "progress": "Progreso del traslado",
+    "keepOpen": "Mantenga esta página abierta hasta que termine.",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "deleteAnyway": "Eliminar de todos modos",
+    "move": "Moverlos y eliminar",
+    "moveTo": "Moverlos a {{to}} y eliminar",
+    "leaveTitle": "¿Salir mientras se ejecuta?",
+    "leaveBody": "El trabajo continúa mientras el panel siga abierto, pero solo verá un breve mensaje con el resultado.",
+    "leave": "Salir",
+    "stay": "Quedarse",
+    "lost": "Las horas de silencio y la plantilla de mensaje se eliminan con el canal.",
+    "lostNotices": "Este canal gestiona aprobaciones por chat o avisos de inicio de sesión de dispositivos. Dejarán de funcionar y no se trasladan, así que actívelos en otro canal."
   }
 }

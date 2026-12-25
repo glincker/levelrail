@@ -68,7 +68,8 @@
   "security": {
     "secure": "Seguro",
     "selfSigned": "Certificado autofirmado: el navegador mostrará una advertencia",
-    "plain": "Sin cifrar"
+    "plain": "Sin cifrar",
+    "pending": "Certificado pendiente"
   },
   "scope": {
     "internet": "Cualquier persona en internet",
@@ -141,5 +142,7 @@
     "updated": "Actualizado {{when}}",
     "domains": "Dominios propios",
     "addDomain": "Añadir dominio"
-  }
+  },
+  "noAddress": "Aún no hay dirección pública.",
+  "addDomain": "Añadir un dominio"
 }

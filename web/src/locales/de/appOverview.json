@@ -152,6 +152,9 @@
     "title": "Deployments",
     "viewAll": "Alle anzeigen",
     "none": "Noch keine Deploys.",
+    "deployNow": "Jetzt bereitstellen",
+    "createApp": "App erstellen",
+    "createDatabase": "Datenbank erstellen",
     "col": {
       "commit": "Commit",
       "message": "Nachricht",
@@ -165,15 +168,18 @@
     "copied": "Kopiert",
     "live": "Live",
     "rollback": "Rollback",
-    "logs": "Logs"
+    "logs": "Logs",
+    "compare": "Vergleichen"
   },
   "previews": {
     "title": "Letzte Previews",
     "none": "Noch keine Preview-Umgebungen.",
+    "setup": "Vorschauen einrichten",
     "all": "Alle Previews",
     "pr": "PR #{{number}}"
   },
   "detailsTrigger": "Konfiguration und Diagnose",
+  "moreTrigger": "Ressourcen, Notizen, Links und Labels",
   "activityLabel": "Aktivität",
   "activityTitle": "Aktivität",
   "activityViewAll": "Alle Aktivitäten anzeigen",
@@ -184,8 +190,6 @@
   "liveTrafficLabel": "Live-Traffic und Ressourcen",
   "trafficUnavailable": "Live-Traffic-Zahlen sind derzeit nicht verfügbar.",
   "trafficRetry": "Erneut versuchen",
-  "noTrafficTitle": "Noch kein Traffic",
-  "noTrafficHint": "Sende eine Anfrage, um Live-Zahlen zu sehen.",
   "status": {
     "chips": "Status",
     "openAnyway": "Trotzdem öffnen",
@@ -258,21 +262,12 @@
         "hours_other": "{{count}} Stunden"
       }
     },
-    "deploy": {
-      "title": "Letztes Deployment"
-    },
     "health": {
       "title": "Health-Checks",
       "on": "Health-Check aktiv",
       "none": "Kein Health-Check",
       "add": "Health-Check hinzufügen",
       "dismiss": "Vorschlag für einen Health-Check ausblenden"
-    },
-    "warnings": {
-      "label_one": "{{count}} Warnung",
-      "label_other": "{{count}} Warnungen",
-      "title_one": "{{count}} Warnung, Health öffnen",
-      "title_other": "{{count}} Warnungen, Health öffnen"
     },
     "resources": "Ressourcen",
     "domains": "Domains",
@@ -321,5 +316,38 @@
       "stop": "Stoppen:",
       "stopDetail": "entfernt die laufenden Container. Konfiguration, Umgebung und Domains bleiben erhalten."
     }
-  }
+  },
+  "runningNow": {
+    "label": "Läuft gerade",
+    "since": "Aktiv seit",
+    "replicas": "{{running}} von {{total}} Replikas laufen",
+    "healthy": "{{healthy}} von {{total}} fehlerfrei",
+    "restarts": "Neustarts: {{restarts}}"
+  },
+  "heroFacts": {
+    "lastDeploy": "Letztes Deployment",
+    "never": "Noch nie",
+    "neverHint": "Zum Starten deployen",
+    "running": "{{running}}/{{total}}",
+    "runningHint": "Laufende Container",
+    "stopped": "Gestoppt",
+    "unknown": "k. A.",
+    "resources": "CPU",
+    "noReading": "Noch keine Messwerte",
+    "memory": "{{used}} von {{limit}} Speicher",
+    "memoryNoLimit": "{{used}} Speicher, ohne Limit",
+    "requests": "Anfragen",
+    "traffic": "{{errors}} % Fehler, p95 {{ms}} ms",
+    "noRequests": "Keine in den letzten {{minutes}} Min.",
+    "loading": "Traffic wird gelesen"
+  },
+  "deployActivity": {
+    "title": "Deployments und Aktivität"
+  },
+  "logs": {
+    "open": "Logs öffnen",
+    "empty": "Noch keine Ausgabe.",
+    "unavailable": "Log-Stream nicht verfügbar."
+  },
+  "railLabel": "App-Details"
 }

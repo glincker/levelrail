@@ -10,6 +10,7 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/healthpreset"
 	"github.com/glincker/levelrail/kit/probe"
 )
@@ -34,6 +35,9 @@ func runAppsHealth(prog string, args []string, stdout, stderr io.Writer, lookupE
 	case "explain":
 		return runAppsHealthExplain(prog, args[1:], stdout, stderr, lookupEnv)
 	case "discover":
+		if hasFlag(args[1:], "all") {
+			return runAppsHealthDiscoverAll(prog, args[1:], stdout, stderr, lookupEnv)
+		}
 		return runAppsHealthDiscover(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown apps health subcommand %q\n\n", prog, args[0])
@@ -49,6 +53,7 @@ func appsHealthUsage(prog string) string {
   %[1]s apps health clear <name> [--probe readiness|liveness|startup]   remove one probe, or all
   %[1]s apps health explain <name>                                       say why an app is red or amber and what to try next
   %[1]s apps health discover <name>                                      actively probe well-known paths, report what each one really did
+  %[1]s apps health discover --all [--apply]                            probe every app with no check, save the paths that answered
 
 A probe is either an HTTP(S) check (--path, with --scheme, --host,
 --tls-skip-verify, --follow-redirects, --expected-status) or a command run
@@ -207,7 +212,7 @@ func runAppsHealthSet(prog string, args []string, stdout, stderr io.Writer, look
 	if readyTimeout > 0 {
 		health.ReadyTimeout = readyTimeout.Nanoseconds()
 	}
-	result, err := client.SetAppHealth(context.Background(), name, health)
+	result, err := client.SetAppHealth(apiclient.WithIfMatch(context.Background(), current.Revision), name, health)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set health for app %q: %w", name, err))
 	}
@@ -259,7 +264,7 @@ func runAppsHealthClear(prog string, args []string, stdout, stderr io.Writer, lo
 	default:
 		health.Readiness, health.Liveness, health.Startup = nil, nil, nil
 	}
-	result, err := client.SetAppHealth(context.Background(), name, health)
+	result, err := client.SetAppHealth(apiclient.WithIfMatch(context.Background(), current.Revision), name, health)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear %s for app %q: %w", which, name, err))
 	}

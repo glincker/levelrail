@@ -97,7 +97,8 @@
     "rotateDescription": "Generates a fresh secret and makes it this app's live webhook secret immediately. The current secret keeps verifying for the grace period set in runtime settings (none when it is 0), so update the repository's webhook settings before it ends or deliveries will fail signature verification.",
     "rotateRevokeOld": "Stop the old secret working right now",
     "edit": "Edit",
-    "disconnect": "Disconnect"
+    "disconnect": "Disconnect",
+    "openRepo": "Open repository"
   },
   "justConnected": {
     "autoRegistered": "Git source connected. A push webhook was registered automatically, no manual setup needed.",
@@ -284,6 +285,16 @@
     "provider": "Railpack provider",
     "providerAuto": "Detect automatically",
     "noCache": "Skip the layer cache on Dockerfile builds",
+    "platforms": "One image for Intel, AMD and ARM servers",
+    "platformsHint": "Builds each CPU type and stores both under one tag, so the app can move between servers without a rebuild.",
+    "platformsBlocked": {
+      "registry_off": "This needs the built-in registry, and none is set up.",
+      "transfer_off": "This needs builds to push to the built-in registry. Set the transfer below to registry.",
+      "registry_key": "The built-in registry has no signing key. Set APP_REGISTRY_TOKEN_KEY_FILE on the control plane and restart it.",
+      "registry_starting": "The built-in registry does not accept build pushes yet. Check that the dashboard has a public address."
+    },
+    "platformsRecheck": "Check again",
+    "platformsSetUp": "Set up the registry",
     "needsGit": "Connect a git source to change the builder or Dockerfile path.",
     "save": "Save build settings",
     "saving": "Saving...",
@@ -296,7 +307,9 @@
       "provider": "Pick a supported provider."
     },
     "dockerfilePlaceholder": "Dockerfile",
-    "targetPlaceholder": "runtime"
+    "targetPlaceholder": "runtime",
+    "targetLast": "Last stage (default)",
+    "targetMissing": "{{stage}} (not in the Dockerfile)"
   },
   "signing": {
     "title": "Signed commits",
@@ -328,5 +341,14 @@
       "deploy_paths": "Deploy paths",
       "paths_ignored": "Ignored paths"
     }
+  },
+  "connectFailed": {
+    "title": "App \"{{name}}\" created, but the repository was not connected",
+    "description": "Pushes will not deploy until you connect it. {{reason}}",
+    "action": "Connect repository"
+  },
+  "deliveries": {
+    "refresh": "Refresh",
+    "failedOnly": "Failed only ({{n}})"
   }
 }

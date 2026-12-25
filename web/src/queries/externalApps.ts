@@ -88,7 +88,7 @@ export interface ExternalAppVolume {
   path: string
   backups: {
     id: string
-    status: 'running' | 'succeeded' | 'failed'
+    status: 'running' | 'succeeded' | 'failed' | 'canceled'
     size_bytes: number
     started_at: string
     error?: string

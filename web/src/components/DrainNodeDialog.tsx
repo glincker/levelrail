@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { lazy, Suspense, useState } from 'react'
 import type { DialogControl } from './dialogControl'
 import { useTranslation } from 'react-i18next'
@@ -166,7 +167,9 @@ export function DrainNodeDialog({
                 />
                 {t('drain.title', { name: node.name })}
               </DialogTitle>
-              <DialogDescription>{t('drain.description')}</DialogDescription>
+              <DialogDescription render={<div />}>
+                <BriefText text={t('drain.description')} />
+              </DialogDescription>
             </ModalHeader>
 
             <div className="space-y-1.5">

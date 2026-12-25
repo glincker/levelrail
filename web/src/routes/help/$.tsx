@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import { PageSpinner } from '@/components/ui/page-spinner'
 import { DocsRenderer } from '../../components/DocsRenderer'
 import { DocsPageToolbar } from '../../components/DocsPageToolbar'
@@ -28,17 +29,25 @@ export const Route = createFileRoute('/help/$')({
 function HelpDocPage() {
   const { routePath, manifest, page, content } = Route.useLoaderData()
   const brand = useBrand()
+  const { t } = useTranslation('help')
 
   if (!page || content === null) {
     return (
       <div className="flex items-start gap-3 rounded-md border border-border p-4 text-sm">
         <TriangleAlertGlassIcon className="mt-0.5 size-6 shrink-0 text-muted-foreground" />
         <div>
-          <p className="font-medium text-foreground">Page not found</p>
+          <p className="font-medium text-foreground">{t('missing.title')}</p>
           <p className="mt-1 text-muted-foreground">
-            {routePath} isn&rsquo;t a bundled doc.{' '}
+            {t('missing.body', { path: routePath })}{' '}
             <Link to="/help" className="underline underline-offset-2">
-              Back to Help
+              {t('missing.back')}
+            </Link>{' '}
+            <Link
+              to="/help/$"
+              params={{ _splat: 'troubleshooting' }}
+              className="underline underline-offset-2"
+            >
+              {t('nav.troubleshooting')}
             </Link>
           </p>
         </div>

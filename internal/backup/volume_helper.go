@@ -35,8 +35,12 @@ func createVolumeHelper(ctx context.Context, rt docker.Runtime, volumeName, name
 		return "", fmt.Errorf("generate helper container name: %w", err)
 	}
 
+	name := namePrefix + "-" + suffix
+	if !readOnly {
+		name = writerName(namePrefix+"-", volumeName, suffix)
+	}
 	spec := docker.ContainerSpec{
-		Name:    namePrefix + "-" + suffix,
+		Name:    name,
 		Image:   volumeHelperImage,
 		Command: []string{"sleep", "86400"},
 		Volumes: []docker.VolumeMount{{Name: volumeName, ContainerPath: volumeMountPath, ReadOnly: readOnly}},

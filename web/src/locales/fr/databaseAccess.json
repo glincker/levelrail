@@ -64,7 +64,13 @@
     "deleteBody": "La connexion est supprimée et ses sessions se terminent. Tout ce qu'elle a créé est conservé et transmis au rôle admin.",
     "deleteConfirm": "Supprimer l'utilisateur",
     "cancel": "Annuler",
-    "rotateRestarted": "Redémarré pour prendre en compte le nouvel identifiant : {{apps}}."
+    "rotateRestarted": "Redémarré pour prendre en compte le nouvel identifiant : {{apps}}.",
+    "rotateConfirmTitle": "Renouveler le mot de passe de {{name}} ?",
+    "rotateConsequence": "{{name}} reçoit un nouveau mot de passe et les sessions ouvertes prennent fin. Les applications connectées peuvent redémarrer ou perdre l'accès.",
+    "disableConfirmTitle": "Désactiver {{name}} ?",
+    "disableConsequence": "{{name}} ne pourra plus se connecter. Les applications connectées peuvent perdre l'accès.",
+    "copyName": "Copier le nom d’utilisateur {{name}}",
+    "nameCopied": "Nom d’utilisateur copié"
   },
   "create": {
     "title": "Créer un utilisateur de base de données",

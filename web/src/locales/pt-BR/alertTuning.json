@@ -1,0 +1,86 @@
+{
+  "tab": "Ajuste",
+  "loading": "Verificando suas regras de alerta",
+  "retry": "Tentar de novo",
+  "intro": "Regras verificadas nos últimos {{days}} dias: {{checked}}. Nada muda até você confirmar.",
+  "applySelected": "Revisar seleção ({{total}})",
+  "limitFor": "{{limit}} por {{wait}}",
+  "empty": {
+    "title": "Nenhuma regra precisa de ajuste",
+    "body": "Regras que disparam demais, não recebem dados ou estão sempre silenciadas aparecem aqui."
+  },
+  "finding": {
+    "target_gone": "O alvo não existe mais",
+    "always_muted": "Sempre silenciada",
+    "no_data": "Sem dados",
+    "no_channel": "Não avisa ninguém",
+    "flapping": "Instável",
+    "noisy": "Barulhenta"
+  },
+  "reason": {
+    "target_gone": "O app ou servidor que esta regra observa não existe mais, então ela nunca pode disparar.",
+    "always_muted": "Nos últimos {{days}} dias ela estava silenciada em todos os disparos: {{total}} disparos sem aviso a ninguém.",
+    "no_data": "A métrica observada não enviou dados recentemente, então a regra não pode disparar.",
+    "no_channel": "Esta regra não tem canal nem rota, então ninguém é avisado.",
+    "flapping": "Ela alternou muitas vezes entre disparada e resolvida nos últimos {{days}} dias. Disparos: {{total}}.",
+    "noisy": "Ela disparou mais que o seu limite de ruído nos últimos {{days}} dias. Disparos: {{total}}."
+  },
+  "row": {
+    "select": "Selecionar {{name}}",
+    "suggest": "Mudar {{old}} para {{new}}. Disparos: {{now}} antes, {{then}} depois.",
+    "suggestAtLeast": "Mudar {{old}} para {{new}}. Disparos: pelo menos {{now}} antes, pelo menos {{then}} depois.",
+    "lastFired": "Último disparo: {{date}}",
+    "apply": "Revisar mudança",
+    "endMute": "Encerrar o silêncio",
+    "remove": "Remover regra",
+    "showChart": "Mostrar disparos passados",
+    "hideChart": "Ocultar disparos passados",
+    "setChannel": "Definir um canal",
+    "look": "Ver a causa"
+  },
+  "chart": {
+    "now": "Limite atual: {{limit}}",
+    "then": "Novo limite: {{limit}}",
+    "summary": "Disparos nos últimos {{days}} dias: {{now}} com o limite atual, {{then}} com o novo.",
+    "summaryAtLeast": "Disparos nos últimos {{days}} dias: pelo menos {{now}} com o limite atual, pelo menos {{then}} com o novo. Leituras antigas são médias."
+  },
+  "rule": {
+    "testing": "Testando com dados passados",
+    "would": "Disparos que teria tido nos últimos {{days}} dias: {{total}}",
+    "wouldAtLeast": "Disparos que teria tido nos últimos {{days}} dias: pelo menos {{total}}",
+    "cannotTest": "Não é possível testar, não há leituras salvas."
+  },
+  "confirm": {
+    "set_limit": {
+      "title": "Mudar estes limites?",
+      "body": "As regras usam os novos limites a partir da próxima verificação. Você pode desfazer.",
+      "button": "Mudar limites"
+    },
+    "end_mute": {
+      "title": "Encerrar o silêncio de {{name}}?",
+      "body": "Os alertas voltam a avisar imediatamente.",
+      "button": "Encerrar o silêncio"
+    },
+    "remove": {
+      "title": "Remover {{name}}?",
+      "body": "A regra é excluída e para de verificar. Os alertas passados ficam no histórico. Não é possível desfazer.",
+      "button": "Remover regra"
+    },
+    "broad": "Este silêncio também cobre outros alertas. Eles também voltam a avisar.",
+    "oldNew": "{{old}} → {{new}}"
+  },
+  "result": {
+    "applied": "Alteradas {{applied}} de {{total}}",
+    "undone": "Desfeitas: {{applied}} de {{total}}",
+    "undo": "Desfazer"
+  },
+  "status": {
+    "changed": "Mudou desde que você viu. Verifique de novo.",
+    "refused": "Você não tem permissão para esta mudança.",
+    "not_found": "Não existe mais.",
+    "invalid": "Esta mudança não é possível para esta regra.",
+    "failed": "Não foi possível salvar. Tente de novo.",
+    "would_apply": "Pronta para mudar.",
+    "applied": "Alterada."
+  }
+}

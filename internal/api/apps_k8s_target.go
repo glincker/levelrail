@@ -136,6 +136,9 @@ func k8sTargetDeployRequest(req appResource, namespace string) (k8sDeployRequest
 	if len(req.Secrets) > 0 || len(req.SecretEnv) > 0 || len(req.VaultEnv) > 0 || len(req.DatabaseEnv) > 0 {
 		return k8sDeployRequest{}, "cluster apps take plain env values only; secret and vault references are not supported yet"
 	}
+	if req.RegistryCredential != "" {
+		return k8sDeployRequest{}, "cluster apps do not use a registry login yet; configure image pull access on the cluster"
+	}
 	if len(req.Domains) > 1 {
 		return k8sDeployRequest{}, "a cluster app takes at most one domain"
 	}
@@ -203,8 +206,20 @@ func (rt *Router) createK8sTargetApp(w http.ResponseWriter, r *http.Request, req
 		rt.internalError(w, "api: create cluster app: check existing failed", err, slog.String("name", req.Name))
 		return
 	}
+	if other, err := rt.nameTakenByOtherKind(ctx, req.Name, store.NameKindApp, true); err != nil {
+		rt.internalError(w, "api: create cluster app: check name failed", err, slog.String("name", req.Name))
+		return
+	} else if other {
+		rt.writeNameTaken(ctx, w, req.Name, msgNameUnavailable)
+		return
+	}
 	// A compose stack's name has no service row; taking it would hand the stack to the creator's team.
-	if taken, merr := rt.stackNameTaken(ctx, req.Name); merr != nil {
+	groupCtx, gerr := rt.siteGroupContext(r, req.Name)
+	if gerr != nil {
+		rt.internalError(w, "api: create cluster app: check static sites failed", gerr, slog.String("name", req.Name))
+		return
+	}
+	if taken, merr := rt.stackNameTaken(groupCtx, req.Name); merr != nil {
 		rt.internalError(w, "api: create cluster app: check stack name failed", merr, slog.String("name", req.Name))
 		return
 	} else if taken {
@@ -212,6 +227,17 @@ func (rt *Router) createK8sTargetApp(w http.ResponseWriter, r *http.Request, req
 		return
 	}
 	if !rt.refuseDeniedNewName(w, r, req.Name) {
+		return
+	}
+	if site, serr := rt.staticSiteExists(ctx, req.Name); serr != nil {
+		rt.internalError(w, "api: create cluster app: check static site failed", serr, slog.String("name", req.Name))
+		return
+	} else if site {
+		rt.writeNameTaken(ctx, w, req.Name, "an app with this name already exists")
+		return
+	}
+	if err := rt.clearStaleDeployHistory(ctx, req.Name); err != nil {
+		rt.internalError(w, "api: create cluster app: clear stale history failed", err, slog.String("name", req.Name))
 		return
 	}
 	desired := req.toDesiredService()

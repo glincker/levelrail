@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"errors"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -192,5 +193,40 @@ func TestDeleteFeatureFlag_NotFound(t *testing.T) {
 	err := db.DeleteFeatureFlag(ctx, "ff_missing")
 	if !errors.Is(err, ErrFeatureFlagNotFound) {
 		t.Fatalf("DeleteFeatureFlag() error = %v, want ErrFeatureFlagNotFound", err)
+	}
+}
+
+func TestMigration3989_ExistingFlagsGetNoTargeting(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "state.db")
+	old, err := Open(ctx, path, WithMigrationCeiling(3985))
+	if err != nil {
+		t.Fatalf("open at 3985: %v", err)
+	}
+	// Raw inserts: the save SQL names columns added after this ceiling.
+	for _, q := range []string{
+		`INSERT INTO desired_services (name, image, port, updated_at) VALUES ('web', 'levelrail/web:1', 3000, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`,
+		`INSERT INTO feature_flags (id, key, name, service_name, enabled, rollout_percentage, created_at, updated_at)
+			VALUES ('ff_old', 'old', 'Old', 'web', 1, 40, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')`,
+	} {
+		if _, err := old.ExecContext(ctx, q); err != nil {
+			t.Fatalf("seed: %v", err)
+		}
+	}
+	if err := old.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	cur, err := Open(ctx, path)
+	if err != nil {
+		t.Fatalf("upgrade: %v", err)
+	}
+	defer func() { _ = cur.Close() }()
+	got, err := cur.GetFeatureFlag(ctx, "ff_old")
+	if err != nil {
+		t.Fatalf("GetFeatureFlag() error = %v", err)
+	}
+	if !got.Enabled || got.RolloutPercentage != 40 || got.Environments != nil || got.Rules != nil {
+		t.Errorf("upgraded flag = %+v, want unchanged with no targeting", got)
 	}
 }

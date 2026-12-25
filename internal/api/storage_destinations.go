@@ -147,6 +147,7 @@ func (rt *Router) toStorageResource(ctx context.Context, d *StorageDeps, t store
 		res.Kind, res.NodeID, res.Directory, res.Preset = storageKindAgent, node, t.Bucket, storageKindAgent
 		res.Endpoint, res.Bucket = "", ""
 	}
+	res.Endpoint = strings.TrimPrefix(res.Endpoint, store.AzureEndpointScheme)
 	return res
 }
 
@@ -368,6 +369,10 @@ func (rt *Router) handleUpdateStorageDestination(w http.ResponseWriter, r *http.
 	}
 	if strings.HasPrefix(existing.Endpoint, store.AgentEndpointScheme) {
 		rt.updateAgentStorageDestination(w, r, d, existing, prev, req)
+		return
+	}
+	if strings.HasPrefix(existing.Endpoint, store.AzureEndpointScheme) {
+		writeError(w, http.StatusBadRequest, "edit an Azure Blob destination under backup targets")
 		return
 	}
 	res, pathStyle, err := normalizeStorageRequest(&req)

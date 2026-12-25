@@ -23,6 +23,8 @@ description: The allowlisted container options a service can set under runtime, 
 | `volume_overlap` | `true` lets the old and new release overlap on a writable volume during a deploy (no downtime). Unset follows the `deploy.stop_first_default` setting. Never use it for a database or broker. In compose it is `x-levelrail-volume-overlap`. |
 | `pids_limit` | Process cap, at most the `runtime.pids_limit_max` setting (default 32768). Unset, the container keeps the platform default, `APP_CONTAINER_PIDS_LIMIT` (4096). |
 
+If an app is killed on its stops, [Clean stops](clean-stops.md) says why and can set `init` or `stop_timeout` for you.
+
 Counts and sizes are bounded by the `runtime.*` [runtime settings](/runtime-settings#deploys), for example `runtime.dns_max`, `runtime.ulimit_count_max` and `runtime.tmpfs_max`. Change them in Settings, with the CLI or the API and they apply to the next deploy or edit without a restart. The `APP_RUNTIME_*` variables only seed the defaults.
 
 ## Disk and network limits

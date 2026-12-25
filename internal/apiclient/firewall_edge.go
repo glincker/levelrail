@@ -46,6 +46,7 @@ type FirewallEdgeStatus struct {
 	Range        string                  `json:"range"`
 	Totals       map[string]uint64       `json:"totals"`
 	Reasons      []edgefw.ReasonCountRow `json:"reasons"`
+	Classes      map[string]uint64       `json:"classes"`
 	Suggestion   struct {
 		Suggested  bool `json:"suggested"`
 		PerMinute  int  `json:"per_minute"`
@@ -91,6 +92,11 @@ type FirewallEdgeSettings struct {
 	edgefw.Settings
 	DefaultAIBotAgents []string `json:"default_ai_bot_agents"`
 	MaxAIBotAgents     int      `json:"max_ai_bot_agents"`
+
+	DefaultVerifiedClients []edgefw.VerifiedClient `json:"default_verified_clients"`
+	MaxVerifiedClients     int                     `json:"max_verified_clients"`
+	DefaultScannerPaths    []string                `json:"default_scanner_paths"`
+	MaxScannerPaths        int                     `json:"max_scanner_paths"`
 }
 
 // FirewallEdgeIPEntry is the body of the block and allow calls.
@@ -100,10 +106,72 @@ type FirewallEdgeIPEntry struct {
 	Note  string `json:"note,omitempty"`
 }
 
-func firewallQuery(scope, rng string) string {
+// FirewallEdgeFilter picks whose traffic a firewall view counts. Empty means everything.
+type FirewallEdgeFilter struct {
+	Scope  string
+	App    string
+	Source string
+}
+
+// FirewallEdgeNumbers are one row's request counts.
+type FirewallEdgeNumbers struct {
+	Requests     uint64            `json:"requests"`
+	Blocked      uint64            `json:"blocked"`
+	Bots         uint64            `json:"bots"`
+	Errors       uint64            `json:"errors"`
+	ClientErrors uint64            `json:"client_errors"`
+	Classes      map[string]uint64 `json:"classes"`
+	Cached       uint64            `json:"cached"`
+	Origin       uint64            `json:"origin"`
+	CacheHitRate float64           `json:"cache_hit_rate"`
+}
+
+// FirewallEdgeDomain is one domain's row.
+type FirewallEdgeDomain struct {
+	Domain       string `json:"domain"`
+	Part         string `json:"part,omitempty"`
+	CacheEnabled bool   `json:"cache_enabled"`
+	FirewallEdgeNumbers
+}
+
+// FirewallEdgeGroup is an app, or one of the groups that are not an app.
+type FirewallEdgeGroup struct {
+	App          string               `json:"app,omitempty"`
+	CacheEnabled bool                 `json:"cache_enabled"`
+	Domains      []FirewallEdgeDomain `json:"domains"`
+	FirewallEdgeNumbers
+}
+
+// FirewallEdgeBreakdown is GET .../firewall/edge/breakdown.
+type FirewallEdgeBreakdown struct {
+	Range           string              `json:"range"`
+	From            string              `json:"from"`
+	Totals          FirewallEdgeNumbers `json:"totals"`
+	Apps            []FirewallEdgeGroup `json:"apps"`
+	OtherDomains    *FirewallEdgeGroup  `json:"other_domains,omitempty"`
+	Platform        *FirewallEdgeGroup  `json:"platform,omitempty"`
+	Direct          *FirewallEdgeGroup  `json:"direct,omitempty"`
+	Unknown         *FirewallEdgeGroup  `json:"unknown,omitempty"`
+	Overflow        *FirewallEdgeGroup  `json:"overflow,omitempty"`
+	DashboardOnEdge bool                `json:"dashboard_on_edge"`
+	Limited         bool                `json:"limited"`
+}
+
+// FirewallEdgeBreakdown calls GET .../firewall/edge/breakdown.
+func (c *Client) FirewallEdgeBreakdown(ctx context.Context, f FirewallEdgeFilter, rng string) (FirewallEdgeBreakdown, error) {
+	return getJSON[FirewallEdgeBreakdown](ctx, c, firewallEdgeBase+"/breakdown"+firewallQuery(f, rng))
+}
+
+func firewallQuery(f FirewallEdgeFilter, rng string) string {
 	q := url.Values{}
-	if scope != "" {
-		q.Set("scope", scope)
+	if f.Scope != "" {
+		q.Set("scope", f.Scope)
+	}
+	if f.App != "" {
+		q.Set("app", f.App)
+	}
+	if f.Source != "" {
+		q.Set("source", f.Source)
 	}
 	if rng != "" {
 		q.Set("range", rng)
@@ -115,13 +183,13 @@ func firewallQuery(scope, rng string) string {
 }
 
 // FirewallEdgeStatus calls GET .../firewall/edge/status.
-func (c *Client) FirewallEdgeStatus(ctx context.Context, scope, rng string) (FirewallEdgeStatus, error) {
-	return getJSON[FirewallEdgeStatus](ctx, c, firewallEdgeBase+"/status"+firewallQuery(scope, rng))
+func (c *Client) FirewallEdgeStatus(ctx context.Context, f FirewallEdgeFilter, rng string) (FirewallEdgeStatus, error) {
+	return getJSON[FirewallEdgeStatus](ctx, c, firewallEdgeBase+"/status"+firewallQuery(f, rng))
 }
 
 // FirewallEdgeTraffic calls GET .../firewall/edge/traffic.
-func (c *Client) FirewallEdgeTraffic(ctx context.Context, scope string) (FirewallEdgeTraffic, error) {
-	return getJSON[FirewallEdgeTraffic](ctx, c, firewallEdgeBase+"/traffic"+firewallQuery(scope, ""))
+func (c *Client) FirewallEdgeTraffic(ctx context.Context, f FirewallEdgeFilter) (FirewallEdgeTraffic, error) {
+	return getJSON[FirewallEdgeTraffic](ctx, c, firewallEdgeBase+"/traffic"+firewallQuery(f, ""))
 }
 
 // ListFirewallEdgeRules calls GET .../firewall/edge/rules.
@@ -133,6 +201,13 @@ func (c *Client) ListFirewallEdgeRules(ctx context.Context) ([]FirewallEdgeRule,
 func (c *Client) CreateFirewallEdgeRule(ctx context.Context, r edgefw.Rule, force bool) (FirewallEdgeRule, error) {
 	var out FirewallEdgeRule
 	err := c.do(ctx, http.MethodPost, firewallEdgeBase+"/rules"+forceQuery(force), r, &out)
+	return out, err
+}
+
+// PreviewFirewallEdgeRule calls POST .../firewall/edge/rules/preview.
+func (c *Client) PreviewFirewallEdgeRule(ctx context.Context, r edgefw.Rule) (edgefw.Preview, error) {
+	var out edgefw.Preview
+	err := c.do(ctx, http.MethodPost, firewallEdgeBase+"/rules/preview", r, &out)
 	return out, err
 }
 
@@ -172,6 +247,16 @@ func (c *Client) AllowFirewallEdgeIP(ctx context.Context, e FirewallEdgeIPEntry)
 // ListFirewallEdgeBans calls GET .../firewall/edge/bans.
 func (c *Client) ListFirewallEdgeBans(ctx context.Context) ([]FirewallEdgeBan, error) {
 	return getJSON[[]FirewallEdgeBan](ctx, c, firewallEdgeBase+"/bans")
+}
+
+// ListFirewallEdgeScanners calls GET .../firewall/edge/scanners.
+func (c *Client) ListFirewallEdgeScanners(ctx context.Context) ([]edgefw.Suspect, error) {
+	return getJSON[[]edgefw.Suspect](ctx, c, firewallEdgeBase+"/scanners")
+}
+
+// DismissFirewallEdgeScanner calls DELETE .../firewall/edge/scanners/{ip}.
+func (c *Client) DismissFirewallEdgeScanner(ctx context.Context, ip string) error {
+	return c.del(ctx, firewallEdgeBase+"/scanners/"+url.PathEscape(ip))
 }
 
 // LiftFirewallEdgeBan calls DELETE .../firewall/edge/bans/{ip}.

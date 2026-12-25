@@ -1344,5 +1344,24 @@
       "pending": "保留中",
       "inactive": "無効"
     }
+  },
+  "accounts": {
+    "title": "アカウント",
+    "add": "アカウントを追加",
+    "primary": "プライマリ",
+    "zones": "ゾーン: {{count}}",
+    "rename": "名前を変更",
+    "renameNamed": "{{name}} の名前を変更",
+    "remove": "削除",
+    "removeNamed": "{{name}} を削除",
+    "addTitle": "Cloudflare アカウントを追加",
+    "addSubtitle": "何も置き換えられません。各ドメインはそのゾーンを持つアカウントを使います。",
+    "nameLabel": "名前",
+    "nameOptional": "任意",
+    "renameTitle": "アカウント名を変更",
+    "save": "保存",
+    "saving": "保存中...",
+    "removeTitle": "{{name}} を削除しますか?",
+    "removeConsequence": "Levelrail はこのトークンを破棄し、このアカウントのドメインを管理しなくなります。"
   }
 }

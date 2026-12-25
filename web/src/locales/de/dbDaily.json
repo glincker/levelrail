@@ -1,0 +1,24 @@
+{
+  "reveal": {
+    "show": "Passwort anzeigen",
+    "hide": "Passwort verbergen",
+    "hint": "Solange es angezeigt wird, enthalten die kopierten Zeichenfolgen das Passwort. Es wird nach 30 Sekunden verborgen.",
+    "failed": "Das Passwort konnte nicht angezeigt werden"
+  },
+  "row": {
+    "logs": "Protokolle",
+    "backups": "Sicherungen und Wiederherstellung",
+    "connectApp": "Mit einer App verbinden"
+  },
+  "backup": {
+    "failed": "Letzte Sicherung fehlgeschlagen",
+    "done": "Gesichert",
+    "none": "Noch keine Sicherung"
+  },
+  "header": {
+    "dataSize": "Datengröße",
+    "logs": "Protokolle",
+    "lastFailed": "Letzter Versuch fehlgeschlagen",
+    "openBackups": "Sicherungen öffnen"
+  }
+}

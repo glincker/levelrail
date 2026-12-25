@@ -1,0 +1,64 @@
+{
+  "title": "Estado de las tareas",
+  "summary_zero": "Ninguna tarea necesita cambios.",
+  "summary_one": "{{count}} tarea tiene límites o tiempos que revisar.",
+  "summary_other": "{{count}} tareas tienen límites o tiempos que revisar.",
+  "review": "Revisar",
+  "allApps": "Todas las apps",
+  "dialogTitleApp": "Estado de las tareas de {{app}}",
+  "dialogTitleAll": "Estado de las tareas de todas las apps",
+  "dialogSubtitle": "Las sugerencias salen solo de ejecuciones registradas. Un cambio necesita al menos {{count}} y se aplica desde la próxima ejecución.",
+  "loading": "Leyendo el historial...",
+  "allFit": "Las ejecuciones registradas no muestran nada que cambiar.",
+  "basis": "Según {{count}} ejecuciones registradas desde {{since}}, el 95 % terminó en menos de {{p95}}.",
+  "declared": "Esta tarea está declarada en app.yaml. Cámbiela allí.",
+  "apply": "Aplicar",
+  "applyAndRun": "Aplicar y ejecutar ahora",
+  "undo": "Deshacer",
+  "runStarted": "Se inició una ejecución.",
+  "mib": "{{value}} MiB",
+  "defaultTimeout": "predeterminado ({{value}})",
+  "off": "desactivado",
+  "policy": {
+    "allow": "Permitir solapamiento",
+    "forbid": "Omitir mientras se ejecuta",
+    "replace": "Reemplazar la que está en curso",
+    "queue": "Poner en cola",
+    "queue-one": "Poner una en cola"
+  },
+  "field": {
+    "timeout_seconds": "Tiempo máximo",
+    "concurrency_policy": "Ejecuciones solapadas",
+    "memory_limit_mb": "Límite de memoria",
+    "warn_after_seconds": "Avisar si tarda más de"
+  },
+  "finding": {
+    "out_of_memory": "El entorno de ejecución detuvo esta tarea por usar demasiada memoria ({{kills}} veces recientes).",
+    "never_finishes": "Alcanzó su tiempo máximo ({{timeouts}} veces) y nunca estuvo cerca de terminar, así que más tiempo difícilmente ayude.",
+    "timeout_too_short": "Puede terminar, pero el tiempo máximo la detuvo ({{timeouts}} veces). La ejecución correcta más larga tardó {{longest}}.",
+    "longer_than_interval": "Una ejecución suele tardar {{median}}, más que el tiempo hasta la siguiente.",
+    "overlaps_itself": "Hubo ejecuciones que empezaron con la anterior aún en curso ({{overlaps}} veces).",
+    "slower_than_before": "Las ejecuciones recientes tardan un {{percent}} % más que las antiguas.",
+    "no_warning_set": "No hay aviso para una ejecución que tarda más de lo normal."
+  },
+  "note": {
+    "too_few_runs": "Hay muy pocas ejecuciones registradas para sugerir un valor.",
+    "check_output": "Revise la salida de la última ejecución.",
+    "at_timeout_ceiling": "El tiempo máximo ya está en el tope del servidor.",
+    "app_limit": "La tarea comparte el límite de memoria de la app. Cambie el límite en la app.",
+    "server_memory_unknown": "No se conoce la memoria del servidor, así que no se sugiere un límite.",
+    "at_server_limit": "El límite ya es el máximo que una tarea puede ocupar en este servidor.",
+    "choose_interval": "Elegir un intervalo más largo depende de usted."
+  },
+  "status": {
+    "applied": "Cambiado.",
+    "would_apply": "Se cambiaría.",
+    "changed": "Omitida, la tarea cambió desde la revisión.",
+    "refused": "Rechazado.",
+    "not_found": "Tarea no encontrada.",
+    "invalid": "No es un cambio válido.",
+    "failed": "El cambio falló."
+  },
+  "rowFailed": "No se pudo leer el historial de esta tarea.",
+  "truncated": "No se muestran todas las tareas. Abra una app para ver las suyas."
+}

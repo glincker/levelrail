@@ -1,0 +1,172 @@
+{
+  "page": {
+    "title": "故障恢复",
+    "description": "重新运行在某个时间段内失败的任务。重新运行只是启动，并不保证成功。",
+    "link": "故障恢复",
+    "loading": "正在读取失败记录",
+    "retry": "重试",
+    "deniedTitle": "无访问权限",
+    "deniedBody": "你的账户无法读取失败列表。"
+  },
+  "window": {
+    "label": "时间范围",
+    "1h": "1 小时",
+    "6h": "6 小时",
+    "24h": "24 小时",
+    "3d": "3 天",
+    "custom": "自定义",
+    "from": "开始",
+    "to": "结束（留空表示现在）",
+    "apply": "显示",
+    "order": "结束时间必须晚于开始时间。",
+    "pick": "选择开始时间以读取失败记录。",
+    "app": "应用",
+    "allApps": "所有应用"
+  },
+  "summary": {
+    "window": "从 {{since}} 到 {{until}}",
+    "none": "此时间段内没有列出失败项。",
+    "noneIncomplete": "没有列出失败项，但并非全部内容都已读取。",
+    "failed_one": "列出 {{count}} 个失败项。",
+    "failed_other": "列出 {{count}} 个失败项。",
+    "canRerun_one": "其中 {{count}} 个可以重新运行。",
+    "canRerun_other": "其中 {{count}} 个可以重新运行。",
+    "notChecked": "未检查，服务器无法读取：{{kinds}}。",
+    "noAccess": "你的角色不包含：{{kinds}}。",
+    "more": "以下类别的失败项可能多于列出的数量：{{kinds}}。",
+    "appFilter": "选择应用后，不包含 Webhook 和数据库备份。",
+    "notCovered": "此处不包含：应用部署和构建、一次性任务运行、compose 数据库备份和基础备份、控制平面和邮件备份、项目和实例级流水线、存储桶和状态页 Webhook、传入的 git Webhook。",
+    "needsPick_one": "另有 {{count}} 项仅在勾选后重新运行。",
+    "needsPick_other": "另有 {{count}} 项仅在勾选后重新运行。"
+  },
+  "kind": {
+    "backup": "备份",
+    "job": "定时任务",
+    "function": "函数调用",
+    "webhook": "Webhook",
+    "pipeline": "流水线"
+  },
+  "state": {
+    "not_checked": "未检查",
+    "no_access": "无访问权限",
+    "off": "未设置"
+  },
+  "section": {
+    "listed_one": "列出 {{count}} 项",
+    "listed_other": "列出 {{count}} 项",
+    "more": "可能还有更多。",
+    "all": "全选",
+    "none": "取消全选",
+    "leftOut_one": "全选不包括需手动勾选的 {{count}} 项。",
+    "leftOut_other": "全选不包括需手动勾选的 {{count}} 项。"
+  },
+  "status": {
+    "failed": "失败",
+    "interrupted": "已中断",
+    "timeout": "超时",
+    "missed": "错过",
+    "container_not_running": "容器未运行",
+    "dead": "已放弃"
+  },
+  "row": {
+    "attempts_one": "失败 {{count}} 次",
+    "attempts_other": "失败 {{count}} 次",
+    "needsPick": "需手动勾选。"
+  },
+  "effect": {
+    "deploys": "会部署",
+    "runs_command": "会执行命令",
+    "sends_call": "会发送请求",
+    "unknown": "影响未知",
+    "starts_pipelines": "会启动流水线"
+  },
+  "blocked": {
+    "succeeded_since": "之后的尝试已成功。",
+    "running": "正在运行。",
+    "newer_failure": "此时间段之后有更新的尝试失败。请重新运行那一次。",
+    "disabled": "已停用。",
+    "protected": "受保护的环境：需要团队管理员操作。",
+    "no_permission": "你无权运行此项。",
+    "chained": "它在另一个任务之后运行。",
+    "gone": "已不存在。",
+    "unavailable": "无法在此重新运行"
+  },
+  "result": {
+    "sending": "发送中",
+    "started": "已启动",
+    "refused": "被拒绝",
+    "unclear": "结果不明，重新发送前请先检查",
+    "skipped": "已跳过"
+  },
+  "skip": {
+    "stopped": "运行已停止",
+    "gone": "已不在列表中",
+    "blocked": "已无法运行",
+    "changed": "确认之后发生了变化",
+    "unchecked": "无法重新读取"
+  },
+  "sent": {
+    "started": "已从本页面启动过。",
+    "unclear": "已发送但结果不明。本次访问中不会再次发送。"
+  },
+  "run": {
+    "start_one": "重新运行 {{count}} 项",
+    "start_other": "重新运行 {{count}} 项",
+    "stop": "停止",
+    "check": "检查结果",
+    "progress": "已处理 {{done}} / {{total}}。",
+    "keepOpen": "请保持本页面打开。",
+    "ended": "已启动：{{started}}。被拒绝：{{refused}}。不明：{{unclear}}。已跳过：{{skipped}}。",
+    "stopped": {
+      "auth": "会话已结束，运行已停止。请重新登录。",
+      "limited": "服务器限制了请求频率，运行已停止。请稍后运行剩余项。"
+    },
+    "checked_one": "此时间段内仍有 {{count}} 项列为失败。",
+    "checked_other": "此时间段内仍有 {{count}} 项列为失败。",
+    "checkedNone": "已重新读取：没有列为失败的项目。未读取的内容见上方。"
+  },
+  "confirm": {
+    "title_one": "重新运行 {{count}} 项？",
+    "title_other": "重新运行 {{count}} 项？",
+    "subtitle": "按显示顺序逐项执行。",
+    "kind": {
+      "backup_one": "{{count}} 个备份",
+      "backup_other": "{{count}} 个备份",
+      "job_one": "{{count}} 个定时任务",
+      "job_other": "{{count}} 个定时任务",
+      "function_one": "{{count}} 个函数调用",
+      "function_other": "{{count}} 个函数调用",
+      "webhook_one": "{{count}} 个 Webhook",
+      "webhook_other": "{{count}} 个 Webhook",
+      "pipeline_one": "{{count}} 次流水线运行",
+      "pipeline_other": "{{count}} 次流水线运行"
+    },
+    "newBackup": "立即创建新备份",
+    "runsCommand_one": "{{count}} 项执行命令",
+    "runsCommand_other": "{{count}} 项执行命令",
+    "sendsCall_one": "{{count}} 项发送请求",
+    "sendsCall_other": "{{count}} 项发送请求",
+    "pipelineNote": "重新运行流水线会重复未成功的作业。如果通过，可能会以旧提交启动其他流水线。",
+    "cancel": "取消",
+    "run_one": "启动 {{count}} 项",
+    "run_other": "启动 {{count}} 项",
+    "targets": "可能部署：{{names}}",
+    "starts": "可能启动：{{names}}",
+    "hidden_one": "可能部署 {{count}} 个你看不到的目标。",
+    "hidden_other": "可能部署 {{count}} 个你看不到的目标。",
+    "picks_one": "其中 {{count}} 项可能部署、启动其他任务或影响未知：",
+    "picks_other": "其中 {{count}} 项可能部署、启动其他任务或影响未知："
+  },
+  "leave": {
+    "title": "离开并停止运行？",
+    "body": "不会再启动其他项目。已发送的会继续执行。",
+    "stay": "留下",
+    "leave": "离开"
+  },
+  "pickReason": {
+    "deploys": "可能会部署。",
+    "starts_pipelines": "可能会启动其他流水线。",
+    "newer_deployment": "存在更新的部署，可能会被替换。",
+    "unknown": "其影响并不完全清楚。"
+  }
+}

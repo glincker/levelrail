@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -45,6 +47,32 @@ func Record(ctx context.Context, es EventStore, logger *slog.Logger, e store.Sle
 		logger.Warn("appsleep: record timeline entry failed", slog.String("app", e.ServiceName), slog.String("error", err.Error()))
 	}
 	return id
+}
+
+type sleepEventLister interface {
+	ListSleepEvents(ctx context.Context, name string, since time.Time, limit int) ([]store.SleepEvent, error)
+}
+
+// heldMu makes check and insert one step, so a burst of requests adds one row.
+var heldMu sync.Mutex
+
+// RecordHeld records e, a wake refused with ErrStartHeld, once per sleep: every request to a held app gets here.
+// When the history cannot be read it records nothing, so a failing store is not flooded.
+func RecordHeld(ctx context.Context, es EventStore, logger *slog.Logger, e store.SleepEvent, slept time.Time) {
+	heldMu.Lock()
+	defer heldMu.Unlock()
+	if l, ok := es.(sleepEventLister); ok {
+		events, err := l.ListSleepEvents(ctx, e.ServiceName, slept, 0)
+		if err != nil {
+			return
+		}
+		for _, old := range events {
+			if old.Kind == store.SleepEventWakeFailed && strings.Contains(old.Detail, store.WakeHeldDetail) {
+				return
+			}
+		}
+	}
+	Record(ctx, es, logger, e)
 }
 
 func timelineEntry(e store.SleepEvent) (kind, title string) {

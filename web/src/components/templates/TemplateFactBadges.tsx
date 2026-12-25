@@ -32,12 +32,14 @@ export function TemplateFactBadges({
   const preview = facts.preview === true
   const needsDomain = facts.needs_domain === true
   const updated = facts.updated_at
+  const isNew = facts.new_in_version === true
   if (
     !license &&
     !verification &&
     !deprecated &&
     !preview &&
     !needsDomain &&
+    !isNew &&
     !updated
   ) {
     return null
@@ -45,6 +47,11 @@ export function TemplateFactBadges({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {isNew ? (
+        <Badge variant="accent" className="text-xs">
+          {t('marketplace.newInVersion.title')}
+        </Badge>
+      ) : null}
       {license && (license.class || license.spdx) ? (
         <Badge
           variant="outline"

@@ -39,6 +39,8 @@ type auditNote struct {
 	Denied      bool
 	// Database overrides the path name when a handler resolved the real root.
 	Database string
+	// Second is another database the request reads; it gets its own row.
+	Second string
 }
 
 // auditDatabaseNameRe mirrors the database name rule, so odd path values never reach a lookup.
@@ -48,6 +50,13 @@ var auditDatabaseNameRe = regexp.MustCompile(`^[a-z][a-z0-9-]{0,62}$`)
 func noteDenied(r *http.Request) {
 	if n, ok := r.Context().Value(auditNoteKey{}).(*auditNote); ok {
 		n.Denied = true
+	}
+}
+
+// noteSecondDatabase records a database the request reads besides the one in the path.
+func noteSecondDatabase(r *http.Request, name string) {
+	if n, ok := r.Context().Value(auditNoteKey{}).(*auditNote); ok {
+		n.Second = auditSafeName(name)
 	}
 }
 
@@ -121,7 +130,8 @@ func (rt *Router) recordExplorerAudit(r *http.Request, aw *auditWriter, n *audit
 	if status == 0 {
 		status = http.StatusOK
 	}
-	ctx := context.WithoutCancel(r.Context())
+	ctx, cancel := store.AuditSaveContext(r.Context())
+	defer cancel()
 	ev := dbaudit.Event{
 		At: time.Now(), DatabaseName: auditPathName(r, n), Ability: ability, Action: string(auditStoredAction(action)),
 		OpKind: auditOpKind(r.Pattern), Fingerprint: n.Fingerprint, StatementText: n.Text, RowsReturned: n.Rows,
@@ -137,7 +147,7 @@ func (rt *Router) recordExplorerAudit(r *http.Request, aw *auditWriter, n *audit
 	if ev.Fingerprint == "" {
 		ev.Fingerprint = routeFingerprint(r)
 	}
-	pt, pid, _, err := rt.callerPrincipal(r)
+	pt, pid, _, err := rt.callerPrincipal(r.WithContext(ctx))
 	if err != nil {
 		// No principal means a flood of unauthenticated requests could fill the trail; count, do not store.
 		rt.dbAudit.CountUnauthenticated()
@@ -149,16 +159,28 @@ func (rt *Router) recordExplorerAudit(r *http.Request, aw *auditWriter, n *audit
 		actor = "token"
 	}
 	ev.PrincipalName = rt.auditActorName(ctx, actor, pid, pid)
-	if rt.databases != nil && auditDatabaseNameRe.MatchString(ev.DatabaseName) {
-		if desired, err := rt.databases.GetDesiredDatabase(ctx, ev.DatabaseName); err == nil && desired != nil {
-			ev.Engine, ev.DatabaseID = desired.Engine, desired.InstanceID
-		}
+	if n.Second != "" && n.Second != ev.DatabaseName {
+		second := ev
+		second.DatabaseName = n.Second
+		rt.identifyAuditDatabase(ctx, &second)
+		rt.dbAudit.Record(ctx, second)
 	}
+	rt.identifyAuditDatabase(ctx, &ev)
 	if res != nil {
 		rt.dbAudit.RecordReserved(ctx, ev, res)
 		return
 	}
 	rt.dbAudit.Record(ctx, ev)
+}
+
+// identifyAuditDatabase fills the engine and the incarnation of the named database.
+func (rt *Router) identifyAuditDatabase(ctx context.Context, ev *dbaudit.Event) {
+	if rt.databases == nil || !auditDatabaseNameRe.MatchString(ev.DatabaseName) {
+		return
+	}
+	if desired, err := rt.databases.GetDesiredDatabase(ctx, ev.DatabaseName); err == nil && desired != nil {
+		ev.Engine, ev.DatabaseID = desired.Engine, desired.InstanceID
+	}
 }
 
 // auditStoredAction maps grant only actions onto the stored vocabulary; op_kind keeps them apart.
@@ -195,6 +217,12 @@ func auditOpKind(pattern string) string {
 		return "tunnel"
 	case strings.HasSuffix(p, "/users"):
 		return "user_create"
+	case strings.HasSuffix(p, "/rows/edit"):
+		return "rows_edit"
+	case strings.HasSuffix(p, "/rows/import"):
+		return "rows_import"
+	case strings.HasSuffix(p, "/restore-table"):
+		return "table_restore"
 	case strings.HasSuffix(p, "/rows"):
 		return "rows"
 	case strings.HasSuffix(p, "/structure"), strings.HasSuffix(p, "/schema"), strings.HasSuffix(p, "/mongo/collections"),

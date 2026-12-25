@@ -225,7 +225,27 @@ func (rt *Router) teamRouteDecision(r *http.Request, scope *teamScope, required 
 	if scope.instance || tenantRoutes[r.Pattern] {
 		return 0, "", nil
 	}
+	if r.Pattern == "DELETE /api/v1/static-sites/{name}" {
+		if owned, err := rt.teamOwnsStaticSite(r.Context(), scope, r.PathValue("name")); err != nil || owned {
+			return 0, "", err
+		}
+	}
 	return http.StatusForbidden, msgInstanceOnly, nil
+}
+
+// teamOwnsStaticSite reports whether the caller's teams hold every owner of a site's app group. The
+// resource gate and the handler still check the ability and any deny.
+func (rt *Router) teamOwnsStaticSite(ctx context.Context, scope *teamScope, name string) (bool, error) {
+	owners, err := rt.staticSiteOwners(ctx, name)
+	if err != nil {
+		return false, err
+	}
+	for _, o := range owners {
+		if scope.roleFor(o.owner) == "" {
+			return false, nil
+		}
+	}
+	return len(owners) > 0, nil
 }
 
 type approvalStore interface {

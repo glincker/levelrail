@@ -1,0 +1,24 @@
+{
+  "title": "Há trabalho em andamento que uma atualização interromperia",
+  "item": "{{kind}} de {{name}}, iniciado {{since}}",
+  "resumes": "{{kind}} de {{name}}, iniciado {{since}}, continua após o reinício",
+  "hidden_one": "Mais {{count}} em algo que você não pode ver",
+  "hidden_other": "Mais {{count}} em coisas que você não pode ver",
+  "whenDone": "Atualizar quando terminar",
+  "anyway": "Atualizar mesmo assim",
+  "confirmWhenDone": "Esperar e atualizar",
+  "waitExplain": "A atualização para esta versão começa sozinha quando este trabalho terminar, e é abandonada sem atualizar se demorar demais.",
+  "cutOffExplain": "O reinício interrompe este trabalho:",
+  "waitingStarted": "A atualização começa quando o trabalho em andamento terminar",
+  "started": "Atualização iniciada",
+  "hidden_many": "Mais {{count}} em coisas que você não pode ver",
+  "kind": {
+    "volume_move": "Movimentação de volumes",
+    "restore": "Restauração",
+    "clone": "Cópia",
+    "backup": "Backup",
+    "data_import": "Importação de dados",
+    "database_upgrade": "Atualização de banco de dados",
+    "server_move": "Mudança de servidor"
+  }
+}

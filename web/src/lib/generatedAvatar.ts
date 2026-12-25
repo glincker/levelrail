@@ -1,22 +1,45 @@
-// Deterministic generated avatars: the same id and name always give the same art, no randomness.
+// Generated avatars: the same seed, style and colors always give the same art.
 
 export const AVATAR_STYLES = [
-  'solid',
-  'duotone',
-  'identicon',
-  'rings',
-  'stripes',
-  'dots',
+  'monogram',
+  'aurora',
+  'orbit',
+  'prism',
+  'waves',
+  'bloom',
+  'rails',
+  'pixels',
+  'buddy',
 ] as const
 export type AvatarStyle = (typeof AVATAR_STYLES)[number]
 
-export interface GeneratedAvatarSpec {
-  initials: string
-  base: string
-  ink: string
-  accent: string
-  /** 5x5 mirrored cell grid, row-major, for the identicon. */
-  cells: boolean[]
+const tones = <N extends string>(name: N) =>
+  [
+    `var(--avatar-${name}-1)`,
+    `var(--avatar-${name}-2)`,
+    `var(--avatar-${name}-3)`,
+  ] as const
+
+// Values live in styles/avatar-tokens.css.
+export const AVATAR_PALETTES = {
+  violet: tones('violet'),
+  ocean: tones('ocean'),
+  forest: tones('forest'),
+  ember: tones('ember'),
+  rose: tones('rose'),
+  dusk: tones('dusk'),
+  mint: tones('mint'),
+  graphite: tones('graphite'),
+} as const
+export type AvatarPalette = keyof typeof AVATAR_PALETTES
+export const AVATAR_PALETTE_NAMES = Object.keys(
+  AVATAR_PALETTES,
+) as AvatarPalette[]
+
+export interface AvatarRecipe {
+  style: AvatarStyle
+  seed: string
+  palette: AvatarPalette
 }
 
 function hash(seed: string): number {
@@ -27,64 +50,76 @@ function hash(seed: string): number {
   return h
 }
 
-function initialsOf(name: string): string {
-  const words = name
-    .replace(/@.*$/, '')
-    .split(/[\s._-]+/)
-    .filter((w) => w !== '')
-  const first = Array.from(words[0] ?? '?')[0] ?? '?'
-  const last =
-    words.length > 1 ? Array.from(words[words.length - 1] ?? '')[0] : ''
-  return (first + (last ?? '')).toUpperCase()
-}
-
-export function generatedAvatarSpec(
-  id: string,
-  name: string,
-): GeneratedAvatarSpec {
-  const h = hash(`${id}|${name}`)
-  const hue = h % 360
-  const cells: boolean[] = []
-  let bits = hash(id)
-  for (let row = 0; row < 5; row += 1) {
-    const left = [0, 1, 2].map(() => {
-      bits = (bits * 1103515245 + 12345) >>> 0
-      return (bits >>> 16) % 2 === 0
-    })
-    cells.push(
-      left[0] ?? false,
-      left[1] ?? false,
-      left[2] ?? false,
-      left[1] ?? false,
-      left[0] ?? false,
-    )
-  }
-  return {
-    initials: initialsOf(name),
-    base: `hsl(${hue} 45% 38%)`,
-    ink: `hsl(${hue} 60% 96%)`,
-    accent: `hsl(${(hue + 40) % 360} 55% 62%)`,
-    cells,
+/** A small seeded generator (mulberry32) giving numbers from 0 up to 1. */
+export function seededRandom(seed: string): () => number {
+  let a = hash(seed)
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = Math.imul(a ^ (a >>> 15), a | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
 
-const STORE_PREFIX = 'avatar-style:'
+export function defaultAvatarPalette(seed: string): AvatarPalette {
+  return (
+    AVATAR_PALETTE_NAMES[hash(seed) % AVATAR_PALETTE_NAMES.length] ?? 'violet'
+  )
+}
 
+export function defaultAvatarRecipe(seed: string): AvatarRecipe {
+  return { style: 'aurora', seed, palette: defaultAvatarPalette(seed) }
+}
+
+const STYLE_PREFIX = 'avatar-style:'
+const RECIPE_PREFIX = 'avatar-recipe:'
+
+// Names used before the art was redrawn, still in some browsers.
+const RENAMED: Record<string, AvatarStyle> = {
+  solid: 'monogram',
+  duotone: 'prism',
+  identicon: 'pixels',
+  rings: 'orbit',
+  stripes: 'waves',
+  dots: 'bloom',
+}
+
+function toStyle(v: unknown): AvatarStyle | null {
+  if (typeof v !== 'string') return null
+  return AVATAR_STYLES.find((s) => s === v) ?? RENAMED[v] ?? null
+}
+
+/** The style picked in this browser before generated avatars were saved to the account. */
 export function readAvatarStyle(key: string): AvatarStyle | null {
   try {
-    const v = window.localStorage.getItem(STORE_PREFIX + key)
-    return (AVATAR_STYLES as readonly string[]).includes(v ?? '')
-      ? (v as AvatarStyle)
+    return toStyle(window.localStorage.getItem(STYLE_PREFIX + key))
+  } catch {
+    return null
+  }
+}
+
+/** The last design saved from this browser, so the picker reopens where it was left. */
+export function readAvatarRecipe(key: string): AvatarRecipe | null {
+  try {
+    const raw: unknown = JSON.parse(
+      window.localStorage.getItem(RECIPE_PREFIX + key) ?? 'null',
+    )
+    if (typeof raw !== 'object' || raw === null) return null
+    const { style, seed, palette } = raw as Record<string, unknown>
+    const s = toStyle(style)
+    const p = AVATAR_PALETTE_NAMES.find((n) => n === palette)
+    return s && p && typeof seed === 'string'
+      ? { style: s, seed, palette: p }
       : null
   } catch {
     return null
   }
 }
 
-export function writeAvatarStyle(key: string, style: AvatarStyle): void {
+export function writeAvatarRecipe(key: string, recipe: AvatarRecipe): void {
   try {
-    window.localStorage.setItem(STORE_PREFIX + key, style)
+    window.localStorage.setItem(RECIPE_PREFIX + key, JSON.stringify(recipe))
   } catch {
-    // A blocked store only loses the choice on reload.
+    // A blocked store only loses the starting point of the next edit.
   }
 }

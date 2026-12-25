@@ -1,6 +1,7 @@
 package ingress
 
 import (
+	"errors"
 	"net/http"
 	"net/netip"
 	"os"
@@ -12,6 +13,7 @@ import (
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 
 	"github.com/glincker/levelrail/internal/edgefw"
+	"github.com/glincker/levelrail/internal/probemark"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
@@ -64,31 +66,46 @@ func (m *firewallModule) ServeHTTP(w http.ResponseWriter, r *http.Request, next 
 		return nil
 	}
 	fr := firewallRequest(r, client, eng.NeedsCountry())
+	// Handlers behind rewrite r in place, so keep the line and headers the client sent.
+	sent, probe := sentRequest(r), probemark.Peek(r)
 	v := eng.Evaluate(&fr, now)
+	record := func(o edgefw.Outcome, why edgefw.Reason, served edgefw.Served) {
+		// The platform's own health probes are not visitors.
+		if o == edgefw.OutcomeAllowed && probe {
+			return
+		}
+		// Counted when it ends: a socket open for hours would land in a bucket already reused.
+		eng.RecordServed(&fr, o, why, time.Now(), served)
+	}
 	switch v.Action {
 	case edgefw.ActionAllow:
-		eng.Record(&fr, edgefw.OutcomeAllowed, edgefw.ReasonNone, now)
-		return next.ServeHTTP(w, r)
+		rec := newEdgeRecorder(w)
+		err := serveFinished(rec, r, next, eng, &fr, v, now)
+		record(edgefw.OutcomeAllowed, edgefw.ReasonNone, rec.served(sent, r, err, edgefw.ReasonNone))
+		return err
 	case edgefw.ActionDeny:
-		eng.Record(&fr, v.Outcome, v.Reason, now)
+		record(v.Outcome, v.Reason, refused(r, v.Reason))
 		writeFirewallDeny(w, v)
+		eng.Finished(&fr, v, v.Status, now)
 		return nil
 	case edgefw.ActionChallenge:
-		eng.Record(&fr, v.Outcome, v.Reason, now)
+		record(v.Outcome, v.Reason, refused(r, v.Reason))
 		serveChallengePage(w, eng, &fr, now)
+		eng.Finished(&fr, v, http.StatusForbidden, now)
 		return nil
 	}
 	if st := eng.CurrentSettings(); st.AttackActive(now) && client.IsValid() {
 		eff := trafficpolicy.Shield{UnderAttackUntil: st.AttackUntil}.Effective(now, m.limits)
 		release, _, ok := m.limiter.Acquire(client, eff.RatePerMinute, eff.Burst, eff.MaxConcurrent)
 		if !ok {
-			eng.Record(&fr, edgefw.OutcomeRateLimited, edgefw.ReasonAttack, now)
+			record(edgefw.OutcomeRateLimited, edgefw.ReasonAttack, refused(r, edgefw.ReasonAttack))
 			writeFirewallDeny(w, edgefw.Verdict{Status: http.StatusTooManyRequests, RetryAfter: eff.RetryAfter})
 			return nil
 		}
 		defer release()
 	}
-	err := next.ServeHTTP(w, r)
+	rec := newEdgeRecorder(w)
+	err := serveFinished(rec, r, next, eng, &fr, v, now)
 	out, reason := edgefw.OutcomeAllowed, edgefw.ReasonNone
 	if v.Logged {
 		out = edgefw.OutcomeLogged
@@ -96,7 +113,20 @@ func (m *firewallModule) ServeHTTP(w http.ResponseWriter, r *http.Request, next 
 	if n, ok := caddyhttp.GetVar(r.Context(), shieldOutcomeVar).(int); ok && n > 0 {
 		out, reason = shieldClassification(trafficpolicy.ShieldReason(n - 1))
 	}
-	eng.Record(&fr, out, reason, now)
+	record(out, reason, rec.served(sent, r, err, reason))
+	return err
+}
+
+// serveFinished runs the rest of the chain and tells the engine the final
+// status, which rule previews and scanner detection need.
+func serveFinished(rec *edgeRecorder, r *http.Request, next caddyhttp.Handler, eng *edgefw.Engine, fr *edgefw.Request, v edgefw.Verdict, now time.Time) error {
+	err := next.ServeHTTP(rec, r)
+	status := rec.status
+	var herr caddyhttp.HandlerError
+	if status == 0 && errors.As(err, &herr) {
+		status = herr.StatusCode
+	}
+	eng.Finished(fr, v, status, now)
 	return err
 }
 
@@ -126,6 +156,10 @@ func firewallRequest(r *http.Request, client netip.Addr, wantCountry bool) edgef
 		Method: r.Method, Host: strings.ToLower(host), Path: r.URL.Path, RawQuery: r.URL.RawQuery,
 		UserAgent: r.UserAgent(), Header: r.Header, IP: client,
 		PassCookie: cookieValue(r.Header.Get("Cookie"), edgefw.PassCookie),
+	}
+	// An absolute request line may leave the path out, which rules must read as the root.
+	if fr.Path == "" {
+		fr.Path = "/"
 	}
 	if wantCountry {
 		res := DefaultGeoResolver()

@@ -1,8 +1,14 @@
 package api
 
 import (
+	"context"
 	"errors"
+	"fmt"
+	"log/slog"
 	"net/http"
+	"slices"
+	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/store"
@@ -12,6 +18,123 @@ import (
 type pipelineJobsResponse struct {
 	Status string   `json:"status"`
 	Jobs   []string `json:"jobs,omitempty"`
+}
+
+// rerunAttemptScan bounds the deploy history read per target; a full page of newer rows counts as newer.
+const rerunAttemptScan = 100
+
+// pipelineRerunEffects is what repeating a run can change beyond the run itself.
+type pipelineRerunEffects struct {
+	// Known is false when something could not be read, so the rest may be incomplete.
+	Known bool `json:"known"`
+	// Targets are the apps the run or a pipeline it starts can deploy, promote to or roll back.
+	Targets []string `json:"targets,omitempty"`
+	// HiddenTargets counts the targets the caller may not see.
+	HiddenTargets int `json:"hidden_targets,omitempty"`
+	// Starts names the pipelines the result of the run can start, directly or through another one.
+	Starts []string `json:"starts,omitempty"`
+	// NewerDeployment is true when a target the caller may see was deployed by something else since the run was created.
+	NewerDeployment bool `json:"newer_deployment,omitempty"`
+}
+
+// callerRerunEffects is rerunEffects limited to the apps the caller of r may see.
+func (rt *Router) callerRerunEffects(r *http.Request, run store.PipelineRun, jobs []store.PipelineJob) *pipelineRerunEffects {
+	access, err := rt.hubQueueAccess(r)
+	if err != nil {
+		rt.logger.Warn("api: rerun effects: resolve visibility failed", slog.String("run_id", run.ID), slog.String("error", err.Error()))
+		return &pipelineRerunEffects{}
+	}
+	eff := rt.rerunEffects(r.Context(), run, jobs, access.canSee)
+	return &eff
+}
+
+// rerunEffects reads the definition stored with the run, since a rerun of failed jobs uses that one, and
+// the current definitions of the pipelines its result starts.
+func (rt *Router) rerunEffects(ctx context.Context, run store.PipelineRun, jobs []store.PipelineJob, canSee func(app string) bool) pipelineRerunEffects {
+	unknown := func(what string, err error) {
+		rt.logger.Warn("api: rerun effects: "+what, slog.String("run_id", run.ID), slog.String("error", err.Error()))
+	}
+	def, err := pipeline.Parse([]byte(run.Definition))
+	if err != nil {
+		unknown("parse stored definition failed", err)
+		return pipelineRerunEffects{}
+	}
+	eff := pipelineRerunEffects{Known: true}
+	own := store.PipelineOwnerApp(run.AppName)
+	targets := pipeline.DeployTargets(def, own)
+
+	pipes, err := rt.pipelineStore.ListPipelines(ctx, run.AppName)
+	if err != nil {
+		unknown("list pipelines failed", err)
+	}
+	if i := slices.IndexFunc(pipes, func(p store.Pipeline) bool { return p.ID == run.PipelineID }); i < 0 {
+		eff.Known = false
+	} else {
+		chain, readable := pipeline.Downstream(pipes, pipes[i])
+		eff.Known = readable
+		for _, c := range chain {
+			eff.Starts = append(eff.Starts, c.Pipeline.Name)
+			targets = append(targets, pipeline.DeployTargets(c.Def, own)...)
+		}
+	}
+
+	slices.Sort(targets)
+	ran := pipeline.RanDeploys(def, own, jobs)
+	for _, app := range slices.Compact(targets) {
+		// Runs stored before targets had to be literal may hold an expression.
+		if strings.Contains(app, "${{") {
+			eff.Known = false
+			continue
+		}
+		if !canSee(app) {
+			eff.HiddenTargets++
+			continue
+		}
+		eff.Targets = append(eff.Targets, app)
+		newer, err := rt.deployedByOthersSince(ctx, app, run.CreatedAt, ran)
+		if err != nil {
+			unknown("read deploy history failed", err)
+			eff.Known = false
+		}
+		eff.NewerDeployment = eff.NewerDeployment || newer
+	}
+	return eff
+}
+
+// deployedByOthersSince reports whether app has a deploy after since that is not one of ran. Attempts carry no
+// run id, so each executed step accounts for the first image deploy recorded while it ran.
+func (rt *Router) deployedByOthersSince(ctx context.Context, app string, since time.Time, ran []pipeline.RanDeploy) (bool, error) {
+	pager, ok := rt.deployAttempts.(deployAttemptPager)
+	if !ok {
+		return false, errors.New("deploy history is not available")
+	}
+	attempts, err := pager.ListDeployAttemptsPage(ctx, app, nil, rerunAttemptScan)
+	if err != nil {
+		return false, fmt.Errorf("api: rerun effects: %w", err)
+	}
+	if len(attempts) == rerunAttemptScan && attempts[len(attempts)-1].StartedAt.After(since) {
+		return true, nil
+	}
+	own := slices.Clone(ran)
+	for _, a := range slices.Backward(attempts) {
+		if !a.StartedAt.After(since) {
+			continue
+		}
+		switch a.Source {
+		case store.DeployAttemptSourceRestart, store.DeployAttemptSourceStart, store.DeployAttemptSourceStop:
+			continue // same version as before
+		case store.DeployAttemptSourceImage:
+			i := slices.IndexFunc(own, func(d pipeline.RanDeploy) bool {
+				return d.App == app && !a.StartedAt.Before(d.Start) && !a.StartedAt.After(d.End)
+			})
+			if i >= 0 {
+				own = slices.Delete(own, i, i+1)
+				continue
+			}
+		}
+		return true, nil
+	}
+	return false, nil
 }
 
 // handleRerunFailedPipelineRun handles POST .../pipeline-runs/{id}/rerun?failed=true.

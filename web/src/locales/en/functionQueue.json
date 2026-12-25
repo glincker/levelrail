@@ -1,0 +1,35 @@
+{
+  "title": "Waiting calls",
+  "error": "Could not load the queue: {{message}}",
+  "counts": "{{waiting}} waiting, {{running}} running, {{givenUp}} given up in the last day",
+  "hold": {
+    "stopped": "{{name}} is stopped. Its calls wait and run when it starts.",
+    "spend_limit": "{{name}} is paused by its spend limit. Its calls wait until the limit allows it.",
+    "server_offline": "The server of {{name}} is offline. Its calls wait until it is back.",
+    "deploying": "{{name}} is being deployed. Its calls wait until the deploy ends.",
+    "timeouts": "{{name}} timed out several times in a row. One call is tried from time to time."
+  },
+  "heldNote": "Waiting calls use no tries. Up to {{max}} are kept.",
+  "oldest": "Oldest call waiting since {{time}}",
+  "lastGivenUp": "Last given up: {{note}}",
+  "start": "Start function",
+  "send": "Send now",
+  "retry": "Retry given up ({{n}})",
+  "skip": "Skip oldest",
+  "drop": "Drop waiting",
+  "confirm": {
+    "title": "Drop waiting calls ({{n}})?",
+    "body": "They are not sent to {{name}}. They stay in the dead letters, where you can retry them."
+  },
+  "done": {
+    "release": "Sending calls: {{n}}",
+    "retry": "Calls queued again: {{n}}",
+    "skip": "Calls skipped: {{n}}",
+    "drop": "Calls dropped: {{n}}"
+  },
+  "confirmRetry": {
+    "title": "Send given up calls again ({{n}})?",
+    "body": "They are sent to {{name}} again. Calls a person skipped or dropped are left out."
+  },
+  "left": "Calls left for later, the queue is full: {{n}}"
+}

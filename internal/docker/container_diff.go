@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io/fs"
+	"time"
 
 	"github.com/docker/docker/api/types/container"
 )
@@ -28,6 +29,8 @@ type FileChange struct {
 type DiffStat struct {
 	Mode       fs.FileMode
 	LinkTarget string
+	Size       int64
+	ModTime    time.Time
 }
 
 // FilesystemLayout lists the mounted destinations and the working directory.
@@ -77,7 +80,7 @@ func (c *Client) StatContainerPath(ctx context.Context, id, path string) (DiffSt
 	if err != nil {
 		return DiffStat{}, fmt.Errorf("docker: stat path in container %s: %w", id, err)
 	}
-	return DiffStat{Mode: st.Mode, LinkTarget: st.LinkTarget}, nil
+	return DiffStat{Mode: st.Mode, LinkTarget: st.LinkTarget, Size: st.Size, ModTime: st.Mtime}, nil
 }
 
 // ContainerLayout implements ContainerDiffer: volume, bind and tmpfs destinations.

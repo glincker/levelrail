@@ -33,6 +33,8 @@ const (
 // deployWatchOpts rides on the upload result so finishUploadDeploy can switch to the live view.
 type deployWatchOpts struct {
 	timeoutFlag string
+	// notify asks for a bell and a desktop notice when the watch ends.
+	notify bool
 }
 
 func watchEnvDuration(lookupEnv func(string) (string, bool), key, def string) (time.Duration, error) {
@@ -129,20 +131,29 @@ func (s clientWatchSource) Result(ctx context.Context, app, id string) (watchRes
 }
 
 // runWatchedDeploy follows a deploy with Ctrl-C detaching, prints the URL on stdout for scripts and returns the exit code.
-func runWatchedDeploy(ctx context.Context, client *Client, prog, id, timeoutFlag string, stdout, stderr io.Writer, jsonOut bool, lookupEnv func(string) (string, bool)) int {
+func runWatchedDeploy(ctx context.Context, client *Client, prog, id string, opts deployWatchOpts, stdout, stderr io.Writer, jsonOut bool, lookupEnv func(string) (string, bool)) int {
 	out := stderr
 	if jsonOut {
 		out = stdout
 	}
-	cfg, err := newWatchConfig(prog, timeoutFlag, out, stderr, jsonOut, lookupEnv)
+	cfg, err := newWatchConfig(prog, opts.timeoutFlag, out, stderr, jsonOut, lookupEnv)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
+	}
+	var notifier *finishNotifier
+	if opts.notify {
+		if notifier, err = newFinishNotifier(stderr, lookupEnv); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
 	}
 	sigCtx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	res := runDeployWatch(sigCtx, cfg, clientWatchSource{c: client}, id)
 	if res.Code == exitOK && !jsonOut && len(res.Result.URLs) > 0 {
 		_, _ = fmt.Fprintln(stdout, res.Result.URLs[0])
+	}
+	if notifier != nil {
+		notifier.notify(res, id)
 	}
 	return res.Code
 }

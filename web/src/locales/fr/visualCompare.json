@@ -1,0 +1,18 @@
+{
+  "title": "Ce qui a changé sur la page",
+  "loading": "Chargement des images",
+  "failed": "Impossible de comparer les images.",
+  "retry": "Réessayer",
+  "changed": "Page modifiée : {{percent}} %",
+  "unchanged": "Aucun changement visible",
+  "before": "Avant",
+  "after": "Après",
+  "view": "Affichage des images",
+  "slider": "Curseur",
+  "sideBySide": "Côte à côte",
+  "sliderAlt": "La page avant et après ce déploiement, séparée par un curseur",
+  "divider": "Déplacer le séparateur entre avant et après",
+  "hint": "La comparaison porte sur des vignettes : elle repère les mises en page cassées, pas des pixels isolés. Les zones marquées diffèrent.",
+  "noPicture": "Au moins un de ces déploiements n'a pas d'image, il n'y a donc rien à comparer.",
+  "notComparable": "Ces images montrent des contenus ou des chemins différents, elles ne sont donc pas comparées."
+}

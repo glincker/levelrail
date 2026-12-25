@@ -62,7 +62,6 @@
     "markSpam": "Marcar como spam",
     "markNotSpam": "Não é spam",
     "remove": "Excluir",
-    "removeConfirm": "Excluir este envio?",
     "actionFailed": "Essa alteração não foi salva.",
     "loadMore": "Carregar mais",
     "reason": {
@@ -71,7 +70,63 @@
       "empty": "Sem campos",
       "manual": "Marcado por você"
     },
-    "testBadge": "Teste"
+    "testBadge": "Teste",
+    "bulk": {
+      "label": "Ações em lote",
+      "selectShown": "Selecionar tudo que aparece",
+      "select": "Selecionar o envio {{id}} de {{time}}",
+      "selected": "{{selected}} de {{shown}} exibidos selecionados.",
+      "moreNotLoaded": "Envios mais antigos não foram carregados e não estão incluídos.",
+      "deleteTitle_one": "Excluir {{count}} envio de {{form}}?",
+      "deleteTitle_many": "Excluir {{count}} envios de {{form}}?",
+      "deleteTitle_other": "Excluir {{count}} envios de {{form}}?",
+      "deleteBody": "Não é possível desfazer.",
+      "deleteConfirm_one": "Excluir {{count}} envio",
+      "deleteConfirm_many": "Excluir {{count}} envios",
+      "deleteConfirm_other": "Excluir {{count}} envios",
+      "exportFirst": "Antes, exportar esta pesquisa em CSV",
+      "title": {
+        "spam": "Marcando como spam em {{form}}",
+        "unspam": "Marcando como não spam em {{form}}",
+        "delete": "Excluindo de {{form}}"
+      },
+      "progress": "{{sent}} de {{total}} enviadas",
+      "keepOpen": "Mantenha esta página aberta até o fim.",
+      "done": {
+        "spam_one": "{{count}} envio marcado como spam.",
+        "spam_many": "{{count}} envios marcados como spam.",
+        "spam_other": "{{count}} envios marcados como spam.",
+        "unspam_one": "{{count}} envio marcado como não spam.",
+        "unspam_many": "{{count}} envios marcados como não spam.",
+        "unspam_other": "{{count}} envios marcados como não spam.",
+        "delete_one": "{{count}} envio excluído.",
+        "delete_many": "{{count}} envios excluídos.",
+        "delete_other": "{{count}} envios excluídos."
+      },
+      "gone_one": "{{count}} já não existia e não foi contado.",
+      "gone_many": "{{count}} já não existiam e não foram contados.",
+      "gone_other": "{{count}} já não existiam e não foram contados.",
+      "left_one": "{{count}} não foi confirmado.",
+      "left_many": "{{count}} não foram confirmados.",
+      "left_other": "{{count}} não foram confirmados.",
+      "stopped": {
+        "auth": "Interrompido: você saiu da conta. O restante não foi enviado.",
+        "forbidden": "Interrompido: você não tem permissão para alterar este formulário. O restante não foi enviado.",
+        "limited": "Interrompido: muitas solicitações. Aguarde e tente o restante novamente."
+      },
+      "state": {
+        "gone": "Já não existia",
+        "refused": "Recusado",
+        "unclear": "Incerto, confira a caixa de entrada",
+        "notSent": "Não enviado"
+      },
+      "item": "Envio {{id}}, {{time}}:",
+      "close": "Fechar",
+      "leaveTitle": "Parar esta operação?",
+      "leaveBody": "Solicitações ainda não enviadas não serão enviadas. A que está em andamento pode terminar.",
+      "leave": "Parar e sair",
+      "stay": "Continuar"
+    }
   },
   "betaHint": "Beta: a captura de formulários funciona, mas o designer e os limites ainda estão mudando.",
   "intro": "Sites estáticos não podem executar código de servidor. Formulários dá ao seu site um endpoint público que armazena os envios.",

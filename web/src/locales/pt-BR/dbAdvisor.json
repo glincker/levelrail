@@ -1,0 +1,13 @@
+{
+  "title": "Achados do consultor",
+  "openConsole": "Abrir no console",
+  "empty": "Nenhum achado. O consultor não vê nada a mudar.",
+  "noAccess": "Você precisa de acesso de consulta a este banco de dados para ver os achados.",
+  "error": "Não foi possível executar o consultor: {{message}}",
+  "truncated": "Há mais achados do que o limite configurado.",
+  "severity": {
+    "info": "Informação",
+    "warn": "Aviso",
+    "critical": "Crítico"
+  }
+}

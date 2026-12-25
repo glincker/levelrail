@@ -14,7 +14,11 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
-import { isValidDomain, wwwPair } from '../../lib/domainWizard'
+import {
+  isValidDomain,
+  normalizeDomainInput,
+  wwwPair,
+} from '../../lib/domainWizard'
 import {
   defaultHintProvider,
   HINT_PROVIDERS,
@@ -57,7 +61,7 @@ function DomainStep({
   onSubmit: () => void
 }) {
   const { t } = useTranslation('domains')
-  const pair = valid ? wwwPair(value) : null
+  const pair = valid ? wwwPair(normalizeDomainInput(value)) : null
   const other = pair ? (pair.typed === 'apex' ? pair.www : pair.apex) : null
   return (
     <StepBody>
@@ -73,6 +77,9 @@ function DomainStep({
             placeholder={t('stepper.domain.placeholder')}
             onChange={(e) => {
               onChange(e.target.value.trim().toLowerCase())
+            }}
+            onBlur={() => {
+              onChange(normalizeDomainInput(value))
             }}
           />
         </Field>
@@ -317,7 +324,8 @@ export function DomainStepper({
   const [domain, setDomain] = useState(initialDomain)
   const [step, setStep] = useState<StepId>(initialDomain ? 'records' : 'domain')
   const [reached, setReached] = useState(initialDomain ? 1 : 0)
-  const valid = isValidDomain(domain)
+  const normalized = normalizeDomainInput(domain)
+  const valid = isValidDomain(normalized)
 
   function go(id: StepId) {
     setStep(id)
@@ -325,11 +333,15 @@ export function DomainStepper({
   }
 
   function add() {
+    setDomain(normalized)
     edit.mutate(
-      { add: [domain] },
+      { add: [normalized] },
       {
         onSuccess: () => {
-          toast.add({ title: t('save.done', { domain }), type: 'success' })
+          toast.add({
+            title: t('save.done', { domain: normalized }),
+            type: 'success',
+          })
           go('records')
         },
       },

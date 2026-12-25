@@ -77,6 +77,22 @@ levelrail-cli logs ls --target <id> --app web
 levelrail-cli logs fetch --target <id> --key log-archive/service/web/2026/09/24/13/1790255400000000000.ndjson.gz
 ```
 
+### A time range
+
+```bash
+levelrail-cli logs fetch --target <id> --app web --from 2026-12-22 --to 2026-12-23 --out web.ndjson.gz
+levelrail-cli logs fetch --target <id> --app web --from 2026-12-22T09:00:00+01:00 --to 2026-12-22T10:00:00+01:00 --grep timeout --out - | jq .
+```
+
+This reads every object of the range, one at a time, and keeps the lines with `--from` &lt;= `ts` &lt; `--to`. A date means midnight UTC, a timestamp needs a time zone, and a duration such as `24h` counts back from now. `--to` defaults to now. `--grep` matches plain, case sensitive text in the message.
+
+- `--out` writes gzip when the name ends in `.gz`, plain NDJSON otherwise, readable by you only. `--out -` writes the lines to standard output and the report to standard error. Archived logs can hold personal data.
+- An existing file is kept unless you pass `--force`.
+- The report names the hours with no archive object. That can mean no logs or no archiving, and the archive does not tell which. An hour with at least one object is not checked for holes inside it.
+- When an object cannot be read, the command exits non-zero, names the object and its hour, and writes no file. With `--out -` the lines already printed are incomplete.
+- A range with no lines is not an error. No file is written.
+- A line stored twice by overlapping dumps is written once. Lines from overlapping objects can be slightly out of time order.
+
 Equivalently, `GET /api/v1/log-archive/objects?target_id=<id>&app=web` lists keys page by page (100 per page, follow `next`), and `GET /api/v1/log-archive/objects/download?target_id=<id>&key=<key>` streams the object back with `Content-Type: application/gzip`. Download is limited to keys under the archive prefix; a key outside it is rejected.
 
 Read an object with `zcat file.ndjson.gz | jq .`. Archived objects have no search index; use your bucket provider's tooling (Athena, DuckDB, `zgrep`) to search them.

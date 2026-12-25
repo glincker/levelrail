@@ -74,13 +74,21 @@ func (c *Client) DeleteTemplateSource(ctx context.Context, name string) error {
 	return c.do(ctx, http.MethodDelete, templateSourcesPath+"/"+PathEscape(name), nil, nil)
 }
 
-// TemplateSourceEntryDetail is the masked manifest and compose of one entry, with the hash to approve.
+// TemplateSourceEntryDetail is the exact manifest and compose of one entry, with the hash to approve.
 type TemplateSourceEntryDetail struct {
-	ID          string `json:"id"`
-	ContentHash string `json:"content_hash"`
-	Review      string `json:"review"`
-	Manifest    string `json:"manifest"`
-	Compose     string `json:"compose"`
+	ID          string               `json:"id"`
+	ContentHash string               `json:"content_hash"`
+	Review      string               `json:"review"`
+	Manifest    string               `json:"manifest"`
+	Compose     string               `json:"compose"`
+	Flags       []TemplateSourceFlag `json:"flags"`
+}
+
+// TemplateSourceFlag is the place of a hard-coded value that looks like a secret.
+type TemplateSourceFlag struct {
+	File string `json:"file"`
+	Line int    `json:"line"`
+	Name string `json:"name"`
 }
 
 // GetTemplateSourceEntry calls GET /api/v1/templates/sources/{name}/templates/{id}.

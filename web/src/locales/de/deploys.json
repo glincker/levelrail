@@ -216,9 +216,18 @@
       "save": "Bereich speichern",
       "saved": "Versionsbereich gespeichert.",
       "invalid": "Kein gültiger Bereich. Nutze Formen wie 1.x, ^1.2.3, ~1.2.3 oder >=1.2.0 <2.0.0."
+    },
+    "summary": {
+      "off": "Aus. Das laufende Image bleibt bis zum nächsten Deploy.",
+      "anytime": "Deployt neu, sobald sich der Tag ändert.",
+      "window": "Deployt nur im Zeitfenster {{cron}}, {{minutes}} Minuten lang."
     }
   },
   "canary": {
+    "servicesLabel": "Dienst, der das Canary erhält",
+    "serviceRunning": "{{service}} (Canary läuft)",
+    "servicesHint": "Dieses Repository stellt diese Dienste gemeinsam bereit. Nur der gewählte Dienst erhält ein Canary, die anderen bleiben beim aktuellen Release.",
+    "serviceBlocked": "Dieser Dienst kann gerade kein Canary erhalten: {{reason}}.",
     "title": "Canary-Release",
     "infoTipLabel": "Zu Canary-Releases",
     "description": "Führen Sie ein neues Image neben dem aktuellen Release aus und senden Sie ihm einen Anteil der Anfragen. Übernehmen Sie es, wenn es gesund wirkt, oder brechen Sie ab, dann bleibt der gesamte Traffic beim aktuellen Release. Ein Canary, das nicht bereit ist, erhält keinen Traffic. Benötigt eine Image-App mit einem Replikat.",
@@ -250,7 +259,8 @@
     "outcome": {
       "promoted": "Der letzte Canary wurde übernommen",
       "aborted": "Der letzte Canary wurde abgebrochen",
-      "rolled_back": "Der letzte Canary wurde automatisch zurückgerollt"
+      "rolled_back": "Der letzte Canary wurde automatisch zurückgerollt",
+      "build_failed": "Der letzte Canary wurde nicht gestartet"
     },
     "outcomeDetail": "{{image}} {{reason}}",
     "toast": {
@@ -258,8 +268,18 @@
       "weightSet": "Traffic-Anteil aktualisiert.",
       "promoted": "Canary übernommen, wird deployt.",
       "aborted": "Canary entfernt.",
-      "errorTitle": "Canary-Aktion fehlgeschlagen"
-    }
+      "errorTitle": "Canary-Aktion fehlgeschlagen",
+      "buildStarted": "Canary wird gebaut."
+    },
+    "refLabel": "Branch, Tag oder Commit",
+    "buildAndStart": "Bauen und Canary starten",
+    "runningCommit": "Canary {{ref}} ({{commit}}) erhält {{weight}}% der Anfragen.",
+    "building": "{{ref}} wird gebaut. Sobald die Version läuft, erhält sie {{weight}}% der Anfragen, bis dahin bleibt der gesamte Traffic beim aktuellen Release.",
+    "quickLabel": "Empfohlene Rollouts",
+    "quickShare": "{{weight}} % Test",
+    "quickStaged": "Stufen {{stages}}",
+    "summaryShare": "Sendet {{weight}} % der Anfragen an das neue Release. Sie übernehmen es.",
+    "summaryStaged": "Durchläuft {{stages}} % und rollt bei mehr Fehlern oder Latenz zurück."
   },
   "templateUpgrade": {
     "badge": "Vorlagen-Update verfügbar",
@@ -301,7 +321,21 @@
     "restart": "Zum Anwenden neu starten",
     "redeploy": "Zum Anwenden erneut deployen",
     "applying": "Wird angewendet",
-    "failed": "Änderungen konnten nicht angewendet werden"
+    "failed": "Änderungen konnten nicht angewendet werden",
+    "releasedRunning": "Läuft mit den am {{at}} veröffentlichten Einstellungen. Änderungen, die auf ein genehmigtes Deployment warten: {{count}}",
+    "releasedStopped": "Gestoppt. Startet mit den am {{at}} veröffentlichten Einstellungen. Änderungen, die auf ein genehmigtes Deployment warten: {{count}}",
+    "releasedUnreadable": "Die Einstellungen der letzten Veröffentlichung sind nicht lesbar. Die App kann daher nicht starten, ohne die gespeicherten Änderungen zu veröffentlichen. Deploye sie, um sie zu veröffentlichen.",
+    "releasedSecrets": "Ein gelöschtes oder geändertes Secret bleibt bis zur nächsten Veröffentlichung in Gebrauch. Eine Rotation ersetzt es sofort.",
+    "startReleased": "Mit veröffentlichten Einstellungen starten",
+    "releaseAndStart": "Veröffentlichen und starten",
+    "releaseTitle": "Änderungen veröffentlichen und {{name}} starten?",
+    "releaseDescription": "Diese gespeicherten Änderungen gehen ohne Genehmigung live. Das wird im Audit-Log festgehalten.",
+    "kind": {
+      "env": "Variablen",
+      "secret": "Secrets",
+      "config": "Einstellungen",
+      "shared": "Gemeinsame Variablen"
+    }
   },
   "envCompare": {
     "title": "Env mit einer anderen App vergleichen",
@@ -565,7 +599,14 @@
       "copied": "URL kopiert.",
       "copyFailed": "Kopieren in die Zwischenablage nicht möglich.",
       "allowSaved": "Allowlist gespeichert."
-    }
+    },
+    "suggestLabel": "Namensvorschläge",
+    "suggest": {
+      "cms": "cms-publish",
+      "cron": "nacht-cron"
+    },
+    "summaryAny": "Die neue URL baut {{branch}}. Wer sie kennt, kann sie aufrufen.",
+    "summaryLimited": "Die neue URL baut {{branch}}. Nur {{cidrs}} darf sie aufrufen."
   },
   "banner": {
     "title": "Deployments",
@@ -714,7 +755,10 @@
       "status": "Status",
       "app": "App",
       "branch": "Branch",
-      "trigger": "Auslöser"
+      "trigger": "Auslöser",
+      "date": "Datum",
+      "since": "Seit",
+      "until": "Bis"
     },
     "status": {
       "building": "Wird gebaut",
@@ -798,6 +842,12 @@
       "restore_app": "Die App wiederherstellen"
     }
   },
+  "approvalCompose": {
+    "file": "Compose-Datei: {{path}}",
+    "profiles": "Profile: {{names}}",
+    "change": "Profile ändern sich von {{before}} zu {{after}}",
+    "none": "keine"
+  },
   "approvalBanner": {
     "approved": "Genehmigt: {{app}} zielt jetzt auf {{image}}.",
     "approveError": "Genehmigung nicht möglich.",
@@ -812,7 +862,9 @@
     "approving": "Wird genehmigt...",
     "viewQueue": "Warteschlange ansehen",
     "progress": "Bisher {{received}} von {{required}} verschiedenen Genehmigern. Der Deploy läuft, wenn der letzte genehmigt.",
-    "recorded": "Genehmigung festgehalten: {{received}} von {{required}} verschiedenen Genehmigern."
+    "recorded": "Genehmigung festgehalten: {{received}} von {{required}} verschiedenen Genehmigern.",
+    "from": "Von {{source}}.",
+    "listTitle": "Wartet auf Freigabe"
   },
   "interruption": {
     "interrupted": "Unterbrochen: Die Steuerungsebene wurde während dieses Deploys neu gestartet",
@@ -1104,8 +1156,14 @@
     }
   },
   "promoteAll": {
+    "scheduleRun": "Übernahme planen",
+    "scheduled": "Geplant: {{count}}",
+    "scheduledHint": "Bis zur Ausführung können Sie eine Übernahme auf der Deploy-Seite ihrer App abbrechen.",
+    "scheduleNote": "Die hier aufgeführten Releases werden zu diesem Zeitpunkt übernommen. Zugriff, Freezes und App-Zustand werden dann erneut geprüft.",
+    "scheduleApproval": "Die Genehmigung wird zu diesem Zeitpunkt als ein Stapel angefragt.",
     "stepUpReason": "Die Freigabe der Übernahme nach {{app}} braucht eine kurze Bestätigung, dass Sie es sind.",
-    "contractWarning": "Env-Vertragswarnung: {{keys}}"
+    "contractWarning": "Env-Vertragswarnung: {{keys}}",
+    "envKeys": "Abweichende Env-Variablen"
   },
   "lane": {
     "title": "Wird gebaut",
@@ -1117,5 +1175,59 @@
     "longRunning": "Läuft lange",
     "showAll": "Alle {{count}} anzeigen",
     "showLess": "Weniger anzeigen"
+  },
+  "notifyTest": {
+    "send": "Test senden",
+    "sending": "Wird gesendet",
+    "ok": "Testnachricht gesendet",
+    "failed": "Test fehlgeschlagen: {{message}}"
+  },
+  "held": {
+    "nodeWaiting": "Wartet, bis {{node}} zurück ist",
+    "node": "Er läuft automatisch, sobald der Server zurück ist, und verfällt {{until}}. Zum Verwerfen im Zeilenmenü abbrechen.",
+    "approval": "Eine andere Person mit Deploy-Recht muss ihn freigeben, bevor er läuft.",
+    "approvalLink": "Freigeben oder ablehnen",
+    "freeze": "Er läuft automatisch, sobald das Freeze-Fenster endet. Zum Verwerfen im Zeilenmenü abbrechen.",
+    "freezeLink": "Freeze-Fenster ansehen"
+  },
+  "probeForm": {
+    "currently": "Aktuell: {{probe}}, alle {{interval}}",
+    "notConfigured": "Aktuell: nicht konfiguriert",
+    "tcpSummary": "TCP-Verbindung zum Dienstport",
+    "httpSummary": "{{scheme}} {{path}}, erwartet {{status}}",
+    "execToggle": "Befehl statt HTTP ausführen",
+    "execToggleHelp": "Exit-Code 0 im Container bedeutet fehlerfrei.",
+    "tcpToggle": "TCP-Verbindung statt HTTP prüfen",
+    "tcpToggleHelp": "Fehlerfrei, wenn eine Verbindung zum Dienstport zustande kommt.",
+    "command": "Befehl",
+    "commandHelp": "Läuft im Container über /bin/sh -c.",
+    "healthPath": "Health-Pfad",
+    "presetGroup": "Pfadvorlage für {{title}}",
+    "customPath": "Eigener Pfad",
+    "noCheck": "Keine Prüfung",
+    "presetHelp": "Eine Vorlage füllt auch Intervall, Timeout und Fehlerschwelle aus.",
+    "path": "Pfad",
+    "probeOff": "Prüfung ist nicht konfiguriert.",
+    "advanced": "Erweitert",
+    "https": "HTTPS",
+    "skipTls": "TLS-Prüfung überspringen",
+    "skipTlsHelp": "Für ein selbstsigniertes Zertifikat im Container.",
+    "followRedirects": "Weiterleitungen folgen",
+    "followRedirectsHelp": "Aus: Die 3xx-Antwort selbst wird mit dem erwarteten Status verglichen.",
+    "expectedStatus": "Erwarteter Status",
+    "expectedStatusHelp": "Codes oder Bereiche, z. B. 200-399 oder 200,204.",
+    "hostHeader": "Host-Header",
+    "interval": "Intervall (Sekunden)",
+    "timeout": "Timeout (Sekunden)",
+    "failures": "Fehlerschwelle"
+  },
+  "probeDetect": {
+    "run": "Automatisch erkennen",
+    "running": "Erkennung läuft...",
+    "probing": "Der laufende Container wird geprüft, das dauert einige Sekunden.",
+    "failed": "Automatische Erkennung fehlgeschlagen.",
+    "found": "Funktionierende Prüfung gefunden unter <code>{{path}}</code>.",
+    "useIt": "Übernehmen",
+    "use": "Nutzen"
   }
 }

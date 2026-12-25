@@ -32,6 +32,7 @@ export type WhyKey =
   | 'backup'
   | 'tokens'
   | 'capacity'
+  | 'task'
   | 'node'
   | 'cert'
   | 'generic'
@@ -46,6 +47,9 @@ export type ActionKey =
   | 'backup'
   | 'review'
   | 'retryCopy'
+  | 'backupNow'
+  | 'drill'
+  | 'runTask'
 
 export interface Problem {
   id: string
@@ -196,6 +200,16 @@ function singleProblem(
     }
   }
   switch (item.kind) {
+    case 'scheduled_task_failing':
+      return {
+        ...fallback,
+        resource: 'app',
+        why: 'task',
+        action:
+          primary.spec.kind === 'run-task'
+            ? { key: 'runTask', spec: primary.spec }
+            : fallback.action,
+      }
     case 'backup_unprotected':
       return {
         ...fallback,
@@ -203,6 +217,18 @@ function singleProblem(
         key: 'backup',
         why: 'backup',
         action: { key: 'backup', spec: primary.spec },
+      }
+    case 'backup_overdue':
+      return {
+        ...fallback,
+        resource: 'database',
+        action: { key: 'backupNow', spec: primary.spec },
+      }
+    case 'restore_drill_failed':
+      return {
+        ...fallback,
+        resource: 'database',
+        action: { key: 'drill', spec: primary.spec },
       }
     case 'token_expired_in_use':
       return { ...fallback, key: 'tokens', why: 'tokens' }

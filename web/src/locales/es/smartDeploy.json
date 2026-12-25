@@ -1,4 +1,9 @@
 {
+  "waiting": {
+    "title": "El despliegue espera a {{node}}.",
+    "body": "Se ejecuta cuando vuelva el servidor. Puedes cancelarlo en el historial de despliegues.",
+    "offline": "El servidor de esta app está desconectado. El despliegue espera y se ejecuta cuando vuelva."
+  },
   "title": "Despliegue",
   "description": "Despliega una versión nueva de esta app.",
   "git": {
@@ -161,6 +166,8 @@
       "strategy": "Estrategia de despliegue",
       "replicas": "Réplicas",
       "volumes": "Volúmenes",
+      "bind_mounts": "Directorios del host",
+      "published_ports": "Puertos publicados",
       "labels": "Etiquetas"
     }
   },
@@ -185,6 +192,8 @@
       "empty": "No hay nada programado.",
       "image": "Imagen {{image}}",
       "ref": "Último commit de {{ref}}",
+      "promote": "Promoción de {{image}}",
+      "promoteFrom": "Promoción de {{image}} desde {{app}}",
       "runsAt": "Se ejecuta {{when}}",
       "cancel": "Cancelar",
       "canceling": "Cancelando",

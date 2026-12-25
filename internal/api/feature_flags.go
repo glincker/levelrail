@@ -9,6 +9,9 @@ import (
 	"hash/fnv"
 	"log/slog"
 	"net/http"
+	"net/url"
+	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -23,7 +26,7 @@ type FeatureFlagStore interface {
 	GetFeatureFlag(ctx context.Context, id string) (store.FeatureFlag, error)
 	GetFeatureFlagByKey(ctx context.Context, key string) (store.FeatureFlag, error)
 	ListFeatureFlagsForService(ctx context.Context, serviceName string) ([]store.FeatureFlag, error)
-	UpdateFeatureFlag(ctx context.Context, id, name, description string, enabled bool, rolloutPercentage int, updatedAt time.Time) error
+	UpdateFeatureFlag(ctx context.Context, id, name, description string, enabled bool, rolloutPercentage int, updatedAt time.Time, targeting ...store.FeatureFlagTargeting) error
 	DeleteFeatureFlag(ctx context.Context, id string) error
 }
 
@@ -42,6 +45,9 @@ type featureFlagResource struct {
 	RolloutPercentage int       `json:"rollout_percentage"`
 	CreatedAt         time.Time `json:"created_at,omitempty"`
 	UpdatedAt         time.Time `json:"updated_at,omitempty"`
+	// On update an absent field keeps the saved value; an empty one clears it.
+	Environments map[string]bool         `json:"environments,omitempty"`
+	Rules        []store.FeatureFlagRule `json:"rules,omitempty"`
 }
 
 func toFeatureFlagResource(f store.FeatureFlag) featureFlagResource {
@@ -55,7 +61,89 @@ func toFeatureFlagResource(f store.FeatureFlag) featureFlagResource {
 		RolloutPercentage: f.RolloutPercentage,
 		CreatedAt:         f.CreatedAt,
 		UpdatedAt:         f.UpdatedAt,
+		Environments:      f.Environments,
+		Rules:             f.Rules,
 	}
+}
+
+const (
+	maxFeatureFlagEnvironments    = 20
+	maxFeatureFlagRules           = 10
+	maxFeatureFlagRuleValues      = 50
+	maxFeatureFlagValueLen        = 256
+	maxFeatureFlagAttributes      = 20
+	maxFeatureFlagAttributeHeader = 4 << 10
+)
+
+// featureFlagAttributesHeader carries caller attributes, kept out of the URL so no log records them.
+const featureFlagAttributesHeader = "X-Flag-Attributes"
+
+var featureFlagAttributeName = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,64}$`)
+
+func validateFeatureFlagTargeting(environments map[string]bool, rules []store.FeatureFlagRule) error {
+	if len(environments) > maxFeatureFlagEnvironments {
+		return fmt.Errorf("a flag can have at most %d environment values", maxFeatureFlagEnvironments)
+	}
+	for name := range environments {
+		if name == "" || name != strings.TrimSpace(name) || len(name) > maxEnvironmentNameLen {
+			return fmt.Errorf("environment names must be 1 to %d characters with no surrounding spaces", maxEnvironmentNameLen)
+		}
+	}
+	if len(rules) > maxFeatureFlagRules {
+		return fmt.Errorf("a flag can have at most %d rules", maxFeatureFlagRules)
+	}
+	for i, rule := range rules {
+		if !featureFlagAttributeName.MatchString(rule.Attribute) {
+			return fmt.Errorf("rule %d: attribute must be 1 to 64 letters, digits, dots, hyphens or underscores", i+1)
+		}
+		switch rule.Operator {
+		case store.FeatureFlagOperatorEquals:
+			if len(rule.Values) != 1 {
+				return fmt.Errorf("rule %d: equals takes exactly one value", i+1)
+			}
+		case store.FeatureFlagOperatorIn:
+			if len(rule.Values) == 0 || len(rule.Values) > maxFeatureFlagRuleValues {
+				return fmt.Errorf("rule %d: in takes 1 to %d values", i+1, maxFeatureFlagRuleValues)
+			}
+		default:
+			return fmt.Errorf("rule %d: operator must be equals or in", i+1)
+		}
+		for _, v := range rule.Values {
+			if v == "" || len(v) > maxFeatureFlagValueLen {
+				return fmt.Errorf("rule %d: values must be 1 to %d characters", i+1, maxFeatureFlagValueLen)
+			}
+		}
+	}
+	return nil
+}
+
+// parseFeatureFlagAttributes reads "name=value&name=value". Errors never echo the input.
+func parseFeatureFlagAttributes(headers []string) (map[string]string, error) {
+	if len(headers) == 0 || len(headers) == 1 && headers[0] == "" {
+		return nil, nil
+	}
+	invalid := fmt.Errorf("%s must be name=value pairs joined by &, each name once, at most %d pairs and %d bytes",
+		featureFlagAttributesHeader, maxFeatureFlagAttributes, maxFeatureFlagAttributeHeader)
+	// A second header line would otherwise be dropped without a word.
+	if len(headers) > 1 {
+		return nil, invalid
+	}
+	header := headers[0]
+	if len(header) > maxFeatureFlagAttributeHeader {
+		return nil, invalid
+	}
+	values, err := url.ParseQuery(header)
+	if err != nil || len(values) > maxFeatureFlagAttributes {
+		return nil, invalid
+	}
+	out := make(map[string]string, len(values))
+	for name, v := range values {
+		if len(v) != 1 || !featureFlagAttributeName.MatchString(name) {
+			return nil, invalid
+		}
+		out[name] = v[0]
+	}
+	return out, nil
 }
 
 // evaluateFlagResource is the tiny wire shape GET
@@ -126,6 +214,11 @@ func (rt *Router) handleCreateFeatureFlag(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	if err := validateFeatureFlagTargeting(req.Environments, req.Rules); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
 	key := strings.TrimSpace(req.Key)
 	if _, err := rt.featureFlags.GetFeatureFlagByKey(r.Context(), key); err == nil {
 		writeError(w, http.StatusConflict, "a feature flag with this key already exists")
@@ -152,6 +245,8 @@ func (rt *Router) handleCreateFeatureFlag(w http.ResponseWriter, r *http.Request
 		RolloutPercentage: req.RolloutPercentage,
 		CreatedAt:         now,
 		UpdatedAt:         now,
+		Environments:      req.Environments,
+		Rules:             req.Rules,
 	}
 	if err := rt.featureFlags.SaveFeatureFlag(r.Context(), flag); err != nil {
 		rt.internalError(w, "api: create feature flag failed", err, slog.String("name", name))
@@ -221,8 +316,8 @@ func (rt *Router) handleGetFeatureFlag(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleUpdateFeatureFlag handles PUT /api/v1/apps/{name}/flags/{id}:
-// updates Name/Description/Enabled/RolloutPercentage only, never Key or
-// ServiceName (UpdateFeatureFlag's own doc comment).
+// replaces Name/Description/Enabled/RolloutPercentage, keeps Environments
+// and Rules unless sent, and never touches Key or ServiceName.
 func (rt *Router) handleUpdateFeatureFlag(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	id := r.PathValue("id")
@@ -239,7 +334,13 @@ func (rt *Router) handleUpdateFeatureFlag(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	if err := rt.featureFlags.UpdateFeatureFlag(r.Context(), id, req.Name, req.Description, req.Enabled, req.RolloutPercentage, time.Now().UTC()); err != nil {
+	if err := validateFeatureFlagTargeting(req.Environments, req.Rules); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	targeting := store.FeatureFlagTargeting{Environments: req.Environments, Rules: req.Rules}
+	if err := rt.featureFlags.UpdateFeatureFlag(r.Context(), id, req.Name, req.Description, req.Enabled, req.RolloutPercentage, time.Now().UTC(), targeting); err != nil {
 		if errors.Is(err, store.ErrFeatureFlagNotFound) {
 			writeError(w, http.StatusNotFound, "feature flag not found")
 			return
@@ -287,6 +388,12 @@ func (rt *Router) handleDeleteFeatureFlag(w http.ResponseWriter, r *http.Request
 func (rt *Router) handleEvaluateFeatureFlag(w http.ResponseWriter, r *http.Request) {
 	key := r.PathValue("key")
 
+	attributes, err := parseFeatureFlagAttributes(r.Header.Values(featureFlagAttributesHeader))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
 	f, err := rt.featureFlags.GetFeatureFlagByKey(r.Context(), key)
 	if errors.Is(err, store.ErrFeatureFlagNotFound) {
 		writeError(w, http.StatusNotFound, "feature flag not found")
@@ -297,18 +404,36 @@ func (rt *Router) handleEvaluateFeatureFlag(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	identifier := r.URL.Query().Get("identifier")
+	if attributes != nil {
+		// The answer depends on a header, so a shared cache must not reuse it.
+		w.Header().Set("Cache-Control", "no-store")
+	}
+	q := r.URL.Query()
 	writeJSON(w, http.StatusOK, evaluateFlagResource{
 		Key:     f.Key,
-		Enabled: evaluateFeatureFlag(f, identifier),
+		Enabled: evaluateTargetedFeatureFlag(f, q.Get("environment"), q.Get("identifier"), attributes),
 	})
 }
 
-// evaluateFeatureFlag reports whether f is on for this evaluation. The
-// stored Enabled flag is a hard kill switch: false means off for every
-// caller regardless of RolloutPercentage, matching Unleash's own
-// "the flag itself gates whether any rollout strategy runs at all"
-// convention. When Enabled is true, RolloutPercentage buckets callers
+// evaluateTargetedFeatureFlag applies, in order: the environment's value in
+// place of Enabled, off if that is false, on if any rule matches, else rollout.
+func evaluateTargetedFeatureFlag(f store.FeatureFlag, environment, identifier string, attributes map[string]string) bool {
+	if on, ok := f.Environments[environment]; ok {
+		f.Enabled = on
+	}
+	if f.Enabled && slices.ContainsFunc(f.Rules, func(rule store.FeatureFlagRule) bool {
+		v, ok := attributes[rule.Attribute]
+		return ok && slices.Contains(rule.Values, v)
+	}) {
+		return true
+	}
+	return evaluateFeatureFlag(f, identifier)
+}
+
+// evaluateFeatureFlag reports whether f is on for this evaluation. Enabled
+// false means off whatever RolloutPercentage says; the caller has already put
+// an environment's value in Enabled, so that value overrides the main switch.
+// When Enabled is true, RolloutPercentage buckets callers
 // deterministically via featureFlagBucket rather than a fresh coin flip
 // per request, so the same caller sees a stable result across repeated
 // calls; 0 and 100 are handled as unconditional cases so they never

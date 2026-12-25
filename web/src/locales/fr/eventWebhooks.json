@@ -61,6 +61,49 @@
       "dead": "En file morte"
     }
   },
+  "resend": {
+    "open": "Renvoyer les événements échoués",
+    "title": "Renvoyer les événements échoués vers {{name}}",
+    "subtitle": "Un événement de test part d'abord. Les événements sont ensuite envoyés un par un, du plus ancien au plus récent.",
+    "disabled": "Ce webhook est désactivé. Les nouveaux événements ne sont pas mis en file, mais ceux que vous renvoyez ici sont bien envoyés.",
+    "reading": "Lecture du journal de livraison",
+    "readFailed": "Impossible de lire le journal de livraison : {{message}}",
+    "repeat": "Votre point de terminaison en a peut-être déjà traité certains : les renvoyer y répète leurs effets. Décochez ceux qu'il ne doit pas recevoir à nouveau. Les anciens événements arrivent tard et dans le désordre. Utilisez l'identifiant d'événement pour écarter les doublons.",
+    "cut": "Seules les {{limit}} dernières livraisons ont été lues. Des événements échoués plus anciens peuvent exister et ne figurent pas ici.",
+    "none": "Aucun événement échoué dans les livraisons lues.",
+    "recentOnly": "Seulement les {{hours}} dernières heures",
+    "listLabel": "Événements échoués",
+    "pick": "Renvoyer {{type}} du {{time}}",
+    "action": "Renvoyer la sélection ({{total}})",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "testing": "Envoi préalable d'un événement de test.",
+    "testStatus": "le point de terminaison a répondu HTTP {{status}}",
+    "testNoAnswer": "aucune réponse du point de terminaison",
+    "testFailed": "Le test a échoué, rien n'a été renvoyé : {{message}}",
+    "progress": "{{done}} sur {{total}} terminés.",
+    "keepOpen": "Gardez cette page ouverte.",
+    "summary": "Livrés : {{delivered}}. Échoués : {{failed}}. Incertains : {{unclear}}. Non envoyés : {{unsent}}.",
+    "stopped": "Arrêt après plusieurs échecs consécutifs. Vérifiez le point de terminaison avant de réessayer.",
+    "leaveTitle": "Arrêter le renvoi ?",
+    "leaveBody": "Les événements non envoyés restent en échec. Un événement déjà en file sera quand même livré.",
+    "leave": "Arrêter et quitter",
+    "stay": "Continuer l'envoi",
+    "state": {
+      "waiting": "En attente",
+      "sending": "En file, en attente de la réponse",
+      "delivered": "Livré",
+      "failed": "Échec, HTTP {{status}}",
+      "retrying": "Échec, HTTP {{status}}. Le serveur réessaiera.",
+      "unclear": "Incertain. Vérifiez le journal de livraison avant de le renvoyer.",
+      "refused": "Non envoyé",
+      "delivered_elsewhere": "Non envoyé, déjà livré",
+      "queued_elsewhere": "Non envoyé, déjà en file",
+      "gone": "Non envoyé, ne figure plus parmi les dernières livraisons",
+      "unread": "Non envoyé, état illisible",
+      "stopped": "Non envoyé"
+    }
+  },
   "fields": {
     "name": {
       "help": "Un nom court pour ce destinataire."

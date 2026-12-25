@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { AppDetail } from '../types/appDetail'
-import { formatChangeValue, patchApp, StaleFixError } from './diagnosisFix'
+import {
+  envBinding,
+  formatChangeValue,
+  patchApp,
+  StaleFixError,
+} from './diagnosisFix'
 
 const app = {
   name: 'web',
@@ -91,5 +96,42 @@ describe('formatChangeValue', () => {
       '512 MiB',
     )
     expect(formatChangeValue('port', '')).toBe('unset')
+  })
+})
+
+describe('start command fix', () => {
+  const change = { field: 'command', from: '', to: '', needs_input: true }
+
+  it('sets it in shell form and refuses to overwrite one', () => {
+    const next = patchApp(app, [change], { command: 'npm run start' })
+    expect(next.command).toEqual(['sh', '-c', 'npm run start'])
+    expect(() => patchApp(next, [change], { command: 'x' })).toThrow(
+      StaleFixError,
+    )
+  })
+})
+
+describe('envBinding', () => {
+  it('shows where a value points without its credentials', () => {
+    const withUrl = {
+      ...app,
+      env: { DATABASE_URL: 'postgres://u:pw@localhost:5432/tok3n?x=1' },
+    }
+    expect(envBinding(withUrl, 'DATABASE_URL')).toMatchObject({
+      kind: 'value',
+      value: 'postgres://localhost:5432',
+    })
+    expect(envBinding(app, 'DATABASE_URL')).toEqual({ kind: 'none' })
+  })
+
+  it('reports a value the server masked as hidden, not as a value', () => {
+    const masked = {
+      ...app,
+      env: { DATABASE_URL: '••••••••' },
+      env_meta: {
+        DATABASE_URL: { sensitive: true, set: true, value_redacted: true },
+      },
+    }
+    expect(envBinding(masked, 'DATABASE_URL')).toEqual({ kind: 'hidden' })
   })
 })

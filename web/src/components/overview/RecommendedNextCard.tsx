@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { XGlassIcon } from '@thesvg/ui-react'
@@ -16,10 +16,17 @@ import type { AppDetail } from '../../types/appDetail'
 import type { DeployAttempt } from '../../types/deployAttempt'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
+const VolumeBackupScheduleForm = lazy(() =>
+  import('../VolumeBackupScheduleForm').then((m) => ({
+    default: m.VolumeBackupScheduleForm,
+  })),
+)
+
 // Compact strip: the rest sit behind a disclosure so metrics stay in view.
 const VISIBLE_LIMIT = 2
 
 function target(r: Recommendation) {
+  if (r.to === '/backups') return <Link to={r.to} />
   if (r.to === '/apps/$name/deploys/$deployId/logs') {
     return <Link to={r.to} params={r.params} />
   }
@@ -39,6 +46,7 @@ export function RecommendedNextCard({
 }) {
   const { t } = useTranslation('common')
   const [expanded, setExpanded] = useState(false)
+  const [scheduling, setScheduling] = useState<string | null>(null)
   const [dismissed, setDismissed] = useState(() => readDismissed(app.name))
   const coverage = useBackupCoverage()
   const git = useGitSource(app.name)
@@ -60,12 +68,22 @@ export function RecommendedNextCard({
       })
     : undefined
 
+  const volumes = coverage.isSuccess
+    ? rows
+        .filter(
+          (r) => r.kind === 'volume' && r.app_name === app.name && !r.scratch,
+        )
+        .map((r) => ({ name: r.name, hasSchedule: Boolean(r.schedule) }))
+    : undefined
+  const hasTarget = (coverage.data?.targets?.length ?? 0) > 0
+
   const all = computeRecommendations({
     appName: app.name,
     hasDomain: (app.domains?.length ?? 0) > 0,
     hasHealthCheck: Boolean(app.health?.readiness ?? app.health?.liveness),
     latestDeploy: latest ? { id: latest.id, status: latest.status } : undefined,
     databases,
+    volumes,
     hasGitSource: git.isSuccess ? true : undefined,
     previewsEnabled: git.data?.preview_enabled,
     dismissed,
@@ -91,7 +109,10 @@ export function RecommendedNextCard({
       </h2>
       <ul className="divide-y divide-border">
         {shown.map((r) => {
-          const title = t(`recommended.${r.id}.title`)
+          const volume = 'volume' in r ? r.volume : undefined
+          const title = t(`recommended.${r.id}.title`, { name: volume })
+          const inPlace = volume !== undefined && hasTarget
+          const open = inPlace && scheduling === volume
           return (
             <li
               key={r.id}
@@ -103,14 +124,27 @@ export function RecommendedNextCard({
                 className="min-w-0 truncate text-sm"
               />
               <span className="flex items-center gap-1">
-                <Button
-                  size="xs"
-                  variant="outline"
-                  nativeButton={false}
-                  render={target(r)}
-                >
-                  {t(`recommended.${r.id}.button`)}
-                </Button>
+                {inPlace ? (
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    aria-expanded={open}
+                    onClick={() => {
+                      setScheduling(open ? null : volume)
+                    }}
+                  >
+                    {t(`recommended.${r.id}.button`)}
+                  </Button>
+                ) : (
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    nativeButton={false}
+                    render={target(r)}
+                  >
+                    {t(`recommended.${r.id}.button`)}
+                  </Button>
+                )}
                 <Button
                   size="icon-xs"
                   variant="ghost"
@@ -122,6 +156,16 @@ export function RecommendedNextCard({
                   <XGlassIcon size="1.4em" aria-hidden="true" />
                 </Button>
               </span>
+              {open ? (
+                <div className="w-full pb-2">
+                  <Suspense fallback={null}>
+                    <VolumeBackupScheduleForm
+                      appName={app.name}
+                      volumeName={volume}
+                    />
+                  </Suspense>
+                </div>
+              ) : null}
             </li>
           )
         })}

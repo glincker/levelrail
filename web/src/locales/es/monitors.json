@@ -67,6 +67,16 @@
     "pending": "Eliminando...",
     "done": "Monitor {{name}} eliminado"
   },
+  "edit": {
+    "action": "Editar {{name}}",
+    "title": "Editar el monitor {{name}}",
+    "description": "Se conservan el historial y la URL de ping. La próxima comprobación usa los nuevos ajustes.",
+    "kindHint": "El tipo no se puede cambiar. Crea un monitor nuevo.",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "done": "Monitor {{name}} actualizado",
+    "error": "No se pudo actualizar el monitor: {{message}}"
+  },
   "pause": {
     "action": "Pausar {{name}}"
   },
@@ -192,5 +202,9 @@
     "unsupported": "Agente demasiado antiguo",
     "unreachable": "Sin respuesta",
     "refused": "Destino rechazado"
+  },
+  "cause": {
+    "label": "Causa: {{cause}}",
+    "code": "estado {{code}}"
   }
 }

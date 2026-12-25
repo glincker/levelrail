@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"sort"
 	"strings"
 	"text/tabwriter"
@@ -372,6 +373,8 @@ func logsFindCommand() apiCmd {
 	var s apiclient.AllLogSearch
 	var tr timeRangeFlags
 	var apps, sources stringList
+	var export, out string
+	var flags *flag.FlagSet
 	return apiCmd{
 		label: "logs find",
 		usage: logsUsage,
@@ -385,6 +388,9 @@ func logsFindCommand() apiCmd {
 			fs.StringVar(&tr.from, "from", "", "RFC3339 window start")
 			fs.StringVar(&tr.to, "to", "", "RFC3339 window end (default now)")
 			fs.IntVar(&s.Limit, "limit", 200, "newest N matches across sources")
+			fs.StringVar(&export, "export", "", "write the matches as a csv, ndjson or text file (row and size caps come from server settings)")
+			fs.StringVar(&out, "out", "", "with --export, the file to write (default stdout)")
+			flags = fs
 		},
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
 			from, to, err := resolveTimeRange(tr, time.Now())
@@ -392,6 +398,16 @@ func logsFindCommand() apiCmd {
 				return nil, nil, err
 			}
 			s.From, s.To, s.Apps, s.Sources = from, to, apps, sources
+			if export != "" {
+				// The screen default of 200 must not cap a file; only an explicit --limit does.
+				if !flagSet(flags, "limit") {
+					s.Limit = 0
+				}
+				return exportAllLogs(ctx, c, s, export, out)
+			}
+			if out != "" {
+				return nil, nil, newValidationError("--out needs --export")
+			}
 			res, err := c.SearchAllLogs(ctx, s)
 			return res, func(w io.Writer) { printAllLogSearch(w, res) }, err
 		},
@@ -407,4 +423,37 @@ func printAllLogSearch(w io.Writer, r apiclient.AllLogSearchResource) {
 		_, _ = fmt.Fprintf(w, ", %d skipped", r.AppsSkipped)
 	}
 	_, _ = fmt.Fprintln(w)
+}
+
+func exportAllLogs(ctx context.Context, c *Client, s apiclient.AllLogSearch, format, out string) (any, func(io.Writer), error) {
+	res, err := c.ExportAllLogs(ctx, s, format)
+	if err != nil {
+		return nil, nil, err
+	}
+	var notes []string
+	if res.Truncated {
+		notes = append(notes, "cut at the export caps, newest lines kept")
+	}
+	if res.AppsSkipped > 0 {
+		notes = append(notes, fmt.Sprintf("%d apps skipped", res.AppsSkipped))
+	}
+	note := strings.Join(notes, "; ")
+	if out == "" {
+		return string(res.Data), func(w io.Writer) {
+			_, _ = w.Write(res.Data)
+			if note != "" {
+				_, _ = fmt.Fprintf(os.Stderr, "warning: %s\n", note)
+			}
+		}, nil
+	}
+	if err := os.WriteFile(out, res.Data, 0o600); err != nil {
+		return nil, nil, fmt.Errorf("write %s: %w", out, err)
+	}
+	data := map[string]any{"file": out, "rows": res.Rows, "truncated": res.Truncated, "apps_skipped": res.AppsSkipped}
+	return data, func(w io.Writer) {
+		_, _ = fmt.Fprintf(w, "wrote %d lines to %s\n", res.Rows, out)
+		if note != "" {
+			_, _ = fmt.Fprintf(w, "# %s\n", note)
+		}
+	}, nil
 }

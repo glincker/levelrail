@@ -185,10 +185,18 @@
     "addBuildArg": "Añadir build arg",
     "buildArgValuePlaceholder": "valor"
   },
+  "composeProfiles": {
+    "title": "Perfiles de Compose",
+    "description": "Un despliegue desde git inicia los servicios sin perfil y además los que marques aquí.",
+    "save": "Guardar perfiles",
+    "saved": "Perfiles guardados. Se aplican desde el próximo despliegue.",
+    "notInFile": "no está en el último archivo desplegado",
+    "removes": "El próximo despliegue elimina los servicios de los perfiles desmarcados."
+  },
   "push": {
     "title": "Desplegar con git push",
     "description": "Beta. Haz push de una rama a un remoto en este servidor y se compilará y desplegará ese commit exacto. No se admiten clone ni fetch.",
-    "off": "El despliegue con Git push está desactivado. Es una función beta y viene desactivada por defecto.",
+    "off": "El despliegue con Git push está desactivado. Actívalo para enviar código directamente a este servidor.",
     "turnOn": "Activar en Funciones beta",
     "notEnabled": "No está activado para esta app. Al activarlo se crea un token de push, que se muestra una sola vez.",
     "enable": "Activar git push",
@@ -217,7 +225,9 @@
     "revoking": "Desactivando",
     "revokeTitle": "¿Desactivar git push para esta app?",
     "revokeBody": "El token de push deja de funcionar de inmediato. Los despliegues desde otros orígenes no se ven afectados.",
-    "revoked": "Git push desactivado."
+    "revoked": "Git push desactivado.",
+    "composePath": "Un push compila y despliega todos los servicios de {{path}} en ese commit.",
+    "composeDetected": "Un push compila y despliega todos los servicios del archivo compose de la raíz del repositorio."
   },
   "ciGate": {
     "title": "Esperar a CI antes de desplegar",
@@ -274,5 +284,17 @@
     "copyFailed": "No se pudo copiar el diagnóstico",
     "ask": "Preguntar al asistente",
     "seed": "¿Por qué falló el despliegue {{deploy}} de la app {{app}}? Revisa sus registros y diagnóstico y propón una solución."
+  },
+  "rootPicker": {
+    "browse": "Explorar carpetas",
+    "title": "Elegir el directorio raíz",
+    "up": "Subir",
+    "use": "Usar esta carpeta",
+    "loading": "Cargando carpetas",
+    "errorHint": "No se pudo listar el repositorio. Puede escribir la ruta arriba.",
+    "retry": "Reintentar",
+    "settings": "Ajustes de GitHub",
+    "search": "Buscar una carpeta",
+    "empty": "No hay carpetas aquí."
   }
 }

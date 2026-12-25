@@ -84,6 +84,33 @@ func (db *DB) GetNodeJoinTokenByHash(ctx context.Context, hash string) (*NodeJoi
 	return t, nil
 }
 
+// LatestUnusedReenrollTokenExpiry is the furthest expiry of nodeID's unredeemed re-enroll tokens, zero when there is none.
+func (db *DB) LatestUnusedReenrollTokenExpiry(ctx context.Context, nodeID string) (time.Time, error) {
+	rows, err := db.QueryContext(ctx, `SELECT expires_at FROM node_join_tokens WHERE node_id = ? AND purpose = ? AND used_at IS NULL`, nodeID, NodeJoinTokenPurposeReenroll)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("store: list reenroll tokens of %q: %w", nodeID, err)
+	}
+	defer func() { _ = rows.Close() }()
+	var latest time.Time
+	for rows.Next() {
+		var raw string
+		if err := rows.Scan(&raw); err != nil {
+			return time.Time{}, fmt.Errorf("store: scan reenroll token expiry: %w", err)
+		}
+		at, err := time.Parse(time.RFC3339Nano, raw)
+		if err != nil {
+			return time.Time{}, fmt.Errorf("store: parse reenroll token expiry: %w", err)
+		}
+		if at.After(latest) {
+			latest = at
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return time.Time{}, fmt.Errorf("store: list reenroll tokens of %q: %w", nodeID, err)
+	}
+	return latest, nil
+}
+
 // MarkNodeJoinTokenUsed atomically marks id as exchanged, failing with
 // ErrNodeJoinTokenAlreadyUsed if it already was: the conditional
 // `WHERE used_at IS NULL` is what makes this safe under concurrent

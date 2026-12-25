@@ -29,6 +29,9 @@ type NamedVolume struct {
 	// so a volume neither in desired state nor mounted anywhere is
 	// orphaned by two independent signals, not one.
 	Mounted bool
+	// InstanceOwned is true only when the volume carries the listing instance's own
+	// label. A client without one, or a remote agent, never sets it.
+	InstanceOwned bool
 }
 
 // namedVolumePrefixes are the only Docker volume name shapes this
@@ -97,6 +100,8 @@ func (c *Client) ListNamedVolumes(ctx context.Context) ([]NamedVolume, error) {
 			SizeBytes: sizeOr(sizes, v),
 			CreatedAt: v.CreatedAt,
 			Mounted:   inUse[v.Name],
+			// A mismatch was skipped above, so a configured label here is an exact match.
+			InstanceOwned: c.hasInstanceLabel(),
 		})
 	}
 	return out, nil

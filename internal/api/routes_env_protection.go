@@ -24,6 +24,9 @@ func (rt *Router) registerEnvProtectionRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/apps/{name}/env/settings", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handlePutEnvSettings))
 	mux.HandleFunc("POST /api/v1/apps/{name}/env/{key}/convert-to-secret", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleConvertEnvToSecret))
 
+	mux.HandleFunc("GET /api/v1/apps/{name}/env/notes", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListEnvNotes))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/env/notes/{key}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handlePutEnvNote))
+
 	mux.HandleFunc("POST /api/v1/apps/{name}/env/scan", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleScanEnvValues))
 	mux.HandleFunc("GET /api/v1/apps/{name}/env/check", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleCheckEnv))
 	mux.HandleFunc("POST /api/v1/apps/{name}/env/check/fix", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleFixEnv))

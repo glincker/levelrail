@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { CirclePlusGlassIcon } from '@thesvg/ui-react'
 import { DialogTrigger } from '@/components/ui/dialog'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -18,6 +18,8 @@ import { useCreateDeployNotifyTarget } from '../queries/deployNotify'
 import { useNotificationChannelsOptional } from '../queries/notificationChannels'
 import { CHANNEL_KIND_LABEL } from './notificationChannelKind'
 import { labelOf } from '@/lib/labelOf'
+
+const ChannelTestButton = lazy(() => import('./ChannelTestButton'))
 
 // Attach-an-already-connected-channel flow, replacing the old "type a
 // URL, pick a kind" form. Mirrors StorageAttachmentCard's empty state.
@@ -146,6 +148,11 @@ export function CreateDeployNotifyTargetDialog({
                 Reuses a channel connection from Settings &rarr; Notification
                 channels; the same connection can back other apps too.
               </FieldDescription>
+              {channelId ? (
+                <Suspense fallback={null}>
+                  <ChannelTestButton key={channelId} channelId={channelId} />
+                </Suspense>
+              ) : null}
             </Field>
 
             <Field orientation="horizontal">

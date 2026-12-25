@@ -10,7 +10,7 @@ import { ingressSettingsKeys } from './domains'
 
 export type HttpsState = 'off' | 'pending' | 'issued' | 'failed'
 export type HttpsHint =
-  'rate_limited' | 'unreachable' | 'dns' | 'caa' | 'unknown'
+  'rate_limited' | 'unreachable' | 'other_proxy' | 'dns' | 'caa' | 'unknown'
 
 export interface HttpsStatus {
   state: HttpsState

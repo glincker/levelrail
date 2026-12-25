@@ -28,6 +28,8 @@ If you use code from this project in another product, service or repository:
 
 The logos, lockups and images in `docs/assets/brand` are included so the README and docs render. They are not licensed under the Apache License.
 
+The artwork in `web/src/brand-assets` is also outside the Apache License. It is Copyright (c) GLINCKER, all rights reserved, and may only be redistributed unmodified as part of Levelrail. See [web/src/brand-assets/LICENSE](web/src/brand-assets/LICENSE).
+
 ## Reporting and permission
 
 Permission requests and reports of misuse: support@glinr.com. We may ask hosts, registries, search engines and app stores to remove listings that use the Levelrail marks without permission or that remove the attribution this policy and the Apache License require.

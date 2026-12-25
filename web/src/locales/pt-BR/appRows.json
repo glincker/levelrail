@@ -15,6 +15,47 @@
     "title": "Aplicativos com imagem base desatualizada: {{count}}",
     "action": "Recompilar todos"
   },
+  "copySettings": {
+    "open": "Copiar configurações de",
+    "title": "Copiar configurações de deploy",
+    "description": "Escolha o app cujas configurações você quer. Todas as diferenças aparecem antes de qualquer mudança, e a cópia não reinicia nem faz deploy de nenhum app.",
+    "resultsTitle": "Copiar configurações de deploy: resultados",
+    "summary": "Configurações copiadas: {{ok}}. Apps não copiados por completo: {{apps}}.",
+    "source": "Copiar de",
+    "pickSource": "Escolha um app",
+    "sections": "Configurações a copiar",
+    "reset": "Redefinir também as configurações que o app de origem deixa no padrão",
+    "spread": "Distribuir os reinícios por estes minutos",
+    "together": "{{n}} apps vão reiniciar ao mesmo tempo. Digite um número de minutos para distribuí-los.",
+    "listLabel": "Diferenças por app",
+    "inherited": "padrão",
+    "change": "De {{before}} para {{after}}",
+    "unchanged": "Já iguais: {{n}}",
+    "sourceEmpty": "Não definido em {{app}}, então não é copiado: {{names}}",
+    "nothing": "Não há nada a copiar com esta escolha.",
+    "apply": "Copiar configurações ({{n}})",
+    "retry": "Tentar novamente",
+    "section": {
+      "rollout": "Rollout",
+      "auto_rollback": "Rollback em loop de falhas",
+      "slo_rollback": "Rollback por consumo do SLO",
+      "deploy_safety": "Segurança do deploy",
+      "cancel_superseded": "Cancelar deploys substituídos",
+      "restart_schedule": "Agenda de reinício"
+    },
+    "status": {
+      "same": "Igual",
+      "would_copy": "Será copiado",
+      "copied": "Copiado",
+      "changed": "Mudou desde a prévia",
+      "source_empty": "Não definido na origem",
+      "invalid": "Não se aplica",
+      "protected": "Protegido",
+      "denied": "Negado",
+      "not_found": "Não encontrado",
+      "failed": "Falhou"
+    }
+  },
   "bulkBar": {
     "region": "Ações em massa",
     "selected": "{{count}} selecionados",
@@ -63,10 +104,14 @@
       "skipped": "Ignorado",
       "error": "Falhou"
     },
-    "force": "Incluir também apps que ficariam abaixo do mínimo de réplicas disponíveis (apps protegidos continuam ignorados)"
+    "force": "Incluir também apps que ficariam abaixo do mínimo de réplicas disponíveis (apps protegidos continuam ignorados)",
+    "keepFailed_one": "Fechar e manter {{count}} falha selecionada",
+    "keepFailed_other": "Fechar e manter {{count}} falhas selecionadas"
   },
   "description": "Descrição: {{text}}",
   "card": {
+    "copyLink": "Copiar o link de {{name}}",
+    "showQr": "Mostrar código QR de {{name}}",
     "showMore": "Mostrar mais ({{count}} restantes)",
     "noPreviewYet": "Ainda sem pré-visualização",
     "previewQueued": "Pré-visualização na fila",
@@ -159,6 +204,94 @@
     "stopTitle": "Parar “{{name}}”?",
     "stopDescription": "Os contêineres em execução são removidos até você iniciar o app novamente. Configuração, variáveis de ambiente e domínios são mantidos.",
     "cancel": "Cancelar",
-    "stopApp": "Parar app"
+    "stopApp": "Parar app",
+    "rollback": "Reverter"
+  },
+  "registryLogin": {
+    "title": "Login do registro",
+    "label": "Baixar a imagem com",
+    "none": "Nenhum (download anônimo)",
+    "hint": "Usado para {{host}} no próximo download da imagem.",
+    "unlisted": "Não foi possível carregar os logins salvos.",
+    "empty": "Nenhum login de registro foi salvo ainda.",
+    "manage": "Gerenciar logins de registro",
+    "save": "Salvar login do registro",
+    "saving": "Salvando...",
+    "saved": "Login do registro salvo."
+  },
+  "healthEditor": {
+    "title": "Verificações de saúde",
+    "readinessProbe": "Sonda de prontidão",
+    "livenessProbe": "Sonda de atividade",
+    "startupProbe": "Sonda de inicialização",
+    "sameAsReadiness": "Igual à prontidão",
+    "save": "Salvar verificações",
+    "saving": "Salvando...",
+    "saved": "Verificações salvas."
+  },
+  "listFilter": {
+    "search": "Buscar apps",
+    "clear": "Limpar"
+  },
+  "sort": {
+    "label": "Ordenar",
+    "name": "Nome de A a Z",
+    "nameDesc": "Nome de Z a A",
+    "health": "Problemas primeiro",
+    "loadedOnly": "Ordenado entre os {{count}} apps carregados. Carregue mais para incluir os demais."
+  },
+  "callout": {
+    "title_one": "{{count}} app está falhando",
+    "title_other": "{{count}} apps estão falhando",
+    "show": "Ver com falha",
+    "title_many": "{{count}} apps estão falhando"
+  },
+  "sizes": {
+    "label": "Tamanho",
+    "small": "Pequeno",
+    "medium": "Médio",
+    "large": "Grande",
+    "detected": "Detectado",
+    "none": "Sem limite",
+    "noneHint": "Usa o que estiver livre",
+    "memory": "{{memory}} MB",
+    "spec": "{{memory}} MB, {{cpus}} CPU",
+    "more": "Swap e fixação de CPU",
+    "summary": {
+      "both": "Cada contêiner pode usar até {{memory}} MB de memória e {{cpus}} CPU.",
+      "memoryOnly": "Cada contêiner pode usar até {{memory}} MB de memória. A CPU não tem limite.",
+      "cpuOnly": "Cada contêiner pode usar até {{cpus}} CPU. A memória não tem limite.",
+      "none": "Sem limites. Um contêiner ocupado pode usar tudo o que este servidor tem.",
+      "incomplete": "Escolha um tamanho ou digite um valor abaixo."
+    }
+  },
+  "healthQuick": {
+    "label": "Configuração rápida",
+    "web": {
+      "title": "Detectar um caminho web",
+      "hint": "Testa os caminhos comuns no app em execução"
+    },
+    "port": {
+      "title": "Porta aberta",
+      "hint": "Serve para qualquer app que escute na sua porta"
+    },
+    "off": {
+      "title": "Desativado",
+      "hint": "Nenhuma verificação"
+    },
+    "detecting": "Testando os caminhos comuns, leva alguns segundos.",
+    "failed": "Não foi possível detectar um caminho: {{message}}",
+    "several": "Vários caminhos responderam. Escolha um:",
+    "nothing": "Nenhum caminho comum respondeu. Use a verificação de porta ou defina um caminho abaixo.",
+    "check": {
+      "port": "a porta",
+      "missing": "um caminho ainda não definido"
+    },
+    "summary": {
+      "readyOn": "Prontidão: {{check}}. Uma nova versão só recebe tráfego depois de passar.",
+      "readyOff": "Uma nova versão recebe tráfego sem verificação de prontidão.",
+      "liveOn": "Atividade: {{check}}. Um contêiner que continua falhando é reiniciado.",
+      "liveOff": "Um contêiner travado não é reiniciado."
+    }
   }
 }

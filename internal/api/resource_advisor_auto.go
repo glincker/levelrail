@@ -119,7 +119,7 @@ func (rt *Router) advisorAutoTick(ctx context.Context, now time.Time) error {
 			rt.logger.Warn("resource advisor: auto apply check", slog.String("app", state.AppName), slog.String("error", err.Error()))
 			continue
 		}
-		if !ok {
+		if !ok || advisorMemoryHeld(svc, plan.Action.Type) {
 			continue
 		}
 		before := advisorLimitsOf(svc)
@@ -145,6 +145,10 @@ func (rt *Router) advisorAutoEligible(ctx context.Context, state store.AdvisorAu
 	svc, err := rt.apps.GetDesiredService(ctx, state.AppName)
 	if err != nil {
 		return store.DesiredService{}, false, err
+	}
+	if why := rt.appProtectedReason(ctx, svc.Name); why != "" {
+		rt.logger.Info("api: resource advisor: automatic change skipped", slog.String("name", svc.Name), slog.String("why", why))
+		return *svc, false, nil
 	}
 	gate := resourceadvisor.AutoGate{OptOut: state.OptOut, LastAppliedAt: state.AppliedAt, BackoffUntil: state.BackoffUntil}
 	frozen, reason, err := rt.freezeCheck(ctx, svc.Name)

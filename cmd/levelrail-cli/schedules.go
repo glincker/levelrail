@@ -10,10 +10,18 @@ import (
 // runSchedules implements "schedules": everything due in the coming days.
 func runSchedules(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: 829a99a697e7
+	if len(args) > 0 {
+		switch args[0] {
+		case "pressure":
+			return runSchedulesPressure(prog, args[1:], stdout, stderr, lookupEnv)
+		case "spread":
+			return runSchedulesSpread(prog, args[1:], stdout, stderr, lookupEnv)
+		}
+	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "schedules", "print the result as JSON to stdout and nothing else", stderr)
 	days := fs.Int("days", 0, "days ahead to show (default: the server's setting)")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s schedules [--days N]    backups, jobs, restarts, deploys, pipelines, sleep and maintenance coming up\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s schedules [--days N]    backups, jobs, restarts, deploys, pipelines, sleep and maintenance coming up\n  %s schedules pressure      where schedules start in the same minute\n  %s schedules spread        propose new times, apply with --yes, take back with --undo FILE\n", prog, prog, prog)
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -30,7 +38,11 @@ func runSchedules(prog string, args []string, stdout, stderr io.Writer, lookupEn
 			return
 		}
 		for _, e := range res.Items {
-			_, _ = fmt.Fprintf(stdout, "%s  %-11s  %s  %s\n", e.At, e.Kind, strings.Join(e.Targets, ","), e.Label)
+			zone := ""
+			if e.Timezone != "" {
+				zone = "  (cron in " + e.Timezone + ")"
+			}
+			_, _ = fmt.Fprintf(stdout, "%s  %-11s  %s  %s%s\n", e.At, e.Kind, strings.Join(e.Targets, ","), e.Label, zone)
 		}
 		if res.Truncated {
 			_, _ = fmt.Fprintln(stdout, "some schedules have more runs than shown")

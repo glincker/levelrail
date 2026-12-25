@@ -20,6 +20,12 @@ export interface PreviewDomainStatus {
   private_target: boolean
   private_ip_mode?: 'warn' | 'block'
   next_actions: string[]
+  next_steps?: PreviewNextStep[]
+}
+
+export interface PreviewNextStep {
+  id: string
+  action: string
 }
 
 export interface PreviewCheckStep {

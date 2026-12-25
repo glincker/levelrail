@@ -25,9 +25,12 @@ func storageBucketsUsage(prog string) string {
   %[1]s storage buckets ls <id> [--prefix P]               list files
   %[1]s storage buckets put <id> <key> <file>              upload a file
   %[1]s storage buckets get <id> <key> [--out FILE]        download a file
+  %[1]s storage buckets put -r <id> <prefix> <folder> [--skip-same-size] [--yes]     upload a folder
+  %[1]s storage buckets get -r <id> <prefix> --out <folder> [--skip-same-size] [--yes]  download a folder
   %[1]s storage buckets rm <id> <key>                      delete a file
   %[1]s storage buckets presign <id> <key> [--method GET|PUT] [--expires 15m]
   %[1]s storage buckets sweep <id>                         run the expire-after-N-days rule now
+  %[1]s storage buckets unfinished [id] | remove <id>      uploads that never finished
   %[1]s storage buckets lifecycle get|set|dry-run <id> ...   expire files by prefix and age
   %[1]s storage buckets webhooks list|add|remove|deliveries <id> ...   signed object created and deleted events
   %[1]s storage buckets rotate-key <id>                    new secret key for a built-in bucket, restarts bound apps
@@ -70,6 +73,8 @@ func runStorageBuckets(prog string, args []string, stdout, stderr io.Writer, loo
 		return runBucketsPresign(prog, rest, stdout, stderr, lookupEnv)
 	case "sweep":
 		return runBucketsSweep(prog, rest, stdout, stderr, lookupEnv)
+	case "unfinished":
+		return runBucketsUnfinished(prog, rest, stdout, stderr, lookupEnv)
 	case "lifecycle":
 		return dispatchSub(prog, "storage buckets lifecycle", storageBucketLifecycleUsage, storageBucketLifecycleSubs(), rest, stdout, stderr, lookupEnv)
 	case "webhooks", "webhook":
@@ -340,9 +345,21 @@ func runBucketsLs(prog string, args []string, stdout, stderr io.Writer, lookupEn
 }
 
 func runBucketsPut(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	c, code, ok := parseCLICall(prog, "storage buckets put", storageBucketsUsage(prog), args, stdout, stderr, lookupEnv, nil)
+	var recursive bool
+	var o bucketDirOptions
+	c, code, ok := parseCLICall(prog, "storage buckets put", storageBucketsUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		bindBucketDirFlags(fs, &recursive, &o)
+	})
 	if !ok {
 		return code
+	}
+	if recursive {
+		rest, ok := requireArgs(c.fs, stderr, prog, "storage buckets put -r", "<id> <prefix> <folder>", 3)
+		if !ok {
+			return exitUsage
+		}
+		o.bucket, o.prefix, o.dir = rest[0], rest[1], rest[2]
+		return runBucketDir(c, false, o, os.Stdin)
 	}
 	rest, ok := requireArgs(c.fs, stderr, prog, "storage buckets put", "<id> <key> <file>", 3)
 	if !ok {
@@ -352,20 +369,34 @@ func runBucketsPut(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return c.fail(fmt.Errorf("read %s: %w", rest[2], err))
 	}
-	o, err := c.client.UploadBucketObject(context.Background(), rest[0], rest[1], data)
+	uploaded, err := c.client.UploadBucketObject(context.Background(), rest[0], rest[1], data)
 	if err != nil {
 		return c.fail(fmt.Errorf("upload %q: %w", rest[1], err))
 	}
-	return c.render(o, func() { _, _ = fmt.Fprintf(stdout, "uploaded %s (%d bytes)\n", o.Key, o.Size) })
+	return c.render(uploaded, func() { _, _ = fmt.Fprintf(stdout, "uploaded %s (%d bytes)\n", uploaded.Key, uploaded.Size) })
 }
 
 func runBucketsGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var out string
+	var recursive bool
+	var o bucketDirOptions
 	c, code, ok := parseCLICall(prog, "storage buckets get", storageBucketsUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
-		fs.StringVar(&out, "out", "", "write to this file instead of stdout")
+		fs.StringVar(&out, "out", "", "write to this file instead of stdout, or the target folder with -r")
+		bindBucketDirFlags(fs, &recursive, &o)
 	})
 	if !ok {
 		return code
+	}
+	if recursive {
+		rest, ok := requireArgs(c.fs, stderr, prog, "storage buckets get -r", "<id> <prefix> --out <folder>", 2)
+		if !ok {
+			return exitUsage
+		}
+		if out == "" {
+			return c.invalid("--out <folder> is required with -r")
+		}
+		o.bucket, o.prefix, o.dir = rest[0], rest[1], out
+		return runBucketDir(c, true, o, os.Stdin)
 	}
 	rest, ok := requireArgs(c.fs, stderr, prog, "storage buckets get", "<id> <key>", 2)
 	if !ok {
@@ -384,6 +415,12 @@ func runBucketsGet(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 	_, _ = fmt.Fprintf(stderr, "saved %d bytes to %s\n", len(data), out)
 	return exitOK
+}
+
+func bindBucketDirFlags(fs *flag.FlagSet, recursive *bool, o *bucketDirOptions) {
+	fs.BoolVar(recursive, "r", false, "copy a whole folder")
+	fs.BoolVar(&o.yes, "yes", false, "with -r, copy and replace without asking")
+	fs.BoolVar(&o.skipSameSize, "skip-same-size", false, "with -r, leave files of the same size alone")
 }
 
 func runBucketsRm(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -230,6 +231,7 @@ function IncidentCard({ incident }: { incident: StatusIncident }) {
   const [body, setBody] = useState('')
   const post = usePostStatusUpdate()
   const del = useDeleteStatusIncident()
+  const [removing, setRemoving] = useState<string | null>(null)
   const closed =
     incident.status === 'resolved' || incident.status === 'completed'
 
@@ -321,7 +323,7 @@ function IncidentCard({ incident }: { incident: StatusIncident }) {
           size="sm"
           disabled={del.isPending}
           onClick={() => {
-            if (incident.id) del.mutate(incident.id)
+            if (incident.id) setRemoving(incident.id)
           }}
         >
           {t('incidents.delete')}
@@ -332,6 +334,29 @@ function IncidentCard({ incident }: { incident: StatusIncident }) {
           {post.error.message}
         </p>
       ) : null}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRemoving(null)
+            del.reset()
+          }
+        }}
+        title={t('incidents.confirmTitle', { name: incident.title })}
+        description={t('incidents.confirmBody')}
+        confirmLabel={t('incidents.delete')}
+        tone="destructive"
+        pending={del.isPending}
+        error={del.isError ? del.error.message : null}
+        onConfirm={() => {
+          if (!removing) return
+          del.mutate(removing, {
+            onSuccess: () => {
+              setRemoving(null)
+            },
+          })
+        }}
+      />
     </article>
   )
 }

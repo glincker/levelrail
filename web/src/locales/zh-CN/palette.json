@@ -6,6 +6,7 @@
   "filtersLabel": "搜索筛选",
   "removeChip": "移除筛选 {{chip}}",
   "groups": {
+    "Alternatives": "换个方式试试",
     "Suggested": "建议",
     "Recent": "最近",
     "Domain actions": "域名操作",
@@ -35,7 +36,13 @@
     "Page actions": "Page actions",
     "Jump": "Jump to",
     "Problems": "需要处理",
-    "Best": "页面和设置"
+    "Best": "页面和设置",
+    "Intent": "最佳匹配"
+  },
+  "broken": {
+    "diagnose": "诊断 {{name}}",
+    "none": "没有任何故障",
+    "noneHint": "打开部署列表查看最近的发布。"
   },
   "kind": {
     "app": "应用",
@@ -56,7 +63,9 @@
     "certificate": "证书",
     "backup-target": "备份目标",
     "tailscale": "Tailscale",
-    "env-var": "环境变量"
+    "env-var": "环境变量",
+    "static-site": "静态站点",
+    "scheduled-task": "定时任务"
   },
   "showAll": "显示全部 {{count}} 项",
   "loading": "搜索中...",
@@ -255,7 +264,8 @@
     "restart": "重启",
     "status": "状态",
     "url": "URL",
-    "image": "镜像"
+    "image": "镜像",
+    "nav-recover": "重新运行失败的备份、任务、函数、Webhook 和流水线。"
   },
   "modes": {
     "docs": {
@@ -399,7 +409,9 @@
     "checkTls": "Check TLS for {{name}}",
     "reissueCert": "Re-issue the certificate for {{name}}",
     "cordoned": "Cordoned \"{{name}}\".",
-    "uncordoned": "Uncordoned \"{{name}}\"."
+    "uncordoned": "Uncordoned \"{{name}}\".",
+    "stop": "停止 {{name}}",
+    "start": "启动 {{name}}"
   },
   "problems": {
     "open": "打开",
@@ -434,6 +446,9 @@
     "area": "设置 › {{area}}"
   },
   "fallback": {
+    "didYouMean": "您是不是要找“{{term}}”？",
+    "fewerWords": "搜索“{{term}}”",
+    "logs": "在日志中搜索“{{term}}”",
     "docs": "在文档中搜索“{{term}}”",
     "settings": "浏览所有设置"
   },
@@ -484,6 +499,24 @@
       "users": "用户",
       "updates": "更新",
       "general": "通用"
+    }
+  },
+  "interpretation": {
+    "page": "当前页面：{{name}}",
+    "removePage": "不使用当前页面的 {{name}}",
+    "label": "理解为",
+    "remove": "移除{{type}} {{value}}",
+    "part": {
+      "verb": "操作",
+      "kind": "类别",
+      "state": "状态",
+      "time": "时间",
+      "domain": "域名",
+      "app": "应用",
+      "env": "环境",
+      "tag": "标签",
+      "node": "节点",
+      "text": "关键词"
     }
   }
 }

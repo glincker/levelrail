@@ -105,7 +105,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	if !rt.requireWildcardDNS01(w, r, req.Domains, existing.Domains) {
 		return
 	}
-	if !rt.refusePlatformDomains(w, r, req.Domains) {
+	if !rt.refusePlatformDomains(w, r, req.Domains) || !rt.refuseGuardedLANNames(w, r, name, req.Domains) {
 		return
 	}
 
@@ -180,10 +180,11 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	imageWarning := ""
 	if imageChanged {
 		candidate := desired
+		// An empty project would let a team app borrow an instance-owned login.
+		candidate.ProjectID = existing.ProjectID
 		candidate.RegistryCredentialID = credentialID
-		var found bool
-		if imageWarning, found = rt.checkImageExists(r.Context(), *existing, candidate); !found {
-			writeImageNotFound(w, desired.Image)
+		var ok bool
+		if imageWarning, ok = rt.admitImage(w, r, *existing, candidate); !ok {
 			return
 		}
 	}

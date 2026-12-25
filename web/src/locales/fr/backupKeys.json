@@ -25,5 +25,43 @@
       "backupTarget": "Clé de la cible de sauvegarde {{name}}",
       "saved": "Emprunte une clé enregistrée"
     }
+  },
+  "recover": {
+    "label": "Sauvegardes en échec sur \"{{name}}\"",
+    "checking": "Recherche des sauvegardes en échec sur \"{{name}}\"...",
+    "testFailed": "Le test de la destination échoue toujours, rien n'a été lancé : {{detail}}",
+    "checkFailed": "Impossible de vérifier les sauvegardes en échec : {{detail}}",
+    "failed_one": "La dernière sauvegarde de {{count}} élément a échoué sur cette destination.",
+    "failed_many": "La dernière sauvegarde de {{count}} éléments a échoué sur cette destination.",
+    "failed_other": "La dernière sauvegarde de {{count}} éléments a échoué sur cette destination.",
+    "run": "Les sauvegarder maintenant",
+    "retry": "Relancer les échecs",
+    "progress": "{{done}} sur {{total}} terminées.",
+    "keepOpen": "Gardez cette page ouverte.",
+    "kind": {
+      "database": "base de données",
+      "volume": "volume",
+      "compose": "base de données compose"
+    },
+    "state": {
+      "waiting": "en attente",
+      "backingUp": "sauvegarde en cours",
+      "succeeded": "sauvegardé",
+      "failed": "échec",
+      "stillRunning": "toujours en cours",
+      "alreadyRunning": "déjà en cours, pas relancée",
+      "notNeeded": "plus nécessaire",
+      "notChecked": "non vérifié"
+    },
+    "unchecked": {
+      "item": "Non vérifié : {{label}} : {{detail}}",
+      "compose": "Non vérifié : bases de données compose de {{label}} : {{detail}}",
+      "composeApps": "Non vérifié : bases de données compose : {{detail}}"
+    },
+    "everything": "Se remettre d’une panne",
+    "leaveTitle": "Quitter et arrêter les sauvegardes ?",
+    "leaveBody": "Aucune autre sauvegarde ne sera démarrée. Celle en cours continue.",
+    "stay": "Rester",
+    "leave": "Quitter"
   }
 }

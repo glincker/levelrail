@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
@@ -12,6 +12,8 @@ export function UpgradeConfirmDialog({
   pending,
   error,
   onConfirm,
+  notice,
+  confirmLabel,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -19,6 +21,8 @@ export function UpgradeConfirmDialog({
   pending: boolean
   error?: string
   onConfirm: (ack: string[]) => void
+  notice?: ReactNode
+  confirmLabel?: string
 }) {
   const { t } = useTranslation('updates')
   const [acked, setAcked] = useState<Record<string, boolean>>({})
@@ -39,6 +43,7 @@ export function UpgradeConfirmDialog({
     >
       <div className="grid gap-4">
         <div className="space-y-4 text-sm">
+          {notice}
           {plan.breaking.length > 0 ? (
             <div className="space-y-2">
               <p className="font-medium">{t('selfUpgrade.breakingTitle')}</p>
@@ -98,7 +103,9 @@ export function UpgradeConfirmDialog({
               onConfirm(needAck.filter((b) => acked[b.id]).map((b) => b.id))
             }
           >
-            {pending ? t('selfUpgrade.starting') : t('upgradeNow.confirm')}
+            {pending
+              ? t('selfUpgrade.starting')
+              : (confirmLabel ?? t('upgradeNow.confirm'))}
           </Button>
         </ModalFooter>
       </div>

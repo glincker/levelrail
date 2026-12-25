@@ -1,4 +1,8 @@
 {
+  "retryFailed": {
+    "button": "Reintentar",
+    "started": "Copia de seguridad iniciada."
+  },
   "volumeRestoreNote": "La aplicación se detiene mientras se reemplazan los archivos y luego vuelve a iniciarse. Si la restauración falla, se recuperan los archivos actuales.",
   "health": {
     "title": "Salud de los respaldos",
@@ -71,7 +75,7 @@
     "node": "Nodo",
     "sameNode": "El mismo nodo de la aplicación",
     "newName": "Nombre del volumen",
-    "newNameHint": "Déjalo vacío para generar uno.",
+    "newNameHint": "Conserva el prefijo {{prefix}} para que la aplicación pueda usar el volumen. Vacío genera un nombre que la aplicación no puede montar.",
     "summary": "Restaurar el respaldo {{backup}} en un nuevo volumen {{name}} en {{node}}.",
     "generatedName": "un nombre generado",
     "next": "Siguiente",
@@ -87,6 +91,50 @@
     "checkSwitch": "Apunta la aplicación a {{name}} (su ajuste de volumen) y vuelve a desplegar para que use los datos restaurados.",
     "checkLink": "Abrir la aplicación",
     "done": "Listo"
+  },
+  "useRestored": {
+    "title": "Usar los datos restaurados",
+    "confirm": "Usar los datos restaurados",
+    "close": "Cerrar",
+    "goBack": "Volver al volumen anterior",
+    "restoring": "Restaurando en {{name}}. Podrás usarlo en la aplicación en cuanto termine.",
+    "restoreFailed": "La restauración falló y la aplicación no cambió. {{error}}",
+    "checking": "Comprobando la aplicación y el volumen restaurado...",
+    "explain": "{{app}} montará el volumen restaurado en {{path}} y se reiniciará.",
+    "now": "Ahora",
+    "after": "Después",
+    "kept": "{{from}} se conserva, no se elimina. Puedes volver a él.",
+    "lost": "Lo escrito en {{from}} después de la copia no está en el volumen restaurado.",
+    "schedule": "La programación de copias se copia al volumen nuevo y se pausa en {{from}}. Los tramos de retención y los hooks no se copian.",
+    "copyPaused": "La programación de copias de {{from}} está en pausa, así que las copias de {{to}} también lo están. Cuando la aplicación use {{to}}, reanúdalas en la pestaña Volúmenes.",
+    "declared": "Aviso: un despliegue posterior de un app.yaml o archivo compose que declare {{from}} vuelve a montar el volumen anterior y deja en pausa su programación de copias. Cámbiale antes el nombre a {{to}} allí.",
+    "ackDeclared": "Ningún app.yaml ni archivo compose declara ya {{from}}, o ya le cambié el nombre allí.",
+    "working": "Reiniciando {{app}} y esperando a que funcione. Mantén esta página abierta.",
+    "switched": "{{app}} ya funciona con {{name}}.",
+    "unverified": "{{app}} se configuró con {{name}} y se reinició, pero el servidor no pudo mostrar qué volumen montan sus contenedores. Compruébalo a mano.",
+    "scheduleNotCopied": "La programación de copias de {{from}} está en pausa y no se copió por completo a {{to}}. Revisa o configura la programación de {{to}}.",
+    "pausedSchedule": "La programación de copias de {{volume}} sigue en pausa. Reanúdala en la pestaña Volúmenes cuando la aplicación use ese volumen.",
+    "backLater": "Para volver más tarde, quita el volumen restaurado en los ajustes de volúmenes, añade {{from}} en {{path}} y reinicia la aplicación. Después reanuda su programación de copias si tenía una.",
+    "wrongName": "La aplicación no puede montar este nombre. Restaura de nuevo con un nombre que empiece por {{prefix}}.",
+    "refused": {
+      "name": "{{app}} no puede montar un volumen llamado {{name}}. Restaura de nuevo y conserva el nombre sugerido.",
+      "notAttached": "La aplicación ya no usa este volumen.",
+      "alreadyUsed": "La aplicación ya usa {{name}}.",
+      "stack": "{{app}} pertenece a un stack de compose. Su archivo compose decide qué volumen monta.",
+      "managed": "{{app}} se gestiona con un archivo de stack. Cambia el volumen allí.",
+      "missing": "No se encontró {{name}} en el servidor de esta aplicación, o no se pudo comprobar ese servidor. La aplicación no cambió.",
+      "changed": "Los volúmenes o el servidor de la aplicación cambiaron desde que se mostró esto. Cierra e inténtalo de nuevo.",
+      "spread": "{{app}} se ejecuta en varios servidores y el volumen restaurado solo está en uno.",
+      "stopped": "{{app}} está detenida. Iníciala y vuelve a intentarlo.",
+      "oneShot": "{{app}} se ejecuta hasta terminar, así que el cambio volvería a ejecutar su tarea. Su volumen no cambió.",
+      "pending": "{{app}} tiene cambios guardados sin aplicar, así que su volumen no cambió. Aplícalos, espera a que la aplicación funcione y vuelve a intentarlo.",
+      "unreadable": "No tienes permiso para ver un stack al que {{app}} podría pertenecer, así que la aplicación no se cambió. Pide ayuda a alguien con acceso.",
+      "notStarted": "La aplicación no arrancó con {{to}}. {{detail}}",
+      "timeout": "La aplicación no funcionó con {{to}} a tiempo.",
+      "undone": "{{detail}} La aplicación volvió a {{from}}.",
+      "restartNeeded": "{{detail}} La aplicación volvió a {{from}}, pero puede que siga funcionando con {{to}}. Reiníciala.",
+      "halfway": "{{detail}} No se pudo volver a {{from}}, así que la aplicación puede montar {{to}} en su próximo reinicio. Revisa los ajustes de volúmenes."
+    }
   },
   "policy": {
     "title": "Política de respaldo de {{app}}/{{volume}}",
@@ -109,7 +157,14 @@
       "summary": "{{count}} backups would be deleted, {{size}} freed",
       "delete": "would be deleted",
       "keep": "kept: {{why}}"
-    }
+    },
+    "excludes": "Excluir de las copias",
+    "excludesHint": "Una ruta de carpeta o archivo por línea, relativa al volumen. * es el único comodín. Una restauración reemplaza todo el volumen y estos archivos desaparecen: indica solo lo que la aplicación pueda regenerar.",
+    "excludesCheck": "Comprobar tamaño",
+    "excludesChecking": "Comprobando...",
+    "excludesResult": "Excluye {{size}} de {{total}}",
+    "excludesNoMatch": "ahora no coincide con nada",
+    "excludesFiles": "Archivos: {{count}}, {{size}}"
   },
   "drills": {
     "title": "Simulacros de restauración",
@@ -128,6 +183,7 @@
       "running": "En ejecución",
       "passed": "Aprobado",
       "failed": "Fallido",
+      "canceled": "Cancelado",
       "unverified": "restaurado, contenido sin verificar"
     },
     "trigger": {
@@ -383,7 +439,14 @@
     "label": "Eliminar también los datos",
     "databaseHint": "Elimina el volumen de datos junto con la base de datos. Sin esto, el volumen se conserva y aparece en Datos huérfanos en la página de Respaldos.",
     "appHint": "Elimina los volúmenes de la aplicación junto con ella. Sin esto, se conservan y aparecen en Datos huérfanos en la página de Respaldos.",
-    "warning": "Los datos se destruyen y no se pueden recuperar a menos que exista un respaldo."
+    "warning": "Los datos se destruyen y no se pueden recuperar a menos que exista un respaldo.",
+    "lastBackup": "Último respaldo correcto: {{when}}",
+    "noBackup": "Todavía no hay un respaldo correcto.",
+    "backupNow": "Respaldar ahora",
+    "running": "Creando el respaldo. La eliminación se habilita al terminar.",
+    "succeeded": "Respaldo completado.",
+    "failed": "El respaldo falló.",
+    "waive": "Eliminar sin este respaldo"
   },
   "firstRun": {
     "title": "Configura los respaldos",
@@ -542,7 +605,11 @@
     "restoreStarting": "Iniciando...",
     "restoreCancel": "Cancelar",
     "restoreClose": "Cerrar",
-    "restoreAccepted": "Restauración iniciada. Copia de seguridad previa: {{id}}. Se ejecuta en segundo plano, revisa el historial y el registro de auditoría para ver el resultado."
+    "restoreAccepted": "Restauración iniciada. Copia de seguridad previa: {{id}}. Se ejecuta en segundo plano, revisa el historial y el registro de auditoría para ver el resultado.",
+    "pause": "Pausar programación",
+    "resume": "Reanudar programación",
+    "pausedToast": "Programación de copias en pausa.",
+    "resumedToast": "Programación de copias reanudada."
   },
   "sftpTarget": {
     "host": "Servidor",
@@ -672,6 +739,24 @@
           "label": "Carpeta",
           "help": "Carpeta dentro del recurso. Vacío usa la raíz."
         }
+      },
+      "azure": {
+        "container": {
+          "label": "Contenedor",
+          "help": "Contenedor de blobs que recibe las copias de seguridad. Debe existir ya."
+        },
+        "account": {
+          "label": "Cuenta de almacenamiento",
+          "help": "Nombre de la cuenta de almacenamiento de Azure."
+        },
+        "key": {
+          "label": "Clave de cuenta",
+          "help": "Se guarda cifrada y no se vuelve a mostrar."
+        },
+        "endpoint": {
+          "label": "URL del servicio Blob",
+          "help": "Dejar vacío para usar https://ACCOUNT.blob.core.windows.net."
+        }
       }
     }
   },
@@ -681,6 +766,7 @@
     "running": "Prueba de restauración en curso",
     "ok": "Última prueba de restauración: correcta {{when}}, {{seconds}} s, {{size}}",
     "failed": "Última prueba de restauración: fallida {{when}}, {{seconds}} s",
+    "canceled": "Última prueba de restauración: cancelada {{when}}",
     "startedTitle": "Prueba de restauración iniciada.",
     "startedBody": "El resultado aparece aquí cuando termine.",
     "startFailed": "No se pudo iniciar la prueba de restauración.",
@@ -795,7 +881,9 @@
         "failed": "Fallido",
         "pending_approval": "Esperando aprobación"
       }
-    }
+    },
+    "addTarget": "Añadir destino de copia",
+    "useOtherTarget": "Cambiar destino o copias"
   },
   "drillSchedule": {
     "label": "Restore drill",
@@ -803,6 +891,7 @@
     "passed": "Last drill passed",
     "failed": "Last drill failed",
     "running": "Drill running",
+    "canceled": "Última prueba cancelada",
     "trend": "Recent restore drills, oldest first",
     "saveFailed": "Could not save the drill schedule.",
     "choice": {
@@ -943,6 +1032,72 @@
     "more": {
       "label": "Más proveedores",
       "caption": "SFTP, NAS, otro S3"
+    }
+  },
+  "restoreCompare": {
+    "title": "Qué cambia esta restauración",
+    "loading": "Comparando la copia con los archivos actuales...",
+    "failed": "No se pudieron comparar los archivos: {{error}}",
+    "retry": "Reintentar",
+    "delete": "Eliminar",
+    "overwrite": "Sobrescribir",
+    "add": "Añadir",
+    "same": "Los archivos actuales ya coinciden con esta copia.",
+    "unchanged": "Archivos sin cambios: {{count}}.",
+    "leftOut": "Esta copia excluyó {{paths}}. Los archivos actuales de ahí ({{count}}, {{size}}) se eliminarán y no volverán.",
+    "acceptExcluded": "Eliminar definitivamente los archivos actuales de {{paths}}. Esta copia no los contiene.",
+    "incomplete": "Algunos archivos cambiaron durante la lectura, así que pueden faltar algunos.",
+    "showFiles": "Mostrar archivos",
+    "truncated": "La lista está recortada. Los totales de arriba están completos.",
+    "showMore": "Mostrar más"
+  },
+  "cancelRun": {
+    "canceled": "Cancelado",
+    "canceling": "Cancelando...",
+    "keep": "Seguir ejecutando",
+    "backup": {
+      "action": "Cancelar copia",
+      "title": "¿Cancelar esta copia de seguridad?",
+      "body": "La copia incompleta se descarta. Una app en pausa se reanuda y su comando posterior a la copia se ejecuta igualmente."
+    },
+    "restore": {
+      "action": "Cancelar restauración",
+      "title": "¿Cancelar esta restauración?",
+      "body": "Solo es posible hasta que la restauración empieza a reemplazar datos. Hasta entonces nada ha cambiado. Después continúa hasta el final."
+    },
+    "drill": {
+      "action": "Cancelar prueba",
+      "title": "¿Cancelar esta prueba de restauración?",
+      "body": "La copia de prueba se elimina. La copia de seguridad y tus datos activos no se tocan."
+    }
+  },
+  "recipe": {
+    "title": "Receta de respaldo de {{template}}",
+    "description": "Ajustes que la plantilla sugiere para este volumen. Nada cambia hasta que guardes.",
+    "use": "Usar receta",
+    "used": "Rellenado abajo. Revisa los comandos y guarda la política.",
+    "applied": "En uso",
+    "noAccess": "Aplicarla requiere el permiso write:sensitive en esta aplicación.",
+    "offer": "{{template}} tiene una receta de respaldo para este volumen",
+    "review": "Revisar receta",
+    "include": "Aplicar la receta de respaldo de {{template}}",
+    "result": "Receta de respaldo: {{status}}.",
+    "excludes": "Excluye",
+    "hooksWarning": "Estos comandos se ejecutan dentro del contenedor de la aplicación en cada respaldo.",
+    "hooksKept": "Se conservan tus propios comandos de hook. Los de la receta no se usan.",
+    "pause": "Pausa la aplicación mientras se transmite el archivo.",
+    "sqlite": "La pausa mantiene coherente la base de datos SQLite:",
+    "afterRestore": "Después de una restauración",
+    "kind": {
+      "cache": "caché",
+      "thumbnails": "miniaturas",
+      "transcodes": "medios convertidos",
+      "logs": "registros"
+    },
+    "step": {
+      "immich_jobs": "Ejecuta los trabajos de miniaturas y transcodificación de vídeo para todos los elementos en la página de trabajos de Immich.",
+      "nextcloud_maintenance": "Desactiva el modo de mantenimiento de Nextcloud. El respaldo se hace mientras está activo.",
+      "nextcloud_previews": "Vuelve a escanear los datos de aplicaciones de Nextcloud para que se generen de nuevo las vistas previas."
     }
   }
 }

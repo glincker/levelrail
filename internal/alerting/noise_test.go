@@ -3,6 +3,8 @@ package alerting
 import (
 	"context"
 	"errors"
+	"maps"
+	"strings"
 	"testing"
 	"time"
 
@@ -699,5 +701,87 @@ func TestRoute_GroupedAlertMutedByLateSilence_NotSent(t *testing.T) {
 	h := history(t, db)
 	if len(h) != 1 || h[0].Outcome != OutcomeSilenced || h[0].SilenceID != "sil_late" {
 		t.Fatalf("history = %+v", h)
+	}
+}
+
+func TestRoute_AppMuteLeavesServerAlertsAlone(t *testing.T) {
+	ctx := context.Background()
+	nc, db, spy := newRouteFixture(t, NoiseConfig{}, nil)
+	if err := db.CreateSilence(ctx, Silence{ID: "sil_1", Matchers: SilenceMatcher{Apps: []string{"web", DefaultRuleResource}}, StartsAt: t0.Add(-time.Minute), EndsAt: t0.Add(time.Hour), CreatedAt: t0}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveMaintenanceWindow(ctx, MaintenanceWindow{ID: "mw_1", Name: "nightly", Cron: "0 12 * * *", Duration: time.Hour, Scope: ScopeApp, Targets: []string{"web", DefaultRuleResource}, Enabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	send := func(id string, kind Kind, resource string) bool {
+		before := len(spy.events)
+		nc.Route(ctx, Event{Rule: Rule{ID: id, Name: id, Kind: kind, ResourceID: resource, Enabled: true}}, t0.Add(10*time.Minute), spy.send)
+		return len(spy.events) > before
+	}
+	if send("own", KindThreshold, "service:web") {
+		t.Error("the app's own alert was sent, want it muted")
+	}
+	if !send("filed", KindDeployFailed, "service:web") {
+		t.Error("a rule for the whole server was muted by naming the app it is filed under")
+	}
+	if !send("builtin", KindUPSOnBattery, DefaultRuleResource) || !send("builtin-app-kind", KindThreshold, DefaultRuleResource) {
+		t.Error("a built-in alert was muted by an app with the name of its resource")
+	}
+}
+
+func TestForgetApp(t *testing.T) {
+	ctx := context.Background()
+	db := newTestDB(t)
+	now := time.Now().Add(time.Minute)
+	for id, m := range map[string]SilenceMatcher{
+		"only":     {Apps: []string{"web"}, Severities: []string{SeverityWarning}},
+		"both":     {Apps: []string{"WEB", "api"}},
+		"other":    {Apps: []string{"api"}},
+		"everyone": {Severities: []string{SeverityCritical}},
+	} {
+		if err := db.CreateSilence(ctx, Silence{ID: id, Matchers: m, StartsAt: now.Add(-time.Hour), EndsAt: now.Add(time.Hour), CreatedAt: now.Add(-time.Hour)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.CreateSilence(ctx, Silence{ID: "newer", Matchers: SilenceMatcher{Apps: []string{"web"}}, StartsAt: now.Add(-time.Hour), EndsAt: now.Add(time.Hour), CreatedAt: now.Add(time.Second)}); err != nil {
+		t.Fatal(err)
+	}
+	for id, w := range map[string]MaintenanceWindow{
+		"only": {Scope: ScopeApp, Targets: []string{"web"}}, "both": {Scope: ScopeApp, Targets: []string{"web", "api"}},
+		"all": {Scope: ScopeAll}, "node": {Scope: ScopeNode, Targets: []string{"web"}},
+	} {
+		w.ID, w.Name, w.Cron, w.Duration, w.Enabled = id, id, "0 3 * * *", time.Hour, true
+		if err := db.SaveMaintenanceWindow(ctx, w); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.ForgetApp(ctx, "web", now); err != nil {
+		t.Fatal(err)
+	}
+
+	active, err := db.ListActiveSilences(ctx, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, s := range active {
+		got[s.ID] = strings.Join(s.Matchers.Apps, ",")
+	}
+	if want := map[string]string{"both": "api", "other": "api", "everyone": "", "newer": "web"}; !maps.Equal(got, want) {
+		t.Errorf("active silences = %v, want %v", got, want)
+	}
+	if s, err := db.GetSilence(ctx, "only"); err != nil || len(s.Matchers.Apps) != 1 {
+		t.Errorf("ended silence = %+v (%v), want it kept with its app for history", s, err)
+	}
+	windows, err := db.ListMaintenanceWindows(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got = map[string]string{}
+	for _, w := range windows {
+		got[w.ID] = strings.Join(w.Targets, ",")
+	}
+	if want := map[string]string{"both": "api", "all": "", "node": "web"}; !maps.Equal(got, want) {
+		t.Errorf("windows = %v, want %v", got, want)
 	}
 }

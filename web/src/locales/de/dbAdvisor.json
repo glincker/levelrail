@@ -1,0 +1,13 @@
+{
+  "title": "Ergebnisse des Advisors",
+  "openConsole": "In der Konsole öffnen",
+  "empty": "Keine Befunde. Der Advisor sieht nichts, was geändert werden sollte.",
+  "noAccess": "Für die Ergebnisse des Advisors brauchst du Abfragezugriff auf diese Datenbank.",
+  "error": "Der Advisor konnte nicht ausgeführt werden: {{message}}",
+  "truncated": "Es gibt mehr Befunde als das eingestellte Limit.",
+  "severity": {
+    "info": "Info",
+    "warn": "Warnung",
+    "critical": "Kritisch"
+  }
+}

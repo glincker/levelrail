@@ -185,10 +185,18 @@
     "addBuildArg": "Add build arg",
     "buildArgValuePlaceholder": "value"
   },
+  "composeProfiles": {
+    "title": "Compose profiles",
+    "description": "A deploy from git starts services without a profile, plus the ones you tick here.",
+    "save": "Save profiles",
+    "saved": "Profiles saved. They apply from the next deploy.",
+    "notInFile": "not in the last deployed file",
+    "removes": "The next deploy removes the services of the profiles you unticked."
+  },
   "push": {
     "title": "Deploy with git push",
     "description": "Beta. Push a branch to a remote on this server and it builds and deploys that exact commit. Clone and fetch are not supported.",
-    "off": "Git push deploy is off. It is a beta feature and off by default.",
+    "off": "Git push deploy is off. Turn it on to push code straight to this server.",
     "turnOn": "Turn on in Beta features",
     "notEnabled": "Not enabled for this app. Enabling it creates a push token, shown once.",
     "enable": "Enable git push",
@@ -217,7 +225,9 @@
     "revoking": "Turning off",
     "revokeTitle": "Turn off git push for this app?",
     "revokeBody": "The push token stops working immediately. Deploys from other sources are not affected.",
-    "revoked": "Git push turned off."
+    "revoked": "Git push turned off.",
+    "composePath": "A push builds and deploys every service of {{path}} at that commit.",
+    "composeDetected": "A push builds and deploys every service of the compose file at the top of the repository."
   },
   "ciGate": {
     "title": "Wait for CI before deploying",
@@ -274,5 +284,17 @@
     "copyFailed": "Could not copy the diagnosis",
     "ask": "Ask the assistant",
     "seed": "Why did deploy {{deploy}} of app {{app}} fail? Check its logs and diagnosis and suggest a fix."
+  },
+  "rootPicker": {
+    "browse": "Browse folders",
+    "title": "Choose the root directory",
+    "up": "Up",
+    "use": "Use this folder",
+    "loading": "Loading folders",
+    "errorHint": "Could not list the repository. You can still type the path above.",
+    "retry": "Try again",
+    "settings": "GitHub settings",
+    "search": "Find a folder",
+    "empty": "No folders here."
   }
 }

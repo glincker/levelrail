@@ -41,6 +41,7 @@ export const SETTING_ICONS: Record<
   buildCache: DatabaseGlassIcon,
   buildRunner: CpuGlassIcon,
   port: PlugGlassIcon,
+  registryLogin: KeyGlassIcon,
   strategy: RocketGlassIcon,
   rolloutPolicy: LayersGlassIcon,
   hooks: TerminalGlassIcon,

@@ -10,5 +10,19 @@
   "emptyTitle": "Nenhum app ainda",
   "emptyBody": "Faça o deploy de um app e ele aparece aqui.",
   "loadFailed": "Não foi possível carregar seus apps.",
-  "more": "Mostrar mais"
+  "more": "Mostrar mais",
+  "group": "Agrupar por projeto",
+  "noProject": "Sem projeto",
+  "otherProject": "Outro projeto",
+  "groupFailed": "Não foi possível carregar seus projetos, então os apps não estão agrupados.",
+  "arrange": "Organizar",
+  "done": "Concluir",
+  "reset": "Redefinir ordem",
+  "arrangeHint": "Mova ou oculte blocos. O layout fica salvo neste navegador.",
+  "moveBack": "Mover {{name}} para antes",
+  "moveForward": "Mover {{name}} para depois",
+  "moved": "{{name}} agora é {{position}} de {{total}}",
+  "hideApp": "Ocultar {{name}}",
+  "showApp": "Mostrar {{name}}",
+  "allHidden": "Todos os apps carregados estão ocultos. Escolha Organizar para mostrar um novamente."
 }

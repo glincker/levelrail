@@ -8,6 +8,10 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/prcommand"
+	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/webhook"
 )
 
 // advancingClock moves the fixture's clock only when step is called.
@@ -180,5 +184,33 @@ func TestPRCommentRefusalAudit_ClaimFailureLogged(t *testing.T) {
 	}
 	if got := f.refusals(); len(got) != 0 {
 		t.Fatalf("rows = %+v, want none without a claim", got)
+	}
+}
+
+// The same login on another forge, instance or account must not share a window.
+func TestPRCommentRefusalAudit_KeyedByAccount(t *testing.T) {
+	f := newPRCmdFixture(t, testPRCommentConfig(), false)
+	advancingClock(f)
+	send := func(host, provider string, id int64) {
+		ev := webhook.IssueCommentEvent{Provider: provider, Commenter: "octo", CommenterID: id, Number: 7, RepoFullName: "org/web"}
+		f.rt.auditPRRefusalWindowed(context.Background(), f.rt.prCommands, "web", store.GitSource{RepoURL: "https://" + host + "/org/web.git"}, ev, prcommand.Status, prRefusedCommandsOff)
+	}
+	send("a.example.com", webhook.CommentProviderGitea, 5)
+	send("a.example.com", webhook.CommentProviderGitea, 5)
+	send("b.example.com", webhook.CommentProviderGitea, 5)
+	send("a.example.com", webhook.CommentProviderGitLab, 5)
+	send("a.example.com", webhook.CommentProviderGitea, 6)
+	entries, err := f.db.ListAuditEntries(context.Background(), 200, nil, store.AuditEntryFilter{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := 0
+	for _, e := range entries {
+		if e.Action == auditActionPRCommandRefused {
+			rows++
+		}
+	}
+	if rows != 4 {
+		t.Fatalf("rows = %d, want one per account", rows)
 	}
 }

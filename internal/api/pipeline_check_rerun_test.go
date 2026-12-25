@@ -106,7 +106,7 @@ func TestCheckRerun_WriterRerunsOnceAcrossRedelivery(t *testing.T) {
 
 func TestCheckRerun_ForkAndHeldRefused(t *testing.T) {
 	f, old := newCheckRerunFixture(t, store.PipelineIsolationFork)
-	f.gh.pr = prCmdOpenPR("evil/web", "main")
+	f.gh.pr = prCmdOpenPR("evil/web")
 	if err := f.db.SetGitSourcePRCommentCommandsForks(context.Background(), "web", true); err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +120,7 @@ func TestCheckRerun_ForkAndHeldRefused(t *testing.T) {
 	if _, err := f.db.ExecContext(context.Background(), `DELETE FROM pr_comment_commands`); err != nil {
 		t.Fatal(err)
 	}
-	f.gh.pr = prCmdOpenPR("org/web", "main")
+	f.gh.pr = prCmdOpenPR("org/web")
 	f.rerequest("octo", f.secret, "d2")
 	if got := len(checkRuns(t, f)); got != 1 {
 		t.Fatalf("held rerun: runs = %d", got)
@@ -235,5 +235,47 @@ func TestRequiredChecks_ListsNamesAndWarnsOnRename(t *testing.T) {
 	f.rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/pipeline-checks", ""))
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "/pipeline/ci / unit") || !strings.Contains(rec.Body.String(), "ci / test") {
 		t.Fatalf("pipeline-checks: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestPRComment_CIRerunAndCancel(t *testing.T) {
+	tests := []struct {
+		name, cmd, login, headRepo string
+		forksOn, running           bool
+		wantRuns                   int
+		wantCancel                 bool
+	}{
+		{name: "writer reruns", cmd: "ci rerun", login: "octo", headRepo: "org/web", wantRuns: 2},
+		{name: "outsider cannot rerun", cmd: "ci rerun", login: "stranger", headRepo: "org/web", wantRuns: 1},
+		{name: "fork refused", cmd: "ci rerun", login: "octo", headRepo: "evil/web", wantRuns: 1},
+		{name: "fork never reruns even with forks on", cmd: "ci rerun", login: "octo", headRepo: "evil/web", forksOn: true, wantRuns: 1},
+		{name: "writer cancels", cmd: "ci cancel", login: "octo", headRepo: "org/web", running: true, wantRuns: 1, wantCancel: true},
+		{name: "outsider cannot cancel", cmd: "ci cancel", login: "stranger", headRepo: "org/web", running: true, wantRuns: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx := context.Background()
+			f, old := newCheckRerunFixture(t, "")
+			f.gh.pr = prCmdOpenPR(tt.headRepo)
+			if err := f.db.SetGitSourcePRCommentCommandsForks(ctx, "web", tt.forksOn); err != nil {
+				t.Fatal(err)
+			}
+			if tt.running {
+				if _, err := f.db.ExecContext(ctx, `UPDATE pipeline_runs SET status = ? WHERE id = ?`, store.PipelineStatusRunning, old.ID); err != nil {
+					t.Fatal(err)
+				}
+			}
+			f.send(commentOpts{body: "/levelrail " + tt.cmd, login: tt.login})
+			if got := len(checkRuns(t, f)); got != tt.wantRuns {
+				t.Errorf("runs = %d, want %d, reply = %q", got, tt.wantRuns, f.gh.lastReply())
+			}
+			run, err := f.db.GetPipelineRun(ctx, old.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := run.CancelRequested || run.Status == store.PipelineStatusCancelled; got != tt.wantCancel {
+				t.Errorf("cancelled = %v, want %v, reply = %q", got, tt.wantCancel, f.gh.lastReply())
+			}
+		})
 	}
 }

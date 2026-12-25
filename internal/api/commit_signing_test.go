@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -154,4 +155,60 @@ func TestCheckoutSeamsRefuseUnallowedCommitsPerApp(t *testing.T) {
 	} else {
 		cleanup()
 	}
+}
+
+// A compose app has no policy of its own, so a commit must satisfy every member's.
+func TestCommitSigning_ComposeAppUsesMemberPolicies(t *testing.T) {
+	repo := t.TempDir()
+	_, goodPub := signedCommit(t, repo, "good", true)
+	_, otherPub := signedCommit(t, t.TempDir(), "other", true)
+	shaOut, err := exec.Command("git", "-C", repo, "rev-parse", "HEAD").Output() //nolint:gosec // test repo
+	if err != nil {
+		t.Fatal(err)
+	}
+	sha := strings.TrimSpace(string(shaOut))
+	e := newPushEnv(t)
+	ctx := context.Background()
+	rec := httptest.NewRecorder()
+	e.rt.Handler().ServeHTTP(rec, authedRequest(t, e.cookie, http.MethodPost, "/api/v1/apps/stack/compose", composeRepoFile))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("seed stack = %d %s", rec.Code, rec.Body.String())
+	}
+	if err := e.db.SaveGitSource(ctx, store.GitSource{ServiceName: "stack", RepoURL: repo, Branch: "main", BuildType: "compose", ComposePath: "compose.yaml"}); err != nil {
+		t.Fatal(err)
+	}
+	check := func(step, want string) {
+		t.Helper()
+		got := ""
+		_, cleanup, err := e.rt.gitCheckoutWithToken(withCommitSigningApp(ctx, "stack"), repo, sha, "")
+		var ce *commitSigningError
+		if errors.As(err, &ce) {
+			got = ce.code
+		} else if err != nil {
+			t.Fatalf("%s: checkout: %v", step, err)
+		} else {
+			cleanup()
+		}
+		if got != want {
+			t.Fatalf("%s: checkout code = %q, want %q", step, got, want)
+		}
+		if code, msg := e.rt.commitSigningRefusal(ctx, "stack", sha); code != want {
+			t.Fatalf("%s: push code = %q %q, want %q", step, code, msg, want)
+		}
+	}
+	policy := func(app, key string) {
+		t.Helper()
+		if err := e.db.SaveCommitSigning(ctx, store.CommitSigning{AppName: app, Required: true, AllowedKeys: []string{key}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check("no policy", "")
+	policy("stack-web", goodPub)
+	check("allowed by the only policy", "")
+	policy("stack-worker", otherPub)
+	check("refused by one member", errCodeCommitUnknownKey)
+	if _, err := e.db.ExecContext(ctx, `UPDATE app_commit_signing SET allowed_keys = '{' WHERE app_name = 'stack-worker'`); err != nil {
+		t.Fatal(err)
+	}
+	check("unreadable policy", errCodeCommitUnverifiable)
 }

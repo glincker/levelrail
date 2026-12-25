@@ -345,7 +345,7 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 	if !p.allowed(ability, name) {
 		return bulkAppResult{Name: name, Status: bulkStatusDenied, Message: "your account lacks the required ability on this app"}
 	}
-	if req.Action == bulkActionSetEnv {
+	if req.Action == bulkActionSetEnv || req.Action == bulkActionStart {
 		defer lockAppName(name)()
 	}
 	svc, err := rt.apps.GetDesiredService(ctx, name)
@@ -355,6 +355,12 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 	if err != nil {
 		rt.logger.Error("api: bulk apps: load app failed", slog.String("error", err.Error()), slog.String("name", name))
 		return bulkAppResult{Name: name, Status: bulkStatusError, Message: "internal error"}
+	}
+	// Before the dry run, so a preview shows the same skip as the real run.
+	if bulkLockedActions[req.Action] {
+		if err := rt.appLockError(ctx, name); err != nil {
+			return bulkAppResult{Name: name, Status: bulkStatusSkipped, Message: err.Error()}
+		}
 	}
 	if isBulkResourceAction(req.Action) {
 		status, msg, before, after := rt.bulkResources(ctx, req, *svc, req.DryRun, rt.auditActorName(ctx, p.actorType, p.actorID, p.actorID))
@@ -388,12 +394,40 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 			return bulkAppResult{Name: name, Status: bulkStatusSkipped, Message: reason}
 		}
 	}
+	releases := false
+	if req.Action == bulkActionStart {
+		refusal, rel, err := rt.startGate(r, *svc)
+		switch {
+		case err != nil:
+			rt.logger.Error("api: bulk apps: approval check failed", slog.String("error", err.Error()), slog.String("name", name))
+			return bulkAppResult{Name: name, Status: bulkStatusError, Message: "approval check failed"}
+		case !svc.Suspended && (rel || refusal != ""):
+			return bulkAppResult{Name: name, Status: bulkStatusSkipped, Message: msgAlreadyRunning}
+		case refusal != "":
+			return bulkAppResult{Name: name, Status: bulkStatusSkipped, Message: refusal}
+		}
+		releases = rel
+	}
 	if req.DryRun {
-		return bulkAppResult{Name: name, Status: bulkStatusWouldRun, Message: req.Action}
+		msg := req.Action
+		if releases {
+			msg = "start, which releases its saved changes without approval"
+		}
+		return bulkAppResult{Name: name, Status: bulkStatusWouldRun, Message: msg}
+	}
+	if releases {
+		if err := rt.detachReleasedCopy(ctx, name); err != nil {
+			rt.logger.Error("api: bulk apps: release saved changes failed", slog.String("error", err.Error()), slog.String("name", name))
+			return bulkAppResult{Name: name, Status: bulkStatusError, Message: "start failed"}
+		}
 	}
 	status, msg := rt.runBulkAction(ctx, r, req, *svc)
 	if status == bulkStatusOK {
 		rt.recordBulkAudit(ctx, r, p, ability, req.Action, name)
+		if releases {
+			rt.auditStartRelease(r, name)
+			msg = msgStartReleasedChanges
+		}
 	}
 	return bulkAppResult{Name: name, Status: status, Message: msg}
 }
@@ -424,7 +458,7 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 		}
 		contractDone()
 	case bulkActionRestart:
-		if err := rt.apps.RestartService(ctx, svc.Name); err != nil {
+		if err := rt.restartRequested(ctx, svc.Name, svc.Suspended); err != nil {
 			return fail("restart", err)
 		}
 	case bulkActionStop, bulkActionStart:
@@ -466,6 +500,8 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 		if st, ok := rt.apps.(appProtectionStore); ok {
 			if p, err := st.GetAppProtection(ctx, svc.Name); err != nil {
 				return fail("delete", err)
+			} else if p != nil && p.Held {
+				return bulkStatusSkipped, p.Reason
 			} else if p != nil {
 				return bulkStatusSkipped, "app is protected: unprotect it first"
 			}
@@ -477,6 +513,11 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 		}
 		if _, held := rt.riskyAppGate(ctx, svc.EnvironmentID); held {
 			return bulkStatusSkipped, "needs approval: delete it individually to go through approval"
+		}
+		if denied, err := rt.siteDeniedWithApp(r, svc); err != nil {
+			return fail("delete", err)
+		} else if denied != "" {
+			return bulkStatusSkipped, deniedSiteMessage(denied)
 		}
 		if _, err := rt.deleteApp(ctx, svc.Name); err != nil {
 			return fail("delete", err)

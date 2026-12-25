@@ -25,6 +25,13 @@ export interface ComposeDeployResponse {
   app_id: string
   services: AppDetail[]
   notices?: ComposeNotice[]
+  // How a template install handled the first login and mail.
+  setup?: {
+    service?: string
+    held: boolean
+    hold_reason?: 'no_primary_domain' | 'opted_out' | 'unknown_login'
+    mail_services?: string[]
+  }
 }
 
 export async function deployCompose(
@@ -32,8 +39,13 @@ export async function deployCompose(
   composeYaml: string,
   nodeId?: string,
   env?: Record<string, string>,
+  templateId?: string,
 ): Promise<ComposeDeployResponse> {
-  const query = nodeId ? `?node_id=${encodeURIComponent(nodeId)}` : ''
+  const params = new URLSearchParams()
+  if (nodeId) params.set('node_id', nodeId)
+  // The server closes a fresh template app for setup only when it knows the template.
+  if (templateId) params.set('template', templateId)
+  const query = params.size > 0 ? `?${params.toString()}` : ''
   // Prompted secrets travel beside the YAML in a JSON envelope, never inside it.
   const hasEnv = env !== undefined && Object.keys(env).length > 0
   const res = await fetch(
@@ -70,12 +82,14 @@ export function useDeployCompose() {
       composeYaml,
       nodeId,
       env,
+      templateId,
     }: {
       name: string
       composeYaml: string
       nodeId?: string
       env?: Record<string, string>
-    }) => deployCompose(name, composeYaml, nodeId, env),
+      templateId?: string
+    }) => deployCompose(name, composeYaml, nodeId, env, templateId),
     onSuccess: (result) => {
       for (const service of result.services) {
         queryClient.setQueryData(appKeys.detail(service.name), service)

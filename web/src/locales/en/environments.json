@@ -105,6 +105,38 @@
     "cancel": "Cancel",
     "confirm": "Remove anyway"
   },
+  "sharedApply": {
+    "pending_one": "{{count}} app still runs with the old value: {{apps}}.",
+    "pending_other": "{{count}} apps still run with the old value: {{apps}}.",
+    "hidden_one": "At least {{count}} app you cannot see also uses these variables and will not be restarted.",
+    "hidden_other": "At least {{count}} apps you cannot see also use these variables and will not be restarted.",
+    "buildTime": "Baked in at build time: {{keys}}. A restart does not apply them, redeploy the apps that use them.",
+    "blocked": "Wait for the current restarts to finish.",
+    "alsoPending": "A restart also applies any other pending change of an app.",
+    "restart": "Restart one at a time",
+    "retry": "Restart the rest",
+    "keepOpen": "Keep this page open until the restarts finish.",
+    "checkFailed": "Saved, but could not check which apps use the changed variables. Restart them yourself. {{error}}",
+    "state": {
+      "waiting": "Waiting",
+      "restarting": "Restarting",
+      "healthy": "Healthy",
+      "skipped_stopped": "Skipped, stopped",
+      "skipped_protected": "Skipped, protected",
+      "refused": "Refused",
+      "failed": "Failed",
+      "not_restarted": "Not restarted"
+    },
+    "reason": {
+      "environment": "Its environment is protected or cannot be read.",
+      "environments": "Could not check which environments are protected: {{detail}}",
+      "app": "The app is protected.",
+      "noRecord": "The server recorded no deploy for the restart.",
+      "timeout": "Not healthy in time.",
+      "unhealthy": "The restart ended as {{detail}}.",
+      "stoppedAfter": "Stopped after {{detail}} failed."
+    }
+  },
   "promoteSoak": {
     "passed": "Minimum healthy time of {{required}} has passed.",
     "waiting": "The source has been healthy and unchanged for {{healthy}}. Promotion needs {{required}}, {{remaining}} left.",
@@ -209,6 +241,30 @@
       "summary": "Each app returns to the image it ran before."
     },
     "undo_of": "Undo of the promotion {{time}}",
-    "undo_of_earlier": "Undo of an earlier promotion"
+    "undo_of_earlier": "Undo of an earlier promotion",
+    "emptyAction": "Promote from {{env}}"
+  },
+  "panel": {
+    "title": "Environments",
+    "compare": "Compare",
+    "ladder": "Set up dev, staging, production",
+    "ladderFailed": "Could not set up environments",
+    "empty": "No environments yet. Create staging or production to tag apps with, from any app's Overview page.",
+    "protected": "Protected",
+    "default": "Default",
+    "makeDefault": "Make default",
+    "makeDefaultLabel": "Make {{name}} the default environment",
+    "defaultSet": "{{name}} is now the default"
+  },
+  "create": {
+    "title": "New environment",
+    "description": "A staging or production label for this project. Tag an app with it from the app's Overview page.",
+    "submit": "Create environment",
+    "pending": "Creating...",
+    "name": "Name",
+    "placeholder": "e.g. staging",
+    "protected": "Protected: require confirmation before a deploy, rollback or promote can target an app in this environment",
+    "created": "Environment \"{{name}}\" created.",
+    "taken": "This project already has an environment with that name."
   }
 }

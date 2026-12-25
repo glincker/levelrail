@@ -119,8 +119,41 @@ def diagnosis():
     }
 
 
-# name: page path, stubbed GET responses by API path, and the heading to scroll to.
+def processes():
+    # The demo has no containers, so counts would read as 0 of N running.
+    def proc(name, replicas, *command):
+        return {"name": name, "replicas": replicas, "running": replicas, **({"command": list(command)} if command else {})}
+
+    return {
+        "processes": [
+            proc("web", 2),
+            proc("scheduler", 1, "node", "scheduler.js"),
+            proc("worker", 2, "node", "worker.js", "--queue", "orders"),
+        ],
+        "release": {"command": ["npm", "run", "db:migrate"], "status": "succeeded"},
+    }
+
+
+def running_bundle(node):
+    # Same gap for the overview: the seeded app is healthy but has no container behind it.
+    if isinstance(node, dict):
+        return {k: True if k == "running" and v is False else running_bundle(v) for k, v in node.items()}
+    return [running_bundle(v) for v in node] if isinstance(node, list) else node
+
+
+# name: page path, stubbed GET responses by API path (patches edit the real response), and the heading to scroll to.
 SHOTS = {
+    "app-overview-page": {
+        "path": "/apps/storefront-api/overview",
+        "stubs": {},
+        "patches": {"/api/v1/apps/storefront-api/bundle": running_bundle},
+        "heading": None,
+    },
+    "app-processes": {
+        "path": "/apps/checkout-worker/services",
+        "stubs": {"/api/v1/apps/checkout-worker/processes": processes},
+        "heading": "Workers and release",
+    },
     "app-request-capture": {
         "path": "/apps/storefront-web/requests",
         "stubs": {"/api/v1/apps/storefront-web/request-capture": request_capture},
@@ -169,7 +202,13 @@ def shoot(context, name, shot, base_url, output, chrome_js, ready_js):
     page.set_viewport_size({"width": 1440, "height": 900})
 
     def answer(route):
-        build = shot["stubs"].get(urlsplit(route.request.url).path)
+        path = urlsplit(route.request.url).path
+        build = shot["stubs"].get(path)
+        patch = shot.get("patches", {}).get(path)
+        if patch and route.request.method == "GET":
+            response = route.fetch()
+            route.fulfill(response=response, json=patch(response.json()))
+            return
         if build is None or route.request.method != "GET":
             route.continue_()
             return

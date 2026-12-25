@@ -66,10 +66,11 @@ func NewChecker(cfg Config) *Checker {
 	marked := probemark.Transport(base.Transport)
 	return &Checker{
 		cfg: cfg,
-		follow: &http.Client{Transport: marked, CheckRedirect: func(_ *http.Request, via []*http.Request) error {
+		follow: &http.Client{Transport: marked, CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			if len(via) > cfg.MaxRedirects {
 				return errTooManyRedirects
 			}
+			dropStoredHeaders(req, via[0], cfg.UserAgent)
 			return nil
 		}},
 		noFollow: &http.Client{Transport: marked, CheckRedirect: func(*http.Request, []*http.Request) error {
@@ -80,12 +81,26 @@ func NewChecker(cfg Config) *Checker {
 	}
 }
 
-func guardControl(_, address string, _ syscall.RawConn) error {
-	if netguard.AllowPrivate() {
-		return nil
+type storedHeadersKey struct{}
+
+// dropStoredHeaders keeps a monitor's header values on the origin they were entered for. The client
+// copies custom headers to every hop, and Authorization and Cookie to subdomains and other ports.
+func dropStoredHeaders(req, first *http.Request, userAgent string) {
+	if sameOrigin(req.URL.String(), first.URL.String()) {
+		return
 	}
+	names, _ := req.Context().Value(storedHeadersKey{}).([]string)
+	for _, name := range names {
+		req.Header.Del(name)
+	}
+	if req.Header.Get("User-Agent") == "" {
+		req.Header.Set("User-Agent", userAgent)
+	}
+}
+
+func guardControl(_, address string, _ syscall.RawConn) error {
 	ap, err := netip.ParseAddrPort(address)
-	if err != nil || netguard.IsBlocked(ap.Addr()) {
+	if err != nil || netguard.Refused(ap.Addr(), netguard.AllowPrivate()) {
 		return netguard.ErrBlockedAddress
 	}
 	return nil
@@ -180,6 +195,11 @@ func classifyTLS(err error) string {
 }
 
 func (c *Checker) checkHTTP(ctx context.Context, m Monitor, headers map[string]string, res *Result) {
+	names := make([]string, 0, len(headers))
+	for k := range headers {
+		names = append(names, k)
+	}
+	ctx = context.WithValue(ctx, storedHeadersKey{}, names)
 	req, err := http.NewRequestWithContext(ctx, m.Spec.Method, m.Spec.URL, nil)
 	if err != nil {
 		res.Reason = ReasonBadRequest
@@ -242,18 +262,15 @@ func classify(err error) string {
 
 // ValidateTarget refuses, at configuration time, a target every probe would refuse.
 func ValidateTarget(ctx context.Context, m Monitor) error {
-	if netguard.AllowPrivate() {
-		return nil
-	}
 	if m.Kind == KindHTTP {
 		if err := netguard.ValidateURL(ctx, m.Spec.URL); err != nil {
 			return fmt.Errorf("%w: url target refused: %s", ErrInvalid, err.Error())
 		}
 		return nil
 	}
-	h := strings.ToLower(m.Spec.Host)
+	h, private := strings.ToLower(m.Spec.Host), netguard.AllowPrivate()
 	// KindTLS shares the host check with tcp.
-	if addr, err := netip.ParseAddr(h); err == nil && netguard.IsBlocked(addr) || h == "localhost" {
+	if addr, err := netip.ParseAddr(h); err == nil && netguard.Refused(addr, private) || h == "localhost" && !private {
 		return fmt.Errorf("%w: host is an internal address", ErrInvalid)
 	}
 	return nil

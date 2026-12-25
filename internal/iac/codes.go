@@ -138,6 +138,14 @@ const (
 // CodeEnvironmentProtected means an App would be bound into a protected environment, which IaC cannot confirm.
 const CodeEnvironmentProtected = "environment_protected"
 
+// Repository codes of an App with spec.source.
+const (
+	// CodeGitConnectionNotFound means an App names a git connection that does not exist or is not unique.
+	CodeGitConnectionNotFound = "git_connection_not_found"
+	// CodeGitSourceRefused means the declared repository cannot replace or use the live connection.
+	CodeGitSourceRefused = "git_source_refused"
+)
+
 // AllCodes lists every frozen code, for docs and guard tests.
 var AllCodes = []string{
 	CodeItemFailed, CodePermissionDenied, CodeUnavailable, CodeReadFailed,
@@ -154,5 +162,5 @@ var AllCodes = []string{
 	CodeComposeModeConflict, CodeComposeUnsupportedKey, CodeComposeRejected, CodeComposeSecretLiteral,
 	CodeComposeVarMissing, CodeComposeNoDeployUnsupported, CodeComposeApplyFailed,
 	CodeSyncSecretInRepo, CodeSyncDiskLow, CodeSyncApplyFailed, CodeEnvironmentProtected,
-	CodeRegistryCredentialNotFound,
+	CodeRegistryCredentialNotFound, CodeGitConnectionNotFound, CodeGitSourceRefused,
 }

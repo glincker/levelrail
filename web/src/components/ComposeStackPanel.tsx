@@ -1,16 +1,36 @@
-import { Suspense, lazy, useMemo } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
+  EllipsisGlassIcon,
   LayersGlassIcon,
+  LockGlassIcon,
+  PauseGlassIcon,
+  PlayGlassIcon,
   RotateCwGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import { useComposeStack, useRedeployCompose } from '../queries/composeStack'
+import {
+  useComposeServiceAction,
+  useComposeStack,
+  useRedeployCompose,
+  type ComposeServiceVerb,
+} from '../queries/composeStack'
 import type { ComposePhase, ComposeStackService } from '../types/compose'
 import { formatAge } from '../lib/format'
 import { ApiError } from '../lib/apiError'
-import { ComposeRollbackDialog, ComposeDownDialog } from './ComposeStackDialogs'
+import { ComposeLockNotice } from './ComposeLockNotice'
+import {
+  ComposeRollbackDialog,
+  ComposeDownDialog,
+  ComposeStopServiceDialog,
+} from './ComposeStackDialogs'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { DataTableCard } from '@/components/ui/data-table-card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -51,6 +71,8 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
   const { t } = useTranslation('compose')
   const stack = useComposeStack(appId)
   const redeploy = useRedeployCompose(appId ?? '')
+  const serviceAction = useComposeServiceAction(appId ?? '')
+  const [stopping, setStopping] = useState<string | null>(null)
   const columns = useMemo<ResponsiveColumn<ComposeStackService>[]>(
     () => [
       {
@@ -72,9 +94,17 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
         header: t('stack.columns.status'),
         cell: (svc) => (
           <div className="min-w-0">
-            <Badge variant={READY_VARIANT[svc.ready]}>
-              {t(`stack.ready.${svc.ready}`)}
-            </Badge>
+            <span className="flex flex-wrap items-center gap-1">
+              <Badge variant={READY_VARIANT[svc.ready]}>
+                {t(`stack.ready.${svc.ready}`)}
+              </Badge>
+              {svc.protected ? (
+                <Badge variant="warning">
+                  <LockGlassIcon size="1.2em" aria-hidden="true" />
+                  {t('locked.badge')}
+                </Badge>
+              ) : null}
+            </span>
             {svc.reason ? (
               <p className="mt-1 truncate text-xs text-muted-foreground">
                 <ClipReveal text={svc.message} />
@@ -134,6 +164,10 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
   }
 
   const data = stack.data
+  const anyLocked = data.services.some((s) => s.protected)
+  const unhealthy = data.services.filter(
+    (s) => s.ready === 'False' && !s.suspended,
+  )
   const runRedeploy = (service?: string) => {
     redeploy.mutate(service, {
       onSuccess: (res) =>
@@ -145,6 +179,26 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
         }),
       onError: (err) => toast.add({ title: err.message, type: 'error' }),
     })
+  }
+
+  const runAction = (service: string, verb: ComposeServiceVerb) => {
+    const done = {
+      start: 'serviceActions.started',
+      stop: 'serviceActions.stopped',
+      restart: 'serviceActions.restarted',
+    } as const
+    serviceAction.mutate(
+      { service, verb },
+      {
+        onSuccess: () =>
+          toast.add({ title: t(done[verb], { service }), type: 'success' }),
+        onError: (err) => toast.add({ title: err.message, type: 'error' }),
+      },
+    )
+  }
+
+  const restartUnhealthy = () => {
+    for (const svc of unhealthy) runAction(svc.key, 'restart')
   }
 
   return (
@@ -185,7 +239,7 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
             type="button"
             size="sm"
             variant="outline"
-            disabled={redeploy.isPending}
+            disabled={redeploy.isPending || anyLocked}
             onClick={() => {
               runRedeploy()
             }}
@@ -193,12 +247,30 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
             <RotateCwGlassIcon size="1.4em" />
             {t('stack.redeployAll')}
           </Button>
+          {unhealthy.length > 0 ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={serviceAction.isPending}
+              onClick={restartUnhealthy}
+            >
+              <RotateCwGlassIcon size="1.4em" />
+              {t('stack.restartUnhealthy', { n: unhealthy.length })}
+            </Button>
+          ) : null}
           <ComposeRollbackDialog
             appId={data.app_id}
             currentRevision={data.revision}
+            services={data.services}
           />
           <ComposeDownDialog appId={data.app_id} />
         </div>
+        {anyLocked ? (
+          <div className="border-b border-border p-(--glinr-card-pad)">
+            <ComposeLockNotice services={data.services} />
+          </div>
+        ) : null}
         <ResponsiveTable
           flush
           rows={data.services}
@@ -225,17 +297,75 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
                 aria-label={t('stack.redeployServiceLabel', {
                   service: svc.key,
                 })}
-                disabled={redeploy.isPending}
+                disabled={redeploy.isPending || svc.protected}
                 onClick={() => {
                   runRedeploy(svc.key)
                 }}
               >
                 {t('stack.redeployService')}
               </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t('serviceActions.menu', {
+                        service: svc.key,
+                      })}
+                    />
+                  }
+                >
+                  <EllipsisGlassIcon size="1.4em" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      runAction(svc.key, 'restart')
+                    }}
+                  >
+                    <RotateCwGlassIcon size="1.4em" />
+                    {t('serviceActions.restart')}
+                  </DropdownMenuItem>
+                  {svc.suspended ? (
+                    <DropdownMenuItem
+                      onClick={() => {
+                        runAction(svc.key, 'start')
+                      }}
+                    >
+                      <PlayGlassIcon size="1.4em" />
+                      {t('serviceActions.start')}
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem
+                      onClick={() => {
+                        setStopping(svc.key)
+                      }}
+                    >
+                      <PauseGlassIcon size="1.4em" />
+                      {t('serviceActions.stop')}
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           )}
         />
       </DataTableCard>
+      <ComposeStopServiceDialog
+        service={stopping}
+        dependents={data.services
+          .filter((s) => s.depends_on?.includes(stopping ?? ''))
+          .map((s) => s.key)}
+        onOpenChange={(open) => {
+          if (!open) setStopping(null)
+        }}
+        onConfirm={() => {
+          if (stopping) runAction(stopping, 'stop')
+          setStopping(null)
+        }}
+      />
       <Suspense fallback={null}>
         <ComposeSchedulesCard appId={data.app_id} />
       </Suspense>

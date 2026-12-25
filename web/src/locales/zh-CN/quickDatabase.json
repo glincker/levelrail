@@ -1,0 +1,28 @@
+{
+  "title": "新建数据库",
+  "subtitle": "在 {{app}} 旁创建并连接到它。",
+  "engine": "引擎",
+  "name": "数据库名称",
+  "submit": "创建并连接",
+  "creating": "正在创建...",
+  "connecting": "正在连接...",
+  "connectAgain": "重新连接",
+  "cancel": "取消",
+  "done": "完成",
+  "linkFailed": "数据库已存在，但无法连接: {{error}}",
+  "provisioning": "{{name}} 已作为 {{envVar}} 连接。正在等待启动...",
+  "ready": "{{name}} 正在运行，并已作为 {{envVar}} 连接。",
+  "problem": {
+    "required": "请输入名称。",
+    "reserved": "该名称为引擎保留名称。",
+    "taken": "已存在同名数据库。"
+  },
+  "section": "数据库",
+  "add": "添加数据库",
+  "afterCreate": {
+    "createFailed": "{{app}} 已创建，但数据库创建失败: {{error}}",
+    "linkFailed": "{{app}} 已创建，但无法连接 {{name}}: {{error}}",
+    "retry": "应用保持不变。请在它的集成标签页重试。",
+    "open": "打开集成"
+  }
+}

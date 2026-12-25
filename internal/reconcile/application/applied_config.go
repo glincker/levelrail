@@ -76,16 +76,42 @@ func (c *Controller) holdApplied(containerName string, snap *store.AppliedConfig
 
 // confirmApplied records containerName's held snapshot now that it is live.
 // Best effort: it must never fail a reconcile.
-func (c *Controller) confirmApplied(ctx context.Context, containerName string) {
+func (c *Controller) confirmApplied(ctx context.Context, containerName string, desired *store.DesiredService) {
 	c.unconfirmedMu.Lock()
 	snap := c.unconfirmed[containerName]
 	delete(c.unconfirmed, containerName)
 	c.unconfirmedMu.Unlock()
-	if c.applied == nil || snap == nil {
+	if c.applied == nil {
 		return
 	}
-	snap.AppliedAt = time.Now()
-	if err := c.applied.SaveAppliedConfig(ctx, *snap); err != nil {
+	// The stored candidate counts, not the snapshot in memory, which a control plane restart loses.
+	if c.releasedStore != nil {
+		promoted, err := c.releasedStore.PromoteReleased(ctx, c.serviceName, containerName, time.Now())
+		if err != nil {
+			// The candidate stays, so the next pass promotes it.
+			slog.Warn("reconcile: released settings not promoted", slog.String("service", c.serviceName), slog.String("container", containerName), slog.String("error", err.Error()))
+			return
+		}
+		if promoted {
+			return
+		}
+	}
+	if snap == nil {
+		// Saved settings must not be recorded as what runs while they may still wait.
+		if c.releasedErr == nil {
+			c.backfillApplied(ctx, containerName, desired)
+		}
+		return
+	}
+	if snap.AppliedAt.IsZero() {
+		snap.AppliedAt = time.Now()
+	}
+	save := c.applied.SaveAppliedConfig
+	if snap.CopyHash != "" && c.releasedStore != nil {
+		save = c.releasedStore.SaveRecreatedConfig
+	}
+	err := save(ctx, *snap)
+	if err != nil {
 		slog.Warn("reconcile: applied config save failed", slog.String("service", c.serviceName), slog.String("container", containerName), slog.String("error", err.Error()))
 		c.unconfirmedMu.Lock()
 		if _, ok := c.unconfirmed[containerName]; !ok {
@@ -93,6 +119,31 @@ func (c *Controller) confirmApplied(ctx context.Context, containerName string) {
 		}
 		c.unconfirmedMu.Unlock()
 	}
+}
+
+// backfillApplied completes, once per container, a snapshot an older version
+// took without the mount and port fields. Without them a later change to
+// either would stay unseen until something else recreated the container.
+func (c *Controller) backfillApplied(ctx context.Context, containerName string, desired *store.DesiredService) {
+	b, ok := c.applied.(interface {
+		BackfillAppliedFields(ctx context.Context, name, release string, fields map[string]string) error
+	})
+	if !ok || releaseOf(containerName) != containerName {
+		return
+	}
+	c.unconfirmedMu.Lock()
+	done := c.backfilled == containerName
+	c.unconfirmedMu.Unlock()
+	if done {
+		return
+	}
+	if err := b.BackfillAppliedFields(ctx, c.serviceName, containerName, store.AppliedMountPortFields(*desired)); err != nil {
+		slog.Warn("reconcile: applied config backfill failed", slog.String("service", c.serviceName), slog.String("error", err.Error()))
+		return
+	}
+	c.unconfirmedMu.Lock()
+	c.backfilled = containerName
+	c.unconfirmedMu.Unlock()
 }
 
 // recordHold publishes when the held previous release is due, writing only

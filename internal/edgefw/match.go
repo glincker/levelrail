@@ -191,18 +191,30 @@ type compiledRule struct {
 	name      string
 	scope     string
 	action    Action
+	dryRun    bool
+	byIP      bool
 	conds     []matcher
 	rateCount int
 	rateWin   int
+	// keepOpen ends the rules only; bans, attack mode and the bot modes still run.
+	keepOpen bool
 }
 
 func compileRule(r Rule) *compiledRule {
-	c := &compiledRule{id: r.ID, name: r.Name, scope: r.Scope, action: r.Action, rateCount: r.RateCount, rateWin: r.RateWindowSeconds}
+	c := &compiledRule{id: r.ID, name: r.Name, scope: r.Scope, action: r.Action, dryRun: r.DryRun, rateCount: r.RateCount, rateWin: r.RateWindowSeconds}
 	c.conds = make([]matcher, len(r.Conditions))
 	for i, cond := range r.Conditions {
 		c.conds[i] = compileCondition(cond)
+		c.byIP = c.byIP || cond.Field == FieldIP
 	}
+	c.keepOpen = r.Action == ActionAllow && strings.HasPrefix(r.Note, AccessPresetNote) && len(r.Conditions) == 1 && r.Conditions[0].Field == FieldPath
 	return c
+}
+
+// decidesAddress reports the rules that still apply to a request the rest of
+// the rules may not stop: every allow, and a deny that names the address.
+func (c *compiledRule) decidesAddress() bool {
+	return c.action == ActionAllow || (c.action == ActionDeny && c.byIP)
 }
 
 func (c *compiledRule) matches(r *Request) bool {

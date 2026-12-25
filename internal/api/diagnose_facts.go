@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/appaddr"
 	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile/application"
@@ -48,6 +49,9 @@ func (rt *Router) diagnoseFacts(ctx context.Context, svc *store.DesiredService, 
 	if buildFailed {
 		rt.addBuildSourceFacts(ctx, svc.Name, &f)
 	}
+	if !buildFailed {
+		f.Addresses = rt.diagnoseAddressFacts(ctx, svc.Name)
+	}
 	if rt.execRuntime == nil || buildFailed {
 		return f
 	}
@@ -64,19 +68,41 @@ func (rt *Router) diagnoseFacts(ctx context.Context, svc *store.DesiredService, 
 	f.ExposedPorts = tcpPorts(rt.imageExposedPorts(pctx, runtime, svc.Image))
 
 	running := false
+	var finished time.Time
 	if ins, ok := runtime.(docker.ExitStateInspector); ok {
 		if st, ierr := ins.InspectExitState(pctx, container); ierr == nil && st != nil {
 			running = st.Running
 			f.OOMKilled = st.OOMKilled
 			if !st.Running {
 				f.HasExit, f.ExitCode = true, st.ExitCode
+				finished = st.FinishedAt
 			}
 		}
+	}
+	if f.HasExit && f.ExitCode == 137 {
+		f.ForcedStop = rt.forcedStopOf(ctx, svc.Name, container, finished)
 	}
 	if running && svc.ExecEnabled {
 		f.ListeningPorts = rt.listeningPorts(pctx, runtime, container)
 	}
 	return f
+}
+
+// diagnoseAddressFacts reads plain variables only, and names no other app:
+// the diagnosis reader may not be allowed to see it.
+func (rt *Router) diagnoseAddressFacts(ctx context.Context, app string) []diagnose.AddressFact {
+	w, err := rt.loadAddressWorld(ctx)
+	if err != nil {
+		rt.logger.Warn("api: diagnose facts: read app addresses failed", slog.String("error", err.Error()), slog.String("name", app))
+		return nil
+	}
+	var out []diagnose.AddressFact
+	for _, f := range appaddr.Analyze(w.world) {
+		if f.App == app && f.Severity != appaddr.SeverityInfo {
+			out = append(out, diagnose.AddressFact{Key: f.Key, Host: f.Host, Port: f.Port})
+		}
+	}
+	return out
 }
 
 // tcpPorts turns image EXPOSE entries such as "8080/tcp" into port numbers.

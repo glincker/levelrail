@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/gitprovider"
 )
 
 // PullRequestAction is a normalized pull-request lifecycle event,
@@ -139,7 +141,8 @@ func IsPullRequestEvent(header http.Header) bool {
 	if header.Get(HeaderGiteaEventType) == "pull_request" {
 		return true
 	}
-	return strings.HasPrefix(header.Get(HeaderBitbucketEventKey), "pullrequest:")
+	key := header.Get(HeaderBitbucketEventKey)
+	return strings.HasPrefix(key, "pullrequest:") && key != bitbucketCommentCreated
 }
 
 // ParsePullRequestEventForProvider dispatches to the right provider's
@@ -360,7 +363,7 @@ func parseGiteaPullRequestEvent(body []byte) (PullRequestEvent, error) {
 		Action: action, Number: p.Number,
 		HeadRef: p.PullRequest.Head.Ref, HeadSHA: p.PullRequest.Head.SHA,
 		BaseRef:          p.PullRequest.Base.Ref,
-		HeadRepoFullName: p.PullRequest.Head.Repo.FullName,
+		HeadRepoFullName: gitprovider.GiteaHeadRepo(p.PullRequest.Head.Ref, p.PullRequest.Head.Repo.FullName),
 		BaseRepoFullName: p.PullRequest.Base.Repo.FullName,
 		Reopened:         isReopenAction(p.Action),
 	}, nil

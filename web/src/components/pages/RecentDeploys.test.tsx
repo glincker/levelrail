@@ -42,7 +42,9 @@ describe('RecentDeploys', () => {
         finished_at: '2026-01-01T00:00:00Z',
       },
     ]
-    render(<RecentDeploys name="docs" onViewAll={vi.fn()} />)
+    render(
+      <RecentDeploys name="docs" onViewAll={vi.fn()} onPublish={vi.fn()} />,
+    )
     expect(
       screen.getByText('copyRow.rolledBackTo:{"id":"dep_abcdef12"}'),
     ).toBeTruthy()
@@ -51,7 +53,9 @@ describe('RecentDeploys', () => {
 
   it('renders at most five rows with sha, message, state and build time', () => {
     h.attempts = Array.from({ length: 7 }, (_, i) => attempt(i))
-    render(<RecentDeploys name="docs" onViewAll={vi.fn()} />)
+    render(
+      <RecentDeploys name="docs" onViewAll={vi.fn()} onPublish={vi.fn()} />,
+    )
     expect(screen.getAllByTestId('deploy-row')).toHaveLength(5)
     expect(screen.getByText('abcdef0')).toBeTruthy()
     expect(screen.getByText('msg 0')).toBeTruthy()
@@ -67,7 +71,9 @@ describe('RecentDeploys', () => {
     vi.stubGlobal('navigator', {
       clipboard: { writeText: vi.fn().mockResolvedValue(undefined) },
     })
-    render(<RecentDeploys name="docs" onViewAll={vi.fn()} />)
+    render(
+      <RecentDeploys name="docs" onViewAll={vi.fn()} onPublish={vi.fn()} />,
+    )
     fireEvent.click(screen.getByLabelText('recent.copySha'))
     expect(h.navigate).not.toHaveBeenCalled()
     fireEvent.click(screen.getByText('msg 1'))
@@ -79,8 +85,23 @@ describe('RecentDeploys', () => {
 
   it('shows an empty line without a table', () => {
     h.attempts = []
-    render(<RecentDeploys name="docs" onViewAll={vi.fn()} />)
+    render(
+      <RecentDeploys name="docs" onViewAll={vi.fn()} onPublish={vi.fn()} />,
+    )
     expect(screen.getByText('recent.none')).toBeTruthy()
     expect(screen.queryByRole('table')).toBeNull()
+  })
+
+  it('offers publishing and git when the site has no deploys', () => {
+    h.attempts = []
+    const onPublish = vi.fn()
+    const onViewAll = vi.fn()
+    render(
+      <RecentDeploys name="docs" onViewAll={onViewAll} onPublish={onPublish} />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'detail.publish' }))
+    fireEvent.click(screen.getByRole('button', { name: 'success.chip.git' }))
+    expect(onPublish).toHaveBeenCalledOnce()
+    expect(onViewAll).toHaveBeenCalledOnce()
   })
 })

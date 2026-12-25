@@ -250,13 +250,13 @@ The app, database and node pages have an **Import YAML** button. It opens a prev
 ### Not supported yet
 
 - `levelrail-cli export` has no node option, so Node documents are not written out. The control plane's export API takes one, but the CLI does not expose it yet.
-- Database placement is not part of a stack. The database API stores only a node selector, and no stack manages it.
+- Apply places a new database on a node but never moves an existing one.
 - A file cannot set `allow_weaken`, and a stack token cannot pass `--secret`.
 - Plain `apply` takes a token from `APP_API_TOKEN`. The OIDC exchange (`POST /api/v1/ci/stack-oidc-exchange`) returns a stack token for `stack plan` and `stack apply` only.
 
 ## Not in scope
 
-Git sync is a recipe, not an engine. Backup schedules, egress policies, node placement, registry credentials and vault env references are not expressible yet and are left as they are.
+Git sync is a recipe, not an engine. Host-path volumes are not expressible and are left as they are.
 
 ## Next steps
 

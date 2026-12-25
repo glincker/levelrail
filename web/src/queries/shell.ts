@@ -18,6 +18,7 @@ import { teamListQueryOptions } from './teams'
 import { setDemoInfo, type DemoInfo } from '../lib/demoStore'
 import { resetPageBundle } from '../lib/pageBundle'
 import { resetShellLive } from '../lib/shellLive'
+import { resetOnboardingTakeover } from '../lib/onboardingTakeover'
 
 export interface ShellOverview {
   sections: Record<string, unknown>
@@ -111,6 +112,8 @@ export function shellCacheReady(): Promise<void> {
 
 // Drops everything read under the old session; brand and demo are public and the shell suspends on them.
 export function clearSessionCache(qc: QueryClient): void {
+  // Another account may sign in on this page load, so leaving setup must not carry over.
+  resetOnboardingTakeover()
   const keep: unknown[] = [
     brandQueryOptions().queryKey[0],
     demoQueryOptions().queryKey[0],

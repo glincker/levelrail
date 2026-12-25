@@ -15,6 +15,10 @@ import (
 func attachVolumeProtection(s *backup.Scheduler, router *api.Router, db *store.DB, runner *backup.Runner, logger *slog.Logger) {
 	// ref: 9e4a89ffebfd
 	live := router.RuntimeSettings
+	s.PruneAudit = db
+	s.PruneNoticeAbove = func(ctx context.Context) int {
+		return live().Int(ctx, runtimesettings.KeyBackupRetentionNoticeAbove)
+	}
 	s.Protector = &backup.VolumeProtector{
 		Store:  db,
 		Logger: logger,

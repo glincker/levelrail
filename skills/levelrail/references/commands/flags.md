@@ -8,10 +8,12 @@ Subcommands: create, delete, get, list, set
 
 ```
 Usage:
-  levelrail-cli flags create <app> --key KEY --name NAME [--description DESC] [--disabled] [--rollout PERCENT] [flags]
+  levelrail-cli flags create <app> --key KEY --name NAME [--description DESC] [--disabled] [--rollout PERCENT]
+      [--env NAME=on|off] [--rule RULE] [flags]
   levelrail-cli flags list <app> [flags]
   levelrail-cli flags get <app> <id> [flags]
   levelrail-cli flags set <app> <id> --name NAME [--description DESC] [--disabled] [--rollout PERCENT] [flags]
+  levelrail-cli flags set <app> <id> [--env NAME=on|off|inherit] [--rule RULE] [--clear-rules] [flags]
   levelrail-cli flags delete <app> <id> [flags]
 
 Manage feature flags: a boolean (plus an optional gradual rollout

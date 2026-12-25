@@ -16,14 +16,15 @@ Usage:
   levelrail-cli logs dump --target ID --from TIME [--to TIME] [--app NAME] [--wait]   archive a time range now
   levelrail-cli logs ls --target ID [--app NAME]       list archived objects
   levelrail-cli logs fetch --target ID --key KEY [--out FILE]   download one archived object (gzip NDJSON)
+  levelrail-cli logs fetch --target ID --app NAME --from TIME [--to TIME] --out FILE [--grep TEXT] [--force]   join a time range (from inclusive, to exclusive; --out - for stdout; dates are UTC)
   levelrail-cli logs query <app> [--level L] [--since 30m] [--deploy ID] [--text T] [--max-lines N]   capped excerpt of the newest matching lines
   levelrail-cli logs search <app> [--q T] [--level L] [--container ID] [--stream S] [--field k=v]... [--since 1h] [--limit N]   full text and structured field search
-  levelrail-cli logs find [--q T] [--level L] [--app A]... [--source app|node|hub]... [--since 1h] [--limit N]   one search across every app you can read
+  levelrail-cli logs find [--q T] [--level L] [--app A]... [--source app|node|hub]... [--since 1h] [--limit N] [--export csv|ndjson|text [--out FILE]]   one search across every app you can read
   levelrail-cli logs failure <app>                     last 200 lines of the crashlooping container or the failed deploy
   levelrail-cli logs access [--app A] [--status 5xx] [--path /p] [--q T] [--since 1h]   search recent HTTP requests at the edge
   levelrail-cli logs signatures <app> [--since 24h] [--new]   top clusters of similar error lines
   levelrail-cli logs saved list|create|run|delete       named searches, optionally shared or pinned to an app
-  levelrail-cli logs alert-from <app> --name N (--count N | --per-minute R) [filters]   alert rule from a search
+  levelrail-cli logs alert-from <app>[,<app>...] --name N (--count N | --per-minute R) [filters]   alert rule from a search
 
 TIME is an RFC3339 timestamp or a duration back from now such as 24h.
 Without --app, a policy or dump covers every app.
@@ -51,14 +52,15 @@ Usage:
   levelrail-cli logs dump --target ID --from TIME [--to TIME] [--app NAME] [--wait]   archive a time range now
   levelrail-cli logs ls --target ID [--app NAME]       list archived objects
   levelrail-cli logs fetch --target ID --key KEY [--out FILE]   download one archived object (gzip NDJSON)
+  levelrail-cli logs fetch --target ID --app NAME --from TIME [--to TIME] --out FILE [--grep TEXT] [--force]   join a time range (from inclusive, to exclusive; --out - for stdout; dates are UTC)
   levelrail-cli logs query <app> [--level L] [--since 30m] [--deploy ID] [--text T] [--max-lines N]   capped excerpt of the newest matching lines
   levelrail-cli logs search <app> [--q T] [--level L] [--container ID] [--stream S] [--field k=v]... [--since 1h] [--limit N]   full text and structured field search
-  levelrail-cli logs find [--q T] [--level L] [--app A]... [--source app|node|hub]... [--since 1h] [--limit N]   one search across every app you can read
+  levelrail-cli logs find [--q T] [--level L] [--app A]... [--source app|node|hub]... [--since 1h] [--limit N] [--export csv|ndjson|text [--out FILE]]   one search across every app you can read
   levelrail-cli logs failure <app>                     last 200 lines of the crashlooping container or the failed deploy
   levelrail-cli logs access [--app A] [--status 5xx] [--path /p] [--q T] [--since 1h]   search recent HTTP requests at the edge
   levelrail-cli logs signatures <app> [--since 24h] [--new]   top clusters of similar error lines
   levelrail-cli logs saved list|create|run|delete       named searches, optionally shared or pinned to an app
-  levelrail-cli logs alert-from <app> --name N (--count N | --per-minute R) [filters]   alert rule from a search
+  levelrail-cli logs alert-from <app>[,<app>...] --name N (--count N | --per-minute R) [filters]   alert rule from a search
 
 TIME is an RFC3339 timestamp or a duration back from now such as 24h.
 Without --app, a policy or dump covers every app.
@@ -83,14 +85,15 @@ Usage:
   levelrail-cli logs saved create <name> [--app NAME] [--q T] [--level L] [--stream S] [--field k=v]... [--range 1h] [--share] [--pin]
   levelrail-cli logs saved run <id> [--limit N]
   levelrail-cli logs saved delete <id>
-  levelrail-cli logs alert-from <app> --name NAME (--count N | --per-minute R) [--q T] [--regex RE] [--level L] [--field k=v]...
+  levelrail-cli logs alert-from <app>[,<app>...] --name NAME (--count N | --per-minute R) [--q T] [--regex RE] [--level L] [--field k=v]...
         [--window 5m] [--cooldown 15m] [--severity S] [--channel ID | --notify-url URL --notify-kind K]
 
 signatures clusters similar error lines (numbers, ids and timestamps are
 normalised away) and prints the top clusters with counts. --new compares with
 the window of equal length just before and marks clusters that are new.
 alert-from creates a log_pattern rule (--count) or a log_level_rate rule
-(--per-minute) from the same filters "logs search" takes.
+(--per-minute) from the same filters "logs search" takes. Give several apps as
+a comma list to create the same rule on each (needs write access to each).
 
 Common flags:
   --token string     API token (default: the credentials file or the API token env var)

@@ -110,9 +110,9 @@ type Context struct {
 	// TLSReal is true when browsers see a publicly trusted certificate for
 	// Domain (ACME, an uploaded certificate, or TLS terminated upstream).
 	TLSReal bool
-	// AppExists reports whether a forwarder's target app exists. Nil skips
-	// the check.
-	AppExists func(name string) bool
+	// AppAvailable reports whether a forwarder's target app exists and the
+	// caller may see it. Nil skips the check.
+	AppAvailable func(name string) bool
 }
 
 // Decode parses the stored JSON for kind into the matching section of p.

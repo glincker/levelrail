@@ -187,9 +187,15 @@ type fakeActions struct {
 	rollback   []string
 	notifies   []string
 	failDeploy error
+	onBuild    func(ctx context.Context, req BuildRequest) error
 }
 
-func (a *fakeActions) Build(_ context.Context, req BuildRequest, log func(string)) (string, error) {
+func (a *fakeActions) Build(ctx context.Context, req BuildRequest, log func(string)) (string, error) {
+	if a.onBuild != nil {
+		if err := a.onBuild(ctx, req); err != nil {
+			return "", err
+		}
+	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	a.builds = append(a.builds, req)

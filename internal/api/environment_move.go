@@ -129,8 +129,23 @@ func (rt *Router) applyEnvironmentMove(ctx context.Context, kind environmentMove
 		if !ok {
 			return errNoDatabaseEnvironmentStore
 		}
+		release, err := rt.holdBranches(ctx, name)
+		if err != nil {
+			return err
+		}
+		defer release()
 		return ds.SetDatabaseEnvironment(ctx, name, targetID)
 	}
+	svc, err := rt.apps.GetDesiredService(ctx, name)
+	if err != nil {
+		return err
+	}
+	// The environment of an app decides whether the branches it uses may be refreshed.
+	release, err := rt.holdBranches(ctx, serviceDatabaseRefs(svc)...)
+	if err != nil {
+		return err
+	}
+	defer release()
 	if err := rt.environments.SetServiceEnvironment(ctx, name, targetID); err != nil {
 		return err
 	}
@@ -141,6 +156,8 @@ func (rt *Router) applyEnvironmentMove(ctx context.Context, kind environmentMove
 
 func (rt *Router) writeMoveError(w http.ResponseWriter, m environmentMove, err error) {
 	switch {
+	case errors.Is(err, errBranchBusy):
+		writeError(w, http.StatusConflict, msgDatabaseBusy)
 	case errors.Is(err, store.ErrServiceNotFound):
 		writeError(w, http.StatusNotFound, "app not found")
 	case errors.Is(err, store.ErrDatabaseNotFound):
@@ -189,6 +206,9 @@ func (rt *Router) applyMoveApproval(ctx context.Context, a store.DeployApproval)
 		return deployApprovalDecisionResponse{}, err
 	}
 	if err := rt.applyEnvironmentMove(ctx, kind, a.ServiceName, a.Image); err != nil {
+		if errors.Is(err, errBranchBusy) {
+			return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusConflict, msgDatabaseBusy}
+		}
 		if errors.Is(err, store.ErrServiceNotFound) || errors.Is(err, store.ErrDatabaseNotFound) {
 			return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusConflict, a.ServiceName + " no longer exists"}
 		}

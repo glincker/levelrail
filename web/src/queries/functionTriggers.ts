@@ -49,9 +49,11 @@ export const triggerKeys = {
   all: ['function-triggers'] as const,
   one: (name: string) => ['function-triggers', 'one', name] as const,
   dead: ['function-triggers', 'dead'] as const,
+  call: (name: string, id: string) =>
+    ['function-triggers', 'call', name, id] as const,
 }
 
-async function request<T>(
+export async function request<T>(
   path: string,
   what: string,
   init?: RequestInit,

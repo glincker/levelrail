@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -135,7 +136,7 @@ func (rt *Router) resolveDNSRecordManager(ctx context.Context, domain string) (d
 		return t.Manager, t.Provider, t.Zone, nil
 	}
 
-	mgr, err := rt.resolveCloudflareRecordManager(ctx)
+	mgr, err := rt.resolveCloudflareRecordManager(ctx, domain)
 	if err != nil {
 		return nil, "", "", err
 	}
@@ -166,8 +167,8 @@ func (rt *Router) resolveDNSRecordManager(ctx context.Context, domain string) (d
 	return mgr, name, zone, nil
 }
 
-func (rt *Router) resolveCloudflareRecordManager(ctx context.Context) (dnsrecords.Manager, error) {
-	token, err := rt.cloudflareDNSToken(ctx)
+func (rt *Router) resolveCloudflareRecordManager(ctx context.Context, domain string) (dnsrecords.Manager, error) {
+	token, err := rt.cloudflareDNSToken(ctx, domain)
 	if err != nil || token == "" {
 		return nil, err
 	}
@@ -175,8 +176,9 @@ func (rt *Router) resolveCloudflareRecordManager(ctx context.Context) (dnsrecord
 }
 
 // cloudflareDNSToken returns the stored Cloudflare token, or "" when the
-// provider is not configured and enabled.
-func (rt *Router) cloudflareDNSToken(ctx context.Context) (string, error) {
+// provider is not configured and enabled. A hub token comes from the account that
+// holds domain's zone; an empty domain means the primary account.
+func (rt *Router) cloudflareDNSToken(ctx context.Context, domain string) (string, error) {
 	if rt.cloudflareDNSTokenResolver == nil {
 		return "", nil
 	}
@@ -191,10 +193,13 @@ func (rt *Router) cloudflareDNSToken(ctx context.Context) (string, error) {
 			return "", fmt.Errorf("api: resolve cloudflare dns token: %w", err)
 		}
 	}
-	if token == "" {
-		token = rt.hubTokenFallback(ctx, cloudflarehub.FeatureDNS)
+	if token != "" {
+		return token, nil
 	}
-	return token, nil
+	if domain == "" {
+		return rt.hubTokenFallback(ctx, cloudflarehub.FeatureDNS), nil
+	}
+	return rt.hubDNSTokenForDomain(ctx, domain)
 }
 
 func (rt *Router) resolveRoute53RecordManager(ctx context.Context) (dnsrecords.Manager, error) {
@@ -322,6 +327,10 @@ func (rt *Router) requireDNSRecordManager(w http.ResponseWriter, r *http.Request
 	}
 
 	mgr, provider, zone, err := rt.dnsRecordManager(r.Context(), domain)
+	if errors.Is(err, cloudflarehub.ErrNoAccountForZone) {
+		writeError(w, http.StatusNotFound, "no connected DNS account manages the zone of this domain")
+		return "", nil, "", "", false
+	}
 	if err != nil {
 		rt.internalError(w, "api: resolve dns record manager failed", err, slog.String("domain", domain))
 		return "", nil, "", "", false

@@ -114,7 +114,10 @@ func (e *moveExecutor) appDataMethod(ctx context.Context, name, from, to string)
 	if err != nil {
 		return "", err
 	}
-	why, err := e.rt.rawCopyRefusal(ctx, *svc, "", from, to)
+	moving, why, err := e.rt.withReleasedMounts(ctx, *svc)
+	if err == nil && why == "" {
+		why, err = e.rt.rawCopyRefusal(ctx, moving, "", from, to)
+	}
 	if err != nil {
 		return "", err
 	}

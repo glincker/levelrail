@@ -33,7 +33,9 @@
     "vaultKey": "Campo",
     "hidesIn": "Oculta em {{seconds}}s",
     "replacePlaceholder": "Novo valor",
-    "valuePlaceholder": "Valor"
+    "valuePlaceholder": "Valor",
+    "retype": "Digite o valor novamente",
+    "retypeBlocked": "Antes de revisar, digite o valor novamente ou remova: {{keys}}."
   },
   "sensitive": {
     "badge": "Sensível",
@@ -53,7 +55,8 @@
     "markSensitive": "Marcar como sensível",
     "markPlain": "Mostrar valor aos leitores",
     "useAutomatic": "Usar detecção automática",
-    "convert": "Converter em segredo"
+    "convert": "Converter em segredo",
+    "rename": "Renomear"
   },
   "toolbar": {
     "add": "Adicionar variável",
@@ -153,6 +156,18 @@
     "pending": "Convertendo...",
     "done": "{{key}} agora é um segredo."
   },
+  "rename": {
+    "title": "Renomear {{key}}",
+    "description": "O valor permanece igual e é movido no servidor. Ele nunca é exibido.",
+    "label": "Novo nome",
+    "consequence": "O app em execução mantém o nome antigo até você reiniciar ou refazer o deploy. Atualize o código que o lê.",
+    "cancel": "Cancelar",
+    "confirm": "Renomear",
+    "pending": "Renomeando...",
+    "done": "{{from}} agora é {{to}}.",
+    "locked": "Este segredo está bloqueado. Renomear mesmo assim? Ele mantém o valor e continua bloqueado.",
+    "confirmLocked": "Renomear segredo bloqueado"
+  },
   "errors": {
     "revealDisabled": "A revelação está desativada neste servidor.",
     "writeOnly": "Os segredos deste app são somente de escrita.",
@@ -161,6 +176,12 @@
   "advanced": {
     "title": "Prévia, branch e comparação de ambientes",
     "description": "Valores usados apenas por deploys de preview e builds por branch, além de uma comparação com outros ambientes."
+  },
+  "runLocally": {
+    "title": "Executar localmente",
+    "description": "Executa um comando no seu computador com as variáveis deste app. Troque npm run dev pelo seu próprio comando.",
+    "withDatabases": "Executa um comando no seu computador com as variáveis deste app e abre uma porta local para cada banco de dados vinculado até terminar. Troque npm run dev pelo seu próprio comando.",
+    "secrets": "Os valores secretos ficam de fora. Ative uma vez com levelrail-cli env run --enable-secrets e adicione --include-secrets. Sua senha é solicitada e nada é gravado no disco."
   },
   "bound": {
     "title": "Recursos conectados",
@@ -272,5 +293,16 @@
   "filter": {
     "label": "Filtrar por nome",
     "none": "Nenhum nome de variável contém \"{{query}}\"."
+  },
+  "note": {
+    "add": "Adicionar nota",
+    "edit": "Editar nota",
+    "title": "Nota sobre {{key}}",
+    "label": "Nota",
+    "placeholder": "O que é e onde obter",
+    "hint": "Quem vê este app pode ler a nota. Não coloque o valor aqui. Apague o texto para remover a nota.",
+    "save": "Salvar nota",
+    "saving": "Salvando...",
+    "cancel": "Cancelar"
   }
 }

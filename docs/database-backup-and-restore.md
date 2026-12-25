@@ -106,7 +106,7 @@ Both the CLI and the dashboard require the database's exact name to confirm. In 
 
 ```text
 $ levelrail-cli backups restore main --backup bkh_p93kd7z1q --confirm main
-restore "rsh_k2n8fq31z" of database "main" from backup "bkh_p93kd7z1q" started; check "levelrail-cli backups list main" for status
+restore "rsh_k2n8fq31z" of database "main" from backup "bkh_p93kd7z1q" started; check "levelrail-cli backups restores main" for status
 ```
 
 List past attempts with `levelrail-cli backups restores <database>`.
@@ -121,7 +121,7 @@ levelrail-cli backups restore-as-new <database> --backup <id> --new-name <name> 
 
 ```text
 $ levelrail-cli backups restore-as-new main --backup bkh_p93kd7z1q --new-name main-staging
-clone-restore "clr_h4t9wpq2m" of database "main" from backup "bkh_p93kd7z1q" into new database "main-staging" started; check "levelrail-cli databases get main-staging" for status
+clone-restore "clr_h4t9wpq2m" of database "main" from backup "bkh_p93kd7z1q" into new database "main-staging" started; check "levelrail-cli backups clone-restores main" for status
 ```
 
 On the dashboard, **Restore** and **Restore as new** sit side by side on every succeeded row of the backup history table. They are separate buttons, not a mode toggle, so the safe action never looks as dangerous as the destructive one. Past attempts show in their own history tables on the same card, and `levelrail-cli backups clone-restores <database>` lists them on the CLI. A failed restore-as-new leaves the new database in place in whatever state the failure left it: delete it and retry.
@@ -244,6 +244,23 @@ point-in-time restore "pitr_k2n8fq31z" of database "main" to "2026-09-21T09:00:0
 
 On the dashboard, the Overview page has a **Point-in-time restore** card, separate from the Backups card: an Enable/Disable toggle, the current recoverable window, base backup history with a manual trigger, and a **Restore to timestamp** dialog whose datetime picker is bounded to the recoverable window.
 
+### Restore without looking up a backup id
+
+Leave out `--base-backup` and give a time or a look-back:
+
+```bash
+levelrail-cli pitr restore orders --target-time 20m --restore-as orders-1405
+levelrail-cli pitr restore orders --target-time 2026-09-21T14:05:00+02:00 --dry-run
+```
+
+The CLI reads the recoverable window and picks the newest succeeded base backup that finished before the target (for MongoDB, a backup inside the captured oplog range, as the dashboard does). It shows the backup, the target in UTC and local time, and what happens to the present data, then asks. With `--restore-as`, `--yes` skips the question. An in-place restore still needs the database name, typed or passed as `--confirm`.
+
+- A time needs a zone (`Z` or an offset). A time in the future or outside the window is refused with the possible window.
+- If the window cannot be read, or two backups could be the right start, nothing is started and the reason or the candidates are printed. Run again with `--base-backup ID`.
+- For Postgres, a base backup taken before a later restore may be on an abandoned timeline, and the history does not say whether that restore was in place. An in-place start then stops; take a new base backup or name one with `--base-backup`.
+- The Postgres, MySQL and MariaDB window does not report gaps in the archived log. The MongoDB captured range does.
+- If the start gets no answer or a server error, the outcome is unclear. Check `pitr restores <database>` before you try again.
+
 ### Postgres into a new database
 
 Add `--restore-as` to recover to any second inside the window without touching the source:
@@ -344,6 +361,36 @@ Limits:
 - MySQL, MariaDB, MongoDB and other engines cannot be masked yet.
 - Masked tables are rewritten, but the copy's write ahead log can still hold original values until it is recycled. Anyone with superuser access to the copy could recover them.
 - Full branches, restores and the shared preview strategy are not masked.
+
+### Refresh a branch on a schedule
+
+A staging branch gets old. A refresh replaces its data with a new copy of its parent, and the branch keeps its name, address, credentials and database users. Open **Branches**, then **Refresh** on the branch, or use the CLI:
+
+```sh
+levelrail-cli databases branch refresh set <database> <branch> --cron "0 3 * * 1" --timezone Europe/Berlin --confirm <branch>
+levelrail-cli databases branch refresh run <database> <branch> --confirm <branch>
+levelrail-cli databases branch refresh show <database> <branch>
+levelrail-cli databases branch refresh pause <database> <branch>
+levelrail-cli databases branch refresh remove <database> <branch>
+```
+
+How a refresh works:
+
+- The new copy is made in a temporary database and masked there with the newest rules. Only a finished, masked copy is loaded into the branch.
+- The load is one transaction. If any step fails, the branch keeps its old data, the run shows the reason and a warning appears in the inbox.
+- The parent is only read, never changed.
+- Everything changed in the branch since the last refresh is replaced, and open connections to the branch are closed.
+
+A refresh is refused when:
+
+- the branch is protected, promoted, not ready, or part of a preview
+- the branch, or an app linked to it, is in a production or protected environment
+- the branch is anonymized and the source database has no masking rules, or the branch is a full copy and the source database has rules
+- the branch is schema only or not Postgres, or a database is stopped, being upgraded or on a remote node
+
+The access of the person who set the schedule is checked again before every run. If they lose it, the schedule is paused. Agents cannot set or start a refresh.
+
+A refresh needs one free branch slot and free disk for the temporary copy. The shortest interval, the number of refreshes at once and the runs kept are [runtime settings](/runtime-settings-deploys).
 
 ## Next steps
 

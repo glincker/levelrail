@@ -158,11 +158,11 @@ func ParseJSON(d Definition, raw json.RawMessage) (string, error) {
 				}
 				items = append(items, str)
 			}
-			c, err := canonicalList(d, items)
+			b, err := json.Marshal(items)
 			if err != nil {
 				return fail(err.Error())
 			}
-			return c, nil
+			s = string(b)
 		default:
 			return fail("value must be a list of strings")
 		}

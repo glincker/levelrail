@@ -55,6 +55,10 @@ const (
 // repaired from inside the control plane.
 var ErrCannotFixHere = errors.New("fixit: cannot be fixed from here")
 
+// ErrNotReady is returned by a fix's Run when a precondition outside the server
+// is not met yet: nothing changed, so it must not count against the fix.
+var ErrNotReady = errors.New("fixit: not ready yet")
+
 // ErrUnknownFix is returned for an id that is not registered.
 var ErrUnknownFix = errors.New("fixit: unknown fix")
 

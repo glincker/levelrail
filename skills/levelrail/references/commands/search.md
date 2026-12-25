@@ -15,7 +15,7 @@ Usage:
 
 Query scopes: app:NAME env:NAME tag:NAME node:NAME kind:KIND, then free text.
 Kinds: app, database, node, domain, template, project, environment, tag, deployment, setting, doc, action,
-external-app, volume, certificate, backup-target, tailscale, env-var.
+external-app, volume, certificate, backup-target, tailscale, env-var, static-site, scheduled-task.
 Example: levelrail-cli search kind:action restart api
 ```
 
@@ -32,7 +32,7 @@ Usage:
 
 Query scopes: app:NAME env:NAME tag:NAME node:NAME kind:KIND, then free text.
 Kinds: app, database, node, domain, template, project, environment, tag, deployment, setting, doc, action,
-external-app, volume, certificate, backup-target, tailscale, env-var.
+external-app, volume, certificate, backup-target, tailscale, env-var, static-site, scheduled-task.
 Example: levelrail-cli search kind:action restart api
 ```
 

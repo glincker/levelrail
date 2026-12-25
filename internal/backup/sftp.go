@@ -173,7 +173,7 @@ func sshDial(ctx context.Context, endpoint string, cfg *ssh.ClientConfig, set SF
 		return nil, err
 	}
 	d := &net.Dialer{Timeout: set.Connect, KeepAlive: 30 * time.Second, Control: sftpDialControl}
-	conn, err := d.DialContext(ctx, "tcp", net.JoinHostPort(host, port))
+	conn, err := netguard.LiveDial(d)(ctx, "tcp", net.JoinHostPort(host, port))
 	if err != nil {
 		return nil, fmt.Errorf("backup: sftp connect: %w", err)
 	}

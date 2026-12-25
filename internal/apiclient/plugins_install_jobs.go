@@ -16,14 +16,16 @@ type InstallJobStep struct {
 
 // InstallJob is a plugin install running or finished on the server.
 type InstallJob struct {
-	ID        string           `json:"id"`
-	PluginID  string           `json:"plugin_id"`
-	Version   string           `json:"version"`
-	State     string           `json:"state"`
-	Steps     []InstallJobStep `json:"steps"`
-	Error     string           `json:"error"`
-	CreatedAt string           `json:"created_at"`
-	UpdatedAt string           `json:"updated_at"`
+	ID       string           `json:"id"`
+	PluginID string           `json:"plugin_id"`
+	Version  string           `json:"version"`
+	State    string           `json:"state"`
+	Steps    []InstallJobStep `json:"steps"`
+	Error    string           `json:"error"`
+	// UndoFailed means the previous version could not be put back; Error says what is stored now.
+	UndoFailed bool   `json:"undo_failed,omitempty"`
+	CreatedAt  string `json:"created_at"`
+	UpdatedAt  string `json:"updated_at"`
 }
 
 // Finished reports whether the job reached a terminal state.
@@ -40,6 +42,8 @@ type InstallJobInput struct {
 	Digest     string   `json:"digest,omitempty"`
 	Abilities  []string `json:"abilities,omitempty"`
 	TrustKeyID string   `json:"trust_key_id,omitempty"`
+	// OutboundHosts keeps an empty list on the wire; nil is left out and not checked.
+	OutboundHosts []string `json:"outbound_hosts,omitzero"`
 }
 
 // InstallJobStarted is the 202 answer of a job start.

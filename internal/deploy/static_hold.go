@@ -18,6 +18,7 @@ type StaticHolds interface {
 // saveStaticSite points the live site at a staged tree, or records it as a
 // held build when the app is locked. A lock lookup failure fails closed.
 func (p *Pipeline) saveStaticSite(ctx context.Context, req Request, site store.StaticSite) (held bool, err error) {
+	site.Owner = req.AppID
 	if p.locks != nil {
 		lock, err := p.locks.GetPublishLock(ctx, req.ServiceName)
 		if err != nil {

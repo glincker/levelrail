@@ -1,0 +1,54 @@
+{
+  "title": {
+    "disable": "¿Desactivar {{name}}?",
+    "remove": "¿Eliminar {{name}}?"
+  },
+  "subtitle": {
+    "disable": "El plugin se detiene y conserva su aprobación.",
+    "remove": "El plugin se detiene y se borra."
+  },
+  "loading": "Comprobando qué lo usa",
+  "none": "No se encontró nada que use este plugin.",
+  "notChecked": "No se pudo comprobar: {{list}}",
+  "source": {
+    "channels": "canales de notificación",
+    "rules": "reglas de alerta",
+    "deploy_targets": "avisos de despliegue",
+    "routes": "rutas de alerta",
+    "on_call": "turnos de guardia",
+    "dns": "ajuste de DNS",
+    "servers": "servidores",
+    "panels": "paneles del tablero"
+  },
+  "channel": "El canal {{name}} deja de entregar",
+  "channelOff": "Canal {{name}} (apagado)",
+  "move": "Mover a otro canal",
+  "rule": "Regla de alerta {{name}} de {{app}}",
+  "deploy": "Avisos de despliegue de {{app}}",
+  "route": "Ruta de alerta {{name}}",
+  "onCall": "Turno de guardia {{name}}",
+  "onCallNote": "Mover el canal no cambia los turnos de guardia. Edítalos en Guardia.",
+  "deviceLogin": "Avisos de aprobación de inicio de sesión",
+  "inlineRule": "La regla de alerta {{name}} de {{app}} envía por este plugin. Asígnale otro canal.",
+  "dns": "Los registros DNS se escriben con este plugin.",
+  "useBuiltinDns": "Usar DNS integrado",
+  "server": "El servidor {{name}} fue creado por este plugin, {{status}}, confirmado por última vez {{at}}. Bórralo primero o conserva el plugin.",
+  "openServer": "Abrir servidor",
+  "openServers": "Abrir servidores",
+  "panels": "Paneles del tablero que desaparecen: {{list}}",
+  "cancel": "Cancelar",
+  "confirm": {
+    "disable": "Desactivar plugin",
+    "remove": "Eliminar plugin"
+  },
+  "anyway": {
+    "disable": "Desactivar de todos modos",
+    "remove": "Eliminar de todos modos"
+  },
+  "done": {
+    "disable": "{{name}} desactivado",
+    "remove": "{{name}} eliminado"
+  },
+  "unreadable": "No se pudo leer qué usa este plugin, así que puede que algo todavía dependa de él.",
+  "retry": "Reintentar"
+}

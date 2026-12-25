@@ -1,0 +1,126 @@
+{
+  "title": "投递",
+  "unreadable": "无法读取邮件队列，因此不知道是否有邮件卡住。",
+  "readAgain": "重新读取",
+  "needsWrite": "你的角色不能操作邮件队列。",
+  "needsRoot": "只有实例管理员可以在此更改 DNS 记录。",
+  "nothingStuck": "没有邮件卡住。",
+  "stuck": "{{total}} 封卡住，按原因分组。",
+  "truncated": "只读取了前 {{total}} 封排队邮件。",
+  "checkNow": "立即检查",
+  "checking": "正在检查",
+  "follow": "{{left}} 封已离开队列，{{failed}} 封再次失败，{{open}} 封仍在发送。",
+  "wentWrong": "{{target}} 之前正确，现在有误。",
+  "messages": "{{total}} 封卡住",
+  "held": "{{total}} 封已暂停",
+  "to": "发往 {{domains}}。",
+  "since": "自 {{time}} 起等待。",
+  "lastTry": "{{total}} 封是最后一次尝试：再失败一次就会退回给发件人。",
+  "retryFrom": "刚刚已重发。{{time}} 之后可再次重试。",
+  "findFix": "查找解决办法",
+  "sendAgain": "重发 {{total}} 封",
+  "sendLastTry": "最后再发送 {{total}} 封",
+  "sendAgainFor": "{{cause}}：重发 {{total}} 封",
+  "giveUp": "放弃 {{total}} 封",
+  "giveUpFor": "{{cause}}：放弃 {{total}} 封",
+  "answers": "接收服务器的回复",
+  "neverChecked": "尚未检查 DNS 记录、反向名称和 25 端口。",
+  "checkedAt": "检查时间：{{time}}。",
+  "partial": "并非所有发件域名都已检查。",
+  "fixDns": "修复 {{domain}} 的 DNS 记录",
+  "setReverse": "将 {{address}} 的反向名称设为：",
+  "copy": "复制",
+  "close": "关闭",
+  "cancel": "取消",
+  "reading": "正在读取",
+  "cause": {
+    "port_blocked": {
+      "title": "无法连接接收服务器",
+      "next": "检查 25 端口。如果被封锁，请联系服务器提供商开放。"
+    },
+    "reverse_name": {
+      "title": "反向名称缺失或错误",
+      "next": "在托管服务器的公司处设置反向 DNS 名称，然后重发。"
+    },
+    "spf": {
+      "title": "无法确认发件人 (SPF)",
+      "next": "接收方无法确认此服务器可以代表该域名发信。添加缺少的 DNS 记录，然后重发。"
+    },
+    "dkim": {
+      "title": "签名被拒绝 (DKIM)",
+      "next": "添加 DKIM 记录，然后重发。"
+    },
+    "dmarc": {
+      "title": "不符合域名规则 (DMARC)",
+      "next": "修复发件域名的 SPF 和 DKIM，然后重发。"
+    },
+    "block_list": {
+      "title": "服务器地址在黑名单中",
+      "next": "请回复中提到的名单移除该地址，然后重发。"
+    },
+    "greylisting": {
+      "title": "接收方要求稍后再试",
+      "next": "无需操作：下一次尝试通常会成功。"
+    },
+    "unknown_address": {
+      "title": "地址不存在",
+      "next": "与发件人核对地址，或放弃该邮件。"
+    },
+    "mailbox_full": {
+      "title": "邮箱已满",
+      "next": "等待收件人腾出空间，或放弃该邮件。"
+    },
+    "certificate": {
+      "title": "安全连接失败",
+      "next": "查看回复：某一方的证书或加密规则不匹配。"
+    },
+    "rate_limit": {
+      "title": "接收方限制此服务器",
+      "next": "一段时间内少发邮件。邮件服务器会自动重试。"
+    },
+    "unknown": {
+      "title": "其他回复",
+      "next": "查看接收服务器的回复。"
+    }
+  },
+  "drop": {
+    "title": "放弃邮件",
+    "subtitle": "此操作无法撤销。",
+    "warning": "将从队列中移除 {{total}} 封邮件。每位发件人都会收到失败通知。",
+    "skipped": "{{total}} 封已不再卡住，保持不变。",
+    "done": "已放弃 {{total}} 封邮件。邮件服务器会通知每位发件人。"
+  },
+  "dns": {
+    "subtitle": "应用前请比较旧值和新值。",
+    "apply": "应用记录",
+    "applied": "已写入 {{total}} 条记录。DNS 传到接收方可能需要一些时间。",
+    "nothing": "区域中的记录已经正确。",
+    "old": "旧值",
+    "new": "新值",
+    "replace": "替换旧值",
+    "undelegated": "该域名尚未使用此 DNS 提供商，因此记录不会生效。",
+    "sendDomain": "{{cause}}：重发 {{domain}} 的邮件",
+    "action": {
+      "add": "添加",
+      "unchanged": "未更改",
+      "replace": "替换",
+      "refused": "需要你的确认"
+    }
+  },
+  "status": {
+    "pass": "正常",
+    "warn": "请检查",
+    "fail": "错误",
+    "unknown": "未知",
+    "skipped": "已跳过"
+  },
+  "check": {
+    "mx": "MX 记录",
+    "spf": "SPF 记录",
+    "dkim": "DKIM 记录",
+    "dmarc": "DMARC 记录",
+    "reverse_name": "反向名称",
+    "port25": "25 端口",
+    "block_list": "黑名单"
+  }
+}

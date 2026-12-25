@@ -227,7 +227,7 @@ func (rt *Router) reservedPublishedPorts(ctx context.Context) map[int]string {
 	for _, p := range rt.firewallRequiredPorts {
 		out[p] = "required by the firewall guard"
 	}
-	for _, p := range rt.hostFirewallSSHPorts {
+	for _, p := range rt.firewallSSHPorts(ctx) {
 		out[p] = "ssh"
 	}
 	return out

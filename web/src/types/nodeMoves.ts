@@ -82,6 +82,36 @@ export interface NodeDrainPlan {
   items: NodeDrainPlanItem[]
   moves: number
   stays: number
+  // Only with ?retire=true; absent on a server that cannot check a retire.
+  retire?: NodeRetireCheck
+}
+
+export interface RetireCloudServer {
+  provision_id: string
+  provider: string
+  region: string
+  name: string
+  server_id: string
+  ip_address: string
+  // Already destroyed at the provider, so only the node record is left.
+  gone?: boolean
+}
+
+export interface RetireVolume {
+  name: string
+  size_bytes?: number
+  moved_from?: string
+}
+
+export interface NodeRetireCheck {
+  cloud_server?: RetireCloudServer
+  cloud_problem?: string
+  replicas: string[] | null
+  containers: string[] | null
+  volumes: RetireVolume[] | null
+  moving?: string
+  // Why containers and volumes could not be read; the lists then prove nothing.
+  unverified?: string
 }
 
 export interface NodeDrainBlocked {

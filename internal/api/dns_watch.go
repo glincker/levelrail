@@ -106,7 +106,7 @@ func (rt *Router) dnsWatchSettings(ctx context.Context) (interval, limit time.Du
 
 // dnsWatchCheck reuses the domain check and certificate status so the watcher and the Domains page agree.
 func (rt *Router) dnsWatchCheck(ctx context.Context, domain, _ string) (dnsstatus.WatchState, error) {
-	resp := rt.runDomainCheckOpts(ctx, domain, rt.publicHost, false, true)
+	resp := rt.runDomainCheckOpts(ctx, domain, rt.advertisedPublicHost(ctx), false, true)
 	switch resp.Status {
 	case domainCheckStatusConnected:
 		cert, err := rt.domainCertStatus(ctx, domain)
@@ -179,6 +179,8 @@ func (rt *Router) dnsWatchVisible(w http.ResponseWriter, r *http.Request) (func(
 		return canSee(app)
 	}, true
 }
+
+func domainsWatchResource(*http.Request) string { return "" }
 
 // AbilityRead: reads watcher state only. Without Accept: text/event-stream it answers a JSON list.
 func (rt *Router) handleDomainsWatch(w http.ResponseWriter, r *http.Request) {

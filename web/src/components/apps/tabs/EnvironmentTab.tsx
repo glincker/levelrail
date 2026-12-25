@@ -8,8 +8,8 @@ import {
 } from '../../env/EnvironmentEditor'
 import { SecretLeaksSection } from '../../env/SecretLeaksSection'
 import { SecretRotationSection } from '../../env/SecretRotationSection'
-import { AppFilesCard } from '../../AppFilesCard'
 import { EnvHealthCard } from '../../env/EnvHealthCard'
+import { RunLocallyCard } from '../../env/RunLocallyCard'
 import { EnvActivityPanel } from '../../EnvActivityPanel'
 import { PreviewEnvOverridesEditor } from '../../PreviewEnvOverridesEditor'
 import { BranchEnvOverridesEditor } from '../../BranchEnvOverridesEditor'
@@ -19,6 +19,14 @@ import {
   CollapsiblePanel,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
+import { PendingChangesNotice } from '../PendingChangesNotice'
+
+const AppFilesCard = lazy(() =>
+  import('../../AppFilesCard').then((m) => ({
+    default: m.AppFilesCard,
+  })),
+)
+const ConnectionsCard = lazy(() => import('../../addresses/ConnectionsCard'))
 
 const EnvContractCard = lazy(() =>
   import('../../env/EnvContractCard').then((m) => ({
@@ -33,6 +41,8 @@ export function EnvironmentTab({ name }: { name: string }) {
 
   return (
     <div className="space-y-6">
+      {/* env_dirty has its own restart alert in the editor; this covers the rest. */}
+      {app.env_dirty ? null : <PendingChangesNotice appName={name} />}
       <EnvironmentEditor app={app} request={request} />
       <Suspense fallback={null}>
         <EnvContractCard
@@ -42,10 +52,16 @@ export function EnvironmentTab({ name }: { name: string }) {
           }}
         />
       </Suspense>
+      <RunLocallyCard appName={app.name} />
       <SecretLeaksSection appName={app.name} />
       <SecretRotationSection appName={app.name} />
-      <AppFilesCard appName={app.name} />
+      <Suspense fallback={null}>
+        <AppFilesCard appName={app.name} />
+      </Suspense>
       <EnvHealthCard appName={app.name} />
+      <Suspense fallback={null}>
+        <ConnectionsCard app={app.name} />
+      </Suspense>
       <EnvActivityPanel appName={app.name} />
       <Collapsible>
         <CollapsibleTrigger className="group/advanced flex items-start justify-between gap-3 py-1">

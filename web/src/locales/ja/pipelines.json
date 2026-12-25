@@ -93,7 +93,16 @@
     "expires": "有効期限",
     "download": "ダウンロード",
     "downloadLabel": "{{job}} のアーティファクトをダウンロード",
-    "retention": "{{date}} まで保持"
+    "retention": "{{date}} まで保持",
+    "view": "ファイルを表示",
+    "viewLabel": "{{job}} のファイルを表示",
+    "viewerTitle": "{{job}} のファイル",
+    "viewerNote": "テキストと画像のみ。HTML と SVG はソースを表示します。",
+    "files": "ファイル",
+    "noFiles": "このアーティファクトにファイルはありません。",
+    "moreFiles": "最初の {{count}} 件のみ表示しています。残りはアーティファクトをダウンロードしてください。",
+    "truncated": "プレビュー上限で切り詰めました。全体はアーティファクトをダウンロードしてください。",
+    "close": "閉じる"
   },
   "webhook": {
     "button": "Webhook",
@@ -216,7 +225,66 @@
     "title": "要対応",
     "failed": "失敗",
     "approve": "承認",
-    "reject": "却下"
+    "reject": "却下",
+    "rerun": {
+      "open": "失敗分を再実行",
+      "title": "失敗した実行を再実行",
+      "subtitle": "過去24時間に失敗した実行です。再実行は、その実行のコミットとパイプラインファイルで失敗したジョブを繰り返すため、デプロイされる場合があります。",
+      "checking": "失敗した実行を確認しています...",
+      "none": "再実行できる過去24時間の失敗はありません。",
+      "more": "ここに表示されている以外にも失敗した実行があります。",
+      "notTicked": "自動では選択されません:",
+      "noDeploy": "デプロイ手順なし",
+      "deploysTo": "デプロイ先の可能性: {{targets}}",
+      "hiddenTargets": "表示権限のないアプリ: {{number}} 件",
+      "starts": "結果によって他のパイプラインが開始されることがあります: {{pipelines}}",
+      "newerDeployment": "デプロイ対象のアプリは、この実行の開始後に再度デプロイされています。再実行すると古いバージョンに戻る可能性があります",
+      "effectsUnknown": "この実行が変更する内容をすべて読み取れませんでした。ほかにもデプロイや開始をする可能性があります",
+      "oldCommit": "再実行では最新ではなく、この実行の古いコミットを使います",
+      "protected": "保護あり",
+      "protectionUnknown": "保護状態は不明",
+      "otherEffects": "コマンド、バックアップ、リリースも実行します",
+      "pick": "{{run}} を再実行",
+      "canDeploy_other": "選択中の{{count}}件はデプロイする可能性があります",
+      "confirm_other": "{{count}}件を再実行",
+      "close": "閉じる",
+      "check": "結果を確認",
+      "progress": "{{total}}件中{{sent}}件を処理しました。",
+      "keepOpen": "このページを開いたままにしてください。",
+      "finished_other": "{{total}}件中{{count}}件を開始しました。開始は成功を意味しません。",
+      "waiting": "待機中",
+      "leftOut": {
+        "newer": "除外: このパイプラインにより新しい実行があります",
+        "changed": "除外: この実行は失敗状態ではなくなりました",
+        "unchecked": "除外: 新しい実行や詳細を確認できませんでした",
+        "sent": "除外: 以前に再実行を送信しましたが応答が不明でした。実行を開いてください。"
+      },
+      "state": {
+        "started": "開始しました",
+        "refused": "拒否されました",
+        "newer": "未送信: より新しい実行があります",
+        "deployed": "未送信: 一覧表示の後で対象のアプリがデプロイされました",
+        "changed": "未送信: 一覧表示の後で実行またはその影響が変わりました",
+        "unchecked": "未送信: 実行を確認できませんでした",
+        "unclear": "応答が不明なため再送していません。実行を開いてください。",
+        "notSent": "未送信"
+      },
+      "outcome": {
+        "passed": "成功",
+        "failedAgain": "再び失敗",
+        "running": "実行中または待機中",
+        "unknown": "結果を読み取れませんでした"
+      },
+      "stopped": {
+        "auth": "停止: セッションが終了しました。もう一度サインインしてください。",
+        "forbidden": "停止: 権限がありません。",
+        "limited": "停止: リクエストが多すぎます。後でもう一度お試しください。"
+      },
+      "leaveTitle": "再実行を中止しますか？",
+      "leaveBody": "未送信の実行は開始されません。送信済みの実行は継続します。",
+      "leave": "中止して移動",
+      "stay": "このまま残る"
+    }
   },
   "runView": {
     "jobsLabel": "ジョブ",
@@ -268,7 +336,7 @@
     "trusted": "同じリポジトリ",
     "why": "一部のステップやシークレットが使えない理由",
     "noSecrets": "パイプラインのシークレットと OIDC トークンは利用できません。シークレットを参照するステップは失敗します。",
-    "noSteps": "run、test、artifact、approval、notify のステップのみ動作します。build、deploy、promote、rollback、backup、run-job は失敗します。",
+    "noSteps": "run、test、artifact、approval、notify のステップのみ動作します。build、deploy、promote、rollback、backup、run-job、release は失敗します。",
     "hardened": "ジョブのコンテナはケーパビリティを削除し、no-new-privileges とプロセス数の上限を設定します。",
     "noCache": "ジョブのキャッシュはマウントされないため、キャッシュなしで開始します。",
     "offControlPlane": "管理者が許可しない限り、ジョブはコントロールプレーンのホストでは実行されません。ビルドノードが必要です。",
@@ -327,6 +395,22 @@
     "coverage": "カバレッジ",
     "coverageLines": "{{total}} 行中 {{covered}} 行",
     "coverageBranches": "分岐 {{value}}%"
+  },
+  "testMute": {
+    "mute": "テストをミュート",
+    "unmute": "ミュートを解除",
+    "badge": "ミュート中",
+    "title": "このテストをミュート",
+    "explain": "失敗がミュート中のテストだけのジョブは成功となり、その旨が表示されます。クラッシュ、タイムアウト、レポートの欠落は引き続き失敗になります。",
+    "reason": "理由",
+    "days": "日数（1 から {{max}}）",
+    "cancel": "キャンセル",
+    "confirm": "ミュート",
+    "listTitle": "ミュート中のテスト",
+    "meta": "{{by}} がミュート、{{until}} まで",
+    "current": "{{until}} までミュート: {{reason}}",
+    "report": "ミュート中の失敗はこのジョブを失敗にしていません: {{names}}",
+    "noAccess": "テストをミュートするにはデプロイ権限が必要です。"
   },
   "testHistory": {
     "title": "テスト履歴: {{name}}",
@@ -427,7 +511,8 @@
       }
     },
     "design": "設計",
-    "designNamed": "{{name}} の設計を表示"
+    "designNamed": "{{name}} の設計を表示",
+    "clearFilters": "フィルターを解除"
   },
   "designer": {
     "edit": "編集",
@@ -439,6 +524,13 @@
     "rename": "名前を変更",
     "close": "ジョブパネルを閉じる",
     "noStage": "ステージなし",
+    "runsOn": "実行先",
+    "runsOnAuto": "自動",
+    "runsOnLabels": "ラベルで指定したサーバー",
+    "labels": "ノードのラベル",
+    "setLabels": "ラベルを設定",
+    "serversFailed": "サーバーを読み込めませんでした。ラベルは引き続き使えます。",
+    "services": "同じサーバー上のサービス: {{names}}",
     "addNeed": "依存先を追加",
     "removeNeed": "{{name}} への依存を解除",
     "moveUp": "ステップ {{number}} を上へ",
@@ -458,11 +550,38 @@
     "removeBody": "ジョブとそのステップは YAML から削除され、他のジョブはこのジョブを待たなくなります。",
     "save": "パイプラインを保存",
     "saved": "パイプラインを保存しました。",
-    "changes_other": "{{count}} 件の変更"
+    "changes_other": "{{count}} 件の変更",
+    "releaseTag": "タグ（任意）",
+    "prerelease": "プレリリース",
+    "releaseHint": "コミットから作成したノート付きで GitHub リリースの下書きを作成します。公開は GitHub で人が行います。タグを省略すると、実行を開始したタグを使います。GitHub App にはコンテンツの書き込み権限が必要です。"
   },
   "stepList": {
     "copied": "リンクをコピーしました",
     "finally": "常に実行",
     "copyLink": "ステップ {{name}} へのリンクをコピー"
+  },
+  "compare": {
+    "title": "実行を比較",
+    "open": "実行を比較",
+    "hide": "比較を隠す",
+    "base": "比較元",
+    "next": "比較先",
+    "job": "ジョブ",
+    "delta": "時間の変化",
+    "change": "結果",
+    "steady": "新たに失敗または遅くなったジョブはありません。",
+    "failedStep": "ステップ {{step}}",
+    "newFailures_one": "{{count}} 件のジョブが新たに失敗",
+    "newFailures_other": "{{count}} 件のジョブが新たに失敗",
+    "slowerJobs_one": "{{count}} 件のジョブが遅くなりました",
+    "slowerJobs_other": "{{count}} 件のジョブが遅くなりました",
+    "kind": {
+      "newFailure": "新たに失敗",
+      "slower": "遅くなった",
+      "fixed": "修正済み",
+      "added": "新規ジョブ",
+      "removed": "削除",
+      "same": "変化なし"
+    }
   }
 }

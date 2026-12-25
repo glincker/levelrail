@@ -61,6 +61,49 @@
       "dead": "Dead lettered"
     }
   },
+  "resend": {
+    "open": "Resend failed events",
+    "title": "Resend failed events to {{name}}",
+    "subtitle": "A test event goes first. Then events are sent one at a time, oldest first.",
+    "disabled": "This webhook is turned off. New events are not queued for it, but events you resend here are still sent.",
+    "reading": "Reading the delivery log",
+    "readFailed": "Could not read the delivery log: {{message}}",
+    "repeat": "Your endpoint may already have processed some of these, so resending repeats their side effects there. Untick any it should not get again. Old events arrive late and out of order. Use the event id to drop duplicates.",
+    "cut": "Only the latest {{limit}} deliveries were read. Older failed events may exist and are not listed here.",
+    "none": "No failed events in the deliveries that were read.",
+    "recentOnly": "Only the last {{hours}} hours",
+    "listLabel": "Failed events",
+    "pick": "Resend {{type}} from {{time}}",
+    "action": "Resend selected ({{total}})",
+    "cancel": "Cancel",
+    "close": "Close",
+    "testing": "Sending a test event first.",
+    "testStatus": "the endpoint answered HTTP {{status}}",
+    "testNoAnswer": "no answer from the endpoint",
+    "testFailed": "The test failed, so nothing was resent: {{message}}",
+    "progress": "{{done}} of {{total}} done.",
+    "keepOpen": "Keep this page open.",
+    "summary": "Delivered: {{delivered}}. Failed: {{failed}}. Unclear: {{unclear}}. Not sent: {{unsent}}.",
+    "stopped": "Stopped after several failures in a row. Check the endpoint before trying again.",
+    "leaveTitle": "Stop resending?",
+    "leaveBody": "Events not sent yet stay failed. An event already queued is still delivered.",
+    "leave": "Stop and leave",
+    "stay": "Keep sending",
+    "state": {
+      "waiting": "Waiting",
+      "sending": "Queued, waiting for the answer",
+      "delivered": "Delivered",
+      "failed": "Failed, HTTP {{status}}",
+      "retrying": "Failed, HTTP {{status}}. The server will retry it.",
+      "unclear": "Unclear. Check the delivery log before sending it again.",
+      "refused": "Not sent",
+      "delivered_elsewhere": "Not sent, already delivered",
+      "queued_elsewhere": "Not sent, already queued",
+      "gone": "Not sent, no longer among the latest deliveries",
+      "unread": "Not sent, its state could not be read",
+      "stopped": "Not sent"
+    }
+  },
   "fields": {
     "name": {
       "help": "A short label for this subscriber."

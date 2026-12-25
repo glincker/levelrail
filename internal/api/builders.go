@@ -209,8 +209,11 @@ func (rt *Router) setBuilderPaused(w http.ResponseWriter, r *http.Request, pause
 		writeError(w, http.StatusConflict, "this node also runs apps; use nodes cordon to stop new work on it")
 		return
 	}
-	if err := rt.nodes.SetNodeSchedulable(r.Context(), v.ID, !paused); errors.Is(err, store.ErrNodeNotFound) {
+	if err := rt.setSchedulable(r.Context(), v.ID, !paused); errors.Is(err, store.ErrNodeNotFound) {
 		writeError(w, http.StatusNotFound, "builder not found")
+		return
+	} else if errors.Is(err, errNodeServerDeleting) {
+		writeError(w, http.StatusConflict, err.Error())
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: pause builder failed", err, slog.String("node_id", v.ID))

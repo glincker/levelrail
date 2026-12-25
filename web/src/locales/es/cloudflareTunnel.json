@@ -55,22 +55,31 @@
     "pick": "Elige el sistema de la máquina que ejecutará el conector. Puede ser distinto de este equipo.",
     "systems": "Sistema operativo",
     "system": {
-      "linux": "Linux",
+      "apt": "Debian, Ubuntu",
+      "rpm": "RHEL, CentOS",
+      "arm": "ARM (Raspberry Pi)",
+      "docker": "Docker",
       "macos": "macOS",
       "windows": "Windows",
-      "docker": "Docker"
+      "nas": "NAS"
     },
     "install": {
-      "linux": "Instala cloudflared (Debian y Ubuntu; otras distribuciones: consulta el repositorio de paquetes de Cloudflare).",
+      "apt": "Instala cloudflared desde el repositorio apt de Cloudflare.",
+      "rpm": "Instala cloudflared desde el repositorio rpm de Cloudflare.",
+      "arm": "Para ARM de 64 bits en un sistema basado en Debian. En 32 bits, cambia arm64 por arm.",
+      "docker": "Docker debe estar instalado. La imagen se descarga en el primer arranque.",
       "macos": "Instala cloudflared con Homebrew.",
       "windows": "Descarga y ejecuta el instalador.",
-      "docker": "Docker debe estar instalado. La imagen se descarga en el primer arranque."
+      "nas": "Activa SSH e instala Container Manager o Docker."
     },
     "run": {
-      "linux": "Instálalo como servicio con el token.",
+      "apt": "Instálalo como servicio con el token.",
+      "rpm": "Instálalo como servicio con el token.",
+      "arm": "Instálalo como servicio con el token.",
+      "docker": "Inicia el contenedor del conector.",
       "macos": "Instálalo como servicio con el token.",
       "windows": "En PowerShell como administrador, instala el servicio.",
-      "docker": "Inicia el contenedor del conector."
+      "nas": "Inicia el contenedor del conector por SSH. En Container Manager, usa la imagen cloudflare/cloudflared y el mismo comando que sigue al nombre de la imagen."
     },
     "verify": "Comprueba que está en marcha. El túnel muestra un conector conectado en un minuto.",
     "download": "Descargar el instalador para Windows",
@@ -88,7 +97,14 @@
     "turnOn": "Activar",
     "open": "Abrir",
     "fix": "Corregir rutas",
-    "settings": "Token y ajustes"
+    "settings": "Token y ajustes",
+    "linked": "Conectado",
+    "noRoutes": "Conectado, añade una ruta",
+    "addRoute": "Añadir una ruta",
+    "retry": "Reintentar",
+    "dockerDown": "Docker no está disponible en este servidor.",
+    "stalled": "Aún sin conexión. Revisa el token y Docker.",
+    "detail": "Detalles"
   },
   "routes": {
     "title": "Rutas",

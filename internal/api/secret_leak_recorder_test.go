@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"io"
 	"log/slog"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -39,6 +40,8 @@ type leakFixture struct {
 	alerts    *alerting.DB
 	telemetry *telemetry.DB
 	collect   func(lines ...string)
+	stream    func(lines ...string) // collect without the flush
+	detector  *telemetry.LeakDetector
 	dir       string
 }
 
@@ -78,15 +81,18 @@ func newLeakFixture(t *testing.T, cfg telemetry.LeakConfig) *leakFixture {
 	quiet := slog.New(slog.NewTextHandler(io.Discard, nil))
 	rec := NewSecretLeakRecorder(db, adb, func(context.Context) time.Duration { return time.Hour }, quiet)
 	detector := telemetry.NewLeakDetector(rec, func(context.Context) telemetry.LeakConfig { return cfg }, quiet)
-	f := &leakFixture{db: db, alerts: adb, telemetry: tel, dir: dir}
+	f := &leakFixture{db: db, alerts: adb, telemetry: tel, dir: dir, detector: detector}
 	n := 0
-	f.collect = func(lines ...string) {
+	f.stream = func(lines ...string) {
 		n++
 		c := telemetry.NewLogCollector(leakFakeLogs(lines), tel, nil, quiet)
 		c.SetLeakDetector(detector)
 		if err := c.StreamOne(ctx, telemetry.LogTarget{ResourceID: "service:web", ContainerID: strings.Repeat("c", n)}); err != nil {
 			t.Fatal(err)
 		}
+	}
+	f.collect = func(lines ...string) {
+		f.stream(lines...)
 		// Run is the only production flusher and is not started here; flush by hand.
 		detector.Flush(ctx)
 	}
@@ -184,5 +190,59 @@ func TestLeakAlertsOffRecordsNothing(t *testing.T) {
 	f.collect("key " + leakFakeOwn)
 	if rows, _ := f.db.ListSecretLeaks(context.Background(), "web", true); len(rows) != 0 || len(f.inbox(t)) != 0 {
 		t.Fatal("detection ran while off")
+	}
+}
+
+func TestResolveSecretLeak(t *testing.T) {
+	ctx := context.Background()
+	f := newLeakFixture(t, leakDefaultCfg)
+	rt := NewRouter(slog.New(slog.NewTextHandler(io.Discard, nil)), testBrand(), f.db)
+	cookie := loginTestSession(t, rt, f.db)
+	f.collect("boot " + leakFakeOwn)
+	open := func() []store.SecretLeak {
+		rows, err := f.db.ListSecretLeaks(ctx, "web", false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return rows
+	}
+	id := open()[0].ID
+	resolve := func(since time.Time) int {
+		body := `{"resolved_since":"` + since.Format(time.RFC3339Nano) + `"}`
+		return rotationDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/secret-leaks/"+id+"/dismiss", body).Code
+	}
+	if code := resolve(time.Now()); code != http.StatusServiceUnavailable {
+		t.Fatalf("without a detector = %d, want 503", code)
+	}
+	rt.SetSecretLeakChecker(f.detector)
+	if code := resolve(time.Now().Add(time.Hour)); code != http.StatusBadRequest {
+		t.Fatalf("future time = %d, want 400", code)
+	}
+	before := time.Now()
+	f.stream("still in memory " + leakFakeOwn)
+	if code := resolve(before); code != http.StatusConflict || len(open()) != 1 {
+		t.Fatalf("unflushed later hit = %d, want 409 and an open finding", code)
+	}
+	time.Sleep(2 * time.Millisecond)
+	if code := resolve(time.Now()); code != http.StatusNoContent || len(open()) != 0 {
+		t.Fatalf("resolve = %d, want 204 and no open finding", code)
+	}
+	time.Sleep(2 * time.Millisecond)
+	f.collect("the fix did not hold " + leakFakeOwn)
+	if len(open()) != 1 {
+		t.Fatal("a later hit must reopen a resolved finding inside the quiet window")
+	}
+	time.Sleep(2 * time.Millisecond)
+	if code := resolve(time.Now()); code != http.StatusNoContent {
+		t.Fatalf("resolve again = %d", code)
+	}
+	// A plain dismissal, even of a resolved finding, keeps the quiet window.
+	if err := f.db.DismissSecretLeak(ctx, "web", id, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(2 * time.Millisecond)
+	f.collect("noise " + leakFakeOwn)
+	if len(open()) != 0 {
+		t.Fatal("a plain dismissal must stay quiet for its window")
 	}
 }

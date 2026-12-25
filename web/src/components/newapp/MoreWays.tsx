@@ -62,6 +62,19 @@ export function MoreWays({
     if (onOpenChange) onOpenChange(way ?? 'none')
     else setLocalOpen(way)
   }
+  const openBuildLog = (appName: string, result: { deployId: string }) => {
+    toast.add({
+      title: t('toast.created', { name: appName }),
+      description: t('toast.watching'),
+      type: 'success',
+    })
+    if (result.deployId) {
+      void navigate({
+        to: '/apps/$name/deploys/$deployId/logs',
+        params: { name: appName, deployId: result.deployId },
+      })
+    }
+  }
 
   return (
     <section
@@ -118,23 +131,9 @@ export function MoreWays({
           className="space-y-2 rounded-container border border-border bg-card p-3 shadow-card"
         >
           {open === 'site' ? (
-            <SitePublisher
-              onPublished={(appName, result) => {
-                toast.add({
-                  title: t('toast.created', { name: appName }),
-                  description: t('toast.watching'),
-                  type: 'success',
-                })
-                if (result.deployId) {
-                  void navigate({
-                    to: '/apps/$name/deploys/$deployId/logs',
-                    params: { name: appName, deployId: result.deployId },
-                  })
-                }
-              }}
-            />
+            <SitePublisher onPublished={openBuildLog} />
           ) : open === 'computer' ? (
-            <DeployFromComputer />
+            <DeployFromComputer onPublished={openBuildLog} />
           ) : (
             <ImportFrontDoor onPlan={onPlan} />
           )}

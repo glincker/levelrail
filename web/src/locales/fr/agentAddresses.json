@@ -1,0 +1,43 @@
+{
+  "title": "Adresses utilisées par les serveurs",
+  "using_one": "{{count}} serveur utilise encore {{address}}. Il continue de fonctionner, même après un redémarrage.",
+  "using_many": "{{count}} serveurs utilisent encore {{address}}. Ils continuent de fonctionner, même après un redémarrage.",
+  "using_other": "{{count}} serveurs utilisent encore {{address}}. Ils continuent de fonctionner, même après un redémarrage.",
+  "unclear_one": "Aucun serveur n'est vu sur {{address}}, mais {{count}} serveur ne peut pas être vérifié.",
+  "unclear_many": "Aucun serveur n'est vu sur {{address}}, mais {{count}} serveurs ne peuvent pas être vérifiés.",
+  "unclear_other": "Aucun serveur n'est vu sur {{address}}, mais {{count}} serveurs ne peuvent pas être vérifiés.",
+  "unused": "Personne n'utilise {{address}}.",
+  "allCurrent": "Tous les serveurs utilisent l'adresse actuelle.",
+  "forget": "Oublier",
+  "forgetLabel": "Oublier {{address}}",
+  "forgotten": "{{address}} est oubliée.",
+  "state": {
+    "current": "Adresse actuelle",
+    "old": "Ancienne adresse",
+    "other": "Nom inconnu",
+    "unknown_ip": "Une adresse IP, on ne sait pas laquelle",
+    "waiting": "En attente de connexion",
+    "offline": "Non connecté"
+  },
+  "notSince": "Non connecté depuis le {{when}}.",
+  "never": "Ne s'est jamais connecté.",
+  "otherHint": "Ce nom n'est pas mémorisé, la prochaine connexion échouera donc. Ajoutez-le ci-dessous ou modifiez le serveur.",
+  "copy": "Copier la commande de changement",
+  "copyLabel": "Copier pour {{name}}",
+  "manual": "Définissez {{line}} là où cet agent est configuré, puis redémarrez l'agent.",
+  "help": "Comment modifier un serveur",
+  "addOpen": "Ajouter une ancienne adresse",
+  "addHint": "Si un serveur a été perdu après un changement précédent, saisissez l'adresse qu'il utilise encore.",
+  "add": "Ajouter",
+  "added": "{{address}} est de nouveau acceptée.",
+  "dialog": {
+    "title": "Oublier {{address}}",
+    "safe": "Aucun serveur n'utilise cette adresse. Ceux qui l'utiliseront plus tard seront refusés.",
+    "risk": "Ces serveurs ne pourront plus se connecter s'ils utilisent cette adresse. Leurs applications continuent de tourner, mais vous ne pourrez plus les gérer avant d'avoir modifié l'agent sur le serveur.",
+    "using": "L'utilise actuellement",
+    "unclear": "L'utilise peut-être, vérification impossible",
+    "force": "Oublier quand même",
+    "cancel": "Annuler",
+    "migration": "Les agents de migration en cours ne figurent pas ici. Si l'un d'eux utilisait cette adresse, relancez-le avec une nouvelle commande."
+  }
+}

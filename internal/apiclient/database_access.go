@@ -176,9 +176,10 @@ type DatabaseNetwork struct {
 		CannotReason string         `json:"cannot_restrict_reason,omitempty"`
 	} `json:"rules"`
 	Scope struct {
-		Current     string `json:"current"`
-		ProjectName string `json:"project_name,omitempty"`
-		Environment string `json:"environment,omitempty"`
+		Current       string `json:"current"`
+		ProjectName   string `json:"project_name,omitempty"`
+		EnvironmentID string `json:"environment_id,omitempty"`
+		Environment   string `json:"environment,omitempty"`
 	} `json:"scope"`
 	TLS struct {
 		Supported  bool   `json:"supported"`

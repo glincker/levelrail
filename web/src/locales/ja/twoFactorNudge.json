@@ -1,24 +1,39 @@
 {
   "title": "2FAでアカウントを保護しましょう",
+  "slides": {
+    "label": "2FAサインインの仕組み",
+    "password": "パスワードが盗まれても、それだけでは入れません。",
+    "phone": "スマートフォンに30秒ごとに新しいコードが表示されます。",
+    "done": "コードを入力すればサインイン完了です。",
+    "pause": "アニメーションを一時停止",
+    "play": "アニメーションを再生"
+  },
   "preview": {
     "label": "サンプルコード（実際のものではありません）",
+    "app": "認証アプリ",
     "account": {
       "google": "Google",
-      "github": "GitHub",
-      "levelrail": "Levelrail"
+      "github": "GitHub"
     }
   },
   "future": "将来、認証アプリが必須になる場合があります。",
   "remind": "1日後に通知",
   "setup": "認証アプリを設定",
-  "rows": {
-    "second": {
-      "title": "Add a second check",
-      "body": "Help protect your account if your login details are stolen."
-    },
+  "intro": {
+    "body": "簡単な3ステップ、約1分で完了します。",
     "app": {
-      "title": "Have an authenticator app ready",
-      "body": "Use an app like 1Password or Google Authenticator. You will add this instance to the app and save your recovery codes."
-    }
+      "title": "認証アプリを開く",
+      "body": "スマートフォンまたはパスワードマネージャーで開きます。"
+    },
+    "scan": {
+      "title": "スキャンして確認",
+      "body": "QRコードをスキャンし、表示された6桁を入力します。"
+    },
+    "recovery": {
+      "title": "リカバリーコードを保存",
+      "body": "スマートフォンを紛失してもサインインできます。"
+    },
+    "worksWith": "対応アプリ",
+    "continue": "続ける"
   }
 }

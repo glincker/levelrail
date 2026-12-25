@@ -116,3 +116,45 @@ func TestAppIntegrationSecretsKey(t *testing.T) {
 		t.Errorf("AppIntegrationSecretsKey() = %q, want %q", got, want)
 	}
 }
+
+func TestAttachmentsLatchEnvDirty(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	seedTagService(t, db, "web")
+	if err := db.SaveBackupTarget(ctx, BackupTarget{ID: "bkt_1", Name: "b", Provider: BackupProviderR2, Endpoint: "https://r2.example.com", Bucket: "b", CreatedAt: "2026-08-14T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	steps := []struct {
+		name  string
+		do    func() error
+		dirty bool
+	}{
+		{"attach storage", func() error { return db.UpdateServiceStorageTarget(ctx, "web", "bkt_1") }, true},
+		{"same storage again", func() error { return db.UpdateServiceStorageTarget(ctx, "web", "bkt_1") }, false},
+		{"detach storage", func() error { return db.UpdateServiceStorageTarget(ctx, "web", "") }, true},
+		{"detach storage again", func() error { return db.UpdateServiceStorageTarget(ctx, "web", "") }, false},
+		{"attach integration", func() error { return db.SaveAppIntegration(ctx, newTestAppIntegration("appint_1", "web", "sentry")) }, true},
+		{"attach integration again", func() error {
+			if err := db.SaveAppIntegration(ctx, newTestAppIntegration("appint_2", "web", "sentry")); !errors.Is(err, ErrAppIntegrationAlreadyAttached) {
+				return errors.New("duplicate attach was not refused")
+			}
+			return nil
+		}, false},
+		{"detach integration", func() error { return db.DeleteAppIntegration(ctx, "appint_1") }, true},
+	}
+	for _, s := range steps {
+		if err := db.RestartService(ctx, "web"); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.do(); err != nil {
+			t.Fatalf("%s: %v", s.name, err)
+		}
+		svc, err := db.GetDesiredService(ctx, "web")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if svc.EnvDirty != s.dirty {
+			t.Errorf("%s: env_dirty = %v, want %v", s.name, svc.EnvDirty, s.dirty)
+		}
+	}
+}

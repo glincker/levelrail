@@ -123,6 +123,7 @@
     "window": "Time window",
     "loading": "Loading",
     "empty": "Nothing recorded in this window.",
+    "widen": "Look back {{window}}",
     "probable": "Probable cause (earliest event):"
   },
   "presets": {
@@ -153,5 +154,13 @@
       }
     },
     "description": "Start from a common rule, or pick Custom to choose any of the nine kinds. Every rule notifies the same way once it fires."
+  },
+  "held": {
+    "label": "Held",
+    "reason": {
+      "quietHours": "Not sent: the channel is in quiet hours.",
+      "rateLimit": "Not sent: the channel reached its rate limit.",
+      "other": "Not sent on purpose. The channel did not fail."
+    }
   }
 }

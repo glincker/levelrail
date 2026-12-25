@@ -2,7 +2,7 @@
   "title": "Log volume",
   "description": "Stored log size per app, noisiest first. An app over its budget has its oldest lines trimmed on the hourly sweep, other apps are never touched.",
   "defaultBudget": "Fleet default budget: {{size}} per app",
-  "noDefaultBudget": "No fleet default budget (set APP_LOG_BUDGET_MB to apply one).",
+  "noDefaultBudget": "No fleet default budget.",
   "loadError": "Could not load log usage.",
   "emptyTitle": "No logs stored yet",
   "emptyDescription": "Once an app writes output, its stored volume shows up here.",

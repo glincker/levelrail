@@ -1,0 +1,11 @@
+{
+  "heading": "Plugins instalados",
+  "notRunning": "Parado",
+  "none": "Nenhum plugin de notificação está instalado.",
+  "browse": "Encontrar plugins de notificação",
+  "loadFailed": "Não foi possível listar os plugins instalados. Recarregue a página para tentar novamente.",
+  "credentialLabel": "Credencial para {{name}}",
+  "credentialHint": "O token ou a chave que este plugin precisa. Fica armazenado cifrado e só é entregue ao plugin quando uma mensagem é enviada.",
+  "stoppedHint": "Este plugin não está em execução, portanto as mensagens serão recusadas. Ative e aprove o plugin primeiro.",
+  "openPlugins": "Abrir plugins"
+}

@@ -15,7 +15,8 @@
     "drain": "Drain",
     "watch": "Post-deploy watch",
     "rollback": "Rollback",
-    "pin": "Rollback pin"
+    "pin": "Rollback pin",
+    "smoke": "Smoke checks"
   },
   "stage": {
     "pending": "Pending",
@@ -220,5 +221,56 @@
     "description": "The app redeploys this earlier release.",
     "consequence": "The app redeploys {{ref}}. Releases after it stay in deploy history.",
     "confirm": "Roll back"
+  },
+  "smoke": {
+    "title": "Smoke checks",
+    "unavailable": "Smoke checks could not be loaded.",
+    "retry": "Try again",
+    "run": "Check now",
+    "running": "Checking",
+    "edit": "Edit",
+    "setUp": "Set up",
+    "answered": "{{code}} in {{ms}} ms",
+    "otherRelease": "This deploy is not the live release. The live release answered:",
+    "state": {
+      "passed": "Passed",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "pending": "Waiting",
+      "off": "Off",
+      "none": "Not checked"
+    },
+    "hint": {
+      "off": "List the paths your app must answer after every deploy. A path that fails sends an alert or rolls the release back.",
+      "waiting": "No result for this deploy yet. Checks run after a release takes traffic."
+    },
+    "trigger": {
+      "auto": "Checked after the deploy",
+      "manual": "Checked by hand"
+    },
+    "form": {
+      "subtitle": "Paths of this app that are requested after every deploy.",
+      "enabled": "Check every deploy",
+      "paths": "Paths and expected status",
+      "path": "Path {{n}}",
+      "status": "Expected status of path {{n}}",
+      "remove": "Remove path {{n}}",
+      "add": "Add a path",
+      "pathsHint": "Up to {{max}} paths. A status is a code, a list or a range, such as 200 or 200-399. Do not put tokens in a path.",
+      "onFailure": "When a check fails",
+      "notify": "Send an alert",
+      "rollback": "Roll back to the previous release",
+      "onFailureHint": "An app that cannot be reached is skipped and never rolled back.",
+      "attempts": "Failed rounds before it counts",
+      "attemptsHint": "One round every {{interval}}.",
+      "timeout": "Time limit per path",
+      "timeoutHint": "For example 5s.",
+      "default": "Default",
+      "nextDeploy": "Applies from the next deploy.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving",
+      "saved": "Smoke checks saved"
+    }
   }
 }

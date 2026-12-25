@@ -26,16 +26,18 @@ func TestTriggerRepoAllowedForTeamScopedCaller(t *testing.T) {
 	seedGitSourceForSchedule(t, db)
 
 	teamCtx := context.WithValue(context.Background(), teamScopeKey{}, &teamScope{roles: map[string]string{"t1": "admin"}})
-	req := httptest.NewRequest(http.MethodPost, "/", nil).WithContext(teamCtx)
-	if !rt.triggerRepoAllowed(req, "web", "https://example.com/org/web") {
-		t.Fatal("stored repo must be allowed")
+	if ok, err := rt.triggerRepoAllowed(teamCtx, "web", "https://example.com/org/web"); err != nil || !ok {
+		t.Fatalf("stored repo = %v, %v; want allowed", ok, err)
 	}
-	if rt.triggerRepoAllowed(req, "web", "https://example.com/org/other.git") {
-		t.Fatal("a different repo must be refused for a team-scoped caller")
+	if ok, err := rt.triggerRepoAllowed(teamCtx, "web", "https://example.com/org/other.git"); err != nil || ok {
+		t.Fatalf("a different repo = %v, %v; want refused for a team-scoped caller", ok, err)
 	}
-	instance := httptest.NewRequest(http.MethodPost, "/", nil)
-	if !rt.triggerRepoAllowed(instance, "web", "https://example.com/org/other.git") {
-		t.Fatal("instance-level caller keeps the existing behavior")
+	if ok, err := rt.triggerRepoAllowed(context.Background(), "web", "https://example.com/org/other.git"); err != nil || !ok {
+		t.Fatalf("instance-level caller = %v, %v; want the existing behavior", ok, err)
+	}
+	rt.gitSources = failingGitSources{rt.gitSources}
+	if ok, err := rt.triggerRepoAllowed(teamCtx, "web", "https://example.com/org/web"); err == nil || ok {
+		t.Fatalf("unreadable git source = %v, %v; want an error", ok, err)
 	}
 }
 

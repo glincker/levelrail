@@ -75,5 +75,67 @@
     "channel_missing": "Kanal existiert nicht mehr",
     "channel_other_project": "Kanal gehört zu einem anderen Projekt",
     "duplicate_channel": "Kanal erhält den Alarm bereits"
+  },
+  "replaceChannel": {
+    "title": "\"{{name}}\" löschen?",
+    "subtitle": "Alles, was diesen Kanal nutzt, sendet nach dem Löschen keine Nachrichten mehr. Dies kann nicht rückgängig gemacht werden.",
+    "checking": "Es wird geprüft, was diesen Kanal nutzt...",
+    "unused": "Keine Alarmregel, Deploy-Nachricht oder Route nutzt diesen Kanal.",
+    "count": {
+      "rule_one": "{{count}} Alarmregel",
+      "rule_other": "{{count}} Alarmregeln",
+      "deploy_one": "{{count}} Deploy-Nachricht",
+      "deploy_other": "{{count}} Deploy-Nachrichten",
+      "route_one": "{{count}} Route",
+      "route_other": "{{count}} Routen"
+    },
+    "item": {
+      "rule": "Alarmregel {{name}} ({{app}})",
+      "deploy": "Deploy-Nachrichten von {{app}}",
+      "route": "Route {{name}}"
+    },
+    "state": {
+      "moved": "verschoben",
+      "failed": "fehlgeschlagen",
+      "unclear": "unklar",
+      "gone": "nutzt ihn nicht mehr",
+      "needsEscalation": "braucht einen anderen Eskalationskanal"
+    },
+    "unchecked": {
+      "title": "Nicht geprüft",
+      "apps": "Die Liste der Apps konnte nicht gelesen werden",
+      "rules": "Alarmregeln von {{app}}",
+      "deploys": "Deploy-Nachrichten von {{app}}",
+      "routes": "Alarmrouten",
+      "defaults": "Standardalarme der Plattform, die hierhin senden können",
+      "visibility": "Nur Apps und Routen geprüft, die Sie mit der aktuellen Auswahl von Organisation und Projekt sehen"
+    },
+    "checkYourself": "Bitte selbst prüfen: Standardalarme der Plattform, Bereitschaftspläne, Formulare, statische Seiten, die Update-Richtlinie, Upgrade-Richtlinien von Datenbanken, notify-Schritte in Pipelines und Zusammenfassungen werden hier nicht aufgeführt.",
+    "target": "Ersatzkanal",
+    "choose": "Kanal auswählen",
+    "noTarget": "Fügen Sie einen weiteren Kanal hinzu oder aktivieren Sie einen, um die Einträge dorthin zu verschieben.",
+    "projectLimit": "Dieser Kanal ist auf ein Projekt beschränkt. Einträge außerhalb davon werden abgelehnt.",
+    "testFirst": "Zuerst wird eine Testnachricht gesendet. Schlägt sie fehl, wird nichts verschoben.",
+    "testFailed": "Die Testnachricht ist fehlgeschlagen, nichts wurde verschoben. {{message}}",
+    "testUnclear": "Keine Antwort auf die Testnachricht, daher wurde nichts verschoben.",
+    "movedCount_one": "{{count}} Eintrag nach {{to}} verschoben.",
+    "movedCount_other": "{{count}} Einträge nach {{to}} verschoben.",
+    "deleted": "Kanal \"{{name}}\" gelöscht.",
+    "kept": "Der Kanal \"{{name}}\" wurde behalten, weil noch etwas zu verschieben oder zu prüfen ist.",
+    "deleteUnclear": "Es ließ sich nicht bestätigen, ob \"{{name}}\" gelöscht wurde.",
+    "deleteRefused": "\"{{name}}\" wurde nicht gelöscht.",
+    "progress": "Fortschritt des Verschiebens",
+    "keepOpen": "Lassen Sie diese Seite geöffnet, bis der Vorgang abgeschlossen ist.",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "deleteAnyway": "Trotzdem löschen",
+    "move": "Verschieben und löschen",
+    "moveTo": "Nach {{to}} verschieben und löschen",
+    "leaveTitle": "Während des Vorgangs verlassen?",
+    "leaveBody": "Der Vorgang läuft weiter, solange das Dashboard geöffnet ist, Sie sehen dann aber nur eine kurze Ergebnismeldung.",
+    "leave": "Verlassen",
+    "stay": "Bleiben",
+    "lost": "Ruhezeiten und die Nachrichtenvorlage werden mit dem Kanal gelöscht.",
+    "lostNotices": "Dieser Kanal verarbeitet Chat-Freigaben oder Hinweise zur Geräteanmeldung. Diese enden mit ihm und werden nicht verschoben, aktivieren Sie sie daher für einen anderen Kanal."
   }
 }

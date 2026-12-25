@@ -1,0 +1,35 @@
+{
+  "title": "Chamadas em espera",
+  "error": "Não foi possível carregar a fila: {{message}}",
+  "counts": "{{waiting}} em espera, {{running}} em execução, {{givenUp}} abandonadas no último dia",
+  "hold": {
+    "stopped": "{{name}} está parada. As chamadas esperam e rodam quando ela iniciar.",
+    "spend_limit": "{{name}} está pausada pelo limite de gastos. As chamadas esperam até o limite permitir.",
+    "server_offline": "O servidor de {{name}} está offline. As chamadas esperam ele voltar.",
+    "deploying": "{{name}} está sendo implantada. As chamadas esperam a implantação terminar.",
+    "timeouts": "{{name}} estourou o tempo várias vezes seguidas. Uma chamada é tentada de tempos em tempos."
+  },
+  "heldNote": "Chamadas em espera não gastam tentativas. Até {{max}} são mantidas.",
+  "oldest": "Chamada mais antiga esperando desde {{time}}",
+  "lastGivenUp": "Última abandonada: {{note}}",
+  "start": "Iniciar função",
+  "send": "Enviar agora",
+  "retry": "Tentar abandonadas ({{n}})",
+  "skip": "Pular a mais antiga",
+  "drop": "Descartar em espera",
+  "confirm": {
+    "title": "Descartar as chamadas em espera ({{n}})?",
+    "body": "Elas não são enviadas para {{name}}. Ficam nas chamadas com falha, onde você pode tentar de novo."
+  },
+  "done": {
+    "release": "Chamadas em envio: {{n}}",
+    "retry": "Chamadas de volta à fila: {{n}}",
+    "skip": "Chamadas puladas: {{n}}",
+    "drop": "Chamadas descartadas: {{n}}"
+  },
+  "confirmRetry": {
+    "title": "Enviar de novo as chamadas abandonadas ({{n}})?",
+    "body": "Elas são enviadas novamente para {{name}}. As puladas ou descartadas por uma pessoa ficam de fora."
+  },
+  "left": "Chamadas deixadas para depois, a fila está cheia: {{n}}"
+}

@@ -6,12 +6,33 @@ import { toast } from '@/components/ui/toast'
 import { isDemoFinalError } from '../lib/apiError'
 import { useDeployServiceTemplateNow } from '../queries/serviceTemplates'
 import { appKeys, setAppProject } from '../queries/apps'
+import { landingService } from '../lib/templateLanding'
 import type { ComposeDeployResponse } from '../queries/compose'
 import { recordRecentTemplate } from '../queries/templateFavorites'
 
 export interface DeployedTemplate {
   templateId: string
   response: ComposeDeployResponse
+}
+
+// Neither deploy route takes a project, so each new service is filed after.
+export function useFileUnderProject() {
+  const { t } = useTranslation('createFrom')
+  const queryClient = useQueryClient()
+  return async (result: ComposeDeployResponse, projectId: string) => {
+    try {
+      await Promise.all(
+        result.services.map((s) => setAppProject(s.name, projectId)),
+      )
+    } catch (error) {
+      toast.add({
+        title: t('picker.failed'),
+        description: error instanceof Error ? error.message : undefined,
+        type: 'error',
+      })
+    }
+    void queryClient.invalidateQueries({ queryKey: appKeys.list() })
+  }
 }
 
 // Shared one-click deploy handler (POST /api/v1/service-templates/{id}/deploy).
@@ -22,29 +43,18 @@ export function useDeployTemplateNow(
   options: { showResult?: boolean; projectId?: string } = {},
 ) {
   const { t } = useTranslation('templates')
-  const { t: tc } = useTranslation('createFrom')
+  const fileUnder = useFileUnderProject()
   const queryClient = useQueryClient()
   const deployNow = useDeployServiceTemplateNow()
   const navigate = useNavigate()
   const [deployed, setDeployed] = useState<DeployedTemplate | null>(null)
 
-  // One-click deploy takes no project, so each new service is filed after.
-  async function fileUnder(result: ComposeDeployResponse, projectId: string) {
-    try {
-      await Promise.all(
-        result.services.map((s) => setAppProject(s.name, projectId)),
-      )
-    } catch (error) {
-      toast.add({
-        title: tc('picker.failed'),
-        description: error instanceof Error ? error.message : undefined,
-        type: 'error',
-      })
-    }
-    void queryClient.invalidateQueries({ queryKey: appKeys.list() })
-  }
-
   function deploy(templateId: string) {
+    // A second click elsewhere would replace the pending deploy and lose its result.
+    if (deployNow.isPending) {
+      toast.add({ title: t('result.stillDeploying'), type: 'info' })
+      return
+    }
     deployNow.mutate(templateId, {
       onSuccess: (result) => {
         void recordRecentTemplate(queryClient, templateId)
@@ -54,7 +64,7 @@ export function useDeployTemplateNow(
           setDeployed({ templateId, response: result })
           return
         }
-        const landingName = result.services[0]?.name ?? result.app_id
+        const landingName = landingService(result)?.name ?? result.app_id
         toast.add({
           title: t('result.toastDeployed', { name: result.app_id }),
           description: t('result.toastRunning', {
@@ -62,7 +72,11 @@ export function useDeployTemplateNow(
           }),
           type: 'success',
         })
-        void navigate({ to: '/apps/$name', params: { name: landingName } })
+        void navigate({
+          to: '/apps/$name',
+          params: { name: landingName },
+          search: { installed: result.app_id },
+        })
       },
       onError: (error) => {
         // The demo gate shows its own read-only notice, so no second failure toast.

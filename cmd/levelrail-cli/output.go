@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/fixit"
 	"github.com/jmespath/go-jmespath"
 )
 
@@ -27,6 +28,7 @@ const (
 	exitDeployTimeout = 6  // "apps wait": gave up before the deploy converged either way
 	exitNotLive       = 7  // "go-live --wait": every call worked, but the domain is not live yet
 	exitEnvConflict   = 8  // env apply: the env changed since it was read (HTTP 409 env_version_conflict), reload and retry
+	exitSchemaDiffers = 9  // "databases diff --exit-code": the check worked and the schemas differ or could not be read in full
 	exitUpdateAvail   = 10 // "update --check --exit-code": the check worked and a newer release exists
 )
 
@@ -472,8 +474,13 @@ func printDeployAttemptsHuman(out io.Writer, attempts []deployAttemptResource) {
 		if a.WaitReason != "" {
 			reason = a.WaitReason
 		}
+		status := a.Status
+		// Stored as succeeded once accepted; nothing serves until the rollout ends.
+		if status == "succeeded" && a.Outcome == apiclient.DeployOutcomeInProgress {
+			status = "rolling_out"
+		}
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n",
-			a.ID, unpinnedImage(a.Image), shortDigest(a.ImageDigest, a.DigestReason), a.Source, a.Status, dashIfEmpty(a.RolloutState), dashIfEmpty(reason), framework, a.StartedAt.Format(time.RFC3339), finished, dashIfEmpty(a.Trigger), dashIfEmpty(a.Branch), dashIfEmpty(a.Author), attemptErrorText(a))
+			a.ID, unpinnedImage(a.Image), shortDigest(a.ImageDigest, a.DigestReason), a.Source, status, dashIfEmpty(a.RolloutState), dashIfEmpty(reason), framework, a.StartedAt.Format(time.RFC3339), finished, dashIfEmpty(a.Trigger), dashIfEmpty(a.Branch), dashIfEmpty(a.Author), attemptErrorText(a))
 	}
 	_ = tw.Flush()
 }
@@ -614,11 +621,15 @@ func printLogEntriesHuman(out io.Writer, entries []logEntryResource) {
 		return
 	}
 	for _, e := range entries {
+		source := e.Stream
+		if e.Process != "" {
+			source += " [" + e.Process + "]"
+		}
 		if e.Count > 1 {
-			_, _ = fmt.Fprintf(out, "%s %s %s (x%d until %s)\n", e.Timestamp.Format(time.RFC3339), e.Stream, e.Message, e.Count, e.Last.Format(time.RFC3339))
+			_, _ = fmt.Fprintf(out, "%s %s %s (x%d until %s)\n", e.Timestamp.Format(time.RFC3339), source, e.Message, e.Count, e.Last.Format(time.RFC3339))
 			continue
 		}
-		_, _ = fmt.Fprintf(out, "%s %s %s\n", e.Timestamp.Format(time.RFC3339), e.Stream, e.Message)
+		_, _ = fmt.Fprintf(out, "%s %s %s\n", e.Timestamp.Format(time.RFC3339), source, e.Message)
 	}
 }
 
@@ -762,7 +773,7 @@ func printDatabasesTable(out io.Writer, dbs []databaseResource) {
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "NAME\tENGINE\tVERSION\tNODE\tTLS")
+	_, _ = fmt.Fprintln(tw, "NAME\tENGINE\tVERSION\tSTATE\tNODE\tTLS\tBACKUPS")
 	for _, d := range dbs {
 		node := d.NodeID
 		if node == "" {
@@ -772,9 +783,28 @@ func printDatabasesTable(out io.Writer, dbs []databaseResource) {
 		if d.TLSEnabled {
 			tls = "yes"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", d.Name, d.Engine, d.Version, node, tls)
+		backups := d.BackupSchedule
+		if backups == "" {
+			backups = "off"
+		}
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", d.Name, d.Engine, d.Version, databaseListState(d), node, tls, backups)
 	}
 	_ = tw.Flush()
+}
+
+// databaseState puts why a database is not running ahead of the health rollup.
+func databaseListState(d databaseResource) string {
+	switch {
+	case d.ProvisionState == "failed" || d.ProvisionState == "pending":
+		return d.ProvisionState
+	case d.Sleeping:
+		return "sleeping"
+	case d.Suspended:
+		return "stopped"
+	case d.Status != nil && d.Status.Label != "":
+		return d.Status.Label
+	}
+	return "-"
 }
 
 // attemptErrorText prefers the classified failure cause over the raw error, which can be gRPC text.
@@ -815,7 +845,7 @@ func printSystemStatusHuman(out io.Writer, s systemStatusResource) {
 // printSystemDoctorHuman prints "doctor" output: one row per check, no
 // color, the same plain-text convention printSystemStatusHuman's own
 // UNREACHABLE line above already uses instead of ANSI codes.
-func printSystemDoctorHuman(out io.Writer, d systemDoctorResource) {
+func printSystemDoctorHuman(out io.Writer, prog string, d systemDoctorResource) {
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STATUS\tCHECK\tMESSAGE")
 	for _, c := range d.Checks {
@@ -824,6 +854,7 @@ func printSystemDoctorHuman(out io.Writer, d systemDoctorResource) {
 	_ = tw.Flush()
 
 	printSystemDoctorFixes(out, d.Checks)
+	printSystemDoctorNext(out, prog, d.Checks)
 
 	if d.Silenced > 0 {
 		_, _ = fmt.Fprintf(out, "\nSilenced: %d (see status silences)\n", d.Silenced)
@@ -869,6 +900,28 @@ func printSystemDoctorFixes(out io.Writer, checks []doctorCheckResource) {
 				_, _ = fmt.Fprintf(out, "    %s\n", line)
 			}
 		}
+	}
+}
+
+// printSystemDoctorNext names a command for every failing check that has no fix of its own.
+func printSystemDoctorNext(out io.Writer, prog string, checks []doctorCheckResource) {
+	var printedHeader bool
+	for _, c := range checks {
+		if (c.Status != "fail" && c.Status != "warn") || c.Code == "" || c.Fix != "" || c.FixKind == "auto" {
+			continue
+		}
+		next := prog + " cleanup list"
+		if c.Code != "disk_space" {
+			if _, ok := fixit.Explain(c.Code); !ok {
+				continue
+			}
+			next = prog + " doctor explain " + c.Code
+		}
+		if !printedHeader {
+			_, _ = fmt.Fprintln(out, "\nNext:")
+			printedHeader = true
+		}
+		_, _ = fmt.Fprintf(out, "  %s: %s\n", c.Name, next)
 	}
 }
 
@@ -931,13 +984,14 @@ func printChangelogHuman(out io.Writer, c changelogResource) {
 
 // printNodeHuman prints one node resource in a human-readable, non-JSON
 // form ("nodes get" output).
-func printNodeHuman(out io.Writer, n nodeResource) {
+func printNodeHuman(out io.Writer, prog string, n nodeResource) {
 	_, _ = fmt.Fprintf(out, "id:                      %s\n", n.ID)
 	_, _ = fmt.Fprintf(out, "name:                    %s\n", n.Name)
 	if n.Address != "" {
 		_, _ = fmt.Fprintf(out, "address:                 %s\n", n.Address)
 	}
 	_, _ = fmt.Fprintf(out, "status:                  %s\n", n.Status)
+	printLifecycleHuman(out, "state:                   ", n.Lifecycle)
 	if n.IsLocal {
 		_, _ = fmt.Fprintf(out, "local:                   true (disk/memory host metrics are real for this node)\n")
 	}
@@ -980,23 +1034,26 @@ func printNodeHuman(out io.Writer, n nodeResource) {
 		_, _ = fmt.Fprintf(out, "  node resource usage:   %s\n", n.AlertStatus.NodeResourceUsage)
 	}
 	printNodeGPUHuman(out, n.GPU)
+	if hint := nodeStatusHint(prog, n); hint != "" {
+		_, _ = fmt.Fprintf(out, "next:                    %s\n", hint)
+	}
 }
 
 // printNodesTable prints a compact, aligned table of nodes ("nodes list"
 // output), the same shape printAppsTable/printDatabasesTable use.
-func printNodesTable(out io.Writer, nodes []nodeResource) {
+func printNodesTable(out io.Writer, prog string, nodes []nodeResource) {
 	if len(nodes) == 0 {
 		_, _ = fmt.Fprintln(out, emptyHint("nodes", "nodes join-token --help"))
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "ID\tNAME\tADDRESS\tSTATUS\tSCHEDULABLE\tGPU\tCERT\tAGENT\tCREATED")
+	_, _ = fmt.Fprintln(tw, "ID\tNAME\tADDRESS\tSTATUS\tSTATE\tSCHEDULABLE\tGPU\tCERT\tAGENT\tCREATED")
 	for _, n := range nodes {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%s\t%s\t%s\t%s\n", n.ID, n.Name, n.Address, nodeStatusColumn(n), n.Schedulable, nodeGPUColumn(n.GPU), nodeCertColumn(n.Cert), nodeAgentColumn(n.Agent), n.CreatedAt.Format(time.RFC3339))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%t\t%s\t%s\t%s\t%s\n", n.ID, n.Name, n.Address, nodeStatusColumn(n), lifecycleLabel(n.Lifecycle), n.Schedulable, nodeGPUColumn(n.GPU), nodeCertColumn(n.Cert), nodeAgentColumn(n.Agent), n.CreatedAt.Format(time.RFC3339))
 	}
 	_ = tw.Flush()
 	for _, n := range nodes {
-		if hint := nodeStatusHint(n); hint != "" {
+		if hint := nodeStatusHint(prog, n); hint != "" {
 			_, _ = fmt.Fprintf(out, "%s: %s\n", n.Name, hint)
 		}
 	}
@@ -1013,12 +1070,12 @@ func nodeStatusColumn(n nodeResource) string {
 	return n.Status
 }
 
-// nodeStatusHint is the next action for a node with a status reason.
-func nodeStatusHint(n nodeResource) string {
+// nodeStatusHint is the next action for a node with a status reason or an unfinished delete.
+func nodeStatusHint(prog string, n nodeResource) string {
 	if n.StatusReason == nodeReasonEnrolledNeverConnected {
-		return "enrolled but its agent never connected (the join token is already used). Run `nodes delete " + n.ID + "`, then re-enrol with a new join token; check the agent logs on the host."
+		return "enrolled but its agent never connected (the join token is already used). Run `" + prog + " nodes reenroll-token " + n.ID + "` for a new join command, or `" + prog + " nodes delete " + n.ID + "` to free the name; check the agent logs on the host."
 	}
-	return ""
+	return lifecycleHint(prog, n.Lifecycle)
 }
 
 // formatPublishedPorts renders host ports the way operators write them,

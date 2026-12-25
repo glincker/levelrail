@@ -2,11 +2,19 @@ package attention
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
+
+// KindScheduledTaskFailing is one enabled scheduled task that keeps failing.
+const KindScheduledTaskFailing = "scheduled_task_failing"
+
+// KindForcedStop is one app that is killed on its stops because it does not exit when asked.
+const KindForcedStop = "forced_stop"
 
 // Dashboard paths an item links to.
 const (
@@ -27,6 +35,8 @@ const (
 	linkAdvisor  = "/resource-advisor"
 	linkTeams    = "/settings/teams"
 	linkStacks   = "/settings/stacks"
+	linkErrors   = "/errors"
+	linkPlugins  = "/settings/plugins"
 )
 
 type kindInfo struct {
@@ -62,7 +72,11 @@ var kindInfos = map[string]kindInfo{
 	KindTokenGraceSweepFailing:  {"Rotated API tokens are not being revoked", "Open Status and read the token expiry loop error", linkStatus, false},
 	KindGitTokenExpiring:        {"A git access token expires soon", "Rotate the token or paste a new one before it expires", linkGitConns, false},
 	KindDataCopy:                {"Data copy into %s needs attention", "Open the database and retry the copy", linkDBs, true},
+	KindErrorsAfterDeploy:       {"New errors after the last deploy of %s", "Open Errors, read the cause and roll back or fix it", linkErrors, false},
+	KindErrorsSharedCause:       {"Errors of several apps point to %s", "Open Errors and fix the shared cause first", linkErrors, false},
+	KindErrorsReturned:          {"Resolved errors of %s are back", "Open Errors and look at what changed", linkErrors, false},
 	KindBackupOverdue:           {"Backup of %s is overdue", "Open the database and run a backup", linkDBs, true},
+	KindBackupRetentionRemoved:  {"Retention removed old backups of %s", "Check the retention rule, and pin the backups you want to keep", linkDBs, true},
 	KindRestoreDrillFailed:      {"Restore drill of %s failed", "Open the database, read the drill error and run the drill again", linkDBs, true},
 	KindInvites:                 {"Invitations are waiting", "Open Users and resend or revoke them", linkUsers, false},
 	KindLoginCode:               {"Sign-in code requested from %s", "Show the code only if you asked for it", linkSecurity, false},
@@ -90,7 +104,20 @@ var kindInfos = map[string]kindInfo{
 	KindUncleanRestart:          {"Control plane restarted after an unclean stop", "Open Doctor, read the Control plane protection row and the host memory rows", linkStatus, false},
 	KindLogBudgetNear:           {"Logs of %s are close to their budget", "Raise the app log budget or reduce what it logs, the oldest lines are trimmed at the limit", linkApps, true},
 	KindBaseImageRebuild:        {"Apps need a rebuild on a newer base image", "Open Apps and choose Rebuild all", linkApps, false},
+	KindForcedStop:              {"%s is killed when it is stopped", "Open the app services page or run apps stops to see why and fix it", linkApps, true},
+	KindScheduledTaskFailing:    {"A scheduled task of %s keeps failing", "Read the last run, fix the cause, then run the task again", linkApps, true},
+	KindDBPasswordRotation:      {"The password rotation of %s needs you", "Open the credentials of the database, link the copies or read the reason, then rotate", linkDBs, true},
+	KindSQLSchedulePaused:       {"Scheduled SQL on %s paused itself", "Read the reason, check the data, then resume it in the SQL console", linkDBs, true},
+	KindDatabaseCollation:       {"Text indexes of %s need a rebuild", "Open the Extensions page of the database and rebuild the indexes, it stays online", linkDBs, true},
+	KindSQLScheduleFailing:      {"Scheduled SQL on %s keeps failing", "Run the statement in the SQL console to see the database's message", linkDBs, true},
 	KindFixStandingStopped:      {"The automatic fix %s stopped", "Open Status, check the fix, then turn automatic apply on again", linkStatus, false},
+	KindGitSourceBroken:         {"Apps cannot read %s", "Open Git integrations and repair the repository or branch", linkGitConns, false},
+	KindAppAddressBroken:        {"%s calls an address that does not work", "Open the app environment and fix the address", linkApps, true},
+	KindPathRuleRefused:         {"A path rule of %s is not served", "Move both apps into one project, or point the rule at an app of this project", linkDomains, false},
+	KindPluginDown:              {"Plugin %s is down", "Open Plugins, read its last output and restart it", linkPlugins, false},
+	KindPluginKeyUntrusted:      {"Plugin %s is signed by a key you no longer trust", "Trust the publisher key again, or remove the plugin", linkPlugins + "#plugin-trusted-keys", false},
+	KindPluginSourceFailing:     {"Plugin source %s is failing", "Open the marketplace and check the source again", linkPlugins + "#marketplace", false},
+	KindPluginUpdates:           {"Plugin updates are available", "Open the marketplace and review each update", linkPlugins + "#marketplace", false},
 	KindAccessReviewOverdue:     {"Access review %s is overdue", "Open the compliance tab and finish the review", linkCenter + "?tab=compliance", false},
 }
 
@@ -140,6 +167,226 @@ func fromFeed(f apiclient.AttentionFeedItem) Item {
 	}
 	decorate(&it)
 	return it
+}
+
+func codeParams(code string) map[string]string {
+	if code == "" {
+		return nil
+	}
+	return map[string]string{"code": code}
+}
+
+// ShellArg quotes s for a POSIX shell when it needs it.
+func ShellArg(s string) string {
+	plain := s != "" && !strings.HasPrefix(s, "~") && strings.IndexFunc(s, func(r rune) bool {
+		return r > unicode.MaxASCII || (!unicode.IsLetter(r) && !unicode.IsDigit(r) && !strings.ContainsRune("-_./:@~", r))
+	}) < 0
+	if plain {
+		return s
+	}
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}
+
+// ClientCommand is set by importers from the brand, which this package must not import (fan-in).
+var ClientCommand = "cli"
+
+// NoCommandReason is why a kind carries no command, "" when it has one.
+func NoCommandReason(kind string) string {
+	switch kind {
+	case KindDeviceLogin:
+		return "a CLI login is approved only by a person signed in to the dashboard"
+	case KindTokenGraceSweepFailing:
+		return "the expiry loop error is only on the dashboard Status page"
+	case KindGitHostUnreachable:
+		return "nothing to run, queued pushes retry when the host answers"
+	}
+	return ""
+}
+
+// Feed kinds the server names itself and this package has no constant for.
+const (
+	kindCertRevoked       = "certificate_revoked"
+	kindCertOCSP          = "certificate_ocsp"
+	kindBackupUnprotected = "backup_unprotected"
+	kindRestoreUnproven   = "backup_restore_unproven"
+	kindRehearsal         = "backup_recovery_rehearsal"
+	kindOrphanedData      = "orphaned_data"
+	kindRestoreNeeds      = "restore_needs_attention"
+	kindAnnouncement      = "announcement"
+	kindAnnouncementOptIn = "announcements_optin"
+)
+
+var untitledKinds = []string{
+	kindCertRevoked, kindCertOCSP, kindBackupUnprotected, kindRestoreUnproven, kindOrphanedData, kindRestoreNeeds,
+	kindRehearsal, KindLanguageEOL, KindImageGone, KindUnsavedAppData, KindMailStuck, KindMailRecordWrong, KindMailQueueUnread,
+	KindMailCertFailed, KindMailCertEnding, KindMailCertUntrusted,
+	kindAnnouncement, kindAnnouncementOptIn, KindDeployInterrupted, KindDeployRefused, KindBuildQueuePaused, KindFunctionQueue,
+}
+
+// Kinds lists every kind an item can have.
+func Kinds() []string {
+	out := slices.Clone(untitledKinds)
+	for k := range kindInfos {
+		out = append(out, k)
+	}
+	slices.Sort(out)
+	return out
+}
+
+// commandFor returns the CLI next step for an item, or "" when there is none.
+func commandFor(it Item) string {
+	// A control character could disguise what a pasted command does, a leading dash would read as a flag.
+	unsafeArg := false
+	arg := func(v string) string {
+		if v == "" || strings.HasPrefix(v, "-") || strings.IndexFunc(v, unicode.IsControl) >= 0 {
+			unsafeArg = true
+		}
+		return ShellArg(v)
+	}
+	// with appends the argument, so a command never prints without the one it needs.
+	with := func(words string, values ...string) string {
+		for _, v := range values {
+			words += " " + arg(v)
+		}
+		return words
+	}
+	var args string
+	switch it.Kind {
+	case "deploy", "doctor", "disk", KindBackupOverdue, KindRestoreDrillFailed, KindScheduledTaskFailing,
+		"node_cert", "node_agent", KindBaseImageRebuild:
+		args = with("attention fix", it.ID)
+	case KindMaintenanceLong:
+		// A domain no app owns has no maintenance switch in the CLI.
+		if it.Params["app"] != "" {
+			args = with("attention fix", it.ID)
+		}
+	case "app":
+		args = with("apps diagnose", it.Subject)
+	case KindErrorsAfterDeploy, KindErrorsSharedCause, KindErrorsReturned:
+		args = "errors causes"
+	case KindLanguageEOL:
+		args = "apps runtimes"
+	case KindUnsavedAppData:
+		args = with("apps unsaved", it.Subject)
+	case KindMailStuck, KindMailRecordWrong, KindMailQueueUnread:
+		args = "mail delivery"
+	case KindMailCertFailed, KindMailCertEnding, KindMailCertUntrusted:
+		args = "mail cert status"
+	case KindForcedStop:
+		args = with("apps stops", it.Subject)
+	case "node", "node_enroll", KindNodeFailure, KindNodeHostKey, KindNodeReenroll, KindNodeCapacity:
+		args = with("nodes get", it.Subject)
+	case "certificate", "cert_renewal", kindCertRevoked, kindCertOCSP:
+		args = with("domains diagnose", it.Subject)
+	case KindDataCopy:
+		args = with("databases get", it.Subject)
+	case KindImageGone:
+		args = "images upstream"
+	case KindBackupRetentionRemoved:
+		args = with("backups list", it.Subject)
+		if volume := it.Params["volume"]; volume != "" {
+			args = with("app-volume-backups list", it.Params["app"], volume)
+		}
+	case KindDBEOL, KindDBUpgradeFailed:
+		args = with("databases upgrades", it.Subject)
+	case KindDBSecurityUpdates:
+		args = "databases upgrades"
+	case KindApproval:
+		args = with("deploy-approvals list --service", it.Subject)
+	case KindLoginApproval, KindLoginCode:
+		args = "auth sign-in-requests list"
+	case KindDeviceLoginResolved:
+		args = "auth login --device"
+	case KindTokenExpiring, KindTokenExpired, KindTokenExpiredInUse, KindTokenUnused:
+		args = "tokens list"
+	case KindGitConnectionReauth, KindGitTokenExpiring:
+		args = "git-providers"
+	case "update":
+		args = "upgrade --check"
+	case KindUpgradeBlocked:
+		args = "upgrade schedule show"
+	case KindInvites:
+		args = "invites list"
+	case KindLoginAnomaly:
+		args = "audit-log --failed"
+	case KindAccountFlagged:
+		args = "security sessions list"
+	case KindDockerGuard:
+		args = "docker-guard status"
+	case KindHostPressure:
+		args = "status"
+	case KindUncleanRestart:
+		args = "doctor"
+	case KindResourceAdvice:
+		args = "advisor findings"
+	case KindSecretRotationDue, KindSecretRotationFail:
+		args = with("apps secrets rotation list", it.Params["app"])
+	case KindEnvChanged:
+		args = with("apps env history", it.Subject)
+	case KindQuotaNearLimit:
+		args = with("quota show", it.Params["scope"], it.Params["scope_id"])
+	case KindStackDrift:
+		args = with("stack drift", it.Subject)
+	case KindAdvisoryMatch:
+		args = "security advisories match"
+	case KindFirewallAttackSuggested:
+		args = "firewall ingress status"
+	case KindLogBudgetNear:
+		args = with("apps log-budget get", it.Subject)
+	case KindDBPasswordRotation:
+		args = with("databases rotate-password --dry-run", it.Subject)
+	case KindDatabaseCollation:
+		args = with("databases collation fix", it.Subject)
+	case KindSQLSchedulePaused, KindSQLScheduleFailing:
+		args = with("databases sql-schedules runs", it.Subject, strings.TrimPrefix(it.ID, it.Kind+":"))
+	case KindGitSourceBroken:
+		args = "apps git-source health"
+	case KindAppAddressBroken:
+		args = with("apps addresses", it.Subject)
+	case KindPathRuleRefused:
+		args = with("domains forwarders show", it.Params["app"], it.Subject)
+	case KindFixStandingStopped:
+		args = "fixes auto"
+	case KindPluginDown:
+		args = with("plugins restart", it.Subject)
+	case KindPluginKeyUntrusted:
+		args = "plugins trust list"
+	case KindPluginSourceFailing:
+		args = "plugins marketplace refresh"
+	case KindPluginUpdates:
+		args = "plugins marketplace search"
+	case KindAccessReviewOverdue:
+		args = "compliance access-review list"
+	case KindDeployInterrupted, KindDeployRefused:
+		args = with("apps deploys list", it.Subject)
+	case KindBuildQueuePaused:
+		args = "builds queue"
+	case KindFunctionQueue:
+		args = with("functions queue status", it.Subject)
+	case kindBackupUnprotected:
+		args = "backups coverage --unprotected"
+	case kindRestoreUnproven:
+		args = "backups coverage"
+	case kindRehearsal:
+		args = "control-plane gameday --last"
+	case kindOrphanedData:
+		args = "volumes-orphaned"
+	case kindRestoreNeeds:
+		// Undo leaves different things behind per app, the timeline names them.
+		if app := it.Params["app"]; app != "" {
+			args = with("apps timeline", app)
+		} else {
+			args = with("apps projects restore-schedule get", it.Params["project"])
+		}
+	case kindAnnouncement:
+		args = "announcements ls"
+	case kindAnnouncementOptIn:
+		args = "settings runtime get updates.announcements"
+	}
+	if args == "" || unsafeArg {
+		return ""
+	}
+	return ClientCommand + " " + args
 }
 
 // deviceLoginResolvedItems lists recent expired and denied CLI logins as

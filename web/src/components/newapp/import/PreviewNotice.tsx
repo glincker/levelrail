@@ -11,6 +11,12 @@ const CONNECT_ROUTE: Record<string, string> = {
   gitlab: '/settings/gitlab-app',
   bitbucket: '/settings/bitbucket-app',
   gitea: '/settings/gitea-app',
+  'azure-devops': '/settings/azure-devops-app',
+}
+
+const TOKEN_HINT: Record<string, 'bitbucket' | 'azure'> = {
+  bitbucket: 'bitbucket',
+  'azure-devops': 'azure',
 }
 
 type NoticeKind = Exclude<PreviewKind, 'public'>
@@ -31,6 +37,7 @@ export function PreviewNotice({
   const [asking, setAsking] = useState(false)
   const [token, setToken] = useState('')
   const connectTo = CONNECT_ROUTE[brand] ?? CONNECT_ROUTE.github
+  const hint = TOKEN_HINT[brand]
   return (
     <Alert variant={kind === 'rate_limited' ? 'default' : 'destructive'}>
       <AlertDescription className="space-y-3">
@@ -62,6 +69,7 @@ export function PreviewNotice({
             </Button>
           ) : null}
         </div>
+        {asking && hint ? <p>{t(`import.notice.tokenHint.${hint}`)}</p> : null}
         {asking ? (
           <form
             noValidate

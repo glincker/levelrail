@@ -141,9 +141,10 @@ func (b *BuildCache) S3Cache(ctx context.Context, app string) (*build.S3Cache, e
 }
 
 // checkEndpoint applies the netguard policy to a custom endpoint. BuildKit
-// dials the bucket itself, so the guarded HTTP client cannot do it for us.
+// dials the bucket itself, so the guarded HTTP client cannot do it for us, and
+// its own later lookup can still rebind: pinning an IP here would break TLS names.
 func (b *BuildCache) checkEndpoint(ctx context.Context, endpoint string) error {
-	if endpoint == "" || netguard.AllowPrivate() {
+	if endpoint == "" {
 		return nil
 	}
 	if err := ValidateEndpoint(endpoint); err != nil {
@@ -174,7 +175,7 @@ func (b *BuildCache) checkEndpoint(ctx context.Context, endpoint string) error {
 }
 
 func blockedAddrErr(ip netip.Addr) error {
-	if netguard.IsBlocked(ip) {
+	if netguard.Refused(ip, netguard.AllowPrivate()) {
 		return fmt.Errorf("objectstore: %w", netguard.ErrBlockedAddress)
 	}
 	return nil

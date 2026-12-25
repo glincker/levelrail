@@ -63,6 +63,7 @@
     "back": "Back",
     "next": "Continue",
     "submit": "Deploy",
+    "now": "Deploy now",
     "submitting": "Deploying",
     "stepLabel": "Step {{current}} of {{total}}",
     "steps": {
@@ -123,6 +124,11 @@
     "source": {
       "headingRepo": "Where is the code?",
       "headingImage": "Which container image?",
+      "choice": "How to deploy",
+      "choiceStarter": "Use this starter",
+      "choiceRepo": "Use my repository",
+      "directBody": "These files are built and deployed as they are, no git repository needed. Switch to your own repository when you want to change the code.",
+      "directEnv": "Until you set the required variables in the function's environment, it turns requests away.",
       "starterTitle": "Starter code to begin with",
       "starterBody": "Copy these files into a new repository and push it. Then pick that repository below.",
       "utilityBody": "A complete, tested handler. Copy the files into a new repository and push it, then pick that repository below.",
@@ -344,7 +350,24 @@
     "result": "Response",
     "warm": "Warm",
     "stored": "Input stored for replay",
-    "truncated": "The body was cut at the size limit."
+    "truncated": "The body was cut at the size limit.",
+    "mode": "Call type",
+    "modeSync": "Wait for response",
+    "modeAsync": "Async with retries",
+    "headersAsync": "An async call sends only the Content-Type header.",
+    "queue": "Queue call",
+    "async": {
+      "title": "Async call",
+      "queued": "Queued",
+      "running": "Running",
+      "done": "Delivered",
+      "dead": "Failed",
+      "attempts": "Attempt {{attempts}} of {{max}}",
+      "next": "Next attempt {{date}}",
+      "lastStatus": "Last status {{code}}",
+      "gone": "This call is no longer in the queue history.",
+      "retry": "Retry now"
+    }
   },
   "banner": {
     "title": "Functions",
@@ -357,5 +380,92 @@
       "coldStart": "cold start about 1s",
       "sleeps": "sleeps when idle"
     }
+  },
+  "transfer": {
+    "export": "Export",
+    "import": "Import",
+    "exportTitle": "Export the keys of {{name}}?",
+    "exportWarning": "Values can hold passwords or tokens. The downloaded file is plain text: store it safely and keep it out of git. With a prefix filter set, only matching keys are exported.",
+    "download": "Download file",
+    "exported": "Exported keys: {{number}}",
+    "notExported": "Not exported: {{keys}}",
+    "tooMany": "The store holds {{number}} keys, more than can be listed at once. Filter by a prefix and export in parts.",
+    "importTitle": "Import keys into {{name}}",
+    "importHelp": "Nothing is written until you confirm. Keys that are only on the server are never deleted.",
+    "fileLabel": "JSON file",
+    "reading": "Reading the file and current values",
+    "storeOff": "The key-value store is off. Enable it first; this restarts the function.",
+    "replace": "Overwrite keys whose value differs",
+    "oldValue": "Stored now: {{value}}",
+    "apply": "Write keys ({{number}})",
+    "running": "Writing keys, keep this open",
+    "close": "Close",
+    "stored": "Stored keys: {{number}}.",
+    "stopped": "Stopped, {{number}} not sent: {{message}}",
+    "file": {
+      "utf8": "The file is not UTF-8 text.",
+      "json": "The file is not valid JSON.",
+      "shape": "Use an object of key to value, or a list of key, value and ttl_seconds.",
+      "notText": "The value of {{key}} is not text.",
+      "duplicate": "The key {{key}} is in the file twice."
+    },
+    "count": {
+      "new": "New: {{number}}",
+      "changed": "changed: {{number}}",
+      "unchanged": "unchanged: {{number}}",
+      "tooLarge": "too large: {{number}}",
+      "refused": "refused: {{number}}"
+    },
+    "action": {
+      "new": "New",
+      "changed": "Changed",
+      "unchanged": "Unchanged",
+      "tooLarge": "Too large",
+      "refused": "Refused"
+    },
+    "blocked": {
+      "keys": "Nothing can be imported: the store would pass its limit of {{limit}} keys.",
+      "bytes": "Nothing can be imported: the store would pass its limit of {{limit}} bytes."
+    },
+    "status": {
+      "stored": "stored",
+      "skipped": "skipped, it changed after the plan",
+      "failed": "failed",
+      "unconfirmed": "unconfirmed, not sent again"
+    }
+  },
+  "copy": {
+    "open": "Copy limits to other functions",
+    "title": "Copy the limits of {{name}}",
+    "help": "Retries have no per-function setting, so they are not copied. A memory limit may apply only at the next restart.",
+    "settings": "Settings to copy",
+    "targets": "Functions to change",
+    "none": "There are no other functions.",
+    "same": "already the same",
+    "plan": "Show plan",
+    "apply": "Change functions ({{number}})",
+    "running": "Changing functions, keep this open",
+    "change": "{{field}}: {{from}} to {{to}}",
+    "noLimit": "no limit",
+    "serverDefault": "server default",
+    "mib": "{{number}} MiB",
+    "field": {
+      "timeout": "Request timeout",
+      "concurrency": "Max concurrency",
+      "memory": "Memory limit"
+    },
+    "status": {
+      "updated": "updated",
+      "skipped": "skipped, it changed after the plan",
+      "failed": "failed",
+      "unconfirmed": "unconfirmed, check it",
+      "notSent": "Not sent"
+    },
+    "blocked": {
+      "swap": "its swap limit does not fit that memory limit, left alone",
+      "protected": "the app is protected, left alone",
+      "environment": "the app is in a protected environment, left alone"
+    },
+    "saved": "Saved anyway: {{fields}}"
   }
 }

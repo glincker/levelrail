@@ -29,6 +29,7 @@ func (idleContainers) InspectByName(context.Context, string) (*docker.ContainerS
 	return nil, nil
 }
 
+func (idleContainers) TailLogs(context.Context, string, int) (string, error) { return "", nil }
 func (idleContainers) ListByPrefix(context.Context, string) ([]docker.ContainerState, error) {
 	return nil, nil
 }

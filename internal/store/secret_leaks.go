@@ -18,6 +18,9 @@ const (
 // ErrSecretLeakNotFound means the app has no leak record with that id.
 var ErrSecretLeakNotFound = errors.New("store: secret leak not found")
 
+// ErrSecretLeakSeenAgain means the secret was logged after the time it was said to be resolved.
+var ErrSecretLeakSeenAgain = errors.New("store: secret leak was seen again")
+
 // SecretLeak is one secret name or key shape seen in one app's logs. It holds no value.
 type SecretLeak struct {
 	ID, App, Kind, Name              string
@@ -26,7 +29,7 @@ type SecretLeak struct {
 }
 
 // RecordSecretLeak adds seen to the app's record and reports whether an alert is due: at most one per window,
-// and a dismissed record stays quiet until it is seen again a window after the dismissal.
+// and a dismissed record stays quiet until it is seen again a window after the dismissal. A resolved record reopens at once.
 func (db *DB) RecordSecretLeak(ctx context.Context, seen SecretLeak, window time.Duration, now time.Time) (SecretLeak, bool, error) {
 	// ref: 12f5ea894eb5
 	var raw [12]byte
@@ -46,10 +49,12 @@ func (db *DB) RecordSecretLeak(ctx context.Context, seen SecretLeak, window time
 		"sl_"+hex.EncodeToString(raw[:]), seen.App, seen.Kind, seen.Name, seen.FirstSeen.UnixNano(), seen.LastSeen.UnixNano(), seen.Count); err != nil {
 		return SecretLeak{}, false, fmt.Errorf("store: record secret leak for %q: %w", seen.App, err)
 	}
-	// A dismissed record reopens only for output seen after the quiet window.
+	// A dismissed record reopens only for output seen after the quiet window. notified_at 0 on a dismissed
+	// record marks it resolved: any later hit means the fix did not hold.
 	if _, err := tx.ExecContext(ctx, `UPDATE secret_leaks SET dismissed_at = 0, notified_at = 0
-		WHERE app_name = ? AND kind = ? AND name = ? AND dismissed_at > 0 AND ? >= dismissed_at + ?`,
-		seen.App, seen.Kind, seen.Name, seen.LastSeen.UnixNano(), window.Nanoseconds()); err != nil {
+		WHERE app_name = ? AND kind = ? AND name = ? AND dismissed_at > 0
+			AND (? >= dismissed_at + ? OR (notified_at = 0 AND ? > dismissed_at))`,
+		seen.App, seen.Kind, seen.Name, seen.LastSeen.UnixNano(), window.Nanoseconds(), seen.LastSeen.UnixNano()); err != nil {
 		return SecretLeak{}, false, fmt.Errorf("store: reopen secret leak for %q: %w", seen.App, err)
 	}
 	res, err := tx.ExecContext(ctx, `UPDATE secret_leaks SET notified_at = ?
@@ -106,7 +111,7 @@ func (db *DB) ListSecretLeaks(ctx context.Context, app string, includeDismissed 
 
 // DismissSecretLeak hides one of app's records; another app's id reads as not found.
 func (db *DB) DismissSecretLeak(ctx context.Context, app, id string, now time.Time) error {
-	res, err := db.ExecContext(ctx, `UPDATE secret_leaks SET dismissed_at = ? WHERE app_name = ? AND id = ?`, now.UnixNano(), app, id)
+	res, err := db.ExecContext(ctx, `UPDATE secret_leaks SET dismissed_at = ?, notified_at = max(notified_at, 1) WHERE app_name = ? AND id = ?`, now.UnixNano(), app, id)
 	if err != nil {
 		return fmt.Errorf("store: dismiss secret leak for %q: %w", app, err)
 	}
@@ -118,4 +123,29 @@ func (db *DB) DismissSecretLeak(ctx context.Context, app, id string, now time.Ti
 		return fmt.Errorf("%w: %s", ErrSecretLeakNotFound, id)
 	}
 	return nil
+}
+
+// ResolveSecretLeak closes one of app's records as fixed at since. It refuses when the secret was seen after
+// since, and any later hit reopens the record without the quiet window.
+func (db *DB) ResolveSecretLeak(ctx context.Context, app, id string, since time.Time) error {
+	res, err := db.ExecContext(ctx, `UPDATE secret_leaks SET dismissed_at = ?, notified_at = 0 WHERE app_name = ? AND id = ? AND last_seen <= ?`,
+		since.UnixNano(), app, id, since.UnixNano())
+	if err != nil {
+		return fmt.Errorf("store: resolve secret leak for %q: %w", app, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("store: resolve secret leak for %q: %w", app, err)
+	}
+	if n > 0 {
+		return nil
+	}
+	var exists bool
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM secret_leaks WHERE app_name = ? AND id = ?)`, app, id).Scan(&exists); err != nil {
+		return fmt.Errorf("store: resolve secret leak for %q: %w", app, err)
+	}
+	if !exists {
+		return fmt.Errorf("%w: %s", ErrSecretLeakNotFound, id)
+	}
+	return fmt.Errorf("%w: %s", ErrSecretLeakSeenAgain, id)
 }

@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/fsacl"
 )
 
 type instanceInfo = apiclient.InstanceInfo
@@ -102,7 +103,7 @@ func confirmTrust(prog string, req apiclient.TrustRequest, assumeYes, interactiv
 	if err != nil {
 		return fmt.Errorf("read credentials: %w", err)
 	}
-	return apiclient.PinProfile(prog, req.Profile, creds, req.Info)
+	return apiclient.PinProfile(prog, req.Profile, creds, req.Info, fsacl.ProtectLocal)
 }
 
 type serverStatus struct {
@@ -209,7 +210,7 @@ func runAuthTrustServer(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, terr)
 	}
 	creds.APIURL = apiURL
-	if err := apiclient.PinProfile(prog, profile, creds, *info); err != nil {
+	if err := apiclient.PinProfile(prog, profile, creds, *info, fsacl.ProtectLocal); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("save pin: %w", err))
 	}
 	st := buildServerStatus(prog, profile, apiURL)

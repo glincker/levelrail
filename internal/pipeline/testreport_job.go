@@ -54,13 +54,18 @@ func (jr *jobRun) collectTestReports(ctx context.Context) {
 	left := lim.MaxBytes
 	seen := map[string]bool{}
 	for _, spec := range jr.jd.Reports {
+		files, warned := rep.Files, len(rep.Warnings)
 		if err := jr.readReport(ctx, cid, spec, b, &left, seen); err != nil {
 			b.warn(spec.Path, err.Error())
+		}
+		if spec.Type == ReportJUnit && (rep.Files == files || len(rep.Warnings) != warned) {
+			b.unreliable = true
 		}
 	}
 	if rep.Files == 0 && len(rep.Warnings) == 0 {
 		b.warn("reports", "no report files matched")
 	}
+	jr.judgeMutes(ctx, b)
 	if err := st.SavePipelineTestReport(context.WithoutCancel(ctx), rep); err != nil {
 		jr.e.cfg.Logger.Warn("pipeline: store test report failed", slog.String("run_id", jr.run.ID), slog.String("job_id", jr.row.ID), slog.String("error", err.Error()))
 		return
@@ -174,6 +179,10 @@ func (jr *jobRun) readReport(ctx context.Context, cid string, spec ReportSpec, b
 		}
 		*left -= int64(len(data))
 		b.rep.Files++
+		// Both clocks have whole seconds, so an equal time may still predate the step.
+		if spec.Type == ReportJUnit && h.ModTime.Unix() <= jr.mute.since {
+			b.unreliable = true
+		}
 		parse := b.parseJUnit
 		if spec.Type == ReportCoverage {
 			parse = b.parseCoverage

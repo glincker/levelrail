@@ -58,9 +58,20 @@ func (r Resource) Markdown() string {
 		if f.Secret {
 			typ += ", write only"
 		}
-		fmt.Fprintf(&b, "| `%s` (%s) | %s | %s | %s | %s | %s |\n", f.Key, f.ID, typ, req, whenText(f.ShowWhen), flag, f.Doc)
+		fmt.Fprintf(&b, "| `%s` (%s) | %s | %s | %s | %s | %s |\n", f.Key, f.ID, typ, req, whenText(f.ShowWhen), flag, escapeBraces(f.Doc))
 	}
 	return b.String()
+}
+
+// MDX and Mintlify read braces outside code as expressions or variables.
+var braceReplacer = strings.NewReplacer("{", "&#123;", "}", "&#125;")
+
+func escapeBraces(s string) string {
+	parts := strings.Split(s, "`")
+	for i := 0; i < len(parts); i += 2 {
+		parts[i] = braceReplacer.Replace(parts[i])
+	}
+	return strings.Join(parts, "`")
 }
 
 func whenText(cs []Condition) string {

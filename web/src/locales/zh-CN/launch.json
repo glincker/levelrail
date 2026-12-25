@@ -10,5 +10,19 @@
   "emptyTitle": "还没有应用",
   "emptyBody": "部署应用后会显示在这里。",
   "loadFailed": "无法加载应用。",
-  "more": "显示更多"
+  "more": "显示更多",
+  "group": "按项目分组",
+  "noProject": "无项目",
+  "otherProject": "其他项目",
+  "groupFailed": "无法加载项目，因此应用未分组。",
+  "arrange": "排列",
+  "done": "完成",
+  "reset": "重置顺序",
+  "arrangeHint": "移动或隐藏磁贴。布局保存在此浏览器中。",
+  "moveBack": "将 {{name}} 前移",
+  "moveForward": "将 {{name}} 后移",
+  "moved": "{{name}} 现在位于第 {{position}} 位，共 {{total}} 个",
+  "hideApp": "隐藏 {{name}}",
+  "showApp": "显示 {{name}}",
+  "allHidden": "已加载的应用全部被隐藏。选择“排列”可重新显示。"
 }

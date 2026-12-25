@@ -1,4 +1,14 @@
 {
+  "layers": {
+    "button": "Ebenen",
+    "open": "Ebenen von {{name}} anzeigen",
+    "title": "Ebenen von {{name}}",
+    "total": "{{size}} insgesamt, größte zuerst",
+    "loading": "Ebenen werden geladen",
+    "error": "Die Ebenen konnten nicht geladen werden.",
+    "empty": "Dieses Image meldet keine Ebenen.",
+    "unknownStep": "Build-Schritt nicht erfasst"
+  },
   "viewLabel": "Liste gruppieren",
   "view": { "type": "Nach Typ", "app": "Nach App" },
   "search": "Nach Name oder ID suchen",

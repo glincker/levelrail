@@ -107,7 +107,8 @@
     "rotateDescription": "Generates a fresh secret and makes it this app's live webhook secret immediately. The current secret keeps verifying for the grace period set in runtime settings (none when it is 0), so update the repository's webhook settings before it ends or deliveries will fail signature verification.",
     "rotateRevokeOld": "Stop the old secret working right now",
     "edit": "Изменить",
-    "disconnect": "Отключить"
+    "disconnect": "Отключить",
+    "openRepo": "Открыть репозиторий"
   },
   "justConnected": {
     "autoRegistered": "Git-источник подключён. Вебхук для push зарегистрирован автоматически, ручная настройка не нужна.",
@@ -294,6 +295,16 @@
     "provider": "Провайдер Railpack",
     "providerAuto": "Определять автоматически",
     "noCache": "Пропускать кэш слоёв при сборке из Dockerfile",
+    "platforms": "Один образ для серверов Intel, AMD и ARM",
+    "platformsHint": "Собирает образ для каждого типа CPU и хранит оба под одним тегом: приложение переезжает без новой сборки.",
+    "platformsBlocked": {
+      "registry_off": "Для этого нужен встроенный реестр, а он не настроен.",
+      "transfer_off": "Для этого сборки должны отправлять образы во встроенный реестр. Переключите передачу ниже на registry.",
+      "registry_key": "У встроенного реестра нет ключа подписи. Задайте APP_REGISTRY_TOKEN_KEY_FILE на управляющем сервере и перезапустите его.",
+      "registry_starting": "Встроенный реестр пока не принимает образы от сборок. Проверьте, что у панели есть публичный адрес."
+    },
+    "platformsRecheck": "Проверить снова",
+    "platformsSetUp": "Настроить реестр",
     "needsGit": "Подключите git-источник, чтобы изменить сборщик или путь к Dockerfile.",
     "save": "Сохранить настройки сборки",
     "saving": "Сохранение...",
@@ -306,7 +317,9 @@
       "provider": "Выберите поддерживаемого провайдера."
     },
     "dockerfilePlaceholder": "Dockerfile",
-    "targetPlaceholder": "runtime"
+    "targetPlaceholder": "runtime",
+    "targetLast": "Последний этап (по умолчанию)",
+    "targetMissing": "{{stage}} (нет в Dockerfile)"
   },
   "signing": {
     "title": "Подписанные коммиты",
@@ -338,5 +351,14 @@
       "deploy_paths": "Пути развертывания",
       "paths_ignored": "Игнорируемые пути"
     }
+  },
+  "connectFailed": {
+    "title": "Приложение «{{name}}» создано, но репозиторий не подключён",
+    "description": "Push не будет запускать деплой, пока вы его не подключите. {{reason}}",
+    "action": "Подключить репозиторий"
+  },
+  "deliveries": {
+    "refresh": "Обновить",
+    "failedOnly": "Только ошибки ({{n}})"
   }
 }

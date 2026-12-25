@@ -29,7 +29,8 @@
     "active": "Mantenimiento en curso: {{title}}, hasta {{end}}.",
     "upcoming": "Mantenimiento planificado: {{title}}, de {{start}} a {{end}}.",
     "freeze": "Los despliegues automáticos se retienen durante la ventana.",
-    "more": "Hay {{count}} ventanas de mantenimiento más planificadas."
+    "more": "Hay {{count}} ventanas de mantenimiento más planificadas.",
+    "quiet": "Las alertas están en silencio hasta que termine."
   },
   "form": {
     "title": "Programar mantenimiento",
@@ -50,7 +51,10 @@
     "freeze": "Retener los despliegues automáticos durante la ventana",
     "badRange": "El fin debe ser posterior al inicio.",
     "cancel": "Cancelar",
-    "submit": "Programar"
+    "submit": "Programar",
+    "silence": "Silenciar alertas durante la ventana",
+    "silenceHint": "Las alertas de caída, dominio, certificado, solicitudes, bucles de fallos y monitores esperan. Lo que siga mal al final se notifica entonces.",
+    "silenceRefused": "No puedes silenciar alertas en este alcance. Se necesita acceso de escritura al destino, o root para todo."
   },
   "domainBanner": {
     "title": "El modo de mantenimiento está activado para {{domain}}",
@@ -160,6 +164,62 @@
     "showExpired": "Mostrar vencidos",
     "sectionLabel": "Silencios",
     "emptyTitle": "No hay silencios activos",
-    "emptyDescription": "Silencia una alerta desde su fila, o crea aquí un silencio para un cambio planificado."
+    "emptyDescription": "Silencia una alerta desde su fila, o crea aquí un silencio para un cambio planificado.",
+    "createdByWindow": "Mantenimiento programado",
+    "covers": "Reglas de alerta que esto silencia ahora: {{total}}",
+    "needsRoot": "Esto silencia más que las apps que puedes cambiar, así que necesita el permiso root. Indica las apps que quieres silenciar.",
+    "needsWrite": "Solo puedes silenciar alertas de apps que puedes cambiar.",
+    "broad": "Amplio",
+    "windowNeedsRoot": "Una ventana para todo o para nodos completos necesita el permiso root."
+  },
+  "quietBadge": "Alertas en silencio",
+  "linkedDomain": "Pertenece al mantenimiento de {{domain}}. Cámbialo allí.",
+  "plan": {
+    "title": "Durante esta ventana",
+    "failed": "No se pudo cargar la vista previa. Aun así puedes programar la ventana.",
+    "quiet": "Queda en silencio",
+    "stillFiring": "Sigue avisando",
+    "sharedHint": "Las alertas de certificados, bases de datos y monitores vigilan todo el servidor. Solo se silencian cuando el alcance es todo.",
+    "allFire": "Todas las alertas siguen activas.",
+    "apps": "Aplicaciones afectadas: {{total}}",
+    "hiddenApps": "No visibles para ti: {{total}}",
+    "scheduled": "Ejecuciones programadas (se ejecutan igualmente)",
+    "nothingScheduled": "No hay nada programado en esta ventana.",
+    "runs": "y más, {{total}} ejecuciones en total",
+    "copyPause": "Copiar comando de pausa",
+    "truncated": "Algunas programaciones se ejecutan más veces de las mostradas.",
+    "group": {
+      "down": "Aplicación o base de datos caída",
+      "domain": "Dominio",
+      "certificate": "Certificado",
+      "request": "Errores y latencia de solicitudes",
+      "crash_loop": "Bucle de fallos",
+      "monitor": "Monitor",
+      "backup": "Copia de seguridad",
+      "disk": "Espacio en disco",
+      "resource": "CPU y memoria",
+      "server": "Servidor sin conexión",
+      "audit": "Cadena de auditoría",
+      "secret": "Secretos",
+      "advisory": "Aviso de seguridad",
+      "job": "Tarea fallida"
+    }
+  },
+  "actions": {
+    "extend": "Extender",
+    "end": "Terminar ahora",
+    "extendTitle": "Extender {{title}}",
+    "extendBy": "Extender por",
+    "minutes": "{{total}} min",
+    "extendFreeze": "Los despliegues automáticos siguen retenidos hasta el nuevo final.",
+    "extendQuiet": "Las alertas siguen en silencio hasta el nuevo final.",
+    "notify": "Avisar a los canales de notificación",
+    "extended": "Mantenimiento extendido.",
+    "endTitle": "¿Terminar {{title}} ahora?",
+    "endQuiet": "Las alertas que sigan activas vuelven a notificar.",
+    "endFreeze": "Se liberan los despliegues automáticos retenidos.",
+    "endHistory": "La ventana permanece en el historial de la página de estado.",
+    "ended": "Mantenimiento terminado.",
+    "noticeNotSent": "Ningún canal aceptó el aviso."
   }
 }

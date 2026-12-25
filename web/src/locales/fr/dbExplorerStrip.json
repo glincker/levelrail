@@ -43,5 +43,77 @@
     "fingerprint": "Empreinte",
     "empty": "Aucune instruction enregistrée pour l'instant.",
     "error": "Impossible de charger l'activité."
+  },
+  "picker": {
+    "change": "Modifier"
+  },
+  "results": {
+    "tableLabel": "Résultats de la requête"
+  },
+  "data": {
+    "refresh": "Actualiser les lignes"
+  },
+  "key": {
+    "reload": "Recharger la valeur",
+    "copyName": "Copier le nom de la clé"
+  },
+  "tableRestore": {
+    "button": "Restaurer depuis une sauvegarde",
+    "title": "Restaurer depuis une sauvegarde: {{database}}",
+    "subtitle": "Les lignes de cette sauvegarde vont dans une nouvelle table. L'originale n'est jamais modifiée.",
+    "table": "Table",
+    "tableHint": "Choisissez ou saisissez schema.table. Sans schéma, public est utilisé.",
+    "listUnavailable": "La liste des tables est indisponible ({{message}}). Saisissez le nom.",
+    "listTruncated": "La liste est tronquée. Saisissez le nom s'il manque.",
+    "loading": "Chargement...",
+    "newName": "Nom de la nouvelle table",
+    "newNameHint": "Facultatif. Vide pour <table>_restored_<date>.",
+    "problem": {
+      "name": "Un nom fait 1 à 63 octets, sans barre oblique inverse ni caractère de contrôle.",
+      "system": "Ce schéma appartient au serveur de base de données.",
+      "same": "La nouvelle table doit porter un autre nom que l'originale."
+    },
+    "showPlan": "Voir le plan",
+    "planning": "Lecture de la base...",
+    "cancel": "Annuler",
+    "back": "Retour",
+    "close": "Fermer",
+    "confirm": "Saisissez \"{{database}}\" pour confirmer",
+    "start": "Restaurer dans une nouvelle table",
+    "starting": "Démarrage de la restauration...",
+    "noPermission": "Votre compte ne peut pas écrire dans cette base.",
+    "earlier": "Restaurations de tables depuis le démarrage du serveur",
+    "noEarlier": "Aucune pour le moment.",
+    "status": {
+      "running": "en cours",
+      "succeeded": "réussie",
+      "failed": "échouée"
+    },
+    "rowsCopied": "Lignes copiées : {{rows}}",
+    "plan": {
+      "source": "Sauvegarde {{id}}, prise le {{taken}}.",
+      "target": "{{original}} va dans la nouvelle table {{copy}}.",
+      "gone": "{{original}} n'est pas dans la base aujourd'hui.",
+      "keptRows": "{{original}} reste telle quelle, environ {{rows}} lignes aujourd'hui.",
+      "since": "Les lignes écrites depuis la sauvegarde restent dans {{original}}. {{copy}} ne les aura pas.",
+      "notCopied": "Non copiés : {{list}}.",
+      "access": "La sécurité au niveau des lignes est activée sans politique : seul l'utilisateur propre à la base peut lire la copie.",
+      "disk": "Nécessite environ {{size}} d'espace disque libre pendant l'exécution. PostgreSQL uniquement.",
+      "keptUnknown": "{{original}} reste telle quelle. Son nombre de lignes actuel est inconnu."
+    },
+    "unclear": "On ignore si la restauration a démarré. Vérifiez si {{copy}} existe avant de recommencer.",
+    "lost": "Le serveur ne liste plus cette exécution, il a donc redémarré. Vérifiez si {{copy}} existe avant de recommencer.",
+    "next": "Comparez les deux tables, recopiez les lignes voulues, puis supprimez la nouvelle table.",
+    "progress": "Restauration de table en cours",
+    "keepOpen": "Gardez cette fenêtre ouverte pour voir le résultat.",
+    "leaveTitle": "Arrêter de suivre cette restauration ?",
+    "leaveBody": "La restauration continue sur le serveur. Rouvrez Restaurer depuis une sauvegarde pour voir le résultat.",
+    "leave": "Arrêter de suivre",
+    "stay": "Continuer à suivre",
+    "backup": "Sauvegarde",
+    "noBackup": "Aucune sauvegarde réussie. Sauvegardez d'abord la base.",
+    "noRecentBackup": "Aucune des {{limit}} dernières sauvegardes n'a réussi.",
+    "needsRoot": "Restaurer une table demande un compte root. Demandez à un administrateur.",
+    "openTable": "Ouvrir la nouvelle table"
   }
 }

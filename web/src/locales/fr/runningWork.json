@@ -1,0 +1,24 @@
+{
+  "title": "Un travail en cours serait interrompu par une mise à niveau",
+  "item": "{{kind}} de {{name}}, démarré {{since}}",
+  "resumes": "{{kind}} de {{name}}, démarré {{since}}, continue après le redémarrage",
+  "hidden_one": "{{count}} autre sur un élément que vous ne pouvez pas voir",
+  "hidden_other": "{{count}} autres sur des éléments que vous ne pouvez pas voir",
+  "whenDone": "Mettre à niveau une fois terminé",
+  "anyway": "Mettre à niveau quand même",
+  "confirmWhenDone": "Attendre puis mettre à niveau",
+  "waitExplain": "La mise à niveau vers cette version démarre toute seule une fois ce travail terminé, et elle est abandonnée si cela prend trop de temps.",
+  "cutOffExplain": "Le redémarrage interrompt ce travail :",
+  "waitingStarted": "La mise à niveau démarrera quand le travail en cours sera terminé",
+  "started": "Mise à niveau lancée",
+  "hidden_many": "{{count}} autres sur des éléments que vous ne pouvez pas voir",
+  "kind": {
+    "volume_move": "Déplacement de volumes",
+    "restore": "Restauration",
+    "clone": "Copie",
+    "backup": "Sauvegarde",
+    "data_import": "Import de données",
+    "database_upgrade": "Mise à niveau de base de données",
+    "server_move": "Déplacement de serveur"
+  }
+}

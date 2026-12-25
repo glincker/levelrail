@@ -20,6 +20,8 @@ import type { GitRepoSourceValue } from '../components/GitRepoSourcePicker'
 export const APP_NAME_PATTERN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 export const PENDING_IMAGE_TAG = ':pending'
 const MIB = 1024 * 1024
+export const ENV_KEY_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/
+export const SECRET_KEY = /secret|token|password|passwd|key|credential/i
 const DEFAULT_BRANCH = 'main'
 
 /** Maps a picked repository onto the wizard's source value. */
@@ -205,6 +207,16 @@ export function plannedChanges(
       detail: set ? (k.secret ? 'secret' : 'value') : 'required',
     })
   }
+  const declared = new Set(a.env.map((k) => k.key))
+  for (const [key, value] of Object.entries(e.env)) {
+    if (declared.has(key) || value.trim() === '') continue
+    out.push({
+      kind: 'env',
+      id: `env:${key}`,
+      label: key,
+      detail: SECRET_KEY.test(key) ? 'secret' : 'value',
+    })
+  }
   return out
 }
 
@@ -323,12 +335,13 @@ export async function applyNewApp(
   try {
     for (const d of dbs) await ensureDatabase(d, e.projectId)
     step = 'app'
-    const secretKeys = a.env.filter((k) => k.secret).map((k) => k.key)
+    // A variable the repo never declared has only its name to say it is sensitive.
+    const detected = new Map(a.env.map((k) => [k.key, k.secret]))
     const env: Record<string, string> = {}
     const secrets: Record<string, string> = {}
     for (const [k, v] of Object.entries(e.env)) {
       if (v.trim() === '') continue
-      if (secretKeys.includes(k)) secrets[k] = v
+      if (detected.get(k) ?? SECRET_KEY.test(k)) secrets[k] = v
       else env[k] = v
     }
     if (!resume) {

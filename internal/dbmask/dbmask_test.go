@@ -114,3 +114,12 @@ func TestStoredRoundTripUsesReleasedKinds(t *testing.T) {
 		t.Fatalf("unknown fake type: err = %v", err)
 	}
 }
+
+func TestUncoveredNamesAreUnambiguous(t *testing.T) {
+	rules := []Rule{{Schema: "public", Table: "users", Column: "email", Transform: FakeEmail}}
+	columns := []string{columnName("public", "users", "email"), columnName("public", "users", "id"), columnName("public", "a.b", "c"), columnName("public", "a", "b.c")}
+	got := Uncovered(columns, []string{"public.users.id", columnName("public", "a", "b.c")}, rules)
+	if len(got) != 1 || got[0] != `"public"."a.b"."c"` {
+		t.Fatalf("uncovered = %q", got)
+	}
+}

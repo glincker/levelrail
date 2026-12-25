@@ -36,6 +36,10 @@ func (s capSleeper) Resume(ctx context.Context, app string) error {
 	prev, _ := s.rt.appSleep.GetAppSleep(ctx, app)
 	_ = s.rt.appSleep.SetAppSleeping(ctx, app, false, now)
 	if err := s.rt.apps.UpdateServiceSuspended(ctx, app, false); err != nil {
+		if prev.Sleeping {
+			// Still stopped, so a later wake must find the mark.
+			_ = s.rt.appSleep.SetAppSleeping(ctx, app, true, prev.Since)
+		}
 		return err
 	}
 	s.rt.nudgeReconciler()

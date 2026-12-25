@@ -78,6 +78,43 @@ func (in Input) Validate(now time.Time) (store.MaintenanceWindow, error) {
 	}, nil
 }
 
+// ErrWindowOver means a window has ended and can no longer change.
+var ErrWindowOver = errors.New("this maintenance window is already over")
+
+// Change edits a window that is not over yet. A nil field stays as it is.
+type Change struct {
+	Title   *string
+	Message *string
+	EndsAt  *time.Time
+}
+
+// Apply returns w with the change. The longest duration counts from the original start.
+func (c Change) Apply(w store.MaintenanceWindow, now time.Time) (store.MaintenanceWindow, error) {
+	if StateAt(w, now) == StateEnded {
+		return w, ErrWindowOver
+	}
+	if c.Title == nil && c.Message == nil && c.EndsAt == nil {
+		return w, errors.New("give a title, message or ends_at to change")
+	}
+	in := Input{Title: w.Title, Message: w.Message, Scope: w.Scope, Target: w.Target, StartsAt: w.StartsAt, EndsAt: w.EndsAt,
+		Freeze: w.Freeze, AnnounceLeadMins: w.AnnounceLeadMins}
+	if c.Title != nil {
+		in.Title = *c.Title
+	}
+	if c.Message != nil {
+		in.Message = *c.Message
+	}
+	if c.EndsAt != nil {
+		in.EndsAt = *c.EndsAt
+	}
+	next, err := in.Validate(now)
+	if err != nil {
+		return w, err
+	}
+	w.Title, w.Message, w.EndsAt = next.Title, next.Message, next.EndsAt
+	return w, nil
+}
+
 // StateAt reports where w is relative to now; the end instant is exclusive.
 func StateAt(w store.MaintenanceWindow, now time.Time) string {
 	switch {

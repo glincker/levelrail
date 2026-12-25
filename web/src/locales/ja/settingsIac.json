@@ -168,6 +168,14 @@
         "message": "別のアプリがすでにこの DNS 名を使っています。",
         "fix": "他のアプリが使っていない名前を選んでください。"
       },
+      "git_connection_not_found": {
+        "message": "ビルドが、存在しないか一意でない Git 接続を指定しています。",
+        "fix": "先に Git アカウントを接続するか、接続に一意の名前を付けてください。"
+      },
+      "git_source_refused": {
+        "message": "宣言されたリポジトリが、稼働中のアプリの接続と合いません。",
+        "fix": "理由を確認して Git 接続を修正するか、source を省略して現在の設定を維持してください。"
+      },
       "registry_credential_not_found": {
         "message": "ビルドが、コントロールプレーンに存在しないレジストリの認証情報を指定しています。",
         "fix": "先に registry-credentials create で認証情報を作成するか、名前を修正してください。"

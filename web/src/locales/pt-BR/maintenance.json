@@ -29,7 +29,8 @@
     "active": "Manutenção em andamento: {{title}}, até {{end}}.",
     "upcoming": "Manutenção planejada: {{title}}, de {{start}} até {{end}}.",
     "freeze": "Os deploys automáticos ficam retidos durante a janela.",
-    "more": "Mais {{count}} janelas de manutenção estão planejadas."
+    "more": "Mais {{count}} janelas de manutenção estão planejadas.",
+    "quiet": "Os alertas ficam em silêncio até o fim."
   },
   "form": {
     "title": "Agendar manutenção",
@@ -50,7 +51,10 @@
     "freeze": "Reter deploys automáticos durante a janela",
     "badRange": "O término deve ser depois do início.",
     "cancel": "Cancelar",
-    "submit": "Agendar"
+    "submit": "Agendar",
+    "silence": "Silenciar alertas durante a janela",
+    "silenceHint": "Alertas de queda, domínio, certificado, requisições, loop de falhas e monitores aguardam. O que ainda estiver errado no fim é notificado nesse momento.",
+    "silenceRefused": "Você não pode silenciar alertas neste escopo. É preciso acesso de escrita ao destino, ou root para tudo."
   },
   "domainBanner": {
     "title": "O modo de manutenção está ativado para {{domain}}",
@@ -162,6 +166,62 @@
     "showExpired": "Mostrar expirados",
     "sectionLabel": "Silenciamentos",
     "emptyTitle": "Nenhum silenciamento ativo",
-    "emptyDescription": "Silencie um alerta pela linha dele, ou crie um silenciamento aqui para uma mudança planejada."
+    "emptyDescription": "Silencie um alerta pela linha dele, ou crie um silenciamento aqui para uma mudança planejada.",
+    "createdByWindow": "Manutenção programada",
+    "covers": "Regras de alerta que isto silencia agora: {{total}}",
+    "needsRoot": "Isto silencia mais do que os apps que você pode alterar, então exige a permissão root. Informe os apps que quer silenciar.",
+    "needsWrite": "Você só pode silenciar alertas de apps que pode alterar.",
+    "broad": "Amplo",
+    "windowNeedsRoot": "Uma janela para tudo ou para nós inteiros exige a permissão root."
+  },
+  "quietBadge": "Alertas silenciados",
+  "linkedDomain": "Pertence à manutenção de {{domain}}. Altere por lá.",
+  "plan": {
+    "title": "Durante esta janela",
+    "failed": "Não foi possível carregar a prévia. Você ainda pode agendar a janela.",
+    "quiet": "Fica em silêncio",
+    "stillFiring": "Continua notificando",
+    "sharedHint": "Alertas de certificado, banco de dados e monitores observam o servidor inteiro. Eles só ficam em silêncio quando o escopo é tudo.",
+    "allFire": "Todos os alertas continuam ativos.",
+    "apps": "Apps afetados: {{total}}",
+    "hiddenApps": "Não visíveis para você: {{total}}",
+    "scheduled": "Execuções agendadas (continuam rodando)",
+    "nothingScheduled": "Nada está agendado nesta janela.",
+    "runs": "e mais, {{total}} execuções no total",
+    "copyPause": "Copiar comando de pausa",
+    "truncated": "Alguns agendamentos rodam mais vezes do que o mostrado.",
+    "group": {
+      "down": "App ou banco de dados fora do ar",
+      "domain": "Domínio",
+      "certificate": "Certificado",
+      "request": "Erros e latência de requisições",
+      "crash_loop": "Loop de falhas",
+      "monitor": "Monitor",
+      "backup": "Backup",
+      "disk": "Espaço em disco",
+      "resource": "CPU e memória",
+      "server": "Servidor offline",
+      "audit": "Cadeia de auditoria",
+      "secret": "Segredos",
+      "advisory": "Aviso de segurança",
+      "job": "Falha de tarefa"
+    }
+  },
+  "actions": {
+    "extend": "Estender",
+    "end": "Encerrar agora",
+    "extendTitle": "Estender {{title}}",
+    "extendBy": "Estender por",
+    "minutes": "{{total}} min",
+    "extendFreeze": "Os deploys automáticos continuam retidos até o novo fim.",
+    "extendQuiet": "Os alertas continuam em silêncio até o novo fim.",
+    "notify": "Avisar os canais de notificação",
+    "extended": "Manutenção estendida.",
+    "endTitle": "Encerrar {{title}} agora?",
+    "endQuiet": "Alertas que ainda valem notificam de novo.",
+    "endFreeze": "Os deploys automáticos retidos são liberados.",
+    "endHistory": "A janela permanece no histórico da página de status.",
+    "ended": "Manutenção encerrada.",
+    "noticeNotSent": "Nenhum canal aceitou o aviso."
   }
 }

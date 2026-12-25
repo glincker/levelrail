@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react'
-import {
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
@@ -28,6 +23,15 @@ vi.mock('../../queries/accountSelf', () => ({
     isPending: false,
     isSuccess: false,
   }),
+}))
+vi.mock('../../queries/security', () => ({
+  useSession: () => ({ data: { username: 'dev', display_name: '' } }),
+}))
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  Link: ({ to, children }: { to: string; children: ReactNode }) => (
+    <a href={to}>{children}</a>
+  ),
 }))
 vi.mock('../ThemeProvider', () => ({
   useTheme: () => ({ theme: 'system', setTheme }),
@@ -84,10 +88,13 @@ describe('PreferencesCard', () => {
   it('lists the browser default first and marks the active language', async () => {
     await renderCard({ ...DEFAULT_PREFERENCES, language: 'es' })
     const select = screen.getByRole('combobox', { name: /language/i })
-    const options = within(select).getAllByRole('option')
+    expect(select).toHaveTextContent('Español')
+    await userEvent.click(select)
+    const options = await screen.findAllByRole('option')
     expect(options[0]).toHaveTextContent('Browser default')
-    expect(select).toHaveValue('es')
-    fireEvent.change(select, { target: { value: 'en' } })
+    await userEvent.click(
+      screen.getByRole('option', { name: /^English \(US\)/ }),
+    )
     expect(mutate).toHaveBeenCalledWith({ language: 'en' }, expect.anything())
   })
 

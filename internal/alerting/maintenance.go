@@ -118,9 +118,9 @@ func (w MaintenanceWindow) Covers(c AlertContext) bool {
 	case ScopeAll:
 		return true
 	case ScopeApp:
-		return containsString(w.Targets, c.App)
+		return !c.WholeServer && containsString(w.Targets, c.App)
 	case ScopeNode:
-		return containsString(w.Targets, c.NodeID) || containsString(w.Targets, c.NodeName)
+		return !c.WholeServer && (containsString(w.Targets, c.NodeID) || containsString(w.Targets, c.NodeName))
 	default:
 		return false
 	}

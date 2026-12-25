@@ -1,5 +1,5 @@
 // /api/v1/apps/{name}/scheduled-deploys (internal/api/scheduled_deploys.go):
-// one-shot image or git ref deploys that run once at a set time.
+// one-shot image, git ref or promotion deploys that run once at a set time.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { appKeys } from './apps'
@@ -18,7 +18,7 @@ export type ScheduledDeployStatus =
 export interface ScheduledDeploy {
   id: string
   service_name: string
-  kind: 'image' | 'git'
+  kind: 'image' | 'git' | 'promote'
   image?: string
   ref?: string
   run_at: string
@@ -28,6 +28,12 @@ export interface ScheduledDeploy {
   created_by?: string
   created_at: string
   finished_at?: string
+  // Set for a promotion; source_app is absent when the viewer cannot read that app.
+  source_app?: string
+  environment_id?: string
+  release_id?: string
+  include_env?: boolean
+  batch_id?: string
 }
 
 export interface ScheduledDeployInput {
@@ -52,7 +58,7 @@ async function fail(res: Response, what: string): Promise<never> {
   )
 }
 
-export function useScheduledDeploys(appName: string) {
+export function useScheduledDeploys(appName: string, enabled = true) {
   return useQuery({
     queryKey: scheduledDeployKeys.list(appName),
     queryFn: async (): Promise<ScheduledDeploy[]> => {
@@ -60,6 +66,7 @@ export function useScheduledDeploys(appName: string) {
       if (!res.ok) return fail(res, 'fetch scheduled deploys')
       return ((await res.json()) as ScheduledDeploy[] | null) ?? []
     },
+    enabled,
     retry: false,
   })
 }

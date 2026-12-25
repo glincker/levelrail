@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/edgefw"
 	"github.com/glincker/levelrail/internal/ingress"
 )
 
@@ -24,5 +25,16 @@ func TestPublishRequestHostOwners_SkipsPlatformRoutes(t *testing.T) {
 	got := stats.DrainByApp()
 	if len(got) != 1 || got["web"].Requests != 1 {
 		t.Errorf("attributed = %v, want only the web app", got)
+	}
+}
+
+func TestPublishRequestHostOwners_FeedsFirewallAppScopes(t *testing.T) {
+	t.Cleanup(func() { edgefw.Default().SetRoutedHosts(nil) })
+	(&Controller{}).publishRequestHostOwners(map[string]string{
+		"site-auto.example.com": "fw-site",
+		"dash.example.com":      dashboardRouteOwner,
+	})
+	if !edgefw.Default().HasApp("fw-site") || edgefw.Default().HasApp(dashboardRouteOwner) {
+		t.Error("app scopes must know the routed apps and no platform route")
 	}
 }

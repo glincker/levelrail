@@ -2,6 +2,8 @@ import type { ActivityEvent } from '../../queries/activity'
 import type { FailedDeploy } from '../../queries/failedDeploys'
 import type { DeployApprovalResource } from '../../types/deployApproval'
 import { formatAge } from '../../lib/format'
+import { previewsNeedingYou } from '../../lib/previewAttention'
+import type { PreviewEnvironment } from '../../types/previewEnvironment'
 import { attentionClassOf, type AttentionItem } from '../../lib/attention'
 
 export type NotificationGroup =
@@ -94,6 +96,8 @@ export function buildNotifications(src: {
   approvals?: DeployApprovalResource[]
   activity?: ActivityEvent[]
   attention?: AttentionItem[]
+  previews?: PreviewEnvironment[]
+  t?: (key: string, opts?: Record<string, string>) => string
 }): ShellNotification[] {
   const out: ShellNotification[] = []
   out.push(...notificationsFromAttention(src.attention ?? []))
@@ -114,8 +118,32 @@ export function buildNotifications(src: {
       severity: 'critical',
       title: `Deploy of ${d.service_name} failed`,
       detail: formatAge(d.finished_at ?? d.started_at),
-      href: `/apps/${d.service_name}/deploys`,
+      href: `/deploy-events/${d.id}`,
     })
+  }
+  const t = src.t
+  if (t) {
+    for (const n of previewsNeedingYou(src.previews ?? [])) {
+      const vars = {
+        app: n.preview.app_name,
+        number: String(n.preview.pr_number),
+        branch: n.preview.branch,
+      }
+      const failed = n.kind === 'failed'
+      out.push({
+        id: n.id,
+        group: failed ? 'deploys' : 'approvals',
+        severity: failed ? 'critical' : 'warning',
+        title: t(
+          failed
+            ? 'page.entry.previewFailedTitle'
+            : 'page.entry.previewApprovalTitle',
+          vars,
+        ),
+        detail: t('page.entry.previewDetail', vars),
+        href: n.href,
+      })
+    }
   }
   for (const e of src.activity ?? []) {
     out.push({

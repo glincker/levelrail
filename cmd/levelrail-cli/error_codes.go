@@ -38,6 +38,8 @@ var apiCodeText = map[string]struct{ why, fix string }{
 	"master_key_missing":                   {"The control plane has no master key, so features that store secrets are off.", "Set the master key on the control plane, restart it, then retry."},
 	"git_source_missing":                   {"The app has no git source connected.", "Connect a git source to the app, then retry."},
 	"registry_credential_not_found":        {"No registry credential has that name.", "Run {prog} registries list and use one of the names shown."},
+	"git_connection_not_found":             {"No single git connection has that name.", "Connect the git account in the git settings, or rename the connection so the name is unique."},
+	"git_source_refused":                   {"The declared repository does not fit the live git connection.", "Read the reason on the plan line, then fix source.connection or leave out source to keep the live setup."},
 	"backup_not_found":                     {"No backup has that id, it may have been pruned.", "Run {prog} backups list and pick an id that is still listed."},
 	"port_invalid":                         {"The port is outside the range 1 to 65535.", "Use a port number from 1 to 65535."},
 	"quota_exceeded":                       {"The write would take the bucket over its quota.", "Delete objects or raise the bucket quota, then upload again."},

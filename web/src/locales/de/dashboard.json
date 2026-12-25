@@ -3,7 +3,9 @@
     "askAi": "KI fragen",
     "review": "Prüfen",
     "retryCopy": "Kopie wiederholen",
-    "openDatabase": "Datenbank öffnen"
+    "openDatabase": "Datenbank öffnen",
+    "runAgain": "Erneut ausführen",
+    "openTasks": "Aufgaben öffnen"
   },
   "fleet": {
     "reserved": {
@@ -182,7 +184,8 @@
       "canceled": "Abgebrochen",
       "pending": "In der Warteschlange, bis der Node zurückkehrt",
       "refused": "Abgelehnt"
-    }
+    },
+    "connectRepo": "Repository verbinden"
   },
   "strip": {
     "unchecked": "Nicht alles konnte geprüft werden, Zustand unbekannt",
@@ -223,7 +226,9 @@
       "grid": "Rasteransicht",
       "list": "Listenansicht"
     },
-    "open": "{{domain}} öffnen"
+    "open": "{{domain}} öffnen",
+    "clearSearch": "Suche leeren",
+    "logs": "Logs von {{name}}"
   },
   "widgets": {
     "attention": "Empfohlene nächste Schritte",
@@ -491,6 +496,7 @@
     "afternoonPlain": "Guten Tag",
     "eveningPlain": "Guten Abend",
     "latePlain": "Noch spät am Werk",
+    "firstRun": "Noch keine Apps. Bringe unten die erste online.",
     "failing_one": "{{count}} App schlägt fehl",
     "failing_other": "{{count}} Apps schlagen fehl",
     "disk": "Datenträger zu {{percent}} % belegt",
@@ -510,6 +516,21 @@
     "nameDismiss": "Nicht jetzt"
   },
   "problems": {
+    "run": {
+      "backupStarted": "Sicherung von {{name}} läuft",
+      "backupDone": "Sicherung von {{name}} erfolgreich",
+      "backupFailed": "Sicherung von {{name}} fehlgeschlagen: {{error}}",
+      "drillStarted": "Wiederherstellungsprobe von {{name}} läuft",
+      "drillDone": "Wiederherstellungsprobe von {{name}} bestanden",
+      "drillFailed": "Wiederherstellungsprobe von {{name}} fehlgeschlagen: {{error}}",
+      "noTarget": "{{name}} hat kein Sicherungsziel. Öffnen Sie die Datenbank und legen Sie eines fest.",
+      "noBackup": "{{name}} hat noch keine erfolgreiche Sicherung zum Testen.",
+      "slow": "Läuft noch. Öffnen Sie {{name}}, um den Stand zu verfolgen.",
+      "notRecorded": "Der Server hat für diesen Lauf nichts aufgezeichnet. Prüfen Sie die Serverprotokolle.",
+      "taskStarted": "Eine Aufgabe von {{name}} läuft",
+      "taskDone": "Die Aufgabe von {{name}} war erfolgreich",
+      "taskFailed": "Die Aufgabe von {{name}} ist fehlgeschlagen: {{error}}"
+    },
     "critical": "Kritisch",
     "warning": "Warnung",
     "actionFor": "{{action}}: {{title}}",
@@ -554,9 +575,12 @@
       "capacity": "Freier Speicher oder Arbeitsspeicher ist knapp.",
       "node": "Der Server meldet sich nicht mehr.",
       "cert": "Besucher sehen womöglich eine Sicherheitswarnung.",
-      "generic": "Die Meldung des Servers steht in den Details."
+      "generic": "Die Meldung des Servers steht in den Details.",
+      "task": "Eine geplante Aufgabe schlägt immer wieder fehl."
     },
     "action": {
+      "backupNow": "Jetzt sichern",
+      "drill": "Probe starten",
       "recreate": "Mit neuem Container neu starten",
       "restart": "Neu starten",
       "rollback": "Zurücksetzen",
@@ -565,7 +589,8 @@
       "seeCheck": "Prüfung ansehen",
       "backup": "Backups einrichten",
       "review": "Prüfen",
-      "retryCopy": "Kopie wiederholen"
+      "retryCopy": "Kopie wiederholen",
+      "runTask": "Erneut ausführen"
     }
   },
   "rail": {

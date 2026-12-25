@@ -21,7 +21,7 @@ export interface DeploymentsFilterBarProps {
   onAddOpenChange: (open: boolean) => void
   onSearch: (q: string) => void
   onToggle: (key: FilterKey, value: string) => void
-  onRemove: (key: FilterKey, value: string) => void
+  onRemove: (key: FilterKey | 'window', value: string) => void
   onClear: () => void
   /** Extra controls on the search row, such as the saved views menu. */
   extra?: ReactNode

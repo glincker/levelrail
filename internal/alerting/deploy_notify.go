@@ -448,6 +448,7 @@ type DeployDispatcher struct {
 	filter     DeployEventFilter
 	links      *ActionLinks
 	summarize  FailureSummarizer
+	plugins    PluginSender
 }
 
 // FailureSummarizer returns a one-line AI summary of a failed deploy, or "" when there is none.
@@ -569,7 +570,7 @@ func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev D
 			continue
 		}
 		started := time.Now()
-		target, sendErr := d.db.RevealChannelTarget(ctx, t.ChannelID, t.NotifyURL)
+		target, sendErr := d.db.RevealChannelTarget(ctx, t.ChannelID, t.NotifyKind, t.NotifyURL)
 		if sendErr == nil {
 			t.NotifyURL = target
 			sendEv := ev
@@ -577,14 +578,23 @@ func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev D
 				sendEv.ActionLines = d.links.RollbackLine(ctx, ev.AppName, ev.AttemptID)
 			}
 			if tpl := d.db.ChannelMessageTemplate(ctx, t.ChannelID); tpl != "" {
-				sendEv.CustomText = RenderMessageTemplate(tpl, deployTemplateVars(ev))
+				vars := deployTemplateVars(ev)
+				if IsPluginKind(t.NotifyKind) {
+					// The error can quote build output, which a plugin gets only through the gated lines.
+					vars["error"] = ""
+				}
+				sendEv.CustomText = RenderMessageTemplate(tpl, vars)
 			}
 			sendCtx := ctx
 			if t.NotifyKind == NotifyWebpush {
 				aud := withChannelProject(ctx, d.db, t.ChannelID, PushAudience{AppName: ev.AppName})
 				sendCtx = WithPushAudience(ctx, aud)
 			}
-			sendErr = sendDeployOutcome(sendCtx, d.client, d.sender, d.pushSender, t, sendEv)
+			if IsPluginKind(t.NotifyKind) {
+				sendErr = d.sendPluginDeploy(sendCtx, t, sendEv)
+			} else {
+				sendErr = sendDeployOutcome(sendCtx, d.client, d.sender, d.pushSender, t, sendEv)
+			}
 		}
 		if sendErr != nil {
 			d.logger.Error("alerting: deploy outcome notification failed",

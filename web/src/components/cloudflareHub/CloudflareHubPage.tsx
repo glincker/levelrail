@@ -20,6 +20,7 @@ import {
 } from '../../queries/cloudflareInventory'
 import { findHub, useHubs } from '@/queries/hubs'
 import { PageTemplate } from '../shell/PageTemplate'
+import { CloudflareAccounts } from './CloudflareAccounts'
 import { TOKEN_INPUT_ID } from './ConnectSteps'
 import { HubFreshness } from './HubFreshness'
 import { RotateToken } from './RotateToken'
@@ -195,6 +196,9 @@ export function CloudflareHubPage({
         <Badge variant="muted" className="w-fit">
           {t('rootOnly')}
         </Badge>
+      ) : null}
+      {isRoot && data ? (
+        <CloudflareAccounts tokenUrl={data.help.token_url} />
       ) : null}
       {hub.isPending ? (
         <TableSkeleton columnCount={3} />

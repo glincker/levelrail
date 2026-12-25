@@ -25,6 +25,11 @@ import { useApp, useDeleteApp } from '../../queries/apps'
 
 // Cards load on demand so the detail route keeps its first-load budget.
 const PageOverview = lazy(() => import('./PageOverview'))
+const DeployCandidateCard = lazy(() =>
+  import('../deployCandidate/DeployCandidateCard').then((m) => ({
+    default: m.DeployCandidateCard,
+  })),
+)
 const PageRoutes = lazy(() => import('./PageRoutes'))
 const SiteSettingsForm = lazy(() => import('./SiteSettingsForm'))
 const SiteGitCard = lazy(() => import('./SiteGitCard'))
@@ -140,6 +145,10 @@ export function PageDetail({
   const [uploading, setUploading] = useState(false)
   const badges = usePageTabBadges(name)
   const fallback = <Skeleton className="h-24 w-full" />
+  const publish = () => {
+    setUploading(true)
+    onTabChange('deployments')
+  }
   return (
     <PageTemplate
       icon={<LayoutTemplateGlassIcon size="1.4em" />}
@@ -157,10 +166,7 @@ export function PageDetail({
       <PageDropTarget name={name}>
         <SiteHero
           name={name}
-          onPublish={() => {
-            setUploading(true)
-            onTabChange('deployments')
-          }}
+          onPublish={publish}
           onDelete={() => setConfirming(true)}
         />
         <Tabs
@@ -204,10 +210,14 @@ export function PageDetail({
                 name={name}
                 onAddRedirect={onAddRedirect}
                 onOpenTab={onTabChange}
+                onPublish={publish}
               />
             </Suspense>
           </TabsContent>
-          <TabsContent value="deployments">
+          <TabsContent value="deployments" className="space-y-6">
+            <Suspense fallback={null}>
+              <DeployCandidateCard appName={name} />
+            </Suspense>
             <Suspense fallback={fallback}>
               <Deployments name={name} uploading={uploading} />
             </Suspense>

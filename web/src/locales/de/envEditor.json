@@ -33,7 +33,9 @@
     "vaultKey": "Feld",
     "hidesIn": "Wird in {{seconds}} s verborgen",
     "replacePlaceholder": "Neuer Wert",
-    "valuePlaceholder": "Wert"
+    "valuePlaceholder": "Wert",
+    "retype": "Wert erneut eingeben",
+    "retypeBlocked": "Vor der Prüfung den Wert erneut eingeben oder entfernen: {{keys}}."
   },
   "sensitive": {
     "badge": "Sensibel",
@@ -53,7 +55,8 @@
     "markSensitive": "Als sensibel markieren",
     "markPlain": "Wert für Leser anzeigen",
     "useAutomatic": "Automatische Erkennung verwenden",
-    "convert": "In Secret umwandeln"
+    "convert": "In Secret umwandeln",
+    "rename": "Umbenennen"
   },
   "toolbar": {
     "add": "Variable hinzufügen",
@@ -153,6 +156,18 @@
     "pending": "Wird umgewandelt...",
     "done": "{{key}} ist jetzt ein Secret."
   },
+  "rename": {
+    "title": "{{key}} umbenennen",
+    "description": "Der Wert bleibt unverändert und wird auf dem Server verschoben. Er wird nie angezeigt.",
+    "label": "Neuer Name",
+    "consequence": "Die laufende App behält den alten Namen, bis Sie neu starten oder erneut deployen. Passen Sie den Code an, der ihn liest.",
+    "cancel": "Abbrechen",
+    "confirm": "Umbenennen",
+    "pending": "Wird umbenannt...",
+    "done": "{{from}} heißt jetzt {{to}}.",
+    "locked": "Dieses Secret ist gesperrt. Trotzdem umbenennen? Es behält seinen Wert und bleibt gesperrt.",
+    "confirmLocked": "Gesperrtes Secret umbenennen"
+  },
   "errors": {
     "revealDisabled": "Das Anzeigen ist auf diesem Server ausgeschaltet.",
     "writeOnly": "Die Secrets dieser App sind nur schreibbar.",
@@ -161,6 +176,12 @@
   "advanced": {
     "title": "Vorschau, Branch und Umgebungsvergleich",
     "description": "Werte, die nur von Vorschau-Deployments und Builds pro Branch verwendet werden, sowie ein Vergleich mit anderen Umgebungen."
+  },
+  "runLocally": {
+    "title": "Lokal ausführen",
+    "description": "Führt einen Befehl auf deinem Computer mit den Variablen dieser App aus. Ersetze npm run dev durch deinen eigenen Befehl.",
+    "withDatabases": "Führt einen Befehl auf deinem Computer mit den Variablen dieser App aus und öffnet bis zum Ende einen lokalen Port zu jeder verknüpften Datenbank. Ersetze npm run dev durch deinen eigenen Befehl.",
+    "secrets": "Geheime Werte werden ausgelassen. Schalte sie einmal mit levelrail-cli env run --enable-secrets frei und füge dann --include-secrets hinzu. Du wirst nach deinem Passwort gefragt und nichts wird auf die Festplatte geschrieben."
   },
   "bound": {
     "title": "Verbundene Ressourcen",
@@ -271,5 +292,16 @@
   "filter": {
     "label": "Nach Name filtern",
     "none": "Kein Variablenname enthält „{{query}}“."
+  },
+  "note": {
+    "add": "Notiz hinzufügen",
+    "edit": "Notiz bearbeiten",
+    "title": "Notiz zu {{key}}",
+    "label": "Notiz",
+    "placeholder": "Wofür die Variable ist und woher der Wert kommt",
+    "hint": "Alle, die diese App sehen, können die Notiz lesen. Tragen Sie hier nicht den Wert ein. Leeren Sie den Text, um die Notiz zu entfernen.",
+    "save": "Notiz speichern",
+    "saving": "Wird gespeichert...",
+    "cancel": "Abbrechen"
   }
 }

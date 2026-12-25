@@ -5,9 +5,9 @@ description: Notification channel plugins for services the built-in channels do 
 "og:url": "https://docs.levelrail.com/plugins-first-party"
 ---
 
-These plugins add alert channels for services the built-in channels do not cover. Each is a small out-of-process program on the public [plugin contract](/plugins): it runs in a locked-down container, receives only the event and its own config, and gets the credential per call. They have no private channel to the control plane.
+These plugins add alert channels. Each is a small out-of-process program on the public [plugin contract](/plugins): it runs in a locked-down container, receives only the event and its own config, and gets the credential per call. They have no private channel to the control plane.
 
-Already built in, so no plugin exists for them: Slack, Discord, Telegram, Teams, PagerDuty, Opsgenie, ntfy, Pushover, Gotify, Mattermost, Rocket.Chat, Google Chat, Webex, Lark, email, Resend and generic webhooks. The built-in email channel sends through the control plane's own SMTP settings, so a per-channel SMTP relay is not offered as a plugin.
+Built into Levelrail, with no plugin needed: Slack, Discord, Telegram, Teams, PagerDuty, Opsgenie, ntfy, Pushover, Gotify, Mattermost, Rocket.Chat, Google Chat, Webex, Lark, Matrix, Zulip, email, Resend, browser push and generic webhooks. The `zulip` and `matrix` plugins below are an alternative to those two built-in kinds. The built-in email channel sends through the control plane's own SMTP settings, so a per-channel SMTP relay is not offered as a plugin.
 
 Plugins need `APP_EXPERIMENTAL=plugins` (see [plugins](/plugins)).
 

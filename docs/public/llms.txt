@@ -78,6 +78,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Deploy button](https://docs.levelrail.com/deploy-button): add a Deploy to Levelrail button to a README that opens the reader's own instance with an image, git repository or template prefilled.
 - [Deploying apps](https://docs.levelrail.com/deploying-apps): app.yaml, build strategies, rolling/blue-green/recreate deploys, and rollback.
 - [Deploy safety](https://docs.levelrail.com/deploy-safety): digest-truthful deploys, stale-deploy guards, freeze windows, and the post-cutover hold on the previous release.
+- [Protected apps](https://docs.levelrail.com/protected-apps): what protecting an app refuses with HTTP 423, what stays allowed, and how to unprotect it.
 - [Deploy failures](https://docs.levelrail.com/deploy-failures): the structured failure object every failed or blocked deploy carries, and what each code means.
 - [Scheduled deploys](https://docs.levelrail.com/scheduled-deploys): redeploy the latest commit on a branch on a cron schedule, or schedule a one-shot image or git ref deploy.
 - [Pull request comment commands](https://docs.levelrail.com/pr-comment-commands): redeploy, roll back or check an app from a GitHub pull request comment, write access only, off by default.
@@ -94,6 +95,8 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Standalone domains](https://docs.levelrail.com/standalone-domains): proxy a domain to a port, address, URL, app port or container without an app, plus the server address for DNS records.
 - [DNS zones and records](https://docs.levelrail.com/dns): zones and records at Cloudflare or Route53, name server delegation, propagation checks, and wildcard subdomains.
 - [Mail DNS](https://docs.levelrail.com/mail-dns): experimental, plan, apply and check the SPF, DKIM, DMARC, MX and autoconfig records for email, add-only by default.
+- [App names on your network without a DNS server](https://docs.levelrail.com/lan-names): open apps as `photos.local` on the local network through multicast DNS, with approval for typed names.
+- [App names in Pi-hole, AdGuard Home or Technitium](https://docs.levelrail.com/lan-dns): write app names into the DNS server on your own network, with a preview and without touching your own entries.
 - [Domain traffic controls](https://docs.levelrail.com/domain-traffic-controls): per-domain header rules, path forwarders, country rules, response caching, redirects and raw ports.
 - [Request inspector](https://docs.levelrail.com/request-inspector): capture the requests hitting one app for a limited time, with secrets masked, and replay one against the same app.
 - [Find the release that broke it](https://docs.levelrail.com/find-bad-release): compare the signals of an app's recent releases and see the first one that got clearly worse, read-only.
@@ -116,6 +119,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Object storage](https://docs.levelrail.com/object-storage): connect an S3-compatible bucket for log archives and backups.
 - [Built-in object storage](https://docs.levelrail.com/builtin-object-storage): run an S3-compatible gateway on your own server and bind buckets to apps.
 - [Control plane backup](https://docs.levelrail.com/control-plane-backup): back up and restore the control plane's own database.
+- [Recover after an outage](https://docs.levelrail.com/recovery): list the backups, jobs, function calls, webhook deliveries and pipeline runs that failed in a time window and rerun them.
 - [Disaster recovery](https://docs.levelrail.com/disaster-recovery): encrypted off-box backups, master key escrow, and scheduled restore drills.
 - [Deploying from GitHub Actions](https://docs.levelrail.com/github-actions): trigger Levelrail deploys from CI.
 - [Use any CI](https://docs.levelrail.com/use-any-ci): build in GitLab CI, CircleCI, Jenkins or Buildkite and let Levelrail host; templates, exit codes, safe retries.
@@ -156,7 +160,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [AI assistant integration: levelrail-mcp](https://docs.levelrail.com/ai-assistant): run the MCP server over stdio or the network for an AI assistant, and scope its API token.
 - [Agent runtimes](https://docs.levelrail.com/agent-runtimes): run OpenClaw and Hermes Agent private by default with egress, secret and memory guardrails and a scoped Docker socket.
 - [Working with AI agents](https://docs.levelrail.com/agents): connect an AI coding agent to your instance and scope its token safely.
-- [Integrations](https://docs.levelrail.com/integrations): attach curated third-party tools like PostHog, Sentry, and Datadog to an app.
+- [Integrations](https://docs.levelrail.com/integrations): connect Sentry, GlitchTip, PostHog or Grafana to record deploys and count new errors, or attach other third-party tools to an app.
 - [Templates and registry](https://docs.levelrail.com/templates-and-registry): the curated service catalog (660+ templates in the catalog: 574 catalog entries, 565 active, 9 deprecated, 346 with a recorded real-engine pass, 228 previews), searchable by name or category.
 - [Starter kit templates](https://docs.levelrail.com/templates): curated starter-kit templates for real multi-service Compose patterns.
 - [Migrate to Levelrail](https://docs.levelrail.com/migrate-to-levelrail): start here for moving off another platform: one card per source, the generic flow, downtime table and rollback.

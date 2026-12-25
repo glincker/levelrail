@@ -13,15 +13,60 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useBackupCoverage } from '../../queries/backupCoverage'
 import { useApplyProtect, useProtectPlan } from '../../queries/backupReadiness'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { Checkbox } from '@/components/ui/checkbox'
+import type { BackupProtectItem } from '../../types/backupReadiness'
+import { BackupRecipeDetails } from './BackupRecipeDetails'
 
 function resourceLabel(r: { app_name?: string; name?: string }): string {
   return r.app_name ? `${r.app_name}/${r.name ?? ''}` : (r.name ?? '')
+}
+
+/** The recipe offered with a new schedule, or what became of it once applied. */
+function ProtectItemRecipe({
+  item,
+  applied,
+  chosen,
+  onChosenChange,
+}: {
+  item: BackupProtectItem
+  applied: boolean
+  chosen: boolean
+  onChosenChange: (chosen: boolean) => void
+}) {
+  const { t } = useTranslation('backups')
+  if (item.recipe_status) {
+    return (
+      <p className="basis-full text-xs text-muted-foreground">
+        {t('recipe.result', {
+          status: t(`readiness.protect.status.${item.recipe_status}`),
+        })}
+        {item.recipe_reason ? ` ${item.recipe_reason}` : null}
+      </p>
+    )
+  }
+  if (applied || !item.recipe) return null
+  return (
+    <div className="basis-full space-y-2 rounded-md border border-border p-3">
+      <label className="flex items-center gap-2 text-sm font-medium">
+        <Checkbox
+          checked={chosen}
+          onCheckedChange={(checked) => {
+            onChosenChange(checked)
+          }}
+        />
+        {t('recipe.include', { template: item.recipe.template_name })}
+      </label>
+      <BackupRecipeDetails recipe={item.recipe} />
+    </div>
+  )
 }
 
 /** ProtectPlanDialog previews what would fix the resources that are not ready, then applies it. */
 export function ProtectPlanDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('backups')
   const [targetId, setTargetId] = useState('')
+  // Resource label to the fingerprint that was on screen when it was ticked.
+  const [recipes, setRecipes] = useState<Record<string, string>>({})
   const targets = useBackupCoverage().data?.targets ?? []
   const apply = useApplyProtect()
   const plan = useProtectPlan(targetId, !apply.data)
@@ -100,6 +145,22 @@ export function ProtectPlanDialog({ onClose }: { onClose: () => void }) {
                         {item.reason}
                       </span>
                     ) : null}
+                    <ProtectItemRecipe
+                      item={item}
+                      applied={apply.data !== undefined}
+                      chosen={
+                        item.recipe?.fingerprint !== undefined &&
+                        recipes[resourceLabel(item)] === item.recipe.fingerprint
+                      }
+                      onChosenChange={(chosen) => {
+                        setRecipes((prev) => ({
+                          ...prev,
+                          [resourceLabel(item)]: chosen
+                            ? (item.recipe?.fingerprint ?? '')
+                            : '',
+                        }))
+                      }}
+                    />
                   </li>
                 ))}
               </ul>
@@ -131,7 +192,22 @@ export function ProtectPlanDialog({ onClose }: { onClose: () => void }) {
             <Button
               disabled={!actionable || apply.isPending}
               onClick={() => {
-                apply.mutate(targetId)
+                apply.mutate({
+                  targetId,
+                  recipes: (report?.items ?? []).flatMap((item) => {
+                    const fingerprint = item.recipe?.fingerprint
+                    return fingerprint &&
+                      recipes[resourceLabel(item)] === fingerprint
+                      ? [
+                          {
+                            app_name: item.app_name ?? '',
+                            name: item.name,
+                            fingerprint,
+                          },
+                        ]
+                      : []
+                  }),
+                })
               }}
             >
               {t('readiness.protect.apply')}

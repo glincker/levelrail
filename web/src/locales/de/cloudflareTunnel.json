@@ -55,22 +55,31 @@
     "pick": "Wähle das System des Rechners, auf dem der Connector laufen soll. Es kann sich von diesem Computer unterscheiden.",
     "systems": "Betriebssystem",
     "system": {
-      "linux": "Linux",
+      "apt": "Debian, Ubuntu",
+      "rpm": "RHEL, CentOS",
+      "arm": "ARM (Raspberry Pi)",
+      "docker": "Docker",
       "macos": "macOS",
       "windows": "Windows",
-      "docker": "Docker"
+      "nas": "NAS"
     },
     "install": {
-      "linux": "cloudflared installieren (Debian und Ubuntu; andere Distributionen: siehe Cloudflare-Paketquelle).",
+      "apt": "Installiere cloudflared aus dem apt-Repository von Cloudflare.",
+      "rpm": "Installiere cloudflared aus dem rpm-Repository von Cloudflare.",
+      "arm": "Für 64-Bit-ARM auf Debian-basierten Systemen. Bei 32 Bit arm64 durch arm ersetzen.",
+      "docker": "Docker muss installiert sein. Das Image wird beim ersten Start geladen.",
       "macos": "cloudflared mit Homebrew installieren.",
       "windows": "Installationsprogramm herunterladen und ausführen.",
-      "docker": "Docker muss installiert sein. Das Image wird beim ersten Start geladen."
+      "nas": "Aktiviere SSH und installiere Container Manager oder Docker."
     },
     "run": {
-      "linux": "Mit dem Token als Dienst installieren.",
+      "apt": "Mit dem Token als Dienst installieren.",
+      "rpm": "Mit dem Token als Dienst installieren.",
+      "arm": "Mit dem Token als Dienst installieren.",
+      "docker": "Connector-Container starten.",
       "macos": "Mit dem Token als Dienst installieren.",
       "windows": "In PowerShell als Administrator den Dienst installieren.",
-      "docker": "Connector-Container starten."
+      "nas": "Starte den Connector-Container per SSH. Im Container Manager nutzt du das Image cloudflare/cloudflared und denselben Befehl nach dem Image-Namen."
     },
     "verify": "Prüfe, ob er läuft. Der Tunnel zeigt innerhalb einer Minute einen verbundenen Connector.",
     "download": "Windows-Installationsprogramm herunterladen",
@@ -88,7 +97,14 @@
     "turnOn": "Aktivieren",
     "open": "Öffnen",
     "fix": "Routen reparieren",
-    "settings": "Token und Einstellungen"
+    "settings": "Token und Einstellungen",
+    "linked": "Verbunden",
+    "noRoutes": "Verbunden, Route hinzufügen",
+    "addRoute": "Route hinzufügen",
+    "retry": "Erneut versuchen",
+    "dockerDown": "Docker ist auf diesem Server nicht erreichbar.",
+    "stalled": "Noch keine Verbindung. Token und Docker prüfen.",
+    "detail": "Details"
   },
   "routes": {
     "title": "Routen",

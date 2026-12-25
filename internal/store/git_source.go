@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"reflect"
 	"time"
 
 	"github.com/glincker/levelrail/internal/spec"
@@ -246,13 +247,15 @@ func (db *DB) saveGitSource(ctx context.Context, g GitSource, appAuth *bool) err
 	return nil
 }
 
+const selectGitSource = `
+		SELECT service_name, repo_url, branch, build_type, build_path, base_directory, build_command, publish_dir, static_spa, additional_services, services_spec, databases_spec, trigger_mode, preview_enabled, post_pr_comments, pr_comment_commands, pr_comment_commands_forks, deploy_paths, deploy_paths_ignore, report_status, created_at, updated_at, connection_id, wait_for_ci, ci_required_checks, app_auth, trigger_tag_pattern, trigger_branch_pattern, fetch_submodules, fetch_lfs, compose_path, dependency_filter, bind_mounts_approved
+		FROM service_git_sources WHERE service_name = ?
+	`
+
 // GetGitSource returns the git source connected to serviceName, or
 // ErrGitSourceNotFound if none is.
 func (db *DB) GetGitSource(ctx context.Context, serviceName string) (*GitSource, error) {
-	row := db.QueryRowContext(ctx, `
-		SELECT service_name, repo_url, branch, build_type, build_path, base_directory, build_command, publish_dir, static_spa, additional_services, services_spec, databases_spec, trigger_mode, preview_enabled, post_pr_comments, pr_comment_commands, pr_comment_commands_forks, deploy_paths, deploy_paths_ignore, report_status, created_at, updated_at, connection_id, wait_for_ci, ci_required_checks, app_auth, trigger_tag_pattern, trigger_branch_pattern, fetch_submodules, fetch_lfs, compose_path, dependency_filter, bind_mounts_approved
-		FROM service_git_sources WHERE service_name = ?
-	`, serviceName)
+	row := db.QueryRowContext(ctx, selectGitSource, serviceName)
 	g, err := scanGitSource(row.Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrGitSourceNotFound
@@ -541,6 +544,51 @@ func (db *DB) SetGitSourceConnection(ctx context.Context, serviceName, connectio
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return ErrGitSourceNotFound
+	}
+	return nil
+}
+
+// ErrGitSourceChanged is returned when a source is no longer the one a repoint was planned for.
+var ErrGitSourceChanged = errors.New("store: git source changed")
+
+// RepointGitSource moves a source to next's address, branch, connection, app auth and bind mount
+// approval and seeds the seen head, all in one transaction. It writes nothing when the row is not was.
+func (db *DB) RepointGitSource(ctx context.Context, was, next GitSource, head string, at time.Time) error {
+	name := was.ServiceName
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: repoint git source %q: begin: %w", name, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	cur, err := scanGitSource(tx.QueryRowContext(ctx, selectGitSource, name).Scan)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrGitSourceNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("store: repoint git source %q: load: %w", name, err)
+	}
+	if !reflect.DeepEqual(*cur, was) {
+		return ErrGitSourceChanged
+	}
+	if _, err := tx.ExecContext(ctx, `
+		UPDATE service_git_sources SET repo_url = ?, branch = ?, connection_id = ?, app_auth = ?, bind_mounts_approved = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		WHERE service_name = ?
+	`, next.RepoURL, next.Branch, next.ConnectionID, boolInt(next.AppAuth), boolInt(next.BindMountsApproved), name); err != nil {
+		return fmt.Errorf("store: repoint git source %q: %w", name, err)
+	}
+	seen := formatOptionalTime(at)
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO git_source_reliability (service_name, last_seen_head, last_seen_at, last_polled_at, poll_error) VALUES (?, ?, ?, ?, '')
+		ON CONFLICT (service_name) DO UPDATE SET
+			last_seen_head = excluded.last_seen_head,
+			last_seen_at = excluded.last_seen_at,
+			last_polled_at = excluded.last_polled_at,
+			poll_error = excluded.poll_error
+	`, name, head, seen, seen); err != nil {
+		return fmt.Errorf("store: repoint git source %q: seed head: %w", name, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: repoint git source %q: commit: %w", name, err)
 	}
 	return nil
 }

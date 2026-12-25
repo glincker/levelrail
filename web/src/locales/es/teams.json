@@ -47,7 +47,10 @@
     "transferTitle": "Transferir propiedad",
     "transferConfirm": "¿Transferir la propiedad de este equipo a {{email}}? Pasarás a ser administrador y no podrás deshacerlo tú mismo.",
     "transferred": "Propiedad transferida. Ahora eres administrador.",
-    "roleLabel": "Rol de {{email}}"
+    "roleLabel": "Rol de {{email}}",
+    "removeTitle": "Quitar miembro",
+    "removeConfirm": "¿Quitar a {{email}} de este equipo? Perderá el acceso a sus proyectos.",
+    "leaveConfirm": "¿Salir de este equipo? Perderás el acceso a sus proyectos hasta que te vuelvan a invitar."
   },
   "invites": {
     "tableLabel": "Invitaciones del equipo",
@@ -114,7 +117,9 @@
     "submit": "Unirse al equipo",
     "joined": "Te uniste al equipo",
     "invalid": "Esta invitación no es válida, expiró, fue revocada o ya se usó. Pide una nueva al administrador del equipo.",
-    "missing": "Este enlace no tiene token de invitación."
+    "missing": "Este enlace no tiene token de invitación.",
+    "haveAccount": "Ya tengo una cuenta",
+    "emailHint": "Una invitación enviada a una dirección de correo siempre usa esa dirección."
   },
   "quota": {
     "title": "Cuotas",
@@ -184,5 +189,14 @@
     "clear": "Borrar valores",
     "saved": "Valores del entorno guardados",
     "cleared": "Valores del entorno borrados"
+  },
+  "manage": {
+    "title": "Ajustes del equipo",
+    "rename": "Renombrar",
+    "renamed": "Equipo renombrado",
+    "delete": "Eliminar equipo",
+    "deleteTitle": "¿Eliminar el equipo {{name}}?",
+    "deleteBody": "Los miembros pierden el acceso que da este equipo. Mueve o elimina primero sus proyectos. No se puede deshacer.",
+    "deleted": "Equipo eliminado"
   }
 }

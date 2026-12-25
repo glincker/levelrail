@@ -20,6 +20,16 @@ Then run `levelrail-cli stack plan NAME -f ./iac` and apply as for any stack.
 
 For nginx configuration see [Import nginx configuration](/iac/nginx-import).
 
+## Caddyfile
+
+`proxy import caddy` converts a Caddyfile into [Domain](/iac/resources#domain) documents with the same flags and report as the nginx import (`--prefix` and the container flags do not apply).
+
+```sh
+levelrail-cli proxy import caddy ./Caddyfile --app localhost:3000=web --out ./iac
+```
+
+It converts site addresses, `reverse_proxy`, `handle` and `handle_path` with a path, `header`, `redir` of a whole host, `encode` and `request_body max_size`, and it expands snippets of the same file. It never opens files the Caddyfile names. Sign-in, address rules, file serving and anything built from variables are listed as unsupported, and a host that had access control gets a warning at the top of its document.
+
 ## Secrets are references
 
 Values are never read into the output. Every secret becomes a name listed in `SECRETS.md`, and the App document refers to it as a secret reference. Clear environment values that look like secrets (by name or by value) are turned into references too. Fill them at apply time with `--secret NAME=env:CI_SECRET`.
@@ -124,7 +134,8 @@ You can also pass the token with `--token-stdin`. `--dry-run` needs a logged-in 
 | app | an App, with config vars as env (secret-looking and add-on variables become secrets) |
 | custom domains | App domains (the `herokuapp.com` domain is skipped) |
 | web formation | replicas of the App |
-| other process types (worker, clock) | one App each, from the same repository |
+| other process types (worker, clock) | workers under the App's `processes`, with their dyno count. A command Heroku does not report is written as `SET_COMMAND_FROM_PROCFILE` for you to fill in |
+| `release` process | the App's `processes.release` command |
 | `heroku-postgresql`, `heroku-redis` add-ons | an empty Postgres or Redis Database |
 
 Heroku keeps no repository for the app, so import the repository with `levelrail-cli import REPO_URL` and attach it. Database data is not migrated: dump and restore it, see [Managing databases](/managing-databases). Add-ons with no managed equivalent are listed as warnings. `import platform` also reads Vercel and Render accounts, see [Migrate from Vercel](/migrate-from-vercel).

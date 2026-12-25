@@ -67,5 +67,5 @@ func (rt *Router) previewCommenter(ctx context.Context, gs store.GitSource, p st
 			},
 		}
 	}
-	return nil
+	return rt.azurePreviewCommenter(ctx, gs, n)
 }

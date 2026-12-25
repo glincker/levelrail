@@ -1,10 +1,13 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import {
   CircleCheckGlassIcon,
   LockGlassIcon,
+  MailGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import {
@@ -15,12 +18,16 @@ import {
 import { HttpsPreflightLights } from './HttpsPreflightLights'
 import type { HttpsStatus } from '../queries/httpsStatus'
 import {
-  isPasskeyResetConflict,
+  needsDashboardUrlConfirm,
   useUpdateDashboardUrl,
 } from '../queries/dashboardUrl'
 import { PasskeyResetConfirm } from './passkeys/PasskeyResetConfirm'
 import { libraryCertForHost, ownCertsQueryOptions } from '../queries/tlsLibrary'
-import { usePublicIp } from '../lib/publicIp'
+import {
+  useServerAddress,
+  useSetServerAddress,
+  type ServerAddress,
+} from '../queries/serverAddress'
 import { useAuthUsername } from '../hooks/useAuthUsername'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -32,6 +39,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { AuthInput } from './auth/AuthInput'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
@@ -42,14 +50,17 @@ import { useDomainUrl } from './overview/useAppUrl'
 
 const HTTPS_SCHEME = 'https:'
 
-function useAutoSaveDashboardUrl(status: HttpsStatus | undefined) {
+function useAutoSaveDashboardUrl(
+  status: HttpsStatus | undefined,
+  enabled: boolean,
+) {
   const update = useUpdateDashboardUrl()
   const done = useRef(false)
   const { t } = useTranslation('https')
   const toUrl = useDomainUrl()
   useEffect(() => {
-    if (done.current || !status || status.state !== 'issued' || status.staging)
-      return
+    if (!enabled || done.current) return
+    if (!status || status.state !== 'issued' || status.staging) return
     const target = toUrl(status.domain ?? '')
     // Saved only from a tab already on that https URL, so it is proven to
     // work before sign-in over plain HTTP gets refused.
@@ -66,12 +77,12 @@ function useAutoSaveDashboardUrl(status: HttpsStatus | undefined) {
             type: 'success',
           }),
         onError: (error) => {
-          if (isPasskeyResetConflict(error)) return
+          if (needsDashboardUrlConfirm(error)) return
           toast.add({ title: t('card.dashboardUrlFailed'), type: 'error' })
         },
       },
     )
-  }, [status, update, t, toUrl])
+  }, [enabled, status, update, t, toUrl])
   return update
 }
 
@@ -105,8 +116,9 @@ function EnableForm({
       </p>
       <div className="max-w-sm space-y-1.5">
         <Label htmlFor="enable-https-email">{t('card.emailLabel')}</Label>
-        <Input
+        <AuthInput
           id="enable-https-email"
+          icon={MailGlassIcon}
           type="email"
           autoComplete="email"
           placeholder="you@yourdomain.com"
@@ -114,7 +126,7 @@ function EnableForm({
           onChange={(e) => setEmail(e.target.value)}
           required
         />
-        <p className="text-xs text-muted-foreground">{t('card.emailHelp')}</p>
+        <BriefText text={t('card.emailHelp')} className="text-xs" />
       </div>
       <div className="flex items-start gap-2">
         <Checkbox
@@ -124,9 +136,7 @@ function EnableForm({
         />
         <div className="space-y-0.5">
           <Label htmlFor="enable-https-staging">{t('card.stagingLabel')}</Label>
-          <p className="text-xs text-muted-foreground">
-            {t('card.stagingHelp')}
-          </p>
+          <BriefText text={t('card.stagingHelp')} className="text-xs" />
         </div>
       </div>
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
@@ -137,16 +147,72 @@ function EnableForm({
   )
 }
 
+/** PublicAddressForm saves the address the free name is made from; the server uses it at once, without a restart. */
+function PublicAddressForm({ address }: { address?: ServerAddress }) {
+  const { t } = useTranslation('https')
+  const queryClient = useQueryClient()
+  const save = useSetServerAddress()
+  const [typed, setTyped] = useState<string>()
+  const value = typed ?? address?.ipv4 ?? address?.ipv6 ?? ''
+  const ip = value.trim()
+  return (
+    <form
+      className="space-y-1.5"
+      onSubmit={(e) => {
+        e.preventDefault()
+        save.mutate(
+          // Saving one family must not drop the other one someone set by hand.
+          { ...address?.override, [ip.includes(':') ? 'ipv6' : 'ipv4']: ip },
+          {
+            onSuccess: () => {
+              void queryClient.invalidateQueries({ queryKey: httpsStatusKey })
+            },
+          },
+        )
+      }}
+    >
+      <Label htmlFor="https-public-ip">{t('card.publicIp')}</Label>
+      <div className="flex max-w-sm gap-2">
+        <Input
+          id="https-public-ip"
+          value={value}
+          placeholder="203.0.113.10"
+          autoComplete="off"
+          spellCheck={false}
+          className="min-w-0 flex-1 font-mono"
+          onChange={(e) => {
+            save.reset()
+            setTyped(e.target.value)
+          }}
+        />
+        <Button type="submit" disabled={ip === '' || save.isPending}>
+          {t('card.useAddress')}
+        </Button>
+      </div>
+      <p role="status" className="text-sm text-muted-foreground">
+        {save.isError ? (
+          <span className="text-destructive">{save.error.message}</span>
+        ) : save.isSuccess ? (
+          // Still here after saving: no free name can be made from it.
+          t('card.addressNotPublic')
+        ) : null}
+      </p>
+    </form>
+  )
+}
+
 function StatusBody({
   status,
   onRetry,
   onRecheck,
   rechecking,
+  openLink,
 }: {
   status: HttpsStatus
   onRetry: () => void
   onRecheck: () => void
   rechecking: boolean
+  openLink: boolean
 }) {
   const { t } = useTranslation('https')
   const toUrl = useDomainUrl()
@@ -190,7 +256,7 @@ function StatusBody({
             />
             <AlertDescription>{t('card.stagingIssued')}</AlertDescription>
           </Alert>
-        ) : (
+        ) : openLink ? (
           <a
             href={toUrl(status.domain ?? '')}
             rel="noreferrer"
@@ -198,7 +264,7 @@ function StatusBody({
           >
             {t('card.openDashboard')}
           </a>
-        )}
+        ) : null}
       </div>
     )
   }
@@ -229,7 +295,14 @@ function StatusBody({
 }
 
 /** EnableHttpsCard is the one-click zero-DNS HTTPS flow for the dashboard. */
-export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
+export function EnableHttpsCard({
+  compact = false,
+  openLink = true,
+}: {
+  compact?: boolean
+  /** Off where the page has its own way to the new address and asks before saving it. */
+  openLink?: boolean
+}) {
   const { t } = useTranslation('https')
   const queryClient = useQueryClient()
   const [expanded, setExpanded] = useState(false)
@@ -240,9 +313,10 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
   } = useQuery(httpsStatusQueryOptions())
   const enable = useEnableHttps()
   const username = useAuthUsername()
-  const publicIp = usePublicIp()
+  const address = useServerAddress()
+  const behindNat = address.data?.behind_nat === true
   const [retrying, setRetrying] = useState(false)
-  const saveUrl = useAutoSaveDashboardUrl(status)
+  const saveUrl = useAutoSaveDashboardUrl(status, openLink)
 
   const showForm = status?.state === 'off' || retrying
   const initialEmail =
@@ -288,16 +362,21 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
           {t('card.title')}
         </CardTitle>
         {status?.state === 'off' && !status.suggested_domain ? (
-          <CardDescription>
-            {publicIp.status === 'known'
-              ? t('card.noHostnameKnownIp', { ip: publicIp.ip })
-              : publicIp.status === 'unknown'
-                ? t('card.noPublicIp')
-                : null}
-          </CardDescription>
+          <CardDescription>{t('card.needsAddress')}</CardDescription>
         ) : null}
       </CardHeader>
       <CardContent>
+        {status?.state === 'off' && !status.suggested_domain ? (
+          <PublicAddressForm address={address.data} />
+        ) : null}
+        {showForm && status?.suggested_domain && behindNat ? (
+          <p className="mb-4 text-xs text-muted-foreground">
+            {t('card.natNote')}{' '}
+            <Link to="/settings/cloudflare-tunnel" className="underline">
+              {t('card.openTunnel')}
+            </Link>
+          </p>
+        ) : null}
         {status && showForm && status.suggested_domain ? (
           <div className="mb-4">
             <HttpsPreflightLights />
@@ -326,6 +405,7 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
               void queryClient.invalidateQueries({ queryKey: httpsStatusKey })
             }}
             rechecking={isFetching}
+            openLink={openLink}
           />
         ) : null}
         <PasskeyResetConfirm update={saveUrl} />

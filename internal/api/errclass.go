@@ -150,6 +150,12 @@ func classifyCause(err error) *typedError {
 		return mk(http.StatusBadRequest, errCodeEnvKeyInvalid, err.Error(), nil)
 	case errors.Is(err, store.ErrInvalidServiceName):
 		return mk(http.StatusBadRequest, errCodeInvalidServiceName, err.Error(), nil)
+	case errors.As(err, new(*store.HeldVolumeError)):
+		var held *store.HeldVolumeError
+		errors.As(err, &held)
+		return mk(http.StatusConflict, errCodeNameUnavailable, held.Error(), nil)
+	case errors.Is(err, store.ErrNameInUseOnServer):
+		return mk(http.StatusConflict, errCodeNameUnavailable, "this name is in use on the server", nil)
 	case errors.Is(err, store.ErrNameTaken):
 		return mk(http.StatusConflict, errCodeNameUnavailable, "name is not available", nil)
 	case errors.Is(err, store.ErrEnvDualHome):

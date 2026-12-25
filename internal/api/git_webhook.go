@@ -73,6 +73,11 @@ func (rt *Router) handleGitPushWebhook(w http.ResponseWriter, r *http.Request) {
 	}
 
 	provider, eventType, headerFields := detectWebhookProviderAndEvent(r.Header)
+	if provider == webhookProviderUnknown {
+		if t := azuredevops.EventType(body); t != "" {
+			provider, eventType = gitProviderAzureDevOps, t
+		}
+	}
 
 	gs, err := rt.gitSources.GetGitSource(r.Context(), name)
 	if errors.Is(err, store.ErrGitSourceNotFound) {
@@ -172,11 +177,7 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 			rt.logger.Warn("api: git push webhook: malformed pull request payload", slog.String("error", err.Error()), slog.String("name", name))
 			return http.StatusBadRequest, "malformed payload"
 		}
-		rt.firePipelinePullRequest(ctx, name, prEv)
-		if rt.buildOnlyApp(ctx, name) {
-			return http.StatusOK, buildOnlyWebhookMessage
-		}
-		return rt.handlePullRequestWebhookEvent(ctx, name, gs, prEv)
+		return rt.processPullRequestEvent(ctx, name, gs, prEv)
 	}
 
 	if webhook.IsMergeGroupEvent(header) {
@@ -189,6 +190,11 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return http.StatusOK, "merge_group event handled\n"
 	}
 
+	// Before the GitHub check: Gitea sends X-GitHub-Event: release too.
+	if webhook.IsForgeReleaseEvent(header) {
+		return rt.processForgeReleaseEvent(ctx, name, gs, webhook.ForgeProvider(header), body)
+	}
+
 	if isGitHubReleaseEvent(header) {
 		return rt.processGitHubReleaseWebhookEvent(ctx, name, gs, body)
 	}
@@ -197,12 +203,17 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return http.StatusOK, "ping event acknowledged\n"
 	}
 
-	if webhook.IsIssueCommentEvent(header) {
-		return rt.handleIssueCommentWebhook(ctx, name, gs, body)
+	if provider := webhook.CommentProvider(header); provider != "" {
+		return rt.handleIssueCommentWebhook(ctx, name, gs, provider, body)
 	}
 
 	if webhook.IsCheckEvent(header) {
 		return rt.handleCheckWebhook(ctx, name, gs, body)
+	}
+
+	// Azure DevOps sends no event header, so this runs once every header named event is ruled out.
+	if azuredevops.IsPullRequestPayload(body) {
+		return rt.processAzurePullRequest(ctx, name, gs, body)
 	}
 
 	ev, err := parseProviderPushEvent(body, header)
@@ -215,12 +226,40 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return http.StatusOK, fmt.Sprintf("ignored: push is for %s, this app tracks %s\n", pushed, repoIdentity(gs.RepoURL))
 	}
 
+	ev = forgeReleaseTagPush(gs, header, body, ev)
+	status, message = rt.processPushEvent(ctx, name, gs, body, ev)
+	if ev.TagPush == nil {
+		return status, message
+	}
+	// Report the half this source deploys from, or whichever half failed.
+	tagStatus, tagMessage := rt.processPushEvent(ctx, name, gs, body, *ev.TagPush)
+	release := effectiveGitSourceTriggerMode(gs.TriggerMode) == spec.TriggerModeRelease
+	if tagStatus >= http.StatusBadRequest || (release && status < http.StatusBadRequest) {
+		return tagStatus, tagMessage
+	}
+	return status, message
+}
+
+// processPullRequestEvent runs pipelines and the preview for one pull request event.
+func (rt *Router) processPullRequestEvent(ctx context.Context, name string, gs store.GitSource, ev webhook.PullRequestEvent) (status int, message string) {
+	rt.firePipelinePullRequest(ctx, name, ev)
+	if rt.buildOnlyApp(ctx, name) {
+		return http.StatusOK, buildOnlyWebhookMessage
+	}
+	return rt.handlePullRequestWebhookEvent(ctx, name, gs, ev)
+}
+
+// processPushEvent runs pipelines and the deploy trigger for one pushed ref.
+func (rt *Router) processPushEvent(ctx context.Context, name string, gs store.GitSource, body []byte, ev webhook.PushEvent) (status int, message string) {
 	if msg := rt.unsignedPushRefusal(ctx, name, ev); msg != "" {
 		return http.StatusOK, msg
 	}
 	rt.firePipelinePushEvent(ctx, name, ev)
 	if rt.buildOnlyApp(ctx, name) {
 		return http.StatusOK, buildOnlyWebhookMessage
+	}
+	if strings.HasPrefix(ev.Ref, "refs/tags/") && (ev.Deleted || ev.After == zeroGitSHA) {
+		return http.StatusOK, "ignored: the tag was deleted, nothing to deploy\n"
 	}
 	ctx = withPushCommitMeta(ctx, ev)
 
@@ -270,7 +309,7 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return status, msg
 	}
 	if status, msg, handled := rt.admitGitPush(ctx, name, ev); handled {
-		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+		if holdCheckFailed(msg) {
 			rt.restoreHeadIfRefused(ctx, name, ev.After, prevHead, status)
 		}
 		return status, msg
@@ -316,7 +355,7 @@ func gitSourceTriggerMatchesPushMax(gs store.GitSource, ref string, maxRefBytes 
 	}
 	if effectiveGitSourceTriggerMode(gs.TriggerMode) == spec.TriggerModeRelease {
 		if !strings.HasPrefix(ref, "refs/tags/") {
-			return false, fmt.Sprintf("ignored: push to %q, trigger mode is %q which only deploys on a tag push or a published github release\n", truncatedRef(ref), spec.TriggerModeRelease)
+			return false, fmt.Sprintf("ignored: push to %q, trigger mode is %q which only deploys on a tag push or a published release\n", truncatedRef(ref), spec.TriggerModeRelease)
 		}
 		if gs.TagPattern == "" {
 			return true, ""
@@ -410,6 +449,10 @@ func (rt *Router) processGitHubReleaseWebhookEvent(ctx context.Context, name str
 	if !rt.releaseTagAllowed(ctx, gs, rel.TagName) {
 		return http.StatusOK, fmt.Sprintf("ignored: release tag %q does not match the tag pattern\n", truncatedRef(rel.TagName))
 	}
+	// A release payload reports no signature, so requiring signed commits refuses it.
+	if msg := rt.unsignedPushRefusal(ctx, name, webhook.PushEvent{Ref: "refs/tags/" + rel.TagName}); msg != "" {
+		return http.StatusOK, msg
+	}
 
 	if gs.WaitForCI {
 		// The tag is resolved inside the job and retried within the wait budget, so the
@@ -445,7 +488,7 @@ func (rt *Router) deployReleaseTag(ctx context.Context, name string, gs store.Gi
 		}
 	}
 	if held, msg := rt.holdIfFrozen(ctx, name, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label}, name+":"+label, store.DeployAttemptSourceWebhook); held {
-		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+		if holdCheckFailed(msg) {
 			return http.StatusServiceUnavailable, msg
 		}
 		return http.StatusAccepted, msg
@@ -490,6 +533,10 @@ func (rt *Router) deployFromGitSourceAs(ctx context.Context, name string, gs sto
 	}
 	dep := rt.beginForgeDeployment(ctx, name, gs, checkoutRef, forgeEnvProduction, forgeEnvProduction, "")
 	status, message = rt.deployFromGitSourceInner(ctx, name, gs, checkoutRef, commitLabel, order, source)
+	if id, _ := ctx.Value(replayAttemptKey{}).(string); status == http.StatusOK {
+		// A partial fan-out answers 207 and stays unmarked, so a restart replays it.
+		rt.markReplayDone(context.WithoutCancel(ctx), id)
+	}
 	dep.finish(ctx, deploymentStateFor(status, message), strings.TrimSpace(message))
 	return status, message
 }
@@ -521,7 +568,11 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 		return http.StatusInternalServerError, "internal error"
 	}
 
-	token, scope, err := rt.resolveGitSourceDeployCredential(ctx, name)
+	token, scope, err := rt.deployCredentialAt(ctx, name, gs.RepoURL)
+	if errors.Is(err, errGitSourceMoved) {
+		rt.recordRefusedDeploy(ctx, name, commitLabel, existing, source, err.Error())
+		return http.StatusConflict, err.Error() + "\n"
+	}
 	if err != nil {
 		rt.logger.Error("api: git push webhook: resolve deploy token failed", slog.String("error", err.Error()), slog.String("name", name))
 		return http.StatusInternalServerError, "internal error"
@@ -569,6 +620,10 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 			rt.recordRefusedDeploy(ctx, name, commitLabel, existing, source, reason)
 			return http.StatusConflict, reason + "\n"
 		}
+		// The services deploy one by one with no common save, so a cancel is refused from the first one on.
+		if err := rt.commitDeploy(ctx, ""); err != nil {
+			return http.StatusOK, "not deployed: deploy canceled\n"
+		}
 		failed, warnings, refusal := rt.deployServicesSpecFanout(ctx, name, appName, existing.EnvironmentID, gs, sourceDir, commitLabel)
 		if refusal != "" {
 			rt.recordRefusedDeploy(ctx, name, commitLabel, existing, source, refusal)
@@ -612,14 +667,25 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 	attemptID, progress, finishAttempt, _ := rt.beginBuildDeployAttempt(ctx, buildReq, *existing, source, "")
 	buildReq.AttemptID = attemptID
 	buildReq.RefreshDesired = rt.keepStoredDomains
+	buildReq.Commit = func() error { return rt.commitDeploy(ctx, attemptID) }
 	buildCtx := ctx
 	if attemptID != "" {
-		buildReq.Commit = func() error { return rt.cancels.Commit(attemptID) }
 		buildCtx = rt.cancels.Bind(ctx, attemptID)
 	}
 	tag, err := rt.buildAndDeploy(buildCtx, buildReq, progress)
+	if err != nil {
+		rt.cancelWithReplay(ctx, attemptID)
+	}
 	_, canceled := rt.cancels.Canceled(attemptID)
-	finishAttempt(err)
+	// A queued row stays running until its additional services are done, so a restart replays them too.
+	_, queued := adoptedAttemptID(ctx)
+	finishAfterSiblings := queued && err == nil && len(gs.AdditionalServices) > 0
+	if finishAfterSiblings {
+		// The row now covers every sibling's build too, so the reaper must allow for them.
+		defer rt.reaper.setBound(attemptID, rt.appBuildTimeout(ctx, name)*time.Duration(1+len(gs.AdditionalServices)))()
+	} else {
+		finishAttempt(err)
+	}
 	if canceled && err != nil {
 		return http.StatusOK, "not deployed: deploy canceled\n"
 	}
@@ -636,7 +702,11 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 	}
 	rt.logger.Info("api: git push webhook: deploy triggered", slog.String("name", name), slog.String("commit", commitLabel), slog.String("tag", tag))
 
-	additionalFailed := rt.deployAdditionalServices(ctx, gs.AdditionalServices, sourceDir, commitLabel)
+	// Siblings mint their own rows instead of adopting the queued one.
+	additionalFailed := rt.deployAdditionalServices(withAdoptedAttempt(ctx, ""), gs.AdditionalServices, sourceDir, commitLabel)
+	if finishAfterSiblings {
+		finishAttempt(nil)
+	}
 
 	status = http.StatusOK
 	if additionalFailed > 0 {
@@ -664,6 +734,8 @@ func (rt *Router) gitDeployContractGate(ctx context.Context, svc *store.DesiredS
 	return 0, ""
 }
 
+const webhookProviderUnknown = "unknown"
+
 // Identifies provider and event from headers, for delivery records only.
 // GHE sends the same headers as github.com, so both report as github.
 func detectWebhookProviderAndEvent(header http.Header) (provider, eventType string, headerFields map[string]string) {
@@ -681,7 +753,7 @@ func detectWebhookProviderAndEvent(header http.Header) (provider, eventType stri
 	case headerFields[webhook.HeaderGitLabEvent] != "":
 		return "gitlab", headerFields[webhook.HeaderGitLabEvent], headerFields
 	case headerFields[webhook.HeaderGiteaEventType] != "":
-		// Checked before X-GitHub-Event: Gitea also sends X-Hub-Signature-256 but never X-GitHub-Event, so this cannot shadow a GitHub delivery.
+		// Checked before X-GitHub-Event, which Gitea also sends; GitHub never sends the Gitea header.
 		if header.Get("X-Forgejo-Event") != "" {
 			return "forgejo", headerFields[webhook.HeaderGiteaEventType], headerFields
 		}
@@ -691,7 +763,7 @@ func detectWebhookProviderAndEvent(header http.Header) (provider, eventType stri
 	case headerFields[webhook.HeaderBitbucketEventKey] != "":
 		return "bitbucket", headerFields[webhook.HeaderBitbucketEventKey], headerFields
 	default:
-		return "unknown", "unknown", headerFields
+		return webhookProviderUnknown, webhookProviderUnknown, headerFields
 	}
 }
 
@@ -769,12 +841,41 @@ func (rt *Router) resolveGitSourceDeployToken(ctx context.Context, name string) 
 	return token, err
 }
 
+// errGitSourceMoved ends a deploy that started before the app's repository address changed.
+var errGitSourceMoved = errors.New("the repository address of this app changed, deploy again")
+
+// deployCredentialAt is resolveGitSourceDeployCredential for a deploy that loaded its source earlier:
+// it answers errGitSourceMoved when repoURL is no longer the saved address.
+func (rt *Router) deployCredentialAt(ctx context.Context, name, repoURL string) (token, scope string, err error) {
+	token, scope, err = rt.resolveGitSourceDeployCredential(ctx, name)
+	if err != nil {
+		return "", "", err
+	}
+	// Read after the credential, so one saved for a new address is never paired with the old one.
+	cur, err := rt.gitSources.GetGitSource(ctx, name)
+	if errors.Is(err, store.ErrGitSourceNotFound) {
+		// Without a saved address no credential applies.
+		return "", "", nil
+	}
+	if err != nil {
+		return "", "", fmt.Errorf("reload git source: %w", err)
+	}
+	if !sameRepoURL(cur.RepoURL, repoURL) {
+		return "", "", errGitSourceMoved
+	}
+	return token, scope, nil
+}
+
 // resolveGitSourceDeployCredential also returns the mirror scope of the credential.
 func (rt *Router) resolveGitSourceDeployCredential(ctx context.Context, name string) (string, string, error) {
 	secretsKey := store.GitSourceSecretsKey(name)
-	hasToken, err := rt.gitSourceSecrets.Exists(ctx, secretsKey, gitSourceTokenKey)
-	if err != nil {
-		return "", "", fmt.Errorf("check deploy token: %w", err)
+	// Without a secrets store there is no stored token, only the connected account.
+	hasToken := false
+	if rt.gitSourceSecrets != nil {
+		var err error
+		if hasToken, err = rt.gitSourceSecrets.Exists(ctx, secretsKey, gitSourceTokenKey); err != nil {
+			return "", "", fmt.Errorf("check deploy token: %w", err)
+		}
 	}
 	if hasToken {
 		token, err := rt.gitSourceSecrets.Resolve(ctx, secretsKey, gitSourceTokenKey)
@@ -799,6 +900,12 @@ func (rt *Router) deployAdditionalServices(ctx context.Context, additional map[s
 		svc, err := rt.apps.GetDesiredService(ctx, svcName)
 		if err != nil {
 			rt.logger.Error("api: git push webhook: additional service: load failed", slog.String("service", svcName), slog.String("error", err.Error()))
+			failed++
+			continue
+		}
+		// The push was allowed for its own app only; a protected sibling has to be asked itself.
+		if msg, locked := rt.lockedPushRefusal(ctx, svcName); locked {
+			rt.logger.Warn("api: git push webhook: additional service left as is", slog.String("service", svcName), slog.String("reason", strings.TrimSpace(msg)))
 			failed++
 			continue
 		}
@@ -855,6 +962,16 @@ func (rt *Router) deployServicesSpecFanout(ctx context.Context, owner, appName, 
 			if siblingReason != "" {
 				return errors.New(siblingReason)
 			}
+			for _, n := range names {
+				// The owner's own row for this push already exists.
+				if n == owner {
+					continue
+				}
+				if err := rt.claimFanoutName(ctx, appName, n); err != nil {
+					siblingReason = err.Error()
+					return err
+				}
+			}
 			return nil
 		},
 		SourceDir:     sourceDir,
@@ -892,6 +1009,32 @@ func (rt *Router) deployServicesSpecFanout(ctx context.Context, owner, appName, 
 		rt.logger.Info("api: git push webhook: services fan-out: service deployed", slog.String("app_name", appName), slog.String("service_key", o.ServiceKey), slog.String("image", o.Image))
 	}
 	return failed, warnings, ""
+}
+
+// claimFanoutName refuses a sibling name that another project's static site holds, then drops history a freed name left.
+func (rt *Router) claimFanoutName(ctx context.Context, appName, name string) error {
+	defer lockAppName(name)()
+	if _, err := rt.apps.GetDesiredService(ctx, name); err == nil {
+		return nil
+	}
+	foreign, err := rt.staticSiteForeign(ctx, appName, name)
+	if err == nil && !foreign && name != appName {
+		foreign, err = rt.siteGroupTaken(ctx, name)
+	}
+	if err == nil && !foreign {
+		foreign, err = rt.branchDeployNameTaken(ctx, name)
+	}
+	if err == nil && !foreign {
+		err = rt.clearStaleDeployHistory(ctx, name)
+	}
+	if err != nil {
+		rt.logger.Error("api: git push webhook: claim service name failed", slog.String("name", name), slog.String("error", err.Error()))
+		return fmt.Errorf("service %q could not be checked before the deploy, retry later", name)
+	}
+	if foreign {
+		return fmt.Errorf("an app named %s already exists", name)
+	}
+	return nil
 }
 
 // Checks a push webhook against secret using the scheme the headers indicate: GitHub and Bitbucket sign the body (HMAC),
@@ -960,6 +1103,10 @@ func (rt *Router) siblingNamesRefusal(ctx context.Context, owner, ownerEnv strin
 		}
 		if row.EnvironmentID != ownerEnv {
 			return fmt.Sprintf("service %q is in a different environment than %q; move them together before deploying by push", sib, owner)
+		}
+		if err := rt.appLockError(ctx, sib); err != nil {
+			rt.releaseRefusedRebuild(ctx, owner)
+			return fmt.Sprintf("service %q is deployed with %q: %s", sib, owner, err.Error())
 		}
 		if rt.deploySafety != nil {
 			fs, err := deploy.CheckFreeze(ctx, rt.deploySafety, sib, time.Now())

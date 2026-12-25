@@ -81,6 +81,7 @@ func (s *bootState) buildRunners() error {
 			ArchiveExcludes:   mailKeyBackupExcludes(db),
 			SqliteSnapshotter: &backup.ContainerSqliteSnapshotter{Runtime: client},
 			Uploader:          routedStorage(agentRegistry),
+			Cancels:           &backup.RunCancels{},
 		}
 		backupRunner.Nodes = appVolumeNodes(db, client, agentRegistry)
 		backupVerifyRunner = &backup.VerifyRunner{
@@ -139,7 +140,8 @@ func (s *bootState) buildRunners() error {
 	s.backupRunner = backupRunner
 	s.backupVerifyRunner = backupVerifyRunner
 	s.scheduledTaskRunner = scheduledTaskRunner
-	s.functionQueue = &functions.Queue{Store: db, Apps: db, Config: functions.TriggerConfigFromEnv(os.LookupEnv), Logger: logger}
+	s.functionQueue = &functions.Queue{Store: db, Apps: db, Holds: db, Policy: functionQueuePolicy(runtimesettings.New(db, os.LookupEnv)),
+		Config: functions.TriggerConfigFromEnv(os.LookupEnv), Logger: logger}
 	return nil
 }
 
@@ -211,7 +213,7 @@ func (s *bootState) startBuildAndIngress() {
 	s.engine = engine
 	s.webhookHandler = webhookHandler
 	s.ingressDriver = ingressDriver
-	s.pluginMgr = pluginMgr
+	s.pluginMgr.Store(pluginMgr)
 }
 
 // wireRouter builds the API router and attaches late-bound services.
@@ -238,16 +240,17 @@ func (s *bootState) wireRouter() {
 	ingressDriver := s.ingressDriver
 	logBroadcaster := s.logBroadcaster
 	masterKeyFilePath := s.masterKeyFilePath
-	pluginMgr := s.pluginMgr
+	pluginMgr := s.pluginMgr.Load()
 	pushVAPIDPublicKey := s.pushVAPIDPublicKey
 	scheduledTaskRunner := s.scheduledTaskRunner
 	secretsManager := s.secretsManager
 	telemetryDB := s.telemetryDB
 	webhookHandler := s.webhookHandler
+	s.cloudflareHub = s.newCloudflareHub()
 	apiHandler, apiRouter := rootHandler(rootDeps{
 		pendingStages: s.pending.List, ctx: ctx,
 		logger: logger, b: b, db: db, telemetryDB: telemetryDB, alertingDB: alertingDB,
-		secretsManager: secretsManager, masterKeyFilePath: masterKeyFilePath, webhookHandler: webhookHandler,
+		secretsManager: secretsManager, cloudflareHub: s.cloudflareHub, masterKeyFilePath: masterKeyFilePath, webhookHandler: webhookHandler,
 		client: client, builder: builder, buildClient: s.buildClient, deployRecorder: deployRecorder, logBroadcaster: logBroadcaster,
 		deployDispatcher: deployDispatcher, actionLinks: s.actionLinks, failureSummaries: s.failureSummaries, backupRunner: backupRunner, backupVerifyRunner: backupVerifyRunner,
 		agentRegistry: agentRegistry, agentCAFingerprint: agentCA.Fingerprint(), agentCANotAfter: agentCA.NotAfter(), emailSender: emailSender,
@@ -313,6 +316,7 @@ func (s *bootState) wireRouter() {
 	apiRouter.StartTLSServedCheck(ctx)
 	startWhenUsed(ctx, logger, "network device checks", anyRows(db.ListNetworkDevices), func() { apiRouter.StartNetworkDeviceChecks(ctx) })
 	startWhenUsed(ctx, logger, "tls digest", settingOn(lazySettings, runtimesettings.KeyTLSDigestEnabled), func() { apiRouter.StartTLSDigest(ctx) })
+	startWhenUsed(ctx, logger, "error tracking sync", anyRows(db.TrackingWork), func() { apiRouter.StartTrackingSync(ctx) })
 	apiRouter.StartTLSLibraryRequestExpiry(ctx)
 	apiRouter.StartBranchExpiry(ctx)
 	apiRouter.StartProviderCapabilityRecheck(ctx)
@@ -389,7 +393,17 @@ func (s *bootState) startMesh() error {
 	}
 	s.spreadNodes = application.NewSpreadNodeState(s.ctx)
 	apiRouter.SetAppTeardownOptions(application.WithNetworkPrefix(b.ShortName), application.WithInstanceID(instanceID), application.WithSpreadNodes(s.spreadNodes), removeAnonVolumesOption(func() *runtimesettings.Service { return apiRouter.RuntimeSettings() }))
-	apiRouter.SetPrivateNetworks(privateNetworkConfig(db, client, b.ShortName, instanceID))
+	previewLocalNodeID := ""
+	if meshCfg != nil {
+		previewLocalNodeID = meshCfg.localNodeID
+	}
+	orphanReaper := newOrphanReaper(db, client, agentRegistry, previewLocalNodeID, instanceID, b.ShortName, logger)
+	db.SetNewNameGuard(orphanReaper.CheckNewName)
+	apiRouter.SetOrphanReaper(orphanReaper)
+	if mgr := s.pluginMgr.Load(); mgr != nil {
+		mgr.SetOrphanHold(func() string { return orphanReaper.HeldOnStart(ctx) })
+	}
+	apiRouter.SetPrivateNetworks(privateNetworkConfig(db, client, b.ShortName, instanceID, orphanReaper.Held))
 	if meshCfg != nil {
 		s.later(func() { meshCfg.close() })
 		apiRouter.SetLocalNodeID(meshCfg.localNodeID)
@@ -436,18 +450,12 @@ func (s *bootState) startMesh() error {
 		apiRouter.SetMeshDatabaseZone(meshCfg.resolver.Zone())
 	}
 
-	previewLocalNodeID := ""
-	if meshCfg != nil {
-		previewLocalNodeID = meshCfg.localNodeID
-	}
 	previewManager := newPreviewManager(ctx, logger, db, client, agentDataDir, b.ShortName, previewLocalNodeID)
 	apiRouter.SetPreview(previewManager)
 	apiRouter.SetSupplyChain(supplyChainSvc)
 	startBaseImageChecks(ctx, logger, db, supplyChainSvc, apiRouter)
 	apiRouter.SetSecretScan(newSecretScanService(db, logger))
 
-	orphanReaper := newOrphanReaper(db, client, agentRegistry, previewLocalNodeID, instanceID, b.ShortName, logger)
-	apiRouter.SetOrphanReaper(orphanReaper)
 	janitorEngine := apiRouter.NewJanitor(db, client)
 
 	edge, err := loadIngressEdge(logger, b)
@@ -572,6 +580,8 @@ func (s *bootState) startReconciler() {
 		handoffBackoff:               application.NewHandoffBackoff(),
 		retainedDeploys:              &deployurls.Guard{Store: db, Max: deployurls.MaxUnreadyFromEnv(os.Getenv)},
 		publicHost:                   publicHost(),
+		livePublicHosts:              s.apiRouter.AutoHostAddresses,
+		appPublicURL:                 s.apiRouter.AppPublicURL,
 		ingressHTTPSAddr:             ingressHTTPSAddr(),
 		ingressHTTPAddr:              ingressHTTPAddr(),
 		httpRedirect:                 httpRedirectEnabled(ingressHTTPAddr(), edge.inherited, s.ingressDriver.OwnsPort, logger),
@@ -585,6 +595,11 @@ func (s *bootState) startReconciler() {
 		stableSleepRoutes: func(c context.Context) bool {
 			return s.apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyIngressStableSleepRoutes)
 		},
+		dns01BehindNAT: s.apiRouter.ServerBehindNAT,
+		dns01Zone:      s.apiRouter.AutoDNS01Zone,
+		dns01HubToken:  hubDNSToken(s.cloudflareHub),
+
+		dns01HubTokenFor: hubDNSTokenFor(s.cloudflareHub),
 		dns01AllHosts: func(c context.Context) bool {
 			return s.apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyIngressDNS01AllHosts)
 		},

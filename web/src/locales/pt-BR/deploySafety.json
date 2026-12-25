@@ -16,7 +16,8 @@
     "drain": "Esvaziamento",
     "watch": "Monitoramento pós-deploy",
     "rollback": "Rollback",
-    "pin": "Fixação de rollback"
+    "pin": "Fixação de rollback",
+    "smoke": "Testes de fumaça"
   },
   "stage": {
     "pending": "Pendente",
@@ -223,5 +224,56 @@
     "description": "O app reimplanta esta versão anterior.",
     "consequence": "O app reimplanta {{ref}}. As versões posteriores continuam no histórico de deploys.",
     "confirm": "Reverter"
+  },
+  "smoke": {
+    "title": "Testes de fumaça",
+    "unavailable": "Não foi possível carregar os testes de fumaça.",
+    "retry": "Tentar novamente",
+    "run": "Verificar agora",
+    "running": "Verificando",
+    "edit": "Editar",
+    "setUp": "Configurar",
+    "answered": "{{code}} em {{ms}} ms",
+    "otherRelease": "Este deploy não é a versão ativa. A versão ativa respondeu:",
+    "state": {
+      "passed": "Aprovado",
+      "failed": "Falhou",
+      "skipped": "Ignorado",
+      "pending": "Aguardando",
+      "off": "Desativado",
+      "none": "Não verificado"
+    },
+    "hint": {
+      "off": "Liste os caminhos aos quais seu app deve responder após cada deploy. Uma falha envia um alerta ou reverte a versão.",
+      "waiting": "Ainda não há resultado para este deploy. Os testes rodam depois que uma versão recebe tráfego."
+    },
+    "trigger": {
+      "auto": "Verificado após o deploy",
+      "manual": "Verificado manualmente"
+    },
+    "form": {
+      "subtitle": "Caminhos deste app solicitados após cada deploy.",
+      "enabled": "Verificar cada deploy",
+      "paths": "Caminhos e status esperado",
+      "path": "Caminho {{n}}",
+      "status": "Status esperado do caminho {{n}}",
+      "remove": "Remover o caminho {{n}}",
+      "add": "Adicionar um caminho",
+      "pathsHint": "Até {{max}} caminhos. Um status é um código, uma lista ou um intervalo, como 200 ou 200-399. Não coloque tokens em um caminho.",
+      "onFailure": "Quando um teste falha",
+      "notify": "Enviar um alerta",
+      "rollback": "Reverter para a versão anterior",
+      "onFailureHint": "Um app que não pode ser alcançado é ignorado e nunca revertido.",
+      "attempts": "Rodadas com falha até contar",
+      "attemptsHint": "Uma rodada a cada {{interval}}.",
+      "timeout": "Tempo limite por caminho",
+      "timeoutHint": "Por exemplo, 5s.",
+      "default": "Padrão",
+      "nextDeploy": "Vale a partir do próximo deploy.",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "saving": "Salvando",
+      "saved": "Testes de fumaça salvos"
+    }
   }
 }

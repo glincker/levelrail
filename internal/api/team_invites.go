@@ -3,12 +3,14 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/identity"
+	"github.com/glincker/levelrail/internal/mailtemplates"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -41,6 +43,8 @@ type teamInviteResource struct {
 	// Token and Link are returned once, on creation only.
 	Token string `json:"token,omitempty"`
 	Link  string `json:"link,omitempty"`
+	// EmailQueued is set on creation when the invite link is being mailed.
+	EmailQueued bool `json:"email_queued,omitempty"`
 }
 
 func toTeamInviteResource(inv store.TeamInvite, now time.Time) teamInviteResource {
@@ -161,6 +165,13 @@ func (rt *Router) handleCreateTeamInvite(w http.ResponseWriter, r *http.Request)
 		writeError(w, status, msg)
 		return
 	}
+	if held, err := rt.inviteeRole(r.Context(), teamID, req.Email); err != nil {
+		rt.internalError(w, "api: create team invite: check membership", err)
+		return
+	} else if held != "" {
+		writeError(w, http.StatusConflict, req.Email+" is already a member of this team as "+held+"; change the role in the member list instead")
+		return
+	}
 	plain, err := randomToken()
 	if err != nil {
 		rt.internalError(w, "api: create team invite: token", err)
@@ -182,7 +193,28 @@ func (rt *Router) handleCreateTeamInvite(w http.ResponseWriter, r *http.Request)
 	out := toTeamInviteResource(inv, now)
 	out.Token = plain
 	out.Link = rt.teamInviteLink(r, plain)
+	out.EmailQueued = rt.queueTeamInviteEmail(r, inv, plain)
 	writeJSON(w, http.StatusCreated, out)
+}
+
+// inviteeRole is the role the account with email already holds in the team,
+// empty when there is no such account or membership.
+func (rt *Router) inviteeRole(ctx context.Context, teamID, email string) (string, error) {
+	if email == "" {
+		return "", nil
+	}
+	u, err := rt.auth.GetUserByEmail(ctx, email)
+	if errors.Is(err, store.ErrUserNotFound) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	role, err := rt.teamAdmin().TeamMemberRole(ctx, teamID, u.ID)
+	if errors.Is(err, store.ErrTeamMemberNotFound) {
+		return "", nil
+	}
+	return role, err
 }
 
 func inviteSubject(inv store.TeamInvite) string {
@@ -194,7 +226,83 @@ func inviteSubject(inv store.TeamInvite) string {
 
 // teamInviteLink is returned only to the creator, so their own address may complete it.
 func (rt *Router) teamInviteLink(r *http.Request, token string) string {
-	return linkForCaller(r, rt.emailLinkBase(r.Context())+"/accept-team-invite?token="+token)
+	return linkForCaller(r, teamInviteURL(rt.emailLinkBase(r.Context()), token))
+}
+
+// teamInviteURL keeps the token in the fragment so no log or Referer sees it.
+func teamInviteURL(base, token string) string {
+	return base + "/accept-team-invite#token=" + token
+}
+
+type teamInviteMailLimits struct{ recipient, team *apiRateLimiter }
+
+// allowTeamInviteMail spends one send from the recipient's and the team's daily budget, or neither.
+func (rt *Router) allowTeamInviteMail(teamID, email string) bool {
+	rt.teamInviteMailOnce.Do(func() {
+		limiter := func(key string) *apiRateLimiter {
+			l := newWindowRateLimiter(runtimesettings.ClampLimit(key, 0), 24*time.Hour)
+			if rt.runtimeSettings != nil {
+				rt.limitSource(l, key)
+			}
+			return l
+		}
+		rt.teamInviteMail = teamInviteMailLimits{recipient: limiter(runtimesettings.KeyTeamsInviteMailPerRecipient), team: limiter(runtimesettings.KeyTeamsInviteMailPerTeam)}
+	})
+	l := rt.teamInviteMail
+	if ok, _ := l.recipient.allow(email); !ok {
+		return false
+	}
+	if ok, _ := l.team.allow(teamID); !ok {
+		l.recipient.refund(email)
+		return false
+	}
+	return true
+}
+
+// otherPendingTeamInvite reports an older usable invite to the same address, so repeats never mail it again.
+func (rt *Router) otherPendingTeamInvite(ctx context.Context, inv store.TeamInvite) (bool, error) {
+	invites, err := rt.teamAdmin().ListTeamInvites(ctx, inv.TeamID)
+	if err != nil {
+		return false, err
+	}
+	for _, o := range invites {
+		if o.ID != inv.ID && o.AcceptedAt == nil && o.RevokedAt == nil && inv.CreatedAt.Before(o.ExpiresAt) && strings.EqualFold(o.Email, inv.Email) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// queueTeamInviteEmail mails the link in the background. A bare path is useless in mail, so no base means no send.
+// Only a signed-in person may send: a token could otherwise use the instance mailer unattended.
+func (rt *Router) queueTeamInviteEmail(r *http.Request, inv store.TeamInvite, token string) bool {
+	ctx := r.Context()
+	base := rt.emailLinkBase(ctx)
+	if inv.Email == "" || base == "" || !rt.signedInUserSession(r) || !rt.emailReady(ctx) {
+		return false
+	}
+	pending, err := rt.otherPendingTeamInvite(ctx, inv)
+	if err != nil {
+		rt.logger.Error("api: create team invite: check pending invites failed", slog.String("error", err.Error()), slog.String("invite_id", inv.ID))
+		return false
+	}
+	if pending || !rt.allowTeamInviteMail(inv.TeamID, inv.Email) {
+		return false
+	}
+	ttl := inv.ExpiresAt.Sub(inv.CreatedAt)
+	expires := fmt.Sprintf("%d days", int(ttl.Hours()/24))
+	if ttl < 48*time.Hour {
+		expires = fmt.Sprintf("%d hours", int(ttl.Hours()))
+	}
+	vals := map[string]string{"invite_link": teamInviteURL(base, token), "expires_in": expires}
+	go func() { //nolint:gosec // outlives the request, like the instance invite send
+		sendCtx, cancel := context.WithTimeout(context.Background(), inviteSendTimeout)
+		defer cancel()
+		if err := rt.sendMailEvent(sendCtx, mailtemplates.EventUserInvite, inv.Email, vals); err != nil {
+			rt.logger.Error("api: create team invite: send email failed", slog.String("error", err.Error()), slog.String("invite_id", inv.ID))
+		}
+	}()
+	return true
 }
 
 // handleRevokeTeamInvite handles DELETE /api/v1/teams/{id}/invites/{invite}.
@@ -273,6 +381,7 @@ func (rt *Router) handleAcceptTeamInvite(w http.ResponseWriter, r *http.Request)
 		writeError(w, status, msg)
 		return
 	}
+	role := inv.Role
 	if user.created {
 		// Audited before the session step so a session failure cannot leave a created account without a row.
 		rt.recordAuthAudit(r, user.ID, accountEventTeamInviteAccepted, http.StatusOK, map[string]string{"team_id": inv.TeamID, "role": inv.Role})
@@ -280,18 +389,24 @@ func (rt *Router) handleAcceptTeamInvite(w http.ResponseWriter, r *http.Request)
 			rt.internalError(w, "api: accept team invite: session", err)
 			return
 		}
-	} else if err := db.AddTeamMember(r.Context(), inv.TeamID, user.ID, inv.Role); err != nil && !errors.Is(err, store.ErrTeamMemberExists) {
+	} else if err := db.AddTeamMember(r.Context(), inv.TeamID, user.ID, inv.Role); errors.Is(err, store.ErrTeamMemberExists) {
+		// An invite never changes an existing role, so report the one really held.
+		if role, err = db.TeamMemberRole(r.Context(), inv.TeamID, user.ID); err != nil {
+			rt.writeMembershipError(w, "accept team invite", err)
+			return
+		}
+	} else if err != nil {
 		rt.writeMembershipError(w, "accept team invite", err)
 		return
 	}
-	rt.recordTeamEvent(r, inv.TeamID, user.ID, "invite.accepted", user.Email, inv.Role)
+	rt.recordTeamEvent(r, inv.TeamID, user.ID, "invite.accepted", user.Email, role)
 	if !user.created {
-		rt.recordAuthAudit(r, user.ID, accountEventTeamInviteAccepted, http.StatusOK, map[string]string{"team_id": inv.TeamID, "role": inv.Role})
+		rt.recordAuthAudit(r, user.ID, accountEventTeamInviteAccepted, http.StatusOK, map[string]string{"team_id": inv.TeamID, "role": role})
 	}
 	if user.created && len(inv.ProjectIDs) > 0 {
 		rt.landOnInviteProject(r.Context(), user.ID, inv.ProjectIDs[0])
 	}
-	writeJSON(w, http.StatusOK, acceptTeamInviteResponse{TeamID: inv.TeamID, Role: inv.Role, Email: user.Email, ProjectIDs: inv.ProjectIDs})
+	writeJSON(w, http.StatusOK, acceptTeamInviteResponse{TeamID: inv.TeamID, Role: role, Email: user.Email, ProjectIDs: inv.ProjectIDs})
 }
 
 // precheckAccepter rejects a request that could never succeed before the

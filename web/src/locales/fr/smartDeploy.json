@@ -1,4 +1,9 @@
 {
+  "waiting": {
+    "title": "Le deploy attend {{node}}.",
+    "body": "Il s'exécute au retour du serveur. Vous pouvez l'annuler depuis l'historique des deploys.",
+    "offline": "Le serveur de cette app est hors ligne. Le deploy attend et s'exécute à son retour."
+  },
   "title": "Deploy",
   "description": "Deployez une nouvelle version de cette app.",
   "git": {
@@ -162,6 +167,8 @@
       "strategy": "Stratégie de deploy",
       "replicas": "Réplicas",
       "volumes": "Volumes",
+      "bind_mounts": "Répertoires de l'hôte",
+      "published_ports": "Ports publiés",
       "labels": "Libellés"
     }
   },
@@ -186,6 +193,8 @@
       "empty": "Rien de planifié.",
       "image": "Image {{image}}",
       "ref": "Dernier commit de {{ref}}",
+      "promote": "Promotion de {{image}}",
+      "promoteFrom": "Promotion de {{image}} depuis {{app}}",
       "runsAt": "S'exécute {{when}}",
       "cancel": "Annuler",
       "canceling": "Annulation",

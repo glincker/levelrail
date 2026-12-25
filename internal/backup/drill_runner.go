@@ -79,6 +79,9 @@ type DrillRunner struct {
 	// PidsLimit caps processes in drill helper containers; zero uses DefaultDrillPidsLimit.
 	PidsLimit int64
 
+	// Cancels lets a person stop a drill; nil means drills cannot be canceled.
+	Cancels *RunCancels
+
 	mu     sync.Mutex
 	active map[string]string // backup id -> trigger
 
@@ -204,17 +207,25 @@ func (r *DrillRunner) runReserved(ctx context.Context, drillID, backupHistoryID,
 		return d, fmt.Errorf("get backup %q: %w", backupHistoryID, err)
 	}
 	d.ResourceKind, d.DatabaseName, d.ServiceName, d.VolumeName, d.TargetID = bh.ResourceKind, bh.DatabaseName, bh.ServiceName, bh.VolumeName, bh.TargetID
+	drillCtx, canceler := r.Cancels.begin(ctx, store.RunKindDrill, drillID)
+	defer canceler.end()
 	if err := r.Store.StartBackupDrill(ctx, d); err != nil {
 		return d, fmt.Errorf("start drill: %w", err)
 	}
 
-	runCtx, cancel := context.WithTimeout(ctx, r.timeout())
+	runCtx, cancel := context.WithTimeout(drillCtx, r.timeout())
+	// A restore command keeps running after its context ends, so take its container away to end it.
+	stopSweep := context.AfterFunc(runCtx, func() { r.sweepDrill(context.WithoutCancel(ctx), drillID) })
 	runErr := r.execute(runCtx, &d, bh)
+	stopSweep()
 	if runErr != nil && runCtx.Err() != nil {
-		runErr = fmt.Errorf("drill stopped after %s: %w", r.timeout(), runCtx.Err())
+		if errors.Is(runCtx.Err(), context.DeadlineExceeded) {
+			runErr = fmt.Errorf("drill stopped after %s: %w", r.timeout(), runCtx.Err())
+		}
 		r.sweepDrill(context.WithoutCancel(ctx), drillID)
 	}
 	cancel()
+	runErr = canceler.settle(ctx, r.Store, r.now(), runErr)
 	ctx = context.WithoutCancel(ctx)
 
 	d.DurationMS = r.now().Sub(started).Milliseconds()
@@ -228,6 +239,10 @@ func (r *DrillRunner) runReserved(ctx context.Context, drillID, backupHistoryID,
 	}
 	if err := r.Store.FinishBackupDrill(ctx, d); err != nil {
 		return d, fmt.Errorf("finish drill %q: %w", drillID, err)
+	}
+	if errors.Is(runErr, ErrRunCanceled) {
+		d.Status = store.DrillStatusCanceled
+		return d, fmt.Errorf("restore drill %q: %w", drillID, runErr)
 	}
 	if runErr != nil {
 		r.log().Error("backup: restore drill failed", slog.String("drill_id", drillID), slog.String("backup_id", backupHistoryID), slog.String("stage", d.Stage), slog.String("error", runErr.Error()))

@@ -11,6 +11,7 @@ import {
 } from '../queries/certExpiryEmail'
 import { useRenewDomainCertificate } from '../queries/domainTlsCert'
 import { useNotificationChannelsOptional } from '../queries/notificationChannels'
+import { useRootAnswer } from '../hooks/useIsRoot'
 import { isDnsReason, type CertNotice } from './certNotice'
 
 function RenewButton({ app, domain }: { app: string; domain: string }) {
@@ -51,6 +52,7 @@ export function CertExpiryInboxCard({ notice }: { notice: CertNotice }) {
   const channels = useNotificationChannelsOptional()
   const email = useCertExpiryEmail()
   const setEmail = useSetCertExpiryEmail()
+  const { root } = useRootAnswer()
   const app =
     certs.data?.find((c) => c.domain === notice.domain)?.apps?.[0] ?? ''
   const dns = notice.dns ?? isDnsReason(notice.reason)
@@ -95,7 +97,7 @@ export function CertExpiryInboxCard({ notice }: { notice: CertNotice }) {
         <label className="flex items-center gap-2">
           <Switch
             checked={email.data?.enabled === true}
-            disabled={!emailReady || setEmail.isPending}
+            disabled={root !== true || !emailReady || setEmail.isPending}
             onCheckedChange={(v) => {
               setEmail.mutate(v, {
                 onError: () => {
@@ -106,7 +108,11 @@ export function CertExpiryInboxCard({ notice }: { notice: CertNotice }) {
           />
           {t('certCard.alsoEmail')}
         </label>
-        {emailReady || email.data === undefined ? null : (
+        {root === false ? (
+          <span className="text-xs text-muted-foreground">
+            {t('defaults.rootOnly')}
+          </span>
+        ) : emailReady || email.data === undefined ? null : (
           <span className="text-xs text-muted-foreground">{emailHint}</span>
         )}
       </div>

@@ -25,6 +25,8 @@ import type { ImportAnalysis } from '../../../queries/importAnalyze'
 import type { GitRepoSourceValue } from '../../GitRepoSourcePicker'
 import type { ConnectedRepos } from '../../../hooks/useConnectedRepos'
 import { DEFAULT_DEPLOY_OPTIONS } from '../../../lib/deployOptions'
+import { PasteAction } from '../../auth/PasteAction'
+import { BrandIcon, type BrandIconName } from '../../BrandIcon'
 import { GitSettings, type ImportDefaults } from '../GitSettings'
 import { DetectedStack } from './DetectedStack'
 import { PreviewNotice } from './PreviewNotice'
@@ -204,10 +206,17 @@ export function RepoImportFlow({
       <Field>
         <FieldLabel htmlFor="new-app-url">{t('source.find.label')}</FieldLabel>
         <div className="relative">
-          <SearchGlassIcon
-            className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
+          {data?.host ? (
+            <BrandIcon
+              name={hostBrand(data.host) as BrandIconName}
+              className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2"
+            />
+          ) : (
+            <SearchGlassIcon
+              className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+          )}
           <Input
             id="new-app-url"
             value={picked ? picked.repoUrl : input}
@@ -235,7 +244,14 @@ export function RepoImportFlow({
             >
               <XGlassIcon size="1.4em" aria-hidden="true" />
             </Button>
-          ) : null}
+          ) : (
+            <div className="absolute top-1/2 right-1.5 -translate-y-1/2">
+              <PasteAction
+                fieldId="new-app-url"
+                onPaste={(text) => reset(text, null)}
+              />
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <FieldDescription className="min-w-0 flex-1">

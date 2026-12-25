@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
@@ -34,8 +34,13 @@ import {
 import {
   CHANNEL_KIND_BRAND_ICON,
   CHANNEL_KIND_LABEL,
+  channelKindLabel,
+  isPluginKind,
 } from './notificationChannelKind'
-import type { NotificationChannelKind } from '../types/notificationChannel'
+import type {
+  BuiltinNotificationChannelKind,
+  NotificationChannelKind,
+} from '../types/notificationChannel'
 import {
   useCreateNotificationChannel,
   useTestNotificationChannel,
@@ -50,9 +55,20 @@ import {
   type CreateChannelForm,
 } from '../lib/notificationChannelForm'
 
+const PluginChannelCards = lazy(() =>
+  import('./PluginChannelCards').then((m) => ({
+    default: m.PluginChannelCards,
+  })),
+)
+const PluginCredentialField = lazy(() =>
+  import('./PluginChannelCards').then((m) => ({
+    default: m.PluginCredentialField,
+  })),
+)
+
 // The simplest kind (any URL) leads, then the common chat and paging targets.
-const DEFAULT_KIND: NotificationChannelKind = 'generic'
-const PRIMARY_KINDS: NotificationChannelKind[] = [
+const DEFAULT_KIND: BuiltinNotificationChannelKind = 'generic'
+const PRIMARY_KINDS: BuiltinNotificationChannelKind[] = [
   'generic',
   'email',
   'slack',
@@ -70,7 +86,7 @@ const DIALOG_DEFAULTS: CreateChannelForm = {
   name: CHANNEL_KIND_LABEL[DEFAULT_KIND],
 }
 
-function ChannelKindIcon({ kind }: { kind: NotificationChannelKind }) {
+function ChannelKindIcon({ kind }: { kind: BuiltinNotificationChannelKind }) {
   const brandIcon = CHANNEL_KIND_BRAND_ICON[kind]
   if (brandIcon) {
     return (
@@ -155,13 +171,19 @@ export function CreateNotificationChannelDialog({
     const currentName = getValues('name')
     setValue('kind', next, { shouldValidate: formState.isSubmitted })
     // Only replace the suggested name while the operator has not typed their own.
-    if (currentName === '' || currentName === CHANNEL_KIND_LABEL[prev]) {
-      setValue('name', CHANNEL_KIND_LABEL[next])
+    if (currentName === '' || currentName === channelKindLabel(prev)) {
+      setValue('name', channelKindLabel(next))
+    }
+    // A credential typed for one plugin must not travel to another kind.
+    if (next !== prev && (isPluginKind(next) || isPluginKind(prev))) {
+      setValue('notifyUrl', '')
     }
     setVerified(false)
   }
 
-  const kindCards = (ids: readonly NotificationChannelKind[]): PresetCard[] =>
+  const kindCards = (
+    ids: readonly BuiltinNotificationChannelKind[],
+  ): PresetCard[] =>
     ids.map((id) => ({
       id,
       label: CHANNEL_KIND_LABEL[id],
@@ -282,6 +304,26 @@ export function CreateNotificationChannelDialog({
                     }
                   />
                 )}
+                <Suspense fallback={null}>
+                  <PluginChannelCards
+                    value={kind}
+                    onChange={handleKindChange}
+                  />
+                  {isPluginKind(kind) ? (
+                    <PluginCredentialField
+                      id="channel-plugin-credential"
+                      kind={kind}
+                      value={notifyUrl}
+                      error={formState.errors.notifyUrl?.message}
+                      onChange={(value) => {
+                        setValue('notifyUrl', value, {
+                          shouldValidate: formState.isSubmitted,
+                        })
+                        setVerified(false)
+                      }}
+                    />
+                  ) : null}
+                </Suspense>
                 {kind === 'webpush' ? (
                   <BrowserPushField onReadyChange={setWebpushReady} />
                 ) : null}

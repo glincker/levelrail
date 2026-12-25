@@ -3,5 +3,20 @@
   "copied": "已复制 ProxyIntegration 文档",
   "copyFailed": "无法复制",
   "drift": "存在差异的文件：{{count}}",
-  "inSync": "文件与生成的配置一致"
+  "inSync": "文件与生成的配置一致",
+  "domain": {
+    "open": "复制为代码",
+    "title": "以代码表示域名",
+    "subtitle": "以 Domain 文档形式显示 {{domain}} 的所有代理设置。",
+    "copy": "复制文档",
+    "copied": "已复制 Domain 文档",
+    "hint": "密钥只显示名称，绝不显示值。",
+    "warnings": "未包含在文档中",
+    "failedTitle": "无法创建文档",
+    "deniedTitle": "没有访问权限",
+    "denied": "导出域名设置需要此应用的读取权限。",
+    "unavailable": "未找到该域名，或此服务器已关闭资源即代码功能。",
+    "empty": "此域名没有可导出的内容。",
+    "retry": "重试"
+  }
 }

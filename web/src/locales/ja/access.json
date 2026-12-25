@@ -78,5 +78,178 @@
     "until": "{{time}} まで一時的",
     "toastTimed": "{{email}} は期間限定で {{role}} になりました。",
     "stepUp": "このロールを変更するには本人確認をしてください。"
+  },
+  "userFilter": {
+    "search": "メールまたは名前で検索",
+    "label": "ユーザーを絞り込む",
+    "noMatch": "この条件に一致するユーザーはいません。",
+    "states": {
+      "all": "すべて",
+      "admin": "管理者",
+      "disabled": "無効",
+      "passwordChange": "パスワード変更が必要",
+      "never": "未サインイン"
+    }
+  },
+  "invitesExpired": {
+    "remove_one": "期限切れの招待 {{count}} 件を削除",
+    "remove_other": "期限切れの招待 {{count}} 件を削除"
+  },
+  "inviteMany": {
+    "hint": "複数のアドレスは、カンマ、空白、改行で区切って貼り付けます。Shift+Enter で改行します。",
+    "roleForAll": "全員に {{role}} ロールが付与されます。",
+    "rejected": "{{line}} 行目は送信しません: {{text}}",
+    "rejectedLabel": "送信しない行",
+    "duplicates": "重複分は 1 回だけ送信します: {{list}}",
+    "members": "すでにメンバー: {{list}}",
+    "pending": "招待済み: {{list}}",
+    "unchecked": "メンバーや招待済みの確認ができませんでした。",
+    "resultsTitle": "招待の結果",
+    "progress": "{{total}} 件中 {{done}} 件が完了しました。",
+    "keepOpen": "このページを開いたままにしてください。",
+    "mail": {
+      "handedOff": "招待を作成しました。メールは送信処理に渡しましたが、配達は確認できていません。",
+      "notConfigured": "メールが未設定のため、メールは送信していません。各リンクを自分で共有してください。",
+      "unknown": "メール送信の状態を確認できませんでした。各リンクを自分で共有してください。"
+    },
+    "copy": "リンクをコピー",
+    "copyFor": "{{email}} のリンクをコピー",
+    "copyAll": "すべてのリンクをコピー",
+    "copyFailed": "コピーできませんでした。表示されているリンクを選択してください。",
+    "recheck": "確認して再試行",
+    "linksOnce": "これらのリンクは一度だけ表示されます。まだコピーされていません。",
+    "close": "結果を閉じる",
+    "closeAnyway": "閉じる（コピーしない）",
+    "state": {
+      "queued": "待機中",
+      "sending": "送信中",
+      "invited": "招待しました",
+      "refused": "拒否されました",
+      "unclear": "応答がありません。招待が作成された可能性があります",
+      "alreadyInvited": "招待済み",
+      "linkLost": "招待は保留中ですが、リンクを受け取れませんでした。保留中の招待から再発行してください。",
+      "member": "すでにメンバー",
+      "notSent": "未送信"
+    },
+    "sendPeople_one": "{{count}} 人を招待",
+    "sendPeople_other": "{{count}} 人を招待",
+    "sendAdmins_one": "管理者 {{count}} 人を招待",
+    "sendAdmins_other": "管理者 {{count}} 人を招待"
+  },
+  "tokenCreated": {
+    "title": "トークンを作成しました",
+    "ready": "「{{name}}」を利用できます。",
+    "copyNow": "このトークンを今すぐコピーしてください。再表示されません。",
+    "tryIt": "動作確認: トークンを LEVELRAIL_TOKEN に設定して次を実行します。",
+    "done": "完了"
+  },
+  "offboarding": {
+    "title": "{{email}} を削除",
+    "description": "この人が持つものを確認し、まとめて終了します。",
+    "loading": "この人が持つものを確認しています...",
+    "noPermission": "ユーザーの削除には root 権限が必要です。",
+    "loadFailed": "この人が持つものを読み取れませんでした: {{reason}}",
+    "planChanged": "開いた後に変更がありました。続ける前に一覧をもう一度確認してください。",
+    "runFailed": "処理が完了しませんでした: {{reason}}。残りをもう一度確認してください。",
+    "keepUser": "アカウントを残して無効化のみ行う。サインインは拒否され、履歴に名前が残ります。",
+    "typeEmail": "確認のため {{email}} と入力してください",
+    "keepOpen": "すべての手順の結果が出るまで開いたままにしてください。",
+    "close": "閉じる",
+    "cancel": "キャンセル",
+    "checkAgain": "もう一度確認",
+    "running": "アクセスを終了しています...",
+    "confirmDisable": "アクセスを終了して無効化",
+    "confirmRemove": "アクセスを終了して削除",
+    "blockedTitle": "先に対処が必要です",
+    "openTeams": "チームを開く",
+    "progressLabel": "退職処理の手順",
+    "never": "なし",
+    "itemOn": "{{kind}}: {{name}} ({{target}})",
+    "item": "{{kind}}: {{name}}",
+    "empty": "この人にはトークン、セッション、招待、チームがありません。",
+    "tokensTitle": "取り消す API トークン",
+    "token": "{{name}} ({{kind}})、最終使用: {{used}}、有効期限: {{expires}}",
+    "sessionsTitle": "終了するセッション",
+    "session": "{{browser}}、{{address}}、最終アクセス {{seen}}",
+    "invitesTitle": "取り消す未使用の招待",
+    "teamsTitle": "脱退するチーム",
+    "team": "{{name}} ({{role}})",
+    "stopsTitle": "動かなくなります。残すには別の人で保存し直してください。",
+    "staysTitle": "動き続けます。ご自身で確認してください。",
+    "unknownTitle": "誰が設定したか Levelrail では判別できません。ご自身で確認してください。",
+    "blocker": {
+      "last_user": "最後のユーザーです。",
+      "last_root": "root 権限でサインインできる人が他にいなくなります。",
+      "team_owner": "この人は使用中のチーム {{name}} の唯一の所有者です。先に別の人へ引き継いでください。",
+      "own_account": "ご自身のアカウントです。",
+      "scim_managed": "ディレクトリ (SCIM) がこのアカウントを管理しており、再作成されます。そちらで削除するか、無効化のみ行ってください。",
+      "sso_managed": "{{name}} でサインインするとこのアカウントが再作成されます。そちらでアクセスを外すか、無効化のみ行ってください。"
+    },
+    "step": {
+      "sign_in": "サインインを止める",
+      "tokens": "API トークンを取り消す",
+      "sessions": "セッションを終了",
+      "invites": "招待を取り消す",
+      "memberships": "チームから脱退",
+      "account": "アカウントを削除",
+      "mailboxes": "メールボックスを停止"
+    },
+    "status": {
+      "running": "実行中",
+      "done": "完了",
+      "nothing_to_do": "対象なし",
+      "failed": "失敗",
+      "not_run": "未実行",
+      "pending": "まだ完了していません"
+    },
+    "outcome": {
+      "removed": "{{email}} を削除しました。アクセスはできません。",
+      "disabled": "{{email}} を無効化しました。アクセスはできません。",
+      "incomplete": "手順が失敗したため残りは実行していません。取り消したものは取り消されたままです。続けるにはもう一度確認してください。"
+    },
+    "kind": {
+      "pipeline": "特権ステップを含むパイプライン",
+      "database_sql_schedule": "スケジュール SQL",
+      "database_query_watch": "クエリ監視",
+      "sleep_schedule": "スリープスケジュール",
+      "auto_promote": "自動昇格",
+      "app_expiry": "アプリの有効期限",
+      "git_connection": "Git 接続",
+      "ssh_key": "SSH 鍵",
+      "oncall_schedule": "オンコール当番",
+      "instance_invite": "招待",
+      "team_invite": "チーム招待",
+      "node_join": "サーバー参加コマンド"
+    },
+    "tokenKind": {
+      "user": "個人",
+      "agent": "AI エージェント",
+      "emergency": "緊急用",
+      "system": "システム"
+    },
+    "role": {
+      "owner": "所有者",
+      "admin": "管理者",
+      "developer": "開発者",
+      "viewer": "閲覧者"
+    },
+    "unknown": {
+      "scheduled_tasks": "アプリのスケジュールジョブ",
+      "event_webhooks": "イベント Webhook",
+      "shared_tokens": "この人がコピーした可能性のある所有者なしのトークン",
+      "node_join_tokens": "未使用のサーバー参加コマンド。サーバーの画面で確認してください。"
+    },
+    "keepHint": "この人はサインインできなくなり、トークン、セッション、招待、チームは失われます。アカウントはユーザー一覧から再び有効にできます。戻るのはサインインだけです。",
+    "mailboxesTitle": "停止するメールボックス",
+    "pendingMail": "未完了: メールサーバーが {{list}} を停止できませんでした。これらのメールボックスにはまだサインインできます。メールのページで停止してください。",
+    "enable": {
+      "action": "アカウントを有効化",
+      "title": "{{email}} を有効にしますか?",
+      "body": "以前のロールで再びサインインできます。トークン、セッション、招待、チーム、停止したメールボックスは戻りません。",
+      "confirm": "アカウントを有効化",
+      "running": "有効化しています...",
+      "cancel": "キャンセル",
+      "done": "{{email}} は再びサインインできます"
+    }
   }
 }

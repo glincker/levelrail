@@ -166,6 +166,9 @@
   },
   "held": {
     "label": "Agent angehalten",
-    "context": "{{agent}} hat sein Limit erreicht: {{reason}}"
+    "context": "{{agent}} hat sein Limit erreicht: {{reason}}",
+    "forgeAccount": "Schreibt zu {{provider}} mit Konto {{connection}}",
+    "forge": "Schreibt zu {{provider}}",
+    "defaultAccount": "Standardkonto"
   }
 }

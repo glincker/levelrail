@@ -102,14 +102,22 @@ func (rt *Router) replayNewestBlockedDelivery(ctx context.Context, name string, 
 	if err != nil {
 		return fmt.Errorf("load git source: %w", err)
 	}
-	status, msg := rt.replayDelivery(ctx, name, *gs, &newest)
+	status, msg, err := rt.replayDelivery(ctx, name, *gs, &newest)
+	if err != nil {
+		return err
+	}
 	rt.logger.Info("api: replayed webhook delivery after git host recovery", slog.String("name", name), slog.String("delivery_id", newest.ID), slog.Int("status", status), slog.String("message", strings.TrimSpace(msg)))
 	return nil
 }
 
+var errDeliveryNotReplayable = errors.New("only verified deliveries can be replayed")
+
 // replayDelivery re-runs a stored delivery through the processing branch it
 // originally took; the operator replay endpoint and the recovery loop share it.
-func (rt *Router) replayDelivery(ctx context.Context, name string, gs store.GitSource, d *store.WebhookDelivery) (status int, message string) {
+func (rt *Router) replayDelivery(ctx context.Context, name string, gs store.GitSource, d *store.WebhookDelivery) (status int, message string, err error) {
+	if !d.SignatureValid {
+		return 0, "", errDeliveryNotReplayable
+	}
 	header := http.Header{}
 	for k, v := range d.HeaderFields {
 		if v != "" {
@@ -121,7 +129,7 @@ func (rt *Router) replayDelivery(ctx context.Context, name string, gs store.GitS
 	if outcome.AttemptID != "" {
 		rt.kickDeployQueue(ctx)
 	}
-	return status, message
+	return status, message, nil
 }
 
 // gitHostAttentionItems raises one item per git host that is currently

@@ -15,6 +15,7 @@ import {
   gitRedirectUri,
   type GitConnectProvider,
 } from '../../lib/gitHost'
+import { useServerBase } from '../../lib/serverAddress'
 
 // Token-only providers return early, so they never reach the hint lookup.
 type OAuthProvider = 'gitlab' | 'gitea' | 'forgejo' | 'bitbucket'
@@ -31,7 +32,7 @@ const APP_HINT_KEY = {
 export function GitConnectGuide({
   provider,
   baseUrl,
-  origin = window.location.origin,
+  origin,
   onUseToken,
 }: Readonly<{
   provider: GitConnectProvider
@@ -41,11 +42,13 @@ export function GitConnectGuide({
 }>) {
   const { t } = useTranslation('gitConnect')
   const [copied, setCopied] = useState<'idle' | 'done' | 'failed'>('idle')
+  const { base } = useServerBase()
+  const address = origin ?? base
   const config = GIT_CONNECT_CONFIG[provider]
   if (!config.oauth) return null
 
-  const redirect = gitRedirectUri(origin, provider)
-  const hint = gitRedirectHint(origin)
+  const redirect = gitRedirectUri(address, provider)
+  const hint = gitRedirectHint(address)
   const appPage = gitAppPageUrl(provider, baseUrl)
   const host = (() => {
     try {

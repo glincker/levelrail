@@ -3,8 +3,10 @@ package api
 import (
 	"context"
 	"log/slog"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/mailtemplates"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -37,7 +39,11 @@ func (rt *Router) notifyApprovalRequested(ctx context.Context, a store.DeployApp
 	info := alerting.ApprovalRequestInfo{
 		ApprovalID: a.ID, ServiceName: a.ServiceName, Action: a.Action,
 		Image: a.Image, RequestedBy: a.RequestedByName, EnvironmentID: a.EnvironmentID,
-		RequesterUserID: a.RequesterUserID,
+		RequesterUserID: a.RequesterUserID, AlsoRemoves: approvalRemovesLabels(a),
+	}
+	path, profiles, deployed := rt.approvalComposeChange(ctx, a)
+	if info.ComposePath = path; profiles != nil {
+		info.ProfilesChange = compose.ProfilesChange(deployed, profiles)
 	}
 	// Channels of one project share browsers, so one push per project is enough.
 	pushed := map[string]bool{}
@@ -54,7 +60,7 @@ func (rt *Router) notifyApprovalRequested(ctx context.Context, a store.DeployApp
 		}
 		pushed[c.ProjectID] = pushed[c.ProjectID] || push
 		if c.Kind == alerting.NotifyEmail {
-			rt.emailApprovalRequest(ctx, c, a)
+			rt.emailApprovalRequest(ctx, c, a, info)
 			continue
 		}
 		if rt.approvalChatNotifier == nil {
@@ -85,12 +91,29 @@ func (rt *Router) channelServesApproval(ctx context.Context, projectID string, a
 	return len(owners) > 0, nil
 }
 
+// composeChangeSentence is the compose_change mail value, empty for anything but a compose deploy.
+func composeChangeSentence(info alerting.ApprovalRequestInfo) string {
+	var parts []string
+	if info.ComposePath != "" {
+		parts = append(parts, "Compose file: "+info.ComposePath+".")
+	}
+	if info.ProfilesChange != "" {
+		parts = append(parts, "Profiles: "+info.ProfilesChange+".")
+	}
+	return strings.Join(parts, " ")
+}
+
 // emailApprovalRequest sends the deploy_approval template to an email channel, best effort.
-func (rt *Router) emailApprovalRequest(ctx context.Context, c alerting.NotificationChannel, a store.DeployApproval) {
+func (rt *Router) emailApprovalRequest(ctx context.Context, c alerting.NotificationChannel, a store.DeployApproval, info alerting.ApprovalRequestInfo) {
 	if alerting.IsMaskedNotifyTarget(c.NotifyURL) || c.NotifyURL == "" {
 		return
 	}
-	vals := map[string]string{"app_name": a.ServiceName, "requester": a.RequestedByName, "approve_link": rt.emailLinkBase(ctx)}
+	vals := map[string]string{
+		"app_name": a.ServiceName, "requester": a.RequestedByName, "approve_link": rt.emailLinkBase(ctx),
+		"approval_action":  strings.ToLower(alerting.ApprovalVerb(a.Action)),
+		"approval_details": alerting.ApprovalRemovesText(a.Action, approvalRemovesLabels(a)),
+		"compose_change":   composeChangeSentence(info),
+	}
 	if err := rt.sendMailEvent(ctx, mailtemplates.EventDeployApproval, c.NotifyURL, vals); err != nil {
 		rt.logger.Error("api: email deploy approval request failed",
 			slog.String("channel_id", c.ID), slog.String("approval_id", a.ID), slog.String("error", err.Error()))

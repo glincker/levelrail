@@ -4,7 +4,8 @@
   "repo": {
     "label": "Repository",
     "change": "Ändern",
-    "pick": "Repository auswählen"
+    "pick": "Repository auswählen",
+    "host": "Git-Host"
   },
   "tree": {
     "title": "Dateien",
@@ -53,7 +54,13 @@
     "body": "Commits und Pull Requests benötigen die Berechtigung zum Schreiben von Inhalten und Pull Requests. Akzeptieren Sie die Aktualisierung der Berechtigungen auf GitHub und versuchen Sie es dann erneut.",
     "settings": "GitHub-App-Einstellungen öffnen",
     "docs": "Anleitung lesen",
-    "deployKey": "Ein Deploy Key mit Schreibzugriff funktioniert auch anstelle der App."
+    "deployKey": "Ein Deploy Key mit Schreibzugriff funktioniert auch anstelle der App.",
+    "connectionTitle": "Das verbundene Konto darf nicht schreiben",
+    "connections": "Git-Verbindungen öffnen",
+    "scopes": {
+      "bitbucket": "Das Token braucht Schreibzugriff auf Repositories und Pull Requests.",
+      "azureDevops": "Das Token braucht den Scope Code (read and write)."
+    }
   },
   "refused": {
     "title": "Commit abgelehnt",

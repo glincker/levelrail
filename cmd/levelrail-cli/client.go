@@ -208,6 +208,7 @@ type (
 	featureFlagResource  = apiclient.FeatureFlagResource
 	featureFlagRequest   = apiclient.FeatureFlagRequest
 	evaluateFlagResource = apiclient.EvaluateFlagResource
+	featureFlagRule      = apiclient.FeatureFlagRule
 
 	systemStatusResource        = apiclient.SystemStatusResource
 	doctorCheckResource         = apiclient.DoctorCheckResource

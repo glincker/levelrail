@@ -145,6 +145,9 @@ func (rt *Router) runDatabaseStatement(w http.ResponseWriter, r *http.Request, m
 }
 
 func queryErrorText(err error) string {
+	if errors.Is(err, dbviewer.ErrOutcomeUnknown) {
+		return dbviewer.ErrOutcomeUnknown.Error()
+	}
 	var qe *dbviewer.QueryError
 	if errors.As(err, &qe) {
 		return qe.Message
@@ -158,6 +161,12 @@ func queryErrorText(err error) string {
 func queryErrorStatus(err error) int {
 	var qe *dbviewer.QueryError
 	switch {
+	case errors.Is(err, dbviewer.ErrOutcomeUnknown):
+		// Not 408: clients may resend that on their own, and the write may already be in.
+		if errors.Is(err, dbviewer.ErrTimeout) {
+			return http.StatusGatewayTimeout
+		}
+		return http.StatusBadGateway
 	case errors.As(err, &qe):
 		return http.StatusBadRequest
 	case errors.Is(err, dbviewer.ErrTimeout):
@@ -172,11 +181,13 @@ func (rt *Router) recordQuery(r *http.Request, database, mode, sql, fingerprint 
 	if rt.dbQueries == nil {
 		return
 	}
-	pt, pid, _, err := rt.callerPrincipal(r)
+	ctx, cancel := store.AuditSaveContext(r.Context())
+	defer cancel()
+	pt, pid, _, err := rt.callerPrincipal(r.WithContext(ctx))
 	if err != nil {
 		return
 	}
-	_, err = rt.dbQueries.AddDatabaseQueryHistory(r.Context(), store.DatabaseQueryHistory{
+	_, err = rt.dbQueries.AddDatabaseQueryHistory(ctx, store.DatabaseQueryHistory{
 		DatabaseName: database, PrincipalType: pt, PrincipalID: pid, Mode: mode, SQL: sql,
 		Fingerprint: fingerprint, OK: ok, Error: errMsg, DurationMs: durationMs, RowCount: rows,
 	}, dbviewer.HistoryKeepFromEnv(nil))
@@ -188,6 +199,14 @@ func (rt *Router) recordQuery(r *http.Request, database, mode, sql, fingerprint 
 // recordWriteAudit writes an audit row naming the statement fingerprint,
 // since the route-level audit row only carries the path.
 func (rt *Router) recordWriteAudit(r *http.Request, database, fingerprint string, status int) {
+	rt.recordWriteAuditPath(r, database, "/query/write#"+fingerprint, status)
+}
+
+func (rt *Router) recordWriteAuditPath(r *http.Request, database, suffix string, status int) {
+	// The write already ran, so a disconnect must not lose its row.
+	ctx, cancel := store.AuditSaveContext(r.Context())
+	defer cancel()
+	r = r.WithContext(ctx)
 	pt, pid, _, err := rt.callerPrincipal(r)
 	if err != nil {
 		return
@@ -205,7 +224,7 @@ func (rt *Router) recordWriteAudit(r *http.Request, database, fingerprint string
 		ID: id, ActorType: actorType, ActorID: pid,
 		ActorName: rt.auditActorName(r.Context(), actorType, pid, pid),
 		Ability:   AbilityRoot, Method: http.MethodPost,
-		Path:       "/api/v1/databases/" + database + "/query/write#" + fingerprint,
+		Path:       "/api/v1/databases/" + database + suffix,
 		StatusCode: status, RemoteAddr: clientIP(r),
 		CreatedAt:  store.FormatAuditTime(time.Now()),
 		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")),

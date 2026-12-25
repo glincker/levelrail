@@ -27,7 +27,10 @@
     "connector_route": "Passe par votre tunnel.",
     "existing_certificate": "Certificat public émis.",
     "no_evidence": "Pas encore vérifié.",
-    "tailnet_address": "Adresse tailnet détectée."
+    "tailnet_address": "Adresse tailnet détectée.",
+    "behind_nat_dns_provider": "Derrière un NAT. La validation DNS utilise votre fournisseur DNS connecté.",
+    "ports_unreachable_dns_provider": "Les ports publics sont injoignables. La validation DNS est utilisée.",
+    "dns01_failed": "La validation DNS a échoué. Retour à la validation HTTP. Choisissez Automatique pour réessayer."
   },
   "help": {
     "auto": "Détection automatique.",
@@ -66,7 +69,11 @@
     "use": "Utiliser {{domain}}",
     "publish": "Publier",
     "checkNow": "Vérifier",
-    "details": "Détails"
+    "details": "Détails",
+    "notConnected": "Compte {{provider}} non connecté",
+    "otherAccount": "Le DNS de {{zone}} est chez {{provider}}, sur un compte non connecté ici.",
+    "otherHost": "Le DNS de {{zone}} est chez {{provider}}. Ajoutez-y l'enregistrement.",
+    "fixHint": "Votre compte connecté gère cette zone."
   },
   "tailscaleSettings": "Réglages Tailscale"
 }

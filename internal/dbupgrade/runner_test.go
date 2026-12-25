@@ -74,6 +74,9 @@ func TestRunnerStateMachine(t *testing.T) {
 		wantNoBump  bool
 	}{
 		{name: "happy path", wantState: store.DBUpgradeStateSucceeded, wantVersion: fakeTarget},
+		{name: "indexes need a rebuild afterwards", setup: func(fx *runnerFixture) {
+			fx.runner.CheckIndexes = func(context.Context, string) (string, error) { return "2 indexes may be out of order", nil }
+		}, wantState: store.DBUpgradeStateSucceeded, wantVersion: fakeTarget, wantReason: "out of order"},
 		{name: "another job owns the database", setup: func(fx *runnerFixture) { fx.rt.busy = "a restore of this database is running" },
 			wantState: store.DBUpgradeStateFailed, wantVersion: fakeFrom, wantReason: "restore", wantNoBump: true},
 		{name: "backup fails", setup: func(fx *runnerFixture) { fx.rt.fail["RunBackup"] = true },
@@ -115,7 +118,7 @@ func TestRunnerStateMachine(t *testing.T) {
 			d := fx.store.dbs["main"]
 			d.BackupTargetID = ""
 			fx.store.dbs["main"] = d
-		}, wantState: store.DBUpgradeStateFailed, wantVersion: fakeFrom, wantReason: "no backup target", wantNoBump: true},
+		}, wantState: store.DBUpgradeStateFailed, wantVersion: fakeFrom, wantReason: "no saved backup target", wantNoBump: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -135,7 +138,7 @@ func TestRunnerStateMachine(t *testing.T) {
 			if got.State != tt.wantState || got.RevertPath != tt.wantPath {
 				t.Fatalf("state %q path %q (reason %q), want %q %q", got.State, got.RevertPath, got.Reason, tt.wantState, tt.wantPath)
 			}
-			if v := fx.store.version("main"); v != tt.wantVersion {
+			if v := fx.store.version(); v != tt.wantVersion {
 				t.Errorf("database version = %q, want %q", v, tt.wantVersion)
 			}
 			if !strings.Contains(got.Reason, tt.wantReason) {
@@ -180,7 +183,7 @@ func TestRunnerResumesAfterRestartAtEveryStep(t *testing.T) {
 			if got.State != store.DBUpgradeStateSucceeded {
 				t.Fatalf("after restart at %s: state %q reason %q", step, got.State, got.Reason)
 			}
-			if v := fx.store.version("main"); v != fakeTarget {
+			if v := fx.store.version(); v != fakeTarget {
 				t.Errorf("version = %q, want %q", v, fakeTarget)
 			}
 		})
@@ -235,6 +238,22 @@ func TestServerMatches(t *testing.T) {
 		if got := serverMatches(tt.server, tt.expected); got != tt.want {
 			t.Errorf("serverMatches(%q, %q) = %v, want %v", tt.server, tt.expected, got, tt.want)
 		}
+	}
+}
+
+func TestRunnerRefusesAnotherBaseSystem(t *testing.T) {
+	fx := newRunnerFixture(t, store.EnginePostgres)
+	fx.createRun(t, true)
+	run := fx.final(t)
+	run.ToVersion = fakeTarget + "-alpine"
+	if err := fx.store.UpdateDBUpgradeRun(context.Background(), run); err != nil {
+		t.Fatal(err)
+	}
+	if err := fx.runner.Drive(context.Background(), "dbu_test"); err != nil {
+		t.Fatal(err)
+	}
+	if got := fx.final(t); got.State != store.DBUpgradeStateFailed || !strings.Contains(got.Reason, "Alpine") || fx.store.dbs["main"].Version != fakeFrom {
+		t.Fatalf("run = %+v, version = %s", got, fx.store.dbs["main"].Version)
 	}
 }
 

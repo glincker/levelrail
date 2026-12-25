@@ -69,8 +69,10 @@ type Journal struct {
 }
 
 // Stale reports whether the install that wrote j is past its lease and so cannot still be running.
+// A start in the future comes from a wrong clock and would never run out, so it is stale too.
 func (j Journal) Stale(cfg Config, now time.Time) bool {
-	return now.Sub(j.StartedAt) > cfg.InstallLease
+	age := now.Sub(j.StartedAt)
+	return age < 0 || age > cfg.InstallLease
 }
 
 // Result reports an install. Reason is a short code, never key material.
@@ -79,6 +81,8 @@ type Result struct {
 	Reason  string
 	Served  Info
 	HadPrev bool
+	// OldServed is true when the previous certificate was seen served again after a rollback.
+	OldServed bool
 }
 
 // ReadJournal returns the journal of an unfinished install, if any.
@@ -161,7 +165,7 @@ func Install(ctx context.Context, cfg Config, vol Volume, sw Switcher, certPEM, 
 	if err := sw.Activate(ctx); err != nil {
 		return rollback(ctx, cfg, vol, sw, res, prevCert, prevKey, true, "restart", err)
 	}
-	served, err := waitServed(ctx, cfg, sw, want)
+	served, err := waitServed(ctx, cfg, sw, func(got Info) bool { return got.SHA256 == want.SHA256 && got.Serial == want.Serial })
 	if err != nil {
 		return rollback(ctx, cfg, vol, sw, res, prevCert, prevKey, true, "verify", err)
 	}
@@ -297,20 +301,24 @@ func rollback(ctx context.Context, cfg Config, vol Volume, sw Switcher, res Resu
 	if err := clearStaging(rctx, cfg, vol); err != nil {
 		return res, errors.Join(cause, err)
 	}
+	// Without a managed pair before, the previous certificate is not known, so any answer after the restore counts.
+	prev := leafSHA256(prevCert)
+	_, err := waitServed(rctx, cfg, sw, func(got Info) bool { return !res.HadPrev || got.SHA256 == prev })
+	res.OldServed = err == nil
 	return res, cause
 }
 
-// waitServed polls until the served leaf has want's fingerprint, not only its serial.
-func waitServed(ctx context.Context, cfg Config, sw Switcher, want Info) (Info, error) {
+// waitServed polls until ok accepts the served leaf.
+func waitServed(ctx context.Context, cfg Config, sw Switcher, ok func(Info) bool) (Info, error) {
 	deadline := time.Now().Add(cfg.VerifyTimeout)
 	var last error
 	for {
 		got, err := sw.Served(ctx)
-		if err == nil && got.SHA256 == want.SHA256 && got.Serial == want.Serial {
+		if err == nil && ok(got) {
 			return got, nil
 		}
 		if err == nil {
-			last = errors.New("mail cert: mox still serves the previous certificate")
+			last = errors.New("mail cert: mox serves another certificate than expected")
 		} else {
 			last = err
 		}

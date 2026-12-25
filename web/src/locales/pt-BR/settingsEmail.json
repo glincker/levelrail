@@ -482,5 +482,15 @@
       "name": "Usar meu servidor de e-mail",
       "bestFor": "Envie como noreply do seu próprio domínio pela página Mail."
     }
+  },
+  "senderAdvice": {
+    "domain": "{{service}} só envia de um domínio verificado lá, e {{domain}} é seu.",
+    "noDomain": "{{service}} só envia de um domínio verificado lá. Este servidor ainda não tem domínio próprio, então digite um endereço do seu.",
+    "mailbox": "{{service}} envia apenas como a caixa de correio conectada ou um de seus aliases.",
+    "smtp": "A maioria dos servidores de e-mail espera o endereço com o qual você faz login.",
+    "subdomain": "Um subdomínio de e-mail como {{subdomain}} mantém a reputação de {{domain}} separada.",
+    "rejected": "{{service}} vai recusar e-mails de {{domain}}: não é possível verificar esse domínio lá.",
+    "verify": "Verificar seu domínio no {{service}}",
+    "preview": "Como a caixa de entrada mostra"
   }
 }

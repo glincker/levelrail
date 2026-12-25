@@ -205,6 +205,13 @@
     "rowActions": "Actions for {{name}}"
   },
   "hostFirewall": {
+    "nextTitle": "次のステップ",
+    "nextOff": "ファイアウォールがオフのため、このホストは受信接続を絞り込んでいません。",
+    "keptOpenHelp": "SSH、コントロールプレーンのポート、HTTP/3 は有効化の前に許可されるため、締め出されることはありません。",
+    "guide": "ファイアウォール設定ガイド",
+    "webFirewall": "Web リクエストファイアウォール",
+    "webFirewallHint": "アプリへの HTTP リクエストを絞り込みます。",
+    "open": "開く",
     "title": "ホストファイアウォール",
     "description": "このサーバーの ufw ファイアウォールをオンまたはオフにします。オンにする前に SSH、コントロールプレーンのポート、HTTP/3 を許可するため、締め出されることはありません。",
     "statusOn": "オン",
@@ -223,7 +230,6 @@
     "disabledToast": "ファイアウォールはオフです",
     "failedToast": "ファイアウォールを変更できませんでした",
     "sshNote": "SSH が別のポートで動いていますか？この機能をオンにする前に、コントロールプレーンで APP_FIREWALL_SSH_PORTS を設定してください。",
-    "published": "公開ポート",
     "allowed": "許可",
     "notAllowed": "許可しない",
     "localOnly": "ローカルのみ",
@@ -231,7 +237,6 @@
     "notChecked": "未確認",
     "statusUnmanaged": "{{backend}}（読み取り専用）",
     "statusNone": "ファイアウォールなし",
-    "guidance": "このサーバーで自分で確認して実行するコマンドです。Levelrail は実行しません。",
     "unmanagedHelp": "Levelrail が管理するのは ufw のみのため、このファイアウォールは変更されません。以下のポートは、ルールで許可が必要なものです。",
     "noneHelp": "このプロセスが読み取れるファイアウォールツールが見つからなかったため、クラウドプロバイダーがフィルタリングしない限り、公開されたすべてのポートに到達できます。このページから管理するには、ここに ufw をインストールしてください。"
   },
@@ -931,7 +936,7 @@
         "azure_devops": [
           "トークン所有者が読み取れるリポジトリ",
           "デプロイ用のブランチとコミット",
-          "push イベントの Webhook 配信"
+          "push とプルリクエストのイベントの Webhook 配信"
         ]
       }
     },
@@ -948,7 +953,7 @@
     "azure_devops": {
       "title": "Azure DevOps",
       "description": "リポジトリの参照と push によるデプロイのために、個人アクセストークンで Azure DevOps の組織を接続します。リポジトリは PROJECT/repo と表示されます。",
-      "banner": "デプロイは push 時に実行されます。Azure DevOps では、プルリクエストのプレビューとコミットのステータスは利用できません。"
+      "banner": "デプロイは push 時に実行され、プルリクエストごとにリンクコメント付きのプレビューを作成できます。ビルドとデプロイのステータスは、コミットとオープンなプルリクエストに表示されます。"
     }
   },
   "pendingPairings": {
@@ -1270,6 +1275,34 @@
     }
   },
   "channelsPage": {
+    "testAll": {
+      "open": "すべてテスト",
+      "title": "通知チャンネルをテスト",
+      "subtitle": "チェックした各チャンネルに、実際のメッセージを 1 件ずつ順に送ります。",
+      "send_other": "テストメッセージを {{count}} 件送信",
+      "confirmTitle_other": "テストメッセージを {{count}} 件送信しますか?",
+      "confirmBody": "次の宛先に実際のメッセージを送信します: {{names}}",
+      "pagers": "呼び出し系チャンネルは初期状態で未選択です。テストで誰かを起こす可能性があります。",
+      "shared": "{{names}} は同じアドレスと表示されています。そのアドレスにはそれぞれ 1 件ずつ届きます。",
+      "switched": "組織を切り替えたため、これ以上は送信しません。閉じてから開き直してください。",
+      "denied": "サーバーが続行を拒否したため、残りのテストは送信していません。",
+      "progress": "{{total}} 件中 {{done}} 件をテストしました。このページを開いたままにしてください。",
+      "summary": "受理: {{accepted}}、失敗: {{failed}}、拒否: {{refused}}、不明: {{unclear}}、未送信: {{notSent}}",
+      "close": "閉じる",
+      "leaveTitle": "テストを中止しますか?",
+      "leaveBody": "未実行のチャンネルはテストされません。送信中のメッセージは届く可能性があります。",
+      "leave": "中止して離れる",
+      "stay": "テストを続ける",
+      "state": {
+        "waiting": "待機中",
+        "sending": "送信中",
+        "accepted": "サービスが受理しました",
+        "failed": "失敗",
+        "refused": "拒否されました",
+        "unclear": "不明。メッセージは届いた可能性があります",
+        "notSent": "未送信"
+      }
+    },
     "timeline": {
       "label": "最近の配信試行(古い順)",
       "delivered": "配信済み",
@@ -1305,7 +1338,12 @@
       "test": "テスト",
       "sending": "送信中...",
       "testOk": "テスト通知を送信しました。",
-      "testFailed": "テスト通知の送信に失敗しました。"
+      "testFailed": "テスト通知の送信に失敗しました。",
+      "pause": "一時停止",
+      "resume": "再開",
+      "paused": "チャンネル「{{name}}」を一時停止しました。",
+      "resumed": "チャンネル「{{name}}」を再開しました。",
+      "toggleFailed": "チャンネルを変更できませんでした。"
     }
   },
   "registryPage": {
@@ -1379,6 +1417,17 @@
         "title": "ACR に接続",
         "body": "Azure の接続を使用します。レジストリのホストを入力してください（例: myregistry.azurecr.io）。"
       }
+    },
+    "update": {
+      "action": "更新",
+      "title": "{{name}} を更新",
+      "description": "ログイン情報を変更します。アプリは名前で参照するため、名前を変えると参照が切れます。",
+      "password": "新しいパスワードまたはトークン",
+      "passwordHint": "空欄の場合は保存済みのものを使います。",
+      "cancel": "キャンセル",
+      "save": "保存してテスト",
+      "saving": "保存中...",
+      "saved": "レジストリ認証情報 \"{{name}}\" を更新しました。"
     }
   },
   "backupCopies": {
@@ -1467,6 +1516,7 @@
       "drillDeleteAllowed": "この認証情報はオブジェクトを削除できるため、鍵が漏れるとバックアップが消される恐れがあります。オブジェクトロックまたは削除を拒否するポリシーを有効にしてください。",
       "drillDeleteAllowedTitle": "「{{name}}」: この認証情報はバックアップを削除できます",
       "drillDeleteDenied": "テスト用サンプルを削除できなかったため、この認証情報ではバックアップを削除できない可能性があります。",
+      "storage": "ストレージ",
       "incremental": "ボリュームバックアップ"
     },
     "encryption": {
@@ -1642,7 +1692,10 @@
       "pending": "保留中",
       "copyLink": "リンクをコピー",
       "copied": "招待リンクをコピーしました。",
-      "linkGone": "リンクは招待作成時にのみ表示されます。取り消して再度招待してください。",
+      "linkGone": "リンクは招待作成時にのみ表示されます。「新しいリンク」で再発行してください。",
+      "newLink": "新しいリンク",
+      "newLinkFailed": "{{email}} の新しいリンクを作成できませんでした: {{error}}",
+      "newLinkRevoked": "{{email}} の以前の招待は取り消されましたが、新しい招待を作成できませんでした: {{error}}",
       "revoke": "取り消し"
     }
   },
@@ -1739,7 +1792,6 @@
       "revokedOthers_one": "他のセッション {{count}} 件を終了しました",
       "revokedOthers_other": "他のセッション {{count}} 件を終了しました",
       "devices": "信頼済みデバイス",
-      "devicesEmpty": "信頼済みデバイスはありません。",
       "deviceRemove": "削除",
       "deviceRemoved": "信頼済みデバイスを削除しました",
       "canApprove": "サインインを承認できます",
@@ -1778,15 +1830,16 @@
         "network_changed": "The network changed since this session signed in.",
         "browser_changed": "The browser changed since this session signed in.",
         "network_and_browser_changed": "The network and browser changed since this session signed in."
-      }
+      },
+      "showAll": "{{total}} 件のセッションをすべて表示",
+      "showFewer": "表示を減らす"
     },
     "providers": {
       "title": "連携済みのサインインプロバイダー",
       "description": "ID プロバイダーを接続すると、それでサインインできます。接続には、このログイン中のセッションが必要です。",
       "none": "このインスタンスで有効なサインインプロバイダーはありません。",
       "linked": "連携済み",
-      "link": "連携",
-      "configure": "プロバイダーを設定"
+      "link": "連携"
     },
     "tokens": {
       "title": "自分の API トークン",
@@ -1798,7 +1851,6 @@
     "access": {
       "title": "自分のアクセス",
       "description": "このアカウントが管理できることとできないこと、できない場合に不足している権限です。",
-      "tier": "アクセスレベル",
       "tiers": {
         "admin": "管理者",
         "operator": "オペレーター",
@@ -1819,9 +1871,6 @@
         "users_and_access": "ユーザー、ロール、ポリシーを管理",
         "platform_settings": "プラットフォーム全体の設定を変更"
       },
-      "colArea": "機能",
-      "colStatus": "ステータス",
-      "colAction": "操作",
       "allowed": "許可",
       "request": "アクセスを申請",
       "requestLabel": "アクセスを申請: {{area}}"
@@ -1863,8 +1912,6 @@
     "twoFactor": {
       "title": "二要素認証",
       "description": "サインイン時にパスワードに加えて、認証アプリのコードを求めます。",
-      "enabled_one": "有効です。残りのリカバリーコードは {{count}} 個です。",
-      "enabled_other": "有効です。残りのリカバリーコードは {{count}} 個です。",
       "enable": "二要素認証を有効にする",
       "setupTitle": "二要素認証を設定",
       "setupBody": "認証アプリ（1Password、Google Authenticator、Authy など）に追加し、表示される 6 桁のコードを入力して確定してください。",
@@ -1873,6 +1920,7 @@
       "qrLoading": "QR コードを読み込み中",
       "setupKey": "セットアップキー",
       "setupLink": "またはこのリンクを使用",
+      "back": "戻る",
       "codeLabel": "認証アプリのコード",
       "codePlaceholder": "123456",
       "recoveryPlaceholder": "xxxx-xxxx-xxxx-xxxx",
@@ -1902,16 +1950,18 @@
       "disableAction": "無効にする",
       "disabling": "無効にしています...",
       "download": "ダウンロード",
-      "closeWarning": "これらのコードは二度と表示されません。コピーかダウンロードをしてから、もう一度閉じてください。"
+      "closeWarning": "これらのコードは二度と表示されません。コピーかダウンロードをしてから、もう一度閉じてください。",
+      "codesLeft_one": "リカバリーコードは残り {{count}} 個",
+      "codesLeft_other": "リカバリーコードは残り {{count}} 個"
     },
     "photo": {
-      "upload": "Upload photo",
-      "remove": "Remove photo",
-      "input": "Profile photo file",
+      "upload": "写真をアップロード",
+      "remove": "写真を削除",
+      "input": "プロフィール写真のファイル",
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "change": "Change profile photo",
+      "change": "プロフィール写真を変更",
       "gravatarOn": "Use Gravatar"
     },
     "signIn": {
@@ -1927,8 +1977,36 @@
       "enable": "有効にする",
       "password": "パスワード",
       "sso": "シングルサインオン",
-      "changeEmail": "メールを変更"
-    }
+      "changeEmail": "メールを変更",
+      "next": "次のステップ",
+      "nextReason": {
+        "twoFactor": "2 段階目の確認が加わり、パスワードが盗まれてもサインインできなくなります。",
+        "passkeys": "フィッシングされるパスワードを使わずにサインインできます。",
+        "password": "プロバイダーが停止したときの別のサインイン手段になります。"
+      },
+      "strength": {
+        "basic": "基本的な保護",
+        "good": "良好な保護",
+        "strong": "強力な保護",
+        "unknown": "保護レベルを確認できません"
+      },
+      "score": "{{total}} 件中 {{done}} 件の保護が有効",
+      "setUp": "設定",
+      "setUpLabel": "{{name}}を設定",
+      "recoveryCodes": "リカバリーコード",
+      "turnOff": "無効にする",
+      "left": {
+        "todo": "未設定: {{items}}",
+        "optional": "任意で追加: {{items}}",
+        "none": "すべての保護が有効です"
+      }
+    },
+    "facts": {
+      "label": "アカウントの概要",
+      "sessions": "アクティブなセッション",
+      "tokens": "API トークン"
+    },
+    "railLabel": "環境設定とアカウントデータ"
   },
   "apiExplorerPage": {
     "title": "API エクスプローラー",
@@ -2286,6 +2364,18 @@
     }
   },
   "firewallPage": {
+    "railLabel": "ファイアウォールの状態とリンク",
+    "statsLabel": "ファイアウォールの数値",
+    "statOpen": "インターネットに開放",
+    "statPublished": "公開ポート",
+    "statRules": "ルール",
+    "toolNone": "ファイアウォールツールが検出されません",
+    "state": {
+      "protected": "保護中",
+      "off": "オフ",
+      "unmanaged": "管理対象外",
+      "unknown": "不明"
+    },
     "title": "ファイアウォール",
     "description": "このノードのファイアウォール（ufw）に反映される、宣言的なホストのファイアウォールルールです。"
   },
@@ -2636,6 +2726,24 @@
     }
   },
   "firewallRules": {
+    "checkStatus": {
+      "ok": "正常",
+      "warn": "警告",
+      "fail": "失敗",
+      "unknown": "未確認"
+    },
+    "presets": "おすすめ",
+    "who": "接続できる相手",
+    "whoAnyone": "すべて",
+    "whoPrivate": "プライベートネットワーク",
+    "whoCustom": "カスタム",
+    "range": "プライベート範囲",
+    "summaryPick": "ポートを選ぶと、このルールの動作が表示されます。",
+    "summaryAllow": "{{source}} からの {{protocol}} ポート {{port}} を許可します。",
+    "summaryDeny": "{{source}} からの {{protocol}} ポート {{port}} を拒否します。",
+    "sourceAnyone": "すべての送信元",
+    "dockerNote": "このポートはコンテナが公開しており、Docker は ufw を迂回します。「公開ポート」で制限してください。",
+    "cidr": "送信元 CIDR",
     "liveStatus": "ファイアウォールの現在の状態",
     "liveStatusNote": "このホスト自身の事前チェックによる結果です。ハードニングの完全なチェックリストは、設定の Doctor を確認してください。",
     "emptyTitle": "ファイアウォールのルールは設定されていません",
@@ -2663,8 +2771,6 @@
     "addTitle": "ファイアウォールのルールを追加",
     "addBody": "ポートへのトラフィックを許可または拒否します。必要に応じて送信元の CIDR で制限できます。次回の再調整で適用されます。",
     "createdToast": "ポート {{port}} のファイアウォールルールを作成しました。",
-    "sourceCidr": "送信元の CIDR（任意）",
-    "sourceCidrPlaceholder": "10.0.0.0/24（すべての送信元は空欄）",
     "labelOptional": "ラベル（任意）",
     "labelPlaceholder": "このルールの用途",
     "cancel": "キャンセル",
@@ -2892,13 +2998,6 @@
     "drillIdentity": "訓練の ID",
     "identityConfigured": "設定済み、訓練は完全に復号して復元します",
     "identityMissing": "未設定、訓練はチェックサムの検証のみ行います（APP_CONTROL_PLANE_DRILL_IDENTITY_FILE）",
-    "lastGameDay": "前回のゲームデー",
-    "gameDayNever": "未実行（levelrail-cli control-plane gameday）",
-    "gameDaySummary": "{{when}}、{{state}}、復旧 {{rto}}、データ損失の許容時間 {{rpo}}{{note}}",
-    "gameDayOver": "、目標を超過",
-    "gameDayPassed": "合格",
-    "gameDayFailed": "失敗",
-    "gameDayNoRpo": "未計測",
     "secondCopy": "2 つ目の保存先",
     "copySummary": "{{name}}、前回のコピー {{when}}",
     "copyNever": "{{name}}、まだコピーはありません",
@@ -3061,7 +3160,7 @@
       "callbackLabel": "コールバック URL",
       "callbackCopied": "コピーしました",
       "instanceHelpAzure": "組織のアドレスです。例: https://dev.azure.com/ORG",
-      "tokenHelpAzure": "ユーザー設定の個人アクセストークンで、Code（読み取りと書き込み）の範囲を選んでください。トークンは再表示されません。"
+      "tokenHelpAzure": "ユーザー設定の個人アクセストークンで、Code（読み取りと書き込み）と Code（状態）の範囲を選んでください。トークンは再表示されません。"
     },
     "token": {
       "title": "トークンで接続",
@@ -3743,50 +3842,73 @@
     "saved": "Organization profile saved."
   },
   "imageUpload": {
-    "unsupportedType": "Only PNG or JPEG images work.",
-    "tooLarge": "That image is too large.",
-    "dimensions": "That image has too many pixels.",
-    "invalid": "That file is not a readable image.",
-    "generic": "Upload failed. Try again.",
-    "urlInvalid": "That is not a valid image address.",
-    "urlBlocked": "That address is not allowed.",
-    "urlFetchFailed": "The server could not download that image.",
-    "urlDisabled": "Importing from a URL is turned off.",
-    "fromUrl": "From URL",
-    "urlLabel": "Image address",
+    "unsupportedType": "PNG または JPEG の画像のみ使えます。",
+    "tooLarge": "画像が大きすぎます。",
+    "dimensions": "画像のピクセル数が多すぎます。",
+    "invalid": "読み取れる画像ではありません。",
+    "rateLimited": "試行回数が多すぎます。少し待ってから再試行してください。",
+    "generic": "アップロードに失敗しました。もう一度お試しください。",
+    "urlInvalid": "有効な画像アドレスではありません。",
+    "urlBlocked": "このアドレスは許可されていません。",
+    "urlFetchFailed": "サーバーが画像をダウンロードできませんでした。",
+    "urlDisabled": "URL からの取り込みはオフになっています。",
+    "fromUrl": "URL から",
+    "urlLabel": "画像のアドレス",
     "urlPlaceholder": "https://example.com/photo.png",
-    "import": "Import",
-    "cancel": "Cancel"
+    "import": "取り込む",
+    "cancel": "キャンセル"
   },
   "avatarPicker": {
-    "title": "Profile photo",
-    "showingPhoto": "Showing: uploaded photo",
-    "showingGravatar": "Showing: your Gravatar",
-    "showingGenerated": "Showing: generated avatar",
-    "upload": "Upload",
-    "gravatar": "Gravatar",
-    "generated": "Generated",
-    "drop": "Drop an image or click to choose",
-    "useGravatar": "Use my Gravatar",
-    "gravatarTip": "How Gravatar works",
-    "gravatarNote": "The server fetches it, your browser never contacts Gravatar. An admin must allow it, and an uploaded photo always wins.",
-    "done": "Done",
-    "styles": {
-      "solid": "Initials",
-      "duotone": "Duotone",
-      "identicon": "Pattern",
-      "rings": "Rings",
-      "stripes": "Stripes",
-      "dots": "Dots"
-    },
+    "title": "プロフィール写真",
+    "showingPhoto": "表示中: あなたの写真",
+    "showingGravatar": "表示中: あなたの Gravatar",
+    "showingGenerated": "表示中: 生成アバター",
+    "preview": "プレビュー",
+    "upload": "アップロード",
     "url": "URL",
-    "style": "Style",
-    "paste": "Paste",
-    "fetch": "Fetch",
-    "save": "Save",
-    "cropPreview": "Round crop preview",
-    "gravatarShort": "Use the picture linked to your email.",
-    "gravatarStop": "Turn off Gravatar"
+    "style": "スタイル",
+    "gravatar": "Gravatar",
+    "generated": "生成",
+    "drop": "画像をドロップするか、クリックして選択",
+    "fileHint": "PNG、JPEG、WebP、GIF、最大 {{max}} MB。ブラウザーで縮小されます。",
+    "unsupported": "PNG、JPEG、WebP、GIF の画像を使ってください。",
+    "move": "画像をドラッグするか、矢印キーで位置を調整します。",
+    "zoom": "ズーム",
+    "another": "別の画像を選択",
+    "shuffle": "シャッフル",
+    "color": "色",
+    "urlHint": "サーバーが一度だけダウンロードし、小さなコピーを保存します。PNG、JPEG、GIF に対応。",
+    "urlUnsupported": "このリンクは PNG、JPEG、GIF ではありません。画像を保存してアップロードしてください。",
+    "imported": "取り込みました。現在の写真になりました。",
+    "paste": "貼り付け",
+    "useGravatar": "自分の Gravatar を使う",
+    "gravatarShort": "メールアドレスに紐づく画像を使います。",
+    "gravatarStop": "Gravatar をオフにする",
+    "gravatarTip": "Gravatar の仕組み",
+    "gravatarNote": "取得はサーバーが行い、ブラウザーが Gravatar に接続することはありません。管理者の許可が必要で、アップロードした写真が常に優先されます。",
+    "save": "写真を保存",
+    "done": "完了",
+    "styles": {
+      "monogram": "イニシャル",
+      "aurora": "オーロラ",
+      "orbit": "軌道",
+      "prism": "プリズム",
+      "waves": "波",
+      "bloom": "花",
+      "rails": "レール",
+      "pixels": "ピクセル",
+      "buddy": "なかま"
+    },
+    "colors": {
+      "violet": "バイオレット",
+      "ocean": "オーシャン",
+      "forest": "フォレスト",
+      "ember": "エンバー",
+      "rose": "ローズ",
+      "dusk": "夕暮れ",
+      "mint": "ミント",
+      "graphite": "グラファイト"
+    }
   },
   "cpBackupStatus": {
     "title": "スケジュールの状態",
@@ -3834,6 +3956,8 @@
   "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event",
+  "alertHistoryLoadOlder": "以前の履歴を読み込む",
+  "alertHistoryLoadingOlder": "読み込み中...",
   "githubConnect": {
     "confirm": {
       "title": "{{account}} を接続しますか?",
@@ -3899,5 +4023,25 @@
     "save": "ミラーを保存",
     "saved": "イメージミラーを保存しました",
     "error": "イメージミラーを保存できませんでした"
+  },
+  "deliveryHistory": {
+    "button": "履歴",
+    "title": "「{{name}}」の配信履歴",
+    "description": "このチャンネルの最近の送信試行（新しい順）。",
+    "delivered": "配信済み",
+    "failed": "失敗",
+    "failedOnly": "失敗のみ（{{n}}）",
+    "empty": "配信記録はまだありません。テストを送信してください。",
+    "sendTest": "テスト送信",
+    "sending": "送信中...",
+    "testOk": "テスト通知を送信しました。",
+    "testFailed": "テスト通知に失敗しました。",
+    "trigger": {
+      "test": "テスト",
+      "deploy-succeeded": "デプロイ成功",
+      "deploy-failed": "デプロイ失敗",
+      "alert-fired": "アラート発生",
+      "alert-resolved": "アラート解消"
+    }
   }
 }

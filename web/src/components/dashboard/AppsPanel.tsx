@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +7,7 @@ import {
   LayoutGridGlassIcon,
   ListGlassIcon,
   SearchGlassIcon,
+  TerminalGlassIcon,
 } from '@thesvg/ui-react'
 import { SkeletonList } from '@/components/kit'
 import { Input } from '@/components/ui/input'
@@ -23,6 +24,10 @@ import { FLOATING_CARD } from './cardStyle'
 import { clearScope, useScopeName } from './useScopeName'
 import { Button } from '@/components/ui/button'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+
+const FailureReason = lazy(() =>
+  import('../apps/AppFailure').then((m) => ({ default: m.FailureReason })),
+)
 
 // The home route prefetches this exact page size, so it must stay shared.
 export const HOME_APPS_SHOWN = 12
@@ -72,7 +77,24 @@ function AppTile({ app, list }: { app: AppListEntry; list: boolean }) {
             className="relative z-10 font-mono text-xs text-muted-foreground"
           />
         </span>
+        {app.status.variant === 'destructive' ? (
+          <span className="relative z-10 flex min-w-0 items-center gap-2">
+            <Suspense fallback={null}>
+              <FailureReason status={app.status} name={app.name} />
+            </Suspense>
+          </span>
+        ) : null}
       </span>
+      <Button
+        size="icon-sm"
+        variant="ghost"
+        className="relative z-10 shrink-0 pointer-coarse:size-11"
+        aria-label={t('apps.logs', { name: app.name })}
+        nativeButton={false}
+        render={<Link to="/apps/$name/logs" params={{ name: app.name }} />}
+      >
+        <TerminalGlassIcon size="1.4em" />
+      </Button>
       {domain ? (
         <Button
           size="icon-sm"
@@ -180,7 +202,20 @@ export function AppsPanel() {
           </div>
         </div>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('apps.none')}</p>
+        <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+          <p>{t('apps.none')}</p>
+          {q !== '' ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setQuery('')
+              }}
+            >
+              {t('apps.clearSearch')}
+            </Button>
+          ) : null}
+        </div>
       ) : (
         <ul
           className={cn(

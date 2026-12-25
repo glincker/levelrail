@@ -41,6 +41,26 @@ function input(over: Partial<DeployStateInput> = {}): DeployStateInput {
 }
 
 describe('deriveDeployState', () => {
+  it('names the offline server a held deploy waits for', () => {
+    const s = deriveDeployState(
+      input({
+        attempt: {
+          ...attempt,
+          status: 'held',
+          waiting_for_node: {
+            node: 'worker-b',
+            expires_at: '2026-10-18T10:00:00Z',
+          },
+        },
+      }),
+    )
+    expect(s.phase).toBe('held')
+    expect(s.headline).toEqual({
+      key: 'state.headline.heldNode',
+      values: { node: 'worker-b' },
+    })
+  })
+
   it('reconciles a succeeded build with a rollout stuck waiting for a first build', () => {
     const s = deriveDeployState(input())
     expect(s.phase).toBe('rolling_out')

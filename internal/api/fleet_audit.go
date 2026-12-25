@@ -94,7 +94,7 @@ func floatingImageTag(image string) bool {
 
 // handleGetFleetAudit handles GET /api/v1/fleet-audit: port map with conflicts and the apps missing limits, probes or a pinned tag.
 func (rt *Router) handleGetFleetAudit(w http.ResponseWriter, r *http.Request) {
-	svcs, err := rt.apps.ListDesiredServices(r.Context())
+	svcs, err := rt.listPublicApps(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: fleet audit", err)
 		return

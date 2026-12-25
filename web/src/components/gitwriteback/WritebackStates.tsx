@@ -9,14 +9,51 @@ import { Alert } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button'
 import { BrandIcon } from '@/components/BrandIcon'
 import { HelpLink } from '@/components/HelpLink'
-import type { WritebackFailure } from '@/lib/gitWriteback'
-import type { WritebackCommitResult } from '@/queries/gitWriteback'
+import { WRITEBACK_BRAND, type WritebackFailure } from '@/lib/gitWriteback'
+import type {
+  WritebackCommitResult,
+  WritebackSource,
+} from '@/queries/gitWriteback'
+
+// Hosts whose tokens are often created for cloning only.
+const SCOPE_KEY: Partial<Record<WritebackSource['provider'], string>> = {
+  bitbucket: 'scopes.bitbucket',
+  azure_devops: 'scopes.azureDevops',
+}
 
 const LINK = buttonVariants({ variant: 'outline', size: 'sm' })
 
-// A 409: the App lacks write permission. Names the fix and the deploy key alternative.
-export function NeedsAppCard() {
+// A 409: the credential cannot write. Names the fix for that host.
+export function NeedsAppCard({
+  provider,
+  message,
+}: Readonly<{ provider: WritebackSource['provider']; message: string }>) {
   const { t } = useTranslation('gitWriteback', { keyPrefix: 'needsApp' })
+  const scopeKey = SCOPE_KEY[provider]
+  if (provider !== 'github') {
+    return (
+      <Alert variant="warning" data-testid="writeback-needs-app">
+        <BrandIcon name={WRITEBACK_BRAND[provider]} className="size-4" />
+        <div className="space-y-2">
+          <p className="font-medium">{t('connectionTitle')}</p>
+          <p className="text-muted-foreground">{message}</p>
+          {scopeKey ? (
+            <p className="text-muted-foreground">{t(scopeKey)}</p>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/settings/git-connections" className={LINK}>
+              {t('connections')}
+            </Link>
+            <HelpLink
+              path="/git-writeback"
+              label={t('docs')}
+              variant="inline"
+            />
+          </div>
+        </div>
+      </Alert>
+    )
+  }
   return (
     <Alert variant="warning" data-testid="writeback-needs-app">
       <BrandIcon name="github" className="size-4" />

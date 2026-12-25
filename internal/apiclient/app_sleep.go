@@ -15,6 +15,8 @@ type AppSleepResource struct {
 	Sleeping    bool `json:"sleeping"`
 	// Since is when the app went to sleep, set only while it is asleep.
 	Since *time.Time `json:"since,omitempty"`
+	// WakeHold says why nothing may wake the sleeping app now, nil when it can wake.
+	WakeHold *WakeHold `json:"wake_hold,omitempty"`
 	// HoldRequests is function mode: a request that wakes the app waits for it.
 	HoldRequests bool `json:"hold_requests"`
 	// HoldPageLoads makes a browser page load wait for the app.
@@ -45,6 +47,12 @@ type AppSleepResource struct {
 	// WakeTiming has Samples 0 when the app has no timed wakes.
 	WakeTiming WakeTiming      `json:"wake_timing"`
 	IdleLimits SleepIdleLimits `json:"idle_limits"`
+}
+
+// WakeHold mirrors internal/api's wakeHoldResource.
+type WakeHold struct {
+	Code   string `json:"code"`
+	Detail string `json:"detail"`
 }
 
 // SleepSavings is measured use times asleep time; a nil figure is unknown.

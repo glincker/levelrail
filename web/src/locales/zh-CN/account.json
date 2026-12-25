@@ -18,7 +18,7 @@
     "themeLight": "浅色",
     "themeDark": "深色",
     "themeOled": "OLED",
-    "landing": "登录后打开此页面",
+    "landing": "起始页",
     "landingDefault": "仪表盘概览",
     "landingApps": "应用",
     "landingDatabases": "数据库",
@@ -45,7 +45,8 @@
     "landingDeploymentsHint": "最近和正在运行的部署",
     "landingAlertsHint": "未处理的告警",
     "landingAccountHint": "此页面",
-    "reset": "恢复默认值"
+    "reset": "恢复默认值",
+    "moreAppearance": "更多外观选项"
   },
   "activity": {
     "title": "我的活动",
@@ -96,6 +97,7 @@
       "account_provider_unlinked": "已取消关联登录提供商",
       "account_email_change_requested": "已请求更改邮箱",
       "account_email_changed": "邮箱地址已更改",
+      "account_session_extended": "会话已续期",
       "account_deleted": "账户已删除",
       "step_up_verified": "已重新确认身份",
       "step_up_failed": "身份检查失败",
@@ -132,7 +134,6 @@
     "rateLimited": "更改邮箱的请求过多。请一小时后重试。",
     "badAddress": "请输入有效的邮箱地址。",
     "notConfigured": "此服务器目前无法发送邮件，因此无法验证地址更改。",
-    "configure": "配置邮件",
     "confirming": "正在确认你的新地址",
     "confirmed": "你的邮箱地址现为 {{email}}。",
     "confirmFailed": "此确认链接无效、已过期或已被使用。请重新请求。",

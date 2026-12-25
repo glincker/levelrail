@@ -6,6 +6,7 @@
   "filtersLabel": "Filtros de búsqueda",
   "removeChip": "Quitar el filtro {{chip}}",
   "groups": {
+    "Alternatives": "Prueba con",
     "Suggested": "Sugeridos",
     "Recent": "Recientes",
     "Domain actions": "Acciones de dominio",
@@ -35,7 +36,13 @@
     "Page actions": "Page actions",
     "Jump": "Jump to",
     "Problems": "Requiere atención",
-    "Best": "Páginas y ajustes"
+    "Best": "Páginas y ajustes",
+    "Intent": "Mejor coincidencia"
+  },
+  "broken": {
+    "diagnose": "Diagnosticar {{name}}",
+    "none": "No hay nada fallando",
+    "noneHint": "Abre los despliegues para revisar las últimas versiones."
   },
   "kind": {
     "app": "Apps",
@@ -56,7 +63,9 @@
     "certificate": "Certificados",
     "backup-target": "Destinos de copia",
     "tailscale": "Tailscale",
-    "env-var": "Variables de entorno"
+    "env-var": "Variables de entorno",
+    "static-site": "Sitios estáticos",
+    "scheduled-task": "Tareas programadas"
   },
   "showAll": "Mostrar los {{count}}",
   "loading": "Buscando...",
@@ -255,7 +264,8 @@
     "restart": "Reiniciar",
     "status": "Estado",
     "url": "URL",
-    "image": "Imagen"
+    "image": "Imagen",
+    "nav-recover": "Vuelva a ejecutar copias, tareas, funciones, webhooks y pipelines que fallaron."
   },
   "modes": {
     "docs": {
@@ -400,7 +410,9 @@
     "checkTls": "Check TLS for {{name}}",
     "reissueCert": "Re-issue the certificate for {{name}}",
     "cordoned": "Cordoned \"{{name}}\".",
-    "uncordoned": "Uncordoned \"{{name}}\"."
+    "uncordoned": "Uncordoned \"{{name}}\".",
+    "stop": "Detener {{name}}",
+    "start": "Iniciar {{name}}"
   },
   "problems": {
     "open": "Abrir",
@@ -435,6 +447,9 @@
     "area": "Ajustes › {{area}}"
   },
   "fallback": {
+    "didYouMean": "¿Quisiste decir \"{{term}}\"?",
+    "fewerWords": "Buscar \"{{term}}\"",
+    "logs": "Buscar \"{{term}}\" en los registros",
     "docs": "Buscar \"{{term}}\" en la documentación",
     "settings": "Ver todos los ajustes"
   },
@@ -485,6 +500,24 @@
       "users": "Usuarios",
       "updates": "Actualizaciones",
       "general": "General"
+    }
+  },
+  "interpretation": {
+    "page": "En esta página: {{name}}",
+    "removePage": "Dejar de usar {{name}} de esta página",
+    "label": "Interpretado como",
+    "remove": "Quitar {{type}} {{value}}",
+    "part": {
+      "verb": "acción",
+      "kind": "tipo",
+      "state": "estado",
+      "time": "fecha",
+      "domain": "dominio",
+      "app": "aplicación",
+      "env": "entorno",
+      "tag": "etiqueta",
+      "node": "nodo",
+      "text": "palabra"
     }
   }
 }

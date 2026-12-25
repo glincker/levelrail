@@ -73,10 +73,13 @@ type manualBuildRun struct {
 // beginManualBuild records the attempt row and wires cancellation into the
 // pipeline request. The caller holds buildStartMu.
 func (rt *Router) beginManualBuild(ctx context.Context, existing store.DesiredService, buildReq deploy.Request, buildType, source, framework, freezeNote string, allowPrivate bool) manualBuildRun {
+	if source == store.DeployAttemptSourceManual && buildType != spec.BuildImage {
+		ctx = withRefBranch(ctx, buildReq.CommitSHA)
+	}
 	id, progress, finish, setCommit := rt.beginBuildDeployAttempt(ctx, buildReq, existing, source, framework)
 	buildReq.AttemptID = id
 	if id != "" {
-		buildReq.Commit = func() error { return rt.cancels.Commit(id) }
+		buildReq.Commit = func() error { return rt.commitDeploy(ctx, id) }
 	}
 	if freezeNote != "" && id != "" && rt.deploySafety != nil {
 		if err := rt.deploySafety.SetDeployAttemptReason(ctx, id, freezeNote); err != nil {
@@ -109,7 +112,7 @@ func (rt *Router) runManualBuild(m manualBuildRun) {
 		var cleanup func()
 		var err error
 		if strings.HasPrefix(m.repoURL, uploadURLPrefix) {
-			sourceDir, commit, cleanup, err = rt.fetchUpload(name, m.repoURL)
+			sourceDir, commit, cleanup, err = rt.fetchUpload(ctx, name, m.repoURL)
 		} else if strings.HasPrefix(m.repoURL, inlineURLPrefix) {
 			sourceDir, commit, cleanup, err = rt.fetchInline(ctx, name, m.repoURL)
 		} else {

@@ -39,7 +39,7 @@ func longQueriesBreach(d DatabaseAlertInput, p DatabaseAlertPolicy) (DatabaseBre
 		return DatabaseBreach{}, false
 	}
 	return DatabaseBreach{Database: d.Name, Value: d.LongQueries, Notice: fmt.Sprintf(
-		"%s has %.0f long running queries (alert at %.0f). What to do: open the active queries view and cancel or tune them. %s",
+		"%s has %.0f long running queries (alert at %.0f). What to do: open Live activity to see who blocks whom, then cancel or end the session. %s",
 		d.Name, d.LongQueries, p.LongQueriesCount, databasePath(d.Name, "metrics"))}, true
 }
 

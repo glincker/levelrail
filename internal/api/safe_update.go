@@ -79,7 +79,8 @@ func (rt *Router) backupVolumeNow(ctx context.Context, svc store.DesiredService,
 	if err != nil {
 		return "", 0, err
 	}
-	runCtx, cancel := context.WithTimeout(ctx, predeploySnapshotTimeout())
+	// A rollback puts this snapshot back over the live volume, so it must hold everything.
+	runCtx, cancel := context.WithTimeout(backup.WithoutUserExcludes(ctx), predeploySnapshotTimeout())
 	defer cancel()
 	if err := rt.serviceVolumeBackupRunner.RunVolumeBackup(runCtx, historyID, svc.Name, volume, docker, targetID, cfg.SqlitePath); err != nil {
 		return historyID, 0, err
@@ -132,7 +133,8 @@ func (rt *Router) snapshotBeforeUpgrade(ctx context.Context, appID string) ([]st
 
 // restoreUpgradeSnapshots puts the volumes back as they were before the upgrade.
 func (rt *Router) restoreUpgradeSnapshots(ctx context.Context, appID string, rows []store.PredeploySnapshot) error {
-	runCtx := backup.WithAppStopper(rt.volumeRestoreContext(ctx), rt.stopAppForRestore)
+	// Not cancelable: it undoes a failed upgrade, so stopping it would leave new code on old data.
+	runCtx := backup.WithoutRunCancel(backup.WithAppStopper(rt.volumeRestoreContext(ctx), rt.stopAppForRestore))
 	var errs []error
 	for _, p := range rows {
 		service, volume, _ := strings.Cut(p.DatabaseName, "/")

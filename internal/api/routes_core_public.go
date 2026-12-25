@@ -103,7 +103,7 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/system/volumes/{name}", rt.requireAbility(AbilityRead, rt.handleInspectSystemVolume))
 	mux.HandleFunc("DELETE /api/v1/system/volumes/{name}", rt.requireAbility(AbilityRoot, rt.handleDeleteSystemVolume))
 	// Whitelisted docker daemon events as SSE, AbilityRoot because daemon activity is fleet wide.
-	mux.HandleFunc("GET /api/v1/system/docker/events", rt.requireAbility(AbilityRoot, rt.handleDockerEvents))
+	mux.HandleFunc("GET /api/v1/system/docker/events", rt.requireAbility(AbilityRoot, rt.withRootStreamReauth(rt.handleDockerEvents)))
 	mux.HandleFunc("GET /api/v1/system/volumes/orphaned", rt.requireAbility(AbilityRead, rt.handleListOrphanedVolumes))
 	mux.HandleFunc("POST /api/v1/system/volumes/orphaned/cleanup", rt.requireAbility(AbilityRoot, rt.handleCleanupOrphanedVolumes))
 	rt.registerStorageInventoryRoutes(mux)
@@ -125,6 +125,7 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/updates", rt.requireAbility(AbilityRead, rt.handleGetUpdates))
 	mux.HandleFunc("GET /api/v1/update-center", rt.requireAbility(AbilityRead, rt.handleUpdateCenter))
 	mux.HandleFunc("GET /api/v1/updates/preflight", rt.requireAbility(AbilityRead, rt.handleUpdatePreflight))
+	mux.HandleFunc("GET /api/v1/updates/running-work", rt.requireAbility(AbilityRead, rt.handleGetRunningWork))
 	mux.HandleFunc("GET /api/v1/updates/releases", rt.requireAbility(AbilityRead, rt.handleReleaseHistory))
 	mux.HandleFunc("GET /api/v1/updates/rollback-plan", rt.requireAbility(AbilityRoot, rt.handleRollbackPlan))
 	mux.HandleFunc("GET /api/v1/updates/history", rt.requireAbility(AbilityRead, rt.handleUpgradeHistory))

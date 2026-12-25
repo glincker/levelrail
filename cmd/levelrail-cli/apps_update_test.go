@@ -32,3 +32,34 @@ func TestAppsUpdateIconSendsIconAndClears(t *testing.T) {
 		t.Fatalf("clear must send icon as empty string, got %v present=%v", v, ok)
 	}
 }
+
+func TestAppsRegistryCredentialFlag(t *testing.T) {
+	var got map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPut || r.Method == http.MethodPost {
+			got = map[string]any{}
+			_ = json.NewDecoder(r.Body).Decode(&got)
+		}
+		_, _ = w.Write([]byte(`{"name":"web","image":"ghcr.io/acme/web:1"}`))
+	}))
+	defer srv.Close()
+
+	for _, name := range []string{"ghcr", ""} {
+		runCLIExpectOK(t, []string{"apps", "update", "web", "--registry-credential", name, "--api-url", srv.URL})
+		if v, ok := got["registry_credential"]; !ok || v != name || len(got) != 1 {
+			t.Fatalf("update with %q sent %v, want only that field", name, got)
+		}
+	}
+
+	runCLIExpectOK(t, []string{"apps", "create", "--name", "web", "--image", "ghcr.io/acme/web:1", "--port", "80", "--registry-credential", "ghcr", "--api-url", srv.URL})
+	if got["registry_credential"] != "ghcr" {
+		t.Fatalf("create sent %v", got)
+	}
+
+	got = nil
+	var out, errb strings.Builder
+	code := run("levelrail-cli-test", []string{"apps", "create", "--name", "web", "--repo", "https://github.com/acme/web", "--port", "80", "--registry-credential", "ghcr", "--api-url", srv.URL, "--token", "t"}, &out, &errb, envMap())
+	if code == exitOK || got != nil {
+		t.Fatalf("a git build must refuse the flag before creating anything: exit %d, sent %v", code, got)
+	}
+}

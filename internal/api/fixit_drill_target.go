@@ -262,7 +262,7 @@ func (rt *Router) latestFailedDrills(ctx context.Context) ([]store.BackupDrill, 
 	seen := map[string]bool{}
 	var failed []store.BackupDrill
 	for _, d := range drills {
-		if d.Status == store.DrillStatusRunning {
+		if d.Status == store.DrillStatusRunning || d.Status == store.DrillStatusCanceled {
 			continue
 		}
 		key := d.ResourceKind + "/" + d.DatabaseName + "/" + d.ServiceName + "/" + d.VolumeName

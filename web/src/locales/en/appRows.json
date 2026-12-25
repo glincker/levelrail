@@ -15,6 +15,47 @@
     "title": "Apps on an outdated base image: {{count}}",
     "action": "Rebuild all"
   },
+  "copySettings": {
+    "open": "Copy settings from",
+    "title": "Copy deploy settings",
+    "description": "Pick the app whose settings you want. Every difference is shown before anything changes, and copying restarts or deploys no app.",
+    "resultsTitle": "Copy deploy settings: results",
+    "summary": "Settings copied: {{ok}}. Apps not fully copied: {{apps}}.",
+    "source": "Copy from",
+    "pickSource": "Choose an app",
+    "sections": "Settings to copy",
+    "reset": "Also reset settings the source app leaves at the default",
+    "spread": "Spread restarts over this many minutes",
+    "together": "{{n}} apps will restart at the same time. Enter a number of minutes to spread them.",
+    "listLabel": "Differences per app",
+    "inherited": "default",
+    "change": "{{before}} to {{after}}",
+    "unchanged": "Already the same: {{n}}",
+    "sourceEmpty": "Not set on {{app}}, so not copied: {{names}}",
+    "nothing": "Nothing to copy with this choice.",
+    "apply": "Copy settings ({{n}})",
+    "retry": "Try again",
+    "section": {
+      "rollout": "Rollout",
+      "auto_rollback": "Rollback on crash loop",
+      "slo_rollback": "Rollback on SLO burn",
+      "deploy_safety": "Deploy safety",
+      "cancel_superseded": "Cancel superseded deploys",
+      "restart_schedule": "Restart schedule"
+    },
+    "status": {
+      "same": "Same",
+      "would_copy": "Will copy",
+      "copied": "Copied",
+      "changed": "Changed since preview",
+      "source_empty": "Not set on source",
+      "invalid": "Does not fit",
+      "protected": "Protected",
+      "denied": "Denied",
+      "not_found": "Not found",
+      "failed": "Failed"
+    }
+  },
   "bulkBar": {
     "region": "Bulk actions",
     "selected": "{{count}} selected",
@@ -63,10 +104,14 @@
       "skipped": "Skipped",
       "error": "Failed"
     },
-    "force": "Also act on apps that would drop below their minimum available replicas (protected apps stay skipped)"
+    "force": "Also act on apps that would drop below their minimum available replicas (protected apps stay skipped)",
+    "keepFailed_one": "Close, keep {{count}} failed selected",
+    "keepFailed_other": "Close, keep {{count}} failed selected"
   },
   "description": "Description: {{text}}",
   "card": {
+    "copyLink": "Copy link to {{name}}",
+    "showQr": "Show QR code for {{name}}",
     "showMore": "Show more ({{count}} left)",
     "noPreviewYet": "No preview yet",
     "previewQueued": "Preview queued",
@@ -159,6 +204,93 @@
     "stopTitle": "Stop “{{name}}”?",
     "stopDescription": "Running containers are removed until you start the app again. Its config, env, and domains are kept.",
     "cancel": "Cancel",
-    "stopApp": "Stop app"
+    "stopApp": "Stop app",
+    "rollback": "Roll back"
+  },
+  "registryLogin": {
+    "title": "Registry login",
+    "label": "Pull the image with",
+    "none": "None (anonymous pull)",
+    "hint": "Used for {{host}} the next time the image is pulled.",
+    "unlisted": "Saved logins could not be loaded.",
+    "empty": "No registry logins are saved yet.",
+    "manage": "Manage registry logins",
+    "save": "Save registry login",
+    "saving": "Saving...",
+    "saved": "Registry login saved."
+  },
+  "healthEditor": {
+    "title": "Health checks",
+    "readinessProbe": "Readiness probe",
+    "livenessProbe": "Liveness probe",
+    "startupProbe": "Startup probe",
+    "sameAsReadiness": "Same as readiness",
+    "save": "Save health checks",
+    "saving": "Saving...",
+    "saved": "Health checks saved."
+  },
+  "listFilter": {
+    "search": "Search apps",
+    "clear": "Clear"
+  },
+  "sort": {
+    "label": "Sort",
+    "name": "Name A to Z",
+    "nameDesc": "Name Z to A",
+    "health": "Problems first",
+    "loadedOnly": "Sorted within the {{count}} loaded apps. Load more to include the rest."
+  },
+  "callout": {
+    "title_one": "{{count}} app is failing",
+    "title_other": "{{count}} apps are failing",
+    "show": "Show failing"
+  },
+  "sizes": {
+    "label": "Size",
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large",
+    "detected": "Detected",
+    "none": "No limit",
+    "noneHint": "Uses what is free",
+    "memory": "{{memory}} MB",
+    "spec": "{{memory}} MB, {{cpus}} CPU",
+    "more": "Swap and CPU pinning",
+    "summary": {
+      "both": "Each container can use up to {{memory}} MB of memory and {{cpus}} CPU.",
+      "memoryOnly": "Each container can use up to {{memory}} MB of memory. CPU is not limited.",
+      "cpuOnly": "Each container can use up to {{cpus}} CPU. Memory is not limited.",
+      "none": "No limits. A busy container can use everything this server has.",
+      "incomplete": "Pick a size or enter a value below."
+    }
+  },
+  "healthQuick": {
+    "label": "Quick setup",
+    "web": {
+      "title": "Detect a web path",
+      "hint": "Tries the usual paths on the running app"
+    },
+    "port": {
+      "title": "Port is open",
+      "hint": "Works for any app that listens on its port"
+    },
+    "off": {
+      "title": "Off",
+      "hint": "No checks at all"
+    },
+    "detecting": "Trying the usual paths, this takes a few seconds.",
+    "failed": "Could not detect a path: {{message}}",
+    "several": "Several paths answered. Pick one:",
+    "nothing": "No usual path answered. Use the open port check, or set a custom path below.",
+    "check": {
+      "port": "the port",
+      "missing": "a path you still need to set"
+    },
+    "summary": {
+      "readyOn": "Ready check: {{check}}. A new version gets traffic only after it passes.",
+      "readyOff": "A new version gets traffic without a ready check.",
+      "liveOn": "Live check: {{check}}. A container that keeps failing is restarted.",
+      "liveOff": "A hung container is not restarted."
+    }
   }
 }

@@ -166,6 +166,9 @@
   },
   "held": {
     "label": "Agente retenido",
-    "context": "{{agent}} alcanzó su límite: {{reason}}"
+    "context": "{{agent}} alcanzó su límite: {{reason}}",
+    "forgeAccount": "Escribe en {{provider}} con la cuenta {{connection}}",
+    "forge": "Escribe en {{provider}}",
+    "defaultAccount": "cuenta predeterminada"
   }
 }

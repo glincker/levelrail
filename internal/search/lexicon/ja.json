@@ -1,0 +1,79 @@
+{
+  "stopwords": [
+    "を",
+    "の",
+    "は",
+    "が",
+    "に",
+    "で",
+    "と",
+    "して",
+    "てください",
+    "ください",
+    "する",
+    "したい",
+    "へ"
+  ],
+  "phrases": {},
+  "verbs": {
+    "デプロイ": "deploy",
+    "公開": "deploy",
+    "再起動": "restart",
+    "起動": "start",
+    "開始": "start",
+    "停止": "stop",
+    "ロールバック": "rollback",
+    "切り戻し": "rollback",
+    "追加": "add",
+    "削除": "remove",
+    "作成": "create",
+    "新規": "create",
+    "バックアップ": "backup",
+    "ログ": "logs",
+    "表示": "show",
+    "見せて": "show",
+    "なぜ": "diagnose",
+    "どうして": "diagnose",
+    "原因": "diagnose",
+    "再デプロイ": "deploy",
+    "新規作成": "create",
+    "止めて": "stop"
+  },
+  "states": {
+    "ダウン": "failing",
+    "落ちている": "failing",
+    "落ちた": "failing",
+    "動かない": "failing",
+    "失敗": "failed",
+    "稼働中": "running",
+    "実行中": "running",
+    "起動中": "running",
+    "停止中": "stopped",
+    "起動しない": "failing",
+    "起動できない": "failing",
+    "エラー": "failed"
+  },
+  "kinds": {
+    "サイト": "app",
+    "アプリ": "app",
+    "サービス": "app",
+    "データベース": "database",
+    "ノード": "node",
+    "ドメイン": "domain",
+    "デプロイ履歴": "deployment",
+    "プロジェクト": "project",
+    "証明書": "certificate"
+  },
+  "time": {
+    "今日": {
+      "back": 0
+    },
+    "昨日": {
+      "back": 1,
+      "days": 1
+    },
+    "先週": {
+      "back": 7
+    }
+  }
+}

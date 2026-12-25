@@ -1,0 +1,81 @@
+{
+  "title": "恢复演练",
+  "description": "一次计时运行,告诉你这台服务器能否恢复以及需要多久。不会触碰线上数据或正在运行的应用。",
+  "run": "开始演练",
+  "runAgain": "再次演练",
+  "starting": "正在启动...",
+  "rootOnly": "只有 root 用户可以开始演练。",
+  "notConfigured": "请先设置备份目标和接收者。",
+  "openFromReport": "演练一次恢复",
+  "loadFailed": "无法加载演练:{{message}}",
+  "retry": "重试",
+  "started": "演练已开始。",
+  "alreadyRunning": "已有演练正在运行。",
+  "confirm": {
+    "title": "要开始恢复演练吗?",
+    "download": "会把最新的完整备份下载到临时空间。",
+    "downloadSize": "会把最新的完整备份({{size}})下载到临时空间。",
+    "safe": "不会触碰线上数据和正在运行的应用。临时副本会在结束后删除。",
+    "time": "可能需要几分钟。你可以离开此页面。"
+  },
+  "never": "还没有进行过演练。",
+  "running": "演练进行中,开始于 {{when}}。",
+  "runningStep": "当前:{{step}}",
+  "interruptedTitle": "上次演练被中断",
+  "interruptedBody": "控制平面在运行期间停止,因此没有结果。下次启动会删除遗留的临时副本。不会自动重新运行。",
+  "lastRun": "上次完成的演练:{{when}}",
+  "state": {
+    "passed": "通过",
+    "failed": "失败",
+    "running": "进行中",
+    "interrupted": "已中断"
+  },
+  "stepState": {
+    "pass": "通过",
+    "partial": "部分检查",
+    "fail": "失败",
+    "skipped": "未检查",
+    "running": "进行中"
+  },
+  "step": {
+    "preflight": "查找备份并检查密钥",
+    "restore_drill": "恢复最新备份",
+    "rehydrate_plan": "检查数据库和卷"
+  },
+  "reason": {
+    "not_configured": "尚未设置备份目标。",
+    "no_backup": "目标位置还没有完整的备份。",
+    "backup_damaged": "最新备份与其清单不一致。",
+    "newer_schema": "该备份由比当前更新的版本创建。",
+    "drill_key_missing": "只验证了校验和。没有演练密钥就无法打开备份。",
+    "drill_key_wrong": "演练密钥无法打开最新备份。",
+    "resources_blocked": "部分数据库或卷没有可用的备份。",
+    "busy": "当时已有恢复测试在运行。",
+    "timed_out": "该步骤已超时。",
+    "unsupported": "此处无法进行该检查。",
+    "could_not_run": "该步骤无法运行。原因请查看控制平面日志。"
+  },
+  "fix": {
+    "destination": "设置备份目标",
+    "key": "添加演练密钥",
+    "backup": "立即备份",
+    "gaps": "查看未备份的内容",
+    "update": "打开更新"
+  },
+  "backupStarted": "备份已开始。",
+  "measured": {
+    "rto": "恢复耗时",
+    "rpo": "数据丢失窗口",
+    "none": "未测量",
+    "target": "目标 {{target}}",
+    "noTarget": "未设目标",
+    "met": "在目标内",
+    "missed": "超出目标"
+  },
+  "history": {
+    "title": "以往演练",
+    "chart": "最近几次演练的恢复耗时,从旧到新",
+    "bar": "{{when}}:{{time}},{{state}}",
+    "target": "虚线表示目标 {{target}}。"
+  }
+}

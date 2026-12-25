@@ -25,6 +25,7 @@ Guide: [Deploying apps](/deploying-apps).
 | --- | --- | --- | --- | --- | --- | --- |
 | Apps from git, image, Dockerfile or Compose | Create an app from a repository URL, an image, a `docker run` command, a Compose file or a Dockerfile, with a plan shown first. | stable | Apps, New app | `apps create`, `up` | `/api/v1/apps` | [Docs](/importing-apps) |
 | Webhook deploys from your git provider | A push to GitHub, GitLab, Bitbucket, Gitea or Forgejo deploys the app. | stable | App, Source | `apps git-source set` | `/api/v1/git-sources` | [Docs](/git-integrations) |
+| Use an existing GitHub App | Connect an App you already own with its app id and a new private key, after a preview. | beta | none | `github-app use-existing` | `/api/v1/github-app` | [Docs](/git-integrations#connect-a-github-app-you-already-have) |
 | Git push to your own server | Deploy with `git push` to a remote on the server, using a per-app token. | beta | App, Source | `git remote add` | `/api/v1/git` | [Docs](/git-push-deploy) |
 | CI check gate | Hold a git deploy until the commit's CI checks finish. | stable | App, Deploy settings | `apps git-source settings` | `/api/v1/apps` | [Docs](/ci-gate) |
 | Deploy from your folder | Deploy the current directory with no git remote. | stable | none | `up`, `deploy` | none | [Docs](/deploy-from-cli) |
@@ -42,7 +43,7 @@ Guide: [Deploying apps](/deploying-apps).
 | Post-deploy watch | Roll back automatically when a new release returns errors or crash loops. | stable | App, Deploy settings | `apps watch set`, `apps auto-rollback enable` | `/api/v1/apps` | [Docs](/deploy-safety) |
 | Deploy approvals and freezes | Require a second person for protected environments, or block deploys for a period. | stable | Approvals | `deploy-approvals list`, `apps freeze set` | `/api/v1/deploy-approvals` | [Docs](/deploy-safety) |
 | Deploy policies | Warn on or block deploys that use `latest`, unpinned images or no resource limits. | beta | Settings, Deploy policies | `policy list` | `/api/v1/deploy-policies` | [Docs](/deploy-policies) |
-| Scheduled deploys | Deploy at a time you choose. | stable | App, Deploys | `apps deploy` | `/api/v1/apps` | [Docs](/scheduled-deploys) |
+| Scheduled deploys | Deploy or promote at a time you choose. | stable | App, Deploys | `apps deploy --at`, `apps promote --at` | `/api/v1/apps` | [Docs](/scheduled-deploys) |
 | Preview environments | Each pull request gets its own URL (beta for GitLab and Bitbucket). | stable | App, Previews | `previews list`, `apps previews enable` | `/api/v1/previews` | [Docs](/preview-environments) |
 | Deploy history, compare and trace | See what changed between releases and where a deploy spent time. | stable | Deployments | `deployments list`, `apps deploys timeline` | `/api/v1/deployments` | [Docs](/deployment-hub) |
 | Functions | Run a Node, Python or Go handler that sleeps when idle. | beta | Functions | `functions init`, `functions deploy` | `/api/v1/functions` | [Docs](/functions) |
@@ -91,6 +92,7 @@ Guide: [Managed databases](/managed-databases).
 | Point-in-time recovery | Restore PostgreSQL to a chosen moment (beta for MySQL and MariaDB). | stable | Database, Overview | `pitr enable`, `pitr restore` | `/api/v1/databases` | [Docs](/database-backup-and-restore) |
 | Restore drills and verification | Restore a backup into a scratch resource to prove it works. | stable | Backups | `backups drill run`, `backups verify` | `/api/v1/backups` | [Docs](/prove-your-backups-work) |
 | Encrypted backups and copies | Seal dumps with your own key and keep a second copy elsewhere. | beta | Backups | `backups encryption set`, `backups destinations copy` | `/api/v1/backups` | [Docs](/backup-copies) |
+| Recover after an outage | List the backups, jobs, function calls, webhooks and pipeline runs that failed in a window, then rerun them. | beta | Recover | `recover` | none | [Docs](/recovery) |
 | Control plane backup | Back up the platform's own state and restore it on a new server. | beta | Settings, Control plane backup | `control-plane-backups create` | `/api/v1/system/control-plane-dr` | [Docs](/control-plane-backup) |
 
 ## Storage
@@ -135,6 +137,7 @@ Guide: [Domains and ingress](/domains-and-ingress).
 | Private networks | Group apps and allow named paths between them. | beta | Network, Private | `private-networks create` | `/api/v1/private-networks` | [Docs](/private-networks) |
 | Mesh between servers | A WireGuard mesh so apps on different servers can talk. | beta | Network | `network mesh enable` | `/api/v1/mesh` | [Docs](/node-mesh) |
 | Egress limits | Preview and report on outbound traffic per app. | beta | App, Network | `apps egress set`, `apps egress report` | `/api/v1/apps` | [Docs](/egress-dry-run) |
+| Proxy as code | Export, plan, apply and check drift for the proxy Levelrail manages. | beta | Network | `proxy export`, `apply` | `/api/v1/export` | [Docs](/proxy-as-code) |
 | Mail DNS | Plan and check SPF, DKIM, DMARC and MX records. | experimental | Mail | `mail dns plan` | `/api/v1/mail` | [Docs](/mail-dns) |
 
 ## Scale and nodes
@@ -232,7 +235,7 @@ Guide: [CLI reference](/cli-reference).
 
 | Feature | What it does | Status | Dashboard | CLI | API | Docs |
 | --- | --- | --- | --- | --- | --- | --- |
-| CLI | Every area has a command, with JSON output, profiles and shell completion. | stable | none | `commands search`, `completion bash` | none | [Docs](/cli-reference) |
+| CLI | Every area has a command, with JSON output, profiles and shell completion. A bare call shows server status, and `lrail` is the short name. | stable | none | `commands search`, `completion bash` | none | [Docs](/cli-reference) |
 | Terminal UI | Browse apps and logs full screen in the terminal. | beta | none | `tui` | none | [Docs](/cli-tui) |
 | Web CLI console | Run CLI commands from the dashboard (never a host shell). | beta | Terminal | none | none | [Docs](/cli-console) |
 | HTTP API | Bearer token API with an OpenAPI description. | stable | Settings, API explorer | `api`, `api-resources` | `/api/v1/openapi` | [Docs](/api-reference) |
@@ -246,6 +249,7 @@ Guide: [CLI reference](/cli-reference).
 | Plugins | Run signed, approved plugins, starting with notification channels. | experimental | Settings, Plugins | `plugins install` | `/api/v1/plugins` | [Docs](/plugins) |
 | Migration importers | Plan a move from Compose, other platforms or hosting services. | beta | Migrate, Settings, Import | `import compose-ref`, `migrate coolify` | `/api/v1/import` | [Docs](/migrate-to-levelrail) |
 | Install, upgrade and doctor | One command install, checked upgrades with restore points and a doctor command. | stable | Update center | `doctor`, `upgrade status` | `/api/v1/update-center` | [Docs](/upgrade-and-uninstall) |
+| Guided first setup | A full screen flow checks the server, sets the dashboard address and gets a first app live. | beta | First sign-in | `setup` | `/api/v1/onboarding` | [Docs](/getting-started#setup-wizard) |
 | Runtime settings | Change platform settings live from the CLI, API or dashboard. | beta | Settings | `settings runtime list` | `/api/v1/settings` | [Docs](/runtime-settings) |
 | Mobile API | Pair a phone and read an overview with a device token. | beta | Settings, Mobile devices | `mobile pair` | `/api/v1/mobile` | [Docs](/mobile-api) |
 

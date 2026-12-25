@@ -68,7 +68,8 @@
     "applying": "Applying",
     "preview": "Preview",
     "confirmTitle": "Update {{name}}?",
-    "confirmBody": "This redeploys the app with the newer image. Volume data is not restored if you roll back."
+    "confirmBody": "This redeploys the app with the newer image. Volume data is not restored if you roll back.",
+    "planFailed": "Could not load the upgrade preview: {{message}}"
   },
   "backup": {
     "yes": "Backup exists",
@@ -79,5 +80,33 @@
   "to": {
     "newerImage": "newer image",
     "inPreview": "pick in preview"
+  },
+  "bulk": {
+    "button": "Apply all low risk ({{total}})",
+    "title": "Apply low risk updates",
+    "subtitle": "Updates run one at a time. Databases restart and apps redeploy.",
+    "restartsDatabase": "Restarts the database",
+    "redeploysApp": "Redeploys the app",
+    "skipped": "Not included",
+    "checking": "Checking the plan",
+    "confirm": "Apply ({{total}})",
+    "stop": "Stop after this one",
+    "close": "Close",
+    "changed": "It changed since this plan was shown.",
+    "status": {
+      "waiting": "Waiting",
+      "running": "Updating",
+      "done": "Updated",
+      "failed": "Failed",
+      "skipped": "Not applied",
+      "pending": "Still running",
+      "unknown": "Started, result unknown",
+      "notAttempted": "Not attempted"
+    }
+  },
+  "agent": {
+    "title": "Update the agent on {{name}}?",
+    "body": "{{current}} -> {{target}}. This skips the maintenance window and any hold. The agent restarts, and rolls back if the update fails.",
+    "queued": "Queued. The node updates on its next check."
   }
 }

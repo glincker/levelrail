@@ -28,7 +28,7 @@ The web bundle is built with demo disk-pressure thresholds (`VITE_DISK_*`), and 
 
 Before any shot is taken, `scripts/screenshots/leak_check.py` loads every page in the config and fails the run if it shows a public IP, an email, a sslip.io host, this machine's hostname, or an app error page. Private and loopback addresses are allowed. The pipeline pins demo addresses (documentation ranges) for the public host, advertise host, mesh, and app network pool so no real address reaches a shot.
 
-Each run writes every entry in `shots.yml` twice: the OLED theme under the listed filename, the light theme with a `-light` suffix, and the regular dark theme with `-dark` for the shots listed in `darkAlso` (for example `app-overview-light.png`). Only the pages it can reach are captured, and output is optimized to stay under about 400 KB per image.
+Each run writes every entry in `shots.yml` twice: the OLED theme under the listed filename, the light theme with a `-light` suffix, and the regular dark theme with `-dark` for any shot listed in `darkAlso` (none today) (for example `app-overview-light.png`). Only the pages it can reach are captured, and output is optimized to stay under about 400 KB per image.
 The script runs the whole pipeline, from building binaries to capturing screenshots:
 
 ```mermaid
@@ -75,7 +75,7 @@ All credentials are freshly created for each run and never leave the scratch dat
 
 ## Demo mode captures
 
-`capture.sh` deploys two real apps minutes before shooting, so charts are thin and the dashboard is sparse. For populated hero pages (dashboard home, apps list, metrics, deploy history, deployments, nodes, alerts, inbox, app releases) use `scripts/screenshots/capture-demo.sh` instead. It seeds 14 days of fictional history with `levelrail demo seed`, serves it with `levelrail demo serve` on a free loopback port from 8095 up, and logs in as the read-only demo account (`demo` / `demo-readonly`). No Docker is needed. It also applies `scripts/screenshots/demo-extra-seed.sql` (needs `sqlite3`) and serves with `APP_RELEASE_BINDINGS=shadow` so the app overview shows release records.
+`capture.sh` deploys two real apps minutes before shooting, so charts are thin and the dashboard is sparse. For populated hero pages (dashboard home, apps list, metrics, deploy history, deployments, nodes, alerts, status pages) use `scripts/screenshots/capture-demo.sh` instead. It seeds 14 days of fictional history with `levelrail demo seed`, serves it with `levelrail demo serve` on a free loopback port from 8095 up, and logs in as the read-only demo account (`demo` / `demo-readonly`). No Docker is needed. It also applies `scripts/screenshots/demo-extra-seed.sql` (needs `sqlite3`) and serves with `APP_RELEASE_BINDINGS=shadow` so the app overview shows release records.
 
 ```
 scripts/screenshots/capture-demo.sh
@@ -89,11 +89,13 @@ Speed: the web bundle and binary are cached under `${XDG_CACHE_HOME:-$HOME/.cach
 
 Use `capture.sh` for settings, setup and anything that needs real containers (logs, load balancer, database detail). The page list for the demo run lives in `scripts/screenshots/shots-demo.yml`.
 
+`capture.sh` starts a control plane on the local Docker daemon, which then also reconciles and cleans up there. On a machine with other containers, run the control plane inside its own Docker-in-Docker container instead, seed it by hand, and capture the pages in `shots-isolated.yml` with `scripts/screenshots/capture_isolated.py`. It takes a base URL and a saved session and writes the same file names.
+
 ## Targeted refresh
 
 ### Themes and file names
 
-Screens are captured in the OLED theme by default (`levelrail-theme` = `oled`, root classes `dark oled`). Names: `name.png` is OLED, `name-light.png` is light, `name-dark.png` is the regular dark theme. Existing light names are unchanged. `manifest.json` holds `defaultThemes` (oled, light) and `darkAlso`, the ids that also get `-dark` (dashboard-home, deploy-live-log, certificate-hub, ingress-settings); a shot can override with its own `themes` list. Each manifest shot has a `usedIn` list of the docs, README or site files that show it. A shot with an empty `usedIn` is skipped by default: add `--all` to `refresh.sh` or set `ALL_SHOTS=1` for `capture.sh` and `capture-demo.sh` (an explicit `ONLY` or `--ids` always captures). `THEMES=oled` limits a run to one theme. To capture only the used shots in OLED: `THEMES=oled scripts/screenshots/refresh.sh --changed --force`, or `THEMES=oled scripts/screenshots/capture-demo.sh`.
+Screens are captured in the OLED theme by default (`levelrail-theme` = `oled`, root classes `dark oled`). Names: `name.png` is OLED, `name-light.png` is light, `name-dark.png` is the regular dark theme. Existing light names are unchanged. `manifest.json` holds `defaultThemes` (oled, light) and `darkAlso`, the ids that also get `-dark` (empty today); a shot can override with its own `themes` list. Each manifest shot has a `usedIn` list of the docs, README or site files that show it. A shot with an empty `usedIn` is skipped by default: add `--all` to `refresh.sh` or set `ALL_SHOTS=1` for `capture.sh` and `capture-demo.sh` (an explicit `ONLY` or `--ids` always captures). `THEMES=oled` limits a run to one theme. To capture only the used shots in OLED: `THEMES=oled scripts/screenshots/refresh.sh --changed --force`, or `THEMES=oled scripts/screenshots/capture-demo.sh`.
 
 `scripts/screenshots/refresh.sh` recaptures only the demo screens a change affects, instead of the whole set. `scripts/screenshots/manifest.json` maps each screenshot id to its route, viewport, scenario, output path and the source globs that affect it (plus a `shared` list such as global CSS). `manifest.hashes.json` stores a hash of each id's inputs from its last capture, so an unchanged screen costs nothing.
 
@@ -121,7 +123,7 @@ It is `--changed --dry-run` with an exit code: 1 when a screen's sources changed
 `docs/assets/screenshots/` plus `scripts/screenshots/manifest.json` is the only place a screenshot is captured, edited or stored. The README and its translations, the docs and the scripts reference those paths and no others. Everything else is derived, never hand copied:
 
 ```
-scripts/screenshots/publish.sh /path/to/out    # site WebPs (names from site-names.txt), README art inputs, canonical PNGs
+scripts/screenshots/publish.sh /path/to/out    # site WebPs (names from site-names.txt), canonical PNGs
 scripts/screenshots/check-single-source.sh     # read-only: lists duplicate images and references that point elsewhere
 ```
 
@@ -134,6 +136,7 @@ The demo captures get a settled, full estate from `scripts/screenshots/demo-poli
 - `scripts/screenshots/shots.yml`: the `shot-scraper multi` config, one entry per PNG.
 - `scripts/screenshots/login_state.py`: logs into a running control plane through the real login form and saves the session as a Playwright storage state file, reused across every shot.
 - `scripts/screenshots/capture.sh`: orchestrates the whole pipeline.
+- `scripts/screenshots/capture_isolated.py` and `shots-isolated.yml`: the same kind of pages from an instance you started and seeded yourself.
 - `scripts/screenshots/stub_shots.py`: demo views whose sensitive responses are stubbed in the browser, run by `capture-demo.sh`.
 - `scripts/screenshots/leak_check.py`: scans the shot pages for real identifiers and error pages before capture.
 
@@ -156,4 +159,4 @@ If you lose access to the admin account on a cluster you own, `sudo APP_DATA_DIR
 
 ## Shot list
 
-`scripts/screenshots/shots-demo.yml` shoots full pages at 1440x900 so side panels and wide grids show. New names: `new-app-wizard` (/apps/new) and `settings-hub` (/settings). Rejected in the demo: databases and the engine picker (empty), backups, the Add node dialog (writes are blocked). Per feature: `app-requests`, `app-processes`, `app-environment`, `app-volumes`, `accept-invite`, `reset-password`. `app-request-capture`, `app-env-versions` and `database-branches` show data the demo account may not read (`read:sensitive`). `stub_shots.py` answers only those GET requests inside the capture browser with fictional data, so the server and demo permissions are unchanged. Add a view there, not by widening the demo role.
+`scripts/screenshots/shots-demo.yml` shoots full pages at 1440x900 so side panels and wide grids show. Rejected in the demo: databases and the engine picker (empty), backups, the Add node dialog (writes are blocked). Per feature: `app-requests`, `app-env-overrides`, `app-volumes`, `accept-invite`, `reset-password`. `app-request-capture`, `app-env-versions` and `database-branches` show data the demo account may not read (`read:sensitive`), and `app-overview-page` and `app-processes` need a running container the demo does not have. `stub_shots.py` answers only those GET requests inside the capture browser with fictional data, so the server and demo permissions are unchanged. Add a view there, not by widening the demo role.

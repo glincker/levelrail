@@ -4,7 +4,8 @@
   "repo": {
     "label": "仓库",
     "change": "更改",
-    "pick": "选择仓库"
+    "pick": "选择仓库",
+    "host": "Git 平台"
   },
   "tree": {
     "title": "文件",
@@ -53,7 +54,13 @@
     "body": "提交和拉取请求需要内容及拉取请求的写入权限。请在 GitHub 上接受权限更新，然后重试。",
     "settings": "打开 GitHub App 设置",
     "docs": "阅读指南",
-    "deployKey": "具有写入权限的部署密钥也可以代替 App 使用。"
+    "deployKey": "具有写入权限的部署密钥也可以代替 App 使用。",
+    "connectionTitle": "已连接的账号没有写入权限",
+    "connections": "打开 Git 连接",
+    "scopes": {
+      "bitbucket": "令牌需要对仓库和拉取请求的写入权限。",
+      "azureDevops": "令牌需要 Code (read and write) 权限范围。"
+    }
   },
   "refused": {
     "title": "提交被拒绝",

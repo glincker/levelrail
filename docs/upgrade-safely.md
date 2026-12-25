@@ -11,7 +11,7 @@ This is the runbook for moving a running server to a newer release. The self-upd
 1. Preview: `levelrail-cli upgrade --plan` (changes nothing).
 2. Back up: take a control plane snapshot and keep `master.key` somewhere safe.
 3. Upgrade: `levelrail-cli upgrade --apply`, or `sudo levelrail self-upgrade --to vX.Y.Z` on the server.
-4. Verify: `levelrail-cli doctor`, then open the dashboard.
+4. Verify: `upgrade --apply` [names what stopped working](#what-is-checked-after-the-upgrade). After other upgrade paths, run `levelrail-cli doctor` and open the dashboard.
 5. Go back: the upgrade rolls back by itself if the new release is not healthy. For a manual rollback see [Rolling back the control plane](/rollback#which-rollback-command-do-i-use).
 
 The rest of this page explains each step.
@@ -64,7 +64,7 @@ levelrail-cli upgrade check --json >/dev/null && levelrail-cli upgrade --apply
 
 ## The backup before every upgrade
 
-Every real upgrade takes a control plane backup first and keeps it as the restore point. If the backup fails, the upgrade is refused and nothing changes. `levelrail-cli upgrade --apply` also refuses when the disk check says there is not enough space. To go on anyway, add `--skip-backup` (CLI, or `sudo levelrail self-upgrade --skip-backup`): the binary still rolls back automatically, but the database cannot be restored and the migration trial is skipped. To restore a backup by hand:
+Every real upgrade takes a control plane backup first and keeps it as the restore point. If the backup fails, the upgrade is refused and nothing changes. `levelrail-cli upgrade --apply` also refuses when the disk check says there is not enough space. Add `--free-space` to see the unused images and build cache, remove them after confirmation (or with `--yes`) and upgrade if that makes room; volumes and containers are not touched. To go on without room instead, add `--skip-backup` (CLI, or `sudo levelrail self-upgrade --skip-backup`): the binary still rolls back automatically, but the database cannot be restored and the migration trial is skipped. To restore a backup by hand:
 
 ```bash
 sudo systemctl stop levelrail
@@ -135,6 +135,47 @@ While an upgrade runs, a progress bar sits above every page for root users, and 
 - The control plane restarts during Switch. The bar and page show "Restarting the control plane, reconnecting..." and settle on the real result when it answers.
 - If the new release is not healthy, the failed stage is shown in red with the error and a "Rolled back to vX, your data is intact" notice.
 - Animations respect your reduced motion setting.
+
+### What is checked after the upgrade
+
+When a watched `levelrail-cli upgrade --apply` succeeds, the CLI checks apps, domains, certificates and backups and prints one row for each:
+
+```text
+after the upgrade:
+  apps          FAIL         1 of 6 app(s) that were healthy before the upgrade are not now
+    web: Attention needed (was Healthy)
+      run: levelrail-cli apps diagnose web
+  domains       ok           all domains resolve
+  certificates  warn         1 certificate expires soon
+  backups       not checked  could not read the check: ...
+```
+
+- App status and the server's checks are also read before the upgrade starts. An app or check that was already failing is shown as such and does not count against the upgrade.
+- Apps may still be starting. The CLI watches for at least 30 seconds and at most 2 minutes before it calls one broken. An app that fell asleep because it was idle is not broken.
+- `not checked` means the result could not be read or the server skipped the check. It never means ok. A check that was also skipped before the upgrade (for example nothing is configured for it) does not affect the exit code.
+
+The exit code is 0 only when the upgrade succeeded, nothing newly failed and nothing that could be checked before is now unreadable. It is 1 when something newly failed or could not be checked, and also when the upgrade was rolled back. To tell them apart in a script, use `--json`: `outcome` is the upgrade's own result and `post_upgrade.ok` is the check's (`post_upgrade` is only there after a successful upgrade). With `--no-wait` nothing is checked. The server's own checks are also available on their own with `levelrail-cli upgrade smoke-status`.
+
+## Running work
+
+An upgrade restarts the control plane, so anything it is doing at that moment ends: volume moves, restores, database copies, backups, data imports and major database upgrades. While one of these runs, the preflight shows a **Running work** check.
+
+On Settings > Updates you have two choices:
+
+- **Upgrade when it is done**: the server waits and starts the upgrade itself to the version you confirmed. You can close the page. It gives up without upgrading after `upgrade.idle_wait_limit` (6 hours), and you can cancel it like any scheduled upgrade.
+- **Upgrade anyway**: for a release that cannot wait. It names what is cut off first. Work that starts after you confirm asks you again.
+
+```bash
+levelrail-cli upgrade --when-idle
+levelrail-cli upgrade --apply --anyway
+levelrail-cli upgrade schedule cancel
+```
+
+Scheduled and automatic upgrades wait the same way, inside their window, and report the reason if the window ends first. The check runs again after the pre-upgrade backup.
+
+Server moves go on after a restart, so they are listed and do not hold the upgrade. A row left marked as running by a crash does not block: rows from an earlier run of the server are ignored where a restart does not close them, and any row older than `upgrade.running_work_max_age` (24 hours) is ignored.
+
+A rollback, a restore point restore and `levelrail self-upgrade` run directly on the host do not look at running work.
 
 ## Schedule an upgrade
 

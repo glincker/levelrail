@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -229,6 +230,55 @@ const catalogSQL = `SELECT json_build_object('columns', COALESCE((SELECT json_ag
  JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = p.own
  JOIN pg_class fc ON fc.oid = k.confrelid JOIN pg_namespace fn ON fn.oid = fc.relnamespace JOIN pg_attribute fa ON fa.attrelid = fc.oid AND fa.attnum = p.ref
  WHERE k.contype = 'f'), '[]'::json));`
+
+// columnName is unambiguous: a part that holds a dot or a quote is written as a quoted identifier.
+func columnName(parts ...string) string {
+	if strings.ContainsAny(strings.Join(parts, ""), `."`) {
+		for i, p := range parts {
+			parts[i] = ident(p)
+		}
+	}
+	return strings.Join(parts, ".")
+}
+
+// Columns lists the table columns of the database in containerName. It only reads the catalog, so it is safe on a source.
+func Columns(ctx context.Context, ex Executor, containerName string) ([]string, error) {
+	out, err := ex.SQL(ctx, containerName, catalogSQL)
+	if err != nil {
+		return nil, fmt.Errorf("dbmask: read columns: %w", err)
+	}
+	var cat catalog
+	if err := json.Unmarshal([]byte(strings.TrimSpace(out)), &cat); err != nil {
+		return nil, fmt.Errorf("dbmask: read columns: %w", err)
+	}
+	if cat.Columns == nil {
+		return nil, errors.New("dbmask: read columns: the catalog has no column list")
+	}
+	names := make([]string, 0, len(cat.Columns))
+	for _, c := range cat.Columns {
+		names = append(names, columnName(c.Schema, c.Table, c.Column))
+	}
+	slices.Sort(names)
+	return names, nil
+}
+
+// Uncovered returns the columns that are neither known nor masked by a rule.
+func Uncovered(columns, known []string, rules []Rule) []string {
+	covered := make(map[string]bool, len(known)+len(rules))
+	for _, name := range known {
+		covered[name] = true
+	}
+	for _, r := range rules {
+		covered[columnName(r.Schema, r.Table, r.Column)] = true
+	}
+	var out []string
+	for _, name := range columns {
+		if !covered[name] {
+			out = append(out, name)
+		}
+	}
+	return out
+}
 
 func check(rules []Rule, cols []column) error {
 	tables := map[[2]string]bool{}

@@ -94,13 +94,11 @@
     "unknown": "Algo salió mal con la passkey. Inténtalo de nuevo."
   },
   "blocked": {
-    "title": "Las passkeys aún no funcionan aquí",
     "no_url": "No hay una URL del panel configurada. Las passkeys están vinculadas a esa dirección.",
     "ip_address": "La URL del panel es una dirección IP. Las passkeys necesitan un nombre de dominio.",
     "invalid": "La URL del panel no sirve para passkeys. Revisa la dirección.",
     "other_host": "Las passkeys están vinculadas a {{rpId}}, pero esta página está abierta en {{host}}. Abre el panel en {{rpId}}.",
-    "insecure": "Esta página no usa https. Abre el panel por https para usar passkeys.",
-    "link": "Ajustes de la URL del panel"
+    "insecure": "Esta página no usa https. Abre el panel por https para usar passkeys."
   },
   "urlChange": {
     "title": "Las passkeys registradas dejarán de funcionar",
@@ -108,5 +106,10 @@
     "fallback": "Asegúrate de que cada cuenta pueda iniciar sesión de otra forma, por ejemplo con una contraseña.",
     "confirm": "Guardar de todos modos",
     "cancel": "Cancelar"
+  },
+  "urlUnverified": {
+    "title": "No se pudo comprobar esta dirección",
+    "body": "El servidor no puede demostrar que esta dirección lleva a este panel. Si no es así, los enlaces y el acceso dejarán de funcionar para todos.",
+    "recovery": "Si alguna vez deja de funcionar, inicie sesión en el servidor con un túnel SSH a localhost, o defina allí APP_ALLOW_INSECURE_LOGIN=true y reinicie."
   }
 }

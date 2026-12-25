@@ -1,0 +1,20 @@
+{
+  "order": "Sie werden beginnend mit der ältesten an die gespeicherte Adresse gesendet. Ohne Ihre Wahl wird nichts gesendet.",
+  "send": "Alle senden",
+  "latest": "Nur die neueste je Vorfall senden",
+  "skip": "Überspringen",
+  "capped": "Die Liste ist voll, ältere verpasste Aktualisierungen wurden verworfen.",
+  "earlier": "Vor der Installation dieser Version verpasste Aktualisierungen können nicht aufgelistet werden.",
+  "done": "Eingereiht {{queued}}, übersprungen {{skipped}}, als unveröffentlicht ausgelassen {{unpublished}}.",
+  "resendFailed": "Fehlgeschlagene Zustellungen erneut senden",
+  "open_one": "Nicht gesendetes Ereignis ({{count}})",
+  "open_other": "Nicht gesendete Ereignisse ({{count}})",
+  "missedTitle_one": "{{count}} Aktualisierung während der Pause verpasst",
+  "missedTitle_other": "{{count}} Aktualisierungen während der Pause verpasst",
+  "failedTitle_one": "{{count}} Aktualisierung fehlgeschlagen",
+  "failedTitle_other": "{{count}} Aktualisierungen fehlgeschlagen",
+  "queued_one": "{{count}} Zustellung eingereiht",
+  "queued_other": "{{count}} Zustellungen eingereiht",
+  "dropped_one": "Seit dem Serverstart wurde {{count}} Ereignis verworfen, weil die Warteschlange voll war.",
+  "dropped_other": "Seit dem Serverstart wurden {{count}} Ereignisse verworfen, weil die Warteschlange voll war."
+}

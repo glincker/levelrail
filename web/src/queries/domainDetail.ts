@@ -1,4 +1,5 @@
 // GET /api/v1/domains/{hostname}: one aggregated read for the detail page.
+import { useEffect, useState } from 'react'
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { DomainDetail } from '../types/domainDetail'
@@ -41,6 +42,22 @@ export async function fetchDomainDetail(
     )
   }
   return (await res.json()) as DomainDetail
+}
+
+export const DOMAIN_PENDING_TIMEOUT_MS = POLL_MS * (DOMAIN_DETAIL_MAX_POLLS + 1)
+
+/** True once `active` has lasted `ms`; a new `token` starts the wait again. */
+export function useStalled(active: boolean, ms: number, token = 0): boolean {
+  const [fired, setFired] = useState<number | null>(null)
+  useEffect(() => {
+    if (!active) return
+    const timer = setTimeout(() => setFired(token), ms)
+    return () => {
+      clearTimeout(timer)
+      setFired(null)
+    }
+  }, [active, ms, token])
+  return active && fired === token
 }
 
 // Health is null until the first probe lands, so keep refreshing briefly then.

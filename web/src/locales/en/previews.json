@@ -15,7 +15,8 @@
     "gateOff": "Public",
     "gateNeedsPassword": "Gate needs a password",
     "gateTipLabel": "About the preview gate",
-    "gateTip": "Whether this preview sits behind basic auth. Change the app-wide setting under Lifecycle, resources and exposure."
+    "gateTip": "Whether this preview sits behind basic auth. Change the app-wide setting under Lifecycle, resources and exposure.",
+    "openMail": "Open mail"
   },
   "approve": {
     "button": "Approve preview",
@@ -31,6 +32,12 @@
     "error": "Could not approve preview."
   },
   "lifecycle": {
+    "workers": {
+      "label": "Run workers in previews",
+      "hint": "Starts one of each worker process in a pull request preview once its own database is attached. Single service apps only, never for forks.",
+      "needsDatabase": "Needs the fresh database strategy. A seeded copy can hold pending production jobs, so workers never run on it.",
+      "warning": "Shared queues are not isolated. Workers use the preview's variables, so a queue, mail or payment service that production also uses is reached from the preview."
+    },
     "title": "Lifecycle, resources and exposure",
     "description": "How many previews an app keeps, how big they are, what data they can reach, and who can see them.",
     "unavailable": "Preview settings are not available on this control plane.",
@@ -92,6 +99,7 @@
   "prCommands": {
     "title": "Pull request commands",
     "description": "Let people with write access to the repository run /levelrail redeploy, rollback, status and preview redeploy from a pull request comment. Freezes, approvals and deploy policy still apply. Add the Issue comments event to the repository webhook.",
+    "bitbucketHint": "Bitbucket: add the \"Pull request: Comment created\" trigger to the webhook if it was created earlier. The connected account needs admin permission on the repository.",
     "enabledLabel": "Pull request comment commands enabled",
     "forksTitle": "Allow commands on pull requests from forks",
     "forksDescription": "Off unless you enable it. A fork pull request can come from anyone.",
@@ -148,7 +156,7 @@
     "saved": "Preview settings saved.",
     "error": "Could not update preview settings."
   },
-  "pushOnlyProvider": "This repository comes from Azure DevOps, which deploys on push only. Pull request previews are not available.",
+  "azureHint": "Azure DevOps sends pull requests through service hooks. If this app was connected before pull request previews were supported, register its webhook again. The token also needs the \"PR threads (Read & write)\" scope to post the link.",
   "previewMode": {
     "groupLabel": "Deploy preview mode",
     "default": "{{label}} (default)",
@@ -203,5 +211,157 @@
     "keptDomains": "These domains have their own password and were not changed: {{domains}}",
     "revealError": "Could not reveal the password.",
     "notGenerated": "Only a generated password can be revealed."
+  },
+  "teardown": {
+    "button": "Tear down",
+    "title": "Tear down the preview for PR #{{number}}?",
+    "removes": "The preview of PR #{{number}} (branch {{branch}}) and its URL are removed.",
+    "databases": "Preview databases deleted with their data: {{names}}",
+    "noDatabases": "No preview databases are attached to it.",
+    "success": "Preview for PR #{{number}} torn down.",
+    "error": "Could not tear down preview.",
+    "partial": "The preview for PR #{{number}} is not fully removed yet.",
+    "leftNext": "Levelrail tries again on the next preview sweep. Fix the cause, or try again now.",
+    "retry": "Try again",
+    "retryLabel": "Try again to remove the preview for PR #{{number}}"
+  },
+  "sweep": {
+    "button": "Sweep stale previews",
+    "title": "Sweep stale previews in all apps?",
+    "allApps": "Stale previews of every app are torn down, not just this app.",
+    "databases": "Their preview databases and data are deleted too.",
+    "confirm": "Sweep all apps",
+    "error": "Could not sweep stale previews.",
+    "success_one": "Swept {{count}} stale preview across all apps.",
+    "success_other": "Swept {{count}} stale previews across all apps."
+  },
+  "overview": {
+    "title": "Open previews",
+    "liveOfLimit": "{{live}} of {{max}} previews live",
+    "liveNoLimit": "{{live}} previews live, no platform limit",
+    "emptyTitle": "No open previews",
+    "emptyDescription": "Open a pull request on a connected repo with previews enabled.",
+    "row": "{{app}} PR #{{number}}",
+    "expires": "Expires",
+    "status": {
+      "deploying": "Deploying",
+      "active": "Active",
+      "failed": "Failed",
+      "awaiting_approval": "Awaiting approval",
+      "limit_reached": "Not deployed (limit)",
+      "running": "Running",
+      "not_running": "Not running",
+      "asleep": "Asleep",
+      "stopped": "Stopped",
+      "expiring": "Expiring",
+      "removing": "Removing",
+      "removal_failed": "Removal failed"
+    },
+    "switch": {
+      "label": "Deployments view",
+      "deploys": "Deploys",
+      "previews": "Previews"
+    },
+    "bulk": {
+      "label": "Actions for ticked previews",
+      "select": "Select {{app}} PR #{{number}}",
+      "selectOldest": "Select next oldest",
+      "selected": "{{selected}} of {{total}} selected",
+      "clear": "Clear selection",
+      "extend": "Extend by a day",
+      "stop": "Stop",
+      "remove": "Remove",
+      "removeBody": "Each preview, its URL, its databases and its volumes on the control plane server are deleted for good. If the pull request is still open, its next push can bring the preview back.",
+      "noDatabases": "None of them has its own preview database.",
+      "databasesUnknown": "The databases could not be read. Any preview databases are deleted too.",
+      "isolated": "Their isolated users on shared databases are removed. The shared databases stay.",
+      "progress": "{{sent}} of {{total}} handled",
+      "keepOpen": "Keep this page open. Previews not yet sent are left as they are if you leave.",
+      "stillCounts": "Stopped previews still count toward the limit.",
+      "expiresNow": "Expires {{when}}",
+      "close": "Close",
+      "leaveTitle": "Stop this run?",
+      "leaveBody": "Previews not yet sent are left as they are. A request already sent still finishes.",
+      "leave": "Stop and leave",
+      "stay": "Keep running",
+      "stoppedBadge": "Stopped",
+      "title": {
+        "extend": "Extending previews",
+        "stop": "Stopping previews",
+        "remove": "Removing previews"
+      },
+      "state": {
+        "done": "Done",
+        "gone": "Already gone",
+        "partial": "Not fully removed, it is still listed",
+        "refused": "Refused",
+        "unclear": "Unclear, check it before trying again",
+        "notSent": "Not sent"
+      },
+      "stopped": {
+        "auth": "Your session ended, so the run stopped. Sign in again.",
+        "forbidden": "You do not have permission, so the run stopped.",
+        "limited": "The server limits requests, so the run stopped. Try again shortly."
+      },
+      "cannotStop_one": "{{count}} cannot be stopped",
+      "cannotStop_other": "{{count}} cannot be stopped",
+      "removeTitle_one": "Remove {{count}} preview?",
+      "removeTitle_other": "Remove {{count}} previews?",
+      "removeConfirm_one": "Remove {{count}} preview",
+      "removeConfirm_other": "Remove {{count}} previews",
+      "databases_one": "{{count}} preview has databases, deleted with their data: {{names}}",
+      "databases_other": "{{count}} previews have databases, deleted with their data: {{names}}",
+      "gone_one": "{{count}} preview was already gone",
+      "gone_other": "{{count}} previews were already gone",
+      "left_one": "{{count}} preview needs a look",
+      "left_other": "{{count}} previews need a look",
+      "done": {
+        "extend_one": "{{count}} preview extended",
+        "extend_other": "{{count}} previews extended",
+        "stop_one": "{{count}} preview stopped",
+        "stop_other": "{{count}} previews stopped",
+        "remove_one": "{{count}} preview removed",
+        "remove_other": "{{count}} previews removed"
+      }
+    }
+  },
+  "share": {
+    "button": "Share",
+    "label": "Share the preview for pull request {{number}}",
+    "title": "Share the preview of PR #{{number}}",
+    "description": "Anyone with the link can open this preview until it expires. They need no password and get no dashboard access.",
+    "done": "Done"
+  },
+  "compare": {
+    "button": "Compare",
+    "label": "Compare the preview for pull request {{number}} with production",
+    "title": "PR #{{number}} against production",
+    "description": "Variables are listed by name only. Values are never read.",
+    "what": "Setting",
+    "commit": "Commit",
+    "imageSize": "Image size",
+    "memory": "Memory limit",
+    "cpu": "CPU limit",
+    "replicas": "Replicas",
+    "variable": "Variable",
+    "production": "Production",
+    "preview": "Preview",
+    "missing": "Missing",
+    "unknown": "Unknown",
+    "noLimit": "No limit",
+    "noVariables": "Neither side has variables.",
+    "close": "Close",
+    "kind": {
+      "literal": "Plain",
+      "secret": "Secret",
+      "database": "Database",
+      "vault": "Vault"
+    }
+  },
+  "catchMail": {
+    "label": "Catch preview mail",
+    "hint": "Each preview gets its own mail inbox and its SMTP settings point there, from the next preview deploy. Mail an app sends through a mail provider's HTTP API is not caught.",
+    "on": "Preview mail will be caught.",
+    "off": "Preview mail catching turned off."
   }
 }

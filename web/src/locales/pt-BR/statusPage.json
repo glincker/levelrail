@@ -41,7 +41,9 @@
     "remove": "Remover",
     "removeLabel": "Remover {{name}}",
     "target": "Alvo (privado)",
-    "addRunning": "Adicionar todos os apps em execução ({{n}})"
+    "addRunning": "Adicionar todos os apps em execução ({{n}})",
+    "confirmTitle": "Remover {{name}}?",
+    "confirmBody": "Ele some da página de status pública. O app ou a verificação não são alterados."
   },
   "groups": {
     "add": "Adicionar grupo",
@@ -98,7 +100,9 @@
     "typeIncident": "Incidente",
     "typeMaintenance": "Manutenção agendada",
     "updateMessage": "Mensagem da atualização",
-    "updateStatus": "Status da atualização"
+    "updateStatus": "Status da atualização",
+    "confirmTitle": "Excluir {{name}}?",
+    "confirmBody": "O histórico público de atualizações é excluído junto. Não é possível desfazer."
   },
   "links": {
     "atom": "Feed Atom",
@@ -150,7 +154,10 @@
     "empty": "No subscribers yet.",
     "remove": "Remove {{email}}",
     "pending": "Pending",
-    "confirmed": "Confirmed"
+    "confirmed": "Confirmed",
+    "confirmTitle": "Remover {{email}}?",
+    "confirmBody": "Este endereço deixa de receber e-mails de incidentes.",
+    "confirmAction": "Remover"
   },
   "webhooks": {
     "active": "Ativo",
@@ -181,7 +188,10 @@
     "test": "Enviar teste",
     "testFailed": "O ping de teste falhou: {{error}}",
     "testOk": "Ping de teste entregue, o receptor respondeu HTTP {{code}}.",
-    "url": "URL do webhook"
+    "url": "URL do webhook",
+    "confirmTitle": "Excluir {{name}}?",
+    "confirmBody": "Ele deixa de receber eventos. O segredo de assinatura não pode ser recuperado.",
+    "confirmAction": "Excluir"
   },
   "fields": {
     "webhook": {

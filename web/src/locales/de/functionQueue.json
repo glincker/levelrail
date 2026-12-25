@@ -1,0 +1,35 @@
+{
+  "title": "Wartende Aufrufe",
+  "error": "Die Warteschlange konnte nicht geladen werden: {{message}}",
+  "counts": "{{waiting}} wartend, {{running}} laufend, {{givenUp}} im letzten Tag aufgegeben",
+  "hold": {
+    "stopped": "{{name}} ist gestoppt. Die Aufrufe warten und laufen nach dem Start.",
+    "spend_limit": "{{name}} ist durch das Ausgabenlimit pausiert. Die Aufrufe warten, bis das Limit es erlaubt.",
+    "server_offline": "Der Server von {{name}} ist offline. Die Aufrufe warten, bis er zurück ist.",
+    "deploying": "{{name}} wird gerade bereitgestellt. Die Aufrufe warten bis zum Ende.",
+    "timeouts": "{{name}} hat mehrmals hintereinander das Zeitlimit überschritten. Ab und zu wird ein Aufruf versucht."
+  },
+  "heldNote": "Wartende Aufrufe verbrauchen keine Versuche. Bis zu {{max}} werden aufbewahrt.",
+  "oldest": "Ältester Aufruf wartet seit {{time}}",
+  "lastGivenUp": "Zuletzt aufgegeben: {{note}}",
+  "start": "Funktion starten",
+  "send": "Jetzt senden",
+  "retry": "Aufgegebene erneut versuchen ({{n}})",
+  "skip": "Ältesten überspringen",
+  "drop": "Wartende verwerfen",
+  "confirm": {
+    "title": "Wartende Aufrufe verwerfen ({{n}})?",
+    "body": "Sie werden nicht an {{name}} gesendet. Sie bleiben bei den unzustellbaren Aufrufen und können dort wiederholt werden."
+  },
+  "done": {
+    "release": "Gesendete Aufrufe: {{n}}",
+    "retry": "Wieder eingereihte Aufrufe: {{n}}",
+    "skip": "Übersprungene Aufrufe: {{n}}",
+    "drop": "Verworfene Aufrufe: {{n}}"
+  },
+  "confirmRetry": {
+    "title": "Aufgegebene Aufrufe erneut senden ({{n}})?",
+    "body": "Sie werden erneut an {{name}} gesendet. Von Personen übersprungene oder verworfene Aufrufe bleiben außen vor."
+  },
+  "left": "Für später übrig, die Warteschlange ist voll: {{n}}"
+}

@@ -31,7 +31,7 @@ func newMaskedSSE(w http.ResponseWriter) *maskedSSE {
 
 // Write queues one event; lines held for the carry window are emitted later.
 func (m *maskedSSE) Write(ev sseLogEvent) {
-	m.emit(m.carry.Push(ev.Stream, ev.Line))
+	m.emit(m.carry.PushAt(ev.Stream, ev.Line, ev.At))
 	m.rearm()
 }
 
@@ -57,7 +57,7 @@ func (m *maskedSSE) Idle() <-chan time.Time {
 
 func (m *maskedSSE) emit(lines []secretmask.Line) {
 	for _, l := range lines {
-		writeSSEEvent(m.w, sseLogEvent{Line: l.Text, Stream: l.Stream})
+		writeSSEEvent(m.w, sseLogEvent{Line: l.Text, Stream: l.Stream, At: l.At})
 	}
 }
 

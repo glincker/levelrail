@@ -188,7 +188,7 @@ func runAppsDeploysCompare(prog string, args []string, stdout, stderr io.Writer,
 		return exitCode
 	}
 
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "apps deploys compare", "an app name", fs.Args())
 	if len(rest) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: apps deploys compare requires exactly one app name\n\n", prog)
 		fs.Usage()

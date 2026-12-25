@@ -329,6 +329,7 @@ export function CreateTokenDialog() {
       open={open}
       onOpenChange={handleOpenChange}
       size="sm"
+      keepOpenOnOutsidePress={created !== null}
       trigger={
         <DialogTrigger render={<Button />}>
           {t('tokens.create.title')}

@@ -92,6 +92,12 @@
       "hide": "Starterpakete ausblenden",
       "show": "Starterpakete anzeigen"
     },
+    "newInVersion": {
+      "title": "Neu in dieser Version",
+      "subtitle": "Vorlagen, die diese Version zum ersten Mal enthält.",
+      "hide": "Neue Vorlagen ausblenden",
+      "show": "Neue Vorlagen anzeigen"
+    },
     "card": {
       "favorite": "{{name}} als Favorit markieren",
       "recent": "Zuletzt genutzt",
@@ -125,7 +131,10 @@
       "medium": "Bis {{medium}} RAM",
       "large": "Mehr als {{medium}} RAM"
     },
-    "clearAll": "Filter löschen ({{count}})"
+    "clearAll": "Filter löschen ({{count}})",
+    "starred": "Markiert ({{count}})",
+    "retry": "Erneut versuchen",
+    "savedFrom": "Gespeichert aus {{app}}"
   },
   "requirements": {
     "title": "Was dies benötigt und was Levelrail hinzufügt",
@@ -318,7 +327,15 @@
     "toastRunning_one": "{{count}} Dienst läuft jetzt.",
     "toastRunning_other": "{{count}} Dienste laufen jetzt.",
     "services_one": "{{count}} Dienst startet",
-    "services_other": "{{count}} Dienste starten"
+    "services_other": "{{count}} Dienste starten",
+    "progress": {
+      "starting": "Startet: {{ready}} von {{total}} Diensten bereit",
+      "ready": "Bereit: alle Dienste laufen",
+      "failed": "{{service}} konnte nicht starten",
+      "failedReason": "{{service}} konnte nicht starten: {{reason}}",
+      "logs": "Logs ansehen"
+    },
+    "stillDeploying": "Ein anderes Deployment startet noch. Versuchen Sie es gleich erneut."
   },
   "access": {
     "title": "Zugriffsdetails",
@@ -479,5 +496,81 @@
     "nameLabel": "Datenbankname",
     "nameHint": "Leer lassen, um sie nach der App zu benennen.",
     "deploy": "Mit verwalteter Datenbank bereitstellen"
+  },
+  "installed": {
+    "title": "{{name}} wird installiert",
+    "open": "App öffnen",
+    "dismiss": "Installationsfortschritt ausblenden"
+  },
+  "batch": {
+    "select": "Mehrere auswählen",
+    "pick": "{{name}} auswählen",
+    "selected": "Ausgewählt: {{count}}",
+    "review": "Prüfen und installieren",
+    "showProgress": "Fortschritt anzeigen",
+    "clear": "Auswahl aufheben",
+    "title": "Mehrere Vorlagen installieren",
+    "subtitle": "Die Vorlagen werden nacheinander mit ihren Standardeinstellungen installiert.",
+    "install": "Installieren",
+    "installing": "Wird installiert...",
+    "retry": "Fehlgeschlagene wiederholen",
+    "done": "Fertig",
+    "summary": "{{done}} von {{total}} installiert",
+    "state": {
+      "waiting": "Wartet",
+      "installing": "Wird installiert",
+      "done": "Installiert",
+      "failed": "Fehlgeschlagen",
+      "setup": "Einrichtung nötig"
+    },
+    "setUp": "Einrichten",
+    "open": "App öffnen"
+  },
+  "login": {
+    "firstVisitor": "Erstellen Sie jetzt das erste Konto. Es wird zum Administrator.",
+    "signup": "Erstellen Sie Ihr Konto auf der Registrierungsseite.",
+    "none": "Diese App hat keine eigene Anmeldung.",
+    "default": "Melden Sie sich als {{user}} mit dem Passwort {{password}} an. Das Projekt veröffentlicht diesen Standard, ändern Sie ihn sofort.",
+    "file": "Melden Sie sich als {{user}} an. Das erste Passwort steht im Container in {{file}}.",
+    "logs": "Melden Sie sich als {{user}} an. Das erste Passwort steht im Protokoll der App.",
+    "generated": "Melden Sie sich als {{user}} an. Das generierte Passwort ist als {{key}} gespeichert.",
+    "generatedNoUser": "Das generierte Passwort ist als {{key}} gespeichert.",
+    "openEnvironment": "In den Umgebungseinstellungen anzeigen",
+    "checking": "Zugriff wird geprüft",
+    "stateUnknown": "Es konnte nicht geprüft werden, ob diese App für Besucher offen ist.",
+    "retry": "Erneut versuchen",
+    "open": "Für alle offen. Wer die App zuerst besucht, wird Administrator. Erstellen Sie Ihr Konto jetzt.",
+    "gated": "Besucher melden sich zuerst bei dieser Installation an.",
+    "held": "Für die Einrichtung geschlossen. Nur bei dieser Installation angemeldete Personen können die App öffnen, bis Sie sie freigeben.",
+    "bypass": "Einige Adressen dieser App umgehen diese Anmeldung. Prüfen Sie die Zugriffseinstellungen.",
+    "release": "Einrichtung fertig, App öffnen",
+    "releaseTitle": "Diese App für Besucher öffnen?",
+    "releaseDescription": "Tun Sie das erst, wenn das erste Administratorkonto existiert oder die Standardanmeldung geändert ist. Danach kann jeder mit der Adresse die App erreichen.",
+    "releasing": "Wird geöffnet",
+    "released": "Die App ist für Besucher offen.",
+    "mailUnknown": "Die E-Mail-Verbindung konnte nicht geprüft werden.",
+    "mailConnected": "E-Mails werden über {{provider}} gesendet.",
+    "mailMissing": "E-Mail ist nicht verbunden, daher kann die App keine Einladungen oder Passwort-Resets senden.",
+    "mailAskRoot": "E-Mail ist nicht verbunden. Ein Root-Konto kann sie verbinden.",
+    "mailConnect": "E-Mail verbinden",
+    "openSetup": "Einrichtungsseite öffnen",
+    "openLogin": "Anmeldeseite öffnen"
+  },
+  "setupOptions": {
+    "holdTitle": "Bis zum Abschluss der Einrichtung",
+    "hold": "App geschlossen halten, bis die Einrichtung abgeschlossen ist",
+    "holdHint": "Wer zuerst hineinkommt, kann diese App übernehmen: Sie hat noch keinen Administrator, oder ihre Standardanmeldung ist öffentlich bekannt. Besucher müssen sich bei dieser Installation anmelden, bis Sie die App freigeben. Benötigt eine primäre Domain.",
+    "openHint": "Die App ist offen, sobald sie läuft. Wer zuerst hineinkommt, kann sie übernehmen.",
+    "mailTitle": "E-Mail",
+    "mailLoading": "E-Mail-Anbieter werden geladen",
+    "mailFailed": "Ihre E-Mail-Anbieter konnten nicht geprüft werden.",
+    "mailRootOnly": "Nur ein Root-Konto kann einen E-Mail-Anbieter verbinden. Sie können ohne E-Mail installieren.",
+    "mailNone": "Es ist noch kein nutzbarer E-Mail-Anbieter verbunden.",
+    "mailAdd": "In den E-Mail-Einstellungen hinzufügen",
+    "mail": "E-Mails über {{provider}} senden",
+    "mailHint": "Füllt die E-Mail-Einstellungen der App aus, für Einladungen und Passwort-Resets. Das Passwort wird nie angezeigt.",
+    "mailProvider": "Anbieter",
+    "mailFrom": "Absenderadresse (optional)",
+    "mailFromHint": "Leer lassen, um die Adresse des Anbieters zu verwenden."
   }
 }

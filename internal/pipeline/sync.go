@@ -48,6 +48,8 @@ type RepoFiles struct {
 	Files map[string][]byte
 	// Oversize lists files skipped for exceeding maxSyncFileSize, by size.
 	Oversize map[string]int64
+	// Read returns a file below Dir at the same commit, for `include`.
+	Read ReadInclude
 }
 
 // DirFetcher reads the first existing pipeline directory of a repository at
@@ -252,16 +254,26 @@ func (s *Syncer) run(ctx context.Context, app, sha string, gs *store.GitSource, 
 			res.Items = append(res.Items, SyncItem{File: file, Outcome: SyncInvalid, Message: fmt.Sprintf("more than %d pipeline files, the rest are ignored", maxSyncFiles)})
 			break
 		}
-		item := s.syncFile(ctx, app, file, files.Files[file], files.SHA, byName, seen, repoIsTruth)
+		item := s.syncFile(ctx, app, file, files.Files[file], files, byName, seen, repoIsTruth)
 		res.Items = append(res.Items, item)
 	}
 	return res, nil
 }
 
-func (s *Syncer) syncFile(ctx context.Context, app, file string, data []byte, sha string, byName map[string]*store.Pipeline, seen map[string]bool, repoIsTruth bool) SyncItem {
+func (s *Syncer) syncFile(ctx context.Context, app, file string, data []byte, repo RepoFiles, byName map[string]*store.Pipeline, seen map[string]bool, repoIsTruth bool) SyncItem {
 	item := SyncItem{File: file}
 	if len(data) > maxSyncFileSize {
 		item.Outcome, item.Message = SyncInvalid, fmt.Sprintf("file is larger than %d KiB", maxSyncFileSize/1024)
+		return item
+	}
+	// Merged first, so every check below sees the included jobs too.
+	read := repo.Read
+	if read == nil {
+		read = func(string) ([]byte, error) { return nil, errIncludeNotFound }
+	}
+	data, err := ResolveIncludes(data, read)
+	if err != nil {
+		item.Outcome, item.Message = SyncInvalid, err.Error()
 		return item
 	}
 	def, issues := Validate(data)
@@ -285,9 +297,10 @@ func (s *Syncer) syncFile(ctx context.Context, app, file string, data []byte, sh
 		return item
 	}
 	seen[item.Name] = true
-	// Anyone with repository push access would otherwise gain command execution or database dumps.
-	if jobApps, dbs := PrivilegedSteps(def, app); len(jobApps)+len(dbs) > 0 {
-		item.Outcome, item.Message = SyncRefused, "backup and run-job steps can only be saved by an operator"
+	// Anyone with repository push access would otherwise gain command execution, database dumps
+	// or releases made with the control plane's GitHub App.
+	if !PrivilegedSteps(def, app).Empty() {
+		item.Outcome, item.Message = SyncRefused, "backup, run-job and release steps can only be saved by an operator"
 		return item
 	}
 	if targets := TargetApps(def, app); len(targets) > 0 {
@@ -295,7 +308,7 @@ func (s *Syncer) syncFile(ctx context.Context, app, file string, data []byte, sh
 		return item
 	}
 
-	yaml := string(data)
+	yaml, sha := string(data), repo.SHA
 	hash := HashYAML(yaml)
 	cur := byName[item.Name]
 	action := decideSync(cur, hash, repoIsTruth)

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { WrenchGlassIcon } from '@thesvg/ui-react'
@@ -9,6 +10,8 @@ import { formatBytes } from '@/lib/format'
 import { useCleanupOverview, useRunCleanup } from '../../queries/cleanup'
 import { useApplyControlPlaneFix } from '../../queries/controlPlaneHealth'
 import { dbSpaceKey, useDBSpace, type DBSpacePart } from '../../queries/dbSpace'
+
+const HistoryRulesCard = lazy(() => import('./HistoryRulesCard'))
 
 // Sizes the control plane database by kind of history and prunes one kind at a time through
 // the cleanup center, so each prune keeps its retention window, audit row and run history.
@@ -72,54 +75,63 @@ export function StoragePartsCard() {
     }
   }
 
+  const history = space.data?.history ?? []
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          {t('title')}
-          <InfoTip compact>
-            <p>{t('description')}</p>
-            <p className="mt-2 font-mono">{t('cli')}</p>
-          </InfoTip>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        {parts.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('empty')}</p>
-        ) : (
-          parts.map((p) => (
-            <div
-              key={p.id}
-              className="flex flex-wrap items-center justify-between gap-3 text-sm"
-            >
-              <div className="min-w-0 flex-1 basis-48 space-y-1">
-                <p className="flex justify-between gap-2">
-                  <span className="font-medium">{partLabel(p.id)}</span>
-                  <span className="text-muted-foreground tabular-nums">
-                    {formatBytes(p.bytes)}
-                  </span>
-                </p>
-                <FillBar
-                  value={(p.bytes / largest) * 100}
-                  label={partLabel(p.id)}
-                  tone="accent"
-                />
-              </div>
-              <Button
-                type="button"
-                size="sm"
-                disabled={busy || (!p.fix && !p.cleanup_targets?.length)}
-                onClick={() => {
-                  void prune(p)
-                }}
+    <>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            {t('title')}
+            <InfoTip compact>
+              <p>{t('description')}</p>
+              <p className="mt-2 font-mono">{t('cli')}</p>
+            </InfoTip>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {parts.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t('empty')}</p>
+          ) : (
+            parts.map((p) => (
+              <div
+                key={p.id}
+                className="flex flex-wrap items-center justify-between gap-3 text-sm"
               >
-                <WrenchGlassIcon size="1.4em" aria-hidden="true" />
-                {busy ? t('pruning') : t('prune')}
-              </Button>
-            </div>
-          ))
-        )}
-      </CardContent>
-    </Card>
+                <div className="min-w-0 flex-1 basis-48 space-y-1">
+                  <p className="flex justify-between gap-2">
+                    <span className="font-medium">{partLabel(p.id)}</span>
+                    <span className="text-muted-foreground tabular-nums">
+                      {formatBytes(p.bytes)}
+                    </span>
+                  </p>
+                  <FillBar
+                    value={(p.bytes / largest) * 100}
+                    label={partLabel(p.id)}
+                    tone="accent"
+                  />
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={busy || (!p.fix && !p.cleanup_targets?.length)}
+                  onClick={() => {
+                    void prune(p)
+                  }}
+                >
+                  <WrenchGlassIcon size="1.4em" aria-hidden="true" />
+                  {busy ? t('pruning') : t('prune')}
+                </Button>
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
+      {history.length > 0 && (
+        <Suspense fallback={null}>
+          <HistoryRulesCard history={history} />
+        </Suspense>
+      )}
+    </>
   )
 }

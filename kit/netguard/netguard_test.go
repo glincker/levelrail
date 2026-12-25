@@ -144,4 +144,7 @@ func TestValidateURL_AllowPrivate(t *testing.T) {
 	if err := ValidateURL(context.Background(), "http://127.0.0.1:9000/hook"); err != nil {
 		t.Errorf("ValidateURL with %s=true = %v, want nil", AllowPrivateEnv, err)
 	}
+	if err := ValidateURL(context.Background(), "http://169.254.169.254/"); !errors.Is(err, ErrBlockedAddress) {
+		t.Errorf("metadata with %s=true = %v, want ErrBlockedAddress", AllowPrivateEnv, err)
+	}
 }

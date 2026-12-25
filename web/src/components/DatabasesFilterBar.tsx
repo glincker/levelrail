@@ -10,6 +10,7 @@ import {
   DB_STATUS_BUCKETS,
   EMPTY_DB_FILTERS,
   dbFiltersActive,
+  type DbLocation,
   type DatabaseListFilters,
   type DbStatusBucket,
 } from '../lib/databasesFilter'
@@ -39,13 +40,18 @@ export function DatabasesStatusStrip({
   onChange: (next: DbStatusBucket | null) => void
 }) {
   const { t } = useTranslation('databases')
+  // Healthy and attention always show; an empty rare state would only be a chip that filters to nothing.
+  const buckets = DB_STATUS_BUCKETS.filter(
+    (b) =>
+      b === 'healthy' || b === 'attention' || b === active || counts[b] > 0,
+  )
   return (
     <div
       role="group"
       aria-label={t('filter.statusGroup')}
       className="flex flex-wrap items-center gap-2"
     >
-      {DB_STATUS_BUCKETS.map((bucket) => {
+      {buckets.map((bucket) => {
         const on = active === bucket
         return (
           <button
@@ -80,17 +86,23 @@ export function DatabasesStatusStrip({
 export function DatabasesFilterBar({
   filters,
   engines,
+  locations,
   tags = [],
   onChange,
 }: {
   filters: DatabaseListFilters
   engines: string[]
+  /** How many databases run in each place; one place needs no filter. */
+  locations: Record<DbLocation, number>
   tags?: string[]
   onChange: (next: DatabaseListFilters) => void
 }) {
   const { t } = useTranslation('databases')
   const [open, setOpen] = useState(false)
   const enginesId = useId()
+  const places = DB_LOCATIONS.filter(
+    (loc) => locations[loc] > 0 || filters.location === loc,
+  )
   return (
     <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
       <Input
@@ -98,7 +110,7 @@ export function DatabasesFilterBar({
         value={filters.q}
         placeholder={t('filter.search')}
         aria-label={t('filter.search')}
-        className="h-8 w-full min-w-0 sm:w-56"
+        className="h-8 w-full min-w-0 sm:w-48"
         onChange={(e) => {
           onChange({ ...filters, q: e.target.value })
         }}
@@ -154,29 +166,31 @@ export function DatabasesFilterBar({
           </div>
         </>
       ) : null}
-      <div
-        role="group"
-        aria-label={t('location.filterGroup')}
-        className="flex flex-wrap items-center gap-2"
-      >
-        {DB_LOCATIONS.map((loc) => {
-          const on = filters.location === loc
-          return (
-            <Button
-              key={loc}
-              type="button"
-              size="sm"
-              variant={on ? 'default' : 'outline'}
-              aria-pressed={on}
-              onClick={() => {
-                onChange({ ...filters, location: on ? null : loc })
-              }}
-            >
-              {t(`location.short.${loc}`)}
-            </Button>
-          )
-        })}
-      </div>
+      {places.length > 1 || filters.location ? (
+        <div
+          role="group"
+          aria-label={t('location.filterGroup')}
+          className="flex flex-wrap items-center gap-2"
+        >
+          {places.map((loc) => {
+            const on = filters.location === loc
+            return (
+              <Button
+                key={loc}
+                type="button"
+                size="sm"
+                variant={on ? 'default' : 'outline'}
+                aria-pressed={on}
+                onClick={() => {
+                  onChange({ ...filters, location: on ? null : loc })
+                }}
+              >
+                {t(`location.short.${loc}`)}
+              </Button>
+            )
+          })}
+        </div>
+      ) : null}
       {tags.length > 0 ? (
         <div
           role="group"

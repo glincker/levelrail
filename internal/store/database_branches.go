@@ -356,6 +356,13 @@ func (db *DB) CheckDatabaseDeletable(ctx context.Context, name string) error {
 	if active > 0 {
 		return ErrDatabaseUpgradeActive
 	}
+	var major bool
+	if err := db.QueryRowContext(ctx, `SELECT `+majorUpgradeRunning, name).Scan(&major); err != nil {
+		return fmt.Errorf("store: check major upgrades of %q: %w", name, err)
+	}
+	if major {
+		return ErrDatabaseUpgradeActive
+	}
 	return nil
 }
 

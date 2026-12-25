@@ -170,12 +170,16 @@ func (rt *Router) sweepIdlePreview(ctx context.Context, p store.PreviewEnvironme
 			previewIdleForget(p.ID)
 			return false, nil
 		}
-		status, msg := rt.teardownPreviewRecordReason(ctx, p, "This preview was idle for "+strconv.Itoa(days)+" days and was removed.")
+		status, msg := rt.teardownIdlePreviewRecord(ctx, p, "This preview was idle for "+strconv.Itoa(days)+" days and was removed.")
+		if status == http.StatusConflict {
+			previewIdleForget(p.ID)
+			return false, nil
+		}
 		if status >= http.StatusInternalServerError {
 			return false, fmt.Errorf("preview %q (app %q pr #%d): %s", p.ID, p.AppName, p.PRNumber, msg)
 		}
 		if status == http.StatusMultiStatus {
-			// Partial teardown: the row is marked failed, keep the notice.
+			// Partial teardown: the row stays removing, keep the notice.
 			return false, rt.recordPreviewIdleAudit(ctx, "preview.idle.remove_failed", p, msg)
 		}
 		previewIdleForget(p.ID)
@@ -193,15 +197,20 @@ func (rt *Router) sweepIdlePreview(ctx context.Context, p store.PreviewEnvironme
 }
 
 func (rt *Router) recordPreviewIdleAudit(ctx context.Context, action string, p store.PreviewEnvironment, reason string) error {
+	return rt.recordPreviewSystemAudit(ctx, "preview-idle", "preview idle expiry", action, p, reason)
+}
+
+// recordPreviewSystemAudit writes an audit entry for something Levelrail did to a preview by itself.
+func (rt *Router) recordPreviewSystemAudit(ctx context.Context, actorID, actorName, action string, p store.PreviewEnvironment, reason string) error {
 	d, _ := json.Marshal(map[string]any{"app": p.AppName, "pr": p.PRNumber, "preview": p.PreviewAppID, "reason": reason})
 	err := rt.saveAuditEntryErr(ctx, store.AuditEntry{
-		ActorType: auditActorSystem, ActorID: "preview-idle", ActorName: "preview idle expiry",
+		ActorType: auditActorSystem, ActorID: actorID, ActorName: actorName,
 		Ability: AbilityRoot, Method: http.MethodPost, Path: "/api/v1/previews/" + p.ID, StatusCode: http.StatusOK,
 		ClientKind: "system", Action: action, Detail: string(d),
 	})
 	if err != nil {
 		return fmt.Errorf("preview %q: audit %s: %w", p.ID, action, err)
 	}
-	rt.logger.Info("api: preview idle expiry", slog.String("action", action), slog.String("app_name", p.AppName), slog.Int("pr_number", p.PRNumber))
+	rt.logger.Info("api: preview system action", slog.String("action", action), slog.String("app_name", p.AppName), slog.Int("pr_number", p.PRNumber))
 	return nil
 }

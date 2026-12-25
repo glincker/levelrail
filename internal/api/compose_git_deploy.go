@@ -99,8 +99,10 @@ func (rt *Router) saveComposeAttempt(ctx context.Context, name, commit, source s
 	}
 	id, err := store.NewDeployAttemptID()
 	if err == nil {
+		meta := commitMetaFrom(ctx)
 		err = rt.deployAttempts.SaveDeployAttempt(ctx, store.DeployAttempt{
 			ID: id, ServiceName: name, Image: name + ":" + commit, CommitSHA: commit, Source: source,
+			Branch: meta.Branch, CommitMessage: meta.Message, Author: meta.Author,
 			Status: store.DeployAttemptStatusRunning, StartedAt: time.Now().UTC(),
 		})
 	}
@@ -259,7 +261,7 @@ func (rt *Router) applyComposeGitDeploy(ctx context.Context, name string, gs sto
 			}
 		}
 	}
-	body, status, msg := rt.fetchRepoCompose(ctx, name, gs, checkoutRef)
+	fetched, status, msg := rt.fetchRepoCompose(ctx, name, gs, checkoutRef)
 	if status != 0 {
 		return status, msg, nil
 	}
@@ -267,12 +269,14 @@ func (rt *Router) applyComposeGitDeploy(ctx context.Context, name string, gs sto
 	claimCtx := withSystemDeploy(store.WithPlatformHosts(store.WithDomainClaimCaller(ctx, func() bool { return false }, ""), rt.platformHostSet))
 	// Past this point desired state changes, so a later cancel reports too late.
 	if err := rt.cancels.Commit(build.AttemptFrom(ctx)); err != nil {
+		rt.releaseBuildClaims(ctx, fetched.claimed)
 		return http.StatusConflict, err.Error(), nil
 	}
 	req := httptest.NewRequestWithContext(claimCtx, http.MethodPost, "/api/v1/apps/"+url.PathEscape(name)+"/compose", nil)
 	rec := httptest.NewRecorder()
-	resp, ok := rt.deployComposeBody(rec, req, name, body, composeDeployOpts{source: store.ComposeRevisionSourceGit, actor: "git:" + commitLabel, noCaller: true})
+	resp, ok := rt.deployComposeBody(rec, req, name, fetched.body, composeDeployOpts{source: store.ComposeRevisionSourceGit, actor: "git:" + commitLabel, noCaller: true, built: fetched.built, profiles: fetched.profiles, repoPath: gs.ComposePath})
 	if !ok {
+		rt.releaseBuildClaims(ctx, fetched.claimed)
 		rt.logger.Warn("api: compose git source: deploy refused", slog.String("name", name), slog.Int("status", rec.Code))
 		return rec.Code, "compose deploy refused: " + importErrorText(rec.Body.Bytes()), nil
 	}
@@ -289,6 +293,13 @@ func (rt *Router) applyComposeGitDeploy(ctx context.Context, name string, gs sto
 // refuseForeignServiceNames is authorizeServiceNames for a deploy with no caller:
 // any existing app outside this stack is a 409, never an ownership lookup.
 func (rt *Router) refuseForeignServiceNames(ctx context.Context, w http.ResponseWriter, appName string, previous []store.DesiredService, names []string) bool {
+	if held, err := rt.siteGroupTaken(ctx, appName); err != nil {
+		rt.internalError(w, "api: compose git source: check static sites of the app", err)
+		return false
+	} else if held {
+		rt.writeNameTaken(ctx, w, appName, "an app named "+appName+" already exists")
+		return false
+	}
 	member := map[string]bool{appName: true}
 	for _, p := range previous {
 		member[p.Name] = true
@@ -303,6 +314,12 @@ func (rt *Router) refuseForeignServiceNames(ctx context.Context, w http.Response
 			if terr != nil {
 				rt.internalError(w, "api: compose git source: check stack name", terr)
 				return false
+			}
+			if !taken {
+				if taken, terr = rt.staticSiteForeign(ctx, appName, n); terr != nil {
+					rt.internalError(w, "api: compose git source: check static site", terr)
+					return false
+				}
 			}
 			if !taken {
 				continue
@@ -366,6 +383,9 @@ func (rt *Router) refuseComposeReplay(ctx context.Context, name string) (int, st
 	}
 	if rt.emergencyLockedNow(ctx) {
 		return http.StatusLocked, "not deployed: deploys are locked by an emergency lock\n", true
+	}
+	if msg, locked := rt.lockedPushRefusal(ctx, name); locked {
+		return http.StatusLocked, "not deployed: " + msg, true
 	}
 	if rt.deploySafety == nil || freezeOverrideNoteFrom(ctx) != "" {
 		return 0, "", false
@@ -519,7 +539,7 @@ func (rt *Router) runComposeHeadDeploy(w http.ResponseWriter, r *http.Request, d
 		writeError(w, http.StatusGone, msg)
 		return
 	}
-	body, order, status, msg := rt.fetchRepoComposeMeta(ctx, d.name, d.gs, d.sha)
+	fetched, order, status, msg := rt.fetchRepoComposeMeta(build.WithAttempt(ctx, d.attemptID), d.name, d.gs, d.sha)
 	if status != 0 {
 		rt.failComposeHead(ctx, d, msg)
 		writeError(w, status, strings.TrimSpace(msg))
@@ -527,15 +547,17 @@ func (rt *Router) runComposeHeadDeploy(w http.ResponseWriter, r *http.Request, d
 	}
 	// Past this point desired state changes, so a later cancel reports too late.
 	if err := rt.cancels.Commit(d.attemptID); err != nil {
+		rt.releaseBuildClaims(ctx, fetched.claimed)
 		rt.failComposeHead(ctx, d, err.Error())
 		writeError(w, http.StatusConflict, err.Error())
 		return
 	}
 	rec := httptest.NewRecorder()
 	rec.Header().Set(requestIDHeader, w.Header().Get(requestIDHeader))
-	resp, ok := rt.deployComposeBody(rec, r, d.name, body, composeDeployOpts{source: store.ComposeRevisionSourceGit})
+	resp, ok := rt.deployComposeBody(rec, r, d.name, fetched.body, composeDeployOpts{source: store.ComposeRevisionSourceGit, built: fetched.built, profiles: fetched.profiles, repoPath: d.gs.ComposePath})
 	maps.Copy(w.Header(), rec.Header())
 	if !ok {
+		rt.releaseBuildClaims(ctx, fetched.claimed)
 		status, reason := store.DeployAttemptStatusFailed, "compose deploy refused: "+importErrorText(rec.Body.Bytes())
 		// A protected environment holds it as its own approval, so this run did not fail.
 		if rec.Code == http.StatusAccepted {

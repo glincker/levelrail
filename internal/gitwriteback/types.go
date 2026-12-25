@@ -52,6 +52,9 @@ type CommitRequest struct {
 	Message string   `json:"message"`
 	Changes []Change `json:"changes"`
 	Author  Identity `json:"-"`
+	// BaseSHA, when set, is the commit the changes were computed from. Branch
+	// must be new and starts there, so a later push to Base is never reverted.
+	BaseSHA string `json:"-"`
 }
 
 // CommitResult says what was written.

@@ -130,6 +130,9 @@ func (rt *Router) handleSetBuildCache(w http.ResponseWriter, r *http.Request) {
 	if _, ok := rt.loadStorageTarget(w, r, req.TargetID); !ok {
 		return
 	}
+	if rt.refuseNonS3Target(w, r, req.TargetID, "the build cache") {
+		return
+	}
 	if !rt.authorizeAppOrEmpty(w, r, req.AppName) {
 		return
 	}

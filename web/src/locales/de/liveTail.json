@@ -1,0 +1,24 @@
+{
+  "mode": "Ansicht",
+  "addApp": "App hinzufügen",
+  "full": "Höchstens {{count}} Apps",
+  "filter": "Zeilen filtern",
+  "pause": "Pause",
+  "resume": "Fortsetzen ({{count}} neu)",
+  "retry": "Erneut versuchen",
+  "remove": "{{app}} nicht mehr folgen",
+  "label": "Live-Logs",
+  "empty": "Füge bis zu {{count}} Apps hinzu, um ihre Logs gemeinsam zu verfolgen.",
+  "noMatch": "Keine Zeile passt zum Filter.",
+  "waiting": "Warten auf die erste Zeile.",
+  "modes": {
+    "search": "Suche",
+    "live": "Live"
+  },
+  "state": {
+    "connecting": "Verbinden",
+    "open": "Live",
+    "reconnecting": "Neu verbinden",
+    "closed": "Beendet"
+  }
+}

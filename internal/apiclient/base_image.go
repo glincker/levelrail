@@ -68,3 +68,46 @@ func (c *Client) RebuildBaseImage(ctx context.Context, name string, req BaseImag
 	err := c.do(ctx, http.MethodPost, baseImagePath(name)+"/rebuild", req, &out)
 	return out, err
 }
+
+// BaseImageAutoRun is an app's last automatic rebuild.
+type BaseImageAutoRun struct {
+	Status           string     `json:"status"`
+	Reason           string     `json:"reason,omitempty"`
+	Message          string     `json:"message,omitempty"`
+	DeployID         string     `json:"deploy_id,omitempty"`
+	RollbackDeployID string     `json:"rollback_deploy_id,omitempty"`
+	StartedAt        time.Time  `json:"started_at"`
+	VerifyUntil      *time.Time `json:"verify_until,omitempty"`
+	FinishedAt       *time.Time `json:"finished_at,omitempty"`
+}
+
+// BaseImageAutoRebuild is an app's automatic security rebuild setting and state.
+type BaseImageAutoRebuild struct {
+	Enabled        bool              `json:"enabled"`
+	WindowCron     string            `json:"window_cron,omitempty"`
+	WindowMinutes  int               `json:"window_minutes,omitempty"`
+	Blocked        string            `json:"blocked,omitempty"`
+	BlockedMessage string            `json:"blocked_message,omitempty"`
+	NextAllowedAt  *time.Time        `json:"next_allowed_at,omitempty"`
+	HealthMinutes  int               `json:"health_minutes"`
+	LastRun        *BaseImageAutoRun `json:"last_run,omitempty"`
+}
+
+// SetBaseImageAutoRebuildRequest changes the fields that are set; an empty WindowCron clears the window.
+type SetBaseImageAutoRebuildRequest struct {
+	Enabled       *bool   `json:"enabled,omitempty"`
+	WindowCron    *string `json:"window_cron,omitempty"`
+	WindowMinutes *int    `json:"window_minutes,omitempty"`
+}
+
+// GetBaseImageAutoRebuild calls GET /api/v1/apps/{name}/base-image/auto-rebuild.
+func (c *Client) GetBaseImageAutoRebuild(ctx context.Context, name string) (BaseImageAutoRebuild, error) {
+	return getJSON[BaseImageAutoRebuild](ctx, c, baseImagePath(name)+"/auto-rebuild")
+}
+
+// SetBaseImageAutoRebuild calls PUT /api/v1/apps/{name}/base-image/auto-rebuild.
+func (c *Client) SetBaseImageAutoRebuild(ctx context.Context, name string, req SetBaseImageAutoRebuildRequest) (BaseImageAutoRebuild, error) {
+	var out BaseImageAutoRebuild
+	err := c.do(ctx, http.MethodPut, baseImagePath(name)+"/auto-rebuild", req, &out)
+	return out, err
+}

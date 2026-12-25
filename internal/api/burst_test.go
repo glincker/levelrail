@@ -1,3 +1,5 @@
+//go:build !windows
+
 package api
 
 // Burst harness: peak heap, goroutines and CPU while a seeded fleet takes a

@@ -1,6 +1,7 @@
 import type {
   Monitor,
   MonitorLocationResult,
+  MonitorResult,
   MonitorResults,
 } from '../types/monitor'
 
@@ -36,6 +37,14 @@ export function lastCheckAt(results?: MonitorResults): number | undefined {
   const raw = results?.raw ?? []
   if (raw.length === 0) return undefined
   return Math.max(...raw.map((r) => r.at))
+}
+
+export function latestFailure(
+  results?: MonitorResults,
+): MonitorResult | undefined {
+  const failed = (results?.raw ?? []).filter((r) => !r.ok)
+  if (failed.length === 0) return undefined
+  return failed.reduce((a, b) => (b.at > a.at ? b : a))
 }
 
 export function uptimePercent(results?: MonitorResults): number | undefined {

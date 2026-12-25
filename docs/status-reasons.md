@@ -16,6 +16,7 @@ Each reason below appears in `apps deploys list` and in the deploy gate timeline
 | `ExitedDuringStableWindow` | gate | The new container was ready but exited during the stability window. | Read the app logs for the crash cause, fix it and redeploy. |
 | `Frozen` | queue | The deploy was held because a deploy freeze is active for this app. | Wait for the freeze to end, or approve the held deploy if you are allowed to override it. |
 | `NoRollbackTarget` | rollback | The watch tripped but there was no earlier healthy release to go back to. | Fix the app and redeploy, or deploy a known good image by hand. |
+| `NodeOffline` | queue | The deploy is waiting because the server it runs on is offline. | Reconnect the server so the deploy can continue, or cancel it and deploy to another server. |
 | `OOMKilledDuringReadiness` | gate | The new container was killed for running out of memory before it became ready. | Raise the app memory limit or reduce start-up memory use, then redeploy. |
 | `OOMKilledDuringStableWindow` | gate | The new container was ready but was killed for memory during the stability window. | Raise the app memory limit, then redeploy. |
 | `OperatorRollback` | rollback | An operator rolled the app back to an earlier release. | Nothing to fix. Deploy again when the problem with the newer release is solved. |
@@ -24,6 +25,7 @@ Each reason below appears in `apps deploys list` and in the deploy gate timeline
 | `PostDeployExited` | watch | The live release exited after cutover. | Read the app logs for the exit cause or roll back to the previous release. |
 | `PostDeployLatencyRegression` | watch | Response time of the live release regressed past the post-deploy watch limit. | Compare latency with the previous release, fix forward or roll back. |
 | `PostDeployOOMKilled` | watch | The live release was killed for memory after cutover. | Raise the app memory limit or roll back to the previous release. |
+| `PostDeploySmokeFailed` | watch | A smoke check of the live release did not answer with the expected status after cutover. | Open the deploy to see which path failed, read the app logs for that request, then fix forward or roll back. |
 | `ProgressDeadlineExceeded` | gate | The rolling deploy did not finish inside its progress deadline, so it was stopped and the previous release stays in place. | Check why new replicas are slow to become ready, then raise rollout.progress_deadline or fix the app and redeploy. |
 | `ReadinessFailed` | gate | The new container never passed its readiness probe. The old release keeps serving when the strategy allows it. | Check the probe path and port, then read the app logs and redeploy. |
 | `RestartedDuringStableWindow` | gate | The new container restarted during the stability window, so it was not trusted with traffic. | Read the app logs for the restart cause, fix it and redeploy. |
@@ -31,3 +33,4 @@ Each reason below appears in `apps deploys list` and in the deploy gate timeline
 | `StaleCommit` | queue | The commit is older than what is already deployed, so it was skipped. | Nothing to fix. Push a new commit to move forward from here. |
 | `Superseded` | queue | A newer deploy replaced this one before it went live. | Nothing to fix. The newer deploy carries the latest change. |
 | `WatchStopped` | watch | An operator ended the post-deploy watch early. | Nothing to fix. Redeploy or restart the watch if you still want the safety net. |
+| `release interrupted by restart` | queue | A restart stopped the release of a held deploy, so it went back to held. | Check that it gets released again, or approve or redeploy it by hand. |

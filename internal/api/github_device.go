@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -412,6 +413,25 @@ func (rt *Router) githubDeviceAdapter() gitProviderAdapter {
 			}
 			return c.CreateRepoWebhook(ctx, conn.InstanceURL, token, owner, name, hookURL, secret)
 		},
+		hookExists: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL string) (bool, error) {
+			l, ok := c.(repoWebhookLister)
+			if !ok {
+				return false, errWebhookLookupUnsupported
+			}
+			owner, name, err := splitGitHubRepo(repo)
+			if err != nil {
+				return false, err
+			}
+			hooks, err := l.ListRepoWebhooks(ctx, conn.InstanceURL, token, owner, name)
+			return slices.ContainsFunc(hooks, func(h githubapp.RepoWebhook) bool { return h.Config.URL == hookURL }), err
+		},
+		deleteWebhook: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL string) error {
+			owner, name, err := splitGitHubRepo(repo)
+			if err != nil {
+				return err
+			}
+			return deleteGitHubHook(ctx, c, conn.InstanceURL, token, owner, name, hookURL)
+		},
 	}
 }
 
@@ -458,7 +478,7 @@ func (rt *Router) loadListRepos(ctx context.Context, provider string, refresh bo
 // source records. No host match, and never for a team scoped source.
 func (rt *Router) githubDeviceForge(ctx context.Context, gs *store.GitSource) (*forge, bool) {
 	client, ok := rt.githubUser.(githubForgeClient)
-	if !ok || gs.ConnectionID == "" || !gs.AppAuth || !gitHubAppTokenAllowed(ctx) {
+	if !ok || gs.ConnectionID == "" || !connectionForgeAllowed(ctx, gs) {
 		return nil, false
 	}
 	conn, token, err := rt.gitTokenForRepo(ctx, gitProviderGitHub, gs.RepoURL, gs.ConnectionID)

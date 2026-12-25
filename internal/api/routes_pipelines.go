@@ -53,6 +53,8 @@ func (rt *Router) registerPipelineRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipelines/{pname}/insights", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePipelineInsights))
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipelines/{pname}/tests", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPipelineTests))
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipelines/{pname}/tests/{tid}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPipelineTest))
+	mux.HandleFunc("POST /api/v1/apps/{name}/pipelines/{pname}/tests/{tid}/mute", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleMutePipelineTest))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/pipelines/{pname}/test-mutes/{mid}", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleUnmutePipelineTest))
 	mux.HandleFunc("POST /api/v1/pipelines/edit", rt.requireAbility(AbilityRead, rt.handleEditPipeline))
 	mux.HandleFunc("POST /api/v1/pipelines/graph", rt.requireAbility(AbilityRead, rt.handlePipelineGraph))
 	mux.HandleFunc("GET /api/v1/projects/{id}/artifact-retention", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleGetArtifactRetention)))

@@ -1,0 +1,55 @@
+{
+  "note": {
+    "locked": "Read only. Unlock writes above to edit or delete a key.",
+    "unlocked": "Writes are unlocked. Changes apply right away and are recorded in the audit log."
+  },
+  "clients": {
+    "title": "Connected clients",
+    "titleCount_one": "{{count}} connected client",
+    "titleCount_other": "{{count}} connected clients",
+    "refresh": "Refresh",
+    "note": "Longest idle first. Each load is recorded in the audit log because it shows client addresses.",
+    "empty": "No connected clients.",
+    "seconds": "{{value}} s",
+    "truncated": "The list was cut at the row limit.",
+    "col": {
+      "addr": "Address",
+      "user": "User",
+      "db": "Database",
+      "cmd": "Last command",
+      "age": "Connected",
+      "idle": "Idle",
+      "flags": "Flags"
+    }
+  },
+  "expiry": {
+    "title": "Set expiry",
+    "open": "Set expiry",
+    "amount": "Expires in",
+    "unit": "Unit",
+    "units": {
+      "seconds": "Seconds",
+      "minutes": "Minutes",
+      "hours": "Hours",
+      "days": "Days"
+    },
+    "note": "The key is deleted when this time runs out.",
+    "remove": "Remove expiry",
+    "save": "Set expiry"
+  },
+  "edit": {
+    "title": "Edit value",
+    "open": "Edit value",
+    "label": "Value",
+    "note": "The expiry stays as it is. Saving stops if the value changed since you opened it.",
+    "cancel": "Cancel",
+    "save": "Save value",
+    "blocked": "This value cannot be edited here because it is cut, binary or uses Windows line endings."
+  },
+  "delete": {
+    "title": "Delete this key?",
+    "open": "Delete key",
+    "description": "{{key}} and its value are removed right away. This cannot be undone.",
+    "confirm": "Delete key"
+  }
+}

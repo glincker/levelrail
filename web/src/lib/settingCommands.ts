@@ -75,6 +75,12 @@ export const SETTING_COMMANDS: Record<SettingId, Entry> = {
     (a) => [`apps exposure ${a}`],
     (a, v) => [`apps exposure ${a} --port ${val(v, 'port', 'PORT')}`],
   ),
+  registryLogin: set(
+    (a) => [`apps get ${a} --json`],
+    (a, v) => [
+      `apps update ${a} --registry-credential ${val(v, 'credential', 'NAME')}`,
+    ],
+  ),
   strategy: set(
     (a) => [`apps get ${a} --json`],
     (a, v) => [`apps scale ${a} --strategy ${val(v, 'strategy', 'rolling')}`],

@@ -1,0 +1,54 @@
+{
+  "title": "Textindizes",
+  "checkAgain": "Erneut prüfen",
+  "checking": "Wird geprüft",
+  "rebuild": "Indizes neu aufbauen",
+  "needsRoot": "Nur ein Root-Benutzer kann die Indizes neu aufbauen.",
+  "amount": "Neu aufzubauende Indizes: {{n}}, etwa {{size}}. Die Datenbank bleibt online.",
+  "unusable": "Postgres verwendet diese Indizes nicht, weil ihr Aufbau nicht fertig wurde:",
+  "stop": "Stoppen",
+  "stopping": "Wird gestoppt",
+  "progress": "Fortschritt des Index-Aufbaus",
+  "current": "In Arbeit: {{index}}",
+  "mayLeave": "Du kannst diese Seite verlassen, der Aufbau läuft weiter.",
+  "dialogTitle": "Textindizes von {{database}} neu aufbauen",
+  "dialogSubtitle": "Ein Index nach dem anderen, die Datenbank bleibt online.",
+  "unknownVersion": "unbekannt",
+  "truncated": "Die Liste ist gekürzt. Die Summen zählen jeden Index.",
+  "online": "Lesen und Schreiben laufen weiter. Ein Index wird erst ersetzt, wenn seine neue Kopie fertig ist.",
+  "waits": "Backups, Wiederherstellungen und Upgrades dieser Datenbank warten, bis der Aufbau endet.",
+  "schemaChanges": "Bis der Aufbau endet, keine Schemaänderungen an dieser Datenbank ausrollen.",
+  "disk": "Benötigter freier Speicherplatz: {{need}}. Jetzt frei: {{free}}.",
+  "readCopies": "Lesekopien, die diesem Server folgen: {{n}}. Sie erhalten die neuen Indizes von ihm und müssen dasselbe Image verwenden.",
+  "allowBlocking": "Auch Exclusion-Constraints neu aufbauen ({{n}}). Lese- und Schreibzugriffe auf ihre Tabellen warten solange.",
+  "removeLeftovers": "Auch unfertige Indexkopien entfernen ({{n}}).",
+  "confirm": "Zur Bestätigung {{database}} eingeben",
+  "planChanged": "Die Indizes haben sich geändert, seit du diesen Plan geöffnet hast. Prüfe ihn und bestätige erneut.",
+  "cancel": "Abbrechen",
+  "starting": "Wird gestartet",
+  "badge": {
+    "ok": "Aktuell",
+    "changed": "Neuaufbau nötig",
+    "unknown": "Nicht feststellbar",
+    "unreadable": "Nicht lesbar"
+  },
+  "state": {
+    "ok": "Die Textindizes von {{database}} passen zur Systembibliothek ihres Images.",
+    "changed": "{{database}} wurde mit einer anderen Systembibliothek erstellt, die Text anders sortiert. Die Textindizes können falsch geordnet sein, sodass eine Suche Zeilen übersieht.",
+    "unknown": "Dieses Image oder diese Postgres-Version gibt nicht an, mit welchen Sortierregeln die Indizes von {{database}} aufgebaut wurden. Baue sie zur Sicherheit einmal neu auf.",
+    "unreadable": "Nicht jede Datenbank auf diesem Server konnte gelesen werden."
+  },
+  "run": {
+    "running": "Neuaufbau: {{done}} von {{total}} Indizes fertig",
+    "succeeded": "{{done}} von {{total}} Indizes neu aufgebaut, keine Probleme gefunden",
+    "incomplete": "{{done}} von {{total}} Indizes neu aufgebaut, einige brauchen deine Aufmerksamkeit",
+    "canceled": "Nach {{done}} von {{total}} Indizes gestoppt. Starte erneut, um fortzufahren.",
+    "failed": "Nach {{done}} von {{total}} Indizes beendet"
+  },
+  "column": {
+    "database": "Datenbank",
+    "recorded": "Aufgebaut mit",
+    "actual": "Image enthält",
+    "indexes": "Indizes"
+  }
+}

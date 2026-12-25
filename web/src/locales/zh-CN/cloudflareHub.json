@@ -1344,5 +1344,24 @@
       "pending": "待处理",
       "inactive": "未启用"
     }
+  },
+  "accounts": {
+    "title": "账户",
+    "add": "添加账户",
+    "primary": "主账户",
+    "zones": "区域: {{count}}",
+    "rename": "重命名",
+    "renameNamed": "重命名 {{name}}",
+    "remove": "移除",
+    "removeNamed": "移除 {{name}}",
+    "addTitle": "添加 Cloudflare 账户",
+    "addSubtitle": "不会替换任何内容。每个域名使用持有其区域的账户。",
+    "nameLabel": "名称",
+    "nameOptional": "可选",
+    "renameTitle": "重命名账户",
+    "save": "保存",
+    "saving": "保存中...",
+    "removeTitle": "移除 {{name}}?",
+    "removeConsequence": "Levelrail 将删除此令牌，并停止管理该账户的域名。"
   }
 }

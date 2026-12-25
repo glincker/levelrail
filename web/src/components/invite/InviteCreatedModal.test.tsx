@@ -67,6 +67,11 @@ describe('InviteCreatedModal', () => {
     await userEvent.click(fix)
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
+  it('shows the whole link and its expiry without another press', () => {
+    renderModal('https://dash.example.com/invite/x')
+    expect(screen.getByText('https://dash.example.com/invite/x')).toBeTruthy()
+    expect(screen.getByText(/^Expires .*2026/)).toBeTruthy()
+  })
   it('shows no fix for a public HTTPS link', () => {
     renderModal('https://dash.example.com/invite/x')
     expect(screen.queryByRole('link', { name: /dashboard domain/i })).toBeNull()

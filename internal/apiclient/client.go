@@ -128,6 +128,27 @@ func WithDryRun() Option {
 	return func(c *Client) { c.dryRun = true }
 }
 
+// RefuseDryRun is the one dry-run rule: a *DryRunError for any request that may write.
+// The compose preview is a POST only to carry the file, so it still goes through.
+func RefuseDryRun(dryRun bool, method, path string) error {
+	if !dryRun || method == http.MethodGet || method == http.MethodHead || method == http.MethodOptions || strings.HasPrefix(path, composePreviewPath) {
+		return nil
+	}
+	return &DryRunError{Method: method, Path: path}
+}
+
+// newRequest builds every hand-made request that may write, so a new method cannot skip the dry-run rule.
+func (c *Client) newRequest(ctx context.Context, method, path string, body io.Reader) (*http.Request, error) {
+	if err := RefuseDryRun(c.dryRun, method, path); err != nil {
+		return nil, err
+	}
+	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, body) //nolint:gosec // c.baseURL is the operator-supplied API target this client exists to call, not attacker-controlled input
+	if err != nil {
+		return nil, fmt.Errorf("build request: %w", err)
+	}
+	return req, nil
+}
+
 // WithNoCredentialsFix replaces the message of a 401 answered to a request
 // that carried no token, so the caller can name the exact command that fixes it.
 func WithNoCredentialsFix(msg string) Option {
@@ -209,8 +230,8 @@ func (c *Client) doHeaders(ctx context.Context, method, path string, body, out a
 }
 
 func (c *Client) doOnce(ctx context.Context, method, path string, payload []byte, out any) (http.Header, error) {
-	if c.dryRun && method != http.MethodGet && method != http.MethodHead && method != http.MethodOptions {
-		return nil, &DryRunError{Method: method, Path: path}
+	if err := RefuseDryRun(c.dryRun, method, path); err != nil {
+		return nil, err
 	}
 	var reqBody io.Reader
 	if payload != nil {
@@ -222,9 +243,9 @@ func (c *Client) doOnce(ctx context.Context, method, path string, payload []byte
 			return nil, err
 		}
 	}
-	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, reqBody) //nolint:gosec // c.baseURL is the operator-supplied API target this client exists to call, not attacker-controlled input
+	req, err := c.newRequest(ctx, method, path, reqBody)
 	if err != nil {
-		return nil, fmt.Errorf("build request: %w", err)
+		return nil, err
 	}
 	if payload != nil {
 		req.Header.Set(headerContentType, contentTypeJSON)
@@ -494,6 +515,7 @@ type ClonePreview struct {
 	WillCopy    []string `json:"will_copy"`
 	WillNotCopy []string `json:"will_not_copy"`
 	SecretNames []string `json:"secret_names"`
+	DataVolumes []string `json:"data_volumes"`
 	Domains     []string `json:"source_domains"`
 }
 
@@ -968,9 +990,9 @@ func (c *Client) DeployComposeFromTemplate(ctx context.Context, name string, com
 		query = "?template=" + url.QueryEscape(templateID)
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/api/v1/apps/"+PathEscape(name)+"/compose"+query, bytes.NewReader(composeYAML)) //nolint:gosec // c.baseURL is the operator-supplied API target, same as do()
+	req, err := c.newRequest(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/compose"+query, bytes.NewReader(composeYAML))
 	if err != nil {
-		return out, fmt.Errorf("build request: %w", err)
+		return out, err
 	}
 	req.Header.Set("Content-Type", "text/yaml")
 	if c.token != "" {
@@ -1031,6 +1053,14 @@ func (c *Client) StopApp(ctx context.Context, name string) (AppResource, error) 
 func (c *Client) StartApp(ctx context.Context, name string) (AppResource, error) {
 	var out AppResource
 	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/start", nil, &out)
+	return out, err
+}
+
+// StartAppReleasing is StartApp that also releases the saved changes without approval. It needs root and the plan
+// GetPendingChanges returned.
+func (c *Client) StartAppReleasing(ctx context.Context, name, plan string) (AppResource, error) {
+	var out AppResource
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/start?release_changes="+url.QueryEscape(plan), nil, &out)
 	return out, err
 }
 
@@ -1210,14 +1240,30 @@ func (c *Client) QueryLogs(ctx context.Context, name string, from, to time.Time,
 // QueryLogsCollapsed is QueryLogs with the server-side read-time collapse of
 // repeated lines (collapse=1) when collapse is true.
 func (c *Client) QueryLogsCollapsed(ctx context.Context, name string, from, to time.Time, q string, collapse bool) ([]LogEntryResource, error) {
+	return c.QueryAppLogs(ctx, name, AppLogQuery{From: from, To: to, Text: q, Collapse: collapse})
+}
+
+// AppLogQuery narrows a stored-log search; Level is a minimum level name.
+type AppLogQuery struct {
+	From, To time.Time
+	Text     string
+	Level    string
+	Collapse bool
+}
+
+// QueryAppLogs calls GET /api/v1/apps/{name}/logs with every filter q sets.
+func (c *Client) QueryAppLogs(ctx context.Context, name string, q AppLogQuery) ([]LogEntryResource, error) {
 	query := url.Values{}
-	if collapse {
+	if q.Collapse {
 		query.Set("collapse", "1")
 	}
-	query.Set("from", from.UTC().Format(time.RFC3339))
-	query.Set("to", to.UTC().Format(time.RFC3339))
-	if q != "" {
-		query.Set("q", q)
+	query.Set("from", q.From.UTC().Format(time.RFC3339))
+	query.Set("to", q.To.UTC().Format(time.RFC3339))
+	if q.Text != "" {
+		query.Set("q", q.Text)
+	}
+	if q.Level != "" {
+		query.Set("level", q.Level)
 	}
 	var out logsResponse
 	err := c.do(ctx, http.MethodGet, "/api/v1/apps/"+PathEscape(name)+"/logs?"+query.Encode(), nil, &out)
@@ -1822,6 +1868,7 @@ type AppLoginGateResource struct {
 	App              string   `json:"app"`
 	Enabled          bool     `json:"enabled"`
 	Allow            string   `json:"allow"`
+	SetupHold        bool     `json:"setup_hold,omitempty"`
 	InheritedFrom    string   `json:"inherited_from,omitempty"`
 	Domains          []string `json:"domains"`
 	Warnings         []string `json:"warnings"`
@@ -1845,6 +1892,13 @@ func (c *Client) GetAppLoginGate(ctx context.Context, name string) (AppLoginGate
 func (c *Client) SetAppLoginGate(ctx context.Context, name string, req SetAppLoginGateRequest) (AppLoginGateResource, error) {
 	var out AppLoginGateResource
 	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/login-gate", req, &out)
+	return out, err
+}
+
+// ReleaseSetupHold calls POST /api/v1/apps/{name}/setup-hold/release.
+func (c *Client) ReleaseSetupHold(ctx context.Context, name string) (AppLoginGateResource, error) {
+	var out AppLoginGateResource
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/setup-hold/release", nil, &out)
 	return out, err
 }
 
@@ -1894,6 +1948,85 @@ func (c *Client) CreateGuestLink(ctx context.Context, name string, req CreateGue
 // RevokeGuestLink calls DELETE /api/v1/apps/{name}/guest-links/{id}.
 func (c *Client) RevokeGuestLink(ctx context.Context, name, id string) error {
 	return c.do(ctx, http.MethodDelete, guestLinksPath(name)+"/"+PathEscape(id), nil, nil)
+}
+
+func previewPath(app string, pr int) string {
+	return "/api/v1/apps/" + PathEscape(app) + "/previews/" + strconv.Itoa(pr)
+}
+
+// ListPreviewGuestLinks calls GET /api/v1/apps/{name}/previews/{number}/guest-links.
+func (c *Client) ListPreviewGuestLinks(ctx context.Context, app string, pr int) ([]GuestLinkResource, error) {
+	var out []GuestLinkResource
+	err := c.do(ctx, http.MethodGet, previewPath(app, pr)+"/guest-links", nil, &out)
+	return out, err
+}
+
+// CreatePreviewGuestLink calls POST /api/v1/apps/{name}/previews/{number}/guest-links.
+func (c *Client) CreatePreviewGuestLink(ctx context.Context, app string, pr int, req CreateGuestLinkRequest) (CreatedGuestLink, error) {
+	var out CreatedGuestLink
+	err := c.do(ctx, http.MethodPost, previewPath(app, pr)+"/guest-links", req, &out)
+	return out, err
+}
+
+// RevokePreviewGuestLink calls DELETE /api/v1/apps/{name}/previews/{number}/guest-links/{id}.
+func (c *Client) RevokePreviewGuestLink(ctx context.Context, app string, pr int, id string) error {
+	return c.do(ctx, http.MethodDelete, previewPath(app, pr)+"/guest-links/"+PathEscape(id), nil, nil)
+}
+
+// PreviewCompareSide is one side of a preview comparison; 0 means unknown or no limit.
+type PreviewCompareSide struct {
+	App         string `json:"app"`
+	CommitSHA   string `json:"commit_sha,omitempty"`
+	Image       string `json:"image"`
+	ImageBytes  int64  `json:"image_bytes"`
+	MemoryBytes int64  `json:"memory_bytes"`
+	NanoCPUs    int64  `json:"nano_cpus"`
+	Replicas    int    `json:"replicas"`
+}
+
+// PreviewCompareVariable names a variable and how each side stores it, never its value.
+type PreviewCompareVariable struct {
+	Name       string `json:"name"`
+	Production string `json:"production,omitempty"`
+	Preview    string `json:"preview,omitempty"`
+}
+
+// PreviewComparison is one preview next to production.
+type PreviewComparison struct {
+	Production PreviewCompareSide       `json:"production"`
+	Preview    PreviewCompareSide       `json:"preview"`
+	Variables  []PreviewCompareVariable `json:"variables"`
+}
+
+// ComparePreview calls GET /api/v1/apps/{name}/previews/{number}/compare.
+func (c *Client) ComparePreview(ctx context.Context, app string, pr int) (PreviewComparison, error) {
+	var out PreviewComparison
+	err := c.do(ctx, http.MethodGet, previewPath(app, pr)+"/compare", nil, &out)
+	return out, err
+}
+
+// ComposeStackListItem is one app deployed from a compose file.
+type ComposeStackListItem struct {
+	AppID      string `json:"app_id"`
+	Phase      string `json:"phase"`
+	Revision   int    `json:"revision"`
+	Services   int    `json:"services"`
+	DeployedAt string `json:"deployed_at,omitempty"`
+	TemplateID string `json:"template_id,omitempty"`
+}
+
+// ListComposeStacks calls GET /api/v1/compose.
+func (c *Client) ListComposeStacks(ctx context.Context) ([]ComposeStackListItem, error) {
+	var out []ComposeStackListItem
+	err := c.do(ctx, http.MethodGet, "/api/v1/compose", nil, &out)
+	return out, err
+}
+
+// AuditAnchorHead calls GET /api/v1/audit-log/anchor, the signed chain head.
+func (c *Client) AuditAnchorHead(ctx context.Context) (AuditAnchor, error) {
+	var out AuditAnchor
+	err := c.do(ctx, http.MethodGet, "/api/v1/audit-log/anchor", nil, &out)
+	return out, err
 }
 
 func domainAuthGatePath(name, domain string) string {
@@ -2371,9 +2504,9 @@ func (c *Client) DeleteVolumeBackup(ctx context.Context, name, volume, historyID
 // succeeded backup attempt, the app service volume counterpart of
 // TriggerRestore. The same "single most destructive call" warning
 // TriggerRestore's own doc comment gives applies identically here.
-func (c *Client) TriggerVolumeRestore(ctx context.Context, name, volume, backupID string) (RestoreHistoryResource, error) {
+func (c *Client) TriggerVolumeRestore(ctx context.Context, name, volume string, req TriggerVolumeRestoreRequest) (RestoreHistoryResource, error) {
 	var out RestoreHistoryResource
-	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/volumes/"+PathEscape(volume)+"/restore", TriggerRestoreRequest{BackupID: backupID}, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/volumes/"+PathEscape(volume)+"/restore", req, &out)
 	return out, err
 }
 
@@ -3810,22 +3943,43 @@ func (c *Client) ListPreviewEnvironments(ctx context.Context, appName string) ([
 	return out, err
 }
 
-// CreatePreviewFromImage calls POST /api/v1/apps/{name}/previews to deploy a
-// CI-built image as one pull request's preview.
-func (c *Client) CreatePreviewFromImage(ctx context.Context, appName string, prNumber int, image, branch, sha string) (PreviewEnvironmentResource, error) {
-	body := map[string]any{"pr_number": prNumber, "image": image, "branch": branch, "sha": sha}
+// ImagePreviewRequest names one pull request and what CI built for it: Image for an app with one
+// service, Images by service key for an app with several.
+type ImagePreviewRequest struct {
+	PRNumber int               `json:"pr_number"`
+	Image    string            `json:"image,omitempty"`
+	Images   map[string]string `json:"images,omitempty"`
+	Branch   string            `json:"branch,omitempty"`
+	SHA      string            `json:"sha,omitempty"`
+}
+
+// CreatePreviewFromImage calls POST /api/v1/apps/{name}/previews to deploy
+// CI-built images as one pull request's preview.
+func (c *Client) CreatePreviewFromImage(ctx context.Context, appName string, req ImagePreviewRequest) (PreviewEnvironmentResource, error) {
 	var out PreviewEnvironmentResource
-	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(appName)+"/previews", body, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(appName)+"/previews", req, &out)
 	return out, err
 }
 
 // TeardownPreviewEnvironment calls POST
 // /api/v1/apps/{name}/previews/{number}/teardown: the manual safety net
-// alongside a pull request's own automatic close-triggered teardown.
+// alongside a pull request's own automatic close-triggered teardown. A
+// teardown that left something behind answers 207, which is an error here
+// so no caller reports the preview as removed.
 func (c *Client) TeardownPreviewEnvironment(ctx context.Context, appName string, prNumber int) error {
 	path := fmt.Sprintf("/api/v1/apps/%s/previews/%d/teardown", PathEscape(appName), prNumber)
-	return c.do(ctx, http.MethodPost, path, nil, nil)
+	var reply rawBody
+	if err := c.do(ctx, http.MethodPost, path, nil, &reply); err != nil {
+		return err
+	}
+	if msg := strings.TrimSpace(string(reply.data)); strings.HasPrefix(msg, previewTeardownPartial) {
+		return &APIError{StatusCode: http.StatusMultiStatus, Message: msg}
+	}
+	return nil
 }
+
+// previewTeardownPartial starts the plain text answer of a teardown that is not finished.
+const previewTeardownPartial = "preview teardown partially failed"
 
 // SetPreviewEnabled calls PUT /api/v1/apps/{name}/preview-settings,
 // touching only the enabled toggle: post_pr_comments, if previously set,
@@ -4071,12 +4225,23 @@ func (c *Client) ForceSetSharedEnv(ctx context.Context, scope, id string, vars m
 // RotateSharedEnvSecret calls POST /api/v1/{scope}s/{id}/env/secrets/{key}/rotate:
 // writes a new value (value, or a generated one when empty) and restarts the
 // consuming apps. No value is returned.
-func (c *Client) RotateSharedEnvSecret(ctx context.Context, scope, id, key, value string) error {
+func (c *Client) RotateSharedEnvSecret(ctx context.Context, scope, id, key, value string) (SharedRotationResult, error) {
+	var out SharedRotationResult
 	path, err := sharedEnvBasePath(scope, id)
 	if err != nil {
-		return err
+		return out, err
 	}
-	return c.do(ctx, http.MethodPost, path+"/env/secrets/"+PathEscape(key)+"/rotate", SetSharedEnvSecretRequest{Value: value}, nil)
+	err = c.do(ctx, http.MethodPost, path+"/env/secrets/"+PathEscape(key)+"/rotate", SetSharedEnvSecretRequest{Value: value}, &out)
+	return out, err
+}
+
+// SharedRotationResult mirrors the parts of internal/api's sharedRotationResource a caller acts on.
+type SharedRotationResult struct {
+	State          string   `json:"state"`
+	HeldApps       []string `json:"held_apps,omitempty"`
+	HeldAppsHidden int      `json:"held_apps_hidden,omitempty"`
+	RestartsOnly   bool     `json:"restarts_only,omitempty"`
+	Note           string   `json:"note,omitempty"`
 }
 
 // SetAppEnvironment calls PUT /api/v1/apps/{name}/environment. An empty
@@ -4680,6 +4845,15 @@ func (c *Client) StreamLogs(ctx context.Context, name string, onEntry func(LogSt
 	return c.streamLogEvents(ctx, "/api/v1/apps/"+PathEscape(name)+"/logs/stream", onEntry)
 }
 
+// StreamLogsTail is StreamLogs with a backfill of at most tail lines; 0 keeps the server default.
+func (c *Client) StreamLogsTail(ctx context.Context, name string, tail int, onEntry func(LogStreamEntry) error) error {
+	path := "/api/v1/apps/" + PathEscape(name) + "/logs/stream"
+	if tail > 0 {
+		path += "?tail=" + strconv.Itoa(tail)
+	}
+	return c.streamLogEvents(ctx, path, onEntry)
+}
+
 // StreamDatabaseLogs calls GET /api/v1/databases/{name}/logs/stream
 // (internal/api/database_logs.go's handleLiveDatabaseLogStream), the
 // database counterpart to StreamLogs above.
@@ -4733,9 +4907,9 @@ func streamSSE[T any](ctx context.Context, c *Client, method, path string, body 
 		reqBody = bytes.NewReader(b)
 	}
 
-	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, reqBody) //nolint:gosec // c.baseURL is the operator-supplied API target this client exists to call, not attacker-controlled input
+	req, err := c.newRequest(ctx, method, path, reqBody)
 	if err != nil {
-		return fmt.Errorf("build request: %w", err)
+		return err
 	}
 	if body != nil {
 		req.Header.Set(headerContentType, contentTypeJSON)
@@ -5067,9 +5241,15 @@ func (c *Client) DownloadDeployLog(ctx context.Context, name, deployID string) (
 // downloadRaw GETs path and returns the raw response body, shared by backup downloads.
 // app-volume backups) rather than one.
 func (c *Client) downloadRaw(ctx context.Context, path string) ([]byte, error) {
+	data, _, err := c.downloadRawWithHeader(ctx, path)
+	return data, err
+}
+
+// downloadRawWithHeader is downloadRaw for endpoints that report limits in response headers.
+func (c *Client) downloadRawWithHeader(ctx context.Context, path string) ([]byte, http.Header, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+path, nil) //nolint:gosec // c.baseURL is the operator-supplied API target this client exists to call, not attacker-controlled input
 	if err != nil {
-		return nil, fmt.Errorf("build request: %w", err)
+		return nil, nil, fmt.Errorf("build request: %w", err)
 	}
 	if c.token != "" {
 		req.Header.Set(headerAuthorization, bearerPrefix+c.token)
@@ -5082,19 +5262,19 @@ func (c *Client) downloadRaw(ctx context.Context, path string) ([]byte, error) {
 	resp, err := c.hc.Do(req) //nolint:gosec // same target as above
 	if err != nil {
 		TraceRequest(http.MethodGet, c.baseURL+path, "", time.Since(start), err)
-		return nil, fmt.Errorf("request GET %s: %w", c.baseURL+path, err)
+		return nil, nil, fmt.Errorf("request GET %s: %w", c.baseURL+path, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	TraceRequest(http.MethodGet, c.baseURL+path, resp.Status, time.Since(start), nil)
 
 	data, err := httpx.ReadAll(resp.Body, httpx.MaxDownload)
 	if err != nil {
-		return nil, fmt.Errorf("read response body: %w", err)
+		return nil, nil, fmt.Errorf("read response body: %w", err)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Firewall: FirewallBlockOf(resp, data)}
+		return nil, nil, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Firewall: FirewallBlockOf(resp, data)}
 	}
-	return data, nil
+	return data, resp.Header, nil
 }
 
 // DownloadBackupTo streams one backup object into w without holding it in

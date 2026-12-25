@@ -95,8 +95,9 @@ func runSettingsEdgeSet(prog string, args []string, stdout, stderr io.Writer, lo
 	maxHeader := fs.String("max-header", "", "request header cap such as 128KiB, or default")
 	readHeader := fs.String("read-header-timeout", "", "time a client has to send its headers such as 10s, or default")
 	idle := fs.String("idle-timeout", "", "idle keep-alive timeout such as 2m, or default")
+	confirm := fs.Bool("confirm-weakening", false, "required to trust another proxy (the change is audited)")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings edge set [--trusted-proxies LIST] [--max-body SIZE] [--max-header SIZE] [--read-header-timeout DUR] [--idle-timeout DUR] [flags]\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings edge set [--trusted-proxies LIST] [--confirm-weakening] [--max-body SIZE] [--max-header SIZE] [--read-header-timeout DUR] [--idle-timeout DUR] [flags]\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiP, profileP, jsonP, outP, queryP}, prog, stderr)
@@ -111,7 +112,7 @@ func runSettingsEdgeSet(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	upd := apiclient.EdgeSettingsUpdate{
 		TrustedProxies: cur.TrustedProxies, MaxHeaderBytes: cur.MaxHeaderBytes, MaxBodyBytes: cur.MaxBodyBytes,
-		ReadHeaderTimeout: cur.ReadHeaderTimeout, IdleTimeout: cur.IdleTimeout,
+		ReadHeaderTimeout: cur.ReadHeaderTimeout, IdleTimeout: cur.IdleTimeout, ConfirmWeakening: *confirm,
 	}
 	var perr error
 	changed := false
@@ -119,6 +120,7 @@ func runSettingsEdgeSet(prog string, args []string, stdout, stderr io.Writer, lo
 		if perr != nil {
 			return
 		}
+		wasChanged := changed
 		changed = true
 		switch f.Name {
 		case "trusted-proxies":
@@ -132,7 +134,7 @@ func runSettingsEdgeSet(prog string, args []string, stdout, stderr io.Writer, lo
 		case "idle-timeout":
 			upd.IdleTimeout, perr = parseEdgeDuration(*idle)
 		default:
-			changed = false
+			changed = wasChanged
 		}
 	})
 	if perr != nil {

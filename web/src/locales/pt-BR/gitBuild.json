@@ -185,10 +185,18 @@
     "addBuildArg": "Adicionar build arg",
     "buildArgValuePlaceholder": "valor"
   },
+  "composeProfiles": {
+    "title": "Perfis do Compose",
+    "description": "Um deploy a partir do git inicia os serviços sem perfil e também os marcados aqui.",
+    "save": "Salvar perfis",
+    "saved": "Perfis salvos. Valem a partir do próximo deploy.",
+    "notInFile": "não está no último arquivo implantado",
+    "removes": "O próximo deploy remove os serviços dos perfis desmarcados."
+  },
   "push": {
     "title": "Deploy com git push",
     "description": "Beta. Faça push de uma branch para um remoto neste servidor e ele faz o build e o deploy exatamente daquele commit. Clone e fetch não são suportados.",
-    "off": "O deploy por Git push está desativado. É um recurso beta e vem desativado por padrão.",
+    "off": "O deploy por Git push está desativado. Ative-o para enviar código direto para este servidor.",
     "turnOn": "Ativar em Recursos beta",
     "notEnabled": "Não ativado para este app. Ativá-lo cria um token de push, exibido uma vez.",
     "enable": "Ativar git push",
@@ -217,7 +225,9 @@
     "revoking": "Desativando",
     "revokeTitle": "Desativar o git push para este app?",
     "revokeBody": "O token de push para de funcionar imediatamente. Deploys de outras origens não são afetados.",
-    "revoked": "Git push desativado."
+    "revoked": "Git push desativado.",
+    "composePath": "Um push faz o build e o deploy de todos os serviços de {{path}} naquele commit.",
+    "composeDetected": "Um push faz o build e o deploy de todos os serviços do arquivo compose na raiz do repositório."
   },
   "ciGate": {
     "title": "Aguardar o CI antes de fazer deploy",
@@ -274,5 +284,17 @@
     "copyFailed": "Não foi possível copiar o diagnóstico",
     "ask": "Perguntar ao assistente",
     "seed": "Por que o deploy {{deploy}} do app {{app}} falhou? Verifique os logs e o diagnóstico e sugira uma correção."
+  },
+  "rootPicker": {
+    "browse": "Procurar pastas",
+    "title": "Escolher o diretório raiz",
+    "up": "Subir",
+    "use": "Usar esta pasta",
+    "loading": "Carregando pastas",
+    "errorHint": "Não foi possível listar o repositório. Você ainda pode digitar o caminho acima.",
+    "retry": "Tentar novamente",
+    "settings": "Configurações do GitHub",
+    "search": "Buscar uma pasta",
+    "empty": "Nenhuma pasta aqui."
   }
 }

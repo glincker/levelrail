@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { formatDate } from '@/lib/formatDate'
 import type { ScheduleKind, ScheduleOverview } from '@/queries/schedules'
 import { DayStrip } from './DayStrip'
@@ -15,10 +16,23 @@ export function SchedulesTimeline({ data }: { data: ScheduleOverview }) {
   const { t } = useTranslation('schedules')
   const [kind, setKind] = useState<ScheduleKind | null>(null)
   const [picked, setPicked] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
+  const [clashesOnly, setClashesOnly] = useState(false)
   const runs = useMemo(() => findRuns(data.items), [data.items])
   const kinds = [...new Set(data.items.map((i) => i.kind))].sort()
   // Clashes are found across all kinds, so filtering never hides a warning.
-  const shown = kind ? runs.filter((r) => r.entry.kind === kind) : runs
+  const q = query.trim().toLowerCase()
+  const shown = runs.filter(
+    (r) =>
+      (!kind || r.entry.kind === kind) &&
+      (!clashesOnly || r.clashes.length > 0) &&
+      (q === '' ||
+        [...r.entry.targets, r.entry.label ?? ''].some((v) =>
+          v.toLowerCase().includes(q),
+        )),
+  )
+  // The overview starts at its fetch time, so its first later run is the next one.
+  const next = shown.find((r) => r.start >= Date.parse(data.from))
   const days = overviewDays(data).map((day) => ({
     day,
     runs: runsOnDay(shown, day),
@@ -32,7 +46,38 @@ export function SchedulesTimeline({ data }: { data: ScheduleOverview }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
+      {next ? (
+        <p className="text-sm">
+          {t('next', {
+            kind: t(`kinds.${next.entry.kind}`),
+            target: next.entry.targets.join(', ') || next.entry.label || '',
+            when: formatDate(next.entry.at, {
+              weekday: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
+          })}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          type="search"
+          value={query}
+          placeholder={t('search')}
+          aria-label={t('search')}
+          className="h-8 w-full sm:w-56"
+          onChange={(e) => {
+            setQuery(e.target.value)
+          }}
+        />
+        <Button
+          size="sm"
+          variant={clashesOnly ? 'default' : 'outline'}
+          aria-pressed={clashesOnly}
+          onClick={() => setClashesOnly((v) => !v)}
+        >
+          {t('clashesOnly')}
+        </Button>
         {kinds.map((k) => (
           <Button
             key={k}

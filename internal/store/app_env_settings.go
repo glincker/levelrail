@@ -106,6 +106,9 @@ func (db *DB) RemoveServicePlainEnvKey(ctx context.Context, name, key string) (b
 	if _, err := tx.ExecContext(ctx, `UPDATE desired_services SET env = ?, env_dirty = 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`, string(out), name); err != nil {
 		return false, fmt.Errorf("store: remove env key for %q: update: %w", name, err)
 	}
+	if err := dropVariableNotes(ctx, tx, name, key); err != nil {
+		return false, err
+	}
 	if err := tx.Commit(); err != nil {
 		return false, fmt.Errorf("store: remove env key for %q: commit: %w", name, err)
 	}

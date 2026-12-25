@@ -271,10 +271,10 @@ func (rt *Router) resyncGatedPreviewsLocked(ctx context.Context, appName, old, p
 // service fanned out under them, matched by app id as PreviewGateRequiredServices does.
 func (rt *Router) previewGateHosts(ctx context.Context, appName string) ([]string, error) {
 	ids, hosts := map[string]bool{}, map[string]bool{}
-	// A failed row may name a host it never got, so it only counts where it still owns the claim.
+	// A failed or half removed row may name a host it does not hold, so it only counts where it still owns the claim.
 	add := func(id, domain, status string) {
 		ids[id] = true
-		if domain != "" && (status != store.PreviewStatusFailed || rt.previewOwnsDomain(ctx, id, domain)) {
+		if domain != "" && ((status != store.PreviewStatusFailed && status != store.PreviewStatusRemoving) || rt.previewOwnsDomain(ctx, id, domain)) {
 			hosts[domain] = true
 		}
 	}
@@ -342,8 +342,15 @@ func (rt *Router) removePreviewPasswordGates(ctx context.Context, appName string
 	if err != nil {
 		return nil, nil, err
 	}
+	inboxes, err := rt.previewMailDomains(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
 	var left []string
 	for _, domain := range hosts {
+		if inboxes[domain] {
+			continue
+		}
 		_, gated, gerr := rt.domainBasicAuth.GetDomainBasicAuth(ctx, domain)
 		managed, _, cerr := rt.previewGateCopyLocked(ctx, domain, password)
 		switch {

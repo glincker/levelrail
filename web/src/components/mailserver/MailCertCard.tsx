@@ -1,22 +1,33 @@
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { StatusPill } from '@/components/kit'
-import { toast } from '@/components/ui/toast'
-import { useMailCert, useObtainMailCert } from '../../queries/mailCert'
+import { formatDateTime } from '@/lib/formatDate'
+import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
+import { useMailCert, type MailCertRenewalState } from '../../queries/mailCert'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
-/** MailCertCard shows the certificate the mail ports serve and can ask for a new one. */
+const MailCertRenewal = lazy(() => import('./MailCertRenewal'))
+
+const sources = new Set(['self-signed', 'provided', 'uploaded', 'automatic'])
+
+/** MailCertCard shows the certificate the mail ports serve and how it is renewed. */
 export function MailCertCard({ installed }: { installed: boolean }) {
   const { t } = useTranslation('mailServer')
+  const { t: tr } = useTranslation('mailCertRenewal')
+  const canWrite = useCanWriteSensitive()
+  const [open, setOpen] = useState(false)
   const cert = useMailCert(installed)
-  const obtain = useObtainMailCert()
   const data = cert.data
   if (!installed || !data) return null
 
   const tone = !data.served || data.self_signed || data.days_left < 15
   const rows: [string, string | undefined][] = [
     [t('cert.host'), data.hostname],
-    [t('cert.source'), data.source],
+    [
+      t('cert.source'),
+      sources.has(data.source) ? tr(`source.${data.source}`) : data.source,
+    ],
     [t('cert.issuer'), data.issuer],
     [t('cert.expires'), data.not_after],
     [t('cert.serial'), data.serial],
@@ -42,26 +53,13 @@ export function MailCertCard({ installed }: { installed: boolean }) {
               size="sm"
             />
           ) : null}
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={obtain.isPending}
-            writeAction
-            onClick={() =>
-              obtain.mutate(data.app, {
-                onSuccess: () =>
-                  toast.add({ title: t('cert.obtained'), type: 'success' }),
-                onError: (e) =>
-                  toast.add({
-                    title: t('cert.failed'),
-                    description: e.message,
-                    type: 'error',
-                  }),
-              })
-            }
-          >
-            {obtain.isPending ? t('cert.obtaining') : t('cert.obtain')}
-          </Button>
+          {canWrite && data.renewal?.supported ? (
+            <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+              {data.renewal.auto_renew
+                ? tr('action.manage')
+                : tr('action.start')}
+            </Button>
+          ) : null}
         </span>
       </div>
       {data.served ? (
@@ -89,9 +87,57 @@ export function MailCertCard({ installed }: { installed: boolean }) {
           {t('cert.probeError', { message: data.probe_error })}
         </p>
       ) : null}
-      {data.next_step ? (
+      {data.renewal?.supported ? <RenewalLine state={data.renewal} /> : null}
+      {data.next_step && !data.renewal?.failure_code ? (
         <p className="mt-1 text-xs text-muted-foreground">{data.next_step}</p>
       ) : null}
+      {open ? (
+        <Suspense fallback={null}>
+          <MailCertRenewal cert={data} onClose={() => setOpen(false)} />
+        </Suspense>
+      ) : null}
     </section>
+  )
+}
+
+function RenewalLine({ state }: { state: MailCertRenewalState }) {
+  const { t } = useTranslation('mailCertRenewal')
+  return (
+    <div className="mt-1 space-y-1 text-xs">
+      <p className="text-muted-foreground">
+        {state.auto_renew ? t('state.on') : t('state.off')}
+        {state.next_renewal_at
+          ? `. ${t('state.next', { date: formatDateTime(state.next_renewal_at) })}`
+          : ''}
+      </p>
+      {state.phase === 'scheduled' ? (
+        <p>{t('state.waiting', { date: formatDateTime(state.next_try_at) })}</p>
+      ) : null}
+      {state.failure_code ? (
+        <p role="alert" className="break-words text-tone-danger">
+          {t(`fail.${state.failure_code}`)} {state.failure_detail}{' '}
+          {state.auto_renew && state.next_try_at
+            ? t('state.nextTry', { date: formatDateTime(state.next_try_at) })
+            : ''}
+        </p>
+      ) : null}
+      <MailCertLeftOn state={state} />
+    </div>
+  )
+}
+
+/** Names what a run switched on and what stays, with the way to remove it. */
+export function MailCertLeftOn({ state }: { state: MailCertRenewalState }) {
+  const { t } = useTranslation('mailCertRenewal')
+  if (!state.left_on?.length) return null
+  return (
+    <ul className="space-y-1 text-muted-foreground">
+      {state.left_on.map((l) => (
+        <li key={l.code} className="break-words">
+          {t(`left.${l.code}`, { host: l.name })}{' '}
+          <code className="break-all font-mono">{l.command}</code>
+        </li>
+      ))}
+    </ul>
   )
 }

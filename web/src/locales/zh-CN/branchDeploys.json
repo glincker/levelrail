@@ -14,7 +14,13 @@
     "save": "保存",
     "saving": "保存中",
     "saved": "分支部署设置已保存。",
-    "saveError": "无法保存设置。"
+    "saveError": "无法保存设置。",
+    "database": "每个分支的数据库",
+    "databaseNone": "无",
+    "databaseFresh": "空数据库",
+    "databaseSeed": "最新备份的副本",
+    "databaseHint": "每个分支部署都有自己的数据库，推送后保留，并随部署一起移除。更改此设置时，已有的数据库会保留。",
+    "databaseSeedWarning": "您数据库中的数据会复制到每个分支部署。请为数据库设置脱敏规则以隐藏个人数据。"
   },
   "list": {
     "title": "运行中的分支部署",
@@ -27,7 +33,12 @@
     "openLabel": "打开 {{branch}} 部署",
     "delete": "删除",
     "deleteLabel": "删除 {{branch}} 部署",
-    "loadError": "无法加载分支部署。"
+    "loadError": "无法加载分支部署。",
+    "database": "数据库",
+    "local": "来自电脑",
+    "expiresLocal": "若未再次发送则移除：",
+    "localHint": "无需推送即可预览文件夹。在项目中运行：",
+    "localCopy": "复制预览命令"
   },
   "status": {
     "deploying": "部署中",
@@ -41,6 +52,50 @@
     "confirm": "删除部署",
     "pending": "删除中",
     "success": "分支部署已删除。",
-    "error": "无法删除分支部署。"
+    "error": "无法删除分支部署。",
+    "consequenceDatabase": "它自己的数据库及其中所有数据都将被删除。",
+    "databasesUnknown": "无法读取其数据库。为该分支创建的数据库也会一并删除。",
+    "descriptionLocal": "其 URL 将失效。再次发送该文件夹即可恢复。"
+  },
+  "create": {
+    "button": "新建预览",
+    "noPermission": "启动预览需要部署权限。",
+    "title": "新建预览",
+    "subtitle": "与 {{app}} 并行运行，并有自己的 URL。应用本身不会改变。",
+    "source": "预览来源",
+    "sourceFolder": "文件夹或 zip",
+    "sourceImages": "CI 镜像",
+    "folderHint": "您的项目文件夹或其 .zip。构建方式与应用相同。",
+    "selectedFolder": "{{name}}，文件数：{{files}}，{{size}}",
+    "selectedZip": "{{name}}，{{size}}",
+    "secretsLeftOut": "因通常包含密钥而排除的文件数：{{files}}",
+    "empty": "该文件夹中没有可预览的内容。请选择包含项目的文件夹。",
+    "name": "预览名称",
+    "nameHint": "再次发送相同名称即可更新预览。",
+    "nameInvalid": "请使用 1 到 200 个字母、数字、点、短横线、下划线或斜杠。",
+    "build": "构建方式",
+    "buildApp": "与应用相同",
+    "buildDockerfile": "Dockerfile",
+    "buildDetect": "自动检测",
+    "buildStatic": "已完成的网站，无需构建",
+    "stage": {
+      "packing": "正在打包文件夹",
+      "uploading": "正在上传",
+      "starting": "正在启动"
+    },
+    "folderStarted": "预览已启动，将显示在下方列表中。",
+    "pr": "拉取请求编号",
+    "prHint": "预览与此拉取请求关联。",
+    "image": "镜像",
+    "imagesServices": "请为每个需要构建的服务提供一个镜像。",
+    "imagesCompose": "请为 compose 文件构建的每个服务提供镜像。留空则保留文件中的镜像。",
+    "imagesNeedSource": "使用镜像需要已连接的仓库。请在来源页面连接，或改为预览文件夹。",
+    "imagesNeedPreviews": "请先为此应用开启拉取请求预览。",
+    "imagesStatic": "静态网站没有镜像。请改为预览其文件夹。",
+    "imagesDone": "拉取请求 {{number}} 的预览已上线。",
+    "submit": "启动预览",
+    "cancel": "取消",
+    "error": "无法启动预览。请检查网络连接后重试。",
+    "loadError": "无法加载此应用的设置。"
   }
 }

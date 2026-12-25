@@ -22,6 +22,7 @@ import { useHubStepUp } from '../../hooks/useHubStepUp'
 import { useTunnels } from '../../queries/cloudflareTunnels'
 import { useCloudflareZones } from '../../queries/cloudflareZones'
 import {
+  isPlanChanged,
   usePublishAdvice,
   usePublishTunnel,
   type PublishChange,
@@ -68,7 +69,14 @@ function PublishForm({
   const [confirmed, setConfirmed] = useState(false)
   const [result, setResult] = useState<PublishResult | null>(null)
   const [error, setError] = useState('')
-  const fail = (e: unknown) => setError(publishErrorMessage(e, t, tHub))
+  const fail = (e: unknown) => {
+    // A stale preview is dropped so the next publish matches what is shown.
+    if (isPlanChanged(e)) {
+      setPlan(null)
+      setConfirmed(false)
+    }
+    setError(publishErrorMessage(e, t, tHub))
+  }
   const stepUp = useHubStepUp('cloudflare', fail)
 
   const suggested = suggestHostname(
@@ -103,7 +111,12 @@ function PublishForm({
   const apply = () => {
     setError('')
     void stepUp.run(async () => {
-      setResult(await publish.mutateAsync(input(false)))
+      setResult(
+        await publish.mutateAsync({
+          ...input(false),
+          plan_hash: plan?.plan_hash,
+        }),
+      )
     })
   }
 

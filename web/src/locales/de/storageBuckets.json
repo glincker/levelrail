@@ -164,6 +164,8 @@
     "cannotCheck": "Es konnte nicht geprüft werden, ob der Bucket leer ist. Versuchen Sie es erneut oder löschen Sie auch seine Dateien.",
     "purge": "Auch alle Dateien in diesem Bucket löschen",
     "deleteFailed": "Bucket konnte nicht gelöscht werden.",
-    "deleted": "Bucket wird gelöscht."
+    "deleted": "Bucket wird gelöscht.",
+    "open": "Öffnen",
+    "openName": "{{name}} öffnen"
   }
 }

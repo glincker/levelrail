@@ -33,7 +33,8 @@
     "redeployServiceLabel": "Recriar {{service}}",
     "redeployAll": "Recriar todos",
     "redeployStarted": "Recriando {{services}}",
-    "loadFailed": "Não foi possível carregar o status da stack: {{message}}"
+    "loadFailed": "Não foi possível carregar o status da stack: {{message}}",
+    "restartUnhealthy": "Reiniciar com problema ({{n}})"
   },
   "rollback": {
     "button": "Fazer rollback",
@@ -214,5 +215,35 @@
       "not_covered": "não coberto",
       "pending_approval": "aguardando aprovação"
     }
+  },
+  "serviceActions": {
+    "menu": "Ações de {{service}}",
+    "restart": "Reiniciar",
+    "stop": "Parar",
+    "start": "Iniciar",
+    "restarted": "Reiniciando {{service}}",
+    "stopped": "Parando {{service}}",
+    "started": "Iniciando {{service}}",
+    "stopTitle": "Parar {{service}}?",
+    "stopDescription": "O serviço fica desligado até você iniciá-lo novamente.",
+    "stopDependents": "Estes serviços dependem dele: {{names}}",
+    "stopConfirm": "Parar serviço"
+  },
+  "rollbackDiff": {
+    "tooLarge": "As alterações são grandes demais para comparar aqui",
+    "loading": "Comparando arquivos...",
+    "failed": "Não foi possível comparar os arquivos: {{message}}",
+    "none": "Nenhuma mudança no arquivo",
+    "images": "Mudanças de imagem",
+    "image": "{{service}}: de {{from}} para {{to}}",
+    "imageAdded": "{{service}}: adiciona {{to}}",
+    "imageRemoved": "{{service}}: remove {{from}}",
+    "lines": "Mostrar mudanças no arquivo ({{added}} adicionadas, {{removed}} removidas)"
+  },
+  "locked": {
+    "badge": "Protegido",
+    "notice": "Estes serviços estão protegidos. Um deploy ou rollback que altere ou remova algum deles é recusado até você remover a proteção.",
+    "item": "{{service}}: {{reason}}",
+    "unlock": "Remover a proteção: {{cliName}} apps unprotect {{service}}"
   }
 }

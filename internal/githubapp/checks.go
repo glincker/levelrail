@@ -8,6 +8,19 @@ import (
 	"net/url"
 )
 
+// MaxCheckAnnotations is GitHub's cap on annotations in one request.
+const MaxCheckAnnotations = 50
+
+// CheckAnnotation marks lines of a file in the pull request diff.
+type CheckAnnotation struct {
+	Path      string `json:"path"`
+	StartLine int    `json:"start_line"`
+	EndLine   int    `json:"end_line"`
+	Level     string `json:"annotation_level"` // notice, warning, failure
+	Title     string `json:"title,omitempty"`
+	Message   string `json:"message"`
+}
+
 // CheckRunSpec is the subset of a check run this client creates or updates.
 type CheckRunSpec struct {
 	Name       string
@@ -17,11 +30,14 @@ type CheckRunSpec struct {
 	DetailsURL string
 	Title      string
 	Summary    string
+	// Annotations need a Title. GitHub adds them to those already on the check.
+	Annotations []CheckAnnotation
 }
 
 type checkRunOutput struct {
-	Title   string `json:"title"`
-	Summary string `json:"summary"`
+	Title       string            `json:"title"`
+	Summary     string            `json:"summary"`
+	Annotations []CheckAnnotation `json:"annotations,omitempty"`
 }
 
 type checkRunRequest struct {
@@ -39,7 +55,7 @@ func (s CheckRunSpec) request(includeIdentity bool) checkRunRequest {
 		req.Name, req.HeadSHA = s.Name, s.HeadSHA
 	}
 	if s.Title != "" || s.Summary != "" {
-		req.Output = &checkRunOutput{Title: s.Title, Summary: s.Summary}
+		req.Output = &checkRunOutput{Title: s.Title, Summary: s.Summary, Annotations: s.Annotations[:min(len(s.Annotations), MaxCheckAnnotations)]}
 	}
 	return req
 }

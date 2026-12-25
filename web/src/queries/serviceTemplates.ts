@@ -15,6 +15,8 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 import type { ComposeDeployResponse } from './compose'
 import type {
+  TemplateAccess,
+  TemplateMail,
   TemplateManifest,
   TemplateManagedDatabase,
 } from '../types/compose'
@@ -88,6 +90,10 @@ export interface TemplateFacts {
   needs_domain?: boolean
   // Date the template files last changed, YYYY-MM-DD.
   updated_at?: string
+  // Release that first shipped the template, without the leading v.
+  added_in?: string
+  // True when that release is the running one.
+  new_in_version?: boolean
 }
 
 // Mirrors serviceTemplateDetail's wire shape: the list item's fields plus
@@ -100,6 +106,9 @@ export interface ServiceTemplateDetail extends ServiceTemplateListItem {
   requirements: TemplateRequirements
   // After-install checklist (internal/catalog/next_steps.json); absent when none is recorded.
   next_steps?: TemplateNextStep[]
+  // How to get in after an install; absent when the template does not record it.
+  access?: TemplateAccess
+  mail?: TemplateMail
   // Set when the bundled database can be replaced by a managed one.
   managed_database?: TemplateManagedDatabase
 }

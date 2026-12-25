@@ -26,10 +26,12 @@ import {
 } from '../../queries/upgradeSchedule'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import {
-  ADMIN_STEPS,
+  INTENT_PATHS,
   MEMBER_STEPS,
-  stepIndex,
+  placeOnPath,
+  resumeStep,
 } from '../onboarding/onboardingSteps'
+import { readRun } from '../../lib/onboardingRun'
 import { AutoUpdateDetails } from './AutoUpdateDetails'
 import { NoticesBubble } from './NoticesBubble'
 import { QuietNotices, type QuietNotice } from './QuietNotices'
@@ -142,17 +144,21 @@ function useSetupNotice(): QuietNotice | null {
   const { t } = useTranslation(['onboarding', 'dashboard'])
   const { data } = useMeOnboarding()
   const dismiss = useSetOnboarding()
-  const steps = useIsRoot() ? ADMIN_STEPS : MEMBER_STEPS
+  const root = useIsRoot()
   if (!onboardingActive(data)) return null
   if (data.state === 'completed' || data.state === 'dismissed') return null
+  // An older account gets WhatsNewCard once instead, then nothing.
+  if (data.card === '' || data.card === 'whats_new') return null
   const resuming = data.state !== 'not_started'
+  const steps = root ? INTENT_PATHS[readRun().intent ?? 'code'] : MEMBER_STEPS
+  const at = resumeStep(steps, placeOnPath(steps, data.current_step))
   return {
     id: 'setup',
     icon: <SlidersHorizontalGlassIcon />,
     title: resuming ? t('card.resumeTitle') : t('card.title'),
     line: resuming
       ? t('card.resumeBody', {
-          current: stepIndex(steps, data.current_step) + 1,
+          current: steps.indexOf(at) + 1,
           total: steps.length,
         })
       : t('card.body'),
@@ -169,7 +175,14 @@ function useSetupNotice(): QuietNotice | null {
 }
 
 /** DashboardNotices is the dashboard's one home for informational notes; the dock bubble adds platform warnings. */
-export function DashboardNotices({ bubble = false }: { bubble?: boolean }) {
+export function DashboardNotices({
+  bubble = false,
+  warningsOnly = false,
+}: {
+  bubble?: boolean
+  /** The page already lists the notes, so the bubble does not repeat them. */
+  warningsOnly?: boolean
+}) {
   const notices = [
     useSetupNotice(),
     useRestoreNotice(),
@@ -177,7 +190,7 @@ export function DashboardNotices({ bubble = false }: { bubble?: boolean }) {
     useAutoUpdateNotice(),
   ].filter((n): n is QuietNotice => n !== null)
   return bubble ? (
-    <NoticesBubble notices={notices} />
+    <NoticesBubble notices={warningsOnly ? [] : notices} />
   ) : (
     <QuietNotices notices={notices} />
   )

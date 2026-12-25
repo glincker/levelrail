@@ -1,0 +1,98 @@
+{
+  "action": {
+    "start": "Kostenloses Zertifikat nutzen und automatisch erneuern",
+    "manage": "Erneuerung ändern"
+  },
+  "title": "Kostenloses Zertifikat für {{host}}",
+  "subtitle": "Bis zur Bestätigung ändert sich nichts.",
+  "reading": "Voraussetzungen werden geprüft",
+  "needTitle": "Was erfüllt sein muss",
+  "needDns": "Der Name {{host}} zeigt auf diesen Server, ohne Web-Proxy dazwischen.",
+  "needPort": "Port 80 dieses Servers ist aus dem Internet erreichbar, oder Ihr DNS-Anbieter ist verbunden.",
+  "needMail": "Der Mailserver läuft. Er startet einmal neu.",
+  "checksTitle": "Prüfungen",
+  "changesTitle": "Was sich ändert",
+  "nothing": "Es ändert sich nichts.",
+  "none": "keins",
+  "autoRenew": "Ab jetzt automatisch erneuern",
+  "autoRenewHint": "Jedes neue Zertifikat wird zuerst geprüft. Das alte bleibt, bis das neue funktioniert.",
+  "offNote": "Die automatische Erneuerung wird ausgeschaltet. Das aktuelle Zertifikat bleibt bis zum Ablauf in Gebrauch.",
+  "restartNow": "Mailserver jetzt neu starten, nicht erst im Neustartfenster",
+  "window": "Neustartfenster: {{window}}",
+  "portOpen": "Port 80 ist offen, ich habe es selbst geprüft",
+  "email": "Kontaktadresse",
+  "emailHint": "Die Zertifizierungsstelle schreibt an diese Adresse.",
+  "admin": "Ein Administrator muss dies starten, weil es eine Einstellung des ganzen Servers ändert.",
+  "start": "Holen und installieren",
+  "turnOff": "Erneuerung ausschalten",
+  "checkAgain": "Erneut prüfen",
+  "close": "Schließen",
+  "running": {
+    "ordering": "Warten auf das Zertifikat. Das kann einige Minuten dauern.",
+    "installing": "Es wird installiert und der Mailserver neu gestartet."
+  },
+  "leave": "Sie können dieses Fenster schließen, die Arbeit läuft weiter.",
+  "done": "{{host}} liefert jetzt ein vertrauenswürdiges Zertifikat bis {{date}}.",
+  "doneAuto": "Es wird automatisch erneuert.",
+  "doneOnce": "Es wird nicht automatisch erneuert.",
+  "offDone": "Die automatische Erneuerung ist aus.",
+  "scheduled": "Das Zertifikat ist da. Es wird installiert, wenn das Neustartfenster öffnet: {{date}}.",
+  "replaced": "Eine andere Änderung hat diese ersetzt. Sehen Sie auf der Zertifikatskarte nach.",
+  "state": {
+    "on": "Wird automatisch erneuert",
+    "off": "Wird nicht automatisch erneuert",
+    "next": "Nächste Erneuerung: {{date}}",
+    "nextTry": "Nächster Versuch: {{date}}",
+    "waiting": "Ein neues Zertifikat wartet auf das Neustartfenster: {{date}}"
+  },
+  "source": {
+    "self-signed": "Vom Mailserver selbst erstellt",
+    "provided": "Eigene Dateien",
+    "uploaded": "Hochgeladen",
+    "automatic": "Kostenlos, von diesem Server"
+  },
+  "check": {
+    "pass": "OK",
+    "warn": "Hinweis",
+    "fail": "Nötig",
+    "skipped": "Nicht nötig"
+  },
+  "change": {
+    "certificate": "Zertifikat",
+    "web_address": "Webadresse der Mail-App, öffnet dort das Webmail",
+    "public_certs": "Kostenlose Zertifikate für alle Domains auf diesem Server",
+    "stored_certificate": "Gespeichertes Zertifikat für diesen Namen",
+    "auto_renew": "Automatische Erneuerung",
+    "system_mail": "Zertifikat, dem System-E-Mails vertrauen",
+    "restart": "Neustart des Mailservers"
+  },
+  "value": {
+    "enabled": "an",
+    "disabled": "aus",
+    "old": "alt",
+    "new": "neu",
+    "now": "jetzt",
+    "window": "im Neustartfenster",
+    "trusted": "vertrauenswürdig",
+    "untrusted": "nicht vertrauenswürdig"
+  },
+  "fail": {
+    "own_files": "Die Mail-App nutzt Zertifikatsdateien, die Sie selbst abgelegt haben. Sie werden nie ersetzt. Leeren Sie zuerst beide Dateieinstellungen der Mail-App.",
+    "host_changed": "Der Hostname des Mailservers hat sich geändert. Starten Sie dies für den neuen Namen erneut.",
+    "locked": "Die Mail-App ist gesperrt. Entsperren Sie sie und versuchen Sie es erneut.",
+    "protected": "Die Mail-App hat gespeicherte Änderungen, die auf Freigabe warten. Lassen Sie sie zuerst freigeben.",
+    "web_address_removed": "Der Mail-Hostname ist keine Webadresse der Mail-App mehr. Starten Sie dies erneut, um ihn hinzuzufügen.",
+    "access_lost": "Die Person, die dies gestartet hat, darf die Mail-App nicht mehr ändern. Jemand mit Zugriff muss es erneut starten.",
+    "order_failed": "Die Zertifizierungsstelle hat kein Zertifikat ausgestellt.",
+    "certificate_missing": "Das Zertifikat ist auf diesem Server nicht mehr vorhanden. Starten Sie dies erneut.",
+    "not_answering": "Der Mailserver antwortet nicht. Starten Sie die Mail-App.",
+    "volume": "Der Server der Mail-App ist nicht erreichbar oder kann keine private Datei speichern.",
+    "rolled_back": "Der Mailserver startete nicht mit dem neuen Zertifikat, daher ist das alte wieder aktiv. Bei automatischer Erneuerung wird es von selbst erneut versucht, sonst bitte neu starten.",
+    "rollback_failed": "Das neue Zertifikat schlug fehl und das alte konnte nicht zurückgesetzt werden. Prüfen Sie die Mail-App jetzt.",
+    "install_failed": "Das Zertifikat konnte nicht geschrieben werden. Das alte wird weiter genutzt. Prüfen Sie den freien Speicherplatz."
+  },
+  "left": {
+    "web_address": "{{host}} bleibt eine Webadresse der Mail-App und öffnet das Webmail. Zum Entfernen löschen Sie sie bei den Domains der Mail-App oder führen Sie aus:",
+    "public_certs": "Kostenlose Zertifikate bleiben für alle Domains auf diesem Server an. Ein Administrator kann sie in den Einstellungen für Domains und HTTPS ausschalten oder ausführen:"
+  }
+}

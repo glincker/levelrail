@@ -42,6 +42,40 @@ type statusRecorder struct {
 	auditProjectID string
 	// auditDetail is a ready JSON object a handler adds to the row, never holding credential values.
 	auditDetail string
+	// auditAction names the row; auditOnceKey marks a polled read that changes nothing, one row per actor and interval.
+	auditAction, auditOnceKey string
+}
+
+const auditOnceInterval = 5 * time.Minute
+
+var auditOnceSeen = struct {
+	sync.Mutex
+	at map[string]time.Time
+}{at: map[string]time.Time{}}
+
+// auditedRecently reports whether key already has a row in this interval, and claims it if not.
+func auditedRecently(key string) bool {
+	now := time.Now()
+	auditOnceSeen.Lock()
+	defer auditOnceSeen.Unlock()
+	for k, at := range auditOnceSeen.at {
+		if now.Sub(at) >= auditOnceInterval {
+			delete(auditOnceSeen.at, k)
+		}
+	}
+	if _, seen := auditOnceSeen.at[key]; seen {
+		return true
+	}
+	auditOnceSeen.at[key] = now
+	return false
+}
+
+// setAuditPolledRead names a successful polled read, so following it keeps one row instead of one per poll.
+func setAuditPolledRead(w http.ResponseWriter, action, target string, detail map[string]string) {
+	setAuditDetail(w, detail)
+	if sr, ok := w.(*statusRecorder); ok {
+		sr.auditAction, sr.auditOnceKey = action, action+"\x00"+target
+	}
 }
 
 // setAuditDetail attaches a small ids only detail object to the request's audit row.
@@ -74,6 +108,9 @@ func (s *statusRecorder) Flush() {
 		f.Flush()
 	}
 }
+
+// Unwrap lets http.ResponseController reach the connection, so a long upload can move its read deadline.
+func (s *statusRecorder) Unwrap() http.ResponseWriter { return s.ResponseWriter }
 
 // Hijack keeps the connection reachable through this wrapper, which the
 // terminal route's WebSocket upgrade needs and which wrapping an
@@ -174,11 +211,14 @@ func (rt *Router) recordAudit(ctx context.Context, r *http.Request, required, ac
 
 // recordAuditProject is recordAudit plus the authorized project id a compose deploy targeted.
 func (rt *Router) recordAuditProject(ctx context.Context, r *http.Request, required, actorType, actorID, actorName string, status int, projectID string) {
-	rt.recordAuditDetail(ctx, r, required, actorType, actorID, actorName, status, projectID, "")
+	rt.recordAuditDetail(ctx, r, required, actorType, actorID, actorName, status, projectID, "", "")
 }
 
-// recordAuditDetail is recordAuditProject plus a handler supplied detail object.
-func (rt *Router) recordAuditDetail(ctx context.Context, r *http.Request, required, actorType, actorID, actorName string, status int, projectID, detail string) {
+// recordAuditDetail is recordAuditProject plus a handler supplied action name and detail object.
+func (rt *Router) recordAuditDetail(ctx context.Context, r *http.Request, required, actorType, actorID, actorName string, status int, projectID, action, detail string) {
+	ctx, cancel := store.AuditSaveContext(ctx)
+	defer cancel()
+	r = r.WithContext(context.WithoutCancel(r.Context()))
 	id, err := store.NewAuditEntryID()
 	if err != nil {
 		rt.logger.Warn("api: generate audit entry id failed", slog.String("error", err.Error()))
@@ -196,6 +236,11 @@ func (rt *Router) recordAuditDetail(ctx context.Context, r *http.Request, requir
 		RemoteAddr: clientIP(r),
 		CreatedAt:  store.FormatAuditTime(time.Now()),
 		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")),
+		Action:     action,
+	}
+	// The tool tag is client supplied, so it must not hide what a named row records.
+	if action != "" {
+		entry.Detail = detail
 	}
 	if required == AbilityRead && rt.sensitiveReadAudited(r) {
 		entry.Action = AuditActionSensitiveRead
@@ -203,7 +248,7 @@ func (rt *Router) recordAuditDetail(ctx context.Context, r *http.Request, requir
 	if r.Method == http.MethodPost && requestReplayPath.MatchString(r.URL.Path) {
 		entry.Action = AuditActionRequestReplay
 	}
-	if tool := mcpToolTag(r); tool != "" && actorType == "token" {
+	if tool := mcpToolTag(r); tool != "" && actorType == "token" && action == "" {
 		// The tag is advisory detail only; a read it alone caused is an mcp.tool_call row.
 		if entry.Action == "" && !auditWorthy(required) {
 			entry.Action = AuditActionMCPToolCall

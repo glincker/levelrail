@@ -118,6 +118,11 @@ func (rt *Router) handleUpdateControlPlaneDR(w http.ResponseWriter, r *http.Requ
 	} else if cur, serr := dr.Status(r.Context()); serr == nil {
 		excludeCerts = !cur.IncludeCerts
 	}
+	for _, id := range []string{req.TargetID, req.EscrowTargetID, copyTarget} {
+		if rt.refuseAzureTarget(w, r, id, "control plane disaster recovery") {
+			return
+		}
+	}
 	if rt.rejectHiddenTargets(w, r, req.TargetID, req.EscrowTargetID, copyTarget) {
 		return
 	}

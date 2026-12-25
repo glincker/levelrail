@@ -1,0 +1,11 @@
+{
+  "heading": "已安装的插件",
+  "notRunning": "未运行",
+  "none": "尚未安装任何通知插件。",
+  "browse": "查找通知插件",
+  "loadFailed": "无法列出已安装的插件。请刷新页面后重试。",
+  "credentialLabel": "{{name}} 的凭据",
+  "credentialHint": "此插件所需的令牌或密钥。它以加密形式保存，仅在发送消息时传给插件。",
+  "stoppedHint": "此插件未运行，因此消息会被拒绝。请先启用并批准它。",
+  "openPlugins": "打开插件"
+}

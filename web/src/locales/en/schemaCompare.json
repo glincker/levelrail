@@ -1,0 +1,13 @@
+{
+  "open": "Compare schemas",
+  "title": "Compare two schemas",
+  "description": "Pick two PostgreSQL databases to see how they differ and copy the SQL.",
+  "database": "Database to change",
+  "with": "Should match",
+  "swap": "Swap",
+  "choose": "Choose a database",
+  "tooFew": "You need two PostgreSQL databases to compare. Create or connect another one.",
+  "direction": "The SQL makes {{database}} match {{with}}.",
+  "listFailed": "Could not load your databases: {{error}}",
+  "promote": "Compare database schemas"
+}

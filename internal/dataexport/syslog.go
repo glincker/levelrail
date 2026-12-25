@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 // syslogSender writes RFC 5424 messages over TCP or TLS with RFC 6587
@@ -74,8 +76,7 @@ func (s *syslogSender) formatSyslog(r LogRecord) string {
 }
 
 func (s *syslogSender) dial(ctx context.Context) (net.Conn, error) {
-	d := guardedDialer()
-	raw, err := d.DialContext(ctx, "tcp", s.hostport)
+	raw, err := netguard.LiveDial(guardedDialer())(ctx, "tcp", s.hostport)
 	if err != nil {
 		return nil, fmt.Errorf("dial syslog %s: %w", s.hostport, err)
 	}

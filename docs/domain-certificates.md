@@ -196,7 +196,9 @@ Namecheap is a token-style DNS provider next to GoDaddy. Store the credential as
 
 Wildcard domains like `*.example.com` need ACME's DNS-01 challenge (HTTP-01 cannot validate wildcards). DNS-01 works by creating a short-lived TXT record at your DNS provider, so you must grant API access.
 
-Three providers are supported, configured platform-wide on the **Domains** page or with the CLI. Only one is active per reconcile pass. Precedence is Cloudflare, then Route53, then Google Cloud DNS.
+Providers are configured platform-wide on the **Domains** page or with the CLI. You can connect several at once: each domain uses the provider that holds its DNS zone. When two providers hold the same zone, the one your public name servers point to is used. When no connected provider is known to hold the zone, the first one connected in this order is used: Cloudflare, Route53, Google Cloud DNS, then the token-style providers.
+
+If you connected your Cloudflare account and its token may edit DNS, certificates use that token too, so you do not need to paste a second one. It is used only while no DNS provider is enabled here, and only for domains whose zone that account manages. Other domains keep HTTP-01.
 
 <Tabs>
 <Tab title="Cloudflare">
@@ -273,7 +275,7 @@ One check covers the common causes of broken HTTPS for a domain: DNS records, po
 levelrail-cli domains fix-https shop.example.com
 ```
 
-Each finding is `ok`, `warn` or `error`. Where a fix exists it names it and prints the command, or the exact record to enter. The check changes nothing. The API is `GET /api/v1/domains/{domain}/https-check`.
+Each finding is `ok`, `warn` or `error`. Where a fix exists it names it and prints the command, or the exact record to enter. The check changes nothing; see [HTTPS fixes in place](/domain-diagnosis#https-fixes-in-place) for applying one. The API is `GET /api/v1/domains/{domain}/https-check`.
 
 Ports are probed from this server. To check them from the internet, set `doctor.reachability_dialback_url`; without it, reachability from outside is reported as unknown.
 
@@ -299,15 +301,49 @@ OVHcloud is a token-style DNS provider. Store the credential as `appkey:appsecre
 
 Infomaniak is a token-style DNS provider. Create an API token on the Infomaniak API token page with the `domain:read`, `dns:read` and `dns:write` scopes and store it as the credential. Every domain of the account is listed as a zone. It manages records and DNS-01 challenge records; record TTLs are held between 60 seconds and one day, as the API requires. Creating or deleting zones is not available through this provider.
 
-## Trust internal certificates on your laptop
+## Trust internal certificates on your devices
 
-Names on your private network get certificates from Levelrail's built-in authority, so browsers warn until your computer trusts its root certificate. The root is public and safe to share. The authority exists once the first internal name is served over HTTPS.
+Names on your private network get certificates from Levelrail's built-in authority, so browsers warn until the device trusts its root certificate. The root is public and safe to share, its private key never leaves the server. The authority exists once the first internal name is served over HTTPS.
+
+Only trust it on devices you own. Whoever controls the server can then sign a certificate for any site that device visits. Always compare the SHA-256 fingerprint on the device with the one in the dashboard, especially if you reach the server over plain HTTP.
+
+In the dashboard, open **Domains**, **Certificates**, the trust view, and choose **Trust on a device**. Pick the device to get its file and steps.
+
+### iPhone and iPad
+
+1. Scan the QR code and tap **Allow** to download the profile.
+2. Open **Settings**, **General**, **VPN & Device Management**, and tap the profile. iOS shows it as not signed, which is expected.
+3. Tap **More Details**, then the certificate, and compare its SHA-256 with the one in the dashboard. Install the profile only if they match.
+4. Open **Settings**, **General**, **About**, **Certificate Trust Settings** and turn on full trust for the certificate.
+
+### Android
+
+1. Scan the QR code and download the `.cer` file.
+2. Open **Settings**, search for **CA certificate**, choose **Install anyway** and pick the file.
+
+Browsers use it. Many apps only accept the certificates built into Android.
+
+### Phone links
+
+The QR code holds a link that works without signing in, because a phone usually has no session. It serves only the public certificate, stops working after 15 minutes, and ends early if the authority is replaced. Change the lifetime with the runtime setting `tls.internal_ca.link_minutes`. A phone cannot open a `localhost` address, so open the dashboard by its network address or domain first. An HTTPS address is used when the page or the saved dashboard address has one; over plain HTTP the dashboard and the CLI warn you, because someone on the network could swap the certificate. To print the links instead, run:
 
 ```sh
-levelrail-cli certs internal-ca trust
+levelrail-cli certs internal-ca link
 ```
 
-This saves `root.pem` and prints the commands for your operating system. It does not run them. Compare the printed SHA-256 fingerprint before you trust the file, especially if you reach the server over plain HTTP.
+### Windows
+
+Download the `.cer` file, double-click it, choose **Install Certificate**, **Local Machine**, and place it in **Trusted Root Certification Authorities**.
+
+### Computers, with the CLI
+
+```sh
+levelrail-cli certs internal-ca trust --apply
+```
+
+This prints the certificate, its fingerprint, the exact commands and how to undo them, then asks before it runs anything. macOS and Linux ask for your password through `sudo`; on Windows open the terminal as administrator. There is no flag to skip the question, and it refuses to run without a terminal. Add `--dry-run` to only see the plan. It supports macOS, Windows, Debian, Ubuntu, Fedora and RHEL.
+
+Without `--apply`, `certs internal-ca trust` saves `root.pem` and prints the commands without running them:
 
 | System | Commands |
 | --- | --- |
@@ -318,7 +354,14 @@ This saves `root.pem` and prints the commands for your operating system. It does
 
 Firefox keeps its own store (NSS): import the file under Settings, Certificates, View Certificates, Authorities.
 
-To only download the certificate, run `levelrail-cli certs internal-ca get --out root.pem`, or call `GET /api/v1/tls/internal-ca`.
+### Files and API
+
+| What | CLI | API |
+| --- | --- | --- |
+| PEM and fingerprint | `certs internal-ca get --out root.pem` | `GET /api/v1/tls/internal-ca` |
+| `.cer` for Windows and Android | `certs internal-ca get --format cer` | `GET /api/v1/tls/internal-ca/file?format=cer` |
+| Apple profile | `certs internal-ca get --format mobileconfig` | `GET /api/v1/tls/internal-ca/file?format=mobileconfig` |
+| Phone links | `certs internal-ca link` | `GET /api/v1/tls/internal-ca/link` |
 
 ## Request a certificate from your company CA
 

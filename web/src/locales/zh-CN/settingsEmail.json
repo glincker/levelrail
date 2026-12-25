@@ -482,5 +482,15 @@
       "name": "使用我的邮件服务器",
       "bestFor": "通过邮件页面，以你自己的域名的 noreply 地址发送。"
     }
+  },
+  "senderAdvice": {
+    "domain": "{{service}} 仅从在该服务中验证过的域名发信，而 {{domain}} 是你的域名。",
+    "noDomain": "{{service}} 仅从在该服务中验证过的域名发信。此服务器还没有自己的域名，请输入你域名上的地址。",
+    "mailbox": "{{service}} 仅能以已登录的邮箱或其别名发信。",
+    "smtp": "大多数邮件服务器要求使用你登录时的地址。",
+    "subdomain": "使用 {{subdomain}} 这样的邮件子域名，可将 {{domain}} 的信誉隔离开。",
+    "rejected": "{{service}} 会拒绝来自 {{domain}} 的邮件：无法在该服务中验证此域名。",
+    "verify": "在 {{service}} 验证你的域名",
+    "preview": "收件箱中的显示效果"
   }
 }

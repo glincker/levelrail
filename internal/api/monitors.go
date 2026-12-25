@@ -18,6 +18,7 @@ type MonitorService interface {
 	Create(ctx context.Context, in monitor.CreateInput) (monitor.Monitor, error)
 	List(ctx context.Context) ([]monitor.Monitor, error)
 	Get(ctx context.Context, id string) (monitor.Monitor, error)
+	Update(ctx context.Context, id string, edit func(cur monitor.Monitor) (monitor.CreateInput, error)) (monitor.Monitor, error)
 	Delete(ctx context.Context, id string) error
 	SetStatusLink(ctx context.Context, id string, l monitor.StatusLink) (monitor.Monitor, error)
 	SetEnabled(ctx context.Context, id string, enabled bool) (monitor.Monitor, error)
@@ -79,13 +80,70 @@ type monitorRequest struct {
 	Locations []string `json:"locations"`
 }
 
-// monitorLinkRequest is the PATCH body: status page link settings and the enabled flag.
-// Absent fields are left unchanged.
+// monitorLinkRequest is the PATCH body. Absent fields are left unchanged and the kind cannot change.
 type monitorLinkRequest struct {
+	monitorDefinitionPatch
 	StatusLink          *bool `json:"status_link"`
 	LinkConfirmFailures int   `json:"link_confirm_failures"`
 	LinkRecoverySeconds int   `json:"link_recovery_seconds"`
 	Enabled             *bool `json:"enabled"`
+}
+
+// monitorDefinitionPatch holds the editable parts of a definition.
+type monitorDefinitionPatch struct {
+	Name            *string `json:"name,omitempty"`
+	Kind            *string `json:"kind,omitempty"`
+	IntervalSeconds *int    `json:"interval_seconds,omitempty"`
+	TimeoutMS       *int    `json:"timeout_ms,omitempty"`
+	URL             *string `json:"url,omitempty"`
+	Method          *string `json:"method,omitempty"`
+	// Headers replaces every stored header; absent keeps them. A url on another origin needs them sent again.
+	Headers         *map[string]string     `json:"headers,omitempty"`
+	Expect          *[]monitor.StatusRange `json:"expect,omitempty"`
+	Contains        *string                `json:"contains,omitempty"`
+	FollowRedirects *bool                  `json:"follow_redirects,omitempty"`
+	Host            *string                `json:"host,omitempty"`
+	Port            *int                   `json:"port,omitempty"`
+	GraceSeconds    *int                   `json:"grace_seconds,omitempty"`
+	WarnDays        *int                   `json:"warn_days,omitempty"`
+	CritDays        *int                   `json:"crit_days,omitempty"`
+	NodeID          *string                `json:"node_id,omitempty"`
+	Locations       *[]string              `json:"locations,omitempty"`
+}
+
+func patchField[T any](dst, src *T) {
+	if src != nil {
+		*dst = *src
+	}
+}
+
+// apply returns m with the sent fields replaced.
+func (p monitorDefinitionPatch) apply(m monitor.Monitor) monitor.Monitor {
+	patchField(&m.Name, p.Name)
+	patchField(&m.Kind, p.Kind)
+	if p.IntervalSeconds != nil {
+		m.Interval = time.Duration(*p.IntervalSeconds) * time.Second
+	}
+	if p.TimeoutMS != nil {
+		m.Timeout = time.Duration(*p.TimeoutMS) * time.Millisecond
+	}
+	patchField(&m.Spec.URL, p.URL)
+	patchField(&m.Spec.Method, p.Method)
+	patchField(&m.Spec.Expect, p.Expect)
+	patchField(&m.Spec.Contains, p.Contains)
+	patchField(&m.Spec.FollowRedirects, p.FollowRedirects)
+	patchField(&m.Spec.Host, p.Host)
+	patchField(&m.Spec.Port, p.Port)
+	patchField(&m.Spec.GraceSeconds, p.GraceSeconds)
+	patchField(&m.Spec.WarnDays, p.WarnDays)
+	patchField(&m.Spec.CritDays, p.CritDays)
+	if p.NodeID != nil || p.Locations != nil {
+		// Each one can name the vantage point, so the stored value of the other must not survive.
+		m.Spec.NodeID, m.Spec.Locations = "", nil
+		patchField(&m.Spec.NodeID, p.NodeID)
+		patchField(&m.Spec.Locations, p.Locations)
+	}
+	return m
 }
 
 // monitorResource never carries header values, only their names.
@@ -267,15 +325,20 @@ func (rt *Router) handleUpdateMonitorLink(w http.ResponseWriter, r *http.Request
 		return
 	}
 	var req monitorLinkRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<12)).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	if req.StatusLink == nil && req.Enabled == nil {
+	edits := req.monitorDefinitionPatch != (monitorDefinitionPatch{})
+	if req.StatusLink == nil && req.Enabled == nil && !edits {
 		writeError(w, http.StatusBadRequest, "nothing to update")
 		return
 	}
 	id := r.PathValue("id")
+	if edits {
+		rt.updateMonitorDefinition(w, r, svc, id, req)
+		return
+	}
 	var m monitor.Monitor
 	var err error
 	if req.StatusLink != nil {
@@ -290,6 +353,38 @@ func (rt *Router) handleUpdateMonitorLink(w http.ResponseWriter, r *http.Request
 		return
 	}
 	writeJSON(w, http.StatusOK, toMonitorResource(m))
+}
+
+// errMonitorEditRefused stops an update whose refusal is already written.
+var errMonitorEditRefused = errors.New("api: monitor edit refused")
+
+func (rt *Router) updateMonitorDefinition(w http.ResponseWriter, r *http.Request, svc MonitorService, id string, req monitorLinkRequest) {
+	updated, err := svc.Update(r.Context(), id, func(cur monitor.Monitor) (monitor.CreateInput, error) {
+		next := req.apply(cur)
+		if req.StatusLink != nil {
+			next.Spec.StatusLink, next.Spec.LinkConfirmFailures, next.Spec.LinkRecoverySeconds = *req.StatusLink, req.LinkConfirmFailures, req.LinkRecoverySeconds
+		}
+		patchField(&next.Enabled, req.Enabled)
+		probe := req.monitorDefinitionPatch
+		probe.Name = nil
+		// The kept nodes are checked too: a new target would otherwise probe from a node the caller cannot use.
+		if probe != (monitorDefinitionPatch{}) && !rt.authorizeVantagePoints(w, r, next.Spec.NodeID, next.Spec.Locations) {
+			return monitor.CreateInput{}, errMonitorEditRefused
+		}
+		in := monitor.CreateInput{Monitor: next}
+		if req.Headers != nil {
+			in.Headers = *req.Headers
+		}
+		return in, nil
+	})
+	if errors.Is(err, errMonitorEditRefused) {
+		return
+	}
+	if err != nil {
+		rt.monitorError(w, "update monitor", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, toMonitorResource(updated))
 }
 
 func (rt *Router) handleDeleteMonitor(w http.ResponseWriter, r *http.Request) {

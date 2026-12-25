@@ -50,10 +50,41 @@ export function filterLogLines(lines: LogLine[], filter: LogFilter): LogLine[] {
   })
 }
 
-export function findFirstErrorIndex(lines: LogLine[]): number {
-  return lines.findIndex(isErrorLine)
+export interface ErrorStep {
+  id: number
+  position: number
+  total: number
+}
+
+/** The error line after lastId, wrapping to the first; null when there is none. */
+export function nextErrorStep(
+  lines: LogLine[],
+  lastId: number | null,
+): ErrorStep | null {
+  const errors = lines.filter(isErrorLine)
+  // Ids only grow, so a line that left the buffer still orders correctly.
+  const after =
+    lastId === null ? 0 : errors.findIndex((line) => line.id > lastId)
+  const index = Math.max(after, 0)
+  const target = errors[index]
+  return target
+    ? { id: target.id, position: index + 1, total: errors.length }
+    : null
 }
 
 export function logLinesToText(lines: LogLine[]): string {
-  return lines.map((l) => stripAnsiCodes(l.line)).join('\n')
+  return lines
+    .map((l) => {
+      const text = stripAnsiCodes(l.line)
+      return l.at === undefined
+        ? text
+        : `${new Date(l.at).toISOString()} ${text}`
+    })
+    .join('\n')
+}
+
+export function logFileName(now: Date, resourceName?: string): string {
+  const name = resourceName?.replace(/[^A-Za-z0-9._-]+/g, '-')
+  const stamp = now.toISOString().replace(/[:.]/g, '-')
+  return `${name ? `${name}-` : ''}logs-${stamp}.txt`
 }

@@ -1,14 +1,14 @@
 import { useState } from 'react'
-import { CascadeDeleteOption } from './CascadeDeleteOption'
+import { useTranslation } from 'react-i18next'
+import { CascadeContents, CascadeDeleteOption } from './CascadeDeleteOption'
 import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useDeleteEnvironment } from '../queries/environments'
+import { useCascadeMembers } from '../queries/cascadeMembers'
 
-// Mirrors DeleteProjectDialog: the only thing worth confirming is that
-// any app tagged with this environment survives, simply untagged again
-// (store.DB.DeleteEnvironment's own ON DELETE SET NULL foreign key).
+// Without cascade, members survive untagged; with it, they go too.
 export function DeleteEnvironmentDialog({
   id,
   name,
@@ -22,12 +22,21 @@ export function DeleteEnvironmentDialog({
 }) {
   const [open, setOpen] = useState(false)
   const [cascade, setCascade] = useState(false)
+  const [typed, setTyped] = useState('')
   const deleteEnvironment = useDeleteEnvironment(projectId)
+  const contents = useCascadeMembers(
+    { kind: 'environment', id },
+    open && cascade,
+  )
+  const blocked = cascade && (typed !== name || !contents.ready)
+  const { t } = useTranslation('common')
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
       deleteEnvironment.reset()
+      setCascade(false)
+      setTyped('')
     }
   }
 
@@ -36,7 +45,7 @@ export function DeleteEnvironmentDialog({
       <Button
         variant="ghost"
         size="sm"
-        aria-label={`Delete ${name}`}
+        aria-label={t('deleteEnvironment.triggerLabel', { name })}
         onClick={() => {
           handleOpenChange(true)
         }}
@@ -53,10 +62,14 @@ export function DeleteEnvironmentDialog({
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
-            Delete &ldquo;{name}&rdquo;?
+            {t('deleteEnvironment.title', { name })}
           </span>
         }
-        subtitle="Any app tagged with this environment keeps running exactly as it is, it just becomes untagged again. This cannot be undone from here."
+        subtitle={t(
+          cascade
+            ? 'deleteEnvironment.cascadeDescription'
+            : 'deleteEnvironment.description',
+        )}
         focusBody
       >
         <div className="grid gap-4">
@@ -66,6 +79,14 @@ export function DeleteEnvironmentDialog({
             </p>
           ) : null}
           <CascadeDeleteOption checked={cascade} onChange={setCascade} />
+          {cascade ? (
+            <CascadeContents
+              name={name}
+              contents={contents}
+              typed={typed}
+              onTyped={setTyped}
+            />
+          ) : null}
           <ModalFooter>
             <Button
               type="button"
@@ -74,12 +95,12 @@ export function DeleteEnvironmentDialog({
                 handleOpenChange(false)
               }}
             >
-              Cancel
+              {t('deleteEnvironment.cancel')}
             </Button>
             <Button
               type="button"
               variant="destructive"
-              disabled={deleteEnvironment.isPending}
+              disabled={deleteEnvironment.isPending || blocked}
               onClick={() => {
                 deleteEnvironment.mutate(
                   { id, cascade },
@@ -87,7 +108,7 @@ export function DeleteEnvironmentDialog({
                     onSuccess: () => {
                       setOpen(false)
                       toast.add({
-                        title: `Environment "${name}" deleted.`,
+                        title: t('deleteEnvironment.deleted', { name }),
                         type: 'success',
                       })
                       onDeleted?.()
@@ -96,7 +117,11 @@ export function DeleteEnvironmentDialog({
                 )
               }}
             >
-              {deleteEnvironment.isPending ? 'Deleting...' : 'Delete'}
+              {t(
+                deleteEnvironment.isPending
+                  ? 'deleteEnvironment.pending'
+                  : 'deleteEnvironment.confirm',
+              )}
             </Button>
           </ModalFooter>
         </div>

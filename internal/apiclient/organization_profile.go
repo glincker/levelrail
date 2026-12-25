@@ -67,9 +67,9 @@ func (c *Client) PatchOrganization(ctx context.Context, id string, fields map[st
 
 // SetOrganizationAvatar calls PUT /api/v1/organizations/{id}/avatar with the raw image.
 func (c *Client) SetOrganizationAvatar(ctx context.Context, id string, image []byte) (OrganizationProfile, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPut, c.baseURL+organizationPath(id)+"/avatar", bytes.NewReader(image)) //nolint:gosec // operator-supplied API target
+	req, err := c.newRequest(ctx, http.MethodPut, organizationPath(id)+"/avatar", bytes.NewReader(image))
 	if err != nil {
-		return OrganizationProfile{}, fmt.Errorf("build request: %w", err)
+		return OrganizationProfile{}, err
 	}
 	req.Header.Set(headerContentType, "application/octet-stream")
 	if c.token != "" {

@@ -23,6 +23,8 @@ export interface SessionInfo {
   expires_at: string
   // Absent when the server cannot tell; only false skips the photo request.
   has_avatar?: boolean
+  // Names the stored photo; absent without one, and on older servers.
+  avatar_version?: string
 }
 
 export const sessionKeys = {

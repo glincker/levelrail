@@ -89,6 +89,11 @@ levelrail-cli apps log-drain get <name>
 levelrail-cli apps log-drain set <name> [--type http|syslog] [--target TARGET] [--disabled]   # only supplied flags change; a new drain needs type and target
 levelrail-cli apps log-drain clear <name>
 ```
+
+`apps log-drain get` also shows delivery: the last batch sent, or why batches are failing, how many
+lines were lost and the command that corrects the drain. The record is kept in memory, so it reads
+`no data yet` after a restart or a drain change. After `logs.drain_failing_after` failed batches in a
+row (default 3) the app appears in the attention list until a batch gets through.
 </Accordion>
 <Accordion title="Alert rules">
 ```bash
@@ -126,7 +131,7 @@ levelrail-cli alerts history [--app NAME] [--rule ID] [--outcome OUTCOME] [--eve
 ```bash
 levelrail-cli channels list
 levelrail-cli channels create --name NAME --kind KIND --notify-url URL
-levelrail-cli channels update <id> --name NAME --kind KIND [flags]
+levelrail-cli channels update <id> [flags]
 levelrail-cli channels delete <id>
 levelrail-cli channels test <id>
 levelrail-cli channels deliveries <id> [--limit N]

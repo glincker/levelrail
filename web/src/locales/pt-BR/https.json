@@ -4,7 +4,6 @@
     "description": "Sirva este dashboard e seus apps por HTTPS com um certificado Let's Encrypt real. Nada para configurar em um registrador.",
     "compactHint": "Enquanto não estiver ativado, os navegadores marcam seus endereços como não seguros.",
     "setUp": "Configurar",
-    "noPublicIp": "O endereço IP público deste servidor não é conhecido, então não é possível criar um hostname sem DNS. Defina APP_PUBLIC_HOST com o IP no control plane e reinicie-o, ou use seu próprio domínio abaixo.",
     "httpSignInNote": "Depois de ativado, entre pelo endereço https.",
     "emailLabel": "E-mail para avisos de certificado",
     "emailHelp": "Qualquer caixa de entrada que você leia serve. Os certificados são gratuitos e se renovam sozinhos: o Let's Encrypt só envia e-mail se um estiver prestes a expirar e não tiver sido renovado.",
@@ -25,15 +24,21 @@
     "dashboardUrlFailed": "Não foi possível salvar a URL do dashboard.",
     "failedTitle": "Não foi possível obter um certificado",
     "enableFailed": "Não foi possível ativar o HTTPS.",
-    "noHostnameKnownIp": "O endereço IP público deste servidor é {{ip}}, mas ele ainda não tem um nome de host sem DNS. Defina APP_PUBLIC_HOST com esse IP e reinicie, ou use seu próprio domínio abaixo.",
-    "issuedDetailOwn": "Emitido por {{issuer}}, expira em {{date}}. Vem do certificado da biblioteca {{name}}: envie uma nova versão antes que expire."
+    "issuedDetailOwn": "Emitido por {{issuer}}, expira em {{date}}. Vem do certificado da biblioteca {{name}}: envie uma nova versão antes que expire.",
+    "openTunnel": "Configurar um túnel",
+    "natNote": "Este servidor está atrás de NAT: o nome por IP só funciona se as portas 80 e 443 chegarem até ele. A alternativa é um túnel.",
+    "needsAddress": "O nome gratuito é criado a partir do IP público deste servidor. Salve-o aqui, sem reiniciar.",
+    "publicIp": "Endereço IP público",
+    "useAddress": "Usar este endereço",
+    "addressNotPublic": "Salvo, mas não é possível criar um nome gratuito com ele. Use seu domínio ou um túnel."
   },
   "hint": {
     "unreachable": "O Let's Encrypt não conseguiu alcançar este servidor na porta 80. Abra as portas 80 e 443 no seu firewall e no grupo de segurança do seu provedor de nuvem e tente novamente.",
     "rate_limited": "O Let's Encrypt está limitando a taxa deste hostname. Aguarde antes de tentar de novo e use o staging enquanto depura.",
     "dns": "O hostname não resolveu para este servidor. Verifique se o IP público detectado está correto.",
     "caa": "Um registro DNS CAA proíbe o Let's Encrypt de emitir para este hostname.",
-    "unknown": "O Let's Encrypt recusou a solicitação. A resposta completa está abaixo e no log do control plane."
+    "unknown": "O Let's Encrypt recusou a solicitação. A resposta completa está abaixo e no log do control plane.",
+    "other_proxy": "Outro servidor web ou proxy respondeu na porta 80. Pare-o ou aponte o nome para este servidor e tente de novo."
   },
   "fallback": {
     "title": "Hostnames automáticos de apps",
@@ -255,14 +260,66 @@
     "none": "Ainda não há CA interna. Ela é criada quando o primeiro nome interno é servido por HTTPS.",
     "expires": "Assina HTTPS para nomes internos. Válida até {{date}}.",
     "fingerprint": "Impressão digital SHA-256",
-    "trust": "Confiar nela no seu computador",
     "os": {
       "macos": "macOS",
       "debian": "Debian ou Ubuntu",
       "fedora": "Fedora ou RHEL",
       "windows": "Windows (como administrador)"
     },
-    "firefox": "O Firefox tem seu próprio repositório: importe o arquivo em Configurações, Certificados, Ver certificados, Autoridades."
+    "firefox": "O Firefox tem seu próprio repositório: importe o arquivo em Configurações, Certificados, Ver certificados, Autoridades.",
+    "device": {
+      "open": "Confiar em um dispositivo",
+      "title": "Confiar neste certificado",
+      "subtitle": "Escolha o dispositivo. Os navegadores dele deixam de alertar sobre seus nomes internos.",
+      "pick": "Dispositivo",
+      "iphone": "iPhone, iPad",
+      "android": "Android",
+      "windows": "Windows",
+      "mac": "Mac",
+      "linux": "Linux",
+      "compare": "Compare esta impressão digital com a exibida no dispositivo antes de confiar.",
+      "warning": "Faça isso apenas em dispositivos seus. Quem controla este servidor poderá assinar certificados para qualquer site que o dispositivo visitar.",
+      "qrLabel": "QR code que abre o download do certificado",
+      "qrLoading": "Carregando o QR code",
+      "scan": "Escaneie com a câmera ou abra o endereço no dispositivo. Não é preciso entrar.",
+      "address": "Endereço para o dispositivo",
+      "expires": "Este link funciona até {{time}}.",
+      "newLink": "Novo link",
+      "localOnly": "Esta página está aberta em um endereço local e um celular não consegue acessá-la. Abra o painel pelo endereço de rede ou domínio, ou envie o arquivo baixado ao dispositivo.",
+      "plainHttp": "Este endereço usa HTTP sem criptografia e alguém na rede poderia trocar o certificado. Abra o painel por HTTPS ou compare a impressão digital antes de confiar.",
+      "linkFailed": "Não foi possível criar o link para o celular",
+      "retry": "Tentar novamente",
+      "steps": {
+        "iphone": {
+          "1": "Escaneie o código e toque em Permitir para baixar o perfil.",
+          "2": "Abra Ajustes, Geral, VPN e Gerenciamento de Dispositivo e toque no perfil. Ainda não instale.",
+          "3": "Toque em Mais Detalhes e depois no certificado. Compare o SHA-256 com o valor abaixo e instale somente se forem iguais.",
+          "4": "Abra Ajustes, Geral, Sobre, Ajustes de Confiança de Certificado.",
+          "5": "Ative a confiança total para o certificado."
+        },
+        "android": {
+          "1": "Escaneie o código e baixe o arquivo.",
+          "2": "Abra Configurações e busque por certificado de CA.",
+          "3": "Escolha Instalar mesmo assim e selecione o arquivo. Os navegadores usam, alguns apps não."
+        },
+        "windows": {
+          "1": "Baixe o arquivo e clique duas vezes nele.",
+          "2": "Escolha Instalar Certificado e depois Máquina Local.",
+          "3": "Coloque em Autoridades de Certificação Raiz Confiáveis e reinicie o navegador."
+        },
+        "mac": {
+          "1": "Baixe o perfil e clique duas vezes nele.",
+          "2": "Abra Ajustes do Sistema, Geral, Gerenciamento de Dispositivos e instale.",
+          "3": "Reinicie o navegador."
+        },
+        "linux": {
+          "1": "Execute os comandos do seu sistema na pasta do arquivo baixado e reinicie o navegador."
+        }
+      },
+      "cliTrust": "Ou use a CLI nesse computador. Ela mostra cada mudança e pergunta antes.",
+      "cliLink": "Ou mostre o link com a CLI",
+      "manual": "Comandos sem a CLI"
+    }
   },
   "httpsFix": {
     "title": "Corrigir meu HTTPS",
@@ -274,7 +331,11 @@
       "warn": "Aviso",
       "error": "Problema"
     },
-    "applied": "Feito. A verificação foi executada de novo."
+    "applied": "Feito. A verificação foi executada de novo.",
+    "willWrite": "Isto será gravado:",
+    "wholeZone": "Isto altera toda a zona {{zone}} da Cloudflare. Hosts afetados:",
+    "replaces": "Substitui {{values}} por:",
+    "apply": "Gravar"
   },
   "certHub": {
     "cli": {

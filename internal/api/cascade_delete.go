@@ -19,6 +19,8 @@ type cascadeScope struct {
 	databases    []store.DesiredDatabase
 	environments []string
 	projects     []string
+	// siteGroups are apps of the project with no service left that still own static sites.
+	siteGroups []store.App
 }
 
 // cascadeResponse reports how far a cascading delete got. The container
@@ -30,6 +32,8 @@ type cascadeResponse struct {
 	DeletedDatabases []string         `json:"deleted_databases"`
 	TeardownPending  []string         `json:"teardown_pending,omitempty"`
 	Failed           []cascadeFailure `json:"failed,omitempty"`
+	// Cleanup reports what ?cleanup= removed or kept outside the deleted apps.
+	Cleanup []removalResult `json:"cleanup,omitempty"`
 }
 
 type cascadeFailure struct {
@@ -61,6 +65,9 @@ func (rt *Router) projectScope(ctx context.Context, projectID string) (cascadeSc
 	if scope.databases, err = rt.databases.ListDesiredDatabasesByProject(ctx, projectID); err != nil {
 		return scope, fmt.Errorf("list databases in project: %w", err)
 	}
+	if scope.siteGroups, err = rt.projectSiteGroups(ctx, projectID); err != nil {
+		return scope, err
+	}
 	envs, err := rt.environments.ListEnvironmentsByProject(ctx, projectID)
 	if err != nil {
 		return scope, fmt.Errorf("list environments in project: %w", err)
@@ -74,6 +81,66 @@ func (rt *Router) projectScope(ctx context.Context, projectID string) (cascadeSc
 		scope.services = append(scope.services, es.services...)
 	}
 	return scope, nil
+}
+
+// projectSiteGroups lists the project's apps that hold only static sites; no service row names them.
+func (rt *Router) projectSiteGroups(ctx context.Context, projectID string) ([]store.App, error) {
+	if rt.appGroups == nil || rt.staticSites == nil {
+		return nil, nil
+	}
+	apps, err := rt.appGroups.ListApps(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list app groups in project: %w", err)
+	}
+	var out []store.App
+	for _, app := range apps {
+		if app.ProjectID != projectID {
+			continue
+		}
+		members, err := rt.appGroups.ListServicesByApp(ctx, app.ID)
+		if err != nil {
+			return nil, fmt.Errorf("list services of app group %q: %w", app.Name, err)
+		}
+		if len(members) > 0 {
+			continue
+		}
+		sites, err := rt.ownedStaticSites(ctx, app.ID)
+		if err != nil {
+			return nil, err
+		}
+		if len(sites) > 0 {
+			out = append(out, app)
+		}
+	}
+	return out, nil
+}
+
+// deleteSiteGroup removes the static sites of an app group and then the group, with the access checks
+// of a direct site delete. All sites are checked before the first one goes.
+func (rt *Router) deleteSiteGroup(r *http.Request, app store.App) error {
+	ctx := r.Context()
+	defer lockAppName(app.Name)()
+	members, err := rt.appGroups.ListServicesByApp(ctx, app.ID)
+	if err != nil {
+		return fmt.Errorf("list services: %w", err)
+	}
+	if len(members) > 0 {
+		return errors.New("a service was added to this app, retry")
+	}
+	names, denied, err := rt.deniedOwnedSite(r, app.ID)
+	if err != nil {
+		return err
+	}
+	if denied != "" {
+		return errors.New(deniedSiteMessage(denied))
+	}
+	for _, name := range names {
+		if err := rt.removeStaticSite(ctx, name); err != nil {
+			return err
+		}
+	}
+	rt.dropEmptySiteGroup(ctx, app.ID)
+	return nil
 }
 
 func (rt *Router) organizationScope(ctx context.Context, orgID string) (cascadeScope, error) {
@@ -94,6 +161,7 @@ func (rt *Router) organizationScope(ctx context.Context, orgID string) (cascadeS
 		scope.databases = append(scope.databases, ps.databases...)
 		scope.environments = append(scope.environments, ps.environments...)
 		scope.projects = append(scope.projects, ps.projects...)
+		scope.siteGroups = append(scope.siteGroups, ps.siteGroups...)
 	}
 	return scope, nil
 }
@@ -122,19 +190,30 @@ func (s cascadeScope) deduped() cascadeScope {
 // tearDownScope deletes every app and database in scope. Apps go first so a
 // database in scope that only they used is free to go. A database an app
 // outside the scope still uses is kept and reported, never broken.
-func (rt *Router) tearDownScope(r *http.Request, scope cascadeScope) cascadeResponse {
+func (rt *Router) tearDownScope(r *http.Request, scope cascadeScope, cleanupKinds []string) cascadeResponse {
 	ctx := r.Context()
 	resp := cascadeResponse{DeletedApps: []string{}, DeletedDatabases: []string{}}
 	inScope := make(map[string]bool, len(scope.services))
 	for _, svc := range scope.services {
 		inScope[svc.Name] = true
 	}
+	var cleanups []*appCleanup
 	for _, svc := range scope.services {
+		var cleanup *appCleanup
 		// The gate runs under the app lock with the same checks a direct delete needs; a blocked app is skipped, so the parent stays.
-		teardownErr, err := rt.deleteAppGuarded(ctx, svc.Name, func(cur store.DesiredService) error {
+		teardownErr, err := rt.deleteAppGuarded(withWholeAppDelete(ctx), svc.Name, func(cur store.DesiredService) error {
 			if reason := rt.cascadeAppBlock(r, cur); reason != "" {
 				return errors.New(reason)
 			}
+			denied, err := rt.siteDeniedWithServices(r, cur.AppID, inScope)
+			if err != nil {
+				return err
+			}
+			if denied != "" {
+				return errors.New(deniedSiteMessage(denied))
+			}
+			// Last, so an app that is refused is never even looked at.
+			cleanup = rt.prepareAppCleanup(r, cur, cleanupKinds)
 			return nil
 		})
 		switch {
@@ -147,9 +226,17 @@ func (rt *Router) tearDownScope(r *http.Request, scope cascadeScope) cascadeResp
 			continue
 		}
 		resp.DeletedApps = append(resp.DeletedApps, svc.Name)
+		cleanups = append(cleanups, cleanup)
 		if teardownErr != nil {
 			resp.TeardownPending = append(resp.TeardownPending, svc.Name)
 		}
+	}
+	for _, app := range scope.siteGroups {
+		if err := rt.deleteSiteGroup(r, app); err != nil {
+			resp.Failed = append(resp.Failed, cascadeFailure{Kind: "app", Name: app.Name, Error: err.Error()})
+			continue
+		}
+		resp.DeletedApps = append(resp.DeletedApps, app.Name)
 	}
 	for _, d := range rt.childrenFirst(ctx, scope.databases) {
 		if outside := rt.databaseUsersOutside(ctx, d.Name, inScope); len(outside) > 0 {
@@ -168,6 +255,7 @@ func (rt *Router) tearDownScope(r *http.Request, scope cascadeScope) cascadeResp
 		resp.DeletedDatabases = append(resp.DeletedDatabases, d.Name)
 	}
 	rt.nudgeReconciler()
+	resp.Cleanup = rt.runAppCleanups(r, cleanups...)
 	resp.Status = cascadeStatusDeleted
 	if len(resp.Failed) > 0 {
 		resp.Status = cascadeStatusPartial
@@ -189,6 +277,9 @@ func (rt *Router) cascadeAppBlock(r *http.Request, svc store.DesiredService) str
 		p, err := st.GetAppProtection(ctx, svc.Name)
 		if err != nil {
 			return "could not check app protection: " + err.Error()
+		}
+		if p != nil && p.Held {
+			return p.Reason
 		}
 		if p != nil {
 			return "app is protected: " + p.Reason + "; unprotect it first"
@@ -263,6 +354,15 @@ func (rt *Router) databaseUsersOutside(ctx context.Context, dbName string, inSco
 func (rt *Router) deleteWithMembers(w http.ResponseWriter, r *http.Request, kind string, scope func(context.Context) (cascadeScope, error), remove func(context.Context, cascadeScope) error) {
 	ctx := r.Context()
 	cascade := r.URL.Query().Get("cascade") == "true"
+	cleanupKinds, err := parseRemovalKinds(r.URL.Query())
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if len(cleanupKinds) > 0 && !cascade {
+		writeError(w, http.StatusBadRequest, "cleanup needs cascade=true: without it the apps keep running")
+		return
+	}
 	// The scope is resolved even without cascade: removing the container drops its environments, so their gates apply either way.
 	full, err := scope(ctx)
 	if err != nil {
@@ -276,7 +376,7 @@ func (rt *Router) deleteWithMembers(w http.ResponseWriter, r *http.Request, kind
 	if cascade {
 		sc = full.deduped()
 	}
-	resp := rt.tearDownScope(r, sc)
+	resp := rt.tearDownScope(r, sc, cleanupKinds)
 	if resp.Status == cascadeStatusPartial {
 		rt.logger.Warn("api: cascading delete incomplete", slog.String("kind", kind), slog.Int("failed", len(resp.Failed)))
 		writeJSON(w, http.StatusMultiStatus, resp)

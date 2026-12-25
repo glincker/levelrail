@@ -134,7 +134,7 @@ func (m *Manager) Inspect(ctx context.Context, req InstallRequest) (Preview, err
 	if err := m.admitKind(man); err != nil {
 		return Preview{}, err
 	}
-	ver, _, verr := m.verify(ctx, req, man)
+	ver, keyID, verr := m.verify(ctx, req, man)
 	if verr != nil && ver.Status == "" {
 		return Preview{}, verr
 	}
@@ -143,9 +143,15 @@ func (m *Manager) Inspect(ctx context.Context, req InstallRequest) (Preview, err
 	if err != nil && !errors.Is(err, ErrNotFound) {
 		return Preview{}, err
 	}
-	cfg := req.ConfigJSON
-	if strings.TrimSpace(cfg) == "" && found {
+	cfg := withoutMarkers(req.ConfigJSON)
+	// Only a verified package of the installed signer may be measured against the stored settings.
+	if strings.TrimSpace(cfg) == "" && found && verr == nil && mayReuseConfig(existing, keyID, man.Digest()) {
 		cfg = existing.ConfigJSON
+	}
+	if found {
+		if err := m.refuseSecretHosts(ctx, existing, man, cfg); err != nil {
+			return Preview{}, err
+		}
 	}
 	cfgHosts, err := ConfigHosts(man, cfg)
 	if err != nil {
@@ -214,6 +220,7 @@ func (m *Manager) Upgrade(ctx context.Context, req InstallRequest, actor string)
 	if rec.State == StateRemoving {
 		return Record{}, ErrState
 	}
+	old := rec
 	if man.Kind != rec.Kind {
 		return Record{}, invalid("%s is a %s plugin and cannot be upgraded to kind %s, install it under a new name", rec.Name, rec.Kind, man.Kind)
 	}
@@ -235,6 +242,9 @@ func (m *Manager) Upgrade(ctx context.Context, req InstallRequest, actor string)
 		if rec.ConfigJSON, err = m.checkConfig(req.ConfigJSON); err != nil {
 			return Record{}, err
 		}
+	}
+	if err := m.refuseSecretHosts(ctx, old, man, rec.ConfigJSON); err != nil {
+		return Record{}, err
 	}
 	effective, err := EffectiveOutboundHosts(man, rec.ConfigJSON)
 	if err != nil {
@@ -259,8 +269,10 @@ func (m *Manager) Upgrade(ctx context.Context, req InstallRequest, actor string)
 	default:
 		rec.ApprovedAbilities = intersect(rec.ApprovedAbilities, man.Abilities)
 	}
-	if err := m.store.UpdatePlugin(ctx, rec); err != nil {
+	if swapped, err := m.store.SwapPlugin(ctx, old, rec); err != nil {
 		return Record{}, err
+	} else if !swapped {
+		return Record{}, ErrPluginChanged
 	}
 	m.stopPlugin(ctx, rec.Name)
 	err = m.audit.Record(ctx, AuditEvent{Action: AuditUpgrade, Actor: actor, Plugin: rec.Name, Detail: map[string]string{

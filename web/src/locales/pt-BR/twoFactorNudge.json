@@ -1,24 +1,39 @@
 {
   "title": "Proteja sua conta com 2FA",
+  "slides": {
+    "label": "Como funciona o login com 2FA",
+    "password": "Uma senha roubada não basta para entrar.",
+    "phone": "Seu celular mostra um novo código a cada 30 segundos.",
+    "done": "Digite o código e pronto, você entrou.",
+    "pause": "Pausar animação",
+    "play": "Reproduzir animação"
+  },
   "preview": {
     "label": "Códigos de exemplo, não reais",
+    "app": "Autenticador",
     "account": {
       "google": "Google",
-      "github": "GitHub",
-      "levelrail": "Levelrail"
+      "github": "GitHub"
     }
   },
   "future": "Um app autenticador pode ser exigido no futuro.",
   "remind": "Lembrar em 1 dia",
   "setup": "Configurar app autenticador",
-  "rows": {
-    "second": {
-      "title": "Add a second check",
-      "body": "Help protect your account if your login details are stolen."
-    },
+  "intro": {
+    "body": "Três passos rápidos, cerca de um minuto.",
     "app": {
-      "title": "Have an authenticator app ready",
-      "body": "Use an app like 1Password or Google Authenticator. You will add this instance to the app and save your recovery codes."
-    }
+      "title": "Abra um app autenticador",
+      "body": "No celular ou no seu gerenciador de senhas."
+    },
+    "scan": {
+      "title": "Escaneie e confirme",
+      "body": "Escaneie um QR code e digite os 6 dígitos exibidos."
+    },
+    "recovery": {
+      "title": "Salve seus códigos de recuperação",
+      "body": "Eles garantem o acesso se você perder o celular."
+    },
+    "worksWith": "Funciona com",
+    "continue": "Continuar"
   }
 }

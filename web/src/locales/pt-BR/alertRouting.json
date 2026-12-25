@@ -75,5 +75,67 @@
     "channel_missing": "canal não existe mais",
     "channel_other_project": "canal pertence a outro projeto",
     "duplicate_channel": "canal já recebe"
+  },
+  "replaceChannel": {
+    "title": "Excluir \"{{name}}\"?",
+    "subtitle": "Tudo que usa este canal deixa de enviar mensagens quando ele é excluído. Isso não pode ser desfeito.",
+    "checking": "Verificando o que usa este canal...",
+    "unused": "Nenhuma regra de alerta, mensagem de implantação ou rota usa este canal.",
+    "count": {
+      "rule_one": "{{count}} regra de alerta",
+      "rule_other": "{{count}} regras de alerta",
+      "deploy_one": "{{count}} mensagem de implantação",
+      "deploy_other": "{{count}} mensagens de implantação",
+      "route_one": "{{count}} rota",
+      "route_other": "{{count}} rotas"
+    },
+    "item": {
+      "rule": "Regra de alerta {{name}} ({{app}})",
+      "deploy": "Mensagens de implantação de {{app}}",
+      "route": "Rota {{name}}"
+    },
+    "state": {
+      "moved": "movido",
+      "failed": "falhou",
+      "unclear": "incerto",
+      "gone": "não o usa mais",
+      "needsEscalation": "precisa de outro canal de escalonamento"
+    },
+    "unchecked": {
+      "title": "Não verificado",
+      "apps": "Não foi possível ler a lista de aplicativos",
+      "rules": "Regras de alerta de {{app}}",
+      "deploys": "Mensagens de implantação de {{app}}",
+      "routes": "Rotas de alerta",
+      "defaults": "Alertas padrão da plataforma, que podem enviar para cá",
+      "visibility": "Somente os aplicativos e rotas visíveis para você na organização e no projeto selecionados foram verificados"
+    },
+    "checkYourself": "Verifique por conta própria: alertas padrão da plataforma, escalas de plantão, formulários, sites estáticos, a política de atualização, as políticas de upgrade de bancos de dados, as etapas notify de pipelines e os resumos não aparecem aqui.",
+    "target": "Canal substituto",
+    "choose": "Escolha um canal",
+    "noTarget": "Adicione ou ative outro canal para mover os itens para ele.",
+    "projectLimit": "Este canal é limitado a um projeto. Itens fora dele serão recusados.",
+    "testFirst": "Primeiro é enviada uma mensagem de teste. Se falhar, nada é movido.",
+    "testFailed": "A mensagem de teste falhou e nada foi movido. {{message}}",
+    "testUnclear": "A mensagem de teste ficou sem resposta, então nada foi movido.",
+    "movedCount_one": "{{count}} item movido para {{to}}.",
+    "movedCount_other": "{{count}} itens movidos para {{to}}.",
+    "deleted": "Canal \"{{name}}\" excluído.",
+    "kept": "O canal \"{{name}}\" foi mantido porque ainda há algo para mover ou verificar.",
+    "deleteUnclear": "Não foi possível confirmar se \"{{name}}\" foi excluído.",
+    "deleteRefused": "\"{{name}}\" não foi excluído.",
+    "progress": "Progresso da movimentação",
+    "keepOpen": "Mantenha esta página aberta até terminar.",
+    "cancel": "Cancelar",
+    "delete": "Excluir",
+    "deleteAnyway": "Excluir mesmo assim",
+    "move": "Mover e excluir",
+    "moveTo": "Mover para {{to}} e excluir",
+    "leaveTitle": "Sair durante a execução?",
+    "leaveBody": "O trabalho continua enquanto o painel estiver aberto, mas você verá apenas uma breve mensagem com o resultado.",
+    "leave": "Sair",
+    "stay": "Ficar",
+    "lost": "O horário de silêncio e o modelo de mensagem são excluídos com o canal.",
+    "lostNotices": "Este canal cuida de aprovações por chat ou avisos de login de dispositivo. Eles param junto com ele e não são movidos, então ative-os em outro canal."
   }
 }

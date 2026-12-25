@@ -3,6 +3,7 @@ package api
 import (
 	"net"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -38,6 +39,30 @@ func peerIsLoopback(r *http.Request) bool {
 		host = r.RemoteAddr
 	}
 	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+// proxyHeaders are what a proxy, ingress or connector adds to a request it passes on.
+var proxyHeaders = []string{
+	"Forwarded", "Via", "X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "X-Forwarded-Port",
+	"X-Forwarded-Server", "X-Real-Ip", "Cf-Connecting-Ip", "Cf-Ray", "True-Client-Ip",
+}
+
+// requestIsFromThisHost reports a caller on the server itself, such as an SSH tunnel: a loopback
+// peer asking for a loopback name, with no sign that something passed the request on.
+func requestIsFromThisHost(r *http.Request) bool {
+	hop := ingressHopOf(r)
+	if !peerIsLoopback(r) || hop.markerSeen || hop.tunnel || hop.proto != "" || !isLoopbackName(comparableHost(r.Host)) {
+		return false
+	}
+	return !slices.ContainsFunc(proxyHeaders, func(h string) bool { return len(r.Header.Values(h)) > 0 })
+}
+
+func isLoopbackName(host string) bool {
+	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
+		return true
+	}
+	ip := net.ParseIP(strings.Trim(host, "[]"))
 	return ip != nil && ip.IsLoopback()
 }
 

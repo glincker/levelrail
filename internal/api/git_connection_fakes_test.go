@@ -205,6 +205,14 @@ func (f *fakeGitLabAppClient) CreateProjectWebhook(_ context.Context, _, accessT
 	return f.createHookErr
 }
 
+func (f *fakeGitLabAppClient) HasProjectWebhook(context.Context, string, string, int64, string) (bool, error) {
+	return false, nil
+}
+
+func (f *fakeGitLabAppClient) DeleteProjectWebhook(context.Context, string, string, int64, string) error {
+	return nil
+}
+
 func (f *fakeGitLabAppClient) CreateMergeRequestNote(_ context.Context, _, _, projectPath string, mrIID int, body string) (int64, error) {
 	f.noteCalls = append(f.noteCalls, fakeGitLabNote{projectPath: projectPath, mrIID: mrIID, body: body})
 	if f.noteErr != nil {

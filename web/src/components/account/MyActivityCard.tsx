@@ -16,12 +16,13 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
+  CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
+import { InfoTip } from '@/components/ui/info-tip'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -56,7 +57,7 @@ function isFilter(v: unknown): v is Filter {
   return typeof v === 'string' && (FILTERS as readonly string[]).includes(v)
 }
 
-const ROW_HEIGHT = 56
+const ROW_HEIGHT = 52
 
 function KindIcon({ kind }: { kind: ActivityKind }) {
   const cls = 'size-4 text-muted-foreground'
@@ -139,7 +140,7 @@ function ActivityList({ rows }: { rows: ActivityEntry[] }) {
       ref={parentRef}
       role="list"
       aria-label={t('activity.listLabel')}
-      className="max-h-[28rem] overflow-auto rounded-lg border border-border"
+      className="max-h-80 overflow-auto rounded-lg border border-border"
     >
       <div
         className="relative w-full"
@@ -177,19 +178,23 @@ export function MyActivityCard() {
   if (query.isPending) return <SettingsCardSkeleton rows={3} />
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('activity.title')}</CardTitle>
-        <CardDescription>{t('activity.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <Label htmlFor="activity-filter">{t('activity.filterLabel')}</Label>
+    <Card id="activity" className="scroll-mt-24">
+      <CardHeader className="items-center">
+        <CardTitle className="flex items-center gap-2">
+          {t('activity.title')}
+          <InfoTip label={t('activity.title')}>
+            {t('activity.description')}
+          </InfoTip>
+        </CardTitle>
+        <CardAction className="self-center">
+          <Label htmlFor="activity-filter" className="sr-only">
+            {t('activity.filterLabel')}
+          </Label>
           <Select
             value={filter}
             onValueChange={(v) => setFilter(isFilter(v) ? v : 'important')}
           >
-            <SelectTrigger id="activity-filter" className="w-56">
+            <SelectTrigger id="activity-filter" className="w-48">
               <SelectValue>
                 {(v: string) => (isFilter(v) ? filterLabel(v) : v)}
               </SelectValue>
@@ -202,7 +207,9 @@ export function MyActivityCard() {
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="space-y-4">
         {query.isError ? (
           <Alert variant="destructive">
             <TriangleAlertGlassIcon

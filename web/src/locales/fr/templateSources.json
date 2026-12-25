@@ -1,0 +1,88 @@
+{
+  "title": "Sources de modèles",
+  "description": "Ajoutez des dépôts Git contenant vos modèles, voyez ce qui a changé et approuvez chacun d'eux.",
+  "permission": {
+    "title": "Accès administrateur requis",
+    "description": "Seul un administrateur peut gérer les sources de modèles."
+  },
+  "loadError": "Impossible de charger les sources de modèles",
+  "retry": "Réessayer",
+  "cancel": "Annuler",
+  "close": "Fermer",
+  "keyFrom": "Clé de déploiement de {{app}}",
+  "off": {
+    "title": "Les sources de modèles sont désactivées",
+    "description": "Activez-les pour ajouter des dépôts de modèles. Rien ne peut être installé sans votre approbation.",
+    "action": "Activer",
+    "confirmTitle": "Autoriser les dépôts de modèles externes ?",
+    "confirmDescription": "Les administrateurs pourront ajouter des dépôts Git sur des hôtes publics. Chaque modèle est validé et doit être approuvé avant son installation.",
+    "done": "Les sources de modèles sont activées"
+  },
+  "empty": {
+    "title": "Aucune source de modèles",
+    "description": "Ajoutez un dépôt Git, synchronisez-le, puis approuvez les modèles de confiance."
+  },
+  "add": {
+    "open": "Ajouter une source",
+    "title": "Ajouter une source de modèles",
+    "description": "Le dépôt est enregistré maintenant et téléchargé seulement lors de la synchronisation.",
+    "url": "Adresse du dépôt",
+    "urlHint": "HTTPS ou SSH, sur un hôte public. N'y mettez ni mot de passe ni jeton.",
+    "name": "Nom",
+    "nameHint": "Lettres minuscules, chiffres et tirets. Les modèles apparaissent sous la forme nom/modèle.",
+    "ref": "Branche",
+    "refHint": "Laissez vide pour la branche par défaut.",
+    "keyApp": "App avec la clé de déploiement",
+    "keyAppHint": "Les dépôts SSH réutilisent la clé de déploiement enregistrée sur cette app.",
+    "footer": "Étape suivante : synchroniser",
+    "submit": "Ajouter la source",
+    "done": "{{name}} ajoutée. Synchronisez-la pour charger ses modèles."
+  },
+  "status": {
+    "ok": "Synchronisée",
+    "partial": "Synchronisée en partie",
+    "error": "Échec de la synchronisation",
+    "pending": "Non synchronisée"
+  },
+  "sync": {
+    "action": "Synchroniser",
+    "last": "Synchronisée",
+    "never": "Jamais synchronisée. Synchronisez pour charger ses modèles.",
+    "added": "Nouveaux :",
+    "changed": "Modifiés, à vérifier :",
+    "removed": "Supprimés :",
+    "skipped": "Ignorés :",
+    "noChanges": "Aucun changement depuis la dernière synchronisation."
+  },
+  "remove": {
+    "action": "Supprimer {{name}}",
+    "title": "Supprimer {{name}} ?",
+    "description": "Ses modèles et approbations sont supprimés. Les apps déjà installées depuis cette source continuent de fonctionner.",
+    "confirm": "Supprimer la source",
+    "done": "{{name}} supprimée"
+  },
+  "entries": {
+    "label": "Modèles de {{name}}",
+    "none": "Aucun modèle valide trouvé dans ce dépôt.",
+    "approved": "Approuvé",
+    "needsReview": "À vérifier",
+    "review": "Vérifier",
+    "view": "Voir",
+    "reviewName": "Vérifier {{name}}",
+    "more": "Afficher plus ({{left}} restants)"
+  },
+  "review": {
+    "title": "Vérifier {{name}}",
+    "description": "Ces fichiers viennent d'un dépôt externe. Lisez ce qu'ils exécutent avant d'approuver.",
+    "hash": "Hash du contenu",
+    "exact": "Les fichiers sont affichés tels quels.",
+    "flagged": "Ces valeurs écrites en dur ressemblent à des secrets. Vérifiez-les avant d'approuver.",
+    "flagLine": "{{file}}, ligne {{line}} :",
+    "already": "Cette version est approuvée.",
+    "approve": "Approuver cette version",
+    "reload": "Recharger",
+    "done": "{{name}} approuvé",
+    "manifestFile": "Manifeste (template.yaml)",
+    "composeFile": "Services (compose.yaml)"
+  }
+}

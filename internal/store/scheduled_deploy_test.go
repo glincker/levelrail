@@ -73,3 +73,42 @@ func TestScheduledDeployLifecycle(t *testing.T) {
 		t.Fatalf("fired filter = %+v", fired)
 	}
 }
+
+func TestScheduledPromotionDropsEnvSnapshotWhenDone(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	at := time.Date(2026, 12, 1, 3, 0, 0, 0, time.UTC)
+	want := ScheduledDeploy{ServiceName: "web-prod", Kind: ScheduledDeployKindPromote, Image: "img@sha256:1", RunAt: at,
+		SourceApp: "web-staging", EnvironmentID: "env_prod", ReleaseID: "rel_1", IncludeEnv: true, PromoteEnv: `{"added":{"A":"1"}}`, BatchID: "b1"}
+	for _, tc := range []struct {
+		name string
+		end  func(id string) error
+	}{
+		{"canceled", func(id string) error { _, err := db.CancelScheduledDeploy(ctx, "web-prod", id, at); return err }},
+		{"finished", func(id string) error {
+			if err := db.ClaimScheduledDeploy(ctx, id, at); err != nil {
+				return err
+			}
+			if d, err := db.GetScheduledDeploy(ctx, "web-prod", id); err != nil || d.PromoteEnv == "" {
+				t.Errorf("claimed row lost its env diff: %+v, %v", d, err)
+			}
+			return db.FinishScheduledDeploy(ctx, id, ScheduledDeployFired, "ok", "", at)
+		}},
+	} {
+		created, err := db.CreateScheduledDeploy(ctx, want)
+		if err != nil {
+			t.Fatalf("%s: create: %v", tc.name, err)
+		}
+		got, err := db.GetScheduledDeploy(ctx, "web-prod", created.ID)
+		if err != nil || got.SourceApp != want.SourceApp || got.EnvironmentID != want.EnvironmentID || got.ReleaseID != want.ReleaseID ||
+			!got.IncludeEnv || got.PromoteEnv != want.PromoteEnv || got.BatchID != want.BatchID {
+			t.Fatalf("%s: round trip = %+v, %v", tc.name, got, err)
+		}
+		if err := tc.end(created.ID); err != nil {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		if got, err = db.GetScheduledDeploy(ctx, "web-prod", created.ID); err != nil || got.PromoteEnv != "" || got.SourceApp != want.SourceApp {
+			t.Errorf("%s: after = %+v, %v; want the env diff gone and the rest kept", tc.name, got, err)
+		}
+	}
+}

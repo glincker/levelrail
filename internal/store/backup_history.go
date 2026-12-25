@@ -139,7 +139,7 @@ func (db *DB) FinishBackupHistory(ctx context.Context, id, status string, sizeBy
 func (db *DB) GetBackupHistory(ctx context.Context, id string) (BackupHistory, error) {
 	var h BackupHistory
 	err := db.QueryRowContext(ctx, `
-		SELECT id, database_name, resource_kind, service_name, volume_name, target_id, object_key, size_bytes, status, error, started_at, finished_at, checksum_sha256, codec, manifest_digest, manifest_files, manifest_bytes, instance_id
+		SELECT `+backupHistoryColumns+`
 		FROM backup_history
 		WHERE id = ?
 	`, id).Scan(&h.ID, &h.DatabaseName, &h.ResourceKind, &h.ServiceName, &h.VolumeName, &h.TargetID, &h.ObjectKey, &h.SizeBytes, &h.Status, &h.Error, &h.StartedAt, &h.FinishedAt, &h.ChecksumSHA256, &h.Codec, &h.ManifestDigest, &h.ManifestFiles, &h.ManifestBytes, &h.InstanceID)
@@ -175,20 +175,15 @@ func (db *DB) DeleteBackupHistory(ctx context.Context, id string) error {
 		return fmt.Errorf("%w: unpin %q first", ErrBackupPinned, id)
 	}
 
-	// Restores are audit history and block the delete; verification runs only describe this backup, so they go with it.
-	for _, table := range []string{"restore_history", "volume_clone_restores", "clone_restores"} {
-		var n int
-		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM `+table+` WHERE backup_history_id = ?`, id).Scan(&n); err != nil {
-			return fmt.Errorf("store: delete backup history %q: count %s: %w", id, table, err)
-		}
-		if n > 0 {
-			return fmt.Errorf("%w: %d row(s) in %s", ErrBackupInUse, n, table)
-		}
+	// Restores are audit history and block the delete.
+	kept, err := keptBackups(ctx, tx, []string{id})
+	if err != nil {
+		return fmt.Errorf("store: delete backup history %q: %w", id, err)
 	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM backup_verification WHERE backup_history_id = ?`, id); err != nil {
-		return fmt.Errorf("store: delete backup history %q: delete verifications: %w", id, err)
+	if kept[id] == BackupKeptRestored {
+		return ErrBackupInUse
 	}
-	res, err := tx.ExecContext(ctx, `DELETE FROM backup_history WHERE id = ?`, id)
+	res, err := deleteBackupRow(ctx, tx, id)
 	if err != nil {
 		return fmt.Errorf("store: delete backup history %q: %w", id, err)
 	}
@@ -258,13 +253,9 @@ func (db *DB) PruneBackupHistory(ctx context.Context, databaseName string, keep 
 		return nil, fmt.Errorf("store: prune backup history for %q: select stale rows: %w", databaseName, err)
 	}
 
-	type staleRow struct {
-		id     string
-		pruned PrunedBackup
-	}
-	var stale []staleRow
+	var stale []staleBackup
 	for rows.Next() {
-		var s staleRow
+		var s staleBackup
 		if err := rows.Scan(&s.id, &s.pruned.TargetID, &s.pruned.ObjectKey); err != nil {
 			_ = rows.Close()
 			return nil, fmt.Errorf("store: prune backup history for %q: scan stale row: %w", databaseName, err)
@@ -279,21 +270,15 @@ func (db *DB) PruneBackupHistory(ctx context.Context, databaseName string, keep 
 		return nil, fmt.Errorf("store: prune backup history for %q: close stale rows: %w", databaseName, err)
 	}
 
-	for _, s := range stale {
-		if _, err := tx.ExecContext(ctx, `DELETE FROM backup_history WHERE id = ?`, s.id); err != nil {
-			return nil, fmt.Errorf("store: prune backup history for %q: delete %q: %w", databaseName, s.id, err)
-		}
+	pruned, err := deleteStaleBackups(ctx, tx, stale)
+	if err != nil {
+		return nil, fmt.Errorf("store: prune backup history for %q: %w", databaseName, err)
 	}
-
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("store: prune backup history for %q: commit: %w", databaseName, err)
 	}
-
-	out := make([]PrunedBackup, len(stale))
-	for i, s := range stale {
-		out[i] = s.pruned
-	}
-	return out, nil
+	logKeptBackups(databaseName, len(stale)-len(pruned))
+	return pruned, nil
 }
 
 // ListBackupHistory returns up to limit backup attempts for databaseName, newest first.
@@ -306,7 +291,7 @@ func (db *DB) ListBackupHistory(ctx context.Context, databaseName string, limit 
 	)
 	if before != nil {
 		rows, err = db.reader().QueryContext(ctx, `
-			SELECT id, database_name, resource_kind, service_name, volume_name, target_id, object_key, size_bytes, status, error, started_at, finished_at, checksum_sha256, codec, manifest_digest, manifest_files, manifest_bytes, instance_id
+			SELECT `+backupHistoryColumns+`
 			FROM backup_history
 			WHERE database_name = ? AND started_at < ?
 			ORDER BY started_at DESC
@@ -314,7 +299,7 @@ func (db *DB) ListBackupHistory(ctx context.Context, databaseName string, limit 
 		`, databaseName, before.UTC().Format(time.RFC3339), limit)
 	} else {
 		rows, err = db.reader().QueryContext(ctx, `
-			SELECT id, database_name, resource_kind, service_name, volume_name, target_id, object_key, size_bytes, status, error, started_at, finished_at, checksum_sha256, codec, manifest_digest, manifest_files, manifest_bytes, instance_id
+			SELECT `+backupHistoryColumns+`
 			FROM backup_history
 			WHERE database_name = ?
 			ORDER BY started_at DESC
@@ -348,7 +333,7 @@ func (db *DB) ListAllBackupHistory(ctx context.Context, limit int, before *time.
 	)
 	if before != nil {
 		rows, err = db.QueryContext(ctx, `
-			SELECT id, database_name, resource_kind, service_name, volume_name, target_id, object_key, size_bytes, status, error, started_at, finished_at, checksum_sha256, codec, manifest_digest, manifest_files, manifest_bytes, instance_id
+			SELECT `+backupHistoryColumns+`
 			FROM backup_history
 			WHERE started_at < ?
 			ORDER BY started_at DESC
@@ -356,7 +341,7 @@ func (db *DB) ListAllBackupHistory(ctx context.Context, limit int, before *time.
 		`, before.UTC().Format(time.RFC3339), limit)
 	} else {
 		rows, err = db.QueryContext(ctx, `
-			SELECT id, database_name, resource_kind, service_name, volume_name, target_id, object_key, size_bytes, status, error, started_at, finished_at, checksum_sha256, codec, manifest_digest, manifest_files, manifest_bytes, instance_id
+			SELECT `+backupHistoryColumns+`
 			FROM backup_history
 			ORDER BY started_at DESC
 			LIMIT ?
@@ -409,7 +394,7 @@ func (db *DB) ListServiceVolumeBackupHistory(ctx context.Context, serviceName, v
 	)
 	if before != nil {
 		rows, err = db.QueryContext(ctx, `
-			SELECT id, database_name, resource_kind, service_name, volume_name, target_id, object_key, size_bytes, status, error, started_at, finished_at, checksum_sha256, codec, manifest_digest, manifest_files, manifest_bytes, instance_id
+			SELECT `+backupHistoryColumns+`
 			FROM backup_history
 			WHERE resource_kind = ? AND service_name = ? AND volume_name = ? AND started_at < ?
 			AND (instance_id = COALESCE((SELECT instance_id FROM service_instances WHERE name = ?), '-') OR (? AND instance_id = ''))
@@ -419,7 +404,7 @@ func (db *DB) ListServiceVolumeBackupHistory(ctx context.Context, serviceName, v
 		`, BackupResourceKindVolume, serviceName, volumeName, before.UTC().Format(time.RFC3339), serviceName, legacy, hidden, hidden, limit)
 	} else {
 		rows, err = db.QueryContext(ctx, `
-			SELECT id, database_name, resource_kind, service_name, volume_name, target_id, object_key, size_bytes, status, error, started_at, finished_at, checksum_sha256, codec, manifest_digest, manifest_files, manifest_bytes, instance_id
+			SELECT `+backupHistoryColumns+`
 			FROM backup_history
 			WHERE resource_kind = ? AND service_name = ? AND volume_name = ?
 			AND (instance_id = COALESCE((SELECT instance_id FROM service_instances WHERE name = ?), '-') OR (? AND instance_id = ''))
@@ -494,13 +479,9 @@ func (db *DB) pruneVolumeHistory(ctx context.Context, serviceName, volumeName st
 		return nil, fmt.Errorf("store: prune backup history for service %q volume %q: select stale rows: %w", serviceName, volumeName, err)
 	}
 
-	type staleRow struct {
-		id     string
-		pruned PrunedBackup
-	}
-	var stale []staleRow
+	var stale []staleBackup
 	for rows.Next() {
-		var s staleRow
+		var s staleBackup
 		if err := rows.Scan(&s.id, &s.pruned.TargetID, &s.pruned.ObjectKey); err != nil {
 			_ = rows.Close()
 			return nil, fmt.Errorf("store: prune backup history for service %q volume %q: scan stale row: %w", serviceName, volumeName, err)
@@ -515,19 +496,33 @@ func (db *DB) pruneVolumeHistory(ctx context.Context, serviceName, volumeName st
 		return nil, fmt.Errorf("store: prune backup history for service %q volume %q: close stale rows: %w", serviceName, volumeName, err)
 	}
 
-	for _, s := range stale {
-		if _, err := tx.ExecContext(ctx, `DELETE FROM backup_history WHERE id = ?`, s.id); err != nil {
-			return nil, fmt.Errorf("store: prune backup history for service %q volume %q: delete %q: %w", serviceName, volumeName, s.id, err)
-		}
+	pruned, err := deleteStaleBackups(ctx, tx, stale)
+	if err != nil {
+		return nil, fmt.Errorf("store: prune backup history for service %q volume %q: %w", serviceName, volumeName, err)
 	}
-
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("store: prune backup history for service %q volume %q: commit: %w", serviceName, volumeName, err)
 	}
+	logKeptBackups(serviceName+"/"+volumeName, len(stale)-len(pruned))
+	return pruned, nil
+}
 
-	out := make([]PrunedBackup, len(stale))
-	for i, s := range stale {
-		out[i] = s.pruned
+// LastDatabaseBackupStart is when the newest backup attempt of this database started; false if it never ran.
+// Attempts of an earlier database with the same name do not count.
+func (db *DB) LastDatabaseBackupStart(ctx context.Context, d DesiredDatabase) (time.Time, bool, error) {
+	return db.lastOwnedStart(ctx, d, `SELECT instance_id, started_at FROM backup_history WHERE database_name = ? AND resource_kind = 'database' ORDER BY started_at DESC LIMIT 1`)
+}
+
+// lastOwnedStart reads the newest (instance_id, started_at) row and keeps it only when d owns it.
+func (db *DB) lastOwnedStart(ctx context.Context, d DesiredDatabase, query string) (time.Time, bool, error) {
+	var instanceID, startedAt string
+	err := db.QueryRowContext(ctx, query, d.Name).Scan(&instanceID, &startedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return time.Time{}, false, nil
 	}
-	return out, nil
+	if err != nil {
+		return time.Time{}, false, fmt.Errorf("store: last backup start of %q: %w", d.Name, err)
+	}
+	t, perr := time.Parse(time.RFC3339, startedAt)
+	return t, perr == nil && d.OwnsBackup(instanceID, startedAt), nil
 }

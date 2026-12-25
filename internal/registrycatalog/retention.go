@@ -10,7 +10,11 @@ import (
 )
 
 // manifestAccept lists the manifest types the registry may hold for a tag.
-const manifestAccept = "application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.manifest.v1+json"
+const manifestAccept = "application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.manifest.v1+json, " +
+	"application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.index.v1+json"
+
+// attestationArch marks index entries that describe an image instead of being one.
+const attestationArch = "unknown"
 
 // TagInfo is one tag with the digest its manifest has and when the image was built.
 type TagInfo struct {
@@ -23,6 +27,12 @@ type manifestDoc struct {
 	Config struct {
 		Digest string `json:"digest"`
 	} `json:"config"`
+	Manifests []struct {
+		Digest   string `json:"digest"`
+		Platform struct {
+			Architecture string `json:"architecture"`
+		} `json:"platform"`
+	} `json:"manifests"`
 }
 
 type configDoc struct {
@@ -30,7 +40,8 @@ type configDoc struct {
 }
 
 // TagInfo reads the digest and build time of repository:tag. Created is zero when the image
-// config carries none (an index or a foreign manifest), which sorts as oldest.
+// config carries none (a foreign manifest), which sorts as oldest. An index takes the time of
+// its first image.
 func (c *Client) TagInfo(ctx context.Context, baseURL, username, password, repository, tag string) (TagInfo, error) {
 	target := baseURL + "/v2/" + escapeRepositoryPath(repository) + "/manifests/" + tag
 	resp, err := c.do(ctx, http.MethodGet, target, username, password, manifestAccept)
@@ -46,7 +57,18 @@ func (c *Client) TagInfo(ctx context.Context, baseURL, username, password, repos
 	}
 	info := TagInfo{Tag: tag, Digest: resp.Header.Get("Docker-Content-Digest")}
 	var m manifestDoc
-	if json.NewDecoder(resp.Body).Decode(&m) != nil || m.Config.Digest == "" {
+	if json.NewDecoder(resp.Body).Decode(&m) != nil {
+		return info, nil
+	}
+	for _, child := range m.Manifests {
+		if m.Config.Digest != "" {
+			break
+		}
+		if child.Platform.Architecture != attestationArch {
+			m.Config.Digest = c.configOf(ctx, baseURL, username, password, repository, child.Digest)
+		}
+	}
+	if m.Config.Digest == "" {
 		return info, nil
 	}
 	var cfg configDoc
@@ -55,6 +77,21 @@ func (c *Client) TagInfo(ctx context.Context, baseURL, username, password, repos
 		info.Created = cfg.Created
 	}
 	return info, nil
+}
+
+// configOf is the config digest of one image manifest, "" when it cannot be read.
+func (c *Client) configOf(ctx context.Context, baseURL, username, password, repository, digest string) string {
+	target := baseURL + "/v2/" + escapeRepositoryPath(repository) + "/manifests/" + digest
+	resp, err := c.do(ctx, http.MethodGet, target, username, password, manifestAccept)
+	if err != nil {
+		return ""
+	}
+	defer func() { _ = resp.Body.Close() }()
+	var m manifestDoc
+	if resp.StatusCode != http.StatusOK || json.NewDecoder(resp.Body).Decode(&m) != nil {
+		return ""
+	}
+	return m.Config.Digest
 }
 
 // DeleteManifest removes the manifest with this digest, which untags every tag pointing at it.

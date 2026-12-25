@@ -67,7 +67,7 @@ func TestRun_AuthLogin_MintsAndPersistsToken(t *testing.T) {
 	srv := fakeControlPlane(t, []string{"read", "read:sensitive", "write", "write:sensitive", "deploy"})
 
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "levelrail-cli-test-auth-login"
 
 	var stdout, stderr bytes.Buffer
@@ -104,7 +104,7 @@ func TestRun_AuthLogin_JSONWritesFullTokenResource(t *testing.T) {
 	srv := fakeControlPlane(t, []string{"read"})
 
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 
 	var stdout, stderr bytes.Buffer
 	got := run("levelrail-cli-test-auth-login-json", []string{
@@ -123,7 +123,7 @@ func TestRun_AuthLogin_WrongPassword(t *testing.T) {
 	srv := fakeControlPlane(t, nil)
 
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 
 	var stdout, stderr bytes.Buffer
 	got := run("levelrail-cli-test-auth-login-badpw", []string{"auth", "login", "--username", "admin", "--password", "wrong", "--api-url", srv.URL}, &stdout, &stderr, envMap())
@@ -135,9 +135,47 @@ func TestRun_AuthLogin_WrongPassword(t *testing.T) {
 	}
 }
 
+// A right password without the second factor holds no session: stop there, save nothing, never print the pending token.
+func TestRun_AuthLogin_TwoFactorStopsWithTheFix(t *testing.T) {
+	var calls []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/auth/login" {
+			_, _ = w.Write([]byte(`{"mfa_required":true,"mfa_token":"pending-mfa-value"}`))
+			return
+		}
+		if strings.HasPrefix(r.URL.Path, "/api/v1/auth/") {
+			calls = append(calls, r.URL.Path)
+		}
+		w.WriteHeader(http.StatusUnauthorized)
+	}))
+	defer srv.Close()
+	home := t.TempDir()
+	setTestHome(t, home)
+	prog := "levelrail-cli-test-2fa"
+
+	var stdout, stderr bytes.Buffer
+	got := run(prog, []string{"auth", "login", "--username", "admin", "--password", "correct-horse", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	if got == exitOK {
+		t.Fatal("login must not succeed without the second factor")
+	}
+	out := stdout.String() + stderr.String()
+	if !strings.Contains(out, "two-factor") || !strings.Contains(out, "auth login --device") || !strings.Contains(out, "--code") {
+		t.Errorf("output lacks the fix: %s", out)
+	}
+	if strings.Contains(out, "pending-mfa-value") {
+		t.Error("the pending token was printed")
+	}
+	if len(calls) != 0 {
+		t.Errorf("calls after the login = %v, want none", calls)
+	}
+	if c, err := readCredentialsFile(prog, defaultProfile); err == nil && c.Token != "" {
+		t.Error("credentials were saved")
+	}
+}
+
 func TestRun_AuthLogin_MissingUsername(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 
 	var stdout, stderr bytes.Buffer
 	// An empty stdin must surface as an error, not a hang or a blank-username login attempt.
@@ -163,7 +201,7 @@ func TestRun_AuthLogin_Help(t *testing.T) {
 
 func TestRun_AuthLogin_PrintTokenShowsValue(t *testing.T) {
 	srv := fakeControlPlane(t, []string{"read", "read:sensitive", "write", "write:sensitive", "deploy"})
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 
 	var stdout, stderr bytes.Buffer
 	got := run("levelrail-cli-test-auth-login-print", []string{"auth", "login", "--username", "admin", "--password", "correct-horse", "--api-url", srv.URL, "--print-token"}, &stdout, &stderr, envMap())
@@ -190,7 +228,7 @@ func TestRun_AuthLogin_WithTokenFromStdin(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "levelrail-cli-test-auth-login-stdin"
 
 	var stdout, stderr bytes.Buffer

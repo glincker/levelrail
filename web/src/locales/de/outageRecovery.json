@@ -1,0 +1,172 @@
+{
+  "page": {
+    "title": "Nach einem Ausfall wiederherstellen",
+    "description": "Führen Sie erneut aus, was in einem Zeitraum fehlgeschlagen ist. Ein neuer Lauf wird gestartet, sein Erfolg ist nicht garantiert.",
+    "link": "Nach einem Ausfall wiederherstellen",
+    "loading": "Fehler werden gelesen",
+    "retry": "Erneut versuchen",
+    "deniedTitle": "Kein Zugriff",
+    "deniedBody": "Ihr Konto darf die Fehlerliste nicht lesen."
+  },
+  "window": {
+    "label": "Zeitraum",
+    "1h": "1 h",
+    "6h": "6 h",
+    "24h": "24 h",
+    "3d": "3 Tage",
+    "custom": "Eigener",
+    "from": "Von",
+    "to": "Bis (leer: jetzt)",
+    "apply": "Anzeigen",
+    "order": "Das Ende muss nach dem Beginn liegen.",
+    "pick": "Wählen Sie eine Startzeit, um Fehler zu lesen.",
+    "app": "App",
+    "allApps": "Alle Apps"
+  },
+  "summary": {
+    "window": "Von {{since}} bis {{until}}",
+    "none": "Für diesen Zeitraum sind keine Fehler aufgeführt.",
+    "noneIncomplete": "Keine Fehler aufgeführt, aber nicht alles wurde gelesen.",
+    "failed_one": "{{count}} Fehler aufgeführt.",
+    "failed_other": "{{count}} Fehler aufgeführt.",
+    "canRerun_one": "{{count}} davon kann erneut ausgeführt werden.",
+    "canRerun_other": "{{count}} davon können erneut ausgeführt werden.",
+    "notChecked": "Nicht geprüft, der Server konnte nicht lesen: {{kinds}}.",
+    "noAccess": "Ihre Rolle umfasst nicht: {{kinds}}.",
+    "more": "Es kann mehr Fehler geben als aufgeführt bei: {{kinds}}.",
+    "appFilter": "Bei gewählter App sind Webhooks und Datenbank-Backups nicht enthalten.",
+    "notCovered": "Hier nicht erfasst: App-Deployments und Builds, einmalige Jobläufe, Compose-Datenbank- und Basis-Backups, Backups von Control Plane und Mail, Projekt- und Instanz-Pipelines, Webhooks von Buckets und Statusseite sowie eingehende Git-Webhooks.",
+    "needsPick_one": "{{count}} weiterer läuft nur, wenn Sie ihn ankreuzen.",
+    "needsPick_other": "{{count}} weitere laufen nur, wenn Sie sie ankreuzen."
+  },
+  "kind": {
+    "backup": "Backups",
+    "job": "Jobs",
+    "function": "Funktionsaufrufe",
+    "webhook": "Webhooks",
+    "pipeline": "Pipelines"
+  },
+  "state": {
+    "not_checked": "Nicht geprüft",
+    "no_access": "Kein Zugriff",
+    "off": "Nicht eingerichtet"
+  },
+  "section": {
+    "listed_one": "{{count}} aufgeführt",
+    "listed_other": "{{count}} aufgeführt",
+    "more": "Es kann weitere geben.",
+    "all": "Alle ankreuzen",
+    "none": "Alle abwählen",
+    "leftOut_one": "„Alle ankreuzen“ lässt {{count}} Eintrag aus, den Sie von Hand ankreuzen müssen.",
+    "leftOut_other": "„Alle ankreuzen“ lässt {{count}} Einträge aus, die Sie von Hand ankreuzen müssen."
+  },
+  "status": {
+    "failed": "Fehlgeschlagen",
+    "interrupted": "Unterbrochen",
+    "timeout": "Zeitüberschreitung",
+    "missed": "Verpasst",
+    "container_not_running": "Container läuft nicht",
+    "dead": "Aufgegeben"
+  },
+  "row": {
+    "attempts_one": "{{count}} Fehlversuch",
+    "attempts_other": "{{count}} Fehlversuche",
+    "needsPick": "Von Hand ankreuzen."
+  },
+  "effect": {
+    "deploys": "Deployt",
+    "runs_command": "Führt einen Befehl aus",
+    "sends_call": "Sendet einen Aufruf",
+    "unknown": "Unbekannte Wirkung",
+    "starts_pipelines": "Startet Pipelines"
+  },
+  "blocked": {
+    "succeeded_since": "Ein späterer Versuch war erfolgreich.",
+    "running": "Läuft gerade.",
+    "newer_failure": "Nach diesem Zeitraum schlug ein neuerer Versuch fehl. Führen Sie diesen erneut aus.",
+    "disabled": "Ist deaktiviert.",
+    "protected": "Geschützte Umgebung: Das muss ein Team-Admin tun.",
+    "no_permission": "Sie dürfen dies nicht ausführen.",
+    "chained": "Läuft nach einem anderen Job.",
+    "gone": "Existiert nicht mehr.",
+    "unavailable": "Kann hier nicht erneut ausgeführt werden"
+  },
+  "result": {
+    "sending": "Wird gesendet",
+    "started": "Gestartet",
+    "refused": "Abgelehnt",
+    "unclear": "Unklar, vor erneutem Senden prüfen",
+    "skipped": "Übersprungen"
+  },
+  "skip": {
+    "stopped": "der Lauf wurde gestoppt",
+    "gone": "nicht mehr aufgeführt",
+    "blocked": "kann nicht mehr ausgeführt werden",
+    "changed": "seit der Bestätigung geändert",
+    "unchecked": "konnte nicht erneut gelesen werden"
+  },
+  "sent": {
+    "started": "Bereits von dieser Seite gestartet.",
+    "unclear": "Mit unklarem Ergebnis gesendet. Wird in diesem Besuch nicht erneut gesendet."
+  },
+  "run": {
+    "start_one": "{{count}} erneut ausführen",
+    "start_other": "{{count}} erneut ausführen",
+    "stop": "Stopp",
+    "check": "Ergebnisse prüfen",
+    "progress": "{{done}} von {{total}} bearbeitet.",
+    "keepOpen": "Lassen Sie diese Seite geöffnet.",
+    "ended": "Gestartet: {{started}}. Abgelehnt: {{refused}}. Unklar: {{unclear}}. Übersprungen: {{skipped}}.",
+    "stopped": {
+      "auth": "Ihre Sitzung ist abgelaufen, der Lauf wurde beendet. Melden Sie sich erneut an.",
+      "limited": "Der Server hat die Anfragerate begrenzt, der Lauf wurde beendet. Warten Sie und führen Sie dann den Rest aus."
+    },
+    "checked_one": "{{count}} ist in diesem Zeitraum noch als fehlgeschlagen aufgeführt.",
+    "checked_other": "{{count}} sind in diesem Zeitraum noch als fehlgeschlagen aufgeführt.",
+    "checkedNone": "Erneut gelesen: Keine Einträge als fehlgeschlagen aufgeführt. Oben steht, was nicht gelesen wurde."
+  },
+  "confirm": {
+    "title_one": "{{count}} Eintrag erneut ausführen?",
+    "title_other": "{{count}} Einträge erneut ausführen?",
+    "subtitle": "Einzeln nacheinander, in der angezeigten Reihenfolge.",
+    "kind": {
+      "backup_one": "{{count}} Backup",
+      "backup_other": "{{count}} Backups",
+      "job_one": "{{count}} Job",
+      "job_other": "{{count}} Jobs",
+      "function_one": "{{count}} Funktionsaufruf",
+      "function_other": "{{count}} Funktionsaufrufe",
+      "webhook_one": "{{count}} Webhook",
+      "webhook_other": "{{count}} Webhooks",
+      "pipeline_one": "{{count}} Pipeline-Lauf",
+      "pipeline_other": "{{count}} Pipeline-Läufe"
+    },
+    "newBackup": "erstellt jetzt ein neues Backup",
+    "runsCommand_one": "{{count}} führt einen Befehl aus",
+    "runsCommand_other": "{{count}} führen Befehle aus",
+    "sendsCall_one": "{{count}} sendet einen Aufruf",
+    "sendsCall_other": "{{count}} senden Aufrufe",
+    "pipelineNote": "Ein Pipeline-Neustart wiederholt die nicht erfolgreichen Jobs. Bei Erfolg kann er weitere Pipelines auf einem alten Commit starten.",
+    "cancel": "Abbrechen",
+    "run_one": "{{count}} starten",
+    "run_other": "{{count}} starten",
+    "targets": "Kann deployen: {{names}}",
+    "starts": "Kann starten: {{names}}",
+    "hidden_one": "Kann {{count}} für Sie nicht sichtbares Ziel deployen.",
+    "hidden_other": "Kann {{count}} für Sie nicht sichtbare Ziele deployen.",
+    "picks_one": "{{count}} davon kann deployen, weiteres starten oder hat unbekannte Wirkung:",
+    "picks_other": "{{count}} davon können deployen, weiteres starten oder haben unbekannte Wirkung:"
+  },
+  "leave": {
+    "title": "Seite verlassen und Lauf stoppen?",
+    "body": "Es werden keine weiteren Einträge gestartet. Bereits Gesendetes läuft weiter.",
+    "stay": "Bleiben",
+    "leave": "Verlassen"
+  },
+  "pickReason": {
+    "deploys": "Kann deployen.",
+    "starts_pipelines": "Kann andere Pipelines starten.",
+    "newer_deployment": "Es gibt ein neueres Deployment, das ersetzt werden könnte.",
+    "unknown": "Es ist nicht vollständig bekannt, was passiert."
+  }
+}

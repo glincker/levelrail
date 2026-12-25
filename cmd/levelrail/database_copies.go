@@ -79,7 +79,7 @@ func databaseCopyControllersFor(ctx context.Context, deps dynamicSourceDeps, dat
 			}
 			cfg.TLS = material
 		}
-		controllers = append(controllers, database.NewCopyController(cfg))
+		controllers = append(controllers, reconcile.WithRevision(database.NewCopyController(cfg), databaseRevision(desired)+"/"+c.NodeID))
 	}
 	return controllers
 }

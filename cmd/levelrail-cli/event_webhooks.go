@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"net/http"
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -90,7 +92,21 @@ func runEventWebhookList(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\t%d\t%d\t%d\t%d\t%s\n", h.ID, h.Name, h.Enabled, h.Delivered, h.Pending, h.Dead, h.LastStatus, h.URL)
 		}
 		_ = tw.Flush()
+		printEventIntake(context.Background(), c)
 	})
+}
+
+// printEventIntake adds the dropped events line; only root may read it and older servers lack the route.
+func printEventIntake(ctx context.Context, c cliCall) {
+	in, err := c.client.GetEventWebhookIntake(ctx)
+	var apiErr *apiError
+	switch {
+	case errors.As(err, &apiErr) && (apiErr.StatusCode == http.StatusForbidden || apiErr.StatusCode == http.StatusNotFound):
+	case err != nil:
+		_, _ = fmt.Fprintf(c.stderr, "warning: could not read the dropped events count: %v\n", err)
+	case in.Dropped > 0:
+		_, _ = fmt.Fprintf(c.stdout, "%d events were dropped since the server started because the queue was full\n", in.Dropped)
+	}
 }
 
 func runEventWebhookCreate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

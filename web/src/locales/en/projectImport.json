@@ -1,0 +1,32 @@
+{
+  "trigger": "Import",
+  "title": "Import project",
+  "description": "Create a project from an .lrx archive. You see the full plan before anything changes.",
+  "file": "Project archive (.lrx)",
+  "name": "Project name",
+  "passphrase": "Archive passphrase",
+  "cliHint": "Make an archive on the source instance with the CLI:",
+  "review": "Review",
+  "reviewing": "Checking the archive...",
+  "import": "Import project",
+  "importing": "Creating the project...",
+  "changed": "Changed since the last review. Review again.",
+  "cancel": "Cancel",
+  "close": "Close",
+  "notArchive": "This file is not an .lrx project archive. The Docker Compose export cannot be imported here.",
+  "failed": "The archive was not imported",
+  "plan": {
+    "source": "From {{project}}, version {{version}}",
+    "conflicts": "Conflicts that block the import: {{n}}",
+    "warnings": "Notes from the archive",
+    "creates": "Will create: {{n}}",
+    "more": "And {{n}} more",
+    "manual": "Left for you to do"
+  },
+  "done": {
+    "title": "Imported {{project}}",
+    "partial": "Imported {{project}} with problems",
+    "counts": "Created: {{applied}}. Not created: {{problems}}.",
+    "open": "Open project"
+  }
+}

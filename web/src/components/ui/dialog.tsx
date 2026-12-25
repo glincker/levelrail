@@ -135,7 +135,7 @@ function DialogContent({
         {footer}
         {showCloseButton && (
           // Last in tab order so initial focus skips Close; absolute so layout classes cannot move it.
-          <CornerTab data-slot="dialog-controls">
+          <CornerTab data-slot="dialog-controls" fade={!header}>
             <DialogPrimitive.Close
               data-slot="dialog-close"
               render={<CornerButton data-tab="close" />}

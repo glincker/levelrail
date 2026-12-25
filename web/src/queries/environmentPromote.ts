@@ -6,6 +6,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { deployApprovalKeys } from './deployApprovals'
 import { EnvApiError } from './envProtection'
+import { scheduledDeployKeys } from './scheduledDeploys'
 import { useApiMutation } from './useApiMutation'
 import type { PromotePreview, PromoteRequest, PromoteResult } from './promote'
 
@@ -59,11 +60,20 @@ export function usePromoteEnvironment(projectId: string) {
         `/api/v1/projects/${encodeURIComponent(projectId)}/environments/promote`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(body.run_at ? { 'Idempotency-Key': crypto.randomUUID() } : {}),
+          },
           body: JSON.stringify(body),
         },
       ),
-    invalidate: [appKeys.list(), deployApprovalKeys.all],
+    invalidate: (_body, result) => [
+      appKeys.list(),
+      deployApprovalKeys.all,
+      ...result.apps
+        .filter((a) => a.scheduled_deploy_id)
+        .map((a) => scheduledDeployKeys.list(a.target_app)),
+    ],
   })
 }
 

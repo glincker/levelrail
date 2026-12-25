@@ -44,10 +44,12 @@ var EventTypes = []string{IncidentOpened, IncidentUpdated, IncidentResolved, Com
 	MaintenanceScheduled, MaintenanceUpdated, MaintenanceCompleted}
 
 const (
-	secretKey        = "signing_secret"
-	maxErrorLen      = 300
-	maxDrainBytes    = 4096
-	dueBatch         = 50
+	secretKey     = "signing_secret"
+	maxErrorLen   = 300
+	maxDrainBytes = 4096
+	dueBatch      = 50
+	// dueScan widens the read so rows of an unreachable receiver cannot fill a whole pass.
+	dueScan          = 10
 	maxLabelLen      = 80
 	maxURLLen        = 2000
 	signatureVersion = "sha256="
@@ -72,6 +74,11 @@ type Store interface {
 	DueStatusWebhookDeliveries(ctx context.Context, now time.Time, limit int) ([]store.StatusWebhookDelivery, error)
 	ListStatusWebhookDeliveries(ctx context.Context, webhookID string, limit int) ([]store.StatusWebhookDelivery, error)
 	RecordStatusWebhookAttempt(ctx context.Context, d store.StatusWebhookDelivery, ok, countStreak bool, pauseAfter, keep int) (bool, error)
+	MarkStatusWebhookPendingMissed(ctx context.Context, webhookID string) error
+	ListStatusWebhookDeliveriesByState(ctx context.Context, webhookID, state string, limit int) ([]store.StatusWebhookDelivery, error)
+	RequeueStatusWebhookDelivery(ctx context.Context, webhookID, id string, next time.Time) (bool, error)
+	SkipStatusWebhookDelivery(ctx context.Context, webhookID, id string) (bool, error)
+	PruneStatusWebhookMissed(ctx context.Context, webhookID string, keep int) error
 }
 
 // ValidationError is a user-facing problem with a subscriber's input.
@@ -279,8 +286,8 @@ func matches(w store.StatusWebhook, eventType string) bool {
 	return len(w.Events) == 0 || slices.Contains(w.Events, eventType)
 }
 
-// Emit queues ev for every active subscriber whose filter admits it. Repeating the
-// same event is a no-op, so callers may retry freely.
+// Emit queues ev for every subscriber whose filter admits it, and keeps it as missed for a
+// paused one. Repeating the same event is a no-op, so callers may retry freely.
 func (s *Service) Emit(ctx context.Context, ev Event) error {
 	subs, err := s.st.ListStatusWebhooks(ctx)
 	if err != nil {
@@ -294,16 +301,25 @@ func (s *Service) Emit(ctx context.Context, ev Event) error {
 		return fmt.Errorf("statuswebhook: encode event: %w", err)
 	}
 	for _, w := range subs {
-		if w.Paused || !matches(w, ev.Type) {
+		if !matches(w, ev.Type) {
 			continue
 		}
 		did, err := randHex(8)
 		if err != nil {
 			return err
 		}
+		state := store.WebhookPending
+		if w.Paused {
+			state = store.WebhookMissed
+		}
 		if _, err := s.st.AddStatusWebhookDelivery(ctx, store.StatusWebhookDelivery{ID: "swd_" + did, WebhookID: w.ID, EventID: env.ID,
-			EventType: ev.Type, Payload: string(body), State: store.WebhookPending, NextAttemptAt: now, CreatedAt: now}); err != nil {
+			EventType: ev.Type, Payload: string(body), State: state, NextAttemptAt: now, CreatedAt: now}); err != nil {
 			return err
+		}
+		if w.Paused {
+			if err := s.st.PruneStatusWebhookMissed(ctx, w.ID, missedKeep); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -347,6 +363,11 @@ func (s *Service) Test(ctx context.Context, id string, page PageRef) (TestResult
 
 func trimErr(err error) string {
 	msg := err.Error()
+	// The receiver address often carries a token and readers see this text.
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		msg = ue.Op + ": " + ue.Err.Error()
+	}
 	if len(msg) > maxErrorLen {
 		msg = msg[:maxErrorLen]
 	}
@@ -387,28 +408,43 @@ func (s *Service) send(ctx context.Context, w store.StatusWebhook, eventID, even
 
 // ProcessDue attempts every delivery whose time has come and returns how many it tried.
 func (s *Service) ProcessDue(ctx context.Context) (int, error) {
-	due, err := s.st.DueStatusWebhookDeliveries(ctx, s.now().UTC(), dueBatch)
+	due, err := s.st.DueStatusWebhookDeliveries(ctx, s.now().UTC(), dueBatch*dueScan)
 	if err != nil {
 		return 0, err
 	}
+	tried := 0
+	// A receiver that gave no answer waits for the next pass, so it costs the others one timeout.
+	silent := map[string]bool{}
 	for _, d := range due {
 		if ctx.Err() != nil {
 			return 0, ctx.Err()
 		}
-		s.attempt(ctx, d)
+		if silent[d.WebhookID] {
+			continue
+		}
+		if !s.attempt(ctx, d) {
+			silent[d.WebhookID] = true
+		}
+		if tried++; tried >= dueBatch {
+			break
+		}
 	}
-	return len(due), nil
+	return tried, nil
 }
 
-func (s *Service) attempt(ctx context.Context, d store.StatusWebhookDelivery) {
+// attempt sends one delivery and reports false only when the receiver gave no answer.
+func (s *Service) attempt(ctx context.Context, d store.StatusWebhookDelivery) bool {
 	now := s.now().UTC()
 	w, err := s.st.GetStatusWebhook(ctx, d.WebhookID)
 	if err != nil || w.Paused {
-		d.State, d.LastError = store.WebhookFailed, "subscriber paused or removed"
+		d.State, d.LastError = store.WebhookFailed, "subscriber removed"
+		if err == nil {
+			d.State, d.LastError = store.WebhookMissed, "subscriber paused"
+		}
 		if _, rerr := s.st.RecordStatusWebhookAttempt(ctx, d, true, false, 0, s.cfg.LogKeep); rerr != nil && !errors.Is(err, store.ErrStatusWebhookNotFound) {
 			s.logger.Warn("statuswebhook: record skipped delivery failed", slog.String("error", rerr.Error()))
 		}
-		return
+		return true
 	}
 	code, sendErr := s.send(ctx, w, d.EventID, d.EventType, []byte(d.Payload))
 	d.Attempts++
@@ -429,16 +465,17 @@ func (s *Service) attempt(ctx context.Context, d store.StatusWebhookDelivery) {
 		if _, err := s.st.RecordStatusWebhookAttempt(ctx, d, true, false, 0, 0); err != nil {
 			s.logger.Warn("statuswebhook: record attempt failed", slog.String("error", err.Error()))
 		}
-		return
+		return code != 0
 	}
 	paused, err := s.st.RecordStatusWebhookAttempt(ctx, d, sendErr == nil, true, s.cfg.PauseAfter, s.cfg.LogKeep)
 	if err != nil {
 		s.logger.Warn("statuswebhook: record attempt failed", slog.String("error", err.Error()))
-		return
+		return code != 0
 	}
 	if paused {
 		s.logger.Warn("statuswebhook: subscriber paused after repeated failures", slog.String("webhook", w.ID))
 	}
+	return code != 0
 }
 
 // Run delivers queued events until ctx ends. It schedules the passes on a timer and returns at once.

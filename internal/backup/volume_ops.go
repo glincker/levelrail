@@ -46,6 +46,15 @@ func (l *LocalVolumeOps) Archive(ctx context.Context, _, volume string) (io.Read
 	return l.Archiver.Archive(ctx, volume)
 }
 
+// ArchiveExcluding is Archive without the files the tar patterns name.
+func (l *LocalVolumeOps) ArchiveExcluding(ctx context.Context, _, volume string, excludes []string) (io.ReadCloser, error) {
+	ea, ok := l.Archiver.(ExcludingArchiver)
+	if !ok {
+		return nil, errCannotExclude
+	}
+	return ea.ArchiveExcluding(ctx, volume, excludes)
+}
+
 // Restore implements VolumeOps.
 func (l *LocalVolumeOps) Restore(ctx context.Context, _, volume string, archive io.Reader) error {
 	if l.Restorer == nil {
@@ -80,4 +89,15 @@ type opsArchiver struct {
 
 func (a opsArchiver) Archive(ctx context.Context, volume string) (io.ReadCloser, error) {
 	return a.ops.Archive(ctx, a.nodeID, volume)
+}
+
+// ArchiveExcluding implements ExcludingArchiver when the ops behind it can.
+func (a opsArchiver) ArchiveExcluding(ctx context.Context, volume string, excludes []string) (io.ReadCloser, error) {
+	ea, ok := a.ops.(interface {
+		ArchiveExcluding(ctx context.Context, nodeID, volume string, excludes []string) (io.ReadCloser, error)
+	})
+	if !ok {
+		return nil, errCannotExclude
+	}
+	return ea.ArchiveExcluding(ctx, a.nodeID, volume, excludes)
 }

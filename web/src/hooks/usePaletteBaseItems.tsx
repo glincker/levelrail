@@ -199,7 +199,8 @@ export function usePaletteBaseItems(
       ...providerItems,
       ...hubItems,
     )
-    return items
+    // Two sources may offer one page; the later, more specific item wins in place.
+    return [...new Map(items.map((i) => [i.key, i])).values()]
   }, [
     navigate,
     setTheme,

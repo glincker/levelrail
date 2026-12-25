@@ -27,13 +27,13 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (697 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (701 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
 | [AI](#ai) | 55 |
 | [Analytics](#analytics) | 11 |
-| [Applications](#applications) | 52 |
+| [Applications](#applications) | 54 |
 | [Automation](#automation) | 14 |
 | [Communication](#communication) | 35 |
 | [Dashboard](#dashboard) | 9 |
@@ -43,10 +43,10 @@ Generated from `internal/catalog.Templates` plus registry-only templates (697 en
 | [Games](#games) | 5 |
 | [Infrastructure](#infrastructure) | 37 |
 | [IoT](#iot) | 3 |
-| [Media](#media) | 64 |
+| [Media](#media) | 65 |
 | [Monitoring](#monitoring) | 55 |
 | [Productivity](#productivity) | 108 |
-| [Security](#security) | 29 |
+| [Security](#security) | 30 |
 | [Starter Kits](#starter-kits) | 7 |
 | [Storage](#storage) | 27 |
 | [Backups](#backups) | 3 |
@@ -143,6 +143,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (697 en
 | [Deluge](https://deluge.readthedocs.io/) | A lightweight BitTorrent client with a web interface and plugins. GPL-3.0 licensed. The web UI starts with the default password deluge, so change it on first sign in (Preferences, Interface). Only the web UI is published, so incoming peer connections are limited. | `deluge` |  |  |
 | [Domoticz](https://www.domoticz.com/wiki/) | A home automation system with a web UI that links sensors, switches and many device protocols. | `domoticz` |  |  |
 | [Drupal](https://www.drupal.org/docs) | A mature, flexible CMS for structured content, multilingual sites, and large editorial teams. | `drupal` |  |  |
+| [Endurain](https://docs.endurain.com/getting-started/quick-start/) | A fitness tracker for runs, rides and other activities, with maps, goals and gear, backed by Postgres. | `endurain` | fitness, running, cycling, tracking |  |
 | [ESPHome](https://esphome.io/) | A dashboard to build, flash and manage firmware for ESP32 and ESP8266 smart home devices. | `esphome` |  |  |
 | [EspoCRM](https://docs.espocrm.com) | An open-source CRM for managing sales, support, and customer relationships end to end. | `espocrm` |  |  |
 | [evcc](https://docs.evcc.io/) | A smart charging controller that charges your electric car from solar surplus and cheap tariffs. | `evcc` |  |  |
@@ -188,6 +189,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (697 en
 | [WordPress](https://wordpress.org/documentation/) | The world's most widely used content management system, self-hosted with its own database. | `wordpress` |  |  |
 | [YOURLS](https://yourls.org/docs/) | A self-hosted URL shortener with custom keywords, click statistics and a plugin system. Runs with a bundled MariaDB database. The admin login is the user and password you set in the install form. | `yourls` |  |  |
 | [Z-Wave JS UI](https://zwave-js.github.io/zwave-js-ui/) | A control panel and MQTT gateway for Z-Wave networks that pairs with Home Assistant. | `zwave-js-ui` |  |  |
+| [Zigbee2MQTT](https://www.zigbee2mqtt.io/guide/installation/02_docker.html) | Connects Zigbee devices to an MQTT broker through a network-attached Zigbee adapter. USB adapters are not passed through by this template. | `zigbee2mqtt` | zigbee, mqtt, smart-home, iot |  |
 
 ## Automation
 
@@ -553,6 +555,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Pinchflat](https://github.com/kieraneglin/pinchflat/wiki) | Automatically download and organize YouTube channels and playlists into your media library. | `pinchflat` |  |  |
 | [Piwigo](https://piwigo.org/doc) | A mature photo gallery with albums, tags, plugins and themes. | `piwigo` |  |  |
 | [Plex](https://docs.linuxserver.io/images/docker-plex/) | A media server that organizes your movies, TV, and music and streams them to any device. | `plex` |  |  |
+| [PodFetch](https://podfetch-docs.samtv.fyi/) | A podcast manager that downloads episodes and plays them in the browser, with sync for podcast apps. Keeps its data in SQLite. | `podfetch` | podcast, audio, downloader |  |
 | [Profilarr](https://github.com/Dictionarry-Hub/profilarr) | Manage and sync quality profiles and custom formats across Sonarr and Radarr. | `profilarr` |  |  |
 | [Prowlarr](https://wiki.servarr.com/prowlarr) | An indexer manager that syncs your torrent and Usenet indexers across the whole Arr stack. | `prowlarr` |  |  |
 | [qBittorrent](https://github.com/qbittorrent/qBittorrent/wiki) | A free, self-hosted BitTorrent client with a full web UI for remote download management. | `qbittorrent` |  |  |
@@ -759,6 +762,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Casdoor](https://casdoor.org/docs/overview) | An identity and SSO platform with OAuth 2, OIDC, SAML and LDAP support. | `casdoor` |  |  |
 | [CrowdSec Local API](https://docs.crowdsec.net/) | Collaborative security engine run here as the local API that other agents and bouncers register with. The log reading agent and the online API are switched off. | `crowdsec` |  |  |
 | [Cryptgeon](https://github.com/cupcakearmy/cryptgeon) | A self-destructing note and file sharing service inspired by PrivNote, with end-to-end encryption. | `cryptgeon` |  |  |
+| [Dependency-Track](https://docs.dependencytrack.org/) | Tracks the components in your software from SBOM files and reports known vulnerabilities and license risks, backed by Postgres. | `dependency-track` | sbom, vulnerabilities, supply-chain, owasp |  |
 | [Dex](https://dexidp.io/docs/) | OpenID Connect identity provider that fronts other identity sources. The install form carries config.yaml as an editable file, so it starts with a local database and the issuer address you choose. | `dex` |  |  |
 | [Infisical](https://infisical.com/docs/self-hosting/overview) | An open-source secrets manager to centralize API keys, database credentials, and app config. | `infisical` |  |  |
 | [Keycloak](https://www.keycloak.org/documentation) | An open-source identity and access management server with SSO, OAuth2, and SAML support. | `keycloak` |  |  |

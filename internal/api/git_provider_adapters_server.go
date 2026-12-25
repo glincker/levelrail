@@ -60,6 +60,9 @@ func (rt *Router) bitbucketServerAdapter() gitProviderAdapter {
 		webhook: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL, secret string) error {
 			return c.CreateRepoWebhook(ctx, conn.InstanceURL, token, repo, hookURL, secret)
 		},
+		hookExists: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL string) (bool, error) {
+			return serverHookExists(ctx, c, conn.InstanceURL, token, repo, hookURL)
+		},
 		deleteWebhook: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL string) error {
 			return c.DeleteRepoWebhook(ctx, conn.InstanceURL, token, repo, hookURL)
 		},

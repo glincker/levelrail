@@ -26,7 +26,8 @@
     "last1": "Última hora",
     "last24": "Últimas 24 horas",
     "last168": "Últimos 7 dias",
-    "last720": "Últimos 30 dias"
+    "last720": "Últimos 30 dias",
+    "search": "Buscar nos títulos"
   },
   "list": {
     "empty": "Nenhum erro nesta janela. Quando seu SDK reportar um, ele aparece aqui.",
@@ -39,7 +40,82 @@
     "deploy": "Deploy {{id}}",
     "emptyTitle": "Nenhum erro",
     "emptyOff": "O rastreamento de erros está desativado para este app, então nada é coletado. Ative-o para obter um DSN.",
-    "emptyAction": "Configurar rastreamento de erros"
+    "emptyAction": "Configurar rastreamento de erros",
+    "noMatch": "Nenhum título corresponde à busca.",
+    "select": "Selecionar {{title}}"
+  },
+  "bulk": {
+    "label": "Alterar vários erros",
+    "selectShown": "Selecionar todos os exibidos",
+    "selected": "{{selected}} de {{shown}} exibidos selecionados",
+    "noAccess": "Você não tem permissão para alterar o status dos erros.",
+    "confirmTitle": {
+      "resolved_one": "Resolver {{count}} erro?",
+      "resolved_other": "Resolver {{count}} erros?",
+      "resolved_many": "Resolver {{count}} erros?",
+      "ignored_one": "Ignorar {{count}} erro?",
+      "ignored_other": "Ignorar {{count}} erros?",
+      "ignored_many": "Ignorar {{count}} erros?",
+      "open_one": "Reabrir {{count}} erro?",
+      "open_other": "Reabrir {{count}} erros?",
+      "open_many": "Reabrir {{count}} erros?"
+    },
+    "confirmBody": {
+      "resolved": "Um erro resolvido é reaberto se acontecer de novo.",
+      "ignored_one": "Ignorar também oculta os próximos eventos deste erro. Ele fica oculto até você reabri-lo.",
+      "ignored_other": "Ignorar também oculta os próximos eventos destes erros. Eles ficam ocultos até você reabri-los.",
+      "ignored_many": "Ignorar também oculta os próximos eventos destes erros. Eles ficam ocultos até você reabri-los.",
+      "open": "Erros reabertos voltam para a lista de abertos."
+    },
+    "title": {
+      "resolved": "Resolvendo erros",
+      "ignored": "Ignorando erros",
+      "open": "Reabrindo erros",
+      "undo": "Desfazendo a alteração"
+    },
+    "progress": "{{processed}} de {{total}} processados",
+    "keepOpen": "Mantenha esta página aberta até terminar.",
+    "done": {
+      "resolved_one": "{{count}} resolvido.",
+      "resolved_other": "{{count}} resolvidos.",
+      "resolved_many": "{{count}} resolvidos.",
+      "ignored_one": "{{count}} ignorado.",
+      "ignored_other": "{{count}} ignorados.",
+      "ignored_many": "{{count}} ignorados.",
+      "open_one": "{{count}} reaberto.",
+      "open_other": "{{count}} reabertos.",
+      "open_many": "{{count}} reabertos.",
+      "undo_one": "{{count}} restaurado.",
+      "undo_other": "{{count}} restaurados.",
+      "undo_many": "{{count}} restaurados."
+    },
+    "changed_one": "{{count}} mudou desde então e foi mantido como está.",
+    "changed_other": "{{count}} mudaram desde então e foram mantidos como estão.",
+    "changed_many": "{{count}} mudaram desde então e foram mantidos como estão.",
+    "gone_one": "{{count}} não existe mais.",
+    "gone_other": "{{count}} não existem mais.",
+    "gone_many": "{{count}} não existem mais.",
+    "left_one": "{{count}} sem confirmação de alteração.",
+    "left_other": "{{count}} sem confirmação de alteração.",
+    "left_many": "{{count}} sem confirmação de alteração.",
+    "stopped": {
+      "auth": "Interrompido: sua sessão terminou. Entre novamente.",
+      "forbidden": "Interrompido: você não tem permissão para alterar erros.",
+      "limited": "Interrompido: muitas solicitações. Aguarde um momento e tente de novo."
+    },
+    "state": {
+      "changed": "Mudou desde então, mantido como está",
+      "gone": "Não existe mais",
+      "refused": "Recusado",
+      "unclear": "Incerto, confira na lista",
+      "notSent": "Não enviado"
+    },
+    "undo": "Desfazer",
+    "close": "Fechar",
+    "leaveTitle": "Parar a execução?",
+    "leaveBody": "Os erros ainda não enviados ficam como estão.",
+    "leave": "Parar e sair",
+    "stay": "Continuar"
   },
   "level": {
     "fatal": "Fatal",
@@ -74,5 +150,30 @@
     "files_one": "{{count}} arquivo",
     "files_other": "{{count}} arquivos",
     "files_many": "{{count}} arquivos"
+  },
+  "suspects": {
+    "title": "Causa provável",
+    "copy": "Copiar como issue",
+    "deploy": "Deploy {{ref}}",
+    "live": "No ar",
+    "byRelease": "O erro informou esta versão",
+    "byTime": "No ar quando o erro apareceu pela primeira vez",
+    "likely": "Provável",
+    "files": "Altera {{files}}",
+    "loadError": "Não foi possível encontrar a causa provável: {{message}}",
+    "notes": {
+      "no_deploy": "Nenhum deploy registrado estava no ar quando este erro apareceu.",
+      "deploy_in_progress": "Outro deploy estava em andamento quando este erro apareceu, então ele pode pertencer a esse deploy.",
+      "no_previous": "Este é o deploy registrado mais antigo, então não há com o que comparar.",
+      "same_commit": "Este deploy usa o mesmo commit do anterior. Verifique as configurações e variáveis.",
+      "no_commit": "Um dos dois deploys não tem commit registrado, então não é possível listar os commits.",
+      "no_source": "Este app não tem uma origem Git conectada, então não é possível listar os commits.",
+      "history_unavailable": "O provedor Git não retornou o histórico de commits.",
+      "out_of_range": "O commit do deploy anterior não está no histórico recente, então não é possível listar os commits.",
+      "files_unavailable": "Não foi possível ler os arquivos alterados no provedor Git, então os commits estão apenas em ordem de data.",
+      "no_stack_files": "O stack trace não cita nenhum arquivo deste app, então os commits estão apenas em ordem de data.",
+      "no_match": "Nenhum commit listado altera um arquivo do stack trace.",
+      "commits_truncated": "Somente os commits mais recentes deste deploy são listados."
+    }
   }
 }

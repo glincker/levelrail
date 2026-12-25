@@ -107,6 +107,43 @@ describe('CanaryCard', () => {
     })
   })
 
+  it('builds a git app from its branch and shows the build', async () => {
+    fetchMock.mockImplementation(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        Promise.resolve(
+          init?.method === 'POST'
+            ? json({
+                active: false,
+                weight: 0,
+                git_ref: 'main',
+                build: {
+                  ref: 'main',
+                  weight: 10,
+                  started_at: '',
+                  deploy_id: 'd',
+                },
+              })
+            : json({ active: false, weight: 0, git_ref: 'main' }),
+        ),
+    )
+    const user = userEvent.setup()
+    renderCard()
+    expect(await screen.findByLabelText('Branch, tag or commit')).toHaveValue(
+      'main',
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Build and start canary' }),
+    )
+    expect(await screen.findByText(/^Building main\./)).toBeInTheDocument()
+    const post = fetchMock.mock.calls.find(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'POST',
+    )
+    expect(JSON.parse((post?.[1] as RequestInit).body as string)).toEqual({
+      ref: 'main',
+      weight: 10,
+    })
+  })
+
   it('promotes a running canary', async () => {
     fetchMock.mockImplementation(
       (_input: RequestInfo | URL, init?: RequestInit) =>
@@ -201,6 +238,58 @@ describe('CanaryCard', () => {
         image: 'nginx:2',
         stages: [10, 50],
       })
+    })
+  })
+
+  describe('of a repository with several services', () => {
+    const services = [
+      { name: 'demo-web', service: 'web', from_git: true, active: false },
+      { name: 'demo-api', service: 'api', from_git: true, active: false },
+      {
+        name: 'demo-game',
+        service: 'game',
+        from_git: true,
+        active: false,
+        reason: 'app is stopped',
+      },
+    ]
+
+    beforeEach(() => {
+      fetchMock.mockImplementation(() =>
+        Promise.resolve(
+          json({ active: false, weight: 0, git_ref: 'main', services }),
+        ),
+      )
+    })
+
+    it('starts the canary on the chosen service only', async () => {
+      const user = userEvent.setup()
+      renderCard()
+      expect(
+        await screen.findByRole('button', { name: 'web' }),
+      ).toHaveAttribute('aria-pressed', 'true')
+      await user.click(screen.getByRole('button', { name: 'api' }))
+      await user.click(
+        await screen.findByRole('button', { name: 'Build and start canary' }),
+      )
+      await waitFor(() => {
+        const posts = fetchMock.mock.calls.filter(
+          ([, init]) => (init as RequestInit | undefined)?.method === 'POST',
+        )
+        expect(posts.map(([url]) => url as string)).toEqual([
+          '/api/v1/apps/demo-api/canary',
+        ])
+      })
+    })
+
+    it('says why a service cannot take a canary', async () => {
+      const user = userEvent.setup()
+      renderCard()
+      await user.click(await screen.findByRole('button', { name: 'game' }))
+      expect(await screen.findByText(/app is stopped/)).toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: 'Build and start canary' }),
+      ).not.toBeInTheDocument()
     })
   })
 })

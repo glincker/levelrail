@@ -214,7 +214,7 @@ The reconciler converges your containers toward the restored desired state.
 
 `restore-db` first checks the file: `integrity_check` must pass and its schema version must not be newer than the binary. It then moves the current database aside as `levelrail.db.before-restore-<timestamp>` and puts the backup in place. Nothing is deleted, so a mistaken restore can be undone by moving that copy back.
 
-Anything that changed after the snapshot was taken (new apps, tokens, deploys) is gone after a restore. Running containers are not touched, and the reconciler converges them toward the restored desired state on startup.
+Anything that changed after the snapshot was taken (new apps, tokens, deploys) is gone after a restore. The reconciler converges the containers it knows toward the restored desired state on startup. Containers of apps and databases created after the backup keep running and are not cleaned up until you [review them](/disaster-recovery#after-a-restore-containers-the-backup-does-not-know).
 
 ### Rolling back to a local snapshot
 

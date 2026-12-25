@@ -5,5 +5,17 @@
   },
   "retry": "Retry",
   "logs": "Open logs",
-  "overview": "Open overview"
+  "overview": "Open overview",
+  "clearFilters": "Clear filters and sort",
+  "deleteSaved": {
+    "title": "Delete saved statement {{name}}?",
+    "body": "The saved statement is removed and cannot be restored.",
+    "watch": "Its watch is deleted too, so its alerts stop.",
+    "confirm": "Delete statement"
+  },
+  "clearHistory": {
+    "title": "Clear query history?",
+    "body": "All recent statements for this database are removed.",
+    "confirm": "Clear history"
+  }
 }

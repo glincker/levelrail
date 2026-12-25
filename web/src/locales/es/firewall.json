@@ -102,7 +102,8 @@
     "shield_rate": "Límite de tasa del dominio",
     "shield_concurrency": "Tope de conexiones del dominio",
     "shield_bot": "Lista de bots del dominio",
-    "shield_body": "Límite de tamaño del cuerpo del dominio"
+    "shield_body": "Límite de tamaño del cuerpo del dominio",
+    "scanner": "Detección de escáneres"
   },
   "actions": {
     "failed": "Eso no funcionó",
@@ -215,7 +216,10 @@
     "enabledFor": "Habilitada: {{name}}",
     "actionsFor": "Acciones para {{name}}",
     "hitsTitle": "Coincidencias desde que se inició el plano de control",
-    "hitsSpark": "Coincidencias de la última hora para {{name}}"
+    "hitsSpark": "Coincidencias de la última hora para {{name}}",
+    "trying": "En prueba",
+    "promote": "Empezar a aplicar",
+    "promoted": "La regla ya se aplica"
   },
   "ipList": {
     "blockTitle": "Bloqueo de IP",
@@ -260,7 +264,7 @@
     "listCount_one": "{{count}} entrada",
     "listCount_other": "{{count}} entradas",
     "listTooMany": "Máximo {{max}} entradas.",
-    "verifiedNote": "La coincidencia es solo por user agent. No se verifica la identidad del rastreador, así que un cliente puede hacerse pasar por un navegador o por un bot conocido."
+    "verifiedNote": "Las dos listas solo miran el user agent, que un cliente puede falsificar. Los bots verificados también deben demostrar su dirección."
   },
   "attack": {
     "title": "Zona de peligro",
@@ -268,19 +272,20 @@
     "switchTitle": "Modo de ataque",
     "switchHelp": "Endurece los límites de tasa y de conexiones y rechaza la lista de bots maliciosos en todos los hosts. Opcionalmente lanza un desafío con verificación del navegador a todos los visitantes.",
     "duration": "Duración",
-    "minutes_one": "{{count}} minuto",
-    "minutes_other": "{{count}} minutos",
     "challenge": "Lanzar un desafío a todos los visitantes",
     "turnOn": "Activar el modo de ataque",
     "turnOff": "Desactivar",
     "endsIn": "Termina",
     "confirmTitle": "¿Activar el modo de ataque?",
-    "confirmHelp": "Permanece activado durante {{minutes}} minutos, a menos que lo desactives antes.",
     "consequenceLimits": "Todos los clientes reciben un límite bajo de tasa de solicitudes y de conexiones.",
     "consequenceBots": "Se rechaza a los bots de la lista de bots maliciosos.",
     "consequenceChallenge": "Todos los visitantes deben superar una breve verificación del navegador, incluidos los clientes de API.",
     "onToast": "El modo de ataque está activado",
-    "offToast": "El modo de ataque está desactivado"
+    "offToast": "El modo de ataque está desactivado",
+    "hours_one": "{{count}} hora",
+    "hours_other": "{{count}} horas",
+    "confirmHelpHours_one": "Se desactiva solo después de {{count}} hora, a menos que lo detengas antes.",
+    "confirmHelpHours_other": "Se desactiva solo después de {{count}} horas, a menos que lo detengas antes."
   },
   "limits": {
     "title": "Límites de {{domain}}",
@@ -301,7 +306,8 @@
       "ban_lifted": "Bloqueo levantado",
       "settings_changed": "Ajustes de bots modificados",
       "attack_mode_on": "Modo de ataque activado",
-      "attack_mode_off": "Modo de ataque desactivado"
+      "attack_mode_off": "Modo de ataque desactivado",
+      "scanner_dismissed": "Sugerencia de escáner descartada"
     }
   },
   "editor": {
@@ -318,7 +324,10 @@
     "namePlaceholder": "Bloquear rutas de administración antiguas",
     "notePlaceholder": "Para qué sirve esta regla",
     "scope": "Se aplica a",
-    "scopeHelp": "Todos los hosts, o un solo host."
+    "scopeHelp": "Todos los hosts, todos los dominios de una app o un solo host.",
+    "scopeApp": "App: {{app}}",
+    "try": "Probar primero",
+    "tryHelp": "Solo cuenta lo que la regla detendría. Empieza a aplicarla desde el menú de la regla cuando las coincidencias sean correctas."
   },
   "validation": {
     "nameRequired": "Dale a la regla un nombre de hasta 80 caracteres.",
@@ -372,5 +381,96 @@
     "deleteTitle_one": "Eliminar {{count}} entrada?",
     "deleteTitle_other": "Eliminar {{count}} entradas?",
     "deleteHelp": "El trafico dejara de filtrarse por ellas. No se puede deshacer."
+  },
+  "scope": {
+    "label": "Mostrar tráfico de",
+    "allApps": "Todas las apps",
+    "platform": "El propio Levelrail",
+    "other": "Hosts desconocidos e IP directa",
+    "everything": "Todo",
+    "otherDomains": "Otros dominios",
+    "wholeApp": "{{app}}, todos los dominios"
+  },
+  "class": {
+    "legend": "Solicitudes por tipo",
+    "page": "Páginas",
+    "api": "API",
+    "asset": "Recursos",
+    "bot": "Bots",
+    "monitor": "Monitores",
+    "other": "Otros"
+  },
+  "breakdown": {
+    "title": "Tráfico por app",
+    "description": "Las apps se comparan por separado. El tráfico propio de Levelrail tiene su fila y nunca cuenta en una app.",
+    "limitedDescription": "Solo se cuentan las apps que puedes ver.",
+    "empty": "Aún no hay dominios enrutados. Añade un dominio a una app para ver aquí su tráfico.",
+    "source": "Origen",
+    "requests": "Solicitudes",
+    "blocked": "Bloqueadas",
+    "bots": "Bots",
+    "errors": "Errores",
+    "cache": "Caché",
+    "hits": "{{percent}} % de aciertos",
+    "cachedVsOrigin": "{{cached}} desde caché, {{origin}} desde la app",
+    "turnOnCache": "Activar",
+    "turnOnCacheFor": "Activar la caché de {{app}}",
+    "cacheOff": "Desactivada",
+    "domainsOf": "Dominios de {{name}}",
+    "overflow": "Más hosts",
+    "overflowHint": "Se cuentan juntos. Sube firewall.stat_hosts para contar más hosts por separado.",
+    "platformHint": "Panel, API y webhooks",
+    "direct": "IP directa",
+    "directHint": "Solicitudes a la dirección del servidor sin dominio",
+    "unknown": "Hosts desconocidos",
+    "unknownHint": "Dominios que apuntan aquí pero no son de ninguna app, a menudo escáneres",
+    "dashboardQuiet": "No llegó tráfico del panel por el borde en este periodo. Las solicitudes al puerto propio del panel, o por un túnel que apunta directamente a él, no se cuentan aquí.",
+    "dashboardOff": "No hay un dominio del panel enrutado en este servidor, así que su tráfico no pasa por el borde y no se cuenta aquí."
+  },
+  "preview": {
+    "run": "Previsualizar coincidencias",
+    "matched_one": "Habría coincidido con {{count}} de las últimas {{scanned}} solicitudes.",
+    "matched_other": "Habría coincidido con {{count}} de las últimas {{scanned}} solicitudes.",
+    "matchedOk_one": "{{count}} de ellas recibió una respuesta normal; comprueba que no sea un visitante real.",
+    "matchedOk_other": "{{count}} de ellas recibieron una respuesta normal; comprueba que no sean visitantes reales.",
+    "samples": "Solicitudes coincidentes",
+    "unsupported": "Las solicitudes pasadas no guardan esto: {{fields}}. Activa Probar primero y observa las coincidencias."
+  },
+  "verified": {
+    "title": "Bots y monitores verificados",
+    "help": "Los buscadores y tus propios monitores omiten los desafíos, los bloqueos temporales y la lista de bots maliciosos cuando su dirección queda demostrada.",
+    "manage": "Gestionar",
+    "dialogHelp": "El user agent debe coincidir y la dirección debe demostrarse, por DNS en ambos sentidos o por un rango de la lista.",
+    "name": "Nombre",
+    "agent": "El user agent contiene",
+    "proof": "Dominios o rangos de direcciones",
+    "proofHelp": "El dominio al que resuelven sus direcciones, o los rangos que publica su operador.",
+    "invalid": "Introduce un nombre, al menos 3 caracteres del user agent y un dominio o rango de direcciones.",
+    "add": "Añadir",
+    "remove": "Quitar",
+    "removeFor": "Quitar {{name}}",
+    "shipped": "Incluido",
+    "done": "Listo"
+  },
+  "scanners": {
+    "title": "Posibles escáneres",
+    "help": "Clientes que prueban rutas maliciosas conocidas o piden muchas páginas que no existen. Solo son sugerencias, salvo que elijas bloquear.",
+    "mode": "Detección de escáneres",
+    "suggest": "Sugerir",
+    "block": "Bloquear por un tiempo",
+    "editPaths": "Editar rutas",
+    "probes_one": "{{count}} sondeo",
+    "probes_other": "{{count}} sondeos",
+    "missing_one": "{{count}} página inexistente",
+    "missing_other": "{{count}} páginas inexistentes",
+    "blockFor": "Bloquear {{ip}}",
+    "note": "Escáner",
+    "dismiss": "Descartar",
+    "dismissFor": "Descartar {{ip}} durante un día",
+    "emptyTitle": "No se han visto escáneres",
+    "emptyHelp": "Un cliente que se comporta como un escáner aparece aquí, con un botón para bloquearlo.",
+    "pathsTitle": "Rutas de sondeo",
+    "pathsHelp": "Una ruta por línea. Un cliente que pide varias de ellas aparece como escáner.",
+    "pathsInvalid": "Cada línea empieza por / y tiene de 4 a 128 caracteres, con un máximo de {{max}} líneas."
   }
 }

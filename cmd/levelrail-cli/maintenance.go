@@ -14,23 +14,34 @@ import (
 func maintenanceUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s maintenance list
-  %[1]s maintenance create --title T --start TIME (--end TIME | --duration 2h) [--scope all|project|app] [--target NAME] [--freeze] [--notify-before 1h] [--message TEXT]
+  %[1]s maintenance create --title T --start TIME (--end TIME | --duration 2h) [--scope all|project|app] [--target NAME] [--freeze] [--silence-alerts] [--notify-before 1h] [--message TEXT]
+  %[1]s maintenance start --for 1h [--title T] [--scope all|project|app] [--target NAME] [--freeze] [--silence-alerts] [--message TEXT]
+  %[1]s maintenance plan --start TIME (--end TIME | --duration 2h) [--scope all|project|app] [--target NAME]
+  %[1]s maintenance extend <id> --by 30m [--notify]
+  %[1]s maintenance end <id> [--notify]
   %[1]s maintenance delete <id>
 
 A window shows as a dashboard banner and on the public status page. --freeze holds
-automatic deploys for its duration. TIME is RFC 3339, for example 2026-11-01T02:00:00Z.
+automatic deploys for its duration. --silence-alerts mutes down, domain, certificate,
+request, crash loop and monitor alerts until it ends; backup, disk, audit, secret and
+advisory alerts always fire. "plan" shows both lists and what is scheduled inside the
+window, and changes nothing. TIME is RFC 3339, for example 2026-11-01T02:00:00Z.
 For recurring alert silences see "%[1]s alerts maintenance".
 `, prog)
 }
 
 func runMaintenance(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	return dispatchSub(prog, "maintenance", maintenanceUsage, scheduledMaintenanceCommands(), args, stdout, stderr, lookupEnv)
+	return dispatchSub(prog, "maintenance", maintenanceUsage, scheduledMaintenanceCommands(lookupEnv), args, stdout, stderr, lookupEnv)
 }
 
-func scheduledMaintenanceCommands() map[string]apiCmd {
+func scheduledMaintenanceCommands(lookupEnv func(string) (string, bool)) map[string]apiCmd {
 	return map[string]apiCmd{
 		"list":   scheduledMaintenanceListCommand(),
-		"create": scheduledMaintenanceCreateCommand(),
+		"create": scheduledMaintenanceCreateCommand(lookupEnv),
+		"start":  maintenanceStartCommand(lookupEnv),
+		"plan":   maintenancePlanCommand(),
+		"extend": maintenanceExtendCommand(),
+		"end":    maintenanceEndCommand(),
 		"delete": scheduledMaintenanceDeleteCommand(),
 	}
 }
@@ -46,11 +57,11 @@ func scheduledMaintenanceListCommand() apiCmd {
 	}
 }
 
-func scheduledMaintenanceCreateCommand() apiCmd {
+func scheduledMaintenanceCreateCommand(lookupEnv func(string) (string, bool)) apiCmd {
 	var (
 		title, message, scope, target, start, end string
 		duration, notifyBefore                    time.Duration
-		freeze                                    bool
+		freeze, silence                           bool
 	)
 	return apiCmd{
 		label: "maintenance create",
@@ -64,26 +75,24 @@ func scheduledMaintenanceCreateCommand() apiCmd {
 			fs.StringVar(&end, "end", "", "end time, RFC 3339")
 			fs.DurationVar(&duration, "duration", 0, "length of the window, instead of --end")
 			fs.BoolVar(&freeze, "freeze", false, "hold automatic deploys during the window")
+			fs.BoolVar(&silence, "silence-alerts", false, "mute down, domain, certificate, request, crash loop and monitor alerts during the window")
 			fs.DurationVar(&notifyBefore, "notify-before", 0, "announce through alert channels this long before the start")
 		},
 		run: func(ctx context.Context, c *Client, _ []string) (any, func(io.Writer), error) {
-			startAt, err := time.Parse(time.RFC3339, start)
-			if err != nil || title == "" {
+			if title == "" {
 				return nil, nil, newValidationError("--title and an RFC 3339 --start are required")
 			}
-			endAt := startAt.Add(duration)
-			if end != "" {
-				if endAt, err = time.Parse(time.RFC3339, end); err != nil {
-					return nil, nil, newValidationError("--end must be RFC 3339")
-				}
-			} else if duration <= 0 {
-				return nil, nil, newValidationError("give --end or --duration")
+			startAt, endAt, err := maintenanceRange(start, end, duration)
+			if err != nil {
+				return nil, nil, err
 			}
-			w, err := c.CreateScheduledMaintenance(ctx, apiclient.ScheduledMaintenanceRequest{
+			w, err := createMaintenance(ctx, c, lookupEnv, apiclient.ScheduledMaintenanceRequest{
 				Title: title, Message: message, Scope: scope, Target: target, StartsAt: startAt, EndsAt: endAt,
-				Freeze: freeze, AnnounceLeadMins: int(notifyBefore / time.Minute),
+				Freeze: freeze, SilenceAlerts: silence, AnnounceLeadMins: int(notifyBefore / time.Minute),
 			})
-			return w, func(out io.Writer) { _, _ = fmt.Fprintf(out, "maintenance window %s scheduled (%s)\n", w.ID, w.Title) }, err
+			return w, func(out io.Writer) {
+				_, _ = fmt.Fprintf(out, "maintenance window %s scheduled (%s)\n", sanitizeServerText(w.ID), sanitizeServerText(w.Title))
+			}, err
 		},
 	}
 }
@@ -106,14 +115,14 @@ func printScheduledMaintenance(out io.Writer, list []apiclient.ScheduledMaintena
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "ID\tTITLE\tSCOPE\tSTART\tEND\tFREEZE\tSTATE")
+	_, _ = fmt.Fprintln(tw, "ID\tTITLE\tSCOPE\tSTART\tEND\tFREEZE\tALERTS\tSTATE")
 	for _, w := range list {
 		scope := w.Scope
 		if w.Target != "" {
 			scope += ":" + w.Target
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%t\t%s\n", w.ID, w.Title, scope,
-			w.StartsAt.Format(time.RFC3339), w.EndsAt.Format(time.RFC3339), w.Freeze, w.State)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%t\t%s\t%s\n", sanitizeServerText(w.ID), sanitizeServerText(w.Title), sanitizeServerText(scope),
+			w.StartsAt.Format(time.RFC3339), w.EndsAt.Format(time.RFC3339), w.Freeze, maintenanceAlertsCell(w), sanitizeServerText(w.State))
 	}
 	_ = tw.Flush()
 }

@@ -11,9 +11,9 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
-	"syscall"
 
 	"github.com/glincker/levelrail/internal/clistyle"
+	"github.com/glincker/levelrail/internal/neterr"
 )
 
 // cliError carries the cause and next commands beside the failure, so call
@@ -139,7 +139,7 @@ func transportGuidance(prog string, err error) (msg, why string, next []string, 
 	var recHdr tls.RecordHeaderError
 	var nerr net.Error
 	switch {
-	case errors.Is(err, syscall.ECONNREFUSED):
+	case neterr.Refused(err):
 		why = "connection refused, nothing is listening at that address"
 	case errors.As(err, &dns):
 		why = fmt.Sprintf("the host name %q did not resolve", dns.Name)
@@ -149,7 +149,7 @@ func transportGuidance(prog string, err error) (msg, why string, next []string, 
 		why = "the server did not answer with TLS, check http versus https in the URL"
 	case errors.As(err, &nerr) && nerr.Timeout():
 		why = "no answer before the timeout, the server may be down or blocked on this network"
-	case errors.Is(err, syscall.ECONNRESET):
+	case neterr.Reset(err):
 		why = "the connection was reset by the server or a proxy"
 	default:
 		return "", "", nil, false
@@ -194,6 +194,9 @@ func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why strin
 				"or create a root token in the dashboard and pass it with " + prog + " --token",
 			}, true
 		}
+		if why, next, ok := tokenRevealGuidance(apiErr, inlineNext); ok {
+			return why, next, true
+		}
 		return "the token is valid but lacks the ability this call needs", []string{prog + " whoami"}, true
 	case http.StatusNotFound:
 		// A message that names a missing resource is a mistyped id, not a version skew.
@@ -203,4 +206,36 @@ func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why strin
 		return skewExplanation(prog, rawLookupEnv)
 	}
 	return "", nil, false
+}
+
+const (
+	codeTokenRevealAbility  = "token_reveal_ability"
+	codeTokenRevealDisabled = "token_reveal_disabled"
+)
+
+func isTokenRevealCode(code string) bool {
+	return code == codeTokenRevealAbility || code == codeTokenRevealDisabled
+}
+
+// tokenRevealGuidance names what a token still needs before the server asks for the password. A normal login never
+// has it, so the dashboard comes first.
+func tokenRevealGuidance(apiErr *apiError, dashboard string) (why string, next []string, ok bool) {
+	if !isTokenRevealCode(apiErr.Code) {
+		return "", nil, false
+	}
+	abilities := "read:sensitive, write:sensitive and secrets:reveal"
+	if dashboard == "" {
+		abilities = "read:sensitive and secrets:reveal"
+		dashboard = "use the dashboard: it needs no token and asks for your password"
+	}
+	const setting = "set APP_SECRET_REVEAL_TOKENS=on in the server's environment and restart it"
+	if apiErr.Code == codeTokenRevealDisabled {
+		return "the token is fine, but this server lets no token work with secret values: APP_SECRET_REVEAL_TOKENS is off, which is the default", []string{
+			dashboard, "or " + setting + ", then run this again",
+		}, true
+	}
+	return "a normal login may not work with secret values: that takes a token of your own with the secrets:reveal ability, and root does not include it", []string{
+		dashboard,
+		"or, signed in to the dashboard, create a token with " + abilities + ", pass it with --token, and " + setting,
+	}, true
 }

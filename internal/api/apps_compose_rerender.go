@@ -75,6 +75,11 @@ func (rt *Router) rerenderDomainEnv(r *http.Request, serviceName string, before 
 		rt.logger.Warn("api: rerender domain env failed", slog.String("app", svc.AppID), slog.String("error", err.Error()))
 		return report
 	}
+	// The save below sets the env latch, so what was latched before it is read here.
+	dirty := make(map[string]bool, len(members))
+	for _, m := range members {
+		dirty[m.Name] = m.EnvDirty
+	}
 	for _, p := range patches {
 		for _, k := range p.Kept {
 			rt.logger.Info("api: rerender domain env: key edited by hand, left as is", slog.String("service", p.Name), slog.String("key", k))
@@ -91,6 +96,16 @@ func (rt *Router) rerenderDomainEnv(r *http.Request, serviceName string, before 
 			}
 			continue
 		}
+		// A sibling's domain edit must not rewrite or restart a protected member.
+		if why := rt.appProtectedReason(ctx, p.Name); why != "" {
+			rt.noteLockSkip(ctx, p.Name, "Env update after a domain change skipped", why)
+			if principal.allowed(AbilityRead, p.Name) {
+				report.Skipped = append(report.Skipped, p.Name)
+			} else {
+				report.SkippedHidden++
+			}
+			continue
+		}
 		applied, err := patcher.PatchServiceEnv(ctx, p.Name, p.Expect, p.Set)
 		if err != nil {
 			rt.logger.Error("api: rerender domain env: save failed", slog.String("service", p.Name), slog.String("error", err.Error()))
@@ -100,7 +115,12 @@ func (rt *Router) rerenderDomainEnv(r *http.Request, serviceName string, before 
 			continue
 		}
 		rt.auditDomainRerender(r, p.Name, applied)
-		if err := rt.apps.RestartService(ctx, p.Name); err != nil {
+		set := make(map[string]string, len(applied))
+		for _, k := range applied {
+			set[k] = p.Set[k]
+		}
+		// The sibling's own saved changes are not part of this edit, so they stay pending.
+		if err := rt.restartWithEnv(ctx, p.Name, dirty[p.Name], p.Expect, set, nil); err != nil {
 			rt.logger.Error("api: rerender domain env: recreate failed", slog.String("service", p.Name), slog.String("error", err.Error()))
 		}
 	}

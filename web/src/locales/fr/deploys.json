@@ -216,9 +216,18 @@
       "save": "Enregistrer la plage",
       "saved": "Plage de versions enregistrée.",
       "invalid": "Plage non valide. Utilisez des formes comme 1.x, ^1.2.3, ~1.2.3 ou >=1.2.0 <2.0.0."
+    },
+    "summary": {
+      "off": "Désactivé. L’image en cours reste jusqu’à votre déploiement.",
+      "anytime": "Redéploie dès que le tag change.",
+      "window": "Redéploie seulement dans la fenêtre {{cron}}, ouverte {{minutes}} minutes."
     }
   },
   "canary": {
+    "servicesLabel": "Service qui reçoit le canary",
+    "serviceRunning": "{{service}} (canary en cours)",
+    "servicesHint": "Ce dépôt déploie ces services ensemble. Seul le service choisi reçoit un canary, les autres restent sur leur version actuelle.",
+    "serviceBlocked": "Ce service ne peut pas recevoir de canary pour le moment : {{reason}}.",
     "title": "Release canary",
     "infoTipLabel": "À propos des releases canary",
     "description": "Exécute une nouvelle image à côté de la version actuelle et lui envoie une part des requêtes. Promouvez-la quand elle semble saine, ou abandonnez et tout le trafic reste sur la version actuelle. Un canary qui n'est pas prêt ne reçoit aucun trafic. Nécessite une app d'image à un seul réplica.",
@@ -250,7 +259,8 @@
     "outcome": {
       "promoted": "Le dernier canary a été promu",
       "aborted": "Le dernier canary a été abandonné",
-      "rolled_back": "Le dernier canary a été annulé automatiquement par rollback"
+      "rolled_back": "Le dernier canary a été annulé automatiquement par rollback",
+      "build_failed": "Le dernier canary n'a pas démarré"
     },
     "outcomeDetail": "{{image}} {{reason}}",
     "toast": {
@@ -258,8 +268,18 @@
       "weightSet": "Part du trafic mise à jour.",
       "promoted": "Canary promu, deploy en cours.",
       "aborted": "Canary supprimé.",
-      "errorTitle": "Échec de l'action sur le canary"
-    }
+      "errorTitle": "Échec de l'action sur le canary",
+      "buildStarted": "Construction du canary."
+    },
+    "refLabel": "Branche, tag ou commit",
+    "buildAndStart": "Construire et démarrer le canary",
+    "runningCommit": "Le canary {{ref}} ({{commit}}) reçoit {{weight}}% des requêtes.",
+    "building": "Construction de {{ref}}. Il recevra {{weight}}% des requêtes une fois démarré ; d'ici là, tout le trafic reste sur la version actuelle.",
+    "quickLabel": "Déploiements recommandés",
+    "quickShare": "Essai {{weight}} %",
+    "quickStaged": "Par étapes {{stages}}",
+    "summaryShare": "Envoie {{weight}} % des requêtes vers la nouvelle version. Vous la promouvez.",
+    "summaryStaged": "Passe par {{stages}} % et revient en arrière si erreurs ou latence montent."
   },
   "templateUpgrade": {
     "badge": "Mise à jour du modèle disponible",
@@ -303,7 +323,21 @@
     "restart": "Redémarrer pour appliquer",
     "redeploy": "Redeployer pour appliquer",
     "applying": "Application",
-    "failed": "Impossible d'appliquer les changements"
+    "failed": "Impossible d'appliquer les changements",
+    "releasedRunning": "Fonctionne avec les paramètres publiés le {{at}}. Changements en attente d'un déploiement approuvé : {{count}}",
+    "releasedStopped": "Arrêtée. Elle démarre avec les paramètres publiés le {{at}}. Changements en attente d'un déploiement approuvé : {{count}}",
+    "releasedUnreadable": "Les paramètres de la dernière publication sont illisibles : l'application ne peut pas démarrer sans publier les changements enregistrés. Déployez-la pour les publier.",
+    "releasedSecrets": "Un secret supprimé ou modifié reste utilisé jusqu'à la prochaine publication. Une rotation le remplace aussitôt.",
+    "startReleased": "Démarrer avec les paramètres publiés",
+    "releaseAndStart": "Publier et démarrer",
+    "releaseTitle": "Publier les changements et démarrer {{name}} ?",
+    "releaseDescription": "Ces changements enregistrés sont mis en ligne sans approbation. L'action est consignée dans le journal d'audit.",
+    "kind": {
+      "env": "Variables",
+      "secret": "Secrets",
+      "config": "Paramètres",
+      "shared": "Variables partagées"
+    }
   },
   "envCompare": {
     "title": "Comparer l'env avec une autre app",
@@ -571,7 +605,14 @@
       "copied": "URL copiée.",
       "copyFailed": "Impossible de copier dans le presse-papiers.",
       "allowSaved": "Liste d'autorisation enregistrée."
-    }
+    },
+    "suggestLabel": "Noms suggérés",
+    "suggest": {
+      "cms": "publication-cms",
+      "cron": "cron-nocturne"
+    },
+    "summaryAny": "La nouvelle URL compile {{branch}}. Quiconque la détient peut l’appeler.",
+    "summaryLimited": "La nouvelle URL compile {{branch}}. Seul {{cidrs}} peut l’appeler."
   },
   "banner": {
     "title": "Deploys",
@@ -720,7 +761,10 @@
       "status": "Statut",
       "app": "App",
       "branch": "Branche",
-      "trigger": "Déclencheur"
+      "trigger": "Déclencheur",
+      "date": "Date",
+      "since": "Depuis",
+      "until": "Jusqu'au"
     },
     "status": {
       "building": "En build",
@@ -804,6 +848,12 @@
       "restore_app": "Restaurer l'app"
     }
   },
+  "approvalCompose": {
+    "file": "Fichier Compose : {{path}}",
+    "profiles": "Profils : {{names}}",
+    "change": "Les profils passent de {{before}} à {{after}}",
+    "none": "aucun"
+  },
   "approvalBanner": {
     "approved": "Approuvé : {{app}} cible désormais {{image}}.",
     "approveError": "Impossible d'approuver.",
@@ -818,7 +868,9 @@
     "approving": "Approbation...",
     "viewQueue": "Voir la file",
     "progress": "{{received}} approbateurs distincts sur {{required}} jusqu'ici. Le deploy s'exécute quand le dernier approuve.",
-    "recorded": "Approbation enregistrée : {{received}} approbateurs distincts sur {{required}}."
+    "recorded": "Approbation enregistrée : {{received}} approbateurs distincts sur {{required}}.",
+    "from": "Depuis {{source}}.",
+    "listTitle": "En attente d’approbation"
   },
   "interruption": {
     "interrupted": "Interrompu : le plan de contrôle a redémarré pendant ce déploiement",
@@ -1111,8 +1163,14 @@
     }
   },
   "promoteAll": {
+    "scheduleRun": "Planifier la promotion",
+    "scheduled": "Planifiées : {{count}}",
+    "scheduledHint": "Vous pouvez annuler une promotion depuis la page des déploiements de son application jusqu'à son exécution.",
+    "scheduleNote": "Les versions listées ici sont promues à ce moment-là. Les accès, les gels et l'état des applications sont alors vérifiés à nouveau.",
+    "scheduleApproval": "L'approbation est demandée à ce moment-là, en un seul lot.",
     "stepUpReason": "Approuver la promotion vers {{app}} demande une vérification rapide de votre identité.",
-    "contractWarning": "Avertissement du contrat env : {{keys}}"
+    "contractWarning": "Avertissement du contrat env : {{keys}}",
+    "envKeys": "Variables différentes"
   },
   "lane": {
     "title": "En construction",
@@ -1124,5 +1182,59 @@
     "longRunning": "En cours depuis longtemps",
     "showAll": "Afficher les {{count}}",
     "showLess": "Afficher moins"
+  },
+  "notifyTest": {
+    "send": "Envoyer un test",
+    "sending": "Envoi",
+    "ok": "Message de test envoyé",
+    "failed": "Échec du test : {{message}}"
+  },
+  "held": {
+    "nodeWaiting": "En attente du retour de {{node}}",
+    "node": "Il s'exécute automatiquement au retour du serveur et expire {{until}}. Annulez-le dans le menu de la ligne pour l'abandonner.",
+    "approval": "Une autre personne autorisée à déployer doit l’approuver avant son exécution.",
+    "approvalLink": "Approuver ou rejeter",
+    "freeze": "Il s’exécute automatiquement à la fin de la période de gel. Annulez-le dans le menu de la ligne pour l’abandonner.",
+    "freezeLink": "Voir les périodes de gel"
+  },
+  "probeForm": {
+    "currently": "Actuellement : {{probe}}, toutes les {{interval}}",
+    "notConfigured": "Actuellement : non configuré",
+    "tcpSummary": "connexion TCP au port du service",
+    "httpSummary": "{{scheme}} {{path}}, attend {{status}}",
+    "execToggle": "Exécuter une commande au lieu de HTTP",
+    "execToggleHelp": "Le code de sortie 0 dans le conteneur signifie sain.",
+    "tcpToggle": "Vérifier une connexion TCP au lieu de HTTP",
+    "tcpToggleHelp": "Sain lorsqu’une connexion au port du service s’ouvre.",
+    "command": "Commande",
+    "commandHelp": "Exécutée via /bin/sh -c dans le conteneur.",
+    "healthPath": "Chemin de santé",
+    "presetGroup": "Chemin prédéfini pour {{title}}",
+    "customPath": "Chemin personnalisé",
+    "noCheck": "Aucune vérification",
+    "presetHelp": "Un préréglage remplit aussi l’intervalle, le délai et le seuil d’échec.",
+    "path": "Chemin",
+    "probeOff": "La sonde n’est pas configurée.",
+    "advanced": "Avancé",
+    "https": "HTTPS",
+    "skipTls": "Ignorer la vérification TLS",
+    "skipTlsHelp": "Pour un certificat auto-signé dans le conteneur.",
+    "followRedirects": "Suivre les redirections",
+    "followRedirectsHelp": "Désactivé, la réponse 3xx elle-même est comparée au statut attendu.",
+    "expectedStatus": "Statut attendu",
+    "expectedStatusHelp": "Codes ou plages, p. ex. 200-399 ou 200,204.",
+    "hostHeader": "En-tête Host",
+    "interval": "Intervalle (secondes)",
+    "timeout": "Délai (secondes)",
+    "failures": "Seuil d’échec"
+  },
+  "probeDetect": {
+    "run": "Détection auto",
+    "running": "Détection...",
+    "probing": "Test du conteneur en cours, cela prend quelques secondes.",
+    "failed": "La détection automatique a échoué.",
+    "found": "Vérification fonctionnelle trouvée sur <code>{{path}}</code>.",
+    "useIt": "L’utiliser",
+    "use": "Utiliser"
   }
 }

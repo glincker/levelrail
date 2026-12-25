@@ -15,6 +15,47 @@
     "title": "古いベースイメージを使うアプリ: {{count}}",
     "action": "すべて再ビルド"
   },
+  "copySettings": {
+    "open": "設定のコピー元を選択",
+    "title": "デプロイ設定をコピー",
+    "description": "使いたい設定を持つアプリを選んでください。変更前にすべての差分を表示します。コピーによってアプリが再起動やデプロイされることはありません。",
+    "resultsTitle": "デプロイ設定のコピー: 結果",
+    "summary": "コピーした設定: {{ok}}件。すべてはコピーできなかったアプリ: {{apps}}件。",
+    "source": "コピー元",
+    "pickSource": "アプリを選択",
+    "sections": "コピーする設定",
+    "reset": "コピー元がデフォルトのままの設定もリセットする",
+    "spread": "再起動を分散する時間（分）",
+    "together": "{{n}}件のアプリが同時に再起動します。分散するには分数を入力してください。",
+    "listLabel": "アプリごとの差分",
+    "inherited": "デフォルト",
+    "change": "{{before}}から{{after}}へ",
+    "unchanged": "変更なし: {{n}}件",
+    "sourceEmpty": "{{app}}で未設定のためコピーしません: {{names}}",
+    "nothing": "この選択ではコピーするものがありません。",
+    "apply": "設定をコピー ({{n}})",
+    "retry": "再試行",
+    "section": {
+      "rollout": "ロールアウト",
+      "auto_rollback": "クラッシュループ時のロールバック",
+      "slo_rollback": "SLO消費時のロールバック",
+      "deploy_safety": "デプロイの安全設定",
+      "cancel_superseded": "古いデプロイのキャンセル",
+      "restart_schedule": "再起動スケジュール"
+    },
+    "status": {
+      "same": "同じ",
+      "would_copy": "コピー予定",
+      "copied": "コピー済み",
+      "changed": "プレビュー後に変更あり",
+      "source_empty": "コピー元で未設定",
+      "invalid": "適用不可",
+      "protected": "保護中",
+      "denied": "拒否",
+      "not_found": "見つかりません",
+      "failed": "失敗"
+    }
+  },
   "bulkBar": {
     "region": "一括操作",
     "selected": "{{count}}件選択中",
@@ -63,10 +104,14 @@
       "skipped": "スキップ",
       "error": "失敗"
     },
-    "force": "利用可能なレプリカの下限を下回るアプリも対象にする (保護されたアプリは引き続きスキップ)"
+    "force": "利用可能なレプリカの下限を下回るアプリも対象にする (保護されたアプリは引き続きスキップ)",
+    "keepFailed_one": "閉じて失敗した {{count}} 件を選択したままにする",
+    "keepFailed_other": "閉じて失敗した {{count}} 件を選択したままにする"
   },
   "description": "説明: {{text}}",
   "card": {
+    "copyLink": "{{name}} のリンクをコピー",
+    "showQr": "{{name}} の QR コードを表示",
     "showMore": "さらに表示 (残り {{count}} 件)",
     "noPreviewYet": "プレビューはまだありません",
     "previewQueued": "プレビューは待機中です",
@@ -156,6 +201,92 @@
     "stopTitle": "「{{name}}」を停止しますか?",
     "stopDescription": "実行中のコンテナは、アプリを再開するまで削除されます。設定、環境変数、ドメインは保持されます。",
     "cancel": "キャンセル",
-    "stopApp": "アプリを停止"
+    "stopApp": "アプリを停止",
+    "rollback": "ロールバック"
+  },
+  "registryLogin": {
+    "title": "レジストリのログイン",
+    "label": "イメージの取得に使うログイン",
+    "none": "なし (匿名で取得)",
+    "hint": "次回のイメージ取得時に {{host}} で使用されます。",
+    "unlisted": "保存済みログインを読み込めませんでした。",
+    "empty": "レジストリのログインはまだ保存されていません。",
+    "manage": "レジストリのログインを管理",
+    "save": "レジストリのログインを保存",
+    "saving": "保存中...",
+    "saved": "レジストリのログインを保存しました。"
+  },
+  "healthEditor": {
+    "title": "ヘルスチェック",
+    "readinessProbe": "Readiness プローブ",
+    "livenessProbe": "Liveness プローブ",
+    "startupProbe": "Startup プローブ",
+    "sameAsReadiness": "Readiness と同じ",
+    "save": "ヘルスチェックを保存",
+    "saving": "保存中...",
+    "saved": "ヘルスチェックを保存しました。"
+  },
+  "listFilter": {
+    "search": "アプリを検索",
+    "clear": "クリア"
+  },
+  "sort": {
+    "label": "並べ替え",
+    "name": "名前 A から Z",
+    "nameDesc": "名前 Z から A",
+    "health": "問題のあるもの順",
+    "loadedOnly": "読み込み済みの {{count}} 件のアプリ内で並べ替えています。残りを含めるには追加で読み込んでください。"
+  },
+  "callout": {
+    "title_other": "{{count}} 件のアプリが失敗しています",
+    "show": "失敗中を表示"
+  },
+  "sizes": {
+    "label": "サイズ",
+    "small": "小",
+    "medium": "中",
+    "large": "大",
+    "detected": "検出値",
+    "none": "制限なし",
+    "noneHint": "空きをすべて利用",
+    "memory": "{{memory}} MB",
+    "spec": "{{memory}} MB、CPU {{cpus}}",
+    "more": "スワップと CPU 固定",
+    "summary": {
+      "both": "各コンテナはメモリ {{memory}} MB、CPU {{cpus}} まで使用できます。",
+      "memoryOnly": "各コンテナはメモリ {{memory}} MB まで使用できます。CPU は制限されません。",
+      "cpuOnly": "各コンテナは CPU {{cpus}} まで使用できます。メモリは制限されません。",
+      "none": "制限なし。負荷の高いコンテナはこのサーバーの全リソースを使用できます。",
+      "incomplete": "サイズを選ぶか、下に値を入力してください。"
+    }
+  },
+  "healthQuick": {
+    "label": "かんたん設定",
+    "web": {
+      "title": "Web パスを検出",
+      "hint": "実行中のアプリで一般的なパスを試します"
+    },
+    "port": {
+      "title": "ポートの応答",
+      "hint": "ポートで待ち受けるすべてのアプリに対応"
+    },
+    "off": {
+      "title": "オフ",
+      "hint": "チェックを行いません"
+    },
+    "detecting": "一般的なパスを試しています。数秒かかります。",
+    "failed": "パスを検出できませんでした: {{message}}",
+    "several": "複数のパスが応答しました。1 つ選んでください:",
+    "nothing": "一般的なパスは応答しませんでした。ポートのチェックを使うか、下でパスを指定してください。",
+    "check": {
+      "port": "ポート",
+      "missing": "未設定のパス"
+    },
+    "summary": {
+      "readyOn": "準備チェック: {{check}}。新しいバージョンは合格後にのみトラフィックを受けます。",
+      "readyOff": "新しいバージョンは準備チェックなしでトラフィックを受けます。",
+      "liveOn": "稼働チェック: {{check}}。失敗が続くコンテナは再起動されます。",
+      "liveOff": "応答しないコンテナは再起動されません。"
+    }
   }
 }

@@ -65,7 +65,13 @@
     "save": "Save token",
     "saving": "Saving",
     "failed": "The token was not accepted. Check its permissions and try again.",
-    "useSettings": "Add the {{provider}} credentials in settings, or copy the records instead."
+    "useSettings": "Add the {{provider}} credentials in settings, or copy the records instead.",
+    "replace": "Replace token",
+    "replaceTitle": "Replace the Cloudflare token?",
+    "replaceWarning": "This replaces the stored token. Domains on the old account stop being managed.",
+    "addAccount": "Add another account",
+    "addNote": "Adds a Cloudflare account. Nothing is replaced.",
+    "storedFirst": "The stored DNS token is still used first for DNS records."
   },
   "review": {
     "host": "Mail host",
@@ -161,5 +167,21 @@
     "tokenCerts": "It also lets the mail host certificate renew automatically.",
     "failed": "Could not start the approval. Try connecting with a token instead.",
     "connectLink": "Connect"
+  },
+  "fix": {
+    "create": "Create DNS record",
+    "publish": "Publish through tunnel",
+    "replace": "Replace DNS record",
+    "confirm": "Confirm replace",
+    "working": "Working",
+    "warn": "This overwrites what is there now.",
+    "warnConnector": "This also switches this server to another tunnel.",
+    "done": "Done. Checking DNS.",
+    "slow": "Done. DNS is still updating.",
+    "exists": "The record is already there. Waiting for DNS.",
+    "noProvider": "No connected account can write records for this zone.",
+    "changed": "The plan changed since you reviewed it. Review it again.",
+    "refused": "Not published: {{reason}}",
+    "exposes": "Publishes {{target}} to the public internet."
   }
 }

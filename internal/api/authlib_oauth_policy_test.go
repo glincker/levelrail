@@ -80,6 +80,7 @@ func TestOAuthLibraryLinksVerifiedEmailsOnly(t *testing.T) {
 			if _, err := h.rt.libSessions.SyncUser(context.Background(), toLibUser(owner)); err != nil {
 				t.Fatal(err)
 			}
+			h.verifyEmail("owner@example.test")
 			rec := h.signIn(tc.provider, tc.id)
 			if got := oauthResult(rec); got != tc.want {
 				t.Fatalf("location = %q, want %q", got, tc.want)

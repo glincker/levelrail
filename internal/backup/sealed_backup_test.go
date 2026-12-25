@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"io"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -517,5 +518,41 @@ func TestScheduler_PruneGFS(t *testing.T) {
 		if _, ok := e.objs.objects["volumes/web/data/"+id]; ok {
 			t.Fatalf("%s object should be deleted", id)
 		}
+	}
+}
+
+func TestScheduler_PruneGFSKeepsNeededBackups(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		kept    map[string]string
+		keptErr error
+		refuse  map[string]error
+		want    []string
+	}{
+		{"needed backups stay and the rest still go", map[string]string{"b2": store.BackupKeptRestored, "b4": store.BackupKeptReferenced}, nil, nil, []string{"b0", "b1", "b2", "b4"}},
+		{"unreadable records prune nothing", nil, errors.New("database is locked"), nil, []string{"b0", "b1", "b2", "b3", "b4"}},
+		{"a refused row keeps its object", nil, nil, map[string]error{"b3": store.ErrBackupPinned}, []string{"b0", "b1", "b3"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e := newVolTestEnv(t, Opts{})
+			e.hist.policies["web/data"] = store.VolumeBackupPolicy{RetainDaily: 2}
+			e.hist.kept, e.hist.keptErr, e.hist.refuse = tc.kept, tc.keptErr, tc.refuse
+			base := time.Date(2026, 10, 10, 2, 0, 0, 0, time.UTC)
+			ids := []string{"b0", "b1", "b2", "b3", "b4"}
+			for i, id := range ids {
+				k := "volumes/web/data/" + id
+				e.objs.objects[k] = []byte(id)
+				e.hist.rows[id] = store.BackupHistory{ID: id, Status: store.BackupStatusSucceeded, ServiceName: "web", VolumeName: "data", TargetID: "bkt_test", ObjectKey: k, StartedAt: base.AddDate(0, 0, -i).Format(time.RFC3339)}
+			}
+			s := &Scheduler{Runner: e.runner, Deleter: e.objs, Policies: e.hist, GFS: e.hist}
+			s.pruneGFS(context.Background(), store.ServiceVolumeBackupConfig{ServiceName: "web", VolumeName: "data"})
+			for _, id := range ids {
+				_, row := e.hist.rows[id]
+				_, object := e.objs.objects["volumes/web/data/"+id]
+				if want := slices.Contains(tc.want, id); row != want || object != want {
+					t.Errorf("%s: row = %v, object = %v, want both %v", id, row, object, want)
+				}
+			}
+		})
 	}
 }

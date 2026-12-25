@@ -152,6 +152,9 @@
     "title": "Deployments",
     "viewAll": "Tout afficher",
     "none": "Aucun deploy pour l'instant.",
+    "deployNow": "Déployer maintenant",
+    "createApp": "Créer une application",
+    "createDatabase": "Créer une base de données",
     "col": {
       "commit": "Commit",
       "message": "Message",
@@ -165,15 +168,18 @@
     "copied": "Copié",
     "live": "En ligne",
     "rollback": "Rollback",
-    "logs": "Logs"
+    "logs": "Logs",
+    "compare": "Comparer"
   },
   "previews": {
     "title": "Previews récentes",
     "none": "Aucun environnement de preview pour l'instant.",
+    "setup": "Configurer les aperçus",
     "all": "Toutes les previews",
     "pr": "PR #{{number}}"
   },
   "detailsTrigger": "Configuration et diagnostic",
+  "moreTrigger": "Ressources, notes, liens et étiquettes",
   "activityLabel": "Activité",
   "activityTitle": "Activité",
   "activityViewAll": "Voir toute l'activité",
@@ -184,8 +190,6 @@
   "liveTrafficLabel": "Trafic et ressources en direct",
   "trafficUnavailable": "Les chiffres du trafic en direct sont indisponibles pour le moment.",
   "trafficRetry": "Réessayer",
-  "noTrafficTitle": "Pas encore de trafic",
-  "noTrafficHint": "Envoyez une requête pour voir les chiffres en direct.",
   "status": {
     "chips": "Statut",
     "openAnyway": "Ouvrir quand même",
@@ -258,21 +262,12 @@
         "hours_other": "{{count}} heures"
       }
     },
-    "deploy": {
-      "title": "Dernier déploiement"
-    },
     "health": {
       "title": "Vérifications d'état",
       "on": "Vérification d'état activée",
       "none": "Aucune vérification d'état",
       "add": "Ajouter une vérification d'état",
       "dismiss": "Masquer la suggestion de vérification d'état"
-    },
-    "warnings": {
-      "label_one": "{{count}} avertissement",
-      "label_other": "{{count}} avertissements",
-      "title_one": "{{count}} avertissement, ouvrir l'état",
-      "title_other": "{{count}} avertissements, ouvrir l'état"
     },
     "resources": "Ressources",
     "domains": "Domaines",
@@ -321,5 +316,38 @@
       "stop": "Arrêter :",
       "stopDetail": "supprime les conteneurs en cours. Configuration, environnement et domaines sont conservés."
     }
-  }
+  },
+  "runningNow": {
+    "label": "En cours d’exécution",
+    "since": "Actif depuis",
+    "replicas": "{{running}} réplicas sur {{total}} en cours",
+    "healthy": "{{healthy}} sur {{total}} en bonne santé",
+    "restarts": "Redémarrages : {{restarts}}"
+  },
+  "heroFacts": {
+    "lastDeploy": "Dernier déploiement",
+    "never": "Jamais",
+    "neverHint": "Déployez pour commencer",
+    "running": "{{running}}/{{total}}",
+    "runningHint": "Conteneurs actifs",
+    "stopped": "Arrêtée",
+    "unknown": "n. d.",
+    "resources": "CPU",
+    "noReading": "Pas encore de mesures",
+    "memory": "{{used}} sur {{limit}} de mémoire",
+    "memoryNoLimit": "{{used}} de mémoire, sans limite",
+    "requests": "Requêtes",
+    "traffic": "{{errors}} % d'erreurs, p95 {{ms}} ms",
+    "noRequests": "Aucune depuis {{minutes}} min",
+    "loading": "Lecture du trafic"
+  },
+  "deployActivity": {
+    "title": "Déploiements et activité"
+  },
+  "logs": {
+    "open": "Ouvrir les logs",
+    "empty": "Aucune sortie pour le moment.",
+    "unavailable": "Flux de logs indisponible."
+  },
+  "railLabel": "Détails de l'application"
 }

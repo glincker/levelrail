@@ -1,9 +1,10 @@
 import { lazy, Suspense, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { InfoGlassIcon, ShieldAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -21,8 +22,9 @@ const BackupSetupDialog = lazy(() =>
   })),
 )
 
-// The server words this blocker; matching its prefix turns it into a call to action.
-const NO_TARGET_PREFIX = 'no backup target is configured'
+// The API words these blockers; matching their prefix turns them into a call to action.
+const NO_TARGET_PREFIX = 'no saved backup target'
+const SERVER_OFFLINE_PREFIX = 'server not connected'
 
 /** CurrentVersionCard states what the database runs, how long it is supported and what blocks an upgrade. */
 export function CurrentVersionCard({
@@ -36,8 +38,12 @@ export function CurrentVersionCard({
   const { data: database } = useDatabase(databaseName)
   const [setupOpen, setSetupOpen] = useState(false)
   const needsTarget = data.blockers.some((b) => b.startsWith(NO_TARGET_PREFIX))
+  const serverOffline = data.blockers.some((b) =>
+    b.startsWith(SERVER_OFFLINE_PREFIX),
+  )
   const otherBlockers = data.blockers.filter(
-    (b) => !b.startsWith(NO_TARGET_PREFIX),
+    (b) =>
+      !b.startsWith(NO_TARGET_PREFIX) && !b.startsWith(SERVER_OFFLINE_PREFIX),
   )
   const { advice } = data
   const supportLabel =
@@ -115,6 +121,23 @@ export function CurrentVersionCard({
           </p>
         ) : null}
 
+        {serverOffline ? (
+          <Alert>
+            <AlertTitle>{t('current.serverOfflineTitle')}</AlertTitle>
+            <AlertDescription className="space-y-2">
+              <p>{t('current.serverOfflineBody')}</p>
+              {database?.node_id ? (
+                <Link
+                  to="/nodes/$id"
+                  params={{ id: database.node_id }}
+                  className={buttonVariants({ size: 'sm' })}
+                >
+                  {t('current.serverOfflineButton')}
+                </Link>
+              ) : null}
+            </AlertDescription>
+          </Alert>
+        ) : null}
         {needsTarget ? (
           <Alert>
             <AlertTitle>{t('current.backupCtaTitle')}</AlertTitle>

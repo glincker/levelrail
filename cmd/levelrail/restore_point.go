@@ -148,6 +148,17 @@ upgrade is running. Run it on the host as root.
   --stop-cmd / --start-cmd / --health-url   same meaning as for rollback
 `
 
+// warnRestorePoint says which containers the older release may remove, before anything is stopped.
+// The same rule as RestoreFromPoint decides whether the database is replaced at all.
+func warnRestorePoint(ctx context.Context, w io.Writer, currentSchema, pointSchema int, pointDB string) {
+	if currentSchema >= 0 && currentSchema == pointSchema {
+		return
+	}
+	ctx, cancel := context.WithTimeout(ctx, localContainerListTimeout)
+	defer cancel()
+	printOrphanHint(w, countOrphanedContainers(ctx, pointDB))
+}
+
 // runRestorePoint implements "levelrail restore-point".
 func runRestorePoint(ctx context.Context, args []string, dataDir string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("restore-point", flag.ContinueOnError)
@@ -185,8 +196,21 @@ func runRestorePoint(ctx context.Context, args []string, dataDir string, stdout 
 	deps := selfUpgradeDeps(f, exe, name, dataDir, live, healthBase, journal, logger)
 	wireSafetyNet(&deps, name, dataDir, live, healthBase, logger)
 
+	points := selfupgrade.NewRestorePoints(dataDir)
+	if pt, err := points.Get(id); err == nil && pt.HasBinary {
+		current, err := deps.DBSchema(ctx)
+		if err != nil {
+			current = -1
+		}
+		warn := stdout
+		if f.asJSON {
+			warn = os.Stderr
+		}
+		warnRestorePoint(ctx, warn, current, pt.Schema, points.DBPath(pt.ID))
+	}
+
 	signal.Ignore(syscall.SIGHUP, syscall.SIGINT, syscall.SIGTERM)
-	attempt, rerr := selfupgrade.RestoreFromPoint(ctx, deps, selfupgrade.NewRestorePoints(dataDir), id, newAttemptID(), f.initiator, version.Version)
+	attempt, rerr := selfupgrade.RestoreFromPoint(ctx, deps, points, id, newAttemptID(), f.initiator, version.Version)
 	recordAttempt(ctx, live, journal, logger)
 	if f.asJSON {
 		_ = json.NewEncoder(stdout).Encode(attempt)

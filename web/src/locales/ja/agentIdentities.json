@@ -166,6 +166,9 @@
   },
   "held": {
     "label": "エージェント保留中",
-    "context": "{{agent}}が上限に達しました: {{reason}}"
+    "context": "{{agent}}が上限に達しました: {{reason}}",
+    "forgeAccount": "{{provider}}に書き込み、アカウント: {{connection}}",
+    "forge": "{{provider}}に書き込み",
+    "defaultAccount": "既定のアカウント"
   }
 }

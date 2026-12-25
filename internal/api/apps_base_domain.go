@@ -9,7 +9,9 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/iac"
 	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/lanname"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -58,10 +60,29 @@ func (rt *Router) validateDNSAutomationFields(ctx context.Context, upd ingressSe
 	if err := validateHostname(base); err != nil {
 		return "apps_base_domain: " + err.Error(), nil
 	}
-	if z := rt.zoneLookup(ctx, "app."+base); !z.Found {
-		return "apps_base_domain must be inside a zone your DNS provider manages: " + z.Message, z.Zones
+	if rt.lanDNSCovers(ctx, base) {
+		return "", nil
+	}
+	if z := rt.zoneLookup(ctx, "app."+base); !z.Found && !rt.wildcardPointsHere(ctx, base) {
+		return appsBaseUnreachableMessage(base, z), z.Zones
 	}
 	return "", nil
+}
+
+func appsBaseUnreachableMessage(base string, z dnsZoneResponse) string {
+	return "apps_base_domain must be inside a zone your DNS provider manages: " + z.Message + ". Or point a wildcard record *." + base + " at this server first"
+}
+
+// wildcardPointsHere reports that any name under base already resolves to this server, so no provider has to add records.
+func (rt *Router) wildcardPointsHere(ctx context.Context, base string) bool {
+	expected := rt.advertisedPublicHost(ctx)
+	if expected == "" {
+		if ips := rt.detectedPublicIPs(ctx); len(ips) > 0 {
+			expected = ips[0]
+		}
+	}
+	status := rt.runDomainCheck(ctx, "*."+base, expected).Status
+	return status == domainCheckStatusConnected || status == domainCheckStatusPropagating
 }
 
 func (rt *Router) appsBaseDomain(ctx context.Context) string {
@@ -80,13 +101,18 @@ func appBaseHost(app, base string) string {
 	return label + "." + base
 }
 
-// attachAppsBaseDomain sets req.Domains to <app>.<base> for a new app that
-// came without any domain, and returns that host (or "").
+// attachAppsBaseDomain sets req.Domains to <app>.<base>, or <app>.local when local
+// names are on for new apps, for an app that came without a domain. It returns that host (or "").
+// An IaC create whose declared host waits for its protections gets none, since it would be open.
 func (rt *Router) attachAppsBaseDomain(ctx context.Context, req *appResource) string {
-	if len(req.Domains) > 0 {
+	if len(req.Domains) > 0 || iac.AutoDomainOff(ctx) {
 		return ""
 	}
-	host := appBaseHost(req.Name, rt.appsBaseDomain(ctx))
+	base := rt.appsBaseDomain(ctx)
+	if base == "" && rt.lanNamesForNewApps(ctx) {
+		base = lanname.Zone
+	}
+	host := appBaseHost(req.Name, base)
 	if host == "" {
 		return ""
 	}
@@ -101,6 +127,12 @@ func (rt *Router) attachAppsBaseDomain(ctx context.Context, req *appResource) st
 // domain is root-configured, so the app creator does not need root; a
 // wildcard record, when the policy asks for one, already covers the host.
 func (rt *Router) dnsForAutoDomain(ctx context.Context, r *http.Request, app, host string) *domainDNSResult {
+	if lanname.Supported(host) {
+		return &domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "this server answers for the name on the local network, no DNS record is needed"}
+	}
+	if rt.lanDNSOnly(ctx, host) {
+		return &domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "the connected local DNS server gets this name at its next sync"}
+	}
 	policy := rt.effectiveAutomation(ctx, r, nil)
 	if policy.WildcardForBaseDomain {
 		return &domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "covered by the wildcard record for the apps base domain"}
@@ -164,6 +196,11 @@ func (rt *Router) handleBackfillBaseDomain(w http.ResponseWriter, r *http.Reques
 			continue
 		}
 		if req.Confirm && canEdit {
+			if err := rt.appLockError(r.Context(), svc.Name); err != nil {
+				item.Status = "skipped: " + err.Error()
+				resp.Items = append(resp.Items, item)
+				continue
+			}
 			_, _, err := editor.EditServiceDomains(r.Context(), svc.Name, func(cur []string) ([]string, error) {
 				return applyDomainEdit(cur, []string{host}, nil)
 			})

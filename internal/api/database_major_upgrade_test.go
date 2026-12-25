@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/startorder"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -139,6 +141,167 @@ func TestMajorUpgradeRoutes(t *testing.T) {
 	list := do(http.MethodGet, "/api/v1/databases/main/major-upgrades", "")
 	if list.Code != http.StatusOK || !strings.Contains(list.Body.String(), `"id":"mu_done"`) || !strings.Contains(list.Body.String(), `"snapshot_volume":"db-main-data-pre16-x"`) {
 		t.Errorf("list: status = %d, body = %s", list.Code, list.Body.String())
+	}
+}
+
+type preflightUpgrader struct {
+	*fakeMajorUpgrader
+	reasons []string
+	err     error
+	during  func()
+}
+
+func (p *preflightUpgrader) PreflightMajorUpgrade(context.Context, string, string) ([]string, error) {
+	if p.during != nil {
+		p.during()
+	}
+	return p.reasons, p.err
+}
+
+func TestMajorUpgradeMySQLNeedsBackupAndCleanPreflight(t *testing.T) {
+	t.Parallel()
+	up := &preflightUpgrader{fakeMajorUpgrader: newFakeMajorUpgrader()}
+	db := openTestDB(t)
+	rt := NewRouter(discardLogger(), testBrand(), db, WithMajorUpgrader(up))
+	cookie := loginTestSession(t, rt, db)
+	mustCreateDatabase(t, rt, cookie, `{"name":"main","engine":"mysql","version":"8.0"}`)
+	start := func(want int, contains string) {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/databases/main/major-upgrade", `{"version":"8.4","confirm":"main"}`))
+		if rec.Code != want || !strings.Contains(rec.Body.String(), contains) {
+			t.Fatalf("status = %d, body = %s, want %d with %q", rec.Code, rec.Body.String(), want, contains)
+		}
+	}
+	start(http.StatusConflict, "no successful backup")
+
+	ctx, now := context.Background(), time.Now().UTC().Format(time.RFC3339)
+	if err := db.SaveBackupTarget(ctx, store.BackupTarget{ID: "tgt", Name: "t", Provider: "aws", Region: "us-east-1", Bucket: "b", CreatedAt: now}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.StartBackupHistory(ctx, store.BackupHistory{ID: "b1", DatabaseName: "main", TargetID: "tgt", ObjectKey: "k", StartedAt: now}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.FinishBackupHistory(ctx, "b1", store.BackupStatusSucceeded, 1, "sum", "", now); err != nil {
+		t.Fatal(err)
+	}
+	up.reasons = []string{"user reporting@%"}
+	start(http.StatusConflict, "user reporting@%")
+	up.reasons, up.err = nil, errors.New("exec failed")
+	start(http.StatusConflict, "could not be inspected")
+	up.err, up.during = nil, func() {
+		if err := db.StartRestoreHistory(ctx, store.RestoreHistory{ID: "rsh_1", DatabaseName: "main", BackupHistoryID: "b1", StartedAt: now}); err != nil {
+			t.Error(err)
+		}
+	}
+	start(http.StatusConflict, "a restore of this database is running")
+	up.during = nil
+	if err := db.FinishRestoreHistory(ctx, "rsh_1", store.BackupStatusSucceeded, "", now); err != nil {
+		t.Fatal(err)
+	}
+	if len(up.runs) != 0 {
+		t.Fatal("a refused upgrade was started")
+	}
+	start(http.StatusAccepted, `"to_version":"8.4"`)
+	if got := <-up.runs; got != [2]string{"main", "8.4"} {
+		t.Errorf("run = %v", got)
+	}
+}
+
+func TestStartIsRefusedWhileAMajorUpgradeRuns(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedSuspendedDatabase(t, db, "main")
+	if err := db.StartMajorUpgrade(t.Context(), store.MajorUpgrade{ID: "mu_1", DatabaseName: "main", FromVersion: "16", ToVersion: "17", StartedAt: "2026-10-05T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	start := func() int {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/databases/main/start", ""))
+		return rec.Code
+	}
+	if code := start(); code != http.StatusConflict {
+		t.Errorf("start = %d, want 409", code)
+	}
+	_, resp := dbBulkCall(t, rt, cookie, `{"action":"start","names":["main"]}`)
+	if got := dbBulkStatuses(resp)["main"]; got != bulkStatusSkipped || resp.Results[0].Message != databaseUpgradingMessage {
+		t.Errorf("bulk start = %+v", resp.Results)
+	}
+	d, err := db.GetDesiredDatabase(t.Context(), "main")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveProject(t.Context(), store.Project{ID: "proj_1", Name: "demo"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateDatabaseProject(t.Context(), d.Name, "proj_1"); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/projects/proj_1/start", ""))
+	if got := decodeProjectLifecycleResponse(t, rec); len(got.FailedDatabases) != 1 || len(got.SucceededDatabases) != 0 {
+		t.Errorf("project start = %+v, want main reported as failed", got)
+	}
+	if err := rt.SetWorkloadSuspended(t.Context(), startorder.Database("main"), false); !errors.Is(err, store.ErrDatabaseUpgradeActive) {
+		t.Errorf("ups restore = %v", err)
+	}
+	if !isSuspended(t, db, "main") {
+		t.Fatal("the database was started during the upgrade")
+	}
+	if err := db.FinishMajorUpgrade(t.Context(), "mu_1", store.BackupStatusSucceeded, "", "2026-10-05T00:01:00Z"); err != nil {
+		t.Fatal(err)
+	}
+	if code := start(); code != http.StatusOK {
+		t.Errorf("start after the upgrade = %d, want 200", code)
+	}
+}
+
+type runningPITR struct{ PITRRestoreHistoryStore }
+
+func (runningPITR) ListPITRRestoreHistory(context.Context, string) ([]store.PITRRestoreHistory, error) {
+	return []store.PITRRestoreHistory{{ID: "p1", DatabaseName: "main", Status: store.BackupStatusRunning}}, nil
+}
+
+func TestMajorUpgradeAndRollbackRefusedDuringOtherVolumeWork(t *testing.T) {
+	t.Parallel()
+	up, db := newFakeMajorUpgrader(), openTestDB(t)
+	rt := NewRouter(discardLogger(), testBrand(), db, WithMajorUpgrader(up))
+	cookie := loginTestSession(t, rt, db)
+	mustCreateDatabase(t, rt, cookie, `{"name":"main","engine":"postgres","version":"16"}`)
+	ctx := t.Context()
+	if err := db.StartMajorUpgrade(ctx, store.MajorUpgrade{ID: "mu_1", DatabaseName: "main", FromVersion: "15", ToVersion: "16", StartedAt: "2026-10-05T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateMajorUpgradePhase(ctx, "mu_1", "handover", "snap"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.FinishMajorUpgrade(ctx, "mu_1", store.BackupStatusSucceeded, "", "2026-10-05T00:05:00Z"); err != nil {
+		t.Fatal(err)
+	}
+	refused := func(contains string) {
+		t.Helper()
+		for path, body := range map[string]string{"major-upgrade": `{"version":"17","confirm":"main"}`, "major-upgrades/mu_1/rollback": `{"confirm":"main"}`} {
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/databases/main/"+path, body))
+			if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), contains) {
+				t.Errorf("%s = %d %s, want 409 with %q", path, rec.Code, rec.Body.String(), contains)
+			}
+		}
+	}
+	run := store.DBUpgradeRun{ID: "dbu_1", DatabaseName: "main", Engine: "postgres", FromVersion: "16", ToVersion: "16.1", Kind: "patch", Source: store.DBUpgradeSourceManual, State: store.DBUpgradeStateUpgrading, CreatedAt: "2026-10-10T00:00:00Z"}
+	if err := db.CreateDBUpgradeRun(ctx, run); err != nil {
+		t.Fatal(err)
+	}
+	refused("patch or minor upgrade")
+	run.State = store.DBUpgradeStateSucceeded
+	if err := db.UpdateDBUpgradeRun(ctx, run); err != nil {
+		t.Fatal(err)
+	}
+	rt.pitrRestoreHistory = runningPITR{db}
+	refused("point-in-time restore")
+	if len(up.runs)+len(up.rollback) != 0 {
+		t.Error("a refused request reached the runner")
 	}
 }
 

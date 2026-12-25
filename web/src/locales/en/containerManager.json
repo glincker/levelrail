@@ -21,7 +21,13 @@
     "removed": "Removed image {{name}}.",
     "actionsFor": "Actions for {{name}}",
     "emptyTitle": "No images",
-    "emptyDescription": "No images on this node yet."
+    "emptyDescription": "No images on this node yet.",
+    "retry": "Retry",
+    "filter": "Filter by tag",
+    "noMatch": "No images match that tag.",
+    "copy": "Copy image reference",
+    "copied": "Image reference copied.",
+    "copyFailed": "Could not copy to the clipboard."
   },
   "events": {
     "title": "Docker events",

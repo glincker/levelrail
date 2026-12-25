@@ -27,8 +27,8 @@ type envSettingsResponse struct {
 	SecretsConfigured  bool            `json:"secrets_configured"`
 }
 
-func (rt *Router) envSettingsResponse(s store.AppEnvSettings) envSettingsResponse {
-	policy, valid := revealPolicy()
+func (rt *Router) envSettingsResponse(ctx context.Context, s store.AppEnvSettings) envSettingsResponse {
+	policy, valid := rt.revealPolicy(ctx)
 	overrides := s.SensitiveOverrides
 	if overrides == nil {
 		overrides = map[string]bool{}
@@ -52,7 +52,7 @@ func (rt *Router) handleGetEnvSettings(w http.ResponseWriter, r *http.Request) {
 		writeCodedError(w, http.StatusServiceUnavailable, errCodeRevealSettingsFailed, "could not read this app's protection settings, try again")
 		return
 	}
-	writeJSON(w, http.StatusOK, rt.envSettingsResponse(s))
+	writeJSON(w, http.StatusOK, rt.envSettingsResponse(r.Context(), s))
 }
 
 type putEnvSettingsRequest struct {
@@ -137,7 +137,7 @@ func (rt *Router) handlePutEnvSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.logger.Info("api: env settings changed", slog.String("name", name), slog.Int("overrides", len(next.SensitiveOverrides)), slog.Bool("write_only", next.SecretsWriteOnly))
-	writeJSON(w, http.StatusOK, rt.envSettingsResponse(next))
+	writeJSON(w, http.StatusOK, rt.envSettingsResponse(r.Context(), next))
 }
 
 type plainEnvKeyRemover interface {
@@ -200,7 +200,7 @@ func (rt *Router) handleConvertEnvToSecret(w http.ResponseWriter, r *http.Reques
 
 // buildTimeEnvPrefixes are the framework prefixes whose values are inlined
 // into the client bundle at build, so a change needs a rebuild to show.
-var buildTimeEnvPrefixes = []string{"NEXT_PUBLIC_", "VITE_"}
+var buildTimeEnvPrefixes = []string{"NEXT_PUBLIC_", "VITE_", "REACT_APP_", "GATSBY_", "VUE_APP_", "EXPO_PUBLIC_"}
 
 // buildTimeEnvChanges returns the sorted build-time keys added, removed or
 // changed between two env maps.

@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -88,5 +89,26 @@ func TestSleepBulkPlanApplyAndAuthz(t *testing.T) {
 	}
 	if got := call(operator.ID, "/api/v1/sleep/bulk"); got["web"] != bulkDone || got["main"] != bulkDone {
 		t.Fatalf("apply = %v", got)
+	}
+}
+
+func TestSleepBulkAgentStaysInItsProjects(t *testing.T) {
+	rt, db, _, token := heldDeploySetup(t)
+	otherProjectApp(t, db, "other")
+	setAgentSetting(t, rt, runtimesettings.KeyAgentWriteScope, `"projects"`)
+	setAgentSetting(t, rt, runtimesettings.KeyAgentWriteProjects, `["proj_global"]`)
+	actor, err := rt.requestSleepActor(bearerRequest(http.MethodPost, "/api/v1/sleep/bulk", "", token))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]bool{"devapp": true, "other": false} {
+		it := sleepBulkItem{Kind: bulkKindApp, Name: name}
+		ok, err := rt.authorizeBulkItem(t.Context(), actor, sleepActionSleep, &it)
+		if err != nil || ok != want {
+			t.Errorf("%s allowed = %v %v, want %v", name, ok, err, want)
+		}
+		if !want && (it.Status != bulkDenied || it.Reasons[0].Detail != msgAgentOutOfScope) {
+			t.Errorf("%s = %+v, want denied as out of scope", name, it)
+		}
 	}
 }

@@ -125,6 +125,12 @@ Token cost per mode and the budget tests.
 Each agent has an `on_exceed` setting next to its daily caps: `refuse` (default, the request gets a 429) or `hold`.
 Set it with `agents budget <id> --on-exceed hold` or `PUT /api/v1/agents/{id}/budget`.
 
+The deploy cap counts every call that changes which version serves: deploys, builds, compose deploys, rollbacks, promotions,
+template upgrades, static site and function releases, canary and split weight changes, and scheduling a deploy or creating an app.
+A pipeline run, rerun, retry or replay counts when the pipeline has a deploy, promote or rollback step. An app update counts
+only when it changes the image, and a preview or dry run does not count. One call costs one deploy, so a bulk or project
+deploy costs 1 however many apps it covers.
+
 With `hold`, a deploy or delete past the cap does not run. It creates one entry in the normal deploy approvals queue and
 the call returns 202 with `approval_id` and a message. Repeating the call while it waits reuses the same approval. A person
 with the deploy ability (delete also needs write) approves or rejects it in the approvals queue. After an approval the agent

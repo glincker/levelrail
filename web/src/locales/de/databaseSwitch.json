@@ -1,0 +1,83 @@
+{
+  "column": "Apps verschieben",
+  "open": "Apps hierher verschieben",
+  "title": "Apps auf diese Datenbank verschieben",
+  "backTitle": "Apps zurückverschieben",
+  "subtitle": "Von {{from}} nach {{to}}",
+  "checking": "Beide Datenbanken und alle verknüpften Apps werden geprüft...",
+  "close": "Schließen",
+  "confirm": "Apps verschieben",
+  "goBack": "Zurückgehen",
+  "tryLeft": "Verbleibende Verknüpfungen erneut versuchen",
+  "keepOpen": "Lass diese Seite offen, bis der Lauf beendet ist.",
+  "planLabel": "Apps und Variablen, die verschoben werden",
+  "none": "Keine für dich sichtbare App ist mit {{from}} verknüpft.",
+  "noneMovable": "Keine App kann verschoben werden. Die Gründe stehen oben.",
+  "notMoved": "Nicht verschoben: {{reason}}",
+  "typeName": "Gib {{to}} zur Bestätigung ein",
+  "oneAtATime": "Jede App wird neu gestartet, eine nach der anderen. Bis die letzte verschoben ist, schreiben Apps in beide Datenbanken.",
+  "lost": "Daten, die seit der Sicherung in {{from}} geschrieben wurden, sind nicht in {{to}}.",
+  "kept": "{{from}} bleibt erhalten und wird nicht gelöscht.",
+  "appYaml": "Ein späteres Deployment einer app.yaml, die {{from}} nennt, verschiebt die App zurück. Ändere es auch dort.",
+  "hidden": "Apps, die du nicht sehen kannst, werden nicht aufgeführt.",
+  "unrestarted": "Diese Apps sind mit {{to}} verknüpft, wurden aber seit der Änderung ihrer Variablen nicht neu gestartet. Prüfe sie und wende die ausstehenden Änderungen auf der App-Seite an:",
+  "unrestartedUnknown": "Es konnte nicht geprüft werden, ob eine App noch auf einen Neustart wartet.",
+  "progress": "Verschobene Apps: {{done}} von {{total}}",
+  "unverified": "Der Server konnte die Container nicht anzeigen. Prüfe von Hand, ob die App funktioniert.",
+  "goBackNote": "{{from}} bleibt erhalten. Zurückgehen geht nur, solange dieses Fenster offen ist. In {{to}} geschriebene Daten bleiben dort.",
+  "warning": {
+    "noRestore": "Es wurde keine abgeschlossene Wiederherstellung zwischen {{from}} und {{to}} gefunden. Prüfe, ob {{to}} die Daten enthält, die diese Apps brauchen.",
+    "versions": "Die Versionen unterscheiden sich: {{engine}} {{fromVersion}} und {{toVersion}}.",
+    "backupSchedule": "{{from}} hat einen Sicherungsplan und {{to}} hat keinen."
+  },
+  "blocked": {
+    "managed": "sie wird vom Stack {{detail}} verwaltet, ändere die Datenbank in dessen Stack-Datei",
+    "oneShot": "sie läuft nur einmal bis zum Ende, ein Neustart würde ihren Job erneut ausführen",
+    "stopped": "sie ist gestoppt, starte sie zuerst",
+    "compose": "sie ist ein Dienst des Compose-Stacks {{detail}}, ändere die Datenbank in der Compose-Datei",
+    "pending": "sie hat gespeicherte Änderungen, die ein Neustart mit anwenden würde ({{detail}}), wende sie zuerst an"
+  },
+  "state": {
+    "waiting": "Wartet",
+    "moving": "Wird verschoben",
+    "moved": "Verschoben",
+    "unverified": "Verschoben, nicht geprüft",
+    "failed": "Fehlgeschlagen",
+    "notStarted": "Nicht begonnen",
+    "blocked": "Nicht verschoben"
+  },
+  "undo": {
+    "untouched": "Die App wurde nicht geändert.",
+    "restored": "Die App wurde auf {{from}} zurückgesetzt und ein Neustart angefordert. Prüfe, ob sie läuft.",
+    "pendingChange": "Die App wurde auf {{from}} zurückgesetzt und nicht neu gestartet. Sie zeigt eine ausstehende Änderung: wende sie auf der App-Seite an, bevor du es erneut versuchst.",
+    "restartNeeded": "Die App wurde auf {{from}} zurückgesetzt, aber der Neustart schlug fehl. Bis zu einem Neustart läuft sie eventuell noch auf {{to}}.",
+    "mayChange": "Auf das Verschieben kam keine Antwort. Die App zeigt jetzt auf {{from}}, aber ihre Variable kann sich noch auf {{to}} ändern. Prüfe ihre Variablen, bevor du eine ausstehende Änderung anwendest oder sie neu startest.",
+    "stuck": "Die App konnte nicht zurückgesetzt werden. Sie zeigt eventuell noch auf {{to}}. Prüfe ihre Variablen, bevor du sie neu startest."
+  },
+  "observed": {
+    "from": "{{envVar}} zeigt jetzt auf {{from}}",
+    "to": "{{envVar}} zeigt jetzt auf {{to}}",
+    "unknown": "{{envVar}}: Ziel konnte nicht gelesen werden"
+  },
+  "error": {
+    "same": "Alte und neue Datenbank sind dieselbe.",
+    "engines": "{{from}} ist {{fromEngine}} und {{to}} ist {{toEngine}}. Apps können nur zur selben Engine wechseln.",
+    "oldServer": "Dieser Server kann Datenbankverknüpfungen noch nicht verschieben. Aktualisiere ihn zuerst.",
+    "notProvisioned": "{{to}} ist nicht bereit ({{status}}). Warte, bis sie läuft.",
+    "targetStopped": "{{to}} ist gestoppt. Starte sie zuerst.",
+    "targetNotReady": "{{to}} ist noch nicht bereit. Warte, bis sie läuft.",
+    "restoreUnfinished": "Die Wiederherstellung in {{to}} hat den Status {{status}}, daher wurde keine App verschoben. Warte auf den Erfolg oder stelle erneut wieder her.",
+    "notLinked": "{{app}} verknüpft {{envVar}} nicht mehr mit {{from}}.",
+    "selectedBlocked": "{{app}} kann nicht verschoben werden: {{detail}}",
+    "changed": "Die Datenbanken oder ihre Verknüpfungen haben sich seit der Anzeige des Plans geändert, daher wurde nichts verschoben. Lies den neuen Plan und bestätige erneut.",
+    "nowBlocked": "Nicht geändert: {{detail}}",
+    "cannotRestart": "Nicht geändert, die App kann jetzt nicht neu gestartet werden: {{detail}}",
+    "unreadable": "Der Zustand der App konnte nicht gelesen werden: {{detail}}",
+    "linkFailed": "Das Verschieben von {{envVar}} schlug fehl oder gab keine klare Antwort: {{detail}}",
+    "noNetwork": "Die App läuft auf einem anderen Server als {{to}} und es gibt kein privates Netzwerk dazwischen.",
+    "restartFailed": "Der Neustart schlug fehl oder gab keine klare Antwort: {{detail}}",
+    "noRestart": "Der Server hat keinen Neustart der App erfasst.",
+    "deployFailed": "Die App ist auf {{to}} nicht gestartet: {{detail}}",
+    "timeout": "Die App lief nicht rechtzeitig auf {{to}}."
+  }
+}

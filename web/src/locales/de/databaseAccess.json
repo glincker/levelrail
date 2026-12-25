@@ -64,7 +64,13 @@
     "deleteBody": "Die Anmeldung wird entfernt und ihre Sitzungen enden. Was sie erstellt hat, bleibt erhalten und wird an die Admin-Rolle übergeben.",
     "deleteConfirm": "Benutzer löschen",
     "cancel": "Abbrechen",
-    "rotateRestarted": "Neu gestartet, um die neuen Zugangsdaten zu übernehmen: {{apps}}."
+    "rotateRestarted": "Neu gestartet, um die neuen Zugangsdaten zu übernehmen: {{apps}}.",
+    "rotateConfirmTitle": "Passwort für {{name}} rotieren?",
+    "rotateConsequence": "{{name}} erhält ein neues Passwort und offene Sitzungen enden. Verbundene Apps können neu starten oder den Zugriff verlieren.",
+    "disableConfirmTitle": "{{name}} deaktivieren?",
+    "disableConsequence": "{{name}} kann sich nicht mehr anmelden. Verbundene Apps können den Zugriff verlieren.",
+    "copyName": "Benutzername {{name}} kopieren",
+    "nameCopied": "Benutzername kopiert"
   },
   "create": {
     "title": "Datenbankbenutzer erstellen",

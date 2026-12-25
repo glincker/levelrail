@@ -56,6 +56,9 @@ Removes exactly the named Docker volumes, after the control plane
 re-confirms each one is still genuinely orphaned. Run "%[1]s
 volumes-orphaned" first to see what's actually safe to remove; there is
 no flag that deletes every currently orphaned volume sight unseen.
+A db- volume holds database data. It is removed only when no database
+that exists or can still be restored owns it, and only on the control
+plane server. This cannot be undone.
 Requires an admin/root-scoped token, the same as "%[1]s system-prune".
 
 Flags:

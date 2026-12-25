@@ -18,6 +18,7 @@
     "description": "Processos em segundo plano criados a partir da mesma imagem. O próximo deploy do app.yaml que declarar processes define as quantidades novamente.",
     "replicas": "Réplicas de {{name}}",
     "stopped": "Parado",
+    "running": "{{running}}/{{replicas}} em execução",
     "release": "Comando de release",
     "retry": "Tentar o release novamente",
     "output": "Saída do release",
@@ -28,5 +29,22 @@
       "failed": "Falhou",
       "skipped": "Ignorado"
     }
+  },
+  "backing": {
+    "restartHint": "Reinicie o app para aplicar a mudança.",
+    "restartNow": "Reiniciar app",
+    "restarted": "{{app}} está reiniciando.",
+    "backUpNow": "Fazer backup agora",
+    "backupsRestore": "Backups e restauração",
+    "openDatabase": "Abrir banco de dados",
+    "provisioning": "Provisionando. A variável é resolvida quando ele estiver em execução.",
+    "failed": "Falha na configuração",
+    "backupStarted": "Backup de {{name}} iniciado.",
+    "backupFailed": "Não foi possível iniciar o backup.",
+    "title": "Serviços",
+    "addStorage": "Adicionar armazenamento",
+    "manage": "Gerenciar serviços",
+    "variables": "Variáveis injetadas",
+    "connectBucket": "Conectar um bucket"
   }
 }

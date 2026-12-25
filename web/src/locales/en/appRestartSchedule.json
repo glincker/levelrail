@@ -16,5 +16,11 @@
   "cleared": "Restart schedule cleared",
   "failed": "Restart schedule change failed",
   "clear": "Clear schedule",
-  "hint": "For example 0 3 * * * or @every 24h. Stopped apps, protected environments, freezes and running deploys are skipped, never forced."
+  "hint": "For example 0 3 * * * or @every 24h. Stopped apps, protected environments, freezes and running deploys are skipped, never forced.",
+  "presets": {
+    "label": "Presets",
+    "daily": "Daily at 03:00",
+    "weekly": "Weekly on Sunday",
+    "halfDay": "Every 12 hours"
+  }
 }

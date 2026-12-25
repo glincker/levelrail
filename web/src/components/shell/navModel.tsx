@@ -11,6 +11,7 @@ export type GlobalTo =
   | '/launch'
   | '/status'
   | '/incidents'
+  | '/recover'
   | '/apps'
   | '/deployments'
   | '/functions'
@@ -32,6 +33,7 @@ export type GlobalTo =
   | '/hubs/digitalocean'
   | '/projects'
   | '/templates'
+  | '/templates/sources'
   | '/tags'
   | '/variables'
   | '/sources'
@@ -64,6 +66,7 @@ export type GlobalTo =
   | '/pipelines/build-server'
   | '/update-center'
   | '/inbox'
+  | '/errors'
   | '/approvals'
   | '/alerts'
   | '/settings'
@@ -214,7 +217,7 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         label: 'Alerts',
         to: '/alerts',
         icon: glass('Bell'),
-        alsoActive: ['/incidents'],
+        alsoActive: ['/incidents', '/recover', '/errors'],
       },
       {
         id: 'query',
@@ -423,7 +426,15 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
   ),
   folded('service-map', 'Service map', '/network/service-map', glass('Share2')),
   folded('incidents', 'Incidents', '/incidents', glass('Activity')),
+  folded('recover', 'Outage recovery', '/recover', glass('Activity')),
+  folded('errors', 'Errors', '/errors', glass('Bug')),
   folded('status', 'Status', '/status', glass('Activity')),
+  folded(
+    'template-sources',
+    'Template sources',
+    '/templates/sources',
+    glass('LayoutGrid'),
+  ),
   folded('tags', 'Tags', '/tags', glass('List')),
   folded('variables', 'Variables', '/variables', glass('Braces')),
   folded('sources', 'Sources', '/sources', glass('GitBranch')),

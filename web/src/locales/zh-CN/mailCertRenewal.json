@@ -1,0 +1,98 @@
+{
+  "action": {
+    "start": "使用免费证书并自动续期",
+    "manage": "更改续期设置"
+  },
+  "title": "{{host}} 的免费证书",
+  "subtitle": "在您确认之前不会有任何更改。",
+  "reading": "正在检查所需条件",
+  "needTitle": "必须满足的条件",
+  "needDns": "名称 {{host}} 指向此服务器，中间没有 Web 代理。",
+  "needPort": "可以从互联网访问此服务器的 80 端口，或者已连接您的 DNS 提供商。",
+  "needMail": "邮件服务器正在运行。它会重启一次。",
+  "checksTitle": "检查",
+  "changesTitle": "将要更改的内容",
+  "nothing": "没有任何更改。",
+  "none": "无",
+  "autoRenew": "从现在起自动续期",
+  "autoRenewHint": "每个新证书都会先经过测试。在新证书可用之前，旧证书会保留。",
+  "offNote": "将关闭自动续期。当前证书会继续使用到到期为止。",
+  "restartNow": "立即重启邮件服务器，而不是只在重启时段内",
+  "window": "重启时段：{{window}}",
+  "portOpen": "80 端口已开放，我已自行检查",
+  "email": "联系地址",
+  "emailHint": "证书颁发机构会向此地址发送邮件。",
+  "admin": "这会更改整个服务器的设置，因此必须由管理员启动。",
+  "start": "获取并安装",
+  "turnOff": "关闭续期",
+  "checkAgain": "重新检查",
+  "close": "关闭",
+  "running": {
+    "ordering": "正在等待证书。这可能需要几分钟。",
+    "installing": "正在安装证书并重启邮件服务器。"
+  },
+  "leave": "您可以关闭此窗口，任务会继续进行。",
+  "done": "{{host}} 现在使用受信任的证书，有效期至 {{date}}。",
+  "doneAuto": "它会自动续期。",
+  "doneOnce": "它不会自动续期。",
+  "offDone": "自动续期已关闭。",
+  "scheduled": "证书已就绪。将在重启时段开始时安装：{{date}}。",
+  "replaced": "另一个更改取代了此操作。请查看证书卡片。",
+  "state": {
+    "on": "自动续期",
+    "off": "不自动续期",
+    "next": "下次续期：{{date}}",
+    "nextTry": "下次尝试：{{date}}",
+    "waiting": "新证书正在等待重启时段：{{date}}"
+  },
+  "source": {
+    "self-signed": "由邮件服务器自行生成",
+    "provided": "您自己的文件",
+    "uploaded": "已上传",
+    "automatic": "免费，来自此服务器"
+  },
+  "check": {
+    "pass": "正常",
+    "warn": "注意",
+    "fail": "需要处理",
+    "skipped": "不需要"
+  },
+  "change": {
+    "certificate": "证书",
+    "web_address": "邮件应用的网址，会在该处打开网页邮箱",
+    "public_certs": "此服务器上所有域名的免费证书",
+    "stored_certificate": "此名称已存储的证书",
+    "auto_renew": "自动续期",
+    "system_mail": "系统邮件信任的证书",
+    "restart": "重启邮件服务器"
+  },
+  "value": {
+    "enabled": "开启",
+    "disabled": "关闭",
+    "old": "旧",
+    "new": "新",
+    "now": "立即",
+    "window": "在重启时段内",
+    "trusted": "受信任",
+    "untrusted": "不受信任"
+  },
+  "fail": {
+    "own_files": "邮件应用使用您自己放置的证书文件。这些文件永远不会被替换。请先清空邮件应用的两个文件设置。",
+    "host_changed": "邮件服务器的主机名已更改。请为新名称重新开始。",
+    "locked": "邮件应用已锁定。请解锁后重试。",
+    "protected": "邮件应用有等待批准的已保存更改。请先让人批准。",
+    "web_address_removed": "邮件主机名不再是邮件应用的网址。请重新开始以添加它。",
+    "access_lost": "启动此操作的人已无权更改邮件应用。需要由有权限的人重新启动。",
+    "order_failed": "证书颁发机构没有签发证书。",
+    "certificate_missing": "此服务器上已没有该证书。请重新开始。",
+    "not_answering": "邮件服务器没有响应。请启动邮件应用。",
+    "volume": "运行邮件应用的服务器无法访问，或无法保存私有文件。",
+    "rolled_back": "邮件服务器未能使用新证书启动，因此已恢复旧证书。如果已开启自动续期，系统会自动重试；否则请重新开始。",
+    "rollback_failed": "新证书失败，旧证书也无法恢复。请立即检查邮件应用。",
+    "install_failed": "无法写入证书。仍在使用旧证书。请检查可用磁盘空间。"
+  },
+  "left": {
+    "web_address": "{{host}} 仍是邮件应用的网址，会打开网页邮箱。要移除它，请在邮件应用的域名中删除，或运行：",
+    "public_certs": "此服务器上所有域名的免费证书仍保持开启。管理员可以在域名和 HTTPS 设置中关闭，或运行："
+  }
+}

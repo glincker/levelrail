@@ -10,9 +10,11 @@ export interface GuestLink {
   status: 'active' | 'expired' | 'revoked'
 }
 
-const key = (appName: string) => ['apps', appName, 'guest-links'] as const
-const path = (appName: string) =>
-  `/api/v1/apps/${encodeURIComponent(appName)}/guest-links`
+// With a pull request number the links open that preview instead of the app.
+const key = (appName: string, pr?: number) =>
+  ['apps', appName, 'guest-links', pr ?? 'app'] as const
+const path = (appName: string, pr?: number) =>
+  `/api/v1/apps/${encodeURIComponent(appName)}${pr === undefined ? '' : `/previews/${pr}`}/guest-links`
 
 async function request(url: string, init?: RequestInit): Promise<Response> {
   const res = await fetch(url, init)
@@ -25,40 +27,40 @@ async function request(url: string, init?: RequestInit): Promise<Response> {
   return res
 }
 
-export function useGuestLinks(appName: string, enabled: boolean) {
+export function useGuestLinks(appName: string, enabled: boolean, pr?: number) {
   return useQuery({
-    queryKey: key(appName),
+    queryKey: key(appName, pr),
     queryFn: async () =>
-      (await (await request(path(appName))).json()) as GuestLink[],
+      (await (await request(path(appName, pr))).json()) as GuestLink[],
     enabled,
     staleTime: 30_000,
   })
 }
 
-export function useCreateGuestLink(appName: string) {
+export function useCreateGuestLink(appName: string, pr?: number) {
   return useApiMutation({
     fn: async (body: { label: string; expires_in: string }) => {
-      const res = await request(path(appName), {
+      const res = await request(path(appName, pr), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       })
       return (await res.json()) as GuestLink & { url: string }
     },
-    invalidate: [key(appName)],
+    invalidate: [key(appName, pr)],
     // The response carries the secret, so it is not kept in the cache.
     gcTime: 0,
   })
 }
 
-export function useRevokeGuestLink(appName: string) {
+export function useRevokeGuestLink(appName: string, pr?: number) {
   return useApiMutation({
     fn: async (id: string) => {
-      await request(`${path(appName)}/${encodeURIComponent(id)}`, {
+      await request(`${path(appName, pr)}/${encodeURIComponent(id)}`, {
         method: 'DELETE',
       })
     },
-    invalidate: [key(appName)],
+    invalidate: [key(appName, pr)],
   })
 }
 

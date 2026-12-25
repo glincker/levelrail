@@ -87,13 +87,15 @@ export function useSetPreviewPolicy(appName: string) {
 
 export interface ApprovePreviewArgs {
   prNumber: number
+  // The commit the reviewer saw; the server refuses any other.
+  headSha: string
   shareSecrets: boolean
 }
 
 export function useApprovePreviewEnvironment(appName: string) {
   const queryClient = useQueryClient()
   return useMutation<void, ApiError, ApprovePreviewArgs>({
-    mutationFn: async ({ prNumber, shareSecrets }) => {
+    mutationFn: async ({ prNumber, headSha, shareSecrets }) => {
       const res = await fetch(
         `/api/v1/apps/${encodeURIComponent(appName)}/previews/${prNumber}/approve`,
         {
@@ -101,8 +103,8 @@ export function useApprovePreviewEnvironment(appName: string) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(
             shareSecrets
-              ? { confirm: true, share_secrets: true }
-              : { confirm: true },
+              ? { confirm: true, head_sha: headSha, share_secrets: true }
+              : { confirm: true, head_sha: headSha },
           ),
         },
       )

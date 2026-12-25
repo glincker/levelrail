@@ -9,6 +9,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
+	"github.com/aws/smithy-go"
 )
 
 // fakeEC2 is a hand-written fake for ec2API, the same "narrow interface
@@ -431,6 +432,28 @@ func TestAWS_GetServer_NotFound(t *testing.T) {
 	a := newTestAWS(fake)
 	if _, _, err := a.GetServer(context.Background(), "us-east-1/i-missing"); err == nil {
 		t.Error("GetServer: want error when the instance isn't found")
+	}
+}
+
+func TestAWS_ServerRemoved(t *testing.T) {
+	listed := func(state types.InstanceStateName) *fakeEC2 {
+		return &fakeEC2{describeOut: &ec2.DescribeInstancesOutput{Reservations: []types.Reservation{{Instances: []types.Instance{{State: &types.InstanceState{Name: state}}}}}}}
+	}
+	for name, tc := range map[string]struct {
+		fake         *fakeEC2
+		gone, failed bool
+	}{
+		"terminated":    {fake: listed(types.InstanceStateNameTerminated), gone: true},
+		"shutting down": {fake: listed(types.InstanceStateNameShuttingDown)},
+		"stopped":       {fake: listed(types.InstanceStateNameStopped)},
+		"not found":     {fake: &fakeEC2{describeErr: &smithy.GenericAPIError{Code: "InvalidInstanceID.NotFound"}}, gone: true},
+		"no permission": {fake: &fakeEC2{describeErr: &smithy.GenericAPIError{Code: "UnauthorizedOperation"}}, failed: true},
+		"empty answer":  {fake: &fakeEC2{describeOut: &ec2.DescribeInstancesOutput{}}, failed: true},
+	} {
+		gone, err := newTestAWS(tc.fake).ServerRemoved(context.Background(), "us-east-1/i-abc123")
+		if gone != tc.gone || (err != nil) != tc.failed {
+			t.Errorf("%s: gone = %v, err = %v", name, gone, err)
+		}
 	}
 }
 

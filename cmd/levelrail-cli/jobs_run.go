@@ -18,6 +18,7 @@ const jobsRunOneShotUsage = `Usage:
   %[1]s jobs run <app> [flags] -- <command> [args...]
   %[1]s jobs run <app> --spark FILE [--spark-arg ARG]...
   %[1]s jobs run <app> <job>        run an existing scheduled job now
+  %[1]s jobs run --image IMAGE --project P [-- <command>]  run an image without an app
 
 Run a command once, to completion, in a fresh container built from the app.
 One-off runs and scheduled jobs follow console exec access rules: this needs
@@ -128,7 +129,7 @@ func runJobsOneShot(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	app := pos[0]
 	if strings.ContainsAny(app, "/:") {
-		return fail(newValidationError("%q looks like an image; one-shot jobs run against an app so they get its env, secrets and network", app))
+		return fail(newValidationError("%q looks like an image; run an image without an app with: %s jobs run --image %s --project <project>", app, prog, app))
 	}
 	argv := pos[1:]
 	if command != "" {

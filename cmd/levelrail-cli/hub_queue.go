@@ -22,6 +22,7 @@ var hubBlockerText = map[string]string{
 	"concurrency":     "behind another run in its concurrency group",
 	"dependency":      "waiting for earlier jobs",
 	"held":            "held",
+	"node_offline":    "waiting for an offline server",
 	"starting":        "starting",
 }
 

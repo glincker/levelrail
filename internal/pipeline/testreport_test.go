@@ -32,9 +32,33 @@ func TestJUnitParse(t *testing.T) {
 		`<!DOCTYPE x [<!ENTITY a "aaaa">]><testsuite/>`,
 		`<testsuite><testcase name="&a;"/></testsuite>`,
 		strings.Repeat("<a>", maxReportDepth+1),
+		"",
+		"<!-- nothing -->",
+		`<html><body/></html>`,
 	} {
 		if err := b.parseJUnit([]byte(bad)); err == nil {
 			t.Fatalf("accepted %q", bad)
+		}
+	}
+}
+
+func TestJUnitSuiteCountsMustMatchCases(t *testing.T) {
+	const failed = `<testcase name="a"><failure/></testcase>`
+	for doc, unreliable := range map[string]bool{
+		`<testsuite failures="1" errors="0">` + failed + `</testsuite>`:                                        false,
+		`<testsuites failures="1"><testsuite failures="1">` + failed + `</testsuite><testsuite/></testsuites>`: false,
+		`<testsuite failures="2">` + failed + `</testsuite>`:                                                   true,
+		`<testsuite failures="1" errors="1">` + failed + `</testsuite>`:                                        true,
+		`<testsuites errors="2"><testsuite>` + failed + `</testsuite></testsuites>`:                            true,
+		`<testsuites><testsuite>` + failed + `</testsuite><testsuite failures="1"></testsuite></testsuites>`:   true,
+		`<testsuite failures="-1">` + failed + `</testsuite>`:                                                  true,
+	} {
+		b := &reportBuilder{rep: &store.PipelineTestReport{}, lim: TestReportLimits{MaxCases: 9, MaxFailures: 9}, mask: func(s string) string { return s }}
+		if err := b.parseJUnit([]byte(doc)); err != nil {
+			t.Fatalf("%s: %v", doc, err)
+		}
+		if b.unreliable != unreliable {
+			t.Errorf("%s: unreliable = %v, want %v", doc, b.unreliable, unreliable)
 		}
 	}
 }

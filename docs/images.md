@@ -96,3 +96,33 @@ Paste a Dockerfile on the Images page, or run `levelrail-cli images lint ./Docke
 ## Update and architecture status
 
 `GET /api/v1/apps/{name}/image-status` (or `levelrail-cli images status <app>`) says whether the app's tag now points at a newer digest and whether the image architecture matches the node. The app's auto-update card shows an **Update now** button when either applies. Private registry credentials are stored encrypted and used for the lookup, never returned.
+
+## Outside images and kept copies
+
+An image from someone else's registry can disappear while your app still runs it. Once a day each registry is asked whether the exact digest each app runs still exists. The answers are **Available**, **Tag moved**, **Gone**, **Not allowed**, **Rate limited** and **Not checked**. **Gone** means a clear "not found" for the digest, from a registry that let Levelrail read this image before or that still returns its tag to the same login. Any other "not found" stays **Not checked**, because registries give the same answer for a private image. A rate limit or an outage never replaces an earlier answer, and a registry that limits requests is left alone for `images.upstream_check_gap`.
+
+**Keep a copy** copies the running digest into the built-in registry or a saved registry login, reads it back and records it. The copies run in the background: the command follows them, and closing the dialog or the terminal does not stop them. If a recorded copy can no longer be read, you can make a new one.
+
+Levelrail does not switch an app to its copy by itself. The app keeps its own image name, so automatic updates work as before. To run the copy, deploy it by hand with the name `levelrail-cli images kept` shows. For a copy in a saved registry, first give the app that login with `levelrail-cli apps update web --registry-credential <name>`:
+
+```bash
+levelrail-cli apps deploy web --image <copy>
+```
+
+```bash
+levelrail-cli images upstream --check
+levelrail-cli images keep web --dry-run
+levelrail-cli images keep --all --yes
+levelrail-cli images kept
+levelrail-cli images kept rm <id> --yes
+```
+
+- Only the platform of the image on this server is copied. Servers with another processor type are not covered.
+- Docker Hub cannot be the destination, because it can create a public repository. Check that your licence for an image allows keeping a copy.
+- The built-in registry stores copies on this server, so a copy is refused when it would take free disk space below the floor where pulls stop.
+- A built-in registry that runs as a cache, or uses token sign in, cannot be the destination.
+- Registry cleanup never removes the tag of a kept copy. A kept copy cannot be removed while an app runs it, waits to deploy it or may roll back to it. How far back that goes follows the app's image keep count.
+- Keeping and removing need `write:sensitive` on each app named. Agent tokens cannot do either.
+- Images built on this server and databases are not listed.
+
+Settings: `images.upstream_check_interval` (0 turns the daily check off), `images.upstream_check_gap` (shortest time between two checks of one image) and `images.keep_timeout` (time limit for one copy).

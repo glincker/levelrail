@@ -1,0 +1,88 @@
+{
+  "title": "Fontes de templates",
+  "description": "Adicione repositórios Git com seus próprios templates, veja o que mudou e aprove cada um.",
+  "permission": {
+    "title": "Acesso de administrador necessário",
+    "description": "Somente um administrador pode gerenciar as fontes de templates."
+  },
+  "loadError": "Não foi possível carregar as fontes de templates",
+  "retry": "Tentar novamente",
+  "cancel": "Cancelar",
+  "close": "Fechar",
+  "keyFrom": "Chave de deploy de {{app}}",
+  "off": {
+    "title": "As fontes de templates estão desativadas",
+    "description": "Ative para adicionar repositórios de templates. Nada pode ser instalado até você aprovar.",
+    "action": "Ativar",
+    "confirmTitle": "Permitir repositórios de templates externos?",
+    "confirmDescription": "Administradores poderão adicionar repositórios Git em hosts públicos. Cada template é validado e precisa da sua aprovação antes de ser instalado.",
+    "done": "As fontes de templates estão ativadas"
+  },
+  "empty": {
+    "title": "Nenhuma fonte de templates ainda",
+    "description": "Adicione um repositório Git, sincronize e aprove os templates em que você confia."
+  },
+  "add": {
+    "open": "Adicionar fonte",
+    "title": "Adicionar uma fonte de templates",
+    "description": "O repositório é salvo agora e baixado somente quando você sincronizar.",
+    "url": "Endereço do repositório",
+    "urlHint": "HTTPS ou SSH, em um host público. Não inclua senha nem token.",
+    "name": "Nome",
+    "nameHint": "Letras minúsculas, dígitos e hifens. Os templates aparecem como nome/template.",
+    "ref": "Branch",
+    "refHint": "Deixe vazio para usar a branch padrão.",
+    "keyApp": "App com a chave de deploy",
+    "keyAppHint": "Repositórios SSH reutilizam a chave de deploy salva neste app.",
+    "footer": "Próximo passo: sincronizar",
+    "submit": "Adicionar fonte",
+    "done": "{{name}} adicionada. Sincronize para carregar os templates."
+  },
+  "status": {
+    "ok": "Sincronizada",
+    "partial": "Sincronizada em parte",
+    "error": "Falha na sincronização",
+    "pending": "Não sincronizada"
+  },
+  "sync": {
+    "action": "Sincronizar",
+    "last": "Sincronizada",
+    "never": "Nunca sincronizada. Sincronize para carregar os templates.",
+    "added": "Novos:",
+    "changed": "Alterados, precisam de revisão:",
+    "removed": "Removidos:",
+    "skipped": "Ignorados:",
+    "noChanges": "Nenhuma mudança desde a última sincronização."
+  },
+  "remove": {
+    "action": "Remover {{name}}",
+    "title": "Remover {{name}}?",
+    "description": "Os templates e as aprovações são removidos. Os apps já instalados a partir dela continuam rodando.",
+    "confirm": "Remover fonte",
+    "done": "{{name}} removida"
+  },
+  "entries": {
+    "label": "Templates de {{name}}",
+    "none": "Nenhum template válido foi encontrado neste repositório.",
+    "approved": "Aprovado",
+    "needsReview": "Precisa de revisão",
+    "review": "Revisar",
+    "view": "Ver",
+    "reviewName": "Revisar {{name}}",
+    "more": "Mostrar mais (restam {{left}})"
+  },
+  "review": {
+    "title": "Revisar {{name}}",
+    "description": "Estes arquivos vêm de um repositório externo. Leia o que eles executam antes de aprovar.",
+    "hash": "Hash do conteúdo",
+    "exact": "Os arquivos são mostrados exatamente como são.",
+    "flagged": "Estes valores fixos no arquivo parecem secrets. Confira antes de aprovar.",
+    "flagLine": "{{file}}, linha {{line}}:",
+    "already": "Esta versão está aprovada.",
+    "approve": "Aprovar esta versão",
+    "reload": "Recarregar",
+    "done": "{{name}} aprovado",
+    "manifestFile": "Manifesto (template.yaml)",
+    "composeFile": "Serviços (compose.yaml)"
+  }
+}

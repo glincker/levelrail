@@ -250,12 +250,13 @@ func (rt *Router) captureItems(ctx context.Context, d iac.Doer, pt store.Project
 		}
 		for _, v := range toAppVolumeResources(a) {
 			base := "/api/v1/apps/" + url.PathEscape(a.Name) + "/volumes/" + url.PathEscape(v.Name)
-			hid, err := rt.runPinnedBackup(ctx, d, base, label, target)
+			// Restoring the point replaces the whole volume, so it must hold everything.
+			hid, err := rt.runPinnedBackup(ctx, d, base, triggerVolumeBackupRequest{TargetID: target, IncludeExcluded: true})
 			record(store.ProjectRestorePointItem{Kind: "volume", Name: a.Name, Volume: v.Name, BackupHistoryID: hid}, err)
 		}
 	}
 	for _, db := range sc.databases {
-		hid, err := rt.runPinnedBackup(ctx, d, "/api/v1/databases/"+url.PathEscape(db), label, target)
+		hid, err := rt.runPinnedBackup(ctx, d, "/api/v1/databases/"+url.PathEscape(db), triggerBackupRequest{TargetID: target, Label: label})
 		record(store.ProjectRestorePointItem{Kind: "database", Name: db, BackupHistoryID: hid}, err)
 	}
 	switch {
@@ -345,6 +346,8 @@ func (rt *Router) waitHistory(ctx context.Context, d iac.Doer, path, id string) 
 			switch row.Status {
 			case store.BackupStatusSucceeded:
 				return nil
+			case store.BackupStatusCanceled:
+				return errors.New(row.Error)
 			case store.BackupStatusFailed:
 				return errors.New(strings.TrimSpace("failed " + row.Error))
 			}
@@ -357,9 +360,9 @@ func (rt *Router) waitHistory(ctx context.Context, d iac.Doer, path, id string) 
 	}
 }
 
-func (rt *Router) runPinnedBackup(ctx context.Context, d iac.Doer, base, label, target string) (string, error) {
+func (rt *Router) runPinnedBackup(ctx context.Context, d iac.Doer, base string, body any) (string, error) {
 	var started backupHistoryResource
-	if err := d.Do(ctx, http.MethodPost, base+"/backups", triggerBackupRequest{TargetID: target, Label: label}, &started); err != nil {
+	if err := d.Do(ctx, http.MethodPost, base+"/backups", body, &started); err != nil {
 		return "", err
 	}
 	if err := rt.waitHistory(ctx, d, base+"/backups", started.ID); err != nil {

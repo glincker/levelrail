@@ -17,6 +17,7 @@ func appsErrorsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps errors list <app> [--status open|resolved|ignored] [--since 24h] [--limit N] [flags]
   %[1]s apps errors get <app> <fingerprint> [flags]       the issue and its latest event's stack trace
+  %[1]s apps errors why <app> <fingerprint> [--markdown] [flags]   the deploy and commits that likely caused it
   %[1]s apps errors resolve <app> <fingerprint> [flags]   a later event reopens it as a regression
   %[1]s apps errors ignore <app> <fingerprint> [flags]
   %[1]s apps errors reopen <app> <fingerprint> [flags]
@@ -47,6 +48,8 @@ func runAppsErrors(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return runErrorsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "get":
 		return runErrorsGet(prog, args[1:], stdout, stderr, lookupEnv)
+	case "why":
+		return runErrorsWhy(prog, args[1:], stdout, stderr, lookupEnv)
 	case "resolve":
 		return runErrorsSetStatus(prog, "resolved", args[1:], stdout, stderr, lookupEnv)
 	case "ignore":
@@ -91,7 +94,7 @@ func runErrorsList(prog string, args []string, stdout, stderr io.Writer, lookupE
 				status += " (regressed)"
 			}
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\t%s\n", i.Fingerprint, status, i.Level, i.Count,
-				time.Unix(0, i.LastSeenNs).UTC().Format(time.RFC3339), i.Title)
+				time.Unix(0, i.LastSeenNs).UTC().Format(time.RFC3339), safeTerminalText(i.Title))
 		}
 		_ = tw.Flush()
 	})
@@ -157,7 +160,7 @@ type exceptionView struct {
 
 func printErrorDetail(out io.Writer, d apiclient.ErrorIssueDetail) {
 	i := d.Issue
-	_, _ = fmt.Fprintf(out, "%s\n%s  level=%s  status=%s  count=%d\n", i.Title, i.Fingerprint, i.Level, i.Status, i.Count)
+	_, _ = fmt.Fprintf(out, "%s\n%s  level=%s  status=%s  count=%d\n", safeTerminalText(i.Title), i.Fingerprint, i.Level, i.Status, i.Count)
 	_, _ = fmt.Fprintf(out, "first seen %s, last seen %s\n", time.Unix(0, i.FirstSeenNs).UTC().Format(time.RFC3339),
 		time.Unix(0, i.LastSeenNs).UTC().Format(time.RFC3339))
 	if i.LastRelease != "" || i.LastDeployID != "" {

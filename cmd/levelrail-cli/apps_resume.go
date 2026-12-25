@@ -15,7 +15,7 @@ func runAppsResume(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if !ok {
 		return exitCode
 	}
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "apps resume", "an app name", fs.Args())
 	if len(rest) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: apps resume requires exactly one app name\n\n", prog)
 		fs.Usage()

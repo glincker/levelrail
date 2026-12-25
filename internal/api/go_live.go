@@ -279,6 +279,10 @@ func (rt *Router) attachCounterpart(ctx context.Context, res *goLiveResult, app,
 		step.State, step.Detail = stepSkipped, notAvailableDetail
 		return step
 	}
+	if err := rt.appLockError(ctx, app); err != nil {
+		step.State, step.Detail = stepSkipped, partner+" not attached: "+err.Error()
+		return step
+	}
 	_, changed, err := editor.EditServiceDomains(ctx, app, func(cur []string) ([]string, error) {
 		return applyDomainEdit(cur, []string{partner}, nil)
 	})
@@ -370,7 +374,8 @@ func (rt *Router) verifySteps(ctx context.Context, domain string, s store.Ingres
 	ctx, cancel := context.WithTimeout(ctx, goLiveStatusBudget)
 	defer cancel()
 
-	check := rt.runDomainCheckOpts(ctx, domain, rt.advertisedPublicHost(ctx), false, true)
+	host, _ := rt.liveServerHost(ctx)
+	check := rt.runDomainCheckOpts(ctx, domain, host, false, true)
 	prop.Resolvers = check.Resolvers
 	proxied := s.DNSProxied && rt.activeDNSProvider(ctx) == dnsProviderCloudflare
 	switch {
@@ -383,7 +388,7 @@ func (rt *Router) verifySteps(ctx context.Context, domain string, s store.Ingres
 	case check.Status == domainCheckStatusResolvesElsewhere:
 		prop.Detail = "the domain resolves to a different address: " + strings.Join(check.ResolvedHosts, ", ")
 	case check.Status == domainCheckStatusUnconfigured:
-		prop.State, prop.Detail = stepManual, "this server's public address is unknown; set APP_PUBLIC_HOST"
+		prop.State, prop.Detail = stepManual, "this server's public address is unknown; save it on the Server address card on the Domains page"
 	default:
 		prop.Detail = "waiting for the record to appear in DNS"
 	}

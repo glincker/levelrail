@@ -189,6 +189,7 @@ type reclaimOrphanResponse struct {
 // handleReclaimStorageOrphan handles DELETE /api/v1/storage/orphans/{id}.
 // The caller must type the volume name back. Orphan status is recomputed
 // here, so a volume an app started using again meanwhile is refused.
+// A db- volume also needs root, like the bulk cleanup route.
 func (rt *Router) handleReclaimStorageOrphan(w http.ResponseWriter, r *http.Request) {
 	if rt.orphanedVolumes == nil {
 		writeError(w, http.StatusNotImplemented, "docker volume management is not configured on this control plane")
@@ -209,6 +210,10 @@ func (rt *Router) handleReclaimStorageOrphan(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusBadRequest, "confirm must be the exact volume name: this deletes its data and cannot be undone")
 		return
 	}
+	if !rt.authorizeDatabaseVolumes(w, r, []string{id}) {
+		return
+	}
+	defer lockVolumeDatabases([]string{id})()
 	orphans, err := rt.computeOrphanedVolumes(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: reclaim storage orphan: compute failed", err, slog.String("volume", id))
@@ -225,7 +230,17 @@ func (rt *Router) handleReclaimStorageOrphan(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusNotFound, "volume is not orphaned data (it may be in use again, or already removed)")
 		return
 	}
-	if prot, why := rt.volumeLock(id); prot {
+	if isDatabaseVolume(id) {
+		owners, err := rt.databaseVolumeOwners(r.Context())
+		if err != nil {
+			rt.internalError(w, "api: reclaim storage orphan: database owners failed", err, slog.String("volume", id))
+			return
+		}
+		if why := owners.refusal(*target); why != "" {
+			writeError(w, http.StatusConflict, "this volume is locked and was not removed: "+why)
+			return
+		}
+	} else if prot, why := rt.volumeLock(id); prot {
 		writeError(w, http.StatusConflict, "this volume is locked and was not removed: "+why)
 		return
 	}

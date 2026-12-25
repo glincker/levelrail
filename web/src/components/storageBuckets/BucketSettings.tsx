@@ -9,6 +9,7 @@ import {
   useRunBucketLifecycle,
   useUpdateStorageBucket,
 } from '../../queries/storageBuckets'
+import { LazyUnfinished } from '../bucketUnfinished/lazy'
 import type { StorageBucket } from '../../types/storageBuckets'
 import { formatDateTime } from '@/lib/formatDate'
 
@@ -143,6 +144,7 @@ export function BucketSettings({
           </span>
         ) : null}
       </div>
+      <LazyUnfinished bucketId={bucket.id} />
     </div>
   )
 }

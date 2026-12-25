@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { DeleteBackupPanel } from './backups/DeleteBackupPanel'
 import { DeleteDataOption } from './backups/DeleteDataOption'
+import { useDeleteBackupGate } from './backups/useDeleteBackupGate'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { ApiError } from '@/lib/apiError'
@@ -24,6 +26,7 @@ export function DeleteDatabaseDialog({
   const navigate = useNavigate()
   const deleteDatabase = useDeleteDatabase()
   const [deleteData, setDeleteData] = useState(false)
+  const backup = useDeleteBackupGate(name, [{ kind: 'database', name }], open)
   const inUse =
     deleteDatabase.error instanceof ApiError &&
     deleteDatabase.error.status === CONFLICT_STATUS
@@ -33,6 +36,7 @@ export function DeleteDatabaseDialog({
     if (!next) {
       deleteDatabase.reset()
       setDeleteData(false)
+      backup.setWaived(false)
     }
   }
 
@@ -56,7 +60,9 @@ export function DeleteDatabaseDialog({
       cancelLabel={t('delete.cancel')}
       pending={deleteDatabase.isPending}
       error={error}
+      confirmDisabled={backup.blocked}
       onConfirm={() => {
+        if (backup.blocked) return
         deleteDatabase.mutate(
           { name, force: inUse, deleteData },
           {
@@ -89,6 +95,7 @@ export function DeleteDatabaseDialog({
         checked={deleteData}
         onCheckedChange={setDeleteData}
       />
+      <DeleteBackupPanel gate={backup} />
     </ConfirmDialog>
   )
 }

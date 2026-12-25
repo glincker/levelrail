@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -31,7 +32,9 @@ const (
 	webhookFailed      = "failed"
 
 	webhookRegisteredState = "registered"
-	providerGitHubApp      = "github"
+	// webhookFoundState is a webhook added by hand that has not delivered yet; adding one would double it.
+	webhookFoundState = "found"
+	providerGitHubApp = "github"
 
 	envMigrateWebhookLimit     = "APP_MIGRATE_WEBHOOK_LIMIT"
 	defaultMigrateWebhookLimit = 200
@@ -231,7 +234,7 @@ func applyMigrationWebhooks(ctx context.Context, client *Client, apps []mappedAp
 
 func registerOneWebhook(ctx context.Context, client *Client, name, host, provider string) *webhookOutcome {
 	out := &webhookOutcome{Host: host, Provider: provider}
-	if gs, err := client.GetGitSource(ctx, name); err == nil && gs.WebhookRegistration != nil && gs.WebhookRegistration.State == webhookRegisteredState {
+	if gs, err := client.GetGitSource(ctx, name); err == nil && gs.WebhookRegistration != nil && slices.Contains([]string{webhookRegisteredState, webhookFoundState}, gs.WebhookRegistration.State) {
 		out.State, out.Detail = webhookAlready, "a webhook is already registered for this app, none was added"
 		return out
 	}

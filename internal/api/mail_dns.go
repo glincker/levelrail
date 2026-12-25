@@ -17,6 +17,8 @@ const auditMailDNSApply = "mail_dns.apply"
 type mailDNSPlanRequest struct {
 	mailrecords.Spec
 	ReplaceExisting []string `json:"replace_existing,omitempty"`
+	// Only limits the plan to these record kinds and keeps every term of an existing SPF record.
+	Only []string `json:"only,omitempty"`
 }
 
 type mailDNSApplyRequest struct {
@@ -51,10 +53,15 @@ func (rt *Router) mailDNSTarget(w http.ResponseWriter, r *http.Request, req *mai
 		writeError(w, http.StatusBadRequest, err.Error())
 		return nil, dnszones.Zone{}, mailrecords.PlanOptions{}, false
 	}
+	only, err := mailrecords.NormalizeOnly(req.Only)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return nil, dnszones.Zone{}, mailrecords.PlanOptions{}, false
+	}
 	rt.mailDefaultProvider(r.Context(), r, req.Domain)
 	r.SetPathValue("zone", req.Domain)
 	p, z, ok := rt.mailZone(w, r)
-	return p, z, mailrecords.PlanOptions{ReplaceExisting: replace}, ok
+	return p, z, mailrecords.PlanOptions{ReplaceExisting: replace, Only: only}, ok
 }
 
 // handleMailDNSPlan handles POST /api/v1/mail/dns/plan: a dry run that diffs the mail records against the live zone.

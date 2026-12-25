@@ -42,14 +42,21 @@ beforeEach(() => {
 describe('PreferencesStep', () => {
   it('saves the theme on change and applies it', async () => {
     render(<PreferencesStep />, { wrapper: Wrap })
-    fireEvent.click(await screen.findByRole('radio', { name: 'Dark' }))
+    fireEvent.click(await screen.findByRole('radio', { name: /^Dark/ }))
     expect(setTheme).toHaveBeenCalledWith('dark')
     expect(savePrefs.mock.calls[0]?.[0]).toMatchObject({ theme: 'dark' })
   })
 
+  it('offers OLED for this device without saving it to the account', async () => {
+    render(<PreferencesStep />, { wrapper: Wrap })
+    fireEvent.click(await screen.findByRole('radio', { name: /^OLED/ }))
+    expect(setTheme).toHaveBeenCalledWith('oled')
+    expect(savePrefs).not.toHaveBeenCalled()
+  })
+
   it('links to the full appearance page', async () => {
     render(<PreferencesStep />, { wrapper: Wrap })
-    await screen.findByRole('radio', { name: 'Dark' })
+    await screen.findByRole('radio', { name: /^Dark/ })
     const link = screen
       .getAllByRole('link')
       .find((a) => a.getAttribute('href') === '/settings/appearance')

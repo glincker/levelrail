@@ -129,6 +129,8 @@ function StatusCard({ status }: { status: JanitorStatus }) {
   )
 }
 
+const QUARANTINE_SHOWN = 50
+
 function QuarantineCard({ status }: { status: JanitorStatus }) {
   const { t } = useTranslation('janitor')
   return (
@@ -144,7 +146,7 @@ function QuarantineCard({ status }: { status: JanitorStatus }) {
           </p>
         ) : (
           <ul className="divide-y divide-border">
-            {status.quarantine.slice(0, 50).map((q) => (
+            {status.quarantine.slice(0, QUARANTINE_SHOWN).map((q) => (
               <li
                 key={q.name}
                 className="flex flex-wrap items-center gap-2 py-2 text-sm"
@@ -169,6 +171,13 @@ function QuarantineCard({ status }: { status: JanitorStatus }) {
             ))}
           </ul>
         )}
+        {status.quarantine.length > QUARANTINE_SHOWN ? (
+          <p className="pt-2 text-xs text-muted-foreground">
+            {t('report.more', {
+              count: status.quarantine.length - QUARANTINE_SHOWN,
+            })}
+          </p>
+        ) : null}
       </CardContent>
     </Card>
   )
@@ -228,7 +237,23 @@ export function DiskDockerTab() {
       <p className="text-sm text-muted-foreground">{t('description')}</p>
       {status.isPending ? <Skeleton className="h-48 w-full" /> : null}
       {status.error ? (
-        <Banner variant="critical" title={t('loadError')} />
+        <Banner
+          variant="critical"
+          title={t('loadError')}
+          action={
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                void status.refetch()
+              }}
+            >
+              {t('retry', { ns: 'cleanup' })}
+            </Button>
+          }
+        >
+          {status.error.message}
+        </Banner>
       ) : null}
       {status.isSuccess && data === null ? (
         <Banner variant="info" title={t('notConfigured')} />

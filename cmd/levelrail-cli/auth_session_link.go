@@ -25,7 +25,7 @@ func runAuthSessionLink(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("mint session link: %w", err))
 	}
 
-	created.URL = sessionLinkForClient(created.URL, client.BaseURL())
+	created.URL = sessionLinkForClient(created.URL, client.PublicURL(context.Background()))
 
 	if err := renderResult(stdout, of.Format, of.Query, created, func() {
 		_, _ = fmt.Fprintln(stdout, created.URL)

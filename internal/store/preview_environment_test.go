@@ -303,3 +303,37 @@ func TestSetGitSourcePreviewEnabled_DBError(t *testing.T) {
 		t.Errorf("SetGitSourcePreviewEnabled() error = %q, want it to name the column", err)
 	}
 }
+
+// The revoke and the delete commit together, so no link can be saved between them.
+func TestDeletePreviewEnvironment_RevokesLinksAtomically(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	p := testPreviewEnvironment()
+	if err := db.SavePreviewEnvironment(ctx, p); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	if err := db.CreateGuestLink(ctx, GuestLink{ID: "gl_1", App: p.PreviewAppID, TokenHash: "h", CreatedAt: now, ExpiresAt: now.Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	live := func() bool {
+		t.Helper()
+		l, ok, err := db.GetGuestLinkByToken(ctx, "h")
+		if err != nil || !ok {
+			t.Fatalf("get link = %v, %v", ok, err)
+		}
+		return l.Live(now)
+	}
+	if _, err := db.ExecContext(ctx, `CREATE TRIGGER block_delete BEFORE DELETE ON preview_environments BEGIN SELECT RAISE(ABORT, 'blocked'); END`); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.DeletePreviewEnvironment(ctx, p.ID); err == nil || !live() {
+		t.Errorf("blocked delete: err = %v, link live = %v, want an error and an untouched link", err, live())
+	}
+	if _, err := db.ExecContext(ctx, `DROP TRIGGER block_delete`); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.DeletePreviewEnvironment(ctx, p.ID); err != nil || live() {
+		t.Errorf("delete: err = %v, link live = %v, want the link revoked", err, live())
+	}
+}

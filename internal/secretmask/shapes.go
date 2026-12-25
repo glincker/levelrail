@@ -1,6 +1,9 @@
 package secretmask
 
-import "strings"
+import (
+	"regexp"
+	"strings"
+)
 
 // Shape ids of well known key formats the control plane may not store itself.
 const (
@@ -97,4 +100,18 @@ func hasPrivateKeyHeader(s string) bool {
 		rest = rest[:privateKeyLabelSpan]
 	}
 	return strings.Contains(rest, privateKeyEnd)
+}
+
+// ReplaceSchemeValues applies re to each Bearer or Basic match in s, keeping
+// prose such as "no basic auth credentials" readable.
+func ReplaceSchemeValues(re *regexp.Regexp, s, repl string) string {
+	return re.ReplaceAllStringFunc(s, func(m string) string {
+		if f := strings.Fields(m); len(f) == 2 {
+			switch strings.ToLower(strings.Trim(f[1], ".,:;")) {
+			case "auth", "authentication", "authorization":
+				return m
+			}
+		}
+		return re.ReplaceAllString(m, repl)
+	})
 }

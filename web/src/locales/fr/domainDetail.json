@@ -163,5 +163,14 @@
     "title": "Rattachement",
     "attachBody": "Rattachez ce domaine à une app pour que Levelrail route le trafic et émette son certificat.",
     "detachBody": "Le détachement arrête le routage vers l'app. Les enregistrements DNS restent en place."
-  }
+  },
+  "urlSource": {
+    "label": "URL de l'application",
+    "base": "Domaine de base *.{{base}}",
+    "own": "Domaine propre",
+    "keep": "Changer le domaine de base ne renomme pas les applications existantes.",
+    "change": "Changer le domaine de base"
+  },
+  "pendingFailed": "Données Cloudflare non chargées",
+  "retry": "Réessayer"
 }

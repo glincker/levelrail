@@ -29,6 +29,7 @@ All three share one pattern: an external system that needs a working credential,
 | Take a first backup, set schedules, or use the backups API and CLI | [Create and schedule backups](/backups) |
 | Connect a backup target or registry credential, or run the built-in registry | [Storage and volumes](/storage-and-volumes) |
 | Restore a volume or database, set retention, or fix a failed backup | [Restore and retention](/restore-and-retention) |
+| Move files an app writes outside a volume onto one, before the next deploy deletes them | [Keep files an app writes inside its container](/keep-app-data) |
 
 <CardGroup cols={2}>
 <Card title="Create and schedule backups" href="/backups">
@@ -47,6 +48,68 @@ Volume and database restores, retention, deleting backups and troubleshooting.
 
 </Card>
 </CardGroup>
+
+## Rerun backups after fixing a target
+
+When a storage key expires, update the target and then rerun what failed on it.
+
+In the dashboard, save the new key or press **Test** on the target. If the newest backup of any database, app volume or compose database failed on that target, they are listed with a **Back them up now** button. They run one at a time, so keep the page open. Anything that could not be read is shown as not checked.
+
+From the CLI:
+
+```bash
+levelrail-cli backup-targets recover <id> --dry-run
+levelrail-cli backup-targets recover <id>
+```
+
+`recover` tests the target first and starts nothing if the test fails. It then picks every database, app volume and compose database whose newest backup went to that target and failed, and backs them up one at a time. A resource with a newer successful or running backup is left alone. Failed second destination copies are not rerun.
+
+The command prints one result per resource and exits non-zero if any backup failed, was still running at `--timeout` (default 30 minutes each), or could not be checked.
+
+## Move every schedule to another target
+
+When you change storage provider, add the new target, then move the schedules in one step:
+
+```bash
+levelrail-cli backup-targets move <old> <new> --dry-run
+levelrail-cli backup-targets move <old> <new> --backup-now
+```
+
+`move` tests the new target first and changes nothing if the test fails. It lists every database, app volume and compose database schedule on the old target, asks before it changes them (`--yes` skips the question), and saves each one against the new target with the same cron, retention, paused state and SQLite settings. `--backup-now` also starts a first backup for each moved schedule that is not paused.
+
+Old backups are not copied or deleted, and the old target stays. Each schedule's retention still ages old backups out as before. A schedule whose retention would change is reported as blocked and left alone: set a retain count or days first. So is a database with point-in-time restore on and no base backup target of its own, when the new target is not plain S3. Moving from an encrypting target to one that does not encrypt is refused, even with `--yes`, unless you pass `--allow-unencrypted`.
+
+Base backups with their own target and oplog capture are listed per database for you to change. Backup copies, control plane backups, log archive, build cache, app and bucket storage, predeploy snapshots and storage defaults are not moved. The command exits non-zero if any schedule was not moved, and it is safe to run again.
+
+## See what fills a target
+
+`levelrail-cli backup-targets storage <id>` lists the bucket and shows the space per app, database and kind, plus what was left behind: unfinished uploads, objects with no backup record and deletes that failed. In the dashboard, use **Storage** on the target. S3 compatible targets only.
+
+The check also names backups recorded as succeeded on this target whose file is no longer in the storage, so take a new backup of those resources. If the listing hits a limit, it says they were not checked; incremental volume backups and point in time logs are not part of this comparison. If you pointed the target at another bucket, its older backups are named too, because this storage does not hold them.
+
+`levelrail-cli backup-targets clean <id>` previews a cleanup, and `--yes --confirm <target name>` applies it. It repeats deletes that failed before, and nothing else. An object is removed only when all of this is true:
+
+- the failed delete is on record for this target, together with the endpoint, region and bucket it was for, and the target still points there
+- no backup record on any target points at the object
+- it is not a second copy of a backup
+- it is older than the minimum age setting
+
+Everything else is listed with its size and the reason it stays. A failed delete with no bucket on record is listed only: the server keeps retrying it by itself. One for a bucket the target no longer points at is listed only and is not retried. Unfinished uploads are listed only: add a bucket lifecycle rule that aborts them. Second copies are never removed by this feature, also when the original backup is gone. If two servers run from copies of one database, both may repeat a delete that had already failed before the copy was made. Nothing else becomes removable.
+
+Each delete is written to the audit log before it is sent, and its outcome after. The cleanup stops if the entry cannot be saved or the caller loses access.
+
+On a bucket with versioning on, nothing is freed until a lifecycle rule expires old versions. With versioning suspended, a delete can be final and older versions may remain.
+
+`levelrail-cli backup-targets retention-plan <id> --keep 7 --days 30` previews what a retention rule would free. It removes nothing. It follows the scheduled cleanup: a backup goes when it is beyond the newest `--keep` or older than `--days`, even if it is one of the newest. Backups on all targets count, and the preview shows the ones on this target. Daily, weekly and monthly volume rules apply first. Pinned backups, base backups, short-interval copies and second copies stay. So does a backup that was restored or cloned from, and one that a project restore point, a pre-deploy snapshot or a database upgrade uses. These still count towards the newest. A restore point or snapshot stops keeping its backup when it is deleted, and an upgrade when a later upgrade of the same database has its own backup. Databases and volumes without an active schedule are never cleaned up, although the preview lists them. Incremental backups share data, so their size is not counted as freed.
+
+### After this update
+
+The first scheduled backup of each database and volume also applies its retention rule to older backups that are still stored, so one run can remove many at once. To check first:
+
+- run `levelrail-cli backup-targets retention-plan <id> --keep N --days N` with the numbers from your schedule
+- pin what you want to keep: `levelrail-cli backups pin <database> <backup-id>` or `levelrail-cli app-volume-backups pin <app> <volume> <backup-id>`
+
+When one run removes more than 10 backups of a database or volume, it is logged, written to the audit log and shown under **Needs attention** in the notification center for 7 days, with the count and the rule. The settings `backup.retention_notice_above` and `backup.retention_notice_days` change both numbers.
 
 ## Next steps
 

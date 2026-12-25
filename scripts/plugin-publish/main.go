@@ -4,7 +4,6 @@ package main
 
 import (
 	"crypto/ed25519"
-	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -50,18 +49,6 @@ type listFlag []string
 func (l *listFlag) String() string     { return strings.Join(*l, ",") }
 func (l *listFlag) Set(v string) error { *l = append(*l, v); return nil }
 
-func loadKey(path string) (ed25519.PrivateKey, error) {
-	b, err := os.ReadFile(path) //nolint:gosec // the operator's own key file
-	if err != nil {
-		return nil, err
-	}
-	seed, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(b)))
-	if err != nil || len(seed) != ed25519.SeedSize {
-		return nil, fmt.Errorf("%s is not a base64 ed25519 seed", path)
-	}
-	return ed25519.NewKeyFromSeed(seed), nil
-}
-
 func keygen(args []string, out io.Writer) error {
 	fs := flag.NewFlagSet("keygen", flag.ContinueOnError)
 	path := fs.String("out", "", "key file to create (refuses to overwrite)")
@@ -71,19 +58,8 @@ func keygen(args []string, out io.Writer) error {
 	if *path == "" {
 		return errors.New("keygen needs -out")
 	}
-	pub, priv, err := ed25519.GenerateKey(rand.Reader)
+	pub, err := plugin.GenerateKeyFile(*path)
 	if err != nil {
-		return err
-	}
-	f, err := os.OpenFile(*path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // the operator chooses the path
-	if err != nil {
-		return err
-	}
-	if _, err := f.WriteString(base64.StdEncoding.EncodeToString(priv.Seed()) + "\n"); err != nil {
-		_ = f.Close()
-		return err
-	}
-	if err := f.Close(); err != nil {
 		return err
 	}
 	_, err = fmt.Fprintf(out, "public_key: %s\nkey_id:     %s\n", base64.StdEncoding.EncodeToString(pub), plugin.Fingerprint(pub))
@@ -105,7 +81,7 @@ func signManifest(args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	priv, err := loadKey(*keyPath)
+	priv, err := plugin.ReadKeyFile(*keyPath)
 	if err != nil {
 		return err
 	}
@@ -137,7 +113,7 @@ func buildEntry(args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	priv, err := loadKey(*keyPath)
+	priv, err := plugin.ReadKeyFile(*keyPath)
 	if err != nil {
 		return err
 	}
@@ -163,7 +139,7 @@ func indexSign(args []string, out io.Writer) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	priv, err := loadKey(*keyPath)
+	priv, err := plugin.ReadKeyFile(*keyPath)
 	if err != nil {
 		return err
 	}

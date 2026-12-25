@@ -1,0 +1,55 @@
+{
+  "panel": {
+    "title": "Trabajo cortado por un reinicio",
+    "description": "Estas aplicaciones están detenidas hasta que decidas cómo seguir. Nada se inició ni se borró solo.",
+    "decide": "Ver qué se puede hacer",
+    "decideFor": "Ver qué se puede hacer con {{app}}",
+    "notRead": "No se pudieron listar los traslados y restauraciones cortados por un reinicio."
+  },
+  "happened": {
+    "move": "Un reinicio cortó el traslado de {{app}} a {{to}} {{step}}. {{app}} está detenida.",
+    "restore": "Un reinicio cortó la restauración del volumen {{volume}} de {{app}}. {{app}} está detenida."
+  },
+  "step": {
+    "copy": "mientras copiaba el volumen {{volume}}",
+    "stop": "mientras se detenía la aplicación",
+    "copied": "después de copiar todos los volúmenes",
+    "other": "antes de terminar"
+  },
+  "state": {
+    "source_complete": "Sus archivos en {{from}} están completos.",
+    "target_complete": "Sus archivos en {{to}} están completos y ya está asignada a ese servidor.",
+    "placed_anew": "Desde entonces se asignó a otro servidor. Comprueba allí qué archivos tiene antes de iniciarla.",
+    "to_check": "Ábrelo para ver dónde están los archivos anteriores.",
+    "copy_complete": "El volumen puede estar a medio llenar. Los archivos anteriores a la restauración están completos en {{copy}}.",
+    "untouched": "Se cortó antes de cambiar nada, así que los archivos están como antes.",
+    "restored_later": "Una restauración posterior de este volumen terminó bien, así que los archivos están completos.",
+    "copy_unverified": "El volumen puede estar a medio llenar. Puede haber una copia de los archivos anteriores en {{copies}}, pero nada prueba que esté completa, así que revísala a mano.",
+    "no_copy": "El volumen puede estar a medio llenar y no se encontró ninguna copia de los archivos anteriores.",
+    "volume_gone": "El volumen ya no forma parte de la aplicación.",
+    "not_checked": "No se pudieron revisar los archivos porque {{from}} no respondió. Eso no significa que falten archivos."
+  },
+  "wasStopped": "Ya estaba detenida antes.",
+  "action": {
+    "start": "Iniciar {{app}} con los archivos que tiene ahora",
+    "finish": "Terminar el traslado a {{to}}. Todos los volúmenes se copian de nuevo desde el principio.",
+    "put_back": "Devolver los archivos anteriores al volumen {{volume}} y después iniciar {{app}}. La copia se conserva.",
+    "again": "Repetir la restauración del volumen {{volume}} y después iniciar {{app}}"
+  },
+  "dialog": {
+    "title": "Terminar o deshacer lo que se cortó",
+    "busy": "Hay un traslado o una restauración de esta aplicación en curso. Espera a que termine.",
+    "nothing": "Ya no queda nada por decidir en esta aplicación.",
+    "noAction": "Ahora mismo no se puede hacer nada desde aquí.",
+    "risk": "Después pueden faltar archivos.",
+    "leaveStopped": "Dejar la aplicación detenida",
+    "readAgain": "Mirar de nuevo",
+    "close": "Cerrar",
+    "confirm": "Hacerlo"
+  },
+  "run": {
+    "running": "En curso. Puedes cerrar esta ventana.",
+    "done": "Listo.",
+    "failed": "No funcionó."
+  }
+}

@@ -185,10 +185,18 @@
     "addBuildArg": "Ajouter un argument de build",
     "buildArgValuePlaceholder": "valeur"
   },
+  "composeProfiles": {
+    "title": "Profils Compose",
+    "description": "Un déploiement depuis git démarre les services sans profil, plus ceux cochés ici.",
+    "save": "Enregistrer les profils",
+    "saved": "Profils enregistrés. Ils s’appliquent dès le prochain déploiement.",
+    "notInFile": "absent du dernier fichier déployé",
+    "removes": "Le prochain déploiement supprime les services des profils décochés."
+  },
   "push": {
     "title": "Deployer avec git push",
     "description": "Bêta. Poussez une branche vers un remote sur ce serveur et il construit et deploie ce commit précis. Le clone et le fetch ne sont pas pris en charge.",
-    "off": "Le deploy par Git push est désactivé. C'est une fonction bêta, désactivée par défaut.",
+    "off": "Le deploy par Git push est désactivé. Activez-le pour pousser du code directement vers ce serveur.",
     "turnOn": "Activer dans Fonctions bêta",
     "notEnabled": "Non activé pour cette app. L'activer crée un token de push, affiché une seule fois.",
     "enable": "Activer git push",
@@ -217,7 +225,9 @@
     "revoking": "Désactivation",
     "revokeTitle": "Désactiver git push pour cette app ?",
     "revokeBody": "Le token de push cesse immédiatement de fonctionner. Les deploys depuis d'autres sources ne sont pas affectés.",
-    "revoked": "Git push désactivé."
+    "revoked": "Git push désactivé.",
+    "composePath": "Un push construit et déploie chaque service de {{path}} à ce commit.",
+    "composeDetected": "Un push construit et déploie chaque service du fichier compose à la racine du dépôt."
   },
   "ciGate": {
     "title": "Attendre la CI avant de deployer",
@@ -274,5 +284,17 @@
     "copyFailed": "Impossible de copier le diagnostic",
     "ask": "Demander à l’assistant",
     "seed": "Pourquoi le déploiement {{deploy}} de l’application {{app}} a-t-il échoué ? Consultez ses journaux et son diagnostic et proposez un correctif."
+  },
+  "rootPicker": {
+    "browse": "Parcourir les dossiers",
+    "title": "Choisir le répertoire racine",
+    "up": "Remonter",
+    "use": "Utiliser ce dossier",
+    "loading": "Chargement des dossiers",
+    "errorHint": "Impossible de lister le dépôt. Vous pouvez toujours saisir le chemin ci-dessus.",
+    "retry": "Réessayer",
+    "settings": "Paramètres GitHub",
+    "search": "Rechercher un dossier",
+    "empty": "Aucun dossier ici."
   }
 }

@@ -234,7 +234,7 @@ func (rt *Router) handleRebuildBaseImage(w http.ResponseWriter, r *http.Request)
 	if !ok || rt.refuseNodeCritical(ctx, w, st.svc, st.svc.Image, store.DeployAttemptSourceManual) {
 		return
 	}
-	id, err := rt.queueBaseRebuild(ctx, st, note, false)
+	id, err := rt.queueBaseRebuild(ctx, st, deploy.HeldRequest{FreezeNote: note})
 	if errors.Is(err, errBaseRebuildRaced) {
 		writeError(w, http.StatusConflict, baseRebuildMessages[baseRebuildPending])
 		return
@@ -249,8 +249,8 @@ func (rt *Router) handleRebuildBaseImage(w http.ResponseWriter, r *http.Request)
 
 var errBaseRebuildRaced = errors.New("a newer deploy started first")
 
-// queueBaseRebuild orders itself with webhook and poller enqueues, as the lost image rebuild does.
-func (rt *Router) queueBaseRebuild(ctx context.Context, st baseImageState, freezeNote string, bulk bool) (string, error) {
+// queueBaseRebuild fills hr, which carries only the freeze note and rebuild flags, and orders itself with webhook and poller enqueues, as the lost image rebuild does.
+func (rt *Router) queueBaseRebuild(ctx context.Context, st baseImageState, hr deploy.HeldRequest) (string, error) {
 	rt.gitEnqueueMu.Lock()
 	defer rt.gitEnqueueMu.Unlock()
 	var cursor store.DeployCursor
@@ -263,10 +263,9 @@ func (rt *Router) queueBaseRebuild(ctx context.Context, st baseImageState, freez
 		}
 	}
 	bg := withRerunOf(context.WithoutCancel(ctx), st.built.ID)
-	hr := deploy.HeldRequest{
-		Kind: deploy.HeldKindGit, Image: st.svc.Image, CheckoutRef: st.built.CommitSHA, CommitLabel: st.built.CommitSHA, CommitSHA: st.built.CommitSHA,
-		Branch: st.built.Branch, Before: cursor.Before, CommitAt: cursor.CommitAt, FreezeNote: freezeNote, ForceFresh: true, BulkRebuild: bulk,
-	}
+	hr.Kind, hr.Image, hr.ForceFresh = deploy.HeldKindGit, st.svc.Image, true
+	hr.CheckoutRef, hr.CommitLabel, hr.CommitSHA = st.built.CommitSHA, st.built.CommitSHA, st.built.CommitSHA
+	hr.Branch, hr.Before, hr.CommitAt = st.built.Branch, cursor.Before, cursor.CommitAt
 	rt.buildStartMu.Lock()
 	if rt.newerDeployStarting(bg, st.svc.Name) {
 		rt.buildStartMu.Unlock()

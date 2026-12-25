@@ -216,9 +216,18 @@
       "save": "Salvar faixa",
       "saved": "Faixa de versões salva.",
       "invalid": "Faixa inválida. Use formas como 1.x, ^1.2.3, ~1.2.3 ou >=1.2.0 <2.0.0."
+    },
+    "summary": {
+      "off": "Desligado. A imagem atual fica até você implantar.",
+      "anytime": "Reimplanta assim que a tag mudar.",
+      "window": "Reimplanta só na janela {{cron}}, aberta por {{minutes}} minutos."
     }
   },
   "canary": {
+    "servicesLabel": "Serviço que recebe o canário",
+    "serviceRunning": "{{service}} (canário em execução)",
+    "servicesHint": "Este repositório implanta estes serviços juntos. Só o escolhido recebe um canário, os outros continuam na versão atual.",
+    "serviceBlocked": "Este serviço não pode receber um canário agora: {{reason}}.",
     "title": "Release canário",
     "infoTipLabel": "Sobre as releases canário",
     "description": "Execute uma nova imagem ao lado da release atual e envie a ela uma parte das requisições. Promova-a quando parecer saudável, ou aborte e todo o tráfego continua na release atual. Um canário que não está pronto não recebe tráfego. Requer um app de imagem com uma única réplica.",
@@ -250,7 +259,8 @@
     "outcome": {
       "promoted": "O último canário foi promovido",
       "aborted": "O último canário foi abortado",
-      "rolled_back": "O último canário sofreu rollback automático"
+      "rolled_back": "O último canário sofreu rollback automático",
+      "build_failed": "O último canary não foi iniciado"
     },
     "outcomeDetail": "{{image}} {{reason}}",
     "toast": {
@@ -258,8 +268,18 @@
       "weightSet": "Parte do tráfego atualizada.",
       "promoted": "Canário promovido, fazendo deploy.",
       "aborted": "Canário removido.",
-      "errorTitle": "A ação do canário falhou"
-    }
+      "errorTitle": "A ação do canário falhou",
+      "buildStarted": "Compilando o canary."
+    },
+    "refLabel": "Branch, tag ou commit",
+    "buildAndStart": "Compilar e iniciar canary",
+    "runningCommit": "O canary {{ref}} ({{commit}}) está recebendo {{weight}}% das requisições.",
+    "building": "Compilando {{ref}}. Ele receberá {{weight}}% das requisições quando estiver em execução; até lá, todo o tráfego permanece na versão atual.",
+    "quickLabel": "Lançamentos recomendados",
+    "quickShare": "Teste {{weight}}%",
+    "quickStaged": "Em etapas {{stages}}",
+    "summaryShare": "Envia {{weight}}% das requisições à nova versão. Você a promove.",
+    "summaryStaged": "Avança por {{stages}}% e reverte se erros ou latência subirem."
   },
   "templateUpgrade": {
     "badge": "Atualização de template disponível",
@@ -303,7 +323,21 @@
     "restart": "Reiniciar para aplicar",
     "redeploy": "Refazer o deploy para aplicar",
     "applying": "Aplicando",
-    "failed": "Não foi possível aplicar as alterações"
+    "failed": "Não foi possível aplicar as alterações",
+    "releasedRunning": "Em execução com as configurações liberadas em {{at}}. Alterações aguardando um deploy aprovado: {{count}}",
+    "releasedStopped": "Parado. Inicia com as configurações liberadas em {{at}}. Alterações aguardando um deploy aprovado: {{count}}",
+    "releasedUnreadable": "Não é possível ler as configurações da última liberação, então o app não pode iniciar sem liberar as alterações salvas. Faça o deploy para liberá-las.",
+    "releasedSecrets": "Um segredo excluído ou alterado continua em uso até a próxima liberação. Uma rotação o substitui na hora.",
+    "startReleased": "Iniciar com as configurações liberadas",
+    "releaseAndStart": "Liberar e iniciar",
+    "releaseTitle": "Liberar as alterações e iniciar {{name}}?",
+    "releaseDescription": "Estas alterações salvas entram no ar sem aprovação. Isso fica registrado no log de auditoria.",
+    "kind": {
+      "env": "Variáveis",
+      "secret": "Segredos",
+      "config": "Configurações",
+      "shared": "Variáveis compartilhadas"
+    }
   },
   "envCompare": {
     "title": "Comparar variáveis de ambiente com outro app",
@@ -571,7 +605,14 @@
       "copied": "URL copiada.",
       "copyFailed": "Não foi possível copiar para a área de transferência.",
       "allowSaved": "Lista de permissões salva."
-    }
+    },
+    "suggestLabel": "Nomes sugeridos",
+    "suggest": {
+      "cms": "publicar-cms",
+      "cron": "cron-noturno"
+    },
+    "summaryAny": "A nova URL compila {{branch}}. Quem a tiver pode chamá-la.",
+    "summaryLimited": "A nova URL compila {{branch}}. Só {{cidrs}} pode chamá-la."
   },
   "banner": {
     "title": "Deploys",
@@ -720,7 +761,10 @@
       "status": "Status",
       "app": "App",
       "branch": "Branch",
-      "trigger": "Gatilho"
+      "trigger": "Gatilho",
+      "date": "Data",
+      "since": "Desde",
+      "until": "Até"
     },
     "status": {
       "building": "Em build",
@@ -804,6 +848,12 @@
       "restore_app": "Restaurar o app"
     }
   },
+  "approvalCompose": {
+    "file": "Arquivo Compose: {{path}}",
+    "profiles": "Perfis: {{names}}",
+    "change": "Os perfis mudam de {{before}} para {{after}}",
+    "none": "nenhum"
+  },
   "approvalBanner": {
     "approved": "Aprovado: {{app}} agora aponta para {{image}}.",
     "approveError": "Não foi possível aprovar.",
@@ -818,7 +868,9 @@
     "approving": "Aprovando...",
     "viewQueue": "Ver fila",
     "progress": "{{received}} de {{required}} aprovadores distintos até agora. O deploy executa quando o último aprovar.",
-    "recorded": "Aprovação registrada: {{received}} de {{required}} aprovadores distintos."
+    "recorded": "Aprovação registrada: {{received}} de {{required}} aprovadores distintos.",
+    "from": "De {{source}}.",
+    "listTitle": "Aguardando aprovação"
   },
   "interruption": {
     "interrupted": "Interrompido: o plano de controle reiniciou enquanto este deploy rodava",
@@ -1135,6 +1187,11 @@
     "failed": "Não foi possível verificar o desvio"
   },
   "promoteAll": {
+    "scheduleRun": "Agendar promoção",
+    "scheduled": "Agendadas: {{count}}",
+    "scheduledHint": "Você pode cancelar uma promoção na página de deploys do app até ela ser executada.",
+    "scheduleNote": "As versões listadas aqui são promovidas nesse horário. O acesso, os congelamentos e a saúde dos apps são verificados novamente na hora.",
+    "scheduleApproval": "A aprovação é solicitada nesse horário, como um único lote.",
     "stepUpReason": "Aprovar a promoção para {{app}} exige uma verificação rápida de que é você.",
     "button": "Promover todos",
     "title": "Promover de {{from}} para {{to}}",
@@ -1154,7 +1211,8 @@
     "batch": "Lote {{id}}",
     "approve": "Aprovar lote",
     "approved": "Lote aprovado",
-    "contractWarning": "Aviso do contrato de env: {{keys}}"
+    "contractWarning": "Aviso do contrato de env: {{keys}}",
+    "envKeys": "Variáveis diferentes"
   },
   "lane": {
     "title": "Compilando agora",
@@ -1166,5 +1224,59 @@
     "longRunning": "Demorando",
     "showAll": "Mostrar todas as {{count}}",
     "showLess": "Mostrar menos"
+  },
+  "notifyTest": {
+    "send": "Enviar teste",
+    "sending": "Enviando",
+    "ok": "Mensagem de teste enviada",
+    "failed": "O teste falhou: {{message}}"
+  },
+  "held": {
+    "nodeWaiting": "Esperando {{node}} voltar",
+    "node": "Ele roda sozinho quando o servidor voltar e expira {{until}}. Para descartar, cancele no menu da linha.",
+    "approval": "Outra pessoa com permissão de deploy precisa aprovar antes da execução.",
+    "approvalLink": "Aprovar ou rejeitar",
+    "freeze": "Ele roda sozinho quando a janela de congelamento terminar. Para descartar, cancele no menu da linha.",
+    "freezeLink": "Ver janelas de congelamento"
+  },
+  "probeForm": {
+    "currently": "Atualmente: {{probe}}, a cada {{interval}}",
+    "notConfigured": "Atualmente: não configurado",
+    "tcpSummary": "conexão TCP à porta do serviço",
+    "httpSummary": "{{scheme}} {{path}}, espera {{status}}",
+    "execToggle": "Executar um comando em vez de HTTP",
+    "execToggleHelp": "Código de saída 0 no contêiner significa saudável.",
+    "tcpToggle": "Verificar uma conexão TCP em vez de HTTP",
+    "tcpToggleHelp": "Saudável quando uma conexão à porta do serviço abre.",
+    "command": "Comando",
+    "commandHelp": "Executa via /bin/sh -c dentro do contêiner.",
+    "healthPath": "Caminho de saúde",
+    "presetGroup": "Caminho predefinido de {{title}}",
+    "customPath": "Caminho personalizado",
+    "noCheck": "Sem verificação",
+    "presetHelp": "Um predefinido também preenche intervalo, tempo limite e limite de falhas.",
+    "path": "Caminho",
+    "probeOff": "A sonda não está configurada.",
+    "advanced": "Avançado",
+    "https": "HTTPS",
+    "skipTls": "Ignorar verificação TLS",
+    "skipTlsHelp": "Para um certificado autoassinado dentro do contêiner.",
+    "followRedirects": "Seguir redirecionamentos",
+    "followRedirectsHelp": "Desligado, a própria resposta 3xx é comparada ao status esperado.",
+    "expectedStatus": "Status esperado",
+    "expectedStatusHelp": "Códigos ou intervalos, ex.: 200-399 ou 200,204.",
+    "hostHeader": "Cabeçalho Host",
+    "interval": "Intervalo (segundos)",
+    "timeout": "Tempo limite (segundos)",
+    "failures": "Limite de falhas"
+  },
+  "probeDetect": {
+    "run": "Detectar automaticamente",
+    "running": "Detectando...",
+    "probing": "Testando o contêiner em execução, leva alguns segundos.",
+    "failed": "A detecção automática falhou.",
+    "found": "Verificação funcional encontrada em <code>{{path}}</code>.",
+    "useIt": "Usar este",
+    "use": "Usar"
   }
 }

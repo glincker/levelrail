@@ -121,6 +121,9 @@ func (rt *Router) handleEnableOplogCapture(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, "oplog capture needs an S3 compatible backup target, not a node directory")
 		return
 	}
+	if rt.refuseAzureTarget(w, r, targetID, "oplog capture") {
+		return
+	}
 	var notice string
 	if db.OplogTargetID != targetID || db.OplogRetentionDays != retention {
 		if db.OplogTargetID == "" {

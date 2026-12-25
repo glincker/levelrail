@@ -102,7 +102,8 @@
     "shield_rate": "Ratenlimit der Domain",
     "shield_concurrency": "Verbindungslimit der Domain",
     "shield_bot": "Bot-Liste der Domain",
-    "shield_body": "Body-Größenlimit der Domain"
+    "shield_body": "Body-Größenlimit der Domain",
+    "scanner": "Scanner-Erkennung"
   },
   "actions": {
     "failed": "Das hat nicht funktioniert",
@@ -215,7 +216,10 @@
     "enabledFor": "Aktiviert: {{name}}",
     "actionsFor": "Aktionen für {{name}}",
     "hitsTitle": "Treffer seit dem Start der Control Plane",
-    "hitsSpark": "Treffer in der letzten Stunde für {{name}}"
+    "hitsSpark": "Treffer in der letzten Stunde für {{name}}",
+    "trying": "Im Test",
+    "promote": "Jetzt durchsetzen",
+    "promoted": "Die Regel wird jetzt durchgesetzt"
   },
   "ipList": {
     "blockTitle": "IP-Blockierung",
@@ -260,7 +264,7 @@
     "listCount_one": "{{count}} Eintrag",
     "listCount_other": "{{count}} Einträge",
     "listTooMany": "Höchstens {{max}} Einträge.",
-    "verifiedNote": "Der Abgleich erfolgt nur über den User-Agent. Die Identität des Crawlers wird nicht verifiziert, daher kann sich ein Client als Browser oder bekannter Bot ausgeben."
+    "verifiedNote": "Die beiden Listen prüfen nur den User-Agent, den ein Client fälschen kann. Verifizierte Bots müssen auch ihre Adresse nachweisen."
   },
   "attack": {
     "title": "Gefahrenbereich",
@@ -268,19 +272,20 @@
     "switchTitle": "Angriffsmodus",
     "switchHelp": "Verschärft Raten- und Verbindungslimits und weist die Liste schädlicher Bots auf jedem Host ab. Stellt optional jedem Besucher eine Browserprüfung als Challenge.",
     "duration": "Dauer",
-    "minutes_one": "{{count}} Minute",
-    "minutes_other": "{{count}} Minuten",
     "challenge": "Jedem Besucher eine Challenge stellen",
     "turnOn": "Angriffsmodus aktivieren",
     "turnOff": "Ausschalten",
     "endsIn": "Endet",
     "confirmTitle": "Den Angriffsmodus aktivieren?",
-    "confirmHelp": "Er bleibt {{minutes}} Minuten aktiv, sofern Sie ihn nicht früher ausschalten.",
     "consequenceLimits": "Jeder Client erhält eine niedrige Anfragerate und ein niedriges Verbindungslimit.",
     "consequenceBots": "Bots auf der Liste schädlicher Bots werden abgewiesen.",
     "consequenceChallenge": "Jeder Besucher muss eine kurze Browserprüfung bestehen, auch API-Clients.",
     "onToast": "Der Angriffsmodus ist aktiv",
-    "offToast": "Der Angriffsmodus ist aus"
+    "offToast": "Der Angriffsmodus ist aus",
+    "hours_one": "{{count}} Stunde",
+    "hours_other": "{{count}} Stunden",
+    "confirmHelpHours_one": "Er schaltet sich nach {{count}} Stunde selbst aus, sofern Sie ihn nicht früher beenden.",
+    "confirmHelpHours_other": "Er schaltet sich nach {{count}} Stunden selbst aus, sofern Sie ihn nicht früher beenden."
   },
   "limits": {
     "title": "Limits für {{domain}}",
@@ -301,7 +306,8 @@
       "ban_lifted": "Sperre aufgehoben",
       "settings_changed": "Bot-Einstellungen geändert",
       "attack_mode_on": "Angriffsmodus aktiviert",
-      "attack_mode_off": "Angriffsmodus deaktiviert"
+      "attack_mode_off": "Angriffsmodus deaktiviert",
+      "scanner_dismissed": "Scanner-Vorschlag verworfen"
     }
   },
   "editor": {
@@ -318,7 +324,10 @@
     "namePlaceholder": "Alte Admin-Pfade blockieren",
     "notePlaceholder": "Wofür diese Regel gedacht ist",
     "scope": "Gilt für",
-    "scopeHelp": "Alle Hosts oder ein Host."
+    "scopeHelp": "Alle Hosts, jede Domain einer App oder ein Host.",
+    "scopeApp": "App: {{app}}",
+    "try": "Erst testen",
+    "tryHelp": "Zählt nur, was die Regel stoppen würde. Setzen Sie sie über das Regelmenü durch, wenn die Treffer stimmen."
   },
   "validation": {
     "nameRequired": "Geben Sie der Regel einen Namen mit bis zu 80 Zeichen.",
@@ -372,5 +381,96 @@
     "deleteTitle_one": "{{count}} Eintrag löschen?",
     "deleteTitle_other": "{{count}} Einträge löschen?",
     "deleteHelp": "Der Traffic wird dadurch nicht mehr gefiltert. Das lässt sich nicht rückgängig machen."
+  },
+  "scope": {
+    "label": "Traffic anzeigen für",
+    "allApps": "Alle Apps",
+    "platform": "Levelrail selbst",
+    "other": "Unbekannte Hosts und direkte IP",
+    "everything": "Alles",
+    "otherDomains": "Andere Domains",
+    "wholeApp": "{{app}}, alle Domains"
+  },
+  "class": {
+    "legend": "Anfragen nach Typ",
+    "page": "Seiten",
+    "api": "API",
+    "asset": "Assets",
+    "bot": "Bots",
+    "monitor": "Monitore",
+    "other": "Sonstige"
+  },
+  "breakdown": {
+    "title": "Traffic nach App",
+    "description": "Apps werden für sich verglichen. Der eigene Traffic von Levelrail hat eine eigene Zeile und zählt nie zu einer App.",
+    "limitedDescription": "Es werden nur die Apps gezählt, die du sehen kannst.",
+    "empty": "Noch keine Domains geroutet. Füge einer App eine Domain hinzu, um ihren Traffic hier zu sehen.",
+    "source": "Quelle",
+    "requests": "Anfragen",
+    "blocked": "Blockiert",
+    "bots": "Bots",
+    "errors": "Fehler",
+    "cache": "Cache",
+    "hits": "{{percent}} % Treffer",
+    "cachedVsOrigin": "{{cached}} aus dem Cache, {{origin}} von der App",
+    "turnOnCache": "Einschalten",
+    "turnOnCacheFor": "Cache für {{app}} einschalten",
+    "cacheOff": "Aus",
+    "domainsOf": "Domains von {{name}}",
+    "overflow": "Weitere Hosts",
+    "overflowHint": "Zusammen gezählt. Erhöhe firewall.stat_hosts, um mehr Hosts einzeln zu zählen.",
+    "platformHint": "Dashboard, API und Webhooks",
+    "direct": "Direkte IP",
+    "directHint": "Anfragen an die Serveradresse ohne Domain",
+    "unknown": "Unbekannte Hosts",
+    "unknownHint": "Domains, die hierher zeigen, aber zu keiner App gehören, oft Scanner",
+    "dashboardQuiet": "In diesem Zeitraum kam kein Dashboard-Traffic über den Edge. Anfragen an den eigenen Port des Dashboards oder über einen Tunnel direkt dorthin werden hier nicht gezählt.",
+    "dashboardOff": "Auf diesem Server ist keine Dashboard-Domain geroutet. Dashboard-Traffic läuft daher nicht über den Edge und wird hier nicht gezählt."
+  },
+  "preview": {
+    "run": "Treffer vorab prüfen",
+    "matched_one": "Hätte {{count}} der letzten {{scanned}} Anfragen getroffen.",
+    "matched_other": "Hätte {{count}} der letzten {{scanned}} Anfragen getroffen.",
+    "matchedOk_one": "{{count}} davon wurde normal beantwortet. Prüfen Sie, ob es ein echter Besucher ist.",
+    "matchedOk_other": "{{count}} davon wurden normal beantwortet. Prüfen Sie, ob es echte Besucher sind.",
+    "samples": "Passende Anfragen",
+    "unsupported": "Frühere Anfragen enthalten dies nicht: {{fields}}. Schalten Sie Erst testen ein und beobachten Sie die Treffer."
+  },
+  "verified": {
+    "title": "Verifizierte Bots und Monitore",
+    "help": "Suchmaschinen und Ihre eigenen Monitore überspringen Browserprüfungen, Sperren und die Liste schädlicher Bots, sobald ihre Adresse nachgewiesen ist.",
+    "manage": "Verwalten",
+    "dialogHelp": "Der User-Agent muss passen und die Adresse muss sich nachweisen, per DNS in beide Richtungen oder durch einen gelisteten Bereich.",
+    "name": "Name",
+    "agent": "User-Agent enthält",
+    "proof": "Domains oder Adressbereiche",
+    "proofHelp": "Die Domain, zu der die Adressen auflösen, oder die Bereiche, die der Betreiber veröffentlicht.",
+    "invalid": "Geben Sie einen Namen, mindestens 3 Zeichen des User-Agents und eine Domain oder einen Adressbereich ein.",
+    "add": "Hinzufügen",
+    "remove": "Entfernen",
+    "removeFor": "{{name}} entfernen",
+    "shipped": "Mitgeliefert",
+    "done": "Fertig"
+  },
+  "scanners": {
+    "title": "Vermutliche Scanner",
+    "help": "Clients, die bekannte schädliche Pfade testen oder viele fehlende Seiten aufrufen. Nur Vorschläge, außer Sie wählen Blockieren.",
+    "mode": "Scanner-Erkennung",
+    "suggest": "Vorschlagen",
+    "block": "Vorübergehend blockieren",
+    "editPaths": "Pfade bearbeiten",
+    "probes_one": "{{count}} Testaufruf",
+    "probes_other": "{{count}} Testaufrufe",
+    "missing_one": "{{count}} fehlende Seite",
+    "missing_other": "{{count}} fehlende Seiten",
+    "blockFor": "{{ip}} blockieren",
+    "note": "Scanner",
+    "dismiss": "Verwerfen",
+    "dismissFor": "{{ip}} für einen Tag verwerfen",
+    "emptyTitle": "Keine Scanner gesehen",
+    "emptyHelp": "Ein Client, der sich wie ein Scanner verhält, erscheint hier mit einer Schaltfläche zum Blockieren.",
+    "pathsTitle": "Testpfade",
+    "pathsHelp": "Ein Pfad pro Zeile. Ein Client, der mehrere davon anfragt, wird als Scanner aufgeführt.",
+    "pathsInvalid": "Jede Zeile beginnt mit / und hat 4 bis 128 Zeichen, höchstens {{max}} Zeilen."
   }
 }

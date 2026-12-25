@@ -8,8 +8,11 @@ import (
 	"testing"
 	"time"
 
+	"google.golang.org/grpc/codes"
+
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/plugin"
+	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -182,6 +185,23 @@ func TestConfirmGoneAdoptionRespectsNode(t *testing.T) {
 			got := getProv(t, db, "n")
 			if code != wantCode || got.ProviderServerID != wantServer || got.NodeID != wantNode || !spendHeld(got) {
 				t.Fatalf("%d %s row = %+v", code, body, got)
+			}
+		})
+	}
+}
+
+func TestConfirmGoneKnowsEveryNotFoundAnswer(t *testing.T) {
+	for name, err := range map[string]error{
+		"aws":    provision.ErrInstanceNotFound,
+		"plugin": &plugin.CloudCallError{Op: "get", Plugin: "x", Code: codes.NotFound},
+	} {
+		t.Run(name, func(t *testing.T) {
+			rt, db, cookie := tagFixture(t, &fakeNodeProvisioner{getErr: err})
+			p := unknownRow("k")
+			p.ProviderServerID = "srv-k"
+			saveUnknown(t, db, p)
+			if code, body := confirmGone(rt, cookie, t, "k"); code != http.StatusOK || spendHeld(getProv(t, db, "k")) {
+				t.Fatalf("%d %s", code, body)
 			}
 		})
 	}

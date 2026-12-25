@@ -65,7 +65,9 @@
     "exportCsv": "Exporter en CSV (toutes les lignes)",
     "exporting": "Export en cours...",
     "exportFailed": "L'export a échoué. Réessayez.",
-    "clearAgentId": "Effacer le filtre d’agent ({{id}})"
+    "clearAgentId": "Effacer le filtre d’agent ({{id}})",
+    "clearAll": "Effacer les filtres",
+    "onlyActor": "Afficher uniquement {{actor}}"
   },
   "anchor": {
     "title": "Ancre d'audit",

@@ -59,7 +59,7 @@ func (rt *Router) handleAddStaticSiteDomain(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadRequest, "invalid domain")
 		return
 	}
-	if !rt.refusePlatformDomains(w, r, []string{domain}) {
+	if !rt.refusePlatformDomains(w, r, []string{domain}) || !rt.refuseGuardedLANNames(w, r, name, []string{domain}) {
 		return
 	}
 	owns, err := rt.appOwnsDomain(r.Context(), name, domain)
@@ -122,7 +122,7 @@ func (rt *Router) handleAddStaticSiteDomain(w http.ResponseWriter, r *http.Reque
 		}
 	}
 	if len(out.Records) == 0 && out.Detail == "" {
-		out.Detail = "this server's public address is unknown; set APP_PUBLIC_HOST"
+		out.Detail = "this server's public address is unknown; save it on the Server address card on the Domains page"
 	}
 	writeJSON(w, http.StatusOK, out)
 }

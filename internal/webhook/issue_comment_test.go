@@ -52,3 +52,38 @@ func TestParseIssueCommentEvent(t *testing.T) {
 		t.Error("want a decode error")
 	}
 }
+
+func TestBitbucketCommentEvent(t *testing.T) {
+	const author = `{"uuid":"{a}","type":"user","nickname":"jo@doe](x)"}`
+	body := func(actor, extra string) []byte {
+		return []byte(`{"actor":` + actor + `,"repository":{"full_name":"org/web"},"pullrequest":{"id":7},"comment":{"id":900,"content":{"raw":"/levelrail status"},"user":` + author + extra + `}}`)
+	}
+	header := http.Header{}
+	header.Set(HeaderBitbucketEventKey, "pullrequest:comment_created")
+	if got := CommentProvider(header); got != CommentProviderBitbucket || IsPullRequestEvent(header) {
+		t.Fatalf("provider = %q, pull request event = %v", got, IsPullRequestEvent(header))
+	}
+	header.Set(HeaderBitbucketEventKey, "pullrequest:comment_updated")
+	if got := CommentProvider(header); got != "" {
+		t.Errorf("updated comment provider = %q, want none", got)
+	}
+
+	ev, err := ParseCommentEvent(CommentProviderBitbucket, body(author, ""))
+	if err != nil || ev.Action != "created" || !ev.IsPullRequest || ev.CommenterAccount != "{a}" || ev.Commenter != "jodoex" || ev.CommenterType != "" {
+		t.Errorf("event = %+v, err = %v", ev, err)
+	}
+	for name, b := range map[string][]byte{
+		"other actor": body(`{"uuid":"{b}"}`, ""),
+		"deleted":     body(author, `,"deleted":true`),
+	} {
+		if ev, err := ParseCommentEvent(CommentProviderBitbucket, b); err != nil || ev.Action != "" {
+			t.Errorf("%s: action = %q, err = %v", name, ev.Action, err)
+		}
+	}
+	if ev, err := ParseCommentEvent(CommentProviderBitbucket, body(author, `,"inline":{"path":"a"}`)); err != nil || ev.IsPullRequest {
+		t.Errorf("inline: %+v, err = %v", ev, err)
+	}
+	if _, err := ParseCommentEvent(CommentProviderBitbucket, []byte(`{"comment":{"id":1}}`)); err == nil {
+		t.Error("want an error for a payload without a user")
+	}
+}

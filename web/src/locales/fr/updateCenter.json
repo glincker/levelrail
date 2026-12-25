@@ -68,7 +68,8 @@
     "applying": "Application",
     "preview": "Aperçu",
     "confirmTitle": "Mettre à jour {{name}} ?",
-    "confirmBody": "L'application est redéployée avec l'image plus récente. Les données des volumes ne sont pas restaurées en cas de retour arrière."
+    "confirmBody": "L'application est redéployée avec l'image plus récente. Les données des volumes ne sont pas restaurées en cas de retour arrière.",
+    "planFailed": "Impossible de charger l'aperçu de la mise à niveau : {{message}}"
   },
   "backup": {
     "yes": "Sauvegarde disponible",
@@ -79,5 +80,33 @@
   "to": {
     "newerImage": "image plus récente",
     "inPreview": "à choisir dans l'aperçu"
+  },
+  "bulk": {
+    "button": "Appliquer tout le risque faible ({{total}})",
+    "title": "Appliquer les mises à jour à risque faible",
+    "subtitle": "Les mises à jour s’exécutent une par une. Les bases de données redémarrent et les applications sont redéployées.",
+    "restartsDatabase": "Redémarre la base de données",
+    "redeploysApp": "Redéploie l’application",
+    "skipped": "Non incluses",
+    "checking": "Vérification du plan",
+    "confirm": "Appliquer ({{total}})",
+    "stop": "Arrêter après celle-ci",
+    "close": "Fermer",
+    "changed": "Cela a changé depuis l’affichage de ce plan.",
+    "status": {
+      "waiting": "En attente",
+      "running": "Mise à jour",
+      "done": "Mise à jour faite",
+      "failed": "Échec",
+      "skipped": "Non appliquée",
+      "pending": "Toujours en cours",
+      "unknown": "Démarrée, résultat inconnu",
+      "notAttempted": "Non tentée"
+    }
+  },
+  "agent": {
+    "title": "Mettre à jour l’agent de {{name}} ?",
+    "body": "{{current}} -> {{target}}. La fenêtre de maintenance et tout blocage sont ignorés. L’agent redémarre et revient en arrière si la mise à jour échoue.",
+    "queued": "En file d’attente. Le nœud se met à jour à sa prochaine vérification."
   }
 }

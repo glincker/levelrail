@@ -1,7 +1,7 @@
 // Wire types for the notification-channel resource, matching
 // internal/api/notification_channels.go's notificationChannelResource.
 
-export type NotificationChannelKind =
+export type BuiltinNotificationChannelKind =
   | 'generic'
   | 'slack'
   | 'discord'
@@ -23,6 +23,10 @@ export type NotificationChannelKind =
   | 'zulip'
   | 'webpush'
 
+// A plugin channel is `plugin:<name>` of an installed notification plugin.
+export type NotificationChannelKind =
+  BuiltinNotificationChannelKind | `plugin:${string}`
+
 export interface NotificationChannel {
   id: string
   name: string
@@ -40,6 +44,8 @@ export interface NotificationChannel {
   notify_device_login_expired: boolean
   // Custom message text with {{app}} style variables, empty for the default.
   message_template?: string
+  // Empty when the channel is not limited to one project.
+  project_id?: string
   // Failed deliveries in a row, 0 when the last send worked.
   failing_streak?: number
   created_at: string
@@ -59,6 +65,8 @@ export interface CreateNotificationChannelRequest {
   notify_device_login?: boolean
   notify_device_login_expired?: boolean
   message_template?: string
+  // The update replaces it: leaving it out clears the channel's project.
+  project_id?: string
 }
 
 export interface TestNotificationChannelRequest {
@@ -75,4 +83,18 @@ export interface NotificationDelivery {
   success: boolean
   error?: string
   created_at: string
+}
+
+// A held alert was not sent on purpose, so it must never read as a channel failure.
+export type DeliveryOutcome = 'ok' | 'held' | 'failed'
+
+export function deliveryOutcome(d: NotificationDelivery): DeliveryOutcome {
+  if (d.success) return 'ok'
+  return d.trigger === 'alert-held' ? 'held' : 'failed'
+}
+
+// Matches the wording of internal/alerting's routed-hold errors.
+export function heldReason(error = ''): 'quietHours' | 'rateLimit' | 'other' {
+  if (error.includes('quiet hours')) return 'quietHours'
+  return error.includes('rate limit') ? 'rateLimit' : 'other'
 }

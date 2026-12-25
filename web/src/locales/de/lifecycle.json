@@ -1,0 +1,88 @@
+{
+  "recentlyDeleted": {
+    "title": "Kürzlich gelöscht",
+    "description": "Gelöschte Apps und Datenbanken lassen sich zurückholen, bis die Frist zum Rückgängigmachen endet. Secret-Werte kommen beim Wiederherstellen zurück, Deploy-Quelle, Deploy-Token, Log-Drain und Integrationen nicht.",
+    "kind": {
+      "app": "App",
+      "database": "Datenbank"
+    },
+    "expires": "Wiederherstellbar bis {{date}}",
+    "restore": "Wiederherstellen",
+    "restoring": "Wird wiederhergestellt",
+    "restored": "{{name}} wiederhergestellt",
+    "restoreFailed": "{{name}} konnte nicht wiederhergestellt werden: {{message}}",
+    "purge": "Endgültig löschen",
+    "purging": "Wird endgültig gelöscht",
+    "purged": "{{name}} endgültig gelöscht",
+    "purgeTitle": "{{name}} jetzt endgültig löschen?",
+    "purgeBody": "Damit endet die Frist zum Rückgängigmachen. Gespeicherte Konfiguration, aufbewahrte Secret-Werte und Verlauf werden gelöscht und der Name ist wieder frei. Danach ist keine Wiederherstellung möglich.",
+    "withBackup": "Letztes Backup aufbewahrt",
+    "showAll": "Alle {{count}} anzeigen",
+    "tableLabel": "Kürzlich gelöschte Apps und Datenbanken",
+    "columns": {
+      "name": "Name",
+      "deleted": "Gelöscht",
+      "until": "Wiederherstellbar bis"
+    }
+  },
+  "oom": {
+    "title": "Wegen Speichermangel beendet",
+    "body": "Der Container hat am {{date}} sein Speicherlimit von {{limit}} erreicht. In den stärksten Stunden brauchte er {{peak}}.",
+    "bodyNoPeak": "Der Container hat am {{date}} sein Speicherlimit von {{limit}} erreicht.",
+    "raise": "Limit auf {{value}} erhöhen",
+    "raising": "Wird erhöht",
+    "raised": "Speicherlimit auf {{value}} erhöht",
+    "raiseFailed": "Das Limit konnte nicht erhöht werden: {{message}}"
+  },
+  "removal": {
+    "title": "Auch entfernen",
+    "loading": "Prüfe, was zurückbleibt...",
+    "loadFailed": "Es konnte nicht geprüft werden, was zurückbleibt. Du kannst die App trotzdem löschen.",
+    "none": "Außerhalb der App wurde nichts gefunden.",
+    "stays": "Bleibt nach dem Löschen",
+    "afterUndo": "Wird entfernt, wenn die Frist zum Rückgängigmachen endet.",
+    "undoHint": "Beim Wiederherstellen der App kommt das nicht zurück, außer DNS-Einträgen, solange die Frist läuft.",
+    "projectHint": "Gilt für jede App in diesem Projekt. Von Hand Hinzugefügtes oder von anderen Apps Genutztes bleibt und wird danach aufgelistet.",
+    "usedBy": "Noch verwendet von",
+    "usedByNone": "Keine andere App gefunden.",
+    "usedByHidden": "Weitere Apps, die du nicht sehen darfst: {{n}}",
+    "usedByIncomplete": "Diese Liste ist unvollständig, ein Teil konnte nicht gelesen werden.",
+    "encryptedNote": "Nur unverschlüsselte Variablen wurden geprüft. Verschlüsselte werden nicht gelesen, eine App kann diese also noch verwenden.",
+    "leftTitle": "Das wurde nicht entfernt:",
+    "kind": {
+      "webhook": "Webhook im Repository",
+      "dns": "DNS-Einträge",
+      "alerts": "Alarmregeln",
+      "status": "Eintrag auf der Statusseite",
+      "monitors": "Uptime-Monitore"
+    },
+    "ref": {
+      "start_order": "Startreihenfolge",
+      "link": "Link",
+      "variable": "Variable"
+    },
+    "reason": {
+      "no_access": "Du darfst das nicht ändern.",
+      "added_by_hand": "Von Hand hinzugefügt. Entferne ihn in den Repository-Einstellungen, wenn ihn sonst nichts nutzt.",
+      "owner_unknown": "Es ist nicht bekannt, wer ihn hinzugefügt hat. Prüfe ihn in den Repository-Einstellungen.",
+      "not_recorded": "Es ist kein hinzugefügter Webhook vermerkt. Falls du einen von Hand angelegt hast, entferne ihn in den Repository-Einstellungen.",
+      "unsupported": "Das verbundene Konto kann keine Webhooks entfernen. Entferne ihn in den Repository-Einstellungen.",
+      "shared": "Eine andere App nutzt dieselbe Adresse.",
+      "on_status_page": "Er wird noch auf der Statusseite angezeigt.",
+      "in_use": "Eine App mit diesem Namen nutzt ihn wieder.",
+      "unconfirmed": "Der Git-Host hat das Entfernen nicht bestätigt. Prüfe es in den Repository-Einstellungen.",
+      "unreadable": "Das konnte nicht gelesen werden, daher wurde nichts entfernt.",
+      "failed": "Das Entfernen ist fehlgeschlagen. Es ist noch vorhanden.",
+      "dns_failed": "Der DNS-Anbieter hat das Entfernen nicht bestätigt. Prüfe den Eintrag dort.",
+      "dns_changed": "Der Eintrag ist schon weg oder wurde geändert, daher blieb er unberührt."
+    },
+    "open": {
+      "webhook": "Repository öffnen",
+      "status": "Einstellungen der Statusseite öffnen",
+      "monitors": "Monitore öffnen"
+    },
+    "approvalRemoves": "Entfernt auch: {{items}}",
+    "approvalKeepsData": "Daten-Volumes bleiben erhalten.",
+    "approvedDelete": "Genehmigt: {{app}} wurde gelöscht."
+  }
+}

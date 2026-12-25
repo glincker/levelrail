@@ -123,3 +123,38 @@ func TestRestoreRunner_RunVolumeRestore_RestoreFailure_RecordsFailure(t *testing
 		t.Fatalf("finished = %+v, want one failed row", hs.finished)
 	}
 }
+
+func TestRestoreRunner_RunVolumeRestore_FinishIsRetried(t *testing.T) {
+	saved := finishRetryDelays
+	finishRetryDelays = []time.Duration{time.Millisecond, time.Millisecond}
+	defer func() { finishRetryDelays = saved }()
+	hs := &fakeRestoreHistoryStore{
+		backups:     map[string]store.BackupHistory{"bkh_1": newTestVolumeBackup()},
+		targets:     map[string]store.BackupTarget{"bkt_test": newTestTarget()},
+		finishFails: 2,
+	}
+	rr := &RestoreRunner{Store: hs, Secrets: newTestSecrets(), Downloader: &fakeDownloader{content: "tar-bytes"}, VolumeRestorer: &fakeVolumeRestorer{}}
+	if err := rr.RunVolumeRestore(context.Background(), "rsh_1", "web", "data", "app-web-data", "bkh_1"); err != nil {
+		t.Fatal(err)
+	}
+	if len(hs.finished) != 1 || hs.finished[0].status != store.BackupStatusSucceeded {
+		t.Errorf("finished = %+v, want one succeeded row", hs.finished)
+	}
+}
+
+func TestRestoreRunner_RunVolumeRestore_RefusedDuringAnImport(t *testing.T) {
+	defer MarkImport("web")()
+	hs := &fakeRestoreHistoryStore{
+		backups: map[string]store.BackupHistory{"bkh_1": newTestVolumeBackup()},
+		targets: map[string]store.BackupTarget{"bkt_test": newTestTarget()},
+	}
+	restorer := &fakeVolumeRestorer{}
+	rr := &RestoreRunner{Store: hs, Secrets: newTestSecrets(), Downloader: &fakeDownloader{content: "tar-bytes"}, VolumeRestorer: restorer}
+	err := rr.RunVolumeRestore(context.Background(), "rsh_1", "web", "data", "app-web-data", "bkh_1")
+	if !errors.Is(err, ErrImportInProgress) || restorer.gotVolumeName != "" {
+		t.Errorf("error = %v, restored volume = %q, want a refusal", err, restorer.gotVolumeName)
+	}
+	if len(hs.started) != 1 || len(hs.finished) != 1 || hs.finished[0].status != store.BackupStatusFailed {
+		t.Errorf("started = %+v, finished = %+v, want one failed row", hs.started, hs.finished)
+	}
+}

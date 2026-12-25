@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"regexp"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/sourceupload"
@@ -28,6 +29,22 @@ func withPushCommitMeta(ctx context.Context, ev webhook.PushEvent) context.Conte
 		Message: ev.HeadMessage,
 		Author:  ev.HeadAuthor,
 	})
+}
+
+// commitRef is a full or short commit hash, which names no branch.
+var commitRef = regexp.MustCompile(`^[0-9a-f]{7,64}$`)
+
+// withRefBranch records the branch a deploy was asked to build, unless the caller
+// already described the commit. A bare name is taken as a branch, as the git source does.
+func withRefBranch(ctx context.Context, ref string) context.Context {
+	if _, known := ctx.Value(commitMetaKey{}).(commitMeta); known {
+		return ctx
+	}
+	branch := strings.TrimPrefix(ref, "refs/heads/")
+	if branch == "" || strings.HasPrefix(branch, "refs/") || commitRef.MatchString(branch) {
+		return ctx
+	}
+	return context.WithValue(ctx, commitMetaKey{}, commitMeta{Branch: branch})
 }
 
 func commitMetaFrom(ctx context.Context) commitMeta {

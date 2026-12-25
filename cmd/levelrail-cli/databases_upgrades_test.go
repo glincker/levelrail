@@ -32,7 +32,7 @@ func newUpgradeServer(t *testing.T) (*httptest.Server, func() []upgradeRequest) 
 		case r.URL.Path == "/api/v1/databases/upgrade-summary":
 			_, _ = io.WriteString(w, `{"items":[{"database":"main","engine":"postgres","version":"16.9","support":"supported","security":true,"available":3,"last_state":"reverted"}],"security_count":1,"eol_count":0}`)
 		case r.Method == http.MethodGet && r.URL.Path == "/api/v1/databases/main/upgrades":
-			_, _ = io.WriteString(w, `{"database":"main","engine":"postgres","version":"16.9","advice":{"engine":"postgres","current":"16.9","support":"supported","line":"16","advisories":["CVE-2025-8714"],"targets":[{"version":"16.11","kind":"patch","security":true,"advisories":["CVE-2025-8714"],"automatic":true}],"auto_max":"patch","catalog_updated":"2025-11-13"},"policy":`+policy+`,"blockers":["no backup target is configured"],"history":[{"id":"dbu_1","from_version":"16.4","to_version":"16.9","kind":"patch","source":"auto","state":"reverted","revert_path":"image","reason":"health check failed","timings":{}}]}`)
+			_, _ = io.WriteString(w, `{"database":"main","engine":"postgres","version":"16.9","advice":{"engine":"postgres","current":"16.9","support":"supported","line":"16","advisories":["CVE-2025-8714"],"targets":[{"version":"16.11","kind":"patch","security":true,"advisories":["CVE-2025-8714"],"automatic":true}],"auto_max":"patch","catalog_updated":"2025-11-13"},"policy":`+policy+`,"blockers":["no backup target is configured"],"history":[{"id":"dbu_1","from_version":"16.4","to_version":"16.9","kind":"patch","source":"auto","state":"reverted","revert_path":"image","reason":"health check failed","timings":{}},{"id":"dbu_0","from_version":"16.9","to_version":"16.11","state":"upgrading","phase":"snapshot","timings":{"waiting_server":"2026-10-10T03:00:00Z"}}]}`)
 		case r.URL.Path == "/api/v1/settings/database-upgrades" || strings.HasSuffix(r.URL.Path, "/upgrade-policy"):
 			_, _ = io.WriteString(w, policy)
 		case strings.HasSuffix(r.URL.Path, "/upgrade-now"):
@@ -57,7 +57,7 @@ func TestRun_DatabasesUpgrades(t *testing.T) {
 		args []string
 		want []string
 	}{
-		{"one database", []string{"databases", "upgrades", "main"}, []string{"16.11", "patch", "CVE-2025-8714", "blocked: no backup target", "reverted", "health check failed", "platform default"}},
+		{"one database", []string{"databases", "upgrades", "main"}, []string{"16.11", "patch", "CVE-2025-8714", "blocked: no backup target", "reverted", "health check failed", "platform default", "upgrading (snapshot), waiting for its server since 2026-10-10T03:00:00Z"}},
 		{"summary", []string{"databases", "upgrades"}, []string{"main", "postgres", "1 with security updates"}},
 	}
 	for _, tt := range tests {

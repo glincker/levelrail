@@ -10,6 +10,9 @@ import (
 // ErrMajorUpgradeNotFound is returned when an upgrade id matches no row.
 var ErrMajorUpgradeNotFound = errors.New("store: database major upgrade not found")
 
+// ErrDatabaseRestoreActive means a restore is still writing to the database.
+var ErrDatabaseRestoreActive = errors.New("store: a restore of this database is still running")
+
 // MajorUpgradeStatusRolledBack marks an upgrade undone by a rollback; the other
 // statuses reuse the shared BackupStatus* values.
 const MajorUpgradeStatusRolledBack = "rolled_back"
@@ -38,13 +41,43 @@ func majorUpgradeScanArgs(u *MajorUpgrade) []any {
 func (db *DB) StartMajorUpgrade(ctx context.Context, u MajorUpgrade) error {
 	res, err := db.ExecContext(ctx, `
 		INSERT INTO database_major_upgrades (id, database_name, from_version, to_version, status, phase, started_at)
-		SELECT ?, ?, ?, ?, ?, 'preflight', ? WHERE `+databaseNotMoving+`
-	`, u.ID, u.DatabaseName, u.FromVersion, u.ToVersion, BackupStatusRunning, u.StartedAt, u.DatabaseName)
+		SELECT ?, ?, ?, ?, ?, 'preflight', ? WHERE `+databaseNotMoving+` AND NOT `+dbUpgradeActive+` AND NOT `+databaseRestoreRunning+`
+	`, u.ID, u.DatabaseName, u.FromVersion, u.ToVersion, BackupStatusRunning, u.StartedAt, u.DatabaseName, u.DatabaseName, u.DatabaseName, u.DatabaseName)
 	if err != nil {
 		return fmt.Errorf("store: start major upgrade %q: %w", u.ID, err)
 	}
-	return movingUnlessChanged(res)
+	return db.majorUpgradeRefusal(ctx, res, u.DatabaseName)
 }
+
+// majorUpgradeRefusal names why a guarded write changed nothing: a minor or patch upgrade in
+// flight, whose revert would rewrite the same volume, a restore, or a move.
+func (db *DB) majorUpgradeRefusal(ctx context.Context, res sql.Result, name string) error {
+	refused := movingUnlessChanged(res)
+	if !errors.Is(refused, ErrDatabaseMoving) {
+		return refused
+	}
+	var active, restoring bool
+	if err := db.QueryRowContext(ctx, `SELECT `+dbUpgradeActive+`, `+databaseRestoreRunning, name, name, name).Scan(&active, &restoring); err != nil {
+		return fmt.Errorf("store: check upgrade and restore runs of %q: %w", name, err)
+	}
+	if active {
+		return ErrDBUpgradeActive
+	}
+	if restoring {
+		return ErrDatabaseRestoreActive
+	}
+	return refused
+}
+
+// databaseRestoreRunning takes the database name twice. An app volume restore leaves database_name empty.
+const databaseRestoreRunning = `(EXISTS (SELECT 1 FROM restore_history WHERE database_name = ? AND status = '` + BackupStatusRunning + `')
+	OR EXISTS (SELECT 1 FROM pitr_restore_history WHERE database_name = ? AND status = '` + BackupStatusRunning + `'))`
+
+// majorUpgradeRunning takes the database name as its one argument.
+const majorUpgradeRunning = `EXISTS (SELECT 1 FROM database_major_upgrades WHERE database_name = ? AND status = '` + BackupStatusRunning + `')`
+
+// databaseUpgradeOpen is any unfinished upgrade: major, minor or patch. It takes the database name twice.
+const databaseUpgradeOpen = `(` + dbUpgradeActive + ` OR ` + majorUpgradeRunning + `)`
 
 // databaseNotMoving is checked in the same statement as the upgrade write, so a move that is already
 // recorded always wins and one recorded later sees the upgrade in its preflight.
@@ -64,12 +97,12 @@ func movingUnlessChanged(res sql.Result) error {
 // ReopenMajorUpgradeForRollback marks a finished upgrade as running again while its snapshot is put
 // back, so no move can start meanwhile and a restart resumes the rollback.
 func (db *DB) ReopenMajorUpgradeForRollback(ctx context.Context, u MajorUpgrade) error {
-	res, err := db.ExecContext(ctx, `UPDATE database_major_upgrades SET status = ?, phase = 'rollback' WHERE id = ? AND status <> ? AND `+databaseNotMoving,
-		BackupStatusRunning, u.ID, BackupStatusRunning, u.DatabaseName)
+	res, err := db.ExecContext(ctx, `UPDATE database_major_upgrades SET status = ?, phase = 'rollback' WHERE id = ? AND status <> ? AND `+databaseNotMoving+` AND NOT `+dbUpgradeActive+` AND NOT `+databaseRestoreRunning,
+		BackupStatusRunning, u.ID, BackupStatusRunning, u.DatabaseName, u.DatabaseName, u.DatabaseName, u.DatabaseName)
 	if err != nil {
 		return fmt.Errorf("store: reopen major upgrade %q: %w", u.ID, err)
 	}
-	return movingUnlessChanged(res)
+	return db.majorUpgradeRefusal(ctx, res, u.DatabaseName)
 }
 
 // UpdateMajorUpgradePhase records the phase an upgrade reached and, once one
@@ -83,11 +116,14 @@ func (db *DB) UpdateMajorUpgradePhase(ctx context.Context, id, phase, snapshotVo
 	return checkMajorUpgradeUpdate(res, err, id, "update phase")
 }
 
-// FinishMajorUpgrade stores an upgrade's final status.
+// FinishMajorUpgrade stores an upgrade's final status. A settled one gets its handover phase in the
+// same write, so no reader ever sees it finished in a phase that would be rolled back.
 func (db *DB) FinishMajorUpgrade(ctx context.Context, id, status, errMsg, finishedAt string) error {
 	res, err := db.ExecContext(ctx, `
-		UPDATE database_major_upgrades SET status = ?, error = ?, finished_at = ? WHERE id = ?
-	`, status, errMsg, finishedAt, id)
+		UPDATE database_major_upgrades SET status = ?, error = ?, finished_at = ?,
+			phase = CASE ? WHEN '`+BackupStatusSucceeded+`' THEN 'handover' WHEN '`+MajorUpgradeStatusRolledBack+`' THEN 'rollback_handover' ELSE phase END
+		WHERE id = ?
+	`, status, errMsg, finishedAt, status, id)
 	return checkMajorUpgradeUpdate(res, err, id, "finish")
 }
 

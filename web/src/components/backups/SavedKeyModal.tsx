@@ -15,10 +15,12 @@ import { presetBrand, presetStorage, type PresetId } from './targetPresets'
 export function SavedKeyModal({
   target,
   preset,
+  onSaved,
   onClose,
 }: {
   target: BackupTarget
   preset: PresetId
+  onSaved?: () => void
   onClose: () => void
 }) {
   const { t } = useTranslation('backupKeys')
@@ -46,6 +48,7 @@ export function SavedKeyModal({
             title: t('useSavedKey.saved', { name: target.name }),
             type: 'success',
           })
+          onSaved?.()
           onClose()
         },
       },

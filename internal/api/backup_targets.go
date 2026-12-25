@@ -51,6 +51,7 @@ type BackupTargetStore interface {
 	UpdateBackupTarget(ctx context.Context, id, name, provider, endpoint, region, bucket string) error
 	SwitchBackupTargetToConnection(ctx context.Context, t store.BackupTarget, refKey string, sealedRef []byte) error
 	RetireBackupTarget(ctx context.Context, id string) (store.RetireResult, error)
+	BackupTargetS3Users(ctx context.Context, id string, toAzure bool) ([]string, error)
 }
 
 // backupSecretsSealer lets a sealed value be saved inside a store transaction.
@@ -219,6 +220,9 @@ func toBackupTargetResource(t store.BackupTarget) backupTargetResource {
 		provider, endpoint = backupProviderLocal, ""
 		localRoot = backup.ResolvedLocalRoot()
 	}
+	if strings.HasPrefix(t.Endpoint, store.AzureEndpointScheme) {
+		provider, endpoint, region = backupProviderAzure, strings.TrimPrefix(t.Endpoint, store.AzureEndpointScheme), ""
+	}
 	shareID := ""
 	if strings.HasPrefix(t.Endpoint, store.ShareEndpointScheme) {
 		provider, endpoint, region = backupProviderShare, "", ""
@@ -295,7 +299,7 @@ func validateBackupTargetFields(name, provider, endpoint, region, bucket string)
 	}
 	// Internal forms are only produced server side by the matching provider paths.
 	low := strings.ToLower(strings.TrimSpace(endpoint))
-	for _, internal := range []string{store.WebDAVEndpointScheme, store.LocalEndpointScheme, store.AgentEndpointScheme, store.SFTPEndpointScheme, store.ShareEndpointScheme} {
+	for _, internal := range []string{store.WebDAVEndpointScheme, store.LocalEndpointScheme, store.AgentEndpointScheme, store.SFTPEndpointScheme, store.ShareEndpointScheme, store.AzureEndpointScheme} {
 		if strings.HasPrefix(low, internal) {
 			return errors.New("endpoint must be an http or https URL")
 		}
@@ -319,6 +323,8 @@ func backupTargetDestination(provider, endpoint, region string) string {
 		return backupProviderSFTP + "|" + strings.ToLower(host) + "|" + port + "|" + region
 	case strings.HasPrefix(endpoint, store.WebDAVEndpointScheme):
 		kind, raw = backupProviderWebDAV, strings.TrimPrefix(endpoint, store.WebDAVEndpointScheme)
+	case strings.HasPrefix(endpoint, store.AzureEndpointScheme):
+		kind, raw = backupProviderAzure, strings.TrimPrefix(endpoint, store.AzureEndpointScheme)
 	case strings.HasPrefix(endpoint, store.LocalEndpointScheme):
 		return backupProviderLocal
 	case strings.HasPrefix(endpoint, store.AgentEndpointScheme), strings.HasPrefix(endpoint, store.ShareEndpointScheme):
@@ -388,6 +394,12 @@ func validateCreateBackupTargetRequest(ctx context.Context, req createBackupTarg
 			return errors.New("access_key_id (username) and secret_access_key (password) are required")
 		}
 		return nil
+	}
+	if req.Provider == backupProviderAzure {
+		if req.AccessKeyID == "" || req.SecretAccessKey == "" {
+			return errors.New("access_key_id (the storage account) and secret_access_key (the account key) are required")
+		}
+		return validateAzureTarget(ctx, req.Name, req.Endpoint, req.Bucket, req.AccessKeyID, req.SecretAccessKey)
 	}
 	if req.Provider == backupProviderLocal {
 		if req.Name == "" {
@@ -510,6 +522,12 @@ func validateUpdateBackupTargetRequest(ctx context.Context, req updateBackupTarg
 			return errors.New("access_key_id and secret_access_key must be set together to rotate credentials")
 		}
 		return nil
+	}
+	if req.Provider == backupProviderAzure {
+		if (req.AccessKeyID == "") != (req.SecretAccessKey == "") {
+			return errors.New("access_key_id and secret_access_key must be set together to rotate credentials")
+		}
+		return validateAzureTarget(ctx, req.Name, req.Endpoint, req.Bucket, req.AccessKeyID, req.SecretAccessKey)
 	}
 	if err := validateBackupTargetFields(req.Name, req.Provider, req.Endpoint, req.Region, req.Bucket); err != nil {
 		return err
@@ -709,6 +727,9 @@ func (rt *Router) createBackupTarget(w http.ResponseWriter, r *http.Request, req
 		if req.Provider == backupProviderWebDAV {
 			webDAVStored(&target, req.Endpoint, req.Bucket)
 		}
+		if req.Provider == backupProviderAzure {
+			azureStored(&target, req.Endpoint, req.Bucket, req.AccessKeyID)
+		}
 		if req.CABundle != "" {
 			if err := rt.backupSecrets.SetValue(r.Context(), secretsKey, "ca_bundle", req.CABundle); err != nil {
 				rt.internalError(w, "api: create backup target: set ca_bundle failed", err, slog.String("id", id))
@@ -779,6 +800,11 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 		sftpStored(&t, req.Endpoint, req.Bucket, req.HostKey)
 		provider, endpoint, region, bucket = t.Provider, t.Endpoint, t.Region, t.Bucket
 	}
+	if req.Provider == backupProviderAzure {
+		var t store.BackupTarget
+		azureStored(&t, req.Endpoint, req.Bucket, req.AccessKeyID)
+		provider, endpoint, region, bucket = t.Provider, t.Endpoint, t.Region, t.Bucket
+	}
 	if req.Provider == backupProviderShare {
 		shareID, ok := rt.resolveBackupShare(w, r, req.ShareID)
 		if !ok {
@@ -800,6 +826,24 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 	// Held through the row update, so a new own key cannot interleave with a switch.
 	rt.backupTargetKeyMu.Lock()
 	defer rt.backupTargetKeyMu.Unlock()
+	// Reloaded under the lock: another update may have changed what this target is since the first read.
+	current, err = rt.userBackupTarget(r.Context(), id)
+	if errors.Is(err, store.ErrBackupTargetNotFound) {
+		writeError(w, http.StatusNotFound, "backup target not found")
+		return
+	} else if err != nil {
+		rt.internalError(w, "api: update backup target: reload failed", err, slog.String("id", id))
+		return
+	}
+	moved = current
+	moved.Provider, moved.Endpoint, moved.Region, moved.Bucket = provider, endpoint, region, bucket
+	if req.Provider == backupProviderAzure && current.IncrementalVolumes {
+		writeError(w, http.StatusBadRequest, "turn off incremental volume backups before moving this target to Azure Blob")
+		return
+	}
+	if rt.refuseMoveOffS3(w, r, current, moved) {
+		return
+	}
 	// A share target holds no key: the password stays with the registered share.
 	if req.Provider != backupProviderShare && req.AccessKeyID == "" {
 		if !rt.authorizeKeptKey(w, r, current, moved) {
@@ -1159,7 +1203,7 @@ func (rt *Router) retireBackupTarget(w http.ResponseWriter, r *http.Request, id,
 		writeError(w, http.StatusNotFound, noun+" not found")
 		return
 	case errors.As(err, &inUse):
-		writeError(w, http.StatusConflict, noun+" is still in use by "+strings.Join(inUse.Blockers, "; ")+"; remove or delete those first (for backup history, delete the listed backups or the database itself)")
+		writeError(w, http.StatusConflict, noun+" is still in use by "+strings.Join(inUse.Blockers, "; ")+"; "+inUse.Remedy())
 		return
 	case err != nil && strings.Contains(err.Error(), "FOREIGN KEY"):
 		writeError(w, http.StatusConflict, noun+" is still referenced by other records; remove those first")

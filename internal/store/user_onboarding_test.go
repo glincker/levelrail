@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"errors"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -116,5 +117,99 @@ func TestUserOnboardingResetAndIsolation(t *testing.T) {
 	}
 	if err := db.ResetUserOnboarding(ctx, "nobody"); err != nil {
 		t.Fatalf("reset unknown user: %v", err)
+	}
+}
+
+func TestUserOnboardingAutoOpenOnlyForAccountsMadeAfterUpgrade(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "levelrail.db")
+	old, err := Open(ctx, path, WithMigrationCeiling(3958))
+	if err != nil {
+		t.Fatal(err)
+	}
+	seedUserOnboardingUser(t, old, "untouched")
+	seedUserOnboardingUser(t, old, "midway")
+	if _, err := old.ExecContext(ctx, `INSERT INTO user_onboarding (user_id, state, updated_at) VALUES ('midway', 'in_progress', '')`); err != nil {
+		t.Fatal(err)
+	}
+	if err := old.Close(); err != nil {
+		t.Fatal(err)
+	}
+	db, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	seedUserOnboardingUser(t, db, "new")
+	for id, want := range map[string]bool{"untouched": false, "midway": false, "new": true} {
+		o, err := db.GetUserOnboarding(ctx, id)
+		if err != nil || o.AutoOpen != want {
+			t.Errorf("%s: auto open = %v (%v), want %v", id, o.AutoOpen, err, want)
+		}
+	}
+	// Saving the first move must not switch the flag off for a new account.
+	o, err := db.TransitionUserOnboarding(ctx, "new", UserOnboardingInProgress, "")
+	if err != nil || !o.AutoOpen {
+		t.Errorf("new after start: auto open = %v (%v)", o.AutoOpen, err)
+	}
+}
+
+func TestUserOnboardingWhatsNewIsOfferedOnceToOlderAccounts(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "levelrail.db")
+	old, err := Open(ctx, path, WithMigrationCeiling(4049))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, state := range map[string]UserOnboardingState{
+		"finishes": UserOnboardingNotStarted, "dismisses": UserOnboardingInProgress, "settled": UserOnboardingDismissed,
+	} {
+		seedUserOnboardingUser(t, old, id)
+		if _, err := old.ExecContext(ctx, `INSERT INTO user_onboarding (user_id, state, updated_at, auto_open) VALUES (?, ?, '', 0)`, id, string(state)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := old.Close(); err != nil {
+		t.Fatal(err)
+	}
+	db, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	seedUserOnboardingUser(t, db, "new")
+	offered := func(id string) bool {
+		t.Helper()
+		o, err := db.GetUserOnboarding(ctx, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return o.WhatsNew
+	}
+	for id, want := range map[string]bool{"finishes": true, "dismisses": true, "settled": false, "new": false} {
+		if got := offered(id); got != want {
+			t.Errorf("%s: offered = %v, want %v", id, got, want)
+		}
+	}
+	for id, moves := range map[string][]UserOnboardingState{
+		"finishes":  {UserOnboardingInProgress, UserOnboardingSnoozed, UserOnboardingInProgress, UserOnboardingCompleted},
+		"dismisses": {UserOnboardingDismissed},
+	} {
+		for i, to := range moves {
+			o, err := db.TransitionUserOnboarding(ctx, id, to, "")
+			if err != nil {
+				t.Fatalf("%s to %s: %v", id, to, err)
+			}
+			if last := i == len(moves)-1; o.WhatsNew == last {
+				t.Errorf("%s at %s: offered = %v", id, to, o.WhatsNew)
+			}
+		}
+		// Running setup again must bring back neither the offer nor the automatic screen.
+		if err := db.ResetUserOnboarding(ctx, id); err != nil {
+			t.Fatal(err)
+		}
+		if o, err := db.GetUserOnboarding(ctx, id); err != nil || o.State != UserOnboardingNotStarted || o.WhatsNew || o.AutoOpen {
+			t.Errorf("%s after reset = %+v (%v)", id, o, err)
+		}
 	}
 }

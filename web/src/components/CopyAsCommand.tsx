@@ -13,14 +13,11 @@ import {
   type CommandKind,
 } from '../lib/cliCommands'
 import { clientName } from '../lib/cliCommand'
+import { useServerBase } from '../lib/serverAddress'
 
 type KindKey = {
   [K in CommandKind]: K extends `${infer A}.${infer B}` ? `${A}_${B}` : K
 }[CommandKind]
-
-function currentOrigin(): string {
-  return typeof window === 'undefined' ? '' : window.location.origin
-}
 
 /** CopyAsCommand offers the CLI command and API call behind each row action. */
 export function CopyAsCommand({
@@ -37,13 +34,13 @@ export function CopyAsCommand({
   // previews, tests) simply has no copy menu instead of crashing the row.
   const brand = useContext(BrandContext)
   const { copy } = useCopyToClipboard()
+  const { base: origin } = useServerBase()
   if (!brand || actions.length === 0) return null
 
   const copyWithToast = (value: string, title: string) => {
     copy(value)
     toast.add({ title, type: 'success' })
   }
-  const origin = currentOrigin()
   const items: ActionMenuItem[] = actions.flatMap((action) => {
     const name = t(
       `copyCommand.actions.${action.kind.replace('.', '_') as KindKey}`,

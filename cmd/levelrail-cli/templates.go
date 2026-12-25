@@ -42,10 +42,16 @@ func runTemplates(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runTemplatesDeploy(prog, args[1:], stdout, stderr, lookupEnv)
 	case "install":
 		return runTemplatesInstall(prog, args[1:], stdout, stderr, lookupEnv)
+	case "login":
+		return runTemplatesLogin(prog, args[1:], stdout, stderr, lookupEnv)
 	case "import":
 		return runTemplatesImport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delete":
 		return runTemplatesDelete(prog, args[1:], stdout, stderr, lookupEnv)
+	case "star", "unstar":
+		return runTemplatesStar(prog, args[0], args[1:], stdout, stderr, lookupEnv)
+	case "starred", "recent":
+		return runTemplatesPinned(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 	case "service":
 		return runTemplatesService(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -67,8 +73,11 @@ func templatesUsage(prog string) string {
   %[1]s templates show <id> [flags]                      what a template needs (privileges, ports, secrets) and what Levelrail adds
   %[1]s templates deploy <id> [--name NAME] [flags]     deploy a template's compose.yaml as an app, built-in or custom
   %[1]s templates install <id|source/name> [--name NAME] [--env K=V] [--domain SVC=HOST]   install a manifest template with its settings (--protect schedules backups, --dry-run lists them)
+  %[1]s templates login <app> [--reveal] [--key NAME] [--release]   address, health and sign-in of an installed template, and whether it is still closed for setup
   %[1]s templates import <file | -> [--id ID] [--name NAME] [--description TEXT] [flags]   save a compose file as a custom template
   %[1]s templates delete <id> [flags]                    delete a custom template (see "apps save-as-template")
+  %[1]s templates star|unstar <id>... [flags]            star templates for your account, or remove the star
+  %[1]s templates starred | recent [flags]               list your starred templates, or the ones you last used
   %[1]s templates service <list|show|validate|install|deploy>   server side catalog verbs; "templates service -h" for details
 
 "deploy" defaults the app name to <id>; pass --name to deploy under a
@@ -310,8 +319,9 @@ func runTemplatesDeploy(prog string, args []string, stdout, stderr io.Writer, lo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "templates deploy", "print the full deploy result as JSON to stdout and nothing else", stderr)
 	var nameFlag string
 	fs.StringVar(&nameFlag, "name", "", "app name to deploy under (default: the template id)")
+	wf := bindStackWaitFlags(fs)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates deploy <id> [--name NAME] [flags]\n\nFetches a catalog entry's compose.yaml and deploys it as an app, one\nmember service per compose service (the same call \"apps deploy-compose\"\nmakes).\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates deploy <id> [--name NAME] "+stackWaitUsage+" [flags]\n\nFetches a catalog entry's compose.yaml and deploys it as an app, one\nmember service per compose service (the same call \"apps deploy-compose\"\nmakes).\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -341,12 +351,25 @@ func runTemplatesDeploy(prog string, args []string, stdout, stderr io.Writer, lo
 		name = template.ID
 	}
 
+	if err := wf.snapshot(client, name); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	result, err := client.DeployComposeFromTemplate(context.Background(), name, []byte(template.Compose), template.ID)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy template %q as app %q: %w", id, name, err))
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printComposeDeployResultHuman(stdout, result) })
+	human := func() {
+		printComposeDeployResultHuman(stdout, result)
+		for _, n := range result.Notices {
+			_, _ = fmt.Fprintf(stdout, "%s: %s\n", n.Level, n.Message)
+		}
+		printTemplateSetup(stdout, prog, result.AppID, result.Setup)
+	}
+	if *wf.on {
+		return renderStackWait(client, wf, result.Services, result, of, jsonOut, stdout, stderr, lookupEnv, human)
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, result, human)
 }
 
 func printCustomTemplatesTable(out io.Writer, templates []customTemplateListItem) {

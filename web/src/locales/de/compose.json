@@ -33,7 +33,8 @@
     "redeployServiceLabel": "{{service}} neu erstellen",
     "redeployAll": "Alle neu erstellen",
     "redeployStarted": "{{services}} wird neu erstellt",
-    "loadFailed": "Der Stack-Status konnte nicht geladen werden: {{message}}"
+    "loadFailed": "Der Stack-Status konnte nicht geladen werden: {{message}}",
+    "restartUnhealthy": "Fehlerhafte neu starten ({{n}})"
   },
   "rollback": {
     "button": "Zurückrollen",
@@ -213,5 +214,35 @@
       "not_covered": "nicht abgedeckt",
       "pending_approval": "wartet auf Freigabe"
     }
+  },
+  "serviceActions": {
+    "menu": "Aktionen für {{service}}",
+    "restart": "Neu starten",
+    "stop": "Stoppen",
+    "start": "Starten",
+    "restarted": "{{service}} wird neu gestartet",
+    "stopped": "{{service}} wird gestoppt",
+    "started": "{{service}} wird gestartet",
+    "stopTitle": "{{service}} stoppen?",
+    "stopDescription": "Der Dienst bleibt aus, bis du ihn wieder startest.",
+    "stopDependents": "Diese Dienste hängen davon ab: {{names}}",
+    "stopConfirm": "Dienst stoppen"
+  },
+  "rollbackDiff": {
+    "tooLarge": "Die Unterschiede sind zu groß, um sie hier zu vergleichen",
+    "loading": "Dateien werden verglichen...",
+    "failed": "Dateien konnten nicht verglichen werden: {{message}}",
+    "none": "Keine Dateiänderungen",
+    "images": "Image-Änderungen",
+    "image": "{{service}}: {{from}} zu {{to}}",
+    "imageAdded": "{{service}}: fügt {{to}} hinzu",
+    "imageRemoved": "{{service}}: entfernt {{from}}",
+    "lines": "Dateiänderungen anzeigen ({{added}} hinzugefügt, {{removed}} entfernt)"
+  },
+  "locked": {
+    "badge": "Geschützt",
+    "notice": "Diese Dienste sind geschützt. Ein Deployment oder Rollback, das einen davon ändern oder entfernen würde, wird abgelehnt, bis du den Schutz aufhebst.",
+    "item": "{{service}}: {{reason}}",
+    "unlock": "Aufheben: {{cliName}} apps unprotect {{service}}"
   }
 }

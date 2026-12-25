@@ -3,6 +3,7 @@ package api
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -123,8 +124,14 @@ func (rt *Router) prepareGitPush(r *http.Request, ws *pushStream, name string, r
 }
 
 func (rt *Router) gitPushBlockedReason(ctx context.Context, name string) string {
+	if err := rt.appLockError(ctx, name); err != nil {
+		return err.Error() + ", then push again."
+	}
 	if rt.deploySafety != nil {
 		st, err := deploy.CheckFreeze(ctx, rt.deploySafety, name, time.Now())
+		if err == nil && !st.Frozen {
+			st = rt.composeMemberFreeze(ctx, name, st)
+		}
 		if err == nil && st.Frozen {
 			return (&deploy.FrozenError{Status: st}).Error() + ". Push again when the freeze ends."
 		}
@@ -213,6 +220,11 @@ func (rt *Router) gitPushStaticSPA(ctx context.Context, name, buildType string) 
 func (rt *Router) deployGitPush(r *http.Request, ws *pushStream, name string, plan *gitPushPlan, timeout time.Duration) string {
 	ctx := r.Context()
 	existing, err := rt.apps.GetDesiredService(ctx, name)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		if _, cerr := rt.composeMembers(ctx, name); cerr == nil {
+			return rt.deployComposePush(ctx, ws, name, plan, timeout)
+		}
+	}
 	if err != nil {
 		rt.logger.Error("api: git push: load app failed", slog.String("name", name), slog.String("error", err.Error()))
 		ws.say("The app could not be loaded.")
@@ -220,7 +232,7 @@ func (rt *Router) deployGitPush(r *http.Request, ws *pushStream, name string, pl
 	}
 	hash := plan.cmd.New.String()
 	short := hash[:7]
-	if handled, msg, parked := rt.holdGitPush(ctx, name, plan); handled {
+	if handled, msg, parked := rt.holdGitPush(ctx, name, plan, ""); handled {
 		ws.say(msg)
 		if !parked {
 			return "the push could not be parked for approval"

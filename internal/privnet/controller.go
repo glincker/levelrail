@@ -39,12 +39,19 @@ type Controller struct {
 	prefix     string
 	instanceID string
 	nodeID     string
+	held       func() string
 }
 
 // NewController builds the enforcer. prefix must match the application
 // controller's network prefix so per-app networks resolve to app IDs.
 func NewController(src Source, rt Runtime, prefix, instanceID string) *Controller {
 	return &Controller{src: src, rt: rt, prefix: application.NetworkPrefixOrDefault(prefix), instanceID: instanceID}
+}
+
+// WithHold sets why no network, and no connection of an unknown container, may be removed for now; f returns "" when removal is allowed.
+func (c *Controller) WithHold(f func() string) *Controller {
+	c.held = f
+	return c
 }
 
 // ForNode names the controller for one remote node's runtime.
@@ -115,17 +122,22 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		note(fmt.Errorf("list private networks: %w", err))
 	}
+	held := c.held != nil && c.held() != ""
 	for _, n := range observed {
 		if !c.managed(n) {
 			continue
 		}
 		members, keep := want[n.Name]
 		for _, ct := range containers {
+			// While held, only a container whose app is known can have lost its membership on purpose.
+			if held && owner[ct.ID] == "" {
+				continue
+			}
 			if attached(ct, n.Name) && (!keep || !members[owner[ct.ID]]) {
 				note(c.rt.NetworkDisconnect(ctx, n.Name, ct.ID, true))
 			}
 		}
-		if !keep {
+		if !keep && !held {
 			note(c.rt.RemoveNetwork(ctx, n.Name))
 		}
 	}
@@ -144,6 +156,15 @@ func (c *Controller) attach(ctx context.Context, network string, ct docker.Conta
 	var owned bool
 	if ok {
 		aliases, owned = names.forContainer(app, ct.Name)
+	}
+	if owned && len(aliases) > 0 {
+		withheld, err := application.NameWithheld(ctx, c.rt, app, ct)
+		if err != nil {
+			return fmt.Errorf("check held release %q: %w", ct.Name, err)
+		}
+		if withheld {
+			aliases = nil
+		}
 	}
 	if attached(ct, network) {
 		// A service container left with no names still has to lose stale ones.

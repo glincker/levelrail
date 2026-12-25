@@ -20,6 +20,8 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/telemetry"
+
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 func gzipBody(body []byte) ([]byte, error) {
@@ -247,7 +249,7 @@ func (s *syslogAuditSender) dial(ctx context.Context) (net.Conn, error) {
 	if s.scheme == "udp" {
 		network = "udp"
 	}
-	raw, err := guardedDialer().DialContext(ctx, network, s.hostport)
+	raw, err := netguard.LiveDial(guardedDialer())(ctx, network, s.hostport)
 	if err != nil {
 		return nil, fmt.Errorf("dial syslog %s: %w", s.hostport, err)
 	}

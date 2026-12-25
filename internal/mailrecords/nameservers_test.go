@@ -43,6 +43,10 @@ func TestClassifyNameservers(t *testing.T) {
 		HostHetzner:      {"hydrogen.ns.hetzner.com"},
 		HostNamecheap:    {"dns1.registrar-servers.com"},
 		HostGoDaddy:      {"ns01.domaincontrol.com"},
+		HostPorkbun:      {"curitiba.ns.porkbun.com", "salvador.ns.porkbun.com"},
+		HostDeSEC:        {"ns1.desec.io", "ns2.desec.org"},
+		HostOVH:          {"dns10.ovh.net", "ns200.anycast.me"},
+		HostInfomaniak:   {"ns1.infomaniak.ch", "ns11.infomaniak.com"},
 		HostManual:       {"ns1.example.net"},
 	}
 	for want, ns := range cases {
@@ -52,6 +56,14 @@ func TestClassifyNameservers(t *testing.T) {
 	}
 	if got := ClassifyNameservers([]string{"ana.ns.cloudflare.com", "ns1.digitalocean.com"}); got != HostManual {
 		t.Errorf("mixed hosts = %s, want manual", got)
+	}
+	// The ingress controller compares these names with the connected provider's.
+	for host, provider := range map[string]string{
+		HostPorkbun: dnszones.ProviderPorkbun, HostDeSEC: dnszones.ProviderDeSEC, HostOVH: dnszones.ProviderOVH, HostInfomaniak: dnszones.ProviderInfomaniak,
+	} {
+		if host != provider {
+			t.Errorf("host %q does not match provider %q", host, provider)
+		}
 	}
 	if got := ClassifyNameservers(nil); got != HostManual {
 		t.Errorf("empty = %s, want manual", got)

@@ -441,6 +441,10 @@ func (a *memoAccessPolicyStore) SetSessionMethod(ctx context.Context, sessionID,
 	})
 }
 
+func (a *memoAccessPolicyStore) SetSessionRemembered(ctx context.Context, sessionID, userID string, now time.Time) error {
+	return a.writeSession(ctx, sessionID, func() error { return a.AccessPolicyStore.SetSessionRemembered(ctx, sessionID, userID, now) })
+}
+
 func (a *memoAccessPolicyStore) writeSession(ctx context.Context, sessionID string, do func() error) error {
 	if m := userCacheFrom(ctx); m != nil {
 		m.forgetSession(sessionID)

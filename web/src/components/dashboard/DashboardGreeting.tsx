@@ -58,7 +58,13 @@ function useRunningCounts(runningApps = 0) {
 }
 
 /** The dashboard header: a greeting, what is running, the one thing to fix and the action dock. */
-export function DashboardGreeting({ actions }: { actions?: ReactNode }) {
+export function DashboardGreeting({
+  actions,
+  firstRun = false,
+}: {
+  actions?: ReactNode
+  firstRun?: boolean
+}) {
   const { t } = useTranslation('dashboard')
   const now = useMinuteNow()
   const session = useQuery(sessionQueryOptions()).data
@@ -115,7 +121,7 @@ export function DashboardGreeting({ actions }: { actions?: ReactNode }) {
             {after}
           </Display>
           <div className="flex min-h-5 flex-wrap items-center gap-x-3 text-sm leading-5 text-muted-foreground">
-            {facts}
+            {firstRun ? t('greeting.firstRun') : facts}
             <UpdateChip />
             <ScopeIndicator />
           </div>

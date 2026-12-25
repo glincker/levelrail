@@ -2,6 +2,7 @@ Deploy: ship a directory, an image or the newest commit, then confirm it landed.
 
   {prog} up [dir]                        create or update the app from this directory and follow the deploy
   {prog} deploy [dir]                    upload a directory, build it on the control plane and follow the deploy
+  {prog} compose deploy <app> --dir .    upload a compose project folder, build and deploy the stack
   {prog} deploy <app> --image IMAGE      deploy an already built image
   {prog} deploy <app> --latest           deploy the newest commit of a git app
   {prog} apps wait <app>                 wait for the latest deploy: 0 success, 5 failed, 6 timeout

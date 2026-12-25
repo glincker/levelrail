@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/dbaccess"
+	"github.com/glincker/levelrail/internal/reconcile/database"
 )
 
 type databaseScopeRequest struct {
@@ -98,7 +99,7 @@ func (rt *Router) handleSetDatabaseScope(w http.ResponseWriter, r *http.Request)
 	resp.Applied = true
 	rt.auditDatabaseAccess(r, dbaccess.ActionScopeSet, d.Name, string(scope), http.StatusOK)
 	rt.logger.Info("api: database network scope set", slog.String("database", d.Name), slog.String("scope", string(scope)), slog.Int("apps_losing_access", len(lost)))
-	rt.nudgeReconciler()
+	rt.nudgeController(database.ControllerName(d.Name))
 	writeJSON(w, http.StatusOK, resp)
 }
 

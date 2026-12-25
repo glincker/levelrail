@@ -17,6 +17,32 @@ export function takeAiChatSeed(): string | null {
   return seed.message
 }
 
+// A draft only fills the composer; the user decides whether to send it.
+let draft: { message: string; expiresAt: number } | null = null
+const draftListeners = new Set<() => void>()
+
+export function setAiChatDraft(message: string): void {
+  if (!message.trim()) return
+  draft = { message: message.trim(), expiresAt: Date.now() + TTL_MS }
+  draftListeners.forEach((notify) => notify())
+}
+
+export function takeAiChatDraft(): string | null {
+  const taken = draft
+  draft = null
+  if (!taken || taken.expiresAt < Date.now()) return null
+  return taken.message
+}
+
+/** Tells an already mounted composer that a new draft arrived. */
+export function subscribeAiChatDraft(notify: () => void): () => void {
+  draftListeners.add(notify)
+  return () => {
+    draftListeners.delete(notify)
+  }
+}
+
 export function resetAiChatSeedForTests(): void {
   pending = null
+  draft = null
 }

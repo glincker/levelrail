@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/dbaudit"
+	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -335,5 +337,151 @@ func TestBranchAPI_RootDatabaseNameLookingLikeBranchIsRefused(t *testing.T) {
 	rec := branchDo(t, rt, cookie, http.MethodPost, "/api/v1/databases", `{"name":"app-db-pr-12","engine":"postgres","version":"16"}`)
 	if rec.Code != http.StatusConflict {
 		t.Fatalf("create = %d %s, want 409", rec.Code, rec.Body.String())
+	}
+}
+
+func TestBranchRoutesApplyAgentGatesToTheBranch(t *testing.T) {
+	experimental.Set(experimental.AIControl)
+	t.Cleanup(func() { experimental.Set(experimental.All()...) })
+	rt, db, cookie, _ := newLiveBranchRouter(t)
+	seedBranchPolicyDatabases(t, db)
+	ctx := t.Context()
+	for _, n := range []string{"app-dev", "app-prod"} {
+		branchDo(t, rt, cookie, http.MethodPost, "/api/v1/databases/app-db/branches", `{"name":"`+n+`"}`)
+		readyBranch(t, db, n)
+	}
+	for name, env := range map[string]string{"app-db": "env_dev", "app-dev": "env_dev", "app-prod": "env_production"} {
+		if err := db.SetDatabaseEnvironment(ctx, name, env); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rec := apiDo(t, rt, cookie, http.MethodPost, "/api/v1/agents", `{"name":"reader","client_kind":"claude-code","abilities":["read","read:sensitive"]}`)
+	var agent agentTokenResponse
+	if rec.Code != http.StatusCreated || json.Unmarshal(rec.Body.Bytes(), &agent) != nil {
+		t.Fatalf("create agent = %d %s", rec.Code, rec.Body.String())
+	}
+	rootToken, _, err := MintAgentAPIToken(ctx, db, "agent-root", []string{AbilityRoot}, nil, agentIdentity{Name: "coder"}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	type call struct{ method, suffix, body string }
+	reads := []call{{http.MethodGet, "", ""}, {http.MethodGet, "/schema-diff", ""}}
+	all := append([]call{
+		{http.MethodPatch, "", `{"ttl":"30d"}`},
+		{http.MethodPost, "/reset", `{"confirm":"NAME"}`},
+		{http.MethodPost, "/promote", `{"confirm":"NAME"}`},
+		{http.MethodDelete, "", `{"confirm":"NAME"}`},
+	}, reads...)
+	const base = "/api/v1/databases/app-db/branches/"
+	for _, c := range []struct {
+		name, token string
+		kinds       []string
+		calls       []call
+	}{
+		{"agent without production reach", agent.Token, []string{"dev", "production", "custom"}, reads},
+		{"environment kind not allowed", rootToken, []string{"dev", "custom"}, all},
+	} {
+		if err := db.UpdateAIControlSettings(ctx, "admin", c.kinds, "test"); err != nil {
+			t.Fatal(err)
+		}
+		rt.aiControlCache.invalidate()
+		bound, err := rt.lookupBearerToken(ctx, c.token)
+		if err != nil {
+			t.Fatal(err)
+		}
+		link, err := rt.sessions.createPinned(bound.ID, bound.Abilities, "link")
+		if err != nil {
+			t.Fatal(err)
+		}
+		pinned := &http.Cookie{Name: sessionCookieName, Value: link, HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode}
+		for caller, do := range map[string]func(method, path, body string) *httptest.ResponseRecorder{
+			"bearer": func(m, p, b string) *httptest.ResponseRecorder { return gateDo(rt, m, p, c.token, b) },
+			"pinned": func(m, p, b string) *httptest.ResponseRecorder { return branchDo(t, rt, pinned, m, p, b) },
+		} {
+			for _, k := range c.calls {
+				send := func(branch string) *httptest.ResponseRecorder {
+					return do(k.method, base+branch+k.suffix, strings.ReplaceAll(k.body, "NAME", branch))
+				}
+				missing := withoutRequestID(send("zz-missing").Body.String())
+				if got := send("app-prod"); got.Code != http.StatusNotFound || withoutRequestID(got.Body.String()) != missing {
+					t.Errorf("%s: %s %s %q = %d %s, want 404 %s", c.name, caller, k.method, k.suffix, got.Code, got.Body.String(), missing)
+				}
+			}
+			if got := do(http.MethodGet, base+"app-dev", ""); got.Code != http.StatusOK {
+				t.Errorf("%s: %s dev branch = %d %s, want 200", c.name, caller, got.Code, got.Body.String())
+			}
+		}
+	}
+	if row, err := db.GetDatabaseBranch(ctx, "app-prod"); err != nil || row.State != "ready" || row.ExpiryPreset != "default" {
+		t.Errorf("production branch changed: %+v err %v", row, err)
+	}
+	if got := branchDo(t, rt, cookie, http.MethodGet, base+"app-prod", ""); got.Code != http.StatusOK {
+		t.Errorf("user = %d %s", got.Code, got.Body.String())
+	}
+}
+
+func TestBranchListCreateAndResetApplyAgentGatesToTheTree(t *testing.T) {
+	experimental.Set(experimental.AIControl)
+	t.Cleanup(func() { experimental.Set(experimental.All()...) })
+	rt, db, cookie, _ := newLiveBranchRouter(t)
+	seedBranchPolicyDatabases(t, db)
+	ctx := t.Context()
+	for _, n := range []string{"app-dev", "app-prod"} {
+		branchDo(t, rt, cookie, http.MethodPost, "/api/v1/databases/app-db/branches", `{"name":"`+n+`"}`)
+		readyBranch(t, db, n)
+	}
+	for name, env := range map[string]string{"app-db": "env_production", "app-dev": "env_dev", "app-prod": "env_production"} {
+		if err := db.SetDatabaseEnvironment(ctx, name, env); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.UpdateAIControlSettings(ctx, "admin", []string{"dev", "custom"}, "test"); err != nil {
+		t.Fatal(err)
+	}
+	rt.aiControlCache.invalidate()
+	token, _, err := MintAgentAPIToken(ctx, db, "agent-root", []string{AbilityRoot}, nil, agentIdentity{Name: "coder"}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bound, err := rt.lookupBearerToken(ctx, token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	link, err := rt.sessions.createPinned(bound.ID, bound.Abilities, "link")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pinned := &http.Cookie{Name: sessionCookieName, Value: link, HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode}
+	const tree = "/api/v1/databases/app-dev/branches"
+	for caller, do := range map[string]func(method, path, body string) *httptest.ResponseRecorder{
+		"bearer": func(m, p, b string) *httptest.ResponseRecorder { return gateDo(rt, m, p, token, b) },
+		"pinned": func(m, p, b string) *httptest.ResponseRecorder { return branchDo(t, rt, pinned, m, p, b) },
+	} {
+		for _, path := range []string{tree, tree + "/app-dev"} {
+			got := do(http.MethodGet, path, "")
+			body := got.Body.String()
+			if got.Code != http.StatusOK || !strings.Contains(body, `"app-dev"`) || strings.Contains(body, "app-prod") || strings.Contains(body, "app-db") {
+				t.Errorf("%s GET %s = %d %s, want only app-dev", caller, path, got.Code, body)
+			}
+		}
+		missing := do(http.MethodPost, tree, `{"name":"copy-`+caller+`","parent":"zz-missing"}`)
+		for _, parent := range []string{"app-db", "app-prod"} {
+			got := do(http.MethodPost, tree, `{"name":"copy-`+caller+`","parent":"`+parent+`"}`)
+			if got.Code != missing.Code || withoutRequestID(got.Body.String()) != withoutRequestID(missing.Body.String()) {
+				t.Errorf("%s create from %s = %d %s, want %d %s", caller, parent, got.Code, got.Body.String(), missing.Code, missing.Body.String())
+			}
+		}
+		if got := do(http.MethodPost, tree+"/app-dev/reset", `{"confirm":"app-dev"}`); got.Code != http.StatusNotFound {
+			t.Errorf("%s reset = %d %s, want 404", caller, got.Code, got.Body.String())
+		}
+		if got := do(http.MethodPost, tree, `{"name":"kid-`+caller+`"}`); got.Code != http.StatusAccepted || strings.Contains(got.Body.String(), "app-db") {
+			t.Errorf("%s create from the dev branch = %d %s, want 202 without the root name", caller, got.Code, got.Body.String())
+		}
+	}
+	if row, err := db.GetDatabaseBranch(ctx, "app-dev"); err != nil || row.State != "ready" {
+		t.Errorf("branch was reset: %+v err %v", row, err)
+	}
+	if body := branchDo(t, rt, cookie, http.MethodGet, tree, "").Body.String(); !strings.Contains(body, `"app-prod"`) || !strings.Contains(body, `"root":"app-db"`) {
+		t.Errorf("user list = %s", body)
 	}
 }

@@ -787,11 +787,18 @@ func (rt *Router) offboardMailboxes(r *http.Request, teamID, userID string) int 
 		rt.logger.Warn("api: mail offboarding: list linked mailboxes failed", slog.String("team", teamID), slog.String("error", err.Error()))
 		return 0
 	}
+	n, _ := rt.suspendMailboxes(r, list)
+	return n
+}
+
+// suspendMailboxes suspends each mailbox in list and returns how many it suspended and the
+// addresses it could not, which are marked suspend_pending.
+func (rt *Router) suspendMailboxes(r *http.Request, list []store.Mailbox) (n int, pending []string) {
+	ctx := context.WithoutCancel(r.Context())
 	build := rt.mail.engine
 	if build == nil {
 		build = rt.defaultMailEngine
 	}
-	n := 0
 	for _, m := range list {
 		if m.Suspended {
 			continue
@@ -802,11 +809,12 @@ func (rt *Router) offboardMailboxes(r *http.Request, teamID, userID string) int 
 		}
 		if eerr != nil {
 			rt.markSuspendPending(r, m, eerr)
+			pending = append(pending, m.Address)
 			continue
 		}
 		n++
 	}
-	return n
+	return n, pending
 }
 
 // applyOffboardSuspend disables logins in the engine, then records it.

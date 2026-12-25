@@ -11,13 +11,17 @@ The dashboard form, the CLI flags and the API all read one field registry, serve
 | Field | Type | Required | Shown when | CLI flag | Description |
 | --- | --- | --- | --- | --- | --- |
 | `name` (name) | string | yes | always | `--name` | display name for the backup target |
-| `provider` (provider) | select | yes | always | `--provider` | provider: aws, r2, custom, local, webdav, sftp or share |
+| `provider` (provider) | select | yes | always | `--provider` | provider: aws, r2, custom, azure, local, webdav, sftp or share |
 | `bucket` (s3.bucket) | string | yes | `provider` is aws or r2 or custom | `--bucket` | bucket name |
 | `region` (s3.region) | string | no | `provider` is aws or r2 or custom | `--region` | bucket region (required for custom) |
 | `endpoint` (s3.endpoint) | string | no | `provider` is r2 or custom | `--endpoint` | S3-compatible endpoint URL (required for r2 and custom) |
 | `access_key_id` (s3.access_key_id) | string | yes | `provider` is aws or r2 or custom | `--access-key-id` | access key id |
 | `secret_access_key` (s3.secret_access_key) | secret, write only | yes | `provider` is aws or r2 or custom | `--secret-access-key` | secret access key, write only |
 | `region` (custom.region) | string | yes | `provider` is custom | none | bucket region required by custom providers |
+| `bucket` (azure.container) | string | yes | `provider` is azure | none | Blob container name, it must already exist |
+| `access_key_id` (azure.account) | string | yes | `provider` is azure | none | storage account name |
+| `secret_access_key` (azure.key) | secret, write only | yes | `provider` is azure | none | storage account key, write only |
+| `endpoint` (azure.endpoint) | string | no | `provider` is azure | none | Blob service URL, default https://ACCOUNT.blob.core.windows.net |
 | `bucket` (local.path) | string | yes | `provider` is local | `--path` | directory under the control plane local backup root |
 | `share_id` (share.share_id) | string | yes | `provider` is share | `--share` | name or id of a registered NFS or SMB network share |
 | `bucket` (share.folder) | string | no | `provider` is share | none | folder inside the share, default its root |

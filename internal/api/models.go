@@ -415,8 +415,9 @@ func (rt *Router) handleQueryModelLogs(w http.ResponseWriter, r *http.Request) {
 	rt.queryResourceLogs(w, r, rt.lookupModelResource, "query model logs", "model")
 }
 
-// handleLiveModelLogStream handles GET /api/v1/models/{name}/logs/stream.
-// nil currentContainerLookup: model-serving containers have no
+// handleLiveModelLogStream streams one model server's container logs over SSE,
+// where ?tail limits the backfilled lines (positive number, capped at 200).
+// A nil currentContainerLookup: model-serving containers have no
 // blue-green overlap concept today (this task's fix targets apps and
 // databases, see log_live_container.go's own doc comment), so this
 // preserves the existing cross-container behavior unfiltered rather than

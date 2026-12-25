@@ -1,7 +1,7 @@
-// Drop deploy: upload a zip of a static site to POST /api/v1/apps/{name}/uploads, then build it as build.type static.
+// Drop deploy: upload a zip to POST /api/v1/apps/{name}/uploads, then build it.
 
-import { ApiError } from '../lib/apiError'
 import { PENDING_IMAGE_TAG } from '../lib/newApp'
+import { xhrUpload } from '../lib/xhrUpload'
 import { createApp, deleteApp } from './apps'
 import { triggerBuild } from './builds'
 
@@ -14,44 +14,21 @@ export interface SiteUpload {
   site_root?: string
 }
 
-function parseErrorBody(text: string, fallback: string): string {
-  try {
-    const body = JSON.parse(text) as { error?: string; message?: string }
-    return body.error ?? body.message ?? fallback
-  } catch {
-    return fallback
-  }
-}
-
-/** XHR rather than fetch because only XHR reports upload progress. */
 export function uploadSiteZip(
   appName: string,
   body: Blob,
   onProgress: (fraction: number) => void,
 ): Promise<SiteUpload> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    xhr.open('POST', `/api/v1/apps/${encodeURIComponent(appName)}/uploads`)
-    xhr.setRequestHeader('Content-Type', 'application/zip')
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable && e.total > 0) onProgress(e.loaded / e.total)
-    }
-    xhr.onerror = () => reject(new ApiError(0, 'network'))
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        resolve(JSON.parse(xhr.responseText) as SiteUpload)
-        return
-      }
-      reject(
-        new ApiError(
-          xhr.status,
-          parseErrorBody(xhr.responseText, `upload failed: ${xhr.status}`),
-        ),
-      )
-    }
-    xhr.send(body)
-  })
+  return xhrUpload<SiteUpload>(
+    `/api/v1/apps/${encodeURIComponent(appName)}/uploads`,
+    body,
+    'application/zip',
+    onProgress,
+  )
 }
+
+/** How an uploaded zip is built: static serves it as is, railpack detects the stack. */
+export type UploadBuildType = 'static' | 'railpack' | 'dockerfile'
 
 export type DropStage = 'creating' | 'uploading' | 'publishing'
 
@@ -60,6 +37,9 @@ export interface PublishDroppedSiteInput {
   /** True when the app does not exist yet and should be created first. */
   create: boolean
   zip: Blob
+  /** Defaults to a static site on port 80. */
+  buildType?: UploadBuildType
+  port?: number
   onStage: (stage: DropStage) => void
   onProgress: (fraction: number) => void
 }
@@ -69,7 +49,7 @@ export interface PublishDroppedSiteResult {
   upload: SiteUpload
 }
 
-/** Creates the app if asked, uploads the zip and starts the static publish. A site created here is removed again if the upload fails. */
+/** Creates the app if asked, uploads the zip and starts the build. An app created here is removed again if the upload fails. */
 export async function publishDroppedSite(
   input: PublishDroppedSiteInput,
 ): Promise<PublishDroppedSiteResult> {
@@ -79,7 +59,7 @@ export async function publishDroppedSite(
     await createApp({
       name: appName,
       image: `${appName}${PENDING_IMAGE_TAG}`,
-      port: STATIC_SITE_PORT,
+      port: input.port ?? STATIC_SITE_PORT,
     })
   }
   try {
@@ -89,7 +69,7 @@ export async function publishDroppedSite(
     const built = await triggerBuild(appName, {
       repoUrl: '',
       ref: '',
-      buildType: 'static',
+      buildType: input.buildType ?? 'static',
       uploadHash: upload.hash,
     })
     return { deployId: built.id ?? '', upload }

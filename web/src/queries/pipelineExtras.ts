@@ -56,6 +56,62 @@ export function usePipelineArtifacts(
   })
 }
 
+export interface ArtifactFiles {
+  files: { path: string; size_bytes: number }[]
+  truncated: boolean
+}
+
+export interface ArtifactPreview {
+  path: string
+  size_bytes: number
+  kind: 'text' | 'image'
+  content_type: string
+  truncated: boolean
+  text?: string
+  /** Base64 image bytes. */
+  data?: string
+}
+
+export function useArtifactFiles(
+  app: RunTarget,
+  runId: string,
+  artifactId: string,
+) {
+  return useQuery({
+    queryKey: [...pipelineExtraKeys.artifacts(app, runId), 'files', artifactId],
+    queryFn: () =>
+      requestJson<ArtifactFiles>(
+        `${artifactDownloadUrl(app, runId, artifactId)}?view=files`,
+        'list artifact files',
+      ),
+  })
+}
+
+export function useArtifactPreview(
+  app: RunTarget,
+  runId: string,
+  artifactId: string,
+  path: string,
+) {
+  return useQuery({
+    enabled: path !== '',
+    retry: false,
+    // Previews can be megabytes, so they are dropped soon after closing.
+    gcTime: 0,
+    queryKey: [
+      ...pipelineExtraKeys.artifacts(app, runId),
+      'preview',
+      artifactId,
+      path,
+    ],
+    queryFn: () =>
+      requestJson<ArtifactPreview>(
+        `${artifactDownloadUrl(app, runId, artifactId)}?file=${encodeURIComponent(path)}`,
+        'preview artifact file',
+      ),
+  })
+}
+
 function webhookPath(app: string, name: string): string {
   return `${base(app)}/pipelines/${encodeURIComponent(name)}/webhook`
 }

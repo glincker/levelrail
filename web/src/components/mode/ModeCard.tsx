@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { HouseGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { CARD_SURFACE } from '@/components/ui/card'
 import { useApplyMode } from '@/hooks/useApplyMode'
 import { useAutoMode } from '@/hooks/useAutoMode'
 import { useIsRoot } from '@/hooks/useIsRoot'
@@ -67,10 +68,7 @@ export function ModeCard({ bubble = false }: { bubble?: boolean }) {
   const card = (
     <section
       aria-label={t('mode.title')}
-      className={cn(
-        'space-y-2',
-        bubble ? 'p-1' : 'rounded-lg border border-border bg-card p-3',
-      )}
+      className={cn('space-y-2', bubble ? 'p-1' : [CARD_SURFACE, 'p-3'])}
     >
       <div className="flex items-start gap-2">
         <h2 className="min-w-0 flex-1 text-sm font-semibold break-words text-foreground">

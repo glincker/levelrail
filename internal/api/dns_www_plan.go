@@ -92,7 +92,7 @@ func (rt *Router) annotateWWWPlan(ctx context.Context, app, domain string, noPro
 		_, fromApex := hr[domain]
 		res.WWWRedirects = fromTwin || fromApex
 	}
-	expected := expectedIPs(ctx, rt.lookupHost, rt.publicHost)
+	expected := expectedIPs(ctx, rt.lookupHost, rt.advertisedPublicHost(ctx))
 	for _, ip := range rt.detectedPublicIPs(ctx) {
 		if !containsString(expected, ip) {
 			expected = append(expected, ip)

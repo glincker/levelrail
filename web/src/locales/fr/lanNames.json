@@ -1,0 +1,39 @@
+{
+  "title": "Noms des apps sans serveur DNS",
+  "description": "Les téléphones et ordinateurs de votre réseau ouvrent une app avec photos.local. Rien à installer et aucun serveur DNS.",
+  "readOnly": "Seul un compte avec le droit root peut voir ou modifier les noms du réseau local.",
+  "loading": "Chargement des noms du réseau local",
+  "retry": "Réessayer",
+  "enabled": "Répondre aux noms .local sur ce réseau",
+  "newApps": "Donner un nom .local aux nouvelles apps",
+  "newAppsHint": "Pour les apps créées sans domaine, sauf si un domaine de base des apps est défini.",
+  "networks": "Réseaux",
+  "noNetwork": "Ce serveur n'a pas d'adresse de réseau privé, aucun appareil ne peut donc lui demander un nom.",
+  "names": "Noms",
+  "noNames": "Aucune app n'a encore de nom .local.",
+  "dashboard": "Tableau de bord",
+  "allow": "Autoriser",
+  "allowName": "Autoriser {{name}}",
+  "without": "Apps sans nom local",
+  "add": "Ajouter {{name}}",
+  "addAll": "Tout ajouter ({{total}})",
+  "addNote": "Les règles de connexion ne valent que pour un domaine. Si l'app en a besoin, définissez-les aussi pour le nouveau nom.",
+  "guarded": "Apps qui ne peuvent pas avoir de nom local",
+  "guardedHint": "Un autre domaine de ces apps a une connexion, un mot de passe ou une règle d'accès. Un nom local les contournerait.",
+  "httpsNote": "Les noms locaux utilisent l'autorité de certification de ce serveur. Le navigateur avertit tant que l'appareil ne lui fait pas confiance.",
+  "httpsLink": "Obtenir le certificat",
+  "state": {
+    "answering": "Répond",
+    "checking": "Vérification",
+    "pending": "En attente de votre accord",
+    "conflict": "Nom déjà pris",
+    "no_network": "Aucun réseau",
+    "unsupported": "Non pris en charge",
+    "off": "Désactivé"
+  },
+  "help": {
+    "conflict": "L'appareil à l'adresse {{address}} utilise déjà ce nom. Renommez l'un des deux, et ce serveur réessaiera de lui-même.",
+    "pending": "Quelqu'un a saisi ce domaine sur l'app. Il ne reçoit de réponse qu'après votre accord.",
+    "unsupported": "Seuls les noms avec une seule partie avant .local fonctionnent, comme photos.local."
+  }
+}

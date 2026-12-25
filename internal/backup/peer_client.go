@@ -19,7 +19,7 @@ func PeerHTTPClient() (*http.Client, error) {
 		return nil, errors.New("backup: peer transport unavailable")
 	}
 	dialer := &net.Dialer{Timeout: 10 * time.Second, Control: davDialControl}
-	tr.DialContext = dialer.DialContext
+	tr.DialContext = netguard.LiveDial(dialer)
 	tr.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12}
 	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	return c, nil

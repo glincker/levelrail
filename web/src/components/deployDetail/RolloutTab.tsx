@@ -18,6 +18,8 @@ import type { DeployStageStatus } from '../../lib/deployStages'
 import type { DeployState } from '../../lib/deployState'
 import type { ReconcileCondition } from '../../types/deploy'
 import type { ProbeAttempt } from '../../types/probeAttempt'
+import { SmokeChecksCard } from '../deploySmoke/SmokeChecksCard'
+import { DeployTrackingCard } from '../errorTracking/DeployTrackingCard'
 import { RolloutCountsPanel } from './RolloutCountsPanel'
 import { RolloutStateCard } from './RolloutStateCard'
 import { useDeployDetailT } from './useDeployDetailT'
@@ -198,6 +200,11 @@ export function RolloutTab({
           ))}
         </ol>
       </section>
+
+      {state.isStatic ? null : (
+        <SmokeChecksCard appName={appName} deployId={deployId} />
+      )}
+      <DeployTrackingCard appName={appName} deployId={deployId} />
 
       <details className="rounded-lg border border-border px-3 py-2">
         <Summary className="text-sm font-medium text-foreground">

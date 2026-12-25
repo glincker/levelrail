@@ -22,6 +22,8 @@ type IngressSettingsStore interface {
 	UpdateIngressSettings(ctx context.Context, s store.IngressSettings) error
 	GetDashboardURL(ctx context.Context) (string, error)
 	SetDashboardURL(ctx context.Context, u string) error
+	PreviousDashboardHosts(ctx context.Context) ([]string, error)
+	RetirePreviousDashboardHosts(ctx context.Context, primary string) error
 }
 
 // ingressSettingsResource is the wire shape for GET and PUT
@@ -376,6 +378,9 @@ func (rt *Router) handleUpdateIngressSettings(w http.ResponseWriter, r *http.Req
 		ingress.DefaultACMEFailures().ClearAll()
 	}
 	rt.nudgeReconciler()
+	if settings.PrimaryDomain != prev.PrimaryDomain || settings.PublicLinkPort() != prev.PublicLinkPort() {
+		rt.autoRegisterWebhooks(r.Context())
+	}
 	writeJSON(w, http.StatusOK, rt.toIngressSettingsResource(settings))
 }
 
@@ -453,7 +458,7 @@ func (rt *Router) handleCheckIngressDomain(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	expectedHost, inferred := advertisedHost(r, rt.publicHost)
+	expectedHost, inferred := advertisedHost(r, rt.advertisedPublicHost(r.Context()))
 	resp := rt.runDomainCheckOpts(r.Context(), domain, expectedHost, inferred, r.URL.Query().Get("refresh") == "true")
 	rt.enrichDomainCheck(r.Context(), &resp)
 	writeJSON(w, http.StatusOK, ingressDomainCheckResponse{Configured: true, domainCheckResponse: resp})
@@ -603,13 +608,14 @@ func (rt *Router) handleListDomains(w http.ResponseWriter, r *http.Request) {
 	})...)
 	out = rt.mergeCloudflareDomains(w, r, out, source)
 	out = pageQueryDefault(w, r, out, appListMaxLimit)
-	rt.annotateDomainTLS(r.Context(), out)
-	rt.annotateDomainReach(r.Context(), out)
-	rt.annotateDomainReachability(r.Context(), out)
-	rt.annotateDomainEnforcement(r.Context(), out)
-	rt.annotateDomainIssues(r.Context(), out)
-	rt.annotateDomainEnvAndExpiry(r.Context(), out)
-	rt.annotateDomainFallback(r.Context(), out)
+	ctx := withTLSSnapshotMemo(r.Context())
+	rt.annotateDomainTLS(ctx, out)
+	rt.annotateDomainReach(ctx, out)
+	rt.annotateDomainReachability(ctx, out)
+	rt.annotateDomainEnforcement(ctx, out)
+	rt.annotateDomainIssues(ctx, out)
+	rt.annotateDomainEnvAndExpiry(ctx, out)
+	rt.annotateDomainFallback(ctx, out)
 	writeJSON(w, http.StatusOK, out)
 }
 
@@ -621,10 +627,10 @@ func (rt *Router) automaticDomains(r *http.Request, canSee func(string) bool) []
 		return nil
 	}
 	res := rt.fallbackResolver(r.Context())
-	if _, ok := ingress.SSLIPHost(rt.publicHost); !ok && res.Default().Provider != ingress.ProviderCustom {
+	if _, ok := ingress.SSLIPHost(rt.autoHostAddress(r.Context())); !ok && res.Default().Provider != ingress.ProviderCustom {
 		return nil
 	}
-	svcs, err := rt.apps.ListDesiredServices(r.Context())
+	svcs, err := rt.listPublicApps(r.Context())
 	if err != nil {
 		rt.logger.Warn("api: list domains: automatic hostnames skipped", slog.String("error", err.Error()))
 		return nil

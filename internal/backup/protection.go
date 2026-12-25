@@ -78,7 +78,7 @@ type ResourceHealth struct {
 	BackupCount  int
 	TotalBytes   int64
 	LastAttempt  *HealthBackup
-	// LastFinished is the newest attempt that is no longer running, so a retry cannot hide a failure.
+	// LastFinished is the newest attempt that ran to an end, so a retry or a canceled run cannot hide a failure.
 	LastFinished *HealthBackup
 	LastBackup   *HealthBackup
 	// Disowned holds backup IDs left by an earlier resource of the same name.
@@ -244,7 +244,7 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 		if r.LastAttempt == nil {
 			r.LastAttempt = &s
 		}
-		if r.LastFinished == nil && h.Status != store.BackupStatusRunning {
+		if r.LastFinished == nil && h.Status != store.BackupStatusRunning && h.Status != store.BackupStatusCanceled {
 			r.LastFinished = &s
 		}
 		if h.Status == store.BackupStatusSucceeded {
@@ -266,7 +266,7 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 			continue
 		}
 		s := DrillSummary{ID: d.ID, At: d.StartedAt, Status: d.Status, Stage: d.Stage, Error: d.Error, Trigger: d.Trigger, Files: d.Files, DurationMS: d.DurationMS, Bytes: d.Bytes}
-		if d.Status == store.DrillStatusRunning {
+		if d.Status == store.DrillStatusRunning || d.Status == store.DrillStatusCanceled {
 			continue
 		}
 		if r.LastDrill == nil {
@@ -357,7 +357,7 @@ func (p *Protection) FailedDrills(ctx context.Context) ([]FailedDrill, error) {
 	seen := map[drillKey]bool{}
 	var out []FailedDrill
 	for _, d := range drills {
-		if d.Status == store.DrillStatusRunning {
+		if d.Status == store.DrillStatusRunning || d.Status == store.DrillStatusCanceled {
 			continue
 		}
 		k := drillKey{d.ResourceKind, d.DatabaseName, ""}
@@ -404,7 +404,7 @@ func (p *Protection) StartDrill(ctx context.Context, backupID string) (string, e
 	}
 	go func() { //nolint:gosec // deliberately not ctx: a drill outlives the request that started it
 		defer release()
-		if _, err := p.Drills.runReserved(context.Background(), id, backupID, store.DrillTriggerManual); err != nil && p.Logger != nil {
+		if _, err := p.Drills.runReserved(context.Background(), id, backupID, store.DrillTriggerManual); err != nil && !errors.Is(err, ErrRunCanceled) && p.Logger != nil {
 			p.Logger.Error("backup: manual restore drill failed", slog.String("drill_id", id), slog.String("error", err.Error()))
 		}
 	}()
@@ -425,25 +425,23 @@ func (p *Protection) RefreshProtection(ctx context.Context, targetIDs []string) 
 }
 
 // VolumeExists reports whether a volume of that name is already on the
-// runtime's node. known is false when the node cannot list volumes, in which
-// case only a freshly generated name may be used.
+// runtime's node, whatever instance label it carries. known is false when the
+// node cannot check, in which case only a freshly generated name may be used.
 func (p *Protection) VolumeExists(ctx context.Context, rtm docker.Runtime, name string) (exists, known bool, err error) {
-	lister, ok := rtm.(interface {
-		ListVolumesByPrefix(ctx context.Context, prefix string) ([]docker.NamedVolume, error)
+	checker, ok := rtm.(interface {
+		VolumeExists(ctx context.Context, name string) (bool, error)
 	})
 	if !ok {
 		return false, false, nil
 	}
-	vols, err := lister.ListVolumesByPrefix(ctx, name)
+	exists, err = checker.VolumeExists(ctx, name)
+	if errors.Is(err, docker.ErrVolumeExistsUnsupported) {
+		return false, false, nil
+	}
 	if err != nil {
-		return false, false, fmt.Errorf("list volumes on node: %w", err)
+		return false, false, fmt.Errorf("check volume on node: %w", err)
 	}
-	for _, v := range vols {
-		if v.Name == name {
-			return true, true, nil
-		}
-	}
-	return false, true, nil
+	return exists, true, nil
 }
 
 // RestoreVolumeTo restores a volume backup into a brand-new volume on the

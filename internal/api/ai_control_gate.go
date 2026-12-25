@@ -41,6 +41,8 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"POST /api/v1/deploy-approvals/{id}/approve",
 		"POST /api/v1/deploy-approvals/batches/{batch}/approve",
 		"POST /api/v1/apps/{name}/repairs/{id}/approve",
+		"POST /api/v1/apps/{name}/repo-fix/pull-request",
+		"POST /api/v1/apps/{name}/language-version/pull-request",
 		"POST /api/v1/deploy-approvals/{id}/reject",
 		"POST /api/v1/apps/{name}/pipeline-runs/{id}/approvals/{approval}",
 		"POST /api/v1/apps/{name}/pipeline-runs/{id}/hold",
@@ -99,10 +101,15 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"POST /api/v1/server-links/{id}/confirm",
 		"PUT /api/v1/server-links/{id}/grants",
 		"POST /api/v1/server-links/{id}/resume",
+		"PUT /api/v1/settings/ingress/edge",
+		"POST /api/v1/settings/ingress/edge/trusted-proxies/apply-detected",
+		"PUT /api/v1/settings/ingress/cloudflare",
 		"POST /api/v1/security/emergency-unlock",
 		"PUT /api/v1/security/policy",
 		"PUT /api/v1/security/session-policies/{team_id}",
 		"DELETE /api/v1/security/session-policies/{team_id}",
+		"PUT /api/v1/security/session-policy/instance",
+		"POST /api/v1/security/sessions/revoke-all",
 	},
 })
 
@@ -120,21 +127,46 @@ var (
 	agentResourcePath = regexp.MustCompile(`^/api/v[12]/(apps|databases)/([^/]+)(/|$)`)
 	// Runtime keys that govern agents, nodes or this gate; agents may read but never write them.
 	agentSafetySettingPrefixes = []string{
-		"ai_control.",                      // AI control mode and agent scopes
-		"auth.",                            // sign-in, session and second factor policy
-		"agent.",                           // agent.fence_required feeds the node agent fence
-		"nodes.",                           // node agent updates, patching and scale-in
-		"policy.",                          // deploy policy knobs, including the trusted image signers
-		"linking.",                         // whether other servers can link to this one, and how
-		"networking.lan_open_",             // temporary network openings, including the one without a subnet limit
+		"ai_control.",               // AI control mode and agent scopes
+		"auth.",                     // sign-in, session and second factor policy
+		"sessions.",                 // dashboard session limits and binding
+		"agent.",                    // agent.fence_required feeds the node agent fence
+		"nodes.",                    // node agent updates, patching and scale-in
+		"policy.",                   // deploy policy knobs, including the trusted image signers
+		"linking.",                  // whether other servers can link to this one, and how
+		"networking.lan_open_",      // temporary network openings, including the one without a subnet limit
+		"ingress.trusted_prox",      // who may name the visitor address, list and preset
+		"ingress.geoip_database",    // source of the country rules
+		"ingress.shield_bot_agents", // the bot list of every shielded domain
+		"firewall.",                 // ports the host firewall keeps open
+		"security.",                 // the advisory feed and the key that signs it
+		"networking.export_allow_",  // private network opt-ins of outbound requests
+		"networking.import_allow_",
+		"networking.notify_allow_",
+		"networking.lan_dns_allow_",
+		"tracking.allow_private_networks",
 		"providers.hostinger.api_base_url", // where the Hostinger account token is sent
+		// Opt-ins that let backups and SSH host key scans reach private addresses.
+		"backup.sftp_allow_private_networks",
+		"backup.webdav_allow_private_networks",
+		"backup.azure_allow_private_networks",
+		"git.ssh_scan_allow_internal",
 	}
 )
 
-const runtimeSettingsPath = "/api/v1/settings/runtime/"
+const (
+	runtimeSettingsPath = "/api/v1/settings/runtime/"
+	// The one-click fix writes the same list as the edge routes agents are refused on.
+	trustedProxiesFixPath = "/api/v1/fixes/" + trustedProxiesFixID + "/apply"
+	// Writes the agent address, which agents are refused on in the mesh settings too.
+	publicAddressFixPath = "/api/v1/fixes/mesh.public_address.set/apply"
+)
 
 // agentSafetySettingWrite reports a write to a safety runtime key, or an apply of pending changes.
 func agentSafetySettingWrite(method, path string) bool {
+	if method == http.MethodPost && (path == trustedProxiesFixPath || path == publicAddressFixPath) {
+		return true
+	}
 	key, ok := strings.CutPrefix(path, runtimeSettingsPath)
 	if !ok || key == "" {
 		return false

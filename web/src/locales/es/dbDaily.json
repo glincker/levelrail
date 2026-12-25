@@ -1,0 +1,24 @@
+{
+  "reveal": {
+    "show": "Mostrar contraseña",
+    "hide": "Ocultar contraseña",
+    "hint": "Mientras se muestra, las cadenas copiadas incluyen la contraseña. Se oculta a los 30 segundos.",
+    "failed": "No se pudo mostrar la contraseña"
+  },
+  "row": {
+    "logs": "Registros",
+    "backups": "Copias y restauración",
+    "connectApp": "Conectar con una app"
+  },
+  "backup": {
+    "failed": "La última copia falló",
+    "done": "Copia hecha",
+    "none": "Aún no hay copias"
+  },
+  "header": {
+    "dataSize": "Tamaño de datos",
+    "logs": "Registros",
+    "lastFailed": "El último intento falló",
+    "openBackups": "Abrir copias"
+  }
+}

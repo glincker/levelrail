@@ -1,4 +1,14 @@
 {
+  "layers": {
+    "button": "Camadas",
+    "open": "Mostrar camadas de {{name}}",
+    "title": "Camadas de {{name}}",
+    "total": "{{size}} no total, maiores primeiro",
+    "loading": "Carregando camadas",
+    "error": "Não foi possível carregar as camadas.",
+    "empty": "Esta imagem não informa camadas.",
+    "unknownStep": "Etapa de build não registrada"
+  },
   "viewLabel": "Agrupar a lista",
   "view": { "type": "Por tipo", "app": "Por app" },
   "search": "Buscar por nome ou id",

@@ -213,6 +213,7 @@ func (e *Engine) EvaluateDomainNotResolving(ctx context.Context, r Rule, now tim
 	}
 	app, scoped := strings.CutPrefix(r.ResourceID, "service:")
 	var notices []string
+	var firing []firingApp
 	for _, d := range domains {
 		if scoped && app != "" && d.ServiceName != app {
 			continue
@@ -224,11 +225,16 @@ func (e *Engine) EvaluateDomainNotResolving(ctx context.Context, r Rule, now tim
 		bad := status == domainHealthStatusNotResolving
 		since := e.traffic.episode(r.ID+"|dns|"+d.Domain, bad, now)
 		if bad && now.Sub(since) >= window {
-			notices = append(notices, fmt.Sprintf("%s: not resolving for %s", d.Domain, now.Sub(since).Round(time.Minute)))
+			notice := fmt.Sprintf("%s: not resolving for %s", d.Domain, now.Sub(since).Round(time.Minute))
+			notices = append(notices, notice)
+			if !scoped {
+				firing = addFiringApp(firing, d.ServiceName, notice)
+			}
 		}
 	}
 	sort.Strings(notices)
 	next := r
+	next.firing = firing
 	next.LastEvaluatedAt = &now
 	count := float64(len(notices))
 	next.LastValue = &count

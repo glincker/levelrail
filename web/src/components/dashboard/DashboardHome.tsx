@@ -54,6 +54,10 @@ const DashboardNotices = lazy(() =>
   })),
 )
 
+const WhatsNewCard = lazy(() =>
+  import('../notices/WhatsNewCard').then((m) => ({ default: m.WhatsNewCard })),
+)
+
 const UsageDetailsBody = lazy(() =>
   import('./UsageDetailsBody').then((m) => ({ default: m.UsageDetailsBody })),
 )
@@ -324,6 +328,9 @@ function StartView({
       ) : null}
       {lead.length > 0 ? grid(lead, true) : null}
       <div className="flex flex-col gap-2 empty:hidden">
+        <Suspense fallback={null}>
+          <WhatsNewCard />
+        </Suspense>
         <UpdateCard />
       </div>
       {grid(rest, true, lead.length)}
@@ -398,7 +405,7 @@ export function DashboardHome({
 
   if (!unknown && (!hasApps || (deployStarted && !firstRunDone))) {
     const firstRun = (
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
           <FirstRunRecovery />
           <Suspense fallback={null}>
@@ -422,6 +429,7 @@ export function DashboardHome({
             </Suspense>
           ) : null}
           <Suspense fallback={null}>
+            <WhatsNewCard />
             <DashboardNotices />
           </Suspense>
         </div>
@@ -429,13 +437,17 @@ export function DashboardHome({
     )
     // Keep the board tabs reachable before the first app so Metrics and saved boards are not hidden.
     return (
-      <DashboardViews
-        start={firstRun}
-        hasApps={hasApps}
-        appCount={total}
-        board={board}
-        onTabChange={onTabChange}
-      />
+      <DashboardHero firstRun>
+        {/* Keyed so the opening tab is picked again once it is known that no app exists. */}
+        <DashboardViews
+          key="first-run"
+          start={firstRun}
+          hasApps={hasApps}
+          appCount={total}
+          board={board}
+          onTabChange={onTabChange}
+        />
+      </DashboardHero>
     )
   }
 
@@ -450,6 +462,7 @@ export function DashboardHome({
       }
     >
       <DashboardViews
+        key="fleet"
         start={
           <StartView
             sample={sample}

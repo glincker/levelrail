@@ -58,15 +58,19 @@ func (rt *Router) previewOwnedVolumes(ctx context.Context, candidates []string) 
 	if err != nil {
 		return nil, fmt.Errorf("list services: %w", err)
 	}
+	released, err := rt.releasedVolumes(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list released volumes: %w", err)
+	}
 	inUse := make(map[string]bool)
 	for _, svc := range all {
-		for _, v := range svc.Volumes {
-			inUse[v.Name] = true
+		for _, v := range volumesInUse(svc, released) {
+			inUse[v] = true
 		}
 	}
 	var owned []string
 	for _, c := range candidates {
-		if !inUse[c] {
+		if !store.VolumeListed(inUse, c) {
 			owned = append(owned, c)
 		}
 	}

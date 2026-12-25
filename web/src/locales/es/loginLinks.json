@@ -4,6 +4,7 @@
     "invalidTitle": "Este enlace ya no funciona",
     "invalid": "Los enlaces de acceso sirven una sola vez y caducan en pocos minutos. Este ya se usó, caducó o fue revocado.",
     "newLink": "Crea uno nuevo desde una terminal:",
+    "whereToRun": "Ejecútalo en un equipo donde la CLI ya haya iniciado sesión en este servidor.",
     "back": "Volver al inicio de sesión",
     "confirmTitle": "Confirma el inicio de sesión",
     "switchTitle": "Cambiar de cuenta",

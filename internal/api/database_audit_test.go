@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/dbaudit"
+	"github.com/glincker/levelrail/internal/dbauthz"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -216,6 +217,32 @@ func TestDatabaseAuditReusedNameCannotReadOldTrail(t *testing.T) {
 	for _, r := range out.Items {
 		if r.ID == "old1" {
 			t.Fatalf("old trail readable: %+v", out.Items)
+		}
+	}
+}
+
+func TestAuditRecordersSurviveClientDisconnect(t *testing.T) {
+	rt, db, _, w := auditedRouter(t, false)
+	const path = "/api/v1/databases/main/query"
+	req := authedRequest(t, loginTestSession(t, rt, db), http.MethodPost, path, "")
+	req.SetPathValue("name", "main")
+	ctx, cancel := context.WithCancel(req.Context())
+	cancel()
+	req = req.WithContext(ctx)
+
+	rt.recordAudit(req.Context(), req, AbilityWrite, auditActorSession, "caller", "", http.StatusCreated)
+	rt.recordExplorerAudit(req, &auditWriter{ResponseWriter: httptest.NewRecorder()}, &auditNote{}, AbilityRead, dbauthz.ActionRead, 0, nil)
+	rt.recordQuery(req, "main", queryModeRead, "select 1", "fp", true, "", 1, 1)
+	w.Flush(context.Background())
+
+	for table, query := range map[string]string{
+		"audit_log":                `SELECT COUNT(*) FROM audit_log WHERE path = '` + path + `'`,
+		"database_statement_audit": `SELECT COUNT(*) FROM database_statement_audit WHERE database_name = 'main'`,
+		"database_query_history":   `SELECT COUNT(*) FROM database_query_history WHERE database_name = 'main'`,
+	} {
+		var n int
+		if err := db.QueryRow(query).Scan(&n); err != nil || n != 1 {
+			t.Errorf("%s rows = %d, err = %v, want 1", table, n, err)
 		}
 	}
 }

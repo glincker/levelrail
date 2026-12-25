@@ -110,6 +110,13 @@ func (db *DB) RotateServiceDEK(ctx context.Context, serviceName string, at time.
 		return 0, fmt.Errorf("store: rotate DEK for %q: list values: %w", serviceName, rowsErr)
 	}
 
+	values := len(current)
+	states, copies, err := releasedCopiesTx(ctx, tx, serviceName)
+	if err != nil {
+		return 0, fmt.Errorf("store: rotate DEK for %q: read released settings: %w", serviceName, err)
+	}
+	current = append(current, copies...)
+
 	newWrapped, replacements, err := rewrite(wrapped, current)
 	if err != nil {
 		return 0, err
@@ -128,10 +135,13 @@ func (db *DB) RotateServiceDEK(ctx context.Context, serviceName string, at time.
 		return 0, ErrDEKRotationConflict
 	}
 	for i, row := range current {
-		res, err := tx.ExecContext(ctx, `
-			UPDATE service_secret_values SET ciphertext = ?
-			WHERE service_name = ? AND env_key = ? AND ciphertext = ?
-		`, replacements[i], serviceName, row.EnvKey, row.Ciphertext)
+		query, args := `UPDATE service_secret_values SET ciphertext = ? WHERE service_name = ? AND env_key = ? AND ciphertext = ?`,
+			[]any{replacements[i], serviceName, row.EnvKey, row.Ciphertext}
+		if i >= values {
+			query, args = `UPDATE released_settings SET sealed = ? WHERE service_name = ? AND state = ? AND sealed = ?`,
+				[]any{replacements[i], serviceName, states[i-values], row.Ciphertext}
+		}
+		res, err := tx.ExecContext(ctx, query, args...)
 		if err != nil {
 			return 0, fmt.Errorf("store: rotate DEK for %q: update value: %w", serviceName, err)
 		}
@@ -142,7 +152,25 @@ func (db *DB) RotateServiceDEK(ctx context.Context, serviceName string, at time.
 	if err := tx.Commit(); err != nil {
 		return 0, fmt.Errorf("store: rotate DEK for %q: commit: %w", serviceName, err)
 	}
-	return len(current), nil
+	return values, nil
+}
+
+// releasedCopiesTx reads the sealed copies of serviceName's releases, which hang on the same data key.
+func releasedCopiesTx(ctx context.Context, tx *sql.Tx, serviceName string) (states []string, copies []SecretCiphertext, err error) {
+	rows, err := tx.QueryContext(ctx, `SELECT state, sealed FROM released_settings WHERE service_name = ? ORDER BY state`, serviceName)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var state string
+		row := SecretCiphertext{ServiceName: serviceName, EnvKey: ReleasedSettingsKey}
+		if err := rows.Scan(&state, &row.Ciphertext); err != nil {
+			return nil, nil, err
+		}
+		states, copies = append(states, state), append(copies, row)
+	}
+	return states, copies, rows.Err()
 }
 
 // SecretKeyPolicy is the operator's key age policy. MaxKeyAgeDays 0 means off.

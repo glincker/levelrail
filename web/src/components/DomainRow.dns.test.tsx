@@ -124,13 +124,13 @@ describe('DomainsTable DNS rows', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('links the Diagnose button to its panel', async () => {
+  it('opens diagnosis in a dialog, not inside the cell', async () => {
     renderWithFetch(makeDomain(), {
       domain: 'app.example.com',
       resolved: false,
       status: 'not_resolving',
     })
     const button = await screen.findByRole('button', { name: /Diagnose/ })
-    expect(button).toHaveAttribute('aria-controls')
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog')
   })
 })

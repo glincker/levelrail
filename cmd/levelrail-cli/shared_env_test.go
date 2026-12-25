@@ -74,6 +74,10 @@ func TestRun_SharedEnvSet_Secret(t *testing.T) {
 	var gotPath, gotMethod string
 	var gotBody map[string]any
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/env/usage") {
+			_, _ = w.Write([]byte("[]"))
+			return
+		}
 		gotPath, gotMethod = r.URL.Path, r.Method
 		_ = json.NewDecoder(r.Body).Decode(&gotBody)
 		w.WriteHeader(http.StatusNoContent)
@@ -96,6 +100,10 @@ func TestRun_SharedEnvSet_Plain_ReadsMergesWrites(t *testing.T) {
 	var requests []string
 	var putBody map[string]string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/env/usage") || strings.HasSuffix(r.URL.Path, "/env/all") {
+			_, _ = w.Write([]byte("[]"))
+			return
+		}
 		requests = append(requests, r.Method+" "+r.URL.Path)
 		w.Header().Set("Content-Type", "application/json")
 		switch r.Method {
@@ -192,7 +200,8 @@ func TestRun_SharedEnvRotate(t *testing.T) {
 	var gotPath, gotMethod string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath, gotMethod = r.URL.Path, r.Method
-		w.WriteHeader(http.StatusOK)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"state":"pending","held_apps":["alpha"],"note":"still running on the old value: \u001b[31malpha"}`))
 	}))
 	defer srv.Close()
 
@@ -200,7 +209,7 @@ func TestRun_SharedEnvRotate(t *testing.T) {
 	if gotMethod != http.MethodPost || gotPath != "/api/v1/projects/proj_1/env/secrets/DB_PASS/rotate" {
 		t.Errorf("request = %s %s", gotMethod, gotPath)
 	}
-	if !strings.Contains(stdout, `"DB_PASS" rotated`) {
+	if !strings.Contains(stdout, `"DB_PASS" rotated`) || !strings.Contains(stdout, "still running on the old value") || strings.Contains(stdout, "\x1b") {
 		t.Errorf("stdout = %q", stdout)
 	}
 }

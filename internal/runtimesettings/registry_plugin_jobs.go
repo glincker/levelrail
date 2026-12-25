@@ -5,6 +5,7 @@ const (
 	KeyPluginInstallJobRetentionMinutes = "plugins.install_job_retention_minutes"
 	KeyPluginInstallMaxConcurrent       = "plugins.install_max_concurrent"
 	KeyPluginInstallJobListLimit        = "plugins.install_job_list_limit"
+	KeyPluginInstallPullMinutes         = "plugins.install_pull_minutes"
 	KeyPluginOrphanAgeHours             = "plugins.orphan_min_age_hours"
 )
 
@@ -21,6 +22,11 @@ func init() {
 		Title:       "Plugin installs: most at once",
 		Description: "Most plugin install jobs that may run at the same time. Further starts are refused until one ends, from 1 to 16.",
 	}, 1, 16)
+	registerLimit(Definition{
+		Key: KeyPluginInstallPullMinutes, Category: cat, Default: "10", Env: "APP_PLUGIN_INSTALL_PULL_MINUTES", Apply: ApplyLive,
+		Title:       "Plugin installs: image download limit",
+		Description: "Longest time in minutes one install or update may spend on downloading the plugin's image, from 1 to 120. After that the change is undone.",
+	}, 1, 120)
 	registerLimit(Definition{
 		Key: KeyPluginInstallJobListLimit, Category: cat, Default: "20", Env: "APP_PLUGIN_INSTALL_JOB_LIST_LIMIT", Apply: ApplyLive,
 		Title:       "Plugin installs: recent jobs listed",

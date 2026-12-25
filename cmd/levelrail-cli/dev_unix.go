@@ -7,7 +7,14 @@ import (
 	"fmt"
 	"os"
 	"syscall"
+
+	"github.com/glincker/levelrail/internal/localmode"
 )
+
+func supervisorAlive(st localmode.State) bool { return processAlive(st.PID) }
+
+// superviseChild is a no-op: a signalled supervisor stops its own child.
+func superviseChild(int) error { return nil }
 
 func processAlive(pid int) bool {
 	if pid <= 0 {

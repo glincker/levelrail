@@ -1,6 +1,6 @@
 ---
 title: "Canary deploys"
-description: Send a share of an app's traffic to a new image in stages, promote it, or let the control plane roll it back when errors or latency rise.
+description: Send a share of an app's traffic to a new image or git commit in stages, promote it, or let the control plane roll it back when errors or latency rise.
 "og:url": "https://docs.levelrail.com/canary-deploys"
 ---
 
@@ -31,6 +31,57 @@ stable release until you promote.
   path (readiness gate, rollback target, freeze and protection checks), then
   removes the clone.
 - **Abort**, or deleting the app, removes the clone.
+
+## Canary from git
+
+For an app built from a git source, name a branch, tag or commit instead of an
+image:
+
+```
+levelrail-cli apps canary start web --ref main --weight 10
+levelrail-cli apps canary start web --ref main --stages 10,25,50,100
+```
+
+- The version is built first, with the same build settings, checks and
+  pre-deploy snapshot as a deploy. Visitors stay on the current release while it builds.
+- When the build succeeds the canary starts and gets its share. If it fails, or
+  a freeze or protection starts meanwhile, no canary starts and the card and
+  `status` say why. **Abort** stops a running build.
+- If another version goes live while the canary runs, promoting is refused, so
+  an older commit never replaces a newer deploy. Turn off deploy on push, or
+  push after the canary ends, when `main` moves often.
+- Promote deploys the exact image that took traffic, it is not built again.
+- A restart of the control plane during the build ends it; start it again.
+
+## One service of a repository that deploys several
+
+When one push deploys several services, pick the service that takes the canary.
+Only that service is built and shares its traffic, the others keep running their
+current release.
+
+```
+levelrail-cli apps canary status shop-web
+levelrail-cli apps canary start shop-web --service api --ref main --weight 10
+levelrail-cli apps canary promote shop-web --service api
+```
+
+- `status` lists the services of the repository. `--service` takes the name used
+  in the repository and works with every verb. You can also name the service's own
+  app, such as `shop-api`, without `--service`.
+- The service is built the way a push builds it: from its entry in the services
+  list, or from the compose file that list points to, read at the version you name.
+- The canary keeps the service's current variables, domains and limits. Other
+  changes in the repository, such as a new variable or another service, arrive
+  with the next normal deploy.
+- Several services can each run a canary at the same time.
+- Only requests that arrive through the service's address are shared. Calls from
+  one service to another inside the private network go to the current release.
+- A push that deploys the repository moves every service, so a canary that runs
+  during it can no longer be promoted. Abort it and start again.
+- You need deploy access to the service and to the app that holds the repository
+  connection. Both must be in the same project and environment. The freeze,
+  protection and approval checks of the service apply as for any canary.
+- A service that runs a ready made image takes `--image` instead of `--ref`.
 
 ## Staged canaries with automatic rollback
 
@@ -97,9 +148,11 @@ blue-green, and a canary starts when you start one (CLI, dashboard, API or MCP).
 
 ## Limits
 
-- One canary per app.
-- Image apps only, with a single replica and no pinned host port. Apps built
-  from source, stopped apps, and apps under a deploy freeze are refused.
+- One canary per app or service.
+- A single replica and no pinned host port. Stopped apps and apps under a deploy
+  freeze are refused. An app built from source needs a git ref, not an image.
+- An app deployed as a whole from a compose file in git cannot build a canary of
+  one of its services from git.
 - The canary has its own container and its own data connections. If the app
   writes to a database, the canary writes to it too.
 
@@ -107,6 +160,7 @@ blue-green, and a canary starts when you start one (CLI, dashboard, API or MCP).
 
 ```
 levelrail-cli apps canary start web --image myorg/web:next --weight 10
+levelrail-cli apps canary start web --ref feature/checkout --weight 10
 levelrail-cli apps canary weight web --weight 50
 levelrail-cli apps canary status web
 levelrail-cli apps canary promote web
@@ -119,19 +173,26 @@ prints how the last one ended. All verbs take `--json`.
 
 ## Dashboard
 
-App, Deploys: the Canary release card has the image form. Fill in stages for
+App, Deploys: the Canary release card has the start form. An app built from git
+shows a branch, tag or commit field, any other app an image field. Fill in stages for
 a staged canary, or a traffic share for a manual one. A running staged canary
 shows a stage progress bar, the live error rate and p95 of the canary next to
 the stable release, and **Promote now** and **Abort** buttons. After a rollback
 the card says why.
 
+For a repository that deploys several services the card first shows its services.
+Pick the one that takes the canary. A service that cannot take one says why.
+
 ## API
 
 `GET`, `POST`, `PUT` and `DELETE /api/v1/apps/{name}/canary`, and
 `POST /api/v1/apps/{name}/canary/promote`. All need the `deploy` ability, and
-`GET` needs `read`. `POST` takes `stages`, `interval`, `max_error_rate` and
-`max_p95_ratio` for a staged canary. `GET` returns the stage, the live
-comparison and the last outcome. See the [API reference](/api-reference).
+`GET` needs `read`. `POST` takes `image` or `ref`,
+`stages`, `interval`, `max_error_rate` and
+`max_p95_ratio` for a staged canary. With `ref` it answers 202 and `GET`
+shows `build` until the canary runs. `GET` returns the stage, the live
+comparison and the last outcome. For a repository that deploys several services
+it also returns `services`, each with the app `name` to start its canary on. See the [API reference](/api-reference).
 
 ## MCP
 
@@ -154,11 +215,11 @@ Each tick the canary reconciler asks the active rollout judge for a verdict: hol
 
 ### Cannot start a canary on this app
 
-**Likely cause:** The app is built from source, has multiple replicas, a pinned host port, is stopped, or is under a deploy freeze.
+**Likely cause:** The app is built from source and an image was given, it has multiple replicas, a pinned host port, is stopped, or is under a deploy freeze.
 
 **How to confirm:** Run `levelrail-cli apps canary start <name> --image <image>`. The error will state which limitation applies.
 
-**Fix:** Canaries work only with prebuilt image apps. If the app is built from source, deploy the new image manually first (push to a registry, then deploy by tag). If it has multiple replicas, scale it to one. If it has a pinned host port, remove it first.
+**Fix:** If the app is built from source, use `--ref <branch>` instead of `--image`. If it has multiple replicas, scale it to one. If it has a pinned host port, remove it first.
 
 ### Canary is not receiving traffic
 

@@ -1,0 +1,19 @@
+{
+  "button": "Déboguer cette version",
+  "title": "Déboguer {{name}}",
+  "description": "Ouvre un shell dans une copie de cette version qui attend au lieu de démarrer l'app, pour consulter les fichiers et lancer la commande de démarrage à la main.",
+  "factSame": "Elle a l'image, les variables, les secrets et le réseau de l'app.",
+  "factIsolated": "Elle ne reçoit ni domaine, ni port, ni volume : aucun visiteur ne l'atteint et les données stockées restent intactes.",
+  "factLimit": "Elle a une limite de mémoire et de temps, puis elle est supprimée.",
+  "start": "Démarrer la copie et ouvrir un shell",
+  "starting": "Démarrage de la copie...",
+  "existing": "Copies déjà en cours",
+  "expires": "Sera supprimée à {{time}}",
+  "terminal": "Un vrai shell dans cette copie de débogage, pas dans l’application en cours. Fermer ce panneau termine le shell ; la copie reste jusqu’à son expiration.",
+  "open": "Ouvrir un shell",
+  "remove": "Supprimer la copie",
+  "removing": "Suppression...",
+  "command": "L'app démarre avec cette commande",
+  "copy": "Copier",
+  "copied": "Copié"
+}

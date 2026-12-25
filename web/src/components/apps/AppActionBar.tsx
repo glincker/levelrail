@@ -33,7 +33,11 @@ import {
 } from '@/components/ui/tooltip'
 import type { DeployTab } from '../overview/DeploySheet'
 import type { AppDetail } from '../../types/appDetail'
-import { useAppAsleep, useAppSleepActions } from '../../queries/appSleep'
+import {
+  useAppAsleep,
+  useAppSleepActions,
+  useAppWakeHold,
+} from '../../queries/appSleep'
 import { useGitSource } from '../../queries/gitSources'
 import { DeployLinkDialog } from '../newapp/DeployLinkDialog'
 import { CopyAsCommand } from '../CopyAsCommand'
@@ -58,6 +62,9 @@ export function AppActionBar({
   const isStatic = useIsStaticSite(app.name)
   const asleep = useAppAsleep(app.name)
   const { wake } = useAppSleepActions(app.name)
+  const wakeHold = useAppWakeHold(app.name)
+  // Only an administrator's start ends this hold, so Start stays reachable.
+  const startEndsHold = wakeHold?.code === 'changes_pending'
   const [promoteOpen, setPromoteOpen] = useState(false)
   const [publishOpen, setPublishOpen] = useState(false)
   const { t: tp } = useTranslation('tunnelPublish')
@@ -102,7 +109,7 @@ export function AppActionBar({
         <Button
           size="sm"
           variant="outline"
-          disabled={wake.isPending}
+          disabled={wake.isPending || wakeHold !== undefined}
           onClick={() => {
             wake.mutate(undefined, {
               onError: (e) => toast.add({ title: e.message, type: 'error' }),
@@ -175,7 +182,7 @@ export function AppActionBar({
             disabled: actions.redeploying,
             onSelect: actions.redeploy,
           },
-          ...(isStatic || asleep
+          ...(isStatic || (asleep && !startEndsHold)
             ? []
             : [
                 {

@@ -52,7 +52,7 @@ func TestUnknownCommand_SuggestsNounAndVerb(t *testing.T) {
 
 func TestSuggest_FlagsAndValues(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	env := envMap()
 	now := time.Now()
 

@@ -38,9 +38,22 @@ func IsSensitiveName(name string) bool {
 func RedactText(s string) string {
 	s = privateKeyBlock.ReplaceAllString(s, Redacted)
 	s = authHeader.ReplaceAllString(s, "${1}"+Redacted)
-	s = bearerValue.ReplaceAllString(s, "${1} "+Redacted)
+	s = replaceSchemeValues(bearerValue, s, "${1} "+Redacted)
 	s = urlPassword.ReplaceAllString(s, "${1}"+Redacted+"${2}")
 	return secretAssign.ReplaceAllString(s, "${1}${2}"+Redacted)
+}
+
+// A private copy of secretmask.ReplaceSchemeValues: the CLI imports this package and stays stdlib only.
+func replaceSchemeValues(re *regexp.Regexp, s, repl string) string {
+	return re.ReplaceAllStringFunc(s, func(m string) string {
+		if f := strings.Fields(m); len(f) == 2 {
+			switch strings.ToLower(strings.Trim(f[1], ".,:;")) {
+			case "auth", "authentication", "authorization":
+				return m
+			}
+		}
+		return re.ReplaceAllString(m, repl)
+	})
 }
 
 // RedactTree masks secret-looking keys, the value and default of a sensitive runtime setting, free-text secrets, and any literal copy of the caller's own token.

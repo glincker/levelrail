@@ -143,11 +143,13 @@ A run moves through these phases, and `databases upgrades <name>` shows the stat
 
 A failed run reverts in this order, skipping steps that do not apply: the old image on the same data (not for MySQL and MariaDB, where the catalog does not allow it), then the volume snapshot, then the logical backup. If every step fails, the run says where the pre-upgrade data is kept so you can restore it by hand.
 
+A database on another connected server upgrades the same way. If that server disconnects during a run, [the run waits for it](/database-upgrades#databases-on-other-servers) and then continues or reverts.
+
 The timing knobs (`APP_DB_UPGRADE_INTERVAL`, `APP_DB_UPGRADE_HEALTH_TIMEOUT`, `APP_DB_EOL_WARN`) are listed in [Database upgrades](/database-upgrades#environment).
 
-### Major upgrades (Postgres)
+### Major upgrades (Postgres, MySQL, MariaDB)
 
-Major versions are never automatic. Postgres has a guarded dump-and-restore path:
+Major versions are never automatic. Postgres, MySQL and MariaDB have a guarded dump-and-restore path. For MySQL and MariaDB a major version is a release series, such as 8.0 to 8.4 or 10.11 to 11.4, and [more checks apply](/database-settings#mysql-and-mariadb-major-version-upgrade):
 
 ```bash
 levelrail-cli databases major-upgrade orders-db --version 17
@@ -169,12 +171,15 @@ For other engines, the CLI points you to restoring a backup into a new database,
 ```bash
 levelrail-cli databases rotate-password orders-db --dry-run
 levelrail-cli databases rotate-password orders-db
+levelrail-cli databases rotate-password orders-db --link-copies
 levelrail-cli databases rotate-password orders-db --status
 levelrail-cli databases rotate-password orders-db --every-days 90
 levelrail-cli databases rotate-password orders-db --every-days 0
 ```
 
-`--dry-run` lists the apps that would restart and changes nothing. A real rotation asks for your password and authenticator code.
+`--dry-run` lists the apps that would restart and the apps that hold a pasted copy of the password, and changes nothing. It and a real rotation ask for your password and authenticator code.
+
+If apps hold a copy, the rotation stops until you decide. `--link-copies` turns each copy into a link to the database first, so the app follows this and every later rotation. Add `--leave-copies` to rotate although some copies cannot be linked: those apps lose the database until you change them by hand. A rotation is refused while an app it would restart is protected or has changes waiting for approval. A scheduled rotation waits for the same reasons, while copies exist and during an emergency lock, and shows up in the attention list. See [database access](database-access.md#apps-that-copied-the-password).
 
 A rotation does this:
 
@@ -198,7 +203,7 @@ The scheduler runs at boot and then every `APP_DATABASE_PASSWORD_ROTATION_INTERV
 
 - A CLI command that shows one provisioning attempt on its own. Today use `databases create --wait`, or `GET /api/v1/databases/{name}/provision` in the API.
 - A CLI command to discard a pending provisioning attempt. The API has `POST /api/v1/databases/{name}/provision/discard`, and the CLI has no matching subcommand.
-- Guarded major upgrades for engines other than Postgres.
+- Guarded major upgrades for engines other than Postgres, MySQL and MariaDB, and a dashboard button for MySQL and MariaDB.
 - Owner password rotation for engines beyond the four listed above.
 
 ## DocumentDB

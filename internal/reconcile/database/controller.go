@@ -393,7 +393,10 @@ func WithRemoteNode(remote bool) Option {
 }
 
 // Name implements reconcile.Controller.
-func (c *Controller) Name() string { return "database/" + c.dbName }
+func (c *Controller) Name() string { return ControllerName(c.dbName) }
+
+// ControllerName is Name's naming convention, usable without a *Controller.
+func ControllerName(dbName string) string { return "database/" + dbName }
 
 // WithProvisionRecorder makes the controller report each creation step to rec.
 func WithProvisionRecorder(rec *dbprovision.Recorder) Option {

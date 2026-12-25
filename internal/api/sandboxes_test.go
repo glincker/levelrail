@@ -113,6 +113,9 @@ func TestSandboxBuildsCommitRef(t *testing.T) {
 		t.Fatal(err)
 	}
 	seedGitSourceForSchedule(t, db)
+	if err := db.SetGitSourceAppAuth(ctx, "web", false); err != nil {
+		t.Fatal(err)
+	}
 	if err := secrets.SetValue(ctx, store.GitSourceSecretsKey("web"), gitSourceTokenKey, "private-token"); err != nil {
 		t.Fatal(err)
 	}
@@ -157,6 +160,9 @@ func TestSandboxBuildsCommitRef(t *testing.T) {
 	mu.Unlock()
 	if ok, err := secrets.Exists(ctx, store.GitSourceSecretsKey(sb.Apps[0]), gitSourceTokenKey); err != nil || !ok {
 		t.Fatalf("sandbox app did not receive the git credential: %v %v", ok, err)
+	}
+	if gs, err := db.GetGitSource(ctx, sb.Apps[0]); err != nil || gs.AppAuth {
+		t.Fatalf("sandbox git source = %+v, %v, want the source app's missing App right kept", gs, err)
 	}
 }
 

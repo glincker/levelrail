@@ -19,6 +19,8 @@ func runGitProviders(prog string, args []string, stdout, stderr io.Writer, looku
 	}
 	if len(args) > 0 {
 		switch args[0] {
+		case "replace-token":
+			return runGitProvidersReplaceToken(prog, args[1:], stdout, stderr, lookupEnv)
 		case "connections", "add", "test", "rename", "default", "disconnect", "branches", "use-as-source":
 			return runGitConnectionsCmd(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 		}
@@ -58,7 +60,7 @@ func gitProvidersUsage(prog string) string {
   %[1]s git-providers [list] [flags]
   %[1]s git-providers validate <github|gitlab|gitea|bitbucket> [flags]
   %[1]s git-providers repos <github|gitlab|gitea|bitbucket> [--connection ID] [--search Q] [--refresh] [flags]
-  %[1]s git-providers connections|add|rename|default|disconnect|branches|use-as-source ...
+  %[1]s git-providers connections|add|rename|replace-token|default|disconnect|branches|use-as-source ...
 
 Shows connection status and capabilities (list branches, register a
 webhook, authenticated clone) for github, gitlab, bitbucket, and gitea,

@@ -1,0 +1,65 @@
+{
+  "title": "Activité en direct",
+  "unsupported": "L'activité en direct n'est disponible que pour Postgres, MySQL et MariaDB.",
+  "noAccess": "Il faut un accès en requête à cette base de données pour voir ses sessions.",
+  "error": "Impossible de lire les sessions : {{message}}",
+  "diagnosis": {
+    "blocked": "La session {{pid}} ({{app}}, {{age}}) en bloque d'autres. Sessions en attente derrière elle : {{count}}.",
+    "idle_transaction": "La session {{pid}} ({{app}}) garde une transaction ouverte depuis {{age}} sans rien faire.",
+    "connections": "{{percent}} % des connexions sont utilisées. {{app}} en détient {{connections}}.",
+    "unknown": "Impossible de savoir si quelque chose est bloqué, car toutes les attentes de verrou n'ont pas pu être lues."
+  },
+  "poolerHint": "Un pooler de connexions réduirait le nombre de connexions.",
+  "blindSpot": {
+    "row": "Les attentes de verrou de ligne n'ont pas été lues : {{cause}}.",
+    "metadata": "Les attentes de verrou de métadonnées de table n'ont pas été lues : {{cause}}."
+  },
+  "cause": {
+    "no_grant": "ce compte n'a pas le droit de les lire",
+    "timeout": "la requête a pris trop de temps",
+    "unsupported": "ce serveur ne les publie pas",
+    "disabled": "le suivi des verrous est désactivé sur le serveur",
+    "failed": "la requête a échoué"
+  },
+  "missingGrants": "Droits manquants : {{grants}}",
+  "blocking": "Qui bloque qui",
+  "sessions": "Sessions",
+  "connections": "Connexions : {{used}} sur {{max}}",
+  "empty": "Aucune session.",
+  "showMore": "Afficher plus",
+  "truncated": "La liste des sessions est coupée à la limite configurée. Les sessions bloquantes sont en tête.",
+  "byApp": "Connexions par application",
+  "unknownBlocker": "Un bloqueur sans session, par exemple une transaction préparée.",
+  "cancel": "Annuler",
+  "end": "Terminer",
+  "confirm": {
+    "cancel": {
+      "title": "Annuler l'instruction de la session {{pid}} ?",
+      "body": "L'instruction en cours de {{app}} s'arrête. La connexion reste ouverte."
+    },
+    "end": {
+      "title": "Terminer la session {{pid}} ?",
+      "body": "La connexion de {{app}} se ferme et sa transaction est annulée. Une grosse annulation peut durer longtemps."
+    }
+  },
+  "blockingAgain": "{{app}} bloque de nouveau.",
+  "rollingBack": "Annulation en cours",
+  "protected": {
+    "replication": "Réplication",
+    "backup": "Sauvegarde Levelrail",
+    "maintenance": "Maintenance",
+    "levelrail": "Levelrail"
+  },
+  "viewBackups": "Voir les sauvegardes",
+  "timeouts": {
+    "set": "Définir les délais de session",
+    "undo": "Rétablir les délais",
+    "title": "Modifier les délais de session",
+    "restart": "L'application redémarre la base de données et ferme toutes les connexions.",
+    "apply": "Appliquer et redémarrer",
+    "default": "par défaut",
+    "change": "{{old}} vers {{next}}",
+    "otherStaged": "D'autres changements de paramètres sont en attente. Appliquez-les ou abandonnez-les d'abord sur la page des réglages.",
+    "optional": "Définir aussi {{name}} à {{value}} ms. Cela annule toute instruction plus longue, y compris les migrations, les créations d'index et les rapports."
+  }
+}

@@ -30,6 +30,24 @@ vi.mock('@/queries/providerHub', () => ({
   }),
 }))
 
+vi.mock('@/queries/pluginUses', () => ({
+  usePluginUses: () => ({
+    data: {
+      channels: [],
+      inline_rules: [],
+      dns_provider: false,
+      servers: [],
+      panels: [],
+      not_checked: [],
+      in_use: false,
+      fingerprint: 'abc',
+    },
+    error: null,
+    isFetching: false,
+    refetch: vi.fn(),
+  }),
+}))
+
 function hub(over: Record<string, unknown> = {}): ProviderHub {
   return parseProviderHub({
     provider: { id: 'alibaba', name: 'Alibaba Cloud', links: {} },

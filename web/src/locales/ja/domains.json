@@ -1,4 +1,5 @@
 {
+  "dnsElsewhere": "{{zone}} の DNS は {{provider}} にありますが、そのアカウントはここに接続されていません。",
   "readOnlyNotice": "閲覧専用のアクセス権です。これらの設定を変更するには、管理者にデプロイ権限を依頼してください。",
   "authGate": {
     "badgeOn": "認証ゲート有効",
@@ -247,10 +248,32 @@
     "notReachable": "まだ到達できません。",
     "error": "設定を作成できませんでした"
   },
+  "hero": {
+    "reach": {
+      "ip": "サーバー IP {{value}} でアクセス",
+      "domain": "{{value}} でアクセス",
+      "tunnel": "Cloudflare トンネル経由でアクセス"
+    },
+    "statsLabel": "ドメインの概要",
+    "statDomains": "ドメイン",
+    "statAttention": "要対応",
+    "statExpiring": "期限間近",
+    "httpsOn": "有効",
+    "httpsOff": "無効"
+  },
+  "next": {
+    "attentionTitle_one": "{{count}} 件のドメインに対応が必要です",
+    "attentionTitle_other": "{{count}} 件のドメインに対応が必要です",
+    "attentionBody": "証明書、リダイレクト、またはルーティングの問題があります。",
+    "show": "表示する",
+    "httpsTitle": "HTTPS を有効にする",
+    "dashboardTitle": "ダッシュボードに専用ドメインを設定"
+  },
   "page": {
     "title": "ドメイン",
     "description": "アプリに振り分けられているすべてのドメインです。",
     "helpLabel": "ドメインと ingress のガイド",
+    "railLabel": "サーバーへのアクセス",
     "add": "ドメインを追加",
     "count_other": "{{count}} 件のドメイン",
     "search": "ドメインを絞り込む",
@@ -259,6 +282,7 @@
     "noMatchBody": "スペルを確認するか、絞り込みを解除してください。",
     "clearSearch": "絞り込みを解除",
     "col": {
+      "health": "状態",
       "domain": "ドメイン",
       "app": "アプリ",
       "dns": "DNS",
@@ -326,7 +350,6 @@
       "open": "{{domain}} を新しいタブで開く",
       "dnsRecord": "DNS レコードを表示",
       "diagnose": "診断",
-      "hideDiagnose": "診断を隠す",
       "copy": "ドメインをコピー",
       "copied": "ドメインをコピーしました",
       "recheck": "DNS を再確認",
@@ -404,6 +427,7 @@
       "target_unavailable": "振り分けられていません: 宛先が利用できません。"
     },
     "filter": {
+      "expiring": "期限間近",
       "label": "状態で絞り込み",
       "all": "すべて",
       "attention": "要対応",
@@ -673,6 +697,8 @@
     "doneLabel": "完了"
   },
   "serverAddress": {
+    "nasPorts": "ポート 80 と 443 は NAS のシステムが使用しています。Levelrail は {{http}} (HTTP)、{{https}} (HTTPS)、{{dashboard}} (ダッシュボード) で待ち受けています。",
+    "nasTunnel": "トンネルを設定",
     "title": "サーバーのアドレス",
     "ipv4": "IPv4",
     "ipv6": "IPv6",
@@ -700,7 +726,9 @@
     "recordValue": "値",
     "orInstead": "または代わりに",
     "recordsNone": "作成するレコードを確認するには、公開アドレスを設定してください。",
-    "dnsStatus": "DNS の状態"
+    "dnsStatus": "DNS の状態",
+    "unset": "このサーバーの公開アドレスが設定されていません。",
+    "unsetLink": "サーバーアドレスを設定"
   },
   "enforcement": {
     "savedNotEnforced": "保存済み、未適用",
@@ -857,16 +885,6 @@
     "reset": "サーバーの値を使う",
     "saved": "リクエストサイズの上限を保存しました。"
   },
-  "banner": {
-    "description": "独自のウェブアドレスをアプリに向けます。HTTPS 証明書は自動で設定されます。",
-    "diagram": {
-      "domain": "app.example.com",
-      "certificate": "証明書",
-      "server": "サーバー",
-      "browser": "ブラウザー"
-    },
-    "noAppsAction": "新規アプリ"
-  },
   "editor": {
     "title": "ドメイン",
     "descriptionBefore": "ingress レイヤー経由でこのアプリに振り分けられているドメインです。プラットフォーム全体の ACME とプライマリドメインの設定は、次の場所にあります: ",
@@ -946,9 +964,6 @@
     }
   },
   "statusBar": {
-    "label": "ドメインの状態",
-    "httpsOn": "HTTPS 有効",
-    "httpsOff": "HTTPS は無効です",
     "enableHttps": "HTTPS を有効にする",
     "parked": "{{count}} 件パーク中",
     "httpsLabel": "HTTPS",
@@ -1341,9 +1356,7 @@
   },
   "firstRun": {
     "label": "最初のステップ",
-    "step": "ステップ {{n}}",
     "done": "完了",
-    "current": "次へ",
     "deploy": {
       "title": "アプリをデプロイ",
       "body": "ドメインはアプリを指すため、先にアプリをデプロイしてください。",
@@ -1516,7 +1529,9 @@
       "kindApex": "これはメインドメインです。最後のステップで、www も接続することをおすすめします。",
       "kindSubdomain": "これはサブドメインで、レコードが 1 つ必要です。",
       "kindWww": "これは www アドレスです。",
-      "adding": "追加中..."
+      "adding": "追加中...",
+      "suggestions": "候補",
+      "preview": "{{domain}} で {{app}} が開きます。次に、ドメインをこのサーバーに向けます。"
     },
     "errors": {
       "empty": "取得したドメインを入力してください(例: example.com)。",
@@ -1662,6 +1677,32 @@
       "off": "HTTPS 無効",
       "failed": "HTTPS 失敗"
     },
-    "httpsSettings": "HTTPS 設定"
+    "httpsSettings": "HTTPS 設定",
+    "urlOffer": "ダッシュボード URL にも使うと、パスキーとリンクがこのドメインに従います。",
+    "urlSkip": "後で",
+    "urlUse": "ダッシュボード URL にする",
+    "urlSaved": "ダッシュボード URL を保存しました。"
+  },
+  "fixAll": {
+    "button_other": "壊れたドメイン {{count}} 件を修復",
+    "title": "壊れたドメインを修復",
+    "group": {
+      "create": "新規レコード",
+      "replace": "置き換え"
+    },
+    "old": "変更前:",
+    "new": "変更後:",
+    "connector": "トンネルコネクタを置き換えます。",
+    "exists": "レコードは正しい状態です。",
+    "none": "ここでは修復できません。",
+    "planning": "確認中...",
+    "cancelled": "キャンセルしました",
+    "result": {
+      "running": "書き込み中...",
+      "done": "完了",
+      "changed": "内容が変わったため未書き込みです。開き直して確認してください。"
+    },
+    "summary": "完了 {{done}} 件、失敗 {{failed}} 件",
+    "confirm_other": "{{count}} 件のレコードを書き込む"
   }
 }

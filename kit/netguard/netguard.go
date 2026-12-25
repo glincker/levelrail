@@ -13,8 +13,10 @@ import (
 	"net/netip"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -45,8 +47,28 @@ var nat64Prefixes = []netip.Prefix{
 var sixToFour = netip.MustParsePrefix("2002::/16")
 
 // AllowPrivate reports whether AllowPrivateEnv is set to a true value.
-func AllowPrivate() bool {
-	v, err := strconv.ParseBool(os.Getenv(AllowPrivateEnv))
+func AllowPrivate() bool { return Allowed(AllowPrivateEnv) }
+
+var allowSource atomic.Pointer[func(name string) (allowed, known bool)]
+
+// SetAllowSource lets a live setting answer for an opt-in name before its env var is read.
+// known false falls through to the env var; nil removes the source.
+func SetAllowSource(fn func(name string) (allowed, known bool)) {
+	if fn == nil {
+		allowSource.Store(nil)
+		return
+	}
+	allowSource.Store(&fn)
+}
+
+// Allowed reports whether the opt-in called name is on, from the live source or its env var.
+func Allowed(name string) bool {
+	if fn := allowSource.Load(); fn != nil {
+		if allowed, known := (*fn)(name); known {
+			return allowed
+		}
+	}
+	v, err := strconv.ParseBool(os.Getenv(name))
 	return err == nil && v
 }
 
@@ -66,6 +88,22 @@ func IsBlocked(addr netip.Addr) bool {
 		return IsBlocked(embedded)
 	}
 	return false
+}
+
+// NeverAllowed reports whether addr is a link-local or cloud metadata address, which no
+// opt-in unlocks, also when it is tunneled in a NAT64 or 6to4 address.
+func NeverAllowed(addr netip.Addr) bool {
+	addr = addr.Unmap().WithZone("")
+	if addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || slices.Contains(metadataAddrs, addr) {
+		return true
+	}
+	embedded, ok := embeddedIPv4(addr)
+	return ok && NeverAllowed(embedded)
+}
+
+// Refused reports whether addr must not be reached, given whether private networks are allowed.
+func Refused(addr netip.Addr, allowPrivate bool) bool {
+	return NeverAllowed(addr) || (!allowPrivate && IsBlocked(addr))
 }
 
 // embeddedIPv4 extracts the IPv4 address a NAT64 or 6to4 address
@@ -92,20 +130,10 @@ func control(_, address string, _ syscall.RawConn) error {
 	return controlAllowing(AllowPrivateEnv)(address)
 }
 
-func envEnabled(name string) bool {
-	v, err := strconv.ParseBool(os.Getenv(name))
-	return err == nil && v
-}
-
 // controlAllowing is control with a caller-chosen set of opt-in env vars:
-// any one of them being true lets the dial through.
+// any one of them being true lets the dial through, except to a NeverAllowed address.
 func controlAllowing(allowEnvs ...string) func(address string) error {
 	return func(address string) error {
-		for _, name := range allowEnvs {
-			if envEnabled(name) {
-				return nil
-			}
-		}
 		host, _, err := net.SplitHostPort(address)
 		if err != nil {
 			return fmt.Errorf("netguard: parse dial address %q: %w", address, err)
@@ -113,6 +141,12 @@ func controlAllowing(allowEnvs ...string) func(address string) error {
 		ip, err := netip.ParseAddr(host)
 		if err != nil {
 			return fmt.Errorf("netguard: parse dial address %q: %w", address, err)
+		}
+		if NeverAllowed(ip) {
+			return fmt.Errorf("%w: %s", ErrBlockedAddress, ip)
+		}
+		if slices.ContainsFunc(allowEnvs, Allowed) {
+			return nil
 		}
 		if IsBlocked(ip) {
 			if len(allowEnvs) == 0 {
@@ -122,6 +156,49 @@ func controlAllowing(allowEnvs ...string) func(address string) error {
 		}
 		return nil
 	}
+}
+
+// LiveDial is d.DialContext for a Control that follows a live setting. A connection to an
+// internal address asks Control again before each write, so a pooled one, HTTP/2 included,
+// cannot outlive the opt-in that allowed it. Control must not use its RawConn.
+func LiveDial(d *net.Dialer) func(ctx context.Context, network, addr string) (net.Conn, error) {
+	return func(ctx context.Context, network, addr string) (net.Conn, error) {
+		conn, err := d.DialContext(ctx, network, addr)
+		if err != nil || d.Control == nil {
+			return conn, err
+		}
+		remote := conn.RemoteAddr().String()
+		if ap, perr := netip.ParseAddrPort(remote); perr == nil && !IsBlocked(ap.Addr()) {
+			return conn, nil
+		}
+		return &liveConn{Conn: conn, check: func() error { return d.Control(network, remote, nil) }}, nil
+	}
+}
+
+type liveConn struct {
+	net.Conn
+	check   func() error
+	refused atomic.Pointer[error]
+}
+
+func (c *liveConn) Write(b []byte) (int, error) {
+	if err := c.check(); err != nil {
+		c.refused.Store(&err)
+		_ = c.Close()
+		return 0, err
+	}
+	return c.Conn.Write(b)
+}
+
+// Read reports the refusal rather than the close it caused, which HTTP/2 would show the caller.
+func (c *liveConn) Read(b []byte) (int, error) {
+	n, err := c.Conn.Read(b)
+	if err != nil {
+		if r := c.refused.Load(); r != nil {
+			return n, *r
+		}
+	}
+	return n, err
 }
 
 // NewClient returns an HTTP client whose every connection, including
@@ -134,7 +211,8 @@ func NewClient() *http.Client {
 
 // NewClientAllowing is NewClient with its own opt-in env vars, so one
 // feature can allow private addresses without relaxing the others. The
-// first name is the one shown in the refusal message.
+// first name is the one shown in the refusal message. Turning an
+// opt-in off also ends the connections it let through, see LiveDial.
 func NewClientAllowing(allowEnvs ...string) *http.Client {
 	check := controlAllowing(allowEnvs...)
 	dialer := &net.Dialer{
@@ -145,7 +223,7 @@ func NewClientAllowing(allowEnvs ...string) *http.Client {
 	return &http.Client{
 		Transport: &http.Transport{
 			Proxy:                 nil,
-			DialContext:           dialer.DialContext,
+			DialContext:           LiveDial(dialer),
 			ForceAttemptHTTP2:     true,
 			MaxIdleConns:          20,
 			IdleConnTimeout:       90 * time.Second,
@@ -168,10 +246,13 @@ func ValidateURL(ctx context.Context, raw string) error {
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" {
 		return ErrInvalidURL
 	}
+	host := strings.ToLower(u.Hostname())
+	if ip, perr := netip.ParseAddr(host); perr == nil && NeverAllowed(ip) {
+		return fmt.Errorf("%w: %s", ErrBlockedAddress, host)
+	}
 	if AllowPrivate() {
 		return nil
 	}
-	host := strings.ToLower(u.Hostname())
 	blocked := fmt.Errorf("%w: %s (set %s=true on the control plane to allow internal destinations)", ErrBlockedAddress, host, AllowPrivateEnv)
 	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
 		return blocked

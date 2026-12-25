@@ -19,6 +19,7 @@ import (
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/cpbackup"
+	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/rehydrate"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
@@ -146,16 +147,19 @@ func runRebuild(ctx context.Context, args []string, dataDir string, stdout io.Wr
 		return err
 	}
 	opts.DryRun = false
+	var hold *restoreHold
 	opts.BeforeInstall = func() error {
 		if inUse(ctx, live) {
 			return errors.New("the control plane started during the rebuild: stop it and retry")
 		}
-		return nil
+		var holdErr error
+		hold, holdErr = openRestoreHold(ctx, dataDir, orphans.HoldKindRebuild, src)
+		return holdErr
 	}
 	rep, err = cpbackup.Restore(ctx, src, opts)
 	if err != nil {
 		undo()
-		return err
+		return errors.Join(err, hold.failed())
 	}
 	say("")
 	say("restored from install %s, backup %s", chosen.InstallID, rep.Manifest.CreatedAt.Format(time.RFC3339))
@@ -183,6 +187,8 @@ func runRebuild(ctx context.Context, args []string, dataDir string, stdout io.Wr
 		}
 	}
 	reportRebuildData(ctx, live, say, lookup)
+	say("")
+	printUnknownContainers(ctx, stdout, live, false)
 	say("")
 	say("next, in order:")
 	say("  1. start the control plane and sign in with your old account")

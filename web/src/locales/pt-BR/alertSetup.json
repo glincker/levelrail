@@ -123,6 +123,7 @@
     "window": "Janela de tempo",
     "loading": "Carregando",
     "empty": "Nada registrado nesta janela.",
+    "widen": "Ver os últimos {{window}}",
     "probable": "Causa provável (evento mais antigo):"
   },
   "presets": {
@@ -153,5 +154,13 @@
       }
     },
     "description": "Comece por uma regra comum ou escolha Personalizada para usar qualquer um dos nove tipos. Toda regra notifica do mesmo jeito quando dispara."
+  },
+  "held": {
+    "label": "Retido",
+    "reason": {
+      "quietHours": "Não enviado: o canal está em horário de silêncio.",
+      "rateLimit": "Não enviado: o canal atingiu o limite de envios.",
+      "other": "Não enviado de propósito. O canal não falhou."
+    }
   }
 }

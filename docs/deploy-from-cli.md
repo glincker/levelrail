@@ -11,7 +11,7 @@ After this guide one command deploys the current directory to your Levelrail ser
 
 `levelrail-cli deploy` packs a directory on your machine, uploads it to the control plane, builds it there and follows the deploy until the app is healthy. You need no git remote, no registry and no SSH access. It is the quickest way to try an app that is not in a repository yet.
 
-The directory needs a `Dockerfile` or a stack Levelrail detects (Node, Go, Python, Java and others, built with Railpack). Docker Compose projects are not supported by this command yet. For a static site, see [Drop deploy](/drop-deploy): `levelrail-cli deploy ./site --static` or a `.zip`.
+The directory needs a `Dockerfile` or a stack Levelrail detects (Node, Go, Python, Java and others, built with Railpack). For a Docker Compose project, use [`levelrail-cli compose deploy <app> --dir .`](/compose-apps#deploy-a-compose-project-from-a-local-folder). For a static site, see [Drop deploy](/drop-deploy): `levelrail-cli deploy ./site --static` or a `.zip`.
 
 ## How do I deploy a directory? {#deploy-a-directory}
 
@@ -46,6 +46,8 @@ curl -I https://demo-app.203-0-113-10.sslip.io
 </Steps>
 
 The first run creates an app named after the directory, with the port taken from the Dockerfile `EXPOSE` line or the detected framework. Running it again uploads the new contents and deploys them to the same app. Pass a path to deploy another folder, `--app NAME` to pick the app name, and `--port N` to override the port.
+
+To try the folder on its own URL without changing the app, add `--preview`. See [Preview a folder from your computer](/preview-environments#preview-a-folder).
 
 Before anything is sent you see what will be uploaded:
 
@@ -101,7 +103,28 @@ levelrail-cli deploy --dry-run
 levelrail-cli deploy --env LOG_LEVEL=info --build-env NODE_ENV=production
 ```
 
-`--env` sets runtime variables on the app and is repeatable. `--build-env` passes Dockerfile `ARG` values to the build and is repeatable. It is refused up front, before anything is created or uploaded, for a build that has no Dockerfile; those builds read `--env` at build time (for example `NEXT_PUBLIC_*` values are inlined). For secrets use `levelrail-cli apps secrets set`, not `--env`, because env values are visible in the app's env list.
+`--env` sets runtime variables on the app and is repeatable. `--build-env` passes Dockerfile `ARG` values to the build and is repeatable. It is refused up front, before anything is created or uploaded, for a build that has no Dockerfile; those builds read `--env` at build time (for example `NEXT_PUBLIC_*` values are inlined). For secrets use `--secret KEY=VALUE` or `levelrail-cli apps secrets set`, not `--env`, because env values are visible in the app's env list. A value typed on the command line can stay in your shell history, so prefer the prompt or a file.
+
+To set many at once, pass a file:
+
+```bash
+levelrail-cli deploy --env-file .env
+```
+
+Names that look sensitive are stored as secrets and the rest as plain variables. A name the app already has keeps its kind. `--env` and `--secret` win over the file, empty entries are skipped, and only names are printed. The file itself is left out of the upload unless `--include` names it.
+
+### Variables the app needs {#variables-the-app-needs}
+
+Before anything is uploaded, `deploy` and `up` read `.env.example` (also `.env.sample`, `.env.template`, `env.example` and `.env.dist`). A name with a blank or placeholder value counts as needed, and `up` adds the secrets your `app.yaml` marks as required. Names the app already has, or gets from a connection, its environment, project or organization, are left out.
+
+For a new app:
+
+- On a terminal you are asked for each missing one. Input is hidden for names that look secret, and those are stored as secrets. Press Enter to leave one unset.
+- Without a terminal, or with `--yes` or `--json`, the command stops before it changes anything and lists every missing name with the flag that sets it.
+
+For an app that already exists, missing names from the example file only print a warning on stderr and the deploy goes on, so a CI job keeps working when `.env.example` gains a name. A required secret from `app.yaml` that has no value is still asked for, or stops the command.
+
+Pass `--allow-missing-env` to deploy without them.
 
 ## What are the size limits and how long are uploads kept? {#size-limits-and-retention}
 

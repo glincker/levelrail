@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Sheet,
@@ -6,6 +7,8 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { MailQueuePanel } from './MailQueuePanel'
+
+const MailDeliveryPanel = lazy(() => import('./MailDeliveryPanel'))
 
 interface Props {
   open: boolean
@@ -21,7 +24,10 @@ export function MailQueueSheet({ open, onOpenChange }: Props) {
         <SheetHeader>
           <SheetTitle>{t('shell.queueTitle')}</SheetTitle>
         </SheetHeader>
-        <div className="overflow-y-auto px-4 pb-4">
+        <div className="space-y-3 overflow-y-auto px-4 pb-4">
+          <Suspense fallback={null}>
+            <MailDeliveryPanel />
+          </Suspense>
           <MailQueuePanel />
         </div>
       </SheetContent>

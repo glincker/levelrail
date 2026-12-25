@@ -1,0 +1,43 @@
+{
+  "title": "公開前にバージョンを試す",
+  "hint": "新しいバージョンを公開中のアプリと並べて非公開アドレスで実行します。訪問者には公開中のバージョンが表示されます。",
+  "start": "バージョンを試す",
+  "startTitle": "{{name}} のバージョンを試す",
+  "starting": "開始しています...",
+  "cancel": "キャンセル",
+  "source": "バージョンの取得元",
+  "from": {
+    "ref": "Git からビルド",
+    "image": "イメージを使う"
+  },
+  "label": {
+    "ref": "ブランチ、タグ、コミット",
+    "image": "イメージ"
+  },
+  "refHint": "空のままにすると接続済みのブランチをビルドします。",
+  "helpers": "初期化コンテナとサイドカーも実行する",
+  "helpersHint": "アプリの変数を使うため、その中のマイグレーションは本物のデータベースを変更します。",
+  "onTrial": "{{version}} を試用中",
+  "visitorsStay": "訪問者には公開中のバージョンが表示されます。",
+  "waitingApproval": "公開前の承認を待っています。",
+  "removed": "削除予定",
+  "open": "開く",
+  "makeLive": "公開する",
+  "discard": "破棄",
+  "tryAgain": "再試行",
+  "promoteTitle": "このバージョンを {{name}} で公開しますか?",
+  "promoteDescription": "試したバージョンをそのまま、通常のデプロイ確認を通して公開します。その後、非公開アドレスは削除されます。",
+  "discardTitle": "このバージョンを破棄しますか?",
+  "discardDescription": "コピーを停止し、非公開アドレスを削除します。公開中のアプリには影響しません。",
+  "servicesLabel": "試すサービス",
+  "serviceOnTrial": "{{service}}（試用中）",
+  "servicesHint": "このリポジトリはこれらのサービスをまとめてデプロイします。選択したサービスだけがビルドされて公開され、ほかは変わりません。",
+  "serviceBlocked": "このサービスは現在試せません: {{reason}}",
+  "status": {
+    "building": "ビルド中",
+    "starting": "起動中",
+    "ready": "開けます",
+    "failed": "失敗",
+    "removing": "削除中"
+  }
+}

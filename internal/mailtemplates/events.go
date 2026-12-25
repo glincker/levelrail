@@ -151,12 +151,12 @@ var events = []Event{
 	},
 	{
 		Key: EventDeployApproval, Label: "Deploy approval request", Category: CategorySystem,
-		Description: "Sent to approvers when a deploy waits for approval.",
-		Tokens:      eventTokens("app_name", "requester", "approve_link"),
+		Description: "Sent to approvers when a deploy, delete or restore waits for approval.",
+		Tokens:      eventTokens("app_name", "requester", "approve_link", "approval_action", "approval_details", "compose_change"),
 		Default: Template{
 			Subject:   "[{{brand_name}}] Approval needed for {{app_name}}",
 			Preheader: "{{requester}} is waiting for an approval.",
-			Body:      "{{requester}} asked to deploy **{{app_name}}** and needs an approval.\n\n!button Review the request|{{approve_link}}",
+			Body:      "{{requester}} asked to {{approval_action}} **{{app_name}}** and needs an approval. {{approval_details}} {{compose_change}}\n\n!button Review the request|{{approve_link}}",
 		},
 	},
 	{

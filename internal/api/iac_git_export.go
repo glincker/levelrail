@@ -8,6 +8,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/gitwriteback"
 	"github.com/glincker/levelrail/internal/iac"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 const iacExportDefaultPath = "levelrail.yaml"
@@ -70,12 +71,11 @@ func (rt *Router) handleAppIaCGitExport(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	content := out.Join()
-	prov, tok, err := rt.connectWriteback(r.Context(), owner, repoName, false)
-	if err != nil {
-		rt.writebackError(w, "api: iac git export: connect failed", err)
+	cred, ok := rt.iacExportCredential(w, r, name, repo, false)
+	if !ok {
 		return
 	}
-	existing, err := prov.GetFile(r.Context(), tok, repo, body.Base, body.Path)
+	existing, err := cred.prov.GetFile(r.Context(), cred.tok, repo, body.Base, body.Path)
 	missing := errors.Is(err, gitwriteback.ErrNotFound)
 	if err != nil && !missing {
 		rt.writebackError(w, "api: iac git export: read failed", err)
@@ -88,19 +88,86 @@ func (rt *Router) handleAppIaCGitExport(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, http.StatusOK, resp)
 		return
 	}
-	commit, ok := rt.commitAndOpenPR(w, r, repo, gitCommitBody{
+	if cred, ok = rt.iacExportCredential(w, r, name, repo, true); !ok {
+		return
+	}
+	commit, ok := rt.writeAndOpenPR(w, r, repo, gitCommitBody{
 		Base: body.Base, Branch: body.Branch,
 		Message: "chore: export " + name + " to " + body.Path,
 		Changes: []gitwriteback.Change{{Path: body.Path, Content: content}},
 		OpenPR:  body.OpenPR, PRTitle: body.PRTitle,
 		PRBody: iacExportPRBody(name, resp),
-	})
+	}, cred)
 	if !ok {
 		return
 	}
 	resp.Commit = &commit
-	rt.recordIaCExportTarget(r.Context(), name, body)
+	// The scheduled check reads owner/name through the GitHub App, so a team's
+	// deploy key for a same-named repository on another host must not aim it.
+	if gitHubAppTokenAllowed(r.Context()) || cred.via != "deploy_key" {
+		rt.recordIaCExportTarget(r.Context(), name, body)
+	}
 	writeJSON(w, http.StatusCreated, resp)
+}
+
+// iacExportCredential picks the credential one export uses. A team scoped caller
+// reaches only the app's own source. On failure it has already written the response.
+func (rt *Router) iacExportCredential(w http.ResponseWriter, r *http.Request, app string, repo gitwriteback.Repo, write bool) (gitWriteCredential, bool) {
+	var cred gitWriteCredential
+	var err error
+	ok := true
+	if gitHubAppTokenAllowed(r.Context()) {
+		cred, err = rt.connectForge(r.Context(), writebackForge{}, repo, write)
+	} else {
+		cred, ok, err = rt.ownSourceCredential(r, app, repo, write)
+	}
+	if err != nil {
+		rt.writebackError(w, "api: iac git export: connect failed", err)
+		return gitWriteCredential{}, false
+	}
+	if !ok {
+		writeError(w, http.StatusForbidden, "you can export only to this app's own git source, with a credential that belongs to it: ask an instance admin for any other repository")
+	}
+	return cred, ok
+}
+
+// ownSourceCredential connects to repo only when it is app's own source, never
+// with another app's key. The GitHub App counts only when an instance level
+// writer connected the source, since a team can point its source anywhere.
+func (rt *Router) ownSourceCredential(r *http.Request, app string, repo gitwriteback.Repo, write bool) (gitWriteCredential, bool, error) {
+	ctx := r.Context()
+	if rt.gitSources == nil {
+		return gitWriteCredential{}, false, nil
+	}
+	gs, err := rt.gitSources.GetGitSource(ctx, app)
+	if errors.Is(err, store.ErrGitSourceNotFound) || (err == nil && gs == nil) {
+		return gitWriteCredential{}, false, nil
+	}
+	if err != nil {
+		return gitWriteCredential{}, false, err
+	}
+	same := func(owner, name string) bool {
+		return strings.EqualFold(owner, repo.Owner) && strings.EqualFold(name, repo.Name)
+	}
+	if owner, name, ssh := sshOwnerRepo(gs.RepoURL); ssh {
+		if !same(owner, name) {
+			return gitWriteCredential{}, false, nil
+		}
+		prov, ok := rt.sshSourceProvider(ctx, gs.ServiceName, gs.RepoURL)
+		return gitWriteCredential{prov: prov, via: "deploy_key"}, ok, nil
+	}
+	instance, own, ok := rt.repoFixRepo(ctx, gs.RepoURL)
+	if !ok || !same(own.Owner, own.Name) {
+		return gitWriteCredential{}, false, nil
+	}
+	if cred, ok, err := rt.repoFixCredential(r, *gs, repoFixTarget{instance: instance, repo: own}, write); ok || err != nil {
+		return cred, ok, err
+	}
+	if gs.ConnectionID != "" || !gs.AppAuth {
+		return gitWriteCredential{}, false, nil
+	}
+	prov, tok, err := rt.writebackConnector().connect(ctx, own.Owner, own.Name, write)
+	return gitWriteCredential{prov: prov, tok: tok, via: "github_app"}, err == nil, err
 }
 
 // iacGitDrift plans the repository copy against live state without applying it.

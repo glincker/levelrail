@@ -89,5 +89,61 @@
     "raiseMemory": "Subir la memoria a {{value}} MB",
     "raiseTimeout": "Subir el tiempo máximo a {{value}} minutos",
     "raised": "Límite aumentado. Reintenta el despliegue."
+  },
+  "guardrails": {
+    "title": "Límites seguros para tus servidores",
+    "description": "Compara los límites vigentes con lo que cada servidor de compilación soporta junto a sus apps.",
+    "loadError": "No se pudieron comparar los límites con tus servidores.",
+    "retry": "Reintentar",
+    "empty": "Ningún servidor de compilación ha enviado datos todavía.",
+    "freeMemory": "{{value}} MB libres para compilaciones",
+    "unknownSize": "Este servidor no ha informado su tamaño, así que no se pueden evaluar sus límites.",
+    "exhausted": "Aquí no hay memoria libre suficiente para una compilación. Libera memoria o compila en otro servidor.",
+    "exhaustedLink": "Abrir servidores",
+    "notEnforced": "Este servidor no puede aplicar topes de CPU y memoria, así que esos dos límites no tienen efecto aquí.",
+    "capsUnknown": "No está confirmado que este servidor aplique topes de CPU y memoria.",
+    "fix": "Usar límites seguros",
+    "level": {
+      "safe": "Seguro",
+      "custom": "Personalizado",
+      "danger": "Inseguro"
+    },
+    "col": {
+      "limit": "Límite",
+      "effective": "Vigente",
+      "safe": "Seguro",
+      "ceiling": "Tope",
+      "current": "Ahora",
+      "next": "Nuevo",
+      "server": "Definido por el servidor"
+    },
+    "field": {
+      "max_concurrent": "Compilaciones a la vez",
+      "memory_mb": "Memoria por compilación",
+      "cpu_millis": "CPU por compilación",
+      "timeout_seconds": "Tiempo máximo",
+      "max_wait_seconds": "Espera máxima",
+      "pressure_shed": "Retener compilaciones bajo presión"
+    },
+    "value": {
+      "none": "Sin límite",
+      "unknown": "Desconocido",
+      "noRoom": "Sin espacio",
+      "memory": "{{value}} MB",
+      "memoryTotal": "{{value}} MB para todas las compilaciones",
+      "cores": "{{value}} núcleos",
+      "minutes": "{{value}} min"
+    },
+    "dialog": {
+      "title": "Usar límites seguros",
+      "description": "Los límites se aplican a todos los servidores, así que cada uno toma el valor seguro más bajo. Los usan las compilaciones que empiecen después de guardar.",
+      "appsNote": "Las apps con límites de compilación propios los conservan.",
+      "skippedUnknown": "No incluidos, tamaño desconocido: {{servers}}",
+      "skippedExhausted": "No incluidos, sin espacio para una compilación: {{servers}}",
+      "notEnforced": "Los topes de CPU y memoria no se aplican en: {{servers}}",
+      "cancel": "Cancelar",
+      "save": "Guardar límites seguros",
+      "saving": "Guardando..."
+    }
   }
 }

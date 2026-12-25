@@ -2,6 +2,7 @@ package deploy
 
 import (
 	"context"
+	"errors"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -52,7 +53,7 @@ func rollbackTo(t *testing.T, db *store.DB, id string) {
 	if err != nil {
 		t.Fatalf("get attempt: %v", err)
 	}
-	restored, ref, _ := RollbackDesired(*cur, *target, nil)
+	restored, ref, _ := RollbackDesired(*cur, *target, nil, nil)
 	if _, err := (ImageTrigger{Store: db}).Deploy(ctx, restored, ref); err != nil {
 		t.Fatalf("rollback: %v", err)
 	}
@@ -105,7 +106,7 @@ func TestRollbackLegacySnapshotKeepsProcesses(t *testing.T) {
 		t.Fatalf("get: %v", err)
 	}
 	old := store.DeployAttempt{ID: "dep_0", Image: "app:0", Snapshot: store.DeployAttemptSnapshot{Port: 80}}
-	restored, ref, _ := RollbackDesired(*cur, old, nil)
+	restored, ref, _ := RollbackDesired(*cur, old, nil, nil)
 	if _, err := (ImageTrigger{Store: db}).Deploy(ctx, restored, ref); err != nil {
 		t.Fatalf("rollback: %v", err)
 	}
@@ -135,7 +136,7 @@ func TestRollbackToServedPinSkipsRelease(t *testing.T) {
 	}
 	target.RolloutState = store.RolloutStateSuperseded
 	pin := &store.RollbackPin{PinRef: "levelrail-pin/app:dep_1"}
-	restored, ref, _ := RollbackDesired(*cur, *target, pin)
+	restored, ref, _ := RollbackDesired(*cur, *target, pin, nil)
 	got, err := (ImageTrigger{Store: db}).Deploy(ctx, restored, ref)
 	if err != nil {
 		t.Fatalf("rollback: %v", err)
@@ -143,5 +144,35 @@ func TestRollbackToServedPinSkipsRelease(t *testing.T) {
 	run, err := db.GetReleaseRun(ctx, "app", got.ReleaseKey())
 	if err != nil || run == nil || run.Status != store.ReleaseSkipped {
 		t.Fatalf("release run = %+v, %v, want skipped", run, err)
+	}
+}
+
+// previewLookupFails is a store that cannot say whether a service is a preview.
+type previewLookupFails struct{ *store.DB }
+
+func (previewLookupFails) IsPreviewService(context.Context, string) (bool, error) {
+	return false, errors.New("disk I/O error")
+}
+
+func TestRollbackRefusedWhenPreviewLookupFails(t *testing.T) {
+	db := processTestDB(t)
+	ctx := context.Background()
+	procs := map[string]spec.Process{"worker": {Command: []string{"work"}}}
+	buildDeploy(t, db, "dep_1", "app:1", procs)
+	buildDeploy(t, db, "dep_2", "app:2", procs)
+	cur, err := db.GetDesiredService(ctx, "app")
+	if err != nil {
+		t.Fatalf("get: %v", err)
+	}
+	target, err := db.GetDeployAttempt(ctx, "dep_1")
+	if err != nil {
+		t.Fatalf("get attempt: %v", err)
+	}
+	restored, ref, _ := RollbackDesired(*cur, *target, nil, nil)
+	if _, err := (ImageTrigger{Store: previewLookupFails{db}}).Deploy(ctx, restored, ref); err == nil {
+		t.Fatal("rollback went ahead without knowing whether the app is a preview")
+	}
+	if cur, err = db.GetDesiredService(ctx, "app"); err != nil || cur.Image != "app:2" {
+		t.Fatalf("image = %+v, %v, want app:2 kept", cur, err)
 	}
 }

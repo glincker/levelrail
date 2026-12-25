@@ -33,5 +33,56 @@
     "raising": "Raising",
     "raised": "Memory limit raised to {{value}}",
     "raiseFailed": "Could not raise the limit: {{message}}"
+  },
+  "removal": {
+    "title": "Also remove",
+    "loading": "Checking what stays behind...",
+    "loadFailed": "Could not check what stays behind. You can still delete the app.",
+    "none": "Nothing outside the app was found.",
+    "stays": "Stays after the delete",
+    "afterUndo": "Removed when the undo window ends.",
+    "undoHint": "Restoring the app does not bring these back, except DNS records while the undo window is open.",
+    "projectHint": "Applies to every app in this project. Anything added by hand or used by another app stays and is listed afterwards.",
+    "usedBy": "Still used by",
+    "usedByNone": "No other app was found.",
+    "usedByHidden": "Other apps you may not see: {{n}}",
+    "usedByIncomplete": "This list is incomplete, a part of it could not be read.",
+    "encryptedNote": "Only plain variables were checked. Encrypted ones are not read, so an app may still use this one.",
+    "leftTitle": "This was not removed:",
+    "kind": {
+      "webhook": "Repository webhook",
+      "dns": "DNS records",
+      "alerts": "Alert rules",
+      "status": "Status page entry",
+      "monitors": "Uptime monitors"
+    },
+    "ref": {
+      "start_order": "start order",
+      "link": "link",
+      "variable": "variable"
+    },
+    "reason": {
+      "no_access": "You may not change this.",
+      "added_by_hand": "Added by hand. Remove it in the repository settings if nothing else uses it.",
+      "owner_unknown": "It is not known who added it. Check it in the repository settings.",
+      "not_recorded": "There is no record of adding a webhook. If you added one by hand, remove it in the repository settings.",
+      "unsupported": "The connected account cannot remove webhooks. Remove it in the repository settings.",
+      "shared": "Another app uses the same address.",
+      "on_status_page": "It is still shown on the status page.",
+      "in_use": "An app with this name uses it again.",
+      "unconfirmed": "The git host did not confirm the removal. Check it in the repository settings.",
+      "unreadable": "This could not be read, so nothing was removed.",
+      "failed": "Removing it failed. It is still there.",
+      "dns_failed": "The DNS provider did not confirm the removal. Check the record there.",
+      "dns_changed": "The record is already gone or was changed, so it was left alone."
+    },
+    "open": {
+      "webhook": "Open repository",
+      "status": "Open status page settings",
+      "monitors": "Open monitors"
+    },
+    "approvalRemoves": "Also removes: {{items}}",
+    "approvalKeepsData": "Data volumes are kept.",
+    "approvedDelete": "Approved: {{app}} was deleted."
   }
 }

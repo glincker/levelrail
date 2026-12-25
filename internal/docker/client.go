@@ -355,6 +355,18 @@ func (c *Client) InspectExitState(ctx context.Context, name string) (*ExitState,
 	}, nil
 }
 
+// ContainerStopSignal is the signal name is stopped with, "" for the default.
+func (c *Client) ContainerStopSignal(ctx context.Context, name string) (string, error) {
+	resp, err := c.cli.ContainerInspect(ctx, name)
+	if err != nil {
+		return "", fmt.Errorf("docker: inspect %q: %w", name, err)
+	}
+	if resp.Config == nil {
+		return "", nil
+	}
+	return resp.Config.StopSignal, nil
+}
+
 // ListByPrefix implements Runtime. Deliberately NOT scoped to this
 // Client's own instance label, unlike InspectByName: GET
 // /api/v1/system/containers (internal/api's handleListContainers) calls
@@ -708,6 +720,18 @@ func (c *Client) NetworkAliases(ctx context.Context, name, containerID string) (
 		return nil, nil
 	}
 	return resp.NetworkSettings.Networks[name].Aliases, nil
+}
+
+// ContainerNetworks returns every network containerID is on, with its aliases there.
+func (c *Client) ContainerNetworks(ctx context.Context, containerID string) ([]ContainerNetworkDetail, error) {
+	resp, err := c.cli.ContainerInspect(ctx, containerID)
+	if err != nil {
+		return nil, fmt.Errorf("docker: inspect container %q for its networks: %w", containerID, err)
+	}
+	if resp.NetworkSettings == nil {
+		return nil, nil
+	}
+	return networkDetails(resp.NetworkSettings.Networks), nil
 }
 
 func (c *Client) connectNetwork(ctx context.Context, name, containerID string, settings *dockernetwork.EndpointSettings) error {
@@ -1596,7 +1620,7 @@ func eventTime(msg events.Message) time.Time {
 }
 
 // lifecycleActions are the daemon actions mapAction understands.
-var lifecycleActions = []string{"start", "die", "stop", "oom"}
+var lifecycleActions = []string{"start", "die", "stop", "oom", "kill"}
 
 func mapAction(a events.Action) EventAction {
 	switch string(a) {
@@ -1606,6 +1630,8 @@ func mapAction(a events.Action) EventAction {
 		return EventDie
 	case "stop":
 		return EventStop
+	case "kill":
+		return EventKill
 	case "oom":
 		return EventOOM
 	default:

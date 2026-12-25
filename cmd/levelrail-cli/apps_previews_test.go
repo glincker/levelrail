@@ -98,6 +98,36 @@ func TestRun_AppsPreviewsTeardown(t *testing.T) {
 	}
 }
 
+// A 207 left something behind, so the command must not say the preview is gone.
+func TestRun_AppsPreviewsTeardown_PartialIsAnError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusMultiStatus)
+		_, _ = w.Write([]byte("preview teardown partially failed: 1 resource(s) undeleted: web-pr-42-db\n"))
+	}))
+	defer srv.Close()
+
+	stderr := runCLIExpectAPIError(t, []string{"apps", "previews", "teardown", "web", "42", "--api-url", srv.URL})
+	if !strings.Contains(stderr, "not fully removed") || !strings.Contains(stderr, "web-pr-42-db") {
+		t.Errorf("stderr = %q, want what is left", stderr)
+	}
+}
+
+func TestRun_AppsPreviewsList_ShowsStateAndNextStep(t *testing.T) {
+	var gotPath string
+	srv := newListEchoServer(t, &gotPath, []previewEnvironmentResource{
+		{AppName: "web", PRNumber: 42, PreviewAppID: "web-pr-42", Status: "removing", State: "removal_failed", StatusReason: "teardown left 1 resource(s) undeleted: web-pr-42-db"},
+		{AppName: "web", PRNumber: 43, PreviewAppID: "web-pr-43", Status: "active", State: "asleep", MailURL: "/apps/web-pr-43-mail"},
+	})
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "previews", "list", "web", "--api-url", srv.URL})
+	for _, want := range []string{"removal failed", "asleep", "undeleted: web-pr-42-db", "apps previews teardown web 42", "/apps/web-pr-43-mail"} {
+		if !strings.Contains(stdout, want) {
+			t.Errorf("stdout = %q, want %q", stdout, want)
+		}
+	}
+}
+
 func TestRun_AppsPreviewsTeardown_BadPRNumber(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	got := run("levelrail-cli-test", []string{"apps", "previews", "teardown", "web", "not-a-number"}, &stdout, &stderr, envMap())

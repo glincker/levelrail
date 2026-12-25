@@ -46,6 +46,8 @@ type DB struct {
 	testPrune testPruneState
 	// imageGuard vets an image before it becomes an app's desired image; see SetDesiredImageGuard.
 	imageGuard atomic.Pointer[DesiredImageGuard]
+	// nameGuard vets the name of a new app or database; see SetNewNameGuard.
+	nameGuard atomic.Pointer[NewNameGuard]
 }
 
 // Open opens (creating if needed) the SQLite database at path, applies

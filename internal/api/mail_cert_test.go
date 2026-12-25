@@ -156,7 +156,8 @@ func TestMailCertUploadNeverLeaksKeyAndRollsBack(t *testing.T) {
 	if code := call(http.MethodPut, "/api/v1/mail/cert", body(certPEM, otherKey)); code != http.StatusBadRequest {
 		t.Fatalf("mismatched pair: %d", code)
 	}
-	if code := call(http.MethodPost, "/api/v1/mail/cert/obtain", `{}`); code != http.StatusNotImplemented {
+	// This store cannot read values back, so the renewal state has no place to live.
+	if code := call(http.MethodPost, "/api/v1/mail/cert/obtain", `{"dry_run":true}`); code != http.StatusNotImplemented {
 		t.Fatalf("obtain: %d", code)
 	}
 	if code := call(http.MethodPut, "/api/v1/mail/cert", body(certPEM, keyPEM)); code != http.StatusBadGateway {

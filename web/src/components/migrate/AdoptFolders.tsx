@@ -155,7 +155,12 @@ function ProjectCard({
   )
 }
 
-export function AdoptFolders() {
+export function AdoptFolders({
+  bare = false,
+}: {
+  /** The place it is shown in has its own heading. */
+  bare?: boolean
+}) {
   const { t } = useTranslation('migrate')
   const scan = useScanFolder()
   const [path, setPath] = useState('')
@@ -165,7 +170,9 @@ export function AdoptFolders() {
   }
   return (
     <div className="space-y-3">
-      <h2 className="text-base font-semibold">{t('adopt.folders.title')}</h2>
+      {bare ? null : (
+        <h2 className="text-base font-semibold">{t('adopt.folders.title')}</h2>
+      )}
       <p className="text-muted-foreground text-sm">
         {t('adopt.folders.intro')}
       </p>

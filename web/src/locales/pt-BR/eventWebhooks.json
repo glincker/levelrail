@@ -61,6 +61,49 @@
       "dead": "Em dead letter"
     }
   },
+  "resend": {
+    "open": "Reenviar eventos com falha",
+    "title": "Reenviar eventos com falha para {{name}}",
+    "subtitle": "Primeiro vai um evento de teste. Depois os eventos são enviados um por vez, do mais antigo ao mais novo.",
+    "disabled": "Este webhook está desativado. Novos eventos não entram na fila, mas os que você reenviar aqui são enviados.",
+    "reading": "Lendo o log de entregas",
+    "readFailed": "Não foi possível ler o log de entregas: {{message}}",
+    "repeat": "Seu endpoint pode já ter processado alguns, então reenviar repete os efeitos lá. Desmarque os que ele não deve receber de novo. Eventos antigos chegam tarde e fora de ordem. Use o id do evento para descartar duplicados.",
+    "cut": "Apenas as últimas {{limit}} entregas foram lidas. Pode haver falhas mais antigas que não aparecem aqui.",
+    "none": "Nenhum evento com falha nas entregas lidas.",
+    "recentOnly": "Somente as últimas {{hours}} horas",
+    "listLabel": "Eventos com falha",
+    "pick": "Reenviar {{type}} de {{time}}",
+    "action": "Reenviar selecionados ({{total}})",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "testing": "Enviando primeiro um evento de teste.",
+    "testStatus": "o endpoint respondeu HTTP {{status}}",
+    "testNoAnswer": "sem resposta do endpoint",
+    "testFailed": "O teste falhou, então nada foi reenviado: {{message}}",
+    "progress": "{{done}} de {{total}} concluídos.",
+    "keepOpen": "Mantenha esta página aberta.",
+    "summary": "Entregues: {{delivered}}. Falhas: {{failed}}. Incertos: {{unclear}}. Não enviados: {{unsent}}.",
+    "stopped": "Interrompido após várias falhas seguidas. Verifique o endpoint antes de tentar de novo.",
+    "leaveTitle": "Parar de reenviar?",
+    "leaveBody": "Os eventos não enviados continuam com falha. Um evento já na fila ainda é entregue.",
+    "leave": "Parar e sair",
+    "stay": "Continuar enviando",
+    "state": {
+      "waiting": "Aguardando",
+      "sending": "Na fila, aguardando resposta",
+      "delivered": "Entregue",
+      "failed": "Falhou, HTTP {{status}}",
+      "retrying": "Falhou, HTTP {{status}}. O servidor vai tentar de novo.",
+      "unclear": "Incerto. Confira o log de entregas antes de enviar de novo.",
+      "refused": "Não enviado",
+      "delivered_elsewhere": "Não enviado, já entregue",
+      "queued_elsewhere": "Não enviado, já na fila",
+      "gone": "Não enviado, não está mais entre as últimas entregas",
+      "unread": "Não enviado, não foi possível ler o estado",
+      "stopped": "Não enviado"
+    }
+  },
   "fields": {
     "name": {
       "help": "Um nome curto para este destinatário."

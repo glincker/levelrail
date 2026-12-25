@@ -63,7 +63,15 @@ export const Route = createFileRoute('/settings/audit-log')({
     range?: AuditRange
     actor?: string
     method?: string
+    q?: string
+    failed?: boolean
+    client?: string
   } => ({
+    ...(typeof search.q === 'string' && search.q !== '' ? { q: search.q } : {}),
+    ...(search.failed === true ? { failed: true } : {}),
+    ...(typeof search.client === 'string' && search.client !== ''
+      ? { client: search.client }
+      : {}),
     ...(isAuditRange(search.range) ? { range: search.range } : {}),
     ...(typeof search.actor === 'string' && search.actor !== ''
       ? { actor: search.actor }
@@ -148,10 +156,15 @@ function AuditLogSettingsPage() {
   const [entries, setEntries] = useState<AuditLogEntry[]>(initial)
   const [loadingMore, setLoadingMore] = useState(false)
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null)
-  const [activeClientKind, setClientKind] = useState<string>()
+  const {
+    q: queryFromLink,
+    failed: failedFromLink,
+    client: clientFromLink,
+  } = Route.useSearch()
+  const [activeClientKind, setClientKind] = useState(clientFromLink)
   const [filterLoading, setFilterLoading] = useState(false)
-  const [search, setSearch] = useState('')
-  const [failedOnly, setFailedOnly] = useState(false)
+  const [search, setSearch] = useState(queryFromLink ?? '')
+  const [failedOnly, setFailedOnly] = useState(failedFromLink ?? false)
   const [agentView, setAgentView] = useState(false)
   const {
     agent: agentFromLink,
@@ -200,10 +213,26 @@ function AuditLogSettingsPage() {
 
   useEffect(() => {
     void navigate({
-      search: (prev) => ({ ...prev, range, actor: activeActor, method }),
+      search: (prev) => ({
+        ...prev,
+        range,
+        actor: activeActor,
+        method,
+        q: debouncedSearch || undefined,
+        failed: failedOnly || undefined,
+        client: activeClientKind,
+      }),
       replace: true,
     })
-  }, [navigate, range, activeActor, method])
+  }, [
+    navigate,
+    range,
+    activeActor,
+    method,
+    debouncedSearch,
+    failedOnly,
+    activeClientKind,
+  ])
 
   const activeSearch = debouncedSearch === '' ? undefined : debouncedSearch
   const filtersActive =
@@ -218,6 +247,20 @@ function AuditLogSettingsPage() {
     activeActor !== undefined ||
     method !== undefined
 
+  const clearFilters = () => {
+    setSearch('')
+    setFailedOnly(false)
+    setClientKind(undefined)
+    setRange(undefined)
+    setActor('')
+    setMethod(undefined)
+    setAgentFilter(undefined)
+    setAgentIdFilter(undefined)
+    setActionFilter(undefined)
+    setPathFilter(undefined)
+    void navigate({ search: {}, replace: true })
+  }
+
   // Server-driven: any filter change refetches the first page. The first
   // run is skipped because the route loader already supplied it, unless a
   // link opened the page already filtered.
@@ -228,7 +271,10 @@ function AuditLogSettingsPage() {
       pathFromLink === undefined &&
       rangeFromLink === undefined &&
       actorFromLink === undefined &&
-      methodFromLink === undefined,
+      methodFromLink === undefined &&
+      queryFromLink === undefined &&
+      failedFromLink === undefined &&
+      clientFromLink === undefined,
   )
   useEffect(() => {
     if (firstRun.current) {
@@ -428,6 +474,16 @@ function AuditLogSettingsPage() {
             {t('filters.clearPath')}
           </Button>
         ) : null}
+        {filtersActive ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={clearFilters}
+          >
+            {t('filters.clearAll')}
+          </Button>
+        ) : null}
         <AgentFilterChips
           agents={collectAgentNames(tokens, entries, agentFilter)}
           active={agentFilter}
@@ -437,7 +493,20 @@ function AuditLogSettingsPage() {
 
       {agentView ? (
         <Suspense fallback={<TableSkeleton columnCount={6} rowCount={6} />}>
-          <AgentActivityPanel />
+          <AgentActivityPanel
+            filters={{
+              clientKind: activeClientKind,
+              search: activeSearch,
+              failedOnly,
+              agent: agentFilter,
+              agentId: agentIdFilter,
+              action: actionFilter,
+              path: pathFilter,
+              since,
+              actor: activeActor,
+              method,
+            }}
+          />
         </Suspense>
       ) : filterLoading ? (
         <TableSkeleton columnCount={8} rowCount={8} />
@@ -454,6 +523,7 @@ function AuditLogSettingsPage() {
         <AuditLogTable
           entries={entries}
           domainApp={domainApp}
+          onActorPick={setActor}
           onEndReached={() => {
             if (!loadMoreError) void handleLoadMore()
           }}

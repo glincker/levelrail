@@ -26,7 +26,8 @@
     "last1": "最近 1 小时",
     "last24": "最近 24 小时",
     "last168": "最近 7 天",
-    "last720": "最近 30 天"
+    "last720": "最近 30 天",
+    "search": "搜索标题"
   },
   "list": {
     "empty": "此时间范围内没有错误。SDK 一旦上报错误，就会显示在这里。",
@@ -39,7 +40,71 @@
     "deploy": "部署 {{id}}",
     "emptyTitle": "没有错误",
     "emptyOff": "此应用的错误追踪已关闭，因此不会收集任何内容。开启后可获得 DSN。",
-    "emptyAction": "设置错误追踪"
+    "emptyAction": "设置错误追踪",
+    "noMatch": "没有匹配搜索的标题。",
+    "select": "选择 {{title}}"
+  },
+  "bulk": {
+    "label": "批量更改错误",
+    "selectShown": "全选当前显示",
+    "selected": "已选择显示的 {{shown}} 项中的 {{selected}} 项",
+    "noAccess": "您没有更改错误状态的权限。",
+    "confirmTitle": {
+      "resolved_one": "将 {{count}} 个错误标为已解决？",
+      "resolved_other": "将 {{count}} 个错误标为已解决？",
+      "ignored_one": "忽略 {{count}} 个错误？",
+      "ignored_other": "忽略 {{count}} 个错误？",
+      "open_one": "重新打开 {{count}} 个错误？",
+      "open_other": "重新打开 {{count}} 个错误？"
+    },
+    "confirmBody": {
+      "resolved": "已解决的错误如果再次发生，会重新打开。",
+      "ignored_one": "忽略后，该错误之后的事件也会隐藏，直到您重新打开它。",
+      "ignored_other": "忽略后，这些错误之后的事件也会隐藏，直到您重新打开它们。",
+      "open": "重新打开的错误会回到未解决列表。"
+    },
+    "title": {
+      "resolved": "正在解决错误",
+      "ignored": "正在忽略错误",
+      "open": "正在重新打开错误",
+      "undo": "正在撤销更改"
+    },
+    "progress": "已处理 {{processed}}/{{total}}",
+    "keepOpen": "完成前请保持此页面打开。",
+    "done": {
+      "resolved_one": "已解决 {{count}} 个。",
+      "resolved_other": "已解决 {{count}} 个。",
+      "ignored_one": "已忽略 {{count}} 个。",
+      "ignored_other": "已忽略 {{count}} 个。",
+      "open_one": "已重新打开 {{count}} 个。",
+      "open_other": "已重新打开 {{count}} 个。",
+      "undo_one": "已还原 {{count}} 个。",
+      "undo_other": "已还原 {{count}} 个。"
+    },
+    "changed_one": "{{count}} 个在此期间已变化，保持原样。",
+    "changed_other": "{{count}} 个在此期间已变化，保持原样。",
+    "gone_one": "{{count}} 个已不存在。",
+    "gone_other": "{{count}} 个已不存在。",
+    "left_one": "{{count}} 个未确认已更改。",
+    "left_other": "{{count}} 个未确认已更改。",
+    "stopped": {
+      "auth": "已停止：会话已结束，请重新登录。",
+      "forbidden": "已停止：您没有更改错误的权限。",
+      "limited": "已停止：请求过多，请稍后重试。"
+    },
+    "state": {
+      "changed": "期间已变化，保持原样",
+      "gone": "已不存在",
+      "refused": "被拒绝",
+      "unclear": "结果不明，请在列表中确认",
+      "notSent": "未发送"
+    },
+    "undo": "撤销",
+    "close": "关闭",
+    "leaveTitle": "停止运行？",
+    "leaveBody": "尚未发送的错误保持不变。",
+    "leave": "停止并离开",
+    "stay": "继续运行"
   },
   "level": {
     "fatal": "致命",
@@ -73,5 +138,30 @@
     "emptyBody": "在项目目录中运行，版本号需与 SDK 上报的一致。",
     "files_one": "{{count}} 个文件",
     "files_other": "{{count}} 个文件"
+  },
+  "suspects": {
+    "title": "可能的原因",
+    "copy": "复制为 Issue",
+    "deploy": "部署 {{ref}}",
+    "live": "运行中",
+    "byRelease": "错误报告了此版本",
+    "byTime": "错误首次出现时正在运行",
+    "likely": "可能",
+    "files": "更改了 {{files}}",
+    "loadError": "无法找到可能的原因：{{message}}",
+    "notes": {
+      "no_deploy": "此错误首次出现时，没有已记录的部署在运行。",
+      "deploy_in_progress": "此错误首次出现时另一个部署正在进行，因此可能属于那个部署。",
+      "no_previous": "这是最早记录的部署，没有可比较的对象。",
+      "same_commit": "此部署与上一个部署使用相同的提交。请检查其设置和变量。",
+      "no_commit": "两个部署中有一个没有记录提交，因此无法列出提交。",
+      "no_source": "此应用未连接 Git 源，因此无法列出提交。",
+      "history_unavailable": "Git 提供商未返回提交历史。",
+      "out_of_range": "上一个部署的提交不在近期历史中，因此无法列出提交。",
+      "files_unavailable": "无法从 Git 提供商读取更改的文件，因此提交仅按日期排序。",
+      "no_stack_files": "堆栈跟踪中没有此应用的文件，因此提交仅按日期排序。",
+      "no_match": "列出的提交都没有更改堆栈跟踪中的文件。",
+      "commits_truncated": "仅列出此部署的最新提交。"
+    }
   }
 }

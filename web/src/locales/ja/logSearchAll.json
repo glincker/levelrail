@@ -27,5 +27,21 @@
     "app": "アプリ",
     "node": "ノード（root）",
     "hub": "ハブのアクティビティ（root）"
+  },
+  "export": "エクスポート",
+  "exportAs": "{{format}} でエクスポート",
+  "exportTruncated": "ファイルはエクスポート上限で切り詰められました。新しい行が保持されています。",
+  "alert": "この検索でアラート",
+  "alertNeedsApps": "この結果にはアプリのログ行がありません。",
+  "alertNeedsFilter": "アラートを作成するには検索テキストかレベルを指定してください。",
+  "alertApps": "監視するアプリ",
+  "alertAppsHint": "選択した各アプリに同じルールを作成します。表示中の結果に含まれるアプリのみ表示されます。",
+  "alertCreatedAcross_one": "{{count}} 個のアプリにアラートルールを作成しました",
+  "alertCreatedAcross_other": "{{count}} 個のアプリにアラートルールを作成しました",
+  "alertPartial": "作成 {{created}} 件、失敗 {{failed}} 件。再試行すると失敗したアプリにのみ作成します。",
+  "format": {
+    "csv": "CSV",
+    "ndjson": "NDJSON",
+    "text": "テキスト"
   }
 }

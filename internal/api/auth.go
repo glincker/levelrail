@@ -58,7 +58,9 @@ type sessionStore struct {
 	mu       sync.Mutex
 	sessions map[string]session // keyed by cookie hash, used only without db
 	ttl      time.Duration
-	lib      *authengine.Sessions
+	// liveTTL is the current sessions.max_lifetime; nil keeps ttl.
+	liveTTL func() time.Duration
+	lib     *authengine.Sessions
 	// db keeps pinned sessions across a restart; nil keeps them in memory only.
 	db PinnedSessionStore
 	// onRevokeAll lets other credentials of a user end with their sessions.
@@ -71,6 +73,15 @@ func newSessionStore(ttl time.Duration) *sessionStore {
 		ttl = defaultSessionTTL
 	}
 	return &sessionStore{sessions: make(map[string]session), ttl: ttl}
+}
+
+func (s *sessionStore) lifetime() time.Duration {
+	if s.liveTTL != nil {
+		if d := s.liveTTL(); d > 0 {
+			return d
+		}
+	}
+	return s.ttl
 }
 
 // createPinned mints a session for an API token principal: principalID names
@@ -87,7 +98,7 @@ func (s *sessionStore) createPinned(principalID string, abilities []string, disp
 		principalType:     store.PrincipalTypeToken,
 		pinnedAbilities:   abilities,
 		pinnedDisplayName: displayName,
-		expiresAt:         now.Add(s.ttl),
+		expiresAt:         now.Add(s.lifetime()),
 	}
 	if s.db != nil {
 		rec := store.PinnedSession{TokenHash: hashToken(token), PrincipalID: principalID, Abilities: abilities, DisplayName: displayName, CreatedAt: now, ExpiresAt: sess.expiresAt}
@@ -103,7 +114,7 @@ func (s *sessionStore) createPinned(principalID string, abilities []string, disp
 }
 
 // lookup resolves token to the real user ID it authenticates as. A pinned
-// session has no user row, so it reads as "not signed in" here; getPinned
+// session has no user row, so it reads as "not signed in" here; getPinnedCtx
 // resolves that kind instead.
 func (s *sessionStore) lookup(token string) (string, bool) {
 	return s.lookupCtx(context.Background(), token)
@@ -140,14 +151,9 @@ func (s *sessionStore) pinnedFailure(ctx context.Context, token string) error {
 	return err
 }
 
-// getPinned is lookup's counterpart for a session minted from an API token.
+// getPinnedCtx is lookup's counterpart for a session minted from an API token.
 // With a database it is always read from there, so a deleted row ends the session.
-func (s *sessionStore) getPinned(token string) (session, bool) {
-	sess, ok, _ := s.getPinnedCtx(context.Background(), token)
-	return sess, ok
-}
-
-// getPinnedCtx also returns a read error (not "not found"), so a caller never memoizes a failed read as a miss.
+// It returns a read error (not "not found"), so a caller never takes a failed read for a miss.
 func (s *sessionStore) getPinnedCtx(ctx context.Context, token string) (session, bool, error) {
 	key := hashToken(token)
 	if s.db != nil {
@@ -157,6 +163,10 @@ func (s *sessionStore) getPinnedCtx(ctx context.Context, token string) (session,
 				return session{}, false, nil
 			}
 			return session{}, false, err
+		}
+		// A lifetime shortened since the link was opened applies to it too.
+		if !rec.CreatedAt.IsZero() && time.Since(rec.CreatedAt) > s.lifetime() {
+			return session{}, false, nil
 		}
 		return session{userID: rec.PrincipalID, principalType: store.PrincipalTypeToken, pinnedAbilities: rec.Abilities, pinnedDisplayName: rec.DisplayName, expiresAt: rec.ExpiresAt}, true, nil
 	}
@@ -360,6 +370,9 @@ func (rt *Router) requireAbilityForResource(required string, resourceFn func(*ht
 				writeError(w, http.StatusNotFound, hiddenResourceMessage(resource))
 				return
 			}
+			if rt.refuseLockedAppRoute(w, r, resource) {
+				return
+			}
 			next(w, r)
 		}
 		rt.requireAbilityDecided(required, decision, hideFromRestricted)(w, r)
@@ -399,7 +412,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 				return
 			}
 			if rt.apiRateLimit != nil {
-				if allowed, retryAfter := rt.apiRateLimit.admit(w, required, "session:"+pinned.userID); !allowed {
+				if allowed, retryAfter := rt.apiRateLimit.admit(w, rateLimitAbility(r, required), "session:"+pinned.userID); !allowed {
 					writeRateLimited(w, retryAfter)
 					return
 				}
@@ -441,7 +454,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 
 		if userID, ok := rt.currentSessionUserID(r); ok {
 			if rt.apiRateLimit != nil {
-				if allowed, retryAfter := rt.apiRateLimit.admit(w, required, "session:"+userID); !allowed {
+				if allowed, retryAfter := rt.apiRateLimit.admit(w, rateLimitAbility(r, required), "session:"+userID); !allowed {
 					writeRateLimited(w, retryAfter)
 					return
 				}
@@ -476,7 +489,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 		token, ok := bearerToken(r)
 		if !ok {
 			if rt.apiRateLimit != nil {
-				if allowed, retryAfter := rt.apiRateLimit.admit(w, required, "ip:"+clientIP(r)); !allowed {
+				if allowed, retryAfter := rt.apiRateLimit.admit(w, rateLimitAbility(r, required), "ip:"+clientIP(r)); !allowed {
 					writeRateLimited(w, retryAfter)
 					return
 				}
@@ -489,7 +502,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 		// before the lookup below, so a leaked token gets throttled even
 		// while repeatedly hitting an already-revoked or expired record.
 		if rt.apiRateLimit != nil {
-			if allowed, retryAfter := rt.apiRateLimit.admit(w, required, "token:"+hashToken(token)); !allowed {
+			if allowed, retryAfter := rt.apiRateLimit.admit(w, rateLimitAbility(r, required), "token:"+hashToken(token)); !allowed {
 				writeRateLimited(w, retryAfter)
 				return
 			}
@@ -636,14 +649,20 @@ func (rt *Router) callAudited(w http.ResponseWriter, r *http.Request, required, 
 
 	rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 	next(rec, r)
-	if rec.status < http.StatusBadRequest && !tagOnly {
+	succeeded := rec.status < http.StatusBadRequest
+	if succeeded && !tagOnly && rec.auditOnceKey == "" {
 		rt.markSearchDirty()
 		// Any audited mutation may change an app's status, so drop cached buckets.
 		rt.statusBuckets.invalidate()
 	}
+	if succeeded && rec.auditOnceKey != "" && auditedRecently(actorType+"\x00"+actorID+"\x00"+rec.auditOnceKey) {
+		return
+	}
 
-	actorName := rt.auditActorName(r.Context(), actorType, actorID, tokenName)
-	rt.recordAuditDetail(r.Context(), r, required, actorType, actorID, actorName, rec.status, rec.auditProjectID, rec.auditDetail)
+	// The handler already ran, so a disconnect must not lose its row.
+	ctx := context.WithoutCancel(r.Context())
+	actorName := rt.auditActorName(ctx, actorType, actorID, tokenName)
+	rt.recordAuditDetail(ctx, r, required, actorType, actorID, actorName, rec.status, rec.auditProjectID, rec.auditAction, rec.auditDetail)
 }
 
 // callerHasAbility reports whether r's caller holds ability, the same
@@ -982,12 +1001,12 @@ func BootstrapAdmin(ctx context.Context, s AuthStore, username, password string)
 func (rt *Router) withDomainClaimCaller(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet || r.Method == http.MethodHead {
-			next(w, r)
+			next(w, r.WithContext(withCloudflareCaller(r.Context(), func() bool { return rt.callerIsRoot(r) })))
 			return
 		}
 		// Resolved here, not lazily: the store asks inside a write transaction, where a lookup would wait on its lock.
 		root := rt.callerIsRoot(r)
-		ctx := store.WithDomainClaimCaller(r.Context(), func() bool { return root }, defaultProjectFor(r, ""))
+		ctx := store.WithDomainClaimCaller(withCloudflareCaller(r.Context(), func() bool { return root }), func() bool { return root }, defaultProjectFor(r, ""))
 		next(w, r.WithContext(store.WithPlatformHosts(ctx, rt.platformHostSet)))
 	}
 }

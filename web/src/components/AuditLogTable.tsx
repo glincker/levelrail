@@ -62,14 +62,34 @@ function ClientKindBadge({ clientKind }: { clientKind: string }) {
   )
 }
 
-function ActorCell({ entry }: { entry: AuditLogEntry }) {
+function ActorCell({
+  entry,
+  onPick,
+}: {
+  entry: AuditLogEntry
+  onPick?: (actor: string) => void
+}) {
+  const { t } = useTranslation('auditLog')
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-1.5 font-medium text-foreground">
       {createElement(auditActorIcon(entry), {
         className: 'size-4.5 shrink-0 text-muted-foreground',
         'aria-hidden': true,
       })}
-      <span className="min-w-0 break-all">{entry.actor_name}</span>
+      {onPick ? (
+        <button
+          type="button"
+          className="min-w-0 rounded-sm text-left break-all underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          aria-label={t('filters.onlyActor', { actor: entry.actor_name })}
+          onClick={() => {
+            onPick(entry.actor_name)
+          }}
+        >
+          {entry.actor_name}
+        </button>
+      ) : (
+        <span className="min-w-0 break-all">{entry.actor_name}</span>
+      )}
       <Badge variant="outline">{entry.actor_type}</Badge>
     </span>
   )
@@ -137,10 +157,12 @@ export function AuditLogTable({
   entries,
   domainApp,
   onEndReached,
+  onActorPick,
 }: {
   entries: AuditLogEntry[]
   domainApp?: DomainAppLookup
   onEndReached?: () => void
+  onActorPick?: (actor: string) => void
 }) {
   const { t } = useTranslation('auditLog')
   const columns = useMemo<ResponsiveColumn<AuditLogEntry>[]>(
@@ -149,7 +171,7 @@ export function AuditLogTable({
         id: 'actor',
         primary: true,
         header: t('table.actor'),
-        cell: (e) => <ActorCell entry={e} />,
+        cell: (e) => <ActorCell entry={e} onPick={onActorPick} />,
       },
       {
         id: 'ability',
@@ -206,7 +228,7 @@ export function AuditLogTable({
         cell: (e) => <AgentCell entry={e} />,
       },
     ],
-    [t, domainApp],
+    [t, domainApp, onActorPick],
   )
   return (
     // Scroll does not bubble, so catch the table's own scroll area on capture.

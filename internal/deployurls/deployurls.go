@@ -144,6 +144,12 @@ func Key(a store.DeployAttempt) string {
 	return b.String()
 }
 
+// served reports whether a's own container ever took traffic. The status alone
+// cannot tell: it reads succeeded from the moment the deploy is accepted.
+func served(a store.DeployAttempt) bool {
+	return a.RolloutState == store.RolloutStateServing || a.RolloutState == store.RolloutStateSuperseded
+}
+
 // Plan picks the newest keep successful attempts whose content can still be
 // redeployed (a registry digest or a rollback pin). Two attempts of the same
 // commit share one URL, the newest. Image GC is untouched: it only frees what
@@ -177,8 +183,12 @@ func Plan(app store.DesiredService, attempts []store.DeployAttempt, pins []store
 		if !safe {
 			continue
 		}
+		live := a.Image == app.Image || ref == app.Image
+		if !live && !served(a) {
+			continue
+		}
 		seen[key] = true
-		out = append(out, Wanted{Attempt: a, Key: key, ServiceName: ServiceName(app.Name, key), Pin: pin, Ref: ref, Live: a.Image == app.Image || ref == app.Image})
+		out = append(out, Wanted{Attempt: a, Key: key, ServiceName: ServiceName(app.Name, key), Pin: pin, Ref: ref, Live: live})
 	}
 	return out
 }
@@ -188,8 +198,8 @@ func Plan(app store.DesiredService, attempts []store.DeployAttempt, pins []store
 // automatic rollback, so an old deploy cannot touch live data or fight the app.
 // It carries the host only in public mode (host is "" otherwise), so a private
 // copy has no route and no certificate order.
-func Clone(app store.DesiredService, w Wanted, host string) store.DesiredService {
-	svc, ref, _ := deploy.RollbackDesired(app, w.Attempt, w.Pin)
+func Clone(app store.DesiredService, w Wanted, host string, sharedSecrets []string) store.DesiredService {
+	svc, ref, _ := deploy.RollbackDesired(app, w.Attempt, w.Pin, sharedSecrets)
 	svc.Name = w.ServiceName
 	svc.Image = ref
 	svc.ImageID, svc.ImageIDRef = "", ""
@@ -300,6 +310,9 @@ func (s *Syncer) Sync(ctx context.Context) error {
 		}
 		byApp[r.AppName][r.ServiceName] = r
 	}
+	if err := s.addCandidates(ctx, retained); err != nil {
+		return err
+	}
 	apps := map[string]bool{}
 	existing := make(map[string]bool, len(services))
 	for _, svc := range services {
@@ -332,6 +345,24 @@ func (s *Syncer) Sync(ctx context.Context) error {
 	}
 	if changed && s.Nudge != nil {
 		s.Nudge()
+	}
+	return nil
+}
+
+// addCandidates marks deploy candidates, which must not get retained copies of their own.
+func (s *Syncer) addCandidates(ctx context.Context, retained map[string]bool) error {
+	src, ok := s.Store.(interface {
+		ListDeployCandidates(ctx context.Context) ([]store.DeployCandidate, error)
+	})
+	if !ok {
+		return nil
+	}
+	list, err := src.ListDeployCandidates(ctx)
+	if err != nil {
+		return fmt.Errorf("deployurls: list candidates: %w", err)
+	}
+	for _, c := range list {
+		retained[c.ServiceName] = true
 	}
 	return nil
 }
@@ -475,7 +506,11 @@ func wantedLive(wanted []Wanted, name string) bool {
 
 func (s *Syncer) create(ctx context.Context, app store.DesiredService, w Wanted, host string) error {
 	// Born asleep: an old deploy costs nothing until someone opens its URL.
-	svc := Clone(app, w, host)
+	shared, err := deploy.SharedSecretKeys(ctx, s.Store, app)
+	if err != nil {
+		return err
+	}
+	svc := Clone(app, w, host, shared)
 	// One write, so a reconcile landing before the stop cannot start a container.
 	save := s.Store.SaveSuspendedDesiredService
 	if ins, ok := s.Store.(interface {

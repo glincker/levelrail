@@ -78,7 +78,7 @@ func gatePhase(p string) (Kind, Phase) {
 		return KindProbe, PhaseReadiness
 	case deploysafety.PhaseCutover, deploysafety.PhaseDrain:
 		return KindCutover, PhaseCutover
-	case deploysafety.PhaseWatch:
+	case deploysafety.PhaseWatch, deploysafety.PhaseSmoke:
 		return KindWatch, PhaseWatch
 	case deploysafety.PhaseRollback:
 		return KindRollback, PhaseWatch
@@ -99,6 +99,8 @@ func watchCode(e store.DeployGateEvent) string {
 		return "watch.error_rate"
 	case deploysafety.ReasonWatchLatency:
 		return "watch.latency"
+	case deploysafety.ReasonSmokeFailed:
+		return "watch.smoke"
 	case deploysafety.ReasonWatchStopped:
 		return "watch.stopped"
 	}
@@ -142,6 +144,8 @@ func gateTitle(e store.DeployGateEvent) string {
 		return "5xx rate rose after deploy"
 	case "watch.latency":
 		return "Latency regressed after deploy"
+	case "watch.smoke":
+		return "Smoke check failed after deploy"
 	case "watch.stopped":
 		return "Watch stopped by an operator"
 	case "watch.cleared":

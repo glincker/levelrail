@@ -46,7 +46,10 @@
     "transferTitle": "所有権の移譲",
     "transferConfirm": "このチームの所有権を {{email}} に移譲しますか？ あなたは管理者になり、自分では元に戻せません。",
     "transferred": "オーナー権限を移譲しました。あなたは管理者になりました。",
-    "roleLabel": "{{email}}のロール"
+    "roleLabel": "{{email}}のロール",
+    "removeTitle": "メンバーを削除",
+    "removeConfirm": "{{email}} をこのチームから削除しますか？プロジェクトへのアクセス権を失います。",
+    "leaveConfirm": "このチームから退出しますか？再度招待されるまでプロジェクトにアクセスできません。"
   },
   "invites": {
     "tableLabel": "チームの招待",
@@ -113,7 +116,9 @@
     "submit": "チームに参加",
     "joined": "チームに参加しました",
     "invalid": "この招待は無効、期限切れ、取り消し済み、または使用済みです。チームの管理者に新しい招待を依頼してください。",
-    "missing": "このリンクには、招待トークンが含まれていません。"
+    "missing": "このリンクには、招待トークンが含まれていません。",
+    "haveAccount": "すでにアカウントを持っています",
+    "emailHint": "メールアドレス宛ての招待では、常にそのアドレスが使われます。"
   },
   "quota": {
     "title": "クォータ",
@@ -168,5 +173,14 @@
       "read_sensitive": "Read secrets",
       "write_sensitive": "Write secrets"
     }
+  },
+  "manage": {
+    "title": "チーム設定",
+    "rename": "名前を変更",
+    "renamed": "チーム名を変更しました",
+    "delete": "チームを削除",
+    "deleteTitle": "チーム {{name}} を削除しますか？",
+    "deleteBody": "メンバーはこのチームによるアクセス権を失います。先にプロジェクトを移動または削除してください。元に戻せません。",
+    "deleted": "チームを削除しました"
   }
 }

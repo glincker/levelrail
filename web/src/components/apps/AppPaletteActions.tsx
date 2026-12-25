@@ -13,7 +13,7 @@ import type { DeployTab } from '../overview/DeploySheet'
 import type { AppDetail } from '../../types/appDetail'
 import { useAppPower } from './useAppPower'
 
-type ConfirmAction = 'rollback'
+type ConfirmAction = 'rollback' | 'start'
 
 /** Opens the page's own confirm step for a ?action= link from the command palette. */
 export function AppPaletteActions({
@@ -42,7 +42,9 @@ export function AppPaletteActions({
       !(action === 'stop' && app.suspended)
     ) {
       if (action === 'rollback') setActive(action)
-      else power.ask(action)
+      else if (action === 'start') {
+        if (app.suspended) setActive(action)
+      } else power.ask(action)
     }
   }
 
@@ -53,6 +55,11 @@ export function AppPaletteActions({
     } else if (action === 'stop' && app.suspended) {
       toast.add({
         title: t('paletteAction.alreadyStopped', { name: app.name }),
+        type: 'info',
+      })
+    } else if (action === 'start' && !app.suspended) {
+      toast.add({
+        title: t('paletteAction.alreadyRunning', { name: app.name }),
         type: 'info',
       })
     }
@@ -76,6 +83,18 @@ export function AppPaletteActions({
   return (
     <>
       {power.confirmDialog}
+      <ConfirmDialog
+        open={active === 'start'}
+        onOpenChange={(open) => !open && close()}
+        title={t('paletteAction.startTitle', { name: app.name })}
+        description={t('paletteAction.startDescription')}
+        confirmLabel={t('paletteAction.startConfirm')}
+        onConfirm={() => {
+          // Only reachable while suspended, where toggling means start.
+          if (app.suspended) power.toggleRunning()
+          close()
+        }}
+      />
       <ConfirmDialog
         open={active === 'rollback' && !noPrevious}
         onOpenChange={(open) => !open && close()}

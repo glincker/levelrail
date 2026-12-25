@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"slices"
 	"time"
@@ -22,8 +23,13 @@ type unusedReportResponse struct {
 	Apps     []unused.IdleApp `json:"apps"`
 	Secrets  []unused.Secret  `json:"secrets"`
 	Routes   []unused.Route   `json:"routes"`
-	Total    int              `json:"total"`
-	Note     string           `json:"note"`
+	// Databases have no known use; DatabasesKept says why the others stay. Total leaves both out,
+	// because the dashboard uses it to decide whether the app, secret and route list is empty.
+	Databases     []unused.Database     `json:"databases"`
+	DatabasesKept []unused.KeptDatabase `json:"databases_kept"`
+	DatabasesNote string                `json:"databases_note,omitempty"`
+	Total         int                   `json:"total"`
+	Note          string                `json:"note"`
 }
 
 // handleUnusedReport handles GET /api/v1/unused-report. It lists what a cleanup
@@ -56,12 +62,19 @@ func (rt *Router) handleUnusedReport(w http.ResponseWriter, r *http.Request) {
 		Secrets:  []unused.Secret{},
 		Routes:   unused.DeadRoutes(stoppedOnly(visible), nil),
 		Note:     "This report only lists items. Nothing is deleted.",
+
+		Databases: []unused.Database{}, DatabasesKept: []unused.KeptDatabase{}, DatabasesNote: unusedDatabasesHidden,
 	}
 	if !filtered {
 		out.Secrets, out.Routes, err = rt.unusedInstanceItems(ctx, apps)
 		if err != nil {
 			rt.internalError(w, "api: unused report: instance items failed", err)
 			return
+		}
+		out.DatabasesNote = ""
+		if out.Databases, out.DatabasesKept, err = rt.unusedDatabases(ctx, all); err != nil {
+			rt.logger.Warn("api: unused report: databases failed", slog.String("error", err.Error()))
+			out.Databases, out.DatabasesKept, out.DatabasesNote = []unused.Database{}, []unused.KeptDatabase{}, "The databases could not be checked, see the server log."
 		}
 	}
 	out.Total = len(out.Apps) + len(out.Secrets) + len(out.Routes)

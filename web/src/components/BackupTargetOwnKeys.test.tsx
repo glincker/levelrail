@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
@@ -35,13 +35,13 @@ const borrowed: BackupTarget = {
   connection_ref: 'cloudaccount:prod',
 }
 
-function renderTarget(target: BackupTarget) {
+function renderTarget(target: BackupTarget, onSaved?: () => void) {
   render(
     <QueryClientProvider client={createTestQueryClient()}>
       <I18nextProvider i18n={testI18n}>
         <BorrowedKeyBadge target={target} targets={[target]} />
-        <SetOwnKeysButton target={target} />
-        <UseSavedKeyButton target={target} />
+        <SetOwnKeysButton target={target} onSaved={onSaved} />
+        <UseSavedKeyButton target={target} onSaved={onSaved} />
       </I18nextProvider>
     </QueryClientProvider>,
   )
@@ -58,13 +58,17 @@ describe('BackupTargetOwnKeys', () => {
       Promise.resolve(new Response(JSON.stringify(borrowed))),
     )
     vi.stubGlobal('fetch', fetchMock)
-    renderTarget(borrowed)
+    const onSaved = vi.fn()
+    renderTarget(borrowed, onSaved)
 
     expect(screen.getByText('Key from cloud account prod')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Set own keys' }))
     await user.type(await screen.findByLabelText('Access key ID'), 'AKIA1')
     await user.type(screen.getByLabelText('Secret access key'), 'sk')
     await user.click(screen.getByRole('button', { name: 'Save keys' }))
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalled()
+    })
 
     const [url, init] = fetchMock.mock.calls[0]!
     expect(url).toBe('/api/v1/backup-targets/t1')

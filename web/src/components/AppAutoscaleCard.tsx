@@ -232,7 +232,7 @@ export function AppAutoscaleCard({ appName }: { appName: string }) {
           </Alert>
         ) : null}
         <Summary policy={policy} />
-        <AutoscaleHistory appName={appName} />
+        <AutoscaleHistory appName={appName} onEdit={() => setEditing(true)} />
       </div>
     )
   }

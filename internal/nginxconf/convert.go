@@ -92,6 +92,8 @@ type spec struct {
 	Redirect  *redirect  `yaml:"redirect,omitempty"`
 	Redirects *redirects `yaml:"redirects,omitempty"`
 	Headers   *headers   `yaml:"headers,omitempty"`
+	Limits    *limits    `yaml:"limits,omitempty"`
+	Routes    *routes    `yaml:"routes,omitempty"`
 }
 
 type document struct {
@@ -209,6 +211,8 @@ var platformManaged = map[string]bool{
 	"server_names_hash_bucket_size": true, "multi_accept": true, "load_module": true,
 }
 
+const bodySize = "client_max_body_size"
+
 const platformNote = "managed by the platform; not imported"
 
 // inherited holds the http level lists a server falls back to.
@@ -256,11 +260,11 @@ func (c *converter) walk(ds []*directive, up inherited) {
 func unsupportedNote(name string) string {
 	switch {
 	case name == "auth_basic" || name == "auth_basic_user_file" || name == "auth_request" || name == "allow" || name == "deny":
-		return "access control is not imported; set it on the domain before sending traffic"
+		return "access control is not imported; set spec.accessGate, spec.basicAuth or spec.geo before sending traffic"
 	case name == "root" || name == "alias" || name == "try_files" || name == "index":
 		return "file serving is not imported; consider a static site"
-	case name == "client_max_body_size" || strings.HasSuffix(name, "_timeout") || strings.HasPrefix(name, "gzip") || strings.HasPrefix(name, "limit_"):
-		return "not declarable in config files yet; set it per domain in the dashboard or CLI"
+	case name == bodySize || strings.HasSuffix(name, "_timeout") || strings.HasPrefix(name, "gzip") || strings.HasPrefix(name, "limit_"):
+		return "not converted; set spec.limits, spec.tuning or spec.firewall on the domain"
 	case name == "if" || name == "map" || name == "set" || name == "geo" || name == "split_clients" || name == "stream" || name == "rewrite" ||
 		strings.Contains(name, "lua") || strings.HasPrefix(name, "js_") || strings.HasPrefix(name, "perl"):
 		return "logic and scripting are not imported; run nginx as an app if you need it"
@@ -347,9 +351,13 @@ func (c *converter) server(srv *directive, up inherited) {
 			}
 		case d.name == "server_name" || d.name == "include":
 		case d.name == "location":
-			c.location(d)
+			c.location(d, hosts, names)
 		case d.name == "listen":
 			c.listen(d, names)
+		case d.name == bodySize && root != nil && slices.ContainsFunc(root.block, func(s *directive) bool { return s.name == bodySize }):
+			c.set(d, StatusPartial, "", "overridden by the same directive in location /")
+		case d.name == bodySize:
+			c.bodyLimit(d, hosts, names)
 		case strings.HasPrefix(d.name, "ssl_"):
 			c.set(d, StatusPartial, "automatic TLS", "certificates are issued automatically; certificate and key files are never read or copied", names...)
 		case d.name == "return":
@@ -395,8 +403,10 @@ func restricts(ds []*directive) bool {
 		switch d.name {
 		case "auth_basic":
 			return len(d.args) != 1 || d.args[0] != "off"
-		case "auth_request", "allow", "deny", "auth_jwt", "ssl_verify_client":
+		case "auth_request", "allow", "deny", "auth_jwt", "ssl_verify_client", "internal":
 			return true
+		case "return":
+			return len(d.args) > 0 && slices.Contains([]string{"401", "403", "404", "444"}, d.args[0])
 		}
 		return d.name != "server" && restricts(d.block)
 	})
@@ -406,22 +416,6 @@ func isRootLocation(args []string) bool {
 	return (len(args) == 1 && args[0] == "/") || (len(args) == 2 && args[0] == "^~" && args[1] == "/")
 }
 
-func (c *converter) location(d *directive) {
-	if len(d.args) > 0 && strings.HasPrefix(d.args[len(d.args)-1], "/.well-known/acme-challenge") {
-		c.all(d, StatusPartial, "certificate challenges are answered automatically")
-		return
-	}
-	note := "path routing cannot be declared in config files yet; add a forwarding rule on the domain"
-	for _, sub := range d.block {
-		if sub.name == "proxy_pass" && len(sub.args) == 1 {
-			if app, _, _ := c.target(sub.args[0]); app != "" {
-				note += " to app " + app
-			}
-		}
-	}
-	c.all(d, StatusUnsupported, note)
-}
-
 func (c *converter) inRoot(d *directive, hosts []*host, names []string) {
 	switch d.name {
 	case "include", "add_header", "proxy_set_header", "proxy_hide_header":
@@ -429,6 +423,8 @@ func (c *converter) inRoot(d *directive, hosts []*host, names []string) {
 		c.proxyPass(d, hosts, names)
 	case "proxy_http_version":
 		c.set(d, StatusMapped, "built in", "the ingress negotiates the protocol, websockets included", names...)
+	case bodySize:
+		c.bodyLimit(d, hosts, names)
 	case "return":
 		c.ret(d, hosts, names, false)
 	default:
@@ -521,9 +517,6 @@ func (c *converter) ret(d *directive, hosts []*host, names []string, tls bool) {
 	status, err := strconv.Atoi(d.args[0])
 	if err != nil || !slices.Contains([]int{301, 302, 307, 308}, status) {
 		c.set(d, StatusUnsupported, "", "only 301, 302, 307 and 308 redirects are imported")
-		for _, h := range hosts {
-			h.openAccess = h.openAccess || status == 401 || status == 403
-		}
 		return
 	}
 	to := d.args[1]
@@ -575,9 +568,13 @@ var credentialHeader = regexp.MustCompile(`(?i)(auth|cookie|token|secret|passw|a
 
 // accepted runs one header rule through the real file validator, secret guard included.
 func (c *converter) accepted(h headers) bool {
+	return c.acceptedSpec(spec{App: "probe", Headers: &h})
+}
+
+func (c *converter) acceptedSpec(sp spec) bool {
 	var doc document
 	doc.Version, doc.Kind, doc.Metadata.Name = 1, "Domain", "probe.example.com"
-	doc.Spec = spec{App: "probe", Headers: &h}
+	doc.Spec = sp
 	data, err := yaml.Marshal(doc)
 	if err != nil {
 		return false
@@ -704,6 +701,9 @@ func (c *converter) documents() []File {
 			h.unimportable = true
 			c.warnings = append(c.warnings, name+": no document written because no app is known; pass --app "+name+"=APP")
 			continue
+		}
+		if h.spec.Routes != nil {
+			sortRoutes(h.spec.Routes.Rules)
 		}
 		var doc document
 		doc.Version, doc.Kind, doc.Metadata.Name, doc.Spec = 1, "Domain", name, h.spec

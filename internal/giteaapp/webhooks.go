@@ -63,7 +63,7 @@ func (c *Client) EnsureRepoWebhook(ctx context.Context, instanceURL, accessToken
 	payload, err := json.Marshal(createWebhookRequest{ //nolint:gosec // secret configures delivery signing, not a leaked credential
 		Type:   "gitea",
 		Config: giteaWebhookConfig{URL: hookURL, ContentType: "json", Secret: secret},
-		Events: []string{"push", "pull_request"},
+		Events: []string{"push", "pull_request", "release"},
 		Active: true,
 	})
 	if err != nil {

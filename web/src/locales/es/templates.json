@@ -92,6 +92,12 @@
       "hide": "Ocultar kits de inicio",
       "show": "Mostrar kits de inicio"
     },
+    "newInVersion": {
+      "title": "Nuevas en esta versión",
+      "subtitle": "Plantillas que esta versión incluye por primera vez.",
+      "hide": "Ocultar plantillas nuevas",
+      "show": "Mostrar plantillas nuevas"
+    },
     "card": {
       "favorite": "Marcar {{name}} como favorita",
       "recent": "Reciente",
@@ -125,7 +131,10 @@
       "medium": "Hasta {{medium}} de RAM",
       "large": "Más de {{medium}} de RAM"
     },
-    "clearAll": "Borrar filtros ({{count}})"
+    "clearAll": "Borrar filtros ({{count}})",
+    "starred": "Destacadas ({{count}})",
+    "retry": "Reintentar",
+    "savedFrom": "Guardada desde {{app}}"
   },
   "requirements": {
     "title": "Qué necesita esto y qué añade Levelrail",
@@ -318,7 +327,15 @@
     "toastRunning_one": "{{count}} servicio en ejecución ahora.",
     "toastRunning_other": "{{count}} servicios en ejecución ahora.",
     "services_one": "{{count}} servicio iniciando",
-    "services_other": "{{count}} servicios iniciando"
+    "services_other": "{{count}} servicios iniciando",
+    "progress": {
+      "starting": "Iniciando: {{ready}} de {{total}} servicios listos",
+      "ready": "Listo: todos los servicios están en ejecución",
+      "failed": "{{service}} no pudo iniciarse",
+      "failedReason": "{{service}} no pudo iniciarse: {{reason}}",
+      "logs": "Ver registros"
+    },
+    "stillDeploying": "Otro despliegue aún se está iniciando. Inténtalo en un momento."
   },
   "access": {
     "title": "Detalles de acceso",
@@ -479,5 +496,81 @@
     "nameLabel": "Nombre de la base de datos",
     "nameHint": "Déjalo vacío para usar el nombre de la app.",
     "deploy": "Desplegar con base de datos gestionada"
+  },
+  "installed": {
+    "title": "Instalando {{name}}",
+    "open": "Abrir app",
+    "dismiss": "Ocultar el progreso de instalación"
+  },
+  "batch": {
+    "select": "Seleccionar varias",
+    "pick": "Seleccionar {{name}}",
+    "selected": "Seleccionadas: {{count}}",
+    "review": "Revisar e instalar",
+    "showProgress": "Ver progreso",
+    "clear": "Borrar selección",
+    "title": "Instalar varias plantillas",
+    "subtitle": "Las plantillas se instalan una por una con su configuración predeterminada.",
+    "install": "Instalar",
+    "installing": "Instalando...",
+    "retry": "Reintentar las fallidas",
+    "done": "Listo",
+    "summary": "Instaladas {{done}} de {{total}}",
+    "state": {
+      "waiting": "En espera",
+      "installing": "Instalando",
+      "done": "Instalada",
+      "failed": "Falló",
+      "setup": "Requiere configuración"
+    },
+    "setUp": "Configurar",
+    "open": "Abrir app"
+  },
+  "login": {
+    "firstVisitor": "Cree ahora la primera cuenta. Será la del administrador.",
+    "signup": "Cree su cuenta en la página de registro.",
+    "none": "Esta aplicación no tiene inicio de sesión propio.",
+    "default": "Inicie sesión como {{user}} con la contraseña {{password}}. El proyecto publica este valor, así que cámbielo de inmediato.",
+    "file": "Inicie sesión como {{user}}. La primera contraseña está en {{file}} dentro del contenedor.",
+    "logs": "Inicie sesión como {{user}}. La primera contraseña está en el registro de la aplicación.",
+    "generated": "Inicie sesión como {{user}}. La contraseña generada está guardada como {{key}}.",
+    "generatedNoUser": "La contraseña generada está guardada como {{key}}.",
+    "openEnvironment": "Mostrarla en los ajustes de entorno",
+    "checking": "Comprobando quién puede abrir la aplicación",
+    "stateUnknown": "No se pudo comprobar si la aplicación está abierta a visitantes.",
+    "retry": "Reintentar",
+    "open": "Abierta a todos. Quien la visite primero será el administrador, así que cree su cuenta ahora.",
+    "gated": "Los visitantes inician sesión en esta instalación antes de llegar a la aplicación.",
+    "held": "Cerrada durante la configuración. Solo quien haya iniciado sesión en esta instalación puede abrirla hasta que la libere.",
+    "bypass": "Algunas direcciones de esta aplicación omiten ese inicio de sesión. Revise sus ajustes de acceso.",
+    "release": "Configuración lista, abrir la aplicación",
+    "releaseTitle": "¿Abrir esta aplicación a visitantes?",
+    "releaseDescription": "Hágalo solo después de crear la primera cuenta de administrador o de cambiar el acceso predeterminado. Después, cualquiera con la dirección podrá acceder.",
+    "releasing": "Abriendo",
+    "released": "La aplicación está abierta a visitantes.",
+    "mailUnknown": "No se pudo comprobar la conexión de correo.",
+    "mailConnected": "El correo se envía a través de {{provider}}.",
+    "mailMissing": "El correo no está conectado, por lo que la aplicación no puede enviar invitaciones ni restablecer contraseñas.",
+    "mailAskRoot": "El correo no está conectado. Una cuenta root puede conectarlo.",
+    "mailConnect": "Conectar correo",
+    "openSetup": "Abrir la página de configuración",
+    "openLogin": "Abrir la página de inicio de sesión"
+  },
+  "setupOptions": {
+    "holdTitle": "Hasta terminar la configuración",
+    "hold": "Mantener la aplicación cerrada hasta terminar su configuración",
+    "holdHint": "Quien entre primero puede tomar el control de esta aplicación: aún no tiene administrador o su acceso predeterminado es público. Los visitantes deben iniciar sesión en esta instalación hasta que la libere. Requiere un dominio principal.",
+    "openHint": "La aplicación queda abierta en cuanto se ejecuta. Quien entre primero puede tomar el control.",
+    "mailTitle": "Correo",
+    "mailLoading": "Cargando proveedores de correo",
+    "mailFailed": "No se pudieron comprobar sus proveedores de correo.",
+    "mailRootOnly": "Solo una cuenta root puede conectar un proveedor de correo. Puede instalar sin correo.",
+    "mailNone": "Aún no hay un proveedor de correo utilizable.",
+    "mailAdd": "Añadir uno en los ajustes de correo",
+    "mail": "Enviar correo a través de {{provider}}",
+    "mailHint": "Rellena los ajustes de correo de la aplicación, para invitaciones y restablecer contraseñas. La contraseña nunca se muestra.",
+    "mailProvider": "Proveedor",
+    "mailFrom": "Dirección del remitente (opcional)",
+    "mailFromHint": "Déjelo vacío para usar la dirección del proveedor."
   }
 }

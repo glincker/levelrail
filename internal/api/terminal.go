@@ -96,7 +96,13 @@ func (rt *Router) handleAppTerminal(w http.ResponseWriter, r *http.Request) {
 	if !rt.requireExecAccess(w, svc) {
 		return
 	}
-	nodeRuntime, state, ok := rt.resolveExecContainer(w, r, svc)
+	var nodeRuntime docker.Runtime
+	var state *docker.ContainerState
+	if id := r.URL.Query().Get(debugCopyQueryParam); id != "" {
+		nodeRuntime, state, ok = rt.resolveDebugCopyTerminal(w, r, id)
+	} else {
+		nodeRuntime, state, ok = rt.resolveExecContainer(w, r, svc)
+	}
 	if !ok {
 		return
 	}

@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"syscall"
+	"time"
 )
 
 // defaultCertMarkers maps a substring of a default certificate's subject or
@@ -26,7 +27,7 @@ var hstsPreloadedTLDs = []string{"app", "bank", "boo", "dad", "day", "dev", "esq
 
 func (rn *run) decideProbe() {
 	if len(rn.facts.ServerIPs) == 0 {
-		rn.report.ProbeNote = "this server's public address is unknown, so the doctor did not connect to the domain; set APP_PUBLIC_HOST"
+		rn.report.ProbeNote = "this server's public address is unknown, so the doctor did not connect to the domain; save it on the Server address card on the Domains page"
 		return
 	}
 	here := intersect(rn.resolved, rn.facts.ServerIPs)
@@ -104,6 +105,16 @@ func defaultCertProxy(pc PeerCert) string {
 	return ""
 }
 
+// Internal certificates live hours and renew on their own, so day thresholds do not apply.
+func internalIssuer(issuer string) bool { return strings.Contains(issuer, "Local Authority") }
+
+func timeLeft(d time.Duration) string {
+	if d < 48*time.Hour {
+		return fmt.Sprintf("%d hours", int(d.Hours()))
+	}
+	return fmt.Sprintf("%d days", int(d.Hours()/24))
+}
+
 func certCovers(names []string, host string) bool {
 	for _, n := range names {
 		n = strings.ToLower(n)
@@ -150,6 +161,9 @@ func (rn *run) checkTLS(ctx context.Context) Check {
 		c.Detail = "it is for " + strings.Join(pc.DNSNames, ", ")
 		c.Fix = &Fix{Summary: fmt.Sprintf("Something else answers on port %d for this name; check which proxy owns it. %s",
 			rn.httpsPort(), portAdvice(rn.httpsPort(), rn.facts.ListenHTTPSPort))}
+		if internalIssuer(pc.Issuer) {
+			c.Fix = &Fix{Summary: "The internal issuer has not signed a certificate for this name yet; wait a moment and check again."}
+		}
 	case days < 0:
 		c.State, c.Title = StateFail, "Certificate served has expired"
 		c.Detail = "issuer " + pc.Issuer
@@ -158,14 +172,14 @@ func (rn *run) checkTLS(ctx context.Context) Check {
 		c.State, c.Title = StateFail, "Certificate is not trusted by browsers"
 		c.Detail = "issuer " + pc.Issuer + ": " + pc.VerifyError
 		c.Fix = &Fix{Summary: "Turn on trusted certificates (Let's Encrypt) for this platform, or upload a certificate from a public CA."}
-	case days < rn.opts.ExpiryWarnDays:
+	case days < rn.opts.ExpiryWarnDays && !internalIssuer(pc.Issuer):
 		c.State, c.Tier = StateWarn, TierSoon
 		c.Title = fmt.Sprintf("Certificate served expires in %d days", days)
 		c.Detail = "issuer " + pc.Issuer
 		c.Fix = &Fix{Summary: "Renewal should happen on its own; renew now if it does not.", Action: rn.renewAction()}
 	default:
 		c.State = StatePass
-		c.Detail = fmt.Sprintf("issuer %s, expires in %d days", pc.Issuer, days)
+		c.Detail = fmt.Sprintf("issuer %s, expires in %s", pc.Issuer, timeLeft(pc.NotAfter.Sub(rn.opts.Now())))
 	}
 	return c
 }

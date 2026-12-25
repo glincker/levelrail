@@ -14,6 +14,7 @@ import (
 type fakeOps struct {
 	secretsDenied error
 	jobs          []string
+	releases      []ReleaseRequest
 	grant         error
 }
 
@@ -21,8 +22,13 @@ func (f *fakeOps) AuthorizeSecretRefs(context.Context, store.Pipeline) error {
 	return f.secretsDenied
 }
 
-func (f *fakeOps) AuthorizeSaved(context.Context, store.Pipeline, []string, []string) error {
+func (f *fakeOps) AuthorizeSaved(context.Context, store.Pipeline, Privileged) error {
 	return f.grant
+}
+
+func (f *fakeOps) DraftRelease(_ context.Context, req ReleaseRequest, _ func(string)) (string, error) {
+	f.releases = append(f.releases, req)
+	return "https://git.example.com/r/" + req.Tag, nil
 }
 
 func (f *fakeOps) Backup(context.Context, string, string, string, func(string)) (string, error) {
@@ -78,7 +84,8 @@ jobs:
 	if len(issues) > 0 {
 		t.Fatalf("issues = %v", issues)
 	}
-	apps, dbs := PrivilegedSteps(def, "web")
+	got := PrivilegedSteps(def, "web")
+	apps, dbs := got.JobApps, got.Databases
 	if strings.Join(apps, ",") != "worker" || strings.Join(dbs, ",") != "main" || strings.Join(TargetApps(def, "web"), ",") != "worker" {
 		t.Fatalf("apps = %v dbs = %v", apps, dbs)
 	}

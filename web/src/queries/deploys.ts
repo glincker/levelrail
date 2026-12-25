@@ -21,6 +21,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import type { AppDetail } from '../types/appDetail'
 import type { ReconcileCondition } from '../types/deploy'
 import type { DeployApprovalResource } from '../types/deployApproval'
+import type { NodeWait } from '../types/deployAttempt'
 import { appKeys } from './apps'
 import { deployAttemptKeys } from './deployAttempts'
 import { deployApprovalKeys } from './deployApprovals'
@@ -76,6 +77,8 @@ export interface TriggerDeployInput {
   overrideReason?: string
   /** The deploy attempt this retries, recorded for rerun lineage. */
   rerunOf?: string
+  /** Let the deploy wait when the app's server is offline instead of refusing it. */
+  queueWhileOffline?: boolean
 }
 
 // TriggerDeployResult mirrors internal/api's deployTriggerResult
@@ -86,7 +89,13 @@ export interface TriggerDeployInput {
 // one of the two is ever meaningfully populated; callers branch on
 // pending_approval's presence first.
 export type TriggerDeployResult =
-  AppDetail | { pending_approval: DeployApprovalResource }
+  | (AppDetail & { waiting_for_node?: NodeWait })
+  | { pending_approval: DeployApprovalResource }
+
+/** The offline server the deploy waits for; undefined when it was applied. */
+export function nodeWaitOf(result: TriggerDeployResult): NodeWait | undefined {
+  return isPendingApproval(result) ? undefined : result.waiting_for_node
+}
 
 export function isPendingApproval(
   result: TriggerDeployResult,
@@ -115,6 +124,7 @@ export async function triggerDeploy(
         override_freeze: input.overrideFreeze ?? false,
         override_reason: input.overrideReason ?? '',
         ...(input.rerunOf ? { rerun_of: input.rerunOf } : {}),
+        ...(input.queueWhileOffline ? { queue_while_offline: true } : {}),
       }),
     },
   )

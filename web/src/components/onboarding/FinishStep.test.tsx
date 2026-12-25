@@ -1,67 +1,88 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { OnboardingRun } from '../../lib/onboardingRun'
+import type { ServerAttention } from './useServerAttention'
+import { OnboardingFlowContext } from './onboardingContext'
+import { flowValue } from './flowValue'
 import { Wrap } from './onboardingTestKit'
 
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({
-    children,
-    to,
-    search,
-  }: {
-    children: React.ReactNode
-    to: string
-    search?: Record<string, string>
-  }) => (
-    <a href={`${to}?${new URLSearchParams(search).toString()}`}>{children}</a>
+  Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
+    <a href={to}>{children}</a>
   ),
 }))
-vi.mock('../TemplateLogoTile', () => ({ TemplateLogoTile: () => null }))
+vi.mock('./AppLive', () => ({
+  AppLive: ({ name }: { name: string }) => <p>live {name}</p>,
+}))
+vi.mock('./useExtraSteps', () => ({
+  useExtraSteps: () => ['email', 'git', 'backups', 'invite'],
+}))
+vi.mock('./useStepDone', () => ({ useStepDone: () => new Set(['email']) }))
+const FINE: ServerAttention = {
+  failed: [],
+  unanswered: false,
+  checking: false,
+  needed: false,
+}
+let attention = FINE
+vi.mock('./useServerAttention', () => ({
+  useServerAttention: () => attention,
+}))
 
 import { FinishStep } from './FinishStep'
 
+const goTo = vi.fn()
+const update = vi.fn()
+
+function show(run: OnboardingRun, intent: 'code' | 'look') {
+  render(
+    <Wrap>
+      <OnboardingFlowContext.Provider
+        value={flowValue({ run, intent, goTo, update })}
+      >
+        <FinishStep />
+      </OnboardingFlowContext.Provider>
+    </Wrap>,
+  )
+}
+
 describe('FinishStep', () => {
-  it('offers three starter tiles that open the new-app page on a template', () => {
-    render(
-      <Wrap>
-        <FinishStep />
-      </Wrap>,
-    )
-    const tiles = ['Static site', 'Database', 'Popular'].map((n) =>
-      screen.getByRole('link', { name: n }),
-    )
-    expect(tiles.map((a) => a.getAttribute('href'))).toEqual([
-      '/apps/new?deploy=1&template=nginx',
-      '/apps/new?deploy=1&template=postgres',
-      '/apps/new?deploy=1&template=gitea',
-    ])
+  beforeEach(() => {
+    attention = FINE
+    goTo.mockClear()
+    update.mockClear()
   })
 
-  it('offers a sample deploy, a database and an AI tool connection', () => {
-    render(
-      <Wrap>
-        <FinishStep />
-      </Wrap>,
-    )
-    expect(screen.getByRole('radio', { name: /sample/i })).toBeInTheDocument()
+  it('shows the app deployed in this run', () => {
+    show({ app: { name: 'web', at: 1 } }, 'code')
+    expect(screen.getByText('live web')).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: 'Create a database' }),
-    ).toHaveAttribute('href', '/databases?create=1')
-    expect(
-      screen.getByRole('link', { name: 'Connect your AI tool' }),
-    ).toHaveAttribute('href', '/settings/agents?')
+      screen.queryByRole('button', { name: 'Deploy your first app' }),
+    ).toBeNull()
   })
 
-  it('keeps a single link to the new-app page besides the starters', () => {
-    render(
-      <Wrap>
-        <FinishStep />
-      </Wrap>,
+  it('switches to a path with a deploy step when nothing runs yet', () => {
+    show({}, 'look')
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Deploy your first app' }),
     )
-    const plain = screen
-      .getAllByRole('link')
-      .filter((a) => a.getAttribute('href') === '/apps/new?')
-    expect(plain.map((a) => a.textContent)).toEqual([
-      'Git repo, image or import',
-    ])
+    expect(update).toHaveBeenCalledWith({ intent: 'ready' })
+    expect(goTo).toHaveBeenCalledWith('app')
+  })
+
+  it('reopens the server step on a path that has one', () => {
+    attention = { ...FINE, unanswered: true, needed: true }
+    show({}, 'look')
+    fireEvent.click(screen.getByRole('button', { name: 'Review and fix' }))
+    expect(update).toHaveBeenCalledWith({ intent: 'ready' })
+    expect(goTo).toHaveBeenCalledWith('server')
+  })
+
+  it('opens the optional steps and says which can still be added', () => {
+    show({}, 'code')
+    fireEvent.click(screen.getByRole('button', { name: /Backups/ }))
+    expect(goTo).toHaveBeenCalledWith('backups')
+    expect(screen.getAllByRole('img', { name: 'Set up' })).toHaveLength(1)
+    expect(screen.getAllByText('Add').length).toBeGreaterThan(1)
   })
 })

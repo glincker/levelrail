@@ -21,7 +21,13 @@
     "removed": "Image {{name}} supprimée.",
     "actionsFor": "Actions pour {{name}}",
     "emptyTitle": "Aucune image",
-    "emptyDescription": "Aucune image sur ce nœud pour le moment."
+    "emptyDescription": "Aucune image sur ce nœud pour le moment.",
+    "retry": "Réessayer",
+    "filter": "Filtrer par tag",
+    "noMatch": "Aucune image ne correspond à ce tag.",
+    "copy": "Copier la référence de l'image",
+    "copied": "Référence d'image copiée.",
+    "copyFailed": "Impossible de copier dans le presse-papiers."
   },
   "events": {
     "title": "Événements Docker",

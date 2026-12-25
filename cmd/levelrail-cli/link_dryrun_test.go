@@ -83,7 +83,7 @@ func TestCompletionInstallWritesScript(t *testing.T) {
 		}
 		return "", false
 	}
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	var out, errb bytes.Buffer
 	if code := runCompletionInstall("lr", []string{"--shell", "fish"}, &out, &errb, env); code != exitOK {
 		t.Fatalf("code %d %s", code, errb.String())

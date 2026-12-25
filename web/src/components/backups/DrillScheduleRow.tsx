@@ -20,7 +20,7 @@ function stripClass(status: string): string {
 
 // Labels are passed in so no translate function crosses a typed boundary.
 function lastBadge(
-  labels: Record<'none' | 'passed' | 'failed' | 'running', string>,
+  labels: Record<'none' | 'passed' | 'failed' | 'running' | 'canceled', string>,
   latest: DatabaseDrillEntry | undefined,
 ) {
   if (!latest) return <Badge variant="muted">{labels.none}</Badge>
@@ -28,6 +28,8 @@ function lastBadge(
     return <Badge variant="success">{labels.passed}</Badge>
   if (latest.status === 'failed')
     return <Badge variant="destructive">{labels.failed}</Badge>
+  if (latest.status === 'canceled')
+    return <Badge variant="muted">{labels.canceled}</Badge>
   return <Badge variant="info">{labels.running}</Badge>
 }
 
@@ -89,6 +91,7 @@ export function DrillScheduleRow({ databaseName }: { databaseName: string }) {
             passed: t('drillSchedule.passed'),
             failed: t('drillSchedule.failed'),
             running: t('drillSchedule.running'),
+            canceled: t('drillSchedule.canceled'),
           },
           drills[0],
         )}

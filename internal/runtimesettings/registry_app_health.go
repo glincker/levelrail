@@ -5,15 +5,16 @@ import "time"
 // Platform defaults for app probes and crash restarts. An app's own health
 // block wins; the restart keys keep their old env names as the seed.
 const (
-	KeyHealthReadyBudget      = "health.ready_budget"
-	KeyHealthLivenessInterval = "health.liveness_interval"
-	KeyHealthLivenessFailures = "health.liveness_failures"
-	KeyHealthStartupInterval  = "health.startup_interval"
-	KeyHealthStartupFailures  = "health.startup_failures"
-	KeyRestartBackoffBase     = "restart.backoff_base"
-	KeyRestartBackoffMax      = "restart.backoff_max"
-	KeyRestartQuarantineAfter = "restart.quarantine_after"
-	KeyRestartQuarantineWin   = "restart.quarantine_window"
+	KeyHealthReadyBudget       = "health.ready_budget"
+	KeyHealthLivenessInterval  = "health.liveness_interval"
+	KeyHealthLivenessFailures  = "health.liveness_failures"
+	KeyHealthStartupInterval   = "health.startup_interval"
+	KeyHealthStartupFailures   = "health.startup_failures"
+	KeyHealthMissingFileErrors = "health.missing_file_errors"
+	KeyRestartBackoffBase      = "restart.backoff_base"
+	KeyRestartBackoffMax       = "restart.backoff_max"
+	KeyRestartQuarantineAfter  = "restart.quarantine_after"
+	KeyRestartQuarantineWin    = "restart.quarantine_window"
 )
 
 func init() {
@@ -47,6 +48,12 @@ func init() {
 		Apply: ApplyLive, CheckValue: intRangeCheck(1, 10000),
 		Title:       "Default startup probe failures",
 		Description: "Failed startup probes before a slow starter is restarted, when the app's probe sets no failure count, from 1 to 10000. Interval times failures is the start budget. Read on every pass.",
+	})
+	Register(Definition{
+		Key: KeyHealthMissingFileErrors, Category: CategoryDeploys, Kind: KindInt, Default: "50",
+		Apply: ApplyLive, CheckValue: intRangeCheck(0, 100000),
+		Title:       "Missing file errors before degraded",
+		Description: "How many log errors about a requested file that does not exist (a web server's 404) within 10 minutes mark an app degraded, from 0 (never) to 100000. Any other error line counts at once. Read on every check.",
 	})
 	Register(Definition{
 		Key: KeyRestartBackoffBase, Category: CategoryDeploys, Kind: KindDuration, Default: "5s",

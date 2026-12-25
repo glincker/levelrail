@@ -1,7 +1,7 @@
 // "Fix my HTTPS" findings for one domain, run only when asked for.
 import { queryOptions } from '@tanstack/react-query'
 import { certificatesKeys } from './certificates'
-import { ensureOk, getJSON } from './tlsLibrary'
+import { ensureOk, getJSON, sendJSON } from './tlsLibrary'
 import { useApiMutation } from './useApiMutation'
 
 export interface HttpsFix {
@@ -9,6 +9,11 @@ export interface HttpsFix {
   label: string
   cli?: string
   api?: string
+  body?: Record<string, unknown>
+  replaces?: string
+  /** Set when the fix changes a whole zone, with every host it affects. */
+  zone?: string
+  hosts?: string[]
   record?: string
 }
 
@@ -41,16 +46,19 @@ export function httpsCheckQueryOptions(domain: string) {
   })
 }
 
-/** Runs a fix the server describes as "METHOD /api/v1/..." with no body. */
+/** Runs a fix the server describes as "METHOD /api/v1/..." with an optional body. */
 export function useRunHttpsFix() {
   return useApiMutation({
     meta: { errorToast: false },
-    fn: async (api: string) => {
+    fn: async ({ api, body }: { api: string; body?: HttpsFix['body'] }) => {
       const [method, path] = api.split(' ')
       if (!method || !path?.startsWith('/api/v1/')) {
         throw new Error(`unsupported fix request: ${api}`)
       }
-      await ensureOk(await fetch(path, { method }), 'apply fix')
+      const res = body
+        ? await sendJSON(path, method, body)
+        : await fetch(path, { method })
+      await ensureOk(res, 'apply fix')
     },
     invalidate: [certificatesKeys.all],
   })

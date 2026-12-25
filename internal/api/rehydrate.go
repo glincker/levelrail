@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/rehydrate"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -125,11 +126,42 @@ func (r rehydrateRestorer) RestoreVolume(ctx context.Context, v rehydrate.Volume
 	if !ok {
 		return "", store.ErrServiceVolumeNotFound
 	}
+	if err := r.refuseExcludedOverData(ctx, svc.NodeID, docker, backupID); err != nil {
+		return "", err
+	}
 	id, err := randomRestoreHistoryID()
 	if err != nil {
 		return "", err
 	}
 	return id, r.rt.serviceVolumeRestoreRunner.RunVolumeRestore(ctx, id, v.App, v.Name, docker, backupID)
+}
+
+// refuseExcludedOverData keeps an unattended run from wiping live files its backup left out.
+// A volume that cannot be checked counts as holding data.
+func (r rehydrateRestorer) refuseExcludedOverData(ctx context.Context, nodeID, dockerVolume, backupID string) error {
+	excluded, err := r.rt.backupExcludedPaths(ctx, backupID)
+	if err != nil {
+		return fmt.Errorf("load what backup %q left out: %w", backupID, err)
+	}
+	if len(excluded) == 0 {
+		return nil
+	}
+	left := strings.Join(excluded, ", ")
+	if r.rt.execRuntime == nil {
+		return fmt.Errorf("the backup left out %s and the volume cannot be checked for data, restore it from the app instead", left)
+	}
+	node, err := r.rt.execRuntime(nodeID)
+	if err != nil {
+		return fmt.Errorf("the backup left out %s and the node holding the volume cannot be reached: %w", left, err)
+	}
+	empty, err := backup.VolumeEmpty(ctx, node, dockerVolume)
+	if err != nil {
+		return fmt.Errorf("the backup left out %s and the volume could not be checked for data: %w", left, err)
+	}
+	if !empty {
+		return fmt.Errorf("the volume already has files and the backup left out %s, restore it from the app to confirm losing the files there", left)
+	}
+	return nil
 }
 
 func (rt *Router) rehydrateService(w http.ResponseWriter) (*rehydrate.Service, bool) {

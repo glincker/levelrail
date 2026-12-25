@@ -33,7 +33,9 @@
     "vaultKey": "Campo",
     "hidesIn": "Se oculta en {{seconds}}s",
     "replacePlaceholder": "Valor nuevo",
-    "valuePlaceholder": "Valor"
+    "valuePlaceholder": "Valor",
+    "retype": "Escribe el valor de nuevo",
+    "retypeBlocked": "Antes de revisar, escribe el valor de nuevo o quítalo: {{keys}}."
   },
   "sensitive": {
     "badge": "Sensible",
@@ -53,7 +55,8 @@
     "markSensitive": "Marcar como sensible",
     "markPlain": "Mostrar el valor a los lectores",
     "useAutomatic": "Usar detección automática",
-    "convert": "Convertir en secreto"
+    "convert": "Convertir en secreto",
+    "rename": "Cambiar nombre"
   },
   "toolbar": {
     "add": "Añadir variable",
@@ -153,6 +156,18 @@
     "pending": "Convirtiendo...",
     "done": "{{key}} ahora es un secreto."
   },
+  "rename": {
+    "title": "Cambiar el nombre de {{key}}",
+    "description": "El valor no cambia y se mueve en el servidor. Nunca se muestra.",
+    "label": "Nombre nuevo",
+    "consequence": "La app en ejecución conserva el nombre anterior hasta que la reinicies o la vuelvas a desplegar. Actualiza el código que lo lee.",
+    "cancel": "Cancelar",
+    "confirm": "Cambiar nombre",
+    "pending": "Cambiando nombre...",
+    "done": "{{from}} ahora es {{to}}.",
+    "locked": "Este secreto está bloqueado. ¿Cambiar el nombre de todos modos? Conserva su valor y sigue bloqueado.",
+    "confirmLocked": "Cambiar nombre del secreto bloqueado"
+  },
   "errors": {
     "revealDisabled": "Revelar está desactivado en este servidor.",
     "writeOnly": "Los secretos de esta app son de solo escritura.",
@@ -161,6 +176,12 @@
   "advanced": {
     "title": "Comparación de vista previa, rama y entorno",
     "description": "Valores usados solo por los despliegues de vista previa y las compilaciones por rama, además de una comparación con otros entornos."
+  },
+  "runLocally": {
+    "title": "Ejecutar en local",
+    "description": "Ejecuta un comando en tu equipo con las variables de esta app. Cambia npm run dev por tu propio comando.",
+    "withDatabases": "Ejecuta un comando en tu equipo con las variables de esta app y abre un puerto local a cada base de datos vinculada hasta que termina. Cambia npm run dev por tu propio comando.",
+    "secrets": "Los valores secretos se omiten. Actívalos una vez con levelrail-cli env run --enable-secrets y añade --include-secrets. Se te pide la contraseña y no se escribe nada en el disco."
   },
   "bound": {
     "title": "Recursos conectados",
@@ -271,5 +292,16 @@
   "filter": {
     "label": "Filtrar por nombre",
     "none": "Ningún nombre de variable contiene \"{{query}}\"."
+  },
+  "note": {
+    "add": "Añadir nota",
+    "edit": "Editar nota",
+    "title": "Nota sobre {{key}}",
+    "label": "Nota",
+    "placeholder": "Qué es y dónde obtenerla",
+    "hint": "Cualquiera que vea esta app puede leer la nota. No pongas aquí el valor. Borra el texto para quitar la nota.",
+    "save": "Guardar nota",
+    "saving": "Guardando...",
+    "cancel": "Cancelar"
   }
 }

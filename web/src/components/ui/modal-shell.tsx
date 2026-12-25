@@ -39,6 +39,8 @@ export type ModalShellProps = {
   /** Ignore outside presses and focus loss, so typed input is not dropped. */
   keepOpenOnOutsidePress?: boolean
   size?: ModalShellSize
+  /** Show the expand control. Defaults to the large sizes, where more room helps. */
+  expandable?: boolean
   /** Omit when the body renders a ModalHeader instead. */
   title?: React.ReactNode
   subtitle?: React.ReactNode
@@ -131,9 +133,11 @@ export function ModalHeader({ children }: { children?: React.ReactNode }) {
 
 // Same control plate as the sheets. Minimize is sheet only: a modal blocks the page, so a docked chip would contradict that.
 function ModalControls({
+  expandable,
   expanded,
   onToggle,
 }: {
+  expandable: boolean
   expanded: boolean
   onToggle: () => void
 }) {
@@ -144,19 +148,21 @@ function ModalControls({
   const closeLabel = t('sheet.close', { defaultValue: 'Close' })
   return (
     <CornerTab data-slot="modal-controls">
-      <CornerButton
-        aria-label={expandLabel}
-        title={expandLabel}
-        aria-pressed={expanded}
-        onClick={onToggle}
-        className="max-sm:hidden"
-      >
-        {expanded ? (
-          <ShrinkGlassIcon size="1.2em" />
-        ) : (
-          <Maximize2GlassIcon size="1.2em" />
-        )}
-      </CornerButton>
+      {expandable ? (
+        <CornerButton
+          aria-label={expandLabel}
+          title={expandLabel}
+          aria-pressed={expanded}
+          onClick={onToggle}
+          className="max-sm:hidden"
+        >
+          {expanded ? (
+            <ShrinkGlassIcon size="1.2em" />
+          ) : (
+            <Maximize2GlassIcon size="1.2em" />
+          )}
+        </CornerButton>
+      ) : null}
       <ModalPrimitive.Close
         data-slot="modal-close"
         render={
@@ -252,6 +258,7 @@ function ModalShell({
   trigger,
   keepOpenOnOutsidePress,
   size = 'lg',
+  expandable = size === 'lg' || size === 'xl',
   title,
   subtitle,
   logo,
@@ -320,12 +327,16 @@ function ModalShell({
           {/* Same slot name as DialogContent, so callers can find the content of either. */}
           <div data-slot="dialog-content" className="contents">
             <ModalControls
+              expandable={expandable}
               expanded={expanded}
               onToggle={() => setExpanded((v) => !v)}
             />
             <div
               data-slot="modal-header"
-              className="flex shrink-0 items-start gap-3 border-b border-foreground/8 p-4 pr-28 sm:pr-36"
+              className={cn(
+                'flex shrink-0 items-start gap-3 border-b border-foreground/8 p-4 pr-28',
+                expandable && 'sm:pr-36',
+              )}
             >
               {logo ? <div className="shrink-0">{logo}</div> : null}
               <div

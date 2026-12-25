@@ -1,6 +1,7 @@
 import type { AppListEntry } from '../types/appDetail'
 import type { AppListFilters } from './appViews'
 import { isAsleepStatus } from './appStatus'
+import { matchesText } from '@/lib/textMatch'
 
 export type StatusBucket =
   'running' | 'deploying' | 'failing' | 'stopped' | 'asleep'
@@ -66,14 +67,10 @@ export function filterApps(
   filters: AppListFilters,
   status: StatusFilter,
 ): AppListEntry[] {
-  const q = filters.query.trim().toLowerCase()
   return apps.filter(
     (app) =>
       (status === null || statusBucket(app) === status) &&
-      (q === '' ||
-        app.name.toLowerCase().includes(q) ||
-        app.image.toLowerCase().includes(q) ||
-        (app.description ?? '').toLowerCase().includes(q)) &&
+      matchesText(filters.query, app.name, app.image, app.description ?? '') &&
       (filters.environments.length === 0 ||
         filters.environments.includes(app.environment_name ?? '')) &&
       (filters.tags.length === 0 ||
@@ -148,4 +145,69 @@ export function appsSearchFrom(
     tags: f.tags.join(','),
     labels,
   })
+}
+
+const SEARCH_KEY = 'apps.search.v1'
+
+// The last filtered view, so returning through the sidebar keeps it.
+export function loadStoredSearch(): AppsSearch {
+  try {
+    const raw = window.localStorage.getItem(SEARCH_KEY)
+    return raw
+      ? parseAppsSearch(JSON.parse(raw) as Record<string, unknown>)
+      : {}
+  } catch {
+    return {}
+  }
+}
+
+export function storeSearch(search: AppsSearch): void {
+  try {
+    window.localStorage.setItem(SEARCH_KEY, JSON.stringify(search))
+  } catch {
+    // Remembering filters is a convenience only.
+  }
+}
+
+export const SORT_OPTIONS = ['name', 'nameDesc', 'health'] as const
+export type SortBy = (typeof SORT_OPTIONS)[number]
+const SORT_KEY = 'apps.sortBy.v1'
+
+export function loadSortBy(): SortBy {
+  try {
+    const stored = window.localStorage.getItem(SORT_KEY)
+    return SORT_OPTIONS.find((o) => o === stored) ?? 'name'
+  } catch {
+    return 'name'
+  }
+}
+
+export function storeSortBy(by: SortBy): void {
+  try {
+    window.localStorage.setItem(SORT_KEY, by)
+  } catch {
+    // Sort order is a convenience only.
+  }
+}
+
+const HEALTH_ORDER: StatusBucket[] = [
+  'failing',
+  'deploying',
+  'stopped',
+  'asleep',
+  'running',
+]
+
+// The server pages by name, so this orders the loaded rows only.
+export function sortLoadedApps(
+  apps: AppListEntry[],
+  by: SortBy,
+): AppListEntry[] {
+  if (by === 'name') return apps
+  const rank = (a: AppListEntry) => HEALTH_ORDER.indexOf(statusBucket(a))
+  return [...apps].sort((a, b) =>
+    by === 'nameDesc'
+      ? b.name.localeCompare(a.name)
+      : rank(a) - rank(b) || a.name.localeCompare(b.name),
+  )
 }

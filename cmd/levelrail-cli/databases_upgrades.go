@@ -29,6 +29,7 @@ func databasesUpgradesUsage(prog string) string {
       --inherit                drop the database's own policy, use the platform default
   %[1]s databases upgrade-now <name> <version> [--confirm <name>] [--drop-incompatible-params] [flags]
       Back up, verify the backup, upgrade, health check, and revert on failure, now.
+      Works for a database on any connected server. If that server disconnects, the run waits for it.
 `, prog)
 }
 
@@ -137,6 +138,9 @@ func printDatabaseUpgrades(out io.Writer, r apiclient.DBUpgradesResource) {
 		state := h.State
 		if h.Phase != "" && h.FinishedAt == "" {
 			state += " (" + h.Phase + ")"
+		}
+		if since := h.Timings["waiting_server"]; since != "" {
+			state += ", waiting for its server since " + since
 		}
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", h.ID, h.FromVersion, h.ToVersion, h.Kind, h.Source, state, dash(h.RevertPath), dash(h.BackupID), dash(h.Reason))
 	}

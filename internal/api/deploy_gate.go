@@ -21,6 +21,10 @@ type DeployGateStore interface {
 	ListRollbackPins(ctx context.Context, serviceName string) ([]store.RollbackPin, error)
 	GetRollbackPin(ctx context.Context, serviceName, attemptID string) (*store.RollbackPin, error)
 	RecordGateEvent(ctx context.Context, e store.DeployGateEvent) error
+	GetDeploySmokeSettings(ctx context.Context, serviceName string) (store.DeploySmokeSettings, error)
+	SaveDeploySmokeSettings(ctx context.Context, s store.DeploySmokeSettings) error
+	RecordSmokeRun(ctx context.Context, r store.DeploySmokeRun) (bool, error)
+	ListSmokeRuns(ctx context.Context, attemptID string) ([]store.DeploySmokeRun, error)
 }
 
 // WithDeployGate enables the gate timeline, deploy safety settings and

@@ -1,0 +1,24 @@
+{
+  "reveal": {
+    "show": "Afficher le mot de passe",
+    "hide": "Masquer le mot de passe",
+    "hint": "Tant qu’il est affiché, les chaînes copiées contiennent le mot de passe. Il est masqué après 30 secondes.",
+    "failed": "Impossible d’afficher le mot de passe"
+  },
+  "row": {
+    "logs": "Journaux",
+    "backups": "Sauvegardes et restauration",
+    "connectApp": "Connecter à une app"
+  },
+  "backup": {
+    "failed": "La dernière sauvegarde a échoué",
+    "done": "Sauvegardée",
+    "none": "Aucune sauvegarde"
+  },
+  "header": {
+    "dataSize": "Taille des données",
+    "logs": "Journaux",
+    "lastFailed": "La dernière tentative a échoué",
+    "openBackups": "Ouvrir les sauvegardes"
+  }
+}

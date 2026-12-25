@@ -163,5 +163,14 @@
     "title": "Vinculación",
     "attachBody": "Vincule este dominio a una app para que Levelrail enrute el tráfico y emita su certificado.",
     "detachBody": "Al desvincular se detiene el enrutamiento a la app. Los registros DNS se conservan."
-  }
+  },
+  "urlSource": {
+    "label": "URL de la app",
+    "base": "Dominio base *.{{base}}",
+    "own": "Dominio propio",
+    "keep": "Cambiar el dominio base no renombra las apps existentes.",
+    "change": "Cambiar dominio base"
+  },
+  "pendingFailed": "No se cargaron los datos de Cloudflare",
+  "retry": "Reintentar"
 }

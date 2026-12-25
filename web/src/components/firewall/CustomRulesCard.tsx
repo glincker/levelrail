@@ -6,6 +6,7 @@ import {
   ListChecksGlassIcon,
   PencilGlassIcon,
   PlusGlassIcon,
+  ShieldCheckGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -21,6 +22,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { toast } from '@/components/ui/toast'
 import type { ActionMenuItem } from '@/components/kit/ActionMenu'
 import {
+  FirewallError,
   useDeleteFirewallRule,
   useReorderFirewallRules,
   useUpdateFirewallRule,
@@ -68,6 +70,21 @@ export function CustomRulesCard({
     )
   }
 
+  function promote(rule: FwRule) {
+    update.mutate(
+      { id: rule.id, rule: { ...toRuleInput(rule), dry_run: false } },
+      {
+        onSuccess: () =>
+          toast.add({ title: t('rules.promoted'), type: 'success' }),
+        // A lockout needs the confirmation the editor shows.
+        onError: (e) =>
+          e instanceof FirewallError && e.code === 'self_lockout'
+            ? onEdit(rule.id)
+            : fail(e),
+      },
+    )
+  }
+
   function move(rule: FwRule, dir: -1 | 1) {
     const ids = movedOrder(all, custom, rule.id, dir)
     if (ids) reorder.mutate(ids, { onError: fail })
@@ -76,6 +93,16 @@ export function CustomRulesCard({
   function menu(rule: FwRule): ActionMenuItem[] {
     const index = custom.findIndex((r) => r.id === rule.id)
     return [
+      ...(rule.dry_run
+        ? [
+            {
+              id: 'promote',
+              label: t('rules.promote'),
+              icon: <ShieldCheckGlassIcon size="1.4em" />,
+              onSelect: () => promote(rule),
+            },
+          ]
+        : []),
       {
         id: 'edit',
         label: t('rules.edit'),

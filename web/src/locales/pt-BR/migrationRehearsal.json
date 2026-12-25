@@ -1,0 +1,24 @@
+{
+  "title": "Ensaiar a migração",
+  "description": "Executa a migração de uma imagem em uma cópia temporária do banco de dados. O banco em produção não é alterado e a cópia é excluída depois.",
+  "image": "Imagem",
+  "imagePlaceholder": "A imagem em execução",
+  "database": "Banco de dados",
+  "command": "Comando",
+  "skipEnv": "Variáveis a omitir",
+  "skipEnvHint": "Para variáveis que apontam para outro banco de dados. Separe com vírgulas.",
+  "start": "Ensaiar",
+  "running": "Ensaio em andamento",
+  "output": "Saída",
+  "masked": "A cópia foi mascarada com as regras deste banco de dados.",
+  "hidden": "Você precisa de acesso de leitura ao banco de dados para ver os detalhes.",
+  "timeHint": "O tempo é uma indicação: uma cópia não tem tráfego real, então a espera por bloqueios não aparece.",
+  "history": "Ensaios anteriores",
+  "status": {
+    "copying": "Copiando",
+    "running": "Em execução",
+    "passed": "Aprovado",
+    "failed": "Falhou",
+    "error": "Não foi possível executar"
+  }
+}

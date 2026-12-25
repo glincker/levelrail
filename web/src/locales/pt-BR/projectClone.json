@@ -32,6 +32,9 @@
   "moreActions": "Mais ações do projeto",
   "deleteAction": "Excluir",
   "lifecycle": {
+    "releasedToast": "Alterações salvas liberadas sem aprovação: {{apps}}.",
+    "startSkippedTitle": "Alguns apps não foram iniciados",
+    "startSkippedDescription": "Estes apps continuam parados.",
     "stop": "Parar projeto",
     "start": "Iniciar projeto",
     "stopping": "Parando...",

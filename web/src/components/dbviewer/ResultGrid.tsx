@@ -52,6 +52,7 @@ export function ResultGrid({
   enhanced = false,
 }: ResultGridProps) {
   const { t } = useTranslation('databases')
+  const { t: tTable } = useTranslation('dbExplorerStrip')
   const scrollRef = useRef<HTMLDivElement>(null)
   const [expanded, setExpanded] = useState<Expanded | null>(null)
   const [widths, setWidths] = useState<Record<number, number>>({})
@@ -73,132 +74,143 @@ export function ResultGrid({
     <>
       <div
         ref={scrollRef}
+        role="table"
+        aria-label={tTable('results.tableLabel')}
+        aria-rowcount={rows.length + 1}
         className={cn(
           'max-h-[28rem] overflow-auto rounded-lg border border-border bg-card text-sm',
           className,
         )}
       >
         <div className="min-w-max">
-          <div
-            className="sticky top-0 z-10 flex border-b border-border bg-muted/80 backdrop-blur"
-            role="row"
-          >
-            {columns.map((column, ci) => {
-              const active = sortColumn === column
-              return (
-                <div
-                  key={column}
-                  role="columnheader"
-                  aria-sort={
-                    active ? (sortDesc ? 'descending' : 'ascending') : undefined
-                  }
-                  className={cn(
-                    'relative flex h-8 shrink-0 items-center border-r border-border px-2 last:border-r-0',
-                    enhanced ? '' : 'w-48',
-                  )}
-                  style={enhanced ? { width: widthOf(ci) } : undefined}
-                >
-                  {onSort ? (
-                    <button
-                      type="button"
-                      className="flex w-full items-center gap-1 truncate text-left font-medium hover:text-foreground"
-                      onClick={() => {
-                        onSort(column)
-                      }}
-                    >
-                      <ClipReveal
-                        text={
-                          active && !sortDesc
-                            ? t('viewer.grid.sortDescending')
-                            : t('viewer.grid.sortAscending')
-                        }
-                      />
-                      <span className="truncate">
-                        <ClipReveal text={column} />
-                        {column}
-                      </span>
-                      {active ? (
-                        sortDesc ? (
-                          <ChevronDownGlassIcon
-                            className="size-4.5"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <ChevronUpGlassIcon
-                            className="size-4.5"
-                            aria-hidden="true"
-                          />
-                        )
-                      ) : null}
-                    </button>
-                  ) : (
-                    <TruncatedText
-                      as="span"
-                      text={column}
-                      className="truncate font-medium"
-                    />
-                  )}
-                  {enhanced ? (
-                    <>
-                      <span
-                        className="ml-1 shrink-0 rounded bg-muted px-1 font-mono text-xs text-muted-foreground"
-                        title={t('viewer.console.results.typeInferred')}
+          <div role="rowgroup" className="sticky top-0 z-10">
+            <div
+              className="flex border-b border-border bg-muted/80 backdrop-blur"
+              role="row"
+              aria-rowindex={1}
+            >
+              {columns.map((column, ci) => {
+                const active = sortColumn === column
+                return (
+                  <div
+                    key={`${ci}:${column}`}
+                    role="columnheader"
+                    aria-sort={
+                      active
+                        ? sortDesc
+                          ? 'descending'
+                          : 'ascending'
+                        : undefined
+                    }
+                    className={cn(
+                      'relative flex h-8 shrink-0 items-center border-r border-border px-2 last:border-r-0',
+                      enhanced ? '' : 'w-48',
+                    )}
+                    style={enhanced ? { width: widthOf(ci) } : undefined}
+                  >
+                    {onSort ? (
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-1 truncate text-left font-medium hover:text-foreground"
+                        onClick={() => {
+                          onSort(column)
+                        }}
                       >
-                        {t(
-                          `viewer.console.results.types.${types[ci] ?? 'text'}`,
-                        )}
-                      </span>
-                      <div
-                        role="separator"
-                        aria-orientation="vertical"
-                        tabIndex={0}
-                        aria-label={t('viewer.console.results.resizeColumn', {
-                          column,
-                        })}
-                        aria-valuenow={widthOf(ci)}
-                        aria-valuemin={MIN_COL_PX}
-                        aria-valuemax={MAX_COL_PX}
-                        className="absolute inset-y-0 right-0 w-1.5 cursor-col-resize hover:bg-primary/40 focus-visible:bg-primary/60 focus-visible:outline-none"
-                        onPointerDown={(e) => {
-                          e.preventDefault()
-                          const startX = e.clientX
-                          const startW = widthOf(ci)
-                          const move = (ev: PointerEvent) => {
-                            setWidths((w) => ({
-                              ...w,
-                              [ci]: clamp(startW + ev.clientX - startX),
-                            }))
+                        <ClipReveal
+                          text={
+                            active && !sortDesc
+                              ? t('viewer.grid.sortDescending')
+                              : t('viewer.grid.sortAscending')
                           }
-                          const up = () => {
-                            window.removeEventListener('pointermove', move)
-                            window.removeEventListener('pointerup', up)
-                          }
-                          window.addEventListener('pointermove', move)
-                          window.addEventListener('pointerup', up)
-                        }}
-                        onKeyDown={(e) => {
-                          const d =
-                            e.key === 'ArrowRight'
-                              ? KEY_RESIZE_PX
-                              : e.key === 'ArrowLeft'
-                                ? -KEY_RESIZE_PX
-                                : 0
-                          if (d !== 0) {
-                            e.preventDefault()
-                            setWidths((w) => ({
-                              ...w,
-                              [ci]: clamp(widthOf(ci) + d),
-                            }))
-                          }
-                        }}
+                        />
+                        <span className="truncate">
+                          <ClipReveal text={column} />
+                          {column}
+                        </span>
+                        {active ? (
+                          sortDesc ? (
+                            <ChevronDownGlassIcon
+                              className="size-4.5"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <ChevronUpGlassIcon
+                              className="size-4.5"
+                              aria-hidden="true"
+                            />
+                          )
+                        ) : null}
+                      </button>
+                    ) : (
+                      <TruncatedText
+                        as="span"
+                        text={column}
+                        className="truncate font-medium"
                       />
-                    </>
-                  ) : null}
-                </div>
-              )
-            })}
+                    )}
+                    {enhanced ? (
+                      <>
+                        <span
+                          className="ml-1 shrink-0 rounded bg-muted px-1 font-mono text-xs text-muted-foreground"
+                          title={t('viewer.console.results.typeInferred')}
+                        >
+                          {t(
+                            `viewer.console.results.types.${types[ci] ?? 'text'}`,
+                          )}
+                        </span>
+                        <div
+                          role="separator"
+                          aria-orientation="vertical"
+                          tabIndex={0}
+                          aria-label={t('viewer.console.results.resizeColumn', {
+                            column,
+                          })}
+                          aria-valuenow={widthOf(ci)}
+                          aria-valuemin={MIN_COL_PX}
+                          aria-valuemax={MAX_COL_PX}
+                          className="absolute inset-y-0 right-0 w-1.5 cursor-col-resize hover:bg-primary/40 focus-visible:bg-primary/60 focus-visible:outline-none"
+                          onPointerDown={(e) => {
+                            e.preventDefault()
+                            const startX = e.clientX
+                            const startW = widthOf(ci)
+                            const move = (ev: PointerEvent) => {
+                              setWidths((w) => ({
+                                ...w,
+                                [ci]: clamp(startW + ev.clientX - startX),
+                              }))
+                            }
+                            const up = () => {
+                              window.removeEventListener('pointermove', move)
+                              window.removeEventListener('pointerup', up)
+                            }
+                            window.addEventListener('pointermove', move)
+                            window.addEventListener('pointerup', up)
+                          }}
+                          onKeyDown={(e) => {
+                            const d =
+                              e.key === 'ArrowRight'
+                                ? KEY_RESIZE_PX
+                                : e.key === 'ArrowLeft'
+                                  ? -KEY_RESIZE_PX
+                                  : 0
+                            if (d !== 0) {
+                              e.preventDefault()
+                              setWidths((w) => ({
+                                ...w,
+                                [ci]: clamp(widthOf(ci) + d),
+                              }))
+                            }
+                          }}
+                        />
+                      </>
+                    ) : null}
+                  </div>
+                )
+              })}
+            </div>
           </div>
           <div
+            role="rowgroup"
             className="relative"
             style={{ height: virtualizer.getTotalSize() }}
           >
@@ -211,6 +223,7 @@ export function ResultGrid({
                 <div
                   key={item.key}
                   role="row"
+                  aria-rowindex={item.index + 2}
                   className="absolute left-0 top-0 flex w-full border-b border-border/60 hover:bg-muted/40"
                   style={{
                     height: ROW_HEIGHT_PX,
@@ -219,7 +232,7 @@ export function ResultGrid({
                 >
                   {columns.map((column, ci) => (
                     <GridCell
-                      key={column + String(ci)}
+                      key={`${ci}:${column}`}
                       value={row[ci] ?? null}
                       widthPx={enhanced ? widthOf(ci) : undefined}
                       copyable={enhanced}
@@ -283,6 +296,7 @@ function GridCell({
   if (value === null) {
     return (
       <div
+        role="cell"
         className={cn(
           'flex h-8 shrink-0 items-center border-r border-border/60 px-2 italic text-muted-foreground last:border-r-0',
           sizing,
@@ -299,6 +313,7 @@ function GridCell({
     : value
   return (
     <div
+      role="cell"
       className={cn(
         'group/cell relative flex h-8 shrink-0 items-center border-r border-border/60 px-2 font-mono text-xs last:border-r-0',
         sizing,

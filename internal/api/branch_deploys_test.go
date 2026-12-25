@@ -182,6 +182,7 @@ func TestBranchDeploy_SettingsValidation(t *testing.T) {
 		{"whitespace in pattern", `{"mode":"patterns","patterns":["a b"]}`, http.StatusBadRequest},
 		{"ok", `{"mode":"patterns","patterns":["dev"," dev ","qa/*"]}`, http.StatusOK},
 		{"off", `{"mode":"off"}`, http.StatusOK},
+		{"shared database refused", `{"mode":"all","database_strategy":"shared"}`, http.StatusBadRequest},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

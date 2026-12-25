@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
@@ -84,6 +84,114 @@ afterEach(() => {
 })
 
 describe('ComposeStackPanel', () => {
+  it('shows which image a rollback changes', async () => {
+    const revision = (n: number, image: string) => ({
+      status: 200,
+      body: {
+        revision: n,
+        source: 'api',
+        created_at: '2026-01-01T00:00:00Z',
+        compose: `services:\n  api:\n    image: ${image}\n`,
+      },
+    })
+    stubFetch({
+      'GET /api/v1/apps/stack/compose': { status: 200, body: stack },
+      'GET /api/v1/apps/stack/compose/revisions': {
+        status: 200,
+        body: {
+          revisions: [revision(3, 'api:v2').body, revision(2, 'api:v1').body],
+        },
+      },
+      'GET /api/v1/apps/stack/compose/revisions/3': revision(3, 'api:v2'),
+      'GET /api/v1/apps/stack/compose/revisions/2': revision(2, 'api:v1'),
+    })
+    const user = userEvent.setup()
+    wrap(<ComposeStackPanel appId="stack" />)
+
+    await user.click(await screen.findByRole('button', { name: 'Roll back' }))
+    expect(await screen.findByText('api: api:v2 to api:v1')).toBeInTheDocument()
+  })
+
+  it('names the protected service before a rollback and shows the refusal', async () => {
+    const refusal =
+      'app is protected: stack-db would change: image (demo week); nothing was changed'
+    const revision = (n: number) => ({
+      revision: n,
+      source: 'api',
+      created_at: '2026-01-01T00:00:00Z',
+      compose: `services:\n  db:\n    image: postgres:${n}\n`,
+    })
+    const locked = {
+      ...stack,
+      services: stack.services.map((s) =>
+        s.key === 'db'
+          ? { ...s, protected: true, protected_reason: 'demo week' }
+          : s,
+      ),
+    }
+    stubFetch({
+      'GET /api/v1/apps/stack/compose': { status: 200, body: locked },
+      'GET /api/v1/apps/stack/compose/revisions': {
+        status: 200,
+        body: { revisions: [revision(3), revision(2)] },
+      },
+      'GET /api/v1/apps/stack/compose/revisions/3': {
+        status: 200,
+        body: revision(3),
+      },
+      'GET /api/v1/apps/stack/compose/revisions/2': {
+        status: 200,
+        body: revision(2),
+      },
+      'POST /api/v1/apps/stack/compose/rollback': {
+        status: 423,
+        body: { error: refusal },
+      },
+    })
+    const user = userEvent.setup()
+    wrap(<ComposeStackPanel appId="stack" />)
+
+    expect(await screen.findByText('stack-db: demo week')).toBeInTheDocument()
+    expect(screen.getByText(/apps unprotect stack-db$/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Recreate db' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Recreate api' })).toBeEnabled()
+
+    await user.click(screen.getByRole('button', { name: 'Roll back' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    expect(dialog.getByText('stack-db: demo week')).toBeInTheDocument()
+    await user.click(await dialog.findByRole('button', { name: 'Roll back' }))
+    expect(await dialog.findByText(refusal)).toBeInTheDocument()
+  })
+
+  it('names the dependents before stopping one service', async () => {
+    const fetchMock = stubFetch({
+      'GET /api/v1/apps/stack/compose': { status: 200, body: stack },
+      'POST /api/v1/apps/stack/compose/services/db/stop': {
+        status: 200,
+        body: {},
+      },
+    })
+    const user = userEvent.setup()
+    wrap(<ComposeStackPanel appId="stack" />)
+
+    await screen.findAllByRole('button', { name: 'Actions for db' })
+    await user.click(
+      screen.getAllByRole('button', { name: 'Actions for db' })[0] as Element,
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Stop' }))
+    expect(
+      await screen.findByText('These services depend on it: api'),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Stop service' }))
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/v1/apps/stack/compose/services/db/stop',
+        { method: 'POST' },
+      )
+    })
+  })
+
   it('shows the phase, each service reason and healthy dependencies', async () => {
     stubFetch({
       'GET /api/v1/apps/stack/compose': { status: 200, body: stack },

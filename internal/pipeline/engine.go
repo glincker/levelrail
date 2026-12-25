@@ -48,6 +48,9 @@ type Engine struct {
 	oidcRequests *oidcRequestRegistry
 	// finally tracks cancels aimed at finally blocks, guarded by mu.
 	finally finallyCancels
+	// reapingNodes and reapingJobs hold the servers and jobs a service sweep is working on, guarded by mu.
+	reapingNodes map[string]bool
+	reapingJobs  map[string]bool
 }
 
 // New builds an Engine. Call Run to drive it, or Tick from tests.
@@ -57,6 +60,7 @@ func New(cfg Config) *Engine {
 	return &Engine{
 		cfg: cfg, base: base, baseCancel: cancel, nudge: make(chan struct{}, 1),
 		active: map[string]context.CancelCauseFunc{}, runJobs: map[string]*runTrace{}, oidcRequests: newOIDCRequestRegistry(),
+		reapingNodes: map[string]bool{}, reapingJobs: map[string]bool{},
 	}
 }
 

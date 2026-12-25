@@ -14,9 +14,25 @@ const RuntimeOptionsPanel = lazy(
   () => import('../../../components/apps/RuntimeOptionsCard'),
 )
 
+const CleanStopCard = lazy(
+  () => import('../../../components/apps/CleanStopCard'),
+)
+
 // Lazy: only compose apps render it, so it stays out of first load.
 const ComposeSourceCard = lazy(
   () => import('../../../components/ComposeSourceCard'),
+)
+
+const GitPushRemoteCard = lazy(() =>
+  import('../../../components/GitPushRemoteCard').then((m) => ({
+    default: m.GitPushRemoteCard,
+  })),
+)
+
+const ComposeProfilesCard = lazy(() =>
+  import('../../../components/ComposeProfilesCard').then((m) => ({
+    default: m.ComposeProfilesCard,
+  })),
 )
 
 // Safe to visit for a single-service app too, see AppServicesPanel's own comment.
@@ -37,12 +53,15 @@ function ServicesSection() {
       {group.app_id ? (
         <Suspense fallback={null}>
           <ComposeSourceCard appName={group.app_id} />
+          <ComposeProfilesCard appName={group.app_id} />
+          <GitPushRemoteCard appName={group.app_id} />
         </Suspense>
       ) : null}
       <AppServicesPanel appName={name} />
       <AppProcessesCard appName={name} />
       <DeploySpecForm appName={name} />
       <Suspense fallback={null}>
+        <CleanStopCard appName={name} />
         <RuntimeOptionsPanel
           appName={name}
           services={serviceKeys(name, group.services)}

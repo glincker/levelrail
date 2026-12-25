@@ -62,7 +62,6 @@
     "markSpam": "Als Spam markieren",
     "markNotSpam": "Kein Spam",
     "remove": "Löschen",
-    "removeConfirm": "Diese Einsendung löschen?",
     "actionFailed": "Diese Änderung wurde nicht gespeichert.",
     "loadMore": "Mehr laden",
     "reason": {
@@ -71,7 +70,56 @@
       "empty": "Keine Felder",
       "manual": "Von Ihnen markiert"
     },
-    "testBadge": "Test"
+    "testBadge": "Test",
+    "bulk": {
+      "label": "Sammelaktionen",
+      "selectShown": "Alle angezeigten auswählen",
+      "select": "Einsendung {{id}} von {{time}} auswählen",
+      "selected": "{{selected}} von {{shown}} angezeigten ausgewählt.",
+      "moreNotLoaded": "Ältere Einsendungen sind nicht geladen und nicht enthalten.",
+      "deleteTitle_one": "{{count}} Einsendung aus {{form}} löschen?",
+      "deleteTitle_other": "{{count}} Einsendungen aus {{form}} löschen?",
+      "deleteBody": "Das kann nicht rückgängig gemacht werden.",
+      "deleteConfirm_one": "{{count}} Einsendung löschen",
+      "deleteConfirm_other": "{{count}} Einsendungen löschen",
+      "exportFirst": "Zuerst diese Suche als CSV exportieren",
+      "title": {
+        "spam": "In {{form}} als Spam markieren",
+        "unspam": "In {{form}} als Kein Spam markieren",
+        "delete": "Aus {{form}} löschen"
+      },
+      "progress": "{{sent}} von {{total}} gesendet",
+      "keepOpen": "Lassen Sie diese Seite geöffnet, bis der Vorgang endet.",
+      "done": {
+        "spam_one": "{{count}} Einsendung als Spam markiert.",
+        "spam_other": "{{count}} Einsendungen als Spam markiert.",
+        "unspam_one": "{{count}} Einsendung als Kein Spam markiert.",
+        "unspam_other": "{{count}} Einsendungen als Kein Spam markiert.",
+        "delete_one": "{{count}} Einsendung gelöscht.",
+        "delete_other": "{{count}} Einsendungen gelöscht."
+      },
+      "gone_one": "{{count}} war bereits entfernt und wird nicht mitgezählt.",
+      "gone_other": "{{count}} waren bereits entfernt und werden nicht mitgezählt.",
+      "left_one": "{{count}} wurde nicht bestätigt.",
+      "left_other": "{{count}} wurden nicht bestätigt.",
+      "stopped": {
+        "auth": "Angehalten: Sie sind abgemeldet. Der Rest wurde nicht gesendet.",
+        "forbidden": "Angehalten: Sie dürfen dieses Formular nicht ändern. Der Rest wurde nicht gesendet.",
+        "limited": "Angehalten: zu viele Anfragen. Warten Sie kurz und versuchen Sie den Rest erneut."
+      },
+      "state": {
+        "gone": "Bereits entfernt",
+        "refused": "Abgelehnt",
+        "unclear": "Unklar, prüfen Sie den Posteingang",
+        "notSent": "Nicht gesendet"
+      },
+      "item": "Einsendung {{id}}, {{time}}:",
+      "close": "Schließen",
+      "leaveTitle": "Vorgang anhalten?",
+      "leaveBody": "Noch nicht gesendete Anfragen werden nicht gesendet. Die laufende kann noch abgeschlossen werden.",
+      "leave": "Anhalten und verlassen",
+      "stay": "Weiterlaufen lassen"
+    }
   },
   "betaHint": "Beta: Die Formularerfassung funktioniert, aber Designer und Limits ändern sich noch.",
   "intro": "Statische Websites können keinen Servercode ausführen. Formulare geben Ihrer Website einen öffentlichen Endpunkt, der Einsendungen speichert.",

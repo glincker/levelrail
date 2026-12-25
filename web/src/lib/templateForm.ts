@@ -26,6 +26,11 @@ export function groupEnvPrompts(prompts: TemplateEnvPrompt[]): EnvFormGroups {
 
 export interface FormValues {
   managedDatabase?: boolean
+  /** Connected provider that sends the app's mail; empty for none. */
+  mailProvider?: string
+  mailFrom?: string
+  /** Opens the app to visitors before its first administrator exists. */
+  openBeforeSetup?: boolean
   databaseName?: string
   name: string
   env: Record<string, string>
@@ -75,6 +80,13 @@ export function buildInstallPayload(values: FormValues): TemplateInstallInput {
     database_name: values.managedDatabase
       ? values.databaseName || undefined
       : undefined,
+    mail: values.mailProvider
+      ? {
+          provider_id: values.mailProvider,
+          from: values.mailFrom?.trim() || undefined,
+        }
+      : undefined,
+    hold_setup: values.openBeforeSetup ? false : undefined,
   }
 }
 

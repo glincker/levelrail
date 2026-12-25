@@ -327,7 +327,11 @@
     "rollbackFailed": "Falló la reversión",
     "rollbackStarted": "Revirtiendo \"{{name}}\".",
     "pending": "Trabajando...",
-    "alreadyStopped": "{{name}} ya está detenida."
+    "alreadyStopped": "{{name}} ya está detenida.",
+    "startTitle": "¿Iniciar {{name}}?",
+    "startDescription": "La aplicación se inicia y vuelve a recibir tráfico.",
+    "startConfirm": "Iniciar",
+    "alreadyRunning": "{{name}} ya está en ejecución."
   },
   "unsavedGuard": {
     "title": "¿Descartar los cambios sin guardar?",
@@ -359,7 +363,16 @@
   },
   "cascadeDelete": {
     "label": "Eliminar también todo lo que contiene",
-    "hint": "Elimina todas las aplicaciones y bases de datos que contiene, junto con sus contenedores. Los volúmenes se conservan. Si algo no se puede eliminar, no se pierde nada más y puedes volver a ejecutarlo."
+    "hint": "Elimina todas las aplicaciones y bases de datos que contiene, junto con sus contenedores. Los volúmenes se conservan. Si algo no se puede eliminar, no se pierde nada más y puedes volver a ejecutarlo.",
+    "loading": "Listando el contenido...",
+    "loadFailed": "No se pudo listar el contenido: {{error}}",
+    "empty": "No hay nada dentro.",
+    "listLabel": "Lo que se eliminará",
+    "kind": {
+      "app": "App",
+      "database": "Base de datos"
+    },
+    "typeName": "Escribe {{name}} para confirmar"
   },
   "loginHelp": {
     "lockedOut": "¿Sin acceso? En el servidor, ejecuta",
@@ -492,11 +505,13 @@
       "launch": "Lanzador",
       "dashboard": "Panel",
       "incidents": "Incidentes",
+      "recover": "Recuperarse de una caída",
       "status": "Estado",
       "apps": "Aplicaciones",
       "deployments": "Despliegues",
       "schedules": "Programaciones",
       "projects": "Proyectos",
+      "template-sources": "Fuentes de plantillas",
       "templates": "Plantillas",
       "tags": "Etiquetas",
       "get-started": "Primeros pasos",
@@ -544,6 +559,7 @@
       "security": "Centro de seguridad",
       "console": "Consola",
       "inbox": "Bandeja de entrada",
+      "errors": "Errores",
       "integrations": "Integraciones",
       "integrations-aws-link": "Vincular cuenta AWS",
       "service-map": "Mapa de servicios",
@@ -709,7 +725,8 @@
         "keys": "Claves y tokens",
         "team": "Equipo",
         "auditLog": "Registro de auditoría",
-        "incidents": "Incidentes"
+        "incidents": "Incidentes",
+        "recover": "Recuperar"
       }
     },
     "headerUtilities": "Más: novedades, chat, ayuda y tema",
@@ -887,6 +904,7 @@
       "buildCache": "Reutiliza las capas que no cambian entre compilaciones para que las repeticiones terminen antes.",
       "supplyChain": "Analiza cada imagen compilada en busca de vulnerabilidades conocidas y puede bloquear versiones arriesgadas.",
       "secretScan": "Busca credenciales filtradas en tu código fuente antes de publicarlo.",
+      "registryLogin": "Elige el acceso guardado con el que se descarga una imagen privada.",
       "port": "Define el puerto en el que escucha tu aplicación para que el tráfico llegue al lugar correcto.",
       "strategy": "Elige cómo una nueva versión reemplaza a la anterior y cuántas réplicas se ejecutan.",
       "hooks": "Ejecuta un comando, como una migración de base de datos, antes de que arranque una nueva versión.",
@@ -1188,6 +1206,7 @@
     "whatThisMeans": "Qué significa:"
   },
   "appPower": {
+    "releasedChanges": "\"{{name}}\" se inició y sus cambios guardados se publicaron sin aprobación.",
     "applying": "Aplicando los cambios.",
     "pending": "Trabajando...",
     "restartConfirm": "Reiniciar",
@@ -1424,7 +1443,9 @@
       "pending": "Eliminando...",
       "success": "Credencial de registro \"{{name}}\" eliminada.",
       "title": "¿Eliminar \"{{name}}\"?",
-      "trigger": "Eliminar"
+      "trigger": "Eliminar",
+      "unused": "Ninguna aplicación la usa.",
+      "usedBy": "La usan {{apps}}. No podrán descargar su imagen privada en el próximo despliegue."
     },
     "token": {
       "abilities": "Permisos: {{abilities}}",
@@ -1548,6 +1569,10 @@
     "dismiss": "Descartar: {{title}}",
     "less": "Mostrar menos",
     "more": "+{{count}} más",
+    "enable_volume_backups": {
+      "title": "Haz copia de los datos de {{name}}",
+      "button": "Configurar copia"
+    },
     "enable_backups": {
       "button": "Activar copias de seguridad",
       "title": "Una base de datos no tiene programación de copias de seguridad"
@@ -1613,6 +1638,7 @@
     "domainRow": "{{requests}} solicitudes, {{visitors}} visitantes",
     "partial": "Los datos empiezan {{when}}, después del inicio de esta ventana, así que las cifras pueden ser parciales.",
     "empty": "Aún no hay solicitudes en esta ventana.",
+    "emptyAction": "Revisar dominios",
     "loadError": "Las cifras de visitantes no están disponibles ahora.",
     "retry": "Reintentar",
     "viewTraffic": "Detalle de tráfico",
@@ -1991,7 +2017,8 @@
     "detach": "Desvincular",
     "detaching": "Desvinculando...",
     "none": "No hay ninguna base de datos vinculada. Vincula una base de datos administrada para inyectar su valor de conexión como variable de entorno, sin copiar host, puerto ni contraseña.",
-    "noDatabases": "Aún no hay bases de datos administradas. Crea una primero en la página Bases de datos.",
+    "noDatabases": "Aún no hay bases de datos administradas.",
+    "newDatabase": "Nueva base de datos",
     "collision": "Esta app ya tiene una variable de entorno llamada <code>{{envVar}}</code>. Al vincular esta base de datos se sobrescribirá al iniciar el contenedor sin avisar.",
     "choose": "Elige una base de datos administrada",
     "attach": "Vincular",
@@ -2015,5 +2042,58 @@
       "database": "Nombre de la base de datos"
     },
     "specNote": "Equivale a la sintaxis <code>{{syntax}}</code> de app.yaml, para apps sin un archivo de especificación editado a mano."
+  },
+  "deleteProject": {
+    "trigger": "Eliminar",
+    "title": "¿Eliminar “{{name}}”?",
+    "description": "Esto solo quita la etiqueta del proyecto. Las apps y bases de datos que contiene siguen funcionando igual, simplemente quedan sin proyecto. No se puede deshacer desde aquí.",
+    "cascadeDescription": "Esto elimina el proyecto y las apps y bases de datos de la lista, con sus contenedores. Los volúmenes se conservan. No se puede deshacer desde aquí.",
+    "cancel": "Cancelar",
+    "confirm": "Eliminar proyecto",
+    "pending": "Eliminando...",
+    "deleted": "Proyecto \"{{name}}\" eliminado."
+  },
+  "deleteEnvironment": {
+    "triggerLabel": "Eliminar {{name}}",
+    "title": "¿Eliminar “{{name}}”?",
+    "description": "Las apps de este entorno siguen funcionando igual, simplemente quedan sin entorno. No se puede deshacer desde aquí.",
+    "cascadeDescription": "Esto elimina el entorno y las apps y bases de datos de la lista, con sus contenedores. Los volúmenes se conservan. No se puede deshacer desde aquí.",
+    "cancel": "Cancelar",
+    "confirm": "Eliminar",
+    "pending": "Eliminando...",
+    "deleted": "Entorno \"{{name}}\" eliminado."
+  },
+  "featureFlagTargeting": {
+    "envTitle": "Entornos",
+    "envHelp": "Un valor aquí sustituye al interruptor Activado cuando se consulta ese entorno.",
+    "envName": "Nombre del entorno",
+    "envOn": "Activado",
+    "addEnv": "Añadir entorno",
+    "removeEnv": "Quitar entorno",
+    "rulesTitle": "Reglas por atributo",
+    "rulesHelp": "Quien cumpla alguna regla recibe la flag activada. El resto sigue el porcentaje de despliegue.",
+    "attribute": "Atributo",
+    "operator": "Operador",
+    "equals": "es igual a",
+    "inList": "es uno de",
+    "values": "Valores, uno por línea",
+    "addRule": "Añadir regla",
+    "removeRule": "Quitar regla",
+    "tryTitle": "Probar",
+    "tryHelp": "Comprueba la flag guardada. Guarda antes tus cambios.",
+    "identifier": "Identificador",
+    "tryAttributes": "Atributos, un nombre=valor por línea",
+    "tryRun": "Evaluar",
+    "tryOn": "La flag está activada",
+    "tryOff": "La flag está desactivada",
+    "summaryEnvOn": "{{name}}: activada",
+    "summaryEnvOff": "{{name}}: desactivada",
+    "summaryRules": "Reglas: {{total}}",
+    "stillOnIn": "Sigue activado en: {{names}}",
+    "envDuplicate": "El entorno {{name}} aparece dos veces."
+  },
+  "serverAddress": {
+    "note": "Este comando usa {{host}}.",
+    "setDomain": "Configura un dominio para el panel y tendrás una dirección estable."
   }
 }

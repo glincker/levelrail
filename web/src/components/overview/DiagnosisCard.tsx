@@ -53,9 +53,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function DiagnosisCard({
   appName,
   latest,
+  debugAction,
 }: {
   appName: string
   latest?: DeployAttempt
+  /** Extra action shown while the app or its latest deploy fails. */
+  debugAction?: ReactNode
 }) {
   const { t } = useTranslation('fixit')
   const stuckQuery = useStuck('app', appName)
@@ -146,9 +149,9 @@ export function DiagnosisCard({
               ))}
             </ul>
           ) : null}
-          {crash ? (
+          {failing ? (
             <div className="mt-2">
-              <DiagnosisFixes appName={appName} deployId={deployId} fixesOnly />
+              <DiagnosisFixes appName={appName} deployId={deployId} />
             </div>
           ) : null}
         </div>
@@ -192,6 +195,7 @@ export function DiagnosisCard({
               {t('diagnosis.openDeployLogs')}
             </Link>
           ) : null}
+          {failing ? debugAction : null}
           {stuck ? (
             <Button
               type="button"

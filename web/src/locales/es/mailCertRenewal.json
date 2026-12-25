@@ -1,0 +1,98 @@
+{
+  "action": {
+    "start": "Usar un certificado gratuito y renovarlo siempre",
+    "manage": "Cambiar la renovación"
+  },
+  "title": "Certificado gratuito para {{host}}",
+  "subtitle": "Nada cambia hasta que confirmes.",
+  "reading": "Comprobando lo necesario",
+  "needTitle": "Qué debe cumplirse",
+  "needDns": "El nombre {{host}} apunta a este servidor, sin un proxy web en medio.",
+  "needPort": "El puerto 80 de este servidor es accesible desde internet, o tu proveedor de DNS está conectado.",
+  "needMail": "El servidor de correo está en marcha. Se reinicia una vez.",
+  "checksTitle": "Comprobaciones",
+  "changesTitle": "Qué cambia",
+  "nothing": "No cambia nada.",
+  "none": "ninguno",
+  "autoRenew": "Renovarlo automáticamente desde ahora",
+  "autoRenewHint": "Cada certificado nuevo se prueba primero. El anterior se mantiene hasta que el nuevo funcione.",
+  "offNote": "Se desactiva la renovación automática. El certificado actual se usa hasta que caduque.",
+  "restartNow": "Reiniciar el servidor de correo ahora, no solo en la ventana de reinicio",
+  "window": "Ventana de reinicio: {{window}}",
+  "portOpen": "El puerto 80 está abierto, lo he comprobado",
+  "email": "Dirección de contacto",
+  "emailHint": "La autoridad de certificación escribe a esta dirección.",
+  "admin": "Un administrador debe iniciarlo, porque cambia un ajuste de todo el servidor.",
+  "start": "Obtener e instalar",
+  "turnOff": "Desactivar la renovación",
+  "checkAgain": "Comprobar de nuevo",
+  "close": "Cerrar",
+  "running": {
+    "ordering": "Esperando el certificado. Puede tardar unos minutos.",
+    "installing": "Instalándolo y reiniciando el servidor de correo."
+  },
+  "leave": "Puedes cerrar esta ventana, el trabajo continúa.",
+  "done": "{{host}} ofrece ahora un certificado de confianza hasta el {{date}}.",
+  "doneAuto": "Se renueva automáticamente.",
+  "doneOnce": "No se renueva automáticamente.",
+  "offDone": "La renovación automática está desactivada.",
+  "scheduled": "El certificado está listo. Se instala cuando se abra la ventana de reinicio: {{date}}.",
+  "replaced": "Otro cambio reemplazó a este. Mira la tarjeta del certificado.",
+  "state": {
+    "on": "Renovación automática",
+    "off": "Sin renovación automática",
+    "next": "Próxima renovación: {{date}}",
+    "nextTry": "Próximo intento: {{date}}",
+    "waiting": "Un certificado nuevo espera la ventana de reinicio: {{date}}"
+  },
+  "source": {
+    "self-signed": "Creado por el propio servidor de correo",
+    "provided": "Tus propios archivos",
+    "uploaded": "Subido",
+    "automatic": "Gratuito, de este servidor"
+  },
+  "check": {
+    "pass": "OK",
+    "warn": "Nota",
+    "fail": "Necesario",
+    "skipped": "No necesario"
+  },
+  "change": {
+    "certificate": "Certificado",
+    "web_address": "Dirección web de la app de correo, que abre allí el webmail",
+    "public_certs": "Certificados gratuitos para todos los dominios de este servidor",
+    "stored_certificate": "Certificado guardado para este nombre",
+    "auto_renew": "Renovación automática",
+    "system_mail": "Certificado en el que confía el correo del sistema",
+    "restart": "Reinicio del servidor de correo"
+  },
+  "value": {
+    "enabled": "activado",
+    "disabled": "desactivado",
+    "old": "anterior",
+    "new": "nuevo",
+    "now": "ahora",
+    "window": "en la ventana de reinicio",
+    "trusted": "de confianza",
+    "untrusted": "no fiable"
+  },
+  "fail": {
+    "own_files": "La app de correo usa archivos de certificado que colocaste tú. Nunca se reemplazan. Vacía primero ambos ajustes de archivo en la app de correo.",
+    "host_changed": "El nombre del servidor de correo cambió. Inicia esto de nuevo para el nombre nuevo.",
+    "locked": "La app de correo está bloqueada. Desbloquéala e inténtalo de nuevo.",
+    "protected": "La app de correo tiene cambios guardados pendientes de aprobación. Haz que los aprueben primero.",
+    "web_address_removed": "El nombre de correo ya no es una dirección web de la app de correo. Inicia esto de nuevo para añadirlo.",
+    "access_lost": "Quien inició esto ya no puede cambiar la app de correo. Alguien con acceso debe iniciarlo de nuevo.",
+    "order_failed": "La autoridad de certificación no emitió ningún certificado.",
+    "certificate_missing": "El certificado ya no está en este servidor. Inicia esto de nuevo.",
+    "not_answering": "El servidor de correo no responde. Inicia la app de correo.",
+    "volume": "El servidor que ejecuta la app de correo no es accesible o no puede guardar un archivo privado.",
+    "rolled_back": "El servidor de correo no arrancó con el certificado nuevo, así que volvió el anterior. Con la renovación automática se intentará de nuevo solo; si no, vuelve a iniciarlo.",
+    "rollback_failed": "El certificado nuevo falló y no se pudo restaurar el anterior. Revisa la app de correo ahora.",
+    "install_failed": "No se pudo escribir el certificado. Se sigue usando el anterior. Revisa el espacio libre en disco."
+  },
+  "left": {
+    "web_address": "{{host}} sigue siendo una dirección web de la app de correo y abre el webmail. Para quitarla, elimínala en los dominios de la app de correo o ejecuta:",
+    "public_certs": "Los certificados gratuitos siguen activados para todos los dominios de este servidor. Un administrador puede desactivarlos en los ajustes de dominios y HTTPS o ejecutar:"
+  }
+}

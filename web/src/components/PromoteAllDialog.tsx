@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { PromoteSbomLink } from './PromoteSbomLink'
 import { RocketGlassIcon } from '@thesvg/ui-react'
@@ -26,13 +27,58 @@ import type { PromoteAppPlan, PromoteResult } from '../queries/promote'
 import { isStepUpRequired } from '../queries/envProtection'
 import { useStepUpGate } from '../hooks/useStepUpGate'
 import { StepUpDialog } from './env/StepUpDialog'
+import {
+  ScheduleDeployField,
+  type ScheduleDeployValue,
+} from './deploy/ScheduleDeployField'
+import {
+  defaultScheduleWhen,
+  validateScheduleAt,
+  type ScheduleAtError,
+} from '../lib/scheduleAt'
+
+// Result rows that need the operator come first.
+const RESULT_ORDER = [
+  'failed',
+  'blocked',
+  'unmatched',
+  'pending_approval',
+  'scheduled',
+  'promoted',
+  'unchanged',
+]
+
+function resultRank(status: string): number {
+  const at = RESULT_ORDER.indexOf(status)
+  return at === -1 ? RESULT_ORDER.length : at
+}
 
 // Warnings are env contract key names only, never values.
-export function PromoteAllRow({ plan: a }: { plan: PromoteAppPlan }) {
+export function PromoteAllRow({
+  plan: a,
+  linkTarget,
+  onNavigate,
+}: {
+  plan: PromoteAppPlan
+  /** Links the app name to the target app's deploys (results only). */
+  linkTarget?: boolean
+  onNavigate?: () => void
+}) {
   const { t } = useTranslation('deploys')
   return (
     <li className="flex flex-wrap items-center gap-2">
-      <span className="font-mono text-xs">{a.source_app}</span>
+      {linkTarget && a.target_app ? (
+        <Link
+          to="/apps/$name/deploys"
+          params={{ name: a.target_app }}
+          onClick={onNavigate}
+          className="font-mono text-xs underline underline-offset-4"
+        >
+          {a.target_app}
+        </Link>
+      ) : (
+        <span className="font-mono text-xs">{a.source_app}</span>
+      )}
       <Badge variant="outline">{a.status}</Badge>
       <span className="truncate font-mono text-xs text-muted-foreground">
         {a.from_image || '(none)'} to {a.to_image || '(none)'}
@@ -70,6 +116,13 @@ export function PromoteAllDialog({
   const [confirm, setConfirm] = useState(false)
   const [includeEnv, setIncludeEnv] = useState(false)
   const [result, setResult] = useState<PromoteResult | null>(null)
+  const [schedule, setSchedule] = useState<ScheduleDeployValue>(() => ({
+    enabled: false,
+    when: defaultScheduleWhen(Date.now()),
+  }))
+  const [scheduleError, setScheduleError] = useState<ScheduleAtError | null>(
+    null,
+  )
   const preview = useQuery(
     promotePreviewQueryOptions(projectId, from, to, open),
   )
@@ -86,8 +139,8 @@ export function PromoteAllDialog({
   })
   const data = preview.data
   const needsConfirm = data?.needs_confirmation === true
-  const canRun =
-    data?.changed === true && (!needsConfirm || confirm) && !promote.isPending
+  const hasChanges = (data?.changed ?? 0) > 0
+  const canRun = hasChanges && (!needsConfirm || confirm) && !promote.isPending
 
   function nextUnverifiedApp(r: PromoteResult): string | undefined {
     return r.apps
@@ -107,12 +160,35 @@ export function PromoteAllDialog({
     void gate.guard({ action: 'manage', app: first ?? '' }, runApprove(r))
   }
 
+  function handleRun() {
+    let runAt: string | undefined
+    if (schedule.enabled) {
+      const { error, iso } = validateScheduleAt(schedule.when, Date.now())
+      setScheduleError(error)
+      if (error) return
+      runAt = iso
+    }
+    promote.mutate(
+      {
+        from,
+        to,
+        confirm,
+        include_env: includeEnv,
+        force: false,
+        run_at: runAt,
+      },
+      { onSuccess: setResult },
+    )
+  }
+
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
       setConfirm(false)
       setIncludeEnv(false)
       setResult(null)
+      setSchedule({ enabled: false, when: defaultScheduleWhen(Date.now()) })
+      setScheduleError(null)
       promote.reset()
       approve.reset()
       verifiedApps.current = []
@@ -142,7 +218,30 @@ export function PromoteAllDialog({
 
         {result ? (
           <div role="status" className="space-y-2 text-sm">
-            <p>{t('promoteAll.done', { count: result.promoted })}</p>
+            {result.scheduled ? (
+              <p>
+                {t('promoteAll.scheduled', { count: result.scheduled })}{' '}
+                <span className="text-muted-foreground">
+                  {t('promoteAll.scheduledHint')}
+                </span>
+              </p>
+            ) : (
+              <p>{t('promoteAll.done', { count: result.promoted })}</p>
+            )}
+            <ul className="max-h-60 space-y-1 overflow-auto">
+              {[...result.apps]
+                .sort((a, b) => resultRank(a.status) - resultRank(b.status))
+                .map((a) => (
+                  <PromoteAllRow
+                    key={`${a.source_app}-${a.target_app}`}
+                    plan={a}
+                    linkTarget
+                    onNavigate={() => {
+                      handleOpenChange(false)
+                    }}
+                  />
+                ))}
+            </ul>
             {result.pending > 0 ? (
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="warning">
@@ -177,7 +276,7 @@ export function PromoteAllDialog({
           </p>
         ) : (
           <div className="space-y-3">
-            {data.apps.length === 0 || !data.changed ? (
+            {data.apps.length === 0 || !hasChanges ? (
               <p className="text-sm text-muted-foreground">
                 {t('promoteAll.nothing')}
               </p>
@@ -193,7 +292,11 @@ export function PromoteAllDialog({
             )}
             {data.needs_approval ? (
               <p className="text-xs text-muted-foreground">
-                {t('promoteAll.needsApproval')}
+                {t(
+                  schedule.enabled
+                    ? 'promoteAll.scheduleApproval'
+                    : 'promoteAll.needsApproval',
+                )}
               </p>
             ) : null}
             {data.env_diff.length > 0 ? (
@@ -209,6 +312,36 @@ export function PromoteAllDialog({
                   {t('promoteAll.includeEnv', { count: data.env_diff.length })}
                 </Label>
               </div>
+            ) : null}
+            {data.env_diff.length > 0 ? (
+              <ul
+                aria-label={t('promoteAll.envKeys')}
+                className="max-h-24 space-y-0.5 overflow-auto font-mono text-xs"
+              >
+                {data.env_diff.map((e) => (
+                  <li key={e.key} className="break-all">
+                    {e.key}{' '}
+                    <span className="text-muted-foreground">{e.status}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {hasChanges ? (
+              <Suspense fallback={null}>
+                <ScheduleDeployField
+                  value={schedule}
+                  error={scheduleError}
+                  onChange={(next) => {
+                    setSchedule(next)
+                    setScheduleError(null)
+                  }}
+                />
+                {schedule.enabled ? (
+                  <p className="pl-6 text-xs text-muted-foreground">
+                    {t('promoteAll.scheduleNote')}
+                  </p>
+                ) : null}
+              </Suspense>
             ) : null}
             {needsConfirm ? (
               <div className="flex items-center gap-2">
@@ -254,23 +387,10 @@ export function PromoteAllDialog({
             {result ? t('promoteAll.close') : t('promoteAll.cancel')}
           </Button>
           {result ? null : (
-            <Button
-              type="button"
-              disabled={!canRun}
-              onClick={() => {
-                promote.mutate(
-                  {
-                    from,
-                    to,
-                    confirm,
-                    include_env: includeEnv,
-                    force: false,
-                  },
-                  { onSuccess: setResult },
-                )
-              }}
-            >
-              {t('promoteAll.run')}
+            <Button type="button" disabled={!canRun} onClick={handleRun}>
+              {t(
+                schedule.enabled ? 'promoteAll.scheduleRun' : 'promoteAll.run',
+              )}
             </Button>
           )}
         </ModalFooter>

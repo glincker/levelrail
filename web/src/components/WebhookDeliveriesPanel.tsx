@@ -1,4 +1,10 @@
-import { RotateCwGlassIcon, WebhookGlassIcon } from '@thesvg/ui-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  RefreshCwGlassIcon,
+  RotateCwGlassIcon,
+  WebhookGlassIcon,
+} from '@thesvg/ui-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -86,7 +92,7 @@ function DeliveryRow({
             type="button"
             size="sm"
             variant="outline"
-            disabled={replay.isPending}
+            disabled={replay.isPending || !delivery.signature_valid}
             onClick={handleReplay}
           >
             <RotateCwGlassIcon size="1.4em" aria-hidden="true" />
@@ -114,8 +120,17 @@ function DeliveryRow({
   )
 }
 
+function isFailedDelivery(d: WebhookDelivery): boolean {
+  return !d.signature_valid || d.status_code >= 400 || Boolean(d.error)
+}
+
 export function WebhookDeliveriesPanel({ app }: { app: AppDetail }) {
+  const { t } = useTranslation('gitSource')
   const deliveries = useWebhookDeliveries(app.name)
+  const [failedOnly, setFailedOnly] = useState(false)
+  const failed = deliveries.data?.filter(isFailedDelivery) ?? []
+  const showFailed = failedOnly && failed.length > 0
+  const rows = showFailed ? failed : (deliveries.data ?? [])
 
   return (
     <Card>
@@ -135,13 +150,41 @@ export function WebhookDeliveriesPanel({ app }: { app: AppDetail }) {
           delivery&apos;s exact payload.
         </p>
 
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={deliveries.isFetching}
+            onClick={() => {
+              void deliveries.refetch()
+            }}
+          >
+            <RefreshCwGlassIcon size="1.4em" aria-hidden="true" />
+            {t('deliveries.refresh')}
+          </Button>
+          {failed.length > 0 ? (
+            <Button
+              type="button"
+              size="sm"
+              variant={showFailed ? 'default' : 'outline'}
+              aria-pressed={showFailed}
+              onClick={() => {
+                setFailedOnly((v) => !v)
+              }}
+            >
+              {t('deliveries.failedOnly', { n: failed.length })}
+            </Button>
+          ) : null}
+        </div>
+
         {deliveries.isLoading ? (
           <p className="text-sm text-muted-foreground">Loading deliveries...</p>
         ) : deliveries.error ? (
           <p className="text-sm text-destructive">{deliveries.error.message}</p>
         ) : deliveries.data && deliveries.data.length > 0 ? (
           <ul className="space-y-2">
-            {deliveries.data.map((delivery) => (
+            {rows.map((delivery) => (
               <DeliveryRow
                 key={delivery.id}
                 appName={app.name}

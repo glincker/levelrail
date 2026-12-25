@@ -1,0 +1,88 @@
+{
+  "recentlyDeleted": {
+    "title": "Supprimés récemment",
+    "description": "Les apps et bases de données supprimées peuvent être rétablies jusqu'à la fin du délai d'annulation. Les valeurs secrètes reviennent avec la restauration, mais pas la source de déploiement, le jeton de déploiement, l'export des logs ni les intégrations.",
+    "kind": {
+      "app": "App",
+      "database": "Base de données"
+    },
+    "expires": "Restaurable jusqu'au {{date}}",
+    "restore": "Restaurer",
+    "restoring": "Restauration",
+    "restored": "{{name}} restauré",
+    "restoreFailed": "Impossible de restaurer {{name}} : {{message}}",
+    "purge": "Purger",
+    "purging": "Purge en cours",
+    "purged": "{{name}} purgé",
+    "purgeTitle": "Purger {{name}} maintenant ?",
+    "purgeBody": "Cela met fin au délai d'annulation. La configuration enregistrée, les valeurs secrètes conservées et l'historique sont effacés et le nom redevient libre. Aucune restauration n'est possible ensuite.",
+    "withBackup": "Dernière sauvegarde conservée",
+    "showAll": "Tout afficher ({{count}})",
+    "tableLabel": "Apps et bases de données supprimées récemment",
+    "columns": {
+      "name": "Nom",
+      "deleted": "Supprimé",
+      "until": "Restaurable jusqu'au"
+    }
+  },
+  "oom": {
+    "title": "Arrêté par manque de mémoire",
+    "body": "Le conteneur a atteint sa limite de mémoire de {{limit}} le {{date}}. Aux heures les plus chargées, il a utilisé {{peak}}.",
+    "bodyNoPeak": "Le conteneur a atteint sa limite de mémoire de {{limit}} le {{date}}.",
+    "raise": "Relever la limite à {{value}}",
+    "raising": "Modification en cours",
+    "raised": "Limite de mémoire relevée à {{value}}",
+    "raiseFailed": "Impossible de relever la limite : {{message}}"
+  },
+  "removal": {
+    "title": "Supprimer aussi",
+    "loading": "Vérification de ce qui reste...",
+    "loadFailed": "Impossible de vérifier ce qui reste. Vous pouvez quand même supprimer l'app.",
+    "none": "Rien n'a été trouvé en dehors de l'app.",
+    "stays": "Reste après la suppression",
+    "afterUndo": "Supprimé à la fin du délai d'annulation.",
+    "undoHint": "Restaurer l'app ne les rétablit pas, sauf les enregistrements DNS pendant le délai d'annulation.",
+    "projectHint": "S'applique à toutes les apps du projet. Ce qui a été ajouté à la main ou sert à une autre app reste et sera listé ensuite.",
+    "usedBy": "Encore utilisée par",
+    "usedByNone": "Aucune autre app trouvée.",
+    "usedByHidden": "Autres apps que vous ne pouvez pas voir : {{n}}",
+    "usedByIncomplete": "Cette liste est incomplète, une partie n'a pas pu être lue.",
+    "encryptedNote": "Seules les variables en clair ont été vérifiées. Les variables chiffrées ne sont pas lues, une app peut donc encore utiliser celle-ci.",
+    "leftTitle": "Ceci n'a pas été supprimé :",
+    "kind": {
+      "webhook": "Webhook du dépôt",
+      "dns": "Enregistrements DNS",
+      "alerts": "Règles d'alerte",
+      "status": "Entrée de la page de statut",
+      "monitors": "Moniteurs de disponibilité"
+    },
+    "ref": {
+      "start_order": "ordre de démarrage",
+      "link": "lien",
+      "variable": "variable"
+    },
+    "reason": {
+      "no_access": "Vous ne pouvez pas modifier ceci.",
+      "added_by_hand": "Ajouté à la main. Supprimez-le dans les réglages du dépôt si rien d'autre ne l'utilise.",
+      "owner_unknown": "On ne sait pas qui l'a ajouté. Vérifiez-le dans les réglages du dépôt.",
+      "not_recorded": "Aucun ajout de webhook n'est enregistré. Si vous en avez ajouté un à la main, supprimez-le dans les réglages du dépôt.",
+      "unsupported": "Le compte connecté ne peut pas supprimer de webhooks. Supprimez-le dans les réglages du dépôt.",
+      "shared": "Une autre app utilise la même adresse.",
+      "on_status_page": "Il est encore affiché sur la page de statut.",
+      "in_use": "Une app portant ce nom l'utilise à nouveau.",
+      "unconfirmed": "L'hôte Git n'a pas confirmé la suppression. Vérifiez dans les réglages du dépôt.",
+      "unreadable": "Lecture impossible, rien n'a donc été supprimé.",
+      "failed": "La suppression a échoué. L'élément est toujours là.",
+      "dns_failed": "Le fournisseur DNS n'a pas confirmé la suppression. Vérifiez l'enregistrement chez lui.",
+      "dns_changed": "L'enregistrement n'existe plus ou a été modifié, il n'a donc pas été touché."
+    },
+    "open": {
+      "webhook": "Ouvrir le dépôt",
+      "status": "Ouvrir les réglages de la page de statut",
+      "monitors": "Ouvrir les moniteurs"
+    },
+    "approvalRemoves": "Supprime aussi : {{items}}",
+    "approvalKeepsData": "Les volumes de données sont conservés.",
+    "approvedDelete": "Approuvé : {{app}} a été supprimée."
+  }
+}

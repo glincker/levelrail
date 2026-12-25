@@ -37,6 +37,7 @@ var reasonCatalog = []ReasonInfo{
 	{ReasonWatchExited, ReasonKindWatch, "The live release exited after cutover.", "Read the app logs for the exit cause or roll back to the previous release."},
 	{ReasonWatchErrorRate, ReasonKindWatch, "The error rate of the live release crossed the post-deploy watch limit.", "Check the app logs and recent changes, fix forward or roll back."},
 	{ReasonWatchLatency, ReasonKindWatch, "Response time of the live release regressed past the post-deploy watch limit.", "Compare latency with the previous release, fix forward or roll back."},
+	{ReasonSmokeFailed, ReasonKindWatch, "A smoke check of the live release did not answer with the expected status after cutover.", "Open the deploy to see which path failed, read the app logs for that request, then fix forward or roll back."},
 	{ReasonWatchStopped, ReasonKindWatch, "An operator ended the post-deploy watch early.", "Nothing to fix. Redeploy or restart the watch if you still want the safety net."},
 	{ReasonAutoRolledBack, ReasonKindRollback, "The post-deploy watch tripped and the previous release was restored automatically.", "Find out why the new release tripped the watch before deploying it again."},
 	{ReasonNoRollbackTarget, ReasonKindRollback, "The watch tripped but there was no earlier healthy release to go back to.", "Fix the app and redeploy, or deploy a known good image by hand."},
@@ -46,6 +47,8 @@ var reasonCatalog = []ReasonInfo{
 	{"StaleCommit", ReasonKindQueue, "The commit is older than what is already deployed, so it was skipped.", "Nothing to fix. Push a new commit to move forward from here."},
 	{"DetectedByPoll", ReasonKindQueue, "The deploy was started by the git poller because a webhook was missed.", "Nothing to fix. Check git webhook delivery if this happens often."},
 	{"Canceled", ReasonKindQueue, "An operator canceled the deploy before it finished.", "Nothing to fix. Deploy again when you are ready."},
+	{"NodeOffline", ReasonKindQueue, "The deploy is waiting because the server it runs on is offline.", "Reconnect the server so the deploy can continue, or cancel it and deploy to another server."},
+	{"release interrupted by restart", ReasonKindQueue, "A restart stopped the release of a held deploy, so it went back to held.", "Check that it gets released again, or approve or redeploy it by hand."},
 }
 
 // ReasonCatalog returns every status reason with its explanation, sorted by

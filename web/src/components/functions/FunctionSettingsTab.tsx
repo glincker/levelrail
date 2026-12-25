@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -14,6 +14,8 @@ import {
 import { AppSleepCard } from '../AppSleepCard'
 import { PortEditor } from '../PortEditor'
 import { ResourceLimitsEditor } from '../ResourceLimitsEditor'
+
+const CopySettingsDialog = lazy(() => import('./CopySettingsDialog'))
 
 function LimitsForm({
   name,
@@ -109,6 +111,8 @@ function LimitsForm({
 export function FunctionSettingsTab({ name }: Readonly<{ name: string }>) {
   const { data: app } = useApp(name)
   const { data: settings } = useFunctionSettings(name)
+  const { t } = useTranslation('functions')
+  const [copying, setCopying] = useState(false)
   return (
     <div className="space-y-6">
       {settings ? (
@@ -117,6 +121,20 @@ export function FunctionSettingsTab({ name }: Readonly<{ name: string }>) {
           name={name}
           settings={settings}
         />
+      ) : null}
+      {settings ? (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setCopying(true)}
+        >
+          {t('copy.open')}
+        </Button>
+      ) : null}
+      {copying ? (
+        <Suspense fallback={null}>
+          <CopySettingsDialog name={name} onClose={() => setCopying(false)} />
+        </Suspense>
       ) : null}
       <AppSleepCard appName={name} />
       <ResourceLimitsEditor app={app} />

@@ -78,5 +78,178 @@
     "until": "Temporary until {{time}}",
     "toastTimed": "{{email}} is {{role}} for a limited time.",
     "stepUp": "Confirm it's you to change this role."
+  },
+  "userFilter": {
+    "search": "Search by email or name",
+    "label": "Filter users",
+    "noMatch": "No user matches this filter.",
+    "states": {
+      "all": "All",
+      "admin": "Admins",
+      "disabled": "Disabled",
+      "passwordChange": "Must change password",
+      "never": "Never signed in"
+    }
+  },
+  "invitesExpired": {
+    "remove_one": "Remove {{count}} expired invite",
+    "remove_other": "Remove {{count}} expired invites"
+  },
+  "inviteMany": {
+    "hint": "Paste several addresses separated by commas, spaces or lines. Shift+Enter adds a line.",
+    "roleForAll": "Everyone gets the {{role}} role.",
+    "rejected": "Line {{line}} not sent: {{text}}",
+    "rejectedLabel": "Lines not sent",
+    "duplicates": "Listed twice, sent once: {{list}}",
+    "members": "Already a member: {{list}}",
+    "pending": "Already invited: {{list}}",
+    "unchecked": "Could not check who is already a member or invited.",
+    "resultsTitle": "Invite results",
+    "progress": "{{done}} of {{total}} finished.",
+    "keepOpen": "Keep this page open.",
+    "mail": {
+      "handedOff": "Invites created. The emails were handed off, which does not confirm delivery.",
+      "notConfigured": "Email is not set up, so no email was sent. Share each link yourself.",
+      "unknown": "Could not check email delivery. Share each link yourself."
+    },
+    "copy": "Copy link",
+    "copyFor": "Copy link for {{email}}",
+    "copyAll": "Copy all links",
+    "copyFailed": "Could not copy. Select the links shown here.",
+    "recheck": "Check and retry",
+    "linksOnce": "These links are shown only once and were not copied.",
+    "close": "Close results",
+    "closeAnyway": "Close anyway",
+    "state": {
+      "queued": "Waiting",
+      "sending": "Sending",
+      "invited": "Invited",
+      "refused": "Refused",
+      "unclear": "No answer, the invite may exist",
+      "alreadyInvited": "Already invited",
+      "linkLost": "An invite is waiting, but its link was not received. Replace it from the pending invites.",
+      "member": "Already a member",
+      "notSent": "Not sent"
+    },
+    "sendPeople_one": "Invite {{count}} person",
+    "sendPeople_other": "Invite {{count}} people",
+    "sendAdmins_one": "Invite {{count}} admin",
+    "sendAdmins_other": "Invite {{count}} admins"
+  },
+  "tokenCreated": {
+    "title": "Token created",
+    "ready": "\"{{name}}\" is ready to use.",
+    "copyNow": "Copy this token now. It will not be shown again.",
+    "tryIt": "Test it: put the token in LEVELRAIL_TOKEN, then run this.",
+    "done": "Done"
+  },
+  "offboarding": {
+    "title": "Remove {{email}}",
+    "description": "See what this person holds, then end all of it in one run.",
+    "loading": "Checking what this person holds...",
+    "noPermission": "You need root access to remove people.",
+    "loadFailed": "Could not read what this person holds: {{reason}}",
+    "planChanged": "Something changed since you opened this. Check the list again before you continue.",
+    "runFailed": "The run did not finish: {{reason}}. Check again to see what is left.",
+    "keepUser": "Keep the account and only disable it. Sign-in is refused, the history keeps the name.",
+    "typeEmail": "Type {{email}} to confirm",
+    "keepOpen": "Keep this open until every step has a result.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "checkAgain": "Check again",
+    "running": "Ending access...",
+    "confirmDisable": "End access and disable",
+    "confirmRemove": "End access and remove",
+    "blockedTitle": "Fix this first",
+    "openTeams": "Open teams",
+    "progressLabel": "Offboarding steps",
+    "never": "never",
+    "itemOn": "{{kind}}: {{name}} on {{target}}",
+    "item": "{{kind}}: {{name}}",
+    "empty": "This person holds no tokens, sessions, invites or teams.",
+    "tokensTitle": "API tokens to revoke",
+    "token": "{{name}} ({{kind}}), last used: {{used}}, expires: {{expires}}",
+    "sessionsTitle": "Sessions to end",
+    "session": "{{browser}}, {{address}}, last seen {{seen}}",
+    "invitesTitle": "Open invites to close",
+    "teamsTitle": "Teams to leave",
+    "team": "{{name}} ({{role}})",
+    "stopsTitle": "Stops working. Save it again as another person to keep it.",
+    "staysTitle": "Keeps working. Check it yourself.",
+    "unknownTitle": "Levelrail cannot tell who set these up. Check them yourself.",
+    "blocker": {
+      "last_user": "This is the last user.",
+      "last_root": "Nobody else with root access could still sign in.",
+      "team_owner": "This person is the only owner of the team {{name}}, which is in use. Hand it to someone else first.",
+      "own_account": "This is your own account.",
+      "scim_managed": "A directory (SCIM) manages this account and would create it again. Remove the person there, or only disable the account.",
+      "sso_managed": "Signing in with {{name}} would create this account again. Remove access there, or only disable the account."
+    },
+    "step": {
+      "sign_in": "Block sign-in",
+      "tokens": "Revoke API tokens",
+      "sessions": "End sessions",
+      "invites": "Close invites",
+      "memberships": "Leave teams",
+      "account": "Remove the account",
+      "mailboxes": "Suspend mailboxes"
+    },
+    "status": {
+      "running": "Running",
+      "done": "Done",
+      "nothing_to_do": "Nothing to do",
+      "failed": "Failed",
+      "not_run": "Not run",
+      "pending": "Not finished yet"
+    },
+    "outcome": {
+      "removed": "{{email}} is removed and has no access.",
+      "disabled": "{{email}} is disabled and has no access.",
+      "incomplete": "A step failed and the rest was not run. What was revoked stays revoked. Check again to continue."
+    },
+    "kind": {
+      "pipeline": "Pipeline with privileged steps",
+      "database_sql_schedule": "Scheduled SQL",
+      "database_query_watch": "Query watch",
+      "sleep_schedule": "Sleep schedule",
+      "auto_promote": "Automatic promotion",
+      "app_expiry": "App expiry",
+      "git_connection": "Git connection",
+      "ssh_key": "SSH key",
+      "oncall_schedule": "On-call schedule",
+      "instance_invite": "Invite",
+      "team_invite": "Team invite",
+      "node_join": "Server join command"
+    },
+    "tokenKind": {
+      "user": "personal",
+      "agent": "AI agent",
+      "emergency": "emergency",
+      "system": "system"
+    },
+    "role": {
+      "owner": "owner",
+      "admin": "admin",
+      "developer": "developer",
+      "viewer": "viewer"
+    },
+    "unknown": {
+      "scheduled_tasks": "Scheduled jobs of apps",
+      "event_webhooks": "Event webhooks",
+      "shared_tokens": "Tokens without an owner that this person may have copied",
+      "node_join_tokens": "Open server join commands. Check them under Servers."
+    },
+    "keepHint": "The person cannot sign in, and their tokens, sessions, invites and teams are gone. You can enable the account again from the list of users. That brings back sign-in only.",
+    "mailboxesTitle": "Mailboxes to suspend",
+    "pendingMail": "Not finished: the mail server did not suspend {{list}}. These mailboxes still accept sign-in. Suspend them on the mail page.",
+    "enable": {
+      "action": "Enable account",
+      "title": "Enable {{email}}?",
+      "body": "The person can sign in again with their old role. Tokens, sessions, invites, teams and suspended mailboxes do not come back.",
+      "confirm": "Enable account",
+      "running": "Enabling...",
+      "cancel": "Cancel",
+      "done": "{{email}} can sign in again"
+    }
   }
 }

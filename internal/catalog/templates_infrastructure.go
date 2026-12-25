@@ -69,7 +69,7 @@ func infrastructureTemplates() []Template {
     image: pihole/pihole:2024.07.0
     ports: ["80:80"]
     environment:
-      FTLCONF_webserver_api_password: $SERVICE_PASSWORD_ADMIN
+      WEBPASSWORD: $SERVICE_PASSWORD_ADMIN
     volumes:
       - pihole_data:/etc/pihole
     healthcheck:

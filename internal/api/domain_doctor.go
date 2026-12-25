@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/domaindoctor"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
@@ -23,14 +24,14 @@ const (
 	defaultDomainDoctorProbe    = 4 * time.Second
 )
 
-// serverPublicIPs is the set the doctor may connect to: the configured
-// APP_PUBLIC_HOST and this host's detected public addresses. The request's
+// serverPublicIPs is the set the doctor may connect to: the server host
+// (configured, saved or detected) and this host's detected public addresses. The request's
 // Host header is never used, so a caller cannot widen it.
 func (rt *Router) serverPublicIPs(ctx context.Context) []string {
 	var out []string
-	if rt.publicHost != "" {
+	if host, _ := rt.liveServerHost(ctx); host != "" {
 		lctx, cancel := context.WithTimeout(ctx, domainCheckLookupTimeout)
-		out = expectedIPs(lctx, rt.lookupHost, rt.publicHost)
+		out = expectedIPs(lctx, rt.lookupHost, host)
 		cancel()
 	}
 	for _, ip := range rt.detectedPublicIPs(ctx) {
@@ -49,6 +50,7 @@ func doctorAppFacts(conds []reconcile.Condition) domaindoctor.AppFacts {
 	for _, c := range conds {
 		if c.Status == reconcile.ConditionFalse && c.Message != "" {
 			f.Detail = c.Message
+			f.DockerDown = diagnose.DockerListUnreachable(strings.ToLower(c.Message))
 			break
 		}
 	}
@@ -80,7 +82,8 @@ func (rt *Router) domainBelongsTo(ctx context.Context, svc *store.DesiredService
 // doctorFacts gathers stored state; it performs no probe of the domain.
 func (rt *Router) doctorFacts(ctx context.Context, svc *store.DesiredService, domain string, held map[string]bool) domaindoctor.Facts {
 	f := domaindoctor.Facts{Domain: domain, App: svc.Name, HeldBack: held[domain], ServerIPs: rt.serverPublicIPs(ctx),
-		ServerHost: rt.publicHost, CLIName: rt.cliName()}
+		CLIName: rt.cliName()}
+	f.ServerHost, _ = rt.liveServerHost(ctx)
 	if ip, err := rt.lanAddressFor(ctx, domain); err == nil && ip != "" {
 		f.ServerIPs = []string{ip}
 	}
@@ -96,6 +99,9 @@ func (rt *Router) doctorFacts(ctx context.Context, svc *store.DesiredService, do
 		} else {
 			f.DNSProvider, f.DNSZone = t.Provider, t.Zone
 		}
+	}
+	if f.DNSZone == "" {
+		rt.doctorDNSHost(ctx, domain, &f)
 	}
 	if s, err := rt.ingressSettings.GetIngressSettings(ctx); err == nil {
 		f.TLSTerminatedUpstream = s.TLSTerminatedUpstream
@@ -137,6 +143,22 @@ func (rt *Router) doctorFacts(ctx context.Context, svc *store.DesiredService, do
 		f.ACMEFailure = &domaindoctor.ACMEFailureFacts{Error: a.Error, Action: a.Action, Renewal: a.Renewal}
 	}
 	return f
+}
+
+// doctorDNSHost names the public DNS host of a zone no connected account holds.
+func (rt *Router) doctorDNSHost(ctx context.Context, domain string, f *domaindoctor.Facts) {
+	det, err := rt.detectDNSHost(ctx, domain)
+	if err != nil || det.Zone == "" || len(det.Nameservers) == 0 {
+		return
+	}
+	if _, _, ok := rt.findConnectedZone(ctx, det.Zone); ok {
+		return
+	}
+	f.DNSHost, f.DNSHostZone = hostLabels[det.Provider], det.Zone
+	if f.DNSHost == "" {
+		f.DNSHost = strings.Join(det.Nameservers, ", ")
+	}
+	_, f.DNSHostConnectable = hostProviders[det.Provider]
 }
 
 // runDomainDoctor loads the stored facts for domain on app name and runs

@@ -14,6 +14,8 @@ type EnvironmentPromoteApp struct {
 	ToImage   string `json:"to_image,omitempty"`
 	Status    string `json:"status"`
 	Reason    string `json:"reason,omitempty"`
+	// ScheduledDeployID is the target app's scheduled deploy when run_at was set.
+	ScheduledDeployID string `json:"scheduled_deploy_id,omitempty"`
 }
 
 // EnvironmentPromotePreview is GET .../environments/promote-preview.
@@ -32,14 +34,17 @@ type EnvironmentPromoteRequest struct {
 	Confirm    bool   `json:"confirm,omitempty"`
 	IncludeEnv bool   `json:"include_env,omitempty"`
 	Force      bool   `json:"force,omitempty"`
+	// RunAt (RFC 3339) schedules the promotions instead of running them now.
+	RunAt string `json:"run_at,omitempty"`
 }
 
 // EnvironmentPromoteResult is the outcome of a bulk promote.
 type EnvironmentPromoteResult struct {
-	BatchID  string                  `json:"batch_id,omitempty"`
-	Apps     []EnvironmentPromoteApp `json:"apps"`
-	Promoted int                     `json:"promoted"`
-	Pending  int                     `json:"pending"`
+	BatchID   string                  `json:"batch_id,omitempty"`
+	Apps      []EnvironmentPromoteApp `json:"apps"`
+	Promoted  int                     `json:"promoted"`
+	Pending   int                     `json:"pending"`
+	Scheduled int                     `json:"scheduled,omitempty"`
 }
 
 // ApprovalBatchResult is the outcome of approving a whole batch.

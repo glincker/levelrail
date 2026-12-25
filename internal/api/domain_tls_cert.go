@@ -8,12 +8,14 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/certfallback"
 	"github.com/glincker/levelrail/internal/domaindoctor"
 	"github.com/glincker/levelrail/internal/ingress"
@@ -588,6 +590,44 @@ func (rt *Router) annotateDomainIssues(ctx context.Context, rows []domainResourc
 	for i := range rows {
 		rows[i].Issues = byDomain[rows[i].Domain]
 	}
+}
+
+// pathRuleAttentionItems raises one item per visible domain whose path rules the last ingress pass refused.
+func (rt *Router) pathRuleAttentionItems(r *http.Request, abilities []string) []attention.Item {
+	reader, ok := rt.domainTLSCert.(domainConditionsReader)
+	if !ok || !hasAbility(abilities, AbilityRead) {
+		return nil
+	}
+	conds, _, _, err := reader.ListDomainConditions(r.Context())
+	if err != nil {
+		rt.logger.Warn("api: attention feed: domain conditions failed", slog.String("error", err.Error()))
+		return nil
+	}
+	conds = slices.DeleteFunc(conds, func(c store.DomainCondition) bool { return c.Code != store.DomainCondPathRuleRefused })
+	if len(conds) == 0 {
+		return nil
+	}
+	canSee, err := rt.appVisibilityFilter(r)
+	if err != nil {
+		rt.logger.Warn("api: attention feed: app visibility failed", slog.String("error", err.Error()))
+		return nil
+	}
+	domains, err := rt.domains.ListServiceDomains(r.Context())
+	if err != nil {
+		rt.logger.Warn("api: attention feed: list domains failed", slog.String("error", err.Error()))
+		return nil
+	}
+	owner := make(map[string]string, len(domains))
+	for _, d := range domains {
+		owner[d.Domain] = d.ServiceName
+	}
+	var items []attention.Item
+	for _, c := range conds {
+		if app := owner[c.Domain]; app != "" && canSee(app) {
+			items = append(items, feedItem(attention.Warning, attention.KindPathRuleRefused, c.Domain, c.Message, map[string]string{"app": app}))
+		}
+	}
+	return items
 }
 
 // certResetGate coalesces cache resets, since each one briefly drops every listener.

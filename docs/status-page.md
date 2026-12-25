@@ -217,6 +217,8 @@ def verify(secret: str, ts: str, body: bytes, sig: str, tolerance=300) -> bool:
     return hmac.compare_digest(want, sig)
 ```
 
+While a subscriber is paused, matching events are kept as missed (the newest 200). Resuming sends nothing by itself: the dashboard asks whether to send all of them, only the latest per incident, or none. Incidents unpublished since are left out, and event ids do not change. Events missed before this was added cannot be listed. From the CLI, `levelrail-cli status-page webhooks missed <id>` lists them and `resend <id> [--failed] [--latest|--skip] --yes` acts on them.
+
 Delivery is queued in the database and sent by one worker. Failures retry with exponential backoff; a delivery that uses all its attempts counts toward a failure streak, and the subscriber is paused when the streak reaches the limit. Response bodies are never stored; the delivery log keeps status codes and a truncated error. Targets must be public https hosts. Tuning:
 
 | Variable | Default |

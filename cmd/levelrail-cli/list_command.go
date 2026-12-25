@@ -131,6 +131,6 @@ func bindUseAsSourceFlags(fs *flag.FlagSet) *useRepoAsSourceRequest {
 	fs.StringVar(&req.Branch, "branch", "", "branch to deploy on push (default: the repo's default branch)")
 	fs.StringVar(&req.BuildType, "build-type", "", "dockerfile, railpack, or static (default: dockerfile)")
 	fs.StringVar(&req.BuildPath, "build-path", "", "path within the repo to build from")
-	fs.StringVar(&req.TriggerMode, "trigger-mode", "", "push or release (default: push); release deploys only on a tag push or a published github release")
+	fs.StringVar(&req.TriggerMode, "trigger-mode", "", "push or release (default: push); release deploys only on a tag push or a published release")
 	return req
 }

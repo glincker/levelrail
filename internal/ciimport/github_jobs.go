@@ -60,7 +60,7 @@ func (c *conv) githubJob(p pair, ids map[string]string, outer scopeEnv, defaultD
 		blockers = append(blockers, failStep(what, line))
 	}
 	var steps *yaml.Node
-	image, hasContainer, reusable, runsLine := "", false, false, p.line
+	image, hasContainer, reusable := "", false, false
 	for _, f := range pairs(p.val) {
 		name := path + "." + f.key
 		s, isScalar := scalar(f.val)
@@ -97,7 +97,6 @@ func (c *conv) githubJob(p pair, ids map[string]string, outer scopeEnv, defaultD
 				c.partial(f.line, name, "the container image is used")
 				continue
 			}
-			runsLine = f.line
 			image, job.RunsOn = c.runsOn(f, name, block)
 		case "container":
 			hasContainer = true
@@ -152,11 +151,6 @@ func (c *conv) githubJob(p pair, ids map[string]string, outer scopeEnv, defaultD
 		image = c.image()
 	}
 	job.Image = image
-	if len(job.Services) > 0 && len(job.RunsOn) > 0 {
-		// Services stay on the control plane node, so labels cannot also place the job.
-		c.unsupported(runsLine, path+".runs-on", "services cannot be combined with runs_on, the labels were not applied")
-		job.RunsOn = nil
-	}
 	return job
 }
 

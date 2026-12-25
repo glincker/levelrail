@@ -106,7 +106,7 @@ func setUpGitLabCIGate(t *testing.T) (*Router, *store.DB, *fakeGitLabStatuses) {
 }
 
 func gitlabGateSource(repoPath string, checks ...string) store.GitSource {
-	return store.GitSource{RepoURL: "https://gitlab.example.com/" + repoPath + ".git", WaitForCI: true, CIRequiredChecks: checks}
+	return store.GitSource{RepoURL: "https://gitlab.example.com/" + repoPath + ".git", AppAuth: true, WaitForCI: true, CIRequiredChecks: checks}
 }
 
 func TestCIGateGitLab_RequiredChecksPassDeploys(t *testing.T) {

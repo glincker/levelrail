@@ -194,7 +194,7 @@ func completionUsage(prog string) string {
   %[1]s completion zsh     print a zsh completion script
   %[1]s completion fish    print a fish completion script
   %[1]s completion powershell    print a PowerShell completion script
-  %[1]s completion install [--shell bash|zsh|fish]   write the script and print the line to add
+  %[1]s completion install [--shell bash|zsh|fish|powershell]   write the script and print the line to add
 
 Completes command and subcommand names for the CLI's full command tree
 (apps, databases, channels, and so on), plus each command's own flags after "--" and the global flags (%[2]s).

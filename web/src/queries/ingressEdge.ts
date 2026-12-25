@@ -41,6 +41,8 @@ export interface EdgeSettings {
 }
 
 export interface EdgeSettingsUpdate {
+  /** Sent after the server asked, when a new proxy is trusted. */
+  confirm_weakening?: boolean
   trusted_proxies: string
   max_header_bytes: number | null
   max_body_bytes: number | null

@@ -68,7 +68,8 @@
   "security": {
     "secure": "Sicher",
     "selfSigned": "Selbstsigniertes Zertifikat: Der Browser warnt",
-    "plain": "Nicht verschlüsselt"
+    "plain": "Nicht verschlüsselt",
+    "pending": "Zertifikat ausstehend"
   },
   "scope": {
     "internet": "Jeder im Internet",
@@ -141,5 +142,7 @@
     "updated": "Aktualisiert {{when}}",
     "domains": "Eigene Domains",
     "addDomain": "Domain hinzufügen"
-  }
+  },
+  "noAddress": "Noch keine öffentliche Adresse.",
+  "addDomain": "Domain hinzufügen"
 }

@@ -263,6 +263,9 @@ func (rt *Router) handleCreateAssetBucket(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: create asset bucket: look up destination failed", err)
 		return
 	}
+	if rt.refuseNonS3Target(w, r, req.TargetID, "an asset bucket") {
+		return
+	}
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown project_id"), projectRef(s.ProjectID)) {
 		return
 	}

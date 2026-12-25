@@ -7,6 +7,7 @@ import {
   GlobeGlassIcon,
   LayersGlassIcon,
   BugGlassIcon,
+  FileGlassIcon,
   SearchGlassIcon,
   TerminalGlassIcon,
 } from '@thesvg/ui-react'
@@ -37,6 +38,8 @@ import type { LogQuerySpec } from '../../../types/logExplorer'
 const AccessLogSearchPanel = lazy(
   () => import('../../accessLog/AccessLogSearchPanel'),
 )
+
+const AppLogFiles = lazy(() => import('../../logsearch/AppLogFiles'))
 
 function LogsSkeleton() {
   return (
@@ -146,6 +149,10 @@ export function LogsTab({ name, search, onSearchChange }: LogsTabProps) {
             <GlobeGlassIcon className="size-5" aria-hidden="true" />
             {t('accessSearch.tab')}
           </TabsTrigger>
+          <TabsTrigger value="files" className="gap-1.5">
+            <FileGlassIcon className="size-5" aria-hidden="true" />
+            {t('logFiles.tab')}
+          </TabsTrigger>
           {helpers.length > 0 ? (
             <TabsTrigger value="helpers" className="gap-1.5">
               <LayersGlassIcon className="size-5" aria-hidden="true" />
@@ -207,6 +214,13 @@ export function LogsTab({ name, search, onSearchChange }: LogsTabProps) {
         {tab === 'requests' ? (
           <Suspense fallback={null}>
             <AccessLogSearchPanel appName={name} />
+          </Suspense>
+        ) : null}
+      </TabsContent>
+      <TabsContent value="files" className="flex-1 overflow-y-auto">
+        {tab === 'files' ? (
+          <Suspense fallback={null}>
+            <AppLogFiles appName={name} />
           </Suspense>
         ) : null}
       </TabsContent>

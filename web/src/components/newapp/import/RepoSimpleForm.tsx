@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { DraftBanner } from '../../DraftBanner'
 import { useDraft } from '../../../hooks/useDraft'
 import { useTranslation } from 'react-i18next'
@@ -26,17 +26,24 @@ import {
   validateAppName,
   type SimpleFormValues,
 } from '../../../lib/repoImport'
-import type { DatabaseEdit, NewAppEdits } from '../../../lib/newApp'
+import {
+  ENV_KEY_PATTERN,
+  SECRET_KEY,
+  type DatabaseEdit,
+  type NewAppEdits,
+} from '../../../lib/newApp'
 import { DatabaseSection } from './DatabaseSection'
 import type { ImportAnalysis } from '../../../queries/importAnalyze'
 import { DeployOptions } from './DeployOptions'
+import { AppMemoryCards } from '../../AppMemoryCards'
 import {
   DEFAULT_DEPLOY_OPTIONS,
   type DeployOptionsValue,
 } from '../../../lib/deployOptions'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
-const SECRET_KEY = /secret|token|password|passwd|key|credential/i
+const EnvPaste = lazy(() => import('../EnvPaste'))
+
 const BUILD_TYPES = ['railpack', 'dockerfile', 'static'] as const
 
 interface ExtraVar {
@@ -86,6 +93,8 @@ export function RepoSimpleForm({
   const [customClicked, setCustomClicked] = useState(false)
   const customOpen = customClicked || customDomain.trim() !== ''
   const [advanced, setAdvanced] = useState<SimpleFormValues['advanced']>({})
+  const detectedMiB = Math.max(1, Math.round(analysis.memory.bytes / 1_048_576))
+  const [memory, setMemory] = useState(String(detectedMiB))
   const [submitted, setSubmitted] = useState(false)
   const [databases, setDatabases] = useState<DatabaseEdit[] | null>(null)
   const [options, setOptions] = useState<DeployOptionsValue>(
@@ -96,7 +105,11 @@ export function RepoSimpleForm({
   const domainError =
     customOpen && customDomain.trim() !== '' && !isValidDomain(customDomain)
   const missing = needed.filter((k) => (env[k.key] ?? '').trim() === '')
-  const valid = nameError === null && !domainError && missing.length === 0
+  const badKey = extra.some(
+    (v) => v.key.trim() !== '' && !ENV_KEY_PATTERN.test(v.key.trim()),
+  )
+  const valid =
+    nameError === null && !domainError && missing.length === 0 && !badKey
 
   const builder = t(
     `import.builders.${advanced.buildType ?? analysis.build.type}`,
@@ -109,6 +122,18 @@ export function RepoSimpleForm({
       ? customDomain.trim()
       : t('import.form.freeAddress')
 
+  function addPasted(entries: { key: string; value: string }[]) {
+    const required = new Set(needed.map((k) => k.key))
+    const filled = { ...env }
+    const rows = new Map(extra.map((x) => [x.key.trim(), x]))
+    entries.forEach(({ key, value }, i) => {
+      if (required.has(key)) filled[key] = value
+      else rows.set(key, { id: Date.now() + i, key, value })
+    })
+    draft.update({ env: filled })
+    setExtra([...rows.values()])
+  }
+
   function submit() {
     setSubmitted(true)
     if (!valid || deploying) return
@@ -119,7 +144,7 @@ export function RepoSimpleForm({
       name,
       env: allEnv,
       customDomain: customOpen ? customDomain : '',
-      advanced,
+      advanced: { ...advanced, memoryMb: num(memory) },
     })
     const merged = {
       ...edits,
@@ -131,7 +156,7 @@ export function RepoSimpleForm({
 
   const num = (v: string) => {
     const n = Number(v)
-    return v.trim() === '' || Number.isNaN(n) ? undefined : n
+    return v.trim() === '' || !(n > 0) ? undefined : n
   }
 
   return (
@@ -238,6 +263,14 @@ export function RepoSimpleForm({
         <PlusGlassIcon aria-hidden="true" className="size-5" />
         {t('import.form.addVar')}
       </Button>
+      <Suspense fallback={null}>
+        <EnvPaste onAdd={addPasted} />
+      </Suspense>
+      {badKey ? (
+        <p role="alert" className="text-sm text-tone-danger">
+          {t('envPaste.badKey')}
+        </p>
+      ) : null}
 
       <DatabaseSection
         analysis={analysis}
@@ -286,6 +319,17 @@ export function RepoSimpleForm({
         )}
       </Field>
 
+      <Field>
+        <FieldLabel>{t('import.form.size')}</FieldLabel>
+        <AppMemoryCards
+          value={num(memory) ?? detectedMiB}
+          detectedMiB={detectedMiB}
+          onChange={(next) => {
+            setMemory(String(next))
+          }}
+        />
+      </Field>
+
       <DeployOptions
         analysis={analysis}
         branch={branch}
@@ -306,7 +350,9 @@ export function RepoSimpleForm({
             <Input
               id="repo-adv-port"
               inputMode="numeric"
-              placeholder={String(analysis.port.value)}
+              defaultValue={
+                analysis.port.value > 0 ? String(analysis.port.value) : ''
+              }
               onChange={(e) => {
                 setAdvanced({ ...advanced, port: num(e.target.value) })
               }}
@@ -318,7 +364,7 @@ export function RepoSimpleForm({
             </FieldLabel>
             <Input
               id="repo-adv-health"
-              placeholder={analysis.health.value}
+              defaultValue={analysis.health.value}
               onChange={(e) => {
                 setAdvanced({
                   ...advanced,
@@ -334,11 +380,9 @@ export function RepoSimpleForm({
             <Input
               id="repo-adv-mem"
               inputMode="numeric"
-              placeholder={String(
-                Math.round(analysis.memory.bytes / 1_048_576),
-              )}
+              value={memory}
               onChange={(e) => {
-                setAdvanced({ ...advanced, memoryMb: num(e.target.value) })
+                setMemory(e.target.value)
               }}
             />
           </Field>
@@ -348,11 +392,12 @@ export function RepoSimpleForm({
             </FieldLabel>
             <Input
               id="repo-adv-dir"
-              placeholder={analysis.build.base_directory ?? '/'}
+              defaultValue={analysis.build.base_directory ?? ''}
+              placeholder="/"
               onChange={(e) => {
                 setAdvanced({
                   ...advanced,
-                  baseDirectory: e.target.value || undefined,
+                  baseDirectory: e.target.value.trim(),
                 })
               }}
             />
@@ -396,6 +441,7 @@ export function RepoSimpleForm({
       <div className="flex min-w-0 flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="min-w-0 text-sm text-muted-foreground" aria-live="polite">
           {t('import.summary', { builder, branch, target })}{' '}
+          {t('import.memoryNote', { memory: num(memory) ?? detectedMiB })}{' '}
           {deployOnPush ? t('import.pushOn') : t('import.pushOff')}
         </p>
         <Button type="submit" disabled={deploying} className="w-full sm:w-auto">

@@ -74,6 +74,18 @@ func (db *DB) touchSession(sessionID, userID string, now time.Time, write func()
 	return nil
 }
 
+// pendingSessionTouch is the buffered last use of a session that is not in the database yet.
+func (db *DB) pendingSessionTouch(sessionID string) (time.Time, bool) {
+	b := db.touches
+	if b == nil {
+		return time.Time{}, false
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	t, ok := b.sessions[sessionID]
+	return t.at, ok
+}
+
 func (db *DB) touchLoop() {
 	b := db.touches
 	defer close(b.done)

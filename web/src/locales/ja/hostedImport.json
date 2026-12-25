@@ -1,0 +1,33 @@
+{
+  "open": "ホスト型データベースをインポート",
+  "title": "ホスト型 Postgres からインポート",
+  "subtitle": "データを {{name}} にコピーします。",
+  "url": {
+    "label": "コピー元の接続 URL",
+    "hint": "postgres://user:password@host:port/database。一度だけ送信し、保存しません。"
+  },
+  "frozen": "コピー元への書き込みを停止しました",
+  "allowLarge": "サイズ上限を超えていてもインポートする",
+  "createRoles": "不足しているロールをこのデータベースに作成する",
+  "check": "コピー元を確認",
+  "checking": "確認中...",
+  "run": "インポートを実行",
+  "starting": "開始中...",
+  "cancel": "キャンセル",
+  "close": "閉じる",
+  "failed": "リクエストに失敗しました。",
+  "findings": "事前チェックの結果",
+  "ready": "{{source}} からインポートできます",
+  "blocked": "{{source}} のブロック項目を解消してください",
+  "replaces": "インポートすると {{name}} の内容が置き換わります。",
+  "severity": {
+    "ok": "OK",
+    "warn": "警告",
+    "block": "ブロック"
+  },
+  "status": {
+    "copying": "データをコピー中です。このウィンドウは閉じても構いません。",
+    "verified": "前回のインポートは検証済みです。確認したテーブル数: {{tables}}",
+    "failed": "前回のインポートは失敗しました: {{reason}}"
+  }
+}

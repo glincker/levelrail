@@ -57,7 +57,7 @@ func TestRunner_RunVolumeBackup_Success(t *testing.T) {
 	if got.DatabaseName != "" {
 		t.Errorf("started history DatabaseName = %q, want empty for a volume backup", got.DatabaseName)
 	}
-	if !strings.HasPrefix(got.ObjectKey, "volumes/web/data/") || !strings.HasSuffix(got.ObjectKey, ".tar") {
+	if !strings.HasPrefix(got.ObjectKey, "volumes/web/data/") || !strings.Contains(got.ObjectKey, "-bkh_1.") || !strings.HasSuffix(got.ObjectKey, ".tar") {
 		t.Errorf("object key = %q, want volumes/web/data/<timestamp>.tar shape", got.ObjectKey)
 	}
 

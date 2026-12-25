@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -17,6 +18,10 @@ type liveDomain struct {
 	redirect  *domainRedirect
 	redirects *domainRedirects
 	headers   *domainHeaders
+	// edge holds the canonical form of every other configured section by name.
+	edge map[string]map[string]any
+	// attackUntil is the live end of attack mode, kept when shield is rewritten.
+	attackUntil any
 }
 
 func domainPath(app, host, section string) string {
@@ -69,15 +74,10 @@ func (l loader) domains(ctx context.Context, res []*Resource) error {
 		if !l.st.hostAttached(app, r.Name) {
 			continue
 		}
-		live := &liveDomain{}
-		for _, section := range domainSections {
-			if _, managed := r.Fields[section]; !managed {
-				continue
-			}
-			if err := readDomainSection(ctx, l.d, app, r.Name, section, live); err != nil {
-				if err := l.st.note(r.Key(), fmt.Errorf("read %s of domain %s: %w", section, r.Name, err)); err != nil {
-					return err
-				}
+		live, err := readDomain(ctx, l.d, app, r)
+		if err != nil {
+			if err := l.st.note(r.Key(), err); err != nil {
+				return err
 			}
 		}
 		l.st.domains[r.Name] = live
@@ -85,18 +85,29 @@ func (l loader) domains(ctx context.Context, res []*Resource) error {
 	return nil
 }
 
+// domainWrite is one API call: a nil body deletes.
 type domainWrite struct {
-	section string
-	body    any
+	section, query string
+	body           any
+	order          int
+	// loosens says what this write weakens, or "".
+	loosens string
 }
 
 // domainSectionChanges compares each managed section with live and returns the writes still needed.
-func domainSectionChanges(r *Resource, live *liveDomain) ([]FieldChange, []domainWrite, error) {
+func domainSectionChanges(r *Resource, live *liveDomain, secret secretLookup) (domainDiff, error) {
 	if live == nil {
 		live = &liveDomain{}
 	}
-	var changes []FieldChange
-	var writes []domainWrite
+	var d domainDiff
+	for i := range edgeSections {
+		sec := &edgeSections[i]
+		if want, managed := r.Fields[sec.name].(map[string]any); managed {
+			if err := diffEdge(sec, want, live, secret, &d); err != nil {
+				return domainDiff{}, err
+			}
+		}
+	}
 	for _, section := range domainSections {
 		raw, managed := r.Fields[section]
 		if !managed {
@@ -108,7 +119,7 @@ func domainSectionChanges(r *Resource, live *liveDomain) ([]FieldChange, []domai
 		case sectionRedirect:
 			var v domainRedirect
 			if err := remarshal(raw, &v); err != nil {
-				return nil, nil, err
+				return domainDiff{}, err
 			}
 			clearing, configured = v.Clear, live.redirect != nil
 			want, body = v, map[string]any{"target_url": v.To, "status_code": v.Status}
@@ -120,7 +131,7 @@ func domainSectionChanges(r *Resource, live *liveDomain) ([]FieldChange, []domai
 		case sectionRedirects:
 			var v domainRedirects
 			if err := remarshal(raw, &v); err != nil {
-				return nil, nil, err
+				return domainDiff{}, err
 			}
 			clearing, configured = v.Clear, live.redirects != nil
 			want, body = v, v.policy()
@@ -132,7 +143,7 @@ func domainSectionChanges(r *Resource, live *liveDomain) ([]FieldChange, []domai
 		case sectionHeaders:
 			var v domainHeaders
 			if err := remarshal(raw, &v); err != nil {
-				return nil, nil, err
+				return domainDiff{}, err
 			}
 			clearing, configured = v.Clear, live.headers != nil
 			want, body = v, v.policy()
@@ -142,20 +153,21 @@ func domainSectionChanges(r *Resource, live *liveDomain) ([]FieldChange, []domai
 				have = domainHeaders{}
 			}
 		}
-		if clearing {
-			if configured {
-				changes = append(changes, flatChanges(section, toMap(have), nil)...)
-				writes = append(writes, domainWrite{section: section})
-			}
+		if clearing && !configured || !clearing && reflect.DeepEqual(toMap(want), toMap(have)) {
 			continue
 		}
-		if reflect.DeepEqual(toMap(want), toMap(have)) {
-			continue
+		var old, next map[string]any
+		if configured {
+			old = toMap(have)
 		}
-		changes = append(changes, flatChanges(section, toMap(have), toMap(want))...)
-		writes = append(writes, domainWrite{section: section, body: body})
+		write := domainWrite{section: section}
+		if !clearing {
+			next, write.body = toMap(want), body
+		}
+		d.put(flatChanges(section, old, next), []domainWrite{write}, domainLoosens[section], old, next)
 	}
-	return changes, writes, nil
+	slices.SortStableFunc(d.writes, func(a, b domainWrite) int { return a.order - b.order })
+	return d, nil
 }
 
 // flatChanges diffs two section maps one key deep.
@@ -175,9 +187,7 @@ func flatChanges(section string, have, want map[string]any) []FieldChange {
 			continue
 		}
 		c := FieldChange{Path: section + "." + k, Op: OpChange}
-		if k == "to" {
-			o, n = hideTarget(o), hideTarget(n)
-		}
+		o, n = safeDomainValue(k, o), safeDomainValue(k, n)
 		if inOld {
 			c.Old = showDomainValue(o)
 		} else {
@@ -193,7 +203,20 @@ func flatChanges(section string, have, want map[string]any) []FieldChange {
 	return out
 }
 
-// hideTarget replaces a redirect target that may hold a credential.
+// safeDomainValue hides credentials in addresses and reduces page text to a digest.
+func safeDomainValue(key string, v any) any {
+	switch key {
+	case "to", "url", "redirectUrl", "authUrl":
+		return hideTarget(v)
+	case "body":
+		if s, ok := v.(string); ok {
+			return textDigest(s)
+		}
+	}
+	return v
+}
+
+// hideTarget replaces an address that may hold a credential.
 func hideTarget(v any) any {
 	s, ok := v.(string)
 	if !ok || s == "" {
@@ -236,17 +259,14 @@ func showDomainValue(v any) string {
 		return "[" + strings.Join(parts, ", ") + "]"
 	case map[string]any:
 		var name string
-		for _, op := range []string{"set", "add"} {
+		for _, op := range []string{"set", "add", "name"} {
 			if n, ok := t[op].(string); ok {
 				name = n
 			}
 		}
 		parts := make([]string, 0, len(t))
 		for _, k := range sortedKeys(t) {
-			s := showDomainValue(t[k])
-			if k == "to" {
-				s = showDomainValue(hideTarget(t[k]))
-			}
+			s := showDomainValue(safeDomainValue(k, t[k]))
 			if k == "value" && headerLooksSecret(name, s) {
 				s = "(hidden)"
 			}
@@ -257,22 +277,30 @@ func showDomainValue(v any) string {
 	return fmt.Sprint(v)
 }
 
-func (x *executor) writeDomain(ctx context.Context, app, host string, writes []domainWrite) error {
+// writeDomain sends the writes in order and stops at the first failure. guarded is
+// false only while a protection is still missing.
+func (x *executor) writeDomain(ctx context.Context, app, host string, writes []domainWrite) (guarded bool, err error) {
 	for _, w := range writes {
 		method := http.MethodPut
 		if w.body == nil {
 			method = http.MethodDelete
 		}
-		if err := x.do(ctx, method, domainPath(app, host, w.section), w.body, nil); err != nil {
-			return fmt.Errorf("%s of domain %s: %w", w.section, host, err)
+		if err := x.do(ctx, method, domainPath(app, host, w.section)+w.query, w.body, nil); err != nil {
+			return w.order != writeGuard, fmt.Errorf("%s of domain %s: %w", w.section, host, err)
+		}
+		if w.loosens != "" {
+			x.weakened = append(x.weakened, w.loosens)
 		}
 	}
-	return nil
+	return true, nil
 }
 
 // domainDocs emits a Domain document for each attached host that has any section configured.
 func (e *exporter) domainDocs(ctx context.Context, a wireApp) error {
 	for _, host := range sortedUnique(a.Domains) {
+		if e.opts.Domain != "" && host != e.opts.Domain {
+			continue
+		}
 		live := &liveDomain{}
 		for _, section := range domainSections {
 			err := readDomainSection(ctx, e.d, a.Name, host, section, live)
@@ -302,7 +330,10 @@ func (e *exporter) domainDocs(ctx context.Context, a wireApp) error {
 				spec[sectionHeaders] = *v
 			}
 		}
-		if len(spec) > 1 {
+		if err := e.edgeSpec(ctx, a, host, spec); err != nil {
+			return err
+		}
+		if len(spec) > 1 || e.opts.Domain != "" {
 			e.docs = append(e.docs, outDoc{Version: SchemaVersion, Kind: KindDomain, Metadata: outMeta{Name: host}, Spec: spec})
 		}
 	}

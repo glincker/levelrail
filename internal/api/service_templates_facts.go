@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/catalog"
+	"github.com/glincker/levelrail/internal/version"
 )
 
 // templateListing says who stands behind a catalog entry.
@@ -33,13 +34,18 @@ type templateFacts struct {
 	NeedsDomain bool `json:"needs_domain,omitempty"`
 	// UpdatedAt is the date the template files last changed, YYYY-MM-DD.
 	UpdatedAt string `json:"updated_at,omitempty"`
+	// AddedIn is the release that first shipped the template, without the leading v.
+	AddedIn string `json:"added_in,omitempty"`
+	// NewInVersion is true when that release is the running one.
+	NewInVersion bool `json:"new_in_version,omitempty"`
 }
 
-func factsFor(id string) templateFacts {
-	m, ok := catalog.MarketplaceByID(id)
+func factsFor(tpl catalog.Template) templateFacts {
+	m, ok := catalog.MarketplaceByID(tpl.ID)
 	if !ok {
 		return templateFacts{}
 	}
+	addedIn, isNew := catalog.AddedIn(tpl, version.Version)
 	return templateFacts{
 		License:      m.License,
 		Listing:      &templateListing{By: m.Listing.By, VendorOrg: m.Listing.VendorOrg},
@@ -49,9 +55,11 @@ func factsFor(id string) templateFacts {
 		Status:       m.Status,
 		StatusReason: m.StatusReason,
 		ReplacedBy:   m.ReplacedBy,
-		Preview:      catalog.IsPreview(id),
+		Preview:      catalog.IsPreview(tpl.ID),
 		NeedsDomain:  m.NeedsDomain,
 		UpdatedAt:    m.UpdatedAt,
+		AddedIn:      addedIn,
+		NewInVersion: isNew,
 	}
 }
 

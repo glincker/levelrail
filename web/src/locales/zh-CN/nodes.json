@@ -1,21 +1,29 @@
 {
+  "waitingDeploy": {
+    "title": "有部署正在等待节点 {{node}}",
+    "body": "节点恢复并重新通过所有检查后会自动执行，等待截止时间为 {{until}}。更新的部署会替换它。",
+    "cancel": "取消部署"
+  },
   "neverConnected": {
     "badge": "从未连接",
     "title": "此节点已注册，但其 agent 从未连接",
-    "description": "加入令牌已被使用，因此 agent 无法自行重试。请检查主机上的 agent 日志（例如，身份目录可能不可写），然后清理此节点，并使用新的加入令牌重新注册。从未连接的节点在一段时间后也会被自动移除。",
+    "description": "加入令牌已被使用,代理无法自行重试。请在主机上查看代理日志(例如身份目录可能不可写),然后为此节点获取新的加入命令,或将其删除。从未连接的节点在一段时间后也会被自动删除。",
     "cleanUp": "清理节点",
     "cleaningUp": "清理中",
     "cleanedUp": "已移除 {{name}}，该名称可再次使用",
     "token": "加入令牌",
     "tokenState": "已使用",
-    "tokenFix": "agent 无法使用该令牌重试。请清理后，使用新令牌重新注册。",
+    "tokenFix": "代理无法用它重试。请为此节点获取新的加入命令。",
     "agent": "Agent 连接",
     "agentState": "从未连接",
     "agentFix": "从未连接的节点也会在一段时间后被自动移除。",
     "host": "主机上的身份目录",
     "hostState": "未检查",
     "hostFix": "服务器无法访问该主机。请查看 agent 日志，例如目录不可写的情况。",
-    "logs": "Agent 日志，在节点上运行"
+    "logs": "Agent 日志，在节点上运行",
+    "newCommand": "新的加入命令",
+    "waiting": "正在等待代理。请在节点上运行新命令;节点连接后本页面会更新。",
+    "connected": "{{name}} 已连接"
   },
   "join": {
     "trigger": "添加节点",
@@ -274,7 +282,7 @@
   },
   "allocation": {
     "title": "容量",
-    "description": "此节点上的应用和数据库所请求的资源，与节点可分配的资源之比。",
+    "description": "此节点上的应用、数据库和预留空间所请求的资源，与节点可分配的资源之比。",
     "dimension": {
       "cpu": "CPU",
       "memory": "内存",
@@ -396,9 +404,11 @@
   "uncordon": {
     "trigger": "取消隔离",
     "title": "取消隔离“{{name}}”？",
-    "description": "此节点会重新开始接受新的应用和数据库放置。不会自动把任何内容迁回它。",
+    "description": "此节点会重新开始接受新的应用和数据库放置。排空时迁走的应用不会自动迁回。",
     "confirm": "取消隔离节点",
-    "done": "节点“{{name}}”已取消隔离。"
+    "done": "节点“{{name}}”已取消隔离。",
+    "undoDrain": "撤销排空",
+    "deleting": "此节点的服务器正在删除，无法重新投入使用。"
   },
   "delete": {
     "trigger": "删除",
@@ -406,7 +416,11 @@
     "description": "这只会从注册表中移除该节点。它不会排空该节点，也不会停止其 agent。如果 agent 仍在运行，它会保持连接，其工作负载也会继续运行。",
     "confirm": "删除节点",
     "deleting": "删除中...",
-    "deleted": "节点“{{name}}”已删除。"
+    "deleted": "节点“{{name}}”已删除。",
+    "blockedTitle": "\"{{name}}\" 上仍有工作负载在运行",
+    "blockedDescription": "请先排空服务器。以下应用和数据库部署在其上。",
+    "blockedList": "此服务器上的工作负载",
+    "drainFirst": "先排空"
   },
   "sshVerify": {
     "verifyButton": "验证服务器",
@@ -794,7 +808,7 @@
   "offlineApp": {
     "title": "节点 {{node}} 已离线，已有 {{since}}未见到",
     "titleUnknown": "节点 {{node}} 已离线",
-    "body": "容器仍在其上运行，但 mesh 入口已中断，在节点恢复之前无法更改此应用。",
+    "body": "容器仍在其上运行，但 mesh 入口已中断。新的部署会等到节点恢复后执行，其他更改会被拒绝。",
     "view": "查看节点"
   },
   "taints": {
@@ -905,19 +919,6 @@
     "loading": "正在加载阈值...",
     "invalid": "请使用 1 到 100 之间的整数，或留空使用默认值。",
     "description_other": "留空的字段沿用平台默认值。CPU 和内存告警会在连续 {{count}} 次评估超过限制后触发。"
-  },
-  "provisionDestroy": {
-    "trigger": "销毁服务器",
-    "title": "销毁服务器“{{name}}”？",
-    "description": "这会永久删除 {{provider}} 上的云服务器并移除该节点。服务器删除后，服务商将停止计费。此操作无法撤销。",
-    "confirm": "销毁服务器",
-    "destroying": "正在销毁...",
-    "destroyed": "服务器“{{name}}”已销毁。",
-    "workloadsTitle": "此节点仍在运行工作负载",
-    "workloadsBody": "请先排空，或直接销毁。其上的应用和数据库将丢失。",
-    "force": "仍然销毁，我接受此节点上的工作负载丢失",
-    "statusDestroying": "销毁中",
-    "statusDestroyed": "已销毁"
   },
   "provisionGuard": {
     "title": "已达到服务器数量上限",
@@ -1255,6 +1256,7 @@
     "stealLine": "窃取 {{steal}}",
     "alertsTitle": "CPU 告警",
     "alertsHint": "内置告警覆盖所有服务器和应用。关闭开关即可停用。",
+    "alertsRootOnly": "只有 root 账户可以更改这些告警。",
     "alertsError": "无法加载内置告警。",
     "alertsNone": "此服务器没有内置 CPU 告警。",
     "allAlerts": "全部告警",
@@ -1477,5 +1479,41 @@
     "amount": "{{used}} / {{total}}",
     "memory": "内存",
     "disk": "磁盘"
+  },
+  "filter": {
+    "search": "按名称、地址或区域筛选",
+    "state": "按状态筛选",
+    "states": {
+      "online": "在线",
+      "offline": "离线",
+      "pending": "待处理",
+      "cordoned": "已封锁",
+      "outdated": "代理版本过旧"
+    },
+    "noMatch": "没有已加载的服务器符合此筛选条件。"
+  },
+  "lifecycle": {
+    "state": {
+      "creating": "创建中",
+      "enrolling": "注册中",
+      "ready": "就绪",
+      "offline": "离线",
+      "cordoned": "已隔离",
+      "draining": "排空中",
+      "drained": "已排空",
+      "deleting": "删除中",
+      "delete_failed": "删除失败",
+      "failed": "失败",
+      "deleted": "已删除"
+    },
+    "since": "自 {{when}} 起",
+    "providerAnswer": "最近的答复：{{answer}}",
+    "failedReason": "原因：{{reason}}",
+    "tryAgain": "重试",
+    "deletingTitle": "正在删除云服务器",
+    "failedTitle": "云服务器未能删除，可能仍在计费",
+    "cardTitle": "处理中的云服务器（{{count}}）",
+    "cardDescription": "正在创建或删除的服务器。已删除的服务器会保留在此处，直到服务商确认它已不存在。",
+    "loadError": "无法加载云服务器：{{message}}"
   }
 }

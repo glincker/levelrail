@@ -76,6 +76,8 @@ type ProxyRoute struct {
 	WAF *WAFConfig
 	// AuthGate, if non-nil, sends every request to an auth service first.
 	AuthGate *AuthGate
+	// PreviewGuest, if non-nil, lets a preview guest link stand in for BasicAuth and AuthGate.
+	PreviewGuest *AuthGate
 	// ErrorPages, if non-empty, replaces the response for each listed
 	// status code with the operator's own HTML, covering both a status
 	// the backend itself returns (via ReverseProxyHandler.HandleResponse)
@@ -288,6 +290,9 @@ type StaticRoute struct {
 	// BasicAuth, if non-nil, puts the same basic auth handler a ProxyRoute
 	// gets ahead of the file server, so a gated static site is not public.
 	BasicAuth *BasicAuthAccount
+	// AuthGate, if non-nil, sends every request to an auth service first. Such a site serves its files
+	// only: Proxies and forms are left out, and no shared cache may keep a response.
+	AuthGate *AuthGate
 	// FormsDial and FormsApp, when both set, send /_forms/<name> on these
 	// hosts to the control plane's form endpoint for that app, same-origin.
 	FormsDial    string
@@ -467,10 +472,12 @@ type RoutesOptions struct {
 	// every non-wildcard host still gets: HTTP-01 cannot solve a
 	// wildcard identifier. Nil reproduces this package's prior behavior
 	// exactly, wildcard hosts included, byte-identical to before this
-	// field existed. Exactly one provider is ever active per reconcile
-	// pass; internal/reconcile/ingress resolves which one (and its
+	// field existed. internal/reconcile/ingress resolves it (and its
 	// credentials) from the operator-facing settings and internal/secrets.
 	DNSProvider DNS01Provider
+	// DNSProviderFor names the provider that holds a DNS-01 host's zone when
+	// several are connected. A nil func or a nil answer means DNSProvider.
+	DNSProviderFor func(host string) DNS01Provider
 	// DNS01AllHosts makes DNS-01 the challenge for every host, not only
 	// wildcards, so servers behind CGNAT or a closed port 80 can still
 	// issue. Ignored without a DNSProvider, so routing never depends on it.
@@ -478,6 +485,9 @@ type RoutesOptions struct {
 	// DNS01Hosts are single hosts that use DNS-01 while every other host
 	// keeps its own challenge. Ignored when no DNSProvider is set.
 	DNS01Hosts []string
+	// DNS01Allowed limits DNS-01 to the hosts it accepts, wildcards included;
+	// the rest use HTTP-01. Nil means the provider can write to every zone.
+	DNS01Allowed func(host string) bool
 	// PreviewWildcard requests one DNS-01 wildcard certificate for the preview
 	// domain. Ignored without a DNSProvider.
 	PreviewWildcard PreviewWildcard
@@ -660,13 +670,19 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		if opts.RequestStats {
 			staticHandle = append([]any{opts.requestStatsHandler(r.Hosts[0])}, staticHandle...)
 		}
-		if r.BasicAuth != nil {
-			staticHandle = append([]any{NewBasicAuthHandler(r.BasicAuth.Username, r.BasicAuth.Password)}, staticHandle...)
+		access, err := accessHandlers(r.BasicAuth, r.AuthGate, nil)
+		if err != nil {
+			return nil, fmt.Errorf("ingress: build routes config: static route %d: %w", i, err)
 		}
-		routes = append(routes, r.proxyRoutes()...)
-		if fr, ok := r.formsRoute(); ok {
-			routes = append(routes, fr)
+		if r.AuthGate != nil {
+			staticHandle = append([]any{newPrivateResponseHandler()}, staticHandle...)
+		} else {
+			routes = append(routes, r.proxyRoutes()...)
+			if fr, ok := r.formsRoute(); ok {
+				routes = append(routes, fr)
+			}
 		}
+		staticHandle = append(access, staticHandle...)
 		routes = append(routes, Route{
 			Match:  []Matcher{{Host: r.Hosts}},
 			Handle: staticHandle,
@@ -730,6 +746,9 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 	allHosts = append(allHosts, stableHosts...)
 
 	routes = exactHostsFirst(routes)
+	if guard, ok := lanOnlyRoute(allHosts); ok {
+		routes = append([]Route{guard}, routes...)
+	}
 	if opts.Firewall {
 		routes = append([]Route{{Handle: []any{NewFirewallHandler()}}}, routes...)
 	}
@@ -857,6 +876,8 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 			internalOnly = slices.Concat(internalOnly, internalSubjects(cfg.Apps.TLS, opts.InternalSuffixes))
 		}
 		internalIssuerHosts(cfg.Apps.TLS, internalOnly)
+		// Last, so only hosts that really order over DNS-01 are asked about.
+		splitDNSProviders(cfg.Apps.TLS, opts)
 
 		if opts.Inherited.Active() {
 			disableHTTPChallenge(cfg.Apps.TLS)
@@ -994,20 +1015,13 @@ func proxyHandle(opts *RoutesOptions, i int, r ProxyRoute) ([]any, error) {
 	}
 	handle = applyUpstreamTimeouts(handle, r.ReadTimeout, r.WriteTimeout)
 	handle = applyDomainTuning(handle, r.Tuning)
-	if r.AuthGate != nil {
-		// After WAF, rate limit and basic auth, before cache and the proxy.
-		gate, err := r.AuthGate.handlers()
-		if err != nil {
-			return nil, fmt.Errorf("ingress: build routes config: route %d auth gate: %w", i, err)
-		}
-		handle = append(gate, handle...)
+	// Prepended, not appended: Caddy runs a route's handlers in order, so authentication
+	// must answer before reverse_proxy ever dials the backend. It sits after WAF and rate limit.
+	access, err := accessHandlers(r.BasicAuth, r.AuthGate, r.PreviewGuest)
+	if err != nil {
+		return nil, fmt.Errorf("ingress: build routes config: route %d auth gate: %w", i, err)
 	}
-	if r.BasicAuth != nil {
-		// Prepended, not appended: Caddy runs a route's handlers in
-		// order, so authentication must short-circuit with 401 before
-		// reverse_proxy ever dials the backend.
-		handle = append([]any{NewBasicAuthHandler(r.BasicAuth.Username, r.BasicAuth.Password)}, handle...)
-	}
+	handle = append(access, handle...)
 	if r.WAF != nil {
 		// Prepended ahead of BasicAuth too: a malicious or excessive
 		// request should be rejected or throttled before this route

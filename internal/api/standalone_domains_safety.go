@@ -84,11 +84,8 @@ func (rt *Router) standaloneDomainOwner(ctx context.Context, domain string) stri
 		}
 	}
 	if svcs, err := rt.apps.ListDesiredServices(ctx); err == nil {
-		res := rt.fallbackResolver(ctx)
-		for _, svc := range svcs {
-			if d, ok := res.Domain(svc.Name); ok && strings.EqualFold(d, domain) {
-				return fmt.Sprintf("app %q (its automatic hostname)", svc.Name)
-			}
+		if app := automaticHostOwner(rt.servedResolvers(ctx), svcs, domain); app != "" {
+			return fmt.Sprintf("app %q (its automatic hostname)", app)
 		}
 	}
 	return rt.platformDomainOwner(ctx, domain)
@@ -129,6 +126,19 @@ func (rt *Router) platformHostSet(ctx context.Context) (map[string]string, error
 		if err == nil {
 			add(s.PrimaryDomain, "the dashboard (primary domain)")
 		}
+		// Old hosts still receive admin session cookies until the move is finished.
+		previous, err := rt.ingressSettings.PreviousDashboardHosts(ctx)
+		if readErr(err) {
+			return nil, fmt.Errorf("read previous dashboard hosts: %w", err)
+		}
+		for _, h := range previous {
+			add(comparableHost(h), "the dashboard (previous domain)")
+		}
+		saved, err := rt.ingressSettings.GetDashboardURL(ctx)
+		if readErr(err) {
+			return nil, fmt.Errorf("read dashboard url: %w", err)
+		}
+		add(urlHost(saved), "the dashboard (dashboard URL)")
 	}
 	if rt.registry != nil {
 		s, err := rt.registry.GetRegistrySettings(ctx)

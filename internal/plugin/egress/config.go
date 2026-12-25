@@ -27,7 +27,8 @@ type Config struct {
 	MaxTunnels int
 	// BytesPerMinute caps traffic per plugin in both directions combined.
 	BytesPerMinute int64
-	// AllowPrivate lets targets that resolve to internal addresses through.
+	// AllowPrivate lets targets that resolve to internal addresses through,
+	// except link-local and cloud metadata addresses.
 	// The caller decides it, usually from EnvAllowPrivate.
 	AllowPrivate bool
 }

@@ -3,7 +3,9 @@
     "askAi": "AIに質問",
     "review": "確認",
     "retryCopy": "コピーを再試行",
-    "openDatabase": "データベースを開く"
+    "openDatabase": "データベースを開く",
+    "runAgain": "再実行",
+    "openTasks": "タスクを開く"
   },
   "fleet": {
     "reserved": {
@@ -169,7 +171,8 @@
       "canceled": "キャンセル済み",
       "pending": "ノードの復帰まで待機中",
       "refused": "拒否"
-    }
+    },
+    "connectRepo": "リポジトリを接続"
   },
   "strip": {
     "unchecked": "一部を確認できないため、状態は不明です",
@@ -203,7 +206,9 @@
       "grid": "グリッド表示",
       "list": "リスト表示"
     },
-    "open": "{{domain}} を開く"
+    "open": "{{domain}} を開く",
+    "clearSearch": "検索をクリア",
+    "logs": "{{name}} のログ"
   },
   "widgets": {
     "attention": "おすすめの次のステップ",
@@ -466,6 +471,7 @@
     "afternoonPlain": "こんにちは",
     "eveningPlain": "こんばんは",
     "latePlain": "遅くまでお疲れさまです",
+    "firstRun": "アプリはまだありません。下から最初のアプリを公開しましょう。",
     "failing_other": "{{count}} 件のアプリが失敗しています",
     "disk": "ディスク使用率 {{percent}}%",
     "backups_other": "{{count}} 件のリソースでバックアップの確認が必要です",
@@ -479,6 +485,21 @@
     "nameDismiss": "後で"
   },
   "problems": {
+    "run": {
+      "backupStarted": "{{name}} をバックアップ中です",
+      "backupDone": "{{name}} のバックアップが成功しました",
+      "backupFailed": "{{name}} のバックアップに失敗しました: {{error}}",
+      "drillStarted": "{{name}} の復元テストを実行中です",
+      "drillDone": "{{name}} の復元テストに合格しました",
+      "drillFailed": "{{name}} の復元テストに失敗しました: {{error}}",
+      "noTarget": "{{name}} にはバックアップ先がありません。データベースを開いて設定してください。",
+      "noBackup": "{{name}} にはテストできる成功したバックアップがまだありません。",
+      "slow": "まだ実行中です。{{name}} を開いて確認してください。",
+      "notRecorded": "サーバーにこの実行の記録がありません。サーバーログを確認してください。",
+      "taskStarted": "{{name}} のタスクを実行中です",
+      "taskDone": "{{name}} のタスクは成功しました",
+      "taskFailed": "{{name}} のタスクは失敗しました: {{error}}"
+    },
     "critical": "重大",
     "warning": "警告",
     "actionFor": "{{action}}: {{title}}",
@@ -523,9 +544,12 @@
       "capacity": "ディスクかメモリの空きが少なくなっています。",
       "node": "サーバーからの応答が途絶えています。",
       "cert": "訪問者にセキュリティ警告が表示される可能性があります。",
-      "generic": "サーバーの報告内容は詳細で確認できます。"
+      "generic": "サーバーの報告内容は詳細で確認できます。",
+      "task": "スケジュールされたタスクが失敗し続けています。"
     },
     "action": {
+      "backupNow": "今すぐバックアップ",
+      "drill": "テストを実行",
       "recreate": "新しいコンテナで再起動",
       "restart": "再起動",
       "rollback": "ロールバック",
@@ -534,7 +558,8 @@
       "seeCheck": "チェックを見る",
       "backup": "バックアップを設定",
       "review": "確認",
-      "retryCopy": "コピーを再試行"
+      "retryCopy": "コピーを再試行",
+      "runTask": "再実行"
     }
   },
   "rail": {

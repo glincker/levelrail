@@ -15,6 +15,7 @@ import { appKeys } from './apps'
 import { deployKeys } from './deploys'
 import { deployAttemptKeys } from './deployAttempts'
 import { deployApprovalKeys } from './deployApprovals'
+import { scheduledDeployKeys, type ScheduledDeploy } from './scheduledDeploys'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 export const promoteKeys = {
@@ -69,6 +70,7 @@ export interface PromoteAppPlan {
   reason?: string
   sbom_url?: string
   warnings?: string[]
+  scheduled_deploy_id?: string
 }
 
 export interface PromoteEnvDiff {
@@ -79,7 +81,8 @@ export interface PromoteEnvDiff {
 export interface PromotePreview {
   apps: PromoteAppPlan[]
   env_diff: PromoteEnvDiff[]
-  changed: boolean
+  // How many apps would change.
+  changed: number
   needs_approval: boolean
   needs_confirmation: boolean
 }
@@ -90,6 +93,8 @@ export interface PromoteRequest {
   confirm: boolean
   include_env: boolean
   force: boolean
+  // RFC 3339; schedules the promotions instead of running them.
+  run_at?: string
 }
 
 export interface PromoteResult {
@@ -97,6 +102,7 @@ export interface PromoteResult {
   apps: PromoteAppPlan[]
   promoted: number
   pending: number
+  scheduled?: number
 }
 
 interface PromoteAppInput {
@@ -111,15 +117,19 @@ interface PromoteAppInput {
   overrideSoak?: boolean
   overrideFreeze?: boolean
   overrideReason?: string
+  // RFC 3339; schedules the promotion, which takes no override.
+  runAt?: string
 }
 
 // PromoteAppResult mirrors triggerDeploy's own TriggerDeployResult
 // (queries/deploys.ts): a flat { name, image } on the wire for the
 // common case, or pending_approval instead when the destination
 // environment is protected and this was accepted as a pending approval
-// rather than applied.
+// rather than applied, or scheduled when runAt was sent.
 export type PromoteAppResult =
-  { name: string; image: string } | { pending_approval: DeployApprovalResource }
+  | { name: string; image: string }
+  | { pending_approval: DeployApprovalResource }
+  | { scheduled: ScheduledDeploy }
 
 export function isPendingPromoteApproval(
   result: PromoteAppResult,
@@ -132,6 +142,12 @@ export function isPendingPromoteApproval(
   )
 }
 
+export function isScheduledPromotion(
+  result: PromoteAppResult,
+): result is { scheduled: ScheduledDeploy } {
+  return 'scheduled' in result && result.scheduled != null
+}
+
 export async function promoteApp(
   appName: string,
   input: PromoteAppInput,
@@ -140,7 +156,10 @@ export async function promoteApp(
     `/api/v1/apps/${encodeURIComponent(appName)}/promote`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(input.runAt ? { 'Idempotency-Key': crypto.randomUUID() } : {}),
+      },
       body: JSON.stringify({
         to: input.to,
         target: input.target || undefined,
@@ -152,6 +171,7 @@ export async function promoteApp(
         override_reason: input.overrideFreeze
           ? input.overrideReason
           : undefined,
+        run_at: input.runAt,
       }),
     },
   )
@@ -180,6 +200,12 @@ export function usePromoteApp(appName: string) {
       if (isPendingPromoteApproval(result)) {
         void queryClient.invalidateQueries({
           queryKey: deployApprovalKeys.all,
+        })
+        return
+      }
+      if (isScheduledPromotion(result)) {
+        void queryClient.invalidateQueries({
+          queryKey: scheduledDeployKeys.list(result.scheduled.service_name),
         })
         return
       }

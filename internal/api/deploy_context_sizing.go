@@ -107,7 +107,7 @@ func (rt *Router) admitPreviewSizing(ctx context.Context, appName string, servic
 	if err != nil || owner == nil {
 		return err
 	}
-	release, denial, err := rt.admitQuota(ctx, owner.ProjectID, store.ResourceOwner{}, delta)
+	release, denial, err := rt.admitQuota(ctx, owner.ProjectID, delta)
 	if err != nil {
 		return fmt.Errorf("check preview quota: %w", err)
 	}

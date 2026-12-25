@@ -1,6 +1,7 @@
 package deploysafety
 
 import (
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -30,6 +31,13 @@ type WatchStatus struct {
 	Reason  string
 	Message string
 	Notice  string
+}
+
+// WatchStopped reports whether an operator ended a release's watch early.
+func WatchStopped(events []store.DeployGateEvent) bool {
+	return slices.ContainsFunc(events, func(e store.DeployGateEvent) bool {
+		return e.Phase == PhaseWatch && e.Status == StatusStopped
+	})
 }
 
 // WatchStatusOf folds a release's gate timeline (oldest first) into its

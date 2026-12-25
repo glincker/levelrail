@@ -1,0 +1,110 @@
+{
+  "card": {
+    "setAside": "Nada parece ser datos, pero el próximo despliegue borrará archivos modificados que se consideraron de arranque, código o sistema. Cantidad: {{files}}. La mayoría está en {{where}}.",
+    "title": "Archivos que borrará el próximo despliegue",
+    "lastCopy": "Última copia de archivos del contenedor",
+    "summary": "{{app}} guarda {{size}} en {{where}} que el próximo despliegue o reinicio borrará, porque no hay ningún volumen montado ahí.",
+    "incomplete": "No se encontraron archivos en riesgo, pero no se pudieron revisar todos.",
+    "keep": "Conservar estos archivos",
+    "refused": "No se pueden conservar ahora: {{why}}",
+    "checkAgain": "Volver a comprobar",
+    "checking": "Comprobando...",
+    "startAgain": "Intentar de nuevo"
+  },
+  "giveUp": {
+    "button": "Iniciar sin los archivos",
+    "title": "¿Iniciar la app sin sus archivos?",
+    "text": "Los archivos que solo existen en el contenedor antiguo se borran para siempre. Copia antes lo que necesites. Los volúmenes con una copia no se borran."
+  },
+  "ended": {
+    "given_up": "La app se inició sin los archivos de su contenedor antiguo.",
+    "done": "Los archivos se conservaron y la app funciona con ellos.",
+    "kept_not_ready": "Los archivos están a salvo en su volumen, pero la app aún no está lista.",
+    "failed": "Los archivos no se guardaron.",
+    "stopped": "La app queda retenida hasta que sus archivos estén a salvo.",
+    "where": "{{path}} está en el volumen {{volume}}",
+    "backup": "Programar copias de seguridad de este volumen"
+  },
+  "note": {
+    "not_copied": "No se copian las capacidades de archivo, los atributos extendidos ni los bits setuid o setgid. Sí se copian nombres, propietarios, permisos y contenido.",
+    "offline": "La app se detiene mientras se copian sus archivos, así no se pierde ninguna escritura. Después arranca de nuevo.",
+    "old_files": "El contenedor antiguo y sus archivos se borran en cuanto el volumen forma parte de la app. Desde entonces la única copia está en el volumen.",
+    "hides_image": "Un volumen oculta los archivos que una imagen más nueva traiga en la misma carpeta.",
+    "pending_changes": "Cambios guardados que aún no están activos: {{count}}. El reinicio los activa: {{keys}}",
+    "incomplete": "No se pudieron revisar todos los archivos, así que el reinicio puede borrar algunos que no aparecen aquí.",
+    "other_files": "Otros archivos modificados que no se conservan: {{count}}. Parecen de arranque, caché o sistema.",
+    "declare": "Un archivo compose o app.yaml reemplaza los volúmenes en su próximo despliegue. Añade antes estas líneas o los archivos volverán a quedar fuera."
+  },
+  "notChecked": {
+    "other_server": "No se comprobaron los archivos del contenedor: la app se ejecuta en otro servidor.",
+    "engine_unsupported": "No se comprobaron los archivos del contenedor: este motor de contenedores no puede listarlos.",
+    "static_site": "Un sitio estático no tiene un contenedor propio que comprobar.",
+    "cluster": "No se comprobaron los archivos del contenedor: la app se ejecuta en un clúster.",
+    "not_running": "No se comprobaron los archivos del contenedor: la app no está en ejecución.",
+    "unreadable": "No se pudieron comprobar los archivos del contenedor.",
+    "waiting": "Los archivos del contenedor aún no se han comprobado."
+  },
+  "reason": {
+    "sqlite": "Base de datos SQLite",
+    "uploads": "Archivos subidos",
+    "image_volume": "Carpeta de datos de la imagen",
+    "files": "Archivos escritos por la app"
+  },
+  "size": {
+    "atLeast": "al menos {{size}}",
+    "folders": "{{count}} carpetas",
+    "files": "Archivos: {{count}}",
+    "lastWrite": "última escritura {{when}}"
+  },
+  "blocked": {
+    "root": "Aquí no puede ir un volumen: es la carpeta raíz.",
+    "system_folder": "Aquí no puede ir un volumen: es una carpeta del sistema.",
+    "symlink": "Aquí no puede ir un volumen: es un enlace a otra carpeta.",
+    "contains_mount": "Aquí no puede ir un volumen: contiene otro montaje.",
+    "other": "Aquí no puede ir un volumen.",
+    "working_dir": "Aquí no puede ir un volumen: congelaría el código de la app en la versión de hoy. Haz que la app escriba en una carpeta propia.",
+    "code_folder": "Aquí no puede ir un volumen: congelaría el código de la app en la versión de hoy. Haz que la app escriba en una carpeta propia.",
+    "already_mounted": "Aquí no puede ir un volumen: contiene otro montaje."
+  },
+  "dialog": {
+    "title": "Conservar estos archivos",
+    "keepFolder": "Conservar {{path}}",
+    "volume": "Volumen nuevo",
+    "space": "Necesita {{need}}, {{free}} libres",
+    "noVolumes": "Esta app no tiene ningún volumen hoy.",
+    "volumesNow": "Volúmenes actuales, que no cambian: {{list}}",
+    "lost": "El reinicio borra para siempre los archivos de {{where}}.",
+    "acceptLoss": "Bórralos, no los necesito",
+    "readAgain": "Volver a leer el plan",
+    "confirm": "Copiar y reiniciar",
+    "close": "Cerrar"
+  },
+  "step": {
+    "hold": "Preparando",
+    "stop": "Deteniendo la app",
+    "copy": "Copiando los archivos y comparando la copia",
+    "save": "Añadiendo el volumen a la app",
+    "wait": "Esperando a que la app esté lista",
+    "undo": "Deshaciendo la copia y reiniciando la app",
+    "of": "Paso {{at}} de {{total}}"
+  },
+  "deploy": {
+    "notice": "Este despliegue borra {{size}} que la app guarda en {{where}}.",
+    "keep": "Consérvalos antes"
+  },
+  "fleet": {
+    "title": "Apps con archivos que un despliegue borraría",
+    "loading": "Cargando la lista de archivos en riesgo",
+    "loadFailed": "No se pudo cargar la lista de archivos en riesgo: {{error}}",
+    "retry": "Reintentar",
+    "none": "No se encontraron archivos en riesgo en las apps comprobadas.",
+    "checking": "Comprobando las apps.",
+    "folders": "Carpetas: {{count}}",
+    "open": "Abrir volúmenes",
+    "openName": "Abrir los volúmenes de {{app}}",
+    "showMore": "Mostrar {{count}} más",
+    "unchecked": "Sin comprobar por completo: {{count}}",
+    "incomplete": "No se pudieron revisar todos los archivos.",
+    "set_aside": "Se apartaron archivos modificados de arranque o del sistema."
+  }
+}

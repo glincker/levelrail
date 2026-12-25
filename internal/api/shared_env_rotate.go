@@ -3,9 +3,11 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -140,8 +142,19 @@ func (b rotationBackend) sharedDeleteValue(ctx context.Context, scope, key strin
 	if err := s.sec.unmark(ctx, s.id, key); err != nil {
 		return err
 	}
-	_, err = deleter.DeleteSecretValue(ctx, s.sec.namespace(s.id), key)
-	return err
+	if _, err = deleter.DeleteSecretValue(ctx, s.sec.namespace(s.id), key); err != nil {
+		return err
+	}
+	apps, err := s.consumers(ctx)
+	if err != nil {
+		return err
+	}
+	// Every consumer is tried, so one unreadable copy does not keep the expired value in the others.
+	var failed error
+	for _, app := range apps {
+		failed = errors.Join(failed, b.dropReleasedPrevious(ctx, app, scope, key))
+	}
+	return failed
 }
 
 func (b rotationBackend) sharedKeyState(ctx context.Context, scope, key string) (bool, bool, time.Time, error) {
@@ -193,10 +206,72 @@ func (rt *Router) handleRotateEnvironmentEnvSecret(w http.ResponseWriter, r *htt
 	rt.handleRotateSharedEnvSecret(w, r, sharedKindEnvironment)
 }
 
+// sharedRotationResource is a shared rotation result: the policy and the protected apps left behind.
+type sharedRotationResource struct {
+	secretRotationPolicyResource
+	// HeldApps still run on an older value until they are unprotected.
+	HeldApps       []string `json:"held_apps,omitempty"`
+	HeldAppsHidden int      `json:"held_apps_hidden,omitempty"`
+	// RestartsOnly means an earlier rotation was finished and no new value was written.
+	RestartsOnly bool   `json:"restarts_only,omitempty"`
+	Note         string `json:"note,omitempty"`
+}
+
+// readableApps splits names into those the caller may read and a count of the rest.
+func (rt *Router) readableApps(r *http.Request, names []string) (shown []string, hidden int) {
+	principal, err := rt.bulkPrincipal(r)
+	if err != nil {
+		rt.logger.Warn("api: resolve caller for app names failed", slog.String("error", err.Error()))
+		return nil, len(names)
+	}
+	for _, n := range names {
+		if principal.allowed(AbilityRead, n) {
+			shown = append(shown, n)
+		} else {
+			hidden++
+		}
+	}
+	return shown, hidden
+}
+
+func appNamesText(shown []string, hidden int) string {
+	parts := shown
+	if hidden > 0 {
+		parts = append(slices.Clone(shown), fmt.Sprintf("%d app(s) you cannot see", hidden))
+	}
+	return strings.Join(parts, ", ")
+}
+
+const msgRotationNotApplied = "the value was rotated, but these apps still have the old one because the settings of their last release could not be updated: %s. Deploy them, then rotate again without a value to finish"
+
+func (rt *Router) writeRotationConflict(w http.ResponseWriter, r *http.Request, c *secretrotation.ConflictError) {
+	msg := c.Reason
+	if len(c.Apps) > 0 {
+		msg += " (not restarted yet: " + appNamesText(rt.readableApps(r, c.Apps)) + ")"
+	}
+	writeError(w, http.StatusConflict, msg)
+}
+
+func (rt *Router) writeSharedRotation(w http.ResponseWriter, r *http.Request, p store.SecretRotationPolicy, out secretrotation.RotateOutcome) {
+	res := sharedRotationResource{
+		secretRotationPolicyResource: rt.rotationResources(r.Context(), []store.SecretRotationPolicy{p}, false)[0],
+		RestartsOnly:                 out.RestartsOnly,
+	}
+	res.HeldApps, res.HeldAppsHidden = rt.readableApps(r, out.Held)
+	if len(out.Held) > 0 {
+		res.Note = "Protected, still running on the old value until unprotected: " + appNamesText(res.HeldApps, res.HeldAppsHidden) + "."
+		if p.GraceHours > 0 {
+			res.Note += " Another rotation also replaces the previous copy they may still depend on."
+		}
+	}
+	writeJSON(w, http.StatusOK, res)
+}
+
 // handleRotateSharedEnvSecret handles POST /api/v1/{scope}/{id}/env/secrets/{key}/rotate.
 // It writes a new value (the request's or a generated one) and restarts the
 // consumers one at a time. After a failed restart a repeat call restarts only
-// the consumers that did not finish. No value is returned.
+// the consumers that did not finish, and another value answers 409 until then.
+// Protected consumers are named and left running. No value is returned.
 func (rt *Router) handleRotateSharedEnvSecret(w http.ResponseWriter, r *http.Request, kind string) {
 	w, auditDone := rt.auditRotationScope(w, r, "shared_env."+kind+".secret.rotate", r.PathValue("id")+"/"+r.PathValue("key"))
 	defer auditDone()
@@ -245,16 +320,26 @@ func (rt *Router) handleRotateSharedEnvSecret(w http.ResponseWriter, r *http.Req
 		rt.internalError(w, "api: rotate shared secret: load policy failed", err, slog.String("id", id), slog.String("key", key))
 		return
 	}
-	rotErr := state.engine.RotateNow(r.Context(), name, key, req.Value, actor)
+	out, rotErr := state.engine.RotateNow(r.Context(), name, key, req.Value, actor)
 	p, perr := state.store.GetSecretRotationPolicy(r.Context(), name, key)
+	var conflict *secretrotation.ConflictError
+	var notApplied *secretrotation.NotAppliedError
 	switch {
+	case errors.As(rotErr, &conflict):
+		rt.writeRotationConflict(w, r, conflict)
+	case errors.Is(rotErr, secretrotation.ErrSameValue):
+		writeSameSecretValue(w)
 	case perr == nil && p.State == store.SecretRotationFailed:
 		writeError(w, http.StatusConflict, p.LastError)
+	case errors.As(rotErr, &notApplied):
+		writeError(w, http.StatusBadGateway, fmt.Sprintf(msgRotationNotApplied, appNamesText(rt.readableApps(r, notApplied.Apps))))
 	case perr == nil && p.State == store.SecretRotationRestartFailed:
 		writeError(w, http.StatusBadGateway, p.LastError)
 	case rotErr != nil:
 		rt.internalError(w, "api: rotate shared secret failed", rotErr, slog.String("id", id), slog.String("key", key))
+	case perr != nil:
+		rt.internalError(w, "api: rotate shared secret: reload policy failed", perr, slog.String("id", id), slog.String("key", key))
 	default:
-		rt.writeRotationPolicy(r.Context(), w, name, key)
+		rt.writeSharedRotation(w, r, p, out)
 	}
 }

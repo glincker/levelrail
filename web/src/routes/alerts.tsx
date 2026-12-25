@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { BellRingGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
@@ -18,7 +18,9 @@ import { ApiErrorAlert } from '@/components/ApiErrorAlert'
 import { SkeletonTile } from '@/components/kit/Skeleton'
 import { useAlertsPageState } from './alertsPageState'
 
-type SidePanel = 'defaults' | 'routing' | 'silences' | 'maintenance'
+const TuningPanel = lazy(() => import('../components/alert-tuning/TuningPanel'))
+
+type SidePanel = 'defaults' | 'routing' | 'silences' | 'maintenance' | 'tuning'
 
 // Platform-wide alert activity: what fired and what happened to each
 // notification, plus the silences and maintenance windows that mute
@@ -27,9 +29,19 @@ export const Route = createFileRoute('/alerts')({
   component: AlertsPage,
 })
 
+function TuningTab() {
+  return (
+    <Suspense fallback={<SkeletonTile className="h-32" />}>
+      <TuningPanel />
+    </Suspense>
+  )
+}
+
 function AlertsPage() {
   const { t } = useTranslation('inbox')
   const { t: tr } = useTranslation('alertRouting')
+  const { t: tt } = useTranslation('alertTuning')
+  const { t: tOutage } = useTranslation('outageRecovery')
   const { state, unread, error, retry } = useAlertsPageState()
   const [panel, setPanel] = useState<SidePanel | null>(null)
   return (
@@ -41,6 +53,14 @@ function AlertsPage() {
         <PageHeader
           title="Alerts"
           description="History of every firing, plus silences and recurring maintenance windows. Muted alerts keep evaluating and stay in history."
+          actions={
+            <Link
+              to="/recover"
+              className="text-sm underline underline-offset-4"
+            >
+              {tOutage('page.link')}
+            </Link>
+          }
         />
       </div>
       <AckAlertPrompt />
@@ -86,6 +106,7 @@ function AlertsPage() {
                 ['routing', tr('tab')],
                 ['silences', t('alertsPage.silences')],
                 ['maintenance', t('alertsPage.maintenance')],
+                ['tuning', tt('tab')],
               ] as const
             ).map(([id, label]) => (
               <Button
@@ -106,6 +127,7 @@ function AlertsPage() {
           {panel === 'routing' && <AlertRoutingPanel />}
           {panel === 'silences' && <AlertSilencesPanel />}
           {panel === 'maintenance' && <MaintenanceWindowsPanel />}
+          {panel === 'tuning' && <TuningTab />}
         </div>
       )}
       {(state === 'idle' || state === 'active') && (
@@ -129,9 +151,13 @@ function AlertsPage() {
             <TabsTrigger value="silences">Silences</TabsTrigger>
             <TabsTrigger value="maintenance">Maintenance</TabsTrigger>
             <TabsTrigger value="defaults">{t('defaults.tab')}</TabsTrigger>
+            <TabsTrigger value="tuning">{tt('tab')}</TabsTrigger>
           </TabsList>
           <TabsContent value="defaults" className="pt-3">
             <AlertDefaultsPanel />
+          </TabsContent>
+          <TabsContent value="tuning" className="pt-3">
+            <TuningTab />
           </TabsContent>
           <TabsContent value="routing" className="pt-3">
             <AlertRoutingPanel />

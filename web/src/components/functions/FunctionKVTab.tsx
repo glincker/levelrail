@@ -23,6 +23,7 @@ import {
   type KVKey,
 } from '../../queries/functionKv'
 import { formatDateTime } from '@/lib/formatDate'
+import { KVTransferActions } from './KVTransferActions'
 
 interface Draft {
   key: string
@@ -159,6 +160,11 @@ export function FunctionKVTab({ name }: Readonly<{ name: string }>) {
           })}
         </p>
         <div className="flex flex-wrap gap-2">
+          <KVTransferActions
+            name={name}
+            prefix={prefix}
+            enabled={data.enabled}
+          />
           <Button
             type="button"
             variant="outline"

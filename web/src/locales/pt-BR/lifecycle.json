@@ -33,5 +33,56 @@
     "raising": "Aumentando",
     "raised": "Limite de memória aumentado para {{value}}",
     "raiseFailed": "Não foi possível aumentar o limite: {{message}}"
+  },
+  "removal": {
+    "title": "Remover também",
+    "loading": "Verificando o que fica...",
+    "loadFailed": "Não foi possível verificar o que fica. Você ainda pode excluir o app.",
+    "none": "Nada foi encontrado fora do app.",
+    "stays": "Permanece após a exclusão",
+    "afterUndo": "Removido quando o prazo para desfazer terminar.",
+    "undoHint": "Restaurar o app não traz isto de volta, exceto registros DNS durante o prazo para desfazer.",
+    "projectHint": "Vale para todos os apps deste projeto. O que foi adicionado à mão ou é usado por outro app permanece e é listado depois.",
+    "usedBy": "Ainda usado por",
+    "usedByNone": "Nenhum outro app foi encontrado.",
+    "usedByHidden": "Outros apps que você não pode ver: {{n}}",
+    "usedByIncomplete": "Esta lista está incompleta, uma parte não pôde ser lida.",
+    "encryptedNote": "Só as variáveis sem criptografia foram verificadas. As criptografadas não são lidas, então um app ainda pode usar este.",
+    "leftTitle": "Isto não foi removido:",
+    "kind": {
+      "webhook": "Webhook do repositório",
+      "dns": "Registros DNS",
+      "alerts": "Regras de alerta",
+      "status": "Item da página de status",
+      "monitors": "Monitores de disponibilidade"
+    },
+    "ref": {
+      "start_order": "ordem de inicialização",
+      "link": "link",
+      "variable": "variável"
+    },
+    "reason": {
+      "no_access": "Você não pode alterar isto.",
+      "added_by_hand": "Adicionado à mão. Remova nas configurações do repositório se nada mais o usa.",
+      "owner_unknown": "Não se sabe quem o adicionou. Verifique nas configurações do repositório.",
+      "not_recorded": "Não há registro de um webhook adicionado. Se você adicionou um à mão, remova nas configurações do repositório.",
+      "unsupported": "A conta conectada não pode remover webhooks. Remova nas configurações do repositório.",
+      "shared": "Outro app usa o mesmo endereço.",
+      "on_status_page": "Ainda aparece na página de status.",
+      "in_use": "Um app com este nome o usa novamente.",
+      "unconfirmed": "O servidor Git não confirmou a remoção. Verifique nas configurações do repositório.",
+      "unreadable": "Não foi possível ler, então nada foi removido.",
+      "failed": "A remoção falhou. Ainda está lá.",
+      "dns_failed": "O provedor de DNS não confirmou a remoção. Verifique o registro lá.",
+      "dns_changed": "O registro já não existe ou foi alterado, então não foi tocado."
+    },
+    "open": {
+      "webhook": "Abrir repositório",
+      "status": "Abrir configurações da página de status",
+      "monitors": "Abrir monitores"
+    },
+    "approvalRemoves": "Também remove: {{items}}",
+    "approvalKeepsData": "Os volumes de dados são mantidos.",
+    "approvedDelete": "Aprovado: {{app}} foi excluído."
   }
 }

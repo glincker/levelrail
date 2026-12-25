@@ -1,12 +1,14 @@
 ---
 title: "Pull request comment commands"
-description: "Redeploy, roll back or check an app from a GitHub pull request comment. Limited to users with write access, off by default, with the same policy checks."
+description: "Redeploy, roll back or check an app from a GitHub, GitLab, Gitea or Bitbucket pull request comment. Limited to users with write access, off by default, with the same policy checks."
 "og:url": "https://docs.levelrail.com/pr-comment-commands"
 ---
 
 A user with write access to the repository can type a command in a pull request comment and Levelrail runs it for the app connected to that repository. The feature is off for every app until you turn it on.
 
-Commands are GitHub only for now. They need the GitHub App connection, because Levelrail asks GitHub who the commenter is.
+Commands work on GitHub, GitLab, Gitea, Forgejo and Bitbucket Cloud. They need the connected account (the GitHub App, or the OAuth connection for the others), because Levelrail asks the provider who the commenter is and what they may do.
+
+GitLab, Gitea, Forgejo and Bitbucket support is beta: it is tested with sample payloads, not yet proven against a live server.
 
 ## Commands
 
@@ -16,7 +18,7 @@ A command is a comment line that starts with the command at the first column, ou
 | --- | --- |
 | `/levelrail redeploy` | Redeploys the app's tracked branch. It deploys the branch tip, not the pull request's code. |
 | `/levelrail rollback` | Rolls back to the newest earlier successful deploy of a different image. |
-| `/lrail status` | Replies with the running image, the latest deploy and any freeze. Changes nothing. |
+| `/levelrail status` | Replies with the running image, the latest deploy and any freeze. Changes nothing. |
 | `/levelrail ci rerun` | Reruns failed or cancelled pipeline runs of the head commit, as pull request runs. Fork runs and runs held for approval are never rerun. |
 | `/levelrail ci cancel` | Cancels unfinished pipeline runs of the head commit. |
 | `/levelrail preview redeploy` | Rebuilds this pull request's preview environment. Needs previews on. |
@@ -83,13 +85,17 @@ curl -X PUT "$APP_API_URL/api/v1/apps/web/preview-settings" \
 
 The webhook on the repository must also deliver the **Issue comments** event. Add it in the repository's webhook settings next to the push and pull request events. Levelrail does not change an existing webhook for you.
 
+- **GitLab:** a webhook Levelrail creates now includes comments. For an older one, open the project's **Settings**, **Webhooks**, edit the hook and turn on **Comments**.
+- **Gitea and Forgejo:** the pull request events Levelrail already subscribes to include comments on pull requests. For a hook you added by hand, turn on **Pull Request Comment**.
+- **Bitbucket Cloud:** a webhook Levelrail creates now includes new pull request comments. For an older one, open the repository's **Repository settings**, **Webhooks**, edit the hook and add the **Pull request: Comment created** trigger. The connected account also needs admin permission on the repository, because Bitbucket only lets admins read another user's permission. Without it every command is refused.
+
 ## Environment
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `APP_PR_COMMENT_COMMANDS_DISABLED` | unset | Kill switch. Any true value, or a value that does not parse, turns the feature off for every app. |
 | `APP_PR_COMMENT_COMMANDS_PER_PR_PER_MINUTE` | 5 | Accepted commands per pull request per minute. |
-| `APP_PR_COMMENT_COMMANDS_PER_USER_PER_MINUTE` | 10 | Accepted commands per GitHub user per minute. |
+| `APP_PR_COMMENT_COMMANDS_PER_USER_PER_MINUTE` | 10 | Accepted commands per user per minute. |
 | `APP_PR_COMMENT_PERMISSION_CACHE` | 1m | How long a positive permission answer is reused. |
 | `APP_PR_COMMENT_LOG_RETENTION` | 720h | How long handled comment ids are remembered. |
 | `APP_PR_COMMENT_RUN_TIMEOUT` | 30m | Upper bound for one command's deploy work. |
@@ -104,9 +110,9 @@ The webhook on the repository must also deliver the **Issue comments** event. Ad
 3. Only a newly created comment on a pull request counts. Edits, deletes and plain issues are ignored, and so is a comment longer than `APP_PR_COMMENT_MAX_BODY_BYTES`.
 4. Comments from bots, from GitHub Apps, and comments carrying Levelrail's own reply marker are ignored.
 5. The comment id is recorded. A redelivered webhook, or an operator replay, finds it already handled and does nothing.
-6. The per-user and per-pull-request limits are applied before any call to GitHub.
-7. Levelrail asks GitHub for the commenter's permission with the GitHub App token. Only `write` and `admin` pass. Any error, including a timeout or a 403, refuses the command. A commenter who fails this check gets no reply.
-8. Levelrail reads the pull request from GitHub, not from the webhook body. It must be open, and its head repository must be the connected repository unless fork commands are on.
+6. The per-user and per-pull-request limits are applied before the permission check.
+7. Levelrail asks GitHub for the commenter's permission with the GitHub App token. Only `write` and `admin` pass. On GitLab the commenter must be an active member with the Developer role or higher, inherited roles included. On Gitea and Forgejo it is `write`, `admin` or `owner`, and the connected account must administer the repository to be allowed to ask. On Bitbucket it is effective `write` or `admin` (group permissions included), matched on the account id and never on the nickname, and the connected account must administer the repository. The answer must be for the same user id as the comment. Any error, including a timeout or a 403, refuses the command. A commenter who fails this check gets no reply.
+8. Levelrail reads the pull request from the provider, not from the webhook body. It must be open, and its head repository must be the connected repository unless fork commands are on.
 9. The command runs through the same code as the dashboard and records the trigger as `pr_comment` with the GitHub login as the actor, on the deploy attempt where one is created and always on the app timeline.
 10. One short comment is posted with the outcome.
 
@@ -114,7 +120,7 @@ The webhook on the repository must also deliver the **Issue comments** event. Ad
 
 | Threat | Control |
 | --- | --- |
-| A forged webhook triggers a deploy | HMAC signature verification with the per-app secret, shared with the push handler. Unsigned deliveries are rejected. |
+| A forged webhook triggers a deploy | Signature verification with the per-app secret (HMAC, or the secret token on GitLab), shared with the push handler. Unsigned deliveries are rejected. |
 | A drive-by commenter deploys | Write or admin permission is confirmed with GitHub for every command, cached for a short time, and fails closed on any API error. |
 | A pull request from a fork runs code paths with the base repo's trust | Refused unless the owner turned on fork commands for that app. The head repository comes from the GitHub API. A deleted fork counts as a fork. |
 | A bot loop, or Levelrail answering itself | Bot accounts, GitHub App comments and comments with Levelrail's reply marker are ignored. |
@@ -126,7 +132,7 @@ The webhook on the repository must also deliver the **Issue comments** event. Ad
 | A stolen permission after a role change | Permission answers are cached for `APP_PR_COMMENT_PERMISSION_CACHE` only. Refusals are never cached. |
 | An abused installation | `APP_PR_COMMENT_COMMANDS_DISABLED` turns the feature off for the whole control plane without a deploy. |
 
-Every refused command writes an audit log entry with the action `pr_comment_command.refused`, the GitHub login as `github:<login>`, the repository, the pull request number, the parsed command and a reason such as `commands_off`, `no_write_access`, `permission_lookup_failed`, `rate_limited_user`, `rate_limited_pull_request`, `bot`, `fork_commands_off` or `blocked` (a freeze, an approval requirement or a policy). The comment body is never stored, and every recorded value is reduced to plain characters. Comments that hold no command are not audited.
+Every refused command writes an audit log entry with the action `pr_comment_command.refused`, the login as `github:<login>`, `gitlab:<login>`, `gitea:<login>` or `bitbucket:<name> {account id}`, the repository, the pull request number, the parsed command and a reason such as `commands_off`, `no_write_access`, `permission_lookup_failed`, `rate_limited_user`, `rate_limited_pull_request`, `bot`, `fork_commands_off` or `blocked` (a freeze, an approval requirement or a policy). The comment body is never stored, and every recorded value is reduced to plain characters. Comments that hold no command are not audited.
 
 Secrets are never logged or echoed. Logs carry the app name, pull request number and GitHub login.
 
@@ -134,6 +140,8 @@ Secrets are never logged or echoed. Logs carry the app name, pull request number
 
 - It does not deploy the pull request's code. `redeploy` deploys the tracked branch.
 - It does not approve a deploy or override a freeze. Use the dashboard for those.
-- It does not run for GitLab, Bitbucket or Gitea.
+- It does not run for Bitbucket Server or Data Center, only Bitbucket Cloud.
+- On Bitbucket it does not read inline comments on a diff, only comments on the pull request.
+- On GitLab it does not read comments on a diff line, only comments on the merge request.
 - It does not edit your repository's webhooks.
 - It does not accept a command from someone who only has read or triage access.

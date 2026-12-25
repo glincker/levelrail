@@ -15,7 +15,10 @@
     "blockersTitle": "Os upgrades estão bloqueados",
     "manualReason": "Upgrade manual necessário",
     "backupCtaTitle": "Configure um destino de backup para habilitar atualizações seguras",
-    "backupCtaButton": "Configurar armazenamento de backup"
+    "backupCtaButton": "Configurar armazenamento de backup",
+    "serverOfflineTitle": "Servidor desconectado",
+    "serverOfflineBody": "Este banco de dados está em um servidor que não está conectado no momento. Os upgrades voltam a ser possíveis assim que ele retornar.",
+    "serverOfflineButton": "Abrir servidor"
   },
   "support": {
     "supported": "Com suporte",
@@ -122,7 +125,8 @@
       "volume_snapshot": "Rollback feito a partir do snapshot do volume",
       "backup_restore": "Rollback feito a partir da restauração do backup"
     },
-    "reason": "Motivo: {{reason}}"
+    "reason": "Motivo: {{reason}}",
+    "waitingServer": "Aguardando o servidor desde {{date}}. O upgrade continua quando ele voltar, e seus dados são mantidos."
   },
   "steps": {
     "backup": {
@@ -143,5 +147,12 @@
     "majorWarning": "Este é um salto de versão major. Os arquivos de dados mudam de formato e não há como voltar no mesmo lugar. Faça e teste um backup e confirme que seu aplicativo oferece suporte à nova versão antes de continuar.",
     "rollbackAuto": "Rollback: se o upgrade falhar, a versão anterior é restaurada automaticamente. Não é oferecido um rollback manual com um clique, então restaure o backup do passo 1 se precisar voltar depois.",
     "rollbackManual": "Rollback: a reversão automática está desativada e não há rollback manual com um clique. Se algo der errado, restaure o backup do passo 1. Ative reverter em caso de falha no cartão de política para ter um caminho automático."
+  },
+  "strip": {
+    "label": "Atualizações de bancos de dados",
+    "waiting_one": "{{count}} banco de dados tem uma atualização pendente",
+    "waiting_other": "{{count}} bancos de dados têm uma atualização pendente",
+    "security": "Correção de segurança",
+    "more": "Mostrar mais {{count}}"
   }
 }

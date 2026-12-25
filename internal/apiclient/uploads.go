@@ -56,9 +56,9 @@ func (c *Client) UploadSiteZip(ctx context.Context, name string, archive io.Read
 func (c *Client) uploadArchive(ctx context.Context, name string, archive io.Reader, size int64, contentType string, progress func(sent int64)) (SourceUpload, error) {
 	path := "/api/v1/apps/" + PathEscape(name) + "/uploads"
 	body := &progressReader{r: archive, fn: progress}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+path, body) //nolint:gosec // c.baseURL is the operator-supplied API target
+	req, err := c.newRequest(ctx, http.MethodPost, path, body)
 	if err != nil {
-		return SourceUpload{}, fmt.Errorf("build request: %w", err)
+		return SourceUpload{}, err
 	}
 	req.ContentLength = size
 	req.Header.Set(headerContentType, contentType)

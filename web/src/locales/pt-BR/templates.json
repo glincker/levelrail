@@ -92,6 +92,12 @@
       "hide": "Ocultar kits iniciais",
       "show": "Mostrar kits iniciais"
     },
+    "newInVersion": {
+      "title": "Novo nesta versão",
+      "subtitle": "Modelos incluídos pela primeira vez nesta versão.",
+      "hide": "Ocultar modelos novos",
+      "show": "Mostrar modelos novos"
+    },
     "card": {
       "favorite": "Favoritar {{name}}",
       "recent": "Recente",
@@ -125,7 +131,10 @@
       "medium": "Até {{medium}} de RAM",
       "large": "Mais de {{medium}} de RAM"
     },
-    "clearAll": "Limpar filtros ({{count}})"
+    "clearAll": "Limpar filtros ({{count}})",
+    "starred": "Favoritos ({{count}})",
+    "retry": "Tentar novamente",
+    "savedFrom": "Salvo de {{app}}"
   },
   "requirements": {
     "title": "O que isto precisa e o que o Levelrail adiciona",
@@ -327,7 +336,15 @@
     "toastRunning_other": "{{count}} serviços rodando agora.",
     "services_one": "{{count}} serviço iniciando",
     "services_many": "{{count}} serviços iniciando",
-    "services_other": "{{count}} serviços iniciando"
+    "services_other": "{{count}} serviços iniciando",
+    "progress": {
+      "starting": "Iniciando: {{ready}} de {{total}} serviços prontos",
+      "ready": "Pronto: todos os serviços estão em execução",
+      "failed": "{{service}} não conseguiu iniciar",
+      "failedReason": "{{service}} não conseguiu iniciar: {{reason}}",
+      "logs": "Ver logs"
+    },
+    "stillDeploying": "Outro deploy ainda está iniciando. Tente novamente em instantes."
   },
   "access": {
     "title": "Detalhes de acesso",
@@ -489,5 +506,81 @@
     "nameLabel": "Nome do banco de dados",
     "nameHint": "Deixe vazio para usar o nome do app.",
     "deploy": "Implantar com banco gerenciado"
+  },
+  "installed": {
+    "title": "Instalando {{name}}",
+    "open": "Abrir app",
+    "dismiss": "Dispensar o progresso da instalação"
+  },
+  "batch": {
+    "select": "Selecionar vários",
+    "pick": "Selecionar {{name}}",
+    "selected": "Selecionados: {{count}}",
+    "review": "Revisar e instalar",
+    "showProgress": "Ver progresso",
+    "clear": "Limpar seleção",
+    "title": "Instalar vários modelos",
+    "subtitle": "Os modelos são instalados um de cada vez com as configurações padrão.",
+    "install": "Instalar",
+    "installing": "Instalando...",
+    "retry": "Tentar novamente os que falharam",
+    "done": "Concluído",
+    "summary": "{{done}} de {{total}} instalados",
+    "state": {
+      "waiting": "Aguardando",
+      "installing": "Instalando",
+      "done": "Instalado",
+      "failed": "Falhou",
+      "setup": "Precisa de configuração"
+    },
+    "setUp": "Configurar",
+    "open": "Abrir app"
+  },
+  "login": {
+    "firstVisitor": "Crie a primeira conta agora. Ela será a do administrador.",
+    "signup": "Crie sua conta na página de cadastro.",
+    "none": "Este app não tem login próprio.",
+    "default": "Entre como {{user}} com a senha {{password}}. O projeto publica esse padrão, então troque-o imediatamente.",
+    "file": "Entre como {{user}}. A primeira senha está em {{file}} dentro do contêiner.",
+    "logs": "Entre como {{user}}. A primeira senha está no log do app.",
+    "generated": "Entre como {{user}}. A senha gerada está salva como {{key}}.",
+    "generatedNoUser": "A senha gerada está salva como {{key}}.",
+    "openEnvironment": "Revelar nas configurações de ambiente",
+    "checking": "Verificando quem pode abrir este app",
+    "stateUnknown": "Não foi possível verificar se este app está aberto a visitantes.",
+    "retry": "Tentar novamente",
+    "open": "Aberto a todos. Quem visitar primeiro vira administrador, então crie sua conta agora.",
+    "gated": "Os visitantes entram nesta instalação antes de chegar ao app.",
+    "held": "Fechado para configuração. Só quem entrou nesta instalação pode abri-lo até você liberá-lo.",
+    "bypass": "Alguns endereços deste app ignoram esse login. Confira as configurações de acesso.",
+    "release": "Configuração pronta, abrir o app",
+    "releaseTitle": "Abrir este app para visitantes?",
+    "releaseDescription": "Faça isso só depois de criar a primeira conta de administrador ou de trocar o login padrão. Depois, qualquer pessoa com o endereço poderá acessar o app.",
+    "releasing": "Abrindo",
+    "released": "O app está aberto a visitantes.",
+    "mailUnknown": "Não foi possível verificar a conexão de e-mail.",
+    "mailConnected": "Os e-mails são enviados por {{provider}}.",
+    "mailMissing": "O e-mail não está conectado, então o app não pode enviar convites nem redefinições de senha.",
+    "mailAskRoot": "O e-mail não está conectado. Uma conta root pode conectá-lo.",
+    "mailConnect": "Conectar e-mail",
+    "openSetup": "Abrir a página de configuração",
+    "openLogin": "Abrir a página de login"
+  },
+  "setupOptions": {
+    "holdTitle": "Até a configuração terminar",
+    "hold": "Manter o app fechado até a configuração terminar",
+    "holdHint": "Quem entrar primeiro pode assumir o controle deste app: ele ainda não tem administrador ou seu login padrão é público. Os visitantes precisam entrar nesta instalação até você liberar o app. Requer um domínio principal.",
+    "openHint": "O app fica aberto assim que roda. Quem entrar primeiro pode assumir o controle.",
+    "mailTitle": "E-mail",
+    "mailLoading": "Carregando provedores de e-mail",
+    "mailFailed": "Não foi possível verificar seus provedores de e-mail.",
+    "mailRootOnly": "Só uma conta root pode conectar um provedor de e-mail. Você pode instalar sem e-mail.",
+    "mailNone": "Nenhum provedor de e-mail utilizável está conectado ainda.",
+    "mailAdd": "Adicionar um nas configurações de e-mail",
+    "mail": "Enviar e-mail por {{provider}}",
+    "mailHint": "Preenche as configurações de e-mail do app, para convites e redefinições de senha. A senha nunca é exibida.",
+    "mailProvider": "Provedor",
+    "mailFrom": "Endereço do remetente (opcional)",
+    "mailFromHint": "Deixe vazio para usar o endereço do provedor."
   }
 }

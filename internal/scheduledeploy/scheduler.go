@@ -180,6 +180,9 @@ func (s *Scheduler) tickOneShot(ctx context.Context, sch store.AppSchedule, now 
 // fire applies the freeze check, triggers the deploy and records history.
 func (s *Scheduler) fire(ctx context.Context, sch store.AppSchedule, due, now time.Time) error {
 	if s.Freeze != nil {
+		if why := deploy.AppLockReason(ctx, s.Freeze, sch.ServiceName); why != "" {
+			return s.recordHistory(ctx, sch.ServiceName, due, now, store.AppScheduleHistorySkippedFreeze, "skipped: "+why)
+		}
 		status, ferr := deploy.CheckFreeze(ctx, s.Freeze, sch.ServiceName, now)
 		if ferr != nil {
 			s.log().Warn("scheduledeploy: scheduler: check freeze failed, skipping",

@@ -1,11 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type FocusEvent } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon, PlusGlassIcon, XGlassIcon } from '@thesvg/ui-react'
-import { DOMAIN_PATTERN } from '../lib/domainWizard'
+import { DOMAIN_PATTERN, normalizeDomainInput } from '../lib/domainWizard'
 import { DomainEnvironmentTabs } from './DomainEnvironmentTabs'
 import { DomainRowTools } from './domains/DomainRowTools'
 import { DomainStepper } from './domains/DomainStepper'
@@ -18,6 +18,7 @@ import { useIsStaticSite } from '../queries/staticSites'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { AutomaticDomainRow } from './AutomaticDomainRow'
 import { DomainDnsCheck } from './DomainDnsCheck'
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import { DomainSourceChip } from './domainAttach/DomainSourceChip'
 import { ProxyDomainStatus, ProxyHandledTlsBadge } from './ProxyDomainStatus'
 import { certRenewalBadge } from '../lib/certStatus'
@@ -47,9 +48,13 @@ function buildDomainSchema(
       z.object({
         value: z
           .string()
-          .trim()
-          .min(1, t('editor.errors.required'))
-          .regex(DOMAIN_PATTERN, t('editor.errors.invalid')),
+          .transform(normalizeDomainInput)
+          .pipe(
+            z
+              .string()
+              .min(1, t('editor.errors.required'))
+              .regex(DOMAIN_PATTERN, t('editor.errors.invalid')),
+          ),
       }),
     ),
   })
@@ -64,14 +69,22 @@ function toFieldValues(domains?: string[]): { value: string }[] {
 // Guided add flow: each domain row shows its DNS record status inline
 // (reused DomainDnsCheck) and TLS status once saved, instead of both
 // being a separate panel shown only after the fact.
-export function DomainEditor({ app }: { app: AppDetail }) {
+export function DomainEditor({
+  app,
+  initialDomain,
+  onInitialDomainUsed,
+}: {
+  app: AppDetail
+  initialDomain?: string
+  onInitialDomainUsed?: () => void
+}) {
   const { t } = useTranslation('domains')
   const isStatic = useIsStaticSite(app.name)
   const [wizardOpen, setWizardOpen] = useState(false)
   const updateApp = useUpdateApp(app.name, { inlineError: true })
   const domainSchema = useMemo(() => buildDomainSchema(t), [t])
   const { data: certificates } = useCertificates()
-  const { control, register, handleSubmit, formState, setValue } =
+  const { control, register, handleSubmit, formState, setValue, reset } =
     useForm<DomainFormValues>({
       resolver: zodResolver(domainSchema),
       values: { domains: toFieldValues(app.domains) },
@@ -83,6 +96,24 @@ export function DomainEditor({ app }: { app: AppDetail }) {
     control,
     name: 'domains',
   })
+  const unsavedGuard = useUnsavedGuard(formState.isDirty)
+  // A ?domain= link prefills an unsaved row; saving stays a user action.
+  const prefilled = useRef<string>(undefined)
+  useEffect(() => {
+    if (!initialDomain) {
+      prefilled.current = undefined
+      return
+    }
+    if (prefilled.current === initialDomain) return
+    prefilled.current = initialDomain
+    if (
+      DOMAIN_PATTERN.test(initialDomain) &&
+      !app.domains?.includes(initialDomain)
+    ) {
+      append({ value: initialDomain })
+    }
+    onInitialDomainUsed?.()
+  }, [initialDomain, app.domains, append, onInitialDomainUsed])
   const watchedDomains = useWatch({ control, name: 'domains' }) ?? []
   const debouncedDomains = useDebouncedValue(watchedDomains, 400)
   const savedDomains = useMemo(() => new Set(app.domains ?? []), [app.domains])
@@ -98,10 +129,11 @@ export function DomainEditor({ app }: { app: AppDetail }) {
     updateApp.mutate(
       {
         ...app,
-        domains: values.domains.map((d) => d.value.trim()),
+        domains: values.domains.map((d) => d.value),
       },
       {
         onSuccess: () => {
+          reset(values)
           toast.add({ title: t('editor.saved'), type: 'success' })
         },
       },
@@ -162,7 +194,18 @@ export function DomainEditor({ app }: { app: AppDetail }) {
                       <Field orientation="horizontal">
                         <div className="flex-1">
                           <Input
-                            {...register(`domains.${index}.value`)}
+                            {...register(`domains.${index}.value`, {
+                              onBlur: (e: FocusEvent<HTMLInputElement>) => {
+                                const next = normalizeDomainInput(
+                                  e.target.value,
+                                )
+                                if (next !== e.target.value) {
+                                  setValue(`domains.${index}.value`, next, {
+                                    shouldDirty: true,
+                                  })
+                                }
+                              },
+                            })}
                             className="font-mono"
                             placeholder={t('editor.inputPlaceholder')}
                             aria-label={t('editor.inputLabel')}
@@ -282,6 +325,7 @@ export function DomainEditor({ app }: { app: AppDetail }) {
           </form>
         </DomainEnvironmentTabs>
       </CardContent>
+      {unsavedGuard}
     </Card>
   )
 }

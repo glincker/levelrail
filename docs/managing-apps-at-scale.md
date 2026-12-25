@@ -71,7 +71,56 @@ levelrail-cli apps bulk rebuild-base-image
 
 Without a selector this covers every such app you may deploy. Each one rebuilds its running commit without cache, through the normal health gate, and `bulk.concurrency` builds run at a time. Other deploys start first and rebuilds leave one deploy slot free when the cap is above one. Apps that are protected, in a protected environment, inside a deploy freeze, waiting on a second admin approval, already deploying, or without a single git source are skipped with the reason. A rebuild still waiting in the queue is replaced by any newer deploy of its app, and canceled if the running image changes (for example by a rollback) or the app becomes protected.
 
+### Rebuild on its own when the base image gets a security fix
+
+This is off by default and set per app, in the **Base images** card or from the CLI:
+
+```bash
+levelrail-cli apps base-image auto-rebuild enable web --window-cron '0 3 * * *' --window-minutes 120
+levelrail-cli apps base-image auto-rebuild status web
+levelrail-cli apps base-image auto-rebuild disable web
+```
+
+An app is rebuilt only when all of this holds:
+
+- Scheduled base image checks and [vulnerability scanning](/supply-chain) are on, and the scan shows the new base image has fewer findings than the one in use.
+- The app's update window is open. The window is in UTC and is the same one [image auto-update](/image-auto-update) uses. Without a window any time is allowed.
+- No deploy freeze, emergency lock or publish lock is active, and nothing that needs an approval applies: a protected app, a protected environment or a required second approval keeps the app on manual rebuilds.
+- The app is healthy, and the running release has a pinned image on the control plane's node to go back to. Apps on other nodes have no such image, so they are not rebuilt automatically.
+- The limits allow it: `base_images.auto_rebuild_max_per_hour` across the instance (0 turns the feature off everywhere) and `base_images.auto_rebuild_gap_hours` between two rebuilds of one app.
+
+`status` names the condition an app is waiting for. The rebuild uses the running commit and the normal health gate. After `base_images.auto_rebuild_health_minutes` it is kept if the app is healthy. If the app fails, the previous image is restored, also during a freeze or outside the window, and the same fix is not tried again. A deploy made in the meantime always wins. Each start and outcome is in the audit log as `base_image.auto_rebuild`.
+
 The MCP server exposes `bulk_apps` (mutating) and `bulk_delete_apps` (destructive, gated like other destructive tools).
+
+## Copy deploy settings to other apps
+
+Tune how one app deploys, then give other apps the same settings. In the dashboard, select the target apps and choose **Copy settings from**. From the CLI:
+
+```bash
+levelrail-cli apps copy-settings web --to api,shop
+levelrail-cli apps copy-settings web --tag tier:edge --only rollout,deploy_safety --yes
+levelrail-cli apps copy-settings web --tag tier:edge --only restart_schedule --spread 60 --yes
+```
+
+Without `--yes` the command prints the old and new value for each app and changes nothing. With `--yes` it writes exactly those values. An app that changed since the preview is skipped and reported, and one failed app does not stop the others, so you can run the command again.
+
+| Setting | What is copied |
+| --- | --- |
+| `rollout` | surge, unavailable and minimum available replicas, deadline, minimum ready time and drain delay |
+| `auto_rollback` | automatic rollback on a crash loop |
+| `slo_rollback` | what happens on an SLO burn alert |
+| `deploy_safety` | the app's own readiness, drain and watch thresholds |
+| `cancel_superseded` | whether a newer queued deploy replaces older ones |
+| `restart_schedule` | the scheduled restart, only when you name it |
+
+- Copying never restarts or deploys an app. A copied restart schedule does restart the app later, at the scheduled time. `--spread 60` moves each app's restart by a fixed offset of less than 60 minutes, so they do not all restart together.
+- Only values the source app sets itself are copied. A value that follows the instance default stays that way. `--reset` also clears the target's own value where the source uses the default.
+- You need read access to the source app, and read and deploy access to each target. Protected apps and apps in a protected environment are reported and left alone.
+- A rollout whose minimum available replicas do not fit a target's replica count is reported and not copied.
+- Variables, secrets, domains and access settings are never copied.
+
+`POST /api/v1/apps/{name}/settings/copy` takes `to` (`names`, or `tag`, `environment` and `project`), `sections`, `reset_empty`, `spread_minutes` and `dry_run`. To apply, send the `would_copy` rows of the dry run as `expected`.
 
 ## Clone an app
 
@@ -84,8 +133,8 @@ A clone copies the image, port, command, plain env, secret names, vault referenc
 
 - Domains are never copied as is, because two apps must not answer the same host. By default the clone has none. `--domain-suffix stg` derives `web-stg.example.com` from `web.example.com`.
 - Secret values are copied only with `--copy-secrets`, and only if you hold `read:sensitive`. Each value is decrypted and encrypted again under the new app's own key and slot binding.
-- Volumes are recreated as new, empty volumes. Copying volume data (`--with-data`) is not supported.
-- Scheduled tasks, node placement and deploy history are not copied.
+- Volumes are recreated as new, empty volumes. `--with-data` copies the data of the volumes the app owns: it needs `write:sensitive` on both apps, refuses protected environments, keeps the clone on the source's node and starts it once the copy ends. A failed copy leaves the clone stopped. The source volume is read only, so a running source may be copied mid write; stop it first for a consistent copy.
+- Scheduled tasks and deploy history are not copied, and neither is node placement unless `--with-data` is set.
 
 ## Promote a release
 

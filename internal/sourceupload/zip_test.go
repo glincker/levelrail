@@ -5,6 +5,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"compress/gzip"
+	"context"
 	"errors"
 	"io"
 	"io/fs"
@@ -180,7 +181,7 @@ func TestConvertZip(t *testing.T) {
 			if res.HasIndex != tc.wantIndex || res.StrippedDir != tc.wantStrip || res.Files != len(tc.wantNames) {
 				t.Fatalf("result = %+v", res)
 			}
-			if _, err := Inspect(bytes.NewReader(out.Bytes()), Limits{}); err != nil {
+			if _, err := Inspect(context.Background(), bytes.NewReader(out.Bytes()), Limits{}); err != nil {
 				t.Fatalf("converted archive fails Inspect: %v", err)
 			}
 		})

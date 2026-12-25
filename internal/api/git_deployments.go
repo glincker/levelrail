@@ -61,7 +61,7 @@ func (rt *Router) beginForgeDeployment(ctx context.Context, app string, gs store
 	if !gitStatusEnabled() || !gs.ReportStatus || rt.forgeDeployments == nil || sha == "" {
 		return nil
 	}
-	f, err := rt.resolveForge(ctx, &gs)
+	f, err := rt.resolveStatusForge(ctx, &gs)
 	if err != nil {
 		return nil
 	}
@@ -70,7 +70,7 @@ func (rt *Router) beginForgeDeployment(ctx context.Context, app string, gs store
 		return rt.beginOnForge(ctx, f, app, sha, environment, scope, envURL)
 	case forgeGitLab:
 		return rt.beginOnGitLab(ctx, f, gs, app, sha, environment, scope, envURL)
-	case forgeGitea, forgeBitbucket:
+	case forgeGitea, forgeBitbucket, forgeAzureDevOps:
 		// Pull request previews already post their own commit status.
 		if environment == forgeEnvPreview && !strings.HasPrefix(scope, branchDeployScope("")) {
 			return nil
@@ -128,7 +128,7 @@ func (d *forgeDeployment) post(ctx context.Context, state githubapp.DeploymentSt
 	switch d.f.kind {
 	case forgeGitLab:
 		return d.postGitLab(ctx, state, description)
-	case forgeGitea, forgeBitbucket:
+	case forgeGitea, forgeBitbucket, forgeAzureDevOps:
 		return d.postCommitStatus(ctx, state, description)
 	}
 	owner, repo := d.f.ownerName()

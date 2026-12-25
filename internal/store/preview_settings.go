@@ -71,6 +71,10 @@ type PreviewAppSettings struct {
 	HeadInclude    []string
 	HeadExclude    []string
 	RequireLabels  []string
+	// CatchMail gives each preview its own mail catcher; stored in the same JSON column.
+	CatchMail bool
+	// RunWorkers starts the app's worker processes in previews that have their own database; same JSON column.
+	RunWorkers bool
 }
 
 // previewTriggerFilters is the JSON shape of the trigger_filters column.
@@ -79,6 +83,9 @@ type previewTriggerFilters struct {
 	Include []string `json:"include,omitempty"`
 	Exclude []string `json:"exclude,omitempty"`
 	Labels  []string `json:"labels,omitempty"`
+	// CatchMail is not a trigger filter; it shares the column to need no migration.
+	CatchMail  bool `json:"catch_mail,omitempty"`
+	RunWorkers bool `json:"run_workers,omitempty"`
 }
 
 func (s *PreviewAppSettings) decodeTriggerFilters(raw string) {
@@ -90,11 +97,12 @@ func (s *PreviewAppSettings) decodeTriggerFilters(raw string) {
 		return
 	}
 	s.TargetBranches, s.HeadInclude, s.HeadExclude, s.RequireLabels = f.Targets, f.Include, f.Exclude, f.Labels
+	s.CatchMail, s.RunWorkers = f.CatchMail, f.RunWorkers
 }
 
 func (s PreviewAppSettings) encodeTriggerFilters() string {
-	f := previewTriggerFilters{Targets: s.TargetBranches, Include: s.HeadInclude, Exclude: s.HeadExclude, Labels: s.RequireLabels}
-	if len(f.Targets)+len(f.Include)+len(f.Exclude)+len(f.Labels) == 0 {
+	f := previewTriggerFilters{Targets: s.TargetBranches, Include: s.HeadInclude, Exclude: s.HeadExclude, Labels: s.RequireLabels, CatchMail: s.CatchMail, RunWorkers: s.RunWorkers}
+	if len(f.Targets)+len(f.Include)+len(f.Exclude)+len(f.Labels) == 0 && !f.CatchMail && !f.RunWorkers {
 		return ""
 	}
 	b, err := json.Marshal(f)

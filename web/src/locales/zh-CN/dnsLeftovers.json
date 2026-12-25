@@ -1,0 +1,34 @@
+{
+  "find": "查找遗留记录",
+  "checking": "正在读取区域和你的域名。",
+  "failed": "无法检查：{{error}}",
+  "title": "遗留记录",
+  "summary_other": "{{total}} 条地址记录中有 {{count}} 条指向本机或无效目标，且不提供任何服务。",
+  "addressUnknown": "本服务器没有已知的公网地址，因此不会报告任何指向本机的记录。",
+  "select": "选择 {{name}} {{type}}",
+  "inUse": "使用中：{{count}}。",
+  "elsewhere": "指向其他地方：{{count}}。",
+  "delete": "删除所选 ({{count}})",
+  "reason": {
+    "nothing_serves": "指向本服务器，但 Levelrail 不为该名称提供服务。本机上的其他程序可能仍在使用它。",
+    "target_missing": "它的目标不在此区域中。服务商可能在记录之外提供这类名称，因此不提供删除。"
+  },
+  "dialog": {
+    "title_other": "删除 {{count}} 条记录",
+    "lead": "这些记录和值将从你的 DNS 服务商处删除。届时已更改或正在使用的记录会被跳过。",
+    "backup": "删除前会先保存区域副本 (JSON)。如果保存失败，则不会删除任何内容。",
+    "close": "关闭",
+    "cancel": "取消",
+    "confirm": "删除记录"
+  },
+  "result": {
+    "deleted": "已删除",
+    "changed": "已跳过，值已更改",
+    "not_leftover": "已跳过，不再是遗留记录",
+    "not_found": "已不存在",
+    "failed": "失败",
+    "not_attempted": "未执行"
+  },
+  "notChecked": "未检查：无法读取所有 DNS 账户，因此不提供任何删除项。",
+  "zoneIsBase": "自动主机名在整个区域下生成，因此每个名称都视为使用中。"
+}

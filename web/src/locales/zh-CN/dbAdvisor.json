@@ -1,0 +1,13 @@
+{
+  "title": "顾问发现",
+  "openConsole": "在控制台中打开",
+  "empty": "没有发现问题，顾问认为无需更改。",
+  "noAccess": "需要该数据库的查询权限才能查看顾问发现。",
+  "error": "无法运行顾问：{{message}}",
+  "truncated": "发现的问题超过了配置的上限。",
+  "severity": {
+    "info": "信息",
+    "warn": "警告",
+    "critical": "严重"
+  }
+}

@@ -133,6 +133,7 @@ func readPipelineDir(tree *object.Tree, sha string, dirs []string) (RepoFiles, e
 			return RepoFiles{}, fmt.Errorf("read %s: %w", d, err)
 		}
 		out.Dir = d
+		out.Read = func(name string) ([]byte, error) { return readIncluded(sub, name) }
 		counted := 0
 		for _, e := range sub.Entries {
 			ext := strings.ToLower(path.Ext(e.Name))
@@ -160,6 +161,23 @@ func readPipelineDir(tree *object.Tree, sha string, dirs []string) (RepoFiles, e
 		return out, nil
 	}
 	return out, nil
+}
+
+// readIncluded reads one file below the pipeline directory. Symlinks are refused:
+// their blob is a path, not yaml.
+func readIncluded(dir *object.Tree, name string) ([]byte, error) {
+	f, err := dir.File(name)
+	if errors.Is(err, object.ErrFileNotFound) || (err == nil && f.Mode == filemode.Symlink) {
+		return nil, errIncludeNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	if f.Size > maxSyncFileSize {
+		return nil, fmt.Errorf("file is larger than %d KiB", maxSyncFileSize/1024)
+	}
+	body, err := f.Contents()
+	return []byte(body), err
 }
 
 func filepathToSlash(p string) string { return strings.ReplaceAll(p, `\`, "/") }

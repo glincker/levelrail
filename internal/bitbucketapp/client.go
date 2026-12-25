@@ -349,7 +349,7 @@ func (c *Client) CreateRepoWebhook(ctx context.Context, accessToken, fullName, h
 		Description: "Levelrail push deploy",
 		URL:         hookURL,
 		Active:      true,
-		Events:      []string{"repo:push", "pullrequest:created", "pullrequest:updated", "pullrequest:fulfilled", "pullrequest:rejected"},
+		Events:      []string{"repo:push", "pullrequest:created", "pullrequest:updated", "pullrequest:fulfilled", "pullrequest:rejected", "pullrequest:comment_created"},
 		Secret:      secret,
 	})
 	if err != nil {
@@ -357,6 +357,52 @@ func (c *Client) CreateRepoWebhook(ctx context.Context, accessToken, fullName, h
 	}
 	u := c.apiBaseURL() + repositoriesAPI + fullName + "/hooks"
 	return c.do(ctx, http.MethodPost, u, authValue(accessToken), bytes.NewReader(body), nil)
+}
+
+// repoWebhookIDs lists the hooks of fullName that point at hookURL.
+func (c *Client) repoWebhookIDs(ctx context.Context, accessToken, fullName, hookURL string) ([]string, error) {
+	var out []string
+	next := c.apiBaseURL() + repositoriesAPI + fullName + "/hooks?pagelen=100"
+	for page := 0; page < listPageCap && next != ""; page++ {
+		var resp struct {
+			Values []struct {
+				UUID string `json:"uuid"`
+				URL  string `json:"url"`
+			} `json:"values"`
+			Next string `json:"next"`
+		}
+		if err := c.do(ctx, http.MethodGet, next, authValue(accessToken), nil, &resp); err != nil {
+			return nil, err
+		}
+		for _, h := range resp.Values {
+			if h.URL == hookURL {
+				out = append(out, h.UUID)
+			}
+		}
+		next = resp.Next
+	}
+	return out, nil
+}
+
+// HasRepoWebhook reports whether a hook of fullName already points at hookURL.
+func (c *Client) HasRepoWebhook(ctx context.Context, accessToken, fullName, hookURL string) (bool, error) {
+	ids, err := c.repoWebhookIDs(ctx, accessToken, fullName, hookURL)
+	return len(ids) > 0, err
+}
+
+// DeleteRepoWebhook removes the hooks pointing at hookURL; it is a no-op when none exists.
+func (c *Client) DeleteRepoWebhook(ctx context.Context, accessToken, fullName, hookURL string) error {
+	ids, err := c.repoWebhookIDs(ctx, accessToken, fullName, hookURL)
+	if err != nil {
+		return err
+	}
+	for _, id := range ids {
+		u := c.apiBaseURL() + repositoriesAPI + fullName + "/hooks/" + url.PathEscape(id)
+		if err := c.do(ctx, http.MethodDelete, u, authValue(accessToken), nil, nil); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 type createPRCommentContent struct {

@@ -1,0 +1,35 @@
+{
+  "title": "Appels en attente",
+  "error": "Impossible de charger la file : {{message}}",
+  "counts": "{{waiting}} en attente, {{running}} en cours, {{givenUp}} abandonnés ces dernières 24 heures",
+  "hold": {
+    "stopped": "{{name}} est arrêtée. Ses appels attendent et partiront à son démarrage.",
+    "spend_limit": "{{name}} est en pause à cause de sa limite de dépense. Ses appels attendent que la limite le permette.",
+    "server_offline": "Le serveur de {{name}} est hors ligne. Ses appels attendent son retour.",
+    "deploying": "{{name}} est en cours de déploiement. Ses appels attendent la fin.",
+    "timeouts": "{{name}} a dépassé le délai plusieurs fois de suite. Un appel est essayé de temps en temps."
+  },
+  "heldNote": "Les appels en attente ne consomment aucun essai. Jusqu'à {{max}} sont conservés.",
+  "oldest": "Le plus ancien appel attend depuis {{time}}",
+  "lastGivenUp": "Dernier abandon : {{note}}",
+  "start": "Démarrer la fonction",
+  "send": "Envoyer maintenant",
+  "retry": "Réessayer les abandonnés ({{n}})",
+  "skip": "Ignorer le plus ancien",
+  "drop": "Retirer les attentes",
+  "confirm": {
+    "title": "Retirer les appels en attente ({{n}}) ?",
+    "body": "Ils ne seront pas envoyés à {{name}}. Ils restent dans les appels en échec, où vous pouvez les relancer."
+  },
+  "done": {
+    "release": "Appels envoyés : {{n}}",
+    "retry": "Appels remis en file : {{n}}",
+    "skip": "Appels ignorés : {{n}}",
+    "drop": "Appels retirés : {{n}}"
+  },
+  "confirmRetry": {
+    "title": "Renvoyer les appels abandonnés ({{n}}) ?",
+    "body": "Ils sont renvoyés à {{name}}. Ceux qu'une personne a ignorés ou retirés sont exclus."
+  },
+  "left": "Appels laissés pour plus tard, la file est pleine : {{n}}"
+}

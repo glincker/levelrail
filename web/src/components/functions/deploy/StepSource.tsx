@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -39,7 +40,10 @@ function UtilityCli({ id }: Readonly<{ id: string }>) {
   )
 }
 
-function StarterCode({ preset }: Readonly<{ preset: Preset }>) {
+function StarterCode({
+  preset,
+  direct,
+}: Readonly<{ preset: Preset; direct: boolean }>) {
   const { t } = useTranslation('functions')
   const { data } = useFunctionRuntimes()
   const starters = useFunctionStarters()
@@ -52,13 +56,15 @@ function StarterCode({ preset }: Readonly<{ preset: Preset }>) {
     data?.runtimes.find((r) => r.id === preset.runtime)?.files ??
     []
   if (files.length === 0) return null
+  const copyBody = utility
+    ? t('deploy.source.utilityBody')
+    : t('deploy.source.starterBody')
+  const needsEnv = direct && (utility?.env.some((e) => e.required) ?? false)
   return (
     <div className="min-w-0 space-y-2 rounded-lg border border-input bg-muted/40 p-3">
       <p className="text-sm font-medium">{t('deploy.source.starterTitle')}</p>
       <p className="text-xs text-muted-foreground">
-        {utility
-          ? t('deploy.source.utilityBody')
-          : t('deploy.source.starterBody')}
+        {direct ? t('deploy.source.directBody') : copyBody}
       </p>
       {utility ? (
         <div className="space-y-1 text-xs">
@@ -73,8 +79,9 @@ function StarterCode({ preset }: Readonly<{ preset: Preset }>) {
               </li>
             ))}
           </ul>
+          {needsEnv ? <p>{t('deploy.source.directEnv')}</p> : null}
           {utility.uses_kv ? <p>{t('deploy.source.utilityKv')}</p> : null}
-          <UtilityCli id={utility.id} />
+          {direct ? null : <UtilityCli id={utility.id} />}
         </div>
       ) : null}
       {files.map((f) => (
@@ -190,8 +197,7 @@ export function StepSource({
   onDetectedPort: (port: number) => void
 }>) {
   const { t } = useTranslation('functions')
-  const [paste, setPaste] = useState(false)
-  const [defaultBranch, setDefaultBranch] = useState(FALLBACK_BRANCH)
+  const direct = values.source === 'starter'
 
   if (values.source === 'image') {
     return (
@@ -223,7 +229,49 @@ export function StepSource({
       <h3 className="text-base font-semibold">
         {t('deploy.source.headingRepo')}
       </h3>
-      {preset.runtime ? <StarterCode preset={preset} /> : null}
+      {preset.runtime ? (
+        <SegmentedControl
+          aria-label={t('deploy.source.choice')}
+          value={direct ? 'starter' : 'repo'}
+          onValueChange={(source) => {
+            update({ source, starter: preset.id })
+          }}
+          options={[
+            { value: 'starter', label: t('deploy.source.choiceStarter') },
+            { value: 'repo', label: t('deploy.source.choiceRepo') },
+          ]}
+        />
+      ) : null}
+      {preset.runtime ? <StarterCode preset={preset} direct={direct} /> : null}
+      {direct ? null : (
+        <RepoFields
+          values={values}
+          errors={errors}
+          update={update}
+          onDetectedPort={onDetectedPort}
+        />
+      )}
+    </div>
+  )
+}
+
+function RepoFields({
+  values,
+  errors,
+  update,
+  onDetectedPort,
+}: Readonly<{
+  values: FlowValues
+  errors: FieldErrors
+  update: (p: Partial<FlowValues>) => void
+  onDetectedPort: (port: number) => void
+}>) {
+  const { t } = useTranslation('functions')
+  const [paste, setPaste] = useState(false)
+  const [defaultBranch, setDefaultBranch] = useState(FALLBACK_BRANCH)
+
+  return (
+    <div className="min-w-0 space-y-4">
       {paste ? (
         <div className="space-y-1.5">
           <Label htmlFor="fn-repo">{t('deploy.source.repoUrl')}</Label>

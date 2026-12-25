@@ -27,9 +27,28 @@ Every fix also states its risk (`safe`, `restarts`, `exposes`), whether it can b
 | `mesh.public_address.set` | Control plane public address | auto | Saves the address agents dial as a setting that overrides `APP_AGENT_ADVERTISE_HOST`, no restart. Candidates come from interface addresses and the host you opened the dashboard with. |
 | `mesh.wireguard.privileges` | WireGuard support | guided | Detects systemd, Docker, or a dev run, and prints only the snippet for that environment (a systemd drop-in with `AmbientCapabilities=CAP_NET_ADMIN`, docker flags, or run as root). |
 | `mesh.udp_port.holder` | UDP port available | guided | Names the process or container holding the mesh UDP port and the command to stop it. The port is fixed, so there is no pick-another-port tier yet. |
-| `disk.reclaim` | Disk space (the low-disk banner) | auto | Previews unused containers, dangling images, anonymous volumes, build cache, and orphaned networks with sizes, then prunes them. Rollback images are kept. |
+| `disk.reclaim` | Disk space (the low-disk banner) | auto | Previews unused containers, dangling images, anonymous volumes, build cache, and orphaned networks with sizes, then prunes them. Rollback images are kept. Volumes are deleted only when `delete_orphan_volumes` is on in the cleanup policy. When the cleanup engine is not running, only unused images and build cache are removed. |
 | `docker.network_pool.prune` | App network pool | auto | Removes orphaned app networks to free subnets. |
 | `alerts.defaults.create` | Default alert rules | auto | Creates the shipped alert rules for node disk space, node offline, failed deploys and expiring certificates, only for kinds no rule covers yet. Thresholds come from the same env defaults and settings as the first-boot defaults. It adds no channel and sends nothing. Undo by deleting the listed rule ids. |
+| `docker.logs.limit` | Container log rotation | auto | Sets the container log size and file count where they are 0, then restarts only the apps whose containers have no limit, one at a time. See [container log limits](#container-log-limits). |
+
+## Container log limits
+
+The preview shows the current values, every app it will restart and every container it leaves alone. You choose the limits as `SIZE_MB:FILES`. A value you already set is kept.
+
+```bash
+levelrail-cli fixes preview docker.logs.limit
+levelrail-cli fixes apply docker.logs.limit --param rotation=<SIZE_MB>:<FILES>
+```
+
+- The apply is refused if the settings or the container list changed since the preview.
+- Each app must pass readiness within `projects.deploy.health_timeout_seconds`. The first that does not stops the run, and the result lists the apps that were not restarted.
+- Databases, helpers, earlier releases held for rollback and containers Levelrail did not create are never restarted. They keep their log until they are recreated.
+- Apps with an unnamed volume (copy the data out, then attach a volume), apps with pending env, secret or config changes and apps with no container that can be inspected are skipped.
+- A restart creates a new container: files inside it that are not on a volume are lost.
+- One run at a time. A run finishes even if the client disconnects, and skips an app that already has a limit.
+- Protected apps, apps under a disruption budget, apps being moved and apps spread over several servers are skipped with the reason.
+- Only this server is checked, up to `APP_DOCTOR_LOG_ROTATION_MAX_INSPECT` running containers. Space is freed when the old container is removed.
 
 ## Loop protection
 

@@ -164,6 +164,8 @@
     "cannotCheck": "Could not check that the bucket is empty. Try again, or delete its files too.",
     "purge": "Also delete all files in this bucket",
     "deleteFailed": "Could not delete the bucket.",
-    "deleted": "The bucket is being deleted."
+    "deleted": "The bucket is being deleted.",
+    "open": "Open",
+    "openName": "Open {{name}}"
   }
 }

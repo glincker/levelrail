@@ -1,7 +1,6 @@
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
-import './accessStrip.css'
 
 // Hairline of how traffic arrives; lit nodes are the part a live route reaches.
 export function AccessPathLine({
@@ -19,17 +18,36 @@ export function AccessPathLine({
     { id: 'app', active: live },
   ] as const
   return (
-    <ol aria-label={t('strip.pathLabel')} className="ars-path">
+    <ol
+      aria-label={t('strip.pathLabel')}
+      className="flex items-center gap-1.5 text-xs"
+    >
       {nodes.map((n, i) => (
         <Fragment key={n.id}>
           {i > 0 ? (
             <li
               aria-hidden="true"
-              className={cn('ars-seg', n.active && 'ars-seg-live')}
+              className={cn(
+                'h-px min-w-2 flex-1',
+                n.active ? 'bg-state-accent' : 'bg-foreground/15',
+              )}
             />
           ) : null}
-          <li className={cn('ars-node', n.active && 'ars-node-live')}>
-            <span aria-hidden="true" className="ars-dot" />
+          <li
+            className={cn(
+              'flex items-center gap-1',
+              n.active ? 'text-foreground' : 'text-muted-foreground',
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                'size-2 rounded-full',
+                n.active
+                  ? 'bg-state-accent'
+                  : 'ring-1 ring-muted-foreground ring-inset',
+              )}
+            />
             {t(`strip.path.${n.id}`)}
           </li>
         </Fragment>

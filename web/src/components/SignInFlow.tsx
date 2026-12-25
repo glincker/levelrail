@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   FingerprintPatternGlassIcon,
   TriangleAlertGlassIcon,
+  UserGlassIcon,
 } from '@thesvg/ui-react'
 import {
   canOfferPasskeySignIn,
@@ -14,7 +15,7 @@ import { loginOptionsQueryOptions } from '../queries/signIn'
 import { LoginForm } from './LoginForm'
 import { CodeLoginForm } from './CodeLoginForm'
 import { Button } from './ui/button'
-import { Input } from './ui/input'
+import { AuthInput } from './auth/AuthInput'
 import { Field, FieldLabel } from './ui/field'
 import { Alert, AlertDescription } from './ui/alert'
 import {
@@ -26,6 +27,7 @@ import { classifyPasskeyError } from '../lib/passkeyErrors'
 import { NewDeviceApprovalWait } from './NewDeviceApprovalWait'
 import { ResumedApprovalWait } from './ResumedApprovalWait'
 import { SignInOtherWays } from './SignInOtherWays'
+import { KeepSignedIn } from './signin/KeepSignedIn'
 
 type Step =
   | { kind: 'username' }
@@ -105,6 +107,15 @@ export function SignInFlow({
   }
 
   const onUsernameStep = step.kind === 'username'
+  const usernameInput = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const input = usernameInput.current
+    // Only when nothing else holds focus, so this never interrupts someone.
+    if (input?.value === '' && document.activeElement === document.body) {
+      input.focus()
+    }
+  }, [])
+
   const { mutate: runDiscoverable } = discoverable
   useEffect(() => {
     if (!onUsernameStep || !offerPasskeys) {
@@ -228,8 +239,11 @@ export function SignInFlow({
             <FieldLabel htmlFor="login-username">
               {t('login.username')}
             </FieldLabel>
-            <Input
+            <AuthInput
+              ref={usernameInput}
               id="login-username"
+              icon={UserGlassIcon}
+              enterKeyHint="next"
               name="username"
               autoComplete={offerPasskeys ? 'username webauthn' : 'username'}
               autoCapitalize="none"
@@ -241,6 +255,7 @@ export function SignInFlow({
               }}
             />
           </Field>
+          <KeepSignedIn days={options.data?.remember_days ?? 0} />
           <Button
             type="submit"
             className="w-full disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"

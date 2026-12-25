@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { FolderGlassIcon } from '@thesvg/ui-react'
 import { useProjects } from '../../queries/projects'
 import { CreateProjectDialog } from '../CreateProjectDialog'
+import { ImportProjectButton } from '../projects/ImportProjectButton'
 import { ListKeyboardHint } from '../ListKeyboardHint'
 import { useListKeyboard } from '../../hooks/useListKeyboard'
 import { useShellMode } from '../../hooks/useViewMode'
@@ -154,6 +155,7 @@ export default function ProjectWall() {
           </>
         )}
         <ViewMenu visible={visible} onToggle={toggle} />
+        <ImportProjectButton />
         <CreateProjectDialog />
       </div>
       {none ? (

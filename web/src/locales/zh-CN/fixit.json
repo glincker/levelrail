@@ -125,5 +125,22 @@
     "refused": "自动应用被拒绝",
     "stopped": "自动应用已停止",
     "label": "自动应用：{{title}}"
+  },
+  "connect": {
+    "open": "连接数据库",
+    "database": "数据库",
+    "choose": "选择数据库",
+    "loading": "加载中...",
+    "none": "还没有可连接的托管数据库。请先创建一个。",
+    "adds": "将添加 {{envVar}}。",
+    "replacesValue": "将替换 {{envVar}}，当前值为 {{value}}。",
+    "replacesDatabase": "将替换 {{envVar}}，当前连接到 {{value}}。",
+    "replacesSecret": "将替换以 {{envVar}} 保存的密钥。",
+    "replacesHidden": "替换 {{envVar}}。当前值已隐藏，因此无法检测到期间对它的更改。",
+    "redeploy": "连接后重新部署",
+    "confirm": "连接",
+    "connecting": "连接中...",
+    "done": "数据库已连接。",
+    "freeSpace": "释放磁盘空间"
   }
 }

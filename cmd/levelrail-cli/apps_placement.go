@@ -88,12 +88,17 @@ Flags:
 	if !ok {
 		return exitCode
 	}
-	if fs.NArg() != 1 {
+	argKind := "an app name"
+	if db {
+		argKind = "a database name"
+	}
+	pos := fillName(fs, stderr, prog, "apps placement", argKind, fs.Args())
+	if len(pos) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: apps placement requires an app name\n\n", prog)
 		fs.Usage()
 		return exitUsage
 	}
-	kind, name := "app", fs.Arg(0)
+	kind, name := "app", pos[0]
 	if db {
 		kind = "database"
 	}

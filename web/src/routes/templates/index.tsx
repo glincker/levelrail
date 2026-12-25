@@ -22,6 +22,9 @@ import { useDeployTemplateNow } from '../../hooks/useDeployTemplateNow'
 const TemplateUpgradeFleetCard = lazy(
   () => import('../../components/templates/TemplateUpgradeFleetCard'),
 )
+const TemplateSourcesLink = lazy(
+  () => import('../../components/templates/sources/TemplateSourcesLink'),
+)
 
 // Standalone, shareable "what's in the catalog" page, separate from the
 // in-wizard picker BrowseTemplatesFields owns: this route has no dialog
@@ -78,7 +81,14 @@ function TemplatesPage() {
           icon={<PackageGlassIcon size="1.4em" />}
           titleKey="templates:page.title"
           descriptionKey="templates:banner.description"
-          action={newFromTemplate}
+          action={
+            <div className="flex flex-wrap items-center gap-2">
+              {newFromTemplate}
+              <Suspense fallback={null}>
+                <TemplateSourcesLink />
+              </Suspense>
+            </div>
+          }
           illustration={<LazyTemplatesDiagram size="compact" />}
           size="compact"
         />
@@ -88,6 +98,8 @@ function TemplatesPage() {
         <TemplateUpgradeFleetCard />
       </Suspense>
       <TemplateMarketplace
+        projectId={projectId}
+        onProjectChange={setProjectId}
         initialFilters={initialFilters}
         onFiltersChange={(state) => {
           void navigate({
@@ -109,7 +121,11 @@ function TemplatesPage() {
         onDeployNow={(template) => {
           // Required settings need the form first, not a blind deploy.
           if (template.requires_configuration) {
-            void navigate({ to: '/templates/$id', params: { id: template.id } })
+            void navigate({
+              to: '/templates/$id',
+              params: { id: template.id },
+              hash: 'template-deploy',
+            })
             return
           }
           deployTemplateNow.deploy(template.id)

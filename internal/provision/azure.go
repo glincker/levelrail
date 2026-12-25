@@ -445,7 +445,9 @@ func (a *Azure) GetServer(ctx context.Context, id string) (ServerStatus, string,
 		return "", "", fmt.Errorf("provision: azure get server %q: %w", id, err)
 	}
 	ipAddr, err := a.getPublicIP(ctx, id)
-	if err != nil {
+	// The VM exists here, so a missing address must not read as a missing server.
+	var perr *ProviderError
+	if err != nil && (!errors.As(err, &perr) || perr.Status != http.StatusNotFound) {
 		return "", "", fmt.Errorf("provision: azure get server %q: %w", id, err)
 	}
 	return azureStatus(out.Properties.ProvisioningState), ipAddr, nil

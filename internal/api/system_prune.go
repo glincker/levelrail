@@ -52,7 +52,11 @@ func (rt *Router) handleSystemPrune(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	keep, err := rt.desiredContainerNames(r.Context())
+	if why := rt.orphanReaper.AskNow(r.Context()).Held; why != "" {
+		writeError(w, http.StatusConflict, why)
+		return
+	}
+	keep, err := rt.pruneKeepNames(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: system prune: compute desired container names failed", err)
 		return
@@ -126,6 +130,15 @@ func orEmpty(s []string) []string {
 		return []string{}
 	}
 	return s
+}
+
+// pruneKeepNames is what no prune may remove: every desired container and every one somebody kept after a restore.
+func (rt *Router) pruneKeepNames(ctx context.Context) ([]string, error) {
+	names, err := rt.desiredContainerNames(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return append(names, rt.orphanReaper.Ask().Kept(orphans.KindContainer)...), nil
 }
 
 // desiredContainerNames returns every container name the reconciler

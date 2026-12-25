@@ -63,6 +63,9 @@ func (c *Connector) Attach() {
 	c.Role.SetBackend(c)
 }
 
+// ServesDeploy reports whether a peer's deploy could be carried out here.
+func (c *Connector) ServesDeploy() bool { return c.Deploy != nil }
+
 // Tick applies the switch and drops expired pairings and revoke notices. Any failure leaves linking off.
 func (c *Connector) Tick(ctx context.Context) error {
 	// Keys of a revoked link must not outlive their limit, also while linking is off.

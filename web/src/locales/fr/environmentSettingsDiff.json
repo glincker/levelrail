@@ -1,0 +1,47 @@
+{
+  "title": "Différences de réglages des applications",
+  "empty": "Aucune application dans ces environnements.",
+  "same": "Mêmes réglages.",
+  "none": "aucun",
+  "open": "Ouvrir {{name}}",
+  "copy": "Copier le contrôle de santé vers {{name}}",
+  "group": {
+    "look": "À vérifier",
+    "expected": "Généralement voulu"
+  },
+  "field": {
+    "health": "Contrôle de santé",
+    "health_config": "Détails du contrôle de santé",
+    "memory": "Limite de mémoire",
+    "cpu": "Limite de CPU",
+    "port": "Port",
+    "strategy": "Stratégie de déploiement",
+    "volumes": "Chemins de volume d'un seul côté",
+    "processes": "Processus d'un seul côté",
+    "env_keys": "Noms de variables d'un seul côté",
+    "replicas": "Réplicas",
+    "domains": "Domaines",
+    "labels": "Labels différents",
+    "host_port": "Port de l'hôte"
+  },
+  "status": {
+    "missing_in_a": "{{app}} : introuvable ou non visible pour vous dans {{env}}.",
+    "missing_in_b": "{{app}} : introuvable ou non visible pour vous dans {{env}}.",
+    "cannot_pair": "{{app}} : association impossible, plusieurs applications partagent ce nom."
+  },
+  "refused": {
+    "protected_environment": "{{name}} est dans un environnement protégé ; modifiez son contrôle de santé sur sa page.",
+    "locked_app": "{{name}} est verrouillée. Déverrouillez-la d'abord.",
+    "no_write_access": "Vous ne pouvez pas modifier {{name}}."
+  },
+  "dialog": {
+    "title": "Copier le contrôle de santé vers {{name}}",
+    "subtitle": "De {{source}} vers {{target}}.",
+    "before": "Actuel",
+    "after": "Après",
+    "portDiffers": "Les deux applications utilisent des ports différents. Vérifiez que la sonde convient.",
+    "effect": "Aucun redéploiement ni redémarrage maintenant. La readiness s'applique au prochain déploiement. Un contrôle liveness démarre tout de suite et redémarre l'application s'il échoue de façon répétée.",
+    "cancel": "Annuler",
+    "confirm": "Modifier {{name}}"
+  }
+}

@@ -42,7 +42,7 @@ func TestHiddenComplete_FiltersByPrefix(t *testing.T) {
 	old := spawnNamesRefresh
 	spawnNamesRefresh = func(_, kind string) { refreshed = append(refreshed, kind) }
 	t.Cleanup(func() { spawnNamesRefresh = old })
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	if code := runHiddenComplete("levelrail-cli-test-complete", []string{"deploy", ""}, &out, envMap()); code != exitOK || out.Len() != 0 {
 		t.Errorf("code=%d out=%q, want a silent success", code, out.String())

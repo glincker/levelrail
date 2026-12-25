@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -245,6 +246,56 @@ func TestSearchCallsAuthorizerForEveryHit(t *testing.T) {
 	r, err := svc.Search(context.Background(), search.Caller{PrincipalID: "u", Authz: rec}, search.Request{Q: "x"})
 	if err != nil || len(r.Hits) != 3 || rec.calls < 3 {
 		t.Fatalf("hits=%d authz calls=%d err=%v", len(r.Hits), rec.calls, err)
+	}
+}
+
+func TestHiddenMatchAnswersLikeAMissingOne(t *testing.T) {
+	c := search.Caller{PrincipalID: "user:1", Authz: allowFunc(func(_, name, _ string) bool { return name != "billing" })}
+	visible := appDoc("biling-api", "x")
+	for name, docs := range map[string][]search.Doc{"hidden": {appDoc("billing", "x"), visible}, "missing": {visible}} {
+		svc := search.New(storetest.Open(t), nil, staticProvider{search.KindApp, docs})
+		got, err := svc.Search(context.Background(), c, search.Request{Q: "billing"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if want := []string{"app:biling-api"}; got.Total != 1 || !slices.Equal(refs(got), want) {
+			t.Errorf("%s: total %d hits %v, want %v", name, got.Total, refs(got), want)
+		}
+	}
+}
+
+func TestOtherTenantsMatchesDoNotCrowdOutMine(t *testing.T) {
+	var docs []search.Doc
+	for i := range 700 {
+		docs = append(docs, appDoc(fmt.Sprintf("other-%03d", i), "shared"))
+	}
+	// The longer body ranks it below every hidden row.
+	docs = append(docs, appDoc("mine-0000", "shared with a much longer body than any other row"))
+	svc := search.New(storetest.Open(t), nil, staticProvider{search.KindApp, docs})
+	c := search.Caller{PrincipalID: "user:1", Authz: allowFunc(func(_, name, _ string) bool { return name == "mine-0000" })}
+	got, err := svc.Search(context.Background(), c, search.Request{Q: "shared"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Total != 1 || !slices.Equal(refs(got), []string{"app:mine-0000"}) {
+		t.Errorf("total %d hits %v, want only app:mine-0000", got.Total, refs(got))
+	}
+}
+
+func TestLongQueryIsCapped(t *testing.T) {
+	svc := search.New(storetest.Open(t), nil, staticProvider{search.KindApp, []search.Doc{appDoc("web", "x")}})
+	c := search.Caller{PrincipalID: "user:1", Authz: allowFunc(func(string, string, string) bool { return true })}
+	ctx := context.Background()
+	// Everything past the limit is ignored, so the unmatched tail cannot hide the app.
+	q := "web" + strings.Repeat(" ", 500) + "nosuchword"
+	if got, err := svc.Search(ctx, c, search.Request{Q: q}); err != nil || !slices.Equal(refs(got), []string{"app:web"}) {
+		t.Errorf("search = %v %v", refs(got), err)
+	}
+	if got, err := svc.Suggest(ctx, c, q); err != nil || len(got) != 1 || got[0].Ref != "app:web" {
+		t.Errorf("suggest = %v %v", got, err)
+	}
+	if got, _, err := svc.RankedNames(ctx, c, q, search.KindApp); err != nil || !slices.Equal(got, []string{"web"}) {
+		t.Errorf("ranked names = %v %v", got, err)
 	}
 }
 

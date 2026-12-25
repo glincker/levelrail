@@ -23,17 +23,14 @@ Generated from heroku. Review the documents in a pull request, then run `levelra
 ## App shop
 
 - no port found in the source, defaulted to 80
+- process worker becomes a worker of this app with 1 replica(s), its command is not known
+- process mail_queue becomes a worker of this app with 2 replica(s)
+- the release process becomes the app's release command
 - Heroku keeps no repository for the app, its code only exists as slugs there
 - Heroku injects PORT at runtime
 - next: set the correct port in the app settings
+- next: declare process worker under processes: in app.yaml (--emit stack writes it), a direct import does not start it; replace SET_COMMAND_FROM_PROCFILE with the command from the Procfile
+- next: declare process mail-queue under processes: in app.yaml (--emit stack writes it), a direct import does not start it
+- next: declare process release under processes: in app.yaml (--emit stack writes it), a direct import does not start it
 - next: import the repository with `import <repo>` and attach it to this app
 - next: make sure the app listens on the port set after import
-
-## App shop-worker
-
-- no port found in the source, defaulted to 80
-- Heroku worker process of shop, dyno size Standard-2X, not exposed over HTTP
-- Heroku keeps no repository for the app, its code only exists as slugs there
-- next: set the correct port in the app settings
-- next: create it as a worker from the same repository with the command from the Procfile
-- next: import the repository with `import <repo>` and attach it to this app

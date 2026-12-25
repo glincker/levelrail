@@ -11,14 +11,10 @@ import { ChevronRightGlassIcon } from '@thesvg/ui-react'
 import type { ReactNode } from 'react'
 import type { ServiceProbe } from '../types/appDetail'
 import type { ProbeFormValues } from '../lib/healthProbeForm'
-import { describeProbe } from '../lib/healthProbeForm'
+import { execToCommand } from '../lib/healthProbeForm'
 import { useTranslation } from 'react-i18next'
-import { probeTimingDefaults } from '../lib/healthCheckDefaults'
-import {
-  useHealthPresets,
-  type HealthPreset,
-  type HealthPresetTiming,
-} from '../queries/healthPresets'
+import { presetTiming, probeTimingDefaults } from '../lib/healthCheckDefaults'
+import { useHealthPresets, type HealthPreset } from '../queries/healthPresets'
 import { formatDurationNs } from '../lib/format'
 import { HealthCheckAutoDetect } from './HealthCheckAutoDetect'
 import {
@@ -113,20 +109,6 @@ function isCustomPath(path: string, presets: HealthPreset[]): boolean {
   )
 }
 
-// Catalog timing wins; the local defaults only cover the moment before it loads.
-function presetTiming(
-  t: HealthPresetTiming | undefined,
-  kind: 'readiness' | 'liveness',
-) {
-  if (!t) return probeTimingDefaults(kind)
-  const str = (n: number) => (n > 0 ? String(n) : '')
-  return {
-    intervalSeconds: str(t.interval_seconds),
-    timeoutSeconds: str(t.timeout_seconds),
-    failures: str(t.failures),
-  }
-}
-
 // Buttons shown before the "more" disclosure; the rest of the catalog stays one click away.
 const PRESETS_SHOWN = 5
 
@@ -146,6 +128,7 @@ export function ProbeFields({
   // Caller passes key={app.name} so this remounts (and re-derives this
   // local UI-only choice) when the editor is reused for a different app.
   const { t: tp } = useTranslation('appPages')
+  const { t: td } = useTranslation('deploys')
   const catalog = useHealthPresets()
   const presets = catalog?.presets ?? []
   const [showAllPresets, setShowAllPresets] = useState(false)
@@ -153,9 +136,23 @@ export function ProbeFields({
   // A startup probe is tuned like liveness: slow, patient defaults.
   const timingKind = fieldPrefix === 'readiness' ? 'readiness' : 'liveness'
 
+  const describe = (probe: ServiceProbe) => {
+    if (probe.tcp) return td('probeForm.tcpSummary')
+    if (probe.exec?.length) return `exec ${execToCommand(probe.exec)}`
+    return td('probeForm.httpSummary', {
+      scheme: (probe.scheme ?? 'http').toUpperCase(),
+      path: probe.path,
+      status: probe.expected_status ?? '200-299',
+      interpolation: { escapeValue: false },
+    })
+  }
   const currentSummary = currentProbe
-    ? `Currently: ${describeProbe(currentProbe)}, every ${formatDurationNs(currentProbe.interval)}`
-    : 'Currently: not configured'
+    ? td('probeForm.currently', {
+        probe: describe(currentProbe),
+        interval: formatDurationNs(currentProbe.interval),
+        interpolation: { escapeValue: false },
+      })
+    : td('probeForm.notConfigured')
 
   function applyPreset(path: string) {
     setPickedCustom(false)
@@ -229,8 +226,8 @@ export function ProbeFields({
               control={control}
               fieldPrefix={fieldPrefix}
               name="useExec"
-              label="Run a command instead of HTTP"
-              description="Exit code 0 inside the container means healthy."
+              label={td('probeForm.execToggle')}
+              description={td('probeForm.execToggleHelp')}
             />
           )}
           {value.useExec ? null : (
@@ -238,32 +235,32 @@ export function ProbeFields({
               control={control}
               fieldPrefix={fieldPrefix}
               name="useTcp"
-              label="Check a TCP connection instead of HTTP"
-              description="Healthy when a connection to the service port opens."
+              label={td('probeForm.tcpToggle')}
+              description={td('probeForm.tcpToggleHelp')}
             />
           )}
           {value.useTcp ? null : value.useExec ? (
             <Field>
-              <FieldLabel htmlFor={`${fieldPrefix}-exec`}>Command</FieldLabel>
+              <FieldLabel htmlFor={`${fieldPrefix}-exec`}>
+                {td('probeForm.command')}
+              </FieldLabel>
               <Input
                 id={`${fieldPrefix}-exec`}
                 {...register(`${fieldPrefix}.execCommand`)}
                 className="font-mono"
                 placeholder="pg_isready -U app"
               />
-              <FieldDescription>
-                Runs through /bin/sh -c inside the container.
-              </FieldDescription>
+              <FieldDescription>{td('probeForm.commandHelp')}</FieldDescription>
               <FieldError errors={[errors?.execCommand]} />
             </Field>
           ) : (
             <>
               <Field>
-                <FieldLabel>Health path</FieldLabel>
+                <FieldLabel>{td('probeForm.healthPath')}</FieldLabel>
                 <div
                   className="flex flex-wrap gap-1.5"
                   role="group"
-                  aria-label={`${title} path preset`}
+                  aria-label={td('probeForm.presetGroup', { title })}
                 >
                   {visiblePresets.map((preset) => (
                     <Button
@@ -298,7 +295,7 @@ export function ProbeFields({
                     variant={customPath ? 'secondary' : 'outline'}
                     onClick={useCustomPath}
                   >
-                    Custom path
+                    {td('probeForm.customPath')}
                   </Button>
                   <Button
                     type="button"
@@ -306,12 +303,11 @@ export function ProbeFields({
                     variant="outline"
                     onClick={disableProbe}
                   >
-                    No health check
+                    {td('probeForm.noCheck')}
                   </Button>
                 </div>
                 <FieldDescription>
-                  A preset also fills a working interval, timeout and failure
-                  threshold.
+                  {td('probeForm.presetHelp')}
                 </FieldDescription>
               </Field>
               {appName ? (
@@ -322,7 +318,9 @@ export function ProbeFields({
               ) : null}
               {customPath ? (
                 <Field>
-                  <FieldLabel htmlFor={`${fieldPrefix}-path`}>Path</FieldLabel>
+                  <FieldLabel htmlFor={`${fieldPrefix}-path`}>
+                    {td('probeForm.path')}
+                  </FieldLabel>
                   <Input
                     id={`${fieldPrefix}-path`}
                     {...register(`${fieldPrefix}.path`)}
@@ -345,7 +343,7 @@ export function ProbeFields({
         </FieldGroup>
       ) : (
         <p className="mt-3 text-sm text-muted-foreground">
-          Probe is not configured.
+          {td('probeForm.probeOff')}
         </p>
       )}
     </div>
@@ -366,6 +364,7 @@ function AdvancedFields({
   useExec: boolean
   https: boolean
 }) {
+  const { t: td } = useTranslation('deploys')
   const errors = formState.errors[fieldPrefix]
   return (
     <Collapsible className="rounded-md border border-border/60">
@@ -374,7 +373,7 @@ function AdvancedFields({
           className="size-5 transition-transform group-data-[panel-open]:rotate-90 motion-reduce:transition-none"
           aria-hidden="true"
         />
-        Advanced
+        {td('probeForm.advanced')}
       </CollapsibleTrigger>
       <CollapsiblePanel>
         <FieldGroup className="gap-2 px-2.5 pb-2.5">
@@ -384,14 +383,14 @@ function AdvancedFields({
                 control={control}
                 fieldPrefix={fieldPrefix}
                 name="https"
-                label="HTTPS"
+                label={td('probeForm.https')}
               />
               <ToggleField
                 control={control}
                 fieldPrefix={fieldPrefix}
                 name="tlsSkipVerify"
-                label="Skip TLS verification"
-                description="For a self-signed certificate inside the container."
+                label={td('probeForm.skipTls')}
+                description={td('probeForm.skipTlsHelp')}
                 disabled={!https}
               />
               <FieldError errors={[errors?.tlsSkipVerify]} />
@@ -399,12 +398,12 @@ function AdvancedFields({
                 control={control}
                 fieldPrefix={fieldPrefix}
                 name="followRedirects"
-                label="Follow redirects"
-                description="Off judges the 3xx response itself against the expected status."
+                label={td('probeForm.followRedirects')}
+                description={td('probeForm.followRedirectsHelp')}
               />
               <Field>
                 <FieldLabel htmlFor={`${fieldPrefix}-expected-status`}>
-                  Expected status
+                  {td('probeForm.expectedStatus')}
                 </FieldLabel>
                 <Input
                   id={`${fieldPrefix}-expected-status`}
@@ -413,13 +412,13 @@ function AdvancedFields({
                   placeholder="200-299"
                 />
                 <FieldDescription>
-                  Codes or ranges, e.g. 200-399 or 200,204.
+                  {td('probeForm.expectedStatusHelp')}
                 </FieldDescription>
                 <FieldError errors={[errors?.expectedStatus]} />
               </Field>
               <Field>
                 <FieldLabel htmlFor={`${fieldPrefix}-host`}>
-                  Host header
+                  {td('probeForm.hostHeader')}
                 </FieldLabel>
                 <Input
                   id={`${fieldPrefix}-host`}
@@ -447,12 +446,13 @@ function TimingFields({
   register,
   formState,
 }: Pick<ProbeFieldsProps, 'fieldPrefix' | 'register' | 'formState'>) {
+  const { t: td } = useTranslation('deploys')
   const errors = formState.errors[fieldPrefix]
   return (
     <>
       <Field>
         <FieldLabel htmlFor={`${fieldPrefix}-interval`}>
-          Interval (seconds)
+          {td('probeForm.interval')}
         </FieldLabel>
         <Input
           id={`${fieldPrefix}-interval`}
@@ -464,7 +464,7 @@ function TimingFields({
       </Field>
       <Field>
         <FieldLabel htmlFor={`${fieldPrefix}-timeout`}>
-          Timeout (seconds)
+          {td('probeForm.timeout')}
         </FieldLabel>
         <Input
           id={`${fieldPrefix}-timeout`}
@@ -476,7 +476,7 @@ function TimingFields({
       </Field>
       <Field>
         <FieldLabel htmlFor={`${fieldPrefix}-failures`}>
-          Failure threshold
+          {td('probeForm.failures')}
         </FieldLabel>
         <Input
           id={`${fieldPrefix}-failures`}

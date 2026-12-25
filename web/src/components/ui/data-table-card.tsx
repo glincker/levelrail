@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils'
  */
 export function DataTableCard({
   title,
+  titleHidden = false,
   description,
   actions,
   toolbar,
@@ -24,6 +25,8 @@ export function DataTableCard({
   children,
 }: {
   title: ReactNode
+  /** Keeps the title for screen readers only, when the page heading already says it. */
+  titleHidden?: boolean
   description?: ReactNode
   actions?: ReactNode
   /** Full width row under the title for search and filters, wraps and scrolls. */
@@ -44,25 +47,37 @@ export function DataTableCard({
       data-slot="data-table-card"
       className={cn('flex flex-col', className)}
     >
-      <Card className={cn('flex-1 gap-0 pb-0', cardClassName)}>
-        <CardHeader className="border-b border-border/50 pb-(--card-spacing)">
-          <CardTitle className="flex min-w-0 items-center gap-2">
-            <Heading id={titleId} className="truncate">
-              {title}
-            </Heading>
-            {chip ? (
-              <span className="font-sans text-sm font-normal">{chip}</span>
+      <Card
+        className={cn(
+          'flex-1 gap-0 pb-0',
+          titleHidden && 'pt-0',
+          cardClassName,
+        )}
+      >
+        {titleHidden ? (
+          <Heading id={titleId} className="sr-only">
+            {title}
+          </Heading>
+        ) : (
+          <CardHeader className="border-b border-border/50 pb-(--card-spacing)">
+            <CardTitle className="flex min-w-0 items-center gap-2">
+              <Heading id={titleId} className="truncate">
+                {title}
+              </Heading>
+              {chip ? (
+                <span className="font-sans text-sm font-normal">{chip}</span>
+              ) : null}
+            </CardTitle>
+            {description ? (
+              <CardDescription>{description}</CardDescription>
             ) : null}
-          </CardTitle>
-          {description ? (
-            <CardDescription>{description}</CardDescription>
-          ) : null}
-          {actions ? (
-            <CardAction className="flex items-center gap-2">
-              {actions}
-            </CardAction>
-          ) : null}
-        </CardHeader>
+            {actions ? (
+              <CardAction className="flex items-center gap-2">
+                {actions}
+              </CardAction>
+            ) : null}
+          </CardHeader>
+        )}
         {toolbar ? (
           <div
             data-slot="data-table-card-toolbar"

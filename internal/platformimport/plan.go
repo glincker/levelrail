@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/spec"
 )
 
 // Labels stamped on every imported resource. The source-id label is what
@@ -98,9 +100,11 @@ type AppPlan struct {
 	BuildMethod string            `json:"build_method,omitempty"`
 	BuildPath   string            `json:"build_path,omitempty"`
 	// BaseDirectory is the build context, relative to the repository root.
-	BaseDirectory string       `json:"base_directory,omitempty"`
-	Crons         []CronPlan   `json:"crons,omitempty"`
-	Policy        DomainPolicy `json:"-"`
+	BaseDirectory string     `json:"base_directory,omitempty"`
+	Crons         []CronPlan `json:"crons,omitempty"`
+	// Processes go to app.yaml only: a direct import never starts a source's commands.
+	Processes []Process    `json:"processes,omitempty"`
+	Policy    DomainPolicy `json:"-"`
 	// UnreadSecrets names secret variables the source would not reveal.
 	UnreadSecrets []string `json:"-"`
 }
@@ -383,6 +387,7 @@ func (p *Plan) planApp(platform Platform, a App, o PlanOptions, taken map[string
 	if len(plan.Crons) > 0 {
 		item.Reasons = append(item.Reasons, fmt.Sprintf("%d cron job(s) become scheduled jobs", len(plan.Crons)))
 	}
+	plan.Processes = planProcesses(a.Processes, attention)
 	for _, n := range a.Notes {
 		attention(n.Reason, n.Manual)
 	}
@@ -392,6 +397,45 @@ func (p *Plan) planApp(platform Platform, a App, o PlanOptions, taken map[string
 	item.Cutover = p.cutoverFor(a, plan, o.IngressAddress)
 	p.Apps = append(p.Apps, plan)
 	p.add(item)
+}
+
+// planProcesses renames source processes to valid app.yaml names and says what is left to do.
+func planProcesses(in []Process, attention func(string, string)) []Process {
+	var out []Process
+	taken := map[string]bool{}
+	for _, p := range in {
+		name := strings.TrimRight(truncate(SanitizeName(p.Name), maxProcessName), "-")
+		if taken[name] || name == spec.ProcessWeb {
+			attention(fmt.Sprintf("process %s was not imported: its name collides with another process", p.Name), "add it under processes: in app.yaml with another name")
+			continue
+		}
+		taken[name] = true
+		manual := "declare process " + name + " under processes: in app.yaml (--emit stack writes it), a direct import does not start it"
+		what := fmt.Sprintf("process %s becomes a worker of this app with %d replica(s)", p.Name, p.Replicas)
+		if name == spec.ProcessRelease {
+			what = "the release process becomes the app's release command"
+		}
+		switch {
+		case p.Command == "":
+			what += ", its command is not known"
+			manual += "; replace " + ProcessCommandPlaceholder + " with the command from the Procfile"
+		case commandMayHoldSecret(p.Command):
+			p.Command = ""
+			what += ", its command may hold a credential and was left out"
+			manual += "; replace " + ProcessCommandPlaceholder + " with the command, reading the credential from a secret"
+		}
+		attention(what, manual)
+		p.Name = name
+		out = append(out, p)
+	}
+	return out
+}
+
+func truncate(s string, n int) string {
+	if len(s) > n {
+		return s[:n]
+	}
+	return s
 }
 
 func splitEnv(plan *AppPlan, env []Env, attention func(string, string)) {

@@ -32,6 +32,9 @@
   "moreActions": "Autres actions du projet",
   "deleteAction": "Supprimer",
   "lifecycle": {
+    "releasedToast": "Modifications enregistrées publiées sans approbation : {{apps}}.",
+    "startSkippedTitle": "Certaines applications n'ont pas été démarrées",
+    "startSkippedDescription": "Ces applications restent arrêtées.",
     "stop": "Arrêter le projet",
     "start": "Démarrer le projet",
     "stopping": "Arrêt...",

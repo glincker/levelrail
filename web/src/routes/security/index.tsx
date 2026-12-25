@@ -13,13 +13,18 @@ import {
 } from '../../components/security/PostureOverview'
 import { SessionsPanel } from '../../components/security/SessionsPanel'
 import { PolicyPanel } from '../../components/security/PolicyPanel'
-import { ExpiringSecretsCard } from '../../components/security/ExpiringSecretsCard'
 import { RotationsPanel } from '../../components/security/RotationsPanel'
 import { CompliancePanel } from '../../components/security/CompliancePanel'
 import { AdvisoriesPanel } from '../../components/security/AdvisoriesPanel'
 import { AdvisoriesCard } from '../../components/security/AdvisoriesCard'
 import { ReachabilityPanel } from '../../components/security/ReachabilityPanel'
 import { useIsRoot } from '../../hooks/useIsRoot'
+
+const ExpiringSecretsCard = lazy(() =>
+  import('../../components/security/ExpiringSecretsCard').then((m) => ({
+    default: m.ExpiringSecretsCard,
+  })),
+)
 
 // Lazy: an admin-only tab must not grow the route chunk.
 const HostHardeningPanel = lazy(() =>
@@ -160,7 +165,9 @@ function SecurityCenterPage() {
         </TabsContent>
         <TabsContent value="rotations" className="pt-4">
           <div className="space-y-4">
-            <ExpiringSecretsCard isRoot={isRoot} />
+            <Suspense fallback={null}>
+              <ExpiringSecretsCard isRoot={isRoot} />
+            </Suspense>
             <RotationsPanel />
           </div>
         </TabsContent>

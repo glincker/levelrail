@@ -34,10 +34,10 @@ The group selection and batch ordering are covered by `TestRolloutGroupSelection
 
 What the code does, from the source:
 
-- A change to an app on an offline node is refused with `409 node_offline` unless it carries `queue_while_offline`. The rollout sends that flag, so an offline device gets a `pending` deploy attempt and the rollout reports it as `queued` without waiting. See [Multi-node](/multi-node#what-an-offline-node-means-for-its-apps). The queueing path is covered by `TestOfflineNodeDeployQueueOverrideRecordsPending` in `internal/api/node_offline_guard_test.go`.
+- A change to an app on an offline node is refused with `409 node_offline` unless it carries `queue_while_offline`. The rollout sends that flag, so the deploy to an offline device waits as a `held` attempt and the rollout reports it as `queued` without waiting. See [Multi-node](/multi-node#what-an-offline-node-means-for-its-apps). The waiting path is covered by `TestNodeWaitAppliesOnReconnect` in `internal/api/node_wait_test.go`.
 - When a session to the control plane fails, the agent reconnects with exponential backoff from 1 second to 30 seconds with up to 50 percent jitter, and the backoff restarts after a session that lasted a minute. This is covered by `TestNextReconnect` in `cmd/levelrail-agent/reconnect_test.go`.
 
-Not verified: that a queued deploy is applied on a real device after it returns, and how long that takes. A device that never returns keeps the queued attempt as `pending`, and the rollout does not retry it.
+Not verified: that a queued deploy is applied on a real device after it returns, and how long that takes. A device that does not return within `deploy.offline_wait_hours` (default 72) gets its waiting deploy marked `failed`, and the rollout does not retry it.
 
 ## Android with Termux (experimental)
 

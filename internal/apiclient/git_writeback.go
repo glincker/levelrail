@@ -66,22 +66,44 @@ type GitPullRequestRequest struct {
 	Body  string `json:"body,omitempty"`
 }
 
-func gitRepoPath(owner, repo string) string {
+// GitForge selects the git host of a write-back call. The zero value is GitHub.
+type GitForge struct {
+	// Provider is gitlab, gitea, forgejo, bitbucket or azure_devops.
+	Provider string
+	// Connection picks one connected account; empty means the default.
+	Connection string
+}
+
+// gitRepoURL builds one write-back path with its query, adding the forge.
+func gitRepoURL(forge GitForge, owner, repo, tail string, q url.Values) string {
 	// ref: bc56c1a9ec0e
-	return "/api/v1/git/repos/" + url.PathEscape(owner) + "/" + url.PathEscape(repo)
+	if q == nil {
+		q = url.Values{}
+	}
+	if forge.Provider != "" {
+		q.Set("provider", forge.Provider)
+	}
+	if forge.Connection != "" {
+		q.Set("connection", forge.Connection)
+	}
+	p := "/api/v1/git/repos/" + url.PathEscape(owner) + "/" + url.PathEscape(repo) + tail
+	if len(q) > 0 {
+		p += "?" + q.Encode()
+	}
+	return p
 }
 
 // GetGitFile reads one file from a connected repository.
-func (c *Client) GetGitFile(ctx context.Context, owner, repo, ref, path string) (GitFile, error) {
+func (c *Client) GetGitFile(ctx context.Context, forge GitForge, owner, repo, ref, path string) (GitFile, error) {
 	q := url.Values{"path": {path}}
 	if ref != "" {
 		q.Set("ref", ref)
 	}
-	return getJSON[GitFile](ctx, c, gitRepoPath(owner, repo)+"/file?"+q.Encode())
+	return getJSON[GitFile](ctx, c, gitRepoURL(forge, owner, repo, "/file", q))
 }
 
 // ListGitTree lists one directory of a connected repository.
-func (c *Client) ListGitTree(ctx context.Context, owner, repo, ref, path string) ([]GitEntry, error) {
+func (c *Client) ListGitTree(ctx context.Context, forge GitForge, owner, repo, ref, path string) ([]GitEntry, error) {
 	q := url.Values{}
 	if ref != "" {
 		q.Set("ref", ref)
@@ -91,21 +113,21 @@ func (c *Client) ListGitTree(ctx context.Context, owner, repo, ref, path string)
 	}
 	out, err := getJSON[struct {
 		Entries []GitEntry `json:"entries"`
-	}](ctx, c, gitRepoPath(owner, repo)+"/tree?"+q.Encode())
+	}](ctx, c, gitRepoURL(forge, owner, repo, "/tree", q))
 	return out.Entries, err
 }
 
 // CommitGitChanges writes one commit to a branch and can open a pull request.
-func (c *Client) CommitGitChanges(ctx context.Context, owner, repo string, req GitCommitRequest) (GitCommitResult, error) {
+func (c *Client) CommitGitChanges(ctx context.Context, forge GitForge, owner, repo string, req GitCommitRequest) (GitCommitResult, error) {
 	var out GitCommitResult
-	err := c.do(ctx, http.MethodPost, gitRepoPath(owner, repo)+"/commits", req, &out)
+	err := c.do(ctx, http.MethodPost, gitRepoURL(forge, owner, repo, "/commits", nil), req, &out)
 	return out, err
 }
 
 // OpenGitPullRequest opens a pull request from an existing branch.
-func (c *Client) OpenGitPullRequest(ctx context.Context, owner, repo string, req GitPullRequestRequest) (GitPullRequest, error) {
+func (c *Client) OpenGitPullRequest(ctx context.Context, forge GitForge, owner, repo string, req GitPullRequestRequest) (GitPullRequest, error) {
 	var out GitPullRequest
-	err := c.do(ctx, http.MethodPost, gitRepoPath(owner, repo)+"/pulls", req, &out)
+	err := c.do(ctx, http.MethodPost, gitRepoURL(forge, owner, repo, "/pulls", nil), req, &out)
 	return out, err
 }
 

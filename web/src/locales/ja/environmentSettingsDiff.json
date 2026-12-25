@@ -1,0 +1,47 @@
+{
+  "title": "アプリ設定の違い",
+  "empty": "これらの環境にアプリはありません。",
+  "same": "設定は同じです。",
+  "none": "なし",
+  "open": "{{name}} を開く",
+  "copy": "ヘルスチェックを {{name}} にコピー",
+  "group": {
+    "look": "要確認",
+    "expected": "通常は意図的"
+  },
+  "field": {
+    "health": "ヘルスチェック",
+    "health_config": "ヘルスチェックの詳細",
+    "memory": "メモリ上限",
+    "cpu": "CPU 上限",
+    "port": "ポート",
+    "strategy": "デプロイ方式",
+    "volumes": "片方だけのボリュームパス",
+    "processes": "片方だけのプロセス",
+    "env_keys": "片方だけの変数名",
+    "replicas": "レプリカ数",
+    "domains": "ドメイン",
+    "labels": "異なるラベル",
+    "host_port": "ホストポート"
+  },
+  "status": {
+    "missing_in_a": "{{app}}: {{env}} に見つからないか、表示権限がありません。",
+    "missing_in_b": "{{app}}: {{env}} に見つからないか、表示権限がありません。",
+    "cannot_pair": "{{app}}: 同じ名前のアプリが複数あるため対応付けできません。"
+  },
+  "refused": {
+    "protected_environment": "{{name}} は保護された環境にあります。ヘルスチェックはアプリのページで変更してください。",
+    "locked_app": "{{name}} はロックされています。先に解除してください。",
+    "no_write_access": "{{name}} を変更する権限がありません。"
+  },
+  "dialog": {
+    "title": "ヘルスチェックを {{name}} にコピー",
+    "subtitle": "{{source}} から {{target}} へ。",
+    "before": "現在",
+    "after": "変更後",
+    "portDiffers": "2 つのアプリはポートが異なります。プローブが合うか確認してください。",
+    "effect": "今は再デプロイも再起動もしません。readiness は次のデプロイから有効です。liveness はすぐに始まり、失敗が続くとアプリを再起動します。",
+    "cancel": "キャンセル",
+    "confirm": "{{name}} を変更"
+  }
+}

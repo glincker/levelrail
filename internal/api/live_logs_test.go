@@ -166,6 +166,9 @@ func TestHandleLiveLogStream_BackfillThenLive(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read backfill event: %v", err)
 	}
+	if !strings.Contains(first, `"at":"`) {
+		t.Errorf("first event = %q, want a line time", first)
+	}
 	if !strings.Contains(first, `"line":"backfilled line"`) {
 		t.Fatalf("first event = %q, want the backfilled line", first)
 	}
@@ -329,5 +332,39 @@ func TestHandleLiveLogStream_CapReturns429AndSlotReleases(t *testing.T) {
 	rt.liveLogSlots.Add(-1)
 	if !rt.acquireLiveLogSlot(context.Background()) {
 		t.Fatal("released slot was not reusable")
+	}
+}
+
+func TestLiveLogStream_PingsWhileQuiet(t *testing.T) {
+	t.Setenv(EnvLogStreamPing, "20ms")
+	rt, db, _, _ := newTestRouterWithLiveLogs(t)
+	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "web", Image: "levelrail/web:1", Port: 3000}); err != nil {
+		t.Fatalf("seed app: %v", err)
+	}
+	srv := httptest.NewServer(rt.Handler())
+	defer srv.Close()
+	cookie := loginViaServer(t, srv, db)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, srv.URL+"/api/v1/apps/web/logs/stream", nil)
+	if err != nil {
+		t.Fatalf("build request: %v", err)
+	}
+	req.AddCookie(cookie)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("do request: %v", err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	reader := bufio.NewReader(resp.Body)
+	for {
+		line, err := reader.ReadString('\n')
+		if err != nil {
+			t.Fatalf("no ping before the stream ended: %v", err)
+		}
+		if line == ": ping\n" {
+			return
+		}
 	}
 }

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -17,6 +18,7 @@ import (
 	"github.com/docker/go-connections/nat"
 	bkclient "github.com/moby/buildkit/client"
 	"github.com/moby/buildkit/solver/pb"
+	rpplan "github.com/railwayapp/railpack/core/plan"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -608,5 +610,38 @@ func TestDropBuildHeapEnv(t *testing.T) {
 	keep := dropBuildHeapEnv([]string{"NODE_OPTIONS=--max-old-space-size=100"}, 2655)
 	if len(keep) != 1 {
 		t.Fatalf("other value must stay: %v", keep)
+	}
+}
+
+func TestRailpackPullBase(t *testing.T) {
+	plan := &rpplan.BuildPlan{
+		Steps: []rpplan.Step{{
+			Name:     "build",
+			Inputs:   []rpplan.Layer{rpplan.NewImageLayer("step:1")},
+			Commands: []rpplan.Command{rpplan.CopyCommand{Image: "copy:1", Src: "/a", Dest: "/a"}},
+		}},
+		Deploy: rpplan.Deploy{Base: rpplan.NewImageLayer("base:1"), Inputs: []rpplan.Layer{rpplan.NewImageLayer("input:1", rpplan.Filter{Include: []string{"/b"}})}},
+	}
+	if got := planImages(plan); !slices.Equal(got, []string{"base:1", "input:1", "step:1", "copy:1"}) {
+		t.Fatalf("planImages = %v", got)
+	}
+	def, _, err := newRailpackSolveOpt(t.Context(), plan, RailpackRequest{SourceDir: t.TempDir(), Tag: "x:1", PullBase: true}, discardWriteCloser{io.Discard})
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := 0
+	if _, err := rewriteOps(def, func(op *pb.Op) {
+		if src := op.GetSource(); src != nil && strings.HasPrefix(src.Identifier, "docker-image://") {
+			seen++
+			if src.Attrs[pb.AttrImageResolveMode] != pb.AttrImageResolveModeForcePull {
+				t.Errorf("%s resolves with %q, want a registry pull", src.Identifier, src.Attrs[pb.AttrImageResolveMode])
+			}
+		}
+	}); err != nil || seen == 0 {
+		t.Fatalf("image sources = %d, %v", seen, err)
+	}
+	remote, err := NewRemoteRailpackRequest(RailpackRequest{SourceDir: "src", Tag: "x:1", PullBase: true}, CacheConfig{})
+	if err != nil || !remote.NoCache {
+		t.Fatalf("remote = %+v, %v, want the pull carried to the node", remote, err)
 	}
 }

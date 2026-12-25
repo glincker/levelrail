@@ -1,0 +1,208 @@
+import { lazy, Suspense, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useAbilities } from '@/hooks/useAbilities'
+import { formatSize } from '../../lib/format'
+import {
+  useCheckUpstream,
+  useKeptImages,
+  useUpstreamImages,
+} from '../../queries/imageKeep'
+
+const KeepImageDialog = lazy(() => import('./KeepImageDialog'))
+const RemoveKeptImageDialog = lazy(() => import('./RemoveKeptImageDialog'))
+
+const PAGE = 50
+
+/** Every image from an outside registry, whether it still exists there and whether a copy is kept. */
+export default function OutsideImagesCard() {
+  const { t } = useTranslation('imageKeep')
+  const { can } = useAbilities()
+  const canKeep = can('write:sensitive')
+  const upstream = useUpstreamImages()
+  const kept = useKeptImages()
+  const check = useCheckUpstream()
+  const [keeping, setKeeping] = useState<string[] | null>(null)
+  const [removing, setRemoving] = useState<string | null>(null)
+  const [limit, setLimit] = useState(PAGE)
+
+  const report = upstream.data
+  const images = report?.images ?? []
+  const copies = kept.data ?? []
+  const unkept = images.filter((i) => i.state === 'gone' && !i.kept_id)
+
+  if (upstream.isError || (images.length === 0 && copies.length === 0)) {
+    return null
+  }
+
+  return (
+    <section
+      className="space-y-3 rounded-lg border p-4"
+      aria-label={t('title')}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="text-sm font-medium">{t('title')}</h2>
+        <div className="ml-auto flex gap-2">
+          {can('write') ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={check.isPending}
+              onClick={() => {
+                check.mutate()
+              }}
+            >
+              {check.isPending ? t('checking') : t('checkNow')}
+            </Button>
+          ) : null}
+          {canKeep && unkept.length > 0 ? (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                setKeeping(unkept.map((i) => i.app))
+              }}
+            >
+              {t('keep')}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+      {report && report.gone > 0 ? (
+        <p role="status" className="text-sm text-destructive">
+          {t('goneSummary', { gone: report.gone, total: report.total })}
+        </p>
+      ) : (
+        <p className="text-xs text-muted-foreground">{t('description')}</p>
+      )}
+      {check.data && check.data.skipped > 0 ? (
+        <p className="text-xs text-muted-foreground">
+          {t('skipped', { count: check.data.skipped })}
+        </p>
+      ) : null}
+      {check.error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {check.error.message}
+        </p>
+      ) : null}
+
+      <div className="overflow-x-auto">
+        <table className="w-full table-fixed text-left text-sm">
+          <thead className="text-xs text-muted-foreground">
+            <tr>
+              <th scope="col">{t('columns.app')}</th>
+              <th scope="col">{t('columns.image')}</th>
+              <th scope="col">{t('columns.source')}</th>
+              <th scope="col">{t('columns.state')}</th>
+              <th scope="col">{t('columns.copy')}</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {images.slice(0, limit).map((i) => (
+              <tr key={i.app}>
+                <td className="py-1.5 pr-2">
+                  <TruncatedText text={i.app} />
+                </td>
+                <td className="pr-2 font-mono text-xs">
+                  <TruncatedText text={i.image} />
+                </td>
+                <td className="pr-2">
+                  <TruncatedText text={i.source} />
+                </td>
+                <td className="pr-2">
+                  <Badge variant={i.state === 'gone' ? 'destructive' : 'muted'}>
+                    {t(`state.${i.state}`)}
+                  </Badge>
+                </td>
+                <td>
+                  {i.kept_id ? (
+                    <Badge variant="info">{t('kept')}</Badge>
+                  ) : canKeep ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={t('keepFor', { app: i.app })}
+                      onClick={() => {
+                        setKeeping([i.app])
+                      }}
+                    >
+                      {t('keep')}
+                    </Button>
+                  ) : null}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {images.length > limit ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            setLimit(limit + PAGE)
+          }}
+        >
+          {t('more', { count: images.length - limit })}
+        </Button>
+      ) : null}
+
+      {copies.length > 0 ? (
+        <div className="space-y-1">
+          <h3 className="text-xs font-medium">{t('copies')}</h3>
+          <ul className="divide-y rounded-md border">
+            {copies.map((k) => (
+              <li key={k.id} className="flex items-center gap-3 px-3 py-1.5">
+                <TruncatedText
+                  text={k.copy_ref}
+                  className="flex-1 font-mono text-xs"
+                />
+                <span className="text-xs text-muted-foreground">
+                  {formatSize(k.size_bytes)}
+                </span>
+                {canKeep ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setRemoving(k.id)
+                    }}
+                  >
+                    {t('remove.confirm')}
+                  </Button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <Suspense fallback={null}>
+        {keeping ? (
+          <KeepImageDialog
+            apps={keeping}
+            onClose={() => {
+              setKeeping(null)
+            }}
+          />
+        ) : null}
+        {removing ? (
+          <RemoveKeptImageDialog
+            id={removing}
+            onClose={() => {
+              setRemoving(null)
+            }}
+          />
+        ) : null}
+      </Suspense>
+    </section>
+  )
+}
+
+// ref: 620bfe6aadd5

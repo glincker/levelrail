@@ -15,7 +15,8 @@
     "gateOff": "Publique",
     "gateNeedsPassword": "La protection nécessite un mot de passe",
     "gateTipLabel": "À propos de la protection des previews",
-    "gateTip": "Indique si cette preview est protégée par basic auth. Modifiez le réglage commun à l'app sous Cycle de vie, ressources et exposition."
+    "gateTip": "Indique si cette preview est protégée par basic auth. Modifiez le réglage commun à l'app sous Cycle de vie, ressources et exposition.",
+    "openMail": "Ouvrir les e-mails"
   },
   "approve": {
     "button": "Approuver la preview",
@@ -31,6 +32,12 @@
     "error": "Impossible d'approuver la preview."
   },
   "lifecycle": {
+    "workers": {
+      "label": "Exécuter les workers dans les aperçus",
+      "hint": "Démarre un de chaque processus worker dans l'aperçu d'une pull request dès que sa propre base de données est attachée. Applications à un seul service uniquement, jamais pour les forks.",
+      "needsDatabase": "Nécessite la stratégie base neuve. Une copie pré-remplie peut contenir des tâches en attente de la production, les workers ne s'y exécutent donc jamais.",
+      "warning": "Les files partagées ne sont pas isolées. Les workers utilisent les variables de l'aperçu : une file, un service d'e-mail ou de paiement aussi utilisé en production est atteint depuis l'aperçu."
+    },
     "title": "Cycle de vie, ressources et exposition",
     "description": "Combien de previews une app conserve, leur taille, les données qu'elles peuvent atteindre et qui peut les voir.",
     "unavailable": "Les réglages des previews ne sont pas disponibles sur ce plan de contrôle.",
@@ -92,6 +99,7 @@
   "prCommands": {
     "title": "Commandes de pull request",
     "description": "Permet aux personnes ayant un accès en écriture au dépôt d'exécuter /levelrail redeploy, rollback, status et preview redeploy depuis un commentaire de pull request. Les gels, approbations et politiques de deploy s'appliquent toujours. Ajoutez l'événement Issue comments au webhook du dépôt.",
+    "bitbucketHint": "Bitbucket : ajoutez le déclencheur \"Pull request: Comment created\" à un webhook créé auparavant. Le compte connecté doit être administrateur du dépôt.",
     "enabledLabel": "Commandes par commentaire de pull request activées",
     "forksTitle": "Autoriser les commandes sur les pull requests de forks",
     "forksDescription": "Désactivé sauf si vous l'activez. Une pull request de fork peut venir de n'importe qui.",
@@ -148,7 +156,7 @@
     "saved": "Réglages des previews enregistrés.",
     "error": "Impossible de mettre à jour les réglages des previews."
   },
-  "pushOnlyProvider": "Ce dépôt provient d'Azure DevOps, qui ne deploie qu'au push. Les previews de pull request ne sont pas disponibles.",
+  "azureHint": "Azure DevOps envoie les pull requests par des service hooks. Si cette app a été connectée avant la prise en charge des previews de pull request, enregistrez de nouveau son webhook. Le jeton a aussi besoin de la portée « PR threads (Read & write) » pour publier le lien.",
   "previewMode": {
     "groupLabel": "Mode de preview de deploy",
     "default": "{{label}} (par défaut)",
@@ -203,5 +211,167 @@
     "keptDomains": "Ces domaines ont leur propre mot de passe et n'ont pas été modifiés : {{domains}}",
     "revealError": "Impossible de révéler le mot de passe.",
     "notGenerated": "Seul un mot de passe généré peut être révélé."
+  },
+  "teardown": {
+    "button": "Démonter",
+    "title": "Démonter l'aperçu de la PR #{{number}} ?",
+    "removes": "L'aperçu de la PR #{{number}} (branche {{branch}}) et son URL sont supprimés.",
+    "databases": "Bases de données d'aperçu supprimées avec leurs données : {{names}}",
+    "noDatabases": "Aucune base de données d'aperçu n'y est rattachée.",
+    "success": "Aperçu de la PR #{{number}} démonté.",
+    "error": "Impossible de démonter l'aperçu.",
+    "partial": "L'aperçu de la PR #{{number}} n'est pas encore entièrement supprimé.",
+    "leftNext": "Levelrail réessaie au prochain nettoyage des aperçus. Corrigez la cause ou réessayez maintenant.",
+    "retry": "Réessayer",
+    "retryLabel": "Réessayer de supprimer l'aperçu de la PR #{{number}}"
+  },
+  "sweep": {
+    "button": "Nettoyer les aperçus obsolètes",
+    "title": "Nettoyer les aperçus obsolètes de toutes les applications ?",
+    "allApps": "Les aperçus obsolètes de toutes les applications sont démontés, pas seulement ceux de celle-ci.",
+    "databases": "Leurs bases de données d'aperçu et leurs données sont aussi supprimées.",
+    "confirm": "Nettoyer toutes les applications",
+    "error": "Impossible de nettoyer les aperçus obsolètes.",
+    "success_one": "{{count}} aperçu obsolète supprimé dans toutes les applications.",
+    "success_many": "{{count}} d'aperçus obsolètes supprimés dans toutes les applications.",
+    "success_other": "{{count}} aperçus obsolètes supprimés dans toutes les applications."
+  },
+  "overview": {
+    "title": "Aperçus ouverts",
+    "liveOfLimit": "{{live}} aperçus actifs sur {{max}}",
+    "liveNoLimit": "{{live}} aperçus actifs, sans limite de plateforme",
+    "emptyTitle": "Aucun aperçu ouvert",
+    "emptyDescription": "Ouvrez une pull request sur un dépôt connecté avec les aperçus activés.",
+    "row": "{{app}} PR #{{number}}",
+    "expires": "Expire",
+    "status": {
+      "deploying": "Déploiement en cours",
+      "active": "Actif",
+      "failed": "Échec",
+      "awaiting_approval": "En attente d'approbation",
+      "limit_reached": "Non déployé (limite)",
+      "running": "En cours d'exécution",
+      "not_running": "N'est pas en cours d'exécution",
+      "asleep": "En veille",
+      "stopped": "Arrêté",
+      "expiring": "Expire bientôt",
+      "removing": "Suppression en cours",
+      "removal_failed": "Échec de la suppression"
+    },
+    "switch": {
+      "label": "Vue des déploiements",
+      "deploys": "Déploiements",
+      "previews": "Aperçus"
+    },
+    "bulk": {
+      "label": "Actions sur les aperçus cochés",
+      "select": "Sélectionner {{app}} PR #{{number}}",
+      "selectOldest": "Sélectionner le plus ancien suivant",
+      "selected": "{{selected}} sur {{total}} sélectionnés",
+      "clear": "Effacer la sélection",
+      "extend": "Prolonger d’un jour",
+      "stop": "Arrêter",
+      "remove": "Supprimer",
+      "removeBody": "Chaque aperçu, son URL, ses bases de données et ses volumes sur le serveur du plan de contrôle sont supprimés définitivement. Si la pull request est encore ouverte, son prochain push peut recréer l’aperçu.",
+      "noDatabases": "Aucun n’a sa propre base de données.",
+      "databasesUnknown": "Les bases de données n’ont pas pu être lues. Les éventuelles bases de données d’aperçu sont aussi supprimées.",
+      "isolated": "Leurs utilisateurs isolés sur les bases partagées sont supprimés. Les bases partagées sont conservées.",
+      "progress": "{{sent}} sur {{total}} traités",
+      "keepOpen": "Gardez cette page ouverte. Si vous la quittez, les aperçus non envoyés restent inchangés.",
+      "stillCounts": "Les aperçus arrêtés comptent toujours dans la limite.",
+      "expiresNow": "Expire le {{when}}",
+      "close": "Fermer",
+      "leaveTitle": "Arrêter l’exécution ?",
+      "leaveBody": "Les aperçus non envoyés restent inchangés. Une requête déjà envoyée se termine.",
+      "leave": "Arrêter et quitter",
+      "stay": "Continuer",
+      "stoppedBadge": "Arrêté",
+      "title": {
+        "extend": "Prolongation des aperçus",
+        "stop": "Arrêt des aperçus",
+        "remove": "Suppression des aperçus"
+      },
+      "state": {
+        "done": "Terminé",
+        "gone": "Déjà disparu",
+        "partial": "Pas entièrement supprimé, toujours dans la liste",
+        "refused": "Refusé",
+        "unclear": "Incertain, vérifiez avant de réessayer",
+        "notSent": "Non envoyé"
+      },
+      "stopped": {
+        "auth": "Votre session a expiré, l’exécution s’est arrêtée. Reconnectez-vous.",
+        "forbidden": "Vous n’avez pas l’autorisation, l’exécution s’est arrêtée.",
+        "limited": "Le serveur limite les requêtes, l’exécution s’est arrêtée. Réessayez dans un instant."
+      },
+      "cannotStop_one": "{{count}} ne peut pas être arrêté",
+      "cannotStop_many": "{{count}} ne peuvent pas être arrêtés",
+      "cannotStop_other": "{{count}} ne peuvent pas être arrêtés",
+      "removeTitle_one": "Supprimer {{count}} aperçu ?",
+      "removeTitle_many": "Supprimer {{count}} aperçus ?",
+      "removeTitle_other": "Supprimer {{count}} aperçus ?",
+      "removeConfirm_one": "Supprimer {{count}} aperçu",
+      "removeConfirm_many": "Supprimer {{count}} aperçus",
+      "removeConfirm_other": "Supprimer {{count}} aperçus",
+      "databases_one": "{{count}} aperçu a des bases de données, supprimées avec leurs données : {{names}}",
+      "databases_many": "{{count}} aperçus ont des bases de données, supprimées avec leurs données : {{names}}",
+      "databases_other": "{{count}} aperçus ont des bases de données, supprimées avec leurs données : {{names}}",
+      "gone_one": "{{count}} aperçu avait déjà disparu",
+      "gone_many": "{{count}} aperçus avaient déjà disparu",
+      "gone_other": "{{count}} aperçus avaient déjà disparu",
+      "left_one": "{{count}} aperçu est à vérifier",
+      "left_many": "{{count}} aperçus sont à vérifier",
+      "left_other": "{{count}} aperçus sont à vérifier",
+      "done": {
+        "extend_one": "{{count}} aperçu prolongé",
+        "extend_many": "{{count}} aperçus prolongés",
+        "extend_other": "{{count}} aperçus prolongés",
+        "stop_one": "{{count}} aperçu arrêté",
+        "stop_many": "{{count}} aperçus arrêtés",
+        "stop_other": "{{count}} aperçus arrêtés",
+        "remove_one": "{{count}} aperçu supprimé",
+        "remove_many": "{{count}} aperçus supprimés",
+        "remove_other": "{{count}} aperçus supprimés"
+      }
+    }
+  },
+  "share": {
+    "button": "Partager",
+    "label": "Partager l'aperçu de la pull request {{number}}",
+    "title": "Partager l'aperçu de la PR #{{number}}",
+    "description": "Toute personne disposant du lien peut ouvrir cet aperçu jusqu'à son expiration, sans mot de passe ni accès au tableau de bord.",
+    "done": "Terminé"
+  },
+  "compare": {
+    "button": "Comparer",
+    "label": "Comparer l'aperçu de la pull request {{number}} avec la production",
+    "title": "PR #{{number}} face à la production",
+    "description": "Seuls les noms des variables sont affichés. Les valeurs ne sont jamais lues.",
+    "what": "Paramètre",
+    "commit": "Commit",
+    "imageSize": "Taille de l'image",
+    "memory": "Limite de mémoire",
+    "cpu": "Limite de CPU",
+    "replicas": "Réplicas",
+    "variable": "Variable",
+    "production": "Production",
+    "preview": "Aperçu",
+    "missing": "Absente",
+    "unknown": "Inconnu",
+    "noLimit": "Aucune limite",
+    "noVariables": "Aucun des deux côtés n'a de variables.",
+    "close": "Fermer",
+    "kind": {
+      "literal": "Texte brut",
+      "secret": "Secret",
+      "database": "Base de données",
+      "vault": "Vault"
+    }
+  },
+  "catchMail": {
+    "label": "Intercepter les e-mails des aperçus",
+    "hint": "Chaque aperçu reçoit sa propre boîte de réception et ses réglages SMTP pointent vers elle, à partir du prochain déploiement d'aperçu. Les e-mails qu'une application envoie via l'API HTTP d'un fournisseur ne sont pas interceptés.",
+    "on": "Les e-mails des aperçus seront interceptés.",
+    "off": "Interception des e-mails des aperçus désactivée."
   }
 }

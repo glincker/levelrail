@@ -18,6 +18,33 @@
       "sleep": "Stops the app after a quiet period and wakes it on the next request, so idle apps cost nothing.",
       "budget": "A monthly spend cap. What happens at the cap (warn or stop) is up to you.",
       "labels": "Free-form key and value tags. Use them to group apps, filter lists and track cost."
+    },
+    "editor": {
+      "title": "Resource limits",
+      "memory": "Memory limit",
+      "cpu": "CPU limit",
+      "swap": "Swap limit",
+      "pinning": "CPU pinning",
+      "current": "Currently: {{value}}",
+      "notSet": "not set",
+      "limitMib": "Limit (MiB)",
+      "limitCores": "Limit (cores)",
+      "cpusLabel": "CPUs (Docker cpuset-cpus format)",
+      "noMemory": "No memory limit set.",
+      "noCpu": "No CPU limit set.",
+      "noSwap": "No swap limit set.",
+      "noPinning": "No CPU pinning set.",
+      "save": "Save resource limits",
+      "saving": "Saving...",
+      "updated": "Resource limits updated.",
+      "saved": "Resource limits saved.",
+      "positiveMib": "Enter a positive whole number of MiB",
+      "memoryWhole": "Memory must be a whole number of MiB",
+      "positiveCores": "Enter a positive number of CPU cores, e.g. 0.5",
+      "swapNeedsMemory": "Swap requires a memory limit to also be set",
+      "swapWhole": "Swap must be a whole number of MiB",
+      "swapBelowMemory": "Swap is memory+swap combined, so it must be at least the memory limit",
+      "cpuList": "Enter a CPU list/range, e.g. \"0-3\" or \"0,2\""
     }
   },
   "static": {

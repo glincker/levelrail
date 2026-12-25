@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -23,6 +22,9 @@ type cloneAppRequest struct {
 	DomainSuffix string `json:"domain_suffix,omitempty"`
 	// EnvironmentID places the clone in an environment of the source's project.
 	EnvironmentID string `json:"environment_id,omitempty"`
+	// CopyData copies the source's own volume data on the source's node; the
+	// caller must hold write:sensitive, as for a volume export and import.
+	CopyData bool `json:"copy_data,omitempty"`
 }
 
 // handleCloneApp duplicates {name}'s desired state under req.NewName, with the same 409 conflict rule as handleCreateApp.
@@ -31,9 +33,8 @@ type cloneAppRequest struct {
 func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 
-	var req cloneAppRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[cloneAppRequest](w, r, maxCloneAppBody)
+	if !ok {
 		return
 	}
 	if req.NewName == "" {
@@ -46,6 +47,9 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if req.CopySecrets && !rt.authorizeRefs(w, r, AbilityReadSensitive, notFoundAs(http.StatusForbidden, "copying secret values requires read:sensitive on the source app"), appRef(name)) {
+		return
+	}
+	if req.CopyData && !rt.authorizeCloneData(w, r, name, req) {
 		return
 	}
 	if req.CopySecrets && rt.secrets == nil {
@@ -146,7 +150,20 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 		rt.releaseImageRepoClaim(r.Context(), req.NewName)
 		return
 	}
-	if err := rt.apps.SaveDesiredService(r.Context(), clone); err != nil {
+	var data *cloneDataPlan
+	if req.CopyData {
+		if data, ok = rt.planCloneData(w, r, *source, clone, req.EnvironmentID); !ok {
+			rt.releaseImageRepoClaim(r.Context(), req.NewName)
+			return
+		}
+	}
+	defer data.done()
+	if err := rt.saveClone(r.Context(), clone, data); err != nil {
+		if errors.Is(err, store.ErrServiceExists) {
+			// The image repo claim now belongs to the other app, so it is not released here.
+			rt.writeNameTaken(r.Context(), w, req.NewName, "an app with this name already exists")
+			return
+		}
 		rt.releaseImageRepoClaim(r.Context(), req.NewName)
 		var domainTaken *store.ErrDomainTaken
 		if errors.As(err, &domainTaken) {
@@ -180,12 +197,17 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 
 	unlockName()
 
+	rt.copyEnvSettings(r.Context(), name, req.NewName)
+	rt.copyVariableNotes(r.Context(), name, req.NewName)
+	rt.copyResourceNotes(r, store.LabelKindApp, name, req.NewName)
+	if data != nil && !rt.copyCloneData(w, r, *source, req.NewName, data) {
+		return
+	}
+
 	cloned, err := rt.apps.GetDesiredService(r.Context(), req.NewName)
 	if err != nil {
 		rt.internalError(w, "api: clone app: reload after clone failed", err, slog.String("new_name", req.NewName))
 		return
 	}
-	rt.copyEnvSettings(r.Context(), name, req.NewName)
-	rt.copyResourceNotes(r, store.LabelKindApp, name, req.NewName)
 	writeJSON(w, http.StatusCreated, rt.appOut(r.Context(), *cloned))
 }

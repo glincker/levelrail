@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -74,5 +75,37 @@ func TestRun_NodesProvisionsDestroy(t *testing.T) {
 	}
 	if !strings.Contains(stdout, "destroyed") {
 		t.Errorf("stdout = %q, want the destroyed status", stdout)
+	}
+}
+
+func TestRun_NodesProvisionsDestroyNamesTheServerAndTheOutcome(t *testing.T) {
+	for _, tc := range []struct {
+		name, answer, status, want string
+		code, deletes              int
+	}{
+		{name: "gone", answer: "y\n", status: "destroyed", want: "gone: the hetzner server web-1", deletes: 1},
+		{name: "still being removed", answer: "y\n", status: "destroying", want: "still being removed: the hetzner server web-1", code: exitAPIError, deletes: 1},
+		{name: "declined", answer: "n\n", want: "aborted", code: exitUsage},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			deletes := 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				p := nodeProvisionResource{ID: "npv_1", Provider: "hetzner", Name: "web-1", Region: "fsn1", ServerID: "srv-1", Status: "ready"}
+				if r.Method == http.MethodDelete {
+					deletes++
+					p.Status = tc.status
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(p)
+			}))
+			defer srv.Close()
+			var out, errBuf bytes.Buffer
+			code := runNodesProvisionsDestroy("levelrail-cli-test", []string{"npv_1", "--api-url", srv.URL}, strings.NewReader(tc.answer), true, &out, &errBuf, envMap())
+			stderr := errBuf.String()
+			named, asked := strings.Index(stderr, "hetzner server web-1 (id srv-1, region fsn1)"), strings.Index(stderr, "[y/N]")
+			if code != tc.code || deletes != tc.deletes || named < 0 || named > asked || !strings.Contains(stderr, tc.want) {
+				t.Fatalf("exit = %d, %d deletes, stderr %s", code, deletes, stderr)
+			}
+		})
 	}
 }

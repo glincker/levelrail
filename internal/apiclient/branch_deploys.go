@@ -11,11 +11,14 @@ type BranchDeploySettings struct {
 	Patterns         []string `json:"patterns"`
 	ProductionBranch string   `json:"production_branch"`
 	IdleTTLHours     int      `json:"idle_ttl_hours"`
+	DatabaseStrategy string   `json:"database_strategy"`
 }
 
 // BranchDeploy is one live branch deployment.
 type BranchDeploy struct {
-	Branch       string `json:"branch"`
+	Branch string `json:"branch"`
+	// Source is "local" for a folder sent from a computer; Branch is then the preview's name.
+	Source       string `json:"source,omitempty"`
 	Slug         string `json:"slug"`
 	DeployAppID  string `json:"deploy_app_id"`
 	URL          string `json:"url,omitempty"`
@@ -27,6 +30,9 @@ type BranchDeploy struct {
 	CreatedAt    string `json:"created_at"`
 	UpdatedAt    string `json:"updated_at"`
 	ExpiresAt    string `json:"expires_at,omitempty"`
+
+	Databases        []PreviewEphemeralDatabaseResource `json:"databases,omitempty"`
+	DatabasesUnknown bool                               `json:"databases_unknown,omitempty"`
 }
 
 // BranchDeploys is the settings plus live branch deploys of one app.
@@ -36,8 +42,9 @@ type BranchDeploys struct {
 }
 
 type setBranchDeploySettingsRequest struct {
-	Mode     string   `json:"mode"`
-	Patterns []string `json:"patterns"`
+	Mode             string   `json:"mode"`
+	Patterns         []string `json:"patterns"`
+	DatabaseStrategy string   `json:"database_strategy,omitempty"`
 }
 
 // ListBranchDeploys calls GET /api/v1/apps/{name}/branch-deploys.
@@ -46,12 +53,35 @@ func (c *Client) ListBranchDeploys(ctx context.Context, name string) (BranchDepl
 }
 
 // SetBranchDeploySettings calls PUT /api/v1/apps/{name}/branch-deploys.
-func (c *Client) SetBranchDeploySettings(ctx context.Context, name, mode string, patterns []string) (BranchDeploys, error) {
+// An empty databaseStrategy keeps the saved one.
+func (c *Client) SetBranchDeploySettings(ctx context.Context, name, mode string, patterns []string, databaseStrategy string) (BranchDeploys, error) {
 	var out BranchDeploys
 	if patterns == nil {
 		patterns = []string{}
 	}
-	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/branch-deploys", setBranchDeploySettingsRequest{Mode: mode, Patterns: patterns}, &out)
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/branch-deploys", setBranchDeploySettingsRequest{Mode: mode, Patterns: patterns, DatabaseStrategy: databaseStrategy}, &out)
+	return out, err
+}
+
+// LocalPreviewRequest names a preview, the uploaded folder it runs and how to build it.
+type LocalPreviewRequest struct {
+	Name       string            `json:"name"`
+	UploadHash string            `json:"upload_hash"`
+	Build      LocalPreviewBuild `json:"build"`
+}
+
+// LocalPreviewBuild is how an uploaded folder is built: dockerfile, railpack, compose or static.
+// An empty type builds it the way the app itself is built.
+type LocalPreviewBuild struct {
+	Type string `json:"type"`
+	Path string `json:"path,omitempty"`
+}
+
+// CreateLocalPreview calls POST /api/v1/apps/{name}/branch-deploys/local. The preview keeps
+// deploying on the server after it returns, poll ListBranchDeploys by slug for the outcome.
+func (c *Client) CreateLocalPreview(ctx context.Context, name string, req LocalPreviewRequest) (BranchDeploy, error) {
+	var out BranchDeploy
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/branch-deploys/local", req, &out)
 	return out, err
 }
 

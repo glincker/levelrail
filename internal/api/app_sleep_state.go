@@ -163,6 +163,9 @@ func (s sleepFleetSource) CountAppStreamsByService(ctx context.Context) (map[str
 // sleepResource builds the full GET response for svc under setting.
 func (rt *Router) sleepResource(ctx context.Context, fleet *appsleep.Fleet, svc *store.DesiredService, setting store.AppSleep, now time.Time) appSleepResource {
 	res := toAppSleepResource(setting)
+	if setting.Sleeping && svc.Suspended {
+		res.WakeHold = rt.wakeHoldFor(ctx, svc.Name)
+	}
 	elig := appsleep.Evaluate(fleet.Facts(svc, setting, rt.sleepPortWake))
 	res.Blockers, res.Warnings, res.Eligible = toSleepItems(elig.Blockers), toSleepItems(elig.Warnings), elig.Eligible()
 	if w, ok := rt.napReclaimWarning(ctx, setting); ok {
@@ -205,6 +208,19 @@ func (rt *Router) sleepResource(ctx context.Context, fleet *appsleep.Fleet, svc 
 	res.WakeTiming = toWakeTimingResource(timing)
 	res.WakeBudgetMs = appsleep.ConfigFromEnv(nil).HoldTimeout(timing.ReadyP95Ms).Milliseconds()
 	return res
+}
+
+// wakeHoldFor is wakeHold for display. A check that fails blocks the wake too, so it is shown.
+func (rt *Router) wakeHoldFor(ctx context.Context, name string) *wakeHoldResource {
+	code, detail, err := rt.wakeHold(ctx, name)
+	if err != nil {
+		rt.logger.Error("api: sleep state: check wake hold failed", slog.String("app", name), slog.String("error", err.Error()))
+		return &wakeHoldResource{Code: "unchecked", Detail: "could not check whether this app may wake, retry later"}
+	}
+	if code == "" {
+		return nil
+	}
+	return &wakeHoldResource{Code: code, Detail: detail}
 }
 
 func (rt *Router) sleepActivityFor(setting store.AppSleep, now time.Time) sleepActivityView {
@@ -310,7 +326,7 @@ func (rt *Router) handleAppsSleepOverview(w http.ResponseWriter, r *http.Request
 	for _, a := range rows {
 		settings[a.ServiceName] = a
 	}
-	out := rt.buildAppsSleepOverview(fleet, settings, canRead, time.Now())
+	out := rt.buildAppsSleepOverview(fleet, settings, rt.withoutDeployCopies(r.Context(), canRead), time.Now())
 	out.Apps, out.Page = pageWithInfo(w, r, out.Apps)
 	for i := range out.Apps {
 		out.Apps[i].MeasuredMemoryBytes = rt.lastMeasuredMemory(r.Context(), out.Apps[i].Name, time.Now())

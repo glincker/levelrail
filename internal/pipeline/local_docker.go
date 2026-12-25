@@ -10,6 +10,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -196,6 +197,10 @@ func writeLocalTree(ctx context.Context, w io.Writer, o LocalTree) error {
 			}
 		case info.Mode().IsRegular():
 			h.Typeflag, h.Size, h.Mode = tar.TypeReg, info.Size(), h.Mode|0o666
+			// Windows keeps no executable bit, so a step could not run a checked out script.
+			if runtime.GOOS == "windows" {
+				h.Mode |= 0o111
+			}
 		default:
 			return nil
 		}

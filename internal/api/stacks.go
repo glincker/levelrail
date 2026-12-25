@@ -1135,9 +1135,8 @@ func (rt *Router) runStack(w http.ResponseWriter, r *http.Request, ss StackStore
 		// Nothing reaches the ledger here, so a compose App this apply created would run unowned.
 		warnings = append(warnings, removeUnownedCompose(fin, doer, iac.ComposeCreated(res, out))...)
 	}
-	if aerr == nil {
-		rt.auditSettingWeakens(r, stack.Name, rev.Number, out)
-	}
+	// Also after a lost lease or an error: what did run may have weakened something.
+	rt.auditSettingWeakens(r, stack.Name, rev.Number, out)
 	rt.auditStack(r, run.action, map[string]any{
 		"stack": stack.Name, "revision": rev.Number, "plan_hash": plan.Hash, "git_sha": req.GitSHA, "status": status, "rollback_of": run.rollbackOf,
 		"counts": map[string]int{"create": plan.Summary.Create, "update": plan.Summary.Update, "delete": plan.Summary.Delete, "noop": plan.Summary.Noop, "error": plan.Summary.Error},

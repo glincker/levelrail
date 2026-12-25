@@ -60,7 +60,7 @@ func runDatabasesExport(prog string, args []string, stdout, stderr io.Writer, lo
 	if !ok {
 		return exitCode
 	}
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "databases export", "a database name", fs.Args())
 	if len(rest) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: databases export requires exactly one database name\n\n", prog)
 		fs.Usage()
@@ -181,7 +181,7 @@ func writeDumpFile(path string, force bool, fill func(io.Writer) (int64, error))
 	}
 	tmpName := tmp.Name()
 	defer func() { _ = os.Remove(tmpName) }()
-	if err := tmp.Chmod(0o600); err != nil {
+	if err := errors.Join(tmp.Chmod(0o600), protectSecretFile(tmp)); err != nil {
 		_ = tmp.Close()
 		return 0, fmt.Errorf("restrict dump file mode: %w", err)
 	}

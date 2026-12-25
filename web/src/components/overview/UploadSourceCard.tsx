@@ -6,6 +6,7 @@ import { cliCommand } from '../../lib/cliCommand'
 import type { DeployAttempt } from '../../types/deployAttempt'
 import { CliCommandBox } from '../newapp/CliCommandBox'
 import { uploadFileCount } from './uploadSource'
+import { useServerBase } from '../../lib/serverAddress'
 
 /** Overview card for an app built from a directory uploaded by the CLI. */
 export function UploadSourceCard({
@@ -19,11 +20,12 @@ export function UploadSourceCard({
 }) {
   const { t } = useTranslation('newApp')
   const brand = useBrand()
+  const { base } = useServerBase()
   const files = uploadFileCount(attempt.commit_message)
   const hash = attempt.commit_sha?.slice(0, 12) ?? ''
   const command = cliCommand(
     brand,
-    `deploy --app ${appName}${isStatic ? ' --static' : ''} --api-url ${window.location.origin}`,
+    `deploy --app ${appName}${isStatic ? ' --static' : ''} --api-url ${base}`,
   )
 
   return (

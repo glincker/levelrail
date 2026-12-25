@@ -41,6 +41,7 @@ import {
 } from '../queries/alertNoise'
 import type { MaintenanceScope, MaintenanceWindow } from '../types/alertNoise'
 import { formatDateTime } from '@/lib/formatDate'
+import { serverUrl, useServerBase } from '../lib/serverAddress'
 
 const SCOPES: MaintenanceScope[] = ['all', 'app', 'node']
 
@@ -68,6 +69,7 @@ function WindowDialog({
   const [timezone, setTimezone] = useState(
     existing?.timezone ?? browserTimezone(),
   )
+  const { t: tm } = useTranslation('maintenance')
   const [scope, setScope] = useState<MaintenanceScope>(existing?.scope ?? 'all')
   const [targets, setTargets] = useState((existing?.targets ?? []).join(', '))
   const [enabled, setEnabled] = useState(existing?.enabled ?? true)
@@ -195,6 +197,11 @@ function WindowDialog({
               />
             </Field>
           ) : null}
+          {scope !== 'app' ? (
+            <p className="text-sm text-muted-foreground">
+              {tm('silence.windowNeedsRoot')}
+            </p>
+          ) : null}
           <label
             className="flex items-center gap-2 text-sm"
             htmlFor="mw-enabled"
@@ -233,6 +240,8 @@ function WindowDialog({
 
 function WindowActions({ window: w }: { window: MaintenanceWindow }) {
   const del = useDeleteMaintenanceWindow()
+  // The server says who may change a window; older servers send nothing.
+  if (w.can_change === false) return null
   return (
     <span className="flex flex-wrap justify-end gap-2">
       <WindowDialog
@@ -328,10 +337,9 @@ function CalendarFeedRow() {
   const feed = useCalendarFeed()
   const create = useCreateCalendarFeed()
   const revoke = useRevokeCalendarFeed()
+  const { base } = useServerBase()
   const made = create.data
-  const link = made
-    ? made.url || `${window.location.origin}${made.path}`
-    : undefined
+  const link = made ? made.url || serverUrl(base, made.path) : undefined
   const active = feed.data?.active ?? false
   const failure = feed.error ?? create.error ?? revoke.error
 

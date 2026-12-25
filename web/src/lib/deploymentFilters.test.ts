@@ -123,3 +123,20 @@ describe('facetsFrom', () => {
     expect(f.branch).toEqual(['main'])
   })
 })
+
+describe('time window', () => {
+  const since = '2026-03-09T00:00:00Z'
+  const until = '2026-03-10T00:00:00Z'
+
+  it('survives the URL, reaches the API and filters rows', () => {
+    const s = parseDeploymentsSearch({ status: 'failed', since, until })
+    expect(toUrlSearch(s)).toMatchObject({ since, until })
+    expect(toApiParams(s).get('since')).toBe(since)
+    expect(toApiParams(s).get('until')).toBe(until)
+    const row = (started_at: string) =>
+      makeDeployment({ id: '1', status: 'failed', started_at })
+    expect(matchesFilters(row('2026-03-09T12:00:00Z'), s)).toBe(true)
+    expect(matchesFilters(row('2026-03-10T12:00:00Z'), s)).toBe(false)
+    expect(removeFilter(s, 'window')).not.toHaveProperty('since')
+  })
+})

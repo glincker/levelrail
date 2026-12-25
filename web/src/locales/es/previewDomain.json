@@ -49,7 +49,10 @@
     "domain": "Dominio",
     "wildcard": "Registro wildcard",
     "wildcardOk": "{{name}} apunta a {{value}}",
-    "wildcardMissing": "Falta. Ejecuta la configuración de nuevo para crearlo.",
+    "wildcardMissing": "Falta.",
+    "createWildcard": "Crear el registro comodín",
+    "checkAgain": "Comprobar de nuevo",
+    "requested": "Solicitado",
     "certificate": "Certificado",
     "cert": {
       "ok": "De confianza",

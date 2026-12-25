@@ -1,4 +1,9 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Summary } from '@/components/ui/summary'
+import { describeDockerError } from '@/lib/dockerError'
+import { NO_AUTOFILL } from '@/lib/noAutofill'
+import { useStalled } from '../queries/domainDetail'
 import { NextSteps } from './cloudflareTunnel/NextSteps'
 import { TunnelCheck } from './cloudflareTunnel/TunnelCheck'
 import { TunnelHealth } from './cloudflareTunnel/TunnelHealth'
@@ -13,7 +18,9 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { KeyGlassIcon } from '@thesvg/ui-react'
+import { AuthInput } from './auth/AuthInput'
+import { PasteAction } from './auth/PasteAction'
 import { extractTunnelToken } from './cloudflareTunnel/connectorCommands'
 import { TunnelLogs } from './cloudflareTunnel/TunnelLogs'
 import {
@@ -30,6 +37,10 @@ import {
   SettingsFormAlerts,
   useTokenToggleForm,
 } from './SettingsCard'
+
+const CONNECTING_TIMEOUT_MS =
+  Number(import.meta.env.VITE_CLOUDFLARE_TUNNEL_CONNECTING_TIMEOUT_MS) || 60000
+const DOCKER_DOWN = /^docker:|cannot connect to the docker|docker daemon/i
 
 // One tunnel per control plane. The token is write-only: only has_token comes back.
 export function CloudflareTunnelCard({
@@ -58,23 +69,32 @@ export function CloudflareTunnelCard({
     disconnectSuccessTitle: t('toast.disconnected'),
     enableOnFirstToken: true,
   })
-  const reported = tunnelState(settings)
-  const routes = useTunnelRoutes(settings.enabled).data?.routes ?? []
+  const [attempt, setAttempt] = useState(0)
+  const waiting = tunnelState(settings) === 'connecting'
+  // A pass that never reports would otherwise read "Connecting" forever.
+  const stalled = useStalled(waiting, CONNECTING_TIMEOUT_MS, attempt)
+  const reported = stalled ? 'error' : tunnelState(settings)
+  const routesData = useTunnelRoutes(settings.enabled).data
+  const routes = routesData?.routes ?? []
   // Connected is not healthy while a route recently failed.
   const state =
     reported === 'connected' && routes.some((r) => r.error)
       ? 'degraded'
       : reported
-  const healthy = state === 'connected'
+  const linked = reported === 'connected' || reported === 'degraded'
 
   function errorText(error: { status: number; message: string }) {
     return error.status === 501 ? t('form.masterKey') : error.message
   }
 
+  const dockerDown =
+    state === 'error' && DOCKER_DOWN.test(settings.message ?? '')
+
   const alerts = (
     <SettingsFormAlerts
       alerts={[
-        state === 'error' && settings.message
+        stalled ? { key: 'stalled', message: t('health.stalled') } : null,
+        state === 'error' && !stalled && settings.message && !dockerDown
           ? { key: 'status', message: settings.message }
           : null,
         formError ? { key: 'form', message: formError } : null,
@@ -96,7 +116,16 @@ export function CloudflareTunnelCard({
           <TunnelHealth
             state={state}
             routes={routes}
+            routesKnown={routesData !== undefined}
             busy={updateSettings.isPending}
+            onRetry={
+              state === 'error' && settings.enabled && settings.has_token
+                ? () => {
+                    setAttempt((n) => n + 1)
+                    updateSettings.mutate({ enabled: true })
+                  }
+                : undefined
+            }
             onTurnOn={
               !settings.enabled && settings.has_token
                 ? () => updateSettings.mutate({ enabled: true })
@@ -104,6 +133,17 @@ export function CloudflareTunnelCard({
             }
           />
           {alerts}
+          {dockerDown ? (
+            <div role="alert" className="text-sm text-tone-danger">
+              <p>{t('health.dockerDown')}</p>
+              <details className="text-xs text-muted-foreground">
+                <Summary>{t('health.detail')}</Summary>
+                <pre className="mt-1 font-mono break-all whitespace-pre-wrap">
+                  {describeDockerError(settings.message).decoded}
+                </pre>
+              </details>
+            </div>
+          ) : null}
           {blocked ? <TunnelBlockedNotice settings={settings} /> : null}
           {settings.problem === 'origin' && routes.length === 0 ? (
             <p className="text-sm text-tone-warning">{settings.message}</p>
@@ -117,7 +157,7 @@ export function CloudflareTunnelCard({
               onSubmit={handleSubmit}
             />
           )}
-          {healthy ? <NextSteps hostname={routes[0]?.hostname} /> : null}
+          {linked ? <NextSteps hostname={routes[0]?.hostname} /> : null}
         </CardContent>
       </Card>
 
@@ -146,11 +186,17 @@ export function CloudflareTunnelCard({
                   <FieldLabel htmlFor="cloudflare-tunnel-token">
                     {t('form.tokenLabel')}
                   </FieldLabel>
-                  <Input
+                  <AuthInput
                     id="cloudflare-tunnel-token"
+                    icon={KeyGlassIcon}
                     type="password"
-                    autoComplete="off"
-                    className="max-w-xl"
+                    {...NO_AUTOFILL}
+                    actions={
+                      <PasteAction
+                        fieldId="cloudflare-tunnel-token"
+                        onPaste={(text) => setToken(extractTunnelToken(text))}
+                      />
+                    }
                     value={token}
                     onChange={(e) => {
                       setToken(extractTunnelToken(e.target.value))
@@ -209,7 +255,7 @@ export function CloudflareTunnelCard({
               <TunnelServiceUrls services={settings.services} />
             </HelpRow>
           ) : null}
-          <TunnelElsewhere />
+          <TunnelElsewhere dsm={Boolean(settings.dsm)} />
           {settings.has_token ? (
             <TunnelFirewallHelp
               network={settings.network}

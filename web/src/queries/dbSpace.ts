@@ -11,10 +11,23 @@ export interface DBSpacePart {
   fix?: string
 }
 
+export interface DBHistoryTable {
+  table: string
+  rows: number
+  bytes: number
+  oldest?: string
+  /** Cleanup center rule that deletes old rows of this table. */
+  target: string
+  mode: 'off' | 'preview' | 'on'
+  days: number
+  covered: boolean
+}
+
 export interface DBSpace {
   total_bytes: number
   reclaimable_bytes: number
   parts: DBSpacePart[] | null
+  history?: DBHistoryTable[] | null
 }
 
 export const dbSpaceKey = ['system', 'db-space'] as const

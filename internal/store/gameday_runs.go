@@ -32,11 +32,34 @@ func (db *DB) SaveGameDayRun(ctx context.Context, r GameDayRun) error {
 	return nil
 }
 
-// LatestGameDayRun returns the most recently started run.
+// ListGameDayRuns returns up to limit runs of any state, newest first.
+func (db *DB) ListGameDayRuns(ctx context.Context, limit int) ([]GameDayRun, error) {
+	rows, err := db.QueryContext(ctx, `
+		SELECT id, state, started_at, finished_at, report FROM gameday_runs ORDER BY started_at DESC, id DESC LIMIT ?
+	`, limit)
+	if err != nil {
+		return nil, fmt.Errorf("store: list game day runs: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []GameDayRun
+	for rows.Next() {
+		var r GameDayRun
+		if err := rows.Scan(&r.ID, &r.State, &r.StartedAt, &r.FinishedAt, &r.Report); err != nil {
+			return nil, fmt.Errorf("store: scan game day run: %w", err)
+		}
+		out = append(out, r)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: list game day runs: %w", err)
+	}
+	return out, nil
+}
+
+// LatestGameDayRun returns the most recently started run that finished.
 func (db *DB) LatestGameDayRun(ctx context.Context) (GameDayRun, error) {
 	var r GameDayRun
 	err := db.QueryRowContext(ctx, `
-		SELECT id, state, started_at, finished_at, report FROM gameday_runs ORDER BY started_at DESC, id DESC LIMIT 1
+		SELECT id, state, started_at, finished_at, report FROM gameday_runs WHERE state <> 'running' ORDER BY started_at DESC, id DESC LIMIT 1
 	`).Scan(&r.ID, &r.State, &r.StartedAt, &r.FinishedAt, &r.Report)
 	if errors.Is(err, sql.ErrNoRows) {
 		return GameDayRun{}, ErrGameDayRunNotFound

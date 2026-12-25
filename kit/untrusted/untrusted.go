@@ -115,6 +115,20 @@ func Clean(s string) string {
 	return strings.ReplaceAll(out, ">>>", ">> >")
 }
 
+// replaceSchemeValues applies re to each Bearer or Basic match in s, keeping
+// prose such as "no basic auth credentials" readable.
+func replaceSchemeValues(re *regexp.Regexp, s, repl string) string {
+	return re.ReplaceAllStringFunc(s, func(m string) string {
+		if f := strings.Fields(m); len(f) == 2 {
+			switch strings.ToLower(strings.Trim(f[1], ".,:;")) {
+			case "auth", "authentication", "authorization":
+				return m
+			}
+		}
+		return re.ReplaceAllString(m, repl)
+	})
+}
+
 // Redact masks obvious secrets: private keys, bearer tokens, well known
 // token shapes, credentials in URLs, and values of secret-looking keys.
 func Redact(s string) string {
@@ -126,7 +140,7 @@ func Redact(s string) string {
 // credentials, but not key=value pairs, so ordinary log lines stay readable.
 func RedactTokens(s string) string {
 	s = RedactKeyBlocks(s)
-	s = bearer.ReplaceAllString(s, "$1 "+Redacted)
+	s = replaceSchemeValues(bearer, s, "$1 "+Redacted)
 	s = urlToken.ReplaceAllStringFunc(s, redactURL)
 	return tokenShape.ReplaceAllString(s, Redacted)
 }

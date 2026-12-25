@@ -3,9 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 import { HealthCheckEditor } from './HealthCheckEditor'
+import i18n from '../i18n'
 import type { AppDetail } from '../types/appDetail'
 import type { Brand } from '../types/brand'
 import { createTestQueryClient } from '@/test/testQueryClient'
+
+// Lazy namespaces: load before render so the card does not suspend.
+await i18n.loadNamespaces(['common', 'appPages', 'appRows', 'deploys'])
 
 vi.mock('../hooks/useBrand', () => ({
   useBrand: (): Brand => ({
@@ -49,16 +53,18 @@ const PRESET_CATALOG = {
   liveness: { interval_seconds: 30, timeout_seconds: 0, failures: 3 },
 }
 
-function renderEditor(app: AppDetail) {
+function renderEditor(app: AppDetail, discovery: unknown = {}) {
   const fetchMock = vi.fn((_input: RequestInfo | URL, init?: RequestInit) =>
     Promise.resolve({
       ok: true,
       status: 200,
       json: () =>
         Promise.resolve(
-          init?.body === undefined
-            ? PRESET_CATALOG
-            : JSON.parse((init?.body as string | undefined) ?? '{}'),
+          init?.method === 'POST'
+            ? discovery
+            : init?.body === undefined
+              ? PRESET_CATALOG
+              : JSON.parse((init?.body as string | undefined) ?? '{}'),
         ),
     } as unknown as Response),
   )
@@ -251,5 +257,40 @@ describe('HealthCheckEditor', () => {
       expect(body.health?.liveness?.interval).toBe(30_000_000_000)
       expect(body.health?.liveness?.failures).toBe(3)
     })
+  })
+
+  it('detects a path and fills both probes, saving only on submit', async () => {
+    const fetchMock = renderEditor(fakeApp(), {
+      name: 'demo-app',
+      found: '/health',
+      attempts: [{ path: '/health', success: true, latency_ms: 4 }],
+    })
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('button', { name: /Detect a web path/ }))
+    expect(await screen.findByText(/Ready check: \/health/)).toBeVisible()
+    expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'PUT')).toBe(
+      false,
+    )
+    await user.click(screen.getByRole('button', { name: 'Save health checks' }))
+    await waitFor(() => {
+      const { health } = sentBody(fetchMock)
+      expect(health?.readiness?.path).toBe('/health')
+      expect(health?.liveness?.path).toBe('/health')
+    })
+  })
+
+  it('leaves the probes alone and explains when no path answers', async () => {
+    renderEditor(fakeApp(), {
+      name: 'demo-app',
+      attempts: [{ path: '/', success: false, error: '404', latency_ms: 4 }],
+    })
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('button', { name: /Detect a web path/ }))
+    expect(await screen.findByText(/No usual path answered/)).toBeVisible()
+    expect(
+      screen.getByRole('switch', { name: 'Readiness probe' }),
+    ).not.toBeChecked()
   })
 })

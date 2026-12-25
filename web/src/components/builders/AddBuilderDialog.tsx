@@ -36,6 +36,7 @@ import {
 import { isBuildTrustTier } from '../../queries/builderTrust'
 import { BuildTrustBadge } from './BuildTrustBadge'
 import { AddBuilderScene } from './AddBuilderScene'
+import { useServerBase } from '../../lib/serverAddress'
 
 type Os = 'macos' | 'linux'
 type Step = 'choose' | 'prereq' | 'token' | 'run'
@@ -194,10 +195,9 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
       ? undefined
       : findJoinedBuilder(list?.builders ?? [], baseline)
   const remaining = useRemaining(mint.data?.expires_at)
+  const { base } = useServerBase()
   const cli = activeClient()
-  const command = mint.data
-    ? buildBuilderJoinCommand(window.location.origin, mint.data)
-    : ''
+  const command = mint.data ? buildBuilderJoinCommand(base, mint.data) : ''
   const back = BACK[step]
   const [preparing, setPreparing] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)

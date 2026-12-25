@@ -67,7 +67,8 @@ printf '%s\n' "$out" | sed -n 1p`
 [ "$("$RCLI" $RTLS PING | tr -d '\r')" = "PONG" ] || { echo "PING failed"; exit 1; }
 role=$(printf '%s\n' "$info" | sed -n 's/^role://p')
 [ "$role" = "master" ] || { echo "role is $role"; exit 1; }
-v=$(printf '%s\n' "$info" | sed -n 's/^redis_version://p')
+v=$(printf '%s\n' "$info" | sed -n 's/^valkey_version://p')
+[ -n "$v" ] || v=$(printf '%s\n' "$info" | sed -n 's/^redis_version://p')
 echo "$v"`
 	case store.EngineClickHouse:
 		script = `exec clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --query 'SELECT version()'`

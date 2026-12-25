@@ -54,8 +54,8 @@ type Manager struct {
 	// MinWindowRemaining stops a run starting too close to a window's end.
 	MinWindowRemaining time.Duration
 	// Unreachable returns why the runner cannot act on a database (for
-	// example it runs on another node), or "". nil means always reachable.
-	Unreachable func(db store.DesiredDatabase) string
+	// example its server is not connected), or "". nil means always reachable.
+	Unreachable func(ctx context.Context, db store.DesiredDatabase) string
 
 	mu       sync.Mutex
 	inflight map[string]bool
@@ -102,7 +102,7 @@ func (m *Manager) Tick(ctx context.Context) error {
 }
 
 func (m *Manager) scheduleOne(ctx context.Context, db store.DesiredDatabase) error {
-	if db.Suspended || db.BackupTargetID == "" || m.unreachable(db) != "" {
+	if db.Suspended || db.BackupTargetID == "" || m.unreachable(ctx, db) != "" {
 		return nil
 	}
 	policy, _, err := m.EffectivePolicy(ctx, db.Name)
@@ -124,8 +124,8 @@ func (m *Manager) scheduleOne(ctx context.Context, db store.DesiredDatabase) err
 		return err
 	}
 	_, err = m.createRun(ctx, db, target, store.DBUpgradeSourceAuto, "", policy)
-	if errors.Is(err, store.ErrDatabaseMoving) {
-		return nil // The next tick tries again once the move ended.
+	if errors.Is(err, store.ErrDatabaseMoving) || errors.Is(err, store.ErrDBUpgradeActive) {
+		return nil // The next tick tries again once the move or the other run ended.
 	}
 	return err
 }
@@ -150,10 +150,12 @@ func (m *Manager) createRun(ctx context.Context, db store.DesiredDatabase, targe
 	run := store.DBUpgradeRun{
 		ID: newID("dbu_"), DatabaseName: db.Name, Engine: db.Engine, FromVersion: db.Version, ToVersion: target.Version,
 		Kind: target.Kind, Source: source, State: store.DBUpgradeStatePending, VerifyAfter: p.VerifyAfter,
-		RevertOnFailure: p.RevertOnFailure, Notify: p.Notify, RequestedBy: by,
+		RevertOnFailure: p.RevertOnFailure, Notify: p.Notify, RequestedBy: by, NodeID: db.NodeID,
 		Timings: map[string]string{store.DBUpgradeStatePending: now}, CreatedAt: now, PhaseStartedAt: now,
 	}
-	if err := m.Store.CreateDBUpgradeRun(ctx, run); err != nil {
+	if err := m.Store.CreateDBUpgradeRun(ctx, run); errors.Is(err, store.ErrDBUpgradeActive) {
+		return store.DBUpgradeRun{}, fmt.Errorf("%w: %w", ErrConflict, err)
+	} else if err != nil {
 		return store.DBUpgradeRun{}, fmt.Errorf("create run: %w", err)
 	}
 	m.log().Info("dbupgrade: run created", slog.String("run", run.ID), slog.String("database", db.Name),
@@ -210,11 +212,11 @@ func (m *Manager) EffectivePolicy(ctx context.Context, name string) (Policy, boo
 	return PolicyFromStore(def), name != store.DBUpgradePlatformDefault, nil
 }
 
-func (m *Manager) unreachable(db store.DesiredDatabase) string {
+func (m *Manager) unreachable(ctx context.Context, db store.DesiredDatabase) string {
 	if m.Unreachable == nil {
 		return ""
 	}
-	return m.Unreachable(db)
+	return m.Unreachable(ctx, db)
 }
 
 func (m *Manager) now() time.Time {

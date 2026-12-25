@@ -105,6 +105,8 @@ func (s *Server) Handler() http.Handler {
 		if r.PathValue("id") == AppShop {
 			write(w, list(obj{"type": "web", "quantity": 2, "size": "Standard-1X"},
 				obj{"type": "worker", "quantity": 1, "size": "Standard-2X"},
+				obj{"type": "mail_queue", "quantity": 2, "size": "Standard-1X", "command": "bundle exec sidekiq -q mail"},
+				obj{"type": "release", "quantity": 0, "size": "Standard-1X", "command": "bin/rails db:migrate"},
 				obj{"type": "clock", "quantity": 0, "size": "Standard-1X"}))
 			return
 		}

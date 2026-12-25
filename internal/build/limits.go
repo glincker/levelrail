@@ -271,6 +271,9 @@ func (l *Limiter) run(ctx context.Context, tag, srcDir string, progress func(Pro
 
 	started := l.clock.Now()
 	run := Run{App: app, Tag: tag, StartedAt: started, QueueWait: started.Sub(queued), Node: nodeID, RunnerReason: reason, Platform: HostPlatform()}
+	if part := partFrom(ctx); part != "" {
+		run.Platform = part
+	}
 
 	bctx, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)

@@ -18,4 +18,26 @@ export function isAgentHeld(a: DeployApprovalResource): boolean {
   return Boolean(a.held_agent_id)
 }
 
+export interface HeldTarget {
+  path: string
+  provider?: string
+  // Null means the provider's default account.
+  connection?: string | null
+}
+
+// A held repository write carries its provider and account as the path's query.
+export function heldTarget(a: DeployApprovalResource): HeldTarget {
+  const full = a.held_path ?? ''
+  const at = full.indexOf('?')
+  const query = new URLSearchParams(at < 0 ? '' : full.slice(at))
+  const provider = query.get('provider')
+  if (!provider) return { path: full }
+  const connection = query.get('connection')
+  return {
+    path: full.slice(0, at),
+    provider,
+    connection: connection === 'default' ? null : (connection ?? undefined),
+  }
+}
+
 // ref: aebc94fbfef4

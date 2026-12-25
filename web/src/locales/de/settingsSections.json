@@ -28,7 +28,6 @@
       "features": {
         "title": "Funktionskonfiguration",
         "description": "Optionale Backend-Funktionen und ob diese Instanz sie eingerichtet hat.",
-        "summary": "{{configured}} von {{total}} eingerichtet",
         "keywords": "funktionen geheimnisse metriken logs alarme docker",
         "secrets": "Geheimnisse (verschlüsselte Umgebungsvariablen)",
         "telemetry": "Metriken und Logs",

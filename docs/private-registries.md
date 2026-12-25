@@ -43,11 +43,55 @@ levelrail-cli registry credentials delete <id>
 
 ## Which credential a pull uses
 
-An app pulls with the registry credential attached to it (`build.registryCredential` in `app.yaml`). With none attached, the pull is anonymous.
+An app pulls with the registry credential attached to it: `--registry-credential` on the CLI, or `build.registryCredential` in `app.yaml`. With none attached, the pull is anonymous.
+
+```bash
+levelrail-cli apps create --name my-app --image ghcr.io/acme/my-app:1.0 --port 3000 --registry-credential my-registry
+levelrail-cli apps update my-app --registry-credential my-registry
+levelrail-cli apps update my-app --registry-credential ""
+```
+
+The value is the credential's name. The second command attaches it to an app that already exists, the third clears it. In the dashboard, open the app's deploy settings and pick it under **Registry login**.
 
 Turn on the `registry.match_credentials_by_host` setting to let such an app use the oldest saved credential for its image's registry host instead. It is off by default and applies live. While it is on, any app can pull whatever that credential can read.
 
 A host match does not skip the image scan. The scanner gets no registry credential, so for a private image the [scan gate](/supply-chain) follows its usual failure policy.
+
+## Replace a login and delete the old one
+
+In **Settings > Registry credentials**, **Delete** shows the apps that pull with the login. Pick another login for the same registry host and choose **Move apps and delete**. The new login is tested first, then the apps are changed one at a time, and each shows moved, skipped, failed or unclear. Before an app is changed, the new login lists the tags of its image. If the registry refuses, the app stays on the old login. An image on another registry host, or a server that cannot browse registries, cannot be checked: the app is moved, marked as not checked, and the old login is not deleted for you. Keep the page open until it finishes. Leaving stops the run and deletes nothing. A second run picks up what is left.
+
+The old login is deleted only when every app moved, a second read finds nothing still using it, and you are root with no organization or project selected. **Delete anyway** skips those checks.
+
+Changing an app's login restarts nothing: the new one is used at the next image pull. These are not moved:
+
+- `app.yaml` and stack files that name the old login, including those saved with a git source. They are not checked. The next deploy puts the old name back, and it fails once the login is deleted.
+- The image mirror setting `registry.mirror_credential`. When it names the login, the dashboard keeps the login until you change the setting.
+- Apps with no login that pull with it by registry host (`registry.match_credentials_by_host`).
+
+## Fix an expired login and redeploy
+
+After a registry token expires, replace it and redeploy the apps it broke in one command:
+
+```bash
+levelrail-cli registry-credentials update <id> --name my-registry --registry-host ghcr.io --username me --password-stdin --redeploy-failed
+levelrail-cli registry-credentials refresh <id> --redeploy-failed   # ECR, Artifact Registry, ACR
+```
+
+The command tests the saved login first and stops if it fails. It then lists each app with this credential attached whose newest deploy failed with [`registry_auth_failed`](/deploy-failures#registry_auth_failed) because the image pull itself was refused, with its current image and the image to run, asks once, and redeploys them one at a time. Add `--yes` to skip the question, or `--dry-run` to see the list and change nothing.
+
+Not redeployed, only listed with the next command: failures where only the logs mention a refused login, `image_pull_failed` (the tag may be wrong) and builds that failed on the login (rebuild them). A protected environment still needs its own confirmation, and an approval rule still needs a second person. Apps that only match this credential by registry host are not listed.
+
+Without `--redeploy-failed`, `update` and `refresh` name the affected apps and print the command.
+
+## A tag that does not exist
+
+Creating an app, updating its image or deploying a named image first asks the registry about the tag. When the registry answers that there is no such tag, the request is refused with `image_not_found` and nothing is saved. The message names up to three existing tags, for example `closest tags: 1.29, 1.28, latest`. Levelrail never swaps the tag for you.
+
+- An unreachable, rate limited or unclear registry never blocks the request.
+- A "no such tag" answer from a login that worked, attached or matched by host, refuses. It is only a warning when the server's own pull could differ: the login could not be used, a saved credential matches the host but was not used, an image mirror applies, or the app runs on a remote server.
+- The check and the tag list share `apps.image_check_timeout_seconds`. A tag list that fails or is too slow only drops the suggestion.
+- Tags are only listed with a stored login you may use, never with a token issued by the built-in registry. Very long tag lists give no suggestion.
 
 ## Docker Hub
 
@@ -132,7 +176,7 @@ levelrail-cli registry-credentials tags <id> team/my-app
 ### 4. Deploy from the private image by digest
 
 ```bash
-levelrail-cli apps create --name my-app --image registry.example.com/team/my-app@sha256:DIGEST --port 3000
+levelrail-cli apps create --name my-app --image registry.example.com/team/my-app@sha256:DIGEST --port 3000 --registry-credential my-registry
 ```
 
 A digest names exact image content, so a later push to the same tag cannot change what runs. To update, push a new image and deploy its new digest.
@@ -185,3 +229,7 @@ levelrail-cli registry package-registries delete <id>
 Listing and reading usage needs `read`. Adding, testing and removing credentials needs `write:sensitive`. Credential values are never returned by the API.
 
 Attaching a registry credential to an app, or naming it in a deploy spec, needs `read:sensitive` on `registry-credential:<id>`. A refusal answers the same `registry_credential_not_found` as an unknown name. Team scoped members need an explicit IAM allow for that resource, their base abilities do not count. A team policy that allows `read:sensitive` on `*` or `registry-credential:*` grants every credential, so prefer listing credential ids. An app that already uses a credential keeps it on update.
+
+## Keeping copies in your registry
+
+A saved registry login can hold copies of the outside images your apps run. Pick it in **Keep a copy**, or pass `--registry <id>` (and `--namespace <path>` if the registry needs a project path) to `levelrail-cli images keep`. The login is only sent to the host and port it is saved for, and to the known sign in hosts of Docker Hub and GitLab.com. A registry that signs in through any other host cannot hold copies: Levelrail could not check them, so it refuses before uploading. See [Images](/images).

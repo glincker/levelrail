@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"net/http"
+	"regexp"
 	"slices"
 	"strconv"
 	"sync"
@@ -225,6 +226,17 @@ func apiRateLimitTier(ability string) string {
 		return "read"
 	}
 	return "write"
+}
+
+// polledReadPath is a read a viewer repeats every few seconds while following a file.
+var polledReadPath = regexp.MustCompile(`^/api/v1/apps/[^/]+/log-files/tail$`)
+
+// rateLimitAbility picks the budget for r: a polled read spends the read budget, whatever ability gates it.
+func rateLimitAbility(r *http.Request, required string) string {
+	if r.Method == http.MethodGet && polledReadPath.MatchString(r.URL.Path) {
+		return AbilityRead
+	}
+	return required
 }
 
 // apiRateLimit is the per-actor budget requireAbility enforces on every gated route. Read and write tiers are budgeted independently.

@@ -6,6 +6,7 @@
     "reset": "Auf Standards zurücksetzen",
     "resetToast": "Standardalarme zurückgesetzt",
     "resetError": "Die Standardalarme konnten nicht zurückgesetzt werden.",
+    "rootOnly": "Nur ein Root-Konto kann diese Alarme ändern.",
     "emptyTitle": "Keine Standardalarme",
     "emptyBody": "Standardalarme werden beim ersten Start erstellt. Von Ihnen gelöschte bleiben gelöscht.",
     "toggleLabel": "{{name}} aktivieren",
@@ -113,7 +114,10 @@
       "approvalDetail": "{{action}} {{image}}, angefordert von {{who}}",
       "deployTitle": "Deployment von {{app}} fehlgeschlagen",
       "upgradeSucceeded": "Upgrade auf {{version}} erfolgreich",
-      "upgradeDetail": "Von {{from}} auf {{to}} upgegradet"
+      "upgradeDetail": "Von {{from}} auf {{to}} upgegradet",
+      "previewApprovalTitle": "Vorschau von {{app}} PR #{{number}} wartet auf Freigabe",
+      "previewFailedTitle": "Vorschau von {{app}} PR #{{number}} ist fehlgeschlagen",
+      "previewDetail": "Branch {{branch}}"
     },
     "count_one": "{{count}} Eintrag, {{unread}} ungelesen",
     "count_other": "{{count}} Einträge, {{unread}} ungelesen",

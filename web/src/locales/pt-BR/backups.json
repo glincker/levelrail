@@ -1,4 +1,8 @@
 {
+  "retryFailed": {
+    "button": "Tentar novamente",
+    "started": "Backup iniciado."
+  },
   "volumeRestoreNote": "O app é parado enquanto os arquivos são substituídos e depois iniciado novamente. Se a restauração falhar, os arquivos atuais são recolocados.",
   "health": {
     "title": "Saúde dos backups",
@@ -71,7 +75,7 @@
     "node": "Node",
     "sameNode": "Mesmo node do app",
     "newName": "Nome do volume",
-    "newNameHint": "Deixe vazio para gerar um.",
+    "newNameHint": "Mantenha o prefixo {{prefix}} para que o app possa usar o volume. Vazio gera um nome que o app não consegue montar.",
     "summary": "Restaurar o backup {{backup}} em um novo volume {{name}} no node {{node}}.",
     "generatedName": "um nome gerado",
     "next": "Avançar",
@@ -87,6 +91,50 @@
     "checkSwitch": "Aponte o app para {{name}} (a configuração de volume) e faça um novo deploy para usar os dados restaurados.",
     "checkLink": "Abrir o app",
     "done": "Concluído"
+  },
+  "useRestored": {
+    "title": "Usar os dados restaurados",
+    "confirm": "Usar os dados restaurados",
+    "close": "Fechar",
+    "goBack": "Voltar ao volume antigo",
+    "restoring": "Restaurando em {{name}}. Você poderá usá-lo no app assim que terminar.",
+    "restoreFailed": "A restauração falhou e o app não foi alterado. {{error}}",
+    "checking": "Verificando o app e o volume restaurado...",
+    "explain": "{{app}} vai montar o volume restaurado em {{path}} e reiniciar.",
+    "now": "Agora",
+    "after": "Depois",
+    "kept": "{{from}} é mantido, não excluído. Você pode voltar a ele.",
+    "lost": "O que foi gravado em {{from}} depois do backup não está no volume restaurado.",
+    "schedule": "O agendamento de backup é copiado para o novo volume e pausado em {{from}}. As faixas de retenção e os hooks não são copiados.",
+    "copyPaused": "O agendamento de backup de {{from}} está pausado, então os backups de {{to}} também ficam pausados. Quando o app usar {{to}}, retome-os na aba Volumes.",
+    "declared": "Aviso: um deploy posterior de um app.yaml ou arquivo compose que declara {{from}} monta o volume antigo de novo e deixa o agendamento de backup dele pausado. Renomeie para {{to}} lá primeiro.",
+    "ackDeclared": "Nenhum app.yaml ou arquivo compose ainda declara {{from}}, ou eu já o renomeei lá.",
+    "working": "Reiniciando {{app}} e aguardando até que funcione. Mantenha esta página aberta.",
+    "switched": "{{app}} agora roda com {{name}}.",
+    "unverified": "{{app}} foi configurado com {{name}} e reiniciado, mas o servidor não conseguiu mostrar qual volume os contêineres montam. Confira manualmente.",
+    "scheduleNotCopied": "O agendamento de backup de {{from}} está pausado e não foi totalmente copiado para {{to}}. Confira ou configure o agendamento de {{to}}.",
+    "pausedSchedule": "O agendamento de backup de {{volume}} continua pausado. Retome-o na aba Volumes quando o app usar esse volume.",
+    "backLater": "Para voltar depois, remova o volume restaurado nas configurações de volumes do app, adicione {{from}} em {{path}} e reinicie o app. Depois retome o agendamento de backup, se havia um.",
+    "wrongName": "O app não consegue montar este nome. Restaure de novo com um nome que comece com {{prefix}}.",
+    "refused": {
+      "name": "{{app}} não consegue montar um volume chamado {{name}}. Restaure de novo e mantenha o nome sugerido.",
+      "notAttached": "O app não usa mais este volume.",
+      "alreadyUsed": "O app já usa {{name}}.",
+      "stack": "{{app}} pertence a uma stack compose. O arquivo compose decide qual volume é montado.",
+      "managed": "{{app}} é gerenciado por um arquivo de stack. Altere o volume lá.",
+      "missing": "{{name}} não foi encontrado no servidor deste app, ou esse servidor não pôde ser verificado. O app não foi alterado.",
+      "changed": "Os volumes ou o servidor do app mudaram desde que isto foi exibido. Feche e tente de novo.",
+      "spread": "{{app}} roda em vários servidores e o volume restaurado está em apenas um deles.",
+      "stopped": "{{app}} está parado. Inicie-o e tente de novo.",
+      "oneShot": "{{app}} roda até concluir, então a troca executaria a tarefa de novo. O volume não foi alterado.",
+      "pending": "{{app}} tem alterações salvas ainda não aplicadas, então o volume não foi alterado. Aplique-as, espere o app rodar e tente de novo.",
+      "unreadable": "Você não tem acesso a uma stack à qual {{app}} pode pertencer, então o app não foi alterado. Peça a alguém com acesso.",
+      "notStarted": "O app não iniciou com {{to}}. {{detail}}",
+      "timeout": "O app não rodou com {{to}} a tempo.",
+      "undone": "{{detail}} O app voltou para {{from}}.",
+      "restartNeeded": "{{detail}} O app voltou para {{from}}, mas talvez ainda rode com {{to}}. Reinicie-o.",
+      "halfway": "{{detail}} Não foi possível recolocar {{from}}, então o app pode montar {{to}} na próxima reinicialização. Confira as configurações de volumes."
+    }
   },
   "policy": {
     "title": "Política de backup de {{app}}/{{volume}}",
@@ -109,7 +157,14 @@
       "summary": "{{count}} backups would be deleted, {{size}} freed",
       "delete": "would be deleted",
       "keep": "kept: {{why}}"
-    }
+    },
+    "excludes": "Deixar fora dos backups",
+    "excludesHint": "Um caminho de pasta ou arquivo por linha, relativo ao volume. * é o único curinga. Uma restauração substitui o volume inteiro e esses arquivos somem: liste apenas o que o app consegue recriar.",
+    "excludesCheck": "Verificar tamanho",
+    "excludesChecking": "Verificando...",
+    "excludesResult": "Deixa de fora {{size}} de {{total}}",
+    "excludesNoMatch": "não corresponde a nada agora",
+    "excludesFiles": "Arquivos: {{count}}, {{size}}"
   },
   "drills": {
     "title": "Testes de restauração",
@@ -128,6 +183,7 @@
       "running": "Em execução",
       "passed": "Aprovado",
       "failed": "Falhou",
+      "canceled": "Cancelado",
       "unverified": "restaurado, conteúdo não verificado"
     },
     "trigger": {
@@ -347,7 +403,7 @@
   },
   "orphans": {
     "title": "Dados órfãos",
-    "description": "Dados mantidos depois que o banco de dados ou o app foi excluído. Excluir um banco de dados nunca remove seus dados por conta própria, então nada aqui é removido até você recuperar o espaço.",
+    "description": "Dados mantidos depois que o banco de dados ou o app foi excluído. Excluir um banco de dados nunca remove seus dados por conta própria, então nada aqui é removido até você recuperar o espaço. Os dados de um banco excluído ficam bloqueados enquanto o banco ainda puder ser restaurado.",
     "empty": "Nenhum dado órfão. Todos os volumes pertencem a um banco de dados ou app que ainda existe.",
     "loadFailed": "Não foi possível listar os dados órfãos: {{error}}",
     "large": "Os dados órfãos usam {{size}}. Revise e recupere o que você não precisa mais.",
@@ -391,7 +447,14 @@
     "label": "Excluir também os dados",
     "databaseHint": "Remove o volume de dados junto com o banco de dados. Sem isso, o volume é mantido e listado em Dados órfãos na página Backups.",
     "appHint": "Remove os volumes do app junto com o app. Sem isso, eles são mantidos e listados em Dados órfãos na página Backups.",
-    "warning": "Os dados são destruídos e não podem ser recuperados, a menos que exista um backup."
+    "warning": "Os dados são destruídos e não podem ser recuperados, a menos que exista um backup.",
+    "lastBackup": "Último backup bem-sucedido: {{when}}",
+    "noBackup": "Ainda não há backup bem-sucedido.",
+    "backupNow": "Fazer backup agora",
+    "running": "Fazendo backup. A exclusão é liberada quando terminar.",
+    "succeeded": "Backup concluído.",
+    "failed": "O backup falhou.",
+    "waive": "Excluir sem este backup"
   },
   "firstRun": {
     "title": "Configurar backups",
@@ -551,7 +614,11 @@
     "restoreStarting": "Iniciando...",
     "restoreCancel": "Cancelar",
     "restoreClose": "Fechar",
-    "restoreAccepted": "Restauração iniciada. Dump de segurança: {{id}}. Ela roda em segundo plano, então confira o histórico de execuções e o log de auditoria para ver o resultado."
+    "restoreAccepted": "Restauração iniciada. Dump de segurança: {{id}}. Ela roda em segundo plano, então confira o histórico de execuções e o log de auditoria para ver o resultado.",
+    "pause": "Pausar agendamento",
+    "resume": "Retomar agendamento",
+    "pausedToast": "Agendamento de backup pausado.",
+    "resumedToast": "Agendamento de backup retomado."
   },
   "sftpTarget": {
     "host": "Servidor",
@@ -681,6 +748,24 @@
           "label": "Pasta",
           "help": "Pasta dentro do compartilhamento. Vazio usa a raiz."
         }
+      },
+      "azure": {
+        "container": {
+          "label": "Contêiner",
+          "help": "Contêiner de blobs que recebe os backups. Ele já precisa existir."
+        },
+        "account": {
+          "label": "Conta de armazenamento",
+          "help": "Nome da conta de armazenamento do Azure."
+        },
+        "key": {
+          "label": "Chave da conta",
+          "help": "Armazenada com criptografia e nunca exibida novamente."
+        },
+        "endpoint": {
+          "label": "URL do serviço Blob",
+          "help": "Deixe em branco para usar https://ACCOUNT.blob.core.windows.net."
+        }
       }
     }
   },
@@ -690,6 +775,7 @@
     "running": "Teste de restauração em andamento",
     "ok": "Último teste de restauração: ok {{when}}, {{seconds}} s, {{size}}",
     "failed": "Último teste de restauração: falhou {{when}}, {{seconds}} s",
+    "canceled": "Último teste de restauração: cancelado {{when}}",
     "startedTitle": "Teste de restauração iniciado.",
     "startedBody": "O resultado aparece aqui quando terminar.",
     "startFailed": "Não foi possível iniciar o teste de restauração.",
@@ -804,7 +890,9 @@
         "failed": "Falhou",
         "pending_approval": "Aguardando aprovação"
       }
-    }
+    },
+    "addTarget": "Adicionar destino de backup",
+    "useOtherTarget": "Alterar destino ou cópias"
   },
   "drillSchedule": {
     "label": "Restore drill",
@@ -812,6 +900,7 @@
     "passed": "Last drill passed",
     "failed": "Last drill failed",
     "running": "Drill running",
+    "canceled": "Último teste cancelado",
     "trend": "Recent restore drills, oldest first",
     "saveFailed": "Could not save the drill schedule.",
     "choice": {
@@ -952,6 +1041,72 @@
     "more": {
       "label": "Mais provedores",
       "caption": "SFTP, NAS, outro S3"
+    }
+  },
+  "restoreCompare": {
+    "title": "O que esta restauração altera",
+    "loading": "Comparando o backup com os arquivos atuais...",
+    "failed": "Não foi possível comparar os arquivos: {{error}}",
+    "retry": "Tentar novamente",
+    "delete": "Excluir",
+    "overwrite": "Sobrescrever",
+    "add": "Adicionar",
+    "same": "Os arquivos atuais já correspondem a este backup.",
+    "unchanged": "Arquivos sem alteração: {{count}}.",
+    "leftOut": "Este backup deixou {{paths}} de fora. Os arquivos atuais ali ({{count}}, {{size}}) serão excluídos e não voltarão.",
+    "acceptExcluded": "Excluir definitivamente os arquivos atuais em {{paths}}. Este backup não os contém.",
+    "incomplete": "Arquivos mudaram durante a leitura, então alguns podem faltar.",
+    "showFiles": "Mostrar arquivos",
+    "truncated": "A lista está cortada. Os totais acima estão completos.",
+    "showMore": "Mostrar mais"
+  },
+  "cancelRun": {
+    "canceled": "Cancelado",
+    "canceling": "Cancelando...",
+    "keep": "Continuar executando",
+    "backup": {
+      "action": "Cancelar backup",
+      "title": "Cancelar este backup?",
+      "body": "A cópia incompleta é descartada. Um app pausado é retomado e o comando pós-backup dele ainda é executado."
+    },
+    "restore": {
+      "action": "Cancelar restauração",
+      "title": "Cancelar esta restauração?",
+      "body": "Só é possível até a restauração começar a substituir dados. Até lá, nada mudou. Depois disso, ela vai até o fim."
+    },
+    "drill": {
+      "action": "Cancelar teste",
+      "title": "Cancelar este teste de restauração?",
+      "body": "A cópia de teste é excluída. O backup e seus dados ativos não são alterados."
+    }
+  },
+  "recipe": {
+    "title": "Receita de backup do {{template}}",
+    "description": "Configurações que o modelo sugere para este volume. Nada muda até você salvar.",
+    "use": "Usar receita",
+    "used": "Preenchido abaixo. Revise os comandos e salve a política.",
+    "applied": "Em uso",
+    "noAccess": "Para aplicar, é preciso a permissão write:sensitive neste app.",
+    "offer": "{{template}} tem uma receita de backup para este volume",
+    "review": "Revisar receita",
+    "include": "Aplicar a receita de backup do {{template}}",
+    "result": "Receita de backup: {{status}}.",
+    "excludes": "Deixa de fora",
+    "hooksWarning": "Estes comandos rodam dentro do contêiner do app em cada backup.",
+    "hooksKept": "Seus próprios comandos de hook continuam. Os da receita não são usados.",
+    "pause": "Pausa o app enquanto o arquivo é transmitido.",
+    "sqlite": "A pausa mantém o banco de dados SQLite consistente:",
+    "afterRestore": "Depois de uma restauração",
+    "kind": {
+      "cache": "cache",
+      "thumbnails": "miniaturas",
+      "transcodes": "mídia convertida",
+      "logs": "logs"
+    },
+    "step": {
+      "immich_jobs": "Execute os trabalhos de miniaturas e transcodificação de vídeo para todos os itens na página de trabalhos do Immich.",
+      "nextcloud_maintenance": "Desative o modo de manutenção do Nextcloud. O backup é feito enquanto ele está ativo.",
+      "nextcloud_previews": "Verifique novamente os dados de apps do Nextcloud para que as prévias sejam geradas de novo."
     }
   }
 }

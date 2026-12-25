@@ -2,6 +2,9 @@ package deploy
 
 import (
 	"context"
+	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -18,6 +21,30 @@ func TestBuildOnlyRejectsDockerfileOutsideSource(t *testing.T) {
 	}, nil)
 	if err == nil || !strings.Contains(err.Error(), "dockerfile") {
 		t.Fatalf("err = %v, want a dockerfile containment error", err)
+	}
+}
+
+func TestBuildOnlyChecksBaseImages(t *testing.T) {
+	src := t.TempDir()
+	if err := os.WriteFile(filepath.Join(src, "Dockerfile"), []byte("FROM other:prod\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	b := &fakeBuilder{result: &build.Result{Tag: "x:1"}}
+	p := New(b, nil)
+	var refuse error
+	req := BuildOnlyRequest{SourceDir: src, Tag: "x:1", CheckBaseImage: func(_ context.Context, image string) error {
+		if image != "other:prod" {
+			t.Errorf("checked %q", image)
+		}
+		return refuse
+	}}
+	refuse = errors.New("refused")
+	if _, err := p.BuildOnly(context.Background(), req, nil); !errors.Is(err, refuse) || b.lastReq.Tag != "" {
+		t.Fatalf("err = %v, want a refusal before the build", err)
+	}
+	refuse = nil
+	if _, err := p.BuildOnly(context.Background(), req, nil); err != nil || !b.lastReq.PullBase {
+		t.Fatalf("err = %v, pull base %v", err, b.lastReq.PullBase)
 	}
 }
 

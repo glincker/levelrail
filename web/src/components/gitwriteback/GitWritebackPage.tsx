@@ -5,13 +5,27 @@ import { GitBranchGlassIcon } from '@thesvg/ui-react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
 import { PageTemplate } from '@/components/shell/PageTemplate'
+import { BrandIcon } from '@/components/BrandIcon'
 import { GitRepoListPicker } from '@/components/GitRepoListPicker'
-import { splitRepo } from '@/lib/gitWriteback'
-import { writebackAuthorQueryOptions } from '@/queries/gitWriteback'
+import { SegmentedControl } from '@/components/ui/segmented-control'
+import { splitRepo, WRITEBACK_BRAND } from '@/lib/gitWriteback'
+import {
+  writebackAuthorQueryOptions,
+  type WritebackSource,
+} from '@/queries/gitWriteback'
 import { WritebackEditor } from './WritebackEditor'
 import { WritebackTree } from './WritebackTree'
 
 const NO_RUNNING_REPOS = new Map<string, string>()
+
+const PROVIDERS = [
+  { value: 'github', label: 'GitHub' },
+  { value: 'gitlab', label: 'GitLab' },
+  { value: 'gitea', label: 'Gitea' },
+  { value: 'forgejo', label: 'Forgejo' },
+  { value: 'bitbucket', label: 'Bitbucket' },
+  { value: 'azure_devops', label: 'Azure DevOps' },
+] as const
 
 export function GitWritebackPage() {
   const { t } = useTranslation('gitWriteback')
@@ -19,7 +33,8 @@ export function GitWritebackPage() {
   const [dir, setDir] = useState('')
   const [filePath, setFilePath] = useState('')
   const [round, setRound] = useState(0)
-  const parts = splitRepo(repoName)
+  const [source, setSource] = useState<WritebackSource>({ provider: 'github' })
+  const parts = splitRepo(repoName, source.provider === 'gitlab')
   const owner = parts?.owner ?? ''
   const repo = parts?.repo ?? ''
   const author = useQuery(writebackAuthorQueryOptions(owner, repo))
@@ -55,6 +70,7 @@ export function GitWritebackPage() {
             <WritebackTree
               owner={owner}
               repo={repo}
+              source={source}
               dir={dir}
               selected={filePath}
               onDir={setDir}
@@ -65,6 +81,7 @@ export function GitWritebackPage() {
                 key={`${repoName}:${filePath}:${round}`}
                 owner={owner}
                 repo={repo}
+                source={source}
                 path={filePath}
                 author={author.data}
                 onDone={() => {
@@ -82,13 +99,38 @@ export function GitWritebackPage() {
           </div>
         </div>
       ) : (
-        <GitRepoListPicker
-          provider="github"
-          enabled
-          selectedKey=""
-          runningRepoByUrl={NO_RUNNING_REPOS}
-          onSelect={(option) => pick(option.displayPath)}
-        />
+        <div className="space-y-3">
+          <div className="overflow-x-auto">
+            <SegmentedControl
+              aria-label={t('repo.host')}
+              value={source.provider}
+              onValueChange={(provider) => setSource({ provider })}
+              options={PROVIDERS.map((p) => ({
+                ...p,
+                icon: (
+                  <BrandIcon
+                    name={WRITEBACK_BRAND[p.value]}
+                    className="size-4"
+                  />
+                ),
+              }))}
+            />
+          </div>
+          <GitRepoListPicker
+            key={source.provider}
+            provider={source.provider}
+            enabled
+            selectedKey=""
+            runningRepoByUrl={NO_RUNNING_REPOS}
+            onSelect={(option) => {
+              setSource({
+                provider: source.provider,
+                connectionId: option.connectionId,
+              })
+              pick(option.displayPath)
+            }}
+          />
+        </div>
       )}
     </PageTemplate>
   )

@@ -235,6 +235,12 @@ Fields are validated against the engine before saving: Redis, Valkey, KeyDB, Dra
 
 On the dashboard, use the **Database** card on the app's Overview page. Its "Env var / field options" disclosure covers anything past the URL default.
 
+### Move apps to a restored database
+
+A restore into a new database that succeeded has a **Move apps here** button in the dashboard. It lists every app and variable that will move and why any app is blocked, asks you to type the new database name, then moves one app at a time and restarts it. An app that does not start is put back, and the rest are left alone. Data written to the old database since the backup is not in the new one.
+
+The old database is kept. **Go back** returns exactly the moved variables while the window is open. Later, or from a script, use `levelrail-cli databases switch`. Keep the page open while it runs.
+
 ## Stop, start, and delete
 
 <Tabs>
@@ -263,6 +269,29 @@ Stop and start flip a `suspended` flag without touching the data volume. The rec
 Delete stops and removes the container and the database record, but **keeps the data volume** (`db-<name>-data`) and every backup in your storage destination, so a mistaken delete never destroys data. The CLI's `--delete-data` flag (with `--confirm NAME`) also destroys the data volumes.
 
 If apps still connect to the database, delete is refused with a `409` naming them. The dashboard then offers "Delete anyway" and the CLI takes `--force`.
+
+### Back up and stop a database nothing uses
+
+After you move apps to another database, the old one keeps running and using memory. `levelrail-cli unused` lists running databases with no known use, and `databases retire` backs one up and stops it:
+
+```bash
+levelrail-cli unused
+levelrail-cli databases retire <name> --dry-run
+levelrail-cli databases retire <name>
+```
+
+`retire` shows the plan, asks you to type the name, takes a new backup, pins it, and stops the database only if the backup succeeded. It never deletes: `databases start <name>` brings the database back with its data. In a script, pass `--confirm <name> --plan ID` with the id from `--dry-run`.
+
+In the dashboard, open **Cleanup** and use **Back up and stop** under **Unused items**. You pick the backup target and type the name. The database is stopped only after the new backup succeeded and was pinned, and **Start again** is offered afterwards. Keep the page open while it runs: leaving before the stop step leaves the database running. If the answer to the stop is lost, the dialog reads the database again and reports the result as unclear.
+
+A database is listed only when all of this holds for the last `unused.idle_days` days (a runtime setting, default 30):
+
+- No app links to it or names its address in env values, secrets, shared variables, commands or files. Stopped apps count as use.
+- It is not part of a stack, has no public port, no scheduled SQL, watched query, login, branch, read copy or preview, and no scheduled task, pipeline or external database record names it.
+- No client connection was sampled and no rows were written. One connection during one of Levelrail's own backups is ignored, as long as minute metrics are still kept (30 days by default). Older than that, any connection counts as use, so a longer `unused.idle_days` can keep databases that have scheduled backups off the list.
+- Its server has no other logical database with data in it. A backup covers only the main database, so such a server is kept.
+
+For every other database the report says why it is kept. Connections are measured only for PostgreSQL, so other engines are never listed. An app with a secret from an external provider cannot be checked, so it keeps every database off the list. You need access to every app: with less, the report says so and lists no database. A client that connects only for a moment between two samples can be missed, so read the plan before you confirm.
 
 ### Filter the list and act on many databases
 
@@ -300,6 +329,56 @@ levelrail-cli databases create --name main --engine postgres --version 16 --exis
 <Note>
 The check covers the control plane's own node only. A volume left on a remote node is not inspected, so remove that one yourself. Restore-as-new into a name with a leftover volume is refused the same way.
 </Note>
+
+## Stuck database: who blocks whom
+
+On Postgres, MySQL and MariaDB, the database's monitoring page has a **Live activity** card: the session that blocks the others, the blocking tree, the session list and connections per app. **Cancel** stops the running statement, **End** closes the connection and rolls its transaction back.
+
+```bash
+levelrail-cli databases sessions <name> --blocked
+levelrail-cli databases unblock <name>          # shows the root blocker and the command that ends it
+levelrail-cli databases sessions timeouts <name>  # old and suggested timeouts, applying restarts the database
+```
+
+- Reading sessions needs the same access as running queries. Statement text has literals masked and is cut to `databases.sessions_statement_chars` (0 hides it).
+- Cancel and End need the same access as running SQL that writes.
+- Replication, backup, maintenance and Levelrail's own sessions are never offered. This includes `psql` or `mysql` opened inside the database container.
+- A session is matched by id and start time, so a reused id is left alone. Cancel also matches the statement you were shown (`--statement` in the CLI), so a later statement is not cancelled in its place. MySQL and MariaDB compare the text and the start second, with two seconds of tolerance.
+- When lock waits cannot be read (a missing grant, a time limit, a server version or setting that does not publish them), the status is **unknown** with the cause, never "nothing is blocked".
+- When every connection is taken, the answer is `connections_exhausted`: scale down or restart the app that holds them. The apps you can see that use the database are named.
+- Levelrail's TCP console and a dump are recognised on MySQL and MariaDB by their client program. When `performance_schema` is off (the MariaDB default) or not readable, they look like any other client: check the user and statement before ending such a session.
+- For an external database, the card names the grants the login is missing.
+- MariaDB shows row lock waits only, not table metadata lock waits. The diagnosis says so.
+- In a protected environment, applying parameters now is refused, timeouts included. A staged set takes effect the next time you restart or start the database.
+- Under an emergency lock nothing is applied: a staged set stays staged, also across a restart or start, until the lock is lifted.
+- `statement_timeout` is optional and never part of the suggested command. It cancels every longer statement, including migrations, index builds and reports.
+
+## Text indexes after an image change
+
+Postgres sorts text with the system library of its image. When a newer image brings another library version, indexes built before can miss rows or accept duplicates until they are rebuilt. The database's **Extensions** page has a **Text indexes** card that compares both versions, names the affected indexes and rebuilds them with one button. The attention center shows the database until that is done.
+
+```bash
+levelrail-cli databases collation check <name>
+levelrail-cli databases collation fix <name> --dry-run   # versions, indexes, disk space
+levelrail-cli databases collation fix <name>             # asks for the name, then rebuilds online
+levelrail-cli databases collation stop <name>            # finished indexes stay, run fix again to go on
+```
+
+- Every database on the server is checked, `postgres` and `template1` included. Number, date and `C` collation indexes are not affected and are left alone.
+- Indexes are rebuilt one after the other while reads and writes go on. You can close the page. Backups, restores, stops and upgrades of the database wait until the run ends.
+- The new version is recorded only after every index of a database was rebuilt and read back.
+- When a unique index finds duplicates, the answer names the table, the rule and how many values repeat, never the values. Nothing is changed: merge or delete the extra rows, then run the fix again. The other indexes are still rebuilt.
+- Do not deploy schema changes to the database during a rebuild.
+- Exclusion constraints can only be rebuilt while reads and writes of their table wait, also while the rebuild itself waits for its turn. Choose that in the dialog or with `--allow-blocking`.
+- Tables split by ranges of text are checked for rows that now belong into another partition. They are listed and never moved.
+- **Cannot tell** means the image or the Postgres version does not report which library built the indexes. Alpine images and Postgres 13 and 14 are examples. Rebuild once and the library is remembered.
+- A rebuild needs free disk space for a second copy of the largest index: `databases.collation_disk_percent` and `databases.collation_min_free_mb`. `databases.collation_lock_wait_seconds` and `databases.collation_index_minutes` limit the wait for old transactions and the time per index.
+- An index on a function that names other functions or tables without their schema cannot be rebuilt this way. The answer names the index: set a fixed `search_path` on the function, then run the fix again.
+- Postgres 14.0 to 14.3 can damage an index that is rebuilt in use, so the rebuild asks for a newer patch version first.
+- Read copies get the rebuilt indexes from the primary and must run the same image.
+- Checking needs the access of running queries. Rebuilding and stopping need a root user, not an agent token, and are refused in a protected environment.
+
+API: `GET /api/v1/databases/{name}/collation`, `GET .../collation/run`, `POST .../collation/rebuild` with `plan_hash` and `confirm`, `POST .../collation/stop` with `run_id`.
 
 ## Troubleshooting
 

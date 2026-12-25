@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ContainerGlassIcon } from '@thesvg/ui-react'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -10,6 +11,7 @@ import { useAppStatus } from '../../queries/appStatus'
 import { useAppAsleep } from '../../queries/appSleep'
 import { AppContainerCard } from './AppContainerCard'
 import { ContainerChangesCard } from './ContainerChangesCard'
+import type { AppContainer } from '../../types/appContainers'
 
 function EmptyContainers({ name }: { name: string }) {
   const { t } = useTranslation('appContainers')
@@ -28,7 +30,13 @@ function EmptyContainers({ name }: { name: string }) {
   )
 }
 
-export function AppContainersPanel({ name }: { name: string }) {
+export function AppContainersPanel({
+  name,
+  renderActions,
+}: {
+  name: string
+  renderActions?: (c: AppContainer) => ReactNode
+}) {
   const { t } = useTranslation('appContainers')
   const { data, isPending, error, dataUpdatedAt } = useAppContainers(name)
 
@@ -58,7 +66,12 @@ export function AppContainersPanel({ name }: { name: string }) {
         {t('title')} · {t('count', { count: data.length })}
       </h2>
       {data.map((c) => (
-        <AppContainerCard key={c.name} c={c} now={dataUpdatedAt} />
+        <AppContainerCard
+          key={c.name}
+          c={c}
+          now={dataUpdatedAt}
+          actions={renderActions?.(c)}
+        />
       ))}
       <ContainerChangesCard name={name} containerIds={data.map((c) => c.id)} />
     </div>

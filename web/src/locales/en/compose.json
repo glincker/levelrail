@@ -33,7 +33,8 @@
     "redeployServiceLabel": "Recreate {{service}}",
     "redeployAll": "Recreate all",
     "redeployStarted": "Recreating {{services}}",
-    "loadFailed": "Could not load the stack status: {{message}}"
+    "loadFailed": "Could not load the stack status: {{message}}",
+    "restartUnhealthy": "Restart unhealthy ({{n}})"
   },
   "rollback": {
     "button": "Roll back",
@@ -213,5 +214,35 @@
       "not_covered": "not covered",
       "pending_approval": "awaiting approval"
     }
+  },
+  "serviceActions": {
+    "menu": "Actions for {{service}}",
+    "restart": "Restart",
+    "stop": "Stop",
+    "start": "Start",
+    "restarted": "Restarting {{service}}",
+    "stopped": "Stopping {{service}}",
+    "started": "Starting {{service}}",
+    "stopTitle": "Stop {{service}}?",
+    "stopDescription": "The service stays off until you start it again.",
+    "stopDependents": "These services depend on it: {{names}}",
+    "stopConfirm": "Stop service"
+  },
+  "rollbackDiff": {
+    "tooLarge": "The changes are too large to compare here",
+    "loading": "Comparing files...",
+    "failed": "Could not compare the files: {{message}}",
+    "none": "No file changes",
+    "images": "Image changes",
+    "image": "{{service}}: {{from}} to {{to}}",
+    "imageAdded": "{{service}}: adds {{to}}",
+    "imageRemoved": "{{service}}: removes {{from}}",
+    "lines": "Show file changes ({{added}} added, {{removed}} removed)"
+  },
+  "locked": {
+    "badge": "Protected",
+    "notice": "These services are protected. A deploy or rollback that would change or remove one is refused until you unprotect it.",
+    "item": "{{service}}: {{reason}}",
+    "unlock": "Unprotect: {{cliName}} apps unprotect {{service}}"
   }
 }

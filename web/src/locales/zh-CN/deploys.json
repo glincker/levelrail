@@ -216,9 +216,18 @@
       "save": "保存范围",
       "saved": "版本范围已保存。",
       "invalid": "范围无效。请使用 1.x、^1.2.3、~1.2.3 或 >=1.2.0 <2.0.0 这类形式。"
+    },
+    "summary": {
+      "off": "已关闭。部署前保持当前镜像。",
+      "anytime": "标签一变化即重新部署。",
+      "window": "仅在时间窗 {{cron}}（持续 {{minutes}} 分钟）内重新部署。"
     }
   },
   "canary": {
+    "servicesLabel": "接收金丝雀的服务",
+    "serviceRunning": "{{service}}（金丝雀运行中）",
+    "servicesHint": "此仓库会一起部署这些服务。只有所选服务会运行金丝雀，其他服务保持当前版本。",
+    "serviceBlocked": "此服务目前无法运行金丝雀：{{reason}}。",
     "title": "金丝雀发布",
     "infoTipLabel": "关于金丝雀发布",
     "description": "在当前版本旁边运行新镜像,并向其发送一部分请求。当它看起来健康时提升它,或中止,所有流量仍留在当前版本上。未就绪的金丝雀不会获得流量。需要单副本的镜像应用。",
@@ -250,7 +259,8 @@
     "outcome": {
       "promoted": "上一个金丝雀已被提升",
       "aborted": "上一个金丝雀已被中止",
-      "rolled_back": "上一个金丝雀已被自动回滚"
+      "rolled_back": "上一个金丝雀已被自动回滚",
+      "build_failed": "上一个金丝雀未启动"
     },
     "outcomeDetail": "{{image}} {{reason}}",
     "toast": {
@@ -258,8 +268,18 @@
       "weightSet": "流量占比已更新。",
       "promoted": "金丝雀已提升,正在部署。",
       "aborted": "金丝雀已移除。",
-      "errorTitle": "金丝雀操作失败"
-    }
+      "errorTitle": "金丝雀操作失败",
+      "buildStarted": "正在构建金丝雀。"
+    },
+    "refLabel": "分支、标签或提交",
+    "buildAndStart": "构建并启动金丝雀",
+    "runningCommit": "金丝雀 {{ref}}（{{commit}}）正在接收 {{weight}}% 的请求。",
+    "building": "正在构建 {{ref}}。运行后它将接收 {{weight}}% 的请求，在此之前所有流量仍留在当前版本。",
+    "quickLabel": "推荐的发布方式",
+    "quickShare": "{{weight}}% 试验",
+    "quickStaged": "分阶段 {{stages}}",
+    "summaryShare": "将 {{weight}}% 的请求发给新版本，由你决定晋升。",
+    "summaryStaged": "按 {{stages}}% 逐步推进，错误或延迟上升时回滚。"
   },
   "templateUpgrade": {
     "badge": "有可用的模板更新",
@@ -299,7 +319,21 @@
     "restart": "重启以应用",
     "redeploy": "重新部署以应用",
     "applying": "正在应用",
-    "failed": "无法应用更改"
+    "failed": "无法应用更改",
+    "releasedRunning": "正在使用 {{at}} 发布的设置运行。等待已批准部署的更改:{{count}} 项",
+    "releasedStopped": "已停止。启动时将使用 {{at}} 发布的设置。等待已批准部署的更改:{{count}} 项",
+    "releasedUnreadable": "无法读取上次发布的设置,因此在不发布已保存更改的情况下无法启动此应用。请部署以发布这些更改。",
+    "releasedSecrets": "已删除或更改的密钥在下次发布前仍会使用。轮换会立即替换它。",
+    "startReleased": "使用已发布的设置启动",
+    "releaseAndStart": "发布并启动",
+    "releaseTitle": "发布更改并启动 {{name}}?",
+    "releaseDescription": "这些已保存的更改将未经批准直接上线。此操作会记录在审计日志中。",
+    "kind": {
+      "env": "变量",
+      "secret": "密钥",
+      "config": "设置",
+      "shared": "共享变量"
+    }
   },
   "envCompare": {
     "title": "与另一个应用比较环境变量",
@@ -559,7 +593,14 @@
       "copied": "URL 已复制。",
       "copyFailed": "无法复制到剪贴板。",
       "allowSaved": "允许列表已保存。"
-    }
+    },
+    "suggestLabel": "建议名称",
+    "suggest": {
+      "cms": "cms-publish",
+      "cron": "nightly-cron"
+    },
+    "summaryAny": "新 URL 会构建 {{branch}}，持有者均可调用。",
+    "summaryLimited": "新 URL 会构建 {{branch}}，仅 {{cidrs}} 可调用。"
   },
   "banner": {
     "title": "部署",
@@ -708,7 +749,10 @@
       "status": "状态",
       "app": "应用",
       "branch": "分支",
-      "trigger": "触发方式"
+      "trigger": "触发方式",
+      "date": "日期",
+      "since": "开始时间",
+      "until": "结束时间"
     },
     "status": {
       "building": "构建中",
@@ -792,6 +836,12 @@
       "restore_app": "恢复应用"
     }
   },
+  "approvalCompose": {
+    "file": "Compose 文件：{{path}}",
+    "profiles": "配置档：{{names}}",
+    "change": "配置档从 {{before}} 变为 {{after}}",
+    "none": "无"
+  },
   "approvalBanner": {
     "approved": "已批准:{{app}} 现在指向 {{image}}。",
     "approveError": "无法批准。",
@@ -806,7 +856,9 @@
     "approving": "正在批准...",
     "viewQueue": "查看队列",
     "progress": "目前已有 {{required}} 位不同批准者中的 {{received}} 位。最后一位批准时部署才会运行。",
-    "recorded": "已记录批准:{{required}} 位不同批准者中的 {{received}} 位。"
+    "recorded": "已记录批准:{{required}} 位不同批准者中的 {{received}} 位。",
+    "from": "来自 {{source}}。",
+    "listTitle": "等待审批"
   },
   "interruption": {
     "interrupted": "已中断：此部署运行期间控制平面重启了",
@@ -1117,6 +1169,11 @@
     "failed": "无法检查配置漂移"
   },
   "promoteAll": {
+    "scheduleRun": "安排提升",
+    "scheduled": "已安排: {{count}}",
+    "scheduledHint": "在运行之前，可以在对应应用的部署页面取消提升。",
+    "scheduleNote": "此处列出的版本将在该时间提升。届时会再次检查访问权限、冻结窗口和应用健康状况。",
+    "scheduleApproval": "审批将在该时间作为一个批次发起。",
     "stepUpReason": "批准提升到 {{app}} 前需要快速验证是你本人。",
     "button": "全部提升",
     "title": "将 {{from}} 提升到 {{to}}",
@@ -1134,7 +1191,8 @@
     "batch": "批次 {{id}}",
     "approve": "批准批次",
     "approved": "批次已批准",
-    "contractWarning": "环境变量契约警告:{{keys}}"
+    "contractWarning": "环境变量契约警告:{{keys}}",
+    "envKeys": "值不同的环境变量"
   },
   "lane": {
     "title": "正在构建",
@@ -1145,5 +1203,59 @@
     "longRunning": "运行时间过长",
     "showAll": "显示全部 {{count}} 项",
     "showLess": "收起"
+  },
+  "notifyTest": {
+    "send": "发送测试",
+    "sending": "正在发送",
+    "ok": "测试消息已发送",
+    "failed": "测试失败:{{message}}"
+  },
+  "held": {
+    "nodeWaiting": "正在等待 {{node}} 恢复",
+    "node": "服务器恢复后会自动执行，等待截止时间为 {{until}}。如需放弃，请在行菜单中取消。",
+    "approval": "需要另一位有部署权限的用户批准后才会执行。",
+    "approvalLink": "批准或拒绝",
+    "freeze": "冻结时段结束后会自动执行。如需放弃，请在行菜单中取消。",
+    "freezeLink": "查看冻结时段"
+  },
+  "probeForm": {
+    "currently": "当前：{{probe}}，每 {{interval}}",
+    "notConfigured": "当前：未配置",
+    "tcpSummary": "TCP 连接到服务端口",
+    "httpSummary": "{{scheme}} {{path}}，期望 {{status}}",
+    "execToggle": "运行命令而非 HTTP",
+    "execToggleHelp": "容器内退出码为 0 表示健康。",
+    "tcpToggle": "检查 TCP 连接而非 HTTP",
+    "tcpToggleHelp": "能连接到服务端口即为健康。",
+    "command": "命令",
+    "commandHelp": "在容器内通过 /bin/sh -c 运行。",
+    "healthPath": "健康检查路径",
+    "presetGroup": "{{title}} 路径预设",
+    "customPath": "自定义路径",
+    "noCheck": "不做健康检查",
+    "presetHelp": "预设还会填入间隔、超时和失败阈值。",
+    "path": "路径",
+    "probeOff": "未配置探针。",
+    "advanced": "高级",
+    "https": "HTTPS",
+    "skipTls": "跳过 TLS 验证",
+    "skipTlsHelp": "用于容器内的自签名证书。",
+    "followRedirects": "跟随重定向",
+    "followRedirectsHelp": "关闭时直接用 3xx 响应与期望状态比较。",
+    "expectedStatus": "期望状态",
+    "expectedStatusHelp": "状态码或范围，例如 200-399 或 200,204。",
+    "hostHeader": "Host 请求头",
+    "interval": "间隔（秒）",
+    "timeout": "超时（秒）",
+    "failures": "失败阈值"
+  },
+  "probeDetect": {
+    "run": "自动检测",
+    "running": "检测中...",
+    "probing": "正在探测运行中的容器，需要几秒钟。",
+    "failed": "自动检测失败。",
+    "found": "在 <code>{{path}}</code> 找到可用的健康检查。",
+    "useIt": "使用它",
+    "use": "使用"
   }
 }

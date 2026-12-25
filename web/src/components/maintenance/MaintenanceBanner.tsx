@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Banner } from '@/components/ui/banner'
 import { useMaintenanceBanner } from '../../queries/scheduledMaintenance'
+import { WindowActions } from './WindowActions'
 
 const MAX_SHOWN = 2
 
@@ -32,12 +33,21 @@ export function MaintenanceBanner() {
               start: fmt.format(new Date(w.starts_at)),
               end: fmt.format(new Date(w.ends_at)),
             })}
-            {...(active ? {} : { dismissId: `maintenance-${w.id}` })}
+            {...(active
+              ? {
+                  action: (
+                    <div className="flex flex-wrap gap-2">
+                      <WindowActions window={w} />
+                    </div>
+                  ),
+                }
+              : { dismissId: `maintenance-${w.id}` })}
           >
             <p>{w.message}</p>
             <p className="text-muted-foreground">
               {scope}
               {w.freeze ? ` ${t('banner.freeze')}` : ''}
+              {active && w.silence_alerts ? ` ${t('banner.quiet')}` : ''}
             </p>
           </Banner>
         )

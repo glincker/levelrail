@@ -172,7 +172,11 @@ func TestDNSZones_RecordCRUDConflictsAndAudit(t *testing.T) {
 	if rec.Code != http.StatusCreated || !strings.Contains(rec.Body.String(), dnszones.IssueApexFlattened) {
 		t.Fatalf("apex cname on cloudflare should warn, got %d %s", rec.Code, rec.Body)
 	}
-	rec = serveDNS(t, rt, authedRequest(t, cookie, http.MethodPut, base, `{"original":{"name":"api","type":"A"},"record":{"name":"api2","type":"A","values":["9.9.9.9"]}}`))
+	rec = serveDNS(t, rt, authedRequest(t, cookie, http.MethodPut, base, `{"original":{"name":"api","type":"A"},"record":{"name":"api2","type":"A","values":["9.9.9.9"]},"expected_values":["1.2.3.4"]}`))
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("stale expected values = %d %s", rec.Code, rec.Body)
+	}
+	rec = serveDNS(t, rt, authedRequest(t, cookie, http.MethodPut, base, `{"original":{"name":"api","type":"A"},"record":{"name":"api2","type":"A","values":["9.9.9.9"]},"expected_values":["1.2.3.5","1.2.3.4"]}`))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("rename = %d %s", rec.Code, rec.Body)
 	}

@@ -126,5 +126,22 @@
     "refused": "Auto abgelehnt",
     "stopped": "Auto gestoppt",
     "label": "Automatisch anwenden: {{title}}"
+  },
+  "connect": {
+    "open": "Datenbank verbinden",
+    "database": "Datenbank",
+    "choose": "Datenbank wählen",
+    "loading": "Wird geladen...",
+    "none": "Noch keine verwaltete Datenbank vorhanden. Erstellen Sie zuerst eine.",
+    "adds": "Fügt {{envVar}} hinzu.",
+    "replacesValue": "Ersetzt {{envVar}}, derzeit {{value}}.",
+    "replacesDatabase": "Ersetzt {{envVar}}, derzeit mit {{value}} verbunden.",
+    "replacesSecret": "Ersetzt das unter {{envVar}} gespeicherte Geheimnis.",
+    "replacesHidden": "Ersetzt {{envVar}}. Der aktuelle Wert ist verborgen, daher wird eine zwischenzeitliche Änderung nicht erkannt.",
+    "redeploy": "Nach dem Verbinden neu bereitstellen",
+    "confirm": "Verbinden",
+    "connecting": "Wird verbunden...",
+    "done": "Datenbank verbunden.",
+    "freeSpace": "Speicherplatz freigeben"
   }
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon } from '@thesvg/ui-react'
@@ -20,6 +20,8 @@ import {
   fieldDescriptorsQueryOptions,
 } from '../../queries/fieldDescriptors'
 import { DescriptorFields } from '../DescriptorFields'
+
+const NewWebhookTest = lazy(() => import('./NewWebhookTest'))
 
 export function CreateEventWebhookDialog() {
   const { t } = useTranslation('eventWebhooks')
@@ -94,6 +96,11 @@ export function CreateEventWebhookDialog() {
                 </code>
               </AlertDescription>
             </Alert>
+            {create.data ? (
+              <Suspense fallback={null}>
+                <NewWebhookTest webhook={create.data} />
+              </Suspense>
+            ) : null}
             <ModalFooter>
               <Button
                 onClick={() => {

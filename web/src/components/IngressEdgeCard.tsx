@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { SettingsSection } from './settingsKit/SettingsSection'
+import { RuntimeSettingsButton } from './settingsKit/RuntimeSettingsButton'
 import { GaugeGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -18,6 +20,7 @@ import {
 } from '../queries/ingressEdge'
 import { TrustedProxyFix } from './TrustedProxyFix'
 
+const TRUSTED_KEYS = ['ingress.trusted_proxies'] as const
 const KIB = 1024
 const MIB = 1024 * 1024
 
@@ -66,10 +69,31 @@ function build(d: Draft): EdgeSettingsUpdate | null {
 
 function EdgeForm({ settings }: { settings: EdgeSettings }) {
   const { t } = useTranslation('domains')
+  const { t: ti } = useTranslation('inlineSettings')
   const isRoot = useIsRoot()
+  const queryClient = useQueryClient()
   const { save } = useEdgeSettingsActions()
   const [draft, setDraft] = useState<Draft>(() => toDraft(settings))
+  const { t: tr } = useTranslation('runtimeSettings')
+  const [confirming, setConfirming] = useState(false)
   const update = build(draft)
+  const submit = (confirmed: boolean) => {
+    if (!update) return
+    save.mutate(confirmed ? { ...update, confirm_weakening: true } : update, {
+      onSuccess: () => {
+        setConfirming(false)
+        toast.add({ title: t('edge.saved'), type: 'success' })
+      },
+      onError: (err) => {
+        if (!confirmed && err.code === 'confirmation_required') {
+          setConfirming(true)
+          return
+        }
+        setConfirming(false)
+        toast.add({ title: err.message, type: 'error' })
+      },
+    })
+  }
   const set = (key: keyof Draft) => (value: string) => {
     setDraft((d) => ({ ...d, [key]: value }))
   }
@@ -120,15 +144,7 @@ function EdgeForm({ settings }: { settings: EdgeSettings }) {
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault()
-        if (!update) return
-        save.mutate(update, {
-          onSuccess: () => {
-            toast.add({ title: t('edge.saved'), type: 'success' })
-          },
-          onError: (err) => {
-            toast.add({ title: err.message, type: 'error' })
-          },
-        })
+        submit(false)
       }}
     >
       <Field>
@@ -147,9 +163,20 @@ function EdgeForm({ settings }: { settings: EdgeSettings }) {
         />
         <FieldDescription>
           {settings.env_locked.trusted_proxies
-            ? t('edge.envLocked')
+            ? ti('trustedProxies.managed')
             : t('edge.trusted.help')}
         </FieldDescription>
+        {settings.env_locked.trusted_proxies ? (
+          <RuntimeSettingsButton
+            title={ti('titles.trustedProxies')}
+            settingKeys={TRUSTED_KEYS}
+            onClosed={() =>
+              void queryClient.invalidateQueries({
+                queryKey: edgeSettingsQueryOptions().queryKey,
+              })
+            }
+          />
+        ) : null}
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         {rows.map((r) => (
@@ -187,6 +214,19 @@ function EdgeForm({ settings }: { settings: EdgeSettings }) {
           {save.isPending ? t('edge.saving') : t('edge.save')}
         </Button>
       ) : null}
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={tr('confirm.title')}
+        description={tr('confirm.body', { title: t('edge.trusted.label') })}
+        confirmLabel={tr('confirm.action')}
+        cancelLabel={tr('confirm.cancel')}
+        tone="destructive"
+        pending={save.isPending}
+        onConfirm={() => {
+          submit(true)
+        }}
+      />
     </form>
   )
 }

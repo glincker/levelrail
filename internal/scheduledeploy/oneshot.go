@@ -102,6 +102,9 @@ func (o *OneShotRunner) runOne(ctx context.Context, d store.ScheduledDeploy, now
 		return o.finish(ctx, d, store.ScheduledDeployMissed, reason, "", now)
 	}
 	if o.Freeze != nil {
+		if why := deploy.AppLockReason(ctx, o.Freeze, d.ServiceName); why != "" {
+			return o.finish(ctx, d, store.ScheduledDeploySkippedFreeze, "skipped: "+why, "", now)
+		}
 		status, ferr := deploy.CheckFreeze(ctx, o.Freeze, d.ServiceName, now)
 		if ferr != nil {
 			return o.finish(ctx, d, store.ScheduledDeployFailed, "could not check deploy freeze: "+ferr.Error(), "", now)

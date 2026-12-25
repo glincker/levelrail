@@ -93,8 +93,8 @@ func allowPrivateWebhookURL() bool {
 // primary domain, else the dashboard URL, else (when allowed) the origin of
 // the request being served. A localhost or private result is flagged.
 func (rt *Router) gitWebhookBase(ctx context.Context, withOrigin bool) (base, source, warning string) {
-	if b, err := rt.controlPlaneBaseURL(ctx); err == nil {
-		return b, webhookSourcePrimary, ""
+	if b, src, err := rt.controlPlaneBase(ctx); err == nil {
+		return b, src, ""
 	}
 	if u, err := rt.effectiveDashboardURL(ctx); err == nil && u != "" {
 		return u, webhookSourceDashboard, rt.privateWarning(u)
@@ -120,7 +120,7 @@ func (rt *Router) gitSourceWebhookStatus(ctx context.Context, name string) webho
 }
 
 type gitWebhookRegistrationResource struct {
-	// State is registered, missing (never attempted) or failed.
+	// State is registered, found (already there, no valid delivery yet), registering, missing (never attempted) or failed.
 	State string `json:"state"`
 	Error string `json:"error,omitempty"`
 	// MissingPermission names the provider permission to grant when the failure is a permission one.
@@ -161,15 +161,26 @@ func (rt *Router) gitSourceResourceFor(ctx context.Context, g store.GitSource, h
 		return res
 	}
 	if rel.WebhookState != "" {
-		res.WebhookRegistration = &gitWebhookRegistrationResource{State: rel.WebhookState, Error: rel.WebhookError, MissingPermission: missingHookPermission(rel.WebhookError), ChangedAt: timePtrUTC(rel.WebhookChangedAt)}
+		res.WebhookRegistration = &gitWebhookRegistrationResource{State: provenWebhookState(rel), Error: rel.WebhookError, MissingPermission: missingHookPermission(rel.WebhookError), ChangedAt: timePtrUTC(rel.WebhookChangedAt)}
 	} else {
 		res.WebhookRegistration = &gitWebhookRegistrationResource{State: gitWebhookStateMissing}
+	}
+	if rt.webhookRegistrationRunning(name) {
+		res.WebhookRegistration = &gitWebhookRegistrationResource{State: gitWebhookStateRegistering}
 	}
 	res.Poll = &gitPollStatusResource{
 		Enabled:      rt.gitPollConfig(ctx).Enabled && effectiveGitSourceTriggerMode(g.TriggerMode) != "release",
 		LastPolledAt: timePtrUTC(rel.LastPolledAt), LastWebhookAt: timePtrUTC(rel.LastWebhookAt), LastSeenHead: rel.LastSeenHead, Error: rel.PollError,
 	}
 	return res
+}
+
+// provenWebhookState turns a found webhook into a registered one once a signed delivery arrived.
+func provenWebhookState(rel store.GitSourceReliability) string {
+	if rel.WebhookState == store.GitWebhookFound && rel.LastWebhookAt.After(rel.WebhookChangedAt) {
+		return store.GitWebhookRegistered
+	}
+	return rel.WebhookState
 }
 
 func clipError(err error) string {
@@ -190,6 +201,10 @@ func (rt *Router) recordWebhookRegistration(ctx context.Context, name string, re
 	if regErr != nil {
 		state, msg = store.GitWebhookFailed, clipError(regErr)
 	}
+	rt.setWebhookState(ctx, name, state, msg)
+}
+
+func (rt *Router) setWebhookState(ctx context.Context, name, state, msg string) {
 	if err := rt.gitRel.SetGitSourceWebhookState(ctx, name, state, msg, time.Now()); err != nil {
 		rt.logger.Warn("api: record webhook registration failed", slog.String("name", name), slog.String("error", err.Error()))
 	}
@@ -205,6 +220,11 @@ const (
 func missingHookPermission(errText string) string {
 	if strings.Contains(errText, "lacks the repository hooks permission") {
 		return hooksPermissionName
+	}
+	for _, perm := range webhookPermissions {
+		if strings.Contains(errText, webhookPermissionText(perm)) {
+			return perm
+		}
 	}
 	return ""
 }
@@ -243,6 +263,11 @@ func (rt *Router) registerGitSourceWebhook(ctx context.Context, name string, gs 
 	if st.Warning != "" {
 		return errWebhookNoPublicURL
 	}
+	return rt.registerGitSourceWebhookAt(ctx, name, gs, webhookURLBase(name, st.URL))
+}
+
+// registerGitSourceWebhookAt registers the webhook under base and drops the one left at an earlier base.
+func (rt *Router) registerGitSourceWebhookAt(ctx context.Context, name string, gs store.GitSource, base string) error {
 	if rt.gitSourceSecrets == nil {
 		return errors.New("git sources are not configured on this control plane (no master key set)")
 	}
@@ -254,10 +279,21 @@ func (rt *Router) registerGitSourceWebhook(ctx context.Context, name string, gs 
 	if host == "" || path == "" {
 		return fmt.Errorf("cannot read host and path from %q", gs.RepoURL)
 	}
-	if gs.ConnectionID != "" {
-		return rt.registerHookOnConnection(ctx, gs, path, st.URL, secret)
+	if err := rt.createGitSourceHook(ctx, gs, host, path, base+gitSourceWebhookPath(name), secret); err != nil {
+		return err
 	}
-	if matched, err := rt.registerHookGitHub(ctx, host, path, st.URL, secret); matched {
+	rt.settleWebhookBase(ctx, name, gs, base)
+	return nil
+}
+
+func (rt *Router) createGitSourceHook(ctx context.Context, gs store.GitSource, host, path, hookURL, secret string) error {
+	if !gs.AppAuth {
+		return errWebhookNoProvider
+	}
+	if gs.ConnectionID != "" {
+		return rt.registerHookOnConnection(ctx, gs, path, hookURL, secret)
+	}
+	if matched, err := rt.registerHookGitHub(ctx, host, path, hookURL, secret); matched {
 		if err != nil {
 			return fmt.Errorf("register webhook: %w", err)
 		}
@@ -267,7 +303,7 @@ func (rt *Router) registerGitSourceWebhook(ctx context.Context, name string, gs 
 		if _, err := rt.gitConnForRepo(ctx, provider, gs.RepoURL, ""); err != nil {
 			continue
 		}
-		return rt.registerHookOnProvider(ctx, provider, gs, path, st.URL, secret)
+		return rt.registerHookOnProvider(ctx, provider, gs, path, hookURL, secret)
 	}
 	return errWebhookNoProvider
 }
@@ -275,7 +311,7 @@ func (rt *Router) registerGitSourceWebhook(ctx context.Context, name string, gs 
 func repoHostAndPath(repoURL string) (host, path string) {
 	r, err := reporef.Parse(repoURL)
 	if err != nil {
-		return "", ""
+		return azureRepoHostAndPath(repoURL)
 	}
 	return r.Host, r.Path()
 }
@@ -288,30 +324,38 @@ func repoURLHost(raw string) string {
 	return strings.ToLower(u.Hostname())
 }
 
-func (rt *Router) registerHookGitHub(ctx context.Context, host, path, hookURL, secret string) (bool, error) {
+type githubAppRepo struct{ instanceURL, token, owner, repo string }
+
+// githubAppRepoFor mints access to the repository; matched is false when the GitHub App does not serve host.
+func (rt *Router) githubAppRepoFor(ctx context.Context, host, path string) (r githubAppRepo, matched bool, err error) {
 	if rt.githubAppSecrets == nil {
-		return false, nil
+		return r, false, nil
 	}
 	conn, err := rt.githubApp.GetGitHubAppConnection(ctx)
 	if err != nil || conn.InstallationID == nil {
-		return false, nil
+		return r, false, nil
 	}
 	instance := conn.InstanceURL
 	if instance == "" {
 		instance = "https://github.com"
 	}
 	if repoURLHost(instance) != host {
-		return false, nil
+		return r, false, nil
 	}
 	owner, repo, ok := strings.Cut(path, "/")
 	if !ok {
-		return false, nil
+		return r, false, nil
 	}
 	instanceURL, token, err := rt.mintGitHubAppInstallationTokenForOwner(ctx, owner)
-	if err != nil {
-		return true, err
+	return githubAppRepo{instanceURL: instanceURL, token: token, owner: owner, repo: repo}, true, err
+}
+
+func (rt *Router) registerHookGitHub(ctx context.Context, host, path, hookURL, secret string) (bool, error) {
+	r, matched, err := rt.githubAppRepoFor(ctx, host, path)
+	if !matched || err != nil {
+		return matched, err
 	}
-	exists, err := rt.githubHookExists(ctx, instanceURL, token, owner, repo, hookURL)
+	exists, err := rt.githubHookExists(ctx, r.instanceURL, r.token, r.owner, r.repo, hookURL)
 	if err != nil {
 		if errors.Is(err, githubapp.ErrPermissionDenied) {
 			return true, errors.New(errHooksPermissionText)
@@ -321,7 +365,7 @@ func (rt *Router) registerHookGitHub(ctx context.Context, host, path, hookURL, s
 	if exists {
 		return true, nil
 	}
-	if err := rt.githubAppClient.CreateRepoWebhook(ctx, instanceURL, token, owner, repo, hookURL, secret); err != nil {
+	if err := rt.githubAppClient.CreateRepoWebhook(ctx, r.instanceURL, r.token, r.owner, r.repo, hookURL, secret); err != nil {
 		if errors.Is(err, githubapp.ErrPermissionDenied) {
 			return true, errors.New(errHooksPermissionText)
 		}
@@ -342,23 +386,12 @@ func (rt *Router) registerHookOnConnection(ctx context.Context, gs store.GitSour
 }
 
 func (rt *Router) registerHookOnProvider(ctx context.Context, provider string, gs store.GitSource, path, hookURL, secret string) error {
-	adapter, ok := rt.gitAdapter(provider)
-	if !ok {
-		return errWebhookNoProvider
-	}
-	conn, token, err := rt.gitTokenForRepo(ctx, provider, gs.RepoURL, gs.ConnectionID)
+	t, err := rt.webhookTargetFor(ctx, provider, gs, path)
 	if err != nil {
-		return fmt.Errorf("register webhook: %w", err)
+		return err
 	}
-	repo := path
-	if provider == gitProviderGitLab {
-		repo, err = rt.gitlabProjectIDFor(ctx, conn, path)
-		if err != nil {
-			return fmt.Errorf("register webhook: %w", err)
-		}
-	}
-	if err := adapter.webhook(ctx, conn, token, repo, hookURL, secret); err != nil {
-		return fmt.Errorf("register webhook: %w", err)
+	if err := t.adapter.webhook(ctx, t.conn, t.token, t.repo, hookURL, secret); err != nil {
+		return fmt.Errorf("register webhook: %w", webhookPermissionError(t.adapter, err))
 	}
 	return nil
 }
@@ -378,6 +411,54 @@ func (rt *Router) gitlabProjectIDFor(ctx context.Context, conn store.GitConnecti
 	return "", fmt.Errorf("project %q is not visible to the connected gitlab account", path)
 }
 
+// registerWebhookNow does nothing while a background registration of the same source runs.
+func (rt *Router) registerWebhookNow(ctx context.Context, name string, gs store.GitSource) {
+	release, ok := rt.claimWebhookRegistration(name)
+	if !ok {
+		return
+	}
+	defer func() {
+		if again := release(); again {
+			rt.autoRegisterWebhooks(ctx)
+		}
+	}()
+	found, regErr := rt.adoptExistingWebhook(ctx, name, gs)
+	if found {
+		return
+	}
+	if regErr == nil {
+		regErr = rt.registerGitSourceWebhook(ctx, name, gs)
+	}
+	rt.recordWebhookRegistration(ctx, name, regErr)
+	if regErr != nil {
+		rt.logger.Warn("api: re-register git source webhook failed", slog.String("name", name), slog.String("error", regErr.Error()))
+	}
+}
+
+// adoptExistingWebhook records a hook the provider already has, so a repair never adds a second one.
+// Only providers whose create path neither checks nor updates an existing hook; the rest look for themselves.
+func (rt *Router) adoptExistingWebhook(ctx context.Context, name string, gs store.GitSource) (bool, error) {
+	st := rt.gitSourceWebhookStatus(ctx, name)
+	provider, ok := rt.webhookProvider(ctx, gs)
+	if st.Warning != "" || !ok {
+		return false, nil
+	}
+	switch provider {
+	case gitProviderGitHub, gitProviderGitLab, gitProviderBitbucket, gitProviderBitbucketServer, gitProviderAzureDevOps:
+	default:
+		return false, nil
+	}
+	base := webhookURLBase(name, st.URL)
+	exists, err := rt.webhookAlreadyExists(ctx, provider, gs, base+gitSourceWebhookPath(name))
+	if err != nil || !exists {
+		return false, err
+	}
+	rt.adoptWebhook(ctx, name, gs, base)
+	// Its secret and events were not read, so it is never recorded as registered.
+	rt.setWebhookState(ctx, name, store.GitWebhookFound, "")
+	return true, nil
+}
+
 // handleRegisterGitSourceWebhook handles POST /api/v1/apps/{name}/git-source/webhook/register:
 // registers the webhook on the provider again and returns the source with the new outcome.
 func (rt *Router) handleRegisterGitSourceWebhook(w http.ResponseWriter, r *http.Request) {
@@ -392,11 +473,7 @@ func (rt *Router) handleRegisterGitSourceWebhook(w http.ResponseWriter, r *http.
 		rt.internalError(w, "api: load git source for webhook registration failed", err, slog.String("name", name))
 		return
 	}
-	regErr := rt.registerGitSourceWebhook(ctx, name, *gs)
-	rt.recordWebhookRegistration(ctx, name, regErr)
-	if regErr != nil {
-		rt.logger.Warn("api: re-register git source webhook failed", slog.String("name", name), slog.String("error", regErr.Error()))
-	}
+	rt.registerWebhookNow(ctx, name, *gs)
 	hasToken, _ := rt.gitSourceSecrets.Exists(ctx, store.GitSourceSecretsKey(name), gitSourceTokenKey)
 	writeJSON(w, http.StatusOK, rt.gitSourceResourceFor(ctx, *gs, hasToken, name))
 }
@@ -444,6 +521,7 @@ func (rt *Router) webhookPublicURLFix() fixit.Fix {
 			if err := rt.setDashboardURLFromFix(ctx, u, in.Params); err != nil {
 				return fmt.Errorf("save dashboard url: %w", err)
 			}
+			rt.autoRegisterWebhooks(ctx)
 			return nil
 		},
 	}

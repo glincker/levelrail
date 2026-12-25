@@ -1,0 +1,24 @@
+{
+  "reveal": {
+    "show": "Show password",
+    "hide": "Hide password",
+    "hint": "The copied strings include the password while it is shown. It hides after 30 seconds.",
+    "failed": "Could not show the password"
+  },
+  "row": {
+    "logs": "Logs",
+    "backups": "Backups and restore",
+    "connectApp": "Connect to an app"
+  },
+  "backup": {
+    "failed": "Last backup failed",
+    "done": "Backed up",
+    "none": "No backup yet"
+  },
+  "header": {
+    "dataSize": "Data size",
+    "logs": "Logs",
+    "lastFailed": "Last attempt failed",
+    "openBackups": "Open backups"
+  }
+}

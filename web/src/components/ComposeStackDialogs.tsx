@@ -8,13 +8,18 @@ import {
 } from '@thesvg/ui-react'
 import {
   useComposeDown,
+  useComposeRevision,
   useComposeRevisions,
   useRollbackCompose,
 } from '../queries/composeStack'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { formatAge } from '../lib/format'
+import { imageChanges, lineDiff } from '../lib/lineDiff'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { ComposeLockNotice } from './ComposeLockNotice'
+import type { ComposeStackService } from '../types/compose'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldLabel } from '@/components/ui/field'
 import {
@@ -26,12 +31,95 @@ import {
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
 
+/** What applying the target revision changes compared with the current one. */
+function RevisionChanges({
+  appId,
+  current,
+  target,
+}: {
+  appId: string
+  current?: number
+  target?: number
+}) {
+  const { t } = useTranslation('compose')
+  const from = useComposeRevision(appId, current)
+  const to = useComposeRevision(appId, target)
+  if (current === undefined || target === undefined) return null
+  const error = from.error ?? to.error
+  if (error) {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        {t('rollbackDiff.failed', { message: error.message })}
+      </p>
+    )
+  }
+  if (from.data?.compose === undefined || to.data?.compose === undefined) {
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        {t('rollbackDiff.loading')}
+      </p>
+    )
+  }
+  const lines = lineDiff(from.data.compose, to.data.compose)
+  if (lines?.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">{t('rollbackDiff.none')}</p>
+    )
+  }
+  const images = imageChanges(from.data.compose, to.data.compose)
+  const added = lines?.filter((l) => l.type === 'added').length ?? 0
+  return (
+    <div className="grid min-w-0 gap-2 text-sm">
+      {images.length > 0 ? (
+        <ul aria-label={t('rollbackDiff.images')} className="grid gap-1">
+          {images.map(({ service, from: was, to: next }) => (
+            <li key={service} className="font-mono text-xs break-all">
+              {was && next
+                ? t('rollbackDiff.image', { service, from: was, to: next })
+                : next
+                  ? t('rollbackDiff.imageAdded', { service, to: next })
+                  : t('rollbackDiff.imageRemoved', { service, from: was })}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {lines === null ? (
+        <p className="text-muted-foreground">{t('rollbackDiff.tooLarge')}</p>
+      ) : (
+        <details>
+          <summary className="cursor-pointer text-muted-foreground">
+            {t('rollbackDiff.lines', { added, removed: lines.length - added })}
+          </summary>
+          <pre className="mt-2 max-h-48 overflow-auto rounded-md border border-border bg-muted/30 p-2 font-mono text-xs">
+            {lines.map((line, i) => (
+              <div
+                // Lines repeat and the list never reorders.
+                key={i}
+                className={
+                  line.type === 'added'
+                    ? 'text-tone-success'
+                    : 'text-tone-danger'
+                }
+              >
+                {line.type === 'added' ? '+ ' : '- '}
+                {line.text}
+              </div>
+            ))}
+          </pre>
+        </details>
+      )}
+    </div>
+  )
+}
+
 export function ComposeRollbackDialog({
   appId,
   currentRevision,
+  services,
 }: {
   appId: string
   currentRevision?: number
+  services: ComposeStackService[]
 }) {
   const { t } = useTranslation('compose')
   const [open, setOpen] = useState(false)
@@ -100,6 +188,14 @@ export function ComposeRollbackDialog({
               </Select>
             </Field>
           )}
+          {open ? (
+            <RevisionChanges
+              appId={appId}
+              current={currentRevision}
+              target={target ? Number(target) : undefined}
+            />
+          ) : null}
+          <ComposeLockNotice services={services} />
           {rollback.isError ? (
             <Alert variant="destructive">
               <TriangleAlertGlassIcon
@@ -135,6 +231,40 @@ export function ComposeRollbackDialog({
         </div>
       </ModalShell>
     </>
+  )
+}
+
+export function ComposeStopServiceDialog({
+  service,
+  dependents,
+  onOpenChange,
+  onConfirm,
+}: {
+  service: string | null
+  dependents: string[]
+  onOpenChange: (open: boolean) => void
+  onConfirm: () => void
+}) {
+  const { t } = useTranslation('compose')
+  return (
+    <ConfirmDialog
+      open={service !== null}
+      onOpenChange={onOpenChange}
+      title={t('serviceActions.stopTitle', { service: service ?? '' })}
+      description={t('serviceActions.stopDescription')}
+      consequences={
+        dependents.length > 0
+          ? [
+              t('serviceActions.stopDependents', {
+                names: dependents.join(', '),
+              }),
+            ]
+          : undefined
+      }
+      confirmLabel={t('serviceActions.stopConfirm')}
+      tone="destructive"
+      onConfirm={onConfirm}
+    />
   )
 }
 

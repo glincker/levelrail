@@ -105,6 +105,7 @@ func (rt *Router) handleDiagnoseApp(w http.ResponseWriter, r *http.Request) {
 		attemptID = attempt.ID
 	}
 	res, missingMount := diagnose.ApplyMissingMount(core.Diagnose(ctx, in), in, mountTargets(svc))
+	res = diagnose.ApplyAppAddress(res, in)
 	resp := toDiagnosisResource(res, attemptID)
 	resp.Failure = rt.diagnoseFailure(attempt, conditions, in)
 	if missingMount && resp.Failure != nil {

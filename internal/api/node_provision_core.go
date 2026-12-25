@@ -241,7 +241,9 @@ func (rt *Router) provisionNode(ctx context.Context, in provisionInput) (store.N
 			serverID, failure = rt.findTaggedServer(cctx, provisioner, req.Region, id, failure)
 		}
 		if serverID != "" {
-			failure = rt.deleteOrphanedServer(cctx, provisioner, id, serverID, failure)
+			orphan := rec
+			orphan.ProviderServerID = serverID
+			failure = rt.deleteOrphanedServer(cctx, provisioner, orphan, failure)
 		} else if createOutcomeUnknown(err) {
 			// The call may have reached the provider: the row keeps counting as spend until a lookup or the orphan sweep settles it.
 			failure += store.NodeProvisionOutcomeUnknownNote
@@ -263,7 +265,7 @@ func (rt *Router) provisionNode(ctx context.Context, in provisionInput) (store.N
 		// The id may be missing from the row, so the server is deleted here
 		// while it is still in memory; the id is recorded on the failed row either way.
 		rt.logger.Error("api: node provision: record booting failed, deleting the orphaned server", slog.String("provision_id", id), slog.String("provider_server_id", serverID), slog.String("error", err.Error()))
-		failure := rt.deleteOrphanedServer(cctx, provisioner, id, serverID, "created the server but could not record it")
+		failure := rt.deleteOrphanedServer(cctx, provisioner, rec, "created the server but could not record it")
 		if uerr := rt.nodeProvisions.UpdateNodeProvisionStatus(cctx, id, store.NodeProvisionStatusFailed, serverID, "", "", failure, time.Now()); uerr != nil {
 			rt.logger.Error("api: node provision: record failure failed", slog.String("provision_id", id), slog.String("error", uerr.Error()))
 		}

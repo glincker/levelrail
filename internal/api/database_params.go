@@ -274,6 +274,9 @@ func (rt *Router) handleApplyDatabaseParams(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusConflict, "no staged parameter change to apply")
 		return
 	}
+	if rt.refuseIfEmergencyLocked(w, r) || rt.refuseProtectedDatabase(w, r, d.Name) {
+		return
+	}
 	if bad := rt.stagedParamsIncompatible(r.Context(), d, p.Pending); len(bad) > 0 {
 		writeError(w, http.StatusConflict, "staged parameters "+strings.Join(bad, ", ")+" are not valid on version "+d.Version+": stage the set again")
 		return
@@ -292,7 +295,7 @@ func (rt *Router) handleApplyDatabaseParams(w http.ResponseWriter, r *http.Reque
 }
 
 // applyStagedDatabaseParams promotes a staged set once a start of a stopped
-// database succeeded; a failure leaves it staged and is only logged. True means applied.
+// database succeeded; a failure or an emergency lock leaves it staged and is only logged. True means applied.
 func (rt *Router) applyStagedDatabaseParams(r *http.Request, name string) bool {
 	s, ok := rt.databases.(databaseParamsStore)
 	if !ok {
@@ -300,6 +303,10 @@ func (rt *Router) applyStagedDatabaseParams(r *http.Request, name string) bool {
 	}
 	p, err := s.GetDatabaseEngineParams(r.Context(), name)
 	if err != nil || p.PendingRaw == nil {
+		return false
+	}
+	if rt.emergencyLockedNow(r.Context()) {
+		rt.logger.Warn("api: staged database params not applied on start: emergency lock is on", slog.String("name", name))
 		return false
 	}
 	d, err := rt.databases.GetDesiredDatabase(r.Context(), name)

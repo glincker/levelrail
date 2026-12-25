@@ -295,6 +295,20 @@ func (rt *Router) scratchResourceNames(ctx context.Context) (apps, databases map
 			databases[e.DatabaseName] = true
 		}
 	}
+	branches, err := rt.branchDeploys.ListBranchDeploys(ctx)
+	if err != nil {
+		return nil, nil, fmt.Errorf("list branch deploys: %w", err)
+	}
+	for _, b := range branches {
+		apps[b.DeployAppID] = true
+		eph, err := rt.previewEnvironments.ListPreviewEphemeralDatabasesByPreview(ctx, b.ID)
+		if err != nil {
+			return nil, nil, fmt.Errorf("list branch databases of %q: %w", b.ID, err)
+		}
+		for _, e := range eph {
+			databases[e.DatabaseName] = true
+		}
+	}
 	return apps, databases, nil
 }
 

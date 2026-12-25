@@ -29,6 +29,10 @@ type DB struct {
 
 	secretsMu      sync.RWMutex
 	channelSecrets ChannelSecrets
+	pluginIdentity PluginIdentity
+
+	// channelMu keeps a channel's kind, sealed credential and plugin binding in step across a save and a reveal.
+	channelMu sync.RWMutex
 }
 
 // Open opens (creating if needed) the SQLite database at path, applies

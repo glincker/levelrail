@@ -191,7 +191,7 @@
   },
   "unused": {
     "title": "Elementos sin uso",
-    "noDelete": "Esta lista solo informa. No se elimina nada.",
+    "noDelete": "No se elimina nada. Una base de datos sin uso se puede respaldar y detener.",
     "stopped_one": "Detenida hace {{count}} día",
     "stopped_other": "Detenida hace {{count}} días",
     "reason": {
@@ -200,7 +200,62 @@
       "no_reference": "Nada lo referencia"
     },
     "empty": "Nada sin uso por ahora.",
-    "error": "No se pudo cargar el informe de elementos sin uso."
+    "error": "No se pudo cargar el informe de elementos sin uso.",
+    "databases": {
+      "unsupported": "Este servidor no puede comprobar si una base de datos está en uso. Actualízalo primero.",
+      "noPermission": "Para detener una base de datos se necesita el permiso write:sensitive.",
+      "action": "Respaldar y detener",
+      "actionFor": "Respaldar y detener {{name}}",
+      "kept_one": "Se conserva {{count}} base de datos",
+      "kept_other": "Se conservan {{count}} bases de datos",
+      "dialog": {
+        "title": "Respaldar y detener {{name}}",
+        "nothingDeleted": "No se elimina nada: los datos quedan en el servidor y la base de datos se puede volver a iniciar.",
+        "schedule": "Su programación de copias ({{schedule}}) se pausa mientras está detenida.",
+        "loading": "Cargando destinos de copia...",
+        "targetError": "No se pudieron cargar los destinos de copia: {{message}}",
+        "noTarget": "Aún no hay ningún destino de copia, así que no se puede respaldar.",
+        "addTarget": "Añadir un destino de copia",
+        "target": "Destino de copia",
+        "pickTarget": "Elige un destino",
+        "typeName": "Escribe {{name}} para confirmar",
+        "progress": "Progreso",
+        "keepOpen": "Mantén esta página abierta",
+        "cancel": "Cancelar",
+        "close": "Cerrar",
+        "blindSpot_one": "Puede que no se haya visto un cliente que se conecta menos de una vez en {{count}} día, o solo un instante.",
+        "blindSpot_other": "Puede que no se haya visto un cliente que se conecta menos de una vez en {{count}} días, o solo un instante."
+      },
+      "step": {
+        "check": "Comprobar que sigue sin uso",
+        "backup": "Crear una copia nueva de su base principal",
+        "pin": "Fijar la copia",
+        "stop": "Detener la base de datos"
+      },
+      "state": {
+        "stopped": "detenida",
+        "running": "en ejecución",
+        "unknown": "no se puede leer"
+      },
+      "result": {
+        "stopped": "{{name}} está detenida. Se conservan sus datos y la copia {{backup}}, y la copia está fijada.",
+        "changed": "La base de datos cambió desde que se mostró el plan, así que no se hizo nada. {{detail}}",
+        "unclear": "Se perdió la respuesta, así que no está claro si se detuvo. Estado actual de la base de datos: {{state}}. La copia {{backup}} se conserva.",
+        "timeout": "La copia no terminó a tiempo. Puede que aún termine.",
+        "notSuspended": "El servidor no la detuvo.",
+        "backupFailed": "La copia falló: {{detail}}",
+        "notStopped": "La base de datos no se detuvo. Paso fallido: {{step}}.",
+        "backupKept": "La copia {{backup}} se creó y se conserva.",
+        "backupStarted": "Se inició la copia {{backup}}. Compruébala en el historial de copias.",
+        "notPinned": "No se pudo proteger de la limpieza."
+      },
+      "start": {
+        "action": "Iniciar de nuevo",
+        "started": "{{name}} se está iniciando de nuevo.",
+        "failed": "No se pudo iniciar. {{detail}}",
+        "unclear": "Se perdió la respuesta. Estado actual de la base de datos: {{state}}."
+      }
+    }
   },
   "disk": {
     "title": "Disco",
@@ -258,5 +313,14 @@
       "label": "Disco {{percent}}% usado",
       "title": "El disco supera el umbral de limpieza, abrir el centro de limpieza"
     }
+  },
+  "pressure": {
+    "critical": "Disco casi lleno",
+    "low": "El espacio en disco se está agotando",
+    "free": "{{size}} libres ({{percent}} %) en el volumen de datos.",
+    "reclaimable": "Se pueden recuperar unos {{size}} de datos de Docker sin usar.",
+    "risk": "Las compilaciones y los despliegues pueden fallar si se agota.",
+    "seeUsage": "Ver qué ocupa el disco",
+    "dismiss": "Ocultar por ahora"
   }
 }

@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -38,10 +39,14 @@ type composeDeployOpts struct {
 	databaseLinks map[string]map[string]store.DatabaseEnvRef
 	// nameLocked: the caller already holds composeGitLock then lockAppName for the name.
 	nameLocked bool
+	// sameStack: the caller checked under the lock that this is still the stack it was allowed to change.
+	sameStack  bool
 	isTrial    bool
 	profiles   []string
 	source     string
 	templateID string
+	// repoPath is the repository file a git deploy read.
+	repoPath string
 	// createOnly refuses a name that already has services, so a paste never replaces a stack.
 	createOnly bool
 	// projectID scopes the policy gate for services a first deploy adds.
@@ -50,6 +55,8 @@ type composeDeployOpts struct {
 	interpEnv map[string]string
 	// promptedArgs are install-form values for command placeholders; sealed per app, never interpolated.
 	promptedArgs map[string]string
+	// variables are caller supplied ${VAR} values; they win over the app's current env.
+	variables map[string]string
 	// suspended saves every service stopped, so an import never runs until asked.
 	suspended bool
 	// actor names a deploy with no request caller, such as git:<sha> for a push.
@@ -73,8 +80,12 @@ type composeDeployOpts struct {
 	allowBindMounts bool
 	// policyOverride is the audited escape hatch, read from the request query.
 	policyOverride policyOverride
+	// built holds the images this deploy just built, keyed by image reference.
+	built map[string]deploy.ImageResolution
 	// preview isolates a pull request copy of the stack; no revision, backups or env contract.
 	preview *composePreview
+	// setup holds the login page and connects mail on a template's first deploy.
+	setup *templateSetup
 }
 
 type composeServiceStatus struct {
@@ -92,6 +103,9 @@ type composeServiceStatus struct {
 	Reason           string   `json:"reason,omitempty"`
 	Message          string   `json:"message,omitempty"`
 	Since            string   `json:"since,omitempty"`
+	// Protected members refuse a deploy or rollback that would change or remove them.
+	Protected       bool   `json:"protected,omitempty"`
+	ProtectedReason string `json:"protected_reason,omitempty"`
 }
 
 type composeStackResource struct {
@@ -135,12 +149,13 @@ func (rt *Router) recordComposeRevision(r *http.Request, appID string, body []by
 	}
 	n, err := revs.AddComposeRevision(r.Context(), store.ComposeRevision{
 		AppID: appID, Compose: string(body), Profiles: opts.profiles, Source: opts.source,
-		TemplateID: opts.templateID, CreatedBy: actor,
+		TemplateID: opts.templateID, CreatedBy: actor, RepoPath: opts.repoPath,
 	})
 	if err != nil {
 		rt.logger.Error("api: compose: record revision failed", slog.String("error", err.Error()), slog.String("app", appID))
 		return 0
 	}
+	rt.saveComposeVariables(r.Context(), appID, n, opts.variables)
 	return n
 }
 
@@ -199,6 +214,7 @@ func (rt *Router) loadComposeStack(w http.ResponseWriter, r *http.Request, appID
 	for _, s := range services {
 		out.Services = append(out.Services, composeServiceView(appID, s, conds[applicationControllerName(s.Name)]))
 	}
+	rt.fillComposeLocks(r.Context(), out.Services)
 	sort.Slice(out.Services, func(i, j int) bool { return out.Services[i].Key < out.Services[j].Key })
 	out.Phase = composeStackPhase(out.Services)
 	if revs := rt.composeRevisionStore(); revs != nil {
@@ -326,6 +342,15 @@ func (rt *Router) handleRedeployCompose(w http.ResponseWriter, r *http.Request) 
 			targets = append(targets, s)
 		}
 	}
+	// Every member is checked before the first restart, so a refusal never leaves the stack half redeployed.
+	if rt.refuseLockedRecreate(w, r, appID, targets) {
+		return
+	}
+	for _, s := range targets {
+		if rt.refuseRestartNow(w, r, s) {
+			return
+		}
+	}
 	contractDone, cok := rt.envContractDeployGuardAll(w, r, targets)
 	if !cok {
 		return
@@ -335,7 +360,7 @@ func (rt *Router) handleRedeployCompose(w http.ResponseWriter, r *http.Request) 
 		if req.Service != "" && s.Name != appID+"-"+req.Service {
 			continue
 		}
-		if err := rt.apps.RestartService(r.Context(), s.Name); err != nil {
+		if err := rt.restartRequested(r.Context(), s.Name, s.Suspended); err != nil {
 			rt.internalError(w, "api: compose: redeploy service failed", err, slog.String("service", s.Name))
 			return
 		}
@@ -439,10 +464,21 @@ func (rt *Router) handleComposeDown(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	going := make(map[string]bool, len(services))
+	for _, s := range services {
+		going[s.Name] = true
+	}
+	if denied, err := rt.siteDeniedWithServices(r, appID, going); err != nil {
+		rt.internalError(w, "api: compose: down: check static sites failed", err, slog.String("app", appID))
+		return
+	} else if denied != "" {
+		writeError(w, http.StatusForbidden, deniedSiteMessage(denied))
+		return
+	}
 	resp := map[string]any{"app_id": appID}
 	var removed, pending, volumes, volumeErrors []string
 	for _, s := range services {
-		teardownErr, err := rt.deleteApp(r.Context(), s.Name)
+		teardownErr, err := rt.deleteApp(withWholeAppDelete(r.Context()), s.Name)
 		if err != nil && !errors.Is(err, store.ErrServiceNotFound) {
 			rt.internalError(w, "api: compose: down: delete service failed", err, slog.String("service", s.Name))
 			return

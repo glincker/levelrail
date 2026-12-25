@@ -40,14 +40,16 @@ func unownedContainers(names []string, services map[string]bool) int {
 
 // orphanHint is the line printed after a restore rollback; count < 0 means it could not be counted.
 func orphanHint(count int) string {
-	const review = "review them with: levelrail-cli containers orphans"
+	// The release that runs now can be older than the after restore review, which then protects nothing.
+	const review = "review them with: levelrail-cli containers orphans. A release without the after restore review " +
+		"removes them after its grace period: start it with APP_ORPHAN_REAPER=off to keep them"
 	switch {
 	case count < 0:
 		return "Apps created after the restored backup may have left containers running. " + review
 	case count == 0:
 		return ""
 	}
-	return fmt.Sprintf("%d container(s) of this instance have no app in the restored database (nothing was removed); %s", count, review)
+	return fmt.Sprintf("%d container(s) of this instance have no app in the restored database (nothing was removed yet); %s", count, review)
 }
 
 // countOrphanedContainers reads the restored database read-only (store.Open

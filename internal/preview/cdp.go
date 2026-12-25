@@ -359,7 +359,7 @@ func requestAllowed(onlyHost, rawURL string) bool {
 		return false
 	}
 	host := strings.ToLower(u.Hostname())
-	if ip, perr := netip.ParseAddr(host); perr == nil && netguard.IsBlocked(ip) && !netguard.AllowPrivate() {
+	if ip, perr := netip.ParseAddr(host); perr == nil && netguard.Refused(ip, netguard.AllowPrivate()) {
 		return false
 	}
 	return host != "" && host == strings.ToLower(onlyHost)

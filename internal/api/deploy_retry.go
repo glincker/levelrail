@@ -178,8 +178,8 @@ func (rt *Router) queueRetry(ctx context.Context, a store.DeployAttempt, n, limi
 	registry := docker.RegistryHost(a.Image)
 	hr := deploy.HeldRequest{
 		Kind: deploy.HeldKindGit, CheckoutRef: a.CommitSHA, CommitLabel: a.CommitSHA, CommitSHA: a.CommitSHA, Branch: a.Branch,
-		Sequence: a.Sequence,
-		Retry:    &deploy.RetryInfo{Attempt: n, Max: limit, Code: code, FirstAt: firstAt},
+		Sequence: a.Sequence, LostImage: deploy.IsLostImageRebuild(a),
+		Retry: &deploy.RetryInfo{Attempt: n, Max: limit, Code: code, FirstAt: firstAt},
 	}
 	rctx := withRerunOf(context.WithoutCancel(ctx), a.ID)
 	rt.gitEnqueueMu.Lock()

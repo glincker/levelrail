@@ -14,7 +14,13 @@ import {
   type QueryClient,
 } from '@tanstack/react-query'
 import type { Diagnosis, DiagnosisFix } from '../types/diagnosis'
-import { StaleFixError, patchApp } from '../lib/diagnosisFix'
+import {
+  StaleFixError,
+  envBinding,
+  patchApp,
+  type EnvBinding,
+} from '../lib/diagnosisFix'
+import { createAppConnection, appConnectionKeys } from './appConnections'
 import { appKeys, fetchApp, updateApp, useImageWarningToast } from './apps'
 import { triggerBuild } from './builds'
 import { applyTriggerDeployResult, triggerDeploy } from './deploys'
@@ -129,6 +135,50 @@ export function useApplyDiagnosisFix(appName: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: [...appKeys.detail(appName), 'diagnosis'],
+      })
+    },
+  })
+}
+
+export interface ConnectDatabaseFixInput {
+  database: string
+  envVar: string
+  // What the dialog showed under envVar; a visible difference now refuses.
+  // Hidden and secret values only compare by presence, and the form says so.
+  shown: EnvBinding
+  redeploy: boolean
+}
+
+// Connects a database through the ordinary connections route, then redeploys.
+export function useConnectDatabaseFix(appName: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: ConnectDatabaseFixInput) => {
+      const { database, envVar, shown, redeploy } = input
+      const current = await fetchApp(appName)
+      const now = envBinding(current, envVar)
+      if (JSON.stringify(now) !== JSON.stringify(shown)) {
+        throw new StaleFixError(`${envVar} changed`)
+      }
+      await createAppConnection(appName, { database, envVar })
+      if (!redeploy) return
+      try {
+        const result = await triggerDeploy(appName, { image: current.image })
+        applyTriggerDeployResult(queryClient, appName, result)
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error)
+        throw new Error(
+          `${database} was connected as ${envVar}, but the redeploy failed: ${reason}`,
+          { cause: error },
+        )
+      }
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({
+        queryKey: appKeys.detail(appName),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: appConnectionKeys.list(appName),
       })
     },
   })

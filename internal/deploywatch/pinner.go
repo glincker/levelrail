@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -102,28 +103,38 @@ func (p *Pinner) PinServing(ctx context.Context, desired store.DesiredService, i
 		return "", fmt.Errorf("deploywatch: pin %q: %w", desired.Name, err)
 	}
 	p.hold(ctx, pin)
-	p.prune(ctx, desired.Name)
+	p.prune(ctx, pin)
 	return ref, nil
 }
 
 // prune unpins everything past the newest Keep. Untagging never force
 // removes, so an image a container still runs survives.
-func (p *Pinner) prune(ctx context.Context, serviceName string) {
+func (p *Pinner) prune(ctx context.Context, serving store.RollbackPin) {
+	serviceName := serving.ServiceName
 	pins, err := p.Store.ListRollbackPins(ctx, serviceName)
 	if err != nil || len(pins) <= p.Keep {
 		return
 	}
 	var held map[string]bool
 	if l, ok := p.Store.(userPinLister); ok {
-		held, _ = l.ListPinnedDeploys(ctx, serviceName)
+		// Unknown pins keep everything.
+		if held, err = l.ListPinnedDeploys(ctx, serviceName); err != nil {
+			p.logger().Warn("deploywatch: list pinned deploys failed, nothing unpinned", slog.String("service", serviceName), slog.String("error", err.Error()))
+			return
+		}
 	}
+	// A rebuild reuses its commit's tag, so only the pin still holds the content it replaced.
+	replaced := slices.IndexFunc(pins, func(o store.RollbackPin) bool {
+		return o.DeployAttemptID != serving.DeployAttemptID && o.Image == serving.Image && (o.ImageID == "" || o.ImageID != serving.ImageID)
+	})
 	// A person's pins never use up the automatic slots and are never untagged.
 	kept := 0
-	for _, old := range pins {
+	for i, old := range pins {
 		if held[old.DeployAttemptID] {
 			continue
 		}
-		if kept++; kept <= p.Keep {
+		// After a rollback the app runs from a pin's own reference.
+		if kept++; kept <= p.Keep || i == replaced || old.PinRef == serving.Image {
 			continue
 		}
 		// The holder goes first: Docker refuses to drop the last tag of an image a container references.

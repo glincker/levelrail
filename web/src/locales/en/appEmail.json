@@ -10,7 +10,7 @@
   "attached": "Email provider attached.",
   "attachedDescription": "The app gets {{vars}} at its next container start.",
   "attachFailed": "Could not attach the provider.",
-  "hint": "Adds SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD and SMTP_FROM. The password is never shown.",
+  "hint": "Adds SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD and SMTP_FROM. The password is never shown. An app from a template gets the names it reads itself.",
   "noAccess": "You do not have access to email providers.",
   "detach": "Detach",
   "detaching": "Detaching...",

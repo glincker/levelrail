@@ -64,7 +64,7 @@ export function AppSleepCard({ appName }: { appName: string }) {
     <Button
       type="button"
       size="sm"
-      disabled={wake.isPending}
+      disabled={wake.isPending || sleep.wake_hold !== undefined}
       onClick={() => wake.mutate(undefined, { onError: fail })}
     >
       {t('appSleep.wakeNow')}

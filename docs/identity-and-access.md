@@ -158,12 +158,12 @@ Sessions are an in-memory map keyed by an opaque token (`sessionStore`), with a 
 
 The session cookie's `Secure` flag follows the request: it is set when the request arrived over TLS, or through the embedded Caddy ingress (a loopback peer sending `X-Forwarded-Proto: https`). `X-Forwarded-Proto` from any other peer is ignored, so a remote client cannot spoof it. A fresh install reached at `http://<server-ip>:8080` therefore works out of the box, and the dashboard shows a persistent "connection is not encrypted" banner until you move to HTTPS.
 
-Once you set an `https://` **dashboard URL** (Domains page, `levelrail-cli settings dashboard-url set --url https://...`, or `PUT /api/v1/settings/dashboard-url`), sign-in over plain HTTP is refused with a `403` pointing at that URL. This covers password login, 2FA verification, and invite acceptance. An `https://` URL can only be saved from a request that already arrived over HTTPS (or from the server itself), so saving it cannot lock you out.
+Once you set an `https://` **dashboard URL** (Domains page, `levelrail-cli settings dashboard-url set --url https://...`, or `PUT /api/v1/settings/dashboard-url`), sign-in over plain HTTP is refused with a `403` pointing at that URL. This covers password login, 2FA verification, and invite acceptance. An `https://` URL can only be saved from a request that already arrived over HTTPS (or from the server itself), and the address is checked before it is saved. A name served by an app is always refused. A private name, a port other than 443, or your own proxy cannot be checked, so the API answers `409` with code `dashboard_url_unverified` until you confirm with `accept_unverified` (CLI: `--accept-unverified`, dashboard: a confirmation).
 
 Passkeys are bound to the host of the dashboard URL. A saved URL applies to passkeys at once, with no restart. `APP_AUTH_ENGINE_WEBAUTHN_RP_ID` and `APP_AUTH_ENGINE_WEBAUTHN_ORIGINS` still override it. Moving the URL to another host stops passkeys registered on the old one, so the API answers `409` with code `passkeys_would_stop` until you confirm with `accept_passkey_reset` (CLI: `--accept-passkey-reset`, dashboard: a confirmation). Passkeys need a hostname, not an IP address.
 
 <Warning>
-If the https URL breaks later, set `APP_ALLOW_INSECURE_LOGIN=true` on the control plane and restart it to recover.
+If the https URL breaks later, sign in on the server itself, for example through an SSH tunnel to `http://localhost:8080`: a loopback request that no proxy forwarded is still accepted. Or set `APP_ALLOW_INSECURE_LOGIN=true` on the control plane and restart it to recover.
 </Warning>
 
 ### Abilities and roles
@@ -571,9 +571,45 @@ The security center adds its own `security.*` events, listed in [Security center
 
 Disabling, forced password changes and deletion run through the sign-in library, so each takes effect in one place:
 
-- **Disabled** accounts (today set by [SCIM](/scim) deprovisioning) are refused by every sign-in method, and disabling revokes their sessions, API tokens and remembered devices in the same call. The Users page marks them **Disabled**.
+- **Disabled** accounts (set by [SCIM](/scim) deprovisioning or by offboarding with the account kept) are refused by every sign-in method, and disabling revokes their sessions, API tokens and remembered devices in the same call. The Users page marks them **Disabled**.
 - **Require password change** (Users page, or `levelrail-cli users require-password-change <id>`) ends the user's sessions at once. Every sign-in is then refused with "a password change is required" until the user sets a new password with forgot password on the sign-in page; `--off` clears it. It is refused for your own account and for accounts without a password.
 - **Remove** deletes the account and, through the library, every session, API token, passkey, TOTP secret, linked identity and directory membership it had.
+
+### Offboard a person
+
+**Remove** on the Users page and `levelrail-cli users offboard <user>` first show what the person holds, then end all of it in one run. Both need `root`.
+
+The plan lists:
+
+- their API tokens (name, kind, last use and expiry, never the value), open sessions, unused invites they sent, teams, and linked mailboxes;
+- what stops: pipelines with privileged steps, scheduled SQL, query watches, sleep schedules, automatic promotion and app expiry that run as this person or with one of their tokens. Save such an item again as another person to keep it;
+- what stays: Git connections and SSH keys they added, and on-call schedules they are on. A Git connection records only the display name of its creator, so it is matched by that name;
+- what Levelrail cannot tell: scheduled jobs of apps, event webhooks, tokens without an owner and server join commands do not record a person. Check those yourself, and check open join commands under Servers.
+
+After you confirm, the steps run in this order: block sign-in, revoke tokens, end sessions, close invites, leave teams, remove the account, suspend mailboxes. Sign-in is blocked first, so the person cannot come back in while the rest runs. The run stops at the first step that fails, but mailboxes are still suspended once sign-in is blocked. What was revoked stays revoked, the account stays disabled, and running it again continues with what is left. Each step is written to the audit log.
+
+If the mail server does not answer, the mailbox step is `pending` and `pending_mailboxes` lists the addresses that still accept sign-in. The suspend is retried on the next mail call, or run `levelrail-cli mail mailboxes suspend <address>`.
+
+#### Keep the account and undo it
+
+`--keep-user` (or the checkbox in the dialog) runs the same steps but leaves the account in place, disabled. Sign-in is refused with every method, the tokens, sessions, invites and team memberships are gone, and the history keeps the name.
+
+To undo it, use **Enable account** in the menu of the disabled user, `levelrail-cli users enable <user>`, or `POST /api/v1/users/{id}/enable`. It needs `root` and is written to the audit log. It brings back sign-in with the abilities the account still has, nothing else: add the person to their teams again, create new tokens, and resume their mailboxes.
+
+Enabling is refused for an account that is decided elsewhere:
+
+- `scim_managed`: a directory manages the account. Activate the person in the directory.
+- `sso_managed`: single sign-on creates accounts at sign-in. Turn that off for the provider first.
+
+| Blocker | What to do |
+| --- | --- |
+| Last user, or nobody else with `root` could still sign in | Give `root` to another active account first. A disabled account does not count. |
+| Only owner of a team that has other members or projects | Hand the team over first, see [Teams and roles](/teams-and-roles). |
+| Your own account | Ask another `root` user. |
+| Managed by a directory (SCIM) | Remove the person in the directory, or keep the account and disable it. |
+| Single sign-on creates accounts at sign-in | Remove access at the provider, or keep the account and disable it. |
+
+`POST` needs the `plan_hash` of the plan you read. If abilities, teams, blockers or the account state changed since, it answers `409` with `plan_changed` and changes nothing. Tokens, sessions and invites made in the meantime do not stop the run, it closes those too.
 
 ### Audit log
 
@@ -689,6 +725,9 @@ Recording is best-effort and runs after the real request completes. A failed aud
 | `GET` | `/api/v1/users` | `read` |
 | `PUT` | `/api/v1/users/{id}/abilities` | `root` |
 | `DELETE` | `/api/v1/users/{id}` | `root` |
+| `GET` | `/api/v1/users/{id}/offboarding` | `root` |
+| `POST` | `/api/v1/users/{id}/offboarding` | `root` |
+| `POST` | `/api/v1/users/{id}/enable` | `root` |
 | `PUT` | `/api/v1/users/{id}/password-change-required` | `root` |
 | `GET` | `/api/v1/roles` | `read` |
 
@@ -760,6 +799,8 @@ levelrail-cli users list
 levelrail-cli users create --email EMAIL --password PASSWORD (--role admin|operator|viewer | --abilities LIST)
 levelrail-cli users set-abilities <id> (--role ROLE | --abilities LIST)
 levelrail-cli users delete <id>
+levelrail-cli users offboard <id or email> [--keep-user] [--dry-run] [--yes]
+levelrail-cli users enable <id or email>
 levelrail-cli users require-password-change <id> [--off]
 levelrail-cli users roles
 

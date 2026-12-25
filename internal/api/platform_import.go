@@ -20,6 +20,7 @@ import (
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 const maxPlatformImportBody = 64 << 10
@@ -69,12 +70,12 @@ func envTrue(name string) bool {
 }
 
 // platformImportPolicy turns the request's private-network opt-ins into a
-// policy. Each needs both the operator's env var and the per-request flag.
+// policy. Each needs both the operator's setting (or its env seed) and the per-request flag.
 func platformImportPolicy(req platformImportRequest) (platformimport.NetworkPolicy, error) {
-	if req.AllowPrivate && !envTrue(platformimport.AllowPrivateEnv) {
+	if req.AllowPrivate && !netguard.Allowed(platformimport.AllowPrivateEnv) {
 		return platformimport.NetworkPolicy{}, fmt.Errorf("allow_private needs %s=true on the control plane", platformimport.AllowPrivateEnv)
 	}
-	if req.AllowLoopback && !envTrue(platformimport.AllowLoopbackEnv) {
+	if req.AllowLoopback && !netguard.Allowed(platformimport.AllowLoopbackEnv) {
 		return platformimport.NetworkPolicy{}, fmt.Errorf("allow_loopback needs %s=true on the control plane", platformimport.AllowLoopbackEnv)
 	}
 	return platformimport.NetworkPolicy{AllowPrivate: req.AllowPrivate, AllowLoopback: req.AllowLoopback}, nil

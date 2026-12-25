@@ -10,7 +10,7 @@ import (
 func TestBundleInstallerFallsBackWhenBundleScriptLacksBundleFlag(t *testing.T) {
 	bdir, priv := t.TempDir(), t.TempDir()
 	write := func(body string) {
-		if err := os.WriteFile(filepath.Join(bdir, "install.sh"), []byte(body), 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(bdir, "install.sh"), []byte(body), 0o600); err != nil { //nolint:gosec // the path is under this test's t.TempDir //nolint:gosec // the path is under this test's t.TempDir
 			t.Fatal(err)
 		}
 	}

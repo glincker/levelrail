@@ -23,7 +23,7 @@ func TestSaveAndGetDesiredDatabase(t *testing.T) {
 		t.Fatalf("GetDesiredDatabase() error = %v", err)
 	}
 	// Identity is generated on insert; everything else must round-trip.
-	want.InstanceID, want.CreatedAt, want.WALRoot = got.InstanceID, got.CreatedAt, got.WALRoot
+	want.InstanceID, want.CreatedAt, want.UpdatedAt, want.WALRoot = got.InstanceID, got.CreatedAt, got.UpdatedAt, got.WALRoot
 	if *got != want {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
@@ -51,7 +51,7 @@ func TestSaveAndGetDesiredDatabase_MySQL(t *testing.T) {
 		t.Fatalf("GetDesiredDatabase() error = %v", err)
 	}
 	// Identity is generated on insert; everything else must round-trip.
-	want.InstanceID, want.CreatedAt, want.WALRoot = got.InstanceID, got.CreatedAt, got.WALRoot
+	want.InstanceID, want.CreatedAt, want.UpdatedAt, want.WALRoot = got.InstanceID, got.CreatedAt, got.UpdatedAt, got.WALRoot
 	if *got != want {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
@@ -1173,5 +1173,14 @@ func TestPausedScheduleKeepsConfig(t *testing.T) {
 	}
 	if err := db.SetServiceVolumeBackupPaused(ctx, "web", "none", true); !errors.Is(err, ErrServiceVolumeBackupNotFound) {
 		t.Errorf("missing volume error = %v, want ErrServiceVolumeBackupNotFound", err)
+	}
+}
+
+func TestCreateDesiredDatabase_RefusesReservedName(t *testing.T) {
+	t.Parallel()
+	db := openTestDB(t)
+	err := db.CreateDesiredDatabase(context.Background(), DesiredDatabase{Name: "vault", Engine: EnginePostgres, Version: "16"})
+	if !errors.Is(err, ErrInvalidServiceName) {
+		t.Fatalf("create = %v, want ErrInvalidServiceName", err)
 	}
 }

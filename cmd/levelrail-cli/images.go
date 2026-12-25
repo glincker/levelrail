@@ -27,6 +27,10 @@ func imagesUsage(prog string) string {
   %[1]s images protect list
   %[1]s images protect add <tag-glob> [--scope global|app:<name>|repo:<glob>]
   %[1]s images protect remove <tag-glob> [--scope S]
+  %[1]s images upstream [<app...>] [--check]
+  %[1]s images keep (<app...> | --all) [--registry ID] [--namespace P] [--dry-run] [--yes]
+  %[1]s images kept
+  %[1]s images kept rm <id> [--dry-run] [--yes]
   %[1]s images retention get <app>
   %[1]s images retention set <app> --keep N [--dry-run]
 
@@ -44,6 +48,12 @@ needs are refused one by one.
 protect lists, adds and removes tag globs (such as prod, v1.* or latest) that
 retention, scheduled prune and registry prune never remove. gc previews name
 each skipped image and the pattern that protects it.
+upstream says whether each outside image an app runs still exists in its
+registry; --check asks now. keep copies the running digest into the built-in
+registry, or the saved login --registry names, and records it. It copies only
+the platform on this server. kept lists the copies; kept rm refuses while an
+app runs or may roll back to the image. keep and kept rm print the plan and
+stop unless you pass --yes.
 retention keeps the newest N successful deploy images of one app, from 2 to
 1000; 0 follows the global setting. set --dry-run lists what the next cleanup
 would remove (count, size and names) and saves nothing.
@@ -86,6 +96,12 @@ func runImages(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return runImagesStatus(prog, args[1:], stdout, stderr, lookupEnv)
 	case "protect":
 		return runImagesProtect(prog, args[1:], stdout, stderr, lookupEnv)
+	case "upstream":
+		return runImagesUpstream(prog, args[1:], stdout, stderr, lookupEnv)
+	case "keep":
+		return runImagesKeep(prog, args[1:], stdout, stderr, lookupEnv)
+	case "kept":
+		return runImagesKept(prog, args[1:], stdout, stderr, lookupEnv)
 	case "retention":
 		return runImagesRetention(prog, args[1:], stdout, stderr, lookupEnv)
 	}

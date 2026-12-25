@@ -1,0 +1,119 @@
+{
+  "title": "应用总览",
+  "subtitle": "检查所有应用的风险设置，并查看它们的启动顺序。",
+  "tabs": {
+    "audit": "风险检查",
+    "order": "启动顺序"
+  },
+  "audit": {
+    "severity": "严重程度",
+    "finding": "问题",
+    "app": "应用",
+    "detail": "详情",
+    "empty": "没有发现问题。每个应用都有内存限制、健康检查和固定的镜像标签，且没有端口冲突。",
+    "loadError": "无法加载风险检查。",
+    "severities": {
+      "high": "高",
+      "medium": "中",
+      "low": "低"
+    },
+    "kinds": {
+      "port_conflict": "主机端口冲突",
+      "no_memory_limit": "没有内存限制",
+      "no_health_check": "没有健康检查",
+      "floating_image_tag": "浮动的镜像标签",
+      "single_replica": "单副本"
+    },
+    "fix": {
+      "port_conflict": "更改其中一个主机端口",
+      "no_memory_limit": "设置内存限制",
+      "no_health_check": "添加就绪或存活探针",
+      "floating_image_tag": "将镜像固定到某个版本或摘要",
+      "single_replica": "节点丢失会导致应用停止"
+    }
+  },
+  "order": {
+    "stage": "阶段",
+    "starts": "一起启动",
+    "empty": "还没有可排序的应用。",
+    "loadError": "无法加载启动顺序。",
+    "kinds": {
+      "database": "数据库"
+    }
+  },
+  "bulk": {
+    "open": "查找健康检查",
+    "reason": "这些应用没有健康检查，因此部署可能在应用响应之前就切换流量。",
+    "probing": "正在探测每个应用，可能需要一些时间。",
+    "app": "应用",
+    "now": "当前",
+    "next": "新的就绪检查",
+    "none": "没有检查",
+    "startupOnly": "仅有启动检查",
+    "noPath": "没有路径响应",
+    "also": "其他有响应的路径：{{paths}}",
+    "effect": "保存不会重新部署或重启任何内容。下一次部署会等待新的检查。",
+    "apply": "应用所选（{{n}}）",
+    "saved": "已保存",
+    "changed": "已跳过：此列表生成后健康检查已更改，请重新运行。",
+    "tick": "将 {{path}} 用于 {{app}}",
+    "cancel": "取消"
+  },
+  "memory": {
+    "open": "设置内存限制",
+    "reason": "只要有一个应用没有内存限制，就可能用尽全部内存并拖垮整台服务器。",
+    "loading": "正在读取每个应用的内存历史。",
+    "loadError": "无法加载内存计划。",
+    "window": "数值来自每个应用最近 {{hours}} 小时的自身用量。在此期间空闲的应用看起来会比实际更小，请查看峰值。",
+    "telemetryOff": "此服务器已关闭用量历史，因此没有建议值。你可以手动输入。",
+    "used": "已用内存",
+    "next": "新限制",
+    "none": "无限制",
+    "noHistory": "没有用量历史",
+    "usage": "p95 {{p95}}，p99 {{p99}}，峰值 {{peak}}",
+    "history": "{{hours}} 小时的历史。",
+    "replicas": "{{n}} 个副本，限制适用于每个副本",
+    "tick": "为 {{app}} 设置限制",
+    "value": "{{app}} 的新内存限制（MiB）",
+    "unit": "MiB",
+    "tooLow": "必须至少为 {{floor}}，否则应用可能会被终止。",
+    "server": "{{name}}：限制 {{used}}，共 {{total}}",
+    "serverUnknown": "{{name}}：限制 {{used}}，服务器内存未知",
+    "over": "限制总和超过了服务器的内存。",
+    "effect": "运行中的容器会立即采用该限制，不会重启或重新部署。",
+    "apply": "设置所选（{{n}}）",
+    "close": "关闭",
+    "live": "已设置，现已生效",
+    "later": "已保存，下次创建容器时生效",
+    "confidence": {
+      "low": "可信度低。",
+      "medium": "可信度中等。",
+      "high": "可信度高。"
+    },
+    "status": {
+      "skipped": "已跳过",
+      "refused": "已拒绝",
+      "denied": "无权限",
+      "not_found": "未找到",
+      "failed": "失败"
+    },
+    "code": {
+      "build_only": "仅用于构建，不运行容器。",
+      "cluster": "运行在集群上。请在应用设置中设置限制。",
+      "compose": "此限制由 compose 文件管理，请在那里设置：",
+      "history_error": "无法读取用量历史，请重试。",
+      "locked": "应用已锁定，请先解锁。",
+      "no_write": "你可以查看此应用，但不能更改。",
+      "not_enough_data": "数据不足，无法给出建议。",
+      "protected": "受保护的环境，更改需要审批。",
+      "static_site": "静态站点没有容器。",
+      "telemetry_off": "没有用量历史就没有建议。",
+      "unchecked": "无法检查谁可以更改此限制，请重试。",
+      "live_above_history": "应用当前的用量高于历史记录，因此暂时没有安全的建议值。",
+      "live_unknown": "无法读取每个副本的当前内存用量，请重试。",
+      "spread": "副本运行在多台服务器上，未按服务器计量。请在应用设置中设置限制。",
+      "workers": "没有自身内存限制的 worker 也会使用此限制，但其用量未被计量。请先为该 worker 设置自己的限制。"
+    },
+    "partial": "已应用到 {{total}} 个中的 {{applied}} 个，其余在下次创建时生效"
+  }
+}

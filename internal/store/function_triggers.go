@@ -182,11 +182,15 @@ func (db *DB) ClaimFunctionInvocation(ctx context.Context, now time.Time) (Funct
 }
 
 // SettleFunctionInvocation records an attempt outcome: done, dead, or queued again at next.
+// A call already done or dead stays so, so a late result never revives it.
 func (db *DB) SettleFunctionInvocation(ctx context.Context, id, status string, next time.Time, code int, errMsg string, now time.Time) error {
+	if gone, err := db.dropOrphanedCall(ctx, id); err != nil || gone {
+		return err
+	}
 	_, err := db.ExecContext(ctx, `
 		UPDATE function_invocations SET status = ?, next_attempt_at = ?, last_status_code = ?, last_error = ?, updated_at = ?
-		WHERE id = ?
-	`, status, fmtTS(next), code, errMsg, fmtTS(now), id)
+		WHERE id = ? AND status IN (?, ?)
+	`, status, fmtTS(next), code, errMsg, fmtTS(now), id, FunctionInvocationRunning, FunctionInvocationQueued)
 	if err != nil {
 		return fmt.Errorf("store: settle function invocation %q: %w", id, err)
 	}
@@ -195,6 +199,9 @@ func (db *DB) SettleFunctionInvocation(ctx context.Context, id, status string, n
 
 // RequeueRunningFunctionInvocations returns calls a crashed worker left running to the queue.
 func (db *DB) RequeueRunningFunctionInvocations(ctx context.Context, now time.Time) (int64, error) {
+	if _, err := db.ExecContext(ctx, `DELETE FROM function_invocations WHERE status = ? AND max_attempts = ?`, FunctionInvocationRunning, orphanedCall); err != nil {
+		return 0, fmt.Errorf("store: drop orphaned function invocations: %w", err)
+	}
 	res, err := db.ExecContext(ctx, `UPDATE function_invocations SET status = ?, updated_at = ? WHERE status = ?`,
 		FunctionInvocationQueued, fmtTS(now), FunctionInvocationRunning)
 	if err != nil {

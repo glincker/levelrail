@@ -19,19 +19,38 @@ import { toast } from '@/components/ui/toast'
 import {
   useAddPluginKey,
   usePluginKeys,
-  useRemovePluginKey,
   type PluginKey,
 } from '../../queries/plugins'
+import {
+  usePluginKeyUses,
+  useRemovePluginKeyConfirmed,
+} from '../../queries/pluginDiagnostics'
 import { formatDateTime } from '@/lib/formatDate'
 
 export function TrustedKeysCard() {
-  const { t } = useTranslation(['plugins', 'settingsSections'])
+  const { t } = useTranslation([
+    'plugins',
+    'settingsSections',
+    'pluginProblems',
+  ])
   const { data: keys = [] } = usePluginKeys()
   const add = useAddPluginKey()
-  const remove = useRemovePluginKey()
+  const remove = useRemovePluginKeyConfirmed()
   const [name, setName] = useState('')
   const [publicKey, setPublicKey] = useState('')
   const [target, setTarget] = useState<PluginKey | null>(null)
+  const uses = usePluginKeyUses(target?.key_id ?? null)
+  const impact = () => {
+    if (uses.error) return t('keyCheckFailed', { ns: 'pluginProblems' })
+    if (!uses.data) return t('keyChecking', { ns: 'pluginProblems' })
+    if (uses.data.plugins.length === 0)
+      return t('keyUnused', { ns: 'pluginProblems' })
+    return t('keyStops', {
+      ns: 'pluginProblems',
+      count: uses.data.plugins.length,
+      names: uses.data.plugins.map((p) => p.name).join(', '),
+    })
+  }
 
   return (
     <SettingsSection
@@ -144,19 +163,28 @@ export function TrustedKeysCard() {
           if (!open) setTarget(null)
         }}
         title={t('keys.removeTitle', { name: target?.name ?? '' })}
-        description={t('keys.removeDescription')}
+        description={
+          <>
+            {t('keys.removeDescription')}
+            <span className="mt-2 block break-words">{impact()}</span>
+          </>
+        }
         confirmLabel={t('keys.remove')}
         tone="destructive"
         pending={remove.isPending}
+        confirmDisabled={!uses.data}
         error={remove.error?.message ?? null}
         onConfirm={() => {
-          if (!target) return
-          remove.mutate(target.key_id, {
-            onSuccess: () => {
-              toast.add({ type: 'success', title: t('keys.removed') })
-              setTarget(null)
+          if (!target || !uses.data) return
+          remove.mutate(
+            { keyId: target.key_id, fingerprint: uses.data.fingerprint },
+            {
+              onSuccess: () => {
+                toast.add({ type: 'success', title: t('keys.removed') })
+                setTarget(null)
+              },
             },
-          })
+          )
         }}
       />
     </SettingsSection>

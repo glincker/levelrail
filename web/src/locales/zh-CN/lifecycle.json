@@ -33,5 +33,56 @@
     "raising": "正在提高",
     "raised": "内存上限已提高到 {{value}}",
     "raiseFailed": "无法提高上限：{{message}}"
+  },
+  "removal": {
+    "title": "同时移除",
+    "loading": "正在检查会留下什么...",
+    "loadFailed": "无法检查会留下什么。你仍然可以删除该应用。",
+    "none": "应用之外没有发现任何内容。",
+    "stays": "删除后仍会保留",
+    "afterUndo": "在撤销期限结束时移除。",
+    "undoHint": "恢复应用不会找回这些内容，DNS 记录在撤销期限内除外。",
+    "projectHint": "适用于此项目中的所有应用。手动添加的或其他应用正在使用的内容会保留，并在之后列出。",
+    "usedBy": "仍在使用它的应用",
+    "usedByNone": "没有发现其他应用。",
+    "usedByHidden": "你无权查看的其他应用: {{n}}",
+    "usedByIncomplete": "此列表不完整，有一部分无法读取。",
+    "encryptedNote": "只检查了明文变量。加密变量不会被读取，因此可能仍有应用在使用它。",
+    "leftTitle": "以下内容未被移除:",
+    "kind": {
+      "webhook": "仓库 Webhook",
+      "dns": "DNS 记录",
+      "alerts": "告警规则",
+      "status": "状态页条目",
+      "monitors": "可用性监控"
+    },
+    "ref": {
+      "start_order": "启动顺序",
+      "link": "链接",
+      "variable": "变量"
+    },
+    "reason": {
+      "no_access": "你无权更改此项。",
+      "added_by_hand": "这是手动添加的。如果没有其他用途，请在仓库设置中移除。",
+      "owner_unknown": "不清楚是谁添加的。请在仓库设置中检查。",
+      "not_recorded": "没有添加 Webhook 的记录。如果你手动添加过，请在仓库设置中移除。",
+      "unsupported": "已连接的账号无法移除 Webhook。请在仓库设置中移除。",
+      "shared": "另一个应用使用相同的地址。",
+      "on_status_page": "它仍显示在状态页上。",
+      "in_use": "同名应用正在再次使用它。",
+      "unconfirmed": "Git 主机未确认移除。请在仓库设置中检查。",
+      "unreadable": "无法读取，因此没有移除任何内容。",
+      "failed": "移除失败，它仍然存在。",
+      "dns_failed": "DNS 提供商未确认移除。请在提供商处检查该记录。",
+      "dns_changed": "该记录已不存在或已被修改，因此未做改动。"
+    },
+    "open": {
+      "webhook": "打开仓库",
+      "status": "打开状态页设置",
+      "monitors": "打开监控"
+    },
+    "approvalRemoves": "还会移除: {{items}}",
+    "approvalKeepsData": "数据卷会保留。",
+    "approvedDelete": "已批准: {{app}} 已删除。"
   }
 }

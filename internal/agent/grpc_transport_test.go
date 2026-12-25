@@ -422,3 +422,72 @@ func TestGRPCTransport_Events_SessionClosed_ReturnsError(t *testing.T) {
 		t.Error("events channel yielded a value, want it closed")
 	}
 }
+
+func TestGRPCTransport_NetworkAliasesRoundTrip(t *testing.T) {
+	stream := newFakeSessionStream()
+	caps := &capSet{}
+	caps.store([]string{CapNetworkAliases})
+	tr := newGRPCTransportWithCaps(newMux(stream), caps)
+	want := []docker.ContainerNetworkDetail{{Name: "lr-app-web", IP: "172.20.0.3", Aliases: []string{"web", "api"}}}
+	rt := &aliasExecRuntime{execRuntime: newExecRuntime(), networks: map[string][]docker.ContainerNetworkDetail{"c1": want}}
+	answer := func(req *agentpb.AgentRequest) *agentpb.AgentResponse {
+		return Execute(context.Background(), rt, req, nil)
+	}
+
+	var got []docker.ContainerNetworkDetail
+	done := make(chan error, 1)
+	go func() {
+		var err error
+		got, err = tr.NodeContainerNetworks(context.Background(), "c1")
+		done <- err
+	}()
+	respondToNextCall(t, stream, answer)
+	if err := <-done; err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("NodeContainerNetworks() = %+v, %v, want %+v", got, err, want)
+	}
+
+	go func() {
+		done <- tr.NodeNetworkConnectAliased(context.Background(), "lr-app-web", "c1", []string{"held.release"})
+	}()
+	respondToNextCall(t, stream, answer)
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if rt.networkConnectArgs != [2]string{"lr-app-web", "c1"} || !reflect.DeepEqual(rt.aliases, []string{"held.release"}) {
+		t.Errorf("connected %v as %v", rt.networkConnectArgs, rt.aliases)
+	}
+}
+
+// An older agent would connect the container and drop the aliases without a word.
+func TestGRPCTransport_NetworkAliasesNeverSentToOlderAgent(t *testing.T) {
+	stream := newFakeSessionStream()
+	tr := newGRPCTransport(newMux(stream))
+	if tr.NodeNetworkAliasesSupported() {
+		t.Error("supported without the capability")
+	}
+	if _, err := tr.NodeContainerNetworks(context.Background(), "c1"); !errors.Is(err, ErrAgentLacksCapability) {
+		t.Errorf("NodeContainerNetworks() error = %v", err)
+	}
+	if err := tr.NodeNetworkConnectAliased(context.Background(), "n", "c1", []string{"web"}); !errors.Is(err, ErrAgentLacksCapability) {
+		t.Errorf("NodeNetworkConnectAliased() error = %v", err)
+	}
+	if len(stream.sent) != 0 {
+		t.Error("a request reached the older agent")
+	}
+}
+
+func TestGRPCTransport_PipelineServicesNeedEveryCapability(t *testing.T) {
+	need := []string{CapContainerSpecRuntime, CapContainerInspect, CapMonitorProbe}
+	for i := range need {
+		caps := &capSet{}
+		caps.store(append(append([]string{}, need[:i]...), need[i+1:]...))
+		if newGRPCTransportWithCaps(nil, caps).PipelineServicesSupported() {
+			t.Errorf("supported without %s", need[i])
+		}
+	}
+	caps := &capSet{}
+	caps.store(need)
+	if !newGRPCTransportWithCaps(nil, caps).PipelineServicesSupported() {
+		t.Error("not supported with every capability")
+	}
+}

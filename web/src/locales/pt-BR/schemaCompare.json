@@ -1,0 +1,13 @@
+{
+  "open": "Comparar esquemas",
+  "title": "Comparar dois esquemas",
+  "description": "Escolha dois bancos PostgreSQL para ver as diferenças e copiar o SQL.",
+  "database": "Banco a alterar",
+  "with": "Deve corresponder a",
+  "swap": "Trocar",
+  "choose": "Escolha um banco",
+  "tooFew": "Você precisa de dois bancos PostgreSQL para comparar. Crie ou conecte outro.",
+  "direction": "O SQL faz {{database}} corresponder a {{with}}.",
+  "listFailed": "Não foi possível carregar seus bancos: {{error}}",
+  "promote": "Comparar esquemas dos bancos"
+}

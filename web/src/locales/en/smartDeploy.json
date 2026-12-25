@@ -1,4 +1,9 @@
 {
+  "waiting": {
+    "title": "Deploy is waiting for {{node}}.",
+    "body": "It runs when the server is back. You can cancel it from the deploy history.",
+    "offline": "The server of this app is offline. The deploy waits and runs when the server is back."
+  },
   "title": "Deploy",
   "description": "Deploy a new version of this app.",
   "git": {
@@ -161,6 +166,8 @@
       "strategy": "Deploy strategy",
       "replicas": "Replicas",
       "volumes": "Volumes",
+      "bind_mounts": "Host directories",
+      "published_ports": "Published ports",
       "labels": "Labels"
     }
   },
@@ -185,6 +192,8 @@
       "empty": "Nothing scheduled.",
       "image": "Image {{image}}",
       "ref": "Latest commit on {{ref}}",
+      "promote": "Promotion of {{image}}",
+      "promoteFrom": "Promotion of {{image}} from {{app}}",
       "runsAt": "Runs {{when}}",
       "cancel": "Cancel",
       "canceling": "Canceling",

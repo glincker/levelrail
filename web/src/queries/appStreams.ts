@@ -60,7 +60,8 @@ export function useCreateAppStream(name: string) {
   const queryClient = useQueryClient()
   return useMutation<AppStream, ApiError, CreateAppStreamRequest>({
     mutationFn: (req) => createAppStream(name, req),
-    onSuccess: () => {
+    // Also after an error: a failed restart answers 500 with the change already stored.
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: appStreamKeys.list(name) })
     },
   })
@@ -84,7 +85,8 @@ export function useDeleteAppStream(name: string) {
   const queryClient = useQueryClient()
   return useMutation<void, ApiError, string>({
     mutationFn: (id) => deleteAppStream(name, id),
-    onSuccess: () => {
+    // Also after an error: a failed restart answers 500 with the change already stored.
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: appStreamKeys.list(name) })
     },
   })

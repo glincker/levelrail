@@ -16,6 +16,7 @@
     "alertOn": "Alerta de disco activa",
     "alertEnabled": "Alerta de disco activada",
     "alertBannerNoPct": "Avisarme cuando un disco de nodo esté casi lleno",
-    "alertError": "No se pudo activar la alerta de disco"
+    "alertError": "No se pudo activar la alerta de disco",
+    "alertRootOnly": "Solo una cuenta root puede cambiar estas alertas."
   }
 }

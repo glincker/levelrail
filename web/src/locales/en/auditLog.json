@@ -64,7 +64,9 @@
     "exportCsv": "Export CSV (all matching rows)",
     "exporting": "Exporting...",
     "exportFailed": "Export failed. Try again.",
-    "clearAgentId": "Clear agent filter ({{id}})"
+    "clearAgentId": "Clear agent filter ({{id}})",
+    "clearAll": "Clear filters",
+    "onlyActor": "Show only {{actor}}"
   },
   "anchor": {
     "title": "Audit anchor",

@@ -1,8 +1,16 @@
 import { ApiError, readErrorMessage } from './apiError'
+import {
+  cleanupParams,
+  leftovers,
+  type CleanupKind,
+  type RemovalResult,
+} from '../queries/removalPlan'
 
 export interface CascadeDeleteArgs {
   id: string
   cascade: boolean
+  /** What else to remove outside the deleted apps; only sent with cascade. */
+  cleanup?: CleanupKind[]
 }
 
 interface CascadeFailure {
@@ -13,6 +21,7 @@ interface CascadeFailure {
 
 interface CascadeProgress {
   failed?: CascadeFailure[]
+  cleanup?: RemovalResult[] | null
 }
 
 // DELETE with ?cascade=true answers 207 when some members could not be
@@ -20,18 +29,32 @@ interface CascadeProgress {
 // resumes, so the failures are surfaced as an error instead of a success.
 export async function deleteWithCascade(
   path: string,
-  { id, cascade }: CascadeDeleteArgs,
+  args: CascadeDeleteArgs,
   failureMessage: string,
 ): Promise<void> {
-  const query = cascade ? '?cascade=true' : ''
+  await deleteWithCleanup(path, args, failureMessage)
+}
+
+/** deleteWithCascade that also returns the chosen cleanup items that stayed. */
+export async function deleteWithCleanup(
+  path: string,
+  { id, cascade, cleanup }: CascadeDeleteArgs,
+  failureMessage: string,
+): Promise<RemovalResult[]> {
+  const query = cascade
+    ? `?${['cascade=true', ...cleanupParams(cleanup ?? [])].join('&')}`
+    : ''
   const res = await fetch(`${path}/${encodeURIComponent(id)}${query}`, {
     method: 'DELETE',
   })
   if (res.status === 207) {
     const body = (await res.json()) as CascadeProgress
-    const detail = (body.failed ?? [])
-      .map((f) => `${f.kind} ${f.name}: ${f.error}`)
-      .join('; ')
+    const detail = [
+      ...(body.failed ?? []).map((f) => `${f.kind} ${f.name}: ${f.error}`),
+      ...leftovers(body.cleanup).map(
+        (r) => `${r.app} ${r.kind} ${r.name ?? ''}: ${r.message ?? r.state}`,
+      ),
+    ].join('; ')
     throw new ApiError(res.status, detail || failureMessage)
   }
   if (!res.ok) {
@@ -40,4 +63,7 @@ export async function deleteWithCascade(
       await readErrorMessage(res, `${failureMessage}: ${res.status}`),
     )
   }
+  if (res.status !== 200) return []
+  const body = (await res.json().catch(() => null)) as CascadeProgress | null
+  return leftovers(body?.cleanup)
 }

@@ -89,5 +89,61 @@
     "raiseMemory": "Arbeitsspeicher auf {{value}} MB erhöhen",
     "raiseTimeout": "Zeitlimit auf {{value}} Minuten erhöhen",
     "raised": "Limit erhöht. Wiederholen Sie das Deployment."
+  },
+  "guardrails": {
+    "title": "Sichere Limits für Ihre Server",
+    "description": "Vergleicht die geltenden Limits mit dem, was jeder Build-Server neben seinen Apps verkraftet.",
+    "loadError": "Die Limits konnten nicht mit Ihren Servern abgeglichen werden.",
+    "retry": "Erneut versuchen",
+    "empty": "Es hat sich noch kein Build-Server gemeldet.",
+    "freeMemory": "{{value}} MB frei für Builds",
+    "unknownSize": "Dieser Server hat seine Größe nicht gemeldet, daher lassen sich seine Limits nicht bewerten.",
+    "exhausted": "Hier ist nicht genug Arbeitsspeicher für einen Build frei. Geben Sie Speicher frei oder bauen Sie auf einem anderen Server.",
+    "exhaustedLink": "Server öffnen",
+    "notEnforced": "Dieser Server kann CPU- und Speichergrenzen nicht durchsetzen, diese beiden Limits wirken hier also nicht.",
+    "capsUnknown": "Es ist nicht bestätigt, dass dieser Server CPU- und Speichergrenzen durchsetzt.",
+    "fix": "Sichere Limits verwenden",
+    "level": {
+      "safe": "Sicher",
+      "custom": "Angepasst",
+      "danger": "Unsicher"
+    },
+    "col": {
+      "limit": "Limit",
+      "effective": "Aktuell gültig",
+      "safe": "Sicher",
+      "ceiling": "Obergrenze",
+      "current": "Jetzt",
+      "next": "Neu",
+      "server": "Bestimmt durch Server"
+    },
+    "field": {
+      "max_concurrent": "Gleichzeitige Builds",
+      "memory_mb": "Arbeitsspeicher pro Build",
+      "cpu_millis": "CPU pro Build",
+      "timeout_seconds": "Zeitlimit",
+      "max_wait_seconds": "Längste Wartezeit",
+      "pressure_shed": "Builds bei Überlast zurückhalten"
+    },
+    "value": {
+      "none": "Kein Limit",
+      "unknown": "Unbekannt",
+      "noRoom": "Kein Platz",
+      "memory": "{{value}} MB",
+      "memoryTotal": "{{value}} MB für alle Builds",
+      "cores": "{{value}} Kerne",
+      "minutes": "{{value}} Min."
+    },
+    "dialog": {
+      "title": "Sichere Limits verwenden",
+      "description": "Die Limits gelten für alle Server, daher wird jeweils der niedrigste sichere Wert genommen. Sie gelten für Builds, die nach dem Speichern starten.",
+      "appsNote": "Apps mit eigenen Build-Limits behalten diese.",
+      "skippedUnknown": "Nicht berücksichtigt, Größe unbekannt: {{servers}}",
+      "skippedExhausted": "Nicht berücksichtigt, kein Platz für einen Build: {{servers}}",
+      "notEnforced": "CPU- und Speichergrenzen werden nicht durchgesetzt auf: {{servers}}",
+      "cancel": "Abbrechen",
+      "save": "Sichere Limits speichern",
+      "saving": "Wird gespeichert..."
+    }
   }
 }

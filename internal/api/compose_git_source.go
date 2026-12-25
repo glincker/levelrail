@@ -108,9 +108,8 @@ func (rt *Router) readRepoComposeFile(ctx context.Context, dir, rel string) ([]b
 	return data, nil
 }
 
-// checkRepoComposeKeys refuses keys that would pull other repo files or need a build;
-// the pasted compose path never resolves them, so a repo file must not rely on them.
-func checkRepoComposeKeys(body []byte) error {
+// checkRepoComposeRefs refuses keys that would pull in other compose files, which are never resolved.
+func checkRepoComposeRefs(body []byte) error {
 	var doc map[string]any
 	if err := yaml.Unmarshal(body, &doc); err != nil {
 		return nil //nolint:nilerr // the compose parser reports the syntax error with its own message
@@ -121,9 +120,6 @@ func checkRepoComposeKeys(body []byte) error {
 	services, _ := doc["services"].(map[string]any)
 	for name, raw := range services {
 		svc, _ := raw.(map[string]any)
-		if _, ok := svc["build"]; ok {
-			return fmt.Errorf("service %q: build: is not supported for a compose app from git; set image: to a pre-built image instead", name)
-		}
 		if ext, ok := svc["extends"].(map[string]any); ok {
 			if _, other := ext["file"]; other {
 				return fmt.Errorf("service %q: extends: from another file is not supported; inline the keys", name)
@@ -133,11 +129,11 @@ func checkRepoComposeKeys(body []byte) error {
 	return nil
 }
 
-// fetchRepoCompose checks out ref and returns the configured compose file.
-// Submodules and LFS stay off: only one file is read.
-func (rt *Router) fetchRepoCompose(ctx context.Context, name string, gs store.GitSource, ref string) ([]byte, int, string) {
-	body, _, status, msg := rt.fetchRepoComposeMeta(ctx, name, gs, ref)
-	return body, status, msg
+// fetchRepoCompose checks out ref, builds what its compose file builds and returns
+// the file ready to deploy without the checkout. Submodules and LFS stay off.
+func (rt *Router) fetchRepoCompose(ctx context.Context, name string, gs store.GitSource, ref string) (repoComposeResult, int, string) {
+	res, _, status, msg := rt.fetchRepoComposeMeta(ctx, name, gs, ref)
+	return res, status, msg
 }
 
 // checkoutCommitOrder reads sha's first parent and commit time from the checkout, so a
@@ -157,37 +153,52 @@ func checkoutCommitOrder(dir, sha string) (before string, at time.Time) {
 	return before, c.Committer.When
 }
 
-func (rt *Router) fetchRepoComposeMeta(ctx context.Context, name string, gs store.GitSource, ref string) ([]byte, store.DeployOrder, int, string) {
+func (rt *Router) fetchRepoComposeMeta(ctx context.Context, name string, gs store.GitSource, ref string) (repoComposeResult, store.DeployOrder, int, string) {
+	var none repoComposeResult
 	order := store.DeployOrder{Automatic: true, CommitSHA: ref}
 	if rt.gitSourceFetch == nil {
-		return nil, order, http.StatusNotImplemented, "git deploys are not configured on this control plane"
+		return none, order, http.StatusNotImplemented, "git deploys are not configured on this control plane"
 	}
-	token, scope, err := rt.resolveGitSourceDeployCredential(ctx, name)
-	if err != nil {
-		rt.logger.Error("api: compose git source: resolve deploy token failed", slog.String("error", err.Error()), slog.String("name", name))
-		return nil, order, http.StatusInternalServerError, "internal error"
+	fetchCtx, token := sourcecache.WithOffline(ctx), ""
+	// A pushed commit is already on this server, so the connected host's credential stays out of it.
+	if gs.RepoURL != gitPushMirrorURL(name) {
+		deployToken, scope, err := rt.deployCredentialAt(ctx, name, gs.RepoURL)
+		if errors.Is(err, errGitSourceMoved) {
+			return none, order, http.StatusConflict, err.Error()
+		}
+		if err != nil {
+			rt.logger.Error("api: compose git source: resolve deploy token failed", slog.String("error", err.Error()), slog.String("name", name))
+			return none, order, http.StatusInternalServerError, "internal error"
+		}
+		fetchCtx, token = sourcecache.WithScope(ctx, scope), deployToken
 	}
-	dir, cleanup, err := rt.gitSourceFetch(withCommitSigningApp(sourcecache.WithScope(ctx, scope), name), gs.RepoURL, ref, token)
+	dir, cleanup, err := rt.gitSourceFetch(withCommitSigningApp(fetchCtx, name), gs.RepoURL, ref, token)
 	if err != nil {
 		rt.logger.Error("api: compose git source: fetch failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("ref", ref))
 		if errors.Is(err, errGitCommitNotFound) {
-			return nil, order, http.StatusUnprocessableEntity, "commit not found"
+			return none, order, http.StatusUnprocessableEntity, "commit not found"
 		}
 		if errors.Is(err, sourcecache.ErrHostUnreachable) {
-			return nil, order, http.StatusServiceUnavailable, sourcecache.ErrHostUnreachable.Error()
+			return none, order, http.StatusServiceUnavailable, sourcecache.ErrHostUnreachable.Error()
 		}
-		return nil, order, http.StatusInternalServerError, "deploy failed"
+		return none, order, http.StatusInternalServerError, "deploy failed"
 	}
 	defer cleanup()
 	order.Before, order.CommitAt = checkoutCommitOrder(dir, ref)
 	body, err := rt.readRepoComposeFile(ctx, dir, gs.ComposePath)
 	if err != nil {
-		return nil, order, http.StatusUnprocessableEntity, err.Error()
+		return none, order, http.StatusUnprocessableEntity, err.Error()
 	}
-	if err := checkRepoComposeKeys(body); err != nil {
-		return nil, order, http.StatusUnprocessableEntity, err.Error()
+	if err := checkRepoComposeRefs(body); err != nil {
+		return none, order, http.StatusUnprocessableEntity, err.Error()
 	}
-	return body, order, 0, ""
+	profiles, err := rt.repoDeployProfiles(ctx, name)
+	if err != nil {
+		rt.logger.Error("api: compose git source: load profiles failed", slog.String("error", err.Error()), slog.String("name", name))
+		return none, order, http.StatusInternalServerError, "the app's compose profiles could not be read"
+	}
+	res, status, msg := rt.resolveRepoCompose(ctx, name, gs, dir, ref, body, profiles)
+	return res, order, status, msg
 }
 
 // composeMembers returns a compose app's members, or ErrServiceNotFound when name is not one.
@@ -205,8 +216,29 @@ func (rt *Router) composeMembers(ctx context.Context, appID string) ([]store.Des
 	return members, nil
 }
 
-// stackNameTaken reports whether name is a compose app, whose name has no service row of its own.
+// stackNameTaken reports whether name is an app without a service row of its own: a compose app, a
+// group that only holds static sites, or a branch deploy.
 func (rt *Router) stackNameTaken(ctx context.Context, name string) (bool, error) {
+	if taken, err := rt.composeStackExists(ctx, name); err != nil || taken {
+		return taken, err
+	}
+	if taken, err := rt.branchDeployNameTaken(ctx, name); err != nil || taken {
+		return taken, err
+	}
+	return rt.siteGroupTaken(ctx, name)
+}
+
+// branchDeployNameTaken reports whether a branch deploy or folder preview deploys as name, also while
+// it is still building or failed: its removal deletes whatever runs under that name.
+func (rt *Router) branchDeployNameTaken(ctx context.Context, name string) (bool, error) {
+	if rt.branchDeploys == nil {
+		return false, nil
+	}
+	return rt.branchDeploys.BranchDeployAppExists(ctx, name)
+}
+
+// composeStackExists reports whether name is a compose app or a reserved deleted one.
+func (rt *Router) composeStackExists(ctx context.Context, name string) (bool, error) {
 	if rt.deletedNameReserved(ctx, name) {
 		return true, nil
 	}
@@ -229,7 +261,26 @@ func (rt *Router) appNameFree(ctx context.Context, name string) error {
 	if err := rt.appNameCheck(ctx, name); err != nil {
 		return err
 	}
+	// A published site without an app row still belongs to whoever deployed it.
+	if exists, err := rt.staticSiteExists(ctx, name); err != nil {
+		return err
+	} else if exists {
+		return errAppNameTaken
+	}
 	// The caller holds the name lock, so values a deleted database or app left here are wiped before the new owner reads them.
+	if err := rt.clearStaleSecretNamespace(ctx, name); err != nil {
+		return err
+	}
+	return rt.clearStaleDeployHistory(ctx, name)
+}
+
+// deployNameFree is appNameFree for a name a running deploy writes: its history row may already
+// exist, and redeploying its own static site is not a conflict.
+func (rt *Router) deployNameFree(ctx context.Context, name string) error {
+	// The deploy checked the group it joins with its own app name, see authorizeServiceNames.
+	if err := rt.appNameCheck(withSiteGroupChecked(ctx, name), name); err != nil {
+		return err
+	}
 	return rt.clearStaleSecretNamespace(ctx, name)
 }
 
@@ -308,10 +359,13 @@ func (rt *Router) handleSetComposeSource(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	if prev, err := rt.gitSources.GetGitSource(r.Context(), name); err == nil && prev.ComposePath == "" {
-		writeError(w, http.StatusConflict, errGitSourceKindConflict.Error())
-		return
-	} else if err != nil && !errors.Is(err, store.ErrGitSourceNotFound) {
+	prevPath := ""
+	if prev, err := rt.gitSources.GetGitSource(r.Context(), name); err == nil {
+		if prevPath = prev.ComposePath; prevPath == "" {
+			writeError(w, http.StatusConflict, errGitSourceKindConflict.Error())
+			return
+		}
+	} else if !errors.Is(err, store.ErrGitSourceNotFound) {
 		rt.internalError(w, "api: compose git source: load existing failed", err, slog.String("name", name))
 		return
 	}
@@ -343,6 +397,13 @@ func (rt *Router) handleSetComposeSource(w http.ResponseWriter, r *http.Request)
 	branch := strings.TrimSpace(req.Branch)
 	if branch == "" {
 		branch = webhook.DefaultBranch
+	}
+	if composePath != prevPath {
+		// Saved first, so a new path never exists without the person who chose it.
+		if err := rt.noteComposePathChange(r, name); err != nil {
+			rt.internalError(w, "api: compose git source: record path change failed", err, slog.String("name", name))
+			return
+		}
 	}
 	result, err := rt.connectGitSource(withRequestOrigin(r.Context(), r), name, connectGitSourceParams{
 		RepoURL: req.RepoURL, Branch: branch, BuildType: spec.BuildCompose, Token: req.Token,

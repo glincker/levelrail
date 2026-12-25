@@ -200,6 +200,11 @@ func (rt *Router) quotaDenialFor(ctx context.Context, db quotaStore, projectID, 
 		if err != nil {
 			return nil, err
 		}
+		jobs, err := imageJobQuotaUsage(ctx, db, t.scope, t.id)
+		if err != nil {
+			return nil, err
+		}
+		used.MemoryBytes, used.NanoCPUs = used.MemoryBytes+jobs.MemoryBytes, used.NanoCPUs+jobs.NanoCPUs
 		if vs := quota.Check(limits, used, delta); len(vs) > 0 {
 			return &quotaDenial{scope: t.scope, scopeName: rt.quotaScopeName(ctx, t.scope, t.id), v: vs[0]}, nil
 		}
@@ -210,8 +215,8 @@ func (rt *Router) quotaDenialFor(ctx context.Context, db quotaStore, projectID, 
 // admitQuota is the atomic check for one create or change. On success the
 // returned release must be called after the change is saved, so concurrent
 // creates cannot both pass the same remaining headroom.
-func (rt *Router) admitQuota(ctx context.Context, projectID string, from store.ResourceOwner, delta quota.Amounts) (release func(), denial *quotaDenial, err error) {
-	return rt.admitQuotaEnv(ctx, projectID, "", from, delta)
+func (rt *Router) admitQuota(ctx context.Context, projectID string, delta quota.Amounts) (release func(), denial *quotaDenial, err error) {
+	return rt.admitQuotaEnv(ctx, projectID, "", store.ResourceOwner{}, delta)
 }
 
 // admitQuotaEnv is admitQuota that also checks the environment's own ceiling.
@@ -327,7 +332,7 @@ func (l quotaLimitsResource) amounts() (quota.Amounts, error) {
 	}
 	return quota.Amounts{
 		Apps: l.MaxApps, Databases: l.MaxDatabases, MemoryBytes: l.MaxMemoryMB * bytesPerMB,
-		NanoCPUs: int64(l.MaxCPU * nanoCPUsPerCore), Previews: l.MaxPreviews,
+		NanoCPUs: int64(math.Round(l.MaxCPU * nanoCPUsPerCore)), Previews: l.MaxPreviews,
 	}, nil
 }
 

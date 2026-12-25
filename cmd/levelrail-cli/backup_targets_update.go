@@ -19,7 +19,7 @@ func runBackupTargetsUpdate(prog string, args []string, stdout, stderr io.Writer
 	fs.StringVar(&privateKeyFile, "private-key-file", "", "new SSH private key file (sftp, with --access-key-id)")
 	fs.StringVar(&passphrase, "private-key-passphrase", "", "passphrase of the new private key (sftp)")
 	fs.StringVar(&name, "name", "", "display name for the backup target (required)")
-	fs.StringVar(&provider, "provider", "", "provider: aws, r2, or custom (required)")
+	fs.StringVar(&provider, "provider", "", "provider: aws, r2, custom or azure (required)")
 	fs.StringVar(&endpoint, "endpoint", "", "S3-compatible endpoint URL (required for r2 and custom, aws resolves its own default)")
 	fs.StringVar(&region, "region", "", "bucket region")
 	fs.StringVar(&bucket, "bucket", "", "bucket name (required)")
@@ -79,6 +79,7 @@ func runBackupTargetsUpdate(prog string, args []string, stdout, stderr io.Writer
 		}
 		if err := renderResult(stdout, of.Format, of.Query, updated, func() {
 			_, _ = fmt.Fprintf(stdout, "backup target %q (id %s) updated, using the key of %s\n", updated.Name, updated.ID, useConnection)
+			printRecoverHint(stdout, prog, updated.ID)
 		}); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitCodeForError(err)
@@ -106,11 +107,16 @@ func runBackupTargetsUpdate(prog string, args []string, stdout, stderr io.Writer
 
 	if err := renderResult(stdout, of.Format, of.Query, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "backup target %q (id %s) updated\n", updated.Name, updated.ID)
+		printRecoverHint(stdout, prog, updated.ID)
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
 	return exitOK
+}
+
+func printRecoverHint(out io.Writer, prog, id string) {
+	_, _ = fmt.Fprintf(out, "to rerun backups that failed on it: %s backup-targets recover %s\n", prog, id)
 }
 
 func backupTargetsUpdateUsage(prog string) string {
@@ -125,7 +131,7 @@ target's own key (aws, r2 and custom only).
 
 Flags:
   --name string                  display name for the backup target (required)
-  --provider string               provider: aws, r2, or custom (required)
+  --provider string               provider: aws, r2, custom or azure (required)
   --endpoint string               S3-compatible endpoint URL (required for r2 and custom)
   --region string                 bucket region
   --bucket string                 bucket name (required)

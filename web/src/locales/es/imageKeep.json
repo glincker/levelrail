@@ -1,0 +1,57 @@
+{
+  "title": "Imágenes externas",
+  "description": "Si la imagen que ejecuta cada aplicación sigue en su registro y si guardas una copia.",
+  "keep": "Guardar una copia",
+  "keepFor": "Guardar una copia de la imagen de {{app}}",
+  "checkNow": "Comprobar ahora",
+  "checking": "Comprobando...",
+  "close": "Cerrar",
+  "kept": "Guardada",
+  "copies": "Copias guardadas",
+  "more": "Mostrar {{count}} más",
+  "goneSummary": "{{gone}} de tus {{total}} imágenes ya no están en su registro. Guarda una copia mientras siga en este servidor.",
+  "skipped": "No se volvió a consultar {{count}} imágenes (comprobadas hace poco o limitadas por el registro).",
+  "columns": {
+    "app": "Aplicación",
+    "image": "Imagen",
+    "source": "Origen",
+    "state": "Estado",
+    "copy": "Copia"
+  },
+  "state": {
+    "available": "Disponible",
+    "moved": "Etiqueta movida",
+    "gone": "Desaparecida",
+    "not_allowed": "No permitido",
+    "rate_limited": "Límite de peticiones",
+    "not_checked": "Sin comprobar"
+  },
+  "status": {
+    "ready": "Lista",
+    "already_kept": "Ya guardada",
+    "kept": "Guardada",
+    "blocked": "Bloqueada",
+    "failed": "Fallida",
+    "not_found": "No encontrada"
+  },
+  "dialog": {
+    "title": "Guardar una copia",
+    "subtitle": "Copia la imagen exacta que ejecuta cada aplicación a un registro tuyo.",
+    "destination": "Destino",
+    "builtin": "Registro integrado",
+    "planning": "Preparando el plan...",
+    "sizeUnknown": "tamaño desconocido",
+    "total": "{{size}} para copiar en {{registry}}.",
+    "platform": "Solo se copia la plataforma de la imagen que hay en este servidor.",
+    "done": "{{kept}} guardadas, {{failed}} fallidas.",
+    "copying": "Copiando..."
+  },
+  "remove": {
+    "title": "Quitar copia guardada",
+    "blocked": "No se puede quitar: la necesitan {{apps}}.",
+    "otherApps": "aplicaciones que no puedes ver",
+    "forgetOnly": "Solo se borra el registro de la copia. La imagen sigue en el registro.",
+    "deletes": "La copia se elimina del registro integrado.",
+    "confirm": "Quitar"
+  }
+}

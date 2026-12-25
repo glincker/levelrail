@@ -183,6 +183,7 @@ const (
 	accountEventProviderUnlinked = "account.provider_unlinked"
 	accountEventEmailRequested   = "account.email_change_requested"
 	accountEventEmailChanged     = "account.email_changed"
+	accountEventSessionExtended  = "account.session_extended"
 	accountEventDeleted          = "account.deleted"
 )
 

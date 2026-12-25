@@ -46,7 +46,7 @@ func CheckInPlaceVersionChange(engine, from, to string) error {
 }
 
 func majorChangeAdvice(engine string) string {
-	if engine == store.EnginePostgres {
+	if engine == store.EnginePostgres || isMySQLFamily(engine) {
 		return "use the guarded major upgrade (POST /api/v1/databases/{name}/major-upgrade, CLI: databases major-upgrade), or restore a backup into a new database on the new version"
 	}
 	return "take a backup and restore it into a new database on the new version"

@@ -31,7 +31,7 @@ var setupReasonText = map[string]string{
 	"access_incomplete":       "run setup access to see what is missing",
 }
 
-// runSetup implements "setup status|next|skip|undo|reset": the same Get
+// runSetup implements "setup status|next|do|skip|undo|reset": the same Get
 // started checklist the dashboard shows, from GET /api/v1/setup/guide.
 func runSetup(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 && firstRunInteractive() {
@@ -56,6 +56,9 @@ func runSetup(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	}
 	if sub == "admin" {
 		return runSetupAdmin(prog, args[1:], stdout, stderr, lookupEnv)
+	}
+	if sub == "do" {
+		return runSetupDo(prog, args[1:], stdout, stderr, lookupEnv)
 	}
 	switch sub {
 	case "status", "next", "skip", "undo", "reset":
@@ -99,19 +102,19 @@ func runSetup(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 
 	return writeScheduledTaskResult(stdout, stderr, of, g, func() {
 		if sub == "next" {
-			printSetupNext(stdout, g)
+			printSetupNext(prog, stdout, g)
 			return
 		}
-		printSetupStatus(stdout, g)
+		printSetupStatus(prog, stdout, g)
 	})
 }
 
-func printSetupStatus(out io.Writer, g apiclient.SetupGuideResource) {
+func printSetupStatus(prog string, out io.Writer, g apiclient.SetupGuideResource) {
 	_, _ = fmt.Fprintf(out, "Ready for production: %d%% (%d of %d steps done)\n\n", g.ReadyPercent, g.Done, g.Total)
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "STATE\tSTEP\tID\tTIME\tNOTE")
+	_, _ = fmt.Fprintln(tw, "STATE\tSTEP\tID\tTIME\tNOTE\tCOMMAND")
 	for _, s := range g.Steps {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", setupStateLabel[s.State], setupTitle(s), s.ID, setupMinutes(s), setupNote(s))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", setupStateLabel[s.State], setupTitle(s), s.ID, setupMinutes(s), setupNote(s), setupStatusCommand(prog, s))
 	}
 	_ = tw.Flush()
 	if g.Complete {
@@ -119,7 +122,18 @@ func printSetupStatus(out io.Writer, g apiclient.SetupGuideResource) {
 	}
 }
 
-func printSetupNext(out io.Writer, g apiclient.SetupGuideResource) {
+// setupStatusCommand is blank for a step that needs nothing more.
+func setupStatusCommand(prog string, s apiclient.SetupGuideStep) string {
+	if s.State == "done" || s.State == "not_applicable" {
+		return ""
+	}
+	if c := setupCommand(prog, s.ID); c != "" {
+		return c
+	}
+	return s.Href
+}
+
+func printSetupNext(prog string, out io.Writer, g apiclient.SetupGuideResource) {
 	for _, s := range g.Steps {
 		if s.ID != g.NextStep {
 			continue
@@ -127,6 +141,9 @@ func printSetupNext(out io.Writer, g apiclient.SetupGuideResource) {
 		_, _ = fmt.Fprintf(out, "Next: %s (%s)\n", setupTitle(s), setupMinutes(s))
 		if n := setupNote(s); n != "" {
 			_, _ = fmt.Fprintf(out, "Note: %s\n", n)
+		}
+		if c := setupCommand(prog, s.ID); c != "" {
+			_, _ = fmt.Fprintf(out, "Run: %s\n", c)
 		}
 		_, _ = fmt.Fprintf(out, "Open: %s in the dashboard\n", s.Href)
 		return
@@ -161,6 +178,7 @@ func setupUsage(prog string) string {
   %[1]s setup access [status|set|apply|skip] [flags]  choose how this server is reached and apply domain defaults
   %[1]s setup status [flags]       the Get started checklist and how ready this server is for production
   %[1]s setup next [flags]         the one step to do next
+  %[1]s setup do [step] [--dry-run] [--yes]  run the next step that needs no input, or print its command
   %[1]s setup skip <step> [flags]  mark a step as skipped (undo with "setup undo")
   %[1]s setup undo <step> [flags]  clear a skip or manual override
   %[1]s setup reset [flags]        clear every override and show the guide again

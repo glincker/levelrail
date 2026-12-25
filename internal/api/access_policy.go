@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -29,6 +30,8 @@ type AccessPolicyStore interface {
 	GetSessionActivity(ctx context.Context, sessionID string) (store.SessionActivity, error)
 	TouchSessionActivity(ctx context.Context, sessionID, userID string, now time.Time) error
 	SetSessionMethod(ctx context.Context, sessionID, userID, method string, now time.Time) error
+	SetSessionRemembered(ctx context.Context, sessionID, userID string, now time.Time) error
+	CountSessionsOlderThan(ctx context.Context, now time.Time, normal, remembered time.Duration) (int, error)
 	TeamMemberRole(ctx context.Context, teamID, userID string) (string, error)
 }
 
@@ -65,25 +68,43 @@ type policySubject struct {
 
 // subjectOf names the user a request acts for: a session's user, or a
 // bearer token's owner. Unauthenticated and ownerless requests have none.
-func (rt *Router) subjectOf(r *http.Request) policySubject {
+// An error means unknown: the caller must refuse, or a failed read would skip every limit.
+func (rt *Router) subjectOf(r *http.Request) (policySubject, error) {
+	ctx := r.Context()
 	if c, err := r.Cookie(sessionCookieName); err == nil && c.Value != "" {
 		if rt.libSessions != nil {
-			if info, ok := rt.libSessions.Lookup(r.Context(), c.Value); ok {
-				return policySubject{userID: info.LegacyUserID, sessionID: info.SessionID, token: c.Value}
+			info, ok, err := rt.libSessions.Resolve(ctx, c.Value)
+			if err != nil {
+				return policySubject{}, fmt.Errorf("resolve session: %w", err)
+			}
+			if ok {
+				return policySubject{userID: info.LegacyUserID, sessionID: info.SessionID, token: c.Value}, nil
 			}
 		}
-		if pinned, ok := rt.sessions.getPinned(c.Value); ok {
-			if rec, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID); err == nil {
-				return policySubject{userID: rec.OwnerUserID}
+		pinned, ok, err := rt.sessions.getPinnedCtx(ctx, c.Value)
+		if err != nil {
+			return policySubject{}, fmt.Errorf("read pinned session: %w", err)
+		}
+		if ok {
+			rec, err := rt.tokens.GetAPITokenByID(ctx, pinned.userID)
+			if err == nil {
+				return policySubject{userID: rec.OwnerUserID}, nil
+			}
+			if !errors.Is(err, store.ErrAPITokenNotFound) {
+				return policySubject{}, fmt.Errorf("read pinned session token: %w", err)
 			}
 		}
 	}
 	if raw, ok := bearerToken(r); ok && !strings.HasPrefix(r.URL.Path, scimBasePath+"/") {
-		if rec, err := rt.lookupBearerToken(r.Context(), raw); err == nil {
-			return policySubject{userID: rec.OwnerUserID}
+		rec, err := rt.lookupBearerToken(ctx, raw)
+		if err == nil {
+			return policySubject{userID: rec.OwnerUserID}, nil
+		}
+		if !errors.Is(err, store.ErrAPITokenNotFound) {
+			return policySubject{}, fmt.Errorf("read bearer token: %w", err)
 		}
 	}
-	return policySubject{}
+	return policySubject{}, nil
 }
 
 // effectiveRules merges the policies of every team the user is in.
@@ -171,8 +192,14 @@ func writePolicyRefusal(w http.ResponseWriter, status int, v accesspolicy.Verdic
 // request, before any handler runs. Any failure to evaluate refuses the request.
 func (rt *Router) accessPolicyMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		sub, err := rt.subjectOf(r)
+		if err != nil {
+			rt.policyLog(err)("api: caller lookup failed, refusing", slog.String("error", err.Error()))
+			writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "the session policy could not be evaluated")
+			return
+		}
 		if rt.accessPolicy == nil {
-			if err := rt.expireRoleGrants(r, rt.subjectOf(r).userID); err != nil {
+			if err := rt.expireRoleGrants(r, sub.userID); err != nil {
 				rt.logger.Error("api: role grant expiry failed, refusing", slog.Any("error", err))
 				writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "role grants could not be evaluated")
 				return
@@ -180,7 +207,6 @@ func (rt *Router) accessPolicyMiddleware(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		sub := rt.subjectOf(r)
 		if err := rt.expireRoleGrants(r, sub.userID); err != nil {
 			rt.logger.Error("api: role grant expiry failed, refusing", slog.String("user_id", sub.userID), slog.Any("error", err))
 			writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "role grants could not be evaluated")
@@ -217,6 +243,11 @@ func (rt *Router) checkSessionRules(w http.ResponseWriter, r *http.Request, sub 
 		writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "the session policy could not be evaluated")
 		return false
 	}
+	if rules, err = rt.withInstanceLimits(ctx, rules, act.Remembered); err != nil {
+		rt.policyLog(err)("api: session limits unavailable, refusing", slog.String("user_id", sub.userID), slog.String("error", err.Error()))
+		writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "the session policy could not be evaluated")
+		return false
+	}
 	if !rt.checkSessionBinding(w, r, sub, act) {
 		return false
 	}
@@ -226,10 +257,9 @@ func (rt *Router) checkSessionRules(w http.ResponseWriter, r *http.Request, sub 
 		writePolicyRefusal(w, http.StatusUnauthorized, v, "your session ended under the session policy: sign in again")
 		return false
 	}
-	if rules.IdleTimeout > 0 && rt.policyTouches.due(sub.sessionID, now) {
-		if err := rt.accessPolicy.TouchSessionActivity(ctx, sub.sessionID, sub.userID, now); err != nil {
-			rt.logger.Warn("api: touch session activity failed", slog.String("user_id", sub.userID), slog.String("error", err.Error()))
-		}
+	// Tracked even without an idle rule, so turning one on later does not end sessions in use.
+	if countsAsActivity(r) {
+		rt.touchSession(ctx, sub.userID, sub.sessionID, now)
 	}
 	if !rt.enforceSessionCap(w, r, sub, rules, now) {
 		return false
@@ -253,6 +283,17 @@ func (rt *Router) checkSessionRules(w http.ResponseWriter, r *http.Request, sub 
 	return true
 }
 
+// touchSession restarts a session's idle clock, at most once per interval. Callers check the live
+// limits first, so a session already past them is never revived.
+func (rt *Router) touchSession(ctx context.Context, userID, sessionID string, now time.Time) {
+	if !rt.policyTouches.due(sessionID, now) {
+		return
+	}
+	if err := rt.accessPolicy.TouchSessionActivity(ctx, sessionID, userID, now); err != nil {
+		rt.logger.Warn("api: touch session activity failed", slog.String("user_id", userID), slog.String("error", err.Error()))
+	}
+}
+
 // enforceSessionCap applies per-team session caps, which the library's single global cap cannot express.
 // Failing to list sessions refuses the request.
 func (rt *Router) enforceSessionCap(w http.ResponseWriter, r *http.Request, sub policySubject, rules accesspolicy.Rules, now time.Time) bool {
@@ -266,6 +307,14 @@ func (rt *Router) enforceSessionCap(w http.ResponseWriter, r *http.Request, sub 
 		rt.policyCapChecks.forget(sub.sessionID)
 		writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "the session policy could not be evaluated")
 		return false
+	}
+	if len(list) > rules.MaxSessions {
+		if list, err = rt.dropSessionsPastLimits(ctx, sub, list); err != nil {
+			rt.policyLog(err)("api: session cap check failed, refusing", slog.String("user_id", sub.userID), slog.String("error", err.Error()))
+			rt.policyCapChecks.forget(sub.sessionID)
+			writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "the session policy could not be evaluated")
+			return false
+		}
 	}
 	sort.Slice(list, func(i, j int) bool {
 		if !list[i].CreatedAt.Equal(list[j].CreatedAt) {
@@ -306,6 +355,28 @@ func (rt *Router) enforceSessionCap(w http.ResponseWriter, r *http.Request, sub 
 		writePolicyRefusal(w, http.StatusConflict, verdict, "the session limit for your account is reached: end another session, then sign in again")
 	}
 	return false
+}
+
+// dropSessionsPastLimits ends the user's other sessions that are over their live limits, so a
+// session that can no longer be used does not take a place under the cap.
+func (rt *Router) dropSessionsPastLimits(ctx context.Context, sub policySubject, list []authengine.SessionView) ([]authengine.SessionView, error) {
+	kept := make([]authengine.SessionView, 0, len(list))
+	for _, s := range list {
+		if s.ID != sub.sessionID {
+			v, err := rt.sessionLimitVerdict(ctx, sub.userID, s.ID)
+			if err != nil {
+				return nil, err
+			}
+			if v != accesspolicy.Allowed {
+				if _, err := rt.libSessions.RevokeUserSession(ctx, sub.userID, s.ID); err != nil {
+					rt.logger.Warn("api: end session past its limits failed", slog.String("user_id", sub.userID), slog.String("error", err.Error()))
+				}
+				continue
+			}
+		}
+		kept = append(kept, s)
+	}
+	return kept, nil
 }
 
 // policyLog keeps browser aborts out of ERROR: the request is still refused either way.

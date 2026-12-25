@@ -10,8 +10,10 @@ import (
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploysafety"
+	"github.com/glincker/levelrail/internal/deploysmoke"
 	"github.com/glincker/levelrail/internal/deploywatch"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/meshpath"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -79,6 +81,7 @@ type deployWatchDeps struct {
 	dispatcher  *alerting.DeployDispatcher
 	logger      *slog.Logger
 	windows     func(context.Context) deploysafety.Windows
+	paths       meshpath.Resolver
 }
 
 // startDeployWatch runs the post-deploy watch until ctx is cancelled.
@@ -97,6 +100,11 @@ func startDeployWatch(ctx context.Context, g deployGate, d deployWatchDeps) {
 			}
 			inspector, _ := rt.(docker.ExitStateInspector)
 			return inspector, nil
+		},
+		Smoke: &deploysmoke.Runner{
+			Runtime:     func(nodeID string) (docker.Runtime, error) { return resolveNodeTransport(d.local, d.registry, nodeID) },
+			Paths:       d.paths,
+			LocalNodeID: d.localNodeID,
 		},
 		Notify: func(ctx context.Context, app, image, message string) {
 			if d.dispatcher == nil {

@@ -8,7 +8,7 @@ entries:
     kind: generator
     run: ["go:./scripts/gen-api-reference"]
     check_run: ["go:./scripts/gen-api-reference", "--check"]
-    inputs: ["internal/api/routes*.go", "brand.yaml", "scripts/gen-api-reference/**", "internal/api/openapi_response_schemas.json"]
+    inputs: ["internal/api/routes*.go", "internal/api/job_health.go", "brand.yaml", "scripts/gen-api-reference/**", "internal/api/openapi_response_schemas.json"]
     outputs: ["docs/api-reference.md", "internal/api/openapi_gen.go", "docs/public/openapi.json"]
     deterministic: content
 
@@ -238,7 +238,7 @@ entries:
     run: ["go:./scripts/gen-template-updated"]
     unchecked: true
     inputs: ["registry/templates/**", "internal/catalog/manifests/**", "scripts/gen-template-updated/**"]
-    outputs: ["internal/catalog/template_updated.json"]
+    outputs: ["internal/catalog/template_updated.json", "internal/catalog/template_added.json"]
     deterministic: history
     note: reads git history, so only reproducible for one commit; regenerate after a rebase finishes
 

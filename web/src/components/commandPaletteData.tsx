@@ -274,7 +274,6 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
     '/pipelines/build-server',
   ),
   nav('nav-domains', 'Domains', <GlobeGlassIcon size="1.4em" />, '/domains'),
-  nav('nav-dns', 'DNS zones', <GlobeGlassIcon size="1.4em" />, '/dns'),
   nav(
     'nav-private-networks',
     'Private networks',

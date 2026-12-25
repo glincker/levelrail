@@ -193,3 +193,14 @@ SSH guard blocks a source address that fails SSH login too often on a Linux node
 - Never blocked: loopback, private, link-local and carrier NAT ranges, the control plane's interface addresses, node addresses, your allowlist, the address a root admin last changed the guard from, and sources of a successful login in the last 24 hours.
 - If the control plane or your admin machine reaches a node through a NAT or a public address that is not on an interface, add it with `nodes ssh-guard <node> allow <address or CIDR>`.
 - The node needs `nft` and either journald or `/var/log/auth.log`. journald is preferred. Where only `auth.log` exists, any local user can write a line that looks like it came from sshd, and so cause an address to be blocked or protected.
+
+### Every server at once
+
+`levelrail-cli nodes ssh-guard --every-node status` lists every server you can see. `levelrail-cli nodes ssh-guard --every-node on --allow 203.0.113.7` shows the plan, asks, then handles one server at a time: it adds the address, then turns the guard on. Use `--dry-run` to only see the plan and `--yes` to skip the question.
+
+- Servers that already have the guard on keep their settings. Offline and unsupported servers are listed with the reason.
+- The run stops at a refused or unconfirmed change that would repeat or could lock you out, and names the servers done and not done. Running it again is safe.
+- `--allow` ranges wider than /8 (IPv4) or /16 (IPv6) are refused.
+- `on` exits non-zero when a server could not be checked or has the guard on without protecting it.
+- An agent enrolled on the control plane host shows that host twice. Guard it once.
+- There is no bulk off. Turn it off per server with `levelrail-cli nodes ssh-guard <node> off`.

@@ -86,16 +86,35 @@ export class WritebackRefusedError extends ApiError {
   }
 }
 
+/** The git host a write-back call means; github needs no query parameters. */
+export interface WritebackSource {
+  provider:
+    'github' | 'gitlab' | 'gitea' | 'forgejo' | 'bitbucket' | 'azure_devops'
+  connectionId?: string
+}
+
+export const GITHUB_SOURCE: WritebackSource = { provider: 'github' }
+
 export const writebackKeys = {
   all: ['git-writeback'] as const,
   repo: (owner: string, repo: string) =>
     [...writebackKeys.all, owner, repo] as const,
   author: (owner: string, repo: string) =>
     [...writebackKeys.repo(owner, repo), 'author'] as const,
-  tree: (owner: string, repo: string, ref: string, path: string) =>
-    [...writebackKeys.repo(owner, repo), 'tree', ref, path] as const,
-  file: (owner: string, repo: string, ref: string, path: string) =>
-    [...writebackKeys.repo(owner, repo), 'file', ref, path] as const,
+  tree: (
+    owner: string,
+    repo: string,
+    ref: string,
+    path: string,
+    source: WritebackSource,
+  ) => [...writebackKeys.repo(owner, repo), 'tree', ref, path, source] as const,
+  file: (
+    owner: string,
+    repo: string,
+    ref: string,
+    path: string,
+    source: WritebackSource,
+  ) => [...writebackKeys.repo(owner, repo), 'file', ref, path, source] as const,
 }
 
 function repoBase(owner: string, repo: string): string {
@@ -113,8 +132,17 @@ async function getJSON<T>(url: string, label: string): Promise<T> {
   return (await res.json()) as T
 }
 
-function refQuery(ref: string, path: string): string {
+function sourceQuery(source: WritebackSource): URLSearchParams {
   const q = new URLSearchParams()
+  if (source.provider !== 'github') {
+    q.set('provider', source.provider)
+    if (source.connectionId) q.set('connection', source.connectionId)
+  }
+  return q
+}
+
+function refQuery(ref: string, path: string, source: WritebackSource): string {
+  const q = sourceQuery(source)
   if (ref) q.set('ref', ref)
   if (path) q.set('path', path)
   return q.toString()
@@ -138,12 +166,13 @@ export function writebackTreeQueryOptions(
   repo: string,
   ref: string,
   path: string,
+  source: WritebackSource = GITHUB_SOURCE,
 ) {
   return queryOptions({
-    queryKey: writebackKeys.tree(owner, repo, ref, path),
+    queryKey: writebackKeys.tree(owner, repo, ref, path, source),
     queryFn: async () => {
       const body = await getJSON<{ entries: WritebackTreeEntry[] | null }>(
-        `${repoBase(owner, repo)}/tree?${refQuery(ref, path)}`,
+        `${repoBase(owner, repo)}/tree?${refQuery(ref, path, source)}`,
         'fetch repository tree',
       )
       return body.entries ?? []
@@ -158,12 +187,13 @@ export function writebackFileQueryOptions(
   repo: string,
   ref: string,
   path: string,
+  source: WritebackSource = GITHUB_SOURCE,
 ) {
   return queryOptions({
-    queryKey: writebackKeys.file(owner, repo, ref, path),
+    queryKey: writebackKeys.file(owner, repo, ref, path, source),
     queryFn: () =>
       getJSON<WritebackFile>(
-        `${repoBase(owner, repo)}/file?${refQuery(ref, path)}`,
+        `${repoBase(owner, repo)}/file?${refQuery(ref, path, source)}`,
         'fetch file',
       ),
     enabled: owner !== '' && repo !== '' && path !== '',
@@ -175,8 +205,11 @@ export async function postWritebackCommit(
   owner: string,
   repo: string,
   body: WritebackCommitBody,
+  source: WritebackSource,
 ): Promise<WritebackOutcome> {
-  const res = await fetch(`${repoBase(owner, repo)}/commits`, {
+  const q = sourceQuery(source).toString()
+  const url = `${repoBase(owner, repo)}/commits${q ? `?${q}` : ''}`
+  const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -206,9 +239,13 @@ export async function postWritebackCommit(
   }
 }
 
-export function useWritebackCommit(owner: string, repo: string) {
+export function useWritebackCommit(
+  owner: string,
+  repo: string,
+  source: WritebackSource,
+) {
   return useApiMutation<WritebackOutcome, WritebackCommitBody>({
-    fn: (body) => postWritebackCommit(owner, repo, body),
+    fn: (body) => postWritebackCommit(owner, repo, body, source),
     invalidate: () => [writebackKeys.repo(owner, repo)],
     meta: inlineErrorMeta({ inlineError: true }),
   })

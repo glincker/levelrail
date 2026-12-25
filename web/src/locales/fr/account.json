@@ -18,7 +18,7 @@
     "themeLight": "Clair",
     "themeDark": "Sombre",
     "themeOled": "OLED",
-    "landing": "Ouvrir cette page après la connexion",
+    "landing": "Page d'accueil",
     "landingDefault": "Vue d'ensemble du tableau de bord",
     "landingApps": "Apps",
     "landingDatabases": "Bases de données",
@@ -45,7 +45,8 @@
     "landingDeploymentsHint": "Déploiements récents et en cours",
     "landingAlertsHint": "Alertes ouvertes",
     "landingAccountHint": "Cette page",
-    "reset": "Rétablir les valeurs par défaut"
+    "reset": "Rétablir les valeurs par défaut",
+    "moreAppearance": "Plus d'options d'apparence"
   },
   "activity": {
     "title": "Mon activité",
@@ -96,6 +97,7 @@
       "account_provider_unlinked": "Fournisseur de connexion dissocié",
       "account_email_change_requested": "Changement d'e-mail demandé",
       "account_email_changed": "Adresse e-mail modifiée",
+      "account_session_extended": "Session prolongée",
       "account_deleted": "Compte supprimé",
       "step_up_verified": "Identité reconfirmée",
       "step_up_failed": "Échec de la vérification d'identité",
@@ -132,7 +134,6 @@
     "rateLimited": "Trop de demandes de changement d'e-mail. Réessayez dans une heure.",
     "badAddress": "Saisissez une adresse e-mail valide.",
     "notConfigured": "Ce serveur ne peut pas encore envoyer d'e-mail, un changement d'adresse ne peut donc pas être vérifié.",
-    "configure": "Configurer l'e-mail",
     "confirming": "Confirmation de votre nouvelle adresse",
     "confirmed": "Votre adresse e-mail est maintenant {{email}}.",
     "confirmFailed": "Ce lien de confirmation est invalide, expiré ou déjà utilisé. Demandez-en un nouveau.",

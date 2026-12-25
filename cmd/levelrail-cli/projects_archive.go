@@ -65,7 +65,7 @@ func runProjectArchiveExport(client *Client, name, outFile, passFile string, inc
 	if outFile == "" {
 		outFile = name + ".lrx"
 	}
-	f, err := os.OpenFile(outFile, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // the operator names the output file
+	f, err := openSecretFile(outFile, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create %s: %w", outFile, err))
 	}

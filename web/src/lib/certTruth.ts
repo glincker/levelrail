@@ -51,6 +51,24 @@ function toneFor(
   }
 }
 
+// A stored certificate for this name that browsers accept, exact or wildcard.
+export function storedCertTrusted(
+  certs: readonly CertificateStatus[],
+  domain: string,
+): boolean {
+  const host = domain.toLowerCase()
+  const wildcard = `*${host.slice(host.indexOf('.'))}`
+  return certs.some(
+    (c) =>
+      [c.domain, ...(c.sans ?? [])].some((n) => {
+        const name = n.toLowerCase()
+        return name === host || name === wildcard
+      }) &&
+      c.status !== 'expired' &&
+      !certTruth(c).wantsRealCert,
+  )
+}
+
 /** certTruth reduces a stored certificate to what a visitor and an operator need to know. */
 export function certTruth(cert: TruthInput | undefined): CertTruth {
   const kind = kindOf(cert)

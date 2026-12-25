@@ -83,6 +83,11 @@ func (rt *Router) handleSetAppDatabase(w http.ResponseWriter, r *http.Request) {
 	if rt.refuseModelOwned(w, r, name, envVar) {
 		return
 	}
+	release, ok := rt.holdLinkedBranch(w, r, req.DatabaseName)
+	if !ok {
+		return
+	}
+	defer release()
 	att := &store.DatabaseAttachment{DatabaseName: req.DatabaseName, EnvVar: envVar, Field: field}
 	if ok, err := rt.dropAttachmentAPIKey(w, r, name); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
 		rt.internalError(w, "api: set app database: drop previous api key link failed", err, slog.String("name", name))

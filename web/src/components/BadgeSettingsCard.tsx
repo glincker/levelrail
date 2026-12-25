@@ -12,6 +12,7 @@ import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useBadgeSetting, useSetBadgeSetting } from '../queries/badge'
+import { useServerBase } from '../lib/serverAddress'
 
 // Matches the copy-row idiom GitSourceWebhookBanner/cli-access.tsx
 // already established (code block + copy button in a muted bordered
@@ -82,7 +83,8 @@ export function BadgeSettingsCard({ appName }: { appName: string }) {
   const setting = useBadgeSetting(appName)
   const setBadge = useSetBadgeSetting(appName)
   const [footerStyle, setFooterStyle] = useState<FooterStyle>('split')
-  const badgeUrl = `${window.location.origin}/api/v1/apps/${encodeURIComponent(appName)}/badge.svg`
+  const { base } = useServerBase()
+  const badgeUrl = `${base}/api/v1/apps/${encodeURIComponent(appName)}/badge.svg`
 
   function toggle(next: boolean) {
     setBadge.mutate(next, {

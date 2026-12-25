@@ -20,6 +20,7 @@ import {
 } from '../../queries/dns'
 import type { DnsRecordSet } from '../../types/dns'
 import { DeleteRecordDialog, DeleteZoneDialog } from './ConfirmDialogs'
+import { LazyLeftovers } from '../dnsLeftovers/lazy'
 import { DelegationBadge, DelegationPanel } from './DelegationPanel'
 import { DelegationWizard } from './DelegationWizard'
 import { HealthChecksPanel } from './HealthChecksPanel'
@@ -211,6 +212,7 @@ export function ZoneDetail({ zoneRef }: { zoneRef: string }) {
             onEdit={(record) => setModal({ kind: 'record', record })}
             onDelete={(record) => setModal({ kind: 'deleteRecord', record })}
           />
+          <LazyLeftovers zone={zoneRef} />
         </TabsContent>
         <TabsContent value="delegation">
           <DelegationPanel zone={zoneRef} />

@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -1055,6 +1056,10 @@ func (fakeDrainDatabaseStore) ListDesiredDatabasesByNode(context.Context, string
 func (fakeDrainDatabaseStore) ListDesiredDatabasesByProject(context.Context, string) ([]store.DesiredDatabase, error) {
 	return nil, nil
 }
+func (fakeDrainDatabaseStore) StartDatabaseUnlessUpgrading(context.Context, string) error {
+	return nil
+}
+
 func (fakeDrainDatabaseStore) UpdateDatabaseSuspended(context.Context, string, bool) error {
 	return nil
 }
@@ -1163,10 +1168,22 @@ func TestHandleDeleteNode_BlockedByPlacement(t *testing.T) {
 		t.Fatalf("place service: %v", err)
 	}
 
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatalf("seed database: %v", err)
+	}
+	if err := db.UpdateDatabaseNode(ctx, "main", "node_1"); err != nil {
+		t.Fatalf("place database: %v", err)
+	}
+
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodDelete, "/api/v1/nodes/node_1", ""))
 	if rec.Code != http.StatusConflict {
 		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusConflict, rec.Body.String())
+	}
+	for _, want := range []string{"(web)", "(main)"} {
+		if !strings.Contains(rec.Body.String(), want) {
+			t.Errorf("body = %s, want %s named", rec.Body.String(), want)
+		}
 	}
 
 	// Refused delete must not have removed the node.

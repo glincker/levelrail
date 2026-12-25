@@ -16,6 +16,7 @@ import { StatusPill } from '@/components/kit/StatusPill'
 import type { Tone } from '@/components/kit/tone'
 import { Badge } from '@/components/ui/badge'
 import { ProviderWarningChip } from './nodes/ProviderWarningChip'
+import { NodeLifecycleChip } from './nodes/ServerLifecycle'
 import { Button } from '@/components/ui/button'
 import { formatAge } from '../lib/format'
 import type { NodeResource, NodeStatus } from '../types/nodeDetail'
@@ -93,9 +94,7 @@ export function NodeRow({
           {node.is_local ? (
             <Badge variant="info">{t('row.thisServer')}</Badge>
           ) : null}
-          {node.schedulable ? null : (
-            <Badge variant="warning">{t('status.cordoned')}</Badge>
-          )}
+          <NodeLifecycleChip node={node} />
           <NodeMaintenanceBadge nodeId={node.id} />
           <ProviderWarningChip node={node} />
           {node.accepts_app_workloads ? null : (

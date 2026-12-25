@@ -7,7 +7,7 @@ import {
   PencilGlassIcon,
   RotateCcwGlassIcon,
 } from '@thesvg/ui-react'
-import { MASKED_VALUE, type EnvRow } from '../../lib/envRows'
+import { MASKED_VALUE, needsRetype, type EnvRow } from '../../lib/envRows'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -104,41 +104,56 @@ export function EnvVarValue({
     )
   }
 
+  const retype = needsRetype(row)
+
   if (
     replacing ||
+    row.retype ||
     isNew ||
     (row.type === 'plain' && !row.sensitive && row.value !== MASKED_VALUE)
   ) {
     return (
-      <div className="flex min-w-0 items-center gap-1">
+      <div className="flex min-w-0 flex-wrap items-center gap-1">
         <Input
           aria-label={`${t('columns.value')} ${row.key}`}
+          aria-invalid={retype || undefined}
+          aria-describedby={retype ? `retype-${row.id}` : undefined}
           type={row.type === 'secret' || row.sensitive ? 'password' : 'text'}
           autoComplete="off"
           spellCheck={false}
           placeholder={
-            replacing
+            replacing || (row.retype && !isNew)
               ? t('value.replacePlaceholder')
               : t('value.valuePlaceholder')
           }
-          className="font-mono"
+          className="min-w-0 flex-1 font-mono"
           value={row.value === MASKED_VALUE ? '' : row.value}
           onChange={(e) => {
             onChange({ ...row, value: e.target.value })
           }}
         />
-        {replacing ? (
+        {replacing || (row.retype && !isNew) ? (
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
             aria-label={t('actions.cancelReplace')}
             onClick={() => {
-              onChange({ ...row, value: row.original?.value ?? '' })
+              onChange({
+                ...row,
+                type: row.original?.type ?? row.type,
+                value: row.original?.value ?? '',
+                retype: false,
+              })
             }}
           >
             <RotateCcwGlassIcon size="1.4em" />
           </Button>
+        ) : null}
+        {retype ? (
+          <p id={`retype-${row.id}`} className="w-full text-xs text-warning">
+            {t('value.retype')}
+          </p>
         ) : null}
       </div>
     )

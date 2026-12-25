@@ -127,7 +127,7 @@ export function ViewToggle({
     <div
       role="group"
       aria-label={t('viewToggle.label')}
-      className="flex items-center gap-0.5 rounded-lg border border-border p-0.5"
+      className="flex items-center gap-0.5 rounded-lg bg-foreground/5 p-0.5"
     >
       {btn(
         'table',

@@ -71,5 +71,10 @@
     "placeholder": "Dokumentation durchsuchen...",
     "label": "Dokumentation durchsuchen",
     "empty": "Keine Treffer für „{{query}}“. Versuche weniger oder andere Wörter oder durchsuche alle Seiten in der Seitenleiste."
+  },
+  "missing": {
+    "title": "Seite nicht gefunden",
+    "body": "{{path}} ist kein mitgeliefertes Dokument.",
+    "back": "Zurück zur Hilfe"
   }
 }

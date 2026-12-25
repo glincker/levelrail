@@ -260,7 +260,8 @@
     "confirmTitle": "Restore {{version}}?",
     "confirmWithData": "The program and the database go back to how they were at {{time}}. Everything saved since then is discarded. The replaced database is kept on the host.",
     "confirmBinaryOnly": "The program goes back to the earlier release. The database is already compatible, so no saved changes are lost.",
-    "started": "Restoring {{version}} on the host. The result appears in the upgrade attempts above."
+    "started": "Restoring {{version}} on the host. The result appears in the upgrade attempts above.",
+    "summary": "Taken automatically before every upgrade"
   },
   "selfUpgrade": {
     "dbRestored": "The database was restored from the snapshot. {{minutes}} minutes of changes made since the snapshot were rolled back.",

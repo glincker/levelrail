@@ -21,6 +21,8 @@ func runAuditVerify(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs.BoolVar(&allowLinkedOnly, "allow-linked-only", false, "offline mode: accept rows that were only link-checked (keyed or masked rows)")
 	var statusFlag bool
 	fs.BoolVar(&statusFlag, "anchor-status", false, "show the anchor webhook export state instead of verifying")
+	var headFlag bool
+	fs.BoolVar(&headFlag, "anchor-head", false, "print the signed chain head to keep off the server instead of verifying")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, auditVerifyUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -32,6 +34,9 @@ func runAuditVerify(prog string, args []string, stdout, stderr io.Writer, lookup
 		return runAuditVerifyOffline(prog, fileFlag, anchorFlag, keyFlag, allowLinkedOnly, of, stdout, stderr)
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if headFlag {
+		return runAuditAnchorHead(client, jsonOut, of, stdout, stderr)
+	}
 	if statusFlag {
 		return runAuditAnchorStatus(client, jsonOut, of, stdout, stderr)
 	}
@@ -96,6 +101,7 @@ Flags:
   --allow-linked-only     with --file, accept rows that could only be link-checked (keyed or masked rows)
   --key string            Ed25519 public key (base64 or file) the anchor must be signed by (offline mode)
   --range string          limit the report to a chain sequence range, "FROM-TO" (either side may be empty)
+  --anchor-head           print the signed chain head (one export line) to keep off the server, and exit
   --anchor-status         show the anchor webhook export state (last exported sequence, last error) and exit
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)

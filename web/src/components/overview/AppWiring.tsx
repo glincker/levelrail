@@ -10,7 +10,6 @@ import {
   ServerGlassIcon,
   WaypointsGlassIcon,
 } from '@thesvg/ui-react'
-import { StatusPill } from '@/components/kit'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { useOptionalCertificates } from '../../queries/certificates'
@@ -36,7 +35,6 @@ import {
 } from '../pages/wiringKit'
 import { linkedDatabases, registryHost } from './wiringModel'
 import { deriveHeroStatus } from './heroStatus'
-import { ASLEEP_LABEL } from '../../lib/appStatus'
 import { useAppAsleep } from '../../queries/appSleep'
 
 /** Domains listed inline before the rest collapse into a +N. */
@@ -235,7 +233,6 @@ function Center({
   serverOutcome?: { outcome?: string; reason?: string }
 }>) {
   const { t } = useTranslation('appOverview')
-  const { t: tRows } = useTranslation('appRows')
   const git = useGitSource(app.name).data
   const asleep = useAppAsleep(app.name)
   const status = deriveHeroStatus({
@@ -249,23 +246,11 @@ function Center({
   })
   return (
     <div className="relative min-w-0 space-y-2 rounded-lg border border-border bg-muted/30 p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <TruncatedText
-          as="h3"
-          text={app.name}
-          className="text-sm font-semibold"
-        />
-        <StatusPill
-          tone={status.tone}
-          label={
-            status.label === ASLEEP_LABEL
-              ? tRows('status.asleep')
-              : status.label
-          }
-          live={status.live}
-          title={status.title}
-        />
-      </div>
+      <TruncatedText
+        as="h3"
+        text={app.name}
+        className="text-sm font-semibold"
+      />
       <div className="flex flex-wrap gap-1">
         <Badge variant="muted">
           {git ? t('wiring.buildGit') : t('wiring.buildImage')}
@@ -282,7 +267,7 @@ function Center({
         to="/apps/$name/deploy-settings"
         params={{ name: app.name }}
         search={{ panel: 'strategy' }}
-        className={buttonVariants({ size: 'xs' })}
+        className={buttonVariants({ variant: 'outline', size: 'xs' })}
       >
         {t('wiring.openSettings')}
       </Link>

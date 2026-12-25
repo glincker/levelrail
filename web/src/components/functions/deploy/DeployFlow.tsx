@@ -74,7 +74,10 @@ export function DeployFlow({ onClose }: Readonly<{ onClose: () => void }>) {
   const deploy = useDeployFunction()
   const runtimes = useFunctionRuntimes()
   const domains = useQuery(domainsQueryOptions()).data ?? []
-  const preset = findPreset(presetId)
+  // A restored draft names its own starter; the picked card is only component state.
+  const preset = findPreset(
+    values.source === 'starter' ? (values.starter ?? presetId) : presetId,
+  )
 
   const update = useCallback(
     (patch: Partial<FlowValues>) => {
@@ -90,7 +93,9 @@ export function DeployFlow({ onClose }: Readonly<{ onClose: () => void }>) {
         const next = { ...prev, ...patch }
         if (
           !nameTouched &&
-          (patch.repoUrl !== undefined || patch.image !== undefined)
+          (patch.repoUrl !== undefined ||
+            patch.image !== undefined ||
+            patch.source !== undefined)
         ) {
           next.name = suggestName({
             source: next.source,
@@ -150,6 +155,7 @@ export function DeployFlow({ onClose }: Readonly<{ onClose: () => void }>) {
     e.preventDefault()
     if (Object.keys(errors).length > 0 || nameState === 'checking') {
       setShowErrors(true)
+      setStep('details')
       return
     }
     const name = values.name.trim()
@@ -161,6 +167,7 @@ export function DeployFlow({ onClose }: Readonly<{ onClose: () => void }>) {
         ref: values.ref.trim() || DEFAULT_REF,
         directory: values.directory.trim(),
         image: values.source === 'image' ? values.image.trim() : undefined,
+        starter: values.source === 'starter' ? preset.id : undefined,
         port: Number(values.port),
         idleMinutes: idleMinutes(values),
         routeDomain: path ? values.routeDomain : '',
@@ -277,8 +284,20 @@ export function DeployFlow({ onClose }: Readonly<{ onClose: () => void }>) {
           </Button>
         ) : null}
         {step === 'source' ? (
-          <Button type="button" onClick={goNext}>
+          <Button
+            type="button"
+            variant={values.source === 'starter' ? 'outline' : 'default'}
+            onClick={goNext}
+          >
             {t('deploy.next')}
+          </Button>
+        ) : null}
+        {step === 'source' && values.source === 'starter' ? (
+          <Button
+            type="submit"
+            disabled={deploy.isPending || nameState === 'checking'}
+          >
+            {deploy.isPending ? t('deploy.submitting') : t('deploy.now')}
           </Button>
         ) : null}
         {step === 'details' ? (

@@ -93,6 +93,8 @@ func shannon(s string) float64 {
 type match struct {
 	rule  string
 	value string
+	// start and end bound the whole match in the scanned text.
+	start, end int
 }
 
 // matchRules applies every pattern to text.
@@ -108,7 +110,7 @@ func matchRules(text string) []match {
 			if r.ID == RuleURLCredentials && isPlaceholder(val) {
 				continue
 			}
-			out = append(out, match{rule: r.ID, value: val})
+			out = append(out, match{rule: r.ID, value: val, start: loc[0], end: loc[1]})
 		}
 	}
 	return out
@@ -120,9 +122,9 @@ var namedValueRe = regexp.MustCompile(`(?i)\b([a-z][a-z0-9_.-]{2,63})\b["']?\s*[
 // entropyMatches flags high-entropy values assigned to credential-named variables.
 func entropyMatches(line string) []match {
 	var out []match
-	for _, m := range namedValueRe.FindAllStringSubmatch(line, -1) {
-		if entropyValueOK(m[1], m[2]) {
-			out = append(out, match{rule: RuleHighEntropy, value: m[2]})
+	for _, loc := range namedValueRe.FindAllStringSubmatchIndex(line, -1) {
+		if name, value := line[loc[2]:loc[3]], line[loc[4]:loc[5]]; entropyValueOK(name, value) {
+			out = append(out, match{rule: RuleHighEntropy, value: value, start: loc[0], end: loc[1]})
 		}
 	}
 	return out

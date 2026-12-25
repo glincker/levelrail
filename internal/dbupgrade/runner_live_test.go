@@ -92,7 +92,7 @@ func TestRunnerPostgresPatchInPlace_Live(t *testing.T) {
 	lb := liveBackups{db: db}
 	runner := &Runner{
 		Store: db, Catalog: cat, HealthTimeout: 3 * time.Minute, Poll: time.Second,
-		Runtime: &DockerRuntime{Store: db, Docker: rt, Backups: lb, Verifier: lb, CopyVolume: backup.CopyVolume, WipeVolume: backup.WipeVolume, StopWait: 2 * time.Minute},
+		Runtime: &DockerRuntime{Store: db, Docker: rt, Backups: lb, Verifier: lb, CopyVolume: backup.CopyVolume, WipeVolume: backup.WipeVolume, VolumeHasFiles: backup.VolumeHasFiles, StopWait: 2 * time.Minute},
 	}
 	m := &Manager{Store: db, Runner: runner, Advisor: Advisor{Catalog: cat, EOLWarn: DefaultEOLWarn}}
 

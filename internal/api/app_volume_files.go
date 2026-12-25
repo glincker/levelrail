@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/mailcert"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -47,6 +48,20 @@ type volumeFileRestoreRequest struct {
 
 // volumeFileTarget resolves the app's node and the Docker volume, writing the error response on failure.
 func (rt *Router) volumeFileTarget(w http.ResponseWriter, r *http.Request) (VolumeFileNode, string, bool) {
+	nodeRuntime, dockerVolume, ok := rt.volumeRuntime(w, r)
+	if !ok {
+		return nil, "", false
+	}
+	node, ok := nodeRuntime.(VolumeFileNode)
+	if !ok {
+		writeError(w, http.StatusNotImplemented, "the node holding this volume cannot browse volume files")
+		return nil, "", false
+	}
+	return node, dockerVolume, true
+}
+
+// volumeRuntime resolves the runtime of the app's node and the Docker volume, writing the error response on failure.
+func (rt *Router) volumeRuntime(w http.ResponseWriter, r *http.Request) (docker.Runtime, string, bool) {
 	if rt.execRuntime == nil {
 		writeError(w, http.StatusNotImplemented, "volume files are not configured on this control plane")
 		return nil, "", false
@@ -67,12 +82,7 @@ func (rt *Router) volumeFileTarget(w http.ResponseWriter, r *http.Request) (Volu
 		writeError(w, http.StatusBadGateway, "the node holding this volume is not currently reachable")
 		return nil, "", false
 	}
-	node, ok := nodeRuntime.(VolumeFileNode)
-	if !ok {
-		writeError(w, http.StatusNotImplemented, "the node holding this volume cannot browse volume files")
-		return nil, "", false
-	}
-	return node, dockerVolume, true
+	return nodeRuntime, dockerVolume, true
 }
 
 const (

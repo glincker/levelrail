@@ -6,8 +6,10 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/docker"
 )
 
 var secretIDRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`)
@@ -41,9 +43,31 @@ func writeSecrets(dir string, secrets map[string][]byte) ([]string, error) {
 	return out, nil
 }
 
+// refuseLocalBases stops a pulling build that names a localhost/ image: Buildah reads those from
+// its own storage whatever the pull policy says.
+func refuseLocalBases(dockerfile string, args map[string]string) error {
+	images, err := build.ExternalImages(dockerfile, args)
+	if err != nil {
+		// Untrusted source already passed this same scan before dispatch; a trusted file may use more syntax.
+		return nil //nolint:nilerr // see above
+	}
+	for _, image := range images {
+		if strings.HasPrefix(strings.ToLower(image), "localhost/") {
+			return fmt.Errorf("buildah: base image %q exists only on the build node, so it cannot be pulled", image)
+		}
+	}
+	return nil
+}
+
 // buildArgv is the explicit argument list for `buildah build`; secrets appear only as file references.
 func buildArgv(req build.Request, dockerfile, isolation, platform string, secretArgs []string) ([]string, error) {
-	argv := []string{"build", "--layers", "--format", "docker", "--label", ownerLabel + "=true", "-t", req.Tag, "-f", dockerfile}
+	argv := []string{"build", "--layers", "--format", "docker", "--label", ownerLabel + "=true", "--label", docker.ImageBuiltLabel + "=true", "-t", req.Tag, "-f", dockerfile}
+	if req.PullBase {
+		if err := refuseLocalBases(dockerfile, req.BuildArgs); err != nil {
+			return nil, err
+		}
+		argv = append(argv, "--pull=always")
+	}
 	if req.NoCache {
 		argv = append(argv, "--no-cache")
 	}

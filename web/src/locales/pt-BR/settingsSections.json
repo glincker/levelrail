@@ -28,7 +28,6 @@
       "features": {
         "title": "Configuração de recursos",
         "description": "Recursos opcionais do backend e se esta instância os configurou.",
-        "summary": "{{configured}} de {{total}} configurados",
         "keywords": "recursos segredos métricas logs alertas docker",
         "secrets": "Segredos (variáveis de ambiente criptografadas)",
         "telemetry": "Métricas e logs",

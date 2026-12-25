@@ -1,0 +1,54 @@
+{
+  "title": {
+    "disable": "停用 {{name}}？",
+    "remove": "删除 {{name}}？"
+  },
+  "subtitle": {
+    "disable": "插件将停止，并保留其批准。",
+    "remove": "插件将停止并被删除。"
+  },
+  "loading": "正在检查哪些地方在使用它",
+  "none": "未发现使用此插件的内容。",
+  "notChecked": "无法检查：{{list}}",
+  "source": {
+    "channels": "通知渠道",
+    "rules": "告警规则",
+    "deploy_targets": "部署通知",
+    "routes": "告警路由",
+    "on_call": "值班表",
+    "dns": "DNS 设置",
+    "servers": "服务器",
+    "panels": "仪表板面板"
+  },
+  "channel": "渠道 {{name}} 将停止投递",
+  "channelOff": "渠道 {{name}}（已关闭）",
+  "move": "移到其他渠道",
+  "rule": "{{app}} 的告警规则 {{name}}",
+  "deploy": "{{app}} 的部署通知",
+  "route": "告警路由 {{name}}",
+  "onCall": "值班表 {{name}}",
+  "onCallNote": "移动渠道不会修改值班表，请在值班页面中编辑。",
+  "deviceLogin": "登录批准通知",
+  "inlineRule": "{{app}} 的告警规则 {{name}} 通过此插件发送，请为它指定其他渠道。",
+  "dns": "DNS 记录通过此插件写入。",
+  "useBuiltinDns": "使用内置 DNS",
+  "server": "服务器 {{name}} 由此插件创建，状态 {{status}}，上次确认 {{at}}。请先删除它，或保留插件。",
+  "openServer": "打开服务器",
+  "openServers": "打开服务器列表",
+  "panels": "将消失的仪表板面板：{{list}}",
+  "cancel": "取消",
+  "confirm": {
+    "disable": "停用插件",
+    "remove": "删除插件"
+  },
+  "anyway": {
+    "disable": "仍然停用",
+    "remove": "仍然删除"
+  },
+  "done": {
+    "disable": "已停用 {{name}}",
+    "remove": "已删除 {{name}}"
+  },
+  "unreadable": "无法读取哪些内容在使用此插件，可能仍有内容依赖它。",
+  "retry": "重试"
+}

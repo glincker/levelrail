@@ -325,13 +325,15 @@
     "signingIn": "Entrando...",
     "continue": "Continuar",
     "signingInAs": "Entrando como <name>{{name}}</name>",
-    "notYou": "Não é você?"
+    "notYou": "Não é você?",
+    "remember": "Manter conectado",
+    "rememberHint": "Dura {{days}}. Só em um dispositivo confiável."
   },
   "otherWays": {
     "label": "Outras formas de entrar",
     "code": "Usar um código",
     "terminal": "Usar seu terminal",
-    "terminalNeeds": "Só funciona se a CLI já estiver conectada a este servidor.",
+    "terminalNeeds": "Execute no seu computador, onde a CLI já está conectada a este servidor.",
     "terminalOpens": "Uma aba do navegador abre já conectada.",
     "terminalFallback": "A CLI ainda não está conectada? Conecte:",
     "noEmail": "O e-mail não está configurado aqui, então um código de acesso só chega a um painel já conectado. Caso contrário, use sua senha, seu terminal ou o host do servidor.",
@@ -369,7 +371,28 @@
     "exists": "Já existe uma conta de administrador",
     "switchToSignIn": "Mudar para Entrar",
     "submit": "Criar conta de administrador",
-    "submitting": "Criando conta..."
+    "submitting": "Criando conta...",
+    "tokenFromLink": "Do seu link",
+    "tokenChange": "Alterar",
+    "tokenHelp": "Onde encontro?",
+    "tokenPaste": "Colar token ou link de configuração",
+    "tokenPlaceholder": "Cole o token ou o link completo",
+    "pasteFailed": "O navegador bloqueou a área de transferência. Cole com o teclado.",
+    "usernameSuggestions": "Nomes de usuário sugeridos",
+    "usernameHint": "Um e-mail também funciona e permite redefinir a senha por e-mail.",
+    "usernameCharacters": "Sem espaços ou caracteres ocultos",
+    "usernameLong": "No máximo {{max}} caracteres",
+    "generate": "Gerar uma senha forte",
+    "generated": "Senha forte preenchida. Salve-a antes de continuar.",
+    "generatedCopy": "Copiar senha",
+    "strength": {
+      "label": "Força da senha",
+      "level0": "Vazia",
+      "level1": "Fraca",
+      "level2": "Razoável",
+      "level3": "Boa",
+      "level4": "Forte"
+    }
   },
   "invite": {
     "title": "Você foi convidado para {{name}}",
@@ -397,5 +420,10 @@
     "used": "Ele foi aceito ou retirado. Se você já definiu uma senha, faça login.",
     "existsTitle": "Você já tem uma conta",
     "exists": "Já existe uma conta com este e-mail. Faça login."
+  },
+  "welcome": {
+    "title": "Boas-vindas ao {{name}}",
+    "line": "Seu servidor está pronto. Vamos colocar algo seu nele.",
+    "start": "Começar"
   }
 }

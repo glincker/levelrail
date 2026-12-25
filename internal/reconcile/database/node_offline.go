@@ -28,7 +28,7 @@ func NewNodeOfflineController(dbName, nodeName string, since time.Time) *NodeOff
 }
 
 // Name matches the real controller so the condition replaces its status row.
-func (c *NodeOfflineController) Name() string { return "database/" + c.dbName }
+func (c *NodeOfflineController) Name() string { return ControllerName(c.dbName) }
 
 // Reconcile implements reconcile.Controller.
 func (c *NodeOfflineController) Reconcile(context.Context) (reconcile.Result, error) {

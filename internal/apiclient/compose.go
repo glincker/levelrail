@@ -27,6 +27,9 @@ type ComposeStackService struct {
 	Reason           string   `json:"reason,omitempty"`
 	Message          string   `json:"message,omitempty"`
 	Since            string   `json:"since,omitempty"`
+	// Protected members refuse a deploy or rollback that would change or remove them.
+	Protected       bool   `json:"protected,omitempty"`
+	ProtectedReason string `json:"protected_reason,omitempty"`
 }
 
 // ComposeStack mirrors GET /api/v1/apps/{name}/compose.
@@ -66,6 +69,8 @@ type ComposeStackDeploy struct {
 	Protection *TemplateInstallProtection `json:"protection,omitempty"`
 	// ManagedDatabase names the managed database a template install created.
 	ManagedDatabase string `json:"managed_database,omitempty"`
+	// Setup says how a template install handled the first login and mail.
+	Setup *TemplateSetupResult `json:"setup,omitempty"`
 }
 
 // ComposeRollbackResult mirrors POST /api/v1/apps/{name}/compose/rollback.
@@ -129,6 +134,24 @@ type TemplateInstallRequest struct {
 	// ManagedDatabase replaces the bundled database with a managed one, named DatabaseName or after the app.
 	ManagedDatabase bool   `json:"managed_database,omitempty"`
 	DatabaseName    string `json:"database_name,omitempty"`
+	// Mail sends the template's mail through a connected provider; it needs a root account.
+	Mail *TemplateMailRequest `json:"mail,omitempty"`
+	// HoldSetup keeps the app behind the built-in sign-in until its setup is done; nil lets the server decide.
+	HoldSetup *bool `json:"hold_setup,omitempty"`
+}
+
+// TemplateMailRequest connects a sending provider while a template installs.
+type TemplateMailRequest struct {
+	ProviderID string `json:"provider_id"`
+	From       string `json:"from,omitempty"`
+}
+
+// TemplateSetupResult mirrors internal/api's templateSetupResult.
+type TemplateSetupResult struct {
+	Service      string   `json:"service,omitempty"`
+	Held         bool     `json:"held"`
+	HoldReason   string   `json:"hold_reason,omitempty"`
+	MailServices []string `json:"mail_services,omitempty"`
 }
 
 // NodeRefFields splits a --node value into the node_id or node_selector request field.
@@ -148,6 +171,11 @@ func profilesQuery(profiles []string) string {
 
 // DeployComposeStackOnNode is DeployComposeStack pinned to a node by name, id or label selector.
 func (c *Client) DeployComposeStackOnNode(ctx context.Context, name string, composeYAML []byte, profiles []string, node string) (ComposeStackDeploy, error) {
+	return c.DeployComposeStackWithVariables(ctx, name, composeYAML, profiles, node, nil)
+}
+
+// DeployComposeStackWithVariables also sends values for the file's ${VAR} forms.
+func (c *Client) DeployComposeStackWithVariables(ctx context.Context, name string, composeYAML []byte, profiles []string, node string, variables map[string]string) (ComposeStackDeploy, error) {
 	var out ComposeStackDeploy
 	q := url.Values{}
 	if len(profiles) > 0 {
@@ -162,15 +190,37 @@ func (c *Client) DeployComposeStackOnNode(ctx context.Context, name string, comp
 	if len(q) > 0 {
 		path += "?" + q.Encode()
 	}
+	if len(variables) > 0 {
+		err := c.do(ctx, http.MethodPost, path, composeVariablesBody{ComposeYAML: string(composeYAML), Variables: variables}, &out)
+		return out, err
+	}
 	err := c.postYAML(ctx, path, composeYAML, &out)
 	return out, err
 }
 
+// composeVariablesBody is the JSON form of a compose deploy.
+type composeVariablesBody struct {
+	ComposeYAML string            `json:"compose_yaml"`
+	Variables   map[string]string `json:"variables"`
+}
+
+// DeployComposeWithVariables is DeployCompose with values for the file's ${VAR} forms.
+func (c *Client) DeployComposeWithVariables(ctx context.Context, name string, composeYAML []byte, variables map[string]string) (ComposeDeployResult, error) {
+	if len(variables) == 0 {
+		return c.DeployCompose(ctx, name, composeYAML)
+	}
+	var out ComposeDeployResult
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/compose", composeVariablesBody{ComposeYAML: string(composeYAML), Variables: variables}, &out)
+	return out, err
+}
+
+const composePreviewPath = "/api/v1/compose/preview"
+
 // postYAML sends a raw YAML body, which do() (JSON only) cannot.
 func (c *Client) postYAML(ctx context.Context, path string, body []byte, out any) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+path, bytes.NewReader(body)) //nolint:gosec // c.baseURL is the operator-supplied API target, same as do()
+	req, err := c.newRequest(ctx, http.MethodPost, path, bytes.NewReader(body))
 	if err != nil {
-		return fmt.Errorf("build request: %w", err)
+		return err
 	}
 	req.Header.Set("Content-Type", "text/yaml")
 	if c.token != "" {
@@ -197,7 +247,7 @@ func (c *Client) DeployComposeStack(ctx context.Context, name string, composeYAM
 // PreviewCompose calls POST /api/v1/compose/preview.
 func (c *Client) PreviewCompose(ctx context.Context, composeYAML []byte, profiles []string) (ComposePreview, error) {
 	var out ComposePreview
-	err := c.postYAML(ctx, "/api/v1/compose/preview"+profilesQuery(profiles), composeYAML, &out)
+	err := c.postYAML(ctx, composePreviewPath+profilesQuery(profiles), composeYAML, &out)
 	return out, err
 }
 

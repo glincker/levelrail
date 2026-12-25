@@ -26,7 +26,8 @@
     "last1": "Last hour",
     "last24": "Last 24 hours",
     "last168": "Last 7 days",
-    "last720": "Last 30 days"
+    "last720": "Last 30 days",
+    "search": "Search titles"
   },
   "list": {
     "empty": "No errors in this window. Once your SDK reports one it shows up here.",
@@ -39,7 +40,71 @@
     "deploy": "Deploy {{id}}",
     "emptyTitle": "No errors",
     "emptyOff": "Error tracking is off for this app, so nothing is collected. Turn it on to get a DSN.",
-    "emptyAction": "Set up error tracking"
+    "emptyAction": "Set up error tracking",
+    "noMatch": "No issue title matches the search.",
+    "select": "Select {{title}}"
+  },
+  "bulk": {
+    "label": "Change several errors",
+    "selectShown": "Select all shown",
+    "selected": "{{selected}} of {{shown}} shown selected",
+    "noAccess": "You do not have access to change the status of errors.",
+    "confirmTitle": {
+      "resolved_one": "Resolve {{count}} error?",
+      "resolved_other": "Resolve {{count}} errors?",
+      "ignored_one": "Ignore {{count}} error?",
+      "ignored_other": "Ignore {{count}} errors?",
+      "open_one": "Reopen {{count}} error?",
+      "open_other": "Reopen {{count}} errors?"
+    },
+    "confirmBody": {
+      "resolved": "A resolved error opens again if it happens again.",
+      "ignored_one": "Ignoring also hides later events of this error. It stays hidden until you reopen it.",
+      "ignored_other": "Ignoring also hides later events of these errors. They stay hidden until you reopen them.",
+      "open": "Reopened errors show in the open list again."
+    },
+    "title": {
+      "resolved": "Resolving errors",
+      "ignored": "Ignoring errors",
+      "open": "Reopening errors",
+      "undo": "Undoing the change"
+    },
+    "progress": "{{processed}} of {{total}} processed",
+    "keepOpen": "Keep this page open until the run ends.",
+    "done": {
+      "resolved_one": "{{count}} resolved.",
+      "resolved_other": "{{count}} resolved.",
+      "ignored_one": "{{count}} ignored.",
+      "ignored_other": "{{count}} ignored.",
+      "open_one": "{{count}} reopened.",
+      "open_other": "{{count}} reopened.",
+      "undo_one": "{{count}} restored.",
+      "undo_other": "{{count}} restored."
+    },
+    "changed_one": "{{count}} changed since and was left as it is.",
+    "changed_other": "{{count}} changed since and were left as they are.",
+    "gone_one": "{{count}} no longer exists.",
+    "gone_other": "{{count}} no longer exist.",
+    "left_one": "{{count}} not confirmed as changed.",
+    "left_other": "{{count}} not confirmed as changed.",
+    "stopped": {
+      "auth": "Stopped: your session ended. Sign in again.",
+      "forbidden": "Stopped: you do not have access to change errors.",
+      "limited": "Stopped: too many requests. Wait a moment and try again."
+    },
+    "state": {
+      "changed": "Changed since, left as it is",
+      "gone": "No longer exists",
+      "refused": "Refused",
+      "unclear": "Unclear, check it in the list",
+      "notSent": "Not sent"
+    },
+    "undo": "Undo",
+    "close": "Close",
+    "leaveTitle": "Stop the run?",
+    "leaveBody": "Errors that were not sent yet stay as they are.",
+    "leave": "Stop and leave",
+    "stay": "Keep running"
   },
   "level": {
     "fatal": "Fatal",
@@ -73,5 +138,30 @@
     "emptyBody": "Run this from your project, with the release your SDK reports.",
     "files_one": "{{count}} file",
     "files_other": "{{count}} files"
+  },
+  "suspects": {
+    "title": "Likely cause",
+    "copy": "Copy as issue",
+    "deploy": "Deploy {{ref}}",
+    "live": "Live",
+    "byRelease": "The error reported this release",
+    "byTime": "Live when the error first appeared",
+    "likely": "Likely",
+    "files": "Changes {{files}}",
+    "loadError": "Could not find the likely cause: {{message}}",
+    "notes": {
+      "no_deploy": "No recorded deploy was live when this error first appeared.",
+      "deploy_in_progress": "Another deploy was in progress when this error first appeared, so it may belong to that one.",
+      "no_previous": "This is the oldest recorded deploy, so there is nothing to compare it with.",
+      "same_commit": "This deploy runs the same commit as the one before it. Look at its settings and variables instead.",
+      "no_commit": "One of the two deploys has no recorded commit, so commits cannot be listed.",
+      "no_source": "This app has no connected git source, so commits cannot be listed.",
+      "history_unavailable": "The git provider did not return the commit history.",
+      "out_of_range": "The previous deploy's commit is not in the recent history of this one, so commits cannot be listed.",
+      "files_unavailable": "The changed files could not be read from the git provider, so commits are in date order only.",
+      "no_stack_files": "The stack trace names no file of this app, so commits are in date order only.",
+      "no_match": "No listed commit changes a file in the stack trace.",
+      "commits_truncated": "Only the newest commits of this deploy are listed."
+    }
   }
 }

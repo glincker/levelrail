@@ -12,6 +12,7 @@ import (
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 const (
@@ -176,7 +177,7 @@ func (rt *Router) handleSetGitSSHKey(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	case req.TrustOnFirstUse:
-		hostKey, err = gitsshkey.ScanHostKey(r.Context(), hostPort, envDuration(envGitSSHScanTTL, defaultSSHScan), rt.sshScanAllow(r.Context()))
+		hostKey, err = gitsshkey.ScanHostKey(r.Context(), hostPort, envDuration(envGitSSHScanTTL, defaultSSHScan), rt.sshScanAllow(r.Context()), netguard.NeverAllowed)
 		if errors.Is(err, gitsshkey.ErrBlockedScanTarget) {
 			writeError(w, http.StatusBadRequest, "that host resolves to an internal address; paste its host_key instead, or list the network in the git.ssh_scan_allow_internal setting")
 			return

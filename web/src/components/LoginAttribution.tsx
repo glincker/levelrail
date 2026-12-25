@@ -2,7 +2,7 @@ import type { SVGProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StudioMark } from './StudioMark'
 
-const STUDIO_URL = 'https://glincker.com'
+const STUDIO_URL = 'https://glinr.com'
 const THEAUTH_URL = 'https://github.com/glincker/theauth'
 
 // thesvg.org slug "theauth", mono variant.
@@ -49,7 +49,7 @@ const linkClass =
 export function LoginAttribution() {
   const { t } = useTranslation('signIn')
   return (
-    <div className="relative z-10 flex flex-col items-start gap-2 pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex w-full items-center justify-between gap-2 text-xs text-muted-foreground">
       <a
         href={THEAUTH_URL}
         target="_blank"

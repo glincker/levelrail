@@ -183,6 +183,32 @@ levelrail-cli apps set-node <app-name> <this control plane's own node id>
 levelrail-cli apps clear-node <app-name>
 ```
 
+## Rename an app's domain
+
+```sh
+levelrail-cli domains rename web old.example.com new.example.com --dry-run
+levelrail-cli domains rename web old.example.com new.example.com
+```
+
+The command shows its plan and asks before it changes anything (`--yes` skips the question). It reads what the old name answers, adds the new name, waits until it serves over HTTPS, replaces the old host name in the app's variables, restarts the app, waits until it is healthy, and then redirects the old name with a `308` that keeps the path. `--keep-old` leaves the old name serving instead, and `--timeout` bounds each wait.
+
+It stops before changing anything when:
+
+- the old name has basic auth, a login gate, firewall or rate limit rules, country rules, a traffic shield, path forwarding, maintenance mode, or a policy the command does not know, and the new name is not proven to have the same. Basic auth passwords cannot be compared, so move basic auth by hand.
+- the old name's reach mode is anything other than direct, DNS-01 or undetermined, and the new name does not have the same mode. A tailnet name cannot be checked over the public internet, so the command always stops for it. For tunnel names, add the new name, set tunnel mode on it, and use `--allow-proxied`.
+- the old name answers `401`, `403` or a redirect to another host. That is what an access proxy in front of the name looks like, for example Cloudflare Access. Protect the new name the same way and add it first. The command goes on only when both names answer the same.
+- the old name's answer cannot be read, or a setting cannot be read.
+- saved changes are waiting for a restart, including ones an interrupted rename left. Apply them or change them back first.
+- the domain belongs to an environment domain set or a compose service.
+
+It stops after adding the new name, and before it touches variables, when the new name does not serve in time or resolves to a proxy such as Cloudflare. Behind a proxy the command cannot see which server the name reaches. Check that the proxy sends the new name to this server, then run it again with `--allow-proxied`. After such a stop the new name stays attached and open, and the message has the command that removes it.
+
+It sets no redirect when the new name redirects back to the old one, or answers differently from what the old name answered before. An access rule in the proxy that lets this server or your computer through cannot be seen this way, so check rules at the proxy yourself.
+
+If the save, the restart or the health check fails, the command saves the old values again, except for a variable somebody else changed meanwhile. It restarts the app only when the new values may already be live and no other saved change would go live with them. It says what it did, and does not wait for the app to be healthy on the old values, so check that yourself. An app that has no record of the variables it runs with also stops here: redeploy it once, then run the command again.
+
+Only whole host names are replaced, and email addresses are left alone. Masked and secret variables are listed as not checked. Build-time variables need a new build. Change callback addresses at login providers, webhooks at other services and an `app.yaml` that names the old domain yourself.
+
 ## Domains without an app
 
 A domain does not have to belong to an app. A [standalone domain](/standalone-domains) proxies to a port on this server, an address on your network, an external URL, another app's port or a container, and gets every per-domain feature on this page. In the dashboard, **Add domain** offers **Proxy to a port or URL** next to **Route to an app**; from the CLI:
@@ -227,7 +253,7 @@ Every proxied domain gets the same edge policy, on by default. All of it is tune
 
 A config reload (a new domain, a deploy cutover) does not cut open WebSockets, server-sent events or slow responses. Idle keep-alive connections are closed and clients reconnect. A stream still ends when the container serving it stops.
 
-Request limits and the trusted proxy list can also be changed without a restart: Domains, Platform settings, "Request limits and trusted proxies" in the dashboard, `levelrail-cli settings edge get|set|fix`, or `GET`/`PUT /api/v1/settings/ingress/edge` (changing needs root). A saved value applies on the next reconcile and an environment variable above, when set, wins and shows as locked. Header size, the header read timeout and the idle timeout belong to the shared HTTP server, so they are instance wide. The request body cap can also be set per app: the Request size cap card on the app's Domains tab, `levelrail-cli ingress-limits show|set|clear APP`, or `GET`/`PUT /api/v1/apps/{name}/ingress-limits`. An app cap replaces the instance cap for that app's domains.
+Request limits and the trusted proxy list can also be changed without a restart: Domains, Platform settings, "Request limits and trusted proxies" in the dashboard, `levelrail-cli settings edge get|set|fix`, or `GET`/`PUT /api/v1/settings/ingress/edge` (changing needs root). A saved value applies on the next reconcile and an environment variable above, when set, wins and shows as locked. Trusting another proxy asks for confirmation (`--confirm-weakening`, or `confirm_weakening` in the API), and once `ingress.trusted_proxies` is saved in the runtime settings the list can only be changed there. Header size, the header read timeout and the idle timeout belong to the shared HTTP server, so they are instance wide. The request body cap can also be set per app: the Request size cap card on the app's Domains tab, `levelrail-cli ingress-limits show|set|clear APP`, or `GET`/`PUT /api/v1/apps/{name}/ingress-limits`. An app cap replaces the instance cap for that app's domains.
 
 Per-app monthly spend caps (warn at 50, 80 and 100 percent by default, with throttle or pause only when you opt in per app) are described in [Spend caps](/spend-caps); the cap card sits on the app's Deploys tab.
 

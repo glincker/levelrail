@@ -33,7 +33,8 @@
     "redeployServiceLabel": "Пересоздать {{service}}",
     "redeployAll": "Пересоздать все",
     "redeployStarted": "Пересоздание: {{services}}",
-    "loadFailed": "Не удалось загрузить состояние стека: {{message}}"
+    "loadFailed": "Не удалось загрузить состояние стека: {{message}}",
+    "restartUnhealthy": "Перезапустить неисправные ({{n}})"
   },
   "rollback": {
     "button": "Откатить",
@@ -217,5 +218,35 @@
       "not_covered": "не охвачено",
       "pending_approval": "ожидает одобрения"
     }
+  },
+  "serviceActions": {
+    "menu": "Действия для {{service}}",
+    "restart": "Перезапустить",
+    "stop": "Остановить",
+    "start": "Запустить",
+    "restarted": "Перезапуск {{service}}",
+    "stopped": "Остановка {{service}}",
+    "started": "Запуск {{service}}",
+    "stopTitle": "Остановить {{service}}?",
+    "stopDescription": "Сервис будет выключен, пока вы не запустите его снова.",
+    "stopDependents": "От него зависят сервисы: {{names}}",
+    "stopConfirm": "Остановить сервис"
+  },
+  "rollbackDiff": {
+    "tooLarge": "Изменения слишком велики, чтобы сравнить их здесь",
+    "loading": "Сравнение файлов...",
+    "failed": "Не удалось сравнить файлы: {{message}}",
+    "none": "Изменений в файле нет",
+    "images": "Изменения образов",
+    "image": "{{service}}: {{from}} на {{to}}",
+    "imageAdded": "{{service}}: добавляется {{to}}",
+    "imageRemoved": "{{service}}: удаляется {{from}}",
+    "lines": "Показать изменения файла (добавлено: {{added}}, удалено: {{removed}})"
+  },
+  "locked": {
+    "badge": "Защищено",
+    "notice": "Эти сервисы защищены. Деплой или откат, который изменит или удалит один из них, отклоняется, пока вы не снимете защиту.",
+    "item": "{{service}}: {{reason}}",
+    "unlock": "Снять защиту: {{cliName}} apps unprotect {{service}}"
   }
 }

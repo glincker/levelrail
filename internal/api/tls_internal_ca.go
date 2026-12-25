@@ -34,27 +34,50 @@ type internalCAResponse struct {
 func (rt *Router) registerTLSInternalCARoutes(mux *http.ServeMux) {
 	// ref: 76b716de48ca
 	mux.HandleFunc("GET /api/v1/tls/internal-ca", rt.requireAbility(AbilityRead, rt.handleGetInternalCA))
+	mux.HandleFunc("GET /api/v1/tls/internal-ca/file", rt.requireAbility(AbilityRead, rt.handleInternalCAFile))
+	mux.HandleFunc("GET /api/v1/tls/internal-ca/link", rt.requireAbility(AbilityRead, rt.handleInternalCALink))
+	mux.HandleFunc("GET /api/v1/hooks/internal-ca/{token}/{file}", rt.handleInternalCALinkFile)
+}
+
+var (
+	errNoCertStorage = errors.New("certificate storage is not available on this server")
+	errNoInternalCA  = errors.New("no internal certificate authority yet: it is created when the first internal name is served over HTTPS")
+)
+
+// readInternalCA returns the stored root certificate; the key beside it in storage is never read.
+func (rt *Router) readInternalCA(ctx context.Context) (internalCAResponse, error) {
+	reader, ok := rt.certs.(certStorageReader)
+	if !ok {
+		return internalCAResponse{}, errNoCertStorage
+	}
+	value, err := reader.GetCertStorageValue(ctx, internalCARootKey)
+	if errors.Is(err, store.ErrCertStorageKeyNotFound) {
+		return internalCAResponse{}, errNoInternalCA
+	}
+	if err != nil {
+		return internalCAResponse{}, err
+	}
+	return parseInternalCA(value.Value)
+}
+
+// loadInternalCA is readInternalCA for signed-in routes: it writes the error answer itself.
+func (rt *Router) loadInternalCA(w http.ResponseWriter, r *http.Request) (internalCAResponse, bool) {
+	ca, err := rt.readInternalCA(r.Context())
+	if errors.Is(err, errNoCertStorage) || errors.Is(err, errNoInternalCA) {
+		writeError(w, http.StatusNotFound, err.Error())
+		return ca, false
+	}
+	if err != nil {
+		rt.internalError(w, "api: read internal CA failed", err)
+		return ca, false
+	}
+	return ca, true
 }
 
 // handleGetInternalCA returns the public root certificate of the built-in authority for internal names.
 func (rt *Router) handleGetInternalCA(w http.ResponseWriter, r *http.Request) {
-	reader, ok := rt.certs.(certStorageReader)
+	res, ok := rt.loadInternalCA(w, r)
 	if !ok {
-		writeError(w, http.StatusNotFound, "certificate storage is not available on this server")
-		return
-	}
-	value, err := reader.GetCertStorageValue(r.Context(), internalCARootKey)
-	if errors.Is(err, store.ErrCertStorageKeyNotFound) {
-		writeError(w, http.StatusNotFound, "no internal certificate authority yet: it is created when the first internal name is served over HTTPS")
-		return
-	}
-	if err != nil {
-		rt.internalError(w, "api: read internal CA failed", err)
-		return
-	}
-	res, err := parseInternalCA(value.Value)
-	if err != nil {
-		rt.internalError(w, "api: parse internal CA failed", err)
 		return
 	}
 	certs, err := rt.certificateStatuses(r)

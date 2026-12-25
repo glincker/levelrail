@@ -1,6 +1,6 @@
 import { EmptyState } from '@/components/ui/empty-state'
 import { useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import {
@@ -65,6 +65,7 @@ function reasonLabel(reason: string, t: TFunction<'settings'>): string {
 function DrReportPage() {
   const { t } = useTranslation('settings')
   const { t: ts } = useTranslation('settingsSections')
+  const { t: tRehearsal } = useTranslation('recoveryRehearsal')
   const { data: saved, isLoading } = useRehydrateReport()
   const plan = useRehydratePlan()
   const run = useRehydrateRun()
@@ -151,6 +152,14 @@ function DrReportPage() {
                       {t('rehydrate.run')}
                     </Button>
                   ) : null}
+                  <Button
+                    variant="ghost"
+                    render={
+                      <Link to="/settings/control-plane-backup" hash="offbox" />
+                    }
+                  >
+                    {tRehearsal('openFromReport')}
+                  </Button>
                 </div>
                 {confirming ? (
                   <Banner variant="warning" title={t('rehydrate.confirmTitle')}>

@@ -1,4 +1,5 @@
 {
+  "dnsElsewhere": "Le DNS de {{zone}} est chez {{provider}}, sur un compte non connecté ici.",
   "readOnlyNotice": "Vous avez un accès en lecture seule. Demandez à un administrateur l'accès au déploiement pour modifier ces paramètres.",
   "authGate": {
     "badgeOn": "Contrôle d'accès actif",
@@ -248,10 +249,32 @@
     "notReachable": "Pas encore accessible.",
     "error": "Impossible de générer la configuration"
   },
+  "hero": {
+    "reach": {
+      "ip": "Accessible par l'IP du serveur {{value}}",
+      "domain": "Accessible à {{value}}",
+      "tunnel": "Accessible via un tunnel Cloudflare"
+    },
+    "statsLabel": "Résumé des domaines",
+    "statDomains": "Domaines",
+    "statAttention": "À vérifier",
+    "statExpiring": "Expire bientôt",
+    "httpsOn": "Oui",
+    "httpsOff": "Non"
+  },
+  "next": {
+    "attentionTitle_one": "{{count}} domaine demande attention",
+    "attentionTitle_other": "{{count}} domaines demandent attention",
+    "attentionBody": "Un problème de certificat, de redirection ou de routage a été détecté.",
+    "show": "Les afficher",
+    "httpsTitle": "Activer HTTPS",
+    "dashboardTitle": "Donner au tableau de bord son propre domaine"
+  },
   "page": {
     "title": "Domaines",
     "description": "Chaque domaine routé vers vos applications.",
     "helpLabel": "Guide des domaines et de l'entrée",
+    "railLabel": "Accès au serveur",
     "add": "Ajouter un domaine",
     "count_one": "{{count}} domaine",
     "count_other": "{{count}} domaines",
@@ -261,6 +284,7 @@
     "noMatchBody": "Vérifiez l'orthographe ou effacez le filtre.",
     "clearSearch": "Effacer le filtre",
     "col": {
+      "health": "État",
       "domain": "Domaine",
       "app": "Application",
       "dns": "DNS",
@@ -330,7 +354,6 @@
       "open": "Ouvrir {{domain}} dans un nouvel onglet",
       "dnsRecord": "Afficher l'enregistrement DNS",
       "diagnose": "Diagnostiquer",
-      "hideDiagnose": "Masquer le diagnostic",
       "copy": "Copier le domaine",
       "copied": "Domaine copié",
       "recheck": "Revérifier le DNS",
@@ -410,6 +433,7 @@
       "target_unavailable": "Non routé : sa cible est indisponible."
     },
     "filter": {
+      "expiring": "Expire bientôt",
       "label": "Filtrer par statut",
       "all": "Tous",
       "attention": "Nécessite une action",
@@ -680,6 +704,8 @@
     "doneLabel": "Terminé"
   },
   "serverAddress": {
+    "nasPorts": "Les ports 80 et 443 appartiennent au système du NAS. Levelrail écoute sur {{http}} (HTTP), {{https}} (HTTPS) et {{dashboard}} (tableau de bord).",
+    "nasTunnel": "Configurer un tunnel",
     "title": "Adresse du serveur",
     "ipv4": "IPv4",
     "ipv6": "IPv6",
@@ -707,7 +733,9 @@
     "recordValue": "Valeur",
     "orInstead": "ou à la place",
     "recordsNone": "Définissez une adresse publique pour voir l'enregistrement à créer.",
-    "dnsStatus": "Statut DNS"
+    "dnsStatus": "Statut DNS",
+    "unset": "L'adresse publique de ce serveur n'est pas définie.",
+    "unsetLink": "Définir l'adresse du serveur"
   },
   "enforcement": {
     "savedNotEnforced": "Enregistré, non appliqué",
@@ -867,16 +895,6 @@
     "reset": "Utiliser la valeur du serveur",
     "saved": "Plafond de taille des requêtes enregistré."
   },
-  "banner": {
-    "description": "Pointez votre propre adresse web vers une application. Les certificats HTTPS sont configurés pour vous.",
-    "diagram": {
-      "domain": "app.exemple.com",
-      "certificate": "certificat",
-      "server": "serveur",
-      "browser": "navigateur"
-    },
-    "noAppsAction": "Nouvelle application"
-  },
   "editor": {
     "title": "Domaines",
     "descriptionBefore": "Domaines routés vers cette application via la couche d'entrée. Les paramètres ACME et de domaine principal de la plateforme se trouvent sous ",
@@ -956,9 +974,6 @@
     }
   },
   "statusBar": {
-    "label": "Statut des domaines",
-    "httpsOn": "HTTPS activé",
-    "httpsOff": "HTTPS non activé",
     "enableHttps": "Activer HTTPS",
     "parked": "{{count}} en attente",
     "httpsLabel": "HTTPS",
@@ -1362,9 +1377,7 @@
   },
   "firstRun": {
     "label": "Premiers pas",
-    "step": "Étape {{n}}",
     "done": "Terminé",
-    "current": "Suivant",
     "deploy": {
       "title": "Déployer une application",
       "body": "Un domaine pointe vers une application, déployez donc d'abord une application.",
@@ -1540,7 +1553,9 @@
       "kindApex": "C'est un domaine principal. Nous suggérerons aussi de connecter www à la dernière étape.",
       "kindSubdomain": "C'est un sous-domaine, il nécessite un seul enregistrement.",
       "kindWww": "C'est une adresse www.",
-      "adding": "Ajout..."
+      "adding": "Ajout...",
+      "suggestions": "Suggestions",
+      "preview": "{{domain}} ouvrira {{app}}. Ensuite : faire pointer le domaine vers ce serveur."
     },
     "errors": {
       "empty": "Saisissez le domaine que vous avez acheté, par exemple exemple.com.",
@@ -1686,6 +1701,34 @@
       "off": "HTTPS désactivé",
       "failed": "HTTPS en échec"
     },
-    "httpsSettings": "Paramètres HTTPS"
+    "httpsSettings": "Paramètres HTTPS",
+    "urlOffer": "Utilisez-le aussi comme URL du tableau de bord, pour que les passkeys et les liens le suivent.",
+    "urlSkip": "Pas maintenant",
+    "urlUse": "Utiliser comme URL du tableau de bord",
+    "urlSaved": "URL du tableau de bord enregistrée."
+  },
+  "fixAll": {
+    "button_one": "Réparer {{count}} domaine en panne",
+    "button_other": "Réparer {{count}} domaines en panne",
+    "title": "Réparer les domaines en panne",
+    "group": {
+      "create": "Nouveaux enregistrements",
+      "replace": "Remplacements"
+    },
+    "old": "Ancien :",
+    "new": "Nouveau :",
+    "connector": "Remplace le connecteur du tunnel.",
+    "exists": "Enregistrement déjà correct.",
+    "none": "Réparation impossible ici.",
+    "planning": "Vérification...",
+    "cancelled": "Annulé",
+    "result": {
+      "running": "Écriture...",
+      "done": "Terminé",
+      "changed": "Modifié, non écrit. Rouvrez pour vérifier."
+    },
+    "summary": "{{done}} réussis, {{failed}} en échec",
+    "confirm_one": "Écrire {{count}} enregistrement",
+    "confirm_other": "Écrire {{count}} enregistrements"
   }
 }

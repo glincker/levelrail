@@ -266,6 +266,8 @@ export interface TunnelCheck {
   result: TunnelCheckResult
   status_code?: number
   service?: string
+  /** The request arrived at this instance over https, so the name is ours. */
+  this_server?: boolean
 }
 
 async function postJSON<T>(path: string, body: unknown): Promise<T> {
@@ -283,12 +285,32 @@ async function postJSON<T>(path: string, body: unknown): Promise<T> {
   return (await res.json()) as T
 }
 
+export function checkHostname(hostname: string): Promise<TunnelCheck> {
+  return postJSON<TunnelCheck>('/api/v1/settings/cloudflare-tunnel/check', {
+    hostname,
+  })
+}
+
 export function useCheckTunnelHostname() {
   return useMutation<TunnelCheck, ApiError, string>({
-    mutationFn: (hostname) =>
-      postJSON<TunnelCheck>('/api/v1/settings/cloudflare-tunnel/check', {
-        hostname,
-      }),
+    mutationFn: checkHostname,
+  })
+}
+
+const ADDRESS_POLL_MS =
+  Number(import.meta.env.VITE_ONBOARDING_ADDRESS_POLL_MS) || 5000
+
+/** Asks until the name reaches this server; a refused request waits for a retry by hand. */
+export function useAddressAnswers(hostname: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...cloudflareTunnelKeys.all, 'answers', hostname],
+    queryFn: () => checkHostname(hostname),
+    enabled,
+    retry: false,
+    refetchInterval: ({ state }) =>
+      state.status === 'error' || state.data?.this_server
+        ? false
+        : ADDRESS_POLL_MS,
   })
 }
 

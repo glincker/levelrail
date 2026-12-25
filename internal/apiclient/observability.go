@@ -235,6 +235,10 @@ type AllLogSearchResource struct {
 
 // SearchAllLogs calls GET /api/v1/logs/search.
 func (c *Client) SearchAllLogs(ctx context.Context, s AllLogSearch) (AllLogSearchResource, error) {
+	return getJSON[AllLogSearchResource](ctx, c, "/api/v1/logs/search?"+s.query().Encode())
+}
+
+func (s AllLogSearch) query() url.Values {
 	q := url.Values{}
 	q.Set("from", s.From.UTC().Format(time.RFC3339))
 	q.Set("to", s.To.UTC().Format(time.RFC3339))
@@ -253,5 +257,28 @@ func (c *Client) SearchAllLogs(ctx context.Context, s AllLogSearch) (AllLogSearc
 	if s.Limit > 0 {
 		q.Set("limit", strconv.Itoa(s.Limit))
 	}
-	return getJSON[AllLogSearchResource](ctx, c, "/api/v1/logs/search?"+q.Encode())
+	return q
+}
+
+// AllLogExport is one cross-app log export file and what the caps left out.
+type AllLogExport struct {
+	Data        []byte
+	Rows        int
+	Truncated   bool
+	AppsSkipped int
+}
+
+// ExportAllLogs calls GET /api/v1/logs/search/export (csv, ndjson or text).
+func (c *Client) ExportAllLogs(ctx context.Context, s AllLogSearch, format string) (AllLogExport, error) {
+	q := s.query()
+	q.Set("format", format)
+	data, header, err := c.downloadRawWithHeader(ctx, "/api/v1/logs/search/export?"+q.Encode())
+	if err != nil {
+		return AllLogExport{}, err
+	}
+	out := AllLogExport{Data: data, Truncated: header.Get("X-Log-Export-Truncated") == "true"}
+	// A missing or malformed count header leaves the count at zero.
+	out.Rows, _ = strconv.Atoi(header.Get("X-Log-Export-Rows"))
+	out.AppsSkipped, _ = strconv.Atoi(header.Get("X-Log-Export-Apps-Skipped"))
+	return out, nil
 }

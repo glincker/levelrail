@@ -21,7 +21,13 @@
     "removed": "イメージ {{name}} を削除しました。",
     "actionsFor": "{{name}} の操作",
     "emptyTitle": "イメージがありません",
-    "emptyDescription": "このノードにはまだイメージがありません。"
+    "emptyDescription": "このノードにはまだイメージがありません。",
+    "retry": "再試行",
+    "filter": "タグで絞り込む",
+    "noMatch": "そのタグに一致するイメージはありません。",
+    "copy": "イメージ参照をコピー",
+    "copied": "イメージ参照をコピーしました。",
+    "copyFailed": "クリップボードにコピーできませんでした。"
   },
   "events": {
     "title": "Dockerイベント",

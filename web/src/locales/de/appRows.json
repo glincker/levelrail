@@ -15,6 +15,47 @@
     "title": "Apps mit veraltetem Basis-Image: {{count}}",
     "action": "Alle neu bauen"
   },
+  "copySettings": {
+    "open": "Einstellungen übernehmen von",
+    "title": "Deploy-Einstellungen kopieren",
+    "description": "Wählen Sie die App, deren Einstellungen Sie übernehmen möchten. Alle Unterschiede werden vor jeder Änderung angezeigt, und das Kopieren startet oder deployt keine App neu.",
+    "resultsTitle": "Deploy-Einstellungen kopieren: Ergebnisse",
+    "summary": "Kopierte Einstellungen: {{ok}}. Nicht vollständig kopierte Apps: {{apps}}.",
+    "source": "Kopieren von",
+    "pickSource": "App auswählen",
+    "sections": "Zu kopierende Einstellungen",
+    "reset": "Auch Einstellungen zurücksetzen, die in der Quell-App auf dem Standard stehen",
+    "spread": "Neustarts über so viele Minuten verteilen",
+    "together": "{{n}} Apps werden gleichzeitig neu gestartet. Geben Sie eine Anzahl Minuten ein, um sie zu verteilen.",
+    "listLabel": "Unterschiede je App",
+    "inherited": "Standard",
+    "change": "{{before}} wird zu {{after}}",
+    "unchanged": "Bereits gleich: {{n}}",
+    "sourceEmpty": "In {{app}} nicht gesetzt, daher nicht kopiert: {{names}}",
+    "nothing": "Mit dieser Auswahl gibt es nichts zu kopieren.",
+    "apply": "Einstellungen kopieren ({{n}})",
+    "retry": "Erneut versuchen",
+    "section": {
+      "rollout": "Rollout",
+      "auto_rollback": "Rollback bei Absturzschleife",
+      "slo_rollback": "Rollback bei SLO-Verbrauch",
+      "deploy_safety": "Deploy-Sicherheit",
+      "cancel_superseded": "Überholte Deployments abbrechen",
+      "restart_schedule": "Neustart-Zeitplan"
+    },
+    "status": {
+      "same": "Gleich",
+      "would_copy": "Wird kopiert",
+      "copied": "Kopiert",
+      "changed": "Seit der Vorschau geändert",
+      "source_empty": "In der Quelle nicht gesetzt",
+      "invalid": "Passt nicht",
+      "protected": "Geschützt",
+      "denied": "Abgelehnt",
+      "not_found": "Nicht gefunden",
+      "failed": "Fehlgeschlagen"
+    }
+  },
   "bulkBar": {
     "region": "Sammelaktionen",
     "selected": "{{count}} ausgewählt",
@@ -63,10 +104,14 @@
       "skipped": "Übersprungen",
       "error": "Fehlgeschlagen"
     },
-    "force": "Auch Apps einbeziehen, die unter ihre Mindestanzahl verfügbarer Replikate fallen würden (geschützte Apps bleiben ausgenommen)"
+    "force": "Auch Apps einbeziehen, die unter ihre Mindestanzahl verfügbarer Replikate fallen würden (geschützte Apps bleiben ausgenommen)",
+    "keepFailed_one": "Schließen, {{count}} fehlgeschlagene App ausgewählt lassen",
+    "keepFailed_other": "Schließen, {{count}} fehlgeschlagene Apps ausgewählt lassen"
   },
   "description": "Beschreibung: {{text}}",
   "card": {
+    "copyLink": "Link zu {{name}} kopieren",
+    "showQr": "QR-Code für {{name}} anzeigen",
     "showMore": "Mehr anzeigen ({{count}} übrig)",
     "noPreviewYet": "Noch keine Vorschau",
     "previewQueued": "Vorschau in der Warteschlange",
@@ -159,6 +204,93 @@
     "stopTitle": "„{{name}}“ stoppen?",
     "stopDescription": "Laufende Container werden entfernt, bis du die App wieder startest. Konfiguration, Umgebungsvariablen und Domains bleiben erhalten.",
     "cancel": "Abbrechen",
-    "stopApp": "App stoppen"
+    "stopApp": "App stoppen",
+    "rollback": "Zurückrollen"
+  },
+  "registryLogin": {
+    "title": "Registry-Anmeldung",
+    "label": "Image laden mit",
+    "none": "Keine (anonymer Abruf)",
+    "hint": "Wird beim nächsten Abruf des Images für {{host}} verwendet.",
+    "unlisted": "Gespeicherte Anmeldungen konnten nicht geladen werden.",
+    "empty": "Es sind noch keine Registry-Anmeldungen gespeichert.",
+    "manage": "Registry-Anmeldungen verwalten",
+    "save": "Registry-Anmeldung speichern",
+    "saving": "Wird gespeichert...",
+    "saved": "Registry-Anmeldung gespeichert."
+  },
+  "healthEditor": {
+    "title": "Health Checks",
+    "readinessProbe": "Readiness-Probe",
+    "livenessProbe": "Liveness-Probe",
+    "startupProbe": "Startup-Probe",
+    "sameAsReadiness": "Wie Readiness",
+    "save": "Health Checks speichern",
+    "saving": "Wird gespeichert...",
+    "saved": "Health Checks gespeichert."
+  },
+  "listFilter": {
+    "search": "Apps suchen",
+    "clear": "Zurücksetzen"
+  },
+  "sort": {
+    "label": "Sortieren",
+    "name": "Name A bis Z",
+    "nameDesc": "Name Z bis A",
+    "health": "Probleme zuerst",
+    "loadedOnly": "Sortiert innerhalb der {{count}} geladenen Apps. Mehr laden, um den Rest einzubeziehen."
+  },
+  "callout": {
+    "title_one": "{{count}} App ist fehlgeschlagen",
+    "title_other": "{{count}} Apps sind fehlgeschlagen",
+    "show": "Fehlerhafte anzeigen"
+  },
+  "sizes": {
+    "label": "Größe",
+    "small": "Klein",
+    "medium": "Mittel",
+    "large": "Groß",
+    "detected": "Erkannt",
+    "none": "Kein Limit",
+    "noneHint": "Nutzt, was frei ist",
+    "memory": "{{memory}} MB",
+    "spec": "{{memory}} MB, {{cpus}} CPU",
+    "more": "Swap und CPU-Bindung",
+    "summary": {
+      "both": "Jeder Container kann bis zu {{memory}} MB Arbeitsspeicher und {{cpus}} CPU nutzen.",
+      "memoryOnly": "Jeder Container kann bis zu {{memory}} MB Arbeitsspeicher nutzen. Die CPU ist nicht begrenzt.",
+      "cpuOnly": "Jeder Container kann bis zu {{cpus}} CPU nutzen. Der Arbeitsspeicher ist nicht begrenzt.",
+      "none": "Keine Limits. Ein ausgelasteter Container kann alles nutzen, was dieser Server hat.",
+      "incomplete": "Wähle eine Größe oder gib unten einen Wert ein."
+    }
+  },
+  "healthQuick": {
+    "label": "Schnelleinrichtung",
+    "web": {
+      "title": "Webpfad erkennen",
+      "hint": "Probiert die üblichen Pfade in der laufenden App"
+    },
+    "port": {
+      "title": "Port ist offen",
+      "hint": "Für jede App, die auf ihrem Port lauscht"
+    },
+    "off": {
+      "title": "Aus",
+      "hint": "Keine Prüfungen"
+    },
+    "detecting": "Die üblichen Pfade werden probiert, das dauert einige Sekunden.",
+    "failed": "Pfad konnte nicht erkannt werden: {{message}}",
+    "several": "Mehrere Pfade haben geantwortet. Wähle einen:",
+    "nothing": "Kein üblicher Pfad hat geantwortet. Nutze die Portprüfung oder gib unten einen eigenen Pfad an.",
+    "check": {
+      "port": "den Port",
+      "missing": "einen noch fehlenden Pfad"
+    },
+    "summary": {
+      "readyOn": "Bereitschaft: {{check}}. Eine neue Version erhält erst nach bestandener Prüfung Traffic.",
+      "readyOff": "Eine neue Version erhält Traffic ohne Bereitschaftsprüfung.",
+      "liveOn": "Lebenszeichen: {{check}}. Ein Container, der wiederholt fehlschlägt, wird neu gestartet.",
+      "liveOff": "Ein hängender Container wird nicht neu gestartet."
+    }
   }
 }

@@ -79,18 +79,21 @@
     "copySql": "Copiar SQL de migração",
     "copied": "SQL de migração copiado",
     "review": "Revise antes de executar. O Levelrail nunca executa este SQL.",
+    "dataLoss": "pode perder dados",
     "group": {
       "added": "Adicionados",
       "removed": "Removidos",
       "changed": "Alterados"
     },
     "object": {
+      "schema": "esquema",
       "table": "tabela",
       "column": "coluna",
       "index": "índice",
       "constraint": "restrição",
       "view": "view",
-      "sequence": "sequência"
+      "sequence": "sequência",
+      "enum": "tipo enum"
     }
   },
   "masking": {
@@ -129,5 +132,48 @@
     "loadFailed": "Não foi possível carregar as regras de mascaramento: {{error}}",
     "onBranch": "Este é um branch. Defina as regras de mascaramento no banco de origem {{root}}.",
     "unsupported": "O mascaramento está disponível apenas para Postgres, não para {{engine}}."
+  },
+  "refresh": {
+    "open": "Atualizar",
+    "title": "Atualizar {{name}}",
+    "description": "Substitui os dados desta branch por uma nova cópia do banco pai. O endereço e as credenciais continuam iguais.",
+    "masked": "Os novos dados são mascarados com as regras mais recentes antes de chegar a esta branch.",
+    "unmasked": "Esta é uma cópia completa sem mascaramento.",
+    "refused": "Esta branch não pode ser atualizada agora: {{reason}}.",
+    "on": "Ativa",
+    "paused": "Pausada",
+    "newColumns": "O banco de dados de origem tem novas colunas sem regra de mascaramento: {{columns}}. Adicione regras para as sensíveis e salve o agendamento novamente. Colunas sem regra são copiadas sem mascaramento.",
+    "next": "Próxima atualização {{date}}",
+    "pause": "Pausar",
+    "remove": "Remover agendamento",
+    "cron": "Agendamento (cron)",
+    "timezone": "Fuso horário",
+    "minInterval": "Menor intervalo entre atualizações: {{interval}}",
+    "warning": "Todas as alterações feitas nesta branch são substituídas e as conexões abertas são encerradas. Se uma atualização falhar, os dados antigos são mantidos.",
+    "runs": "Atualizações recentes",
+    "noRuns": "Nenhuma atualização ainda.",
+    "runNow": "Atualizar agora",
+    "save": "Salvar agendamento",
+    "saved": "Agendamento salvo",
+    "noAccess": "Você não tem acesso às configurações de atualização desta branch.",
+    "loadFailed": "Não foi possível carregar as configurações de atualização: {{error}}",
+    "done": {
+      "run": "Atualização iniciada",
+      "pause": "Agendamento pausado",
+      "remove": "Agendamento removido"
+    },
+    "status": {
+      "running": "Atualizando",
+      "succeeded": "Atualizada",
+      "failed": "Falhou",
+      "unknown": "Não confirmada",
+      "skipped": "Ignorada",
+      "missed": "Perdida",
+      "interrupted": "Interrompida"
+    },
+    "startedBy": {
+      "schedule": "Agendada",
+      "manual": "Manual"
+    }
   }
 }

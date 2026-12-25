@@ -11,6 +11,7 @@ import type { Brand } from '../../types/brand'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@/components/ui/toast', () => ({ toast: { add: vi.fn() } }))
+vi.mock('./SuspectCommits', () => ({ default: () => null }))
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({

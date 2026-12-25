@@ -28,7 +28,6 @@
       "features": {
         "title": "Configuration des fonctionnalités",
         "description": "Fonctionnalités backend facultatives et leur configuration sur cette instance.",
-        "summary": "{{configured}} sur {{total}} configurées",
         "keywords": "fonctionnalités secrets métriques journaux alertes docker",
         "secrets": "Secrets (variables d'environnement chiffrées)",
         "telemetry": "Métriques et journaux",

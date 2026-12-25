@@ -27,6 +27,7 @@ import { RelatedTemplates } from '../../components/templates/RelatedTemplates'
 import { TemplateDeployResult } from '../../components/templates/TemplateDeployResult'
 import { CreateProjectSelect } from '../../components/projects/CreateProjectSelect'
 import { useDeployTemplateNow } from '../../hooks/useDeployTemplateNow'
+import { FavoriteButton } from '../../components/templates/TemplateCard'
 import { TemplateLogoTile } from '../../components/TemplateLogoTile'
 import { RamFitBadge } from '../../components/RamFitBadge'
 import { CreateResourceWizard } from '../../components/CreateResourceWizard'
@@ -102,6 +103,7 @@ function TemplateDetailRoute() {
             <h1 className="text-xl font-semibold text-foreground">
               {template.name}
             </h1>
+            <FavoriteButton template={template} />
             {version ? (
               <Badge variant="muted" className="font-mono">
                 {version}
@@ -206,10 +208,13 @@ function TemplateDetailRoute() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
-          <TemplateWhatYouGet
-            summary={summary}
-            slug={appSlug(template.id, template.name)}
-          />
+          {/* Without parsed services every fact would read as "none". */}
+          {services.length > 0 ? (
+            <TemplateWhatYouGet
+              summary={summary}
+              slug={appSlug(template.id, template.name)}
+            />
+          ) : null}
           <TemplateRequirementsCard requirements={template.requirements} />
           {preview.isPending ? (
             <div role="status" aria-label={t('detail.deployed.loading')}>
@@ -224,6 +229,8 @@ function TemplateDetailRoute() {
                 manifest={template.manifest}
                 capabilities={template.requirements.capabilities}
                 database={template.managed_database}
+                access={template.access}
+                mail={template.mail}
                 nodeParam={node}
               />
             </div>

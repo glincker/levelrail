@@ -92,17 +92,35 @@ func (c *Client) CreateMonitor(ctx context.Context, m Monitor) (Monitor, error) 
 	return out, err
 }
 
-// MonitorLink is the body of PATCH /api/v1/monitors/{id}.
-type MonitorLink struct {
-	StatusLink          bool `json:"status_link"`
-	LinkConfirmFailures int  `json:"link_confirm_failures"`
-	LinkRecoverySeconds int  `json:"link_recovery_seconds"`
+// MonitorPatch is the body of PATCH /api/v1/monitors/{id}. Nil fields stay as they are.
+type MonitorPatch struct {
+	Name            *string `json:"name,omitempty"`
+	IntervalSeconds *int    `json:"interval_seconds,omitempty"`
+	TimeoutMS       *int    `json:"timeout_ms,omitempty"`
+	URL             *string `json:"url,omitempty"`
+	Method          *string `json:"method,omitempty"`
+	// Headers replaces every stored header, an empty map removes them.
+	Headers         *map[string]string `json:"headers,omitempty"`
+	Expect          *[]MonitorRange    `json:"expect,omitempty"`
+	Contains        *string            `json:"contains,omitempty"`
+	FollowRedirects *bool              `json:"follow_redirects,omitempty"`
+	Host            *string            `json:"host,omitempty"`
+	Port            *int               `json:"port,omitempty"`
+	GraceSeconds    *int               `json:"grace_seconds,omitempty"`
+	WarnDays        *int               `json:"warn_days,omitempty"`
+	CritDays        *int               `json:"crit_days,omitempty"`
+	NodeID          *string            `json:"node_id,omitempty"`
+	Locations       *[]string          `json:"locations,omitempty"`
+	// StatusLink replaces the two link settings below with it.
+	StatusLink          *bool `json:"status_link,omitempty"`
+	LinkConfirmFailures int   `json:"link_confirm_failures,omitempty"`
+	LinkRecoverySeconds int   `json:"link_recovery_seconds,omitempty"`
 }
 
-// UpdateMonitorLink calls PATCH /api/v1/monitors/{id}.
-func (c *Client) UpdateMonitorLink(ctx context.Context, id string, l MonitorLink) (Monitor, error) {
+// UpdateMonitor calls PATCH /api/v1/monitors/{id}.
+func (c *Client) UpdateMonitor(ctx context.Context, id string, p MonitorPatch) (Monitor, error) {
 	var out Monitor
-	err := c.do(ctx, http.MethodPatch, "/api/v1/monitors/"+PathEscape(id), l, &out)
+	err := c.do(ctx, http.MethodPatch, "/api/v1/monitors/"+PathEscape(id), p, &out)
 	return out, err
 }
 

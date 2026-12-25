@@ -89,6 +89,12 @@ type NameAdmitter interface {
 	AdmitNewServiceName(ctx context.Context, name string) error
 }
 
+// releaseKeeper is an optional PortAdmitter part. ReleaseKeeper runs before the save of a deploy, and what it returns
+// after it, so a rebuild that changed nothing leaves a stopped app on its released settings.
+type releaseKeeper interface {
+	ReleaseKeeper(ctx context.Context, name string) func(ctx context.Context)
+}
+
 // SetNameAdmitter installs the admitter after construction, like SetPortAdmitter.
 func (p *Pipeline) SetNameAdmitter(a NameAdmitter) { p.names = a }
 
@@ -161,9 +167,19 @@ func (p *Pipeline) saveDesired(ctx context.Context, req Request, desired store.D
 			return p.ordered.SaveDesiredServiceOrdered(ctx, svc, *req.Order, CheckOrder)
 		}
 	}
+	var keepRelease func(context.Context)
+	if k, ok := p.ports.(releaseKeeper); ok {
+		keepRelease = k.ReleaseKeeper(ctx, desired.Name)
+	}
 	err = p.saveRebasedFromSpec(ctx, req, desired, save)
+	if err == nil && keepRelease != nil {
+		keepRelease(ctx)
+	}
 	if err != nil {
 		p.dropUnsavedFileSecrets(ctx, desired.Name, written)
+	}
+	if errors.Is(err, store.ErrDesiredImageRefused) {
+		err = errors.Join(err, p.setGateBlocked(ctx, req, true))
 	}
 	return false, err
 }

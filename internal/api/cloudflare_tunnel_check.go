@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/netip"
@@ -60,6 +61,9 @@ type cloudflareTunnelCheck struct {
 	StatusCode int    `json:"status_code,omitempty"`
 	Message    string `json:"message"`
 	Service    string `json:"service,omitempty"`
+	// ThisServer is true only when the request arrived at this instance over https, through Cloudflare or not,
+	// and this server itself routes the name to the dashboard.
+	ThisServer bool `json:"this_server"`
 }
 
 // tunnelCheckTransport is replaced in tests.
@@ -160,8 +164,21 @@ func (rt *Router) handleCheckCloudflareTunnelHostname(w http.ResponseWriter, r *
 		writeError(w, http.StatusBadRequest, "enter a public hostname such as app.example.com, without https://, port or path")
 		return
 	}
-	result, status := probeTunnelHostname(r.Context(), host, "")
-	out := cloudflareTunnelCheck{Hostname: host, Result: result, StatusCode: status, Message: tunnelCheckMessages[result]}
+	probe := probeDashboardHost(r.Context(), host)
+	result := probe.result
+	thisServer := probe.here()
+	if thisServer {
+		// An app can relay the probe to us, and setup sends a sign-in link to a name marked as ours.
+		routed, _, err := rt.pointsAtDashboard(r.Context(), host)
+		if err != nil {
+			rt.logger.Warn("api: hostname check: read dashboard routes failed", slog.String("error", err.Error()))
+		}
+		thisServer = err == nil && routed
+	}
+	out := cloudflareTunnelCheck{
+		Hostname: host, Result: result, StatusCode: probe.status, Message: tunnelCheckMessages[result],
+		ThisServer: thisServer,
+	}
 	if result == tunnelCheckOriginUnreachable || result == tunnelCheckNoRoute {
 		services := rt.tunnelServiceURLs()
 		out.Service = services.Apps

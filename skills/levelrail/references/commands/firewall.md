@@ -30,14 +30,17 @@ Run "levelrail-cli firewall <subcommand> -h" for a subcommand's own flags.
 
 ## levelrail-cli firewall ingress
 
-Subcommands: attack-mode, audit, bans, block, bots, bypass, rules, status, traffic
+Subcommands: attack-mode, audit, bans, block, bots, breakdown, bypass, rules, scanners, status, traffic, verified
 
 ```
 Usage:
-  levelrail-cli firewall ingress status [--scope HOST] [--range 1h|6h|24h]
+  levelrail-cli firewall ingress status [--scope HOST | --app APP] [--source apps|platform|other] [--range 1h|6h|24h]
+  levelrail-cli firewall ingress breakdown [--app APP] [--source apps|platform|other] [--range 1h|6h|24h]
   levelrail-cli firewall ingress rules list
   levelrail-cli firewall ingress rules add --name N --action allow|deny|challenge|log|rate_limit --when "FIELD OP VALUE" [--when ...] [flags]
   levelrail-cli firewall ingress rules update <id> [same flags as add]
+  levelrail-cli firewall ingress rules preview [<id>] [same flags as add]
+  levelrail-cli firewall ingress rules promote <id>
   levelrail-cli firewall ingress rules delete <id>
   levelrail-cli firewall ingress rules move <id> --to POSITION
   levelrail-cli firewall ingress block <ip-or-cidr> [--scope HOST] [--note TEXT] [--force]
@@ -46,15 +49,23 @@ Usage:
   levelrail-cli firewall ingress bans lift <ip>
   levelrail-cli firewall ingress bots show
   levelrail-cli firewall ingress bots set [--bots off|log|challenge|block] [--ai-bots off|log|challenge|block] [--ai-agents a,b,c] [--bans on|off]
-  levelrail-cli firewall ingress attack-mode on [--minutes N] [--challenge]
+  levelrail-cli firewall ingress scanners list
+  levelrail-cli firewall ingress scanners dismiss <ip>
+  levelrail-cli firewall ingress scanners set [--mode off|suggest|block] [--paths /a,/b]
+  levelrail-cli firewall ingress verified list|on|off
+  levelrail-cli firewall ingress verified add --name N --user-agent TEXT [--dns DOMAIN,...] [--ranges CIDR,...]
+  levelrail-cli firewall ingress verified remove <name>
+  levelrail-cli firewall ingress attack-mode on [--for 1h|6h|24h] [--challenge]
   levelrail-cli firewall ingress attack-mode off
-  levelrail-cli firewall ingress traffic [--scope HOST]
+  levelrail-cli firewall ingress traffic [--scope HOST | --app APP] [--source apps|platform|other]
   levelrail-cli firewall ingress audit [--limit N]
 
 The ingress firewall filters web requests before they reach an app. It is
 separate from the host firewall commands above, which manage ports on the
 server itself. Rules run in order; allow ends evaluation, deny and challenge
 end it, log and rate_limit let the request continue unless the limit trips.
+Use --app NAME to cover every domain of one app, --scope HOST for one host, and
+--try to count what a rule would stop before you promote it.
 A condition is FIELD OP VALUE, for example "path starts_with /admin",
 "header:X-Env equals prod", "ip in_cidr 203.0.113.0/24" or "query:debug exists".
 Fields: path host method header:NAME query:NAME user_agent ip country.
@@ -67,7 +78,7 @@ Subcommands: off, on
 
 ```
 Usage:
-  levelrail-cli firewall ingress attack-mode on [--minutes N] [--challenge]
+  levelrail-cli firewall ingress attack-mode on [--for 1h|6h|24h] [--challenge]
   levelrail-cli firewall ingress attack-mode off
 ```
 
@@ -96,14 +107,17 @@ Usage:
 
 ## levelrail-cli firewall ingress rules
 
-Subcommands: add, delete, list, move, update
+Subcommands: add, delete, list, move, preview, promote, update
 
 ```
 Usage:
-  levelrail-cli firewall ingress status [--scope HOST] [--range 1h|6h|24h]
+  levelrail-cli firewall ingress status [--scope HOST | --app APP] [--source apps|platform|other] [--range 1h|6h|24h]
+  levelrail-cli firewall ingress breakdown [--app APP] [--source apps|platform|other] [--range 1h|6h|24h]
   levelrail-cli firewall ingress rules list
   levelrail-cli firewall ingress rules add --name N --action allow|deny|challenge|log|rate_limit --when "FIELD OP VALUE" [--when ...] [flags]
   levelrail-cli firewall ingress rules update <id> [same flags as add]
+  levelrail-cli firewall ingress rules preview [<id>] [same flags as add]
+  levelrail-cli firewall ingress rules promote <id>
   levelrail-cli firewall ingress rules delete <id>
   levelrail-cli firewall ingress rules move <id> --to POSITION
   levelrail-cli firewall ingress block <ip-or-cidr> [--scope HOST] [--note TEXT] [--force]
@@ -112,18 +126,48 @@ Usage:
   levelrail-cli firewall ingress bans lift <ip>
   levelrail-cli firewall ingress bots show
   levelrail-cli firewall ingress bots set [--bots off|log|challenge|block] [--ai-bots off|log|challenge|block] [--ai-agents a,b,c] [--bans on|off]
-  levelrail-cli firewall ingress attack-mode on [--minutes N] [--challenge]
+  levelrail-cli firewall ingress scanners list
+  levelrail-cli firewall ingress scanners dismiss <ip>
+  levelrail-cli firewall ingress scanners set [--mode off|suggest|block] [--paths /a,/b]
+  levelrail-cli firewall ingress verified list|on|off
+  levelrail-cli firewall ingress verified add --name N --user-agent TEXT [--dns DOMAIN,...] [--ranges CIDR,...]
+  levelrail-cli firewall ingress verified remove <name>
+  levelrail-cli firewall ingress attack-mode on [--for 1h|6h|24h] [--challenge]
   levelrail-cli firewall ingress attack-mode off
-  levelrail-cli firewall ingress traffic [--scope HOST]
+  levelrail-cli firewall ingress traffic [--scope HOST | --app APP] [--source apps|platform|other]
   levelrail-cli firewall ingress audit [--limit N]
 
 The ingress firewall filters web requests before they reach an app. It is
 separate from the host firewall commands above, which manage ports on the
 server itself. Rules run in order; allow ends evaluation, deny and challenge
 end it, log and rate_limit let the request continue unless the limit trips.
+Use --app NAME to cover every domain of one app, --scope HOST for one host, and
+--try to count what a rule would stop before you promote it.
 A condition is FIELD OP VALUE, for example "path starts_with /admin",
 "header:X-Env equals prod", "ip in_cidr 203.0.113.0/24" or "query:debug exists".
 Fields: path host method header:NAME query:NAME user_agent ip country.
 Operators: equals starts_with contains glob in_cidr exists.
+```
+
+## levelrail-cli firewall ingress scanners
+
+Subcommands: dismiss, list, set
+
+```
+Usage:
+  levelrail-cli firewall ingress scanners list
+  levelrail-cli firewall ingress scanners dismiss <ip>
+  levelrail-cli firewall ingress scanners set [flags]
+```
+
+## levelrail-cli firewall ingress verified
+
+Subcommands: add, list, off, on, remove
+
+```
+Usage:
+  levelrail-cli firewall ingress verified list|on|off
+  levelrail-cli firewall ingress verified add [flags]
+  levelrail-cli firewall ingress verified remove <name>
 ```
 

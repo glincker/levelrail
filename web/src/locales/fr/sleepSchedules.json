@@ -2,7 +2,8 @@
   "title": "Planifications de veille",
   "rules": "Une planification s’exécute avec les droits actuels de la personne ou du jeton qui l’a créée. Elle ne réveille jamais ce qui a été arrêté à la main. La mise en veille sur inactivité doit être activée pour les applications.",
   "loading": "Chargement des planifications...",
-  "empty": "Aucun horaire. Choisissez un modèle ci-dessous.",
+  "empty": "Aucune pour le moment. Les applications et bases de données inactives peuvent se mettre en veille la nuit ou le week-end.",
+  "emptyAction": "Créer une planification",
   "preset": {
     "nights": "Nuits",
     "weekends": "Week-ends off",

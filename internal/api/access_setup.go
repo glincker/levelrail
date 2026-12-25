@@ -420,6 +420,14 @@ func (rt *Router) applyAccess(ctx context.Context, dashboardURL, primary, appsBa
 		if strings.HasPrefix(dash, "https://") && !req.httpsOK {
 			return conflict("open the dashboard at " + dash + " and apply from there, so sign-in over https is proven to work first")
 		}
+		// Applying already asks for a yes, so only an address that must not be saved stops it.
+		doubt, err := rt.doubtDashboardURL(ctx, dash, req.host != "" && req.host == urlHost(dash))
+		if err != nil {
+			return err
+		}
+		if doubt != nil && !doubt.confirmable {
+			return conflict(doubt.reason)
+		}
 		warning, err := rt.passkeyURLWarning(ctx, dash)
 		if err != nil {
 			return err
@@ -458,8 +466,8 @@ func (rt *Router) applyAccess(ctx context.Context, dashboardURL, primary, appsBa
 			if err := validateHostname(base); err != nil {
 				return bad("apps_base_domain: " + err.Error())
 			}
-			if z := rt.zoneLookup(ctx, "app."+base); z.Configured && !z.Found {
-				return &accessError{status: http.StatusBadRequest, msg: "apps_base_domain must be inside a zone your DNS provider manages: " + z.Message, zones: z.Zones}
+			if z := rt.zoneLookup(ctx, "app."+base); z.Configured && !z.Found && !rt.lanDNSCovers(ctx, base) && !rt.wildcardPointsHere(ctx, base) {
+				return &accessError{status: http.StatusBadRequest, msg: appsBaseUnreachableMessage(base, z), zones: z.Zones}
 			}
 			taken, err := rt.isStatusPageHost(ctx, base)
 			if err != nil {
@@ -500,6 +508,9 @@ func (rt *Router) applyAccess(ctx context.Context, dashboardURL, primary, appsBa
 	}
 	rt.statusHost.invalidate()
 	rt.nudgeReconciler()
+	if primary != nil || dashboardURL != nil {
+		rt.autoRegisterWebhooks(ctx)
+	}
 	return nil
 }
 

@@ -25,6 +25,19 @@ const (
 	EnvSuggestRate    = "APP_FIREWALL_SUGGEST_ATTACK_PER_MINUTE"
 	EnvSuggestMinutes = "APP_FIREWALL_SUGGEST_ATTACK_MINUTES"
 	EnvMaxBotAgents   = "APP_FIREWALL_MAX_AI_BOT_AGENTS"
+	EnvScanProbes     = "APP_FIREWALL_SCANNER_PROBES"
+	EnvScanNotFound   = "APP_FIREWALL_SCANNER_NOT_FOUND"
+	EnvScanWindow     = "APP_FIREWALL_SCANNER_WINDOW"
+	EnvScanMaxClients = "APP_FIREWALL_SCANNER_MAX_CLIENTS"
+	EnvMaxScanPaths   = "APP_FIREWALL_MAX_SCANNER_PATHS"
+	EnvPreviewSize    = "APP_FIREWALL_PREVIEW_REQUESTS"
+	EnvAdminGrace     = "APP_FIREWALL_ADMIN_GRACE"
+	EnvHostRefresh    = "APP_FIREWALL_HOST_REFRESH"
+	EnvMaxVerified    = "APP_FIREWALL_MAX_VERIFIED_CLIENTS"
+	EnvVerifyTTL      = "APP_FIREWALL_VERIFY_TTL"
+	EnvVerifyTimeout  = "APP_FIREWALL_VERIFY_TIMEOUT"
+	EnvVerifyLookups  = "APP_FIREWALL_VERIFY_LOOKUPS"
+	EnvVerifyCache    = "APP_FIREWALL_VERIFY_CACHE"
 )
 
 // Limits bounds every table the firewall keeps and sets its defaults.
@@ -44,6 +57,21 @@ type Limits struct {
 	SuggestRate    int
 	SuggestMinutes int
 	MaxBotAgents   int
+
+	ScanProbes     int
+	ScanNotFound   int
+	ScanWindow     time.Duration
+	ScanMaxClients int
+	MaxScanPaths   int
+
+	PreviewSize   int
+	AdminGrace    time.Duration
+	HostRefresh   time.Duration
+	MaxVerified   int
+	VerifyTTL     time.Duration
+	VerifyTimeout time.Duration
+	VerifyLookups int
+	VerifyCache   int
 }
 
 // DefaultLimits are the values used when no variable is set.
@@ -54,6 +82,9 @@ func DefaultLimits() Limits {
 		ChallengeBits: 16, ChallengeTTL: 2 * time.Minute, PassTTL: 30 * time.Minute,
 		TopCapacity: 20, MaxStatScopes: 64, TopSample: 1,
 		SuggestRate: 120, SuggestMinutes: 3, MaxBotAgents: 256,
+		ScanProbes: 3, ScanNotFound: 40, ScanWindow: 5 * time.Minute, ScanMaxClients: 5000, MaxScanPaths: 256,
+		PreviewSize: 5000, AdminGrace: time.Hour, HostRefresh: 15 * time.Second,
+		MaxVerified: 32, VerifyTTL: 24 * time.Hour, VerifyTimeout: 3 * time.Second, VerifyLookups: 8, VerifyCache: 5000,
 	}
 }
 
@@ -72,6 +103,9 @@ func LimitsFromEnv(getenv func(string) string) Limits {
 		{EnvMaxBans, &l.MaxBans}, {EnvChallengeBits, &l.ChallengeBits}, {EnvTopCapacity, &l.TopCapacity},
 		{EnvMaxStatScopes, &l.MaxStatScopes}, {EnvTopSample, &l.TopSample}, {EnvSuggestRate, &l.SuggestRate},
 		{EnvSuggestMinutes, &l.SuggestMinutes}, {EnvMaxBotAgents, &l.MaxBotAgents},
+		{EnvScanProbes, &l.ScanProbes}, {EnvScanNotFound, &l.ScanNotFound}, {EnvScanMaxClients, &l.ScanMaxClients}, {EnvMaxScanPaths, &l.MaxScanPaths},
+		{EnvPreviewSize, &l.PreviewSize}, {EnvMaxVerified, &l.MaxVerified},
+		{EnvVerifyLookups, &l.VerifyLookups}, {EnvVerifyCache, &l.VerifyCache},
 	}
 	for _, v := range ints {
 		if n, err := strconv.Atoi(getenv(v.key)); err == nil && n > 0 {
@@ -84,6 +118,8 @@ func LimitsFromEnv(getenv func(string) string) Limits {
 	}{
 		{EnvBanWindow, &l.BanWindow}, {EnvBanDuration, &l.BanDuration},
 		{EnvChallengeTTL, &l.ChallengeTTL}, {EnvPassTTL, &l.PassTTL},
+		{EnvScanWindow, &l.ScanWindow}, {EnvAdminGrace, &l.AdminGrace}, {EnvHostRefresh, &l.HostRefresh},
+		{EnvVerifyTTL, &l.VerifyTTL}, {EnvVerifyTimeout, &l.VerifyTimeout},
 	}
 	for _, v := range durs {
 		if d, err := time.ParseDuration(getenv(v.key)); err == nil && d > 0 {

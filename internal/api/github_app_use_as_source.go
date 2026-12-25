@@ -101,8 +101,8 @@ func (rt *Router) handleUseGitHubRepoAsSource(w http.ResponseWriter, r *http.Req
 			rt.internalError(w, "api: get base url for github webhook registration failed", err)
 			return
 		}
-		rt.logger.Warn("api: github repo connected as git source, but no primary domain is configured to register a webhook", slog.String("app_name", req.AppName))
-		resp.WebhookError = "set a primary domain in ingress settings, then register this webhook manually: no reachable url exists yet"
+		rt.logger.Warn("api: github repo connected as git source, but no public url is configured to register a webhook", slog.String("app_name", req.AppName))
+		resp.WebhookError = "set the dashboard URL to a public https address (or a primary domain), then register this webhook manually: no reachable url exists yet"
 		rt.recordWebhookRegistration(ctx, req.AppName, errWebhookNoPublicURL)
 		writeJSON(w, status, resp)
 		return
@@ -131,6 +131,7 @@ func (rt *Router) handleUseGitHubRepoAsSource(w http.ResponseWriter, r *http.Req
 	resp.WebhookRegistered = true
 	resp.WebhookSecret = ""
 	rt.recordWebhookRegistration(ctx, req.AppName, nil)
+	rt.rememberWebhookBase(ctx, req.AppName, webhookURLBase(req.AppName, result.Resource.WebhookURL))
 	rt.logger.Info("api: github repo connected as git source", slog.String("app_name", req.AppName), slog.String("owner", owner), slog.String("repo", repo), slog.Bool("creating", result.Creating))
 	writeJSON(w, status, resp)
 }

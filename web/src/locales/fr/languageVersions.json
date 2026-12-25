@@ -1,0 +1,84 @@
+{
+  "stale": "Les dates de fin de vie sont peut-être périmées (rédigées le {{date}}).",
+  "status": {
+    "expired": "En fin de vie depuis le {{date}}",
+    "ending": "Prend fin le {{date}}",
+    "unknown": "Fin de vie inconnue",
+    "supported": "Pris en charge",
+    "atLeast": "Pris en charge au moins jusqu'au {{date}}"
+  },
+  "source": {
+    "image_env": "Lu dans la variable d'image {{where}}",
+    "build_record": "Lu dans l'enregistrement de build : {{where}}",
+    "image_ref": "Lu dans l'étiquette de l'image : {{where}}",
+    "repository": "Lu dans le dépôt : {{where}}"
+  },
+  "kept": {
+    "digest_pin": "{{path}} : épinglé par digest, non modifié",
+    "build_argument": "{{path}} : défini par un argument de build, non modifié",
+    "old_suffix": "{{path}} : utilise une ancienne variante d'image, non modifié",
+    "never_edited": "{{path}} : affiché seulement, jamais modifié",
+    "copy_from": "{{path}} : copie depuis une ancienne image, non modifié",
+    "unclear_version": "{{path}} : la version écrite n'est pas un simple numéro, non modifié",
+    "range_rejects": "{{path}} : la plage n'autorise pas la nouvelle version, non modifié",
+    "gemfile_ruby": "{{path}} : la ligne ruby refuse la nouvelle version, non modifié"
+  },
+  "reason": {
+    "no_git_source": "Cette application n'est pas construite depuis un dépôt git. Utilisez l'étiquette d'image plus récente.",
+    "template_app": "Cette application vient d'un modèle. Utilisez la mise à niveau du modèle.",
+    "not_github": "Les pull requests ne fonctionnent qu'avec les dépôts GitHub en HTTPS. Faites la modification à la main.",
+    "no_connection": "Cette application n'a pas de connexion GitHub capable d'ouvrir une pull request.",
+    "no_change_needed": "Aucun fichier de la branche ne peut être modifié sans risque.",
+    "file_has_secret": "Un fichier à modifier semble contenir un identifiant secret. Retirez-le d'abord.",
+    "no_target": "Aucune version plus récente prise en charge n'est connue.",
+    "rate_limited": "Trop de lectures de dépôt cette heure-ci. Réessayez plus tard.",
+    "repository_unreadable": "Le dépôt n'a pas pu être lu.",
+    "change_by_hand": "Le fichier projet décide de la version. Faites à la main la modification affichée.",
+    "repository_not_read": "Le dépôt n'a pas été lu. Réessayez."
+  },
+  "note": {
+    "remote_server": "Cette application tourne sur un autre serveur, son image n'a donc pas été lue.",
+    "image_not_local": "L'image en cours d'exécution n'est pas sur cet hôte et n'a pas été lue.",
+    "repository_not_read": "Le dépôt n'a pas été lu."
+  },
+  "card": {
+    "title": "Versions de langage",
+    "description": "Le langage et le système de base de cette application face à leurs dates de fin de vie.",
+    "unknown": "Version inconnue.",
+    "review": "Examiner la modification"
+  },
+  "fleet": {
+    "title": "Versions de langage",
+    "summary": "{{expired}} en fin de vie, {{ending}} bientôt terminées, {{unknown}} inconnues.",
+    "pick": "Sélectionner {{app}}",
+    "review": "Examiner les modifications ({{total}})",
+    "cap": "Vous pouvez examiner jusqu'à {{max}} applications à la fois.",
+    "unknownTitle": "Applications sans version connue ({{total}})"
+  },
+  "dialog": {
+    "title": "Changements de version",
+    "subtitle": "La pull request sert de test pour la nouvelle version. Rien n'est fusionné ni déployé à votre place.",
+    "close": "Fermer",
+    "open": "Ouvrir les pull requests ({{total}})",
+    "version": "Nouvelle version pour {{app}}",
+    "reading": "Lecture du dépôt…",
+    "nothing": "Rien à modifier.",
+    "already": "Cette modification est déjà sur la branche {{branch}}. Rien n'a été écrit.",
+    "opened": "Pull request #{{number}} ouverte",
+    "product": "Ce qu'il faut changer pour {{app}}"
+  },
+  "error": {
+    "load": "Impossible de charger les versions de langage : {{message}}",
+    "retry": "Réessayer"
+  },
+  "warning": {
+    "node": "Une nouvelle version majeure de Node.js peut supprimer des API et les modules natifs doivent être recompilés.",
+    "python": "Les paquets figés pour l'ancienne version de Python peuvent ne pas s'installer.",
+    "ruby": "Les gems à extensions natives et la ligne ruby du Gemfile peuvent refuser la nouvelle version.",
+    "php": "Les extensions et le code utilisant des fonctions supprimées peuvent échouer.",
+    "java": "Les bibliothèques et outils de build peuvent demander des mises à jour pour la nouvelle version de Java.",
+    "dotnet": "Le TargetFramework du fichier projet décide de ce qui s'exécute. Modifiez-le avec l'image.",
+    "debian": "Les paquets système changent de nom et de version d'une version à l'autre.",
+    "alpine": "Les paquets système changent de nom et de version d'une version à l'autre."
+  }
+}

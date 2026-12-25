@@ -25,9 +25,12 @@ export interface Silence {
   created_at: string
   expired_at?: string
   status: SilenceStatus
-  // source is "maintenance" for a silence made by domain maintenance.
-  source?: 'manual' | 'maintenance'
+  // "maintenance" is made by domain maintenance, "window" by a scheduled maintenance window.
+  source?: 'manual' | 'maintenance' | 'window'
   maintenance_domain?: string
+  /** Reaches further than named apps or rules. */
+  broad?: boolean
+  can_change?: boolean
 }
 
 export interface CreateSilenceRequest {
@@ -51,6 +54,8 @@ export interface MaintenanceWindow {
   active?: boolean
   active_until?: string
   next_start?: string
+  broad?: boolean
+  can_change?: boolean
 }
 
 export type AlertOutcome =

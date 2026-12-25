@@ -9,6 +9,9 @@ func TestDemoReadDeniesHostInspection(t *testing.T) {
 		"/api/v1/migration/takeover/plan",
 		"/api/v1/migration/takeover/runs/abc",
 		"/api/v1/security/host-hardening",
+		"/api/v1/system/control-plane-dr/gameday",
+		"/api/v1/tracking/connections",
+		"/api/v1/tracking/connections/trk_1/projects",
 	} {
 		if !demoReadDenied(p) {
 			t.Errorf("a demo visitor can read %s", p)

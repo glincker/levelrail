@@ -4,7 +4,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { useDisconnectNodeProvider } from './nodeProvision'
-import { useRemovePlugin } from './plugins'
+import { useStopPlugin } from './pluginUses'
 import { providerCatalogKey } from './providerCatalog'
 import { ApiError } from '../lib/apiError'
 import { pollMs } from '../lib/pollTier'
@@ -81,16 +81,17 @@ export function useDisconnectProviderHub(id: string) {
 
 /** Removes the plugin itself; the plugin name is the provider id. */
 export function useUninstallProviderHub(id: string) {
-  const remove = useRemovePlugin()
+  const remove = useStopPlugin(id, 'remove')
   const refresh = useRefreshHub(id)
   return {
     ...remove,
-    mutate: (onDone: () => void) =>
-      remove.mutate(id, {
+    mutate: (fingerprint: string, onDone: () => void, onError: () => void) =>
+      remove.mutate(fingerprint, {
         onSuccess: () => {
           void refresh()
           onDone()
         },
+        onError,
       }),
   }
 }

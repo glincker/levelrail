@@ -6,6 +6,49 @@ description: Change an app's container port live, choose between proxy-only and 
 
 Many apps declare the same container port (3000, 8080). That is fine: Docker gives each container its own host port, and the embedded ingress routes by hostname on ports 80 and 443, so apps never compete for those. The **Network** tab of an app adds the controls for the cases where you want more.
 
+## Who can reach this app
+
+The **Network** tab starts with one row per domain and published port, and who gets through: the internet, listed addresses, your local network, or this machine only. It is read from the live firewall rules and port bindings. A port that skips the web firewall and the sign-in is marked.
+
+Four presets change it. Each shows the result and any side effects first, and offers an undo.
+
+| Preset | What it does |
+|---|---|
+| Public | Removes the address limit and the sign-in |
+| Local network only | Lets in private and link local addresses, plus any you add. Loopback and container networks stay out |
+| Only these addresses | Lets in the addresses and ranges you list |
+| Login required | Turns on the app's sign-in |
+
+The address presets create ordinary [web firewall](/firewall) rules for each domain, visible in the rule list. The other presets use the existing sign-in setting.
+
+- Your own address is added when the preset would shut you out. Domains that also serve the dashboard are refused.
+- Certificates keep renewing: HTTP validation is answered before the firewall runs.
+- Webhooks from outside services stop unless you keep their path open, for example `/webhooks/*`. A sign-in stops them too.
+- Published ports, wildcard domains and the separate URLs of kept deploys are not covered. A domain added later needs the preset applied again.
+- Networks in `172.16.0.0/12` are not part of the local preset either, because Docker uses that range.
+- An open path skips the address limit. Bans, attack mode and bot protection still apply to it.
+- Tailscale and other `100.64.0.0/10` addresses are not part of the local preset. Add the range if you need it.
+
+```bash
+levelrail-cli apps access web who
+levelrail-cli apps access web local --open-path '/webhooks/*' --preview
+levelrail-cli apps access web only --address 203.0.113.0/24
+levelrail-cli apps access web login
+levelrail-cli apps access web public
+```
+
+The API is `GET /api/v1/apps/{name}/reach` and `GET .../reach/plan`, which returns the calls that apply a preset and changes nothing.
+
+### On a home server, Mac or Windows
+
+- **Local instance** (the `dev` command on macOS, Windows or Linux): the dashboard and domains listen on `127.0.0.1`, so only that machine opens them and the address presets are refused as unnecessary. A port published on every interface can still be reachable from your network.
+- **Managed VM on a Mac**: only the dashboard and web ports are forwarded, on `127.0.0.1`.
+- **Behind a proxy**: address rules need the visitor's address. Until the proxy is [listed as trusted](/behind-an-existing-proxy), the address presets are refused.
+- **Behind a tunnel or proxy on the same server**: when you, or a visitor in the last hour, arrive from a loopback or container address, the address presets are refused, because everyone behind the tunnel would share that address. This includes running the CLI on the server itself.
+- **Control plane in a container on a VM based Docker engine** (Docker Desktop and similar): visitors can all appear as one private address, so the address presets are refused.
+
+**Settings > Firewall** says in one short paragraph which of these applies. The host firewall is only managed on Linux with ufw.
+
 ## Modes
 
 | Mode | What it does | URLs |

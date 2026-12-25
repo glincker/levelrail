@@ -1,6 +1,11 @@
+import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ReactNode } from 'react'
-import { InlineDisclosure } from '@/components/ui/inline-disclosure'
+import { ChevronDownGlassIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
+import {
+  DisclosurePanel,
+  useDisclosure,
+} from '@/components/ui/inline-disclosure'
 import { cn } from '@/lib/utils'
 import { formatDurationMs } from '../../lib/deployDuration'
 import { formatFailureRate } from '../../lib/deploymentPresentation'
@@ -11,6 +16,8 @@ export interface DeploymentsSummaryProps {
   loading: boolean
   failed: boolean
   onNeedsAttention: () => void
+  /** Leads the row, such as the view switch. */
+  lead?: ReactNode
   /** Extra metrics shown inside the disclosure. */
   metrics?: ReactNode
 }
@@ -20,9 +27,12 @@ export function DeploymentsSummary({
   loading,
   failed,
   onNeedsAttention,
+  lead,
   metrics,
 }: DeploymentsSummaryProps) {
   const { t } = useTranslation('deploys')
+  const panelId = useId()
+  const { open, toggle } = useDisclosure(false, 'deployments-metrics')
   const na = t('summary.na')
   const naTip = t('summary.unavailableTip')
   const unavailable = failed && !summary
@@ -45,50 +55,70 @@ export function DeploymentsSummary({
 
   return (
     <section aria-label={t('summary.label')} className="flex flex-col gap-2">
-      <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
-        {item(
-          t('summary.inProgress'),
-          t('summary.inProgressTip', { queued }),
-          s?.in_progress ?? 0,
-        )}
-        {item(
-          t('summary.needsAttention'),
-          t('summary.needsAttentionTip'),
-          attention > 0 ? (
-            <button
-              type="button"
-              onClick={onNeedsAttention}
-              className="rounded-sm underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {attention}
-            </button>
-          ) : (
-            0
-          ),
-          attention > 0 ? 'text-tone-warning' : '',
-        )}
-        {item(
-          t('summary.failureRate'),
-          t('summary.failureRateTip'),
-          formatFailureRate(s?.failure_rate_24h ?? null),
-        )}
-      </dl>
-      <InlineDisclosure
-        summary={t('summary.metrics')}
-        persistKey="deployments-metrics"
-      >
-        <div className="flex flex-col gap-3">
-          <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
-            {item(
-              t('summary.medianDuration'),
-              t('summary.medianDurationTip'),
-              median === null ? na : (formatDurationMs(median) ?? na),
-            )}
-            {item(t('summary.deploys14'), t('summary.deploys14Tip'), total14)}
-          </dl>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {lead}
+        <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
+          {item(
+            t('summary.inProgress'),
+            t('summary.inProgressTip', { queued }),
+            s?.in_progress ?? 0,
+          )}
+          {item(
+            t('summary.needsAttention'),
+            t('summary.needsAttentionTip'),
+            attention > 0 ? (
+              <button
+                type="button"
+                onClick={onNeedsAttention}
+                className="rounded-sm underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {attention}
+              </button>
+            ) : (
+              0
+            ),
+            attention > 0 ? 'text-tone-warning' : '',
+          )}
+          {item(
+            t('summary.failureRate'),
+            t('summary.failureRateTip'),
+            formatFailureRate(s?.failure_rate_24h ?? null),
+          )}
+          {median === null
+            ? null
+            : item(
+                t('summary.medianDuration'),
+                t('summary.medianDurationTip'),
+                formatDurationMs(median) ?? na,
+              )}
+          {item(t('summary.deploys14'), t('summary.deploys14Tip'), total14)}
+        </dl>
+        {metrics ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="ml-auto"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={toggle}
+          >
+            {t('summary.metrics')}
+            <ChevronDownGlassIcon
+              aria-hidden="true"
+              className={cn(
+                'size-4 transition-transform motion-reduce:transition-none',
+                open && 'rotate-180',
+              )}
+            />
+          </Button>
+        ) : null}
+      </div>
+      {metrics ? (
+        <DisclosurePanel id={panelId} open={open}>
           {metrics}
-        </div>
-      </InlineDisclosure>
+        </DisclosurePanel>
+      ) : null}
     </section>
   )
 }

@@ -68,6 +68,7 @@ export interface FormSettingsInput {
 const PAGE_SIZE = 50
 
 export const formKeys = {
+  all: (app: string) => [...appKeys.detail(app), 'forms'] as const,
   list: (app: string) => [...appKeys.detail(app), 'forms'] as const,
   inbox: (app: string, form: string, q: string, spam: SpamFilter) =>
     [...appKeys.detail(app), 'forms', form, 'inbox', q, spam] as const,
@@ -166,10 +167,44 @@ async function send(
   return res
 }
 
+function submissionUrl(app: string, form: string, id: number): string {
+  return `${formsBase(app, form)}/submissions/${id}`
+}
+
+export async function setSubmissionSpam(
+  app: string,
+  form: string,
+  id: number,
+  spam: boolean,
+): Promise<void> {
+  await send(`${submissionUrl(app, form, id)}/spam`, 'PUT', { spam })
+}
+
+export async function deleteSubmission(
+  app: string,
+  form: string,
+  id: number,
+): Promise<void> {
+  await send(submissionUrl(app, form, id), 'DELETE')
+}
+
+// There is no GET by id: the newest row older than id+1 is this one if it still exists.
+export async function readSubmission(
+  app: string,
+  form: string,
+  id: number,
+): Promise<FormSubmission | null> {
+  const res = await send(
+    `${formsBase(app, form)}/submissions?${submissionsQuery('', 'all', id + 1, 1)}`,
+    'GET',
+  )
+  const page = (await res.json()) as FormSubmissionsPage
+  return page.submissions?.find((s) => s.id === id) ?? null
+}
+
 export function useFormActions(app: string) {
   const qc = useQueryClient()
-  const refresh = () =>
-    qc.invalidateQueries({ queryKey: [...appKeys.detail(app), 'forms'] })
+  const refresh = () => qc.invalidateQueries({ queryKey: formKeys.all(app) })
   const create = useMutation<AppForm, ApiError, string>({
     mutationFn: async (name) =>
       (await (await send(formsBase(app), 'POST', { name })).json()) as AppForm,
@@ -197,21 +232,7 @@ export function useFormActions(app: string) {
     ApiError,
     { form: string; id: number; spam: boolean }
   >({
-    mutationFn: async ({ form, id, spam }) => {
-      await send(`${formsBase(app, form)}/submissions/${id}/spam`, 'PUT', {
-        spam,
-      })
-    },
-    onSuccess: refresh,
-  })
-  const removeSubmission = useMutation<
-    void,
-    ApiError,
-    { form: string; id: number }
-  >({
-    mutationFn: async ({ form, id }) => {
-      await send(`${formsBase(app, form)}/submissions/${id}`, 'DELETE')
-    },
+    mutationFn: ({ form, id, spam }) => setSubmissionSpam(app, form, id, spam),
     onSuccess: refresh,
   })
   const saveFields = useMutation<
@@ -239,7 +260,6 @@ export function useFormActions(app: string) {
     sendTest,
     remove,
     setSpam,
-    removeSubmission,
   }
 }
 

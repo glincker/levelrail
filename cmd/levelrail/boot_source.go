@@ -20,12 +20,14 @@ import (
 	"github.com/glincker/levelrail/internal/runtimesettings"
 
 	"github.com/glincker/levelrail/internal/agent"
+	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/appsleep"
 	"github.com/glincker/levelrail/internal/canary"
 	"github.com/glincker/levelrail/internal/dbprovision"
 	"github.com/glincker/levelrail/internal/deployurls"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/dockerguard"
+	"github.com/glincker/levelrail/internal/domainreach"
 	"github.com/glincker/levelrail/internal/experimental"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/janitor"
@@ -101,6 +103,10 @@ type dynamicSourceDeps struct {
 	// for the zero-config fallback domain feature; see
 	// ingressreconcile.WithPublicHost's own doc comment.
 	publicHost string
+	// livePublicHosts reads the server address each pass, plus the earlier ones still routed.
+	livePublicHosts func(context.Context) (string, []string)
+	// appPublicURL is the address LEVELRAIL_APP_URL carries; nil leaves it unset.
+	appPublicURL func(ctx context.Context, service string) string
 	// Lets a second instance on the same host run its ingress on other ports.
 	ingressHTTPSAddr string
 	ingressHTTPAddr  string
@@ -122,6 +128,13 @@ type dynamicSourceDeps struct {
 	proxySyncer *proxyroutes.Syncer
 	// dns01AllHosts reads the live DNS-01-for-every-host setting.
 	dns01AllHosts func(context.Context) bool
+	// dns01BehindNAT and dns01Zone let ingress detection pick DNS-01; nil means off.
+	dns01BehindNAT func(context.Context) bool
+	dns01Zone      func(ctx context.Context, provider, host string) domainreach.Zone
+	// dns01HubToken reads the Cloudflare hub token for DNS-01; nil without a master key.
+	dns01HubToken func(context.Context) (string, error)
+	// dns01HubTokenFor reads the token of the account that holds a host's zone.
+	dns01HubTokenFor func(context.Context, string) (string, error)
 	// stableSleepRoutes reads the live stable sleep routes setting.
 	stableSleepRoutes func(context.Context) bool
 	// staleRouteMaxAge reads the live limit on reusing a slow node's address.
@@ -185,10 +198,10 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		}
 
 		controllers := make([]reconcile.Controller, 0, len(services)+len(databases)+len(nodes)+2)
-		controllers = append(controllers, appControllersFor(ctx, deps, services)...)
-		controllers = append(controllers, databaseControllersFor(ctx, deps, databases)...)
+		controllers = append(controllers, withServiceRevisions(appControllersFor(ctx, deps, services), services)...)
+		controllers = append(controllers, withDatabaseRevisions(databaseControllersFor(ctx, deps, databases), databases)...)
 		controllers = append(controllers, databaseCopyControllersFor(ctx, deps, databases)...)
-		controllers = append(controllers, modelControllersFor(deps, modelRows)...)
+		controllers = append(controllers, withModelRevisions(modelControllersFor(deps, modelRows), modelRows)...)
 		for _, n := range nodes {
 			controllers = append(controllers, nodehealth.New(n.ID, deps.db, deps.heartbeatTimeout, nodehealth.WithPendingExpiry(nodePendingExpireAfter()), nodehealth.WithSlowness(nodeSlowness(deps.agentRegistry))))
 		}
@@ -196,6 +209,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		ingressOpts := []ingressreconcile.Option{
 			ingressreconcile.WithLogger(deps.logger),
 			ingressreconcile.WithPublicHost(deps.publicHost),
+			ingressreconcile.WithLivePublicHost(deps.livePublicHosts),
 			ingressreconcile.WithCertStore(deps.db),
 			ingressreconcile.WithServedHostsRecorder(deps.db),
 			ingressreconcile.WithDomainConditionsRecorder(deps.db),
@@ -270,6 +284,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		ingressOpts = append(ingressOpts, ingressreconcile.WithCanaries(deps.db), ingressreconcile.WithCanaryDials(canary.DefaultDials()))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithStableSleepRoutes(deps.stableSleepRoutes), deployHoldRouteOption(deps.settingsService), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithPreviewGateRequired(deps.previewGateRequired), ingressreconcile.WithLANDomain(deps.lanDomain), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithInternalSuffixes(deps.internalSuffixes), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithTLSLibrarySettings(deps.tlsLibrarySettings))
+		ingressOpts = append(ingressOpts, ingressreconcile.WithAutoDNS01(deps.dns01BehindNAT, deps.dns01Zone), ingressreconcile.WithHubDNSToken(deps.dns01HubToken), ingressreconcile.WithHubDNSTokenFor(deps.dns01HubTokenFor), delegationLimitsOption(deps.settingsService))
 		controllers = append(controllers, ingressreconcile.New(deps.db, deps.runtime, deps.driver, ingressOpts...))
 		if deps.proxySyncer != nil {
 			controllers = append(controllers, proxyroutesreconcile.New(deps.proxySyncer))
@@ -284,22 +299,22 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 			}
 			return 0
 		}
-		controllers = append(controllers, application.NewNetworkCleanupController(deps.db, deps.runtime, deps.networkPrefix, deps.instanceID).WithMaxRemovals(gcMax))
+		controllers = append(controllers, application.NewNetworkCleanupController(deps.db, deps.runtime, deps.networkPrefix, deps.instanceID).WithMaxRemovals(gcMax).WithHold(deps.orphanReaper.Held))
 		for _, n := range nodes {
 			if runtimeNodeID(deps, n.ID) == "" {
 				continue
 			}
 			if nodeRuntime, err := resolveNodeTransport(deps.runtime, deps.agentRegistry, n.ID); err == nil {
-				controllers = append(controllers, application.NewNetworkCleanupController(deps.db, nodeRuntime, deps.networkPrefix, deps.instanceID).ForNode(n.ID).WithMaxRemovals(gcMax))
+				controllers = append(controllers, application.NewNetworkCleanupController(deps.db, nodeRuntime, deps.networkPrefix, deps.instanceID).ForNode(n.ID).WithMaxRemovals(gcMax).WithHold(deps.orphanReaper.Held))
 			}
 		}
-		controllers = append(controllers, privnet.NewController(deps.db, deps.runtime, deps.networkPrefix, deps.instanceID))
+		controllers = append(controllers, privnet.NewController(deps.db, deps.runtime, deps.networkPrefix, deps.instanceID).WithHold(deps.orphanReaper.Held))
 		for _, n := range nodes {
 			if runtimeNodeID(deps, n.ID) == "" {
 				continue
 			}
 			if nodeRuntime, err := resolveNodeTransport(deps.runtime, deps.agentRegistry, n.ID); err == nil {
-				controllers = append(controllers, privnet.NewController(deps.db, nodeRuntime, deps.networkPrefix, deps.instanceID).ForNode(n.ID))
+				controllers = append(controllers, privnet.NewController(deps.db, nodeRuntime, deps.networkPrefix, deps.instanceID).ForNode(n.ID).WithHold(deps.orphanReaper.Held))
 			}
 		}
 		if deps.orphanReaper != nil {
@@ -438,6 +453,28 @@ func registryHostMatch(settings func() *runtimesettings.Service) func(context.Co
 	}
 }
 
+// releaseNeedsApproval reports whether an environment holds saved changes back until an approved deploy. An
+// unreadable environment or setting is an error, so nothing is released on a guess.
+func releaseNeedsApproval(deps dynamicSourceDeps) func(context.Context, string) (bool, error) {
+	return func(ctx context.Context, environmentID string) (bool, error) {
+		if environmentID == "" {
+			return false, nil
+		}
+		env, err := deps.db.GetEnvironment(ctx, environmentID)
+		if errors.Is(err, store.ErrEnvironmentNotFound) {
+			return false, nil
+		}
+		if err != nil {
+			return false, err
+		}
+		settings := deps.settingsService()
+		if settings == nil {
+			return env.Protected, nil
+		}
+		return api.DeployNeedsApproval(ctx, settings, env)
+	}
+}
+
 // appOptionsFor builds the options every application.Controller shares:
 // the reconcile path and scheduled job containers both resolve a service's
 // env, volumes and network through them.
@@ -472,6 +509,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithDatabaseAttachments(deps.db),
 		application.WithModelAttachments(deps.db, newModelHostResolver().BaseURL),
 		application.WithAppEmailEnv(appEmailEnv(deps)),
+		application.WithSystemEnv(systemEnvSource(deps)),
 		application.WithCredentialBroker(deps.db, brokerSettingsFor(deps)),
 		application.WithImageMirrorFallbacks(func(ctx context.Context) []string {
 			if s := deps.settingsService(); s != nil {
@@ -594,11 +632,11 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		// A retained deploy URL runs its app's config, so it reads the app's secrets.
 		// A secret holding a doppler:// or infisical:// reference resolves live at container create.
 		appOpts = append(appOpts, application.WithSecretResolver(secretprovider.EnvResolver{
-			Inner:     deployurls.ParentSecrets{Inner: deps.secretsManager, Apps: deps.db},
+			Inner:     application.ReleasedSecrets{Inner: deployurls.ParentSecrets{Inner: deps.secretsManager, Apps: deps.db}},
 			Providers: secretprovider.Store{Secrets: deps.secretsManager},
 			Resolver:  secretprovider.Default(),
 			Tunables:  secretprovider.TunablesFrom(deps.settingsService()),
-		}))
+		}), application.WithReleasedSettings(deps.db, deps.secretsManager, releaseNeedsApproval(deps)))
 	}
 	if deps.meshDNSAddr != "" {
 		appOpts = append(appOpts, application.WithMeshDNSAddr(deps.meshDNSAddr))
@@ -645,6 +683,50 @@ func nodeRecentlyRecovered(ctx context.Context, deps dynamicSourceDeps, nodeID s
 	}
 	events, err := deps.db.ListNodeStatusEvents(ctx, nodeID, 1)
 	return err == nil && len(events) == 1 && events[0].ToStatus == store.NodeStatusOnline && time.Since(events[0].CreatedAt) < window
+}
+
+// withServiceRevisions tags each app's controller with the revision of its row, so a retry,
+// restart or edit runs at once instead of waiting out the backoff of earlier failures.
+func withServiceRevisions(controllers []reconcile.Controller, services []store.DesiredService) []reconcile.Controller {
+	revs := make(map[string]string, len(services))
+	for _, svc := range services {
+		revs[application.ControllerName(svc.Name)] = fmt.Sprintf("%s/%d/%s/%t/%s", svc.Incarnation, svc.Rev, svc.RestartNonce, svc.Suspended, svc.NodeID)
+	}
+	return withRevisions(controllers, revs)
+}
+
+// databaseRevision moves on every saved change. A promotion moves only the node.
+func databaseRevision(d store.DesiredDatabase) string {
+	return fmt.Sprintf("%s/%s/%s", d.InstanceID, d.UpdatedAt, d.NodeID)
+}
+
+// withDatabaseRevisions is withServiceRevisions for databases.
+func withDatabaseRevisions(controllers []reconcile.Controller, databases []store.DesiredDatabase) []reconcile.Controller {
+	revs := make(map[string]string, len(databases))
+	for _, d := range databases {
+		revs[database.ControllerName(d.Name)] = databaseRevision(d)
+	}
+	return withRevisions(controllers, revs)
+}
+
+// withModelRevisions is withServiceRevisions for models. UpdatedAt and LastActiveAt stay out:
+// a crash looping engine and gateway traffic move them, which would keep the breaker from opening.
+func withModelRevisions(controllers []reconcile.Controller, list []store.Model) []reconcile.Controller {
+	revs := make(map[string]string, len(list))
+	for _, m := range list {
+		revs[models.ControllerName(m.Name)] = fmt.Sprintf("%d/%d/%t/%t/%s/%d/%q/%s", m.CreatedAt.UnixNano(), m.RestartNonce, m.Deleting,
+			m.HFTokenSet, m.Residency, m.IdleTTLSeconds, m.SwapGroup, m.NodeID)
+	}
+	return withRevisions(controllers, revs)
+}
+
+func withRevisions(controllers []reconcile.Controller, revs map[string]string) []reconcile.Controller {
+	for i, c := range controllers {
+		if rev, ok := revs[c.Name()]; ok {
+			controllers[i] = reconcile.WithRevision(c, rev)
+		}
+	}
+	return controllers
 }
 
 // appControllersFor builds one application.Controller per service,

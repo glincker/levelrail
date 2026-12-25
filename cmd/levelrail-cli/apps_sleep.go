@@ -239,6 +239,9 @@ func runAppsSleepVerb(prog, verb string, args []string, stdout, stderr io.Writer
 			return
 		}
 		_, _ = fmt.Fprintf(stdout, "sleep:   after %d minutes idle\nasleep:  %t\nhold:    %t\npages:   %t\nwaking screen: %s\nmode:    %s\n", result.IdleMinutes, result.Sleeping, result.HoldRequests, result.HoldPageLoads, result.WakingScreen, result.Mode)
+		if h := result.WakeHold; h != nil {
+			_, _ = fmt.Fprintf(stdout, "cannot wake: %s\n", h.Detail)
+		}
 		if verb == "status" || verb == "enable" {
 			printSleepEligibility(stdout, appName, result)
 		}

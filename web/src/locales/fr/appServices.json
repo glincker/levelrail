@@ -18,6 +18,7 @@
     "description": "Processus en arrière-plan créés à partir de la même image. Le prochain deploy de app.yaml qui déclare processes remettra les nombres à jour.",
     "replicas": "Réplicas pour {{name}}",
     "stopped": "Arrêté",
+    "running": "{{running}}/{{replicas}} en cours",
     "release": "Commande de release",
     "retry": "Relancer la release",
     "output": "Sortie de la release",
@@ -28,5 +29,22 @@
       "failed": "Échec",
       "skipped": "Ignoré"
     }
+  },
+  "backing": {
+    "restartHint": "Redémarrez l'application pour appliquer la modification.",
+    "restartNow": "Redémarrer l'application",
+    "restarted": "{{app}} redémarre.",
+    "backUpNow": "Sauvegarder maintenant",
+    "backupsRestore": "Sauvegardes et restauration",
+    "openDatabase": "Ouvrir la base de données",
+    "provisioning": "Provisionnement en cours. La variable sera résolue une fois la base démarrée.",
+    "failed": "Échec de la mise en place",
+    "backupStarted": "Sauvegarde de {{name}} lancée.",
+    "backupFailed": "Impossible de lancer la sauvegarde.",
+    "title": "Services",
+    "addStorage": "Ajouter du stockage",
+    "manage": "Gérer les services",
+    "variables": "Variables injectées",
+    "connectBucket": "Connecter un bucket"
   }
 }

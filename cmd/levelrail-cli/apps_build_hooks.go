@@ -80,7 +80,6 @@ func runAppsBuildHooksVerb(prog, verb string, args []string, stdout, stderr io.W
 	appName := rest[0]
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
-	baseURL := strings.TrimRight(resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv)), "/")
 
 	var (
 		result any
@@ -100,7 +99,7 @@ func runAppsBuildHooksVerb(prog, verb string, args []string, stdout, stderr io.W
 			h, err = client.RotateBuildHook(ctx, appName, rest[1])
 		}
 		result, plain = h, func() {
-			_, _ = fmt.Fprintf(stdout, "hook %s (%s)\nURL (shown once):\n  POST %s%s\n", h.Name, h.ID, baseURL, h.Path)
+			_, _ = fmt.Fprintf(stdout, "hook %s (%s)\nURL (shown once):\n  POST %s%s\n", h.Name, h.ID, client.PublicURL(ctx), h.Path)
 		}
 	case "allow":
 		var h buildHookResource

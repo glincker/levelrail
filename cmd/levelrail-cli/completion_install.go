@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 )
 
@@ -14,13 +15,16 @@ import (
 func runCompletionInstall(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs := flag.NewFlagSet(prog+" completion install", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	shell := fs.String("shell", "", "bash, zsh or fish (default: detected from $SHELL)")
+	shell := fs.String("shell", "", "bash, zsh, fish or powershell (default: detected from $SHELL, powershell on Windows)")
 	if err := fs.Parse(args); err != nil {
 		return exitUsage
 	}
 	sh := *shell
 	if sh == "" {
 		v, _ := lookupEnv("SHELL")
+		if v == "" && runtime.GOOS == "windows" {
+			v = "powershell"
+		}
 		sh = filepath.Base(v)
 	}
 	var script, rc string
@@ -31,8 +35,10 @@ func runCompletionInstall(prog string, args []string, stdout, stderr io.Writer, 
 		script, rc = zshCompletionScript(prog), "~/.zshrc"
 	case "fish":
 		script = fishCompletionScript(prog)
+	case "powershell", "pwsh":
+		sh, script, rc = "ps1", powershellCompletionScript(prog), "$PROFILE"
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s: cannot tell the shell from %q, pass --shell bash|zsh|fish\n", prog, sh)
+		_, _ = fmt.Fprintf(stderr, "%s: cannot tell the shell from %q, pass --shell bash|zsh|fish|powershell\n", prog, sh)
 		return exitUsage
 	}
 	dir, err := completionInstallDir(prog, sh, lookupEnv)
@@ -47,7 +53,10 @@ func runCompletionInstall(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, false, err)
 	}
 	_, _ = fmt.Fprintf(stdout, "wrote %s\n", target)
-	if rc != "" {
+	switch {
+	case sh == "ps1":
+		_, _ = fmt.Fprintf(stdout, "add this line to %s:\n  . %s\n", rc, psQuote(target))
+	case rc != "":
 		_, _ = fmt.Fprintf(stdout, "add this line to %s:\n  source %s\n", rc, strings.Replace(target, homeOrEmpty(lookupEnv), "~", 1))
 	}
 	_, _ = fmt.Fprintln(stdout, "then restart your shell")

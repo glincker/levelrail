@@ -11,6 +11,7 @@ import { useDomainPolicies } from '../../queries/domainPolicies'
 import { STANDALONE_SCOPE } from '../../lib/standaloneDomain'
 import { EditStandaloneDialog } from '../domains/StandaloneRowParts'
 import { DangerZoneTab } from './DangerZoneTab'
+import { DomainAsCode } from './DomainAsCode'
 import { ForwardingTab } from './ForwardingTab'
 import { OverviewTab } from './OverviewTab'
 import type { DomainFix } from './domainSearch'
@@ -87,6 +88,8 @@ export function DomainPolicyPage({
               >
                 {t('page.editTarget')}
               </Button>
+            ) : app ? (
+              <DomainAsCode app={app} domain={domain} />
             ) : null}
           </>
         }

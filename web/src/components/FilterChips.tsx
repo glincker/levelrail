@@ -48,7 +48,7 @@ export function FilterChips({
           kind="no-results"
           icon={<FunnelGlassIcon size="1.4em" />}
           title={t('filterChips.emptyTitle')}
-          description={t('filterChips.emptyBody', { total })}
+          description={t('filterChips.emptyBody', { count: total })}
           action={
             <Button
               type="button"

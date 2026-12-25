@@ -16,5 +16,11 @@
   "cleared": "Neustart-Zeitplan entfernt",
   "failed": "Änderung des Neustart-Zeitplans fehlgeschlagen",
   "clear": "Zeitplan entfernen",
-  "hint": "Zum Beispiel 0 3 * * * oder @every 24h. Gestoppte Apps, geschützte Umgebungen, Freezes und laufende Deployments werden übersprungen, nie erzwungen."
+  "hint": "Zum Beispiel 0 3 * * * oder @every 24h. Gestoppte Apps, geschützte Umgebungen, Freezes und laufende Deployments werden übersprungen, nie erzwungen.",
+  "presets": {
+    "label": "Vorlagen",
+    "daily": "Täglich um 03:00",
+    "weekly": "Sonntags",
+    "halfDay": "Alle 12 Stunden"
+  }
 }

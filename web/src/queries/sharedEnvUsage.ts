@@ -25,7 +25,7 @@ export function usageCount(u: SharedKeyUsage): number {
 export const sharedEnvUsageKey = (scope: SharedEnvScope, id: string) =>
   [...sharedEnvKeys.all, 'usage', scope, id] as const
 
-async function fetchSharedEnvUsage(
+export async function fetchSharedEnvUsage(
   scope: SharedEnvScope,
   id: string,
 ): Promise<SharedKeyUsage[]> {

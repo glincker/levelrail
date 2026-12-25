@@ -13,14 +13,25 @@ import (
 // waitUpDeploy follows the deploy up just started and records its verdict in result.
 func waitUpDeploy(ctx context.Context, client *Client, result *upResult, timeout time.Duration, stderr io.Writer, jsonOut bool) error {
 	name := result.App
+	start := time.Now()
 	var logDone chan struct{}
 	stopLog := func() {}
 	if !jsonOut {
-		_, _ = fmt.Fprintf(stderr, "waiting for %q to become healthy\n", name)
+		label := "waiting"
+		if result.DeployID != "" {
+			var prev time.Duration
+			if !result.Created {
+				prev = previousBuildDuration(ctx, client, name, result.DeployID)
+			}
+			label = buildProgressLabel(prev)
+			_, _ = fmt.Fprintf(stderr, "build output (deploy %s), then waiting for %q to become healthy:\n", result.DeployID, name)
+		} else {
+			_, _ = fmt.Fprintf(stderr, "waiting for %q to become healthy\n", name)
+		}
 		followCtx, cancel := context.WithTimeout(ctx, timeout)
 		defer cancel()
 		logDone = make(chan struct{})
-		touch, stopTick := startDeployProgress(stderr, "waiting", deployProgressInterval(rawLookupEnv))
+		touch, stopTick := startDeployProgress(stderr, label, deployProgressInterval(rawLookupEnv))
 		defer stopTick()
 		stopLog = cancel
 		deployID := result.DeployID
@@ -31,7 +42,7 @@ func waitUpDeploy(ctx context.Context, client *Client, result *upResult, timeout
 			defer close(logDone)
 			_ = client.StreamDeployLog(followCtx, name, deployID, func(e apiclient.LogStreamEntry) error {
 				touch()
-				_, _ = fmt.Fprintln(stderr, e.Line)
+				_, _ = fmt.Fprintln(stderr, stampTrace(e.Line, time.Since(start)))
 				return nil
 			})
 		}()
@@ -48,6 +59,7 @@ func waitUpDeploy(ctx context.Context, client *Client, result *upResult, timeout
 	if werr != nil && !errors.Is(werr, context.Canceled) {
 		return werr
 	}
+	result.elapsed = time.Since(start)
 	result.DeployID = wait.Deploy.ID
 	result.Status = wait.Deploy.Outcome
 	if !wait.Done {
@@ -77,8 +89,8 @@ func upWaitExit(status string) int {
 	}
 }
 
-func printUpWaitVerdict(stderr io.Writer, result *upResult) {
-	_, _ = fmt.Fprintf(stderr, "deploy %s: %s\n", result.DeployID, result.Status)
+func printUpWaitVerdict(stderr io.Writer, prog string, result *upResult) {
+	_, _ = fmt.Fprintf(stderr, "deploy %s: %s after %s\n", result.DeployID, result.Status, result.elapsed.Round(time.Second))
 	if result.Status == apiclient.DeployOutcomeHealthy {
 		if note := certNote(result.URL, result.Certificate); note != "" {
 			_, _ = fmt.Fprintln(stderr, note)
@@ -89,4 +101,19 @@ func printUpWaitVerdict(stderr io.Writer, result *upResult) {
 		return
 	}
 	printUploadFailure(stderr, &deployUploadResult{Failure: result.Failure, Error: result.Error})
+	if result.Status == "timeout" {
+		_, _ = fmt.Fprintf(stderr, "still running on the server, follow it with: %s\n", followHint(prog, result.App, result.DeployID))
+		return
+	}
+	_, _ = fmt.Fprintf(stderr, "app logs: %s apps logs %s; run \"%s up\" again after pushing a fix\n", prog, result.App, prog)
+}
+
+// printUpURL ends the output with the address, the only thing on stdout so a script can capture it.
+func printUpURL(stdout, stderr io.Writer, prog string, result *upResult) {
+	if result.URL == "" {
+		_, _ = fmt.Fprintf(stderr, "%q is running but has no public URL, add one with: %s apps domains add %s DOMAIN\n", result.App, prog, result.App)
+		return
+	}
+	_, _ = fmt.Fprintf(stderr, "%q is live at:\n", result.App)
+	_, _ = fmt.Fprintln(stdout, result.URL)
 }

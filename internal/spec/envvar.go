@@ -2,6 +2,7 @@ package spec
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -171,4 +172,18 @@ func (e *EnvVar) UnmarshalYAML(node *yaml.Node) error {
 		Vault:    asObject.Vault,
 	}
 	return nil
+}
+
+var (
+	databaseEnvKey = regexp.MustCompile(`(?i)(^|_)(DATABASE|DATABASE_?URL|DB|DIRECT_URL|JDBC|POSTGRES|POSTGRESQL|PG|MYSQL|MARIADB|MONGO|MONGODB|REDIS|DSN|` +
+		`PG(HOST|HOSTADDR|PORT|USER|PASSWORD|DATABASE|PASSFILE|SERVICE|SERVICEFILE))(_|$)`)
+	databaseEnvValue = regexp.MustCompile(`(?i)^\s*["']?(jdbc:[a-z0-9]+:|(postgres|postgresql|mysql|mariadb|mongodb|redis|rediss|sqlserver|cockroachdb|clickhouse)(\+[a-z0-9]+)?://)`)
+)
+
+// IsDatabaseEnvKey reports whether an env var name looks like a database connection setting.
+func IsDatabaseEnvKey(key string) bool { return databaseEnvKey.MatchString(key) }
+
+// IsDatabaseEnv also catches a connection URL stored under a name that does not say database.
+func IsDatabaseEnv(key, value string) bool {
+	return IsDatabaseEnvKey(key) || databaseEnvValue.MatchString(value)
 }

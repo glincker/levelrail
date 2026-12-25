@@ -79,18 +79,21 @@
     "copySql": "Copy migration SQL",
     "copied": "Migration SQL copied",
     "review": "Review before running. Levelrail never runs this SQL.",
+    "dataLoss": "may lose data",
     "group": {
       "added": "Added",
       "removed": "Removed",
       "changed": "Changed"
     },
     "object": {
+      "schema": "schema",
       "table": "table",
       "column": "column",
       "index": "index",
       "constraint": "constraint",
       "view": "view",
-      "sequence": "sequence"
+      "sequence": "sequence",
+      "enum": "enum type"
     }
   },
   "masking": {
@@ -128,5 +131,48 @@
     "loadFailed": "Could not load masking rules: {{error}}",
     "onBranch": "This is a branch. Set masking rules on the source database {{root}}.",
     "unsupported": "Masking is available for Postgres only, not {{engine}}."
+  },
+  "refresh": {
+    "open": "Refresh",
+    "title": "Refresh {{name}}",
+    "description": "Replaces the data of this branch with a new copy of its parent. Its address and credentials stay the same.",
+    "masked": "The new data is masked with the newest rules before it reaches this branch.",
+    "unmasked": "This is a full copy without masking.",
+    "refused": "This branch cannot be refreshed now: {{reason}}.",
+    "on": "On",
+    "paused": "Paused",
+    "newColumns": "The parent has new columns without a masking rule: {{columns}}. Add rules for the sensitive ones, then save the schedule again. Columns without a rule are copied unmasked.",
+    "next": "Next refresh {{date}}",
+    "pause": "Pause",
+    "remove": "Remove schedule",
+    "cron": "Schedule (cron)",
+    "timezone": "Time zone",
+    "minInterval": "Shortest time between refreshes: {{interval}}",
+    "warning": "All changes made in this branch are replaced and open connections are closed. If a refresh fails, the old data stays.",
+    "runs": "Recent refreshes",
+    "noRuns": "No refreshes yet.",
+    "runNow": "Refresh now",
+    "save": "Save schedule",
+    "saved": "Schedule saved",
+    "noAccess": "You do not have access to the refresh settings of this branch.",
+    "loadFailed": "Could not load the refresh settings: {{error}}",
+    "done": {
+      "run": "Refresh started",
+      "pause": "Schedule paused",
+      "remove": "Schedule removed"
+    },
+    "status": {
+      "running": "Refreshing",
+      "succeeded": "Refreshed",
+      "failed": "Failed",
+      "unknown": "Not confirmed",
+      "skipped": "Skipped",
+      "missed": "Missed",
+      "interrupted": "Interrupted"
+    },
+    "startedBy": {
+      "schedule": "By schedule",
+      "manual": "By hand"
+    }
   }
 }

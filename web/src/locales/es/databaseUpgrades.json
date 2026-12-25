@@ -15,7 +15,10 @@
     "blockersTitle": "Las actualizaciones están bloqueadas",
     "manualReason": "Se requiere una actualización manual",
     "backupCtaTitle": "Configura un destino de copias de seguridad para habilitar actualizaciones seguras",
-    "backupCtaButton": "Configurar almacenamiento de copias"
+    "backupCtaButton": "Configurar almacenamiento de copias",
+    "serverOfflineTitle": "Servidor sin conexión",
+    "serverOfflineBody": "Esta base de datos está en un servidor que ahora no está conectado. Podrás actualizarla en cuanto vuelva.",
+    "serverOfflineButton": "Abrir servidor"
   },
   "support": {
     "supported": "Con soporte",
@@ -122,7 +125,8 @@
       "volume_snapshot": "Revertida desde una instantánea del volumen",
       "backup_restore": "Revertida desde la restauración de una copia de seguridad"
     },
-    "reason": "Motivo: {{reason}}"
+    "reason": "Motivo: {{reason}}",
+    "waitingServer": "Esperando al servidor desde {{date}}. La actualización continúa cuando vuelva y tus datos se conservan."
   },
   "steps": {
     "backup": {
@@ -143,5 +147,12 @@
     "majorWarning": "Es un salto de versión mayor. Los archivos de datos cambian de formato y no hay forma de volver atrás en el sitio. Haz y prueba una copia de seguridad, y comprueba que tu aplicación admite la nueva versión antes de continuar.",
     "rollbackAuto": "Rollback: si la actualización falla, la versión anterior se restaura automáticamente. No se ofrece un rollback manual con un clic, así que restaura la copia de seguridad del paso 1 si necesitas volver atrás más tarde.",
     "rollbackManual": "Rollback: la reversión automática está desactivada y no hay un rollback manual con un clic. Si algo sale mal, restaura la copia de seguridad del paso 1. Activa revertir si falla en la tarjeta de política para tener un camino automático."
+  },
+  "strip": {
+    "label": "Actualizaciones de bases de datos",
+    "waiting_one": "{{count}} base de datos tiene una actualización pendiente",
+    "waiting_other": "{{count}} bases de datos tienen una actualización pendiente",
+    "security": "Corrección de seguridad",
+    "more": "Mostrar {{count}} más"
   }
 }

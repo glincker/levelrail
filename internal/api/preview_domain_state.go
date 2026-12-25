@@ -111,7 +111,8 @@ func (rt *Router) previewWildcardCached(ctx context.Context, domain string, live
 	fresh := !e.triedAt.IsZero() && now.Sub(e.triedAt) < ttl
 	st.mu.Unlock()
 	if live || !fresh {
-		v, found, err := rt.previewWildcardLookup(ctx, domain)
+		// The answer is shared by every caller, so it is read as the server, not as this caller.
+		v, found, err := rt.previewWildcardLookup(asCloudflareSystem(ctx), domain)
 		st.mu.Lock()
 		now = st.clock()
 		e.triedAt = now

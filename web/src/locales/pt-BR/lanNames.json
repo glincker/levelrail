@@ -1,0 +1,39 @@
+{
+  "title": "Nomes de apps sem servidor DNS",
+  "description": "Celulares e computadores da sua rede abrem um app como photos.local. Sem instalar nada e sem servidor DNS.",
+  "readOnly": "Só uma conta com permissão root pode ver ou alterar os nomes da rede local.",
+  "loading": "Carregando os nomes da rede local",
+  "retry": "Tentar de novo",
+  "enabled": "Responder a nomes .local nesta rede",
+  "newApps": "Dar um nome .local aos novos apps",
+  "newAppsHint": "Para apps criados sem domínio, a menos que haja um domínio base de apps.",
+  "networks": "Redes",
+  "noNetwork": "Este servidor não tem endereço de rede privada, então nenhum dispositivo pode pedir um nome a ele.",
+  "names": "Nomes",
+  "noNames": "Nenhum app tem um nome .local ainda.",
+  "dashboard": "Painel",
+  "allow": "Permitir",
+  "allowName": "Permitir {{name}}",
+  "without": "Apps sem nome local",
+  "add": "Adicionar {{name}}",
+  "addAll": "Adicionar todos ({{total}})",
+  "addNote": "As regras de acesso valem para um único domínio. Se o app precisar delas, defina-as também para o novo nome.",
+  "guarded": "Apps que não podem ter um nome local",
+  "guardedHint": "Outro domínio destes apps tem login, senha ou regra de acesso. Um nome local passaria por fora dela.",
+  "httpsNote": "Nomes locais usam a autoridade certificadora deste servidor. O navegador avisa até o dispositivo confiar nela.",
+  "httpsLink": "Obter o certificado",
+  "state": {
+    "answering": "Respondendo",
+    "checking": "Verificando",
+    "pending": "Aguardando você",
+    "conflict": "Nome em uso",
+    "no_network": "Sem rede",
+    "unsupported": "Não compatível",
+    "off": "Desativado"
+  },
+  "help": {
+    "conflict": "O dispositivo em {{address}} já usa este nome. Renomeie um dos dois e este servidor tenta de novo sozinho.",
+    "pending": "Alguém digitou este domínio no app. Ele só recebe resposta depois que você permitir.",
+    "unsupported": "Só funcionam nomes com uma parte antes de .local, como photos.local."
+  }
+}

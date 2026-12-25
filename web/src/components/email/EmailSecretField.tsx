@@ -30,6 +30,8 @@ interface Props {
   isSet?: boolean
   /** Where to find this credential, shown while it is not stored yet. */
   hint?: string
+  /** Refuses an empty value, for a credential that is not stored yet. */
+  required?: boolean
   className?: string
 }
 
@@ -43,6 +45,7 @@ export function EmailSecretField({
   providerId,
   isSet,
   hint,
+  required,
   className,
 }: Readonly<Props>) {
   const { t } = useTranslation('settingsEmail')
@@ -114,6 +117,7 @@ export function EmailSecretField({
       <SecretInput
         id={id}
         autoComplete="new-password"
+        required={required}
         className={INPUT_RECESSED}
         {...form.register(name)}
       />

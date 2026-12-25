@@ -18,6 +18,8 @@ func (rt *Router) attachLiveLimits() {
 		return
 	}
 	rt.attachGuardSources()
+	rt.attachPrivateNetworkSource()
+	rt.attachSSHPortSource()
 	if rt.apiRateLimit != nil {
 		rt.limitSource(rt.apiRateLimit.reads, runtimesettings.KeyAPIRateLimitRead)
 		rt.limitSource(rt.apiRateLimit.writes, runtimesettings.KeyAPIRateLimitWrite)
@@ -83,6 +85,18 @@ func (rt *Router) attachGuardSources() {
 			MaxResponse:   int64(rs.Limit(ctx, runtimesettings.KeyBackupWebDAVMaxResponse)),
 			MaxEntries:    rs.Limit(ctx, runtimesettings.KeyBackupWebDAVMaxEntries),
 			MaxDepth:      rs.Limit(ctx, runtimesettings.KeyBackupWebDAVMaxDepth),
+		}
+	})
+	backup.SetAzureSource(func() backup.AzureSettings {
+		ctx, rs := context.Background(), rt.runtimeSettings
+		return backup.AzureSettings{
+			AllowPrivate:  rs.Bool(ctx, runtimesettings.KeyBackupAzureAllowPrivate),
+			HeaderTimeout: rs.Duration(ctx, runtimesettings.KeyBackupAzureHeaderTimeout),
+			Idle:          rs.Duration(ctx, runtimesettings.KeyBackupAzureIdleTimeout),
+			Request:       rs.Duration(ctx, runtimesettings.KeyBackupAzureRequestTimeout),
+			BlockSize:     int64(rs.Limit(ctx, runtimesettings.KeyBackupAzureBlockSize)),
+			MaxResponse:   int64(rs.Limit(ctx, runtimesettings.KeyBackupAzureMaxResponse)),
+			MaxEntries:    rs.Limit(ctx, runtimesettings.KeyBackupAzureMaxEntries),
 		}
 	})
 	backup.SetSFTPSource(func() backup.SFTPSettings {

@@ -8,8 +8,6 @@ Event webhooks tell your own systems when something changed on the control plane
 
 For a continuous copy of the whole audit log to a SIEM, syslog server or bucket, use [Data export](/data-export). Event webhooks are for reacting to individual changes, and they keep a per-delivery log you can replay from.
 
-<InlineToc default-open />
-
 ## What triggers an event
 
 Every successful change made through the API becomes one event, named `<resource>.<verb>`, for example `apps.create`, `apps.delete`, `apps.deploy`, `users.update`. Failed requests and read requests produce no event. A subscription can list exact types, a family such as `apps.*`, or nothing to receive every event.
@@ -153,13 +151,27 @@ Delivery is at least once. If your endpoint accepts an event but the control pla
 | `delivered` | the endpoint answered 2xx |
 | `dead` | out of attempts or permanently rejected, replay it once the endpoint is fixed |
 
+Each receiver is sent to on its own, up to 8 at once, so one that hangs does not hold up the others. If events arrive faster than they can be queued, the webhooks page shows how many were dropped since the server started. For a root user, `levelrail-cli event-webhooks list` prints the same count under the table.
+
 ## Test, inspect and replay
 
 - **Send test** (`levelrail-cli event-webhooks test <id>`) sends a signed `webhook.test` event immediately and shows the HTTP status or the error.
 - **Delivery log** (`levelrail-cli event-webhooks deliveries <id>`) lists each event with its state, attempts, last HTTP status and last error.
 - **Replay** (`levelrail-cli event-webhooks replay <delivery-id>`) puts a delivery back in the queue with a fresh attempt budget.
 
-Pause a webhook with `disable`. Disabled webhooks do not queue new events.
+Pause a webhook with `disable`. Disabled webhooks do not queue new events. Deliveries already queued, and ones you replay, are still sent.
+
+### Resend failed events
+
+In the dashboard, open a webhook's delivery log and choose **Resend failed events**. It lists the dead deliveries with their type, time and last error, and you can untick any, or keep only the last 24 hours.
+
+- A test event goes first. If it fails, nothing is resent.
+- Events are sent one at a time, oldest first. Each ends as delivered, failed with the receiver's status, or unclear. An unclear one is never sent again by itself, so check the log first.
+- A delivery that was delivered or queued in the meantime is skipped.
+- The run stops after several failures in a row, and when you leave the page.
+- Only the latest 200 deliveries are read. Older failed events are not included.
+
+Your endpoint may have processed an event before it was recorded as failed, so resending can repeat side effects. Old events also arrive late and out of order. Deduplicate on the event id.
 
 ## Tuning
 

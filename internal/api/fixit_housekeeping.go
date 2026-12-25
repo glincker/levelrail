@@ -43,7 +43,7 @@ func (rt *Router) housekeepingFixes() []fixit.Fix {
 				return fixit.CheckState{Failing: c.Status == doctorStatusWarn, Detail: c.Message}, nil
 			},
 			Reclaimable: rt.fixitReclaimable,
-			Prune:       rt.fixitPrune,
+			Prune:       rt.fixitPruneOrphans,
 		}),
 		fixit.GuidedCheckFix(fixit.GuidedDeps{
 			ID: "secrets.stale.rotate", CheckID: "stale_secrets", Subject: "security",

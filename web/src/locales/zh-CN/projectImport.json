@@ -1,0 +1,32 @@
+{
+  "trigger": "导入",
+  "title": "导入项目",
+  "description": "从 .lrx 归档创建项目。在进行任何更改之前,您会看到完整计划。",
+  "file": "项目归档 (.lrx)",
+  "name": "项目名称",
+  "passphrase": "归档口令",
+  "cliHint": "在源实例上使用 CLI 创建归档:",
+  "review": "检查",
+  "reviewing": "正在检查归档...",
+  "import": "导入项目",
+  "importing": "正在创建项目...",
+  "changed": "自上次检查后有更改,请重新检查。",
+  "cancel": "取消",
+  "close": "关闭",
+  "notArchive": "此文件不是 .lrx 项目归档。Docker Compose 导出无法在此导入。",
+  "failed": "归档未导入",
+  "plan": {
+    "source": "来自 {{project}},版本 {{version}}",
+    "conflicts": "阻止导入的冲突:{{n}}",
+    "warnings": "归档中的说明",
+    "creates": "将创建:{{n}}",
+    "more": "还有 {{n}} 项",
+    "manual": "需要您手动完成"
+  },
+  "done": {
+    "title": "已导入 {{project}}",
+    "partial": "已导入 {{project}},但存在问题",
+    "counts": "已创建:{{applied}}。未创建:{{problems}}。",
+    "open": "打开项目"
+  }
+}

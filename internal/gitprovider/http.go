@@ -36,6 +36,17 @@ func rateLimited(resp *http.Response, body string) bool {
 	return resp.Header.Get("X-RateLimit-Remaining") == "0" || strings.Contains(strings.ToLower(body), "rate limit")
 }
 
+// GiteaHeadRepo returns the repository a Gitea or Forgejo pull request's code
+// comes from, or "" when unproven, which callers treat as a fork. An AGit push
+// needs only read access, yet reports the base repository as its head: only its
+// refs/pull/ head ref gives it away.
+func GiteaHeadRepo(headRef, headRepo string) string {
+	if strings.HasPrefix(headRef, "refs/pull/") {
+		return ""
+	}
+	return headRepo
+}
+
 // MaxErrorBodySnippet caps how much of a non-2xx response body an
 // APIError retains, so a misbehaving upstream can't inflate a log line
 // unboundedly.
@@ -58,6 +69,16 @@ type APIError struct {
 
 func (e *APIError) Error() string {
 	return fmt.Sprintf("%s: %s api returned %d: %s", e.Prefix, e.API, e.StatusCode, e.Body)
+}
+
+// ResponseError reads a refused response into an APIError. The caller closes the body.
+func ResponseError(resp *http.Response, prefix, api string) *APIError {
+	snippet, _ := io.ReadAll(io.LimitReader(resp.Body, MaxErrorBodySnippet))
+	return &APIError{
+		Prefix: prefix, API: api, StatusCode: resp.StatusCode, Body: string(snippet),
+		RetryAfter:  resp.Header.Get("Retry-After"),
+		RateLimited: rateLimited(resp, string(snippet)),
+	}
 }
 
 // Execute sends req and, on a 2xx response, decodes its body into out
@@ -90,12 +111,7 @@ func ExecuteETag(client *http.Client, req *http.Request, prefix, api, label, eta
 		return etag, true, nil
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		snippet, _ := io.ReadAll(io.LimitReader(resp.Body, MaxErrorBodySnippet))
-		return "", false, &APIError{
-			Prefix: prefix, API: api, StatusCode: resp.StatusCode, Body: string(snippet),
-			RetryAfter:  resp.Header.Get("Retry-After"),
-			RateLimited: rateLimited(resp, string(snippet)),
-		}
+		return "", false, ResponseError(resp, prefix, api)
 	}
 	if out == nil {
 		return resp.Header.Get("ETag"), false, nil

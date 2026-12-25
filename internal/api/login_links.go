@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -54,6 +53,8 @@ func loginLinkFrom(ctx context.Context) string {
 type mintLoginLinkRequest struct {
 	User       string `json:"user"`
 	TTLSeconds int    `json:"ttl_seconds"`
+	// MoveSession ends the caller's own browser session once the link has signed in.
+	MoveSession bool `json:"move_session"`
 }
 
 type loginLinkResponse struct {
@@ -192,15 +193,42 @@ func (rt *Router) loginLinkAdmin(w http.ResponseWriter, r *http.Request) (*store
 
 // fromLoginLinkSession reports whether the cookie session was itself made by a login link.
 func (rt *Router) fromLoginLinkSession(r *http.Request) (bool, error) {
-	c, err := r.Cookie(sessionCookieName)
-	if err != nil || c.Value == "" {
-		return false, nil
-	}
-	sid, ok := rt.libSessions.SessionIDFor(r.Context(), c.Value)
+	sid, ok := rt.cookieSessionID(r)
 	if !ok {
 		return false, nil
 	}
 	return rt.loginLinks.IsLoginLinkSession(r.Context(), sid)
+}
+
+func (rt *Router) cookieSessionID(r *http.Request) (string, bool) {
+	c, err := r.Cookie(sessionCookieName)
+	if err != nil || c.Value == "" {
+		return "", false
+	}
+	return rt.libSessions.SessionIDFor(r.Context(), c.Value)
+}
+
+// endMintingSession finishes a move: the link's new session is live, so the one that made it ends.
+func (rt *Router) endMintingSession(r *http.Request, user store.User, linkID string) {
+	ctx := context.WithoutCancel(r.Context())
+	link, err := rt.loginLinks.LoginLinkByID(ctx, linkID)
+	if err != nil {
+		rt.logger.Error("api: login link: read minting session failed", slog.String("link_id", linkID), slog.String("error", err.Error()))
+		return
+	}
+	if link.MintSessionID == "" {
+		return
+	}
+	revoked, err := rt.libSessions.RevokeUserSession(ctx, user.ID, link.MintSessionID)
+	if err != nil {
+		rt.logger.Error("api: login link: end minting session failed", slog.String("link_id", linkID), slog.String("error", err.Error()))
+		return
+	}
+	if revoked {
+		actor := signInActor{kind: store.PrincipalTypeUser, id: user.ID, name: user.Email}
+		rt.auditSignIn(ctx, r, actor, store.AuditActionSessionRevoke, securitySessionsAuditPath+link.MintSessionID, http.StatusNoContent)
+		rt.sec.posture.invalidate()
+	}
 }
 
 func (rt *Router) findLoginLinkTarget(ctx context.Context, ref string) (*store.User, error) {
@@ -226,12 +254,7 @@ func insecureLinkURL(raw string) bool {
 	if err != nil || u.Scheme != "http" {
 		return false
 	}
-	host := u.Hostname()
-	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
-		return false
-	}
-	ip := net.ParseIP(host)
-	return ip == nil || !ip.IsLoopback()
+	return !isLoopbackName(u.Hostname())
 }
 
 // handleMintLoginLink creates a one-time dashboard login link; instance admins only.
@@ -299,6 +322,14 @@ func (rt *Router) handleMintLoginLink(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, passwordChangeRequiredMessage)
 		return
 	}
+	mintSession := ""
+	if req.MoveSession {
+		var ok bool
+		if mintSession, ok = rt.cookieSessionID(r); !ok || target.ID != caller.ID {
+			writeError(w, http.StatusBadRequest, "move_session needs your own browser session and your own account")
+			return
+		}
+	}
 	ttl := rt.runtimeSettings.Limit(ctx, runtimesettings.KeyAuthLoginLinkTTLSeconds)
 	if req.TTLSeconds > 0 && req.TTLSeconds < ttl {
 		ttl = req.TTLSeconds
@@ -316,7 +347,7 @@ func (rt *Router) handleMintLoginLink(w http.ResponseWriter, r *http.Request) {
 	now := time.Now().UTC()
 	link := store.LoginLink{
 		ID: id, TokenHash: hashToken(plaintext), UserID: target.ID, MintedBy: caller.ID,
-		CreatedAt: now, ExpiresAt: now.Add(time.Duration(ttl) * time.Second),
+		CreatedAt: now, ExpiresAt: now.Add(time.Duration(ttl) * time.Second), MintSessionID: mintSession,
 	}
 	if err := rt.loginLinks.CreateLoginLink(ctx, link); err != nil {
 		rt.internalError(w, "api: login link: save failed", err)

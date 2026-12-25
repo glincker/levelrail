@@ -61,6 +61,49 @@
       "dead": "Dead Letter"
     }
   },
+  "resend": {
+    "open": "Fehlgeschlagene Ereignisse erneut senden",
+    "title": "Fehlgeschlagene Ereignisse erneut an {{name}} senden",
+    "subtitle": "Zuerst geht ein Testereignis raus. Danach werden die Ereignisse einzeln gesendet, die ältesten zuerst.",
+    "disabled": "Dieser Webhook ist deaktiviert. Neue Ereignisse werden nicht eingereiht, hier erneut gesendete werden aber trotzdem verschickt.",
+    "reading": "Zustellungsprotokoll wird gelesen",
+    "readFailed": "Zustellungsprotokoll konnte nicht gelesen werden: {{message}}",
+    "repeat": "Ihr Endpunkt hat einige davon vielleicht schon verarbeitet, erneutes Senden wiederholt dort die Nebenwirkungen. Entfernen Sie den Haken bei allen, die er nicht noch einmal erhalten soll. Alte Ereignisse kommen spät und in anderer Reihenfolge an. Duplikate erkennen Sie an der Ereignis-ID.",
+    "cut": "Es wurden nur die neuesten {{limit}} Zustellungen gelesen. Ältere fehlgeschlagene Ereignisse können existieren und fehlen hier.",
+    "none": "Keine fehlgeschlagenen Ereignisse in den gelesenen Zustellungen.",
+    "recentOnly": "Nur die letzten {{hours}} Stunden",
+    "listLabel": "Fehlgeschlagene Ereignisse",
+    "pick": "{{type}} vom {{time}} erneut senden",
+    "action": "Ausgewählte erneut senden ({{total}})",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "testing": "Zuerst wird ein Testereignis gesendet.",
+    "testStatus": "der Endpunkt antwortete mit HTTP {{status}}",
+    "testNoAnswer": "keine Antwort vom Endpunkt",
+    "testFailed": "Der Test ist fehlgeschlagen, es wurde nichts erneut gesendet: {{message}}",
+    "progress": "{{done}} von {{total}} erledigt.",
+    "keepOpen": "Lassen Sie diese Seite geöffnet.",
+    "summary": "Zugestellt: {{delivered}}. Fehlgeschlagen: {{failed}}. Unklar: {{unclear}}. Nicht gesendet: {{unsent}}.",
+    "stopped": "Nach mehreren Fehlschlägen in Folge angehalten. Prüfen Sie den Endpunkt, bevor Sie es erneut versuchen.",
+    "leaveTitle": "Erneutes Senden abbrechen?",
+    "leaveBody": "Noch nicht gesendete Ereignisse bleiben fehlgeschlagen. Ein bereits eingereihtes wird trotzdem zugestellt.",
+    "leave": "Abbrechen und verlassen",
+    "stay": "Weiter senden",
+    "state": {
+      "waiting": "Wartet",
+      "sending": "Eingereiht, Antwort steht aus",
+      "delivered": "Zugestellt",
+      "failed": "Fehlgeschlagen, HTTP {{status}}",
+      "retrying": "Fehlgeschlagen, HTTP {{status}}. Der Server versucht es erneut.",
+      "unclear": "Unklar. Prüfen Sie das Zustellungsprotokoll, bevor Sie erneut senden.",
+      "refused": "Nicht gesendet",
+      "delivered_elsewhere": "Nicht gesendet, bereits zugestellt",
+      "queued_elsewhere": "Nicht gesendet, bereits eingereiht",
+      "gone": "Nicht gesendet, nicht mehr unter den neuesten Zustellungen",
+      "unread": "Nicht gesendet, Status nicht lesbar",
+      "stopped": "Nicht gesendet"
+    }
+  },
   "fields": {
     "name": {
       "help": "Eine kurze Bezeichnung für diesen Empfänger."

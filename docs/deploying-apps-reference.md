@@ -38,7 +38,12 @@ description: ""
 | `POST` | `/api/v1/apps/{name}/start` | `deploy` |
 | `PUT` | `/api/v1/apps/{name}/node` | `root` |
 | `POST` | `/api/v1/apps/{name}/exec` | `root` |
-| `GET` | `/api/v1/apps/{name}/terminal` (WebSocket) | `root` |
+| `GET` | `/api/v1/apps/{name}/terminal[?debug_copy=ID]` (WebSocket) | `root` |
+| `POST` `GET` | `/api/v1/apps/{name}/debug-copies` | `root` |
+| `DELETE` | `/api/v1/apps/{name}/debug-copies/{id}` | `root` |
+| `GET` | `/api/v1/apps/{name}/candidate` | `read` |
+| `POST` `DELETE` | `/api/v1/apps/{name}/candidate` | `deploy` |
+| `POST` | `/api/v1/apps/{name}/candidate/promote` | `deploy` |
 | `GET` | `/api/v1/apps/{name}/resource-recommendation` | `read` |
 | `POST` `GET` | `/api/v1/apps/{name}/scheduled-tasks` | `write`, `read` |
 | `GET` `PUT` `DELETE` | `/api/v1/apps/{name}/scheduled-tasks/{id}` | `read`, `write`, `write` |
@@ -80,9 +85,8 @@ The data comes from `GET /api/v1/apps/{name}/timeline` and `GET /api/v1/apps/{na
 ## Known limits
 
 - **`apps rollback` needs a tag.** Use `apps deploys rollback-to` with a deploy ID to roll back without knowing the tag.
-- **No per-service history for `deploy-spec`.** It writes no deploy attempt per service, only the synchronous response. A per-service log is a known, deferred schema change.
 - **`GET /apps/{name}/deploys` is current reconcile status, not a log.** It keeps only the latest condition per controller and type. `GET .../deploy-attempts` is the append-only history.
-- **Compose and `deploy-spec` are synchronous.** Neither streams build progress the way a single-service build does, so a large multi-service spec is a slow HTTP request.
+- **Compose and `deploy-spec` are synchronous.** Neither streams build progress the way a single-service build does, so a large multi-service spec is a slow HTTP request. Each `deploy-spec` service gets its own entry in the deploy history as it starts, with its build log, so you can watch, cancel or roll back one service from its Deploys page.
 - `replace` cancellation of a scheduled task run is best effort.
 
 ## Troubleshooting
@@ -100,6 +104,14 @@ The data comes from `GET /api/v1/apps/{name}/timeline` and `GET /api/v1/apps/{na
 | Container does not listen on the configured port | `apps logs NAME --follow` | Look for bind errors or startup failures and check the app's port setting matches what the process listens on. Update the port, or fix the code or configuration, and redeploy. |
 | `apps wait` exits 5 | CI step | The deploy finished as a failure. Run `apps deploys show NAME` for the reason. |
 | `apps wait` exits 6 | CI step | The wait timed out before the deploy finished. Raise `--timeout` or check the attempt's status. |
+
+### Fix offered after a failed deploy
+
+When `levelrail-cli up` or a directory `levelrail-cli deploy` fails and the server knows a likely fix, the CLI names it. At a terminal it shows each old and new value and asks `Apply and redeploy? [y/N]`. On yes it saves the change, redeploys once and follows the result, and the exit code is that of the last deploy.
+
+It never asks with `--yes`, `--json`, CI mode or without a terminal. It prints the command to run instead, and JSON output carries it as `fix_command`. A fix that needs a value, or a failed build with no new image to redeploy, also only prints a command. `--watch` and static sites get no offer.
+
+A port fix is kept by the next `up`. If your app spec or `--port` still names the old port, the CLI says so.
 
 ### Still stuck
 

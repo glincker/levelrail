@@ -329,13 +329,13 @@ func TestGitHubRunnerLabelsAndActions(t *testing.T) {
 	if lint.Image != "ubuntu:22.04" || len(lint.RunsOn) != 0 {
 		t.Errorf("hosted runner: image %q runs_on %v", lint.Image, lint.RunsOn)
 	}
-	if len(test.RunsOn) != 0 || len(test.Needs) != 1 || test.Needs[0] != "lint" {
-		t.Errorf("services must win over labels: runs_on %v needs %v", test.RunsOn, test.Needs)
+	if len(test.RunsOn) != 1 || test.RunsOn[0] != "gpu" || len(test.Needs) != 1 || test.Needs[0] != "lint" {
+		t.Errorf("a job with services keeps its labels: runs_on %v needs %v", test.RunsOn, test.Needs)
 	}
 	if gpu := def.Jobs["gpu"]; len(gpu.RunsOn) != 1 || gpu.RunsOn[0] != "gpu" {
 		t.Errorf("self-hosted labels: %+v", gpu)
 	}
-	wantRow(t, res, StatusUnsupported, "test.runs-on")
+	wantRow(t, res, StatusPartial, "test.runs-on")
 	if len(test.Matrix.Vars["shard"]) != 2 || len(test.Services) != 1 || test.Services[0].Image != "postgres:16" {
 		t.Errorf("matrix %+v services %+v", test.Matrix, test.Services)
 	}

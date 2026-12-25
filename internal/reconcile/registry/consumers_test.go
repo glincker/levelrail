@@ -14,6 +14,12 @@ import (
 //
 //nolint:gosec // classification notes, not credentials
 var consumerTokenModeNotes = map[string]string{
+	"internal/api/apps_build_platforms.go":         "ok: settings and token mode readiness only, no credential",
+	"internal/api/dns_leftovers.go":                "ok: reads registry host names only, no credential",
+	"internal/api/image_jobs.go":                   "ok: attached credential through registryAuthFor, otherwise no built-in token is minted",
+	"internal/api/image_jobs_guard.go":             "ok: host comparison only",
+	"internal/api/image_keep.go":                   "ok: built-in host uses a pull-only bearer in token mode, the password only outside it",
+	"internal/api/image_upstream.go":               "ok: groups images by registry host and saved login id, no secret read",
 	"cmd/levelrail-cli/registry.go":                "ok: reads settings through the API, no credential",
 	"cmd/levelrail/boot_loaders.go":                "ok: cache ref only, the builder or Router attaches a cache scoped token",
 	"cmd/levelrail/deploy_safety.go":               "ok: digest lookup mints a pull-only bearer for the built-in host in token mode",

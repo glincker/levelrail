@@ -22,6 +22,8 @@ var (
 	ErrExists      = errors.New("plugin: already installed")
 	ErrNotApproved = errors.New("plugin: abilities have not been approved")
 	ErrState       = errors.New("plugin: not allowed in its current state")
+	// ErrPluginChanged means another change was saved between reading and writing the record.
+	ErrPluginChanged = errors.New("plugin: the plugin was changed meanwhile, load it again and retry")
 )
 
 // InvalidError marks a request the operator can fix, as opposed to an internal failure.
@@ -61,7 +63,8 @@ type Store interface {
 	ListPlugins(ctx context.Context) ([]Record, error)
 	GetPlugin(ctx context.Context, name string) (Record, error)
 	InsertPlugin(ctx context.Context, r Record) error
-	UpdatePlugin(ctx context.Context, r Record) error
+	// SwapPlugin writes next only while the row still is what old was read as.
+	SwapPlugin(ctx context.Context, old, next Record) (bool, error)
 	SetLastError(ctx context.Context, name, msg, updatedAt string) error
 	DeletePlugin(ctx context.Context, name string) error
 	ListKeys(ctx context.Context) ([]TrustedKey, error)
@@ -164,21 +167,41 @@ func (s *SQLStore) InsertPlugin(ctx context.Context, r Record) error {
 	return nil
 }
 
-// UpdatePlugin writes every column except the name and kind; callers pass a record read from the store.
-func (s *SQLStore) UpdatePlugin(ctx context.Context, r Record) error {
+// SwapPlugin writes every column except the name and kind, unless the package, settings, state or
+// approval changed since old was read. updated_at is not compared: recording a failure moves it too.
+func (s *SQLStore) SwapPlugin(ctx context.Context, old, next Record) (bool, error) {
 	res, err := s.db.ExecContext(ctx, `UPDATE plugins SET version = ?, publisher = ?, description = ?, image = ?, digest = ?, manifest = ?, signature = ?, key_id = ?,
 		requested_abilities = ?, outbound_hosts = ?, config_json = ?,
-		state = ?, approved_abilities = ?, approved_at = ?, approved_by = ?, updated_at = ?, last_error = ? WHERE name = ?`,
-		r.Version, r.Publisher, r.Description, r.Image, r.Digest, r.Manifest, r.Signature, r.KeyID,
-		marshalList(r.RequestedAbilities), marshalList(r.OutboundHosts), r.ConfigJSON,
-		r.State, marshalList(r.ApprovedAbilities), r.ApprovedAt, r.ApprovedBy, r.UpdatedAt, r.LastError, r.Name)
+		state = ?, approved_abilities = ?, approved_at = ?, approved_by = ?, updated_at = ?, last_error = ?
+		WHERE name = ? AND version = ? AND digest = ? AND key_id = ? AND config_json = ? AND state = ? AND approved_at = ?`,
+		next.Version, next.Publisher, next.Description, next.Image, next.Digest, next.Manifest, next.Signature, next.KeyID,
+		marshalList(next.RequestedAbilities), marshalList(next.OutboundHosts), next.ConfigJSON,
+		next.State, marshalList(next.ApprovedAbilities), next.ApprovedAt, next.ApprovedBy, next.UpdatedAt, next.LastError,
+		old.Name, old.Version, old.Digest, old.KeyID, old.ConfigJSON, old.State, old.ApprovedAt)
 	if err != nil {
-		return fmt.Errorf("plugin: update %q: %w", r.Name, err)
+		return false, fmt.Errorf("plugin: update %q: %w", old.Name, err)
 	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		return ErrNotFound
+	n, err := res.RowsAffected()
+	return n > 0, err
+}
+
+// changePlugin applies change to the current record, again on a fresh read when another change came first.
+func (m *Manager) changePlugin(ctx context.Context, name string, change func(*Record) error) (Record, error) {
+	for {
+		old, err := m.store.GetPlugin(ctx, name)
+		if err != nil {
+			return Record{}, err
+		}
+		next := old
+		if err := change(&next); err != nil {
+			return Record{}, err
+		}
+		if swapped, err := m.store.SwapPlugin(ctx, old, next); err != nil {
+			return Record{}, err
+		} else if swapped {
+			return next, nil
+		}
 	}
-	return nil
 }
 
 // SetLastError records the latest runtime failure without touching state or approvals.

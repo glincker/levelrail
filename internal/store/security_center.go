@@ -13,6 +13,7 @@ const (
 	AuditActionFamilySecurity        = "security"
 	AuditActionSessionRevoke         = AuditActionFamilySecurity + ".session_revoked"
 	AuditActionSessionRevokeOthers   = AuditActionFamilySecurity + ".sessions_revoked"
+	AuditActionSessionRevokeAll      = AuditActionFamilySecurity + ".everyone_signed_out"
 	AuditActionSecurityPolicyUpdate  = AuditActionFamilySecurity + ".policy_updated"
 	AuditActionDeviceApprovalToggle  = AuditActionFamilySecurity + ".device_approval_changed"
 	AuditActionNewBrowserSignIn      = AuditActionFamilySecurity + ".new_browser_sign_in"

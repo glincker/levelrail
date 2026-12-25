@@ -238,4 +238,26 @@ describe('GitSourceReliability', () => {
     ).toBeInTheDocument()
     expect(screen.queryByText('Reconnect Gitea')).not.toBeInTheDocument()
   })
+
+  it('shows a registration running in the background, with no repair button', () => {
+    renderPanel(
+      source({ webhook_registration: { state: 'registering' } }),
+      () => json({ fixes: [] }),
+    )
+    expect(screen.getByRole('status')).toHaveTextContent('Registering')
+    expect(screen.queryByRole('button', { name: /repair/i })).toBeNull()
+  })
+
+  it('says a found webhook is not verified yet and how it gets verified', () => {
+    renderPanel(source({ webhook_registration: { state: 'found' } }), () =>
+      json({ fixes: [] }),
+    )
+    expect(screen.getByTestId('webhook-state')).toHaveTextContent(
+      'Webhook found, not verified yet.',
+    )
+    expect(screen.getByTestId('webhook-state')).toHaveTextContent(
+      'The next delivery from the git host verifies it.',
+    )
+    expect(screen.queryByRole('button', { name: /repair/i })).toBeNull()
+  })
 })

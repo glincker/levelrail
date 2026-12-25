@@ -261,8 +261,8 @@ type updateUserAbilitiesRequest struct {
 // AbilityRoot-gated (see router.go's registration). Refuses editing the
 // caller's own abilities outright: this is the one rule that prevents a
 // root user from ever locking themselves out, accidentally or via a bug
-// elsewhere, so it stays this simple rather than growing into a
-// last-root-user quorum system.
+// elsewhere. Taking root from the last account that can still sign in is
+// refused as well.
 func (rt *Router) handleUpdateUserAbilities(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	if callerID, ok := rt.currentSessionUserID(r); ok && callerID == id {
@@ -281,6 +281,11 @@ func (rt *Router) handleUpdateUserAbilities(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	accountMutationMu.Lock()
+	defer accountMutationMu.Unlock()
+	if rt.refuseRemovingLastRoot(w, r, id, abilities) {
+		return
+	}
 	if err := rt.auth.UpdateUserAbilities(r.Context(), id, abilities); errors.Is(err, store.ErrUserNotFound) {
 		writeError(w, http.StatusNotFound, "user not found")
 		return
@@ -308,6 +313,8 @@ func (rt *Router) handleDeleteUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	accountMutationMu.Lock()
+	defer accountMutationMu.Unlock()
 	n, err := rt.auth.CountUsers(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: delete user: count users failed", err)
@@ -318,28 +325,23 @@ func (rt *Router) handleDeleteUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if target, err := rt.auth.GetUserByID(r.Context(), id); err == nil && slices.Contains(target.Abilities, AbilityRoot) {
-		others, err := rt.roles.CountRootUsersExcept(r.Context(), id)
+		covered, err := rt.anotherRootCanSignIn(r.Context(), id)
 		if err != nil {
 			rt.internalError(w, "api: delete user: count root users failed", err)
 			return
 		}
-		if others == 0 {
+		if !covered {
 			writeError(w, http.StatusConflict, "cannot remove the last remaining root user")
 			return
 		}
 	}
 
-	if err := rt.auth.DeleteUser(r.Context(), id); errors.Is(err, store.ErrUserNotFound) {
+	if err := rt.deleteUserAndTrust(r, id); errors.Is(err, store.ErrUserNotFound) {
 		writeError(w, http.StatusNotFound, "user not found")
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: delete user failed", err, slog.String("user_id", id))
 		return
 	}
-
-	rt.dropCloudGrantsFor(r.Context(), store.CloudPrincipalUser, id)
-	rt.sessions.revokeAll(id)
-	rt.revokeTrustedDevices(r.Context(), r, anonymousSignIn(id), id, "user_deleted")
-	rt.retireSignInRequests(r.Context(), r, id, "user_deleted")
 	w.WriteHeader(http.StatusNoContent)
 }

@@ -12,8 +12,6 @@ An evidence pack is a signed export of platform records for a date range. It is 
 
 It is **not a certification**, an attestation, or proof that you meet any framework. It only covers what this control plane knows about. Controls that live elsewhere (laptops, HR onboarding, the cloud console) are outside it. Treat it as supporting material, not a verdict.
 
-<InlineToc default-open />
-
 ## Access reviews
 
 An access review is a campaign that snapshots every grant at the moment it starts:

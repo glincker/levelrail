@@ -152,6 +152,9 @@
     "title": "Deploys",
     "viewAll": "Ver todos",
     "none": "Nenhum deploy ainda.",
+    "deployNow": "Implantar agora",
+    "createApp": "Criar um app",
+    "createDatabase": "Criar um banco de dados",
     "col": {
       "commit": "Commit",
       "message": "Mensagem",
@@ -165,15 +168,18 @@
     "copied": "Copiado",
     "live": "Ativo",
     "rollback": "Rollback",
-    "logs": "Logs"
+    "logs": "Logs",
+    "compare": "Comparar"
   },
   "previews": {
     "title": "Prévias recentes",
     "none": "Nenhum ambiente de prévia ainda.",
+    "setup": "Configurar prévias",
     "all": "Todas as prévias",
     "pr": "PR #{{number}}"
   },
   "detailsTrigger": "Configuração e diagnóstico",
+  "moreTrigger": "Recursos, notas, links e rótulos",
   "activityLabel": "Atividade",
   "activityTitle": "Atividade",
   "activityViewAll": "Ver toda a atividade",
@@ -184,8 +190,6 @@
   "liveTrafficLabel": "Tráfego e recursos ao vivo",
   "trafficUnavailable": "Os números de tráfego ao vivo não estão disponíveis agora.",
   "trafficRetry": "Tentar novamente",
-  "noTrafficTitle": "Ainda sem tráfego",
-  "noTrafficHint": "Envie uma requisição para ver os números ao vivo.",
   "status": {
     "chips": "Status",
     "openAnyway": "Abrir mesmo assim",
@@ -258,21 +262,12 @@
         "hours_other": "{{count}} horas"
       }
     },
-    "deploy": {
-      "title": "Último deploy"
-    },
     "health": {
       "title": "Verificações de saúde",
       "on": "Verificação de saúde ativa",
       "none": "Sem verificação de saúde",
       "add": "Adicionar uma verificação de saúde",
       "dismiss": "Dispensar a sugestão de verificação de saúde"
-    },
-    "warnings": {
-      "label_one": "{{count}} aviso",
-      "label_other": "{{count}} avisos",
-      "title_one": "{{count}} aviso, abrir saúde",
-      "title_other": "{{count}} avisos, abrir saúde"
     },
     "resources": "Recursos",
     "domains": "Domínios",
@@ -321,5 +316,38 @@
       "stop": "Parar:",
       "stopDetail": "remove os contêineres em execução. Configuração, ambiente e domínios são mantidos."
     }
-  }
+  },
+  "runningNow": {
+    "label": "Em execução agora",
+    "since": "Ativo desde",
+    "replicas": "{{running}} de {{total}} réplicas em execução",
+    "healthy": "{{healthy}} de {{total}} saudáveis",
+    "restarts": "Reinicializações: {{restarts}}"
+  },
+  "heroFacts": {
+    "lastDeploy": "Último deploy",
+    "never": "Nunca",
+    "neverHint": "Faça deploy para começar",
+    "running": "{{running}}/{{total}}",
+    "runningHint": "Contêineres em execução",
+    "stopped": "Parado",
+    "unknown": "n/d",
+    "resources": "CPU",
+    "noReading": "Ainda sem leituras",
+    "memory": "{{used}} de {{limit}} de memória",
+    "memoryNoLimit": "{{used}} de memória, sem limite",
+    "requests": "Requisições",
+    "traffic": "{{errors}}% de erros, p95 {{ms}} ms",
+    "noRequests": "Nenhuma nos últimos {{minutes}} min",
+    "loading": "Lendo o tráfego"
+  },
+  "deployActivity": {
+    "title": "Deploys e atividade"
+  },
+  "logs": {
+    "open": "Abrir logs",
+    "empty": "Ainda sem saída.",
+    "unavailable": "Fluxo de logs indisponível."
+  },
+  "railLabel": "Detalhes do app"
 }

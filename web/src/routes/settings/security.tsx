@@ -33,7 +33,8 @@ import {
   SettingsSectionList,
 } from '../../components/settingsKit/settingsPage'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
-import { BriefText } from '@/components/ui/brief-text'
+import { LoginProtectionSettings } from '../../components/security/LoginProtectionSettings'
+import { ACCOUNT_PASSKEYS_ANCHOR } from '../../components/account/UnlinkProviderButton'
 
 // Loader-primed the same way routes/settings/tokens.tsx primes
 // tokenListQueryOptions: the component below only ever reads that warm
@@ -63,10 +64,13 @@ function SecuritySettingsSkeleton() {
 
 function SecuritySettingsPage() {
   const { t } = useTranslation(['settings', 'settingsSections'])
+  const { t: ti } = useTranslation('inlineSettings')
   const { data: session } = useSession()
   const { data: twoFactor } = useTwoFactorStatus()
   const { data: passkeys } = usePasskeys()
   const hasSecondFactor = twoFactor.enabled || passkeys.length > 0
+
+  const action = buttonVariants({ variant: 'outline', size: 'sm' })
 
   return (
     <SecurityPageShell>
@@ -112,6 +116,18 @@ function SecuritySettingsPage() {
                       {formatAbsolute(session.expires_at)}
                     </span>
                   </SettingRow>
+                  <SettingRow
+                    title={ti('session.title')}
+                    description={ti('session.hint')}
+                  >
+                    <Link
+                      to="/settings/account"
+                      hash="sessions"
+                      className={action}
+                    >
+                      {ti('session.manage')}
+                    </Link>
+                  </SettingRow>
                 </SettingRows>
               </SettingsSection>
 
@@ -143,6 +159,7 @@ function SecuritySettingsPage() {
                   />
                 }
                 title={t('securityPage.loginProtection.title')}
+                info={t('securityPage.loginProtection.body')}
                 summary={
                   hasSecondFactor
                     ? t('securityPage.sections.loginProtected', {
@@ -156,7 +173,10 @@ function SecuritySettingsPage() {
                   ns: 'settingsSections',
                 })}
               >
-                <BriefText text={t('securityPage.loginProtection.body')} />
+                <LoginProtectionSettings
+                  twoFactor={twoFactor.enabled}
+                  passkeys={passkeys.length}
+                />
               </SettingsSection>
             </SettingsSectionList>
           </section>
@@ -168,7 +188,37 @@ function SecuritySettingsPage() {
               <AccountRecoveryCard />
               <SignInAccessCard />
               <PendingPairingsCard />
-              <AuthEngineCard />
+              <AuthEngineCard
+                actions={{
+                  totp: (
+                    <Link
+                      to="/settings/account"
+                      hash="two-factor"
+                      className={action}
+                    >
+                      {twoFactor.enabled
+                        ? ti('login.manageTwoFactor')
+                        : ti('login.setUpTwoFactor')}
+                    </Link>
+                  ),
+                  passkeys: (
+                    <Link
+                      to="/settings/account"
+                      hash={ACCOUNT_PASSKEYS_ANCHOR}
+                      className={action}
+                    >
+                      {passkeys.length > 0
+                        ? ti('login.managePasskeys')
+                        : ti('login.addPasskey')}
+                    </Link>
+                  ),
+                  oauth: (
+                    <Link to="/settings/oauth" className={action}>
+                      {ti('login.manageProviders')}
+                    </Link>
+                  ),
+                }}
+              />
               <DockerGuardCard />
               <PrivateAccessCard />
             </SettingsSectionList>

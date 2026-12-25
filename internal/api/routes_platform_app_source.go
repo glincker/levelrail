@@ -61,6 +61,10 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/git-source/validate", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleValidateGitSourceAccess))
 	mux.HandleFunc("POST /api/v1/apps/{name}/git-source/rotate-webhook-secret", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleRotateGitSourceWebhookSecret))
 
+	// Fleet view of broken sources and the bulk repoint (git_source_health.go, git_source_repoint.go).
+	mux.HandleFunc("GET /api/v1/git-sources/health", rt.requireAbility(AbilityRead, rt.handleGitSourceHealth))
+	mux.HandleFunc("POST /api/v1/git-sources/repoint", rt.requireAbility(AbilityWriteSensitive, rt.handleRepointGitSources))
+
 	// SSH deploy key (git_ssh_key.go): the private half is write-only.
 	mux.HandleFunc("GET /api/v1/apps/{name}/git-source/ssh-key", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetGitSSHKey))
 	mux.HandleFunc("POST /api/v1/apps/{name}/git-source/ssh-key", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetGitSSHKey))
@@ -68,6 +72,9 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 
 	// Git push deploy remote (git_push_remote.go): token management for the
 	// beta push remote, GET=Read, everything else WriteSensitive like git-source.
+	// Which profiles a repository deploy starts: same tiers as git-source.
+	mux.HandleFunc("GET /api/v1/apps/{name}/compose-profiles", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetComposeProfiles))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/compose-profiles", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetComposeProfiles))
 	mux.HandleFunc("GET /api/v1/apps/{name}/git-remote", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetGitRemote))
 	mux.HandleFunc("POST /api/v1/apps/{name}/git-remote", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleIssueGitRemote))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/git-remote", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetGitRemoteBranch))
@@ -130,6 +137,8 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	// Branch deploys: a stable per-branch deployment (branch_deploys.go), separate from per pull request previews.
 	mux.HandleFunc("GET /api/v1/apps/{name}/branch-deploys", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListBranchDeploys))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/branch-deploys", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetBranchDeploySettings))
+	// Creates a preview of an uploaded folder, with the limits and lifetime of a branch deploy.
+	mux.HandleFunc("POST /api/v1/apps/{name}/branch-deploys/local", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCreateLocalPreview))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/branch-deploys/{slug}", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDeleteBranchDeploy))
 
 	// Preview environment TTL sweep (preview_environments_sweep.go): the
@@ -152,6 +161,11 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/previews/{number}/env", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPRPreviewEnv))
 	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/env", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetPRPreviewEnv))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/previews/{number}/env/{id}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleDeletePRPreviewEnv))
+	mux.HandleFunc("GET /api/v1/apps/{name}/previews/{number}/compare", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleComparePreview))
+	// Preview guest links let someone past the preview's password (preview_guest_links.go).
+	mux.HandleFunc("GET /api/v1/apps/{name}/previews/{number}/guest-links", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleListPreviewGuestLinks))
+	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/guest-links", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleCreatePreviewGuestLink))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/previews/{number}/guest-links/{id}", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRevokePreviewGuestLink))
 	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/extend", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleExtendPreviewEnvironment))
 	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/approve", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleApprovePreviewEnvironment))
 

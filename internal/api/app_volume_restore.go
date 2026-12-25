@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/store"
@@ -26,6 +27,17 @@ type ServiceVolumeRestoreRunner interface {
 
 type triggerVolumeRestoreRequest struct {
 	BackupID string `json:"backup_id"`
+	// AcceptExcluded confirms losing the live files in paths the backup left out.
+	AcceptExcluded bool `json:"accept_excluded,omitempty"`
+}
+
+const codeBackupExcludedPaths = "backup_excluded_paths"
+
+// volumeRestoreRefusal names the paths a restore would delete and not bring back.
+type volumeRestoreRefusal struct {
+	Error         string   `json:"error"`
+	Code          string   `json:"code"`
+	ExcludedPaths []string `json:"excluded_paths"`
 }
 
 // handleTriggerVolumeRestore is AbilityRoot: a volume restore irreversibly overwrites all of the volume's contents.
@@ -74,6 +86,34 @@ func (rt *Router) handleTriggerVolumeRestore(w http.ResponseWriter, r *http.Requ
 	}
 	if hist.Status != store.BackupStatusSucceeded {
 		writeError(w, http.StatusConflict, fmt.Sprintf("backup %q has status %q, only a succeeded backup can be restored from", req.BackupID, hist.Status))
+		return
+	}
+
+	if err := backup.CheckNoImport(serviceName); err != nil {
+		writeImportBusy(w)
+		return
+	}
+	if rt.refuseVolumeWork(r.Context(), w, serviceName) {
+		return
+	}
+	if code, detail, err := rt.downHold(r.Context(), serviceName); err != nil {
+		rt.internalError(w, "api: trigger volume restore: look for running moves failed", err, slog.String("service", serviceName))
+		return
+	} else if code == holdMoving {
+		writeError(w, http.StatusConflict, detail)
+		return
+	}
+	excluded, err := rt.backupExcludedPaths(r.Context(), hist.ID)
+	if err != nil {
+		rt.internalError(w, "api: trigger volume restore: load excluded paths failed", err, slog.String("backup_id", hist.ID))
+		return
+	}
+	if len(excluded) > 0 && !req.AcceptExcluded {
+		writeJSON(w, http.StatusConflict, volumeRestoreRefusal{
+			Error:         fmt.Sprintf("this backup left out %s, so the current files there would be deleted and not come back; confirm that to restore", strings.Join(excluded, ", ")),
+			Code:          codeBackupExcludedPaths,
+			ExcludedPaths: excluded,
+		})
 		return
 	}
 

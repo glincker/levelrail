@@ -76,6 +76,15 @@ levelrail-cli doctor
 
 Read any `fail` rows and fix them. A `warn` on external reachability is a hint, not proof: test from another machine. See [Doctor](/doctor).
 
+To work through the rest of the checklist from a terminal:
+
+```bash
+levelrail-cli setup status
+levelrail-cli setup do
+```
+
+`setup do` runs the next open step that needs no input (take a snapshot, verify the newest one, or switch the dashboard address to https). It shows the change and asks first, and `--dry-run` only shows it. A new address is never applied by `--yes` alone: name the step, `setup do public_address --yes`. For every other step it prints the command to run.
+
 ## What next
 
 <CardGroup cols={2}>

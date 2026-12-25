@@ -33,7 +33,9 @@
     "vaultKey": "Field",
     "hidesIn": "Hides in {{seconds}}s",
     "replacePlaceholder": "New value",
-    "valuePlaceholder": "Value"
+    "valuePlaceholder": "Value",
+    "retype": "Type the value again",
+    "retypeBlocked": "Before review, type the value again or remove it: {{keys}}."
   },
   "sensitive": {
     "badge": "Sensitive",
@@ -53,7 +55,8 @@
     "markSensitive": "Mark as sensitive",
     "markPlain": "Show value to readers",
     "useAutomatic": "Use automatic detection",
-    "convert": "Convert to secret"
+    "convert": "Convert to secret",
+    "rename": "Rename"
   },
   "drop": {
     "hint": "Drag an env file onto this card to review its variables before saving.",
@@ -159,6 +162,18 @@
     "pending": "Converting...",
     "done": "{{key}} is now a secret."
   },
+  "rename": {
+    "title": "Rename {{key}}",
+    "description": "The value stays as it is and is moved on the server. It is never shown.",
+    "label": "New name",
+    "consequence": "The running app keeps the old name until you restart or redeploy. Update the code that reads it.",
+    "cancel": "Cancel",
+    "confirm": "Rename",
+    "pending": "Renaming...",
+    "done": "{{from}} is now {{to}}.",
+    "locked": "This secret is locked. Rename it anyway? It keeps its value and stays locked.",
+    "confirmLocked": "Rename locked secret"
+  },
   "errors": {
     "revealDisabled": "Reveal is turned off on this server.",
     "writeOnly": "This app's secrets are write-only.",
@@ -167,6 +182,12 @@
   "advanced": {
     "title": "Preview, branch and environment comparison",
     "description": "Values used only by preview deployments and per-branch builds, plus a comparison with other environments."
+  },
+  "runLocally": {
+    "title": "Run locally",
+    "description": "Runs a command on your computer with this app's variables. Replace npm run dev with your own command.",
+    "withDatabases": "Runs a command on your computer with this app's variables and opens a local port to each linked database until it ends. Replace npm run dev with your own command.",
+    "secrets": "Secret values are left out. Turn them on once with levelrail-cli env run --enable-secrets, then add --include-secrets. You are asked for your password and nothing is written to disk."
   },
   "bound": {
     "title": "Connected resources",
@@ -271,5 +292,16 @@
   "filter": {
     "label": "Filter by name",
     "none": "No variable name contains \"{{query}}\"."
+  },
+  "note": {
+    "add": "Add note",
+    "edit": "Edit note",
+    "title": "Note on {{key}}",
+    "label": "Note",
+    "placeholder": "What it is and where to get it",
+    "hint": "Everyone who can see this app can read the note. Do not put the value here. Clear the text to remove the note.",
+    "save": "Save note",
+    "saving": "Saving...",
+    "cancel": "Cancel"
   }
 }

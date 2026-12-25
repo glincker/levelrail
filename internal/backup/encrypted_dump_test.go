@@ -57,6 +57,48 @@ func TestEncryptedDump_RoundTrip(t *testing.T) {
 	}
 }
 
+// flakyTargetStore fails the first target read only, the way a busy database does.
+type flakyTargetStore struct {
+	*sealRecordingStore
+	reads int
+}
+
+func (s *flakyTargetStore) GetBackupTarget(ctx context.Context, id string) (store.BackupTarget, error) {
+	s.reads++
+	if s.reads == 1 {
+		return store.BackupTarget{}, errors.New("database is locked")
+	}
+	return s.sealRecordingStore.GetBackupTarget(ctx, id)
+}
+
+func TestEncryptedDump_FailsClosedWhenTargetReadFails(t *testing.T) {
+	target := newTestTarget()
+	target.EncryptDumps = true
+	newRunner := func() (*Runner, *fakeHistoryStore, *fakeUploader) {
+		hs := &fakeHistoryStore{targets: map[string]store.BackupTarget{"bkt_test": target}}
+		up := &fakeUploader{}
+		return &Runner{Store: &flakyTargetStore{sealRecordingStore: &sealRecordingStore{fakeHistoryStore: hs}}, Secrets: newTestSecrets(), Dumper: &fakeDumper{content: "x"}, Uploader: up}, hs, up
+	}
+
+	r, hs, up := newRunner()
+	if err := r.RunBackup(context.Background(), "bkh_1", "mydb", "postgres", "mydb-abc", "bkt_test"); err == nil || up.gotKey != "" {
+		t.Fatalf("database: err %v, uploaded key %q: want a refusal and no upload", err, up.gotKey)
+	}
+	if len(hs.finished) != 1 || hs.finished[0].status != store.BackupStatusFailed {
+		t.Fatalf("database: finished %+v, want one failed row", hs.finished)
+	}
+
+	r, _, up = newRunner()
+	runs := &fakeComposeRuns{}
+	c := &ComposeServiceRunner{Runner: r, Runs: runs, Containers: &fakeComposeContainers{name: "db-1"}, Dumper: &fakeDumper{content: "x"}}
+	if err := c.RunComposeServiceBackup(context.Background(), "csr_1", "shop", "db", store.EnginePostgres, "bkt_test"); err == nil || up.gotKey != "" {
+		t.Fatalf("compose: err %v, uploaded key %q: want a refusal and no upload", err, up.gotKey)
+	}
+	if len(runs.finished) != 1 || runs.finished[0] != store.BackupStatusFailed {
+		t.Fatalf("compose: finished %v, want one failed run", runs.finished)
+	}
+}
+
 func TestEncryptedDump_FailsClosedWithoutKey(t *testing.T) {
 	target := newTestTarget()
 	target.EncryptDumps = true
@@ -66,5 +108,8 @@ func TestEncryptedDump_FailsClosedWithoutKey(t *testing.T) {
 	err := r.RunBackup(context.Background(), "bkh_1", "mydb", "postgres", "mydb-abc", "bkt_test")
 	if !errors.Is(err, ErrDumpEncryptionUnavailable) || up.gotKey != "" {
 		t.Fatalf("err %v, uploaded key %q: want a refusal and no upload", err, up.gotKey)
+	}
+	if len(hs.started) != 1 || len(hs.finished) != 1 || hs.finished[0].status != store.BackupStatusFailed {
+		t.Fatalf("started %+v finished %+v: want one row finished failed", hs.started, hs.finished)
 	}
 }

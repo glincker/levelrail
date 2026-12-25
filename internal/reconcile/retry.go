@@ -124,6 +124,14 @@ func (l *retryLedger) unparkAll() {
 	l.mu.Unlock()
 }
 
+// reset clears one name's failure streak and unparks it.
+func (l *retryLedger) reset(name string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	delete(l.streak, name)
+	delete(l.parked, name)
+}
+
 // forget drops names that left the live set.
 func (l *retryLedger) forget(live map[string]struct{}) {
 	l.mu.Lock()

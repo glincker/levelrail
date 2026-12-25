@@ -25,6 +25,8 @@ export interface MeOnboarding {
   restore_due?: boolean
   /** True for a new account that has not finished or skipped the flow. */
   auto_open?: boolean
+  /** The dashboard card this account is offered; empty for none. */
+  card?: '' | 'setup' | 'whats_new'
 }
 
 export interface OnboardingUpdate {
@@ -89,6 +91,7 @@ export function useOnboardingCardShown(): boolean {
   const { data } = useMeOnboarding()
   return (
     onboardingActive(data) &&
+    data.card !== '' &&
     (data.state === 'not_started' || data.state === 'in_progress')
   )
 }

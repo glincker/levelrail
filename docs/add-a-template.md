@@ -87,9 +87,44 @@ Every `${KEY}` in the compose file needs a matching `env` entry, and every entry
 | `license_class` | `permissive`, `copyleft`, `network-copyleft`, `source-available` or `proprietary`. It must agree with the id. |
 | `listing.by` | `community`, or `vendor` (see below). |
 | `status` | `active`. Maintainers set `deprecated` or `yanked`, with a reason. |
+| `access` | How someone signs in after the install (see below). |
 | `healthcheck` | The service, port and path that answers when the app works. Use `expect: 401` or `403` when the path sits behind a login, or `kind: tcp` for services with no HTTP surface. |
 
 License is reviewed by maintainers. The catalog lists software that anyone may legally run from a public image, and labels it by class: open source (permissive, copyleft or AGPL), source available, or proprietary and free to self-host. It does not list images that need a registry login or a paid key to start, repackaged proprietary software, or software with no discoverable license.
+
+## Login and mail
+
+State only what the project's own documentation says, and link it in `source`.
+
+```yaml
+access:
+  kind: generated          # first_visitor, signup, generated, default, logs or none
+  service: web             # the compose service with the login page
+  path: /admin             # optional
+  username: admin          # or username_env: ADMIN_USER
+  password_env: ADMIN_PASSWORD
+  source: https://example.com/docs/first-login
+mail:
+  services: [web]
+  env:
+    MAIL_HOST: "{host}"
+    MAIL_PORT: "{port}"
+    MAIL_USER: "{username}"
+    MAIL_PASSWORD: "{password}"
+    MAIL_FROM: "{from}"
+  source: https://example.com/docs/mail
+```
+
+| `kind` | Use it when |
+| --- | --- |
+| `first_visitor` | The first person to open the app becomes the administrator. The install keeps the app closed until its owner releases it. |
+| `signup` | Anyone can register, and no account is special. |
+| `generated` | The password is generated at install. Name its variable in `password_env`. |
+| `default` | The project publishes a fixed `username` and `password`. The install keeps the app closed until its owner releases it. |
+| `logs` | The app writes the first password to its log, or to `file`. |
+| `none` | The app has no login. The install warns that it is open. |
+
+`mail` is optional. Leave it out when the app has no SMTP variables. Do not list a mail variable that the compose file already sets.
 
 ## Eligibility rules
 

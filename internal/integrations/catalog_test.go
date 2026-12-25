@@ -57,6 +57,7 @@ func TestGetKnownEntries(t *testing.T) {
 	for _, key := range []string{
 		"sentry", "posthog", "datadog", "axiom", "betterstack",
 		"logsnag", "bugsnag", "newrelic", "glitchtip", "oneuptime", "plausible",
+		"openai", "anthropic", "openrouter", "stripe", "resend", "clerk", "upstash", "cloudinary", "langfuse", "unleash",
 	} {
 		if _, ok := Get(key); !ok {
 			t.Errorf("Get(%q) = not found, want a catalog entry", key)

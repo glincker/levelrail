@@ -27,12 +27,29 @@ vi.mock('../../hooks/useBrand', () => ({
   }),
 }))
 
+// Run filters live in the URL, so the mocked search has to keep what navigate sets.
+const url = vi.hoisted(() => ({
+  search: {},
+  listeners: new Set<() => void>(),
+}))
+
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
+  const { useSyncExternalStore } = await import('react')
   return {
     ...actual,
-    useNavigate: () => vi.fn(),
-    useSearch: () => ({}),
+    useNavigate: () => (to: { search?: Record<string, unknown> }) => {
+      url.search = to.search ?? {}
+      url.listeners.forEach((listener) => listener())
+    },
+    useSearch: () =>
+      useSyncExternalStore(
+        (listener) => {
+          url.listeners.add(listener)
+          return () => url.listeners.delete(listener)
+        },
+        () => url.search,
+      ),
     Link: ({ to, children }: { to?: string; children?: ReactNode }) => (
       <a href={to}>{children}</a>
     ),
@@ -144,6 +161,7 @@ function renderPage() {
 }
 
 afterEach(() => {
+  url.search = {}
   vi.unstubAllGlobals()
 })
 

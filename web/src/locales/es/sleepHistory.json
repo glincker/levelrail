@@ -137,6 +137,13 @@
     "sheetHelp": "Tiempo de inactividad, retención de solicitudes, despertar por puerto y rutas que no cuentan como tráfico.",
     "static": "Un sitio estático no tiene contenedor, así que no hay nada que suspender.",
     "open": "Abrir la pestaña Suspensión",
-    "pointer": "Detén esta aplicación mientras nadie la usa, en la pestaña Suspensión."
+    "pointer": "Detén esta aplicación mientras nadie la usa, en la pestaña Suspensión.",
+    "hold": {
+      "title": "Esta app no se puede despertar ahora",
+      "changesPending": "Tiene cambios guardados y despertarla podría publicarlos sin aprobación. Pide a un administrador que la inicie.",
+      "expired": "Ha caducado. Quita o amplía su caducidad y luego iníciala.",
+      "moving": "Se está moviendo. Podrá despertarse cuando termine.",
+      "unchecked": "No se pudo comprobar si esta app puede despertarse. Inténtalo más tarde."
+    }
   }
 }

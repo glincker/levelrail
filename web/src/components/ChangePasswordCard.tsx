@@ -61,17 +61,17 @@ export function PasswordRow({ id }: { id: string }) {
       id={id}
       icon={<LockGlassIcon />}
       title={t('accountPage.signIn.password')}
-      badge={{
-        label: session.has_password
+      on={session.has_password}
+      badge={
+        session.has_password
           ? t('accountPage.signIn.set')
-          : t('accountPage.signIn.notSet'),
-        on: session.has_password,
-      }}
+          : t('accountPage.signIn.notSet')
+      }
       actions={
         <Button
           type="button"
           size="sm"
-          variant="outline"
+          variant={session.has_password ? 'outline' : 'tinted'}
           aria-label={title}
           onClick={() => setOpen(true)}
         >

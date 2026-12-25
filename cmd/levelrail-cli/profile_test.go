@@ -10,7 +10,7 @@ import (
 )
 
 func TestRun_ProfileList_Empty(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 
 	stdout, _ := runCLIExpectOK(t, []string{"profile", "list"})
 	if !strings.Contains(stdout, "no profiles configured") {
@@ -22,7 +22,7 @@ func TestRun_ProfileList_Empty(t *testing.T) {
 // profile's name and API URL show up, and that the token value never
 // does, matching this CLI's standing "never print a secret" rule.
 func TestRun_ProfileList_ShowsConfiguredProfiles(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	prog := "levelrail-cli-test"
 
 	if err := writeCredentialsFile(prog, defaultProfile, credentials{APIURL: "http://home:8080", Token: "home-secret-token"}); err != nil {
@@ -45,7 +45,7 @@ func TestRun_ProfileList_ShowsConfiguredProfiles(t *testing.T) {
 }
 
 func TestRun_ProfileList_JSON(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	prog := "levelrail-cli-test"
 
 	if err := writeCredentialsFile(prog, "work", credentials{APIURL: "https://work.example.com", Token: "work-secret-token"}); err != nil {
@@ -82,7 +82,7 @@ func authRecordingServer(t *testing.T) (srv *httptest.Server, gotAuth *string) {
 
 // Guards the flag > env > default precedence end to end.
 func TestProfileFlag_SelectsNamedProfile(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	prog := "levelrail-cli-test"
 
 	defaultSrv, defaultAuth := authRecordingServer(t)
@@ -121,7 +121,7 @@ func TestProfileFlag_SelectsNamedProfile(t *testing.T) {
 // var selects a profile the same way --profile does, and that an
 // explicit --profile flag still wins over it.
 func TestAPPProfileEnvVar_SelectsNamedProfile(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	prog := "levelrail-cli-test"
 
 	workSrv, workAuth := authRecordingServer(t)
@@ -165,7 +165,7 @@ func TestAPPProfileEnvVar_SelectsNamedProfile(t *testing.T) {
 // over a resolved profile's own token, matching AWS CLI's own "an
 // explicit flag always wins" precedence.
 func TestTokenFlag_OverridesProfile(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	prog := "levelrail-cli-test"
 
 	srv, gotAuth := authRecordingServer(t)
@@ -186,7 +186,7 @@ func TestTokenFlag_OverridesProfile(t *testing.T) {
 // existing "default" section (or any other named profile) untouched.
 func TestRun_AuthLogin_NamedProfile_DoesNotClobberDefault(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "levelrail-cli-test-auth-login-profile"
 
 	if err := writeCredentialsFile(prog, defaultProfile, credentials{APIURL: "http://existing:8080", Token: "existing-default-token"}); err != nil {

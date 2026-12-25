@@ -10,6 +10,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -306,7 +307,11 @@ func writeFileSync(path string, data []byte) error {
 	return f.Close()
 }
 
+// syncDir is skipped on Windows, which refuses to flush a folder opened for reading.
 func syncDir(dir string) error {
+	if runtime.GOOS == "windows" {
+		return nil
+	}
 	d, err := os.Open(dir) //nolint:gosec // path built from validated ids
 	if err != nil {
 		return err

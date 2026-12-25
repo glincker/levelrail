@@ -9,6 +9,7 @@ export const PROVIDER_LABEL: Record<BackupProvider, string> = {
   aws: 'AWS S3',
   r2: 'Cloudflare R2',
   custom: 'S3 compatible',
+  azure: 'Azure Blob',
   local: 'Local directory',
   sftp: 'SFTP',
   share: 'NAS share',

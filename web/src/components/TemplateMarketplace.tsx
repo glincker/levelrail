@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  Suspense,
+  lazy,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   PackageGlassIcon,
@@ -35,15 +43,18 @@ import {
   useServiceTemplates,
   type ServiceTemplateListItem,
 } from '../queries/serviceTemplates'
-import { useCustomTemplates } from '../queries/customTemplates'
+import { useCustomTemplateItems } from '../hooks/useCustomTemplateItems'
 import { useTemplateFavorites } from '../queries/templateFavorites'
 import { TemplateCategoryRail } from './templates/TemplateCategoryRail'
 import { TemplateFeaturedStrip } from './templates/TemplateFeaturedStrip'
 import { TemplateGrid } from './templates/TemplateGrid'
 import { TemplateToolbar } from './templates/TemplateToolbar'
 
-// Synthetic category for operator-defined templates; never a real catalog value.
-const YOUR_TEMPLATES_CATEGORY = 'Your templates'
+const TemplateBatchInstallDialog = lazy(() =>
+  import('./templates/TemplateBatchInstallDialog').then((m) => ({
+    default: m.TemplateBatchInstallDialog,
+  })),
+)
 
 function LoadingGrid() {
   return (
@@ -64,6 +75,8 @@ export function TemplateMarketplace({
   toolbarExtra,
   initialFilters = EMPTY_FILTER_STATE,
   onFiltersChange,
+  projectId,
+  onProjectChange,
 }: {
   onSelect: (id: string) => void
   onDeployNow: (template: ServiceTemplateListItem) => void
@@ -74,12 +87,16 @@ export function TemplateMarketplace({
   /** Filter state seeded from the URL so a filtered link can be shared. */
   initialFilters?: TemplateFilterState
   onFiltersChange?: (state: TemplateFilterState) => void
+  /** Project new installs are filed under; shared with the page's picker. */
+  projectId: string | undefined
+  onProjectChange: (projectId: string) => void
 }) {
   const { t } = useTranslation('templates')
   const [search, setSearch] = useState(initialFilters.search)
   const [category, setCategory] = useState<string>(initialFilters.category)
   const [sort, setSort] = useState<TemplateSort>(initialFilters.sort)
   const [verifiedOnly, setVerifiedOnly] = useState(initialFilters.verifiedOnly)
+  const [starredOnly, setStarredOnly] = useState(false)
   const [facets, setFacets] = useState<TemplateFacets>(initialFilters.facets)
   const [memory, setMemory] = useState<MemoryBucket | undefined>(
     initialFilters.memory,
@@ -92,21 +109,25 @@ export function TemplateMarketplace({
     notify.current?.({ search, category, sort, verifiedOnly, facets, memory })
   }, [search, category, sort, verifiedOnly, facets, memory])
   const [density, setDensity] = useTemplateDensity()
+  const [selecting, setSelecting] = useState(false)
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
+  // Snapshot taken at open time, so a running install ignores later picks.
+  const [batch, setBatch] = useState<ServiceTemplateListItem[] | null>(null)
+  const [batchOpen, setBatchOpen] = useState(false)
+  const togglePick = (id: string) => {
+    setPicked((current) => {
+      const next = new Set(current)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+  }
+  const stopSelecting = () => {
+    setSelecting(false)
+    setPicked(new Set())
+  }
   const templatesQuery = useServiceTemplates()
-  const customTemplatesQuery = useCustomTemplates()
 
-  const customAsListItems = useMemo<ServiceTemplateListItem[]>(
-    () =>
-      (customTemplatesQuery.data ?? []).map((tpl) => ({
-        id: tpl.id,
-        name: tpl.name,
-        slogan: tpl.description || 'Saved from ' + (tpl.source_app || 'an app'),
-        category: YOUR_TEMPLATES_CATEGORY,
-        documentation_url: '',
-        requires_configuration: tpl.requires_configuration,
-      })),
-    [customTemplatesQuery.data],
-  )
+  const customAsListItems = useCustomTemplateItems()
   const customTemplateIds = useMemo(
     () => new Set(customAsListItems.map((tpl) => tpl.id)),
     [customAsListItems],
@@ -121,15 +142,30 @@ export function TemplateMarketplace({
     () => rankCategories(countCategories(templates), ranking),
     [templates, ranking],
   )
+  const added = useMemo(
+    () => templates.filter((template) => template.new_in_version),
+    [templates],
+  )
   const suggested = useMemo(
     () => suggestTemplates(templates, ranking),
     [templates, ranking],
   )
   const { doc: pins } = useTemplateFavorites()
+  const starred = useMemo(() => new Set(pins?.favorites ?? []), [pins])
+  const starredCount = useMemo(
+    () => templates.filter((tpl) => starred.has(tpl.id)).length,
+    [templates, starred],
+  )
   const visible = useMemo(() => {
     const sorted = sortTemplates(
       filterByMemory(
-        filterTemplates(templates, search, category, verifiedOnly, facets),
+        filterTemplates(
+          templates,
+          search,
+          category,
+          verifiedOnly,
+          facets,
+        ).filter((tpl) => !starredOnly || starred.has(tpl.id)),
         memory,
       ),
       sort,
@@ -139,7 +175,18 @@ export function TemplateMarketplace({
     return sort === 'relevance' && search.trim() === ''
       ? pinTemplates(sorted, pins)
       : sorted
-  }, [templates, search, category, sort, verifiedOnly, facets, memory, pins])
+  }, [
+    templates,
+    search,
+    category,
+    sort,
+    verifiedOnly,
+    facets,
+    memory,
+    pins,
+    starred,
+    starredOnly,
+  ])
   const memoryCounts = useMemo(() => countMemoryBuckets(templates), [templates])
   const starterKits = useMemo(
     () => templates.filter((tpl) => tpl.category === STARTER_KITS_CATEGORY),
@@ -151,16 +198,18 @@ export function TemplateMarketplace({
     searching ||
     category !== ALL_CATEGORIES ||
     verifiedOnly ||
+    starredOnly ||
     !!facets.licenseClass ||
     !!facets.arch ||
     !!facets.tag ||
     !!facets.access ||
     !!memory
-  const showFeatured = !searching && category === ALL_CATEGORIES
+  const showFeatured = !searching && !starredOnly && category === ALL_CATEGORIES
   const clearFilters = () => {
     setSearch('')
     setCategory(ALL_CATEGORIES)
     setVerifiedOnly(false)
+    setStarredOnly(false)
     setFacets({})
     setMemory(undefined)
   }
@@ -174,7 +223,19 @@ export function TemplateMarketplace({
           size="1.7em"
           aria-hidden="true"
         />
-        <AlertDescription>{templatesQuery.error.message}</AlertDescription>
+        <AlertDescription className="flex flex-wrap items-center gap-3">
+          {templatesQuery.error.message}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              void templatesQuery.refetch()
+            }}
+          >
+            {t('marketplace.retry')}
+          </Button>
+        </AlertDescription>
       </Alert>
     )
   }
@@ -198,6 +259,9 @@ export function TemplateMarketplace({
             onSort={setSort}
             verifiedOnly={verifiedOnly}
             onVerifiedOnly={setVerifiedOnly}
+            starredOnly={starredOnly}
+            onStarredOnly={setStarredOnly}
+            starredCount={starredCount}
             facets={facets}
             onFacets={setFacets}
             density={density}
@@ -211,17 +275,88 @@ export function TemplateMarketplace({
             memory={memory}
             onMemory={setMemory}
             memoryCounts={memoryCounts}
-            activeCount={activeFilterCount({
-              search,
-              category,
-              sort,
-              verifiedOnly,
-              facets,
-              memory,
-            })}
+            activeCount={
+              activeFilterCount({
+                search,
+                category,
+                sort,
+                verifiedOnly,
+                facets,
+                memory,
+              }) + (starredOnly ? 1 : 0)
+            }
             onClear={clearFilters}
+            selecting={selecting}
+            onSelecting={(value) => {
+              if (value) setSelecting(true)
+              else stopSelecting()
+            }}
           />
+          {selecting || batch ? (
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <p role="status" className="text-sm font-medium">
+                {t('batch.selected', { count: picked.size })}
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                disabled={!batch && picked.size === 0}
+                onClick={() => {
+                  if (!batch) {
+                    setBatch(templates.filter((tpl) => picked.has(tpl.id)))
+                  }
+                  setBatchOpen(true)
+                }}
+              >
+                {batch ? t('batch.showProgress') : t('batch.review')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={picked.size === 0}
+                onClick={() => {
+                  setPicked(new Set())
+                }}
+              >
+                {t('batch.clear')}
+              </Button>
+            </div>
+          ) : null}
+          {batch ? (
+            <Suspense fallback={null}>
+              <TemplateBatchInstallDialog
+                open={batchOpen}
+                templates={batch}
+                projectId={projectId}
+                onProjectChange={onProjectChange}
+                onClose={(phase) => {
+                  setBatchOpen(false)
+                  if (phase === 'running') return
+                  setBatch(null)
+                  if (phase === 'done') stopSelecting()
+                }}
+              />
+            </Suspense>
+          ) : null}
           {toolbarExtra ? <div className="mb-3">{toolbarExtra}</div> : null}
+          {showFeatured && added.length > 0 ? (
+            <div className="mb-4 min-w-0">
+              <TemplateFeaturedStrip
+                id="template-new"
+                heading={{
+                  title: t('marketplace.newInVersion.title'),
+                  subtitle: t('marketplace.newInVersion.subtitle'),
+                  hide: t('marketplace.newInVersion.hide'),
+                  show: t('marketplace.newInVersion.show'),
+                }}
+                templates={added}
+                onSelect={onSelect}
+                onDeployNow={onDeployNow}
+                deployingId={deployingId}
+              />
+            </div>
+          ) : null}
           {showFeatured && suggested.length > 0 ? (
             <div className="mb-4 min-w-0">
               <TemplateFeaturedStrip
@@ -287,11 +422,13 @@ export function TemplateMarketplace({
             <TemplateGrid
               templates={visible}
               density={density}
-              resetKey={`${search}|${category}|${sort}|${verifiedOnly}|${facets.licenseClass ?? ''}|${facets.arch ?? ''}|${facets.access ?? ''}|${facets.tag ?? ''}|${memory ?? ''}`}
+              resetKey={`${starredOnly}|${search}|${category}|${sort}|${verifiedOnly}|${facets.licenseClass ?? ''}|${facets.arch ?? ''}|${facets.access ?? ''}|${facets.tag ?? ''}|${memory ?? ''}`}
               onSelect={onSelect}
               onDeployNow={onDeployNow}
               deployingId={deployingId}
               customTemplateIds={customTemplateIds}
+              picked={selecting ? picked : undefined}
+              onTogglePick={togglePick}
             />
           )}
         </div>

@@ -4,15 +4,32 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/clitree"
 )
 
-// runOpen implements "open <app>": print the app's public addresses, primary first.
+// launchURL is a variable so tests never start a real browser.
+var launchURL = openBrowser
+
+// browsableURL picks the first address a browser can open: a wildcard has no page of its own,
+// and only http(s) may reach the system opener because the value comes from the server.
+func browsableURL(urls []string) string {
+	for _, u := range urls {
+		p, err := url.Parse(u)
+		if err == nil && (p.Scheme == "http" || p.Scheme == "https") && p.Host != "" && !strings.Contains(p.Host, "*") {
+			return u
+		}
+	}
+	return ""
+}
+
+// runOpen implements "open <app>": print the app's public addresses, primary first, and open that one from a terminal.
 func runOpen(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, "open", "print the addresses as JSON to stdout and nothing else", stderr)
+	printOnly := fs.Bool("print", false, "print the addresses without opening a browser")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, openUsage(prog)) }
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
@@ -27,29 +44,32 @@ func runOpen(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get app %q: %w", name, err))
 	}
-	urls := []string{}
-	if len(app.Domains) > 0 {
-		toURL := domainURLBuilder(context.Background(), client)
-		for _, d := range app.Domains {
-			urls = append(urls, toURL(d))
-		}
-	}
-	if app.FallbackURL != "" {
-		urls = append(urls, app.FallbackURL)
-	}
+	urls := appPublicURLs(app, domainURLBuilder(context.Background(), client))
 	if len(urls) == 0 {
 		return reportError(stdout, stderr, jsonOut, newValidationError("app %q has no public address yet; add one with \"%s apps domains add %s DOMAIN\"", name, prog, name))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, urls, func() { _, _ = fmt.Fprintln(stdout, strings.Join(urls, "\n")) })
+	return writeScheduledTaskResult(stdout, stderr, of, urls, func() {
+		_, _ = fmt.Fprintln(stdout, strings.Join(urls, "\n"))
+		// Pipes and CI only want the text.
+		if target := browsableURL(urls); target != "" && !*printOnly && !ciMode && stdoutIsTerminal(stdout) {
+			if err := launchURL(context.Background(), target); err == nil {
+				_, _ = fmt.Fprintf(stderr, "opening %s\n", target)
+			}
+		}
+	})
 }
 
 func openUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s open <app> [flags]
+  %[1]s open <app> [--print] [flags]
+  %[1]s apps open <app> [--print] [flags]
 
 Prints the app's public addresses, custom domains first, then the automatic URL.
+On a terminal the first one also opens in your browser. Piped output, --json and
+--print only print, and LEVELRAIL_NO_BROWSER=1 turns the browser off for good.
 
 Flags:
+  --print             print the addresses without opening a browser
   --token string      API token (default: %[2]s env var, then the credentials file)
   --api-url string    control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string    named credentials profile to read (overrides APP_PROFILE, default "default")
@@ -88,8 +108,8 @@ var simpleVerbHelp = map[string]string{
 	"backup":   "backup <db> [--target ID]   back a database up now",
 	"restore":  "restore <db> --latest --confirm <db>   restore a database from its newest backup",
 	"apps":     "apps list|get|create|scale|restart|status|logs ...   every app command",
-	"status":   "status   control plane health at a glance",
-	"open":     "open <app>   print the app's public URLs",
+	"status":   "status [<app> | --apps]   server health, or one app or all: health, commit, last deploy, URL",
+	"open":     "open <app> [--print]   open the app in your browser and print its public URLs",
 	"login":    "login [--device]   sign in and save a token",
 }
 

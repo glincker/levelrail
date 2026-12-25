@@ -11,6 +11,7 @@ import (
 	"os/signal"
 	"path"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -293,9 +294,27 @@ func (c cliCall) uploadTree(ctx context.Context, root string, dst remoteSpec) (i
 	return n, err
 }
 
+// savableName reports whether name is a single file name on this system. Windows would take
+// "a:b" as a stream of a, "NUL" as a device, "a\b" as a path and "a." as a.
+func savableName(name string) bool {
+	if runtime.GOOS == "windows" && strings.TrimRight(name, ". ") != name {
+		return false
+	}
+	return filepath.IsLocal(name) && filepath.Base(name) == name
+}
+
+// nameKey is equal for two names that are one file here: Windows ignores case.
+func nameKey(name string) string {
+	if runtime.GOOS == "windows" {
+		return strings.ToLower(name)
+	}
+	return name
+}
+
 // downloadTree mirrors a remote directory into dest, listing one level at a time.
 func (c cliCall) downloadTree(ctx context.Context, src remoteSpec, dest string) (int, error) {
 	n := 0
+	var refused []string
 	var walk func(remote, local string) error
 	walk = func(remote, local string) error {
 		listing, err := c.client.ListVolumeFiles(ctx, src.App, src.Volume, remote, 0)
@@ -308,13 +327,17 @@ func (c cliCall) downloadTree(ctx context.Context, src remoteSpec, dest string) 
 		if err := os.MkdirAll(local, 0o750); err != nil {
 			return err
 		}
+		seen := map[string]bool{}
 		for _, e := range listing.Entries {
-			// Base() keeps a hostile entry name from escaping the destination.
-			name := filepath.Base(e.Name)
-			if name == "." || name == ".." || name == string(filepath.Separator) {
+			if e.Name == "." || e.Name == ".." {
 				continue
 			}
-			rp, lp := path.Join(remote, name), filepath.Join(local, name)
+			if !savableName(e.Name) || seen[nameKey(e.Name)] {
+				refused = append(refused, strconv.Quote(remote+"/"+e.Name))
+				continue
+			}
+			seen[nameKey(e.Name)] = true
+			rp, lp := path.Join(remote, e.Name), filepath.Join(local, e.Name)
 			switch e.Type {
 			case "dir":
 				if err := walk(rp, lp); err != nil {
@@ -337,5 +360,11 @@ func (c cliCall) downloadTree(ctx context.Context, src remoteSpec, dest string) 
 		}
 		return nil
 	}
-	return n, walk(src.Path, dest)
+	if err := walk(src.Path, dest); err != nil {
+		return n, err
+	}
+	if len(refused) > 0 {
+		return n, fmt.Errorf("saved %d files, but this system cannot store these names: %s", n, strings.Join(refused, ", "))
+	}
+	return n, nil
 }

@@ -382,3 +382,32 @@ func TestPlatformVisibilityTools_Surface403(t *testing.T) {
 		})
 	}
 }
+
+func TestGetScheduledTaskRunHistory(t *testing.T) {
+	session := newTestSession(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/v1/apps/web/scheduled-tasks/task_1":
+			_ = json.NewEncoder(w).Encode(apiclient.ScheduledTaskResource{ID: "task_1", Schedule: "@daily"})
+		case "/api/v1/apps/web/jobs/task_1/runs":
+			if got := r.URL.Query().Get("limit"); got != "50" {
+				t.Errorf("limit = %q, want the 50 cap", got)
+			}
+			_ = json.NewEncoder(w).Encode([]apiclient.JobRunResource{{ID: "run_1", Status: "failed", Output: "hidden-value"}})
+		default:
+			t.Errorf("unexpected path %q", r.URL.Path)
+		}
+	})
+
+	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "get_scheduled_task", Arguments: map[string]any{"name": "web", "id": "task_1", "runs": 500}})
+	if err != nil {
+		t.Fatalf("CallTool(get_scheduled_task) error = %v", err)
+	}
+	var out scheduledTaskOutput
+	decodeStructured(t, result, &out)
+	if len(out.Runs) != 1 || out.Runs[0].Status != "failed" {
+		t.Errorf("runs = %+v, want the failed run", out.Runs)
+	}
+	if raw, _ := json.Marshal(result); strings.Contains(string(raw), "hidden-value") {
+		t.Errorf("result leaks run output: %s", raw)
+	}
+}

@@ -18,6 +18,7 @@
     "description": "Hintergrundprozesse aus demselben Image. Das nächste app.yaml-Deploy, das processes deklariert, setzt die Anzahl erneut.",
     "replicas": "Replikate für {{name}}",
     "stopped": "Gestoppt",
+    "running": "{{running}}/{{replicas}} aktiv",
     "release": "Release-Befehl",
     "retry": "Release erneut versuchen",
     "output": "Release-Ausgabe",
@@ -28,5 +29,22 @@
       "failed": "Fehlgeschlagen",
       "skipped": "Übersprungen"
     }
+  },
+  "backing": {
+    "restartHint": "Starte die App neu, um die Änderung anzuwenden.",
+    "restartNow": "App neu starten",
+    "restarted": "{{app}} wird neu gestartet.",
+    "backUpNow": "Jetzt sichern",
+    "backupsRestore": "Backups und Wiederherstellung",
+    "openDatabase": "Datenbank öffnen",
+    "provisioning": "Wird bereitgestellt. Die Variable wird aufgelöst, sobald sie läuft.",
+    "failed": "Einrichtung fehlgeschlagen",
+    "backupStarted": "Backup von {{name}} gestartet.",
+    "backupFailed": "Backup konnte nicht gestartet werden.",
+    "title": "Dienste",
+    "addStorage": "Speicher hinzufügen",
+    "manage": "Dienste verwalten",
+    "variables": "Eingefügte Variablen",
+    "connectBucket": "Bucket verbinden"
   }
 }

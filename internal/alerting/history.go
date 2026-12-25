@@ -67,9 +67,11 @@ type HistoryFilter struct {
 	RuleID  string
 	Outcome string
 	Event   string
-	Since   time.Time
-	Before  *time.Time
-	Limit   int
+	// ChannelID keeps only rows of this notification channel.
+	ChannelID string
+	Since     time.Time
+	Before    *time.Time
+	Limit     int
 }
 
 // NewHistoryID generates a random history identifier.
@@ -168,6 +170,9 @@ func (db *DB) ListHistory(ctx context.Context, f HistoryFilter) ([]HistoryEntry,
 	}
 	if f.RuleID != "" {
 		add("rule_id = ?", f.RuleID)
+	}
+	if f.ChannelID != "" {
+		add("channel_id = ?", f.ChannelID)
 	}
 	if f.Outcome != "" {
 		add("outcome = ?", f.Outcome)

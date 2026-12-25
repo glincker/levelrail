@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/cloudflarehub"
+	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -421,7 +422,7 @@ func (rt *Router) handleIssueCloudflareOriginCert(w http.ResponseWriter, r *http
 		rt.internalError(w, "api: cloudflare origin cert: check domain", err)
 		return
 	}
-	c, ok := rt.cloudflareConsole(w, r, cloudflarehub.FeatureSSL)
+	c, ok := rt.cloudflareConsoleFor(w, r, cloudflarehub.FeatureSSL, req.Hosts[0])
 	if !ok {
 		return
 	}
@@ -608,7 +609,7 @@ func (rt *Router) handleRevokeCloudflareOriginCert(w http.ResponseWriter, r *htt
 	if !rt.requireHubStepUp(w, r, hubProviderCloudflare, true, cloudflareCertRevokeReason) {
 		return
 	}
-	c, ok := rt.cloudflareConsole(w, r, cloudflarehub.FeatureSSL)
+	c, ok := rt.cloudflareConsoleFor(w, r, cloudflarehub.FeatureSSL, certZoneHost(cert.Hosts))
 	if !ok {
 		return
 	}
@@ -652,30 +653,110 @@ type cloudflareSSLModeResult struct {
 
 const cloudflareSSLModeReason = "changes how Cloudflare encrypts traffic to the origin"
 
-// proxiedHostsWithoutOrigin lists proxied hostnames that no unexpired origin certificate covers.
-func proxiedHostsWithoutOrigin(ctx context.Context, c *cloudflarehub.Console, zoneID string, now time.Time) ([]string, error) {
+const cloudflareOriginNotReady = "some proxied hostnames have no valid origin certificate; issue one first or force the change"
+
+func writeOriginNotReady(w http.ResponseWriter, missing []string) {
+	writeJSON(w, http.StatusConflict, map[string]any{"error": "origin_not_ready", "message": cloudflareOriginNotReady, "missing": missing})
+}
+
+// proxiedHostsWithoutOrigin lists the zone's proxied hostnames, and those covered neither by an
+// unexpired origin certificate nor by a public certificate this server holds.
+func (rt *Router) proxiedHostsWithoutOrigin(ctx context.Context, c *cloudflarehub.Console, zoneID string, now time.Time) (proxied, missing []string, err error) {
 	recs, err := c.ListDNSRecords(ctx, zoneID)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	certs, err := c.OriginCerts(ctx, zoneID)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	missing := []string{}
+	held := rt.publicCertSet(ctx)
+	missing = []string{}
 	for _, rec := range recs {
-		if !rec.Proxied || (rec.Type != "A" && rec.Type != "AAAA" && rec.Type != "CNAME") || slices.Contains(missing, rec.Name) {
+		if !rec.Proxied || (rec.Type != "A" && rec.Type != "AAAA" && rec.Type != "CNAME") || slices.Contains(proxied, rec.Name) {
 			continue
 		}
+		proxied = append(proxied, rec.Name)
 		covered := slices.ContainsFunc(certs, func(oc cloudflarehub.OriginCert) bool {
 			return oc.ExpiresAt.After(now) && slices.ContainsFunc(oc.Hosts, func(p string) bool { return cloudflarehub.CoversHost(p, rec.Name) })
 		})
+		for p := range held {
+			covered = covered || cloudflarehub.CoversHost(p, rec.Name)
+		}
+		if !covered {
+			if covered, err = rt.operatorCertTrustedByEdge(ctx, rec.Name, now); err != nil {
+				return nil, nil, err
+			}
+		}
 		if !covered {
 			missing = append(missing, rec.Name)
 		}
 	}
+	sort.Strings(proxied)
 	sort.Strings(missing)
-	return missing, nil
+	return proxied, missing, nil
+}
+
+// originTrustRoots overrides the system roots in tests.
+var originTrustRoots *x509.CertPool
+
+// operatorCertTrustedByEdge reports whether the uploaded or library certificate served for host
+// would pass Full (strict): matching name, in date, and from a public CA or the Cloudflare Origin CA.
+func (rt *Router) operatorCertTrustedByEdge(ctx context.Context, host string, now time.Time) (bool, error) {
+	if rt.domainTLSCert == nil {
+		return false, nil
+	}
+	_, uploaded, err := rt.domainTLSCert.GetDomainTLSCert(ctx, host)
+	if err != nil {
+		return false, err
+	}
+	ref := store.DomainTLSCertSecretsKey(host)
+	if !uploaded {
+		s, ok := rt.domainTLSCert.(tlsLibraryStore)
+		if !ok {
+			return false, nil
+		}
+		lib, err := rt.tlsLibraryMatchable(ctx, s)
+		if err != nil {
+			return false, err
+		}
+		match, ok := ingress.SelectLibraryCert(tlsLibraryHostName(host), false, lib)
+		if !ok {
+			return false, nil
+		}
+		c, found, err := s.GetTLSLibraryCert(ctx, match.ID)
+		if err != nil || !found {
+			return false, err
+		}
+		ref = c.Active.SecretRef
+	}
+	return edgeTrustsChain(rt.tlsLibraryChain(ctx, ref), host, now), nil
+}
+
+func edgeTrustsChain(chainPEM, host string, now time.Time) bool {
+	var certs []*x509.Certificate
+	for block, rest := pem.Decode([]byte(chainPEM)); block != nil; block, rest = pem.Decode(rest) {
+		if c, err := x509.ParseCertificate(block.Bytes); err == nil {
+			certs = append(certs, c)
+		}
+	}
+	if len(certs) == 0 {
+		return false
+	}
+	leaf := certs[0]
+	if leaf.VerifyHostname(host) != nil || now.Before(leaf.NotBefore) || now.After(leaf.NotAfter) {
+		return false
+	}
+	// Origin CA roots are in no system pool, so that issuer is recognised by name.
+	if strings.Contains(strings.ToLower(leaf.Issuer.String()), "cloudflare origin") {
+		return true
+	}
+	inter := x509.NewCertPool()
+	for _, c := range certs[1:] {
+		inter.AddCert(c)
+	}
+	_, err := leaf.Verify(x509.VerifyOptions{Roots: originTrustRoots, Intermediates: inter, CurrentTime: now})
+	return err == nil
 }
 
 func (rt *Router) handlePutCloudflareSSLMode(w http.ResponseWriter, r *http.Request) {
@@ -703,7 +784,7 @@ func (rt *Router) handlePutCloudflareSSLMode(w http.ResponseWriter, r *http.Requ
 	}
 	res := cloudflareSSLModeResult{ZoneID: zoneID, From: cur.SSL, Mode: req.Mode, Missing: []string{}, Critical: true}
 	if req.Mode == "strict" {
-		if res.Missing, err = proxiedHostsWithoutOrigin(r.Context(), c, zoneID, time.Now().UTC()); err != nil {
+		if _, res.Missing, err = rt.proxiedHostsWithoutOrigin(r.Context(), c, zoneID, time.Now().UTC()); err != nil {
 			rt.cloudflareConsoleError(w, "api: cloudflare ssl mode: check origin certificates", err)
 			return
 		}
@@ -716,7 +797,7 @@ func (rt *Router) handlePutCloudflareSSLMode(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	if len(res.Missing) > 0 && !req.Force {
-		writeJSON(w, http.StatusConflict, map[string]any{"error": "origin_not_ready", "message": "some proxied hostnames have no valid origin certificate; issue one first or force the change", "missing": res.Missing})
+		writeOriginNotReady(w, res.Missing)
 		return
 	}
 	if !rt.requireHubStepUp(w, r, hubProviderCloudflare, true, cloudflareSSLModeReason) {

@@ -62,6 +62,9 @@ describe('restoreTestSummary', () => {
     expect(restoreTestSummary(t, { ...base, status: 'failed' })).toBe(
       'restoreTest.failed',
     )
+    expect(restoreTestSummary(t, { ...base, status: 'canceled' })).toBe(
+      'restoreTest.canceled',
+    )
     expect(restoreTestSummary(t, { ...base, status: 'running' })).toBe(
       'restoreTest.running',
     )

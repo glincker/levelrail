@@ -54,6 +54,15 @@ levelrail-cli network-shares delete <id>
 
 All subcommands accept the standard `--token`, `--api-url`, `--profile`, `--json`, `--output` and `--query` flags.
 
+## Change the password of an account
+
+When the password of a NAS account changes, open **Settings**, then **Network shares**, and choose **Change password**. Pick the account (host and user name), type the new password once and start. The dialog ticks the CIFS shares with that host and user name. A share of the same user under another address, or with a mount option that changes the server or sign in (`ip`, `addr`, `port`, `sec`, `unc`, `source`), is listed unticked. A share with another user name or domain option (`user`, `username`, `domain`, `dom`, `workgroup`) is a different account and cannot be ticked.
+
+- The old password cannot be read back. The first share is saved and tested, and the others are changed only if the mount test passes. If only the port could be checked, the dialog asks before it goes on.
+- Each share is read again before it is saved, and one edited meanwhile is skipped. The run stops on a refused sign in, missing permission or rate limit. If a share already holds the new password, the dialog names it: to go back, run it again with the old password.
+- Keep the page open. Running the dialog again is safe.
+- The dialog then lists the apps you can see that mount a changed share. Restart or redeploy them: nothing is restarted for you. After an ended sign in or a rate limit the apps are not checked, and the dialog says so.
+
 ## Mount a share into an app
 
 <Tabs>

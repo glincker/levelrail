@@ -14,7 +14,7 @@ func ctxEnv(string) (string, bool) { return "", false }
 
 func setupContexts(t *testing.T) {
 	t.Helper()
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", "")
 	for _, name := range []string{"prod", "stage"} {
 		if err := writeCredentialsFile("lrtest", name, credentials{APIURL: "https://" + name + ".example", Token: "x", InstanceID: "abcdef1234567890", ServerName: name + "-box"}); err != nil {

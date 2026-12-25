@@ -75,15 +75,16 @@ func buildNode(d *Document, s *issueSink) map[string]any {
 // recorded so the plan can refuse them.
 func (l loader) nodes(ctx context.Context, res []*Resource) error {
 	want := map[string]bool{}
-	taints := false
+	taints, placed := false, false
 	for _, r := range res {
+		placed = placed || databaseNode(r.Fields) != ""
 		if r.Kind == KindNode {
 			want[r.Name] = true
 			_, has := r.Fields["taints"]
 			taints = taints || has
 		}
 	}
-	if len(want) == 0 {
+	if len(want) == 0 && !placed {
 		return nil
 	}
 	if taints {

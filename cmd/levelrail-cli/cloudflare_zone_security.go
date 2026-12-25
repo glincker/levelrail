@@ -23,9 +23,10 @@ func cloudflareZoneSecurityUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s cloudflare zone security get ZONE_ID
   %[1]s cloudflare zone security set ZONE_ID [--ssl MODE] [--always-https on|off] [--min-tls V] [--hsts on|off] [--hsts-max-age SECONDS]
-      [--hsts-subdomains on|off] [--hsts-preload on|off] [--dry-run] [--otp CODE]
+      [--hsts-subdomains on|off] [--hsts-preload on|off] [--force] [--dry-run] [--otp CODE]
 
 Lowering the ssl mode or min TLS, or turning off always https, hsts, subdomains or preload, or shortening the max age, is critical and needs --otp (a dry run needs none).
+Moving to strict is critical too, and is refused while a proxied host has no valid origin certificate unless --force is given.
 `, prog)
 }
 
@@ -42,7 +43,7 @@ func zoneOnOff(name, v string) (bool, error) {
 func cloudflareZoneSecurityCommands() map[string]apiCmd {
 	var ssl, https, minTLS, hsts, subs, preload, otp string
 	var maxAge int
-	var dry bool
+	var dry, force bool
 	return map[string]apiCmd{
 		"get": {label: "cloudflare zone security get", usage: cloudflareZoneSecurityUsage, args: 1,
 			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
@@ -59,6 +60,7 @@ func cloudflareZoneSecurityCommands() map[string]apiCmd {
 				fs.StringVar(&subs, "hsts-subdomains", "", "on or off")
 				fs.StringVar(&preload, "hsts-preload", "", "on or off")
 				fs.StringVar(&otp, "otp", "", "authenticator code, needed for a critical change")
+				fs.BoolVar(&force, "force", false, "set strict even when a proxied host has no valid origin certificate")
 				fs.BoolVar(&dry, "dry-run", false, "print the diff and change nothing")
 			},
 			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
@@ -92,6 +94,9 @@ func cloudflareZoneSecurityCommands() map[string]apiCmd {
 				}
 				if len(patch) == 0 {
 					return nil, nil, errors.New("name at least one setting to change")
+				}
+				if force {
+					patch["force"] = true
 				}
 				ctx = apiclient.WithStepUpOTP(ctx, otp)
 				out, err := c.SetCloudflareZoneSecurity(ctx, pos[0], patch, dry)

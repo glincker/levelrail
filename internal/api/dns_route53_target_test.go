@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/dnsrecords"
@@ -17,6 +18,8 @@ func route53ZonesRouter(t *testing.T) (*Router, *fakeZoneProvider) {
 	rt, _ := newTestRouter(t)
 	rt.publicHost = "203.0.113.5"
 	rt.detectPublicIPs = func(context.Context) []string { return nil }
+	rt.lookupHost = func(context.Context, string) ([]string, error) { return nil, nil }
+	rt.publicLookup = func(context.Context, string) []resolverResult { return nil }
 	p := newFakeZoneProvider()
 	p.name = "route53"
 	p.zones = []dnszones.Zone{
@@ -61,6 +64,25 @@ func TestAppsBaseDomainAcceptedInsideListedRoute53Zone(t *testing.T) {
 	base := "apps.unlisted.net"
 	if msg, _ := rt.validateDNSAutomationFields(context.Background(), ingressSettingsUpdate{AppsBaseDomain: &base}); msg == "" {
 		t.Fatal("a name outside every listed zone must be rejected")
+	}
+}
+
+func TestAppsBaseDomainAcceptedWhenWildcardPointsHere(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	rt.publicHost = "203.0.113.5"
+	rt.detectPublicIPs = func(context.Context) []string { return nil }
+	rt.publicLookup = func(context.Context, string) []resolverResult { return nil }
+	rt.lookupHost = func(_ context.Context, host string) ([]string, error) {
+		if strings.HasSuffix(host, ".here.demohost.dev") {
+			return []string{"203.0.113.5"}, nil
+		}
+		return []string{"198.51.100.9"}, nil
+	}
+	for base, ok := range map[string]bool{"here.demohost.dev": true, "elsewhere.demohost.dev": false} {
+		msg, _ := rt.validateDNSAutomationFields(t.Context(), ingressSettingsUpdate{AppsBaseDomain: &base})
+		if (msg == "") != ok {
+			t.Errorf("%s: message %q, want accepted %v", base, msg, ok)
+		}
 	}
 }
 

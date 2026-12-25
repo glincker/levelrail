@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -13,9 +14,19 @@ import type { AppListEntry } from '../../types/appDetail'
 import { AppStatusText } from '../apps/AsleepStatus'
 import { TemplateLogo } from '../TemplateLogo'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { cn } from '@/lib/utils'
 import { useDomainUrl } from '../overview/useAppUrl'
 
-export function LaunchTile({ app }: Readonly<{ app: AppListEntry }>) {
+export function LaunchTile({
+  app,
+  hidden = false,
+  controls,
+}: Readonly<{
+  app: AppListEntry
+  hidden?: boolean
+  // Replaces the open and manage links while the launcher is being arranged.
+  controls?: ReactNode
+}>) {
   const { t } = useTranslation('launch')
   // Only apps without a domain need the extra read for their automatic URL.
   const { data: network } = useQuery({
@@ -26,7 +37,12 @@ export function LaunchTile({ app }: Readonly<{ app: AppListEntry }>) {
   const url = liveUrl(app, network, window.location.hostname, toUrl)
   const address = url?.replace(/^https?:\/\//, '').replace(/\/$/, '')
   return (
-    <li className="relative flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:bg-muted/50 motion-reduce:transition-none">
+    <li
+      className={cn(
+        'relative flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:bg-muted/50 motion-reduce:transition-none',
+        hidden && 'border-dashed bg-transparent',
+      )}
+    >
       <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
         <TemplateLogo
           id={logoIdForImage(app.image) ?? ''}
@@ -47,7 +63,8 @@ export function LaunchTile({ app }: Readonly<{ app: AppListEntry }>) {
           className="truncate text-xs text-muted-foreground"
         />
       </span>
-      {url ? (
+      {controls}
+      {url && !controls ? (
         // The link stretches over the tile, so a thumb can tap anywhere to open.
         <a
           href={url}
@@ -60,14 +77,16 @@ export function LaunchTile({ app }: Readonly<{ app: AppListEntry }>) {
           <ExternalLinkGlassIcon className="size-4" aria-hidden="true" />
         </a>
       ) : null}
-      <Link
-        to="/apps/$name"
-        params={{ name: app.name }}
-        aria-label={t('manageApp', { name: app.name })}
-        className="relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
-      >
-        <SettingsGlassIcon className="size-5" aria-hidden="true" />
-      </Link>
+      {controls ? null : (
+        <Link
+          to="/apps/$name"
+          params={{ name: app.name }}
+          aria-label={t('manageApp', { name: app.name })}
+          className="relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <SettingsGlassIcon className="size-5" aria-hidden="true" />
+        </Link>
+      )}
     </li>
   )
 }

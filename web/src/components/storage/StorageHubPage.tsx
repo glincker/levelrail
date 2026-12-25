@@ -1,5 +1,5 @@
 import { NativeSelect } from '@/components/ui/native-select'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   BroomGlassIcon,
@@ -44,6 +44,9 @@ import {
   safeReclaimableBytes,
 } from './storageData'
 import { MIN_FORECAST_DAYS } from './trendModel'
+
+const UnsavedAppsSection = lazy(() => import('./UnsavedAppsSection'))
+const OutsideImagesCard = lazy(() => import('../images/OutsideImagesCard'))
 
 interface Props {
   /** Raw `filter` search param; unknown values show everything. */
@@ -214,6 +217,9 @@ export function StorageHubPage({
         {overview}
         {local ? <StorageTrend /> : null}
         <VolumeUsageList />
+        <Suspense fallback={null}>
+          <UnsavedAppsSection />
+        </Suspense>
         {local ? <StoragePolicyStrip /> : null}
         <StorageItemList
           key={node}
@@ -231,6 +237,11 @@ export function StorageHubPage({
               : null
           }
         />
+        {local ? (
+          <Suspense fallback={null}>
+            <OutsideImagesCard />
+          </Suspense>
+        ) : null}
         {local ? (
           <Collapsible className="rounded-lg border border-border px-4 py-3">
             <CollapsibleTrigger className="group flex items-center justify-between gap-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">

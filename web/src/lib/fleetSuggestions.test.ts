@@ -233,3 +233,53 @@ describe('failed data copy', () => {
     })
   })
 })
+
+describe('database rows run their fix', () => {
+  const t = ((key: string) => key) as unknown as Parameters<
+    typeof attentionToSuggestions
+  >[1]
+  it.each([
+    ['backup_overdue', 'backup-now'],
+    ['restore_drill_failed', 'drill-now'],
+  ])('%s gets a %s action for that database', (kind, spec) => {
+    const [row] = attentionToSuggestions(
+      [
+        {
+          id: `${kind}:db1`,
+          kind,
+          severity: 'warning',
+          title: 't',
+          detail: 'd',
+          target: { kind: 'path', to: '/databases/db1' },
+        },
+      ],
+      t,
+    )
+    expect(row?.actions[0]?.spec).toEqual({ kind: spec, database: 'db1' })
+  })
+})
+
+describe('failing scheduled task', () => {
+  const failing = (canRun: boolean): AttentionItem => ({
+    id: 'scheduled_task_failing:t1',
+    kind: 'scheduled_task_failing',
+    severity: 'warning',
+    title: 'A scheduled task of web keeps failing',
+    detail: 'Task nightly failed 3 runs in a row.',
+    target: { kind: 'path', to: '/apps/web/scheduled-tasks' },
+    task: { app: 'web', id: 't1', canRun },
+  })
+
+  it('offers Run again only to a caller who may run tasks', () => {
+    const specs = (canRun: boolean) =>
+      attentionToSuggestions([failing(canRun)], t)[0]?.actions.map(
+        (a) => a.spec,
+      )
+    expect(specs(true)?.[0]).toEqual({
+      kind: 'run-task',
+      app: 'web',
+      taskId: 't1',
+    })
+    expect(specs(false)?.some((s) => s.kind === 'run-task')).toBe(false)
+  })
+})

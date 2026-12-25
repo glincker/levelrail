@@ -16,8 +16,15 @@ func appsBaseImageUsage(prog string) string {
   %[1]s apps base-image check <app>     ask the registry now
   %[1]s apps base-image rebuild <app>   build the running commit again on the current base images
         [--override-freeze --override-reason TEXT]
+  %[1]s apps base-image auto-rebuild enable <app>    rebuild on its own when a base image gets a security fix
+        [--window-cron '0 3 * * *' --window-minutes 120 | --clear-window]
+  %[1]s apps base-image auto-rebuild disable <app>   opt back out
+  %[1]s apps base-image auto-rebuild status <app>    what it waits for and how the last one ended
 
-Base images are recorded by Dockerfile builds. Nothing is rebuilt automatically.
+Base images are recorded by Dockerfile builds. Nothing is rebuilt automatically
+unless you turn auto-rebuild on for the app. It needs vulnerability scanning,
+keeps to the app's update window (UTC, shared with apps auto-update), deploy
+freezes and approvals, and restores the previous release if the new one is unhealthy.
 "security fix" is shown only when scans find fewer vulnerabilities in the new base.
 %[2]s`, prog, commonFlagsHelp)
 }
@@ -33,6 +40,8 @@ func runAppsBaseImage(prog string, args []string, stdout, stderr io.Writer, look
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, usage)
 		return exitOK
+	case "auto-rebuild":
+		return runAppsBaseImageAuto(prog, args[1:], stdout, stderr, lookupEnv)
 	case "show", "check", "rebuild":
 	default:
 		_, _ = fmt.Fprintf(stderr, "unknown apps base-image verb %q\n%s", verb, usage)

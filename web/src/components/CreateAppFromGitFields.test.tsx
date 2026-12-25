@@ -6,6 +6,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '../test/allI18n'
 import { CreateAppFromGitFields } from './CreateAppFromGitFields'
+import { toast } from '@/components/ui/toast'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 const navigateMock = vi.fn()
@@ -340,6 +341,45 @@ describe('CreateAppFromGitFields', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
+  })
+
+  it('keeps a failed git connect visible and lands on the source page', async () => {
+    const serve = fetchMock as unknown as typeof fetch
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) =>
+        url.endsWith('/use-as-source')
+          ? Promise.resolve(
+              fakeJsonResponse({ error: 'repository not found' }, 400),
+            )
+          : serve(url, init),
+      ),
+    )
+    const toastAdd = vi.spyOn(toast, 'add')
+    const user = userEvent.setup()
+    const { onCreated } = renderForm()
+
+    await screen.findByLabelText('Name')
+    await user.click(
+      screen.getByRole('button', { name: 'Pick GitHub repo (test)' }),
+    )
+    await user.type(screen.getByLabelText('Port'), '3000')
+    await user.click(screen.getByRole('button', { name: 'Build and deploy' }))
+
+    await waitFor(() => {
+      expect(onCreated).toHaveBeenCalledTimes(1)
+    })
+    expect(navigateMock).toHaveBeenLastCalledWith({
+      to: '/apps/$name/source',
+      params: { name: 'demo-app' },
+    })
+    expect(toastAdd).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'warning',
+        timeout: 0,
+        description: expect.stringContaining('repository not found') as string,
+      }),
+    )
   })
 
   it('unlocks build fields after a failed build trigger and lets the user retry', async () => {

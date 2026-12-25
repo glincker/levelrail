@@ -1,16 +1,21 @@
 package api
 
 import (
+	"context"
 	"crypto/subtle"
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/accesspolicy"
 	"github.com/glincker/levelrail/internal/authengine"
+	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -31,6 +36,10 @@ func (rt *Router) handleGateCheck(w http.ResponseWriter, r *http.Request) {
 	req, err := parseGateRequest(r)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid gate request")
+		return
+	}
+	if r.Header.Get(ingress.GateHeaderMode) == ingress.GateModePreviewGuest {
+		rt.previewGuestCheck(w, r, req)
 		return
 	}
 	ctx := r.Context()
@@ -62,13 +71,13 @@ func (rt *Router) handleGateCheck(w http.ResponseWriter, r *http.Request) {
 	}
 	reason := gateReasonNoSession
 	if c, err := r.Cookie(gateCookieName(gateCookieSession, req.https)); err == nil && c.Value != "" {
-		user, why, err := rt.gateSessionUser(r, req, c.Value)
+		user, parentID, why, err := rt.gateSessionUser(r, req, c.Value)
 		if err != nil {
 			rt.internalError(w, "api: gate check: session lookup failed", err, slog.String("domain", req.host))
 			return
 		}
 		if user != nil {
-			rt.gateAuthorizeAndAllow(w, r, req, user)
+			rt.gateAuthorizeAndAllow(w, r, req, user, parentID)
 			return
 		}
 		reason = why
@@ -77,18 +86,17 @@ func (rt *Router) handleGateCheck(w http.ResponseWriter, r *http.Request) {
 	rt.gateLoginRedirect(w, r, req, reason)
 }
 
-// gateSessionUser resolves a gate session cookie. A nil user with a reason
-// means the cookie is no longer good; revocations are logged here.
-func (rt *Router) gateSessionUser(r *http.Request, req gateRequest, token string) (*store.User, string, error) {
+// gateSessionUser resolves a gate session cookie to its user and parent dashboard session. A nil
+// user with a reason means the cookie is no longer good; revocations are logged here.
+func (rt *Router) gateSessionUser(r *http.Request, req gateRequest, token string) (user *store.User, parentID, reason string, err error) {
 	if !validGateTokenShape(token) {
-		return nil, gateReasonNoSession, nil
+		return nil, "", gateReasonNoSession, nil
 	}
 	ctx := r.Context()
 	s, found, err := rt.gate.GetGateSession(ctx, hashGateToken(token))
 	if err != nil || !found {
-		return nil, gateReasonNoSession, err
+		return nil, "", gateReasonNoSession, err
 	}
-	reason := ""
 	switch {
 	case s.Domain != req.host:
 		reason = gateReasonWrongHost
@@ -98,32 +106,52 @@ func (rt *Router) gateSessionUser(r *http.Request, req gateRequest, token string
 		reason = gateReasonSessionExpired
 	}
 	if reason == "" {
-		live, err := rt.gate.DashboardSessionLive(ctx, s.ParentSessionID)
+		live, err := rt.gateParentLive(ctx, s.UserID, s.ParentSessionID)
 		if err != nil {
-			return nil, "", err
+			return nil, "", "", err
 		}
 		if !live {
 			reason = gateReasonSignedOut
 		}
 	}
-	var user *store.User
 	if reason == "" {
 		user, err = rt.gate.GetUserByID(ctx, s.UserID)
 		if errors.Is(err, store.ErrUserNotFound) {
 			reason, err = gateReasonUserRemoved, nil
 		}
 		if err != nil {
-			return nil, "", err
+			return nil, "", "", err
 		}
 	}
 	if reason != "" {
 		rt.recordGateEvent(ctx, store.GateEvent{Domain: req.host, UserID: s.UserID, Decision: store.GateDecisionSessionRevoked, Reason: reason, IP: req.ip})
-		return nil, reason, nil
+		return nil, "", reason, nil
 	}
-	return user, "", nil
+	return user, s.ParentSessionID, "", nil
 }
 
-func (rt *Router) gateAuthorizeAndAllow(w http.ResponseWriter, r *http.Request, req gateRequest, user *store.User) {
+// gateParentLive reports whether the dashboard session behind an app sign-in is still good, live idle
+// and lifetime limits included. An error means unknown, and callers refuse.
+func (rt *Router) gateParentLive(ctx context.Context, userID, sessionID string) (bool, error) {
+	live, err := rt.gate.DashboardSessionLive(ctx, sessionID)
+	if err != nil || !live || rt.accessPolicy == nil {
+		return live, err
+	}
+	v, err := rt.sessionLimitVerdict(ctx, userID, sessionID)
+	if err != nil {
+		return false, fmt.Errorf("api: session limits: %w", err)
+	}
+	if v == accesspolicy.Allowed {
+		return true, nil
+	}
+	// Ended here as a dashboard request would, so the sign-in redirect asks for a new sign-in.
+	if _, err := rt.libSessions.RevokeUserSession(context.WithoutCancel(ctx), userID, sessionID); err != nil {
+		rt.logger.Warn("api: end session past its limits failed", slog.String("user_id", userID), slog.String("error", err.Error()))
+	}
+	return false, nil
+}
+
+func (rt *Router) gateAuthorizeAndAllow(w http.ResponseWriter, r *http.Request, req gateRequest, user *store.User, parentID string) {
 	allowed, reason, err := rt.authorizeGateUser(r.Context(), req.host, user)
 	if err != nil {
 		rt.internalError(w, "api: gate check: authorize failed", err, slog.String("domain", req.host))
@@ -132,6 +160,10 @@ func (rt *Router) gateAuthorizeAndAllow(w http.ResponseWriter, r *http.Request, 
 	if !allowed {
 		rt.gateRefuse(w, r, req, user, reason)
 		return
+	}
+	// Work inside the app counts as use of the dashboard session; the maximum lifetime never moves.
+	if rt.accessPolicy != nil {
+		rt.touchSession(r.Context(), user.ID, parentID, time.Now())
 	}
 	rt.recordGateCoalesced(r.Context(), store.GateEvent{Domain: req.host, UserID: user.ID, UserEmail: user.Email, Decision: store.GateDecisionAllowed, Reason: reason, IP: req.ip})
 	w.Header().Set("X-User", user.Email)
@@ -163,10 +195,35 @@ func (rt *Router) gateRefuse(w http.ResponseWriter, r *http.Request, req gateReq
 	rt.writeGatePage(w, http.StatusForbidden, gatePage{Title: "Access denied", Message: msg})
 }
 
+// gateOrigins returns the dashboard origin and the gated app's own, both with
+// the port browsers use: the configured public one, else the one this request
+// came in on, since one ingress serves both hosts.
+func (rt *Router) gateOrigins(ctx context.Context, req gateRequest) (dashboard, app string, err error) {
+	dashboard, source, err := rt.controlPlaneBase(ctx)
+	if err != nil {
+		return "", "", err
+	}
+	if !req.https {
+		return dashboard, "http://" + strings.ToLower(req.authority), nil
+	}
+	settings, err := rt.ingressSettings.GetIngressSettings(ctx)
+	if err != nil {
+		return "", "", fmt.Errorf("api: get ingress settings: %w", err)
+	}
+	port := settings.PublicLinkPort()
+	if _, p, splitErr := net.SplitHostPort(req.authority); port == 0 && splitErr == nil {
+		port, _ = strconv.Atoi(p) // parseGateRequest already checked it
+	}
+	if source == webhookSourcePrimary {
+		dashboard = httpsURL(settings.PrimaryDomain, port)
+	}
+	return dashboard, httpsURL(req.host, port), nil
+}
+
 func (rt *Router) gateLoginRedirect(w http.ResponseWriter, r *http.Request, req gateRequest, reason string) {
 	ctx := r.Context()
 	rt.recordGateCoalesced(ctx, store.GateEvent{Domain: req.host, Decision: store.GateDecisionLoginRedirect, Reason: reason, IP: req.ip})
-	base, err := rt.controlPlaneBaseURL(ctx)
+	base, origin, err := rt.gateOrigins(ctx, req)
 	if err != nil {
 		rt.logger.Warn("api: gate check: no dashboard address for sign-in", slog.String("domain", req.host), slog.String("error", err.Error()))
 		if req.xhr {
@@ -181,11 +238,7 @@ func (rt *Router) gateLoginRedirect(w http.ResponseWriter, r *http.Request, req 
 		rt.internalError(w, "api: gate check: mint state failed", err)
 		return
 	}
-	scheme := "http"
-	if req.https {
-		scheme = "https"
-	}
-	rd := scheme + "://" + strings.ToLower(req.authority) + req.uri
+	rd := origin + req.uri
 	loginURL := base + "/gate/login?" + url.Values{"rd": {rd}, "state": {state}}.Encode()
 	setGateCookie(w, gateCookieState, state, req.https, gateStateMaxAge)
 	if req.xhr {
@@ -233,7 +286,7 @@ func (rt *Router) gateExchange(w http.ResponseWriter, r *http.Request, req gateR
 		fail(gateReasonStateMismatch, t.UserID)
 		return
 	}
-	live, err := rt.gate.DashboardSessionLive(ctx, t.ParentSessionID)
+	live, err := rt.gateParentLive(ctx, t.UserID, t.ParentSessionID)
 	if err != nil {
 		rt.internalError(w, "api: gate exchange: dashboard session check failed", err)
 		return

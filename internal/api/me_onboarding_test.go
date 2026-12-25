@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -173,5 +174,78 @@ func TestMeOnboarding_RestoreReminderDue(t *testing.T) {
 	h.rt.runtimeSettings = runtimesettings.New(h.db, func(string) (string, bool) { return "", false })
 	if h.rt.restoreReminderDue(r, store.UserOnboarding{StartedAt: &old}, withBackup) {
 		t.Error("days=0 must turn the reminder off")
+	}
+}
+
+// The answer lives on the server, so a second read stands for a reload or another browser.
+func TestMeOnboarding_AutoOpenUntilFinishedSkippedOrSnoozed(t *testing.T) {
+	cases := []struct {
+		name  string
+		moves []string
+		want  bool
+	}{
+		{"new account", nil, true},
+		{"left midway", []string{"in_progress"}, true},
+		{"completed", []string{"in_progress", "completed"}, false},
+		{"dismissed", []string{"dismissed"}, false},
+		{"finish later", []string{"in_progress", "snoozed"}, false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			h := newCodeHarness(t, false)
+			own := h.userSession()
+			invited := accountOtherUser(t, h)
+			for _, state := range c.moves {
+				if rec := h.send(http.MethodPut, "/api/v1/me/onboarding", `{"state":"`+state+`"}`, "", own); rec.Code != http.StatusOK {
+					t.Fatalf("put %s = %d %s", state, rec.Code, rec.Body.String())
+				}
+			}
+			rec := h.send(http.MethodGet, "/api/v1/me/onboarding", "", "", own)
+			if got := decodeMeOnboarding(t, rec.Body.String()); got.AutoOpen != c.want {
+				t.Errorf("auto_open = %v, want %v", got.AutoOpen, c.want)
+			}
+			rec = h.send(http.MethodGet, "/api/v1/me/onboarding", "", "", invited)
+			if got := decodeMeOnboarding(t, rec.Body.String()); !got.AutoOpen {
+				t.Error("invited user must still see the flow")
+			}
+		})
+	}
+}
+
+func TestMeOnboarding_AutoOpenFollowsEnabledSetting(t *testing.T) {
+	h := newCodeHarness(t, false)
+	own := h.userSession()
+	for _, enabled := range []bool{false, true} {
+		if err := h.db.SetRuntimeSetting(t.Context(), runtimesettings.KeyOnboardingEnabled, strconv.FormatBool(enabled), "test", time.Now()); err != nil {
+			t.Fatal(err)
+		}
+		h.rt.runtimeSettings = runtimesettings.New(h.db, func(string) (string, bool) { return "", false })
+		rec := h.send(http.MethodGet, "/api/v1/me/onboarding", "", "", own)
+		if got := decodeMeOnboarding(t, rec.Body.String()); got.AutoOpen != enabled {
+			t.Errorf("enabled=%v: auto_open = %v", enabled, got.AutoOpen)
+		}
+	}
+}
+
+func TestOnboardingCard(t *testing.T) {
+	cases := []struct {
+		name    string
+		enabled bool
+		row     store.UserOnboarding
+		want    string
+	}{
+		{"new account", true, store.UserOnboarding{State: store.UserOnboardingNotStarted, AutoOpen: true}, "setup"},
+		{"new account, finish later", true, store.UserOnboarding{State: store.UserOnboardingSnoozed, AutoOpen: true}, "setup"},
+		{"older account", true, store.UserOnboarding{State: store.UserOnboardingNotStarted, WhatsNew: true}, "whats_new"},
+		{"older account, finish later", true, store.UserOnboarding{State: store.UserOnboardingSnoozed, WhatsNew: true}, "whats_new"},
+		{"older account runs setup again", true, store.UserOnboarding{State: store.UserOnboardingInProgress}, ""},
+		{"finished", true, store.UserOnboarding{State: store.UserOnboardingCompleted, AutoOpen: true}, ""},
+		{"dismissed", true, store.UserOnboarding{State: store.UserOnboardingDismissed, AutoOpen: true}, ""},
+		{"turned off", false, store.UserOnboarding{State: store.UserOnboardingNotStarted, WhatsNew: true}, ""},
+	}
+	for _, c := range cases {
+		if got := onboardingCard(c.enabled, c.row); got != c.want {
+			t.Errorf("%s: card = %q, want %q", c.name, got, c.want)
+		}
 	}
 }

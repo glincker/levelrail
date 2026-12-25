@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 266 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 309 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -32,8 +32,14 @@ description: The 266 runtime settings in the Security area, with defaults, range
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `account.avatar_changes_per_hour` | `30` | How many photo uploads and link imports one user may try per hour, from 1 to 1000. Failed tries count. | int; value must be between 1 and 1000; seed `APP_ACCOUNT_AVATAR_CHANGES_PER_HOUR` |
+| `account.avatar_import_max_bytes` | `3145728` | Most bytes the server downloads for a profile photo given as a link, from 16384 to 10485760. Only small re-encoded copies are kept. | int; value must be between 16384 and 10485760; seed `APP_ACCOUNT_AVATAR_IMPORT_MAX_BYTES` |
+| `account.avatar_import_max_dimension` | `4096` | Widest or tallest a downloaded profile photo may be, from 64 to 8192 pixels. Checked from the image header before any pixels are decoded. | int; value must be between 64 and 8192; seed `APP_ACCOUNT_AVATAR_IMPORT_MAX_DIMENSION` |
 | `account.avatar_max_bytes` | `262144` | Most bytes a user profile photo upload may have, from 16384 to 2097152. The next upload uses a changed value. | int; value must be between 16384 and 2097152; seed `APP_ACCOUNT_AVATAR_MAX_BYTES` |
 | `account.avatar_max_dimension` | `1024` | Widest or tallest a user profile photo may be, from 64 to 4096 pixels. Checked from the image header before any pixels are decoded. | int; value must be between 64 and 4096; seed `APP_ACCOUNT_AVATAR_MAX_DIMENSION` |
+| `account.avatar_max_pixels` | `8388608` | Width times height a profile photo may have before it is decoded, from 4096 to 25000000. It bounds the memory one photo can use, up to 20 bytes per pixel. | int; value must be between 4096 and 25000000; seed `APP_ACCOUNT_AVATAR_MAX_PIXELS` |
+| `account.avatar_size` | `256` | Side in pixels of the stored square photo, from 64 to 512. The next photo uses a changed value. | int; value must be between 64 and 512; seed `APP_ACCOUNT_AVATAR_SIZE` |
+| `account.avatar_small_size` | `96` | Side in pixels of the second, smaller copy used in lists and menus, from 32 to 256. The next photo uses a changed value. | int; value must be between 32 and 256; seed `APP_ACCOUNT_AVATAR_SMALL_SIZE` |
 
 ## agent
 
@@ -85,6 +91,7 @@ description: The 266 runtime settings in the Security area, with defaults, range
 | `auth.recovery_email_verified_days` | `30` | Days a successful test email counts as proof that recovery email works, from 1 to 365. After that the dashboard asks for a new test. | int; value must be between 1 and 365; seed `APP_AUTH_RECOVERY_EMAIL_VERIFIED_DAYS` |
 | `auth.recovery_nudge` | `true` | Show the at risk banner and post one inbox reminder to an admin whose account recovery paths are missing or untested. | bool; any valid bool; seed `APP_AUTH_RECOVERY_NUDGE` |
 | `auth.recovery_nudge_days` | `7` | Days between two inbox reminders about account recovery for the same admin, from 1 to 90. | int; value must be between 1 and 90; seed `APP_AUTH_RECOVERY_NUDGE_DAYS` |
+| `auth.secret_reveal` | `step_up` | How a stored secret value can be read back. step_up asks for a password, code or passkey first, disabled makes values write-only, and allow shows them to anyone holding read:sensitive without a confirmation. An invalid value counts as disabled. The current mode is shown on each app's environment page. Weakening it asks for confirmation. | string; one of disabled, step_up, allow; seed `APP_SECRET_REVEAL` |
 | `auth.sign_in_link_per_hour` | `10` | How many one-time sign-in links one account may make from the command line in an hour, from 1 to 100. | int; value must be between 1 and 100; seed `APP_AUTH_SIGN_IN_LINK_PER_HOUR` |
 | `auth.sign_in_link_ttl_seconds` | `120` | Seconds a one-time sign-in link made from the command line stays usable, from 30 to 600. Applies to links made after the change. | int; value must be between 30 and 600; seed `APP_AUTH_SIGN_IN_LINK_TTL_SECONDS` |
 | `auth.sso_auto_redirect` | `false` | When exactly one single sign-on provider is enabled, the sign-in page goes straight to it. Open the sign-in page with ?password=1 to use the password form instead, so a broken provider can never lock admins out. Off by default. | bool; any valid bool |
@@ -93,6 +100,7 @@ description: The 266 runtime settings in the Security area, with defaults, range
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `backup.azure_allow_private_networks` | `false` | Lets Azure Blob backup targets use plain http and private or loopback addresses. Metadata and link-local addresses stay refused. A change applies to the next request. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_BACKUP_AZURE_ALLOW_PRIVATE_NETWORKS` |
 | `backup.sftp_allow_private_networks` | `false` | Lets SFTP backup targets reach private and loopback addresses. Metadata and link-local addresses stay refused. A change applies to the next connection. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_BACKUP_SFTP_ALLOW_PRIVATE_NETWORKS` |
 | `backup.webdav_allow_private_networks` | `false` | Lets WebDAV backup targets use plain http and private or loopback addresses. Metadata and link-local addresses stay refused. A change applies to the next request. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_BACKUP_WEBDAV_ALLOW_PRIVATE_NETWORKS` |
 
@@ -100,10 +108,19 @@ description: The 266 runtime settings in the Security area, with defaults, range
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
-| `base_images.check_hours` | `24` | 0 keeps it off. Otherwise the tag of each base image a Dockerfile build used is compared with the registry about this often, without stored credentials. A change only offers a rebuild; nothing is rebuilt on its own. | int; value must be between 0 and 720; seed `APP_BASE_IMAGE_CHECK_HOURS` |
+| `base_images.auto_rebuild_gap_hours` | `20` | An app is not rebuilt automatically again until this long after its last automatic rebuild started. Under 24 lets a daily update window be used every day. | int; value must be between 1 and 720; seed `APP_BASE_IMAGE_AUTO_REBUILD_GAP_HOURS` |
+| `base_images.auto_rebuild_health_minutes` | `10` | The rebuilt release must be serving and healthy at the end of this time, or the previous release is restored. | int; value must be between 1 and 240; seed `APP_BASE_IMAGE_AUTO_REBUILD_HEALTH_MINUTES` |
+| `base_images.auto_rebuild_max_per_hour` | `2` | Caps how many opted-in apps are rebuilt on a fixed base image in any hour, across the instance. 0 starts none. | int; value must be between 0 and 50; seed `APP_BASE_IMAGE_AUTO_REBUILD_MAX_PER_HOUR` |
+| `base_images.check_hours` | `24` | 0 keeps it off. Otherwise the tag of each base image a Dockerfile build used is compared with the registry about this often, without stored credentials. A change only offers a rebuild; nothing is rebuilt on its own unless an app opted in to automatic security rebuilds. | int; value must be between 0 and 720; seed `APP_BASE_IMAGE_CHECK_HOURS` |
 | `base_images.max_checks_per_pass` | `20` | Caps registry requests in one hourly pass, so many apps are spread over several passes. | int; value must be between 1 and 200; seed `APP_BASE_IMAGE_MAX_CHECKS_PER_PASS` |
 | `base_images.max_scans_per_pass` | `2` | When a base image moved and scanning is on for the app, both versions are scanned to see whether the new one has fewer findings. 0 never scans, so updates are not labelled as security fixes. | int; value must be between 0 and 20; seed `APP_BASE_IMAGE_MAX_SCANS_PER_PASS` |
 | `base_images.recheck_seconds` | `60` | A manual check reuses a result newer than this, to spare registry rate limits. | int; value must be between 0 and 3600; seed `APP_BASE_IMAGE_RECHECK_SECONDS` |
+
+## chat
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `chat.command_apps` | empty | Each entry lets one Slack or Discord conversation read the status and deploys of one app. Anyone who can write in that conversation can ask. Empty means chat commands show no app. Weakening it asks for confirmation. | string_list; colon separated list |
 
 ## cloud
 
@@ -191,6 +208,7 @@ description: The 266 runtime settings in the Security area, with defaults, range
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `databases.external_probe_concurrency` | `2` | Most connection tests one user or token may run at the same time when testing or saving an external database; one more gets a 429. From 1 to 20. The next test uses a changed value. | int; value must be between 1 and 20; seed `APP_EXTERNAL_DB_PROBE_CONCURRENCY` |
+| `databases.password_command_timeout_seconds` | `60` | Longest one command of a password rotation may run in the database. A rotation that runs out of time is settled on the next pass. From 5 to 600. | int; value must be between 5 and 600; seed `APP_DATABASES_PASSWORD_COMMAND_TIMEOUT_SECONDS` |
 
 ## deploy
 
@@ -258,6 +276,8 @@ description: The 266 runtime settings in the Security area, with defaults, range
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `firewall.confirm_window` | `60s` | How long a port restriction applied from the dashboard or CLI stays before it is rolled back unless someone confirms it, from 10s to 10m. The next restriction uses a changed value. | duration; value must be a duration between 10s and 10m0s; seed `APP_FIREWALL_CONFIRM_WINDOW` |
+| `firewall.ssh_ports` | `22` | TCP ports SSH listens on, which the host firewall switch keeps open and no app or restriction may take. Add the new port before you move SSH, and remove the old one after. Every change asks for confirmation, because a wrong port can lock you out. An active firewall gets the new ports the next time it is turned on. Weakening it asks for confirmation. | string_list; list at least one SSH port, or the firewall could lock you out; colon separated list; seed `APP_FIREWALL_SSH_PORTS` |
+| `firewall.stat_hosts` | `64` | How many app and platform hosts the Firewall page counts separately, from 8 to 1024. Each one uses about 130 KB of memory for 24 hours of counters. Hosts past the cap are added up together. A changed value applies to the next new host. | int; value must be between 8 and 1024; seed `APP_FIREWALL_MAX_STAT_HOSTS` |
 
 ## fixit
 
@@ -298,17 +318,49 @@ description: The 266 runtime settings in the Security area, with defaults, range
 | `identity.refresh_interval` | `30s` | How often the control plane looks for app identity tokens that passed 80 percent of their lifetime, from 5s to 1h. | duration; value must be a duration between 5s and 1h0m0s; seed `APP_IDENTITY_REFRESH_INTERVAL` |
 | `identity.token_ttl` | `15m` | How long an app identity token is valid when the app sets no lifetime of its own, from 1m to 24h. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_IDENTITY_TOKEN_TTL` |
 
+## language_versions
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `language_versions.cache_max_bytes` | `262144` | Version files of one app above this size are read again each time instead of cached. | int; value must be between 0 and 4194304; seed `APP_LANGUAGE_VERSIONS_CACHE_MAX_BYTES` |
+| `language_versions.cache_seconds` | `900` | How long versions read from an image or a repository are reused by the list of all apps. | int; value must be between 0 and 86400; seed `APP_LANGUAGE_VERSIONS_CACHE_SECONDS` |
+| `language_versions.failure_cache_seconds` | `60` | A repository that could not be read is not asked again for this long. | int; value must be between 0 and 3600; seed `APP_LANGUAGE_VERSIONS_FAILURE_CACHE_SECONDS` |
+| `language_versions.list_concurrency` | `4` | Caps parallel image and repository reads. | int; value must be between 1 and 16; seed `APP_LANGUAGE_VERSIONS_LIST_CONCURRENCY` |
+| `language_versions.list_max_failures` | `3` | The list stops asking the git provider once this many reads have failed. | int; value must be between 1 and 50; seed `APP_LANGUAGE_VERSIONS_LIST_MAX_FAILURES` |
+| `language_versions.list_timeout_seconds` | `20` | Apps not reached in time are listed as not read. | int; value must be between 1 and 120; seed `APP_LANGUAGE_VERSIONS_LIST_TIMEOUT_SECONDS` |
+| `language_versions.pull_requests_per_hour` | `30` | Caps pull requests opened for version changes. 0 turns opening them off. | int; value must be between 0 and 500; seed `APP_LANGUAGE_VERSIONS_PULL_REQUESTS_PER_HOUR` |
+| `language_versions.repo_reads_per_hour` | `120` | Caps reads from your git provider. 0 never reads a repository for this. | int; value must be between 0 and 5000; seed `APP_LANGUAGE_VERSIONS_REPO_READS_PER_HOUR` |
+| `language_versions.stale_after_days` | `180` | The dates ship with this release. Older than this, they are marked as possibly out of date. 0 never marks them. | int; value must be between 0 and 3650; seed `APP_LANGUAGE_VERSIONS_STALE_AFTER_DAYS` |
+| `language_versions.warn_days` | `90` | A version this close to its end of life is shown as ending soon and is not offered as a new version. | int; value must be between 0 and 730; seed `APP_LANGUAGE_VERSIONS_WARN_DAYS` |
+
 ## linking
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `linking.enabled` | `false` | Allows links between this server and other Levelrail servers. Off unless you turn it on. When on, a separate restricted process runs only while a link or an open invitation exists. Turning it off closes every link connection within seconds. It needs the decision engine on a Linux server. Weakening it asks for confirmation. | bool; any valid bool; seed `LEVELRAIL_CORE_LINK_MODE` |
 
+## log_files
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `log_files.copy_max_mb` | `20` | Images without the tail command are read by copying the whole file. Files larger than this many megabytes are refused, from 1 to 256. | int; value must be between 1 and 256 |
+| `log_files.tail_max_kb` | `512` | How many kilobytes from the end of a log file one view reads, from 16 to 8192. | int; value must be between 16 and 8192 |
+
 ## mcp
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `mcp.default_token_scope` | `read_only` | Scope given to a new API token or MCP client token created without explicit abilities: read_only (view only) or read_write (also change config). A token can still be created with explicit abilities. Existing tokens keep their scope. The environment variable only seeds the default. Weakening it asks for confirmation. | string; one of read_only, read_write; seed `APP_MCP_DEFAULT_TOKEN_SCOPE` |
+
+## networking
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `networking.export_allow_private` | `false` | Lets log, audit and metric exports and event hooks reach private and loopback addresses, for a collector on the same network. The next connection uses a changed value. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_EXPORT_ALLOW_PRIVATE_NETWORKS` |
+| `networking.import_allow_loopback` | `false` | Lets a platform import read a source on a loopback address of this server. The import request must also ask for it. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_IMPORT_ALLOW_LOOPBACK` |
+| `networking.import_allow_private` | `false` | Lets a platform import read a source on a private address. The import request must also ask for it. Metadata and link-local addresses stay refused. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_IMPORT_ALLOW_PRIVATE_NETWORKS` |
+| `networking.lan_dns_allow_private` | `false` | Lets the local DNS connection reach a Pi-hole, AdGuard Home or Technitium server on a private or loopback address. Metadata and link-local addresses stay refused. The next connection uses a changed value. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_LAN_DNS_ALLOW_PRIVATE_NETWORKS` |
+| `networking.notify_allow_private` | `false` | Lets notification channels and every other guarded outbound request that shares this switch, such as exports and model endpoints, reach private and loopback addresses. The next connection uses a changed value. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_NOTIFY_ALLOW_PRIVATE_NETWORKS` |
 
 ## nodes
 
@@ -367,6 +419,7 @@ description: The 266 runtime settings in the Security area, with defaults, range
 | `profile.gravatar_cache_max` | `256` | Most Gravatar images kept in memory at once, from 16 to 500, which keeps the cache under about 64 MiB. | int; value must be between 16 and 500; seed `APP_PROFILE_GRAVATAR_CACHE_MAX` |
 | `profile.gravatar_cache_ttl` | `1h` | How long a fetched Gravatar, or a missing one, is kept in memory, from 1m to 24h. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_PROFILE_GRAVATAR_CACHE_TTL` |
 | `profile.gravatar_enabled` | `false` | Let the server fetch a Gravatar for users who turned Gravatar on and have no uploaded photo. Only a hash of the email goes to gravatar.com, browsers never contact it. | bool; any valid bool; seed `APP_PROFILE_GRAVATAR_ENABLED` |
+| `profile.image_import_timeout` | `5s` | Longest the server spends downloading a profile image from a link, and longest it spends decoding a profile photo, from 1s to 30s. | duration; value must be a duration between 1s and 30s; seed `APP_PROFILE_IMAGE_IMPORT_TIMEOUT` |
 | `profile.image_url_import_enabled` | `true` | Let users give an https link for their photo or an organization banner. The server downloads, checks and re-encodes the image and never stores the link. | bool; any valid bool; seed `APP_PROFILE_IMAGE_URL_IMPORT_ENABLED` |
 
 ## projects
@@ -406,6 +459,7 @@ description: The 266 runtime settings in the Security area, with defaults, range
 | `secrets.ref_max_ref_bytes` | `1024` | Longest secret:// reference accepted, in bytes, from 64 to 8192. Longer references are rejected when written, not truncated. | int; value must be between 64 and 8192; seed `APP_SECRETREF_MAX_REF` |
 | `secrets.require_ref_environments` | empty | Environment names (matched without regard to case) where secret values must come from a secret:// reference instead of a literal. What happens to a literal is set by secrets.require_ref_mode. Empty by default, so no environment is affected. Weakening it asks for confirmation. | string_list; colon separated list; seed `APP_SECRETS_REQUIRE_REF_ENVIRONMENTS` |
 | `secrets.require_ref_mode` | `off` | off ignores the rule, warn accepts literal secrets and lists them in app details and deploy results, enforce refuses new or changed literal secrets with a 422 that names the variable. Existing values are never deleted. Applies only to environments listed in secrets.require_ref_environments. Weakening it asks for confirmation. | string; must be one of [off warn enforce]; seed `APP_SECRETS_REQUIRE_REF_MODE` |
+| `secrets.reuse_min_length` | `12` | Secret values shorter than this many characters are never compared between apps. From 8 to 128. | int; value must be between 8 and 128; seed `APP_SECRETS_REUSE_MIN_LENGTH` |
 | `secrets.rotation_batch_size` | `0` | 0 restarts every app that inherits a rotated shared variable in one run. Otherwise the run stops after this many apps and a repeat call or the next sweep continues with the rest. | int; value must be between 0 and 200; seed `APP_SECRET_ROTATION_BATCH` |
 | `secrets.rotation_pause` | `5s` | How long a shared variable rotation waits after one app is restarted before it restarts the next, so a bad value is caught on the first app. | duration; value must be a duration between 1s and 30m0s; seed `APP_SECRET_ROTATION_PAUSE` |
 | `secrets.share_max_ttl_hours` | `168` | Most hours a one-time secret share link may stay valid before it is deleted unread, from 1 to 720. A share asks for 24 hours unless told otherwise. | int; value must be between 1 and 720; seed `APP_SECRET_SHARE_MAX_TTL_HOURS` |
@@ -416,6 +470,8 @@ description: The 266 runtime settings in the Security area, with defaults, range
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `security.advisory_feed` | empty | An https URL or an absolute file path on the server with the advisory feed that running images are checked against. Empty turns advisories off. The next check uses a changed value. Weakening it asks for confirmation. | string; must be an https URL, or an absolute file path without .. parts; seed `APP_ADVISORY_FEED` |
+| `security.advisory_feed_pubkey` | empty | Base64 ed25519 public key that must have signed the advisory feed. With a key set, a feed with a missing or wrong signature is refused. Empty accepts an unsigned feed and marks it as unsigned. Weakening it asks for confirmation. | string; must be a base64 ed25519 public key of 32 bytes; seed `APP_ADVISORY_FEED_PUBKEY` |
 | `security.audit_sensitive_reads` | `true` | Record an audit entry when logs, env exports and other sensitive data are read. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_AUDIT_SENSITIVE_READS` |
 | `security.bind_allowed_roots` | empty | When not empty, bind mounts must sit inside one of these directories. Weakening it asks for confirmation. | string_list; colon separated list; seed `APP_BIND_ALLOWED_ROOTS` |
 | `security.bind_block_credential_dirs` | `true` | Refuse bind mounts of .ssh, .aws, .kube and similar credential directories. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_BIND_BLOCK_CREDENTIAL_DIRS` |
@@ -444,6 +500,11 @@ description: The 266 runtime settings in the Security area, with defaults, range
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `sessions.binding` | `off` | Compares each request with the browser family and network (IPv4 /24, IPv6 /48) a session signed in from. off ignores changes, warn records one security event per change and shows it in Sessions and devices, require ends the session with session_rebind_required so the person signs in again. Keep off for people on mobile networks; require suits fixed-location admins. The next request uses a changed value. Weakening it asks for confirmation. | string; one of off, warn, require; must be one of [off warn require]; seed `APP_SESSIONS_BINDING` |
+| `sessions.expiry_notice` | `5m` | How long before a session ends the dashboard shows a warning with a Stay signed in button, from 1m to 1h. | duration; value must be a duration between 1m0s and 1h0m0s; seed `APP_SESSIONS_EXPIRY_NOTICE` |
+| `sessions.idle_timeout` | `8h` | Sign a dashboard session out after this long without a request, from 5m to 2160h. 2160h means no idle limit. Team session policies can only tighten it. Weakening it asks for confirmation. | duration; value must be a duration between 5m0s and 2160h0m0s; seed `APP_AUTH_ENGINE_SESSION_IDLE_TIMEOUT` |
+| `sessions.max_lifetime` | `24h` | Longest a dashboard session lasts after sign-in, however active, from 15m to 2160h (90 days). A shorter value also ends sessions that are already older. A longer value applies to new sign-ins. Team session policies can only tighten it. API tokens are not affected. Weakening it asks for confirmation. | duration; value must be a duration between 15m0s and 2160h0m0s; seed `APP_SESSION_TTL` |
+| `sessions.max_per_user` | `0` | Most dashboard sessions one person can hold at once, from 0 to 1000. Over the limit the oldest session is signed out. 0 means no limit. | int; value must be between 0 and 1000; seed `APP_SESSIONS_MAX_PER_USER` |
+| `sessions.remember_days` | `0` | Days a session lasts when the person ticks Keep me signed in, from 0 to 90. 0 hides the choice. A remembered session skips the instance idle timeout, but team policies still apply. Weakening it asks for confirmation. | int; value must be between 0 and 90; seed `APP_SESSIONS_REMEMBER_DAYS` |
 
 ## setup
 
@@ -504,6 +565,8 @@ description: The 266 runtime settings in the Security area, with defaults, range
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `teams.invite_mail_per_recipient_day` | `3` | How many team invite emails one address may get in a day, counted over all teams, from 1 to 50. Over the limit the invite is still created and its link can be copied. | int; value must be between 1 and 50; seed `APP_TEAM_INVITE_MAIL_PER_RECIPIENT_DAY` |
+| `teams.invite_mail_per_team_day` | `50` | How many invite emails one team may send in a day, from 1 to 1000. Over the limit the invite is still created and its link can be copied. | int; value must be between 1 and 1000; seed `APP_TEAM_INVITE_MAIL_PER_TEAM_DAY` |
 | `teams.invite_ttl` | `168h` | How long a new team invite link stays valid. An invite can ask for a shorter lifetime, never a longer one. Between 1h and 720h. | duration; value must be a duration between 1h0m0s and 720h0m0s; seed `APP_TEAM_INVITE_TTL` |
 
 ## templates

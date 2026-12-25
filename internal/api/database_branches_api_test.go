@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -192,5 +193,35 @@ func TestBranchAPI_MinTTLAndTypedConfirm(t *testing.T) {
 		if rec := branchDo(t, rt, cookie, http.MethodPost, "/api/v1/databases/main/branches/b2/"+sub, `{"confirm":"nope"}`); rec.Code != http.StatusBadRequest {
 			t.Fatalf("%s with wrong confirm = %d", sub, rec.Code)
 		}
+	}
+}
+
+// A legacy branch whose name became reserved keeps its database when a reset is refused.
+func TestBranchAPI_ResetOfReservedNameKeepsTheDatabase(t *testing.T) {
+	rt, db, cookie, _ := newLiveBranchRouter(t)
+	ctx := context.Background()
+	const name = "legacyresv-b1"
+	branchDo(t, rt, cookie, http.MethodPost, "/api/v1/databases/main/branches", `{"name":"`+name+`"}`)
+	row, err := db.GetDatabaseBranch(ctx, name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC().Format(time.RFC3339)
+	for _, p := range [][2]string{{"requested", "cloning"}, {"cloning", "credentials"}, {"credentials", "verifying"}, {"verifying", "ready"}} {
+		if err := db.UpdateDatabaseBranchState(ctx, row.ID, p[0], p[1], "", now); err != nil {
+			t.Fatalf("advance: %v", err)
+		}
+	}
+	spec.ReservePrefixes("legacyresv-")
+
+	rec := branchDo(t, rt, cookie, http.MethodPost, "/api/v1/databases/main/branches/"+name+"/reset", `{"confirm":"`+name+`"}`)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "reserved") {
+		t.Fatalf("reset = %d %s, want a reserved name refusal", rec.Code, rec.Body.String())
+	}
+	if _, err := db.GetDesiredDatabase(ctx, name); err != nil {
+		t.Fatalf("database is gone after a refused reset: %v", err)
+	}
+	if got, err := db.GetDatabaseBranch(ctx, name); err != nil || got.State != "ready" {
+		t.Fatalf("branch = %+v, %v; want unchanged and ready", got, err)
 	}
 }

@@ -5,7 +5,18 @@
   "rail": {
     "label": "设置步骤",
     "progress": "第 {{current}} 步,共 {{total}} 步:{{name}}",
-    "done": "已完成"
+    "done": "已完成",
+    "groups": {
+      "you": "您",
+      "server": "服务器",
+      "app": "应用",
+      "finish": "完成",
+      "connect": "连接",
+      "protect": "保护",
+      "team": "更多",
+      "extras": "附加项"
+    },
+    "open": "未设置"
   },
   "steps": {
     "usage": {
@@ -26,7 +37,7 @@
     "finish": {
       "label": "完成",
       "title": "设置完成",
-      "description": "你的选择已保存。"
+      "description": "正在运行的内容，以及还可以添加的内容。"
     },
     "server": {
       "label": "服务器",
@@ -50,50 +61,118 @@
     },
     "backups": {
       "label": "备份",
-      "title": "备份和告警",
-      "description": "备份存到哪里,问题通知到哪里。"
+      "title": "备份存储",
+      "description": "选择备份的存放位置。"
     },
     "tour": {
       "label": "导览",
       "title": "简短导览",
       "description": "在哪里找到功能。"
+    },
+    "intent": {
+      "label": "开始",
+      "title": "你想运行什么？",
+      "description": "我们只询问你的选择所需的内容。"
+    },
+    "app": {
+      "label": "你的应用",
+      "title": "让你的第一个应用上线",
+      "description": "我们自动检测设置，你只需点击部署。"
+    },
+    "bring": {
+      "label": "迁入",
+      "title": "迁入你已托管的服务",
+      "description": "选择它目前运行的位置。在你确认之前，不会停止或更改任何内容。"
+    },
+    "extensions": {
+      "label": "扩展",
+      "title": "添加扩展",
+      "description": "批准后即可继续，安装会在后台进行。"
+    },
+    "git": {
+      "label": "Git",
+      "title": "连接 Git 托管服务",
+      "description": "从列表中选择仓库，每次推送自动部署。"
+    },
+    "twofactor": {
+      "label": "双重验证",
+      "title": "保护您的账户",
+      "description": "除密码外，再输入手机上的验证码。"
+    },
+    "notifications": {
+      "label": "通知",
+      "title": "在哪里通知您？",
+      "description": "连接聊天工具、邮箱或 Webhook。"
+    },
+    "updates": {
+      "label": "更新",
+      "title": "让服务器保持最新",
+      "description": "新版本可以在您休息时自动安装。"
+    },
+    "invite": {
+      "label": "团队",
+      "title": "邀请您的团队",
+      "description": "发送邀请链接，并为每个人指定所需角色。"
+    },
+    "agent": {
+      "label": "AI 工具",
+      "title": "连接您的 AI 工具",
+      "description": "为您的编程助手提供专用的受限令牌。"
+    },
+    "cli": {
+      "label": "命令行",
+      "title": "也可以使用终端",
+      "description": "在您自己的电脑上部署、查看日志和管理应用。"
+    },
+    "live": {
+      "label": "应用上线",
+      "title": "您的应用正在启动",
+      "description": "响应后可在此打开。"
+    },
+    "extras": {
+      "label": "附加项",
+      "title": "保护与扩展",
+      "description": "全部可选。现在选择需要的,其余的随时可以添加。"
     }
   },
   "footer": {
     "back": "上一步",
     "skip": "稍后完成",
     "continue": "继续",
-    "finish": "完成",
+    "finish": "打开控制台",
     "dismiss": "不再显示",
-    "skipStep": "跳过此步骤"
+    "skipStep": "稍后再做",
+    "finishSetup": "完成设置",
+    "backToInvite": "返回邀请",
+    "done": "完成"
+  },
+  "moment": {
+    "ready": "控制台已为您准备就绪。",
+    "line": "已就绪，此处无需操作。",
+    "change": "查看或更改",
+    "summary": "查看您的设置"
   },
   "profile": {
-    "section": "个人资料",
     "name": "显示名称",
-    "avatar": "头像",
-    "avatarHint": "添加图片前显示姓名首字母。",
     "gravatar": "使用 Gravatar",
-    "gravatarHint": "你的浏览器会连接 gravatar.com。"
+    "gravatarHint": "你的浏览器会连接 gravatar.com。",
+    "nameEmpty": "填写名称，方便团队认出你。",
+    "useName": "使用 {{name}}",
+    "photoHint": "您以 {{username}} 登录。点击图片即可更换。"
   },
   "preferences": {
-    "section": "偏好"
+    "darkOrOled": "深色更护眼。OLED 为纯黑，可在 OLED 屏幕上省电。"
   },
   "finish": {
     "guide": "设置指南",
-    "starter": {
-      "nginx": "静态站点",
-      "postgres": "数据库",
-      "gitea": "热门"
-    },
-    "starterLabel": "快速开始",
-    "actionsLabel": "试试以下操作",
-    "database": "创建数据库",
-    "agent": "连接你的 AI 工具",
-    "source": "连接代码源",
-    "bring": "接入已在运行的服务",
-    "invite": "邀请团队成员",
-    "statusLabel": "设置状态",
-    "set": "已设置"
+    "set": "已设置",
+    "noApp": "目前还没有运行任何应用。准备好后即可上线第一个应用。",
+    "summary": "您的设置",
+    "summaryCount": "已设置 {{n}} / {{total}} 项附加功能",
+    "add": "添加",
+    "attention": "您的服务器需要处理",
+    "attentionLine": "设置已保存，但在修复此问题之前，应用可能无法运行。",
+    "fixServer": "查看并修复"
   },
   "card": {
     "title": "设置你的仪表盘",
@@ -120,14 +199,8 @@
     "retry": "重试"
   },
   "sample": {
-    "label": "第一个应用",
-    "title": "部署示例应用",
-    "recommended": "推荐",
-    "caption": "一个小型网页服务器,约一分钟即可运行。可随时删除。",
-    "deploy": "部署",
-    "deploying": "正在部署...",
-    "other": "Git 仓库、镜像或导入",
-    "error": "无法部署示例应用:{{message}}"
+    "starting": "正在启动 {{name}}...",
+    "view": "查看应用"
   },
   "first": {
     "title": "部署你的第一个应用",
@@ -174,14 +247,37 @@
       "failed": "无法开始部署:{{message}}"
     }
   },
-  "optional": "(可选)",
   "server": {
     "checking": "正在检查服务器...",
     "failed": "检查未及时响应,请重试。",
     "allGood": "所有检查均通过。",
-    "recheck": "重新检查"
+    "recheck": "重新检查",
+    "free": "可用 {{size}}",
+    "busy": "已使用 {{percent}}%",
+    "cores": "{{n}} 核",
+    "factsLabel": "此服务器",
+    "fact": {
+      "system": "系统",
+      "engine": "容器引擎",
+      "cpu": "CPU",
+      "memory": "内存",
+      "disk": "磁盘"
+    },
+    "pass": "通过",
+    "notChecked": "未检查",
+    "toReview": "需要查看：{{n}} 项",
+    "passed": "{{total}} 项检查中有 {{passed}} 项通过",
+    "showLess": "收起",
+    "noProblems": "无需修复任何内容。",
+    "empty": "服务器未返回检查结果，请重试。",
+    "healthy": "无需处理：{{n}} 项检查",
+    "showProblems": "显示所有待查看项（{{n}}）",
+    "ready": "已可部署第一个应用",
+    "later": "稍后设置：{{step}}"
   },
   "address": {
+    "appsExample": "apps.example.com",
+    "dashboardExample": "panel.example.com",
     "lan": "无需域名即可通过 {{host}} 访问应用。",
     "tunnelHint": "尚未公开。请先建立隧道，再打开 http://127.0.0.1:{{port}}。",
     "tunnelLabel": "SSH 隧道命令",
@@ -189,15 +285,341 @@
     "tunnelUser": "<user>",
     "method": "仪表板的发布方式",
     "domain": "域名",
-    "tunnel": "Cloudflare Tunnel"
+    "tunnel": "Cloudflare Tunnel",
+    "recommended": "推荐",
+    "nat": "此服务器位于路由器或 NAT 之后，使用隧道无需端口转发。",
+    "domainHint": "每个应用都会获得其下的名称",
+    "free": "免费地址",
+    "freeHint": "由服务器 IP 生成，无需设置 DNS",
+    "freeBody": "启用 HTTPS 后，可通过此名称访问仪表板：",
+    "tunnelPick": "无需开放端口，路由器后也可用"
   },
   "backups": {
-    "saved": "备份存储已保存。"
+    "provider": "备份存放在哪里？",
+    "providerHint": "存放在服务器之外，即使服务器丢失也能保留。",
+    "place": "使用哪个存储桶？",
+    "placeHint": "请使用仅存放备份的空的私有位置。",
+    "keys": "粘贴访问密钥",
+    "keysHint": "只需对该存储桶的读取、写入和删除权限。",
+    "done": "您的备份存储",
+    "doneHint": "检查此服务器能否写入。",
+    "test": "检查访问",
+    "testing": "正在检查...",
+    "reachable": "此服务器可以使用它。"
   },
   "tour": {
     "apps": "应用和数据库位于侧边栏。",
     "search": "按 Cmd 或 Ctrl 加 K 搜索或跳转。",
-    "help": "帮助和文档在侧边栏底部。"
+    "help": "帮助和文档在侧边栏底部。",
+    "logs": "打开应用即可查看其部署、日志和指标。",
+    "templates": "模板中有现成的应用，从博客到照片库。",
+    "settings": "个人资料、主题和语言都在“设置”中。"
   },
-  "setUp": "已设置"
+  "intent": {
+    "recommended": "推荐",
+    "code": {
+      "title": "我的代码",
+      "hint": "选择一个仓库，每次推送都会上线。"
+    },
+    "ready": {
+      "title": "现成的应用",
+      "hint": "网站、照片、媒体等，一键即可。"
+    },
+    "hosted": {
+      "title": "我已托管的服务",
+      "hint": "从其他平台或本服务器迁入。"
+    },
+    "look": {
+      "title": "随便看看",
+      "hint": "了解各项功能的位置，稍后再部署。"
+    },
+    "path": "您的设置步骤",
+    "optional": "之后是可跳过的附加项"
+  },
+  "ready": {
+    "groupLabel": "应用类型",
+    "appLabel": "应用",
+    "group": {
+      "web": "网站",
+      "home": "家庭",
+      "developer": "开发"
+    },
+    "sample": "示例页面",
+    "hint": {
+      "wordpress": "网站和博客",
+      "ghost": "通讯和文章",
+      "umami": "注重隐私的网站分析",
+      "jellyfin": "电影、剧集和音乐",
+      "immich": "照片和视频备份",
+      "vaultwarden": "密码管理器",
+      "n8n": "工作流自动化",
+      "gitea": "自己的 Git 托管",
+      "uptime-kuma": "可用性监控",
+      "nginx": "大约一分钟即可运行"
+    },
+    "deploy": "部署 {{name}}",
+    "deploying": "正在启动 {{name}}...",
+    "retry": "重试",
+    "failed": "无法开始部署：{{message}}",
+    "configure": "设置 {{name}}",
+    "configureHint": "需要先填写几项内容。",
+    "all": "查看所有应用",
+    "fact": {
+      "memory": "建议内存 {{size}}",
+      "volume": "数据保存在卷中",
+      "database": "使用数据库",
+      "license": "许可证：{{name}}"
+    }
+  },
+  "app": {
+    "useReady": "改用现成的应用",
+    "useCode": "改用我自己的代码"
+  },
+  "bring": {
+    "where": "您的应用目前运行在哪里？",
+    "found": "已发现：{{n}}",
+    "platform": {
+      "label": "在其他平台上",
+      "hint": "导入应用、设置和域名。",
+      "title": "哪个平台？"
+    },
+    "containers": {
+      "label": "在此服务器的容器中",
+      "hint": "保持运行，并在此处显示。",
+      "title": "已在此服务器上运行"
+    },
+    "folder": {
+      "label": "在 Compose 文件夹中",
+      "hint": "指定路径并选择项目。",
+      "title": "哪个文件夹？"
+    }
+  },
+  "live": {
+    "qrLabel": "打开 {{name}} 的二维码",
+    "qrHint": "扫码在手机上打开",
+    "gone": "{{name}} 已不在此服务器上。",
+    "starting": "正在启动 {{name}}",
+    "wait": "继续下一步也不会中断，底部会显示进度。",
+    "ready": "正在您自己的服务器上运行。"
+  },
+  "return": {
+    "label": "设置",
+    "body": "你的设置还未完成。",
+    "back": "返回设置"
+  },
+  "field": {
+    "clear": "清除"
+  },
+  "appsDomain": {
+    "label": "应用使用的域名",
+    "hint": "每个新应用都有自己的名称，例如 {{example}}。",
+    "invalid": "请输入域名，例如 apps.example.com。",
+    "checking": "正在检查 DNS...",
+    "checkFailed": "无法检查 DNS，但仍可保存。",
+    "connected": "DNS 已指向此服务器。",
+    "elsewhere": "DNS 指向其他服务器，请将记录改为：",
+    "missing": "尚无 DNS 记录，请在 DNS 服务商处添加：",
+    "save": "保存",
+    "saved": "已保存",
+    "watching": "我们会持续检查。保存域名后即可继续。",
+    "record": {
+      "type": "类型",
+      "name": "名称",
+      "value": "值"
+    },
+    "copyValue": "复制 {{value}}"
+  },
+  "story": {
+    "live": "{{name}} 已上线"
+  },
+  "extensions": {
+    "installed": "已安装",
+    "installing": "正在安装",
+    "add": "添加",
+    "addName": "添加 {{name}}",
+    "noneTitle": "暂无可显示的扩展",
+    "noneBody": "在“设置”的“插件”中添加目录来源，其扩展就会显示在这里。",
+    "safe": "批准前，您可以看到扩展能访问哪些内容。"
+  },
+  "tray": {
+    "title": "后台任务",
+    "app": "部署 {{name}}",
+    "dns": "{{domain}} 的 DNS",
+    "https": "HTTPS 证书",
+    "extension": "安装 {{name}}",
+    "running": "{{n}} 项进行中",
+    "failed": "需要处理",
+    "state": {
+      "running": "进行中",
+      "done": "已完成",
+      "failed": "失败"
+    }
+  },
+  "git": {
+    "noDomain": "多数托管服务会在登录后跳转回此服务器，因此需要先设置公共域名。使用令牌则不需要。",
+    "toAddress": "设置域名",
+    "needsDomain": "需要先设置公共域名。"
+  },
+  "notifications": {
+    "connected": "已连接",
+    "pick": "选择服务",
+    "test": "发送测试",
+    "sent": "测试已发送，请确认是否收到。",
+    "destination": "设置 {{service}}",
+    "guide": "在 {{service}} 中的查找位置",
+    "connect": "连接",
+    "fieldsFailed": "无法加载表单。"
+  },
+  "updates": {
+    "current": "当前运行 {{version}}",
+    "available": "{{version}} 可用",
+    "lastCheck": "上次检查",
+    "neverChecked": "尚未检查",
+    "checkNow": "立即检查",
+    "checking": "正在检查...",
+    "levelHint": {
+      "patch": "仅修复",
+      "any": "修复和新功能"
+    },
+    "startIn": "开始（{{zone}}）",
+    "turnOn": "启用自动更新",
+    "turnOff": "关闭",
+    "save": "保存更改",
+    "on": "自动更新已启用",
+    "next": "下一个窗口：{{when}}",
+    "backupTitle": "先进行备份",
+    "backupHint": "保存此控制平面的设置和数据。",
+    "backupNow": "立即备份",
+    "backingUp": "正在备份...",
+    "backupDone": "备份已保存（{{size}}）。"
+  },
+  "invite": {
+    "pending": "等待接受",
+    "listError": "无法加载之前的邀请。"
+  },
+  "cli": {
+    "waiting": "等待您的终端",
+    "agent": "让编程助手通过 MCP 使用此服务器。",
+    "toAgent": "去设置",
+    "names": "{{long}} 和 {{short}} 都可以使用。",
+    "installDocs": "CLI 指南",
+    "agentDocs": "AI 工具指南"
+  },
+  "wizard": {
+    "back": "上一个问题",
+    "progress": "第 {{current}} 个问题，共 {{total}} 个",
+    "suggested": "推荐",
+    "connected": "已连接",
+    "advanced": "高级",
+    "next": "下一步",
+    "saveNext": "保存并测试",
+    "another": "再添加一个"
+  },
+  "email": {
+    "provider": "用什么服务发送邮件？",
+    "providerHint": "选择您已有的服务，连接信息由我们填写。",
+    "credential": "粘贴密钥",
+    "sender": "以谁的名义发送？",
+    "test": "给自己发一封测试邮件",
+    "to": "测试收件地址",
+    "change": "更改",
+    "short": {
+      "ses": "Amazon SES",
+      "gmail": "Google",
+      "gmailHint": "Workspace 或 Gmail",
+      "smtp": "其他 SMTP"
+    },
+    "way": {
+      "ses": "使用 IAM 密钥的 API",
+      "ses_smtp": "SMTP 凭据"
+    }
+  },
+  "signin": {
+    "provider": "您的团队已经在用哪种账号？",
+    "register": "在 {{provider}} 登记此服务器",
+    "registerHint": "在 {{provider}} 创建 OAuth 应用，并将此地址填为回调 URL。",
+    "console": "打开 {{provider}}",
+    "registered": "我已拿到密钥",
+    "keys": "粘贴来自 {{provider}} 的密钥",
+    "turnOn": "启用登录",
+    "done": "您的团队可以使用以下方式登录"
+  },
+  "agent": {
+    "tool": "您使用哪个 AI 工具？",
+    "access": "允许 {{tool}} 做什么？",
+    "accessHint": "它会获得专用令牌，您可以随时撤销。",
+    "copied": "我已复制令牌",
+    "connect": "添加到 {{tool}}",
+    "connectHint": "在您使用该工具的地方运行。此页面会检测到首次调用。",
+    "byHand": "改为手动添加"
+  },
+  "dashboardName": {
+    "label": "此仪表板的地址",
+    "email": "证书通知邮箱",
+    "hint": "DNS 指向此服务器后会自动申请证书。"
+  },
+  "move": {
+    "title": "正在检查 {{host}}",
+    "titleTunnel": "正在等待公共主机名",
+    "ready": "{{host}} 可用",
+    "arrived": "你正在使用 {{host}}",
+    "stage": {
+      "tunnel": "隧道",
+      "route": "主机名",
+      "dns": "DNS",
+      "certificate": "证书",
+      "answers": "地址响应"
+    },
+    "state": {
+      "done": "就绪",
+      "busy": "检查中",
+      "failed": "需要处理",
+      "waiting": "等待中"
+    },
+    "addRecord": "请在 DNS 提供商处添加此记录：",
+    "addRoute": "在 Cloudflare 中为此隧道添加公共主机名，并指向下方显示的仪表板服务 URL。",
+    "pickRoute": "隧道的主机名都没有指向仪表板。请在 Cloudflare 中添加或选择一个主机名，并指向下方显示的仪表板服务 URL。",
+    "reason": {
+      "dns_missing": "此名称还没有 DNS 记录。我们会继续检查。",
+      "not_public": "此名称指向私有地址，无法从这里检查。",
+      "unreachable": "尚无安全响应。可能是证书或防火墙的问题。我们会继续检查。",
+      "no_route": "隧道还没有此名称的路由。请在 Cloudflare 中添加公共主机名。",
+      "connector_down": "Cloudflare 未发现此名称的运行中连接器。",
+      "origin_unreachable": "隧道无法访问仪表板。请检查该主机名的服务 URL。",
+      "other_server": "在此名称上响应的不是此服务器。"
+    },
+    "failed": {
+      "save": "无法保存你的进度，因此你仍留在这里。请重试。",
+      "check": "新地址已停止响应。我们会继续检查。",
+      "link": "无法创建登录链接。请打开该地址并使用密码登录。"
+    },
+    "go": "在新地址继续",
+    "moving": "正在切换...",
+    "retry": "重新检查",
+    "open": "打开并在那里登录",
+    "stay": "你可以在这里继续设置，稍后再切换。",
+    "signInNote": "在新地址确认一次登录后，设置会从此步骤继续。留在这里也可以。",
+    "keep": "今后使用此地址",
+    "keepHint": "链接和登录将使用此地址，并关闭明文 HTTP 登录。如果此地址日后失效，请通过连接到 localhost 的 SSH 隧道在服务器上登录，或在服务器上设置 APP_ALLOW_INSECURE_LOGIN=true 并重启。",
+    "kept": "这是你的仪表板地址。"
+  },
+  "extras": {
+    "state": {
+      "done": "已完成",
+      "running": "进行中",
+      "failed": "失败",
+      "open": "未设置",
+      "checking": "正在检查"
+    }
+  },
+  "whatsNew": {
+    "title": "查看新功能并完成设置",
+    "body": "备份、告警、登录等,每项都有引导页面。已设置的内容会标记为已完成。",
+    "open": "去看看"
+  },
+  "settings": {
+    "title": "引导式设置",
+    "body": "重新进行设置,或补上尚未完成的部分。",
+    "open": "打开"
+  }
 }

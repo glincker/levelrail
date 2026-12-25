@@ -1,0 +1,44 @@
+{
+  "label": "Modification des lignes",
+  "hint": "Ouvrez une ligne pour la modifier, ou sélectionnez des lignes à supprimer.",
+  "pending_one": "{{count}} modification à vérifier",
+  "pending_other": "{{count}} modifications à vérifier",
+  "applied": "Les modifications ont été appliquées.",
+  "noKey": "Cette table n'a pas de clé primaire, ses lignes ne peuvent donc pas être modifiées ici.",
+  "locked": "Déverrouillez l'écriture ci-dessus pour continuer.",
+  "edit": "Modifier la ligne",
+  "add": "Ajouter une ligne",
+  "delete_one": "Supprimer {{count}} ligne",
+  "delete_other": "Supprimer {{count}} lignes",
+  "discard": "Abandonner",
+  "undo": "Annuler les changements",
+  "undoNote": "L'annulation restaure seulement les lignes modifiées, pas les effets des triggers ou des suppressions en cascade.",
+  "conflictHint": "Abandonnez les modifications, actualisez les lignes et recommencez.",
+  "cancel": "Annuler",
+  "form": {
+    "editTitle": "Modifier la ligne",
+    "addTitle": "Ajouter une ligne",
+    "addHint": "Les colonnes non modifiées prennent leur valeur par défaut.",
+    "useDefault": "Valeur par défaut",
+    "default": "Par défaut",
+    "setNull": "Mettre {{column}} à NULL",
+    "status": "Rien n'est écrit avant l'application.",
+    "save": "Garder la modification"
+  },
+  "op": {
+    "update": "Modifier",
+    "insert": "Insérer",
+    "delete": "Supprimer"
+  },
+  "review": {
+    "open": "Vérifier",
+    "title": "Vérifier les modifications",
+    "sql": "SQL à exécuter",
+    "drop": "Retirer",
+    "referenced": "Ces tables font référence à celle-ci : {{tables}}. L'annulation ne rétablit pas les lignes qu'une suppression en cascade y retire.",
+    "noUndo": "Ces modifications ne peuvent pas être annulées : une ligne à supprimer contient des données binaires.",
+    "status": "Tout ou rien, dans une seule transaction.",
+    "apply_one": "Appliquer {{count}} modification",
+    "apply_other": "Appliquer {{count}} modifications"
+  }
+}

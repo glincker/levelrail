@@ -79,6 +79,7 @@ export function NewAppWizard({
   onView,
   nodeId,
   placementPending = false,
+  onCreated,
 }: {
   initial?: WizardInitial
   connectSlot?: HTMLElement | null
@@ -89,6 +90,8 @@ export function NewAppWizard({
   nodeId?: string
   /** The linked server is still resolving; deploying now would place automatically. */
   placementPending?: boolean
+  /** Embeds the git part alone in another flow, which takes over once the app exists. */
+  onCreated?: (appName: string) => void
 } = {}) {
   const { t } = useTranslation('newApp')
   const navigate = useNavigate()
@@ -140,14 +143,20 @@ export function NewAppWizard({
       clearDraftsByPrefix('repo-')
       void queryClient.invalidateQueries({ queryKey: appKeys.list() })
       const failed = failedOutcomes(result.options)
-      toast.add({
-        title: t('toast.created', { name: result.appName }),
-        description:
-          failed.length > 0
-            ? failed.map((o) => failureText(t, o)).join(' ')
-            : t('toast.watching'),
-        type: failed.length > 0 ? 'warning' : 'success',
-      })
+      if (!onCreated || failed.length > 0) {
+        toast.add({
+          title: t('toast.created', { name: result.appName }),
+          description:
+            failed.length > 0
+              ? failed.map((o) => failureText(t, o)).join(' ')
+              : t('toast.watching'),
+          type: failed.length > 0 ? 'warning' : 'success',
+        })
+      }
+      if (onCreated) {
+        onCreated(result.appName)
+        return
+      }
       void navigate({
         to: '/apps/$name/deploys/$deployId/logs',
         params: { name: result.appName, deployId: result.deployId },
@@ -263,7 +272,7 @@ export function NewAppWizard({
 
   return (
     <div className="w-full max-w-4xl space-y-5">
-      <div className="flex items-center gap-3">
+      <div className={cn('flex items-center gap-3', onCreated && 'hidden')}>
         <ol
           className="flex min-w-0 flex-1 items-center gap-2"
           aria-label={t('steps.label')}
@@ -318,6 +327,7 @@ export function NewAppWizard({
           ) : null}
           <div className={analyze.isPending ? 'hidden' : undefined}>
             <SourceStep
+              gitOnly={onCreated !== undefined}
               nodeId={nodeId}
               connectSlot={connectSlot}
               busy={analyze.isPending}

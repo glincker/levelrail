@@ -49,7 +49,7 @@ export function ModeChoices({
                 }}
                 aria-pressed={m === current}
                 className={cn(
-                  'flex h-full w-full items-start gap-2 rounded-lg border border-border bg-card px-3 py-2 text-left hover:bg-muted pointer-coarse:min-h-10',
+                  'flex h-full w-full items-start gap-2 rounded-lg border border-transparent bg-foreground/5 px-3 py-2 text-left hover:bg-foreground/10 pointer-coarse:min-h-10',
                   m === current && 'border-state-accent bg-state-selected',
                 )}
               >

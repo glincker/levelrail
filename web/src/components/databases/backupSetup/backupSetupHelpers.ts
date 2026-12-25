@@ -42,5 +42,5 @@ export function canSubmitStep(
 }
 
 export function isTerminal(status: BackupStatus | undefined): boolean {
-  return status === 'succeeded' || status === 'failed'
+  return status !== undefined && status !== 'running'
 }

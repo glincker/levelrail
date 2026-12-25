@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploy"
@@ -56,6 +57,10 @@ func (rt *Router) removeStaticSite(ctx context.Context, name string) error {
 	if err := d.DeleteStaticSite(ctx, name); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
 		return fmt.Errorf("delete static site %q: %w", name, err)
 	}
+	if err := rt.clearStaleDeployHistory(ctx, name); err != nil {
+		// The published files must still go; a new owner of the name clears the rows again.
+		rt.logger.Warn("api: clear deploy history of removed static site failed", slog.String("name", name), slog.String("error", err.Error()))
+	}
 	if rt.staticRootDir == "" {
 		return nil
 	}
@@ -78,12 +83,23 @@ func (rt *Router) handleDeleteStaticSite(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusNotImplemented, "static site delete is not configured on this control plane")
 		return
 	}
-	if _, err := getter.GetStaticSite(r.Context(), name); errors.Is(err, store.ErrServiceNotFound) {
+	site, err := getter.GetStaticSite(r.Context(), name)
+	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "static site not found")
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: delete static site: lookup", err, slog.String("name", name))
 		return
+	}
+	if site.Owner != "" {
+		refs, err := rt.staticSiteOwnerRefs(r.Context(), *site)
+		if err != nil {
+			rt.internalError(w, "api: delete static site: resolve owner", err, slog.String("name", name))
+			return
+		}
+		if !rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusNotFound, "static site not found"), refs...) {
+			return
+		}
 	}
 	if _, err := rt.apps.GetDesiredService(r.Context(), name); err == nil {
 		writeError(w, http.StatusConflict, "an app with this name still exists; delete the app instead")
@@ -92,17 +108,159 @@ func (rt *Router) handleDeleteStaticSite(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: delete static site: app lookup", err, slog.String("name", name))
 		return
 	}
+	groups, err := rt.staticSiteGroups(r.Context(), *site)
+	if err != nil {
+		rt.internalError(w, "api: delete static site: app groups", err, slog.String("name", name))
+		return
+	}
 	if err := rt.removeStaticSite(r.Context(), name); err != nil {
 		rt.internalError(w, "api: delete static site failed", err, slog.String("name", name))
 		return
+	}
+	for _, g := range groups {
+		rt.dropEmptySiteGroup(r.Context(), g.ID)
 	}
 	rt.nudgeReconciler()
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// SweepOrphanStaticSites removes static sites with no desired service and no
-// queued or running deploy, once older than the grace period, so a site whose
-// app is still being created is never removed. It returns the removed names.
+// dropEmptySiteGroup removes an app group whose last static site just went, with what is keyed by its id.
+func (rt *Router) dropEmptySiteGroup(ctx context.Context, appID string) {
+	if !rt.deleteAppIfOrphaned(ctx, appID) {
+		return
+	}
+	rt.deleteComposeBackupsFor(ctx, appID)
+	if err := rt.dropComposeVariables(context.WithoutCancel(ctx), appID); err != nil {
+		rt.logger.Warn("api: delete static site: drop app variables failed", slog.String("error", err.Error()), slog.String("app_id", appID))
+	}
+}
+
+type wholeAppDeleteKey struct{}
+
+// withWholeAppDelete marks a delete of every service of an app, which takes the app's static sites too.
+// Deleting one service that happens to be the last keeps them.
+func withWholeAppDelete(ctx context.Context) context.Context {
+	return context.WithValue(ctx, wholeAppDeleteKey{}, true)
+}
+
+func isWholeAppDelete(ctx context.Context) bool {
+	v, _ := ctx.Value(wholeAppDeleteKey{}).(bool)
+	return v
+}
+
+// ownedStaticSites names the sites that record appID as their owner, plus those with no recorded owner
+// that only appID can have deployed, such as a preview's.
+func (rt *Router) ownedStaticSites(ctx context.Context, appID string) ([]string, error) {
+	if rt.staticSites == nil {
+		return nil, nil
+	}
+	sites, err := rt.staticSites.ListStaticSites(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list static sites of app %q: %w", appID, err)
+	}
+	var out []string
+	for _, s := range sites {
+		if s.Owner == "" && slices.Equal(store.StaticSiteGroupNames(s.Name), []string{appID}) {
+			if _, err := rt.apps.GetDesiredService(ctx, s.Name); errors.Is(err, store.ErrServiceNotFound) {
+				out = append(out, s.Name)
+			} else if err != nil {
+				return nil, fmt.Errorf("check app %q: %w", s.Name, err)
+			}
+		}
+		if s.Owner == appID {
+			out = append(out, s.Name)
+		}
+	}
+	return out, nil
+}
+
+// deniedOwnedSite runs the access checks of a direct site delete over every site appID owns. It returns
+// the owned sites and the first one the caller may not delete, or "".
+func (rt *Router) deniedOwnedSite(r *http.Request, appID string) (names []string, denied string, err error) {
+	ctx := r.Context()
+	if names, err = rt.ownedStaticSites(ctx, appID); err != nil {
+		return nil, "", err
+	}
+	for _, name := range names {
+		site, err := rt.lookupStaticSite(ctx, name)
+		if err != nil {
+			return nil, "", err
+		}
+		if site == nil {
+			continue
+		}
+		refs, err := rt.staticSiteOwnerRefs(ctx, *site)
+		if err != nil {
+			return nil, "", err
+		}
+		ref, err := rt.firstDeniedRef(r, AbilityWriteSensitive, append(refs, staticSiteRef(name), appRef(name)))
+		if err != nil {
+			return nil, "", fmt.Errorf("check access to static site %q: %w", name, err)
+		}
+		if ref != nil {
+			return names, name, nil
+		}
+	}
+	return names, "", nil
+}
+
+func deniedSiteMessage(site string) string {
+	return "you may not delete static site " + site + ", which goes with this app"
+}
+
+// siteDeniedWithServices is deniedOwnedSite for a delete of the services in going, which takes the
+// sites of appID only when it leaves the app without a member.
+func (rt *Router) siteDeniedWithServices(r *http.Request, appID string, going map[string]bool) (string, error) {
+	if appID == "" || rt.appGroups == nil {
+		return "", nil
+	}
+	members, err := rt.appGroups.ListServicesByApp(r.Context(), appID)
+	if err != nil {
+		return "", fmt.Errorf("list services of app group %q: %w", appID, err)
+	}
+	for _, m := range members {
+		if !going[m.Name] {
+			return "", nil
+		}
+	}
+	_, denied, err := rt.deniedOwnedSite(r, appID)
+	return denied, err
+}
+
+// siteDeniedWithApp is siteDeniedWithServices for a delete of svc alone, which takes the sites only
+// when svc has its app group's name.
+func (rt *Router) siteDeniedWithApp(r *http.Request, svc store.DesiredService) (string, error) {
+	if svc.AppID == "" || rt.appGroupName(r.Context(), svc.AppID) != svc.Name {
+		return "", nil
+	}
+	return rt.siteDeniedWithServices(r, svc.AppID, map[string]bool{svc.Name: true})
+}
+
+// removeSitesOfEmptyApp removes the static sites of a deleted app once no service is left in it. A
+// failure is logged and keeps the site and its app group, so the site can still be deleted by name.
+func (rt *Router) removeSitesOfEmptyApp(ctx context.Context, appID string) {
+	members, err := rt.appGroups.ListServicesByApp(ctx, appID)
+	if err == nil && len(members) > 0 {
+		return
+	}
+	var sites []string
+	if err == nil {
+		sites, err = rt.ownedStaticSites(ctx, appID)
+	}
+	for _, name := range sites {
+		err = errors.Join(err, rt.removeStaticSite(ctx, name))
+	}
+	if err != nil {
+		rt.logger.Error("api: delete app: remove static sites failed", slog.String("error", err.Error()), slog.String("app_id", appID))
+	}
+	if len(sites) > 0 {
+		rt.nudgeReconciler()
+	}
+}
+
+// SweepOrphanStaticSites removes static sites with no desired service, no app
+// group and no queued or running deploy, once older than the grace period. A
+// failed lookup keeps the site. It returns the removed names.
 func (rt *Router) SweepOrphanStaticSites(ctx context.Context) ([]string, error) {
 	sites, err := rt.staticSites.ListStaticSites(ctx)
 	if err != nil {
@@ -142,6 +300,14 @@ func (rt *Router) SweepOrphanStaticSites(ctx context.Context) ([]string, error) 
 			continue
 		}
 		if site.UpdatedAt.IsZero() || now.Sub(site.UpdatedAt) < grace {
+			continue
+		}
+		groups, err := rt.staticSiteGroups(ctx, site)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("api: static orphan sweep: owner of %q: %w", site.Name, err))
+			continue
+		}
+		if len(groups) > 0 {
 			continue
 		}
 		if err := rt.removeStaticSite(ctx, site.Name); err != nil {

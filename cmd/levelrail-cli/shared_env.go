@@ -52,10 +52,10 @@ func runSharedEnv(prog string, args []string, stdout, stderr io.Writer, lookupEn
 func sharedEnvUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s shared-env list   --scope SCOPE --id ID [flags]                     list shared vars, plain and secret-marked alike
-  %[1]s shared-env set    --scope SCOPE --id ID <key> <value> [--secret]    set (or replace) one shared var
-  %[1]s shared-env delete --scope SCOPE --id ID <key> [--secret] [--force]  remove one shared var
+  %[1]s shared-env set    --scope SCOPE --id ID <key> <value> [--secret] [--apply]    set (or replace) one shared var
+  %[1]s shared-env delete --scope SCOPE --id ID <key> [--secret] [--force] [--apply]  remove one shared var
   %[1]s shared-env usage  --scope SCOPE --id ID [key]                       show which apps inherit each shared var
-  %[1]s shared-env rotate --scope SCOPE --id ID <key> [--value V]           rotate a secret shared var and restart its apps one at a time
+  %[1]s shared-env rotate --scope SCOPE --id ID <key> [--value-file PATH|-]  rotate a secret shared var and restart its apps one at a time
 
 SCOPE is one of: project, organization, environment.
 
@@ -156,8 +156,9 @@ func runSharedEnvSet(prog string, args []string, stdout, stderr io.Writer, looku
 	scopeP, idP := sharedEnvScopeFlags(fs)
 	var secret bool
 	fs.BoolVar(&secret, "secret", false, "encrypt the value (internal/secrets), never shown again")
+	applyFlags := bindSharedApplyFlags(fs)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env set --scope SCOPE --id ID <key> <value> [--secret] [flags]\n\nSets (or replaces) one shared var's value.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env set --scope SCOPE --id ID <key> <value> [--secret] [--apply] [--yes] [flags]\n\nSets (or replaces) one shared var's value. With --apply the apps that inherit it restart one at a time.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -182,10 +183,14 @@ func runSharedEnvSet(prog string, args []string, stdout, stderr io.Writer, looku
 	ctx := context.Background()
 
 	c := cliContext{ctx: ctx, stdout: stdout, stderr: stderr, jsonOut: jsonOut, client: client}
-	return applySharedEnvKey(c, *scopeP, *idP, key, "set", "set", secret,
-		func() error { return client.SetSharedEnvSecret(ctx, *scopeP, *idP, key, value) },
-		func(current map[string]string) { current[key] = value },
-	)
+	change := sharedEnvChange{c: c, prog: prog, scope: *scopeP, id: *idP, key: key, secret: secret, value: value,
+		write: func(c cliContext) int {
+			return applySharedEnvKey(c, *scopeP, *idP, key, "set", "set", secret,
+				func() error { return client.SetSharedEnvSecret(ctx, *scopeP, *idP, key, value) },
+				func(current map[string]string) { current[key] = value },
+			)
+		}}
+	return change.finish(applyFlags, lookupEnv)
 }
 
 func runSharedEnvDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -194,8 +199,9 @@ func runSharedEnvDelete(prog string, args []string, stdout, stderr io.Writer, lo
 	var secret, force bool
 	fs.BoolVar(&secret, "secret", false, "the key is secret-marked, not a plain var")
 	fs.BoolVar(&force, "force", false, "remove the key even when apps still inherit it")
+	applyFlags := bindSharedApplyFlags(fs)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env delete --scope SCOPE --id ID <key> [--secret] [--force] [flags]\n\nRemoves one shared var. A var apps still inherit is refused without --force.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env delete --scope SCOPE --id ID <key> [--secret] [--force] [--apply] [--yes] [flags]\n\nRemoves one shared var. A var apps still inherit is refused without --force. With --apply those apps restart one at a time.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -219,15 +225,19 @@ func runSharedEnvDelete(prog string, args []string, stdout, stderr io.Writer, lo
 	ctx := context.Background()
 
 	c := cliContext{ctx: ctx, stdout: stdout, stderr: stderr, jsonOut: jsonOut, client: client, force: force}
-	return applySharedEnvKey(c, *scopeP, *idP, key, "delete", "removed", secret,
-		func() error {
-			if force {
-				return client.ForceDeleteSharedEnvSecret(ctx, *scopeP, *idP, key)
-			}
-			return client.DeleteSharedEnvSecret(ctx, *scopeP, *idP, key)
-		},
-		func(current map[string]string) { delete(current, key) },
-	)
+	change := sharedEnvChange{c: c, prog: prog, scope: *scopeP, id: *idP, key: key, secret: secret, remove: true,
+		write: func(c cliContext) int {
+			return applySharedEnvKey(c, *scopeP, *idP, key, "delete", "removed", secret,
+				func() error {
+					if force {
+						return client.ForceDeleteSharedEnvSecret(ctx, *scopeP, *idP, key)
+					}
+					return client.DeleteSharedEnvSecret(ctx, *scopeP, *idP, key)
+				},
+				func(current map[string]string) { delete(current, key) },
+			)
+		}}
+	return change.finish(applyFlags, lookupEnv)
 }
 
 // Secret values use the encrypted single-key route; plain values use a read-merge-write.
@@ -301,9 +311,10 @@ func setPlainSharedEnv(ctx context.Context, client *Client, scope, id string, va
 func runSharedEnvRotate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, _, _ := apiFlagSet(prog, "shared-env rotate", "unused for this subcommand", stderr)
 	scopeP, idP := sharedEnvScopeFlags(fs)
-	value := fs.String("value", "", "the new value (default: a generated one)")
+	value := fs.String("value", "", "the new value (default: a generated one). Prefer --value-file, which keeps it out of shell history")
+	valueFile := fs.String("value-file", "", `file holding the new value, or "-" for stdin`)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env rotate --scope SCOPE --id ID <key> [--value V] [flags]\n\nRotates a secret shared var and restarts the apps that inherit it, one at a time.\nAfter a failed restart, run it again to restart only the apps that did not finish.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env rotate --scope SCOPE --id ID <key> [--value-file PATH|- | --value V] [flags]\n\nRotates a secret shared var and restarts the apps that inherit it, one at a time.\nWithout a value the server generates a random one: do not do that for a key another company issued.\nAfter a failed restart, run it again to restart only the apps that did not finish. Another value is refused until then.\nProtected apps keep running on the old value until they are unprotected.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
@@ -319,11 +330,32 @@ func runSharedEnvRotate(prog string, args []string, stdout, stderr io.Writer, lo
 	if !ok {
 		return exitUsage
 	}
+	given := map[string]bool{}
+	fs.Visit(func(f *flag.Flag) { given[f.Name] = true })
+	if given["value"] && given["value-file"] {
+		return reportError(stdout, stderr, *jsonOutP, newValidationError("use either --value-file or --value, not both"))
+	}
+	// Checked by presence: an empty path (an unset shell variable) must not turn into a generated value.
+	if given["value-file"] {
+		v, err := readNewSecretValue(*valueFile, stderr)
+		if err != nil {
+			return reportError(stdout, stderr, *jsonOutP, err)
+		}
+		*value = v
+	}
 	client := apiClientFromFlags(prog, *apiURLFlagP, *tokenFlagP, *profileFlagP, lookupEnv)
-	if err := client.RotateSharedEnvSecret(context.Background(), *scopeP, *idP, key, *value); err != nil {
+	res, err := client.RotateSharedEnvSecret(context.Background(), *scopeP, *idP, key, *value)
+	if err != nil {
 		return reportError(stdout, stderr, *jsonOutP, fmt.Errorf("rotate shared var %q for %s %q: %w", key, *scopeP, *idP, err))
 	}
-	_, _ = fmt.Fprintf(stdout, "secret shared var %q rotated for %s %q\n", key, *scopeP, *idP)
+	if res.RestartsOnly {
+		_, _ = fmt.Fprintf(stdout, "finished the restarts of the last rotation of %q for %s %q, no new value was written\n", key, *scopeP, *idP)
+	} else {
+		_, _ = fmt.Fprintf(stdout, "secret shared var %q rotated for %s %q\n", key, *scopeP, *idP)
+	}
+	if res.Note != "" {
+		_, _ = fmt.Fprintf(stdout, "%s\n", sanitizeServerText(res.Note))
+	}
 	return exitOK
 }
 

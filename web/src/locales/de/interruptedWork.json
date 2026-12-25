@@ -1,0 +1,55 @@
+{
+  "panel": {
+    "title": "Durch einen Neustart abgebrochen",
+    "description": "Diese Apps sind gestoppt, bis du entscheidest, wie es weitergeht. Nichts wurde von selbst gestartet oder gelöscht.",
+    "decide": "Möglichkeiten ansehen",
+    "decideFor": "Möglichkeiten für {{app}} ansehen",
+    "notRead": "Durch einen Neustart abgebrochene Umzüge und Wiederherstellungen konnten nicht aufgelistet werden."
+  },
+  "happened": {
+    "move": "Ein Neustart hat den Umzug von {{app}} nach {{to}} abgebrochen, {{step}}. {{app}} ist gestoppt.",
+    "restore": "Ein Neustart hat die Wiederherstellung des Volumes {{volume}} von {{app}} abgebrochen. {{app}} ist gestoppt."
+  },
+  "step": {
+    "copy": "während das Volume {{volume}} kopiert wurde",
+    "stop": "während die App gestoppt wurde",
+    "copied": "nachdem alle Volumes kopiert waren",
+    "other": "bevor er fertig war"
+  },
+  "state": {
+    "source_complete": "Die Dateien auf {{from}} sind vollständig.",
+    "target_complete": "Die Dateien auf {{to}} sind vollständig, und die App ist bereits dort platziert.",
+    "placed_anew": "Die App wurde seitdem auf einem anderen Server platziert. Prüfe dort die Dateien, bevor du sie startest.",
+    "to_check": "Öffne den Eintrag, um zu sehen, wo die früheren Dateien sind.",
+    "copy_complete": "Das Volume ist vielleicht nur halb gefüllt. Die Dateien von vor der Wiederherstellung liegen vollständig auf {{copy}}.",
+    "untouched": "Der Abbruch kam vor der ersten Änderung, die Dateien sind also wie vorher.",
+    "restored_later": "Eine spätere Wiederherstellung dieses Volumes war erfolgreich, die Dateien sind also vollständig.",
+    "copy_unverified": "Das Volume ist vielleicht nur halb gefüllt. Eine Kopie der früheren Dateien liegt vielleicht auf {{copies}}, aber nichts belegt, dass sie vollständig ist. Sieh sie dir selbst an.",
+    "no_copy": "Das Volume ist vielleicht nur halb gefüllt, und es wurde keine Kopie der früheren Dateien gefunden.",
+    "volume_gone": "Das Volume gehört nicht mehr zur App.",
+    "not_checked": "Die Dateien konnten nicht geprüft werden, weil {{from}} nicht geantwortet hat. Das heißt nicht, dass Dateien fehlen."
+  },
+  "wasStopped": "Die App war schon vorher gestoppt.",
+  "action": {
+    "start": "{{app}} mit den jetzigen Dateien starten",
+    "finish": "Den Umzug nach {{to}} abschließen. Jedes Volume wird von vorn kopiert.",
+    "put_back": "Die früheren Dateien auf Volume {{volume}} zurücklegen, dann {{app}} starten. Die Kopie bleibt erhalten.",
+    "again": "Volume {{volume}} erneut wiederherstellen, dann {{app}} starten"
+  },
+  "dialog": {
+    "title": "Abgebrochenes abschließen oder rückgängig machen",
+    "busy": "Ein Umzug oder eine Wiederherstellung dieser App läuft. Warte, bis das beendet ist.",
+    "nothing": "Für diese App ist nichts mehr zu entscheiden.",
+    "noAction": "Von hier aus ist gerade nichts möglich.",
+    "risk": "Danach können Dateien fehlen.",
+    "leaveStopped": "App gestoppt lassen",
+    "readAgain": "Erneut ansehen",
+    "close": "Schließen",
+    "confirm": "Ausführen"
+  },
+  "run": {
+    "running": "Läuft. Du kannst dieses Fenster schließen.",
+    "done": "Fertig.",
+    "failed": "Das hat nicht geklappt."
+  }
+}

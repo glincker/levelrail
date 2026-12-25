@@ -1,0 +1,23 @@
+{
+  "title": "Work is running that an upgrade would cut off",
+  "item": "{{kind}} of {{name}}, started {{since}}",
+  "resumes": "{{kind}} of {{name}}, started {{since}}, goes on after the restart",
+  "hidden_one": "{{count}} more on something you may not see",
+  "hidden_other": "{{count}} more on things you may not see",
+  "whenDone": "Upgrade when it is done",
+  "anyway": "Upgrade anyway",
+  "confirmWhenDone": "Wait, then upgrade",
+  "waitExplain": "The upgrade to this version starts by itself once this work is done, and gives up without upgrading if it takes too long.",
+  "cutOffExplain": "The restart cuts this work off:",
+  "waitingStarted": "The upgrade starts when the running work is done",
+  "started": "Upgrade started",
+  "kind": {
+    "volume_move": "Volume move",
+    "restore": "Restore",
+    "clone": "Copy",
+    "backup": "Backup",
+    "data_import": "Data import",
+    "database_upgrade": "Database upgrade",
+    "server_move": "Server move"
+  }
+}

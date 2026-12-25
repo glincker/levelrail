@@ -36,6 +36,8 @@ type Item struct {
 	// Fixable is set on deploy and app items whose diagnosis carries a
 	// one-click fix.
 	Fixable bool `json:"fixable,omitempty"`
+	// Command is a runnable CLI next step, empty when only the dashboard can act.
+	Command string `json:"command,omitempty"`
 	// ID is stable across polls for the same condition. Title is one plain
 	// line, Action the next step, Link a dashboard path to do it in.
 	ID     string            `json:"id"`
@@ -118,10 +120,14 @@ const (
 	KindDeployInterrupted       = "deploy_interrupted"
 	KindDeployRefused           = "deploy_refused"
 	KindBuildQueuePaused        = "build_queue_paused"
+	KindFunctionQueue           = "function_queue"
 	KindEnvChanged              = "env_changed"
 	KindLogBudgetNear           = "log_budget_near"
 	KindBaseImageRebuild        = "base_image_rebuild"
 	KindFixStandingStopped      = "fix_standing_stopped"
+	KindGitSourceBroken         = "git_source_broken"
+	KindAppAddressBroken        = "app_address_broken"
+	KindPathRuleRefused         = "path_rule_refused"
 )
 
 func deviceLoginItems(devices []apiclient.DevicePendingLogin, now time.Time) []Item {
@@ -149,12 +155,21 @@ func deviceLoginItems(devices []apiclient.DevicePendingLogin, now time.Time) []I
 	return items
 }
 
+// approvalDeleteApp is the wire action of a parked app delete.
+const approvalDeleteApp = "delete_app"
+
 func approvalItems(approvals []apiclient.DeployApprovalResource) []Item {
 	items := make([]Item, 0, len(approvals))
 	for _, a := range approvals {
 		by := a.RequestedByName
 		if by == "" {
 			by = a.RequestedBy
+		}
+		if a.Action == approvalDeleteApp {
+			it := newItem(Warning, KindApproval, a.ServiceName, "deletion requested by "+by+" awaits approval")
+			it.Title = "Deletion of " + a.ServiceName + " awaits approval"
+			items = append(items, it)
+			continue
 		}
 		items = append(items, newItem(Warning, KindApproval, a.ServiceName, a.Action+" of "+a.Image+" requested by "+by+" awaits approval"))
 	}
@@ -334,10 +349,12 @@ func Build(in Input) []Item {
 		switch c.Status {
 		case "fail":
 			it := newItem(Critical, "doctor", c.Name, c.Message)
+			it.Params = codeParams(c.Code)
 			it.Tier, it.Group = Assess(Signal{Kind: c.Code, Severity: Critical, Status: c.Status, Class: ClassIncident, Message: c.Message})
 			items = append(items, it)
 		case "warn":
 			it := newItem(Warning, "doctor", c.Name, c.Message)
+			it.Params = codeParams(c.Code)
 			it.Class = DoctorClass(c.Code, c.Status)
 			it.Tier, it.Group = Assess(Signal{Kind: c.Code, Severity: Warning, Status: c.Status, Class: it.Class, Message: c.Message})
 			items = append(items, it)
@@ -352,6 +369,7 @@ func Build(in Input) []Item {
 	}
 	for i := range items {
 		stamp(&items[i])
+		items[i].Command = commandFor(items[i])
 	}
 	sort.SliceStable(items, func(i, j int) bool {
 		si, sj := severityRank(items[i].Severity), severityRank(items[j].Severity)

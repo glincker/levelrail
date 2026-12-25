@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useShieldBots, useUnderAttack } from '../../queries/domainShield'
+import { RuntimeSettingsButton } from '../settingsKit/RuntimeSettingsButton'
 import { PreviewControls } from './PreviewControls'
 import {
   CheckboxField,
@@ -27,6 +28,7 @@ import type {
 import { setVisibleInterval } from '../../lib/pageVisibility'
 import { formatTime } from '@/lib/formatDate'
 
+const BOT_KEYS = ['ingress.shield_bot_agents'] as const
 const DEFAULT_SHIELD: ShieldSpec = { enabled: false }
 const BOT_ROW_HEIGHT = 28
 const CLOCK_TICK_MS = 15_000
@@ -136,6 +138,7 @@ function UnderAttackPanel({
 
 function BotList() {
   const { t } = useTranslation('domainPolicies')
+  const { t: ti } = useTranslation('inlineSettings')
   const { data, error, isLoading, refetch } = useShieldBots()
   const parentRef = useRef<HTMLDivElement>(null)
   const agents = data?.agents ?? []
@@ -177,16 +180,30 @@ function BotList() {
         icon={<ShieldAlertGlassIcon className="size-6 text-tone-warning" />}
         title={t('shield.bots.emptyTitle')}
         description={t('shield.bots.emptyHelp')}
+        action={
+          <RuntimeSettingsButton
+            title={ti('titles.bots')}
+            settingKeys={BOT_KEYS}
+            onClosed={() => void refetch()}
+          />
+        }
       />
     )
   }
   return (
     <div className="space-y-1">
-      <p className="text-xs text-muted-foreground">
-        {data.custom
-          ? t('shield.bots.custom', { count: agents.length })
-          : t('shield.bots.shipped', { count: agents.length })}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">
+          {data.custom
+            ? t('shield.bots.custom', { count: agents.length })
+            : t('shield.bots.shipped', { count: agents.length })}
+        </p>
+        <RuntimeSettingsButton
+          title={ti('titles.bots')}
+          settingKeys={BOT_KEYS}
+          onClosed={() => void refetch()}
+        />
+      </div>
       <div
         ref={parentRef}
         className="max-h-48 overflow-auto rounded-md border border-border"

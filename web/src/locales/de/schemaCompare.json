@@ -1,0 +1,13 @@
+{
+  "open": "Schemas vergleichen",
+  "title": "Zwei Schemas vergleichen",
+  "description": "Wählen Sie zwei PostgreSQL-Datenbanken, um die Unterschiede zu sehen und das SQL zu kopieren.",
+  "database": "Zu ändernde Datenbank",
+  "with": "Soll übereinstimmen mit",
+  "swap": "Tauschen",
+  "choose": "Datenbank wählen",
+  "tooFew": "Zum Vergleichen brauchen Sie zwei PostgreSQL-Datenbanken. Erstellen oder verbinden Sie eine weitere.",
+  "direction": "Das SQL gleicht {{database}} an {{with}} an.",
+  "listFailed": "Ihre Datenbanken konnten nicht geladen werden: {{error}}",
+  "promote": "Datenbankschemas vergleichen"
+}

@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -88,7 +89,7 @@ func TestPipelineSavedAuthority(t *testing.T) {
 	}
 	check := func(p store.Pipeline, want string) {
 		t.Helper()
-		err := rt.AuthorizeSaved(ctx, p, []string{"web"}, nil)
+		err := rt.AuthorizeSaved(ctx, p, pipeline.Privileged{JobApps: []string{"web"}})
 		if (want == "" && err != nil) || (want != "" && (err == nil || !strings.Contains(err.Error(), want))) {
 			t.Fatalf("AuthorizeSaved = %v, want %q", err, want)
 		}

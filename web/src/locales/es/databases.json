@@ -925,9 +925,6 @@
     "pendingActionHint": "Disponible cuando se cree la base de datos",
     "colLocation": "Dónde se ejecuta",
     "summary": "{{total}} bases de datos: {{local}} en este servidor, {{node}} en nodos, {{hosted}} alojadas fuera",
-    "viewGroup": "Vista de lista",
-    "viewTable": "Tabla",
-    "viewCards": "Tarjetas",
     "connect": "Conectar",
     "explorer": "Explorador",
     "colData": "Tamaño de datos",
@@ -959,7 +956,13 @@
     "stopNoApps": "Ninguna app está vinculada a esta base de datos.",
     "stopChecking": "Comprobando apps vinculadas...",
     "stopUnknownApps": "No se pudieron comprobar las apps vinculadas. Cualquier app que use esta base de datos la perderá.",
-    "stopConfirm": "Detener base de datos"
+    "stopConfirm": "Detener base de datos",
+    "restartTitle": "¿Reiniciar {{name}}?",
+    "restartDescription": "La base de datos se reinicia y corta las conexiones abiertas.",
+    "startTitle": "¿Iniciar {{name}}?",
+    "startDescription": "La base de datos se inicia de nuevo.",
+    "paletteAlreadyStopped": "{{name}} ya está detenida.",
+    "paletteAlreadyRunning": "{{name}} ya está en ejecución."
   },
   "connection": {
     "forApps": "Para aplicaciones (por la malla)",
@@ -1224,7 +1227,7 @@
       "label": "Más",
       "caption": "Otros motores"
     },
-    "optionsToggle": "Opciones: versión, tamaño, copias, ubicación",
+    "optionsToggle": "Opciones: versión, copias, ubicación",
     "otherEngine": "Otro motor"
   },
   "provision": {

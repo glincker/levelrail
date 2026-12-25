@@ -78,6 +78,25 @@ afterEach(() => {
 })
 
 describe('ComposeDbBackupsCard', () => {
+  it('offers to add a destination in place when none exists', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        json(url.endsWith('/compose-db-services') ? [service] : []),
+      ),
+    )
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <ComposeDbBackupsCard appName="shop" />
+        </QueryClientProvider>
+      </I18nextProvider>,
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Connect bucket' }),
+    ).toBeInTheDocument()
+  })
+
   it('renders the service, saves a schedule and triggers a backup', async () => {
     const fetchMock = mount()
     expect(await screen.findByText('postgres')).toBeTruthy()

@@ -114,6 +114,7 @@ func TestWatchSignalCodes(t *testing.T) {
 		deploysafety.ReasonWatchLatency:   "watch.latency",
 		deploysafety.ReasonWatchCrashloop: "watch.crashloop",
 		deploysafety.ReasonWatchExited:    "watch.exited",
+		deploysafety.ReasonSmokeFailed:    "watch.smoke",
 	}
 	for reason, want := range cases {
 		got := watchCode(store.DeployGateEvent{Phase: deploysafety.PhaseWatch, Status: deploysafety.StatusFailed, Reason: reason})

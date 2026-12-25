@@ -13,7 +13,7 @@ import (
 
 // deployFromInline builds a Dockerfile read from stdin or a local file, plus
 // optional context files, with no git repository behind the app.
-func deployFromInline(prog string, client *Client, name string, f sourceDeployFlags, stdin io.Reader, stdout, stderr io.Writer, jsonOut bool, of outputFlags) int {
+func deployFromInline(prog string, client *Client, name string, f sourceDeployFlags, waiter *deployWaiter, stdin io.Reader, stdout, stderr io.Writer, jsonOut bool, of outputFlags) int {
 	src, err := readInlineSource(f, stdin)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
@@ -23,7 +23,7 @@ func deployFromInline(prog string, client *Client, name string, f sourceDeployFl
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy app %q from an inline Dockerfile: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	return accepted(waiter, stdout, stderr, of, result, result.ID, func() {
 		_, _ = fmt.Fprintf(stdout, "deploying app %q from an inline Dockerfile with %d context files, deploy attempt %q (follow with \"%s apps deploys logs %s %s\")\n", name, len(src.Files), result.ID, prog, name, result.ID)
 	})
 }

@@ -4152,3 +4152,28 @@ func TestController_Reconcile_ThroughputCapsReachContainerSpec(t *testing.T) {
 		t.Errorf("created ContainerSpec.Resources = %+v, want io and net caps copied", got)
 	}
 }
+
+func TestController_ResolveStorageEnv_RefusesNonS3BeforeReadingSecrets(t *testing.T) {
+	for _, endpoint := range []string{
+		store.AzureEndpointScheme + "https://acct.blob.core.windows.net", store.WebDAVEndpointScheme + "https://dav.example.com",
+		store.SFTPEndpointScheme + "nas.example.com:22", store.ShareEndpointScheme + "s1", store.LocalEndpointScheme, store.AgentEndpointScheme + "n1",
+	} {
+		t.Run(endpoint, func(t *testing.T) {
+			targets := &fakeStorageTargetStore{targets: map[string]store.BackupTarget{
+				"bkt_1": {ID: "bkt_1", Provider: store.BackupProviderCustom, Endpoint: endpoint, Bucket: "data"},
+			}}
+			secrets := newFakeSecretResolver(map[string]string{
+				"backup-target/bkt_1/access_key_id":     "acct",
+				"backup-target/bkt_1/secret_access_key": "account-key",
+			})
+			c := New("web", &fakeStore{}, newFakeRuntime(0), WithStorageTargets(targets), WithSecretResolver(secrets))
+			env, err := c.resolveStorageEnv(context.Background(), "bkt_1")
+			if err == nil || env != nil {
+				t.Fatalf("env has %d keys, err = %v, want a refusal", len(env), err)
+			}
+			if secrets.resolveCalls != 0 {
+				t.Errorf("read %d secrets before refusing", secrets.resolveCalls)
+			}
+		})
+	}
+}

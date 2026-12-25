@@ -70,6 +70,7 @@
     "invalid_hostname": "Usa un nombre de host simple dentro de una zona de la cuenta conectada, como app.example.com.",
     "domain_in_use": "Otra app ya atiende este nombre de host.",
     "confirm_required": "Esto reemplazaría algo que existe. Revisa los cambios de nuevo y confirma.",
-    "not_published": "Este nombre de host no se publicó desde aquí."
+    "not_published": "Este nombre de host no se publicó desde aquí.",
+    "plan_changed": "Esto cambió desde la vista previa. Vuelve a generarla."
   }
 }

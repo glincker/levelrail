@@ -63,6 +63,7 @@
     "back": "Zurück",
     "next": "Weiter",
     "submit": "Deployen",
+    "now": "Jetzt bereitstellen",
     "submitting": "Wird deployt",
     "stepLabel": "Schritt {{current}} von {{total}}",
     "steps": {
@@ -123,6 +124,11 @@
     "source": {
       "headingRepo": "Wo liegt der Code?",
       "headingImage": "Welches Container-Image?",
+      "choice": "Art der Bereitstellung",
+      "choiceStarter": "Diesen Starter verwenden",
+      "choiceRepo": "Mein Repository verwenden",
+      "directBody": "Diese Dateien werden unverändert gebaut und bereitgestellt, ganz ohne Git-Repository. Wechseln Sie zu Ihrem eigenen Repository, wenn Sie den Code ändern möchten.",
+      "directEnv": "Bis Sie die erforderlichen Variablen in der Umgebung der Funktion setzen, weist sie Anfragen ab.",
       "starterTitle": "Starter-Code für den Anfang",
       "starterBody": "Kopieren Sie diese Dateien in ein neues Repository und pushen Sie es. Wählen Sie dieses Repository dann unten aus.",
       "utilityBody": "Ein vollständiger, getesteter Handler. Kopieren Sie die Dateien in ein neues Repository und pushen Sie es, wählen Sie dieses Repository dann unten aus.",
@@ -344,7 +350,24 @@
     "result": "Antwort",
     "warm": "Warm",
     "stored": "Eingabe zur Wiederholung gespeichert",
-    "truncated": "Der Body wurde an der Größengrenze abgeschnitten."
+    "truncated": "Der Body wurde an der Größengrenze abgeschnitten.",
+    "mode": "Aufrufart",
+    "modeSync": "Auf Antwort warten",
+    "modeAsync": "Asynchron mit Wiederholungen",
+    "headersAsync": "Ein asynchroner Aufruf sendet nur den Content-Type-Header.",
+    "queue": "Aufruf einreihen",
+    "async": {
+      "title": "Asynchroner Aufruf",
+      "queued": "Eingereiht",
+      "running": "Läuft",
+      "done": "Zugestellt",
+      "dead": "Fehlgeschlagen",
+      "attempts": "Versuch {{attempts}} von {{max}}",
+      "next": "Nächster Versuch {{date}}",
+      "lastStatus": "Letzter Status {{code}}",
+      "gone": "Dieser Aufruf ist nicht mehr im Warteschlangenverlauf.",
+      "retry": "Jetzt wiederholen"
+    }
   },
   "banner": {
     "title": "Funktionen",
@@ -357,5 +380,92 @@
       "coldStart": "Kaltstart etwa 1 s",
       "sleeps": "schläft im Leerlauf"
     }
+  },
+  "transfer": {
+    "export": "Exportieren",
+    "import": "Importieren",
+    "exportTitle": "Schlüssel von {{name}} exportieren?",
+    "exportWarning": "Werte können Passwörter oder Tokens enthalten. Die heruntergeladene Datei ist Klartext: sicher aufbewahren und nicht in git ablegen. Mit Präfixfilter werden nur passende Schlüssel exportiert.",
+    "download": "Datei herunterladen",
+    "exported": "Exportierte Schlüssel: {{number}}",
+    "notExported": "Nicht exportiert: {{keys}}",
+    "tooMany": "Der Speicher enthält {{number}} Schlüssel, mehr als auf einmal aufgelistet werden können. Nach Präfix filtern und in Teilen exportieren.",
+    "importTitle": "Schlüssel in {{name}} importieren",
+    "importHelp": "Nichts wird geschrieben, bevor Sie bestätigen. Schlüssel, die nur auf dem Server liegen, werden nie gelöscht.",
+    "fileLabel": "JSON-Datei",
+    "reading": "Datei und aktuelle Werte werden gelesen",
+    "storeOff": "Der Key-Value-Speicher ist aus. Erst aktivieren; dabei startet die Funktion neu.",
+    "replace": "Schlüssel mit abweichendem Wert überschreiben",
+    "oldValue": "Jetzt gespeichert: {{value}}",
+    "apply": "Schlüssel schreiben ({{number}})",
+    "running": "Schlüssel werden geschrieben, geöffnet lassen",
+    "close": "Schließen",
+    "stored": "Gespeicherte Schlüssel: {{number}}.",
+    "stopped": "Abgebrochen, {{number}} nicht gesendet: {{message}}",
+    "file": {
+      "utf8": "Die Datei ist kein UTF-8-Text.",
+      "json": "Die Datei ist kein gültiges JSON.",
+      "shape": "Verwenden Sie ein Objekt aus Schlüssel und Wert oder eine Liste aus key, value und ttl_seconds.",
+      "notText": "Der Wert von {{key}} ist kein Text.",
+      "duplicate": "Der Schlüssel {{key}} steht zweimal in der Datei."
+    },
+    "count": {
+      "new": "Neu: {{number}}",
+      "changed": "geändert: {{number}}",
+      "unchanged": "unverändert: {{number}}",
+      "tooLarge": "zu groß: {{number}}",
+      "refused": "abgelehnt: {{number}}"
+    },
+    "action": {
+      "new": "Neu",
+      "changed": "Geändert",
+      "unchanged": "Unverändert",
+      "tooLarge": "Zu groß",
+      "refused": "Abgelehnt"
+    },
+    "blocked": {
+      "keys": "Nichts kann importiert werden: Der Speicher würde sein Limit von {{limit}} Schlüsseln überschreiten.",
+      "bytes": "Nichts kann importiert werden: Der Speicher würde sein Limit von {{limit}} Bytes überschreiten."
+    },
+    "status": {
+      "stored": "gespeichert",
+      "skipped": "übersprungen, nach dem Plan geändert",
+      "failed": "fehlgeschlagen",
+      "unconfirmed": "unbestätigt, nicht erneut gesendet"
+    }
+  },
+  "copy": {
+    "open": "Limits auf andere Funktionen kopieren",
+    "title": "Limits von {{name}} kopieren",
+    "help": "Für Wiederholungen gibt es keine Einstellung je Funktion, sie werden nicht kopiert. Ein Speicherlimit greift eventuell erst beim nächsten Neustart.",
+    "settings": "Zu kopierende Einstellungen",
+    "targets": "Zu ändernde Funktionen",
+    "none": "Es gibt keine anderen Funktionen.",
+    "same": "bereits gleich",
+    "plan": "Plan anzeigen",
+    "apply": "Funktionen ändern ({{number}})",
+    "running": "Funktionen werden geändert, geöffnet lassen",
+    "change": "{{field}}: {{from}} zu {{to}}",
+    "noLimit": "kein Limit",
+    "serverDefault": "Serverstandard",
+    "mib": "{{number}} MiB",
+    "field": {
+      "timeout": "Anfrage-Timeout",
+      "concurrency": "Maximale Parallelität",
+      "memory": "Speicherlimit"
+    },
+    "status": {
+      "updated": "aktualisiert",
+      "skipped": "übersprungen, nach dem Plan geändert",
+      "failed": "fehlgeschlagen",
+      "unconfirmed": "unbestätigt, bitte prüfen",
+      "notSent": "Nicht gesendet"
+    },
+    "blocked": {
+      "swap": "das Swap-Limit passt nicht zu diesem Speicherlimit, unverändert",
+      "protected": "die App ist geschützt, unverändert",
+      "environment": "die App ist in einer geschützten Umgebung, unverändert"
+    },
+    "saved": "Trotzdem gespeichert: {{fields}}"
   }
 }

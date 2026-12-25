@@ -218,18 +218,22 @@ func runRecoverAdmin(ctx context.Context, logger *slog.Logger, args []string, st
 		return err
 	}
 
+	// The old password is already gone, so a later failure must say so.
+	changed := func(err error) error {
+		return fmt.Errorf("the password was changed but the recovery did not finish, run it again: %w", err)
+	}
 	if err := recoverAdminLibrary(ctx, db, username, password, stdout); err != nil {
-		return err
+		return changed(err)
 	}
 
 	if err := retireRecoveredSignIn(ctx, db, username); err != nil {
-		return err
+		return changed(err)
 	}
 	_, _ = fmt.Fprintln(stdout, "pending sign-in requests, trusted browsers and signin:approve tokens for this account were cleared.")
 
 	if opts.reset2FA {
 		if err := resetRecoveredSecondFactor(ctx, db, username); err != nil {
-			return err
+			return changed(err)
 		}
 		_, _ = fmt.Fprintln(stdout, "two-factor authentication REMOVED from this account (authenticator and recovery codes). Passkeys are kept. Enable two-factor again after signing in.")
 	} else {

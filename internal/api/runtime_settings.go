@@ -65,6 +65,8 @@ func (rt *Router) attachRuntimeSettings(s Store) {
 		on, w, b, px, c := svc.PagesImageResize(context.Background())
 		return ingress.ImageResizeConfig{On: on, MaxWidth: w, MaxSourceBytes: b, MaxPixels: px, CacheBytes: c}
 	})
+	rt.publishSavedTrustedProxies(context.Background())
+	rt.attachBotListFallback()
 	loopbackDistrusted.Store(!svc.Bool(context.Background(), runtimesettings.KeyTrustLoopbackForwarded))
 }
 
@@ -105,6 +107,8 @@ type runtimeSettingRequest struct {
 	// ExpectUpdatedAt and ExpectValue are optional compare-and-set guards; a mismatch answers 409.
 	ExpectUpdatedAt string          `json:"expect_updated_at,omitempty"`
 	ExpectValue     json.RawMessage `json:"expect_value,omitempty"`
+	// StepUp proves the owner for a change that also needs a fresh confirmation of who is asking.
+	StepUp *stepUpProof `json:"step_up,omitempty"`
 }
 
 // runtimeSettingConflict is the 409 body of a failed compare-and-set, carrying the current setting.
@@ -250,7 +254,7 @@ func (rt *Router) handleSetRuntimeSetting(w http.ResponseWriter, r *http.Request
 		expectAt = strings.Trim(r.Header.Get("If-Match"), `"`)
 	}
 	guarded := expectAt != "" || len(req.ExpectValue) > 0
-	if guarded {
+	if guarded || key == runtimesettings.KeySecretReveal {
 		settingWriteMu.Lock()
 		defer settingWriteMu.Unlock()
 	}
@@ -277,6 +281,9 @@ func (rt *Router) handleSetRuntimeSetting(w http.ResponseWriter, r *http.Request
 			return
 		}
 		rt.writeSettingError(w, "api: set runtime setting", err)
+		return
+	}
+	if key == runtimesettings.KeySecretReveal && rt.runtimeSettings.WeakensTo(r.Context(), key, req.Value) && !rt.secretRevealWeakeningProven(w, r, req.StepUp) {
 		return
 	}
 	after, err := rt.runtimeSettings.Set(r.Context(), key, req.Value, rt.eventActor(r))
@@ -310,16 +317,24 @@ func (rt *Router) handleResetRuntimeSetting(w http.ResponseWriter, r *http.Reque
 		writeJSON(w, http.StatusBadRequest, runtimeSettingError{Error: msgLANDomainManaged, Code: errCodeInvalidValue, Field: "value"})
 		return
 	}
+	if key == runtimesettings.KeySecretReveal {
+		settingWriteMu.Lock()
+		defer settingWriteMu.Unlock()
+	}
 	before, err := rt.runtimeSettings.Get(r.Context(), key)
 	if err != nil {
 		rt.writeSettingError(w, "api: reset runtime setting", err)
 		return
 	}
-	if rt.runtimeSettings.WeakensOnReset(r.Context(), key) && r.URL.Query().Get("confirm_weakening") != "true" {
+	weakens := rt.runtimeSettings.WeakensOnReset(r.Context(), key)
+	if weakens && r.URL.Query().Get("confirm_weakening") != "true" {
 		writeJSON(w, http.StatusBadRequest, runtimeSettingError{
-			Error: "resetting restores a weaker value from the environment seed; pass --confirm-weakening on the CLI or confirm_weakening=true on the API to proceed",
+			Error: "resetting restores a weaker value, or one that cannot be judged, from the environment or the default; pass --confirm-weakening on the CLI or confirm_weakening=true on the API to proceed",
 			Code:  errCodeConfirmRequired, Field: "confirm_weakening",
 		})
+		return
+	}
+	if weakens && key == runtimesettings.KeySecretReveal && !rt.secretRevealWeakeningProven(w, r, nil) {
 		return
 	}
 	after, err := rt.runtimeSettings.Reset(r.Context(), key)
@@ -394,7 +409,9 @@ func (rt *Router) recordSettingChange(r *http.Request, before, after runtimesett
 		return
 	}
 	change := runtimeSettingChange{Key: after.Key, Old: before.Value, New: after.Value}
-	if after.Sensitive {
+	if after.AuditValue != nil && before.AuditValue != nil {
+		change.Old, change.New = before.AuditValue, after.AuditValue
+	} else if after.Sensitive {
 		change.Old, change.New = maskAuditValue(), maskAuditValue()
 	}
 	actorType, actorID, actorName, _ := rt.currentActor(r)

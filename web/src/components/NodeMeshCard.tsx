@@ -9,6 +9,7 @@ import type { TFunction } from 'i18next'
 import { useMeshStatus } from '../queries/mesh'
 import type { MeshPeerResource } from '../types/mesh'
 import { ApiError } from '../lib/apiError'
+import { MeshEnableButton } from './network/MeshEnableButton'
 import { RejoinMeshButton } from './RejoinMeshButton'
 import { RotateMeshKeyDialog } from './RotateMeshKeyDialog'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -117,7 +118,9 @@ export function NodeMeshCard({
   nodeName: string
 }) {
   const { t } = useTranslation('statePlaceholders')
-  const { data, isPending, isError, error } = useMeshStatus()
+  const { t: ti } = useTranslation('inlineSettings')
+  const { data, isPending, isError, error, refetch } = useMeshStatus()
+  const meshOff = error instanceof ApiError && error.status === 501
 
   if (isPending) {
     return (
@@ -146,10 +149,14 @@ export function NodeMeshCard({
           <EmptyState
             icon={<WifiOffGlassIcon className="size-6" />}
             title={t('mesh.disabledTitle')}
-            description={
-              error instanceof ApiError && error.status === 501
-                ? t('mesh.disabledHint')
-                : error.message
+            description={meshOff ? ti('mesh.off') : error.message}
+            action={
+              meshOff ? (
+                <MeshEnableButton
+                  showChecksLink
+                  onEnabled={() => void refetch()}
+                />
+              ) : null
             }
           />
         </CardContent>

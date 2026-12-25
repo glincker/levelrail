@@ -21,8 +21,10 @@ function FirewallTrafficRoute() {
       range={nav.range}
       onScope={nav.setScope}
       onRange={nav.setRange}
+      selection={nav.selection}
+      onSelection={nav.setSelection}
     >
-      <TrafficView scope={nav.scope} actions={actions} />
+      <TrafficView selection={nav.selection} actions={actions} />
     </FirewallPage>
   )
 }

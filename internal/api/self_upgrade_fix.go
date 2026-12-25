@@ -142,7 +142,7 @@ func (rt *Router) handleSelfUpgradeAttemptRetry(w http.ResponseWriter, r *http.R
 		return
 	}
 	initiator, ok := rt.attemptInitiator(w, r)
-	if !ok {
+	if !ok || !rt.allowRunningWork(w, r, false, nil) {
 		return
 	}
 	args := []string{"--to", item.ToVersion, "--yes", "--initiator", initiator, "--json"}

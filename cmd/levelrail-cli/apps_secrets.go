@@ -62,6 +62,7 @@ func appsSecretsUsage(prog string) string {
   %[1]s apps secrets expiry <name> <key> --expires D|--clear [flags]  set or clear a secret's expiry date
   %[1]s apps secrets rotation <list|due|set|remove|rotate> ...      scheduled rotation policies
   %[1]s apps secrets leaks <name> [--all] [--dismiss ID] [flags]    list secrets seen in the app's own logs
+  %[1]s apps secrets leaks <name> --replace ID --value-file PATH|- [flags]   replace a leaked secret, restart, close the finding when healthy
 
 A secret you set is injected into the app's container from the next restart
 on. Pass --apply to set to restart right away. If the key already exists as a

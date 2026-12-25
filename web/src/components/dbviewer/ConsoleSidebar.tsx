@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SearchGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
@@ -41,6 +42,14 @@ export function ConsoleSidebar({
   const watches = useQueryWatches(databaseName)
   const remove = useDeleteSavedQuery(databaseName)
   const clear = useClearQueryHistory(databaseName)
+  const { t: tConfirm } = useTranslation('dbExplorerErrors')
+  const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(
+    null,
+  )
+  const [clearing, setClearing] = useState(false)
+  const deletingWatched = (watches.data ?? []).some(
+    (w) => w.saved_query_id === deleting?.id,
+  )
   const needle = query.trim().toLowerCase()
   const match = (...parts: string[]) =>
     needle === '' || parts.some((p) => p.toLowerCase().includes(needle))
@@ -105,7 +114,7 @@ export function ConsoleSidebar({
                   title={t('viewer.console.saved.delete')}
                   aria-label={t('viewer.console.saved.delete')}
                   onClick={() => {
-                    remove.mutate(q.id)
+                    setDeleting({ id: q.id, name: q.name })
                   }}
                 >
                   <TrashGlassIcon className="size-5" aria-hidden="true" />
@@ -134,14 +143,7 @@ export function ConsoleSidebar({
             variant="ghost"
             disabled={clear.isPending || (history.data ?? []).length === 0}
             onClick={() => {
-              clear.mutate(undefined, {
-                onSuccess: () => {
-                  toast.add({
-                    title: t('viewer.console.history.cleared'),
-                    type: 'success',
-                  })
-                },
-              })
+              setClearing(true)
             }}
           >
             {t('viewer.console.history.clear')}
@@ -182,6 +184,50 @@ export function ConsoleSidebar({
           </ul>
         )}
       </section>
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null)
+        }}
+        title={tConfirm('deleteSaved.title', { name: deleting?.name ?? '' })}
+        consequences={[
+          tConfirm('deleteSaved.body'),
+          ...(deletingWatched ? [tConfirm('deleteSaved.watch')] : []),
+        ]}
+        confirmLabel={tConfirm('deleteSaved.confirm')}
+        tone="destructive"
+        pending={remove.isPending}
+        onConfirm={() => {
+          if (!deleting) return
+          remove.mutate(deleting.id, {
+            onSettled: () => {
+              setDeleting(null)
+            },
+          })
+        }}
+      />
+      <ConfirmDialog
+        open={clearing}
+        onOpenChange={setClearing}
+        title={tConfirm('clearHistory.title')}
+        consequences={[tConfirm('clearHistory.body')]}
+        confirmLabel={tConfirm('clearHistory.confirm')}
+        tone="destructive"
+        pending={clear.isPending}
+        onConfirm={() => {
+          clear.mutate(undefined, {
+            onSuccess: () => {
+              toast.add({
+                title: t('viewer.console.history.cleared'),
+                type: 'success',
+              })
+            },
+            onSettled: () => {
+              setClearing(false)
+            },
+          })
+        }}
+      />
     </aside>
   )
 }

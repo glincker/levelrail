@@ -61,7 +61,7 @@ Reveal is a separate, audited action:
 | `POST /api/v1/auth/step-up` | a signed-in dashboard session only |
 | `POST /api/v1/apps/{name}/env/reveal` with `{"key": "API_SECRET"}` | `read:sensitive`, plus a step-up |
 | `POST /api/v1/apps/{name}/secrets/{key}/reveal` | `read:sensitive`, plus a step-up |
-| `POST /api/v1/apps/{name}/env/export` with `{"format": "dotenv"}` or `"json"` | `read:sensitive`, plus an export step-up |
+| `POST /api/v1/apps/{name}/env/export` with `{"format": "dotenv"}` or `"json"` | `read:sensitive`, plus an export step-up. The password and URL of a linked database are included only when you also have `root` on that database; otherwise they stay masked and the file names the database. They always need a step-up, whatever the reveal setting, and count toward the per minute database reveal limit (`APP_DB_REVEAL_PER_MINUTE`). The access keys of a bound bucket need `write:sensitive` on every app that uses the bucket and, for a bucket on a storage destination, membership of the default team |
 | `GET /api/v1/apps/{name}/env/export?values=masked` or `values=none` | `read`, no step-up, values masked or dropped |
 
 Step-up proves it is still you at the keyboard:
@@ -101,18 +101,19 @@ levelrail-cli apps env export web                      # sensitive keys written 
 | `disabled` | values are write-only forever; the dashboard explains why |
 | `allow` | no step-up for holders of `read:sensitive`; for single admin labs only |
 
-An unknown value turns reveal off and the doctor reports it. `allow` raises a warning in `levelrail-cli doctor` (`secret_reveal_policy`) and a high severity row in the [Security center](/security-center) (`secret_reveal_allow`).
+An unknown value turns reveal off and the doctor reports it. Moving the live setting to a weaker mode, also by resetting it, needs a signed-in person who confirms with a password, code or passkey; an API token cannot do it. `allow` raises a warning in `levelrail-cli doctor` (`secret_reveal_policy`) and a high severity row in the [Security center](/security-center) (`secret_reveal_allow`).
 
 An app owner can also make one app's secrets write-only from **Protection** on the Environment tab (`PUT /api/v1/apps/{name}/env/settings` with `{"secrets_write_only": true}`). That blocks every reveal and full export for the app. Turning it back off needs a step-up.
 
 ## The editor
 
-<img src="/assets/screenshots/app-environment-light.png" alt="Levelrail Environment tab with preview and branch overrides and the keep out of previews control" className="block dark:hidden" />
-<img src="/assets/screenshots/app-environment.png" alt="Levelrail Environment tab with preview and branch overrides and the keep out of previews control" className="hidden dark:block" />
+<img src="/assets/screenshots/app-env-overrides-light.png" alt="Levelrail Environment tab with preview and branch overrides and the keep out of previews control" className="block dark:hidden" />
+<img src="/assets/screenshots/app-env-overrides.png" alt="Levelrail Environment tab with preview and branch overrides and the keep out of previews control" className="hidden dark:block" />
 
 - **Table**: Key, Value, Type (Plain, Secret, Vault) and Scope (own value, or inherited from the organization, project or environment, with an **Override** action).
 - **Add variable** suggests Secret when the name looks sensitive.
 - **Convert to secret** moves an existing plain value into encrypted storage on the server. The value never passes through the browser. The running app keeps the old variable until you restart or redeploy.
+- **Add note** in a variable's menu says what it is and where to get it (up to 280 characters). The note shows under the name and in `apps env list`, and a cloned app keeps it. Set it from the CLI with `levelrail-cli apps env note <name> <KEY> "<text>"`, an empty text removes it. Everyone who can read the app can read its notes, so a note that contains the variable's masked plain value is refused.
 - **Edit as .env** switches the same rows to text. Masked lines keep what is stored, deleting a line removes the variable, and Vault rows stay in the table.
 - **Import .env file** merges a file into the table; a masked or empty value for a masked key keeps the stored value.
 - **Review changes** lists added, changed and removed keys before anything is saved, with sensitive values hidden.
@@ -128,6 +129,14 @@ levelrail-cli env push your-app
 
 `env pull` asks for your password (and authenticator code) once so secret values are written too. Add `--masked` to skip that and write secrets as empty keys. Database and storage links inject their connection env at container start, so they are not part of the file. `env push` merges plain variables only: keys already stored as secrets are skipped. Both accept `--file` and the usual `--api-url` and `--token` flags.
 
+To change a few values without keeping a local file, edit them in place:
+
+```bash
+levelrail-cli apps env edit your-app
+```
+
+It opens the plain variables in `$VISUAL` or `$EDITOR`, lists the names you added, changed or removed, and asks before saving (`--yes` skips the question, `--apply` restarts the app). Sensitive values show as `••••••••` and are not written back unless you replace them. Secrets and linked variables appear as comments and cannot be changed here. The temporary file is readable only by you and is removed when the editor closes.
+
 ## Run a command with the app's variables
 
 ```bash
@@ -139,6 +148,22 @@ levelrail-cli env run your-app -- npm run dev
 By default only plain variables are passed. Secret and masked variables are withheld. To pass them too, turn the setting on once with `levelrail-cli env run --enable-secrets` (undo with `--disable-secrets`), then add `--include-secrets`; it asks for your password like `env pull`. On a protected context `env run` always asks for the typed context name.
 
 The command gets a small part of your environment (PATH, HOME, USER, LANG, LC_*, TERM, TMPDIR, SHELL and the Windows system variables), never the CLI's own LEVELRAIL_* and APP_* variables, so it cannot read your CLI token. Variable names must be letters, digits and underscores; invalid names, values with NUL bytes and loader variables (PATH, LD_*, DYLD_*) from the server are skipped. `--verbose` prints variable names and counts, never values. `--keep-env` passes your whole shell environment instead, so every other credential in your shell becomes readable by the command; use it only for commands you trust.
+
+### Use the app's databases too
+
+```bash
+levelrail-cli env run your-app --with-databases -- npm run dev
+levelrail-cli env run your-app --branch main-dev -- npm run dev   # a database branch instead of the original
+```
+
+On the server the app's variables name hosts such as `db-main` that your computer cannot reach. `--with-databases` opens a port on `127.0.0.1` for each managed database the app uses, points URLs, `host:port` values and host and port variables at those ports, runs your command and closes the ports when it ends. It needs the same access as `databases tunnel`, and each tunnel is written to the audit log.
+
+- Without `--include-secrets` the linked host, port, user and database name are set, and the password and URL are withheld and named.
+- `--branch NAME` uses that database branch, with its own login. Repeat it when the app uses several databases. With `--include-secrets` it asks for your password again to read the branch's password.
+- If the app or a database is in a protected or production environment, the command names it and asks before it opens anything or reads secret values. It also asks when an environment is not visible to you. A database that only a secret value names is found after the secrets are read, and is asked about then. In a script, pass `--yes`.
+- A database that serves TLS uses its own certificate. Clients that only require encryption work; a client that checks the certificate must trust it first, because the address is now `127.0.0.1`. Certificate checks are never turned off for you.
+- Tunnels reach databases on the control plane server. External databases keep their own address.
+- PostgreSQL read copies are not opened: read variables point at the main database.
 
 ## Credential scan on save
 
@@ -177,7 +202,7 @@ Rules that follow from that:
 
 Masking hides a secret in stored logs, but the app still printed it: the container's own log file and anything outside Levelrail that reads it may hold the value. Levelrail counts each masked hit on the app log path and raises one inbox alert per app and secret per window. The finding keeps the app, the secret name as that app knows it, times and a line count, never the value, a hash or a log excerpt. Key shapes (cloud, git host, payment and private keys that are not stored secrets) are reported by shape name; they are detected only and are not masked.
 
-Review findings in the app banner, under the app's environment page, or with `apps secrets leaks <name>`. Dismiss one with `--dismiss <id>`; it stays quiet for one window and returns if the app prints it again later.
+Review findings in the app banner, under the app's environment page, or with `apps secrets leaks <name>`. For one of the app's own secrets, **Replace** on the finding (or `--replace <id>`) stores a new value, restarts the app and closes the finding ([details](secret-rotation.md#replace-a-secret-that-leaked-into-the-logs)). Dismiss one with `--dismiss <id>`; it stays quiet for one window and returns if the app prints it again later.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -217,6 +242,35 @@ levelrail-cli apps secrets rotation rotate my-app SESSION_KEY --yes             
 ```
 
 See [Secret rotation policies](/secret-rotation) for schedules and status. Scan a directory or an app's plain values with `levelrail-cli secrets scan --path ./repo` and `levelrail-cli secrets scan my-app --policy-show`, described in [Secret scanning](/secret-scanning). Per-app data keys and the master key are covered by `levelrail-cli secrets key-status`, `secrets rotate-dek <app>` and `secrets key-policy --max-age-days 90 --remind-every-days 7`, in [Master key rotation](/master-key-rotation).
+
+## One value in several apps
+
+When the same key is pasted into several apps, a change means editing every one of them. The project page has a card called **Used more than once**. Press **Check for copies** to list secrets that hold the same value in several apps of the project.
+
+**Make it shared** keeps one [shared secret](/projects-and-organizations#shared-env-var-layering) on the project or environment and removes the copies. You see the plan first. Every app keeps the value it has, and nothing restarts. Apps that do not have the secret today but would receive it are listed, and you confirm them. Later previews that take over the variables of these apps receive it too.
+
+**Replace everywhere** gives every copy one new value, for copies that should stay separate or have different names. It is saved like a normal secret edit and takes effect after a restart. In a protected environment it waits for the next release, and until then the app starts with the old value. The old value also stays sealed with the settings of each app's last release until its next one. A shared secret with the same value is listed too: it keeps the old value until you rotate it.
+
+The dashboard is the easiest way: it needs no token and asks for your password. A normal CLI login is refused, because these commands follow the same rules as a [reveal with an API token](#api-tokens). To use them:
+
+1. Sign in to the dashboard and create a token with `read:sensitive`, `write:sensitive` and `secrets:reveal`.
+2. Set `APP_SECRET_REVEAL_TOKENS=on` in the server's environment and restart it. It is off by default.
+3. Pass the token with `--token`. The CLI then asks for the password of the token's owner.
+
+```bash
+levelrail-cli secrets reuse --project shop
+levelrail-cli secrets reuse share <group> --to project:<id>          # shows the plan
+levelrail-cli secrets reuse share <group> --to project:<id> --yes
+levelrail-cli secrets reuse replace <group> --value-stdin --yes < ./new-key
+```
+
+What to know:
+
+- You confirm it's you first, like for a reveal. A project is compared only when you may reveal the secrets of every app in it. API tokens need the `secrets:reveal` ability and `APP_SECRET_REVEAL_TOKENS=on` as well, and agent tokens cannot use it.
+- Values are compared on the server. The answer has names only, and each check is written to the audit log.
+- Only secrets are compared. Plain variables, previews, common default values and values shorter than the setting `secrets.reuse_min_length` are left out.
+- A copy stays in its app when moving it would lose something: a locked secret, one that builds use, its own expiry date or rotation rule, a preview value, or an app that is protected or managed by a compose file. The plan names the reason.
+- If a run stops halfway, the remaining copies still work. Check again and run it once more.
 
 ## Not yet
 

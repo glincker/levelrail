@@ -319,13 +319,15 @@
     "signingIn": "Iniciando sesión...",
     "continue": "Continuar",
     "signingInAs": "Iniciando sesión como <name>{{name}}</name>",
-    "notYou": "¿No eres tú?"
+    "notYou": "¿No eres tú?",
+    "remember": "Mantener la sesión iniciada",
+    "rememberHint": "Dura {{days}}. Solo en un dispositivo de confianza."
   },
   "otherWays": {
     "label": "Otras formas de iniciar sesión",
     "code": "Usar un código",
     "terminal": "Usar tu terminal",
-    "terminalNeeds": "Solo funciona si la CLI ya ha iniciado sesión en este servidor.",
+    "terminalNeeds": "Ejecútalo en tu propio equipo, donde la CLI ya haya iniciado sesión en este servidor.",
     "terminalOpens": "Se abre una pestaña del navegador con la sesión iniciada.",
     "terminalFallback": "¿La CLI aún no ha iniciado sesión? Iníciala:",
     "noEmail": "El correo no está configurado aquí, así que un código de acceso solo llega a un panel con la sesión ya iniciada. Si no, usa tu contraseña, tu terminal o el host del servidor.",
@@ -363,7 +365,28 @@
     "exists": "Ya existe una cuenta de administrador",
     "switchToSignIn": "Cambiar a Iniciar sesión",
     "submit": "Crear cuenta de administrador",
-    "submitting": "Creando cuenta..."
+    "submitting": "Creando cuenta...",
+    "tokenFromLink": "De su enlace",
+    "tokenChange": "Cambiar",
+    "tokenHelp": "¿Dónde lo encuentro?",
+    "tokenPaste": "Pegar token o enlace de configuración",
+    "tokenPlaceholder": "Pegue el token o el enlace completo",
+    "pasteFailed": "El navegador bloqueó el portapapeles. Pegue con el teclado.",
+    "usernameSuggestions": "Nombres de usuario sugeridos",
+    "usernameHint": "También sirve un correo electrónico, y permite restablecer la contraseña por correo.",
+    "usernameCharacters": "Sin espacios ni caracteres ocultos",
+    "usernameLong": "Como máximo {{max}} caracteres",
+    "generate": "Generar una contraseña segura",
+    "generated": "Contraseña segura rellenada. Guárdela antes de continuar.",
+    "generatedCopy": "Copiar contraseña",
+    "strength": {
+      "label": "Seguridad de la contraseña",
+      "level0": "Vacía",
+      "level1": "Débil",
+      "level2": "Regular",
+      "level3": "Buena",
+      "level4": "Fuerte"
+    }
   },
   "invite": {
     "title": "Te han invitado a {{name}}",
@@ -391,5 +414,10 @@
     "used": "Se ha aceptado o retirado. Si ya definiste una contraseña, inicia sesión.",
     "existsTitle": "Ya tienes una cuenta",
     "exists": "Ya existe una cuenta con este correo. Inicia sesión."
+  },
+  "welcome": {
+    "title": "Te damos la bienvenida a {{name}}",
+    "line": "Tu servidor está listo. Pongamos algo tuyo en él.",
+    "start": "Empezar"
   }
 }

@@ -4,7 +4,6 @@
   publish.py TARGET_DIR   writes under TARGET_DIR (never into any repo by itself):
     screenshots/   canonical PNGs of every manifest shot that has a usedIn
     site/          WebP files for the names in site-names.txt (dark, plus -light when it exists)
-    readme/        the README art inputs (hero-shot-dark.png and hero-shot-light.png)
 
 docs/assets/screenshots stays the only place a screenshot is edited or captured."""
 import json
@@ -31,7 +30,7 @@ def main() -> int:
     manifest = json.loads((HERE / "manifest.json").read_text())
     names = [s["id"] for s in manifest["shots"] if s.get("usedIn")]
     site = [n for n in (HERE / "site-names.txt").read_text().split("\n") if n and not n.startswith("#")]
-    for sub in ("screenshots", "site", "readme"):
+    for sub in ("screenshots", "site"):
         (target / sub).mkdir(parents=True, exist_ok=True)
     copied = 0
     for n in sorted(set(names) | set(site)):
@@ -51,11 +50,7 @@ def main() -> int:
                 im = im.resize((SITE_WIDTH, round(im.height * SITE_WIDTH / im.width)), Image.LANCZOS)
             im.save(target / "site" / f"{n}{suffix}.webp", "WEBP", quality=82, method=6)
             webps += 1
-    for suffix, out in (("", "hero-shot-dark.png"), ("-light", "hero-shot-light.png")):
-        f = SRC / f"dashboard-home{suffix}.png"
-        if f.exists():
-            shutil.copy2(f, target / "readme" / out)
-    print(f"publish: {copied} png, {webps} webp, README inputs written to {target}")
+    print(f"publish: {copied} png, {webps} webp written to {target}")
     return 0
 
 

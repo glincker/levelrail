@@ -16,6 +16,8 @@ const KindAppUnhealthy Kind = "app_unhealthy"
 // appHealthResourcePrefix scopes an app_unhealthy rule to one app.
 const appHealthResourcePrefix = "service:"
 
+const appUnhealthyPrefix = "app unhealthy: "
+
 // UnhealthyApp is one container the liveness probe has failed past its threshold and not yet passed again.
 type UnhealthyApp struct {
 	Container string
@@ -84,6 +86,7 @@ func EvaluateAppUnhealthy(_ context.Context, src AppHealthSource, r Rule, now ti
 		scope = ""
 	}
 	parts := []string{}
+	var firing []firingApp
 	for _, d := range src.UnhealthyApps() {
 		if scope != "" && d.Service != scope {
 			continue
@@ -96,12 +99,20 @@ func EvaluateAppUnhealthy(_ context.Context, src AppHealthSource, r Rule, now ti
 			part += fmt.Sprintf(", cause: %s\nFix: %s", cleanAlertText(d.Cause), cleanAlertText(d.Fix))
 		}
 		parts = append(parts, part)
+		if scope == "" {
+			app := d.Service
+			if app == "" {
+				app = d.Container
+			}
+			firing = addFiringApp(firing, app, part)
+		}
 	}
 	v := float64(len(parts))
 	next.LastValue = &v
+	next.firing = firing
 	next = advanceState(next, r, len(parts) > 0, r.ForDuration, now)
 	if len(parts) == 0 {
 		return next, "", nil
 	}
-	return next, "app unhealthy: " + strings.Join(parts, "; "), nil
+	return next, appUnhealthyPrefix + strings.Join(parts, "; "), nil
 }

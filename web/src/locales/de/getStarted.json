@@ -205,6 +205,11 @@
     "started": "Die Beispiel-App läuft. Öffne sie, um ihre Adresse zu sehen."
   },
   "first": {
+    "import": {
+      "title": "Andere Plattform",
+      "description": "Hole Apps Schritt für Schritt von Coolify, Dokku und anderen.",
+      "cta": "Apps importieren"
+    },
     "title": "Ihre erste App deployen",
     "titleLive": "Ihre erste App läuft",
     "primary": "Wählen Sie, wie deployt wird",
@@ -249,6 +254,11 @@
       "viewLogs": "Logs anzeigen",
       "goLive": "Domain hinzufügen",
       "done": "Zum Dashboard"
+    },
+    "waysTitle": "Oder auf deine Art bereitstellen",
+    "popular": {
+      "title": "Mit einem Klick bereit",
+      "all": "Alle Vorlagen"
     }
   },
   "more": {

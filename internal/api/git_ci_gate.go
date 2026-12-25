@@ -254,18 +254,24 @@ func (l *lazyCIReader) Checks(ctx context.Context, sha string) ([]cigate.Check, 
 // ciGateUnavailable says why wait_for_ci cannot be enabled: 422 when no reader
 // is possible for the source, 503 when the check itself failed and may pass later.
 func (rt *Router) ciGateUnavailable(ctx context.Context, name string) (int, string) {
-	const never = "wait_for_ci needs a GitHub App or GitLab connection that can read this repository's CI status"
-	const transient = "could not confirm CI access right now (provider connection or token unavailable); try again"
 	gs, err := rt.gitSources.GetGitSource(ctx, name)
 	if err != nil {
-		return http.StatusServiceUnavailable, transient
+		return http.StatusServiceUnavailable, msgCIAccessUnconfirmed
 	}
+	return rt.ciGateUnavailableFor(ctx, gs)
+}
+
+const msgCIAccessUnconfirmed = "could not confirm CI access right now (provider connection or token unavailable); try again"
+
+// ciGateUnavailableFor is ciGateUnavailable for a source that may not be saved yet.
+func (rt *Router) ciGateUnavailableFor(ctx context.Context, gs *store.GitSource) (int, string) {
+	const never = "wait_for_ci needs a GitHub App or GitLab connection that can read this repository's CI status"
 	if !ciGateHTTPS(gs.RepoURL) {
 		return http.StatusUnprocessableEntity, never
 	}
 	f, err := rt.resolveForge(ctx, gs)
 	if err != nil {
-		return http.StatusServiceUnavailable, transient
+		return http.StatusServiceUnavailable, msgCIAccessUnconfirmed
 	}
 	if ciReaderFor(f, "") == nil {
 		return http.StatusUnprocessableEntity, never
@@ -473,6 +479,9 @@ type ciGateJob struct {
 	// onDecided runs when the gate ended with a final skip, so the trigger can remember the commit.
 	onDecided func()
 	run       func(ctx context.Context)
+	// hadSource and onSavedBranch are set at the start and say what sourceMovedReason compares.
+	hadSource     bool
+	onSavedBranch bool
 }
 
 // startGatedJob acknowledges now and waits for CI in the background, so the
@@ -481,6 +490,9 @@ func (rt *Router) startGatedJob(ctx context.Context, job ciGateJob) (int, string
 	if job.source == "" {
 		job.source = store.DeployAttemptSourceWebhook
 	}
+	saved, err := rt.gitSources.GetGitSource(ctx, job.name)
+	job.hadSource = !errors.Is(err, store.ErrGitSourceNotFound)
+	job.onSavedBranch = err == nil && gateRef(saved.Branch) == job.ref
 	bg, _ := withWebhookOutcome(context.WithoutCancel(ctx))
 	gctx, cancel := context.WithCancelCause(bg)
 	tracker := rt.ciGates()
@@ -583,10 +595,34 @@ func (rt *Router) runGatedJob(gctx, bg context.Context, tracker *ciGateTracker, 
 		rt.skipForCIGate(bg, job.name, job.gateSHA, errCIGateSuperseded.Error(), job.source)
 		return
 	}
+	if reason := rt.sourceMovedReason(bg, job); reason != "" {
+		rt.skipForCIGate(bg, job.name, job.gateSHA, reason, job.source)
+		return
+	}
 	job.run(bg)
 	if o := webhookOutcomeFrom(bg); o != nil && o.AttemptID != "" {
 		rt.kickDeployQueue(bg)
 	}
+}
+
+// sourceMovedReason says why a finished wait must not deploy: its commit belongs to an address
+// or branch the app no longer uses. A deploy of another branch picked on purpose keeps running.
+func (rt *Router) sourceMovedReason(ctx context.Context, job ciGateJob) string {
+	if !job.hadSource {
+		return ""
+	}
+	cur, err := rt.gitSources.GetGitSource(ctx, job.name)
+	switch {
+	case errors.Is(err, store.ErrGitSourceNotFound):
+		return "the repository was disconnected while CI ran"
+	case err != nil:
+		return "the git source could not be read"
+	case !sameRepoURL(cur.RepoURL, job.gs.RepoURL):
+		return "the repository address changed while CI ran"
+	case job.onSavedBranch && gateRef(cur.Branch) != job.ref:
+		return "the deploy branch changed while CI ran"
+	}
+	return ""
 }
 
 // startGatedBranchDeploy gates a deploy of a branch head that a schedule, build
@@ -683,7 +719,10 @@ func (rt *Router) tagPinner(name string, gs store.GitSource, tag string, pinned 
 		if !ciGateHTTPS(gs.RepoURL) {
 			return "", &cigate.TerminalError{Reason: msgCIProviderUnreadable}
 		}
-		token, err := rt.resolveGitSourceDeployToken(c, name)
+		token, _, err := rt.deployCredentialAt(c, name, gs.RepoURL)
+		if errors.Is(err, errGitSourceMoved) {
+			return "", &cigate.TerminalError{Reason: err.Error()}
+		}
 		if err != nil {
 			return "", fmt.Errorf("resolve deploy token: %w", err)
 		}
@@ -697,9 +736,9 @@ func (rt *Router) tagPinner(name string, gs store.GitSource, tag string, pinned 
 // passed, so a freeze or approval requirement that began during the wait applies.
 func (rt *Router) deployGatedPush(ctx context.Context, name string, gs store.GitSource, ev webhook.PushEvent, prevHead string) {
 	if status, msg, handled := rt.admitGitPush(ctx, name, ev); handled {
-		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+		if holdCheckFailed(msg) {
 			// Record the attempt before restoring the head, so a poll in between never sees a pending commit and drops it.
-			rt.recordCIGateSkip(ctx, name, ev.After, "the deploy freeze could not be checked", store.DeployAttemptSourceWebhook)
+			rt.recordCIGateSkip(ctx, name, ev.After, gatedRefusalReason(msg), store.DeployAttemptSourceWebhook)
 			if undo := rt.headRollback(name, gs, ev.Ref, ev.After, prevHead); undo != nil {
 				undo()
 			}
@@ -737,6 +776,9 @@ func gateRef(ref string) string {
 func gatedRefusalReason(msg string) string {
 	if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
 		return "the deploy freeze could not be checked"
+	}
+	if strings.HasPrefix(msg, serverCheckFailedPrefix) {
+		return "the app's server could not be checked"
 	}
 	return "deploys are locked by an emergency lock"
 }

@@ -15344,6 +15344,222 @@
    }
   },
   {
+   "id": "dependency-track",
+   "aliases": [],
+   "name": "Dependency-Track",
+   "slogan": "Tracks the components in your software from SBOM files and reports known vulnerabilities and license risks, backed by Postgres.",
+   "description": "Tracks the components in your software from SBOM files and reports known vulnerabilities and license risks, backed by Postgres.",
+   "first_run": [
+    "Sign in with admin and admin right after the install. The app asks for a new password on the first login.",
+    "The first download of vulnerability data runs in the background and can take a while."
+   ],
+   "category": "Security",
+   "tags": [
+    "sbom",
+    "vulnerabilities",
+    "supply-chain",
+    "owasp"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/DependencyTrack/dependency-track",
+   "documentation_url": "https://docs.dependencytrack.org/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/DependencyTrack/dependency-track/blob/HEAD/LICENSE.txt"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "apiserver",
+     "image": "ghcr.io/dependencytrack/apiserver",
+     "tag": "5.2.3",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "frontend",
+     "image": "ghcr.io/dependencytrack/frontend",
+     "tag": "5.2.3",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "postgres",
+     "image": "postgres",
+     "tag": "17.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "proxy",
+     "image": "caddy",
+     "tag": "2.11.9-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 4096,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "apiserver",
+     "image": "ghcr.io/dependencytrack/apiserver:5.2.3",
+     "ports": [],
+     "volumes": [
+      "data -> /data"
+     ]
+    },
+    {
+     "name": "frontend",
+     "image": "ghcr.io/dependencytrack/frontend:5.2.3",
+     "ports": [],
+     "volumes": []
+    },
+    {
+     "name": "postgres",
+     "image": "postgres:17.12-alpine",
+     "ports": [],
+     "volumes": [
+      "postgres-data -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "proxy",
+     "image": "caddy:2.11.9-alpine",
+     "ports": [
+      80
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "apiserver",
+     "name": "DT_DATASOURCE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "apiserver",
+     "name": "DT_DATASOURCE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "apiserver",
+     "name": "DT_DATASOURCE_USERNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "frontend",
+     "name": "API_BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "apiserver",
+       "postgres"
+      ],
+      "detail": "DT_DATASOURCE_PASSWORD, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "apiserver",
+       "postgres"
+      ],
+      "detail": "data, postgres-data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "dex",
    "aliases": [],
    "name": "Dex",
@@ -19983,6 +20199,219 @@
        "emqx"
       ],
       "detail": "data, log",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "endurain",
+   "aliases": [],
+   "name": "Endurain",
+   "slogan": "A fitness tracker for runs, rides and other activities, with maps, goals and gear, backed by Postgres.",
+   "description": "A fitness tracker for runs, rides and other activities, with maps, goals and gear, backed by Postgres.",
+   "first_run": [
+    "Open the endurain container log and copy the one-time setup token, then open the app to create the administrator account.",
+    "The administrator password needs at least 15 characters."
+   ],
+   "category": "Applications",
+   "tags": [
+    "fitness",
+    "running",
+    "cycling",
+    "tracking"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/endurain-project/endurain",
+   "documentation_url": "https://docs.endurain.com/getting-started/quick-start/",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/endurain-project/endurain/blob/HEAD/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "endurain",
+     "image": "ghcr.io/endurain-project/endurain",
+     "tag": "v0.22.4",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "postgres",
+     "image": "postgres",
+     "tag": "17.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "TZ",
+      "label": "Time zone",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "SECRET_KEY",
+      "label": "Session signing key",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "FERNET_SEED",
+      "label": "Encryption key seed",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "endurain",
+     "image": "ghcr.io/endurain-project/endurain:v0.22.4",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "data -> /app/backend/data",
+      "logs -> /app/backend/logs"
+     ]
+    },
+    {
+     "name": "postgres",
+     "image": "postgres:17.12-alpine",
+     "ports": [],
+     "volumes": [
+      "postgres-data -> /var/lib/postgresql/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "endurain",
+     "name": "DB_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "endurain",
+     "name": "DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "endurain",
+     "name": "ENDURAIN_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "endurain",
+     "name": "FERNET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "endurain",
+     "name": "SECRET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "endurain",
+     "name": "TZ",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "endurain",
+       "postgres"
+      ],
+      "detail": "DB_PASSWORD, FERNET_KEY, SECRET_KEY, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "endurain",
+       "postgres"
+      ],
+      "detail": "data, logs, postgres-data",
       "message": "Stores data in named volumes"
      }
     ],
@@ -72030,7 +72459,7 @@
    "env": [
     {
      "service": "pihole",
-     "name": "FTLCONF_webserver_api_password",
+     "name": "WEBPASSWORD",
      "kind": "generated"
     }
    ],
@@ -72052,7 +72481,7 @@
       "services": [
        "pihole"
       ],
-      "detail": "FTLCONF_webserver_api_password",
+      "detail": "WEBPASSWORD",
       "message": "Passwords and keys are generated at deploy time"
      },
      {
@@ -74739,6 +75168,175 @@
      {
       "code": "health_gated_deploy",
       "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "podfetch",
+   "aliases": [],
+   "name": "PodFetch",
+   "slogan": "A podcast manager that downloads episodes and plays them in the browser, with sync for podcast apps. Keeps its data in SQLite.",
+   "description": "A podcast manager that downloads episodes and plays them in the browser, with sync for podcast apps. Keeps its data in SQLite.",
+   "first_run": [
+    "Sign in with the username and the generated password, then add your first podcast."
+   ],
+   "category": "Media",
+   "tags": [
+    "podcast",
+    "audio",
+    "downloader"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/SamTV12345/PodFetch",
+   "documentation_url": "https://podfetch-docs.samtv.fyi/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/SamTV12345/PodFetch/blob/HEAD/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "podfetch",
+     "image": "ghcr.io/samtv12345/podfetch",
+     "tag": "v6.1.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "PODFETCH_USERNAME",
+      "label": "Username",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "PODFETCH_PASSWORD",
+      "label": "Administrator password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "POLLING_INTERVAL",
+      "label": "Refresh interval",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "podfetch",
+     "image": "ghcr.io/samtv12345/podfetch:v6.1.1",
+     "ports": [
+      8000
+     ],
+     "volumes": [
+      "podcasts -> /app/podcasts",
+      "db -> /app/db"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "podfetch",
+     "name": "BASIC_AUTH",
+     "kind": "preset"
+    },
+    {
+     "service": "podfetch",
+     "name": "DATABASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "podfetch",
+     "name": "PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "podfetch",
+     "name": "POLLING_INTERVAL",
+     "kind": "preset"
+    },
+    {
+     "service": "podfetch",
+     "name": "USERNAME",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "podfetch"
+      ],
+      "detail": "PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "podfetch"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "podfetch"
+      ],
+      "detail": "db, podcasts",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
      },
      {
       "code": "rollback",
@@ -104176,6 +104774,167 @@
        "zabbix-server"
       ],
       "detail": "zabbix_db_data, zabbix_server_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "zigbee2mqtt",
+   "aliases": [],
+   "name": "Zigbee2MQTT",
+   "slogan": "Connects Zigbee devices to an MQTT broker through a network-attached Zigbee adapter. USB adapters are not passed through by this template.",
+   "description": "Connects Zigbee devices to an MQTT broker through a network-attached Zigbee adapter. USB adapters are not passed through by this template.",
+   "first_run": [
+    "Open the app right after the install and complete the onboarding page. It has no login until it is done.",
+    "Enter your MQTT broker address and a network adapter such as tcp://192.168.1.50:6638.",
+    "After onboarding the dashboard asks for the generated access token."
+   ],
+   "category": "Applications",
+   "tags": [
+    "zigbee",
+    "mqtt",
+    "smart-home",
+    "iot"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/Koenkk/zigbee2mqtt",
+   "documentation_url": "https://www.zigbee2mqtt.io/guide/installation/02_docker.html",
+   "license": {
+    "spdx": "GPL-3.0-only",
+    "class": "copyleft",
+    "url": "https://github.com/Koenkk/zigbee2mqtt/blob/HEAD/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "zigbee2mqtt",
+     "image": "ghcr.io/koenkk/zigbee2mqtt",
+     "tag": "2.14.4",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "TZ",
+      "label": "Time zone",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "FRONTEND_TOKEN",
+      "label": "Dashboard access token",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "zigbee2mqtt",
+     "image": "ghcr.io/koenkk/zigbee2mqtt:2.14.4",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "data -> /app/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "zigbee2mqtt",
+     "name": "TZ",
+     "kind": "preset"
+    },
+    {
+     "service": "zigbee2mqtt",
+     "name": "Z2M_ONBOARD_NO_REDIRECT",
+     "kind": "preset"
+    },
+    {
+     "service": "zigbee2mqtt",
+     "name": "ZIGBEE2MQTT_CONFIG_FRONTEND_AUTH_TOKEN",
+     "kind": "generated"
+    },
+    {
+     "service": "zigbee2mqtt",
+     "name": "ZIGBEE2MQTT_CONFIG_FRONTEND_ENABLED",
+     "kind": "preset"
+    },
+    {
+     "service": "zigbee2mqtt",
+     "name": "ZIGBEE2MQTT_CONFIG_FRONTEND_PORT",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "zigbee2mqtt"
+      ],
+      "detail": "ZIGBEE2MQTT_CONFIG_FRONTEND_AUTH_TOKEN",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "zigbee2mqtt"
+      ],
+      "detail": "data",
       "message": "Stores data in named volumes"
      }
     ],

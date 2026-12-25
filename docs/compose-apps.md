@@ -1,12 +1,12 @@
 ---
 title: "Compose apps"
-description: Deploy a Docker Compose file as one app and manage it: per-service status and start order, rollback to an earlier file, teardown, and installable templates.
+description: "Deploy a Docker Compose file as one app and manage it: per-service status and start order, rollback to an earlier file, teardown, and installable templates."
 "og:url": "https://docs.levelrail.com/compose-apps"
 ---
 
 A compose app is one app built from a Docker Compose file. Every service in the file becomes a member service of the app with its own containers, logs, metrics and status. All of them share a private network where they reach each other by service name. The reconciler handles each service on its own: a broken service never blocks a sibling that does not depend on it, and a container you kill by hand comes back on the next pass.
 
-You can deploy a compose app three ways.
+You can deploy a compose app four ways.
 
 <Tabs>
 <Tab title="Dashboard">
@@ -19,6 +19,11 @@ Open **New resource**, pick **Docker Compose**, then paste or upload the file. A
 Run `levelrail-cli compose deploy <app> -f compose.yaml`.
 
 </Tab>
+<Tab title="Local folder">
+
+Run `levelrail-cli compose deploy <app> --dir .` in the project folder. Services with `build:` are built on the server. See [Deploy a compose project from a local folder](#deploy-a-compose-project-from-a-local-folder).
+
+</Tab>
 <Tab title="Template">
 
 Open a template page and fill in its settings, or run `levelrail-cli templates install <id>`.
@@ -27,7 +32,7 @@ Open a template page and fill in its settings, or run `levelrail-cli templates i
 </Tabs>
 
 <Note>
-To deploy a compose file that lives in a git repository and needs `build:`, use a git deploy with `build.type: compose` ([Deploying apps](/deploying-apps)). This page covers compose files that use pre-built images.
+A pasted compose file uses pre-built images. To build services with `build:` or use files next to the compose file, [send the project folder](#deploy-a-compose-project-from-a-local-folder) or [connect the app to its git repository](#deploy-a-compose-app-from-a-git-repository).
 </Note>
 
 ## Deploy a stack
@@ -62,13 +67,15 @@ levelrail-cli compose deploy shop -f compose.yaml  # deploy as app "shop"
 levelrail-cli compose status shop                  # per-service status
 ```
 
+A file that uses `${DB_PASSWORD:?}` needs that value on its first deploy. Put `DB_PASSWORD=...` in a file and add `--env-file FILE` to `compose deploy` or `apps deploy-compose`. Over the API, send JSON with `compose_yaml` and `variables`. The values fill the `${VAR}` forms in that deploy, and win over a plain env value the app already has. Send the file again on a later deploy when no service has an env var with that same name. A deploy held for approval keeps the values it was sent with. Use a generated `SERVICE_PASSWORD_*` value or an app secret when the value must be stored encrypted.
+
 Each deploy is saved as a numbered revision. Deploying the same app name again updates the stack in place. Services whose config changed are recreated, and services the new file no longer declares are removed.
 
 ### What each key does
 
 | Compose key | Behavior |
 | --- | --- |
-| `image` | Required. `build:` is rejected here; use a git deploy for that. |
+| `image` | Required. `build:` is rejected in a pasted file; send the project folder or connect a git repository for that. |
 | `ports` | The first container port is the one ingress routes to. A TCP host port is never published from compose. A UDP entry, `HOST:CONTAINER/udp` in short form or `protocol: udp` in long form, is published directly on the host (local node only), and TCP and UDP on the same number are separate ports. See [UDP published ports](/udp-ports). |
 | `x-levelrail-domains` | Maps a service to a domain. HTTPS is issued automatically once DNS points at the server. |
 | `volumes` | Named volumes become Docker volumes scoped to the app and service. A named volume is per service by default. Mark a top-level volume `x-levelrail-shared: true` and every service of the app that lists it mounts one shared volume, as in Docker Compose, with `:ro` honored. The first service by name owns it. Replicated services and services pinned to different nodes keep a separate volume each (a warning names the second case). Unmarked volumes keep their existing per-service names, even when several services list them. An absolute host path is a bind mount and needs the `root` ability, for example `- /srv/cfg:/usr/share/nginx/html:ro` (read-only). Bind mounts work through `apps deploy-compose <name> --file`; `apps create --file` takes named volumes only. |
@@ -101,7 +108,7 @@ A key with no specific advice gets `remove it, or bake the setting into the imag
 
 ### env_file and extends
 
-`env_file` (a path, a list, or `{path, required}` entries) is read only for git deploys with `build.type: compose`. Paths are relative to the compose file's directory and must stay inside the repository: absolute paths, `..` escapes and symlinks leaving the checkout are rejected, as is a file larger than `APP_COMPOSE_MAX_ENV_FILE_BYTES` (default 256 KiB; the variable can only lower it). A missing file is an error naming the service and path, unless the entry has `required: false`. Files apply in order, later files win, and `environment:` overrides them all. Lines are `KEY=VALUE` with optional `export`, `#` comments and single or double quotes. Values are used as written, with no `${VAR}` expansion, the same as `environment:` in a git deploy. Error messages carry line numbers, never values.
+`env_file` (a path, a list, or `{path, required}` entries) is read only for git deploys: `build.type: compose`, and a compose app connected to its repository (which skips a missing file with a note). Paths are relative to the compose file's directory and must stay inside the repository: absolute paths, `..` escapes and symlinks leaving the checkout are rejected, as is a file larger than `APP_COMPOSE_MAX_ENV_FILE_BYTES` (default 256 KiB; the variable can only lower it). A missing file is an error naming the service and path, unless the entry has `required: false`. Files apply in order, later files win, and `environment:` overrides them all. Lines are `KEY=VALUE` with optional `export`, `#` comments and single or double quotes. Values are used as written, with no `${VAR}` expansion, the same as `environment:` in a git deploy. Error messages carry line numbers, never values.
 
 `extends: {service: name}` pointing at a service in the same file is merged before the file is read. `command` and `entrypoint` are replaced, `environment` and `labels` merge by key, `ports`, `expose` and `env_file` are concatenated, `volumes` merge by mount path, other maps merge deeply, and `depends_on`, `links` and `volumes_from` are not inherited. A missing parent or a cycle is an error. `extends` with `file:` is still ignored with a warning.
 
@@ -409,8 +416,10 @@ levelrail-cli apps backups schedule clear <app> <service>       # existing backu
 levelrail-cli apps backups runs <app> <service>
 levelrail-cli apps backups run <app> <service> --target ID      # back up now
 levelrail-cli apps backups restore <app> <service> <run>        # preview, then type the phrase
-levelrail-cli apps backups restore <app> <service> <run> --yes  # for scripts
+levelrail-cli apps backups restore <app> <service> <run> --yes --wait  # for scripts
 ```
+
+`restore --wait` blocks until the restore ends: exit 0 succeeded, 5 failed, 6 timed out (`--timeout`, default 5m; the restore keeps running on the server). It reads the outcome from the audit log, so the token needs the root ability, and it checks that before anything is replaced. If the control plane restarts during a restore no outcome is recorded and the wait times out.
 
 Without `--yes` and without a terminal the command sends no restore request. Postgres is replayed in one transaction after the `public` schema is reset, and the commit is only sent when the whole dump streamed cleanly and still matches its recorded checksum, so a damaged or cut-off dump rolls back. MySQL and MariaDB drop and recreate the service's named database (`MYSQL_DATABASE` or `MARIADB_DATABASE`) before the replay; a service without one is refused, because a server-wide dump would rewrite the system schema and root credentials. A stream that fails midway is reported as failed, but MySQL and MariaDB cannot roll back, so the safety dump is the way back. Only one restore per service runs at a time; a second answers 409. This is built and unit tested but has not run against a real database container and bucket. To load a dump by hand instead, download the object from the backup target (decrypt it first if the target encrypts dumps) and use:
 
@@ -423,6 +432,48 @@ docker exec -i <container> sh -c 'MYSQL_PWD="${MYSQL_ROOT_PASSWORD:-$MARIADB_ROO
 ## Imported stacks
 
 `migrate coolify` and `migrate dokploy` stage multi-service stacks from those platforms as compose apps. Imported files are treated as untrusted: they go through the same parser and host-access rules as a pasted file, so a rejected key keeps the stack blocked with the same reason, and the importer never fetches anything over the network for them. Staged files land under `--stage-dir` with owner-only permissions; deploy them with `levelrail-cli compose deploy <app> -f <path>`.
+
+## Deploy a compose project from a local folder
+
+Send a project folder from your computer when it is not in a repository yet, or to try a change before you push it. The server builds the `build:` services and deploys the stack.
+
+```bash
+levelrail-cli compose deploy shop --dir . --dry-run            # list what would be sent
+levelrail-cli compose deploy shop --dir .                      # upload, build and deploy
+levelrail-cli compose deploy shop --dir . -f deploy/stack.yml  # another compose file in the folder
+levelrail-cli compose deploy shop --dir . --env-file values.txt --wait
+```
+
+- Without `-f`, the first of `compose.yaml`, `compose.yml`, `docker-compose.yaml` and `docker-compose.yml` is used. With `--dir`, `-f` is a path inside the folder.
+- `build:`, single file mounts, `configs:` and `env_file:` work as described for [git deploys](#build-services-from-the-repository), with the same limits and the same secret scan.
+- Running the command again updates the stack. Build output is streamed to your terminal and kept in the deploy's log from the second deploy on.
+- Files matched by `.gitignore`, dependency folders, symbolic links and editor config are not sent.
+- Env files, private keys and credential files are never sent, and no flag changes that. The command names the ones it held back, and the server refuses an upload that holds one. An `env_file:` entry that points at a held back file is skipped with a note in the log.
+- Put the values for `${VAR}` in a file and pass it with `--env-file`. That file is read on your computer and is not part of the upload, whatever its name is.
+- The upload is limited by the `deploy.upload_max_bytes` runtime setting, and the build and deploy by `compose.repo_deploy_timeout`. The archive is deleted when the deploy ends. At most `compose.upload_max_concurrent` folder deploys run at once, and none starts while the server is low on disk space.
+- Freeze windows, the emergency lock, app protection and your access to the stack are checked again right before the new version is saved, for the stack and each of its services.
+- A stack in a protected environment refuses a folder deploy. Deploy it from its git repository, so the deploy goes through approval.
+- `--profile-name` and `--node` do not work with `--dir`.
+
+The API is `POST /api/v1/apps/{name}/compose/upload` (deploy ability) with a `multipart/form-data` body: an optional `request` part with JSON (`compose_path`, `variables`), then an `archive` part with a zip or a gzip compressed tar. Send `Accept: application/x-ndjson` to get log lines while it builds. The last line has `done`, `status` and `body`, and `status` is the real result.
+
+## Choose profiles for git deploys
+
+A deploy from git (git push, a connected repository or **Deploy now**) starts the services without `profiles:` and those of the profiles you chose for the app. Tick them on the app's **Services** tab, or:
+
+```
+levelrail-cli git remote profiles <name>
+levelrail-cli git remote profiles <name> --set debug,jobs
+levelrail-cli git remote profiles <name> --clear
+```
+
+The API is `GET /api/v1/apps/{name}/compose-profiles` (read) and `PUT` on the same path with `{"profiles": ["debug"]}` (write:sensitive).
+
+- The choice applies from the next deploy. Turning a profile off removes its services then.
+- The list comes from the compose file that was deployed last. A profile added in a new commit shows up after that commit deploys once.
+- A deploy waiting for approval keeps the profiles chosen when it was filed, even if you change them before it is approved.
+- Approvers see the compose file, the profiles it would run and the ones running now, in the dashboard, the CLI, chat and email. Whoever last changed the profiles or the compose file path cannot approve the deploy that brings that change in.
+- Folder deploys and pull request previews do not use this setting.
 
 ## Deploy a compose app from a git repository
 
@@ -442,7 +493,7 @@ The webhook secret is shown once; rotate it, change trigger patterns or disconne
 
 - The file goes through the same deploy path as a pasted compose file, so every check (ports, quotas, privileged and host mounts, name ownership) applies unchanged.
 - The path is relative to the repository root. `..`, absolute paths and symlinks that leave the checkout are refused. The size cap is the `compose.repo_file_max_bytes` runtime setting.
-- `include:`, `build:` and `extends:` from another file are refused. `env_file:` is ignored as for a pasted file, and no `.env` is read from the repository: keep secrets in app env vars or secret placeholders.
+- `include:` and `extends:` from another file are refused. `build:`, `env_file:` and files from the repository work as described below.
 - Only pushes to the configured branch deploy and trigger patterns apply (trigger mode push or release). A push is held when any service of the stack is in a protected environment or a freeze window. Deploy now is refused in a protected environment. A held push belongs to the team that owns the stack's services: an admin of that team decides it, and when the services belong to different teams the decider needs the admin role in every one of them.
 - A push answers 202 and joins the deploy queue as one attempt under the app name, so the global deploy cap applies. Deploys of one stack run one at a time, at most one push waits (the newest), and a commit already deployed or older than the deployed or waiting one is ignored. The apply is bounded by the `compose.repo_deploy_timeout` runtime setting. Manual compose deploys, rollbacks and redeploys of the stack wait for a running push. The git poller does not poll compose sources.
 - A queued compose push shares the deploy queue and its global cap with every other app, so it can wait behind other deploys. Approving a held compose push, or the end of a freeze window, applies the stack before that step returns. A freeze window on the stack, on any of its services or a global one holds a waiting push, and a released or approved compose push is not applied while one is active unless the request overrode the freeze (it fails with the freeze reason; push again after the window). When the freeze state cannot be read, the deploy waits. Deploy now records the commit's parent and time, so a later push of an older commit is ignored.
@@ -451,3 +502,52 @@ The webhook secret is shown once; rotate it, change trigger patterns or disconne
 - An app has either a compose source or a single-service git source, never both (409).
 - Removing the stack (`DELETE /api/v1/apps/{name}/compose`) cancels its queued, held and approval-waiting deploys. The repository stays connected, but pushes do nothing until the stack is deployed again by hand.
 - Commit times more than a day ahead of the server clock are not used to order pushes.
+
+### Build services from the repository
+
+A service with `build:` is built from the pushed commit, then the stack is deployed with the built images. A failed build fails the deploy and the running stack is left alone. Build output is in the deploy's log.
+
+```yaml
+services:
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile.prod
+      target: runtime
+      args:
+        VERSION: ${VERSION:-dev}
+  db:
+    image: postgres:17
+```
+
+- `context`, `dockerfile`, `target` and `args` are read. Paths are relative to the compose file and must stay inside the repository, symlinks included. A URL context is refused.
+- `${VAR}` reads the plain env vars of the stack. A variable with no value and no default fails the deploy. Generated `SERVICE_*` values are refused, because build args stay in the image. Do not put secrets in `args`.
+- `cache_from`, `cache_to`, `labels`, `tags`, `platforms` and similar tuning keys are ignored with a note in the log. Every other key, such as `privileged`, `network`, `ssh`, `secrets` or `additional_contexts`, is refused.
+- Services behind `profiles:` are built and started only when you turn their profile on, see [Choose profiles for git deploys](#choose-profiles-for-git-deploys).
+- One file may build up to `compose.repo_max_builds` services (default 20). Two services or apps never share an image repository: a build whose image name belongs to another app is refused.
+- Builds follow the same secret scan, builder policy, build record and scan gates as any other app build. They count towards `compose.repo_deploy_timeout`, so raise it for slow builds.
+- A rollback runs the image built for that revision and does not build again. The image must still be on the server, so keep enough images in the image retention setting.
+- Compose previews of pull requests still refuse `build:`.
+
+### Use files from the repository
+
+```yaml
+services:
+  web:
+    image: nginx:1.27
+    env_file: web.env
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    configs:
+      - source: mime
+        target: /etc/nginx/mime.types
+configs:
+  mime:
+    file: ./mime.types
+```
+
+- A relative mount of a single file and a `configs:` entry with `file:` are copied into the container at deploy time. Nothing on the host is mounted, and changes the app makes to the file are not kept. A push that changes the file recreates the service.
+- Files must be non-empty UTF-8 text inside the repository. The limits are the ones for service files: `APP_SERVICE_FILE_MAX_BYTES` for one file and `APP_SERVICE_FILES_MAX_TOTAL_BYTES` for all repository files of the stack. Directories are refused: list each file, or build them into an image.
+- `env_file:` is merged under `environment:`, which wins, and its values are used as written. A file that is not in the repository is skipped with a note in the log, so set those variables on the app.
+- File contents and `env_file` values go through the secret scan under the policy of the service that uses them, before anything is built.
+- File contents and `env_file` values are saved in the compose revision, where anyone who can read the app can see them. Keep secrets in app env vars or secret placeholders. Top-level `secrets:` with `file:` stay refused.

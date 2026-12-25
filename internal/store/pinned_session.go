@@ -83,3 +83,13 @@ func (db *DB) DeletePinnedSessionsFor(ctx context.Context, principalID string) e
 	}
 	return nil
 }
+
+// DeleteAllPinnedSessions ends every session minted from an API token.
+func (db *DB) DeleteAllPinnedSessions(ctx context.Context) (int64, error) {
+	res, err := db.ExecContext(ctx, `DELETE FROM pinned_sessions`)
+	if err != nil {
+		return 0, fmt.Errorf("store: delete all pinned sessions: %w", err)
+	}
+	n, _ := res.RowsAffected()
+	return n, nil
+}

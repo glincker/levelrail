@@ -8,6 +8,7 @@ import {
   BoxGlassIcon,
   CertificateGlassIcon,
   ContainerGlassIcon,
+  CountdownGlassIcon,
   NetworkGlassIcon,
   CodeGlassIcon,
   DatabaseGlassIcon,
@@ -15,6 +16,7 @@ import {
   GlobeGlassIcon,
   LayersGlassIcon,
   LayoutGridGlassIcon,
+  LayoutTemplateGlassIcon,
   RocketGlassIcon,
   ServerGlassIcon,
   SettingsGlassIcon,
@@ -44,6 +46,8 @@ const KIND_ICONS: Record<string, React.ReactNode> = {
   'backup-target': <ArchiveGlassIcon size="1.4em" />,
   tailscale: <NetworkGlassIcon size="1.4em" />,
   'env-var': <CodeGlassIcon size="1.4em" />,
+  'static-site': <LayoutTemplateGlassIcon size="1.4em" />,
+  'scheduled-task': <CountdownGlassIcon size="1.4em" />,
 }
 
 export function kindIcon(kind: string): React.ReactNode {

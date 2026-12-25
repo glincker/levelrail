@@ -4,7 +4,6 @@
     "description": "通过带有真实 Let's Encrypt 证书的 HTTPS 提供此仪表盘和你的应用。无需在域名注册商处配置任何内容。",
     "compactHint": "在开启之前，浏览器会将你的地址标记为不安全。",
     "setUp": "设置",
-    "noPublicIp": "不知道此服务器的公网 IP 地址，因此无法构建零 DNS 主机名。请在控制平面上将 APP_PUBLIC_HOST 设置为该 IP 并重启，或使用下方你自己的域名。",
     "httpSignInNote": "开启之后，请通过 https 地址登录。",
     "emailLabel": "接收证书通知的邮箱",
     "emailHelp": "任何你会查看的收件箱都可以。证书免费并会自动续期：只有在证书即将过期且无法续期时，Let's Encrypt 才会给你发邮件。",
@@ -25,15 +24,21 @@
     "dashboardUrlFailed": "无法保存仪表盘 URL。",
     "failedTitle": "无法获取证书",
     "enableFailed": "无法启用 HTTPS。",
-    "noHostnameKnownIp": "此服务器的公网 IP 地址是 {{ip}}，但还没有免 DNS 主机名。请将 APP_PUBLIC_HOST 设为该 IP 并重启，或使用下方自己的域名。",
-    "issuedDetailOwn": "由 {{issuer}} 签发，{{date}} 到期。它来自证书库中的证书 {{name}}：请在到期前上传新版本。"
+    "issuedDetailOwn": "由 {{issuer}} 签发，{{date}} 到期。它来自证书库中的证书 {{name}}：请在到期前上传新版本。",
+    "openTunnel": "设置隧道",
+    "natNote": "此服务器位于 NAT 之后:只有端口 80 和 443 能到达它时,IP 域名才可用。也可以改用隧道。",
+    "needsAddress": "免费名称由此服务器的公网 IP 地址生成。请在此保存，无需重启。",
+    "publicIp": "公网 IP 地址",
+    "useAddress": "使用此地址",
+    "addressNotPublic": "已保存，但无法用此地址生成免费名称。请使用自己的域名或隧道。"
   },
   "hint": {
     "unreachable": "Let's Encrypt 无法通过 80 端口访问此服务器。请在你的防火墙和云服务商的安全组中开放 80 和 443 端口，然后重试。",
     "rate_limited": "Let's Encrypt 正在对此主机名限流。请等待后再重试，调试期间请使用 staging。",
     "dns": "该主机名未解析到此服务器。请检查检测到的公网 IP 是否正确。",
     "caa": "CAA DNS 记录禁止 Let's Encrypt 为此主机名签发证书。",
-    "unknown": "Let's Encrypt 拒绝了该请求。完整的响应见下方以及控制平面日志。"
+    "unknown": "Let's Encrypt 拒绝了该请求。完整的响应见下方以及控制平面日志。",
+    "other_proxy": "端口 80 上响应的是另一个 Web 服务器或代理。请停止它，或将该名称指向此服务器，然后重试。"
   },
   "fallback": {
     "title": "自动应用主机名",
@@ -253,14 +258,66 @@
     "none": "尚无内部 CA。首个内部名称通过 HTTPS 提供时会创建。",
     "expires": "为内部名称签发 HTTPS 证书。有效期至 {{date}}。",
     "fingerprint": "SHA-256 指纹",
-    "trust": "在您的电脑上信任它",
     "os": {
       "macos": "macOS",
       "debian": "Debian 或 Ubuntu",
       "fedora": "Fedora 或 RHEL",
       "windows": "Windows（以管理员身份）"
     },
-    "firefox": "Firefox 使用独立的证书库：请在设置、证书、查看证书、证书颁发机构中导入该文件。"
+    "firefox": "Firefox 使用独立的证书库：请在设置、证书、查看证书、证书颁发机构中导入该文件。",
+    "device": {
+      "open": "在设备上信任",
+      "title": "信任此证书",
+      "subtitle": "选择设备。该设备的浏览器将不再对您的内部名称发出警告。",
+      "pick": "设备",
+      "iphone": "iPhone、iPad",
+      "android": "Android",
+      "windows": "Windows",
+      "mac": "Mac",
+      "linux": "Linux",
+      "compare": "信任之前，请将此指纹与设备上显示的指纹进行比较。",
+      "warning": "仅在您自己的设备上操作。控制此服务器的人将可以为该设备访问的任何网站签发证书。",
+      "qrLabel": "打开证书下载的二维码",
+      "qrLoading": "正在加载二维码",
+      "scan": "用相机扫描，或在设备上打开该地址。无需登录。",
+      "address": "供设备使用的地址",
+      "expires": "此链接在 {{time}} 之前有效。",
+      "newLink": "新链接",
+      "localOnly": "此页面通过本地地址打开，手机无法访问。请通过网络地址或域名打开控制台，或将下载的文件发送到设备。",
+      "plainHttp": "此地址使用未加密的 HTTP，网络中的其他人可能会替换证书。请通过 HTTPS 打开控制台，或在信任之前比较指纹。",
+      "linkFailed": "无法创建手机链接",
+      "retry": "重试",
+      "steps": {
+        "iphone": {
+          "1": "扫描二维码并轻点“允许”以下载描述文件。",
+          "2": "打开“设置”“通用”“VPN 与设备管理”，轻点描述文件。先不要安装。",
+          "3": "轻点“更多详细信息”，然后轻点证书。将其 SHA-256 与下方的值比较，仅在一致时安装。",
+          "4": "打开“设置”“通用”“关于本机”“证书信任设置”。",
+          "5": "为该证书启用完全信任。"
+        },
+        "android": {
+          "1": "扫描二维码并下载文件。",
+          "2": "打开“设置”并搜索“CA 证书”。",
+          "3": "选择“仍然安装”并选取该文件。浏览器会使用它，部分应用不会。"
+        },
+        "windows": {
+          "1": "下载文件并双击它。",
+          "2": "选择“安装证书”，然后选择“本地计算机”。",
+          "3": "将其放入“受信任的根证书颁发机构”，然后重启浏览器。"
+        },
+        "mac": {
+          "1": "下载描述文件并双击它。",
+          "2": "打开“系统设置”“通用”“设备管理”并安装。",
+          "3": "重启浏览器。"
+        },
+        "linux": {
+          "1": "在下载文件所在的文件夹中运行适用于您系统的命令，然后重启浏览器。"
+        }
+      },
+      "cliTrust": "或在该电脑上使用 CLI。它会显示每项更改并先询问。",
+      "cliLink": "或使用 CLI 输出链接",
+      "manual": "不使用 CLI 的命令"
+    }
   },
   "httpsFix": {
     "title": "修复我的 HTTPS",
@@ -272,7 +329,11 @@
       "warn": "警告",
       "error": "问题"
     },
-    "applied": "已完成，检查已重新运行。"
+    "applied": "已完成，检查已重新运行。",
+    "willWrite": "将写入以下内容：",
+    "wholeZone": "这会更改整个 Cloudflare 区域 {{zone}}。受影响的主机：",
+    "replaces": "将 {{values}} 替换为：",
+    "apply": "写入"
   },
   "certHub": {
     "cli": {

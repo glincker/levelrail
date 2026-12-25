@@ -57,7 +57,7 @@ func (rt *Router) handleImportRepoPlan(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	token := req.Token
 	if token == "" {
-		token = rt.analysisToken(ctx, req.RepoURL)
+		token = rt.analysisToken(r, req.RepoURL)
 	}
 	open := rt.repoLayoutSource
 	if open == nil {
@@ -94,7 +94,7 @@ func (rt *Router) handleImportRepoPlan(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if errors.Is(lastErr, repolayout.ErrUnsupportedHost) {
-		writeError(w, http.StatusUnprocessableEntity, "this host has no supported file API; connect a GitHub, GitLab, Gitea, Forgejo or Bitbucket Server provider")
+		writeError(w, http.StatusUnprocessableEntity, "this host has no supported file API; use GitHub, GitLab, Bitbucket, Azure DevOps, Gitea or Forgejo, or connect your self-hosted provider")
 		return
 	}
 	rt.writeDetectError(w, "", req.RepoURL, lastErr)

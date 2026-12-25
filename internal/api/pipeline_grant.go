@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/pipeline"
@@ -49,8 +50,8 @@ func (rt *Router) stampPipelineGrant(w http.ResponseWriter, r *http.Request, def
 	if app == "" {
 		app = r.PathValue("name")
 	}
-	jobApps, databases := pipeline.PrivilegedSteps(def, app)
-	refs := append(appRefs(jobApps), databaseRefs(databases)...)
+	steps := pipeline.PrivilegedSteps(def, app)
+	refs := slices.Concat(appRefs(steps.JobApps), appRefs(steps.ReleaseApps), databaseRefs(steps.Databases))
 	if len(refs) == 0 {
 		return true
 	}
@@ -113,9 +114,9 @@ func (rt *Router) grantAbilities(ctx context.Context, principalType, id string) 
 }
 
 // AuthorizeSaved implements pipeline.OpsActions for runs with no caller.
-func (rt *Router) AuthorizeSaved(ctx context.Context, p store.Pipeline, jobApps, databases []string) error {
+func (rt *Router) AuthorizeSaved(ctx context.Context, p store.Pipeline, steps pipeline.Privileged) error {
 	if p.GrantType == "" || p.GrantID == "" {
-		return errors.New("this pipeline has no recorded author for its backup or run-job steps, re-save it")
+		return errors.New("this pipeline has no recorded author for its backup, run-job or release steps, re-save it")
 	}
 	var pins map[string]string
 	if err := json.Unmarshal([]byte(p.GrantPins), &pins); err != nil {
@@ -149,15 +150,45 @@ func (rt *Router) AuthorizeSaved(ctx context.Context, p store.Pipeline, jobApps,
 		}
 		return nil
 	}
-	for _, ref := range appRefs(jobApps) {
+	if len(steps.ReleaseApps) > 0 {
+		if err := rt.releaseAuthorAllowed(ctx, p.GrantType, p.GrantID); err != nil {
+			return err
+		}
+	}
+	for _, ref := range appRefs(steps.JobApps) {
 		if err := check(AbilityRoot, ref); err != nil {
 			return err
 		}
 	}
-	for _, ref := range databaseRefs(databases) {
+	for _, ref := range slices.Concat(appRefs(steps.ReleaseApps), databaseRefs(steps.Databases)) {
 		if err := check(AbilityWriteSensitive, ref); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+// releaseAuthorAllowed applies authorizeReleaseSteps to whoever saved the pipeline, as they stand now.
+func (rt *Router) releaseAuthorAllowed(ctx context.Context, principalType, id string) error {
+	scope, err := rt.principalTeamScope(ctx, principalType, id)
+	if err != nil {
+		return err
+	}
+	if !gitHubAppTokenAllowed(context.WithValue(ctx, teamScopeKey{}, scope)) {
+		return errors.New(msgReleaseTeamScoped)
+	}
+	if principalType != store.PrincipalTypeToken {
+		return nil
+	}
+	rec, err := rt.tokens.GetAPITokenByID(ctx, id)
+	if err != nil {
+		return fmt.Errorf("load pipeline author token: %w", err)
+	}
+	if err := rt.bindAgent(ctx, rec); err != nil {
+		return err
+	}
+	if isAgentToken(rec) {
+		return errors.New(msgReleaseAgent)
 	}
 	return nil
 }

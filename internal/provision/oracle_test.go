@@ -117,6 +117,10 @@ func newFakeOCI(t *testing.T, pub *rsa.PublicKey) *fakeOCI {
 			}
 			_, _ = w.Write([]byte(`{"id":"` + tInstance + `"}`))
 		case strings.HasPrefix(p, "/instances/") && r.Method == http.MethodGet:
+			if f.state == "" {
+				http.Error(w, `{"code":"NotAuthorizedOrNotFound"}`, http.StatusNotFound)
+				return
+			}
 			_, _ = w.Write([]byte(`{"lifecycleState":"` + f.state + `"}`))
 		case strings.HasPrefix(p, "/instances/") && r.Method == http.MethodDelete:
 			f.deleted, f.delQuery = p, r.URL.RawQuery
@@ -292,7 +296,7 @@ func TestOracleLimitExceededStops(t *testing.T) {
 
 func TestOracleDelete404IsSuccess(t *testing.T) {
 	o, f := newTestOracle(t)
-	f.delStatus = 404
+	f.delStatus, f.state = 404, ""
 	if err := o.DeleteServer(context.Background(), tInstance); err != nil {
 		t.Fatal(err)
 	}
@@ -300,6 +304,43 @@ func TestOracleDelete404IsSuccess(t *testing.T) {
 	err := o.DeleteServer(context.Background(), tInstance)
 	if err == nil || strings.Contains(err.Error(), "NotAuthorized") {
 		t.Fatalf("err %v", err)
+	}
+}
+
+func TestOracleDelete404WithALiveInstanceIsAnError(t *testing.T) {
+	o, f := newTestOracle(t)
+	f.delStatus = 404
+	for state, wantErr := range map[string]bool{"RUNNING": true, "STOPPED": true, "TERMINATING": false, "TERMINATED": false} {
+		f.state = state
+		err := o.DeleteServer(context.Background(), tInstance)
+		if (err != nil) != wantErr {
+			t.Errorf("%s: err = %v, want an error: %v", state, err, wantErr)
+		}
+		// A 404 left in the chain would be read as already deleted.
+		if isOracleNotFound(err) {
+			t.Errorf("%s: the error still carries the 404", state)
+		}
+	}
+}
+
+func TestOracleServerRemoved(t *testing.T) {
+	o, f := newTestOracle(t)
+	for name, tc := range map[string]struct {
+		state, list  string
+		gone, failed bool
+	}{
+		"terminated":            {state: "TERMINATED", gone: true},
+		"terminating":           {state: "TERMINATING"},
+		"running":               {state: "RUNNING"},
+		"not found":             {list: "[]", gone: true},
+		"404 but still listed":  {list: `[{"id":"` + tInstance + `","lifecycleState":"RUNNING"}]`},
+		"404 and list unusable": {list: "denied", failed: true},
+	} {
+		f.state, f.listJSON = tc.state, tc.list
+		gone, err := o.ServerRemoved(context.Background(), tInstance)
+		if gone != tc.gone || (err != nil) != tc.failed {
+			t.Errorf("%s: gone = %v, err = %v", name, gone, err)
+		}
 	}
 }
 
@@ -330,14 +371,14 @@ func TestOracleDeleteUsesInstanceRegion(t *testing.T) {
 	o, f := newTestOracle(t)
 	var seen []string
 	o.onRegion = func(r string) { seen = append(seen, r) }
-	f.delStatus = 404
+	f.delStatus, f.state = 404, ""
 	if err := o.DeleteServer(context.Background(), "ocid1.instance.oc1.iad.eeeeeeee"); err != nil {
 		t.Fatal(err)
 	}
 	if len(seen) != 1 || seen[0] != "us-ashburn-1" {
 		t.Fatalf("delete must act in the OCID region, saw %v", seen)
 	}
-	seen = nil
+	seen, f.state = nil, "RUNNING"
 	if _, _, err := o.GetServer(context.Background(), "ocid1.instance.oc1.fra.eeeeeeee"); err != nil || len(seen) != 1 || seen[0] != "eu-frankfurt-1" {
 		t.Fatalf("get region %v err %v", seen, err)
 	}

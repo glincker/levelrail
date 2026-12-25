@@ -18,6 +18,7 @@ func appsGuestLinkUsage(prog string) string {
   %[1]s apps guest-link revoke <name> --id ID [flags]                          end a link and its sessions
 
 A guest link opens one app that has sign-in turned on. It gives no dashboard access.
+Add --preview N to any of the three to work on the guest links of pull request N's preview.
 
 %[2]s`, prog, commonFlagsHelp)
 }
@@ -41,7 +42,9 @@ func runAppsGuestLink(prog string, args []string, stdout, stderr io.Writer, look
 	}
 	label := "apps guest-link " + verb
 	var who, expires, id *string
+	var pr *int
 	c, code, ok := parseCLICall(prog, label, appsGuestLinkUsage(prog), args[1:], stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		pr = fs.Int("preview", 0, "pull request number: act on that preview's guest links")
 		switch verb {
 		case "create":
 			who = fs.String("label", "", "who the link is for")
@@ -65,7 +68,14 @@ func runAppsGuestLink(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintf(stderr, "%s: %s needs --label and --expires-in\n", prog, label)
 			return exitUsage
 		}
-		res, err := c.client.CreateGuestLink(ctx, app, apiclient.CreateGuestLinkRequest{Label: *who, ExpiresIn: *expires})
+		req := apiclient.CreateGuestLinkRequest{Label: *who, ExpiresIn: *expires}
+		var res apiclient.CreatedGuestLink
+		var err error
+		if *pr > 0 {
+			res, err = c.client.CreatePreviewGuestLink(ctx, app, *pr, req)
+		} else {
+			res, err = c.client.CreateGuestLink(ctx, app, req)
+		}
 		if err != nil {
 			return fail(err)
 		}
@@ -77,12 +87,24 @@ func runAppsGuestLink(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintf(stderr, "%s: %s needs --id\n", prog, label)
 			return exitUsage
 		}
-		if err := c.client.RevokeGuestLink(ctx, app, *id); err != nil {
+		var err error
+		if *pr > 0 {
+			err = c.client.RevokePreviewGuestLink(ctx, app, *pr, *id)
+		} else {
+			err = c.client.RevokeGuestLink(ctx, app, *id)
+		}
+		if err != nil {
 			return fail(err)
 		}
 		return c.render(map[string]string{"revoked": *id}, func() { _, _ = fmt.Fprintf(c.stdout, "revoked %s\n", *id) })
 	}
-	links, err := c.client.ListGuestLinks(ctx, app)
+	var links []apiclient.GuestLinkResource
+	var err error
+	if *pr > 0 {
+		links, err = c.client.ListPreviewGuestLinks(ctx, app, *pr)
+	} else {
+		links, err = c.client.ListGuestLinks(ctx, app)
+	}
 	if err != nil {
 		return fail(err)
 	}

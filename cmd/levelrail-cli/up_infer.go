@@ -1,12 +1,15 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -23,6 +26,7 @@ const (
 	srcGit      = "git remote"
 	srcDefault  = "default"
 	srcDefFile  = "definition file"
+	srcCurrent  = "current app"
 )
 
 // upFlags are the values `up` takes from the command line; zero means unset.
@@ -33,7 +37,7 @@ type upFlags struct {
 	port, replicas    int
 	cpu               float64
 	with              []string
-	secrets           map[string]string
+	env               *deployEnv
 	upload            bool
 }
 
@@ -48,14 +52,17 @@ type upInference struct {
 	Stack     stackdetect.Stack
 	SpecPath  string
 	Flags     createFlags
+	Env       map[string]string
 	FileSpec  *spec.Spec
 	Git       detectedGit
 	Static    bool
 	Domain    string
 	Resources *serviceResources
-	DBs       []upDatabase
-	Sources   map[string]string
-	Notes     []string
+	// specResources marks Resources as the spec file's block, which is written as a whole.
+	specResources bool
+	DBs           []upDatabase
+	Sources       map[string]string
+	Notes         []string
 }
 
 var dbNamePattern = regexp.MustCompile(`[^a-z0-9-]+`)
@@ -75,6 +82,7 @@ func inferUp(dir string, f upFlags, git gitSource) (upInference, error) {
 		return inf, fmt.Errorf("detect stack in %s: %w", dir, err)
 	}
 	inf.Stack = stack
+	inf.Sources["framework"] = srcDetected
 	inf.Git = detectedGit{RepoURL: git.RepoURL, Ref: git.Ref}
 
 	if path, derr := spec.DiscoverPath(dir, ""); derr == nil {
@@ -96,7 +104,9 @@ func inferUp(dir string, f upFlags, git gitSource) (upInference, error) {
 	if !inf.Static {
 		inf.Flags.imageRepo, inf.Sources["image repo"] = inf.Flags.name, srcDefault
 	}
-	inf.Flags.secrets = f.secrets
+	if f.env != nil {
+		inf.Env, inf.Flags.secrets = f.env.plain, f.env.secrets
+	}
 	if f.dockerfile != "" {
 		inf.Flags.dockerfile, inf.Sources["dockerfile"] = f.dockerfile, srcFlag
 	}
@@ -168,7 +178,8 @@ func (inf *upInference) applySpec(path string, f upFlags, git gitSource) error {
 		if err != nil {
 			return newValidationError("%s resources: %v", filepath.Base(path), err)
 		}
-		inf.Resources, inf.Sources["resources"] = res, srcSpec
+		inf.Resources, inf.Sources["resources"] = withSecurity(res, svc.Security), srcSpec
+		inf.specResources = true
 	}
 	return nil
 }
@@ -263,10 +274,9 @@ func (inf *upInference) applyDetection(f upFlags, git gitSource) error {
 	case !st.Detected():
 		return newValidationError("could not tell how to build %s: add a Dockerfile, a package.json, go.mod or similar, or an app.yaml", inf.Dir)
 	case st.Build == stackdetect.BuildCompose:
-		return newValidationError("%s is a Docker Compose project; deploy it with \"compose deploy\" or \"apps deploy-compose\"", inf.Dir)
+		return newValidationError("%s is a Docker Compose project; deploy the folder with \"compose deploy APP --dir %s\"", inf.Dir, inf.Dir)
 	}
 	inf.Sources["build"] = srcDetected
-	inf.Notes = append(inf.Notes, "detected "+st.Label)
 	inf.Notes = append(inf.Notes, st.Notes...)
 	inf.Static = st.Build == stackdetect.BuildStatic
 	inf.Flags = createFlags{buildType: st.Build, baseDirectory: git.RelDir}
@@ -274,9 +284,12 @@ func (inf *upInference) applyDetection(f upFlags, git gitSource) error {
 		inf.Flags.dockerfile = strings.TrimPrefix(st.Path, "./")
 	}
 	if inf.Static {
-		inf.FileSpec = &spec.Spec{Version: 1, Services: map[string]spec.Service{
-			st.Name: {Build: spec.Build{Type: spec.BuildStatic, Path: st.Path}},
-		}}
+		build := spec.Build{Type: spec.BuildStatic, Path: st.Path}
+		if st.BuildCommand != "" {
+			// The server refuses build.path next to build.command: the publish directory replaces it.
+			build = spec.Build{Type: spec.BuildStatic, Command: st.BuildCommand, Publish: st.Publish}
+		}
+		inf.FileSpec = &spec.Spec{Version: 1, Services: map[string]spec.Service{st.Name: {Build: build}}}
 		inf.Flags.file, inf.Flags.service = "(detected)", st.Name
 	}
 	inf.Flags.name, inf.Sources["name"] = st.Name, srcDetected
@@ -344,6 +357,46 @@ func (inf *upInference) parseResources(f upFlags) error {
 	return nil
 }
 
+// resourcesFor is the block to write over the app's current one: flags alone change only what they name.
+func (inf upInference) resourcesFor(current *serviceResources) *serviceResources {
+	if inf.Resources == nil || inf.specResources || current == nil {
+		return inf.Resources
+	}
+	merged := *current
+	if inf.Resources.MemoryBytes > 0 {
+		merged.MemoryBytes = inf.Resources.MemoryBytes
+	}
+	if inf.Resources.NanoCPUs > 0 {
+		merged.NanoCPUs = inf.Resources.NanoCPUs
+	}
+	return &merged
+}
+
+// droppedResourceNote names the limits the app has that the spec block would remove.
+func (inf upInference) droppedResourceNote(current *serviceResources) string {
+	if !inf.specResources || current == nil {
+		return ""
+	}
+	fields := func(r *serviceResources) map[string]any {
+		out := map[string]any{}
+		if data, err := json.Marshal(r); err == nil {
+			_ = json.Unmarshal(data, &out)
+		}
+		return out
+	}
+	next := fields(inf.Resources)
+	var dropped []string
+	for _, name := range slices.Sorted(maps.Keys(fields(current))) {
+		if _, kept := next[name]; !kept {
+			dropped = append(dropped, name)
+		}
+	}
+	if len(dropped) == 0 {
+		return ""
+	}
+	return "the spec's resources block replaces the app's and removes: " + strings.Join(dropped, ", ")
+}
+
 func (inf *upInference) parseDatabases(f upFlags) error {
 	if len(f.with) > 0 && inf.Static {
 		return newValidationError("--with needs a running container, and a static site has none")
@@ -387,9 +440,18 @@ func (inf upInference) upCommands(prog string, appExists bool) []string {
 	case inf.Static:
 		out = append(out, fmt.Sprintf("%s apps deploy-spec %s --file %s --repo-url %s --ref %s", prog, f.name, filepath.Base(inf.specFile()), f.repo, f.ref))
 	case appExists:
+		for _, key := range slices.Sorted(maps.Keys(inf.Env)) {
+			out = append(out, fmt.Sprintf("%s env set %s %s=<value>", prog, f.name, key))
+		}
+		for _, key := range slices.Sorted(maps.Keys(f.secrets)) {
+			out = append(out, fmt.Sprintf("%s apps secrets set %s %s <value>", prog, f.name, key))
+		}
 		out = append(out, fmt.Sprintf("%s apps builds trigger %s --repo %s --ref %s", prog, f.name, f.repo, f.ref))
 	default:
 		out = append(out, inf.createCommand(prog))
+		for _, key := range slices.Sorted(maps.Keys(inf.Env)) {
+			out = append(out, fmt.Sprintf("%s env set %s %s=<value>", prog, f.name, key))
+		}
 	}
 	if inf.Resources != nil {
 		out = append(out, inf.scaleCommand(prog))
@@ -439,6 +501,9 @@ func (inf upInference) createCommand(prog string) string {
 	}
 	if f.strategy != "" {
 		fmt.Fprintf(&b, " --strategy %s", f.strategy)
+	}
+	for _, key := range slices.Sorted(maps.Keys(f.secrets)) {
+		fmt.Fprintf(&b, " --secret %s=<value>", key)
 	}
 	return b.String()
 }

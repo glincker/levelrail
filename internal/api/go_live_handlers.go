@@ -131,6 +131,12 @@ func (rt *Router) handleGoLiveRun(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !owns {
+		if rt.refuseIfProtected(w, r, name) {
+			return
+		}
+		if !rt.refuseGuardedLANNames(w, r, name, []string{domain}) {
+			return
+		}
 		editor, ok := rt.apps.(serviceDomainsEditor)
 		if !ok {
 			writeError(w, http.StatusNotImplemented, "editing domains is not supported by this store")
@@ -159,7 +165,7 @@ func (rt *Router) handleGoLiveRun(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, res)
 }
 
-// goLivePlanHash fingerprints the planned records, order independent.
+// goLivePlanHash fingerprints the planned records and what they replace, order independent.
 func goLivePlanHash(res goLiveResult) string {
 	lines := make([]string, 0, len(res.DNS))
 	for _, d := range res.DNS {
@@ -171,6 +177,9 @@ func goLivePlanHash(res goLiveResult) string {
 			action = d.DNS
 		}
 		lines = append(lines, strings.Join([]string{d.Domain, d.Record.Type, d.Record.Name, d.Record.Value, strconv.Itoa(d.Record.TTLSeconds), action}, "|"))
+		for _, old := range d.Replaced {
+			lines = append(lines, strings.Join([]string{"replaces", d.Domain, old.Type, old.Name, strconv.Quote(old.Value)}, "|"))
+		}
 	}
 	sort.Strings(lines)
 	sum := sha256.Sum256([]byte(strings.Join(lines, "\n")))
@@ -326,6 +335,15 @@ func (rt *Router) handleUndoAutomationRun(w http.ResponseWriter, r *http.Request
 	if err := json.Unmarshal([]byte(run.Undo), &undo); err != nil {
 		rt.internalError(w, "api: decode undo actions", err)
 		return
+	}
+	// Checked for the whole run first: a run is undone once, so a skipped step could not be repeated.
+	for _, u := range undo {
+		if (u.Kind == undoKindAppDomain || u.Kind == undoKindMoveDomain) && rt.refuseIfProtected(w, r, u.App) {
+			return
+		}
+		if u.Kind == undoKindMoveDomain && rt.refuseIfProtected(w, r, u.To) {
+			return
+		}
 	}
 	resp := undoResponse{Reverted: []string{}}
 	for i := len(undo) - 1; i >= 0; i-- {

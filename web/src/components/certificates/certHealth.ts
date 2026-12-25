@@ -1,6 +1,7 @@
 import { useRuntimeSettings } from '../../queries/runtimeSettings'
 import { isInternalCert } from '../../lib/certStatus'
 import type { CertificateCenterRow } from '../../lib/certificateCenter'
+import type { CertHealth, HealthFilter } from '../../lib/certHubSearch'
 import { certLifecycle } from '../brand/certLifecycle'
 
 export type ExpiryTone = 'ok' | 'warn' | 'danger' | 'muted'
@@ -23,20 +24,13 @@ export const TONE_DOT: Record<ExpiryTone, string> = {
 export const ROW_CLASS =
   'flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2 outline-none hover:bg-muted/40 focus-within:bg-muted/40 md:flex-nowrap'
 
-export type CertHealth = 'expired' | 'expiring' | 'healthy'
-export type HealthFilter = CertHealth | 'unused'
+export type { CertHealth, HealthFilter }
 
 export const HEALTH_TONE: Record<HealthFilter, ExpiryTone> = {
   expired: 'danger',
   expiring: 'warn',
   healthy: 'ok',
   unused: 'muted',
-}
-
-export function isHealthFilter(v: unknown): v is HealthFilter {
-  return (
-    v === 'expired' || v === 'expiring' || v === 'healthy' || v === 'unused'
-  )
 }
 
 const WARN_KEY = 'tls.library.expiry_warn_days'

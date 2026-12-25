@@ -168,6 +168,14 @@
         "message": "另一个应用已在使用此 DNS 名称。",
         "fix": "请选择其他应用未使用的名称。"
       },
+      "git_connection_not_found": {
+        "message": "构建指定的 Git 连接不存在或名称不唯一。",
+        "fix": "请先连接 Git 账号，或为该连接设置唯一的名称。"
+      },
+      "git_source_refused": {
+        "message": "声明的仓库与运行中应用的连接不匹配。",
+        "fix": "请查看原因并修正 Git 连接，或省略 source 以保留当前设置。"
+      },
       "registry_credential_not_found": {
         "message": "构建引用了控制平面上不存在的镜像仓库凭据。",
         "fix": "请先用 registry-credentials create 创建该凭据，或修正名称。"

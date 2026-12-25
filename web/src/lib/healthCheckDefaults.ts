@@ -1,3 +1,4 @@
+import type { HealthPresetTiming } from '../queries/healthPresets'
 import type { ServiceHealth } from '../types/appDetail'
 
 // Placeholder and one click prefill only. Create forms start with the check
@@ -54,5 +55,19 @@ export function probeTimingDefaults(
     intervalSeconds: String(READINESS_INTERVAL_NS / NS_PER_SECOND),
     timeoutSeconds: String(READINESS_TIMEOUT_NS / NS_PER_SECOND),
     failures: '',
+  }
+}
+
+// Catalog timing wins; the local defaults only cover the moment before it loads.
+export function presetTiming(
+  t: HealthPresetTiming | undefined,
+  kind: 'readiness' | 'liveness',
+): ProbeTimingDefaults {
+  if (!t) return probeTimingDefaults(kind)
+  const str = (n: number) => (n > 0 ? String(n) : '')
+  return {
+    intervalSeconds: str(t.interval_seconds),
+    timeoutSeconds: str(t.timeout_seconds),
+    failures: str(t.failures),
   }
 }

@@ -8,6 +8,10 @@ import appFilesEn from '../locales/en/appFiles.json'
 import { AppFilesCard } from './AppFilesCard'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
+vi.mock('@tanstack/react-router', () => ({
+  useBlocker: () => ({ status: 'idle' }),
+}))
+
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
@@ -61,13 +65,15 @@ function stubFetch() {
 
 function renderCard() {
   const queryClient = createTestQueryClient()
-  render(
+  const tree = (appName: string) => (
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={testI18n}>
-        <AppFilesCard appName="demo" />
+        <AppFilesCard appName={appName} />
       </I18nextProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   )
+  const view = render(tree('demo'))
+  return { show: (appName: string) => view.rerender(tree(appName)) }
 }
 
 describe('AppFilesCard', () => {
@@ -105,6 +111,40 @@ describe('AppFilesCard', () => {
         mode: '0644',
         secret: false,
       })
+    })
+  })
+
+  it('refuses to copy a secret file and says why', async () => {
+    const fetchMock = stubFetch()
+    const user = userEvent.setup()
+    renderCard()
+    await screen.findByText('/etc/app/token')
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Copy /etc/app/token to other apps',
+      }),
+    )
+    expect(
+      await screen.findByText(/This file is secret or masked/),
+    ).toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'PUT')).toBe(
+      false,
+    )
+  })
+
+  it('does not reopen the copy dialog after switching apps', async () => {
+    stubFetch()
+    const user = userEvent.setup()
+    const view = renderCard()
+    await screen.findByText('/etc/app/token')
+    await user.click(
+      screen.getByRole('button', { name: 'Copy /etc/app/token to other apps' }),
+    )
+    await screen.findByRole('dialog')
+    view.show('other')
+    view.show('demo')
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
   })
 })

@@ -80,13 +80,17 @@
     "urlFixHint": "下でWebhook用のパブリックURLを設定してから、Webhookをもう一度登録してください。",
     "registration": {
       "registered": "プロバイダーにWebhookを登録しました。",
+      "found": "Webhookが見つかりました。まだ検証されていません。",
+      "foundHint": "Gitホストからの次の配信で検証されます。",
       "failed": "プロバイダーにWebhookを登録できませんでした: {{error}}",
       "registering": "登録中",
       "done": "Webhookを登録しました。",
       "failedToast": "Webhookを登録できませんでした。",
       "grant": "この権限を付与してから修復してください:",
       "missing": "このWebhookはまだプロバイダーに登録されていません。",
-      "repair": "Webhookを修復"
+      "repair": "Webhookを修復",
+      "reregister": "Webhook を再登録",
+      "openSettings": "プロバイダー設定を開く"
     },
     "poll": {
       "last": "最終確認 {{time}}。",
@@ -101,6 +105,86 @@
       "needs_reauthorize": "このソースのWebhookとプレビューが動作するには、アカウント{{label}}の再接続が必要です。",
       "revoked": "アカウント{{label}}はプロバイダー側で削除されました。このソースを再び使うには、再接続してください。",
       "reconnect": "{{provider}}を再接続"
+    }
+  },
+  "autoDeploy": {
+    "label": "プッシュでデプロイ",
+    "failed": "自動デプロイを変更できませんでした。",
+    "push": "オン: {{branch}} へのプッシュのたびにデプロイします。",
+    "release": "オン: タグのプッシュか公開されたリリースでデプロイします。",
+    "off": "オフ: プッシュではデプロイしません。ダッシュボード、CLI、API からデプロイしてください。"
+  },
+  "repair": {
+    "heading": "修復が必要",
+    "title": "{{repo}} を修復",
+    "subtitle": "計画を確認してから適用します。デプロイはされません。",
+    "button": "すべて修復",
+    "reconnect": "再接続",
+    "openApp": "{{app}} を開く",
+    "nowAt": "現在のアドレスは {{url}} です。",
+    "stack": "スタック {{name}} は {{url}} から同期できません（{{code}}）。",
+    "newAddress": "新しいリポジトリのアドレス",
+    "branch": "ブランチ",
+    "guess": "接続済みアカウントで同じ名前のリポジトリが見つかっただけです。自分のものか確認してください。",
+    "showPlan": "計画を表示",
+    "apply_one": "{{count}} 個のアプリを修復",
+    "apply_other": "{{count}} 個のアプリを修復",
+    "cancel": "キャンセル",
+    "done": "閉じる",
+    "old": "現在",
+    "new": "変更後",
+    "confirmUnproven": "最後にデプロイしたコミットが見つからなくてもこのアプリを移行する",
+    "deploy": "デプロイ",
+    "deployStarted": "デプロイを開始しました",
+    "webhookFailed": "Webhook を登録できませんでした。アプリを開いて登録してください。",
+    "hidden_one": "このリポジトリは、表示権限のない {{count}} 個のアプリでも使われています。",
+    "hidden_other": "このリポジトリは、表示権限のない {{count}} 個のアプリでも使われています。",
+    "cause": {
+      "repo_not_found_one": "{{count}} 個のアプリが {{repo}} を読めません。削除されたか、ログインから見えません。",
+      "repo_not_found_other": "{{count}} 個のアプリが {{repo}} を読めません。削除されたか、ログインから見えません。",
+      "branch_missing_one": "{{count}} 個のアプリが追従する {{repo}} のブランチ {{branch}} はもう存在しません。",
+      "branch_missing_other": "{{count}} 個のアプリが追従する {{repo}} のブランチ {{branch}} はもう存在しません。",
+      "login_refused_one": "{{repo}} が {{count}} 個のアプリのログインを拒否しています。",
+      "login_refused_other": "{{repo}} が {{count}} 個のアプリのログインを拒否しています。",
+      "unreachable_one": "{{count}} 個のアプリが {{repo}} のホストに到達できません。",
+      "unreachable_other": "{{count}} 個のアプリが {{repo}} のホストに到達できません。",
+      "webhook_missing_one": "{{repo}} の {{count}} 個のアプリに push の Webhook がありません。",
+      "webhook_missing_other": "{{repo}} の {{count}} 個のアプリに push の Webhook がありません。",
+      "repo_moved_one": "{{count}} 個のアプリがまだ古いアドレス {{repo}} を使っています。",
+      "repo_moved_other": "{{count}} 個のアプリがまだ古いアドレス {{repo}} を使っています。"
+    },
+    "commit": {
+      "found": "最後にデプロイしたコミットはそこに存在します。",
+      "missing": "最後にデプロイしたコミットがありません。別のリポジトリの可能性があります。",
+      "unknown": "最後にデプロイしたコミットを確認できませんでした。",
+      "never_deployed": "git からデプロイしたことがないため、比較対象がありません。"
+    },
+    "blocked": {
+      "not_allowed": "このアプリまたは一緒にデプロイされるアプリを変更する権限がありません。",
+      "locked": "アプリはロックされています。",
+      "bind_mounts_need_root": "このアプリはバインドマウントを使うため、管理者が移行する必要があります。",
+      "ssh_needs_same_host": "SSH アドレスは同じホスト内でのみ移行できます。",
+      "connection_other_host": "その git 接続は別のホストのものです。",
+      "needs_connection": "先に新しいホストのアカウントを接続してください。",
+      "repo_not_readable": "新しいリポジトリを読めません。存在しないか、ログインから見えません。",
+      "login_refused": "git ホストがログインを拒否しました。",
+      "branch_missing": "そのブランチはありません。既定のブランチ：{{branch}}",
+      "nothing_changes": "変更はありません。",
+      "connection_unusable": "接続済みアカウントは現在使えません。先に再接続してください。",
+      "app_access_off": "このアプリはインスタンスの接続済みアカウントを使えません。先にデプロイトークンを保存してください。",
+      "changed": "この計画の作成後にアプリが変更されました。計画をもう一度表示してください。"
+    },
+    "status": {
+      "repointed": "修復しました",
+      "skipped": "スキップしました",
+      "failed": "失敗しました"
+    },
+    "credential": {
+      "deploy_token": "アプリに保存されたトークンで読み取ります。",
+      "git_connection": "接続済みアカウントで読み取ります。",
+      "github_app": "GitHub App で読み取ります。",
+      "ssh_key": "アプリの SSH キーで読み取ります。",
+      "none": "ログインなしで読み取ります。"
     }
   }
 }

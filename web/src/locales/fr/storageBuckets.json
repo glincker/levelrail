@@ -164,6 +164,8 @@
     "cannotCheck": "Impossible de vérifier que le bucket est vide. Réessayez ou supprimez aussi ses fichiers.",
     "purge": "Supprimer aussi tous les fichiers de ce bucket",
     "deleteFailed": "Impossible de supprimer le bucket.",
-    "deleted": "Le bucket est en cours de suppression."
+    "deleted": "Le bucket est en cours de suppression.",
+    "open": "Ouvrir",
+    "openName": "Ouvrir {{name}}"
   }
 }

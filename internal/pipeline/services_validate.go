@@ -26,9 +26,6 @@ func serviceIssues(root *yaml.Node, jp string, job *Job) []Issue {
 	if !hasContainer {
 		add(jp+".services", "services need at least one step that runs in the job container")
 	}
-	if len(job.RunsOn) > 0 {
-		add(jp+".services", "services run only on the control plane's own node and cannot be combined with runs_on")
-	}
 	seen := map[string]bool{}
 	for i, s := range job.Services {
 		sp := fmt.Sprintf("%s.services.%d", jp, i)

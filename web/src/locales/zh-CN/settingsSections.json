@@ -28,7 +28,6 @@
       "features": {
         "title": "功能配置",
         "description": "可选的后端功能，以及此实例是否已完成配置。",
-        "summary": "已配置 {{configured}} / {{total}}",
         "keywords": "功能 密钥 指标 日志 告警 docker",
         "secrets": "密钥(加密的环境变量)",
         "telemetry": "指标与日志",

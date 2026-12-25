@@ -27,5 +27,21 @@
     "app": "应用",
     "node": "节点（root）",
     "hub": "中心活动（root）"
+  },
+  "export": "导出",
+  "exportAs": "导出为 {{format}}",
+  "exportTruncated": "文件已按导出上限截断，保留了最新的日志行。",
+  "alert": "创建告警",
+  "alertNeedsApps": "这些结果中没有应用日志行。",
+  "alertNeedsFilter": "请添加搜索文本或级别以创建告警。",
+  "alertApps": "要监控的应用",
+  "alertAppsHint": "为每个选中的应用创建相同的规则。仅列出当前结果中的应用。",
+  "alertCreatedAcross_one": "已在 {{count}} 个应用上创建告警规则",
+  "alertCreatedAcross_other": "已在 {{count}} 个应用上创建告警规则",
+  "alertPartial": "已创建 {{created}} 个，失败 {{failed}} 个。重试只会在失败的应用上创建。",
+  "format": {
+    "csv": "CSV",
+    "ndjson": "NDJSON",
+    "text": "文本"
   }
 }

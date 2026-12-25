@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -49,10 +50,16 @@ type Deps struct {
 	ServedHosts func(ctx context.Context) (hosts []string, known bool, err error)
 	// KeepVolumes names platform volumes that no app or database row accounts for.
 	KeepVolumes func(ctx context.Context) ([]string, error)
-	InstanceID  string
-	Config      Config
-	Logger      *slog.Logger
-	Now         func() time.Time
+	// Hold is the marker a restore leaves; nil means restores are not tracked.
+	Hold *HoldStore
+	// EnvNames lists variable names by container ID on the control plane's own server, never values.
+	EnvNames func(ctx context.Context) (map[string][]string, error)
+	// EndedMoves lists the moves between servers a restore ended.
+	EndedMoves func(ctx context.Context) ([]store.RestoreEndedMove, error)
+	InstanceID string
+	Config     Config
+	Logger     *slog.Logger
+	Now        func() time.Time
 }
 
 // Reaper removes orphans once they have stayed orphaned past the grace period.
@@ -60,6 +67,10 @@ type Reaper struct {
 	Deps
 	mu      sync.Mutex
 	lastRun time.Time
+	// lateServer is whether the last scan found containers a closed review never covered.
+	lateServer atomic.Bool
+	// seen is nil until a scan finished after a restore.
+	seen atomic.Pointer[unknownNames]
 }
 
 // New builds a Reaper.
@@ -97,6 +108,11 @@ type Report struct {
 	Unreachable []string `json:"unreachable,omitempty"`
 	// Halted explains why removal was withheld, empty when it was not.
 	Halted string `json:"halted,omitempty"`
+	// AfterRestore is open, unreadable or closed once a restore left its marker.
+	AfterRestore HoldState `json:"after_restore,omitempty"`
+	// VolumesError is set when the volumes could not be listed, so none are among the findings.
+	VolumesError string `json:"volumes_error,omitempty"`
+	scanned      []string
 }
 
 type sightingKey struct {
@@ -113,6 +129,11 @@ func (r *Reaper) Scan(ctx context.Context) (Report, error) {
 
 func (r *Reaper) scan(ctx context.Context, record bool) (Report, error) {
 	rep := Report{Findings: []Finding{}, Removed: []Orphan{}}
+	held := r.loadHold()
+	rep.AfterRestore = held.state()
+	if held.err != nil {
+		r.Logger.Error("orphans: the marker of a restore cannot be read", slog.String("error", held.err.Error()))
+	}
 	desired, err := LoadDesired(ctx, r.Store, r.NormNode)
 	if err != nil {
 		return rep, fmt.Errorf("orphans: %w", err)
@@ -149,6 +170,14 @@ func (r *Reaper) scan(ctx context.Context, record bool) (Report, error) {
 	add := func(o Orphan) {
 		k := sightingKey{o.Kind, o.NodeID, o.Name}
 		live[k] = true
+		if o.Reapable() || o.OnlyCopy {
+			if skip := held.skip(o); skip != "" {
+				o.Skip = skip
+			}
+			if o.Skip == SkipNotReviewed {
+				rep.AfterRestore = HoldOpen
+			}
+		}
 		f := Finding{Orphan: o}
 		if o.Reapable() {
 			first, ok := seenAt[k]
@@ -160,6 +189,7 @@ func (r *Reaper) scan(ctx context.Context, record bool) (Report, error) {
 					}
 				}
 			}
+			first = held.graceStart(first)
 			after := first.Add(r.Config.graceFor(o.Kind))
 			f.FirstSeenAt, f.ReapAfter, f.Due = &first, &after, !now.Before(after) && ok
 		}
@@ -174,6 +204,7 @@ func (r *Reaper) scan(ctx context.Context, record bool) (Report, error) {
 			var cs []docker.ContainerState
 			if cs, err = rt.ListByPrefix(ctx, ""); err == nil {
 				scannedNode[id] = true
+				rep.scanned = append(rep.scanned, id)
 				containers[id] = cs
 				running[id] = map[string]bool{}
 				for _, c := range cs {
@@ -195,7 +226,7 @@ func (r *Reaper) scan(ctx context.Context, record bool) (Report, error) {
 				continue
 			}
 			if o.Reason == ReasonMisplaced && !running[o.PlacedOn][o.Name] {
-				o.Skip = SkipNoRunningCopy
+				o.Skip, o.OnlyCopy = SkipNoRunningCopy, true
 			}
 			add(o)
 		}
@@ -203,6 +234,7 @@ func (r *Reaper) scan(ctx context.Context, record bool) (Report, error) {
 	if r.Volumes != nil {
 		vols, err := r.Volumes.ListNamedVolumes(ctx)
 		if err != nil {
+			rep.VolumesError = "the volumes on this server could not be listed"
 			r.Logger.Warn("orphans: volumes not scanned", slog.String("error", err.Error()))
 		} else {
 			for _, v := range vols {
@@ -230,6 +262,11 @@ func (r *Reaper) scan(ctx context.Context, record bool) (Report, error) {
 	if desired.Empty() && len(rep.Findings) > 0 {
 		rep.Halted = "nothing is desired at all; refusing to remove anything until an operator confirms"
 	}
+	if why := held.halted(); why != "" {
+		rep.Halted = why
+	}
+	r.lateServer.Store(held.state() == HoldClosed && rep.AfterRestore == HoldOpen)
+	r.noteScan(rep, held.state())
 	sort.Slice(rep.Findings, func(i, j int) bool {
 		a, b := rep.Findings[i], rep.Findings[j]
 		if a.NodeID != b.NodeID {
@@ -258,6 +295,11 @@ func (r *Reaper) Reap(ctx context.Context, dryRun bool) (Report, error) {
 		}
 		if removed >= r.Config.MaxPerPass {
 			rep.Halted = fmt.Sprintf("per-pass limit of %d reached; the rest is removed on later passes", r.Config.MaxPerPass)
+			break
+		}
+		// Read again right before each removal: a restore may have started since the scan.
+		if why := r.loadHold().halted(); why != "" {
+			rep.Halted = why
 			break
 		}
 		if err := r.remove(ctx, f.Orphan); err != nil {
@@ -384,6 +426,12 @@ func (c *Controller) Name() string { return "orphans/reaper" }
 func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	mode := c.reaper.Config.Mode
 	if mode == ModeOff {
+		// Names and networks stay held after a restore until a scan finished, also when nothing is reaped.
+		if c.reaper.loadHold().state() != HoldNone && c.reaper.due() {
+			if _, err := c.reaper.Scan(ctx); err != nil {
+				return result(reconcile.ConditionFalse, "ScanFailed", err.Error()), fmt.Errorf("orphans/reaper: %w", err)
+			}
+		}
 		return result(reconcile.ConditionTrue, "Disabled", ""), nil
 	}
 	if !c.reaper.due() {
@@ -396,6 +444,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if len(rep.Failed) > 0 {
 		msg := fmt.Sprintf("%d orphan(s) could not be removed, first: %s: %s", len(rep.Failed), rep.Failed[0].Name, rep.Failed[0].Error)
 		return result(reconcile.ConditionTrue, "ReapFailed", msg), fmt.Errorf("orphans/reaper: %s", msg)
+	}
+	if rep.Halted != "" && (rep.AfterRestore == HoldOpen || rep.AfterRestore == HoldUnreadable) {
+		return result(reconcile.ConditionTrue, "HeldAfterRestore", rep.Halted), nil
 	}
 	if mode == ModeDryRun && len(rep.Findings) > 0 {
 		return result(reconcile.ConditionTrue, "DryRun", fmt.Sprintf("%d orphan(s) found, none removed", len(rep.Findings))), nil

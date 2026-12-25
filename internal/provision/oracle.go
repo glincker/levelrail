@@ -645,9 +645,43 @@ func (o *Oracle) publicIP(ctx context.Context, c *httpClient, instanceID string)
 	return ""
 }
 
+// ServerRemoved reports whether the instance is terminated. OCI also answers 404 for a missing permission,
+// so a 404 counts only when the credential can list the compartment and the instance is not in it.
+func (o *Oracle) ServerRemoved(ctx context.Context, id string) (bool, error) {
+	if !validOracleInstanceID(id) {
+		return false, errors.New("provision: oracle instance id is not valid")
+	}
+	regions, err := o.instanceRegions(ctx, id)
+	if err != nil {
+		return false, err
+	}
+	for _, region := range regions {
+		var inst struct {
+			State string `json:"lifecycleState"`
+		}
+		err := o.iaas(region).do(ctx, "GET", "/instances/"+url.PathEscape(id), nil, &inst)
+		if err == nil {
+			return inst.State == "TERMINATED", nil
+		}
+		if !isOracleNotFound(err) {
+			return false, err
+		}
+		rows, err := o.listInstances(ctx, region, o.cred.CompartmentOCID)
+		if err != nil {
+			return false, err
+		}
+		for _, r := range rows {
+			if r.ID == id {
+				return r.State == "TERMINATED", nil
+			}
+		}
+	}
+	return true, nil
+}
+
 // DeleteServer terminates the instance and its boot volume in the instance's
 // own region. A 404 counts as deleted only when the OCID names that region or
-// every subscribed region answered 404.
+// every subscribed region answered 404, and the instance cannot be read there as still alive.
 func (o *Oracle) DeleteServer(ctx context.Context, id string) error {
 	if !validOracleInstanceID(id) {
 		return errors.New("provision: oracle instance id is not valid")
@@ -657,14 +691,39 @@ func (o *Oracle) DeleteServer(ctx context.Context, id string) error {
 		return err
 	}
 	for _, region := range regions {
-		err := o.iaas(region).do(ctx, "DELETE", "/instances/"+url.PathEscape(id)+"?preserveBootVolume=false", nil, nil)
-		var pe *ProviderError
-		if errors.As(err, &pe) && pe.Status == 404 {
-			continue
+		c := o.iaas(region)
+		err := c.do(ctx, "DELETE", "/instances/"+url.PathEscape(id)+"?preserveBootVolume=false", nil, nil)
+		if !isOracleNotFound(err) {
+			return err
 		}
-		return err
+		if err := oracleInstanceGone(ctx, c, id); err != nil {
+			return err
+		}
 	}
 	return nil
+}
+
+func isOracleNotFound(err error) bool {
+	var pe *ProviderError
+	return errors.As(err, &pe) && pe.Status == 404
+}
+
+// oracleInstanceGone reads the instance after a 404 on its delete, because OCI also answers 404 for a missing permission.
+func oracleInstanceGone(ctx context.Context, c *httpClient, id string) error {
+	var inst struct {
+		State string `json:"lifecycleState"`
+	}
+	err := c.do(ctx, "GET", "/instances/"+url.PathEscape(id), nil, &inst)
+	switch {
+	case isOracleNotFound(err):
+		return nil
+	case err != nil:
+		return err
+	case inst.State == "TERMINATING" || inst.State == "TERMINATED":
+		return nil
+	}
+	// Not a ProviderError: callers read a 404 in the chain as already deleted.
+	return errors.New("provision: oracle refused the delete and the instance still exists, check that the credential may terminate instances")
 }
 
 // FindServerByTag returns a live instance carrying the provision row id tag,

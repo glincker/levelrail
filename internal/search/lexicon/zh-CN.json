@@ -1,0 +1,88 @@
+{
+  "stopwords": [
+    "的",
+    "了",
+    "我",
+    "我的",
+    "请",
+    "帮我",
+    "吗",
+    "一下",
+    "把",
+    "到",
+    "给",
+    "在"
+  ],
+  "phrases": {},
+  "verbs": {
+    "部署": "deploy",
+    "发布": "deploy",
+    "重启": "restart",
+    "重新启动": "restart",
+    "启动": "start",
+    "开启": "start",
+    "停止": "stop",
+    "关闭": "stop",
+    "回滚": "rollback",
+    "添加": "add",
+    "增加": "add",
+    "绑定": "add",
+    "删除": "remove",
+    "移除": "remove",
+    "创建": "create",
+    "新建": "create",
+    "备份": "backup",
+    "日志": "logs",
+    "查看": "show",
+    "显示": "show",
+    "打开": "show",
+    "为什么": "diagnose",
+    "为何": "diagnose",
+    "排查": "diagnose",
+    "诊断": "diagnose",
+    "重新部署": "deploy",
+    "停掉": "stop",
+    "关掉": "stop",
+    "删掉": "remove",
+    "回退": "rollback"
+  },
+  "states": {
+    "挂了": "failing",
+    "宕机": "failing",
+    "打不开": "failing",
+    "无法访问": "failing",
+    "崩溃": "failing",
+    "失败": "failed",
+    "出错": "failed",
+    "运行中": "running",
+    "正常": "running",
+    "已停止": "stopped",
+    "停了": "stopped",
+    "不正常": "failing",
+    "无法启动": "failing",
+    "启动失败": "failed"
+  },
+  "kinds": {
+    "网站": "app",
+    "应用": "app",
+    "服务": "app",
+    "数据库": "database",
+    "节点": "node",
+    "域名": "domain",
+    "部署记录": "deployment",
+    "项目": "project",
+    "证书": "certificate"
+  },
+  "time": {
+    "今天": {
+      "back": 0
+    },
+    "昨天": {
+      "back": 1,
+      "days": 1
+    },
+    "上周": {
+      "back": 7
+    }
+  }
+}

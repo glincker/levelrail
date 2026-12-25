@@ -17,7 +17,7 @@ func envMap(m map[string]string) func(string) (string, bool) {
 
 func TestResolveToken_Precedence(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "levelrail-mcp-test-no-such-config-dir"
 
 	tests := []struct {
@@ -42,7 +42,7 @@ func TestResolveToken_Precedence(t *testing.T) {
 
 func TestResolveAPIURL_Precedence(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "levelrail-mcp-test-no-such-config-dir"
 
 	tests := []struct {
@@ -68,7 +68,7 @@ func TestResolveAPIURL_Precedence(t *testing.T) {
 // Operators who already ran the CLI login need no second setup: its credentials are the fallback.
 func TestResolveToken_FallsBackToCLICredentials(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 
 	dir := filepath.Join(home, ".config", cliProg)
 	if err := os.MkdirAll(dir, 0o750); err != nil {
@@ -94,7 +94,7 @@ func TestResolveToken_FallsBackToCLICredentials(t *testing.T) {
 // fallback (checked first, in resolveToken's loop order).
 func TestResolveToken_OwnCredentialsWinOverCLI(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "levelrail-mcp-test-own-config"
 
 	for _, entry := range []struct {

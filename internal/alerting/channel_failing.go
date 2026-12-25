@@ -31,6 +31,9 @@ type channelWatchStore interface {
 	ChannelFailStreak(ctx context.Context, channelID string, limit int) (int, string, error)
 	RecordHistory(ctx context.Context, e HistoryEntry) error
 	ListHistory(ctx context.Context, f HistoryFilter) ([]HistoryEntry, error)
+	ListNotificationDeliveries(ctx context.Context, channelID string, limit int, before *time.Time) ([]NotificationDelivery, error)
+	GetChannelQuietHours(ctx context.Context, channelID string) (*QuietHours, error)
+	GetRule(ctx context.Context, id string) (*Rule, error)
 }
 
 // NoticeSender sends a plain-text notice through one channel. *DeployDispatcher satisfies it.
@@ -42,6 +45,7 @@ type NoticeSender interface {
 type ChannelWatch struct {
 	store     channelWatchStore
 	sender    NoticeSender
+	owners    AlertRouteSource
 	threshold func(ctx context.Context) int
 	logger    *slog.Logger
 	mu        sync.Mutex
@@ -82,6 +86,7 @@ func (w *ChannelWatch) isFiring(ctx context.Context, channelID string) (bool, er
 }
 
 // Check raises, or clears, the failing item for channelID from its delivery records.
+// Clearing it also tells the channel which alerts it missed.
 func (w *ChannelWatch) Check(ctx context.Context, channelID string) error {
 	w.mu.Lock()
 	if w.running[channelID] {
@@ -119,12 +124,7 @@ func (w *ChannelWatch) Check(ctx context.Context, channelID string) error {
 		ResourceID: channelID, Severity: "warning", ChannelID: channelID,
 	}
 	if streak == 0 {
-		if !firing {
-			return nil
-		}
-		entry.Event, entry.Outcome = EventResolved, OutcomeSent
-		entry.Detail = fmt.Sprintf("Channel %s (%s) delivered again", ch.Name, ch.Kind)
-		return w.store.RecordHistory(ctx, entry)
+		return w.recovered(ctx, *ch, entry)
 	}
 	if streak < need || firing {
 		return nil
@@ -153,11 +153,16 @@ func (w *ChannelWatch) sendFallback(ctx context.Context, failing NotificationCha
 		if bad, err := w.isFiring(ctx, c.ID); err != nil || bad {
 			continue
 		}
-		if err := w.sender.SendSystemNotice(ctx, c, text); err == nil {
+		if err := w.sender.SendSystemNotice(adminOnlyPush(ctx), c, text); err == nil {
 			return c.Name
 		}
 	}
 	return ""
+}
+
+// adminOnlyPush drops the audience and link of the delivery that triggered a notice about a channel.
+func adminOnlyPush(ctx context.Context) context.Context {
+	return WithPushLink(WithPushAudience(ctx, PushAudience{}), PushLink{})
 }
 
 // redactedLastError keeps a short error with URLs and secrets removed, so a webhook address never reaches the inbox.

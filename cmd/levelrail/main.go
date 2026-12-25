@@ -170,6 +170,13 @@ func main() {
 		}
 		return
 	}
+	if len(os.Args) > 1 && os.Args[1] == localRelayCommand {
+		if err := runLocalRelay(); err != nil {
+			logger.Error("local-relay failed", slog.String("error", err.Error()))
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) > 1 && os.Args[1] == "credential-broker" {
 		if err := runCredentialBroker(logger); err != nil {
 			logger.Error("credential-broker failed", slog.String("error", err.Error()))

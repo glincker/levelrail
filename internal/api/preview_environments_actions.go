@@ -6,10 +6,12 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
 )
@@ -19,6 +21,8 @@ const (
 	auditPreviewStop     = "preview.stop"
 	auditPreviewWake     = "preview.wake"
 )
+
+const previewBeingRemoved = "this preview is being removed: tear it down again to retry what is left"
 
 type redeployPreviewRequest struct {
 	// SHA, when set, must equal the head commit this preview last recorded.
@@ -77,6 +81,10 @@ func (rt *Router) handleRedeployPreviewEnvironment(w http.ResponseWriter, r *htt
 		writeError(w, http.StatusConflict, "this preview is already deploying")
 		return
 	}
+	if previewRemovalPending(*preview) {
+		writeError(w, http.StatusConflict, previewBeingRemoved)
+		return
+	}
 	if sha := strings.TrimSpace(req.SHA); sha != "" && !strings.EqualFold(sha, preview.HeadSHA) {
 		writeError(w, http.StatusConflict, "sha does not match this preview's latest known head commit")
 		return
@@ -114,18 +122,22 @@ func (rt *Router) handleRedeployPreviewEnvironment(w http.ResponseWriter, r *htt
 	}()
 	rt.auditNamedChange(r, auditPreviewRedeploy, previewActionPath(preview), http.StatusAccepted)
 
-	writeJSON(w, http.StatusAccepted, rt.toPreviewEnvironmentResource(ctx, *preview, rt.previewTTLFor(rt.previewSettings(ctx, name))))
+	writeJSON(w, http.StatusAccepted, rt.toPreviewEnvironmentResource(ctx, *preview, rt.previewTTLFor(rt.previewSettings(ctx, name)), rt.previewMailReader(r)))
 }
 
 // redeployRunner returns the deploy to run for one preview, or a refusal. An image preview reuses
 // the image its service runs now; a git preview reuses its recorded head commit.
 func (rt *Router) redeployRunner(ctx context.Context, p store.PreviewEnvironment, gs store.GitSource) (func(context.Context), int, string) {
 	if isImagePreview(p) {
-		svc, err := rt.apps.GetDesiredService(ctx, p.PreviewAppID)
-		if err != nil || svc.Image == "" {
+		req := createPreviewRequest{PRNumber: p.PRNumber, Branch: p.Branch, SHA: p.HeadSHA}
+		if isGroupedPreviewSource(gs) {
+			req.Images = rt.recordedPreviewImages(ctx, p.PreviewAppID, gs)
+		} else if svc, err := rt.apps.GetDesiredService(ctx, p.PreviewAppID); err == nil {
+			req.Image = svc.Image
+		}
+		if req.Image == "" && len(req.Images) == 0 {
 			return nil, http.StatusConflict, "the image this preview ran is no longer recorded: create it again"
 		}
-		req := createPreviewRequest{PRNumber: p.PRNumber, Image: svc.Image, Branch: p.Branch, SHA: p.HeadSHA}
 		return func(dctx context.Context) {
 			_, status, msg := rt.deployPreviewFromImage(context.WithValue(dctx, previewNoEvictKey{}, true), p.AppName, gs, req)
 			if status >= http.StatusBadRequest {
@@ -150,6 +162,27 @@ func (rt *Router) redeployRunner(ctx context.Context, p store.PreviewEnvironment
 	return func(dctx context.Context) {
 		rt.deployPreviewEnvironment(dctx, p.AppName, gs, ev, p.IsFork)
 	}, 0, ""
+}
+
+// recordedPreviewImages are the images the services of a grouped preview run now, by service key.
+// Services with a fixed image in app.yaml are left out, so a redeploy follows that file.
+func (rt *Router) recordedPreviewImages(ctx context.Context, previewAppID string, gs store.GitSource) map[string]string {
+	members, err := rt.composeMembers(ctx, previewAppID)
+	if err != nil {
+		return nil
+	}
+	images := map[string]string{}
+	for _, m := range withoutPreviewMail(members) {
+		key, ok := strings.CutPrefix(m.Name, previewAppID+"-")
+		if !ok || m.Image == "" {
+			continue
+		}
+		if svc, known := gs.Services[key]; len(gs.Services) > 0 && (!known || svc.Build.Type == spec.BuildImage) {
+			continue
+		}
+		images[key] = m.Image
+	}
+	return images
 }
 
 // previewServiceNames lists the service names that make up one preview.
@@ -177,22 +210,32 @@ func (rt *Router) previewServiceNames(ctx context.Context, previewAppID string) 
 
 // previewStopped reports whether every service of the preview is suspended. A lookup failure reads as running.
 func (rt *Router) previewStopped(ctx context.Context, p store.PreviewEnvironment) bool {
-	names, err := rt.previewServiceNames(ctx, p.PreviewAppID)
+	services, err := rt.previewServices(ctx, p.PreviewAppID)
+	return err == nil && allSuspended(services)
+}
+
+func allSuspended(services []store.DesiredService) bool {
+	return len(services) > 0 && !slices.ContainsFunc(services, func(s store.DesiredService) bool { return !s.Suspended })
+}
+
+// previewServices loads the services that make up one preview, none for a static or unbuilt one.
+func (rt *Router) previewServices(ctx context.Context, previewAppID string) ([]store.DesiredService, error) {
+	names, err := rt.previewServiceNames(ctx, previewAppID)
 	if err != nil {
-		return false
+		return nil, err
 	}
-	found := 0
+	out := make([]store.DesiredService, 0, len(names))
 	for _, n := range names {
 		svc, err := rt.apps.GetDesiredService(ctx, n)
-		if err != nil {
+		if errors.Is(err, store.ErrServiceNotFound) {
 			continue
 		}
-		if !svc.Suspended {
-			return false
+		if err != nil {
+			return nil, fmt.Errorf("load service %q: %w", n, err)
 		}
-		found++
+		out = append(out, *svc)
 	}
-	return found > 0
+	return out, nil
 }
 
 // handleStopPreviewEnvironment suspends every service of one preview and keeps its row and TTL.
@@ -213,8 +256,12 @@ func (rt *Router) setPreviewSuspended(w http.ResponseWriter, r *http.Request, st
 		return
 	}
 	resp := func() {
-		out := rt.toPreviewEnvironmentResource(ctx, *preview, rt.previewTTLFor(rt.previewSettings(ctx, preview.AppName)))
+		out := rt.toPreviewEnvironmentResource(ctx, *preview, rt.previewTTLFor(rt.previewSettings(ctx, preview.AppName)), rt.previewMailReader(r))
 		writeJSON(w, http.StatusOK, out)
+	}
+	if previewRemovalPending(*preview) {
+		writeError(w, http.StatusConflict, previewBeingRemoved)
+		return
 	}
 	if preview.Status != store.PreviewStatusActive && preview.Status != store.PreviewStatusFailed {
 		writeError(w, http.StatusConflict, fmt.Sprintf("a preview that is %s cannot be stopped or woken", preview.Status))
@@ -229,8 +276,23 @@ func (rt *Router) setPreviewSuspended(w http.ResponseWriter, r *http.Request, st
 		rt.internalError(w, "api: preview "+action+": list services", err, slog.String("preview_app", preview.PreviewAppID))
 		return
 	}
+	if !stop {
+		// All of them first, so that a held one does not leave the preview half started.
+		for _, n := range names {
+			if hold, err := rt.volumeWorkHold(ctx, n); err != nil {
+				rt.internalError(w, "api: preview "+action+": look for volume work", err, slog.String("service", n))
+				return
+			} else if hold != "" {
+				writeError(w, http.StatusConflict, n+": "+hold)
+				return
+			}
+		}
+	}
 	for _, n := range names {
-		if err := rt.apps.UpdateServiceSuspended(ctx, n, stop); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+		if err := rt.apps.UpdateServiceSuspended(ctx, n, stop); errors.Is(err, store.ErrStartHeldByVolumeWork) {
+			writeError(w, http.StatusConflict, n+": "+msgVolumeWorkBegan)
+			return
+		} else if err != nil && !errors.Is(err, store.ErrServiceNotFound) {
 			rt.internalError(w, "api: preview "+action+": update service", err, slog.String("service", n))
 			return
 		}

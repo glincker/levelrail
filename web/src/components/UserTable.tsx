@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  CircleCheckGlassIcon,
   EllipsisGlassIcon,
   IdCardLanyardGlassIcon,
   KeyGlassIcon,
@@ -11,7 +12,15 @@ import {
 } from '@thesvg/ui-react'
 import { formatDate } from '../lib/format'
 import { Badge } from './ui/badge'
+import { Input } from './ui/input'
+import {
+  USER_STATES,
+  countUsers,
+  filterUsers,
+  type UserState,
+} from './access/userFilter'
 import { Button } from './ui/button'
+import { ConfirmDialog } from './ui/confirm-dialog'
 import { DataListRow } from './ui/data-list-row'
 import {
   DropdownMenu,
@@ -21,7 +30,7 @@ import {
 } from './ui/dropdown-menu'
 import { EmptyState } from './ui/empty-state'
 import { SectionCard } from './ui/section-card'
-import { RemoveUserDialog } from './RemoveUserDialog'
+import { toast } from './ui/toast'
 import { ResetTwoFactorDialog } from './ResetTwoFactorDialog'
 import { RequirePasswordChangeDialog } from './RequirePasswordChangeDialog'
 import { EditUserAbilitiesDialog } from './EditUserAbilitiesDialog'
@@ -31,16 +40,25 @@ import { useIsRoot } from '../hooks/useIsRoot'
 import { isFeatureVisible } from '../lib/experimental'
 import { useAuthUsername } from '../hooks/useAuthUsername'
 import { ABILITY_BADGE_VARIANT } from '../types/token'
+import { useEnableUser } from '../queries/userOffboarding'
 import type { UserResource } from '../queries/users'
 import { formatDateTime } from '@/lib/formatDate'
 
-type UserDialog = 'role' | 'abilities' | 'password' | 'twofactor' | 'remove'
+const OffboardUserDialog = lazy(() => import('./access/OffboardUserDialog'))
+
+type UserDialog = 'role' | 'abilities' | 'password' | 'twofactor' | 'enable'
 
 export function UserTable({ users }: { users: UserResource[] }) {
   const { t } = useTranslation('settings')
   // Client-side "who am I" only decides which controls render; the server
   // enforces the real self-lockout rule on PUT .../abilities.
   const ownEmail = useAuthUsername()
+  const { t: ta } = useTranslation('access')
+  const [query, setQuery] = useState('')
+  const [state, setState] = useState<UserState>('all')
+  // Held here, not in the row: the row leaves the list before the result is read.
+  const [leaving, setLeaving] = useState<UserResource | null>(null)
+  const shown = filterUsers(users, query, state)
 
   if (users.length === 0) {
     return (
@@ -57,20 +75,84 @@ export function UserTable({ users }: { users: UserResource[] }) {
       icon={<UsersGlassIcon className="size-5" />}
       title={t('usersPage.table.label')}
     >
+      {users.length > 1 ? (
+        <div className="flex flex-wrap items-center gap-2 pb-3">
+          <Input
+            type="search"
+            className="w-full sm:w-64"
+            aria-label={ta('userFilter.search')}
+            placeholder={ta('userFilter.search')}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value)
+            }}
+          />
+          <div
+            role="group"
+            aria-label={ta('userFilter.label')}
+            className="flex flex-wrap gap-1"
+          >
+            {USER_STATES.filter(
+              (s) => s === 'all' || s === state || countUsers(users, s) > 0,
+            ).map((s) => (
+              <Button
+                key={s}
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-pressed={state === s}
+                className="aria-pressed:border-state-accent aria-pressed:bg-state-selected"
+                onClick={() => {
+                  setState(s)
+                }}
+              >
+                {ta(`userFilter.states.${s}`)} ({countUsers(users, s)})
+              </Button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      {shown.length === 0 ? (
+        <p role="status" className="py-4 text-sm text-muted-foreground">
+          {ta('userFilter.noMatch')}
+        </p>
+      ) : null}
       <ul aria-label={t('usersPage.table.label')}>
-        {users.map((user) => (
+        {shown.map((user) => (
           <UserRow
             key={user.id}
             user={user}
             isSelf={ownEmail !== null && ownEmail === user.email}
+            onRemove={() => {
+              setLeaving(user)
+            }}
           />
         ))}
       </ul>
+      {leaving ? (
+        <Suspense fallback={null}>
+          <OffboardUserDialog
+            key={leaving.id}
+            user={leaving}
+            onClose={() => {
+              setLeaving(null)
+            }}
+          />
+        </Suspense>
+      ) : null}
     </SectionCard>
   )
 }
 
-function UserRow({ user, isSelf }: { user: UserResource; isSelf: boolean }) {
+function UserRow({
+  user,
+  isSelf,
+  onRemove,
+}: {
+  user: UserResource
+  isSelf: boolean
+  onRemove: () => void
+}) {
   const { t } = useTranslation('settings')
   const { t: ta } = useTranslation('access')
   const isRoot = useIsRoot()
@@ -78,6 +160,8 @@ function UserRow({ user, isSelf }: { user: UserResource; isSelf: boolean }) {
   const canAssignRoles = isRoot && isFeatureVisible('access-roles', features)
   const canRequirePassword =
     isRoot && (user.has_password || user.must_change_password)
+  const canEnable = isRoot && user.disabled && !isSelf
+  const enable = useEnableUser()
   const [dialog, setDialog] = useState<UserDialog | null>(null)
 
   function dialogProps(kind: UserDialog) {
@@ -210,12 +294,17 @@ function UserRow({ user, isSelf }: { user: UserResource; isSelf: boolean }) {
                   {t('usersPage.twoFactorReset.title')}
                 </DropdownMenuItem>
               ) : null}
-              <DropdownMenuItem
-                className="text-destructive"
-                onClick={() => {
-                  setDialog('remove')
-                }}
-              >
+              {canEnable ? (
+                <DropdownMenuItem
+                  onClick={() => {
+                    setDialog('enable')
+                  }}
+                >
+                  <CircleCheckGlassIcon size="1.4em" />
+                  {ta('offboarding.enable.action')}
+                </DropdownMenuItem>
+              ) : null}
+              <DropdownMenuItem className="text-destructive" onClick={onRemove}>
                 <TrashGlassIcon size="1.4em" />
                 {t('usersPage.table.remove')}
               </DropdownMenuItem>
@@ -223,6 +312,33 @@ function UserRow({ user, isSelf }: { user: UserResource; isSelf: boolean }) {
           </DropdownMenu>
         }
       />
+      {canEnable ? (
+        <ConfirmDialog
+          open={dialog === 'enable'}
+          onOpenChange={(open) => {
+            setDialog(open ? 'enable' : null)
+            if (!open) enable.reset()
+          }}
+          title={ta('offboarding.enable.title', { email: user.email })}
+          description={ta('offboarding.enable.body')}
+          confirmLabel={ta('offboarding.enable.confirm')}
+          pendingLabel={ta('offboarding.enable.running')}
+          cancelLabel={ta('offboarding.enable.cancel')}
+          pending={enable.isPending}
+          error={enable.error?.message}
+          onConfirm={() => {
+            enable.mutate(user.id, {
+              onSuccess: () => {
+                setDialog(null)
+                toast.add({
+                  title: ta('offboarding.enable.done', { email: user.email }),
+                  type: 'success',
+                })
+              },
+            })
+          }}
+        />
+      ) : null}
       {!isSelf && canAssignRoles ? (
         <UserRoleDialog user={user} controlled={dialogProps('role')} />
       ) : null}
@@ -244,7 +360,6 @@ function UserRow({ user, isSelf }: { user: UserResource; isSelf: boolean }) {
           controlled={dialogProps('twofactor')}
         />
       ) : null}
-      <RemoveUserDialog user={user} controlled={dialogProps('remove')} />
     </>
   )
 }

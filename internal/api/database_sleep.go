@@ -149,6 +149,8 @@ func (rt *Router) writeDatabaseSleepError(w http.ResponseWriter, logContext, nam
 	switch {
 	case errors.Is(err, store.ErrDatabaseNotFound):
 		writeError(w, http.StatusNotFound, "database not found")
+	case errors.Is(err, store.ErrDatabaseUpgradeActive):
+		writeError(w, http.StatusConflict, databaseUpgradingMessage)
 	case errors.As(err, &blocked):
 		writeJSON(w, http.StatusConflict, databaseSleepRefusal{Error: blocked.Error(), Blockers: blocked.Blockers})
 	case errors.Is(err, dbsleep.ErrBusy):

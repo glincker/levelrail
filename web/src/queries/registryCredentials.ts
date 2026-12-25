@@ -402,18 +402,20 @@ export function useRefreshDockerHubLimits(id: string) {
   })
 }
 
-export interface ReplaceDockerHubTokenRequest {
+export interface UpdateRegistryCredentialRequest {
   id: string
   name: string
   registry_host: string
   username: string
-  password: string
+  // Omit to keep the stored password. expires_at is replaced, so resend it.
+  password?: string
+  expires_at?: string
 }
 
 // PUT /api/v1/registry-credentials/{id}: the server verifies a Docker Hub
 // token before storing it and answers 400 when Docker Hub rejects it.
-export async function replaceDockerHubToken(
-  req: ReplaceDockerHubTokenRequest,
+export async function updateRegistryCredential(
+  req: UpdateRegistryCredentialRequest,
 ): Promise<RegistryCredential> {
   const { id, ...body } = req
   const res = await fetch(
@@ -427,20 +429,25 @@ export async function replaceDockerHubToken(
   if (!res.ok) {
     throw new ApiError(
       res.status,
-      await readErrorMessage(res, `replace token failed: ${res.status}`),
+      await readErrorMessage(
+        res,
+        `update registry credential failed: ${res.status}`,
+      ),
     )
   }
   return (await res.json()) as RegistryCredential
 }
 
-export function useReplaceDockerHubToken() {
+export function useUpdateRegistryCredential() {
   const queryClient = useQueryClient()
   return useMutation<
     RegistryCredential,
     ApiError,
-    ReplaceDockerHubTokenRequest
+    UpdateRegistryCredentialRequest
   >({
-    mutationFn: replaceDockerHubToken,
+    mutationFn: updateRegistryCredential,
+    // The variables carry the password, so drop them as soon as unused.
+    gcTime: 0,
     onSuccess: (_data, vars) => {
       void queryClient.invalidateQueries({
         queryKey: registryCredentialKeys.dockerHub(vars.id),

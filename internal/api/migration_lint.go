@@ -144,22 +144,35 @@ func (rt *Router) migrationLintNote(ctx context.Context, svc store.DesiredServic
 // migrationLintGate vets a new deploy, never a rollback. It returns the note to record, and ok=false
 // after writing the refusal: block mode with findings, or findings while the mode cannot be read.
 func (rt *Router) migrationLintGate(w http.ResponseWriter, r *http.Request, svc store.DesiredService) (note string, ok bool) {
-	res := rt.migrationLint(r.Context(), svc)
-	if len(res.Findings) == 0 {
-		return "", true
-	}
-	mode, err := rt.migrationLintMode(r.Context())
-	if err != nil {
+	note, refusal, err := rt.migrationLintVerdict(r.Context(), svc)
+	switch {
+	case err != nil:
 		rt.logger.Error("api: refused a deploy, migration check mode unreadable", slog.String("name", svc.Name), slog.String("error", err.Error()))
-		writeError(w, http.StatusServiceUnavailable, "the migration safety check mode could not be read, so this deploy was refused. "+migrationlint.Summary(res))
+		writeError(w, http.StatusServiceUnavailable, "the migration safety check mode could not be read, so this deploy was refused. "+note)
 		return "", false
+	case refusal != "":
+		writeError(w, http.StatusConflict, refusal)
+		return "", false
+	}
+	return note, true
+}
+
+// migrationLintVerdict is migrationLintGate for a deploy with no request. An error means there are findings,
+// named by note, and the mode cannot be read; a refusal means block mode.
+func (rt *Router) migrationLintVerdict(ctx context.Context, svc store.DesiredService) (note, refusal string, err error) {
+	res := rt.migrationLint(ctx, svc)
+	if len(res.Findings) == 0 {
+		return "", "", nil
+	}
+	mode, err := rt.migrationLintMode(ctx)
+	if err != nil {
+		return migrationlint.Summary(res), "", err
 	}
 	switch mode {
 	case migrationlint.ModeOff:
-		return "", true
+		return "", "", nil
 	case migrationlint.ModeBlock:
-		writeError(w, http.StatusConflict, "the migration safety check blocked this deploy. "+migrationlint.Report(res))
-		return "", false
+		return "", "the migration safety check blocked this deploy. " + migrationlint.Report(res), nil
 	}
-	return migrationlint.Summary(res), true
+	return migrationlint.Summary(res), "", nil
 }

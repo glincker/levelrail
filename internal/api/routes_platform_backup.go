@@ -139,12 +139,20 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/backups/drills/{id}", rt.requireAbility(AbilityRead, rt.handleGetBackupDrill))
 	mux.HandleFunc("POST /api/v1/backups/drill", rt.requireAbility(AbilityWriteSensitive, rt.handleBackupDrillLatest))
 	mux.HandleFunc("POST /api/v1/backups/drills", rt.requireAbility(AbilityWriteSensitive, rt.handleStartBackupDrill))
+	// Stop a running backup. A paused app is resumed and its post-backup hook still runs before the run ends as canceled.
+	mux.HandleFunc("POST /api/v1/backups/runs/{id}/cancel", rt.requireAbility(AbilityWriteSensitive, rt.handleCancelBackup))
+	// Stop a running restore drill and delete its scratch copy.
+	mux.HandleFunc("POST /api/v1/backups/drills/{id}/cancel", rt.requireAbility(AbilityWriteSensitive, rt.handleCancelBackupDrill))
+	// Stop a running restore. Refused with 409 once it has started to replace data.
+	mux.HandleFunc("POST /api/v1/backups/restores/{id}/cancel", rt.requireAbility(AbilityRoot, rt.handleCancelRestore))
 	mux.HandleFunc("POST /api/v1/backups/protection/refresh", rt.requireAbility(AbilityWriteSensitive, rt.handleRefreshBackupProtection))
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/growth-check", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleVolumeGrowCheck))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/size-history", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleVolumeSizeHistory))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backup-policy", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetVolumeBackupPolicy))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/volumes/{volume}/backup-policy", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetVolumeBackupPolicy))
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleRetentionPreview))
+	// Measure what a set of exclude paths would leave out of the next backup: read:sensitive like browsing the files.
+	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backup-policy/exclude-check", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleVolumeExcludeCheck))
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/restore-to", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleVolumeRestoreTo))
 	// Restore proof of one app: newest passed restore drill of each volume and database.
 	mux.HandleFunc("GET /api/v1/apps/{name}/restore-proof", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppRestoreProof))
@@ -154,6 +162,8 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/download", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleDownloadVolumeBackup))
 	// Browse one directory of a backup, or download it with archive=tar.gz: read:sensitive like the full download.
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleListVolumeBackupFiles))
+	// Compare a backup with the live files: what a restore would add, overwrite and delete. Changes nothing.
+	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/restore-preview", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleVolumeRestorePreview))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleDeleteVolumeBackup))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handlePinVolumeBackup))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleUnpinVolumeBackup))
@@ -207,6 +217,9 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/databases/{name}/import", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleDatabaseImport))
 	mux.HandleFunc("POST /api/v1/databases/{name}/restore-as-new", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleCloneRestore))
 	mux.HandleFunc("GET /api/v1/databases/{name}/clone-restores", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListCloneRestores))
+	// Restore one table of a backup under a new name: root like the other writes into a live database.
+	mux.HandleFunc("POST /api/v1/databases/{name}/restore-table", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleRestoreDatabaseTable))
+	mux.HandleFunc("GET /api/v1/databases/{name}/table-restores", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListTableRestores))
 	// Branch (database_branch.go): a new independent database from a backup or point in time, same tier as restore-as-new.
 	mux.HandleFunc("POST /api/v1/databases/{name}/branches", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleCreateDatabaseBranch))
 	mux.HandleFunc("GET /api/v1/databases/{name}/branches", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListDatabaseBranches))
@@ -216,10 +229,17 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/databases/{name}/branch-capabilities", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleBranchCapabilities))
 	mux.HandleFunc("GET /api/v1/databases/{name}/branches/{branch}", rt.requireAbilityForBranch(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseBranch))
 	mux.HandleFunc("GET /api/v1/databases/{name}/branches/{branch}/schema-diff", rt.requireAbilityForBranch(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetBranchSchemaDiff))
+	// Compares the schemas of two PostgreSQL databases the caller can read and returns the SQL that would make {name} match ?with. The SQL is never run.
+	mux.HandleFunc("GET /api/v1/databases/{name}/schema-compare", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleCompareDatabaseSchemas))
 	mux.HandleFunc("PATCH /api/v1/databases/{name}/branches/{branch}", rt.requireAbilityForBranch(AbilityRoot, dbauthz.ActionWrite, rt.handlePatchDatabaseBranch))
 	mux.HandleFunc("DELETE /api/v1/databases/{name}/branches/{branch}", rt.requireAbilityForBranch(AbilityRoot, dbauthz.ActionAdmin, rt.handleDeleteDatabaseBranch))
 	mux.HandleFunc("POST /api/v1/databases/{name}/branches/{branch}/reset", rt.requireAbilityForBranch(AbilityRoot, dbauthz.ActionAdmin, rt.handleResetDatabaseBranch))
 	mux.HandleFunc("POST /api/v1/databases/{name}/branches/{branch}/promote", rt.requireAbilityForBranch(AbilityRoot, dbauthz.ActionAdmin, rt.handlePromoteDatabaseBranch))
+	// Refresh (database_branch_refresh.go): the same tier as reset, since it copies the parent's data into the branch again.
+	mux.HandleFunc("GET /api/v1/databases/{name}/branches/{branch}/refresh", rt.requireAbilityForBranch(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetBranchRefresh))
+	mux.HandleFunc("PUT /api/v1/databases/{name}/branches/{branch}/refresh", rt.requireAbilityForBranch(AbilityRoot, dbauthz.ActionAdmin, rt.handleSetBranchRefresh))
+	mux.HandleFunc("DELETE /api/v1/databases/{name}/branches/{branch}/refresh", rt.requireAbilityForBranch(AbilityRoot, dbauthz.ActionAdmin, rt.handleDeleteBranchRefresh))
+	mux.HandleFunc("POST /api/v1/databases/{name}/branches/{branch}/refresh/run", rt.requireAbilityForBranch(AbilityRoot, dbauthz.ActionAdmin, rt.handleRunBranchRefresh))
 
 	// Object-storage attachment per app: AbilityWriteSensitive, it decides which bucket credentials
 	// the container receives. No GET: handleGetApp already returns storage_target_id.

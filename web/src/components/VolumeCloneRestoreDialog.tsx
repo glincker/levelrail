@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon } from '@thesvg/ui-react'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
-import { Field, FieldLabel } from '@/components/ui/field'
+import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
+import { appVolumePrefix, mountableVolumeName } from '../lib/volumeSwitch'
 import { useTriggerVolumeCloneRestore } from '../queries/volumeCloneRestore'
 import type { BackupHistoryRecord } from '../types/backupHistory'
 
@@ -20,9 +22,8 @@ import type { BackupHistoryRecord } from '../types/backupHistory'
 // CloneRestoreDialog's own doc comment gives.
 //
 // Unlike CloneRestoreDialog there is no project/version picker here: a
-// bare Docker volume has neither. The new volume name is optional; left
-// blank, the server generates one (see the started attempt's own
-// new_volume_name in the success toast).
+// bare Docker volume has neither. The name starts as one the app can mount;
+// left blank, the server generates a "clone-" name that it cannot.
 export function VolumeCloneRestoreDialog({
   appName,
   volumeName,
@@ -32,14 +33,15 @@ export function VolumeCloneRestoreDialog({
   volumeName: string
   backup: BackupHistoryRecord
 }) {
+  const { t } = useTranslation('backups')
   const [open, setOpen] = useState(false)
   const [newVolumeName, setNewVolumeName] = useState('')
   const triggerCloneRestore = useTriggerVolumeCloneRestore(appName, volumeName)
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
+    setNewVolumeName(next ? mountableVolumeName(appName, volumeName) : '')
     if (!next) {
-      setNewVolumeName('')
       triggerCloneRestore.reset()
     }
   }
@@ -78,7 +80,6 @@ export function VolumeCloneRestoreDialog({
             </FieldLabel>
             <Input
               id="volume-clone-restore-new-name"
-              placeholder="leave blank to generate a name"
               autoComplete="off"
               spellCheck={false}
               value={newVolumeName}
@@ -86,6 +87,11 @@ export function VolumeCloneRestoreDialog({
                 setNewVolumeName(event.target.value)
               }}
             />
+            <FieldHint>
+              {t('restoreWizard.newNameHint', {
+                prefix: appVolumePrefix(appName),
+              })}
+            </FieldHint>
           </Field>
           {triggerCloneRestore.isError ? (
             <p className="text-sm text-destructive">

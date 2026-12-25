@@ -114,8 +114,8 @@ func TestTeardownPreviewApp_PartialFailure(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetPreviewEnvironmentByAppAndPR() error = %v, want the row to survive a partial teardown", err)
 	}
-	if preview.Status != store.PreviewStatusFailed {
-		t.Errorf("Status = %q, want %q", preview.Status, store.PreviewStatusFailed)
+	if preview.Status != store.PreviewStatusRemoving {
+		t.Errorf("Status = %q, want %q", preview.Status, store.PreviewStatusRemoving)
 	}
 	if preview.StatusReason == "" {
 		t.Errorf("StatusReason is empty, want an explanation naming the undeleted service")
@@ -130,7 +130,7 @@ func TestTeardownPreviewApp_PartialFailure(t *testing.T) {
 	// Retrying with the failure lifted (the manual teardown action's own
 	// real-world use case) must finish the job.
 	rt.apps = db
-	rec = rt.teardownAndRecord(t, "web", 42)
+	rec = rt.teardownAndRecord(t, 42)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("retry teardown: status = %d, body = %s", rec.Code, rec.Body.String())
 	}
@@ -144,11 +144,11 @@ func TestTeardownPreviewApp_PartialFailure(t *testing.T) {
 // state the caller already set up: the webhook path already exercises
 // closed-event teardown, so this helper covers the HTTP-handler path
 // specifically.
-func (rt *Router) teardownAndRecord(t *testing.T, appName string, prNumber int) *httptest.ResponseRecorder {
+func (rt *Router) teardownAndRecord(t *testing.T, prNumber int) *httptest.ResponseRecorder {
 	t.Helper()
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodPost, fmt.Sprintf("/api/v1/apps/%s/previews/%d/teardown", appName, prNumber), nil)
-	req.SetPathValue("name", appName)
+	req := httptest.NewRequest(http.MethodPost, fmt.Sprintf("/api/v1/apps/web/previews/%d/teardown", prNumber), nil)
+	req.SetPathValue("name", "web")
 	req.SetPathValue("number", fmt.Sprintf("%d", prNumber))
 	rt.handleTeardownPreviewEnvironment(rec, req)
 	return rec
@@ -178,6 +178,37 @@ func TestHandleListPreviewEnvironments(t *testing.T) {
 	}
 	if got[0].PRNumber != 42 {
 		t.Errorf("PRNumber = %d, want 42", got[0].PRNumber)
+	}
+}
+
+// A failed read must not look like a preview without databases: removal deletes them.
+func TestHandleListPreviewEnvironments_DatabasesUnknown(t *testing.T) {
+	for _, table := range []string{"preview_ephemeral_databases", "preview_database_isolations"} {
+		t.Run(table, func(t *testing.T) {
+			rt, db, secret, _ := setUpPreviewApp(t)
+			if rec := sendPullRequestWebhook(rt, secret, githubPullRequestBody("opened", 42, "sha1", "main")); rec.Code != http.StatusOK {
+				t.Fatalf("opened: status = %d, body = %s", rec.Code, rec.Body.String())
+			}
+			cookie := loginTestSession(t, rt, db)
+			unknown := func() bool {
+				rec := httptest.NewRecorder()
+				rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/previews", ""))
+				var got []previewEnvironmentResource
+				if err := json.NewDecoder(rec.Body).Decode(&got); err != nil || len(got) != 1 {
+					t.Fatalf("previews = %+v (%v)", got, err)
+				}
+				return got[0].DatabasesUnknown
+			}
+			if unknown() {
+				t.Fatal("databases_unknown is set although the read worked")
+			}
+			if _, err := db.ExecContext(context.Background(), "DROP TABLE "+table); err != nil {
+				t.Fatal(err)
+			}
+			if !unknown() {
+				t.Fatal("databases_unknown is not set after a failed read")
+			}
+		})
 	}
 }
 
@@ -278,7 +309,7 @@ func TestHandleTeardownPreviewEnvironment_ResponseIsPlainText(t *testing.T) {
 		t.Fatalf("opened: status = %d, body = %s", rec.Code, rec.Body.String())
 	}
 
-	rec := rt.teardownAndRecord(t, "web", 42)
+	rec := rt.teardownAndRecord(t, 42)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("teardown: status = %d, body = %s", rec.Code, rec.Body.String())
 	}

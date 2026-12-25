@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -30,6 +31,10 @@ func (rt *Router) deletedNameReserved(ctx context.Context, name string) bool {
 // writeNameTaken answers 409 for a taken app name. A name held by a recently deleted app says
 // why, when it frees and what to do, instead of the fallback text.
 func (rt *Router) writeNameTaken(ctx context.Context, w http.ResponseWriter, name, fallback string) {
+	if name == alerting.DefaultRuleResource {
+		writeError(w, http.StatusConflict, fmt.Sprintf("the name %q is reserved for built-in alerts, pick another name", name))
+		return
+	}
 	if rt.recentlyDeleted() == nil {
 		writeError(w, http.StatusConflict, fallback)
 		return
@@ -157,53 +162,7 @@ func (rt *Router) authorizeAppRestore(w http.ResponseWriter, r *http.Request, e 
 		rt.internalError(w, "api: restore app: read snapshot", err, slog.String("name", e.Name))
 		return false
 	}
-	principalType, principalID, abilities, err := rt.callerPrincipal(r)
-	if err != nil {
-		rt.internalError(w, "api: restore app: resolve caller", err)
-		return false
-	}
-	ref, err := rt.deletedAppEnvironment(r.Context(), svc)
-	if err != nil {
-		rt.internalError(w, "api: restore app: resolve environment", err, slog.String("name", e.Name))
-		return false
-	}
-	vis, err := rt.principalVisibility(r.Context(), principalType, principalID)
-	if err != nil {
-		rt.internalError(w, "api: restore app: resolve visibility", err)
-		return false
-	}
-	if vis.Restricted && (ref == nil || !vis.Allows(ref.ID)) {
-		writeError(w, http.StatusNotFound, "nothing to restore: the undo window has passed or it was never deleted")
-		return false
-	}
-	if scope, _ := callerTeamScope(r.Context()); scope != nil {
-		owner, err := rt.deletedAppOwner(r.Context(), svc)
-		if err != nil {
-			rt.internalError(w, "api: restore app: resolve team", err, slog.String("name", e.Name))
-			return false
-		}
-		role := scope.roleFor(&owner)
-		if role == "" {
-			writeError(w, http.StatusNotFound, "nothing to restore: the undo window has passed or it was never deleted")
-			return false
-		}
-		if !hasAbility(capAbilities(abilities, owner.TeamID, role), AbilityWrite) {
-			writeError(w, http.StatusForbidden, msgTeamRoleTooLow)
-			return false
-		}
-		if protectedDenied(role, AbilityWrite, ref) {
-			writeError(w, http.StatusForbidden, "this environment is protected, restoring needs an admin or owner")
-			return false
-		}
-	}
-	// The route gate is not resource scoped and the app is gone, so apply its snapshot's environment here.
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
-	if err != nil {
-		rt.internalError(w, "api: restore app: load policies", err)
-		return false
-	}
-	if !authorizeResource(abilities, policies, AbilityWrite, "app:"+e.Name, environmentResources(ref)...) {
-		writeError(w, http.StatusForbidden, "a policy denies restoring this app")
+	if !rt.authorizeDeletedAppWrite(w, r, svc, e.Name, "nothing to restore: the undo window has passed or it was never deleted", "restoring") {
 		return false
 	}
 	body, ok := decodeJSON[restoreConfirmBody](w, r, 4096, decodeMessage("restore needs confirm set to the exact app name"))
@@ -216,6 +175,61 @@ func (rt *Router) authorizeAppRestore(w http.ResponseWriter, r *http.Request, e 
 	}
 	if missing := rt.missingRestoreVolume(r.Context(), svc); missing != "" {
 		writeError(w, http.StatusConflict, fmt.Sprintf("volume %q is gone from its node, so the app cannot be restored with its data; restore the volume from a backup first", missing))
+		return false
+	}
+	return true
+}
+
+// authorizeDeletedAppWrite checks team, visibility and policies against the snapshot of a deleted app,
+// whose own rows are gone. gone is the answer for a caller who may not know the app; doing names the act.
+func (rt *Router) authorizeDeletedAppWrite(w http.ResponseWriter, r *http.Request, svc store.DesiredService, name, gone, doing string) bool {
+	principalType, principalID, abilities, err := rt.callerPrincipal(r)
+	if err != nil {
+		rt.internalError(w, "api: deleted app access: resolve caller", err)
+		return false
+	}
+	ref, err := rt.deletedAppEnvironment(r.Context(), svc)
+	if err != nil {
+		rt.internalError(w, "api: deleted app access: resolve environment", err, slog.String("name", name))
+		return false
+	}
+	vis, err := rt.principalVisibility(r.Context(), principalType, principalID)
+	if err != nil {
+		rt.internalError(w, "api: deleted app access: resolve visibility", err)
+		return false
+	}
+	if vis.Restricted && (ref == nil || !vis.Allows(ref.ID)) {
+		writeError(w, http.StatusNotFound, gone)
+		return false
+	}
+	if scope, _ := callerTeamScope(r.Context()); scope != nil {
+		owner, err := rt.deletedAppOwner(r.Context(), svc)
+		if err != nil {
+			rt.internalError(w, "api: deleted app access: resolve team", err, slog.String("name", name))
+			return false
+		}
+		role := scope.roleFor(&owner)
+		if role == "" {
+			writeError(w, http.StatusNotFound, gone)
+			return false
+		}
+		if !hasAbility(capAbilities(abilities, owner.TeamID, role), AbilityWrite) {
+			writeError(w, http.StatusForbidden, msgTeamRoleTooLow)
+			return false
+		}
+		if protectedDenied(role, AbilityWrite, ref) {
+			writeError(w, http.StatusForbidden, "this environment is protected, "+doing+" needs an admin or owner")
+			return false
+		}
+	}
+	// The route gate is not resource scoped and the app is gone, so apply its snapshot's environment here.
+	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
+	if err != nil {
+		rt.internalError(w, "api: deleted app access: load policies", err)
+		return false
+	}
+	if !authorizeResource(abilities, policies, AbilityWrite, "app:"+name, environmentResources(ref)...) {
+		writeError(w, http.StatusForbidden, "a policy denies "+doing+" this app")
 		return false
 	}
 	return true

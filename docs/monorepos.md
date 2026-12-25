@@ -132,6 +132,10 @@ levelrail-cli import repo apply https://github.com/acme/mono --packages api,web 
 
 In the New app wizard, a monorepo lists its packages. Select several and press **Create an app for each selected package**: each app gets the package directory as its build root and its watch paths. `levelrail-cli apps analyze REPO_URL` lists the packages too. See [Import a repository](/import-a-repo).
 
+## As code
+
+Declare one App document per package with the same `source.repository` and its own `build.baseDirectory` and `build.watchPaths`. See the [monorepo template](/iac/templates#monorepo).
+
 ## Limits
 
 - Saved watch paths follow Node package dependencies only. Use dependency filtering to follow Go module dependencies.

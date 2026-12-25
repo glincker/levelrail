@@ -62,7 +62,6 @@
     "markSpam": "スパムとしてマーク",
     "markNotSpam": "スパムではない",
     "remove": "削除",
-    "removeConfirm": "この送信内容を削除しますか?",
     "actionFailed": "変更を保存できませんでした。",
     "loadMore": "さらに読み込む",
     "reason": {
@@ -71,7 +70,49 @@
       "empty": "フィールドなし",
       "manual": "手動でマーク"
     },
-    "testBadge": "テスト"
+    "testBadge": "テスト",
+    "bulk": {
+      "label": "一括操作",
+      "selectShown": "表示中をすべて選択",
+      "select": "{{time}} の送信 {{id}} を選択",
+      "selected": "表示中の {{shown}} 件のうち {{selected}} 件を選択中。",
+      "moreNotLoaded": "古い送信は読み込まれておらず、対象外です。",
+      "deleteTitle_other": "{{form}} から {{count}} 件の送信を削除しますか?",
+      "deleteBody": "この操作は元に戻せません。",
+      "deleteConfirm_other": "{{count}} 件を削除",
+      "exportFirst": "先にこの検索結果を CSV でエクスポート",
+      "title": {
+        "spam": "{{form}} でスパムとしてマーク中",
+        "unspam": "{{form}} でスパム解除中",
+        "delete": "{{form}} から削除中"
+      },
+      "progress": "{{total}} 件中 {{sent}} 件を送信",
+      "keepOpen": "完了するまでこのページを開いたままにしてください。",
+      "done": {
+        "spam_other": "{{count}} 件をスパムとしてマークしました。",
+        "unspam_other": "{{count}} 件のスパム指定を解除しました。",
+        "delete_other": "{{count}} 件を削除しました。"
+      },
+      "gone_other": "{{count}} 件はすでに存在せず、件数に含めていません。",
+      "left_other": "{{count}} 件は確認できませんでした。",
+      "stopped": {
+        "auth": "中止しました: サインアウトされています。残りは送信していません。",
+        "forbidden": "中止しました: このフォームを変更する権限がありません。残りは送信していません。",
+        "limited": "中止しました: リクエストが多すぎます。少し待ってから残りを再試行してください。"
+      },
+      "state": {
+        "gone": "すでに存在しません",
+        "refused": "拒否されました",
+        "unclear": "不明です。受信トレイを確認してください",
+        "notSent": "未送信"
+      },
+      "item": "送信 {{id}}、{{time}}:",
+      "close": "閉じる",
+      "leaveTitle": "この処理を中止しますか?",
+      "leaveBody": "未送信のリクエストは送信されません。実行中のものは完了する場合があります。",
+      "leave": "中止して離れる",
+      "stay": "続行する"
+    }
   },
   "betaHint": "ベータ: フォームの収集は動作しますが、デザイナーと上限は引き続き変更される予定です。",
   "intro": "静的サイトではサーバーコードを実行できません。フォームは、送信内容を保存する公開エンドポイントをサイトに提供します。",

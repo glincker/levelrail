@@ -166,6 +166,9 @@
   },
   "held": {
     "label": "Agent held",
-    "context": "{{agent}} hit its cap: {{reason}}"
+    "context": "{{agent}} hit its cap: {{reason}}",
+    "forgeAccount": "Writes to {{provider}} with account {{connection}}",
+    "forge": "Writes to {{provider}}",
+    "defaultAccount": "default account"
   }
 }

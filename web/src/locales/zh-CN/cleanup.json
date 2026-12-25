@@ -183,7 +183,7 @@
   },
   "unused": {
     "title": "未使用的项目",
-    "noDelete": "此列表仅作报告，不会删除任何内容。",
+    "noDelete": "不会删除任何内容。未使用的数据库可以备份后停止。",
     "stopped_other": "已停止 {{count}} 天",
     "reason": {
       "app_stopped": "应用已停止",
@@ -191,7 +191,60 @@
       "no_reference": "没有任何引用"
     },
     "empty": "目前没有未使用的项目。",
-    "error": "无法加载未使用报告。"
+    "error": "无法加载未使用报告。",
+    "databases": {
+      "unsupported": "此服务器无法检查数据库是否在使用。请先升级。",
+      "noPermission": "停止数据库需要 write:sensitive 权限。",
+      "action": "备份并停止",
+      "actionFor": "备份并停止 {{name}}",
+      "kept_other": "保留 {{count}} 个数据库",
+      "dialog": {
+        "title": "备份并停止 {{name}}",
+        "nothingDeleted": "不会删除任何内容：数据保留在服务器上，数据库可以重新启动。",
+        "schedule": "停止期间，其备份计划（{{schedule}}）会暂停。",
+        "loading": "正在加载备份目标...",
+        "targetError": "无法加载备份目标：{{message}}",
+        "noTarget": "还没有备份目标，因此无法备份。",
+        "addTarget": "添加备份目标",
+        "target": "备份目标",
+        "pickTarget": "选择目标",
+        "typeName": "输入 {{name}} 以确认",
+        "progress": "进度",
+        "keepOpen": "请保持此页面打开",
+        "cancel": "取消",
+        "close": "关闭",
+        "blindSpot_other": "连接频率低于每 {{count}} 天一次或只短暂连接的客户端，可能未被发现。"
+      },
+      "step": {
+        "check": "确认它仍未被使用",
+        "backup": "为主数据库创建新备份",
+        "pin": "固定备份",
+        "stop": "停止数据库"
+      },
+      "state": {
+        "stopped": "已停止",
+        "running": "运行中",
+        "unknown": "无法读取"
+      },
+      "result": {
+        "stopped": "{{name}} 已停止。数据和备份 {{backup}} 均保留，备份已固定。",
+        "changed": "显示计划后数据库发生了变化，因此未执行任何操作。{{detail}}",
+        "unclear": "响应丢失，停止结果不明确。数据库当前状态：{{state}}。备份 {{backup}} 已保留。",
+        "timeout": "备份未按时完成，稍后仍可能完成。",
+        "notSuspended": "服务器没有停止它。",
+        "backupFailed": "备份失败：{{detail}}",
+        "notStopped": "数据库未停止。失败步骤：{{step}}。",
+        "backupKept": "备份 {{backup}} 已创建并保留。",
+        "backupStarted": "备份 {{backup}} 已开始。请在备份历史中查看。",
+        "notPinned": "无法保护它不被清理。"
+      },
+      "start": {
+        "action": "重新启动",
+        "started": "{{name}} 正在重新启动。",
+        "failed": "无法启动。{{detail}}",
+        "unclear": "响应丢失。数据库当前状态：{{state}}。"
+      }
+    }
   },
   "disk": {
     "title": "磁盘",
@@ -247,5 +300,14 @@
       "label": "磁盘已用 {{percent}}%",
       "title": "磁盘超过清理阈值，打开清理中心"
     }
+  },
+  "pressure": {
+    "critical": "磁盘即将写满",
+    "low": "磁盘空间不足",
+    "free": "数据卷剩余 {{size}}（{{percent}}%）。",
+    "reclaimable": "可回收约 {{size}} 未使用的 Docker 数据。",
+    "risk": "空间耗尽后，构建和部署可能会失败。",
+    "seeUsage": "查看磁盘占用",
+    "dismiss": "暂时忽略"
   }
 }

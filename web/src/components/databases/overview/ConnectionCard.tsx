@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { EyeGlassIcon, EyeOffGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -12,12 +11,14 @@ import { buildSnippets, type SnippetTab } from '@/lib/databaseSnippets'
 import { useDatabaseNetwork } from '../../../queries/databaseAccess'
 import type { DatabaseResource } from '../../../types/databaseDetail'
 import { CopyField } from '../../traffic/CopyField'
+import { PasswordReveal } from '../daily/PasswordReveal'
 
 const TABS: SnippetTab[] = ['uri', 'env', 'node', 'python', 'go', 'cli']
 
 export function ConnectionCard({ database }: { database: DatabaseResource }) {
   const { t } = useTranslation('databases')
-  const [reveal, setReveal] = useState(false)
+  const { t: td } = useTranslation('dbDaily')
+  const [password, setPassword] = useState<string | null>(null)
   const network = useDatabaseNetwork(database.name)
   const engine = database.engine
   const tls = network.data?.tls.enabled ?? database.tls_enabled ?? false
@@ -30,7 +31,7 @@ export function ConnectionCard({ database }: { database: DatabaseResource }) {
         user: defaultConnectUser(engine),
         database: engine === 'postgres' ? 'postgres' : '',
         tls,
-        revealPlaceholder: reveal,
+        revealPlaceholder: true,
       })
     : null
   const meshUri = network.data?.mesh
@@ -41,9 +42,14 @@ export function ConnectionCard({ database }: { database: DatabaseResource }) {
         user: defaultConnectUser(engine),
         database: engine === 'postgres' ? 'postgres' : '',
         tls,
-        revealPlaceholder: reveal,
+        revealPlaceholder: true,
       }).uri
     : ''
+  // Encoded for the connection URI, the only place the placeholder appears.
+  const fill = (value: string) =>
+    password === null
+      ? value
+      : value.replace('<password>', () => encodeURIComponent(password))
   const tabs = TABS.filter((id) => (snippets ? snippets[id] !== '' : true))
 
   return (
@@ -55,26 +61,14 @@ export function ConnectionCard({ database }: { database: DatabaseResource }) {
             <Badge variant={tls ? 'success' : 'muted'}>
               {tls ? t('connection.tlsOn') : t('connection.tlsOff')}
             </Badge>
-            <Button
-              size="sm"
-              variant="ghost"
-              aria-pressed={reveal}
-              onClick={() => setReveal((v) => !v)}
-            >
-              {reveal ? (
-                <EyeOffGlassIcon size="1.4em" aria-hidden="true" />
-              ) : (
-                <EyeGlassIcon size="1.4em" aria-hidden="true" />
-              )}
-              {reveal
-                ? t('connection.maskPassword')
-                : t('connection.showPlaceholder')}
-            </Button>
+            <PasswordReveal
+              databaseName={database.name}
+              password={password}
+              onChange={setPassword}
+            />
           </div>
         </div>
-        <p className="text-sm text-muted-foreground">
-          {t('connection.passwordNever')}
-        </p>
+        <p className="text-sm text-muted-foreground">{td('reveal.hint')}</p>
       </CardHeader>
       <CardContent className="space-y-4">
         {network.isPending ? (
@@ -102,7 +96,10 @@ export function ConnectionCard({ database }: { database: DatabaseResource }) {
             {meshUri ? (
               <div className="space-y-1">
                 <p className="text-sm font-medium">{t('connection.forApps')}</p>
-                <CopyField value={meshUri} label={t('connection.forApps')} />
+                <CopyField
+                  value={fill(meshUri)}
+                  label={t('connection.forApps')}
+                />
                 <p className="text-xs text-muted-foreground">
                   {t('connection.forAppsHint')}
                 </p>
@@ -119,7 +116,7 @@ export function ConnectionCard({ database }: { database: DatabaseResource }) {
               {tabs.map((id) => (
                 <TabsContent key={id} value={id} className="pt-2">
                   <CopyField
-                    value={snippets[id]}
+                    value={fill(snippets[id])}
                     label={t(`connection.tab.${id}`, { engine })}
                     multiline={id === 'node' || id === 'python' || id === 'go'}
                   />

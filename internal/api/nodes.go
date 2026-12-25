@@ -109,6 +109,8 @@ type nodeResource struct {
 	ProviderState        string     `json:"provider_state,omitempty"`
 	ProviderWarning      string     `json:"provider_warning,omitempty"`
 	ProviderMissingSince *time.Time `json:"provider_missing_since,omitempty"`
+	// Lifecycle is the one word state of the server, set on list, get, cordon and uncordon.
+	Lifecycle *serverLifecycle `json:"lifecycle,omitempty"`
 }
 
 // nodeAlertStatusResource is alerting.NodeAlertStatus's wire shape: each
@@ -291,6 +293,7 @@ func (rt *Router) handleListNodes(w http.ResponseWriter, r *http.Request) {
 		pendingKeys, _ = hs.ListSSHHostKeyPending(r.Context())
 	}
 	providerLinks := rt.providerLinksByNode(r.Context())
+	deletes := rt.serverDeletes(r.Context(), nodes)
 	out := make([]nodeResource, 0, len(nodes))
 	for _, n := range nodes {
 		res := toNodeResource(n)
@@ -302,6 +305,7 @@ func (rt *Router) handleListNodes(w http.ResponseWriter, r *http.Request) {
 		if res.IsLocal {
 			res.ResourceCount += counts[""]
 		}
+		res.Lifecycle = rt.nodeLifecycle(r.Context(), n, res.ResourceCount, deletes)
 		res.StatusReason = nodeStatusReason(n, now, nodePendingStaleAfter())
 		res.GPU = gpus[n.ID]
 		res.Cert, res.Agent = rt.nodeCertAndAgent(n, now, renewal)
@@ -343,6 +347,7 @@ func (rt *Router) handleGetNode(w http.ResponseWriter, r *http.Request) {
 	applyProviderLink(&res, rt.providerLinksByNode(r.Context()))
 	res.BuildTrust = rt.nodeBuildTrusts(r.Context())[n.ID]
 	rt.fillNodeWorkloads(r.Context(), &res)
+	res.Lifecycle = rt.oneNodeLifecycle(r.Context(), *n)
 	res.IsLocal = n.ID == rt.localNodeID
 	res.StatusReason = nodeStatusReason(*n, time.Now(), nodePendingStaleAfter())
 	res.GPU = rt.nodeGPUResources(r.Context())[n.ID]
@@ -398,9 +403,16 @@ func (rt *Router) handleDeleteNode(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(services) > 0 || len(databases) > 0 {
+		apps, dbs := make([]string, len(services)), make([]string, len(databases))
+		for i, s := range services {
+			apps[i] = s.Name
+		}
+		for i, d := range databases {
+			dbs[i] = d.Name
+		}
 		writeError(w, http.StatusConflict, fmt.Sprintf(
-			"node %q still has %d service(s) and %d database(s) placed on it; drain it first via POST /api/v1/nodes/%s/drain",
-			id, len(services), len(databases), id,
+			"node %q still has %d service(s)%s and %d database(s)%s placed on it; drain it first",
+			id, len(apps), namedSample(apps), len(dbs), namedSample(dbs),
 		))
 		return
 	}
@@ -552,14 +564,25 @@ func (rt *Router) handleUncordonNode(w http.ResponseWriter, r *http.Request) {
 	rt.setNodeSchedulable(w, r, true)
 }
 
+func (rt *Router) setSchedulable(ctx context.Context, id string, schedulable bool) error {
+	if schedulable {
+		return rt.openNodeForApps(ctx, id)
+	}
+	return rt.nodes.SetNodeSchedulable(ctx, id, false)
+}
+
 func (rt *Router) setNodeSchedulable(w http.ResponseWriter, r *http.Request, schedulable bool) {
 	id := r.PathValue("id")
 	if n, gerr := rt.nodes.GetNode(r.Context(), id); schedulable && gerr == nil && n.Role == store.NodeRoleClusterAgent {
 		writeCodedError(w, http.StatusConflict, errCodeNodeClusterAgent, "node only serves a kubernetes cluster and cannot be uncordoned")
 		return
 	}
-	if err := rt.nodes.SetNodeSchedulable(r.Context(), id, schedulable); errors.Is(err, store.ErrNodeNotFound) {
+	err := rt.setSchedulable(r.Context(), id, schedulable)
+	if errors.Is(err, store.ErrNodeNotFound) {
 		writeError(w, http.StatusNotFound, "node not found")
+		return
+	} else if errors.Is(err, errNodeServerDeleting) {
+		writeError(w, http.StatusConflict, err.Error())
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: set node schedulable failed", err, slog.String("node_id", id), slog.Bool("schedulable", schedulable))
@@ -572,7 +595,9 @@ func (rt *Router) setNodeSchedulable(w http.ResponseWriter, r *http.Request, sch
 		rt.internalError(w, "api: set node schedulable: reload after update failed", err, slog.String("node_id", id))
 		return
 	}
-	writeJSON(w, http.StatusOK, toNodeResource(*n))
+	res := toNodeResource(*n)
+	res.Lifecycle = rt.oneNodeLifecycle(r.Context(), *n)
+	writeJSON(w, http.StatusOK, res)
 }
 
 // drainNodeResponse reports what a drain actually moved, and what it
@@ -685,6 +710,15 @@ func (rt *Router) handleDrainNode(w http.ResponseWriter, r *http.Request) {
 	placer := &drainPlacer{rt: rt, fromID: id, explicit: targetSpecified, target: targetNodeID}
 
 	for _, svc := range services {
+		if hold, err := rt.placementHold(r.Context(), svc); err != nil {
+			rt.logger.Error("api: drain node: look for volume work failed", slog.String("error", err.Error()), slog.String("node_id", id), slog.String("service", svc.Name))
+			resp.Errors = append(resp.Errors, fmt.Sprintf("service %s: %s", svc.Name, err.Error()))
+			continue
+		} else if hold != "" {
+			resp.Blocked = append(resp.Blocked, drainBlocked{Kind: "app", Name: svc.Name, Reason: hold})
+			resp.Errors = append(resp.Errors, fmt.Sprintf("service %s: %s", svc.Name, hold))
+			continue
+		}
 		var claim *gpu.Claim
 		if c, ok := models.ServiceClaim(svc); ok {
 			claim = &c
@@ -931,6 +965,20 @@ func (rt *Router) nodeByName(ctx context.Context, name string) (*store.Node, err
 		}
 	}
 	return nil, store.ErrNodeNotFound
+}
+
+// namedInMessage caps how many names an error message lists.
+const namedInMessage = 5
+
+// namedSample renders " (a, b)", or "" when there is nothing to name.
+func namedSample(names []string) string {
+	if len(names) == 0 {
+		return ""
+	}
+	if len(names) > namedInMessage {
+		return fmt.Sprintf(" (%s and %d more)", strings.Join(names[:namedInMessage], ", "), len(names)-namedInMessage)
+	}
+	return " (" + strings.Join(names, ", ") + ")"
 }
 
 // fillNodeWorkloads adds the placed apps and databases and the labels to a

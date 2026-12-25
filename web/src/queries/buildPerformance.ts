@@ -1,4 +1,4 @@
-// Fetchers for /api/v1/apps/{name}/build-stats and /api/v1/build-limits
+// Fetchers for /api/v1/apps/{name}/build-stats, /api/v1/build-limits and /api/v1/build-guardrails
 // (internal/api/build_performance.go).
 
 import {
@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { useApiMutation } from './useApiMutation'
 
 export type BuildRunStatus =
   'success' | 'failed' | 'timeout' | 'canceled' | 'memory_limit'
@@ -101,10 +102,44 @@ export interface AppBuildLimits {
   overrides: BuildLimitsRequest
 }
 
+export type BuildLimitField = keyof BuildLimitValues
+
+export type BuildGuardrailLevel = 'safe' | 'custom' | 'danger'
+
+export interface BuildGuardrailFinding {
+  field: BuildLimitField | 'max_wait_seconds' | 'pressure_shed'
+  level: BuildGuardrailLevel
+  message: string
+}
+
+export interface BuildGuardrailNode {
+  id: string
+  name: string
+  known: boolean
+  level: BuildGuardrailLevel
+  enforcement: 'available' | 'not_enforced' | 'unknown'
+  capacity: { cpus: number; pool_mb: number }
+  envelope: BuildLimitValues & { exhausted: boolean }
+  /** 0 means unknown here, not unlimited. */
+  ceilings: {
+    max_concurrent: number
+    memory_total_mb: number
+    timeout_seconds: number
+  }
+  effective: BuildLimitValues
+  findings: BuildGuardrailFinding[] | null
+}
+
+export interface BuildGuardrails {
+  level: BuildGuardrailLevel
+  nodes: BuildGuardrailNode[] | null
+}
+
 export const buildPerformanceKeys = {
   stats: (app: string, limit: number) =>
     ['apps', app, 'build-stats', limit] as const,
   limits: () => ['build-limits'] as const,
+  guardrails: () => ['build-guardrails'] as const,
   appLimits: (app: string) => ['apps', app, 'build-limits'] as const,
   speed: (app: string) => ['apps', app, 'build-speed'] as const,
 }
@@ -170,11 +205,25 @@ export function useBuildLimits() {
   return useQuery(buildLimitsQueryOptions())
 }
 
+export function useBuildGuardrails() {
+  return useQuery(
+    queryOptions({
+      queryKey: buildPerformanceKeys.guardrails(),
+      queryFn: () =>
+        requestJson<BuildGuardrails>(
+          '/api/v1/build-guardrails',
+          undefined,
+          'fetch build guardrails',
+        ),
+    }),
+  )
+}
+
 export function useSetBuildLimits() {
   const qc = useQueryClient()
-  return useMutation({
+  return useApiMutation({
     meta: { errorToast: false },
-    mutationFn: (req: BuildLimitsRequest) =>
+    fn: (req: BuildLimitsRequest) =>
       requestJson<BuildLimits>(
         '/api/v1/build-limits',
         {
@@ -184,6 +233,7 @@ export function useSetBuildLimits() {
         },
         'save build limits',
       ),
+    invalidate: [buildPerformanceKeys.guardrails()],
     onSuccess: (data) => {
       qc.setQueryData(buildPerformanceKeys.limits(), data)
     },
@@ -192,14 +242,15 @@ export function useSetBuildLimits() {
 
 export function useResetBuildLimits() {
   const qc = useQueryClient()
-  return useMutation({
+  return useApiMutation({
     meta: { errorToast: false },
-    mutationFn: () =>
+    fn: () =>
       requestJson<BuildLimits>(
         '/api/v1/build-limits',
         { method: 'DELETE' },
         'reset build limits',
       ),
+    invalidate: [buildPerformanceKeys.guardrails()],
     onSuccess: (data) => {
       qc.setQueryData(buildPerformanceKeys.limits(), data)
     },

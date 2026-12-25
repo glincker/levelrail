@@ -143,6 +143,17 @@ func (l Local) RemoveVolume(ctx context.Context, name string) error {
 	return remover.RemoveVolume(ctx, name)
 }
 
+// VolumeExists forwards to the wrapped runtime, which embedding would hide.
+func (l Local) VolumeExists(ctx context.Context, name string) (bool, error) {
+	checker, ok := l.Runtime.(interface {
+		VolumeExists(ctx context.Context, name string) (bool, error)
+	})
+	if !ok {
+		return false, docker.ErrVolumeExistsUnsupported
+	}
+	return checker.VolumeExists(ctx, name)
+}
+
 // RemoveWithVolumes forwards docker.AnonVolumeRemover, which embedding would hide.
 // An unsupporting runtime does a plain Remove, so its volumes are kept.
 func (l Local) RemoveWithVolumes(ctx context.Context, id string, force bool) error {

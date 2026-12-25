@@ -9,6 +9,7 @@ import (
 	"strconv"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/meshpath"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/probe"
 )
@@ -79,38 +80,60 @@ func (c *Controller) probeTarget(ctx context.Context, state *docker.ContainerSta
 		}
 		return t, nil
 	}
-	addr, err := PrimaryAddr(state, port)
+	target, _, err := portTarget(ctx, c.meshPaths, c.runtime, state, port, nodeID)
+	return target, err
+}
+
+// PortProbeTarget resolves a port probe as the reconciler does, but fails
+// instead of dialing this process's loopback for a container on another node.
+func PortProbeTarget(ctx context.Context, paths meshpath.Resolver, rt docker.Runtime, state *docker.ContainerState, port int, nodeID string) (probe.Target, error) {
+	target, onNode, err := portTarget(ctx, paths, rt, state, port, nodeID)
 	if err != nil {
 		return probe.Target{}, err
 	}
-	if nodeID == "" {
-		return probe.Target{Addr: addr}, nil
+	if !onNode {
+		return probe.Target{}, fmt.Errorf("node %s has no mesh path and its agent cannot probe for the control plane, update the agent or join the node to the mesh", nodeID)
 	}
-	if c.meshPaths == nil {
-		return c.noMeshTarget(addr), nil
-	}
-	path, err := c.meshPaths.Path(ctx, nodeID)
+	return target, nil
+}
+
+// portTarget reports onNode false when the target is only this process's
+// loopback although the container runs on another node.
+func portTarget(ctx context.Context, paths meshpath.Resolver, rt docker.Runtime, state *docker.ContainerState, port int, nodeID string) (target probe.Target, onNode bool, err error) {
+	addr, err := PrimaryAddr(state, port)
 	if err != nil {
-		return probe.Target{}, fmt.Errorf("resolve mesh path to node %s: %w", nodeID, err)
+		return probe.Target{}, false, err
+	}
+	if nodeID == "" {
+		return probe.Target{Addr: addr}, true, nil
+	}
+	if paths == nil {
+		target = noMeshTarget(rt, addr)
+		return target, target.Remote != nil, nil
+	}
+	path, err := paths.Path(ctx, nodeID)
+	if err != nil {
+		return probe.Target{}, false, fmt.Errorf("resolve mesh path to node %s: %w", nodeID, err)
 	}
 	if path.Local {
-		return probe.Target{Addr: addr}, nil
+		return probe.Target{Addr: addr}, true, nil
 	}
 	if path.NoMesh {
-		return c.noMeshTarget(addr), nil
+		target = noMeshTarget(rt, addr)
+		return target, target.Remote != nil, nil
 	}
 	if !path.Usable {
-		return probe.Target{}, fmt.Errorf("the control plane cannot reach node %s over the WireGuard mesh, so the readiness probe never ran (the app itself was not checked): %s", nodeID, path.Reason)
+		return probe.Target{}, false, fmt.Errorf("the control plane cannot reach node %s over the WireGuard mesh, so the readiness probe never ran (the app itself was not checked): %s", nodeID, path.Reason)
 	}
 	primary, _ := docker.PrimaryPort(state.Ports, port)
 	bound := primary.HostIP
 	if ip := net.ParseIP(bound); ip != nil && ip.IsLoopback() {
-		return probe.Target{}, fmt.Errorf("port is published on loopback of node %s, waiting for the mesh bind", nodeID)
+		return probe.Target{}, false, fmt.Errorf("port is published on loopback of node %s, waiting for the mesh bind", nodeID)
 	}
 	if bound != "" && bound != "0.0.0.0" && bound != path.Address {
-		return probe.Target{Addr: net.JoinHostPort(bound, strconv.Itoa(primary.HostPort))}, nil
+		return probe.Target{Addr: net.JoinHostPort(bound, strconv.Itoa(primary.HostPort))}, true, nil
 	}
-	return probe.Target{Addr: net.JoinHostPort(path.Address, strconv.Itoa(primary.HostPort))}, nil
+	return probe.Target{Addr: net.JoinHostPort(path.Address, strconv.Itoa(primary.HostPort))}, true, nil
 }
 
 // hostProber is a runtime whose agent can probe from its own host.
@@ -122,8 +145,8 @@ type hostProber interface {
 // noMeshTarget has the node's agent probe its own loopback when it can, since
 // the control plane has no route to the node. A runtime without that ability
 // (a local node, an older agent) keeps the loopback of this process.
-func (c *Controller) noMeshTarget(addr string) probe.Target {
-	if hp, ok := c.runtime.(hostProber); ok && hp.ProbesOnHost() {
+func noMeshTarget(rt docker.Runtime, addr string) probe.Target {
+	if hp, ok := rt.(hostProber); ok && hp.ProbesOnHost() {
 		return probe.Target{Addr: addr, Remote: hp}
 	}
 	return probe.Target{Addr: addr}

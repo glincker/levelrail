@@ -306,6 +306,31 @@ Things this runbook cannot do, because they are not in the backup:
 
 A local snapshot is on the dead machine's disk and never contains the master key. For a snapshot you still have (for example one downloaded earlier, or the pre-upgrade copy after a bad upgrade), `levelrail restore-snapshot` (`--list`, `--dry-run latest`, `--yes latest`) and `levelrail restore-db <file>` do the same offline swap and keep the old database as `.before-restore`. See [Control plane backup](/control-plane-backup#restoring).
 
+## After a restore: containers the backup does not know
+
+An app or database created after the backup was taken still runs, but the restored database does not know it. Every restore path (`restore`, `restore-db`, `restore-snapshot`, a restore staged in the dashboard, `rebuild` and a release rollback that puts the database back) leaves a marker, `after-restore.json`, in the data directory. While it is open, nothing is cleaned up on any server: not by the leftover check, not by automatic or manual disk clean up (only build cache and old log rows go), and no leftover networks or plugins. Deletes that were still waiting when the backup was taken are dropped, so what they would have removed shows up in this list instead, and a move between servers that was running then is marked as failed.
+
+Decide under **Settings, Containers**, or in the terminal:
+
+```bash
+levelrail-cli containers after-restore list
+levelrail-cli containers after-restore keep <name>                    # or keep --all
+levelrail-cli containers after-restore take-back <name>               # shows the plan, --yes creates the app
+levelrail-cli containers after-restore remove <name> --confirm <name>
+levelrail-cli containers after-restore done
+```
+
+- **Keep** leaves the container alone for good, also when it is created again under the same name.
+- **Take back** creates the app again with its name, image and port, only for an instance admin. Values of variables are never read out, so enter them: in the dashboard form, together with the listed volumes, or with `--env KEY=VALUE` and `--secret KEY=VALUE` in the terminal, which adds the volumes itself. The new app replaces the running container.
+- **Remove** deletes the container for good. Named volumes stay.
+- **Done** closes the review and normal clean up starts again. It is refused while a container is undecided, a server does not answer, or the volumes on the control plane server cannot be listed.
+
+While the review is open, and for everything you kept also afterwards, nobody else can create an app or database under a name that is still in use on the server. Moves between servers that the restore ended are listed too, with whether the app stays stopped until somebody starts it.
+
+A database cannot be taken back this way. Keep its container, save the data from the volume shown in the list, then create a new database under another name and load it there.
+
+The `after_restore` doctor check warns while the review is open. Replacing the database file by hand leaves no marker: use one of the commands above.
+
 ## What has and has not been verified
 
 The runbook above was run end to end on one machine: a control plane built from the release branch, real Docker, and a SeaweedFS S3 bucket, restoring into a second data directory. Off-box backups, escrow, a passing drill, `restore --dry-run`, the real restore from `s3://`, `restore-snapshot`, and `restore-db` were all exercised.
@@ -328,7 +353,39 @@ The result (time, pass or fail, partial, duration) is stored and shown in the da
 
 ## Game day
 
-`levelrail-cli control-plane gameday` runs the rehearsal as one timed pass: a restore preflight against the destination (lists restorable backups, tries the drill key on the newest), the restore drill, and the rehydrate plan. Nothing live is changed. It prints each step's time, the total, the measured recovery time (elapsed time plus the rehydrate estimate) and the data loss window (the oldest backup a recovery would use), each against `backups.target_rto_minutes` and `backups.target_rpo_hours` when set. Exit code 1 means a step failed or a target was missed. `--last` shows the stored report without running. It needs a root token. The latest report also shows on the dashboard's disaster recovery card. API: `POST` and `GET /api/v1/system/control-plane-dr/gameday`. `APP_GAMEDAY_TIMEOUT` (default 30m) bounds one run.
+A game day, called **Recovery rehearsal** in the dashboard, answers one question: could you get this server back, and how long would it take? It is one timed pass over three steps:
+
+1. A restore preflight against the destination: it lists the restorable backups and tries the drill key on the newest one.
+2. The restore drill, which downloads the newest full backup into scratch space and checks it.
+3. The rehydrate plan, which checks that every database and volume has a usable backup.
+
+Live data and running apps are not touched, and the scratch copy is deleted when the drill ends. Only a root user can start a run, and only one runs at a time.
+
+### In the dashboard
+
+Open **Settings > Control plane backup > Disaster recovery** and choose **Run a rehearsal**. The confirmation says how large the download is when that is known. You can leave the page, the run continues on the server.
+
+The result shows each step with its time and, when a step failed, the reason and one action that fixes it, such as **Back up now**. A step that was skipped or only checked in part is marked as such and does not count as a full pass. Below it are the recovery time and data loss window against your targets, and the last runs.
+
+If the control plane restarts during a run, that run is shown as interrupted. It has no result, the next start deletes any scratch copy it left, and nothing starts again on its own.
+
+### In the terminal
+
+```bash
+levelrail-cli control-plane gameday              # run one and wait for the result
+levelrail-cli control-plane gameday --last       # show the last finished run
+levelrail-cli control-plane gameday --history 10 # list the last runs
+```
+
+A failed step prints the next command under it. Exit code 1 means a step failed or a target was missed. All three need a root token.
+
+### Targets and reminders
+
+The measured recovery time is the elapsed time plus the rehydrate estimate. The data loss window is the oldest backup a recovery would use. Set `backups.target_rto_minutes` and `backups.target_rpo_hours` to compare them with a target.
+
+Root users get one inbox item when the last run failed, missed a target, or is older than `cp_dr.rehearsal_max_age_days` (default 90, 0 turns the reminder off).
+
+API: `POST /api/v1/system/control-plane-dr/gameday` starts a run, `GET` returns the last report, the run in progress and, with `?history=N` (1 to 100), past runs. `APP_GAMEDAY_TIMEOUT` (default 30m) bounds one run.
 
 ## Second destination
 

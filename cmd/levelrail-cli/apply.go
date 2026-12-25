@@ -318,7 +318,7 @@ func confirmApply(stderr io.Writer, af *applyFlags, plan iac.Plan) error {
 
 func exportUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s export [--project P] [--app A] [-o DIR|-] [--include-env-values=false] [flags]
+  %[1]s export [--project P] [--app A] [--domain HOST] [-o DIR|-] [--include-env-values=false] [flags]
 
 Writes the live state as resource documents. Output is stable, so exporting
 twice gives identical files. Secret values are never written: secret env vars
@@ -328,6 +328,7 @@ Supply those at apply time with --var, --var-file or --allow-env.
 Flags:
   --project P                  only this project and what it holds
   --app A                      only this app and its load balancer, pipelines and alert rules
+  --domain HOST                only the Domain document of this host, with every proxy setting it has
   -o DIR|-                     directory to write one file per document, or - for stdout (default -)
   --include-env-values=false   write every plain env value as a ${{ env.NAME }} placeholder
                                (always the case without the read:sensitive ability)
@@ -341,18 +342,25 @@ func runExport(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return runDataExport(prog, args, stdout, stderr, lookupEnv)
 		}
 	}
-	var project, app, outDir *string
+	var project, app, domain, outDir *string
 	var includeEnv *bool
 	c, code, ok := parseCLICall(prog, "export", exportUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		project = fs.String("project", "", "only this project")
 		app = fs.String("app", "", "only this app")
+		domain = fs.String("domain", "", "only the Domain document of this host")
 		outDir = fs.String("o", "-", "output directory, or - for stdout")
 		includeEnv = fs.Bool("include-env-values", true, "write plain env values (false writes placeholders)")
 	})
 	if !ok {
 		return code
 	}
-	res, err := c.client.ExportIaC(context.Background(), *project, *app, *includeEnv)
+	var res iac.ExportResult
+	var err error
+	if *domain != "" {
+		res, err = c.client.ExportIaCDomain(context.Background(), *app, *domain)
+	} else {
+		res, err = c.client.ExportIaC(context.Background(), *project, *app, *includeEnv)
+	}
 	if err != nil {
 		return iacFail(c, err)
 	}

@@ -48,7 +48,9 @@ type volumeUse struct {
 
 func (u volumeUse) heldOn(volume, node string) bool {
 	// ref: 588ffec6ff2a
-	return u.holders[volume][node] || u.holders[volume][anyNode]
+	return slices.ContainsFunc(store.VolumeKeys(u.holders, volume), func(k string) bool {
+		return u.holders[k][node] || u.holders[k][anyNode]
+	})
 }
 
 // appMoveVolumeStep prefixes the step that copies one volume of an app volume move.
@@ -56,11 +58,11 @@ const appMoveVolumeStep = "move_volume:"
 
 // leftover reports whether the volume on node belongs to nothing that runs there.
 func (u volumeUse) leftover(node, volume string) bool {
-	if u.busy[volume] || u.heldOn(volume, node) {
+	if store.VolumeListed(u.busy, volume) || u.heldOn(volume, node) {
 		return false
 	}
 	_, moved := u.moved[volumeTarget{node: node, name: volume}]
-	return moved || len(u.holders[volume]) == 0
+	return moved || !store.VolumeListed(u.holders, volume)
 }
 
 // volumeNode folds every spelling of the control plane's own node into "".
@@ -105,8 +107,8 @@ func (rt *Router) appMoveAsNodeMove(ctx context.Context, m store.AppVolumeMove) 
 			return out, fmt.Errorf("load moving app %q: %w", m.ServiceName, err)
 		}
 		if err == nil {
-			for _, v := range svc.Volumes {
-				out.Volumes = append(out.Volumes, v.Name)
+			if out.Volumes, err = rt.volumesToMove(ctx, *svc); err != nil {
+				return out, err
 			}
 		}
 	case store.BackupStatusSucceeded:
@@ -135,7 +137,7 @@ func (rt *Router) busyVolumes(ctx context.Context) (map[string]bool, error) {
 			}
 		}
 	}
-	return busy, nil
+	return busy, rt.addUnfinishedRestores(ctx, busy)
 }
 
 // volumeUse reads current placement and move history. The named resource is left out, for its own delete.
@@ -151,6 +153,10 @@ func (rt *Router) volumeUse(ctx context.Context, skipKind, skipName string) (vol
 	if err != nil {
 		return u, fmt.Errorf("list desired services: %w", err)
 	}
+	released, err := rt.releasedVolumes(ctx)
+	if err != nil {
+		return u, fmt.Errorf("list released volumes: %w", err)
+	}
 	// On a delete, the app's own retained deploy copies do not count as other users of its data.
 	var retained map[string]bool
 	if skipKind != "" {
@@ -160,9 +166,9 @@ func (rt *Router) volumeUse(ctx context.Context, skipKind, skipName string) (vol
 		if retained[svc.Name] || (skipKind == store.NodeMoveKindApp && svc.Name == skipName) {
 			continue
 		}
-		for _, v := range svc.Volumes {
+		for _, v := range volumesInUse(svc, released) {
 			for _, n := range rt.appVolumeNodes(svc) {
-				hold(v.Name, n)
+				hold(v, n)
 			}
 		}
 	}
@@ -198,7 +204,20 @@ func (rt *Router) volumeUse(ctx context.Context, skipKind, skipName string) (vol
 		return u, fmt.Errorf("list major upgrade snapshots: %w", err)
 	}
 	for _, s := range snapshots {
+		if skipKind == store.NodeMoveKindDatabase && s.DatabaseName == skipName {
+			continue
+		}
 		hold(s.SnapshotVolume, anyNode)
+	}
+	// A running upgrade may need its snapshot to revert.
+	runs, err := rt.majorUpgrades.ListActiveDBUpgradeRuns(ctx)
+	if err != nil {
+		return u, fmt.Errorf("list running upgrades: %w", err)
+	}
+	for _, r := range runs {
+		if r.SnapshotVolume != "" && (skipKind != store.NodeMoveKindDatabase || r.DatabaseName != skipName) {
+			hold(r.SnapshotVolume, anyNode)
+		}
 	}
 	moves, err := rt.finishedAndRunningMoves(ctx)
 	if err != nil {
@@ -214,7 +233,7 @@ func (rt *Router) volumeUse(ctx context.Context, skipKind, skipName string) (vol
 			}
 		}
 	}
-	return u, nil
+	return u, rt.addUnfinishedRestores(ctx, u.busy)
 }
 
 func (rt *Router) appVolumeNodes(svc store.DesiredService) []string {
@@ -321,6 +340,68 @@ func (rt *Router) databaseMovedCopies(ctx context.Context, d store.DesiredDataba
 	return slices.DeleteFunc(moved, func(t volumeTarget) bool {
 		return t.node == current || !slices.Contains(names, t.name) || use.heldOn(t.name, t.node)
 	}), nil
+}
+
+// upgradeSnapshot is a pre-upgrade copy; majorID names the major upgrade row that records it, if any.
+type upgradeSnapshot struct {
+	volumeTarget
+	majorID string
+}
+
+// databaseUpgradeSnapshots is the pre-upgrade copies a data delete of the database also removes. Only the
+// upgrade records of this incarnation count: a name match alone could hit another database's volume.
+func (rt *Router) databaseUpgradeSnapshots(ctx context.Context, d store.DesiredDatabase) ([]upgradeSnapshot, error) {
+	created, err := time.Parse(time.RFC3339Nano, d.CreatedAt)
+	if err != nil {
+		return nil, nil
+	}
+	majors, err := rt.majorUpgrades.ListMajorUpgrades(ctx, d.Name)
+	if err != nil {
+		return nil, fmt.Errorf("list major upgrades: %w", err)
+	}
+	runs, err := rt.majorUpgrades.ListDBUpgradeRuns(ctx, d.Name, 0)
+	if err != nil {
+		return nil, fmt.Errorf("list upgrade runs: %w", err)
+	}
+	use, err := rt.volumeUse(ctx, store.NodeMoveKindDatabase, d.Name)
+	if err != nil {
+		return nil, err
+	}
+	var out []upgradeSnapshot
+	add := func(volume, node, startedAt, majorID string) {
+		started, err := time.Parse(time.RFC3339Nano, startedAt)
+		if err != nil || started.Before(created) || !strings.HasPrefix(volume, databaseVolumePrefix+d.Name+"-data-pre") {
+			return
+		}
+		out = append(out, upgradeSnapshot{volumeTarget{node: node, name: volume, shared: use.heldOn(volume, node)}, majorID})
+	}
+	for _, u := range majors {
+		// Major upgrades only run on the control plane's own Docker, so that is where the copy is.
+		add(u.SnapshotVolume, "", u.StartedAt, u.ID)
+	}
+	for _, r := range runs {
+		add(r.SnapshotVolume, rt.volumeNode(d.NodeID), r.CreatedAt, "")
+	}
+	return out, nil
+}
+
+// removeUpgradeSnapshots removes the copies and forgets each one that is gone, so a new database of the
+// same name is never offered a rollback to it. It returns the ones still there.
+func (rt *Router) removeUpgradeSnapshots(ctx context.Context, name string, snapshots []upgradeSnapshot) []unremovedVolume {
+	var kept []unremovedVolume
+	for _, s := range snapshots {
+		if left := rt.removeDataVolumes(ctx, "database/"+name, []volumeTarget{s.volumeTarget}); len(left) > 0 {
+			kept = append(kept, left...)
+			continue
+		}
+		if s.majorID == "" {
+			continue
+		}
+		if err := rt.majorUpgrades.ClearMajorUpgradeSnapshot(ctx, s.majorID); err != nil {
+			rt.logger.Error("api: delete data: clear upgrade snapshot record failed", slog.String("name", name), slog.String("upgrade", s.majorID), slog.String("error", err.Error()))
+		}
+	}
+	return kept
 }
 
 // listVolumesOn reads the project volumes of one server; an error means it could not be checked.

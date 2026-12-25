@@ -105,21 +105,21 @@ export function EmailRow() {
   const [token] = useState(readConfirmToken)
   const [open, setOpen] = useState(false)
   const available = status.data?.available
+  // The session's sign-in name can be a plain username.
+  const hasAddress = session.username.includes('@')
 
   return (
     <SecurityRow
       icon={<MailGlassIcon />}
       title={t('email.title')}
+      on={hasAddress}
       info={
         available === false ? t('email.notConfigured') : t('email.description')
       }
       hint={
         <>
-          {/* The session's sign-in name can be a plain username. */}
           <p className="break-all">
-            {session.username.includes('@')
-              ? session.username
-              : t('email.noAddress')}
+            {hasAddress ? session.username : t('email.noAddress')}
           </p>
           {available && !session.has_password ? (
             <p>{t('email.passwordRequired')}</p>
@@ -130,15 +130,23 @@ export function EmailRow() {
         available === false ? (
           <Link
             to="/settings/email"
-            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+            className={cn(
+              buttonVariants({
+                variant: hasAddress ? 'outline' : 'tinted',
+                size: 'sm',
+              }),
+            )}
+            aria-label={ts('accountPage.signIn.setUpLabel', {
+              name: t('email.title'),
+            })}
           >
-            {t('email.configure')}
+            {ts('accountPage.signIn.setUp')}
           </Link>
         ) : available && session.has_password ? (
           <Button
             type="button"
             size="sm"
-            variant="outline"
+            variant={hasAddress ? 'outline' : 'tinted'}
             aria-label={ts('accountPage.signIn.changeEmail')}
             onClick={() => setOpen(true)}
           >

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/dbprovision"
+	"github.com/glincker/levelrail/internal/reconcile/database"
 )
 
 const envProvisionStreamInterval = "APP_DB_PROVISION_STREAM_INTERVAL"
@@ -143,7 +144,7 @@ func (rt *Router) handleRetryDatabaseProvision(w http.ResponseWriter, r *http.Re
 		}
 	}
 	rt.beginProvision(r.Context(), name)
-	rt.nudgeReconciler()
+	rt.nudgeController(database.ControllerName(name))
 	a, _, err := rt.latestProvision(r.Context(), name)
 	if err != nil {
 		rt.internalError(w, "api: retry database provisioning failed", err, slog.String("name", name))

@@ -75,6 +75,8 @@ const LABELS: Record<string, string> = {
   godaddy: 'GoDaddy',
   ovh: 'OVHcloud',
   infomaniak: 'Infomaniak',
+  porkbun: 'Porkbun',
+  desec: 'deSEC',
 }
 
 export const providerLabel = (provider: string) => LABELS[provider] ?? provider

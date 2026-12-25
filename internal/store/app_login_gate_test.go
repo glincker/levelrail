@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"testing"
+	"time"
 )
 
 func TestLoginGateForDomain_PreviewInherits(t *testing.T) {
@@ -27,5 +28,28 @@ func TestLoginGateForDomain_PreviewInherits(t *testing.T) {
 	}
 	if err := db.SetAppLoginGate(ctx, AppLoginGate{App: "web", Allow: "anyone"}); err == nil {
 		t.Error("unknown preset was stored")
+	}
+}
+
+func TestLoginGateForDomain_StaticSiteOnTrial(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	c := DeployCandidate{
+		ID: "cand_1", AppName: "site", ServiceName: "site--try-1", Status: DeployCandidateBuilding, Host: "try-1.test",
+		CreatedAt: time.Now(), ExpiresAt: time.Now().Add(time.Hour),
+	}
+	if err := db.CreateDeployCandidate(ctx, c); err != nil {
+		t.Fatal(err)
+	}
+	c.Status, c.StaticDir, c.StaticDigest = DeployCandidateRunning, "/data/static/site--try-1/abc", "sha256:1"
+	if err := db.UpdateDeployCandidate(ctx, c); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := db.GetDeployCandidate(ctx, "site"); err != nil || got.StaticDir != c.StaticDir || got.StaticDigest != c.StaticDigest {
+		t.Fatalf("stored = %+v, %v", got, err)
+	}
+	// No service owns the host, so only the row can say who may open it.
+	if g, ok, err := db.LoginGateForDomain(ctx, "try-1.test"); err != nil || !ok || !g.Enabled || g.App != "site" {
+		t.Fatalf("gate = %+v %v %v", g, ok, err)
 	}
 }

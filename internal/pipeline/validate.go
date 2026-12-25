@@ -56,6 +56,9 @@ func validate(data []byte) (*Definition, []Issue) {
 		}
 		return nil, []Issue{{Line: line, Message: "invalid yaml: " + strings.TrimPrefix(err.Error(), "yaml: ")}}
 	}
+	if line := lineFor(&root, []string{"include"}); hasTopKey(&root, "include") {
+		return nil, []Issue{{Path: "include", Line: line, Message: "include reads files next to this one, so it works only in a file synced from a repository or saved with the CLI"}}
+	}
 	issues, err := schemaIssues(&root)
 	if err != nil {
 		return nil, []Issue{{Message: err.Error()}}
@@ -72,6 +75,18 @@ func validate(data []byte) (*Definition, []Issue) {
 		return nil, issues
 	}
 	return def, nil
+}
+
+func hasTopKey(doc *yaml.Node, key string) bool {
+	if len(doc.Content) == 0 || doc.Content[0].Kind != yaml.MappingNode {
+		return false
+	}
+	for i := 0; i+1 < len(doc.Content[0].Content); i += 2 {
+		if doc.Content[0].Content[i].Value == key {
+			return true
+		}
+	}
+	return false
 }
 
 func semanticIssues(def *Definition, root *yaml.Node) []Issue {
@@ -303,7 +318,7 @@ func AppIssues(def *Definition) []Issue {
 	return out
 }
 
-var knownKinds = []string{KindRun, KindTest, KindBuild, KindDeploy, KindPromote, KindRollback, KindNotify, KindApproval, KindArtifactUpload, KindArtifactDownload, KindBackup, KindRunJob}
+var knownKinds = []string{KindRun, KindTest, KindBuild, KindDeploy, KindPromote, KindRollback, KindNotify, KindApproval, KindArtifactUpload, KindArtifactDownload, KindBackup, KindRunJob, KindRelease}
 
 func checkWith(s Step, kind string) string {
 	if !slices.Contains(knownKinds, kind) {
@@ -328,12 +343,24 @@ func checkWith(s Step, kind string) string {
 		}
 	}
 	switch kind {
+	case KindBuild:
+		if s.With["files"] == "" {
+			return ""
+		}
+		if strings.Contains(s.With["files"], "${{") {
+			return "with.files must be literal paths, not an expression"
+		}
+		if _, err := buildFiles(s.With["files"]); err != nil {
+			return err.Error()
+		}
 	case KindTest:
 		return need("command")
 	case KindBackup:
 		return need("database", "target")
 	case KindRunJob:
 		return need("command")
+	case KindRelease:
+		return checkReleaseWith(s.With)
 	case KindPromote:
 		return need("from", "to")
 	case KindNotify:

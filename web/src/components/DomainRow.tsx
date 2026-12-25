@@ -3,7 +3,7 @@
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { lazy, Suspense, useId, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CheckGlassIcon,
@@ -95,12 +95,6 @@ import {
   LazyCloudflareBadge,
 } from './cloudflareSource/lazy'
 import { useDomainUrl } from './overview/useAppUrl'
-
-const DomainDiagnosePanel = lazy(() =>
-  import('./domains/DomainDiagnosePanel').then((m) => ({
-    default: m.DomainDiagnosePanel,
-  })),
-)
 
 const FLAGS: {
   key: keyof Pick<
@@ -503,7 +497,6 @@ export function DomainNameCell({
   const flags = FLAGS.filter((flag) => domain[flag.key])
   const [recordOpen, setRecordOpen] = useState(false)
   const [diagnoseOpen, setDiagnoseOpen] = useState(false)
-  const diagnoseId = useId()
   // Only rows with a visible problem get the one-click action.
   const failing =
     warning !== null ||
@@ -623,22 +616,22 @@ export function DomainNameCell({
           size="xs"
           variant="outline"
           className="mt-1"
-          aria-expanded={diagnoseOpen}
-          aria-controls={diagnoseId}
+          aria-haspopup="dialog"
           onClick={() => {
-            setDiagnoseOpen((open) => !open)
+            setDiagnoseOpen(true)
           }}
         >
           <StethoscopeGlassIcon size="1.4em" aria-hidden="true" />
-          {diagnoseOpen ? t('page.row.hideDiagnose') : t('page.row.diagnose')}
+          {t('page.row.diagnose')}
         </Button>
       ) : null}
-      {failing && diagnoseOpen ? (
-        <div id={diagnoseId} className="mt-2 min-w-0 whitespace-normal">
-          <Suspense fallback={null}>
-            <DomainDiagnosePanel domain={domain.domain} />
-          </Suspense>
-        </div>
+      {diagnoseOpen ? (
+        <DomainDiagnoseDialog
+          domain={domain.domain}
+          onClose={() => {
+            setDiagnoseOpen(false)
+          }}
+        />
       ) : null}
       {recordOpen ? (
         <DomainDnsRecordDialog

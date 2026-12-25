@@ -153,6 +153,8 @@ type Request struct {
 	// ServiceName identifies the service, matching the name the
 	// application controller (1.3) reconciles under.
 	ServiceName string
+	// AppID is the app group a DeploySpec deploys for, recorded as a static site's owner.
+	AppID string
 	// Service is the app.yaml service block: build config, port, env,
 	// resources, health.
 	Service spec.Service
@@ -178,6 +180,8 @@ type Request struct {
 	Commit func() error
 	// NoCache disables BuildKit's layer cache for a dockerfile build.
 	NoCache bool
+	// Platforms builds one image for every listed os/arch; empty builds for the app's server.
+	Platforms []string
 	// Target is the Dockerfile stage to build; empty builds the last stage.
 	Target string
 	// DockerfileOverride replaces the checkout's Dockerfile for this build.
@@ -193,9 +197,17 @@ type Request struct {
 	// Stored is the app Service was rebuilt from, so fields a spec cannot
 	// carry survive the save. Nil for a deploy of a user's own spec.
 	Stored *store.DesiredService
+	// CheckBaseImage, when set, vets every image the build reads before it starts, for source
+	// this server does not trust. Bases then come from their registry, never a local copy.
+	CheckBaseImage func(ctx context.Context, image string) error
 	// Preview marks a pull request preview build, which may not use
 	// build.secrets unless APP_PREVIEW_BUILD_SECRETS is true.
 	Preview bool
+	// Candidate marks a trial build: its copy starts even while the app's publish lock is on,
+	// so the lock never skips the pre-deploy snapshot.
+	Candidate bool
+	// CandidateTree names the directory of a static trial build, so it never replaces files the site serves.
+	CandidateTree string
 	// PreviewParent is the production app a preview belongs to, from the preview record.
 	PreviewParent string
 	// ProjectID is the project owning the app, so registry host matching stays inside its team.
@@ -399,6 +411,10 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 	dfPath := dockerfilePathOrDefault(buildRoot, dockerfilePath)
 	buildArgs := dockerfileBuildArgs(req.Service.Env, req.Service.Build.Args, dfPath, StaticBuildEnvPrefixes())
 	buildArgs = addNextDockerfileArgs(ctx, &req, buildRoot, dfPath, buildArgs, progress)
+	if err := req.checkDockerfile(ctx, dfPath, buildArgs); err != nil {
+		cacheDone()
+		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+	}
 	emitBuildEnvKeys(progress, "dockerfile", buildArgs, len(req.Service.Env))
 	buildReq := build.Request{
 		ContextDir:     buildRoot,
@@ -410,6 +426,7 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 		Attest:         p.attest,
 		NoCache:        req.NoCache,
 		Target:         req.Target,
+		Platforms:      req.Platforms,
 		CacheID:        railpackCacheID(ctx, req, tag),
 	}
 	if err := checkPreviewBuildSecrets(req.Preview, req.Service.Build.Secrets); err != nil {
@@ -421,7 +438,7 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 		cacheDone()
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
-	settings := buildSettingsHash("dockerfile", dfPath, req.Target, sortedPairs(buildArgs), srcReceipt.Hash(), p.platformKey(ctx, req.ServiceName))
+	settings := buildSettingsHash(withPlatforms(req.Platforms, "dockerfile", dfPath, req.Target, sortedPairs(buildArgs), srcReceipt.Hash(), p.platformKey(ctx, req.ServiceName))...)
 	if res, ok := p.reusableBuild(ctx, tag, settings, req.NoCache, len(req.Service.Build.Secrets) > 0); ok {
 		cacheDone()
 		if progress != nil {
@@ -429,7 +446,7 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 		}
 		return p.finishDeploy(ctx, req, res)
 	}
-	buildReq.PullBase = req.PullBase
+	buildReq.PullBase = req.pullBase()
 	req.baseImages = baseimage.NewCollector()
 	res, err := p.builder.Build(ctx, buildReq, req.baseImages.Wrap(progress))
 	cacheDone()
@@ -484,13 +501,16 @@ func (p *Pipeline) deployRailpack(ctx context.Context, req Request, progress fun
 		req.nextDeploymentID = id
 	}
 	emitBuildEnvKeys(progress, "railpack", buildEnv, len(req.Service.Env))
-	res, err := p.builder.BuildRailpack(ctx, build.RailpackRequest{
+	railpackReq := build.RailpackRequest{
 		SourceDir: buildRoot,
 		Tag:       tag,
 		Env:       buildEnv,
 		CacheID:   railpackCacheID(ctx, req, tag),
 		Provider:  req.RailpackProvider,
-	}, progress)
+		Platforms: req.Platforms,
+		PullBase:  req.pullBase(),
+	}
+	res, err := p.buildRailpack(ctx, req, railpackReq, progress)
 	if err != nil {
 		var unsupported *build.UnsupportedProviderError
 		if errors.As(err, &unsupported) {
@@ -502,18 +522,25 @@ func (p *Pipeline) deployRailpack(ctx context.Context, req Request, progress fun
 	return p.finishDeploy(ctx, req, res)
 }
 
+// buildRailpack vets the images an untrusted railpack.json names before the build reads them.
+func (p *Pipeline) buildRailpack(ctx context.Context, req Request, rr build.RailpackRequest, progress func(build.ProgressEvent)) (*build.Result, error) {
+	if req.CheckBaseImage != nil {
+		images, err := build.RailpackImages(rr)
+		if err != nil {
+			return nil, err
+		}
+		if err := req.checkImages(ctx, images); err != nil {
+			return nil, err
+		}
+	}
+	return p.builder.BuildRailpack(ctx, rr, progress)
+}
+
 // finishDeploy is deployDockerfile and deployRailpack's shared tail: save
 // the built image, identified by its local image ID, as desired state.
 func (p *Pipeline) finishDeploy(ctx context.Context, req Request, res *build.Result) (string, error) {
-	if p.buildGate != nil {
-		if err := p.buildGate.CheckBuild(ctx, req.ServiceName, req.AttemptID, res.RecordID, res.Digest, res.BuilderTrust, res.BuilderNodeID); err != nil {
-			return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
-		}
-	}
-	if p.supplyChain != nil {
-		if err := p.supplyChain.AfterBuild(ctx, req.ServiceName, req.AttemptID, res.Attestations); err != nil {
-			return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
-		}
+	if err := p.vetBuild(ctx, req, res); err != nil {
+		return "", err
 	}
 	desired, err := toDesiredService(req.ServiceName, res.Tag, req.Service)
 	if err != nil {
@@ -628,8 +655,10 @@ func (p *Pipeline) deployImage(ctx context.Context, req Request) (string, error)
 	}
 	// Private registries need a credential the scanner container does not get, so they are skipped.
 	if h, ok := p.supplyChain.(ImageSupplyChainHook); ok && desired.RegistryCredentialID == "" {
-		if err := h.AfterImage(ctx, req.ServiceName, req.AttemptID, desired.Image); err != nil {
-			return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+		if err := p.gated(ctx, req, func() error {
+			return h.AfterImage(ctx, req.ServiceName, req.AttemptID, desired.Image)
+		}); err != nil {
+			return "", err
 		}
 	}
 	if err := p.scanImageConfig(ctx, req, desired.Image); err != nil {

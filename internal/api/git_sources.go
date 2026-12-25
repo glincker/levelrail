@@ -37,6 +37,7 @@ var gitSourceDatabaseNamePattern = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
 type GitSourceStore interface {
 	SaveGitSource(ctx context.Context, g store.GitSource) error
 	SaveGitSourceWithAppAuth(ctx context.Context, g store.GitSource, appAuth bool) error
+	RepointGitSource(ctx context.Context, was, next store.GitSource, head string, at time.Time) error
 	GetGitSource(ctx context.Context, serviceName string) (*store.GitSource, error)
 	DeleteGitSource(ctx context.Context, serviceName string) error
 	// ListGitSources backs GET /api/v1/apps/git-sources: every connected
@@ -309,6 +310,9 @@ type setGitSourceRequest struct {
 	// (default when empty) or spec.TriggerModeRelease, see
 	// normalizeGitSourceTriggerMode.
 	TriggerMode string `json:"trigger_mode,omitempty"`
+	// ConnectionID attaches a saved git connection on the repository's own host.
+	// Empty keeps the current one; instance admins only.
+	ConnectionID string `json:"connection_id,omitempty"`
 }
 
 // validateGitSourceDatabases rejects a database key that doesn't match
@@ -721,14 +725,24 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	_, databasesSent := sent["databases"]
+	seedGrants, ok := rt.authorizeGitSourceSeeds(w, r, name, req.Databases, databasesSent)
+	if !ok {
+		return
+	}
 	triggerMode, err := normalizeGitSourceTriggerMode(req.TriggerMode)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
+	if !rt.authorizeSourceConnection(w, r, req.ConnectionID, req.RepoURL) {
+		return
+	}
+
 	result, err := rt.connectGitSource(withRequestOrigin(r.Context(), r), name, connectGitSourceParams{
-		RepoURL: req.RepoURL, Branch: branch, BuildType: buildType, BuildPath: buildPath, BaseDirectory: baseDirectory, BuildCommand: req.BuildCommand, PublishDir: req.PublishDir, StaticSPA: req.StaticSPA, Token: req.Token,
+		ConnectionID: req.ConnectionID,
+		RepoURL:      req.RepoURL, Branch: branch, BuildType: buildType, BuildPath: buildPath, BaseDirectory: baseDirectory, BuildCommand: req.BuildCommand, PublishDir: req.PublishDir, StaticSPA: req.StaticSPA, Token: req.Token,
 		AdditionalServices: additionalServices, Services: req.Services, Databases: req.Databases,
 		TriggerMode: triggerMode, RootCaller: rootCaller,
 	})
@@ -738,6 +752,10 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		rt.internalError(w, "api: set git source failed", err, slog.String("name", name))
+		return
+	}
+	if err := rt.recordSeedGrants(r, name, seedGrants); err != nil {
+		rt.internalError(w, "api: set git source: record seed access failed", err, slog.String("name", name))
 		return
 	}
 
@@ -781,6 +799,8 @@ type connectGitSourceParams struct {
 	ComposePath string
 	// RootCaller is set only by the manual connect handler when the caller holds the root ability.
 	RootCaller bool
+	// ConnectionID is an already-authorized connection to attach; empty keeps the current one.
+	ConnectionID string
 }
 
 // connectGitSourceResult is connectGitSource's return: the resource to
@@ -873,6 +893,11 @@ func (rt *Router) connectGitSource(ctx context.Context, name string, p connectGi
 		TriggerMode: triggerMode, ComposePath: p.ComposePath, BindMountsApproved: approved,
 	}, gitHubAppTokenAllowed(ctx)); err != nil {
 		return connectGitSourceResult{}, fmt.Errorf("save git source: %w", err)
+	}
+	if p.ConnectionID != "" {
+		if err := rt.gitConns.SetGitSourceConnection(ctx, name, p.ConnectionID); err != nil {
+			return connectGitSourceResult{}, fmt.Errorf("attach git connection: %w", err)
+		}
 	}
 
 	saved, err := rt.gitSources.GetGitSource(ctx, name)
@@ -980,9 +1005,24 @@ func (rt *Router) handleRotateGitSourceWebhookSecret(w http.ResponseWriter, r *h
 // handleDeleteGitSource handles DELETE /api/v1/apps/{name}/git-source.
 // The deploy token and webhook secret are erased with the row so a later
 // connect starts clean.
+//
+// With ?remove_webhook=true the webhook this control plane added is removed at the git host too, and
+// the answer is 200 with the outcome in "cleanup". A webhook added by hand always stays.
 func (rt *Router) handleDeleteGitSource(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	var cleanup *appCleanup
+	if r.URL.Query().Get("remove_webhook") == "true" {
+		// Read first: the row and its secrets hold the only record of the hook.
+		cleanup = rt.prepareAppCleanup(r, store.DesiredService{Name: name}, []string{removalWebhook})
+	}
 
+	// Without the repository, a push reads the usual file names again, which can be another compose file.
+	if rt.connectedComposePath(r.Context(), name) != "" {
+		if err := rt.noteComposePathChange(r, name); err != nil {
+			rt.internalError(w, "api: delete git source: record path change failed", err, slog.String("name", name))
+			return
+		}
+	}
 	err := rt.gitSources.DeleteGitSource(r.Context(), name)
 	if errors.Is(err, store.ErrGitSourceNotFound) {
 		writeError(w, http.StatusNotFound, "no git source connected for this app")
@@ -995,5 +1035,13 @@ func (rt *Router) handleDeleteGitSource(w http.ResponseWriter, r *http.Request) 
 	rt.eraseGitSourceSecrets(r.Context(), name)
 	rt.revokePagesHookOnDisconnect(r, name)
 
+	if cleanup != nil {
+		results := rt.runAppCleanups(r, cleanup)
+		if results == nil {
+			results = []removalResult{}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"status": "disconnected", "cleanup": results})
+		return
+	}
 	w.WriteHeader(http.StatusNoContent)
 }

@@ -1,0 +1,11 @@
+{
+  "title": "Nach der Installation: {{name}}",
+  "dismiss": "Ausblenden",
+  "steps": {
+    "open_admin": "Administrationsseite öffnen",
+    "create_login": "Beim ersten Besuch Ihr Administratorkonto erstellen",
+    "change_default_login": "Mit dem Standardzugang anmelden (admin / umami) und dann das Passwort ändern",
+    "point_domain": "Ihre Domain auf diese App zeigen lassen"
+  },
+  "domainsLink": "Domain hinzufügen"
+}

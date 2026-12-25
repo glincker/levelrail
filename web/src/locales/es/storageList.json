@@ -1,4 +1,14 @@
 {
+  "layers": {
+    "button": "Capas",
+    "open": "Mostrar capas de {{name}}",
+    "title": "Capas de {{name}}",
+    "total": "{{size}} en total, de mayor a menor",
+    "loading": "Cargando capas",
+    "error": "No se pudieron cargar las capas.",
+    "empty": "Esta imagen no informa capas.",
+    "unknownStep": "Paso de compilación no registrado"
+  },
   "viewLabel": "Agrupar la lista",
   "view": { "type": "Por tipo", "app": "Por app" },
   "search": "Buscar por nombre o id",

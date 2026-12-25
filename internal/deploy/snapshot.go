@@ -53,9 +53,9 @@ func beforeRelease(ctx context.Context, h SnapshotHook, app, attemptID string) (
 }
 
 // snapshotBeforeSave runs the hook for a build that is about to go live. A preview has its own
-// data, and a build the publish lock holds changes nothing yet.
+// data, and a build the publish lock holds changes nothing yet, unless it is a trial, which starts anyway.
 func (p *Pipeline) snapshotBeforeSave(ctx context.Context, req Request, locked bool) error {
-	if req.Preview || locked {
+	if req.Preview || (locked && !req.Candidate) {
 		return nil
 	}
 	finish, err := beforeRelease(ctx, p.snapshot, req.ServiceName, req.AttemptID)

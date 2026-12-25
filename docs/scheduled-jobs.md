@@ -38,6 +38,12 @@ Open the app, choose **Jobs**, then **Create job**. Pick the schedule
 (daily, weekly or a cron expression), the time zone, and the policies below.
 Use **Run now** on a row to try it immediately.
 
+**Pause all** and **Turn on jobs** above the list change several jobs at once,
+with a result per job. A run in progress continues. The list of jobs a pause
+stopped is kept in that browser only; elsewhere you tick the jobs yourself.
+The next deploy of an app with a `jobs:` list sets those jobs back to what
+`app.yaml` says.
+
 ### CLI
 
 ```bash
@@ -57,6 +63,35 @@ Jobs belong to one service. If the name you pass is an app group (a multi-servic
 
 `<job>` is the job's name or its ID. `jobs logs` prints the latest run's output,
 or a specific one with `--run RUN_ID`.
+
+### Import a crontab
+
+Moving from a plain server? Turn its crontab into jobs in one step:
+
+```bash
+crontab -l > crontab.txt
+levelrail-cli jobs import-crontab web --file crontab.txt --timezone Europe/Berlin --dry-run
+levelrail-cli jobs import-crontab web --file crontab.txt --timezone Europe/Berlin
+```
+
+The command shows each job with its name, schedule, next run and command, and the
+lines it cannot import with the reason, then asks before creating them.
+
+- Jobs are created **disabled**, so they do not run twice while the old server
+  still runs them. Turn off the old cron, then run the printed `jobs enable`
+  commands, or pass `--enable`.
+- Without `--timezone`, times are read in UTC.
+- Each command runs as `sh -c "..."`, so the image needs `sh`. Paths marked
+  "check this path" are absolute paths outside the app's volumes.
+- `--system` reads the `/etc/crontab` format and drops the user column.
+- Not imported: `@reboot`, lines with an unescaped `%`, `*/step` day fields
+  combined with another day field, and lines after `CRON_TZ` without
+  `--timezone`. Environment lines such as `PATH=` and `MAILTO=` are listed by
+  name only.
+- `--file -` reads stdin and needs `--yes` or `--dry-run`.
+- Names come from the program and a hash of schedule and command, so running
+  the import again skips jobs that exist. A changed line becomes a new job.
+- If the app reaches its job limit, the import stops and lists what was created.
 
 ### app.yaml
 
@@ -147,6 +182,25 @@ Time zones follow daylight saving: a wall time that does not exist on a spring
 forward day runs once at the shifted time, and a repeated wall time on a fall
 back day runs once.
 
+## Spread work that starts together
+
+Presets tend to pick the same time, so backups, jobs, restarts and redeploys can all start in one minute. The **Schedules** page shows a "Crowded start times" card when that happens. **Spread them out** lists each schedule with its old and new time, and you choose which to move. **Undo** puts back the ones that still hold the new time.
+
+```sh
+levelrail-cli schedules pressure
+levelrail-cli schedules spread --window 01:00-05:00
+levelrail-cli schedules spread --yes
+levelrail-cli schedules spread --undo schedule-spread-undo.json
+```
+
+- Only a fixed hour and minute is moved. Days and weekdays never change, and a move that would add or skip a run today is not offered.
+- Jobs from `app.yaml`, chained jobs, stop and start hours and base backups stay. To keep any other schedule where it is, add its id to the `schedules.spread_fixed` setting.
+- Work on one app or database keeps its order, so a backup taken before a restart stays before it.
+- A time inside a maintenance window or deploy freeze is flagged and only applied when you pick it.
+- Load is counted as the number of starts, not measured CPU or memory.
+
+The window, the crowded count and the gap between times are the `schedules.spread_window`, `schedules.spread_crowded` and `schedules.spread_step_minutes` settings.
+
 ## History and logs
 
 The Jobs tab shows the run history for the app, newest first, with a status
@@ -162,6 +216,15 @@ replaced with `[redacted]` before the output is stored.
 Output of a fresh job is captured on the control plane's own node. On a remote
 node the run still records its exit code and timing, but not output; use
 `exec` mode when you need the output from a remote node.
+
+### Run failed jobs again
+
+After an outage, `levelrail-cli apps scheduled-tasks run-failed --since 24h`
+lists the jobs, in apps you can see, whose last run failed, timed out, was
+interrupted or missed, or found no container. After one confirmation each command
+runs again in full, one at a time. Disabled, running and chained jobs are left
+out. Preview with `--dry-run`, and add `--wait` for each result. A refusal for
+one app skips only that app's jobs.
 
 ## Alerts
 
@@ -271,3 +334,31 @@ jobs:
 code, duration and a truncated response body. The request timeout comes from
 the runtime setting `jobs.http_timeout_seconds` unless the job sets `timeout`.
 The dashboard Jobs tab edits the same fields, headers included.
+
+## Limits that fit
+
+Levelrail reads each job's recorded runs and reports one finding per job: a
+timeout that is too short, a job that never finishes, runs that overlap or take
+longer than their interval, a memory kill reported by the runtime, a slowdown,
+or a missing running-long warning.
+
+In the dashboard open an app's Jobs tab and choose **Review** (or **All apps**).
+Each row shows the old and new value before **Apply** or **Apply and run now**,
+and **Undo** puts the old value back while the new one is still set. On the CLI:
+
+```sh
+levelrail-cli jobs health --app web
+levelrail-cli jobs tune web/nightly-report
+levelrail-cli jobs tune --all
+```
+
+A change applies from the next run; a running job is not stopped. `--run` starts
+the job once after the change and is never implied, since a run can send mail or
+charge money, and no run is started while one is in progress. A job edited since it was checked is skipped. Jobs declared in
+`app.yaml` are changed there.
+
+A value is only suggested after `job_health.min_runs` recorded runs. The other
+thresholds are the `job_health.*` runtime settings. A memory limit is raised by
+a step (no peak is stored) and never past `job_health.memory_server_percent` of
+the server's memory. Jobs that share the app's memory limit are changed on the
+app.

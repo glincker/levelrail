@@ -15,6 +15,47 @@
     "title": "Applications sur une image de base obsolète : {{count}}",
     "action": "Tout reconstruire"
   },
+  "copySettings": {
+    "open": "Copier les réglages de",
+    "title": "Copier les réglages de déploiement",
+    "description": "Choisissez l'app dont vous voulez les réglages. Chaque différence est affichée avant tout changement, et la copie ne redémarre ni ne déploie aucune app.",
+    "resultsTitle": "Copier les réglages de déploiement : résultats",
+    "summary": "Réglages copiés : {{ok}}. Apps non entièrement copiées : {{apps}}.",
+    "source": "Copier depuis",
+    "pickSource": "Choisir une app",
+    "sections": "Réglages à copier",
+    "reset": "Réinitialiser aussi les réglages que l'app source laisse par défaut",
+    "spread": "Étaler les redémarrages sur ce nombre de minutes",
+    "together": "{{n}} apps redémarreront en même temps. Saisissez un nombre de minutes pour les étaler.",
+    "listLabel": "Différences par app",
+    "inherited": "par défaut",
+    "change": "De {{before}} à {{after}}",
+    "unchanged": "Déjà identiques : {{n}}",
+    "sourceEmpty": "Non défini sur {{app}}, donc non copié : {{names}}",
+    "nothing": "Rien à copier avec ce choix.",
+    "apply": "Copier les réglages ({{n}})",
+    "retry": "Réessayer",
+    "section": {
+      "rollout": "Rollout",
+      "auto_rollback": "Rollback sur boucle de plantage",
+      "slo_rollback": "Rollback sur consommation du SLO",
+      "deploy_safety": "Sécurité du déploiement",
+      "cancel_superseded": "Annuler les déploiements remplacés",
+      "restart_schedule": "Planification des redémarrages"
+    },
+    "status": {
+      "same": "Identique",
+      "would_copy": "Sera copié",
+      "copied": "Copié",
+      "changed": "Modifié depuis l'aperçu",
+      "source_empty": "Non défini sur la source",
+      "invalid": "Ne convient pas",
+      "protected": "Protégée",
+      "denied": "Refusée",
+      "not_found": "Introuvable",
+      "failed": "Échec"
+    }
+  },
   "bulkBar": {
     "region": "Actions groupées",
     "selected": "{{count}} sélectionnées",
@@ -63,10 +104,14 @@
       "skipped": "Ignoré",
       "error": "Échec"
     },
-    "force": "Agir aussi sur les applications qui passeraient sous leur minimum de réplicas disponibles (les applications protégées restent ignorées)"
+    "force": "Agir aussi sur les applications qui passeraient sous leur minimum de réplicas disponibles (les applications protégées restent ignorées)",
+    "keepFailed_one": "Fermer et garder {{count}} échec sélectionné",
+    "keepFailed_other": "Fermer et garder {{count}} échecs sélectionnés"
   },
   "description": "Description : {{text}}",
   "card": {
+    "copyLink": "Copier le lien de {{name}}",
+    "showQr": "Afficher le code QR de {{name}}",
     "showMore": "Afficher plus ({{count}} restantes)",
     "noPreviewYet": "Pas encore d'aperçu",
     "previewQueued": "Aperçu en file d'attente",
@@ -159,6 +204,94 @@
     "stopTitle": "Arrêter « {{name}} » ?",
     "stopDescription": "Les conteneurs en cours sont supprimés jusqu’au prochain démarrage de l’app. Sa configuration, ses variables d’environnement et ses domaines sont conservés.",
     "cancel": "Annuler",
-    "stopApp": "Arrêter l’app"
+    "stopApp": "Arrêter l’app",
+    "rollback": "Revenir en arrière"
+  },
+  "registryLogin": {
+    "title": "Identifiants du registre",
+    "label": "Récupérer l'image avec",
+    "none": "Aucun (récupération anonyme)",
+    "hint": "Utilisés pour {{host}} à la prochaine récupération de l'image.",
+    "unlisted": "Impossible de charger les identifiants enregistrés.",
+    "empty": "Aucun identifiant de registre n'est encore enregistré.",
+    "manage": "Gérer les identifiants de registre",
+    "save": "Enregistrer les identifiants",
+    "saving": "Enregistrement...",
+    "saved": "Identifiants du registre enregistrés."
+  },
+  "healthEditor": {
+    "title": "Vérifications de santé",
+    "readinessProbe": "Sonde de disponibilité",
+    "livenessProbe": "Sonde de vivacité",
+    "startupProbe": "Sonde de démarrage",
+    "sameAsReadiness": "Comme la disponibilité",
+    "save": "Enregistrer les vérifications",
+    "saving": "Enregistrement...",
+    "saved": "Vérifications enregistrées."
+  },
+  "listFilter": {
+    "search": "Rechercher des applications",
+    "clear": "Effacer"
+  },
+  "sort": {
+    "label": "Trier",
+    "name": "Nom de A à Z",
+    "nameDesc": "Nom de Z à A",
+    "health": "Problèmes d’abord",
+    "loadedOnly": "Tri limité aux {{count}} applications chargées. Chargez-en plus pour inclure le reste."
+  },
+  "callout": {
+    "title_one": "{{count}} application en échec",
+    "title_other": "{{count}} applications en échec",
+    "show": "Voir les échecs",
+    "title_many": "{{count}} applications en échec"
+  },
+  "sizes": {
+    "label": "Taille",
+    "small": "Petite",
+    "medium": "Moyenne",
+    "large": "Grande",
+    "detected": "Détectée",
+    "none": "Sans limite",
+    "noneHint": "Utilise ce qui est libre",
+    "memory": "{{memory}} Mo",
+    "spec": "{{memory}} Mo, {{cpus}} CPU",
+    "more": "Swap et affinité CPU",
+    "summary": {
+      "both": "Chaque conteneur peut utiliser jusqu'à {{memory}} Mo de mémoire et {{cpus}} CPU.",
+      "memoryOnly": "Chaque conteneur peut utiliser jusqu'à {{memory}} Mo de mémoire. Le CPU n'est pas limité.",
+      "cpuOnly": "Chaque conteneur peut utiliser jusqu'à {{cpus}} CPU. La mémoire n'est pas limitée.",
+      "none": "Aucune limite. Un conteneur très sollicité peut utiliser toutes les ressources de ce serveur.",
+      "incomplete": "Choisissez une taille ou saisissez une valeur ci-dessous."
+    }
+  },
+  "healthQuick": {
+    "label": "Configuration rapide",
+    "web": {
+      "title": "Détecter un chemin web",
+      "hint": "Essaie les chemins habituels sur l'application en cours"
+    },
+    "port": {
+      "title": "Port ouvert",
+      "hint": "Pour toute application qui écoute sur son port"
+    },
+    "off": {
+      "title": "Désactivé",
+      "hint": "Aucune vérification"
+    },
+    "detecting": "Essai des chemins habituels, cela prend quelques secondes.",
+    "failed": "Impossible de détecter un chemin : {{message}}",
+    "several": "Plusieurs chemins ont répondu. Choisissez-en un :",
+    "nothing": "Aucun chemin habituel n'a répondu. Utilisez la vérification du port ou indiquez un chemin ci-dessous.",
+    "check": {
+      "port": "le port",
+      "missing": "un chemin à définir"
+    },
+    "summary": {
+      "readyOn": "Disponibilité : {{check}}. Une nouvelle version ne reçoit du trafic qu'après réussite.",
+      "readyOff": "Une nouvelle version reçoit du trafic sans vérification de disponibilité.",
+      "liveOn": "Vivacité : {{check}}. Un conteneur en échec répété est redémarré.",
+      "liveOff": "Un conteneur bloqué n'est pas redémarré."
+    }
   }
 }

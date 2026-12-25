@@ -135,13 +135,21 @@ export function RecentActivity({ sample }: { sample: AppListEntry[] }) {
       {isPending ? (
         <SkeletonList rows={4} />
       ) : rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t(
-            scoped && sample.length === 0
-              ? 'deploys.emptyScoped'
-              : 'deploys.empty',
-          )}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+          <p>
+            {t(
+              scoped && sample.length === 0
+                ? 'deploys.emptyScoped'
+                : 'deploys.empty',
+            )}
+          </p>
+          <Link
+            to="/settings/git-connections"
+            className="font-medium text-foreground underline underline-offset-4 pointer-coarse:min-h-10"
+          >
+            {t('deploys.connectRepo')}
+          </Link>
+        </div>
       ) : (
         <ol className="flex flex-col">
           {rows.map((row, i) => (

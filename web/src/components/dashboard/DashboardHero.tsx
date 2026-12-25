@@ -6,10 +6,13 @@ import { DashboardGreeting } from './DashboardGreeting'
 
 export function DashboardHero({
   onCustomize,
+  firstRun = false,
   children,
 }: {
   /** Set while the Start cards are on screen, so they can be rearranged. */
   onCustomize?: () => void
+  /** No app exists yet: the greeting says so and the page shows the setup cards in full. */
+  firstRun?: boolean
   children: ReactNode
 }) {
   const { t: td } = useTranslation('dashboard')
@@ -20,7 +23,10 @@ export function DashboardHero({
       title={td('hero.title')}
       banner={
         <DashboardGreeting
-          actions={<DashboardDock onCustomize={onCustomize} />}
+          firstRun={firstRun}
+          actions={
+            <DashboardDock onCustomize={onCustomize} setupInPage={firstRun} />
+          }
         />
       }
     >

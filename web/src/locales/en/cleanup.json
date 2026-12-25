@@ -191,7 +191,7 @@
   },
   "unused": {
     "title": "Unused items",
-    "noDelete": "This list only reports. Nothing is deleted.",
+    "noDelete": "Nothing is deleted. An unused database can be backed up and stopped.",
     "stopped_one": "Stopped {{count}} day",
     "stopped_other": "Stopped {{count}} days",
     "reason": {
@@ -200,7 +200,62 @@
       "no_reference": "Nothing refers to it"
     },
     "empty": "Nothing unused right now.",
-    "error": "Could not load the unused report."
+    "error": "Could not load the unused report.",
+    "databases": {
+      "unsupported": "This server cannot check whether a database is in use. Upgrade it first.",
+      "noPermission": "Stopping a database needs the write:sensitive ability.",
+      "action": "Back up and stop",
+      "actionFor": "Back up and stop {{name}}",
+      "kept_one": "{{count}} database is kept",
+      "kept_other": "{{count}} databases are kept",
+      "dialog": {
+        "title": "Back up and stop {{name}}",
+        "nothingDeleted": "Nothing is deleted: the data stays on the server and the database can be started again.",
+        "schedule": "Its backup schedule ({{schedule}}) pauses while it is stopped.",
+        "loading": "Loading backup targets...",
+        "targetError": "Could not load backup targets: {{message}}",
+        "noTarget": "There is no backup target yet, so it cannot be backed up.",
+        "addTarget": "Add a backup target",
+        "target": "Backup target",
+        "pickTarget": "Pick a target",
+        "typeName": "Type {{name}} to confirm",
+        "progress": "Progress",
+        "keepOpen": "Keep this page open",
+        "cancel": "Cancel",
+        "close": "Close",
+        "blindSpot_one": "A client that connects less than once in {{count}} day, or only for a moment, may not have been seen.",
+        "blindSpot_other": "A client that connects less than once in {{count}} days, or only for a moment, may not have been seen."
+      },
+      "step": {
+        "check": "Check that it is still unused",
+        "backup": "Take a new backup of its main database",
+        "pin": "Pin the backup",
+        "stop": "Stop the database"
+      },
+      "state": {
+        "stopped": "stopped",
+        "running": "running",
+        "unknown": "not readable"
+      },
+      "result": {
+        "stopped": "{{name}} is stopped. Its data and backup {{backup}} are kept, and the backup is pinned.",
+        "changed": "The database changed since the plan was shown, so nothing was done. {{detail}}",
+        "unclear": "The answer was lost, so the result of the stop is unclear. The database state now: {{state}}. Backup {{backup}} is kept.",
+        "timeout": "The backup did not finish in time. It may still finish.",
+        "notSuspended": "The server did not stop it.",
+        "backupFailed": "The backup failed: {{detail}}",
+        "notStopped": "The database was not stopped. Failed step: {{step}}.",
+        "backupKept": "Backup {{backup}} was taken and is kept.",
+        "backupStarted": "Backup {{backup}} was started. Check it in the backup history.",
+        "notPinned": "It could not be protected from cleanup."
+      },
+      "start": {
+        "action": "Start again",
+        "started": "{{name}} is starting again.",
+        "failed": "It could not be started. {{detail}}",
+        "unclear": "The answer was lost. The database state now: {{state}}."
+      }
+    }
   },
   "disk": {
     "title": "Disk",
@@ -258,5 +313,14 @@
       "label": "Disk {{percent}}% used",
       "title": "Disk is over the cleanup threshold, open the cleanup center"
     }
+  },
+  "pressure": {
+    "critical": "Disk almost full",
+    "low": "Disk space is getting low",
+    "free": "{{size}} free ({{percent}}%) on the data volume.",
+    "reclaimable": "About {{size}} of unused Docker data can be reclaimed.",
+    "risk": "Builds and deploys may fail if it runs out.",
+    "seeUsage": "See what uses disk",
+    "dismiss": "Dismiss for now"
   }
 }

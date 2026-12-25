@@ -6,6 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ExposureCard } from './ExposureCard'
 import exposureEn from '../../locales/en/exposure.json'
+import settingsEn from '../../locales/en/settings.json'
 import type { ExposureReport } from '../../types/exposure'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -13,9 +14,9 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['exposure'],
+  ns: ['exposure', 'settings'],
   defaultNS: 'exposure',
-  resources: { en: { exposure: exposureEn } },
+  resources: { en: { exposure: exposureEn, settings: settingsEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -50,7 +51,7 @@ function renderCard() {
   )
 }
 
-function stub(body: unknown, calls: string[] = []) {
+function stub(body: unknown, calls: string[] = [], host: unknown = {}) {
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string, init?: RequestInit) => {
@@ -58,7 +59,8 @@ function stub(body: unknown, calls: string[] = []) {
       return Promise.resolve({
         ok: true,
         status: 200,
-        json: () => Promise.resolve(body),
+        json: () =>
+          Promise.resolve(url.endsWith('/firewall/host') ? host : body),
       } as Response)
     }),
   )
@@ -109,5 +111,30 @@ describe('ExposureCard', () => {
       screen.getByRole('button', { name: 'Allow only these sources' }),
     ).toBeInTheDocument()
     expect(calls.filter((c) => c.startsWith('POST'))).toEqual([])
+  })
+
+  it('keeps a port only the host firewall reports, with its state', async () => {
+    const port = (number: number, bind: string) => ({
+      port: number,
+      protocol: 'udp',
+      app: 'dns',
+      service: 'resolver',
+      bind_address: bind,
+      allowed: false,
+    })
+    stub(report([]), [], {
+      installed: true,
+      active: true,
+      required: [],
+      commands: [],
+      published_ports: [port(53, '0.0.0.0'), port(5353, '127.0.0.1')],
+    })
+    renderCard()
+    expect(await screen.findByText('Not allowed')).toBeInTheDocument()
+    expect(screen.getByText('Local only')).toBeInTheDocument()
+    expect(screen.getAllByText('dns / resolver')).toHaveLength(2)
+    expect(
+      screen.queryByText('Nothing of yours is published to the internet'),
+    ).toBeNull()
   })
 })

@@ -328,3 +328,83 @@ func TestWebDAVMetadataStaysBlockedWithPrivateOptIn(t *testing.T) {
 		t.Fatalf("plain private host must be allowed: %v", err)
 	}
 }
+
+func TestGuardedBodyTimesOnlyReadsInProgress(t *testing.T) {
+	const idle = 100 * time.Millisecond
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	pr, pw := io.Pipe()
+	defer func() { _ = pw.Close() }()
+	body := newGuardedBody(pr, cancel, idle)
+	defer func() { _ = body.Close() }()
+
+	// A slow consumer, before and after a read, is not a stalled server.
+	time.Sleep(2 * idle)
+	go func() { _, _ = pw.Write([]byte("x")) }()
+	if _, err := body.Read(make([]byte, 1)); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(2 * idle)
+	if ctx.Err() != nil {
+		t.Fatal("a paused consumer cancelled the download")
+	}
+
+	go func() { _, _ = body.Read(make([]byte, 1)) }()
+	select {
+	case <-ctx.Done():
+	case <-time.After(10 * time.Second):
+		t.Fatal("a stalled read was never cancelled")
+	}
+}
+
+func TestBackupClientsOptOutStopsPooledConnection(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defer srv.Close()
+	setPrivate := func(allow bool) {
+		setWebDAVPrivate(t, allow)
+		SetAzureSource(func() AzureSettings {
+			d := defaultAzureSettings()
+			d.AllowPrivate = allow
+			return d
+		})
+	}
+	t.Cleanup(func() { SetAzureSource(defaultAzureSettings) })
+	for name, build := range map[string]func() (*http.Client, error){
+		"peer": PeerHTTPClient,
+		"webdav": func() (*http.Client, error) {
+			w, err := newWebDAV(Destination{Endpoint: WebDAVEndpointScheme + srv.URL, Bucket: "backups"})
+			if err != nil {
+				return nil, err
+			}
+			return w.client, nil
+		},
+		"azure": func() (*http.Client, error) {
+			a, err := newAzureBlob(Destination{Endpoint: AzureEndpointScheme + srv.URL, Bucket: "backups", AccessKeyID: "u", SecretAccessKey: "cA=="})
+			if err != nil {
+				return nil, err
+			}
+			return a.client, nil
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			setPrivate(true)
+			client, err := build()
+			if err != nil {
+				t.Fatal(err)
+			}
+			resp, err := client.Get(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_ = resp.Body.Close()
+			setPrivate(false)
+			resp, err = client.Get(srv.URL)
+			if err == nil {
+				_ = resp.Body.Close()
+			}
+			if !errors.Is(err, netguard.ErrBlockedAddress) {
+				t.Fatalf("GET after opting out = %v, want ErrBlockedAddress", err)
+			}
+		})
+	}
+}

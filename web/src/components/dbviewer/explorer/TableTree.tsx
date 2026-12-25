@@ -26,6 +26,25 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 const ROW_HEIGHT_PX = 32
 const OVERSCAN_ROWS = 10
 
+// Below lg the list folds to this line, so the result is on screen.
+export function PickedSummary({
+  name,
+  onChange,
+}: {
+  name: string
+  onChange: () => void
+}) {
+  const { t } = useTranslation('dbExplorerStrip')
+  return (
+    <div className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-1.5">
+      <span className="min-w-0 font-mono text-xs break-all">{name}</span>
+      <Button type="button" size="sm" variant="outline" onClick={onChange}>
+        {t('picker.change')}
+      </Button>
+    </div>
+  )
+}
+
 export function TableTree({
   schemas,
   selectedKey,

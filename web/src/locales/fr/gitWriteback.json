@@ -4,7 +4,8 @@
   "repo": {
     "label": "Dépôt",
     "change": "Modifier",
-    "pick": "Choisissez un dépôt"
+    "pick": "Choisissez un dépôt",
+    "host": "Hébergeur Git"
   },
   "tree": {
     "title": "Fichiers",
@@ -53,7 +54,13 @@
     "body": "Les commits et les pull requests nécessitent l'autorisation d'écriture sur le contenu et sur les pull requests. Acceptez la mise à jour des autorisations sur GitHub, puis réessayez.",
     "settings": "Ouvrir les paramètres de la GitHub App",
     "docs": "Lire le guide",
-    "deployKey": "Une deploy key avec accès en écriture fonctionne aussi à la place de l'App."
+    "deployKey": "Une deploy key avec accès en écriture fonctionne aussi à la place de l'App.",
+    "connectionTitle": "Le compte connecté ne peut pas écrire",
+    "connections": "Ouvrir les connexions Git",
+    "scopes": {
+      "bitbucket": "Le jeton doit avoir un accès en écriture aux dépôts et aux pull requests.",
+      "azureDevops": "Le jeton doit avoir la portée Code (read and write)."
+    }
   },
   "refused": {
     "title": "Commit refusé",

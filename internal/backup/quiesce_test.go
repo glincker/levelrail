@@ -312,3 +312,256 @@ func TestHooks_OutputCappedNotBlocking(t *testing.T) {
 		t.Fatalf("events = %v err = %v", ev, err)
 	}
 }
+
+// memLedger is an in-memory PostHookLedger that notes a new debt among the hook events.
+type memLedger struct {
+	owed   map[store.OwedPostHook]int
+	events *[]string
+	oweErr error
+}
+
+func newMemLedger(events *[]string) *memLedger {
+	return &memLedger{owed: map[store.OwedPostHook]int{}, events: events}
+}
+
+func ledgerKey(h store.OwedPostHook) store.OwedPostHook { h.Attempts = 0; return h }
+
+func (l *memLedger) OwePostHook(_ context.Context, h store.OwedPostHook) error {
+	if l.oweErr != nil {
+		return l.oweErr
+	}
+	*l.events = append(*l.events, "owe")
+	l.owed[ledgerKey(h)] = 0
+	return nil
+}
+
+func (l *memLedger) ClaimOwedPostHook(_ context.Context, h store.OwedPostHook) (bool, error) {
+	n, ok := l.owed[ledgerKey(h)]
+	if ok {
+		l.owed[ledgerKey(h)] = n + 1
+	}
+	return ok, nil
+}
+
+func (l *memLedger) ClearOwedPostHook(_ context.Context, h store.OwedPostHook) error {
+	delete(l.owed, ledgerKey(h))
+	return nil
+}
+
+func (l *memLedger) ListOwedPostHooks(context.Context) ([]store.OwedPostHook, error) {
+	var out []store.OwedPostHook
+	for h, n := range l.owed {
+		h.Attempts = n
+		out = append(out, h)
+	}
+	return out, nil
+}
+
+// idRuntime records which container each hook ran in.
+type idRuntime struct {
+	*pausingRuntime
+	ranIn []string
+}
+
+func (r *idRuntime) Exec(ctx context.Context, id string, cmd []string) (io.ReadCloser, error) {
+	r.ranIn = append(r.ranIn, id)
+	return r.pausingRuntime.Exec(ctx, id, cmd)
+}
+
+func newOwedSetup(t *testing.T) (q *ContainerQuiescer, rt *idRuntime, l *memLedger, current *string, events *[]string) {
+	t.Helper()
+	saved := finishRetryDelays
+	finishRetryDelays = []time.Duration{time.Millisecond}
+	t.Cleanup(func() { finishRetryDelays = saved })
+	events, current = &[]string{}, new(string)
+	*current = "old"
+	hooks := &hookRuntime{}
+	q = newHookQuiescer(events, hooks, &strings.Builder{})
+	rt = &idRuntime{pausingRuntime: &pausingRuntime{hookRuntime: hooks, state: []docker.ContainerState{{ID: "old", Running: true}}}}
+	l = newMemLedger(events)
+	q.Owed = l
+	q.Resolve = func(context.Context, string) (docker.Runtime, string, error) {
+		if *current == "" {
+			return nil, "", errors.New("app is not running")
+		}
+		return rt, *current, nil
+	}
+	return q, rt, l, current, events
+}
+
+var owedPolicy = store.VolumeBackupPolicy{ServiceName: "web", VolumeName: "data", PreHook: "save-off", PostHook: "save-on"}
+
+func TestPostHookRunsInReplacementContainer(t *testing.T) {
+	q, rt, l, current, events := newOwedSetup(t)
+	end, err := q.Begin(context.Background(), "web", owedPolicy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	*current, rt.state = "new", []docker.ContainerState{{ID: "new", Running: true}}
+	if err := end(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(rt.ranIn, ","); got != "old,new" {
+		t.Fatalf("hooks ran in %s", got)
+	}
+	if got := strings.Join(*events, ","); got != "owe,hook:save-off,hook:save-on" || len(l.owed) != 0 {
+		t.Fatalf("events = %s owed = %v", got, l.owed)
+	}
+}
+
+func TestPostHookStaysWithCapturedContainerWhileItRuns(t *testing.T) {
+	q, rt, _, current, _ := newOwedSetup(t)
+	end, err := q.Begin(context.Background(), "web", owedPolicy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	*current = "new"
+	if err := end(context.Background()); err != nil || strings.Join(rt.ranIn, ",") != "old,old" {
+		t.Fatalf("ran in %v, err = %v", rt.ranIn, err)
+	}
+}
+
+func TestPostHookOwedUntilAppIsBack(t *testing.T) {
+	q, rt, l, current, _ := newOwedSetup(t)
+	end, err := q.Begin(context.Background(), "web", owedPolicy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	*current, rt.state = "", nil
+	if err := end(context.Background()); err == nil || len(l.owed) != 1 {
+		t.Fatalf("err = %v owed = %v", err, l.owed)
+	}
+	// A new runner over the same ledger is what a restarted control plane has.
+	r := &Runner{Volume: &VolumeBackupOptions{Quiesce: q}}
+	r.deliverOwedPostHooks(context.Background())
+	if len(l.owed) != 1 || len(rt.ranIn) != 1 {
+		t.Fatalf("a stopped app must keep its hook owed: owed = %v ran in %v", l.owed, rt.ranIn)
+	}
+	*current, rt.state = "new", []docker.ContainerState{{ID: "new", Running: true}}
+	release, _ := r.locks().tryLock("web", "data")
+	r.deliverOwedPostHooks(context.Background())
+	if len(rt.ranIn) != 1 {
+		t.Fatal("an owed hook must not run during a backup of the volume")
+	}
+	release()
+	r.deliverOwedPostHooks(context.Background())
+	if len(l.owed) != 0 || strings.Join(rt.ranIn, ",") != "old,new" {
+		t.Fatalf("owed = %v ran in %v", l.owed, rt.ranIn)
+	}
+}
+
+func TestOwedPostHookGivesUpOrFollowsDeletedApp(t *testing.T) {
+	h := store.OwedPostHook{ServiceName: "web", VolumeName: "data", PostHook: "save-on"}
+	q, rt, l, _, _ := newOwedSetup(t)
+	rt.fail = map[string]bool{"save-on": true}
+	l.owed[h] = 0
+	r := &Runner{Volume: &VolumeBackupOptions{Quiesce: q}}
+	for range maxOwedPostHookAttempts + 1 {
+		r.deliverOwedPostHooks(context.Background())
+	}
+	if len(l.owed) != 0 || len(rt.ranIn) != maxOwedPostHookAttempts {
+		t.Fatalf("owed = %v attempts = %d", l.owed, len(rt.ranIn))
+	}
+
+	l.owed[h] = 0
+	q.Resolve = func(context.Context, string) (docker.Runtime, string, error) {
+		return nil, "", store.ErrServiceNotFound
+	}
+	r.deliverOwedPostHooks(context.Background())
+	if len(l.owed) != 0 {
+		t.Fatal("a deleted app must not keep a hook owed")
+	}
+}
+
+func TestPreHookNeverRunsWhenPostHookCannotBeRecorded(t *testing.T) {
+	q, rt, l, _, _ := newOwedSetup(t)
+	l.oweErr = errors.New("disk full")
+	if _, err := q.Begin(context.Background(), "web", owedPolicy); err == nil || len(rt.ranIn) != 0 {
+		t.Fatalf("err = %v ran in %v", err, rt.ranIn)
+	}
+}
+
+func TestPauseIsHeldForTheBackup(t *testing.T) {
+	q, rt, _, current, _ := newOwedSetup(t)
+	*current, rt.state = "held-1", []docker.ContainerState{{ID: "held-1", Running: true}}
+	atPause := false
+	rt.onPause = func() error { atPause = docker.PauseHeld("held-1"); return nil }
+	pause := store.VolumeBackupPolicy{Quiesce: store.VolumeQuiescePause}
+	end, err := q.Begin(context.Background(), "web", pause)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !atPause || !docker.PauseHeld("held-1") {
+		t.Fatalf("held at pause = %v during backup = %v", atPause, docker.PauseHeld("held-1"))
+	}
+	if err := end(context.Background()); err != nil || docker.PauseHeld("held-1") {
+		t.Fatalf("err = %v, the hold must end with the backup", err)
+	}
+	rt.onPause = func() error { return errors.New("daemon busy") }
+	if _, err := q.Begin(context.Background(), "web", pause); err == nil || docker.PauseHeld("held-1") {
+		t.Fatalf("err = %v, a failed pause must not keep the hold", err)
+	}
+}
+
+// hookRestoreStore is a restore history store that also knows the backup's hook.
+type hookRestoreStore struct {
+	*fakeRestoreHistoryStore
+	*memLedger
+	hook   string
+	known  bool
+	policy store.VolumeBackupPolicy
+}
+
+func (s *hookRestoreStore) GetBackupPostHook(context.Context, string) (string, bool, error) {
+	return s.hook, s.known, nil
+}
+
+func (s *hookRestoreStore) GetVolumeBackupPolicy(context.Context, string, string) (store.VolumeBackupPolicy, error) {
+	return s.policy, nil
+}
+
+func TestVolumeRestoreOwesSavedPostHook(t *testing.T) {
+	for name, tt := range map[string]struct {
+		hook   string
+		known  bool
+		broken bool
+		want   string
+	}{
+		"saved hook":            {hook: "save-on", known: true, want: "stop,owe,resume"},
+		"taken without a hook":  {known: true, want: "stop,resume"},
+		"older than the column": {want: "stop,owe,resume"},
+		"failed restore":        {hook: "save-on", known: true, broken: true, want: "stop,resume"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var events []string
+			l := newMemLedger(&events)
+			hs := &hookRestoreStore{memLedger: l, hook: tt.hook, known: tt.known, policy: store.VolumeBackupPolicy{PostHook: "save-on"},
+				fakeRestoreHistoryStore: &fakeRestoreHistoryStore{
+					backups: map[string]store.BackupHistory{"bkh_1": newTestVolumeBackup()},
+					targets: map[string]store.BackupTarget{"bkt_test": newTestTarget()},
+				}}
+			ctx := WithAppStopper(context.Background(), func(context.Context, string) (func(context.Context) error, error) {
+				events = append(events, "stop")
+				return func(context.Context) error { events = append(events, "resume"); return nil }, nil
+			})
+			rt := &fakeSafetyRuntime{found: "1 3"}
+			if tt.broken {
+				rt.extractErr = errors.New("short read")
+			}
+			r := &RestoreRunner{Store: hs, Secrets: newTestSecrets(), Downloader: &fakeDownloader{content: string(testTar(t))}, VolumeRestorer: &ContainerVolumeRestorer{Runtime: rt}}
+			if err := r.RunVolumeRestore(ctx, "rsh_1", "web", "data", "app-web-data", "bkh_1"); (err != nil) != tt.broken {
+				t.Fatalf("err = %v", err)
+			}
+			if got := strings.Join(events, ","); got != tt.want {
+				t.Fatalf("events = %s, want %s", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestBackupKeepsItsPostHook(t *testing.T) {
+	e, _, _, err := runHooked(t, &hookRuntime{}, store.VolumeBackupPolicy{PostHook: "save-on"})
+	if err != nil || e.hist.postHooks["bkh_1"] != "save-on" {
+		t.Fatalf("saved = %v err = %v", e.hist.postHooks, err)
+	}
+}

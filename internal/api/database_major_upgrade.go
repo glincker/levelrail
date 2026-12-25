@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/reconcile/database"
@@ -24,6 +25,9 @@ type MajorUpgradeStore interface {
 	ListMajorUpgrades(ctx context.Context, databaseName string) ([]store.MajorUpgrade, error)
 	GetMajorUpgrade(ctx context.Context, id string) (store.MajorUpgrade, error)
 	ListMajorUpgradeSnapshots(ctx context.Context) ([]store.MajorUpgrade, error)
+	ClearMajorUpgradeSnapshot(ctx context.Context, id string) error
+	ListDBUpgradeRuns(ctx context.Context, databaseName string, limit int) ([]store.DBUpgradeRun, error)
+	ListActiveDBUpgradeRuns(ctx context.Context) ([]store.DBUpgradeRun, error)
 }
 
 // MajorUpgrader runs guarded major version upgrades (internal/backup's
@@ -32,6 +36,12 @@ type MajorUpgrader interface {
 	RunMajorUpgrade(ctx context.Context, historyID, databaseName, toVersion string) error
 	Rollback(ctx context.Context, upgradeID string) error
 	DiscardSnapshot(ctx context.Context, upgradeID string) error
+}
+
+// majorUpgradePreflighter is implemented by an upgrader that can inspect the running server for
+// anything a dump would leave behind.
+type majorUpgradePreflighter interface {
+	PreflightMajorUpgrade(ctx context.Context, databaseName, toVersion string) ([]string, error)
 }
 
 // WithMajorUpgrader enables the major upgrade routes; without it they return 501.
@@ -72,8 +82,11 @@ func toMajorUpgradeResource(u store.MajorUpgrade) majorUpgradeResource {
 // checkMajorUpgrade validates a major upgrade request against the database's
 // current state and returns why it is refused, or "".
 func checkMajorUpgrade(d *store.DesiredDatabase, toVersion string) string {
+	if database.IsMySQLFamily(d.Engine) {
+		return checkMySQLFamilyUpgrade(d, toVersion)
+	}
 	if d.Engine != store.EnginePostgres {
-		return "guarded major upgrades are only available for postgres; other engines: back up and restore into a new database"
+		return "guarded major upgrades are only available for postgres, mysql and mariadb; other engines: back up and restore into a new database"
 	}
 	if !databaseVersionPattern.MatchString(toVersion) {
 		return "version must be an image tag such as \"17\""
@@ -105,6 +118,45 @@ func checkMajorUpgrade(d *store.DesiredDatabase, toVersion string) string {
 		return "point-in-time restore is enabled: its base backups and WAL cannot be replayed on another major version. Disable it first, upgrade, then enable it and take a new base backup"
 	}
 	return ""
+}
+
+func checkMySQLFamilyUpgrade(d *store.DesiredDatabase, toVersion string) string {
+	if !databaseVersionPattern.MatchString(toVersion) {
+		return "version must be an image tag such as \"8.4\""
+	}
+	if err := database.ValidateEngineVersion(d.Engine, toVersion); err != nil {
+		return err.Error()
+	}
+	if err := database.CheckSeriesUpgrade(d.Engine, d.Version, toVersion); err != nil {
+		return err.Error()
+	}
+	if d.PITREnabled {
+		return "point-in-time restore is enabled: its base backups and binary logs cannot be replayed on another major version. Disable it first, upgrade, then enable it and take a new base backup"
+	}
+	return ""
+}
+
+// evaluateMajorUpgrade is the one go or no-go answer behind the check route and the MySQL and
+// MariaDB start route, so an upgrade never starts on a state the check would refuse.
+func (rt *Router) evaluateMajorUpgrade(ctx context.Context, d *store.DesiredDatabase, toVersion string) (majorUpgradeCheckResource, error) {
+	history, err := rt.backupHistory.ListBackupHistory(ctx, d.Name, backupCheckLookback, nil)
+	if err != nil {
+		return majorUpgradeCheckResource{}, fmt.Errorf("list backups: %w", err)
+	}
+	hours := rt.RuntimeSettings().Int(ctx, runtimesettings.KeyMajorUpgradeRestorePointMaxAgeHours)
+	res := majorUpgradeCheck(d, toVersion, history, time.Duration(hours)*time.Hour, time.Now())
+	pre, ok := rt.majorUpgrader.(majorUpgradePreflighter)
+	if !ok || !database.IsMySQLFamily(d.Engine) || checkMajorUpgrade(d, toVersion) != "" {
+		return res, nil
+	}
+	reasons, err := pre.PreflightMajorUpgrade(ctx, d.Name, toVersion)
+	if err != nil {
+		rt.logger.Warn("api: major upgrade preflight failed", slog.String("database", d.Name), slog.String("error", err.Error()))
+		reasons = append(reasons, "the running database could not be inspected, so the upgrade is refused: check that it is healthy")
+	}
+	res.Reasons = append(res.Reasons, reasons...)
+	res.Go = len(res.Reasons) == 0
+	return res, nil
 }
 
 // handleMajorUpgrade handles POST /api/v1/databases/{name}/major-upgrade.
@@ -149,8 +201,24 @@ func (rt *Router) handleMajorUpgrade(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if rt.refuseWhileMoving(w, r, name) {
+	if rt.refuseWhileMoving(w, r, name) || rt.refuseWhileMinorUpgrade(w, r, name) || refuseDatabaseBusy(w, name) {
 		return
+	}
+	if database.IsMySQLFamily(d.Engine) {
+		res, err := rt.evaluateMajorUpgrade(r.Context(), d, req.Version)
+		if err != nil {
+			rt.internalError(w, "api: major upgrade: check failed", err, slog.String("name", name))
+			return
+		}
+		if !res.Go {
+			writeError(w, http.StatusConflict, strings.Join(res.Reasons, "; "))
+			return
+		}
+		// The check takes a while. The store refuses a restore started meanwhile too, but only after this answered.
+		if err := rt.checkNoRestoreInFlight(r.Context(), name); err != nil {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
 	}
 	id, err := randomMajorUpgradeID()
 	if err != nil {
@@ -184,7 +252,24 @@ func (rt *Router) refuseWhileMoving(w http.ResponseWriter, r *http.Request, name
 	return len(running) > 0
 }
 
-// checkNoRestoreInFlight refuses an upgrade while a restore of the same
+// refuseWhileMinorUpgrade answers 409 while a patch or minor upgrade run is open: its revert would
+// rewrite the same volume. The store refuses too, this tells the caller before the background run.
+func (rt *Router) refuseWhileMinorUpgrade(w http.ResponseWriter, r *http.Request, name string) bool {
+	runs, err := rt.majorUpgrades.ListDBUpgradeRuns(r.Context(), name, 0)
+	if err != nil {
+		rt.internalError(w, "api: check running upgrade failed", err, slog.String("name", name))
+		return true
+	}
+	for _, run := range runs {
+		if !store.DBUpgradeTerminal(run.State) {
+			writeError(w, http.StatusConflict, "a patch or minor upgrade of this database is running: wait for it to finish")
+			return true
+		}
+	}
+	return false
+}
+
+// checkNoRestoreInFlight refuses an upgrade or rollback while a restore of the same
 // database is running, since both stop and rewrite its data volume.
 func (rt *Router) checkNoRestoreInFlight(ctx context.Context, name string) error {
 	history, err := rt.restoreHistory.ListRestoreHistory(ctx, name)
@@ -194,6 +279,15 @@ func (rt *Router) checkNoRestoreInFlight(ctx context.Context, name string) error
 	for _, h := range history {
 		if h.Status == store.BackupStatusRunning {
 			return errors.New("a restore of this database is running: wait for it to finish")
+		}
+	}
+	pitr, err := rt.pitrRestoreHistory.ListPITRRestoreHistory(ctx, name)
+	if err != nil {
+		return fmt.Errorf("check running point-in-time restores: %w", err)
+	}
+	for _, h := range pitr {
+		if h.Status == store.BackupStatusRunning {
+			return errors.New("a point-in-time restore of this database is running: wait for it to finish")
 		}
 	}
 	return nil
@@ -255,6 +349,13 @@ func (rt *Router) handleRollbackMajorUpgrade(w http.ResponseWriter, r *http.Requ
 	}
 	if u.SnapshotVolume == "" {
 		writeError(w, http.StatusConflict, "this upgrade has no rollback snapshot (discarded, or never taken)")
+		return
+	}
+	if rt.refuseWhileMinorUpgrade(w, r, name) || rt.refuseWhileUpgrading(w, r, name) {
+		return
+	}
+	if err := rt.checkNoRestoreInFlight(r.Context(), name); err != nil {
+		writeError(w, http.StatusConflict, err.Error())
 		return
 	}
 	if rt.refuseWhileMoving(w, r, name) {
@@ -357,11 +458,10 @@ func (rt *Router) handleMajorUpgradeCheck(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusBadRequest, "version is required")
 		return
 	}
-	history, err := rt.backupHistory.ListBackupHistory(r.Context(), name, backupCheckLookback, nil)
+	res, err := rt.evaluateMajorUpgrade(r.Context(), d, toVersion)
 	if err != nil {
-		rt.internalError(w, "api: major upgrade check: list backups failed", err, slog.String("name", name))
+		rt.internalError(w, "api: major upgrade check failed", err, slog.String("name", name))
 		return
 	}
-	hours := rt.RuntimeSettings().Int(r.Context(), runtimesettings.KeyMajorUpgradeRestorePointMaxAgeHours)
-	writeJSON(w, http.StatusOK, majorUpgradeCheck(d, toVersion, history, time.Duration(hours)*time.Hour, time.Now()))
+	writeJSON(w, http.StatusOK, res)
 }

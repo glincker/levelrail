@@ -1,6 +1,7 @@
 package apiclient
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -101,7 +102,7 @@ func writeConfigFile(t *testing.T, home, prog, content string) {
 
 func TestReadCredentialsFile(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "test-prog"
 
 	writeConfigFile(t, home, prog, "# comment\n"+EnvAPIURL+" = http://file:3 \n"+EnvAPIToken+"=file-token\n\nnotakeyvalueline\n")
@@ -124,7 +125,7 @@ func TestReadCredentialsFile(t *testing.T) {
 // operator's existing saved credentials keep working unmodified.
 func TestReadCredentialsFile_OldFlatFileIsDefaultProfile(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "test-prog-old-flat"
 
 	writeConfigFile(t, home, prog, EnvAPIURL+"=http://old:9\n"+EnvAPIToken+"=old-token\n")
@@ -147,7 +148,7 @@ func TestReadCredentialsFile_OldFlatFileIsDefaultProfile(t *testing.T) {
 
 func TestReadCredentialsFile_Missing(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 
 	if _, err := ReadCredentialsFile("no-such-prog", DefaultProfile); err == nil {
 		t.Fatalf("ReadCredentialsFile() error = nil, want a not-exist error for a missing file")
@@ -160,7 +161,7 @@ func TestReadCredentialsFile_Missing(t *testing.T) {
 // higher up the chain, not a hard failure.
 func TestReadCredentialsFile_UnknownProfile(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "test-prog-unknown-profile"
 
 	writeConfigFile(t, home, prog, "[default]\n"+EnvAPIURL+"=http://default:1\n"+EnvAPIToken+"=default-token\n")
@@ -176,7 +177,7 @@ func TestReadCredentialsFile_UnknownProfile(t *testing.T) {
 
 func TestResolveToken_FallsBackToCredentialsFile(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "test-prog-token-fallback"
 
 	writeConfigFile(t, home, prog, EnvAPIToken+"=file-token\n")
@@ -192,13 +193,13 @@ func TestResolveToken_FallsBackToCredentialsFile(t *testing.T) {
 // independently by name, and neither clobbers the other.
 func TestMultipleProfiles_RoundTrip(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "test-prog-multi-profile"
 
-	if err := WriteCredentialsFile(prog, DefaultProfile, Credentials{APIURL: "http://home:8080", Token: "home-token"}); err != nil {
+	if err := WriteCredentialsFile(prog, DefaultProfile, Credentials{APIURL: "http://home:8080", Token: "home-token"}, noProtect); err != nil {
 		t.Fatalf("WriteCredentialsFile(default) error = %v", err)
 	}
-	if err := WriteCredentialsFile(prog, "work", Credentials{APIURL: "https://work.example.com", Token: "work-token"}); err != nil {
+	if err := WriteCredentialsFile(prog, "work", Credentials{APIURL: "https://work.example.com", Token: "work-token"}, noProtect); err != nil {
 		t.Fatalf("WriteCredentialsFile(work) error = %v", err)
 	}
 
@@ -232,16 +233,16 @@ func TestMultipleProfiles_RoundTrip(t *testing.T) {
 // untouched.
 func TestWriteCredentialsFile_OverwriteProfilePreservesOthers(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "test-prog-overwrite"
 
-	if err := WriteCredentialsFile(prog, DefaultProfile, Credentials{APIURL: "http://home:8080", Token: "home-token"}); err != nil {
+	if err := WriteCredentialsFile(prog, DefaultProfile, Credentials{APIURL: "http://home:8080", Token: "home-token"}, noProtect); err != nil {
 		t.Fatalf("WriteCredentialsFile(default) error = %v", err)
 	}
-	if err := WriteCredentialsFile(prog, "work", Credentials{APIURL: "https://work.example.com", Token: "work-token-1"}); err != nil {
+	if err := WriteCredentialsFile(prog, "work", Credentials{APIURL: "https://work.example.com", Token: "work-token-1"}, noProtect); err != nil {
 		t.Fatalf("WriteCredentialsFile(work) error = %v", err)
 	}
-	if err := WriteCredentialsFile(prog, "work", Credentials{APIURL: "https://work.example.com", Token: "work-token-2"}); err != nil {
+	if err := WriteCredentialsFile(prog, "work", Credentials{APIURL: "https://work.example.com", Token: "work-token-2"}, noProtect); err != nil {
 		t.Fatalf("WriteCredentialsFile(work) rewrite error = %v", err)
 	}
 
@@ -264,13 +265,13 @@ func TestWriteCredentialsFile_OverwriteProfilePreservesOthers(t *testing.T) {
 
 func TestListProfiles(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "test-prog-list-profiles"
 
-	if err := WriteCredentialsFile(prog, DefaultProfile, Credentials{APIURL: "http://home:8080", Token: "home-token"}); err != nil {
+	if err := WriteCredentialsFile(prog, DefaultProfile, Credentials{APIURL: "http://home:8080", Token: "home-token"}, noProtect); err != nil {
 		t.Fatalf("WriteCredentialsFile(default) error = %v", err)
 	}
-	if err := WriteCredentialsFile(prog, "work", Credentials{APIURL: "https://work.example.com", Token: "work-token"}); err != nil {
+	if err := WriteCredentialsFile(prog, "work", Credentials{APIURL: "https://work.example.com", Token: "work-token"}, noProtect); err != nil {
 		t.Fatalf("WriteCredentialsFile(work) error = %v", err)
 	}
 
@@ -291,7 +292,7 @@ func TestListProfiles(t *testing.T) {
 
 func TestListProfiles_Missing(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 
 	profiles, err := ListProfiles("no-such-prog-list-profiles")
 	if err != nil {
@@ -302,12 +303,36 @@ func TestListProfiles_Missing(t *testing.T) {
 	}
 }
 
+func noProtect(string) error { return nil }
+
+// A file that cannot be protected must not replace the saved one or leave a token behind.
+func TestWriteCredentialsFile_ProtectFailureSavesNothing(t *testing.T) {
+	setTestHome(t, t.TempDir())
+	refused := errors.New("refused")
+	var seen []byte
+	err := WriteCredentialsFile("lr-test-none", "p", Credentials{Token: "t"}, func(path string) error {
+		var readErr error
+		seen, readErr = os.ReadFile(path) //nolint:gosec // test temp file
+		return errors.Join(refused, readErr)
+	})
+	if !errors.Is(err, refused) || len(seen) != 0 {
+		t.Fatalf("err = %v, content before protection = %q", err, seen)
+	}
+	dir, err := ConfigDir("lr-test-none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if left, err := os.ReadDir(dir); err != nil || len(left) != 0 {
+		t.Errorf("left behind: %v, %v", left, err)
+	}
+}
+
 func TestWriteCredentialsFile(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setTestHome(t, home)
 	prog := "test-prog-write"
 
-	if err := WriteCredentialsFile(prog, DefaultProfile, Credentials{APIURL: "http://write:4", Token: "written-token"}); err != nil {
+	if err := WriteCredentialsFile(prog, DefaultProfile, Credentials{APIURL: "http://write:4", Token: "written-token"}, noProtect); err != nil {
 		t.Fatalf("WriteCredentialsFile() error = %v", err)
 	}
 

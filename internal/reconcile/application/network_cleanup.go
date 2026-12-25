@@ -31,6 +31,7 @@ type NetworkCleanupController struct {
 	grace      time.Duration
 	maxPerPass int
 	maxLive    func(context.Context) int
+	held       func() string
 	logger     *slog.Logger
 	now        func() time.Time
 }
@@ -47,6 +48,14 @@ func (c *NetworkCleanupController) WithMaxRemovals(f func(context.Context) int) 
 	c.maxLive = f
 	return c
 }
+
+// WithHold sets why no network may be removed for now; f returns "" when removal is allowed.
+func (c *NetworkCleanupController) WithHold(f func() string) *NetworkCleanupController {
+	c.held = f
+	return c
+}
+
+func (c *NetworkCleanupController) isHeld() bool { return c.held != nil && c.held() != "" }
 
 func (c *NetworkCleanupController) passLimit(ctx context.Context) int {
 	if c.maxLive != nil {
@@ -113,7 +122,7 @@ func (c *NetworkCleanupController) Reconcile(ctx context.Context) (reconcile.Res
 	var firstErr error
 	removed, limit := 0, c.passLimit(ctx)
 	for _, n := range observed {
-		if wanted[n.Name] {
+		if wanted[n.Name] || c.isHeld() {
 			continue
 		}
 		if removed >= limit {
@@ -177,7 +186,7 @@ func (c *NetworkCleanupController) reconcileWithAdmin(ctx context.Context, admin
 	var firstErr error
 	removed, limit := 0, c.passLimit(ctx)
 	for _, v := range ClassifyNetworks(prefix, c.instanceID, details, apps, c.now(), c.grace) {
-		if !v.Removable {
+		if !v.Removable || c.isHeld() {
 			continue
 		}
 		if removed >= limit {

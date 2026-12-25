@@ -340,7 +340,7 @@ func runBackupsDrillList(prog string, args []string, stdout, stderr io.Writer, l
 	})
 }
 
-// runBackupsVolumes implements "backups volumes list|policy|restore".
+// runBackupsVolumes implements "backups volumes list|policy|recipe|restore".
 func runBackupsVolumes(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" || args[0] == "help" {
 		_, _ = fmt.Fprint(stderr, backupsVolumesUsage(prog))
@@ -351,6 +351,8 @@ func runBackupsVolumes(prog string, args []string, stdout, stderr io.Writer, loo
 		return runBackupsVolumesList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "policy":
 		return runBackupsVolumesPolicy(prog, args[1:], stdout, stderr, lookupEnv)
+	case "recipe":
+		return runBackupsVolumesRecipe(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore":
 		return runBackupsVolumesRestore(prog, args[1:], stdout, stderr, lookupEnv)
 	}
@@ -362,12 +364,14 @@ func backupsVolumesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s backups volumes list <app> <volume> [flags]       backup history of one app volume
   %[1]s backups volumes policy get <app> <volume>         show retention counts and hooks
-  %[1]s backups volumes policy set <app> <volume> [--retain-daily N --retain-weekly N --retain-monthly N --pre-hook CMD --post-hook CMD --clear-pre-hook --clear-post-hook --pause|--no-pause]
+  %[1]s backups volumes policy set <app> <volume> [--retain-daily N --retain-weekly N --retain-monthly N --pre-hook CMD --post-hook CMD --clear-pre-hook --clear-post-hook --pause|--no-pause --exclude PATH ... --clear-excludes --dry-run]
+  %[1]s backups volumes recipe <app> <volume> [--apply FINGERPRINT]
+                                                         show the template's backup recipe and its commands, then apply what was shown
   %[1]s backups volumes restore <app> <volume> --backup ID [--new-volume|--new-volume-name NAME] [--target-app APP] [--node NODE]
                                                          restore into a NEW volume (never overwrites), optionally for another app or on another node
 To run one volume backup now: %[1]s app-volume-backups trigger <app> <volume> --target ID
 To check that a backup restores: %[1]s app-volume-backups verify <app> <volume> (see "%[1]s app-volume-backups --help")
-`+"Policy set merges: flags you omit keep the stored value. Clear a hook with --clear-pre-hook or --clear-post-hook.\n"+``, prog)
+`+"Policy set merges: flags you omit keep the stored value. Clear a hook with --clear-pre-hook or --clear-post-hook.\nRepeat --exclude for every path backups should leave out, such as cache or logs/*.log; the list given replaces the stored one. --dry-run shows how much it covers and saves nothing.\n"+``, prog)
 }
 
 func runBackupsVolumesList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -393,7 +397,8 @@ func runBackupsVolumesPolicy(prog string, args []string, stdout, stderr io.Write
 	verb := args[0]
 	c := newProtectionCmd(prog, "backups volumes policy "+verb, backupsVolumesUsage(prog), stdout, stderr, lookupEnv)
 	var p apiclient.VolumeBackupPolicyResource
-	var pause, noPause, clearPre, clearPost bool
+	var pause, noPause, clearPre, clearPost, clearExcludes, dryRun bool
+	var excludes repeatedFlag
 	if verb == "set" {
 		c.fs.IntVar(&p.RetainDaily, "retain-daily", 0, "keep the newest backup of each of the last N days")
 		c.fs.IntVar(&p.RetainWeekly, "retain-weekly", 0, "keep the newest backup of each of the last N weeks")
@@ -404,6 +409,9 @@ func runBackupsVolumesPolicy(prog string, args []string, stdout, stderr io.Write
 		c.fs.BoolVar(&noPause, "no-pause", false, "stop pausing the app container")
 		c.fs.BoolVar(&clearPre, "clear-pre-hook", false, "remove the stored pre-hook")
 		c.fs.BoolVar(&clearPost, "clear-post-hook", false, "remove the stored post-hook (never leave a save-off pre-hook without its post-hook)")
+		c.fs.Var(&excludes, "exclude", "path inside the volume that backups leave out, * is the only wildcard (repeatable, replaces the stored list)")
+		c.fs.BoolVar(&clearExcludes, "clear-excludes", false, "back up the whole volume again")
+		c.fs.BoolVar(&dryRun, "dry-run", false, "show what the exclude paths cover right now and save nothing")
 	}
 	rest, exit, ok := c.parse(args[1:], 2)
 	if !ok {
@@ -415,8 +423,8 @@ func runBackupsVolumesPolicy(prog string, args []string, stdout, stderr io.Write
 	if verb == "get" {
 		out, err = c.client.GetVolumeBackupPolicy(ctx, rest[0], rest[1])
 	} else {
-		if (p.PreHook != "" && clearPre) || (p.PostHook != "" && clearPost) || (pause && noPause) {
-			return c.fail(newValidationError("conflicting flags: a hook flag with its --clear flag, or --pause with --no-pause"))
+		if (p.PreHook != "" && clearPre) || (p.PostHook != "" && clearPost) || (pause && noPause) || (len(excludes) > 0 && clearExcludes) {
+			return c.fail(newValidationError("conflicting flags: a hook flag or --exclude with its --clear flag, or --pause with --no-pause"))
 		}
 		set := map[string]bool{}
 		c.fs.Visit(func(f *flag.Flag) { set[f.Name] = true })
@@ -426,14 +434,45 @@ func runBackupsVolumesPolicy(prog string, args []string, stdout, stderr io.Write
 			return c.fail(fmt.Errorf("backup policy of %s/%s: read current policy: %w", rest[0], rest[1], getErr))
 		}
 		p = mergeVolumePolicy(cur, p, set, clearPre, clearPost, pause, noPause)
+		if len(excludes) > 0 {
+			p.Excludes = (*[]string)(&excludes)
+		}
+		if clearExcludes {
+			p.Excludes = &[]string{}
+		}
+		if dryRun {
+			return c.checkExcludes(ctx, rest[0], rest[1], excludeList(p))
+		}
 		out, err = c.client.SetVolumeBackupPolicy(ctx, rest[0], rest[1], p)
 	}
 	if err != nil {
 		return c.fail(fmt.Errorf("backup policy of %s/%s: %w", rest[0], rest[1], err))
 	}
 	return c.render(out, func() {
-		_, _ = fmt.Fprintf(stdout, "retain daily %d, weekly %d, monthly %d\npre-hook: %s\npost-hook: %s\nquiesce: %s\n",
-			out.RetainDaily, out.RetainWeekly, out.RetainMonthly, orDash(out.PreHook), orDash(out.PostHook), orDash(out.Quiesce))
+		_, _ = fmt.Fprintf(stdout, "retain daily %d, weekly %d, monthly %d\npre-hook: %s\npost-hook: %s\nquiesce: %s\nleft out: %s\n",
+			out.RetainDaily, out.RetainWeekly, out.RetainMonthly, orDash(out.PreHook), orDash(out.PostHook), orDash(out.Quiesce), orDash(strings.Join(excludeList(out), ", ")))
+	})
+}
+
+func excludeList(p apiclient.VolumeBackupPolicyResource) []string {
+	if p.Excludes == nil {
+		return nil
+	}
+	return *p.Excludes
+}
+
+// checkExcludes prints what the paths would leave out of the next backup.
+func (c *protectionCmd) checkExcludes(ctx context.Context, app, volume string, paths []string) int {
+	check, err := c.client.CheckVolumeExcludes(ctx, app, volume, paths)
+	if err != nil {
+		return c.fail(fmt.Errorf("check exclude paths of %s/%s: %w", app, volume, err))
+	}
+	return c.render(check, func() {
+		for _, r := range check.Rules {
+			_, _ = fmt.Fprintf(c.stdout, "%s: %d files, %s\n", r.Path, r.Files, humanBytes(r.Bytes))
+		}
+		_, _ = fmt.Fprintf(c.stdout, "dry run: %d of %d files (%s of %s) would be left out. Nothing was saved.\n",
+			check.Excluded.Files, check.Total.Files, humanBytes(check.Excluded.Bytes), humanBytes(check.Total.Bytes))
 	})
 }
 

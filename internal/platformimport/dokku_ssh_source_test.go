@@ -42,7 +42,7 @@ func TestDokkuSSHSourcePlan(t *testing.T) {
 	ok := a.Name == "blog" && len(a.Domains) == 1 && a.Domains[0] == "blog.example.com" &&
 		a.Port == 5000 && len(a.Volumes) == 1 && a.Replicas == 2 && secrets >= 1 &&
 		d.Databases[0].Engine == "postgres" && d.Databases[0].Name == "blogdb" &&
-		hasNote(a, "linked database data") && hasNote(a, "process type worker") && hasNote(a, "letsencrypt")
+		hasNote(a, "linked database data") && len(a.Processes) == 1 && a.Processes[0].Name == "worker" && hasNote(a, "letsencrypt")
 	if !ok {
 		t.Fatalf("mapping wrong: %+v dbs=%+v", a, d.Databases)
 	}

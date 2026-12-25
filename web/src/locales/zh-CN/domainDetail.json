@@ -163,5 +163,14 @@
     "title": "关联",
     "attachBody": "将此域名关联到应用，Levelrail 会路由流量并签发证书。",
     "detachBody": "分离后将停止向应用路由流量，DNS 记录保持不变。"
-  }
+  },
+  "urlSource": {
+    "label": "应用网址",
+    "base": "基础域名 *.{{base}}",
+    "own": "独立域名",
+    "keep": "更改基础域名不会重命名现有应用。",
+    "change": "更改基础域名"
+  },
+  "pendingFailed": "Cloudflare 数据加载失败",
+  "retry": "重试"
 }

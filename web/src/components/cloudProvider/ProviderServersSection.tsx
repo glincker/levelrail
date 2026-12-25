@@ -6,6 +6,10 @@ import type { Tone } from '../kit/tone'
 import { SkeletonList } from '../kit/Skeleton'
 import { RelativeTime } from '../kit/RelativeTime'
 import { DestroyServerAction } from '../nodes/DestroyServerAction'
+import {
+  ServerDeleteDetail,
+  ServerLifecycleChip,
+} from '../nodes/ServerLifecycle'
 import { useNodeProvisions } from '../../queries/nodeProvision'
 import type { NodeProvisionStatus } from '../../types/nodeProvision'
 import type { SectionProps } from './sections'
@@ -41,15 +45,17 @@ export function ProviderServersSection({ provider, labels }: SectionProps) {
           {t('servers.description', { name: labels.name })}
         </p>
       </div>
-      {provisions.isPending ? (
-        <SkeletonList rows={2} />
-      ) : provisions.isError ? (
+      {provisions.isError ? (
         <Alert variant="destructive">
           <AlertDescription>
             {t('servers.loadError', { message: provisions.error.message })}
           </AlertDescription>
         </Alert>
-      ) : rows.length === 0 ? (
+      ) : null}
+      {/* A failed refetch keeps the rows, since a row can hold an open dialog. */}
+      {provisions.isPending ? (
+        <SkeletonList rows={2} />
+      ) : !provisions.data ? null : rows.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border p-3 text-sm text-muted-foreground">
           {t('servers.empty', { servers: labels.servers })}{' '}
           {t('servers.emptyHint', { create: labels.createLabel })}
@@ -95,12 +101,25 @@ export function ProviderServersSection({ provider, labels }: SectionProps) {
                     </span>
                   </td>
                   <td className={TD}>
-                    <StatusPill
-                      tone={STATUS_TONE[p.status]}
-                      label={t(`servers.status.${p.status}`)}
-                      size="sm"
-                    />
-                    {p.failure_reason ? (
+                    {p.lifecycle ? (
+                      <ServerLifecycleChip lifecycle={p.lifecycle} />
+                    ) : (
+                      <StatusPill
+                        tone={STATUS_TONE[p.status]}
+                        label={t(`servers.status.${p.status}`)}
+                        size="sm"
+                      />
+                    )}
+                    {p.lifecycle?.state === 'deleting' ||
+                    p.lifecycle?.state === 'delete_failed' ? (
+                      <div className="mt-1 max-w-xs">
+                        <ServerDeleteDetail
+                          lifecycle={p.lifecycle}
+                          provisionId={p.id}
+                          name={p.name}
+                        />
+                      </div>
+                    ) : p.failure_reason ? (
                       <span className="mt-1 block max-w-xs text-xs break-words text-muted-foreground">
                         {p.failure_reason}
                       </span>

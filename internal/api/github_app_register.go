@@ -369,6 +369,8 @@ func (rt *Router) handleGitHubAppCallback(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	ctx, done := beginGitHubAppWrite(ctx)
+	defer done()
 	secretsKey := store.GitHubAppSecretsKey()
 	if err := rt.githubAppSecrets.SetValue(ctx, secretsKey, "client_secret", creds.ClientSecret); err != nil {
 		rt.internalError(w, "api: store github app client_secret failed", err)

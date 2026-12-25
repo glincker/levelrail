@@ -73,6 +73,24 @@ describe('RepoPreviewCard', () => {
 })
 
 describe('PreviewNotice', () => {
+  it('private Azure DevOps repo links its settings and says which token', async () => {
+    const user = userEvent.setup()
+    wrap(
+      <PreviewNotice
+        kind="private_needs_account"
+        brand="azure-devops"
+        onToken={vi.fn()}
+        onContinue={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Use a deploy token' }))
+    expect(screen.getByText(/Code \(Read\)/)).toBeInTheDocument()
+    expect(screen.getByText('Connect an account').closest('a')).toHaveAttribute(
+      'href',
+      '/settings/azure-devops-app',
+    )
+  })
+
   it('private repo offers connect and deploy token', async () => {
     const user = userEvent.setup()
     const onToken = vi.fn()
@@ -170,6 +188,18 @@ describe('RepoSimpleForm', () => {
       screen.getByText('The app needs this variable to start.'),
     ).toBeInTheDocument()
     expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('sends the memory size picked on a card', async () => {
+    const user = userEvent.setup()
+    const onSubmit = renderForm()
+    await user.type(screen.getByLabelText('NEXTAUTH_SECRET'), 'topsecret')
+    await user.click(screen.getByRole('radio', { name: /1024/ }))
+    expect(screen.getByText(/Up to 1024 MB of memory/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Deploy' }))
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ memoryMb: 1024, port: 3000 }),
+    )
   })
 
   it('submits detected defaults plus typed values', async () => {

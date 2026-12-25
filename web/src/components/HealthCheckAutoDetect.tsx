@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
 import {
   useDiscoverAppHealth,
@@ -24,6 +25,7 @@ export function HealthCheckAutoDetect({
   appName,
   onUsePath,
 }: HealthCheckAutoDetectProps) {
+  const { t } = useTranslation('deploys')
   const discover = useDiscoverAppHealth()
   const [result, setResult] = useState<HealthDiscoveryResult | null>(null)
 
@@ -42,19 +44,17 @@ export function HealthCheckAutoDetect({
           disabled={discover.isPending}
           onClick={runDiscovery}
         >
-          {discover.isPending ? 'Detecting...' : 'Auto-detect'}
+          {discover.isPending ? t('probeDetect.running') : t('probeDetect.run')}
         </Button>
         {discover.isPending ? (
-          <FieldDescription>
-            Probing the running container, this takes a few seconds.
-          </FieldDescription>
+          <FieldDescription>{t('probeDetect.probing')}</FieldDescription>
         ) : null}
       </div>
       {discover.isError ? (
         <FieldDescription className="text-destructive">
           {discover.error instanceof Error
             ? discover.error.message
-            : 'Auto-detect failed.'}
+            : t('probeDetect.failed')}
         </FieldDescription>
       ) : null}
       {result ? (
@@ -71,6 +71,7 @@ function HealthDiscoveryResultView({
   result: HealthDiscoveryResult
   onUsePath: (path: string) => void
 }) {
+  const { t } = useTranslation('deploys')
   if (result.found) {
     const found = result.found
     return (
@@ -80,11 +81,16 @@ function HealthDiscoveryResultView({
           aria-hidden="true"
         />
         <span>
-          Found a working health check at{' '}
-          <span className="font-mono">{found}</span>.
+          <Trans
+            t={t}
+            i18nKey="probeDetect.found"
+            values={{ path: found }}
+            components={{ code: <span className="font-mono" /> }}
+            tOptions={{ interpolation: { escapeValue: false } }}
+          />
         </span>
         <Button type="button" size="xs" onClick={() => onUsePath(found)}>
-          Use it
+          {t('probeDetect.useIt')}
         </Button>
       </div>
     )
@@ -121,7 +127,7 @@ function HealthDiscoveryResultView({
                 variant="outline"
                 onClick={() => onUsePath(a.path)}
               >
-                Use
+                {t('probeDetect.use')}
               </Button>
             ) : null}
           </span>

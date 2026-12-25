@@ -1,4 +1,14 @@
 {
+  "layers": {
+    "button": "层",
+    "open": "显示 {{name}} 的层",
+    "title": "{{name}} 的层",
+    "total": "共 {{size}}，按大小排序",
+    "loading": "正在加载层",
+    "error": "无法加载层。",
+    "empty": "此镜像未报告任何层。",
+    "unknownStep": "未记录构建步骤"
+  },
   "viewLabel": "列表分组方式",
   "view": { "type": "按类型", "app": "按应用" },
   "search": "按名称或 ID 搜索",

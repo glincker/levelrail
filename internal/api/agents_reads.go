@@ -2,6 +2,8 @@ package api
 
 import (
 	"context"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"strings"
 
@@ -10,12 +12,26 @@ import (
 
 // agentRefusedReads names no app or database yet can return configuration, env, secret metadata, logs or data.
 var agentRefusedReads = routeSet(
+	// These answer for apps, projects or people the agent was not given.
+	"GET /api/v1/dns/zones/{zone}/leftovers",
+	"GET /api/v1/images/keep",
+	"GET /api/v1/jobs/health",
+	"GET /api/v1/oncall/check",
+	"GET /api/v1/oncall/schedules/{id}/check",
+	"GET /api/v1/projects/{id}/environments/settings-diff",
+	"GET /api/v1/recovery/interrupted",
+	"GET /api/v1/stops",
+	"GET /api/v1/updates/running-work",
 	"GET /api/v1/status-page/subscribers",
 	"GET /api/v1/status-page/subscribers/export",
 	"GET /api/v1/agents/{id}/budget",
+	// Names every app's rules and how often they fired.
+	"GET /api/v1/alert-history/tuning",
 	"GET /api/v1/analysis/reports/{id}",
 	"GET /api/v1/apps-deploy-attempts",
 	"GET /api/v1/costs/export",
+	// Per app memory use, refused like the app metrics list.
+	"GET /api/v1/fleet-audit/memory-plan",
 	"GET /api/v1/apps-metrics",
 	"GET /api/v1/assets/buckets/{id}/assets",
 	"GET /api/v1/assets/buckets/{id}/urls",
@@ -39,6 +55,12 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/deployments/{id}/timeline/compare",
 	"GET /api/v1/deployments/{id}/timeline/stream",
 	"GET /api/v1/deploys/failed",
+	"GET /api/v1/recovery",
+	// These four answer for apps the agent was not given.
+	"GET /api/v1/git-sources/health",
+	"GET /api/v1/images/keep/job",
+	"GET /api/v1/images/upstream",
+	"GET /api/v1/schedules/pressure",
 	"GET /api/v1/deploys/{id}/why",
 	"GET /api/v1/deploys/{id}/ai-summary",
 	"GET /api/v1/environments/{id}/clone/preview",
@@ -50,6 +72,8 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/export",
 	"GET /api/v1/external-databases/{name}",
 	"GET /api/v1/firewall/edge/bans",
+	"GET /api/v1/firewall/edge/breakdown",
+	"GET /api/v1/firewall/edge/scanners",
 	"GET /api/v1/firewall/edge/traffic",
 	"GET /api/v1/git-connections",
 	"GET /api/v1/git-connections/{id}",
@@ -75,6 +99,10 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/log-archive/objects/download",
 	"GET /api/v1/logs/access",
 	"GET /api/v1/logs/search",
+	"GET /api/v1/observability/errors",
+	"GET /api/v1/observability/errors/causes",
+	"GET /api/v1/mail/delivery",
+	"GET /api/v1/logs/search/export",
 	"GET /api/v1/mail/queue",
 	"GET /api/v1/migration/apps/sessions/{id}/events",
 	"GET /api/v1/migration/apps/sessions/{id}/exit-report",
@@ -93,12 +121,20 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/organizations/{id}/env/usage",
 	"GET /api/v1/pages/{site}/deploys/{deployId}/logs",
 	"GET /api/v1/plugins/{name}/panels/{panel}/data",
+	// Findings name variables, hosts and ports of every app.
+	"GET /api/v1/private-networks/addresses",
+	// A move names every app and address it touches.
+	"GET /api/v1/domains/moves",
+	"GET /api/v1/domains/moves/{id}/progress",
 	"GET /api/v1/projects/{id}/canvas-draft",
 	"GET /api/v1/projects/{id}/canvas-layout",
 	// Saved views are per user UI preferences like the canvas draft.
 	"GET /api/v1/projects/{id}/canvas-views",
 	// Groups reveal project structure and member names.
 	"GET /api/v1/projects/{id}/groups",
+	// Image jobs carry commands, variable names and output.
+	"GET /api/v1/projects/{id}/image-jobs",
+	"GET /api/v1/projects/{id}/image-jobs/{jobId}",
 	// Scoped runs carry logs and artifacts like pipeline-runs; scoped definitions return raw YAML, possibly instance wide.
 	"GET /api/v1/projects/{id}/scoped-pipeline-runs",
 	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}",
@@ -138,8 +174,11 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/static-sites/{name}/submissions",
 	"GET /api/v1/storage/buckets/{id}/objects",
 	"GET /api/v1/storage/buckets/{id}/objects/download",
+	"GET /api/v1/storage/buckets/{id}/unfinished",
+	"GET /api/v1/storage/unsaved-data",
 	"GET /api/v1/supply-chain/search",
 	"GET /api/v1/unused-report",
+	"GET /api/v1/updates/language-versions",
 	"GET /api/v1/teams/{id}/events",
 	"GET /api/v2/apps",
 	"GET /metrics",
@@ -279,6 +318,7 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/alert-routes",
 	"GET /api/v1/alert-routes/preview",
 	"GET /api/v1/alert-silences",
+	"GET /api/v1/alert-silences/preview",
 	"GET /api/v1/alert-templates",
 	"GET /api/v1/apps/sleep/overview",
 	"GET /api/v1/cdn/overview",
@@ -348,25 +388,76 @@ func (rt *Router) agentReadRefusal(ctx context.Context, req agentRequest) (strin
 	return "", nil
 }
 
+// callerTokenRecord returns the token behind a bearer or pinned session caller with its agent bound, or nil for a user.
+func (rt *Router) callerTokenRecord(r *http.Request) (*store.APIToken, error) {
+	if pinned, ok := rt.currentPinnedSession(r); ok {
+		if found, hit := rt.pinnedTokenFor(r); hit {
+			return found, nil
+		}
+		found, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID)
+		if err != nil {
+			return nil, err
+		}
+		return found, rt.bindAgent(r.Context(), found)
+	}
+	rec, _ := r.Context().Value(tokenIdentityKey{}).(*store.APIToken)
+	return rec, nil
+}
+
+// agentMayReadDatabase is agentMayReachDatabase for a sensitive read.
+func (rt *Router) agentMayReadDatabase(r *http.Request, name string) bool {
+	return rt.agentMayReachDatabase(r, AbilityReadSensitive, name)
+}
+
+// agentMayReachDatabase applies the AI control and production gates to a database that is not the route's {name}.
+// Callers that are not agents pass; a failed lookup refuses.
+func (rt *Router) agentMayReachDatabase(r *http.Request, ability, name string) bool {
+	rec, err := rt.callerTokenRecord(r)
+	if err == nil && (rec == nil || rec.AgentName == "" || rt.aiControl == nil) {
+		return true
+	}
+	var reason string
+	if err == nil {
+		req := newAgentRequest(r, ability)
+		req.ResourceKind, req.ResourceName = "database", name
+		reason, err = rt.agentAccessRefusal(r.Context(), rec, req)
+	}
+	if err != nil {
+		rt.logger.Error("api: agent database gate failed", slog.String("name", name), slog.Any("error", err))
+		return false
+	}
+	return reason == ""
+}
+
+// agentMayActOnApps applies the agent limits a direct root call to pattern would meet, once per app.
+// Callers that are not agents pass; a failed lookup refuses.
+func (rt *Router) agentMayActOnApps(r *http.Request, pattern string, apps ...string) (bool, error) {
+	rec, err := rt.callerTokenRecord(r)
+	if err != nil {
+		return false, fmt.Errorf("resolve caller token: %w", err)
+	}
+	if rec == nil || rec.AgentName == "" || rt.aiControl == nil {
+		return true, nil
+	}
+	for _, app := range apps {
+		req := agentRequest{Ability: AbilityRoot, Method: r.Method, Path: routePath(pattern), Pattern: pattern, ResourceKind: "app", ResourceName: app}
+		reason, err := rt.agentAccessRefusal(r.Context(), rec, req)
+		if err != nil {
+			return false, fmt.Errorf("agent access: %w", err)
+		}
+		if reason != "" {
+			return false, nil
+		}
+	}
+	return true, nil
+}
+
 // restrictedAgent returns the caller's token record when it is an agent without production reach.
 // A lookup failure returns an empty record that is treated as restricted.
 func (rt *Router) restrictedAgent(r *http.Request) (*store.APIToken, bool) {
-	var rec *store.APIToken
-	if pinned, ok := rt.currentPinnedSession(r); ok {
-		found, hit := rt.pinnedTokenFor(r)
-		var err error
-		if !hit {
-			found, err = rt.tokens.GetAPITokenByID(r.Context(), pinned.userID)
-			if err == nil {
-				err = rt.bindAgent(r.Context(), found)
-			}
-		}
-		if err != nil {
-			return &store.APIToken{}, true
-		}
-		rec = found
-	} else if found, ok := r.Context().Value(tokenIdentityKey{}).(*store.APIToken); ok {
-		rec = found
+	rec, err := rt.callerTokenRecord(r)
+	if err != nil {
+		return &store.APIToken{}, true
 	}
 	if rec == nil || rec.AgentID == "" || rec.AgentProduction {
 		return nil, false

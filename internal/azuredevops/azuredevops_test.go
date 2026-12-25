@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/gitprovider"
@@ -80,5 +81,37 @@ func TestClientUserReposBranches(t *testing.T) {
 	}
 	if _, err := c.CurrentUser(ctx, base, "wrong"); err == nil {
 		t.Fatal("bad token accepted")
+	}
+}
+
+func TestRepoWebhookLookupAndDelete(t *testing.T) {
+	const hooks = "/acme/_apis/hooks/subscriptions"
+	var deleted []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodDelete:
+			deleted = append(deleted, r.URL.Path)
+		case r.URL.Path == hooks:
+			_, _ = w.Write([]byte(`{"value":[{"id":"s0","eventType":"git.push","publisherInputs":{"projectId":"p1","repository":"r2"},"consumerInputs":{"url":"https://cp/h"}},{"id":"s1","eventType":"git.push","publisherInputs":{"projectId":"p1","repository":""},"consumerInputs":{"url":"https://cp/h"}},{"id":"s2","eventType":"git.push","publisherInputs":{"projectId":"p1","repository":"r1"},"consumerInputs":{"url":"https://cp/h"}},{"id":"s3","eventType":"git.pullrequest.created","publisherInputs":{"projectId":"p1","repository":"r1"},"consumerInputs":{"url":"https://cp/h"}},{"id":"s4","eventType":"git.pullrequest.updated","publisherInputs":{"projectId":"p1","repository":"r1","notificationType":"PushNotification"},"consumerInputs":{"url":"https://cp/h"}},{"id":"s5","eventType":"git.pullrequest.updated","publisherInputs":{"projectId":"p1","repository":"r1","notificationType":"StatusUpdateNotification"},"consumerInputs":{"url":"https://cp/h"}},{"id":"p0","eventType":"git.push","publisherInputs":{"projectId":"p1","repository":"r1"},"consumerInputs":{"url":"https://cp/partial"}}]}`))
+		case r.URL.Path == "/acme/Shop/_apis/git/repositories/app":
+			_, _ = w.Write([]byte(`{"id":"r1","name":"app","project":{"id":"p1","name":"Shop"}}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	c := &Client{HTTP: srv.Client()}
+	for hookURL, want := range map[string]bool{"https://cp/h": true, "https://cp/partial": false, "https://cp/none": false} {
+		if got, err := c.HasRepoWebhook(t.Context(), srv.URL+"/acme", "pat", "Shop/app", hookURL); err != nil || got != want {
+			t.Errorf("exists(%s) = %v, %v, want %v", hookURL, got, err, want)
+		}
+		if err := c.DeleteRepoWebhook(t.Context(), srv.URL+"/acme", "pat", "Shop/app", hookURL); err != nil {
+			t.Fatal(err)
+		}
+	}
+	slices.Sort(deleted)
+	want := []string{hooks + "/p0", hooks + "/s2", hooks + "/s3", hooks + "/s4", hooks + "/s5"}
+	if !slices.Equal(deleted, want) {
+		t.Errorf("deleted = %v, want only our hook", deleted)
 	}
 }

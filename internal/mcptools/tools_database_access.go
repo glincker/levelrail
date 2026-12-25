@@ -86,7 +86,7 @@ func registerDatabaseAccessTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_database_reachability",
-		Description: "How a managed database can be reached: verdict, networks, apps, published port, exposure, allowed sources and drift, TLS.",
+		Description: "How a managed database can be reached: networks, apps, published port, allowed sources, TLS.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseNameInput) (*mcp.CallToolResult, reachabilityOutput, error) {
 		n, err := client.GetDatabaseNetwork(ctx, in.Name)
 		if err != nil {
@@ -97,7 +97,7 @@ func registerDatabaseAccessTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_database_password_rotation",
-		Description: "A managed database's owner password age, rotation state, schedule and the apps a rotation would restart (never the password).",
+		Description: "A managed database's password age, rotation schedule and the apps a rotation would restart. No password.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in databaseNameInput) (*mcp.CallToolResult, passwordRotationOutput, error) {
 		r, err := client.GetDatabasePasswordRotation(ctx, in.Name)
 		if err != nil {

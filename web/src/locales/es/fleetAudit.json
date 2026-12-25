@@ -1,7 +1,10 @@
 {
   "title": "Flota",
   "subtitle": "Audita todas las apps en busca de ajustes de riesgo y consulta el orden en que arrancan.",
-  "tabs": { "audit": "Auditoría de flota", "order": "Orden de inicio" },
+  "tabs": {
+    "audit": "Auditoría de flota",
+    "order": "Orden de inicio"
+  },
   "audit": {
     "severity": "Gravedad",
     "finding": "Hallazgo",
@@ -9,7 +12,11 @@
     "detail": "Detalle",
     "empty": "Sin hallazgos. Todas las apps tienen límite de memoria, comprobación de salud, etiqueta de imagen fija y ningún conflicto de puertos.",
     "loadError": "No se pudo cargar la auditoría de flota.",
-    "severities": { "high": "Alta", "medium": "Media", "low": "Baja" },
+    "severities": {
+      "high": "Alta",
+      "medium": "Media",
+      "low": "Baja"
+    },
     "kinds": {
       "port_conflict": "Conflicto de puerto del host",
       "no_memory_limit": "Sin límite de memoria",
@@ -30,6 +37,83 @@
     "starts": "Arrancan juntas",
     "empty": "Aún no hay apps que ordenar.",
     "loadError": "No se pudo cargar el orden de inicio.",
-    "kinds": { "database": "Base de datos" }
+    "kinds": {
+      "database": "Base de datos"
+    }
+  },
+  "bulk": {
+    "open": "Buscar comprobaciones de salud",
+    "reason": "Estas apps no tienen comprobación de salud, así que un despliegue puede cambiar el tráfico antes de que la app responda.",
+    "probing": "Sondeando cada app, puede tardar un poco.",
+    "app": "App",
+    "now": "Ahora",
+    "next": "Nueva comprobación de disponibilidad",
+    "none": "Sin comprobación",
+    "startupOnly": "Solo comprobación de arranque",
+    "noPath": "Ninguna ruta respondió",
+    "also": "También respondieron: {{paths}}",
+    "effect": "Guardar no vuelve a desplegar ni reinicia nada. El próximo despliegue espera la nueva comprobación.",
+    "apply": "Aplicar selección ({{n}})",
+    "saved": "Guardado",
+    "changed": "Omitida: la comprobación cambió desde que se creó esta lista. Vuelve a ejecutarla.",
+    "tick": "Usar {{path}} en {{app}}",
+    "cancel": "Cancelar"
+  },
+  "memory": {
+    "open": "Definir límites de memoria",
+    "reason": "Una sola app sin límite de memoria puede usar toda la memoria y tumbar el servidor entero.",
+    "loading": "Leyendo el historial de memoria de cada app.",
+    "loadError": "No se pudo cargar el plan de memoria.",
+    "window": "Los valores salen del uso propio de cada app en las últimas {{hours}} h. Una app inactiva en ese tiempo parece más pequeña de lo que es, así que revisa el pico.",
+    "telemetryOff": "El historial de uso está desactivado en este servidor, así que no hay sugerencia. Puedes escribir un valor.",
+    "used": "Memoria usada",
+    "next": "Nuevo límite",
+    "none": "Sin límite",
+    "noHistory": "Sin historial de uso",
+    "usage": "p95 {{p95}}, p99 {{p99}}, pico {{peak}}",
+    "history": "{{hours}} h de historial.",
+    "replicas": "{{n}} réplicas, el límite es para cada una",
+    "tick": "Definir el límite de {{app}}",
+    "value": "Nuevo límite de memoria de {{app}}, en MiB",
+    "unit": "MiB",
+    "tooLow": "Debe ser al menos {{floor}}, o la app puede cerrarse.",
+    "server": "{{name}}: límites {{used}} de {{total}}",
+    "serverUnknown": "{{name}}: límites {{used}}, memoria del servidor desconocida",
+    "over": "Los límites juntos superan la memoria del servidor.",
+    "effect": "Un contenedor en marcha toma el límite al instante. Nada se reinicia ni se vuelve a desplegar.",
+    "apply": "Definir selección ({{n}})",
+    "close": "Cerrar",
+    "live": "Definido, ya está activo",
+    "later": "Guardado, se usa cuando se vuelva a crear el contenedor",
+    "confidence": {
+      "low": "Confianza baja.",
+      "medium": "Confianza media.",
+      "high": "Confianza alta."
+    },
+    "status": {
+      "skipped": "Omitida",
+      "refused": "Rechazada",
+      "denied": "Sin acceso",
+      "not_found": "No encontrada",
+      "failed": "Falló"
+    },
+    "code": {
+      "build_only": "Solo compila, no ejecuta ningún contenedor.",
+      "cluster": "Se ejecuta en un clúster. Define el límite en los ajustes de la app.",
+      "compose": "El archivo compose controla este límite. Defínelo allí:",
+      "history_error": "No se pudo leer el historial de uso. Inténtalo de nuevo.",
+      "locked": "La app está bloqueada. Desbloquéala primero.",
+      "no_write": "Puedes ver esta app, pero no cambiarla.",
+      "not_enough_data": "No hay datos suficientes para una sugerencia.",
+      "protected": "Entorno protegido. Los cambios necesitan aprobación.",
+      "static_site": "Un sitio estático no tiene contenedor.",
+      "telemetry_off": "Sin historial de uso no hay sugerencia.",
+      "unchecked": "No se pudo comprobar quién puede cambiar este límite. Inténtalo de nuevo.",
+      "live_above_history": "La app usa ahora más de lo que muestra su historial, así que aún no hay una sugerencia segura.",
+      "live_unknown": "No se pudo leer el uso actual de memoria en cada réplica. Inténtalo de nuevo.",
+      "spread": "Las réplicas están en varios servidores y no se miden por servidor. Define el límite en los ajustes de la app.",
+      "workers": "Un worker sin límite de memoria propio recibiría este, y su uso no se mide. Dale primero su propio límite."
+    },
+    "partial": "Aplicado a {{applied}} de {{total}}, el resto cuando se vuelvan a crear"
   }
 }

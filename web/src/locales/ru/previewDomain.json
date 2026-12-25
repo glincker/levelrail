@@ -49,7 +49,10 @@
     "domain": "Домен",
     "wildcard": "Wildcard-запись",
     "wildcardOk": "{{name}} указывает на {{value}}",
-    "wildcardMissing": "Отсутствует. Запустите настройку снова, чтобы создать ее.",
+    "wildcardMissing": "Отсутствует.",
+    "createWildcard": "Создать wildcard-запись",
+    "checkAgain": "Проверить снова",
+    "requested": "Запрошено",
     "certificate": "Сертификат",
     "cert": {
       "ok": "Доверенный",

@@ -8,6 +8,8 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/functions", rt.requireAbility(AbilityRead, rt.handleListFunctions))
 	mux.HandleFunc("GET /api/v1/functions/runtimes", rt.requireAbility(AbilityRead, rt.handleFunctionRuntimes))
 	mux.HandleFunc("GET /api/v1/functions/starters", rt.requireAbility(AbilityRead, rt.handleFunctionStarters))
+	// Function starter: store a built-in starter as an upload of the function, so it deploys without a git repository.
+	mux.HandleFunc("POST /api/v1/functions/{name}/starter", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleStageFunctionStarter))
 	// Function controls: request timeout and concurrency limit, deploy versions, and rollback or pin through the app rollback.
 	mux.HandleFunc("GET /api/v1/functions/{name}/settings", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetFunctionSettings))
 	mux.HandleFunc("PUT /api/v1/functions/{name}/settings", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handlePutFunctionSettings))
@@ -32,6 +34,11 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/function-invocations/{id}/retry", rt.requireAbility(AbilityDeploy, rt.handleRetryFunctionInvocation))
 	mux.HandleFunc("DELETE /api/v1/function-invocations/{id}", rt.requireAbility(AbilityDeploy, rt.handleDeleteFunctionInvocation))
 	mux.HandleFunc("POST /api/v1/webhooks/functions/{name}", rt.handleFunctionWebhook)
+	mux.HandleFunc("GET /api/v1/functions/{name}/queue", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetFunctionQueue))
+	mux.HandleFunc("POST /api/v1/functions/{name}/queue/release", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleReleaseFunctionQueue))
+	mux.HandleFunc("POST /api/v1/functions/{name}/queue/retry", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRetryFunctionQueue))
+	mux.HandleFunc("POST /api/v1/functions/{name}/queue/skip", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSkipFunctionQueue))
+	mux.HandleFunc("POST /api/v1/functions/{name}/queue/drop", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDropFunctionQueue))
 	// Function key-value store: browse and edit from the dashboard and CLI, and the bearer-token entry points a function itself calls.
 	mux.HandleFunc("GET /api/v1/functions/{name}/kv", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListFunctionKV))
 	mux.HandleFunc("GET /api/v1/functions/{name}/kv/value", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetFunctionKVValue))
@@ -53,9 +60,8 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	// {name} wildcard on GET /api/v1/apps/{name} in routes.go.
 	mux.HandleFunc("GET /api/v1/apps-metrics", rt.requireAbility(AbilityRead, rt.handleBatchAppMetrics))
 	mux.HandleFunc("GET /api/v1/apps/resource-usage", rt.requireAbility(AbilityRead, rt.handleAppResourceUsage))
-	// Live log tail (additive to the historical search route just above,
-	// see handleLiveLogStream's own doc comment): AbilityRead, the same
-	// passive-visibility boundary as every other view of telemetry data
+	// Live app log tail over SSE, where ?tail limits the backfilled lines (positive number, capped at 200).
+	// AbilityRead, the same passive-visibility boundary as every other view of telemetry data
 	// in this router, including the deploy-log stream at
 	// GET .../deploys/{deployId}/logs above.
 	mux.HandleFunc("GET /api/v1/apps/{name}/logs/stream", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.withStreamReauth(appResourceFromPath, rt.handleLiveLogStream)))
@@ -95,6 +101,7 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 
 	// Scheduled jobs and one-off runs: access tiers live in routes_jobs.go.
 	rt.registerJobRoutes(mux)
+	rt.registerImageJobRoutes(mux)
 
 	// Feature flags: CRUD at AbilityWrite/AbilityRead. Evaluate is a flat AbilityRead route an app
 	// calls at runtime with a read-only token.

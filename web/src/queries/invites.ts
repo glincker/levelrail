@@ -1,5 +1,5 @@
 // Fetchers and hooks for internal/api/invites.go: the team-invite flow
-// on the Users settings page, additive on top of createUser/deleteUser
+// on the Users settings page, additive on top of createUser and offboarding
 // in queries/users.ts.
 
 import {
@@ -124,6 +124,44 @@ export function useRevokeInvite() {
   return useMutation<void, ApiError, string>({
     mutationFn: revokeInvite,
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: inviteKeys.list() })
+    },
+  })
+}
+
+export class ReplaceInviteError extends Error {
+  readonly revoked: boolean
+
+  constructor(message: string, revoked: boolean) {
+    super(message)
+    this.revoked = revoked
+  }
+}
+
+// The link is shown only once, so a new one means revoke, then create again.
+export async function replaceInvite(
+  invite: InviteResource,
+): Promise<CreateInviteResponse> {
+  const fail = (revoked: boolean) => (err: unknown) => {
+    throw new ReplaceInviteError(
+      err instanceof Error ? err.message : String(err),
+      revoked,
+    )
+  }
+  await revokeInvite(invite.id).catch(fail(false))
+  return createInvite(
+    invite.role
+      ? { email: invite.email, role: invite.role }
+      : { email: invite.email, abilities: invite.abilities },
+  ).catch(fail(true))
+}
+
+export function useReplaceInvite() {
+  const queryClient = useQueryClient()
+  return useMutation<CreateInviteResponse, ReplaceInviteError, InviteResource>({
+    meta: { errorToast: false },
+    mutationFn: replaceInvite,
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: inviteKeys.list() })
     },
   })

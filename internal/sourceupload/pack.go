@@ -2,6 +2,7 @@ package sourceupload
 
 import (
 	"archive/tar"
+	"bytes"
 	"compress/gzip"
 	"context"
 	"errors"
@@ -10,6 +11,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 )
@@ -39,6 +41,8 @@ type Plan struct {
 	Total int64
 	// EditorSkipped lists files left out as editor or agent config.
 	EditorSkipped []string
+	// SecretSkipped lists env and key files the ignore rules left out.
+	SecretSkipped []string
 }
 
 // EditorSkippedSummary returns the skipped count and up to limit file paths,
@@ -89,6 +93,9 @@ func Scan(ctx context.Context, root string, opts Options) (Plan, error) {
 			if d.IsDir() {
 				return filepath.SkipDir
 			}
+			if LooksSecret(rel) {
+				plan.SecretSkipped = append(plan.SecretSkipped, rel)
+			}
 			return nil
 		}
 		if d.IsDir() {
@@ -132,14 +139,7 @@ func (p Plan) WriteArchive(ctx context.Context, w io.Writer) error {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		mode := int64(0o644)
-		if f.Mode&0o111 != 0 {
-			mode = 0o755
-		}
-		if err := tw.WriteHeader(&tar.Header{Typeflag: tar.TypeReg, Name: f.Path, Size: f.Size, Mode: mode, Format: tar.FormatPAX}); err != nil {
-			return fmt.Errorf("sourceupload: write header %q: %w", f.Path, err)
-		}
-		if err := copyFile(tw, filepath.Join(p.Root, filepath.FromSlash(f.Path)), f.Size); err != nil {
+		if err := writeFile(tw, p.Root, f); err != nil {
 			return err
 		}
 	}
@@ -152,18 +152,34 @@ func (p Plan) WriteArchive(ctx context.Context, w io.Writer) error {
 	return nil
 }
 
-func copyFile(w io.Writer, path string, size int64) error {
+func writeFile(tw *tar.Writer, root string, f File) error {
+	path := filepath.Join(root, filepath.FromSlash(f.Path))
 	in, err := os.Open(path) //nolint:gosec // path comes from Scan of the user's own directory
 	if err != nil {
 		return fmt.Errorf("sourceupload: open %q: %w", path, err)
 	}
 	defer func() { _ = in.Close() }()
-	n, err := io.Copy(w, io.LimitReader(in, size))
+	mode := int64(0o644)
+	// Windows keeps no executable bit, so a script or program is told by its first bytes.
+	if f.Mode&0o111 != 0 || (runtime.GOOS == "windows" && isProgram(in)) {
+		mode = 0o755
+	}
+	if err := tw.WriteHeader(&tar.Header{Typeflag: tar.TypeReg, Name: f.Path, Size: f.Size, Mode: mode, Format: tar.FormatPAX}); err != nil {
+		return fmt.Errorf("sourceupload: write header %q: %w", f.Path, err)
+	}
+	n, err := io.Copy(tw, io.LimitReader(in, f.Size))
 	if err != nil {
 		return fmt.Errorf("sourceupload: read %q: %w", path, err)
 	}
-	if n != size {
+	if n != f.Size {
 		return fmt.Errorf("sourceupload: %q changed while packing", path)
 	}
 	return nil
+}
+
+// isProgram reports whether r starts with "#!" or the ELF magic number.
+func isProgram(r io.ReaderAt) bool {
+	head := make([]byte, 4)
+	n, _ := r.ReadAt(head, 0)
+	return bytes.HasPrefix(head[:n], []byte("#!")) || bytes.Equal(head[:n], []byte("\x7fELF"))
 }

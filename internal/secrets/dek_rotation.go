@@ -1,6 +1,7 @@
 package secrets
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"errors"
@@ -99,6 +100,7 @@ func (r *DEKRotator) rotateService(ctx context.Context, serviceName string) (DEK
 	mk := r.m.mk
 	at := r.now()
 
+	lost := 0
 	n, err := r.st.RotateServiceDEK(ctx, serviceName, at, func(wrapped []byte, rows []store.SecretCiphertext) ([]byte, [][]byte, error) {
 		oldDEK, err := mk.UnwrapDEK(WrappedDEK(wrapped))
 		if err != nil {
@@ -112,6 +114,15 @@ func (r *DEKRotator) rotateService(ctx context.Context, serviceName string) (DEK
 		for i, row := range rows {
 			b := slotBinding(serviceName, row.EnvKey)
 			plaintext, _, err := DecryptValue(oldDEK, b, row.Ciphertext)
+			if err != nil && row.EnvKey == store.ReleasedSettingsKey {
+				// Nobody can use it any more, so it must not hold up the new key. The marker keeps the app from
+				// starting on settings nobody approved.
+				if !bytes.Equal(row.Ciphertext, store.ReleasedSettingsLost) {
+					lost++
+				}
+				out[i] = store.ReleasedSettingsLost
+				continue
+			}
 			if err != nil {
 				return nil, nil, fmt.Errorf("secrets: rotate DEK for %q: value %q does not decrypt: %w", serviceName, row.EnvKey, err)
 			}
@@ -124,8 +135,29 @@ func (r *DEKRotator) rotateService(ctx context.Context, serviceName string) (DEK
 	if err != nil {
 		return DEKRotateResult{}, err
 	}
+	if lost > 0 {
+		r.reportLostCopy(ctx, serviceName)
+	}
 	r.logger.Info("secrets: rotated data key", slog.String("service", serviceName), slog.Int("values", n))
 	return DEKRotateResult{Service: serviceName, Values: n, RotatedAt: at}, nil
+}
+
+// reportLostCopy says that serviceName's copy of its released settings could not be opened and was dropped.
+func (r *DEKRotator) reportLostCopy(ctx context.Context, serviceName string) {
+	r.logger.Warn("secrets: released settings could not be opened and were dropped", slog.String("service", serviceName))
+	events, ok := r.st.(interface {
+		AddAppEvent(ctx context.Context, e store.AppEvent) error
+	})
+	if !ok {
+		return
+	}
+	if err := events.AddAppEvent(ctx, store.AppEvent{
+		AppName: serviceName, Kind: store.AppEventConfigChange, Actor: "system",
+		Title:  "The kept settings of the last release were dropped",
+		Detail: "They could not be opened during a data key rotation. Deploy the app to keep a new copy; where changes need approval it does not start again before that.",
+	}); err != nil {
+		r.logger.Warn("secrets: record dropped released settings failed", slog.String("service", serviceName), slog.String("error", err.Error()))
+	}
 }
 
 // RotateAll rotates every service whose DEK predates the run. A run that

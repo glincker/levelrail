@@ -1,4 +1,5 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useRef, useState, type ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -12,7 +13,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Select,
   SelectContent,
@@ -26,10 +27,14 @@ import {
   FieldError,
   FieldLabel,
 } from '@/components/ui/field'
+import { NO_AUTOFILL } from '../lib/noAutofill'
 import { PresetCards, type PresetCard } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
-import { useCreateInvite } from '../queries/invites'
+import { inviteListQueryOptions, useCreateInvite } from '../queries/invites'
+import { userListQueryOptions } from '../queries/users'
+import { parseInviteList, splitKnown } from '../lib/inviteList'
+import type { InviteBatch } from './invite/InviteResultsModal'
 import { useRoles, type RoleResource } from '../queries/roles'
 import { useExperimentalFeatures } from '../hooks/useExperimental'
 import { isFeatureVisible } from '../lib/experimental'
@@ -38,6 +43,12 @@ import type { Ability } from '../types/token'
 import type { CreateInviteResponse } from '../queries/invites'
 import { InviteCreatedModal } from './invite/InviteCreatedModal'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
+
+const InviteResultsModal = lazy(() =>
+  import('./invite/InviteResultsModal').then((m) => ({
+    default: m.InviteResultsModal,
+  })),
+)
 
 // AbilityWrite-gated (POST /api/v1/invites, internal/api/invites.go's
 // handleCreateInvite doc comment), not AbilityRoot: any session holding
@@ -49,9 +60,11 @@ import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 const inviteMemberSchema = z.object({
   email: z
     .string()
-    .trim()
     .min(1, 'Email is required')
-    .email('Enter a valid email'),
+    .refine(
+      (v) => parseInviteList(v).addresses.length > 0,
+      'Enter a valid email',
+    ),
   role: z.string().min(1),
 })
 
@@ -93,7 +106,9 @@ export function InviteMemberDialog({
 }) {
   const [open, setOpen] = useState(defaultOpen)
   const [created, setCreated] = useState<CreateInviteResponse | null>(null)
+  const [batch, setBatch] = useState<InviteBatch | null>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const { t: ta } = useTranslation('access')
   const { t } = useTranslation('connectSetup')
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const tRole = useUntypedNamespaceT('connectSetup')
@@ -131,6 +146,25 @@ export function InviteMemberDialog({
     })
 
   const selectedRole = watch('role')
+  const list = parseInviteList(watch('email'))
+  // One address keeps the single invite flow; anything more is a batch.
+  const many =
+    list.addresses.length > 1 ||
+    (list.addresses.length === 1 && list.rejected.length > 0)
+  const users = useQuery({ ...userListQueryOptions(), enabled: open && many })
+  const invites = useQuery({
+    ...inviteListQueryOptions(),
+    enabled: open && many,
+  })
+  const known = splitKnown(
+    list.addresses,
+    (users.data ?? []).map((u) => u.email),
+    invites.data ?? [],
+  )
+  const looking = many && (users.isLoading || invites.isLoading)
+  const admins = grantableRoles
+    .find((r) => r.name === selectedRole)
+    ?.abilities.includes('root')
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -143,8 +177,14 @@ export function InviteMemberDialog({
   }
 
   const onSubmit = handleSubmit((values) => {
+    if (many) {
+      if (looking || known.send.length === 0) return
+      setBatch({ ...known, rejected: list.rejected, role: values.role })
+      handleOpenChange(false)
+      return
+    }
     createInvite.mutate(
-      { email: values.email.trim(), role: values.role },
+      { email: list.addresses[0] ?? '', role: values.role },
       {
         onSuccess: (invite) => {
           setCreated(invite)
@@ -195,12 +235,27 @@ export function InviteMemberDialog({
               <FieldLabel htmlFor="invite-email">
                 {t('invite.email')}
               </FieldLabel>
-              <Input
+              <Textarea
+                {...NO_AUTOFILL}
                 id="invite-email"
-                type="email"
+                inputMode="email"
+                autoComplete="off"
+                spellCheck={false}
+                rows={2}
+                aria-describedby="invite-email-hint"
                 placeholder={t('invite.emailPlaceholder')}
                 {...register('email')}
+                onKeyDown={(e) => {
+                  // Enter still sends, as it did with a one line field.
+                  if (e.key !== 'Enter' || e.shiftKey) return
+                  if (e.nativeEvent.isComposing) return
+                  e.preventDefault()
+                  void onSubmit()
+                }}
               />
+              <FieldDescription id="invite-email-hint" className="text-xs">
+                {ta('inviteMany.hint')}
+              </FieldDescription>
               <FieldError errors={[formState.errors.email]} />
             </Field>
 
@@ -259,6 +314,46 @@ export function InviteMemberDialog({
               }
             />
 
+            {many ? (
+              <div role="status" className="space-y-1 break-all">
+                <p>{ta('inviteMany.roleForAll', { role: selectedRole })}</p>
+                {list.rejected.map((r, i) => (
+                  <p key={i} className="text-tone-warning">
+                    {ta('inviteMany.rejected', {
+                      line: r.line,
+                      text: r.text,
+                    })}
+                  </p>
+                ))}
+                {list.duplicates.length > 0 ? (
+                  <p className="text-muted-foreground">
+                    {ta('inviteMany.duplicates', {
+                      list: list.duplicates.join(', '),
+                    })}
+                  </p>
+                ) : null}
+                {known.members.length > 0 ? (
+                  <p className="text-muted-foreground">
+                    {ta('inviteMany.members', {
+                      list: known.members.join(', '),
+                    })}
+                  </p>
+                ) : null}
+                {known.invited.length > 0 ? (
+                  <p className="text-muted-foreground">
+                    {ta('inviteMany.pending', {
+                      list: known.invited.join(', '),
+                    })}
+                  </p>
+                ) : null}
+                {users.isError || invites.isError ? (
+                  <p className="text-tone-warning">
+                    {ta('inviteMany.unchecked')}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
             {createInvite.isError ? (
               <Alert variant="destructive">
                 <TriangleAlertGlassIcon
@@ -275,13 +370,35 @@ export function InviteMemberDialog({
             <Button
               type="submit"
               form="invite-member-form"
-              disabled={createInvite.isPending}
+              disabled={
+                createInvite.isPending ||
+                (many && (looking || known.send.length === 0))
+              }
             >
-              {createInvite.isPending ? t('invite.sending') : t('invite.send')}
+              {createInvite.isPending
+                ? t('invite.sending')
+                : many
+                  ? ta(
+                      admins
+                        ? 'inviteMany.sendAdmins'
+                        : 'inviteMany.sendPeople',
+                      { count: known.send.length },
+                    )
+                  : t('invite.send')}
             </Button>
           </ModalFooter>
         </ModalShell>
       )}
+      {batch ? (
+        <Suspense fallback={null}>
+          <InviteResultsModal
+            batch={batch}
+            onClose={() => setBatch(null)}
+            onCreated={onCreated}
+            finalFocus={triggerRef}
+          />
+        </Suspense>
+      ) : null}
     </>
   )
 }

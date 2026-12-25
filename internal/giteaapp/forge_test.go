@@ -83,3 +83,18 @@ func TestListOwnerReposFallsBackToUser(t *testing.T) {
 		t.Fatalf("got %+v, %v", rs, err)
 	}
 }
+
+func TestGetPullRequest_HeadRepo(t *testing.T) {
+	for ref, want := range map[string]string{"feature": "a/b", "refs/pull/7/head": ""} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_ = json.NewEncoder(w).Encode(map[string]any{"number": 7, "state": "open",
+				"head": map[string]any{"ref": ref, "sha": "s", "repo": map[string]any{"full_name": "a/b"}},
+				"base": map[string]any{"ref": "main", "repo": map[string]any{"full_name": "a/b"}}})
+		}))
+		pr, err := (&Client{HTTP: srv.Client()}).GetPullRequest(context.Background(), srv.URL, "t", "a/b", 7)
+		srv.Close()
+		if err != nil || pr.HeadRepoFullName != want || pr.BaseRepoFullName != "a/b" {
+			t.Errorf("head ref %q: got %+v, %v, want head repo %q", ref, pr, err, want)
+		}
+	}
+}

@@ -2,7 +2,10 @@ package dbupgrade
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"log/slog"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -59,11 +62,7 @@ func (r *Runner) nextRevert(ctx context.Context, run *store.DBUpgradeRun, failed
 		}
 	}
 	if next == "" {
-		where := "backup " + run.BackupID
-		if run.SnapshotVolume != "" {
-			where = fmt.Sprintf("volume %s and backup %s", run.SnapshotVolume, run.BackupID)
-		}
-		return r.finish(ctx, run, store.DBUpgradeStateFailed, run.Reason+"; REVERT FAILED: the pre-upgrade data is kept in "+where+", restore it by hand")
+		return r.finish(ctx, run, store.DBUpgradeStateFailed, run.Reason+"; REVERT FAILED: the pre-upgrade data is kept in "+keptData(run)+", restore it by hand")
 	}
 	run.RevertPath = ""
 	return r.enter(ctx, run, store.DBUpgradeStateVerifying, next)
@@ -84,7 +83,10 @@ func (r *Runner) stepRevert(ctx context.Context, run *store.DBUpgradeRun) error 
 		if run.Phase == PhaseRevertImage {
 			err = r.Runtime.SetVersion(ctx, run.DatabaseName, run.FromVersion)
 		} else {
-			err = r.Runtime.RestoreSnapshot(ctx, run.DatabaseName, run.SnapshotVolume, run.FromVersion)
+			err = r.restoreSnapshot(ctx, run)
+		}
+		if errors.Is(err, ErrServerLost) {
+			return err
 		}
 		if err != nil {
 			run.Reason += fmt.Sprintf("; %s revert failed: %v", path, err)
@@ -103,15 +105,61 @@ func (r *Runner) stepRevert(ctx context.Context, run *store.DBUpgradeRun) error 
 		run.Reason += fmt.Sprintf("; %s revert did not come up: %s", path, why)
 		return r.nextRevert(ctx, run, run.Phase)
 	}
-	r.dropSnapshot(context.WithoutCancel(ctx), run)
-	return r.finish(ctx, run, store.DBUpgradeStateReverted, "")
+	return r.settle(ctx, run)
 }
 
-// revertFromBackup rebuilds the old version from the verified logical
-// backup. It always starts from an empty volume, so repeating it after a
-// restart cannot leave half restored rows behind.
+// restoreSnapshot repeats the copy for up to HealthTimeout after the first failure. The only step
+// left after it empties the volume, so a passing error must not lead there.
+func (r *Runner) restoreSnapshot(ctx context.Context, run *store.DBUpgradeRun) error {
+	var giveUp time.Time
+	for {
+		err := r.Runtime.RestoreSnapshot(ctx, run.DatabaseName, run.SnapshotVolume, run.FromVersion)
+		if err == nil || errors.Is(err, ErrServerLost) || errors.Is(err, ErrSnapshotEmpty) {
+			return err
+		}
+		now := r.now()
+		if giveUp.IsZero() {
+			giveUp = now.Add(r.healthTimeout())
+		} else if !now.Before(giveUp) {
+			return err
+		}
+		r.log().Warn("dbupgrade: restoring the snapshot failed, trying again", slog.String("run", run.ID), slog.String("error", err.Error()))
+		if err := sleepCtx(ctx, r.poll()); err != nil {
+			return err
+		}
+	}
+}
+
+// checkBackup verifies the pre-upgrade backup again: it may have been changed or removed since.
+func (r *Runner) checkBackup(ctx context.Context, run *store.DBUpgradeRun) error {
+	if err := r.Runtime.RunVerify(ctx, run.VerificationID, run.BackupID, run.Engine); err != nil {
+		return err
+	}
+	st, err := r.Runtime.VerifyStatus(ctx, run.BackupID, run.VerificationID)
+	if err != nil {
+		return err
+	}
+	if st != store.BackupVerificationStatusPassed {
+		return errors.New("the verification did not pass")
+	}
+	return nil
+}
+
+// revertFromBackup rebuilds the old version from the logical backup, once that
+// passes verification. It always starts from an empty volume, so repeating it
+// after a restart cannot leave half restored rows behind.
 func (r *Runner) revertFromBackup(ctx context.Context, run *store.DBUpgradeRun) error {
-	if err := r.Runtime.ResetData(ctx, run.DatabaseName, run.FromVersion); err != nil {
+	run.VerificationID = newID("bv_")
+	if err := r.save(ctx, run); err != nil {
+		return err
+	}
+	if err := r.checkBackup(ctx, run); err != nil {
+		run.Reason += "; backup " + run.BackupID + " cannot be restored, so the data volume was not emptied: " + err.Error()
+		return r.nextRevert(ctx, run, run.Phase)
+	}
+	if err := r.Runtime.ResetData(ctx, run.DatabaseName, run.FromVersion); errors.Is(err, ErrServerLost) {
+		return err
+	} else if err != nil {
 		run.Reason += "; resetting the data volume for a restore failed: " + err.Error()
 		return r.nextRevert(ctx, run, run.Phase)
 	}
@@ -130,10 +178,16 @@ func (r *Runner) revertFromBackup(ctx context.Context, run *store.DBUpgradeRun) 
 	if err != nil {
 		return fmt.Errorf("dbupgrade: load database %q: %w", run.DatabaseName, err)
 	}
-	if err := r.Runtime.RestoreBackup(ctx, newID("rh_"), run.BackupID, *db); err != nil {
+	if err := r.Runtime.RestoreBackup(ctx, newID("rh_"), run.BackupID, *db); errors.Is(err, ErrServerLost) {
+		return err
+	} else if err != nil {
 		run.Reason += "; restoring backup " + run.BackupID + " failed: " + err.Error()
 		return r.nextRevert(ctx, run, run.Phase)
 	}
 	run.RevertPath = RevertPathBackup
-	return r.finish(ctx, run, store.DBUpgradeStateReverted, "")
+	reason := run.Reason
+	if run.SnapshotVolume != "" {
+		reason = joinReason(reason, keptSnapshot(run))
+	}
+	return r.finish(ctx, run, store.DBUpgradeStateReverted, reason)
 }

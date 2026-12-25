@@ -111,6 +111,29 @@ func commentHarnesses(t *testing.T) map[string]*commentHarness {
 			comments: &f.prComments, created: func() int { return len(f.commentCalls) }, failWith: func(err error) { f.commentErr = err },
 		}
 	}
+	{
+		rt, _, secret, f := setUpPreviewAppWithAzure(t)
+		send := func(event, status, sha, headRepo string) *httptest.ResponseRecorder {
+			f.pr.Status, f.pr.HeadSHA, f.pr.HeadRepo = status, sha, headRepo
+			return sendAzureWebhook(rt, secret, azurePullRequestBody(event, status))
+		}
+		out["azure_devops"] = &commentHarness{
+			rt: rt,
+			open: func() *httptest.ResponseRecorder {
+				return send("git.pullrequest.created", "active", "sha1", "Shop/app")
+			},
+			push: func() *httptest.ResponseRecorder {
+				return send("git.pullrequest.updated", "active", "sha2", "Shop/app")
+			},
+			closePR: func() *httptest.ResponseRecorder {
+				return send("git.pullrequest.updated", "completed", "sha2", "Shop/app")
+			},
+			forkOpen: func() *httptest.ResponseRecorder {
+				return send("git.pullrequest.created", "active", "sha1", "Mallory/app")
+			},
+			comments: &f.prComments, created: func() int { return f.creates }, failWith: func(err error) { f.createErr = err },
+		}
+	}
 	return out
 }
 

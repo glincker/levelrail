@@ -95,6 +95,7 @@ No fields.
 | --- | --- | --- | --- |
 | `spec.backup` | object | no | Scheduled backups of the database to an existing backup target. Removing the block does not clear a live schedule. |
 | `spec.engine` | `postgres`, `redis`, `mysql`, `mongodb`, `documentdb`, `dynamodb`, `mariadb`, `keydb`, `clickhouse`, `dragonfly`, `valkey`, `meilisearch`, `qdrant`, `typesense`, `memcached`, `nats` | yes | Database engine. |
+| `spec.placement` | object | no | Where a new database runs. An existing database is never moved by apply. |
 | `spec.pooler` | object | no | Connection pooler in front of the database. |
 | `spec.project` | string | no | Name of the project the database belongs to. |
 | `spec.version` | string | no | Engine version. |
@@ -105,8 +106,10 @@ No fields.
 | --- | --- | --- | --- |
 | `spec.compose` | object | no | Run the app from a compose file kept next to the documents. Beta, off unless iac.compose_refs is on. Not combined with service. |
 | `spec.environment` | string | no | Name of the environment the app deploys to. |
+| `spec.preDeploySnapshot` | object | no | Back up the databases the app uses before each deploy. |
 | `spec.project` | string | no | Name of the project the app belongs to. |
 | `spec.service` | object | no | The service definition, same fields as an app.yaml service. |
+| `spec.source` | object | no | Repository the app is built from. Needs service.build.type dockerfile, railpack or static. Left out optional fields keep their live value. |
 | `spec.tags` | list of string | no | Tags attached to the app. |
 
 `spec.service` fields:
@@ -164,10 +167,22 @@ No fields.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `spec.accessGate` | object | no | Require sign-in before a visitor reaches the app. Omit to leave unmanaged. Changing it needs a root caller. |
 | `spec.app` | string | yes | Name of the app the domain points to. |
+| `spec.basicAuth` | object | no | One shared username and password in front of the domain. Omit to leave unmanaged. Changing it needs a root caller. |
+| `spec.cache` | object | no | Edge cache rules, first match wins. Omit to leave unmanaged; a present section replaces the live one whole. |
+| `spec.errorPages` | object | no | Pages shown for ingress errors. Omit to leave unmanaged; a present section replaces the live set. |
+| `spec.firewall` | object | no | Web firewall and per address rate limit. Omit to leave unmanaged. |
+| `spec.geo` | object | no | Allow or refuse visitors by country. Omit to leave unmanaged. |
 | `spec.headers` | object | no | Header rules. Omit to leave unmanaged; a present section replaces the live one whole. |
+| `spec.limits` | object | no | Request limits. Omit to leave unmanaged. |
+| `spec.noindex` | boolean | no | Ask search engines not to index the domain. Omit to leave unmanaged. |
 | `spec.redirect` | object | no | Redirect the whole domain. Omit to leave unmanaged. |
 | `spec.redirects` | object | no | Canonical redirects. Omit to leave unmanaged. |
+| `spec.routes` | object | no | Path rules, first match wins. Omit to leave unmanaged; a present section replaces the live one whole. |
+| `spec.shield` | object | no | Abuse protection. Omit to leave unmanaged. Attack mode is a live action and is not part of files. |
+| `spec.tls` | object | no | Certificate source. Omit to leave unmanaged. Changing it needs a root caller. |
+| `spec.tuning` | object | no | Proxy behavior for uploads, streams and web sockets. Omit to leave unmanaged. |
 
 ## LoadBalancer
 

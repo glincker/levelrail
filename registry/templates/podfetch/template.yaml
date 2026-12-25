@@ -1,0 +1,88 @@
+id: podfetch
+name: PodFetch
+slogan: A podcast manager that downloads episodes and plays them in the browser, with sync for podcast apps. Keeps its data in SQLite.
+description: A podcast manager that downloads episodes and plays them in the browser, with sync for podcast apps. Keeps its data in SQLite.
+category: Media
+documentation_url: https://podfetch-docs.samtv.fyi/
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: podfetch
+    name: PodFetch
+    description: A podcast manager that downloads episodes and plays them in the browser, with sync for podcast apps. Keeps its data in SQLite.
+    icon: music-notes
+    category: Media
+    documentation_url: https://podfetch-docs.samtv.fyi/
+    source_repo: https://github.com/SamTV12345/PodFetch
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/SamTV12345/PodFetch/blob/HEAD/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    tags:
+        - podcast
+        - audio
+        - downloader
+    first_run:
+        - Sign in with the username and the generated password, then add your first podcast.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: PODFETCH_USERNAME
+          label: Username
+          description: Username of the administrator.
+          default: admin
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: PODFETCH_PASSWORD
+          label: Administrator password
+          description: Administrator password. Generated once and reused on every redeploy.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: POLLING_INTERVAL
+          label: Refresh interval
+          description: Minutes between checks for new episodes.
+          default: "300"
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: podfetch
+          port: 8000
+          description: Public address of PodFetch.
+    healthcheck:
+        service: podfetch
+        port: 8000
+        path: /ui/
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 30
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

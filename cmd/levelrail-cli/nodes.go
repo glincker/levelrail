@@ -37,12 +37,18 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesCordon(prog, rest, stdout, stderr, lookupEnv)
 	case "set-labels":
 		return runNodesSetLabels(prog, rest, stdout, stderr, lookupEnv)
+	case "copy-settings":
+		return runNodesCopySettings(prog, rest, stdout, stderr, lookupEnv)
 	case "wait":
 		return runNodesWait(prog, rest, stdout, stderr, lookupEnv)
 	case "wake":
 		return runNodesWake(prog, rest, stdout, stderr, lookupEnv)
 	case "uncordon":
 		return runNodesUncordon(prog, rest, stdout, stderr, lookupEnv)
+	case "undrain":
+		return runNodesUndrain(prog, rest, stdout, stderr, lookupEnv)
+	case "retire":
+		return runNodesRetire(prog, rest, stdout, stderr, lookupEnv)
 	case "drain":
 		return runNodesDrain(prog, rest, stdout, stderr, lookupEnv)
 	case "build-pool":
@@ -190,9 +196,12 @@ func nodesUsage(prog string) string {
   %[1]s nodes revoke-join-token <id>|--all [flags]                   revoke pending join tokens at once
   %[1]s nodes cordon <id> [flags]                                    mark a node unschedulable, without evacuating it
   %[1]s nodes set-labels <id> [--region R] [--provider P] [--zone Z]  set a node's failure-domain labels
+  %[1]s nodes copy-settings <from> <to> [--dry-run] [--yes]          set up a server's labels, limits and reservations like another
   %[1]s nodes uncordon <id> [flags]                                  mark a node schedulable again
   %[1]s nodes drain <id> [--target ID] [--wait] [flags]              cordon, then move every database and app off a node
+  %[1]s nodes retire <id> [--target ID] [--apply] [flags]            drain a server, check it is empty, then destroy it; shows the plan first
   %[1]s nodes drains <id> [flags]                                    show a node's drains and their moves
+  %[1]s nodes undrain <id> [--bring-back] [--dry-run] [flags]        reopen a drained node and move things back
   %[1]s nodes resources <id> [flags]                                 list the apps and databases placed on a node
   %[1]s nodes move <app|database> <name> [--to ID] [--wait] [flags]  move one app or database, verified, with rollback
   %[1]s nodes moves [--kind K] [--resource N] [flags]                list node moves

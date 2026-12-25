@@ -17,6 +17,10 @@ import (
 type pipelineTestHistoryStore interface {
 	ScanPipelineTestHistory(ctx context.Context, pipelineID string, f store.PipelineTestFilter, fn func(store.PipelineTest, []store.PipelineTestObservation)) (bool, error)
 	LatestPipelineTestRun(ctx context.Context, pipelineID, ref string) (store.PipelineTestRun, error)
+	GetPipelineTest(ctx context.Context, pipelineID string, id int64) (store.PipelineTest, error)
+	ListActivePipelineTestMutes(ctx context.Context, pipelineID string, now time.Time) ([]store.PipelineTestMute, error)
+	SavePipelineTestMute(ctx context.Context, m store.PipelineTestMute) (store.PipelineTestMute, error)
+	DeletePipelineTestMute(ctx context.Context, pipelineID string, id int64) (store.PipelineTestMute, error)
 }
 
 const (
@@ -56,6 +60,8 @@ type pipelineTestSummary struct {
 	NewlyFailing   bool      `json:"newly_failing"`
 	LastPassNumber int       `json:"last_pass_run_number,omitempty"`
 	LastPassSHA    string    `json:"last_pass_commit_sha,omitempty"`
+	// Mute is set while the test's failures do not fail its job.
+	Mute *pipelineTestMute `json:"mute,omitempty"`
 }
 
 type pipelineTestPage struct {
@@ -67,6 +73,9 @@ type pipelineTestPage struct {
 	Tests     []pipelineTestSummary `json:"tests"`
 	// Truncated means only the newest results were read.
 	Truncated bool `json:"truncated,omitempty"`
+	// Mutes lists every live mute, including tests whose history is gone.
+	Mutes       []pipelineTestMute `json:"mutes"`
+	MuteMaxDays int                `json:"mute_max_days"`
 }
 
 type pipelineTestResult struct {
@@ -193,6 +202,11 @@ func (rt *Router) handleListPipelineTests(w http.ResponseWriter, r *http.Request
 		return
 	}
 	flips := rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyPipelineTestHistoryFlakyFlips)
+	mutes, muted, err := rt.activeTestMutes(r.Context(), st, p.ID)
+	if err != nil {
+		rt.internalError(w, "api: read test mutes failed", err)
+		return
+	}
 	var tests []pipelineTestSummary
 	filter := store.PipelineTestFilter{Ref: q.Get("ref"), JobKey: q.Get("job"), Query: q.Get("q"),
 		MaxRows: rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyPipelineTestHistoryMaxScanRows)}
@@ -201,14 +215,17 @@ func (rt *Router) handleListPipelineTests(w http.ResponseWriter, r *http.Request
 		if list == testListFlaky && !tr.Flaky || list == testListNewFailures && !tr.NewlyFailing {
 			return
 		}
-		tests = append(tests, toTestSummary(t, tr))
+		s := toTestSummary(t, tr)
+		s.Mute = muted[testIdentity{t.JobKey, t.Suite, t.Class, t.Name}]
+		tests = append(tests, s)
 	})
 	if err != nil {
 		rt.internalError(w, "api: read test history failed", err)
 		return
 	}
 	sortTests(list, tests)
-	page := pipelineTestPage{Total: len(tests), Limit: limit, Offset: offset, Tests: pageOf(tests, limit, offset), Truncated: truncated}
+	page := pipelineTestPage{Total: len(tests), Limit: limit, Offset: offset, Tests: pageOf(tests, limit, offset), Truncated: truncated,
+		Mutes: mutes, MuteMaxDays: rt.testMuteMaxDays(r.Context())}
 	if latest != nil {
 		page.LatestRun = &pipelineTestRunRef{ID: latest.ID, Number: latest.Number, Ref: latest.Ref, CommitSHA: latest.CommitSHA}
 	}
@@ -231,6 +248,11 @@ func (rt *Router) handleGetPipelineTest(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	flips := rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyPipelineTestHistoryFlakyFlips)
+	_, muted, err := rt.activeTestMutes(r.Context(), st, p.ID)
+	if err != nil {
+		rt.internalError(w, "api: read test mutes failed", err)
+		return
+	}
 	var detail *pipelineTestDetail
 	// The scan is bound to this pipeline, so an id from another one is simply not found.
 	filter := store.PipelineTestFilter{Ref: r.URL.Query().Get("ref"), TestID: id,
@@ -243,6 +265,7 @@ func (rt *Router) handleGetPipelineTest(w http.ResponseWriter, r *http.Request) 
 		}
 		detail = &pipelineTestDetail{Test: toTestSummary(t, pipeline.AnalyzeTest(obs, latest, flips)),
 			Total: len(results), Limit: limit, Offset: offset, Results: pageOf(results, limit, offset)}
+		detail.Test.Mute = muted[testIdentity{t.JobKey, t.Suite, t.Class, t.Name}]
 	})
 	if err != nil {
 		rt.internalError(w, "api: read test history failed", err)

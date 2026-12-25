@@ -1,7 +1,10 @@
-import { Summary } from '@/components/ui/summary'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MoonGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { GlassTile } from '@/components/ui/glass-tile'
+import { InfoTip } from '@/components/ui/info-tip'
 import { useCanDeploy } from '../../hooks/useCanDeploy'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import {
@@ -173,72 +176,90 @@ function ScheduleRow({
   )
 }
 
-/** SleepSchedulesSection lists, creates and deletes sleep schedules; it loads only once opened. */
+type Draft =
+  | { kind: 'new'; template?: SleepSchedule }
+  | { kind: 'edit'; schedule: SleepSchedule }
+
+/** SleepSchedulesSection lists sleep schedules; the form opens only to create or edit one. */
 export default function SleepSchedulesSection() {
   const t = useUntypedNamespaceT('sleepSchedules')
-  const [open, setOpen] = useState(false)
   const canDeploy = useCanDeploy()
-  const [template, setTemplate] = useState<SleepSchedule | undefined>()
-  const [editing, setEditing] = useState<SleepSchedule | undefined>()
-  const { data, error, isPending } = useSleepSchedules(open)
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const { data, error } = useSleepSchedules()
+  const rows = data ?? []
+  // Nothing to read and nothing to do here, so the page stays free of it.
+  if (!error && (!data || (rows.length === 0 && !canDeploy))) return null
+  const editing = draft?.kind === 'edit' ? draft.schedule : undefined
+  const template = draft?.kind === 'new' ? draft.template : undefined
   return (
-    <details
-      className="rounded-lg border border-border bg-card px-4 py-2"
-      onToggle={(e) => {
-        setOpen(e.currentTarget.open)
-      }}
-    >
-      <Summary className="py-1 text-sm font-semibold">{t('title')}</Summary>
-      {open ? (
-        <div className="space-y-3 pb-2">
-          <p className="text-xs text-muted-foreground">{t('rules')}</p>
+    <Card role="region" aria-label={t('title')} className="gap-2 py-3">
+      <CardContent className="space-y-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <GlassTile size="sm">
+            <MoonGlassIcon />
+          </GlassTile>
+          <h2 className="flex items-center gap-1.5 text-sm font-medium">
+            {t('title')}
+            <InfoTip label={t('title')}>{t('rules')}</InfoTip>
+          </h2>
           {error ? (
             <p role="alert" className="text-sm text-destructive">
               {error.message}
             </p>
-          ) : isPending ? (
-            <p role="status" className="text-sm text-muted-foreground">
-              {t('loading')}
-            </p>
-          ) : data.length === 0 ? (
+          ) : rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('empty')}</p>
-          ) : (
-            <ul className="divide-y divide-border">
-              {data.map((s) => (
-                <ScheduleRow
-                  key={s.id}
-                  schedule={s}
-                  canDelete={canDeploy}
-                  onTemplate={(x) => {
-                    setEditing(undefined)
-                    setTemplate(x)
-                  }}
-                  onEdit={setEditing}
-                />
-              ))}
-            </ul>
-          )}
-          {canDeploy && !error ? (
-            <Suspense
-              fallback={
-                <p role="status" className="text-sm text-muted-foreground">
-                  {t('loading')}
-                </p>
-              }
+          ) : null}
+          {canDeploy && !error && !draft ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="ml-auto"
+              onClick={() => {
+                setDraft({ kind: 'new' })
+              }}
             >
-              <SleepScheduleEditor
-                key={editing ? `edit-${editing.id}` : (template?.id ?? 'new')}
-                template={template}
-                editing={editing}
-                onDone={() => {
-                  setEditing(undefined)
-                }}
-              />
-            </Suspense>
+              {t('emptyAction')}
+            </Button>
           ) : null}
         </div>
-      ) : null}
-    </details>
+        {rows.length > 0 ? (
+          <ul className="divide-y divide-border">
+            {rows.map((s) => (
+              <ScheduleRow
+                key={s.id}
+                schedule={s}
+                canDelete={canDeploy}
+                onTemplate={(template) => {
+                  setDraft({ kind: 'new', template })
+                }}
+                onEdit={(schedule) => {
+                  setDraft({ kind: 'edit', schedule })
+                }}
+              />
+            ))}
+          </ul>
+        ) : null}
+        {draft ? (
+          <Suspense
+            fallback={
+              <p role="status" className="text-sm text-muted-foreground">
+                {t('loading')}
+              </p>
+            }
+          >
+            <SleepScheduleEditor
+              key={editing ? `edit-${editing.id}` : (template?.id ?? 'new')}
+              template={template}
+              editing={editing}
+              onDone={() => {
+                setDraft(null)
+              }}
+            />
+          </Suspense>
+        ) : null}
+      </CardContent>
+    </Card>
   )
 }
 

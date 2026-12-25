@@ -4,6 +4,7 @@
     "invalidTitle": "此链接已失效",
     "invalid": "登录链接只能使用一次，并在几分钟后过期。此链接已被使用、已过期或已被撤销。",
     "newLink": "在终端中创建新链接：",
+    "whereToRun": "请在 CLI 已登录此服务器的电脑上运行。",
     "back": "返回登录",
     "confirmTitle": "确认登录",
     "switchTitle": "切换账号",

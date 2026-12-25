@@ -8,12 +8,13 @@
 // reasoning tokens.go's plaintext-once token establishes elsewhere.
 
 export type BackupProvider =
-  'aws' | 'r2' | 'custom' | 'local' | 'sftp' | 'share'
+  'aws' | 'r2' | 'custom' | 'azure' | 'local' | 'sftp' | 'share'
 
 export const BACKUP_PROVIDERS: BackupProvider[] = [
   'aws',
   'r2',
   'custom',
+  'azure',
   'local',
   'sftp',
   'share',

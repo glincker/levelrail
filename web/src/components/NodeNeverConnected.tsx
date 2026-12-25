@@ -1,3 +1,5 @@
+import { lazy, Suspense, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
 import { BroomGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -8,8 +10,16 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
-import { useDeleteNode } from '../queries/nodes'
+import { pollMs } from '@/lib/pollTier'
+import { nodeDetailQueryOptions, useDeleteNode } from '../queries/nodes'
 import type { NodeResource } from '../types/nodeDetail'
+
+// Lazy: this module is also in the nodes list bundle for the badge.
+const ReenrollNodeDialog = lazy(() =>
+  import('./ReenrollNodeDialog').then((m) => ({
+    default: m.ReenrollNodeDialog,
+  })),
+)
 
 function isNeverConnected(node: NodeResource): boolean {
   return node.status_reason === 'enrolled_never_connected'
@@ -32,6 +42,23 @@ export function NodeNeverConnectedAlert({ node }: { node: NodeResource }) {
   const navigate = useNavigate()
   const deleteNode = useDeleteNode()
   const brand = useBrand()
+  const [waitingFor, setWaitingFor] = useState('')
+  const waiting = waitingFor === node.id
+  const connected = Boolean(node.last_seen_at)
+  useQuery({
+    ...nodeDetailQueryOptions(node.id),
+    enabled: waiting && !connected,
+    refetchInterval: pollMs('live'),
+  })
+  if (waiting && connected) {
+    return (
+      <Alert role="status">
+        <AlertTitle>
+          {t('neverConnected.connected', { name: node.name })}
+        </AlertTitle>
+      </Alert>
+    )
+  }
   if (!isNeverConnected(node)) {
     return null
   }
@@ -74,7 +101,21 @@ export function NodeNeverConnectedAlert({ node }: { node: NodeResource }) {
           command={`journalctl -u ${agent} -n 50 || docker logs --tail 50 ${agent}`}
         />
       </div>
-      <div className="mt-3 flex items-center gap-3">
+      {waiting ? (
+        <p role="status" className="mt-3 text-sm text-muted-foreground">
+          {t('neverConnected.waiting')}
+        </p>
+      ) : null}
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <Suspense fallback={null}>
+          <ReenrollNodeDialog
+            node={node}
+            triggerLabel={t('neverConnected.newCommand')}
+            onCreated={() => {
+              setWaitingFor(node.id)
+            }}
+          />
+        </Suspense>
         <Button
           type="button"
           size="sm"

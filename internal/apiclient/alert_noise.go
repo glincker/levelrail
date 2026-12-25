@@ -30,6 +30,10 @@ type SilenceResource struct {
 	CreatedAt time.Time       `json:"created_at"`
 	ExpiredAt *time.Time      `json:"expired_at,omitempty"`
 	Status    string          `json:"status"`
+	// Broad means it is not limited to named apps or rules.
+	Broad bool `json:"broad,omitempty"`
+	// CanChange says if the caller may end it.
+	CanChange bool `json:"can_change"`
 }
 
 // CreateSilenceRequest is the body of POST /api/v1/alert-silences. Set
@@ -57,6 +61,10 @@ type MaintenanceWindowResource struct {
 	Active      bool       `json:"active"`
 	ActiveUntil *time.Time `json:"active_until,omitempty"`
 	NextStart   *time.Time `json:"next_start,omitempty"`
+	// Broad means it is not limited to named apps.
+	Broad bool `json:"broad,omitempty"`
+	// CanChange says if the caller may change or delete it.
+	CanChange bool `json:"can_change"`
 }
 
 // CertExpiryPayload mirrors internal/api's certPayloadResource.

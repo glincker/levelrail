@@ -19,3 +19,14 @@ func TestBuildGraphDepths(t *testing.T) {
 		t.Fatalf("nodes = %+v", g.Nodes)
 	}
 }
+
+func TestBuildGraphPlacementAndServices(t *testing.T) {
+	def, issues := Validate([]byte("version: 1\njobs:\n  a:\n    image: alpine\n    runs_on: gpu\n    services:\n      - {name: db, image: postgres}\n    steps:\n      - run: echo a\n  b:\n    image: alpine\n    node: n1\n    steps:\n      - run: echo b\n"))
+	if len(issues) > 0 {
+		t.Fatalf("issues: %v", issues)
+	}
+	n := BuildGraph(def).Nodes
+	if len(n[0].RunsOn) != 1 || len(n[0].Services) != 1 || n[0].Services[0] != "db" || n[1].Node != "n1" {
+		t.Fatalf("nodes = %+v", n)
+	}
+}

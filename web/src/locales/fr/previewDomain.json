@@ -49,7 +49,10 @@
     "domain": "Domaine",
     "wildcard": "Enregistrement wildcard",
     "wildcardOk": "{{name}} pointe vers {{value}}",
-    "wildcardMissing": "Absent. Relancez la configuration pour le créer.",
+    "wildcardMissing": "Manquant.",
+    "createWildcard": "Créer l’enregistrement générique",
+    "checkAgain": "Vérifier à nouveau",
+    "requested": "Demandé",
     "certificate": "Certificat",
     "cert": {
       "ok": "Approuvé",

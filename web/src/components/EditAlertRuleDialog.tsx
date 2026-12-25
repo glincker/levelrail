@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -52,7 +52,7 @@ import {
 } from '@/lib/databaseRuleKinds'
 import { AlertKindGuidance } from './AlertKindGuidance'
 import { alertKindLabel, isAlertKindCopyKind } from './alertKindCopy'
-import { CHANNEL_KIND_LABEL } from './notificationChannelKind'
+import { channelKindLabel } from './notificationChannelKind'
 import { METRIC_NAME_LABEL, METRIC_NAME_OPTIONS } from './metricName'
 import {
   BackupMissingFields,
@@ -72,6 +72,8 @@ import {
   type AlertRuleFormOutput,
 } from '@/lib/alertRuleForm'
 import type { AppVolume } from '../types/appDetail'
+
+const RuleBacktest = lazy(() => import('./alert-tuning/RuleBacktest'))
 
 // Edit-via-dialog flow for an existing alert rule, mirroring
 // CreateAlertRuleDialog's own shape and validation with two differences:
@@ -116,6 +118,7 @@ export function EditAlertRuleDialog({
   const previewMetric = watch('metric')
   const previewComparator = watch('comparator')
   const previewThreshold = watch('threshold')
+  const previewFor = watch('forDuration')
   const backupResourceKind = watch('backupResourceKind')
   const sloObjective = watch('sloObjective')
   const sloTarget = watch('sloTarget')
@@ -418,6 +421,19 @@ export function EditAlertRuleDialog({
                 comparator={previewComparator}
                 threshold={previewThreshold as string | number | undefined}
               />
+              {/* The past is replayed for the saved metric only. */}
+              {rule.kind === 'threshold' &&
+              previewMetric === rule.metric &&
+              previewComparator === rule.comparator ? (
+                <Suspense fallback={null}>
+                  <RuleBacktest
+                    appName={appName}
+                    ruleId={rule.id}
+                    threshold={previewThreshold as string | number | undefined}
+                    forDuration={previewFor}
+                  />
+                </Suspense>
+              ) : null}
             </>
           ) : isScheduledTaskKind(kind) ? (
             <>
@@ -550,7 +566,7 @@ export function EditAlertRuleDialog({
                       <SelectContent>
                         {channels.map((channel) => (
                           <SelectItem key={channel.id} value={channel.id}>
-                            {channel.name} ({CHANNEL_KIND_LABEL[channel.kind]})
+                            {channel.name} ({channelKindLabel(channel.kind)})
                           </SelectItem>
                         ))}
                       </SelectContent>

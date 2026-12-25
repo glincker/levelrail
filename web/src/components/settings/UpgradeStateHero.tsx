@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../ui/button'
 import { ROLLBACK_SECTION_ID } from '../../lib/updatesAnchors'
@@ -20,11 +21,13 @@ export function UpgradeStateHero({ pre, checking, onCheckAgain }: HeroProps) {
   return (
     <div className="space-y-3" data-state="ahead_of_releases">
       <p className="text-sm font-medium">{t('upgradeNow.hero.aheadTitle')}</p>
-      <p className="text-sm text-muted-foreground">
-        {typeof schema === 'number'
-          ? t('upgradeNow.hero.aheadBody', { schema, latest })
-          : t('upgradeNow.hero.aheadBodyNoSchema', { latest })}
-      </p>
+      <BriefText
+        text={
+          typeof schema === 'number'
+            ? t('upgradeNow.hero.aheadBody', { schema, latest })
+            : t('upgradeNow.hero.aheadBodyNoSchema', { latest })
+        }
+      />
       {protects ? (
         <p className="text-xs text-muted-foreground">
           {t('preflight.protects', { what: protects })}

@@ -21,12 +21,14 @@ export function ApprovePreviewDialog({
 }) {
   const { t } = useTranslation('previews')
   const [open, setOpen] = useState(false)
+  // Kept from when the dialog opened: a refetch must not swap in a commit nobody reviewed.
+  const [headSha, setHeadSha] = useState(preview.head_sha)
   const [shareSecrets, setShareSecrets] = useState(false)
   const approve = useApprovePreviewEnvironment(appName)
 
   function confirm() {
     approve.mutate(
-      { prNumber: preview.pr_number, shareSecrets },
+      { prNumber: preview.pr_number, headSha, shareSecrets },
       {
         onSuccess: () => {
           setOpen(false)
@@ -52,6 +54,7 @@ export function ApprovePreviewDialog({
         type="button"
         size="sm"
         onClick={() => {
+          setHeadSha(preview.head_sha)
           setOpen(true)
         }}
       >
@@ -76,6 +79,9 @@ export function ApprovePreviewDialog({
             />
             <AlertDescription>{t('approve.warning')}</AlertDescription>
           </Alert>
+          <p className="font-mono text-xs break-all text-muted-foreground">
+            {headSha}
+          </p>
           <div className="flex items-start gap-2">
             <Checkbox
               id="approve-share-secrets"

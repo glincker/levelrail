@@ -226,7 +226,7 @@ func (rt *Router) handleConsumeSessionLink(w http.ResponseWriter, r *http.Reques
 	if replaced != "" {
 		rt.sessions.revoke(replaced)
 	}
-	setSessionCookie(w, r, sessionToken, time.Now().Add(rt.sessions.ttl))
+	setSessionCookie(w, r, sessionToken, time.Now().Add(rt.sessions.lifetime()))
 	if target.confirmRequired {
 		rt.auditSignInLink(r.Context(), r, rec.PrincipalID, rec.DisplayName, store.AuditActionSignInLinkUse, rec.ID, http.StatusOK)
 	}

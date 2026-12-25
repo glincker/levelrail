@@ -376,7 +376,11 @@
     "rollbackFailed": "Rollback failed",
     "rollbackStarted": "Rolling back \"{{name}}\".",
     "pending": "Working...",
-    "alreadyStopped": "{{name}} is already stopped."
+    "alreadyStopped": "{{name}} is already stopped.",
+    "startTitle": "Start {{name}}?",
+    "startDescription": "The app is started and serves traffic again.",
+    "startConfirm": "Start",
+    "alreadyRunning": "{{name}} is already running."
   },
   "unsavedGuard": {
     "title": "Discard unsaved changes?",
@@ -408,7 +412,16 @@
   },
   "cascadeDelete": {
     "label": "Also delete everything inside",
-    "hint": "Removes every app and database in it, and their containers. Volumes are kept. If something cannot be removed, nothing else is lost and you can run this again."
+    "hint": "Removes every app and database in it, and their containers. Volumes are kept. If something cannot be removed, nothing else is lost and you can run this again.",
+    "loading": "Listing what is inside...",
+    "loadFailed": "Could not list what is inside: {{error}}",
+    "empty": "Nothing is inside.",
+    "listLabel": "What will be deleted",
+    "kind": {
+      "app": "App",
+      "database": "Database"
+    },
+    "typeName": "Type {{name}} to confirm"
   },
   "loginHelp": {
     "lockedOut": "Locked out? On the server, run",
@@ -443,6 +456,10 @@
     "add_domain": {
       "title": "No domain yet",
       "button": "Add a domain"
+    },
+    "enable_volume_backups": {
+      "title": "Back up the data in {{name}}",
+      "button": "Set up backup"
     },
     "enable_backups": {
       "title": "A database has no backup schedule",
@@ -552,7 +569,8 @@
         "keys": "Keys and tokens",
         "team": "Team",
         "auditLog": "Audit log",
-        "incidents": "Incidents"
+        "incidents": "Incidents",
+        "recover": "Recover"
       }
     },
     "pins": {
@@ -648,6 +666,7 @@
       "launch": "Launcher",
       "dashboard": "Dashboard",
       "incidents": "Incidents",
+      "recover": "Recover from an outage",
       "status": "Status",
       "apps": "Apps",
       "deployments": "Deployments",
@@ -656,6 +675,7 @@
       "fleet-map": "Fleet map",
       "oncall": "On-call",
       "projects": "Projects",
+      "template-sources": "Template sources",
       "templates": "Templates",
       "tags": "Tags",
       "get-started": "Get started",
@@ -687,6 +707,7 @@
       "pipelines": "Pipelines",
       "approvals": "Deploy approvals",
       "inbox": "Inbox",
+      "errors": "Errors",
       "alerts": "Alerts",
       "query": "Query",
       "assistant": "AI assistant",
@@ -1090,7 +1111,9 @@
       "success": "Registry credential \"{{name}}\" deleted.",
       "consequence0": "Any service referencing this credential fails to pull a private image on its next deploy.",
       "consequence1": "This cannot be undone.",
-      "error": "Could not delete \"{{name}}\"."
+      "error": "Could not delete \"{{name}}\".",
+      "unused": "No app uses it.",
+      "usedBy": "Used by {{apps}}. Each fails to pull its private image on its next deploy."
     },
     "model": {
       "trigger": "Delete",
@@ -1217,6 +1240,7 @@
       "buildCache": "Reuses unchanged layers between builds so repeat builds finish sooner.",
       "supplyChain": "Scans each built image for known vulnerabilities and can block risky releases.",
       "secretScan": "Looks for leaked credentials in your source before it ships.",
+      "registryLogin": "Picks the saved registry login used to pull a private image.",
       "port": "Sets the port your app listens on so traffic reaches the right place.",
       "strategy": "Chooses how a new release replaces the old one, and how many replicas run.",
       "hooks": "Runs a command, such as a database migration, before a new release starts.",
@@ -1541,6 +1565,7 @@
     "envValue": "Variable value, row {{row}}"
   },
   "appPower": {
+    "releasedChanges": "\"{{name}}\" was started and its saved changes were released without approval.",
     "restartTitle": "Restart {{name}}?",
     "restartDescription": "Containers are replaced with fresh ones, so the app is briefly down.",
     "restartConsequenceRequests": "In-flight requests may fail while it comes back.",
@@ -1613,6 +1638,7 @@
     "domainRow": "{{requests}} requests, {{visitors}} visitors",
     "partial": "Data starts {{when}}, later than this window, so the numbers may be partial.",
     "empty": "No requests in this window yet.",
+    "emptyAction": "Check domains",
     "loadError": "Visitor numbers are unavailable right now.",
     "retry": "Retry",
     "viewTraffic": "Traffic details",
@@ -1991,7 +2017,8 @@
     "detach": "Detach",
     "detaching": "Detaching...",
     "none": "No database attached. Attach an existing managed database to inject its connection value as an env var, with no copying of host, port or password.",
-    "noDatabases": "No managed databases yet. Create one from the Databases page first.",
+    "noDatabases": "No managed databases yet.",
+    "newDatabase": "New database",
     "collision": "This app already has an env var named <code>{{envVar}}</code>. Attaching this database will silently override it at container start.",
     "choose": "Choose a managed database",
     "attach": "Attach",
@@ -2015,5 +2042,58 @@
       "database": "Database name"
     },
     "specNote": "Matches the <code>{{syntax}}</code> env var syntax of app.yaml, for an app without a hand-edited spec file."
+  },
+  "deleteProject": {
+    "trigger": "Delete",
+    "title": "Delete “{{name}}”?",
+    "description": "This removes the project label only. Any apps or databases filed under it keep running exactly as they are, they just become project-less again. This cannot be undone from here.",
+    "cascadeDescription": "This deletes the project and the apps and databases listed below, with their containers. Volumes are kept. This cannot be undone from here.",
+    "cancel": "Cancel",
+    "confirm": "Delete project",
+    "pending": "Deleting...",
+    "deleted": "Project \"{{name}}\" deleted."
+  },
+  "deleteEnvironment": {
+    "triggerLabel": "Delete {{name}}",
+    "title": "Delete “{{name}}”?",
+    "description": "Any app tagged with this environment keeps running exactly as it is, it just becomes untagged again. This cannot be undone from here.",
+    "cascadeDescription": "This deletes the environment and the apps and databases listed below, with their containers. Volumes are kept. This cannot be undone from here.",
+    "cancel": "Cancel",
+    "confirm": "Delete",
+    "pending": "Deleting...",
+    "deleted": "Environment \"{{name}}\" deleted."
+  },
+  "featureFlagTargeting": {
+    "envTitle": "Environments",
+    "envHelp": "A value here replaces the Enabled switch when a caller asks for that environment.",
+    "envName": "Environment name",
+    "envOn": "On",
+    "addEnv": "Add environment",
+    "removeEnv": "Remove environment",
+    "rulesTitle": "Attribute rules",
+    "rulesHelp": "A caller matching any rule gets the flag on. Everyone else follows the rollout percentage.",
+    "attribute": "Attribute",
+    "operator": "Operator",
+    "equals": "equals",
+    "inList": "is one of",
+    "values": "Values, one per line",
+    "addRule": "Add rule",
+    "removeRule": "Remove rule",
+    "tryTitle": "Try it",
+    "tryHelp": "Checks the saved flag. Save your changes first.",
+    "identifier": "Identifier",
+    "tryAttributes": "Attributes, one name=value per line",
+    "tryRun": "Evaluate",
+    "tryOn": "The flag is on",
+    "tryOff": "The flag is off",
+    "summaryEnvOn": "{{name}}: on",
+    "summaryEnvOff": "{{name}}: off",
+    "summaryRules": "Rules: {{total}}",
+    "stillOnIn": "Still on in: {{names}}",
+    "envDuplicate": "Environment {{name}} is listed twice."
+  },
+  "serverAddress": {
+    "note": "This command uses {{host}}.",
+    "setDomain": "Set a dashboard domain to get a stable address."
   }
 }

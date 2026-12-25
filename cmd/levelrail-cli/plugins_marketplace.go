@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"text/tabwriter"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -17,17 +18,22 @@ func marketplaceUsage(prog string) string {
   %[1]s plugins marketplace search [QUERY] [--category C] [flags]      list plugins from the signed marketplace indexes
   %[1]s plugins marketplace info ID [--source SRC] [flags]             show what installing would do: publisher key, abilities, digest
   %[1]s plugins marketplace install ID --approve-abilities LIST --yes [--trust-publisher] [--source SRC] [flags]
-                                                                      trust, install, approve exactly LIST and enable in one step
-  %[1]s plugins marketplace update (NAME | --all) --approve-abilities LIST --yes [flags]
-                                                                      upgrade installed plugins that have a newer signed listing
+                                                                      trust, install, approve exactly LIST and enable as a job
+  %[1]s plugins marketplace update NAME --approve-abilities LIST --yes [--approve-hosts LIST] [flags]
+                                                                      upgrade one plugin; new hosts must be named in --approve-hosts
+  %[1]s plugins marketplace update --all --yes [flags]              upgrade every plugin that asks for nothing new, one result each
   %[1]s plugins marketplace refresh [--source SRC] [flags]            refetch and re-verify the indexes
   %[1]s plugins marketplace sources list [flags]                      show index sources and their last status
   %[1]s plugins marketplace sources add --url URL --root-key B64 [--name NAME] [flags]
   %[1]s plugins marketplace sources remove ID [flags]
 
 --approve-abilities must list exactly the abilities that info shows, never fewer or more.
+A plugin whose new version does not start goes back to the version it had.
+--json keeps plugin, action and trust_added: one object for install, a list for update.
+update --all exits %[2]d when an update failed, %[3]d when a source could not be read and %[4]d when every
+waiting update needs your review.
 Nothing is installed without --yes, and an untrusted publisher key needs --trust-publisher.
-`, prog)
+`, prog, exitAPIError, exitCheckFailed, exitNotLive)
 }
 
 func runPluginsMarketplace(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -159,6 +165,9 @@ func findSourceFor(sourceFlag string, entries []apiclient.MarketplaceEntry, id s
 
 func printMarketplacePreview(out io.Writer, pv apiclient.MarketplacePreview) {
 	e := pv.Entry
+	if pv.EffectiveHosts != nil {
+		e.OutboundHosts = pv.EffectiveHosts
+	}
 	_, _ = fmt.Fprintf(out, "%s %s by %s (source %s)\n", e.ID, e.Version, e.Publisher, pv.SourceName)
 	_, _ = fmt.Fprintf(out, "  action:     %s\n  publisher key: %s (%s), trusted: %v\n", pv.Action, pv.KeyID, pv.KeyName, pv.KeyTrusted)
 	_, _ = fmt.Fprintf(out, "  digest:     %s\n  abilities:  %s\n  hosts:      %s (declared by the plugin)\n", e.Digest, strings.Join(e.Abilities, ", "), joinOrNone(e.OutboundHosts))
@@ -208,8 +217,9 @@ func runMarketplaceInfo(prog string, args []string, stdout, stderr io.Writer, lo
 }
 
 type installFlags struct {
-	source, approve *string
-	yes, trust      *bool
+	source, approve, hosts *string
+	yes, trust             *bool
+	timeout                *time.Duration
 }
 
 func bindInstallFlags(fs *flag.FlagSet, withSource bool) installFlags {
@@ -218,6 +228,8 @@ func bindInstallFlags(fs *flag.FlagSet, withSource bool) installFlags {
 		yes:     fs.Bool("yes", false, "proceed without asking, for scripts"),
 		trust:   fs.Bool("trust-publisher", false, "also trust the publisher key (labelled added from marketplace)"),
 		source:  new(string),
+		hosts:   new(string),
+		timeout: fs.Duration("timeout", installJobWaitDefault, "longest to wait for each install job"),
 	}
 	if withSource {
 		f.source = fs.String("source", "", "index source id when several list the same plugin")
@@ -243,11 +255,122 @@ func confirmInstall(pv apiclient.MarketplacePreview, f installFlags) (apiclient.
 	return in, nil
 }
 
-func printMarketplaceResult(out io.Writer, res apiclient.MarketplaceInstallResult) {
-	p := res.Plugin
-	_, _ = fmt.Fprintf(out, "%s %s: %s, abilities approved: %s, state: %s\n", res.Action, p.Name, p.Version, strings.Join(p.ApprovedAbilities, ","), p.State)
-	if res.TrustAdded {
-		_, _ = fmt.Fprintln(out, "publisher key added to the trust list")
+// marketplaceOutcome is the result of one plugin in an install or update run.
+// The embedded fields are the JSON scripts already read; the rest is added.
+type marketplaceOutcome struct {
+	apiclient.MarketplaceInstallResult
+	ID    string `json:"id"`
+	From  string `json:"from,omitempty"`
+	To    string `json:"to,omitempty"`
+	State string `json:"state"`
+	Step  string `json:"step,omitempty"`
+	Error string `json:"error,omitempty"`
+	Next  string `json:"next,omitempty"`
+	// cause is the call that failed, kept so its exit code survives.
+	cause error
+}
+
+func newMarketplaceOutcome(id, action, from, to string) marketplaceOutcome {
+	return marketplaceOutcome{
+		MarketplaceInstallResult: apiclient.MarketplaceInstallResult{Plugin: apiclient.Plugin{Name: id}, Action: action},
+		ID:                       id, From: from, To: to, State: marketFailed,
+	}
+}
+
+// reportFailedOutcome prints a failed single plugin run as the CLI's usual error.
+func reportFailedOutcome(stdout, stderr io.Writer, jsonOut bool, o marketplaceOutcome) int {
+	err := o.cause
+	if err == nil {
+		err = fmt.Errorf("%s", o.Error)
+	}
+	at := ""
+	if o.Step != "" {
+		at = " at step " + o.Step
+	}
+	rc := reportError(stdout, stderr, jsonOut, fmt.Errorf("%s %s %s%s: %w; next: %s", o.Action, o.ID, o.State, at, err, o.Next))
+	if o.cause == nil {
+		return exitAPIError
+	}
+	return rc
+}
+
+const (
+	marketNeedsReview = "needs_review"
+	marketFailed      = "failed"
+)
+
+func (o marketplaceOutcome) failed() bool {
+	return o.State != "ready" && o.State != marketNeedsReview
+}
+
+// installStepNext says what to do about a job that failed at step.
+func installStepNext(prog, step, id string) string {
+	switch step {
+	case "downloading":
+		return fmt.Sprintf("check the control plane can reach the source, then run: %s plugins marketplace refresh", prog)
+	case "verifying":
+		return fmt.Sprintf("review the listing again: %s plugins marketplace info %s", prog, id)
+	case "installing":
+		return fmt.Sprintf("check the publisher key is trusted: %s plugins trust list", prog)
+	case "starting":
+		return fmt.Sprintf("read why it did not start: %s plugins show %s, then report it to the publisher", prog, id)
+	default:
+		return fmt.Sprintf("see the job: %s plugins install-jobs list", prog)
+	}
+}
+
+// runMarketplaceJob installs exactly what the preview showed as a server job and waits for it.
+func runMarketplaceJob(ctx context.Context, prog string, c *apiclient.Client, pv apiclient.MarketplacePreview, in apiclient.MarketplaceInstallInput, timeout time.Duration, stderr io.Writer) marketplaceOutcome {
+	out := newMarketplaceOutcome(in.ID, pv.Action, pv.InstalledVersion, in.Version)
+	st, err := c.StartPluginInstallJob(ctx, apiclient.InstallJobInput{
+		Source: in.SourceID, PluginID: in.ID, Version: in.Version, Digest: in.Digest, Abilities: in.Abilities, TrustKeyID: in.TrustKeyID, OutboundHosts: pv.EffectiveHosts,
+	})
+	if err != nil {
+		out.cause, out.Error, out.Next = err, err.Error(), installStepNext(prog, "", in.ID)
+		return out
+	}
+	job, err := waitInstallJob(ctx, c, st.ID, timeout, stderr)
+	if err != nil {
+		out.cause, out.Error = err, err.Error()
+		out.Next = fmt.Sprintf("the job may still be running: %s plugins install-jobs get %s", prog, st.ID)
+		return out
+	}
+	out.State, out.Error = job.State, job.Error
+	if job.State == "ready" {
+		out.TrustAdded = in.TrustKeyID != ""
+		if p, perr := c.GetPlugin(ctx, in.ID); perr != nil {
+			_, _ = fmt.Fprintf(stderr, "%s is ready but could not be read back: %v\n", in.ID, perr)
+		} else {
+			out.Plugin = p
+		}
+		return out
+	}
+	for _, s := range job.Steps {
+		if s.State == marketFailed {
+			out.Step = s.Name
+		}
+	}
+	out.Next = installStepNext(prog, out.Step, in.ID)
+	return out
+}
+
+func printMarketplaceOutcome(w io.Writer, o marketplaceOutcome) {
+	version := o.To
+	if o.From != "" {
+		version = o.From + " to " + o.To
+	}
+	_, _ = fmt.Fprintf(w, "%s %s %s: %s\n", o.Action, o.ID, version, o.State)
+	if o.Step != "" {
+		_, _ = fmt.Fprintf(w, "  failed step: %s\n", o.Step)
+	}
+	if o.Error != "" {
+		_, _ = fmt.Fprintf(w, "  %s\n", o.Error)
+	}
+	if o.State == "rolled_back" && o.From != "" {
+		_, _ = fmt.Fprintf(w, "  version %s is back in place\n", o.From)
+	}
+	if o.Next != "" {
+		_, _ = fmt.Fprintf(w, "  next: %s\n", o.Next)
 	}
 }
 
@@ -281,11 +404,50 @@ func runMarketplaceInstall(prog string, args []string, stdout, stderr io.Writer,
 		}
 		return reportError(stdout, stderr, r.jsonOut, err)
 	}
-	res, err := r.client.InstallMarketplacePlugin(ctx, in)
-	if err != nil {
-		return r.fail(stdout, stderr, "marketplace install", err)
+	out := runMarketplaceJob(ctx, prog, r.client, pv, in, *f.timeout, stderr)
+	if out.failed() {
+		return reportFailedOutcome(stdout, stderr, r.jsonOut, out)
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, res, func() { printMarketplaceResult(stdout, res) })
+	return writeScheduledTaskResult(stdout, stderr, r.of, out, func() { printMarketplaceOutcome(stdout, out) })
+}
+
+// updateOne reviews and updates a single plugin. With all set, anything that asks
+// for more than the installed version is left for its own confirmation.
+func updateOne(ctx context.Context, prog string, c *apiclient.Client, e apiclient.MarketplaceEntry, f installFlags, all bool, stderr io.Writer) marketplaceOutcome {
+	out := newMarketplaceOutcome(e.ID, "upgrade", e.InstalledVersion, e.Version)
+	pv, err := c.PreviewMarketplacePlugin(ctx, e.SourceID, e.ID)
+	if err != nil {
+		out.cause, out.Error, out.Next = err, err.Error(), installStepNext(prog, "verifying", e.ID)
+		return out
+	}
+	in := apiclient.MarketplaceInstallInput{SourceID: pv.SourceID, ID: pv.Entry.ID, Version: pv.Entry.Version, Digest: pv.Entry.Digest, Abilities: pv.Entry.Abilities}
+	newHosts := slices.Clone(pv.AddedHosts)
+	slices.Sort(newHosts)
+	review := fmt.Sprintf("%s plugins marketplace update %s --approve-abilities %s --yes", prog, e.ID, strings.Join(pv.Entry.Abilities, ","))
+	if len(newHosts) > 0 {
+		review += " --approve-hosts " + strings.Join(newHosts, ",")
+	}
+	if all {
+		if len(pv.AddedAbilities) > 0 || len(newHosts) > 0 || !pv.KeyTrusted {
+			out.State = marketNeedsReview
+			out.Error = fmt.Sprintf("new abilities: %s, new hosts: %s, publisher key trusted: %v", joinOrNone(pv.AddedAbilities), joinOrNone(newHosts), pv.KeyTrusted)
+			if !pv.KeyTrusted {
+				review += " --trust-publisher"
+			}
+			out.Next = review
+			return out
+		}
+	} else {
+		if in, err = confirmInstall(pv, f); err == nil && !slices.Equal(parseAbilityList(*f.hosts), newHosts) {
+			err = fmt.Errorf("--approve-hosts must be exactly the new hosts: %s", joinOrNone(newHosts))
+		}
+		if err != nil {
+			printMarketplacePreview(stderr, pv)
+			out.cause, out.Error, out.Next = err, err.Error(), review
+			return out
+		}
+	}
+	return runMarketplaceJob(ctx, prog, c, pv, in, *f.timeout, stderr)
 }
 
 func runMarketplaceUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -293,7 +455,8 @@ func runMarketplaceUpdate(prog string, args []string, stdout, stderr io.Writer, 
 	var all *bool
 	r, code, ok := newMarketplaceRun(prog, "update", args, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		f = bindInstallFlags(fs, false)
-		all = fs.Bool("all", false, "update every installed plugin that has a newer listing")
+		f.hosts = fs.String("approve-hosts", "", "comma separated new hosts of a single update, must equal them exactly")
+		all = fs.Bool("all", false, "update every installed plugin that asks for nothing new")
 	})
 	if !ok {
 		return code
@@ -303,41 +466,83 @@ func runMarketplaceUpdate(prog string, args []string, stdout, stderr io.Writer, 
 		_, _ = fmt.Fprintf(stderr, "%s: plugins marketplace update needs one plugin name or --all\n\n%s", prog, marketplaceUsage(prog))
 		return exitUsage
 	}
+	if *all && !*f.yes {
+		return reportError(stdout, stderr, r.jsonOut, fmt.Errorf("nothing updated: see %s plugins outdated, then re-run with --yes", prog))
+	}
+	if *all && *f.approve != "" {
+		_, _ = fmt.Fprintln(stderr, "--approve-abilities is not used with --all: a plugin that asks for more is updated by name")
+	}
 	ctx := context.Background()
 	cat, err := r.client.MarketplaceCatalog(ctx)
 	if err != nil {
 		return r.fail(stdout, stderr, "marketplace update", err)
 	}
-	results := []apiclient.MarketplaceInstallResult{}
+	printMarketplaceSources(stderr, cat.Sources, true)
+	if !*all {
+		if err := checkUpdateName(prog, cat.Entries, names[0]); err != nil {
+			return reportError(stdout, stderr, r.jsonOut, err)
+		}
+	}
+	results := []marketplaceOutcome{}
+	failed, reviews := false, 0
 	for _, e := range cat.Entries {
 		if !e.UpdateAvailable || (!*all && e.ID != names[0]) {
 			continue
 		}
-		pv, perr := r.client.PreviewMarketplacePlugin(ctx, e.SourceID, e.ID)
-		if perr != nil {
-			return r.fail(stdout, stderr, "marketplace update "+e.ID, perr)
+		out := updateOne(ctx, prog, r.client, e, f, *all, stderr)
+		if !*all && out.failed() {
+			return reportFailedOutcome(stdout, stderr, r.jsonOut, out)
 		}
-		in, cerr := confirmInstall(pv, f)
-		if cerr != nil {
-			if !r.jsonOut {
-				printMarketplacePreview(stderr, pv)
-			}
-			return reportError(stdout, stderr, r.jsonOut, fmt.Errorf("%s: %w", e.ID, cerr))
+		failed = failed || out.failed()
+		if out.State == marketNeedsReview {
+			reviews++
 		}
-		res, ierr := r.client.InstallMarketplacePlugin(ctx, in)
-		if ierr != nil {
-			return r.fail(stdout, stderr, "marketplace update "+e.ID, ierr)
+		results = append(results, out)
+		if !*all {
+			break
 		}
-		results = append(results, res)
 	}
-	return writeScheduledTaskResult(stdout, stderr, r.of, results, func() {
+	rc := writeScheduledTaskResult(stdout, stderr, r.of, results, func() {
 		if len(results) == 0 {
 			_, _ = fmt.Fprintln(stdout, "nothing to update")
 		}
-		for _, res := range results {
-			printMarketplaceResult(stdout, res)
+		for _, o := range results {
+			printMarketplaceOutcome(stdout, o)
 		}
 	})
+	switch {
+	case rc != exitOK:
+		return rc
+	case failed:
+		return exitAPIError
+	case *all && slices.ContainsFunc(cat.Sources, sourceUnread):
+		_, _ = fmt.Fprintf(stderr, "updates may be missing because a source could not be read; next: %s plugins marketplace refresh\n", prog)
+		return exitCheckFailed
+	case reviews > 0 && reviews == len(results):
+		_, _ = fmt.Fprintln(stderr, "nothing was updated: every waiting update needs your review, run the command shown for each")
+		return exitNotLive
+	}
+	return rc
+}
+
+func sourceUnread(s apiclient.MarketplaceSource) bool { return s.Status != "ok" }
+
+// checkUpdateName refuses a name that no readable source lists or that is not installed.
+func checkUpdateName(prog string, entries []apiclient.MarketplaceEntry, name string) error {
+	listed := false
+	for _, e := range entries {
+		if e.ID != name {
+			continue
+		}
+		if e.Installed || e.UpdateAvailable {
+			return nil
+		}
+		listed = true
+	}
+	if listed {
+		return fmt.Errorf("plugin %q is not installed; next: %s plugins marketplace info %s", name, prog, name)
+	}
+	return fmt.Errorf("plugin %q is not listed by a source that could be read; next: %s plugins list", name, prog)
 }
 
 func runMarketplaceRefresh(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

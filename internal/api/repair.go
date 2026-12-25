@@ -139,6 +139,12 @@ func (rt *Router) writeRepairSaveError(w http.ResponseWriter, err error) {
 
 // repairCleaner masks secrets, including this app's own sensitive env values, in text that gets stored.
 func repairCleaner(svc *store.DesiredService) func(string) string {
+	secrets := repairSecrets(svc)
+	return func(s string) string { return lognorm.Scrub(envredact.Secrets(s, secrets...)) }
+}
+
+// repairSecrets lists the sensitive env values of svc, longest first.
+func repairSecrets(svc *store.DesiredService) []string {
 	var secrets []string
 	for k, v := range svc.Env {
 		if len(v) >= repairSecretMinLen && (envredact.SensitiveName(k) || envredact.SensitiveValue(k, v)) {
@@ -147,7 +153,7 @@ func repairCleaner(svc *store.DesiredService) func(string) string {
 	}
 	// Longest first, so a value contained in another leaves nothing behind.
 	slices.SortFunc(secrets, func(a, b string) int { return len(b) - len(a) })
-	return func(s string) string { return lognorm.Scrub(envredact.Secrets(s, secrets...)) }
+	return secrets
 }
 
 func repairLine(clean func(string) string, s string) string {
@@ -975,6 +981,9 @@ func (rt *Router) planRepairRedeploy(w http.ResponseWriter, r *http.Request, svc
 	}
 	if rt.emergencyLockedNow(ctx) {
 		writeError(w, http.StatusLocked, "deploys are under an emergency lock")
+		return none, false
+	}
+	if rt.refuseIfProtected(w, r, name) {
 		return none, false
 	}
 	frozen, reason, err := rt.freezeCheck(ctx, name)

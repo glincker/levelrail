@@ -40,6 +40,31 @@ The plan output lists the other services of the app under `also in app`.
 - `PUT /api/v1/apps/{name}/git-source` attaches the repository.
 - `POST /api/v1/apps/{name}/git-source/deploy` builds the connected branch now.
 
+## Repair a moved repository or renamed branch
+
+When a repository moves or a branch is renamed, pushes stop deploying. The integrations page lists these apps under "Needs repair", grouped by repository and cause, and the attention feed raises one item per repository. The app's own git card shows the same button.
+
+1. Press **Repair all**, check the new address and branch, then **Show plan**.
+2. Read the old and new value for each app, then apply.
+3. Deploy when you are ready. Saving never deploys.
+
+```
+lrail apps git-source health
+lrail apps git-source repoint --from https://github.com/acme/shop --to https://github.com/acme-labs/shop --branch master=main
+lrail apps git-source repoint --from https://github.com/acme/shop --to https://github.com/acme-labs/shop --yes
+```
+
+Without `--yes` only the plan is printed. An apply is refused when the plan changed after you read it.
+
+- A saved token or connection is used only on the host and port it belongs to. Moving to another host needs a connected account on that host. The plan shows which credential each app will use, and an app whose connected account cannot be used right now is held back until you reconnect it. A source set by a team member without instance access keeps to its own credentials.
+- The plan says when the last deployed commit exists there. This does not show who owns the repository, so check the address yourself. If the commit is missing or cannot be checked, confirm that app (`--confirm-unproven name`).
+- An app that was changed or locked after the plan was read is skipped as `changed` or `locked`. The command exits with an error when an app could not be saved or no app was moved.
+- Host bind mounts that were not approved before stay unapproved. Each moved app gets its own `git_source.repoint` entry in the audit log.
+- Build settings, the webhook secret, path filters and previews are kept. The webhook is registered again.
+- Git backed stacks are listed for information and are not changed.
+
+The API is `GET /api/v1/git-sources/health` and `POST /api/v1/git-sources/repoint`. Repointing needs the `write:sensitive` ability on every app involved. The `git.source_health_cache` setting controls how long one repository lookup is reused.
+
 ## Access rules
 
 - A provider connection token is used to read a repository only when the caller can read sensitive values, and only for an https repository URL without credentials on that connection's own host and port. Bitbucket Cloud repositories are not read before connecting yet, so their build is picked after the connect. A deploy-only token gets the plan without it, with the warning `connection_needs_read_sensitive`.

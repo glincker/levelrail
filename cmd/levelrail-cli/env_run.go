@@ -89,7 +89,7 @@ func mergeServerEnv(base map[string]string, server map[string]string) (skips env
 
 func envRunUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s env run <app> [--include-secrets] [--keep-env] [--verbose] [flags] -- <command> [args...]
+  %[1]s env run <app> [--include-secrets] [--with-databases] [--branch NAME] [--yes] [--keep-env] [--verbose] [flags] -- <command> [args...]
   %[1]s env run --enable-secrets | --disable-secrets
 
 Runs a local command with the app's variables in its environment. Nothing is
@@ -97,6 +97,13 @@ written to disk and no value reaches argv. Without --include-secrets only plain
 variables are passed; secret and masked ones are withheld. --include-secrets
 needs the setting turned on once with "%[1]s env run --enable-secrets", then
 asks for your password like env pull does.
+
+--with-databases opens a port on 127.0.0.1 for each database the app uses,
+points the app's variables at those ports and closes them when the command
+ends. It needs the same access as "%[1]s databases tunnel". --branch NAME uses
+that database branch instead of the original (repeat it for more databases)
+and turns --with-databases on. A protected or production environment asks
+first; --yes answers for scripts.
 
 The child gets a small allow-list of your environment (PATH, HOME, USER, LANG,
 LC_*, TERM, TMPDIR, SHELL and the Windows system set), never the CLI's own
@@ -136,9 +143,19 @@ func runEnvRun(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return exitUsage
 	}
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "env run", "not supported for env run", stderr)
-	var includeSecrets, keepEnv, verbose bool
+	var includeSecrets, keepEnv, verbose, withDatabases, yes bool
+	var branches []string
 	fs.BoolVar(&includeSecrets, "include-secrets", false, "also pass secret values (needs the env_run setting enabled first)")
 	fs.BoolVar(&keepEnv, "keep-env", false, "pass your whole environment to the command, not just the allow-list")
+	fs.BoolVar(&withDatabases, "with-databases", false, "open local ports for the app's databases and point its variables at them")
+	fs.Func("branch", "use this database branch instead of the original (repeatable, turns on --with-databases)", func(v string) error {
+		if strings.TrimSpace(v) == "" {
+			return errors.New("needs a branch name")
+		}
+		branches, withDatabases = append(branches, v), true
+		return nil
+	})
+	fs.BoolVar(&yes, "yes", false, "skip the question before using databases of a protected or production environment")
 	fs.BoolVar(&verbose, "verbose", false, "print variable names and counts to stderr, never values")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, envRunUsage(prog)) }
 	tokenFlag, apiURLFlag, profileFlag, _, _, exitCode, ok := parseAPIFlags(fs, before, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
@@ -156,10 +173,11 @@ func runEnvRun(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 
 	ctx := context.Background()
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	server, withheld, err := fetchRunEnv(ctx, client, app, includeSecrets, stderr)
+	server, withheld, closeDatabases, err := prepareRunEnv(ctx, client, withDatabases, envRunDBOptions{app: app, branches: branches, includeSecrets: includeSecrets, yes: yes}, stderr)
 	if err != nil {
 		return reportError(stdout, stderr, false, err)
 	}
+	defer closeDatabases()
 	env := scrubbedParentEnv(envRunParentEnv(), keepEnv)
 	skips := mergeServerEnv(env, server)
 	if verbose {
@@ -191,8 +209,39 @@ func setEnvRunSecrets(prog string, on bool, stdout, stderr io.Writer) int {
 	return exitOK
 }
 
-// fetchRunEnv reads the app through the same calls env pull uses; withheld counts what was not returned.
-func fetchRunEnv(ctx context.Context, client *Client, app string, includeSecrets bool, stderr io.Writer) (map[string]string, int, error) {
+// prepareRunEnv asks about production databases before any secret is exported, then opens the
+// tunnels. Databases only a secret value names are found, and asked about, after the export.
+func prepareRunEnv(ctx context.Context, client *Client, withDatabases bool, o envRunDBOptions, stderr io.Writer) (map[string]string, int, func(), error) {
+	server, withheld, err := fetchRunEnv(ctx, client, o.app)
+	if err != nil {
+		return nil, 0, nil, err
+	}
+	var dbs []envRunDatabase
+	if withDatabases {
+		if dbs, err = planRunDatabases(ctx, client, server, nil, o.includeSecrets, o, stderr); err != nil {
+			return nil, 0, nil, err
+		}
+	}
+	if o.includeSecrets {
+		if err := addRevealedEnv(ctx, client, o.app, server, stderr); err != nil {
+			return nil, 0, nil, err
+		}
+		withheld = 0
+		if withDatabases {
+			if dbs, err = planRunDatabases(ctx, client, server, dbs, false, o, stderr); err != nil {
+				return nil, 0, nil, err
+			}
+		}
+	}
+	if !withDatabases {
+		return server, withheld, func() {}, nil
+	}
+	stop, err := attachRunDatabases(ctx, client, server, dbs, o, stderr)
+	return server, withheld, stop, err
+}
+
+// fetchRunEnv reads the app's plain variables; withheld counts what was not returned.
+func fetchRunEnv(ctx context.Context, client *Client, app string) (map[string]string, int, error) {
 	a, err := client.GetApp(ctx, app)
 	if err != nil {
 		return nil, 0, fmt.Errorf("get app %q: %w", app, err)
@@ -214,17 +263,19 @@ func fetchRunEnv(ctx context.Context, client *Client, app string, includeSecrets
 		}
 		out[k] = v
 	}
-	if !includeSecrets {
-		return out, withheld + countMissingSecrets(secretKeys, a.Env), nil
-	}
+	return out, withheld + countMissingSecrets(secretKeys, a.Env), nil
+}
+
+// addRevealedEnv adds every real value to env, through the same call env pull uses.
+func addRevealedEnv(ctx context.Context, client *Client, app string, env map[string]string, stderr io.Writer) error {
 	text, err := exportRevealed(ctx, client, app, "dotenv", stderr)
 	if err != nil {
-		return nil, 0, err
+		return err
 	}
 	for _, e := range parseEnvFileBytes([]byte(text)) {
-		out[e.Key] = e.Value
+		env[e.Key] = e.Value
 	}
-	return out, 0, nil
+	return nil
 }
 
 func countMissingSecrets(secretKeys []string, env map[string]string) int {

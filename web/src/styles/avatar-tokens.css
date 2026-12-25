@@ -1,0 +1,28 @@
+/* Generated avatar art. Fixed in both themes, since a saved picture must look the same. */
+:root {
+  --avatar-ink: #fff;
+  --avatar-violet-1: #2a1065;
+  --avatar-violet-2: #7c3aed;
+  --avatar-violet-3: #f0abfc;
+  --avatar-ocean-1: #082f49;
+  --avatar-ocean-2: #0284c7;
+  --avatar-ocean-3: #67e8f9;
+  --avatar-forest-1: #052e2b;
+  --avatar-forest-2: #059669;
+  --avatar-forest-3: #bef264;
+  --avatar-ember-1: #450a0a;
+  --avatar-ember-2: #ea580c;
+  --avatar-ember-3: #fde047;
+  --avatar-rose-1: #4c0519;
+  --avatar-rose-2: #e11d48;
+  --avatar-rose-3: #fda4af;
+  --avatar-dusk-1: #1e1b4b;
+  --avatar-dusk-2: #db2777;
+  --avatar-dusk-3: #fdba74;
+  --avatar-mint-1: #134e4a;
+  --avatar-mint-2: #14b8a6;
+  --avatar-mint-3: #d1fae5;
+  --avatar-graphite-1: #09090b;
+  --avatar-graphite-2: #52525b;
+  --avatar-graphite-3: #e4e4e7;
+}

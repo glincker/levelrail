@@ -56,3 +56,16 @@ func TestApprovalStepUpHintSessionOnly(t *testing.T) {
 		t.Fatalf("hint missing: %v", err)
 	}
 }
+
+func TestDeployApprovalPrintsComposeChange(t *testing.T) {
+	held := deployApprovalResource{ID: "a1", ComposePath: "docker/compose.yml", Profiles: []string{}, DeployedProfiles: []string{"jobs"}}
+	var get, list bytes.Buffer
+	printDeployApprovalHuman(&get, held)
+	printDeployApprovalsTable(&list, []deployApprovalResource{held, {ID: "a2"}})
+	if !strings.Contains(get.String(), "compose file:  docker/compose.yml\nprofiles:      jobs -> none\n") {
+		t.Errorf("get = %q", get.String())
+	}
+	if !strings.Contains(list.String(), "docker/compose.yml, profiles jobs -> none") {
+		t.Errorf("list = %q", list.String())
+	}
+}

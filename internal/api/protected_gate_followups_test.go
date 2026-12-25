@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
 )
@@ -105,6 +106,68 @@ func TestComposeDeployProtectedHeld(t *testing.T) {
 		if svc, err := db.GetDesiredService(context.Background(), "web-api"); err != nil || svc.Image != "levelrail/api:2" {
 			t.Errorf("replayed service = %+v, %v", svc, err)
 		}
+	}
+}
+
+// TestHeldComposeVariablesSealedAndDropped checks held ${VAR} values are stored encrypted, survive a restart
+// requeue for the replay, and are gone once the attempt is final.
+func TestHeldComposeVariablesSealedAndDropped(t *testing.T) {
+	t.Parallel()
+	const value = "held-variable-value"
+	ctx := context.Background()
+	rt, db, cookie := newProtectedGateRouter(t, true)
+	rt.deploySafety = db
+	payload, _ := json.Marshal(map[string]any{
+		"compose_yaml": "services:\n  api:\n    image: levelrail/api:2\n    environment:\n      TOKEN: \"${TOKEN:?set it}\"\n",
+		"variables":    map[string]string{"TOKEN": value},
+	})
+	send := func() int {
+		req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/compose", string(payload))
+		req.Header.Set("Content-Type", "application/json")
+		return serve(rt, req).Code
+	}
+	rt.secrets = nil
+	if code := send(); code != http.StatusServiceUnavailable {
+		t.Fatalf("hold without a master key = %d, want refused", code)
+	}
+	mk, err := secrets.GenerateMasterKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rt.secrets = secrets.NewManager(db, mk)
+	if code := send(); code != http.StatusAccepted {
+		t.Fatalf("hold = %d, want accepted", code)
+	}
+	approvals, err := db.ListDeployApprovals(ctx, "", "web")
+	if err != nil || len(approvals) != 1 {
+		t.Fatalf("approvals = %+v, %v", approvals, err)
+	}
+	id := approvals[0].HeldAttemptID
+	from := store.DeployAttemptStatusAwaitingApproval
+	move := func(to string) deploy.HeldRequest {
+		t.Helper()
+		if ok, err := db.TransitionDeployAttempt(ctx, id, from, to, ""); err != nil || !ok {
+			t.Fatalf("move %s to %s = %v, %v", from, to, ok, err)
+		}
+		from = to
+		a, err := db.GetDeployAttempt(ctx, id)
+		if err != nil || strings.Contains(a.HeldRequest, value) {
+			t.Fatalf("%s row holds the plain value or failed to load: %v", to, err)
+		}
+		req, _ := rt.heldRequestOf(ctx, id)
+		return req
+	}
+	move(store.DeployAttemptStatusRunning)
+	move(store.DeployAttemptStatusHeld)
+	req := move(store.DeployAttemptStatusRunning)
+	if err := rt.ReleaseHandlers()[req.Kind](ctx, store.DeployAttempt{ID: id, ServiceName: "web"}, req); err != nil {
+		t.Fatalf("replay: %v", err)
+	}
+	if svc, err := db.GetDesiredService(ctx, "web-api"); err != nil || svc.Env["TOKEN"] != value {
+		t.Fatalf("replayed service = %+v, %v", svc, err)
+	}
+	if req := move(store.DeployAttemptStatusSucceeded); len(req.ComposeVariablesSealed) != 0 || req.Compose == "" {
+		t.Fatalf("finished request = %+v, want only the variables gone", req)
 	}
 }
 

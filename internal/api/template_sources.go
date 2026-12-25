@@ -251,31 +251,40 @@ type templateSourceApproveRequest struct {
 	ContentHash string `json:"content_hash"`
 }
 
-// TemplateSourceEntryDetail is what root reviews before approving: the entry's files with
-// secret-looking values masked, and the hash an approval must carry.
+// TemplateSourceEntryDetail is what root reviews before approving: the entry's files exactly
+// as stored, because the approved hash covers every byte, and the hash an approval must carry.
 type TemplateSourceEntryDetail struct {
-	ID          string `json:"id"`
-	ContentHash string `json:"content_hash"`
-	Review      string `json:"review"`
-	Manifest    string `json:"manifest"`
-	Compose     string `json:"compose"`
+	ID          string               `json:"id"`
+	ContentHash string               `json:"content_hash"`
+	Review      string               `json:"review"`
+	Manifest    string               `json:"manifest"`
+	Compose     string               `json:"compose"`
+	Flags       []TemplateSourceFlag `json:"flags"`
 }
 
-var templateSourceSecretLine = regexp.MustCompile(`^(\s*(?:-\s*)?["']?)([A-Za-z_][A-Za-z0-9_]*)(["']?\s*[:=]\s*)(.+)$`)
+// TemplateSourceFlag points at a hard-coded value that looks like a secret, without repeating it.
+type TemplateSourceFlag struct {
+	File string `json:"file"`
+	Line int    `json:"line"`
+	Name string `json:"name"`
+}
 
-// maskTemplateSourceText hides inline values of secret-looking keys; ${VAR} references stay.
-func maskTemplateSourceText(body string) string {
-	lines := strings.Split(body, "\n")
-	for i, l := range lines {
-		m := templateSourceSecretLine.FindStringSubmatch(l)
-		if m == nil || strings.HasPrefix(strings.TrimSpace(m[4]), "$") {
-			continue
-		}
-		if masked, meta := envredact.Value(m[2], strings.Trim(strings.TrimSpace(m[4]), `"'`), nil); meta.ValueRedacted {
-			lines[i] = m[1] + m[2] + m[3] + masked
+var templateSourceAssignment = regexp.MustCompile(`([A-Za-z_][A-Za-z0-9_]*)["']?\s*[:=]\s*["']?([^\s"',}]+)`)
+
+// flagTemplateSourceText lists the secret-looking assignments in body; ${VAR} references are not hard-coded.
+func flagTemplateSourceText(file, body string) []TemplateSourceFlag {
+	var out []TemplateSourceFlag
+	for i, l := range strings.Split(body, "\n") {
+		for _, m := range templateSourceAssignment.FindAllStringSubmatch(l, -1) {
+			if strings.HasPrefix(m[2], "$") {
+				continue
+			}
+			if sensitive, _ := envredact.Classify(m[1], m[2], nil); sensitive {
+				out = append(out, TemplateSourceFlag{File: file, Line: i + 1, Name: m[1]})
+			}
 		}
 	}
-	return strings.Join(lines, "\n")
+	return out
 }
 
 // handleGetTemplateSourceEntry handles GET /api/v1/templates/sources/{name}/templates/{id}.
@@ -293,9 +302,12 @@ func (rt *Router) handleGetTemplateSourceEntry(w http.ResponseWriter, r *http.Re
 	}
 	for _, e := range rows {
 		if e.ID == id {
+			flags := append([]TemplateSourceFlag{}, flagTemplateSourceText("manifest", e.TemplateYAML)...)
+			w.Header().Set("Cache-Control", "no-store")
 			writeJSON(w, http.StatusOK, TemplateSourceEntryDetail{
 				ID: e.ID, ContentHash: e.ContentHash, Review: e.Review,
-				Manifest: maskTemplateSourceText(e.TemplateYAML), Compose: maskTemplateSourceText(e.ComposeYAML),
+				Manifest: e.TemplateYAML, Compose: e.ComposeYAML,
+				Flags: append(flags, flagTemplateSourceText("compose", e.ComposeYAML)...),
 			})
 			return
 		}

@@ -213,7 +213,9 @@
       "destroying": "正在销毁...",
       "destroyed": "服务器“{{name}}”已销毁。",
       "force": "即使节点仍在运行工作负载也要销毁",
-      "checking": "正在检查..."
+      "checking": "正在检查...",
+      "stillRemoving": "服务器“{{name}}”仍在删除中，尚未销毁。",
+      "kept": "服务器未被销毁，记录仍保留。{{reason}}"
     }
   }
 }

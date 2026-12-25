@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import type { DialogControl } from './dialogControl'
 import { RocketGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -27,20 +27,41 @@ import { useEnvironmentListOptional } from '../queries/environments'
 import { useAppListOptional } from '../queries/apps'
 import {
   isPendingPromoteApproval,
+  isScheduledPromotion,
   usePromoteApp,
   usePromotePreview,
 } from '../queries/promote'
 import { ApiError } from '../lib/apiError'
+import type { PromotePreviewResource } from '../types/promote'
 import { PresetCards } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { ProtectedEnvironmentNotice } from './ProtectedEnvironmentNotice'
 import { PromotePlan } from './PromotePlan'
+import { PromoteSummary } from './PromoteSummary'
 import { AutoPromoteCard } from './AutoPromoteCard'
+import {
+  ScheduleDeployField,
+  type ScheduleDeployValue,
+} from './deploy/ScheduleDeployField'
+import { ScheduledPromotions } from './deploy/ScheduledPromotions'
+import {
+  defaultScheduleWhen,
+  validateScheduleAt,
+  type ScheduleAtError,
+} from '../lib/scheduleAt'
+import { formatDateTime } from '@/lib/formatDate'
 import {
   EMPTY_PROMOTE_OPTIONS,
   promoteOptionsReady,
+  promoteScheduleReady,
   type PromoteOptions,
 } from '../lib/promoteOptions'
+
+const PromoteSchemaLink = lazy(() =>
+  import('./databases/home/PromoteSchemaLink').then((m) => ({
+    default: m.PromoteSchemaLink,
+  })),
+)
 
 // Sentinel for "let the server auto-detect the target app", the same
 // reasoning PlacementFields.tsx's LOCAL_NODE_VALUE/NO_PROJECT_VALUE give:
@@ -80,6 +101,13 @@ export function PromoteAppDialog({
   const [target, setTarget] = useState('')
   const [ackProtected, setAckProtected] = useState(false)
   const [options, setOptions] = useState<PromoteOptions>(EMPTY_PROMOTE_OPTIONS)
+  const [schedule, setSchedule] = useState<ScheduleDeployValue>(() => ({
+    enabled: false,
+    when: defaultScheduleWhen(Date.now()),
+  }))
+  const [scheduleError, setScheduleError] = useState<ScheduleAtError | null>(
+    null,
+  )
 
   const environmentList = useEnvironmentListOptional(projectId ?? '')
   const environments = environmentList.data ?? []
@@ -116,37 +144,56 @@ export function PromoteAppDialog({
       setTarget('')
       setAckProtected(false)
       setOptions(EMPTY_PROMOTE_OPTIONS)
+      setSchedule({ enabled: false, when: defaultScheduleWhen(Date.now()) })
+      setScheduleError(null)
       promote.reset()
     }
   }
 
   function handlePromote() {
-    promote.mutate(
-      { to: environmentId, target, confirm: ackProtected, ...options },
-      {
-        onSuccess: (result) => {
-          setOpen(false)
-          if (isPendingPromoteApproval(result)) {
-            toast.add({
-              title: tx('promote.toastPendingTitle'),
-              description: tx('promote.toastPendingDescription'),
-              type: 'info',
-            })
-            return
-          }
+    const base = { to: environmentId, target, confirm: ackProtected }
+    let input: Parameters<typeof promote.mutate>[0] = { ...base, ...options }
+    if (schedule.enabled) {
+      const { error, iso } = validateScheduleAt(schedule.when, Date.now())
+      setScheduleError(error)
+      if (error) return
+      input = { ...base, includeEnv: options.includeEnv, runAt: iso }
+    }
+    promote.mutate(input, {
+      onSuccess: (result) => {
+        handleOpenChange(false)
+        if (isScheduledPromotion(result)) {
           toast.add({
-            title: tx('promote.toastDoneTitle', {
-              app: appName,
-              target: result.name,
+            title: tx('promote.toastScheduledTitle', {
+              target: result.scheduled.service_name,
             }),
-            description: tx('promote.toastDoneDescription', {
-              image: result.image,
+            description: tx('promote.toastScheduledDescription', {
+              when: formatDateTime(new Date(result.scheduled.run_at)),
             }),
             type: 'success',
           })
-        },
+          return
+        }
+        if (isPendingPromoteApproval(result)) {
+          toast.add({
+            title: tx('promote.toastPendingTitle'),
+            description: tx('promote.toastPendingDescription'),
+            type: 'info',
+          })
+          return
+        }
+        toast.add({
+          title: tx('promote.toastDoneTitle', {
+            app: appName,
+            target: result.name,
+          }),
+          description: tx('promote.toastDoneDescription', {
+            image: result.image,
+          }),
+          type: 'success',
+        })
       },
-    )
+    })
   }
 
   // With nothing to promote into, the server's text names an env id and a query parameter.
@@ -159,9 +206,9 @@ export function PromoteAppDialog({
         : preview.error.message
       : undefined
   const isNoop = preview.data ? preview.data.changes.length === 0 : false
-  const needsOverride = preview.data
-    ? !promoteOptionsReady(preview.data, options)
-    : false
+  const ready = (p: PromotePreviewResource) =>
+    schedule.enabled ? promoteScheduleReady(p) : promoteOptionsReady(p, options)
+  const needsOverride = preview.data ? !ready(preview.data) : false
 
   return (
     <ModalShell
@@ -252,23 +299,55 @@ export function PromoteAppDialog({
                       <p className="text-muted-foreground">
                         {tx('promote.noop')}
                       </p>
-                    ) : (
-                      <p className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
-                        <span className="text-muted-foreground">
-                          {preview.data.to.image || tx('promote.noImage')}
-                        </span>
-                        <span aria-hidden="true">&rarr;</span>
-                        <span className="text-foreground">
-                          {preview.data.from.image}
-                        </span>
-                      </p>
-                    )}
+                    ) : null}
+                    <PromoteSummary preview={preview.data} />
+                    <Suspense fallback={null}>
+                      <PromoteSchemaLink
+                        sourceApp={preview.data.source_app}
+                        targetApp={preview.data.target_app}
+                      />
+                    </Suspense>
                     {needsOverride ? (
                       <p role="status" className="text-xs text-tone-warning">
-                        {tx('promote.needsOverride')}
+                        {schedule.enabled
+                          ? tx('promote.scheduleBlocked')
+                          : tx('promote.needsOverride')}
                       </p>
                     ) : null}
                   </div>
+                ) : null}
+
+                {preview.data && (!isNoop || options.includeEnv) ? (
+                  <Suspense fallback={null}>
+                    <ScheduleDeployField
+                      value={schedule}
+                      error={scheduleError}
+                      onChange={(next) => {
+                        setSchedule(next)
+                        setScheduleError(null)
+                      }}
+                    />
+                    {schedule.enabled ? (
+                      <p className="pl-6 text-xs text-muted-foreground">
+                        {tx('promote.scheduleNote')}
+                        {selectedEnvironment?.protected
+                          ? ` ${tx('promote.scheduleApproval')}`
+                          : null}
+                      </p>
+                    ) : null}
+                  </Suspense>
+                ) : null}
+
+                {preview.data ? (
+                  <Suspense fallback={null}>
+                    <ScheduledPromotions
+                      targetApp={preview.data.target_app}
+                      title={tx('promote.scheduledTitle', {
+                        target: preview.data.target_app,
+                      })}
+                      enabled={open}
+                    />
+                  </Suspense>
                 ) : null}
 
                 {selectedEnvironment?.protected ? (
@@ -352,13 +431,21 @@ export function PromoteAppDialog({
               !environmentId ||
               !preview.data ||
               (isNoop && !options.includeEnv) ||
-              !promoteOptionsReady(preview.data, options) ||
+              needsOverride ||
               promote.isPending ||
               (selectedEnvironment?.protected && !ackProtected)
             }
             onClick={handlePromote}
           >
-            {promote.isPending ? tx('promote.promoting') : tx('promote.submit')}
+            {promote.isPending
+              ? tx(
+                  schedule.enabled ? 'promote.scheduling' : 'promote.promoting',
+                )
+              : tx(
+                  schedule.enabled
+                    ? 'promote.scheduleSubmit'
+                    : 'promote.submit',
+                )}
           </Button>
         </ModalFooter>
       </div>

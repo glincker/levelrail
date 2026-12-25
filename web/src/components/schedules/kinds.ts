@@ -1,6 +1,7 @@
 import {
   AlarmClockGlassIcon,
   ArchiveGlassIcon,
+  DatabaseGlassIcon,
   RocketGlassIcon,
   RotateCwGlassIcon,
   TerminalGlassIcon,
@@ -19,6 +20,7 @@ export const KIND_ICON: Record<ScheduleKind, UiIcon> = {
   wake: AlarmClockGlassIcon,
   maintenance: WrenchGlassIcon,
   pipeline: WorkflowGlassIcon,
+  sql: DatabaseGlassIcon,
 }
 
 // ref: 17bae16c1adf

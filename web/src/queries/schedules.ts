@@ -12,6 +12,7 @@ export type ScheduleKind =
   | 'wake'
   | 'maintenance'
   | 'pipeline'
+  | 'sql'
 
 export interface ScheduleEntry {
   kind: ScheduleKind
@@ -20,6 +21,7 @@ export interface ScheduleEntry {
   label?: string
   at: string
   ends_at?: string
+  timezone?: string
 }
 
 export interface ScheduleOverview {

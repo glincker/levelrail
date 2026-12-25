@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -268,9 +267,9 @@ func runRefArgs(app string) string {
 // saveScopedPipeline creates the file's pipeline, or replaces it when it exists.
 func saveScopedPipeline(ctx context.Context, client *Client, s apiclient.PipelineScope, file, name string) (apiclient.PipelineResource, error) {
 	var none apiclient.PipelineResource
-	data, err := os.ReadFile(file) //nolint:gosec // operator-supplied CLI argument
+	data, err := pipeline.ReadFile(file)
 	if err != nil {
-		return none, fmt.Errorf("read %s: %w", file, err)
+		return none, err
 	}
 	def, issues := pipeline.Validate(data)
 	if len(issues) > 0 {

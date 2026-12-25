@@ -1,0 +1,88 @@
+{
+  "title": "Vorlagenquellen",
+  "description": "Fügen Sie Git-Repositorys mit eigenen Vorlagen hinzu, sehen Sie Änderungen und geben Sie jede Vorlage frei.",
+  "permission": {
+    "title": "Admin-Zugriff erforderlich",
+    "description": "Nur ein Admin kann Vorlagenquellen verwalten."
+  },
+  "loadError": "Vorlagenquellen konnten nicht geladen werden",
+  "retry": "Erneut versuchen",
+  "cancel": "Abbrechen",
+  "close": "Schließen",
+  "keyFrom": "Deploy-Key von {{app}}",
+  "off": {
+    "title": "Vorlagenquellen sind aus",
+    "description": "Schalten Sie sie ein, um Repositorys mit Vorlagen hinzuzufügen. Ohne Ihre Freigabe kann nichts installiert werden.",
+    "action": "Einschalten",
+    "confirmTitle": "Externe Vorlagen-Repositorys erlauben?",
+    "confirmDescription": "Admins können dann Git-Repositorys auf öffentlichen Hosts hinzufügen. Jede Vorlage wird geprüft und braucht vor der Installation Ihre Freigabe.",
+    "done": "Vorlagenquellen sind an"
+  },
+  "empty": {
+    "title": "Noch keine Vorlagenquellen",
+    "description": "Fügen Sie ein Git-Repository hinzu, synchronisieren Sie es und geben Sie vertrauenswürdige Vorlagen frei."
+  },
+  "add": {
+    "open": "Quelle hinzufügen",
+    "title": "Vorlagenquelle hinzufügen",
+    "description": "Das Repository wird jetzt gespeichert und erst beim Synchronisieren heruntergeladen.",
+    "url": "Repository-Adresse",
+    "urlHint": "HTTPS oder SSH auf einem öffentlichen Host. Geben Sie darin kein Passwort oder Token an.",
+    "name": "Name",
+    "nameHint": "Kleinbuchstaben, Ziffern und Bindestriche. Vorlagen erscheinen als Name/Vorlage.",
+    "ref": "Branch",
+    "refHint": "Leer lassen für den Standard-Branch.",
+    "keyApp": "App mit dem Deploy-Key",
+    "keyAppHint": "SSH-Repositorys nutzen den bei dieser App gespeicherten Deploy-Key.",
+    "footer": "Nächster Schritt: Synchronisieren",
+    "submit": "Quelle hinzufügen",
+    "done": "{{name}} hinzugefügt. Synchronisieren Sie die Quelle, um ihre Vorlagen zu laden."
+  },
+  "status": {
+    "ok": "Synchronisiert",
+    "partial": "Teilweise synchronisiert",
+    "error": "Synchronisierung fehlgeschlagen",
+    "pending": "Nicht synchronisiert"
+  },
+  "sync": {
+    "action": "Synchronisieren",
+    "last": "Synchronisiert",
+    "never": "Noch nie synchronisiert. Synchronisieren Sie, um die Vorlagen zu laden.",
+    "added": "Neu:",
+    "changed": "Geändert, Prüfung nötig:",
+    "removed": "Entfernt:",
+    "skipped": "Übersprungen:",
+    "noChanges": "Keine Änderungen seit der letzten Synchronisierung."
+  },
+  "remove": {
+    "action": "{{name}} entfernen",
+    "title": "{{name}} entfernen?",
+    "description": "Die Vorlagen und Freigaben werden entfernt. Bereits daraus installierte Apps laufen weiter.",
+    "confirm": "Quelle entfernen",
+    "done": "{{name}} entfernt"
+  },
+  "entries": {
+    "label": "Vorlagen aus {{name}}",
+    "none": "In diesem Repository wurden keine gültigen Vorlagen gefunden.",
+    "approved": "Freigegeben",
+    "needsReview": "Prüfung nötig",
+    "review": "Prüfen",
+    "view": "Ansehen",
+    "reviewName": "{{name}} prüfen",
+    "more": "Mehr anzeigen ({{left}} übrig)"
+  },
+  "review": {
+    "title": "{{name}} prüfen",
+    "description": "Diese Dateien stammen aus einem externen Repository. Lesen Sie vor der Freigabe, was sie ausführen.",
+    "hash": "Inhalts-Hash",
+    "exact": "Die Dateien werden unverändert angezeigt.",
+    "flagged": "Diese fest eingetragenen Werte sehen wie Secrets aus. Prüfen Sie sie vor der Freigabe.",
+    "flagLine": "{{file}}, Zeile {{line}}:",
+    "already": "Diese Version ist freigegeben.",
+    "approve": "Diese Version freigeben",
+    "reload": "Neu laden",
+    "done": "{{name}} freigegeben",
+    "manifestFile": "Manifest (template.yaml)",
+    "composeFile": "Dienste (compose.yaml)"
+  }
+}

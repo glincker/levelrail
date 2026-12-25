@@ -1,4 +1,7 @@
 import { ITEM_KEYWORDS, SYNONYM_GROUPS } from './paletteSearchIndex'
+import { withinOneEdit } from './textMatch'
+
+export { withinOneEdit }
 
 const WORD_BREAK = /[\s\-_/.,:]+/
 
@@ -16,6 +19,40 @@ const KEYWORD_EXACT = 420
 const KEYWORD_PREFIX = 380
 const KEYWORD_SUBSTRING = 260
 
+// Filler that carries no intent, so "my" never reaches "MySQL".
+const STOPWORDS = new Set(
+  'a am an and are be can could did do does for how i in is it its me my of on or our should that the this to was what when where why with your'.split(
+    ' ',
+  ),
+)
+// Verbs name an operation, so "start" must never match inside "restart".
+const VERBS = new Set(
+  'start stop restart deploy redeploy rollback cordon uncordon pause resume enable disable connect disconnect'.split(
+    ' ',
+  ),
+)
+/** Shorter words only match a whole word once they sit inside a longer query. */
+export const MIN_PREFIX = 3
+
+/** The words of a query that carry meaning; all of them when every one is filler. */
+export function meaningful(tokens: readonly string[]): string[] {
+  const kept = tokens.filter((t) => !STOPWORDS.has(t.toLowerCase()))
+  return kept.length > 0 ? kept : [...tokens]
+}
+
+export const isVerb = (token: string) => VERBS.has(token.toLowerCase())
+
+/** True when a verb in the query occurs in the text only inside another word. */
+export function verbOnlyInside(query: string, text: string): boolean {
+  const ws = words(text)
+  return words(query).some(
+    (t) =>
+      isVerb(t) &&
+      !ws.some((w) => w.startsWith(t)) &&
+      ws.some((w) => w.includes(t)),
+  )
+}
+
 function words(text: string): string[] {
   return text.toLowerCase().split(WORD_BREAK).filter(Boolean)
 }
@@ -30,27 +67,6 @@ function isSubsequence(q: string, t: string): boolean {
   return true
 }
 
-/** True when a and b differ by at most one insert, delete, substitution or adjacent swap. */
-export function withinOneEdit(a: string, b: string): boolean {
-  if (Math.abs(a.length - b.length) > 1) return false
-  let i = 0
-  while (i < a.length && i < b.length && a[i] === b[i]) i++
-  if (i === a.length && i === b.length) return true
-  const restA = a.slice(i)
-  const restB = b.slice(i)
-  if (a.length === b.length) {
-    if (restA.slice(1) === restB.slice(1)) return true
-    return (
-      restA[0] === restB[1] &&
-      restA[1] === restB[0] &&
-      restA.slice(2) === restB.slice(2)
-    )
-  }
-  return a.length > b.length
-    ? restA.slice(1) === restB
-    : restA === restB.slice(1)
-}
-
 /** Scores one query token against label text: prefix > word > substring > subsequence. */
 export function scoreToken(token: string, text: string): number | null {
   const q = token.toLowerCase()
@@ -59,6 +75,7 @@ export function scoreToken(token: string, text: string): number | null {
   const tie = Math.max(0, 40 - t.length)
   if (t.startsWith(q)) return PREFIX + tie
   if (words(t).some((w) => w.startsWith(q))) return WORD_PREFIX + tie
+  if (isVerb(q)) return null
   if (t.includes(q)) return SUBSTRING + tie
   if (q.length >= 2 && isSubsequence(q, t)) return SUBSEQUENCE + tie
   if (
@@ -102,7 +119,8 @@ export function scoreKeywordToken(
   const at = ws.indexOf(q)
   if (at !== -1) return KEYWORD_EXACT - Math.min(at, 15)
   if (ws.some((w) => w.startsWith(q))) return KEYWORD_PREFIX
-  if (q.length >= 3 && ws.some((w) => w.includes(q))) return KEYWORD_SUBSTRING
+  if (q.length >= MIN_PREFIX && !isVerb(q) && ws.some((w) => w.includes(q)))
+    return KEYWORD_SUBSTRING
   return null
 }
 
@@ -115,10 +133,14 @@ export function scoreItem(
   label: string,
   keywords?: string,
 ): number | null {
-  const tokens = query.trim().split(/\s+/).filter(Boolean)
-  if (tokens.length === 0) return 0
+  const typed = query.trim().split(/\s+/).filter(Boolean)
+  if (typed.length === 0) return 0
+  const tokens = meaningful(typed)
+  const all = words(`${label} ${keywords ?? ''}`)
   let total = 0
   for (const token of tokens) {
+    const short = typed.length > 1 && token.length < MIN_PREFIX
+    if (short && !all.includes(token.toLowerCase())) return null
     const l = scoreToken(token, label)
     const k = keywords ? scoreKeywordToken(token, keywords) : null
     const best = Math.max(l ?? -1, k ?? -1)
@@ -161,12 +183,17 @@ export interface Related {
 
 /** Related item keys and template hints for what the user is typing. */
 export function relatedFor(query: string): Related {
-  const tokens = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const tokens = query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((t) => t && !STOPWORDS.has(t))
   const keys: string[] = []
   const templates: string[] = []
   for (const g of SYNONYM_GROUPS) {
-    const hit = tokens.some(
-      (tok) => tok.length >= 2 && g.terms.some((term) => term.startsWith(tok)),
+    const hit = tokens.some((tok) =>
+      g.terms.some((term) =>
+        tok.length < MIN_PREFIX ? term === tok : term.startsWith(tok),
+      ),
     )
     if (!hit) continue
     for (const k of g.keys) if (!keys.includes(k)) keys.push(k)

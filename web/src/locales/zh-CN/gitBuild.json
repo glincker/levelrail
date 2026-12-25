@@ -185,10 +185,18 @@
     "addBuildArg": "添加构建参数",
     "buildArgValuePlaceholder": "值"
   },
+  "composeProfiles": {
+    "title": "Compose 配置档 (profiles)",
+    "description": "从 git 部署时，会启动没有配置档的服务，以及在此勾选的配置档中的服务。",
+    "save": "保存配置档",
+    "saved": "配置档已保存，下次部署起生效。",
+    "notInFile": "上次部署的文件中没有",
+    "removes": "下次部署会移除已取消勾选的配置档中的服务。"
+  },
   "push": {
     "title": "通过 git push 部署",
     "description": "Beta。将分支推送到此服务器上的远程,它会构建并部署该提交。不支持 clone 和 fetch。",
-    "off": "Git push 部署已关闭。它是 Beta 功能,默认关闭。",
+    "off": "Git push 部署已关闭。开启后即可将代码直接推送到此服务器。",
     "turnOn": "在 Beta 功能中开启",
     "notEnabled": "此应用未启用。启用会创建推送令牌,仅显示一次。",
     "enable": "启用 git push",
@@ -217,7 +225,9 @@
     "revoking": "正在关闭",
     "revokeTitle": "为此应用关闭 git push?",
     "revokeBody": "推送令牌会立即失效。来自其他来源的部署不受影响。",
-    "revoked": "Git push 已关闭。"
+    "revoked": "Git push 已关闭。",
+    "composePath": "推送会构建并部署该提交中 {{path}} 的所有服务。",
+    "composeDetected": "推送会构建并部署仓库根目录下 compose 文件中的所有服务。"
   },
   "ciGate": {
     "title": "部署前等待 CI",
@@ -274,5 +284,17 @@
     "copyFailed": "无法复制诊断",
     "ask": "询问助手",
     "seed": "应用 {{app}} 的部署 {{deploy}} 为什么失败？请查看日志和诊断并给出修复建议。"
+  },
+  "rootPicker": {
+    "browse": "浏览文件夹",
+    "title": "选择根目录",
+    "up": "上一级",
+    "use": "使用此文件夹",
+    "loading": "正在加载文件夹",
+    "errorHint": "无法列出仓库内容。仍可在上方手动输入路径。",
+    "retry": "重试",
+    "settings": "GitHub 设置",
+    "search": "查找文件夹",
+    "empty": "此处没有文件夹。"
   }
 }

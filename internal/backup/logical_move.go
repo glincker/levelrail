@@ -32,7 +32,8 @@ const pgLogicalBlockersCmd = `q() { psql --no-password -v ON_ERROR_STOP=1 -Atq -
 q "$POSTGRES_USER" -c "SELECT 'database ' || datname FROM pg_database WHERE NOT datistemplate AND datname NOT IN (current_user, 'postgres') UNION ALL SELECT 'role ' || rolname FROM pg_roles WHERE rolname <> current_user AND rolname !~ '^pg_' AND ` + pgOwnRoles + `" &&
 q postgres -c "SELECT 'table in the postgres database: ' || schemaname || '.' || tablename FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema')"`
 
-const pgLogicalInventoryCmd = `exec psql --no-password -v ON_ERROR_STOP=1 -Atq -U "$POSTGRES_USER" "$POSTGRES_USER" -c "SELECT table_schema || '.' || table_name || '=' || (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', table_schema, table_name), false, true, '')))[1]::text FROM information_schema.tables WHERE table_type = 'BASE TABLE' AND table_schema NOT IN ('pg_catalog', 'information_schema') ORDER BY 1"`
+// Counting a large table can outlast a statement_timeout set on the server.
+const pgLogicalInventoryCmd = `PGOPTIONS="-c statement_timeout=0" exec psql --no-password -v ON_ERROR_STOP=1 -Atq -U "$POSTGRES_USER" "$POSTGRES_USER" -c "SELECT table_schema || '.' || table_name || '=' || (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', table_schema, table_name), false, true, '')))[1]::text FROM information_schema.tables WHERE table_type = 'BASE TABLE' AND table_schema NOT IN ('pg_catalog', 'information_schema') ORDER BY 1"`
 
 // The password goes through MYSQL_PWD so it is never an argument of the client.
 func mysqlLogicalCmds(client, prefix string) (blockers, inventory string) {

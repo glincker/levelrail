@@ -9,10 +9,10 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-func privateNetworkConfig(db *store.DB, rt docker.Runtime, prefix, instanceID string) api.PrivateNetworkConfig {
+func privateNetworkConfig(db *store.DB, rt docker.Runtime, prefix, instanceID string, held func() string) api.PrivateNetworkConfig {
 	return api.PrivateNetworkConfig{
 		Store:    db,
-		Enforcer: privnet.NewController(db, rt, prefix, instanceID),
+		Enforcer: privnet.NewController(db, rt, prefix, instanceID).WithHold(held),
 		Prefix:   prefix,
 		Containers: func(ctx context.Context) ([]docker.ContainerState, error) {
 			return rt.ListByPrefix(ctx, "")

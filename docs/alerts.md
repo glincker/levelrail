@@ -137,7 +137,7 @@ One plain text mail a week with apps, deploys, restarts, certificates, backups a
 
 ## Where do I see what fired?
 
-The Alerts page has five tabs: Inbox, History, Silences, Maintenance and Defaults.
+The Alerts page has seven tabs: Inbox, History, Routing, Silences, Maintenance, Defaults and Tuning.
 
 - Inbox: alerts that reached you, with per-account read state, routing and an optional daily digest. See [Alert inbox](/alert-inbox).
 - History: every firing and resolution, and what happened to each notification. Outcomes are `sent`, `silenced`, `grouped`, `inhibited`, `failed`, `ratelimited`, `flapping` and `skipped`. History is kept for 30 days by default (runtime setting `retention.alert_history_days`, seeded by `APP_ALERT_HISTORY_RETENTION`).
@@ -171,18 +171,70 @@ levelrail-cli alerts routes preview --app web --severity critical
 
 Managing routes needs write access to every app the route covers. A project or team route also needs write access to that project or team itself, even when it holds no apps. A route without an app, project or team (including the default route) needs root, or instance wide write with no IAM policy attached. Project and team routes are listed only to callers who can read that project or team. `preview` sends nothing and needs read access to the app you name.
 
+## How do I tune a noisy alert rule?
+
+Open Alerts, then the Tuning tab. It checks your rules against what happened over the last 7 days and lists the ones that need attention, one finding per rule.
+
+| Finding | What it means | What you can do |
+| --- | --- | --- |
+| Target is gone | The app or server no longer exists | Remove the rule |
+| Always muted | Every firing was muted | End the mute, or remove the rule |
+| No data | The metric stopped sending data | Look at the cause |
+| Tells nobody | No channel and no route | Set a channel. If it also fires too often, a limit is suggested too |
+| Flapping | It keeps switching between firing and resolved | Use the suggested limit |
+| Noisy | It fired more often than your noise limit | Use the suggested limit |
+
+```bash
+levelrail-cli alerts tune
+levelrail-cli alerts tune --app web --days 14
+levelrail-cli alerts tune --apply --dry-run
+levelrail-cli alerts tune --apply
+levelrail-cli alerts backtest web RULE_ID --threshold 90 --for 5m
+```
+
+- A suggestion is tested on stored readings first. You see the old and new limit with the firings for each, and a chart. Nothing changes until you confirm.
+- A suggestion first tries a longer wait, then a higher limit. It is offered only when the long firings in the past, and those that ended because the readings stopped, would still have fired.
+- Suggestions exist for CPU and memory rules. Other findings point you to the cause.
+- There is no suggestion when the app crashed or ran out of memory in the period, or when only hourly averages are left of it.
+- If a rule was changed after you looked, it is skipped and reported. The others still apply.
+- A limit change can be undone: use Undo in the tab, or the command the CLI prints. Removing a rule asks for its name and cannot be undone.
+- `alerts backtest` and the edit dialog of a threshold rule say how often a limit would have fired. Older readings are averages, so the answer then says "at least". When there are no readings it says the rule cannot be tested.
+
+The noise limits are runtime settings that start with `alerts.tuning_`. API: `GET /api/v1/alert-history/tuning`, `POST /api/v1/alert-history/tuning/apply` and `GET /api/v1/apps/{name}/alerts/{id}/backtest`.
+
 ## How do I mute an alert?
 
 A silence stops matching alerts from notifying while they keep evaluating and stay in history. Every filter you give must match.
 
 ```bash
 levelrail-cli alerts silence web RULE_ID --for 4h --reason "planned migration"
+levelrail-cli alerts silences create --dry-run --node node-1 --severity warning
 levelrail-cli alerts silences create --for 2h --node node-1 --severity warning
 levelrail-cli alerts silences list
 levelrail-cli alerts silences delete ID
 ```
 
-Filters are rule, app, node, kind, severity, metric and label. API: `GET`, `POST /api/v1/silences` and `DELETE /api/v1/silences/{id}`.
+Filters are rule, app, node, kind, severity, metric and label. API: `GET`, `POST /api/v1/alert-silences` and `DELETE /api/v1/alert-silences/{id}`. `GET /api/v1/alert-silences/preview` says how many rules a silence would cover and whether you may create it, without saving anything. `alerts silences create --dry-run` shows the same from the CLI. The count does not look at labels.
+
+## Who can mute what?
+
+You can mute what you can change. The same rule covers creating, editing and ending a mute, in the dashboard, the CLI, the API and for agents.
+
+| What the mute covers | What you need |
+| --- | --- |
+| Named apps, or rules of those apps | Write access to every one of them |
+| Nodes, rule kinds, severities, labels or metrics without naming an app | Root |
+| Rules that watch the whole server, such as certificate expiry, a server offline or a failed deploy, also when they are filed under an app | Root |
+| A maintenance window for everything or for nodes | Root |
+| Default alert settings and resetting them | Root |
+
+- The silence dialog shows how many rules a silence covers and says when it needs root.
+- A mute for an app covers the alerts about that app, and a mute for a node covers the alerts of the apps on it. Neither covers rules that watch the whole server.
+- Deleting an app for good takes its name out of every mute, and ends a mute that named only that app. While the delete can be undone the mutes stay.
+- A mute that reaches further than named apps or rules is marked Broad, with who made it.
+- Maintenance started by someone allowed to do so quiets its own alerts as before.
+- If you can only see some apps, mutes that cover others are left out of the list. The `X-Hidden-Count` response header says how many.
+- Agent tokens mute named apps only, within the environments they are allowed to change.
 
 ## How do I mute alerts during planned work?
 
@@ -235,6 +287,26 @@ An incoming webhook URL lets anyone who has it post to that Slack channel, so tr
 </Warning>
 
 A channel can be limited to one project by setting `project_id` when you create or update it through the API (blank means instance wide). A project channel only serves alert rules and deploy targets of apps filed under that project; attaching it to another project's app is refused with `unknown channel_id`.
+
+## How do I send deploy messages of many apps to one channel?
+
+`channels attach` adds a connected channel as a deploy notification target on many apps at once:
+
+```bash
+levelrail-cli channels attach team-slack --all --dry-run
+levelrail-cli channels attach team-slack --all
+levelrail-cli channels attach CHANNEL_ID --project PROJECT_ID --yes
+levelrail-cli channels attach team-slack --app web --app worker
+```
+
+It prints the plan, asks for confirmation (`--yes` skips the question), sends one test message and only then changes apps, one at a time. If the test message fails, nothing changes.
+
+- Only apps you can see are covered. `--all` and `--project` leave preview apps out and say how many.
+- An app that already sends to the channel is left alone, including a target that is switched off. Targets for other channels are kept.
+- A channel limited to one project is added only to apps of that project.
+- Each app ends as `added`, `already_there`, `switched_off`, `other_project`, `refused`, `unclear`, `not_checked` or `not_tried`. Running the same command again is safe.
+- Apps created later are not covered: run the command again.
+- This covers deploy messages only. For alert rules use `apps alerts template --channel`.
 
 ## Which notification channels are supported?
 

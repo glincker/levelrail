@@ -2,7 +2,7 @@
   "title": "Volume de logs",
   "description": "Taille des logs stockés par app, les plus bruyantes d'abord. Une app au-delà de son budget voit ses lignes les plus anciennes supprimées lors du balayage horaire, les autres apps ne sont jamais touchées.",
   "defaultBudget": "Budget par défaut de la flotte : {{size}} par app",
-  "noDefaultBudget": "Aucun budget par défaut de la flotte (définissez APP_LOG_BUDGET_MB pour en appliquer un).",
+  "noDefaultBudget": "Aucun budget par défaut de la flotte.",
   "loadError": "Impossible de charger l'usage des logs.",
   "emptyTitle": "Aucun log stocké pour l'instant",
   "emptyDescription": "Dès qu'une app écrit une sortie, son volume stocké apparaît ici.",

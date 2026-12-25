@@ -482,5 +482,15 @@
       "name": "Use my mail server",
       "bestFor": "Send as noreply from your own domain through the Mail page."
     }
+  },
+  "senderAdvice": {
+    "domain": "{{service}} only sends from a domain you verify there, and {{domain}} is yours.",
+    "noDomain": "{{service}} only sends from a domain you verify there. This server has no domain of its own yet, so type an address on yours.",
+    "mailbox": "{{service}} sends only as the signed in mailbox or one of its aliases.",
+    "smtp": "Most mail servers expect the address you sign in with.",
+    "subdomain": "A mail subdomain such as {{subdomain}} keeps the reputation of {{domain}} separate.",
+    "rejected": "{{service}} will reject mail from {{domain}}: you cannot verify that domain there.",
+    "verify": "Verify your domain at {{service}}",
+    "preview": "How the inbox shows it"
   }
 }

@@ -4,8 +4,11 @@ import { useBrand } from '../hooks/useBrand'
 import { cliCommand } from '../lib/cliCommand'
 import { isDesktopShell, requestDesktopSignIn } from '../lib/sessionLinkHash'
 import { DESKTOP_ANSWER_WAIT_MS } from '../lib/signInTimings'
-import { CopyLine, LockedOutDialog } from './LockedOutDialog'
+import { LockedOutDialog } from './LockedOutDialog'
+import { ServerAddressNote } from './ServerAddressNote'
 import { Button } from './ui/button'
+import { CommandBlock } from './ui/code-block'
+import { useServerBase } from '../lib/serverAddress'
 
 const QUIET =
   'inline-flex min-h-8 items-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground'
@@ -35,7 +38,8 @@ export function SignInOtherWays({
       window.clearTimeout(id)
     }
   }, [desktop])
-  const server = `--api-url ${window.location.origin}`
+  const { base } = useServerBase()
+  const server = `--api-url ${base}`
   return (
     <div className="space-y-2">
       {isDesktopShell() ? (
@@ -100,14 +104,18 @@ export function SignInOtherWays({
             </p>
             <ol className="list-decimal space-y-2 pl-4 text-xs text-muted-foreground">
               <li>
-                <CopyLine value={cliCommand(brand, `auth open ${server}`)} />
+                <CommandBlock
+                  code={cliCommand(brand, `auth open ${server}`)}
+                  wrap
+                />
               </li>
               <li>{t('otherWays.terminalOpens')}</li>
             </ol>
             <p className="text-xs text-muted-foreground">
               {t('otherWays.terminalFallback')}
             </p>
-            <CopyLine value={cliCommand(brand, `login ${server}`)} />
+            <CommandBlock code={cliCommand(brand, `login ${server}`)} wrap />
+            <ServerAddressNote />
           </div>
         ) : null}
       </div>

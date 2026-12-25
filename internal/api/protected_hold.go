@@ -15,9 +15,11 @@ import (
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/config"
 	"github.com/go-git/go-git/v5/plumbing"
+	"github.com/go-git/go-git/v5/plumbing/object"
 	"github.com/go-git/go-git/v5/storage/memory"
 
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -92,6 +94,8 @@ const (
 	hintBundleReplaceProtected   = "import under another name, or send the compose file to POST /api/v1/apps/{name}/compose, which is held for approval"
 	hintDeleteProtected          = "deleting it needs approval, so lift the protection or move it to an unprotected environment first"
 	hintVolumeDataProtected      = "changing its volume data needs approval, so make the change through the approval flow"
+	hintFolderPreviewProtected   = "folder previews are not allowed, open a pull request instead"
+	hintImagePreviewProtected    = "image previews are not allowed, " + hintDeployThroughApproval
 	hintTrafficShiftProtected    = "roll the new image out with POST /api/v1/apps/{name}/deploys, which goes through approval"
 )
 
@@ -116,9 +120,16 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 		writeError(w, http.StatusConflict, approvalStateText(env)+hintComposeThroughApproval)
 		return false
 	}
+	sealed, err := rt.sealHeldVariables(name, opts.variables)
+	if err != nil {
+		rt.logger.Error("api: seal held compose variables failed", slog.String("name", name), slog.String("error", err.Error()))
+		writeError(w, http.StatusServiceUnavailable, "the variables could not be encrypted for approval, set them in the app's env and deploy without them")
+		return false
+	}
 	hr := deploy.HeldRequest{
 		Kind: deploy.HeldKindCompose, Compose: string(body), ComposeSource: opts.source, TemplateID: opts.templateID,
 		Profiles: opts.profiles, CapGrants: opts.capGrants, DropUngrantedCaps: opts.dropUngrantedCaps, AllowBindMounts: bindMounts,
+		ComposeVariablesSealed: sealed,
 	}
 	actor := ApprovalActor{Type: actorType, ID: actorID, Name: actorName}
 	_, status, msg := rt.holdIfProtected(r.Context(), name, hr, name+":compose", store.DeployAttemptSourceCompose, actor)
@@ -131,13 +142,110 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 	return false
 }
 
+// sealHeldVariables encrypts the ${VAR} values a compose hold stores. It fails without a master key, so
+// they are never saved in plain text.
+func (rt *Router) sealHeldVariables(app string, vars map[string]string) ([]byte, error) {
+	if len(vars) == 0 {
+		return nil, nil
+	}
+	if err := secrets.AppNamespace(app); err != nil {
+		return nil, err
+	}
+	sealer, ok := rt.secrets.(envSnapshotSealer)
+	if !ok {
+		return nil, errors.New("secrets are not configured")
+	}
+	blob, err := sealer.SealEnvRevision(app, vars)
+	if err == nil && blob == nil {
+		err = errors.New("no master key")
+	}
+	return blob, err
+}
+
+func (rt *Router) openHeldVariables(app string, blob []byte) (map[string]string, error) {
+	if len(blob) == 0 {
+		return nil, nil
+	}
+	if err := secrets.AppNamespace(app); err != nil {
+		return nil, err
+	}
+	sealer, ok := rt.secrets.(envSnapshotSealer)
+	if !ok {
+		return nil, errors.New("secrets are not configured")
+	}
+	return sealer.OpenEnvRevision(app, blob)
+}
+
+// heldBuildBodyKey names the queued build body inside its sealed blob.
+const heldBuildBodyKey = "body"
+
+// sealHeldBuildArgs encrypts the trigger build args and a queued build's body before req is stored. Without a
+// master key they stay plain, so builds keep working there; the store still clears them once the attempt is final.
+func (rt *Router) sealHeldBuildArgs(app string, req deploy.HeldRequest) (deploy.HeldRequest, error) {
+	sealer, ok := rt.secrets.(envSnapshotSealer)
+	if !ok {
+		return req, nil
+	}
+	if len(req.BuildArgs) > 0 || len(req.Build) > 0 {
+		if err := secrets.AppNamespace(app); err != nil {
+			return req, fmt.Errorf("seal held build: %w", err)
+		}
+	}
+	if len(req.BuildArgs) > 0 {
+		blob, err := sealer.SealEnvRevision(app, req.BuildArgs)
+		if err != nil {
+			return req, fmt.Errorf("seal held build args: %w", err)
+		}
+		if blob != nil {
+			req.BuildArgs, req.BuildArgsSealed = nil, blob
+		}
+	}
+	if len(req.Build) > 0 {
+		blob, err := sealer.SealEnvRevision(app, map[string]string{heldBuildBodyKey: string(req.Build)})
+		if err != nil {
+			return req, fmt.Errorf("seal queued build body: %w", err)
+		}
+		if blob != nil {
+			req.Build, req.BuildSealed = nil, blob
+		}
+	}
+	return req, nil
+}
+
+// openHeldBuildArgs is the reverse of sealHeldBuildArgs. A request stored in plain text passes through.
+func (rt *Router) openHeldBuildArgs(app string, req deploy.HeldRequest) (deploy.HeldRequest, error) {
+	if len(req.BuildArgsSealed) > 0 {
+		args, err := rt.openHeldVariables(app, req.BuildArgsSealed)
+		if err != nil {
+			return req, fmt.Errorf("open held build args: %w", err)
+		}
+		req.BuildArgs, req.BuildArgsSealed = args, nil
+	}
+	if len(req.BuildSealed) > 0 {
+		body, err := rt.openHeldVariables(app, req.BuildSealed)
+		if err != nil {
+			return req, fmt.Errorf("open queued build body: %w", err)
+		}
+		req.Build, req.BuildSealed = json.RawMessage(body[heldBuildBodyKey]), nil
+	}
+	return req, nil
+}
+
 // replayHeldCompose deploys an approved compose hold exactly as it was held.
 func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string, req deploy.HeldRequest) error {
+	variables, err := rt.openHeldVariables(name, req.ComposeVariablesSealed)
+	if err != nil {
+		return fmt.Errorf("open held compose variables: %w", err)
+	}
+	if err := rt.cancels.Commit(attemptID); err != nil {
+		return err
+	}
 	hreq := httptest.NewRequestWithContext(withSystemDeploy(ctx), http.MethodPost, "/api/v1/apps/"+url.PathEscape(name)+"/compose", nil)
 	rec := httptest.NewRecorder()
 	_, ok := rt.lockedComposeDeploy(rec, hreq, name, []byte(req.Compose), composeDeployOpts{
 		profiles: req.Profiles, source: req.ComposeSource, templateID: req.TemplateID, capGrants: req.CapGrants,
 		dropUngrantedCaps: req.DropUngrantedCaps, actor: "approval:" + attemptID, approved: true, allowBindMounts: req.AllowBindMounts,
+		variables: variables,
 	})
 	if !ok {
 		return errors.New("compose deploy refused: " + importErrorText(rec.Body.Bytes()))
@@ -171,9 +279,28 @@ func (rt *Router) holdProtected(ctx context.Context, name string, hr deploy.Held
 // holdResolvedProtected parks for approval using an environment the caller already read as protected,
 // so one read decides both the gate and the hold.
 func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environment, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor, supersedeBefore time.Time) (approvalID string, handled bool, status int, msg string) {
+	var barred []string
+	if hr.Kind == deploy.HeldKindGit || hr.Kind == deploy.HeldKindPush {
+		// Read before older holds expire, so a failed read leaves them decidable.
+		profiles, err := rt.repoDeployProfiles(ctx, name)
+		if err != nil {
+			rt.logger.Error("api: hold protected deploy: load compose profiles failed", slog.String("name", name), slog.String("error", err.Error()))
+			return "", true, http.StatusServiceUnavailable, "deferred: the compose profiles could not be read, retry later\n"
+		}
+		hr.Profiles = profiles
+		if hr.Kind == deploy.HeldKindGit {
+			// A path that cannot be read stays empty, and the approved replay then refuses.
+			hr.ComposePath = rt.connectedComposePath(ctx, name)
+		}
+		barred, err = rt.composeChangersOf(ctx, name, hr)
+		if err != nil {
+			rt.logger.Error("api: hold protected deploy: load compose changes failed", slog.String("name", name), slog.String("error", err.Error()))
+			return "", true, http.StatusServiceUnavailable, "deferred: the last compose changes could not be read, retry later\n"
+		}
+	}
 	rt.supersedeHeldDeploysBefore(ctx, name, supersedeBefore)
 	hr.BuildSettings = rt.snapshotBuildSettings(ctx, name)
-	id, err := rt.HoldForApproval(ctx, env, name, image, source, hr, actor)
+	id, err := rt.HoldForApproval(ctx, env, name, image, source, hr, actor, barred...)
 	if err != nil {
 		rt.logger.Error("api: hold protected deploy failed", slog.String("name", name), slog.String("error", err.Error()))
 		return "", true, http.StatusServiceUnavailable, "deferred: the deploy could not be parked for approval, retry later\n"
@@ -182,7 +309,14 @@ func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environme
 	if !env.Protected {
 		state = "needs a second approval"
 	}
-	return id, true, http.StatusAccepted, fmt.Sprintf("held: environment %q %s, the deploy awaits approval %s\n", env.Name, state, id)
+	what := "the deploy"
+	if hr.ComposePath != "" {
+		what += " of " + hr.ComposePath
+	}
+	if len(hr.Profiles) > 0 {
+		what += " with profiles " + strings.Join(hr.Profiles, ", ")
+	}
+	return id, true, http.StatusAccepted, fmt.Sprintf("held: environment %q %s, %s awaits approval %s\n", env.Name, state, what, id)
 }
 
 // newerPendingHold reports whether a pending replay approval for name was filed after since.
@@ -295,7 +429,7 @@ func resolveRemoteTagSHA(ctx context.Context, repoURL, tag, token string) (strin
 }
 
 func (rt *Router) pinTagSHA(ctx context.Context, name, repoURL, tag string) (string, error) {
-	token, err := rt.resolveGitSourceDeployToken(ctx, name)
+	token, _, err := rt.deployCredentialAt(ctx, name, repoURL)
 	if err != nil {
 		return "", fmt.Errorf("resolve deploy token: %w", err)
 	}
@@ -304,8 +438,9 @@ func (rt *Router) pinTagSHA(ctx context.Context, name, repoURL, tag string) (str
 
 // holdGitPush parks a validated push on a protected app. The pushed commit is
 // kept under a held ref, so a later push or the quota reset cannot drop it
-// before the hold is decided. handled is false for an unprotected app.
-func (rt *Router) holdGitPush(ctx context.Context, name string, plan *gitPushPlan) (handled bool, msg string, parked bool) {
+// before the hold is decided. composePath is the file a compose app deploys, empty for any other app.
+// handled is false for an unprotected app.
+func (rt *Router) holdGitPush(ctx context.Context, name string, plan *gitPushPlan, composePath string) (handled bool, msg string, parked bool) {
 	_, protected, err := rt.protectedEnvironmentOf(ctx, name)
 	if err != nil {
 		rt.logger.Error("api: git push: check environment protection failed", slog.String("name", name), slog.String("error", err.Error()))
@@ -326,7 +461,8 @@ func (rt *Router) holdGitPush(ctx context.Context, name string, plan *gitPushPla
 	}
 	hr := deploy.HeldRequest{
 		Kind: deploy.HeldKindPush, CheckoutRef: hash, CommitLabel: hash, CommitSHA: hash,
-		Branch: plan.branch, PushMirror: gitPushMirrorURL(name), HeldRef: heldRef,
+		Before: plan.cmd.Old.String(), Branch: plan.branch, PushMirror: gitPushMirrorURL(name), HeldRef: heldRef,
+		ComposePath: composePath,
 	}
 	handled, status, hmsg := rt.holdIfProtected(ctx, name, hr, name+":"+hash, store.DeployAttemptSourceGitPush, SystemApprovalActor)
 	if status != http.StatusAccepted {
@@ -338,14 +474,20 @@ func (rt *Router) holdGitPush(ctx context.Context, name string, plan *gitPushPla
 	return true, "Commit " + hash[:7] + " is held: " + strings.TrimSpace(hmsg), true
 }
 
-// replayGitPush builds a held push from the push mirror at the pushed commit.
-func (rt *Router) replayGitPush(ctx context.Context, name string, req deploy.HeldRequest) error {
+// replayGitPush builds a held push from the push mirror at the pushed commit. After a restart it only finishes the
+// refs when a's earlier run already finished its deploy.
+func (rt *Router) replayGitPush(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
+	name := a.ServiceName
 	defer rt.dropHeldRef(req)
-	ctx = withHeldBuildSettings(ctx, req.BuildSettings)
+	ctx = withReplayAttempt(withHeldBuildSettings(ctx, req.BuildSettings), a.ID)
 	if rt.builder == nil {
 		return errors.New("builds are not configured on this control plane")
 	}
 	existing, err := rt.apps.GetDesiredService(ctx, name)
+	isCompose := errors.Is(err, store.ErrServiceNotFound)
+	if isCompose {
+		_, err = rt.composeMembers(ctx, name)
+	}
 	if err != nil {
 		return fmt.Errorf("load app: %w", err)
 	}
@@ -357,6 +499,22 @@ func (rt *Router) replayGitPush(ctx context.Context, name string, req deploy.Hel
 	commit, err := repo.CommitObject(plumbing.NewHash(req.CommitSHA))
 	if err != nil {
 		return errors.New("the held commit is no longer stored, push again")
+	}
+	if a.ReplayDone() {
+		moved, serr := advancePushedBranch(repo, req.Branch, commit, plumbing.NewHash(req.Before))
+		if serr != nil {
+			rt.logger.Error("api: git push: advance ref failed", slog.String("name", name), slog.String("error", serr.Error()))
+		} else if !moved {
+			rt.logger.Warn("api: git push: branch moved on since the push, ref left as is", slog.String("name", name),
+				slog.String("branch", req.Branch), slog.String("commit", req.CommitSHA))
+		}
+		return nil
+	}
+	if isCompose != (req.ComposePath != "") {
+		return errors.New("the approval does not name what this app deploys now, push again")
+	}
+	if isCompose {
+		return rt.replayComposePush(ctx, a, req, repo, commit)
 	}
 	buildType, path, base, _ := rt.gitPushBuildConfig(ctx, name, commit)
 	treq := triggerBuildRequest{
@@ -372,17 +530,43 @@ func (rt *Router) replayGitPush(ctx context.Context, name string, req deploy.Hel
 	var buildErr error
 	finish := run.finish
 	run.finish = func(err error) {
-		finish(err)
-		buildErr = err
 		if err == nil {
-			ref := plumbing.NewHashReference(plumbing.NewBranchReferenceName(req.Branch), plumbing.NewHash(req.CommitSHA))
-			if serr := repo.Storer.SetReference(ref); serr != nil {
+			// Both come before the row settles, so a restart in between still advances the branch.
+			rt.markReplayDone(context.WithoutCancel(ctx), a.ID)
+			// What just deployed is the branch, also after an approved force push.
+			if serr := repo.Storer.SetReference(plumbing.NewHashReference(plumbing.NewBranchReferenceName(req.Branch), commit.Hash)); serr != nil {
 				rt.logger.Error("api: git push: advance ref failed", slog.String("name", name), slog.String("error", serr.Error()))
 			}
 		}
+		finish(err)
+		buildErr = err
 	}
 	rt.runManualBuild(run)
 	return buildErr
+}
+
+// advancePushedBranch moves branch to commit for a push whose deploy already finished. It moves forward, or anywhere
+// when the branch is still at before, the head the push replaced. Newer or unrelated work stays put (moved is false).
+func advancePushedBranch(repo *git.Repository, branch string, commit *object.Commit, before plumbing.Hash) (moved bool, err error) {
+	name := plumbing.NewBranchReferenceName(branch)
+	next := plumbing.NewHashReference(name, commit.Hash)
+	cur, err := repo.Reference(name, true)
+	if errors.Is(err, plumbing.ErrReferenceNotFound) {
+		return true, repo.Storer.SetReference(next)
+	}
+	if err != nil {
+		return false, err
+	}
+	if cur.Hash() != before {
+		old, err := repo.CommitObject(cur.Hash())
+		if err != nil {
+			return false, fmt.Errorf("load current branch head: %w", err)
+		}
+		if ok, err := old.IsAncestor(commit); err != nil || !ok {
+			return false, err
+		}
+	}
+	return true, repo.Storer.CheckAndSetReference(next, cur)
 }
 
 // dropHeldRef removes the ref keeping a held push alive once it is decided.

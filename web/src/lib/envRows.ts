@@ -38,6 +38,8 @@ export interface EnvRow {
   tier?: EnvTier
   original?: RowSnapshot
   removed?: boolean
+  // A typed secret that was not stored with the draft and must be typed again.
+  retype?: boolean
 }
 
 export interface EnvRowSource {
@@ -244,6 +246,15 @@ export function computeChanges(rows: EnvRow[]): EnvChange[] {
     }
   }
   return out.sort((a, b) => a.key.localeCompare(b.key))
+}
+
+export function needsRetype(row: EnvRow): boolean {
+  return (
+    row.retype === true &&
+    !row.removed &&
+    row.type === 'secret' &&
+    row.value === ''
+  )
 }
 
 export interface SavePlan {

@@ -16,6 +16,7 @@
     "alertOn": "Disk alert on",
     "alertEnabled": "Disk alert turned on",
     "alertBannerNoPct": "Alert me when a node disk is nearly full",
-    "alertError": "Could not turn on the disk alert"
+    "alertError": "Could not turn on the disk alert",
+    "alertRootOnly": "Only a root account can change these alerts."
   }
 }

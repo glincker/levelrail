@@ -176,6 +176,11 @@ func (rt *Router) handleImportVolume(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer release()
+	// After beginImport: a restore that starts from here on sees the import and refuses itself.
+	if rt.refuseVolumeWork(r.Context(), sc, app) {
+		rt.auditVolumeTransfer(r, AuditActionVolumeImport, app, vol, backup.TransferStats{}, sc.status)
+		return
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), timeout)
 	defer cancel()
 
@@ -245,6 +250,8 @@ func importErrorStatus(err error) (int, string) {
 		return http.StatusRequestEntityTooLarge, "the archive exceeds the transfer size limit"
 	case errors.Is(err, backup.ErrUnsafeArchive):
 		return http.StatusBadRequest, strings.TrimPrefix(err.Error(), "backup: ")
+	case errors.Is(err, backup.ErrTransferMemory):
+		return http.StatusServiceUnavailable, backup.ErrTransferMemory.Error()
 	case errors.Is(err, context.DeadlineExceeded):
 		return http.StatusGatewayTimeout, "the import ran past the transfer time limit"
 	case strings.Contains(err.Error(), "not a gzip archive"), strings.Contains(err.Error(), "read archive"):

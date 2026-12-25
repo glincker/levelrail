@@ -103,6 +103,7 @@ export const EMAIL_PROVIDER_PRESETS: readonly EmailProviderPreset[] = [
   {
     id: 'microsoft365',
     backend: 'smtp',
+    logoId: 'microsoft',
     defaults: {
       backend: 'smtp',
       name: 'Microsoft 365',

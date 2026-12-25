@@ -1,0 +1,25 @@
+{
+  "title": "Historial y sus reglas de limpieza",
+  "uncovered": "{{size}} de la base de datos es historial que ninguna regla limpia.",
+  "allCovered": "Todas las tablas de historial tienen una regla de limpieza activa.",
+  "oldest": "Entrada más antigua: {{when}}.",
+  "on": "Activa",
+  "off": "Sin limpieza",
+  "preview": "Vista previa",
+  "tableLine": "{{table}}: {{rows}} filas",
+  "loading": "Comprobando qué se eliminaría",
+  "keepForever": "Este historial se conserva siempre. Defina primero un periodo de retención en la página de limpieza.",
+  "effect": "Se eliminarían {{rows}} filas con más de {{days}} días, y más a medida que envejezcan.",
+  "effectFailedCalls": "Se eliminarían {{rows}} llamadas fallidas con más de {{days}} días y ya no se podrían repetir.",
+  "compactNote": "El archivo de la base de datos solo se reduce tras una compactación.",
+  "cancel": "Cancelar",
+  "turnOn": "Activar regla",
+  "turnedOn": "Activada: {{rule}}",
+  "turnOnFailed": "No se pudo activar la regla.",
+  "rules": {
+    "failedCalls": "Llamadas de función fallidas",
+    "buildQueue": "Cambios en la cola de compilación",
+    "runHistory": "Historial de ejecuciones automáticas",
+    "usedLinks": "Enlaces de acceso usados"
+  }
+}

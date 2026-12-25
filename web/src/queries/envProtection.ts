@@ -218,6 +218,10 @@ export async function exportEnv(
   if (!res.ok) {
     return throwEnvError(res, `export failed: ${String(res.status)}`)
   }
+  // The file is complete except for database passwords that need a step-up.
+  if (revealed && res.headers.get('X-Step-Up-Required') === 'true') {
+    throw new EnvApiError(403, 'step-up required', 'step_up_required')
+  }
   return res.text()
 }
 

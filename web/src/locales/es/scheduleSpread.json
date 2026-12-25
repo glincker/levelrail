@@ -1,0 +1,52 @@
+{
+  "title": "Horas de inicio saturadas",
+  "spread": "Repartirlas",
+  "explain_one": "{{count}} programación empieza en el mismo minuto.",
+  "explain_other": "{{count}} programaciones empiezan en el mismo minuto, lo que puede frenar el servidor o hacer fallar ejecuciones.",
+  "strip": "Inicios por hora del día",
+  "hour": "{{hour}}:00, inicios: {{count}}",
+  "spot": "{{time}}, {{count}} a la vez, {{server}}",
+  "thisServer": "este servidor",
+  "basis": "Horas en {{zone}}. La carga se cuenta como número de inicios, no como CPU o memoria medidas.",
+  "hidden_one": "No se incluye {{count}} programación que no puede ver.",
+  "hidden_other": "No se incluyen {{count}} programaciones que no puede ver.",
+  "dialogTitle": "Repartir horas de inicio",
+  "dialogSubtitle": "Nuevas horas entre {{window}}. Los días no cambian.",
+  "planning": "Calculando nuevas horas",
+  "nothing": "No hay nada que mover.",
+  "pick": "Mover {{name}}",
+  "change": "{{from}} a {{to}} ({{zone}})",
+  "apply_one": "Mover {{count}} programación",
+  "apply_other": "Mover {{count}} programaciones",
+  "undo": "Deshacer",
+  "close": "Cerrar",
+  "queueNote": "Las copias de seguridad ya se ejecutan una tras otra, así que moverlas sirve sobre todo para que sus horas sean reales.",
+  "status": {
+    "applied": "Movida",
+    "would_apply": "Se movería",
+    "changed": "Cambió desde el plan",
+    "refused": "No movida"
+  },
+  "kind": {
+    "backup": "Copia de seguridad",
+    "task": "Tarea",
+    "restart": "Reinicio",
+    "deploy": "Redespliegue",
+    "sql": "SQL programado"
+  },
+  "reason": {
+    "not_plain": "Se queda: no es una hora fija",
+    "declared_in_file": "Se queda: cámbiela en app.yaml",
+    "chained": "Se queda: forma parte de una cadena de tareas",
+    "fixed": "Se queda: marcada como fija",
+    "no_access": "Se queda: no puede cambiarla",
+    "office_hours": "Se queda: define el horario de la app",
+    "base_backup": "Se queda: copia base",
+    "no_room": "Se queda: no hay minuto libre en la franja"
+  },
+  "warning": {
+    "maintenance_window": "La hora antigua o nueva cae en una ventana de mantenimiento",
+    "deploy_freeze": "La hora antigua o nueva cae en una congelación de despliegues",
+    "zone_shifts": "Su zona horaria varía respecto al servidor, así que las horas cambian con el horario de verano"
+  }
+}

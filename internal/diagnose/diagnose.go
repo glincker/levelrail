@@ -10,6 +10,7 @@
 package diagnose
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/kit/untrusted"
@@ -100,11 +101,45 @@ type signature struct {
 	confidence  string
 	explanation string
 	suggestion  string
+	// matches is an extra rule for text no single substring can decide; anchor picks its excerpt.
+	matches func(lower string) bool
+	anchor  string
 }
 
 type match struct {
 	sig    signature
 	signal Signal
+}
+
+const dockerList = "docker: list containers"
+
+// The socket guard's answer when the daemon behind it is down.
+const dockerGuardDown = "docker guard: upstream docker daemon unreachable"
+
+// DockerListUnreachable reports a container listing that failed to reach the daemon.
+// A listing can fail for other reasons, so it needs a connection failure too.
+func DockerListUnreachable(lower string) bool {
+	if strings.Contains(lower, dockerGuardDown) {
+		return true
+	}
+	return strings.Contains(lower, dockerList) && slices.ContainsFunc(
+		[]string{"connection refused", "no such host", "dial unix", "cannot connect"},
+		func(p string) bool { return strings.Contains(lower, p) })
+}
+
+// dockerUnreachable only blames Docker when the failed connection is to Docker itself:
+// apps log refused connections to their own databases too.
+func dockerUnreachable(lower string) bool {
+	if DockerListUnreachable(lower) {
+		return true
+	}
+	for line := range strings.Lines(lower) {
+		if (strings.Contains(line, "connection refused") || strings.Contains(line, "dial unix")) &&
+			slices.ContainsFunc([]string{"docker.sock", ":2375", ":2376"}, func(p string) bool { return strings.Contains(line, p) }) {
+			return true
+		}
+	}
+	return false
 }
 
 // signatures is checked in order; the first match becomes Result's
@@ -113,9 +148,11 @@ type match struct {
 var signatures = []signature{
 	{
 		reason:      "docker_daemon_unreachable",
-		patterns:    []string{"cannot connect to the docker daemon", "dial unix", "connect: connection refused", "the docker daemon is not running"},
+		matches:     dockerUnreachable,
+		anchor:      "docker",
+		patterns:    []string{"cannot connect to the docker daemon", "the docker daemon is not running"},
 		confidence:  ConfidenceHigh,
-		explanation: "The control plane could not reach the Docker daemon while attempting this deploy. Container operations fail immediately when the daemon itself is unreachable, before anything about the app's own image or config is evaluated.",
+		explanation: "Docker is not reachable: the control plane cannot reach the Docker daemon, so no container can be listed or started.",
 		suggestion:  "Confirm the Docker daemon is running and reachable on the target node, then retry the deploy.",
 	},
 	{
@@ -210,7 +247,7 @@ func diagnoseLegacy(in Input) Result {
 		if crashed && sig.reason == "health_check_timeout" {
 			continue
 		}
-		ts, excerpt, ok := matchPattern(sources, sig.patterns)
+		ts, excerpt, ok := matchSignature(sources, sig)
 		if !ok {
 			continue
 		}
@@ -239,6 +276,19 @@ func diagnoseLegacy(in Input) Result {
 		Confidence:     primary.sig.confidence,
 		MatchedSignals: signals,
 	}
+}
+
+// matchSignature tries sig's substrings, then its extra rule.
+func matchSignature(sources []textSource, sig signature) (textSource, string, bool) {
+	if ts, excerpt, ok := matchPattern(sources, sig.patterns); ok || sig.matches == nil {
+		return ts, excerpt, ok
+	}
+	for _, ts := range sources {
+		if sig.matches(strings.ToLower(ts.text)) {
+			return ts, excerptFor(ts, sig.anchor), true
+		}
+	}
+	return textSource{}, "", false
 }
 
 func matchPattern(sources []textSource, patterns []string) (ts textSource, excerpt string, ok bool) {

@@ -13,6 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/experimental"
+	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/plugin"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -39,6 +40,8 @@ func setupPlugins(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *
 	mgr := plugin.NewManager(plugin.NewSQLStore(db), client, api.PluginAuditor{DB: db}, cfg, logger)
 	settings := runtimesettings.New(db, os.LookupEnv)
 	mgr.SetEgressModeSource(func() string { return settings.String(ctx, runtimesettings.KeyPluginsEgressMode) })
+	// The shared reaper takes over once it exists; until then the marker of a restore is enough to wait.
+	mgr.SetOrphanHold(orphans.New(orphans.Deps{Hold: orphans.NewHoldStore(dataDirFromEnv())}).Held)
 	go mgr.Run(ctx)
 	return mgr
 }

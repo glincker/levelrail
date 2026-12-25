@@ -84,6 +84,8 @@ func Apply(ctx context.Context, r Rotation) (bool, error) {
 	if saveErr == nil {
 		return had, nil
 	}
+	// The rollback must finish even when the save failed because the caller went away.
+	ctx = context.WithoutCancel(ctx)
 	if !had {
 		if err := r.Secrets.DeleteAll(ctx, r.Service); err != nil {
 			return false, errors.Join(saveErr, fmt.Errorf("hubs: drop unrecorded token: %w", err))

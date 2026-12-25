@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Link } from '@tanstack/react-router'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -140,13 +141,14 @@ export function AppAccessCard({ appName }: { appName: string }) {
       appName={appName}
       probe={probeFor(addr, check.data)}
       testing={check.isPending}
+      running={model?.running}
       onTest={() => check.mutate()}
       onAllow={askAllow}
     />
   )
 
   return (
-    <Card aria-label={t('title')}>
+    <Card size="sm" aria-label={t('title')}>
       <CardHeader className="pb-0">
         <CardTitle className="text-sm">{t('title')}</CardTitle>
       </CardHeader>
@@ -185,6 +187,18 @@ export function AppAccessCard({ appName }: { appName: string }) {
                 onAllow={askAllow}
               />
             ) : null}
+            {model.hero ? null : (
+              <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <span>{t('noAddress')}</span>
+                <Link
+                  to="/apps/$name/domains"
+                  params={{ name: appName }}
+                  className={buttonVariants({ variant: 'outline', size: 'xs' })}
+                >
+                  {t('addDomain')}
+                </Link>
+              </p>
+            )}
             {model.demoted ? (
               <p className="text-xs text-muted-foreground">
                 {t('advanced.autoDown')}
@@ -203,7 +217,9 @@ export function AppAccessCard({ appName }: { appName: string }) {
                 </ul>
               </section>
             ) : null}
-            <ReachAdvanced defaultOpen={model.autoExpand}>
+            <ReachAdvanced
+              defaultOpen={model.autoExpand && model.hero !== null}
+            >
               {model.advanced.map(row)}
             </ReachAdvanced>
           </>

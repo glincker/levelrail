@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -19,21 +20,28 @@ type AppEmailAttachment struct {
 	AppName    string
 	ProviderID string
 	From       string
-	CreatedAt  time.Time
+	// EnvMap maps the app's own variable names to placeholders; empty means the SMTP_* names.
+	EnvMap    map[string]string
+	CreatedAt time.Time
 }
 
 // GetAppEmailAttachment returns app's attachment, or ErrAppEmailNotFound.
 func (db *DB) GetAppEmailAttachment(ctx context.Context, app string) (AppEmailAttachment, error) {
 	// ref: 5fba7843ab6a
 	a := AppEmailAttachment{AppName: app}
-	var created string
-	err := db.QueryRowContext(ctx, `SELECT provider_id, from_address, created_at FROM app_email_attachments WHERE app_name = ?`, app).
-		Scan(&a.ProviderID, &a.From, &created)
+	var created, envMap string
+	err := db.QueryRowContext(ctx, `SELECT provider_id, from_address, env_map, created_at FROM app_email_attachments WHERE app_name = ?`, app).
+		Scan(&a.ProviderID, &a.From, &envMap, &created)
 	if errors.Is(err, sql.ErrNoRows) {
 		return AppEmailAttachment{}, ErrAppEmailNotFound
 	}
 	if err != nil {
 		return AppEmailAttachment{}, fmt.Errorf("store: get email attachment of %q: %w", app, err)
+	}
+	if envMap != "" {
+		if err := json.Unmarshal([]byte(envMap), &a.EnvMap); err != nil {
+			return AppEmailAttachment{}, fmt.Errorf("store: get email attachment of %q: read variable map: %w", app, err)
+		}
 	}
 	a.CreatedAt, _ = time.Parse(time.RFC3339Nano, created)
 	return a, nil
@@ -62,9 +70,17 @@ func (db *DB) ListAppsUsingEmailProvider(ctx context.Context, providerID string)
 
 // AddAppEmailAttachment records a and marks the app's env as changed.
 func (db *DB) AddAppEmailAttachment(ctx context.Context, a AppEmailAttachment) error {
+	envMap := ""
+	if len(a.EnvMap) > 0 {
+		raw, err := json.Marshal(a.EnvMap)
+		if err != nil {
+			return fmt.Errorf("store: email attachment of %q: write variable map: %w", a.AppName, err)
+		}
+		envMap = string(raw)
+	}
 	return db.changeAppEmail(ctx, a.AppName, func(tx *sql.Tx) error {
-		res, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO app_email_attachments (app_name, provider_id, from_address, created_at) VALUES (?, ?, ?, ?)`,
-			a.AppName, a.ProviderID, a.From, formatTime(a.CreatedAt))
+		res, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO app_email_attachments (app_name, provider_id, from_address, env_map, created_at) VALUES (?, ?, ?, ?, ?)`,
+			a.AppName, a.ProviderID, a.From, envMap, formatTime(a.CreatedAt))
 		if err != nil {
 			return fmt.Errorf("insert: %w", err)
 		}

@@ -147,6 +147,8 @@ type gitProviderAdapter struct {
 	// pkce marks providers whose authorize and token calls carry an S256 code challenge and verifier.
 	pkce          bool
 	deleteWebhook func(ctx context.Context, c store.GitConnection, token, repo, hookURL string) error
+	// hookExists keeps the background registration from stacking or rewriting a hook added by hand.
+	hookExists func(ctx context.Context, c store.GitConnection, token, repo, hookURL string) (bool, error)
 }
 
 func (rt *Router) gitAdapter(provider string) (gitProviderAdapter, bool) {
@@ -227,6 +229,12 @@ func (rt *Router) gitlabAdapter() gitProviderAdapter {
 			}
 			return c.CreateProjectWebhook(ctx, conn.InstanceURL, token, id, hookURL, secret)
 		},
+		hookExists: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL string) (bool, error) {
+			return gitlabHookExists(ctx, c, conn.InstanceURL, token, repo, hookURL)
+		},
+		deleteWebhook: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL string) error {
+			return deleteGitLabHook(ctx, c, conn.InstanceURL, token, repo, hookURL)
+		},
 	}
 }
 
@@ -265,6 +273,12 @@ func (rt *Router) bitbucketAdapter() gitProviderAdapter {
 		webhook: func(ctx context.Context, _ store.GitConnection, token, repo, hookURL, secret string) error {
 			return c.CreateRepoWebhook(ctx, token, repo, hookURL, secret)
 		},
+		hookExists: func(ctx context.Context, _ store.GitConnection, token, repo, hookURL string) (bool, error) {
+			return bitbucketHookExists(ctx, c, token, repo, hookURL)
+		},
+		deleteWebhook: func(ctx context.Context, _ store.GitConnection, token, repo, hookURL string) error {
+			return deleteBitbucketHook(ctx, c, token, repo, hookURL)
+		},
 	}
 }
 
@@ -302,6 +316,12 @@ func (rt *Router) giteaAdapter() gitProviderAdapter {
 		},
 		webhook: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL, secret string) error {
 			return c.CreateRepoWebhook(ctx, conn.InstanceURL, token, repo, hookURL, secret)
+		},
+		deleteWebhook: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL string) error {
+			return deleteGiteaHook(ctx, c, conn.InstanceURL, token, repo, hookURL)
+		},
+		hookExists: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL string) (bool, error) {
+			return giteaHookExists(ctx, c, conn.InstanceURL, token, repo, hookURL)
 		},
 	}
 }

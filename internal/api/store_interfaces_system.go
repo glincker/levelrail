@@ -76,6 +76,15 @@ func (rt *Router) nudgeReconciler() {
 	}
 }
 
+// nudgeController also drops name's failure backoff, for a retry or a change its desired row does not record.
+func (rt *Router) nudgeController(name string) {
+	if n, ok := rt.reconcileNudger.(interface{ NudgeController(string) }); ok {
+		n.NudgeController(name)
+		return
+	}
+	rt.nudgeReconciler()
+}
+
 // ImageLister discovers previously built tags under a repo for the deploy form. It mirrors
 // docker.Runtime.ListImages. *docker.Client satisfies it.
 type ImageLister interface {

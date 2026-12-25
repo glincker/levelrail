@@ -1,0 +1,57 @@
+{
+  "title": "Externe Images",
+  "description": "Ob das Image jeder App noch in seiner Registry existiert und ob Sie eine Kopie behalten.",
+  "keep": "Kopie behalten",
+  "keepFor": "Kopie des Images von {{app}} behalten",
+  "checkNow": "Jetzt prüfen",
+  "checking": "Wird geprüft...",
+  "close": "Schließen",
+  "kept": "Behalten",
+  "copies": "Behaltene Kopien",
+  "more": "{{count}} weitere anzeigen",
+  "goneSummary": "{{gone}} von {{total}} Images sind in ihrer Registry nicht mehr vorhanden. Behalten Sie eine Kopie, solange das Image noch auf diesem Server liegt.",
+  "skipped": "{{count}} Images wurden nicht erneut abgefragt (kürzlich geprüft oder von der Registry begrenzt).",
+  "columns": {
+    "app": "App",
+    "image": "Image",
+    "source": "Quelle",
+    "state": "Status",
+    "copy": "Kopie"
+  },
+  "state": {
+    "available": "Verfügbar",
+    "moved": "Tag verschoben",
+    "gone": "Verschwunden",
+    "not_allowed": "Nicht erlaubt",
+    "rate_limited": "Anfragelimit erreicht",
+    "not_checked": "Nicht geprüft"
+  },
+  "status": {
+    "ready": "Bereit",
+    "already_kept": "Bereits behalten",
+    "kept": "Behalten",
+    "blocked": "Blockiert",
+    "failed": "Fehlgeschlagen",
+    "not_found": "Nicht gefunden"
+  },
+  "dialog": {
+    "title": "Kopie behalten",
+    "subtitle": "Kopiert genau das Image, das jede App ausführt, in eine eigene Registry.",
+    "destination": "Ziel",
+    "builtin": "Integrierte Registry",
+    "planning": "Plan wird erstellt...",
+    "sizeUnknown": "Größe unbekannt",
+    "total": "{{size}} werden nach {{registry}} kopiert.",
+    "platform": "Kopiert wird nur die Plattform des Images auf diesem Server.",
+    "done": "{{kept}} behalten, {{failed}} fehlgeschlagen.",
+    "copying": "Wird kopiert..."
+  },
+  "remove": {
+    "title": "Behaltene Kopie entfernen",
+    "blocked": "Entfernen nicht möglich: benötigt von {{apps}}.",
+    "otherApps": "Apps, die Sie nicht sehen",
+    "forgetOnly": "Nur der Eintrag wird entfernt. Das Image bleibt in der Registry.",
+    "deletes": "Die Kopie wird aus der integrierten Registry gelöscht.",
+    "confirm": "Entfernen"
+  }
+}

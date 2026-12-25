@@ -53,6 +53,8 @@ type Setting struct {
 	EnvSeedClamped string     `json:"env_seed_clamped,omitempty"`
 	UpdatedAt      *time.Time `json:"updated_at"`
 	UpdatedBy      string     `json:"updated_by"`
+	// AuditValue is the unmasked value of a sensitive setting that opted in with AuditPlain; never serialized.
+	AuditValue json.RawMessage `json:"-"`
 }
 
 // Service resolves settings. A nil *Service resolves env then default only,
@@ -74,6 +76,10 @@ type Service struct {
 	boot   map[string]string
 	// defaults replaces a built-in default for this instance only; see SetDefault.
 	defaults map[string]string
+	// unusable names the saved rows that were dropped because their value is out of range.
+	unusable map[string]bool
+	// fallbacks holds the lists in force while a setting is empty; see SetListFallback.
+	fallbacks map[string]func() []string
 	// lastGood and retryAt serve the previous rows briefly after a failed load, so a database error is not a query per request.
 	lastGood map[string]store.RuntimeSettingRow
 	retryAt  time.Time
@@ -316,6 +322,9 @@ func (s *Service) build(r resolved) Setting {
 	if r.clampedFrom != "" && !d.Sensitive {
 		out.EnvSeedClamped = r.clampedFrom
 	}
+	if d.Sensitive && d.AuditPlain {
+		out.AuditValue = out.Value
+	}
 	if d.Sensitive {
 		out.Default, out.Value = maskSensitive(out.Default), maskSensitive(out.Value)
 	}
@@ -472,31 +481,36 @@ func (s *Service) Reset(ctx context.Context, key string) (Setting, error) {
 	return s.Get(ctx, key)
 }
 
-// WeakensOnReset reports whether deleting the saved value would leave a weaker
-// environment seed than the one in force now. Returning to the built-in default
-// never needs confirmation, so only an explicit env seed is compared.
+// WeakensOnReset reports whether deleting the saved value would leave a weaker one in force.
+// Without an env seed the built-in default is compared only where it can be the weaker side:
+// settings marked GuardReset, with a fallback list, or with no known direction.
 func (s *Service) WeakensOnReset(ctx context.Context, key string) bool {
 	d, ok := s.definition(key)
 	if !ok || d.Risk != RiskWeakensSecurity {
 		return false
 	}
-	cur, _ := s.resolve(ctx, d)
+	cur, err := s.resolve(ctx, d)
+	if err != nil {
+		return true
+	}
 	if cur.source != SourceSaved {
 		return false
 	}
-	v, ok := s.lookupEnv(d.Env)
-	if !ok || v == "" {
+	target, seeded := "", false
+	if v, ok := s.lookupEnv(d.Env); ok && v != "" {
+		c, err := canonicalEnv(d, v)
+		target, seeded = c, err == nil
+	}
+	if !seeded {
+		if !d.ReplaceIsWeaker && !d.GuardReset && !s.hasFallback(key) {
+			return false
+		}
+		target = s.defaultOf(d)
+	}
+	if target, err = canonicalFromString(d, target); err != nil {
 		return false
 	}
-	target, err := canonicalEnv(d, v)
-	if err != nil {
-		return false
-	}
-	c, err := canonicalFromString(d, target)
-	if err != nil {
-		return false
-	}
-	return s.WeakensTo(ctx, key, typed(d, c))
+	return weaker(d, s.inForce(d, cur.canonical), s.inForce(d, target))
 }
 
 // WeakensTo reports whether saving raw would make a weakens_security setting
@@ -511,8 +525,11 @@ func (s *Service) WeakensTo(ctx context.Context, key string, raw json.RawMessage
 	if err != nil {
 		return false
 	}
-	cur, _ := s.resolve(ctx, d)
-	return weaker(d, cur.canonical, next)
+	cur, err := s.resolve(ctx, d)
+	if err != nil {
+		return true
+	}
+	return weaker(d, s.inForce(d, cur.canonical), s.inForce(d, next))
 }
 
 // weaker reports whether next is a weaker canonical value than base for d.
@@ -520,6 +537,12 @@ func weaker(d Definition, base, next string) bool {
 	// Re-saving the current value changes nothing, so it needs no confirmation.
 	if next == base {
 		return false
+	}
+	if d.ReplaceIsWeaker {
+		return base != "" && base != "[]"
+	}
+	if d.AdditionIsWeaker {
+		return listDropsItem(listOf(next), listOf(base))
 	}
 	switch d.Kind {
 	case KindBool:
@@ -529,6 +552,9 @@ func weaker(d Definition, base, next string) bool {
 		}
 		return next == "false"
 	case KindDuration:
+		if d.HigherIsWeaker {
+			return durationOf(next) > durationOf(base)
+		}
 		return durationOf(next) < durationOf(base)
 	case KindString:
 		order := d.StrengthOrder

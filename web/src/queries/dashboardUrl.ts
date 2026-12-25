@@ -12,15 +12,29 @@ export const DASHBOARD_URL_ANCHOR = 'dashboard-url'
 
 export interface DashboardUrlSetting {
   dashboard_url: string
+  // The address to print in commands and links; missing when the server has none.
+  effective_url?: string
 }
 
-export interface DashboardUrlUpdate extends DashboardUrlSetting {
+export interface DashboardUrlUpdate {
+  dashboard_url: string
   // Confirms that passkeys bound to the current host stop working.
   accept_passkey_reset?: boolean
+  // Confirms an address the server cannot check itself.
+  accept_unverified?: boolean
 }
 
-export function isPasskeyResetConflict(error: unknown): boolean {
+function isPasskeyResetConflict(error: unknown): boolean {
   return error instanceof ApiError && error.code === 'passkeys_would_stop'
+}
+
+export function isUnverifiedUrlConflict(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'dashboard_url_unverified'
+}
+
+/** True for a refusal that PasskeyResetConfirm turns into a question. */
+export function needsDashboardUrlConfirm(error: unknown): boolean {
+  return isPasskeyResetConflict(error) || isUnverifiedUrlConflict(error)
 }
 
 export const dashboardUrlKey = ['settings', 'dashboard-url'] as const

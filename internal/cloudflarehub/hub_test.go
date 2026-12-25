@@ -25,11 +25,28 @@ func (m *memStore) GetCloudflareHub(context.Context) (*store.CloudflareHub, erro
 	}
 	return m.hub, nil
 }
-func (m *memStore) SaveCloudflareHub(_ context.Context, h store.CloudflareHub) error {
-	m.hub = &h
+func (m *memStore) GetCloudflareAccount(_ context.Context, id string) (*store.CloudflareAccount, error) {
+	if m.hub == nil || id != store.CloudflarePrimaryAccountID {
+		return nil, store.ErrCloudflareAccountNotFound
+	}
+	return &store.CloudflareAccount{ID: id, CloudflareHub: *m.hub}, nil
+}
+func (m *memStore) ListCloudflareAccounts(ctx context.Context) ([]store.CloudflareAccount, error) {
+	a, err := m.GetCloudflareAccount(ctx, store.CloudflarePrimaryAccountID)
+	if err != nil {
+		return nil, nil
+	}
+	return []store.CloudflareAccount{*a}, nil
+}
+func (m *memStore) SaveCloudflareAccount(_ context.Context, a store.CloudflareAccount) error {
+	m.hub = &a.CloudflareHub
 	return nil
 }
-func (m *memStore) DeleteCloudflareHub(context.Context) error { m.hub = nil; return nil }
+func (m *memStore) RenameCloudflareAccount(context.Context, string, string) error { return nil }
+func (m *memStore) SetCloudflareAccountZones(context.Context, string, []string, time.Time) error {
+	return nil
+}
+func (m *memStore) DeleteCloudflareAccount(context.Context, string) error { m.hub = nil; return nil }
 func (m *memStore) SetSecretExpiry(_ context.Context, _, _ string, t *time.Time) error {
 	m.expiry = t
 	return nil
@@ -41,7 +58,8 @@ func (m *memSecrets) SetValue(_ context.Context, _, _, v string) error { m.val =
 func (m *memSecrets) Resolve(context.Context, string, string) (string, error) {
 	return m.val, nil
 }
-func (m *memSecrets) DeleteAll(context.Context, string) error { m.val = ""; return nil }
+func (m *memSecrets) DeleteValue(context.Context, string, string) error { m.val = ""; return nil }
+func (m *memSecrets) DeleteAll(context.Context, string) error           { m.val = ""; return nil }
 
 // fakeCF answers a user token that cannot read its own details: zones, DNS and tunnels work,
 // R2 is denied, the first Pages call is rate limited once.

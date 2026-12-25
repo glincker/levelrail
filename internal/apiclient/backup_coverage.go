@@ -20,6 +20,7 @@ type CoverageRowResource struct {
 	TargetID        string `json:"target_id,omitempty"`
 	NextRun         string `json:"next_run,omitempty"`
 	LastBackupAt    string `json:"last_backup_at,omitempty"`
+	LastBackupID    string `json:"last_backup_id,omitempty"`
 	LastVerifiedAt  string `json:"last_verified_at,omitempty"`
 	TotalBytes      int64  `json:"total_bytes"`
 	BackupCount     int    `json:"backup_count"`
@@ -186,10 +187,18 @@ type DeleteAppOptions struct {
 	DeleteData bool
 	// RemoveDNS deletes the DNS records the platform created for the app's domains.
 	RemoveDNS bool
+	// Cleanup names what else to remove outside the app: webhook, alerts, status, monitors.
+	Cleanup []string
 }
 
 // DeleteAppWith calls DELETE /api/v1/apps/{name} with the given options.
 func (c *Client) DeleteAppWith(ctx context.Context, name string, opts DeleteAppOptions) (DeleteAppResult, error) {
+	out, err := c.DeleteAppCleaning(ctx, name, opts)
+	return out.DeleteAppResult, err
+}
+
+// DeleteAppCleaning is DeleteAppWith that also returns what the cleanup did and a parked delete's approval.
+func (c *Client) DeleteAppCleaning(ctx context.Context, name string, opts DeleteAppOptions) (DeleteAppOutcome, error) {
 	var body struct {
 		Status  string `json:"status"`
 		Message string `json:"message"`
@@ -197,6 +206,11 @@ func (c *Client) DeleteAppWith(ctx context.Context, name string, opts DeleteAppO
 
 		WillNotRestore []string     `json:"will_not_restore"`
 		VolumesKept    []KeptVolume `json:"volumes_kept"`
+
+		Cleanup         []RemovalResult `json:"cleanup"`
+		PendingApproval *struct {
+			ID string `json:"id"`
+		} `json:"pending_approval"`
 	}
 	q := url.Values{}
 	if opts.DeleteData {
@@ -206,14 +220,19 @@ func (c *Client) DeleteAppWith(ctx context.Context, name string, opts DeleteAppO
 	if opts.RemoveDNS {
 		q.Set("remove_dns", "true")
 	}
+	setCleanupQuery(q, opts.Cleanup)
 	path := "/api/v1/apps/" + PathEscape(name)
 	if len(q) > 0 {
 		path += "?" + q.Encode()
 	}
 	if err := c.do(ctx, http.MethodDelete, path, nil, &body); err != nil {
-		return DeleteAppResult{}, err
+		return DeleteAppOutcome{}, err
 	}
-	return DeleteAppResult{Pending: body.Status == "teardown_pending", Message: body.Message, Error: body.Error, WillNotRestore: body.WillNotRestore, VolumesKept: body.VolumesKept}, nil
+	out := DeleteAppOutcome{Cleanup: body.Cleanup, DeleteAppResult: DeleteAppResult{Pending: body.Status == "teardown_pending", Message: body.Message, Error: body.Error, WillNotRestore: body.WillNotRestore, VolumesKept: body.VolumesKept}}
+	if body.PendingApproval != nil {
+		out.ApprovalID = body.PendingApproval.ID
+	}
+	return out, nil
 }
 
 // BackupCoverage calls GET /api/v1/backups/coverage.

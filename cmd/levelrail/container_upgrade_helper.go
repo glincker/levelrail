@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/selfupgrade"
 	"github.com/glincker/levelrail/internal/upgradehistory"
 )
@@ -121,7 +122,13 @@ func (s *containerSwitch) deps(ctx context.Context, a selfupgrade.Attempt, journ
 		return s.waitHealthy(ctx, s.h.ContainerID, s.oldExe, t)
 	}
 	d.RestoreDB = func(ctx context.Context, archive string) (string, error) {
-		return selfupgrade.RestoreArchive(ctx, s.dataDir, archive, time.Now())
+		var kept string
+		_, err := swapWithHold(s.dataDir, orphans.HoldKindUpgradeRollback, backupTimeOf(archive), func() error {
+			var swapErr error
+			kept, swapErr = selfupgrade.RestoreArchive(ctx, s.dataDir, archive, time.Now())
+			return swapErr
+		})
+		return kept, err
 	}
 	d.Archive = func(ctx context.Context) (selfupgrade.ArchiveInfo, error) {
 		return selfupgrade.CreateArchive(ctx, s.dataDir, a.ID)

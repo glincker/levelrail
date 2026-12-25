@@ -78,3 +78,14 @@ func resolveWorkDir(explicit string) string {
 func CheckWorkDirSpace() error {
 	return checkDiskSpace(resolveWorkDir(""))
 }
+
+// CheckDirSpace is CheckWorkDirSpace for a caller that writes about need bytes into dir itself.
+func CheckDirSpace(dir string, need int64) error {
+	if err := checkDiskSpace(dir); err != nil {
+		return err
+	}
+	if free, err := diskFreeFunc(dir); err == nil && free < need {
+		return fmt.Errorf("backup: insufficient disk space at %q: %d bytes free, need %d bytes", dir, free, need)
+	}
+	return nil
+}

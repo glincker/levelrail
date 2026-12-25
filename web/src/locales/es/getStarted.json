@@ -205,6 +205,11 @@
     "started": "La app de ejemplo está en marcha. Ábrela para ver su dirección."
   },
   "first": {
+    "import": {
+      "title": "Otra plataforma",
+      "description": "Trae apps de Coolify, Dokku y otras, paso a paso.",
+      "cta": "Importar apps"
+    },
     "title": "Despliega tu primera aplicación",
     "titleLive": "Tu primera aplicación está en ejecución",
     "primary": "Elegir cómo desplegar",
@@ -249,6 +254,11 @@
       "viewLogs": "Ver registros",
       "goLive": "Agregar un dominio",
       "done": "Ir al panel"
+    },
+    "waysTitle": "O despliega a tu manera",
+    "popular": {
+      "title": "Listas con un clic",
+      "all": "Todas las plantillas"
     }
   },
   "more": {

@@ -20,8 +20,9 @@ type searchActionsInput struct {
 }
 
 type searchOutput struct {
-	Hits  []apiclient.SearchHit `json:"hits"`
-	Total int                   `json:"total"`
+	Hits           []apiclient.SearchHit           `json:"hits"`
+	Total          int                             `json:"total"`
+	Interpretation *apiclient.SearchInterpretation `json:"interpretation,omitempty"`
 }
 
 func registerSearchTools(server *mcp.Server, client *apiclient.Client) {
@@ -33,7 +34,7 @@ func registerSearchTools(server *mcp.Server, client *apiclient.Client) {
 		if err != nil {
 			return nil, searchOutput{}, fmt.Errorf("search: %w", err)
 		}
-		return nil, searchOutput{Hits: resp.Hits, Total: resp.Total}, nil
+		return nil, searchOutput{Hits: resp.Hits, Total: resp.Total, Interpretation: resp.Interpretation}, nil
 	})
 
 	addTool(server, &mcp.Tool{
@@ -44,6 +45,6 @@ func registerSearchTools(server *mcp.Server, client *apiclient.Client) {
 		if err != nil {
 			return nil, searchOutput{}, fmt.Errorf("search actions: %w", err)
 		}
-		return nil, searchOutput{Hits: resp.Hits, Total: resp.Total}, nil
+		return nil, searchOutput{Hits: resp.Hits, Total: resp.Total, Interpretation: resp.Interpretation}, nil
 	})
 }

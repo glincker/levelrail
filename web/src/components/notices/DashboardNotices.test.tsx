@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
@@ -142,6 +142,22 @@ describe('DashboardNotices', () => {
     stubApi({ onboarding: { state: 'in_progress', current_step: 'profile' } })
     show()
     expect(await screen.findByText('You stopped at step 1 of 3.')).toBeTruthy()
+  })
+
+  it('leaves an older account to its own card, and says nothing once that is closed', async () => {
+    for (const card of ['whats_new', '']) {
+      stubApi({ notice: true, onboarding: { state: 'in_progress', card } })
+      const view = show()
+      await screen.findByText('Automatic updates on')
+      await waitFor(() =>
+        expect(fetch).toHaveBeenCalledWith(
+          '/api/v1/me/onboarding',
+          expect.anything(),
+        ),
+      )
+      expect(screen.queryByText('Finish setting up')).toBeNull()
+      view.unmount()
+    }
   })
 
   it('leaves a far behind release to the status strip', async () => {

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import { spendCapHistoryQueryOptions } from '../../queries/spendCap'
 import { RelativeTime } from '../kit/RelativeTime'
 
@@ -18,7 +19,13 @@ function isKind(k: string): k is Kind {
 }
 
 /** BudgetHistory lists what the budget did this and earlier months. */
-export function BudgetHistory({ appName }: { appName: string }) {
+export function BudgetHistory({
+  appName,
+  onEdit,
+}: {
+  appName: string
+  onEdit?: () => void
+}) {
   const { t } = useTranslation('budget')
   const { data, isError } = useQuery(spendCapHistoryQueryOptions(appName))
   return (
@@ -31,7 +38,14 @@ export function BudgetHistory({ appName }: { appName: string }) {
           {t('history.loadError')}
         </p>
       ) : data && data.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{t('history.empty')}</p>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span>{t('history.empty')}</span>
+          {onEdit ? (
+            <Button type="button" size="xs" variant="outline" onClick={onEdit}>
+              {t('actions.edit')}
+            </Button>
+          ) : null}
+        </div>
       ) : (
         <ul className="divide-y divide-border text-sm">
           {(data ?? []).map((e) => (

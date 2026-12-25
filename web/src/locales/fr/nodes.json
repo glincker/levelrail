@@ -1,21 +1,29 @@
 {
+  "waitingDeploy": {
+    "title": "Un deploy attend le node {{node}}",
+    "body": "Il s'exécute automatiquement au retour du node, après une nouvelle vérification complète, et expire {{until}}. Un deploy plus récent le remplace.",
+    "cancel": "Annuler le deploy"
+  },
   "neverConnected": {
     "badge": "Jamais connecté",
     "title": "Ce node s'est enrôlé mais son agent ne s'est jamais connecté",
-    "description": "Le token d'adhésion est déjà utilisé, l'agent ne peut donc pas réessayer seul. Consultez les logs de l'agent sur l'hôte (par exemple, le répertoire d'identité n'est peut-être pas accessible en écriture), puis nettoyez ce node et enrôlez-le à nouveau avec un nouveau token d'adhésion. Un node qui ne se connecte jamais est aussi supprimé automatiquement au bout d'un moment.",
+    "description": "Le jeton d'adhésion est déjà utilisé, l'agent ne peut donc pas réessayer seul. Consultez les journaux de l'agent sur l'hôte (par exemple, le répertoire d'identité n'est peut-être pas accessible en écriture), puis obtenez une nouvelle commande d'adhésion pour ce nœud, ou supprimez-le. Un nœud qui ne se connecte jamais est aussi supprimé automatiquement après un moment.",
     "cleanUp": "Nettoyer le node",
     "cleaningUp": "Nettoyage en cours",
     "cleanedUp": "{{name}} supprimé, son nom est de nouveau libre",
     "token": "Jeton d'enrôlement",
     "tokenState": "Utilisé",
-    "tokenFix": "L'agent ne peut pas réessayer avec lui. Nettoyez, puis enrôlez à nouveau avec un nouveau jeton.",
+    "tokenFix": "L'agent ne peut pas réessayer avec ce jeton. Obtenez une nouvelle commande d'adhésion pour ce nœud.",
     "agent": "Connexion de l'agent",
     "agentState": "Jamais connecté",
     "agentFix": "Un node qui ne se connecte jamais est aussi supprimé automatiquement après un moment.",
     "host": "Répertoire d'identité sur l'hôte",
     "hostState": "Non vérifié",
     "hostFix": "Le serveur ne voit pas l'hôte. Lisez les journaux de l'agent, par exemple pour un répertoire non inscriptible.",
-    "logs": "Journaux de l'agent, à exécuter sur le node"
+    "logs": "Journaux de l'agent, à exécuter sur le node",
+    "newCommand": "Nouvelle commande d'adhésion",
+    "waiting": "En attente de l'agent. Lancez la nouvelle commande sur le nœud ; la page se met à jour dès qu'il se connecte.",
+    "connected": "{{name}} est connecté"
   },
   "join": {
     "trigger": "Ajouter un node",
@@ -278,7 +286,7 @@
   },
   "allocation": {
     "title": "Capacité",
-    "description": "Ce que les apps et bases de données de ce node demandent, par rapport à ce que le node peut allouer.",
+    "description": "Ce que les apps, les bases de données et l'espace réservé de ce node demandent, par rapport à ce que le node peut allouer.",
     "dimension": {
       "cpu": "CPU",
       "memory": "Mémoire",
@@ -404,9 +412,11 @@
   "uncordon": {
     "trigger": "Décordonner",
     "title": "Décordonner \"{{name}}\" ?",
-    "description": "Ce node recommence à accepter de nouveaux placements d'apps et de bases de données. Rien n'y est automatiquement redéplacé.",
+    "description": "Ce node recommence à accepter de nouveaux placements d'apps et de bases de données. Les apps déplacées par un drainage ne reviennent pas d'elles-mêmes.",
     "confirm": "Décordonner le node",
-    "done": "Node \"{{name}}\" décordonné."
+    "done": "Node \"{{name}}\" décordonné.",
+    "undoDrain": "Annuler le drainage",
+    "deleting": "Le serveur de ce node est en cours de suppression, il ne peut donc pas être remis en service."
   },
   "delete": {
     "trigger": "Supprimer",
@@ -414,7 +424,11 @@
     "description": "Cela retire le node du registre uniquement. Cela ne draine pas le node et n'arrête pas son agent. Si l'agent est toujours en cours d'exécution, il reste connecté et ses charges continuent de fonctionner.",
     "confirm": "Supprimer le node",
     "deleting": "Suppression...",
-    "deleted": "Node \"{{name}}\" supprimé."
+    "deleted": "Node \"{{name}}\" supprimé.",
+    "blockedTitle": "\"{{name}}\" exécute encore des charges",
+    "blockedDescription": "Videz d'abord le serveur. Ces applications et bases de données y sont placées.",
+    "blockedList": "Charges sur ce serveur",
+    "drainFirst": "Vider d'abord"
   },
   "sshVerify": {
     "verifyButton": "Vérifier le serveur",
@@ -816,7 +830,7 @@
   "offlineApp": {
     "title": "Le node {{node}} est hors ligne, inactif depuis {{since}}",
     "titleUnknown": "Le node {{node}} est hors ligne",
-    "body": "Les conteneurs continuent de s'y exécuter, mais l'ingress du mesh est hors service et cette app ne peut pas être modifiée tant que le node n'est pas revenu.",
+    "body": "Les conteneurs continuent de s'y exécuter, mais l'ingress du mesh est hors service. Un nouveau deploy attend le retour du node, les autres modifications sont refusées.",
     "view": "Voir le node"
   },
   "taints": {
@@ -933,19 +947,6 @@
     "description_one": "Laissez un champ vide pour suivre la valeur par défaut de la plateforme. Les alertes de CPU et de mémoire se déclenchent après {{count}} évaluation au-dessus de la limite.",
     "description_other": "Laissez un champ vide pour suivre la valeur par défaut de la plateforme. Les alertes de CPU et de mémoire se déclenchent après {{count}} évaluations consécutives au-dessus de la limite.",
     "description_many": "Laissez un champ vide pour suivre la valeur par défaut de la plateforme. Les alertes de CPU et de mémoire se déclenchent après {{count}} évaluations consécutives au-dessus de la limite."
-  },
-  "provisionDestroy": {
-    "trigger": "Détruire le serveur",
-    "title": "Détruire le serveur \"{{name}}\" ?",
-    "description": "Cela supprime définitivement le serveur cloud chez {{provider}} et retire le nœud. Le fournisseur cesse de facturer une fois le serveur supprimé. Action irréversible.",
-    "confirm": "Détruire le serveur",
-    "destroying": "Destruction...",
-    "destroyed": "Serveur \"{{name}}\" détruit.",
-    "workloadsTitle": "Ce nœud exécute encore des charges",
-    "workloadsBody": "Videz-le d'abord, ou détruisez-le quand même. Les apps et bases de données qu'il héberge seront perdues.",
-    "force": "Détruire quand même, j'accepte de perdre les charges de ce nœud",
-    "statusDestroying": "Destruction",
-    "statusDestroyed": "Détruit"
   },
   "provisionGuard": {
     "title": "Limite de serveurs atteinte",
@@ -1287,6 +1288,7 @@
     "stealLine": "Steal {{steal}}",
     "alertsTitle": "Alertes CPU",
     "alertsHint": "Les alertes intégrées couvrent tous les serveurs et apps. Désactivez-en une avec son interrupteur.",
+    "alertsRootOnly": "Seul un compte root peut modifier ces alertes.",
     "alertsError": "Impossible de charger les alertes intégrées.",
     "alertsNone": "Aucune alerte CPU intégrée sur ce serveur.",
     "allAlerts": "Toutes les alertes",
@@ -1509,5 +1511,41 @@
     "amount": "{{used}} sur {{total}}",
     "memory": "Mémoire",
     "disk": "Disque"
+  },
+  "filter": {
+    "search": "Filtrer par nom, adresse ou région",
+    "state": "Filtrer par état",
+    "states": {
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "pending": "En attente",
+      "cordoned": "Isolé",
+      "outdated": "Agent obsolète"
+    },
+    "noMatch": "Aucun serveur chargé ne correspond à ce filtre."
+  },
+  "lifecycle": {
+    "state": {
+      "creating": "Création",
+      "enrolling": "Enregistrement",
+      "ready": "Prêt",
+      "offline": "Hors ligne",
+      "cordoned": "Cordonné",
+      "draining": "Drainage",
+      "drained": "Drainé",
+      "deleting": "Suppression",
+      "delete_failed": "Échec de la suppression",
+      "failed": "Échec",
+      "deleted": "Supprimé"
+    },
+    "since": "Depuis {{when}}",
+    "providerAnswer": "Dernière réponse : {{answer}}",
+    "failedReason": "Raison : {{reason}}",
+    "tryAgain": "Réessayer",
+    "deletingTitle": "Le serveur cloud est en cours de suppression",
+    "failedTitle": "Le serveur cloud n'a pas pu être supprimé et peut encore être facturé",
+    "cardTitle": "Serveurs cloud en cours ({{count}})",
+    "cardDescription": "Serveurs en cours de création ou de suppression. Un serveur supprimé reste ici jusqu'à ce que le fournisseur confirme sa disparition.",
+    "loadError": "Impossible de charger les serveurs cloud : {{message}}"
   }
 }

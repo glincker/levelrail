@@ -1,0 +1,64 @@
+{
+  "title": "Santé des tâches",
+  "summary_zero": "Aucune tâche n'a besoin d'un changement.",
+  "summary_one": "{{count}} tâche a des limites ou des durées à vérifier.",
+  "summary_other": "{{count}} tâches ont des limites ou des durées à vérifier.",
+  "review": "Examiner",
+  "allApps": "Toutes les apps",
+  "dialogTitleApp": "Santé des tâches de {{app}}",
+  "dialogTitleAll": "Santé des tâches de toutes les apps",
+  "dialogSubtitle": "Les suggestions viennent uniquement des exécutions enregistrées. Un changement en demande au moins {{count}} et s'applique dès la prochaine exécution.",
+  "loading": "Lecture de l'historique...",
+  "allFit": "Les exécutions enregistrées ne montrent rien à changer.",
+  "basis": "D'après {{count}} exécutions enregistrées depuis {{since}}, 95 % ont fini en moins de {{p95}}.",
+  "declared": "Cette tâche est déclarée dans app.yaml. Modifiez-la là.",
+  "apply": "Appliquer",
+  "applyAndRun": "Appliquer et exécuter maintenant",
+  "undo": "Annuler",
+  "runStarted": "Une exécution a été lancée.",
+  "mib": "{{value}} Mio",
+  "defaultTimeout": "par défaut ({{value}})",
+  "off": "désactivé",
+  "policy": {
+    "allow": "Autoriser le chevauchement",
+    "forbid": "Ignorer pendant une exécution",
+    "replace": "Remplacer celle en cours",
+    "queue": "Mettre en file",
+    "queue-one": "Mettre une en file"
+  },
+  "field": {
+    "timeout_seconds": "Délai maximal",
+    "concurrency_policy": "Exécutions qui se chevauchent",
+    "memory_limit_mb": "Limite de mémoire",
+    "warn_after_seconds": "Alerter au-delà de"
+  },
+  "finding": {
+    "out_of_memory": "L'environnement d'exécution a arrêté cette tâche pour excès de mémoire ({{kills}} fois récemment).",
+    "never_finishes": "Elle a atteint son délai ({{timeouts}} fois) sans jamais approcher de la fin, plus de temps n'aidera sans doute pas.",
+    "timeout_too_short": "Elle peut finir, mais le délai l'a arrêtée ({{timeouts}} fois). La plus longue exécution réussie a duré {{longest}}.",
+    "longer_than_interval": "Une exécution dure en général {{median}}, plus que l'intervalle avant la suivante.",
+    "overlaps_itself": "Des exécutions ont démarré alors que la précédente tournait encore ({{overlaps}} fois).",
+    "slower_than_before": "Les exécutions récentes durent {{percent}} % de plus que les anciennes.",
+    "no_warning_set": "Aucune alerte n'est définie pour une exécution anormalement longue."
+  },
+  "note": {
+    "too_few_runs": "Trop peu d'exécutions enregistrées pour suggérer une valeur.",
+    "check_output": "Consultez la sortie de la dernière exécution.",
+    "at_timeout_ceiling": "Le délai est déjà au maximum du serveur.",
+    "app_limit": "La tâche partage la limite de mémoire de l'app. Changez la limite sur l'app.",
+    "server_memory_unknown": "La mémoire du serveur est inconnue, aucune limite n'est donc suggérée.",
+    "at_server_limit": "La limite est déjà le maximum qu'une tâche peut occuper sur ce serveur.",
+    "choose_interval": "Le choix d'un intervalle plus long vous revient."
+  },
+  "status": {
+    "applied": "Modifié.",
+    "would_apply": "Serait modifié.",
+    "changed": "Ignorée, la tâche a changé depuis la vérification.",
+    "refused": "Refusé.",
+    "not_found": "Tâche introuvable.",
+    "invalid": "Changement non valide.",
+    "failed": "Le changement a échoué."
+  },
+  "rowFailed": "L'historique de cette tâche n'a pas pu être lu.",
+  "truncated": "Toutes les tâches ne sont pas affichées. Ouvrez une app pour voir les siennes."
+}

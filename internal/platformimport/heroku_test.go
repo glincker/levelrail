@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -28,8 +29,7 @@ func TestHerokuDiscover(t *testing.T) {
 	if r := fake.Ranges(); len(r) != 1 || !strings.Contains(r[0], "max=1000") {
 		t.Errorf("range header: %v", r)
 	}
-	// shop, its worker, and bare.
-	if len(d.Apps) != 3 || d.Apps[0].Name != "shop" || d.Apps[1].Name != "shop-worker" || d.Apps[2].Name != "bare" {
+	if len(d.Apps) != 2 || d.Apps[0].Name != "shop" || d.Apps[1].Name != "bare" {
 		t.Fatalf("apps: %+v", d.Apps)
 	}
 	shop := d.Apps[0]
@@ -39,11 +39,13 @@ func TestHerokuDiscover(t *testing.T) {
 	if len(shop.Notes) == 0 || !strings.Contains(shop.Notes[0].Manual, "import <repo>") {
 		t.Errorf("want repo import note: %+v", shop.Notes)
 	}
-	if d.Apps[1].Replicas != 1 {
-		t.Errorf("worker: %+v", d.Apps[1])
+	// The clock dyno is scaled to zero with no command, so there is nothing to carry over.
+	want := []Process{{Name: "worker", Replicas: 1}, {Name: "mail_queue", Command: "bundle exec sidekiq -q mail", Replicas: 2}, {Name: "release", Command: "bin/rails db:migrate"}}
+	if !slices.Equal(shop.Processes, want) {
+		t.Errorf("processes: %+v", shop.Processes)
 	}
-	if len(d.Apps[2].Env) != 0 || d.Apps[2].Replicas != 1 {
-		t.Errorf("bare: %+v", d.Apps[2])
+	if len(d.Apps[1].Env) != 0 || d.Apps[1].Replicas != 1 {
+		t.Errorf("bare: %+v", d.Apps[1])
 	}
 }
 

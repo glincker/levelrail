@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"text/tabwriter"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -26,11 +27,17 @@ func cloudAccountsUsage(prog string) string {
   %[1]s cloud accounts oauth-url digitalocean
   %[1]s cloud accounts add ID --provider oracle --auth oci_session --oci-profile DEFAULT --compartment OCID
   %[1]s cloud accounts relogin ID [--oci-profile DEFAULT]   (run "oci session authenticate" first)
+  %[1]s cloud grants list ACCOUNT
+  %[1]s cloud grants add ACCOUNT --principal-type user|team --principal-id ID --actions A,B [--resource-kind K --resource-ref R] [--expires-in 720h]
+  %[1]s cloud grants update ACCOUNT GRANT [--actions A,B] [--expires-in 720h]
+  %[1]s cloud grants rm ACCOUNT GRANT
+  %[1]s cloud instances events ACCOUNT INSTANCE
   %[1]s cloud instances list ACCOUNT [--region R]
   %[1]s cloud instances show|start|stop|soft-stop|reboot|soft-reboot|rm ACCOUNT INSTANCE
   %[1]s cloud instances resize ACCOUNT INSTANCE [--type T] [--ocpus N] [--memory-gb N]
   %[1]s cloud instances tag ACCOUNT INSTANCE KEY=VALUE...
   %[1]s cloud spend ACCOUNT [--refresh]
+  %[1]s cloud spend ACCOUNT --instance-type T [--region R]   price of one instance type before creating it
   %[1]s cloud aws link-kit --trusted-principal ARN [--role-name N] [--region R] [--template-url URL] [--guard-policy ARN]
   %[1]s cloud aws sso login --start-url URL --sso-region R [--account-id ID --role-name N --name LABEL] | --relogin ACCOUNT
   %[1]s cloud aws vault-kit --account-id ID --vault-principal ARN [--role-name N] [--mount M] [--vault-role R] [--namespace NS] [--region R]
@@ -286,6 +293,20 @@ func runCloudInstances(prog string, args []string, stdout, stderr io.Writer, loo
 			return rows, func() {
 				printCloudTable(stdout, []string{"ID", "NAME", "REGION", "STATE", "SHAPE", "IP", "MANAGED"}, rows, "id", "name", "region", "state", "shape", "public_ipv4", "managed")
 			}, err
+		case verb == "events":
+			var out cloudInstanceEvents
+			err := c.CloudRequest(ctx, "GET", "/"+url.PathEscape(pos[0])+"/instances/"+url.PathEscape(pos[1])+"/events", nil, &out)
+			return out, func() {
+				if out.State != "ok" {
+					_, _ = fmt.Fprintln(stdout, "this provider does not report instance events")
+					return
+				}
+				if len(out.Events) == 0 {
+					_, _ = fmt.Fprintf(stdout, "no events since %s\n", out.Since)
+					return
+				}
+				printCloudTable(stdout, []string{"TIME", "KIND", "STATUS", "MESSAGE"}, out.Events, "time", "kind", "status", "message")
+			}, err
 		case verb == "show":
 			var out cloudRow
 			err := c.CloudRequest(ctx, "GET", inst, nil, &out)
@@ -321,9 +342,18 @@ func runCloudInstances(prog string, args []string, stdout, stderr io.Writer, loo
 	})
 }
 
+type cloudInstanceEvents struct {
+	State  string     `json:"state"`
+	Since  string     `json:"since"`
+	Events []cloudRow `json:"events"`
+}
+
 func runCloudSpend(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var refresh bool
+	var itype, region string
 	setup := func(fs *flag.FlagSet) {
+		fs.StringVar(&itype, "instance-type", "", "estimate the price of this instance type instead of showing spend")
+		fs.StringVar(&region, "region", "", "region for --instance-type")
 		fs.BoolVar(&refresh, "refresh", false, "force a provider refresh (rate limited)")
 	}
 	return cloudCall(prog, "cloud spend", args, stdout, stderr, lookupEnv, setup, func(c *apiclient.Client, pos []string, _ outputFlags) (any, func(), error) {
@@ -331,6 +361,13 @@ func runCloudSpend(prog string, args []string, stdout, stderr io.Writer, lookupE
 			return nil, nil, fmt.Errorf("an account ID is required")
 		}
 		var out cloudRow
+		if itype != "" {
+			q := url.Values{"instance_type": {itype}, "region": {region}}
+			err := c.CloudRequest(context.Background(), "GET", "/"+url.PathEscape(pos[0])+"/spend/estimate?"+q.Encode(), nil, &out)
+			return out, func() {
+				printCloudTable(stdout, []string{"HOURLY", "MONTHLY", "CURRENCY", "ESTIMATED"}, []cloudRow{out}, "hourly", "monthly", "currency", "estimated")
+			}, err
+		}
 		method, path := "GET", "/"+url.PathEscape(pos[0])+"/spend"
 		if refresh {
 			method, path = "POST", path+"/refresh"
@@ -491,5 +528,80 @@ func runCloudOraclePolicyKit(prog string, args []string, stdout, stderr io.Write
 				}
 			}
 		}, err
+	})
+}
+
+func runCloudGrants(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) == 0 {
+		_, _ = fmt.Fprint(stderr, cloudAccountsUsage(prog))
+		return exitUsage
+	}
+	verb, rest := args[0], args[1:]
+	need := 2
+	switch verb {
+	case "-h", "--help", "help":
+		_, _ = fmt.Fprint(stdout, cloudAccountsUsage(prog))
+		return exitOK
+	case "list", "add":
+		need = 1
+	case "update", "rm":
+	default:
+		_, _ = fmt.Fprintf(stderr, "%s: unknown cloud grants subcommand %q\n\n%s", prog, verb, cloudAccountsUsage(prog))
+		return exitUsage
+	}
+	var principalType, principalID, actions, kind, ref, expiresIn string
+	setup := func(fs *flag.FlagSet) {
+		fs.StringVar(&actions, "actions", "", "comma separated actions the grant allows")
+		fs.StringVar(&expiresIn, "expires-in", "", "how long the grant lasts, for example 720h")
+		if verb == "add" {
+			fs.StringVar(&principalType, "principal-type", "user", "user or team")
+			fs.StringVar(&principalID, "principal-id", "", "user or team id")
+			fs.StringVar(&kind, "resource-kind", "", "account (default), compartment or instance")
+			fs.StringVar(&ref, "resource-ref", "", "compartment or instance id the grant is limited to")
+		}
+	}
+	ctx := context.Background()
+	return cloudCall(prog, "cloud grants "+verb, rest, stdout, stderr, lookupEnv, setup, func(c *apiclient.Client, pos []string, _ outputFlags) (any, func(), error) {
+		if len(pos) != need {
+			return nil, nil, fmt.Errorf("expected an account ID%s", map[int]string{2: " and a grant ID"}[need])
+		}
+		base := "/" + url.PathEscape(pos[0]) + "/grants"
+		body := cloudRow{}
+		if actions != "" {
+			body["actions"] = strings.Split(actions, ",")
+		}
+		if expiresIn != "" {
+			d, err := time.ParseDuration(expiresIn)
+			if err != nil || d <= 0 {
+				return nil, nil, newValidationError("--expires-in must be a positive duration such as 720h")
+			}
+			body["expires_at"] = time.Now().UTC().Add(d).Format(time.RFC3339)
+		}
+		head := []string{"ID", "TYPE", "PRINCIPAL", "SCOPE", "REF", "ACTIONS", "EXPIRES"}
+		keys := []string{"id", "principal_type", "principal_id", "resource_kind", "resource_ref", "actions", "expires_at"}
+		var out cloudRow
+		var err error
+		switch verb {
+		case "list":
+			var rows []cloudRow
+			err = c.CloudRequest(ctx, "GET", base, nil, &rows)
+			return rows, func() { printCloudTable(stdout, head, rows, keys...) }, err
+		case "add":
+			if principalID == "" || actions == "" {
+				return nil, nil, newValidationError("--principal-id and --actions are required")
+			}
+			body["principal_type"], body["principal_id"] = principalType, principalID
+			body["resource_kind"], body["resource_ref"] = kind, ref
+			err = c.CloudRequest(ctx, "POST", base, body, &out)
+		case "update":
+			if len(body) == 0 {
+				return nil, nil, newValidationError("give --actions or --expires-in")
+			}
+			err = c.CloudRequest(ctx, "PATCH", base+"/"+url.PathEscape(pos[1]), body, &out)
+		case "rm":
+			err = c.CloudRequest(ctx, "DELETE", base+"/"+url.PathEscape(pos[1]), nil, nil)
+			return map[string]string{"removed": pos[1]}, func() { _, _ = fmt.Fprintf(stdout, "%s: removed\n", pos[1]) }, err
+		}
+		return out, func() { printCloudTable(stdout, head, []cloudRow{out}, keys...) }, err
 	})
 }

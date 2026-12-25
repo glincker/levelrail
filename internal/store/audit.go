@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
@@ -83,12 +84,31 @@ func NewAuditEntryID() (string, error) {
 	return auditEntryIDPrefix + base64.RawURLEncoding.EncodeToString(buf), nil
 }
 
+// EnvAuditSaveTimeout bounds one audit save (a Go duration).
+const EnvAuditSaveTimeout = "APP_AUDIT_SAVE_TIMEOUT"
+
+// defaultAuditSaveTimeout leaves room above the 5s busy_timeout pragma.
+const defaultAuditSaveTimeout = 15 * time.Second
+
+// AuditSaveContext keeps ctx values but not its cancellation, so a client that
+// disconnects cannot lose a row for work that already ran.
+func AuditSaveContext(ctx context.Context) (context.Context, context.CancelFunc) {
+	timeout := defaultAuditSaveTimeout
+	if d, err := time.ParseDuration(os.Getenv(EnvAuditSaveTimeout)); err == nil && d > 0 {
+		timeout = d
+	}
+	return context.WithTimeout(context.WithoutCancel(ctx), timeout)
+}
+
 // SaveAuditEntry inserts a new audit log row. Insert-only, like
 // SaveDeployAttempt: an audit log has no update or delete path through
 // the app, an entry ID is minted fresh by every caller, and a duplicate
 // ID would only ever indicate a caller bug, left to fail on the primary
-// key constraint rather than silently overwriting history.
+// key constraint rather than silently overwriting history. It ignores the
+// caller's cancellation, see AuditSaveContext.
 func (db *DB) SaveAuditEntry(ctx context.Context, e AuditEntry) error {
+	ctx, cancel := AuditSaveContext(ctx)
+	defer cancel()
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: begin audit write: %w", err)

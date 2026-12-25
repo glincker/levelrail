@@ -180,3 +180,16 @@ func TestSetupGuideFollowsRealState(t *testing.T) {
 		t.Fatalf("public_address with http url = (%s, %q), want in_progress/http_only", s.State, s.Reason)
 	}
 }
+
+func TestSetupGuideCountsStaticSiteAsFirstDeploy(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveStaticSite(context.Background(), store.StaticSite{Name: "docs", Domains: []string{"docs.example.com"}, RootDir: t.TempDir()}); err != nil {
+		t.Fatalf("save static site: %v", err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/setup/guide", ""))
+	if s := guideStep(t, decodeGuide(t, rec), setupguide.StepFirstApp); s.State != setupguide.StateDone {
+		t.Fatalf("first_app with only a static site = %s, want done", s.State)
+	}
+}

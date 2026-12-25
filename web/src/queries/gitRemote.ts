@@ -8,7 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import type { GitRemoteResource } from '../types/gitRemote'
+import type { ComposeProfiles, GitRemoteResource } from '../types/gitRemote'
 
 export const gitRemoteKeys = {
   detail: (name: string) => ['git-remote', name] as const,
@@ -81,5 +81,39 @@ export function useRevokeGitRemote(name: string) {
       request<void>(path(name), { method: 'DELETE' }, 'revoke remote'),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: gitRemoteKeys.detail(name) }),
+  })
+}
+
+function profilesPath(name: string): string {
+  return `/api/v1/apps/${encodeURIComponent(name)}/compose-profiles`
+}
+
+export function useComposeProfiles(name: string) {
+  return useQuery({
+    queryKey: ['compose-profiles', name],
+    queryFn: () =>
+      request<ComposeProfiles>(
+        profilesPath(name),
+        undefined,
+        'load compose profiles',
+      ),
+  })
+}
+
+export function useSetComposeProfiles(name: string) {
+  const queryClient = useQueryClient()
+  return useMutation<ComposeProfiles, ApiError, string[]>({
+    mutationFn: (profiles) =>
+      request<ComposeProfiles>(
+        profilesPath(name),
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ profiles }),
+        },
+        'save compose profiles',
+      ),
+    onSuccess: (res) =>
+      queryClient.setQueryData(['compose-profiles', name], res),
   })
 }

@@ -1,6 +1,6 @@
 {
   "title": "基础镜像",
-  "description": "当基础镜像标签变化时，重新构建正在运行的提交。不会自动重建。",
+  "description": "当基础镜像标签变化时，重新构建正在运行的提交。",
   "none": "尚未记录基础镜像。下一次 Dockerfile 构建会记录。",
   "scheduleOff": "定时检查已关闭。",
   "findings": "严重 {{critical}} 变为 {{newCritical}}，高危 {{high}} 变为 {{newHigh}}",
@@ -24,5 +24,50 @@
     "deployPending": "已有部署正在运行或排队。",
     "protected": "受保护环境：请推送到分支，让部署经过审批。",
     "noBuilder": "此处未配置构建。"
+  },
+  "auto": {
+    "title": "有安全修复时重新构建",
+    "description": "确认修复后自动重新构建。如果 {{minutes}} 分钟后应用不健康，将恢复上一个版本。",
+    "saved": "已保存。",
+    "loadFailed": "无法加载自动重新构建设置。",
+    "retry": "重试",
+    "noPermission": "需要部署权限才能更改。",
+    "window": {
+      "label": "更新窗口 (UTC)",
+      "any": "任何时间",
+      "nightly": "每晚 03:00 起",
+      "weekends": "周末 03:00 起",
+      "shared": "镜像自动更新使用同一窗口。"
+    },
+    "blocked": {
+      "noFix": "已开启。目前没有已确认的安全修复。",
+      "checksOff": "基础镜像的定期检查已关闭，因此无法发现修复。",
+      "scanOff": "请开启漏洞扫描。它用于确认新的基础镜像是安全修复。",
+      "limitOff": "此实例已关闭自动重新构建。",
+      "hourlyLimit": "等待中：已达到每小时自动重新构建上限。",
+      "stopped": "应用已停止或处于休眠状态。",
+      "protected": "受保护：请手动或通过审批重新构建。",
+      "publishLocked": "此应用的发布已锁定。",
+      "rolledBack": "此修复已尝试过并已回滚。如需重试，请手动重新构建。",
+      "noRollback": "运行中的版本没有可回退的固定镜像。部署一次即可创建。",
+      "cooldown": "最近刚重新构建过。下次最早时间：{{time}}。",
+      "window": "修复已就绪。正在等待更新窗口。",
+      "frozen": "修复已就绪。正在等待部署冻结结束。",
+      "nodeFull": "节点空间不足。",
+      "unhealthy": "应用目前不健康，无法判断重新构建的结果。"
+    },
+    "run": {
+      "running": "安全重新构建进行中，开始于 {{time}}。",
+      "applied": "{{time}} 的安全重新构建已上线且健康。",
+      "rolledBack": "{{time}} 的安全重新构建未通过健康检查。已恢复上一个版本。",
+      "failed": "{{time}} 的安全重新构建失败。",
+      "superseded": "{{time}} 的安全重新构建已被替换或停止。",
+      "inconclusive": "{{time}} 的安全重新构建已上线，但无法确认其健康状态。"
+    },
+    "failure": {
+      "buildFailed": "构建失败，运行中的版本未受影响。",
+      "notQueued": "无法加入队列。",
+      "rollbackUnavailable": "上一个镜像已不存在。请立即检查应用。"
+    }
   }
 }

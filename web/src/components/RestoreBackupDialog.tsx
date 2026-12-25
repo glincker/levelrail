@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { UseMutationResult } from '@tanstack/react-query'
 import { RestoreGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -59,6 +59,8 @@ export function ConfirmRestoreDialog({
   backupId,
   triggerRestore,
   previewDatabase,
+  preview,
+  onClose,
   note,
 }: {
   target: string
@@ -67,8 +69,12 @@ export function ConfirmRestoreDialog({
   confirmButtonLabel: string
   backupId: string
   triggerRestore: UseMutationResult<RestoreHistoryRecord, ApiError, string>
-  // Set for database restores only: volumes have no preview endpoint yet.
+  // Set for database restores only; a volume passes its own preview.
   previewDatabase?: string
+  // Mounted only while the dialog is open, so closing it cancels the work.
+  preview?: ReactNode
+  // Runs whenever the dialog closes, so a caller can drop its own confirmations.
+  onClose?: () => void
   note?: string
 }) {
   const [open, setOpen] = useState(false)
@@ -79,6 +85,7 @@ export function ConfirmRestoreDialog({
     if (!next) {
       setConfirmText('')
       triggerRestore.reset()
+      onClose?.()
     }
   }
 
@@ -99,7 +106,7 @@ export function ConfirmRestoreDialog({
       <ModalShell
         open={open}
         onOpenChange={handleOpenChange}
-        size="sm"
+        size={preview ? 'md' : 'sm'}
         title={
           <span className="flex items-center gap-1.5 text-destructive">
             <TriangleAlertGlassIcon
@@ -128,6 +135,7 @@ export function ConfirmRestoreDialog({
               backupId={backupId}
             />
           ) : null}
+          {open ? preview : null}
           <Field>
             <FieldLabel htmlFor={confirmInputId}>
               Type &ldquo;{target}&rdquo; to confirm
@@ -166,6 +174,7 @@ export function ConfirmRestoreDialog({
                   onSuccess: () => {
                     setOpen(false)
                     setConfirmText('')
+                    onClose?.()
                     toast.add({
                       title: 'Restore started.',
                       description:

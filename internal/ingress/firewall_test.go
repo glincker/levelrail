@@ -14,6 +14,7 @@ import (
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 
 	"github.com/glincker/levelrail/internal/edgefw"
+	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
 func firewallFixture(t *testing.T, rules []edgefw.Rule, s edgefw.Settings) *firewallModule {
@@ -204,5 +205,29 @@ func TestBuildRoutesConfig_FirewallRouteFirst(t *testing.T) {
 	}
 	if h, ok := routes[0].Handle[0].(FirewallHandler); !ok || h.Handler != "levelrail_firewall" {
 		t.Fatalf("first handler = %+v", routes[0].Handle[0])
+	}
+}
+
+func TestFirewallModule_CertValidationMeetsAttackLimits(t *testing.T) {
+	s := edgefw.DefaultSettings()
+	now := time.Now()
+	until := now.Add(time.Hour)
+	s.AttackUntil = &until
+	m := firewallFixture(t, nil, s)
+	eff := trafficpolicy.Shield{UnderAttackUntil: &until}.Effective(now, m.limits)
+	for range eff.Burst + eff.RatePerMinute + 2 {
+		if fwDo(m, http.MethodGet, "/.well-known/acme-challenge/token-1", "198.51.100.88:1", "x", nil, "").Code == http.StatusTooManyRequests {
+			return
+		}
+	}
+	t.Fatal("the validation path was never limited in attack mode")
+}
+
+func TestFirewallModule_EmptyPathIsRoot(t *testing.T) {
+	m := firewallFixture(t, []edgefw.Rule{
+		fwRule("deny", 1, edgefw.ActionDeny, edgefw.Condition{Field: edgefw.FieldPath, Op: edgefw.OpStartsWith, Value: "/"}),
+	}, edgefw.DefaultSettings())
+	if got := fwDo(m, http.MethodGet, "http://a.example.com", "198.51.100.31:1", "x", nil, "").Code; got != http.StatusForbidden {
+		t.Fatalf("a request without a path got %d, want 403", got)
 	}
 }

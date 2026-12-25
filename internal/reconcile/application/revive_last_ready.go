@@ -109,6 +109,10 @@ func (c *Controller) reviveIfDead(ctx context.Context, targets []string, desired
 		slog.Warn("reconcile: revive previous release: network", slog.String("service", c.serviceName), slog.String("error", err.Error()))
 		return
 	}
+	// Before the start, so the port it gets is the one it keeps.
+	if _, err := c.restoreNames(ctx, *pick, desired); err != nil {
+		slog.Warn("reconcile: revive previous release: network names", slog.String("service", c.serviceName), slog.String("container", pick.Name), slog.String("error", err.Error()))
+	}
 	if err := c.startContainer(ctx, pick.ID); err != nil {
 		slog.Warn("reconcile: revive previous release failed", slog.String("service", c.serviceName), slog.String("container", pick.Name), slog.String("error", err.Error()))
 		return

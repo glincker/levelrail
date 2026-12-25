@@ -101,6 +101,7 @@
       "waiting": "待機中"
     },
     "blocker": {
+      "node_offline": "オフラインのサーバーを待機中",
       "slot": "ビルドスロット待ち",
       "project_slot": "プロジェクトのビルドスロット待ち",
       "memory_pressure": "メモリ逼迫のため保留",

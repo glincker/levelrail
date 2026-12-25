@@ -15,6 +15,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/webhook"
 )
 
 // fakeGitHub is an httptest GitHub: it answers the three calls comment
@@ -34,7 +35,7 @@ type fakeGitHub struct {
 
 func newFakeGitHub(t *testing.T) (*fakeGitHub, *httptest.Server) {
 	t.Helper()
-	f := &fakeGitHub{perms: map[string]string{"octo": "write"}, pr: prCmdOpenPR("org/web", "main")}
+	f := &fakeGitHub{perms: map[string]string{"octo": "write"}, pr: prCmdOpenPR("org/web")}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		f.mu.Lock()
 		defer f.mu.Unlock()
@@ -81,11 +82,11 @@ func newFakeGitHub(t *testing.T) (*fakeGitHub, *httptest.Server) {
 	return f, srv
 }
 
-func prCmdOpenPR(headRepo, baseRef string) map[string]any {
+func prCmdOpenPR(headRepo string) map[string]any {
 	return map[string]any{
 		"number": 7, "state": "open", "merged": false,
 		"head": map[string]any{"ref": "feature-x", "sha": "sha1", "repo": map[string]any{"full_name": headRepo}},
-		"base": map[string]any{"ref": baseRef, "repo": map[string]any{"full_name": "org/web"}},
+		"base": map[string]any{"ref": "main", "repo": map[string]any{"full_name": "org/web"}},
 	}
 }
 
@@ -559,6 +560,19 @@ func TestPRComment_RateLimits(t *testing.T) {
 		f.send(commentOpts{body: "/levelrail status", login: "other"})
 		if f.gh.replyCount() != 3 {
 			t.Errorf("a second user was throttled by the first one's budget")
+		}
+	})
+	t.Run("same login on another forge has its own budget", func(t *testing.T) {
+		cfg := testPRCommentConfig()
+		cfg.PerUserPerMinute = 1
+		f := newPRCmdFixture(t, cfg, true)
+		other := webhook.IssueCommentEvent{Provider: webhook.CommentProviderGitea, Commenter: "octo", CommenterID: 5}
+		for _, key := range []string{"octo", prCommenterKey("https://git.example.com", other)} {
+			f.rt.prCommands.perUser.allow(key)
+		}
+		f.send(commentOpts{body: "/levelrail status"})
+		if f.gh.replyCount() != 1 {
+			t.Errorf("replies = %d, want 1: another forge's account spent this budget", f.gh.replyCount())
 		}
 	})
 	t.Run("per pull request", func(t *testing.T) {

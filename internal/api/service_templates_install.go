@@ -38,6 +38,11 @@ type templateInstallRequest struct {
 	ManagedDatabase bool `json:"managed_database,omitempty"`
 	// DatabaseName names the managed database; derived from the app name when empty.
 	DatabaseName string `json:"database_name,omitempty"`
+	// Mail sends the template's mail through a connected provider. It needs a root account.
+	Mail *templateMailRequest `json:"mail,omitempty"`
+	// HoldSetup keeps the app behind the built-in sign-in until its setup is done. When it is
+	// left out, only a template whose first visitor becomes the administrator is held.
+	HoldSetup *bool `json:"hold_setup,omitempty"`
 }
 
 func manifestIcon(m *catalog.Manifest) string {
@@ -161,6 +166,10 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
+	setup, ok := rt.planTemplateSetup(w, r, name, catalog.AccessFor(tpl), catalog.MailFor(tpl), req.HoldSetup, req.Mail)
+	if !ok {
+		return
+	}
 	body, grants, interpEnv, ok := rt.renderTemplateInstall(w, r, tpl, req)
 	if !ok {
 		return
@@ -200,7 +209,7 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 	if dbName != "" {
 		deployW = failed
 	}
-	resp, ok := rt.lockedComposeDeploy(deployW, r, name, body, composeDeployOpts{source: store.ComposeRevisionSourceTemplate, templateID: tpl.ID, projectID: req.ProjectID, interpEnv: interpEnv, capGrants: catalog.CapGrantMap(grants), node: target, databaseLinks: links})
+	resp, ok := rt.lockedComposeDeploy(deployW, r, name, body, composeDeployOpts{source: store.ComposeRevisionSourceTemplate, templateID: tpl.ID, projectID: req.ProjectID, interpEnv: interpEnv, capGrants: catalog.CapGrantMap(grants), node: target, databaseLinks: links, setup: setup})
 	if !ok {
 		if dbName != "" {
 			rt.failManagedInstall(w, r, failed, dbName)

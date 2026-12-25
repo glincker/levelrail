@@ -242,6 +242,10 @@ func (rn *run) explain(c *Check) {
 	if c.State == StatePass || c.State == StateSkipped {
 		return
 	}
+	// These carry their own cause and fix; the generic steps would mislead.
+	if (c.ID == IDAppRunning && rn.facts.AppState.DockerDown) || (c.ID == IDDNSPointsHere && c.State == StateUnavailable) {
+		return
+	}
 	e, ok := explainTable[c.ID]
 	if !ok {
 		return
@@ -252,7 +256,7 @@ func (rn *run) explain(c *Check) {
 	}
 	c.Evidence = rn.evidence(c)
 
-	g := guideCtx{domain: rn.facts.Domain, app: rn.facts.App, provider: rn.providerFor(), server: firstOr(rn.facts.ServerIPs, "")}
+	g := guideCtx{domain: rn.facts.Domain, app: rn.facts.App, provider: rn.providerFor(), server: firstOr(UsableTargets(rn.facts.ServerIPs), "")}
 	if recs := PlanRecords(rn.facts.Domain, rn.facts.ServerIPs, rn.facts.ServerHost); len(recs) > 0 {
 		g.rec = &recs[0]
 	}

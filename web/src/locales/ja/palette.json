@@ -6,6 +6,7 @@
   "filtersLabel": "検索フィルター",
   "removeChip": "フィルター{{chip}}を削除",
   "groups": {
+    "Alternatives": "代わりに試す",
     "Suggested": "おすすめ",
     "Recent": "最近",
     "Domain actions": "ドメインの操作",
@@ -35,7 +36,13 @@
     "Page actions": "Page actions",
     "Jump": "Jump to",
     "Problems": "要対応",
-    "Best": "ページと設定"
+    "Best": "ページと設定",
+    "Intent": "最適な一致"
+  },
+  "broken": {
+    "diagnose": "{{name}} を診断",
+    "none": "失敗しているものはありません",
+    "noneHint": "デプロイ一覧で最近のリリースを確認できます。"
   },
   "kind": {
     "app": "アプリ",
@@ -56,7 +63,9 @@
     "certificate": "証明書",
     "backup-target": "バックアップ先",
     "tailscale": "Tailscale",
-    "env-var": "環境変数"
+    "env-var": "環境変数",
+    "static-site": "静的サイト",
+    "scheduled-task": "スケジュールタスク"
   },
   "showAll": "{{count}}件すべてを表示",
   "loading": "検索中...",
@@ -255,7 +264,8 @@
     "restart": "再起動",
     "status": "状態",
     "url": "URL",
-    "image": "イメージ"
+    "image": "イメージ",
+    "nav-recover": "失敗したバックアップ、ジョブ、関数、Webhook、パイプラインを再実行します。"
   },
   "modes": {
     "docs": {
@@ -399,7 +409,9 @@
     "checkTls": "Check TLS for {{name}}",
     "reissueCert": "Re-issue the certificate for {{name}}",
     "cordoned": "Cordoned \"{{name}}\".",
-    "uncordoned": "Uncordoned \"{{name}}\"."
+    "uncordoned": "Uncordoned \"{{name}}\".",
+    "stop": "{{name}} を停止",
+    "start": "{{name}} を起動"
   },
   "problems": {
     "open": "開く",
@@ -434,6 +446,9 @@
     "area": "設定 › {{area}}"
   },
   "fallback": {
+    "didYouMean": "もしかして「{{term}}」ですか？",
+    "fewerWords": "「{{term}}」を検索",
+    "logs": "ログで「{{term}}」を検索",
     "docs": "ドキュメントで「{{term}}」を検索",
     "settings": "すべての設定を見る"
   },
@@ -484,6 +499,24 @@
       "users": "ユーザー",
       "updates": "更新",
       "general": "全般"
+    }
+  },
+  "interpretation": {
+    "page": "このページ: {{name}}",
+    "removePage": "このページの {{name}} を使わない",
+    "label": "解釈内容",
+    "remove": "{{type}} {{value}} を削除",
+    "part": {
+      "verb": "操作",
+      "kind": "種類",
+      "state": "状態",
+      "time": "期間",
+      "domain": "ドメイン",
+      "app": "アプリ",
+      "env": "環境",
+      "tag": "タグ",
+      "node": "ノード",
+      "text": "語句"
     }
   }
 }

@@ -75,6 +75,8 @@ type DesiredDatabase struct {
 	// Set once on insert and never changed by SaveDesiredDatabase.
 	InstanceID string
 	CreatedAt  string
+	// UpdatedAt moves on every save of the desired state, never on what a reconcile pass observes.
+	UpdatedAt string
 	// WALRoot keys this incarnation's shipped WAL; empty for databases created before it, which keep the name.
 	WALRoot string
 	// NodeID: see DesiredService.NodeID's own doc comment, identical
@@ -253,29 +255,42 @@ var ErrDatabaseExists = errors.New("store: database already exists")
 // CreateDesiredDatabase inserts a new database and fails with ErrDatabaseExists
 // if the name is taken, so two concurrent creates cannot both win.
 func (db *DB) CreateDesiredDatabase(ctx context.Context, d DesiredDatabase) error {
+	if err := db.checkNewDatabaseName(ctx, d.Name); err != nil {
+		return err
+	}
 	if err := db.checkNewNameKind(ctx, d.Name, NameKindDatabase); err != nil {
 		return err
 	}
+	_, err := insertDesiredDatabase(ctx, db, d)
+	return err
+}
+
+type execContexter interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+}
+
+// insertDesiredDatabase inserts d on ex and returns its instance ID, or ErrDatabaseExists when the name is taken.
+func insertDesiredDatabase(ctx context.Context, ex execContexter, d DesiredDatabase) (string, error) {
 	resourcesJSON, err := json.Marshal(d.Resources)
 	if err != nil {
-		return fmt.Errorf("store: marshal resources for database %q: %w", d.Name, err)
+		return "", fmt.Errorf("store: marshal resources for database %q: %w", d.Name, err)
 	}
 	instanceID, err := newDatabaseInstanceID()
 	if err != nil {
-		return fmt.Errorf("store: create desired database %q: %w", d.Name, err)
+		return "", fmt.Errorf("store: create desired database %q: %w", d.Name, err)
 	}
-	res, err := db.ExecContext(ctx, `
+	res, err := ex.ExecContext(ctx, `
 		INSERT INTO desired_databases (name, engine, version, resources, node_id, project_id, existing_volume, volume_resolved, instance_id, wal_root, suspended, created_at, updated_at)
 		VALUES (?, ?, ?, ?, '', NULL, ?, 0, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 		ON CONFLICT (name) DO NOTHING
 	`, d.Name, d.Engine, d.Version, string(resourcesJSON), d.ExistingVolume, instanceID, newWALRoot(d.Name, instanceID), d.Suspended)
 	if err != nil {
-		return fmt.Errorf("store: create desired database %q: %w", d.Name, err)
+		return "", fmt.Errorf("store: create desired database %q: %w", d.Name, err)
 	}
 	if n, err := res.RowsAffected(); err == nil && n == 0 {
-		return ErrDatabaseExists
+		return "", ErrDatabaseExists
 	}
-	return nil
+	return instanceID, nil
 }
 
 func newWALRoot(name, instanceID string) string { return name + "/i-" + instanceID }
@@ -323,12 +338,13 @@ func (d DesiredDatabase) OwnsBackup(instanceID, startedAt string) bool {
 }
 
 // UpdateDatabaseNode is DesiredDatabase's counterpart to
-// UpdateServiceNode. A database with copies only moves by promotion.
+// UpdateServiceNode. A database with copies only moves by promotion, and one
+// being upgraded stays: its snapshot is on the server the upgrade started on.
 func (db *DB) UpdateDatabaseNode(ctx context.Context, name, nodeID string) error {
 	res, err := db.ExecContext(ctx, `
 		UPDATE desired_databases SET node_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-		WHERE name = ? AND (has_writer_fence = 0 OR COALESCE(node_id, '') = ?)
-	`, nodeID, name, nodeID)
+		WHERE name = ? AND (COALESCE(node_id, '') = ? OR (has_writer_fence = 0 AND NOT `+databaseUpgradeOpen+`))
+	`, nodeID, name, nodeID, name, name)
 	if err != nil {
 		return fmt.Errorf("store: update node for database %q: %w", name, err)
 	}
@@ -339,6 +355,13 @@ func (db *DB) UpdateDatabaseNode(ctx context.Context, name, nodeID string) error
 	if n == 0 {
 		if _, err := db.GetDesiredDatabase(ctx, name); err != nil {
 			return err
+		}
+		var upgrading bool
+		if err := db.QueryRowContext(ctx, `SELECT `+databaseUpgradeOpen, name, name).Scan(&upgrading); err != nil {
+			return fmt.Errorf("store: update node for database %q: check upgrades: %w", name, err)
+		}
+		if upgrading {
+			return ErrDatabaseUpgradeActive
 		}
 		return ErrDatabaseHasCopies
 	}
@@ -401,6 +424,32 @@ func (db *DB) UpdateDatabaseSuspended(ctx context.Context, name string, suspende
 		return fmt.Errorf("store: update suspended for database %q: commit: %w", name, err)
 	}
 	return nil
+}
+
+// StartDatabaseUnlessUpgrading clears Suspended for everyone but the upgrade runner. The upgrade
+// check is part of the update, so an attempt that opens meanwhile cannot be missed.
+func (db *DB) StartDatabaseUnlessUpgrading(ctx context.Context, name string) error {
+	res, err := db.ExecContext(ctx, `
+		UPDATE desired_databases SET suspended = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		WHERE name = ? AND NOT `+databaseUpgradeOpen, name, name, name)
+	if err != nil {
+		return fmt.Errorf("store: start database %q: %w", name, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("store: start database %q: rows affected: %w", name, err)
+	}
+	if n > 0 {
+		return nil
+	}
+	var exists bool
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM desired_databases WHERE name = ?)`, name).Scan(&exists); err != nil {
+		return fmt.Errorf("store: start database %q: %w", name, err)
+	}
+	if !exists {
+		return ErrDatabaseNotFound
+	}
+	return ErrDatabaseUpgradeActive
 }
 
 // SetDatabasePITR turns point-in-time restore on or off for name.
@@ -492,7 +541,8 @@ func (db *DB) DeleteDesiredDatabase(ctx context.Context, name string) error {
 		  AND NOT EXISTS (SELECT 1 FROM database_branches WHERE parent_name = ? AND `+branchLiveFilter+`)
 		  AND NOT EXISTS (SELECT 1 FROM database_branches WHERE database_name = ? AND protected = 1)
 		  AND NOT EXISTS (SELECT 1 FROM db_upgrade_runs WHERE database_name = ? AND state NOT IN (?, ?, ?))
-	`, name, name, name, name, DBUpgradeStateSucceeded, DBUpgradeStateReverted, DBUpgradeStateFailed)
+		  AND NOT `+majorUpgradeRunning+`
+	`, name, name, name, name, DBUpgradeStateSucceeded, DBUpgradeStateReverted, DBUpgradeStateFailed, name)
 	if err != nil {
 		return fmt.Errorf("store: delete desired database %q: %w", name, err)
 	}
@@ -508,12 +558,13 @@ func (db *DB) DeleteDesiredDatabase(ctx context.Context, name string) error {
 		}
 		return ErrDatabaseNotFound
 	}
-	// Copies, fences and query watches must not outlive the name: a new database reusing it would inherit them.
+	// Copies, fences, query watches and scheduled SQL must not outlive the name: a new database reusing it would inherit them.
 	for _, q := range []string{
 		`DELETE FROM database_provision_events WHERE database_name = ?`,
 		`DELETE FROM database_copies WHERE database_name = ?`,
 		`DELETE FROM database_fences WHERE database_name = ?`,
 		`DELETE FROM database_query_watches WHERE database_name = ?`,
+		`DELETE FROM database_sql_schedules WHERE database_name = ?`,
 	} {
 		if _, err := tx.ExecContext(ctx, q, name); err != nil {
 			return fmt.Errorf("store: delete desired database %q: cleanup: %w", name, err)
@@ -866,7 +917,7 @@ func (db *DB) ListScheduledDatabases(ctx context.Context) ([]DesiredDatabase, er
 // ListDesiredDatabasesByNode, ListDesiredDatabasesByProject,
 // ListScheduledDatabases), the database-kind counterpart to
 // desiredServiceColumns in service.go.
-const desiredDatabaseColumns = "name, engine, version, instance_id, created_at, wal_root, node_id, project_id, backup_target_id, backup_schedule, backup_retain, backup_retain_days, publicly_accessible, public_port, public_bind_address, resources, suspended, pitr_enabled, pitr_enabled_at, existing_volume, volume_resolved, pooler_enabled, pooler_pool_size, pooler_max_client_conn, base_backup_schedule, base_backup_target_id, backup_paused, engine_params, backup_skipped_at, backup_skip_reason, has_writer_fence, oplog_target_id, oplog_enabled_at, oplog_retention_days"
+const desiredDatabaseColumns = "name, engine, version, instance_id, created_at, updated_at, wal_root, node_id, project_id, backup_target_id, backup_schedule, backup_retain, backup_retain_days, publicly_accessible, public_port, public_bind_address, resources, suspended, pitr_enabled, pitr_enabled_at, existing_volume, volume_resolved, pooler_enabled, pooler_pool_size, pooler_max_client_conn, base_backup_schedule, base_backup_target_id, backup_paused, engine_params, backup_skipped_at, backup_skip_reason, has_writer_fence, oplog_target_id, oplog_enabled_at, oplog_retention_days"
 
 // scanDesiredDatabase reads the column shape desiredDatabaseColumns
 // selects, via either row.Scan or rows.Scan (same signature), so the
@@ -885,7 +936,7 @@ func scanDesiredDatabase(scan func(dest ...any) error) (*DesiredDatabase, error)
 		pitrEnabled               bool
 		engineParamsJSON          string
 	)
-	if err := scan(&d.Name, &d.Engine, &d.Version, &d.InstanceID, &d.CreatedAt, &d.WALRoot, &d.NodeID, &projectID, &backupTargetID, &d.BackupSchedule, &d.BackupRetain, &d.BackupRetainDays, &publiclyAccessible, &publicPort, &publicBindAddress, &resourcesJSON, &suspended, &pitrEnabled, &d.PITREnabledAt, &d.ExistingVolume, &d.VolumeResolved, &d.PoolerEnabled, &d.PoolerPoolSize, &d.PoolerMaxClientConn, &d.BaseBackupSchedule, &d.BaseBackupTargetID, &d.BackupPaused, &engineParamsJSON, &d.BackupSkippedAt, &d.BackupSkipReason, &d.HasWriterFence, &d.OplogTargetID, &d.OplogEnabledAt, &d.OplogRetentionDays); err != nil {
+	if err := scan(&d.Name, &d.Engine, &d.Version, &d.InstanceID, &d.CreatedAt, &d.UpdatedAt, &d.WALRoot, &d.NodeID, &projectID, &backupTargetID, &d.BackupSchedule, &d.BackupRetain, &d.BackupRetainDays, &publiclyAccessible, &publicPort, &publicBindAddress, &resourcesJSON, &suspended, &pitrEnabled, &d.PITREnabledAt, &d.ExistingVolume, &d.VolumeResolved, &d.PoolerEnabled, &d.PoolerPoolSize, &d.PoolerMaxClientConn, &d.BaseBackupSchedule, &d.BaseBackupTargetID, &d.BackupPaused, &engineParamsJSON, &d.BackupSkippedAt, &d.BackupSkipReason, &d.HasWriterFence, &d.OplogTargetID, &d.OplogEnabledAt, &d.OplogRetentionDays); err != nil {
 		return nil, err
 	}
 	d.Suspended = suspended

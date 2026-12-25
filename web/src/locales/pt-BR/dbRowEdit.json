@@ -1,0 +1,44 @@
+{
+  "label": "Edição de linhas",
+  "hint": "Abra uma linha para editá-la ou selecione linhas para excluí-las.",
+  "pending_one": "{{count}} alteração aguardando revisão",
+  "pending_other": "{{count}} alterações aguardando revisão",
+  "applied": "As alterações foram aplicadas.",
+  "noKey": "Esta tabela não tem chave primária, então suas linhas não podem ser editadas aqui.",
+  "locked": "Libere a escrita acima para continuar.",
+  "edit": "Editar linha",
+  "add": "Adicionar linha",
+  "delete_one": "Excluir {{count}} linha",
+  "delete_other": "Excluir {{count}} linhas",
+  "discard": "Descartar",
+  "undo": "Desfazer",
+  "undoNote": "Desfazer restaura apenas as linhas editadas, não o que triggers ou exclusões em cascata mudaram.",
+  "conflictHint": "Descarte as alterações, atualize as linhas e edite de novo.",
+  "cancel": "Cancelar",
+  "form": {
+    "editTitle": "Editar linha",
+    "addTitle": "Adicionar linha",
+    "addHint": "As colunas que você não alterar usam o valor padrão.",
+    "useDefault": "Usar padrão",
+    "default": "Padrão",
+    "setNull": "Definir {{column}} como NULL",
+    "status": "Nada é gravado até você aplicar.",
+    "save": "Manter alteração"
+  },
+  "op": {
+    "update": "Atualizar",
+    "insert": "Inserir",
+    "delete": "Excluir"
+  },
+  "review": {
+    "open": "Revisar",
+    "title": "Revisar as alterações",
+    "sql": "SQL a executar",
+    "drop": "Remover",
+    "referenced": "Estas tabelas fazem referência a esta: {{tables}}. Desfazer não recupera as linhas que uma exclusão em cascata remover nelas.",
+    "noUndo": "Estas alterações não podem ser desfeitas: uma linha a excluir contém dados binários.",
+    "status": "Tudo ou nada, em uma única transação.",
+    "apply_one": "Aplicar {{count}} alteração",
+    "apply_other": "Aplicar {{count}} alterações"
+  }
+}

@@ -40,6 +40,8 @@ func (rt *Router) registerContainerFileRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/apps/{name}/container-files", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleContainerFilesWrite))
 	mux.HandleFunc("POST /api/v1/apps/{name}/container-files/mkdir", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleContainerFilesMkdir))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/container-files", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleContainerFilesDelete))
+	mux.HandleFunc("GET /api/v1/apps/{name}/log-files", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleListLogFiles))
+	mux.HandleFunc("GET /api/v1/apps/{name}/log-files/tail", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleTailLogFile))
 }
 
 type containerFileEntry struct {

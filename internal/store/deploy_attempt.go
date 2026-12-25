@@ -166,6 +166,10 @@ type DeployAttemptSnapshot struct {
 	// Without ProcessesRecorded the attempt predates the capture.
 	Processes         map[string]spec.Process `json:"processes,omitempty"`
 	ProcessesRecorded bool                    `json:"processes_recorded,omitempty"`
+	// Without MountsRecorded the attempt predates the capture of host mounts and extra ports.
+	BindMounts     []ServiceBindMount `json:"bind_mounts,omitempty"`
+	PublishedPorts []PublishedPort    `json:"published_ports,omitempty"`
+	MountsRecorded bool               `json:"mounts_recorded,omitempty"`
 }
 
 // NewDeployAttemptSnapshot builds svc's config snapshot at the moment a
@@ -229,6 +233,10 @@ func NewDeployAttemptSnapshot(svc DesiredService) DeployAttemptSnapshot {
 		Strategy:    svc.Strategy,
 		Volumes:     svc.Volumes,
 		Labels:      svc.Labels,
+
+		BindMounts:     svc.BindMounts,
+		PublishedPorts: svc.PublishedPorts,
+		MountsRecorded: true,
 	}
 	// Only a save that replaces the definitions knows them here; the store records the rest.
 	if svc.ProcessUpdate != nil {
@@ -413,9 +421,9 @@ func (db *DB) FinishDeployAttempt(ctx context.Context, id, status string, finish
 		errVal = sql.NullString{String: errMsg, Valid: true}
 	}
 	res, err := db.ExecContext(ctx, `
-		UPDATE deploy_attempts SET status = ?, finished_at = ?, error = ? WHERE id = ? AND status NOT IN (?, ?)
+		UPDATE deploy_attempts SET status = ?, finished_at = ?, error = ?, `+dropHeldVariablesIf+` WHERE id = ? AND status NOT IN (?, ?)
 		AND NOT (finished_at IS NOT NULL AND (COALESCE(reason, '') LIKE 'recovered: %' OR COALESCE(reason, '') LIKE 'stalled: %' OR COALESCE(reason, '') LIKE 'orphaned: %'))
-	`, status, finishedAt.UTC().Format(time.RFC3339Nano), errVal, id, DeployAttemptStatusCanceled, DeployAttemptStatusSuperseded)
+	`, status, finishedAt.UTC().Format(time.RFC3339Nano), errVal, deployAttemptSettled(status), id, DeployAttemptStatusCanceled, DeployAttemptStatusSuperseded)
 	if err != nil {
 		return fmt.Errorf("store: finish deploy attempt %q: %w", id, err)
 	}
@@ -447,7 +455,7 @@ func (db *DB) FailOrphanedDeployAttempts(ctx context.Context, finishedAt time.Ti
 	if _, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET status = ?, reason = ?
 		WHERE status = ? AND held_request != ''
-	`, DeployAttemptStatusHeld, DeployReasonFrozen+": release interrupted by restart", DeployAttemptStatusRunning); err != nil {
+	`, DeployAttemptStatusHeld, DeployReasonFrozen+": "+DeployReasonReleaseInterrupted, DeployAttemptStatusRunning); err != nil {
 		return 0, fmt.Errorf("store: requeue interrupted held deploy attempts: %w", err)
 	}
 	res, err := db.ExecContext(ctx, `

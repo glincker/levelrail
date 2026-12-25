@@ -16,6 +16,12 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { projectTopologyKeys } from './projectTopology'
+import {
+  cleanupParams,
+  leftovers,
+  type CleanupKind,
+  type RemovalResult,
+} from './removalPlan'
 import type {
   AppDetail,
   AppListEntry,
@@ -155,7 +161,10 @@ export function useImageWarningToast() {
   }
 }
 
-export async function updateApp(app: AppDetail): Promise<UpdatedApp> {
+// The server keeps every field the body leaves out, so a caller may send only what it changes.
+export async function updateApp(
+  app: Partial<AppDetail> & Pick<AppDetail, 'name'>,
+): Promise<UpdatedApp> {
   const res = await fetch(`/api/v1/apps/${encodeURIComponent(app.name)}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -709,9 +718,13 @@ export function useClearAppDatabase() {
 // image change, the only way to do that at all today (re-deploying the
 // same image tag is otherwise a genuine reconciler no-op). No request
 // body.
-export async function restartApp(name: string): Promise<AppDetail> {
+export async function restartApp(
+  name: string,
+  signal?: AbortSignal,
+): Promise<AppDetail> {
   const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/restart`, {
     method: 'POST',
+    signal,
   })
   if (!res.ok) {
     throw new ApiError(
@@ -726,7 +739,8 @@ export function useRestartApp() {
   const queryClient = useQueryClient()
   return useMutation({
     meta: { errorToast: false },
-    mutationFn: restartApp,
+    // Called with a second argument here, which must not become the signal.
+    mutationFn: (name: string) => restartApp(name),
     onSuccess: (updated) => {
       queryClient.setQueryData(appKeys.detail(updated.name), updated)
     },
@@ -805,12 +819,19 @@ export function useStopApp() {
 }
 
 export function useStartApp() {
+  const { t } = useTranslation('common')
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: startApp,
     onMutate: (name: string) => optimisticSuspended(queryClient, name, false),
     onError: (_err, name, ctx) => rollbackDetail(queryClient, name, ctx),
     onSuccess: (updated) => {
+      if (updated.released_saved_changes) {
+        toast.add({
+          title: t('appPower.releasedChanges', { name: updated.name }),
+          type: 'warning',
+        })
+      }
       queryClient.setQueryData(appKeys.detail(updated.name), updated)
       invalidateAppList(queryClient)
     },
@@ -825,6 +846,7 @@ export function useStartApp() {
 // deliberately don't). Rejects a newName that already exists with a 409,
 // the same conflict shape createApp above already surfaces.
 export interface CloneAppOptions {
+  copyData?: boolean
   copySecrets?: boolean
   domainSuffix?: string
 }
@@ -834,6 +856,7 @@ export interface ClonePreview {
   will_copy: string[]
   will_not_copy: string[]
   secret_names: string[]
+  data_volumes?: string[]
   source_domains: string[]
 }
 
@@ -873,6 +896,7 @@ export async function cloneApp(
       copy_secrets: options.copySecrets || undefined,
       domains: suffix ? 'suffix' : undefined,
       domain_suffix: suffix || undefined,
+      copy_data: options.copyData || undefined,
     }),
   })
   if (!res.ok) {
@@ -920,22 +944,30 @@ export interface DeleteAppResult {
   error: string
   /** Server message naming data that was not removed, empty when all of it was. */
   dataKept: string
+  /** Chosen cleanup items that are still there, or may be. */
+  leftovers?: RemovalResult[]
 }
 
 export interface DeleteAppInput {
   name: string
   /** Also destroy the app's data volumes. The server needs the name echoed back. */
   deleteData?: boolean
+  /** What else to remove outside the app. */
+  cleanup?: CleanupKind[]
 }
 
 export async function deleteApp(
   input: string | DeleteAppInput,
 ): Promise<DeleteAppResult> {
-  const { name, deleteData } =
-    typeof input === 'string' ? { name: input, deleteData: false } : input
-  const query = deleteData
-    ? `?delete_data=true&confirm=${encodeURIComponent(name)}`
-    : ''
+  const { name, deleteData, cleanup }: DeleteAppInput =
+    typeof input === 'string' ? { name: input } : input
+  const params = [
+    ...(deleteData
+      ? ['delete_data=true', `confirm=${encodeURIComponent(name)}`]
+      : []),
+    ...cleanupParams(cleanup ?? []),
+  ]
+  const query = params.length > 0 ? `?${params.join('&')}` : ''
   const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}${query}`, {
     method: 'DELETE',
   })
@@ -952,12 +984,14 @@ export async function deleteApp(
     error?: string
     message?: string
     volumes_kept?: unknown[] | null
+    cleanup?: RemovalResult[] | null
   }
   const dataKept = body.volumes_kept?.length ? (body.message ?? '') : ''
   return {
     teardownPending: res.status === 202,
     error: body.error ?? '',
     dataKept,
+    leftovers: leftovers(body.cleanup),
   }
 }
 

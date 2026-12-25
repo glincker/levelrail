@@ -2,6 +2,8 @@ package appsleep
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"slices"
 	"sync/atomic"
 	"time"
@@ -77,4 +79,59 @@ func HoldSettings(ctx context.Context, sleep any, apps Apps, name string) store.
 		return own
 	}
 	return lead
+}
+
+// ErrStartHeld means a start would release saved changes that wait for approval, so nothing may wake the app.
+var ErrStartHeld = errors.New(store.WakeHeldDetail)
+
+var startHoldSource atomic.Pointer[func(context.Context, string) (string, error)]
+
+// SetStartHoldSource wires the check for saved changes a start would release; it returns "" when name may start.
+func SetStartHoldSource(fn func(ctx context.Context, name string) (string, error)) {
+	if fn == nil {
+		startHoldSource.Store(nil)
+		return
+	}
+	startHoldSource.Store(&fn)
+}
+
+// startHeld returns ErrStartHeld with the reason, or the read error, when name must not be started.
+func startHeld(ctx context.Context, name string) error {
+	fn := startHoldSource.Load()
+	if fn == nil {
+		return nil
+	}
+	reason, err := (*fn)(ctx, name)
+	if err != nil {
+		return fmt.Errorf("check saved changes: %w", err)
+	}
+	if reason != "" {
+		return StartHeldError(reason)
+	}
+	return nil
+}
+
+// StartHeldError is ErrStartHeld with the reason.
+func StartHeldError(reason string) error { return fmt.Errorf("%w: %s", ErrStartHeld, reason) }
+
+// stoppedStartHeld is startHeld for a wake: an app that is already up has nothing left to release.
+func stoppedStartHeld(ctx context.Context, apps Apps, name string) error {
+	svc, err := apps.GetDesiredService(ctx, name)
+	if errors.Is(err, store.ErrServiceNotFound) || (err == nil && !svc.Suspended) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("read %q: %w", name, err)
+	}
+	return startHeld(ctx, name)
+}
+
+// sleepHeld names the service whose saved changes would keep it from waking again, "" when all may sleep.
+func sleepHeld(ctx context.Context, names []string) string {
+	for _, n := range names {
+		if err := startHeld(ctx, n); err != nil {
+			return n + ": " + err.Error()
+		}
+	}
+	return ""
 }

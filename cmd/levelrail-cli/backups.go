@@ -45,6 +45,8 @@ func runBackups(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runBackupsListAll(prog, args[1:], stdout, stderr, lookupEnv)
 	case "trigger":
 		return runBackupsTrigger(prog, args[1:], stdout, stderr, lookupEnv)
+	case "cancel":
+		return runBackupsCancel(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delete":
 		return runBackupsDelete(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pin":
@@ -59,6 +61,10 @@ func runBackups(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runBackupsRestoreApp(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore-as-new":
 		return runBackupsRestoreAsNew(prog, args[1:], stdout, stderr, lookupEnv)
+	case "restore-table":
+		return runBackupsRestoreTable(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+	case "table-restores":
+		return runBackupsTableRestores(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restores":
 		return runBackupsRestores(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore-report":
@@ -77,6 +83,8 @@ func runBackups(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runBackupsDestinations(prog, args[1:], stdout, stderr, lookupEnv)
 	case "copies":
 		return runBackupsCopies(prog, args[1:], stdout, stderr, lookupEnv)
+	case "drive":
+		return runBackupsDrive(prog, args[1:], stdout, stderr, lookupEnv)
 	case "verify":
 		return runBackupsVerify(prog, args[1:], stdout, stderr, lookupEnv)
 	case "verifications":
@@ -102,11 +110,14 @@ func backupsUsage(prog string) string {
   %[1]s backups volumes list|policy|restore <app> <volume> [flags]         app volume backups, retention and hooks, restore to a new volume or node
   %[1]s backups list-all [flags]                                           list backup history across every database and app volume
   %[1]s backups trigger <database> --target ID [flags]                 trigger a manual backup
+  %[1]s backups cancel <run-id> [flags]                                stop a running backup, restore or drill
   %[1]s backups delete <database> <backup-id> [flags]                  delete one archived backup on demand (destructive)
   %[1]s backups pin|unpin <database> <backup-id> [flags]              keep a backup forever, or release the pin
   %[1]s backups download <database> <backup-id> [flags]                stream a succeeded backup's own object to stdout
   %[1]s backups restore <database> --backup ID --confirm NAME [flags]   restore a database from a backup (destructive)
   %[1]s backups restore-as-new <database> --backup ID --new-name NAME [flags] restore a backup into a brand-new database (non-destructive)
+  %[1]s backups restore-table <database> [<schema>.]<table> --backup ID [flags] bring one table back under a new name (PostgreSQL, non-destructive)
+  %[1]s backups table-restores <database> [flags]                          list the table restores of a database
   %[1]s backups restore-app <app> --node NODE [--dry-run] [flags]            restore the newest backup of an app's volumes and databases as new resources on a node
   %[1]s backups restores <database> [flags]                                list restore attempt history for a database
   %[1]s backups restore-report <database> <restore-id> [flags]            show a restore's verification: checksum, table probe, duration, verdict
@@ -118,6 +129,7 @@ func backupsUsage(prog string) string {
   %[1]s backups encryption get|set <destination> [on|off] [flags]       show or change database dump encryption for a destination
   %[1]s backups destinations copy show|set <destination|off> [flags]   show or change the second destination backups are copied to
   %[1]s backups copies list [--limit N] [flags]                         list each backup's copy status and lag
+  %[1]s backups drive init|status [PATH] [flags]                        copy new backups to a removable drive (run on the server)
   %[1]s backups verify <database> --backup ID [flags]                   verify a backup is intact (no live restore)
   %[1]s backups verifications <database> --backup ID [flags]            list past verification attempts for a backup
 

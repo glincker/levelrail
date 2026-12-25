@@ -1,5 +1,5 @@
 import { copyText } from '@/lib/clipboard'
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -7,11 +7,15 @@ import {
   ArchiveGlassIcon,
   CopyGlassIcon,
   ExternalLinkGlassIcon,
+  RestoreGlassIcon,
+  ScrollGlassIcon,
+  UploadGlassIcon,
 } from '@thesvg/ui-react'
 import type { ActionMenuItem } from '@/components/kit'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DataTableCard } from '@/components/ui/data-table-card'
 import { toast } from '@/components/ui/toast'
+import { engineHasBackups } from '@/lib/databaseCatalog'
 import { defaultConnectUser } from '@/lib/databaseConnect'
 import { buildSnippets } from '@/lib/databaseSnippets'
 import { ApiError, readErrorMessage } from '../lib/apiError'
@@ -33,6 +37,8 @@ import { DatabaseSizeTrend } from './databases/DatabaseSizeTrend'
 import { ManagedByStackTag } from './stacks/ManagedByStackNotice'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
+const BackupCell = lazy(() => import('./databases/daily/BackupCell'))
+
 const MIB = 1024 * 1024
 const GIB = 1024 * MIB
 const DEFAULT_PAGE_SIZE = 50
@@ -42,15 +48,6 @@ function pageSize(): number {
     import.meta.env.VITE_DATABASES_PAGE_SIZE ?? DEFAULT_PAGE_SIZE,
   )
   return Number.isInteger(raw) && raw > 0 ? raw : DEFAULT_PAGE_SIZE
-}
-
-function Dot({ on }: { on: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`size-2 shrink-0 rounded-full ${on ? 'bg-emerald-500' : 'bg-muted-foreground/40'}`}
-    />
-  )
 }
 
 async function fetchNetwork(name: string): Promise<DatabaseNetwork> {
@@ -70,6 +67,7 @@ async function fetchNetwork(name: string): Promise<DatabaseNetwork> {
 // placeholder, never the secret, so it is safe to paste anywhere.
 function useRowActions() {
   const { t } = useTranslation('databases')
+  const { t: td } = useTranslation('dbDaily')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   return (db: DatabaseListEntry): ActionMenuItem[] => {
@@ -81,6 +79,44 @@ function useRowActions() {
         icon: <ExternalLinkGlassIcon size="1.4em" />,
         onSelect: () => {
           void navigate({ to: '/databases/$name', params: { name: db.name } })
+        },
+      },
+      {
+        id: 'logs',
+        label: td('row.logs'),
+        icon: <ScrollGlassIcon size="1.4em" />,
+        disabled: !managed,
+        onSelect: () => {
+          void navigate({
+            to: '/databases/$name/logs',
+            params: { name: db.name },
+          })
+        },
+      },
+      {
+        id: 'connectApp',
+        label: td('row.connectApp'),
+        icon: <UploadGlassIcon size="1.4em" />,
+        disabled: !managed,
+        onSelect: () => {
+          void navigate({
+            to: '/databases/$name/overview',
+            params: { name: db.name },
+            hash: 'connect-app',
+          })
+        },
+      },
+      {
+        id: 'backups',
+        label: td('row.backups'),
+        icon: <RestoreGlassIcon size="1.4em" />,
+        disabled: !managed || !engineHasBackups(db.engine),
+        onSelect: () => {
+          void navigate({
+            to: '/databases/$name/overview',
+            params: { name: db.name },
+            hash: 'backups',
+          })
         },
       },
       {
@@ -148,10 +184,12 @@ export function DatabasesTable({
   databases,
   selected,
   onSelect,
+  onSelectAll,
 }: {
   databases: readonly DatabaseListEntry[]
   selected?: readonly string[]
   onSelect?: (name: string, checked: boolean) => void
+  onSelectAll?: (checked: boolean) => void
 }) {
   const { t } = useTranslation('databases')
   const [shown, setShown] = useState(pageSize)
@@ -242,20 +280,11 @@ export function DatabasesTable({
         header: t('list.colBackups'),
         priority: 3,
         width: 'w-40',
-        cell: (db) => {
-          const on = Boolean(db.backup_schedule)
-          return (
-            <span className="flex items-center gap-2 text-xs">
-              <Dot on={on} />
-              <span
-                className={on ? 'text-foreground' : 'text-muted-foreground'}
-                title={db.backup_schedule}
-              >
-                {on ? t('list.backupsOn') : t('list.backupsOff')}
-              </span>
-            </span>
-          )
-        },
+        cell: (db) => (
+          <Suspense fallback={null}>
+            <BackupCell database={db} />
+          </Suspense>
+        ),
       },
       {
         id: 'node',
@@ -268,8 +297,11 @@ export function DatabasesTable({
     [t],
   )
   const visible = databases.slice(0, shown)
+  const selectedCount = databases.filter((db) =>
+    selected?.includes(db.name),
+  ).length
   return (
-    <DataTableCard title={t('list.cardTitle')}>
+    <DataTableCard title={t('list.cardTitle')} titleHidden>
       <ResponsiveTable
         flush
         rows={visible}
@@ -278,7 +310,18 @@ export function DatabasesTable({
         ariaLabel={t('list.tableLabel')}
         leading={{
           width: onSelect ? 'w-24 min-w-24' : 'w-16 min-w-16',
-          header: <span className="sr-only">{t('list.colEngine')}</span>,
+          header: onSelectAll ? (
+            <Checkbox
+              checked={selectedCount > 0 && selectedCount === databases.length}
+              indeterminate={
+                selectedCount > 0 && selectedCount < databases.length
+              }
+              aria-label={t('bulk.selectAll', { count: databases.length })}
+              onCheckedChange={onSelectAll}
+            />
+          ) : (
+            <span className="sr-only">{t('list.colEngine')}</span>
+          ),
           cell: (db) => (
             <span className="relative z-10 flex items-center gap-3">
               {onSelect ? (

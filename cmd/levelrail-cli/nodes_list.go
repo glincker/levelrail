@@ -35,7 +35,10 @@ func runNodesList(prog string, args []string, stdout, stderr io.Writer, lookupEn
 
 		nodes = withLocalNode(context.Background(), client, nodes, opts)
 
-		if err := renderResult(stdout, of.Format, of.Query, nodes, func() { printNodesTable(stdout, nodes) }); err != nil {
+		if err := renderResult(stdout, of.Format, of.Query, nodes, func() {
+			printNodesTable(stdout, prog, nodes)
+			printServersWithoutNode(context.Background(), stdout, prog, client, nodes, opts)
+		}); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitCodeForError(err)
 		}
@@ -84,7 +87,9 @@ func nodesListUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s nodes list [flags]
 
-Lists nodes, optionally filtered and paged.
+Lists nodes, optionally filtered and paged. STATE says creating, enrolling, ready, offline,
+cordoned, draining, drained, deleting or delete failed. Cloud servers that have no node yet,
+or whose delete the provider has not confirmed, follow the unfiltered table.
 
 Flags:
   --token string          API token (default: %[2]s env var, then the credentials file)

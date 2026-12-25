@@ -4,7 +4,10 @@
 // by project id: there is no unscoped "list every environment" endpoint.
 
 import { appKeys } from './apps'
+import { projectKeys } from './projects'
+import { useApiMutation } from './useApiMutation'
 import { deleteWithCascade } from '../lib/cascadeDelete'
+import { databaseKeys } from './databases'
 import type { CascadeDeleteArgs } from '../lib/cascadeDelete'
 import {
   queryOptions,
@@ -214,10 +217,36 @@ export function useDeleteEnvironment(projectId: string) {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: deleteEnvironment,
-    onSuccess: () => {
+    // A partial delete (207) rejects but has already removed some members.
+    onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: environmentKeys.list(projectId),
       })
+      void queryClient.invalidateQueries({ queryKey: appKeys.list() })
+      void queryClient.invalidateQueries({ queryKey: databaseKeys.list() })
     },
+  })
+}
+
+// PUT /api/v1/projects/{id}/default-environment: project admins only.
+export function useSetDefaultEnvironment(projectId: string) {
+  return useApiMutation({
+    fn: async (environmentId: string) => {
+      const res = await fetch(
+        `/api/v1/projects/${encodeURIComponent(projectId)}/default-environment`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ environment_id: environmentId }),
+        },
+      )
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `set default failed: ${res.status}`),
+        )
+      }
+    },
+    invalidate: [projectKeys.all],
   })
 }

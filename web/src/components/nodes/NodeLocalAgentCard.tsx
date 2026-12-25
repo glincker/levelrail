@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { NodeResource } from '../../types/nodeDetail'
@@ -15,7 +16,7 @@ export function NodeLocalAgentCard({ node }: { node: NodeResource }) {
         <CardTitle>{t('agent.localTitle')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">{t('agent.localBody')}</p>
+        <BriefText text={t('agent.localBody')} />
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TrustItem label={t('agent.version')}>
             {agent?.version || t('agent.notReported')}

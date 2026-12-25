@@ -293,7 +293,12 @@
     "createSelected_one": "Eine App für das ausgewählte Paket erstellen",
     "createSelected_other": "Eine App für jedes ausgewählte Paket erstellen ({{count}})",
     "createSelected_zero": "Eine App für jedes ausgewählte Paket erstellen",
-    "envNote": "Erforderliche Umgebungsvariablen werden hier nicht abgefragt. Fügen Sie sie bei jeder App hinzu und deployen Sie dann erneut."
+    "analyzing": "Paket wird gelesen...",
+    "envNeeded": "{{name}} benötigt diese Variablen, bevor die App starten kann.",
+    "createOne": "{{name}} erstellen",
+    "skipEnv": "Vorerst überspringen",
+    "skipHint": "Wenn Sie überspringen, fügen Sie sie bei der App hinzu und deployen Sie dann erneut.",
+    "envNote": "Fehlen bei einem Paket erforderliche Variablen, werden sie vor dem Erstellen der App abgefragt."
   },
   "plan": {
     "title": "Importplan",
@@ -432,7 +437,12 @@
     "portFromImage": "Das Image deklariert Port {{ports}}.",
     "portNotExposed": "Das Image deklariert Port {{ports}}, nicht {{port}}. Prüfen Sie, ob Ihre App auf {{port}} lauscht.",
     "registryAdd": "Registry-Anmeldung hinzufügen",
-    "registryAttached": "Zum Laden dieses Images wird die Anmeldung {{name}} verwendet. Diese Prüfung liest anonym, daher kann die Warnung bleiben."
+    "registryAttached": "Zum Laden dieses Images wird die Anmeldung {{name}} verwendet. Diese Prüfung liest anonym, daher kann die Warnung bleiben.",
+    "nameFormat": "Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche, beginnend mit einem Buchstaben.",
+    "nameTooLong": "Verwenden Sie höchstens 63 Zeichen.",
+    "namePreviewSuffix": "Namen mit der Endung -pr-<number> sind für Pull-Request-Vorschauen reserviert.",
+    "nameCanarySuffix": "Namen mit der Endung --canary sind für Canary-Releases reserviert.",
+    "nameUse": "{{name}} verwenden"
   },
   "upload": {
     "title": "Von Ihrem Computer deployen",
@@ -448,6 +458,23 @@
     "hideToken": "Ich habe sie kopiert, ausblenden",
     "createFailed": "Ein Token konnte nicht erstellt werden: {{reason}}",
     "openTokens": "In den Einstellungen eines erstellen"
+  },
+  "zipApp": {
+    "cardTitle": "Aus einem neuen Zip neu bauen",
+    "cardDescription": "Laden Sie ein neues .zip des Quellcodes hoch, um es zu bauen und bereitzustellen.",
+    "file": "Quellcode als .zip",
+    "name": "App-Name",
+    "port": "Port",
+    "build": "Build",
+    "auto": "Automatisch erkennen",
+    "dockerfile": "Dockerfile",
+    "create": "Erstellen und bauen",
+    "rebuild": "Hochladen und neu bauen",
+    "hint": "Alles im Zip wird hochgeladen. Lassen Sie Geheimnisse und Abhängigkeitsordner weg.",
+    "notZip": "Wählen Sie eine .zip-Datei.",
+    "tooLarge": "Dieses Zip überschreitet die Upload-Grenzen. Entfernen Sie nicht benötigte große Dateien oder bitten Sie einen Admin, die Grenzen zu erhöhen.",
+    "done": "Upload empfangen und Build gestartet. Das Ergebnis steht im Deploy-Verlauf.",
+    "orCli": "Oder nutzen Sie die CLI in Ihrem Projektordner."
   },
   "drop": {
     "cardTitle": "Per Ablegen eines Ordners veröffentlichen",
@@ -553,6 +580,10 @@
       "connect": "Ein Konto verbinden",
       "useToken": "Ein Deploy-Token verwenden",
       "tokenLabel": "Deploy-Token",
+      "tokenHint": {
+        "bitbucket": "Verwenden Sie ein Zugriffstoken mit Lesezugriff auf das Repository oder ein API-Token in der Form E-Mail:Token.",
+        "azure": "Verwenden Sie ein persönliches Zugriffstoken mit der Berechtigung Code (Read)."
+      },
       "tokenApply": "Vorschau",
       "continue": "Fortfahren"
     },
@@ -582,10 +613,12 @@
       "directory": "Verzeichnis",
       "buildType": "Build-Typ",
       "deploy": "Deployen",
-      "deploying": "Wird deployt..."
+      "deploying": "Wird deployt...",
+      "size": "Arbeitsspeicher"
     },
     "pushOn": "Deployt bei jedem Push.",
-    "pushOff": "Pushes deployen nicht."
+    "pushOff": "Pushes deployen nicht.",
+    "memoryNote": "Bis zu {{memory}} MB Arbeitsspeicher."
   },
   "deployOptions": {
     "title": "Deploy-Optionen",
@@ -660,7 +693,7 @@
     },
     "computer": {
       "title": "Von Ihrem Computer",
-      "hint": "Einen Ordner mit der CLI deployen."
+      "hint": "ZIP hochladen oder die CLI nutzen."
     }
   },
   "deployButton": {
@@ -772,5 +805,15 @@
     "short": "Link kopieren",
     "copy": "Link zu dieser Ansicht kopieren",
     "copied": "Link kopiert"
+  },
+  "envPaste": {
+    "open": "Dotenv-Datei einfügen",
+    "label": "Variablen als KEY=value-Zeilen",
+    "cancel": "Abbrechen",
+    "badKey": "Variablennamen bestehen aus Buchstaben, Ziffern und Unterstrichen und beginnen nicht mit einer Ziffer.",
+    "add_one": "{{count}} Variable hinzufügen",
+    "add_other": "{{count}} Variablen hinzufügen",
+    "added": "Hinzugefügte Variablen",
+    "remove": "{{key}} entfernen"
   }
 }

@@ -39,3 +39,19 @@ Each open and close is written to the audit log (`app.tunnel.open`, `app.tunnel.
 | `APP_TUNNEL_MAX_PER_USER` | `5` | Open tunnels per account. |
 
 The dashboard shows the exact command, with a Copy button, on the app Overview tab.
+
+## Make it public instead
+
+To put a hostname on the internet from behind a router or a NAS, publish it through a [Cloudflare tunnel](/cloudflare-tunnel). This works for an app, a static site and a proxied domain:
+
+```
+levelrail-cli domains publish app.example.com --app web --dry-run
+levelrail-cli domains publish docs.example.com --app docs-site --otp 123456
+levelrail-cli domains publish nas.example.com --otp 123456
+levelrail-cli domains unpublish nas.example.com --otp 123456
+```
+
+- Leave out `--app` for a proxied domain. Add the proxied domain first, publishing does not create it. A static site with no app of its own also needs the hostname added first.
+- Traffic still enters through this server's ingress, so a password, sign-in or access rule on the domain keeps working.
+- A proxied domain is refused when its target is an app with a login gate and the domain has no sign-in, or when the target is one of this server's own ports, such as the dashboard.
+- Proxied domains need the same permission as editing them: the write:sensitive ability on the instance.

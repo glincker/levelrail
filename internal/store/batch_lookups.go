@@ -170,7 +170,7 @@ func (db *DB) ListAttachmentsForPolicies(ctx context.Context, policyIDs []string
 	return out, rows.Err()
 }
 
-// LatestBackupDrillsForDatabases returns the newest drill of each named database in one query;
+// LatestBackupDrillsForDatabases returns the newest drill of each named database in one query, skipping canceled ones;
 // databases without a drill are absent.
 func (db *DB) LatestBackupDrillsForDatabases(ctx context.Context, names []string) (map[string]BackupDrill, error) {
 	out := make(map[string]BackupDrill, len(names))
@@ -184,7 +184,7 @@ func (db *DB) LatestBackupDrillsForDatabases(ctx context.Context, names []string
 	rows, err := db.QueryContext(ctx, `
 		SELECT `+backupDrillColumns+` FROM (
 			SELECT *, ROW_NUMBER() OVER (PARTITION BY database_name ORDER BY started_at DESC) AS rn
-			FROM backup_drills WHERE database_name IN (SELECT value FROM json_each(?))
+			FROM backup_drills WHERE canceled_at = '' AND database_name IN (SELECT value FROM json_each(?))
 		) WHERE rn = 1
 	`, string(raw))
 	if err != nil {

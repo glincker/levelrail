@@ -12,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/integrity"
+	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/selfupgrade"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/upgradehistory"
@@ -76,7 +77,13 @@ func runRestoreDB(ctx context.Context, args []string, dataDir string, stdout io.
 
 	_, _ = fmt.Fprintln(stdout, "WARNING: stop the control plane before restoring. Restoring under a running server corrupts state.")
 
-	aside, version, err := integrity.Swap(ctx, dataDir, storeFilename, src, time.Now())
+	var aside string
+	var version int
+	_, err := swapWithHold(dataDir, orphans.HoldKindRestoreDB, backupTimeFromName(src), func() error {
+		var swapErr error
+		aside, version, swapErr = integrity.Swap(ctx, dataDir, storeFilename, src, time.Now())
+		return swapErr
+	})
 	if err != nil {
 		return err
 	}
@@ -86,6 +93,7 @@ func runRestoreDB(ctx context.Context, args []string, dataDir string, stdout io.
 	live := filepath.Join(dataDir, storeFilename)
 	_, _ = fmt.Fprintf(stdout, "restored %s (schema version %d) to %s\n", src, version, live)
 	_, _ = fmt.Fprintln(stdout, "The master key is not part of a backup: secrets stay readable only with the master key that encrypted them.")
+	printUnknownContainers(ctx, stdout, live, false)
 	return nil
 }
 

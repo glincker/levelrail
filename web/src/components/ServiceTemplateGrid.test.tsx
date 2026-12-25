@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { createInstance } from 'i18next'
@@ -21,18 +21,21 @@ const LONG = 'Node.js API + PostgreSQL with a very long starter name'
 function renderGrid() {
   vi.stubGlobal(
     'fetch',
-    vi.fn(() =>
+    vi.fn((url: string) =>
       Promise.resolve(
         new Response(
-          JSON.stringify([
-            {
-              id: 'node-pg',
-              name: LONG,
-              slogan: 'A minimal Node HTTP service.',
-              category: 'Starter Kits',
-              recommended_memory_bytes: 256 * 1024 * 1024,
-            },
-          ]),
+          // Saved templates come from their own route; none here.
+          url.includes('/templates/custom')
+            ? '[]'
+            : JSON.stringify([
+                {
+                  id: 'node-pg',
+                  name: LONG,
+                  slogan: 'A minimal Node HTTP service.',
+                  category: 'Starter Kits',
+                  recommended_memory_bytes: 256 * 1024 * 1024,
+                },
+              ]),
           { headers: { 'Content-Type': 'application/json' } },
         ),
       ),
@@ -70,5 +73,15 @@ describe('ServiceTemplateGrid card', () => {
     expect(pill).toHaveAttribute('title', '~256 MiB RAM recommended')
     expect(pill.className).toContain('whitespace-normal')
     expect(pill.className).toContain('max-w-full')
+  })
+
+  it('finds a template by its id', async () => {
+    renderGrid()
+    await screen.findAllByText(LONG)
+    const search = screen.getByRole('textbox')
+    fireEvent.change(search, { target: { value: 'node-pg' } })
+    expect(screen.getAllByText(LONG)).not.toHaveLength(0)
+    fireEvent.change(search, { target: { value: 'node-pgx' } })
+    expect(screen.queryAllByText(LONG)).toHaveLength(0)
   })
 })

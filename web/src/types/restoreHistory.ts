@@ -7,7 +7,7 @@
 // uploaded on a restore, so there is no equivalent byte count or object
 // key to report, only which backup_history_id it restored from.
 
-export type RestoreStatus = 'running' | 'succeeded' | 'failed'
+export type RestoreStatus = 'running' | 'succeeded' | 'failed' | 'canceled'
 
 export interface RestoreHistoryRecord {
   id: string
@@ -26,4 +26,9 @@ export interface RestoreHistoryRecord {
 
 export interface TriggerRestoreRequest {
   backup_id: string
+}
+
+export interface TriggerVolumeRestoreRequest extends TriggerRestoreRequest {
+  /** Confirms losing the live files in paths the backup left out. */
+  accept_excluded?: boolean
 }

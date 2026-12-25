@@ -33,7 +33,8 @@
     "redeployServiceLabel": "重新创建 {{service}}",
     "redeployAll": "全部重新创建",
     "redeployStarted": "正在重新创建 {{services}}",
-    "loadFailed": "无法加载栈状态：{{message}}"
+    "loadFailed": "无法加载栈状态：{{message}}",
+    "restartUnhealthy": "重启异常服务（{{n}}）"
   },
   "rollback": {
     "button": "回滚",
@@ -212,5 +213,35 @@
       "not_covered": "未覆盖",
       "pending_approval": "等待审批"
     }
+  },
+  "serviceActions": {
+    "menu": "{{service}} 的操作",
+    "restart": "重启",
+    "stop": "停止",
+    "start": "启动",
+    "restarted": "正在重启 {{service}}",
+    "stopped": "正在停止 {{service}}",
+    "started": "正在启动 {{service}}",
+    "stopTitle": "停止 {{service}}?",
+    "stopDescription": "该服务会保持停止，直到你再次启动。",
+    "stopDependents": "以下服务依赖它: {{names}}",
+    "stopConfirm": "停止服务"
+  },
+  "rollbackDiff": {
+    "tooLarge": "更改内容过大，无法在此比较",
+    "loading": "正在比较文件...",
+    "failed": "无法比较文件: {{message}}",
+    "none": "文件无变化",
+    "images": "镜像变化",
+    "image": "{{service}}: {{from}} 改为 {{to}}",
+    "imageAdded": "{{service}}: 新增 {{to}}",
+    "imageRemoved": "{{service}}: 移除 {{from}}",
+    "lines": "显示文件变化 (新增 {{added}} 行，删除 {{removed}} 行)"
+  },
+  "locked": {
+    "badge": "已保护",
+    "notice": "这些服务受到保护。在取消保护之前，任何会更改或移除它们的部署或回滚都会被拒绝。",
+    "item": "{{service}}：{{reason}}",
+    "unlock": "取消保护：{{cliName}} apps unprotect {{service}}"
   }
 }

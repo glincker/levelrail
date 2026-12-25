@@ -1,0 +1,57 @@
+{
+  "title": "Images externes",
+  "description": "Indique si l'image de chaque application existe encore dans son registre et si vous en gardez une copie.",
+  "keep": "Garder une copie",
+  "keepFor": "Garder une copie de l'image de {{app}}",
+  "checkNow": "Vérifier maintenant",
+  "checking": "Vérification...",
+  "close": "Fermer",
+  "kept": "Conservée",
+  "copies": "Copies conservées",
+  "more": "Afficher {{count}} de plus",
+  "goneSummary": "{{gone}} de vos {{total}} images ont disparu de leur registre. Gardez une copie tant qu'elle est encore sur ce serveur.",
+  "skipped": "{{count}} images n'ont pas été redemandées (vérifiées récemment ou limitées par le registre).",
+  "columns": {
+    "app": "Application",
+    "image": "Image",
+    "source": "Source",
+    "state": "État",
+    "copy": "Copie"
+  },
+  "state": {
+    "available": "Disponible",
+    "moved": "Tag déplacé",
+    "gone": "Disparue",
+    "not_allowed": "Accès refusé",
+    "rate_limited": "Limite de requêtes",
+    "not_checked": "Non vérifiée"
+  },
+  "status": {
+    "ready": "Prête",
+    "already_kept": "Déjà conservée",
+    "kept": "Conservée",
+    "blocked": "Bloquée",
+    "failed": "Échec",
+    "not_found": "Introuvable"
+  },
+  "dialog": {
+    "title": "Garder une copie",
+    "subtitle": "Copie l'image exacte que chaque application exécute dans un registre à vous.",
+    "destination": "Destination",
+    "builtin": "Registre intégré",
+    "planning": "Préparation du plan...",
+    "sizeUnknown": "taille inconnue",
+    "total": "{{size}} à copier dans {{registry}}.",
+    "platform": "Seule la plateforme de l'image présente sur ce serveur est copiée.",
+    "done": "{{kept}} conservées, {{failed}} en échec.",
+    "copying": "Copie en cours..."
+  },
+  "remove": {
+    "title": "Supprimer la copie conservée",
+    "blocked": "Suppression impossible : {{apps}} en a besoin.",
+    "otherApps": "des applications que vous ne voyez pas",
+    "forgetOnly": "Seul l'enregistrement est supprimé. L'image reste dans le registre.",
+    "deletes": "La copie est supprimée du registre intégré.",
+    "confirm": "Supprimer"
+  }
+}

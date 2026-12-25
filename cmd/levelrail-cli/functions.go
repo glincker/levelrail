@@ -18,8 +18,9 @@ import (
 const functionsUsage = `Usage:
   %[1]s functions init <node|python|go> [dir]     write a starter handler
   %[1]s functions init <starter> [dir]            write a tested utility: url-shortener, webhook-receiver, form-to-email, scheduled-job-runner, chat-bot
-  %[1]s functions kv enable|list|get|put|delete <name> ...   the function's key-value store
+  %[1]s functions kv enable|list|get|put|delete|export|import <name> ...   the function's key-value store
   %[1]s functions deploy <name> --repo <repo URL> [--ref main] [--dir sub/dir] [--port 8080] [--idle 10m] [--env KEY=VALUE ...]
+  %[1]s functions deploy <name> --starter <node|python|go|starter>   deploy a built-in starter, no git repository needed
   %[1]s functions deploy <name> --image <ref> [--port 8080] [--idle 10m] [--env KEY=VALUE ...]
   %[1]s functions deploy <name> ... --domain example.com --path /hello   also serve it at example.com/hello
   %[1]s functions list [--window 1h|24h|7d]       state, calls and p95 duration
@@ -29,7 +30,8 @@ const functionsUsage = `Usage:
   %[1]s functions invoke <name> --replay <id>     repeat a recorded call whose input was stored
   %[1]s functions dev <dir> [--port 8080] [--env-file .env.local]   run the handler locally in its runtime container
   %[1]s functions delete <name>
-  %[1]s functions settings <name> [--timeout 45s] [--concurrency 20] [--idle 10m]   show or change runtime limits
+  %[1]s functions settings <name> [--timeout 45s] [--concurrency 20] [--idle 10m] [--memory 512Mi]   show or change runtime limits
+  %[1]s functions copy-settings <from> --to a,b [--only timeout,concurrency,memory] [--dry-run] [--yes]
   %[1]s functions capture <name> [on|off]        show or change whether call inputs are stored for replay
   %[1]s functions versions <name>                 deploy history, newest first
   %[1]s functions rollback <name> [--to <deploy id>] [--pin]   return to a version, --pin also locks publishing
@@ -38,6 +40,9 @@ const functionsUsage = `Usage:
   %[1]s functions triggers enqueue <name> [--path /] [--method POST] [--data BODY]   async call with retries
   %[1]s functions triggers dead-letters [--function <name>]   calls that ran out of retries
   %[1]s functions triggers retry <id> | discard <id>
+  %[1]s functions queue status <name>             how many calls wait and why
+  %[1]s functions queue release|retry|skip <name>   send waiting calls, retry given up ones (--yes), or skip the oldest
+  %[1]s functions queue drop <name> [--yes]       give up all waiting calls
 
 A function is an app (a handler repo built with Railpack, or an image) that sleeps when idle and starts on the next
 request. A request that arrives while it is asleep waits for the cold start
@@ -61,12 +66,16 @@ func runFunctions(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runFunctionsRuntimes(stdout)
 	case "settings", "versions", "rollback":
 		return runFunctionsControls(prog, args[0], args[1:], stdout, stderr, lookupEnv)
+	case "copy-settings":
+		return runFunctionsCopySettings(prog, args[1:], stdout, stderr, lookupEnv)
 	case "capture":
 		return runFunctionsCapture(prog, args[1:], stdout, stderr, lookupEnv)
 	case "dev":
 		return runFunctionsDev(prog, args[1:], stdout, stderr)
 	case "kv":
 		return runFunctionsKV(prog, args[1:], stdout, stderr, lookupEnv)
+	case "queue":
+		return runFunctionsQueue(prog, args[1:], stdout, stderr, lookupEnv)
 	case "triggers":
 		return runFunctionsTriggers(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploy", "list", "invoke", "delete", "invocations":
@@ -100,6 +109,7 @@ func runFunctionsVerb(prog, verb string, args []string, stdout, stderr io.Writer
 	replay := fs.String("replay", "", "id of a recorded call with stored input to repeat (invoke)")
 	insecure := fs.Bool("insecure", false, "skip TLS verification, for a local self-signed certificate (invoke)")
 	repo := fs.String("repo", "", "repository URL of the handler, built with Railpack (deploy)")
+	starter := fs.String("starter", "", "built-in starter to deploy without a git repository: node, python, go or a starter id (deploy)")
 	ref := fs.String("ref", "", "branch, tag or commit to build, default the current branch (deploy)")
 	dir := fs.String("dir", "", "directory inside the repo that holds the handler (deploy)")
 	wait := fs.Duration("wait", 10*time.Minute, "wait this long for the build to go live, 0 to return at once (deploy)")
@@ -160,13 +170,20 @@ func runFunctionsVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		if *routeDomain != "" && (*path == "/" || *path == "") {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--domain needs --path below /, for example --path /hello"))
 		}
+		if *starter != "" && (*image != "" || *repo != "" || *ref != "" || *dir != "") {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--starter cannot be combined with --image, --repo, --ref or --dir"))
+		}
 		if code := preflightFunctionDeploy(ctx, client, *idle, stdout, stderr, jsonOut); code != exitOK {
 			return code
 		}
 		var code int
-		if *image == "" {
-			code = deployFunctionFromRepo(ctx, client, name, *port, *idle, envs, functionSourceFlags{repo: *repo, ref: *ref, dir: *dir, wait: *wait}, of, stdout, stderr, jsonOut)
-		} else {
+		src := functionSourceFlags{repo: *repo, ref: *ref, dir: *dir, starter: *starter, wait: *wait}
+		switch {
+		case *starter != "":
+			code = deployFunctionFromStarter(ctx, client, name, *port, *idle, envs, src, of, stdout, stderr, jsonOut)
+		case *image == "":
+			code = deployFunctionFromRepo(ctx, client, name, *port, *idle, envs, src, of, stdout, stderr, jsonOut)
+		default:
 			code = deployFunction(ctx, client, name, *image, *port, *idle, envs, of, stdout, stderr, jsonOut)
 		}
 		if code != exitOK || *routeDomain == "" {
@@ -237,6 +254,11 @@ func invokeFunction(ctx context.Context, client *Client, name, method, path, dat
 	}
 	if !strings.HasPrefix(path, "/") {
 		path = "/" + path
+	}
+	// The query is left out: a function caller may put a secret in it.
+	shownPath, _, _ := strings.Cut(path, "?")
+	if err := apiclient.RefuseDryRun(dryRunRequested, strings.ToUpper(method), shownPath); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
 	}
 	var body io.Reader
 	if data != "" {

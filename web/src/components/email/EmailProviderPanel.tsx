@@ -15,7 +15,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Summary } from '@/components/ui/summary'
 import { Switch } from '@/components/ui/switch'
+import { cn } from '@/lib/utils'
 import {
   useCreateEmailProvider,
   useUpdateEmailProvider,
@@ -47,7 +49,10 @@ interface Props {
   role: 'primary' | 'backup'
   sharedFrom: string
   sesRegions: string[]
-  onClose: () => void
+  /** Unused when guided, which has its own way back. */
+  onClose?: () => void
+  /** Asks for the credential alone and hands the result over instead of saving it. */
+  guided?: { submitLabel: string; onSubmit: (payload: EmailProvider) => void }
 }
 
 function RegionSelect({
@@ -92,6 +97,7 @@ export function EmailProviderPanel({
   sharedFrom,
   sesRegions,
   onClose,
+  guided,
 }: Readonly<Props>) {
   const { t } = useTranslation('settingsEmail')
   const uid = useId()
@@ -125,6 +131,10 @@ export function EmailProviderPanel({
   const hint = preset
     ? t(`emailPresets.items.${preset.id}.credentialHint`)
     : undefined
+  // Only a plain SMTP relay may run without a login.
+  const required = Boolean(guided) && preset?.id !== 'smtp'
+  const grid = (wide: string) =>
+    cn('grid gap-3 sm:grid-cols-2', guided ? 'gap-4' : wide)
   const hideBackend = Boolean(preset && preset.id !== 'smtp')
   const needsSharedFrom =
     !sharedFrom &&
@@ -132,6 +142,10 @@ export function EmailProviderPanel({
 
   const onSubmit = form.handleSubmit((values) => {
     const payload = toProviderPayload(values, provider?.enabled)
+    if (guided) {
+      guided.onSubmit(payload)
+      return
+    }
     if (provider?.id) {
       update.mutate({ ...payload, id: provider.id }, { onSuccess: onClose })
     } else {
@@ -147,13 +161,70 @@ export function EmailProviderPanel({
         role: t(`emailProviders.roles.${role}`),
       })
 
+  const security = (
+    <div className={cn(grid('lg:grid-cols-4'), 'items-end')}>
+      <EmailField
+        id={fid('tls-mode')}
+        label={t('emailDelivery.security.tlsMode')}
+      >
+        <Controller
+          control={control}
+          name="tlsMode"
+          render={({ field }) => (
+            <Select value={field.value} onValueChange={field.onChange}>
+              <SelectTrigger
+                id={fid('tls-mode')}
+                className={`w-full ${INPUT_RECESSED}`}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(['auto', 'starttls', 'tls', 'none'] as const).map((m) => (
+                  <SelectItem key={m} value={m}>
+                    {t(`emailDelivery.security.modes.${m}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        />
+      </EmailField>
+      <Controller
+        control={control}
+        name="tlsVerify"
+        render={({ field }) => (
+          <label className="flex h-8 items-center gap-2 text-sm">
+            <Switch
+              size="sm"
+              checked={field.value}
+              onCheckedChange={field.onChange}
+              aria-label={t('emailDelivery.security.verify')}
+            />
+            {t('emailDelivery.security.verify')}
+          </label>
+        )}
+      />
+      {watch('tlsVerify') ? null : (
+        <Alert variant="destructive" className="sm:col-span-2">
+          <AlertDescription>
+            {t('emailDelivery.security.verifyOff')}
+          </AlertDescription>
+        </Alert>
+      )}
+    </div>
+  )
+
   return (
     <form
       onSubmit={(e) => {
         void onSubmit(e)
       }}
       aria-label={heading}
-      className="space-y-3 rounded-lg border border-border bg-background/60 p-3 shadow-inner"
+      className={
+        guided
+          ? 'space-y-4'
+          : 'space-y-3 rounded-lg border border-border bg-background/60 p-3 shadow-inner'
+      }
     >
       {preset ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -162,7 +233,12 @@ export function EmailProviderPanel({
             label={t(`emailPresets.items.${preset.id}.name`)}
             generic={preset.id === 'smtp'}
           />
-          <p className="min-w-0 flex-1 text-xs text-muted-foreground">
+          <p
+            className={cn(
+              'min-w-0 flex-1 text-muted-foreground',
+              guided ? 'text-sm' : 'text-xs',
+            )}
+          >
             {t(`emailPresets.items.${preset.id}.bestFor`)}
           </p>
           {preset.docsUrl ? (
@@ -170,7 +246,10 @@ export function EmailProviderPanel({
               href={preset.docsUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-xs underline"
+              className={cn(
+                'inline-flex items-center gap-1 underline',
+                guided ? 'text-sm' : 'text-xs',
+              )}
             >
               {t('emailPresets.docs')}
               <ExternalLinkGlassIcon className="size-4.5" aria-hidden="true" />
@@ -178,98 +257,102 @@ export function EmailProviderPanel({
           ) : null}
         </div>
       ) : null}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {hideBackend ? null : (
-          <EmailField
-            id={fid('backend')}
-            label={t('emailProviders.panel.backend')}
-          >
-            <Controller
-              control={control}
-              name="backend"
-              render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={(v) => {
-                    field.onChange(v)
-                  }}
-                >
-                  <SelectTrigger
-                    id={fid('backend')}
-                    className={`w-full ${INPUT_RECESSED}`}
+      {guided ? null : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {hideBackend ? null : (
+            <EmailField
+              id={fid('backend')}
+              label={t('emailProviders.panel.backend')}
+            >
+              <Controller
+                control={control}
+                name="backend"
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={(v) => {
+                      field.onChange(v)
+                    }}
                   >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {EMAIL_PROVIDERS.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        <span className="flex items-center gap-2">
-                          <ProviderMark
-                            logoId={p.logoId}
-                            label={t(`emailDelivery.providers.${p.labelKey}`)}
-                            generic={p.id === 'smtp'}
-                          />
-                          {t(`emailDelivery.providers.${p.labelKey}`)}
-                        </span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </EmailField>
-        )}
-        <EmailField id={fid('name')} label={t('emailProviders.panel.name')}>
-          <Input
-            id={fid('name')}
-            className={INPUT_RECESSED}
-            {...register('name')}
-          />
-        </EmailField>
-        {FROM_OVERRIDE_BACKENDS.has(backend) ? (
-          <EmailField
-            id={fid('from')}
-            label={t('emailProviders.panel.fromOverride')}
-            description={
-              sharedFrom
-                ? t('emailProviders.panel.fromOverrideHelp', {
-                    from: sharedFrom,
-                  })
-                : t('emailProviders.panel.fromOverrideNoShared')
-            }
-          >
+                    <SelectTrigger
+                      id={fid('backend')}
+                      className={`w-full ${INPUT_RECESSED}`}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {EMAIL_PROVIDERS.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          <span className="flex items-center gap-2">
+                            <ProviderMark
+                              logoId={p.logoId}
+                              label={t(`emailDelivery.providers.${p.labelKey}`)}
+                              generic={p.id === 'smtp'}
+                            />
+                            {t(`emailDelivery.providers.${p.labelKey}`)}
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </EmailField>
+          )}
+          <EmailField id={fid('name')} label={t('emailProviders.panel.name')}>
             <Input
-              id={fid('from')}
-              type="email"
+              id={fid('name')}
               className={INPUT_RECESSED}
-              {...register('fromOverride')}
+              {...register('name')}
             />
           </EmailField>
-        ) : null}
-      </div>
+          {FROM_OVERRIDE_BACKENDS.has(backend) ? (
+            <EmailField
+              id={fid('from')}
+              label={t('emailProviders.panel.fromOverride')}
+              description={
+                sharedFrom
+                  ? t('emailProviders.panel.fromOverrideHelp', {
+                      from: sharedFrom,
+                    })
+                  : t('emailProviders.panel.fromOverrideNoShared')
+              }
+            >
+              <Input
+                id={fid('from')}
+                type="email"
+                className={INPUT_RECESSED}
+                {...register('fromOverride')}
+              />
+            </EmailField>
+          ) : null}
+        </div>
+      )}
 
       {backend === 'smtp' ? (
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-muted-foreground">
-              {t('emailDelivery.smtp.presets')}
-            </span>
-            {SMTP_PRESETS.map((preset) => (
-              <button
-                key={preset.name}
-                type="button"
-                onClick={() => {
-                  setValue('smtpHost', preset.host, { shouldDirty: true })
-                  setValue('smtpPort', preset.port, { shouldDirty: true })
-                }}
-                className={`flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground ${PRESS}`}
-              >
-                <ProviderMark logoId={preset.logoId} label={preset.name} />
-                {preset.name}
-              </button>
-            ))}
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {guided && preset?.id !== 'smtp' ? null : (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs text-muted-foreground">
+                {t('emailDelivery.smtp.presets')}
+              </span>
+              {SMTP_PRESETS.map((preset) => (
+                <button
+                  key={preset.name}
+                  type="button"
+                  onClick={() => {
+                    setValue('smtpHost', preset.host, { shouldDirty: true })
+                    setValue('smtpPort', preset.port, { shouldDirty: true })
+                  }}
+                  className={`flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground ${PRESS}`}
+                >
+                  <ProviderMark logoId={preset.logoId} label={preset.name} />
+                  {preset.name}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className={grid('lg:grid-cols-4')}>
             <EmailField
               id={fid('smtp-host')}
               label={t('emailDelivery.smtp.host')}
@@ -300,6 +383,7 @@ export function EmailProviderPanel({
             >
               <Input
                 id={fid('smtp-user')}
+                required={required}
                 className={INPUT_RECESSED}
                 {...register('smtpUsername')}
               />
@@ -312,6 +396,7 @@ export function EmailProviderPanel({
               label={t('emailDelivery.password')}
               providerId={providerId}
               hint={hint}
+              required={required}
               isSet={stored?.smtp_password_set}
             />
           </div>
@@ -319,7 +404,7 @@ export function EmailProviderPanel({
       ) : null}
 
       {backend === 'ses' ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={grid('lg:grid-cols-3')}>
           <EmailField
             id={fid('ses-region')}
             label={t('emailDelivery.ses.region')}
@@ -351,6 +436,7 @@ export function EmailProviderPanel({
             label={t('emailDelivery.ses.secretAccessKey')}
             providerId={providerId}
             hint={hint}
+            required={required}
             isSet={stored?.ses_secret_access_key_set}
           />
         </div>
@@ -361,7 +447,7 @@ export function EmailProviderPanel({
           <p className="text-xs text-muted-foreground">
             {t('emailProviders.panel.sesSmtpNote')}
           </p>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={grid('lg:grid-cols-4')}>
             <EmailField
               id={fid('ses-region')}
               label={t('emailDelivery.ses.region')}
@@ -430,6 +516,7 @@ export function EmailProviderPanel({
               label={t('emailDelivery.password')}
               providerId={providerId}
               hint={hint}
+              required={required}
               isSet={stored?.ses_smtp_password_set}
             />
           </div>
@@ -446,6 +533,7 @@ export function EmailProviderPanel({
             label={t('emailDelivery.apiKey')}
             providerId={providerId}
             hint={hint}
+            required={required}
             isSet={stored?.resend_api_key_set}
           />
         </div>
@@ -461,6 +549,7 @@ export function EmailProviderPanel({
             label={t('emailDelivery.postmark.token')}
             providerId={providerId}
             hint={hint}
+            required={required}
             isSet={stored?.postmark_server_token_set}
           />
         </div>
@@ -476,13 +565,14 @@ export function EmailProviderPanel({
             label={t('emailDelivery.apiKey')}
             providerId={providerId}
             hint={hint}
+            required={required}
             isSet={stored?.sendgrid_api_key_set}
           />
         </div>
       ) : null}
 
       {backend === 'mailgun' ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={grid('lg:grid-cols-3')}>
           <EmailField
             id={fid('mg-domain')}
             label={t('emailDelivery.mailgun.domain')}
@@ -530,65 +620,26 @@ export function EmailProviderPanel({
             label={t('emailDelivery.apiKey')}
             providerId={providerId}
             hint={hint}
+            required={required}
             isSet={stored?.mailgun_api_key_set}
           />
         </div>
       ) : null}
 
       {SMTP_BACKENDS.has(backend) ? (
-        <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <EmailField
-            id={fid('tls-mode')}
-            label={t('emailDelivery.security.tlsMode')}
-          >
-            <Controller
-              control={control}
-              name="tlsMode"
-              render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger
-                    id={fid('tls-mode')}
-                    className={`w-full ${INPUT_RECESSED}`}
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(['auto', 'starttls', 'tls', 'none'] as const).map((m) => (
-                      <SelectItem key={m} value={m}>
-                        {t(`emailDelivery.security.modes.${m}`)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </EmailField>
-          <Controller
-            control={control}
-            name="tlsVerify"
-            render={({ field }) => (
-              <label className="flex h-8 items-center gap-2 text-sm">
-                <Switch
-                  size="sm"
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                  aria-label={t('emailDelivery.security.verify')}
-                />
-                {t('emailDelivery.security.verify')}
-              </label>
-            )}
-          />
-          {watch('tlsVerify') ? null : (
-            <Alert variant="destructive" className="sm:col-span-2">
-              <AlertDescription>
-                {t('emailDelivery.security.verifyOff')}
-              </AlertDescription>
-            </Alert>
-          )}
-        </div>
+        guided ? (
+          <details className="space-y-3">
+            <Summary className="text-sm">
+              {t('emailDelivery.security.tlsMode')}
+            </Summary>
+            {security}
+          </details>
+        ) : (
+          security
+        )
       ) : null}
 
-      {needsSharedFrom ? (
+      {needsSharedFrom && !guided ? (
         <Alert>
           <AlertDescription>
             {t('emailProviders.panel.needsSender')}{' '}
@@ -600,22 +651,31 @@ export function EmailProviderPanel({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" size="sm" className={PRESS} disabled={saving}>
-          {saving
-            ? t('email.saving')
-            : provider
-              ? t('emailProviders.panel.save')
-              : t('emailProviders.panel.add')}
-        </Button>
         <Button
-          type="button"
-          size="sm"
-          variant="ghost"
+          type="submit"
+          size={guided ? 'default' : 'sm'}
           className={PRESS}
-          onClick={onClose}
+          disabled={saving}
         >
-          {t('emailProviders.panel.cancel')}
+          {guided
+            ? guided.submitLabel
+            : saving
+              ? t('email.saving')
+              : provider
+                ? t('emailProviders.panel.save')
+                : t('emailProviders.panel.add')}
         </Button>
+        {guided ? null : (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className={PRESS}
+            onClick={onClose}
+          >
+            {t('emailProviders.panel.cancel')}
+          </Button>
+        )}
         {error ? (
           <Alert variant="destructive" className="min-w-0 flex-1" role="alert">
             <AlertDescription>{error.message}</AlertDescription>

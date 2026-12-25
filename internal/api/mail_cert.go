@@ -28,7 +28,6 @@ const (
 	mailCertPEMEnvKey     = "MAIL_TLS_CERT_PEM"
 	mailCertKeyPEMEnvKey  = "MAIL_TLS_KEY_PEM"
 	mailCertSelfSignedTag = "certs/.selfsigned"
-	errCodeMailCertACME   = "mail_cert_acme_not_implemented"
 	errCodeMailCertNoKey  = "mail_cert_no_master_key"
 	mailCertSourceUpload  = "uploaded"
 )
@@ -50,6 +49,8 @@ type mailCertStatusResponse struct {
 	ProbeError    string `json:"probe_error,omitempty"`
 	RestartWindow string `json:"restart_window"`
 	NextStep      string `json:"next_step"`
+	// Renewal is the automatic renewal and the progress of the last run.
+	Renewal mailCertRenewalView `json:"renewal"`
 }
 
 type mailCertUploadRequest struct {
@@ -85,6 +86,9 @@ func mailCertSource(env map[string]string) string {
 
 // mailCertServed probes the engine container's private submission port.
 func (rt *Router) mailCertServed(ctx context.Context, svc store.DesiredService, cfg mailcert.Config) (mailcert.Info, error) {
+	if rt.mail.cert.probe != nil {
+		return rt.mail.cert.probe(ctx, svc)
+	}
 	c, err := rt.mailEngineContainer(ctx, svc)
 	if err != nil {
 		return mailcert.Info{}, err
@@ -115,6 +119,15 @@ func (rt *Router) handleMailCertStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	_, host := mailNames(svc.Env)
 	out := mailCertStatusResponse{App: svc.Name, Hostname: host, Source: mailCertSource(svc.Env), RestartWindow: cfg.Window.String()}
+	st, supported, err := rt.loadMailCertRenewal(r.Context(), svc.Name)
+	if err != nil {
+		rt.internalError(w, "api: mail cert status: load state failed", err, slog.String("name", svc.Name))
+		return
+	}
+	out.Renewal = rt.mailCertRenewalViewOf(r.Context(), svc.Name, st, supported)
+	if out.Source == mailCertSourceUpload && st.Source != "" {
+		out.Source = st.Source
+	}
 	info, err := rt.mailCertServed(r.Context(), svc, cfg)
 	if err != nil {
 		out.ProbeError = "the mail server did not answer TLS on its private submission port"
@@ -126,18 +139,18 @@ func (rt *Router) handleMailCertStatus(w http.ResponseWriter, r *http.Request) {
 	out.Served, out.Subject, out.Issuer, out.SelfSigned = true, info.Subject, info.Issuer, info.SelfSigned
 	out.NotAfter, out.DaysLeft, out.Serial, out.SHA256 = info.NotAfter.Format(time.RFC3339), info.DaysLeft(now), info.Serial, info.SHA256
 	switch {
+	case out.Renewal.FailureNext != "":
+		out.NextStep = out.Renewal.FailureNext
 	case info.SelfSigned:
-		out.NextStep = "Upload a real certificate for " + host + " with mail cert upload before sending real mail."
-	case out.DaysLeft < 0:
-		out.NextStep = "The served certificate has expired. Upload a new one."
+		out.NextStep = "Other mail servers and mail apps do not trust this certificate. Get a free one for " + host + " with mail cert obtain, or upload your own."
+	case now.After(info.NotAfter):
+		out.NextStep = "The served certificate has expired. Get a free one with mail cert obtain, or upload a new one."
+	case st.AutoRenew:
+		out.NextStep = "No action needed. The certificate is renewed and installed by itself."
 	default:
 		out.NextStep = "No action needed until the certificate nears expiry."
 	}
 	writeJSON(w, http.StatusOK, out)
-}
-
-func (rt *Router) handleMailCertObtain(w http.ResponseWriter, _ *http.Request) {
-	writeCodedError(w, http.StatusNotImplemented, errCodeMailCertACME, mailcert.ErrACMENotImplemented.Error())
 }
 
 func (rt *Router) handleMailCertUpload(w http.ResponseWriter, r *http.Request) {
@@ -232,7 +245,7 @@ func (rt *Router) handleMailCertUpload(w http.ResponseWriter, r *http.Request) {
 		_ = vol.Remove(ctx, mailCertSelfSignedTag)
 		rt.auditMailCert(r, "mail.cert.delivered", detail)
 		rt.recordAppEvent(r, store.AppEvent{AppName: svc.Name, Kind: store.AppEventConfigChange, Title: "Mail certificate installed", Detail: "serial " + info.Serial})
-		out.Message = "The mail server restarted and now serves the uploaded certificate."
+		out.Message = "The mail server restarted and now serves the uploaded certificate." + rt.noteUploadedMailCert(ctx, svc.Name, info)
 		writeJSON(w, http.StatusOK, out)
 		return
 	case errors.Is(err, mailcert.ErrInstallInProgress):
@@ -241,6 +254,9 @@ func (rt *Router) handleMailCertUpload(w http.ResponseWriter, r *http.Request) {
 	case res.Outcome == mailcert.OutcomeRolledBack:
 		rt.auditMailCert(r, "mail.cert.rolled_back", detail)
 		out.Message = "The mail server did not come back serving the new certificate, so the previous one was restored. The upload stays stored."
+		if !res.OldServed {
+			out.Message = "The mail server did not come back serving the new certificate. " + mailCertOldNotSeen + " Check the mail app. The upload stays stored."
+		}
 	case res.Outcome == mailcert.OutcomeRollbackFailed:
 		rt.auditMailCert(r, "mail.cert.rollback_failed", detail)
 		out.Message = msgMailCertRollbackFailed
@@ -459,7 +475,14 @@ func (s *mailCertSwitch) apply(ctx context.Context, cert, key string, present bo
 			return err
 		}
 	}
-	if err := s.rt.apps.RestartService(ctx, s.name); err != nil {
+	// A renewed certificate must reach the app without releasing its other saved changes.
+	set, unset := map[string]string{}, []string(nil)
+	if present {
+		set["MAIL_TLS_CERT_FILE"], set["MAIL_TLS_KEY_FILE"] = cert, key
+	} else {
+		unset = []string{"MAIL_TLS_CERT_FILE", "MAIL_TLS_KEY_FILE"}
+	}
+	if err := s.rt.restartWithEnv(ctx, s.name, svc.EnvDirty, nil, set, unset); err != nil {
 		return err
 	}
 	s.rt.nudgeReconciler()

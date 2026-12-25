@@ -73,7 +73,7 @@ func TestPipelineSlots_NilLoadsAndSlotsMeanUnknown(t *testing.T) {
 	}
 }
 
-func TestPipelinePlacer_LocalOnlyJobWaitsForASlot(t *testing.T) {
+func TestPipelinePlacer_ServicesOnControlPlaneWaitForASlot(t *testing.T) {
 	ctx := t.Context()
 	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "state.db"))
 	if err != nil {
@@ -82,10 +82,10 @@ func TestPipelinePlacer_LocalOnlyJobWaitsForASlot(t *testing.T) {
 	t.Cleanup(func() { _ = db.Close() })
 	place := pipelinePlacer(db, agent.NewRegistry(), nil, slotSettings(t, false), nil, func(context.Context) int { return 1 })
 	var wait *pipeline.WaitError
-	if _, err := place(ctx, pipeline.PlacementRequest{LocalOnly: true, Active: map[string]int{"": 1}}); !errors.As(err, &wait) {
+	if _, err := place(ctx, pipeline.PlacementRequest{Services: true, Active: map[string]int{"": 1}}); !errors.As(err, &wait) {
 		t.Errorf("full control plane: err = %v, want a wait", err)
 	}
-	if got, err := place(ctx, pipeline.PlacementRequest{LocalOnly: true}); err != nil || got.NodeID != "" {
+	if got, err := place(ctx, pipeline.PlacementRequest{Services: true}); err != nil || got.NodeID != "" {
 		t.Errorf("free control plane: %+v, %v", got, err)
 	}
 }

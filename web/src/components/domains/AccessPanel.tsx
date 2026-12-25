@@ -1,10 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { PlusGlassIcon } from '@thesvg/ui-react'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { InfoTip } from '@/components/kit/InfoTip'
-import { cn } from '@/lib/utils'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import {
   useAccessSetup,
@@ -18,7 +16,6 @@ import { useParkedDomains } from '../../queries/parkedDomains'
 import { useProxyIntegration } from '../../queries/proxyIntegration'
 import { useServerAddress } from '../../queries/serverAddress'
 import { usePublicIp } from '../../lib/publicIp'
-import { usePlatformStatus } from '../platform/usePlatformStatus'
 import { ProxySetupCard } from '../ProxySetupCard'
 import { SetupStepHint } from '../getStarted/SetupStepHint'
 import { dashboardTarget } from '../../lib/accessSetup'
@@ -33,40 +30,11 @@ const ANCHOR = 'access'
 // Own chunk so the Domains route stays inside its size budget.
 const RoutesStrip = lazy(() => import('./AccessRoutesStrip'))
 
-function HeaderStatus({
-  onAdd,
-  hideAdd,
-}: {
-  onAdd: () => void
-  hideAdd: boolean
-}) {
+function HeaderStatus() {
   const { t } = useTranslation('domains')
-  const { httpsOff } = usePlatformStatus()
   const { data: parked = [] } = useParkedDomains()
   return (
-    <>
-      <span className="flex items-center gap-1 text-xs text-muted-foreground">
-        {t('statusBar.httpsLabel')}
-        <InfoTip compact label={t('statusBar.httpsLabel')}>
-          {t('statusBar.httpsTip')}
-        </InfoTip>
-        {httpsOff === undefined ? (
-          <span>{t('statusBar.unknown')}</span>
-        ) : (
-          <span className="flex items-center gap-1.5 rounded-full px-2 py-0.5 text-foreground ring-1 ring-foreground/10 ring-inset">
-            <span
-              aria-hidden="true"
-              className={cn(
-                'size-2',
-                httpsOff
-                  ? 'rotate-45 rounded-xs bg-tone-warning'
-                  : 'rounded-full bg-tone-success',
-              )}
-            />
-            {httpsOff ? t('statusBar.httpsOff') : t('statusBar.httpsOn')}
-          </span>
-        )}
-      </span>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className="flex items-center gap-1 text-xs text-muted-foreground">
         {t('statusBar.portsLabel')}
         <InfoTip compact label={t('statusBar.portsLabel')}>
@@ -74,32 +42,15 @@ function HeaderStatus({
         </InfoTip>
         <ReachabilityPill fallback={<span>{t('statusBar.unknown')}</span>} />
       </span>
-      <span className="flex flex-wrap items-center gap-3 sm:ml-auto">
-        {parked.length > 0 ? (
-          <a
-            href="#parked-domains-heading"
-            className="rounded-md hover:opacity-80"
-          >
-            <span className="text-xs text-muted-foreground underline underline-offset-4">
-              {t('statusBar.parked', { count: parked.length })}
-            </span>
-          </a>
-        ) : null}
-        {httpsOff ? (
-          <Link
-            to="/settings/platform/https"
-            className={cn(buttonVariants({ size: 'sm' }))}
-          >
-            {t('statusBar.enableHttps')}
-          </Link>
-        ) : hideAdd ? null : (
-          <Button type="button" size="sm" variant="outline" onClick={onAdd}>
-            <PlusGlassIcon size="1.4em" />
-            {t('page.add')}
-          </Button>
-        )}
-      </span>
-    </>
+      {parked.length > 0 ? (
+        <a
+          href="#parked-domains-heading"
+          className="rounded-md text-xs text-muted-foreground underline underline-offset-4 outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {t('statusBar.parked', { count: parked.length })}
+        </a>
+      ) : null}
+    </div>
   )
 }
 
@@ -114,7 +65,7 @@ function Choices({ setup, onAdd }: { setup: AccessSetup; onAdd: () => void }) {
   const [viewing, setViewing] = useState<AccessMode | null>(() => {
     const current = setup.options.find((o) => o.mode === setup.mode)
     const linked = window.location.hash === `#${ANCHOR}`
-    return linked || current?.state !== 'ready' ? setup.mode : null
+    return linked || current?.state === 'incomplete' ? setup.mode : null
   })
   const [pending, setPending] = useState<
     { field: AccessField; to: string }[] | null
@@ -143,10 +94,7 @@ function Choices({ setup, onAdd }: { setup: AccessSetup; onAdd: () => void }) {
     <div ref={ref} className="space-y-2">
       <Suspense
         fallback={
-          <div
-            aria-hidden="true"
-            className="min-h-40 rounded-lg bg-muted/30 min-[720px]:min-h-36"
-          />
+          <div aria-hidden="true" className="min-h-40 rounded-lg bg-muted/30" />
         }
       >
         <RoutesStrip
@@ -243,14 +191,8 @@ function Choices({ setup, onAdd }: { setup: AccessSetup; onAdd: () => void }) {
   )
 }
 
-// HTTPS, ports, the three ways to reach this server and what each still needs.
-export function AccessPanel({
-  onAdd,
-  hideAdd = false,
-}: {
-  onAdd: () => void
-  hideAdd?: boolean
-}) {
+// Ports, the three ways to reach this server and what each still needs.
+export function AccessPanel({ onAdd }: { onAdd: () => void }) {
   const { t } = useTranslation('accessSetup')
   const { data: setup, isError } = useAccessSetup()
   const { data: proxy } = useProxyIntegration()
@@ -258,23 +200,22 @@ export function AccessPanel({
 
   return (
     <div className="space-y-3">
-      <SetupStepHint step="app_domain" />
       <section
         id={ANCHOR}
         aria-labelledby="access-panel-title"
-        className="scroll-mt-4 space-y-3"
+        className="scroll-mt-24"
       >
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-          <h2
-            id="access-panel-title"
-            className="text-sm font-medium text-muted-foreground"
-          >
-            {t('title')}
-          </h2>
-          <HeaderStatus onAdd={onAdd} hideAdd={hideAdd} />
-        </div>
-        {setup ? <Choices setup={setup} onAdd={onAdd} /> : null}
-        {isError ? <ServerAddressDetails /> : null}
+        <Card size="sm">
+          <CardContent className="space-y-2">
+            <h2 id="access-panel-title" className="text-sm font-semibold">
+              {t('title')}
+            </h2>
+            <HeaderStatus />
+            {setup ? <Choices setup={setup} onAdd={onAdd} /> : null}
+            {isError ? <ServerAddressDetails /> : null}
+            <SetupStepHint step="app_domain" />
+          </CardContent>
+        </Card>
       </section>
       {proxyDetected ? <ProxySetupCard /> : null}
     </div>

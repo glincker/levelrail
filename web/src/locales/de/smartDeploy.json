@@ -1,4 +1,9 @@
 {
+  "waiting": {
+    "title": "Der Deploy wartet auf {{node}}.",
+    "body": "Er läuft, sobald der Server zurück ist. Sie können ihn im Deploy-Verlauf abbrechen.",
+    "offline": "Der Server dieser App ist offline. Der Deploy wartet und läuft, sobald der Server zurück ist."
+  },
   "title": "Deploy",
   "description": "Eine neue Version dieser App deployen.",
   "git": {
@@ -161,6 +166,8 @@
       "strategy": "Deploy-Strategie",
       "replicas": "Replikate",
       "volumes": "Volumes",
+      "bind_mounts": "Host-Verzeichnisse",
+      "published_ports": "Veröffentlichte Ports",
       "labels": "Labels"
     }
   },
@@ -185,6 +192,8 @@
       "empty": "Nichts geplant.",
       "image": "Image {{image}}",
       "ref": "Neuester Commit auf {{ref}}",
+      "promote": "Übernahme von {{image}}",
+      "promoteFrom": "Übernahme von {{image}} aus {{app}}",
       "runsAt": "Läuft {{when}}",
       "cancel": "Abbrechen",
       "canceling": "Wird abgebrochen",

@@ -12,6 +12,7 @@ import (
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploylog"
@@ -71,6 +72,7 @@ type bootState struct {
 	agentServer         *agent.Server
 	migrationAgent      *migrateagent.Service
 	secretsManager      *secrets.Manager
+	cloudflareHub       *cloudflarehub.Service // the one instance, its lock guards token swaps
 	masterKeyFilePath   string
 	emailSender         *email.DynamicSender
 	notifyClient        *http.Client
@@ -90,7 +92,7 @@ type bootState struct {
 	engine              *reconcile.Engine
 	webhookHandler      http.Handler
 	ingressDriver       *ingressdriver.Driver
-	pluginMgr           *plugin.Manager
+	pluginMgr           atomic.Pointer[plugin.Manager]
 	apiRouter           *api.Router
 	gateSecret          string
 	cpDR                *cpbackup.Service

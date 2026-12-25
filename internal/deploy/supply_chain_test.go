@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/spec"
 )
 
 type fakeSupplyChain struct {
@@ -73,5 +74,44 @@ func TestPipeline_SupplyChain_DefaultsOff(t *testing.T) {
 	}
 	if builder.lastReq.Attest {
 		t.Error("attestations are opt in")
+	}
+}
+
+type fakePartsSupplyChain struct {
+	fakeSupplyChain
+	partsErr error
+}
+
+func (f *fakePartsSupplyChain) AfterUnscannedParts(context.Context, string) error { return f.partsErr }
+
+func TestPipeline_SupplyChain_MultiPlatformWithoutSBOMIsNotAPass(t *testing.T) {
+	refused := errors.New("refused")
+	for name, tc := range map[string]struct {
+		hook   SupplyChainHook
+		attest bool
+		pinned string
+		want   error
+	}{
+		"gate refuses":            {hook: &fakePartsSupplyChain{partsErr: refused}, attest: true, want: refused},
+		"gate allows":             {hook: &fakePartsSupplyChain{}, attest: true},
+		"hook cannot judge parts": {hook: &fakeSupplyChain{}, attest: true, want: errPartsNotScanned},
+		"attestation off":         {hook: &fakePartsSupplyChain{partsErr: refused}},
+		"pinned to one type":      {hook: &fakePartsSupplyChain{partsErr: refused}, attest: true, pinned: "linux/amd64"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			svcStore := &fakeServiceStore{}
+			p := New(&fakeBuilder{result: &build.Result{Tag: "levelrail/web:abc1234"}}, svcStore, WithSupplyChain(tc.hook), WithBuildAttest(tc.attest))
+			req := supplyChainRequest()
+			req.Platforms = build.MultiPlatforms()
+			if tc.pinned != "" {
+				req.Service.Runtime = &spec.RuntimeOptions{Platform: tc.pinned}
+			}
+			if _, err := p.Deploy(context.Background(), req, nil); !errors.Is(err, tc.want) {
+				t.Fatalf("err = %v, want %v", err, tc.want)
+			}
+			if saved := svcStore.saveCalls == 1; saved != (tc.want == nil) {
+				t.Fatalf("saves = %d", svcStore.saveCalls)
+			}
+		})
 	}
 }

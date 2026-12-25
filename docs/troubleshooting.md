@@ -25,6 +25,20 @@ Many readiness and doctor findings come with a one-click or guided fix: see [Fix
 
 Every reconcile pass writes a status condition with a reason, so `apps status` usually names the problem directly. The dashboard shows the same data on the app's Overview page and on the [Status page](/status-page) (`/status`, with a badge in the sidebar). `attention` and the Status page list failing apps, offline nodes, expired or expiring certificates, and doctor warnings or failures, critical first. The CLI exits 1 when any item is critical. A node listed as offline has a connection history: `levelrail-cli nodes events <id>`.
 
+## Paste an error
+
+You have the error text but the deploy is not on this server (a CI job, `docker run`, a colleague's message). `explain` reads it and prints the likely cause, the fix, the matching line and a guide link. It works offline and sends nothing.
+
+```bash
+levelrail-cli explain "exec format error"
+levelrail-cli explain --file build.log
+docker logs web 2>&1 | levelrail-cli explain -
+```
+
+The text needs to contain a space, or come from `--file` or `-`; a single word is read as an error code or a resource path. When the text means something different in a build than in a running app, both causes are printed with a label. Secret-looking values are masked in the output. Masking is pattern based, so check the line before you share it.
+
+Only the last 1 MiB of the input is read; raise the limit with `LEVELRAIL_EXPLAIN_MAX_BYTES` (bytes). Exit code 0 means a cause matched, 1 that no known cause matches, and 2 that the input was empty, binary or unreadable.
+
 ## Find it by what you see
 
 | What you see | Likely area | Go to |

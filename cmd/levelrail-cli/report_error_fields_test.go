@@ -9,7 +9,7 @@ import (
 
 func TestReportErrorShowsRequestIDAndFix(t *testing.T) {
 	// The error path reads the user config dir and package globals, so isolate both.
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	prevProg, prevJSON := cliProg, errorsAsJSON
 	t.Cleanup(func() { cliProg, errorsAsJSON = prevProg, prevJSON })
@@ -50,7 +50,7 @@ func TestReportErrorJSONIncludesFields(t *testing.T) {
 }
 
 func TestReportErrorTextPrintsNextAndRequestIDOn5xx(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	err := &apiError{StatusCode: 503, Message: "Docker is not responding", Code: "docker_unavailable", RequestID: "req_5xx", Fix: "Start Docker, then re-check"}
 	var stdout, stderr bytes.Buffer

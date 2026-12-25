@@ -88,7 +88,7 @@ func (c *Checker) pingTarget(ctx context.Context, host string) (netip.Addr, stri
 		return netip.Addr{}, ReasonNoAnswer
 	}
 	for _, a := range addrs {
-		if netguard.AllowPrivate() || !netguard.IsBlocked(a) {
+		if !netguard.Refused(a, netguard.AllowPrivate()) {
 			return a, ""
 		}
 	}

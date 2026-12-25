@@ -92,7 +92,8 @@
     "rotateDescription": "Generates a fresh secret and makes it this app's live webhook secret immediately. The current secret keeps verifying for the grace period set in runtime settings (none when it is 0), so update the repository's webhook settings before it ends or deliveries will fail signature verification.",
     "rotateRevokeOld": "Stop the old secret working right now",
     "edit": "编辑",
-    "disconnect": "断开连接"
+    "disconnect": "断开连接",
+    "openRepo": "打开仓库"
   },
   "justConnected": {
     "autoRegistered": "Git 来源已连接。已自动注册推送 Webhook，无需手动设置。",
@@ -279,6 +280,16 @@
     "provider": "Railpack 提供方",
     "providerAuto": "自动检测",
     "noCache": "Dockerfile 构建时跳过层缓存",
+    "platforms": "一个镜像适用于 Intel、AMD 和 ARM 服务器",
+    "platformsHint": "为每种 CPU 构建并存放在同一个标签下，应用无需重新构建即可在服务器之间迁移。",
+    "platformsBlocked": {
+      "registry_off": "此功能需要内置镜像仓库，但尚未设置。",
+      "transfer_off": "此功能需要构建推送到内置镜像仓库。请将下方的传输方式改为 registry。",
+      "registry_key": "内置镜像仓库没有签名密钥。请在控制平面上设置 APP_REGISTRY_TOKEN_KEY_FILE 并重启。",
+      "registry_starting": "内置镜像仓库暂不接受构建推送。请检查仪表板是否有公网地址。"
+    },
+    "platformsRecheck": "重新检查",
+    "platformsSetUp": "设置镜像仓库",
     "needsGit": "请连接 git 来源，以更改构建器或 Dockerfile 路径。",
     "save": "保存构建设置",
     "saving": "保存中...",
@@ -291,7 +302,9 @@
       "provider": "请选择受支持的提供方。"
     },
     "dockerfilePlaceholder": "Dockerfile",
-    "targetPlaceholder": "runtime"
+    "targetPlaceholder": "runtime",
+    "targetLast": "最后一个阶段（默认）",
+    "targetMissing": "{{stage}}（不在 Dockerfile 中）"
   },
   "signing": {
     "title": "签名提交",
@@ -323,5 +336,14 @@
       "deploy_paths": "部署路径",
       "paths_ignored": "忽略路径"
     }
+  },
+  "connectFailed": {
+    "title": "应用“{{name}}”已创建，但仓库未连接",
+    "description": "连接之前，推送代码不会触发部署。{{reason}}",
+    "action": "连接仓库"
+  },
+  "deliveries": {
+    "refresh": "刷新",
+    "failedOnly": "仅失败（{{n}}）"
   }
 }

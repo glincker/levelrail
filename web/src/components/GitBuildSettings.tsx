@@ -13,6 +13,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { toast } from '@/components/ui/toast'
 import { GitBuildSuggestions } from './GitBuildSuggestions'
 import { GitWorkspacePackages } from './GitWorkspacePackages'
+import { RootDirectoryPickerSlot } from './RootDirectoryPickerSlot'
 import { StaticBuildFields } from './StaticBuildFields'
 import { staticBuildMismatch, type StaticBuildValue } from '../lib/staticBuild'
 import { useSetGitDeploySettings } from '../queries/gitDeploySettings'
@@ -377,6 +378,13 @@ export function GitBuildSettings({ appName, source }: GitBuildSettingsProps) {
               }}
             />
             <FieldDescription>{t('form.baseDirectoryHelp')}</FieldDescription>
+            <RootDirectoryPickerSlot
+              repoUrl={source.repo_url}
+              branch={source.branch}
+              value={baseDirectory}
+              disabled={save.isPending}
+              onChange={setBaseDirectory}
+            />
             {problem?.field === 'base' ? (
               <FieldError
                 errors={[{ message: problemText(problem.problem) }]}

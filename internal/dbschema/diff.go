@@ -1,6 +1,11 @@
 package dbschema
 
-import "sort"
+import (
+	"regexp"
+	"slices"
+	"sort"
+	"strconv"
+)
 
 // Kinds of change and of object, as they appear in the API.
 const (
@@ -15,6 +20,7 @@ const (
 	ObjectConstraint = "constraint"
 	ObjectView       = "view"
 	ObjectSequence   = "sequence"
+	ObjectEnum       = "enum"
 )
 
 // Change is one difference. Table is set for columns, indexes and constraints.
@@ -31,6 +37,8 @@ type Change struct {
 	AfterKind  string `json:"after_kind,omitempty"`
 	// Unsupported marks a change the generator cannot turn into a statement; the SQL carries a comment instead.
 	Unsupported bool `json:"unsupported,omitempty"`
+	// DataLoss marks a change whose statement deletes stored data or may shorten it.
+	DataLoss bool `json:"data_loss,omitempty"`
 }
 
 // Summary counts the changes by kind.
@@ -49,12 +57,17 @@ type Result struct {
 }
 
 // Diff compares base with head: added means head has it and base does not.
+// When either read was cut short, an object that looks absent may exist, so no removal is reported.
 func Diff(base, head Snapshot) Result {
-	d := differ{}
+	d := differ{truncated: base.Truncated || head.Truncated, headEnums: map[string]bool{}}
+	for _, e := range head.Enums {
+		d.headEnums[key(e.Schema, e.Name)] = true
+	}
 	d.schemas(base.Schemas, head.Schemas)
 	d.tables(base.Tables, head.Tables)
 	d.views(base.Views, head.Views)
 	d.sequences(base.Sequences, head.Sequences)
+	d.enums(base.Enums, head.Enums)
 	sort.SliceStable(d.changes, func(i, j int) bool {
 		a, b := d.changes[i], d.changes[j]
 		if a.Schema != b.Schema {
@@ -68,7 +81,7 @@ func Diff(base, head Snapshot) Result {
 		}
 		return a.Name < b.Name
 	})
-	r := Result{Changes: d.changes, Truncated: base.Truncated || head.Truncated}
+	r := Result{Changes: d.changes, Truncated: d.truncated}
 	if r.Changes == nil {
 		r.Changes = []Change{}
 	}
@@ -87,6 +100,7 @@ func Diff(base, head Snapshot) Result {
 }
 
 type differ struct {
+	truncated                    bool
 	changes                      []Change
 	addedSchemas, removedSchemas []string
 	// Objects the SQL needs beyond the change list.
@@ -97,7 +111,12 @@ type differ struct {
 	addedSeqs, removedSeqs     []Sequence
 	changedSeqs                []Sequence
 	tableOps                   []tableOp
+	addedEnums, removedEnums   []Enum
+	changedEnums               []enumChange
+	headEnums                  map[string]bool
 }
+
+type enumChange struct{ old, now Enum }
 
 type viewChange struct{ old, now View }
 
@@ -106,6 +125,7 @@ type tableOp struct {
 	dropIndexes   []string
 	addIndexes    []Index
 	dropCons      []string
+	dropFKs       []string
 	addCons       []Constraint
 	addCols       []Column
 	dropCols      []string
@@ -115,12 +135,50 @@ type tableOp struct {
 type colAlter struct {
 	name     string
 	from, to Column
+	// toEnum marks a new type that is an enum: Postgres has no automatic cast to one.
+	toEnum bool
 }
 
 // unsupported is true when the column differs in a way the generator cannot express.
 func (a colAlter) unsupported() bool { return a.from.Generated != a.to.Generated }
 
-func key(schema, name string) string { return schema + "." + name }
+// widerTypes lists type changes that keep every stored value.
+var widerTypes = map[string]map[string]bool{
+	"smallint": {"integer": true, "bigint": true, "numeric": true},
+	"integer":  {"bigint": true, "numeric": true, "double precision": true},
+	"bigint":   {"numeric": true},
+	"real":     {"double precision": true},
+}
+
+var varcharRe = regexp.MustCompile(`^character varying(?:\((\d+)\))?$`)
+
+// mayLoseData is true unless the type change is known to keep every value.
+func (a colAlter) mayLoseData() bool {
+	from, to := a.from.Type, a.to.Type
+	if a.unsupported() || from == to || widerTypes[from][to] {
+		return false
+	}
+	f := varcharRe.FindStringSubmatch(from)
+	if f == nil {
+		return true
+	}
+	if to == "text" {
+		return false
+	}
+	t := varcharRe.FindStringSubmatch(to)
+	if t == nil {
+		return true
+	}
+	if t[1] == "" {
+		return false
+	}
+	oldLen, err1 := strconv.Atoi(f[1])
+	newLen, err2 := strconv.Atoi(t[1])
+	return err1 != nil || err2 != nil || newLen < oldLen
+}
+
+// key joins with NUL, which no Postgres name can hold, so "a.b"."c" and "a"."b.c" stay apart.
+func key(schema, name string) string { return schema + "\x00" + name }
 
 func (d *differ) add(c Change) { d.changes = append(d.changes, c) }
 
@@ -143,9 +201,9 @@ func (d *differ) tables(base, head []Table) {
 		d.tableInner(old, t)
 	}
 	for _, t := range base {
-		if _, ok := hm[key(t.Schema, t.Name)]; !ok {
+		if _, ok := hm[key(t.Schema, t.Name)]; !ok && !d.truncated {
 			d.removedTables = append(d.removedTables, t)
-			d.add(Change{Object: ObjectTable, Kind: ChangeRemoved, Schema: t.Schema, Name: t.Name})
+			d.add(Change{Object: ObjectTable, Kind: ChangeRemoved, Schema: t.Schema, Name: t.Name, DataLoss: true})
 		}
 	}
 }
@@ -192,15 +250,15 @@ func (d *differ) columns(op *tableOp, base, head Table) {
 			op.addCols = append(op.addCols, c)
 			d.add(Change{Object: ObjectColumn, Kind: ChangeAdded, Schema: head.Schema, Table: head.Name, Name: c.Name, After: colSummary(c)})
 		case old != c:
-			op.alterCols = append(op.alterCols, colAlter{name: c.Name, from: old, to: c})
-			alter := colAlter{name: c.Name, from: old, to: c}
-			d.add(Change{Object: ObjectColumn, Kind: ChangeChanged, Schema: head.Schema, Table: head.Name, Name: c.Name, Before: colSummary(old), After: colSummary(c), Unsupported: alter.unsupported()})
+			alter := colAlter{name: c.Name, from: old, to: c, toEnum: d.headEnums[typeKey(c.Type)]}
+			op.alterCols = append(op.alterCols, alter)
+			d.add(Change{Object: ObjectColumn, Kind: ChangeChanged, Schema: head.Schema, Table: head.Name, Name: c.Name, Before: colSummary(old), After: colSummary(c), Unsupported: alter.unsupported(), DataLoss: alter.mayLoseData()})
 		}
 	}
 	for _, c := range base.Columns {
-		if _, ok := hm[c.Name]; !ok {
+		if _, ok := hm[c.Name]; !ok && !d.truncated {
 			op.dropCols = append(op.dropCols, c.Name)
-			d.add(Change{Object: ObjectColumn, Kind: ChangeRemoved, Schema: head.Schema, Table: head.Name, Name: c.Name, Before: colSummary(c)})
+			d.add(Change{Object: ObjectColumn, Kind: ChangeRemoved, Schema: head.Schema, Table: head.Name, Name: c.Name, Before: colSummary(c), DataLoss: true})
 		}
 	}
 }
@@ -226,7 +284,7 @@ func (d *differ) indexes(op *tableOp, base, head Table) {
 		}
 	}
 	for _, i := range base.Indexes {
-		if _, ok := hm[i.Name]; !ok {
+		if _, ok := hm[i.Name]; !ok && !d.truncated {
 			op.dropIndexes = append(op.dropIndexes, i.Name)
 			d.add(Change{Object: ObjectIndex, Kind: ChangeRemoved, Schema: head.Schema, Table: head.Name, Name: i.Name, Before: i.Definition})
 		}
@@ -248,17 +306,25 @@ func (d *differ) constraints(op *tableOp, base, head Table) {
 			op.addCons = append(op.addCons, c)
 			d.add(Change{Object: ObjectConstraint, Kind: ChangeAdded, Schema: head.Schema, Table: head.Name, Name: c.Name, After: c.Definition})
 		case old.Definition != c.Definition:
-			op.dropCons = append(op.dropCons, c.Name)
+			op.dropConstraint(old)
 			op.addCons = append(op.addCons, c)
 			d.add(Change{Object: ObjectConstraint, Kind: ChangeChanged, Schema: head.Schema, Table: head.Name, Name: c.Name, Before: old.Definition, After: c.Definition})
 		}
 	}
 	for _, c := range base.Constraints {
-		if _, ok := hm[c.Name]; !ok {
-			op.dropCons = append(op.dropCons, c.Name)
+		if _, ok := hm[c.Name]; !ok && !d.truncated {
+			op.dropConstraint(c)
 			d.add(Change{Object: ObjectConstraint, Kind: ChangeRemoved, Schema: head.Schema, Table: head.Name, Name: c.Name, Before: c.Definition})
 		}
 	}
+}
+
+func (op *tableOp) dropConstraint(c Constraint) {
+	if c.Type == "f" {
+		op.dropFKs = append(op.dropFKs, c.Name)
+		return
+	}
+	op.dropCons = append(op.dropCons, c.Name)
 }
 
 func (d *differ) views(base, head []View) {
@@ -281,7 +347,7 @@ func (d *differ) views(base, head []View) {
 		}
 	}
 	for _, v := range base {
-		if _, ok := hm[key(v.Schema, v.Name)]; !ok {
+		if _, ok := hm[key(v.Schema, v.Name)]; !ok && !d.truncated {
 			d.removedViews = append(d.removedViews, v)
 			d.add(Change{Object: ObjectView, Kind: ChangeRemoved, Schema: v.Schema, Name: v.Name, Before: v.Definition, BeforeKind: viewKind(v)})
 		}
@@ -308,11 +374,50 @@ func (d *differ) sequences(base, head []Sequence) {
 		}
 	}
 	for _, s := range base {
-		if _, ok := hm[key(s.Schema, s.Name)]; !ok {
+		if _, ok := hm[key(s.Schema, s.Name)]; !ok && !d.truncated {
 			d.removedSeqs = append(d.removedSeqs, s)
 			d.add(Change{Object: ObjectSequence, Kind: ChangeRemoved, Schema: s.Schema, Name: s.Name, Before: seqSummary(s)})
 		}
 	}
+}
+
+func (d *differ) enums(base, head []Enum) {
+	bm, hm := map[string]Enum{}, map[string]Enum{}
+	for _, e := range base {
+		bm[key(e.Schema, e.Name)] = e
+	}
+	for _, e := range head {
+		hm[key(e.Schema, e.Name)] = e
+	}
+	for _, e := range head {
+		old, ok := bm[key(e.Schema, e.Name)]
+		switch {
+		case !ok:
+			d.addedEnums = append(d.addedEnums, e)
+			d.add(Change{Object: ObjectEnum, Kind: ChangeAdded, Schema: e.Schema, Name: e.Name, After: enumLabels(e)})
+		case !slices.Equal(old.Labels, e.Labels):
+			c := enumChange{old: old, now: e}
+			d.changedEnums = append(d.changedEnums, c)
+			d.add(Change{Object: ObjectEnum, Kind: ChangeChanged, Schema: e.Schema, Name: e.Name, Before: enumLabels(old), After: enumLabels(e), Unsupported: c.unsupported()})
+		}
+	}
+	for _, e := range base {
+		if _, ok := hm[key(e.Schema, e.Name)]; !ok && !d.truncated {
+			d.removedEnums = append(d.removedEnums, e)
+			d.add(Change{Object: ObjectEnum, Kind: ChangeRemoved, Schema: e.Schema, Name: e.Name, Before: enumLabels(e)})
+		}
+	}
+}
+
+// unsupported is true when a label was removed or moved: Postgres can only add labels.
+func (c enumChange) unsupported() bool {
+	i := 0
+	for _, l := range c.now.Labels {
+		if i < len(c.old.Labels) && c.old.Labels[i] == l {
+			i++
+		}
+	}
+	return i != len(c.old.Labels)
 }
 
 func (d *differ) schemas(base, head []string) {
@@ -330,7 +435,7 @@ func (d *differ) schemas(base, head []string) {
 		}
 	}
 	for _, n := range base {
-		if !hm[n] {
+		if !hm[n] && !d.truncated {
 			d.removedSchemas = append(d.removedSchemas, n)
 			d.add(Change{Object: ObjectSchema, Kind: ChangeRemoved, Schema: n, Name: n})
 		}

@@ -48,6 +48,8 @@ export function TemplateGrid({
   onDeployNow,
   deployingId,
   customTemplateIds,
+  picked,
+  onTogglePick,
 }: {
   templates: ServiceTemplateListItem[]
   density: TemplateDensity
@@ -56,6 +58,9 @@ export function TemplateGrid({
   onDeployNow: (template: ServiceTemplateListItem) => void
   deployingId?: string
   customTemplateIds: Set<string>
+  /** Set while picking several templates; undefined hides the checkboxes. */
+  picked?: ReadonlySet<string>
+  onTogglePick: (id: string) => void
 }) {
   const parentRef = useRef<HTMLDivElement>(null)
   const cols = useGridColumns(parentRef, density)
@@ -120,6 +125,12 @@ export function TemplateGrid({
                     onDeployNow={onDeployNow}
                     isCustom={customTemplateIds.has(template.id)}
                     deploying={deployingId === template.id}
+                    pick={
+                      picked && {
+                        checked: picked.has(template.id),
+                        onToggle: onTogglePick,
+                      }
+                    }
                   />
                 ))}
               </div>

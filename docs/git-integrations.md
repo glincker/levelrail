@@ -122,6 +122,19 @@ Register an OAuth2 application in Gitea, then paste its `instance_url`, `client_
 
 To disconnect GitHub, call `DELETE /api/v1/github-app`. To disconnect one GitLab, Bitbucket or Gitea account, call `DELETE /api/v1/git-connections/{id}` (or press Disconnect on its row). Either removes the connection and its secrets from the control plane, revokes the OAuth token at GitLab, and answers `{disconnected, token_revoked, note, affected_sources}`. GitLab's token is revoked at GitLab; GitHub (installation tokens are minted per call and never stored), Bitbucket and Gitea have nothing the control plane can revoke. It does not uninstall the GitHub App or delete the application on the provider's side; the note says where to do that. Other connected accounts are not touched.
 
+### Connect a GitHub App you already have
+
+To reuse an App instead of registering a new one, generate a new private key on the App's GitHub settings page, then run:
+
+```bash
+levelrail-cli github-app use-existing --app-id 123456 --private-key-file app.private-key.pem
+levelrail-cli github-app use-existing --app-id 123456 --private-key-file app.private-key.pem --save
+```
+
+The first command verifies the key with GitHub and shows the App, its installations and any missing permissions. Nothing is stored until you add `--save`. Pass `-` as the file to read the key from stdin.
+
+The App's webhook URL changes only with `--update-webhook`, which takes events away from any other server using the App. If another App is already connected, add `--replace <app-id>` with that App's id. For GitHub Enterprise Server, pass `--instance-url`.
+
 ### Connect with a token instead
 
 GitLab, Bitbucket Cloud, Gitea and Forgejo can also connect with an access token, with no OAuth application and no public domain, so it works on a plain `http://` install. In the dashboard choose Add account, then Connect with a token, or press it on a provider's settings page. The panel shows where to create the token and which scopes to tick:
@@ -302,7 +315,7 @@ Every git source has a `trigger_mode`. It is independent of preview environments
 | Mode | Behavior |
 | --- | --- |
 | `push` (default) | Deploys on every push to the configured branch. |
-| `release` | Deploys only on a tag push, or (GitHub only) a `release` webhook event with action `published`. Branch pushes, including to the configured branch, never deploy. |
+| `release` | Deploys only on a tag push or a published release (GitHub, GitLab, Gitea and Forgejo). Branch pushes, including to the configured branch, never deploy. |
 
 Switching modes takes effect on the next webhook and never touches what is currently deployed. Set it from the **Deploy trigger** select on the app's git source card, or from the CLI:
 
@@ -316,9 +329,15 @@ How each provider handles `release` mode:
 | Provider | Tag push | `release` published event |
 | --- | --- | --- |
 | **GitHub** | Yes. A push to `refs/tags/<name>` deploys the tag's commit. | Yes. The release is checked out by its tag ref, and the image is tagged with the release's tag name (`/` replaced with `-`). |
-| **GitLab** | Yes. The Tag Push Hook shares the branch push payload shape. | Not supported. GitLab's separate Releases event is not subscribed to. |
-| **Bitbucket** | Not supported. See the [known limits](#known-limits). | Not supported. |
-| **Gitea** | Yes. Gitea's push payload is GitHub-shaped. | Not supported. Gitea's own `release` event is not subscribed to. |
+| **GitLab** | Yes. The Tag Push Hook shares the branch push payload shape. | Yes, the Releases event when a release is created. An upcoming release (dated in the future) does not deploy, and editing a release does not deploy. |
+| **Bitbucket** (beta) | Yes, on Bitbucket Cloud and Data Center. Bitbucket reports every ref of one `git push` in a single delivery: a branch and a tag pushed together are both handled, and when several tags arrive at once only the newest deploys. | Not supported. |
+| **Gitea** | Yes. Gitea's push payload is GitHub-shaped. | Yes, the `release` event with action `published`. Drafts and prereleases do not deploy. |
+
+On GitLab, Gitea and Forgejo, a tag push and the release of the same tag deploy the same commit once.
+
+A release event reports no commit signature, so it does not deploy while `security.webhook_require_signed_commits` is on.
+
+A GitLab, Gitea or Forgejo webhook registered before release events were supported does not send them. Edit that webhook on the git host and turn on **Releases events** (GitLab) or **Release** (Gitea, Forgejo). Nothing detects a missing event: if no release delivery appears in the app's webhook history, check this setting.
 
 ### Path filters
 
@@ -528,7 +547,7 @@ levelrail-cli apps webhook-deliveries replay storefront whd_8e11...
 ```
 
 <Warning>
-Replay runs the same processing against the stored payload and headers once you have fixed the problem, so it can trigger a real build and deploy. It does not re-verify the original signature (you are already authenticated with the `deploy` ability) and does not write a second delivery row, since the replay is in the audit log.
+Replay runs the same processing against the stored payload and headers once you have fixed the problem, so it can trigger a real build and deploy. Only deliveries that passed signature verification can be replayed. It does not verify the signature again (you are already authenticated with the `deploy` ability) and does not write a second delivery row, since the replay is in the audit log.
 </Warning>
 
 Rows are kept for 30 days by default (`APP_WEBHOOK_DELIVERY_RETENTION_DAYS`) and swept every hour (`APP_WEBHOOK_DELIVERY_SWEEP_INTERVAL`). Deliveries that fail signature verification are capped separately: only the newest 20 per app are kept (`APP_WEBHOOK_FAILED_DELIVERY_KEEP`) and each stores at most 2048 body bytes (`APP_WEBHOOK_FAILED_BODY_BYTES`). This is debugging data, not a compliance trail.
@@ -540,6 +559,17 @@ levelrail-cli apps git-source webhook storefront
 ```
 
 This prints the absolute webhook URL, the content type (`application/json`) and the events to subscribe to (`push`, `pull_request`). The URL is built from the primary domain, or from the address you called when none is set. The secret is only shown with `--rotate`, which mints a new one.
+
+### Remove the webhook
+
+Disconnecting a repository or deleting its app keeps the webhook in the repository unless you ask for it to go:
+
+```bash
+levelrail-cli apps git-source delete storefront --remove-webhook
+levelrail-cli apps delete storefront --cleanup webhook
+```
+
+Only a webhook that Levelrail added is removed, matched by its full address. One you added by hand stays and is reported as kept. If the git host does not confirm the removal, the answer says so with the address to check, and the disconnect or delete still succeeds. The API is `DELETE /api/v1/apps/{name}/git-source?remove_webhook=true`. See [what an app leaves behind](/deploying-apps-operate#what-an-app-leaves-behind).
 
 ### Rotate the webhook secret
 
@@ -644,7 +674,7 @@ levelrail-cli apps previews limits                      # platform usage and cap
 levelrail-cli apps previews limits storefront           # one app's policy and usage
 levelrail-cli apps previews limits storefront --on-limit reject --allow-forks --ttl-hours 48
 levelrail-cli apps previews list                        # previews across every app you can read
-levelrail-cli apps previews approve storefront 42 --yes
+levelrail-cli apps previews approve storefront 42 --sha <commit> --yes
 ```
 
 `--ttl-hours` overrides the platform TTL for one app, and `0` restores the default. `apps previews settings <name>` sets the same policy plus `--fork-secrets`, `--max-previews`, `--memory`, `--cpu`, `--idle-sleep-minutes`, `--database`, `--seed-database` and `--gate`.
@@ -710,11 +740,6 @@ The `root` tier covers routes that read or write credential material itself, the
 ## Known limits
 
 <AccordionGroup>
-<Accordion title="Bitbucket tag pushes do not trigger release mode">
-
-Bitbucket's `repo:push` payload marks each change as a branch or a tag, but the webhook parser discards that and always treats the change as a branch. A Bitbucket tag push is therefore never recognized, so `release` mode never deploys from Bitbucket. This fails closed: a tag push simply does not deploy.
-
-</Accordion>
 <Accordion title="Private repositories picked from a connection use that connection's token">
 
 An app connected with `use-as-source` clones and polls with the connection's token, so no deploy token is needed and `has_token` stays false. The token is sent only to the connection's own host. A stored deploy token still takes precedence. A repository pasted by URL needs its own deploy token.

@@ -1,14 +1,38 @@
 ---
 title: "Session policy"
-description: "Per-team idle timeout, maximum session age, IP allowlist and required two-factor sign-in, enforced on every request, plus a host-side lockout recovery."
+description: "How long a session stays signed in for everyone and per team: idle timeout, maximum session age, IP allowlist and required two-factor sign-in, enforced on every request, plus a host-side lockout recovery."
 "og:url": "https://docs.levelrail.com/session-policy"
 ---
 
-A session policy belongs to a team. Every authenticated request is checked against the policies of all the teams the caller belongs to, before any handler runs. Someone in several teams gets the strictest combination: the shortest timeouts, every allowlist, the smallest session cap, and MFA if any team requires it.
+There are two layers. **Instance limits** apply to everyone and answer "how long can a session stay on". A **team policy** adds rules for that team's members and can only tighten the instance limits, never loosen them. Every authenticated request is checked against the policies of all the teams the caller belongs to, before any handler runs. Someone in several teams gets the strictest combination: the shortest timeouts, every allowlist, the smallest session cap, and MFA if any team requires it.
 
-<InlineToc default-open />
+## Instance limits
 
-## Rules
+| Limit | Default | Range | Setting |
+| --- | --- | --- | --- |
+| Session lifetime | 24 hours | 15 minutes to 90 days | `sessions.max_lifetime` |
+| Idle timeout | 8 hours | 5 minutes to 90 days, or off | `sessions.idle_timeout` |
+| Keep me signed in | off | 1 to 90 days | `sessions.remember_days` |
+| Sessions per person | no limit | 1 to 1000, oldest signed out first | `sessions.max_per_user` |
+| Sign-out warning | 5 minutes | 1 minute to 1 hour | `sessions.expiry_notice` |
+
+They are live settings: a saved value applies to the next request, without a restart. Environment variables only seed the defaults. A shorter lifetime also applies to sessions that are already signed in. A longer one applies to new sign-ins.
+
+With **Keep me signed in** turned on, the sign-in page shows a checkbox. A session signed in with it lasts the longer time and skips the instance idle timeout. Team policies still apply to it.
+
+```bash
+levelrail-cli session-policy instance
+levelrail-cli session-policy instance-set --max-age 24h --idle 8h --remember-days 30 --max-sessions 5
+levelrail-cli session-policy sign-out-everyone --yes
+```
+
+A change that allows longer sessions, or that ends sessions that are live now, asks for confirmation (`--yes`, or `"confirm": true` in the API). Signing everyone out keeps API tokens and trusted browsers, so CI keeps running.
+
+### Before a session ends
+
+The dashboard shows a warning shortly before a session ends. **Stay signed in** restarts the idle timeout. It never moves the maximum lifetime: when that is what is left, the warning asks you to save your work and sign in again. API tokens cannot use it.
+
+## Team rules
 
 | Rule | Effect | Applies to |
 | --- | --- | --- |
@@ -18,13 +42,13 @@ A session policy belongs to a team. Every authenticated request is checked again
 | Concurrent sessions | At most this many full sessions per person (1 to 1000, 0 is no cap). Over the cap, **evict oldest** ends the oldest sessions (`session_evicted`, 401) or **reject** refuses the newer session (`session_limit`, 409). With several caps, the smallest applies and reject wins | Sessions |
 | Require two-factor sign-in | A user without an authenticator app or passkey can only reach the enrollment and sign-out routes until they add one (`mfa_enrollment_required`). SAML sign-ins count as MFA, since the IdP handles it | Sessions |
 
-An ended session answers 401 with `session_idle_timeout` or `session_max_lifetime` and is revoked, so the dashboard returns to the sign-in page. These rules sit on top of `APP_SESSION_TTL` and `APP_AUTH_ENGINE_SESSION_IDLE_TIMEOUT` from [Sign-in engine](auth-engine.md); whichever is shorter wins.
+An ended session answers 401 with `session_idle_timeout` or `session_max_lifetime` and is revoked, so the dashboard returns to the sign-in page. Between a team rule and an instance limit, the shorter wins.
 
 If the policy cannot be read, requests are refused with 503 rather than let through.
 
 ## Configure
 
-Open **Settings, Session policy**, choose **Edit policy** on a team, and save. Or:
+Open **Settings, Session policy**, choose **Edit policy** on a team, start from a profile (Relaxed, Balanced or Strict), adjust it, and save. The sentence next to **Save** says what the policy does. Or:
 
 ```bash
 levelrail-cli session-policy set org_default --idle 30m --max-age 12h --allow 203.0.113.0/24 --allow 2001:db8::/32 --require-mfa --max-sessions 3 --on-limit evict_oldest
@@ -62,13 +86,13 @@ The last change per session is kept in memory, so it resets when the control pla
 
 ## Recovering from a lockout
 
-If an allowlist or MFA requirement locks everyone out, remove every session policy from the host. This opens the data directory directly, so it works without network access to the API, and it is written to the audit log:
+If an allowlist or MFA requirement locks everyone out, remove every session policy and saved instance limit from the host. This opens the data directory directly, so it works without network access to the API, and it is written to the audit log:
 
 ```bash
 sudo APP_DATA_DIR=/var/lib/levelrail-data /usr/local/bin/levelrail access-policy-reset --yes
 ```
 
-Then sign in again. `recover-admin` still resets an admin password, and `emergency-token` still mints a root token, but that token is subject to the allowlist like any other, so run `access-policy-reset` first if your address is blocked. See [Emergency access](emergency-access.md).
+Restart the control plane if it says instance limits were reset, then sign in again. `recover-admin` still resets an admin password, and `emergency-token` still mints a root token, but that token is subject to the allowlist like any other, so run `access-policy-reset` first if your address is blocked. See [Emergency access](emergency-access.md).
 
 ## Things to know
 
@@ -85,7 +109,13 @@ Then sign in again. `recover-admin` still resets an admin password, and `emergen
 | `GET` | `/api/v1/security/session-policies` | `root` |
 | `PUT` | `/api/v1/security/session-policies/{team_id}` | `root` |
 | `DELETE` | `/api/v1/security/session-policies/{team_id}` | `root` |
+| `GET` | `/api/v1/security/session-policies/{team_id}/impact` | `root` |
 | `GET` | `/api/v1/security/session-policy/effective` | any signed-in user |
+| `GET` | `/api/v1/security/session-policy/instance` | `root` |
+| `PUT` | `/api/v1/security/session-policy/instance` | `root` |
+| `POST` | `/api/v1/security/sessions/revoke-all` | `root` |
+| `GET` | `/api/v1/auth/session/status` | signed-in session |
+| `POST` | `/api/v1/auth/session/extend` | signed-in session |
 
 The body of a `PUT` is `{"idle_timeout": "30m", "max_lifetime": "12h", "ip_allowlist": ["203.0.113.0/24"], "require_mfa": true, "max_concurrent_sessions": 3, "on_limit": "evict_oldest"}`. `on_limit` is `evict_oldest` (default) or `reject`.
 

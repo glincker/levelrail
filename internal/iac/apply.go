@@ -77,6 +77,9 @@ type ItemResult struct {
 	Change
 	Status string `json:"status"`
 	Error  string `json:"error,omitempty"`
+	// Weakened lists the domain or deploy protections this item did weaken, also when it failed later.
+	// It feeds the audit and never leaves the process.
+	Weakened []string `json:"-"`
 }
 
 // ApplyResult is the outcome of an apply.
@@ -97,8 +100,9 @@ type executor struct {
 	st         *State
 	projectIDs map[string]string
 	envIDs     map[string]string
-	appsDone   map[string]bool
 	appsFailed map[string]bool
+	// weakened collects what the running item weakened so far.
+	weakened []string
 }
 
 func (x *executor) do(ctx context.Context, method, path string, body, out any) error {
@@ -168,19 +172,21 @@ func (x *executor) setDatabaseProject(ctx context.Context, db, project string) e
 	return x.do(ctx, http.MethodPut, "/api/v1/databases/"+esc(db)+"/project", map[string]string{"project_id": pid}, nil)
 }
 
-func (x *executor) addDomain(ctx context.Context, app, host string) error {
+// addDomain attaches host unless it already is. added is true once the write was sent,
+// even when it answered an error, so a caller can take the host off again.
+func (x *executor) addDomain(ctx context.Context, app, host string) (added bool, err error) {
 	var raw map[string]any
 	if err := x.do(ctx, http.MethodGet, "/api/v1/apps/"+esc(app), nil, &raw); err != nil {
-		return err
+		return false, err
 	}
 	domains, _ := raw["domains"].([]any)
 	for _, d := range domains {
 		if d == host {
-			return nil
+			return false, nil
 		}
 	}
 	raw["domains"] = append(domains, host)
-	return x.do(ctx, http.MethodPut, "/api/v1/apps/"+esc(app), raw, nil)
+	return true, x.do(ctx, http.MethodPut, "/api/v1/apps/"+esc(app), raw, nil)
 }
 
 // Apply plans and executes resources through doer. Validation and reading
@@ -214,7 +220,7 @@ func Apply(ctx context.Context, d Doer, res []*Resource, opts Options, expectedH
 		}
 		return out, nil
 	}
-	x := &executor{d: d, opts: opts, st: st, projectIDs: map[string]string{}, envIDs: map[string]string{}, appsDone: map[string]bool{}, appsFailed: map[string]bool{}}
+	x := &executor{d: d, opts: opts, st: st, projectIDs: map[string]string{}, envIDs: map[string]string{}, appsFailed: map[string]bool{}}
 	stopped := false
 	for _, it := range items {
 		res := runItem(ctx, x, it, stopped)
@@ -249,7 +255,10 @@ func runItem(ctx context.Context, x *executor, it *item, stopped bool) ItemResul
 	case it.exec == nil:
 		res.Status = StatusNoop
 	default:
-		if err := it.exec(ctx, x); err != nil {
+		x.weakened = nil
+		err := it.exec(ctx, x)
+		res.Weakened = x.weakened
+		if err != nil {
 			res.Status, res.Error = StatusFailed, err.Error()
 			if IsDenied(err) {
 				res.Status = StatusDenied
@@ -259,9 +268,6 @@ func runItem(ctx context.Context, x *executor, it *item, stopped bool) ItemResul
 			}
 		} else {
 			res.Status = StatusApplied
-			if it.Kind == KindApp {
-				x.appsDone[it.Name] = true
-			}
 		}
 	}
 	return res

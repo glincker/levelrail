@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CartesianGrid,
@@ -35,12 +36,15 @@ export function ActionChart({
   outcomeLabels,
   chartLabel,
   emptyText,
+  footer,
 }: {
   points: FwSeriesPoint[]
   totals: Record<FwOutcome, number>
   outcomeLabels: Record<FwOutcome, string>
   chartLabel: string
   emptyText: string
+  /** Shown under the plot, such as the split by request type. */
+  footer?: ReactNode
 }) {
   const { t } = useTranslation('firewall')
   const reduced = useReducedMotion()
@@ -122,6 +126,9 @@ export function ActionChart({
           </LineChart>
         </ResponsiveContainer>
       </div>
+      {footer && !empty ? (
+        <div className="px-(--card-spacing)">{footer}</div>
+      ) : null}
     </Card>
   )
 }

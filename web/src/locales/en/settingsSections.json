@@ -28,7 +28,6 @@
       "features": {
         "title": "Feature configuration",
         "description": "Optional backend features and whether this instance has them wired up.",
-        "summary": "{{configured}} of {{total}} configured",
         "keywords": "features secrets metrics logs alerts docker",
         "secrets": "Secrets (encrypted env vars)",
         "telemetry": "Metrics and logs",

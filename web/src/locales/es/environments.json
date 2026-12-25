@@ -105,6 +105,38 @@
     "cancel": "Cancelar",
     "confirm": "Eliminar de todos modos"
   },
+  "sharedApply": {
+    "pending_one": "{{count}} app sigue funcionando con el valor anterior: {{apps}}.",
+    "pending_other": "{{count}} apps siguen funcionando con el valor anterior: {{apps}}.",
+    "hidden_one": "Al menos {{count}} app que no puedes ver también usa estas variables y no se reiniciará.",
+    "hidden_other": "Al menos {{count}} apps que no puedes ver también usan estas variables y no se reiniciarán.",
+    "buildTime": "Se fijan al compilar: {{keys}}. Un reinicio no las aplica, vuelve a desplegar las apps que las usan.",
+    "blocked": "Espera a que terminen los reinicios en curso.",
+    "alsoPending": "Un reinicio también aplica cualquier otro cambio pendiente de la app.",
+    "restart": "Reiniciar de una en una",
+    "retry": "Reiniciar las restantes",
+    "keepOpen": "Mantén esta página abierta hasta que terminen los reinicios.",
+    "checkFailed": "Guardado, pero no se pudo comprobar qué apps usan las variables cambiadas. Reinícialas tú. {{error}}",
+    "state": {
+      "waiting": "En espera",
+      "restarting": "Reiniciando",
+      "healthy": "En buen estado",
+      "skipped_stopped": "Omitida, detenida",
+      "skipped_protected": "Omitida, protegida",
+      "refused": "Rechazado",
+      "failed": "Fallido",
+      "not_restarted": "No reiniciada"
+    },
+    "reason": {
+      "environment": "Su entorno está protegido o no se puede leer.",
+      "environments": "No se pudo comprobar qué entornos están protegidos: {{detail}}",
+      "app": "La app está protegida.",
+      "noRecord": "El servidor no registró ningún despliegue para el reinicio.",
+      "timeout": "No estuvo en buen estado a tiempo.",
+      "unhealthy": "El reinicio terminó como {{detail}}.",
+      "stoppedAfter": "Detenido tras el fallo de {{detail}}."
+    }
+  },
   "promoteSoak": {
     "passed": "Se cumplió el tiempo mínimo en buen estado de {{required}}.",
     "waiting": "El origen lleva {{healthy}} en buen estado y sin cambios. La promoción necesita {{required}}, faltan {{remaining}}.",
@@ -209,6 +241,30 @@
       "summary": "Cada app vuelve a la imagen que ejecutaba antes."
     },
     "undo_of": "Deshace la promoción {{time}}",
-    "undo_of_earlier": "Deshace una promoción anterior"
+    "undo_of_earlier": "Deshace una promoción anterior",
+    "emptyAction": "Promover desde {{env}}"
+  },
+  "panel": {
+    "title": "Entornos",
+    "compare": "Comparar",
+    "ladder": "Crear dev, staging y production",
+    "ladderFailed": "No se pudieron crear los entornos",
+    "empty": "Aún no hay entornos. Crea staging o production y asigna apps desde su página de resumen.",
+    "protected": "Protegido",
+    "default": "Predeterminado",
+    "makeDefault": "Usar por defecto",
+    "makeDefaultLabel": "Usar {{name}} como entorno predeterminado",
+    "defaultSet": "{{name}} es ahora el predeterminado"
+  },
+  "create": {
+    "title": "Nuevo entorno",
+    "description": "Una etiqueta como staging o production para este proyecto. Asigna apps desde su página de resumen.",
+    "submit": "Crear entorno",
+    "pending": "Creando...",
+    "name": "Nombre",
+    "placeholder": "p. ej. staging",
+    "protected": "Protegido: pedir confirmación antes de desplegar, revertir o promover a una app de este entorno",
+    "created": "Entorno \"{{name}}\" creado.",
+    "taken": "Este proyecto ya tiene un entorno con ese nombre."
   }
 }

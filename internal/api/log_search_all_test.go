@@ -48,6 +48,51 @@ func TestHandleSearchAllLogs_MergesAppsNewestFirst(t *testing.T) {
 	}
 }
 
+func TestHandleSearchAllLogs_LimitKeepsNewestAndCountsAll(t *testing.T) {
+	rt, db, tdb := newTestRouterWithTelemetry(t)
+	cookie := loginTestSession(t, rt, db)
+	now := time.Now().UTC().Truncate(time.Second)
+	// Apps are read in name order, so the newest line sits in the first one.
+	for i, n := range []string{"alpha", "beta", "gamma"} {
+		if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: n, Image: "img:1", Port: 3000}); err != nil {
+			t.Fatal(err)
+		}
+		var batch []telemetry.LogEntry
+		for j := range 5 {
+			batch = append(batch, telemetry.LogEntry{ResourceID: "service:" + n, Stream: "stdout", Timestamp: now.Add(-time.Duration(j*3+i) * time.Minute), Message: "boom"})
+		}
+		if err := tdb.WriteLogBatch(context.Background(), batch); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	rec := httptest.NewRecorder()
+	url := "/api/v1/logs/search?limit=2&from=" + now.Add(-time.Hour).Format(time.RFC3339) + "&to=" + now.Add(time.Minute).Format(time.RFC3339)
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, url, ""))
+	var got allLogsResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("status = %d, decode: %v", rec.Code, err)
+	}
+	if len(got.Entries) != 2 || got.Entries[0].App != "alpha" || got.Entries[1].App != "beta" {
+		t.Fatalf("entries = %+v, want alpha then beta", got.Entries)
+	}
+	if got.Total != 15 || !got.Truncated || got.AppsSearched != 3 {
+		t.Errorf("total=%d truncated=%v searched=%d, want 15, true, 3", got.Total, got.Truncated, got.AppsSearched)
+	}
+}
+
+func TestNewestLogHits_CutsAndClearsTheRest(t *testing.T) {
+	now := time.Now()
+	hits := make([]allLogHit, 0, 3)
+	for i, app := range []string{"old", "new", "mid"} {
+		hits = append(hits, allLogHit{app: app, e: telemetry.LogEntry{Timestamp: now.Add(time.Duration(i%2*2+i/2) * time.Minute)}})
+	}
+	got := newestLogHits(hits, 2)
+	if len(got) != 2 || got[0].app != "new" || got[1].app != "mid" || hits[2].app != "" {
+		t.Fatalf("got = %+v, backing = %+v", got, hits)
+	}
+}
+
 func TestHandleSearchAllLogs_SkipsAppsTheTokenCannotRead(t *testing.T) {
 	rt, db, tdb := newTestRouterWithTelemetry(t)
 	ctx := context.Background()

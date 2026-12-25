@@ -12,5 +12,13 @@
     "upstream": "Upstream error",
     "emptyTitle": "No requests yet",
     "emptyAction": "Check domains"
+  },
+  "actions": {
+    "logs": "Logs",
+    "logsFor": "Logs around {{request}}",
+    "trace": "Trace",
+    "traceFor": "Trace for {{request}}",
+    "copyId": "Copy request ID",
+    "copied": "Copied"
   }
 }

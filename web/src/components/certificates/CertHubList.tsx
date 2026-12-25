@@ -13,13 +13,12 @@ import { certLifecycle } from '../brand/certLifecycle'
 import { isInternalCert, isProxyManagedCert } from '../../lib/certStatus'
 import type { CertificateCenterRow } from '../../lib/certificateCenter'
 import {
-  CERT_HUB_FILTERS,
   certBadgesFor,
   isAtRisk,
   matchesFilter,
   matchesQuery,
-  type CertHubFilter,
 } from '../../lib/certHub'
+import { CERT_HUB_FILTERS, type CertHubFilter } from '../../lib/certHubSearch'
 import { CertHubBadges, IssuerLogo } from './CertHubBadges'
 import { CertRotateDialog } from './CertRotateDialog'
 import { CertDaysChip } from './CertDaysChip'

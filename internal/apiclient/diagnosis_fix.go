@@ -105,12 +105,18 @@ func (c *Client) ApplyDiagnosisFix(ctx context.Context, name string, fix Diagnos
 	if err != nil {
 		return nil, err
 	}
+	// GET shows the serving image after a failed rollout, the desired one is pending_image.
+	// The PUT omits image so the server keeps the stored one.
+	image, _ := app["pending_image"].(string)
+	if image == "" {
+		image, _ = app["image"].(string)
+	}
+	delete(app, "image")
 	var saved json.RawMessage
 	if err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name), app, &saved); err != nil {
 		return nil, fmt.Errorf("apiclient: save app fix: %w", err)
 	}
 	if redeploy && fix.Redeploy {
-		image, _ := app["image"].(string)
 		if _, err := c.DeployApp(ctx, name, image, false); err != nil {
 			return fields, fmt.Errorf("apiclient: fix applied but redeploy failed: %w", err)
 		}

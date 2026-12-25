@@ -26,4 +26,5 @@ func startBaseImageChecks(ctx context.Context, logger *slog.Logger, db *store.DB
 	}
 	router.SetBaseImages(checker)
 	footprint.Schedule(ctx, "base image check", baseImageTick, logger, checker.Pass)
+	router.StartBaseImageAutoRebuild(ctx)
 }

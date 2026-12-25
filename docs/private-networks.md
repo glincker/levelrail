@@ -39,6 +39,9 @@ Green lines are allowed, red dashed lines are blocked, and amber lines mean the
 policy and what runs on Docker disagree. Blocked paths between apps of the same
 project show a **Allow** button that creates the rule. Amber paths show **Re-apply**.
 
+If an app calls another at the wrong address or without a rule, see
+[apps calling apps](apps-calling-apps.md).
+
 ## CLI
 
 ```
@@ -46,11 +49,29 @@ levelrail-cli private-networks list     # includes the DNS names members resolve
 levelrail-cli private-networks map
 levelrail-cli private-networks create backend --members api,worker --default-deny
 levelrail-cli private-networks set backend --members api,worker,cron
+levelrail-cli private-networks add backend cron          # keeps the other members
+levelrail-cli private-networks add backend --project <project-id> --dry-run
+levelrail-cli private-networks remove backend cron
 levelrail-cli private-networks allow web api --note "frontend calls the API"
 levelrail-cli private-networks deny <rule-id>
 levelrail-cli private-networks apply
 levelrail-cli private-networks delete backend
 ```
+
+### Add or remove apps
+
+`add` and `remove` change only the apps you name. `set` replaces the whole member list.
+
+- The plan shows each app's networks now and after, which apps it newly reaches, or which connections a removal cuts and whether they are observed as connected. No app restarts.
+- It asks once. Use `--yes` in scripts, `--dry-run` to change nothing, and `--json` for one JSON document.
+- Protected apps and preview apps are listed and left alone.
+- Name the app, not one of its services. A stack counts as protected when one of its services is.
+- With default deny the plan says when a name stops or starts resolving for apps on other nodes.
+- `--project` covers the apps you can see in that project now. Apps created later are not added.
+- With default deny, a new member reaches nobody until a rule exists. The plan prints the `allow` commands and does not run them.
+- The network is read again before each app is saved. If it changed since the plan, the app is left alone.
+- The command exits non-zero when an app failed or was skipped as changed, or when rules are saved but not enforced.
+- The server needs your write access to every member, also the ones already there.
 
 ## API
 

@@ -215,7 +215,9 @@
       "destroying": "Wird zerstört...",
       "destroyed": "Server \"{{name}}\" zerstört.",
       "force": "Trotzdem zerstören, auch wenn der Knoten noch Workloads ausführt",
-      "checking": "Wird geprüft..."
+      "checking": "Wird geprüft...",
+      "stillRemoving": "Server \"{{name}}\" wird noch entfernt. Er ist noch nicht zerstört.",
+      "kept": "Der Server wurde nicht zerstört und bleibt erfasst. {{reason}}"
     }
   }
 }

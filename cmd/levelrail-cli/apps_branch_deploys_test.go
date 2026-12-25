@@ -37,7 +37,7 @@ func TestRun_AppsBranchDeploys(t *testing.T) {
 		wantOut    string
 	}{
 		{"list", []string{"apps", "branch-deploys", "list", "web"}, http.MethodGet, "/api/v1/apps/web/branch-deploys", nil, "https://web-br-dev.example.com"},
-		{"set patterns", []string{"apps", "branch-deploys", "set", "web", "--mode", "patterns", "--branch", "dev", "--branch", "qa/*"}, http.MethodPut, "/api/v1/apps/web/branch-deploys", []string{"dev", "qa/*"}, "mode: patterns"},
+		{"set patterns", []string{"apps", "branch-deploys", "set", "web", "--mode", "patterns", "--branch", "dev", "--branch", "qa/*", "--database", "fresh"}, http.MethodPut, "/api/v1/apps/web/branch-deploys", []string{"dev", "qa/*"}, "mode: patterns"},
 		{"delete", []string{"apps", "branch-deploys", "delete", "web", "dev"}, http.MethodDelete, "/api/v1/apps/web/branch-deploys/dev", nil, "removed"},
 	}
 	for _, tc := range tests {

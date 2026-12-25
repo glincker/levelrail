@@ -11,16 +11,19 @@ const (
 )
 
 var recommendationKinds = map[string]bool{
-	KindInvites:           true,
-	KindTokenUnused:       true,
-	KindTokenExpired:      true,
-	KindDBSecurityUpdates: true,
-	KindDBEOL:             true,
-	KindDockerGuard:       true,
-	KindSecretRotationDue: true,
-	KindEnvChanged:        true,
-	"update":              true,
-	"node_agent":          true,
+	KindInvites:                true,
+	KindTokenUnused:            true,
+	KindTokenExpired:           true,
+	KindDBSecurityUpdates:      true,
+	KindDBEOL:                  true,
+	KindDockerGuard:            true,
+	KindSecretRotationDue:      true,
+	KindEnvChanged:             true,
+	KindBackupRetentionRemoved: true,
+	"update":                   true,
+	"node_agent":               true,
+	KindLanguageEOL:            true,
+	KindPluginUpdates:          true,
 }
 
 // DockerGuardWouldDenyHigh prefixes the guard item subject when the audit

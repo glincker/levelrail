@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -176,7 +175,7 @@ func runControlPlaneBackupsDownload(prog string, args []string, stdout, stderr i
 		_, _ = stdout.Write(data)
 		return exitOK
 	}
-	if err := os.WriteFile(outFile, data, 0o600); err != nil {
+	if err := writeSecretFile(outFile, data); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("write %s: %w", outFile, err))
 	}
 	_, _ = fmt.Fprintf(stderr, "saved %s (%d bytes) to %s\n", rest[0], len(data), outFile)

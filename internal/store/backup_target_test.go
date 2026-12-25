@@ -381,3 +381,126 @@ func TestSwitchBackupTargetToConnection(t *testing.T) {
 		})
 	}
 }
+
+func TestRetireBackupTarget_ComposeScheduleBlocks(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	target := newTestBackupTarget()
+	if err := db.SaveBackupTarget(ctx, target); err != nil {
+		t.Fatalf("SaveBackupTarget() error = %v", err)
+	}
+	if err := db.UpsertComposeServiceBackup(ctx, ComposeServiceBackup{
+		App: "shop", Service: "db", Engine: "postgres", BackupTargetID: target.ID, BackupSchedule: "0 3 * * *", Enabled: true,
+	}); err != nil {
+		t.Fatalf("UpsertComposeServiceBackup() error = %v", err)
+	}
+	_, err := db.RetireBackupTarget(ctx, target.ID)
+	if err == nil || !strings.Contains(err.Error(), "shop/db") {
+		t.Fatalf("RetireBackupTarget() error = %v, want a refusal naming shop/db", err)
+	}
+}
+
+func TestRetireBackupTarget_ComposeRunsAndSideTargetsBlock(t *testing.T) {
+	cases := []struct {
+		name, want string
+		use        func(ctx context.Context, t *testing.T, db *DB, targetID string)
+	}{
+		{"succeeded compose run", "shop/db", func(ctx context.Context, t *testing.T, db *DB, targetID string) {
+			composeRun(ctx, t, db, targetID, BackupStatusSucceeded)
+		}},
+		{"running compose run", "shop/db", func(ctx context.Context, t *testing.T, db *DB, targetID string) {
+			composeRun(ctx, t, db, targetID, BackupStatusRunning)
+		}},
+		{"WAL archive", "WAL archive (orders)", func(ctx context.Context, t *testing.T, db *DB, targetID string) {
+			sideTarget(ctx, t, db, "version", "17")
+			if err := db.SetDatabasePITR(ctx, "orders", true, "2026-01-01T00:00:00Z"); err != nil {
+				t.Fatalf("SetDatabasePITR() error = %v", err)
+			}
+			if _, err := db.ExecContext(ctx, `INSERT INTO base_backup_history (id, database_name, target_id, status, object_key, started_at) VALUES ('bb_1', 'orders', ?, 'succeeded', 'k', '2026-01-01T00:00:00Z')`, targetID); err != nil {
+				t.Fatalf("seed base backup: %v", err)
+			}
+		}},
+		{"older base backup", "base backups of a point-in-time database (orders)", func(ctx context.Context, t *testing.T, db *DB, targetID string) {
+			sideTarget(ctx, t, db, "version", "17")
+			if err := db.SetDatabasePITR(ctx, "orders", true, "2026-01-01T00:00:00Z"); err != nil {
+				t.Fatalf("SetDatabasePITR() error = %v", err)
+			}
+			if _, err := db.ExecContext(ctx, `INSERT INTO base_backup_history (id, database_name, target_id, status, object_key, started_at) VALUES ('bb_old', 'orders', ?, 'succeeded', 'k', '2026-01-01T00:00:00Z'), ('bb_new', 'orders', 'elsewhere', 'succeeded', 'k', '2026-02-01T00:00:00Z')`, targetID); err != nil {
+				t.Fatalf("seed base backups: %v", err)
+			}
+		}},
+		{"base backup target", "base backup schedule (orders)", func(ctx context.Context, t *testing.T, db *DB, targetID string) {
+			sideTarget(ctx, t, db, "base_backup_target_id", targetID)
+		}},
+		{"oplog target", "oplog capture (orders)", func(ctx context.Context, t *testing.T, db *DB, targetID string) {
+			sideTarget(ctx, t, db, "oplog_target_id", targetID)
+		}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			db := openTestDB(t)
+			ctx := context.Background()
+			target := newTestBackupTarget()
+			if err := db.SaveBackupTarget(ctx, target); err != nil {
+				t.Fatalf("SaveBackupTarget() error = %v", err)
+			}
+			tc.use(ctx, t, db, target.ID)
+			_, err := db.RetireBackupTarget(ctx, target.ID)
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("RetireBackupTarget() error = %v, want a refusal naming %q", err, tc.want)
+			}
+		})
+	}
+}
+
+func composeRun(ctx context.Context, t *testing.T, db *DB, targetID, status string) {
+	t.Helper()
+	if err := db.SaveApp(ctx, App{ID: "shop", Name: "shop"}); err != nil {
+		t.Fatalf("SaveApp() error = %v", err)
+	}
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "shop-db", AppID: "shop", Image: "postgres:17"}); err != nil {
+		t.Fatalf("SaveDesiredService() error = %v", err)
+	}
+	if err := db.StartComposeServiceBackupRun(ctx, ComposeServiceBackupRun{ID: "csr_1", App: "shop", Service: "db", TargetID: targetID, StartedAt: "2026-01-01T00:00:00Z"}); err != nil {
+		t.Fatalf("StartComposeServiceBackupRun() error = %v", err)
+	}
+	if status != BackupStatusRunning {
+		if err := db.FinishComposeServiceBackupRun(ctx, "csr_1", status, 1, "", "", "2026-01-01T00:01:00Z"); err != nil {
+			t.Fatalf("FinishComposeServiceBackupRun() error = %v", err)
+		}
+	}
+}
+
+func sideTarget(ctx context.Context, t *testing.T, db *DB, column, targetID string) {
+	t.Helper()
+	if err := db.SaveDesiredDatabase(ctx, DesiredDatabase{Name: "orders", Engine: "postgres", Version: "17"}); err != nil {
+		t.Fatalf("SaveDesiredDatabase() error = %v", err)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE desired_databases SET `+column+` = ? WHERE name = 'orders'`, targetID); err != nil {
+		t.Fatalf("set %s: %v", column, err)
+	}
+}
+
+func TestRetireBackupTarget_RemovedComposeServiceDoesNotBlock(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	target := newTestBackupTarget()
+	if err := db.SaveBackupTarget(ctx, target); err != nil {
+		t.Fatalf("SaveBackupTarget() error = %v", err)
+	}
+	composeRun(ctx, t, db, target.ID, BackupStatusSucceeded)
+	if _, err := db.ExecContext(ctx, `UPDATE desired_services SET name = 'shop-web' WHERE name = 'shop-db'`); err != nil {
+		t.Fatalf("replace service: %v", err)
+	}
+	if _, err := db.RetireBackupTarget(ctx, target.ID); err != nil {
+		t.Fatalf("RetireBackupTarget() error = %v, want the removed service not to block", err)
+	}
+}
+
+func TestBackupTargetInUseRemedy(t *testing.T) {
+	plain := &BackupTargetInUseError{Blockers: []string{"1 database backup schedule (orders)"}}
+	runs := &BackupTargetInUseError{Blockers: []string{"1 " + composeRunsBlocker + " (shop/db)"}}
+	if strings.Contains(plain.Remedy(), "by hand") || !strings.Contains(runs.Remedy(), "active backup schedule with retention on another target") {
+		t.Errorf("remedies = %q / %q", plain.Remedy(), runs.Remedy())
+	}
+}

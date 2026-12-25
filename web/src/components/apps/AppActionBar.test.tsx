@@ -23,10 +23,13 @@ vi.mock('../overview/useOverviewActions', () => ({
   }),
 }))
 const wakeMutate = vi.fn()
-const sleepState = { asleep: false }
+const sleepState: { asleep: boolean; hold?: { code: string } } = {
+  asleep: false,
+}
 vi.mock('../../queries/staticSites', () => ({ useIsStaticSite: () => false }))
 vi.mock('../../queries/appSleep', () => ({
   useAppAsleep: () => sleepState.asleep,
+  useAppWakeHold: () => sleepState.hold,
   useAppSleepActions: () => ({
     wake: { mutate: wakeMutate, isPending: false },
   }),
@@ -63,6 +66,26 @@ vi.mock('../DeleteAppDialog', () => ({ DeleteAppDialog: () => null }))
 const app = { name: 'web', suspended: false } as AppDetail
 
 describe('AppActionBar', () => {
+  it('offers Start instead of Wake while saved changes hold the app', async () => {
+    sleepState.asleep = true
+    sleepState.hold = { code: 'changes_pending' }
+    try {
+      render(
+        <AppActionBar app={{ ...app, suspended: true }} onDeploy={vi.fn()} />,
+      )
+      expect(screen.getByRole('button', { name: 'Wake now' })).toBeDisabled()
+      await userEvent.click(
+        screen.getByRole('button', { name: 'More actions' }),
+      )
+      expect(
+        await screen.findByRole('menuitem', { name: 'Start' }),
+      ).toBeInTheDocument()
+    } finally {
+      sleepState.asleep = false
+      sleepState.hold = undefined
+    }
+  })
+
   it('shows one primary Deploy, Restart, and a single overflow trigger', () => {
     render(<AppActionBar app={app} onDeploy={vi.fn()} />)
     expect(screen.getByRole('button', { name: 'Deploy' })).toBeInTheDocument()

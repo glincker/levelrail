@@ -191,8 +191,8 @@ function UpdatesSettingsPage() {
               id={ROLLBACK_SECTION_ID}
               icon={<ArchiveRestoreGlassIcon className="size-4" />}
               title={t('quick.more.restore')}
-              description={t('restorePoints.description')}
-              summary={t('restorePoints.description')}
+              info={t('restorePoints.description')}
+              summary={t('restorePoints.summary')}
             >
               <OpenedBody>
                 <Suspense fallback={<SettingsCardSkeleton />}>

@@ -80,7 +80,7 @@ export function PageBanner({
         className={cn(
           'z-10 flex min-w-0 flex-1 gap-x-3',
           compact
-            ? 'min-h-[4.5rem] flex-wrap items-center px-4 py-3'
+            ? 'min-h-16 flex-wrap items-center px-4 py-2.5'
             : 'min-h-20 flex-col justify-center gap-y-1 px-5 py-4',
           art && 'sm:pl-24',
         )}
@@ -94,7 +94,7 @@ export function PageBanner({
           {compact && icon ? (
             <span
               aria-hidden="true"
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground [&_svg]:size-4"
+              className="grid size-8 shrink-0 place-items-center text-foreground/80 [&_svg]:size-7"
             >
               {icon}
             </span>

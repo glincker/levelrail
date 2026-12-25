@@ -10,11 +10,13 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
+import { Checkbox } from '@/components/ui/checkbox'
 import { PresetCards } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { LOG_ALERT_PRESETS, matchLogAlertPreset } from '../lib/logAlertPresets'
 import { useCreateAlertRule } from '../queries/alerts'
+import { useCreateAlertRuleAcross } from '../queries/logSearchAll'
 import { useNotificationChannelsOptional } from '../queries/notificationChannels'
 import type { CreateAlertRuleRequest, LogRuleConfig } from '../types/alerts'
 
@@ -41,12 +43,15 @@ const COOLDOWNS = [
 // from one error signature ("alert when this matches more than N times in
 // 5 minutes"). Evaluated server-side from the node-local log store.
 export function CreateLogAlertDialog({
-  appName,
+  appName = '',
+  apps,
   open,
   onOpenChange,
   defaults,
 }: {
-  appName: string
+  appName?: string
+  // Set for a cross-app search: the same rule is created on each picked app.
+  apps?: string[]
   open: boolean
   onOpenChange: (open: boolean) => void
   defaults: LogAlertDefaults
@@ -54,6 +59,9 @@ export function CreateLogAlertDialog({
   const t = useUntypedNamespaceT('observability')
   const tx = useUntypedNamespaceT('connectSetup')
   const create = useCreateAlertRule(appName)
+  const across = useCreateAlertRuleAcross()
+  const ta = useUntypedNamespaceT('logSearchAll')
+  const [picked, setPicked] = useState<string[]>(apps ?? [])
   const channels = useNotificationChannelsOptional()
   const [mode, setMode] = useState<'count' | 'rate'>('count')
   const [name, setName] = useState(defaults.name ?? '')
@@ -66,7 +74,10 @@ export function CreateLogAlertDialog({
 
   const threshold = Number(mode === 'count' ? count : perMinute)
   const valid =
-    name.trim() !== '' && Number.isFinite(threshold) && threshold > 0
+    name.trim() !== '' &&
+    Number.isFinite(threshold) &&
+    threshold > 0 &&
+    (!apps || picked.length > 0)
 
   // The card is derived from the fields, so editing them in Customize deselects it.
   const preset = matchLogAlertPreset({
@@ -110,6 +121,24 @@ export function CreateLogAlertDialog({
       channel_id: channelId || undefined,
       enabled: true,
     }
+    if (apps) {
+      across.mutate(
+        { apps: picked, req },
+        {
+          onSuccess: (out) => {
+            // Keep only the failed apps picked, so a retry cannot duplicate rules.
+            setPicked(out.failed.map((f) => f.app))
+            if (out.failed.length > 0) return
+            onOpenChange(false)
+            toast.add({
+              title: ta('alertCreatedAcross', { count: out.created.length }),
+              type: 'success',
+            })
+          },
+        },
+      )
+      return
+    }
     create.mutate(req, {
       onSuccess: () => {
         onOpenChange(false)
@@ -138,6 +167,27 @@ export function CreateLogAlertDialog({
               (defaults.fields ?? []).join(' ') ||
               t('explorer.alertAnyLine', { level: defaults.level ?? 'error' })}
           </p>
+          {apps ? (
+            <fieldset className="space-y-2 text-sm">
+              <legend className="font-medium">{ta('alertApps')}</legend>
+              <p className="text-muted-foreground">{ta('alertAppsHint')}</p>
+              <div className="flex max-h-32 flex-wrap gap-x-4 gap-y-2 overflow-y-auto py-1">
+                {apps.map((app) => (
+                  <label key={app} className="inline-flex items-center gap-2">
+                    <Checkbox
+                      checked={picked.includes(app)}
+                      onCheckedChange={(on) => {
+                        setPicked((cur) =>
+                          on ? [...cur, app] : cur.filter((a) => a !== app),
+                        )
+                      }}
+                    />
+                    <span className="break-all">{app}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
           <RecommendFirstShell
             bare
             label={tx('logAlertDialog.alertFormLabel')}
@@ -293,6 +343,23 @@ export function CreateLogAlertDialog({
           {create.error ? (
             <p className="text-sm text-destructive">{create.error.message}</p>
           ) : null}
+          {across.data && across.data.failed.length > 0 ? (
+            <div role="alert" className="text-sm text-destructive">
+              <p>
+                {ta('alertPartial', {
+                  created: across.data.created.length,
+                  failed: across.data.failed.length,
+                })}
+              </p>
+              <ul>
+                {across.data.failed.map((f) => (
+                  <li key={f.app} className="break-words">
+                    {f.app}: {f.message}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
         <ModalFooter>
           <Button
@@ -306,7 +373,7 @@ export function CreateLogAlertDialog({
           </Button>
           <Button
             type="button"
-            disabled={!valid || create.isPending}
+            disabled={!valid || create.isPending || across.isPending}
             onClick={submit}
           >
             {t('explorer.createAlert')}

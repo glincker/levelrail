@@ -1,0 +1,76 @@
+---
+title: "Self-host Endurain with Docker"
+sidebarTitle: "Endurain"
+description: "A fitness tracker for runs, rides and other activities, with maps, goals and gear, backed by Postgres."
+"og:url": "https://docs.levelrail.com/self-host/endurain"
+---
+
+A fitness tracker for runs, rides and other activities, with maps, goals and gear, backed by Postgres.
+
+This page describes the Levelrail template for Endurain (Applications). It deploys the services below as one Docker Compose app on your own server. Project site: https://docs.endurain.com/getting-started/quick-start/.
+
+Recommended memory: about 1024 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `endurain` | `ghcr.io/endurain-project/endurain:v0.22.4` | 8080 | `data -&#62; /app/backend/data`<br />`logs -&#62; /app/backend/logs` |
+| `postgres` | `postgres:17.12-alpine` | none | `postgres-data -&#62; /var/lib/postgresql/data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `endurain` | `DB_HOST` | Preset in the template |
+| `endurain` | `DB_PASSWORD` | Generated at deploy |
+| `endurain` | `ENDURAIN_HOST` | Preset in the template |
+| `endurain` | `FERNET_KEY` | Generated at deploy |
+| `endurain` | `SECRET_KEY` | Generated at deploy |
+| `endurain` | `TZ` | Preset in the template |
+| `postgres` | `POSTGRES_DB` | Preset in the template |
+| `postgres` | `POSTGRES_PASSWORD` | Generated at deploy |
+| `postgres` | `POSTGRES_USER` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`endurain`, `postgres`): DB_PASSWORD, FERNET_KEY, SECRET_KEY, POSTGRES_PASSWORD.
+- Stores data in named volumes (`endurain`, `postgres`): data, logs, postgres-data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Endurain with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Endurain. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy endurain --name my-endurain
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Applications templates
+
+- [Budibase](/self-host/budibase)
+- [Chromium](/self-host/chromium)
+- [Cleanuparr](/self-host/cleanuparr)
+- [Cockpit CMS](/self-host/cockpit-cms)
+- [Deluge](/self-host/deluge)
+
+All templates are listed in the [self-host gallery](/self-host).

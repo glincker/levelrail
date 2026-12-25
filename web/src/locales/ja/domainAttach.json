@@ -53,5 +53,19 @@
   "detach": "切り離す",
   "detached": "{{host}}を切り離しました",
   "hostPlaceholder": "app.example.com",
-  "servicePlaceholder": "http://localhost:8080"
+  "servicePlaceholder": "http://localhost:8080",
+  "route": {
+    "tunnel": "トンネル: ポート開放は不要です。",
+    "direct": "公開サーバー: DNS を直接向けます。",
+    "forward": "NAT 内: ポート 80 と 443 をこのサーバーに転送してください。",
+    "dns": "プライベートアドレス: 証明書には DNS 検証が必要です。",
+    "publish": "トンネルで公開",
+    "replace": "置き換えて公開",
+    "publishing": "公開中",
+    "warn": "既存のレコードまたはコネクターを置き換えます。",
+    "old": "変更前:",
+    "changed": "プランが変わりました。確認してもう一度お試しください。",
+    "useTunnel": "トンネルを使う",
+    "useRecords": "DNS レコードを使う"
+  }
 }

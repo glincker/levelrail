@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync"
 	"testing"
 	"time"
@@ -130,5 +131,42 @@ func TestMarkNodeJoinTokenUsed_ConcurrentCallers_OnlyOneSucceeds(t *testing.T) {
 	}
 	if successes != 1 {
 		t.Errorf("successes = %d, want exactly 1 (single-use token exchanged by exactly one caller)", successes)
+	}
+}
+
+func TestLatestUnusedReenrollTokenExpiry(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	want := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+	for _, n := range [][2]string{{"nd_1", "worker-1"}, {"nd_2", "worker-2"}} {
+		if err := db.SaveNode(ctx, testNode(n[0], n[1])); err != nil {
+			t.Fatalf("save node: %v", err)
+		}
+	}
+	for i, tok := range []struct {
+		node, purpose string
+		expires       time.Time
+	}{
+		{"nd_1", NodeJoinTokenPurposeReenroll, want.Add(-time.Hour)},
+		{"nd_1", NodeJoinTokenPurposeReenroll, want},
+		{"nd_2", NodeJoinTokenPurposeReenroll, want.Add(time.Hour)},
+		{"", "", want.Add(2 * time.Hour)},
+	} {
+		n := testJoinToken()
+		n.ID, n.TokenHash = fmt.Sprintf("njt_%d", i), fmt.Sprintf("hash-%d", i)
+		n.NodeID, n.Purpose, n.ExpiresAt = tok.node, tok.purpose, tok.expires
+		if err := db.SaveNodeJoinToken(ctx, n); err != nil {
+			t.Fatalf("save: %v", err)
+		}
+	}
+	got, err := db.LatestUnusedReenrollTokenExpiry(ctx, "nd_1")
+	if err != nil || !got.Equal(want) {
+		t.Fatalf("got %v, %v, want %v", got, err, want)
+	}
+	if err := db.MarkNodeJoinTokenUsed(ctx, "njt_1"); err != nil {
+		t.Fatalf("mark used: %v", err)
+	}
+	if got, err = db.LatestUnusedReenrollTokenExpiry(ctx, "nd_1"); err != nil || !got.Equal(want.Add(-time.Hour)) {
+		t.Fatalf("a redeemed token still counted: %v, %v", got, err)
 	}
 }

@@ -86,5 +86,61 @@
     "raiseMemory": "メモリを{{value}} MBに引き上げる",
     "raiseTimeout": "タイムアウトを{{value}}分に引き上げる",
     "raised": "上限を引き上げました。デプロイを再試行してください。"
+  },
+  "guardrails": {
+    "title": "サーバーに合った安全な制限",
+    "description": "現在の制限を、各ビルドサーバーがアプリを動かしながら対応できる値と比較します。",
+    "loadError": "制限をサーバーと照合できませんでした。",
+    "retry": "再試行",
+    "empty": "まだ報告のあるビルドサーバーはありません。",
+    "freeMemory": "ビルドに使える空き: {{value}} MB",
+    "unknownSize": "このサーバーはサイズを報告していないため、制限を判定できません。",
+    "exhausted": "1回のビルドに必要な空きメモリがありません。メモリを空けるか、別のサーバーでビルドしてください。",
+    "exhaustedLink": "サーバーを開く",
+    "notEnforced": "このサーバーはCPUとメモリの上限を適用できないため、この2つの制限はここでは効きません。",
+    "capsUnknown": "このサーバーがCPUとメモリの上限を適用するかは確認できていません。",
+    "fix": "安全な制限を使う",
+    "level": {
+      "safe": "安全",
+      "custom": "カスタム",
+      "danger": "危険"
+    },
+    "col": {
+      "limit": "制限",
+      "effective": "現在の設定",
+      "safe": "安全な値",
+      "ceiling": "上限",
+      "current": "現在",
+      "next": "変更後",
+      "server": "基準のサーバー"
+    },
+    "field": {
+      "max_concurrent": "同時ビルド数",
+      "memory_mb": "ビルドごとのメモリ",
+      "cpu_millis": "ビルドごとのCPU",
+      "timeout_seconds": "タイムアウト",
+      "max_wait_seconds": "最長待ち時間",
+      "pressure_shed": "高負荷時にビルドを保留"
+    },
+    "value": {
+      "none": "制限なし",
+      "unknown": "不明",
+      "noRoom": "空きなし",
+      "memory": "{{value}} MB",
+      "memoryTotal": "全ビルド合計 {{value}} MB",
+      "cores": "{{value}}コア",
+      "minutes": "{{value}}分"
+    },
+    "dialog": {
+      "title": "安全な制限を使う",
+      "description": "制限はすべてのサーバーに適用されるため、それぞれ最も低い安全な値を使います。保存後に始まるビルドから有効です。",
+      "appsNote": "独自のビルド制限があるアプリは、その制限のままです。",
+      "skippedUnknown": "対象外(サイズ不明): {{servers}}",
+      "skippedExhausted": "対象外(ビルドの空きなし): {{servers}}",
+      "notEnforced": "CPUとメモリの上限が適用されないサーバー: {{servers}}",
+      "cancel": "キャンセル",
+      "save": "安全な制限を保存",
+      "saving": "保存中..."
+    }
   }
 }

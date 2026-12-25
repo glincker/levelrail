@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 )
@@ -50,5 +51,28 @@ func TestProbeResultsTrimmedAndSelfHealSingleField(t *testing.T) {
 	}
 	if svc, err := db.GetDesiredService(ctx, "web"); err != nil || svc.Health != nil {
 		t.Fatalf("cleared switch must leave no health: %+v, %v", svc.Health, err)
+	}
+}
+
+func TestUpdateServiceHealthIf(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	mine := &ServiceHealth{Readiness: &ServiceProbe{Path: "/mine"}}
+	if _, err := db.UpdateServiceHealthIf(ctx, "web", nil, mine); !errors.Is(err, ErrServiceNotFound) {
+		t.Fatalf("missing app error = %v, want ErrServiceNotFound", err)
+	}
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "web:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	theirs := &ServiceHealth{Readiness: &ServiceProbe{Path: "/theirs"}}
+	if ok, err := db.UpdateServiceHealthIf(ctx, "web", nil, theirs); err != nil || !ok {
+		t.Fatalf("matching write = %v, %v, want true", ok, err)
+	}
+	if ok, err := db.UpdateServiceHealthIf(ctx, "web", nil, mine); err != nil || ok {
+		t.Fatalf("stale write = %v, %v, want false", ok, err)
+	}
+	svc, err := db.GetDesiredService(ctx, "web")
+	if err != nil || svc.Health == nil || svc.Health.Readiness.Path != "/theirs" {
+		t.Fatalf("health = %+v (err %v), want the first write kept", svc.Health, err)
 	}
 }

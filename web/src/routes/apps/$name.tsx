@@ -1,7 +1,8 @@
 import { NodeOfflineBanner } from '../../components/NodeOfflineBanner'
+import { WaitingDeployBanner } from '../../components/WaitingDeployBanner'
 import { StuckPanel } from '../../components/StuckPanel'
 import { DelayedFallback } from '../../components/ui/delayed-fallback'
-import { Suspense, useState } from 'react'
+import { Suspense, useState, lazy } from 'react'
 import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router'
 import { appDetailQueryOptions, useApp } from '../../queries/apps'
 import {
@@ -21,6 +22,7 @@ import type { DeployTab } from '../../components/overview/DeploySheet'
 import { LazyDeploySheet } from '../../components/overview/LazyDeploySheet'
 import { PendingDeployApprovalBanner } from '../../components/PendingDeployApprovalBanner'
 import { PublishLockBanner } from '../../components/PublishLockControls'
+import { WakeHoldBanner } from '../../components/sleep/WakeHoldBanner'
 import { SecretLeakBanner } from '../../components/env/SecretLeakBanner'
 import { AppMaintenanceBanner } from '../../components/maintenance/AppMaintenanceBanner'
 import { RollbackTargetBanner } from '../../components/RollbackTargetBanner'
@@ -67,6 +69,10 @@ const APP_SECTION_LABELS: Record<string, string> = {
 // Layout for /apps/$name/*: owns the loader, the page header with its action
 // bar, and the deploy sheet, then renders the active section via <Outlet />.
 // Section routes share this cache through useApp/useDeployStatus.
+const JustInstalledBanner = lazy(
+  () => import('../../components/templates/JustInstalledBanner'),
+)
+
 export const Route = createFileRoute('/apps/$name')({
   loader: ({ context: { queryClient }, params: { name } }) =>
     Promise.all([
@@ -75,9 +81,14 @@ export const Route = createFileRoute('/apps/$name')({
     ]),
   validateSearch: (
     search: Record<string, unknown>,
-  ): { action?: AppPaletteAction } => {
+  ): { action?: AppPaletteAction; installed?: string } => {
     const action = parseAppAction(search.action)
-    return action ? { action } : {}
+    const installed =
+      typeof search.installed === 'string' ? search.installed : ''
+    return {
+      ...(action ? { action } : {}),
+      ...(installed ? { installed } : {}),
+    }
   },
   component: AppDetailLayout,
   pendingComponent: AppDetailLayoutSkeleton,
@@ -86,7 +97,8 @@ export const Route = createFileRoute('/apps/$name')({
 
 function AppDetailLayout() {
   const { name } = Route.useParams()
-  const { action } = Route.useSearch()
+  const { action, installed } = Route.useSearch()
+  const navigate = Route.useNavigate()
   const { data: app } = useApp(name)
   const { data: conditions } = useDeployStatus(name)
   const isStatic = useIsStaticSite(name)
@@ -128,10 +140,29 @@ function AppDetailLayout() {
   const banners = (
     <>
       {app.is_trial ? <TrialAppBanner app={app} /> : null}
+      {installed ? (
+        <Suspense fallback={null}>
+          <JustInstalledBanner
+            app={app}
+            stackId={installed}
+            onDismiss={() => {
+              void navigate({
+                search: (prev) => ({ ...prev, installed: undefined }),
+                replace: true,
+              })
+            }}
+          />
+        </Suspense>
+      ) : null}
       <AfterInstallSteps app={app} />
       <NodeOfflineBanner conditions={conditions} nodeName={app.node_name} />
+      <WaitingDeployBanner
+        appName={app.name}
+        nodeOffline={app.node_offline === true}
+      />
       <PendingDeployApprovalBanner appName={app.name} />
       <PublishLockBanner appName={app.name} />
+      <WakeHoldBanner appName={app.name} />
       <AppMaintenanceBanner appName={app.name} />
       <SecretLeakBanner appName={app.name} />
       <FixReturnBanner appName={app.name} image={app.image} />

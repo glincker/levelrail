@@ -51,6 +51,9 @@ func printTemplateUpgradePlan(out io.Writer, p apiclient.TemplateUpgradePlan) {
 	if len(p.AddedCapabilities) > 0 {
 		_, _ = fmt.Fprintf(out, "ADDS CAPABILITIES: %s (apply needs --accept-capabilities)\n", strings.Join(p.AddedCapabilities, ", "))
 	}
+	for _, name := range p.LockedServices {
+		_, _ = fmt.Fprintf(out, "PROTECTED %s: an upgrade that changes it is refused (unlock with: apps unprotect %s)\n", name, name)
+	}
 	for _, b := range p.Blockers {
 		_, _ = fmt.Fprintf(out, "BLOCKER %s (%s): %s\n", b.Code, b.Service, b.Detail)
 	}

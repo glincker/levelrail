@@ -71,5 +71,10 @@
     "placeholder": "Rechercher dans la documentation...",
     "label": "Rechercher dans la documentation",
     "empty": "Aucun résultat pour « {{query}} ». Essayez moins de mots ou d'autres mots, ou parcourez toutes les pages dans la barre latérale."
+  },
+  "missing": {
+    "title": "Page introuvable",
+    "body": "{{path}} n'est pas un document intégré.",
+    "back": "Retour à l'aide"
   }
 }

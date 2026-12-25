@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import {
   queryOptions,
   useMutation,
@@ -5,6 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { useApiMutation } from './useApiMutation'
 
 // Poll cadence while a run is in flight; settled state stops polling.
 const POLL_2000_MS = 2000
@@ -58,7 +60,6 @@ export interface ControlPlaneDr {
   warnings: ControlPlaneDrWarning[]
   replica?: ControlPlaneDrReplica
   copy?: ControlPlaneDrCopy
-  game_day?: ControlPlaneDrGameDay
 }
 
 export interface ControlPlaneDrCopy {
@@ -70,14 +71,47 @@ export interface ControlPlaneDrCopy {
   behind: boolean
 }
 
-export interface ControlPlaneDrGameDay {
+export type RehearsalReason =
+  | 'not_configured'
+  | 'no_backup'
+  | 'backup_damaged'
+  | 'newer_schema'
+  | 'drill_key_missing'
+  | 'drill_key_wrong'
+  | 'resources_blocked'
+  | 'busy'
+  | 'timed_out'
+  | 'unsupported'
+  | 'could_not_run'
+
+export interface RehearsalStep {
+  name: string
+  status: 'pass' | 'fail' | 'skipped'
+  detail?: string
+  reason?: string
+  duration_ms: number
+}
+
+export interface RecoveryRehearsal {
   id: string
-  state: 'passed' | 'failed'
+  state: 'passed' | 'failed' | 'running' | 'interrupted'
+  started_at: string
   finished_at: string
+  steps: RehearsalStep[]
+  current_step?: string
   measured_rto_seconds: number
   measured_rpo_seconds?: number
+  target_rto_seconds?: number
+  target_rpo_seconds?: number
   rpo_met?: boolean
   rto_met?: boolean
+}
+
+export interface RehearsalStatus {
+  running: boolean
+  report?: RecoveryRehearsal
+  current?: RecoveryRehearsal
+  history?: RecoveryRehearsal[]
 }
 
 export interface ControlPlaneDrReplica {
@@ -137,6 +171,7 @@ export const controlPlaneDrKeys = {
   all: ['control-plane-dr'] as const,
   status: () => [...controlPlaneDrKeys.all, 'status'] as const,
   restorePlan: () => [...controlPlaneDrKeys.all, 'restore-plan'] as const,
+  rehearsal: () => [...controlPlaneDrKeys.all, 'gameday'] as const,
 }
 
 const BASE = '/api/v1/system/control-plane-dr'
@@ -206,6 +241,55 @@ export function useRunControlPlaneDrDrill() {
   return useInvalidating(() =>
     request<{ started: boolean }>('/drill', jsonInit('POST'), 'start drill'),
   )
+}
+
+const REHEARSAL_HISTORY = 10
+
+// The server keeps the run, so a reload or a lost connection picks the progress up again.
+export function useRecoveryRehearsal() {
+  const qc = useQueryClient()
+  const query = useQuery({
+    queryKey: controlPlaneDrKeys.rehearsal(),
+    queryFn: () =>
+      request<RehearsalStatus>(
+        `/gameday?history=${REHEARSAL_HISTORY}`,
+        undefined,
+        'load rehearsal',
+      ),
+    retry: false,
+    refetchInterval: (q) => (q.state.data?.running ? POLL_2000_MS : false),
+  })
+  // The run includes a restore drill, so the status shown beside it is old once the run ends.
+  const running = query.data?.running ?? false
+  const wasRunning = useRef(false)
+  useEffect(() => {
+    if (wasRunning.current && !running) {
+      void qc.invalidateQueries({ queryKey: controlPlaneDrKeys.status() })
+    }
+    wasRunning.current = running
+  }, [qc, running])
+  return query
+}
+
+// 409 means a run is already going, which the panel then shows, so it is not an error.
+export function useStartRecoveryRehearsal() {
+  return useApiMutation<{ started: boolean }>({
+    fn: async () => {
+      try {
+        return await request<{ started: boolean }>(
+          '/gameday',
+          jsonInit('POST'),
+          'start rehearsal',
+        )
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 409) {
+          return { started: false }
+        }
+        throw err
+      }
+    },
+    invalidate: [controlPlaneDrKeys.rehearsal()],
+  })
 }
 
 export function useBuildControlPlaneEscrow() {

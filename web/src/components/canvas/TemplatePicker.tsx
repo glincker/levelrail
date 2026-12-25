@@ -28,6 +28,7 @@ export interface TemplatePickerHandlers {
 const matches = (t: ServiceTemplateListItem, q: string) =>
   !q ||
   t.name.toLowerCase().includes(q) ||
+  t.id.includes(q) ||
   t.slogan.toLowerCase().includes(q) ||
   t.category.toLowerCase().includes(q)
 

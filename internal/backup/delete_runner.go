@@ -74,12 +74,12 @@ func (d *DeleteRunner) DeleteBackup(ctx context.Context, historyID string) error
 		case destErr != nil:
 			d.log().Warn("backup: delete: resolve destination failed, deleting history row without removing the stored object",
 				slog.String("backup_id", historyID), slog.String("target_id", h.TargetID), slog.String("error", destErr.Error()))
-			recordTombstone(ctx, d.Tombstones, d.log(), h.TargetID, h.ObjectKey, destErr)
+			recordTombstone(ctx, d.Tombstones, d.log(), h.TargetID, h.ObjectKey, "", destErr)
 		default:
 			if delErr := d.Deleter.Delete(ctx, dest, h.ObjectKey); delErr != nil {
 				d.log().Warn("backup: delete: remove stored object failed, deleting history row anyway",
 					slog.String("backup_id", historyID), slog.String("object_key", h.ObjectKey), slog.String("error", delErr.Error()))
-				recordTombstone(ctx, d.Tombstones, d.log(), h.TargetID, h.ObjectKey, delErr)
+				recordTombstone(ctx, d.Tombstones, d.log(), h.TargetID, h.ObjectKey, destinationID(dest), delErr)
 			}
 		}
 	}

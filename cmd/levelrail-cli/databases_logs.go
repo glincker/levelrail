@@ -31,7 +31,7 @@ func runDatabasesLogs(prog string, args []string, stdout, stderr io.Writer, look
 		return exitCode
 	}
 
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "databases logs", "a database name", fs.Args())
 	if len(rest) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: databases logs requires exactly one database name\n\n", prog)
 		fs.Usage()
@@ -44,7 +44,7 @@ func runDatabasesLogs(prog string, args []string, stdout, stderr io.Writer, look
 			return reportError(stdout, stderr, jsonOut, newValidationError("--follow is a live tail and cannot be combined with --since/--from/--to/--q/--tail/--query"))
 		}
 		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-		return runDatabasesLogsFollow(client, name, stdout, stderr, of.Format)
+		return runDatabasesLogsFollow(client, name, stdout, stderr, of.Format, lookupEnv)
 	}
 
 	if tail < 0 {
@@ -84,7 +84,7 @@ func downloadDatabaseLogsToFile(client *Client, name, path string, from, to time
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("download logs for database %q: %w", name, err))
 	}
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // path is the operator's own flag
+	f, err := openSecretFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("open --file: %w", err))
 	}
@@ -101,17 +101,13 @@ func downloadDatabaseLogsToFile(client *Client, name, path string, from, to time
 
 // runDatabasesLogsFollow mirrors runAppsLogsFollow (apps_logs.go), the
 // database-log-stream equivalent.
-func runDatabasesLogsFollow(client *Client, name string, stdout, stderr io.Writer, format outputFormat) int {
+func runDatabasesLogsFollow(client *Client, name string, stdout, stderr io.Writer, format outputFormat, lookupEnv func(string) (string, bool)) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	err := client.StreamDatabaseLogs(ctx, name, func(e logStreamEntry) error {
-		if format == outputJSON {
-			return writeJSONLine(stdout, e)
-		}
-		_, err := fmt.Fprintf(stdout, "%s %s\n", e.Stream, e.Line)
-		return err
-	})
+	err := followLogStream(ctx, stderr, logFollowWindow(lookupEnv), func(ctx context.Context, on func(logStreamEntry) error) error {
+		return client.StreamDatabaseLogs(ctx, name, on)
+	}, func(e logStreamEntry) error { return printStreamEntry(stdout, format, e) })
 	if err != nil && !errors.Is(err, context.Canceled) {
 		return reportError(stdout, stderr, format == outputJSON, fmt.Errorf("stream logs for database %q: %w", name, err))
 	}
@@ -126,7 +122,8 @@ func databasesLogsUsage(prog string) string {
 Searches a managed database's already-stored log entries (historical
 search). Add --follow (or -f) to stream new lines live instead, the same
 SSE connection the dashboard's live log viewer uses; it runs until
-Ctrl+C and does not accept --since/--from/--to/--q/--tail/--query.
+Ctrl+C and does not accept --since/--from/--to/--q/--tail/--query. A dropped
+stream is reopened for up to APP_LOG_FOLLOW_RETRY_WINDOW (default 2m, 0 is off).
 
 Output goes to stdout only (errors and usage go to stderr), so redirect
 it to save a copy: %[1]s databases logs <name> --since 24h > db.log

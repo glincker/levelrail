@@ -7,6 +7,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/gitprovider"
 )
 
 const (
@@ -45,7 +47,7 @@ func probeGitHubAppPublic(ctx context.Context, apiBase, slug string) *bool {
 		return nil
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	resp, err := (&http.Client{Timeout: appVisibilityTimeout}).Do(req)
+	resp, err := gitprovider.NewGuardedClient().Do(req)
 	if err != nil {
 		return nil
 	}

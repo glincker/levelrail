@@ -94,11 +94,12 @@ func runAppsDiff(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 func runAppsRevertTo(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps revert-to", "print the plan as JSON to stdout and nothing else", stderr)
 	var when string
-	var apply bool
+	var apply, restart bool
+	fs.BoolVar(&restart, "restart", false, "with --apply, restart the app after reverting")
 	fs.StringVar(&when, "time", "", "RFC 3339 timestamp or look-back such as 2h (required)")
 	fs.BoolVar(&apply, "apply", false, "apply the revert (default: print the plan only)")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps revert-to <name> --time <RFC3339|2h> [--apply] [flags]\n\nPlans a return to the config in force at that time. Without --apply nothing changes.\nDatabase data, volumes and the image are not touched.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps revert-to <name> --time <RFC3339|2h> [--apply [--restart]] [flags]\n\nPlans a return to the config in force at that time. Without --apply nothing changes.\nDatabase data, volumes and the image are not touched.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps revert-to", "app name"}, lookupEnv)
@@ -109,11 +110,20 @@ func runAppsRevertTo(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--time: %v", err))
 	}
-	res, err := client.RevertAppAt(context.Background(), name, t, !apply)
+	if restart && !apply {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--restart needs --apply: without it nothing changes"))
+	}
+	ctx := context.Background()
+	res, err := client.RevertAppAt(ctx, name, t, !apply)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("revert app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	out := revertOutput{RevertResult: res}
+	msg, code := "", exitOK
+	if restart && len(res.Changes) > 0 {
+		msg, out.Applied, code = restartAfterWrite(ctx, client, prog, name, "", stderr)
+	}
+	if rc := writeScheduledTaskResult(stdout, stderr, of, out, func() {
 		if len(res.Changes) == 0 {
 			_, _ = fmt.Fprintf(stdout, "%s already matches revision %d\n", name, res.RevertedTo)
 			return
@@ -126,9 +136,11 @@ func runAppsRevertTo(prog string, args []string, stdout, stderr io.Writer, looku
 		printConfigDiff(stdout, res.Changes)
 		if !apply {
 			_, _ = fmt.Fprintln(stdout, "dry run, add --apply to make the change")
+			return
 		}
-		if res.PendingApply && apply {
-			_, _ = fmt.Fprintln(stdout, "env changes apply on the next restart or deploy")
-		}
-	})
+		printRevertFollowUp(ctx, stdout, client, prog, name, "--restart", msg, restart, out)
+	}); rc != exitOK {
+		return rc
+	}
+	return code
 }

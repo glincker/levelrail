@@ -1,0 +1,64 @@
+{
+  "title": "任务健康状况",
+  "summary_zero": "没有任务需要更改。",
+  "summary_one": "有 {{count}} 个任务的限制或时间需要检查。",
+  "summary_other": "有 {{count}} 个任务的限制或时间需要检查。",
+  "review": "查看",
+  "allApps": "所有应用",
+  "dialogTitleApp": "{{app}} 的任务健康状况",
+  "dialogTitleAll": "所有应用的任务健康状况",
+  "dialogSubtitle": "建议只来自已记录的运行。更改至少需要 {{count}} 次运行记录，并从下一次运行开始生效。",
+  "loading": "正在读取运行历史...",
+  "allFit": "已记录的运行没有显示需要更改的内容。",
+  "basis": "依据 {{since}} 以来记录的 {{count}} 次运行，95% 在 {{p95}} 内完成。",
+  "declared": "此任务在 app.yaml 中声明，请在那里修改。",
+  "apply": "应用",
+  "applyAndRun": "应用并立即运行",
+  "undo": "撤销",
+  "runStarted": "已启动一次运行。",
+  "mib": "{{value}} MiB",
+  "defaultTimeout": "默认值({{value}})",
+  "off": "关闭",
+  "policy": {
+    "allow": "允许重叠",
+    "forbid": "运行中则跳过",
+    "replace": "替换正在运行的",
+    "queue": "排队",
+    "queue-one": "只排一个"
+  },
+  "field": {
+    "timeout_seconds": "超时时间",
+    "concurrency_policy": "运行重叠",
+    "memory_limit_mb": "内存上限",
+    "warn_after_seconds": "超过该时长时告警"
+  },
+  "finding": {
+    "out_of_memory": "运行时因内存超限终止了此任务(最近 {{kills}} 次)。",
+    "never_finishes": "任务达到超时({{timeouts}} 次)且从未接近完成，增加时间多半无济于事。",
+    "timeout_too_short": "任务能够完成，但被超时终止({{timeouts}} 次)。最长的成功运行用时 {{longest}}。",
+    "longer_than_interval": "一次运行通常需要 {{median}}，超过了距下次运行的间隔。",
+    "overlaps_itself": "上一次运行尚未结束就开始了新的运行({{overlaps}} 次)。",
+    "slower_than_before": "近期运行比早期运行慢 {{percent}}%。",
+    "no_warning_set": "未设置运行时间异常过长的告警。"
+  },
+  "note": {
+    "too_few_runs": "记录的运行太少，无法建议数值。",
+    "check_output": "请查看最后一次运行的输出。",
+    "at_timeout_ceiling": "超时时间已达服务器上限。",
+    "app_limit": "此任务与应用共用内存上限，请在应用上修改。",
+    "server_memory_unknown": "服务器内存大小未知，因此不建议上限。",
+    "at_server_limit": "该上限已是单个任务在此服务器上可用的最大值。",
+    "choose_interval": "更长的间隔由你决定。"
+  },
+  "status": {
+    "applied": "已更改。",
+    "would_apply": "将会更改。",
+    "changed": "已跳过:任务在检查后发生了变化。",
+    "refused": "已拒绝。",
+    "not_found": "未找到任务。",
+    "invalid": "更改无效。",
+    "failed": "更改失败。"
+  },
+  "rowFailed": "无法读取此任务的运行历史。",
+  "truncated": "并未列出全部任务。打开应用即可查看其任务。"
+}

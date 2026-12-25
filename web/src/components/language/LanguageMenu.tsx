@@ -1,10 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  CheckGlassIcon,
-  ChevronDownGlassIcon,
-  GlobeGlassIcon,
-} from '@thesvg/ui-react'
+import { CheckGlassIcon, ChevronDownGlassIcon } from '@thesvg/ui-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { normalizeDetectedLanguage } from '../../i18n/detect'
 import { htmlLang } from '../../i18n/direction'
 import { languageFlag } from '../../lib/languageFlags'
+import { LanguageFlagIcon } from './LanguageFlagIcon'
 import { useAddonLanguages } from '../../hooks/useAddonLanguages'
 import { isSupportedLanguage, supportedLanguages } from '../../lib/languages'
 import { ClipReveal } from '@/components/ui/ClipReveal'
@@ -25,24 +22,6 @@ export interface LanguageMenuProps {
   onChange: (code: string) => void
   disabled?: boolean
   className?: string
-}
-
-// Flags are decorative (the text label always carries the meaning), so the image has empty alt.
-function Flag({ code, className }: { code: string; className?: string }) {
-  const entry = languageFlag(code)
-  if (!entry) return <GlobeGlassIcon size="1.4em" aria-hidden="true" />
-  return (
-    <img
-      src={entry.flag}
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-      className={cn(
-        'size-5 shrink-0 rounded-full ring-1 ring-border ring-inset',
-        className,
-      )}
-    />
-  )
 }
 
 /** LanguageMenu is the flag dropdown for bars: native names first, English names muted, current language checked. */
@@ -79,7 +58,7 @@ export function LanguageMenu({
           className,
         )}
       >
-        <Flag code={value} />
+        <LanguageFlagIcon code={value} />
         <span aria-hidden="true" className="font-medium uppercase tabular-nums">
           {value}
         </span>
@@ -103,7 +82,7 @@ export function LanguageMenu({
               lang={suggestion}
               onClick={() => onChange(suggestion)}
             >
-              <Flag code={suggestion} />
+              <LanguageFlagIcon code={suggestion} />
               <span className="flex min-w-0 flex-1 flex-col leading-tight">
                 <span className="truncate font-medium">
                   <ClipReveal text={t('language.useBrowser')} />
@@ -132,7 +111,7 @@ export function LanguageMenu({
               )}
               onClick={() => onChange(o.code)}
             >
-              <Flag code={o.code} />
+              <LanguageFlagIcon code={o.code} />
               <span className="flex min-w-0 flex-1 flex-col leading-tight">
                 <span className="truncate font-medium">
                   <ClipReveal text={entry?.native ?? o.name} />

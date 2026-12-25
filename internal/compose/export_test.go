@@ -1,8 +1,10 @@
 package compose
 
 import (
+	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -193,5 +195,52 @@ func TestFromDesiredServices_GPUReservation(t *testing.T) {
 	}
 	if got[0].Resources.GPU.Count != 2 {
 		t.Errorf("GPU.Count = %d, want 2", got[0].Resources.GPU.Count)
+	}
+}
+
+func TestFromDesiredServices_KeepsHealthAndLimits(t *testing.T) {
+	follow := false
+	start := func(p store.ServiceProbe) *store.ServiceHealth {
+		live, startup := p, p
+		startup.Failures = 9
+		return &store.ServiceHealth{Readiness: &p, Liveness: &live, Startup: &startup, ReadyTimeout: 90 * time.Second}
+	}
+	timing := store.ServiceProbe{Interval: 10 * time.Second, Timeout: 5 * time.Second, Failures: 3}
+	ptr := func(p store.ServiceProbe) *store.ServiceProbe { return &p }
+	probe := func(edit func(*store.ServiceProbe)) store.ServiceProbe {
+		p := timing
+		edit(&p)
+		return p
+	}
+	cases := map[string]*store.ServiceHealth{
+		"wget": start(probe(func(p *store.ServiceProbe) { p.Path = "/up" })),
+		"curl": start(probe(func(p *store.ServiceProbe) {
+			p.Path, p.ExpectedStatus, p.FollowRedirects = "/up", "200-399", &follow
+			p.Scheme, p.TLSSkipVerify = "https", true
+		})),
+		"exec": start(probe(func(p *store.ServiceProbe) { p.Exec = []string{"/bin/sh", "-c", `pg_isready -U "$POSTGRES_USER"`} })),
+		"platform status": {ReadyTimeout: 90 * time.Second, Readiness: ptr(probe(func(p *store.ServiceProbe) {
+			p.Path, p.ExpectedStatus, p.FollowRedirects, p.Platform = "/login", "401", &follow, true
+		}))},
+		"platform tcp": {ReadyTimeout: 90 * time.Second, Readiness: ptr(probe(func(p *store.ServiceProbe) { p.TCP, p.Platform = true, true }))},
+	}
+	res := &store.ServiceResources{MemoryBytes: 512 << 20, NanoCPUs: 1_500_000_000, ShmSizeBytes: 256 << 20}
+	for name, health := range cases {
+		t.Run(name, func(t *testing.T) {
+			out, err := FromDesiredServices("web", []store.DesiredService{{Name: "web", Image: "a:1", Port: 8080, Health: health, Resources: res}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, warnings, err := ToDesiredServices("copy", resolveBody(t, out))
+			if err != nil || len(warnings) != 0 || len(got) != 1 {
+				t.Fatalf("ToDesiredServices = %v, %v, %v\n%s", got, warnings, err, out)
+			}
+			if !reflect.DeepEqual(got[0].Health, health) {
+				t.Errorf("health = %+v, want %+v\n%s", got[0].Health.Readiness, health.Readiness, out)
+			}
+			if !reflect.DeepEqual(got[0].Resources, res) {
+				t.Errorf("resources = %+v, want %+v", got[0].Resources, res)
+			}
+		})
 	}
 }

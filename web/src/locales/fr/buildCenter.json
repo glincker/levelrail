@@ -131,5 +131,15 @@
     "chart": "Slots utilisés par heure, {{peak}} au pic",
     "seconds": "{{value}} s",
     "sizeHint": "Un pic proche de la limite de slots ou une attente p95 longue signifie qu’il faut un autre nœud ou plus de slots."
+  },
+  "search": {
+    "label": "Rechercher des builds",
+    "placeholder": "App, branche, commit ou nœud",
+    "chip": "Recherche : {{value}}",
+    "none": "Aucun build ne correspond à ces filtres."
+  },
+  "commit": {
+    "copy": "Copier le commit {{sha}}",
+    "copied": "Commit copié"
   }
 }

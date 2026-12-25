@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatDate'
 import type { TFunction } from 'i18next'
 import type { CertificateStatus } from '../queries/certificates'
 import type {
@@ -232,6 +233,74 @@ function feedItems(feed: AttentionFeedItem[], t: AttentionT): AttentionItem[] {
             ? t('items.gitTokenExpiringDetail', { date: shortDate(p.at) })
             : f.detail,
         }
+      case 'scheduled_task_failing':
+        return {
+          ...base,
+          title: t('items.taskFailingTitle', { name: p.app ?? f.subject }),
+          detail: t('items.taskFailingDetail', {
+            task: p.name ?? '',
+            count: Number.parseInt(p.failures ?? '1', 10) || 1,
+          }),
+          task: {
+            app: p.app ?? f.subject,
+            id: p.task_id ?? '',
+            canRun: p.can_run === 'true',
+          },
+        }
+      case 'plugin_down':
+        return {
+          ...base,
+          title: t('items.pluginDownTitle', { name }),
+          detail: t('items.pluginDownDetail'),
+        }
+      case 'plugin_key_untrusted':
+        return {
+          ...base,
+          title: t('items.pluginKeyTitle', { name }),
+          detail: t('items.pluginKeyDetail'),
+        }
+      case 'plugin_source_failing':
+        return {
+          ...base,
+          title: t('items.pluginSourceTitle', { name }),
+          detail: p.saved_at
+            ? t('items.pluginSourceSavedDetail', {
+                at: formatDateTime(new Date(p.saved_at)),
+              })
+            : t('items.pluginSourceDetail'),
+        }
+      case 'plugin_updates':
+        return {
+          ...base,
+          title: t('items.pluginUpdatesTitle'),
+          detail: t('items.pluginUpdatesDetail', { names: p.names ?? '' }),
+        }
+      case 'db_password_rotation':
+        return {
+          ...base,
+          title: t('items.dbRotationTitle', { name }),
+          detail: t(`items.dbRotation.${p.reason ?? 'failed'}`, {
+            defaultValue: f.detail,
+          }),
+        }
+      case 'sql_schedule_paused':
+        return {
+          ...base,
+          title: t('items.sqlPausedTitle', { database: p.database ?? '' }),
+          detail:
+            p.reason === 'unsure'
+              ? t('items.sqlPausedUnsure', { name })
+              : t('items.sqlPausedAccess', { name }),
+        }
+      case 'sql_schedule_failing':
+        return {
+          ...base,
+          title: t('items.sqlFailingTitle', { database: p.database ?? '' }),
+          detail: t('items.sqlFailingDetail', {
+            name,
+            count: Number.parseInt(p.failures ?? '1', 10) || 1,
+          }),
+        }
       case 'data_copy':
         return {
           ...base,
@@ -258,6 +327,29 @@ function feedItems(feed: AttentionFeedItem[], t: AttentionT): AttentionItem[] {
           detail: p.since
             ? t('items.backupOverdueDetail', { date: shortDate(p.since) })
             : f.detail,
+        }
+      case 'backup_retention_removed':
+        return {
+          ...base,
+          title: t('items.retentionRemovedTitle', {
+            name,
+            count: Number.parseInt(p.count ?? '1', 10) || 1,
+          }),
+          detail: [
+            p.daily || p.weekly || p.monthly
+              ? t('items.retentionTiers', {
+                  daily: p.daily ?? '0',
+                  weekly: p.weekly ?? '0',
+                  monthly: p.monthly ?? '0',
+                })
+              : '',
+            p.keep ? t('items.retentionKeep', { keep: p.keep }) : '',
+            p.before
+              ? t('items.retentionBefore', { date: shortDate(p.before) })
+              : '',
+          ]
+            .filter(Boolean)
+            .join(' '),
         }
       case 'invites':
         return {

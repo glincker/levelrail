@@ -1,0 +1,39 @@
+{
+  "title": "无需 DNS 服务器的应用名称",
+  "description": "网络中的手机和电脑可用 photos.local 这样的名称打开应用。无需安装任何东西，也无需 DNS 服务器。",
+  "readOnly": "只有拥有 root 权限的账户才能查看或更改本地网络名称。",
+  "loading": "正在加载本地网络名称",
+  "retry": "重试",
+  "enabled": "在此网络上响应 .local 名称",
+  "newApps": "为新应用分配 .local 名称",
+  "newAppsHint": "适用于创建时没有域名的应用，除非已设置应用基础域名。",
+  "networks": "网络",
+  "noNetwork": "此服务器没有私有网络地址，因此没有设备能向它查询名称。",
+  "names": "名称",
+  "noNames": "还没有应用使用 .local 名称。",
+  "dashboard": "控制台",
+  "allow": "允许",
+  "allowName": "允许 {{name}}",
+  "without": "没有本地名称的应用",
+  "add": "添加 {{name}}",
+  "addAll": "全部添加 ({{total}})",
+  "addNote": "登录规则只对单个域名生效。如果应用需要，请为新名称也设置规则。",
+  "guarded": "无法使用本地名称的应用",
+  "guardedHint": "这些应用的另一个域名设置了登录、密码或访问规则。本地名称会绕过这些限制。",
+  "httpsNote": "本地名称使用此服务器自己的证书颁发机构。在设备信任它之前，浏览器会显示警告。",
+  "httpsLink": "获取证书",
+  "state": {
+    "answering": "正在响应",
+    "checking": "正在检查",
+    "pending": "等待你允许",
+    "conflict": "名称已被占用",
+    "no_network": "无网络",
+    "unsupported": "不支持",
+    "off": "已关闭"
+  },
+  "help": {
+    "conflict": "位于 {{address}} 的设备已在使用此名称。重命名其中一个后，此服务器会自动重试。",
+    "pending": "有人在应用上填写了此域名。只有在你允许后才会响应。",
+    "unsupported": "只支持 .local 前只有一段的名称，例如 photos.local。"
+  }
+}

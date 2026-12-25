@@ -10,6 +10,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { PendingJoinTokensCard } from '../../components/nodes/PendingJoinTokensCard'
 import { NodeVersionSkewCard } from './NodeVersionSkewCard'
+import { UnsettledServersCard } from './ServerLifecycle'
 import { NodeCertificatesCard } from './NodeCertificatesCard'
 import {
   PlusGlassIcon,
@@ -42,6 +43,8 @@ import { useNodeResources } from '../../queries/nodeResources'
 import type { NodeResource } from '../../types/nodeDetail'
 import type { NodeResourceUsage } from '../../types/fleetResourceUsage'
 import { ListKeyboardHint } from '../ListKeyboardHint'
+import { NodeListFilters } from './NodeListFilters'
+import { filterNodes, NO_NODE_FILTER } from './nodeListFilter'
 import { useListKeyboard } from '../../hooks/useListKeyboard'
 import { DataTableCard } from '../../components/ui/data-table-card'
 import { LoadMore } from '../../components/ui/load-more'
@@ -249,6 +252,8 @@ export function NodeListView({
     else openWizard(RIDER_PRESELECT[brand])
   }
   const showCompanion = solo && nodes.length > 0
+  const [filter, setFilter] = useState(NO_NODE_FILTER)
+  const shown = filterNodes(nodes, filter)
 
   useEffect(() => {
     if (!focusedId) return
@@ -293,6 +298,7 @@ export function NodeListView({
           size="compact"
         />
       </div>
+      <UnsettledServersCard />
       {nodes.length === 0 ? (
         <EmptyHero
           onAdd={openWizard}
@@ -311,12 +317,24 @@ export function NodeListView({
           >
             <div className="flex min-w-0 flex-col">
               <ListKeyboardHint open={hintOpen} onClose={closeHint} />
+              {nodes.length > 1 ? (
+                <NodeListFilters
+                  nodes={nodes}
+                  value={filter}
+                  onChange={setFilter}
+                />
+              ) : null}
+              {shown.length === 0 ? (
+                <p role="status" className="pb-2 text-sm text-muted-foreground">
+                  {t('filter.noMatch')}
+                </p>
+              ) : null}
               <div
                 ref={setListContainer}
                 className="flex min-w-0 flex-1 flex-col"
               >
                 <NodesTable
-                  nodes={nodes}
+                  nodes={shown}
                   usageByNodeId={usageByNodeId}
                   counts={counts}
                   focusedId={focusedId}

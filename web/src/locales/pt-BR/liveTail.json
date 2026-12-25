@@ -1,0 +1,24 @@
+{
+  "mode": "Visualização",
+  "addApp": "Adicionar um app",
+  "full": "O limite é de {{count}} apps",
+  "filter": "Filtrar linhas",
+  "pause": "Pausar",
+  "resume": "Retomar ({{count}} novas)",
+  "retry": "Tentar de novo",
+  "remove": "Parar de seguir {{app}}",
+  "label": "Logs ao vivo",
+  "empty": "Adicione até {{count}} apps para seguir os logs juntos.",
+  "noMatch": "Nenhuma linha corresponde ao filtro.",
+  "waiting": "Aguardando a primeira linha.",
+  "modes": {
+    "search": "Busca",
+    "live": "Ao vivo"
+  },
+  "state": {
+    "connecting": "Conectando",
+    "open": "Ao vivo",
+    "reconnecting": "Reconectando",
+    "closed": "Parado"
+  }
+}

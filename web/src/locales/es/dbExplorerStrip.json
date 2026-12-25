@@ -43,5 +43,77 @@
     "fingerprint": "Huella",
     "empty": "Aún no hay sentencias registradas.",
     "error": "No se pudo cargar la actividad."
+  },
+  "picker": {
+    "change": "Cambiar"
+  },
+  "results": {
+    "tableLabel": "Resultados de la consulta"
+  },
+  "data": {
+    "refresh": "Actualizar filas"
+  },
+  "key": {
+    "reload": "Recargar valor",
+    "copyName": "Copiar nombre de clave"
+  },
+  "tableRestore": {
+    "button": "Restaurar desde una copia",
+    "title": "Restaurar desde una copia: {{database}}",
+    "subtitle": "Las filas de esta copia van a una tabla nueva. La original nunca se modifica.",
+    "table": "Tabla",
+    "tableHint": "Elígela o escríbela como esquema.tabla. Sin esquema se usa public.",
+    "listUnavailable": "La lista de tablas no está disponible ({{message}}). Escribe el nombre.",
+    "listTruncated": "La lista está recortada. Si falta, escribe el nombre.",
+    "loading": "Cargando...",
+    "newName": "Nombre de la tabla nueva",
+    "newNameHint": "Opcional. Vacío para <table>_restored_<date>.",
+    "problem": {
+      "name": "Un nombre tiene de 1 a 63 bytes, sin barra invertida ni caracteres de control.",
+      "system": "Ese esquema pertenece al servidor de base de datos.",
+      "same": "La tabla nueva necesita un nombre distinto al de la original."
+    },
+    "showPlan": "Ver plan",
+    "planning": "Leyendo la base de datos...",
+    "cancel": "Cancelar",
+    "back": "Atrás",
+    "close": "Cerrar",
+    "confirm": "Escribe \"{{database}}\" para confirmar",
+    "start": "Restaurar en tabla nueva",
+    "starting": "Iniciando la restauración...",
+    "noPermission": "Tu cuenta no puede escribir en esta base de datos.",
+    "earlier": "Restauraciones de tablas desde que arrancó el servidor",
+    "noEarlier": "Ninguna todavía.",
+    "status": {
+      "running": "en curso",
+      "succeeded": "completada",
+      "failed": "fallida"
+    },
+    "rowsCopied": "Filas copiadas: {{rows}}",
+    "plan": {
+      "source": "Copia {{id}}, tomada {{taken}}.",
+      "target": "{{original}} va a la tabla nueva {{copy}}.",
+      "gone": "{{original}} no está hoy en la base de datos.",
+      "keptRows": "{{original}} queda como está, unas {{rows}} filas hoy.",
+      "since": "Las filas escritas desde la copia siguen en {{original}}. {{copy}} no las tendrá.",
+      "notCopied": "No se copia: {{list}}.",
+      "access": "La seguridad por filas queda activada sin políticas, así que solo el usuario propio de la base puede leer la copia.",
+      "disk": "Necesita unos {{size}} de disco libre mientras se ejecuta. Solo PostgreSQL.",
+      "keptUnknown": "{{original}} queda como está. No se sabe cuántas filas tiene hoy."
+    },
+    "unclear": "No se sabe si la restauración empezó. Comprueba si existe {{copy}} antes de repetirla.",
+    "lost": "El servidor ya no muestra esta ejecución, así que se reinició. Comprueba si existe {{copy}} antes de repetirla.",
+    "next": "Compara las dos tablas, copia las filas que necesites y luego elimina la tabla nueva.",
+    "progress": "Restauración de tabla en curso",
+    "keepOpen": "Mantén esto abierto para ver el resultado.",
+    "leaveTitle": "¿Dejar de seguir esta restauración?",
+    "leaveBody": "La restauración sigue en el servidor. Abre de nuevo Restaurar desde una copia para ver el resultado.",
+    "leave": "Dejar de seguir",
+    "stay": "Seguir mirando",
+    "backup": "Copia de seguridad",
+    "noBackup": "Aún no hay copias completadas. Haz primero una copia de la base.",
+    "noRecentBackup": "Ninguna de las últimas {{limit}} copias se completó.",
+    "needsRoot": "Restaurar una tabla requiere una cuenta root. Pide ayuda a un administrador.",
+    "openTable": "Abrir la tabla nueva"
   }
 }

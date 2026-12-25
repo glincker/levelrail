@@ -1,0 +1,24 @@
+{
+  "title": "Répéter la migration",
+  "description": "Exécute la migration d'une image sur une copie temporaire de la base de données. La base en production n'est pas modifiée et la copie est supprimée ensuite.",
+  "image": "Image",
+  "imagePlaceholder": "L'image en cours d'exécution",
+  "database": "Base de données",
+  "command": "Commande",
+  "skipEnv": "Variables à exclure",
+  "skipEnvHint": "Pour les variables qui désignent une autre base de données. Séparez-les par des virgules.",
+  "start": "Répéter",
+  "running": "Répétition en cours",
+  "output": "Sortie",
+  "masked": "La copie a été masquée avec les règles de cette base de données.",
+  "hidden": "Il faut un accès en lecture à la base de données pour voir les détails.",
+  "timeHint": "La durée est indicative : une copie n'a pas de trafic réel, donc l'attente de verrous n'apparaît pas.",
+  "history": "Répétitions précédentes",
+  "status": {
+    "copying": "Copie en cours",
+    "running": "En cours",
+    "passed": "Réussie",
+    "failed": "Échouée",
+    "error": "Impossible à exécuter"
+  }
+}

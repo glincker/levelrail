@@ -66,7 +66,7 @@ func TestPinnedSessionEndsWithItsTokenOnEveryRoute(t *testing.T) {
 			if code := session(); code != http.StatusUnauthorized {
 				t.Fatalf("after = %d, want 401", code)
 			}
-			if _, ok := rt.sessions.getPinned(tok); ok {
+			if _, ok, err := rt.sessions.getPinnedCtx(ctx, tok); ok || err != nil {
 				t.Fatal("ended session row kept")
 			}
 		})

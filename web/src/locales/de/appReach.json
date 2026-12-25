@@ -1,0 +1,126 @@
+{
+  "title": "Wer diese App erreichen kann",
+  "description": "Jede Domain und jeder veröffentlichte Port, und wer durchkommt.",
+  "presets": "Ändern, wer diese App erreichen kann",
+  "loadError": "Es konnte nicht gelesen werden, wer diese App erreicht.",
+  "retry": "Erneut versuchen",
+  "applied": "Zugriff geändert.",
+  "undo": "Rückgängig",
+  "undone": "Der frühere Zugriff gilt wieder.",
+  "reach": {
+    "nobody": "Niemand",
+    "machine": "Nur dieser Rechner",
+    "local": "Lokales Netzwerk",
+    "addresses": "Gelistete Adressen",
+    "internet": "Internet",
+    "unknown": "Unbekannt"
+  },
+  "summary": {
+    "none": "Keine Domain und kein veröffentlichter Port, von außen ist nichts erreichbar.",
+    "localInstance": "Dies ist eine lokale Instanz. Nur dieser Rechner kann die App öffnen.",
+    "behindNat": "Offen für alle, die Router, Cloud oder Tunnel zu diesem Server durchlassen.",
+    "nobody": "Eine Firewall-Regel blockiert alle.",
+    "machine": "Nur dieser Rechner kann die App öffnen.",
+    "local": "Nur Ihr lokales Netzwerk kann die App öffnen.",
+    "addresses": "Nur die gelisteten Adressen können die App öffnen.",
+    "internet": "Jeder im Internet kann die App öffnen.",
+    "unknown": "Einige Portregeln waren nicht lesbar. Behandeln Sie die App als offen."
+  },
+  "preset": {
+    "public": {
+      "title": "Öffentlich",
+      "help": "Jeder kann die App öffnen. Entfernt die Adressgrenze und die Anmeldung."
+    },
+    "local": {
+      "title": "Nur lokales Netzwerk",
+      "help": "Nur Besucher mit privater Netzwerkadresse können die Domains der App öffnen."
+    },
+    "addresses": {
+      "title": "Nur diese Adressen",
+      "help": "Nur die gelisteten Adressen und Bereiche können die Domains der App öffnen."
+    },
+    "login": {
+      "title": "Anmeldung nötig",
+      "help": "Jeder meldet sich an, bevor sich die Domains der App öffnen."
+    }
+  },
+  "row": {
+    "port": "Port {{port}}/{{protocol}}",
+    "skips": "Umgeht die Web-Firewall und die Anmeldung",
+    "signIn": "Anmeldung",
+    "automatic": "Automatische Adresse",
+    "wildcard": "Wildcard, nicht nach Adresse begrenzbar",
+    "customRules": "Eine eigene Regel lässt ebenfalls Anfragen durch",
+    "openPaths": "Offen für alle: {{paths}}",
+    "otherAllowed_one": "{{count}} weitere Adresse aus einer Regel für alle Domains",
+    "otherAllowed_other": "{{count}} weitere Adressen aus Regeln für alle Domains"
+  },
+  "dialog": {
+    "addresses": "Zugelassene Adressen",
+    "moreAddresses": "Weitere zugelassene Adressen",
+    "addressesHelp": "Eine IP-Adresse oder ein Bereich pro Zeile.",
+    "openPaths": "Pfade, die für alle offen bleiben",
+    "openPathsHelp": "Für Webhooks externer Dienste, etwa /webhooks/*. Einer pro Zeile.",
+    "keepMe": "Meine eigene Adresse immer zulassen",
+    "preview": "Änderungen ansehen",
+    "loading": "Änderungen werden geprüft",
+    "apply": "Anwenden",
+    "applying": "Wird angewendet",
+    "cancel": "Abbrechen",
+    "after": "Nach dieser Änderung",
+    "unchanged": "Die App ist bereits so eingerichtet.",
+    "rules": "Firewall-Regeln: {{added}} hinzugefügt, {{removed}} entfernt.",
+    "signInOn": "Die Anmeldung wird eingeschaltet.",
+    "signInOff": "Die Anmeldung wird ausgeschaltet.",
+    "callerAdded": "Ihre Adresse {{address}} wird hinzugefügt, damit Sie Zugriff behalten."
+  },
+  "blocked": {
+    "no_domain": "Fügen Sie zuerst eine Domain hinzu. Vorgaben schützen Domains.",
+    "local_instance": "Dies ist eine lokale Instanz. Ihre Domains öffnen sich ohnehin nur auf diesem Rechner.",
+    "proxy_hides_addresses": "Ein vorgeschalteter Proxy verbirgt Besucheradressen. Tragen Sie ihn zuerst als vertrauenswürdig ein.",
+    "docker_hides_addresses": "Dieser Server läuft in einem Container auf einer Docker-Engine, die Besucheradressen verbirgt. Alle sähen lokal aus.",
+    "visitors_look_local": "Sie oder letzte Besucher kommen über einen Tunnel oder Proxy auf diesem Server, Adressen unterscheiden Besucher also nicht. Tragen Sie ihn als vertrauenswürdig ein oder öffnen Sie das Dashboard von einem anderen Rechner.",
+    "dashboard_domain": "Eine dieser Domains liefert auch das Dashboard aus.",
+    "wildcard_only": "Eine Wildcard-Domain lässt sich nicht nach Adresse begrenzen.",
+    "no_addresses": "Fügen Sie mindestens eine Adresse hinzu.",
+    "self_lockout": "Ihre eigene Adresse fehlt in der Liste, Sie würden den Zugriff verlieren.",
+    "rule_limit": "Das würde die Grenze für Firewall-Regeln überschreiten.",
+    "sign_in_unavailable": "Legen Sie zuerst die Hauptdomain der Plattform fest. Von dort kommt die Anmeldeseite.",
+    "sign_in_inherited": "Die Anmeldung kommt von der übergeordneten App. Ändern Sie sie dort."
+  },
+  "warn": {
+    "ports_skip_firewall": "Die veröffentlichten Ports oben bleiben erreichbar. Schließen Sie sie unter Port und Erreichbarkeit.",
+    "wildcard_not_covered": "Wildcard-Domains sind nicht abgedeckt.",
+    "earlier_rule_allows": "Eine frühere Firewall-Regel lässt weiterhin andere Besucher durch.",
+    "earlier_rule_blocks": "Eine frühere Firewall-Regel blockiert alle.",
+    "webhooks_blocked": "Webhooks externer Dienste enden, wenn ihr Pfad nicht offen bleibt.",
+    "sign_in_blocks_webhooks": "Webhooks und API-Clients können sich nicht anmelden, ihre Aufrufe enden.",
+    "caller_unknown": "Ihre Besucheradresse ist hier nicht bekannt. Prüfen Sie, ob Sie auf der Liste stehen.",
+    "check_proxy_addresses": "Schreibt ein Router oder Proxy Adressen um, können externe Besucher lokal aussehen.",
+    "ipv6_looks_public": "Heimgeräte mit IPv6 nutzen eine öffentliche Adresse und werden blockiert.",
+    "deploy_urls_not_covered": "Eigene URLs aufbewahrter Deployments sind nicht abgedeckt."
+  },
+  "protection": {
+    "webOn_one": "Die Web-Firewall prüft jede Anfrage an Ihre Domains, {{count}} Regel ist aktiv.",
+    "webOn_other": "Die Web-Firewall prüft jede Anfrage an Ihre Domains, {{count}} Regeln sind aktiv.",
+    "webIdle": "Die Web-Firewall läuft, aber weder Regel noch Bot- oder Sperrschutz ist aktiv.",
+    "hostContainer": "Dieser Server läuft in einem Container, die Firewall des Hosts ist von hier nicht lesbar.",
+    "hostMac": "Die macOS-Firewall wird hier weder gelesen noch geändert.",
+    "hostWindows": "Die Windows-Firewall wird hier weder gelesen noch geändert.",
+    "hostOther": "Die Host-Firewall wird nur unter Linux verwaltet.",
+    "hostOff": "Keine Host-Firewall filtert den Verkehr.",
+    "hostUfw": "Die Host-Firewall (ufw) ist an. Von Docker veröffentlichte Ports können sie umgehen.",
+    "hostForeign": "Die Host-Firewall ({{backend}}) ist an und wird außerhalb dieses Dashboards verwaltet.",
+    "managedVm": "Apps laufen in einer verwalteten VM, die nur Dashboard und Webports an diesen Rechner weiterleitet.",
+    "localInstance": "Domains lauschen nur auf diesem Rechner, daher erscheint jeder Besucher als Loopback-Adresse.",
+    "clients": {
+      "real": "Regeln sehen die Adresse, die sich mit diesem Server verbindet. Schreibt ein Router oder Proxy sie um, sehen Besucher lokal aus.",
+      "loopback": "Domains lauschen nur auf diesem Rechner.",
+      "trusted_proxy": "Besucheradressen kommen von Ihrem vertrauenswürdigen Proxy.",
+      "proxy_hidden": "Ein vorgeschalteter Proxy verbirgt Besucheradressen, bis Sie ihn als vertrauenswürdig eintragen. Adressregeln unterscheiden Besucher nicht.",
+      "docker_hidden": "Die Docker-Engine verbirgt hier Besucheradressen, Adressregeln unterscheiden Besucher nicht."
+    },
+    "openPorts_one": "{{count}} App-Port umgeht die Web-Firewall.",
+    "openPorts_other": "{{count}} App-Ports umgehen die Web-Firewall."
+  }
+}

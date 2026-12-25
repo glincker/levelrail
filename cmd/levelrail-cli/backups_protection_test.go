@@ -92,6 +92,7 @@ func TestRun_BackupsDrillRun_RequiresBackup(t *testing.T) {
 
 func TestRun_BackupsVolumesRestoreAndPolicy(t *testing.T) {
 	var restoreBody, policyBody map[string]any
+	var checked []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
@@ -100,7 +101,10 @@ func TestRun_BackupsVolumesRestoreAndPolicy(t *testing.T) {
 			w.WriteHeader(http.StatusAccepted)
 			_, _ = io.WriteString(w, `{"id":"vcr_1","new_volume_name":"app-web-copy-data","node_id":"n2"}`)
 		case r.Method == http.MethodGet && r.URL.Path == "/api/v1/apps/web/volumes/data/backup-policy":
-			_, _ = io.WriteString(w, `{"retain_daily":3,"post_hook":"rcon-cli save-on"}`)
+			_, _ = io.WriteString(w, `{"retain_daily":3,"post_hook":"rcon-cli save-on","excludes":["cache"]}`)
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v1/apps/web/volumes/data/backup-policy/exclude-check":
+			checked = r.URL.Query()["path"]
+			_, _ = io.WriteString(w, `{"total":{"files":10,"bytes":100},"excluded":{"files":4,"bytes":40},"rules":[{"path":"tmp","files":4,"bytes":40}]}`)
 		case r.Method == http.MethodPut && r.URL.Path == "/api/v1/apps/web/volumes/data/backup-policy":
 			_ = json.NewDecoder(r.Body).Decode(&policyBody)
 			_ = json.NewEncoder(w).Encode(policyBody)
@@ -134,6 +138,26 @@ func TestRun_BackupsVolumesRestoreAndPolicy(t *testing.T) {
 	// The stored post-hook survives a set that names only the pre-hook.
 	if policyBody["post_hook"] != "rcon-cli save-on" {
 		t.Errorf("post-hook was not preserved: %v", policyBody)
+	}
+	if ex, _ := policyBody["excludes"].([]any); len(ex) != 1 || ex[0] != "cache" {
+		t.Errorf("excludes were not preserved: %v", policyBody)
+	}
+
+	for _, tc := range []struct {
+		flags []string
+		want  int
+	}{{[]string{"--exclude", "tmp", "--exclude", "logs/*.log"}, 2}, {[]string{"--clear-excludes"}, 0}} {
+		args := append([]string{"backups", "volumes", "policy", "set", "web", "data", "--api-url", srv.URL}, tc.flags...)
+		got = run("levelrail-cli-test", args, &stdout, &stderr, envMap())
+		if ex, ok := policyBody["excludes"].([]any); got != exitOK || !ok || len(ex) != tc.want {
+			t.Errorf("%v exit = %d body = %v", tc.flags, got, policyBody)
+		}
+	}
+	policyBody = nil
+	stdout.Reset()
+	got = run("levelrail-cli-test", []string{"backups", "volumes", "policy", "set", "web", "data", "--exclude", "tmp", "--dry-run", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	if got != exitOK || policyBody != nil || len(checked) != 1 || checked[0] != "tmp" || !strings.Contains(stdout.String(), "4 of 10 files") {
+		t.Errorf("dry run exit = %d saved = %v checked = %v stdout = %q", got, policyBody, checked, stdout.String())
 	}
 
 	stdout.Reset()

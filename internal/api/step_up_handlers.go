@@ -28,7 +28,7 @@ type stepUpOptionsResponse struct {
 // handleStepUpOptions handles GET /api/v1/auth/step-up: which proofs this
 // signed-in account can give, plus the reveal policy the dashboard explains.
 func (rt *Router) handleStepUpOptions(w http.ResponseWriter, r *http.Request) {
-	policy, valid := revealPolicy()
+	policy, valid := rt.revealPolicy(r.Context())
 	resp := stepUpOptionsResponse{
 		Methods: []string{}, Policy: policy, PolicyValid: valid,
 		GrantTTLSeconds:  int(stepUpTTL().Seconds()),

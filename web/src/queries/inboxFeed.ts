@@ -5,6 +5,7 @@ import { pollUnlessMissing } from '../lib/pollUnlessMissing'
 import { attentionFeedQueryOptions } from './attentionFeed'
 import { deployApprovalListQueryOptions } from './deployApprovals'
 import { failedDeploysQueryOptions } from './failedDeploys'
+import { previewsOverviewQueryOptions } from './previewsOverview'
 import { selfUpgradeAttemptsQueryOptions } from './selfUpgrade'
 import { signInRequestsQueryOptions } from './signIn'
 import { useInbox, useInboxState } from './inbox'
@@ -28,6 +29,7 @@ export function useInboxEntries(archived = false): {
     ...deployApprovalListQueryOptions('pending'),
     ...opts,
   })
+  const previews = useQuery({ ...previewsOverviewQueryOptions(), ...opts })
   const signIns = useQuery({ ...signInRequestsQueryOptions(), ...opts })
   const feed = useQuery({ ...attentionFeedQueryOptions(), ...opts })
   const upgrades = useQuery({
@@ -41,6 +43,7 @@ export function useInboxEntries(archived = false): {
     signIns: signIns.data?.approvals,
     feed: feed.data,
     upgrades: upgrades.data,
+    previews: previews.data?.previews,
     state: state.data,
     t: (key, o) => t(key, { ...o, defaultValue: key }),
   })

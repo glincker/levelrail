@@ -1,4 +1,9 @@
 {
+  "waiting": {
+    "title": "O deploy está esperando {{node}}.",
+    "body": "Ele roda quando o servidor voltar. Você pode cancelar no histórico de deploys.",
+    "offline": "O servidor deste app está offline. O deploy espera e roda quando o servidor voltar."
+  },
   "title": "Deploy",
   "description": "Faça o deploy de uma nova versão deste app.",
   "git": {
@@ -162,6 +167,8 @@
       "strategy": "Estratégia de deploy",
       "replicas": "Réplicas",
       "volumes": "Volumes",
+      "bind_mounts": "Diretórios do host",
+      "published_ports": "Portas publicadas",
       "labels": "Rótulos"
     }
   },
@@ -186,6 +193,8 @@
       "empty": "Nada agendado.",
       "image": "Imagem {{image}}",
       "ref": "Último commit em {{ref}}",
+      "promote": "Promoção de {{image}}",
+      "promoteFrom": "Promoção de {{image}} a partir de {{app}}",
       "runsAt": "Executa {{when}}",
       "cancel": "Cancelar",
       "canceling": "Cancelando",

@@ -25,6 +25,7 @@ const (
 	EnvMaxBytes  = "APP_ADVISORY_FEED_MAX_BYTES"
 	defaultFresh = 6 * time.Hour
 	defaultMax   = 4 << 20
+	maxRedirects = 5
 )
 
 // Config is read once from the environment.
@@ -77,6 +78,7 @@ func (s Snapshot) UsesDigests() bool {
 type Service struct {
 	cfg  Config
 	http *http.Client
+	fail error
 
 	mu       sync.Mutex
 	snap     Snapshot
@@ -86,22 +88,47 @@ type Service struct {
 	matches  []Match
 }
 
-// New returns a service; a zero Source makes every call a no-op.
+// New returns a service; a zero Source makes every call a no-op. client must refuse
+// internal addresses (netguard.NewClient). Without one a remote feed is never fetched.
 func New(cfg Config, client *http.Client) *Service {
-	if client == nil {
-		client = &http.Client{Timeout: 30 * time.Second}
-	}
-	return &Service{cfg: cfg, http: client}
+	return &Service{cfg: cfg, http: feedClient(client)}
 }
 
+// feedClient copies base, bounds it in time and refuses any redirect that leaves https.
+func feedClient(base *http.Client) *http.Client {
+	if base == nil {
+		return nil
+	}
+	c := *base
+	c.Timeout = 30 * time.Second
+	c.CheckRedirect = httpsRedirectsOnly
+	return &c
+}
+
+func httpsRedirectsOnly(req *http.Request, via []*http.Request) error {
+	if req.URL.Scheme != "https" {
+		return errors.New("advisory feed redirected to a url that is not https")
+	}
+	if len(via) >= maxRedirects {
+		return errors.New("advisory feed redirected too many times")
+	}
+	return nil
+}
+
+// Unavailable returns a service that matches nothing and reports err, for when the configured feed is unknown.
+func Unavailable(err error) *Service { return &Service{fail: err} }
+
 // Enabled reports whether a feed is configured.
-func (s *Service) Enabled() bool { return s != nil && s.cfg.Source != "" }
+func (s *Service) Enabled() bool { return s != nil && (s.cfg.Source != "" || s.fail != nil) }
 
 // Snapshot returns the current feed, reloading only when the file changed or
 // a remote feed is older than the refresh interval.
 func (s *Service) Snapshot(ctx context.Context) Snapshot {
 	if !s.Enabled() {
 		return Snapshot{Entries: []Entry{}}
+	}
+	if s.fail != nil {
+		return Snapshot{Enabled: true, Signature: SigInvalid, Error: s.fail.Error(), Entries: []Entry{}}
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -141,7 +168,13 @@ func (s *Service) reload(ctx context.Context) {
 			s.statSig = fileSig(st)
 		}
 	}
-	data, sig, err := s.fetch(ctx)
+	var data, sig []byte
+	err := s.keyMissing()
+	if err != nil {
+		snap.Signature = SigInvalid
+	} else {
+		data, sig, err = s.fetch(ctx)
+	}
 	if err == nil {
 		snap, err = s.accept(snap, data, sig)
 	}
@@ -152,14 +185,17 @@ func (s *Service) reload(ctx context.Context) {
 	s.snap = snap
 }
 
+// keyMissing refuses a network feed without a key, before anything is fetched.
+func (s *Service) keyMissing() error {
+	if s.isURL() && s.cfg.PubKey == "" {
+		return errors.New("a remote advisory feed needs " + EnvPubKey + " so its signature can be verified")
+	}
+	return nil
+}
+
 // accept verifies when a key is configured, then parses. A bad signature
 // yields no entries, so an unauthenticated feed is never trusted by accident.
 func (s *Service) accept(snap Snapshot, data, sig []byte) (Snapshot, error) {
-	// A feed fetched over the network is never trusted without a key.
-	if s.isURL() && s.cfg.PubKey == "" {
-		snap.Signature = SigInvalid
-		return snap, errors.New("a remote advisory feed needs " + EnvPubKey + " so its signature can be verified")
-	}
 	if s.cfg.PubKey != "" {
 		key, err := ParsePublicKey(s.cfg.PubKey)
 		if err != nil {
@@ -206,6 +242,9 @@ func (s *Service) fetch(ctx context.Context) (data, sig []byte, err error) {
 func (s *Service) read(ctx context.Context, src string) ([]byte, error) {
 	var r io.ReadCloser
 	if s.isURL() {
+		if s.http == nil {
+			return nil, errors.New("fetch advisory feed: no guarded http client")
+		}
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, src, nil)
 		if err != nil {
 			return nil, fmt.Errorf("advisory feed url: %w", err)

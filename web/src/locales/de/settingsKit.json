@@ -43,6 +43,7 @@
     "buildHooks": "Build-Hooks",
     "buildCache": "Build-Cache",
     "buildRunner": "Build-Runner",
+    "registryLogin": "Registry-Anmeldung",
     "port": "Port",
     "strategy": "Deploy-Strategie",
     "rolloutPolicy": "Rollout-Richtlinie",

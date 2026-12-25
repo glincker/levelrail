@@ -28,6 +28,16 @@ export async function fetchGitProviders(): Promise<GitProviderStatus[]> {
   return ((await res.json()) as GitProviderStatus[] | null) ?? []
 }
 
+/** connectionCount is how many provider connections exist, so a caller can tell when one was added. */
+export function connectionCount(
+  providers: readonly GitProviderStatus[] | undefined,
+): number {
+  return (providers ?? []).reduce(
+    (n, p) => n + (p.connected ? (p.connections ?? 1) : 0),
+    0,
+  )
+}
+
 export function gitProvidersQueryOptions() {
   return queryOptions({
     queryKey: gitProviderKeys.all,

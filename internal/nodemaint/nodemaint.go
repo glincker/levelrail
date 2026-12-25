@@ -51,8 +51,10 @@ type Manager struct {
 	Nodes   Nodes
 	Alerts  Alerts
 	Drainer Drainer
-	Logger  *slog.Logger
-	Now     func() time.Time
+	// Reopen lifts the window's cordon. Nil opens the node directly in Nodes.
+	Reopen func(ctx context.Context, nodeID string) error
+	Logger *slog.Logger
+	Now    func() time.Time
 }
 
 func (m *Manager) now() time.Time {
@@ -138,10 +140,17 @@ func (m *Manager) hold(ctx context.Context, w store.NodeMaintenance) error {
 	return nil
 }
 
+func (m *Manager) reopen(ctx context.Context, nodeID string) error {
+	if m.Reopen != nil {
+		return m.Reopen(ctx, nodeID)
+	}
+	return m.Nodes.SetNodeSchedulable(ctx, nodeID, true)
+}
+
 // end lifts what the window did and removes it, or moves a weekly one to its next run.
 func (m *Manager) end(ctx context.Context, w store.NodeMaintenance, now time.Time) error {
 	if w.Cordoned {
-		err := m.Nodes.SetNodeSchedulable(ctx, w.NodeID, true)
+		err := m.reopen(ctx, w.NodeID)
 		if err != nil && !errors.Is(err, store.ErrNodeNotFound) {
 			return fmt.Errorf("uncordon: %w", err)
 		}

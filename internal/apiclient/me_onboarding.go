@@ -18,6 +18,7 @@ type MeOnboarding struct {
 	Milestone     string     `json:"milestone"`
 	NextMilestone string     `json:"next_milestone"`
 	AutoOpen      bool       `json:"auto_open"`
+	Card          string     `json:"card"`
 }
 
 // GetMeOnboarding calls GET /api/v1/me/onboarding.

@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -88,6 +89,21 @@ func TestReplaySkipsWhenNewestDeliveryIsNotBlocked(t *testing.T) {
 	}
 	if fb.calls != 0 {
 		t.Fatalf("builder calls = %d, want 0: a newer delivery supersedes the blocked one", fb.calls)
+	}
+}
+
+func TestRecoveryReplaySkipsUnverifiedDelivery(t *testing.T) {
+	rt, _, _ := newDeadHostRouter(t)
+	rt.gitSourceFetch = newFakeGitSourceFetch(&[]fakeGitSourceFetchCall{}, t.TempDir(), new(bool), nil)
+	fb := &fakeBuilder{tag: "web:sha1"}
+	rt.builder = fb
+	rt.saveWebhookDelivery(context.Background(), "web", "github", "push", nil, false, true, http.StatusServiceUnavailable, pushBody("refs/heads/main"), sourcecache.ErrHostUnreachable.Error(), "")
+
+	if err := rt.replayNewestBlockedDelivery(context.Background(), "web", time.Hour); !errors.Is(err, errDeliveryNotReplayable) {
+		t.Fatalf("err = %v, want errDeliveryNotReplayable", err)
+	}
+	if fb.calls != 0 {
+		t.Fatalf("builder calls = %d, want 0", fb.calls)
 	}
 }
 

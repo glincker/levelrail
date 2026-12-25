@@ -28,6 +28,10 @@ const (
 	EnvWatchSoftRoll    = "APP_DEPLOY_WATCH_SOFT_ROLLBACK"
 	EnvRollbackPins     = "APP_DEPLOY_ROLLBACK_PINS"
 	EnvWatchInterval    = "APP_DEPLOY_WATCH_INTERVAL"
+	EnvSmokeAttempts    = "APP_DEPLOY_SMOKE_ATTEMPTS"
+	EnvSmokeTimeout     = "APP_DEPLOY_SMOKE_TIMEOUT"
+	EnvSmokeMaxChecks   = "APP_DEPLOY_SMOKE_MAX_CHECKS"
+	EnvSmokeParallel    = "APP_DEPLOY_SMOKE_PARALLEL"
 )
 
 // Effective is a fully resolved set of gate and watch settings.
@@ -65,6 +69,12 @@ type Effective struct {
 	// RollbackPins is how many past releases per app stay pinned.
 	RollbackPins  int           `json:"rollback_pins"`
 	WatchInterval time.Duration `json:"watch_interval"`
+	// SmokeAttempts is how many ticks in a row a smoke check must fail before it counts.
+	SmokeAttempts int           `json:"smoke_attempts"`
+	SmokeTimeout  time.Duration `json:"smoke_timeout"`
+	// SmokeMaxChecks caps the paths of one app, SmokeParallel the apps asked at once.
+	SmokeMaxChecks int `json:"smoke_max_checks"`
+	SmokeParallel  int `json:"smoke_parallel"`
 }
 
 // BuiltinDefaults are the defaults with no environment set.
@@ -84,6 +94,10 @@ func BuiltinDefaults() Effective {
 		WatchSoftTicks:       3,
 		RollbackPins:         3,
 		WatchInterval:        10 * time.Second,
+		SmokeAttempts:        3,
+		SmokeTimeout:         5 * time.Second,
+		SmokeMaxChecks:       10,
+		SmokeParallel:        8,
 	}
 }
 
@@ -124,6 +138,14 @@ func DefaultsFromEnv(lookup func(string) (string, bool)) (Effective, []error) {
 	envInt(EnvWatchMinRequests, &d.WatchMinRequests, 1)
 	envInt(EnvRollbackPins, &d.RollbackPins, 0)
 	envDur(EnvWatchInterval, &d.WatchInterval)
+	envInt(EnvSmokeAttempts, &d.SmokeAttempts, 1)
+	envInt(EnvSmokeMaxChecks, &d.SmokeMaxChecks, 1)
+	envInt(EnvSmokeParallel, &d.SmokeParallel, 1)
+	envDur(EnvSmokeTimeout, &d.SmokeTimeout)
+	if d.SmokeTimeout < MinSmokeTimeout || d.SmokeTimeout > MaxSmokeTimeout {
+		warnings = append(warnings, fmt.Errorf("%s=%s: want a duration between %s and %s", EnvSmokeTimeout, d.SmokeTimeout, MinSmokeTimeout, MaxSmokeTimeout))
+		d.SmokeTimeout = BuiltinDefaults().SmokeTimeout
+	}
 	if raw, ok := lookup(EnvWatchErrorRate); ok && raw != "" {
 		v, err := strconv.ParseFloat(raw, 64)
 		if err != nil || v <= 0 || v > 1 {

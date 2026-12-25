@@ -93,7 +93,16 @@
     "expires": "Expira",
     "download": "Baixar",
     "downloadLabel": "Baixar o artefato de {{job}}",
-    "retention": "Mantido até {{date}}"
+    "retention": "Mantido até {{date}}",
+    "view": "Ver arquivos",
+    "viewLabel": "Ver os arquivos de {{job}}",
+    "viewerTitle": "Arquivos de {{job}}",
+    "viewerNote": "Somente texto e imagens. Arquivos HTML e SVG mostram o código-fonte.",
+    "files": "Arquivos",
+    "noFiles": "Este artefato não contém arquivos.",
+    "moreFiles": "Só os primeiros {{count}} arquivos são listados. Baixe o artefato para ver o restante.",
+    "truncated": "Cortado no limite da prévia. Baixe o artefato para ver o arquivo completo.",
+    "close": "Fechar"
   },
   "webhook": {
     "button": "Webhook",
@@ -216,7 +225,72 @@
     "title": "Requer atenção",
     "failed": "Falhou",
     "approve": "Aprovar",
-    "reject": "Rejeitar"
+    "reject": "Rejeitar",
+    "rerun": {
+      "open": "Reexecutar falhas",
+      "title": "Reexecutar execuções com falha",
+      "subtitle": "Execuções que falharam nas últimas 24 horas. Reexecutar repete os jobs com falha usando o commit e o arquivo de pipeline da execução, por isso pode fazer deploy.",
+      "checking": "Verificando as execuções com falha...",
+      "none": "Nenhuma execução com falha nas últimas 24 horas para reexecutar.",
+      "more": "Há mais execuções com falha do que as listadas aqui.",
+      "notTicked": "Não marcada por padrão:",
+      "noDeploy": "Sem etapa de deploy",
+      "deploysTo": "Pode fazer deploy em: {{targets}}",
+      "hiddenTargets": "apps que você não pode ver: {{number}}",
+      "starts": "O resultado pode iniciar outros pipelines: {{pipelines}}",
+      "newerDeployment": "Um app que ela implanta recebeu outro deploy depois do início desta execução, então repetir pode trazer de volta uma versão mais antiga",
+      "effectsUnknown": "Não foi possível ler tudo o que esta execução pode mudar, então ela pode fazer deploy ou iniciar algo mais",
+      "oldCommit": "Repetir usa o commit antigo desta execução, não o mais recente",
+      "protected": "protegido",
+      "protectionUnknown": "proteção desconhecida",
+      "otherEffects": "Também executa um comando, backup ou release",
+      "pick": "Reexecutar {{run}}",
+      "canDeploy_one": "{{count}} execução selecionada pode fazer deploy",
+      "canDeploy_many": "{{count}} execuções selecionadas podem fazer deploy",
+      "canDeploy_other": "{{count}} execuções selecionadas podem fazer deploy",
+      "confirm_one": "Reexecutar {{count}} execução",
+      "confirm_many": "Reexecutar {{count}} execuções",
+      "confirm_other": "Reexecutar {{count}} execuções",
+      "close": "Fechar",
+      "check": "Ver resultados",
+      "progress": "{{sent}} de {{total}} processadas.",
+      "keepOpen": "Mantenha esta página aberta.",
+      "finished_one": "{{count}} de {{total}} execução iniciada. Iniciada não significa aprovada.",
+      "finished_many": "{{count}} de {{total}} execuções iniciadas. Iniciada não significa aprovada.",
+      "finished_other": "{{count}} de {{total}} execuções iniciadas. Iniciada não significa aprovada.",
+      "waiting": "Aguardando",
+      "leftOut": {
+        "newer": "Fora: há uma execução mais nova deste pipeline",
+        "changed": "Fora: esta execução não está mais com falha",
+        "unchecked": "Fora: não foi possível verificar execuções mais novas ou detalhes",
+        "sent": "Fora: uma reexecução já foi enviada sem resposta clara. Abra a execução."
+      },
+      "state": {
+        "started": "Iniciada",
+        "refused": "Recusada",
+        "newer": "Não enviada: agora há uma execução mais nova",
+        "deployed": "Não enviada: um app que ela implanta recebeu deploy desde que foi listada",
+        "changed": "Não enviada: a execução ou o que ela pode mudar está diferente desde que foi listada",
+        "unchecked": "Não enviada: não foi possível verificar a execução",
+        "unclear": "Sem resposta clara, não foi reenviada. Abra a execução.",
+        "notSent": "Não enviada"
+      },
+      "outcome": {
+        "passed": "Aprovada",
+        "failedAgain": "Falhou de novo",
+        "running": "Ainda em andamento ou aguardando",
+        "unknown": "Não foi possível ler o resultado"
+      },
+      "stopped": {
+        "auth": "Parado: sua sessão terminou. Entre novamente.",
+        "forbidden": "Parado: você não tem permissão.",
+        "limited": "Parado: muitas solicitações. Tente mais tarde."
+      },
+      "leaveTitle": "Parar de reexecutar?",
+      "leaveBody": "Execuções ainda não enviadas não serão iniciadas. Uma já enviada continua.",
+      "leave": "Parar e sair",
+      "stay": "Ficar"
+    }
   },
   "runView": {
     "jobsLabel": "Jobs",
@@ -268,7 +342,7 @@
     "trusted": "Mesmo repositório",
     "why": "Por que algumas etapas ou segredos não estão disponíveis",
     "noSecrets": "Sem segredos da pipeline e sem tokens OIDC. Uma etapa que referencia um segredo falha.",
-    "noSteps": "Apenas as etapas run, test, artifact, approval e notify funcionam. As etapas build, deploy, promote, rollback, backup e run-job falham.",
+    "noSteps": "Apenas as etapas run, test, artifact, approval e notify funcionam. As etapas build, deploy, promote, rollback, backup, run-job e release falham.",
     "hardened": "O contêiner do job remove capacidades, ativa no-new-privileges e tem um limite de processos.",
     "noCache": "As entradas de cache do job não são montadas, a execução começa sem cache.",
     "offControlPlane": "Os jobs não rodam no host do plano de controle, a menos que um administrador permita. Caso contrário, precisam de um nó de build.",
@@ -327,6 +401,22 @@
     "coverage": "Cobertura",
     "coverageLines": "{{covered}} de {{total}} linhas",
     "coverageBranches": "Ramificações {{value}}%"
+  },
+  "testMute": {
+    "mute": "Silenciar teste",
+    "unmute": "Reativar",
+    "badge": "Silenciado",
+    "title": "Silenciar este teste",
+    "explain": "Um job cujas únicas falhas são testes silenciados é aprovado e informa isso. Travamentos, tempos esgotados e relatórios ausentes continuam falhando.",
+    "reason": "Motivo",
+    "days": "Dias (de 1 a {{max}})",
+    "cancel": "Cancelar",
+    "confirm": "Silenciar",
+    "listTitle": "Testes silenciados",
+    "meta": "Silenciado por {{by}}, até {{until}}",
+    "current": "Silenciado até {{until}}: {{reason}}",
+    "report": "Falhas silenciadas não reprovaram este job: {{names}}",
+    "noAccess": "Você precisa de acesso de deploy para silenciar um teste."
   },
   "testHistory": {
     "title": "Histórico de testes: {{name}}",
@@ -427,7 +517,8 @@
       }
     },
     "design": "Desenho",
-    "designNamed": "Mostrar o desenho de {{name}}"
+    "designNamed": "Mostrar o desenho de {{name}}",
+    "clearFilters": "Limpar filtros"
   },
   "designer": {
     "edit": "Editar",
@@ -439,6 +530,13 @@
     "rename": "Renomear",
     "close": "Fechar painel do job",
     "noStage": "Sem estágio",
+    "runsOn": "Executa em",
+    "runsOnAuto": "Automático",
+    "runsOnLabels": "Servidores com rótulos",
+    "labels": "Rótulos do nó",
+    "setLabels": "Definir rótulos",
+    "serversFailed": "Não foi possível carregar os servidores. Você ainda pode usar rótulos.",
+    "services": "Serviços no mesmo servidor: {{names}}",
     "addNeed": "Adicionar dependência",
     "removeNeed": "Deixar de depender de {{name}}",
     "moveUp": "Subir passo {{number}}",
@@ -459,11 +557,38 @@
     "save": "Salvar pipeline",
     "saved": "Pipeline salvo.",
     "changes_one": "{{count}} alteração",
-    "changes_other": "{{count}} alterações"
+    "changes_other": "{{count}} alterações",
+    "releaseTag": "Tag (opcional)",
+    "prerelease": "Pré-lançamento",
+    "releaseHint": "Cria um rascunho de release do GitHub com notas dos commits. Uma pessoa o publica no GitHub. Sem tag, usa a que iniciou a execução. O GitHub App precisa de acesso de escrita ao conteúdo."
   },
   "stepList": {
     "copied": "Link copiado",
     "finally": "sempre",
     "copyLink": "Copiar link da etapa {{name}}"
+  },
+  "compare": {
+    "title": "Comparar execuções",
+    "open": "Comparar execuções",
+    "hide": "Ocultar comparação",
+    "base": "De",
+    "next": "Para",
+    "job": "Job",
+    "delta": "Variação de tempo",
+    "change": "Resultado",
+    "steady": "Nenhum job passou a falhar ou ficou mais lento.",
+    "failedStep": "na etapa {{step}}",
+    "newFailures_one": "{{count}} job passou a falhar",
+    "newFailures_other": "{{count}} jobs passaram a falhar",
+    "slowerJobs_one": "{{count}} job ficou mais lento",
+    "slowerJobs_other": "{{count}} jobs ficaram mais lentos",
+    "kind": {
+      "newFailure": "Passou a falhar",
+      "slower": "Mais lento",
+      "fixed": "Corrigido",
+      "added": "Job novo",
+      "removed": "Removido",
+      "same": "Sem mudança"
+    }
   }
 }

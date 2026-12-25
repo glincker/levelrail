@@ -2,7 +2,6 @@ package deploy
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/spec"
@@ -49,10 +48,9 @@ func (p *Pipeline) scanSecrets(ctx context.Context, req Request) error {
 			root = r
 		}
 	}
-	if err := p.secretScan.BeforeDeploy(ctx, req.ServiceName, req.AttemptID, root, plainEnv(req.Service.Env)); err != nil {
-		return fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
-	}
-	return nil
+	return p.gated(ctx, req, func() error {
+		return p.secretScan.BeforeDeploy(ctx, req.ServiceName, req.AttemptID, root, plainEnv(req.Service.Env))
+	})
 }
 
 // scanImageConfig checks the resolved image's config when the setting is on and the
@@ -73,8 +71,7 @@ func (p *Pipeline) scanImageConfig(ctx context.Context, req Request, image strin
 		}
 		return nil
 	}
-	if err := h.AfterImage(ctx, req.ServiceName, req.AttemptID, plainEnv(req.Service.Env), env, history); err != nil {
-		return fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
-	}
-	return nil
+	return p.gated(ctx, req, func() error {
+		return h.AfterImage(ctx, req.ServiceName, req.AttemptID, plainEnv(req.Service.Env), env, history)
+	})
 }

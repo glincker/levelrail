@@ -13,6 +13,8 @@ import (
 const (
 	domainDefaultsFixID = "settings.domains.detected"
 	suggestionParam     = "suggestion_id"
+	logLimitFixID       = "docker.logs.limit"
+	logLimitParamPrefix = "rotation."
 )
 
 // paramFlags collects repeated --param key=value flags.
@@ -70,8 +72,8 @@ func runFixes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		}
 		return finishRender(stdout, stderr, of, f, func() { printFixDetail(stdout, f) })
 	}
-	// The domain defaults fix applies only the suggestion that was previewed.
-	if !*yes || (rest[0] == domainDefaultsFixID && params[suggestionParam] == "") {
+	// The domain defaults and log limit fixes apply only what was previewed.
+	if !*yes || (rest[0] == domainDefaultsFixID && params[suggestionParam] == "") || rest[0] == logLimitFixID {
 		f, err := client.PreviewFix(ctx, rest[0])
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview fix: %w", err))
@@ -80,6 +82,12 @@ func runFixes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 			params[suggestionParam] = f.Param.Default
 		}
 		printFixDetail(stderr, f)
+		if err := bindLogLimitParam(f, params); err != nil {
+			return reportError(stdout, stderr, jsonOut, newValidationError("%v", err))
+		}
+		if v := logLimitValue(f, params); v != "" {
+			_, _ = fmt.Fprintf(stderr, "limits (SIZE_MB:FILES): %s\n", v)
+		}
 		if !*yes {
 			if err := confirmFixApply(stderr); err != nil {
 				return reportError(stdout, stderr, jsonOut, newValidationError("%v", err))
@@ -90,9 +98,38 @@ func runFixes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("apply fix: %w", err))
 	}
-	return finishRender(stdout, stderr, of, res, func() {
+	code := finishRender(stdout, stderr, of, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: %s\n", res.Outcome, res.Detail)
 	})
+	if code == exitOK && rest[0] == logLimitFixID && res.Outcome != "fixed" && res.Outcome != "skipped" {
+		return exitCheckFailed
+	}
+	return code
+}
+
+// bindLogLimitParam sends "--param rotation=SIZE_MB:FILES" under the previewed plan's name,
+// so the server refuses if anything shown has changed.
+func bindLogLimitParam(f apiclient.Fix, params paramFlags) error {
+	if f.ID != logLimitFixID || f.Param == nil || !strings.HasPrefix(f.Param.Name, logLimitParamPrefix) {
+		return nil
+	}
+	value, given := params["rotation"]
+	if !given {
+		value = f.Param.Default
+	}
+	if value == "" || strings.HasPrefix(value, ":") || strings.HasSuffix(value, ":") {
+		return fmt.Errorf("pass --param rotation=SIZE_MB:FILES to choose the log limits")
+	}
+	delete(params, "rotation")
+	params[f.Param.Name] = value
+	return nil
+}
+
+func logLimitValue(f apiclient.Fix, params paramFlags) string {
+	if f.ID != logLimitFixID || f.Param == nil {
+		return ""
+	}
+	return params[f.Param.Name]
 }
 
 func printFixes(out io.Writer, fixes []apiclient.Fix) {

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Multi-service git sources are dashboard-only; use 'apps deploy-spec' for them from the CLI.
@@ -18,6 +20,10 @@ func runAppsGitSource(prog string, args []string, stdout, stderr io.Writer, look
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, appsGitSourceUsage(prog))
 		return exitOK
+	case "health":
+		return runAppsGitSourceHealth(prog, args[1:], stdout, stderr, lookupEnv)
+	case "repoint":
+		return runAppsGitSourceRepoint(prog, args[1:], stdout, stderr, lookupEnv)
 	case "validate":
 		return runAppsGitSourceValidate(prog, args[1:], stdout, stderr, lookupEnv)
 	case "detect":
@@ -69,6 +75,8 @@ func appsGitSourceUsage(prog string) string {
   %[1]s apps git-source deploy <name> [--branch B] [flags]              build and deploy the connected branch now
   %[1]s apps git-source set <name> --build-type T --dockerfile P --base-directory D   change only the build settings
   %[1]s apps git-source set <name> --build-type static [--build-command C --publish-dir D | --infer-build]   build a static site, then serve it
+  %[1]s apps git-source health [--app <name>] [flags]                   apps whose repository or branch is broken
+  %[1]s apps git-source repoint --from URL --to URL [--branch old=new] [--yes]   move apps to a new address
   %[1]s apps git-source validate <name> [flags]                         check repo access with the deploy credential and show the fix
   %[1]s apps git-source detect <name> [--apply|--package <dir>] [flags] list Dockerfiles, build roots and workspace packages
   %[1]s apps git-source affected <name> --files a,b [flags]             dry run: which packages a change would redeploy
@@ -78,7 +86,7 @@ func appsGitSourceUsage(prog string) string {
   %[1]s apps git-source webhook <name> [--rotate] [flags]               print the URL, content type and events for the provider
   %[1]s apps git-source webhook repair <name> [flags]                   list hooks, create the push webhook only if missing
   %[1]s apps git-source rotate-secret <name> [flags]                    mint a fresh webhook secret, shown once
-  %[1]s apps git-source register-webhook <name> [flags]                 register the push webhook on the provider again
+  %[1]s apps git-source register-webhook <name> [flags]                 register the push and pull request webhook on the provider again
   %[1]s apps git-source ssh-key show|generate|rotate|delete <name> [flags]  manage the SSH deploy key for a private repo
   %[1]s apps git-source disconnect <name> [flags]                       disconnect an app's repo, the running image keeps serving
   %[1]s apps git-source delete <name> [flags]                           same as disconnect
@@ -139,7 +147,7 @@ func runAppsGitSourceSet(prog string, args []string, stdout, stderr io.Writer, l
 		return nil
 	})
 	fs.StringVar(&token, "token-secret", "", "personal access token for a private repo; empty on an update leaves the stored token unchanged")
-	fs.StringVar(&triggerMode, "trigger-mode", "", "push or release (default: push); release deploys only on a tag push or a published github release")
+	fs.StringVar(&triggerMode, "trigger-mode", "", "push or release (default: push); release deploys only on a tag push or a published release")
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source set <name> --repo-url URL [flags]\n\nConnects a repo for auto-deploy-on-push, or edits an existing\nconnection. On an edit only the flags you pass change. Multi-service fan-out (an app.yaml services: map) is\ndashboard-only; use \"apps deploy-spec\" from the CLI for that case.\n\nStatic sites can build before serving: --build-command and --publish-dir,\nor --infer-build to detect the framework and fill either one you omit.\nAdd --spa to serve index.html for unknown paths (--spa=false turns it off).\n\nFlags:\n", prog)
 		fs.PrintDefaults()
@@ -229,23 +237,35 @@ func runAppsGitSourceDelete(prog string, args []string, stdout, stderr io.Writer
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source delete <name> [flags]\n\nDisconnects an app's repo: pushes stop triggering an auto-deploy.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
+	removeWebhook := fs.Bool("remove-webhook", false, "also remove the webhook that was added to the repository; one added by hand stays")
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source delete", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
 	}
 
-	if err := client.DeleteGitSource(context.Background(), name); err != nil {
+	payload := map[string]any{"deleted": true}
+	var results []apiclient.RemovalResult
+	var err error
+	if *removeWebhook {
+		if results, err = client.DeleteGitSourceAndWebhook(context.Background(), name); err == nil {
+			payload["cleanup"] = results
+		}
+	} else {
+		err = client.DeleteGitSource(context.Background(), name)
+	}
+	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete git source for app %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	if err := renderResult(stdout, of.Format, of.Query, payload, func() {
 		_, _ = fmt.Fprintf(stdout, "git source disconnected for app %q\n", name)
+		printRemovalResults(stdout, results)
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
-	return exitOK
+	return cleanupExitCode(results)
 }
 
 func printGitSourceHuman(out io.Writer, gs gitSourceResource) {

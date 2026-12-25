@@ -21,6 +21,7 @@ import (
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploylog"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
@@ -703,6 +704,9 @@ func TestHandleTriggerBuild_RecordsDeployAttempt_Succeeded(t *testing.T) {
 	}
 	if a.CommitSHA != "main" {
 		t.Errorf("CommitSHA = %q, want %q", a.CommitSHA, "main")
+	}
+	if a.Branch != "main" {
+		t.Errorf("Branch = %q, want the requested ref", a.Branch)
 	}
 	if a.Source != store.DeployAttemptSourceManual {
 		t.Errorf("Source = %q, want %q", a.Source, store.DeployAttemptSourceManual)
@@ -1480,6 +1484,13 @@ func TestHandleTriggerBuild_TagsByResolvedCommitNotRef(t *testing.T) {
 	}
 }
 
+// listOnlyRuntime lists no containers and nil-panics on any pull or create.
+type listOnlyRuntime struct{ docker.Runtime }
+
+func (listOnlyRuntime) ListByPrefix(context.Context, string) ([]docker.ContainerState, error) {
+	return nil, nil
+}
+
 // TestAppStatus_WhileFirstBuildRuns_ReportsAwaitingBuildNotPullFailure
 // covers the create-then-build window: "apps status" (GET
 // .../deploys) used to answer with a Docker "pull access denied ... may
@@ -1511,10 +1522,10 @@ func TestAppStatus_WhileFirstBuildRuns_ReportsAwaitingBuildNotPullFailure(t *tes
 		t.Fatalf("attempt status = %q, want %q", attempt.Status, store.DeployAttemptStatusRunning)
 	}
 
-	// The real controller over the real store, with no docker runtime at
-	// all: any attempt to pull or create would nil-panic, so reaching a
+	// The real controller over the real store, with a runtime that can only list:
+	// any attempt to pull or create would nil-panic, so reaching a
 	// condition at all proves none was made.
-	result, err := application.New("web", db, nil).Reconcile(ctx)
+	result, err := application.New("web", db, listOnlyRuntime{}).Reconcile(ctx)
 	if err != nil {
 		t.Fatalf("Reconcile() error = %v", err)
 	}

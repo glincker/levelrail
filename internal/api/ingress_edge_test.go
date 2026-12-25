@@ -121,7 +121,10 @@ func TestIngressEdgePutValidation(t *testing.T) {
 		{"bad proxy", `{"trusted_proxies":"not-an-ip"}`, http.StatusBadRequest},
 		{"negative body", `{"max_body_bytes":-1}`, http.StatusBadRequest},
 		{"huge timeout", `{"idle_timeout_secs":999999999}`, http.StatusBadRequest},
-		{"valid", `{"trusted_proxies":"10.0.0.0/8, 192.0.2.1","max_body_bytes":1048576,"idle_timeout_secs":30}`, http.StatusOK},
+		{"too wide", `{"trusted_proxies":"0.0.0.0/1","confirm_weakening":true}`, http.StatusBadRequest},
+		{"mapped too wide", `{"trusted_proxies":"::ffff:0:0/96","confirm_weakening":true}`, http.StatusBadRequest},
+		{"added unconfirmed", `{"trusted_proxies":"10.0.0.0/8"}`, http.StatusBadRequest},
+		{"valid", `{"confirm_weakening":true,"trusted_proxies":"10.0.0.0/8, 192.0.2.1","max_body_bytes":1048576,"idle_timeout_secs":30}`, http.StatusOK},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -171,5 +174,21 @@ func TestAppIngressLimits(t *testing.T) {
 	}
 	if rec := edgeDo(t, rt, cookie, http.MethodPut, path, `{"max_body_bytes":null}`, nil); rec.Code != http.StatusOK {
 		t.Errorf("clearing twice = %d, want 200", rec.Code)
+	}
+}
+
+func TestIngressEdgePutYieldsToSavedSetting(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if rec := edgeDo(t, rt, cookie, http.MethodPut, runtimeSettingsPath+"ingress.trusted_proxies", `{"value":[]}`, nil); rec.Code != http.StatusOK {
+		t.Fatalf("save setting = %d %s", rec.Code, rec.Body)
+	}
+	for body, want := range map[string]int{
+		`{"trusted_proxies":"192.0.2.1","confirm_weakening":true}`: http.StatusConflict,
+		`{"trusted_proxies":"","max_body_bytes":1048576}`:          http.StatusOK,
+	} {
+		if rec := edgeDo(t, rt, cookie, http.MethodPut, "/api/v1/settings/ingress/edge", body, nil); rec.Code != want {
+			t.Errorf("%s = %d %s, want %d", body, rec.Code, rec.Body, want)
+		}
 	}
 }

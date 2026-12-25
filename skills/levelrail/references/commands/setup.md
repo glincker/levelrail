@@ -12,6 +12,7 @@ Usage:
   levelrail-cli setup access [status|set|apply|skip] [flags]  choose how this server is reached and apply domain defaults
   levelrail-cli setup status [flags]       the Get started checklist and how ready this server is for production
   levelrail-cli setup next [flags]         the one step to do next
+  levelrail-cli setup do [step] [--dry-run] [--yes]  run the next step that needs no input, or print its command
   levelrail-cli setup skip <step> [flags]  mark a step as skipped (undo with "setup undo")
   levelrail-cli setup undo <step> [flags]  clear a skip or manual override
   levelrail-cli setup reset [flags]        clear every override and show the guide again

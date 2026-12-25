@@ -80,13 +80,17 @@
     "urlFixHint": "请在下方设置 Webhook 的公网 URL，然后重新注册 Webhook。",
     "registration": {
       "registered": "Webhook 已在提供商上注册。",
+      "found": "已发现 Webhook，尚未验证。",
+      "foundHint": "Git 托管平台的下一次投递将完成验证。",
       "failed": "Webhook 未能在提供商上注册：{{error}}",
       "registering": "注册中",
       "done": "Webhook 已注册。",
       "failedToast": "无法注册 Webhook。",
       "grant": "请先授予此权限，然后修复：",
       "missing": "Webhook 尚未在提供方注册。",
-      "repair": "修复 Webhook"
+      "repair": "修复 Webhook",
+      "reregister": "重新注册 Webhook",
+      "openSettings": "打开提供商设置"
     },
     "poll": {
       "last": "上次检查于 {{time}}。",
@@ -101,6 +105,86 @@
       "needs_reauthorize": "账户 {{label}} 需要重新连接，此来源的 Webhook 和预览才能正常工作。",
       "revoked": "账户 {{label}} 已在提供商上被移除。请重新连接以再次使用此来源。",
       "reconnect": "重新连接 {{provider}}"
+    }
+  },
+  "autoDeploy": {
+    "label": "推送时部署",
+    "failed": "无法更改自动部署设置。",
+    "push": "已开启：每次推送到 {{branch}} 都会部署。",
+    "release": "已开启：推送标签或发布版本时部署。",
+    "off": "已关闭：推送不会触发部署。请通过控制台、CLI 或 API 部署。"
+  },
+  "repair": {
+    "heading": "需要修复",
+    "title": "修复 {{repo}}",
+    "subtitle": "先查看计划，再应用。不会执行部署。",
+    "button": "全部修复",
+    "reconnect": "重新连接",
+    "openApp": "打开 {{app}}",
+    "nowAt": "现在的地址是 {{url}}。",
+    "stack": "堆栈 {{name}} 无法从 {{url}} 同步（{{code}}）。",
+    "newAddress": "新的仓库地址",
+    "branch": "分支",
+    "guess": "这只是已连接账户中的同名仓库。请确认它属于你。",
+    "showPlan": "查看计划",
+    "apply_one": "修复 {{count}} 个应用",
+    "apply_other": "修复 {{count}} 个应用",
+    "cancel": "取消",
+    "done": "关闭",
+    "old": "当前",
+    "new": "新",
+    "confirmUnproven": "即使找不到最后部署的提交，也迁移此应用",
+    "deploy": "部署",
+    "deployStarted": "已开始部署",
+    "webhookFailed": "无法注册 Webhook。请打开应用进行注册。",
+    "hidden_one": "还有 {{count}} 个你无权查看的应用在使用此仓库。",
+    "hidden_other": "还有 {{count}} 个你无权查看的应用在使用此仓库。",
+    "cause": {
+      "repo_not_found_one": "{{count}} 个应用无法读取 {{repo}}：仓库已不存在，或当前登录看不到它。",
+      "repo_not_found_other": "{{count}} 个应用无法读取 {{repo}}：仓库已不存在，或当前登录看不到它。",
+      "branch_missing_one": "{{count}} 个应用跟踪的 {{repo}} 分支 {{branch}} 已不存在。",
+      "branch_missing_other": "{{count}} 个应用跟踪的 {{repo}} 分支 {{branch}} 已不存在。",
+      "login_refused_one": "{{repo}} 拒绝了 {{count}} 个应用的登录。",
+      "login_refused_other": "{{repo}} 拒绝了 {{count}} 个应用的登录。",
+      "unreachable_one": "{{count}} 个应用无法连接 {{repo}} 的主机。",
+      "unreachable_other": "{{count}} 个应用无法连接 {{repo}} 的主机。",
+      "webhook_missing_one": "{{repo}} 的 {{count}} 个应用没有推送 Webhook。",
+      "webhook_missing_other": "{{repo}} 的 {{count}} 个应用没有推送 Webhook。",
+      "repo_moved_one": "{{count}} 个应用仍在使用旧地址 {{repo}}。",
+      "repo_moved_other": "{{count}} 个应用仍在使用旧地址 {{repo}}。"
+    },
+    "commit": {
+      "found": "最后部署的提交存在于那里。",
+      "missing": "最后部署的提交不存在。这可能是另一个仓库。",
+      "unknown": "无法检查最后部署的提交。",
+      "never_deployed": "从未从 git 部署过，没有可比较的内容。"
+    },
+    "blocked": {
+      "not_allowed": "你无权修改此应用或随它一起部署的应用。",
+      "locked": "应用已锁定。",
+      "bind_mounts_need_root": "此应用使用绑定挂载，需由管理员迁移。",
+      "ssh_needs_same_host": "SSH 地址只能在同一主机内迁移。",
+      "connection_other_host": "该 git 连接属于另一台主机。",
+      "needs_connection": "请先连接新主机上的账户。",
+      "repo_not_readable": "无法读取新仓库。它可能不存在，或当前登录看不到它。",
+      "login_refused": "git 主机拒绝了登录。",
+      "branch_missing": "那里没有该分支。默认分支：{{branch}}",
+      "nothing_changes": "不会有任何变化。",
+      "connection_unusable": "已连接的账户目前无法使用。请先重新连接。",
+      "app_access_off": "此应用不能使用实例的已连接账户。请先为它保存部署令牌。",
+      "changed": "制定此计划后应用已更改。请重新查看计划。"
+    },
+    "status": {
+      "repointed": "已修复",
+      "skipped": "已跳过",
+      "failed": "失败"
+    },
+    "credential": {
+      "deploy_token": "使用应用保存的令牌读取。",
+      "git_connection": "使用已连接的账户读取。",
+      "github_app": "使用 GitHub App 读取。",
+      "ssh_key": "使用应用的 SSH 密钥读取。",
+      "none": "无需登录即可读取。"
     }
   }
 }

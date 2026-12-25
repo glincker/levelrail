@@ -43,5 +43,77 @@
     "fingerprint": "Impressão digital",
     "empty": "Nenhuma instrução registrada ainda.",
     "error": "Não foi possível carregar a atividade."
+  },
+  "picker": {
+    "change": "Alterar"
+  },
+  "results": {
+    "tableLabel": "Resultados da consulta"
+  },
+  "data": {
+    "refresh": "Atualizar linhas"
+  },
+  "key": {
+    "reload": "Recarregar valor",
+    "copyName": "Copiar nome da chave"
+  },
+  "tableRestore": {
+    "button": "Restaurar de um backup",
+    "title": "Restaurar de um backup: {{database}}",
+    "subtitle": "As linhas deste backup vão para uma tabela nova. A original nunca é gravada.",
+    "table": "Tabela",
+    "tableHint": "Escolha ou digite como esquema.tabela. Sem esquema, usa public.",
+    "listUnavailable": "A lista de tabelas está indisponível ({{message}}). Digite o nome.",
+    "listTruncated": "A lista está cortada. Se faltar, digite o nome.",
+    "loading": "Carregando...",
+    "newName": "Nome da tabela nova",
+    "newNameHint": "Opcional. Vazio para <table>_restored_<date>.",
+    "problem": {
+      "name": "Um nome tem de 1 a 63 bytes, sem barra invertida nem caractere de controle.",
+      "system": "Esse esquema pertence ao servidor de banco de dados.",
+      "same": "A tabela nova precisa de um nome diferente da original."
+    },
+    "showPlan": "Ver plano",
+    "planning": "Lendo o banco de dados...",
+    "cancel": "Cancelar",
+    "back": "Voltar",
+    "close": "Fechar",
+    "confirm": "Digite \"{{database}}\" para confirmar",
+    "start": "Restaurar em tabela nova",
+    "starting": "Iniciando a restauração...",
+    "noPermission": "Sua conta não pode gravar neste banco de dados.",
+    "earlier": "Restaurações de tabela desde que o servidor iniciou",
+    "noEarlier": "Nenhuma ainda.",
+    "status": {
+      "running": "em andamento",
+      "succeeded": "concluída",
+      "failed": "falhou"
+    },
+    "rowsCopied": "Linhas copiadas: {{rows}}",
+    "plan": {
+      "source": "Backup {{id}}, feito em {{taken}}.",
+      "target": "{{original}} vai para a tabela nova {{copy}}.",
+      "gone": "{{original}} não está no banco hoje.",
+      "keptRows": "{{original}} fica como está, cerca de {{rows}} linhas hoje.",
+      "since": "Linhas gravadas depois do backup continuam em {{original}}. {{copy}} não as terá.",
+      "notCopied": "Não é copiado: {{list}}.",
+      "access": "A segurança por linha fica ativa sem política, então só o usuário do próprio banco lê a cópia.",
+      "disk": "Precisa de cerca de {{size}} de disco livre durante a execução. Somente PostgreSQL.",
+      "keptUnknown": "{{original}} fica como está. A contagem de linhas de hoje é desconhecida."
+    },
+    "unclear": "Não se sabe se a restauração começou. Verifique se {{copy}} existe antes de repetir.",
+    "lost": "O servidor não lista mais esta execução, então ele reiniciou. Verifique se {{copy}} existe antes de repetir.",
+    "next": "Compare as duas tabelas, copie de volta as linhas necessárias e depois remova a tabela nova.",
+    "progress": "Restauração de tabela em andamento",
+    "keepOpen": "Mantenha aberto para ver o resultado.",
+    "leaveTitle": "Parar de acompanhar esta restauração?",
+    "leaveBody": "A restauração continua no servidor. Abra Restaurar de um backup de novo para ver o resultado.",
+    "leave": "Parar de acompanhar",
+    "stay": "Continuar acompanhando",
+    "backup": "Backup",
+    "noBackup": "Ainda não há backup concluído. Faça um backup do banco primeiro.",
+    "noRecentBackup": "Nenhum dos últimos {{limit}} backups foi concluído.",
+    "needsRoot": "Restaurar uma tabela exige uma conta root. Peça a um administrador.",
+    "openTable": "Abrir a tabela nova"
   }
 }

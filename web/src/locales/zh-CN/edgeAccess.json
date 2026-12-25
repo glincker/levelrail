@@ -12,5 +12,13 @@
     "upstream": "上游错误",
     "emptyTitle": "暂无请求",
     "emptyAction": "检查域名"
+  },
+  "actions": {
+    "logs": "日志",
+    "logsFor": "{{request}} 前后的日志",
+    "trace": "链路",
+    "traceFor": "{{request}} 的链路",
+    "copyId": "复制请求 ID",
+    "copied": "已复制"
   }
 }

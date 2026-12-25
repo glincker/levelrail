@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -35,7 +36,7 @@ var ErrInvalid = errors.New("search: invalid request")
 var kindWeight = map[Kind]float64{
 	KindApp: 1.3, KindDatabase: 1.2, KindAction: 1.15, KindNode: 1.0, KindDomain: 1.0,
 	KindProject: 0.95, KindEnv: 0.95, KindSetting: 0.9, KindTemplate: 0.85, KindDeployment: 0.8,
-	KindTag: 0.8, KindDoc: 0.75, KindSaved: 1.1,
+	KindTag: 0.8, KindDoc: 0.75, KindSaved: 1.1, KindStaticSite: 1.2, KindScheduledTask: 0.85,
 }
 
 // Service owns the index and answers queries.
@@ -54,6 +55,7 @@ type Service struct {
 	cache    candCache
 	// zeroResults counts first-page queries that found nothing: the signal for docs and navigation gaps.
 	zeroResults atomic.Uint64
+	weights     func(context.Context) Weights
 }
 
 // New builds a Service over db and providers.
@@ -61,8 +63,12 @@ func New(db DB, logger *slog.Logger, providers ...Provider) *Service {
 	if logger == nil {
 		logger = slog.Default()
 	}
-	return &Service{db: db, providers: providers, logger: logger, maxAge: DefaultMaxAge, now: time.Now}
+	return &Service{db: db, providers: providers, logger: logger, maxAge: DefaultMaxAge, now: time.Now,
+		weights: func(context.Context) Weights { return DefaultWeights() }}
 }
+
+// SetWeights makes ranking read its weights from fn on every query. Call it before the first search.
+func (s *Service) SetWeights(fn func(context.Context) Weights) { s.weights = fn }
 
 // ZeroResults reports how many non-empty queries returned no hits since start.
 func (s *Service) ZeroResults() uint64 { return s.zeroResults.Load() }
@@ -132,6 +138,11 @@ type Request struct {
 	Kind   Kind
 	Limit  int
 	Cursor string
+	// Locale and TZ (an IANA name) say how to read words and relative times; empty is English and UTC.
+	Locale string
+	TZ     string
+	// Context is the page the caller is on, "app:NAME" or "database:NAME": only a hint for a query that names nothing.
+	Context string
 }
 
 // Response is a page of authorized hits.
@@ -139,14 +150,23 @@ type Response struct {
 	Hits       []Hit  `json:"hits"`
 	NextCursor string `json:"next_cursor,omitempty"`
 	Total      int    `json:"total"`
+	// Interpretation is set when the query read as more than plain words.
+	Interpretation *Interpretation `json:"interpretation,omitempty"`
+	// Alternatives are offered only when nothing matched, from what the caller may see.
+	Alternatives []Alternative `json:"alternatives,omitempty"`
 }
 
 // Search runs the query, drops every doc the caller's Authorizer refuses,
-// then ranks what is left.
+// then ranks what is left. An action hit is only a link: Search never runs it.
 func (s *Service) Search(ctx context.Context, c Caller, req Request) (Response, error) {
+	return s.search(ctx, c, req, true)
+}
+
+func (s *Service) search(ctx context.Context, c Caller, req Request, offer bool) (Response, error) {
 	if c.Authz == nil {
 		return Response{}, fmt.Errorf("%w: no authorizer", ErrInvalid)
 	}
+	req.Q = capQuery(req.Q)
 	s.ensureFresh(ctx)
 	limit := req.Limit
 	if limit <= 0 {
@@ -161,17 +181,64 @@ func (s *Service) Search(ctx context.Context, c Caller, req Request) (Response, 
 		}
 		offset = n
 	}
-	hits, terms, err := s.ranked(ctx, c, req)
+	p, loc := s.parse(req)
+	explicit := ParseQuery(req.Q).Kind
+	hits, terms, err := s.ranked(ctx, c, req, p)
 	if err != nil {
 		return Response{}, err
 	}
+	var read *Interpretation
+	if hits != nil {
+		read = interpret(p, explicit, s.now(), loc)
+		kind := req.Kind
+		if explicit != "" {
+			kind = explicit
+		}
+		doc, leads, err := s.pageIntent(ctx, c, p, kind, req.Context)
+		if err != nil {
+			return Response{}, err
+		}
+		answered := false
+		if doc == nil && p.asksWhatIsBroken() && (kind == "" || kind == KindAction || kind == KindDeployment) {
+			found, ref, err := s.brokenHits(ctx, c, kind)
+			if err != nil {
+				return Response{}, err
+			}
+			if len(found) > 0 {
+				hits, read.IntentRef, answered = found, ref, true
+			}
+		}
+		// An answered question keeps its hits; word matches would only bury it.
+		if doc != nil {
+			read.Context = req.Context
+		} else if !answered {
+			if doc, leads, err = s.intent(ctx, c, p, kind); err != nil {
+				return Response{}, err
+			}
+		}
+		switch {
+		case doc != nil && leads:
+			hits = leadWith(hits, *doc)
+			read.IntentRef = doc.Ref
+		case doc != nil:
+			hits = trailWith(hits, *doc)
+		}
+	}
+	var others []Alternative
 	if len(hits) == 0 && offset == 0 && strings.TrimSpace(req.Q) != "" {
 		s.noteZeroResult(ctx, req)
+		if offer {
+			// Offers are optional: a failure here must not fail the empty result.
+			if others, err = s.alternatives(ctx, c, req); err != nil {
+				s.logger.WarnContext(ctx, "search: alternatives failed", slog.String("error", err.Error()))
+				others = nil
+			}
+		}
 	}
 	if hits == nil {
-		return Response{Hits: []Hit{}}, nil
+		return Response{Hits: []Hit{}, Alternatives: others}, nil
 	}
-	resp := Response{Total: len(hits), Hits: []Hit{}}
+	resp := Response{Total: len(hits), Hits: []Hit{}, Interpretation: read, Alternatives: others}
 	if offset >= len(hits) {
 		return resp, nil
 	}
@@ -185,6 +252,28 @@ func (s *Service) Search(ctx context.Context, c Caller, req Request) (Response, 
 		resp.NextCursor = strconv.Itoa(end)
 	}
 	return resp, nil
+}
+
+// leadWith puts d first, dropping its lower-ranked copy.
+func leadWith(hits []scored, d Doc) []scored {
+	top := scored{cd: candidate{doc: d}, score: 1}
+	if len(hits) > 0 {
+		top.score += hits[0].score
+	}
+	hits = slices.DeleteFunc(hits, func(h scored) bool { return h.cd.doc.Ref == d.Ref })
+	return slices.Insert(hits, 0, top)
+}
+
+// trailWith lists d last, unless it already ranked on its own.
+func trailWith(hits []scored, d Doc) []scored {
+	if slices.ContainsFunc(hits, func(h scored) bool { return h.cd.doc.Ref == d.Ref }) {
+		return hits
+	}
+	low := scored{cd: candidate{doc: d, loose: true}}
+	if len(hits) > 0 {
+		low.score = hits[len(hits)-1].score
+	}
+	return append(hits, low)
 }
 
 // noteZeroResult keeps the query text at debug level only: people paste odd things into search boxes.
@@ -201,6 +290,7 @@ func (s *Service) RankedNames(ctx context.Context, c Caller, q string, kind Kind
 	if c.Authz == nil {
 		return nil, false, fmt.Errorf("%w: no authorizer", ErrInvalid)
 	}
+	q = capQuery(q)
 	s.ensureFresh(ctx)
 	s.mu.Lock()
 	warm := !s.lastRun.IsZero()
@@ -208,7 +298,9 @@ func (s *Service) RankedNames(ctx context.Context, c Caller, q string, kind Kind
 	if !warm {
 		return nil, false, nil
 	}
-	hits, _, err := s.ranked(ctx, c, Request{Q: q, Kind: kind})
+	req := Request{Q: q, Kind: kind}
+	p, _ := s.parse(req)
+	hits, _, err := s.ranked(ctx, c, req, p)
 	if err != nil {
 		return nil, true, err
 	}
@@ -221,7 +313,7 @@ func (s *Service) RankedNames(ctx context.Context, c Caller, q string, kind Kind
 
 // ranked returns every authorized hit in rank order plus the lowercased text
 // terms; a nil slice means the query was empty.
-func (s *Service) ranked(ctx context.Context, c Caller, req Request) ([]scored, []string, error) {
+func (s *Service) ranked(ctx context.Context, c Caller, req Request, p Parsed) ([]scored, []string, error) {
 	q := ParseQuery(req.Q)
 	kind := req.Kind
 	if q.Kind != "" {
@@ -233,14 +325,12 @@ func (s *Service) ranked(ctx context.Context, c Caller, req Request) ([]scored, 
 
 	var hits []scored
 	if kind != KindSaved {
-		cands, err := s.candidates(ctx, q, kind)
+		cands, err := s.candidates(ctx, q, p, kind, c.sees)
 		if err != nil {
 			return nil, nil, err
 		}
 		for _, cd := range cands {
-			if c.Authz.Allowed(cd.doc.Prefix, cd.doc.Name, cd.doc.Ability) {
-				hits = append(hits, scored{cd: cd})
-			}
+			hits = append(hits, scored{cd: cd})
 		}
 	}
 	if kind == "" || kind == KindSaved {
@@ -251,14 +341,15 @@ func (s *Service) ranked(ctx context.Context, c Caller, req Request) ([]scored, 
 		hits = append(hits, saved...)
 	}
 
-	usage, err := s.usageFor(ctx, c.PrincipalID)
+	used, err := s.usageFor(ctx, c.PrincipalID)
 	if err != nil {
 		return nil, nil, err
 	}
-	now := s.now()
+	now, w := s.now(), s.weights(ctx)
 	terms := lowerTerms(q.Text)
 	for i := range hits {
-		hits[i].score = rank(hits[i].cd, terms, usage[hits[i].cd.doc.Ref], now)
+		cd := hits[i].cd
+		hits[i].score = score(cd, hitTier(cd, terms, p), used[cd.doc.Ref], w, now)
 	}
 	sort.SliceStable(hits, func(i, j int) bool {
 		if hits[i].score != hits[j].score {
@@ -269,7 +360,12 @@ func (s *Service) ranked(ctx context.Context, c Caller, req Request) ([]scored, 
 	if hits == nil {
 		hits = []scored{}
 	}
-
+	// Highlights also mark the parsed object, which unspaced text hides from the typed words.
+	for _, t := range p.Terms {
+		if !slices.Contains(terms, t) {
+			terms = append(terms, t)
+		}
+	}
 	return hits, terms, nil
 }
 
@@ -286,38 +382,17 @@ func lowerTerms(in []string) []string {
 	return out
 }
 
-func rank(cd candidate, terms []string, uses int, now time.Time) float64 {
-	d := cd.doc
-	w, ok := kindWeight[d.Kind]
-	if !ok {
-		w = 1
-	}
-	score := cd.relevance * w
-	title := strings.ToLower(d.Title)
-	for _, t := range terms {
-		switch {
-		case title == t:
-			score *= 3
-		case strings.HasPrefix(title, t):
-			score *= 1.5
-		}
-	}
-	if !d.UpdatedAt.IsZero() && d.UpdatedAt.Unix() > 0 {
-		ageDays := math.Max(now.Sub(d.UpdatedAt).Hours()/24, 0)
-		score *= 1 + 0.3*math.Exp(-ageDays/30)
-	}
-	if uses > 0 {
-		score *= 1 + math.Min(math.Log1p(float64(uses)), 2)*0.25
-	}
-	return score
-}
-
 func toHit(h scored) Hit {
 	d := h.cd.doc
-	hit := Hit{Ref: d.Ref, Kind: d.Kind, Title: d.Title, Subtitle: trimSubtitle(d.Body), AppName: d.App,
+	body := d.Body
+	// An action's body is its match keywords, never a description.
+	if d.Kind == KindAction {
+		body = ""
+	}
+	hit := Hit{Ref: d.Ref, Kind: d.Kind, Title: d.Title, Subtitle: trimSubtitle(body), AppName: d.App,
 		Env: d.Env, NodeName: d.Node, Tags: d.Tags, Href: d.Href, Score: math.Round(h.score*1000) / 1000}
 	if d.Kind == KindAction {
-		hit.Action = &ActionInfo{ID: d.ActionID, Ability: d.Ability, Confirm: d.Confirm}
+		hit.Action = &ActionInfo{ID: d.ActionID, Ability: d.Ability, Confirm: d.Confirm, CLI: cliCall(d)}
 		hit.Action.MCPTool, hit.Action.MCPArgs, hit.Action.MCPNeeds = actionCall(d)
 	}
 	return hit
@@ -331,12 +406,12 @@ func trimSubtitle(s string) string {
 	return s
 }
 
-func (s *Service) usageFor(ctx context.Context, principal string) (map[string]int, error) {
-	out := map[string]int{}
+func (s *Service) usageFor(ctx context.Context, principal string) (map[string]usage, error) {
+	out := map[string]usage{}
 	if principal == "" {
 		return out, nil
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT ref, uses FROM search_usage WHERE principal_id = ?`, principal)
+	rows, err := s.db.QueryContext(ctx, `SELECT ref, uses, last_used_at FROM search_usage WHERE principal_id = ?`, principal)
 	if err != nil {
 		return nil, fmt.Errorf("search: usage: %w", err)
 	}
@@ -344,10 +419,11 @@ func (s *Service) usageFor(ctx context.Context, principal string) (map[string]in
 	for rows.Next() {
 		var ref string
 		var n int
-		if err := rows.Scan(&ref, &n); err != nil {
+		var last int64
+		if err := rows.Scan(&ref, &n, &last); err != nil {
 			return nil, fmt.Errorf("search: scan usage: %w", err)
 		}
-		out[ref] = n
+		out[ref] = usage{uses: n, lastUsed: time.Unix(last, 0)}
 	}
 	return out, rows.Err()
 }
@@ -391,6 +467,7 @@ var scopeHints = []string{"app:", "env:", "tag:", "node:", "kind:"}
 
 // Suggest completes scope keys and returns the top authorized titles.
 func (s *Service) Suggest(ctx context.Context, c Caller, q string) ([]Suggestion, error) {
+	q = capQuery(q)
 	out := []Suggestion{}
 	last := q
 	if i := strings.LastIndexByte(q, ' '); i >= 0 {
@@ -403,7 +480,7 @@ func (s *Service) Suggest(ctx context.Context, c Caller, q string) ([]Suggestion
 			}
 		}
 	}
-	resp, err := s.Search(ctx, c, Request{Q: q, Limit: 8})
+	resp, err := s.search(ctx, c, Request{Q: q, Limit: 8}, false)
 	if err != nil {
 		return nil, err
 	}

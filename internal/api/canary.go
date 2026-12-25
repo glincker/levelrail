@@ -64,10 +64,21 @@ type canaryResource struct {
 	StatusReason string                 `json:"status_reason,omitempty"`
 	Progress     *canary.Progress       `json:"progress,omitempty"`
 	LastOutcome  *canaryOutcomeResource `json:"last_outcome,omitempty"`
+	// Ref and CommitSHA say what a canary built from git runs.
+	Ref       string `json:"ref,omitempty"`
+	CommitSHA string `json:"commit_sha,omitempty"`
+	// Build is set while the image of a canary is still being built.
+	Build *canaryBuildResource `json:"build,omitempty"`
+	// GitRef is the branch a new canary is built from by default; empty when this app cannot be built.
+	GitRef string `json:"git_ref,omitempty"`
+	// Services lists what the repository deploys together; each one takes its own canary.
+	Services []canaryServiceResource `json:"services,omitempty"`
 }
 
 type canaryRequest struct {
-	Image  string `json:"image"`
+	Image string `json:"image,omitempty"`
+	// Ref is a branch, tag or commit of the app's git source to build and run instead of an image.
+	Ref    string `json:"ref,omitempty"`
 	Weight *int   `json:"weight,omitempty"`
 	Staged *bool  `json:"staged,omitempty"`
 	Stages []int  `json:"stages,omitempty"`
@@ -86,12 +97,16 @@ type canaryStepRequest struct {
 func (rt *Router) toCanaryResource(ctx context.Context, name string, c store.CanaryRelease, ok bool) canaryResource {
 	if !ok {
 		out := canaryResource{}
+		if b, building := rt.runningCanaryBuild(name); building {
+			out.Build = &canaryBuildResource{Ref: b.rel.GitRef, Weight: b.rel.Weight, StartedAt: b.startedAt, DeployID: b.attemptID}
+			return out
+		}
 		if o, found, err := rt.canaries.GetCanaryOutcome(ctx, name); err == nil && found {
 			out.LastOutcome = &canaryOutcomeResource{Outcome: o.Outcome, Reason: o.Reason, Image: o.Image, At: o.At}
 		}
 		return out
 	}
-	out := canaryResource{Active: true, Image: c.Image, Weight: c.Weight, CreatedAt: &c.CreatedAt, StatusReason: c.StatusReason}
+	out := canaryResource{Active: true, Image: c.Image, Weight: c.Weight, CreatedAt: &c.CreatedAt, StatusReason: c.StatusReason, Ref: c.GitRef, CommitSHA: c.CommitSHA}
 	if c.Staged() {
 		out.Staged, out.Stages, out.PauseSecs, out.Stage = true, c.Stages, c.PauseSecs, c.StageIndex+1
 		out.IntervalSecs, out.MaxErrorRate, out.MaxP95Ratio = c.IntervalSecs, c.MaxErrorRate, c.MaxP95Ratio
@@ -113,7 +128,7 @@ func (rt *Router) handleGetCanary(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: get canary", err, slog.String("name", name))
 		return
 	}
-	writeJSON(w, http.StatusOK, rt.toCanaryResource(r.Context(), name, c, ok))
+	rt.writeCanary(w, r, http.StatusOK, name, c, ok)
 }
 
 // resolveCanaryPolicy layers env defaults, the app's saved policy and the
@@ -179,13 +194,17 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	req.Image = strings.TrimSpace(req.Image)
+	req.Image, req.Ref = strings.TrimSpace(req.Image), strings.TrimSpace(req.Ref)
 	weight := canaryDefaultWeight
 	if req.Weight != nil {
 		weight = *req.Weight
 	}
-	if req.Image == "" {
-		writeError(w, http.StatusBadRequest, "image is required")
+	if req.Image == "" && req.Ref == "" {
+		writeError(w, http.StatusBadRequest, "image is required, or ref to build one from the app's git source")
+		return
+	}
+	if req.Image != "" && req.Ref != "" {
+		writeError(w, http.StatusBadRequest, "send either image or ref, not both")
 		return
 	}
 	pol, staged, err := rt.resolveCanaryPolicy(r.Context(), name, req)
@@ -217,7 +236,7 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: start canary: load app", err, slog.String("name", name))
 		return
 	}
-	if reason := rt.canaryBlockReason(r.Context(), *source); reason != "" {
+	if reason := rt.canaryBlockReason(r.Context(), *source, req.Ref != ""); reason != "" {
 		writeError(w, http.StatusConflict, reason)
 		return
 	}
@@ -228,8 +247,18 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "a canary is already running for this app, promote or abort it first")
 		return
 	}
+	if _, building := rt.runningCanaryBuild(name); building {
+		writeError(w, http.StatusConflict, "a canary is already being built for this app, wait for it or abort it first")
+		return
+	}
+	canaryName := store.CanaryServiceName(name)
+	rel := store.CanaryRelease{ServiceName: name, CanaryService: canaryName, Image: req.Image, Weight: weight, GitRef: req.Ref, BaseImage: source.Image}
+	if staged {
+		rel.Stages, rel.PauseSecs, rel.IntervalSecs = pol.Stages, pol.PauseSecs(), int(pol.Interval/time.Second)
+		rel.MaxErrorRate, rel.MaxP95Ratio = pol.MaxErrorRate, pol.MaxP95Ratio
+	}
 
-	if rt.imageResolver != nil {
+	if req.Image != "" && rt.imageResolver != nil {
 		auth := rt.imageTrigger(r.Context(), *source, true, "canary start").AuthFor(r.Context(), req.Image)
 		if _, err := rt.imageResolver.ResolveImage(r.Context(), req.Image, auth, true); err != nil {
 			writeError(w, http.StatusBadRequest, "cannot resolve image "+req.Image+": "+err.Error())
@@ -237,22 +266,12 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	canaryName := store.CanaryServiceName(name)
 	defer lockAppName(canaryName)()
-	// Only a free name may become the clone: an existing row belongs to someone else.
-	if _, err := rt.apps.GetDesiredService(r.Context(), canaryName); err == nil {
-		writeError(w, http.StatusConflict, "the canary name is already used by another app")
-		return
-	} else if !errors.Is(err, store.ErrServiceNotFound) {
+	if taken, err := rt.canaryNameTaken(r.Context(), canaryName); err != nil {
 		rt.internalError(w, "api: start canary: check clone name", err, slog.String("name", name))
 		return
-	}
-	// A database or stack may own this name: refuse before any wipe.
-	if taken, err := rt.nameTakenByOtherKind(r.Context(), canaryName, store.NameKindApp, true); err != nil {
-		rt.internalError(w, "api: start canary: check clone name kinds", err, slog.String("name", name))
-		return
-	} else if taken {
-		writeError(w, http.StatusConflict, "the canary name is already used by another resource")
+	} else if taken != "" {
+		writeError(w, http.StatusConflict, taken)
 		return
 	}
 	// Leftovers under a free canary name must not be inherited by the new clone.
@@ -260,12 +279,15 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: start canary: clear stale secrets", err, slog.String("name", name))
 		return
 	}
-	clone := cloneDesiredService(*source, canaryName, nil)
-	clone.ProjectID = source.ProjectID
-	clone.Image = req.Image
-	if !docker.ImageIdentityMatches(source.Image, req.Image) {
-		clone.GrantedCaps = nil
+	if err := rt.clearStaleDeployHistory(r.Context(), canaryName); err != nil {
+		rt.internalError(w, "api: start canary: clear stale history", err, slog.String("name", name))
+		return
 	}
+	if req.Ref != "" {
+		rt.startCanaryBuild(w, r, *source, rel)
+		return
+	}
+	clone := canaryClone(*source, canaryName, req.Image)
 	if rt.refuseUnsignedService(r.Context(), w, clone) {
 		return
 	}
@@ -287,51 +309,90 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer finishSnapshot(r.Context(), "")
-	if err := rt.apps.SaveDesiredService(r.Context(), clone); err != nil {
-		rt.releaseImageRepoClaim(r.Context(), canaryName)
-		rt.internalError(w, "api: start canary: save clone", err, slog.String("name", name))
+	if err := rt.runCanary(r.Context(), *source, clone, rel); err != nil {
+		rt.internalError(w, "api: start canary", err, slog.String("name", name))
 		return
 	}
+	rel, _, _ = rt.canaries.GetCanaryRelease(r.Context(), name)
+	rt.writeCanary(w, r, http.StatusCreated, name, rel, true)
+}
+
+// canaryNameTaken says who holds the clone's name, or "". Only a free name may become the clone:
+// an existing app, database or stack belongs to someone else.
+func (rt *Router) canaryNameTaken(ctx context.Context, canaryName string) (string, error) {
+	if _, err := rt.apps.GetDesiredService(ctx, canaryName); err == nil {
+		return "the canary name is already used by another app", nil
+	} else if !errors.Is(err, store.ErrServiceNotFound) {
+		return "", fmt.Errorf("check canary name: %w", err)
+	}
+	taken, err := rt.nameTakenByOtherKind(ctx, canaryName, store.NameKindApp, true)
+	if err != nil {
+		return "", fmt.Errorf("check canary name kinds: %w", err)
+	}
+	if taken {
+		return "the canary name is already used by another resource", nil
+	}
+	return "", nil
+}
+
+func canaryClone(source store.DesiredService, canaryName, image string) store.DesiredService {
+	clone := cloneDesiredService(source, canaryName, nil)
+	clone.ProjectID = source.ProjectID
+	clone.Image = image
+	if !docker.ImageIdentityMatches(source.Image, image) {
+		clone.GrantedCaps = nil
+	}
+	return clone
+}
+
+// runCanary saves the clone with the app's secrets, then the release row that sends it traffic.
+// A failure leaves neither behind. The caller holds the clone's name lock.
+func (rt *Router) runCanary(ctx context.Context, source, clone store.DesiredService, rel store.CanaryRelease) error {
+	canaryName := clone.Name
+	if err := rt.apps.SaveDesiredService(ctx, clone); err != nil {
+		rt.releaseImageRepoClaim(ctx, canaryName)
+		return fmt.Errorf("save clone: %w", err)
+	}
 	if source.ProjectID != "" {
-		if err := rt.apps.UpdateServiceProject(r.Context(), canaryName, source.ProjectID); err != nil {
-			rt.rollbackClone(r.Context(), canaryName)
-			rt.internalError(w, "api: start canary: assign project", err, slog.String("name", name))
-			return
+		if err := rt.apps.UpdateServiceProject(ctx, canaryName, source.ProjectID); err != nil {
+			rt.rollbackClone(ctx, canaryName)
+			return fmt.Errorf("assign project: %w", err)
 		}
 	}
 	if rt.secrets != nil {
-		if err := rt.applyCloneExtras(r.Context(), *source, cloneAppRequest{NewName: canaryName, CopySecrets: true}); err != nil {
-			rt.rollbackClone(r.Context(), canaryName)
-			rt.internalError(w, "api: start canary: copy secrets", err, slog.String("name", name))
-			return
+		if err := rt.applyCloneExtras(ctx, source, cloneAppRequest{NewName: canaryName, CopySecrets: true}); err != nil {
+			rt.rollbackClone(ctx, canaryName)
+			return fmt.Errorf("copy secrets: %w", err)
 		}
 	}
-	rel := store.CanaryRelease{ServiceName: name, CanaryService: canaryName, Image: req.Image, Weight: weight}
-	if staged {
-		rel.Stages, rel.PauseSecs, rel.IntervalSecs = pol.Stages, pol.PauseSecs(), int(pol.Interval/time.Second)
-		rel.MaxErrorRate, rel.MaxP95Ratio = pol.MaxErrorRate, pol.MaxP95Ratio
-	}
-	if err := rt.canaries.SetCanaryRelease(r.Context(), rel); err != nil {
-		rt.rollbackClone(r.Context(), canaryName)
-		rt.internalError(w, "api: start canary: record", err, slog.String("name", name))
-		return
+	if err := rt.canaries.SetCanaryRelease(ctx, rel); err != nil {
+		rt.rollbackClone(ctx, canaryName)
+		return fmt.Errorf("record: %w", err)
 	}
 	rt.nudgeReconciler()
-	rel, _, _ = rt.canaries.GetCanaryRelease(r.Context(), name)
-	writeJSON(w, http.StatusCreated, rt.toCanaryResource(r.Context(), name, rel, true))
+	return nil
 }
 
-func (rt *Router) canaryBlockReason(ctx context.Context, svc store.DesiredService) string {
+// canarySetupReason says why svc cannot run two releases with its current settings, or "".
+func canarySetupReason(svc store.DesiredService, fromGit bool) string {
 	switch {
 	case svc.HostPort != nil, len(svc.PublishedPorts) > 0:
 		return "an app with a pinned or published host port cannot run two releases at once"
 	case svc.Replicas > 1:
 		return "canary needs a single-replica app"
-	case svc.ImageIDRef != "":
-		return "built from source, canary supports image apps"
+	case svc.ImageIDRef != "" && !fromGit:
+		return "this app is built from source, start the canary from a git ref instead of an image"
 	case svc.Suspended:
 		return "app is stopped"
-	case rt.hasRunningDeployAttempt(ctx, svc.Name):
+	}
+	return ""
+}
+
+func (rt *Router) canaryBlockReason(ctx context.Context, svc store.DesiredService, fromGit bool) string {
+	if reason := canarySetupReason(svc, fromGit); reason != "" {
+		return reason
+	}
+	if rt.hasRunningDeployAttempt(ctx, svc.Name) {
 		return "a deploy is already running"
 	}
 	frozen, reason, err := rt.freezeCheck(ctx, svc.Name)
@@ -373,13 +434,18 @@ func (rt *Router) handleSetCanaryWeight(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	rt.nudgeReconciler()
-	writeJSON(w, http.StatusOK, rt.toCanaryResource(r.Context(), name, c, true))
+	rt.writeCanary(w, r, http.StatusOK, name, c, true)
 }
 
 // handleAbortCanary removes the canary clone; all traffic returns to the stable release.
 func (rt *Router) handleAbortCanary(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	defer lockCanary(name)()
+	if rel, building := rt.abortCanaryBuild(name); building {
+		rt.recordCanaryBuildOutcome(r.Context(), rel, store.CanaryOutcomeAborted, "aborted by an operator while it was being built")
+		rt.writeCanary(w, r, http.StatusOK, name, store.CanaryRelease{}, false)
+		return
+	}
 	c, ok, err := rt.canaries.GetCanaryRelease(r.Context(), name)
 	if err != nil {
 		rt.internalError(w, "api: abort canary: load", err, slog.String("name", name))
@@ -394,7 +460,7 @@ func (rt *Router) handleAbortCanary(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: abort canary", err, slog.String("name", name))
 		return
 	}
-	writeJSON(w, http.StatusOK, rt.toCanaryResource(r.Context(), name, store.CanaryRelease{}, false))
+	rt.writeCanary(w, r, http.StatusOK, name, store.CanaryRelease{}, false)
 }
 
 // handlePromoteCanary deploys (with ?step=true on a staged canary it only moves to the next step) the canary image to the stable app through the
@@ -422,7 +488,7 @@ func (rt *Router) handlePromoteCanary(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			rt.nudgeReconciler()
-			writeJSON(w, http.StatusOK, rt.toCanaryResource(r.Context(), name, c, true))
+			rt.writeCanary(w, r, http.StatusOK, name, c, true)
 			return
 		}
 	}
@@ -447,7 +513,7 @@ func (rt *Router) handlePromoteCanary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	contractDone()
-	writeJSON(w, http.StatusOK, rt.toCanaryResource(r.Context(), name, store.CanaryRelease{}, false))
+	rt.writeCanary(w, r, http.StatusOK, name, store.CanaryRelease{}, false)
 }
 
 type canaryRefusedError string
@@ -484,10 +550,14 @@ func (rt *Router) promoteCanary(ctx context.Context, c store.CanaryRelease, reas
 		return fmt.Errorf("load app: %w", err)
 	}
 	if svc.Image != c.Image {
-		if why := rt.imageUpdateSkipReason(ctx, *svc); why != "" {
+		if why := rt.canaryDeployBlock(ctx, c, *svc); why != "" {
 			return canaryRefusedError(why)
 		}
-		trigger := rt.imageTrigger(ctx, *svc, true, reason)
+		if err := rt.checkCanaryImage(ctx, c); err != nil {
+			return err
+		}
+		// A build of the app's own source is already here, a registry may not have it.
+		trigger := rt.imageTrigger(ctx, *svc, c.CommitSHA == "", reason)
 		trigger.Source = store.DeployAttemptSourceImage
 		trigger.Ordered, trigger.Sequencer = nil, nil
 		trigger.BeforeSave = claim
@@ -565,7 +635,7 @@ func (a canaryActions) AdvanceBlocked(ctx context.Context, rel store.CanaryRelea
 	if err != nil {
 		return "held: could not load the app, holding the canary weight"
 	}
-	if why := a.rt.imageUpdateSkipReason(ctx, *svc); why != "" {
+	if why := a.rt.canaryDeployBlock(ctx, rel, *svc); why != "" {
 		return "held: " + why
 	}
 	return ""

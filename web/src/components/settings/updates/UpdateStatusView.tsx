@@ -41,15 +41,6 @@ const PHASE_TONE: Record<UpgradePhase, Tone> = {
   hostBinary: 'neutral',
 }
 
-const GLOW: Record<Tone, string> = {
-  success: 'from-tone-success-soft',
-  info: 'from-tone-info-soft',
-  warning: 'from-tone-warning-soft',
-  danger: 'from-tone-danger-soft',
-  neutral: 'from-muted/60',
-  accent: 'from-muted/60',
-}
-
 function PhaseIcon({ phase }: { phase: UpgradePhase }) {
   const props = { size: '1.4em', className: 'size-6' }
   if (isRunPhase(phase) || phase === 'checking') {
@@ -215,24 +206,15 @@ export function UpdateStatusView({
   }
 
   return (
-    <Card className="relative isolate overflow-hidden bg-card/85 backdrop-blur-md">
-      <div
-        aria-hidden
-        className={cn(
-          'pointer-events-none absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b to-transparent',
-          GLOW[toneName],
-        )}
-      />
+    <Card className="bg-card/85 backdrop-blur-md">
       <CardContent className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 flex-1 items-start gap-3">
             <span
               data-testid="update-state-icon"
               className={cn(
-                'relative flex size-11 shrink-0 items-center justify-center rounded-xl border',
-                tone.soft,
+                'relative flex size-9 shrink-0 items-center justify-center [&_svg]:size-8',
                 tone.text,
-                tone.border,
               )}
             >
               <PhaseIcon phase={phase} />

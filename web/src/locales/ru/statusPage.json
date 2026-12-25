@@ -41,7 +41,9 @@
     "remove": "Убрать",
     "removeLabel": "Убрать {{name}}",
     "target": "Цель (скрыта)",
-    "addRunning": "Добавить все работающие приложения ({{n}})"
+    "addRunning": "Добавить все работающие приложения ({{n}})",
+    "confirmTitle": "Убрать {{name}}?",
+    "confirmBody": "Компонент исчезнет с публичной страницы статуса. Само приложение или проверка не изменятся."
   },
   "groups": {
     "add": "Добавить группу",
@@ -98,7 +100,9 @@
     "typeIncident": "Инцидент",
     "typeMaintenance": "Плановое обслуживание",
     "updateMessage": "Сообщение обновления",
-    "updateStatus": "Статус обновления"
+    "updateStatus": "Статус обновления",
+    "confirmTitle": "Удалить {{name}}?",
+    "confirmBody": "Публичная история обновлений удалится вместе с записью. Это нельзя отменить."
   },
   "links": {
     "atom": "Atom-лента",
@@ -150,7 +154,10 @@
     "empty": "No subscribers yet.",
     "remove": "Remove {{email}}",
     "pending": "Pending",
-    "confirmed": "Confirmed"
+    "confirmed": "Confirmed",
+    "confirmTitle": "Убрать {{email}}?",
+    "confirmBody": "Этот адрес перестанет получать письма об инцидентах.",
+    "confirmAction": "Убрать"
   },
   "webhooks": {
     "active": "Активен",
@@ -181,7 +188,10 @@
     "test": "Отправить тест",
     "testFailed": "Тестовый пинг не прошёл: {{error}}",
     "testOk": "Тестовый пинг доставлен, получатель ответил HTTP {{code}}.",
-    "url": "URL вебхука"
+    "url": "URL вебхука",
+    "confirmTitle": "Удалить {{name}}?",
+    "confirmBody": "Он перестанет получать события. Секрет подписи восстановить нельзя.",
+    "confirmAction": "Удалить"
   },
   "fields": {
     "webhook": {

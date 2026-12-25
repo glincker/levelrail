@@ -14,7 +14,8 @@ type InputExecer interface {
 
 const maxOutputBytes = 64 << 20
 
-var psqlCmd = []string{"sh", "-c", `exec psql -X -q -tA --no-password -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" "$POSTGRES_USER"`}
+// Masking a large table can outlast a statement_timeout set on the server.
+var psqlCmd = []string{"sh", "-c", `PGOPTIONS="-c statement_timeout=0" exec psql -X -q -tA --no-password -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" "$POSTGRES_USER"`}
 
 // Container runs scripts with psql inside a Postgres container, fed on stdin so no text reaches a shell.
 type Container struct{ Runtime InputExecer }

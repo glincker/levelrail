@@ -78,5 +78,178 @@
     "until": "Temporaire jusqu'au {{time}}",
     "toastTimed": "{{email}} est {{role}} pour une durée limitée.",
     "stepUp": "Confirmez votre identité pour modifier ce rôle."
+  },
+  "userFilter": {
+    "search": "Rechercher par e-mail ou nom",
+    "label": "Filtrer les utilisateurs",
+    "noMatch": "Aucun utilisateur ne correspond à ce filtre.",
+    "states": {
+      "all": "Tous",
+      "admin": "Administrateurs",
+      "disabled": "Désactivés",
+      "passwordChange": "Mot de passe à changer",
+      "never": "Jamais connectés"
+    }
+  },
+  "invitesExpired": {
+    "remove_one": "Supprimer {{count}} invitation expirée",
+    "remove_other": "Supprimer {{count}} invitations expirées"
+  },
+  "inviteMany": {
+    "hint": "Collez plusieurs adresses séparées par des virgules, des espaces ou des lignes. Maj+Entrée ajoute une ligne.",
+    "roleForAll": "Tout le monde reçoit le rôle {{role}}.",
+    "rejected": "Ligne {{line}} non envoyée : {{text}}",
+    "rejectedLabel": "Lignes non envoyées",
+    "duplicates": "En double, envoyées une fois : {{list}}",
+    "members": "Déjà membres : {{list}}",
+    "pending": "Déjà invités : {{list}}",
+    "unchecked": "Impossible de vérifier qui est déjà membre ou invité.",
+    "resultsTitle": "Résultats des invitations",
+    "progress": "{{done}} sur {{total}} terminées.",
+    "keepOpen": "Gardez cette page ouverte.",
+    "mail": {
+      "handedOff": "Invitations créées. Les e-mails ont été transmis, ce qui ne confirme pas leur réception.",
+      "notConfigured": "L’e-mail n’est pas configuré, aucun message n’a été envoyé. Partagez chaque lien vous-même.",
+      "unknown": "Impossible de vérifier l’envoi d’e-mails. Partagez chaque lien vous-même."
+    },
+    "copy": "Copier le lien",
+    "copyFor": "Copier le lien de {{email}}",
+    "copyAll": "Copier tous les liens",
+    "copyFailed": "Copie impossible. Sélectionnez les liens affichés ici.",
+    "recheck": "Vérifier et réessayer",
+    "linksOnce": "Ces liens ne sont affichés qu’une fois et n’ont pas été copiés.",
+    "close": "Fermer les résultats",
+    "closeAnyway": "Fermer quand même",
+    "state": {
+      "queued": "En attente",
+      "sending": "Envoi en cours",
+      "invited": "Invité",
+      "refused": "Refusé",
+      "unclear": "Pas de réponse, l’invitation existe peut-être",
+      "alreadyInvited": "Déjà invité",
+      "linkLost": "Une invitation est en attente, mais son lien n’a pas été reçu. Remplacez-la depuis les invitations en attente.",
+      "member": "Déjà membre",
+      "notSent": "Non envoyée"
+    },
+    "sendPeople_one": "Inviter {{count}} personne",
+    "sendPeople_other": "Inviter {{count}} personnes",
+    "sendAdmins_one": "Inviter {{count}} administrateur",
+    "sendAdmins_other": "Inviter {{count}} administrateurs"
+  },
+  "tokenCreated": {
+    "title": "Jeton créé",
+    "ready": "« {{name}} » est prêt à l’emploi.",
+    "copyNow": "Copiez ce jeton maintenant. Il ne sera plus affiché.",
+    "tryIt": "Pour tester : placez le jeton dans LEVELRAIL_TOKEN, puis exécutez ceci.",
+    "done": "Terminé"
+  },
+  "offboarding": {
+    "title": "Retirer {{email}}",
+    "description": "Voyez ce que détient cette personne, puis mettez fin à tout en une fois.",
+    "loading": "Vérification de ce que détient cette personne...",
+    "noPermission": "Il faut un accès root pour retirer des personnes.",
+    "loadFailed": "Impossible de lire ce que détient cette personne : {{reason}}",
+    "planChanged": "Quelque chose a changé depuis l'ouverture. Revoyez la liste avant de continuer.",
+    "runFailed": "L'exécution ne s'est pas terminée : {{reason}}. Vérifiez à nouveau ce qui reste.",
+    "keepUser": "Garder le compte et seulement le désactiver. La connexion est refusée, l'historique garde le nom.",
+    "typeEmail": "Saisissez {{email}} pour confirmer",
+    "keepOpen": "Gardez cette fenêtre ouverte jusqu'à ce que chaque étape ait un résultat.",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "checkAgain": "Vérifier à nouveau",
+    "running": "Fin de l'accès en cours...",
+    "confirmDisable": "Mettre fin à l'accès et désactiver",
+    "confirmRemove": "Mettre fin à l'accès et retirer",
+    "blockedTitle": "À corriger d'abord",
+    "openTeams": "Ouvrir les équipes",
+    "progressLabel": "Étapes du départ",
+    "never": "jamais",
+    "itemOn": "{{kind}} : {{name}} sur {{target}}",
+    "item": "{{kind}} : {{name}}",
+    "empty": "Cette personne n'a ni jeton, ni session, ni invitation, ni équipe.",
+    "tokensTitle": "Jetons d'API à révoquer",
+    "token": "{{name}} ({{kind}}), dernière utilisation : {{used}}, expire : {{expires}}",
+    "sessionsTitle": "Sessions à fermer",
+    "session": "{{browser}}, {{address}}, vu pour la dernière fois {{seen}}",
+    "invitesTitle": "Invitations ouvertes à fermer",
+    "teamsTitle": "Équipes à quitter",
+    "team": "{{name}} ({{role}})",
+    "stopsTitle": "Cesse de fonctionner. Enregistrez-le à nouveau avec une autre personne pour le garder.",
+    "staysTitle": "Continue de fonctionner. Vérifiez-le vous-même.",
+    "unknownTitle": "Levelrail ne peut pas savoir qui a configuré ceci. Vérifiez-le vous-même.",
+    "blocker": {
+      "last_user": "C'est le dernier utilisateur.",
+      "last_root": "Personne d'autre avec un accès root ne pourrait encore se connecter.",
+      "team_owner": "Cette personne est seule propriétaire de l'équipe {{name}}, qui est utilisée. Transférez-la d'abord.",
+      "own_account": "C'est votre propre compte.",
+      "scim_managed": "Un annuaire (SCIM) gère ce compte et le recréerait. Retirez-y la personne, ou désactivez seulement le compte.",
+      "sso_managed": "Une connexion avec {{name}} recréerait ce compte. Retirez-y l'accès, ou désactivez seulement le compte."
+    },
+    "step": {
+      "sign_in": "Bloquer la connexion",
+      "tokens": "Révoquer les jetons d'API",
+      "sessions": "Fermer les sessions",
+      "invites": "Fermer les invitations",
+      "memberships": "Quitter les équipes",
+      "account": "Retirer le compte",
+      "mailboxes": "Suspendre les boîtes mail"
+    },
+    "status": {
+      "running": "En cours",
+      "done": "Terminé",
+      "nothing_to_do": "Rien à faire",
+      "failed": "Échec",
+      "not_run": "Non exécuté",
+      "pending": "Pas encore terminé"
+    },
+    "outcome": {
+      "removed": "{{email}} est retiré et n'a plus d'accès.",
+      "disabled": "{{email}} est désactivé et n'a plus d'accès.",
+      "incomplete": "Une étape a échoué et le reste n'a pas été exécuté. Ce qui est révoqué le reste. Vérifiez à nouveau pour continuer."
+    },
+    "kind": {
+      "pipeline": "Pipeline avec étapes privilégiées",
+      "database_sql_schedule": "SQL planifié",
+      "database_query_watch": "Surveillance de requête",
+      "sleep_schedule": "Horaire de veille",
+      "auto_promote": "Promotion automatique",
+      "app_expiry": "Expiration d'application",
+      "git_connection": "Connexion Git",
+      "ssh_key": "Clé SSH",
+      "oncall_schedule": "Planning d'astreinte",
+      "instance_invite": "Invitation",
+      "team_invite": "Invitation d'équipe",
+      "node_join": "Commande d'ajout de serveur"
+    },
+    "tokenKind": {
+      "user": "personnel",
+      "agent": "agent IA",
+      "emergency": "urgence",
+      "system": "système"
+    },
+    "role": {
+      "owner": "propriétaire",
+      "admin": "administrateur",
+      "developer": "développeur",
+      "viewer": "lecteur"
+    },
+    "unknown": {
+      "scheduled_tasks": "Tâches planifiées des applications",
+      "event_webhooks": "Webhooks d'événements",
+      "shared_tokens": "Jetons sans propriétaire que cette personne a pu copier",
+      "node_join_tokens": "Commandes d'ajout de serveur ouvertes. Vérifiez-les dans Serveurs."
+    },
+    "keepHint": "La personne ne peut plus se connecter, et ses jetons, sessions, invitations et équipes sont supprimés. Vous pouvez réactiver le compte depuis la liste des utilisateurs. Cela ne rétablit que la connexion.",
+    "mailboxesTitle": "Boîtes mail à suspendre",
+    "pendingMail": "Non terminé : le serveur de messagerie n'a pas suspendu {{list}}. Ces boîtes acceptent encore la connexion. Suspendez-les sur la page mail.",
+    "enable": {
+      "action": "Réactiver le compte",
+      "title": "Réactiver {{email}} ?",
+      "body": "La personne peut se reconnecter avec son ancien rôle. Les jetons, sessions, invitations, équipes et boîtes mail suspendues ne reviennent pas.",
+      "confirm": "Réactiver le compte",
+      "running": "Réactivation...",
+      "cancel": "Annuler",
+      "done": "{{email}} peut de nouveau se connecter"
+    }
   }
 }

@@ -1,6 +1,6 @@
 {
   "title": "Imágenes base",
-  "description": "Reconstruye el commit en ejecución cuando cambia la etiqueta de una imagen base. Nada se reconstruye solo.",
+  "description": "Reconstruye el commit en ejecución cuando cambia la etiqueta de una imagen base.",
   "none": "Aún no hay imágenes base registradas. La próxima compilación con Dockerfile las registrará.",
   "scheduleOff": "Las comprobaciones programadas están desactivadas.",
   "findings": "Críticas de {{critical}} a {{newCritical}}, altas de {{high}} a {{newHigh}}",
@@ -24,5 +24,50 @@
     "deployPending": "Ya hay un despliegue en curso o en cola.",
     "protected": "Entorno protegido: haz push a la rama para que el despliegue pase por aprobación.",
     "noBuilder": "Las compilaciones no están configuradas aquí."
+  },
+  "auto": {
+    "title": "Reconstruir con correcciones de seguridad",
+    "description": "Se reconstruye sola cuando se confirma una corrección. Si la app no está sana tras {{minutes}} min, vuelve la versión anterior.",
+    "saved": "Guardado.",
+    "loadFailed": "No se pudo cargar el ajuste de reconstrucción automática.",
+    "retry": "Reintentar",
+    "noPermission": "Necesitas acceso de despliegue para cambiar esto.",
+    "window": {
+      "label": "Ventana de actualización (UTC)",
+      "any": "En cualquier momento",
+      "nightly": "Cada noche desde las 03:00",
+      "weekends": "Fines de semana desde las 03:00",
+      "shared": "La actualización automática de imágenes usa la misma ventana."
+    },
+    "blocked": {
+      "noFix": "Activado. Ahora no hay ninguna corrección de seguridad confirmada.",
+      "checksOff": "Las comprobaciones programadas están desactivadas, así que no se detectan correcciones.",
+      "scanOff": "Activa el análisis de vulnerabilidades. Confirma que una nueva imagen base es una corrección de seguridad.",
+      "limitOff": "Las reconstrucciones automáticas están desactivadas en esta instancia.",
+      "hourlyLimit": "En espera: se alcanzó el límite por hora de reconstrucciones automáticas.",
+      "stopped": "La app está detenida o en reposo.",
+      "protected": "Protegida: reconstrúyela a mano o mediante aprobación.",
+      "publishLocked": "La publicación está bloqueada para esta app.",
+      "rolledBack": "Esta corrección ya se probó y se revirtió. Reconstruye a mano para intentarlo de nuevo.",
+      "noRollback": "No hay una imagen fijada de la versión en ejecución a la que volver. Despliega una vez para crearla.",
+      "cooldown": "Reconstruida hace poco. Próxima posible: {{time}}.",
+      "window": "Hay una corrección lista. Esperando la ventana de actualización.",
+      "frozen": "Hay una corrección lista. Esperando a que termine el bloqueo de despliegues.",
+      "nodeFull": "El nodo no tiene espacio.",
+      "unhealthy": "La app no está sana ahora, así que no se podría evaluar una reconstrucción."
+    },
+    "run": {
+      "running": "Reconstrucción de seguridad en curso desde {{time}}.",
+      "applied": "La reconstrucción de seguridad de {{time}} está activa y sana.",
+      "rolledBack": "La reconstrucción de seguridad de {{time}} no superó la comprobación de salud. Se restauró la versión anterior.",
+      "failed": "La reconstrucción de seguridad de {{time}} falló.",
+      "superseded": "La reconstrucción de seguridad de {{time}} se reemplazó o se detuvo.",
+      "inconclusive": "La reconstrucción de seguridad de {{time}} está activa, pero no se pudo confirmar su salud."
+    },
+    "failure": {
+      "buildFailed": "La compilación falló y la versión en ejecución no se tocó.",
+      "notQueued": "No se pudo poner en cola.",
+      "rollbackUnavailable": "La imagen anterior ya no existe. Revisa la app ahora."
+    }
   }
 }

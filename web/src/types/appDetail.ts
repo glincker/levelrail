@@ -42,6 +42,8 @@ export interface ServiceHealth {
   startup?: ServiceProbe | null
   // Nanoseconds; overrides how long a deploy waits for readiness.
   ready_timeout?: number
+  /** "no" or "on-failure[:N]" makes the app run to completion. */
+  restart?: string
 }
 
 // Matches internal/api/apps.go's appResource.Hooks exactly
@@ -127,9 +129,15 @@ export interface AppDetail {
   previous_release_held_until?: string
   // Name of the stack managing this app, absent when none or iac is off.
   managed_by_stack?: string
+  /** "per-node" runs one replica on every node. */
+  workload?: string
+  /** Node of each replica, '' being the control plane node; absent when they share one. */
+  replica_nodes?: string[]
   image: string
   /** The content image is pinned to; absent for a legacy unpinned tag. */
   image_digest?: string
+  /** Saved registry login the image is pulled with; absent for none. Send '' to clear it. */
+  registry_credential?: string
   port: number
   // host_port pins the host-side port Docker binds `port` to
   // (internal/api/apps.go's appResource.HostPort). undefined/null means
@@ -149,6 +157,8 @@ export interface AppDetail {
   /** Per-variable sensitivity; a sensitive value in env reads back masked. */
   env_meta?: Record<string, EnvVarMeta>
   secrets_write_only?: boolean
+  // Start command override, empty or omitted runs the image's own.
+  command?: string[]
   /** Names of env vars backed by encrypted secret storage (values never returned). */
   secret_env?: string[]
   resources?: ServiceResources | null
@@ -257,6 +267,8 @@ export interface AppDetail {
   // (useStopApp/useStartApp), the same node_id/project_id shape above.
   // No omitempty on the Go side (always present, never ambiguous).
   suspended: boolean
+  // Only in the answer to a start that put saved changes live without approval.
+  released_saved_changes?: boolean
   // is_trial carries `omitempty` on the Go side: true only for a service
   // deployed through the template catalog's one-click "Deploy now" path
   // (internal/api/service_templates.go's handleDeployServiceTemplateNow).

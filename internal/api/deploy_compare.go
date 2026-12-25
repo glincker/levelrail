@@ -2,8 +2,10 @@ package api
 
 import (
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -38,6 +40,11 @@ type deployCompareSide struct {
 	Strategy    string                      `json:"strategy,omitempty"`
 	Volumes     []store.ServiceVolume       `json:"volumes,omitempty"`
 	Labels      map[string]string           `json:"labels,omitempty"`
+
+	// Compared only, reported through Changes.
+	bindMounts     []store.ServiceBindMount
+	publishedPorts []store.PublishedPort
+	mountsRecorded bool
 }
 
 // deployCompareField is one field that differs between From and To.
@@ -81,7 +88,7 @@ type deployCompareResource struct {
 // Kept as a field so a future DesiredService field without a snapshot has a place to be listed.
 var unsnapshottedDeployFields = []string{}
 
-const deployCompareUnsnapshottedNote = "Deploy attempts record image tag, commit, trigger source, outcome, environment variable keys, ports, bind addresses, domains, resource limits, health check config, replica count, deploy strategy, volumes, and labels at trigger time (attempts recorded before a given field was added show an empty snapshot for it). A secret- or database-backed env var's value is never recorded: only its key, and whether it was added or removed, ever appears in env_changes, since this control plane cannot know if such a value changed without decrypting it."
+const deployCompareUnsnapshottedNote = "Deploy attempts record image tag, commit, trigger source, outcome, environment variable keys, ports, bind addresses, bind mounts, published ports, domains, resource limits, health check config, replica count, deploy strategy, volumes, and labels at trigger time (attempts recorded before a given field was added show an empty snapshot for it). A secret- or database-backed env var's value is never recorded: only its key, and whether it was added or removed, ever appears in env_changes, since this control plane cannot know if such a value changed without decrypting it."
 
 // Compares only the fields an attempt snapshot captures, not a fabricated full config diff.
 func (rt *Router) handleCompareDeploys(w http.ResponseWriter, r *http.Request) {
@@ -201,6 +208,7 @@ func currentDeployCompareSide(svc store.DesiredService) deployCompareSide {
 		Resources: snap.Resources, Env: snap.Env,
 		Health: snap.Health, Replicas: snap.Replicas, Strategy: snap.Strategy,
 		Volumes: snap.Volumes, Labels: snap.Labels,
+		bindMounts: snap.BindMounts, publishedPorts: snap.PublishedPorts, mountsRecorded: snap.MountsRecorded,
 	}
 }
 
@@ -241,6 +249,10 @@ func (rt *Router) loadDeployCompareSide(w http.ResponseWriter, r *http.Request, 
 		Strategy:    a.Snapshot.Strategy,
 		Volumes:     a.Snapshot.Volumes,
 		Labels:      a.Snapshot.Labels,
+
+		bindMounts:     a.Snapshot.BindMounts,
+		publishedPorts: a.Snapshot.PublishedPorts,
+		mountsRecorded: a.Snapshot.MountsRecorded,
 	}, true
 }
 
@@ -283,6 +295,7 @@ func diffDeployCompareSides(from, to deployCompareSide) []deployCompareField {
 	if fromLabels, toLabels := labelsString(from.Labels), labelsString(to.Labels); fromLabels != toLabels {
 		changes = append(changes, deployCompareField{Field: "labels", From: fromLabels, To: toLabels})
 	}
+	changes = append(changes, diffDeployCompareMounts(from, to)...)
 	changes = append(changes, diffDeployCompareResources(from.Resources, to.Resources)...)
 	changes = append(changes, diffDeployCompareHealth(from.Health, to.Health)...)
 	return changes
@@ -294,6 +307,44 @@ func volumesString(vols []store.ServiceVolume) string {
 	for i, v := range vols {
 		parts[i] = v.Name + ":" + v.ContainerPath
 	}
+	return strings.Join(parts, ", ")
+}
+
+// A side from before the capture has nothing to compare against.
+func diffDeployCompareMounts(from, to deployCompareSide) []deployCompareField {
+	if !from.mountsRecorded || !to.mountsRecorded {
+		return nil
+	}
+	var changes []deployCompareField
+	if a, b := bindMountsString(from.bindMounts), bindMountsString(to.bindMounts); a != b {
+		changes = append(changes, deployCompareField{Field: "bind_mounts", From: a, To: b})
+	}
+	a, b := publishedPortsString(from.publishedPorts, from.BindAddress), publishedPortsString(to.publishedPorts, to.BindAddress)
+	if a != b {
+		changes = append(changes, deployCompareField{Field: "published_ports", From: a, To: b})
+	}
+	return changes
+}
+
+func bindMountsString(mounts []store.ServiceBindMount) string {
+	parts := make([]string, len(mounts))
+	for i, m := range mounts {
+		parts[i] = m.HostPath + ":" + m.ContainerPath
+		if m.ReadOnly {
+			parts[i] += ":ro"
+		}
+	}
+	slices.Sort(parts)
+	return strings.Join(parts, ", ")
+}
+
+// Defaults are resolved, so spelling one out is not a change.
+func publishedPortsString(ports []store.PublishedPort, bindAddress string) string {
+	parts := make([]string, len(ports))
+	for i, p := range ports {
+		parts[i] = fmt.Sprintf("%s %d>%d/%s", p.EffectiveBind(bindAddress), p.HostPort, p.ContainerPort, p.EffectiveProtocol())
+	}
+	slices.Sort(parts)
 	return strings.Join(parts, ", ")
 }
 

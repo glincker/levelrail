@@ -25,8 +25,10 @@ const (
 	scheduleKindWake        = "wake"
 	scheduleKindMaintenance = "maintenance"
 	scheduleKindPipeline    = "pipeline"
+	scheduleKindSQL         = "sql"
 
 	scheduleMaxDays = 31
+	backupCronZone  = "UTC"
 )
 
 type scheduleOverviewStore interface {
@@ -47,7 +49,9 @@ type scheduleEntry struct {
 	Label        string   `json:"label,omitempty"`
 	At           string   `json:"at"`
 	EndsAt       string   `json:"ends_at,omitempty"`
-	at           time.Time
+	// Timezone is the zone the cron is read in, set where it is not one the user picked.
+	Timezone string `json:"timezone,omitempty"`
+	at       time.Time
 	// id keys calendar events; it is not part of the response.
 	id string
 }
@@ -115,7 +119,7 @@ func (rt *Router) scheduleSetting(ctx context.Context, key string, def int) int 
 	return def
 }
 
-// handleScheduleOverview lists upcoming backups, jobs, restarts, deploys, sleep and maintenance the caller can see.
+// handleScheduleOverview lists upcoming backups, jobs, restarts, deploys, sleep, maintenance and scheduled SQL the caller can see.
 func (rt *Router) handleScheduleOverview(w http.ResponseWriter, r *http.Request) {
 	st, ok := rt.databases.(scheduleOverviewStore)
 	if !ok {
@@ -150,6 +154,7 @@ func (rt *Router) handleScheduleOverview(w http.ResponseWriter, r *http.Request)
 		rt.addAppSchedules(r.Context(), b, st, canApp),
 		rt.addMaintenanceSchedules(r, b, canApp),
 		rt.addCallerPipelineSchedules(r, b, canApp),
+		rt.addSQLSchedules(r, b),
 	); err != nil {
 		rt.internalError(w, "api: schedules", err)
 		return
@@ -175,10 +180,10 @@ func (rt *Router) addBackupSchedules(ctx context.Context, b *scheduleBuilder, st
 	if err != nil {
 		return fmt.Errorf("database backups: %w", err)
 	}
-	// Backup crons run in the server's local time (internal/backup.Scheduler).
+	// Backup crons run in UTC: cronexpr.Schedule.Next converts, whatever zone the server is in.
 	for _, d := range dbs {
 		if canDB(d.Name) {
-			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "database", Targets: []string{d.Name}}, d.BackupSchedule, time.Local, time.Time{})
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "database", Targets: []string{d.Name}, Timezone: backupCronZone}, d.BackupSchedule, time.UTC, time.Time{})
 		}
 	}
 	base, err := st.ListBaseBackupScheduledDatabases(ctx)
@@ -187,7 +192,7 @@ func (rt *Router) addBackupSchedules(ctx context.Context, b *scheduleBuilder, st
 	}
 	for _, d := range base {
 		if canDB(d.Name) && !d.BackupPaused {
-			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "database", Targets: []string{d.Name}, Label: "base"}, d.BaseBackupSchedule, time.Local, time.Time{})
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "database", Targets: []string{d.Name}, Label: "base", Timezone: backupCronZone}, d.BaseBackupSchedule, time.UTC, time.Time{})
 		}
 	}
 	vols, err := st.ListScheduledServiceVolumes(ctx)
@@ -196,7 +201,7 @@ func (rt *Router) addBackupSchedules(ctx context.Context, b *scheduleBuilder, st
 	}
 	for _, v := range vols {
 		if canApp(v.ServiceName) && !v.BackupPaused {
-			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "app", Targets: []string{v.ServiceName}, Label: v.VolumeName}, v.BackupSchedule, time.Local, time.Time{})
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "app", Targets: []string{v.ServiceName}, Label: v.VolumeName, Timezone: backupCronZone}, v.BackupSchedule, time.UTC, time.Time{})
 		}
 	}
 	compose, err := st.ListScheduledComposeServices(ctx)
@@ -205,7 +210,7 @@ func (rt *Router) addBackupSchedules(ctx context.Context, b *scheduleBuilder, st
 	}
 	for _, c := range compose {
 		if canApp(c.App) && c.Enabled && !c.BackupPaused {
-			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "app", Targets: []string{c.App}, Label: c.Service}, c.BackupSchedule, time.Local, time.Time{})
+			b.cron(scheduleEntry{Kind: scheduleKindBackup, ResourceType: "app", Targets: []string{c.App}, Label: c.Service, Timezone: backupCronZone}, c.BackupSchedule, time.UTC, time.Time{})
 		}
 	}
 	return nil
@@ -348,6 +353,20 @@ func (rt *Router) addPipelineSchedules(ctx context.Context, b *scheduleBuilder, 
 		}
 		for _, expr := range def.On.Schedule {
 			b.cron(e, expr, time.Local, time.Time{})
+		}
+	}
+	return nil
+}
+
+// addSQLSchedules lists the caller's own scheduled SQL, or everyone's for an administrator, without the statement.
+func (rt *Router) addSQLSchedules(r *http.Request, b *scheduleBuilder) error {
+	list, err := rt.visibleSQLSchedules(r)
+	if err != nil {
+		return fmt.Errorf("scheduled sql: %w", err)
+	}
+	for _, s := range list {
+		if s.Enabled {
+			b.cron(scheduleEntry{Kind: scheduleKindSQL, ResourceType: "database", Targets: []string{s.DatabaseName}, Label: s.Name}, s.Cron, scheduleLocation(s.Timezone), time.Time{})
 		}
 	}
 	return nil

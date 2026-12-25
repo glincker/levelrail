@@ -156,6 +156,10 @@ func (rt *Router) enqueueDeploy(ctx context.Context, svc store.DesiredService, s
 
 // saveQueuedDeploy saves the queued attempt row only, for a caller that must never supersede another deploy.
 func (rt *Router) saveQueuedDeploy(ctx context.Context, svc store.DesiredService, source, image string, hr deploy.HeldRequest) (string, error) {
+	hr, err := rt.sealHeldBuildArgs(svc.Name, hr)
+	if err != nil {
+		return "", err
+	}
 	payload, err := json.Marshal(hr)
 	if err != nil {
 		return "", fmt.Errorf("marshal queued request: %w", err)
@@ -165,7 +169,7 @@ func (rt *Router) saveQueuedDeploy(ctx context.Context, svc store.DesiredService
 		return "", err
 	}
 	now := time.Now()
-	meta := commitMetaFrom(ctx)
+	meta := commitMetaFrom(withRefBranch(ctx, hr.Branch))
 	if err := rt.deployAttempts.SaveDeployAttempt(ctx, store.DeployAttempt{
 		ID: id, ServiceName: svc.Name, Image: image, CommitSHA: hr.CommitSHA, Source: source,
 		Status: store.DeployAttemptStatusQueued, StartedAt: now, QueuedAt: &now,
@@ -381,7 +385,8 @@ func (rt *Router) dropUnapprovedQueued(ctx context.Context, a store.DeployAttemp
 const queuedFreezeUnreadableReason = "waiting: the deploy freeze could not be read, retrying"
 
 func (rt *Router) queuedFrozen(ctx context.Context, a store.DeployAttempt) bool {
-	if rt.emergencyLockedNow(ctx) {
+	// A protected app keeps its queued deploy waiting; the wait reason names the protection.
+	if rt.emergencyLockedNow(ctx) || rt.attemptLockError(ctx, a) != nil {
 		return true
 	}
 	if hr, ok := queuedRequest(a); ok && hr.FreezeNote != "" {
@@ -411,6 +416,11 @@ func (rt *Router) runQueued(a store.DeployAttempt) {
 	defer rt.ownAttempt(a.ID)()
 	ctx := withAdoptedAttempt(context.Background(), a.ID) //nolint:gosec // a queued deploy outlives any request
 	err := rt.replayQueuedSafely(ctx, a)
+	if rt.settleWaitingBuild(ctx, a, err) {
+		rt.cancels.Release(a.ID)
+		rt.DrainDeployQueue(ctx)
+		return
+	}
 	status, msg := store.DeployAttemptStatusSucceeded, ""
 	if err != nil {
 		status, msg = store.DeployAttemptStatusFailed, err.Error()
@@ -442,8 +452,11 @@ func (rt *Router) replayQueued(ctx context.Context, a store.DeployAttempt) error
 	}
 	switch hr.Kind {
 	case deploy.HeldKindGit:
-		return rt.replayGitDeploy(ctx, a.ServiceName, hr)
+		return rt.replayGitDeploy(ctx, a.ID, a.ServiceName, hr)
 	case deploy.HeldKindBuild:
+		if hr.NodeWait != nil {
+			return rt.releaseWaitingBuild(ctx, a, hr)
+		}
 		return rt.replayManualBuild(ctx, a.ServiceName, hr)
 	default:
 		return fmt.Errorf("no queue handler for %q", hr.Kind)
@@ -454,6 +467,10 @@ func (rt *Router) replayManualBuild(ctx context.Context, name string, hr deploy.
 	ctx = withHeldBuildSettings(ctx, hr.BuildSettings)
 	if rt.builder == nil {
 		return errors.New("manual build trigger is not configured on this control plane")
+	}
+	hr, err := rt.openHeldBuildArgs(name, hr)
+	if err != nil {
+		return err
 	}
 	var req triggerBuildRequest
 	if err := json.Unmarshal(hr.Build, &req); err != nil {
@@ -527,8 +544,17 @@ type waitState struct {
 func (rt *Router) waitFor(ctx context.Context, a store.DeployAttempt, app []store.DeployAttempt) waitState {
 	switch a.Status {
 	case store.DeployAttemptStatusHeld:
+		if err := rt.attemptLockError(ctx, a); err != nil {
+			return waitState{Reason: err.Error()}
+		}
+		if hr, ok := queuedRequest(a); ok && hr.NodeWait != nil {
+			return waitState{Reason: nodeWaitReason(*hr.NodeWait)}
+		}
 		return waitState{Reason: heldWaitReason(a.Reason)}
 	case store.DeployAttemptStatusQueued:
+		if err := rt.attemptLockError(ctx, a); err != nil {
+			return waitState{Reason: err.Error()}
+		}
 		if hr, ok := queuedRequest(a); ok && retryWaiting(a, time.Now()) {
 			return waitState{Reason: "retrying at " + hr.Retry.NextAt.UTC().Format(time.RFC3339)}
 		}

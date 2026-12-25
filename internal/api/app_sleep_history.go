@@ -83,6 +83,21 @@ func wakeRequestEvent(r *http.Request, name string, slept, now time.Time) store.
 	return e
 }
 
+// recordHeldWake records that r could not wake name because its start is held, once per hold.
+func (rt *Router) recordHeldWake(r *http.Request, name string, held error) {
+	s := rt.sleepEvents()
+	if s == nil {
+		return
+	}
+	a, err := rt.appSleep.GetAppSleep(r.Context(), name)
+	if err != nil || !a.Sleeping {
+		return
+	}
+	e := wakeRequestEvent(r, name, a.Since, time.Now())
+	e.Kind, e.Detail = store.SleepEventWakeFailed, held.Error()
+	appsleep.RecordHeld(r.Context(), s, rt.logger, e, a.Since)
+}
+
 // finishWake stamps the wake's latency once the app is healthy, or records a
 // wake_failed row when it never became ready within the hold timeout.
 func (rt *Router) finishWake(ctx context.Context, name string, id int64, start time.Time, hold time.Duration, ready bool, reason string) {

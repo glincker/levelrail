@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { dashboardUrlKey } from '../../queries/dashboardUrl'
 import { ingressSettingsKeys } from '../../queries/domains'
 import { filterPlatformSettings } from '../../lib/platformSettingsIndex'
 import { DashboardDomainCard } from './DashboardDomainCard'
@@ -10,7 +11,7 @@ vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
 }))
 
-function renderCard(primary: string) {
+function renderCard(primary: string, dashboardUrl = '') {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   })
@@ -18,6 +19,7 @@ function renderCard(primary: string) {
     primary_domain: primary,
     acme_enabled: false,
   })
+  client.setQueryData(dashboardUrlKey, { dashboard_url: dashboardUrl })
   render(
     <QueryClientProvider client={client}>
       <DashboardDomainCard />
@@ -37,6 +39,12 @@ describe('DashboardDomainCard', () => {
   it('shows one row with the domain once set', () => {
     renderCard('panel.example.com')
     expect(screen.getByText('panel.example.com')).toBeInTheDocument()
+    expect(screen.queryByText('dashboardDomain.notSet')).not.toBeInTheDocument()
+  })
+
+  it('counts a tunnel-saved dashboard URL as set', () => {
+    renderCard('', 'https://dash.example.com')
+    expect(screen.getByText('https://dash.example.com')).toBeInTheDocument()
     expect(screen.queryByText('dashboardDomain.notSet')).not.toBeInTheDocument()
   })
 

@@ -1,6 +1,6 @@
 {
   "title": "Imagens base",
-  "description": "Reconstrua o commit em execução quando a tag de uma imagem base mudar. Nada é reconstruído sozinho.",
+  "description": "Reconstrua o commit em execução quando a tag de uma imagem base mudar.",
   "none": "Nenhuma imagem base registrada ainda. O próximo build com Dockerfile vai registrá-las.",
   "scheduleOff": "As verificações agendadas estão desligadas.",
   "findings": "Críticas de {{critical}} para {{newCritical}}, altas de {{high}} para {{newHigh}}",
@@ -24,5 +24,50 @@
     "deployPending": "Um deploy já está em execução ou na fila.",
     "protected": "Ambiente protegido: faça push no branch para o deploy passar por aprovação.",
     "noBuilder": "Builds não estão configurados aqui."
+  },
+  "auto": {
+    "title": "Reconstruir em correções de segurança",
+    "description": "Reconstrói sozinho quando uma correção é confirmada. Se o app não estiver saudável após {{minutes}} min, a versão anterior volta.",
+    "saved": "Salvo.",
+    "loadFailed": "Não foi possível carregar a configuração de reconstrução automática.",
+    "retry": "Tentar novamente",
+    "noPermission": "Você precisa de acesso de deploy para alterar isto.",
+    "window": {
+      "label": "Janela de atualização (UTC)",
+      "any": "A qualquer momento",
+      "nightly": "Toda noite a partir das 03:00",
+      "weekends": "Fins de semana a partir das 03:00",
+      "shared": "A atualização automática de imagens usa a mesma janela."
+    },
+    "blocked": {
+      "noFix": "Ativado. Nenhuma correção de segurança confirmada no momento.",
+      "checksOff": "As verificações agendadas estão desativadas, então correções não são percebidas.",
+      "scanOff": "Ative a varredura de vulnerabilidades. Ela confirma que uma nova imagem base é uma correção de segurança.",
+      "limitOff": "As reconstruções automáticas estão desativadas nesta instância.",
+      "hourlyLimit": "Aguardando: o limite por hora de reconstruções automáticas foi atingido.",
+      "stopped": "O app está parado ou em repouso.",
+      "protected": "Protegido: reconstrua manualmente ou por aprovação.",
+      "publishLocked": "A publicação está bloqueada para este app.",
+      "rolledBack": "Esta correção já foi tentada e revertida. Reconstrua manualmente para tentar de novo.",
+      "noRollback": "Não há imagem fixada da versão em execução para voltar. Faça um deploy para criá-la.",
+      "cooldown": "Reconstruído há pouco. Próxima possível: {{time}}.",
+      "window": "Há uma correção pronta. Aguardando a janela de atualização.",
+      "frozen": "Há uma correção pronta. Aguardando o fim do congelamento de deploys.",
+      "nodeFull": "O nó está sem espaço.",
+      "unhealthy": "O app não está saudável agora, então não seria possível avaliar uma reconstrução."
+    },
+    "run": {
+      "running": "Reconstrução de segurança em andamento desde {{time}}.",
+      "applied": "A reconstrução de segurança de {{time}} está no ar e saudável.",
+      "rolledBack": "A reconstrução de segurança de {{time}} falhou na verificação de saúde. A versão anterior foi restaurada.",
+      "failed": "A reconstrução de segurança de {{time}} falhou.",
+      "superseded": "A reconstrução de segurança de {{time}} foi substituída ou interrompida.",
+      "inconclusive": "A reconstrução de segurança de {{time}} está no ar, mas não foi possível confirmar sua saúde."
+    },
+    "failure": {
+      "buildFailed": "O build falhou e a versão em execução não foi alterada.",
+      "notQueued": "Não foi possível colocá-la na fila.",
+      "rollbackUnavailable": "A imagem anterior não existe mais. Verifique o app agora."
+    }
   }
 }

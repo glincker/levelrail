@@ -169,6 +169,7 @@ A silence has matchers (rule IDs, apps, nodes, rule kinds, severities, labels), 
 
 - Every matcher you give must match. A list inside one matcher matches any of its entries.
 - A silence needs at least one matcher, so it can never mute everything by accident.
+- You can silence apps you can change. A silence that is not tied to named apps, or to rules of those apps, needs root. See [Who can mute what](/alerts#who-can-mute-what).
 - Silences last at most 90 days. One that ends early (`End now`, `alerts silences delete`) is kept as history, as are expired ones.
 - App matchers apply to app-scoped rules (threshold, crashloop, scheduled task, domain health, backup missing). Platform-wide rules such as certificate expiry have no app and are matched by rule ID, kind, severity or label.
 - Node matchers apply to apps placed on that node (by node name or ID).
@@ -179,12 +180,14 @@ A silence has matchers (rule IDs, apps, nodes, rule kinds, severities, labels), 
 </Accordion>
 
 <Accordion title="Maintenance windows and node-down inhibition">
-**Maintenance windows** are a recurring silence: a 5-field cron expression for each start, a duration, and an IANA timezone, applied to all alerts, a set of apps, or a set of nodes. The cron is evaluated on the wall clock in that timezone, so "03:00 Europe/Berlin" stays at 03:00 across daylight saving changes and the window keeps its nominal length. Windows are listed with whether they are active now and their next start.
+**Maintenance windows** are a recurring silence: a 5-field cron expression for each start, a duration, and an IANA timezone, applied to all alerts, a set of apps, or a set of nodes. The cron is evaluated on the wall clock in that timezone, so "03:00 Europe/Berlin" stays at 03:00 across daylight saving changes and the window keeps its nominal length. Windows are listed with whether they are active now and their next start. A window for named apps needs write access to each of them, and a window for everything or for nodes needs root.
 
 **Node-down inhibition.** While a node is offline, alerts of apps placed on it are held (recorded as `inhibited`). Held alerts are released if the app is still firing after the node returns. Platform-wide rules, including the node-offline rule itself, are never inhibited.
 </Accordion>
 
 <Accordion title="Flapping, grouping and rate limits">
+**Finding noisy rules.** The Tuning tab and `levelrail-cli alerts tune` list rules that flap or fire too often and test a better limit on past readings. See [How do I tune a noisy alert rule?](/alerts#how-do-i-tune-a-noisy-alert-rule).
+
 **Flapping.** A rule that fires more than `flap_threshold` times inside `flap_window` (defaults `APP_ALERT_FLAP_THRESHOLD=5`, `APP_ALERT_FLAP_WINDOW=30m`; `0` disables) is marked flapping. It notifies once with a summary, further fires and resolves are held (recorded as `flapping`), and one "stable" message is sent when its fires drop to half the threshold. Per-rule overrides: `flap_threshold`, `flap_window`.
 
 **Grouping and deduplication.** With `APP_ALERT_GROUP_WINDOW` set (for example `2m`; default off), firing alerts for the same delivery target and app are buffered and sent as one message listing every alert with a count. A rule that fires twice in the window counts once, and a fire that resolves before the window closes sends nothing. Buffered alerts are flushed on shutdown.
@@ -330,6 +333,8 @@ Channels are global destinations you connect once (Settings -> Notification chan
 
 **Supported kinds** (20, mapped to payload builders in `internal/alerting/notify.go`): `generic`, `slack`, `discord`, `telegram`, `email`, `pushover`, `pagerduty`, `teams`, `resend`, `ntfy`, `gotify`, `mattermost`, `lark`, `rocketchat`, `opsgenie`, `webex`, `googlechat`, `matrix`, `zulip`, `webpush`.
 
+An installed [notification plugin](/plugins#use-it-as-an-alert-channel) adds the kind `plugin:<name>`, where `notify_url` holds the credential the plugin needs. Test sends and deploy notices go through the plugin.
+
 For most kinds, `notify_url` is a webhook URL. A few pack credentials into that one field (Pushover's user key and app token, PagerDuty's routing key). Two are exceptions:
 
 - `email` sends through the control plane's SMTP sender (Settings -> Email, or `APP_SMTP_HOST`, `APP_SMTP_PORT`, `APP_SMTP_USERNAME`, `APP_SMTP_PASSWORD`, `APP_SMTP_FROM`).
@@ -368,6 +373,17 @@ Sends an OS-level notification to every registered browser using the Web Push pr
 - All of these routes, and any `webpush`-kind send, return 501 ("not configured") when the control plane has no master key set.
 - CLI: `levelrail-cli push-subscriptions list` and `revoke <id>`. There is no `register` subcommand, since a subscription's endpoint and keys only ever come from a real browser's Push API.
 
+### After a channel is repaired
+
+When a channel that was marked as failing delivers again (a test-send counts), Levelrail sends it one summary: how many alerts did not reach it, which of them are still firing, the three newest names, and `levelrail-cli alerts inbox list` for the rest. It carries rule and app names only, and failed alerts are never replayed.
+
+- Nothing is sent when no alert was missed. Deploy notifications are not part of the alert history, so they are not counted.
+- A disabled channel, or one in quiet hours, gets the summary on its first delivery after that ends.
+- A project channel is told only about alerts of that project's apps. PagerDuty and Opsgenie get a summary only while something is still firing. Browser push summaries go to admins.
+- A routed alert held by quiet hours or the rate limit is listed in delivery history as `alert-held`. It does not count towards a failing channel.
+- It is sent once and not retried. The attempt shows in `levelrail-cli alerts history`.
+- Alerts that reached the channel only through [alert routing](#route-alerts-to-the-right-channel) are not recorded against it, so the summary then gives no total and may not name them.
+
 ### Retries, test-send and delivery history
 
 Every kind, including `email`, retries up to 3 times on a transient failure with the same 500ms-then-1s backoff, through two send paths.
@@ -386,11 +402,31 @@ Retrying a request that is wrong to begin with only delays the real error.
 
 Both run synchronously with a 10-second timeout. Only the existing-channel variant records a delivery-history row.
 
+**Test all** on the Notification channels page tests the ticked channels one at a time, after one confirmation. Each is a real message, so switched-off channels and PagerDuty, Opsgenie and Pushover start unticked. Accepted means the other service took the message, not that a person saw it. Failed means the send did not work. Refused means the request itself was rejected. Unclear means the message may still have arrived. Keep the page open until the run ends.
+
 **Delivery history.** `GET /api/v1/notification-channels/{id}/deliveries` lists every recorded send for a channel, newest first: test sends plus real deploy-outcome and alert-rule dispatches. Cursor pagination via `?before` (RFC3339 timestamp), default 50 rows, capped at 200.
 
 <Note>
 Deleting a channel still attached to a rule or deploy-notify target succeeds. The foreign key's `ON DELETE SET NULL` clears the reference instead of failing (unlike deleting a backup target).
 </Note>
+
+### Replace a channel before deleting it
+
+**Delete** on a channel in the dashboard first lists the alert rules, deploy messages and [alert routes](#route-alerts-to-the-right-channel) that use it. Pick a replacement and choose **Move them and delete**, or **Delete anyway**.
+
+- A test message goes through the replacement first. If it fails, nothing is moved.
+- Rules keep every other setting, including their escalation timing. A rule that escalates to the old channel is moved too. A rule whose channel and escalation would both become the replacement is refused until you pick another escalation channel.
+- Deploy messages get the new channel before the old one is removed. An app that already sends to the new channel gets no second entry.
+- The old channel is deleted only when everything listed has moved. If an item is refused, gets no clear answer, or an app cannot be read, the channel is kept. Run it again to move what is left.
+- Only an account with root access, with no organization or project selected, sees every app and route. Otherwise the channel is never called unused or deleted automatically. Root access is checked again just before that delete.
+- An access policy that denies a root account also hides apps, and the dashboard cannot detect that, so check those apps yourself.
+- The seeded admin email channel is where platform default alerts send. They are not listed or moved, so that channel is never deleted automatically.
+- A channel limited to one project is refused for items outside that project.
+- Platform default alerts, on-call schedules, forms, static sites, the update policy, database upgrade policies (`notify`), pipeline `notify` steps (`with.channel`) and digests can also use a channel. They are not listed or moved, so check them yourself.
+- Deleting a channel also removes its quiet hours, message template, chat approvals and device sign-in notices. The replacement keeps its own settings.
+- Keep the page open until it finishes.
+
+The timeout of each request (`VITE_CHANNEL_REPLACE_TIMEOUT_MS`, default 30000) and how many run at once (`VITE_CHANNEL_REPLACE_CONCURRENCY`, default 4) are set when the dashboard is built.
 
 ## Secrets in alert output
 

@@ -8,7 +8,7 @@ Subcommands: audit, destinations
 
 ```
 Usage:
-  levelrail-cli export [--project P] [--app A] [-o DIR|-] [--include-env-values=false] [flags]
+  levelrail-cli export [--project P] [--app A] [--domain HOST] [-o DIR|-] [--include-env-values=false] [flags]
 
 Writes the live state as resource documents. Output is stable, so exporting
 twice gives identical files. Secret values are never written: secret env vars
@@ -18,6 +18,7 @@ Supply those at apply time with --var, --var-file or --allow-env.
 Flags:
   --project P                  only this project and what it holds
   --app A                      only this app and its load balancer, pipelines and alert rules
+  --domain HOST                only the Domain document of this host, with every proxy setting it has
   -o DIR|-                     directory to write one file per document, or - for stdout (default -)
   --include-env-values=false   write every plain env value as a ${{ env.NAME }} placeholder
                                (always the case without the read:sensitive ability)

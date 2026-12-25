@@ -246,15 +246,7 @@ func (rt *Router) watchTemplateUpgrade(r *http.Request, st templateUpgradeState,
 	rb := &captureWriter{header: http.Header{}}
 	// The caller's session may be revoked by now; the rollback restores a known good revision, so it runs as the system.
 	r = r.WithContext(withSystemDeploy(r.Context()))
-	grants, ok := rt.rollbackCapGrants(rb, r, appID, st.latest.TemplateID)
-	var resp composeDeployResponse
-	var rolledAdded []string
-	if ok {
-		resp, ok = rt.lockedComposeDeploy(rb, r, appID, []byte(st.latest.Compose), composeDeployOpts{
-			profiles: st.latest.Profiles, source: store.ComposeRevisionSourceRollback, templateID: st.latest.TemplateID,
-			capGrants: grants, dropUngrantedCaps: st.latest.TemplateID != "", addedCaps: &rolledAdded,
-		})
-	}
+	resp, rolledAdded, ok := rt.rollbackTemplateUpgrade(rb, r, st, started.ToRevision)
 	if ok {
 		rt.auditAddedCapabilities(r, appID, st.latest.TemplateID, "template_upgrade_auto_rollback", rolledAdded)
 	}
@@ -276,6 +268,69 @@ func (rt *Router) watchTemplateUpgrade(r *http.Request, st templateUpgradeState,
 		}
 		cur.State, cur.Message = upgradeStateRollbackFailed, reason+"; rollback was refused: "+rb.body.String()
 	})
+}
+
+// rollbackTemplateUpgrade re-applies the revision from before the upgrade. The checks, the saved variables
+// and the deploy share one lock, so a stack that replaced this one never receives its values.
+func (rt *Router) rollbackTemplateUpgrade(w http.ResponseWriter, r *http.Request, st templateUpgradeState, upgraded int) (composeDeployResponse, []string, bool) {
+	appID := st.plan.AppID
+	mu := composeGitLock(appID)
+	mu.Lock()
+	defer mu.Unlock()
+	same, err := rt.sameUpgradedStack(r.Context(), st.latest, upgraded)
+	if err != nil {
+		rt.internalError(w, "api: template upgrade: rollback: check stack failed", err, slog.String("app", appID))
+		return composeDeployResponse{}, nil, false
+	}
+	if !same {
+		writeError(w, http.StatusConflict, "the stack was replaced or deployed again since the upgrade")
+		return composeDeployResponse{}, nil, false
+	}
+	grants, ok := rt.rollbackCapGrants(w, r, appID, st.latest.TemplateID)
+	if !ok {
+		return composeDeployResponse{}, nil, false
+	}
+	variables, err := rt.loadComposeVariables(r.Context(), appID, st.latest.Revision)
+	if err != nil {
+		rt.internalError(w, "api: template upgrade: rollback: load variables failed", err, slog.String("app", appID))
+		return composeDeployResponse{}, nil, false
+	}
+	var added []string
+	resp, ok := rt.deployComposeBody(w, r, appID, []byte(st.latest.Compose), composeDeployOpts{
+		profiles: st.latest.Profiles, source: store.ComposeRevisionSourceRollback, templateID: st.latest.TemplateID, variables: variables,
+		capGrants: grants, dropUngrantedCaps: st.latest.TemplateID != "", addedCaps: &added, sameStack: true,
+	})
+	return resp, added, ok
+}
+
+// sameUpgradedStack reports whether the upgrade is still the newest deploy of the stack it started from.
+// Revision numbers restart with a new stack, so the old revision's time is compared too.
+func (rt *Router) sameUpgradedStack(ctx context.Context, from store.ComposeRevision, upgraded int) (bool, error) {
+	members, err := rt.appGroups.ListServicesByApp(ctx, from.AppID)
+	if err != nil || len(members) == 0 {
+		return false, err
+	}
+	revs := rt.composeRevisionStore()
+	if revs == nil {
+		return false, nil
+	}
+	if upgraded == 0 {
+		// The upgrade's own history row is best effort.
+		upgraded = from.Revision
+	}
+	for _, want := range []int{0, from.Revision} {
+		rev, err := revs.GetComposeRevision(ctx, from.AppID, want)
+		if errors.Is(err, store.ErrComposeRevisionNotFound) {
+			return false, nil
+		}
+		if err != nil {
+			return false, err
+		}
+		if want == 0 && rev.Revision != upgraded || want != 0 && !rev.CreatedAt.Equal(from.CreatedAt) {
+			return false, nil
+		}
+	}
+	return true, nil
 }
 
 // waitForUpgradeOutcome returns "" once the stack is running and stable, or

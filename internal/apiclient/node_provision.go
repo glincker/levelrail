@@ -117,18 +117,32 @@ type NodeProviderSizeResource struct {
 
 // NodeProvisionResource mirrors internal/api's nodeProvisionResource.
 type NodeProvisionResource struct {
-	ID            string    `json:"id"`
-	Provider      string    `json:"provider"`
-	Region        string    `json:"region"`
-	Size          string    `json:"size"`
-	Name          string    `json:"name"`
-	Role          string    `json:"role"`
-	Status        string    `json:"status"`
-	IPAddress     string    `json:"ip_address,omitempty"`
-	NodeID        string    `json:"node_id,omitempty"`
-	FailureReason string    `json:"failure_reason,omitempty"`
-	CreatedAt     time.Time `json:"created_at"`
-	UpdatedAt     time.Time `json:"updated_at"`
+	ID            string `json:"id"`
+	Provider      string `json:"provider"`
+	Region        string `json:"region"`
+	Size          string `json:"size"`
+	Name          string `json:"name"`
+	Role          string `json:"role"`
+	Status        string `json:"status"`
+	IPAddress     string `json:"ip_address,omitempty"`
+	NodeID        string `json:"node_id,omitempty"`
+	ServerID      string `json:"server_id,omitempty"` // the provider's id for the server
+	FailureReason string `json:"failure_reason,omitempty"`
+	// Lifecycle is where the server is, absent on a control plane that does not report it.
+	Lifecycle *ServerLifecycle `json:"lifecycle,omitempty"`
+	CreatedAt time.Time        `json:"created_at"`
+	UpdatedAt time.Time        `json:"updated_at"`
+}
+
+// ServerLifecycle mirrors internal/api's serverLifecycle: creating, enrolling, ready, offline, cordoned,
+// draining, drained, deleting, delete_failed, failed or deleted.
+type ServerLifecycle struct {
+	State          string     `json:"state"`
+	Since          *time.Time `json:"since,omitempty"`
+	ProviderAnswer string     `json:"provider_answer,omitempty"`
+	Reason         string     `json:"reason,omitempty"`
+	NextStep       string     `json:"next_step,omitempty"`
+	ProvisionID    string     `json:"provision_id,omitempty"`
 }
 
 // SetNodeProviderCredentialRequest is POST /api/v1/node-providers' body.
@@ -241,7 +255,8 @@ func (c *Client) GetNodeProvision(ctx context.Context, id string) (NodeProvision
 }
 
 // DestroyNodeProvision calls DELETE /api/v1/node-provisions/{id}. force
-// adds ?force=true to destroy a server whose node still runs workloads.
+// adds ?force=true to destroy a server whose node still runs workloads. The
+// status is "destroying" while the provider still lists the server.
 func (c *Client) DestroyNodeProvision(ctx context.Context, id string, force bool) (NodeProvisionResource, error) {
 	path := nodeProvisionsPath() + "/" + PathEscape(id)
 	if force {

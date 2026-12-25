@@ -31,7 +31,7 @@ func (rt *Router) handleAdvisoryRefresh(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusConflict, "advisory refresh is off; set "+envAdvisoryRefresh+"=on on the server")
 		return
 	}
-	if !advisoryService().Enabled() {
+	if !rt.advisories(r.Context()).Enabled() {
 		writeError(w, http.StatusConflict, "no advisory feed is configured")
 		return
 	}

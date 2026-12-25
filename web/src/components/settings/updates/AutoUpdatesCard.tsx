@@ -36,11 +36,11 @@ import {
   type UpdateSettings,
 } from '@/queries/updates'
 import {
+  policyInput,
   policyQueryOptions,
   useSetPolicy,
   type PolicyMode,
   type UpgradePolicy,
-  type UpgradePolicyInput,
 } from '@/queries/upgradeSchedule'
 import { cn } from '@/lib/utils'
 import { AutoUpdateHeadline } from './AutoUpdateHeadline'
@@ -51,25 +51,6 @@ const LEVELS = ['patch', 'any'] as const
 // Days a release must age before it installs on its own.
 const AGE_CHOICES = [0, 1, 2, 3, 7]
 const DAY_CHOICES: WindowDays[] = ['daily', 'weekdays', 'weekends']
-
-function inputFrom(
-  policy: UpgradePolicy,
-  over: Partial<UpgradePolicyInput>,
-): UpgradePolicyInput {
-  return {
-    mode: policy.mode,
-    window_cron: policy.window_cron,
-    window_duration_minutes: policy.window_duration_minutes,
-    timezone: policy.timezone,
-    min_release_age_days: policy.min_release_age_days,
-    notify_channel_ids: policy.notify_channel_ids,
-    paused: policy.paused,
-    ...(policy.health_window_seconds
-      ? { health_window_seconds: policy.health_window_seconds }
-      : {}),
-    ...over,
-  }
-}
 
 function ScheduleForm({
   policy,
@@ -112,7 +93,7 @@ function ScheduleForm({
     e.preventDefault()
     if (!clock) return
     savePolicy.mutate(
-      inputFrom(policy, {
+      policyInput(policy, {
         mode: level,
         window_cron: buildWindowCron({ ...clock, days }, policy.window_cron),
         window_duration_minutes: minutes,
@@ -339,7 +320,7 @@ function AutoUpdatesBody({
         ? 'any'
         : 'patch'
       : 'off'
-    savePolicy.mutate(inputFrom(policy, { mode }), {
+    savePolicy.mutate(policyInput(policy, { mode }), {
       onSuccess: () => {
         setOptimistic(null)
         toast.add({

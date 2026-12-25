@@ -26,6 +26,8 @@ func runDatabasesBranch(prog string, args []string, stdout, stderr io.Writer, lo
 		return runDatabasesBranchPRClose(prog, args[1:], stdout, stderr, lookupEnv)
 	case "diff":
 		return runDatabasesBranchDiff(prog, args[1:], stdout, stderr, lookupEnv)
+	case "refresh":
+		return runDatabasesBranchRefresh(prog, args[1:], stdout, stderr, lookupEnv)
 	case "ls", "show", "reset", "promote", "rm", "protect":
 		return runDatabasesBranchManage(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -45,6 +47,7 @@ func databasesBranchUsage(prog string) string {
   %[1]s databases branch show <database> <branch>
   %[1]s databases branch diff <database> <branch> [--against NAME] [--sql]
   %[1]s databases branch reset <database> <branch>
+  %[1]s databases branch refresh show|set|run|pause|remove <database> <branch> [flags]
   %[1]s databases branch promote <database> <branch>
   %[1]s databases branch protect <database> <branch> [--off]
   %[1]s databases branch rm <database> <branch> --confirm <branch>

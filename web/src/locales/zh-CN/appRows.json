@@ -15,6 +15,47 @@
     "title": "使用过期基础镜像的应用: {{count}}",
     "action": "全部重新构建"
   },
+  "copySettings": {
+    "open": "复制设置来源",
+    "title": "复制部署设置",
+    "description": "选择要沿用其设置的应用。更改前会显示所有差异，复制不会重启或部署任何应用。",
+    "resultsTitle": "复制部署设置：结果",
+    "summary": "已复制 {{ok}} 项设置。未完全复制的应用：{{apps}} 个。",
+    "source": "复制自",
+    "pickSource": "选择应用",
+    "sections": "要复制的设置",
+    "reset": "同时重置来源应用保持默认的设置",
+    "spread": "将重启分散到多少分钟内",
+    "together": "{{n}} 个应用将同时重启。输入分钟数即可错开。",
+    "listLabel": "各应用的差异",
+    "inherited": "默认",
+    "change": "从 {{before}} 改为 {{after}}",
+    "unchanged": "已相同：{{n}}",
+    "sourceEmpty": "{{app}} 未设置，因此不复制：{{names}}",
+    "nothing": "当前选择没有可复制的内容。",
+    "apply": "复制设置（{{n}}）",
+    "retry": "重试",
+    "section": {
+      "rollout": "发布策略",
+      "auto_rollback": "崩溃循环时回滚",
+      "slo_rollback": "SLO 消耗时回滚",
+      "deploy_safety": "部署安全",
+      "cancel_superseded": "取消被取代的部署",
+      "restart_schedule": "重启计划"
+    },
+    "status": {
+      "same": "相同",
+      "would_copy": "将复制",
+      "copied": "已复制",
+      "changed": "预览后已更改",
+      "source_empty": "来源未设置",
+      "invalid": "不适用",
+      "protected": "受保护",
+      "denied": "已拒绝",
+      "not_found": "未找到",
+      "failed": "失败"
+    }
+  },
   "bulkBar": {
     "region": "批量操作",
     "selected": "已选择 {{count}} 项",
@@ -63,10 +104,14 @@
       "skipped": "已跳过",
       "error": "失败"
     },
-    "force": "同时处理会低于最小可用副本数的应用（受保护的应用仍会跳过）"
+    "force": "同时处理会低于最小可用副本数的应用（受保护的应用仍会跳过）",
+    "keepFailed_one": "关闭并保留 {{count}} 个失败项的选择",
+    "keepFailed_other": "关闭并保留 {{count}} 个失败项的选择"
   },
   "description": "描述：{{text}}",
   "card": {
+    "copyLink": "复制 {{name}} 的链接",
+    "showQr": "显示 {{name}} 的二维码",
     "showMore": "显示更多（剩余 {{count}}）",
     "noPreviewYet": "暂无预览",
     "previewQueued": "预览已排队",
@@ -156,6 +201,92 @@
     "stopTitle": "停止“{{name}}”?",
     "stopDescription": "运行中的容器会被移除,直到你再次启动应用。其配置、环境变量和域名会保留。",
     "cancel": "取消",
-    "stopApp": "停止应用"
+    "stopApp": "停止应用",
+    "rollback": "回滚"
+  },
+  "registryLogin": {
+    "title": "镜像仓库登录",
+    "label": "拉取镜像时使用",
+    "none": "无 (匿名拉取)",
+    "hint": "下次拉取镜像时将用于 {{host}}。",
+    "unlisted": "无法加载已保存的登录。",
+    "empty": "尚未保存任何镜像仓库登录。",
+    "manage": "管理镜像仓库登录",
+    "save": "保存镜像仓库登录",
+    "saving": "正在保存...",
+    "saved": "镜像仓库登录已保存。"
+  },
+  "healthEditor": {
+    "title": "健康检查",
+    "readinessProbe": "就绪探针",
+    "livenessProbe": "存活探针",
+    "startupProbe": "启动探针",
+    "sameAsReadiness": "与就绪探针相同",
+    "save": "保存健康检查",
+    "saving": "保存中...",
+    "saved": "健康检查已保存。"
+  },
+  "listFilter": {
+    "search": "搜索应用",
+    "clear": "清除"
+  },
+  "sort": {
+    "label": "排序",
+    "name": "名称 A 到 Z",
+    "nameDesc": "名称 Z 到 A",
+    "health": "问题优先",
+    "loadedOnly": "仅在已加载的 {{count}} 个应用中排序。加载更多以包含其余应用。"
+  },
+  "callout": {
+    "title_other": "{{count}} 个应用出现故障",
+    "show": "查看故障应用"
+  },
+  "sizes": {
+    "label": "规格",
+    "small": "小",
+    "medium": "中",
+    "large": "大",
+    "detected": "检测值",
+    "none": "不限制",
+    "noneHint": "使用空闲资源",
+    "memory": "{{memory}} MB",
+    "spec": "{{memory}} MB，{{cpus}} CPU",
+    "more": "交换空间与 CPU 绑定",
+    "summary": {
+      "both": "每个容器最多可使用 {{memory}} MB 内存和 {{cpus}} CPU。",
+      "memoryOnly": "每个容器最多可使用 {{memory}} MB 内存。CPU 不受限制。",
+      "cpuOnly": "每个容器最多可使用 {{cpus}} CPU。内存不受限制。",
+      "none": "无限制。繁忙的容器可能会用尽此服务器的全部资源。",
+      "incomplete": "请选择规格，或在下方输入数值。"
+    }
+  },
+  "healthQuick": {
+    "label": "快速设置",
+    "web": {
+      "title": "检测 Web 路径",
+      "hint": "在运行中的应用上尝试常见路径"
+    },
+    "port": {
+      "title": "端口已开放",
+      "hint": "适用于任何监听端口的应用"
+    },
+    "off": {
+      "title": "关闭",
+      "hint": "不进行任何检查"
+    },
+    "detecting": "正在尝试常见路径，需要几秒钟。",
+    "failed": "无法检测路径：{{message}}",
+    "several": "多个路径有响应。请选择一个：",
+    "nothing": "常见路径均无响应。请使用端口检查，或在下方设置自定义路径。",
+    "check": {
+      "port": "端口",
+      "missing": "尚未设置的路径"
+    },
+    "summary": {
+      "readyOn": "就绪检查：{{check}}。新版本通过后才会接收流量。",
+      "readyOff": "新版本无需就绪检查即可接收流量。",
+      "liveOn": "存活检查：{{check}}。持续失败的容器会被重启。",
+      "liveOff": "卡住的容器不会被重启。"
+    }
   }
 }

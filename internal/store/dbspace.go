@@ -29,6 +29,7 @@ type DBSpace struct {
 	FreePercent      int            `json:"free_percent"`
 	Tables           []DBSpaceTable `json:"tables"`
 	Parts            []DBSpacePart  `json:"parts"`
+	History          []HistoryTable `json:"history,omitempty"`
 }
 
 // DBSpacePart is the page footprint of one group of tables with their indexes.

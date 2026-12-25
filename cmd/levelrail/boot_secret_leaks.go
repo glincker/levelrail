@@ -16,7 +16,7 @@ func (s *bootState) secretLeakDetector() *telemetry.LeakDetector {
 	recorder := api.NewSecretLeakRecorder(s.db, s.alertingDB, func(ctx context.Context) time.Duration {
 		return rs().Duration(ctx, runtimesettings.KeySecretLeakWindow)
 	}, s.logger)
-	return telemetry.NewLeakDetector(recorder, func(ctx context.Context) telemetry.LeakConfig {
+	detector := telemetry.NewLeakDetector(recorder, func(ctx context.Context) telemetry.LeakConfig {
 		v := rs()
 		return telemetry.LeakConfig{
 			Alerts:     v.Bool(ctx, runtimesettings.KeySecretLeakAlerts),
@@ -27,4 +27,6 @@ func (s *bootState) secretLeakDetector() *telemetry.LeakDetector {
 			FlushEvery: v.Duration(ctx, runtimesettings.KeySecretLeakFlushEvery),
 		}
 	}, s.logger)
+	s.apiRouter.SetSecretLeakChecker(detector)
+	return detector
 }

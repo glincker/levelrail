@@ -27,7 +27,10 @@
     "connector_route": "Pasa por tu túnel.",
     "existing_certificate": "Certificado público emitido.",
     "no_evidence": "Aún sin comprobar.",
-    "tailnet_address": "Se detectó una dirección de tailnet."
+    "tailnet_address": "Se detectó una dirección de tailnet.",
+    "behind_nat_dns_provider": "Detrás de NAT. La validación DNS usa tu proveedor DNS conectado.",
+    "ports_unreachable_dns_provider": "Los puertos públicos no son accesibles. Se usa la validación DNS.",
+    "dns01_failed": "La validación DNS falló. Se volvió a la validación HTTP. Elige Automático para reintentar."
   },
   "help": {
     "auto": "Detección automática.",
@@ -66,7 +69,11 @@
     "use": "Usar {{domain}}",
     "publish": "Publicar",
     "checkNow": "Comprobar ahora",
-    "details": "Detalles"
+    "details": "Detalles",
+    "notConnected": "Cuenta de {{provider}} no conectada",
+    "otherAccount": "El DNS de {{zone}} está en {{provider}}, en una cuenta no conectada aquí.",
+    "otherHost": "El DNS de {{zone}} está en {{provider}}. Añade el registro allí.",
+    "fixHint": "Tu cuenta conectada tiene esta zona."
   },
   "tailscaleSettings": "Ajustes de Tailscale"
 }

@@ -5,5 +5,66 @@
   "passwordHint": "Laissez vide pour conserver le mot de passe actuel.",
   "passwordAgain": "Saisissez à nouveau le mot de passe : il serait envoyé à un autre serveur ou d'une autre manière.",
   "submit": "Enregistrer",
-  "saved": "{{name}} enregistré."
+  "saved": "{{name}} enregistré.",
+  "change": {
+    "button": "Changer le mot de passe",
+    "title": "Changer le mot de passe d'un NAS",
+    "subtitle": "Un nouveau mot de passe pour les partages SMB d'un compte. Les partages NFS n'ont pas de mot de passe.",
+    "account": "Compte",
+    "choose": "Choisir un compte",
+    "accountOption": "{{username}} sur {{host}} (partages : {{count}})",
+    "grouping": "Un NAS joint par adresse IP et par nom compte comme deux comptes. Cochez l'autre uniquement s'il s'agit du même compte.",
+    "list": "Partages SMB",
+    "password": "Nouveau mot de passe",
+    "noUndo": "L'ancien mot de passe ne peut être ni relu ni restauré. Le premier partage est enregistré et testé sur le serveur, les autres ne suivent que si ce test réussit.",
+    "restart": "Les applications en cours gardent l'ancien montage jusqu'à leur prochain déploiement ou redémarrage. Rien n'est redémarré pour vous, et une application sur un autre serveur peut tout de même échouer au montage.",
+    "submit": "Changer le mot de passe (partages : {{count}})",
+    "close": "Fermer",
+    "continue": "Changer les autres partages",
+    "running": "Changement des mots de passe. Gardez cette page ouverte.",
+    "tested": "{{name}} a réussi le test avec le nouveau mot de passe.",
+    "portOnly": "Seul le port de {{name}} a été vérifié, le mot de passe n'est donc pas prouvé. {{name}} est déjà enregistré. Changer quand même les autres partages ?",
+    "alreadySaved": "{{name}} contient déjà le nouveau mot de passe. Pour revenir en arrière, recommencez avec l'ancien mot de passe.",
+    "leaveTitle": "Arrêter le changement de mots de passe ?",
+    "leaveBody": "Les partages pas encore enregistrés gardent l'ancien mot de passe. Un enregistrement déjà envoyé peut encore aboutir.",
+    "leave": "Arrêter",
+    "stay": "Continuer",
+    "state": {
+      "running": "Enregistrement",
+      "changed": "Modifié",
+      "refused": "Refusé",
+      "unclear": "Incertain, non renvoyé",
+      "skipped": "Non envoyé"
+    },
+    "skipped": {
+      "edited": "Il a été modifié depuis l'affichage de la liste",
+      "gone": "Il n'existe plus",
+      "unread": "Il n'a pas pu être lu"
+    },
+    "readBack": {
+      "same": "Relu : le partage est là, mais un mot de passe ne peut pas être relu",
+      "edited": "Relu : le partage a été modifié entre-temps",
+      "gone": "Relu : le partage n'existe plus",
+      "failed": "Il n'a pas pu être relu"
+    },
+    "stop": {
+      "test_failed": "Le test de {{name}} a échoué et les autres partages n'ont pas été modifiés. Vérifiez le mot de passe et recommencez.",
+      "test_unclear": "Le test de {{name}} n'a pas donné de réponse claire, les autres partages n'ont donc pas été modifiés.",
+      "port_only": "Seul le port a été vérifié.",
+      "save_failed": "L'enregistrement de {{name}} n'a pas été confirmé, les autres partages n'ont donc pas été modifiés.",
+      "not_configured": "Le serveur ne peut pas stocker de mots de passe sans clé maîtresse, l'opération s'est donc arrêtée.",
+      "denied": "Le serveur a refusé votre compte, l'opération s'est donc arrêtée. Modifier un partage exige l'autorisation write:sensitive.",
+      "rate_limited": "Trop de requêtes, l'opération s'est donc arrêtée. Patientez un instant et recommencez.",
+      "stopped": "L'opération a été arrêtée.",
+      "signed_out": "Votre session a pris fin, l'opération s'est donc arrêtée. Connectez-vous et recommencez."
+    },
+    "apps": {
+      "checking": "Recherche des applications qui utilisent ces partages...",
+      "title": "Redémarrez ou redéployez ces applications pour qu'elles utilisent le nouveau mot de passe :",
+      "none": "Aucune application visible pour vous n'utilise ces partages.",
+      "unchecked": "Non vérifiées : {{names}}",
+      "failed": "Impossible de lister les applications : {{message}}",
+      "skipped": "Les applications qui utilisent ces partages n'ont pas été vérifiées."
+    }
+  }
 }

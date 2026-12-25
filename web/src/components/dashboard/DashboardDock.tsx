@@ -94,7 +94,14 @@ function DockMenu({ onCustomize }: { onCustomize?: () => void }) {
 }
 
 /** The hero's action dock: start something new, then everything waiting as small bubbles. */
-export function DashboardDock({ onCustomize }: { onCustomize?: () => void }) {
+export function DashboardDock({
+  onCustomize,
+  setupInPage = false,
+}: {
+  onCustomize?: () => void
+  /** The page already shows the mode and checklist cards, so their bubbles stay out. */
+  setupInPage?: boolean
+}) {
   const { t } = useTranslation('dashboard')
   const isRoot = useIsRoot()
   return (
@@ -110,10 +117,10 @@ export function DashboardDock({ onCustomize }: { onCustomize?: () => void }) {
       />
       <span className="flex items-center empty:hidden max-sm:ml-auto">
         <Suspense fallback={null}>
-          <DashboardNotices bubble />
-          {isRoot ? <QuickstartBubble /> : null}
+          <DashboardNotices bubble warningsOnly={setupInPage} />
+          {isRoot && !setupInPage ? <QuickstartBubble /> : null}
         </Suspense>
-        <ModeCard bubble />
+        {setupInPage ? null : <ModeCard bubble />}
         <DockMenu onCustomize={onCustomize} />
       </span>
     </div>

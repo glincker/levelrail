@@ -1,8 +1,10 @@
+import { ApprovalRemoves } from '../../components/apps/ApprovalRemoves'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 import { useState } from 'react'
 import { digestOfImage, unpinnedImage } from '../../lib/imageDigest'
 import { PinnedDigestBadge } from '../../components/PinnedDigestBadge'
+import { ApprovalComposeChange } from '../../components/deploy/ApprovalComposeChange'
 import { ApprovalPrompt } from '../../components/deploy/ApprovalPrompt'
 import { useTranslation } from 'react-i18next'
 import { GavelGlassIcon } from '@thesvg/ui-react'
@@ -15,7 +17,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { DeployApprovalStatusBadge } from '@/components/deploy/DeployApprovalStatusBadge'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { isAgentHeld } from '../../lib/agentOperator'
+import { heldTarget, isAgentHeld } from '../../lib/agentOperator'
 import {
   Select,
   SelectContent,
@@ -70,7 +72,16 @@ function RequestedBy({
   approval,
 }: Readonly<{ approval: DeployApprovalResource }>) {
   const { t } = useTranslation('agentIdentities')
-  if (!isAgentHeld(approval)) return <>{approval.requested_by_name}</>
+  if (!isAgentHeld(approval)) {
+    // A parked delete names what else it removes, so the approver sees it.
+    return (
+      <span className="flex flex-col gap-0.5">
+        {approval.requested_by_name}
+        <ApprovalRemoves approval={approval} />
+      </span>
+    )
+  }
+  const { path, provider, connection } = heldTarget(approval)
   return (
     <span className="flex flex-col gap-0.5">
       <span className="flex items-center gap-1.5">
@@ -84,8 +95,18 @@ function RequestedBy({
         })}
       </span>
       <span className="font-mono text-xs text-muted-foreground">
-        {approval.held_method} {approval.held_path}
+        {approval.held_method} {path}
       </span>
+      {provider ? (
+        <span className="text-xs text-muted-foreground">
+          {connection === undefined
+            ? t('held.forge', { provider })
+            : t('held.forgeAccount', {
+                provider,
+                connection: connection ?? t('held.defaultAccount'),
+              })}
+        </span>
+      ) : null}
     </span>
   )
 }
@@ -109,6 +130,7 @@ const COLUMNS: ResponsiveColumn<DeployApprovalResource>[] = [
             from {a.source_service_name}
           </span>
         ) : null}
+        <ApprovalComposeChange approval={a} />
       </span>
     ),
   },
@@ -159,6 +181,8 @@ const COLUMNS: ResponsiveColumn<DeployApprovalResource>[] = [
 
 function DeployApprovalsPage() {
   const { t } = useTranslation('common')
+  const { t: tDeploys } = useTranslation('deploys')
+  const { t: tLifecycle } = useTranslation('lifecycle')
   useEnvironmentScope()
   const statusOptions = STATUS_FILTER_VALUES.map((value) => ({
     value,
@@ -173,11 +197,17 @@ function DeployApprovalsPage() {
   function handleApprove(id: string, image: string, serviceName: string) {
     setActingID(id)
     approve.mutate(id, {
-      onSuccess: () => {
-        toast.add({
-          title: `Approved: ${serviceName} now targets ${image}.`,
-          type: 'success',
-        })
+      onSuccess: ({ approval }) => {
+        let title = `Approved: ${serviceName} now targets ${image}.`
+        if (approval.status === 'pending') {
+          title = tDeploys('approvalBanner.recorded', {
+            received: approval.approvals_received ?? 0,
+            required: approval.approvals_required ?? 0,
+          })
+        } else if (approval.action === 'delete_app') {
+          title = tLifecycle('removal.approvedDelete', { app: serviceName })
+        }
+        toast.add({ title, type: 'success' })
       },
       onError: (err) => {
         toast.add({

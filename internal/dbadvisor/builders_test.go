@@ -185,7 +185,7 @@ func TestCleanTextMasksLiteralForms(t *testing.T) {
 			t.Errorf("%s leaked: %q", name, out)
 		}
 	}
-	if got := CleanText("SELECT * FROM t WHERE id = $1 LIMIT 10"); got != "SELECT * FROM t WHERE id = $1 LIMIT 10" {
-		t.Errorf("parameters and short numbers must survive: %q", got)
+	if got := CleanText("SELECT * FROM t WHERE id = $1 LIMIT 10"); got != "SELECT * FROM t WHERE id = $1 LIMIT ?" {
+		t.Errorf("parameters must survive and numbers must not: %q", got)
 	}
 }

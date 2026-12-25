@@ -11,6 +11,9 @@ import (
 
 const memoryUsageMetric = "memory_usage_bytes"
 
+// thresholdLookback is how old the newest sample may be before a rule counts as having no data.
+const thresholdLookback = 60 * time.Second
+
 // MetricsSource is the narrow surface a threshold evaluation needs.
 // *telemetry.Federator satisfies this structurally; a hand-written fake
 // in tests avoids needing a real store for pure evaluation-logic tests.
@@ -22,7 +25,7 @@ type MetricsSource interface {
 // The condition must hold for ForDuration before firing, but one good sample resolves it at once, on purpose: a false resolve is less harmful than a false page.
 func EvaluateThreshold(ctx context.Context, source MetricsSource, r Rule, now time.Time) (Rule, error) {
 	// The short lookback finds only the latest sample; ForDuration is tracked across ticks via PendingSince, not by scanning its range.
-	const lookback = 60 * time.Second
+	const lookback = thresholdLookback
 
 	var samples []telemetry.Sample
 	var replica *int
@@ -54,17 +57,22 @@ func EvaluateThreshold(ctx context.Context, source MetricsSource, r Rule, now ti
 	next.WorstReplica = replica
 
 	if len(samples) == 0 {
+		return applyReading(next, r, nil, now), nil
+	}
+	return applyReading(next, r, &samples[len(samples)-1].Value, now), nil
+}
+
+// applyReading moves a threshold rule by one tick. The live engine and the backtest share it, so both give the same answer.
+func applyReading(next, prev Rule, value *float64, now time.Time) Rule {
+	if value == nil {
 		// No recent data counts as not satisfied, so a silent service does not keep a firing alert alive. LastValue is kept so the last reading stays visible.
 		next.PendingSince = nil
 		next.Firing = false
 		next.FiringSince = nil
-		return next, nil
+		return next
 	}
-
-	latest := samples[len(samples)-1]
-	next.LastValue = &latest.Value
-
-	return advanceState(next, r, satisfies(latest.Value, r.Comparator, r.Threshold), r.ForDuration, now), nil
+	next.LastValue = value
+	return advanceState(next, prev, satisfies(*value, prev.Comparator, prev.Threshold), prev.ForDuration, now)
 }
 
 // advanceState is the pending/firing state machine shared by EvaluateThreshold and EvaluateCrashloop.

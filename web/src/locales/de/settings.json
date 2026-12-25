@@ -205,6 +205,13 @@
     "rowActions": "Actions for {{name}}"
   },
   "hostFirewall": {
+    "nextTitle": "Nächster Schritt",
+    "nextOff": "Die Firewall ist aus, daher filtert dieser Host keine eingehenden Verbindungen.",
+    "keptOpenHelp": "SSH, die Ports der Steuerungsebene und HTTP/3 werden vor dem Einschalten freigegeben, sodass Sie sich nicht aussperren können.",
+    "guide": "Anleitung zur Firewall-Einrichtung",
+    "webFirewall": "Firewall für Webanfragen",
+    "webFirewallHint": "Filtert HTTP-Anfragen an Ihre Apps.",
+    "open": "Öffnen",
     "title": "Host-Firewall",
     "description": "Schaltet die ufw-Firewall dieses Servers ein oder aus. Beim Einschalten werden zuerst SSH, die Ports der Steuerungsebene und HTTP/3 erlaubt, damit Sie sich nicht selbst aussperren.",
     "statusOn": "Ein",
@@ -223,7 +230,6 @@
     "disabledToast": "Firewall ist ausgeschaltet",
     "failedToast": "Firewall konnte nicht geändert werden",
     "sshNote": "SSH läuft auf einem anderen Port? Setzen Sie APP_FIREWALL_SSH_PORTS auf der Steuerungsebene, bevor Sie dies einschalten.",
-    "published": "Veröffentlichte Ports",
     "allowed": "Erlaubt",
     "notAllowed": "Nicht erlaubt",
     "localOnly": "Nur lokal",
@@ -231,7 +237,6 @@
     "notChecked": "Nicht geprüft",
     "statusUnmanaged": "{{backend}} (nur lesend)",
     "statusNone": "Keine Firewall",
-    "guidance": "Befehle, die Sie selbst auf diesem Server prüfen und ausführen. Levelrail führt sie nicht aus.",
     "unmanagedHelp": "Levelrail verwaltet nur ufw und ändert deshalb diese Firewall nicht. Die unten stehenden Ports müssen Ihre Regeln erlauben.",
     "noneHelp": "Es wurde kein Firewall-Werkzeug gefunden, das dieser Prozess lesen kann. Daher ist jeder veröffentlichte Port erreichbar, sofern Ihr Cloud-Anbieter ihn nicht filtert. Installieren Sie ufw, um die Firewall über diese Seite zu verwalten."
   },
@@ -931,7 +936,7 @@
         "azure_devops": [
           "Repositories, die der Inhaber des Tokens lesen kann",
           "Branches und Commits für Deployments",
-          "Webhook-Zustellung für Push-Ereignisse"
+          "Webhook-Zustellung für Push- und Pull-Request-Ereignisse"
         ]
       }
     },
@@ -948,7 +953,7 @@
     "azure_devops": {
       "title": "Azure DevOps",
       "description": "Verbinden Sie eine Azure-DevOps-Organisation mit einem persönlichen Zugriffstoken für das Durchsuchen von Repositories und push-gesteuerte Deployments. Repositories werden als PROJEKT/repo angezeigt.",
-      "banner": "Deployments laufen beim Push. Vorschauen für Pull Requests und Commit-Status sind für Azure DevOps nicht verfügbar."
+      "banner": "Deployments laufen beim Push, und jeder Pull Request kann eine eigene Vorschau mit Link-Kommentar erhalten. Build- und Deployment-Status erscheinen an Commits und offenen Pull Requests."
     }
   },
   "pendingPairings": {
@@ -1270,6 +1275,36 @@
     }
   },
   "channelsPage": {
+    "testAll": {
+      "open": "Alle testen",
+      "title": "Benachrichtigungskanäle testen",
+      "subtitle": "Jeder angehakte Kanal erhält eine echte Nachricht, nacheinander.",
+      "send_one": "{{count}} Testnachricht senden",
+      "send_other": "{{count}} Testnachrichten senden",
+      "confirmTitle_one": "{{count}} Testnachricht senden?",
+      "confirmTitle_other": "{{count}} Testnachrichten senden?",
+      "confirmBody": "Dies sendet echte Nachrichten an: {{names}}.",
+      "pagers": "Pager-Kanäle sind nicht vorausgewählt: Ein Test kann jemanden wecken.",
+      "shared": "{{names}} zeigen dieselbe Adresse, sie erhält je eine Nachricht.",
+      "switched": "Sie haben die Organisation gewechselt, es werden keine Nachrichten mehr gesendet. Schließen und erneut öffnen.",
+      "denied": "Der Server hat die Fortsetzung abgelehnt, die übrigen Tests wurden nicht gesendet.",
+      "progress": "{{done}} von {{total}} getestet. Lassen Sie diese Seite geöffnet.",
+      "summary": "Angenommen: {{accepted}}. Fehlgeschlagen: {{failed}}. Abgelehnt: {{refused}}. Unklar: {{unclear}}. Nicht gesendet: {{notSent}}.",
+      "close": "Schließen",
+      "leaveTitle": "Test abbrechen?",
+      "leaveBody": "Noch nicht erreichte Kanäle werden nicht getestet. Eine laufende Nachricht kann noch ankommen.",
+      "leave": "Abbrechen und verlassen",
+      "stay": "Weiter testen",
+      "state": {
+        "waiting": "Wartet",
+        "sending": "Wird gesendet",
+        "accepted": "Vom Dienst angenommen",
+        "failed": "Fehlgeschlagen",
+        "refused": "Abgelehnt",
+        "unclear": "Unklar, die Nachricht ist vielleicht angekommen",
+        "notSent": "Nicht gesendet"
+      }
+    },
     "timeline": {
       "label": "Letzte Zustellversuche, älteste zuerst",
       "delivered": "Zugestellt",
@@ -1305,7 +1340,12 @@
       "test": "Test",
       "sending": "Wird gesendet...",
       "testOk": "Test-Benachrichtigung gesendet.",
-      "testFailed": "Test-Benachrichtigung fehlgeschlagen."
+      "testFailed": "Test-Benachrichtigung fehlgeschlagen.",
+      "pause": "Pausieren",
+      "resume": "Fortsetzen",
+      "paused": "Kanal \"{{name}}\" pausiert.",
+      "resumed": "Kanal \"{{name}}\" fortgesetzt.",
+      "toggleFailed": "Kanal konnte nicht geändert werden."
     }
   },
   "registryPage": {
@@ -1379,6 +1419,17 @@
         "title": "ACR verbinden",
         "body": "Nutzt Ihre Azure-Verbindung. Geben Sie den Registry-Host ein, zum Beispiel myregistry.azurecr.io."
       }
+    },
+    "update": {
+      "action": "Aktualisieren",
+      "title": "{{name}} aktualisieren",
+      "description": "Anmeldedaten ändern. Apps verweisen über den Namen darauf, ein neuer Name bricht diese Verweise.",
+      "password": "Neues Passwort oder Token",
+      "passwordHint": "Leer lassen, um das gespeicherte zu behalten.",
+      "cancel": "Abbrechen",
+      "save": "Speichern und testen",
+      "saving": "Wird gespeichert...",
+      "saved": "Registry-Zugangsdaten \"{{name}}\" aktualisiert."
     }
   },
   "backupCopies": {
@@ -1467,6 +1518,7 @@
       "drillDeleteAllowed": "Diese Zugangsdaten dürfen Objekte löschen, ein geleakter Schlüssel könnte also Backups löschen. Aktiviere Object Lock oder eine Richtlinie, die Löschen verbietet.",
       "drillDeleteAllowedTitle": "\"{{name}}\": Diese Zugangsdaten können Backups löschen",
       "drillDeleteDenied": "Das Testobjekt konnte nicht gelöscht werden, diese Zugangsdaten können Backups also möglicherweise nicht löschen.",
+      "storage": "Speicher",
       "incremental": "Volume-Backups"
     },
     "encryption": {
@@ -1642,7 +1694,10 @@
       "pending": "Ausstehend",
       "copyLink": "Link kopieren",
       "copied": "Einladungslink kopiert.",
-      "linkGone": "Der Link wurde nur beim Erstellen angezeigt. Widerrufen und neu einladen.",
+      "linkGone": "Der Link wurde nur beim Erstellen angezeigt. Mit „Neuer Link“ erhalten Sie einen weiteren.",
+      "newLink": "Neuer Link",
+      "newLinkFailed": "Für {{email}} konnte kein neuer Link erstellt werden: {{error}}",
+      "newLinkRevoked": "Die alte Einladung für {{email}} ist widerrufen, aber es konnte keine neue erstellt werden: {{error}}",
       "revoke": "Widerrufen"
     }
   },
@@ -1739,7 +1794,6 @@
       "revokedOthers_one": "{{count}} andere Sitzung beendet",
       "revokedOthers_other": "{{count}} andere Sitzungen beendet",
       "devices": "Vertrauenswürdige Geräte",
-      "devicesEmpty": "Keine vertrauenswürdigen Geräte.",
       "deviceRemove": "Entfernen",
       "deviceRemoved": "Vertrauenswürdiges Gerät entfernt",
       "canApprove": "Kann Anmeldungen genehmigen",
@@ -1778,15 +1832,16 @@
         "network_changed": "The network changed since this session signed in.",
         "browser_changed": "The browser changed since this session signed in.",
         "network_and_browser_changed": "The network and browser changed since this session signed in."
-      }
+      },
+      "showAll": "Alle {{total}} Sitzungen anzeigen",
+      "showFewer": "Weniger anzeigen"
     },
     "providers": {
       "title": "Verknüpfte Anmeldeanbieter",
       "description": "Verknüpfen Sie einen Identitätsanbieter, um sich damit anzumelden. Das Verknüpfen braucht diese aktive Sitzung.",
       "none": "Auf dieser Instanz sind keine Anmeldeanbieter aktiviert.",
       "linked": "Verknüpft",
-      "link": "Verknüpfen",
-      "configure": "Anbieter einrichten"
+      "link": "Verknüpfen"
     },
     "tokens": {
       "title": "Meine API-Tokens",
@@ -1798,7 +1853,6 @@
     "access": {
       "title": "Mein Zugriff",
       "description": "Was dieses Konto verwalten kann und was nicht, und welche Berechtigung fehlt, wenn es etwas nicht kann.",
-      "tier": "Zugriffsstufe",
       "tiers": {
         "admin": "Administrator",
         "operator": "Operator",
@@ -1819,9 +1873,6 @@
         "users_and_access": "Benutzer, Rollen und Richtlinien verwalten",
         "platform_settings": "Plattformweite Einstellungen ändern"
       },
-      "colArea": "Fähigkeit",
-      "colStatus": "Status",
-      "colAction": "Aktion",
       "allowed": "Erlaubt",
       "request": "Zugriff anfordern",
       "requestLabel": "Zugriff anfordern für: {{area}}"
@@ -1863,8 +1914,6 @@
     "twoFactor": {
       "title": "Zwei-Faktor-Authentifizierung",
       "description": "Verlangt beim Anmelden zusätzlich zum Passwort einen Code aus einer Authenticator-App.",
-      "enabled_one": "Aktiviert. {{count}} Wiederherstellungscode übrig.",
-      "enabled_other": "Aktiviert. {{count}} Wiederherstellungscodes übrig.",
       "enable": "Zwei-Faktor-Authentifizierung aktivieren",
       "setupTitle": "Zwei-Faktor-Authentifizierung einrichten",
       "setupBody": "Fügen Sie dies einer Authenticator-App hinzu (1Password, Google Authenticator, Authy) und geben Sie dann den 6-stelligen Code ein, den sie anzeigt, zur Bestätigung.",
@@ -1873,6 +1922,7 @@
       "qrLoading": "QR-Code wird geladen",
       "setupKey": "Einrichtungsschlüssel",
       "setupLink": "Oder verwenden Sie diesen Link",
+      "back": "Zurück",
       "codeLabel": "Code aus Ihrer Authenticator-App",
       "codePlaceholder": "123456",
       "recoveryPlaceholder": "xxxx-xxxx-xxxx-xxxx",
@@ -1902,16 +1952,18 @@
       "disableAction": "Deaktivieren",
       "disabling": "Wird deaktiviert...",
       "download": "Herunterladen",
-      "closeWarning": "Diese Codes werden nicht erneut angezeigt. Zuerst kopieren oder herunterladen, dann erneut schließen."
+      "closeWarning": "Diese Codes werden nicht erneut angezeigt. Zuerst kopieren oder herunterladen, dann erneut schließen.",
+      "codesLeft_one": "Noch {{count}} Wiederherstellungscode",
+      "codesLeft_other": "Noch {{count}} Wiederherstellungscodes"
     },
     "photo": {
-      "upload": "Upload photo",
-      "remove": "Remove photo",
-      "input": "Profile photo file",
+      "upload": "Foto hochladen",
+      "remove": "Foto entfernen",
+      "input": "Profilfoto-Datei",
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "change": "Change profile photo",
+      "change": "Profilfoto ändern",
       "gravatarOn": "Use Gravatar"
     },
     "signIn": {
@@ -1927,8 +1979,36 @@
       "enable": "Aktivieren",
       "password": "Passwort",
       "sso": "Single Sign-on",
-      "changeEmail": "E-Mail ändern"
-    }
+      "changeEmail": "E-Mail ändern",
+      "next": "Nächster Schritt",
+      "nextReason": {
+        "twoFactor": "Fügt eine zweite Prüfung hinzu, damit ein gestohlenes Passwort nicht ausreicht.",
+        "passkeys": "Anmelden ohne Passwort, das per Phishing gestohlen werden kann.",
+        "password": "Gibt dir einen zweiten Zugang, falls dein Anbieter ausfällt."
+      },
+      "strength": {
+        "basic": "Grundlegender Schutz",
+        "good": "Guter Schutz",
+        "strong": "Starker Schutz",
+        "unknown": "Schutzniveau unbekannt"
+      },
+      "score": "{{done}} von {{total}} Schutzmaßnahmen aktiv",
+      "setUp": "Einrichten",
+      "setUpLabel": "{{name}} einrichten",
+      "recoveryCodes": "Wiederherstellungscodes",
+      "turnOff": "Deaktivieren",
+      "left": {
+        "todo": "Noch offen: {{items}}",
+        "optional": "Optional: {{items}}",
+        "none": "Alle Schutzmaßnahmen sind aktiv"
+      }
+    },
+    "facts": {
+      "label": "Kontoübersicht",
+      "sessions": "Aktive Sitzungen",
+      "tokens": "API-Tokens"
+    },
+    "railLabel": "Einstellungen und Kontodaten"
   },
   "apiExplorerPage": {
     "title": "API-Explorer",
@@ -2286,6 +2366,18 @@
     }
   },
   "firewallPage": {
+    "railLabel": "Firewall-Status und Links",
+    "statsLabel": "Firewall-Kennzahlen",
+    "statOpen": "Offen zum Internet",
+    "statPublished": "Veröffentlichte Ports",
+    "statRules": "Regeln",
+    "toolNone": "Kein Firewall-Werkzeug sichtbar",
+    "state": {
+      "protected": "Geschützt",
+      "off": "Aus",
+      "unmanaged": "Nicht verwaltet",
+      "unknown": "Unbekannt"
+    },
     "title": "Firewall",
     "description": "Deklarative Host-Firewall-Regeln, abgeglichen mit der Firewall (ufw) dieses Knotens."
   },
@@ -2636,6 +2728,24 @@
     }
   },
   "firewallRules": {
+    "checkStatus": {
+      "ok": "OK",
+      "warn": "Warnung",
+      "fail": "Fehlgeschlagen",
+      "unknown": "Nicht geprüft"
+    },
+    "presets": "Empfohlen",
+    "who": "Wer darf sich verbinden",
+    "whoAnyone": "Alle",
+    "whoPrivate": "Privates Netz",
+    "whoCustom": "Eigene",
+    "range": "Privater Bereich",
+    "summaryPick": "Wählen Sie einen Port, um zu sehen, was diese Regel bewirkt.",
+    "summaryAllow": "Erlaubt {{protocol}}-Port {{port}} von {{source}}.",
+    "summaryDeny": "Blockiert {{protocol}}-Port {{port}} von {{source}}.",
+    "sourceAnyone": "überall",
+    "dockerNote": "Ein Container veröffentlicht diesen Port, und Docker umgeht dabei ufw. Schränken Sie ihn unter Veröffentlichte Ports ein.",
+    "cidr": "Quell-CIDR",
     "liveStatus": "Live-Status der Firewall",
     "liveStatusNote": "Aus der eigenen Vorabprüfung dieses Hosts. Die vollständige Checkliste zur Härtung finden Sie unter Einstellungen, Doctor.",
     "emptyTitle": "Keine Firewall-Regeln konfiguriert",
@@ -2663,8 +2773,6 @@
     "addTitle": "Firewall-Regel hinzufügen",
     "addBody": "Erlauben oder verweigern Sie Datenverkehr zu einem Port, optional beschränkt auf ein Quell-CIDR. Wird beim nächsten Abgleich angewendet.",
     "createdToast": "Firewall-Regel für Port {{port}} erstellt.",
-    "sourceCidr": "Quell-CIDR (optional)",
-    "sourceCidrPlaceholder": "10.0.0.0/24 (leer lassen für beliebige Quelle)",
     "labelOptional": "Bezeichnung (optional)",
     "labelPlaceholder": "Wofür diese Regel gilt",
     "cancel": "Abbrechen",
@@ -2892,13 +3000,6 @@
     "drillIdentity": "Identität für Übungen",
     "identityConfigured": "konfiguriert, Übungen entschlüsseln und stellen vollständig wieder her",
     "identityMissing": "nicht konfiguriert, Übungen prüfen nur Prüfsummen (APP_CONTROL_PLANE_DRILL_IDENTITY_FILE)",
-    "lastGameDay": "Letzter Testtag",
-    "gameDayNever": "nie ausgeführt (levelrail-cli control-plane gameday)",
-    "gameDaySummary": "{{when}}, {{state}}, Wiederherstellung {{rto}}, Datenverlustfenster {{rpo}}{{note}}",
-    "gameDayOver": ", über dem Ziel",
-    "gameDayPassed": "bestanden",
-    "gameDayFailed": "fehlgeschlagen",
-    "gameDayNoRpo": "nicht gemessen",
     "secondCopy": "Zweites Ziel",
     "copySummary": "{{name}}, letzte Kopie {{when}}",
     "copyNever": "{{name}}, noch keine Kopie",
@@ -3061,7 +3162,7 @@
       "callbackLabel": "Callback-URL",
       "callbackCopied": "Kopiert",
       "instanceHelpAzure": "Die Adresse Ihrer Organisation, zum Beispiel https://dev.azure.com/ORG.",
-      "tokenHelpAzure": "Benutzereinstellungen, Persönliche Zugriffstoken, mit dem Umfang Code (Lesen und Schreiben). Das Token wird nie wieder angezeigt."
+      "tokenHelpAzure": "Benutzereinstellungen, Persönliche Zugriffstoken, mit den Umfängen Code (Lesen und Schreiben) und Code (Status). Das Token wird nie wieder angezeigt."
     },
     "token": {
       "title": "Mit einem Token verbinden",
@@ -3743,50 +3844,73 @@
     "saved": "Organization profile saved."
   },
   "imageUpload": {
-    "unsupportedType": "Only PNG or JPEG images work.",
-    "tooLarge": "That image is too large.",
-    "dimensions": "That image has too many pixels.",
-    "invalid": "That file is not a readable image.",
-    "generic": "Upload failed. Try again.",
-    "urlInvalid": "That is not a valid image address.",
-    "urlBlocked": "That address is not allowed.",
-    "urlFetchFailed": "The server could not download that image.",
-    "urlDisabled": "Importing from a URL is turned off.",
-    "fromUrl": "From URL",
-    "urlLabel": "Image address",
+    "unsupportedType": "Nur PNG- oder JPEG-Bilder funktionieren.",
+    "tooLarge": "Das Bild ist zu groß.",
+    "dimensions": "Das Bild hat zu viele Pixel.",
+    "invalid": "Die Datei ist kein lesbares Bild.",
+    "rateLimited": "Zu viele Versuche. Warte kurz und versuche es erneut.",
+    "generic": "Hochladen fehlgeschlagen. Versuche es erneut.",
+    "urlInvalid": "Das ist keine gültige Bildadresse.",
+    "urlBlocked": "Diese Adresse ist nicht erlaubt.",
+    "urlFetchFailed": "Der Server konnte das Bild nicht herunterladen.",
+    "urlDisabled": "Der Import per URL ist ausgeschaltet.",
+    "fromUrl": "Per URL",
+    "urlLabel": "Bildadresse",
     "urlPlaceholder": "https://example.com/photo.png",
-    "import": "Import",
-    "cancel": "Cancel"
+    "import": "Importieren",
+    "cancel": "Abbrechen"
   },
   "avatarPicker": {
-    "title": "Profile photo",
-    "showingPhoto": "Showing: uploaded photo",
-    "showingGravatar": "Showing: your Gravatar",
-    "showingGenerated": "Showing: generated avatar",
-    "upload": "Upload",
-    "gravatar": "Gravatar",
-    "generated": "Generated",
-    "drop": "Drop an image or click to choose",
-    "useGravatar": "Use my Gravatar",
-    "gravatarTip": "How Gravatar works",
-    "gravatarNote": "The server fetches it, your browser never contacts Gravatar. An admin must allow it, and an uploaded photo always wins.",
-    "done": "Done",
-    "styles": {
-      "solid": "Initials",
-      "duotone": "Duotone",
-      "identicon": "Pattern",
-      "rings": "Rings",
-      "stripes": "Stripes",
-      "dots": "Dots"
-    },
+    "title": "Profilfoto",
+    "showingPhoto": "Angezeigt: dein Foto",
+    "showingGravatar": "Angezeigt: dein Gravatar",
+    "showingGenerated": "Angezeigt: generierter Avatar",
+    "preview": "Vorschau",
+    "upload": "Datei",
     "url": "URL",
-    "style": "Style",
-    "paste": "Paste",
-    "fetch": "Fetch",
-    "save": "Save",
-    "cropPreview": "Round crop preview",
-    "gravatarShort": "Use the picture linked to your email.",
-    "gravatarStop": "Turn off Gravatar"
+    "style": "Stil",
+    "gravatar": "Gravatar",
+    "generated": "Generiert",
+    "drop": "Bild hierher ziehen oder klicken",
+    "fileHint": "PNG, JPEG, WebP oder GIF, bis {{max}} MB. Wird in deinem Browser verkleinert.",
+    "unsupported": "Verwende ein PNG-, JPEG-, WebP- oder GIF-Bild.",
+    "move": "Ziehe das Bild an die richtige Stelle oder nutze die Pfeiltasten.",
+    "zoom": "Zoom",
+    "another": "Anderes wählen",
+    "shuffle": "Mischen",
+    "color": "Farbe",
+    "urlHint": "Der Server lädt es einmal herunter und behält eine eigene kleine Kopie. PNG, JPEG oder GIF.",
+    "urlUnsupported": "Dieser Link ist kein PNG, JPEG oder GIF. Speichere das Bild und lade es hoch.",
+    "imported": "Importiert. Das ist jetzt dein Foto.",
+    "paste": "Einfügen",
+    "useGravatar": "Meinen Gravatar verwenden",
+    "gravatarShort": "Verwende das Bild, das mit deiner E-Mail verknüpft ist.",
+    "gravatarStop": "Gravatar ausschalten",
+    "gravatarTip": "So funktioniert Gravatar",
+    "gravatarNote": "Der Server ruft es ab, dein Browser kontaktiert Gravatar nie. Ein Admin muss es erlauben, und ein hochgeladenes Foto hat immer Vorrang.",
+    "save": "Foto speichern",
+    "done": "Fertig",
+    "styles": {
+      "monogram": "Initialen",
+      "aurora": "Polarlicht",
+      "orbit": "Umlaufbahn",
+      "prism": "Prisma",
+      "waves": "Wellen",
+      "bloom": "Blüte",
+      "rails": "Schienen",
+      "pixels": "Pixel",
+      "buddy": "Kumpel"
+    },
+    "colors": {
+      "violet": "Violett",
+      "ocean": "Ozean",
+      "forest": "Wald",
+      "ember": "Glut",
+      "rose": "Rosé",
+      "dusk": "Dämmerung",
+      "mint": "Minze",
+      "graphite": "Graphit"
+    }
   },
   "cpBackupStatus": {
     "title": "Zeitplanstatus",
@@ -3834,6 +3958,8 @@
   "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event",
+  "alertHistoryLoadOlder": "Ältere laden",
+  "alertHistoryLoadingOlder": "Wird geladen...",
   "githubConnect": {
     "confirm": {
       "title": "{{account}} verbinden?",
@@ -3899,5 +4025,25 @@
     "save": "Spiegel speichern",
     "saved": "Image-Spiegel gespeichert",
     "error": "Image-Spiegel konnte nicht gespeichert werden"
+  },
+  "deliveryHistory": {
+    "button": "Verlauf",
+    "title": "Zustellverlauf von \"{{name}}\"",
+    "description": "Letzte Sendeversuche über diesen Kanal, neueste zuerst.",
+    "delivered": "Zugestellt",
+    "failed": "Fehlgeschlagen",
+    "failedOnly": "Nur Fehler ({{n}})",
+    "empty": "Noch keine Zustellungen. Senden Sie einen Test.",
+    "sendTest": "Test senden",
+    "sending": "Wird gesendet...",
+    "testOk": "Testbenachrichtigung gesendet.",
+    "testFailed": "Testbenachrichtigung fehlgeschlagen.",
+    "trigger": {
+      "test": "Test",
+      "deploy-succeeded": "Deployment erfolgreich",
+      "deploy-failed": "Deployment fehlgeschlagen",
+      "alert-fired": "Alarm ausgelöst",
+      "alert-resolved": "Alarm behoben"
+    }
   }
 }

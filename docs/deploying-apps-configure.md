@@ -37,9 +37,19 @@ Changing env vars or secrets does not touch the running container until it resta
 
 Levelrail records what each container was created with (short hashes of env and secret values, plus port, command, entrypoint, and labels) and flags the difference until a restart lands. The dashboard shows an amber **Environment changes pending restart** banner on the Overview page with a one-click restart.
 
-`GET /api/v1/apps/{name}/pending-changes` returns `{ pending, changes: [{ kind: env | secret | config, keys, since }], apply_action }`, with key names only and never values. Rotating a secret counts as a pending `secret` change. Resources and health checks apply live and are not listed. `POST /api/v1/apps/{name}/apply-pending` restarts the app and returns 202. For a container created before this tracking existed, only the `env_dirty` flag is known.
+`GET /api/v1/apps/{name}/pending-changes` returns `{ pending, changes: [{ kind: env | secret | config | shared, keys, since }], apply_action }`, with key names only and never values. Rotating a secret counts as a pending `secret` change. `shared` names variables and secrets the app takes from its organization, project, environment or an integration; they are named once the running release was started by a version that keeps its settings, before that the entry has no names. Resources and health checks apply live and are not listed. `POST /api/v1/apps/{name}/apply-pending` restarts the app and returns 202. For a container created before this tracking existed, only the `env_dirty` flag is known.
 
 From the CLI, `apps status NAME` prints a "pending changes" line, and `apps env import` and `apps secrets set` print "N changes pending". Apply them with `levelrail-cli apps apply NAME`, or pass `--apply` to the command that made the change. The MCP tool is `get_app_pending_changes`.
+
+In a protected environment the answer also has `released`: when the running settings were released, what waits, and whether you may release it with a start. See [Released settings and saved changes](/environments#released-settings-and-saved-changes).
+
+To apply every app that waits, run `levelrail-cli apps apply --all`. It lists each app with the names that wait (never values) and since when, asks for confirmation, then restarts them one at a time and waits for each to be healthy.
+
+- `--dry-run` only lists. `--yes` skips the question and is required without a terminal. `--timeout` bounds each app (default `APP_RESTART_WAIT_TIMEOUT`, then 10m).
+- It stops at the first app that fails, or whose health cannot be confirmed (an app from before change tracking). Run it again to continue.
+- Apps in a protected environment are refused and listed. Apps with a rollout in progress are left alone.
+- It exits non-zero when an app failed, was denied or could not be checked. `APP_APPLY_ALL_CONCURRENCY` (default 4) limits how many apps are read at once.
+- Changes to shared variables are not seen as pending. Use `levelrail-cli shared-env set ... --apply` for those.
 
 ### App timeline
 
@@ -134,7 +144,7 @@ Four optional dimensions, each independent. A dimension you leave off runs unbou
 | `swap_memory_bytes` | Memory plus swap combined (Docker's `MemorySwap`) | Bytes, at least the memory limit when both are set |
 | `cpuset_cpus` | Pin to specific cores | `"0-3"` or `"0,2"` |
 
-Set them on the **Resources** tab, in `app.yaml`, or with `PUT /api/v1/apps/{name}`. New limits are applied live: right after the save, they are pushed to every running replica through the Docker Engine API's `ContainerUpdate`, with no recreate. The response's `resources_applied_live` says whether the push reached at least one replica. With no container running, the values are saved and take effect on the next create, and the dashboard shows a "restart required" toast.
+Set them on the **Resources** tab, in `app.yaml`, or with `PUT /api/v1/apps/{name}`. Saving on the tab keeps the fields it does not show, such as GPU and shared memory. New limits are applied live: right after the save, they are pushed to every running replica through the Docker Engine API's `ContainerUpdate`, with no recreate. The response's `resources_applied_live` says whether the push reached at least one replica. With no container running, the values are saved and take effect on the next create, and the dashboard shows a "restart required" toast.
 
 <img src="/assets/screenshots/app-resources-light.png" alt="Levelrail app resources tab" className="block dark:hidden" />
 <img src="/assets/screenshots/app-resources.png" alt="Levelrail app resources tab" className="hidden dark:block" />

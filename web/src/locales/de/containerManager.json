@@ -21,7 +21,13 @@
     "removed": "Image {{name}} entfernt.",
     "actionsFor": "Aktionen für {{name}}",
     "emptyTitle": "Keine Images",
-    "emptyDescription": "Auf diesem Node gibt es noch keine Images."
+    "emptyDescription": "Auf diesem Node gibt es noch keine Images.",
+    "retry": "Erneut versuchen",
+    "filter": "Nach Tag filtern",
+    "noMatch": "Keine Images passen zu diesem Tag.",
+    "copy": "Image-Referenz kopieren",
+    "copied": "Image-Referenz kopiert.",
+    "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen."
   },
   "events": {
     "title": "Docker-Ereignisse",

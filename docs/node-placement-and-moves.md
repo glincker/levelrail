@@ -102,7 +102,7 @@ While the target comes up, ingress holds incoming requests instead of failing th
 
 ### The old copy stays on the source
 
-A successful move never deletes the data on the server it left, so you have a fallback. This covers both kinds of move and both apps and databases. The finished move's last step (`nodes move --wait`, `nodes moves`) names the node and the volumes, and `apps set-node --with-volumes` prints the same. Deleting the app or database afterwards removes that old copy only with `delete_data`. `levelrail-cli volumes-orphaned` lists these copies and `volumes-orphaned-cleanup --node <node id>` removes app copies. Database volumes (`db-*`) are locked there: they are removed by deleting the database with `delete_data`.
+A successful move never deletes the data on the server it left, so you have a fallback. This covers both kinds of move and both apps and databases. The finished move's last step (`nodes move --wait`, `nodes moves`) names the node and the volumes, and `apps set-node --with-volumes` prints the same. Deleting the app or database afterwards removes that old copy only with `delete_data`. `levelrail-cli volumes-orphaned` lists these copies and `volumes-orphaned-cleanup --node <node id>` removes app copies. Database volumes (`db-*`) are locked there while the database exists or can still be restored, and always on another server: remove them by deleting the database with `delete_data`.
 
 Remove an app's old copy once the new copy is good, with `levelrail-cli volumes-orphaned-cleanup --names <volume>` (add `--node <node id>` for another server). A database's old copy goes when you delete the database with `delete_data`.
 
@@ -258,6 +258,8 @@ Every step is recorded on a `store.AppVolumeMove` row. Poll with `GET /apps/{nam
 - `move_volume:app-<name>-cache: succeeded`
 - `move_volume:app-<name>-uploads: failed`
 - (nothing past that)
+
+Only one move of an app runs at a time, a second one is refused with a 409. If the control plane restarts during a move, the move is recorded as failed at the step it reached and the app stays stopped. Start it where its files are complete, or finish the move, on the Recover page or with [`levelrail-cli recover interrupted`](/recovery#moves-and-restores-a-restart-cut-off).
 
 <Warning>
 There is no health gate after the move. If any step before the placement change fails, the app is started again on its source node (a `resume_on_source` step) and `node_id` stays the same. An app that was stopped before the move stays stopped. A destination volume that already holds files is copied aside first, checked against the source file count and size, and put back on failure (see [volume restores](/restore-and-retention#what-a-volume-restore-does)). Retrying is safe: archiving is read-only. Clean up unreferenced volumes on the destination by hand if needed.

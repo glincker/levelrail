@@ -62,8 +62,17 @@ func (rt *Router) cutoverRunner() *cutover.Runner {
 	return &cutover.Runner{Store: cutover.DBStore{DB: rows}, Deps: rt.cutoverDeps(), Cfg: rt.cutoverConfig(), Log: rt.logger}
 }
 
+// cutoverRunContext outlives the request but keeps who started the run: only a root start may reach
+// added Cloudflare accounts. An unreadable run counts as not root.
+func cutoverRunContext(runner *cutover.Runner, id string) context.Context {
+	ctx := context.Background()
+	run, err := runner.Store.Get(ctx, id)
+	root := err == nil && run.DNSWrite
+	return withCloudflareCaller(ctx, func() bool { return root })
+}
+
 func (rt *Router) launchCutover(runner *cutover.Runner, id string) {
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(cutoverRunContext(runner, id))
 	w := &cutoverWorker{cancel: cancel, done: make(chan struct{})}
 	rt.cutover.mu.Lock()
 	if rt.cutover.workers == nil {

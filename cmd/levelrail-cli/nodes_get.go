@@ -30,7 +30,7 @@ func runNodesGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get node %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, node, func() { printNodeHuman(stdout, node) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, node, func() { printNodeHuman(stdout, prog, node) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
@@ -42,6 +42,7 @@ func nodesGetUsage(prog string) string {
   %[1]s nodes get <id|name> [flags]
 
 Shows one node's current state: address, labels and the apps and databases placed on it.
+The state says what the server is doing, and for a delete that failed what to run next.
 
 Flags:
   --token string          API token (default: %[2]s env var, then the credentials file)

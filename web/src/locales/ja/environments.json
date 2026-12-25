@@ -104,6 +104,36 @@
     "cancel": "キャンセル",
     "confirm": "削除する"
   },
+  "sharedApply": {
+    "pending_other": "{{count}} 件のアプリがまだ古い値で実行されています: {{apps}}。",
+    "hidden_other": "閲覧権限のないアプリが少なくとも {{count}} 件これらの変数を使用していますが、再起動されません。",
+    "buildTime": "ビルド時に埋め込まれる変数: {{keys}}。再起動では反映されないため、使用しているアプリを再デプロイしてください。",
+    "blocked": "実行中の再起動が終わるまでお待ちください。",
+    "alsoPending": "再起動すると、アプリの他の保留中の変更も適用されます。",
+    "restart": "1 件ずつ再起動",
+    "retry": "残りを再起動",
+    "keepOpen": "再起動が完了するまで、このページを開いたままにしてください。",
+    "checkFailed": "保存しましたが、変更した変数を使用するアプリを確認できませんでした。手動で再起動してください。{{error}}",
+    "state": {
+      "waiting": "待機中",
+      "restarting": "再起動中",
+      "healthy": "正常",
+      "skipped_stopped": "スキップ（停止中）",
+      "skipped_protected": "スキップ（保護中）",
+      "refused": "拒否されました",
+      "failed": "失敗",
+      "not_restarted": "未再起動"
+    },
+    "reason": {
+      "environment": "環境が保護されているか、読み取れません。",
+      "environments": "保護された環境を確認できませんでした: {{detail}}",
+      "app": "アプリは保護されています。",
+      "noRecord": "サーバーに再起動のデプロイ記録がありません。",
+      "timeout": "時間内に正常になりませんでした。",
+      "unhealthy": "再起動の結果は {{detail}} でした。",
+      "stoppedAfter": "{{detail}} が失敗したため停止しました。"
+    }
+  },
   "promoteSoak": {
     "passed": "必要な正常稼働時間 {{required}} を満たしています。",
     "waiting": "ソースは {{healthy}} の間、正常かつ変更なしです。プロモーションには {{required}} が必要で、残り {{remaining}} です。",
@@ -205,6 +235,30 @@
       "summary": "各アプリは以前に実行していたイメージに戻ります。"
     },
     "undo_of": "{{time}}のプロモーションを取り消し",
-    "undo_of_earlier": "以前のプロモーションを取り消し"
+    "undo_of_earlier": "以前のプロモーションを取り消し",
+    "emptyAction": "{{env}} から昇格"
+  },
+  "panel": {
+    "title": "環境",
+    "compare": "比較",
+    "ladder": "dev、staging、production を作成",
+    "ladderFailed": "環境を作成できませんでした",
+    "empty": "環境はまだありません。staging や production を作成し、各アプリの概要ページから割り当てます。",
+    "protected": "保護",
+    "default": "デフォルト",
+    "makeDefault": "デフォルトにする",
+    "makeDefaultLabel": "{{name}} をデフォルト環境にする",
+    "defaultSet": "{{name}} がデフォルトになりました"
+  },
+  "create": {
+    "title": "新しい環境",
+    "description": "このプロジェクトの staging や production などのラベルです。アプリの概要ページから割り当てます。",
+    "submit": "環境を作成",
+    "pending": "作成中...",
+    "name": "名前",
+    "placeholder": "例: staging",
+    "protected": "保護: この環境のアプリへのデプロイ、ロールバック、昇格の前に確認を求める",
+    "created": "環境「{{name}}」を作成しました。",
+    "taken": "このプロジェクトには同じ名前の環境がすでにあります。"
   }
 }

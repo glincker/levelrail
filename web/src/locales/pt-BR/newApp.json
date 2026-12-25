@@ -294,7 +294,12 @@
     "createSelected_many": "Criar um app para cada pacote selecionado ({{count}})",
     "createSelected_other": "Criar um app para cada pacote selecionado ({{count}})",
     "createSelected_zero": "Criar um app para cada pacote selecionado",
-    "envNote": "As variáveis de ambiente obrigatórias não são pedidas aqui. Adicione-as em cada app e faça um novo deploy."
+    "analyzing": "Lendo o pacote...",
+    "envNeeded": "{{name}} precisa destas variáveis para poder iniciar.",
+    "createOne": "Criar {{name}}",
+    "skipEnv": "Pular por enquanto",
+    "skipHint": "Se pular, adicione-as no app e faça um novo deploy.",
+    "envNote": "Pacotes com variáveis obrigatórias faltando pedem os valores antes de o app ser criado."
   },
   "plan": {
     "title": "Plano de importação",
@@ -440,7 +445,12 @@
     "portFromImage": "A imagem declara a porta {{ports}}.",
     "portNotExposed": "A imagem declara a porta {{ports}}, não a {{port}}. Verifique se o app escuta na {{port}}.",
     "registryAdd": "Adicionar login do registro",
-    "registryAttached": "O login {{name}} será usado para baixar esta imagem. Esta verificação lê de forma anônima, então o aviso pode continuar."
+    "registryAttached": "O login {{name}} será usado para baixar esta imagem. Esta verificação lê de forma anônima, então o aviso pode continuar.",
+    "nameFormat": "Use letras minúsculas, dígitos e hifens, começando com uma letra.",
+    "nameTooLong": "Use no máximo 63 caracteres.",
+    "namePreviewSuffix": "Nomes terminados em -pr-<number> são reservados para prévias de pull requests.",
+    "nameCanarySuffix": "Nomes terminados em --canary são reservados para versões canary.",
+    "nameUse": "Usar {{name}}"
   },
   "upload": {
     "title": "Fazer deploy a partir do seu computador",
@@ -456,6 +466,23 @@
     "hideToken": "Já copiei, ocultar",
     "createFailed": "Não foi possível criar um token: {{reason}}",
     "openTokens": "Crie um em Configurações"
+  },
+  "zipApp": {
+    "cardTitle": "Recompilar a partir de um novo zip",
+    "cardDescription": "Envie um novo .zip do código-fonte para compilar e implantar.",
+    "file": "Código em .zip",
+    "name": "Nome do app",
+    "port": "Porta",
+    "build": "Compilação",
+    "auto": "Detecção automática",
+    "dockerfile": "Dockerfile",
+    "create": "Criar e compilar",
+    "rebuild": "Enviar e recompilar",
+    "hint": "Tudo o que está no zip é enviado, então deixe de fora segredos e pastas de dependências.",
+    "notZip": "Escolha um arquivo .zip.",
+    "tooLarge": "Este zip excede os limites de envio. Remova arquivos grandes desnecessários ou peça a um administrador para aumentar os limites.",
+    "done": "Envio recebido e compilação iniciada. Acompanhe o resultado no histórico de implantações.",
+    "orCli": "Ou use a CLI na pasta do seu projeto."
   },
   "drop": {
     "cardTitle": "Publicar soltando uma pasta",
@@ -561,6 +588,10 @@
       "connect": "Conectar uma conta",
       "useToken": "Usar um token de deploy",
       "tokenLabel": "Token de deploy",
+      "tokenHint": {
+        "bitbucket": "Use um token de acesso com leitura no repositório, ou um token de API no formato e-mail:token.",
+        "azure": "Use um token de acesso pessoal com permissão Code (Read)."
+      },
       "tokenApply": "Pré-visualizar",
       "continue": "Continuar"
     },
@@ -590,10 +621,12 @@
       "directory": "Diretório",
       "buildType": "Tipo de build",
       "deploy": "Fazer deploy",
-      "deploying": "Fazendo deploy..."
+      "deploying": "Fazendo deploy...",
+      "size": "Memória"
     },
     "pushOn": "Faz deploy a cada push.",
-    "pushOff": "Os pushes não farão deploy."
+    "pushOff": "Os pushes não farão deploy.",
+    "memoryNote": "Até {{memory}} MB de memória."
   },
   "deployOptions": {
     "title": "Opções de deploy",
@@ -668,7 +701,7 @@
     },
     "computer": {
       "title": "Do seu computador",
-      "hint": "Faça deploy de uma pasta com a CLI."
+      "hint": "Envie um zip ou use a CLI."
     }
   },
   "deployButton": {
@@ -780,5 +813,16 @@
     "short": "Copiar link",
     "copy": "Copiar um link para esta visualização",
     "copied": "Link copiado"
+  },
+  "envPaste": {
+    "open": "Colar arquivo dotenv",
+    "label": "Variáveis em linhas KEY=value",
+    "cancel": "Cancelar",
+    "badKey": "Os nomes usam letras, números e sublinhados, e não podem começar com um número.",
+    "add_one": "Adicionar {{count}} variável",
+    "add_many": "Adicionar {{count}} variáveis",
+    "add_other": "Adicionar {{count}} variáveis",
+    "added": "Variáveis adicionadas",
+    "remove": "Remover {{key}}"
   }
 }

@@ -14,7 +14,7 @@ import {
 } from '../../queries/firewallEdge'
 import { DangerZoneCard } from './DangerZoneCard'
 
-const DURATIONS = [15, 60, 240, 720, 1440]
+const HOURS = [1, 6, 24]
 
 /** AttackModeCard is the Danger Zone switch: tighten every limit instance wide for a bounded time, optionally challenging every visitor. */
 export function AttackModeCard() {
@@ -88,9 +88,9 @@ export function AttackModeCard() {
             <RuleSelect
               aria-label={t('attack.duration')}
               value={String(minutes)}
-              options={DURATIONS.map((m) => ({
-                value: String(m),
-                label: t('attack.minutes', { count: m }),
+              options={HOURS.map((h) => ({
+                value: String(h * 60),
+                label: t('attack.hours', { count: h }),
               }))}
               onChange={(e) => setMinutes(Number(e.target.value))}
             />
@@ -117,7 +117,7 @@ export function AttackModeCard() {
         open={confirm}
         onOpenChange={setConfirm}
         title={t('attack.confirmTitle')}
-        description={t('attack.confirmHelp', { minutes })}
+        description={t('attack.confirmHelpHours', { count: minutes / 60 })}
         consequences={[
           t('attack.consequenceLimits'),
           challenge

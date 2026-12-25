@@ -17,6 +17,11 @@ func (s orphanSource) ListDesiredServices(ctx context.Context) ([]store.DesiredS
 	return s.rt.apps.ListDesiredServices(ctx)
 }
 
+// ReleasedVolumes implements orphans.ReleasedVolumeSource.
+func (s orphanSource) ReleasedVolumes(ctx context.Context) (map[string][]string, error) {
+	return s.rt.releasedVolumes(ctx)
+}
+
 func (s orphanSource) ListDesiredDatabases(ctx context.Context) ([]store.DesiredDatabase, error) {
 	return s.rt.databases.ListDesiredDatabases(ctx)
 }

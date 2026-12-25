@@ -8,8 +8,6 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
-	"os"
-	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -29,12 +27,7 @@ var (
 
 // EndpointPrivateAllowed reports whether the operator enabled internal destinations.
 func EndpointPrivateAllowed() bool {
-	for _, name := range []string{EndpointAllowPrivateEnv, netguard.AllowPrivateEnv} {
-		if v, err := strconv.ParseBool(os.Getenv(name)); err == nil && v {
-			return true
-		}
-	}
-	return false
+	return netguard.Allowed(EndpointAllowPrivateEnv) || netguard.Allowed(netguard.AllowPrivateEnv)
 }
 
 var alwaysBlocked = []netip.Prefix{
@@ -94,7 +87,7 @@ func newEndpointTransport(dialTimeout, headerTimeout time.Duration) *http.Transp
 	d := &net.Dialer{Timeout: dialTimeout, KeepAlive: 30 * time.Second, Control: endpointDialControl}
 	return &http.Transport{
 		Proxy:                 nil,
-		DialContext:           d.DialContext,
+		DialContext:           netguard.LiveDial(d),
 		ResponseHeaderTimeout: max(headerTimeout, 0),
 		TLSHandshakeTimeout:   10 * time.Second,
 		MaxIdleConnsPerHost:   16,

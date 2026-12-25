@@ -28,6 +28,8 @@ import {
   type DnsRecordSuggestion,
   type ServerAddress,
 } from '../../queries/serverAddress'
+import { proxyIntegrationQueryOptions } from '../../queries/proxyIntegration'
+import { loginOptionsQueryOptions } from '../../queries/signIn'
 import { DomainDnsStatusBadge } from '../DomainDnsStatusBadge'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
@@ -290,6 +292,37 @@ export function ServerAddressLine() {
   )
 }
 
+// A NAS keeps 80 and 443 for itself, so say where we listen and offer the tunnel.
+function NasPortsLine() {
+  const { t } = useTranslation('domains')
+  const { data: options } = useQuery(loginOptionsQueryOptions())
+  const nas = options?.install_kind === 'synology'
+  const { data: proxy } = useQuery({
+    ...proxyIntegrationQueryOptions(),
+    enabled: nas,
+  })
+  const ingress = proxy?.ingress
+  const dashboard = ingress?.dashboard_addr.split(':').pop()
+  if (!nas || !ingress || !dashboard) return null
+  const { http_port: http, https_port: https } = ingress
+  if (!http || !https || http === 80 || https === 443) return null
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <p className="min-w-0 text-sm">
+        {t('serverAddress.nasPorts', { http, https, dashboard })}
+      </p>
+      <Button
+        size="sm"
+        variant="outline"
+        render={<a href="/settings/cloudflare-tunnel" />}
+        nativeButton={false}
+      >
+        {t('serverAddress.nasTunnel')}
+      </Button>
+    </div>
+  )
+}
+
 export function ServerAddressDetails() {
   const { t } = useTranslation('domains')
   const { data, isLoading } = useServerAddress()
@@ -304,6 +337,7 @@ export function ServerAddressDetails() {
         </Badge>
       </div>
       <Notes data={data} />
+      <NasPortsLine />
       <OverrideForm
         key={`${data.override.ipv4 ?? ''}-${data.override.ipv6 ?? ''}`}
         data={data}

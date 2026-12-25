@@ -1,0 +1,708 @@
+/* The floating first run card: its lift, the drifting field behind it and the change between steps. */
+
+/* One azure for every accent on the stage, and surfaces that lean the same way. */
+.onboarding-stage {
+  --stage-navy: oklch(0.3 0.09 255);
+  --stage-accent: var(--glinr-accent-solid);
+  --stage-solid: oklch(1 0 0);
+  --stage-glass: 80%;
+  --stage-wall: oklch(0.95 0.022 240);
+  --stage-deep: oklch(0.62 0.13 245);
+  --stage-dust: oklch(1 0 0);
+  --stage-beam: oklch(1 0 0);
+  --stage-shade: oklch(0.72 0.07 245);
+  --card: color-mix(in oklab, var(--stage-accent) 4%, oklch(1 0 0));
+  --primary: var(--stage-accent);
+  --primary-foreground: var(--glinr-accent-ink);
+  --state-accent: var(--stage-accent);
+  --brand-link: var(--stage-accent);
+  --ring: var(--stage-accent);
+}
+.dark .onboarding-stage {
+  --stage-solid: oklch(0.165 0.028 252);
+  --stage-glass: 78%;
+  --stage-wall: oklch(0.17 0.04 255);
+  --stage-deep: oklch(0.38 0.13 262);
+  --stage-dust: oklch(0.85 0.09 235);
+  --stage-beam: var(--stage-accent);
+  --stage-shade: oklch(0.09 0.03 260);
+  --card: oklch(0.215 0.032 250);
+}
+
+.onboarding-field {
+  background:
+    radial-gradient(
+      70% 80% at 80% 10%,
+      color-mix(in oklab, var(--stage-accent) 50%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      65% 75% at 10% 95%,
+      color-mix(in oklab, var(--stage-navy) 60%, transparent),
+      transparent
+    ),
+    color-mix(in oklab, var(--stage-accent) 18%, var(--background));
+}
+
+/* Above the card shadow, which would darken them, and the welcome layer, which would take their clicks. */
+.onboarding-stage > :is(header, footer) {
+  position: relative;
+  z-index: 20;
+}
+/* Muted text gets lost on the coloured field, so what stands outside the card uses the full ink. */
+.onboarding-stage > :is(header, footer) :is(a, button, span, p) {
+  color: var(--foreground);
+}
+
+/* The framed stage of one step: wall, spotlight, plinth, edge. */
+.onboarding-scene {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--stage-accent) 20%, var(--stage-wall)),
+    var(--stage-wall) 58%,
+    color-mix(in oklab, var(--stage-accent) 26%, var(--stage-wall))
+  );
+}
+.onboarding-scene > div {
+  pointer-events: none;
+}
+.onboarding-scene-light {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(
+      34% 30% at 50% 47%,
+      color-mix(in oklab, var(--stage-beam) 62%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      30% 26% at 24% 24%,
+      color-mix(in oklab, var(--stage-accent) 42%, transparent),
+      transparent
+    );
+}
+.onboarding-scene-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    85% 80% at 50% 46%,
+    transparent 55%,
+    color-mix(in oklab, var(--stage-shade) 60%, transparent)
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--stage-accent) 26%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--stage-accent) 45%, transparent),
+    inset 0 18px 40px -26px var(--stage-shade);
+}
+
+.onboarding-vignette {
+  background: radial-gradient(
+    80% 80% at 50% 50%,
+    transparent 45%,
+    color-mix(in oklab, var(--stage-shade) 55%, transparent)
+  );
+}
+
+/* Light spills from the lit stage and changes sides with it; the card throws its shadow down and to the right. */
+.onboarding-glow {
+  background: radial-gradient(
+    52% 50% at 60% 68%,
+    color-mix(in oklab, var(--stage-shade) 85%, transparent),
+    transparent
+  );
+}
+.onboarding-glow::before,
+.onboarding-glow::after {
+  --at: 24%;
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    46% 52% at var(--at) 46%,
+    color-mix(in oklab, var(--stage-accent) 55%, transparent),
+    transparent
+  );
+  transition: opacity 560ms ease-out;
+}
+.onboarding-glow::after {
+  --at: 76%;
+}
+[data-layout='art-left'] .onboarding-glow::after,
+[data-layout='art-right'] .onboarding-glow::before {
+  opacity: 0;
+}
+
+.onboarding-card {
+  position: relative;
+  isolation: isolate;
+  box-shadow:
+    0 2px 6px -1px color-mix(in oklab, var(--stage-shade) 80%, transparent),
+    0 22px 44px -14px color-mix(in oklab, var(--stage-shade) 85%, transparent),
+    18px 64px 120px -20px var(--stage-shade),
+    -36px -8px 110px -18px
+      color-mix(in oklab, var(--stage-accent) 50%, transparent);
+}
+/* Glass by tint only: a live backdrop blur over a moving field repaints every frame and flickers. */
+.onboarding-card::before,
+.onboarding-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.onboarding-card::before {
+  z-index: -1;
+  background: linear-gradient(
+    170deg,
+    color-mix(
+      in oklab,
+      color-mix(in oklab, var(--stage-accent) 12%, var(--card))
+        var(--stage-glass),
+      transparent
+    ),
+    color-mix(in oklab, var(--card) calc(var(--stage-glass) + 14%), transparent)
+      55%
+  );
+}
+/* Light caught by the top edge, shade gathered inside the bottom one. */
+.onboarding-card::after {
+  z-index: 1;
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--stage-accent) 40%, transparent),
+    inset 0 14px 28px -20px
+      color-mix(in oklab, var(--stage-accent) 70%, transparent),
+    inset 0 -20px 36px -28px
+      color-mix(in oklab, var(--stage-navy) 80%, transparent);
+}
+
+/* Typing needs a calm ground, not glass. */
+.onboarding-card :is(input:not([type='checkbox'], [type='radio']), textarea) {
+  background-color: var(--stage-solid);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .onboarding-card::before {
+    background: var(--card);
+  }
+}
+
+.onboarding-step {
+  view-transition-name: onboarding-step;
+}
+.onboarding-picture {
+  view-transition-name: onboarding-picture;
+}
+
+/* Only while a step changes, so no other view transition in the app is touched. */
+:root[data-onboarding-step] {
+  &::view-transition-old(root) {
+    display: none;
+  }
+  &::view-transition-new(root) {
+    animation: none;
+  }
+  &::view-transition-group(onboarding-step),
+  &::view-transition-group(onboarding-picture) {
+    overflow: clip;
+  }
+  &::view-transition-old(onboarding-step),
+  &::view-transition-old(onboarding-picture) {
+    animation: onboarding-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  /* The step content rises by itself, so the frame around it must not fade a second time. */
+  &::view-transition-new(onboarding-step) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  &::view-transition-new(onboarding-picture) {
+    animation: onboarding-in 360ms cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
+    mix-blend-mode: normal;
+  }
+}
+
+:root[data-onboarding-step='forward'] {
+  --onboarding-from: 32px;
+  --onboarding-to: -20px;
+}
+:root[data-onboarding-step='back'] {
+  --onboarding-from: -32px;
+  --onboarding-to: 20px;
+}
+
+@keyframes onboarding-out {
+  to {
+    opacity: 0;
+    transform: translateX(var(--onboarding-to));
+  }
+}
+@keyframes onboarding-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--onboarding-from));
+  }
+}
+
+/* A step with another layout. Each layout has names of its own, so nothing is resized: the old parts leave from
+   where they stood and the new ones arrive in place. */
+:root[data-onboarding-swap] {
+  .onboarding-step,
+  .onboarding-picture {
+    view-transition-name: none;
+  }
+  [data-layout='art-left'] {
+    .onboarding-art {
+      view-transition-name: onboarding-art-left;
+    }
+    .onboarding-side {
+      view-transition-name: onboarding-side-right;
+    }
+  }
+  [data-layout='art-right'] {
+    .onboarding-art {
+      view-transition-name: onboarding-art-right;
+    }
+    .onboarding-side {
+      view-transition-name: onboarding-side-left;
+    }
+  }
+  [data-layout='full'] {
+    .onboarding-art {
+      view-transition-name: onboarding-art-full;
+    }
+    .onboarding-side {
+      view-transition-name: onboarding-side-full;
+    }
+  }
+  &::view-transition-old(*) {
+    animation: onboarding-clear 200ms ease-in both;
+  }
+  &::view-transition-new(*) {
+    animation: onboarding-show 360ms ease-out 140ms both;
+  }
+}
+:root[data-onboarding-swap='full']:not([data-onboarding-step='fade']) {
+  &::view-transition-new(onboarding-art-full) {
+    animation: onboarding-bloom 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+/* The lit stage slides across the card. The old picture travels under the new one, so the pair never turns see-through. */
+@media (min-width: 48rem) {
+  :root[data-onboarding-swap='cross']:not([data-onboarding-step='fade']) {
+    /* The free part of the card over the part the picture takes (60/40), less the padding that changes sides. */
+    --onboarding-travel: calc(150% - 0.75rem);
+    &::view-transition-group(onboarding-art-left),
+    &::view-transition-group(onboarding-art-right) {
+      z-index: 1;
+    }
+    &::view-transition-old(onboarding-art-left) {
+      --to: var(--onboarding-travel);
+      animation: onboarding-leave-side 560ms cubic-bezier(0.65, 0, 0.2, 1) both;
+    }
+    &::view-transition-old(onboarding-art-right) {
+      --to: calc(var(--onboarding-travel) * -1);
+      animation: onboarding-leave-side 560ms cubic-bezier(0.65, 0, 0.2, 1) both;
+    }
+    &::view-transition-new(onboarding-art-right) {
+      --from: calc(var(--onboarding-travel) * -1);
+      animation:
+        onboarding-reach-side 560ms cubic-bezier(0.65, 0, 0.2, 1) both,
+        onboarding-show 300ms ease-out 80ms both;
+    }
+    &::view-transition-new(onboarding-art-left) {
+      --from: var(--onboarding-travel);
+      animation:
+        onboarding-reach-side 560ms cubic-bezier(0.65, 0, 0.2, 1) both,
+        onboarding-show 300ms ease-out 80ms both;
+    }
+  }
+}
+@media (min-width: 64rem) {
+  :root[data-onboarding-swap='cross']:not([data-onboarding-step='fade']) {
+    /* 55/45 */
+    --onboarding-travel: calc(122.222% - 0.75rem);
+  }
+}
+@keyframes onboarding-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes onboarding-bloom {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+@keyframes onboarding-leave-side {
+  to {
+    transform: translateX(var(--to));
+  }
+}
+@keyframes onboarding-reach-side {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+
+/* A full card: rings of light leave the plinth, and the floor darkens under the words. */
+.onboarding-halo {
+  position: absolute;
+  inset: 0;
+}
+.onboarding-halo > i {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: min(52rem, 88%);
+  aspect-ratio: 1;
+  margin-left: calc(min(52rem, 88%) / -2);
+  border-radius: 50%;
+  translate: 0 -50%;
+  opacity: 0.35;
+  transform: scale(0.72);
+  background: radial-gradient(
+    closest-side,
+    transparent 72%,
+    color-mix(in oklab, var(--stage-accent) 45%, transparent) 98%,
+    transparent
+  );
+}
+.onboarding-halo > :nth-child(2) {
+  transform: scale(1.02);
+}
+.onboarding-halo > :nth-child(3) {
+  transform: scale(1.36);
+}
+.onboarding-stage[data-effects='full'] .onboarding-halo > i {
+  animation: onboarding-halo 7.5s linear infinite backwards;
+}
+.onboarding-stage[data-effects='full'] .onboarding-halo > :nth-child(2) {
+  animation-delay: -2.5s;
+}
+.onboarding-stage[data-effects='full'] .onboarding-halo > :nth-child(3) {
+  animation-delay: -5s;
+}
+@keyframes onboarding-halo {
+  from {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  30% {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+.onboarding-floor {
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(
+    transparent,
+    color-mix(in oklab, var(--stage-wall) 88%, transparent) 55%,
+    var(--stage-wall)
+  );
+}
+
+/* The card arrives, and its content follows piece by piece. */
+.onboarding-enter {
+  animation: onboarding-enter 620ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes onboarding-enter {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.95);
+  }
+}
+.onboarding-step > div > * > *,
+.onboarding-step fieldset > div > * {
+  animation: onboarding-rise 460ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.onboarding-step > div > * > :nth-child(2),
+.onboarding-step fieldset > div > :nth-child(2) {
+  animation-delay: 70ms;
+}
+.onboarding-step > div > * > :nth-child(3),
+.onboarding-step fieldset > div > :nth-child(3) {
+  animation-delay: 140ms;
+}
+.onboarding-step > div > * > :nth-child(n + 4),
+.onboarding-step fieldset > div > :nth-child(n + 4) {
+  animation-delay: 210ms;
+}
+@keyframes onboarding-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* The mark lands bottom tier first; each tier is a shade and a face, so two shapes share a beat. */
+.onboarding-mark rect {
+  animation: onboarding-tier 760ms cubic-bezier(0.2, 1.25, 0.35, 1) backwards;
+}
+.onboarding-mark rect:nth-of-type(n + 3) {
+  animation-delay: 260ms;
+}
+.onboarding-mark rect:nth-of-type(n + 5) {
+  animation-delay: 520ms;
+}
+/* A pool of light behind the words keeps them readable on any part of the moving field. */
+.onboarding-welcome {
+  background: radial-gradient(
+    44% 46% at 50% 56%,
+    color-mix(in oklab, var(--stage-wall) 82%, transparent),
+    transparent
+  );
+}
+.onboarding-welcome-text {
+  animation: onboarding-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) 900ms backwards;
+}
+.onboarding-welcome-start {
+  animation: onboarding-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) 1050ms
+    backwards;
+}
+@keyframes onboarding-tier {
+  from {
+    opacity: 0;
+    transform: translateY(-120px);
+  }
+}
+
+/* What is picked, typed and finished shows up on the stage. */
+.onboarding-chip {
+  background: color-mix(in oklab, var(--stage-solid) 86%, transparent);
+  box-shadow: var(--glinr-elev-2);
+  animation: onboarding-pop 420ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+.onboarding-marks > * {
+  animation: onboarding-pop 460ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+.onboarding-marks > :nth-child(2) {
+  animation-delay: 80ms;
+}
+.onboarding-marks > :nth-child(3) {
+  animation-delay: 160ms;
+}
+.onboarding-piece {
+  animation: onboarding-pop 620ms cubic-bezier(0.2, 1.4, 0.4, 1) 260ms backwards;
+}
+.onboarding-piece::before {
+  content: '';
+  position: absolute;
+  inset: 10% -10%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--stage-beam) 80%, transparent),
+    transparent
+  );
+  opacity: 0;
+  animation: onboarding-beat 1100ms ease-out 420ms;
+}
+@keyframes onboarding-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.6);
+  }
+}
+@keyframes onboarding-beat {
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+/* Stands on the picture, so it brings its own ground. */
+.onboarding-aside {
+  background: color-mix(in oklab, var(--stage-solid) 86%, transparent);
+  box-shadow: var(--glinr-elev-2);
+}
+/* The words of a full card take the place of the finished parts. */
+[data-layout='full'] .onboarding-piece {
+  display: none;
+}
+/* A full picture stands in the middle of the card, so the paper starts there. */
+.onboarding-burst:has(+ [data-layout='full']) {
+  .onboarding-paper {
+    left: 50%;
+  }
+  .onboarding-burst-light {
+    translate: 12% 0;
+  }
+}
+/* Primes in the selectors keep the paper from falling in a visible pattern. */
+.onboarding-burst-light {
+  position: absolute;
+  inset: -20%;
+  opacity: 0;
+  background: radial-gradient(
+    40% 45% at 38% 50%,
+    color-mix(in oklab, var(--glinr-accent-solid) 38%, transparent),
+    transparent
+  );
+  animation: onboarding-flash 1500ms ease-out 250ms;
+}
+.onboarding-paper {
+  --x: 14vw;
+  --y: -34vh;
+  --turn: 420deg;
+  position: absolute;
+  top: 48%;
+  left: 32%;
+  width: 9px;
+  height: 14px;
+  border-radius: 3px;
+  opacity: 0;
+  background: var(--glinr-accent-solid);
+  animation: onboarding-paper 2600ms cubic-bezier(0.12, 0.75, 0.4, 1) 300ms;
+}
+.onboarding-paper:nth-child(2n) {
+  --turn: -560deg;
+  background: var(--brand-accent);
+}
+.onboarding-paper:nth-child(3n) {
+  width: 7px;
+  height: 7px;
+  background: var(--tone-success-solid);
+}
+.onboarding-paper:nth-child(5n) {
+  background: var(--tone-warning-fg);
+}
+.onboarding-paper:nth-child(7n + 1) {
+  --x: -24vw;
+}
+.onboarding-paper:nth-child(7n + 2) {
+  --x: -12vw;
+}
+.onboarding-paper:nth-child(7n + 3) {
+  --x: 3vw;
+}
+.onboarding-paper:nth-child(7n + 4) {
+  --x: 24vw;
+}
+.onboarding-paper:nth-child(7n + 5) {
+  --x: 37vw;
+}
+.onboarding-paper:nth-child(7n + 6) {
+  --x: 52vw;
+}
+.onboarding-paper:nth-child(5n + 1) {
+  --y: -46vh;
+}
+.onboarding-paper:nth-child(5n + 2) {
+  --y: -20vh;
+  animation-delay: 380ms;
+}
+.onboarding-paper:nth-child(5n + 3) {
+  --y: -40vh;
+  animation-delay: 450ms;
+}
+.onboarding-paper:nth-child(5n + 4) {
+  --y: -28vh;
+}
+@keyframes onboarding-flash {
+  25% {
+    opacity: 1;
+  }
+}
+@keyframes onboarding-paper {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(var(--turn));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1.15), 34vh)
+      rotate(calc(var(--turn) * 2));
+  }
+}
+
+/* Setup is over: the card grows past the viewer and the dashboard comes up behind it. */
+:root[data-onboarding-leave] {
+  .onboarding-step,
+  .onboarding-picture {
+    view-transition-name: none;
+  }
+  .onboarding-card {
+    view-transition-name: onboarding-card;
+  }
+  &::view-transition-old(onboarding-card) {
+    animation: onboarding-open 620ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  &::view-transition-old(root) {
+    animation: onboarding-clear 420ms ease-out 120ms both;
+  }
+  &::view-transition-new(root) {
+    animation: onboarding-arrive 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes onboarding-open {
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+@keyframes onboarding-clear {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes onboarding-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+:root[data-onboarding-step='fade'] {
+  --onboarding-from: 0;
+  --onboarding-to: 0;
+}
+
+/* Calm and simple keep every element in place; the store turns reduced motion into calm. */
+.onboarding-stage:not([data-effects='full']) {
+  .onboarding-enter,
+  .onboarding-step > div > * > *,
+  .onboarding-step fieldset > div > *,
+  .onboarding-mark rect,
+  .onboarding-welcome-text,
+  .onboarding-welcome-start,
+  .onboarding-chip,
+  .onboarding-marks > *,
+  .onboarding-piece,
+  .onboarding-piece::before {
+    animation: none;
+  }
+}
+.onboarding-stage[data-effects='simple'] {
+  .onboarding-card {
+    background: var(--card);
+    box-shadow: var(--glinr-elev-2);
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+  .onboarding-scene {
+    background: color-mix(in oklab, var(--stage-accent) 8%, var(--card));
+  }
+  .onboarding-scene-light,
+  .onboarding-halo,
+  .onboarding-scene-edge {
+    display: none;
+  }
+  .onboarding-welcome {
+    background: none;
+  }
+}

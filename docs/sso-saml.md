@@ -8,8 +8,6 @@ description: "Sign in through Okta, Microsoft Entra ID, Keycloak or any SAML 2.0
 
 Connect one or more SAML 2.0 identity providers (IdPs). For OpenID Connect and OAuth providers see [OAuth and OIDC single sign-on](sso-oidc.md), which has the same group, role and account controls. Each enabled connection adds a button to the sign-in page. Directory groups can decide each person's role, and you can require single sign-on for everyone except root users.
 
-<InlineToc default-open />
-
 ## SCIM provisioning at a glance
 
 SCIM 2.0 provisioning shares the `saml-scim` toggle and the group to role mappings below. Open **Settings, Single sign-on, Directory sync (SCIM)**, copy the base URL `https://<dashboard>/api/v1/scim/v2`, create a token (shown once) and paste both into your IdP. It supports `/Users` and `/Groups` (list, get, create, `PATCH`, delete), deactivation that revokes sessions at once, and the discovery endpoints. Bulk, sorting, ETags and `PUT` are not supported. Full steps, IdP guides and limits: [SCIM provisioning](scim.md).

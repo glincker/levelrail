@@ -64,6 +64,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		rt.createK8sTargetApp(w, r, req)
 		return
 	}
+	r, takeBack := rt.takeBackRequest(r, req.Name)
 	if !rt.requireWildcardDNS01(w, r, req.Domains, nil) {
 		return
 	}
@@ -159,7 +160,12 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A compose stack's name has no service row; taking it would hand the stack to the creator's team.
-	if taken, merr := rt.stackNameTaken(r.Context(), req.Name); merr != nil {
+	groupCtx, gerr := rt.siteGroupContext(r, req.Name)
+	if gerr != nil {
+		rt.internalError(w, "api: create app: check static sites failed", gerr, slog.String("name", req.Name))
+		return
+	}
+	if taken, merr := rt.stackNameTaken(groupCtx, req.Name); merr != nil {
 		rt.internalError(w, "api: create app: check stack name failed", merr, slog.String("name", req.Name))
 		return
 	} else if taken {
@@ -214,6 +220,20 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	if !spec.IsPendingImage(desired.Image) && !rt.policyAdmit(w, r, gate) {
 		return
 	}
+	imageWarning := ""
+	if !spec.IsPendingImage(desired.Image) {
+		// Ownership first, unclaimed: the lookup must not answer about another app's repository.
+		if st, msg := rt.checkFinalImageRepo(r.Context(), req.Name, rt.ownImageRepo(r.Context(), req.Name, desired.Image), false); st != 0 {
+			writeError(w, st, msg)
+			return
+		}
+		candidate := desired
+		candidate.NodeID = req.NodeID
+		var ok bool
+		if imageWarning, ok = rt.admitImage(w, r, store.DesiredService{}, candidate); !ok {
+			return
+		}
+	}
 	// Before admission: a registry round trip must not hold the port lock.
 	resolution, createTrace := rt.resolveCreateImage(r.Context(), &desired)
 
@@ -244,17 +264,21 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	// desired_services, so this ordering is safe even though the service
 	// row below doesn't exist yet.
 	// The checks above ran unlocked; a clone or compose deploy may have taken the name since.
-	if ferr := rt.appNameFree(r.Context(), req.Name); errors.Is(ferr, errAppNameTaken) {
+	if groupCtx, gerr = rt.siteGroupContext(r, req.Name); gerr != nil {
+		rt.internalError(w, "api: create app: recheck static sites failed", gerr, slog.String("name", req.Name))
+		return
+	}
+	if ferr := rt.appNameFree(groupCtx, req.Name); errors.Is(ferr, errAppNameTaken) {
 		rt.writeNameTaken(r.Context(), w, req.Name, "an app with this name already exists")
 		return
 	} else if ferr != nil {
 		rt.internalError(w, "api: create app: recheck name failed", ferr, slog.String("name", req.Name))
 		return
 	}
-	if rt.refuseForeignAppVolumes(w, r, req.Name, req.NodeID, desired.Volumes, false) {
+	if rt.refuseForeignAppVolumes(w, r, req.Name, req.NodeID, desired.Volumes, takeBack) {
 		return
 	}
-	if v := rt.existingVolume(r.Context(), desired); v != "" {
+	if v := rt.existingVolume(r.Context(), desired); v != "" && !takeBack {
 		writeError(w, http.StatusConflict, fmt.Sprintf("volume %q already exists on the node, likely left by an earlier app of this name; remove it or choose another name", v))
 		return
 	}
@@ -362,6 +386,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 
 	if autoDomain != "" {
 		req.AutoDomain = autoDomain
+		rt.approveCreatedLANName(r, req.Name, autoDomain)
 		req.DNS = rt.dnsForAutoDomain(r.Context(), r, req.Name, autoDomain)
 	}
 	rt.redactAppResponse(r.Context(), &req, desired)
@@ -369,7 +394,13 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	rt.autoProtectNewVolumes(r.Context(), nil, []store.DesiredService{desired})
 	rt.changes.Publish(changeApps, req.Name)
 	rt.nudgeReconciler()
-	writeJSON(w, http.StatusCreated, req)
+	writeJSON(w, http.StatusCreated, appCreateResponse{appResource: req, Warning: imageWarning})
+}
+
+// appCreateResponse adds the unverified-image note to a created app.
+type appCreateResponse struct {
+	appResource
+	Warning string `json:"warning,omitempty"`
 }
 
 // resolveCreateImage pins desired's image the way a deploy does (registry

@@ -324,6 +324,9 @@ describe('PreviewDomainCard', () => {
             private_target: true,
             record_value: '10.0.0.5',
             next_actions: ['check the DNS credential'],
+            next_steps: [
+              { id: 'retry_certificate', action: 'check the DNS credential' },
+            ],
           }),
         ),
       'GET /api/v1/users': () => jsonResponse(users(['root'])),
@@ -331,13 +334,38 @@ describe('PreviewDomainCard', () => {
     renderCard()
     expect(await screen.findByText('Failing')).toBeVisible()
     expect(screen.getByText(/points at a private address/)).toBeVisible()
-    expect(screen.getByText('check the DNS credential')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Check again' })).toBeEnabled()
     await waitFor(() => {
       expect(screen.getByLabelText('Name style')).toHaveValue('branch')
     })
     expect(
       screen.getByText('myapp-feature-login.preview.example.com'),
     ).toBeVisible()
+  })
+
+  it('a missing wildcard is one button that confirms setup', async () => {
+    const user = userEvent.setup()
+    const fetchMock = stubFetch({
+      ...common,
+      [`GET ${BASE}/status`]: () =>
+        jsonResponse(
+          enabled({
+            wildcard_record: false,
+            next_steps: [{ id: 'create_wildcard', action: 'run setup' }],
+          }),
+        ),
+      'GET /api/v1/users': () => jsonResponse(users(['root'])),
+      [`POST ${BASE}/setup`]: () => jsonResponse(plan()),
+    })
+    renderCard()
+    await user.click(
+      await screen.findByRole('button', { name: 'Create the wildcard record' }),
+    )
+    await waitFor(() => {
+      expect(setupBodies(fetchMock)).toEqual([
+        { domain: 'preview.example.com', confirm: true, replace: false },
+      ])
+    })
   })
 
   it('turn off asks first, then deletes', async () => {

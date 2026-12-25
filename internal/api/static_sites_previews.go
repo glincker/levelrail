@@ -100,7 +100,7 @@ func (rt *Router) prunePagesPreviews(ctx context.Context, appName, keep string) 
 		byApp[p.PreviewAppID] = p
 	}
 	for _, v := range pagespreviews.Prune(previewEntries(all), limit, keep) {
-		if status, msg := rt.teardownPreviewRecordReason(ctx, byApp[v.PreviewApp], "This preview was removed to stay within the preview limit."); status >= 300 {
+		if status, msg := rt.teardownIdlePreviewRecord(ctx, byApp[v.PreviewApp], "This preview was removed to stay within the preview limit."); status >= 300 {
 			rt.logger.Warn("api: prune previews: teardown failed", slog.String("preview", v.PreviewApp), slog.String("message", msg))
 		}
 	}

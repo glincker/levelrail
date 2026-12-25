@@ -10,7 +10,7 @@
   "attached": "已关联邮件服务商。",
   "attachedDescription": "应用将在下次容器启动时获得 {{vars}}。",
   "attachFailed": "无法关联服务商。",
-  "hint": "添加 SMTP_HOST、SMTP_PORT、SMTP_USERNAME、SMTP_PASSWORD 和 SMTP_FROM。密码不会显示。",
+  "hint": "添加 SMTP_HOST、SMTP_PORT、SMTP_USERNAME、SMTP_PASSWORD 和 SMTP_FROM。密码不会显示。来自模板的应用会使用它自己读取的变量名。",
   "noAccess": "你无权访问邮件服务商。",
   "detach": "解除关联",
   "detaching": "正在解除...",

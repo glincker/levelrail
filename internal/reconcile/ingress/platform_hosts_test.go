@@ -50,3 +50,35 @@ func TestPlatformHostsWinOverServiceClaims(t *testing.T) {
 		})
 	}
 }
+
+type movedDashboardStore struct {
+	*standaloneFakeStore
+	previous []string
+}
+
+func (s movedDashboardStore) PreviousDashboardHosts(context.Context) ([]string, error) {
+	return s.previous, nil
+}
+
+func TestPreviousDashboardHostKeepsServing(t *testing.T) {
+	const dash = "127.0.0.1:8080"
+	fs := &fakeStore{
+		settings: store.IngressSettings{PrimaryDomain: "new.example.com"},
+		services: []store.DesiredService{{Name: "web", Image: "img:v1", Port: 80, Domains: []string{"taken.example.com"}}},
+	}
+	st := movedDashboardStore{
+		standaloneFakeStore: &standaloneFakeStore{fakeStore: fs, standalone: []store.StandaloneDomain{{Domain: "alone.example.com", Target: "10.0.0.5:9000"}}},
+		previous:            []string{"old.example.com", "taken.example.com", "alone.example.com"},
+	}
+	applier := &fakeApplier{}
+	c := New(st, newFakeRuntime(), applier, WithLogger(slog.New(slog.DiscardHandler)), WithDashboardDial(dash))
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatalf("Reconcile: %v", err)
+	}
+	hosts := routeHosts(applier.routes(t))
+	for host, want := range map[string]bool{"new.example.com": true, "old.example.com": true, "taken.example.com": false, "alone.example.com": false} {
+		if got := strings.Contains(hosts[host], `"dial":"`+dash+`"`); got != want {
+			t.Errorf("dashboard served on %s = %v, want %v", host, got, want)
+		}
+	}
+}

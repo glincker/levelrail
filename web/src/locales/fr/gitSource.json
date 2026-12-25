@@ -102,7 +102,8 @@
     "rotateDescription": "Generates a fresh secret and makes it this app's live webhook secret immediately. The current secret keeps verifying for the grace period set in runtime settings (none when it is 0), so update the repository's webhook settings before it ends or deliveries will fail signature verification.",
     "rotateRevokeOld": "Stop the old secret working right now",
     "edit": "Modifier",
-    "disconnect": "Déconnecter"
+    "disconnect": "Déconnecter",
+    "openRepo": "Ouvrir le dépôt"
   },
   "justConnected": {
     "autoRegistered": "Source Git connectée. Un webhook de push a été enregistré automatiquement, aucune configuration manuelle n'est nécessaire.",
@@ -289,6 +290,16 @@
     "provider": "Fournisseur Railpack",
     "providerAuto": "Détecter automatiquement",
     "noCache": "Ignorer le cache de couches pour les builds Dockerfile",
+    "platforms": "Une image pour les serveurs Intel, AMD et ARM",
+    "platformsHint": "Construit chaque type de CPU et range les deux sous un seul tag : l'app change de serveur sans nouveau build.",
+    "platformsBlocked": {
+      "registry_off": "Cela nécessite le registre intégré, et aucun n'est configuré.",
+      "transfer_off": "Cela nécessite que les builds envoient vers le registre intégré. Réglez le transfert ci-dessous sur registry.",
+      "registry_key": "Le registre intégré n'a pas de clé de signature. Définissez APP_REGISTRY_TOKEN_KEY_FILE sur le plan de contrôle et redémarrez-le.",
+      "registry_starting": "Le registre intégré n'accepte pas encore les envois de builds. Vérifiez que le tableau de bord a une adresse publique."
+    },
+    "platformsRecheck": "Vérifier à nouveau",
+    "platformsSetUp": "Configurer le registre",
     "needsGit": "Connectez une source git pour changer le constructeur ou le chemin du Dockerfile.",
     "save": "Enregistrer les paramètres de build",
     "saving": "Enregistrement...",
@@ -301,7 +312,9 @@
       "provider": "Choisissez un fournisseur pris en charge."
     },
     "dockerfilePlaceholder": "Dockerfile",
-    "targetPlaceholder": "runtime"
+    "targetPlaceholder": "runtime",
+    "targetLast": "Dernière étape (par défaut)",
+    "targetMissing": "{{stage}} (absente du Dockerfile)"
   },
   "signing": {
     "title": "Commits signés",
@@ -333,5 +346,14 @@
       "deploy_paths": "Chemins de déploiement",
       "paths_ignored": "Chemins ignorés"
     }
+  },
+  "connectFailed": {
+    "title": "Application « {{name}} » créée, mais le dépôt n'a pas été connecté",
+    "description": "Les push ne déploieront rien tant qu'il n'est pas connecté. {{reason}}",
+    "action": "Connecter le dépôt"
+  },
+  "deliveries": {
+    "refresh": "Actualiser",
+    "failedOnly": "Échecs seulement ({{n}})"
   }
 }

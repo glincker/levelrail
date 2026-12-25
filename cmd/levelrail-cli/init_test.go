@@ -11,7 +11,7 @@ import (
 
 func runInitCLI(t *testing.T, args ...string) (int, string, string) {
 	t.Helper()
-	t.Setenv("HOME", t.TempDir())
+	setTestHome(t, t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	var stdout, stderr bytes.Buffer
 	code := run("acme-cli", append([]string{"init"}, args...), &stdout, &stderr, envMap())

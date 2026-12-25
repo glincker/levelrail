@@ -1,4 +1,5 @@
 {
+  "dnsElsewhere": "DNS for {{zone}} is at {{provider}}, in an account not connected here.",
   "readOnlyNotice": "You have read-only access. Ask an admin for deploy access to change these settings.",
   "authGate": {
     "badgeOn": "Auth gate on",
@@ -248,10 +249,32 @@
     "notReachable": "Not reachable yet.",
     "error": "Could not build the configuration"
   },
+  "hero": {
+    "reach": {
+      "ip": "Reached by server IP {{value}}",
+      "domain": "Reached at {{value}}",
+      "tunnel": "Reached through a Cloudflare tunnel"
+    },
+    "statsLabel": "Domain summary",
+    "statDomains": "Domains",
+    "statAttention": "Need attention",
+    "statExpiring": "Expiring soon",
+    "httpsOn": "On",
+    "httpsOff": "Off"
+  },
+  "next": {
+    "attentionTitle_one": "{{count}} domain needs attention",
+    "attentionTitle_other": "{{count}} domains need attention",
+    "attentionBody": "A certificate, redirect or routing problem was found.",
+    "show": "Show them",
+    "httpsTitle": "Turn on HTTPS",
+    "dashboardTitle": "Give the dashboard its own domain"
+  },
   "page": {
     "title": "Domains",
     "description": "Every domain routed to your apps.",
     "helpLabel": "Domains and ingress guide",
+    "railLabel": "Server access",
     "add": "Add domain",
     "count_one": "{{count}} domain",
     "count_other": "{{count}} domains",
@@ -261,6 +284,7 @@
     "noMatchBody": "Check the spelling or clear the filter.",
     "clearSearch": "Clear filter",
     "col": {
+      "health": "Health",
       "domain": "Domain",
       "app": "App",
       "dns": "DNS",
@@ -330,7 +354,6 @@
       "open": "Open {{domain}} in a new tab",
       "dnsRecord": "Show DNS record",
       "diagnose": "Diagnose",
-      "hideDiagnose": "Hide diagnosis",
       "copy": "Copy domain",
       "copied": "Domain copied",
       "recheck": "Re-check DNS",
@@ -410,6 +433,7 @@
       "target_unavailable": "Not routed: its target is unavailable."
     },
     "filter": {
+      "expiring": "Expiring",
       "label": "Filter by status",
       "all": "All",
       "attention": "Needs attention",
@@ -680,6 +704,8 @@
     "doneLabel": "Done"
   },
   "serverAddress": {
+    "nasPorts": "Ports 80 and 443 belong to the NAS system. Levelrail listens on {{http}} (HTTP), {{https}} (HTTPS) and {{dashboard}} (dashboard).",
+    "nasTunnel": "Set up a tunnel",
     "title": "Server address",
     "ipv4": "IPv4",
     "ipv6": "IPv6",
@@ -707,7 +733,9 @@
     "recordValue": "Value",
     "orInstead": "or instead",
     "recordsNone": "Set a public address to see the record to create.",
-    "dnsStatus": "DNS status"
+    "dnsStatus": "DNS status",
+    "unset": "This server's public address is not set.",
+    "unsetLink": "Set server address"
   },
   "enforcement": {
     "savedNotEnforced": "Saved, not enforced",
@@ -867,16 +895,6 @@
     "reset": "Use server value",
     "saved": "Request size cap saved."
   },
-  "banner": {
-    "description": "Point your own web address at an app. HTTPS certificates are set up for you.",
-    "diagram": {
-      "domain": "app.example.com",
-      "certificate": "certificate",
-      "server": "server",
-      "browser": "browser"
-    },
-    "noAppsAction": "New app"
-  },
   "editor": {
     "title": "Domains",
     "descriptionBefore": "Domains routed to this app through the ingress layer. Platform-wide ACME and primary domain settings live under ",
@@ -956,9 +974,6 @@
     }
   },
   "statusBar": {
-    "label": "Domains status",
-    "httpsOn": "HTTPS enabled",
-    "httpsOff": "HTTPS not enabled",
     "enableHttps": "Enable HTTPS",
     "parked": "{{count}} parked",
     "httpsLabel": "HTTPS",
@@ -1362,9 +1377,7 @@
   },
   "firstRun": {
     "label": "First steps",
-    "step": "Step {{n}}",
     "done": "Done",
-    "current": "Next",
     "deploy": {
       "title": "Deploy an app",
       "body": "A domain points at an app, so deploy one first.",
@@ -1540,7 +1553,9 @@
       "kindApex": "This is a main domain. We will suggest connecting www too in the last step.",
       "kindSubdomain": "This is a subdomain, it needs one record.",
       "kindWww": "This is a www address.",
-      "adding": "Adding..."
+      "adding": "Adding...",
+      "suggestions": "Suggested",
+      "preview": "{{domain}} will open {{app}}. Next: point the domain at this server."
     },
     "errors": {
       "empty": "Type the domain you bought, for example example.com.",
@@ -1686,6 +1701,34 @@
       "off": "HTTPS off",
       "failed": "HTTPS failed"
     },
-    "httpsSettings": "HTTPS settings"
+    "httpsSettings": "HTTPS settings",
+    "urlOffer": "Use it as the dashboard URL too, so passkeys and links follow it.",
+    "urlSkip": "Not now",
+    "urlUse": "Use as dashboard URL",
+    "urlSaved": "Dashboard URL saved."
+  },
+  "fixAll": {
+    "button_one": "Fix {{count}} broken domain",
+    "button_other": "Fix {{count}} broken domains",
+    "title": "Fix broken domains",
+    "group": {
+      "create": "New records",
+      "replace": "Replacements"
+    },
+    "old": "Old:",
+    "new": "New:",
+    "connector": "Replaces the tunnel connector.",
+    "exists": "Record already correct.",
+    "none": "Cannot fix here.",
+    "planning": "Checking...",
+    "cancelled": "Cancelled",
+    "result": {
+      "running": "Writing...",
+      "done": "Done",
+      "changed": "Changed, not written. Reopen to review."
+    },
+    "summary": "{{done}} done, {{failed}} failed",
+    "confirm_one": "Write {{count}} record",
+    "confirm_other": "Write {{count}} records"
   }
 }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { LiftCheck } from '@/components/ui/lift-check'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -31,14 +31,22 @@ import { BrandTile } from './BrandLogoBadge'
 import {
   CHANNEL_KIND_BRAND_ICON,
   CHANNEL_KIND_LABEL,
+  isPluginKind,
 } from './notificationChannelKind'
 import {
   useTestExistingNotificationChannel,
   useTestNotificationChannel,
   useUpdateNotificationChannel,
 } from '../queries/notificationChannels'
-import type { NotificationChannel } from '../types/notificationChannel'
-import { NOTIFICATION_CHANNEL_KIND_ORDER } from '../lib/notificationChannelForm'
+import type {
+  NotificationChannel,
+  NotificationChannelKind,
+} from '../types/notificationChannel'
+import {
+  channelKindSchema,
+  destinationForKind,
+  NOTIFICATION_CHANNEL_KIND_ORDER,
+} from '../lib/notificationChannelForm'
 import { ChannelQuietHours } from './ChannelQuietHours'
 import { DescriptorFields } from './DescriptorFields'
 import {
@@ -48,10 +56,21 @@ import {
 import { isFieldVisible } from '../types/fieldDescriptor'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
+const PluginChannelCards = lazy(() =>
+  import('./PluginChannelCards').then((m) => ({
+    default: m.PluginChannelCards,
+  })),
+)
+const PluginCredentialField = lazy(() =>
+  import('./PluginChannelCards').then((m) => ({
+    default: m.PluginCredentialField,
+  })),
+)
+
 const editChannelSchema = z
   .object({
     name: z.string().trim().min(1, 'Name is required'),
-    kind: z.enum(NOTIFICATION_CHANNEL_KIND_ORDER),
+    kind: channelKindSchema,
     notifyUrl: z.string().trim(),
     enabled: z.boolean(),
     interactiveApprovals: z.boolean(),
@@ -165,6 +184,11 @@ export function EditNotificationChannelDialog({
     setValue('notifyUrl', value, { shouldValidate: formState.isSubmitted })
     setVerified(false)
   }
+  function handleKindChange(next: NotificationChannelKind) {
+    setValue('notifyUrl', destinationForKind(next, kind, notifyUrl, channel))
+    setValue('kind', next, { shouldValidate: formState.isSubmitted })
+    setVerified(false)
+  }
   const isInteractiveKind = (INTERACTIVE_KINDS as readonly string[]).includes(
     kind,
   )
@@ -217,6 +241,7 @@ export function EditNotificationChannelDialog({
           notify_device_login: values.notifyDeviceLogin,
           notify_device_login_expired: values.notifyDeviceLoginExpired,
           message_template: values.messageTemplate.trim(),
+          project_id: channel.project_id,
         },
       },
       {
@@ -274,7 +299,11 @@ export function EditNotificationChannelDialog({
                         type="button"
                         role="radio"
                         aria-checked={selected}
-                        tabIndex={selected ? 0 : -1}
+                        tabIndex={
+                          selected || (index === 0 && isPluginKind(field.value))
+                            ? 0
+                            : -1
+                        }
                         ref={(el) => {
                           kindRefs.current[index] = el
                         }}
@@ -291,13 +320,11 @@ export function EditNotificationChannelDialog({
                           const next = (index + step + count) % count
                           const target = NOTIFICATION_CHANNEL_KIND_ORDER[next]
                           if (!target) return
-                          field.onChange(target)
-                          setVerified(false)
+                          handleKindChange(target)
                           kindRefs.current[next]?.focus()
                         }}
                         onClick={() => {
-                          field.onChange(option)
-                          setVerified(false)
+                          handleKindChange(option)
                         }}
                         data-selected={selected}
                         className="glinr-lift flex flex-col items-center gap-1.5 p-2.5 text-xs font-medium outline-none"
@@ -322,6 +349,9 @@ export function EditNotificationChannelDialog({
                 </div>
               )}
             />
+            <Suspense fallback={null}>
+              <PluginChannelCards value={kind} onChange={handleKindChange} />
+            </Suspense>
           </Field>
 
           {nameFields.length > 0 ? (
@@ -353,6 +383,18 @@ export function EditNotificationChannelDialog({
                 notifications. There is no per-channel URL to edit.
               </p>
             </Field>
+          ) : isPluginKind(kind) ? (
+            <Suspense fallback={null}>
+              <PluginCredentialField
+                id="edit-channel-notify-url"
+                kind={kind}
+                value={notifyUrl}
+                error={formState.errors.notifyUrl?.message}
+                onChange={(value) => {
+                  handleDescriptorChange('notify_url', value)
+                }}
+              />
+            </Suspense>
           ) : hasUrlDescriptor ? (
             <DescriptorFields
               fields={urlFields}

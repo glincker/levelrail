@@ -9,24 +9,24 @@ func TestBackupTombstoneLifecycle(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()
 
-	if err := db.AddBackupTombstone(ctx, "t1", "db/a.dump", "boom"); err != nil {
+	if err := db.AddBackupTombstone(ctx, "t1", "db/a.dump", "", "boom"); err != nil {
 		t.Fatal(err)
 	}
-	if err := db.AddBackupTombstone(ctx, "t1", "db/a.dump", "boom again"); err != nil {
+	if err := db.AddBackupTombstone(ctx, "t1", "db/a.dump", "", "boom again"); err != nil {
 		t.Fatal(err)
 	}
 	n, err := db.CountBackupTombstones(ctx)
 	if err != nil || n != 1 {
 		t.Fatalf("repeat add must not duplicate: n=%d err=%v", n, err)
 	}
-	list, err := db.ListBackupTombstones(ctx, 10)
+	list, err := db.ListBackupTombstones(ctx, 0, 10)
 	if err != nil || len(list) != 1 || list[0].Reason != "boom again" {
 		t.Fatalf("list = %+v err=%v", list, err)
 	}
 	if err := db.BumpBackupTombstone(ctx, list[0].ID, "still down"); err != nil {
 		t.Fatal(err)
 	}
-	list, _ = db.ListBackupTombstones(ctx, 10)
+	list, _ = db.ListBackupTombstones(ctx, 0, 10)
 	if list[0].Attempts != 1 {
 		t.Fatalf("attempts = %d, want 1", list[0].Attempts)
 	}

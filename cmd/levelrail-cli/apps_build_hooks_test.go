@@ -11,6 +11,11 @@ import (
 func TestRun_AppsBuildHooks(t *testing.T) {
 	var gotMethod, gotPath, gotBody string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// A printed hook link asks for the server address after the change itself.
+		if r.URL.Path == "/api/v1/settings/dashboard-url" {
+			_, _ = w.Write([]byte(`{}`))
+			return
+		}
 		gotMethod, gotPath = r.Method, r.URL.Path
 		var b bytes.Buffer
 		_, _ = b.ReadFrom(r.Body)

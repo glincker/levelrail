@@ -53,15 +53,36 @@ func revDash(s string) string {
 	return s
 }
 
+type revertOutput struct {
+	*apiclient.RevertResult
+	Applied bool `json:"applied"`
+}
+
+// printRevertFollowUp says what happened to the restart, or which command does it.
+func printRevertFollowUp(ctx context.Context, out io.Writer, client *Client, prog, name, flagName, msg string, asked bool, res revertOutput) {
+	switch {
+	case msg != "":
+		_, _ = fmt.Fprintln(out, msg)
+	case asked:
+	case res.PendingApply:
+		_, _ = fmt.Fprintf(out, "env changes apply on the next restart or deploy: %s (or pass %s)\n", applyCommand(ctx, client, prog, name), flagName)
+	default:
+		if pending, err := client.GetPendingChanges(ctx, name); err == nil && pending.Pending {
+			_, _ = fmt.Fprintf(out, "restart to apply: %s apps apply %s (or pass %s)\n", prog, name, flagName)
+		}
+	}
+}
+
 // runAppsRevert implements "apps revert <name> [--to N] [--yes]".
 func runAppsRevert(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps revert", "print the result as JSON to stdout and nothing else", stderr)
 	var to int
-	var yes bool
+	var yes, apply bool
+	fs.BoolVar(&apply, "apply", false, "restart the app after reverting")
 	fs.IntVar(&to, "to", 0, "revision number to return to (default: the one before the latest)")
 	fs.BoolVar(&yes, "yes", false, "skip the confirmation prompt")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps revert <name> [--to N] [--yes] [flags]\n\nApplies the env, scale, resources, domains and health of an earlier revision\nas a new revision. Database data, volumes and the image are not touched, and\nsecret values are not restored from history. Env changes apply on the next\nrestart or deploy. See \"apps changes\" for revision numbers.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps revert <name> [--to N] [--yes] [--apply] [flags]\n\nApplies the env, scale, resources, domains and health of an earlier revision\nas a new revision. Database data, volumes and the image are not touched, and\nsecret values are not restored from history. Env changes apply on the next\nrestart or deploy. See \"apps changes\" for revision numbers.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps revert", "app name"}, lookupEnv)
@@ -84,7 +105,7 @@ func runAppsRevert(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("revert app %q: %w", name, err))
 	}
 	if len(preview.Changes) == 0 {
-		return writeScheduledTaskResult(stdout, stderr, of, preview, func() { _, _ = fmt.Fprintf(stdout, "%s already matches revision %d\n", name, to) })
+		return writeScheduledTaskResult(stdout, stderr, of, revertOutput{RevertResult: preview}, func() { _, _ = fmt.Fprintf(stdout, "%s already matches revision %d\n", name, to) })
 	}
 	if !yes {
 		if !jsonOut {
@@ -100,13 +121,19 @@ func runAppsRevert(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("revert app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	out := revertOutput{RevertResult: res}
+	msg, code := "", exitOK
+	if apply {
+		msg, out.Applied, code = restartAfterWrite(ctx, client, prog, name, "", stderr)
+	}
+	if rc := writeScheduledTaskResult(stdout, stderr, of, out, func() {
 		_, _ = fmt.Fprintf(stdout, "reverted %s to revision %d (new revision %d)\n", name, to, res.Revision)
-		if res.PendingApply {
-			_, _ = fmt.Fprintln(stdout, "env changes apply on the next restart or deploy")
-		}
+		printRevertFollowUp(ctx, stdout, client, prog, name, "--apply", msg, apply, out)
 		if len(res.Skipped) > 0 {
 			_, _ = fmt.Fprintf(stdout, "not restored (secret values are never kept in history): %s\n", strings.Join(res.Skipped, ", "))
 		}
-	})
+	}); rc != exitOK {
+		return rc
+	}
+	return code
 }

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"flag"
 	"fmt"
@@ -38,11 +39,18 @@ func waitNewRollout(ctx context.Context, client deployAttemptFetcher, name, prio
 	}
 }
 
-// waitForAppRollout blocks on the first deploy attempt after priorID and maps it to the apps wait exit codes.
-func waitForAppRollout(client deployAttemptFetcher, name, priorID string, timeout time.Duration, what string, stdout, stderr io.Writer, jsonOut bool) int {
+// waitForAppRollout blocks on attemptID, or without one on the first attempt after priorID, and maps it to the apps wait exit codes.
+func waitForAppRollout(client deployAttemptFetcher, name, priorID, attemptID string, timeout time.Duration, what string, stdout, stderr io.Writer, jsonOut bool) int {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	outcome, err := waitNewRollout(ctx, client, name, priorID)
+	var outcome rolloutOutcome
+	var err error
+	// An idempotent replay creates no newer attempt, so the one the server named is followed.
+	if attemptID != "" {
+		outcome, err = waitForRollout(ctx, client, rolloutWaitConfig{Name: name, AttemptID: attemptID, PollInterval: waitPollInterval})
+	} else {
+		outcome, err = waitNewRollout(ctx, client, name, priorID)
+	}
 	if err != nil {
 		if ctx.Err() != nil {
 			_, _ = fmt.Fprintf(stderr, "timed out after %s waiting for the %s of %q to converge\n", timeout, what, name)
@@ -59,6 +67,9 @@ func waitForAppRollout(client deployAttemptFetcher, name, priorID string, timeou
 		reason = outcome.condition.Reason
 	}
 	_, _ = fmt.Fprintf(stderr, "%s of %q failed to converge (%s)\n", what, name, reason)
+	if !jsonOut {
+		_, _ = io.WriteString(stderr, failedRolloutNext(cliProg, name))
+	}
 	return exitDeployFailed
 }
 
@@ -77,6 +88,26 @@ func runAppsRollback(prog string, args []string, stdout, stderr io.Writer, looku
 		successFormat:   "app %q rolling back to image %q; reconcile is asynchronous, check \"%s apps status %s\"\n",
 		knownImagesOnly: true,
 	})
+}
+
+// rollbackPrompts is a variable so tests can stand in for a terminal; scripts are never asked.
+var rollbackPrompts = func(stdin io.Reader) bool { return !ciMode && isTerminal(stdin) }
+
+// confirmRollbackDiff shows what goes back, then asks. A diff the server cannot build is
+// reported but does not block, since rolling back is often urgent.
+func confirmRollbackDiff(ctx context.Context, client *Client, name, image, releaseID string, stdin io.Reader, stderr io.Writer) error {
+	target := "image " + image
+	if releaseID != "" {
+		target = "release " + releaseID
+	} else if cmp, err := client.PendingDeployDiff(ctx, name, image); err != nil {
+		_, _ = fmt.Fprintf(stderr, "could not load the diff: %v\n", err)
+	} else {
+		printDeployCompareHuman(stderr, cmp)
+	}
+	if !confirmed(bufio.NewReader(stdin), stderr, fmt.Sprintf("Roll back app %q to %s? [y/N] ", name, target)) {
+		return newValidationError("cancelled, nothing was rolled back (pass --yes to skip this question)")
+	}
+	return nil
 }
 
 // previousDeployImage is the newest succeeded deploy whose image differs from the one the app runs now.
@@ -193,7 +224,7 @@ func imageRepoOf(ref string) string {
 
 // registerRollbackWaitFlags adds --wait and --timeout, which only rollback takes; appsRollbackUsage documents them.
 func registerRollbackWaitFlags(fs *flag.FlagSet, wait *bool, timeout *string) {
-	fs.BoolVar(wait, "wait", false, "block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out")
+	fs.BoolVar(wait, "wait", false, "block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out, 7 held for approval")
 	fs.StringVar(timeout, "timeout", "5m", "with --wait, give up and exit 6 after this long")
 }
 
@@ -214,21 +245,24 @@ refused, since a container that cannot be created takes the app offline.
 Exit 0 only means the server accepted the request, unless --wait is set;
 check "%[1]s apps status <name>" to confirm the rollback landed.
 
+On a terminal this first shows what would change and asks; --yes skips the
+question. Scripts, CI and --json are never asked.
+
 If the app is tagged with a protected environment, this fails unless
 --confirm (or --yes) is set or you type "yes" at the interactive prompt.
 
 Flags:
   --image string          older, already-built image reference to roll back to (default: the previous successful deploy)
   --confirm                  confirm rolling back into a protected environment, skipping the interactive prompt
-  --wait                  block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out
+  --wait                  block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out, 7 held for approval
   --timeout duration      with --wait, give up and exit 6 after this long (default 5m)
-  --yes, -y                  same as --confirm
+  --yes, -y                  same as --confirm; also skips the diff and question shown on a terminal
   --release string           roll back to this release id of the app, from "releases list" (server needs APP_RELEASE_BINDINGS=on)
   --with-data                restore the pre-deploy database snapshot into new databases, swap the app's links and roll back the code (--deploy ID picks the deploy to undo)
   --to string                alias of --deploy with --with-data
   --confirm NAME             with --with-data: type the app name to confirm
   --dry-run                  with --with-data: show what would be lost and change nothing
-  --wait                     block until the rollback deploy is healthy: exit 0 healthy, %[5]d failed, %[6]d timed out
+  --wait                     block until the rollback deploy is healthy: exit 0 healthy, %[5]d failed, %[6]d timed out, %[7]d held for approval
   --timeout string           with --wait, give up after this long (Go duration, default 5m)
   --diff                     show what this rollback would change against the last successful deploy, then exit without rolling back
   --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id)
@@ -239,5 +273,5 @@ Flags:
   --output string          output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
-`, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL, exitDeployFailed, exitDeployTimeout)
+`, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL, exitDeployFailed, exitDeployTimeout, exitDeployNotHealthy)
 }

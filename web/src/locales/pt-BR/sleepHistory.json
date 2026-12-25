@@ -137,6 +137,13 @@
     "sheetHelp": "Tempo ocioso, retenção de requisições, despertar por porta e caminhos que não contam como tráfego.",
     "static": "Um site estático não tem contêiner, então não há nada para hibernar.",
     "open": "Abrir a aba Hibernação",
-    "pointer": "Pare este app enquanto ninguém usa, na aba Hibernação."
+    "pointer": "Pare este app enquanto ninguém usa, na aba Hibernação.",
+    "hold": {
+      "title": "Este app não pode acordar agora",
+      "changesPending": "Ele tem alterações salvas, e acordá-lo poderia liberá-las sem aprovação. Peça a um administrador para iniciá-lo.",
+      "expired": "Ele expirou. Remova ou estenda a expiração e depois inicie-o.",
+      "moving": "Ele está sendo movido. Poderá acordar quando a mudança terminar.",
+      "unchecked": "Não foi possível verificar se este app pode acordar. Tente novamente mais tarde."
+    }
   }
 }

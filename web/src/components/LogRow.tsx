@@ -12,6 +12,7 @@ import {
   type AnsiStyle,
 } from '../lib/ansiRender'
 import { highlightStyled } from '../lib/logHighlight'
+import { groupByLinks } from '../lib/logLinks'
 import { detectLogLevel, prettyJsonLine } from '../lib/logLevel'
 import { formatLogAbsolute, formatLogRelative } from '../lib/logTime'
 import { LogLevelTag } from './LogLevelTag'
@@ -53,11 +54,13 @@ export function LogRow({
   selected?: boolean
 }) {
   const { t } = useTranslation('common')
-  const pieces = useMemo(
+  const groups = useMemo(
     () =>
-      highlightStyled(
-        parseAnsiLine(logLine.line, ansiStart).segments,
-        highlight,
+      groupByLinks(
+        highlightStyled(
+          parseAnsiLine(logLine.line, ansiStart).segments,
+          highlight,
+        ),
       ),
     [logLine.line, ansiStart, highlight],
   )
@@ -170,18 +173,33 @@ export function LogRow({
         <span
           className={`flex-1 select-text ${wrap ? 'min-w-0 break-words whitespace-pre-wrap' : 'whitespace-pre'}`}
         >
-          {pieces.map((p, i) => {
-            const cls = ansiClassName(p.style)
-            const node = cls ? <span className={cls}>{p.text}</span> : p.text
-            return p.match ? (
-              <mark
-                key={i}
-                className="rounded-sm bg-glinr-code-match text-inherit"
+          {groups.map((g, gi) => {
+            const nodes = g.pieces.map((p, i) => {
+              const cls = ansiClassName(p.style)
+              const node = cls ? <span className={cls}>{p.text}</span> : p.text
+              return p.match ? (
+                <mark
+                  key={i}
+                  className="rounded-sm bg-glinr-code-match text-inherit"
+                >
+                  {node}
+                </mark>
+              ) : (
+                <Fragment key={i}>{node}</Fragment>
+              )
+            })
+            return g.href ? (
+              <a
+                key={gi}
+                href={g.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
-                {node}
-              </mark>
+                {nodes}
+              </a>
             ) : (
-              <Fragment key={i}>{node}</Fragment>
+              <Fragment key={gi}>{nodes}</Fragment>
             )
           })}
         </span>

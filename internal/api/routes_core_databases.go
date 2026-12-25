@@ -61,10 +61,22 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/databases/{name}/growth", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseGrowth))
 	// Read-only performance findings; they carry other sessions' statement text, so they need query access.
 	mux.HandleFunc("GET /api/v1/databases/{name}/advisor", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleGetDatabaseAdvisor))
+	// Lists live sessions and who blocks whom; statement text is masked, so it needs query access.
+	mux.HandleFunc("GET /api/v1/databases/{name}/sessions", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleListDatabaseSessions))
+	// Names the root blocker, how many wait behind it and the next step.
+	mux.HandleFunc("GET /api/v1/databases/{name}/sessions/diagnosis", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleDiagnoseDatabaseSessions))
+	// Cancels a session's statement, behind the same gate as the write console.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sessions/{pid}/cancel", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleCancelDatabaseSession))
+	// Ends a session and rolls its transaction back.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sessions/{pid}/end", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleEndDatabaseSession))
+	// Changes session timeouts from the shown values and restarts the database.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sessions/timeouts", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleSetDatabaseSessionTimeouts))
 	// Database viewer: row data and SQL are sensitive, so reads are
 	// AbilityReadSensitive; the write console is AbilityRoot (admin only).
 	mux.HandleFunc("GET /api/v1/databases/{name}/schema", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseSchema))
 	mux.HandleFunc("GET /api/v1/databases/{name}/tables/{schema}/{table}/rows", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseTableRows))
+	mux.HandleFunc("POST /api/v1/databases/{name}/tables/{schema}/{table}/rows/edit", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleEditDatabaseRows))
+	mux.HandleFunc("POST /api/v1/databases/{name}/tables/{schema}/{table}/rows/import", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleImportDatabaseCSV))
 	mux.HandleFunc("GET /api/v1/databases/{name}/tables/{schema}/{table}/structure", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseTableStructure))
 	mux.HandleFunc("POST /api/v1/databases/{name}/query", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleDatabaseQuery))
 	mux.HandleFunc("POST /api/v1/databases/{name}/query/write", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleDatabaseQueryWrite))
@@ -76,6 +88,7 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/databases/{name}/redis/info", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetRedisInfo))
 	mux.HandleFunc("GET /api/v1/databases/{name}/redis/slowlog", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetRedisSlowlog))
 	mux.HandleFunc("GET /api/v1/databases/{name}/redis/clients", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetRedisClients))
+	mux.HandleFunc("POST /api/v1/databases/{name}/redis/write", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleRedisWrite))
 	mux.HandleFunc("GET /api/v1/databases/{name}/mongo/collections", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetMongoCollections))
 	mux.HandleFunc("POST /api/v1/databases/{name}/mongo/find", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleMongoFind))
 	mux.HandleFunc("GET /api/v1/databases/{name}/audit", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionAdmin, rt.handleListDatabaseStatementAudit))
@@ -93,6 +106,26 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/databases/{name}/saved-queries/{id}/watch", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleDeleteDatabaseQueryWatch))
 	// Lists your watched saved queries of a database with their state, never the statement. Administrators see all.
 	mux.HandleFunc("GET /api/v1/databases/{name}/query-watches", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListDatabaseQueryWatches))
+
+	// Scheduled SQL. A statement that writes has its own route, behind the same gate as the write console.
+	// Lists your scheduled statements of a database with their last run. Administrators see all.
+	mux.HandleFunc("GET /api/v1/databases/{name}/sql-schedules", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListSQLSchedules))
+	// Runs a read only SELECT on a cron schedule as you.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sql-schedules", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleCreateSQLSchedule))
+	// Runs a statement that changes data on a cron schedule as you. The body must repeat the database name.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sql-schedules/write", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleCreateSQLWriteSchedule))
+	// Lists the runs of one scheduled statement, newest first, with row count and first rows.
+	mux.HandleFunc("GET /api/v1/databases/{name}/sql-schedules/{id}/runs", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListSQLScheduleRuns))
+	// Pauses a scheduled statement. A run that already started finishes.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sql-schedules/{id}/pause", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handlePauseSQLSchedule))
+	// Resumes a paused statement from now, when its creator may still run it.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sql-schedules/{id}/resume", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleResumeSQLSchedule))
+	// Changes the name, cron expression or timezone of a scheduled statement. The statement itself never changes.
+	mux.HandleFunc("PATCH /api/v1/databases/{name}/sql-schedules/{id}", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleUpdateSQLSchedule))
+	// Runs a scheduled statement now, as its creator. One that changes data needs write access and the database name in the body.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sql-schedules/{id}/run", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleRunSQLSchedule))
+	// Deletes a scheduled statement and its run history.
+	mux.HandleFunc("DELETE /api/v1/databases/{name}/sql-schedules/{id}", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleDeleteSQLSchedule))
 
 	// Resource right-sizing, the database counterpart to
 	// GET /apps/{name}/resource-recommendation above

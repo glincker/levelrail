@@ -60,8 +60,14 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ABUSE_SHARDS` | [`abuse.shards`](/runtime-settings-security#abuse) | `64` |
 | `APP_ABUSE_SUGGEST_BURST_SECONDS` | [`abuse.suggest_burst_seconds`](/runtime-settings-security#abuse) | `2` |
 | `APP_ABUSE_SUGGEST_CLIENT_SHARE` | [`abuse.suggest_client_share`](/runtime-settings-security#abuse) | `0.25` |
+| `APP_ACCOUNT_AVATAR_CHANGES_PER_HOUR` | [`account.avatar_changes_per_hour`](/runtime-settings-security#account) | `30` |
+| `APP_ACCOUNT_AVATAR_IMPORT_MAX_BYTES` | [`account.avatar_import_max_bytes`](/runtime-settings-security#account) | `3145728` |
+| `APP_ACCOUNT_AVATAR_IMPORT_MAX_DIMENSION` | [`account.avatar_import_max_dimension`](/runtime-settings-security#account) | `4096` |
 | `APP_ACCOUNT_AVATAR_MAX_BYTES` | [`account.avatar_max_bytes`](/runtime-settings-security#account) | `262144` |
 | `APP_ACCOUNT_AVATAR_MAX_DIMENSION` | [`account.avatar_max_dimension`](/runtime-settings-security#account) | `1024` |
+| `APP_ACCOUNT_AVATAR_MAX_PIXELS` | [`account.avatar_max_pixels`](/runtime-settings-security#account) | `8388608` |
+| `APP_ACCOUNT_AVATAR_SIZE` | [`account.avatar_size`](/runtime-settings-security#account) | `256` |
+| `APP_ACCOUNT_AVATAR_SMALL_SIZE` | [`account.avatar_small_size`](/runtime-settings-security#account) | `96` |
 | `APP_AGENT_DESTRUCTIVE_APPROVAL` | [`agent.destructive_approval`](/runtime-settings-security#agent) | `false` |
 | `APP_AGENT_IDENTITY_DEFAULT_DAYS` | [`agent.identity_default_days`](/runtime-settings-security#agent) | `30` |
 | `APP_AGENT_IDENTITY_MAX_DAYS` | [`agent.identity_max_days`](/runtime-settings-security#agent) | `90` |
@@ -91,10 +97,15 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_AUTH_RECOVERY_EMAIL_VERIFIED_DAYS` | [`auth.recovery_email_verified_days`](/runtime-settings-security#auth) | `30` |
 | `APP_AUTH_RECOVERY_NUDGE` | [`auth.recovery_nudge`](/runtime-settings-security#auth) | `true` |
 | `APP_AUTH_RECOVERY_NUDGE_DAYS` | [`auth.recovery_nudge_days`](/runtime-settings-security#auth) | `7` |
+| `APP_SECRET_REVEAL` | [`auth.secret_reveal`](/runtime-settings-security#auth) | `step_up` |
 | `APP_AUTH_SIGN_IN_LINK_PER_HOUR` | [`auth.sign_in_link_per_hour`](/runtime-settings-security#auth) | `10` |
 | `APP_AUTH_SIGN_IN_LINK_TTL_SECONDS` | [`auth.sign_in_link_ttl_seconds`](/runtime-settings-security#auth) | `120` |
+| `APP_BACKUP_AZURE_ALLOW_PRIVATE_NETWORKS` | [`backup.azure_allow_private_networks`](/runtime-settings-security#backup) | `false` |
 | `APP_BACKUP_SFTP_ALLOW_PRIVATE_NETWORKS` | [`backup.sftp_allow_private_networks`](/runtime-settings-security#backup) | `false` |
 | `APP_BACKUP_WEBDAV_ALLOW_PRIVATE_NETWORKS` | [`backup.webdav_allow_private_networks`](/runtime-settings-security#backup) | `false` |
+| `APP_BASE_IMAGE_AUTO_REBUILD_GAP_HOURS` | [`base_images.auto_rebuild_gap_hours`](/runtime-settings-security#base_images) | `20` |
+| `APP_BASE_IMAGE_AUTO_REBUILD_HEALTH_MINUTES` | [`base_images.auto_rebuild_health_minutes`](/runtime-settings-security#base_images) | `10` |
+| `APP_BASE_IMAGE_AUTO_REBUILD_MAX_PER_HOUR` | [`base_images.auto_rebuild_max_per_hour`](/runtime-settings-security#base_images) | `2` |
 | `APP_BASE_IMAGE_CHECK_HOURS` | [`base_images.check_hours`](/runtime-settings-security#base_images) | `24` |
 | `APP_BASE_IMAGE_MAX_CHECKS_PER_PASS` | [`base_images.max_checks_per_pass`](/runtime-settings-security#base_images) | `20` |
 | `APP_BASE_IMAGE_MAX_SCANS_PER_PASS` | [`base_images.max_scans_per_pass`](/runtime-settings-security#base_images) | `2` |
@@ -134,6 +145,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CREDENTIAL_REMINDER_WINDOWS_DAYS` | [`credential_expiry.reminder_windows_days`](/runtime-settings-security#credential_expiry) | `14:7:1` |
 | `APP_CREDENTIAL_ROTATION_GRACE` | [`credential_expiry.rotation_grace`](/runtime-settings-security#credential_expiry) | `24h` |
 | `APP_EXTERNAL_DB_PROBE_CONCURRENCY` | [`databases.external_probe_concurrency`](/runtime-settings-security#databases) | `2` |
+| `APP_DATABASES_PASSWORD_COMMAND_TIMEOUT_SECONDS` | [`databases.password_command_timeout_seconds`](/runtime-settings-security#databases) | `60` |
 | `APP_DEPLOY_GIT_HISTORY_SCAN_DEPTH` | [`deploy.git_history_scan_depth`](/runtime-settings-security#deploy) | `0` |
 | `APP_DEPLOY_IMAGE_CONFIG_SCAN` | [`deploy.image_config_scan`](/runtime-settings-security#deploy) | `false` |
 | `APP_DESKTOP_SESSION_TTL` | [`desktop.session_ttl`](/runtime-settings-security#desktop) | `12h` |
@@ -154,6 +166,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ENV_RESERVED_PREFIXES` | [`env.reserved_prefixes`](/runtime-settings-security#env) | `LEVELRAIL_` |
 | `APP_ENV_VALUE_MAX_BYTES` | [`env.value_max_bytes`](/runtime-settings-security#env) | `65536` |
 | `APP_FIREWALL_CONFIRM_WINDOW` | [`firewall.confirm_window`](/runtime-settings-security#firewall) | `60s` |
+| `APP_FIREWALL_SSH_PORTS` | [`firewall.ssh_ports`](/runtime-settings-security#firewall) | `22` |
+| `APP_FIREWALL_MAX_STAT_HOSTS` | [`firewall.stat_hosts`](/runtime-settings-security#firewall) | `64` |
 | `APP_FIXIT_AUTO_MAX_RECLAIM_GB` | [`fixit.auto_max_reclaim_gb`](/runtime-settings-security#fixit) | `50` |
 | `APP_FIXIT_AUTO_MAX_TARGETS` | [`fixit.auto_max_targets`](/runtime-settings-security#fixit) | `25` |
 | `APP_FIXIT_MAX_PER_HOUR` | [`fixit.max_per_hour`](/runtime-settings-security#fixit) | `0` |
@@ -173,8 +187,23 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_IDENTITY_MOUNT_PATH` | [`identity.mount_path`](/runtime-settings-security#identity) | `/var/run/levelrail/identity` |
 | `APP_IDENTITY_REFRESH_INTERVAL` | [`identity.refresh_interval`](/runtime-settings-security#identity) | `30s` |
 | `APP_IDENTITY_TOKEN_TTL` | [`identity.token_ttl`](/runtime-settings-security#identity) | `15m` |
+| `APP_LANGUAGE_VERSIONS_CACHE_MAX_BYTES` | [`language_versions.cache_max_bytes`](/runtime-settings-security#language_versions) | `262144` |
+| `APP_LANGUAGE_VERSIONS_CACHE_SECONDS` | [`language_versions.cache_seconds`](/runtime-settings-security#language_versions) | `900` |
+| `APP_LANGUAGE_VERSIONS_FAILURE_CACHE_SECONDS` | [`language_versions.failure_cache_seconds`](/runtime-settings-security#language_versions) | `60` |
+| `APP_LANGUAGE_VERSIONS_LIST_CONCURRENCY` | [`language_versions.list_concurrency`](/runtime-settings-security#language_versions) | `4` |
+| `APP_LANGUAGE_VERSIONS_LIST_MAX_FAILURES` | [`language_versions.list_max_failures`](/runtime-settings-security#language_versions) | `3` |
+| `APP_LANGUAGE_VERSIONS_LIST_TIMEOUT_SECONDS` | [`language_versions.list_timeout_seconds`](/runtime-settings-security#language_versions) | `20` |
+| `APP_LANGUAGE_VERSIONS_PULL_REQUESTS_PER_HOUR` | [`language_versions.pull_requests_per_hour`](/runtime-settings-security#language_versions) | `30` |
+| `APP_LANGUAGE_VERSIONS_REPO_READS_PER_HOUR` | [`language_versions.repo_reads_per_hour`](/runtime-settings-security#language_versions) | `120` |
+| `APP_LANGUAGE_VERSIONS_STALE_AFTER_DAYS` | [`language_versions.stale_after_days`](/runtime-settings-security#language_versions) | `180` |
+| `APP_LANGUAGE_VERSIONS_WARN_DAYS` | [`language_versions.warn_days`](/runtime-settings-security#language_versions) | `90` |
 | `LEVELRAIL_CORE_LINK_MODE` | [`linking.enabled`](/runtime-settings-security#linking) | `false` |
 | `APP_MCP_DEFAULT_TOKEN_SCOPE` | [`mcp.default_token_scope`](/runtime-settings-security#mcp) | `read_only` |
+| `APP_EXPORT_ALLOW_PRIVATE_NETWORKS` | [`networking.export_allow_private`](/runtime-settings-security#networking) | `false` |
+| `APP_IMPORT_ALLOW_LOOPBACK` | [`networking.import_allow_loopback`](/runtime-settings-security#networking) | `false` |
+| `APP_IMPORT_ALLOW_PRIVATE_NETWORKS` | [`networking.import_allow_private`](/runtime-settings-security#networking) | `false` |
+| `APP_LAN_DNS_ALLOW_PRIVATE_NETWORKS` | [`networking.lan_dns_allow_private`](/runtime-settings-security#networking) | `false` |
+| `APP_NOTIFY_ALLOW_PRIVATE_NETWORKS` | [`networking.notify_allow_private`](/runtime-settings-security#networking) | `false` |
 | `APP_NODES_PATCH_ADOPT_LIMIT` | [`nodes.patch_adopt_limit`](/runtime-settings-security#nodes) | `20` |
 | `APP_NODES_PATCH_APPLY_TIMEOUT` | [`nodes.patch_apply_timeout`](/runtime-settings-security#nodes) | `30m` |
 | `APP_NODES_PATCH_PREVIEW_TTL` | [`nodes.patch_preview_ttl`](/runtime-settings-security#nodes) | `10m` |
@@ -195,6 +224,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PROFILE_GRAVATAR_CACHE_MAX` | [`profile.gravatar_cache_max`](/runtime-settings-security#profile) | `256` |
 | `APP_PROFILE_GRAVATAR_CACHE_TTL` | [`profile.gravatar_cache_ttl`](/runtime-settings-security#profile) | `1h` |
 | `APP_PROFILE_GRAVATAR_ENABLED` | [`profile.gravatar_enabled`](/runtime-settings-security#profile) | `false` |
+| `APP_PROFILE_IMAGE_IMPORT_TIMEOUT` | [`profile.image_import_timeout`](/runtime-settings-security#profile) | `5s` |
 | `APP_PROFILE_IMAGE_URL_IMPORT_ENABLED` | [`profile.image_url_import_enabled`](/runtime-settings-security#profile) | `true` |
 | `APP_PROJECT_ARCHIVE_MIN_PASSPHRASE` | [`projects.archive_min_passphrase`](/runtime-settings-security#projects) | `12` |
 | `APP_REGISTRY_MATCH_CREDENTIALS_BY_HOST` | [`registry.match_credentials_by_host`](/runtime-settings-security#registry) | `false` |
@@ -212,11 +242,14 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SECRETREF_MAX_REF` | [`secrets.ref_max_ref_bytes`](/runtime-settings-security#secrets) | `1024` |
 | `APP_SECRETS_REQUIRE_REF_ENVIRONMENTS` | [`secrets.require_ref_environments`](/runtime-settings-security#secrets) | empty |
 | `APP_SECRETS_REQUIRE_REF_MODE` | [`secrets.require_ref_mode`](/runtime-settings-security#secrets) | `off` |
+| `APP_SECRETS_REUSE_MIN_LENGTH` | [`secrets.reuse_min_length`](/runtime-settings-security#secrets) | `12` |
 | `APP_SECRET_ROTATION_BATCH` | [`secrets.rotation_batch_size`](/runtime-settings-security#secrets) | `0` |
 | `APP_SECRET_ROTATION_PAUSE` | [`secrets.rotation_pause`](/runtime-settings-security#secrets) | `5s` |
 | `APP_SECRET_SHARE_MAX_TTL_HOURS` | [`secrets.share_max_ttl_hours`](/runtime-settings-security#secrets) | `168` |
 | `APP_VAULT_CACHE_TTL_SECONDS` | [`secrets.vault_cache_ttl_seconds`](/runtime-settings-security#secrets) | `30` |
 | `APP_VAULT_TOKEN_RENEW_PERCENT` | [`secrets.vault_token_renew_percent`](/runtime-settings-security#secrets) | `80` |
+| `APP_ADVISORY_FEED` | [`security.advisory_feed`](/runtime-settings-security#security) | empty |
+| `APP_ADVISORY_FEED_PUBKEY` | [`security.advisory_feed_pubkey`](/runtime-settings-security#security) | empty |
 | `APP_AUDIT_SENSITIVE_READS` | [`security.audit_sensitive_reads`](/runtime-settings-security#security) | `true` |
 | `APP_BIND_ALLOWED_ROOTS` | [`security.bind_allowed_roots`](/runtime-settings-security#security) | empty |
 | `APP_BIND_BLOCK_CREDENTIAL_DIRS` | [`security.bind_block_credential_dirs`](/runtime-settings-security#security) | `true` |
@@ -238,6 +271,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_WEBHOOK_REQUIRE_SIGNED_COMMITS` | [`security.webhook_require_signed_commits`](/runtime-settings-security#security) | `false` |
 | `APP_WEBHOOK_SECRET_GRACE` | [`security.webhook_secret_grace`](/runtime-settings-security#security) | `24h` |
 | `APP_SESSIONS_BINDING` | [`sessions.binding`](/runtime-settings-security#sessions) | `off` |
+| `APP_SESSIONS_EXPIRY_NOTICE` | [`sessions.expiry_notice`](/runtime-settings-security#sessions) | `5m` |
+| `APP_AUTH_ENGINE_SESSION_IDLE_TIMEOUT` | [`sessions.idle_timeout`](/runtime-settings-security#sessions) | `8h` |
+| `APP_SESSION_TTL` | [`sessions.max_lifetime`](/runtime-settings-security#sessions) | `24h` |
+| `APP_SESSIONS_MAX_PER_USER` | [`sessions.max_per_user`](/runtime-settings-security#sessions) | `0` |
+| `APP_SESSIONS_REMEMBER_DAYS` | [`sessions.remember_days`](/runtime-settings-security#sessions) | `0` |
 | `APP_SHARING_DEPLOY_LOGS_ENABLED` | [`sharing.deploy_logs_enabled`](/runtime-settings-security#sharing) | `false` |
 | `APP_SHARING_MAX_TTL` | [`sharing.max_ttl`](/runtime-settings-security#sharing) | `24h` |
 | `APP_SHARING_VIEW_AUDIT_WINDOW` | [`sharing.view_audit_window`](/runtime-settings-security#sharing) | `10m` |
@@ -260,6 +298,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SUPPLYCHAIN_SEARCH_INDEX_KEEP_PER_APP` | [`supply_chain.search_index_keep_per_app`](/runtime-settings-security#supply_chain) | `3` |
 | `APP_SUPPLYCHAIN_SEARCH_INDEX_MAX_ENTRIES` | [`supply_chain.search_index_max_entries`](/runtime-settings-security#supply_chain) | `20000` |
 | `APP_SUPPLYCHAIN_SEARCH_MAX_RESULTS` | [`supply_chain.search_max_results`](/runtime-settings-security#supply_chain) | `200` |
+| `APP_TEAM_INVITE_MAIL_PER_RECIPIENT_DAY` | [`teams.invite_mail_per_recipient_day`](/runtime-settings-security#teams) | `3` |
+| `APP_TEAM_INVITE_MAIL_PER_TEAM_DAY` | [`teams.invite_mail_per_team_day`](/runtime-settings-security#teams) | `50` |
 | `APP_TEAM_INVITE_TTL` | [`teams.invite_ttl`](/runtime-settings-security#teams) | `168h` |
 | `APP_TEMPLATE_CAP_DEVICES` | [`templates.cap_devices`](/runtime-settings-security#templates) | `false` |
 | `APP_TEMPLATE_CAP_DOCKER_API` | [`templates.cap_docker_api`](/runtime-settings-security#templates) | `false` |
@@ -353,6 +393,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_DNS_RATE_LIMIT_BURST` | [`dns.rate_limit_burst`](/runtime-settings-networking#dns) | `400` |
 | `LEVELRAIL_DNS_RATE_LIMIT_QPS` | [`dns.rate_limit_qps`](/runtime-settings-networking#dns) | `200` |
 | `APP_DNS_VERIFY_PROVIDER_ON_SAVE` | [`dns.verify_provider_on_save`](/runtime-settings-networking#dns) | `true` |
+| `APP_DOMAIN_MOVES_GROUP_SIZE` | [`domain_moves.group_size`](/runtime-settings-networking#domain_moves) | `3` |
+| `APP_DOMAIN_MOVES_MAX_HOSTS` | [`domain_moves.max_hosts`](/runtime-settings-networking#domain_moves) | `100` |
+| `APP_DOMAIN_MOVES_POLL_INTERVAL` | [`domain_moves.poll_interval`](/runtime-settings-networking#domain_moves) | `5s` |
+| `APP_DOMAIN_MOVES_SERVE_TIMEOUT` | [`domain_moves.serve_timeout`](/runtime-settings-networking#domain_moves) | `5m` |
 | `APP_DOMAINCONNECT_DISCOVERY_TIMEOUT` | [`domainconnect.discovery_timeout`](/runtime-settings-networking#domainconnect) | `4s` |
 | `APP_DOMAINCONNECT_ENABLED` | [`domainconnect.enabled`](/runtime-settings-networking#domainconnect) | `false` |
 | `APP_DOMAINCONNECT_FLOW_TTL` | [`domainconnect.flow_ttl`](/runtime-settings-networking#domainconnect) | `15m` |
@@ -384,6 +428,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_GAME_STATUS_CACHE` | [`games.status_cache`](/runtime-settings-networking#games) | `5s` |
 | `APP_GAME_STATUS_TIMEOUT` | [`games.status_timeout`](/runtime-settings-networking#games) | `3s` |
 | `APP_HETZNER_CACHE_TTL_SECS` | [`hetzner.cache_ttl_secs`](/runtime-settings-networking#hetzner) | `60` |
+| `APP_DNS01_DELEGATION_BUDGET` | [`ingress.auto_dns01_delegation_budget`](/runtime-settings-networking#ingress) | `2s` |
+| `APP_DNS01_DELEGATION_RETRY` | [`ingress.auto_dns01_delegation_retry`](/runtime-settings-networking#ingress) | `1m` |
+| `APP_DNS01_DELEGATION_TTL` | [`ingress.auto_dns01_delegation_ttl`](/runtime-settings-networking#ingress) | `10m` |
 | `APP_INGRESS_BODY_READ_TIMEOUT_SECONDS` | [`ingress.body_read_timeout_seconds`](/runtime-settings-networking#ingress) | `1800` |
 | `APP_INGRESS_CA_RETRY_BACKOFF` | [`ingress.ca_switch_retry_base`](/runtime-settings-networking#ingress) | `1m` |
 | `APP_INGRESS_CA_RETRY_BACKOFF_MAX` | [`ingress.ca_switch_retry_max`](/runtime-settings-networking#ingress) | `1h` |
@@ -398,6 +445,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_INGRESS_DIAGNOSTIC_SHOW_STATE` | [`ingress.diagnostic_show_state`](/runtime-settings-networking#ingress) | `false` |
 | `APP_INGRESS_DNS01_ALL_HOSTS` | [`ingress.dns01_all_hosts`](/runtime-settings-networking#ingress) | `false` |
 | `APP_INGRESS_FALLBACK_CERTS` | [`ingress.fallback_certs`](/runtime-settings-networking#ingress) | `eager` |
+| `APP_GEOIP_DB` | [`ingress.geoip_database`](/runtime-settings-networking#ingress) | empty |
 | `APP_INGRESS_ISSUE_FOR_WILDCARD_DNS_HOSTS` | [`ingress.issue_for_wildcard_dns_hosts`](/runtime-settings-networking#ingress) | `false` |
 | `APP_INGRESS_LAN_ADDRESS` | [`ingress.lan_address`](/runtime-settings-networking#ingress) | empty |
 | `APP_INGRESS_LAN_DOMAIN` | [`ingress.lan_domain`](/runtime-settings-networking#ingress) | empty |
@@ -407,9 +455,24 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_INGRESS_STABLE_SLEEP_ROUTES` | [`ingress.stable_sleep_routes`](/runtime-settings-networking#ingress) | `false` |
 | `APP_INGRESS_TLS_CIPHER_PROFILE` | [`ingress.tls_cipher_profile`](/runtime-settings-networking#ingress) | `modern` |
 | `APP_INGRESS_TLS_MIN_VERSION` | [`ingress.tls_min_version`](/runtime-settings-networking#ingress) | `1.2` |
+| `APP_INGRESS_TRUSTED_PROXIES` | [`ingress.trusted_proxies`](/runtime-settings-networking#ingress) | empty |
 | `APP_INGRESS_TRUSTED_PROXY_PRESET` | [`ingress.trusted_proxy_preset`](/runtime-settings-networking#ingress) | `none` |
 | `APP_INGRESS_UNMATCHED_MODE` | [`ingress.unmatched_mode`](/runtime-settings-networking#ingress) | `diagnostic` |
 | `APP_INGRESS_UNMATCHED_REDIRECT_URL` | [`ingress.unmatched_redirect_url`](/runtime-settings-networking#ingress) | empty |
+| `APP_MAIL_CERT_CHECK_MINUTES` | [`mail.cert_check_minutes`](/runtime-settings-networking#mail) | `60` |
+| `APP_MAIL_CERT_ORDER_WAIT_MINUTES` | [`mail.cert_order_wait_minutes`](/runtime-settings-networking#mail) | `10` |
+| `APP_MAIL_CERT_RETRY_MAX_MINUTES` | [`mail.cert_retry_max_minutes`](/runtime-settings-networking#mail) | `1440` |
+| `APP_MAIL_CERT_RETRY_MINUTES` | [`mail.cert_retry_minutes`](/runtime-settings-networking#mail) | `30` |
+| `APP_MAIL_CERT_URGENT_DAYS` | [`mail.cert_urgent_days`](/runtime-settings-networking#mail) | `5` |
+| `APP_MAIL_CERT_WARN_DAYS` | [`mail.cert_warn_days`](/runtime-settings-networking#mail) | `14` |
+| `APP_MAIL_DELIVERY_BLOCK_LISTS` | [`mail.delivery_block_lists`](/runtime-settings-networking#mail) | empty |
+| `APP_MAIL_DELIVERY_CHECK_COOLDOWN_SECONDS` | [`mail.delivery_check_cooldown_seconds`](/runtime-settings-networking#mail) | `30` |
+| `APP_MAIL_DELIVERY_CHECK_DOMAINS` | [`mail.delivery_check_domains`](/runtime-settings-networking#mail) | `5` |
+| `APP_MAIL_DELIVERY_CONNECT_TIMEOUT_SECONDS` | [`mail.delivery_connect_timeout_seconds`](/runtime-settings-networking#mail) | `5` |
+| `APP_MAIL_DELIVERY_QUEUE_LIMIT` | [`mail.delivery_queue_limit`](/runtime-settings-networking#mail) | `200` |
+| `APP_MAIL_DELIVERY_RETRY_WINDOW_MINUTES` | [`mail.delivery_retry_window_minutes`](/runtime-settings-networking#mail) | `15` |
+| `APP_MAIL_DELIVERY_STUCK_MINUTES` | [`mail.delivery_stuck_minutes`](/runtime-settings-networking#mail) | `60` |
+| `APP_MAIL_DELIVERY_WATCH_MINUTES` | [`mail.delivery_watch_minutes`](/runtime-settings-networking#mail) | `30` |
 | `APP_MESH_APPLY_RETRIES` | [`mesh.apply_retries`](/runtime-settings-networking#mesh) | `2` |
 | `APP_MESH_APPLY_RETRY_DELAY` | [`mesh.apply_retry_delay`](/runtime-settings-networking#mesh) | `500ms` |
 | `APP_MESH_APPLY_TIMEOUT` | [`mesh.apply_timeout`](/runtime-settings-networking#mesh) | `10s` |
@@ -426,12 +489,19 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NAS_DISCOVER_TIMEOUT_SECONDS` | [`nas.discover.timeout_seconds`](/runtime-settings-networking#nas) | `30` |
 | `APP_NAS_DISCOVER_WORKERS` | [`nas.discover.workers`](/runtime-settings-networking#nas) | `64` |
 | `APP_NET_OUTBOUND_TIMEOUT` | [`net.outbound_timeout`](/runtime-settings-networking#net) | `30s` |
+| `APP_NETWORK_ADDRESS_CHECK_BUDGET` | [`network.address_check_budget`](/runtime-settings-networking#network) | `30s` |
+| `APP_NETWORK_ADDRESS_CHECK_TTL` | [`network.address_check_ttl`](/runtime-settings-networking#network) | `5m` |
 | `APP_NETWORK_DEVICES_CHECK_INTERVAL` | [`network.devices.check_interval`](/runtime-settings-networking#network) | `1m` |
 | `APP_NETWORK_DEVICES_CHECK_PORTS` | [`network.devices.check_ports`](/runtime-settings-networking#network) | `80:443:22:53` |
 | `APP_NETWORK_DEVICES_CHECK_TIMEOUT` | [`network.devices.check_timeout`](/runtime-settings-networking#network) | `3s` |
 | `APP_NETWORK_DEVICES_CHECK_WORKERS` | [`network.devices.check_workers`](/runtime-settings-networking#network) | `8` |
 | `APP_NETWORK_DEVICES_MAX` | [`network.devices.max`](/runtime-settings-networking#network) | `100` |
 | `APP_NETWORK_GC_MAX_REMOVALS` | [`network.gc_max_removals`](/runtime-settings-networking#network) | `20` |
+| `APP_LAN_DNS_MAX_BACKOFF` | [`networking.lan_dns_max_backoff`](/runtime-settings-networking#networking) | `30m` |
+| `APP_LAN_DNS_REQUESTS_PER_MINUTE` | [`networking.lan_dns_requests_per_minute`](/runtime-settings-networking#networking) | `12` |
+| `APP_LAN_DNS_SYNC_INTERVAL` | [`networking.lan_dns_sync_interval`](/runtime-settings-networking#networking) | `1m` |
+| `APP_LAN_NAMES_CONFLICT_RETRY` | [`networking.lan_names_conflict_retry`](/runtime-settings-networking#networking) | `5m` |
+| `APP_LAN_NAMES_REFRESH_INTERVAL` | [`networking.lan_names_refresh_interval`](/runtime-settings-networking#networking) | `15s` |
 | `APP_PAGES_IMAGE_RESIZE` | [`pages.image_resize`](/runtime-settings-networking#pages) | `false` |
 | `APP_PAGES_IMAGE_RESIZE_CACHE_BYTES` | [`pages.image_resize_cache_bytes`](/runtime-settings-networking#pages) | `67108864` |
 | `APP_PAGES_IMAGE_RESIZE_MAX_PIXELS` | [`pages.image_resize_max_pixels`](/runtime-settings-networking#pages) | `40000000` |
@@ -496,6 +566,12 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SLEEP_ROUTE_WAIT` | [`appsleep.route_wait`](/runtime-settings-deploys#appsleep) | `10s` |
 | `APP_SLEEP_USAGE_WINDOW_MINUTES` | [`appsleep.usage_window_minutes`](/runtime-settings-deploys#appsleep) | `5` |
 | `APP_SLEEP_WAKE_WAIT_SECONDS` | [`appsleep.wake_wait_seconds`](/runtime-settings-deploys#appsleep) | `0` |
+| `APP_BACKUP_AZURE_BLOCK_SIZE_BYTES` | [`backup.azure_block_size_bytes`](/runtime-settings-deploys#backup) | `8388608` |
+| `APP_BACKUP_AZURE_HEADER_TIMEOUT` | [`backup.azure_header_timeout`](/runtime-settings-deploys#backup) | `30s` |
+| `APP_BACKUP_AZURE_IDLE_TIMEOUT` | [`backup.azure_idle_timeout`](/runtime-settings-deploys#backup) | `1m` |
+| `APP_BACKUP_AZURE_MAX_ENTRIES` | [`backup.azure_max_entries`](/runtime-settings-deploys#backup) | `100000` |
+| `APP_BACKUP_AZURE_MAX_RESPONSE_BYTES` | [`backup.azure_max_response_bytes`](/runtime-settings-deploys#backup) | `8388608` |
+| `APP_BACKUP_AZURE_REQUEST_TIMEOUT` | [`backup.azure_request_timeout`](/runtime-settings-deploys#backup) | `2m` |
 | `APP_BACKUP_LOCAL_ROOT` | [`backup.local_root`](/runtime-settings-deploys#backup) | empty |
 | `APP_PEER_MAX_CONCURRENT_UPLOADS` | [`backup.peer_max_concurrent_uploads`](/runtime-settings-deploys#backup) | `4` |
 | `APP_PEER_QUOTA_MIB` | [`backup.peer_quota_mib`](/runtime-settings-deploys#backup) | `102400` |
@@ -531,6 +607,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BRANCHES_MAX_TOTAL_BYTES` | [`branches.max_total_bytes`](/runtime-settings-deploys#branches) | `53687091200` |
 | `APP_BRANCHES_MIN_TTL` | [`branches.min_ttl`](/runtime-settings-deploys#branches) | `5m` |
 | `APP_BRANCHES_PREVIEW_DEFAULT_TTL` | [`branches.preview_default_ttl`](/runtime-settings-deploys#branches) | `72h` |
+| `APP_BRANCHES_REFRESH_CHECK_INTERVAL` | [`branches.refresh_check_interval`](/runtime-settings-deploys#branches) | `30s` |
+| `APP_BRANCHES_REFRESH_LATE_WINDOW` | [`branches.refresh_late_window`](/runtime-settings-deploys#branches) | `1h` |
+| `APP_BRANCHES_REFRESH_MAX_CONCURRENT` | [`branches.refresh_max_concurrent`](/runtime-settings-deploys#branches) | `1` |
+| `APP_BRANCHES_REFRESH_MIN_INTERVAL` | [`branches.refresh_min_interval`](/runtime-settings-deploys#branches) | `1h` |
+| `APP_BRANCHES_REFRESH_RUNS_KEPT` | [`branches.refresh_runs_kept`](/runtime-settings-deploys#branches) | `20` |
 | `APP_BRANCHES_SIZE_INTERVAL` | [`branches.size_interval`](/runtime-settings-deploys#branches) | `15m` |
 | `APP_BRANCHES_SLOW_PATH_HEADROOM` | [`branches.slow_path_headroom_factor`](/runtime-settings-deploys#branches) | `1.5` |
 | `APP_BRANCHES_SLOW_PATH_MAX_BYTES` | [`branches.slow_path_max_bytes`](/runtime-settings-deploys#branches) | `21474836480` |
@@ -639,6 +720,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_COMPOSE_DEPENDS_ON_TIMEOUT` | [`compose.depends_on_timeout`](/runtime-settings-deploys#compose) | `120s` |
 | `APP_COMPOSE_REPO_DEPLOY_TIMEOUT` | [`compose.repo_deploy_timeout`](/runtime-settings-deploys#compose) | `10m` |
 | `APP_COMPOSE_REPO_FILE_MAX_BYTES` | [`compose.repo_file_max_bytes`](/runtime-settings-deploys#compose) | `524288` |
+| `APP_COMPOSE_REPO_MAX_BUILDS` | [`compose.repo_max_builds`](/runtime-settings-deploys#compose) | `20` |
+| `APP_COMPOSE_UPLOAD_MAX_CONCURRENT` | [`compose.upload_max_concurrent`](/runtime-settings-deploys#compose) | `2` |
 | `APP_CONTAINER_LOG_MAX_FILES` | [`containers.log_max_files`](/runtime-settings-deploys#containers) | `0` |
 | `APP_CONTAINER_LOG_MAX_SIZE_MB` | [`containers.log_max_size_mb`](/runtime-settings-deploys#containers) | `0` |
 | `APP_CONTAINERS_RESTART_POLICY` | [`containers.restart_policy`](/runtime-settings-deploys#containers) | `unless-stopped` |
@@ -678,6 +761,12 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PG_POOLER_IMAGE` | [`databases.pooler_image`](/runtime-settings-deploys#databases) | `edoburu/pgbouncer:v1.26.1-p0` |
 | `APP_DATABASES_SCHEMA_DIFF_MAX_OBJECTS` | [`databases.schema_diff_max_objects`](/runtime-settings-deploys#databases) | `2000` |
 | `APP_DATABASES_SCHEMA_DIFF_TIMEOUT_SECONDS` | [`databases.schema_diff_timeout_seconds`](/runtime-settings-deploys#databases) | `20` |
+| `APP_DEBUG_COPY_CPU_LIMIT_MILLIS` | [`debug_copy.cpu_limit_millis`](/runtime-settings-deploys#debug_copy) | `1000` |
+| `APP_DEBUG_COPY_DEFAULT_TTL_SECONDS` | [`debug_copy.default_ttl_seconds`](/runtime-settings-deploys#debug_copy) | `1800` |
+| `APP_DEBUG_COPY_MAX_PER_APP` | [`debug_copy.max_per_app`](/runtime-settings-deploys#debug_copy) | `2` |
+| `APP_DEBUG_COPY_MAX_TTL_SECONDS` | [`debug_copy.max_ttl_seconds`](/runtime-settings-deploys#debug_copy) | `14400` |
+| `APP_DEBUG_COPY_MEMORY_LIMIT_MB` | [`debug_copy.memory_limit_mb`](/runtime-settings-deploys#debug_copy) | `512` |
+| `APP_DEBUG_COPY_SWEEP_INTERVAL_SECONDS` | [`debug_copy.sweep_interval_seconds`](/runtime-settings-deploys#debug_copy) | `30` |
 | `APP_DEPLOY_APPROVAL_CLAIM_TIMEOUT_SECONDS` | [`deploy.approval_claim_timeout_seconds`](/runtime-settings-deploys#deploy) | `900` |
 | `APP_DEPLOY_APPROVAL_MAX_REQUIRED` | [`deploy.approval_max_required`](/runtime-settings-deploys#deploy) | `10` |
 | `APP_APPROVE_DIGEST_CHECK_TIMEOUT_SECONDS` | [`deploy.approve_digest_check_timeout_seconds`](/runtime-settings-deploys#deploy) | `0` |
@@ -697,6 +786,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DEPLOY_NEXT_ASSET_GRACE_MAX_HELD` | [`deploy.next_asset_grace_max_held`](/runtime-settings-deploys#deploy) | `1` |
 | `APP_DEPLOY_NEXT_ASSET_GRACE_SECONDS` | [`deploy.next_asset_grace_seconds`](/runtime-settings-deploys#deploy) | `1800` |
 | `APP_DEPLOY_NEXT_DEPLOYMENT_ID` | [`deploy.next_deployment_id`](/runtime-settings-deploys#deploy) | `true` |
+| `APP_DEPLOY_OFFLINE_WAIT_HOURS` | [`deploy.offline_wait_hours`](/runtime-settings-deploys#deploy) | `72` |
 | `APP_DEPLOY_ORPHAN_GRACE_SECONDS` | [`deploy.orphan_grace_seconds`](/runtime-settings-deploys#deploy) | `120` |
 | `APP_DEPLOY_PHASES_SAMPLES` | [`deploy.phases_samples`](/runtime-settings-deploys#deploy) | `5` |
 | `APP_DEPLOY_PREVIEW_CACHE_MODE` | [`deploy.preview_cache_mode`](/runtime-settings-deploys#deploy) | `isolated` |
@@ -710,8 +800,12 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DEPLOY_ROLLOUT_ALLOWANCE_SECONDS` | [`deploy.rollout_allowance_seconds`](/runtime-settings-deploys#deploy) | `900` |
 | `APP_DEPLOY_STABLE_WINDOW` | [`deploy.stable_window`](/runtime-settings-deploys#deploy) | `10s` |
 | `APP_DEPLOY_STOP_FIRST_DEFAULT` | [`deploy.stop_first_default`](/runtime-settings-deploys#deploy) | `true` |
+| `APP_DEPLOY_SYSTEM_ENV` | [`deploy.system_env`](/runtime-settings-deploys#deploy) | `true` |
 | `APP_UPLOAD_MAX_BYTES` | [`deploy.upload_max_bytes`](/runtime-settings-deploys#deploy) | `536870912` |
 | `APP_DEPLOY_WATCH_WINDOW` | [`deploy.watch_window`](/runtime-settings-deploys#deploy) | `5m` |
+| `APP_DEPLOY_CANDIDATE_DEFAULT_TTL_SECONDS` | [`deploy_candidate.default_ttl_seconds`](/runtime-settings-deploys#deploy_candidate) | `14400` |
+| `APP_DEPLOY_CANDIDATE_MAX_TTL_SECONDS` | [`deploy_candidate.max_ttl_seconds`](/runtime-settings-deploys#deploy_candidate) | `604800` |
+| `APP_DEPLOY_CANDIDATE_SWEEP_INTERVAL_SECONDS` | [`deploy_candidate.sweep_interval_seconds`](/runtime-settings-deploys#deploy_candidate) | `30` |
 | `APP_DEPLOY_AUTO_RETRY` | [`deploys.auto_retry`](/runtime-settings-deploys#deploys) | `true` |
 | `APP_DEPLOY_AUTO_RETRY_BACKOFF_SECONDS` | [`deploys.auto_retry_backoff_seconds`](/runtime-settings-deploys#deploys) | `60` |
 | `APP_DEPLOY_AUTO_RETRY_MAX` | [`deploys.auto_retry_max`](/runtime-settings-deploys#deploys) | `2` |
@@ -745,6 +839,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_GIT_POLL_INTERVAL` | [`git.poll_interval`](/runtime-settings-deploys#git) | `5m` |
 | `APP_GIT_POLL_MAX_BACKOFF` | [`git.poll_max_backoff`](/runtime-settings-deploys#git) | `1h` |
 | `APP_PUSH_DECISION_KEEP` | [`git.push_decisions.keep`](/runtime-settings-deploys#git) | `50` |
+| `APP_GIT_SOURCE_HEALTH_CACHE` | [`git.source_health_cache`](/runtime-settings-deploys#git) | `5m` |
 | `APP_GIT_SUBMODULES_MAX_COUNT` | [`git.submodules_max_count`](/runtime-settings-deploys#git) | `32` |
 | `APP_GIT_SUBMODULES_MAX_DEPTH` | [`git.submodules_max_depth`](/runtime-settings-deploys#git) | `3` |
 | `APP_GIT_SUBMODULES_MAX_MB` | [`git.submodules_max_mb`](/runtime-settings-deploys#git) | `4096` |
@@ -767,6 +862,15 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_IMAGE_DELIVERY_CONCURRENCY` | [`image_delivery.concurrency`](/runtime-settings-deploys#image_delivery) | `2` |
 | `APP_IMAGE_DELIVERY_MAX_GB` | [`image_delivery.max_gb`](/runtime-settings-deploys#image_delivery) | `20` |
 | `APP_IMAGE_DELIVERY_TIMEOUT` | [`image_delivery.timeout`](/runtime-settings-deploys#image_delivery) | `30m` |
+| `APP_IMAGE_JOBS_CPU_LIMIT_MILLIS` | [`image_jobs.cpu_limit_millis`](/runtime-settings-deploys#image_jobs) | `1000` |
+| `APP_IMAGE_JOBS_DEFAULT_TIMEOUT_SECONDS` | [`image_jobs.default_timeout_seconds`](/runtime-settings-deploys#image_jobs) | `600` |
+| `APP_IMAGE_JOBS_HISTORY_KEEP` | [`image_jobs.history_keep`](/runtime-settings-deploys#image_jobs) | `50` |
+| `APP_IMAGE_JOBS_MAX_CONCURRENT_PER_PROJECT` | [`image_jobs.max_concurrent_per_project`](/runtime-settings-deploys#image_jobs) | `3` |
+| `APP_IMAGE_JOBS_MAX_CPU_LIMIT_MILLIS` | [`image_jobs.max_cpu_limit_millis`](/runtime-settings-deploys#image_jobs) | `4000` |
+| `APP_IMAGE_JOBS_MAX_MEMORY_LIMIT_MB` | [`image_jobs.max_memory_limit_mb`](/runtime-settings-deploys#image_jobs) | `4096` |
+| `APP_IMAGE_JOBS_MAX_TIMEOUT_SECONDS` | [`image_jobs.max_timeout_seconds`](/runtime-settings-deploys#image_jobs) | `3600` |
+| `APP_IMAGE_JOBS_MEMORY_LIMIT_MB` | [`image_jobs.memory_limit_mb`](/runtime-settings-deploys#image_jobs) | `512` |
+| `APP_IMAGE_JOBS_PULL_TIMEOUT_SECONDS` | [`image_jobs.pull_timeout_seconds`](/runtime-settings-deploys#image_jobs) | `900` |
 | `APP_IMAGES_INTEGRITY_INTERVAL` | [`images.integrity_interval`](/runtime-settings-deploys#images) | `1h` |
 | `APP_IMAGE_KEEP_PER_APP` | [`images.keep_per_app`](/runtime-settings-deploys#images) | `3` |
 | `APP_IMAGES_MAX_PULL_MB` | [`images.max_pull_mb`](/runtime-settings-deploys#images) | `0` |
@@ -812,12 +916,14 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PIPELINE_SERVICE_MAX_PER_JOB` | [`pipelines.service_max_per_job`](/runtime-settings-deploys#pipelines) | `5` |
 | `APP_PIPELINE_SERVICE_MEMORY_MIB` | [`pipelines.service_memory_mib`](/runtime-settings-deploys#pipelines) | `1024` |
 | `APP_PIPELINE_SERVICE_PIDS_LIMIT` | [`pipelines.service_pids_limit`](/runtime-settings-deploys#pipelines) | `1024` |
+| `APP_PIPELINE_SERVICE_REAP_TIMEOUT` | [`pipelines.service_reap_timeout`](/runtime-settings-deploys#pipelines) | `30s` |
 | `APP_PIPELINE_TEST_HISTORY_FLAKY_FLIPS` | [`pipelines.test_history.flaky_flips`](/runtime-settings-deploys#pipelines) | `3` |
 | `APP_PIPELINE_TEST_HISTORY_KEEP_RUNS` | [`pipelines.test_history.keep_runs`](/runtime-settings-deploys#pipelines) | `30` |
 | `APP_PIPELINE_TEST_HISTORY_MAX_CASES` | [`pipelines.test_history.max_cases`](/runtime-settings-deploys#pipelines) | `5000` |
 | `APP_PIPELINE_TEST_HISTORY_MAX_ROWS` | [`pipelines.test_history.max_rows`](/runtime-settings-deploys#pipelines) | `100000` |
 | `APP_PIPELINE_TEST_HISTORY_MAX_SCAN_ROWS` | [`pipelines.test_history.max_scan_rows`](/runtime-settings-deploys#pipelines) | `50000` |
 | `APP_PIPELINE_TEST_HISTORY_MAX_TOTAL_ROWS` | [`pipelines.test_history.max_total_rows`](/runtime-settings-deploys#pipelines) | `500000` |
+| `APP_PIPELINE_TEST_MUTE_MAX_DAYS` | [`pipelines.test_mute.max_days`](/runtime-settings-deploys#pipelines) | `30` |
 | `APP_PIPELINE_REPORT_CHECK_FAILURES` | [`pipelines.test_reports.check_failures`](/runtime-settings-deploys#pipelines) | `5` |
 | `APP_PIPELINE_REPORT_MAX_BYTES` | [`pipelines.test_reports.max_bytes`](/runtime-settings-deploys#pipelines) | `8388608` |
 | `APP_PIPELINE_REPORT_MAX_CASES` | [`pipelines.test_reports.max_cases`](/runtime-settings-deploys#pipelines) | `20000` |
@@ -831,6 +937,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PLACEMENT_SCORE_MODE` | [`placement.score_mode`](/runtime-settings-deploys#placement) | `spread` |
 | `APP_PREVIEW_BROWSER_CPU_MILLIS` | [`preview.browser_cpu_millis`](/runtime-settings-deploys#preview) | `1000` |
 | `APP_PREVIEW_MEMORY_MB` | [`preview.browser_memory_mb`](/runtime-settings-deploys#preview) | `512` |
+| `APP_PREVIEW_COMPARE_MIN_CHANGE_PERCENT` | [`preview.compare_min_change_percent`](/runtime-settings-deploys#preview) | `1` |
+| `APP_PREVIEW_COMPARE_TOLERANCE` | [`preview.compare_tolerance`](/runtime-settings-deploys#preview) | `24` |
 | `APP_PREVIEW_COMPOSE_MAX_CPU_MILLIS` | [`preview.compose_max_cpu_millis`](/runtime-settings-deploys#preview) | `4000` |
 | `APP_PREVIEW_COMPOSE_MAX_MEMORY_MIB` | [`preview.compose_max_memory_mib`](/runtime-settings-deploys#preview) | `4096` |
 | `APP_PREVIEW_COMPOSE_MAX_SERVICES` | [`preview.compose_max_services`](/runtime-settings-deploys#preview) | `10` |
@@ -905,6 +1013,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SANDBOXES_MAX_ACTIVE_TOTAL` | [`sandboxes.max_active_total`](/runtime-settings-deploys#sandboxes) | `50` |
 | `APP_SANDBOXES_MAX_TTL_SECONDS` | [`sandboxes.max_ttl_seconds`](/runtime-settings-deploys#sandboxes) | `604800` |
 | `APP_SANDBOXES_SWEEP_INTERVAL_SECONDS` | [`sandboxes.sweep_interval_seconds`](/runtime-settings-deploys#sandboxes) | `60` |
+| `APP_SCHEDULED_TASK_ATTENTION_FAILURES` | [`scheduled_tasks.attention_failures`](/runtime-settings-deploys#scheduled_tasks) | `3` |
 | `SCHEDULE_OVERVIEW_DAYS` | [`schedules.overview_days`](/runtime-settings-deploys#schedules) | `7` |
 | `SCHEDULE_OVERVIEW_PER_ITEM` | [`schedules.overview_per_item`](/runtime-settings-deploys#schedules) | `25` |
 | `APP_SLEEP_BULK_MAX_TARGETS` | [`sleep.bulk.max_targets`](/runtime-settings-deploys#sleep) | `50` |
@@ -933,6 +1042,17 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SYNC_SPARSE_WATCH_INTERVAL` | [`stacks.sync_sparse_watch_ms`](/runtime-settings-deploys#stacks) | `500` |
 | `APP_STACK_SYNC_TICK_SECONDS` | [`stacks.sync_tick_seconds`](/runtime-settings-deploys#stacks) | `60` |
 | `APP_STACK_SYNC_WEBHOOK_MAX_BODY_KB` | [`stacks.sync_webhook_max_body_kb`](/runtime-settings-deploys#stacks) | `64` |
+| `APP_STORAGE_UNSAVED_APPS_PER_PASS` | [`storage.unsaved_apps_per_pass`](/runtime-settings-deploys#storage) | `50` |
+| `APP_STORAGE_UNSAVED_CACHE_MINUTES` | [`storage.unsaved_cache_minutes`](/runtime-settings-deploys#storage) | `15` |
+| `APP_STORAGE_UNSAVED_CHECK_INTERVAL_MINUTES` | [`storage.unsaved_check_interval_minutes`](/runtime-settings-deploys#storage) | `360` |
+| `APP_STORAGE_UNSAVED_FREE_MARGIN_MB` | [`storage.unsaved_free_margin_mb`](/runtime-settings-deploys#storage) | `1024` |
+| `APP_STORAGE_UNSAVED_IGNORED_PATHS` | [`storage.unsaved_ignored_paths`](/runtime-settings-deploys#storage) | `/var/lib/apt,/var/lib/dpkg,/var/lib/nginx,/var/lib/systemd` |
+| `APP_STORAGE_UNSAVED_PLAN_SECONDS` | [`storage.unsaved_plan_seconds`](/runtime-settings-deploys#storage) | `20` |
+| `APP_STORAGE_UNSAVED_READY_MINUTES` | [`storage.unsaved_ready_minutes`](/runtime-settings-deploys#storage) | `10` |
+| `APP_STORAGE_UNSAVED_REFRESH_WAIT_SECONDS` | [`storage.unsaved_refresh_wait_seconds`](/runtime-settings-deploys#storage) | `10` |
+| `APP_STORAGE_UNSAVED_START_GRACE_SECONDS` | [`storage.unsaved_start_grace_seconds`](/runtime-settings-deploys#storage) | `60` |
+| `APP_STORAGE_UNSAVED_STOP_SECONDS` | [`storage.unsaved_stop_seconds`](/runtime-settings-deploys#storage) | `60` |
+| `APP_STORAGE_UNSAVED_VOLUME_SCAN_MB` | [`storage.unsaved_volume_scan_mb`](/runtime-settings-deploys#storage) | `256` |
 | `APP_MAX_TAGS_PER_APP` | [`tags.max_per_app`](/runtime-settings-deploys#tags) | `20` |
 | `APP_MAX_TAGS_PER_RESOURCE` | [`tags.max_per_resource`](/runtime-settings-deploys#tags) | `20` |
 | `APP_TEMPLATE_BULK_UPGRADE_MAX_APPS` | [`templates.bulk_upgrade_max_apps`](/runtime-settings-deploys#templates) | `10` |
@@ -1030,6 +1150,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_APP_METRICS_SCRAPE_INTERVAL` | [`app_metrics.scrape_interval`](/runtime-settings-observability#app_metrics) | `60s` |
 | `APP_APP_METRICS_SCRAPE_TIMEOUT` | [`app_metrics.scrape_timeout`](/runtime-settings-observability#app_metrics) | `5s` |
 | `APP_APP_METRICS_SCRAPE_WORKERS` | [`app_metrics.scrape_workers`](/runtime-settings-observability#app_metrics) | `4` |
+| `APP_CLEAN_STOP_ATTENTION_FORCED` | [`apps.clean_stop_attention_forced`](/runtime-settings-observability#apps) | `3` |
+| `APP_CLEAN_STOP_UNHEALTHY_WINDOW` | [`apps.clean_stop_unhealthy_window`](/runtime-settings-observability#apps) | `5m` |
+| `APP_CLEAN_STOP_WAIT_FACTOR` | [`apps.clean_stop_wait_factor`](/runtime-settings-observability#apps) | `3` |
+| `APP_CLEAN_STOP_WINDOW` | [`apps.clean_stop_window`](/runtime-settings-observability#apps) | `8` |
 | `APP_CONTAINERS_INSPECT_TIMEOUT` | [`apps.containers_inspect_timeout`](/runtime-settings-observability#apps) | `5s` |
 | `APP_RESTART_HISTORY_KEEP` | [`apps.restart_history_keep`](/runtime-settings-observability#apps) | `50` |
 | `APP_APPS_SUMMARY_CACHE_MAX_ENTRIES` | [`apps.summary_cache_max_entries`](/runtime-settings-observability#apps) | `500` |
@@ -1119,6 +1243,16 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DB_QUERY_MAX_SQL_BYTES` | [`database_viewer.max_sql_bytes`](/runtime-settings-observability#database_viewer) | `65536` |
 | `APP_DB_QUERY_TIMEOUT` | [`database_viewer.query_timeout`](/runtime-settings-observability#database_viewer) | `15s` |
 | `APP_DB_VIEWER_QUEUE_WAIT_MS` | [`database_viewer.queue_wait_ms`](/runtime-settings-observability#database_viewer) | `2000` |
+| `APP_DB_SCHEDULE_ATTENTION_FAILURES` | [`database_viewer.schedule_attention_failures`](/runtime-settings-observability#database_viewer) | `3` |
+| `APP_DB_SCHEDULE_CHECK_INTERVAL` | [`database_viewer.schedule_check_interval`](/runtime-settings-observability#database_viewer) | `15s` |
+| `APP_DB_SCHEDULE_LATE_WINDOW` | [`database_viewer.schedule_late_window`](/runtime-settings-observability#database_viewer) | `10m` |
+| `APP_DB_SCHEDULE_MAX_CONCURRENT` | [`database_viewer.schedule_max_concurrent`](/runtime-settings-observability#database_viewer) | `2` |
+| `APP_DB_SCHEDULE_MAX_PER_DATABASE` | [`database_viewer.schedule_max_per_database`](/runtime-settings-observability#database_viewer) | `20` |
+| `APP_DB_SCHEDULE_MIN_INTERVAL` | [`database_viewer.schedule_min_interval`](/runtime-settings-observability#database_viewer) | `1m` |
+| `APP_DB_SCHEDULE_RUNS_KEPT` | [`database_viewer.schedule_runs_kept`](/runtime-settings-observability#database_viewer) | `50` |
+| `APP_DB_SCHEDULE_SAMPLE_BYTES` | [`database_viewer.schedule_sample_bytes`](/runtime-settings-observability#database_viewer) | `16384` |
+| `APP_DB_SCHEDULE_SAMPLE_ROWS` | [`database_viewer.schedule_sample_rows`](/runtime-settings-observability#database_viewer) | `5` |
+| `APP_DB_SCHEDULE_TIMEOUT` | [`database_viewer.schedule_timeout`](/runtime-settings-observability#database_viewer) | `1m` |
 | `APP_DB_SCHEMA_MAX_ROWS` | [`database_viewer.schema_max_rows`](/runtime-settings-observability#database_viewer) | `5000` |
 | `APP_DB_WATCH_MAX_PER_DATABASE` | [`database_viewer.watch_max_per_database`](/runtime-settings-observability#database_viewer) | `10` |
 | `APP_DB_WATCH_MAX_ROWS` | [`database_viewer.watch_max_rows`](/runtime-settings-observability#database_viewer) | `1` |
@@ -1126,6 +1260,14 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DB_WATCH_MIN_INTERVAL` | [`database_viewer.watch_min_interval`](/runtime-settings-observability#database_viewer) | `1m` |
 | `APP_DB_WATCH_PASS_BUDGET` | [`database_viewer.watch_pass_budget`](/runtime-settings-observability#database_viewer) | `30s` |
 | `APP_DB_WATCH_TIMEOUT` | [`database_viewer.watch_timeout`](/runtime-settings-observability#database_viewer) | `10s` |
+| `APP_DATABASES_COLLATION_CHECK_HOURS` | [`databases.collation_check_hours`](/runtime-settings-observability#databases) | `24` |
+| `APP_DATABASES_COLLATION_DATABASES_PER_PASS` | [`databases.collation_databases_per_pass`](/runtime-settings-observability#databases) | `50` |
+| `APP_DATABASES_COLLATION_DISK_PERCENT` | [`databases.collation_disk_percent`](/runtime-settings-observability#databases) | `300` |
+| `APP_DATABASES_COLLATION_INDEX_MINUTES` | [`databases.collation_index_minutes`](/runtime-settings-observability#databases) | `360` |
+| `APP_DATABASES_COLLATION_LOCK_WAIT_SECONDS` | [`databases.collation_lock_wait_seconds`](/runtime-settings-observability#databases) | `300` |
+| `APP_DATABASES_COLLATION_MAX_LISTED` | [`databases.collation_max_listed`](/runtime-settings-observability#databases) | `200` |
+| `APP_DATABASES_COLLATION_MIN_FREE_MB` | [`databases.collation_min_free_mb`](/runtime-settings-observability#databases) | `1024` |
+| `APP_DATABASES_COLLATION_TIMEOUT_SECONDS` | [`databases.collation_timeout_seconds`](/runtime-settings-observability#databases) | `60` |
 | `APP_DYNAMODB_DESCRIBE_TABLES_MAX` | [`databases.dynamodb.describe_tables_max`](/runtime-settings-observability#databases) | `25` |
 | `APP_DYNAMODB_PAGE_ITEMS` | [`databases.dynamodb.page_items`](/runtime-settings-observability#databases) | `50` |
 | `APP_DYNAMODB_PAGE_ITEMS_MAX` | [`databases.dynamodb.page_items_max`](/runtime-settings-observability#databases) | `500` |
@@ -1135,6 +1277,15 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DB_GROWTH_RETENTION_DAYS` | [`databases.growth_retention_days`](/runtime-settings-observability#databases) | `90` |
 | `APP_DB_GROWTH_TIMEOUT_SECONDS` | [`databases.growth_timeout_seconds`](/runtime-settings-observability#databases) | `20` |
 | `APP_MAJOR_UPGRADE_RESTORE_POINT_MAX_AGE_HOURS` | [`databases.major_upgrade_restore_point_max_age_hours`](/runtime-settings-observability#databases) | `24` |
+| `APP_DATABASES_SESSIONS_CONNECTION_PERCENT` | [`databases.sessions_connection_percent`](/runtime-settings-observability#databases) | `80` |
+| `APP_DATABASES_SESSIONS_IDLE_TX_TIMEOUT_MS` | [`databases.sessions_idle_tx_timeout_ms`](/runtime-settings-observability#databases) | `300000` |
+| `APP_DATABASES_SESSIONS_MAX` | [`databases.sessions_max`](/runtime-settings-observability#databases) | `500` |
+| `APP_DATABASES_SESSIONS_MIN_INTERVAL_SECONDS` | [`databases.sessions_min_interval_seconds`](/runtime-settings-observability#databases) | `3` |
+| `APP_DATABASES_SESSIONS_MYSQL_LOCK_WAIT_TIMEOUT_SECONDS` | [`databases.sessions_mysql_lock_wait_timeout_seconds`](/runtime-settings-observability#databases) | `20` |
+| `APP_DATABASES_SESSIONS_POLL_SECONDS` | [`databases.sessions_poll_seconds`](/runtime-settings-observability#databases) | `5` |
+| `APP_DATABASES_SESSIONS_STATEMENT_CHARS` | [`databases.sessions_statement_chars`](/runtime-settings-observability#databases) | `200` |
+| `APP_DATABASES_SESSIONS_STATEMENT_TIMEOUT_MS` | [`databases.sessions_statement_timeout_ms`](/runtime-settings-observability#databases) | `60000` |
+| `APP_DATABASES_SESSIONS_TIMEOUT_SECONDS` | [`databases.sessions_timeout_seconds`](/runtime-settings-observability#databases) | `10` |
 | `APP_DB_STATS_INTERVAL_SECONDS` | [`databases.stats_interval_seconds`](/runtime-settings-observability#databases) | `120` |
 | `APP_DB_STATS_LONG_QUERY_SECONDS` | [`databases.stats_long_query_seconds`](/runtime-settings-observability#databases) | `60` |
 | `APP_DB_STATS_MAX_DATABASES` | [`databases.stats_max_databases`](/runtime-settings-observability#databases) | `20` |
@@ -1182,12 +1333,24 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DOCTOR_HOST_MIN_MAP_COUNT` | [`doctor.host_min_map_count`](/runtime-settings-observability#doctor) | `262144` |
 | `APP_DOCTOR_LOW_MEMORY_MB` | [`doctor.low_memory_mb`](/runtime-settings-observability#doctor) | `1536` |
 | `APP_ENV_CHANGE_FEED_HOURS` | [`env.change_feed.hours`](/runtime-settings-observability#env) | `24` |
+| `APP_ERROR_CAUSE_ATTENTION_CACHE_SECONDS` | [`errors.cause_attention_cache_seconds`](/runtime-settings-observability#errors) | `300` |
+| `APP_ERROR_CAUSE_CACHE_SECONDS` | [`errors.cause_cache_seconds`](/runtime-settings-observability#errors) | `30` |
+| `APP_ERROR_CAUSE_DEPLOY_HISTORY` | [`errors.cause_deploy_history`](/runtime-settings-observability#errors) | `50` |
+| `APP_ERROR_CAUSE_DEPLOY_WINDOW_MINUTES` | [`errors.cause_deploy_window_minutes`](/runtime-settings-observability#errors) | `30` |
+| `APP_ERROR_CAUSE_WINDOW_MINUTES` | [`errors.cause_window_minutes`](/runtime-settings-observability#errors) | `10` |
 | `APP_ERROR_DEDUP_HOURS` | [`errors.dedup_hours`](/runtime-settings-observability#errors) | `168` |
 | `APP_ERROR_DEDUP_MAX` | [`errors.dedup_max`](/runtime-settings-observability#errors) | `50000` |
+| `APP_ERROR_FLEET_LIST_LIMIT` | [`errors.fleet_list_limit`](/runtime-settings-observability#errors) | `200` |
+| `APP_ERROR_FLEET_SCAN_LIMIT` | [`errors.fleet_scan_limit`](/runtime-settings-observability#errors) | `1000` |
+| `APP_ERROR_FLEET_STATUS_MAX_ITEMS` | [`errors.fleet_status_max_items`](/runtime-settings-observability#errors) | `500` |
+| `APP_ERROR_FLEET_WINDOW_HOURS` | [`errors.fleet_window_hours`](/runtime-settings-observability#errors) | `24` |
 | `APP_ERROR_SOURCEMAP_APP_MAX_BYTES` | [`errors.sourcemap_app_max_bytes`](/runtime-settings-observability#errors) | `268435456` |
 | `APP_ERROR_SOURCEMAP_FILES` | [`errors.sourcemap_files`](/runtime-settings-observability#errors) | `500` |
 | `APP_ERROR_SOURCEMAP_MAX_BYTES` | [`errors.sourcemap_max_bytes`](/runtime-settings-observability#errors) | `20971520` |
 | `APP_ERROR_SOURCEMAP_RELEASES` | [`errors.sourcemap_releases`](/runtime-settings-observability#errors) | `10` |
+| `APP_ERROR_SUSPECT_COMMITS` | [`errors.suspect_commits`](/runtime-settings-observability#errors) | `20` |
+| `APP_ERROR_SUSPECT_HISTORY` | [`errors.suspect_history`](/runtime-settings-observability#errors) | `100` |
+| `APP_ERROR_SUSPECT_TIMEOUT_SECONDS` | [`errors.suspect_timeout_seconds`](/runtime-settings-observability#errors) | `10` |
 | `APP_CHANGES_STREAM_BUFFER` | [`events.changes_buffer`](/runtime-settings-observability#events) | `64` |
 | `APP_CHANGES_STREAM_HEARTBEAT` | [`events.changes_heartbeat`](/runtime-settings-observability#events) | `20s` |
 | `APP_CHANGES_STREAM_MAX_PER_CALLER` | [`events.changes_max_streams_per_caller`](/runtime-settings-observability#events) | `4` |
@@ -1234,6 +1397,18 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_INCIDENT_POSTMORTEM_FIELD_MAX` | [`incidents.postmortem_field_max`](/runtime-settings-observability#incidents) | `8000` |
 | `APP_INCIDENT_TIMELINE_MAX_ROWS` | [`incidents.timeline_max_rows`](/runtime-settings-observability#incidents) | `100` |
 | `APP_INCIDENT_TIMELINE_PADDING` | [`incidents.timeline_padding`](/runtime-settings-observability#incidents) | `1h` |
+| `APP_JOB_HEALTH_ATTENTION_CACHE_SECONDS` | [`job_health.attention_cache_seconds`](/runtime-settings-observability#job_health) | `60` |
+| `APP_JOB_HEALTH_HEADROOM_PERCENT` | [`job_health.headroom_percent`](/runtime-settings-observability#job_health) | `25` |
+| `APP_JOB_HEALTH_KILL_FORGET_RUNS` | [`job_health.kill_forget_runs`](/runtime-settings-observability#job_health) | `10` |
+| `APP_JOB_HEALTH_LIST_MAX` | [`job_health.list_max`](/runtime-settings-observability#job_health) | `200` |
+| `APP_JOB_HEALTH_MEMORY_SERVER_PERCENT` | [`job_health.memory_server_percent`](/runtime-settings-observability#job_health) | `50` |
+| `APP_JOB_HEALTH_MEMORY_STEP_PERCENT` | [`job_health.memory_step_percent`](/runtime-settings-observability#job_health) | `50` |
+| `APP_JOB_HEALTH_MIN_OVERLAPS` | [`job_health.min_overlaps`](/runtime-settings-observability#job_health) | `2` |
+| `APP_JOB_HEALTH_MIN_RUNS` | [`job_health.min_runs`](/runtime-settings-observability#job_health) | `10` |
+| `APP_JOB_HEALTH_NEAR_LIMIT_PERCENT` | [`job_health.near_limit_percent`](/runtime-settings-observability#job_health) | `80` |
+| `APP_JOB_HEALTH_RUN_CONFIRM_MILLIS` | [`job_health.run_confirm_millis`](/runtime-settings-observability#job_health) | `500` |
+| `APP_JOB_HEALTH_SLOWER_MIN_SECONDS` | [`job_health.slower_min_seconds`](/runtime-settings-observability#job_health) | `30` |
+| `APP_JOB_HEALTH_SLOWER_PERCENT` | [`job_health.slower_percent`](/runtime-settings-observability#job_health) | `50` |
 | `APP_KAFKA_VIEW_CACHE_SECONDS` | [`kafka.view_cache_seconds`](/runtime-settings-observability#kafka) | `15` |
 | `APP_KAFKA_VIEW_MAX_OUTPUT_BYTES` | [`kafka.view_max_output_bytes`](/runtime-settings-observability#kafka) | `1048576` |
 | `APP_KAFKA_VIEW_TIMEOUT` | [`kafka.view_timeout`](/runtime-settings-observability#kafka) | `30s` |
@@ -1306,6 +1481,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SERVICE_MAP_MAX_SPANS` | [`observability.service_map_max_spans`](/runtime-settings-observability#observability) | `50000` |
 | `APP_SERVICE_MAP_MAX_WINDOW_MINUTES` | [`observability.service_map_max_window_minutes`](/runtime-settings-observability#observability) | `1440` |
 | `APP_SERVICE_MAP_TIMEOUT_SECONDS` | [`observability.service_map_timeout_seconds`](/runtime-settings-observability#observability) | `10` |
+| `APP_ONCALL_CHECK_DAYS` | [`oncall.check_days`](/runtime-settings-observability#oncall) | `28` |
 | `APP_ONCALL_CHECK_INTERVAL` | [`oncall.check_interval`](/runtime-settings-observability#oncall) | `60` |
 | `APP_OTLP_INGEST_ENABLED` | [`otlp.ingest_enabled`](/runtime-settings-observability#otlp) | `false` |
 | `APP_OTLP_INGEST_MAX_BODY_BYTES` | [`otlp.ingest_max_body_bytes`](/runtime-settings-observability#otlp) | `4194304` |
@@ -1380,6 +1556,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_LOG_SEARCH_ALL_MAX_APPS` | [`telemetry.log_search_all_max_apps`](/runtime-settings-observability#telemetry) | `200` |
 | `APP_LOG_SEARCH_ALL_MAX_ROWS` | [`telemetry.log_search_all_max_rows`](/runtime-settings-observability#telemetry) | `500` |
 | `APP_LOG_SEARCH_ALL_MAX_WINDOW` | [`telemetry.log_search_all_max_window`](/runtime-settings-observability#telemetry) | `168h` |
+| `APP_LOG_SEARCH_EXPORT_MAX_BYTES` | [`telemetry.log_search_export_max_bytes`](/runtime-settings-observability#telemetry) | `10485760` |
+| `APP_LOG_SEARCH_EXPORT_MAX_ROWS` | [`telemetry.log_search_export_max_rows`](/runtime-settings-observability#telemetry) | `10000` |
 | `APP_LOGS_RETENTION` | [`telemetry.logs_retention`](/runtime-settings-observability#telemetry) | `360h` |
 | `APP_METRICS_RETENTION` | [`telemetry.metrics_retention`](/runtime-settings-observability#telemetry) | `360h` |
 | `APP_RETENTION_BATCH_PAUSE` | [`telemetry.retention_batch_pause`](/runtime-settings-observability#telemetry) | `50ms` |
@@ -1391,6 +1569,16 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_VISITOR_HISTORY_RETENTION` | [`telemetry.visitor_history_retention`](/runtime-settings-observability#telemetry) | `168h0m0s` |
 | `APP_VISITOR_SALT_ROTATION` | [`telemetry.visitor_salt_rotation`](/runtime-settings-observability#telemetry) | `24h0m0s` |
 | `APP_VISITOR_SESSION_TIMEOUT` | [`telemetry.visitor_session_timeout`](/runtime-settings-observability#telemetry) | `30m0s` |
+| `APP_TRACKING_ALLOW_PRIVATE_NETWORKS` | [`tracking.allow_private_networks`](/runtime-settings-observability#tracking) | `false` |
+| `APP_TRACKING_CLAIM_LEASE` | [`tracking.claim_lease`](/runtime-settings-observability#tracking) | `10m` |
+| `APP_TRACKING_CREATE_COOLDOWN` | [`tracking.create_cooldown`](/runtime-settings-observability#tracking) | `30s` |
+| `APP_TRACKING_ERROR_WINDOW` | [`tracking.error_window`](/runtime-settings-observability#tracking) | `24h` |
+| `APP_TRACKING_MAX_ATTEMPTS` | [`tracking.max_attempts`](/runtime-settings-observability#tracking) | `10` |
+| `APP_TRACKING_PASS_LIMIT` | [`tracking.pass_limit`](/runtime-settings-observability#tracking) | `50` |
+| `APP_TRACKING_REQUEST_TIMEOUT` | [`tracking.request_timeout`](/runtime-settings-observability#tracking) | `15s` |
+| `APP_TRACKING_RETRY_BASE` | [`tracking.retry_base`](/runtime-settings-observability#tracking) | `30s` |
+| `APP_TRACKING_RETRY_MAX` | [`tracking.retry_max`](/runtime-settings-observability#tracking) | `1h` |
+| `APP_TRACKING_SYNC_INTERVAL` | [`tracking.sync_interval`](/runtime-settings-observability#tracking) | `1m` |
 | `APP_UI_OUTBOUND_UTM` | [`ui.outbound_utm`](/runtime-settings-observability#ui) | `true` |
 | `APP_VITALS_ENABLED` | [`vitals.enabled`](/runtime-settings-observability#vitals) | `false` |
 | `APP_VITALS_FLUSH_SECONDS` | [`vitals.flush_interval_seconds`](/runtime-settings-observability#vitals) | `10` |
@@ -1426,6 +1614,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_REPO_CHECK_SUBSETS` | [`backup.repo_check_subsets`](/runtime-settings-data-retention#backup) | `10` |
 | `APP_BACKUP_RESTIC_IMAGE` | [`backup.restic_image`](/runtime-settings-data-retention#backup) | empty |
 | `APP_BACKUP_RESTORE_PROBE_TIMEOUT_SECONDS` | [`backup.restore_probe_timeout_seconds`](/runtime-settings-data-retention#backup) | `30` |
+| `APP_BACKUP_RETENTION_NOTICE_ABOVE` | [`backup.retention_notice_above`](/runtime-settings-data-retention#backup) | `10` |
+| `APP_BACKUP_RETENTION_NOTICE_DAYS` | [`backup.retention_notice_days`](/runtime-settings-data-retention#backup) | `7` |
 | `APP_BACKUP_SIZE_ANOMALY_BASELINE` | [`backup.size_anomaly_baseline`](/runtime-settings-data-retention#backup) | `3` |
 | `APP_BACKUP_SIZE_ANOMALY_PERCENT` | [`backup.size_anomaly_percent`](/runtime-settings-data-retention#backup) | `25` |
 | `APP_BACKUP_SQLITE_CONTINUOUS_CONCURRENCY` | [`backup.sqlite_continuous_concurrency`](/runtime-settings-data-retention#backup) | `1` |
@@ -1433,6 +1623,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_SQLITE_CONTINUOUS_KEEP` | [`backup.sqlite_continuous_keep`](/runtime-settings-data-retention#backup) | `24` |
 | `APP_BACKUP_SQLITE_CONTINUOUS_MAX_MB` | [`backup.sqlite_continuous_max_mb`](/runtime-settings-data-retention#backup) | `256` |
 | `APP_BACKUP_SQLITE_CONTINUOUS_TIMEOUT` | [`backup.sqlite_continuous_timeout`](/runtime-settings-data-retention#backup) | `120s` |
+| `APP_BACKUP_STORAGE_CHECK_COOLDOWN` | [`backup.storage_check_cooldown`](/runtime-settings-data-retention#backup) | `1m` |
+| `APP_BACKUP_STORAGE_CHECK_MAX_OBJECTS` | [`backup.storage_check_max_objects`](/runtime-settings-data-retention#backup) | `100000` |
+| `APP_BACKUP_STORAGE_CHECK_TIME_LIMIT` | [`backup.storage_check_time_limit`](/runtime-settings-data-retention#backup) | `2m` |
+| `APP_BACKUP_STORAGE_CLEAN_MAX_ITEMS` | [`backup.storage_clean_max_items`](/runtime-settings-data-retention#backup) | `100` |
+| `APP_BACKUP_STORAGE_ORPHAN_MIN_AGE` | [`backup.storage_orphan_min_age`](/runtime-settings-data-retention#backup) | `48h` |
 | `APP_BACKUP_VOLUME_REPORT_MAX_FILES` | [`backup.volume_report_max_files`](/runtime-settings-data-retention#backup) | `200000` |
 | `APP_BACKUP_BROWSE_MAX_CONCURRENT` | [`backups.browse_max_concurrent`](/runtime-settings-data-retention#backups) | `2` |
 | `APP_BACKUP_BROWSE_TIMEOUT` | [`backups.browse_timeout`](/runtime-settings-data-retention#backups) | `2m` |
@@ -1455,6 +1650,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_TARGET_RPO_HOURS` | [`backups.target_rpo_hours`](/runtime-settings-data-retention#backups) | `0` |
 | `APP_BACKUP_TARGET_RTO_MINUTES` | [`backups.target_rto_minutes`](/runtime-settings-data-retention#backups) | `0` |
 | `APP_BACKUP_UNPROTECTED_INCLUDE_NEVER_RAN` | [`backups.unprotected_alert_include_never_ran`](/runtime-settings-data-retention#backups) | `true` |
+| `APP_BUCKET_UNFINISHED_LIST_MAX` | [`bucket_unfinished.list_max`](/runtime-settings-data-retention#bucket_unfinished) | `500` |
+| `APP_BUCKET_UNFINISHED_MIN_AGE` | [`bucket_unfinished.min_age`](/runtime-settings-data-retention#bucket_unfinished) | `168h` |
 | `LEVELRAIL_CANVAS_DRAFT_MAX_BYTES` | [`canvas.draft_max_bytes`](/runtime-settings-data-retention#canvas) | `32768` |
 | `LEVELRAIL_CANVAS_DRAFT_MAX_PROJECTS` | [`canvas.draft_max_projects`](/runtime-settings-data-retention#canvas) | `50` |
 | `LEVELRAIL_CANVAS_LAYOUT_COORD_BOUND` | [`canvas.layout_coord_bound`](/runtime-settings-data-retention#canvas) | `100000` |
@@ -1474,6 +1671,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CONTROL_PLANE_BACKUP_MIN_FREE_MB` | [`cp_backup.min_free_mb`](/runtime-settings-data-retention#cp_backup) | `512` |
 | `APP_CONTROL_PLANE_BACKUP_RETAIN` | [`cp_backup.retain`](/runtime-settings-data-retention#cp_backup) | `5` |
 | `APP_CONTROL_PLANE_DR_DRILL_TARGET_MINUTES` | [`cp_dr.drill_target_minutes`](/runtime-settings-data-retention#cp_dr) | `0` |
+| `APP_CONTROL_PLANE_DR_REHEARSAL_MAX_AGE_DAYS` | [`cp_dr.rehearsal_max_age_days`](/runtime-settings-data-retention#cp_dr) | `90` |
 | `APP_CONTROL_PLANE_STANDBY_INTERVAL` | [`cp_standby.interval`](/runtime-settings-data-retention#cp_standby) | `5m` |
 | `APP_CONTROL_PLANE_STANDBY_STALE_AFTER` | [`cp_standby.stale_after`](/runtime-settings-data-retention#cp_standby) | `30m` |
 | `APP_CONTROL_PLANE_STANDBY_TARGET` | [`cp_standby.target`](/runtime-settings-data-retention#cp_standby) | empty |
@@ -1490,9 +1688,21 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DISK_PRESSURE_BLOCK_PCT` | [`disk.pressure_block_pct`](/runtime-settings-data-retention#disk) | `0` |
 | `APP_DISK_PRESSURE_PREVIEW_PCT` | [`disk.pressure_preview_pct`](/runtime-settings-data-retention#disk) | `0` |
 | `APP_DISK_PRESSURE_WARN_PCT` | [`disk.pressure_warn_pct`](/runtime-settings-data-retention#disk) | `0` |
+| `APP_DOMAIN_MOVES_UNDO_WINDOW` | [`domain_moves.undo_window`](/runtime-settings-data-retention#domain_moves) | `720h` |
 | `APP_ENV_REVISIONS_KEEP` | [`env.revisions_keep`](/runtime-settings-data-retention#env) | `20` |
 | `APP_IMAGES_REMOVE_MAX_PER_REQUEST` | [`images.remove_max_per_request`](/runtime-settings-data-retention#images) | `200` |
 | `APP_NODES_PATCH_RUN_HISTORY` | [`nodes.patch_run_history`](/runtime-settings-data-retention#nodes) | `20` |
+| `APP_OFFLINE_DRIVE_ALLOW_UNENCRYPTED` | [`offline_drive.allow_unencrypted`](/runtime-settings-data-retention#offline_drive) | `false` |
+| `APP_OFFLINE_DRIVE_IDS` | [`offline_drive.drive_ids`](/runtime-settings-data-retention#offline_drive) | empty |
+| `APP_OFFLINE_DRIVE_FAILURE_NOTICE_AFTER` | [`offline_drive.failure_notice_after`](/runtime-settings-data-retention#offline_drive) | `5` |
+| `APP_OFFLINE_DRIVE_INTERVAL` | [`offline_drive.interval`](/runtime-settings-data-retention#offline_drive) | `1m` |
+| `APP_OFFLINE_DRIVE_MAX_AGE` | [`offline_drive.max_age`](/runtime-settings-data-retention#offline_drive) | `168h` |
+| `APP_OFFLINE_DRIVE_MIN_FREE_MB` | [`offline_drive.min_free_mb`](/runtime-settings-data-retention#offline_drive) | `512` |
+| `APP_OFFLINE_DRIVE_NOTIFY_INTERVAL` | [`offline_drive.notify_interval`](/runtime-settings-data-retention#offline_drive) | `1h` |
+| `APP_OFFLINE_DRIVE_PATH` | [`offline_drive.path`](/runtime-settings-data-retention#offline_drive) | empty |
+| `APP_OFFLINE_DRIVE_RETRY_BACKOFF` | [`offline_drive.retry_backoff`](/runtime-settings-data-retention#offline_drive) | `5m` |
+| `APP_OFFLINE_DRIVE_RETRY_BACKOFF_MAX` | [`offline_drive.retry_backoff_max`](/runtime-settings-data-retention#offline_drive) | `24h` |
+| `APP_OFFLINE_DRIVE_UNSEEN_AFTER` | [`offline_drive.unseen_after`](/runtime-settings-data-retention#offline_drive) | `168h` |
 | `APP_PAGES_BUILD_CACHE_MAX_BYTES` | [`pages.build_cache_max_bytes`](/runtime-settings-data-retention#pages) | `1073741824` |
 | `APP_PAGES_BUILD_LOG_MAX_BYTES` | [`pages.build_log_max_bytes`](/runtime-settings-data-retention#pages) | `5242880` |
 | `APP_PAGES_BUILD_LOG_RETENTION` | [`pages.build_log_retention`](/runtime-settings-data-retention#pages) | `720h` |
@@ -1572,6 +1782,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PLUGIN_INSTALL_JOB_LIST_LIMIT` | [`plugins.install_job_list_limit`](/runtime-settings-experimental#plugins) | `20` |
 | `APP_PLUGIN_INSTALL_JOB_RETENTION_MINUTES` | [`plugins.install_job_retention_minutes`](/runtime-settings-experimental#plugins) | `60` |
 | `APP_PLUGIN_INSTALL_MAX_CONCURRENT` | [`plugins.install_max_concurrent`](/runtime-settings-experimental#plugins) | `2` |
+| `APP_PLUGIN_INSTALL_PULL_MINUTES` | [`plugins.install_pull_minutes`](/runtime-settings-experimental#plugins) | `10` |
 | `APP_PLUGIN_ORPHAN_MIN_AGE_HOURS` | [`plugins.orphan_min_age_hours`](/runtime-settings-experimental#plugins) | `24` |
 | `APP_PROVIDER_POOL_ADOPTION_HISTORY` | [`provider_pool.adoption_history`](/runtime-settings-experimental#provider_pool) | `50` |
 | `APP_PROVIDER_POOL_CALL_TIMEOUT` | [`provider_pool.call_timeout`](/runtime-settings-experimental#provider_pool) | `20s` |
@@ -1681,6 +1892,7 @@ The control plane builds images with BuildKit. By default each build starts from
 | `APP_BUILD_NODE_HEAP_PERCENT` | `75` | Share of the build cap given to `--max-old-space-size` for Node builds. Control plane. |
 | `APP_BUILD_CPU_MILLIS` | `0` | CPU one build may use, in thousandths of a core (`1500` is 1.5 cores). `0` means no limit. A saved override wins. Control plane, Linux cgroup v2. |
 | `APP_BUILD_CGROUP_ROOT` | `/sys/fs/cgroup` | Where the control plane creates the per-build cgroups that enforce the memory and CPU limits. |
+| `APP_REGISTRY_TOKEN_KEY_FILE` | unset | Path of the P-256 private key (PEM) that signs built-in registry tokens. Without it builds cannot push to the registry. Control plane. |
 | `APP_REGISTRY_ALLOW_PRIVATE_NETWORKS` | unset (off) | Registries on private LAN ranges (RFC 1918, `fc00::/7`) work by default when you add or browse a registry credential. Set to `true` to also allow loopback registries. Link-local and cloud metadata addresses are always refused. Control plane. |
 | `APP_PLATFORM_MISMATCH` | `refuse-when-no-emulation` | What a deploy does when the image has no build for the node CPU architecture. `refuse-when-no-emulation` fails the deploy with a clear reason unless the node has qemu binfmt emulation for the image architecture (it then warns that the app runs under emulation and may be slow, and only warns if emulation cannot be checked). `warn` never refuses. `refuse` always refuses. Control plane. |
 | `APP_IMAGE_ARCH_LOOKUP_TIMEOUT` | `3s` | How long placement waits for a registry to say which CPU types an image supports. Asked only when servers have different CPU types; no answer means the image is allowed anywhere. Control plane. |
@@ -2053,6 +2265,7 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_CHANGELOG_FILE` | ``./CHANGELOG.md`` | Path to the changelog shown in the what's-new panel. A missing file is not an error, and the panel is empty. Control plane. |
 | `APP_CLI_BINARY` | computed | Path to the CLI binary the control plane console runs. Unset looks for it next to the control plane binary, never on PATH. Control plane. |
 | `APP_AUDIT_ANCHOR_DIR` | computed | Local directory where audit log anchors, which are checkpoints of the audit log, are written. Control plane. |
+| `APP_AUDIT_SAVE_TIMEOUT` | `15s` | Longest wait to save one audit log or database query history row. The save continues when the client disconnects. Duration. Control plane. |
 
 ## Startup and restarts
 
@@ -2063,6 +2276,7 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_BOOT_HEALTHY_AFTER` | ``30s`` | How long a boot must stay up before the failure count resets. Control plane. |
 | `APP_SAFE_MODE_AFTER_FAILURES` | ``3`` | Consecutive failed boots before the control plane starts in safe mode. Control plane. |
 | `APP_RESTART_SUPERVISED` | computed | Set to 1 or true when a supervisor relaunches the control plane after it exits. This overrides automatic detection. Control plane. |
+| `APP_LOCAL_RELAY_DIR` | unset | Set by `levelrail-cli dev` when it runs the server in Docker: the directory of the sockets that connect the server to the container that publishes its ports. Do not set it yourself. Control plane. |
 | `APP_LOCAL_MODE` | computed | Set to 1, true, yes or on to run the process as a local instance on one machine. Control plane. |
 
 ## Docker engine
@@ -2117,6 +2331,7 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_EXTERNAL_DB_PROBE_TIMEOUT` | ``2m`` | Time limit for probing an external database connection. Control plane. |
 | `APP_PREVIEW_SEED_TIMEOUT` | ``30m`` | Time limit for seeding a preview's database from the newest source backup. Control plane. |
 | `APP_PREVIEW_MIGRATE_TIMEOUT` | ``10m`` | Default time limit for a preview's migrate command when the app sets none. Control plane. |
+| `APP_MIGRATION_REHEARSAL_KEEP` | `20` | How many migration rehearsal results are kept per app. Control plane. |
 | `APP_PREVIEW_MIGRATE_WAIT` | ``2m`` | How long to wait for the preview container to run before its migrate command. Control plane. |
 | `APP_FAILURE_CONTEXT_QUIET` | ``2m`` | How long an app must run without restarting after recovery before a past crash loop stops showing as current. Control plane. |
 | `APP_RERUN_CHAIN_MAX_DEPTH` | ``50`` | Longest chain of deploy reruns followed when counting attempts. Control plane. |
@@ -2184,6 +2399,7 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_PLUGIN_BACKOFF_MAX` | computed | Longest wait between plugin restart attempts. Control plane. |
 | `APP_PLUGIN_BREAKER_FAILURES` | computed | Failures before a plugin's circuit breaker opens. Control plane. |
 | `APP_PLUGIN_RECONCILE_INTERVAL` | computed | How often the plugin manager reconciles running plugins. Control plane. |
+| `APP_PLUGIN_SOURCE_STALE_AFTER` | `168h` | Age of a saved marketplace index after which an unreachable source is a warning. Control plane. |
 | `APP_MARKETPLACE_ROOT_KEY` | computed | Root public key that verifies plugin marketplace signatures. Control plane. |
 
 ## MCP server
@@ -2258,6 +2474,7 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_TUI_REFRESH` | computed | How often the terminal UI refreshes, with a minimum of 2s. CLI. |
 | `APP_TUI_LOG_BUFFER` | computed | Number of log lines the terminal UI keeps. CLI. |
 | `APP_DEV_CONTROL_PLANE_BIN` | computed | Control plane binary that levelrail dev runs. Defaults to the binary next to the CLI, then PATH. CLI. |
+| `APP_DEV_IMAGE` | computed | Server image that `levelrail-cli dev` runs in Docker on macOS and Windows when it finds no control plane binary. Defaults to the published image of the CLI's own version. CLI. |
 | `APP_DEV_DATA_DIR` | computed | Data directory for the local instance started by levelrail dev. Defaults to a per-user directory. CLI. |
 
 ## Internal and developer
@@ -2347,3 +2564,6 @@ See [Volume files](/volume-files). Control plane and agent.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `APP_LOG_MASK_IDLE_FLUSH` | `250ms` | Live log streams hold the last few lines back so a secret split across two lines is still masked. This is how long a held tail waits for the next line before it is sent anyway, so a multi-line secret whose lines arrive more than this apart is not masked. Only registered multi-line values cause lines to be held. Go duration, positive values only. Control plane. |
+| `APP_LOG_STREAM_PING_INTERVAL` | `15s` | Keep-alive comment on quiet app, database and deploy log streams, so a proxy or tunnel idle timeout does not cut them. Go duration, positive values only. Control plane. |
+| `APP_LOG_FOLLOW_RETRY_WINDOW` | `2m` | How long `apps logs --follow` and `databases logs --follow` keep reconnecting a dropped stream before exiting with an error. `0` turns reconnecting off. Go duration. CLI. |
+| `APP_DEPLOY_WAIT_PROGRESS_INTERVAL` | `30s` | How often `apps deploys wait` and `apps deploy --wait` say on stderr that they are still waiting. Status changes always print. Go duration, positive values only. CLI. |

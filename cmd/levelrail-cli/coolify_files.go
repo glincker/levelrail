@@ -71,7 +71,7 @@ func writeSecretsEnvFile(path string, values map[string]string) ([]string, error
 	for _, k := range keys {
 		fmt.Fprintf(&buf, "%s=%s\n", k, values[k])
 	}
-	return skipped, os.WriteFile(path, buf.Bytes(), 0o600)
+	return skipped, writeSecretFile(path, buf.Bytes())
 }
 
 func envSkippedIssues(issues []migrationIssue, skipped []string) []migrationIssue {
@@ -93,7 +93,7 @@ func writeAppFiles(outDir string, a *mappedApp) error {
 			errs = append(errs, "file "+f.Path+" was not staged: "+err.Error())
 			continue
 		}
-		if err := os.WriteFile(dst, f.Content, 0o600); err != nil {
+		if err := writeSecretFile(dst, f.Content); err != nil {
 			errs = append(errs, "file "+f.Path+" was not staged: "+err.Error())
 			continue
 		}

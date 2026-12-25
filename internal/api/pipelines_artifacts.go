@@ -99,7 +99,8 @@ func (rt *Router) handleListPipelineRunArtifacts(w http.ResponseWriter, r *http.
 }
 
 // handleDownloadPipelineArtifact handles GET .../artifacts/{aid}/download.
-// The archive is hash-checked before the first byte is sent.
+// The archive is hash-checked before the first byte is sent. ?view=files lists
+// its files as JSON and ?file=<path> returns one text or image file as JSON.
 func (rt *Router) handleDownloadPipelineArtifact(w http.ResponseWriter, r *http.Request) {
 	if !rt.extrasReady(w) {
 		return
@@ -135,6 +136,9 @@ func (rt *Router) handleDownloadPipelineArtifact(w http.ResponseWriter, r *http.
 		return
 	}
 	defer func() { _ = f.Close() }()
+	if rt.serveArtifactView(w, r, meta, f) {
+		return
+	}
 	h := w.Header()
 	h.Set("Content-Type", "application/gzip")
 	h.Set("Content-Length", strconv.FormatInt(meta.SizeBytes, 10))

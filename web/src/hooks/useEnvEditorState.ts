@@ -26,6 +26,7 @@ import {
   MASKED_VALUE,
   buildSavePlan,
   computeChanges,
+  needsRetype,
   type EnvRow,
 } from '../lib/envRows'
 
@@ -36,25 +37,37 @@ export interface EnvConflict {
 
 const draftStoreKey = (app: string) => `env-draft:${app}`
 
-function readStoredDraft(app: string): EnvRow[] | null {
+interface StoredDraft {
+  rows: EnvRow[]
+  version: number | null
+}
+
+function readStoredDraft(app: string): StoredDraft | null {
   try {
     const raw = sessionStorage.getItem(draftStoreKey(app))
-    return raw ? (JSON.parse(raw) as EnvRow[]) : null
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as StoredDraft | EnvRow[]
+    return Array.isArray(parsed) ? { rows: parsed, version: null } : parsed
   } catch {
     return null
   }
 }
 
-// Secret values never reach sessionStorage, only their names.
-function writeStoredDraft(app: string, rows: EnvRow[] | null) {
+// Secret values never reach sessionStorage, only a mark that one was typed.
+function writeStoredDraft(app: string, draft: StoredDraft | null) {
   try {
-    if (rows === null) sessionStorage.removeItem(draftStoreKey(app))
+    if (draft === null) sessionStorage.removeItem(draftStoreKey(app))
     else
       sessionStorage.setItem(
         draftStoreKey(app),
-        JSON.stringify(
-          rows.map((r) => (r.type === 'secret' ? { ...r, value: '' } : r)),
-        ),
+        JSON.stringify({
+          version: draft.version,
+          rows: draft.rows.map((r) =>
+            r.type === 'secret'
+              ? { ...r, value: '', retype: r.retype || r.value !== '' }
+              : r,
+          ),
+        }),
       )
   } catch {
     // Blocked storage: the in-memory draft still holds.
@@ -122,19 +135,27 @@ export function useEnvEditorState(app: AppDetail) {
     return out
   }, [layers])
 
-  const [draft, setDraft] = useState<EnvRow[] | null>(() =>
-    readStoredDraft(app.name),
+  const [restored] = useState(() => readStoredDraft(app.name))
+  const [draft, setDraft] = useState<EnvRow[] | null>(restored?.rows ?? null)
+  const [draftVersion, setDraftVersion] = useState<number | null>(
+    restored?.version ?? null,
   )
-  const [draftVersion, setDraftVersion] = useState<number | null>(null)
   const [conflict, setConflict] = useState<EnvConflict | null>(null)
   const [replaceLocked, setReplaceLocked] = useState<Set<string>>(new Set())
   const serverVersion = app.env_version ?? 0
   useEffect(() => {
-    writeStoredDraft(app.name, draft)
-  }, [app.name, draft])
+    writeStoredDraft(
+      app.name,
+      draft === null ? null : { rows: draft, version: draftVersion },
+    )
+  }, [app.name, draft, draftVersion])
   const rows = draft ?? baseRows
   const changes = useMemo(() => computeChanges(rows), [rows])
-  const dirty = draft !== null && changes.length > 0
+  const retypeKeys = useMemo(
+    () => rows.filter(needsRetype).map((r) => r.key),
+    [rows],
+  )
+  const dirty = draft !== null && (changes.length > 0 || retypeKeys.length > 0)
   const lockedKeys = useMemo(
     () =>
       new Set(
@@ -279,6 +300,7 @@ export function useEnvEditorState(app: AppDetail) {
     rows,
     changes,
     dirty,
+    retypeKeys,
     inheritedTiers,
     secretsLoading: secretsQuery.isLoading,
     updateRow,

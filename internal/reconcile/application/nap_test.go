@@ -178,3 +178,140 @@ func TestNapKeepsFixedPortAppsDeep(t *testing.T) {
 		t.Fatalf("pauses = %d, containers = %d", rt.pauses, len(rt.containers))
 	}
 }
+
+type unreadableRelease struct {
+	ReleasedStore
+	ReleasedSealer
+	rec store.ReleasedRecord
+}
+
+func (u unreadableRelease) GetReleasedRecord(context.Context, string) (*store.ReleasedRecord, error) {
+	return &u.rec, nil
+}
+
+func (unreadableRelease) OpenReleased(context.Context, string, func() ([]byte, error)) (store.ReleasedSettings, error) {
+	return store.ReleasedSettings{}, store.ErrReleasedSettingsUnreadable
+}
+
+func TestNapSurvivesUnreadableReleasedSettings(t *testing.T) {
+	st, rt, c := nappingApp(t)
+	reconcileOK(t, c)
+	before := onlyContainer(t, rt)
+	u := unreadableRelease{rec: store.ReleasedRecord{ServiceName: "web", ReleaseKey: st.svc.ReleaseKey(), RestartNonce: st.svc.RestartNonce}}
+	WithReleasedSettings(u, u, func(context.Context, string) (bool, error) { return true, nil })(c)
+	st.svc.Env, st.svc.EnvDirty = map[string]string{"A": "waiting"}, true
+
+	reconcileOK(t, c)
+	if got := onlyContainer(t, rt); got.ID != before.ID || !got.Paused || !strings.HasPrefix(st.state, store.NapNappedPrefix) {
+		t.Fatalf("container = %+v, state = %q, want the nap kept", got, st.state)
+	}
+}
+
+// midPauseRuntime pauses the container for a backup on the Nth inspect, after the pass began.
+type midPauseRuntime struct {
+	*napFakeRuntime
+	pauseOn, seen int
+	release       func()
+}
+
+func (r *midPauseRuntime) InspectByName(ctx context.Context, name string) (*docker.ContainerState, error) {
+	s, err := r.napFakeRuntime.InspectByName(ctx, name)
+	if err != nil || s == nil {
+		return s, err
+	}
+	if r.seen++; r.seen != r.pauseOn {
+		return s, nil
+	}
+	r.release = docker.HoldPause(s.ID)
+	if err := r.set(s.ID, true); err != nil {
+		return nil, err
+	}
+	return r.napFakeRuntime.InspectByName(ctx, name)
+}
+
+func TestBackupPauseLeavesContainerAlone(t *testing.T) {
+	for _, strategy := range []string{strategyRecreate, strategyBlueGreen} {
+		t.Run(strategy, func(t *testing.T) {
+			st := &napFakeStore{fakeStore: &fakeStore{svc: &store.DesiredService{Name: "web", Image: "nginx:1", Strategy: strategy}}}
+			rt := &napFakeRuntime{fakeRuntime: newFakeRuntime(0)}
+			c := New("web", st, rt)
+			reconcileOK(t, c)
+			id := "backup-" + strategy
+			rt.mu.Lock()
+			for _, s := range rt.containers {
+				s.ID = id
+			}
+			rt.mu.Unlock()
+			starts, creates := rt.startCalls, rt.createCalls
+			release := docker.HoldPause(id)
+			defer release()
+			if err := rt.set(id, true); err != nil {
+				t.Fatal(err)
+			}
+
+			reconcileOK(t, c)
+			st.svc.Image = "nginx:2" // A deploy waits too.
+			reconcileOK(t, c)
+			st.svc.Image, st.svc.Suspended = "nginx:1", true
+			reconcileOK(t, c)
+			st.svc.Suspended = false
+			if got := onlyContainer(t, rt); got.ID != id || !got.Paused || rt.unpauses != 0 {
+				t.Fatalf("held container = %+v, unpauses = %d", got, rt.unpauses)
+			}
+
+			// The hold is gone but the pause stayed, as after a control plane restart.
+			release()
+			reconcileOK(t, c)
+			if got := onlyContainer(t, rt); got.ID != id || got.Paused || !got.Running || rt.unpauses != 1 {
+				t.Fatalf("resumed container = %+v, unpauses = %d", got, rt.unpauses)
+			}
+			if rt.startCalls != starts || rt.createCalls != creates || rt.removeCalls != 0 || rt.stopCalls != 0 {
+				t.Fatalf("starts = %d creates = %d removes = %d stops = %d", rt.startCalls-starts, rt.createCalls-creates, rt.removeCalls, rt.stopCalls)
+			}
+		})
+	}
+}
+
+func TestBackupPauseDuringPass(t *testing.T) {
+	for _, strategy := range []string{strategyRecreate, strategyBlueGreen} {
+		t.Run(strategy, func(t *testing.T) {
+			st := &napFakeStore{fakeStore: &fakeStore{svc: &store.DesiredService{Name: "web", Image: "nginx:1", Strategy: strategy}}}
+			rt := &midPauseRuntime{napFakeRuntime: &napFakeRuntime{fakeRuntime: newFakeRuntime(0)}}
+			c := New("web", st, rt)
+			reconcileOK(t, c)
+			starts := rt.startCalls
+			rt.pauseOn = rt.seen + 1
+			reconcileOK(t, c)
+			if rt.release == nil {
+				t.Fatal("the pass never inspected the container")
+			}
+			defer rt.release()
+			if got := onlyContainer(t, rt.napFakeRuntime); !got.Paused || rt.startCalls != starts || rt.removeCalls != 0 || rt.stopCalls != 0 {
+				t.Fatalf("container = %+v starts = %d removes = %d", got, rt.startCalls-starts, rt.removeCalls)
+			}
+		})
+	}
+}
+
+func TestOrphanPauseThatCannotResumeIsNotReplaced(t *testing.T) {
+	st := &napFakeStore{fakeStore: &fakeStore{svc: &store.DesiredService{Name: "web", Image: "nginx:1"}}}
+	rt := &stuckPauseRuntime{napFakeRuntime: &napFakeRuntime{fakeRuntime: newFakeRuntime(0)}}
+	c := New("web", st, rt)
+	reconcileOK(t, c)
+	before := onlyContainer(t, rt.napFakeRuntime)
+	if err := rt.set(before.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Reconcile(context.Background()); err == nil {
+		t.Fatal("want the unpause error")
+	}
+	if got := onlyContainer(t, rt.napFakeRuntime); got.ID != before.ID || !got.Paused || rt.removeCalls != 0 {
+		t.Fatalf("container = %+v removes = %d", got, rt.removeCalls)
+	}
+}
+
+type stuckPauseRuntime struct{ *napFakeRuntime }
+
+func (*stuckPauseRuntime) UnpauseContainer(context.Context, string) error {
+	return errors.New("daemon busy")
+}

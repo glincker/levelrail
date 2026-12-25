@@ -30,7 +30,20 @@ export function CleanupRecentRuns({ targets }: { targets: CleanupTarget[] }) {
       <h2 className="border-b border-border px-3 py-2 text-sm font-medium sm:px-4">
         {t('disk.recent.title')}
       </h2>
-      {list.length === 0 ? (
+      {runs.isError ? (
+        <p role="alert" className="px-3 py-3 text-sm text-destructive sm:px-4">
+          {t('history.loadError', { message: runs.error.message })}{' '}
+          <button
+            type="button"
+            className="rounded-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            onClick={() => {
+              void runs.refetch()
+            }}
+          >
+            {t('retry')}
+          </button>
+        </p>
+      ) : list.length === 0 ? (
         <p className="px-3 py-3 text-sm text-muted-foreground sm:px-4">
           {runs.isPending ? t('disk.recent.loading') : t('disk.recent.empty')}
         </p>
@@ -56,6 +69,11 @@ export function CleanupRecentRuns({ targets }: { targets: CleanupTarget[] }) {
                       when: formatRelative(r.started_at),
                     })}
               </p>
+              {r.error ? (
+                <p className="col-span-2 text-xs break-words text-destructive">
+                  {r.error}
+                </p>
+              ) : null}
               <UsageBar
                 className="col-span-2 h-1"
                 label={formatSize(r.bytes)}

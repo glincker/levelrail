@@ -1,5 +1,6 @@
 import type { NodeFailureSummary } from './nodeFailure'
 import type { NodeAgentResource, NodeCertResource } from './nodeCert'
+import type { ServerLifecycle } from './nodeProvision'
 
 // Wire type for a node, GET /api/v1/nodes and GET /api/v1/nodes/{id}
 // (internal/api/nodes.go's nodeResource). Same snake_case-matches-wire-
@@ -36,6 +37,8 @@ export interface NodeResource {
   // keeps running whatever's already on it. Toggled by
   // POST /api/v1/nodes/{id}/cordon and /uncordon.
   schedulable: boolean
+  // The one word state of the server, set on list, get, cordon and uncordon.
+  lifecycle?: ServerLifecycle
   // AcceptsAppWorkloads/AcceptsBuildWorkloads are independent capability
   // flags (internal/store.Node's own doc comment: "a node can be either,
   // both, or neither"), full-replaced together via

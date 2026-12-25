@@ -60,6 +60,43 @@ var agentDeployRoutes = []string{
 	"POST /api/v1/apps/{name}/deploys/{deployId}/rollback",
 	"POST /api/v1/apps/{name}/deploys/{deployId}/rollback-lock",
 	"POST /api/v1/apps/{name}/promote",
+	"POST /api/v1/apps/{name}/candidate",
+	"POST /api/v1/apps/{name}/candidate/promote",
+	"POST /api/v1/apps/{name}/canary",
+	"POST /api/v1/apps/{name}/canary/promote",
+	"POST /api/v1/apps/{name}/split",
+	"POST /api/v1/apps/{name}/split/promote",
+	"POST /api/v1/apps",
+	"PUT /api/v1/apps/{name}/canary",
+	"PUT /api/v1/apps/{name}/split",
+	"POST /api/v1/apps/{name}/deploys/{deployId}/publish",
+	"POST /api/v1/apps/{name}/deploys/{deployId}/rollback-with-data",
+	"POST /api/v1/apps/{name}/rollout/abort",
+	"POST /api/v1/apps/{name}/scheduled-deploys",
+	"POST /api/v1/apps/{name}/builds",
+	"POST /api/v1/apps/{name}/branch-deploys/local",
+	"POST /api/v1/apps/{name}/builds/{id}/retry",
+	"POST /api/v1/apps/{name}/git-source/deploy",
+	"POST /api/v1/apps/{name}/webhook-deliveries/{id}/replay",
+	"POST /api/v1/apps/{name}/base-image/rebuild",
+	"POST /api/v1/apps/{name}/advisory-refresh",
+	"POST /api/v1/apps/{name}/tracing/switch",
+	"POST /api/v1/apps/{name}/deploy-spec",
+	"POST /api/v1/apps/{name}/compose",
+	"POST /api/v1/apps/{name}/compose/redeploy",
+	"POST /api/v1/apps/{name}/compose/upload",
+	"POST /api/v1/apps/{name}/compose/rollback",
+	"POST /api/v1/apps/{name}/compose-source/deploy",
+	"POST /api/v1/apps/{name}/template-upgrade",
+	"POST /api/v1/service-templates/{id}/deploy",
+	"POST /api/v1/service-templates/{id}/install",
+	"POST /api/v1/static-sites/{name}/deploys/{deployId}/promote",
+	"POST /api/v1/functions/{name}/rollback",
+	"POST /api/v1/projects/{id}/environments/promote",
+	"POST /api/v1/projects/{id}/image-jobs",
+	"POST /api/v1/projects/{id}/restore-points/{pointId}/restore",
+	"POST /api/v1/clusters/{name}/deployments",
+	"POST /api/v1/clusters/{name}/deployments/{app}/rollout/undo",
 }
 
 // agentGitWriteRoutes write to a connected repository.
@@ -95,9 +132,15 @@ func (rt *Router) agentBudgetRefusal(ctx context.Context, rec *store.APIToken, r
 	if held, verdict, err := rt.agentDestructiveHold(ctx, rec, req, r); held || err != nil {
 		return verdict, err
 	}
-	kind := agentActionKind(req)
 	budgets, ok := rt.agentBudgets()
-	if kind == "" || rec.AgentID == "" || !ok {
+	if rec.AgentID == "" || !ok {
+		return agentBudgetVerdict{}, nil
+	}
+	kind, err := rt.agentRequestKind(ctx, req, r)
+	if err != nil {
+		return agentBudgetVerdict{}, err
+	}
+	if kind == "" {
 		return agentBudgetVerdict{}, nil
 	}
 	now := time.Now()
@@ -133,7 +176,7 @@ func (rt *Router) agentBudgetRefusal(ctx context.Context, rec *store.APIToken, r
 // errHeldRequestTooLarge means the body is over the API body limit, so it cannot be fingerprinted for a hold.
 var errHeldRequestTooLarge = errors.New("api: request too large to hold for approval")
 
-// heldRequestHash fingerprints method, path, raw query and body, then restores the body for the handler.
+// heldRequestHash fingerprints method, path, raw query, body and any IaC compose env, then restores the body for the handler.
 func (rt *Router) heldRequestHash(r *http.Request) (string, error) {
 	var body []byte
 	if r.Body != nil && r.Body != http.NoBody {
@@ -148,8 +191,17 @@ func (rt *Router) heldRequestHash(r *http.Request) (string, error) {
 		body = data
 		r.Body = io.NopCloser(bytes.NewReader(data))
 	}
+	parts := [][]byte{[]byte(r.Method), []byte(r.URL.Path), []byte(r.URL.RawQuery), body}
+	// The env an IaC apply sends beside the compose file is not in the body, so a changed env needs a new approval.
+	if in, ok := r.Context().Value(iacComposeKey{}).(iacComposeInput); ok {
+		env, err := json.Marshal(in.env) // map keys are sorted
+		if err != nil {
+			return "", fmt.Errorf("api: fingerprint compose env: %w", err)
+		}
+		parts = append(parts, env)
+	}
 	h := sha256.New()
-	for _, part := range [][]byte{[]byte(r.Method), []byte(r.URL.Path), []byte(r.URL.RawQuery), body} {
+	for _, part := range parts {
 		_, _ = fmt.Fprintf(h, "%d:", len(part))
 		_, _ = h.Write(part)
 	}
@@ -195,7 +247,7 @@ func (rt *Router) holdOrRelease(ctx context.Context, rec *store.APIToken, req ag
 		RequesterUserID: human, RequesterRecorded: true,
 		CreatedAt: store.FormatAuditTime(t), ExpiresAt: store.FormatAuditTime(t.Add(rt.effectiveDeployApprovalTTL())),
 		Reason:      reason,
-		HeldAgentID: holder, HeldMethod: req.Method, HeldPath: req.Path, HeldRequestHash: hash,
+		HeldAgentID: holder, HeldMethod: req.Method, HeldPath: heldRequestPath(req, r), HeldRequestHash: hash,
 	}
 	if err := rt.deployApprovals.SaveDeployApproval(ctx, a); err != nil {
 		// A racing identical request won the unique open-hold index: hand back its approval.
@@ -205,7 +257,7 @@ func (rt *Router) holdOrRelease(ctx context.Context, rec *store.APIToken, req ag
 		return agentBudgetVerdict{}, fmt.Errorf("api: hold agent action: %w", err)
 	}
 	rt.notifyApprovalRequested(ctx, a)
-	rt.auditSystemEvent(ctx, "agent:"+rec.AgentName, "agent.action.held", fmt.Sprintf("%s %s held as %s", req.Method, req.Path, id))
+	rt.auditSystemEvent(ctx, "agent:"+rec.AgentName, "agent.action.held", fmt.Sprintf("%s %s held as %s", a.HeldMethod, a.HeldPath, id))
 	return agentBudgetVerdict{Held: &a}, nil
 }
 

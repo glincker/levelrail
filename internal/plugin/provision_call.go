@@ -407,6 +407,7 @@ func (p *CloudProvisioner) call(ctx context.Context, op string, audit map[string
 	cctx, cancel := context.WithTimeout(ctx, m.cfg.ProvisionTimeout)
 	defer cancel()
 	cc := &cloudCall{red: newCloudRedactor(raw, m.cfg.MaxResponseBytes)}
+	in.noteCredentialSent()
 	ferr := fn(cctx, holder.cloudAPI(), cred, cc)
 	code := codes.OK
 	if ferr != nil {

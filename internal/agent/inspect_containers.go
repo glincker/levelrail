@@ -120,13 +120,19 @@ func containerDetailToPB(d docker.ContainerDetail) *agentpb.ContainerDetail {
 	if !d.FinishedAt.IsZero() {
 		pb.FinishedAt = timestamppb.New(d.FinishedAt)
 	}
-	for _, n := range d.Networks {
-		pb.Networks = append(pb.Networks, &agentpb.ContainerNetworkDetail{Name: n.Name, Ip: n.IP, Aliases: n.Aliases})
-	}
+	pb.Networks = containerNetworksToPB(d.Networks)
 	for _, m := range d.Mounts {
 		pb.Mounts = append(pb.Mounts, &agentpb.ContainerMountDetail{Type: m.Type, Source: m.Source, Target: m.Target, ReadOnly: m.ReadOnly})
 	}
 	return pb
+}
+
+func containerNetworksToPB(networks []docker.ContainerNetworkDetail) []*agentpb.ContainerNetworkDetail {
+	var out []*agentpb.ContainerNetworkDetail
+	for _, n := range networks {
+		out = append(out, &agentpb.ContainerNetworkDetail{Name: n.Name, Ip: n.IP, Aliases: n.Aliases})
+	}
+	return out
 }
 
 func firstN[T any](list []T, n int) []T {

@@ -6,6 +6,7 @@
     "reset": "Reset to defaults",
     "resetToast": "Default alerts reset",
     "resetError": "Could not reset the default alerts.",
+    "rootOnly": "Only a root account can change these alerts.",
     "emptyTitle": "No default alerts",
     "emptyBody": "Default alerts are created on first boot. Any you deleted stay deleted.",
     "toggleLabel": "Enable {{name}}",
@@ -113,7 +114,10 @@
       "approvalDetail": "{{action}} {{image}}, requested by {{who}}",
       "deployTitle": "Deploy of {{app}} failed",
       "upgradeSucceeded": "Upgrade to {{version}} succeeded",
-      "upgradeDetail": "Upgraded from {{from}} to {{to}}"
+      "upgradeDetail": "Upgraded from {{from}} to {{to}}",
+      "previewApprovalTitle": "Preview of {{app}} PR #{{number}} awaits approval",
+      "previewFailedTitle": "Preview of {{app}} PR #{{number}} failed",
+      "previewDetail": "Branch {{branch}}"
     },
     "count_one": "{{count}} item, {{unread}} unread",
     "count_other": "{{count}} items, {{unread}} unread",

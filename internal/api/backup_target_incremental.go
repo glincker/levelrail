@@ -25,6 +25,8 @@ func incrementalProblem(provider, privateKey, passphrase string) string {
 	switch {
 	case provider == backupProviderWebDAV:
 		return "incremental_volumes is not available for WebDAV: use S3, SFTP with a private key, or a local directory"
+	case provider == backupProviderAzure:
+		return "incremental_volumes is not available for Azure Blob: use S3, SFTP with a private key, or a local directory"
 	case provider == backupProviderSFTP && (privateKey == "" || passphrase != ""):
 		return "incremental_volumes over SFTP needs a private key without a passphrase"
 	}

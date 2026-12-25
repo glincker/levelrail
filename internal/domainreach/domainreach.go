@@ -2,7 +2,10 @@
 // tunnel, over a tailnet, or with a DNS-01 certificate. It reads no network or store.
 package domainreach
 
-import "strings"
+import (
+	"cmp"
+	"strings"
+)
 
 // Mode is how a domain is reached, which decides its certificate path.
 type Mode string
@@ -33,19 +36,45 @@ const (
 	ReasonExistingCertificate = "existing_certificate"
 	ReasonNoEvidence          = "no_evidence"
 	ReasonTailnetAddress      = "tailnet_address"
+	// The server is behind NAT, or the CA could not connect, and the DNS provider manages the zone.
+	ReasonBehindNAT        = "behind_nat_dns_provider"
+	ReasonPortsUnreachable = "ports_unreachable_dns_provider"
+	// ReasonDNS01Failed remembers that a detected DNS-01 could not issue, so it is not picked again.
+	ReasonDNS01Failed = "dns01_failed"
+)
+
+// Zone says whether a DNS provider manages a host's zone.
+type Zone int
+
+// Zone states. Unknown is a failed lookup and never counts as an answer.
+const (
+	ZoneUnknown Zone = iota
+	ZoneNotManaged
+	// ZoneInactive means the provider holds the zone but does not serve it yet.
+	ZoneInactive
+	ZoneManaged
 )
 
 // Facts is everything Detect decides from.
 type Facts struct {
 	Override Mode
 	// Previous is the last stored detection; a detected tunnel stays until an operator leaves it.
-	Previous        Mode
+	Previous Mode
+	// PreviousReason is why Previous was stored.
+	PreviousReason  string
 	Blocked         string
 	ConnectorRouted bool
 	// TailnetAddress means the name only leads to a private tailnet address.
 	TailnetAddress bool
 	// PublicCert means a public CA certificate is already stored for the host.
 	PublicCert bool
+	// BehindNAT, PortsUnreachable and ZoneManaged are false when unknown.
+	BehindNAT        bool
+	PortsUnreachable bool
+	// ZoneManaged means the DNS-01 provider in use manages and serves the domain's zone.
+	ZoneManaged bool
+	// DNS01Failed means an order failed after DNS-01 was detected.
+	DNS01Failed bool
 }
 
 // Result is the effective mode and why.
@@ -74,13 +103,24 @@ func Detect(f Facts) Result {
 		return Result{Mode: Tailnet, Source: SourceDetected, Reason: ReasonTailnetAddress}
 	case f.Previous == Tunnel:
 		return Result{Mode: Tunnel, Source: SourceDetected, Reason: ReasonConnectorRoute}
-	case f.ConnectorRouted && f.PublicCert:
+	case f.ConnectorRouted && !f.PublicCert:
+		return Result{Mode: Tunnel, Source: SourceDetected, Reason: ReasonConnectorRoute}
+	case f.Previous == DNS01 && f.DNS01Failed && !f.PublicCert:
+		return Result{Mode: Direct, Source: SourceDetected, Reason: ReasonDNS01Failed}
+	case f.Previous == DNS01:
+		// Sticky: after issuance a return to HTTP-01 would break renewal behind NAT.
+		return Result{Mode: DNS01, Source: SourceDetected, Reason: cmp.Or(f.PreviousReason, ReasonBehindNAT)}
+	case f.ConnectorRouted:
 		// A working public certificate is never replaced without a click.
 		return Result{Mode: Direct, Source: SourceDetected, Reason: ReasonExistingCertificate, Suggestion: Tunnel}
-	case f.ConnectorRouted:
-		return Result{Mode: Tunnel, Source: SourceDetected, Reason: ReasonConnectorRoute}
 	case f.PublicCert:
 		return Result{Mode: Direct, Source: SourceDetected, Reason: ReasonExistingCertificate}
+	case f.Previous == Direct && f.PreviousReason == ReasonDNS01Failed:
+		return Result{Mode: Direct, Source: SourceDetected, Reason: ReasonDNS01Failed}
+	case f.ZoneManaged && f.PortsUnreachable:
+		return Result{Mode: DNS01, Source: SourceDetected, Reason: ReasonPortsUnreachable}
+	case f.ZoneManaged && f.BehindNAT:
+		return Result{Mode: DNS01, Source: SourceDetected, Reason: ReasonBehindNAT}
 	}
 	return Result{Mode: Undetermined, Source: SourceDetected, Reason: ReasonNoEvidence}
 }

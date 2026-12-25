@@ -1,4 +1,8 @@
 {
+  "retryFailed": {
+    "button": "Réessayer",
+    "started": "Sauvegarde lancée."
+  },
   "volumeRestoreNote": "L'application est arrêtée pendant le remplacement des fichiers, puis redémarrée. Si la restauration échoue, les fichiers actuels sont remis en place.",
   "health": {
     "title": "Santé des sauvegardes",
@@ -71,7 +75,7 @@
     "node": "Node",
     "sameNode": "Même node que l'app",
     "newName": "Nom du volume",
-    "newNameHint": "Laissez vide pour en générer un.",
+    "newNameHint": "Gardez le préfixe {{prefix}} pour que l’application puisse utiliser le volume. Vide, un nom que l’application ne peut pas monter est généré.",
     "summary": "Restaurer la sauvegarde {{backup}} dans un nouveau volume {{name}} sur {{node}}.",
     "generatedName": "un nom généré",
     "next": "Suivant",
@@ -87,6 +91,50 @@
     "checkSwitch": "Pointez l’application vers {{name}} (réglage du volume), puis redéployez pour qu’elle utilise les données restaurées.",
     "checkLink": "Ouvrir l’application",
     "done": "Terminé"
+  },
+  "useRestored": {
+    "title": "Utiliser les données restaurées",
+    "confirm": "Utiliser les données restaurées",
+    "close": "Fermer",
+    "goBack": "Revenir à l’ancien volume",
+    "restoring": "Restauration dans {{name}} en cours. Vous pourrez l’utiliser dans l’application dès la fin.",
+    "restoreFailed": "La restauration a échoué, l’application n’a pas été modifiée. {{error}}",
+    "checking": "Vérification de l’application et du volume restauré...",
+    "explain": "{{app}} montera le volume restauré sur {{path}} et redémarrera.",
+    "now": "Maintenant",
+    "after": "Après",
+    "kept": "{{from}} est conservé, pas supprimé. Vous pouvez y revenir.",
+    "lost": "Ce qui a été écrit dans {{from}} depuis la sauvegarde n’est pas dans le volume restauré.",
+    "schedule": "La planification des sauvegardes est copiée sur le nouveau volume et suspendue sur {{from}}. Les paliers de rétention et les hooks ne sont pas copiés.",
+    "copyPaused": "La planification des sauvegardes de {{from}} est suspendue, donc les sauvegardes de {{to}} le sont aussi. Dès que l’application utilise {{to}}, reprenez-les dans l’onglet Volumes.",
+    "declared": "Attention : un déploiement ultérieur d’un app.yaml ou fichier compose qui déclare {{from}} remonte l’ancien volume et laisse sa planification de sauvegarde suspendue. Renommez-le d’abord en {{to}} à cet endroit.",
+    "ackDeclared": "Aucun app.yaml ni fichier compose ne déclare encore {{from}}, ou je l’ai renommé.",
+    "working": "Redémarrage de {{app}} et attente de son démarrage. Gardez cette page ouverte.",
+    "switched": "{{app}} fonctionne maintenant avec {{name}}.",
+    "unverified": "{{app}} a été réglée sur {{name}} et redémarrée, mais le serveur n’a pas pu indiquer quel volume ses conteneurs montent. Vérifiez-le à la main.",
+    "scheduleNotCopied": "La planification de sauvegarde de {{from}} est suspendue et n’a pas été entièrement copiée vers {{to}}. Vérifiez ou définissez celle de {{to}}.",
+    "pausedSchedule": "La planification de sauvegarde de {{volume}} est toujours suspendue. Reprenez-la dans l’onglet Volumes dès que l’application utilise ce volume.",
+    "backLater": "Pour revenir plus tard, retirez le volume restauré dans les réglages de volumes, ajoutez {{from}} sur {{path}} et redémarrez l’application. Reprenez ensuite sa planification de sauvegarde si elle en avait une.",
+    "wrongName": "L’application ne peut pas monter ce nom. Restaurez à nouveau avec un nom qui commence par {{prefix}}.",
+    "refused": {
+      "name": "{{app}} ne peut pas monter un volume nommé {{name}}. Restaurez à nouveau en gardant le nom proposé.",
+      "notAttached": "L’application n’utilise plus ce volume.",
+      "alreadyUsed": "L’application utilise déjà {{name}}.",
+      "stack": "{{app}} fait partie d’une stack compose. Son fichier compose décide du volume monté.",
+      "managed": "{{app}} est gérée par un fichier de stack. Modifiez le volume à cet endroit.",
+      "missing": "{{name}} est introuvable sur le serveur de cette application, ou ce serveur n’a pas pu être vérifié. L’application n’a pas été modifiée.",
+      "changed": "Les volumes ou le serveur de l’application ont changé depuis cet affichage. Fermez et réessayez.",
+      "spread": "{{app}} tourne sur plusieurs serveurs et le volume restauré n’est que sur l’un d’eux.",
+      "stopped": "{{app}} est arrêtée. Démarrez-la, puis réessayez.",
+      "oneShot": "{{app}} s’exécute jusqu’à son terme, le changement relancerait donc sa tâche. Son volume n’a pas été modifié.",
+      "pending": "{{app}} a des modifications enregistrées qui ne sont pas encore appliquées, son volume n’a donc pas été modifié. Appliquez-les, attendez que l’application fonctionne, puis réessayez.",
+      "unreadable": "Vous n’avez pas accès à une stack dont {{app}} pourrait faire partie, donc l’application n’a pas été modifiée. Demandez à quelqu’un qui y a accès.",
+      "notStarted": "L’application n’a pas démarré avec {{to}}. {{detail}}",
+      "timeout": "L’application n’a pas fonctionné avec {{to}} à temps.",
+      "undone": "{{detail}} L’application a été remise sur {{from}}.",
+      "restartNeeded": "{{detail}} L’application a été remise sur {{from}}, mais elle tourne peut-être encore avec {{to}}. Redémarrez-la.",
+      "halfway": "{{detail}} {{from}} n’a pas pu être remis, donc l’application montera peut-être {{to}} au prochain redémarrage. Vérifiez les réglages de volumes."
+    }
   },
   "policy": {
     "title": "Politique de sauvegarde pour {{app}}/{{volume}}",
@@ -109,7 +157,14 @@
       "summary": "{{count}} backups would be deleted, {{size}} freed",
       "delete": "would be deleted",
       "keep": "kept: {{why}}"
-    }
+    },
+    "excludes": "Exclure des sauvegardes",
+    "excludesHint": "Un chemin de dossier ou de fichier par ligne, relatif au volume. * est le seul caractère générique. Une restauration remplace tout le volume et ces fichiers disparaissent : n'indiquez que ce que l'application peut recréer.",
+    "excludesCheck": "Vérifier la taille",
+    "excludesChecking": "Vérification...",
+    "excludesResult": "Exclut {{size}} sur {{total}}",
+    "excludesNoMatch": "ne correspond à rien actuellement",
+    "excludesFiles": "Fichiers : {{count}}, {{size}}"
   },
   "drills": {
     "title": "Tests de restauration",
@@ -128,6 +183,7 @@
       "running": "En cours",
       "passed": "Réussi",
       "failed": "Échec",
+      "canceled": "Annulé",
       "unverified": "restauré, contenu non vérifié"
     },
     "trigger": {
@@ -347,7 +403,7 @@
   },
   "orphans": {
     "title": "Données orphelines",
-    "description": "Données conservées après la suppression de leur base de données ou de leur app. Supprimer une base de données ne supprime jamais ses données d'elle-même, rien ici n'est donc supprimé tant que vous ne les récupérez pas.",
+    "description": "Données conservées après la suppression de leur base de données ou de leur app. Supprimer une base de données ne supprime jamais ses données d'elle-même, rien ici n'est donc supprimé tant que vous ne les récupérez pas. Les données d'une base supprimée restent verrouillées tant que la base peut encore être restaurée.",
     "empty": "Aucune donnée orpheline. Chaque volume appartient à une base de données ou une app qui existe encore.",
     "loadFailed": "Impossible de lister les données orphelines : {{error}}",
     "large": "Les données orphelines utilisent {{size}}. Examinez-les et récupérez ce dont vous n'avez plus besoin.",
@@ -391,7 +447,14 @@
     "label": "Supprimer aussi les données",
     "databaseHint": "Supprime le volume de données avec la base de données. Sans cela, le volume est conservé et listé sous Données orphelines dans la page Sauvegardes.",
     "appHint": "Supprime les volumes de l'app avec l'app. Sans cela, ils sont conservés et listés sous Données orphelines dans la page Sauvegardes.",
-    "warning": "Les données sont détruites et ne peuvent pas être récupérées sauf s'il existe une sauvegarde."
+    "warning": "Les données sont détruites et ne peuvent pas être récupérées sauf s'il existe une sauvegarde.",
+    "lastBackup": "Dernière sauvegarde réussie : {{when}}",
+    "noBackup": "Aucune sauvegarde réussie pour l'instant.",
+    "backupNow": "Sauvegarder maintenant",
+    "running": "Sauvegarde en cours. La suppression sera disponible à la fin.",
+    "succeeded": "Sauvegarde terminée.",
+    "failed": "La sauvegarde a échoué.",
+    "waive": "Supprimer sans cette sauvegarde"
   },
   "firstRun": {
     "title": "Configurer les sauvegardes",
@@ -551,7 +614,11 @@
     "restoreStarting": "Démarrage...",
     "restoreCancel": "Annuler",
     "restoreClose": "Fermer",
-    "restoreAccepted": "Restauration démarrée. Dump de sécurité : {{id}}. Elle s'exécute en arrière-plan, consultez donc l'historique des exécutions et le journal d'audit pour le résultat."
+    "restoreAccepted": "Restauration démarrée. Dump de sécurité : {{id}}. Elle s'exécute en arrière-plan, consultez donc l'historique des exécutions et le journal d'audit pour le résultat.",
+    "pause": "Suspendre la planification",
+    "resume": "Reprendre la planification",
+    "pausedToast": "Planification suspendue.",
+    "resumedToast": "Planification reprise."
   },
   "sftpTarget": {
     "host": "Serveur",
@@ -681,6 +748,24 @@
           "label": "Dossier",
           "help": "Dossier dans le partage. Vide utilise la racine."
         }
+      },
+      "azure": {
+        "container": {
+          "label": "Conteneur",
+          "help": "Conteneur Blob qui reçoit les sauvegardes. Il doit déjà exister."
+        },
+        "account": {
+          "label": "Compte de stockage",
+          "help": "Nom du compte de stockage Azure."
+        },
+        "key": {
+          "label": "Clé de compte",
+          "help": "Stockée chiffrée et jamais réaffichée."
+        },
+        "endpoint": {
+          "label": "URL du service Blob",
+          "help": "Laisser vide pour https://ACCOUNT.blob.core.windows.net."
+        }
       }
     }
   },
@@ -690,6 +775,7 @@
     "running": "Test de restauration en cours",
     "ok": "Dernier test de restauration : réussi {{when}}, {{seconds}} s, {{size}}",
     "failed": "Dernier test de restauration : échoué {{when}}, {{seconds}} s",
+    "canceled": "Dernier test de restauration : annulé {{when}}",
     "startedTitle": "Test de restauration lancé.",
     "startedBody": "Le résultat apparaît ici une fois terminé.",
     "startFailed": "Impossible de lancer le test de restauration.",
@@ -804,7 +890,9 @@
         "failed": "Échec",
         "pending_approval": "En attente d'approbation"
       }
-    }
+    },
+    "addTarget": "Ajouter une destination de sauvegarde",
+    "useOtherTarget": "Changer de destination ou de copies"
   },
   "drillSchedule": {
     "label": "Restore drill",
@@ -812,6 +900,7 @@
     "passed": "Last drill passed",
     "failed": "Last drill failed",
     "running": "Drill running",
+    "canceled": "Dernier test annulé",
     "trend": "Recent restore drills, oldest first",
     "saveFailed": "Could not save the drill schedule.",
     "choice": {
@@ -937,6 +1026,72 @@
     "more": {
       "label": "Autres fournisseurs",
       "caption": "SFTP, NAS, autre S3"
+    }
+  },
+  "restoreCompare": {
+    "title": "Ce que cette restauration modifie",
+    "loading": "Comparaison de la sauvegarde avec les fichiers actuels...",
+    "failed": "Impossible de comparer les fichiers : {{error}}",
+    "retry": "Réessayer",
+    "delete": "Supprimer",
+    "overwrite": "Écraser",
+    "add": "Ajouter",
+    "same": "Les fichiers actuels correspondent déjà à cette sauvegarde.",
+    "unchanged": "Fichiers inchangés : {{count}}.",
+    "leftOut": "Cette sauvegarde a exclu {{paths}}. Les fichiers actuels à cet endroit ({{count}}, {{size}}) seront supprimés et ne reviendront pas.",
+    "acceptExcluded": "Supprimer définitivement les fichiers actuels de {{paths}}. Cette sauvegarde ne les contient pas.",
+    "incomplete": "Des fichiers ont changé pendant la lecture, certains peuvent donc manquer.",
+    "showFiles": "Afficher les fichiers",
+    "truncated": "La liste est tronquée. Les totaux ci-dessus sont complets.",
+    "showMore": "Afficher plus"
+  },
+  "cancelRun": {
+    "canceled": "Annulé",
+    "canceling": "Annulation...",
+    "keep": "Laisser continuer",
+    "backup": {
+      "action": "Annuler la sauvegarde",
+      "title": "Annuler cette sauvegarde ?",
+      "body": "La copie inachevée est supprimée. Une application en pause reprend et sa commande d'après sauvegarde s'exécute quand même."
+    },
+    "restore": {
+      "action": "Annuler la restauration",
+      "title": "Annuler cette restauration ?",
+      "body": "C'est possible seulement tant que la restauration n'a pas commencé à remplacer des données. Jusque-là, rien n'a changé. Ensuite, elle va jusqu'au bout."
+    },
+    "drill": {
+      "action": "Annuler le test",
+      "title": "Annuler ce test de restauration ?",
+      "body": "La copie de test est supprimée. La sauvegarde et vos données en service ne sont pas touchées."
+    }
+  },
+  "recipe": {
+    "title": "Recette de sauvegarde {{template}}",
+    "description": "Réglages que le modèle propose pour ce volume. Rien ne change avant l'enregistrement.",
+    "use": "Utiliser la recette",
+    "used": "Rempli ci-dessous. Vérifiez les commandes, puis enregistrez la politique.",
+    "applied": "Utilisée",
+    "noAccess": "L'appliquer nécessite la permission write:sensitive sur cette app.",
+    "offer": "{{template}} a une recette de sauvegarde pour ce volume",
+    "review": "Examiner la recette",
+    "include": "Appliquer la recette de sauvegarde {{template}}",
+    "result": "Recette de sauvegarde : {{status}}.",
+    "excludes": "Exclut",
+    "hooksWarning": "Ces commandes s'exécutent dans le conteneur de l'app à chaque sauvegarde.",
+    "hooksKept": "Vos propres commandes de hook sont conservées. Celles de la recette ne sont pas utilisées.",
+    "pause": "Met l'app en pause pendant le flux de l'archive.",
+    "sqlite": "La pause garde la base de données SQLite cohérente :",
+    "afterRestore": "Après une restauration",
+    "kind": {
+      "cache": "cache",
+      "thumbnails": "miniatures",
+      "transcodes": "médias convertis",
+      "logs": "journaux"
+    },
+    "step": {
+      "immich_jobs": "Lancez les tâches de miniatures et de transcodage vidéo pour tous les éléments sur la page des tâches d'Immich.",
+      "nextcloud_maintenance": "Désactivez le mode maintenance de Nextcloud. La sauvegarde est faite pendant qu'il est actif.",
+      "nextcloud_previews": "Analysez à nouveau les données d'application de Nextcloud pour recréer les aperçus."
     }
   }
 }

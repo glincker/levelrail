@@ -1,0 +1,20 @@
+{
+  "order": "保存されている宛先へ古い順に送信します。選択するまで何も送信されません。",
+  "send": "すべて送信",
+  "latest": "インシデントごとに最新のみ送信",
+  "skip": "スキップ",
+  "capped": "一覧が上限に達したため、古い未送信の更新は破棄されました。",
+  "earlier": "このバージョンの導入前に送れなかった更新は一覧にできません。",
+  "done": "キュー追加 {{queued}}、スキップ {{skipped}}、非公開のため除外 {{unpublished}}。",
+  "resendFailed": "失敗した配信を再送",
+  "open_one": "未送信のイベント ({{count}})",
+  "open_other": "未送信のイベント ({{count}})",
+  "missedTitle_one": "一時停止中に {{count}} 件の更新が未送信でした",
+  "missedTitle_other": "一時停止中に {{count}} 件の更新が未送信でした",
+  "failedTitle_one": "{{count}} 件の更新が失敗しました",
+  "failedTitle_other": "{{count}} 件の更新が失敗しました",
+  "queued_one": "{{count}} 件の配信をキューに追加しました",
+  "queued_other": "{{count}} 件の配信をキューに追加しました",
+  "dropped_one": "キューが満杯だったため、サーバー起動後に {{count}} 件のイベントが破棄されました。",
+  "dropped_other": "キューが満杯だったため、サーバー起動後に {{count}} 件のイベントが破棄されました。"
+}

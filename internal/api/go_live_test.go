@@ -304,6 +304,32 @@ func TestGoLivePlanHashPinsTheRun(t *testing.T) {
 	}
 }
 
+// The reviewed old value is part of the plan: another one there now refuses the run.
+func TestGoLivePlanHashPinsReplacedRecords(t *testing.T) {
+	f := newGoLiveFixture(t, "203.0.113.5", rrOf("app", "198.51.100.9"))
+	f.setPolicy(t, `{"auto_dns":true}`)
+	seedAppWithDomains(t, f.db)
+
+	rec := f.do(t, http.MethodPost, "/api/v1/apps/web/domains/go-live/plan", `{"domain":"app.example.com"}`)
+	var out goLivePlanResponse
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	if len(out.Plans) != 1 || len(out.Plans[0].DNS) == 0 || len(out.Plans[0].DNS[0].Replaced) != 1 {
+		t.Fatalf("plan must name the replaced record: %s", rec.Body.String())
+	}
+	body := `{"replace":true,"plan_hash":"` + out.Plans[0].PlanHash + `"}`
+	f.mgr.recs = []libdns.Record{rrOf("app", "198.51.100.10")}
+	if got := f.do(t, http.MethodPost, "/api/v1/apps/web/domains/app.example.com/go-live", body); got.Code != http.StatusConflict {
+		t.Fatalf("changed old value status = %d body = %s", got.Code, got.Body.String())
+	}
+	if f.mgr.recs[0].RR().Data != "198.51.100.10" {
+		t.Fatalf("a refused run must not write: %+v", f.mgr.recs)
+	}
+	f.mgr.recs = []libdns.Record{rrOf("app", "198.51.100.9")}
+	if got := f.do(t, http.MethodPost, "/api/v1/apps/web/domains/app.example.com/go-live", body); got.Code != http.StatusOK {
+		t.Fatalf("unchanged plan status = %d body = %s", got.Code, got.Body.String())
+	}
+}
+
 func TestGoLiveWWWCounterpartAndRedirect(t *testing.T) {
 	f := newGoLiveFixture(t, "203.0.113.5")
 	f.setPolicy(t, `{"auto_dns":true,"www_policy":"redirect_to_apex"}`)
@@ -354,6 +380,8 @@ func TestAppsBaseDomain(t *testing.T) {
 	f := newGoLiveFixture(t, "203.0.113.5")
 	f.setPolicy(t, `{"auto_dns":true}`)
 
+	f.rt.lookupHost = func(context.Context, string) ([]string, error) { return []string{"198.51.100.9"}, nil }
+	f.rt.publicLookup = func(context.Context, string) []resolverResult { return nil }
 	bad := f.do(t, http.MethodPut, "/api/v1/settings/ingress", `{"apps_base_domain":"apps.unmanaged.org"}`)
 	if bad.Code != http.StatusBadRequest {
 		t.Fatalf("unmanaged zone status = %d body = %s", bad.Code, bad.Body.String())

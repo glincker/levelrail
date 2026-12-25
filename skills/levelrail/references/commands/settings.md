@@ -128,7 +128,7 @@ Subcommands: fix, get, set
 ```
 Usage:
   levelrail-cli settings dashboard-url get [flags]
-  levelrail-cli settings dashboard-url set --url URL [--accept-passkey-reset] [flags]
+  levelrail-cli settings dashboard-url set --url URL [--accept-passkey-reset] [--accept-unverified] [flags]
   levelrail-cli settings dashboard-url fix [flags]
 
 fix switches the URL to https on the primary domain once that domain
@@ -141,6 +141,9 @@ the control plane to recover). Pass --url "" to clear it.
 
 Passkeys are bound to the host of this URL. Moving to another host stops
 the registered ones, so set refuses until you pass --accept-passkey-reset.
+
+An https URL is checked first. For a private name, another port or your own
+proxy, which the server cannot check, pass --accept-unverified.
 ```
 
 ## levelrail-cli settings ddns

@@ -4,6 +4,7 @@ import type {
   CreateMonitorInput,
   Monitor,
   MonitorResults,
+  UpdateMonitorInput,
 } from '../types/monitor'
 import { pollMs } from '../lib/pollTier'
 
@@ -113,14 +114,18 @@ export function useRotateMonitorToken() {
   })
 }
 
-export function useSetMonitorEnabled() {
+export function useUpdateMonitor() {
   const queryClient = useQueryClient()
-  return useMutation<Monitor, ApiError, { id: string; enabled: boolean }>({
-    mutationFn: async ({ id, enabled }) => {
+  return useMutation<
+    Monitor,
+    ApiError,
+    { id: string; input: UpdateMonitorInput }
+  >({
+    mutationFn: async ({ id, input }) => {
       const res = await fetch(`/api/v1/monitors/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enabled }),
+        body: JSON.stringify(input),
       })
       if (!res.ok) {
         throw new ApiError(

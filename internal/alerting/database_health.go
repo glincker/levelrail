@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -35,6 +36,9 @@ const (
 	DefaultDatabaseConnectionsPercent = 80.0
 	DefaultDatabaseDiskPercent        = 85.0
 )
+
+// canceledBackupSlack is how many extra attempts are read so canceled ones cannot hide a failing streak.
+const canceledBackupSlack = 20
 
 // ErrDatabaseHealthUnavailable means the probe cannot read the database right now (stopped, remote node, unsupported engine); the rule goes quiet.
 var ErrDatabaseHealthUnavailable = errors.New("alerting: database health unavailable")
@@ -177,10 +181,13 @@ func EvaluateDatabaseRule(ctx context.Context, health DatabaseHealthSource, back
 		if need <= 0 {
 			need = 1
 		}
-		history, err := backups.ListBackupHistory(ctx, name, need, nil)
+		history, err := backups.ListBackupHistory(ctx, name, need+canceledBackupSlack, nil)
 		if err != nil {
 			return r, "", fmt.Errorf("alerting: evaluate rule %q: list backup history of %q: %w", r.ID, name, err)
 		}
+		// A canceled attempt proves nothing, so it neither adds to a failing streak nor ends one.
+		history = slices.DeleteFunc(history, func(h store.BackupHistory) bool { return h.Status == store.BackupStatusCanceled })
+		history = history[:min(need, len(history))]
 		failed := len(history) >= need
 		for _, h := range history {
 			if h.Status != store.BackupStatusFailed {

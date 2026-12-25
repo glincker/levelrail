@@ -84,6 +84,12 @@ Heavy abuse of a site's own pages is better handled at the ingress with the [fir
 
 The inbox lists the newest submissions first, loads more as you scroll, and searches field text on the server. Filter by spam or not spam, flag or delete single submissions, and export the current filter as CSV. Cells that a spreadsheet would run as a formula are prefixed with a quote.
 
+### Clean up spam in bulk
+
+Tick submissions, or use **Select all shown** after searching for a word, then choose **Mark as spam**, **Not spam** or **Delete**. Marking keeps the data. Deleting cannot be undone, so the confirmation offers a CSV export of the current search, spam included, first.
+
+Only loaded submissions can be ticked, and changing the search or filter, or loading more, clears the selection. Requests go one at a time, so keep the page open until the run ends. Rows that were refused or unclear on delete stay ticked so you can try again, and a sign-in, permission or rate limit refusal stops the run.
+
 Pick any [notification channel](/alert-inbox) in the form settings to be told about each new, non-spam submission. The message lists up to eight fields, flattened and shortened, and links to the inbox when a dashboard URL is set. A failing channel never fails the post: the submission is already saved, the failure is logged, and the visitor still sees success.
 
 ## Personal data, retention and deletion

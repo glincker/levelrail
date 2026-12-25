@@ -13,6 +13,7 @@
     "title": "Deploy-Status",
     "now": "Gerade jetzt",
     "next": {
+      "heldNode": "Er läuft automatisch, sobald der Server zurück ist. Brechen Sie ihn ab, um ihn zu verwerfen.",
       "queued": "Er startet automatisch, wenn der Deploy vor ihm abgeschlossen ist.",
       "held": "Geben Sie ihn aus dem Deploy-Verlauf frei oder warten Sie, bis das Freeze-Fenster endet.",
       "building": "Wenn der Build gelingt, startet der neue Container und muss seinen Health-Check bestehen, bevor er Traffic erhält.",
@@ -37,6 +38,7 @@
       "buildDone": "Build abgeschlossen"
     },
     "headline": {
+      "heldNode": "Dieser Deploy wartet, bis {{node}} zurück ist.",
       "queued": "Dieser Deploy steht hinter einem anderen in der Warteschlange.",
       "queuedWhy": "Dieser Deploy steht in der Warteschlange: {{reason}}.",
       "held": "Dieser Deploy ist zurückgehalten. {{reason}}",
@@ -429,6 +431,27 @@
     "rollbackStarted": "Zurücksetzen ausgelöst.",
     "rollbackFailed": "Zurücksetzen fehlgeschlagen."
   },
+  "repoFix": {
+    "title": "Im Repository beheben",
+    "intro": "Diese Änderung an {{repo}} behebt die Ursache. Es wird nichts geschrieben, bis Sie den Pull Request öffnen, und er wird nie automatisch gemergt.",
+    "newFile": "{{path}} (neue Datei)",
+    "changed": "Diese Datei wurde nach dem fehlgeschlagenen Deployment geändert. Die Vorschau zeigt die aktuelle Version.",
+    "switchBuild": "Stellen Sie nach dem Merge die Build-Methode auf Dockerfile um.",
+    "open": "Pull Request öffnen",
+    "opening": "Wird geöffnet...",
+    "target": "Öffnet einen Pull Request nach {{base}}.",
+    "defaultBranch": "den Standard-Branch",
+    "opened": "Pull Request #{{number}} ist offen",
+    "diffLabel": "Änderung an {{path}}",
+    "noConnection": "Eine Codeänderung könnte diesen Build beheben, aber diese App hat keine Git-Verbindung, die einen Pull Request öffnen kann.",
+    "hasSecret": "Eine Codeänderung könnte diesen Build beheben, aber die Datei scheint Zugangsdaten zu enthalten und wird daher nicht angezeigt. Entfernen Sie diese zuerst.",
+    "mergeRequest": {
+      "intro": "Diese Änderung an {{repo}} behebt die Ursache. Es wird nichts geschrieben, bis Sie den Merge Request öffnen, und er wird nie automatisch gemergt.",
+      "open": "Merge Request öffnen",
+      "target": "Öffnet einen Merge Request nach {{base}}.",
+      "opened": "Merge Request #{{number}} ist offen"
+    }
+  },
   "repair": {
     "title": "Fix-it-Reparatur",
     "intro": "Typisierte Lösungsvorschläge für dieses fehlgeschlagene Deployment. Ohne Ihre Freigabe ändert sich nichts.",
@@ -526,6 +549,18 @@
       "cached": "bereits auf diesem Server",
       "noCredential": "öffentliches Image, keine Anmeldung",
       "other": "nicht nötig"
-    }
+    },
+    "pace": {
+      "faster": "{{diff}} schneller als das letzte erfolgreiche Deployment ({{last}})",
+      "slower": "{{diff}} langsamer als das letzte erfolgreiche Deployment ({{last}})",
+      "same": "Etwa so lange wie das letzte erfolgreiche Deployment ({{last}})",
+      "reference": "Das letzte erfolgreiche Deployment dauerte {{last}}"
+    },
+    "fix": "Lösung: {{fix}}"
+  },
+  "liveUrl": {
+    "title": "Deine App ist online",
+    "copy": "URL kopieren",
+    "addDomain": "Domain hinzufügen"
   }
 }

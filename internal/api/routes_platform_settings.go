@@ -301,6 +301,8 @@ func (rt *Router) registerSettingsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/firewall/host/enable", rt.requireAbility(AbilityRoot, rt.handleEnableHostFirewall))
 	mux.HandleFunc("POST /api/v1/firewall/host/disable", rt.requireAbility(AbilityRoot, rt.handleDisableHostFirewall))
 
+	// What protects this install: web firewall, host firewall and whether visitor addresses can be trusted.
+	mux.HandleFunc("GET /api/v1/firewall/protection", rt.requireAbility(AbilityRead, rt.handleFirewallProtection))
 	// Exposure audit (exposure.go): read-only list of published container
 	// ports and how reachable each is; preview is a pure computation.
 	// Restricting and unrestricting change the host's DOCKER-USER chain,

@@ -152,6 +152,8 @@ type AppFacts struct {
 	Running bool
 	Ready   bool
 	Detail  string
+	// DockerDown marks that the daemon, not the app, is the problem.
+	DockerDown bool
 }
 
 // CertFacts is the stored certificate for the domain.
@@ -200,6 +202,11 @@ type Facts struct {
 	// DNSZoneUnmanaged is set when a provider is connected but does not
 	// manage this domain's zone (or the lookup failed), so no create offer.
 	DNSZoneUnmanaged bool
+	// DNSHost and DNSHostZone name the public DNS host when no connected
+	// account holds the zone; DNSHostConnectable means it could be connected.
+	DNSHost            string
+	DNSHostZone        string
+	DNSHostConnectable bool
 	// CLIName is the command line tool's name for the secondary CLI hint.
 	CLIName string
 }

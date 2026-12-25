@@ -97,7 +97,7 @@ func (rt *Router) handleRotateGitConnection(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusConflict, "an authorized connection renews its own access token and cannot be rotated; use Re-authorize if it stopped working")
 		return
 	case !info.CanRotate:
-		writeError(w, http.StatusConflict, "this provider cannot replace a pasted token through its API; create a new token on the host and reconnect")
+		writeError(w, http.StatusConflict, "this provider cannot replace a pasted token through its API; create a new token on the host, then run levelrail-cli git-providers replace-token "+c.ID+" --token-file PATH")
 		return
 	}
 	expiry, msg := rt.gitRotateExpiry(ctx, req, time.Now())
@@ -221,7 +221,7 @@ func (rt *Router) writeGitRotateError(w http.ResponseWriter, c store.GitConnecti
 	case errors.As(err, &apiErr) && (apiErr.StatusCode == http.StatusForbidden || apiErr.StatusCode == http.StatusUnauthorized):
 		writeError(w, http.StatusConflict, "the host refused the rotation; the token needs the self_rotate scope")
 	case errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound:
-		writeError(w, http.StatusConflict, "this GitLab version cannot rotate a token through its API; create a new token and reconnect")
+		writeError(w, http.StatusConflict, "this GitLab version cannot rotate a token through its API; create a new token on the host, then run levelrail-cli git-providers replace-token "+c.ID+" --token-file PATH")
 	default:
 		rt.logger.Warn("api: git token rotation failed", slog.String("connection", c.ID), slog.String("error", gitAccessErrText(err)))
 		writeError(w, http.StatusBadGateway, "the provider did not rotate the token")

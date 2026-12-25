@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/standalone"
 )
 
 func printPublish(w io.Writer, res apiclient.PublishApp) {
@@ -17,13 +18,31 @@ func printPublish(w io.Writer, res apiclient.PublishApp) {
 		_, _ = fmt.Fprintf(w, "no connected Cloudflare account or hostname. Tunnel service URL: %s\n", res.Service)
 		return
 	}
-	_, _ = fmt.Fprintf(w, "path: visitor -> Cloudflare -> tunnel %s -> %s -> %s\n", orDash(res.TunnelName), res.Service, res.AppID)
+	_, _ = fmt.Fprintf(w, "path: visitor -> Cloudflare -> tunnel %s -> %s -> %s\n", orDash(res.TunnelName), res.Service, publishOwnerLabel(res.AppID))
+	if res.Target != "" {
+		_, _ = fmt.Fprintf(w, "target: %s\n", res.Target)
+	}
 	for _, c := range res.Changes {
 		_, _ = fmt.Fprintf(w, "  %s %s %s\n", c.Action, c.ID, c.Detail)
 		if c.ID == "certificate" && c.Action == "internal" {
 			_, _ = fmt.Fprintln(w, "  this server uses its own certificate for the hostname, so the route sets No TLS Verify")
 		}
 	}
+}
+
+// publishOwner names the owner on the wire: no name means a proxied domain.
+func publishOwner(name string) string {
+	if name = strings.TrimSpace(name); name == "" {
+		return standalone.Scope
+	}
+	return name
+}
+
+func publishOwnerLabel(id string) string {
+	if id == standalone.Scope {
+		return "proxied domain"
+	}
+	return id
 }
 
 func publishReason(code string) string {
@@ -45,14 +64,14 @@ func publishReason(code string) string {
 func runDomainsPublish(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains publish", "print the result as JSON to stdout and nothing else", stderr)
 	var req apiclient.PublishAppRequest
-	fs.StringVar(&req.AppID, "app", "", "app to publish")
+	fs.StringVar(&req.AppID, "app", "", "app or static site to publish; omit it for a proxied domain")
 	fs.StringVar(&req.TunnelID, "tunnel", "", "tunnel id; default is the running one, or a new one")
 	fs.BoolVar(&req.DryRun, "dry-run", false, "show the path and the changes without making them")
 	fs.BoolVar(&req.Overwrite, "overwrite", false, "replace an existing DNS record or route")
 	fs.BoolVar(&req.ReplaceConnector, "replace-connector", false, "switch this server's connector from another tunnel")
 	otp := fs.String("otp", "", "one-time code for the step-up check")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains publish HOSTNAME --app APP [--dry-run] --otp CODE [flags]\n\nPuts an app on a public hostname through a Cloudflare tunnel.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains publish HOSTNAME [--app NAME] [--dry-run] --otp CODE [flags]\n\nPuts an app, a static site or a proxied domain on a public hostname through\na Cloudflare tunnel.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	hostname, args := leadingArg(args)
@@ -63,15 +82,25 @@ func runDomainsPublish(prog string, args []string, stdout, stderr io.Writer, loo
 	if hostname == "" {
 		hostname = fs.Arg(0)
 	}
-	if hostname == "" || req.AppID == "" {
+	if hostname == "" {
 		fs.Usage()
 		return exitUsage
 	}
-	req.Hostname = hostname
+	req.Hostname, req.AppID = hostname, publishOwner(req.AppID)
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if !req.DryRun {
+		// The hash makes the server refuse when what it would do changed after this plan.
+		plan := req
+		plan.DryRun = true
+		planned, err := client.PublishApp(context.Background(), plan)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("plan publishing %q: %w", hostname, err))
+		}
+		req.PlanHash = planned.PlanHash
+	}
 	res, err := client.PublishApp(apiclient.WithStepUpOTP(context.Background(), *otp), req)
 	if err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("publish app: %w", stepUpHint(err)))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("publish %q: %w", hostname, stepUpHint(err)))
 	}
 	return renderTunnelResult(stdout, stderr, of.Format, of.Query, res, func() {
 		printPublish(stdout, res)
@@ -93,7 +122,7 @@ func runDomainsPublish(prog string, args []string, stdout, stderr io.Writer, loo
 func runDomainsPublished(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains published", "print the result as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains published APP [flags]\n\nLists the hostnames publishing set up for an app.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains published [APP] [flags]\n\nLists the hostnames publishing set up for an app or static site, or for\nproxied domains without a name.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	app, args := leadingArg(args)
@@ -104,12 +133,8 @@ func runDomainsPublished(prog string, args []string, stdout, stderr io.Writer, l
 	if app == "" {
 		app = fs.Arg(0)
 	}
-	if app == "" {
-		fs.Usage()
-		return exitUsage
-	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	res, err := client.ListPublished(context.Background(), app)
+	res, err := client.ListPublished(context.Background(), publishOwner(app))
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list published hostnames: %w", err))
 	}
@@ -122,11 +147,11 @@ func runDomainsPublished(prog string, args []string, stdout, stderr io.Writer, l
 
 func runDomainsUnpublish(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains unpublish", "print the result as JSON to stdout and nothing else", stderr)
-	app := fs.String("app", "", "app the hostname was published for")
+	app := fs.String("app", "", "app or static site the hostname was published for; omit it for a proxied domain")
 	dry := fs.Bool("dry-run", false, "show what would be removed")
 	otp := fs.String("otp", "", "one-time code for the step-up check")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains unpublish HOSTNAME --app APP [--dry-run] --otp CODE [flags]\n\nRemoves only what publishing that hostname created.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains unpublish HOSTNAME [--app NAME] [--dry-run] --otp CODE [flags]\n\nRemoves only what publishing that hostname created.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	hostname, args := leadingArg(args)
@@ -137,14 +162,14 @@ func runDomainsUnpublish(prog string, args []string, stdout, stderr io.Writer, l
 	if hostname == "" {
 		hostname = fs.Arg(0)
 	}
-	if hostname == "" || *app == "" {
+	if hostname == "" {
 		fs.Usage()
 		return exitUsage
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	res, err := client.UnpublishApp(apiclient.WithStepUpOTP(context.Background(), *otp), *app, hostname, *dry)
+	res, err := client.UnpublishApp(apiclient.WithStepUpOTP(context.Background(), *otp), publishOwner(*app), hostname, *dry)
 	if err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("unpublish app: %w", stepUpHint(err)))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("unpublish %q: %w", hostname, stepUpHint(err)))
 	}
 	return renderTunnelResult(stdout, stderr, of.Format, of.Query, res, func() {
 		for _, c := range res.Changes {

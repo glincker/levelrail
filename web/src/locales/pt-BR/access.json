@@ -78,5 +78,178 @@
     "until": "Temporária até {{time}}",
     "toastTimed": "{{email}} é {{role}} por tempo limitado.",
     "stepUp": "Confirme sua identidade para alterar esta função."
+  },
+  "userFilter": {
+    "search": "Buscar por e-mail ou nome",
+    "label": "Filtrar usuários",
+    "noMatch": "Nenhum usuário corresponde a este filtro.",
+    "states": {
+      "all": "Todos",
+      "admin": "Administradores",
+      "disabled": "Desativados",
+      "passwordChange": "Precisam trocar a senha",
+      "never": "Nunca entraram"
+    }
+  },
+  "invitesExpired": {
+    "remove_one": "Remover {{count}} convite expirado",
+    "remove_other": "Remover {{count}} convites expirados"
+  },
+  "inviteMany": {
+    "hint": "Cole vários endereços separados por vírgulas, espaços ou linhas. Shift+Enter adiciona uma linha.",
+    "roleForAll": "Todos recebem a função {{role}}.",
+    "rejected": "Linha {{line}} não enviada: {{text}}",
+    "rejectedLabel": "Linhas não enviadas",
+    "duplicates": "Repetidos, enviados uma vez: {{list}}",
+    "members": "Já são membros: {{list}}",
+    "pending": "Já convidados: {{list}}",
+    "unchecked": "Não foi possível verificar quem já é membro ou foi convidado.",
+    "resultsTitle": "Resultados dos convites",
+    "progress": "{{done}} de {{total}} concluídos.",
+    "keepOpen": "Mantenha esta página aberta.",
+    "mail": {
+      "handedOff": "Convites criados. Os e-mails foram encaminhados, o que não confirma a entrega.",
+      "notConfigured": "O e-mail não está configurado, então nenhum e-mail foi enviado. Compartilhe cada link você mesmo.",
+      "unknown": "Não foi possível verificar o envio de e-mail. Compartilhe cada link você mesmo."
+    },
+    "copy": "Copiar link",
+    "copyFor": "Copiar o link de {{email}}",
+    "copyAll": "Copiar todos os links",
+    "copyFailed": "Não foi possível copiar. Selecione os links exibidos aqui.",
+    "recheck": "Verificar e tentar de novo",
+    "linksOnce": "Estes links aparecem uma única vez e não foram copiados.",
+    "close": "Fechar resultados",
+    "closeAnyway": "Fechar mesmo assim",
+    "state": {
+      "queued": "Na fila",
+      "sending": "Enviando",
+      "invited": "Convidado",
+      "refused": "Recusado",
+      "unclear": "Sem resposta, o convite pode existir",
+      "alreadyInvited": "Já convidado",
+      "linkLost": "Há um convite pendente, mas o link não foi recebido. Substitua-o nos convites pendentes.",
+      "member": "Já é membro",
+      "notSent": "Não enviado"
+    },
+    "sendPeople_one": "Convidar {{count}} pessoa",
+    "sendPeople_other": "Convidar {{count}} pessoas",
+    "sendAdmins_one": "Convidar {{count}} administrador",
+    "sendAdmins_other": "Convidar {{count}} administradores"
+  },
+  "tokenCreated": {
+    "title": "Token criado",
+    "ready": "\"{{name}}\" está pronto para uso.",
+    "copyNow": "Copie este token agora. Ele não será exibido novamente.",
+    "tryIt": "Teste: coloque o token em LEVELRAIL_TOKEN e execute isto.",
+    "done": "Concluído"
+  },
+  "offboarding": {
+    "title": "Remover {{email}}",
+    "description": "Veja o que esta pessoa possui e encerre tudo em uma só execução.",
+    "loading": "Verificando o que esta pessoa possui...",
+    "noPermission": "É preciso acesso root para remover pessoas.",
+    "loadFailed": "Não foi possível ler o que esta pessoa possui: {{reason}}",
+    "planChanged": "Algo mudou desde que você abriu isto. Confira a lista de novo antes de continuar.",
+    "runFailed": "A execução não terminou: {{reason}}. Verifique de novo o que falta.",
+    "keepUser": "Manter a conta e apenas desativá-la. O login é recusado e o histórico mantém o nome.",
+    "typeEmail": "Digite {{email}} para confirmar",
+    "keepOpen": "Mantenha isto aberto até cada etapa ter um resultado.",
+    "close": "Fechar",
+    "cancel": "Cancelar",
+    "checkAgain": "Verificar de novo",
+    "running": "Encerrando o acesso...",
+    "confirmDisable": "Encerrar o acesso e desativar",
+    "confirmRemove": "Encerrar o acesso e remover",
+    "blockedTitle": "Corrija isto primeiro",
+    "openTeams": "Abrir equipes",
+    "progressLabel": "Etapas do desligamento",
+    "never": "nunca",
+    "itemOn": "{{kind}}: {{name}} em {{target}}",
+    "item": "{{kind}}: {{name}}",
+    "empty": "Esta pessoa não possui tokens, sessões, convites nem equipes.",
+    "tokensTitle": "Tokens de API a revogar",
+    "token": "{{name}} ({{kind}}), último uso: {{used}}, expira: {{expires}}",
+    "sessionsTitle": "Sessões a encerrar",
+    "session": "{{browser}}, {{address}}, visto por último {{seen}}",
+    "invitesTitle": "Convites abertos a fechar",
+    "teamsTitle": "Equipes a deixar",
+    "team": "{{name}} ({{role}})",
+    "stopsTitle": "Para de funcionar. Salve de novo como outra pessoa para manter.",
+    "staysTitle": "Continua funcionando. Confira você mesmo.",
+    "unknownTitle": "O Levelrail não consegue saber quem configurou isto. Confira você mesmo.",
+    "blocker": {
+      "last_user": "Este é o último usuário.",
+      "last_root": "Ninguém mais com acesso root conseguiria entrar.",
+      "team_owner": "Esta pessoa é a única proprietária da equipe {{name}}, que está em uso. Transfira a equipe primeiro.",
+      "own_account": "Esta é a sua própria conta.",
+      "scim_managed": "Um diretório (SCIM) gerencia esta conta e a criaria de novo. Remova a pessoa lá ou apenas desative a conta.",
+      "sso_managed": "Entrar com {{name}} criaria esta conta de novo. Remova o acesso lá ou apenas desative a conta."
+    },
+    "step": {
+      "sign_in": "Bloquear o login",
+      "tokens": "Revogar tokens de API",
+      "sessions": "Encerrar sessões",
+      "invites": "Fechar convites",
+      "memberships": "Deixar equipes",
+      "account": "Remover a conta",
+      "mailboxes": "Suspender caixas de e-mail"
+    },
+    "status": {
+      "running": "Em andamento",
+      "done": "Concluído",
+      "nothing_to_do": "Nada a fazer",
+      "failed": "Falhou",
+      "not_run": "Não executado",
+      "pending": "Ainda não concluído"
+    },
+    "outcome": {
+      "removed": "{{email}} foi removido e não tem acesso.",
+      "disabled": "{{email}} foi desativado e não tem acesso.",
+      "incomplete": "Uma etapa falhou e o restante não foi executado. O que foi revogado continua revogado. Verifique de novo para continuar."
+    },
+    "kind": {
+      "pipeline": "Pipeline com etapas privilegiadas",
+      "database_sql_schedule": "SQL agendado",
+      "database_query_watch": "Monitor de consulta",
+      "sleep_schedule": "Agenda de repouso",
+      "auto_promote": "Promoção automática",
+      "app_expiry": "Expiração de app",
+      "git_connection": "Conexão Git",
+      "ssh_key": "Chave SSH",
+      "oncall_schedule": "Escala de plantão",
+      "instance_invite": "Convite",
+      "team_invite": "Convite de equipe",
+      "node_join": "Comando para adicionar servidor"
+    },
+    "tokenKind": {
+      "user": "pessoal",
+      "agent": "agente de IA",
+      "emergency": "emergência",
+      "system": "sistema"
+    },
+    "role": {
+      "owner": "proprietário",
+      "admin": "administrador",
+      "developer": "desenvolvedor",
+      "viewer": "leitor"
+    },
+    "unknown": {
+      "scheduled_tasks": "Tarefas agendadas de apps",
+      "event_webhooks": "Webhooks de eventos",
+      "shared_tokens": "Tokens sem dono que esta pessoa pode ter copiado",
+      "node_join_tokens": "Comandos abertos para adicionar servidores. Confira em Servidores."
+    },
+    "keepHint": "A pessoa não consegue entrar, e seus tokens, sessões, convites e equipes deixam de existir. Você pode ativar a conta de novo na lista de usuários. Isso só devolve o login.",
+    "mailboxesTitle": "Caixas de e-mail a suspender",
+    "pendingMail": "Não concluído: o servidor de e-mail não suspendeu {{list}}. Essas caixas ainda aceitam login. Suspenda-as na página de e-mail.",
+    "enable": {
+      "action": "Ativar conta",
+      "title": "Ativar {{email}}?",
+      "body": "A pessoa pode entrar de novo com a função antiga. Tokens, sessões, convites, equipes e caixas de e-mail suspensas não voltam.",
+      "confirm": "Ativar conta",
+      "running": "Ativando...",
+      "cancel": "Cancelar",
+      "done": "{{email}} pode entrar de novo"
+    }
   }
 }

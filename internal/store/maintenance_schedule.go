@@ -61,19 +61,24 @@ func scanMaintenanceWindow(row interface{ Scan(dest ...any) error }) (Maintenanc
 	return w, nil
 }
 
-// InsertMaintenanceWindow stores w, minting its id.
+// NewMaintenanceWindowID mints an id for a window whose alert silence is saved before it.
+func NewMaintenanceWindowID() (string, error) { return NewStatusID("mw_") }
+
+// InsertMaintenanceWindow stores w, minting its id unless the caller already did.
 func (db *DB) InsertMaintenanceWindow(ctx context.Context, w MaintenanceWindow) (MaintenanceWindow, error) {
-	id, err := NewStatusID("mw_")
-	if err != nil {
-		return MaintenanceWindow{}, err
+	if w.ID == "" {
+		id, err := NewMaintenanceWindowID()
+		if err != nil {
+			return MaintenanceWindow{}, err
+		}
+		w.ID = id
 	}
-	w.ID = id
 	w.CreatedAt = time.Now().UTC()
 	freeze := 0
 	if w.Freeze {
 		freeze = 1
 	}
-	_, err = db.ExecContext(ctx, `
+	_, err := db.ExecContext(ctx, `
 		INSERT INTO maintenance_windows (`+maintenanceColumns+`)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?)
 	`, w.ID, w.Title, w.Message, w.Scope, w.Target, statusTime(w.StartsAt), statusTime(w.EndsAt), freeze,
@@ -108,6 +113,57 @@ func (db *DB) ListMaintenanceWindows(ctx context.Context, since time.Time) ([]Ma
 	return out, nil
 }
 
+// GetMaintenanceWindow returns one window or ErrMaintenanceWindowNotFound.
+func (db *DB) GetMaintenanceWindow(ctx context.Context, id string) (MaintenanceWindow, error) {
+	w, err := scanMaintenanceWindow(db.QueryRowContext(ctx, `SELECT `+maintenanceColumns+` FROM maintenance_windows WHERE id = ?`, id))
+	if errors.Is(err, sql.ErrNoRows) {
+		return MaintenanceWindow{}, ErrMaintenanceWindowNotFound
+	}
+	if err != nil {
+		return MaintenanceWindow{}, fmt.Errorf("store: get maintenance window: %w", err)
+	}
+	return w, nil
+}
+
+// ChangeMaintenanceWindow saves w's title, message and end. It reports false, changing nothing, when the
+// window is gone, already over at now, belongs to domain maintenance, or no longer ends at readEnd.
+func (db *DB) ChangeMaintenanceWindow(ctx context.Context, w MaintenanceWindow, readEnd, now time.Time) (bool, error) {
+	res, err := db.ExecContext(ctx, `
+		UPDATE maintenance_windows SET title = ?, message = ?, ends_at = ?
+		WHERE id = ? AND ongoing = 0 AND ends_at > ? AND ends_at = ?
+		  AND NOT EXISTS (SELECT 1 FROM domain_maintenance d WHERE d.window_id = maintenance_windows.id)
+	`, w.Title, w.Message, statusTime(w.EndsAt), w.ID, statusTime(now), statusTime(readEnd))
+	if err != nil {
+		return false, fmt.Errorf("store: change maintenance window: %w", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("store: change maintenance window rows: %w", err)
+	}
+	return n > 0, nil
+}
+
+// MaintenanceWindowDomains maps each window that domain maintenance owns to its domain.
+func (db *DB) MaintenanceWindowDomains(ctx context.Context) (map[string]string, error) {
+	rows, err := db.QueryContext(ctx, `SELECT window_id, domain FROM domain_maintenance WHERE window_id != ''`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list maintenance window domains: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string]string{}
+	for rows.Next() {
+		var id, domain string
+		if err := rows.Scan(&id, &domain); err != nil {
+			return nil, fmt.Errorf("store: scan maintenance window domain: %w", err)
+		}
+		out[id] = domain
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate maintenance window domains: %w", err)
+	}
+	return out, nil
+}
+
 // DeleteMaintenanceWindow removes a window.
 func (db *DB) DeleteMaintenanceWindow(ctx context.Context, id string) error {
 	res, err := db.ExecContext(ctx, `DELETE FROM maintenance_windows WHERE id = ?`, id)
@@ -138,11 +194,20 @@ func (db *DB) FreezeMaintenanceWindows(ctx context.Context, serviceName string, 
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("store: freeze maintenance project lookup: %w", err)
 	}
+	return db.freezeMaintenanceWindows(ctx, serviceName, project.String, now)
+}
+
+// ProjectFreezeMaintenanceWindows is FreezeMaintenanceWindows for work that runs in a project without an app.
+func (db *DB) ProjectFreezeMaintenanceWindows(ctx context.Context, projectID string, now time.Time) ([]DeployFreezeWindow, error) {
+	return db.freezeMaintenanceWindows(ctx, "", projectID, now)
+}
+
+func (db *DB) freezeMaintenanceWindows(ctx context.Context, serviceName, projectID string, now time.Time) ([]DeployFreezeWindow, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT `+maintenanceColumns+` FROM maintenance_windows
 		WHERE freeze = 1 AND ends_at > ?
-		  AND (scope = 'all' OR (scope = 'app' AND target = ?) OR (scope = 'project' AND target = ? AND target != ''))
-	`, statusTime(now), serviceName, project.String)
+		  AND (scope = 'all' OR (scope = 'app' AND target = ? AND target != '') OR (scope = 'project' AND target = ? AND target != ''))
+	`, statusTime(now), serviceName, projectID)
 	if err != nil {
 		return nil, fmt.Errorf("store: list freeze maintenance windows: %w", err)
 	}

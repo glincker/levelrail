@@ -3,7 +3,6 @@
 
 Captures the frames in shots-carousel.yml with capture-demo.sh, then animates
 them as one large screen that slides, with a caption and progress bar below.
-Also writes the hero-shot-dark.png frame the social card renderer uses.
 
   python3 scripts/screenshots/carousel.py
   DEMO_URL=http://127.0.0.1:8181 python3 scripts/screenshots/carousel.py
@@ -127,8 +126,6 @@ def compose(frames):
             print(f"wrote {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB)")
             sheet.append(images[::STEPS])
         browser.close()
-    hero = Image.open(frames / "hero.png").convert("RGB").resize((1920, 1200), Image.LANCZOS)
-    hero.save(OUT / "hero-shot-dark.png", optimize=True)
     return sheet
 
 

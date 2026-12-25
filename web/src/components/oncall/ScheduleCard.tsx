@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -14,6 +14,8 @@ import { OverrideForm } from './OverrideForm'
 import { OverrideRow } from './OverrideRow'
 import { ScheduleDialog } from './ScheduleDialog'
 import { WeekStrip } from './WeekStrip'
+
+const ReachCheck = lazy(() => import('./ReachCheck'))
 
 export function ScheduleCard({
   schedule,
@@ -92,6 +94,16 @@ export function ScheduleCard({
       </CardHeader>
       <CardContent className="space-y-3">
         <WeekStrip schedule={schedule} nameOf={nameOf} from={from} />
+        {schedule.enabled ? (
+          <Suspense fallback={null}>
+            <ReachCheck
+              schedule={schedule}
+              users={users}
+              nameOf={nameOf}
+              canWrite={canWrite}
+            />
+          </Suspense>
+        ) : null}
         {schedule.overrides.length > 0 ? (
           <ul className="grid gap-1">
             {schedule.overrides.map((o) => (

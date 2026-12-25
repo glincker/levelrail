@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,16 +11,39 @@ import {
 } from '@/components/ui/card'
 import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
 import { formatDate } from '../../lib/format'
-import { useDismissSecretLeak, useSecretLeaks } from '../../queries/secretLeaks'
+import {
+  activeRuns,
+  PREVIOUS_SUFFIX,
+  runKey,
+  subscribeRuns,
+} from '../../lib/replaceLeakedSecret'
+import {
+  useDismissSecretLeak,
+  useSecretLeaks,
+  type SecretLeak,
+} from '../../queries/secretLeaks'
+
+const ReplaceLeakedSecretDialog = lazy(
+  () => import('./ReplaceLeakedSecretDialog'),
+)
+
+// Keyed here so every mount drops an open dialog and its typed value when the app changes.
+export function SecretLeaksSection({ appName }: { appName: string }) {
+  return <AppSecretLeaks key={appName} appName={appName} />
+}
 
 // Hidden while there is nothing to report, so a clean app gets no extra card.
-export function SecretLeaksSection({ appName }: { appName: string }) {
+function AppSecretLeaks({ appName }: { appName: string }) {
   const { t } = useTranslation('secretLeaks')
   const { data } = useSecretLeaks(appName)
   const dismiss = useDismissSecretLeak(appName)
   const canWrite = useCanWriteSensitive()
-  if (!Array.isArray(data) || data.length === 0) return null
-  return (
+  const [replacing, setReplacing] = useState<SecretLeak | null>(null)
+  const runs = useSyncExternalStore(subscribeRuns, activeRuns)
+  const leaks = Array.isArray(data) ? data : []
+  // The dialog outlives its finding, which leaves the list once it closes.
+  if (leaks.length === 0 && !replacing) return null
+  const card = (
     <Card>
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
@@ -27,7 +51,7 @@ export function SecretLeaksSection({ appName }: { appName: string }) {
       </CardHeader>
       <CardContent>
         <ul className="divide-y divide-border">
-          {data.map((leak) => (
+          {leaks.map((leak) => (
             <li
               key={leak.id}
               className="flex flex-wrap items-center justify-between gap-3 py-2"
@@ -48,22 +72,57 @@ export function SecretLeaksSection({ appName }: { appName: string }) {
                 </p>
               </div>
               {canWrite ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={dismiss.isPending}
-                  onClick={() => {
-                    dismiss.mutate(leak.id)
-                  }}
-                >
-                  {t('dismiss')}
-                </Button>
+                <div className="flex items-center gap-2">
+                  {leak.kind === 'secret' &&
+                  !leak.name.endsWith(PREVIOUS_SUFFIX) ? (
+                    <Button
+                      size="sm"
+                      disabled={runs.has(runKey(leak.app, leak.id))}
+                      onClick={() => {
+                        setReplacing(leak)
+                      }}
+                    >
+                      {t(
+                        runs.has(runKey(leak.app, leak.id))
+                          ? 'replace.inProgress'
+                          : 'replace.open',
+                      )}
+                    </Button>
+                  ) : null}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={
+                      dismiss.isPending || runs.has(runKey(leak.app, leak.id))
+                    }
+                    onClick={() => {
+                      dismiss.mutate(leak.id)
+                    }}
+                  >
+                    {t('dismiss')}
+                  </Button>
+                </div>
               ) : null}
             </li>
           ))}
         </ul>
       </CardContent>
     </Card>
+  )
+  return (
+    <>
+      {leaks.length > 0 ? card : null}
+      {replacing ? (
+        <Suspense fallback={null}>
+          <ReplaceLeakedSecretDialog
+            leak={replacing}
+            onClose={() => {
+              setReplacing(null)
+            }}
+          />
+        </Suspense>
+      ) : null}
+    </>
   )
 }
 

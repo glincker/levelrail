@@ -46,7 +46,10 @@
     "transferTitle": "转让所有权",
     "transferConfirm": "将此团队的所有权转让给 {{email}}？您将成为管理员，且无法自行撤销。",
     "transferred": "所有权已转让。你现在是管理员。",
-    "roleLabel": "{{email}} 的角色"
+    "roleLabel": "{{email}} 的角色",
+    "removeTitle": "移除成员",
+    "removeConfirm": "将 {{email}} 从此团队移除？其将失去对团队项目的访问权限。",
+    "leaveConfirm": "退出此团队？在再次被邀请之前，你将无法访问其项目。"
   },
   "invites": {
     "tableLabel": "团队邀请",
@@ -113,7 +116,9 @@
     "submit": "加入团队",
     "joined": "你已加入团队",
     "invalid": "此邀请无效、已过期、已撤销或已被使用。请向团队管理员索取新的邀请。",
-    "missing": "此链接中没有邀请令牌。"
+    "missing": "此链接中没有邀请令牌。",
+    "haveAccount": "我已有账户",
+    "emailHint": "发送到邮箱地址的邀请始终使用该地址。"
   },
   "quota": {
     "title": "配额",
@@ -183,5 +188,14 @@
     "clear": "清除默认值",
     "saved": "环境默认值已保存",
     "cleared": "环境默认值已清除"
+  },
+  "manage": {
+    "title": "团队设置",
+    "rename": "重命名",
+    "renamed": "团队已重命名",
+    "delete": "删除团队",
+    "deleteTitle": "删除团队 {{name}}？",
+    "deleteBody": "成员将失去该团队授予的访问权限。请先移动或删除其项目。此操作无法撤销。",
+    "deleted": "团队已删除"
   }
 }

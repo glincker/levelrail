@@ -14,7 +14,8 @@ export interface SecretLeak {
   last_seen: string
 }
 
-const secretLeaksKey = (app: string) => ['apps', app, 'secret-leaks'] as const
+export const secretLeaksKey = (app: string) =>
+  ['apps', app, 'secret-leaks'] as const
 
 const base = (app: string) =>
   `/api/v1/apps/${encodeURIComponent(app)}/secret-leaks`

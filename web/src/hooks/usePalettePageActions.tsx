@@ -40,6 +40,7 @@ import {
   writeDeviceViewMode,
   type ViewMode,
 } from '../lib/viewMode'
+import { staticSitesQueryOptions } from '../queries/staticSites'
 import { domainUrl } from '../components/overview/useAppUrl'
 import { ingressSettingsQueryOptions } from '../queries/domains'
 
@@ -340,13 +341,19 @@ function usePageResourceActions(): PaletteItem[] {
   const { t } = useTranslation('palette')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { restartApp, redeployApp } = usePaletteAppActions()
+  const { restartApp, redeployApp, stopApp, startApp } = usePaletteAppActions()
   const cordon = useCordonNode()
   const uncordon = useUncordonNode()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const page = pageResource(pathname)
   const kind = page?.kind
   const id = page?.id
+  const sites = useQuery({
+    ...staticSitesQueryOptions(),
+    retry: false,
+    enabled: kind === 'app',
+  }).data
+  const isStatic = sites?.some((s) => s.name === id) ?? false
 
   return React.useMemo<PaletteItem[]>(() => {
     if (!kind || !id) return []
@@ -354,10 +361,11 @@ function usePageResourceActions(): PaletteItem[] {
       kind === 'node'
         ? queryClient.getQueryData<NodeResource>(nodeKeys.detail(id))
         : undefined
-    const image =
+    const app =
       kind === 'app'
-        ? queryClient.getQueryData<AppDetail>(appKeys.detail(id))?.image
+        ? queryClient.getQueryData<AppDetail>(appKeys.detail(id))
         : undefined
+    const image = app?.image
     const domainApp =
       kind === 'domain'
         ? queryClient
@@ -368,6 +376,8 @@ function usePageResourceActions(): PaletteItem[] {
       resource: id,
       schedulable: node?.schedulable,
       domainApp,
+      suspended: app?.suspended,
+      isStatic,
     })
     const onDone = (title: string) => toast.add({ title, type: 'success' })
     const onFail = (e: Error) => toast.add({ title: e.message, type: 'error' })
@@ -377,6 +387,14 @@ function usePageResourceActions(): PaletteItem[] {
         case 'restart':
           return () => {
             restartApp(id)
+          }
+        case 'stop':
+          return () => {
+            stopApp(id)
+          }
+        case 'start':
+          return () => {
+            startApp(id)
           }
         case 'redeploy':
           return () => {
@@ -443,6 +461,9 @@ function usePageResourceActions(): PaletteItem[] {
     navigate,
     restartApp,
     redeployApp,
+    stopApp,
+    startApp,
+    isStatic,
     cordon,
     uncordon,
   ])

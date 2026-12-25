@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"os"
 )
 
 // Wildcard domains need an ACME DNS-01 provider (cloudflare-dns or route53-dns); only one is active, Cloudflare first.
@@ -100,6 +101,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainDNSStatus(prog, args[1:], stdout, stderr, lookupEnv)
 	case "go-live":
 		return runDomainsGoLive(prog, args[1:], stdout, stderr, lookupEnv)
+	case "fix-dns":
+		return runDomainsFixDNS(prog, args[1:], stdout, stderr, lookupEnv)
 	case "changes":
 		return runDomainsChanges(prog, args[1:], stdout, stderr, lookupEnv)
 	case "rollback":
@@ -114,6 +117,10 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsPreviewDomain(prog, args[1:], stdout, stderr, lookupEnv)
 	case "lan":
 		return runDomainsLAN(prog, args[1:], stdout, stderr, lookupEnv)
+	case "lan-dns":
+		return runDomainsLANDNS(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+	case "lan-names":
+		return runDomainsLANNames(prog, args[1:], stdout, stderr, lookupEnv)
 	case "headers":
 		return runDomainsHeaders(prog, args[1:], stdout, stderr, lookupEnv)
 	case "forwarders":
@@ -128,6 +135,10 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsRedirects(prog, args[1:], stdout, stderr, lookupEnv)
 	case "park":
 		return runDomainsPark(prog, args[1:], stdout, stderr, lookupEnv)
+	case "rename":
+		return runDomainsRename(prog, args[1:], stdout, stderr, lookupEnv)
+	case "move-all":
+		return runDomainsMoveAll(prog, args[1:], stdout, stderr, lookupEnv)
 	case "move":
 		return runDomainsMove(prog, args[1:], stdout, stderr, lookupEnv)
 	case "batch":
@@ -154,9 +165,9 @@ func domainsUsage(prog string) string {
   %[1]s domains list [flags]                    list every app's domains in one call
   %[1]s domains attach --app <name> <hostname>  point a hostname at an app: DNS, tunnel, domain and certificate
   %[1]s domains detach --app <name> <hostname>  remove it, with --remove-dns for the records Levelrail made
-  %[1]s domains publish <hostname> --app <name> public through a Cloudflare tunnel, --dry-run shows the path
+  %[1]s domains publish <hostname> [--app <name>] public through a Cloudflare tunnel, --dry-run shows the path
   %[1]s domains published <app>                list the hostnames publish set up
-  %[1]s domains unpublish <hostname> --app <name> remove only what publish created
+  %[1]s domains unpublish <hostname> [--app <name>] remove only what publish created
   %[1]s domains cloudflare-dns <verb> [flags]   configure wildcard-domain ACME DNS-01 via Cloudflare
   %[1]s domains route53-dns <verb> [flags]      configure wildcard-domain ACME DNS-01 via Route53
   %[1]s domains google-cloud-dns <verb> [flags] connect Google Cloud DNS for records and wildcard certificates
@@ -193,6 +204,7 @@ func domainsUsage(prog string) string {
   %[1]s domains dns <verb> [flags]              list/add/remove the real DNS records in a domain's zone
   %[1]s domains dns-provider <domain> [flags]  where the domain's DNS lives and whether it is connected
   %[1]s domains dns-status <domain> [--app NAME]  each required record: live, waiting, different, conflict or unknown
+  %[1]s domains fix-dns <app> <domain>|--all [flags]  create the record or publish through the tunnel
   %[1]s domains go-live <app> <domain> [flags]  create the DNS record and watch the domain go live
   %[1]s domains go-live runs|undo [flags]       automation history and one-step undo
   %[1]s domains changes <domain> [--json]       recent changes and whether each can be rolled back
@@ -202,7 +214,11 @@ func domainsUsage(prog string) string {
   %[1]s domains connect <domain> [flags]        set DNS through your provider approval page, no token
   %[1]s domains preview-domain <verb> [flags]   one wildcard domain for every preview: status, set, clear
   %[1]s domains lan <verb> [flags]              trusted HTTPS names on your local network: status, set, clear
+  %[1]s domains lan-dns <verb> [flags]          app names in Pi-hole, AdGuard Home or Technitium: status, connect, sync, disconnect
+  %[1]s domains lan-names <verb> [flags]        app names under .local with no DNS server: status, on, off, new-apps, add, approve
   %[1]s domains park <app> <domain> [flags]     take a domain off an app but keep it registered
+  %[1]s domains rename <app> <old> <new> [--dry-run]   change an app's domain name, variables and redirect in one step
+  %[1]s domains move-all <old> <new> [--dry-run]  move every app from an old domain to a new one
   %[1]s domains move <domain> --from A --to B   hand a domain to another app (collision check, --confirm)
   %[1]s domains parked <verb> [flags]           list, attach or delete parked domains
   %[1]s domains export [--out FILE]             export every domain and parked domain as CSV

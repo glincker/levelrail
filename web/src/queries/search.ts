@@ -1,5 +1,6 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { getActiveLocale } from '../lib/activeLocale'
 import { useApiMutation } from './useApiMutation'
 
 export type SearchKind =
@@ -22,6 +23,8 @@ export type SearchKind =
   | 'backup-target'
   | 'tailscale'
   | 'env-var'
+  | 'static-site'
+  | 'scheduled-task'
 
 // Matches internal/search's ActionInfo.
 export interface SearchActionInfo {
@@ -31,6 +34,7 @@ export interface SearchActionInfo {
   mcp_tool?: string
   mcp_args?: Record<string, string>
   mcp_needs?: string[]
+  cli?: string
 }
 
 // Half-open range of code points in a hit's title, from internal/search.
@@ -55,7 +59,48 @@ export interface SearchHit {
   action?: SearchActionInfo
 }
 
+export type InterpretationPartType =
+  | 'verb'
+  | 'kind'
+  | 'state'
+  | 'time'
+  | 'domain'
+  | 'app'
+  | 'env'
+  | 'tag'
+  | 'node'
+  | 'text'
+
+export interface InterpretationPart {
+  type: InterpretationPartType
+  value: string
+  /** The query to run when this part is removed. */
+  without: string
+}
+
+// Matches internal/search's Interpretation: how a sentence query was read.
+export interface SearchInterpretation {
+  verb?: string
+  object_kind?: SearchKind
+  object?: string
+  state?: string
+  since?: string
+  until?: string
+  intent_ref?: string
+  /** The page hint, set only when it supplied the target. */
+  context?: string
+  parts: InterpretationPart[] | null
+}
+
+export interface SearchAlternative {
+  type: 'closest' | 'fewer_words' | 'logs'
+  query: string
+}
+
 export interface SearchResponse {
+  /** Offered only when nothing matched. */
+  alternatives?: SearchAlternative[]
+  interpretation?: SearchInterpretation
   hits: SearchHit[]
   next_cursor?: string
   total: number
@@ -92,6 +137,8 @@ export interface SearchParams {
   kind?: SearchKind
   limit?: number
   cursor?: string
+  /** "app:NAME" or "database:NAME" of the current page. */
+  context?: string
 }
 
 export function searchUrl(p: SearchParams): string {
@@ -99,6 +146,10 @@ export function searchUrl(p: SearchParams): string {
   if (p.kind) v.set('kind', p.kind)
   if (p.limit) v.set('limit', String(p.limit))
   if (p.cursor) v.set('cursor', p.cursor)
+  if (p.context) v.set('context', p.context)
+  v.set('locale', getActiveLocale())
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
+  if (tz) v.set('tz', tz)
   return `${BASE}?${v.toString()}`
 }
 
@@ -111,7 +162,15 @@ export function fetchSearch(
 
 export function useSearch(p: SearchParams, enabled = true) {
   return useQuery({
-    queryKey: ['search', p.q, p.kind ?? '', p.limit ?? 0, p.cursor ?? ''],
+    queryKey: [
+      'search',
+      p.q,
+      p.kind ?? '',
+      p.limit ?? 0,
+      p.cursor ?? '',
+      p.context ?? '',
+      getActiveLocale(),
+    ],
     queryFn: ({ signal }) => fetchSearch(p, signal),
     enabled: enabled && p.q.trim() !== '',
     staleTime: 10_000,
@@ -182,6 +241,8 @@ export function useDeleteSavedSearch() {
 
 // Best effort: a read-only caller gets 403 and the boost simply stays off.
 export async function recordSearchUse(ref: string): Promise<void> {
+  // Page shortcuts are built per query and are not in the index (404).
+  if (ref.startsWith('page:')) return
   try {
     await fetch(`${BASE}/usage`, {
       method: 'POST',

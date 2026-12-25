@@ -22,6 +22,12 @@ const DatabasesDiagram = lazy(() =>
   })),
 )
 
+const SchemaCompareButton = lazy(() =>
+  import('./databases/home/SchemaCompareButton').then((m) => ({
+    default: m.SchemaCompareButton,
+  })),
+)
+
 function noop() {}
 
 const DESCRIPTION_KEY = {
@@ -32,10 +38,13 @@ const DESCRIPTION_KEY = {
 export function DatabasesShell({
   size,
   empty,
+  summary,
   children,
 }: Readonly<{
   size: PageBannerSize
   empty: boolean
+  /** What the list holds, shown under the title in place of the pitch. */
+  summary?: string
   children: ReactNode
 }>) {
   return (
@@ -44,8 +53,14 @@ export function DatabasesShell({
         icon={<DatabaseGlassIcon size="1.4em" />}
         titleKey="databases:banner.title"
         descriptionKey={DESCRIPTION_KEY[empty ? 'banner' : 'list']}
+        descriptionText={summary}
         action={
           <>
+            {empty ? null : (
+              <Suspense fallback={null}>
+                <SchemaCompareButton />
+              </Suspense>
+            )}
             <ConnectDatabaseDialog />
             <ConnectHostedDialog />
             <CreateDatabaseDialog />
@@ -90,7 +105,7 @@ export function DatabasesPending() {
   const [cards] = usePersistedFlag(DATABASES_CARDS_KEY, false)
   const rows = Array.from({ length: PENDING_ROWS }, (_, i) => i)
   return (
-    <DatabasesShell size="compact" empty={false}>
+    <DatabasesShell size="compact" empty={false} summary={t('list.loading')}>
       <div role="status" aria-label={t('list.loading')}>
         {cards ? (
           <div className="@container">
@@ -107,7 +122,7 @@ export function DatabasesPending() {
             </ul>
           </div>
         ) : (
-          <DataTableCard title={t('list.cardTitle')}>
+          <DataTableCard title={t('list.cardTitle')} titleHidden>
             <div className="space-y-2 p-(--card-spacing)">
               {rows.map((i) => (
                 <Skeleton key={i} className="h-12 w-full" />

@@ -43,6 +43,9 @@ func runCloudflareTunnelCheck(prog string, args []string, stdout, stderr io.Writ
 	}
 	return renderTunnelResult(stdout, stderr, of.Format, of.Query, res, func() {
 		_, _ = fmt.Fprintf(stdout, "%s: %s\n%s\n", res.Hostname, res.Result, res.Message)
+		if res.ThisServer {
+			_, _ = fmt.Fprintln(stdout, "The request reached this server over https.")
+		}
 		if res.Service != "" {
 			_, _ = fmt.Fprintf(stdout, "service URL: %s\n", res.Service)
 		}

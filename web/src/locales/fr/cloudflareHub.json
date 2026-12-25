@@ -1346,5 +1346,24 @@
       "pending": "En attente",
       "inactive": "Inactive"
     }
+  },
+  "accounts": {
+    "title": "Comptes",
+    "add": "Ajouter un compte",
+    "primary": "Principal",
+    "zones": "Zones : {{count}}",
+    "rename": "Renommer",
+    "renameNamed": "Renommer {{name}}",
+    "remove": "Retirer",
+    "removeNamed": "Retirer {{name}}",
+    "addTitle": "Ajouter un compte Cloudflare",
+    "addSubtitle": "Rien n’est remplacé. Chaque domaine utilise le compte qui détient sa zone.",
+    "nameLabel": "Nom",
+    "nameOptional": "Facultatif",
+    "renameTitle": "Renommer le compte",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "removeTitle": "Retirer {{name}} ?",
+    "removeConsequence": "Levelrail oublie ce jeton et ne gère plus les domaines de ce compte."
   }
 }

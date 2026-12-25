@@ -24,6 +24,10 @@ func runUsers(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runUsersSetAbilities(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delete":
 		return runUsersDelete(prog, args[1:], stdout, stderr, lookupEnv)
+	case "offboard":
+		return runUsersOffboard(prog, args[1:], stdout, stderr, lookupEnv)
+	case "enable":
+		return runUsersEnable(prog, args[1:], stdout, stderr, lookupEnv)
 	case "roles":
 		return runUsersRoles(prog, args[1:], stdout, stderr, lookupEnv)
 	case "role":
@@ -47,6 +51,8 @@ func usersUsage(prog string) string {
   %[1]s users create --email EMAIL --password PASSWORD (--role ROLE | --abilities LIST) [flags]   create a user
   %[1]s users set-abilities <id> (--role ROLE | --abilities LIST) [flags]                          replace a user's abilities, directly or via a curated role
   %[1]s users delete <id> [flags]                                    remove a user
+  %[1]s users offboard <user> [--keep-user] [--dry-run] [--yes] [flags]   show what a person holds, then revoke it and remove or disable them
+  %[1]s users enable <user> [flags]                                  let a disabled user sign in again, without their old tokens and teams
   %[1]s users roles [flags]                                          list the curated role presets --role accepts
   %[1]s users role set <user> <role> [--expires 8h|TIME] [flags]     assign a stored role (id or name)
   %[1]s users grants get|set <user> [--environment ID ...] [flags]   read or replace a guest's environment grants
