@@ -5,9 +5,17 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/gitprovider"
 )
 
 func TestProbeGitHubAppPublic(t *testing.T) {
+	// The probe refuses private addresses, and the fake GitHub is one.
+	t.Setenv(gitprovider.AllowPrivateEnv, "")
+	if probeAgainst(t, http.StatusOK) != nil {
+		t.Error("probe reached a private address without the operator's opt in")
+	}
+	t.Setenv(gitprovider.AllowPrivateEnv, "true")
 	tests := []struct {
 		name   string
 		status int
@@ -20,19 +28,24 @@ func TestProbeGitHubAppPublic(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				if r.URL.Path != "/apps/levelrail-test" {
-					t.Errorf("path = %q", r.URL.Path)
-				}
-				w.WriteHeader(tc.status)
-			}))
-			defer srv.Close()
-			got := probeGitHubAppPublic(context.Background(), srv.URL, "levelrail-test")
+			got := probeAgainst(t, tc.status)
 			if (got == nil) != (tc.want == nil) || (got != nil && *got != *tc.want) {
 				t.Fatalf("got %v, want %v", got, tc.want)
 			}
 		})
 	}
+}
+
+func probeAgainst(t *testing.T, status int) *bool {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/apps/levelrail-test" {
+			t.Errorf("path = %q", r.URL.Path)
+		}
+		w.WriteHeader(status)
+	}))
+	defer srv.Close()
+	return probeGitHubAppPublic(context.Background(), srv.URL, "levelrail-test")
 }
 
 func TestGitHubAppMakePublicURL(t *testing.T) {

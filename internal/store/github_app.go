@@ -62,7 +62,11 @@ func GitHubAppSecretsKey() string {
 // via DeleteGitHubAppConnection) must succeed without a caller having to
 // know whether a row already exists.
 func (db *DB) SaveGitHubAppConnection(ctx context.Context, c GitHubAppConnection) error {
-	_, err := db.ExecContext(ctx, `
+	return saveGitHubAppConnection(ctx, db, c)
+}
+
+func saveGitHubAppConnection(ctx context.Context, q execer, c GitHubAppConnection) error {
+	_, err := q.ExecContext(ctx, `
 		INSERT OR REPLACE INTO github_app_connections
 			(id, app_id, client_id, slug, instance_url, installation_id, account_login, created_at)
 		VALUES (1, ?, ?, ?, ?, ?, ?, ?)
@@ -187,7 +191,11 @@ type GitHubAppInstallation struct {
 // This single upsert is what makes "connect the first org" and "add
 // another org" the same code path in handleGitHubAppInstalled.
 func (db *DB) UpsertGitHubAppInstallation(ctx context.Context, installationID int64, accountLogin, accountType string) error {
-	_, err := db.ExecContext(ctx, `
+	return upsertGitHubAppInstallation(ctx, db, installationID, accountLogin, accountType)
+}
+
+func upsertGitHubAppInstallation(ctx context.Context, q execer, installationID int64, accountLogin, accountType string) error {
+	_, err := q.ExecContext(ctx, `
 		INSERT INTO github_app_installations (installation_id, account_login, account_type, connected_at)
 		VALUES (?, ?, ?, datetime('now'))
 		ON CONFLICT(installation_id) DO UPDATE SET
@@ -245,6 +253,54 @@ func (db *DB) DeleteGitHubAppInstallation(ctx context.Context, id int64) error {
 	}
 	if n == 0 {
 		return ErrGitHubAppInstallationNotFound
+	}
+	return nil
+}
+
+// GitHubAppReplacement is everything ReplaceGitHubApp writes at once.
+type GitHubAppReplacement struct {
+	Connection       GitHubAppConnection
+	SealedPrivateKey []byte
+	// KeepOtherSecrets keeps client_secret and webhook_secret, for a key rotation of the same App.
+	KeepOtherSecrets bool
+	Installations    []GitHubAppInstallation
+	// RemoveInstallationIDs are row ids, not GitHub's installation ids.
+	RemoveInstallationIDs []int64
+}
+
+// ReplaceGitHubApp swaps the connection, its private key and its installations
+// in one transaction, so a failure leaves the previous App working.
+func (db *DB) ReplaceGitHubApp(ctx context.Context, r GitHubAppReplacement) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: replace github app: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	key := GitHubAppSecretsKey()
+	if err := saveSecretValue(ctx, tx, key, "private_key", r.SealedPrivateKey); err != nil {
+		return err
+	}
+	if !r.KeepOtherSecrets {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM service_secret_values WHERE service_name = ? AND env_key <> 'private_key'`, key); err != nil {
+			return fmt.Errorf("store: drop previous github app secrets: %w", err)
+		}
+	}
+	if err := saveGitHubAppConnection(ctx, tx, r.Connection); err != nil {
+		return err
+	}
+	for _, id := range r.RemoveInstallationIDs {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM github_app_installations WHERE id = ?`, id); err != nil {
+			return fmt.Errorf("store: drop stale github app installation: %w", err)
+		}
+	}
+	for _, in := range r.Installations {
+		if err := upsertGitHubAppInstallation(ctx, tx, in.InstallationID, in.AccountLogin, in.AccountType); err != nil {
+			return err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: replace github app: %w", err)
 	}
 	return nil
 }

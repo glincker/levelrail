@@ -1075,13 +1075,13 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/unsaved-data/plan | AbilityReadSensitive | handlePlanKeepUnsavedData |
 | POST | /api/v1/apps/{name}/unsaved-data/keep | AbilityWriteSensitive | handleKeepUnsavedData |
 | POST | /api/v1/apps/{name}/setup-hold/release | AbilityDeploy | handleReleaseSetupHold |
-| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
-| GET | /api/v1/apps/{name}/notes | AbilityRead |  |
-| PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 | GET | /api/v1/apps/{name}/tracking | AbilityRead | handleGetAppTracking |
 | POST | /api/v1/apps/{name}/tracking | AbilityWriteSensitive | handleAttachAppTracking |
 | DELETE | /api/v1/apps/{name}/tracking/{id} | AbilityWriteSensitive | handleDetachAppTracking |
 | POST | /api/v1/apps/{name}/tracking/{id}/test | AbilityWriteSensitive | handleTestAppTracking |
+| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
+| GET | /api/v1/apps/{name}/notes | AbilityRead |  |
+| PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
 </Accordion>
 
@@ -1988,6 +1988,8 @@ Endpoints for:
 | DELETE | /api/v1/github-app/installations/{id} | AbilityRoot | handleDeleteGitHubAppInstallation |
 | POST | /api/v1/git-providers/{provider}/validate | AbilityRoot | handleValidateGitProvider |
 | POST | /api/v1/github-app/webhook | Public | handleGitHubAppWebhook |
+| POST | /api/v1/github-app/existing/preview | AbilityRoot | handlePreviewExistingGitHubApp |
+| POST | /api/v1/github-app/existing | AbilityRoot | handleConnectExistingGitHubApp |
 
 ## Database Backups / Restore / Clone Restore
 
@@ -3649,14 +3651,14 @@ Routes that do not fit an existing group.
 | POST | /api/v1/status-page/webhooks/{id}/catch-up | AbilityWrite | handleCatchUpStatusWebhook |
 | POST | /api/v1/storage/buckets/{id}/webhooks/{webhookId}/resend-failed | AbilityWrite | handleResendFailedBucketWebhook |
 | GET | /api/v1/event-webhook-intake | AbilityRoot | handleGetEventWebhookIntake |
-| POST | /mcp | Public |  |
-| GET | /api/v1/home/bundle | AbilityRead |  |
-| GET | /api/v1/shell/live | AbilityRead |  |
 | GET | /api/v1/tracking/connections | AbilityRoot | handleListTrackingConnections |
 | POST | /api/v1/tracking/connections | AbilityRoot | handleCreateTrackingConnection |
 | DELETE | /api/v1/tracking/connections/{id} | AbilityRoot | handleDeleteTrackingConnection |
 | POST | /api/v1/tracking/connections/{id}/test | AbilityRoot | handleTestTrackingConnection |
 | GET | /api/v1/tracking/connections/{id}/projects | AbilityRoot | handleListTrackingProjects |
+| POST | /mcp | Public |  |
+| GET | /api/v1/home/bundle | AbilityRead |  |
+| GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also
 

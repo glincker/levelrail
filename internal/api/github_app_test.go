@@ -43,6 +43,13 @@ func (f *fakeGitHubAppSecrets) SetValue(_ context.Context, serviceName, envKey, 
 	return nil
 }
 
+func (f *fakeGitHubAppSecrets) SetValueWith(ctx context.Context, serviceName, envKey, plaintext string, save func([]byte) error) error {
+	if err := save([]byte("sealed")); err != nil {
+		return err
+	}
+	return f.SetValue(ctx, serviceName, envKey, plaintext)
+}
+
 func (f *fakeGitHubAppSecrets) Resolve(_ context.Context, serviceName, envKey string) (string, error) {
 	if f.resolveErr != nil {
 		return "", f.resolveErr
@@ -78,6 +85,8 @@ func (*fakeSecretNotSetError) Error() string { return "fake: secret not set" }
 // before use, the same "no mocking framework, plain struct fields"
 // convention this package's other fakes already use.
 type fakeGitHubAppClient struct {
+	fakeExistingApp
+
 	listCalls      atomic.Int32
 	gotListOpts    githubapp.ListOptions
 	listResult     githubapp.ListResult

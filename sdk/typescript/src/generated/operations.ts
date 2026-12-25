@@ -1906,6 +1906,8 @@ export const operations = {
   handleGetGitHubAppStatus: ["GET","/api/v1/github-app",0,0],
   handleDisconnectGitHubApp: ["DELETE","/api/v1/github-app",0,0],
   handleGitHubAppCallback: ["GET","/api/v1/github-app/callback",0,0],
+  handleConnectExistingGitHubApp: ["POST","/api/v1/github-app/existing",1,0],
+  handlePreviewExistingGitHubApp: ["POST","/api/v1/github-app/existing/preview",1,0],
   handleListGitHubAppInstallations: ["GET","/api/v1/github-app/installations",0,0],
   handleConnectGitHubAppInstallation: ["POST","/api/v1/github-app/installations",1,0],
   handleDeleteGitHubAppInstallation: ["DELETE","/api/v1/github-app/installations/{id}",0,0],

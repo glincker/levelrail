@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3425 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3427 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1250,6 +1250,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/github-app", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleDisconnectGitHubApp", Description: ""},
 	{Method: "GET", Path: "/api/v1/github-app", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleGetGitHubAppStatus", Description: ""},
 	{Method: "GET", Path: "/api/v1/github-app/callback", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleGitHubAppCallback", Description: ""},
+	{Method: "POST", Path: "/api/v1/github-app/existing", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleConnectExistingGitHubApp", Description: "Saves an App the operator already owns."},
+	{Method: "POST", Path: "/api/v1/github-app/existing/preview", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handlePreviewExistingGitHubApp", Description: "Verifies a key and describes its App."},
 	{Method: "GET", Path: "/api/v1/github-app/installations", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleListGitHubAppInstallations", Description: ""},
 	{Method: "POST", Path: "/api/v1/github-app/installations", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleConnectGitHubAppInstallation", Description: "Connects an installation an operator confirmed."},
 	{Method: "DELETE", Path: "/api/v1/github-app/installations/{id}", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleDeleteGitHubAppInstallation", Description: ""},

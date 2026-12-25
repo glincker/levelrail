@@ -26,6 +26,7 @@ type GitHubAppStore interface {
 	UpsertGitHubAppInstallation(ctx context.Context, installationID int64, accountLogin, accountType string) error
 	ListGitHubAppInstallations(ctx context.Context) ([]store.GitHubAppInstallation, error)
 	DeleteGitHubAppInstallation(ctx context.Context, id int64) error
+	ReplaceGitHubApp(ctx context.Context, r store.GitHubAppReplacement) error
 }
 
 // GitHubAppSecrets is the surface the GitHub App handlers need from
@@ -59,6 +60,10 @@ type GitHubAppSecrets interface {
 type GitHubAppClient interface {
 	CheckInstanceReachable(ctx context.Context, instanceURL string) error
 	ExchangeManifestCode(ctx context.Context, instanceURL, code string) (githubapp.Credentials, error)
+	GetApp(ctx context.Context, instanceURL, appJWT string) (githubapp.AppInfo, error)
+	GetHookConfigURL(ctx context.Context, instanceURL, appJWT string) (string, error)
+	UpdateHookConfig(ctx context.Context, instanceURL, appJWT, hookURL, secret string) error
+	ListAppInstallations(ctx context.Context, instanceURL, appJWT string) ([]githubapp.InstallationInfo, bool, error)
 	GetInstallation(ctx context.Context, instanceURL, appJWT string, installationID int64) (githubapp.InstallationInfo, error)
 	MintInstallationToken(ctx context.Context, instanceURL, appJWT string, installationID int64) (githubapp.InstallationToken, error)
 	ListInstallationRepos(ctx context.Context, instanceURL, token string, opts githubapp.ListOptions) ([]githubapp.Repo, githubapp.ListResult, error)
@@ -229,7 +234,8 @@ func (rt *Router) checkGitHubAppInstallation(ctx context.Context, conn store.Git
 // from github.com/settings/apps themselves.
 func (rt *Router) handleDisconnectGitHubApp(w http.ResponseWriter, r *http.Request) {
 	rt.invalidateGitRepoCache(r.Context(), gitProviderGitHub)
-	ctx := r.Context()
+	ctx, done := beginGitHubAppWrite(r.Context())
+	defer done()
 	err := rt.githubApp.DeleteGitHubAppConnection(ctx)
 	if errors.Is(err, store.ErrGitHubAppConnectionNotFound) {
 		writeError(w, http.StatusNotFound, "no github app is connected")

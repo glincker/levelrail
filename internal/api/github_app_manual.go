@@ -109,6 +109,8 @@ func (rt *Router) handleConnectGitHubAppManually(w http.ResponseWriter, r *http.
 		}
 	}
 
+	ctx, done := beginGitHubAppWrite(ctx)
+	defer done()
 	secretsKey := store.GitHubAppSecretsKey()
 	if err := rt.githubAppSecrets.SetValue(ctx, secretsKey, "client_secret", req.ClientSecret); err != nil {
 		rt.internalError(w, "api: store github app client_secret failed", err)
