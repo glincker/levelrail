@@ -19,7 +19,6 @@ import (
 	"github.com/glincker/levelrail/internal/domainmove"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
-	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -182,9 +181,6 @@ func (j *moveRun) loadWrite(app string) (w domainmove.Write, found bool, err err
 	if sealer == nil {
 		return w, false, errors.New("no master key is loaded")
 	}
-	if err := secrets.AppNamespace(app); err != nil {
-		return w, false, err
-	}
 	if w.Before, err = sealer.OpenEnvRevision(app, before); err != nil {
 		return w, false, err
 	}
@@ -198,9 +194,6 @@ func (j *moveRun) keepWrite(app string, w domainmove.Write) error {
 	sealer := j.rt.moveSealer()
 	if sealer == nil {
 		return errors.New("no master key is loaded")
-	}
-	if err := secrets.AppNamespace(app); err != nil {
-		return err
 	}
 	before, err := sealer.SealEnvRevision(app, w.Before)
 	if err != nil {

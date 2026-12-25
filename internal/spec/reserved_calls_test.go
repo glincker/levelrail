@@ -73,6 +73,19 @@ func managerNamespaceMethods(t *testing.T) map[string]nsMethod {
 // namespaceAllowlist names the call sites whose namespace is not routed through the reserved name guard, each with why it is safe.
 // Key is "path under internal:function".
 var namespaceAllowlist = map[string]string{ //nolint:gosec // call site names, not credentials
+	"api/database_password_copies.go:startPasswordCopyScan":              `namespace is a stored database's own name; the database API refuses reserved names at create`,
+	"api/database_password_copies.go:databasePasswordChangedAt":          `namespace is a stored database's own name; the database API refuses reserved names at create`,
+	"api/database_sql_schedule_run.go:sqlScheduleTarget":                 `namespace is a stored database's own name; the database API refuses reserved names at create`,
+	"backup/major_upgrade_mysql.go:password":                             `namespace is a stored database's own name; the database API refuses reserved names at create`,
+	"dbrotate/service.go:staged":                                         `namespace is a stored database's own name; the database API refuses reserved names at create`,
+	"api/secret_reuse.go:addSharedMembers":                               `namespace is server built organization-env/, project-env/ or environment-env/ plus a stored id`,
+	"api/secret_reuse_plan.go:sharedValueIs":                             `namespace is server built organization-env/, project-env/ or environment-env/ plus a stored id`,
+	"api/secret_reuse_share.go:applySecretShare":                         `namespace is server built organization-env/, project-env/ or environment-env/ plus a stored id`,
+	"api/tracking_sync.go:sweepTrackingKeys":                             `namespaces are listed by the tracking-connection/ prefix, never taken from a request`,
+	"reconcile/application/released_settings.go:Exists":                  `a pass-through to the resolver; the namespace is the stored service name of the app being reconciled`,
+	"reconcile/application/released_settings.go:Resolve":                 `a pass-through to the resolver; the namespace is the stored service name of the app being reconciled`,
+	"api/domain_moves_run.go:loadWrite":                                  `namespace is a stored app name from the move record; a guard here would block moves of older apps with such a name`,
+	"api/domain_moves_run.go:keepWrite":                                  `namespace is a stored app name from the move record; a guard here would block moves of older apps with such a name`,
 	"api/tls_export.go:resolveExportPair":                                "namespaces come from the stored record or are server built tls-library/<id>/ and domain-tls-cert/<host>; routes are root only",
 	"api/tls_library.go:writeTLSLibrarySecrets":                          "namespaces come from the stored record or are server built tls-library/<id>/ and domain-tls-cert/<host>; routes are root only",
 	"api/tls_library.go:eraseTLSLibrarySecrets":                          "namespaces come from the stored record or are server built tls-library/<id>/ and domain-tls-cert/<host>; routes are root only",
