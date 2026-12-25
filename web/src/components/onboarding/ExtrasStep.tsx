@@ -1,10 +1,7 @@
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 import { useIsFetching } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import {
-  CircleAlertGlassIcon,
-  CircleCheckGlassIcon,
-  LoaderGlassIcon,
-} from '@thesvg/ui-react'
+import { CircleAlertGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useOnboardingFlow } from './onboardingContext'
@@ -17,11 +14,15 @@ import { useStepDone } from './useStepDone'
 
 type TileState = 'done' | 'running' | 'failed' | 'open' | 'checking'
 
+function RunningMark({ className }: { className?: string }) {
+  return <LevelrailLoader decorative className={className} />
+}
+
 const MARKS = {
   done: { Icon: CircleCheckGlassIcon, tone: 'text-tone-success' },
   running: {
-    Icon: LoaderGlassIcon,
-    tone: 'text-brand motion-safe:animate-spin',
+    Icon: RunningMark,
+    tone: 'text-brand',
   },
   failed: { Icon: CircleAlertGlassIcon, tone: 'text-tone-danger' },
 } as const

@@ -1,3 +1,4 @@
+import type { OnboardingIntent } from '../onboardingRun'
 // The one list of usage modes in the web; internal/runtimesettings holds the Go twin.
 export const MODES = ['server', 'home', 'hybrid', 'computer'] as const
 export type UsageMode = (typeof MODES)[number]
@@ -37,6 +38,23 @@ export const LOW_RESOURCE_SETTINGS: Readonly<Record<string, string>> = {
   'build.max_parallel': '1',
   'containers.log_max_size_mb': '10',
   'containers.log_max_files': '3',
+}
+
+export const READY_GROUPS = ['web', 'home', 'developer'] as const
+export type ReadyGroup = (typeof READY_GROUPS)[number]
+
+/** The group shown first follows how the server is used. */
+export function groupForMode(mode: UsageMode | null | undefined): ReadyGroup {
+  if (mode === 'home') return 'home'
+  if (mode === 'computer') return 'developer'
+  return 'web'
+}
+
+/** A home server mostly runs ready made apps; every other machine starts from the user's own code. */
+export function intentForMode(
+  mode: string | null | undefined,
+): OnboardingIntent {
+  return mode === 'home' ? 'ready' : 'code'
 }
 
 // ref: bea70ef8593b

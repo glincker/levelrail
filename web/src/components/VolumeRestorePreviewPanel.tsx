@@ -116,7 +116,7 @@ export function VolumeRestorePreviewPanel({
                 </span>
                 <TruncatedText
                   text={c.path}
-                  className="min-w-0 flex-1 truncate font-mono"
+                  className="min-w-0 flex-1 font-mono"
                 />
                 <span className="shrink-0 text-muted-foreground tabular-nums">
                   {formatBytes(c.size_bytes)}

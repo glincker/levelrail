@@ -90,7 +90,7 @@ function CheckLine({ check, index }: { check: DoctorCheck; index: number }) {
         <TruncatedText
           as="span"
           text={[check.message, check.evidence].filter(Boolean).join(' · ')}
-          className="block truncate text-sm text-muted-foreground"
+          className="block text-sm text-muted-foreground"
         />
       </span>
       <StatusIcon

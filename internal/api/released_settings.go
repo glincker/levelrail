@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/secretrotation"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -312,6 +313,9 @@ func (rt *Router) editReleased(ctx context.Context, name string, edit func(*stor
 
 func (rt *Router) editReleasedCopy(ctx context.Context, name string, st releasedRecordStore, sealer releasedSealer,
 	read func(context.Context, string) (*store.ReleasedRecord, error), edit func(*store.ReleasedSettings) bool) error {
+	if err := secrets.AppNamespace(name); err != nil {
+		return err
+	}
 	var err error
 	for range releasedEditAttempts {
 		svc, gerr := rt.apps.GetDesiredService(ctx, name)

@@ -1,10 +1,8 @@
-import { useState } from 'react'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+import { cn } from '@/lib/utils'
+import { useState, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  CircleAlertGlassIcon,
-  CircleCheckGlassIcon,
-  LoaderGlassIcon,
-} from '@thesvg/ui-react'
+import { CircleAlertGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import {
   Popover,
@@ -15,13 +13,22 @@ import {
 import { useOnboardingFlow } from './onboardingContext'
 import { useSetupTasks, type TaskState } from './useSetupTasks'
 
+// The wrapper takes the icon props (role, label) the loader does not.
+function RunningIcon({ className, ...props }: ComponentProps<'span'>) {
+  return (
+    <span {...props} className={cn('inline-flex shrink-0', className)}>
+      <LevelrailLoader decorative className="size-full" />
+    </span>
+  )
+}
+
 const ICONS = {
-  running: LoaderGlassIcon,
+  running: RunningIcon,
   done: CircleCheckGlassIcon,
   failed: CircleAlertGlassIcon,
 } as const
 const TONES: Record<TaskState, string> = {
-  running: 'size-5 text-brand motion-safe:animate-spin',
+  running: 'size-5 text-brand',
   done: 'size-5 text-tone-success',
   failed: 'size-5 text-tone-danger',
 }

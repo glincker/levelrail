@@ -100,13 +100,13 @@ export function ServerFacts() {
             <TruncatedText
               as="span"
               text={value}
-              className="block truncate text-base font-semibold tabular-nums"
+              className="block text-base font-semibold tabular-nums"
             />
             {detail ? (
               <TruncatedText
                 as="span"
                 text={detail}
-                className="block truncate text-sm text-muted-foreground tabular-nums"
+                className="block text-sm text-muted-foreground tabular-nums"
               />
             ) : null}
           </dd>

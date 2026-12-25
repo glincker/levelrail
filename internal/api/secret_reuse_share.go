@@ -15,6 +15,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/envcontract"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -323,6 +324,9 @@ func (rt *Router) moveReuseCopy(r *http.Request, call *secretReuseCall, scope sh
 		return secretReuseKept, reason
 	}
 	// The sealed values are read first: the store refuses the move when either one is replaced later.
+	if err := secrets.AppNamespace(app); err != nil {
+		return failed(err)
+	}
 	own, err := call.st.GetSecretValue(ctx, app, c.key)
 	if err != nil {
 		return failed(err)

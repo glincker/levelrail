@@ -343,6 +343,9 @@ func (sc *passwordCopyScan) addOwnEnv(ctx context.Context, svc store.DesiredServ
 
 // read returns one stored secret. The error is dropped on purpose: it could quote the value.
 func (sc *passwordCopyScan) read(ctx context.Context, namespace, key string) (v envValue, exists bool) {
+	if err := secrets.AppNamespace(namespace); err != nil {
+		return envValue{secret: true, unread: true}, true
+	}
 	value, err := sc.rt.secrets.Resolve(ctx, namespace, key)
 	if errors.Is(err, secrets.ErrValueNotFound) {
 		return envValue{}, false

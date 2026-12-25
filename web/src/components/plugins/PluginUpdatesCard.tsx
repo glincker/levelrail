@@ -72,11 +72,7 @@ function UpdateRow({
     <li className="space-y-2 border-t pt-3 first:border-t-0 first:pt-0">
       <div className="flex flex-wrap items-center gap-2">
         <div className="min-w-0 flex-1">
-          <TruncatedText
-            as="p"
-            text={entry.name}
-            className="truncate font-medium"
-          />
+          <TruncatedText as="p" text={entry.name} className="font-medium" />
           <p className="text-xs text-muted-foreground">
             {t('card.version', {
               from: entry.installed_version,

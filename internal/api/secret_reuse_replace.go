@@ -11,6 +11,7 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/envrules"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -177,6 +178,9 @@ func (rt *Router) replaceReuseCopy(r *http.Request, call *secretReuseCall, c reu
 	}
 	if reason != "" {
 		return secretReuseKept, reason
+	}
+	if err := secrets.AppNamespace(app); err != nil {
+		return failed(err)
 	}
 	source, err := call.st.GetSecretValue(ctx, app, c.key)
 	if err != nil {

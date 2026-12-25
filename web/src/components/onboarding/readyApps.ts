@@ -1,7 +1,7 @@
-import type { UsageMode } from '../../lib/usage/modes'
+import { READY_GROUPS, type ReadyGroup } from '../../lib/usage/modes'
 
-export const READY_GROUPS = ['web', 'home', 'developer'] as const
-export type ReadyGroup = (typeof READY_GROUPS)[number]
+export { groupForMode } from '../../lib/usage/modes'
+export { READY_GROUPS, type ReadyGroup }
 
 /** Catalog ids with the product's own name, which is the same in every language. */
 export const READY_APPS: Record<
@@ -23,13 +23,6 @@ export const READY_APPS: Record<
     { id: 'gitea', name: 'Gitea' },
     { id: 'uptime-kuma', name: 'Uptime Kuma' },
   ],
-}
-
-/** The group shown first follows how the server is used. */
-export function groupForMode(mode: UsageMode | null | undefined): ReadyGroup {
-  if (mode === 'home') return 'home'
-  if (mode === 'computer') return 'developer'
-  return 'web'
 }
 
 /** mainService is the part of a template people open: the one named like the app, else one with an address. */

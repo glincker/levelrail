@@ -105,7 +105,7 @@ export function ConnectedRow({
         <TruncatedText
           as="span"
           text={name}
-          className="block truncate text-base font-semibold"
+          className="block text-base font-semibold"
         />
         {detail ? (
           <span

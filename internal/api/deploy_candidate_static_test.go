@@ -156,8 +156,13 @@ func TestStaticCandidateRefusals(t *testing.T) {
 			c := startStaticCandidate(t, rt, db)
 			change(t, rt, db, c)
 			before := liveRoot(t, db)
-			if rec, _ := candidateCall(t, rt.handlePromoteDeployCandidate, http.MethodPost, ``); rec.Code != http.StatusConflict {
-				t.Fatalf("promote = %d %s, want 409", rec.Code, rec.Body)
+			want := http.StatusConflict
+			// A freeze refusal answers 423 on every deploy path.
+			if name == "frozen since the start" {
+				want = http.StatusLocked
+			}
+			if rec, _ := candidateCall(t, rt.handlePromoteDeployCandidate, http.MethodPost, ``); rec.Code != want {
+				t.Fatalf("promote = %d %s, want %d", rec.Code, rec.Body, want)
 			}
 			if after := liveRoot(t, db); after != before {
 				t.Fatalf("a refused promote moved the site to %s", after)

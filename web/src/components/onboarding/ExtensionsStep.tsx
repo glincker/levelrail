@@ -1,8 +1,8 @@
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CircleCheckGlassIcon,
-  LoaderGlassIcon,
   PuzzleGlassIcon,
   SearchGlassIcon,
   XGlassIcon,
@@ -56,15 +56,13 @@ function ExtensionCard({
           <TruncatedText
             as="span"
             text={entry.name}
-            className="truncate text-base font-semibold"
+            className="text-base font-semibold"
           />
           {entry.verified ? (
             <Badge variant="success">{t('plugins:marketplace.verified')}</Badge>
           ) : null}
         </div>
-        <p className="line-clamp-2 text-sm text-muted-foreground">
-          {entry.summary}
-        </p>
+        <p className="text-sm text-muted-foreground">{entry.summary}</p>
         {failed ? (
           <p role="alert" className="text-sm text-destructive wrap-anywhere">
             {install.error}
@@ -89,10 +87,7 @@ function ExtensionCard({
             role="status"
             className="flex items-center gap-1.5 text-sm text-muted-foreground"
           >
-            <LoaderGlassIcon
-              aria-hidden="true"
-              className="size-5 motion-safe:animate-spin"
-            />
+            <LevelrailLoader decorative className="size-5" />
             {t('extensions.installing')}
           </span>
         ) : (

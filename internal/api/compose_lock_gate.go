@@ -262,6 +262,9 @@ func (rt *Router) composeLockSecretsDiffer(ctx context.Context, pending *pending
 		if it.namespace != next.Name {
 			continue
 		}
+		if err := secrets.AppNamespace(it.namespace); err != nil {
+			return false, err
+		}
 		stored, err := rt.composeSecrets.Resolve(ctx, it.namespace, it.key)
 		if errors.Is(err, secrets.ErrValueNotFound) || (err == nil && stored != it.value) {
 			return true, nil

@@ -62,7 +62,7 @@ export function GitRepairSection({ app }: Readonly<{ app?: string }>) {
               })}
             </p>
             <TruncatedText
-              className="block truncate text-xs text-muted-foreground"
+              className="block text-xs text-muted-foreground"
               text={g.apps.map((a) => a.name).join(', ')}
             />
             {g.suggested_url && g.suggestion_source !== 'same_name' ? (
@@ -112,7 +112,7 @@ export function GitRepairSection({ app }: Readonly<{ app?: string }>) {
       {stacks.map((s) => (
         <TruncatedText
           key={s.name}
-          className="block truncate text-xs text-muted-foreground"
+          className="block text-xs text-muted-foreground"
           text={t('repair.stack', {
             name: s.name,
             url: s.repo_url,

@@ -62,7 +62,7 @@ function RunStatus({
             <TruncatedText
               as="p"
               text={t('current', { index: run.current })}
-              className="truncate text-xs text-muted-foreground"
+              className="text-xs text-muted-foreground"
             />
           ) : null}
           <p className="text-xs text-muted-foreground">{t('mayLeave')}</p>

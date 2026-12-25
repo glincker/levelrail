@@ -148,6 +148,9 @@ func (rt *Router) storedSecret(ctx context.Context, namespace, key string) (stri
 	if rt.secrets == nil {
 		return "", false, nil
 	}
+	if err := secrets.AppNamespace(namespace); err != nil {
+		return "", false, err
+	}
 	exists, err := rt.secrets.Exists(ctx, namespace, key)
 	if err != nil || !exists {
 		return "", false, err

@@ -1,3 +1,4 @@
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -6,7 +7,6 @@ import {
   CircleDashedGlassIcon,
   CircleQuestionMarkGlassIcon,
   CircleXGlassIcon,
-  LoaderCircleGlassIcon,
 } from '@thesvg/ui-react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -40,9 +40,7 @@ const STEPS: StepId[] = ['save', 'restart', 'health', 'close']
 
 const STEP_ICON = {
   waiting: <CircleDashedGlassIcon className="size-4 text-muted-foreground" />,
-  running: (
-    <LoaderCircleGlassIcon className="size-4 animate-spin motion-reduce:animate-none" />
-  ),
+  running: <LevelrailLoader size="inline" decorative />,
   done: <CircleCheckGlassIcon className="size-4 text-tone-success" />,
   failed: <CircleXGlassIcon className="size-4 text-tone-danger" />,
   unclear: <CircleQuestionMarkGlassIcon className="size-4 text-tone-warning" />,

@@ -1,3 +1,4 @@
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -6,7 +7,6 @@ import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
   ClockGlassIcon,
-  LoaderCircleGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
@@ -28,11 +28,15 @@ interface Progress {
   error?: string
 }
 
+function InstallingIcon({ className }: { className?: string }) {
+  return <LevelrailLoader decorative className={className} />
+}
+
 const STATE_ICON = {
   waiting: { Icon: ClockGlassIcon, tone: 'text-muted-foreground' },
   installing: {
-    Icon: LoaderCircleGlassIcon,
-    tone: 'animate-spin motion-reduce:animate-none',
+    Icon: InstallingIcon,
+    tone: '',
   },
   done: { Icon: CircleCheckGlassIcon, tone: 'text-tone-success' },
   failed: { Icon: CircleAlertGlassIcon, tone: 'text-destructive' },

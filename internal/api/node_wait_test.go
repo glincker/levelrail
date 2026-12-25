@@ -443,7 +443,8 @@ func TestQueuedWaitingBuildRechecksBeforeItRuns(t *testing.T) {
 		name, want string
 		change     func(t *testing.T, db *store.DB)
 	}{
-		{"app protected", store.DeployAttemptStatusHeld, func(t *testing.T, db *store.DB) {
+		// A protected app keeps its queued deploy waiting until it is unprotected.
+		{"app protected", store.DeployAttemptStatusQueued, func(t *testing.T, db *store.DB) {
 			if err := db.SetAppProtection(context.Background(), "web", "audit", "root"); err != nil {
 				t.Fatal(err)
 			}

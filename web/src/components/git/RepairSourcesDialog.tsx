@@ -48,11 +48,11 @@ function PlanRow({
         {row.status === 'repointed' ? <DeployButton app={row.app} /> : null}
       </div>
       <TruncatedText
-        className="block truncate text-xs text-muted-foreground"
+        className="block text-xs text-muted-foreground"
         text={`${t('repair.old')}: ${row.old_repo_url} (${row.old_branch})`}
       />
       <TruncatedText
-        className="block truncate text-xs"
+        className="block text-xs"
         text={`${t('repair.new')}: ${row.new_repo_url} (${row.new_branch})`}
       />
       {row.credential ? (
