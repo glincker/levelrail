@@ -4,6 +4,221 @@ description: Every Levelrail release with highlights, fixes and upgrade notes.
 "og:url": "https://docs.levelrail.com/changelog"
 ---
 
+<Update label="2.1.0" description="2026-12-25">
+**Features**
+
+* a recovered notification channel gets one summary of what it missed
+* account and sign-in security redesign, session limits, profile photos and daily page refresh
+* action-first empty pages, consistent dialogs and a smaller dashboard
+* add, sync and approve template sources from the dashboard
+* an optional mail catcher for each preview
+* app status, log filters, open and safer rollback in the CLI
+* apps get their commit, deploy, address and environment as variables
+* back up to Azure Blob storage
+* better templates, onboarding, team and project screens
+* change limits, login protection and mesh from the screens that only described them
+* change security settings live, with step-up and confirmation before anything weakens
+* check app status from Slack and Discord
+* clearer build screen and drafts that keep no secret values
+* clearer invites, lists, backup retries and alert history
+* clearer rollbacks, previews and promotions
+* **cli:** a failed deploy offers the known fix, without writing the old image back
+* **cli:** add uptime monitors for public domains without one
+* **cli:** an upgrade names what broke afterwards
+* **cli:** apply or restart from config commands, and safe health check edits
+* **cli:** apply shared env changes to the apps that use them
+* **cli:** attention fix handles more items
+* **cli:** bring a drained server back with its items
+* clickable addresses in logs and actions on empty app and scaling cards
+* **cli:** explain accepts pasted error text, a file or a pipe
+* **cli:** free disk space before an upgrade, after a preview
+* **cli:** redeploy the apps that failed to pull once registry credentials are fixed
+* **cli:** replace a git provider token on the same connection
+* **cli:** rerun failed backups after a target is fixed
+* **cli:** show server status on a bare call and offer a list when a name is missing
+* **cli:** the CLI and local instance work properly on Windows
+* **cli:** verbs for routes that had none
+* compare preview and production screenshots
+* compare two database schemas and get the SQL, with agent limits on every database involved
+* compare two pipeline runs and act from empty project cards
+* compose apps from git build their services and use repository files
+* compose deploy from git runs in the background and can be followed
+* compose previews build the pull request's code, and fork approval pins the reviewed commit
+* connect an existing GitHub App with its app id and a new private key
+* copy new backups to an approved USB drive
+* database pages show connections, backups, size and failures where you work
+* database restart, clearer database and env screens, commit links
+* databases from the app page, volume copies and backup before delete
+* **databases:** show advisor findings in the dashboard with copyable SQL
+* deploy a starter function with one click, no repository needed
+* deploy and up ask for the variables an app needs
+* deploy statuses on Gitea and Bitbucket and clearer failed deploys
+* draft release step, git app canaries, apps env edit and retrying failed deploys
+* drain before deleting a server and safer registry logins
+* duplicate an app together with its data
+* easier app creation and redeploys that pick up new images
+* edit monitors, safer monitor redirects and compose rollback variables
+* edit table rows with a review step and undo
+* failed tests annotate the pull request and the preview comment shows test results
+* failing log drains show in attention with a reason
+* failing scheduled tasks show in Needs attention with run again
+* faster recovery and safer data: scheduled promotions, run cancel, backup recipes, previews for more app shapes, deploys that wait for servers
+* find and apply health checks across apps
+* find and refresh builds, pipelines and database data
+* finish the deploy, invite, backup and compose flows
+* firewall app views and checks, access presets, compose folder upload, git write-back to GitLab and Gitea
+* fix a failed build with a pull request
+* fix broken domains in bulk, one-click DNS and certificate fixes, and smarter search
+* GitLab, Gitea and Forgejo releases deploy, gated by signed commit rules
+* give a branch deploy its own database, and keep production settings out of previews
+* guided first setup, dashboard address handoff, clearer invites and the lrail command
+* image mirrors for every pull, agent write limits, richer diagnostics and Windows engine detection
+* import a project archive from the Projects page
+* import CSV into a table, pick a build stage and see database upgrades
+* install several templates at once and next steps on empty static sites
+* invite emails, deploy wait flags, clearer certificate advice and remembered log wrap
+* jump from requests, replicas and errors to the right logs
+* let safe fix-it repairs apply without a click after root approves
+* Levelrail v2.0.1 (#2071)
+* Levelrail v2.1.0, guided first setup, one-click recoveries and proxy settings as code (#2073)
+* list unused databases and retire one with a backup first
+* live logs that stay connected, deploy wait and friendlier domain forms
+* live template installs and three quick deploy paths for a new dashboard
+* monitor edit, waiting restores and a clearer first run in the CLI
+* more daily operations from the dashboard, CLI and agents
+* move a backup target, and refuse deleting one still in use
+* move a hosted Postgres into a managed database from the dashboard
+* move apps from one database to another, with a plan and a way back
+* MySQL and MariaDB major upgrades, and no lost writes during a major upgrade
+* notes on variables and an arrangeable launcher
+* one backup verdict, per replica metrics, CPU limits on every kernel and safer host cleanup
+* one click next steps for readiness, doctor and nodes, with safer backups
+* one scope picker, updates applied from the update center and dialogs on one shared shell
+* one upgrade state across the Updates page, top bar and sidebar
+* one-click recoveries, safer deletes and restarts, planned maintenance and fleet-wide fixes
+* open a shell in a copy of an app that will not start
+* operate apps from the list, with remembered filters, row rollback and failing callouts
+* paste env files, keep secrets secret and see the app URL after a new deploy
+* pick the root folder, toggle deploy on push and re-register webhooks
+* pipeline file steps and includes, per service deploy history, and keep live static sites
+* preview comment commands on GitLab and Gitea, MySQL preview migrations and deploy notifications
+* proxy settings as code, safer template sign-in, git built apps in IaC and connected error tracking
+* publish any domain through the tunnel, CLI two-factor prompt, NAS port guidance and queued deploy fix
+* publish app names to Pi-hole, AdGuard Home or Technitium
+* pull request previews for compose apps from git
+* read and follow log files inside app containers
+* rebuild every app on a fixed base image in one action
+* Redis key editing, client list and multi app logs, with audit rows kept on disconnect
+* rehearse a database migration on an isolated copy before the deploy
+* rename variables without revealing them, fuller saved templates and new template markers
+* replace a leaked secret, restart and close the finding
+* restore one Postgres table from a backup into a new table
+* retire a node and destroy its cloud server only when the provider confirms it
+* roll back, compare and see what is running from the app page
+* run SQL on a database on a schedule
+* run your code locally against an app's variables and databases, without revealing what you cannot
+* safer data handling, plugin and backup controls, and commands that use your server address
+* safer status pages, monitors and resource forms, app actions from the palette
+* say before a deploy when the app will pause
+* say how the server runs and why it cannot upgrade itself
+* see a job's run output and send test notifications and webhooks
+* see and manage an app's database and storage from its page
+* see what a promotion changes and act on approvals from the environment page
+* several Cloudflare accounts, database connect and registry login from the terminal
+* share a preview with an expiring link and compare it with production
+* share preview links by QR code and see image layers by size
+* show the deploy and commits that likely caused an error
+* smart setup forms, calmer daily pages, git push for compose, local previews and post deploy smoke checks
+* star and recent templates in the CLI, and preview logs
+* store multiple Cloudflare accounts, and compose restore checks access before it starts
+* Tailscale access, safer deploys, search everywhere and a calmer dashboard
+* try a new version on a private address, then make it live
+* two-factor CLI guidance, registry logins on existing apps and database creation for agents
+* upload a zip of any app and build it
+* use a restored volume from the restore wizard and the CLI
+* view run artifacts in the browser, Bitbucket tag releases and async function calls
+* worker logs, alerts, running counts and Heroku worker import
+
+
+**Bug Fixes**
+
+* a freed app name also drops its pipelines, split tests and environment binding
+* a manual build interrupted by a restart ends with a clear result
+* a redeploy applies changed bind mounts and published ports
+* a restart no longer rebuilds a git deploy that already went live
+* a restart settles multi-service deploys and approved pushes without rebuilding
+* a trial refuses to start when required variables are missing
+* agents cannot turn on private network access for backups or SSH host key scans
+* alerts follow the busiest replica, links keep custom ports and phone layout tidied
+* apps created with a database get its variable and held deploys exit non-zero
+* ask before destructive database, project and secret actions
+* backups, restores and compose deploys behave correctly across restarts
+* bulk health checks save the right path for apps on other servers
+* CI change detection finishes in seconds on large pull requests
+* clear lint findings and the CLI reference check
+* **cli:** command tree and CLI docs match the new commands
+* config, secret and variable changes reach running apps
+* consistent deploy rules and narrower server cleanup
+* consistent rules for database imports
+* copying settings needs deploy access on the source app, and stale release tests are corrected
+* creating an app never replaces one that took the name meanwhile
+* **databases:** retries clear the circuit breaker and the advisor can refresh
+* deleted apps and dropped compose services leave no settings or image holders behind
+* deleting an app keeps images another app still uses
+* deleting data removes upgrade snapshots, and two false preview and name warnings
+* deploy pace type error
+* deploy wait follows the returned attempt, compose rollback keeps inherited variables and large diffs no longer freeze
+* deploys waiting for approval keep their build settings safely
+* **deploys:** a second git push to the same app no longer fails with reference delta not found
+* disk cleanup without a janitor only removes our dangling images and build cache
+* drop templates with vulnerable images and fix domain move, setup link, apps domain and login link on a new server
+* drop the kiwix template, it cannot start without downloading at startup
+* exempt the reviewed secret namespaces and classify new registry consumers, so older apps can still move domains
+* explain the node offline and interrupted release status reasons
+* guard reserved secret names, show the loader and keep CLI coverage ahead of 2.0.2
+* harden console queries and row edits, and keep enum changes and variable notes correct
+* keep static sites with their owning team across moves, deletes and name reuse
+* keep variable notes on rename, show real app status, and six more bugs found in live use
+* kiwix starts with an empty library and drop the martin template
+* land the live settings screens, step-up for secret reveal and the safety fixes
+* long notification titles wrap
+* metadata addresses stay refused when private networks are allowed
+* nav entry for template sources, date formatting and outdated tests ahead of 2.0.2
+* onboarding setup link, two factor reminder and server checks, docs page errors and 2.0.2 documentation
+* preview builds cannot read or run other apps' local images
+* **preview:** treat Gitea AGit pull requests as forks and key comment limits by account
+* queued builds keep their request safely
+* refuse reserved names before a broker reads secrets or a branch database is reset
+* refuse reserved names when sealing held deploy values
+* release checks for 2.0.2: faster attention feed and domain list, complete API reference, audit log tool output and reopened setup links
+* remove volumes left behind by deleted databases, safely
+* renaming a variable cannot release a brokered key or overwrite a stored secret
+* reserved names cover the secret namespaces
+* resolve lint findings before the release
+* retry a failed pull at once and drop phantom services from unserved deploys
+* root approves the exact template text, with hard-coded secrets flagged
+* row edits read the request with the shared decoder
+* scheduled deploys for deploy-only tokens, refused path rule warnings, studio link and template cleanup
+* stop held releases answering to the service name, and five more bugs found live
+* storage, registry, help and update screens recover and explain better
+* template page no longer claims zero services before the stack loads
+* the agent deploy cap counts every route that changes what serves
+* the log limit fix applies itself one app at a time
+* turning off a private network opt-in applies to open connections at once
+* use an existing undo icon in the app row menu
+* use the restored volume works for plain apps
+* valkey upgrades pass health and failed deploys offer the database fix
+* variable rename refuses during rotation and serializes broker changes
+* volume list layout and quick database form focus
+* volume switch works on the local node and sign-in link sessions stay signed in
+* **web:** quiet hour and rate limit holds no longer look like failures
+
+
+**Performance**
+
+* keep the web bundles within budget
+</Update>
+
 <Update label="2.0.0" description="2026-12-23">
 **⚠ BREAKING CHANGES**
 
