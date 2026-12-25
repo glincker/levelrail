@@ -2,9 +2,11 @@ package ingress
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net"
 	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -137,10 +139,12 @@ func (c *Controller) applyTrafficPolicies(ctx context.Context, routes []ingress.
 			Limits:                limits,
 		}
 		if p.Forwarders != nil {
+			var refused []string
 			for _, f := range p.Forwarders.Rules {
 				if f.Action == trafficpolicy.ActionApp && !sameProject(owners, claimedHosts[host], f.App) {
 					c.logger.WarnContext(ctx, "ingress: path rule to an app outside the domain's project refused, the rule answers 502",
 						slog.String("domain", host), slog.String("app", f.App))
+					refused = append(refused, fmt.Sprintf("path %s goes to app %s, which is not in this domain's project, so it answers 502", f.Match.Path, f.App))
 				}
 				if f.Action != trafficpolicy.ActionURL {
 					continue
@@ -152,6 +156,9 @@ func (c *Controller) applyTrafficPolicies(ctx context.Context, routes []ingress.
 					continue
 				}
 				rp.Targets[f.URL] = t
+			}
+			if len(refused) > 0 {
+				c.issues.note(host, store.DomainCondPathRuleRefused, store.DomainConditionDegraded, strings.Join(refused, "; "))
 			}
 		}
 		routes[i].Policy = rp

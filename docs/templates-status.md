@@ -146,7 +146,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 232 not checked** of 711 templates.
+Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 231 not checked** of 710 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -395,7 +395,6 @@ Last scan: 2026-12-10T03:16:46Z. **464 yes, 15 amd64 only, 232 not checked** of 
 | `infisical` | yes | linux/amd64, linux/arm64 |
 | `influxdb` | yes | linux/amd64, linux/arm64 |
 | `inngest` | yes | linux/amd64, linux/arm64 |
-| `inventree` | not checked | - |
 | `invoice-ninja` | yes | linux/amd64, linux/arm64 |
 | `invoiceshelf` | not checked | - |
 | `isso` | not checked | - |

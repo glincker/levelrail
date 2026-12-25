@@ -454,7 +454,8 @@ func (rt *Router) requesterMayStillDeploy(ctx context.Context, service, reqType,
 
 // requesterMayStillRun rechecks a user or token requester at release time, so access
 // removed while a deploy waited is honoured. Other requester types are not rechecked here.
-// An empty envID means the target app's own environment.
+// An empty envID means the target app's own environment for a promote; a plain deploy of one app
+// then needs only deploy on the app, which is all that starting it asked for.
 // strict closes the gap for a deleted user or purged token; only an ownerless CI token is exempt.
 func (rt *Router) requesterMayStillRun(ctx context.Context, s store.AppAutoPromote, envID string, strict, ownerless bool) (bool, error) {
 	reqType, reqID := s.EnabledByType, s.EnabledByID
@@ -485,7 +486,10 @@ func (rt *Router) requesterMayStillRun(ctx context.Context, s store.AppAutoPromo
 	if gone {
 		return !strict || ownerless, nil
 	}
-	return rt.principalMayPromote(ctx, s, cmp.Or(envID, svc.EnvironmentID), true)
+	if envID == "" && s.AppName != s.TargetApp {
+		envID = svc.EnvironmentID
+	}
+	return rt.principalMayPromote(ctx, s, envID, true)
 }
 
 // loadDecidableApproval is loadDecidableApprovalAs for a session/token

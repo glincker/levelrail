@@ -300,22 +300,6 @@
   },
   "source": "https://infisical.com/docs/self-hosting/configuration/envars"
  },
- "inventree": {
-  "services": [
-   "server",
-   "worker"
-  ],
-  "env": {
-   "INVENTREE_EMAIL_HOST": "{host}",
-   "INVENTREE_EMAIL_PORT": "{port}",
-   "INVENTREE_EMAIL_USERNAME": "{username}",
-   "INVENTREE_EMAIL_PASSWORD": "{password}",
-   "INVENTREE_EMAIL_TLS": "{tls:True|False|False}",
-   "INVENTREE_EMAIL_SSL": "{tls:False|True|False}",
-   "INVENTREE_EMAIL_SENDER": "{from}"
-  },
-  "source": "https://docs.inventree.org/en/stable/start/config/#email-settings"
- },
  "invoice-ninja": {
   "services": [
    "invoiceninja"

@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 232 unknown, of 711 templates.
+464 listed, 15 amd64 only, 231 unknown, of 710 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -271,7 +271,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `infisical` | listed | not tested |
 | `influxdb` | listed | pass |
 | `inngest` | listed | not tested |
-| `inventree` | unknown | not tested |
 | `invoice-ninja` | listed | not tested |
 | `invoiceshelf` | unknown | not tested |
 | `isso` | unknown | not tested |

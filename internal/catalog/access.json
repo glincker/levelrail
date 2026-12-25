@@ -46,7 +46,6 @@
  "home-assistant": {"kind": "first_visitor", "service": "home-assistant", "source": "https://www.home-assistant.io/getting-started/onboarding/"},
  "immich": {"kind": "first_visitor", "service": "immich-server", "source": "https://docs.immich.app/install/post-install"},
  "infisical": {"kind": "first_visitor", "service": "infisical", "source": "https://infisical.com/docs/self-hosting/deployment-options/docker-compose"},
- "inventree": {"kind": "generated", "service": "server", "username_env": "INVENTREE_ADMIN_USER", "password_env": "INVENTREE_ADMIN_PASSWORD", "source": "https://docs.inventree.org/en/stable/start/config/"},
  "invoice-ninja": {"kind": "default", "service": "nginx", "username": "admin@example.com", "password": "changeme!", "source": "https://github.com/invoiceninja/dockerfiles"},
  "jellyfin": {"kind": "first_visitor", "service": "jellyfin", "source": "https://jellyfin.org/docs/general/post-install/setup-wizard"},
  "jenkins": {"kind": "logs", "service": "jenkins", "username": "admin", "source": "https://www.jenkins.io/doc/book/installing/docker/"},

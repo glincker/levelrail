@@ -23,6 +23,7 @@ const (
 	DomainCondDNS01Unavailable     = "dns01_unavailable"
 	DomainCondTargetUnavailable    = "target_unavailable"
 	DomainCondTuningDropped        = "tuning_dropped"
+	DomainCondPathRuleRefused      = "path_rule_refused"
 )
 
 // DomainCondition is one domain's problem from the last ingress pass.

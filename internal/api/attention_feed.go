@@ -93,6 +93,7 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 	items = append(items, rt.cleanStopAttentionItems(r, abilities)...)
 	items = append(items, rt.gitSourceAttentionItems(r, abilities)...)
 	items = append(items, rt.appAddressAttention(r, abilities)...)
+	items = append(items, rt.pathRuleAttentionItems(r, abilities)...)
 	items = append(items, rt.pluginAttentionItems(r, abilities)...)
 	return withoutSilenced(items, rt.activeSilences(r.Context(), now), now)
 }

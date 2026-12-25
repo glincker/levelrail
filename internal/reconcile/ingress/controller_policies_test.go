@@ -99,12 +99,25 @@ func TestController_TrafficPolicies_CrossProjectRuleIsNotServed(t *testing.T) {
 		{"match":{"kind":"prefix","path":"/self"},"action":"app","app":"web"}]}`)}}
 	c, applier := policyFixture(t, rows, nil)
 	c.store.(*policyFakeStore).foreign = "api"
+	rec := &fakeDomainConds{}
+	WithDomainConditionsRecorder(rec)(c)
 	if _, err := c.Reconcile(context.Background()); err != nil {
 		t.Fatalf("Reconcile() error = %v", err)
 	}
 	a := routeJSON(t, applier, "a.example.com")
 	if strings.Contains(a, "127.0.0.1:34002") || !strings.Contains(a, `"status_code":502`) || !strings.Contains(a, "127.0.0.1:34001") {
 		t.Fatalf("cross project rule: %s", a)
+	}
+	got, ok := rec.find("a.example.com", store.DomainCondPathRuleRefused)
+	if !ok || got.Severity != store.DomainConditionDegraded || !strings.Contains(got.Message, "path /api goes to app api") || strings.Contains(got.Message, "/self") {
+		t.Fatalf("conditions = %+v, want only the refused /api rule", rec.got)
+	}
+	c.store.(*policyFakeStore).foreign = ""
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatalf("second Reconcile() error = %v", err)
+	}
+	if _, ok := rec.find("a.example.com", store.DomainCondPathRuleRefused); ok {
+		t.Fatalf("conditions = %+v, want the item cleared once both apps share a project", rec.got)
 	}
 }
 

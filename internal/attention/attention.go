@@ -127,6 +127,7 @@ const (
 	KindFixStandingStopped      = "fix_standing_stopped"
 	KindGitSourceBroken         = "git_source_broken"
 	KindAppAddressBroken        = "app_address_broken"
+	KindPathRuleRefused         = "path_rule_refused"
 )
 
 func deviceLoginItems(devices []apiclient.DevicePendingLogin, now time.Time) []Item {

@@ -77,6 +77,21 @@ func TestNodeWaitAppliesOnReconnect(t *testing.T) {
 	assertWait(t, db, id, store.DeployAttemptStatusSucceeded, "Released", "levelrail/web:2")
 }
 
+func TestNodeWaitAppliesForDeployOnlyToken(t *testing.T) {
+	rt, db, _ := seedOfflineNodeApp(t)
+	token := seedDeployOnlyToken(t, db)
+	rec := serve(rt, bearerRequest(http.MethodPost, "/api/v1/apps/web/deploys", queueWebV2, token))
+	var res struct {
+		DeployID string `json:"deploy_id"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); rec.Code != http.StatusAccepted || err != nil || res.DeployID == "" {
+		t.Fatalf("queue deploy = %d %s, %v", rec.Code, rec.Body.String(), err)
+	}
+	setWorkerOnline(t, db)
+	releaseHeldDeploys(t, rt, db)
+	assertWait(t, db, res.DeployID, store.DeployAttemptStatusSucceeded, "Released", "levelrail/web:2")
+}
+
 func TestNodeWaitRechecksGatesWhenItApplies(t *testing.T) {
 	for _, tc := range []struct {
 		name, status, reason string

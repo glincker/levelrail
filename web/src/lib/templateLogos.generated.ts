@@ -586,7 +586,6 @@ export const MISSING_TEMPLATE_LOGOS: readonly string[] = [
   'httpd',
   'imgcompress',
   'inbucket',
-  'inventree',
   'invoiceshelf',
   'jellystat',
   'jotty',

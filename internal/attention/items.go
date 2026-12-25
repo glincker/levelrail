@@ -113,6 +113,7 @@ var kindInfos = map[string]kindInfo{
 	KindFixStandingStopped:      {"The automatic fix %s stopped", "Open Status, check the fix, then turn automatic apply on again", linkStatus, false},
 	KindGitSourceBroken:         {"Apps cannot read %s", "Open Git integrations and repair the repository or branch", linkGitConns, false},
 	KindAppAddressBroken:        {"%s calls an address that does not work", "Open the app environment and fix the address", linkApps, true},
+	KindPathRuleRefused:         {"A path rule of %s is not served", "Move both apps into one project, or point the rule at an app of this project", linkDomains, false},
 	KindPluginDown:              {"Plugin %s is down", "Open Plugins, read its last output and restart it", linkPlugins, false},
 	KindPluginKeyUntrusted:      {"Plugin %s is signed by a key you no longer trust", "Trust the publisher key again, or remove the plugin", linkPlugins + "#plugin-trusted-keys", false},
 	KindPluginSourceFailing:     {"Plugin source %s is failing", "Open the marketplace and check the source again", linkPlugins + "#marketplace", false},
@@ -342,6 +343,8 @@ func commandFor(it Item) string {
 		args = "apps git-source health"
 	case KindAppAddressBroken:
 		args = with("apps addresses", it.Subject)
+	case KindPathRuleRefused:
+		args = with("domains forwarders show", it.Params["app"], it.Subject)
 	case KindFixStandingStopped:
 		args = "fixes auto"
 	case KindPluginDown:

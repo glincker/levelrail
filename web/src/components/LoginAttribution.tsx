@@ -2,7 +2,7 @@ import type { SVGProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StudioMark } from './StudioMark'
 
-const STUDIO_URL = 'https://glincker.com'
+const STUDIO_URL = 'https://glinr.com'
 const THEAUTH_URL = 'https://github.com/glincker/theauth'
 
 // thesvg.org slug "theauth", mono variant.

@@ -27,13 +27,13 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (711 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (710 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
 | [AI](#ai) | 55 |
 | [Analytics](#analytics) | 13 |
-| [Applications](#applications) | 56 |
+| [Applications](#applications) | 55 |
 | [Automation](#automation) | 15 |
 | [Communication](#communication) | 35 |
 | [Dashboard](#dashboard) | 9 |
@@ -157,7 +157,6 @@ Generated from `internal/catalog.Templates` plus registry-only templates (711 en
 | [Homebridge](https://github.com/homebridge/homebridge/wiki) | A lightweight bridge that exposes smart home devices without native Apple Home support to the Home app, through plugins you manage in a web UI. Apache-2.0 licensed. Discovery over the local network (mDNS) needs host networking, which this template does not use, so the Home app may not find the bridge on its own. | `homebridge` |  |  |
 | [HortusFox](https://github.com/danielbrendel/hortusfox-web) | A collaborative plant management app for home gardens and plant collections. | `hortusfox` |  |  |
 | [Huginn](https://github.com/huginn/huginn/wiki) | A tool that builds agents which watch the web and act for you, such as tracking a page, filtering a feed or sending an email when something changes. This image bundles its own MySQL, so it is one container. | `huginn` |  |  |
-| [InvenTree](https://docs.inventree.org/en/stable/start/docker/) | Inventory management for parts, stock, suppliers and builds, with barcodes and an API, backed by Postgres. | `inventree` | inventory, parts, stock, warehouse |  |
 | [Joomla](https://docs.joomla.org) | A long-established CMS with a large extension ecosystem for business sites, portals, and communities. | `joomla` |  |  |
 | [Keila](https://www.keila.io/docs) | A newsletter tool for subscriber lists, campaigns and signup forms, with a visual editor and a PostgreSQL backend. The first admin is created from the email and password you set at deploy time, and open sign-up is off. Add your SMTP server details to send mail. | `keila` |  |  |
 | [Kiwix](https://github.com/kiwix/kiwix-tools/blob/main/docker/server/README.md) | Serves offline copies of Wikipedia and other sites from a ZIM file that it downloads on start. | `kiwix` | offline, wikipedia, education, library |  |
