@@ -16,6 +16,7 @@ import (
 	"golang.org/x/term"
 
 	"github.com/glincker/levelrail/internal/localmode"
+	"github.com/glincker/levelrail/internal/neterr"
 	"github.com/glincker/levelrail/internal/serverready"
 	"github.com/glincker/levelrail/internal/vmruntime"
 	"github.com/glincker/levelrail/internal/vmruntime/lima"
@@ -74,10 +75,10 @@ func hostPortState(ctx context.Context, port int) localmode.PortState {
 			_ = ln.Close()
 			continue
 		}
-		if errors.Is(err, syscall.EACCES) || errors.Is(err, syscall.EPERM) {
+		if bindDenied(err) || errors.Is(err, syscall.EPERM) {
 			return localmode.PortDenied
 		}
-		if l.network == "tcp6" && !errors.Is(err, syscall.EADDRINUSE) {
+		if l.network == "tcp6" && !neterr.AddrInUse(err) {
 			continue
 		}
 		return localmode.PortInUse

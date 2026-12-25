@@ -2,16 +2,15 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net"
 	"os/exec"
 	"strconv"
-	"syscall"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/localmode"
+	"github.com/glincker/levelrail/internal/neterr"
 	"github.com/glincker/levelrail/internal/vmruntime"
 )
 
@@ -41,9 +40,7 @@ func loopbackAnswers(ctx context.Context, network, addr string) bool {
 		_ = c.Close()
 		return true
 	}
-	// A host without IPv6 loopback cannot have a listener there either.
-	return !errors.Is(err, syscall.ECONNREFUSED) && !errors.Is(err, syscall.EADDRNOTAVAIL) &&
-		!errors.Is(err, syscall.EAFNOSUPPORT) && !errors.Is(err, syscall.ENETUNREACH)
+	return !loopbackRefused(ctx, network, addr, err)
 }
 
 func hostV6State(ctx context.Context, port int) v6State {
@@ -76,7 +73,7 @@ func vmPortFree(port int) bool {
 	}
 	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp6", net.JoinHostPort("::1", p))
 	if err != nil {
-		return !errors.Is(err, syscall.EADDRINUSE) && !errors.Is(err, syscall.EACCES)
+		return !neterr.AddrInUse(err) && !bindDenied(err)
 	}
 	_ = ln.Close()
 	return true
