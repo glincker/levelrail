@@ -47,6 +47,8 @@ var reasonCatalog = []ReasonInfo{
 	{"StaleCommit", ReasonKindQueue, "The commit is older than what is already deployed, so it was skipped.", "Nothing to fix. Push a new commit to move forward from here."},
 	{"DetectedByPoll", ReasonKindQueue, "The deploy was started by the git poller because a webhook was missed.", "Nothing to fix. Check git webhook delivery if this happens often."},
 	{"Canceled", ReasonKindQueue, "An operator canceled the deploy before it finished.", "Nothing to fix. Deploy again when you are ready."},
+	{"NodeOffline", ReasonKindQueue, "The deploy is waiting because the server it runs on is offline.", "Reconnect the server so the deploy can continue, or cancel it and deploy to another server."},
+	{"release interrupted by restart", ReasonKindQueue, "A restart stopped the release of a held deploy, so it went back to held.", "Check that it gets released again, or approve or redeploy it by hand."},
 }
 
 // ReasonCatalog returns every status reason with its explanation, sorted by
