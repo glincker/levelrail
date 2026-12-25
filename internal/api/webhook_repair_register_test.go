@@ -99,7 +99,7 @@ func TestRegisterWebhookNowLeavesGiteaToItsCreatePath(t *testing.T) {
 	if err := secrets.SetValue(ctx, store.GitSourceSecretsKey("web"), gitSourceSecretKey, "whsecret"); err != nil {
 		t.Fatal(err)
 	}
-	gs := store.GitSource{ServiceName: "web", RepoURL: "https://gitea.example.com/acme/web.git", Branch: "main", BuildType: "dockerfile"}
+	gs := store.GitSource{ServiceName: "web", RepoURL: "https://gitea.example.com/acme/web.git", Branch: "main", BuildType: "dockerfile", AppAuth: true}
 	if err := db.SaveGitSource(ctx, gs); err != nil {
 		t.Fatal(err)
 	}
