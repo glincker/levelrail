@@ -5,7 +5,18 @@
   "rail": {
     "label": "Etapas de configuração",
     "progress": "Etapa {{current}} de {{total}}: {{name}}",
-    "done": "concluída"
+    "done": "concluída",
+    "groups": {
+      "you": "Você",
+      "server": "Servidor",
+      "app": "App",
+      "finish": "Fim",
+      "connect": "Conectar",
+      "protect": "Proteger",
+      "team": "Mais",
+      "extras": "Extras"
+    },
+    "open": "não configurado"
   },
   "steps": {
     "usage": {
@@ -26,7 +37,7 @@
     "finish": {
       "label": "Concluir",
       "title": "Tudo configurado",
-      "description": "Suas escolhas foram salvas."
+      "description": "O que está rodando e o que ainda pode adicionar."
     },
     "server": {
       "label": "Servidor",
@@ -50,50 +61,115 @@
     },
     "backups": {
       "label": "Backups",
-      "title": "Backups e alertas",
-      "description": "Para onde vão os backups e onde os problemas são avisados."
+      "title": "Armazenamento de backup",
+      "description": "Escolha onde seus backups ficam."
     },
     "tour": {
       "label": "Tour",
       "title": "Um tour rápido",
       "description": "Onde encontrar as coisas."
+    },
+    "intent": {
+      "label": "Início",
+      "title": "O que você quer rodar?",
+      "description": "Perguntamos só o que a sua escolha precisa."
+    },
+    "app": {
+      "label": "Seu app",
+      "title": "Coloque seu primeiro app no ar",
+      "description": "Detectamos as configurações. Você só clica em implantar."
+    },
+    "bring": {
+      "label": "Migração",
+      "title": "Traga o que você já hospeda",
+      "description": "Escolha onde roda hoje. Nada é parado ou alterado até você mandar."
+    },
+    "extensions": {
+      "label": "Extensões",
+      "title": "Adicionar extensões",
+      "description": "Aprove uma e siga em frente. Ela é instalada em segundo plano."
+    },
+    "git": {
+      "label": "Git",
+      "title": "Conecte seu serviço Git",
+      "description": "Escolha repositórios em uma lista e faça deploy a cada push."
+    },
+    "twofactor": {
+      "label": "Dois fatores",
+      "title": "Proteja sua conta",
+      "description": "Um código do seu celular, além da senha."
+    },
+    "notifications": {
+      "label": "Notificações",
+      "title": "Onde avisamos você?",
+      "description": "Conecte um chat, um e-mail ou um webhook."
+    },
+    "updates": {
+      "label": "Atualizações",
+      "title": "Mantenha este servidor atualizado",
+      "description": "Novas versões podem se instalar enquanto você dorme."
+    },
+    "invite": {
+      "label": "Equipe",
+      "title": "Convide sua equipe",
+      "description": "Envie um link de convite com o papel certo."
+    },
+    "agent": {
+      "label": "Ferramenta de IA",
+      "title": "Conecte sua ferramenta de IA",
+      "description": "Dê ao seu assistente de código um token próprio e limitado."
+    },
+    "cli": {
+      "label": "Linha de comando",
+      "title": "Use também o terminal",
+      "description": "Faça deploy, leia logs e gerencie apps do seu computador."
+    },
+    "live": {
+      "label": "App no ar",
+      "title": "Seu app está a caminho",
+      "description": "Onde abrir assim que responder."
+    },
+    "extras": {
+      "label": "Extras",
+      "title": "Proteger e ampliar",
+      "description": "Tudo é opcional. Escolha o que precisa agora e adicione o resto quando quiser."
     }
   },
   "footer": {
     "back": "Voltar",
     "skip": "Concluir depois",
     "continue": "Continuar",
-    "finish": "Concluir",
+    "finish": "Abrir o painel",
     "dismiss": "Não mostrar novamente",
-    "skipStep": "Pular esta etapa"
+    "skipStep": "Fazer depois",
+    "finishSetup": "Concluir configuração",
+    "backToInvite": "Voltar aos convites",
+    "done": "Concluído"
+  },
+  "moment": {
+    "ready": "O painel está pronto para você.",
+    "line": "Já está pronto. Não há nada a fazer aqui.",
+    "change": "Revisar ou alterar",
+    "summary": "Ver sua configuração"
   },
   "profile": {
-    "section": "Perfil",
     "name": "Nome de exibição",
-    "avatar": "Avatar",
-    "avatarHint": "Iniciais até você adicionar uma foto.",
     "gravatar": "Usar Gravatar",
-    "gravatarHint": "Seu navegador acessa gravatar.com."
+    "gravatarHint": "Seu navegador acessa gravatar.com.",
+    "nameEmpty": "Adicione um nome para sua equipe reconhecer você.",
+    "useName": "Usar {{name}}",
+    "photoHint": "Você entra como {{username}}. Clique na imagem para trocá-la."
   },
   "preferences": {
-    "section": "Preferências"
+    "darkOrOled": "O escuro cansa menos a vista. OLED é preto puro e economiza energia em telas OLED."
   },
   "finish": {
     "guide": "Guia de configuração",
-    "starter": {
-      "nginx": "Site estático",
-      "postgres": "Banco de dados",
-      "gitea": "Popular"
-    },
-    "starterLabel": "Inícios rápidos",
-    "actionsLabel": "Experimente uma destas ações",
-    "database": "Criar um banco de dados",
-    "agent": "Conectar sua ferramenta de IA",
-    "source": "Conectar uma origem",
-    "bring": "Trazer o que já roda",
-    "invite": "Convidar um colega",
-    "statusLabel": "Status da configuração",
-    "set": "Pronto"
+    "set": "Pronto",
+    "noApp": "Nada está rodando ainda. Coloque um primeiro app no ar quando quiser.",
+    "summary": "Sua configuração",
+    "summaryCount": "{{n}} de {{total}} extras prontos",
+    "add": "Adicionar"
   },
   "card": {
     "title": "Configure seu painel",
@@ -120,14 +196,6 @@
     "retry": "Tentar de novo"
   },
   "sample": {
-    "label": "Primeiro app",
-    "title": "Implantar um app de exemplo",
-    "recommended": "Recomendado",
-    "caption": "Um servidor web pequeno, no ar em cerca de um minuto. Remova quando quiser.",
-    "deploy": "Implantar",
-    "deploying": "Implantando...",
-    "other": "Repositório Git, imagem ou importação",
-    "error": "Não foi possível implantar o app de exemplo: {{message}}",
     "starting": "Iniciando {{name}}...",
     "view": "Ver app"
   },
@@ -176,14 +244,37 @@
       "failed": "Não foi possível iniciar a implantação: {{message}}"
     }
   },
-  "optional": "(opcional)",
   "server": {
     "checking": "Verificando o servidor...",
     "failed": "A verificação não respondeu a tempo. Tente de novo.",
     "allGood": "Todas as verificações passaram.",
-    "recheck": "Verificar de novo"
+    "recheck": "Verificar de novo",
+    "free": "{{size}} livres",
+    "busy": "{{percent}}% em uso",
+    "cores": "Núcleos: {{n}}",
+    "factsLabel": "Este servidor",
+    "fact": {
+      "system": "Sistema",
+      "engine": "Motor de contêineres",
+      "cpu": "CPU",
+      "memory": "Memória",
+      "disk": "Disco"
+    },
+    "pass": "Passou",
+    "notChecked": "Não verificado",
+    "toReview": "Para revisar: {{n}}",
+    "passed": "{{passed}} de {{total}} verificações passaram",
+    "showLess": "Mostrar menos",
+    "noProblems": "Nada precisa de correção.",
+    "empty": "O servidor não retornou verificações. Tente novamente.",
+    "healthy": "Nada a fazer: {{n}} verificações",
+    "showProblems": "Ver tudo a revisar ({{n}})",
+    "ready": "Pronto para seu primeiro app",
+    "later": "Mais adiante: {{step}}"
   },
   "address": {
+    "appsExample": "apps.example.com",
+    "dashboardExample": "panel.example.com",
     "lan": "Os apps funcionam em {{host}} sem domínio.",
     "tunnelHint": "Ainda não é público. Abra um túnel e acesse http://127.0.0.1:{{port}}.",
     "tunnelLabel": "Comando do túnel SSH",
@@ -193,15 +284,339 @@
     "domain": "Domínio",
     "tunnel": "Cloudflare Tunnel",
     "recommended": "Recomendado",
-    "nat": "Este servidor está atrás de um roteador ou NAT, então um túnel funciona sem redirecionar portas."
+    "nat": "Este servidor está atrás de um roteador ou NAT, então um túnel funciona sem redirecionar portas.",
+    "domainHint": "Cada app recebe um nome nele",
+    "free": "Endereço gratuito",
+    "freeHint": "Criado com o IP, sem configurar DNS",
+    "freeBody": "Com o HTTPS ativo, o painel abre neste nome:",
+    "tunnelPick": "Sem portas abertas, atrás de roteador"
   },
   "backups": {
-    "saved": "Armazenamento de backup salvo."
+    "provider": "Para onde vão os backups?",
+    "providerHint": "Um armazenamento externo sobrevive à perda do servidor.",
+    "place": "Qual bucket?",
+    "placeHint": "Use um vazio e privado, só para backups.",
+    "keys": "Cole uma chave de acesso",
+    "keysHint": "Ela só precisa ler, gravar e excluir nesse bucket.",
+    "done": "Seu armazenamento de backups",
+    "doneHint": "Verifique se este servidor consegue gravar nele.",
+    "test": "Verificar acesso",
+    "testing": "Verificando...",
+    "reachable": "Este servidor pode usá-lo."
   },
   "tour": {
     "apps": "Seus apps e bancos de dados estão na barra lateral.",
     "search": "Pressione Cmd ou Ctrl e K para buscar ou ir a qualquer lugar.",
-    "help": "Ajuda e documentação ficam no rodapé da barra lateral."
+    "help": "Ajuda e documentação ficam no rodapé da barra lateral.",
+    "logs": "Abra um app para ver deploys, logs e métricas.",
+    "templates": "Em Modelos há apps prontos, de blogs a bibliotecas de fotos.",
+    "settings": "Seu perfil, tema e idioma ficam em Configurações."
   },
-  "setUp": "Configurado"
+  "intent": {
+    "recommended": "Recomendado",
+    "code": {
+      "title": "Meu código",
+      "hint": "Escolha um repositório. Cada push vai ao ar."
+    },
+    "ready": {
+      "title": "Um app pronto",
+      "hint": "Sites, fotos, mídia e mais com um clique."
+    },
+    "hosted": {
+      "title": "Algo que já hospedo",
+      "hint": "Traga de outra plataforma ou deste servidor."
+    },
+    "look": {
+      "title": "Só dar uma olhada",
+      "hint": "Veja onde fica cada coisa. Implante depois."
+    },
+    "path": "Sua configuração, passo a passo",
+    "optional": "depois, extras opcionais"
+  },
+  "ready": {
+    "groupLabel": "Tipo de app",
+    "appLabel": "App",
+    "group": {
+      "web": "Site",
+      "home": "Casa",
+      "developer": "Desenvolvimento"
+    },
+    "sample": "Página de exemplo",
+    "hint": {
+      "wordpress": "Sites e blogs",
+      "ghost": "Newsletters e posts",
+      "umami": "Análise web privada",
+      "jellyfin": "Filmes, séries e música",
+      "immich": "Backup de fotos e vídeos",
+      "vaultwarden": "Gerenciador de senhas",
+      "n8n": "Automação de fluxos",
+      "gitea": "Seu próprio servidor git",
+      "uptime-kuma": "Monitoramento de disponibilidade",
+      "nginx": "No ar em cerca de um minuto"
+    },
+    "deploy": "Implantar {{name}}",
+    "deploying": "Iniciando {{name}}...",
+    "retry": "Tentar novamente",
+    "failed": "Não foi possível iniciar a implantação: {{message}}",
+    "configure": "Configurar {{name}}",
+    "configureHint": "Primeiro são necessárias algumas respostas.",
+    "all": "Ver todos os apps",
+    "fact": {
+      "memory": "{{size}} de memória recomendados",
+      "volume": "Guarda os dados em um volume",
+      "database": "Usa um banco de dados",
+      "license": "Licença: {{name}}"
+    }
+  },
+  "app": {
+    "useReady": "Usar um app pronto",
+    "useCode": "Usar meu próprio código"
+  },
+  "bring": {
+    "where": "Onde seus apps rodam hoje?",
+    "found": "Encontrados: {{n}}",
+    "platform": {
+      "label": "Em outra plataforma",
+      "hint": "Importe apps, configurações e domínios.",
+      "title": "Qual plataforma?"
+    },
+    "containers": {
+      "label": "Em contêineres neste servidor",
+      "hint": "Continuam rodando e aparecem aqui.",
+      "title": "Já em execução neste servidor"
+    },
+    "folder": {
+      "label": "Em uma pasta de arquivos Compose",
+      "hint": "Aponte a pasta e escolha os projetos.",
+      "title": "Qual pasta?"
+    }
+  },
+  "live": {
+    "qrLabel": "QR code para abrir {{name}}",
+    "qrHint": "Escaneie para abrir no celular",
+    "gone": "{{name}} não está mais neste servidor.",
+    "starting": "Iniciando {{name}}",
+    "wait": "Continua se você avançar. O rodapé mostra o andamento.",
+    "ready": "Rodando no seu próprio servidor."
+  },
+  "return": {
+    "label": "Configuração",
+    "body": "Sua configuração está esperando.",
+    "back": "Voltar à configuração"
+  },
+  "field": {
+    "clear": "Limpar"
+  },
+  "appsDomain": {
+    "label": "Domínio para seus apps",
+    "hint": "Cada novo app recebe um nome, como {{example}}.",
+    "invalid": "Digite um domínio como apps.example.com.",
+    "checking": "Verificando DNS...",
+    "checkFailed": "Não foi possível verificar o DNS. Você ainda pode salvar.",
+    "connected": "O DNS aponta para este servidor.",
+    "elsewhere": "O DNS aponta para outro servidor. Altere o registro para:",
+    "missing": "Ainda não há registro DNS. Adicione isto no seu provedor de DNS:",
+    "save": "Salvar",
+    "saved": "Salvo",
+    "watching": "Continuamos verificando. Salve o domínio e siga em frente.",
+    "record": {
+      "type": "Tipo",
+      "name": "Nome",
+      "value": "Valor"
+    },
+    "copyValue": "Copiar {{value}}"
+  },
+  "story": {
+    "live": "{{name}} está no ar"
+  },
+  "extensions": {
+    "installed": "Instalada",
+    "installing": "Instalando",
+    "add": "Adicionar",
+    "addName": "Adicionar {{name}}",
+    "noneTitle": "Ainda não há extensões",
+    "noneBody": "Adicione uma fonte em Configurações, Plugins. As extensões aparecerão aqui.",
+    "safe": "Você vê o que uma extensão pode acessar antes de aprovar."
+  },
+  "tray": {
+    "title": "Em segundo plano",
+    "app": "Deploy de {{name}}",
+    "dns": "DNS de {{domain}}",
+    "https": "Certificado HTTPS",
+    "extension": "Instalar {{name}}",
+    "running": "{{n}} em andamento",
+    "failed": "Requer atenção",
+    "state": {
+      "running": "Em andamento",
+      "done": "Concluído",
+      "failed": "Falhou"
+    }
+  },
+  "git": {
+    "noDomain": "A maioria dos serviços traz você de volta a este servidor após o login, então ele precisa antes de um domínio público. Um token funciona sem ele.",
+    "toAddress": "Definir um domínio",
+    "needsDomain": "Precisa antes de um domínio público."
+  },
+  "notifications": {
+    "connected": "Conectados",
+    "pick": "Escolha um serviço",
+    "test": "Enviar teste",
+    "sent": "Teste enviado. Verifique se chegou.",
+    "destination": "Configurar {{service}}",
+    "guide": "Onde encontrar isso no {{service}}",
+    "connect": "Conectar",
+    "fieldsFailed": "Não foi possível carregar o formulário."
+  },
+  "updates": {
+    "current": "Em execução: {{version}}",
+    "available": "{{version}} está disponível",
+    "lastCheck": "Última verificação",
+    "neverChecked": "Ainda não verificado",
+    "checkNow": "Verificar agora",
+    "checking": "Verificando...",
+    "levelHint": {
+      "patch": "Somente correções",
+      "any": "Correções e novos recursos"
+    },
+    "startIn": "Início ({{zone}})",
+    "turnOn": "Ativar atualizações automáticas",
+    "turnOff": "Desativar",
+    "save": "Salvar alterações",
+    "on": "Atualizações automáticas ativadas",
+    "next": "Próxima janela: {{when}}",
+    "backupTitle": "Faça um backup antes",
+    "backupHint": "Salva as configurações e os dados deste painel de controle.",
+    "backupNow": "Fazer backup",
+    "backingUp": "Fazendo backup...",
+    "backupDone": "Backup salvo ({{size}})."
+  },
+  "invite": {
+    "pending": "Aguardando resposta",
+    "listError": "Não foi possível carregar os convites anteriores."
+  },
+  "cli": {
+    "waiting": "Aguardando o terminal",
+    "agent": "Permita que um assistente de código use este servidor via MCP.",
+    "toAgent": "Configurar",
+    "names": "{{long}} e {{short}} funcionam da mesma forma.",
+    "installDocs": "Guia da CLI",
+    "agentDocs": "Guia de ferramentas de IA"
+  },
+  "wizard": {
+    "back": "Pergunta anterior",
+    "progress": "Pergunta {{current}} de {{total}}",
+    "suggested": "Sugerido",
+    "connected": "Conectado",
+    "advanced": "Avançado",
+    "next": "Próximo",
+    "saveNext": "Salvar e testar",
+    "another": "Adicionar outro"
+  },
+  "email": {
+    "provider": "Quem envia seus e-mails?",
+    "providerHint": "Escolha o serviço que você já usa. Preenchemos os dados de conexão.",
+    "credential": "Cole a chave",
+    "sender": "Quem aparece como remetente?",
+    "test": "Envie um teste para você",
+    "to": "Enviar o teste para",
+    "change": "Alterar",
+    "short": {
+      "ses": "Amazon SES",
+      "gmail": "Google",
+      "gmailHint": "Workspace ou Gmail",
+      "smtp": "Outro SMTP"
+    },
+    "way": {
+      "ses": "API com chave IAM",
+      "ses_smtp": "Credenciais SMTP"
+    }
+  },
+  "signin": {
+    "provider": "Qual conta sua equipe já usa?",
+    "register": "Registre este servidor no {{provider}}",
+    "registerHint": "Crie um app OAuth no {{provider}} e cole este endereço como URL de retorno.",
+    "console": "Abrir {{provider}}",
+    "registered": "Já tenho as chaves",
+    "keys": "Cole as chaves do {{provider}}",
+    "turnOn": "Ativar o login",
+    "done": "Sua equipe pode entrar com"
+  },
+  "agent": {
+    "tool": "Qual ferramenta de IA você usa?",
+    "access": "O que o {{tool}} pode fazer?",
+    "accessHint": "Ele recebe um token próprio, que você pode revogar quando quiser.",
+    "copied": "Copiei o token",
+    "connect": "Adicione ao {{tool}}",
+    "connectHint": "Execute onde você usa a ferramenta. Esta página detecta a primeira chamada.",
+    "byHand": "Adicionar manualmente"
+  },
+  "dashboardName": {
+    "label": "Endereço deste painel",
+    "email": "E-mail para avisos do certificado",
+    "hint": "O certificado é solicitado sozinho quando o DNS aponta para cá."
+  },
+  "move": {
+    "title": "Verificando {{host}}",
+    "titleTunnel": "Aguardando um hostname público",
+    "ready": "{{host}} funciona",
+    "arrived": "Você está em {{host}}",
+    "stage": {
+      "tunnel": "Túnel",
+      "route": "Hostname",
+      "dns": "DNS",
+      "certificate": "Certificado",
+      "answers": "O endereço responde"
+    },
+    "state": {
+      "done": "Pronto",
+      "busy": "Verificando",
+      "failed": "Precisa de ajuste",
+      "waiting": "Aguardando"
+    },
+    "addRecord": "Adicione este registro no seu provedor de DNS:",
+    "addRoute": "No Cloudflare, adicione um hostname público a este túnel e aponte-o para a URL de serviço do painel mostrada abaixo.",
+    "pickRoute": "Nenhum hostname do túnel leva ao painel. No Cloudflare, adicione um ou escolha um e aponte-o para a URL de serviço do painel mostrada abaixo.",
+    "reason": {
+      "dns_missing": "Ainda não há registro DNS para este nome. Continuamos verificando.",
+      "not_public": "Este nome leva a um endereço privado, então não pode ser verificado daqui.",
+      "unreachable": "Ainda sem resposta segura. O certificado ou um firewall pode estar no caminho. Continuamos verificando.",
+      "no_route": "O túnel ainda não tem rota para este nome. Adicione o hostname público no Cloudflare.",
+      "connector_down": "O Cloudflare não vê nenhum conector ativo para este nome.",
+      "origin_unreachable": "O túnel não alcança o painel. Verifique a URL de serviço do hostname.",
+      "other_server": "Outra coisa responde neste nome, não este servidor."
+    },
+    "failed": {
+      "save": "Não foi possível salvar seu progresso, então você continua aqui. Tente de novo.",
+      "check": "O novo endereço parou de responder. Continuamos verificando.",
+      "link": "Não foi possível criar o link de acesso. Abra o endereço e entre com sua senha."
+    },
+    "go": "Continuar no novo endereço",
+    "moving": "Mudando...",
+    "retry": "Verificar de novo",
+    "open": "Abrir e entrar por lá",
+    "stay": "Você pode continuar a configuração aqui e mudar depois.",
+    "signInNote": "Lá você confirma o acesso uma vez e a configuração continua nesta etapa. Ficar aqui também funciona.",
+    "keep": "Usar este endereço de agora em diante",
+    "keepHint": "Links e acesso passam a usar este endereço, e o acesso por HTTP simples é desativado. Se ele parar de funcionar, entre no servidor por um túnel SSH para localhost, ou defina APP_ALLOW_INSECURE_LOGIN=true nele e reinicie.",
+    "kept": "Este é o endereço do seu painel."
+  },
+  "extras": {
+    "state": {
+      "done": "Concluído",
+      "running": "Em andamento",
+      "failed": "Falhou",
+      "open": "Não configurado",
+      "checking": "Verificando"
+    }
+  },
+  "whatsNew": {
+    "title": "Veja as novidades e termine a configuração",
+    "body": "Backups, alertas, login e mais, cada um em uma tela guiada. O que você já configurou aparece como concluído.",
+    "open": "Dar uma olhada"
+  },
+  "settings": {
+    "title": "Configuração guiada",
+    "body": "Refaça a configuração ou adicione o que ainda falta.",
+    "open": "Abrir"
+  }
 }

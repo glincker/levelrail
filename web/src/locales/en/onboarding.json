@@ -5,7 +5,18 @@
   "rail": {
     "label": "Setup steps",
     "progress": "Step {{current}} of {{total}}: {{name}}",
-    "done": "done"
+    "done": "done",
+    "groups": {
+      "you": "You",
+      "server": "Server",
+      "app": "App",
+      "finish": "Finish",
+      "connect": "Connect",
+      "protect": "Protect",
+      "team": "More",
+      "extras": "Extras"
+    },
+    "open": "not set up"
   },
   "steps": {
     "usage": {
@@ -26,7 +37,7 @@
     "finish": {
       "label": "Finish",
       "title": "You are set up",
-      "description": "Your choices are saved."
+      "description": "What is running, and what you can still add."
     },
     "server": {
       "label": "Server",
@@ -50,50 +61,115 @@
     },
     "backups": {
       "label": "Backups",
-      "title": "Backups and alerts",
-      "description": "Where backups go and where problems are reported."
+      "title": "Backup storage",
+      "description": "Pick where your backups are kept."
     },
     "tour": {
       "label": "Tour",
       "title": "A short tour",
       "description": "Where to find things."
+    },
+    "intent": {
+      "label": "Start",
+      "title": "What do you want to run?",
+      "description": "We only ask what your choice needs."
+    },
+    "app": {
+      "label": "Your app",
+      "title": "Put your first app online",
+      "description": "We detect the settings. You press deploy."
+    },
+    "bring": {
+      "label": "Move in",
+      "title": "Bring what you already host",
+      "description": "Pick where it runs today. Nothing is stopped or changed until you say so."
+    },
+    "extensions": {
+      "label": "Extensions",
+      "title": "Add extensions",
+      "description": "Approve one and keep going. It installs in the background."
+    },
+    "git": {
+      "label": "Git",
+      "title": "Connect your Git host",
+      "description": "Pick repositories from a list and deploy on every push."
+    },
+    "twofactor": {
+      "label": "Two-factor",
+      "title": "Protect your account",
+      "description": "A code from your phone, next to your password."
+    },
+    "notifications": {
+      "label": "Notifications",
+      "title": "Where should we reach you?",
+      "description": "Connect a chat, an email address or a webhook."
+    },
+    "updates": {
+      "label": "Updates",
+      "title": "Keep this server up to date",
+      "description": "New releases can install themselves while you sleep."
+    },
+    "invite": {
+      "label": "Team",
+      "title": "Invite your team",
+      "description": "Send an invite link with the role each person needs."
+    },
+    "agent": {
+      "label": "AI tool",
+      "title": "Connect your AI tool",
+      "description": "Give your coding assistant its own limited token."
+    },
+    "cli": {
+      "label": "Command line",
+      "title": "Use your terminal too",
+      "description": "Deploy, read logs and manage apps from your own computer."
+    },
+    "live": {
+      "label": "Live app",
+      "title": "Your app is on its way",
+      "description": "Where to open it once it answers."
+    },
+    "extras": {
+      "label": "Extras",
+      "title": "Protect and extend",
+      "description": "All optional. Pick what you need now and add the rest whenever you like."
     }
   },
   "footer": {
     "back": "Back",
     "skip": "Finish later",
     "continue": "Continue",
-    "finish": "Finish",
+    "finish": "Open the dashboard",
     "dismiss": "Do not show this again",
-    "skipStep": "Skip this step"
+    "skipStep": "Do this later",
+    "finishSetup": "Finish setup",
+    "backToInvite": "Back to invites",
+    "done": "Done"
+  },
+  "moment": {
+    "ready": "The dashboard is ready for you.",
+    "line": "Already in place. Nothing to do here.",
+    "change": "Review or change",
+    "summary": "See your setup"
   },
   "profile": {
-    "section": "Profile",
     "name": "Display name",
-    "avatar": "Avatar",
-    "avatarHint": "Initials until you add a picture.",
     "gravatar": "Use Gravatar",
-    "gravatarHint": "Your browser contacts gravatar.com."
+    "gravatarHint": "Your browser contacts gravatar.com.",
+    "nameEmpty": "Add a name so your team knows who you are.",
+    "useName": "Use {{name}}",
+    "photoHint": "You sign in as {{username}}. Click the picture to change it."
   },
   "preferences": {
-    "section": "Preferences"
+    "darkOrOled": "Dark is easy on the eyes. OLED is true black and saves power on OLED screens."
   },
   "finish": {
     "guide": "Follow the setup guide",
-    "starterLabel": "Quick starts",
-    "starter": {
-      "nginx": "Static site",
-      "postgres": "Database",
-      "gitea": "Popular"
-    },
-    "actionsLabel": "Try one of these",
-    "database": "Create a database",
-    "agent": "Connect your AI tool",
-    "source": "Connect a source",
-    "bring": "Bring what already runs",
-    "invite": "Invite a teammate",
-    "statusLabel": "Setup status",
-    "set": "Set"
+    "set": "Set up",
+    "noApp": "Nothing is running yet. Put a first app online whenever you are ready.",
+    "summary": "Your setup",
+    "summaryCount": "{{n}} of {{total}} extras set up",
+    "add": "Add"
   },
   "card": {
     "title": "Set up your dashboard",
@@ -120,14 +196,6 @@
     "retry": "Try again"
   },
   "sample": {
-    "label": "First app",
-    "title": "Deploy a sample app",
-    "recommended": "Recommended",
-    "caption": "A small web server, running in about a minute. Remove it any time.",
-    "deploy": "Deploy",
-    "deploying": "Deploying...",
-    "other": "Git repo, image or import",
-    "error": "Could not deploy the sample app: {{message}}",
     "starting": "Starting {{name}}...",
     "view": "View app"
   },
@@ -176,14 +244,37 @@
       "failed": "Could not start the deploy: {{message}}"
     }
   },
-  "optional": "(optional)",
   "server": {
     "checking": "Checking the server...",
     "failed": "The check did not answer in time. Try again.",
     "allGood": "All checks pass.",
-    "recheck": "Check again"
+    "recheck": "Check again",
+    "free": "{{size}} free",
+    "busy": "{{percent}}% in use",
+    "cores": "Cores: {{n}}",
+    "factsLabel": "This server",
+    "fact": {
+      "system": "System",
+      "engine": "Container engine",
+      "cpu": "CPU",
+      "memory": "Memory",
+      "disk": "Disk"
+    },
+    "pass": "Passed",
+    "notChecked": "Not checked",
+    "toReview": "Worth a look: {{n}}",
+    "passed": "{{passed}} of {{total}} checks pass",
+    "showLess": "Show fewer",
+    "noProblems": "Nothing needs fixing.",
+    "empty": "The server returned no checks. Try again.",
+    "healthy": "Nothing to do here: {{n}} checks",
+    "showProblems": "Show everything to review ({{n}})",
+    "ready": "Ready for your first app",
+    "later": "Comes later: {{step}}"
   },
   "address": {
+    "appsExample": "apps.example.com",
+    "dashboardExample": "panel.example.com",
     "lan": "Apps work at {{host}} without a domain.",
     "tunnelHint": "Not public yet. Tunnel in, then open http://127.0.0.1:{{port}}.",
     "tunnelLabel": "SSH tunnel command",
@@ -193,15 +284,339 @@
     "domain": "Domain",
     "tunnel": "Cloudflare Tunnel",
     "recommended": "Recommended",
-    "nat": "This server is behind a router or NAT, so a tunnel works without port forwarding."
+    "nat": "This server is behind a router or NAT, so a tunnel works without port forwarding.",
+    "domainHint": "Every app gets a name under it",
+    "free": "Free address",
+    "freeHint": "Made from the server IP, no DNS to set",
+    "freeBody": "The dashboard is reachable at this name once HTTPS is on:",
+    "tunnelPick": "No open ports, works behind a router"
   },
   "backups": {
-    "saved": "Backup storage saved."
+    "provider": "Where should backups go?",
+    "providerHint": "Storage away from this server survives losing it.",
+    "place": "Which bucket?",
+    "placeHint": "Use an empty private one that only holds backups.",
+    "keys": "Paste an access key",
+    "keysHint": "It needs to read, write and delete in that bucket only.",
+    "done": "Your backup storage",
+    "doneHint": "Check that this server can write to it.",
+    "test": "Check access",
+    "testing": "Checking...",
+    "reachable": "This server can use it."
   },
   "tour": {
     "apps": "Your apps and databases are in the sidebar.",
     "search": "Press Cmd or Ctrl and K to search or jump anywhere.",
-    "help": "Help and docs are a click away in the sidebar footer."
+    "help": "Help and docs are a click away in the sidebar footer.",
+    "logs": "Open an app to see its deploys, logs and metrics.",
+    "templates": "Templates hold ready made apps, from blogs to photo libraries.",
+    "settings": "Your profile, theme and language live in Settings."
   },
-  "setUp": "Set up"
+  "intent": {
+    "recommended": "Recommended",
+    "code": {
+      "title": "My code",
+      "hint": "Pick a repository. Every push goes live."
+    },
+    "ready": {
+      "title": "A ready made app",
+      "hint": "Websites, photos, media and more in one click."
+    },
+    "hosted": {
+      "title": "Something I already host",
+      "hint": "Move it from another platform or this server."
+    },
+    "look": {
+      "title": "Just look around",
+      "hint": "See where things are. Deploy later."
+    },
+    "path": "Your setup, step by step",
+    "optional": "then extras you can skip"
+  },
+  "ready": {
+    "groupLabel": "Kind of app",
+    "appLabel": "App",
+    "group": {
+      "web": "Website",
+      "home": "Home",
+      "developer": "Developer"
+    },
+    "sample": "Sample page",
+    "hint": {
+      "wordpress": "Sites and blogs",
+      "ghost": "Newsletters and posts",
+      "umami": "Private web analytics",
+      "jellyfin": "Films, series and music",
+      "immich": "Photo and video backup",
+      "vaultwarden": "Password manager",
+      "n8n": "Workflow automation",
+      "gitea": "Your own git host",
+      "uptime-kuma": "Uptime checks",
+      "nginx": "Running in about a minute"
+    },
+    "deploy": "Deploy {{name}}",
+    "deploying": "Starting {{name}}...",
+    "retry": "Try again",
+    "failed": "Could not start the deploy: {{message}}",
+    "configure": "Set up {{name}}",
+    "configureHint": "It needs a few answers first.",
+    "all": "See every app",
+    "fact": {
+      "memory": "{{size}} memory recommended",
+      "volume": "Keeps its data on a volume",
+      "database": "Uses a database",
+      "license": "License: {{name}}"
+    }
+  },
+  "app": {
+    "useReady": "Use a ready made app instead",
+    "useCode": "Use my own code instead"
+  },
+  "bring": {
+    "where": "Where do your apps run today?",
+    "found": "Found: {{n}}",
+    "platform": {
+      "label": "On another platform",
+      "hint": "Import apps, settings and domains.",
+      "title": "Which platform?"
+    },
+    "containers": {
+      "label": "In containers on this server",
+      "hint": "Keep them running and see them here.",
+      "title": "Already running on this server"
+    },
+    "folder": {
+      "label": "In a folder of Compose files",
+      "hint": "Point to it and pick the projects.",
+      "title": "Which folder?"
+    }
+  },
+  "live": {
+    "qrLabel": "QR code that opens {{name}}",
+    "qrHint": "Scan to open it on your phone",
+    "gone": "{{name}} is no longer on this server.",
+    "starting": "Starting {{name}}",
+    "wait": "It keeps going if you continue. The footer tells you how it does.",
+    "ready": "Running on your own server."
+  },
+  "return": {
+    "label": "Setup",
+    "body": "Your setup is waiting.",
+    "back": "Back to setup"
+  },
+  "field": {
+    "clear": "Clear"
+  },
+  "appsDomain": {
+    "label": "Domain for your apps",
+    "hint": "Each new app gets its own name, like {{example}}.",
+    "invalid": "Enter a domain such as apps.example.com.",
+    "checking": "Checking DNS...",
+    "checkFailed": "DNS could not be checked. You can still save.",
+    "connected": "DNS points to this server.",
+    "elsewhere": "DNS points to another server. Change the record to this:",
+    "missing": "No DNS record yet. Add this at your DNS provider:",
+    "save": "Save",
+    "saved": "Saved",
+    "watching": "We keep checking. Save the domain and move on.",
+    "record": {
+      "type": "Type",
+      "name": "Name",
+      "value": "Value"
+    },
+    "copyValue": "Copy {{value}}"
+  },
+  "story": {
+    "live": "{{name}} is live"
+  },
+  "extensions": {
+    "installed": "Installed",
+    "installing": "Installing",
+    "add": "Add",
+    "addName": "Add {{name}}",
+    "noneTitle": "No extensions to show yet",
+    "noneBody": "Add a catalog source under Settings, Plugins. Its extensions then show up here.",
+    "safe": "You see what an extension may access before you approve it."
+  },
+  "tray": {
+    "title": "In the background",
+    "app": "Deploy {{name}}",
+    "dns": "DNS for {{domain}}",
+    "https": "HTTPS certificate",
+    "extension": "Install {{name}}",
+    "running": "{{n}} running",
+    "failed": "Needs attention",
+    "state": {
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed"
+    }
+  },
+  "git": {
+    "noDomain": "Most hosts send you back to this server after you sign in, so it needs a public domain first. A token works without one.",
+    "toAddress": "Set a domain",
+    "needsDomain": "Needs a public domain first."
+  },
+  "notifications": {
+    "connected": "Connected",
+    "pick": "Pick a service",
+    "test": "Send test",
+    "sent": "Test sent. Check that it arrived.",
+    "destination": "Set up {{service}}",
+    "guide": "Where to find this in {{service}}",
+    "connect": "Connect",
+    "fieldsFailed": "The form could not be loaded."
+  },
+  "updates": {
+    "current": "Running {{version}}",
+    "available": "{{version}} is available",
+    "lastCheck": "Last checked",
+    "neverChecked": "Not checked yet",
+    "checkNow": "Check now",
+    "checking": "Checking...",
+    "levelHint": {
+      "patch": "Fixes only",
+      "any": "Fixes and new features"
+    },
+    "startIn": "Start ({{zone}})",
+    "turnOn": "Turn on automatic updates",
+    "turnOff": "Turn off",
+    "save": "Save changes",
+    "on": "Automatic updates are on",
+    "next": "Next window: {{when}}",
+    "backupTitle": "Take a backup first",
+    "backupHint": "Saves settings and data of this control plane.",
+    "backupNow": "Back up now",
+    "backingUp": "Backing up...",
+    "backupDone": "Backup saved ({{size}})."
+  },
+  "invite": {
+    "pending": "Waiting for an answer",
+    "listError": "Could not load earlier invites."
+  },
+  "cli": {
+    "waiting": "Waiting for your terminal",
+    "agent": "Let a coding assistant work with this server over MCP.",
+    "toAgent": "Set it up",
+    "names": "{{long}} and {{short}} both work.",
+    "installDocs": "CLI guide",
+    "agentDocs": "AI tool guide"
+  },
+  "wizard": {
+    "back": "Previous question",
+    "progress": "Question {{current}} of {{total}}",
+    "suggested": "Suggested",
+    "connected": "Connected",
+    "advanced": "Advanced",
+    "next": "Next",
+    "saveNext": "Save and test",
+    "another": "Add another"
+  },
+  "email": {
+    "provider": "Who sends your email?",
+    "providerHint": "Pick the service you already have. We fill in its connection details.",
+    "credential": "Paste its key",
+    "sender": "Who should it come from?",
+    "test": "Send yourself a test",
+    "to": "Send the test to",
+    "change": "Change",
+    "short": {
+      "ses": "Amazon SES",
+      "gmail": "Google",
+      "gmailHint": "Workspace or Gmail",
+      "smtp": "Other SMTP"
+    },
+    "way": {
+      "ses": "API with an IAM key",
+      "ses_smtp": "SMTP credentials"
+    }
+  },
+  "signin": {
+    "provider": "Which account does your team already have?",
+    "register": "Tell {{provider}} about this server",
+    "registerHint": "Create an OAuth app at {{provider}} and paste this address as its callback URL.",
+    "console": "Open {{provider}}",
+    "registered": "I have the keys",
+    "keys": "Paste the keys from {{provider}}",
+    "turnOn": "Turn on sign-in",
+    "done": "Your team can sign in with"
+  },
+  "agent": {
+    "tool": "Which AI tool do you use?",
+    "access": "What may {{tool}} do?",
+    "accessHint": "It gets its own token, which you can revoke at any time.",
+    "copied": "I copied the token",
+    "connect": "Add it to {{tool}}",
+    "connectHint": "Run this where you use the tool. This page notices the first call.",
+    "byHand": "Add it by hand instead"
+  },
+  "dashboardName": {
+    "label": "Address of this dashboard",
+    "email": "Email for certificate notices",
+    "hint": "The certificate is requested on its own once DNS points here."
+  },
+  "move": {
+    "title": "Checking {{host}}",
+    "titleTunnel": "Waiting for a public hostname",
+    "ready": "{{host}} works",
+    "arrived": "You are on {{host}}",
+    "stage": {
+      "tunnel": "Tunnel",
+      "route": "Hostname",
+      "dns": "DNS",
+      "certificate": "Certificate",
+      "answers": "Address answers"
+    },
+    "state": {
+      "done": "Ready",
+      "busy": "Checking",
+      "failed": "Needs a fix",
+      "waiting": "Waiting"
+    },
+    "addRecord": "Add this record at your DNS provider:",
+    "addRoute": "In Cloudflare, add a public hostname to this tunnel and point it at the dashboard service URL below.",
+    "pickRoute": "None of the tunnel hostnames leads to the dashboard. In Cloudflare, add one or pick one and point it at the dashboard service URL below.",
+    "reason": {
+      "dns_missing": "There is no DNS record for this name yet. We keep checking.",
+      "not_public": "This name leads to a private address, so it cannot be checked from here.",
+      "unreachable": "No secure answer yet. The certificate or a firewall may still be in the way. We keep checking.",
+      "no_route": "The tunnel has no route for this name yet. Add the public hostname in Cloudflare.",
+      "connector_down": "Cloudflare sees no running connector for this name.",
+      "origin_unreachable": "The tunnel cannot reach the dashboard. Check the service URL of the hostname.",
+      "other_server": "Something else answers at this name, not this server."
+    },
+    "failed": {
+      "save": "Your progress could not be saved, so you stay here. Try again.",
+      "check": "The new address stopped answering. We keep checking.",
+      "link": "The sign-in link could not be made. Open the address and sign in there with your password."
+    },
+    "go": "Continue on the new address",
+    "moving": "Moving...",
+    "retry": "Check again",
+    "open": "Open and sign in there",
+    "stay": "You can continue setup here and move later.",
+    "signInNote": "You confirm the sign-in once there, then setup goes on at this step. Staying here works too.",
+    "keep": "Use this address from now on",
+    "keepHint": "Links and sign-in then use this address, and sign-in over plain HTTP is turned off. If it ever stops working, sign in on the server through an SSH tunnel to localhost, or set APP_ALLOW_INSECURE_LOGIN=true there and restart.",
+    "kept": "This is the address of your dashboard."
+  },
+  "extras": {
+    "state": {
+      "done": "Done",
+      "running": "Running",
+      "failed": "Failed",
+      "open": "Not set up",
+      "checking": "Checking"
+    }
+  },
+  "whatsNew": {
+    "title": "See what's new and finish your setup",
+    "body": "Backups, alerts, sign-in and more, one guided screen each. What you already set up is marked as done.",
+    "open": "Take a look"
+  },
+  "settings": {
+    "title": "Guided setup",
+    "body": "Go through setup again, or add what is still missing.",
+    "open": "Open"
+  }
 }

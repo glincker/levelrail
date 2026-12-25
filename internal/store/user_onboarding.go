@@ -61,6 +61,8 @@ type UserOnboarding struct {
 	UpdatedAt   time.Time
 	// AutoOpen is false for accounts that predate the flow opening by itself.
 	AutoOpen bool
+	// WhatsNew is the one time offer to those accounts, until they finish or dismiss the flow.
+	WhatsNew bool
 }
 
 // UserOnboardingTransitionAllowed reports whether from may move to to (same state counts as allowed).
@@ -89,9 +91,9 @@ func getUserOnboarding(ctx context.Context, q userOnboardingQuerier, userID stri
 	o := UserOnboarding{UserID: userID, State: UserOnboardingNotStarted, CurrentStep: "welcome", Version: UserOnboardingFlowVersion, AutoOpen: true}
 	var started, completed, dismissed, updated string
 	err := q.QueryRowContext(ctx, `
-		SELECT state, current_step, flow_version, started_at, completed_at, dismissed_at, updated_at, auto_open
+		SELECT state, current_step, flow_version, started_at, completed_at, dismissed_at, updated_at, auto_open, whats_new
 		FROM user_onboarding WHERE user_id = ?`, userID).
-		Scan(&o.State, &o.CurrentStep, &o.Version, &started, &completed, &dismissed, &updated, &o.AutoOpen)
+		Scan(&o.State, &o.CurrentStep, &o.Version, &started, &completed, &dismissed, &updated, &o.AutoOpen, &o.WhatsNew)
 	if errors.Is(err, sql.ErrNoRows) {
 		return o, nil
 	}
@@ -147,7 +149,8 @@ func (db *DB) TransitionUserOnboarding(ctx context.Context, userID string, to Us
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (user_id) DO UPDATE SET state = excluded.state, current_step = excluded.current_step,
 			flow_version = excluded.flow_version, started_at = excluded.started_at,
-			completed_at = excluded.completed_at, dismissed_at = excluded.dismissed_at, updated_at = excluded.updated_at`,
+			completed_at = excluded.completed_at, dismissed_at = excluded.dismissed_at, updated_at = excluded.updated_at,
+			whats_new = CASE WHEN excluded.state IN ('completed', 'dismissed') THEN 0 ELSE user_onboarding.whats_new END`,
 		userID, string(to), step, UserOnboardingFlowVersion, started, completed, dismissed, stamp); err != nil {
 		return cur, fmt.Errorf("store: save onboarding for %q: %w", userID, err)
 	}
@@ -157,9 +160,14 @@ func (db *DB) TransitionUserOnboarding(ctx context.Context, userID string, to Us
 	return db.GetUserOnboarding(ctx, userID)
 }
 
-// ResetUserOnboarding returns the user to not_started and clears the timestamps (admin restart).
+// ResetUserOnboarding returns the user to not_started and clears the timestamps.
+// The row stays, so an older account gets neither the automatic screen nor a closed offer back.
 func (db *DB) ResetUserOnboarding(ctx context.Context, userID string) error {
-	if _, err := db.ExecContext(ctx, `DELETE FROM user_onboarding WHERE user_id = ?`, userID); err != nil {
+	if _, err := db.ExecContext(ctx, `
+		UPDATE user_onboarding SET state = ?, current_step = 'welcome', flow_version = ?,
+			started_at = '', completed_at = '', dismissed_at = '', updated_at = ?
+		WHERE user_id = ?`,
+		string(UserOnboardingNotStarted), UserOnboardingFlowVersion, formatTime(time.Now().UTC()), userID); err != nil {
 		return fmt.Errorf("store: reset onboarding for %q: %w", userID, err)
 	}
 	return nil

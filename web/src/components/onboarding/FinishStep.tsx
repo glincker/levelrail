@@ -1,119 +1,111 @@
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { ArrowRightGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
-import { buttonVariants } from '@/components/ui/button'
-import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
-import { TemplateLogoTile } from '../TemplateLogoTile'
-import { SampleAppDeploy } from './SampleAppDeploy'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import { AppLive } from './AppLive'
+import { useOnboardingFlow } from './onboardingContext'
+import { groupSteps } from './onboardingSteps'
+import { rise } from './rise'
+import { STEP_ICONS } from './stepIcons'
+import { useExtraSteps } from './useExtraSteps'
 import { useStepDone } from './useStepDone'
 
-const QUIET = [
-  { key: 'invite', to: '/settings/users', search: { invite: 1 } },
-  { key: 'source', to: '/settings/github-app', search: undefined },
-  { key: 'database', to: '/databases', search: { create: '1' } },
-  { key: 'agent', to: '/settings/agents', search: undefined },
-  { key: 'guide', to: '/get-started', search: undefined },
-] as const
-
-const STATUS = [
-  { key: 'address', to: '/domains', hash: 'access' },
-  { key: 'backups', to: '/settings/backup-targets', hash: undefined },
-  { key: 'email', to: '/settings/email', hash: undefined },
-] as const
-
-// Catalog ids: a static site, a database and one popular app.
-const STARTERS = ['nginx', 'postgres', 'gitea'] as const
-
-/** FinishStep shows what is set up and offers real first actions. */
+/** FinishStep shows the first app at its address, then what was set up and what was skipped; each entry reopens its step. */
 export function FinishStep() {
-  const t = useUntypedNamespaceT('onboarding')
+  const { t } = useTranslation('onboarding')
+  const { run, intent, update, goTo } = useOnboardingFlow()
   // Only admins reach this step.
-  const done = useStepDone(true)
+  const done = useStepDone(true, true)
+  const optional = useExtraSteps()
   return (
     <div className="space-y-3">
-      <ul
-        aria-label={t('finish.statusLabel')}
-        className="divide-y divide-border rounded-lg border border-border"
-      >
-        {STATUS.map((item) => (
-          <li
-            key={item.key}
-            className="flex min-h-10 items-center justify-between gap-3 px-3 py-1.5 text-sm"
+      {run.app ? (
+        <AppLive name={run.app.name} since={run.app.at} qr />
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand/8 p-4">
+          <p className="min-w-0 flex-1 basis-60 text-base">
+            {t('finish.noApp')}
+          </p>
+          <Button
+            type="button"
+            onClick={() => {
+              // The other paths have no deploy step to go to.
+              if (intent !== 'code' && intent !== 'ready')
+                update({ intent: 'ready' })
+              goTo('app')
+            }}
           >
-            <span className="min-w-0">{t(`steps.${item.key}.label`)}</span>
-            {done.has(item.key) ? (
-              <span className="flex items-center gap-1.5 text-muted-foreground">
-                <CircleCheckGlassIcon
-                  aria-hidden="true"
-                  className="size-4 text-tone-success"
-                />
-                {t('finish.set')}
-              </span>
-            ) : (
-              <Link
-                to={item.to}
-                hash={item.hash}
-                aria-label={`${t('setUp')}: ${t(`steps.${item.key}.label`)}`}
-                className={buttonVariants({ size: 'sm', variant: 'ghost' })}
-              >
-                {t('setUp')}
-                <ArrowRightGlassIcon aria-hidden="true" />
-              </Link>
-            )}
-          </li>
-        ))}
-      </ul>
-      <SampleAppDeploy />
-      <Link
-        to="/migrate"
-        search={{ tab: 'adopt' }}
-        className={buttonVariants({ size: 'sm', variant: 'outline' })}
-      >
-        {t('finish.bring')}
-        <ArrowRightGlassIcon aria-hidden="true" />
-      </Link>
-      <ul
-        aria-label={t('finish.actionsLabel')}
-        className="flex flex-wrap items-center gap-x-4 gap-y-1"
-      >
-        {QUIET.map((item) => (
-          <li key={item.key}>
-            <Link
-              to={item.to}
-              search={item.search}
-              className={buttonVariants({
-                size: 'sm',
-                variant: 'link',
-                className: 'px-0',
-              })}
+            {t('first.title')}
+            <ArrowRightGlassIcon aria-hidden="true" />
+          </Button>
+        </div>
+      )}
+      <section aria-label={t('finish.summary')} className="space-y-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <h3 className="text-base font-semibold">{t('finish.summary')}</h3>
+          <p className="mr-auto text-sm text-muted-foreground tabular-nums">
+            {t('finish.summaryCount', {
+              n: optional.filter((s) => done.has(s)).length,
+              total: optional.length,
+            })}
+          </p>
+          <Link
+            to="/get-started"
+            className={buttonVariants({
+              size: 'sm',
+              variant: 'link',
+              className: 'px-0',
+            })}
+          >
+            {t('finish.guide')}
+          </Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {groupSteps(optional).map(({ group, steps }, i) => (
+            <div
+              key={group}
+              className={cn('rounded-2xl bg-foreground/4 p-3', rise(i))}
             >
-              {t(`finish.${item.key}`)}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <section aria-label={t('finish.starterLabel')} className="space-y-2">
-        <h3 className="text-xs font-medium text-muted-foreground">
-          {t('finish.starterLabel')}
-        </h3>
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {STARTERS.map((id) => (
-            <li key={id}>
-              <Link
-                to="/apps/new"
-                search={{ deploy: '1', template: id }}
-                className="flex h-full items-center gap-2 rounded-lg border border-border px-2.5 py-2 text-sm font-medium hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
-              >
-                <TemplateLogoTile id={id} name={t(`finish.starter.${id}`)} />
-                <span
-                  className="min-w-0 truncate"
-                  title={t(`finish.starter.${id}`)}
-                >
-                  {t(`finish.starter.${id}`)}
-                </span>
-              </Link>
-            </li>
+              <h4 className="px-2 pb-1 text-sm font-medium text-muted-foreground">
+                {t(`rail.groups.${group}`)}
+              </h4>
+              <ul>
+                {steps.map((id) => {
+                  const Icon = STEP_ICONS[id]
+                  return (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        onClick={() => goTo(id)}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1 text-left outline-none hover:bg-foreground/6 focus-visible:ring-3 focus-visible:ring-ring/50"
+                      >
+                        <Icon
+                          aria-hidden="true"
+                          className="size-5 shrink-0 text-brand"
+                        />
+                        <span className="min-w-0 flex-1 text-sm">
+                          {t(`steps.${id}.label`)}
+                        </span>
+                        {done.has(id) ? (
+                          <CircleCheckGlassIcon
+                            role="img"
+                            aria-label={t('finish.set')}
+                            className="size-5 shrink-0 text-tone-success"
+                          />
+                        ) : (
+                          <span className="text-sm font-medium text-brand">
+                            {t('finish.add')}
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
       </section>
     </div>
   )

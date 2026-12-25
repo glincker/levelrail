@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"net/url"
@@ -54,17 +55,24 @@ func (rt *Router) suggestedService(ctx context.Context, r cloudflaretunnel.Route
 	return services.Dashboard
 }
 
-func (rt *Router) handleCloudflareTunnelRoutes(w http.ResponseWriter, r *http.Request) {
+// loggedTunnelRoutes reads the routes the running connector last logged.
+func (rt *Router) loggedTunnelRoutes(ctx context.Context) ([]cloudflaretunnel.Route, error) {
 	if rt.execRuntime == nil {
-		writeError(w, http.StatusNotImplemented, "container logs are not available on this control plane")
-		return
+		return nil, cloudflaretunnel.ErrLogsUnsupported
 	}
 	runtime, err := rt.execRuntime("")
 	if err != nil {
-		rt.internalError(w, "api: cloudflare tunnel routes: runtime", err)
-		return
+		return nil, fmt.Errorf("tunnel runtime: %w", err)
 	}
-	logs, _, err := cloudflaretunnel.Logs(r.Context(), runtime, rt.brand.ShortName, 0)
+	logs, _, err := cloudflaretunnel.Logs(ctx, runtime, rt.brand.ShortName, 0)
+	if err != nil {
+		return nil, err
+	}
+	return cloudflaretunnel.Routes(logs, time.Now()), nil
+}
+
+func (rt *Router) handleCloudflareTunnelRoutes(w http.ResponseWriter, r *http.Request) {
+	routes, err := rt.loggedTunnelRoutes(r.Context())
 	if errors.Is(err, cloudflaretunnel.ErrLogsUnsupported) {
 		writeError(w, http.StatusNotImplemented, "container logs are not available on this control plane")
 		return
@@ -74,7 +82,7 @@ func (rt *Router) handleCloudflareTunnelRoutes(w http.ResponseWriter, r *http.Re
 		return
 	}
 	out := cloudflareTunnelRoutes{Routes: []cloudflareTunnelLoggedRoute{}}
-	for _, route := range cloudflaretunnel.Routes(logs, time.Now()) {
+	for _, route := range routes {
 		item := cloudflareTunnelLoggedRoute{Hostname: route.Hostname, Service: route.Service, Path: route.Path,
 			Error: route.Error, Warnings: tunnelRouteWarnings(route)}
 		if route.Error != "" {

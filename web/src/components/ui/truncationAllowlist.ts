@@ -738,7 +738,6 @@ export const TRUNCATION_ALLOWLIST: Record<
     max: 3,
     reason: 'pending-wrap',
   },
-  'components/onboarding/FinishStep.tsx': { max: 1, reason: 'revealable' },
   'components/oncall/ScheduleDialog.tsx': { max: 1, reason: 'revealable' },
   'components/oncall/WeekStrip.tsx': { max: 1, reason: 'pending-wrap' },
   'components/organizations/OrgHome.tsx': { max: 2, reason: 'pending-wrap' },

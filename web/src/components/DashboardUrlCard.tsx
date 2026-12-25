@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { LockGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  isPasskeyResetConflict,
+  needsDashboardUrlConfirm,
   useDashboardUrl,
   useUpdateDashboardUrl,
 } from '../queries/dashboardUrl'
@@ -76,7 +76,7 @@ export function DashboardUrlCard() {
               </FieldDescription>
             </Field>
           </FieldGroup>
-          {update.isError && !isPasskeyResetConflict(update.error) ? (
+          {update.isError && !needsDashboardUrlConfirm(update.error) ? (
             <Alert variant="destructive">
               <TriangleAlertGlassIcon
                 className="text-tone-warning"

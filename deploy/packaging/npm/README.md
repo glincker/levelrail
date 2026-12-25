@@ -12,7 +12,7 @@ Levelrail CLI: deploy, roll back and inspect apps from your terminal with [Level
 
 [Docs](https://docs.levelrail.com) &middot; [GitHub](https://github.com/glincker/levelrail) &middot; [Live demo](https://demo.levelrail.com)
 
-This package installs the CLI client only. It never installs or starts the Levelrail server; to run the platform itself, follow the [install guide](https://docs.levelrail.com/installing).
+The package also installs `lrail`, the short name for `levelrail-cli`. Both run the same program. This package installs the CLI client only. It never installs or starts the Levelrail server; to run the platform itself, follow the [install guide](https://docs.levelrail.com/installing).
 
 ## Quickstart
 

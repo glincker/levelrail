@@ -160,6 +160,10 @@ export const BRAND_ICON_LOADERS: Record<
   lark: () => import('@thesvg/react/lark-badge'),
   gotify: () => import('@thesvg/react/gotify'),
   'matrix-org': () => import('@thesvg/react/matrix-org'),
+  // Plugin ids, which the catalog uses as icon names.
+  matrix: () => import('@thesvg/react/matrix-org'),
+  twilio: () => import('@thesvg/react/twilio'),
+  alibabacloud: () => import('@thesvg/react/alibaba-cloud'),
   zulip: () => import('@thesvg/react/zulip'),
   doppler: () => import('@thesvg/react/doppler'),
   infisical: () => import('@thesvg/react/infisical'),

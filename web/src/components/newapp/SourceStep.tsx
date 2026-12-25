@@ -85,7 +85,10 @@ export function SourceStep({
   view,
   onView,
   nodeId,
+  gitOnly = false,
 }: {
+  /** Hides the other sources, for a flow that already asked. */
+  gitOnly?: boolean
   /** Linked server, carried into template links. */
   nodeId?: string
   /** URL-held choices; without them the step keeps its own state. */
@@ -116,8 +119,9 @@ export function SourceStep({
   const picked = onView ? (view?.from ?? null) : localPick
   const [showMore, setShowMore] = useState(false)
   // The recommendation waits for the provider lookup so the form never flips.
-  const choice: ViewChoice | null =
-    picked ?? (providersReady ? defaultSourceChoice(hasProvider) : null)
+  const choice: ViewChoice | null = gitOnly
+    ? 'git'
+    : (picked ?? (providersReady ? defaultSourceChoice(hasProvider) : null))
   const pick = (key: ViewChoice) => {
     if (onView) onView({ from: key, way: undefined, q: undefined })
     else setLocalPick(key)
@@ -216,57 +220,59 @@ export function SourceStep({
         </Alert>
       ) : null}
 
-      <ul
-        aria-label={t('source.choose.label')}
-        className="grid grid-cols-2 gap-3 md:grid-cols-4"
-      >
-        {PRIMARY.map(({ key, icon }) => (
-          <li key={key}>
-            <ChoiceTile
-              choiceKey={key}
-              icon={icon}
-              selected={choice === key}
-              recommended={choice === key && picked === null}
-              onPick={pick}
-            />
-          </li>
-        ))}
-        <li>
-          <button
-            type="button"
-            aria-expanded={moreOpen}
-            aria-controls="new-app-more-sources"
-            onClick={() => {
-              setShowMore(!moreOpen)
-            }}
-            className="flex h-full w-full flex-col items-start gap-1.5 rounded-container border border-dashed border-border p-3.5 text-left transition-colors outline-none hover:border-solid hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring aria-expanded:border-solid aria-expanded:bg-muted/40 motion-reduce:transition-none"
-          >
-            <span className="flex -space-x-1.5" aria-hidden="true">
-              {MORE.map(({ key, icon: MoreIcon }) => (
-                <span
-                  key={key}
-                  className="flex size-7 items-center justify-center rounded-full bg-card ring-2 ring-background"
-                >
-                  <MoreIcon className="size-4 text-muted-foreground" />
-                </span>
-              ))}
-            </span>
-            <span className="flex w-full items-center justify-between gap-2 text-sm font-semibold text-foreground">
-              {t('source.choose.more.title')}
-              <ChevronDownGlassIcon
-                className={cn(
-                  'size-5 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
-                  moreOpen && 'rotate-180',
-                )}
-                aria-hidden="true"
+      {gitOnly ? null : (
+        <ul
+          aria-label={t('source.choose.label')}
+          className="grid grid-cols-2 gap-3 md:grid-cols-4"
+        >
+          {PRIMARY.map(({ key, icon }) => (
+            <li key={key}>
+              <ChoiceTile
+                choiceKey={key}
+                icon={icon}
+                selected={choice === key}
+                recommended={choice === key && picked === null}
+                onPick={pick}
               />
-            </span>
-            <span className="block text-xs text-muted-foreground">
-              {t('source.choose.more.hint')}
-            </span>
-          </button>
-        </li>
-      </ul>
+            </li>
+          ))}
+          <li>
+            <button
+              type="button"
+              aria-expanded={moreOpen}
+              aria-controls="new-app-more-sources"
+              onClick={() => {
+                setShowMore(!moreOpen)
+              }}
+              className="flex h-full w-full flex-col items-start gap-1.5 rounded-container border border-dashed border-border p-3.5 text-left transition-colors outline-none hover:border-solid hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring aria-expanded:border-solid aria-expanded:bg-muted/40 motion-reduce:transition-none"
+            >
+              <span className="flex -space-x-1.5" aria-hidden="true">
+                {MORE.map(({ key, icon: MoreIcon }) => (
+                  <span
+                    key={key}
+                    className="flex size-7 items-center justify-center rounded-full bg-card ring-2 ring-background"
+                  >
+                    <MoreIcon className="size-4 text-muted-foreground" />
+                  </span>
+                ))}
+              </span>
+              <span className="flex w-full items-center justify-between gap-2 text-sm font-semibold text-foreground">
+                {t('source.choose.more.title')}
+                <ChevronDownGlassIcon
+                  className={cn(
+                    'size-5 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
+                    moreOpen && 'rotate-180',
+                  )}
+                  aria-hidden="true"
+                />
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                {t('source.choose.more.hint')}
+              </span>
+            </button>
+          </li>
+        </ul>
+      )}
       {moreOpen ? (
         <ul
           id="new-app-more-sources"
@@ -352,7 +358,7 @@ export function SourceStep({
           </section>
 
           {connectCard}
-          <PopularTemplatesRow node={nodeId} />
+          {gitOnly ? null : <PopularTemplatesRow node={nodeId} />}
         </div>
       ) : null}
 

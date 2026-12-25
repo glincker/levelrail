@@ -94,5 +94,22 @@
     "teamBadge": "Team",
     "save": "Ansicht speichern"
   },
-  "sidebarPrimary": "Primary"
+  "sidebarPrimary": "Primary",
+  "pasteField": "Einfügen",
+  "effects": {
+    "label": "Visuelle Effekte: {{name}}",
+    "menu": "Visuelle Effekte",
+    "full": {
+      "name": "Voll",
+      "hint": "Langsames Licht und weiche Übergänge"
+    },
+    "calm": {
+      "name": "Ruhig",
+      "hint": "Standbilder, kurze Überblendungen"
+    },
+    "simple": {
+      "name": "Einfach",
+      "hint": "Schlichte Seite ohne Effekte"
+    }
+  }
 }

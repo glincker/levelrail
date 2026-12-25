@@ -106,5 +106,10 @@
     "fallback": "Make sure every account can sign in another way, such as a password.",
     "confirm": "Save anyway",
     "cancel": "Cancel"
+  },
+  "urlUnverified": {
+    "title": "This address could not be checked",
+    "body": "The server cannot prove that this address leads to this dashboard. If it does not, links and sign-in stop working for everyone.",
+    "recovery": "If it ever stops working, sign in on the server through an SSH tunnel to localhost, or set APP_ALLOW_INSECURE_LOGIN=true there and restart."
   }
 }

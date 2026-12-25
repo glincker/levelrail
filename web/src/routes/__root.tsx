@@ -11,6 +11,8 @@ import {
 } from '@tanstack/react-router'
 import { getStoredUsername } from '../lib/authStore'
 import { takeExpiredAtBoot } from '../lib/authBoot'
+import { readRun } from '../lib/onboardingRun'
+import { ONBOARDING_PATH, onboardingTakesOver } from '../lib/onboardingTakeover'
 import { useAuthUsername } from '../hooks/useAuthUsername'
 import { brandQueryOptions } from '../queries/brand'
 import { demoQueryOptions } from '../queries/demo'
@@ -84,8 +86,8 @@ const TwoFactorNudge = React.lazy(
   () => import('../components/security/TwoFactorNudge'),
 )
 const DockPanel = React.lazy(() => import('../components/dock/DockPanel'))
-const OnboardingGate = React.lazy(
-  () => import('../components/onboarding/OnboardingGate'),
+const OnboardingReturn = React.lazy(
+  () => import('../components/onboarding/OnboardingReturn'),
 )
 const GetStartedBubble = React.lazy(
   () => import('../components/getStarted/GetStartedBubble'),
@@ -151,7 +153,7 @@ const PUBLIC_ROUTE_PATHS = [
 export const Route = createRootRouteWithContext<RouterContext>()({
   // Auth guard for the whole route tree. lib/authBoot.ts settles the session
   // before the first render; a later expiry is caught by main.tsx's 401 handler.
-  beforeLoad: ({ location }) => {
+  beforeLoad: async ({ location, context: { queryClient } }) => {
     if (
       getStoredUsername() === null &&
       !PUBLIC_ROUTE_PATHS.includes(location.pathname) &&
@@ -168,6 +170,19 @@ export const Route = createRootRouteWithContext<RouterContext>()({
             : { redirect: location.pathname + location.searchStr }),
           ...(takeExpiredAtBoot() ? { signed_out: 'session' as const } : {}),
         },
+        throw: true,
+      })
+    }
+    if (
+      getStoredUsername() !== null &&
+      !PUBLIC_ROUTE_PATHS.includes(location.pathname) &&
+      !isShareLinkPath(location.pathname) &&
+      (await onboardingTakesOver(queryClient, location.pathname))
+    ) {
+      const next = location.pathname + location.searchStr
+      redirect({
+        to: ONBOARDING_PATH,
+        search: next === '/' ? {} : { next },
         throw: true,
       })
     }
@@ -224,6 +239,23 @@ function isShareLinkPath(pathname: string) {
 // SidebarInset): this replaces the previous flat top-nav bar entirely,
 // not an incremental change to it.
 function AppShell() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const username = useAuthUsername()
+  // Setup owns the whole screen: nothing of the dashboard mounts or fetches behind it.
+  if (username && pathname === ONBOARDING_PATH) {
+    return (
+      <>
+        <PreferencesApplier />
+        <AppearanceSyncApplier />
+        <Outlet />
+      </>
+    )
+  }
+  return <DashboardShell />
+}
+
+function DashboardShell() {
+  const [returning] = React.useState(() => readRun().away !== undefined)
   const username = useAuthUsername()
   useChangesStream(Boolean(username))
   const [commandPaletteOpen, setCommandPaletteOpen] = React.useState(false)
@@ -278,6 +310,11 @@ function AppShell() {
     <SidebarProvider className="h-dvh overflow-hidden">
       <PreferencesApplier />
       <AppearanceSyncApplier />
+      {returning ? (
+        <React.Suspense fallback={null}>
+          <OnboardingReturn />
+        </React.Suspense>
+      ) : null}
       <SkipLink />
       <RouteAnnouncer pathname={pathname} paused={commandPaletteOpen} />
       {canvasShell ? null : <AppSidebar />}
@@ -357,7 +394,6 @@ function AppShell() {
           <React.Suspense fallback={null}>
             <DockPanel />
             <GetStartedBubble />
-            <OnboardingGate />
           </React.Suspense>
           <BottomTabBar />
         </SidebarInset>

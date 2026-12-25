@@ -108,5 +108,10 @@
     "fallback": "Vérifiez que chaque compte peut se connecter autrement, par exemple avec un mot de passe.",
     "confirm": "Enregistrer quand même",
     "cancel": "Annuler"
+  },
+  "urlUnverified": {
+    "title": "Cette adresse n’a pas pu être vérifiée",
+    "body": "Le serveur ne peut pas prouver que cette adresse mène à ce tableau de bord. Si ce n’est pas le cas, les liens et la connexion cesseront de fonctionner pour tous.",
+    "recovery": "Si elle cesse de fonctionner, connectez-vous sur le serveur par un tunnel SSH vers localhost, ou définissez-y APP_ALLOW_INSECURE_LOGIN=true et redémarrez."
   }
 }

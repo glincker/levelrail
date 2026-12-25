@@ -31,6 +31,8 @@ echo "== aur and nix"
 grep -q '^pkgver=9.9.9$' "$work/an/aur/PKGBUILD" || fail "pkgver"
 grep -q "sha256sums_x86_64=('0*1')" "$work/an/aur/PKGBUILD" || fail "aur amd64 sha"
 bash -n "$work/an/aur/PKGBUILD" || fail "PKGBUILD syntax"
+grep -q 'ln -s levelrail-cli "$pkgdir/usr/bin/lrail"' "$work/an/aur/PKGBUILD" || fail "aur lrail link"
+grep -q 'ln -s levelrail-cli $out/bin/lrail' "$work/an/nix/flake.nix" || fail "flake lrail link"
 grep -q 'version = "9.9.9"' "$work/an/nix/flake.nix" || fail "flake version"
 if "$here/gen-aur-nix.sh" "$tag" /dev/null "$work/none2" >/dev/null 2>&1; then fail "missing checksum should fail"; fi
 

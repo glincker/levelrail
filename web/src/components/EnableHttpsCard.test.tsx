@@ -34,12 +34,12 @@ function json(body: unknown, status = 200): Response {
   } as unknown as Response
 }
 
-function renderCard(compact = false) {
+function renderCard(compact = false, openLink = true) {
   const queryClient = createTestQueryClient()
-  render(
+  return render(
     <I18nextProvider i18n={testI18n}>
       <QueryClientProvider client={queryClient}>
-        <EnableHttpsCard compact={compact} />
+        <EnableHttpsCard compact={compact} openLink={openLink} />
       </QueryClientProvider>
     </I18nextProvider>,
   )
@@ -125,6 +125,28 @@ describe('EnableHttpsCard', () => {
     })
   })
 
+  it('saves the dashboard URL by itself only where no other step asks', async () => {
+    const status: HttpsStatus = {
+      state: 'issued',
+      domain: 'panel.example.com',
+      staging: false,
+      dashboard_url: '',
+    }
+    vi.stubGlobal('location', new URL('https://panel.example.com/'))
+    const saves = (mock: ReturnType<typeof stubStatus>) =>
+      mock.mock.calls.filter(([, init]) => init?.method === 'PUT').length
+
+    const asks = stubStatus(status)
+    const { unmount } = renderCard(false, false)
+    await screen.findByText(/panel\.example\.com/)
+    expect(saves(asks)).toBe(0)
+    unmount()
+
+    const auto = stubStatus(status)
+    renderCard()
+    await waitFor(() => expect(saves(auto)).toBe(1))
+  })
+
   it('offers a re-check when issuance failed', async () => {
     stubStatus({
       state: 'failed',
@@ -138,10 +160,22 @@ describe('EnableHttpsCard', () => {
     ).toBeInTheDocument()
   })
 
-  it('explains a missing public IP instead of showing a form', async () => {
-    stubStatus({ state: 'off', staging: false })
+  it('saves the public IP in place when no free name exists yet', async () => {
+    const fetchMock = stubStatus({ state: 'off', staging: false })
     renderCard()
-    expect(await screen.findByText(/Server address card/)).toBeInTheDocument()
+    await userEvent.type(
+      await screen.findByLabelText('Public IP address'),
+      '203.0.113.10',
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Use this address' }),
+    )
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')?.[1]
+          ?.body,
+      ).toBe(JSON.stringify({ ipv4: '203.0.113.10', ipv6: '' })),
+    )
     expect(screen.queryByRole('button', { name: 'Enable HTTPS' })).toBeNull()
   })
 

@@ -5,7 +5,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatWait } from '../lib/formatWait'
 import { Link } from '@tanstack/react-router'
-import { ClockGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import {
+  ClockGlassIcon,
+  EyeGlassIcon,
+  EyeOffGlassIcon,
+  LockGlassIcon,
+  TriangleAlertGlassIcon,
+  UserGlassIcon,
+} from '@thesvg/ui-react'
 import {
   isApprovalRequired,
   RateLimitError,
@@ -14,7 +21,7 @@ import {
 } from '../queries/auth'
 import { NewDeviceApprovalWait } from './NewDeviceApprovalWait'
 import { Button } from './ui/button'
-import { Input } from './ui/input'
+import { AuthInput, AuthInputAction } from './auth/AuthInput'
 import { Field, FieldError, FieldGroup, FieldLabel } from './ui/field'
 import { Alert, AlertDescription, AlertTitle } from './ui/alert'
 import { TwoFactorVerifyForm } from './TwoFactorVerifyForm'
@@ -61,6 +68,7 @@ export function LoginForm({
     null,
   )
   const [usernameTouched, setUsernameTouched] = useState(false)
+  const [visible, setVisible] = useState(false)
   const [capsLock, setCapsLock] = useState(false)
   const { register, handleSubmit, formState, setFocus } =
     useForm<LoginFormValues>({
@@ -108,6 +116,8 @@ export function LoginForm({
     if (username.trim() === '') {
       return
     }
+    // Password managers only recognise a field that is masked on submit.
+    setVisible(false)
     login.mutate(
       { username: username.trim(), password: values.password },
       {
@@ -168,7 +178,7 @@ export function LoginForm({
       onSubmit={(e) => {
         void onSubmit(e)
       }}
-      className="mt-4 space-y-4"
+      className="space-y-4"
     >
       {showUsernameField ? null : (
         // Password managers need the username in the same form to match and save.
@@ -189,8 +199,9 @@ export function LoginForm({
             <FieldLabel htmlFor="login-username">
               {t('login.username')}
             </FieldLabel>
-            <Input
+            <AuthInput
               id="login-username"
+              icon={UserGlassIcon}
               name="username"
               autoComplete="username"
               autoCapitalize="none"
@@ -226,15 +237,31 @@ export function LoginForm({
               {t('login.forgot')}
             </Link>
           </div>
-          <Input
+          <AuthInput
             id="login-password"
-            type="password"
+            icon={LockGlassIcon}
+            type={visible ? 'text' : 'password'}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="go"
             autoComplete="current-password"
             aria-invalid={!!formState.errors.password}
             onKeyUp={(e) => {
               setCapsLock(e.getModifierState('CapsLock'))
             }}
             {...register('password')}
+            actions={
+              <AuthInputAction
+                icon={visible ? EyeOffGlassIcon : EyeGlassIcon}
+                label={
+                  visible ? t('invite.hidePassword') : t('invite.showPassword')
+                }
+                onClick={() => {
+                  setVisible((v) => !v)
+                }}
+              />
+            }
           />
           {capsLock ? (
             <p role="status" className="text-xs text-muted-foreground">

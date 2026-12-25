@@ -93,5 +93,22 @@
     "teamBadge": "チーム",
     "save": "ビューを保存"
   },
-  "sidebarPrimary": "Primary"
+  "sidebarPrimary": "Primary",
+  "pasteField": "貼り付け",
+  "effects": {
+    "label": "視覚効果: {{name}}",
+    "menu": "視覚効果",
+    "full": {
+      "name": "フル",
+      "hint": "ゆっくり動く光となめらかな切り替え"
+    },
+    "calm": {
+      "name": "控えめ",
+      "hint": "静止画と短いフェード"
+    },
+    "simple": {
+      "name": "シンプル",
+      "hint": "効果のない無地のページ"
+    }
+  }
 }

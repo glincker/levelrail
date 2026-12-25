@@ -13,7 +13,7 @@ import { toast } from '@/components/ui/toast'
 import { isDomainName } from '../../lib/domainSuggestions'
 import {
   dashboardUrlQueryOptions,
-  isPasskeyResetConflict,
+  needsDashboardUrlConfirm,
   useUpdateDashboardUrl,
 } from '../../queries/dashboardUrl'
 import {
@@ -56,7 +56,7 @@ function UseAsDashboardUrl({
       </p>
       <ModalFooter
         status={
-          update.isError && !isPasskeyResetConflict(update.error) ? (
+          update.isError && !needsDashboardUrlConfirm(update.error) ? (
             <span role="alert" className="text-sm text-destructive">
               {update.error.message}
             </span>

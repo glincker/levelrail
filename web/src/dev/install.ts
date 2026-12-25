@@ -11,6 +11,7 @@ import {
 import { DEV_USERNAME, buildScenario } from './fixtures/scenarios'
 import { setStoredUsername } from '../lib/authStore'
 import { resolveScenario } from './state'
+import { previewScene } from './onboardingPreview'
 import { DevToolbar } from './toolbar/DevToolbar'
 
 export const DEV_MARKER = 'lr-dev-scenario-toolkit'
@@ -41,7 +42,14 @@ function mountToolbar(scenario: ReturnType<typeof resolveScenario>): void {
   render(document.documentElement.lang || 'en')
 }
 
-export function installDev(): void {
+export async function installDev(): Promise<void> {
+  const scene = previewScene(window.location.search)
+  if (scene !== null) {
+    const { mountOnboardingPreview } = await import('./OnboardingPreviewApp')
+    mountOnboardingPreview(scene)
+    // Never resolves: main.tsx waits here, so the real app does not boot behind the preview.
+    return new Promise(() => undefined)
+  }
   const scenario = resolveScenario(window.location.search, window.localStorage)
   if (scenario) {
     const data = buildScenario(scenario)

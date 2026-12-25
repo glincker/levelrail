@@ -254,3 +254,50 @@ func TestLoginLink_ClaimRefusesExpired(t *testing.T) {
 		t.Fatalf("claim live link: %v", err)
 	}
 }
+
+// A moved sign-in ends the session that made the link; an ordinary link leaves it alone.
+func TestLoginLink_MoveEndsMintingSession(t *testing.T) {
+	h := newLinkHarness(t)
+	live := func(c *http.Cookie) bool {
+		_, ok := h.rt.libSessions.SessionIDFor(context.Background(), c.Value)
+		return ok
+	}
+	old := sessionCookieForTest(t, h.rt, h.admin)
+	_, plain := h.mint(`{}`, old)
+	if rec := h.redeem(plain.URL, ""); rec.Code != http.StatusOK || !live(old) {
+		t.Fatalf("ordinary link = %d, minting session live %v", rec.Code, live(old))
+	}
+	if rec, _ := h.mint(`{"move_session":true,"user":"`+h.user.Email+`"}`, old); rec.Code != http.StatusBadRequest {
+		t.Fatalf("move to another account = %d", rec.Code)
+	}
+	_, move := h.mint(`{"move_session":true}`, old)
+	if rec := h.redeem(move.URL, `,"preview":true`); rec.Code != http.StatusOK || !live(old) {
+		t.Fatalf("preview = %d, minting session live %v", rec.Code, live(old))
+	}
+	rec := h.redeem(move.URL, "")
+	if rec.Code != http.StatusOK || live(old) || !live(sessionCookieFromRecorder(t, rec)) {
+		t.Fatalf("move = %d, minting session live %v", rec.Code, live(old))
+	}
+}
+
+func TestLoginLink_MoveWaitsForSecondFactor(t *testing.T) {
+	h := newMFAHarness(t)
+	h.enrollTOTP()
+	h.rt.tokenRedeemRateLimit = nil
+	live := func() bool {
+		_, ok := h.rt.libSessions.SessionIDFor(context.Background(), h.cookie.Value)
+		return ok
+	}
+	lh := linkHarness{codeHarness: &codeHarness{t: t, rt: h.rt, db: h.db}, admin: h.userID}
+	rec, link := lh.mint(`{"move_session":true}`, h.cookie)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("mint = %d: %s", rec.Code, rec.Body.String())
+	}
+	token := h.mfaToken(lh.redeem(link.URL, ""))
+	if !live() {
+		t.Fatal("the minting session ended before the second factor")
+	}
+	if rec := h.verifyLogin(token, h.code(0)); rec.Code != http.StatusOK || live() {
+		t.Fatalf("verify = %d, minting session live %v", rec.Code, live())
+	}
+}

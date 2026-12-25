@@ -108,5 +108,10 @@
     "fallback": "Confirme que cada conta consegue entrar de outra forma, como com uma senha.",
     "confirm": "Salvar mesmo assim",
     "cancel": "Cancelar"
+  },
+  "urlUnverified": {
+    "title": "Não foi possível verificar este endereço",
+    "body": "O servidor não consegue comprovar que este endereço leva a este painel. Se não levar, os links e o acesso param de funcionar para todos.",
+    "recovery": "Se ele parar de funcionar, entre no servidor por um túnel SSH para localhost, ou defina APP_ALLOW_INSECURE_LOGIN=true nele e reinicie."
   }
 }

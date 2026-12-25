@@ -887,6 +887,8 @@ type CloudflareTunnelCheck struct {
 	Message    string `json:"message"`
 	// Service is the value to paste into the public hostname.
 	Service string `json:"service,omitempty"`
+	// ThisServer is true only when the request arrived at this instance over https.
+	ThisServer bool `json:"this_server"`
 }
 
 // CloudflareTunnelLoggedRoute is one route read from the connector log.

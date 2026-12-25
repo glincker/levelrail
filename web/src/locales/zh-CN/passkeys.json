@@ -104,5 +104,10 @@
     "fallback": "请确保每个账户都能通过其他方式登录，例如密码。",
     "confirm": "仍然保存",
     "cancel": "取消"
+  },
+  "urlUnverified": {
+    "title": "无法验证此地址",
+    "body": "服务器无法证明此地址指向此仪表板。如果不是，所有人的链接和登录都将失效。",
+    "recovery": "如果此地址日后失效，请通过连接到 localhost 的 SSH 隧道在服务器上登录，或在服务器上设置 APP_ALLOW_INSECURE_LOGIN=true 并重启。"
   }
 }

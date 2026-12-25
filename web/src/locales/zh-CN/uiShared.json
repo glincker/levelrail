@@ -93,5 +93,22 @@
     "teamBadge": "团队",
     "save": "保存视图"
   },
-  "sidebarPrimary": "Primary"
+  "sidebarPrimary": "Primary",
+  "pasteField": "粘贴",
+  "effects": {
+    "label": "视觉效果：{{name}}",
+    "menu": "视觉效果",
+    "full": {
+      "name": "完整",
+      "hint": "缓慢光影和流畅切换"
+    },
+    "calm": {
+      "name": "平静",
+      "hint": "静态图片和短暂淡入"
+    },
+    "simple": {
+      "name": "简洁",
+      "hint": "纯色页面，无效果"
+    }
+  }
 }

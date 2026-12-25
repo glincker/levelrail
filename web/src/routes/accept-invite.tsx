@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { brandQueryOptions } from '../queries/brand'
 import { AcceptInviteForm } from '../components/AcceptInviteForm'
 import { InsecureConnectionBanner } from '../components/InsecureConnectionBanner'
-import { LoginShell } from '../components/LoginScreen'
+import { LoginShell } from '../components/LoginShell'
 import { useLinkToken } from '../lib/linkToken'
 
 interface AcceptInviteSearch {

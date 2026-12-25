@@ -42,7 +42,7 @@ const LATENCY_SPAN_MS = 2000
 const DEPLOY_PAGE_MAX = 100
 
 // Static product identity so the root loader boots in every scenario.
-const BRAND: Brand = {
+export const BRAND: Brand = {
   Name: 'Levelrail',
   ShortName: 'Levelrail',
   BinaryName: 'levelrail',

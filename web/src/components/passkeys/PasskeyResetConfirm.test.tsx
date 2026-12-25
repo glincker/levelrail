@@ -56,3 +56,43 @@ it('asks before a save that stops passkeys, then resends with the confirmation',
     ])
   })
 })
+
+it('asks before saving an address the server cannot check', async () => {
+  const bodies: unknown[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((_url: string, init?: RequestInit) => {
+      const body = JSON.parse(init?.body as string) as {
+        accept_unverified?: boolean
+      }
+      bodies.push(body)
+      return Promise.resolve(
+        body.accept_unverified
+          ? Response.json({ dashboard_url: 'https://nas.local' })
+          : Response.json(
+              { error: 'cannot check', code: 'dashboard_url_unverified' },
+              { status: 409 },
+            ),
+      )
+    }),
+  )
+  const client = new QueryClient()
+  client.setQueryData(dashboardUrlKey, { dashboard_url: 'https://old.test' })
+  render(
+    <QueryClientProvider client={client}>
+      <DashboardUrlCard />
+    </QueryClientProvider>,
+  )
+  fireEvent.change(screen.getByRole('textbox'), {
+    target: { value: 'https://nas.local' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+  expect(await screen.findByText('urlUnverified.title')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'urlChange.confirm' }))
+  await waitFor(() => {
+    expect(bodies).toEqual([
+      { dashboard_url: 'https://nas.local' },
+      { dashboard_url: 'https://nas.local', accept_unverified: true },
+    ])
+  })
+})

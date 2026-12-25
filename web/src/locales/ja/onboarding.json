@@ -5,7 +5,18 @@
   "rail": {
     "label": "セットアップの手順",
     "progress": "手順 {{current}} / {{total}}: {{name}}",
-    "done": "完了"
+    "done": "完了",
+    "groups": {
+      "you": "あなた",
+      "server": "サーバー",
+      "app": "アプリ",
+      "finish": "完了",
+      "connect": "接続",
+      "protect": "保護",
+      "team": "その他",
+      "extras": "追加設定"
+    },
+    "open": "未設定"
   },
   "steps": {
     "usage": {
@@ -26,7 +37,7 @@
     "finish": {
       "label": "完了",
       "title": "セットアップが完了しました",
-      "description": "選択内容は保存されました。"
+      "description": "稼働中のものと、これから追加できるもの。"
     },
     "server": {
       "label": "サーバー",
@@ -50,50 +61,115 @@
     },
     "backups": {
       "label": "バックアップ",
-      "title": "バックアップとアラート",
-      "description": "バックアップの保存先と問題の通知先。"
+      "title": "バックアップの保存先",
+      "description": "バックアップの保管場所を選びます。"
     },
     "tour": {
       "label": "ツアー",
       "title": "かんたんツアー",
       "description": "どこに何があるか。"
+    },
+    "intent": {
+      "label": "開始",
+      "title": "何を動かしますか？",
+      "description": "選んだ内容に必要なことだけを伺います。"
+    },
+    "app": {
+      "label": "アプリ",
+      "title": "最初のアプリを公開しましょう",
+      "description": "設定は自動で検出します。デプロイを押すだけです。"
+    },
+    "bring": {
+      "label": "移行",
+      "title": "すでに運用しているものを移行",
+      "description": "現在の稼働場所を選んでください。指示するまで停止や変更はしません。"
+    },
+    "extensions": {
+      "label": "拡張機能",
+      "title": "拡張機能を追加",
+      "description": "承認したらそのまま進めます。インストールは裏で続きます。"
+    },
+    "git": {
+      "label": "Git",
+      "title": "Git ホストを接続",
+      "description": "一覧からリポジトリを選び、push のたびにデプロイできます。"
+    },
+    "twofactor": {
+      "label": "2 要素認証",
+      "title": "アカウントを保護",
+      "description": "パスワードに加えて、スマートフォンのコードを使います。"
+    },
+    "notifications": {
+      "label": "通知",
+      "title": "どこに通知しますか?",
+      "description": "チャット、メール、Webhook を接続します。"
+    },
+    "updates": {
+      "label": "アップデート",
+      "title": "サーバーを最新に保つ",
+      "description": "新しいリリースを夜の間に自動でインストールできます。"
+    },
+    "invite": {
+      "label": "チーム",
+      "title": "チームを招待",
+      "description": "それぞれに必要な役割を付けて招待リンクを送ります。"
+    },
+    "agent": {
+      "label": "AI ツール",
+      "title": "AI ツールを接続",
+      "description": "コーディングアシスタントに専用の制限付きトークンを渡します。"
+    },
+    "cli": {
+      "label": "コマンドライン",
+      "title": "ターミナルからも操作",
+      "description": "手元のパソコンからデプロイ、ログ確認、アプリ管理ができます。"
+    },
+    "live": {
+      "label": "公開したアプリ",
+      "title": "アプリを起動しています",
+      "description": "応答したらここから開けます。"
+    },
+    "extras": {
+      "label": "追加設定",
+      "title": "保護と拡張",
+      "description": "すべて任意です。今必要なものを選び、残りはいつでも追加できます。"
     }
   },
   "footer": {
     "back": "戻る",
     "skip": "あとで完了する",
     "continue": "続ける",
-    "finish": "完了",
+    "finish": "ダッシュボードを開く",
     "dismiss": "今後表示しない",
-    "skipStep": "この手順をスキップ"
+    "skipStep": "後で行う",
+    "finishSetup": "セットアップを終える",
+    "backToInvite": "招待に戻る",
+    "done": "完了"
+  },
+  "moment": {
+    "ready": "ダッシュボードの準備ができました。",
+    "line": "すでに設定済みです。ここでの作業はありません。",
+    "change": "確認または変更",
+    "summary": "セットアップを見る"
   },
   "profile": {
-    "section": "プロフィール",
     "name": "表示名",
-    "avatar": "アバター",
-    "avatarHint": "画像を追加するまではイニシャルを表示します。",
     "gravatar": "Gravatarを使用",
-    "gravatarHint": "ブラウザが gravatar.com に接続します。"
+    "gravatarHint": "ブラウザが gravatar.com に接続します。",
+    "nameEmpty": "チームに伝わるよう名前を入力してください。",
+    "useName": "{{name}} を使う",
+    "photoHint": "{{username}} としてサインインしています。画像をクリックすると変更できます。"
   },
   "preferences": {
-    "section": "環境設定"
+    "darkOrOled": "ダークは目にやさしい配色です。OLED は完全な黒で、有機 EL 画面の消費電力を抑えます。"
   },
   "finish": {
     "guide": "セットアップガイド",
-    "starter": {
-      "nginx": "静的サイト",
-      "postgres": "データベース",
-      "gitea": "人気"
-    },
-    "starterLabel": "クイックスタート",
-    "actionsLabel": "次のいずれかを試す",
-    "database": "データベースを作成",
-    "agent": "AI ツールを接続",
-    "source": "ソースを接続",
-    "bring": "稼働中のものを取り込む",
-    "invite": "チームメンバーを招待",
-    "statusLabel": "セットアップ状況",
-    "set": "設定済み"
+    "set": "設定済み",
+    "noApp": "まだ何も動いていません。準備ができたら最初のアプリを公開しましょう。",
+    "summary": "セットアップの状況",
+    "summaryCount": "追加設定 {{total}} 件中 {{n}} 件が完了",
+    "add": "追加"
   },
   "card": {
     "title": "ダッシュボードをセットアップ",
@@ -120,14 +196,6 @@
     "retry": "再試行"
   },
   "sample": {
-    "label": "最初のアプリ",
-    "title": "サンプルアプリをデプロイ",
-    "recommended": "おすすめ",
-    "caption": "小さなWebサーバーが約1分で起動します。いつでも削除できます。",
-    "deploy": "デプロイ",
-    "deploying": "デプロイ中...",
-    "other": "Gitリポジトリ、イメージ、インポート",
-    "error": "サンプルアプリをデプロイできませんでした: {{message}}",
     "starting": "{{name}} を起動中...",
     "view": "アプリを表示"
   },
@@ -176,14 +244,37 @@
       "failed": "デプロイを開始できませんでした: {{message}}"
     }
   },
-  "optional": "(任意)",
   "server": {
     "checking": "サーバーを確認中...",
     "failed": "確認が時間内に応答しませんでした。もう一度お試しください。",
     "allGood": "すべての確認に合格しました。",
-    "recheck": "再確認"
+    "recheck": "再確認",
+    "free": "空き {{size}}",
+    "busy": "使用率 {{percent}}%",
+    "cores": "{{n}} コア",
+    "factsLabel": "このサーバー",
+    "fact": {
+      "system": "システム",
+      "engine": "コンテナエンジン",
+      "cpu": "CPU",
+      "memory": "メモリ",
+      "disk": "ディスク"
+    },
+    "pass": "合格",
+    "notChecked": "未確認",
+    "toReview": "要確認: {{n}} 件",
+    "passed": "{{total}} 件中 {{passed}} 件が合格",
+    "showLess": "表示を減らす",
+    "noProblems": "修正が必要なものはありません。",
+    "empty": "サーバーから確認結果が返りませんでした。もう一度お試しください。",
+    "healthy": "対応不要: {{n}} 件",
+    "showProblems": "確認が必要な項目をすべて表示 ({{n}})",
+    "ready": "最初のアプリの準備ができました",
+    "later": "後のステップ: {{step}}"
   },
   "address": {
+    "appsExample": "apps.example.com",
+    "dashboardExample": "panel.example.com",
     "lan": "ドメインなしで {{host}} からアプリを利用できます。",
     "tunnelHint": "まだ公開されていません。トンネルを開き、http://127.0.0.1:{{port}} にアクセスしてください。",
     "tunnelLabel": "SSHトンネルコマンド",
@@ -193,15 +284,339 @@
     "domain": "ドメイン",
     "tunnel": "Cloudflare Tunnel",
     "recommended": "推奨",
-    "nat": "このサーバーはルーターまたは NAT の内側にあるため、トンネルならポート転送なしで使えます。"
+    "nat": "このサーバーはルーターまたは NAT の内側にあるため、トンネルならポート転送なしで使えます。",
+    "domainHint": "各アプリに名前が付きます",
+    "free": "無料のアドレス",
+    "freeHint": "サーバーの IP から作成、DNS 設定は不要",
+    "freeBody": "HTTPS を有効にすると、この名前でダッシュボードを開けます:",
+    "tunnelPick": "ポート開放不要、ルーターの内側でも動作"
   },
   "backups": {
-    "saved": "バックアップ先を保存しました。"
+    "provider": "バックアップの保存先は？",
+    "providerHint": "サーバー外の保存先なら、サーバーを失っても残ります。",
+    "place": "どのバケット？",
+    "placeHint": "バックアップ専用の空の非公開の場所を使ってください。",
+    "keys": "アクセスキーを貼り付け",
+    "keysHint": "必要な権限は、このバケットの読み取り、書き込み、削除だけです。",
+    "done": "バックアップの保存先",
+    "doneHint": "このサーバーから書き込めるか確認しましょう。",
+    "test": "アクセスを確認",
+    "testing": "確認中...",
+    "reachable": "このサーバーから利用できます。"
   },
   "tour": {
     "apps": "アプリとデータベースはサイドバーにあります。",
     "search": "Cmd または Ctrl と K で検索や移動ができます。",
-    "help": "ヘルプとドキュメントはサイドバー下部にあります。"
+    "help": "ヘルプとドキュメントはサイドバー下部にあります。",
+    "logs": "アプリを開くと、デプロイ、ログ、メトリクスを確認できます。",
+    "templates": "テンプレートには、ブログや写真管理などの既製アプリがあります。",
+    "settings": "プロフィール、テーマ、言語は設定にあります。"
   },
-  "setUp": "設定済み"
+  "intent": {
+    "recommended": "おすすめ",
+    "code": {
+      "title": "自分のコード",
+      "hint": "リポジトリを選ぶと、プッシュのたびに公開されます。"
+    },
+    "ready": {
+      "title": "すぐ使えるアプリ",
+      "hint": "サイト、写真、メディアなどをワンクリックで。"
+    },
+    "hosted": {
+      "title": "すでに運用しているもの",
+      "hint": "ほかのプラットフォームやこのサーバーから移行します。"
+    },
+    "look": {
+      "title": "まずは見てみる",
+      "hint": "場所を確認して、デプロイはあとで。"
+    },
+    "path": "セットアップの流れ",
+    "optional": "その後は任意の追加設定"
+  },
+  "ready": {
+    "groupLabel": "アプリの種類",
+    "appLabel": "アプリ",
+    "group": {
+      "web": "ウェブサイト",
+      "home": "ホーム",
+      "developer": "開発"
+    },
+    "sample": "サンプルページ",
+    "hint": {
+      "wordpress": "サイトとブログ",
+      "ghost": "ニュースレターと記事",
+      "umami": "プライベートなアクセス解析",
+      "jellyfin": "映画、番組、音楽",
+      "immich": "写真と動画のバックアップ",
+      "vaultwarden": "パスワード管理",
+      "n8n": "ワークフロー自動化",
+      "gitea": "自分専用の Git ホスト",
+      "uptime-kuma": "稼働監視",
+      "nginx": "約 1 分で稼働"
+    },
+    "deploy": "{{name}} をデプロイ",
+    "deploying": "{{name}} を起動しています...",
+    "retry": "再試行",
+    "failed": "デプロイを開始できませんでした: {{message}}",
+    "configure": "{{name}} を設定",
+    "configureHint": "先にいくつかの入力が必要です。",
+    "all": "すべてのアプリを見る",
+    "fact": {
+      "memory": "推奨メモリ {{size}}",
+      "volume": "データをボリュームに保存",
+      "database": "データベースを使用",
+      "license": "ライセンス: {{name}}"
+    }
+  },
+  "app": {
+    "useReady": "代わりにすぐ使えるアプリを使う",
+    "useCode": "代わりに自分のコードを使う"
+  },
+  "bring": {
+    "where": "アプリは今どこで動いていますか？",
+    "found": "検出: {{n}}",
+    "platform": {
+      "label": "別のプラットフォーム",
+      "hint": "アプリ、設定、ドメインを取り込みます。",
+      "title": "どのプラットフォーム？"
+    },
+    "containers": {
+      "label": "このサーバーのコンテナ",
+      "hint": "動かしたまま、ここに表示します。",
+      "title": "このサーバーで実行中"
+    },
+    "folder": {
+      "label": "Compose ファイルのフォルダー",
+      "hint": "場所を指定してプロジェクトを選びます。",
+      "title": "どのフォルダー？"
+    }
+  },
+  "live": {
+    "qrLabel": "{{name}} を開く QR コード",
+    "qrHint": "スキャンしてスマートフォンで開く",
+    "gone": "{{name}} はこのサーバーにありません。",
+    "starting": "{{name}} を起動中",
+    "wait": "先に進んでも処理は続きます。状況は下部に表示されます。",
+    "ready": "あなたのサーバーで動いています。"
+  },
+  "return": {
+    "label": "セットアップ",
+    "body": "セットアップの続きがあります。",
+    "back": "セットアップに戻る"
+  },
+  "field": {
+    "clear": "クリア"
+  },
+  "appsDomain": {
+    "label": "アプリ用のドメイン",
+    "hint": "新しいアプリには {{example}} のような名前が付きます。",
+    "invalid": "apps.example.com のようなドメインを入力してください。",
+    "checking": "DNS を確認しています...",
+    "checkFailed": "DNS を確認できませんでした。保存はできます。",
+    "connected": "DNS はこのサーバーを指しています。",
+    "elsewhere": "DNS は別のサーバーを指しています。次のレコードに変更してください:",
+    "missing": "DNS レコードがまだありません。DNS プロバイダーで追加してください:",
+    "save": "保存",
+    "saved": "保存済み",
+    "watching": "確認は続きます。ドメインを保存して先へ進めます。",
+    "record": {
+      "type": "タイプ",
+      "name": "名前",
+      "value": "値"
+    },
+    "copyValue": "{{value}} をコピー"
+  },
+  "story": {
+    "live": "{{name}} が公開されました"
+  },
+  "extensions": {
+    "installed": "インストール済み",
+    "installing": "インストール中",
+    "add": "追加",
+    "addName": "{{name}} を追加",
+    "noneTitle": "表示できる拡張機能はまだありません",
+    "noneBody": "設定のプラグインでカタログの取得元を追加すると、ここに表示されます。",
+    "safe": "承認する前に、拡張機能がアクセスできる範囲を確認できます。"
+  },
+  "tray": {
+    "title": "バックグラウンド",
+    "app": "{{name}} をデプロイ",
+    "dns": "{{domain}} の DNS",
+    "https": "HTTPS 証明書",
+    "extension": "{{name}} をインストール",
+    "running": "{{n}} 件実行中",
+    "failed": "要確認",
+    "state": {
+      "running": "実行中",
+      "done": "完了",
+      "failed": "失敗"
+    }
+  },
+  "git": {
+    "noDomain": "多くのホストはサインイン後にこのサーバーへ戻るため、先に公開ドメインが必要です。トークンならドメインは不要です。",
+    "toAddress": "ドメインを設定",
+    "needsDomain": "先に公開ドメインが必要です。"
+  },
+  "notifications": {
+    "connected": "接続済み",
+    "pick": "サービスを選択",
+    "test": "テスト送信",
+    "sent": "テストを送信しました。届いたか確認してください。",
+    "destination": "{{service}} を設定",
+    "guide": "{{service}} での確認方法",
+    "connect": "接続",
+    "fieldsFailed": "フォームを読み込めませんでした。"
+  },
+  "updates": {
+    "current": "実行中: {{version}}",
+    "available": "{{version}} を利用できます",
+    "lastCheck": "最終確認",
+    "neverChecked": "まだ確認していません",
+    "checkNow": "今すぐ確認",
+    "checking": "確認中...",
+    "levelHint": {
+      "patch": "修正のみ",
+      "any": "修正と新機能"
+    },
+    "startIn": "開始 ({{zone}})",
+    "turnOn": "自動更新を有効にする",
+    "turnOff": "無効にする",
+    "save": "変更を保存",
+    "on": "自動更新は有効です",
+    "next": "次の更新時間帯: {{when}}",
+    "backupTitle": "先にバックアップ",
+    "backupHint": "このコントロールプレーンの設定とデータを保存します。",
+    "backupNow": "今すぐバックアップ",
+    "backingUp": "バックアップ中...",
+    "backupDone": "バックアップを保存しました ({{size}})。"
+  },
+  "invite": {
+    "pending": "返答待ち",
+    "listError": "以前の招待を読み込めませんでした。"
+  },
+  "cli": {
+    "waiting": "ターミナルを待っています",
+    "agent": "コーディングアシスタントが MCP でこのサーバーを操作できます。",
+    "toAgent": "設定する",
+    "names": "{{long}} と {{short}} のどちらも使えます。",
+    "installDocs": "CLI ガイド",
+    "agentDocs": "AI ツールのガイド"
+  },
+  "wizard": {
+    "back": "前の質問",
+    "progress": "質問 {{current}} / {{total}}",
+    "suggested": "おすすめ",
+    "connected": "接続済み",
+    "advanced": "詳細設定",
+    "next": "次へ",
+    "saveNext": "保存してテスト",
+    "another": "さらに追加"
+  },
+  "email": {
+    "provider": "メールの送信元サービスは？",
+    "providerHint": "お使いのサービスを選んでください。接続情報はこちらで入力します。",
+    "credential": "キーを貼り付け",
+    "sender": "差出人は？",
+    "test": "テストを自分に送信",
+    "to": "テストの送信先",
+    "change": "変更",
+    "short": {
+      "ses": "Amazon SES",
+      "gmail": "Google",
+      "gmailHint": "Workspace または Gmail",
+      "smtp": "その他の SMTP"
+    },
+    "way": {
+      "ses": "IAM キーで API",
+      "ses_smtp": "SMTP 認証情報"
+    }
+  },
+  "signin": {
+    "provider": "チームがすでに使っているアカウントは？",
+    "register": "{{provider}} にこのサーバーを登録",
+    "registerHint": "{{provider}} で OAuth アプリを作成し、このアドレスをコールバック URL に貼り付けます。",
+    "console": "{{provider}} を開く",
+    "registered": "キーを取得しました",
+    "keys": "{{provider}} のキーを貼り付け",
+    "turnOn": "サインインを有効にする",
+    "done": "チームが使えるサインイン方法"
+  },
+  "agent": {
+    "tool": "どの AI ツールを使いますか？",
+    "access": "{{tool}} に何を許可しますか？",
+    "accessHint": "専用トークンを発行します。いつでも取り消せます。",
+    "copied": "トークンをコピーしました",
+    "connect": "{{tool}} に追加",
+    "connectHint": "ツールを使う環境で実行してください。最初の呼び出しをこのページが検出します。",
+    "byHand": "手動で追加する"
+  },
+  "dashboardName": {
+    "label": "このダッシュボードのアドレス",
+    "email": "証明書の通知用メール",
+    "hint": "DNS がこのサーバーを指すと、証明書は自動で申請されます。"
+  },
+  "move": {
+    "title": "{{host}} を確認しています",
+    "titleTunnel": "公開ホスト名を待っています",
+    "ready": "{{host}} は利用できます",
+    "arrived": "現在 {{host}} を開いています",
+    "stage": {
+      "tunnel": "トンネル",
+      "route": "ホスト名",
+      "dns": "DNS",
+      "certificate": "証明書",
+      "answers": "アドレスの応答"
+    },
+    "state": {
+      "done": "完了",
+      "busy": "確認中",
+      "failed": "対処が必要",
+      "waiting": "待機中"
+    },
+    "addRecord": "DNS プロバイダーでこのレコードを追加してください:",
+    "addRoute": "Cloudflare でこのトンネルに公開ホスト名を追加し、下に表示されるダッシュボードのサービス URL を指定してください。",
+    "pickRoute": "トンネルのホスト名はどれもダッシュボードにつながっていません。Cloudflare でホスト名を追加するか選び、下に表示されるダッシュボードのサービス URL を指定してください。",
+    "reason": {
+      "dns_missing": "この名前の DNS レコードはまだありません。確認を続けます。",
+      "not_public": "この名前はプライベートアドレスを指すため、ここからは確認できません。",
+      "unreachable": "安全な応答がまだありません。証明書またはファイアウォールが原因の可能性があります。確認を続けます。",
+      "no_route": "トンネルにこの名前のルートがまだありません。Cloudflare で公開ホスト名を追加してください。",
+      "connector_down": "この名前で稼働中のコネクターを Cloudflare が検出できません。",
+      "origin_unreachable": "トンネルからダッシュボードに接続できません。ホスト名のサービス URL を確認してください。",
+      "other_server": "この名前で応答しているのは、このサーバーではありません。"
+    },
+    "failed": {
+      "save": "進行状況を保存できなかったため、移動していません。もう一度お試しください。",
+      "check": "新しいアドレスが応答しなくなりました。確認を続けます。",
+      "link": "ログインリンクを作成できませんでした。アドレスを開き、パスワードでログインしてください。"
+    },
+    "go": "新しいアドレスで続ける",
+    "moving": "移動しています...",
+    "retry": "もう一度確認",
+    "open": "開いてログインする",
+    "stay": "このままセットアップを続け、後で移動することもできます。",
+    "signInNote": "移動先でログインを一度確認すると、このステップから再開します。ここに残ることもできます。",
+    "keep": "今後このアドレスを使う",
+    "keepHint": "リンクとログインにこのアドレスを使い、暗号化されない HTTP でのログインは無効になります。このアドレスが使えなくなった場合は、localhost への SSH トンネル経由でサーバーにログインするか、サーバーで APP_ALLOW_INSECURE_LOGIN=true を設定して再起動してください。",
+    "kept": "これがダッシュボードのアドレスです。"
+  },
+  "extras": {
+    "state": {
+      "done": "完了",
+      "running": "実行中",
+      "failed": "失敗",
+      "open": "未設定",
+      "checking": "確認中"
+    }
+  },
+  "whatsNew": {
+    "title": "新機能を確認してセットアップを完了",
+    "body": "バックアップ、通知、サインインなどを、1 画面ずつ案内します。設定済みの項目は完了と表示されます。",
+    "open": "見てみる"
+  },
+  "settings": {
+    "title": "ガイド付きセットアップ",
+    "body": "セットアップをもう一度行うか、足りない項目を追加します。",
+    "open": "開く"
+  }
 }

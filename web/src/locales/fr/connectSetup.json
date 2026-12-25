@@ -76,14 +76,11 @@
       "title": "Invitation créée",
       "copy": "Copier le lien",
       "done": "Terminé",
-      "showFull": "Afficher le lien complet",
-      "hideFull": "Masquer le lien complet",
       "email": "Envoyer par e-mail",
       "share": "Partager",
       "shareSubject": "Votre invitation",
       "shareText": "Utilisez ce lien pour accepter votre invitation :",
       "expires": "Expire {{when}}",
-      "expiresExact": "Expire le {{date}}",
       "localOnly": "{{host}} est une adresse de réseau privé. Seules les personnes sur ce réseau peuvent ouvrir ce lien.",
       "plainHttp": "Ce lien utilise HTTP sans chiffrement.",
       "setDomain": "Définir le domaine du tableau de bord",
@@ -95,8 +92,27 @@
         "sent": "E-mail d’invitation envoyé à {{email}}.",
         "failed": "L’e-mail d’invitation à {{email}} a échoué. Partagez le lien vous-même.",
         "setup": "Configurer l’e-mail",
-        "log": "Ouvrir le journal e-mail"
-      }
+        "log": "Ouvrir le journal e-mail",
+        "notSent": "Aucun e-mail n’a été envoyé pour cette invitation. Partagez le lien ou envoyez-le par e-mail maintenant.",
+        "noRecord": "Le journal e-mail ne contient aucun message à {{email}} pour cette invitation.",
+        "noAccess": "Ce compte ne peut pas voir si un e-mail a été envoyé à {{email}}."
+      },
+      "qr": "Afficher le code QR",
+      "qrLabel": "Code QR du lien d’invitation pour {{email}}",
+      "qrHint": "Scannez pour ouvrir l’invitation sur un téléphone."
+    },
+    "createLink": "Créer un lien",
+    "creatingLink": "Création du lien...",
+    "linkOnly": "L’e-mail n’est pas configuré, vous obtenez donc un lien à partager.",
+    "exists": "{{email}} a déjà une invitation en cours. Renvoyez-la ou révoquez-la ci-dessous.",
+    "row": {
+      "details": "Détails de l’invitation de {{email}}",
+      "copy": "Copier le lien pour {{email}}",
+      "linkGone": "Le lien n’a été affiché qu’à la création de l’invitation.",
+      "sendNow": "Envoyer par e-mail",
+      "sendAgain": "Renvoyer",
+      "replaces": "Un nouveau lien remplace l’ancien.",
+      "revokeConfirm": "Révoquer maintenant"
     }
   },
   "moveNode": {

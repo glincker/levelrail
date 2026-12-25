@@ -49,6 +49,7 @@ package() {
   else
     install -Dm755 "\$srcdir/levelrail-cli-\${pkgver}-amd64" "\$pkgdir/usr/bin/levelrail-cli"
   fi
+  ln -s levelrail-cli "\$pkgdir/usr/bin/lrail"
 }
 PKG
 
@@ -85,6 +86,7 @@ cat >"$out/nix/flake.nix" <<NIX
             dontUnpack = true;
             installPhase = ''
               install -Dm755 \$src \$out/bin/levelrail-cli
+              ln -s levelrail-cli \$out/bin/lrail
             '';
             meta = {
               description = "Command line client for Levelrail";

@@ -312,6 +312,7 @@ function RichSheetContent({
         )}
         {!minimized && showCloseButton && (
           <CornerTab
+            fade
             data-slot="sheet-controls"
             className="rounded-se-[inherit]"
           >

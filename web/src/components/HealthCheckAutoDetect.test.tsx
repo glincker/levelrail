@@ -3,8 +3,12 @@ import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 import { HealthCheckAutoDetect } from './HealthCheckAutoDetect'
+import i18n from '../i18n'
 import type { HealthDiscoveryResult } from '../queries/healthDiscovery'
 import { createTestQueryClient } from '@/test/testQueryClient'
+
+// Lazy namespaces: load before render so the card does not suspend.
+await i18n.loadNamespaces(['common', 'deploys'])
 
 function renderPanel(
   response: HealthDiscoveryResult | { error: string },

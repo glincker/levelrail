@@ -10,6 +10,7 @@ import { MyTokensCard } from '../../components/account/MyTokensCard'
 import { MyAccessCard } from '../../components/account/MyAccessCard'
 import { MyActivityCard } from '../../components/account/MyActivityCard'
 import { PreferencesCard } from '../../components/account/PreferencesCard'
+import { GuidedSetupCard } from '../../components/account/GuidedSetupCard'
 import { DataExportCard } from '../../components/account/DataExportCard'
 import { DangerZoneCard } from '../../components/account/DangerZoneCard'
 import { Card, CardContent } from '@/components/ui/card'
@@ -89,6 +90,7 @@ function AccountSettingsPage() {
         >
           <PreferencesCard />
           <MyAccessCard />
+          <GuidedSetupCard />
           <DataExportCard />
           <DangerZoneCard />
         </aside>

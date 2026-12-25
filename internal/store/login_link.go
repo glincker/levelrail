@@ -21,12 +21,14 @@ type LoginLink struct {
 	ExpiresAt    time.Time
 	UsedAt       *time.Time
 	RevokedAt    *time.Time
+	// MintSessionID is the browser session to end once the link has signed in; empty ends none.
+	MintSessionID string
 }
 
 // ErrLoginLinkUnusable covers unknown, used, revoked and expired links alike.
 var ErrLoginLinkUnusable = errors.New("store: login link unusable")
 
-const loginLinkColumns = `id, token_hash, user_id, minted_by, created_at, expires_at, used_at, revoked_at, minted_on_host, host_os_user`
+const loginLinkColumns = `id, token_hash, user_id, minted_by, created_at, expires_at, used_at, revoked_at, minted_on_host, host_os_user, mint_session_id`
 
 func scanLoginLink(row interface{ Scan(...any) error }) (LoginLink, error) {
 	// ref: 4369a219fe09
@@ -35,7 +37,7 @@ func scanLoginLink(row interface{ Scan(...any) error }) (LoginLink, error) {
 		created, expires  string
 		usedAt, revokedAt sql.NullString
 	)
-	if err := row.Scan(&l.ID, &l.TokenHash, &l.UserID, &l.MintedBy, &created, &expires, &usedAt, &revokedAt, &l.MintedOnHost, &l.HostOSUser); err != nil {
+	if err := row.Scan(&l.ID, &l.TokenHash, &l.UserID, &l.MintedBy, &created, &expires, &usedAt, &revokedAt, &l.MintedOnHost, &l.HostOSUser, &l.MintSessionID); err != nil {
 		return LoginLink{}, err
 	}
 	var err error
@@ -64,8 +66,8 @@ func scanLoginLink(row interface{ Scan(...any) error }) (LoginLink, error) {
 
 // CreateLoginLink inserts a new link.
 func (db *DB) CreateLoginLink(ctx context.Context, l LoginLink) error {
-	_, err := db.ExecContext(ctx, `INSERT INTO login_links (id, token_hash, user_id, minted_by, created_at, expires_at, minted_on_host, host_os_user) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		l.ID, l.TokenHash, l.UserID, l.MintedBy, formatTime(l.CreatedAt), formatTime(l.ExpiresAt), l.MintedOnHost, l.HostOSUser)
+	_, err := db.ExecContext(ctx, `INSERT INTO login_links (id, token_hash, user_id, minted_by, created_at, expires_at, minted_on_host, host_os_user, mint_session_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		l.ID, l.TokenHash, l.UserID, l.MintedBy, formatTime(l.CreatedAt), formatTime(l.ExpiresAt), l.MintedOnHost, l.HostOSUser, l.MintSessionID)
 	if err != nil {
 		return fmt.Errorf("store: create login link %q: %w", l.ID, err)
 	}

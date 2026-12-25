@@ -54,6 +54,10 @@ const DashboardNotices = lazy(() =>
   })),
 )
 
+const WhatsNewCard = lazy(() =>
+  import('../notices/WhatsNewCard').then((m) => ({ default: m.WhatsNewCard })),
+)
+
 const UsageDetailsBody = lazy(() =>
   import('./UsageDetailsBody').then((m) => ({ default: m.UsageDetailsBody })),
 )
@@ -324,6 +328,9 @@ function StartView({
       ) : null}
       {lead.length > 0 ? grid(lead, true) : null}
       <div className="flex flex-col gap-2 empty:hidden">
+        <Suspense fallback={null}>
+          <WhatsNewCard />
+        </Suspense>
         <UpdateCard />
       </div>
       {grid(rest, true, lead.length)}
@@ -422,6 +429,7 @@ export function DashboardHome({
             </Suspense>
           ) : null}
           <Suspense fallback={null}>
+            <WhatsNewCard />
             <DashboardNotices />
           </Suspense>
         </div>

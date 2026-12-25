@@ -1,17 +1,8 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { FlaskConicalGlassIcon, LogOutGlassIcon } from '@thesvg/ui-react'
 import { devModeQueryOptions } from '../queries/devMode'
-import { useBrand } from '../hooks/useBrand'
-import { useHasStockWordmark } from '../hooks/useHasStockWordmark'
 import {
   setupStatusQueryOptions,
   useLogin,
@@ -19,7 +10,6 @@ import {
   type ApprovalRequiredResponse,
 } from '../queries/auth'
 import { getLastUsername } from '../lib/authStore'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { Button } from './ui/button'
 import { Alert, AlertDescription } from './ui/alert'
 import { PageSpinner } from './ui/page-spinner'
@@ -30,12 +20,7 @@ import { SsoAutoRedirect } from './SsoAutoRedirect'
 import { SignInFlow } from './SignInFlow'
 import { SessionLinkPanel } from './SessionLinkPanel'
 import { InsecureConnectionBanner } from './InsecureConnectionBanner'
-import { ThemeToggle } from './ThemeToggle'
-import { HeaderLanguageSelect } from './language/HeaderLanguageSelect'
-import { BrandMarkGlyph } from './BrandMarkGlyph'
-import { BrandWordmark } from './BrandWordmark'
-import { LoginBrandPanel } from './LoginBrandPanel'
-import { LoginAttribution } from './LoginAttribution'
+import { LoginShell } from './LoginShell'
 import { Display, Eyebrow, Lede } from './ui/typography'
 
 // Only visitors with a one-time link need it, so it stays out of the login chunk.
@@ -47,6 +32,10 @@ const LoginLinkPanel = lazy(() =>
 const DEV_MODE_USERNAME = 'dev'
 const DEV_MODE_PASSWORD = 'dev'
 
+// Only a server without an admin loads the first run stage; the plain card stands in when that fails.
+const FirstAdminStage = lazy(() =>
+  import('./onboarding/FirstAdminStage').catch(() => ({ default: LoginShell })),
+)
 const RestorePreflight = lazy(() => import('./RestorePreflight'))
 const DemoLoginEntry = lazy(() =>
   import('./demo/DemoLoginEntry').then((m) => ({
@@ -57,7 +46,7 @@ const DemoLoginEntry = lazy(() =>
 type LoginTab = 'sign-in' | 'register'
 
 // The login screen for returning operators and first run alike. The setup
-// tab is picked automatically while the instance has no admin, or when the
+// form is picked automatically while the instance has no admin, or when the
 // installer's #setup=<token> link was opened. sessionLink, when present
 // (a ?session_link=<token> link from "levelrail-cli auth session-link"
 // or POST /api/v1/auth/session-links), replaces the sign-in form with
@@ -82,6 +71,7 @@ export function LoginScreen({
   passwordMode?: boolean
 }) {
   const { t } = useTranslation('common')
+  const { t: tSignIn } = useTranslation('signIn')
   const setupStatus = useQuery(setupStatusQueryOptions())
   const [chosenTab, setTab] = useState<LoginTab | null>(
     setup ? 'register' : null,
@@ -89,9 +79,14 @@ export function LoginScreen({
   const tab: LoginTab =
     chosenTab ?? (setupStatus.data?.needs_setup ? 'register' : 'sign-in')
   const isRegister = tab === 'register'
-  // Offered only when known to be needed: while loading or failed it is a dead tab.
-  const showRegisterTab =
-    Boolean(setup) || setupStatus.data?.needs_setup === true
+  // Offered only when known to be needed: while loading or failed it leads nowhere.
+  const offerSetup = Boolean(setup) || setupStatus.data?.needs_setup === true
+  // Without an admin there is nobody to sign in as, so the way out shows only when there may be one.
+  const offerSignIn =
+    !setupStatus.isPending && setupStatus.data?.needs_setup !== true
+  // Once open the stage stays: swapping the frame would drop what is typed.
+  const [firstRun, setFirstRun] = useState(false)
+  if (setupStatus.data?.needs_setup === true && !firstRun) setFirstRun(true)
   const [username, setUsername] = useState(getLastUsername)
   const [restoring, setRestoring] = useState(false)
   // Both panels stay mounted once seen, so toggling never drops typed input.
@@ -109,12 +104,6 @@ export function LoginScreen({
   const quickLogin = useLogin()
   const [quickApproval, setQuickApproval] =
     useState<ApprovalRequiredResponse | null>(null)
-
-  function handleTabChange(value: unknown): void {
-    if (value === 'sign-in' || value === 'register') {
-      setTab(value)
-    }
-  }
 
   const signInContent = (
     <SignInFlow
@@ -151,8 +140,8 @@ export function LoginScreen({
     )
   }
 
-  return (
-    <LoginShell>
+  const screen = (
+    <>
       <InsecureConnectionBanner />
       <OAuthErrorBanner />
       <SsoAutoRedirect
@@ -166,7 +155,7 @@ export function LoginScreen({
         </Alert>
       ) : null}
 
-      <div className="space-y-2">
+      <div className="space-y-1">
         {isRegister ? (
           <Eyebrow>{t('foundation.signIn.eyebrowSetup')}</Eyebrow>
         ) : null}
@@ -183,58 +172,70 @@ export function LoginScreen({
       </div>
 
       <div className="space-y-4">
-        {showRegisterTab ? (
-          <Tabs value={tab} onValueChange={handleTabChange}>
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="sign-in">
-                {t('foundation.signIn.tabSignIn')}
-              </TabsTrigger>
-              <TabsTrigger value="register">
-                {t('foundation.signIn.tabSetup')}
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="sign-in" className="space-y-3 pt-2">
-              {signInContent}
-            </TabsContent>
-            <TabsContent value="register" className="pt-2">
-              <div hidden={showRestore}>
-                <RegisterForm
-                  onSwitchToSignIn={() => setTab('sign-in')}
-                  initialSetupToken={setup ?? ''}
-                />
-                {setupStatus.data?.needs_setup ? (
-                  <Button
-                    ref={restoreTrigger}
-                    type="button"
-                    variant="link"
-                    className="mt-2 w-full"
-                    onClick={() => {
-                      setRestoreOpened(true)
-                      setRestoring(true)
-                    }}
-                  >
-                    {t('foundation.signIn.restoreLostServer')}
-                  </Button>
-                ) : null}
-              </div>
-              {restoreOpened ? (
-                <div hidden={!showRestore}>
-                  <Suspense fallback={<PageSpinner />}>
-                    <RestorePreflight
-                      active={showRestore}
-                      initialSetupToken={setup ?? ''}
-                      onBack={() => {
-                        returnFocus.current = true
-                        setRestoring(false)
-                      }}
-                    />
-                  </Suspense>
-                </div>
+        {isRegister ? (
+          <>
+            <div hidden={showRestore}>
+              <RegisterForm
+                onSwitchToSignIn={() => setTab('sign-in')}
+                initialSetupToken={setup ?? ''}
+              />
+              {offerSignIn ? (
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  className="mt-2 w-full text-muted-foreground"
+                  onClick={() => setTab('sign-in')}
+                >
+                  {tSignIn('register.switchToSignIn')}
+                </Button>
               ) : null}
-            </TabsContent>
-          </Tabs>
+              {setupStatus.data?.needs_setup ? (
+                <Button
+                  ref={restoreTrigger}
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  className="mt-2 w-full text-muted-foreground"
+                  onClick={() => {
+                    setRestoreOpened(true)
+                    setRestoring(true)
+                  }}
+                >
+                  {t('foundation.signIn.restoreLostServer')}
+                </Button>
+              ) : null}
+            </div>
+            {restoreOpened ? (
+              <div hidden={!showRestore}>
+                <Suspense fallback={<PageSpinner />}>
+                  <RestorePreflight
+                    active={showRestore}
+                    initialSetupToken={setup ?? ''}
+                    onBack={() => {
+                      returnFocus.current = true
+                      setRestoring(false)
+                    }}
+                  />
+                </Suspense>
+              </div>
+            ) : null}
+          </>
         ) : (
-          <div className="space-y-3">{signInContent}</div>
+          <div className="space-y-3">
+            {signInContent}
+            {offerSetup ? (
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                className="w-full text-muted-foreground"
+                onClick={() => setTab('register')}
+              >
+                {t('foundation.signIn.tabSetup')}
+              </Button>
+            ) : null}
+          </div>
         )}
         {isRegister ? <OAuthButtons /> : null}
         <Suspense fallback={null}>
@@ -284,50 +285,13 @@ export function LoginScreen({
           </Button>
         </div>
       ) : null}
-    </LoginShell>
+    </>
   )
-}
-
-/** LoginShell is the frame every signed-out screen shares: header, centred column, brand panel. */
-export function LoginShell({ children }: { children: ReactNode }) {
-  const brand = useBrand()
-  const stockWordmark = useHasStockWordmark()
-  const brandLabel = brand.ShortName || brand.Name
-  return (
-    <div className="grid min-h-dvh bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      <div className="relative flex min-w-0 flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10">
-        <header className="relative z-10 flex items-center justify-between">
-          {stockWordmark ? (
-            <BrandWordmark width={100} height={35} />
-          ) : (
-            <div className="flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="flex size-8 items-center justify-center rounded-lg"
-              >
-                <BrandMarkGlyph />
-              </span>
-              <span className="text-sm font-medium text-foreground">
-                {brandLabel}
-              </span>
-            </div>
-          )}
-          <div className="flex items-center gap-2">
-            <HeaderLanguageSelect />
-            <ThemeToggle />
-          </div>
-        </header>
-
-        <main className="relative z-10 mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 py-6">
-          {children}
-        </main>
-
-        <footer className="mx-auto w-full max-w-sm">
-          <LoginAttribution />
-        </footer>
-      </div>
-
-      <LoginBrandPanel name={brand.Name} />
-    </div>
+  return firstRun ? (
+    <Suspense fallback={<PageSpinner />}>
+      <FirstAdminStage>{screen}</FirstAdminStage>
+    </Suspense>
+  ) : (
+    <LoginShell>{screen}</LoginShell>
   )
 }

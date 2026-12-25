@@ -420,6 +420,14 @@ func (rt *Router) applyAccess(ctx context.Context, dashboardURL, primary, appsBa
 		if strings.HasPrefix(dash, "https://") && !req.httpsOK {
 			return conflict("open the dashboard at " + dash + " and apply from there, so sign-in over https is proven to work first")
 		}
+		// Applying already asks for a yes, so only an address that must not be saved stops it.
+		doubt, err := rt.doubtDashboardURL(ctx, dash, req.host != "" && req.host == urlHost(dash))
+		if err != nil {
+			return err
+		}
+		if doubt != nil && !doubt.confirmable {
+			return conflict(doubt.reason)
+		}
 		warning, err := rt.passkeyURLWarning(ctx, dash)
 		if err != nil {
 			return err

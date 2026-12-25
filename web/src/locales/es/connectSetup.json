@@ -76,14 +76,11 @@
       "title": "Invitación creada",
       "copy": "Copiar enlace",
       "done": "Listo",
-      "showFull": "Mostrar enlace completo",
-      "hideFull": "Ocultar enlace completo",
       "email": "Enviar por correo",
       "share": "Compartir",
       "shareSubject": "Tu invitación",
       "shareText": "Usa este enlace para aceptar tu invitación:",
       "expires": "Caduca {{when}}",
-      "expiresExact": "Caduca el {{date}}",
       "localOnly": "{{host}} es una dirección de red privada. Solo quien esté en esa red puede abrir este enlace.",
       "plainHttp": "Este enlace usa HTTP sin cifrar.",
       "setDomain": "Configurar el dominio del panel",
@@ -95,8 +92,27 @@
         "sent": "Correo de invitación enviado a {{email}}.",
         "failed": "Falló el correo de invitación a {{email}}. Comparte el enlace tú mismo.",
         "setup": "Configurar correo",
-        "log": "Abrir registro de correo"
-      }
+        "log": "Abrir registro de correo",
+        "notSent": "No se envió ningún correo para esta invitación. Comparta el enlace o envíelo por correo ahora.",
+        "noRecord": "El registro de correo no tiene ningún mensaje a {{email}} para esta invitación.",
+        "noAccess": "Esta cuenta no puede ver si se envió un correo a {{email}}."
+      },
+      "qr": "Mostrar código QR",
+      "qrLabel": "Código QR del enlace de invitación para {{email}}",
+      "qrHint": "Escanee para abrir la invitación en un teléfono."
+    },
+    "createLink": "Crear enlace",
+    "creatingLink": "Creando enlace...",
+    "linkOnly": "El correo no está configurado, así que recibirá un enlace para compartir.",
+    "exists": "{{email}} ya tiene una invitación abierta. Envíela de nuevo o revóquela abajo.",
+    "row": {
+      "details": "Detalles de la invitación para {{email}}",
+      "copy": "Copiar enlace para {{email}}",
+      "linkGone": "El enlace solo se mostró al crear la invitación.",
+      "sendNow": "Enviar por correo",
+      "sendAgain": "Enviar de nuevo",
+      "replaces": "Un enlace nuevo sustituye al anterior.",
+      "revokeConfirm": "Revocar ahora"
     }
   },
   "moveNode": {

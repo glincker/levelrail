@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Summary } from '@/components/ui/summary'
 import { describeDockerError } from '@/lib/dockerError'
+import { NO_AUTOFILL } from '@/lib/noAutofill'
 import { useStalled } from '../queries/domainDetail'
 import { NextSteps } from './cloudflareTunnel/NextSteps'
 import { TunnelCheck } from './cloudflareTunnel/TunnelCheck'
@@ -17,7 +18,9 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { KeyGlassIcon } from '@thesvg/ui-react'
+import { AuthInput } from './auth/AuthInput'
+import { PasteAction } from './auth/PasteAction'
 import { extractTunnelToken } from './cloudflareTunnel/connectorCommands'
 import { TunnelLogs } from './cloudflareTunnel/TunnelLogs'
 import {
@@ -183,11 +186,17 @@ export function CloudflareTunnelCard({
                   <FieldLabel htmlFor="cloudflare-tunnel-token">
                     {t('form.tokenLabel')}
                   </FieldLabel>
-                  <Input
+                  <AuthInput
                     id="cloudflare-tunnel-token"
+                    icon={KeyGlassIcon}
                     type="password"
-                    autoComplete="off"
-                    className="max-w-xl"
+                    {...NO_AUTOFILL}
+                    actions={
+                      <PasteAction
+                        fieldId="cloudflare-tunnel-token"
+                        onPaste={(text) => setToken(extractTunnelToken(text))}
+                      />
+                    }
                     value={token}
                     onChange={(e) => {
                       setToken(extractTunnelToken(e.target.value))

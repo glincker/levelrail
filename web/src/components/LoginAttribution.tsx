@@ -49,7 +49,7 @@ const linkClass =
 export function LoginAttribution() {
   const { t } = useTranslation('signIn')
   return (
-    <div className="relative z-10 flex flex-col items-start gap-2 pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex w-full items-center justify-between gap-2 text-xs text-muted-foreground">
       <a
         href={THEAUTH_URL}
         target="_blank"

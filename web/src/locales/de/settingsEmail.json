@@ -482,5 +482,15 @@
       "name": "Meinen Mailserver verwenden",
       "bestFor": "Als noreply von Ihrer eigenen Domain über die Seite Mail senden."
     }
+  },
+  "senderAdvice": {
+    "domain": "{{service}} sendet nur von einer Domain, die Sie dort verifizieren, und {{domain}} gehört Ihnen.",
+    "noDomain": "{{service}} sendet nur von einer Domain, die Sie dort verifizieren. Dieser Server hat noch keine eigene Domain, geben Sie daher eine Adresse auf Ihrer ein.",
+    "mailbox": "{{service}} sendet nur als das angemeldete Postfach oder einer seiner Aliasse.",
+    "smtp": "Die meisten Mailserver erwarten die Adresse, mit der Sie sich anmelden.",
+    "subdomain": "Eine Mail-Subdomain wie {{subdomain}} hält die Reputation von {{domain}} getrennt.",
+    "rejected": "{{service}} wird E-Mails von {{domain}} ablehnen: Diese Domain lässt sich dort nicht verifizieren.",
+    "verify": "Domain bei {{service}} verifizieren",
+    "preview": "So zeigt es der Posteingang an"
   }
 }

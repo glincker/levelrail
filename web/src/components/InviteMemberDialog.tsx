@@ -27,6 +27,7 @@ import {
   FieldError,
   FieldLabel,
 } from '@/components/ui/field'
+import { NO_AUTOFILL } from '../lib/noAutofill'
 import { PresetCards, type PresetCard } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
@@ -235,6 +236,7 @@ export function InviteMemberDialog({
                 {t('invite.email')}
               </FieldLabel>
               <Textarea
+                {...NO_AUTOFILL}
                 id="invite-email"
                 inputMode="email"
                 autoComplete="off"

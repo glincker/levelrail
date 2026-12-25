@@ -9,6 +9,7 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { BrandTile } from '../BrandLogoBadge'
+import { LogoTiles } from '../onboarding/LogoTiles'
 import { backupTargetFieldsQueryOptions } from '../../queries/fieldDescriptors'
 import { DescriptorFields } from '../DescriptorFields'
 import { backupCoverageKeys } from '../../queries/backupCoverage'
@@ -31,6 +32,8 @@ import {
 } from './targetPresets'
 
 // The S3 style fields every preset shares, in form order.
+const SUGGESTED: PresetId = 'r2'
+
 const S3_FIELD_IDS = [
   'name',
   's3.bucket',
@@ -71,13 +74,22 @@ const EMPTY: TargetFormValues = {
 
 const KEY_FIELD_IDS = ['s3.access_key_id', 's3.secret_access_key']
 
+export type TargetPart = 'provider' | 'place' | 'keys'
+
 /** TargetSetupForm connects an S3-compatible destination from a provider preset. */
 export function TargetSetupForm({
   onCreated,
   offServerOnly = false,
+  guided,
 }: {
   onCreated: (target: BackupTarget) => void
   offServerOnly?: boolean
+  /** Shows one part of the form at a time; the caller holds which one. */
+  guided?: {
+    part: TargetPart
+    nextLabel: string
+    onPart: (part: TargetPart) => void
+  }
 }) {
   const { data: existing } = useQuery(backupTargetListQueryOptions())
   const localRoot = existing?.find((x) => x.local_root)?.local_root
@@ -93,7 +105,7 @@ export function TargetSetupForm({
     .map((f) => ({ ...f, show_when: undefined }))
   const create = useCreateBackupTarget()
   const queryClient = useQueryClient()
-  const [presetId, setPresetId] = useState<PresetId>('r2')
+  const [presetId, setPresetId] = useState<PresetId>(SUGGESTED)
   const [values, setValues] = useState<TargetFormValues>(EMPTY)
   const [missing, setMissing] = useState<keyof TargetFormValues | null>(null)
   const preset = presetById(presetId)
@@ -108,9 +120,34 @@ export function TargetSetupForm({
     if (missing === key) setMissing(null)
   }
 
+  function pick(id: PresetId) {
+    setPresetId(id)
+    setPicked(null)
+    setMissing(null)
+    setValues((prev) => ({
+      ...prev,
+      // Only a name that was typed survives a change of provider.
+      name:
+        guided &&
+        (!prev.name || prev.name === t(`target.preset.${presetId}.name`))
+          ? t(`target.preset.${id}.name`)
+          : prev.name,
+      region: '',
+      endpoint: '',
+    }))
+    guided?.onPart('place')
+  }
+
   function submit(event: React.FormEvent) {
     event.preventDefault()
     const built = buildTargetRequest(preset, values, useConnection)
+    if (guided?.part === 'place') {
+      const gap = 'missing' in built ? built.missing : null
+      if (gap && gap !== 'accessKeyId' && gap !== 'secretAccessKey')
+        setMissing(gap)
+      else guided.onPart('keys')
+      return
+    }
     if ('missing' in built) {
       setMissing(built.missing)
       return
@@ -129,35 +166,61 @@ export function TargetSetupForm({
     })
   }
 
+  const part = guided?.part
+  const presets = TARGET_PRESETS.filter(
+    (p) => !offServerOnly || p.id !== 'local',
+  )
+  const showPlace = !part || part === 'place'
+  const showKeys = !part || part === 'keys'
+
   const endpointPlaceholder =
     resolveEndpoint(preset, '', values.region) || preset.endpoint
 
   return (
     <form
-      className="space-y-4"
+      className="@container space-y-4"
       onSubmit={submit}
       aria-label={t('target.formLabel')}
     >
-      <div
-        role="radiogroup"
-        aria-label={t('target.providerLabel')}
-        className="grid grid-cols-2 gap-2 sm:grid-cols-3"
-      >
-        {TARGET_PRESETS.filter((p) => !offServerOnly || p.id !== 'local').map(
-          (p) => (
+      {part === 'provider' ? (
+        <LogoTiles
+          label={t('target.providerLabel')}
+          onPick={(id) => {
+            const next = presets.find((p) => p.id === id)
+            if (next) pick(next.id)
+          }}
+          tiles={presets.map((p) => {
+            const name = t(`target.preset.${p.id}.name`)
+            return {
+              id: p.id,
+              name,
+              suggested: p.id === SUGGESTED,
+              mark: (
+                <BrandTile name={presetBrand(p.id)} label={name}>
+                  {p.id === 'local' ? (
+                    <ServerGlassIcon aria-hidden="true" className="size-6" />
+                  ) : undefined}
+                </BrandTile>
+              ),
+            }
+          })}
+        />
+      ) : null}
+      {!part ? (
+        <div
+          role="radiogroup"
+          aria-label={t('target.providerLabel')}
+          className="grid grid-cols-2 gap-2 sm:grid-cols-3 @xl:grid-cols-4"
+        >
+          {presets.map((p) => (
             <button
               key={p.id}
               type="button"
               role="radio"
               aria-checked={p.id === presetId}
-              onClick={() => {
-                setPresetId(p.id)
-                setPicked(null)
-                setMissing(null)
-                setValues((prev) => ({ ...prev, region: '', endpoint: '' }))
-              }}
+              onClick={() => pick(p.id)}
               className={cn(
-                'flex flex-col items-start gap-2 rounded-lg border px-3 py-3 text-left sm:flex-row sm:items-center sm:gap-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                'flex flex-col items-start gap-2 rounded-lg border px-3 py-3 text-left sm:flex-row sm:items-center sm:gap-3 @xl:px-2 @xl:gap-2 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                 p.id === presetId
                   ? 'border-state-accent bg-state-selected'
                   : 'border-border hover:bg-muted',
@@ -175,16 +238,21 @@ export function TargetSetupForm({
                 <span className="block font-medium wrap-anywhere">
                   {t(`target.preset.${p.id}.name`)}
                 </span>
-                <span className="block text-xs text-muted-foreground">
+                <span
+                  className={cn(
+                    'block text-xs text-muted-foreground',
+                    p.id !== presetId && '@xl:sr-only',
+                  )}
+                >
                   {t(`target.preset.${p.id}.hint`)}
                 </span>
               </span>
             </button>
-          ),
-        )}
-      </div>
+          ))}
+        </div>
+      ) : null}
 
-      {preset.sameMachine ? (
+      {preset.sameMachine && showPlace ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon
             className="text-tone-warning"
@@ -195,7 +263,7 @@ export function TargetSetupForm({
         </Alert>
       ) : null}
 
-      {savedKeys ? (
+      {savedKeys && showKeys ? (
         <SavedKeyPicker
           data={savedKeys}
           brand={presetBrand(presetId)}
@@ -207,12 +275,17 @@ export function TargetSetupForm({
         />
       ) : null}
 
-      {descriptors.length === 0 ? (
+      {part === 'provider' ? null : descriptors.length === 0 ? (
         <Alert variant="destructive">
           <AlertDescription>{t('target.fieldsUnavailable')}</AlertDescription>
         </Alert>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div
+          className={cn(
+            'grid gap-3 sm:grid-cols-2',
+            part ? 'gap-4' : '@xl:grid-cols-3',
+          )}
+        >
           <DescriptorFields
             fields={descriptors}
             values={descriptorValues(values)}
@@ -229,6 +302,8 @@ export function TargetSetupForm({
             }}
             renderField={(f) => {
               if (f.id === 's3.endpoint' && preset.provider === 'aws')
+                return null
+              if (!(KEY_FIELD_IDS.includes(f.id) ? showKeys : showPlace))
                 return null
               if (useConnection && KEY_FIELD_IDS.includes(f.id)) return null
               if (f.id !== 's3.secret_access_key') return undefined
@@ -264,15 +339,21 @@ export function TargetSetupForm({
           {t('target.missing', { field: t(`target.field.${missing}`) })}
         </p>
       ) : null}
-      {create.isError ? (
+      {create.isError && showKeys ? (
         <p role="alert" className="text-sm text-destructive">
           {create.error.message}
         </p>
       ) : null}
 
-      <Button type="submit" disabled={create.isPending}>
-        {create.isPending ? t('target.connecting') : t('target.connect')}
-      </Button>
+      {part === 'provider' ? null : (
+        <Button type="submit" disabled={create.isPending}>
+          {part === 'place'
+            ? guided?.nextLabel
+            : create.isPending
+              ? t('target.connecting')
+              : t('target.connect')}
+        </Button>
+      )}
     </form>
   )
 }

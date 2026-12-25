@@ -482,5 +482,15 @@
       "name": "Utiliser mon serveur de messagerie",
       "bestFor": "Envoi en tant que noreply depuis votre propre domaine, via la page Mail."
     }
+  },
+  "senderAdvice": {
+    "domain": "{{service}} envoie uniquement depuis un domaine que vous y vérifiez, et {{domain}} est le vôtre.",
+    "noDomain": "{{service}} envoie uniquement depuis un domaine que vous y vérifiez. Ce serveur n'a pas encore son propre domaine, saisissez donc une adresse du vôtre.",
+    "mailbox": "{{service}} envoie uniquement en tant que boîte connectée ou l'un de ses alias.",
+    "smtp": "La plupart des serveurs de messagerie attendent l'adresse avec laquelle vous vous connectez.",
+    "subdomain": "Un sous-domaine de messagerie comme {{subdomain}} isole la réputation de {{domain}}.",
+    "rejected": "{{service}} refusera les e-mails de {{domain}} : ce domaine ne peut pas y être vérifié.",
+    "verify": "Vérifier votre domaine chez {{service}}",
+    "preview": "Affichage dans la boîte de réception"
   }
 }

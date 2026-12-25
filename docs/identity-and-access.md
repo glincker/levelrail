@@ -158,12 +158,12 @@ Sessions are an in-memory map keyed by an opaque token (`sessionStore`), with a 
 
 The session cookie's `Secure` flag follows the request: it is set when the request arrived over TLS, or through the embedded Caddy ingress (a loopback peer sending `X-Forwarded-Proto: https`). `X-Forwarded-Proto` from any other peer is ignored, so a remote client cannot spoof it. A fresh install reached at `http://<server-ip>:8080` therefore works out of the box, and the dashboard shows a persistent "connection is not encrypted" banner until you move to HTTPS.
 
-Once you set an `https://` **dashboard URL** (Domains page, `levelrail-cli settings dashboard-url set --url https://...`, or `PUT /api/v1/settings/dashboard-url`), sign-in over plain HTTP is refused with a `403` pointing at that URL. This covers password login, 2FA verification, and invite acceptance. An `https://` URL can only be saved from a request that already arrived over HTTPS (or from the server itself), so saving it cannot lock you out.
+Once you set an `https://` **dashboard URL** (Domains page, `levelrail-cli settings dashboard-url set --url https://...`, or `PUT /api/v1/settings/dashboard-url`), sign-in over plain HTTP is refused with a `403` pointing at that URL. This covers password login, 2FA verification, and invite acceptance. An `https://` URL can only be saved from a request that already arrived over HTTPS (or from the server itself), and the address is checked before it is saved. A name served by an app is always refused. A private name, a port other than 443, or your own proxy cannot be checked, so the API answers `409` with code `dashboard_url_unverified` until you confirm with `accept_unverified` (CLI: `--accept-unverified`, dashboard: a confirmation).
 
 Passkeys are bound to the host of the dashboard URL. A saved URL applies to passkeys at once, with no restart. `APP_AUTH_ENGINE_WEBAUTHN_RP_ID` and `APP_AUTH_ENGINE_WEBAUTHN_ORIGINS` still override it. Moving the URL to another host stops passkeys registered on the old one, so the API answers `409` with code `passkeys_would_stop` until you confirm with `accept_passkey_reset` (CLI: `--accept-passkey-reset`, dashboard: a confirmation). Passkeys need a hostname, not an IP address.
 
 <Warning>
-If the https URL breaks later, set `APP_ALLOW_INSECURE_LOGIN=true` on the control plane and restart it to recover.
+If the https URL breaks later, sign in on the server itself, for example through an SSH tunnel to `http://localhost:8080`: a loopback request that no proxy forwarded is still accepted. Or set `APP_ALLOW_INSECURE_LOGIN=true` on the control plane and restart it to recover.
 </Warning>
 
 ### Abilities and roles

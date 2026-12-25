@@ -94,5 +94,22 @@
     "teamBadge": "Team",
     "save": "Save view"
   },
-  "sidebarPrimary": "Primary"
+  "sidebarPrimary": "Primary",
+  "pasteField": "Paste",
+  "effects": {
+    "label": "Visual effects: {{name}}",
+    "menu": "Visual effects",
+    "full": {
+      "name": "Full",
+      "hint": "Slow light and smooth steps"
+    },
+    "calm": {
+      "name": "Calm",
+      "hint": "Still pictures, short fades"
+    },
+    "simple": {
+      "name": "Simple",
+      "hint": "Plain page, no effects"
+    }
+  }
 }

@@ -1,14 +1,14 @@
 import { Suspense, useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { InfoGlassIcon } from '@thesvg/ui-react'
-import { Input } from '@/components/ui/input'
+import { UserGlassIcon, XGlassIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
 import { SaveStatus, type SaveState } from '@/components/ui/save-status'
-import { SettingRow } from '@/components/ui/setting-row'
-import { SettingsSection } from '@/components/ui/settings-section'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { MAX_DISPLAY_NAME } from '../account/profileLimits'
+import { ProfilePhotoControl } from '../account/ProfilePhotoControl'
+import { AuthInput, AuthInputAction } from '../auth/AuthInput'
 import { UserAvatar } from '../account/UserAvatar'
 import { useAutoSavePreferences } from '../account/useAutoSavePreferences'
 import { useUpdateDisplayName } from '../../queries/myAccess'
@@ -20,20 +20,45 @@ import { useSession } from '../../queries/security'
 
 function GravatarRow({ saved }: { saved: Preferences }) {
   const { t } = useTranslation('onboarding')
+  const { data: session } = useSession()
   const { draft, patch } = useAutoSavePreferences(saved)
   const id = useId()
   return (
-    <SettingRow
-      title={<label htmlFor={id}>{t('profile.gravatar')}</label>}
-      description={t('profile.gravatarHint')}
-    >
+    <div className="flex items-center gap-4 rounded-2xl bg-foreground/4 px-5 py-3">
+      <div className="min-w-0 flex-1">
+        <label htmlFor={id} className="text-base font-medium">
+          {t('profile.gravatar')}
+        </label>
+        <p className="text-sm text-muted-foreground">
+          {t('profile.gravatarHint')}
+        </p>
+      </div>
+      {draft.gravatar ? (
+        <UserAvatar
+          name={session.display_name || session.username}
+          seed={session.username}
+          email={session.username}
+          gravatar
+        />
+      ) : null}
       <Switch
         id={id}
         checked={draft.gravatar}
         onCheckedChange={(checked) => patch({ gravatar: checked })}
       />
-    </SettingRow>
+    </div>
   )
+}
+
+/** "maria.lopez@example.com" reads as "Maria Lopez"; null when the username already looks the same. */
+function nameFromUsername(username: string): string | null {
+  const name = (username.split('@')[0] ?? '')
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ')
+    .slice(0, MAX_DISPLAY_NAME)
+  return name === '' || name === username ? null : name
 }
 
 function ProfileFields() {
@@ -42,14 +67,21 @@ function ProfileFields() {
   const prefs = useQuery(preferencesQueryOptions())
   const update = useUpdateDisplayName()
   const [name, setName] = useState(session.display_name)
+  const [photoError, setPhotoError] = useState('')
   const nameId = useId()
 
   // Saved on blur, so Continue right after typing still keeps the name.
-  const commit = () => {
-    const next = name.trim()
+  const commit = (value: string) => {
+    const next = value.trim()
     if (next === '' || next === session.display_name) return
     update.mutate(next)
   }
+  const empty = name.trim() === ''
+  // Only while no real name was chosen: a new account starts with its username.
+  const suggestion =
+    empty || name.trim() === session.username
+      ? nameFromUsername(session.username)
+      : null
   const state: SaveState = update.isPending
     ? 'saving'
     : update.isError
@@ -58,48 +90,88 @@ function ProfileFields() {
         ? 'saved'
         : 'idle'
 
+  const hintId = `${nameId}-hint`
+
   return (
-    <SettingsSection
-      title={t('profile.section')}
-      actions={<SaveStatus state={state} />}
-    >
-      <SettingRow title={<label htmlFor={nameId}>{t('profile.name')}</label>}>
-        <Input
-          id={nameId}
-          value={name}
-          maxLength={MAX_DISPLAY_NAME}
-          autoComplete="name"
-          aria-invalid={update.isError}
-          onChange={(e) => setName(e.target.value)}
-          onBlur={commit}
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-5 rounded-2xl bg-foreground/4 p-5">
+        <ProfilePhotoControl
+          name={name || session.username}
+          username={session.username}
+          onError={setPhotoError}
         />
-      </SettingRow>
-      <SettingRow
-        title={t('profile.avatar')}
-        description={
-          <span className="inline-flex items-start gap-1">
-            <InfoGlassIcon
-              aria-hidden="true"
-              className="mt-px size-4 shrink-0"
-            />
-            {t('profile.avatarHint')}
-          </span>
-        }
-      >
-        <UserAvatar
-          name={name || session.display_name || session.username}
-          seed={session.username}
-          email={session.username}
-          gravatar={prefs.data?.gravatar ?? false}
-          size="lg"
-        />
-      </SettingRow>
+        <div className="min-w-0 flex-1 basis-64 space-y-1.5">
+          <div className="flex min-h-6 items-center justify-between gap-2">
+            <label htmlFor={nameId} className="text-base font-medium">
+              {t('profile.name')}
+            </label>
+            <SaveStatus state={state} />
+          </div>
+          <AuthInput
+            id={nameId}
+            icon={UserGlassIcon}
+            value={name}
+            maxLength={MAX_DISPLAY_NAME}
+            autoComplete="name"
+            aria-invalid={update.isError || empty}
+            aria-describedby={hintId}
+            valid={!empty && name.trim() === session.display_name}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={() => commit(name)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') commit(name)
+            }}
+            actions={
+              empty ? undefined : (
+                <AuthInputAction
+                  icon={XGlassIcon}
+                  label={t('field.clear')}
+                  onClick={() => {
+                    setName('')
+                    document.getElementById(nameId)?.focus()
+                  }}
+                />
+              )
+            }
+          />
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <p
+              id={hintId}
+              role="status"
+              className="text-sm text-muted-foreground"
+            >
+              {empty
+                ? t('profile.nameEmpty')
+                : t('profile.photoHint', { username: session.username })}
+            </p>
+            {suggestion && suggestion !== name.trim() ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  setName(suggestion)
+                  commit(suggestion)
+                }}
+              >
+                {t('profile.useName', { name: suggestion })}
+              </Button>
+            ) : null}
+          </div>
+          {photoError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {photoError}
+            </p>
+          ) : null}
+        </div>
+      </div>
       {prefs.data ? <GravatarRow saved={prefs.data} /> : null}
-    </SettingsSection>
+    </div>
   )
 }
 
-/** ProfileStep edits the display name and the Gravatar opt-in; the avatar colour is derived from the account. */
+/** ProfileStep edits the photo, the display name and the Gravatar opt-in. */
 export function ProfileStep() {
   return (
     <Suspense fallback={<Skeleton className="h-48 w-full" />}>

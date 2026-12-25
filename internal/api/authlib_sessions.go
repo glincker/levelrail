@@ -164,7 +164,8 @@ func (rt *Router) establishLibSession(w http.ResponseWriter, r *http.Request, us
 	if err != nil {
 		return fmt.Errorf("create session: %w", err)
 	}
-	if linkID := loginLinkFrom(r.Context()); linkID != "" {
+	linkID := loginLinkFrom(r.Context())
+	if linkID != "" {
 		sid, ok := rt.libSessions.SessionIDFor(r.Context(), token)
 		if !ok {
 			rt.libSessions.Revoke(r.Context(), token)
@@ -177,6 +178,9 @@ func (rt *Router) establishLibSession(w http.ResponseWriter, r *http.Request, us
 		}
 	}
 	rt.finishLibSession(w, r, user, token)
+	if linkID != "" {
+		rt.endMintingSession(r, user, linkID)
+	}
 	return nil
 }
 

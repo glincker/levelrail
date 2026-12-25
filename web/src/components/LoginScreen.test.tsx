@@ -114,19 +114,19 @@ describe('LoginScreen', () => {
     expect(screen.queryByLabelText('Setup token')).not.toBeInTheDocument()
   })
 
-  it('hides the setup admin account tab once an admin already exists', async () => {
+  it('hides the setup admin account link once an admin already exists', async () => {
     mockFetch(false)
     renderScreen()
     await findTitle('Sign in')
     await waitFor(() => {
       expect(
-        screen.queryByRole('tab', { name: 'Set up admin account' }),
+        screen.queryByRole('button', { name: 'Set up admin account' }),
       ).not.toBeInTheDocument()
     })
     expect(screen.getAllByLabelText('Username')).toHaveLength(1)
   })
 
-  it('shows no setup tab when the setup status cannot be read', async () => {
+  it('shows no setup link when the setup status cannot be read', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() => Promise.resolve(new Response('{}', { status: 500 }))),
@@ -134,7 +134,7 @@ describe('LoginScreen', () => {
     renderScreen()
     await findTitle('Sign in')
     expect(
-      screen.queryByRole('tab', { name: 'Set up admin account' }),
+      screen.queryByRole('button', { name: 'Set up admin account' }),
     ).not.toBeInTheDocument()
   })
 
@@ -142,12 +142,22 @@ describe('LoginScreen', () => {
     mockFetch(false)
     renderScreen('tok-from-installer')
     expect(await findTitle('Set up the admin account')).toBeInTheDocument()
-    expect(screen.getByLabelText('Setup token')).toHaveValue(
-      'tok-from-installer',
-    )
+    expect(screen.getByText('From your setup link')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Where do I find it?' }),
+    ).toHaveAttribute('aria-expanded', 'false')
     expect(
       screen.getByText('sudo /usr/local/bin/testbin setup-token'),
     ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Change' }))
+    const token = screen.getByLabelText('Setup token')
+    expect(token).toHaveValue('tok-from-installer')
+    expect(token).toHaveFocus()
+    // An admin already exists here, so signing in stays one click away.
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Switch to Sign in' }),
+    )
+    expect(await findTitle('Sign in')).toBeInTheDocument()
   })
 
   it('points a container install at the log link and docker exec', async () => {
@@ -171,10 +181,6 @@ describe('LoginScreen', () => {
     renderScreen()
     expect(await findTitle('Sign in')).toBeInTheDocument()
     expect(screen.queryByText(/recover-admin/)).toBeNull()
-    // The setup answer swaps the tabs out and remounts the sign-in step.
-    await waitFor(() => {
-      expect(screen.queryByRole('tab')).toBeNull()
-    })
     await userEvent.click(
       screen.getByRole('button', { name: /Locked out\?|lockedOut\.link/ }),
     )
@@ -207,10 +213,6 @@ describe('LoginScreen', () => {
     )
     renderScreen()
     await findTitle('Sign in')
-    // The setup answer swaps the tabs out and remounts the sign-in step.
-    await waitFor(() => {
-      expect(screen.queryByRole('tab')).toBeNull()
-    })
     await userEvent.click(
       screen.getByRole('button', { name: /Locked out\?|lockedOut\.link/ }),
     )
@@ -258,12 +260,21 @@ describe('LoginScreen', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('shows the brand panel beside the form', async () => {
-    renderScreen()
-    await findTitle('Sign in')
-    expect(
-      screen.getByRole('complementary', { name: /^About / }),
-    ).toBeInTheDocument()
+  it('keeps a return visit light and stages only the first admin', async () => {
+    const scene = () =>
+      screen
+        .getByRole('main')
+        .querySelector('[data-art]')
+        ?.getAttribute('data-art')
+    const first = renderScreen()
+    const title = await findTitle('Sign in')
+    expect(screen.getByRole('main')).toContainElement(title)
+    expect(scene()).toBeUndefined()
+    first.unmount()
+    mockFetch(true)
+    renderScreen('token-from-link')
+    await waitFor(() => expect(scene()).toBe('account'))
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
   })
 
   it('shows the approval panel when quick dev login is held for approval', async () => {

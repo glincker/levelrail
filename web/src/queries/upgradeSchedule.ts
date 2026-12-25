@@ -130,6 +130,26 @@ export type UpgradePolicyInput = Pick<
   | 'paused'
 > & { pause_days?: number; health_window_seconds?: number }
 
+/** policyInput turns a stored policy into a write body with some answers changed. */
+export function policyInput(
+  policy: UpgradePolicy,
+  over: Partial<UpgradePolicyInput>,
+): UpgradePolicyInput {
+  return {
+    mode: policy.mode,
+    window_cron: policy.window_cron,
+    window_duration_minutes: policy.window_duration_minutes,
+    timezone: policy.timezone,
+    min_release_age_days: policy.min_release_age_days,
+    notify_channel_ids: policy.notify_channel_ids,
+    paused: policy.paused,
+    ...(policy.health_window_seconds
+      ? { health_window_seconds: policy.health_window_seconds }
+      : {}),
+    ...over,
+  }
+}
+
 export const scheduleKeys = {
   schedule: () => [...updatesKeys.all, 'schedule'] as const,
   policy: () => [...updatesKeys.all, 'auto'] as const,

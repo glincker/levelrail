@@ -105,6 +105,7 @@ export function TerminalBlock({
   prompt = '$',
   footer,
   className,
+  wrap = false,
 }: {
   lines: TerminalLine[]
   /** Names the scroll region for assistive tech. */
@@ -113,6 +114,8 @@ export function TerminalBlock({
   /** Actions or status shown under the lines, inside the surface. */
   footer?: ReactNode
   className?: string
+  /** Breaks long commands onto more lines instead of scrolling sideways. */
+  wrap?: boolean
 }) {
   const commands = lines
     .filter((l) => l.kind === 'command')
@@ -130,7 +133,10 @@ export function TerminalBlock({
           role="group"
           tabIndex={0}
           aria-label={label}
-          className="min-w-0 flex-1 overflow-x-auto rounded-sm p-1 font-mono text-xs leading-5 whitespace-pre selection:bg-glinr-code-selection focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className={cn(
+            'min-w-0 flex-1 overflow-x-auto rounded-sm p-1 font-mono text-xs leading-5 selection:bg-glinr-code-selection focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+            wrap ? 'wrap-anywhere whitespace-pre-wrap' : 'whitespace-pre',
+          )}
         >
           <code>
             {lines.map((line, i) => (

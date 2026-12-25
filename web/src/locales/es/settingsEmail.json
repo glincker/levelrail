@@ -482,5 +482,15 @@
     "provider": "Enviar a través de",
     "title": "Comprobación de entrega",
     "to": "Enviar a"
+  },
+  "senderAdvice": {
+    "domain": "{{service}} solo envía desde un dominio que verifiques allí, y {{domain}} es tuyo.",
+    "noDomain": "{{service}} solo envía desde un dominio que verifiques allí. Este servidor aún no tiene dominio propio, así que escribe una dirección del tuyo.",
+    "mailbox": "{{service}} solo envía como el buzón con sesión iniciada o uno de sus alias.",
+    "smtp": "La mayoría de los servidores de correo esperan la dirección con la que inicias sesión.",
+    "subdomain": "Un subdominio de correo como {{subdomain}} mantiene separada la reputación de {{domain}}.",
+    "rejected": "{{service}} rechazará el correo de {{domain}}: no puedes verificar ese dominio allí.",
+    "verify": "Verifica tu dominio en {{service}}",
+    "preview": "Así lo muestra la bandeja de entrada"
   }
 }

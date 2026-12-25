@@ -4,7 +4,6 @@
     "description": "Liefern Sie dieses Dashboard und Ihre Apps über HTTPS mit einem echten Let's-Encrypt-Zertifikat aus. Beim Registrar ist nichts zu konfigurieren.",
     "compactHint": "Solange es nicht aktiv ist, markieren Browser Ihre Adressen als nicht sicher.",
     "setUp": "Einrichten",
-    "noPublicIp": "Die öffentliche IP-Adresse dieses Servers ist unbekannt, daher kann kein Hostname ohne DNS erstellt werden. Speichern Sie sie in der Karte „Serveradresse“ auf der Seite „Domains“ oder verwenden Sie unten eine eigene Domain.",
     "httpSignInNote": "Melden Sie sich danach über die HTTPS-Adresse an.",
     "emailLabel": "E-Mail für Zertifikatshinweise",
     "emailHelp": "Jedes Postfach, das Sie lesen, funktioniert. Zertifikate sind kostenlos und erneuern sich von selbst: Let's Encrypt schreibt Ihnen nur, wenn eines bald abläuft und nicht erneuert werden konnte.",
@@ -25,18 +24,21 @@
     "dashboardUrlFailed": "Die Dashboard-URL konnte nicht gespeichert werden.",
     "failedTitle": "Es konnte kein Zertifikat abgerufen werden",
     "enableFailed": "HTTPS konnte nicht aktiviert werden.",
-    "noHostnameKnownIp": "Die öffentliche IP-Adresse dieses Servers ist {{ip}}, aber es gibt noch keinen DNS-freien Hostnamen. Setze APP_PUBLIC_HOST auf diese IP und starte neu, oder nutze unten deine eigene Domain.",
     "issuedDetailOwn": "Ausgestellt von {{issuer}}, läuft am {{date}} ab. Es stammt aus dem Bibliothekszertifikat {{name}}: Lade vor Ablauf eine neue Version hoch.",
     "openTunnel": "Tunnel einrichten",
-    "openAddress": "Adresskarte öffnen",
-    "natNote": "Dieser Server steht hinter NAT: Der IP-Name funktioniert nur, wenn die Ports 80 und 443 ihn erreichen. Die Alternative ist ein Tunnel."
+    "natNote": "Dieser Server steht hinter NAT: Der IP-Name funktioniert nur, wenn die Ports 80 und 443 ihn erreichen. Die Alternative ist ein Tunnel.",
+    "needsAddress": "Der kostenlose Name entsteht aus der öffentlichen IP-Adresse dieses Servers. Speichern Sie sie hier, ohne Neustart.",
+    "publicIp": "Öffentliche IP-Adresse",
+    "useAddress": "Diese Adresse verwenden",
+    "addressNotPublic": "Gespeichert, aber aus dieser Adresse lässt sich kein kostenloser Name bilden. Nutzen Sie eine eigene Domain oder einen Tunnel."
   },
   "hint": {
     "unreachable": "Let's Encrypt konnte diesen Server auf Port 80 nicht erreichen. Öffnen Sie die Ports 80 und 443 in Ihrer Firewall und in der Sicherheitsgruppe Ihres Cloud-Anbieters und versuchen Sie es dann erneut.",
     "rate_limited": "Let's Encrypt begrenzt die Rate für diesen Hostnamen. Warten Sie vor einem neuen Versuch und verwenden Sie beim Debuggen Staging.",
     "dns": "Der Hostname wurde nicht zu diesem Server aufgelöst. Prüfen Sie, ob die erkannte öffentliche IP korrekt ist.",
     "caa": "Ein CAA-DNS-Eintrag verbietet Let's Encrypt die Ausstellung für diesen Hostnamen.",
-    "unknown": "Let's Encrypt hat die Anfrage abgelehnt. Die vollständige Antwort steht unten und im Log der Control Plane."
+    "unknown": "Let's Encrypt hat die Anfrage abgelehnt. Die vollständige Antwort steht unten und im Log der Control Plane.",
+    "other_proxy": "Auf Port 80 hat ein anderer Webserver oder Proxy geantwortet. Stoppen Sie ihn oder richten Sie den Namen auf diesen Server und versuchen Sie es erneut."
   },
   "fallback": {
     "title": "Automatische App-Hostnamen",

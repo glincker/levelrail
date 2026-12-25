@@ -75,3 +75,29 @@ func TestRun_SettingsDashboardURL_SetAcceptsPasskeyReset(t *testing.T) {
 	}
 	runCLIExpectOK(t, append(args, "--accept-passkey-reset"))
 }
+
+func TestRun_SettingsDashboardURL_SetAcceptsUnverified(t *testing.T) {
+	setTestHome(t, t.TempDir())
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		w.Header().Set("Content-Type", "application/json")
+		if body["accept_unverified"] != true {
+			w.WriteHeader(http.StatusConflict)
+			_, _ = w.Write([]byte(`{"error":"cannot check nas.local","code":"dashboard_url_unverified"}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"dashboard_url":"https://nas.local"}`))
+	}))
+	defer srv.Close()
+
+	args := []string{"settings", "dashboard-url", "set", "--url", "https://nas.local", "--api-url", srv.URL}
+	var stdout, stderr strings.Builder
+	if code := run("levelrail-cli", args, &stdout, &stderr, func(string) (string, bool) { return "", false }); code == 0 {
+		t.Fatal("set succeeded without the confirmation")
+	}
+	if !strings.Contains(stderr.String(), "--accept-unverified") {
+		t.Errorf("stderr = %q", stderr.String())
+	}
+	runCLIExpectOK(t, append(args, "--accept-unverified"))
+}

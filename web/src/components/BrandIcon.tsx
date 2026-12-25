@@ -5,7 +5,7 @@ import {
   type ComponentType,
   type SVGProps,
 } from 'react'
-import { DARK_MARK_CLASS } from './brandDarkMarks'
+import { DARK_MARK_CLASS, WHITE_MARKS } from './brandDarkMarks'
 
 // Brand/service marks sourced from @thesvg/react, each its own lazy chunk so
 // a page only downloads the marks it renders. Distinct from the UI icons in @thesvg/ui-react
@@ -161,6 +161,9 @@ const BRAND_ICON_NAME_LIST = [
   'lark',
   'gotify',
   'matrix-org',
+  'matrix',
+  'twilio',
+  'alibabacloud',
   'zulip',
   'doppler',
   'infisical',
@@ -331,6 +334,11 @@ export function BrandIcon({
   const className = [
     props.className,
     monoLogo || onLight ? '' : DARK_MARK_CLASS[name],
+    !monoLogo && WHITE_MARKS.has(name)
+      ? onLight
+        ? 'brightness-0'
+        : 'brightness-0 dark:brightness-100'
+      : '',
   ]
     .filter(Boolean)
     .join(' ')

@@ -365,7 +365,28 @@
     "exists": "Ein Admin-Konto existiert bereits",
     "switchToSignIn": "Zur Anmeldung wechseln",
     "submit": "Admin-Konto erstellen",
-    "submitting": "Konto wird erstellt..."
+    "submitting": "Konto wird erstellt...",
+    "tokenFromLink": "Aus Ihrem Link",
+    "tokenChange": "Ändern",
+    "tokenHelp": "Wo finde ich es?",
+    "tokenPaste": "Token oder Einrichtungslink einfügen",
+    "tokenPlaceholder": "Token oder ganzen Einrichtungslink einfügen",
+    "pasteFailed": "Der Browser hat die Zwischenablage blockiert. Fügen Sie per Tastatur ein.",
+    "usernameSuggestions": "Vorgeschlagene Benutzernamen",
+    "usernameHint": "Eine E-Mail-Adresse geht auch, dann können Sie das Passwort per E-Mail zurücksetzen.",
+    "usernameCharacters": "Keine Leerzeichen oder unsichtbaren Zeichen",
+    "usernameLong": "Höchstens {{max}} Zeichen",
+    "generate": "Starkes Passwort erzeugen",
+    "generated": "Starkes Passwort eingetragen. Speichern Sie es, bevor Sie fortfahren.",
+    "generatedCopy": "Passwort kopieren",
+    "strength": {
+      "label": "Passwortstärke",
+      "level0": "Leer",
+      "level1": "Schwach",
+      "level2": "Mittel",
+      "level3": "Gut",
+      "level4": "Stark"
+    }
   },
   "invite": {
     "title": "Sie sind zu {{name}} eingeladen",
@@ -393,5 +414,10 @@
     "used": "Sie wurde angenommen oder zurückgezogen. Wenn Sie bereits ein Passwort festgelegt haben, melden Sie sich an.",
     "existsTitle": "Sie haben bereits ein Konto",
     "exists": "Für diese E-Mail-Adresse gibt es bereits ein Konto. Melden Sie sich stattdessen an."
+  },
+  "welcome": {
+    "title": "Willkommen bei {{name}}",
+    "line": "Dein Server ist bereit. Bringen wir etwas Eigenes darauf.",
+    "start": "Loslegen"
   }
 }

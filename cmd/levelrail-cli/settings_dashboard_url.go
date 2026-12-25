@@ -44,7 +44,7 @@ func runSettingsDashboardURL(prog string, args []string, stdout, stderr io.Write
 func settingsDashboardURLUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s settings dashboard-url get [flags]
-  %[1]s settings dashboard-url set --url URL [--accept-passkey-reset] [flags]
+  %[1]s settings dashboard-url set --url URL [--accept-passkey-reset] [--accept-unverified] [flags]
   %[1]s settings dashboard-url fix [flags]
 
 fix switches the URL to https on the primary domain once that domain
@@ -57,17 +57,21 @@ the control plane to recover). Pass --url "" to clear it.
 
 Passkeys are bound to the host of this URL. Moving to another host stops
 the registered ones, so set refuses until you pass --accept-passkey-reset.
+
+An https URL is checked first. For a private name, another port or your own
+proxy, which the server cannot check, pass --accept-unverified.
 `, prog)
 }
 
 func runSettingsDashboardURLSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "settings dashboard-url set", "print the updated setting as JSON to stdout and nothing else", stderr)
 	var dashboardURL string
-	var acceptReset bool
+	var acceptReset, acceptUnverified bool
 	fs.StringVar(&dashboardURL, "url", "", "public dashboard URL, e.g. https://dash.example.com (empty clears it)")
 	fs.BoolVar(&acceptReset, "accept-passkey-reset", false, "save even if registered passkeys stop working and must be added again")
+	fs.BoolVar(&acceptUnverified, "accept-unverified", false, "save an https address the server cannot check itself")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings dashboard-url set --url URL [--accept-passkey-reset] [flags]\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s settings dashboard-url set --url URL [--accept-passkey-reset] [--accept-unverified] [flags]\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -75,11 +79,16 @@ func runSettingsDashboardURLSet(prog string, args []string, stdout, stderr io.Wr
 		return exitCode
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	res, err := client.SaveDashboardURL(context.Background(), apiclient.DashboardURLUpdate{DashboardURL: dashboardURL, AcceptPasskeyReset: acceptReset})
+	res, err := client.SaveDashboardURL(context.Background(), apiclient.DashboardURLUpdate{DashboardURL: dashboardURL, AcceptPasskeyReset: acceptReset, AcceptUnverified: acceptUnverified})
 	if err != nil {
 		var apiErr *apiError
-		if !jsonOut && errors.As(err, &apiErr) && apiErr.Code == apiclient.CodePasskeysWouldStop {
-			_, _ = fmt.Fprintln(stderr, "Nothing was saved. To go ahead, run the same command with --accept-passkey-reset.")
+		if !jsonOut && errors.As(err, &apiErr) {
+			switch apiErr.Code {
+			case apiclient.CodePasskeysWouldStop:
+				_, _ = fmt.Fprintln(stderr, "Nothing was saved. To go ahead, run the same command with --accept-passkey-reset.")
+			case apiclient.CodeDashboardURLUnverified:
+				_, _ = fmt.Fprintln(stderr, "Nothing was saved. To go ahead, run the same command with --accept-unverified.")
+			}
 		}
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set dashboard url: %w", err))
 	}

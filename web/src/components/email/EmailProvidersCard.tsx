@@ -330,7 +330,10 @@ type Flow =
 export function EmailProvidersCard({
   sharedFrom,
   sesRegions,
-}: Readonly<{ sharedFrom: string; sesRegions: string[] }>) {
+}: Readonly<{
+  sharedFrom: string
+  sesRegions: string[]
+}>) {
   const { t } = useTranslation('settingsEmail')
   const { data, isPending, isError, error, refetch } = useEmailProviders()
   const [flow, setFlow] = useState<Flow | null>(null)

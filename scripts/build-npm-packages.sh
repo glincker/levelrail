@@ -95,6 +95,8 @@ done
 
 cp "$root/deploy/packaging/npm/levelrail-cli.js" "$main/bin/levelrail-cli.js"
 chmod 755 "$main/bin/levelrail-cli.js"
+cp "$root/deploy/packaging/npm/lrail.js" "$main/bin/lrail.js"
+chmod 755 "$main/bin/lrail.js"
 cp "$root/deploy/packaging/npm/README.md" "$main/README.md"
 cp "$root/LICENSE" "$main/LICENSE"
 deps="${deps%,
@@ -111,7 +113,7 @@ cat >"$main/package.json" <<EOF
   "bugs": { "url": "https://github.com/glincker/levelrail/issues" },
   ${keywords}
   "publishConfig": { "access": "public", "provenance": true },
-  "bin": { "levelrail-cli": "bin/levelrail-cli.js" },
+  "bin": { "levelrail-cli": "bin/levelrail-cli.js", "lrail": "bin/lrail.js" },
   "files": ["bin", "README.md", "LICENSE"],
   "optionalDependencies": {
 ${deps}

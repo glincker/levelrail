@@ -40,6 +40,10 @@ vi.mock('../ThemeProvider', () => ({
   useTheme: () => ({ theme: 'system', setTheme: vi.fn() }),
 }))
 
+vi.mock('../account/ProfilePhotoControl', () => ({
+  ProfilePhotoControl: () => null,
+}))
+
 import { ProfileStep } from './ProfileStep'
 
 beforeEach(() => {
@@ -63,6 +67,20 @@ describe('ProfileStep', () => {
     fireEvent.change(input, { target: { value: '  ' } })
     fireEvent.blur(input)
     expect(updateName).not.toHaveBeenCalled()
+  })
+
+  it('says why a cleared name needs one and offers the one from the username', async () => {
+    render(<ProfileStep />, { wrapper: Wrap })
+    fireEvent.click(await screen.findByRole('button', { name: 'Clear' }))
+    expect(screen.getByText(/Add a name/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Use Ada' }))
+    expect(updateName).toHaveBeenCalledWith('Ada')
+  })
+
+  it('leaves the theme to the appearance step', async () => {
+    render(<ProfileStep />, { wrapper: Wrap })
+    await screen.findByRole('switch', { name: 'Use Gravatar' })
+    expect(screen.queryByRole('radiogroup')).toBeNull()
   })
 
   it('keeps Gravatar off until switched on, then saves it', async () => {

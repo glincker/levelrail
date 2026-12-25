@@ -76,14 +76,11 @@
       "title": "Convite criado",
       "copy": "Copiar link",
       "done": "Concluir",
-      "showFull": "Mostrar link completo",
-      "hideFull": "Ocultar link completo",
       "email": "Enviar por e-mail",
       "share": "Compartilhar",
       "shareSubject": "Seu convite",
       "shareText": "Use este link para aceitar seu convite:",
       "expires": "Expira {{when}}",
-      "expiresExact": "Expira em {{date}}",
       "localOnly": "{{host}} é um endereço de rede privada. Somente quem está nessa rede pode abrir este link.",
       "plainHttp": "Este link usa HTTP sem criptografia.",
       "setDomain": "Definir domínio do painel",
@@ -95,8 +92,27 @@
         "sent": "E-mail de convite enviado para {{email}}.",
         "failed": "O e-mail de convite para {{email}} falhou. Compartilhe o link você mesmo.",
         "setup": "Configurar e-mail",
-        "log": "Abrir log de e-mail"
-      }
+        "log": "Abrir log de e-mail",
+        "notSent": "Nenhum e-mail foi enviado para este convite. Compartilhe o link ou envie por e-mail agora.",
+        "noRecord": "O log de e-mail não tem nenhuma mensagem para {{email}} sobre este convite.",
+        "noAccess": "Esta conta não pode ver se um e-mail foi enviado para {{email}}."
+      },
+      "qr": "Mostrar código QR",
+      "qrLabel": "Código QR do link de convite para {{email}}",
+      "qrHint": "Escaneie para abrir o convite em um celular."
+    },
+    "createLink": "Criar link",
+    "creatingLink": "Criando link...",
+    "linkOnly": "O e-mail não está configurado, então você recebe um link para compartilhar.",
+    "exists": "{{email}} já tem um convite aberto. Envie de novo ou revogue abaixo.",
+    "row": {
+      "details": "Detalhes do convite para {{email}}",
+      "copy": "Copiar link para {{email}}",
+      "linkGone": "O link só foi exibido na criação do convite.",
+      "sendNow": "Enviar por e-mail",
+      "sendAgain": "Enviar de novo",
+      "replaces": "Um novo link substitui o anterior.",
+      "revokeConfirm": "Revogar agora"
     }
   },
   "moveNode": {

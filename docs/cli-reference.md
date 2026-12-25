@@ -2644,7 +2644,7 @@ levelrail-cli settings edge get [flags]
 levelrail-cli settings edge set [--trusted-proxies LIST] [--confirm-weakening] [--max-body SIZE] [--max-header SIZE] [--read-header-timeout DUR] [--idle-timeout DUR] [flags]
 levelrail-cli settings edge fix [flags]
 levelrail-cli settings dashboard-url get [flags]
-levelrail-cli settings dashboard-url set --url URL [--accept-passkey-reset] [flags]
+levelrail-cli settings dashboard-url set --url URL [--accept-passkey-reset] [--accept-unverified] [flags]
 levelrail-cli settings dashboard-url fix [flags]
 levelrail-cli settings runtime list [flags]
 levelrail-cli settings runtime get KEY [flags]
@@ -2667,7 +2667,7 @@ levelrail-cli settings ai-assistant get|providers|use|fallback|usage [flags]
 - `ingress get` shows the primary domain, ACME settings, the automatic hostname toggle and the detected public address. `ingress set` changes them (`--primary-domain`, `--acme-enabled`, `--acme-email`, `--acme-directory-url`, `--fallback-domains=false`, `--hsts-enabled`, `--apps-base-domain`, `--dns-cname-target`, `--dns-ttl`, `--dns-proxied`); flags you leave out keep their current value.
 - `ingress https status` shows whether the dashboard's free sslip.io HTTPS is off, pending, issued or failed. `ingress https enable` points the dashboard at `<dashed-ip>.sslip.io` and issues a real Let's Encrypt certificate for it, with no DNS setup. `--email` defaults to your admin account email. Plain HTTP sign-in stops once the https dashboard URL is saved.
 - `edge get|set|fix` shows and changes request limits and the trusted proxy list; `fix` detects the proxy in front of this server and trusts it. `levelrail-cli ingress-limits show|set|clear APP` is the per-app request body cap. See [Domains and ingress](/domains-and-ingress#edge-limits-client-ips-and-failover).
-- `dashboard-url set` sets the public dashboard URL; once it is `https://`, sign in over plain HTTP is refused (`--url ""` clears it).
+- `dashboard-url set` sets the public dashboard URL; once it is `https://`, sign in over plain HTTP is refused (`--url ""` clears it). An https URL is checked first; `--accept-unverified` saves a private name, another port or your own proxy, which the server cannot check.
 - `dashboard-url fix` switches the URL to `https://` on the primary domain once it answers over https with a valid certificate. The same Fix button sits in Settings, General (Settings health) and Security. CLI and MCP gating of beta features follows the Settings switches (`APP_EXPERIMENTAL` stays an override).
 - `ssh-keys` lists, adds and removes account SSH public keys (Settings, SSH keys); only the public half is stored, a private key is refused, and adds and removals are audited without the key text.
 - `brand` edits the dashboard name, accent colors, logo and links on top of the brand file; an empty value inherits the file again and `--reset` clears every edit. `deploy-url-copies` sets whether retained deploy copies are off, private (suspended, no public host or certificate, the default) or public; a stored value wins over `APP_DEPLOY_URL_COPIES` and applies without a restart. `updates` configures the release channel and auto update checking. `deploy-freeze` manages fleet wide freeze windows; per app windows are under `apps freeze`.

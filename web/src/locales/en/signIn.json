@@ -365,7 +365,28 @@
     "exists": "An admin account already exists",
     "switchToSignIn": "Switch to Sign in",
     "submit": "Create admin account",
-    "submitting": "Creating account..."
+    "submitting": "Creating account...",
+    "tokenFromLink": "From your setup link",
+    "tokenChange": "Change",
+    "tokenHelp": "Where do I find it?",
+    "tokenPaste": "Paste token or setup link",
+    "tokenPlaceholder": "Paste the token or the whole setup link",
+    "pasteFailed": "The browser blocked the clipboard. Paste with the keyboard instead.",
+    "usernameSuggestions": "Suggested usernames",
+    "usernameHint": "An email address works too, and lets you reset the password by email.",
+    "usernameCharacters": "No spaces or hidden characters",
+    "usernameLong": "At most {{max}} characters",
+    "generate": "Generate a strong password",
+    "generated": "Strong password filled in. Save it before you continue.",
+    "generatedCopy": "Copy password",
+    "strength": {
+      "label": "Password strength",
+      "level0": "Empty",
+      "level1": "Weak",
+      "level2": "Fair",
+      "level3": "Good",
+      "level4": "Strong"
+    }
   },
   "invite": {
     "title": "You're invited to {{name}}",
@@ -393,5 +414,10 @@
     "used": "It has been accepted or withdrawn. If you already set a password, sign in.",
     "existsTitle": "You already have an account",
     "exists": "An account with this email already exists. Sign in instead."
+  },
+  "welcome": {
+    "title": "Welcome to {{name}}",
+    "line": "Your server is ready. Let's put something of yours on it.",
+    "start": "Start"
   }
 }

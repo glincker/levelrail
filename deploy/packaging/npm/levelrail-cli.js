@@ -2,6 +2,7 @@
 "use strict";
 
 const { spawnSync } = require("node:child_process");
+const path = require("node:path");
 
 const OS = { linux: "linux", darwin: "darwin", win32: "windows" };
 const ARCH = { x64: "amd64", arm64: "arm64" };
@@ -11,10 +12,13 @@ function binaryPath() {
   const os = OS[process.platform];
   const arch = ARCH[process.arch];
   if (!os || !arch) {
-    throw new Error(`levelrail-cli has no build for ${process.platform}/${process.arch}`);
+    throw new Error(
+      `levelrail-cli has no build for ${process.platform}/${process.arch}`,
+    );
   }
   const pkg = `levelrail-cli-${os}-${arch}`;
-  const file = process.platform === "win32" ? "levelrail-cli.exe" : "levelrail-cli";
+  const file =
+    process.platform === "win32" ? "levelrail-cli.exe" : "levelrail-cli";
   try {
     return require.resolve(`${pkg}/bin/${file}`);
   } catch {
@@ -32,7 +36,11 @@ try {
   process.exit(1);
 }
 
+// The binary names itself after argv0, so pass on which of the two names was typed.
+const invoked = path.basename(process.argv[1] || "").replace(/\.js$/, "");
+
 const result = spawnSync(bin, process.argv.slice(2), {
+  argv0: invoked === "lrail" ? "lrail" : "levelrail-cli",
   stdio: "inherit",
   env: { ...process.env, LEVELRAIL_CLI_INSTALL_METHOD: "npm" },
 });

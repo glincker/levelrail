@@ -246,7 +246,7 @@ export function DatabaseFlow({
         <DialogTitle>{t('flow.title')}</DialogTitle>
         <DialogDescription>{t('flow.description')}</DialogDescription>
       </ModalHeader>
-      <div className="-mx-(--glinr-dialog-pad) min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-(--glinr-dialog-pad)">
+      <div className="min-w-0">
         <RecommendFirstShell
           bare
           label={t('flow.title')}

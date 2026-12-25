@@ -106,5 +106,10 @@
     "fallback": "Stelle sicher, dass sich jedes Konto anders anmelden kann, zum Beispiel mit einem Passwort.",
     "confirm": "Trotzdem speichern",
     "cancel": "Abbrechen"
+  },
+  "urlUnverified": {
+    "title": "Diese Adresse konnte nicht geprüft werden",
+    "body": "Der Server kann nicht nachweisen, dass diese Adresse zu diesem Dashboard führt. Falls nicht, funktionieren Links und Anmeldung für niemanden mehr.",
+    "recovery": "Falls die Adresse einmal ausfällt, melden Sie sich über einen SSH-Tunnel zu localhost auf dem Server an oder setzen Sie dort APP_ALLOW_INSECURE_LOGIN=true und starten Sie neu."
   }
 }

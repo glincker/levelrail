@@ -15,6 +15,9 @@ const (
 	onboardingEventUpdated = "onboarding.updated"
 	onboardingEventReset   = "onboarding.reset"
 	onboardingStepMaxLen   = 64
+
+	onboardingCardSetup    = "setup"
+	onboardingCardWhatsNew = "whats_new"
 )
 
 // userOnboardingStore is the slice of the store the per-user onboarding routes need.
@@ -37,6 +40,8 @@ type meOnboardingResource struct {
 	NextMilestone string     `json:"next_milestone"`
 	RestoreDue    bool       `json:"restore_due"`
 	AutoOpen      bool       `json:"auto_open"`
+	// Card names the setup card the dashboard offers: setup, whats_new or none.
+	Card string `json:"card"`
 }
 
 type meOnboardingRequest struct {
@@ -60,6 +65,20 @@ func (rt *Router) onboardingEnabled(r *http.Request) bool {
 	return rt.runtimeSettings.Bool(r.Context(), runtimesettings.KeyOnboardingEnabled)
 }
 
+// onboardingCard picks the dashboard card; an older account is offered the flow once and never again.
+func onboardingCard(enabled bool, o store.UserOnboarding) string {
+	switch {
+	case !enabled || o.State == store.UserOnboardingCompleted || o.State == store.UserOnboardingDismissed:
+		return ""
+	case o.AutoOpen:
+		return onboardingCardSetup
+	case o.WhatsNew:
+		return onboardingCardWhatsNew
+	default:
+		return ""
+	}
+}
+
 // meOnboardingBody builds the response with one setup guide derive for the milestone.
 func (rt *Router) meOnboardingBody(r *http.Request, o store.UserOnboarding) meOnboardingResource {
 	out := meOnboardingResource{
@@ -69,6 +88,7 @@ func (rt *Router) meOnboardingBody(r *http.Request, o store.UserOnboarding) meOn
 	// Snoozed or finished flows never reopen on their own.
 	out.AutoOpen = out.Enabled && o.AutoOpen &&
 		(o.State == store.UserOnboardingNotStarted || o.State == store.UserOnboardingInProgress)
+	out.Card = onboardingCard(out.Enabled, o)
 	if rt.setupGuide == nil {
 		return out
 	}

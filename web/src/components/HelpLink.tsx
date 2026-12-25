@@ -27,6 +27,8 @@ interface HelpLinkProps {
   className?: string
   /** Icon variant only: also show the label as visible text below the sm breakpoint. */
   labelOnMobile?: boolean
+  /** Keeps the page open, for flows that would lose their place. */
+  newTab?: boolean
 }
 
 interface ResolvedHelpLink {
@@ -64,12 +66,14 @@ export function HelpLink({
   variant = 'icon',
   className,
   labelOnMobile = false,
+  newTab = false,
 }: HelpLinkProps) {
   const brand = useBrand()
   const resolved = resolveHelpLink(path, brand.DocsURL)
   if (!resolved) return null
   const { href, external } = resolved
-  const externalProps = external ? { target: '_blank', rel: 'noreferrer' } : {}
+  const externalProps =
+    external || newTab ? { target: '_blank', rel: 'noreferrer' } : {}
 
   if (variant === 'inline') {
     return (

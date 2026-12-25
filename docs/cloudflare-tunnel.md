@@ -108,7 +108,7 @@ levelrail-cli cloudflare-tunnel routes
 levelrail-cli cloudflare-tunnel check app.example.com
 ```
 
-`check` requests the public hostname and explains the answer: `502` the service is unreachable, `1033` or `530` no connector is running, `404` the tunnel has no route for that name. It only requests public addresses.
+`check` requests the public hostname and explains the answer: `502` the service is unreachable, `1033` or `530` no connector is running, `404` the tunnel has no route for that name. It only requests public addresses. `this_server` in the JSON answer is true only when the request arrived at this Levelrail instance over `https` and the name is the primary domain or a tunnel route to the dashboard, so an app hostname never counts; first run setup checks it before it offers to move you to the new address.
 
 Cloudflare's free certificate covers the zone and one subdomain level, so `*.sub.example.com` is not covered. An `https` service given by IP address needs **Origin Server Name** or **No TLS Verify** in the route settings.
 

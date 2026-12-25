@@ -7,6 +7,12 @@ description: "Install levelrail-cli on macOS, Linux or Windows, or run it from n
 
 Install `levelrail-cli` on your own machine and point it at a running Levelrail server. It signs in over the network, so you need no SSH key and no inbound port on the server.
 
+## Two names, one program
+
+Both `levelrail-cli` and the shorter `lrail` work, and help and tab completion use the name you typed. The install scripts, Homebrew, npm, Scoop, the AUR and Nix files and the Linux packages set up `lrail` for you. They do not overwrite an `lrail` that belongs to something else.
+
+winget, `go install` and a direct download give you only `levelrail-cli`. To add the short name there, run `alias lrail=levelrail-cli` or link it yourself.
+
 ## Prerequisites
 
 - **A running Levelrail server.** See [Installing](/installing) if you do not have one yet.

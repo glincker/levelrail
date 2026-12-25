@@ -95,5 +95,22 @@
     "teamBadge": "Équipe",
     "save": "Enregistrer la vue"
   },
-  "sidebarPrimary": "Primary"
+  "sidebarPrimary": "Primary",
+  "pasteField": "Coller",
+  "effects": {
+    "label": "Effets visuels : {{name}}",
+    "menu": "Effets visuels",
+    "full": {
+      "name": "Complets",
+      "hint": "Lumière lente et étapes fluides"
+    },
+    "calm": {
+      "name": "Calmes",
+      "hint": "Images fixes, fondus courts"
+    },
+    "simple": {
+      "name": "Simple",
+      "hint": "Page sobre, sans effets"
+    }
+  }
 }

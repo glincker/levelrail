@@ -4,7 +4,6 @@
     "description": "Servez ce tableau de bord et vos apps en HTTPS avec un vrai certificat Let's Encrypt. Rien à configurer chez un registrar.",
     "compactHint": "Tant qu'il n'est pas activé, les navigateurs signalent vos adresses comme non sécurisées.",
     "setUp": "Configurer",
-    "noPublicIp": "L'adresse IP publique de ce serveur est inconnue, impossible de créer un nom sans DNS. Enregistrez-la dans la carte d'adresse du serveur sur la page Domaines, ou utilisez votre propre domaine ci-dessous.",
     "httpSignInNote": "Une fois activé, connectez-vous via l'adresse https.",
     "emailLabel": "E-mail pour les avis de certificat",
     "emailHelp": "N'importe quelle boîte que vous lisez convient. Les certificats sont gratuits et se renouvellent seuls : Let's Encrypt ne vous écrit que si l'un d'eux est sur le point d'expirer et n'a pas pu se renouveler.",
@@ -25,18 +24,21 @@
     "dashboardUrlFailed": "Impossible d'enregistrer l'URL du tableau de bord.",
     "failedTitle": "Impossible d'obtenir un certificat",
     "enableFailed": "Impossible d'activer HTTPS.",
-    "noHostnameKnownIp": "L'adresse IP publique de ce serveur est {{ip}}, mais il n'a pas encore de nom d'hôte sans DNS. Définissez APP_PUBLIC_HOST sur cette IP et redémarrez, ou utilisez votre propre domaine ci-dessous.",
     "issuedDetailOwn": "Émis par {{issuer}}, expire le {{date}}. Il provient du certificat de la bibliothèque {{name}} : importez une nouvelle version avant son expiration.",
     "openTunnel": "Configurer un tunnel",
-    "openAddress": "Ouvrir la carte d'adresse",
-    "natNote": "Ce serveur est derrière un NAT : le nom basé sur l'IP ne fonctionne que si les ports 80 et 443 l'atteignent. L'alternative est un tunnel."
+    "natNote": "Ce serveur est derrière un NAT : le nom basé sur l'IP ne fonctionne que si les ports 80 et 443 l'atteignent. L'alternative est un tunnel.",
+    "needsAddress": "Le nom gratuit est créé à partir de l’adresse IP publique de ce serveur. Enregistrez-la ici, sans redémarrage.",
+    "publicIp": "Adresse IP publique",
+    "useAddress": "Utiliser cette adresse",
+    "addressNotPublic": "Enregistrée, mais aucun nom gratuit ne peut en être tiré. Utilisez votre domaine ou un tunnel."
   },
   "hint": {
     "unreachable": "Let's Encrypt n'a pas pu joindre ce serveur sur le port 80. Ouvrez les ports 80 et 443 dans votre pare-feu et dans le groupe de sécurité de votre fournisseur cloud, puis réessayez.",
     "rate_limited": "Let's Encrypt limite le débit pour ce nom d'hôte. Attendez avant de réessayer, et utilisez le staging pendant le débogage.",
     "dns": "Le nom d'hôte ne s'est pas résolu vers ce serveur. Vérifiez que l'IP publique détectée est correcte.",
     "caa": "Un enregistrement DNS CAA interdit à Let's Encrypt d'émettre pour ce nom d'hôte.",
-    "unknown": "Let's Encrypt a refusé la requête. La réponse complète est ci-dessous et dans le log du control plane."
+    "unknown": "Let's Encrypt a refusé la requête. La réponse complète est ci-dessous et dans le log du control plane.",
+    "other_proxy": "Un autre serveur web ou proxy a répondu sur le port 80. Arrêtez-le ou faites pointer le nom vers ce serveur, puis réessayez."
   },
   "fallback": {
     "title": "Noms d'hôte automatiques des apps",
