@@ -26,17 +26,18 @@ type templateServiceOut struct {
 }
 
 type deployTemplateOutput struct {
-	App        string               `json:"app"`
-	Services   []templateServiceOut `json:"services"`
-	SecretKeys []string             `json:"secret_keys,omitempty" jsonschema:"names only, never values"`
-	Reveal     string               `json:"reveal,omitempty"`
-	Notices    []string             `json:"notices,omitempty"`
-	Wait       *waitForDeployOutput `json:"wait,omitempty"`
-	WaitNote   string               `json:"wait_note,omitempty"`
+	App        string                         `json:"app"`
+	Services   []templateServiceOut           `json:"services"`
+	SecretKeys []string                       `json:"secret_keys,omitempty" jsonschema:"names only, never values"`
+	Reveal     string                         `json:"reveal,omitempty"`
+	Notices    []string                       `json:"notices,omitempty"`
+	Setup      *apiclient.TemplateSetupResult `json:"setup,omitempty"`
+	Wait       *waitForDeployOutput           `json:"wait,omitempty"`
+	WaitNote   string                         `json:"wait_note,omitempty"`
 }
 
 func newDeployTemplateOutput(res apiclient.ComposeStackDeploy, ingress apiclient.IngressSettingsResource) deployTemplateOutput {
-	out := deployTemplateOutput{App: res.AppID, Services: []templateServiceOut{}}
+	out := deployTemplateOutput{App: res.AppID, Services: []templateServiceOut{}, Setup: res.Setup}
 	keys := map[string]struct{}{}
 	for _, s := range res.Services {
 		svc := templateServiceOut{Name: s.Name, Image: s.Image}

@@ -20,6 +20,10 @@ func (s *gateGuardStore) ListDomainTrafficPolicies(context.Context) ([]store.Dom
 	return s.rows, nil
 }
 
+func (s *gateGuardStore) OwnersOfApps(context.Context) (map[string]*store.ResourceOwner, error) {
+	return map[string]*store.ResourceOwner{"web": {ProjectID: "p1"}, "other": {ProjectID: "p1"}}, nil
+}
+
 func (s *gateGuardStore) ListLoginGatedApps(context.Context) (map[string]store.AppLoginGate, error) {
 	return map[string]store.AppLoginGate{"web": {App: "web", Enabled: true}}, nil
 }

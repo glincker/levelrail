@@ -169,6 +169,14 @@
         "message": "Outro app já usa este nome DNS.",
         "fix": "Escolha um nome que nenhum outro app use."
       },
+      "git_connection_not_found": {
+        "message": "Um build indica uma conexão Git que não existe ou não é única.",
+        "fix": "Conecte a conta Git primeiro ou dê um nome único à conexão."
+      },
+      "git_source_refused": {
+        "message": "O repositório declarado não combina com a conexão do aplicativo em execução.",
+        "fix": "Leia o motivo e corrija a conexão Git, ou remova source para manter a configuração atual."
+      },
       "registry_credential_not_found": {
         "message": "Um build nomeia uma credencial de registro que não existe no plano de controle.",
         "fix": "Crie primeiro a credencial com registry-credentials create, ou corrija o nome."

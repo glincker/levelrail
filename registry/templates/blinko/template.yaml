@@ -1,0 +1,76 @@
+id: blinko
+name: Blinko
+slogan: A quick note app with tags, search and optional AI features, backed by Postgres.
+description: A quick note app with tags, search and optional AI features, backed by Postgres.
+category: Productivity
+documentation_url: https://docs.blinko.space/
+recommended_memory_bytes: 1073741824
+requires_gpu: false
+manifest:
+    id: blinko
+    name: Blinko
+    description: A quick note app with tags, search and optional AI features, backed by Postgres.
+    icon: notebook
+    category: Productivity
+    documentation_url: https://docs.blinko.space/
+    source_repo: https://github.com/blinkospace/blinko
+    license: GPL-3.0-only
+    license_class: copyleft
+    license_url: https://github.com/blinkospace/blinko/blob/HEAD/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    tags:
+        - notes
+        - markdown
+        - ai
+    first_run:
+        - Open the app and register. The first account becomes the super administrator, and later registrations stay closed until you allow them.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 1073741824
+    env:
+        - key: DB_PASSWORD
+          label: Database password
+          description: Database password. Generated once and reused on every redeploy.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: SESSION_SECRET
+          label: Session signing key
+          description: Session signing key. Generated once and reused on every redeploy.
+          default: ""
+          generate: hex
+          length: 64
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: blinko
+          port: 1111
+          description: Public address of Blinko.
+    healthcheck:
+        service: blinko
+        port: 1111
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 90
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

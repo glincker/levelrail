@@ -1,0 +1,34 @@
+id: martin
+name: Martin
+description: A map tile server that turns the tables of your own PostGIS database into vector tiles.
+icon: globe
+category: Developer Tools
+tags: [maps, tiles, postgis, gis]
+documentation_url: https://maplibre.org/martin/
+source_repo: https://github.com/maplibre/martin
+license: MIT OR Apache-2.0
+license_class: permissive
+license_url: https://github.com/maplibre/martin/blob/HEAD/LICENSE-MIT
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 268435456
+first_boot_seconds: 60
+first_run:
+  - Open /catalog on the address to list the tile sources found in your database.
+  - Martin has no login. Anyone who can open the address can read the published tables, so use a database user that sees only those.
+env:
+  - key: POSTGIS_URL
+    label: PostGIS database URL
+    description: Connection string of an existing database with the PostGIS extension, for example postgres://user:password@host:5432/gis.
+    required: true
+    secret: true
+domains:
+  - service: martin
+    port: 3000
+    description: Public address of the tile server.
+healthcheck:
+  service: martin
+  port: 3000
+  path: /health

@@ -168,6 +168,14 @@
         "message": "Another app already uses this DNS name.",
         "fix": "Pick a name no other app uses."
       },
+      "git_connection_not_found": {
+        "message": "A build names a git connection that does not exist or is not unique.",
+        "fix": "Connect the git account first, or give the connection a unique name."
+      },
+      "git_source_refused": {
+        "message": "The declared repository does not fit how the live app is connected.",
+        "fix": "Read the reason, then fix the git connection, or leave the source out to keep the live setup."
+      },
       "registry_credential_not_found": {
         "message": "A build names a registry credential that does not exist on the control plane.",
         "fix": "Create the credential first with registry-credentials create, or fix the name."

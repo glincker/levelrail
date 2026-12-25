@@ -122,10 +122,14 @@ const (
 	ErrorCodeForbidden ErrorCode = "forbidden"
 	// ErrorCodeFreezeWindowHold: The deploy is held by a freeze window and will not start until it ends.
 	ErrorCodeFreezeWindowHold ErrorCode = "freeze_window_hold"
+	// ErrorCodeGitConnectionNotFound: An App names a git connection that does not exist or is not unique.
+	ErrorCodeGitConnectionNotFound ErrorCode = "git_connection_not_found"
 	// ErrorCodeGitHostUnreachable: The git host could not be reached and this commit is not in the local source cache.
 	ErrorCodeGitHostUnreachable ErrorCode = "git_host_unreachable"
 	// ErrorCodeGitSourceMissing: Git source missing.
 	ErrorCodeGitSourceMissing ErrorCode = "git_source_missing"
+	// ErrorCodeGitSourceRefused: The declared repository cannot replace or use the live connection.
+	ErrorCodeGitSourceRefused ErrorCode = "git_source_refused"
 	// ErrorCodeHealthCheckFailed: The container started but never passed its readiness health check.
 	ErrorCodeHealthCheckFailed ErrorCode = "health_check_failed"
 	// ErrorCodeImageCorrupt: The image or one of its layers is corrupt or incomplete on the node, so Docker could not unpack or start it.

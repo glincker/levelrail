@@ -36,8 +36,10 @@ Pass a main file or a directory (its `nginx.conf`, or every `*.conf` in it). Wit
 | `add_header`, `proxy_hide_header`, literal `proxy_set_header` | `spec.headers`, following nginx inheritance | mapped |
 | `Host`, `X-Real-IP`, `X-Forwarded-*`, websocket upgrade headers, `proxy_http_version` | done by the ingress | mapped |
 | `listen 80`, `listen 443 ssl`, `ssl_*` | automatic TLS | mapped or partial |
-| other `location` blocks | nothing; add forwarding rules on the domain | unsupported |
-| access control, limits, timeouts, `if`, `map`, `rewrite`, file serving, scripting, `stream` | nothing | unsupported |
+| `location /path`, `= /path` or `^~ /path` that only passes requests to one app | a rule in `spec.routes`; the longest path comes first | partial |
+| regular expression locations, and paths with access control or logic | nothing, so a protected path is never opened | unsupported |
+| `client_max_body_size` in the server or `location /` | `spec.limits.maxBodyBytes` | mapped |
+| access control, rate limits, timeouts, `if`, `map`, `rewrite`, file serving, scripting, `stream` | nothing | unsupported |
 | process settings such as `worker_processes`, `events`, logs | managed by the platform | partial |
 
 A redirect only host has no backend in nginx, but a Domain needs an app: pass `--app HOST=APP`.

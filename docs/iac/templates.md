@@ -10,6 +10,8 @@ Every file below lives in the repository under `examples/iac/` and is validated 
 | Template | Use it for | Files |
 | --- | --- | --- |
 | [Single app](#single-app) | One image behind a port | `examples/iac/single-app/app.yaml` |
+| [App from a repository](#app-from-a-repository) | One app built from its git repository | `examples/iac/git-app/app.yaml` |
+| [Monorepo](#monorepo) | Two apps built from folders of one repository | `examples/iac/monorepo/app.yaml` |
 | [App and database](#app-and-database) | An app that reads a managed Postgres by reference | `examples/iac/app-database/app.yaml` |
 | [Multiple environments](#multiple-environments) | Staging and production from one file and two values files | `examples/iac/multi-env/` |
 | [Local development](#local-development) | A throwaway project on a local control plane | `examples/iac/local-dev/` |
@@ -30,6 +32,76 @@ spec:
     build: { type: image, image: "nginx:1.27" }
     port: 80
     replicas: 1
+```
+
+## App from a repository
+
+The first apply creates the app, connects the repository and starts a build. For a private repository, sign in to the git account once and add `connection: NAME`. See [Build from a repository](/iac/resources#build-from-a-repository).
+
+```yaml
+# examples/iac/git-app/app.yaml
+version: 1
+kind: Project
+metadata: { name: shop }
+---
+version: 1
+kind: App
+metadata: { name: web }
+spec:
+  project: shop
+  source:
+    repository: https://github.com/acme/shop
+    branch: main
+    trigger: push
+    previews: true
+  service:
+    build: { type: dockerfile }
+    port: 3000
+    health:
+      readiness: { path: /healthz, interval: 5s, timeout: 2s }
+```
+
+## Monorepo
+
+One document per app, all naming the same repository. `baseDirectory` is the folder an app is built in, and `watchPaths` keeps a push to one app from building the other.
+
+```yaml
+# examples/iac/monorepo/app.yaml
+version: 1
+kind: Project
+metadata: { name: shop }
+---
+version: 1
+kind: App
+metadata: { name: shop-web }
+spec:
+  project: shop
+  source:
+    repository: https://github.com/acme/shop
+    branch: main
+    dependencyFilter: true
+  service:
+    build:
+      type: railpack
+      baseDirectory: apps/web
+      watchPaths: ["apps/web/**", "packages/**"]
+    port: 3000
+---
+version: 1
+kind: App
+metadata: { name: shop-api }
+spec:
+  project: shop
+  source:
+    repository: https://github.com/acme/shop
+    branch: main
+  service:
+    build:
+      type: dockerfile
+      baseDirectory: services/api
+      path: Dockerfile
+      watchPaths: ["services/api/**"]
+    port: 8080
 ```
 
 ## App and database

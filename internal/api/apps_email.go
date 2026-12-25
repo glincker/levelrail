@@ -51,9 +51,9 @@ func (rt *Router) appEmailJSON(ctx context.Context, db appEmailStore, svc *store
 	// ref: 72fa16326546
 	out := appEmailResource{
 		Attached: true, ProviderID: a.ProviderID, From: a.From,
-		EnvVars: appSMTPEnvNames, CreatedAt: timePtr(a.CreatedAt),
+		EnvVars: attachedEnvNames(a.EnvMap), CreatedAt: timePtr(a.CreatedAt),
 	}
-	shared, err := rt.appEmailOverrides(ctx, svc)
+	shared, err := rt.appEmailOverrides(ctx, svc, out.EnvVars)
 	if err != nil {
 		return appEmailResource{}, err
 	}
@@ -69,8 +69,8 @@ func (rt *Router) appEmailJSON(ctx context.Context, db appEmailStore, svc *store
 	return out, nil
 }
 
-// appEmailOverrides lists the SMTP_* names a shared scope also sets. An app level attachment wins over them.
-func (rt *Router) appEmailOverrides(ctx context.Context, svc *store.DesiredService) ([]string, error) {
+// appEmailOverrides lists which of names a shared scope also sets. An app level attachment wins over them.
+func (rt *Router) appEmailOverrides(ctx context.Context, svc *store.DesiredService, names []string) ([]string, error) {
 	if svc.ProjectID == "" || rt.projects == nil {
 		return nil, nil
 	}
@@ -86,7 +86,7 @@ func (rt *Router) appEmailOverrides(ctx context.Context, svc *store.DesiredServi
 		return nil, err
 	}
 	var out []string
-	for _, n := range appSMTPEnvNames {
+	for _, n := range names {
 		if _, ok := shared[n]; ok {
 			out = append(out, n)
 		}
@@ -150,7 +150,7 @@ func (rt *Router) handleGetAppEmail(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// handleAttachAppEmail attaches a sending provider so the app receives SMTP_* env vars.
+// handleAttachAppEmail attaches a sending provider so the app receives its mail settings as env vars.
 func (rt *Router) handleAttachAppEmail(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	if refuseReservedApp(w, name) {
@@ -184,39 +184,9 @@ func (rt *Router) handleAttachAppEmail(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	// Held through the insert so the provider cannot be deleted or broken in between.
-	rt.emailAttachMu.Lock()
-	defer rt.emailAttachMu.Unlock()
-	if _, err := resolveAppSMTP(r.Context(), db, rt.emailSecrets, req.ProviderID, req.From); err != nil {
+	a, err := rt.attachEmail(r.Context(), db, svc, req, templateMailEnv(svc))
+	if err != nil {
 		rt.writeAppEmailError(w, "attach email provider", err)
-		return
-	}
-	taken, err := rt.appEmailTaken(r.Context(), svc)
-	if err != nil {
-		rt.internalError(w, "api: attach email provider: check env names", err)
-		return
-	}
-	if taken != "" {
-		writeError(w, http.StatusConflict, "env var "+taken+" is already set on this app; remove it first")
-		return
-	}
-	// A provider wins over shared scopes, so say so instead of replacing their values quietly.
-	shared, err := rt.appEmailOverrides(r.Context(), svc)
-	if err != nil {
-		rt.internalError(w, "api: attach email provider: check shared env", err)
-		return
-	}
-	if len(shared) > 0 {
-		writeError(w, http.StatusConflict, "the organization, project or environment already sets "+strings.Join(shared, ", ")+"; remove it there first")
-		return
-	}
-	a := store.AppEmailAttachment{AppName: name, ProviderID: req.ProviderID, From: req.From, CreatedAt: time.Now().UTC()}
-	if err := db.AddAppEmailAttachment(r.Context(), a); err != nil {
-		if errors.Is(err, store.ErrAppEmailExists) {
-			writeError(w, http.StatusConflict, "an email provider is already attached to this app; detach it first")
-			return
-		}
-		rt.internalError(w, "api: attach email provider: save", err)
 		return
 	}
 	out, err := rt.appEmailJSON(r.Context(), db, svc, a)
@@ -224,13 +194,54 @@ func (rt *Router) handleAttachAppEmail(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: attach email provider", err)
 		return
 	}
-	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventSecretChange, Keys: appSMTPEnvNames, Title: "email provider " + out.ProviderName + " attached"})
+	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventSecretChange, Keys: out.EnvVars, Title: "email provider " + out.ProviderName + " attached"})
 	rt.nudgeReconciler()
 	writeJSON(w, http.StatusCreated, out)
 }
 
-// appEmailTaken returns the first SMTP_* name the app already sets, or "".
-func (rt *Router) appEmailTaken(ctx context.Context, svc *store.DesiredService) (string, error) {
+// appEmailConflict is a reason not to attach a provider that the caller can fix.
+type appEmailConflict string
+
+func (e appEmailConflict) Error() string { return string(e) }
+
+// attachEmail checks and saves an attachment; an empty envMap means the SMTP_* names.
+// The caller holds the app name lock.
+func (rt *Router) attachEmail(ctx context.Context, db appEmailStore, svc *store.DesiredService, req attachAppEmailRequest, envMap map[string]string) (store.AppEmailAttachment, error) {
+	none := store.AppEmailAttachment{}
+	// Held through the insert so the provider cannot be deleted or broken in between.
+	rt.emailAttachMu.Lock()
+	defer rt.emailAttachMu.Unlock()
+	if _, err := resolveAppSMTP(ctx, db, rt.emailSecrets, req.ProviderID, req.From); err != nil {
+		return none, err
+	}
+	names := attachedEnvNames(envMap)
+	taken, err := rt.appEmailTaken(ctx, svc, names)
+	if err != nil {
+		return none, fmt.Errorf("check env names: %w", err)
+	}
+	if taken != "" {
+		return none, appEmailConflict("env var " + taken + " is already set on this app; remove it first")
+	}
+	// A provider wins over shared scopes, so say so instead of replacing their values quietly.
+	shared, err := rt.appEmailOverrides(ctx, svc, names)
+	if err != nil {
+		return none, fmt.Errorf("check shared env: %w", err)
+	}
+	if len(shared) > 0 {
+		return none, appEmailConflict("the organization, project or environment already sets " + strings.Join(shared, ", ") + "; remove it there first")
+	}
+	a := store.AppEmailAttachment{AppName: svc.Name, ProviderID: req.ProviderID, From: req.From, EnvMap: envMap, CreatedAt: time.Now().UTC()}
+	if err := db.AddAppEmailAttachment(ctx, a); err != nil {
+		if errors.Is(err, store.ErrAppEmailExists) {
+			return none, appEmailConflict("an email provider is already attached to this app; detach it first")
+		}
+		return none, fmt.Errorf("save: %w", err)
+	}
+	return a, nil
+}
+
+// appEmailTaken returns the first of names the app already sets, or "".
+func (rt *Router) appEmailTaken(ctx context.Context, svc *store.DesiredService, names []string) (string, error) {
 	if err := secrets.AppNamespace(svc.Name); err != nil {
 		return "", err
 	}
@@ -242,7 +253,7 @@ func (rt *Router) appEmailTaken(ctx context.Context, svc *store.DesiredService) 
 	for _, k := range keys {
 		used[k.Key] = true
 	}
-	for _, n := range appSMTPEnvNames {
+	for _, n := range names {
 		if used[n] {
 			return n, nil
 		}
@@ -259,7 +270,11 @@ func (rt *Router) handleDetachAppEmail(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if err := db.DeleteAppEmailAttachment(r.Context(), name); err != nil {
+	a, err := db.GetAppEmailAttachment(r.Context(), name)
+	if err == nil {
+		err = db.DeleteAppEmailAttachment(r.Context(), name)
+	}
+	if err != nil {
 		if errors.Is(err, store.ErrAppEmailNotFound) {
 			writeError(w, http.StatusNotFound, "no email provider is attached to this app")
 			return
@@ -267,7 +282,7 @@ func (rt *Router) handleDetachAppEmail(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: detach email provider", err)
 		return
 	}
-	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventSecretChange, Keys: appSMTPEnvNames, Title: "email provider detached"})
+	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventSecretChange, Keys: attachedEnvNames(a.EnvMap), Title: "email provider detached"})
 	rt.nudgeReconciler()
 	w.WriteHeader(http.StatusNoContent)
 }
@@ -373,7 +388,10 @@ func (rt *Router) sendAppTestEmail(ctx context.Context, db appEmailStore, a stor
 }
 
 func (rt *Router) writeAppEmailError(w http.ResponseWriter, op string, err error) {
+	var conflict appEmailConflict
 	switch {
+	case errors.As(err, &conflict):
+		writeError(w, http.StatusConflict, conflict.Error())
 	case errors.Is(err, store.ErrEmailProviderNotFound):
 		writeError(w, http.StatusNotFound, "email provider not found")
 	case errors.Is(err, errAppSMTPUnsupported), errors.Is(err, errAppSMTPIncomplete):

@@ -120,6 +120,9 @@ var demoReadDenylist = []string{
 	"/api/v1/apps/{name}/git-source/commits",
 	"/api/v1/apps/{name}/deploys/release-notes",
 	"/api/v1/apps/{name}/errors/{fingerprint}/suspects",
+	// Error tracking servers: addresses, organizations and live project lists.
+	"/api/v1/tracking/connections",
+	"/api/v1/tracking/connections/{id}/projects",
 	"/api/v1/auth/oauth/{provider}/start",
 	"/api/v1/auth/oauth/{provider}/link/start",
 	"/api/v1/auth/oauth/{provider}/callback",

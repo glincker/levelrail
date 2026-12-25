@@ -81,6 +81,9 @@ func printAppLoginGate(w io.Writer, g apiclient.AppLoginGateResource) {
 		state += " (inherited from " + g.InheritedFrom + ")"
 	}
 	_, _ = fmt.Fprintf(w, "%s: sign-in %s\n", g.App, state)
+	if g.SetupHold {
+		_, _ = fmt.Fprintln(w, "closed until its setup is done: open it with templates login --release")
+	}
 	if len(g.Domains) > 0 {
 		_, _ = fmt.Fprintf(w, "domains: %s\n", strings.Join(g.Domains, ", "))
 	}

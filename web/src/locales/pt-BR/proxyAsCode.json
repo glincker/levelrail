@@ -3,5 +3,20 @@
   "copied": "Documento ProxyIntegration copiado",
   "copyFailed": "Não foi possível copiar",
   "drift": "Arquivos divergentes: {{count}}",
-  "inSync": "Os arquivos correspondem à configuração gerada"
+  "inSync": "Os arquivos correspondem à configuração gerada",
+  "domain": {
+    "open": "Copiar como código",
+    "title": "Domínio como código",
+    "subtitle": "Todas as configurações de proxy de {{domain}} como documento Domain.",
+    "copy": "Copiar documento",
+    "copied": "Documento Domain copiado",
+    "hint": "Os segredos aparecem só pelo nome, nunca pelo valor.",
+    "warnings": "Fora do documento",
+    "failedTitle": "Não foi possível criar o documento",
+    "deniedTitle": "Sem acesso",
+    "denied": "Você precisa de acesso de leitura a este app para exportar as configurações do domínio.",
+    "unavailable": "O domínio não foi encontrado, ou os recursos como código estão desativados neste servidor.",
+    "empty": "Não há nada para exportar neste domínio.",
+    "retry": "Tentar novamente"
+  }
 }

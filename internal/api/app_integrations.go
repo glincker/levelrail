@@ -169,43 +169,58 @@ func (rt *Router) handleAttachAppIntegration(w http.ResponseWriter, r *http.Requ
 		}
 	}
 
-	id, err := randomAppIntegrationID()
-	if err != nil {
-		rt.internalError(w, "api: attach app integration: generate id failed", err)
+	ai, err := rt.saveAppIntegration(r.Context(), name, def, req.Fields)
+	if errors.Is(err, store.ErrAppIntegrationAlreadyAttached) {
+		writeError(w, http.StatusConflict, "this integration is already attached to this app")
 		return
 	}
-
-	now := time.Now().UTC()
-	ai := store.AppIntegration{ID: id, ServiceName: name, IntegrationKey: def.Key, CreatedAt: now, UpdatedAt: now}
-	if err := rt.appIntegrations.SaveAppIntegration(r.Context(), ai); err != nil {
-		if errors.Is(err, store.ErrAppIntegrationAlreadyAttached) {
-			writeError(w, http.StatusConflict, "this integration is already attached to this app")
-			return
-		}
+	if err != nil {
 		rt.internalError(w, "api: attach app integration failed", err, slog.String("name", name), slog.String("integration_key", def.Key))
 		return
 	}
 
-	namespace := store.AppIntegrationSecretsKey(name, def.Key)
+	writeJSON(w, http.StatusCreated, toAppIntegrationResource(ai, def.Name))
+}
+
+// saveAppIntegration stores the attachment row and its values. The caller has checked that required fields are set.
+func (rt *Router) saveAppIntegration(ctx context.Context, app string, def integrations.Integration, fields map[string]string) (store.AppIntegration, error) {
+	id, err := randomAppIntegrationID()
+	if err != nil {
+		return store.AppIntegration{}, err
+	}
+	now := time.Now().UTC()
+	ai := store.AppIntegration{ID: id, ServiceName: app, IntegrationKey: def.Key, CreatedAt: now, UpdatedAt: now}
+	if err := rt.appIntegrations.SaveAppIntegration(ctx, ai); err != nil {
+		return store.AppIntegration{}, err
+	}
+	namespace := store.AppIntegrationSecretsKey(app, def.Key)
 	for _, field := range def.EnvVars {
-		value := strings.TrimSpace(req.Fields[field.Name])
+		value := strings.TrimSpace(fields[field.Name])
 		if value == "" {
 			// Optional field left blank: resolveIntegrationEnv falls
 			// back to the catalog's own Default at resolve time.
 			continue
 		}
-		if err := rt.secrets.SetValueGuarded(r.Context(), namespace, field.Name, value, true); err != nil {
+		if err := rt.secrets.SetValueGuarded(ctx, namespace, field.Name, value, true); err != nil {
 			// Never leave a half-configured row: an integration whose
 			// required fields fail to store shouldn't show as attached.
-			if delErr := rt.appIntegrations.DeleteAppIntegration(r.Context(), id); delErr != nil {
+			if delErr := rt.appIntegrations.DeleteAppIntegration(context.WithoutCancel(ctx), id); delErr != nil {
 				rt.logger.Error("api: attach app integration: rollback failed", slog.String("error", delErr.Error()), slog.String("id", id))
 			}
-			rt.internalError(w, "api: attach app integration: store field failed", err, slog.String("name", name), slog.String("field", field.Name))
-			return
+			return store.AppIntegration{}, fmt.Errorf("store field %s: %w", field.Name, err)
 		}
 	}
+	return ai, nil
+}
 
-	writeJSON(w, http.StatusCreated, toAppIntegrationResource(ai, def.Name))
+// removeAppIntegration clears the stored values first, so a failure never leaves orphaned secrets behind a deleted row.
+func (rt *Router) removeAppIntegration(ctx context.Context, ai store.AppIntegration) error {
+	if rt.secrets != nil {
+		if err := rt.secrets.DeleteAll(ctx, store.AppIntegrationSecretsKey(ai.ServiceName, ai.IntegrationKey)); err != nil {
+			return fmt.Errorf("clear field values: %w", err)
+		}
+	}
+	return rt.appIntegrations.DeleteAppIntegration(ctx, ai.ID)
 }
 
 // loadOwnedAppIntegration checks that the integration actually belongs to appName.
@@ -235,14 +250,7 @@ func (rt *Router) handleDetachAppIntegration(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	if rt.secrets != nil {
-		if err := rt.secrets.DeleteAll(r.Context(), store.AppIntegrationSecretsKey(ai.ServiceName, ai.IntegrationKey)); err != nil {
-			rt.internalError(w, "api: detach app integration: clear field values failed", err, slog.String("id", id))
-			return
-		}
-	}
-
-	if err := rt.appIntegrations.DeleteAppIntegration(r.Context(), id); err != nil {
+	if err := rt.removeAppIntegration(r.Context(), ai); err != nil {
 		if errors.Is(err, store.ErrAppIntegrationNotFound) {
 			writeError(w, http.StatusNotFound, "integration attachment not found")
 			return

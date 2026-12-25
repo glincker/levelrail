@@ -15,6 +15,8 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys } from './apps'
 import type { ComposeDeployResponse } from './compose'
 import type {
+  TemplateAccess,
+  TemplateMail,
   TemplateManifest,
   TemplateManagedDatabase,
 } from '../types/compose'
@@ -104,6 +106,9 @@ export interface ServiceTemplateDetail extends ServiceTemplateListItem {
   requirements: TemplateRequirements
   // After-install checklist (internal/catalog/next_steps.json); absent when none is recorded.
   next_steps?: TemplateNextStep[]
+  // How to get in after an install; absent when the template does not record it.
+  access?: TemplateAccess
+  mail?: TemplateMail
   // Set when the bundled database can be replaced by a managed one.
   managed_database?: TemplateManagedDatabase
 }

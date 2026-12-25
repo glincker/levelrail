@@ -10,7 +10,7 @@
   "attached": "Fournisseur d'e-mail associé.",
   "attachedDescription": "L'application reçoit {{vars}} au prochain démarrage du conteneur.",
   "attachFailed": "Impossible d'associer le fournisseur.",
-  "hint": "Ajoute SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD et SMTP_FROM. Le mot de passe n'est jamais affiché.",
+  "hint": "Ajoute SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD et SMTP_FROM. Le mot de passe n'est jamais affiché. Une application issue d'un modèle reçoit les noms qu'elle lit elle-même.",
   "noAccess": "Vous n'avez pas accès aux fournisseurs d'e-mail.",
   "detach": "Dissocier",
   "detaching": "Dissociation...",

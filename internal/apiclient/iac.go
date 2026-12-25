@@ -100,6 +100,15 @@ func (c *Client) ExportIaC(ctx context.Context, project, app string, includeEnvV
 	return c.ExportIaCOne(ctx, project, app, "", "", includeEnvValues)
 }
 
+// ExportIaCDomain exports the Domain document of one host.
+func (c *Client) ExportIaCDomain(ctx context.Context, app, domain string) (iac.ExportResult, error) {
+	q := url.Values{"domain": {domain}}
+	if app != "" {
+		q.Set("app", app)
+	}
+	return getJSON[iac.ExportResult](ctx, c, "/api/v1/export?"+q.Encode())
+}
+
 // ExportIaCOne is ExportIaC with the single-database and single-node filters.
 func (c *Client) ExportIaCOne(ctx context.Context, project, app, database, node string, includeEnvValues bool) (iac.ExportResult, error) {
 	q := url.Values{}

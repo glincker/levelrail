@@ -26,7 +26,9 @@ import { defaultCreateProject } from '../../lib/createProject'
 import { resolveSubmittedProjectId } from '../../lib/createResourcePlacement'
 import { NO_PROJECT_VALUE, ProjectSelectField } from '../PlacementFields'
 import type {
+  TemplateAccess,
   TemplateEnvPrompt,
+  TemplateMail,
   TemplateManagedDatabase,
   TemplateManifest,
 } from '../../types/compose'
@@ -41,6 +43,7 @@ import { TemplateGeneratedField } from './TemplateGeneratedField'
 import { TemplateFileField } from './TemplateFileField'
 import { TemplateGrantDialog } from './TemplateGrantDialog'
 import { ManagedDatabaseField } from './ManagedDatabaseOption'
+import { TemplateHoldField, TemplateMailField } from './TemplateSetupOptions'
 import { TemplateInstallBlock } from './TemplateInstallBlock'
 import { NodePicker } from '../NodePicker'
 import { NodeTargetChip } from '../NodeTargetChip'
@@ -117,11 +120,15 @@ export function TemplateDeployForm({
   manifest,
   capabilities,
   database,
+  access,
+  mail,
   nodeParam,
 }: {
   manifest: TemplateManifest
   capabilities?: TemplateCapability[]
   database?: TemplateManagedDatabase
+  access?: TemplateAccess
+  mail?: TemplateMail
   /** Raw `node` link param; validated here, an explicit picker choice wins. */
   nodeParam?: string
 }) {
@@ -141,7 +148,14 @@ export function TemplateDeployForm({
       domains: {},
       project: defaultCreateProject(),
     },
-    { omit: prompts.filter((p) => p.secret).map((p) => p.key) },
+    {
+      // A stored provider can be gone, and opening early must be a fresh choice.
+      omit: [
+        ...prompts.filter((p) => p.secret).map((p) => p.key),
+        'mailProvider',
+        'openBeforeSetup',
+      ],
+    },
   )
   const target = useNodeParam(nodeParam)
   const linkedNode = target.status === 'ready' ? target.node.id : ''
@@ -203,6 +217,11 @@ export function TemplateDeployForm({
             title: t('form.success', { app: res.app_id }),
             type: 'success',
           })
+          for (const notice of res.notices ?? []) {
+            if (notice.level === 'warning') {
+              toast.add({ title: notice.message, type: 'warning' })
+            }
+          }
           const first = landingService(res)
           if (first) {
             void navigate({
@@ -443,6 +462,24 @@ export function TemplateDeployForm({
           name={values.databaseName ?? ''}
           onChange={(managedDatabase, databaseName) => {
             update({ ...values, managedDatabase, databaseName })
+          }}
+        />
+      ) : null}
+
+      {access?.kind === 'first_visitor' || access?.kind === 'default' ? (
+        <TemplateHoldField
+          hold={!values.openBeforeSetup}
+          onChange={(hold) => {
+            update({ ...values, openBeforeSetup: !hold })
+          }}
+        />
+      ) : null}
+      {mail ? (
+        <TemplateMailField
+          providerId={values.mailProvider ?? ''}
+          from={values.mailFrom ?? ''}
+          onChange={(mailProvider, mailFrom) => {
+            update({ ...values, mailProvider, mailFrom })
           }}
         />
       ) : null}

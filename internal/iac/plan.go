@@ -89,7 +89,7 @@ type planner struct {
 	opts  Options
 	byKey map[string]*Resource
 	// domainsByApp indexes Domain documents once so each App plan avoids rescanning every resource.
-	domainsByApp map[string][]string
+	domainsByApp map[string][]*Resource
 	items        []*item
 	// cloudStack holds cloud documents planned together as one stack.
 	cloudStack []*Resource

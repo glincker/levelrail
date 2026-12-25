@@ -100,7 +100,7 @@ func (rt *Router) handleExportProjectArchive(w http.ResponseWriter, r *http.Requ
 			return
 		}
 	}
-	exp, err := iac.Export(ctx, rt.iacDoer(r), iac.ExportOptions{Project: proj.Name, IncludeEnvValues: true})
+	exp, err := iac.Export(ctx, rt.iacDoer(r), iac.ExportOptions{Project: proj.Name, IncludeEnvValues: true, Portable: true})
 	if err != nil {
 		var se *iac.StatusError
 		if errors.As(err, &se) && se.Status >= 400 && se.Status < 500 {

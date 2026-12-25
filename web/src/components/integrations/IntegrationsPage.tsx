@@ -13,6 +13,7 @@ import {
 } from '../../lib/connections'
 import { useConnections } from '../../queries/connections'
 import { CardGrid, ObjectCardSkeleton } from '../cards/ObjectCard'
+import { TrackingServersSection } from '../errorTracking/TrackingServersSection'
 import { AttentionStrip } from './AttentionStrip'
 import { CloudAccountsSection } from '../cloudAccounts/CloudAccountsSection'
 import { AgentListingCard } from './AgentListingCard'
@@ -160,6 +161,7 @@ export function IntegrationsPage({
           <>
             {catalog}
             <InfraGroups />
+            <TrackingServersSection />
             <CloudAccountsSection />
             <AgentListingCard />
           </>
@@ -167,6 +169,7 @@ export function IntegrationsPage({
           <>
             <AttentionStrip items={attentionList(all, now)} now={now} />
             <InfraGroups />
+            <TrackingServersSection />
             <CloudAccountsSection />
             <AgentListingCard />
             <section

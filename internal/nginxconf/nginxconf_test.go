@@ -50,9 +50,9 @@ func TestImportMicroservices(t *testing.T) {
 		all += string(f.Data)
 	}
 	for name, wants := range map[string][]string{
-		"api.example.com.yaml":    {"app: gateway", "forceHttps: true", "forceHttpsStatus: 301", "set: X-Frame-Options", "value: SAMEORIGIN", "set: X-Env", "remove: X-Powered-By"},
+		"api.example.com.yaml":    {"app: gateway", "forceHttps: true", "forceHttpsStatus: 301", "set: X-Frame-Options", "value: SAMEORIGIN", "set: X-Env", "remove: X-Powered-By", "path: /orders", "app: orders", "stripPrefix: true"},
 		"www.example.com.yaml":    {"app: web", "to: https://example.com", "status: 301"},
-		"shop.example.com.yaml":   {"app: orders", "WARNING: access control"},
+		"shop.example.com.yaml":   {"app: orders", "WARNING: access control", "maxBodyBytes: 20971520"},
 		"legacy.example.com.yaml": nil,
 	} {
 		if wants == nil {
@@ -73,8 +73,8 @@ func TestImportMicroservices(t *testing.T) {
 		}
 	}
 	want := map[string]map[int]string{
-		"conf.d/api.conf": {4: StatusMapped, 11: StatusPartial, 12: StatusPartial, 16: StatusUnsupported, 18: StatusMapped, 21: StatusUnsupported, 22: StatusUnsupported},
-		"conf.d/web.conf": {9: StatusUnsupported, 10: StatusUnsupported, 11: StatusUnsupported, 12: StatusUnsupported, 16: StatusUnsupported},
+		"conf.d/api.conf": {4: StatusMapped, 11: StatusPartial, 12: StatusPartial, 16: StatusUnsupported, 18: StatusMapped, 21: StatusPartial, 22: StatusMapped, 24: StatusUnsupported},
+		"conf.d/web.conf": {9: StatusUnsupported, 10: StatusUnsupported, 11: StatusMapped, 12: StatusUnsupported, 16: StatusUnsupported},
 		"nginx.conf":      {13: StatusUnsupported, 15: StatusMapped},
 	}
 	for file, lines := range want {
@@ -111,6 +111,11 @@ func TestImportWarnsForUnimportedPathProtection(t *testing.T) {
 	for _, conf := range []string{
 		"server { server_name a.example.com; location / { proxy_pass http://web; } location /admin { auth_basic x; } }",
 		"http { allow 10.0.0.0/8; deny all; server { server_name a.example.com; location / { proxy_pass http://web; } } }",
+		"server { server_name a.example.com; location / { proxy_pass http://web; } location /x { internal; proxy_pass http://x; } }",
+		"server { server_name a.example.com; location / { proxy_pass http://web; } location /x { return 401; } }",
+		"server { server_name a.example.com; location / { proxy_pass http://web; } location /x { return 403; } }",
+		"server { server_name a.example.com; location / { proxy_pass http://web; } location ~ /\\. { return 404; } }",
+		"server { server_name a.example.com; location / { proxy_pass http://web; } location /x { return 444; } }",
 	} {
 		dir := t.TempDir()
 		write(t, dir, "nginx.conf", conf)
@@ -121,6 +126,48 @@ func TestImportWarnsForUnimportedPathProtection(t *testing.T) {
 		if len(res.Files) != 1 || !strings.Contains(string(res.Files[0].Data), "WARNING") || len(res.Report.Warnings) == 0 {
 			t.Errorf("%s: no access warning: %+v", conf, res.Report.Warnings)
 		}
+	}
+}
+
+func TestImportLocations(t *testing.T) {
+	dir := t.TempDir()
+	write(t, dir, "nginx.conf", `server {
+  server_name a.example.com;
+  client_max_body_size 1m;
+  location / { proxy_pass http://web; client_max_body_size 2m; }
+  location /api { proxy_pass http://api; }
+  location /api/v2/ { proxy_pass http://apiv2/base/; }
+  location = /ping { proxy_pass http://ping; }
+  location /inner { internal; proxy_pass http://inner; }
+  location /admin { allow 10.0.0.0/8; deny all; proxy_pass http://admin; }
+}`)
+	res, err := Import(dir, options(Options{Limits: defaults()}))
+	if err != nil || len(res.Files) != 1 {
+		t.Fatalf("import: %v %+v", err, res)
+	}
+	doc := string(res.Files[0].Data)
+	at := -1
+	for _, want := range []string{"maxBodyBytes: 2097152", "path: /ping", "path: /api/v2", "rewritePrefix: /base", "path: /api\n"} {
+		i := strings.Index(doc, want)
+		if i <= at {
+			t.Fatalf("%q missing or out of order:\n%s", want, doc)
+		}
+		at = i
+	}
+	if strings.Contains(doc, "/inner") || strings.Contains(doc, "/admin") || !strings.Contains(doc, "WARNING") {
+		t.Fatalf("a protected path was opened:\n%s", doc)
+	}
+}
+
+func TestImportSkipsBodyLimitTheFilesRefuse(t *testing.T) {
+	dir := t.TempDir()
+	write(t, dir, "nginx.conf", "server { server_name a.example.com; client_max_body_size 8k; location / { proxy_pass http://web; } }")
+	res, err := Import(dir, options(Options{Limits: defaults()}))
+	if err != nil || len(res.Files) != 1 {
+		t.Fatalf("the document must still be written: %v %+v", err, res)
+	}
+	if doc := string(res.Files[0].Data); strings.Contains(doc, "maxBodyBytes") {
+		t.Fatalf("limit below the minimum was written:\n%s", doc)
 	}
 }
 

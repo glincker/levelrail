@@ -32,6 +32,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerAppEmailRoutes(mux)
 	rt.registerDataExportRoutes(mux)
 	rt.registerObservabilityRoutes(mux)
+	rt.registerTrackingRoutes(mux)
 	rt.registerEventWebhookRoutes(mux)
 	rt.registerScheduledMaintenanceRoutes(mux)
 	rt.registerScheduleOverviewRoutes(mux)

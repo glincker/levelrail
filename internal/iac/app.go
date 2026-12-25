@@ -139,10 +139,11 @@ func placementFromWire(a wireApp) *placementFields {
 }
 
 type resourceFields struct {
-	Memory     string  `json:"memory,omitempty" yaml:"memory,omitempty"`
-	CPU        float64 `json:"cpu,omitempty" yaml:"cpu,omitempty"`
-	SwapMemory string  `json:"swapMemory,omitempty" yaml:"swapMemory,omitempty"`
-	CPUSet     string  `json:"cpuSet,omitempty" yaml:"cpuSet,omitempty"`
+	Memory     string     `json:"memory,omitempty" yaml:"memory,omitempty"`
+	CPU        float64    `json:"cpu,omitempty" yaml:"cpu,omitempty"`
+	SwapMemory string     `json:"swapMemory,omitempty" yaml:"swapMemory,omitempty"`
+	CPUSet     string     `json:"cpuSet,omitempty" yaml:"cpuSet,omitempty"`
+	GPU        *gpuFields `json:"gpu,omitempty" yaml:"gpu,omitempty"`
 	// Requests is what placement and quota reserve; empty means the limits.
 	Requests requestFields `json:"requests,omitzero" yaml:"requests,omitempty"`
 }
@@ -182,6 +183,9 @@ type hookFields struct {
 // desired and the live side.
 type appFields struct {
 	Image string `json:"image"`
+	// Source and Build are set together for an app built from its repository; Image is then unmanaged.
+	Source *sourceFields `json:"source,omitempty"`
+	Build  *buildFields  `json:"build,omitempty"`
 	// RegistryCredential names a stored credential for private pulls; never a secret value.
 	RegistryCredential string            `json:"registryCredential,omitempty"`
 	Port               int               `json:"port"`
@@ -219,6 +223,8 @@ type appFields struct {
 	DNS *dnsFields `json:"dns,omitempty"`
 	// Egress is nil when undeclared, so a live policy stays unmanaged.
 	Egress *egressFields `json:"egress,omitempty"`
+	// Snapshot is nil when undeclared, so the live policy stays unmanaged.
+	Snapshot *snapshotFields `json:"preDeploySnapshot,omitempty"`
 }
 
 // normPorts spells out the protocol and sorts, so live and declared lists compare equal.
@@ -327,6 +333,9 @@ func resourcesFromSpec(r *spec.Resources) *resourceFields {
 		return nil
 	}
 	out := resourceFields{Memory: r.Memory, CPU: r.CPU, SwapMemory: r.SwapMemory, CPUSet: r.CPUSet}
+	if r.GPU != nil {
+		out.GPU = gpuFrom(r.GPU.Count, r.GPU.Devices)
+	}
 	if r.Requests != nil {
 		out.Requests = requestFields{Memory: r.Requests.Memory, CPU: r.Requests.CPU}
 	}
@@ -341,6 +350,9 @@ func resourcesFromStore(r *store.ServiceResources) *resourceFields {
 		return nil
 	}
 	out := resourceFields{CPUSet: r.CPUSetCPUs}
+	if r.GPU != nil {
+		out.GPU = gpuFrom(r.GPU.Count, r.GPU.DeviceIDs)
+	}
 	if r.MemoryBytes > 0 {
 		out.Memory = memoryString(r.MemoryBytes)
 	}
@@ -384,7 +396,7 @@ func resourcesToStore(r *resourceFields) *store.ServiceResources {
 	if r == nil {
 		return nil
 	}
-	out := store.ServiceResources{CPUSetCPUs: r.CPUSet, NanoCPUs: int64(r.CPU * 1e9)}
+	out := store.ServiceResources{CPUSetCPUs: r.CPUSet, NanoCPUs: int64(r.CPU * 1e9), GPU: gpuToStore(r.GPU)}
 	if r.Memory != "" {
 		out.MemoryBytes, _ = parseMemory(r.Memory)
 	}
@@ -463,22 +475,19 @@ func unsupportedApp(a wireApp) []string {
 	if len(a.BindMounts) > 0 {
 		out = append(out, "bind mounts")
 	}
-	for _, v := range a.VaultEnv {
-		if wireSecretRef(v) == "" {
-			out = append(out, "vault env")
-			break
-		}
-	}
 	return out
 }
 
-// wireSecretRef renders a live vault_env entry as secret:// text, or "" for the legacy Vault form.
+// wireSecretRef renders a live vault_env entry as secret:// text, or as a Vault reference when it has no connection.
 func wireSecretRef(v map[string]any) string {
 	conn, _ := v["conn"].(string)
 	path, _ := v["path"].(string)
 	key, _ := v["key"].(string)
 	if conn == "" {
-		return ""
+		if path == "" || key == "" {
+			return ""
+		}
+		return vaultRefPrefix + path + "#" + key
 	}
 	n, _ := v["version"].(float64)
 	return secretsource.Ref{Conn: conn, Path: path, Key: key, Version: int(n)}.String()

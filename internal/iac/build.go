@@ -49,6 +49,16 @@ type Options struct {
 	ConfirmDestroy bool
 	// AppPolicy, when set, judges each App create or image change against deploy policies.
 	AppPolicy AppPolicyFunc
+	// CanWriteApp reports whether the applying caller may change an app. Nil means
+	// unknown: such a plan is display only and apply refuses path rules to other apps.
+	CanWriteApp func(app string) bool
+	// SourceAccess checks the caller before a repository is connected to an app.
+	// Nil leaves it to the API, which checks every write with the caller's own rights.
+	SourceAccess SourceAccessFunc
+	// SnapshotAccess is the same check for the pre-deploy snapshot policy.
+	SnapshotAccess func(target AppTarget) error
+	// CIGate checks that waitForCI can work before a source is saved with it.
+	CIGate CIGateFunc
 }
 
 // maxEnvironmentNameLen mirrors the API limit on environment names.
@@ -257,7 +267,10 @@ func buildOne(d *Document, opts Options, s *issueSink) *Resource {
 				PoolSize      int  `yaml:"pool_size"`
 				MaxClientConn int  `yaml:"max_client_conn"`
 			} `yaml:"pooler"`
-			Backup *databaseBackup `yaml:"backup"`
+			Backup    *databaseBackup `yaml:"backup"`
+			Placement *struct {
+				Node string `yaml:"node"`
+			} `yaml:"placement"`
 		}
 		decodeSpec(d, &sp, s)
 		r.Fields = map[string]any{"engine": sp.Engine}
@@ -280,6 +293,9 @@ func buildOne(d *Document, opts Options, s *issueSink) *Resource {
 		}
 		if sp.Backup != nil {
 			r.Fields["backup"] = buildDatabaseBackup(sp.Backup, s)
+		}
+		if sp.Placement != nil {
+			r.Fields["placement"] = map[string]any{"node": sp.Placement.Node}
 		}
 	case KindApp:
 		return buildApp(d, opts, s)
@@ -453,13 +469,19 @@ func buildAlert(d *Document, s *issueSink) *Resource {
 
 func buildApp(d *Document, opts Options, s *issueSink) *Resource {
 	var sp struct {
-		Project     string   `yaml:"project"`
-		Environment string   `yaml:"environment"`
-		Tags        []string `yaml:"tags"`
+		Project     string          `yaml:"project"`
+		Environment string          `yaml:"environment"`
+		Tags        []string        `yaml:"tags"`
+		Snapshot    *snapshotFields `yaml:"preDeploySnapshot"`
 	}
 	decodeSpec(d, &sp, s)
+	srcNode := mapValue(d.SpecNode, "source")
 	svcNode := mapValue(d.SpecNode, "service")
 	if cn := mapValue(d.SpecNode, "compose"); cn != nil {
+		if srcNode != nil || sp.Snapshot != nil {
+			s.at("spec.compose", "source and preDeploySnapshot need spec.service; a compose App runs the file next to the documents")
+			return nil
+		}
 		return buildComposeApp(d, cn, svcNode != nil, sp.Project, sp.Environment, sp.Tags, opts, s)
 	}
 	env, secrets, conns, existing, refs := appEnv(svcNode, s, opts)
@@ -478,6 +500,8 @@ func buildApp(d *Document, opts Options, s *issueSink) *Resource {
 		return nil
 	}
 	checkSupportedService(&svc, s)
+	source, build := buildSource(srcNode, &svc, s, opts)
+	snapshot := buildSnapshot(sp.Snapshot, s)
 	egress := takeEgress(&svc, s)
 	if len(s.issues) > 0 {
 		return nil
@@ -490,7 +514,8 @@ func buildApp(d *Document, opts Options, s *issueSink) *Resource {
 	f := appFields{Image: svc.Build.Image, RegistryCredential: svc.Build.RegistryCredential, Port: svc.Port, HostPort: svc.HostPort, BindAddress: svc.EffectiveBindAddress(),
 		Replicas: svc.EffectiveReplicas(), Strategy: svc.EffectiveStrategy(), Domains: sortedUnique(svc.Domains), Env: nonEmptyMap(env),
 		SecretEnv: sortedUnique(secrets), Labels: nonEmptyMap(svc.Labels), Command: svc.Command, Project: sp.Project, Environment: sp.Environment,
-		Tags: sortedUnique(sp.Tags), Connections: nonEmptyMap(conns), SecretRefs: nonEmptyMap(refs)}
+		Tags: sortedUnique(sp.Tags), Connections: nonEmptyMap(conns), SecretRefs: nonEmptyMap(refs),
+		Source: source, Build: build, Snapshot: snapshot}
 	if opts.Source != "" {
 		f.Tags = sortedUnique(append(f.Tags, tagManagedPre+opts.Source))
 	}
@@ -532,24 +557,24 @@ func buildApp(d *Document, opts Options, s *issueSink) *Resource {
 
 // substituteImage resolves ${{ env.NAME }} in build.image like env values.
 func substituteImage(svc *yaml.Node, s *issueSink, opts Options) {
-	img := mapValue(mapValue(svc, "build"), "image")
-	if img == nil || img.Kind != yaml.ScalarNode {
+	substituteScalar(mapValue(mapValue(svc, "build"), "image"), "spec.service.build.image", s, opts)
+}
+
+func substituteScalar(n *yaml.Node, path string, s *issueSink, opts Options) {
+	if n == nil || n.Kind != yaml.ScalarNode {
 		return
 	}
-	val, missing := substituteVars(img.Value, opts.Vars)
+	val, missing := substituteVars(n.Value, opts.Vars)
 	for _, m := range missing {
-		s.at("spec.service.build.image", "variable %s is not provided (pass it with a var flag)", m)
+		s.at(path, "variable %s is not provided (pass it with a var flag)", m)
 	}
 	if len(missing) == 0 {
-		img.Value = val
+		n.Value = val
 	}
 }
 
 func checkSupportedService(svc *spec.Service, s *issueSink) {
 	const p = "spec.service."
-	if svc.Build.Type != spec.BuildImage {
-		s.at(p+"build.type", "apply manages apps that run a prebuilt image; use build.type image (git builds are configured with a git source)")
-	}
 	for i, v := range svc.Volumes {
 		if v.Name == "" {
 			s.at(fmt.Sprintf("%svolumes[%d]", p, i), "apply supports named volumes only; host paths are never declared in the files")
@@ -566,15 +591,14 @@ func checkSupportedService(svc *spec.Service, s *issueSink) {
 	if svc.LoadBalancer != nil {
 		s.at(p+"loadbalancer", "declare a LoadBalancer document instead")
 	}
-	if svc.Resources != nil && svc.Resources.GPU != nil {
-		s.at(p+"resources.gpu", "GPU requests are not supported by apply yet")
-	}
 }
 
 // appEnv returns literals, stored secret names, database connections, existing secret names and secret connection references.
 func appEnv(svcNode *yaml.Node, s *issueSink, opts Options) (map[string]string, []string, map[string]string, []string, map[string]string) {
-	return appEnvAt(svcNode, "spec.service.env.", s, opts)
+	return appEnvAt(svcNode, serviceEnvPrefix, s, opts)
 }
+
+const serviceEnvPrefix = "spec.service.env."
 
 // appEnvAt reads the env map of a node whose issue paths start with prefix.
 func appEnvAt(svcNode *yaml.Node, prefix string, s *issueSink, opts Options) (map[string]string, []string, map[string]string, []string, map[string]string) {
@@ -617,6 +641,14 @@ func appEnvAt(svcNode *yaml.Node, prefix string, s *issueSink, opts Options) (ma
 				}
 				continue
 			}
+			if prefix == serviceEnvPrefix {
+				if ref, found := vaultRefMapping(vn, path, s); found {
+					if ref != "" {
+						refs[k] = ref
+					}
+					continue
+				}
+			}
 			if from := mapValue(vn, "from"); from != nil {
 				if ref, ok := parseFromRef(from, path+".from", s); ok {
 					conns[k] = ref
@@ -648,7 +680,7 @@ func mappingEnv(k string, vn *yaml.Node, path string, secrets []string, s *issue
 		return append(secrets, k)
 	}
 	if mapValue(vn, "vault") != nil {
-		s.at(path, "vault references are not supported by apply yet")
+		s.at(path, "vault references are not supported in a compose App")
 	}
 	return secrets
 }

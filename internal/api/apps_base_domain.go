@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/iac"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/lanname"
 	"github.com/glincker/levelrail/internal/store"
@@ -86,8 +87,9 @@ func appBaseHost(app, base string) string {
 
 // attachAppsBaseDomain sets req.Domains to <app>.<base>, or <app>.local when local
 // names are on for new apps, for an app that came without a domain. It returns that host (or "").
+// An IaC create whose declared host waits for its protections gets none, since it would be open.
 func (rt *Router) attachAppsBaseDomain(ctx context.Context, req *appResource) string {
-	if len(req.Domains) > 0 {
+	if len(req.Domains) > 0 || iac.AutoDomainOff(ctx) {
 		return ""
 	}
 	base := rt.appsBaseDomain(ctx)

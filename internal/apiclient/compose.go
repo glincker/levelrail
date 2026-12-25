@@ -69,6 +69,8 @@ type ComposeStackDeploy struct {
 	Protection *TemplateInstallProtection `json:"protection,omitempty"`
 	// ManagedDatabase names the managed database a template install created.
 	ManagedDatabase string `json:"managed_database,omitempty"`
+	// Setup says how a template install handled the first login and mail.
+	Setup *TemplateSetupResult `json:"setup,omitempty"`
 }
 
 // ComposeRollbackResult mirrors POST /api/v1/apps/{name}/compose/rollback.
@@ -132,6 +134,24 @@ type TemplateInstallRequest struct {
 	// ManagedDatabase replaces the bundled database with a managed one, named DatabaseName or after the app.
 	ManagedDatabase bool   `json:"managed_database,omitempty"`
 	DatabaseName    string `json:"database_name,omitempty"`
+	// Mail sends the template's mail through a connected provider; it needs a root account.
+	Mail *TemplateMailRequest `json:"mail,omitempty"`
+	// HoldSetup keeps the app behind the built-in sign-in until its setup is done; nil lets the server decide.
+	HoldSetup *bool `json:"hold_setup,omitempty"`
+}
+
+// TemplateMailRequest connects a sending provider while a template installs.
+type TemplateMailRequest struct {
+	ProviderID string `json:"provider_id"`
+	From       string `json:"from,omitempty"`
+}
+
+// TemplateSetupResult mirrors internal/api's templateSetupResult.
+type TemplateSetupResult struct {
+	Service      string   `json:"service,omitempty"`
+	Held         bool     `json:"held"`
+	HoldReason   string   `json:"hold_reason,omitempty"`
+	MailServices []string `json:"mail_services,omitempty"`
 }
 
 // NodeRefFields splits a --node value into the node_id or node_selector request field.

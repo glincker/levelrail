@@ -254,18 +254,24 @@ func (l *lazyCIReader) Checks(ctx context.Context, sha string) ([]cigate.Check, 
 // ciGateUnavailable says why wait_for_ci cannot be enabled: 422 when no reader
 // is possible for the source, 503 when the check itself failed and may pass later.
 func (rt *Router) ciGateUnavailable(ctx context.Context, name string) (int, string) {
-	const never = "wait_for_ci needs a GitHub App or GitLab connection that can read this repository's CI status"
-	const transient = "could not confirm CI access right now (provider connection or token unavailable); try again"
 	gs, err := rt.gitSources.GetGitSource(ctx, name)
 	if err != nil {
-		return http.StatusServiceUnavailable, transient
+		return http.StatusServiceUnavailable, msgCIAccessUnconfirmed
 	}
+	return rt.ciGateUnavailableFor(ctx, gs)
+}
+
+const msgCIAccessUnconfirmed = "could not confirm CI access right now (provider connection or token unavailable); try again"
+
+// ciGateUnavailableFor is ciGateUnavailable for a source that may not be saved yet.
+func (rt *Router) ciGateUnavailableFor(ctx context.Context, gs *store.GitSource) (int, string) {
+	const never = "wait_for_ci needs a GitHub App or GitLab connection that can read this repository's CI status"
 	if !ciGateHTTPS(gs.RepoURL) {
 		return http.StatusUnprocessableEntity, never
 	}
 	f, err := rt.resolveForge(ctx, gs)
 	if err != nil {
-		return http.StatusServiceUnavailable, transient
+		return http.StatusServiceUnavailable, msgCIAccessUnconfirmed
 	}
 	if ciReaderFor(f, "") == nil {
 		return http.StatusUnprocessableEntity, never

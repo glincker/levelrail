@@ -81,6 +81,12 @@ func (rt *Router) proxyTargetRestricted(ctx context.Context, app string) (bool, 
 	if env, _, err := rt.protectedEnvironmentOf(ctx, app); err != nil || env.Protected {
 		return env.Protected, err
 	}
+	return rt.appAccessRestricted(ctx, app)
+}
+
+// appAccessRestricted is the visitor side of that rule: a login gate, or access
+// control on any of the app's domains.
+func (rt *Router) appAccessRestricted(ctx context.Context, app string) (bool, error) {
 	if rt.gate != nil {
 		gated, err := rt.gate.ListLoginGatedApps(ctx)
 		if err != nil {

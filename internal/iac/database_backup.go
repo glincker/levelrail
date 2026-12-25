@@ -46,13 +46,10 @@ func buildDatabaseBackup(b *databaseBackup, s *issueSink) map[string]any {
 	return out
 }
 
-// backupTargets reads targets once, only when a Database declares a backup.
+// backupTargets reads targets once, only when a document names one.
 func (l loader) backupTargets(ctx context.Context, res []*Resource) error {
 	for _, r := range res {
-		if r.Kind != KindDatabase {
-			continue
-		}
-		if _, ok := r.Fields["backup"]; !ok {
+		if !needsBackupTargets(r) {
 			continue
 		}
 		var all []wireBackupTarget

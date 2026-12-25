@@ -1,0 +1,48 @@
+services:
+    frigate:
+        image: ghcr.io/blakeblackshear/frigate:0.18.4
+        ports: ["8971"]
+        # TLS is on by default with a self-signed certificate, so the first start needs a config that turns it off.
+        entrypoint: ["/bin/sh", "-c"]
+        command:
+            - "[ -f /config/config.yml ] || cp /defaults/config.yml /config/config.yml; exec /init"
+        environment:
+            TZ: Etc/UTC
+        shm_size: 512mb
+        stop_grace_period: 30s
+        configs:
+            - source: frigate_defaults
+              target: /defaults/config.yml
+              mode: 0444
+        volumes:
+            - config:/config
+            - media:/media/frigate
+        healthcheck:
+            test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:5000/api/version || exit 1"]
+            interval: 30s
+            timeout: 5s
+            retries: 5
+            start_period: 180s
+volumes:
+    config:
+    media:
+configs:
+    frigate_defaults:
+        content: |
+            mqtt:
+              enabled: False
+            tls:
+              enabled: False
+            detectors:
+              ov:
+                type: openvino
+                device: CPU
+            model:
+              width: 300
+              height: 300
+              input_tensor: nhwc
+              input_pixel_format: bgr
+              path: /openvino-model/ssdlite_mobilenet_v2.xml
+              labelmap_path: /openvino-model/coco_91cl_bkgr.txt
+            cameras: {}
+            version: 0.18-0

@@ -160,7 +160,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [AI assistant integration: levelrail-mcp](https://docs.levelrail.com/ai-assistant): run the MCP server over stdio or the network for an AI assistant, and scope its API token.
 - [Agent runtimes](https://docs.levelrail.com/agent-runtimes): run OpenClaw and Hermes Agent private by default with egress, secret and memory guardrails and a scoped Docker socket.
 - [Working with AI agents](https://docs.levelrail.com/agents): connect an AI coding agent to your instance and scope its token safely.
-- [Integrations](https://docs.levelrail.com/integrations): attach curated third-party tools like PostHog, Sentry, and Datadog to an app.
+- [Integrations](https://docs.levelrail.com/integrations): connect Sentry, GlitchTip, PostHog or Grafana to record deploys and count new errors, or attach other third-party tools to an app.
 - [Templates and registry](https://docs.levelrail.com/templates-and-registry): the curated service catalog (660+ templates in the catalog: 574 catalog entries, 565 active, 9 deprecated, 346 with a recorded real-engine pass, 228 previews), searchable by name or category.
 - [Starter kit templates](https://docs.levelrail.com/templates): curated starter-kit templates for real multi-service Compose patterns.
 - [Migrate to Levelrail](https://docs.levelrail.com/migrate-to-levelrail): start here for moving off another platform: one card per source, the generic flow, downtime table and rollback.

@@ -163,10 +163,16 @@ func (rt *Router) iacAppPolicy(r *http.Request) iac.AppPolicyFunc {
 		}
 		subj := policy.Subject{Image: in.Image, MemoryBytes: in.MemoryBytes, NanoCPUs: in.NanoCPUs,
 			HasReadiness: in.HasReadiness, Labels: in.Labels, Replicas: in.Replicas}
-		subj.Signature = rt.signatureVerdict(r.Context(), set, in.Image)
+		// An app built from its repository has no image to look up yet.
+		if in.Image != "" {
+			subj.Signature = rt.signatureVerdict(r.Context(), set, in.Image)
+		}
 		var out []iac.PolicyFinding
 		for _, v := range policy.Evaluate(set, subj) {
 			out = append(out, iac.PolicyFinding{Code: v.Code, Message: v.Message, NextAction: v.NextAction, Blocking: v.Blocks()})
+		}
+		if in.Image == "" {
+			out = append(out, uncheckedImageRules(set)...)
 		}
 		return out, nil
 	}

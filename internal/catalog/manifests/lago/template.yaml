@@ -1,0 +1,72 @@
+id: lago
+name: Lago
+description: Metering and usage-based billing with plans, invoices and payment provider links, backed by Postgres.
+icon: wallet
+category: Finance
+tags: [billing, metering, invoices, subscriptions]
+documentation_url: https://getlago.com/docs/guide/lago-self-hosted/docker
+source_repo: https://github.com/getlago/lago
+license: AGPL-3.0-only
+license_class: network-copyleft
+license_url: https://github.com/getlago/lago/blob/HEAD/LICENSE
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 4294967296
+first_boot_seconds: 240
+first_run:
+  - Give both the front and the api service a public address. The browser calls the API directly.
+  - Open the front address and sign up to create your organization. Then set Disable sign-up to true and redeploy.
+env:
+  - key: DB_PASSWORD
+    label: Database password
+    description: Database password. Generated once and reused on every redeploy.
+    generate: password
+    length: 32
+    secret: true
+  - key: REDIS_PASSWORD
+    label: Redis password
+    description: Redis password. Generated once and reused on every redeploy.
+    generate: password
+    length: 32
+    secret: true
+  - key: SECRET_KEY_BASE
+    label: Session signing key
+    description: Session signing key. Generated once and reused on every redeploy.
+    generate: hex
+    length: 128
+    secret: true
+  - key: ENCRYPTION_PRIMARY_KEY
+    label: Encryption primary key
+    description: Encryption primary key. Generated once and reused on every redeploy.
+    generate: hex
+    length: 64
+    secret: true
+  - key: ENCRYPTION_DETERMINISTIC_KEY
+    label: Encryption deterministic key
+    description: Encryption deterministic key. Generated once and reused on every redeploy.
+    generate: hex
+    length: 64
+    secret: true
+  - key: ENCRYPTION_SALT
+    label: Encryption key salt
+    description: Encryption key salt. Generated once and reused on every redeploy.
+    generate: hex
+    length: 64
+    secret: true
+  - key: DISABLE_SIGNUP
+    label: Disable sign-up
+    description: Set to true after you created your organization.
+    default: "false"
+domains:
+  - service: front
+    port: 8080
+    description: Public address of the Lago dashboard.
+  - service: api
+    port: 3000
+    description: Public address of the Lago API, called by the dashboard and your apps.
+healthcheck:
+  service: api
+  port: 3000
+  path: /health

@@ -1,0 +1,121 @@
+---
+title: "Self-host InvenTree with Docker"
+sidebarTitle: "InvenTree"
+description: "Inventory management for parts, stock, suppliers and builds, with barcodes and an API, backed by Postgres."
+"og:url": "https://docs.levelrail.com/self-host/inventree"
+---
+
+Inventory management for parts, stock, suppliers and builds, with barcodes and an API, backed by Postgres.
+
+This page describes the Levelrail template for InvenTree (Applications). It deploys the services below as one Docker Compose app on your own server. Project site: https://docs.inventree.org/en/stable/start/docker/.
+
+Recommended memory: about 2048 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `migrate` | `inventree/inventree:1.7.8` | none | `data -&#62; /home/inventree/data`<br />`static -&#62; /home/inventree/data/static`<br />`media -&#62; /home/inventree/data/media` |
+| `postgres` | `postgres:17.12-alpine` | none | `postgres-data -&#62; /var/lib/postgresql/data` |
+| `proxy` | `caddy:2.11.9-alpine` | 80 | `static -&#62; /var/www/static`<br />`media -&#62; /var/www/media` |
+| `redis` | `redis:7.4.12-alpine` | none | `redis-data -&#62; /data` |
+| `server` | `inventree/inventree:1.7.8` | none | `data -&#62; /home/inventree/data`<br />`static -&#62; /home/inventree/data/static`<br />`media -&#62; /home/inventree/data/media` |
+| `worker` | `inventree/inventree:1.7.8` | none | `data -&#62; /home/inventree/data`<br />`static -&#62; /home/inventree/data/static`<br />`media -&#62; /home/inventree/data/media` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `migrate` | `INVENTREE_CACHE_HOST` | Preset in the template |
+| `migrate` | `INVENTREE_CACHE_PASSWORD` | Generated at deploy |
+| `migrate` | `INVENTREE_CACHE_PORT` | Preset in the template |
+| `migrate` | `INVENTREE_DB_ENGINE` | Preset in the template |
+| `migrate` | `INVENTREE_DB_HOST` | Preset in the template |
+| `migrate` | `INVENTREE_DB_NAME` | Preset in the template |
+| `migrate` | `INVENTREE_DB_PASSWORD` | Generated at deploy |
+| `migrate` | `INVENTREE_DB_PORT` | Preset in the template |
+| `migrate` | `INVENTREE_DB_USER` | Preset in the template |
+| `migrate` | `INVENTREE_SECRET_KEY` | Generated at deploy |
+| `migrate` | `INVENTREE_SITE_URL` | Preset in the template |
+| `migrate` | `INVENTREE_TIMEZONE` | Preset in the template |
+| `migrate` | `INVENTREE_USE_X_FORWARDED_HOST` | Preset in the template |
+| `migrate` | `INVENTREE_USE_X_FORWARDED_PROTO` | Preset in the template |
+| `postgres` | `POSTGRES_DB` | Preset in the template |
+| `postgres` | `POSTGRES_PASSWORD` | Generated at deploy |
+| `postgres` | `POSTGRES_USER` | Preset in the template |
+| `redis` | `REDIS_PASSWORD` | Generated at deploy |
+| `server` | `INVENTREE_ADMIN_EMAIL` | Preset in the template |
+| `server` | `INVENTREE_ADMIN_PASSWORD` | Generated at deploy |
+| `server` | `INVENTREE_ADMIN_USER` | Preset in the template |
+| `server` | `INVENTREE_CACHE_HOST` | Preset in the template |
+| `server` | `INVENTREE_CACHE_PASSWORD` | Generated at deploy |
+| `server` | `INVENTREE_CACHE_PORT` | Preset in the template |
+| `server` | `INVENTREE_DB_ENGINE` | Preset in the template |
+| `server` | `INVENTREE_DB_HOST` | Preset in the template |
+| `server` | `INVENTREE_DB_NAME` | Preset in the template |
+| `server` | `INVENTREE_DB_PASSWORD` | Generated at deploy |
+| `server` | `INVENTREE_DB_PORT` | Preset in the template |
+| `server` | `INVENTREE_DB_USER` | Preset in the template |
+| `server` | `INVENTREE_SECRET_KEY` | Generated at deploy |
+| `server` | `INVENTREE_SITE_URL` | Preset in the template |
+| `server` | `INVENTREE_TIMEZONE` | Preset in the template |
+| `server` | `INVENTREE_USE_X_FORWARDED_HOST` | Preset in the template |
+| `server` | `INVENTREE_USE_X_FORWARDED_PROTO` | Preset in the template |
+| `worker` | `INVENTREE_CACHE_HOST` | Preset in the template |
+| `worker` | `INVENTREE_CACHE_PASSWORD` | Generated at deploy |
+| `worker` | `INVENTREE_CACHE_PORT` | Preset in the template |
+| `worker` | `INVENTREE_DB_ENGINE` | Preset in the template |
+| `worker` | `INVENTREE_DB_HOST` | Preset in the template |
+| `worker` | `INVENTREE_DB_NAME` | Preset in the template |
+| `worker` | `INVENTREE_DB_PASSWORD` | Generated at deploy |
+| `worker` | `INVENTREE_DB_PORT` | Preset in the template |
+| `worker` | `INVENTREE_DB_USER` | Preset in the template |
+| `worker` | `INVENTREE_SECRET_KEY` | Generated at deploy |
+| `worker` | `INVENTREE_SITE_URL` | Preset in the template |
+| `worker` | `INVENTREE_TIMEZONE` | Preset in the template |
+| `worker` | `INVENTREE_USE_X_FORWARDED_HOST` | Preset in the template |
+| `worker` | `INVENTREE_USE_X_FORWARDED_PROTO` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`migrate`, `postgres`, `redis`, `server`, `worker`): INVENTREE_ADMIN_PASSWORD, INVENTREE_CACHE_PASSWORD, INVENTREE_DB_PASSWORD, INVENTREE_SECRET_KEY, INVENTREE_CACHE_PASSWORD, INVENTREE_DB_PASSWORD, INVENTREE_SECRET_KEY, POSTGRES_PASSWORD, REDIS_PASSWORD.
+- No health check, so a deploy is judged by the process starting (`migrate`).
+- Stores data in named volumes (`migrate`, `postgres`, `proxy`, `redis`, `server`, `worker`): data, media, postgres-data, redis-data, static.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy InvenTree with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select InvenTree. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy inventree --name my-inventree
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Applications templates
+
+- [Budibase](/self-host/budibase)
+- [Chromium](/self-host/chromium)
+- [Cleanuparr](/self-host/cleanuparr)
+- [Cockpit CMS](/self-host/cockpit-cms)
+- [Deluge](/self-host/deluge)
+
+All templates are listed in the [self-host gallery](/self-host).

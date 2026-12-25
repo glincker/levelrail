@@ -22,7 +22,10 @@ import { formatBytes } from '../lib/format'
 import { RamFitBadge } from './RamFitBadge'
 import { ServiceTemplateGrid } from './ServiceTemplateGrid'
 import { TemplateDescription } from './templates/TemplateDescription'
-import { TemplateDeployResult } from './templates/TemplateDeployResult'
+import {
+  DeployNotices,
+  TemplateDeployResult,
+} from './templates/TemplateDeployResult'
 import { TemplateRequirementsCard } from './templates/TemplateRequirementsCard'
 import { needsAcknowledgement } from '../lib/templateRequirements'
 import {
@@ -179,6 +182,7 @@ export function BrowseTemplatesFields({
         name: values.name.trim(),
         composeYaml: values.compose,
         env: prompts.length > 0 ? env : undefined,
+        templateId: templateId ?? undefined,
       },
       {
         onSuccess: (result) => {
@@ -223,7 +227,7 @@ export function BrowseTemplatesFields({
   }
 
   if (deployCompose.isSuccess) {
-    const { app_id: appId, services } = deployCompose.data
+    const { app_id: appId, services, notices } = deployCompose.data
     return (
       <div className="space-y-4">
         <Alert>
@@ -235,6 +239,7 @@ export function BrowseTemplatesFields({
             {t('wizard.deployedUnder', { count: services.length, app: appId })}
           </AlertDescription>
         </Alert>
+        <DeployNotices notices={notices} />
         <ul className="space-y-2">
           {services.map((service) => (
             <li

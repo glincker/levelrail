@@ -10,7 +10,7 @@
   "attached": "E-Mail-Anbieter angehängt.",
   "attachedDescription": "Die App erhält {{vars}} beim nächsten Containerstart.",
   "attachFailed": "Anbieter konnte nicht angehängt werden.",
-  "hint": "Fügt SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD und SMTP_FROM hinzu. Das Passwort wird nie angezeigt.",
+  "hint": "Fügt SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD und SMTP_FROM hinzu. Das Passwort wird nie angezeigt. Eine App aus einer Vorlage erhält die Namen, die sie selbst liest.",
   "noAccess": "Du hast keinen Zugriff auf E-Mail-Anbieter.",
   "detach": "Trennen",
   "detaching": "Wird getrennt...",

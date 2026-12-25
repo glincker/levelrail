@@ -55,6 +55,8 @@ const CODES = [
   'sync_apply_failed',
   'environment_protected',
   'registry_credential_not_found',
+  'git_connection_not_found',
+  'git_source_refused',
 ] as const
 
 export const IAC_CODE_KEYS: Readonly<Record<string, string>> =

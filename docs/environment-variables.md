@@ -1482,6 +1482,16 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_VISITOR_HISTORY_RETENTION` | [`telemetry.visitor_history_retention`](/runtime-settings-observability#telemetry) | `168h0m0s` |
 | `APP_VISITOR_SALT_ROTATION` | [`telemetry.visitor_salt_rotation`](/runtime-settings-observability#telemetry) | `24h0m0s` |
 | `APP_VISITOR_SESSION_TIMEOUT` | [`telemetry.visitor_session_timeout`](/runtime-settings-observability#telemetry) | `30m0s` |
+| `APP_TRACKING_ALLOW_PRIVATE_NETWORKS` | [`tracking.allow_private_networks`](/runtime-settings-observability#tracking) | `false` |
+| `APP_TRACKING_CLAIM_LEASE` | [`tracking.claim_lease`](/runtime-settings-observability#tracking) | `10m` |
+| `APP_TRACKING_CREATE_COOLDOWN` | [`tracking.create_cooldown`](/runtime-settings-observability#tracking) | `30s` |
+| `APP_TRACKING_ERROR_WINDOW` | [`tracking.error_window`](/runtime-settings-observability#tracking) | `24h` |
+| `APP_TRACKING_MAX_ATTEMPTS` | [`tracking.max_attempts`](/runtime-settings-observability#tracking) | `10` |
+| `APP_TRACKING_PASS_LIMIT` | [`tracking.pass_limit`](/runtime-settings-observability#tracking) | `50` |
+| `APP_TRACKING_REQUEST_TIMEOUT` | [`tracking.request_timeout`](/runtime-settings-observability#tracking) | `15s` |
+| `APP_TRACKING_RETRY_BASE` | [`tracking.retry_base`](/runtime-settings-observability#tracking) | `30s` |
+| `APP_TRACKING_RETRY_MAX` | [`tracking.retry_max`](/runtime-settings-observability#tracking) | `1h` |
+| `APP_TRACKING_SYNC_INTERVAL` | [`tracking.sync_interval`](/runtime-settings-observability#tracking) | `1m` |
 | `APP_UI_OUTBOUND_UTM` | [`ui.outbound_utm`](/runtime-settings-observability#ui) | `true` |
 | `APP_VITALS_ENABLED` | [`vitals.enabled`](/runtime-settings-observability#vitals) | `false` |
 | `APP_VITALS_FLUSH_SECONDS` | [`vitals.flush_interval_seconds`](/runtime-settings-observability#vitals) | `10` |

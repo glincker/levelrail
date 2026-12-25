@@ -1,0 +1,82 @@
+{
+  "title": "Seguimiento de errores y analítica",
+  "description": "Vincula esta app a un servidor conectado. Se crea un proyecto, se configuran sus claves y cada despliegue queda registrado allí.",
+  "loadFailed": "No se pudieron cargar los servidores conectados",
+  "retry": "Reintentar",
+  "noReleases": "El próximo despliegue se registrará aquí.",
+  "servers": {
+    "title": "Seguimiento de errores y analítica",
+    "description": "Conecta un servidor una vez y luego vincula cualquier app.",
+    "connect": "Conectar un servidor",
+    "connectThis": "Conectarlo",
+    "suggestion": "{{app}} se ejecuta aquí en {{url}} y aún no está conectado.",
+    "emptyTitle": "Ningún servidor conectado",
+    "emptyBody": "Conecta Sentry, GlitchTip, PostHog o Grafana para registrar cada despliegue y ver los errores nuevos después.",
+    "working": "La clave funciona",
+    "failing": "La comprobación falló",
+    "shared": "Compartido con dueños de apps",
+    "usedBy": "Usado por {{apps}}",
+    "unused": "Ninguna app lo usa todavía",
+    "recheck": "Comprobar clave",
+    "checking": "Comprobando...",
+    "disconnect": "Desconectar",
+    "disconnecting": "Desconectando...",
+    "disconnectTitle": "¿Desconectar {{name}}?",
+    "disconnectBody": "Se borra la clave guardada. En el servidor no cambia nada."
+  },
+  "connect": {
+    "title": "Conectar un servidor",
+    "subtitle": "La clave se comprueba antes de guardarla.",
+    "provider": "Servicio",
+    "beta": "{{name}} (beta)",
+    "url": "Dirección del servidor",
+    "key": "Clave de API",
+    "scopes": "Permisos necesarios: {{scopes}}.",
+    "where": "Dónde obtener una clave",
+    "org": "Identificador del espacio de trabajo",
+    "orgHint": "Solo hace falta si la clave ve más de uno.",
+    "team": "Identificador del equipo",
+    "teamHint": "Los proyectos nuevos van aquí. Vacío usa el primer equipo.",
+    "name": "Nombre de la conexión",
+    "shared": "Permitir su uso a los dueños de apps",
+    "sharedHint": "Sin esto, solo los administradores de la instancia pueden vincular apps.",
+    "sealed": "La clave se guarda cifrada y no vuelve a mostrarse.",
+    "submit": "Conectar",
+    "checking": "Comprobando la clave...",
+    "done": "{{name}} está conectado"
+  },
+  "attach": {
+    "server": "Servidor",
+    "project": "Proyecto",
+    "create": "Proyecto nuevo llamado {{app}}",
+    "action": "Vincular",
+    "pending": "Vinculando...",
+    "done": "Vinculado a {{name}}",
+    "nextDeploy": "Las claves llegan a la app en su próximo despliegue."
+  },
+  "detach": {
+    "title": "¿Desvincular {{name}}?",
+    "body": "{{app}} pierde estas claves en su próximo despliegue. El proyecto y sus datos siguen en el servidor.",
+    "action": "Desvincular",
+    "pending": "Desvinculando..."
+  },
+  "event": {
+    "send": "Enviar evento de prueba",
+    "sending": "Enviando...",
+    "arrived": "Los eventos llegan",
+    "failed": "Falló el evento de prueba",
+    "waiting": "Sin probar todavía"
+  },
+  "release": {
+    "recorded": "Despliegue registrado",
+    "notRecorded": "Este despliegue no está registrado allí.",
+    "failed": "No se pudo registrar el despliegue: {{error}}",
+    "newErrors": "Errores nuevos: {{n}}",
+    "open": "Abrir los errores"
+  },
+  "empty": {
+    "title": "No hay servidor al que vincular",
+    "admin": "Conecta primero Sentry, GlitchTip, PostHog o Grafana. Luego vincula esta app con un clic.",
+    "member": "Pide a un administrador de la instancia que conecte un servidor y lo comparta con los dueños de apps."
+  }
+}

@@ -1600,6 +1600,634 @@
    }
   },
   {
+   "id": "airflow",
+   "aliases": [],
+   "name": "Apache Airflow",
+   "slogan": "Schedules and monitors data pipelines written in Python. Runs tasks on this server with the local executor, backed by Postgres.",
+   "description": "Schedules and monitors data pipelines written in Python. Runs tasks on this server with the local executor, backed by Postgres.",
+   "first_run": [
+    "Sign in with the admin username and the generated password.",
+    "Put your DAG files in the dags volume. The DAG processor picks them up within a few minutes."
+   ],
+   "category": "Automation",
+   "tags": [
+    "workflow",
+    "scheduler",
+    "data-pipelines",
+    "etl",
+    "python"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/apache/airflow",
+   "documentation_url": "https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/apache/airflow/blob/HEAD/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "airflow",
+     "image": "apache/airflow",
+     "tag": "3.4.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "dag-processor",
+     "image": "apache/airflow",
+     "tag": "3.4.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "init",
+     "image": "apache/airflow",
+     "tag": "3.4.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "postgres",
+     "image": "postgres",
+     "tag": "17.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "scheduler",
+     "image": "apache/airflow",
+     "tag": "3.4.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "triggerer",
+     "image": "apache/airflow",
+     "tag": "3.4.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 4096,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "ADMIN_USER",
+      "label": "Admin username",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "ADMIN_PASSWORD",
+      "label": "Admin password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "FERNET_SEED",
+      "label": "Encryption key seed",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "API_SECRET_KEY",
+      "label": "Session signing key",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "JWT_SECRET",
+      "label": "API token signing key",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "airflow",
+     "image": "apache/airflow:3.4.1",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "dags -> /opt/airflow/dags",
+      "logs -> /opt/airflow/logs",
+      "plugins -> /opt/airflow/plugins"
+     ]
+    },
+    {
+     "name": "dag-processor",
+     "image": "apache/airflow:3.4.1",
+     "ports": [],
+     "volumes": [
+      "dags -> /opt/airflow/dags",
+      "logs -> /opt/airflow/logs",
+      "plugins -> /opt/airflow/plugins"
+     ]
+    },
+    {
+     "name": "init",
+     "image": "apache/airflow:3.4.1",
+     "ports": [],
+     "volumes": [
+      "dags -> /opt/airflow/dags",
+      "logs -> /opt/airflow/logs",
+      "plugins -> /opt/airflow/plugins"
+     ]
+    },
+    {
+     "name": "postgres",
+     "image": "postgres:17.12-alpine",
+     "ports": [],
+     "volumes": [
+      "postgres-data -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "scheduler",
+     "image": "apache/airflow:3.4.1",
+     "ports": [],
+     "volumes": [
+      "dags -> /opt/airflow/dags",
+      "logs -> /opt/airflow/logs",
+      "plugins -> /opt/airflow/plugins"
+     ]
+    },
+    {
+     "name": "triggerer",
+     "image": "apache/airflow:3.4.1",
+     "ports": [],
+     "volumes": [
+      "dags -> /opt/airflow/dags",
+      "logs -> /opt/airflow/logs",
+      "plugins -> /opt/airflow/plugins"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "airflow",
+     "name": "AIRFLOW__API_AUTH__JWT_ISSUER",
+     "kind": "preset"
+    },
+    {
+     "service": "airflow",
+     "name": "AIRFLOW__API_AUTH__JWT_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "airflow",
+     "name": "AIRFLOW__API__BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "airflow",
+     "name": "AIRFLOW__API__SECRET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "airflow",
+     "name": "AIRFLOW__CORE__AUTH_MANAGER",
+     "kind": "preset"
+    },
+    {
+     "service": "airflow",
+     "name": "AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION",
+     "kind": "preset"
+    },
+    {
+     "service": "airflow",
+     "name": "AIRFLOW__CORE__EXECUTION_API_SERVER_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "airflow",
+     "name": "AIRFLOW__CORE__EXECUTOR",
+     "kind": "preset"
+    },
+    {
+     "service": "airflow",
+     "name": "AIRFLOW__CORE__FERNET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "airflow",
+     "name": "AIRFLOW__CORE__LOAD_EXAMPLES",
+     "kind": "preset"
+    },
+    {
+     "service": "airflow",
+     "name": "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN",
+     "kind": "generated"
+    },
+    {
+     "service": "airflow",
+     "name": "_AIRFLOW_WWW_USER_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "airflow",
+     "name": "_AIRFLOW_WWW_USER_USERNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "dag-processor",
+     "name": "AIRFLOW__API_AUTH__JWT_ISSUER",
+     "kind": "preset"
+    },
+    {
+     "service": "dag-processor",
+     "name": "AIRFLOW__API_AUTH__JWT_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "dag-processor",
+     "name": "AIRFLOW__API__BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "dag-processor",
+     "name": "AIRFLOW__API__SECRET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "dag-processor",
+     "name": "AIRFLOW__CORE__AUTH_MANAGER",
+     "kind": "preset"
+    },
+    {
+     "service": "dag-processor",
+     "name": "AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION",
+     "kind": "preset"
+    },
+    {
+     "service": "dag-processor",
+     "name": "AIRFLOW__CORE__EXECUTION_API_SERVER_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "dag-processor",
+     "name": "AIRFLOW__CORE__EXECUTOR",
+     "kind": "preset"
+    },
+    {
+     "service": "dag-processor",
+     "name": "AIRFLOW__CORE__FERNET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "dag-processor",
+     "name": "AIRFLOW__CORE__LOAD_EXAMPLES",
+     "kind": "preset"
+    },
+    {
+     "service": "dag-processor",
+     "name": "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN",
+     "kind": "generated"
+    },
+    {
+     "service": "dag-processor",
+     "name": "_AIRFLOW_WWW_USER_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "dag-processor",
+     "name": "_AIRFLOW_WWW_USER_USERNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "init",
+     "name": "AIRFLOW__API_AUTH__JWT_ISSUER",
+     "kind": "preset"
+    },
+    {
+     "service": "init",
+     "name": "AIRFLOW__API_AUTH__JWT_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "init",
+     "name": "AIRFLOW__API__BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "init",
+     "name": "AIRFLOW__API__SECRET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "init",
+     "name": "AIRFLOW__CORE__AUTH_MANAGER",
+     "kind": "preset"
+    },
+    {
+     "service": "init",
+     "name": "AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION",
+     "kind": "preset"
+    },
+    {
+     "service": "init",
+     "name": "AIRFLOW__CORE__EXECUTION_API_SERVER_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "init",
+     "name": "AIRFLOW__CORE__EXECUTOR",
+     "kind": "preset"
+    },
+    {
+     "service": "init",
+     "name": "AIRFLOW__CORE__FERNET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "init",
+     "name": "AIRFLOW__CORE__LOAD_EXAMPLES",
+     "kind": "preset"
+    },
+    {
+     "service": "init",
+     "name": "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN",
+     "kind": "generated"
+    },
+    {
+     "service": "init",
+     "name": "_AIRFLOW_DB_MIGRATE",
+     "kind": "preset"
+    },
+    {
+     "service": "init",
+     "name": "_AIRFLOW_WWW_USER_CREATE",
+     "kind": "preset"
+    },
+    {
+     "service": "init",
+     "name": "_AIRFLOW_WWW_USER_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "init",
+     "name": "_AIRFLOW_WWW_USER_USERNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "scheduler",
+     "name": "AIRFLOW__API_AUTH__JWT_ISSUER",
+     "kind": "preset"
+    },
+    {
+     "service": "scheduler",
+     "name": "AIRFLOW__API_AUTH__JWT_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "scheduler",
+     "name": "AIRFLOW__API__BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "scheduler",
+     "name": "AIRFLOW__API__SECRET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "scheduler",
+     "name": "AIRFLOW__CORE__AUTH_MANAGER",
+     "kind": "preset"
+    },
+    {
+     "service": "scheduler",
+     "name": "AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION",
+     "kind": "preset"
+    },
+    {
+     "service": "scheduler",
+     "name": "AIRFLOW__CORE__EXECUTION_API_SERVER_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "scheduler",
+     "name": "AIRFLOW__CORE__EXECUTOR",
+     "kind": "preset"
+    },
+    {
+     "service": "scheduler",
+     "name": "AIRFLOW__CORE__FERNET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "scheduler",
+     "name": "AIRFLOW__CORE__LOAD_EXAMPLES",
+     "kind": "preset"
+    },
+    {
+     "service": "scheduler",
+     "name": "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN",
+     "kind": "generated"
+    },
+    {
+     "service": "scheduler",
+     "name": "_AIRFLOW_WWW_USER_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "scheduler",
+     "name": "_AIRFLOW_WWW_USER_USERNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "triggerer",
+     "name": "AIRFLOW__API_AUTH__JWT_ISSUER",
+     "kind": "preset"
+    },
+    {
+     "service": "triggerer",
+     "name": "AIRFLOW__API_AUTH__JWT_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "triggerer",
+     "name": "AIRFLOW__API__BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "triggerer",
+     "name": "AIRFLOW__API__SECRET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "triggerer",
+     "name": "AIRFLOW__CORE__AUTH_MANAGER",
+     "kind": "preset"
+    },
+    {
+     "service": "triggerer",
+     "name": "AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION",
+     "kind": "preset"
+    },
+    {
+     "service": "triggerer",
+     "name": "AIRFLOW__CORE__EXECUTION_API_SERVER_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "triggerer",
+     "name": "AIRFLOW__CORE__EXECUTOR",
+     "kind": "preset"
+    },
+    {
+     "service": "triggerer",
+     "name": "AIRFLOW__CORE__FERNET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "triggerer",
+     "name": "AIRFLOW__CORE__LOAD_EXAMPLES",
+     "kind": "preset"
+    },
+    {
+     "service": "triggerer",
+     "name": "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN",
+     "kind": "generated"
+    },
+    {
+     "service": "triggerer",
+     "name": "_AIRFLOW_WWW_USER_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "triggerer",
+     "name": "_AIRFLOW_WWW_USER_USERNAME",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "airflow",
+       "dag-processor",
+       "init",
+       "postgres",
+       "scheduler",
+       "triggerer"
+      ],
+      "detail": "AIRFLOW__API_AUTH__JWT_SECRET, AIRFLOW__API__SECRET_KEY, AIRFLOW__CORE__FERNET_KEY, AIRFLOW__DATABASE__SQL_ALCHEMY_CONN, _AIRFLOW_WWW_USER_PASSWORD, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "init"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "airflow",
+       "dag-processor",
+       "init",
+       "postgres",
+       "scheduler",
+       "triggerer"
+      ],
+      "detail": "dags, logs, plugins, postgres-data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "airsonic-advanced",
    "aliases": [],
    "name": "Airsonic Advanced",
@@ -6451,6 +7079,199 @@
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "blinko",
+   "aliases": [],
+   "name": "Blinko",
+   "slogan": "A quick note app with tags, search and optional AI features, backed by Postgres.",
+   "description": "A quick note app with tags, search and optional AI features, backed by Postgres.",
+   "first_run": [
+    "Open the app and register. The first account becomes the super administrator, and later registrations stay closed until you allow them."
+   ],
+   "category": "Productivity",
+   "tags": [
+    "notes",
+    "markdown",
+    "ai"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/blinkospace/blinko",
+   "documentation_url": "https://docs.blinko.space/",
+   "license": {
+    "spdx": "GPL-3.0-only",
+    "class": "copyleft",
+    "url": "https://github.com/blinkospace/blinko/blob/HEAD/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "blinko",
+     "image": "blinkospace/blinko",
+     "tag": "1.8.9",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "postgres",
+     "image": "postgres",
+     "tag": "17.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "SESSION_SECRET",
+      "label": "Session signing key",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "blinko",
+     "image": "blinkospace/blinko:1.8.9",
+     "ports": [
+      1111
+     ],
+     "volumes": [
+      "data -> /app/.blinko"
+     ]
+    },
+    {
+     "name": "postgres",
+     "image": "postgres:17.12-alpine",
+     "ports": [],
+     "volumes": [
+      "postgres-data -> /var/lib/postgresql/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "blinko",
+     "name": "DATABASE_URL",
+     "kind": "generated"
+    },
+    {
+     "service": "blinko",
+     "name": "NEXTAUTH_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "blinko",
+     "name": "NEXTAUTH_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "blinko",
+     "name": "NEXT_PUBLIC_BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "blinko",
+     "name": "NODE_ENV",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "blinko",
+       "postgres"
+      ],
+      "detail": "DATABASE_URL, NEXTAUTH_SECRET, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "blinko",
+       "postgres"
+      ],
+      "detail": "data, postgres-data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
      },
      {
       "code": "health_gated_deploy",
@@ -15344,6 +16165,222 @@
    }
   },
   {
+   "id": "dependency-track",
+   "aliases": [],
+   "name": "Dependency-Track",
+   "slogan": "Tracks the components in your software from SBOM files and reports known vulnerabilities and license risks, backed by Postgres.",
+   "description": "Tracks the components in your software from SBOM files and reports known vulnerabilities and license risks, backed by Postgres.",
+   "first_run": [
+    "Sign in with admin and admin right after the install. The app asks for a new password on the first login.",
+    "The first download of vulnerability data runs in the background and can take a while."
+   ],
+   "category": "Security",
+   "tags": [
+    "sbom",
+    "vulnerabilities",
+    "supply-chain",
+    "owasp"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/DependencyTrack/dependency-track",
+   "documentation_url": "https://docs.dependencytrack.org/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/DependencyTrack/dependency-track/blob/HEAD/LICENSE.txt"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "apiserver",
+     "image": "ghcr.io/dependencytrack/apiserver",
+     "tag": "5.2.3",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "frontend",
+     "image": "ghcr.io/dependencytrack/frontend",
+     "tag": "5.2.3",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "postgres",
+     "image": "postgres",
+     "tag": "17.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "proxy",
+     "image": "caddy",
+     "tag": "2.11.9-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 4096,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "apiserver",
+     "image": "ghcr.io/dependencytrack/apiserver:5.2.3",
+     "ports": [],
+     "volumes": [
+      "data -> /data"
+     ]
+    },
+    {
+     "name": "frontend",
+     "image": "ghcr.io/dependencytrack/frontend:5.2.3",
+     "ports": [],
+     "volumes": []
+    },
+    {
+     "name": "postgres",
+     "image": "postgres:17.12-alpine",
+     "ports": [],
+     "volumes": [
+      "postgres-data -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "proxy",
+     "image": "caddy:2.11.9-alpine",
+     "ports": [
+      80
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "apiserver",
+     "name": "DT_DATASOURCE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "apiserver",
+     "name": "DT_DATASOURCE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "apiserver",
+     "name": "DT_DATASOURCE_USERNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "frontend",
+     "name": "API_BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "apiserver",
+       "postgres"
+      ],
+      "detail": "DT_DATASOURCE_PASSWORD, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "apiserver",
+       "postgres"
+      ],
+      "detail": "data, postgres-data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "dex",
    "aliases": [],
    "name": "Dex",
@@ -15930,6 +16967,171 @@
        "redis"
       ],
       "detail": "directus_db_data, directus_redis_data, directus_uploads",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "dispatcharr",
+   "aliases": [],
+   "name": "Dispatcharr",
+   "slogan": "Manages IPTV playlists, guide data and streams you have the right to use, and serves them to your media players.",
+   "description": "Manages IPTV playlists, guide data and streams you have the right to use, and serves them to your media players.",
+   "first_run": [
+    "Open the app and create the administrator account.",
+    "Setup is allowed only from a private network. When you set up over the internet, enter your own public IP address in Setup address first."
+   ],
+   "category": "Media",
+   "tags": [
+    "iptv",
+    "streaming",
+    "epg",
+    "m3u"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/Dispatcharr/Dispatcharr",
+   "documentation_url": "https://dispatcharr.github.io/Dispatcharr-Docs/",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/Dispatcharr/Dispatcharr/blob/HEAD/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "dispatcharr",
+     "image": "ghcr.io/dispatcharr/dispatcharr",
+     "tag": "0.35.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Password of the database inside the container",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "SETUP_ALLOWED_IP",
+      "label": "Setup address",
+      "required": false,
+      "default_kind": "none"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "dispatcharr",
+     "image": "ghcr.io/dispatcharr/dispatcharr:0.35.1",
+     "ports": [
+      9191
+     ],
+     "volumes": [
+      "data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "dispatcharr",
+     "name": "CELERY_BROKER_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "dispatcharr",
+     "name": "DISPATCHARR_ENV",
+     "kind": "preset"
+    },
+    {
+     "service": "dispatcharr",
+     "name": "DISPATCHARR_LOG_LEVEL",
+     "kind": "preset"
+    },
+    {
+     "service": "dispatcharr",
+     "name": "DISPATCHARR_SETUP_ALLOWED_IP",
+     "kind": "preset"
+    },
+    {
+     "service": "dispatcharr",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "dispatcharr",
+     "name": "REDIS_HOST",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "dispatcharr"
+      ],
+      "detail": "POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "dispatcharr"
+      ],
+      "detail": "data",
       "message": "Stores data in named volumes"
      }
     ],
@@ -19983,6 +21185,219 @@
        "emqx"
       ],
       "detail": "data, log",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "endurain",
+   "aliases": [],
+   "name": "Endurain",
+   "slogan": "A fitness tracker for runs, rides and other activities, with maps, goals and gear, backed by Postgres.",
+   "description": "A fitness tracker for runs, rides and other activities, with maps, goals and gear, backed by Postgres.",
+   "first_run": [
+    "Open the endurain container log and copy the one-time setup token, then open the app to create the administrator account.",
+    "The administrator password needs at least 15 characters."
+   ],
+   "category": "Applications",
+   "tags": [
+    "fitness",
+    "running",
+    "cycling",
+    "tracking"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/endurain-project/endurain",
+   "documentation_url": "https://docs.endurain.com/getting-started/quick-start/",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/endurain-project/endurain/blob/HEAD/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "endurain",
+     "image": "ghcr.io/endurain-project/endurain",
+     "tag": "v0.22.4",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "postgres",
+     "image": "postgres",
+     "tag": "17.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "TZ",
+      "label": "Time zone",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "SECRET_KEY",
+      "label": "Session signing key",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "FERNET_SEED",
+      "label": "Encryption key seed",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "endurain",
+     "image": "ghcr.io/endurain-project/endurain:v0.22.4",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "data -> /app/backend/data",
+      "logs -> /app/backend/logs"
+     ]
+    },
+    {
+     "name": "postgres",
+     "image": "postgres:17.12-alpine",
+     "ports": [],
+     "volumes": [
+      "postgres-data -> /var/lib/postgresql/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "endurain",
+     "name": "DB_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "endurain",
+     "name": "DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "endurain",
+     "name": "ENDURAIN_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "endurain",
+     "name": "FERNET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "endurain",
+     "name": "SECRET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "endurain",
+     "name": "TZ",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "endurain",
+       "postgres"
+      ],
+      "detail": "DB_PASSWORD, FERNET_KEY, SECRET_KEY, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "endurain",
+       "postgres"
+      ],
+      "detail": "data, logs, postgres-data",
       "message": "Stores data in named volumes"
      }
     ],
@@ -25763,6 +27178,128 @@
      {
       "code": "secret_masking",
       "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "frigate",
+   "aliases": [],
+   "name": "Frigate",
+   "slogan": "A network video recorder for IP cameras with object detection that runs on your own server. This template detects on the CPU, without a GPU or accelerator.",
+   "description": "A network video recorder for IP cameras with object detection that runs on your own server. This template detects on the CPU, without a GPU or accelerator.",
+   "first_run": [
+    "Read the generated admin password in the frigate container log, sign in as admin and change it under Settings, Users.",
+    "Add your cameras in the camera wizard. The server must be able to reach their RTSP address."
+   ],
+   "category": "Media",
+   "tags": [
+    "nvr",
+    "cameras",
+    "security",
+    "object-detection"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/blakeblackshear/frigate",
+   "documentation_url": "https://docs.frigate.video/",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/blakeblackshear/frigate/blob/HEAD/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "frigate",
+     "image": "ghcr.io/blakeblackshear/frigate",
+     "tag": "0.18.4",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 4096,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "TZ",
+      "label": "Time zone",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "frigate",
+     "image": "ghcr.io/blakeblackshear/frigate:0.18.4",
+     "ports": [
+      8971
+     ],
+     "volumes": [
+      "config -> /config",
+      "media -> /media/frigate"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "frigate",
+     "name": "TZ",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "frigate"
+      ],
+      "detail": "config, media",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
      },
      {
       "code": "volume_backups",
@@ -35661,6 +37198,530 @@
    }
   },
   {
+   "id": "inventree",
+   "aliases": [],
+   "name": "InvenTree",
+   "slogan": "Inventory management for parts, stock, suppliers and builds, with barcodes and an API, backed by Postgres.",
+   "description": "Inventory management for parts, stock, suppliers and builds, with barcodes and an API, backed by Postgres.",
+   "first_run": [
+    "Sign in with the admin username and the generated password.",
+    "The first start creates the database tables, which takes a few minutes."
+   ],
+   "category": "Applications",
+   "tags": [
+    "inventory",
+    "parts",
+    "stock",
+    "warehouse"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/inventree/InvenTree",
+   "documentation_url": "https://docs.inventree.org/en/stable/start/docker/",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/inventree/InvenTree/blob/HEAD/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "migrate",
+     "image": "inventree/inventree",
+     "tag": "1.7.8",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "postgres",
+     "image": "postgres",
+     "tag": "17.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "proxy",
+     "image": "caddy",
+     "tag": "2.11.9-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "redis",
+     "image": "redis",
+     "tag": "7.4.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "server",
+     "image": "inventree/inventree",
+     "tag": "1.7.8",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "worker",
+     "image": "inventree/inventree",
+     "tag": "1.7.8",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "TZ",
+      "label": "Time zone",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "ADMIN_USER",
+      "label": "Admin username",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "ADMIN_EMAIL",
+      "label": "Admin email",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "ADMIN_PASSWORD",
+      "label": "Admin password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "REDIS_PASSWORD",
+      "label": "Redis password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "SECRET_KEY",
+      "label": "Session signing key",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "migrate",
+     "image": "inventree/inventree:1.7.8",
+     "ports": [],
+     "volumes": [
+      "data -> /home/inventree/data",
+      "static -> /home/inventree/data/static",
+      "media -> /home/inventree/data/media"
+     ]
+    },
+    {
+     "name": "postgres",
+     "image": "postgres:17.12-alpine",
+     "ports": [],
+     "volumes": [
+      "postgres-data -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "proxy",
+     "image": "caddy:2.11.9-alpine",
+     "ports": [
+      80
+     ],
+     "volumes": [
+      "static -> /var/www/static",
+      "media -> /var/www/media"
+     ]
+    },
+    {
+     "name": "redis",
+     "image": "redis:7.4.12-alpine",
+     "ports": [],
+     "volumes": [
+      "redis-data -> /data"
+     ]
+    },
+    {
+     "name": "server",
+     "image": "inventree/inventree:1.7.8",
+     "ports": [],
+     "volumes": [
+      "data -> /home/inventree/data",
+      "static -> /home/inventree/data/static",
+      "media -> /home/inventree/data/media"
+     ]
+    },
+    {
+     "name": "worker",
+     "image": "inventree/inventree:1.7.8",
+     "ports": [],
+     "volumes": [
+      "data -> /home/inventree/data",
+      "static -> /home/inventree/data/static",
+      "media -> /home/inventree/data/media"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "migrate",
+     "name": "INVENTREE_CACHE_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "INVENTREE_CACHE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "migrate",
+     "name": "INVENTREE_CACHE_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "INVENTREE_DB_ENGINE",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "INVENTREE_DB_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "INVENTREE_DB_NAME",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "INVENTREE_DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "migrate",
+     "name": "INVENTREE_DB_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "INVENTREE_DB_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "INVENTREE_SECRET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "migrate",
+     "name": "INVENTREE_SITE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "INVENTREE_TIMEZONE",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "INVENTREE_USE_X_FORWARDED_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "INVENTREE_USE_X_FORWARDED_PROTO",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "redis",
+     "name": "REDIS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_ADMIN_EMAIL",
+     "kind": "preset"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_ADMIN_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_CACHE_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_CACHE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_CACHE_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_DB_ENGINE",
+     "kind": "preset"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_DB_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_DB_NAME",
+     "kind": "preset"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_DB_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_DB_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_SECRET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_SITE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_TIMEZONE",
+     "kind": "preset"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_USE_X_FORWARDED_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "server",
+     "name": "INVENTREE_USE_X_FORWARDED_PROTO",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "INVENTREE_CACHE_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "INVENTREE_CACHE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "worker",
+     "name": "INVENTREE_CACHE_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "INVENTREE_DB_ENGINE",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "INVENTREE_DB_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "INVENTREE_DB_NAME",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "INVENTREE_DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "worker",
+     "name": "INVENTREE_DB_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "INVENTREE_DB_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "INVENTREE_SECRET_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "worker",
+     "name": "INVENTREE_SITE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "INVENTREE_TIMEZONE",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "INVENTREE_USE_X_FORWARDED_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "INVENTREE_USE_X_FORWARDED_PROTO",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "migrate",
+       "postgres",
+       "redis",
+       "server",
+       "worker"
+      ],
+      "detail": "INVENTREE_ADMIN_PASSWORD, INVENTREE_CACHE_PASSWORD, INVENTREE_DB_PASSWORD, INVENTREE_SECRET_KEY, INVENTREE_CACHE_PASSWORD, INVENTREE_DB_PASSWORD, INVENTREE_SECRET_KEY, POSTGRES_PASSWORD, REDIS_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "migrate"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "migrate",
+       "postgres",
+       "proxy",
+       "redis",
+       "server",
+       "worker"
+      ],
+      "detail": "data, media, postgres-data, redis-data, static",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "invoice-ninja",
    "aliases": [],
    "name": "Invoice Ninja",
@@ -41350,6 +43411,145 @@
    }
   },
   {
+   "id": "kiwix",
+   "aliases": [],
+   "name": "Kiwix",
+   "slogan": "Serves offline copies of Wikipedia and other sites from a ZIM file that it downloads on start.",
+   "description": "Serves offline copies of Wikipedia and other sites from a ZIM file that it downloads on start.",
+   "first_run": [
+    "The first start downloads the ZIM file you chose, so the site answers only when the download is done.",
+    "The file is downloaded again on every restart. Pick a file that fits your disk and connection."
+   ],
+   "category": "Applications",
+   "tags": [
+    "offline",
+    "wikipedia",
+    "education",
+    "library"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/kiwix/kiwix-tools",
+   "documentation_url": "https://github.com/kiwix/kiwix-tools/blob/main/docker/server/README.md",
+   "license": {
+    "spdx": "GPL-3.0-or-later",
+    "class": "copyleft",
+    "url": "https://github.com/kiwix/kiwix-tools/blob/HEAD/COPYING"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "kiwix",
+     "image": "ghcr.io/kiwix/kiwix-serve",
+     "tag": "4.0.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": true,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "ZIM_URL",
+      "label": "ZIM file address",
+      "required": true,
+      "default_kind": "none"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "kiwix",
+     "image": "ghcr.io/kiwix/kiwix-serve:4.0.0",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "kiwix",
+     "name": "DOWNLOAD",
+     "kind": "required"
+    },
+    {
+     "service": "kiwix",
+     "name": "PORT",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "required_secrets",
+      "severity": "info",
+      "services": [
+       "kiwix"
+      ],
+      "detail": "DOWNLOAD",
+      "message": "You must provide one or more secrets before it can deploy"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "kiwix"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "kokoro-fastapi",
    "aliases": [],
    "name": "Kokoro TTS",
@@ -42518,6 +44718,682 @@
        "label-studio"
       ],
       "detail": "label_studio_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "lago",
+   "aliases": [],
+   "name": "Lago",
+   "slogan": "Metering and usage-based billing with plans, invoices and payment provider links, backed by Postgres.",
+   "description": "Metering and usage-based billing with plans, invoices and payment provider links, backed by Postgres.",
+   "first_run": [
+    "Give both the front and the api service a public address. The browser calls the API directly.",
+    "Open the front address and sign up to create your organization. Then set Disable sign-up to true and redeploy."
+   ],
+   "category": "Finance",
+   "tags": [
+    "billing",
+    "metering",
+    "invoices",
+    "subscriptions"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/getlago/lago",
+   "documentation_url": "https://getlago.com/docs/guide/lago-self-hosted/docker",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/getlago/lago/blob/HEAD/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "api",
+     "image": "getlago/api",
+     "tag": "v1.59.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "clock",
+     "image": "getlago/api",
+     "tag": "v1.59.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "db",
+     "image": "ghcr.io/getlago/postgres-partman",
+     "tag": "20261215-r3660",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "front",
+     "image": "getlago/front",
+     "tag": "v1.59.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "migrate",
+     "image": "getlago/api",
+     "tag": "v1.59.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "pdf",
+     "image": "ghcr.io/getlago/lago-gotenberg",
+     "tag": "v8.39.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "redis",
+     "image": "redis",
+     "tag": "7.4.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "rsa-keys",
+     "image": "getlago/api",
+     "tag": "v1.59.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "worker",
+     "image": "getlago/api",
+     "tag": "v1.59.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 4096,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "REDIS_PASSWORD",
+      "label": "Redis password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "SECRET_KEY_BASE",
+      "label": "Session signing key",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "ENCRYPTION_PRIMARY_KEY",
+      "label": "Encryption primary key",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "ENCRYPTION_DETERMINISTIC_KEY",
+      "label": "Encryption deterministic key",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "ENCRYPTION_SALT",
+      "label": "Encryption key salt",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "DISABLE_SIGNUP",
+      "label": "Disable sign-up",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "api",
+     "image": "getlago/api:v1.59.0",
+     "ports": [
+      3000
+     ],
+     "volumes": [
+      "storage -> /app/storage",
+      "rsa-keys -> /app/config/keys"
+     ]
+    },
+    {
+     "name": "clock",
+     "image": "getlago/api:v1.59.0",
+     "ports": [],
+     "volumes": [
+      "storage -> /app/storage",
+      "rsa-keys -> /app/config/keys"
+     ]
+    },
+    {
+     "name": "db",
+     "image": "ghcr.io/getlago/postgres-partman:20261215-r3660",
+     "ports": [],
+     "volumes": [
+      "postgres-data -> /data/postgres"
+     ]
+    },
+    {
+     "name": "front",
+     "image": "getlago/front:v1.59.0",
+     "ports": [
+      8080
+     ],
+     "volumes": []
+    },
+    {
+     "name": "migrate",
+     "image": "getlago/api:v1.59.0",
+     "ports": [],
+     "volumes": [
+      "storage -> /app/storage",
+      "rsa-keys -> /app/config/keys"
+     ]
+    },
+    {
+     "name": "pdf",
+     "image": "ghcr.io/getlago/lago-gotenberg:v8.39.0",
+     "ports": [
+      3000
+     ],
+     "volumes": []
+    },
+    {
+     "name": "redis",
+     "image": "redis:7.4.12-alpine",
+     "ports": [],
+     "volumes": [
+      "redis-data -> /data"
+     ]
+    },
+    {
+     "name": "rsa-keys",
+     "image": "getlago/api:v1.59.0",
+     "ports": [],
+     "volumes": [
+      "storage -> /app/storage",
+      "rsa-keys -> /app/config/keys"
+     ]
+    },
+    {
+     "name": "worker",
+     "image": "getlago/api:v1.59.0",
+     "ports": [],
+     "volumes": [
+      "storage -> /app/storage",
+      "rsa-keys -> /app/config/keys"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "api",
+     "name": "DATABASE_URL",
+     "kind": "generated"
+    },
+    {
+     "service": "api",
+     "name": "LAGO_API_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "api",
+     "name": "LAGO_DISABLE_SIGNUP",
+     "kind": "preset"
+    },
+    {
+     "service": "api",
+     "name": "LAGO_ENCRYPTION_DETERMINISTIC_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "api",
+     "name": "LAGO_ENCRYPTION_KEY_DERIVATION_SALT",
+     "kind": "generated"
+    },
+    {
+     "service": "api",
+     "name": "LAGO_ENCRYPTION_PRIMARY_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "api",
+     "name": "LAGO_FRONT_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "api",
+     "name": "LAGO_PDF_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "api",
+     "name": "LAGO_REDIS_CACHE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "api",
+     "name": "LAGO_REDIS_CACHE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "api",
+     "name": "RAILS_ENV",
+     "kind": "preset"
+    },
+    {
+     "service": "api",
+     "name": "RAILS_LOG_TO_STDOUT",
+     "kind": "preset"
+    },
+    {
+     "service": "api",
+     "name": "REDIS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "api",
+     "name": "REDIS_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "api",
+     "name": "SECRET_KEY_BASE",
+     "kind": "generated"
+    },
+    {
+     "service": "clock",
+     "name": "DATABASE_URL",
+     "kind": "generated"
+    },
+    {
+     "service": "clock",
+     "name": "LAGO_API_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "clock",
+     "name": "LAGO_DISABLE_SIGNUP",
+     "kind": "preset"
+    },
+    {
+     "service": "clock",
+     "name": "LAGO_ENCRYPTION_DETERMINISTIC_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "clock",
+     "name": "LAGO_ENCRYPTION_KEY_DERIVATION_SALT",
+     "kind": "generated"
+    },
+    {
+     "service": "clock",
+     "name": "LAGO_ENCRYPTION_PRIMARY_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "clock",
+     "name": "LAGO_FRONT_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "clock",
+     "name": "LAGO_PDF_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "clock",
+     "name": "LAGO_REDIS_CACHE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "clock",
+     "name": "LAGO_REDIS_CACHE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "clock",
+     "name": "RAILS_ENV",
+     "kind": "preset"
+    },
+    {
+     "service": "clock",
+     "name": "RAILS_LOG_TO_STDOUT",
+     "kind": "preset"
+    },
+    {
+     "service": "clock",
+     "name": "REDIS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "clock",
+     "name": "REDIS_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "clock",
+     "name": "SECRET_KEY_BASE",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "PGDATA",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "front",
+     "name": "API_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "front",
+     "name": "APP_ENV",
+     "kind": "preset"
+    },
+    {
+     "service": "front",
+     "name": "LAGO_OAUTH_PROXY_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "DATABASE_URL",
+     "kind": "generated"
+    },
+    {
+     "service": "migrate",
+     "name": "LAGO_API_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "LAGO_DISABLE_SIGNUP",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "LAGO_ENCRYPTION_DETERMINISTIC_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "migrate",
+     "name": "LAGO_ENCRYPTION_KEY_DERIVATION_SALT",
+     "kind": "generated"
+    },
+    {
+     "service": "migrate",
+     "name": "LAGO_ENCRYPTION_PRIMARY_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "migrate",
+     "name": "LAGO_FRONT_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "LAGO_PDF_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "LAGO_REDIS_CACHE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "migrate",
+     "name": "LAGO_REDIS_CACHE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "RAILS_ENV",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "RAILS_LOG_TO_STDOUT",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "REDIS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "migrate",
+     "name": "REDIS_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "migrate",
+     "name": "SECRET_KEY_BASE",
+     "kind": "generated"
+    },
+    {
+     "service": "redis",
+     "name": "REDIS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "worker",
+     "name": "DATABASE_URL",
+     "kind": "generated"
+    },
+    {
+     "service": "worker",
+     "name": "LAGO_API_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "LAGO_DISABLE_SIGNUP",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "LAGO_ENCRYPTION_DETERMINISTIC_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "worker",
+     "name": "LAGO_ENCRYPTION_KEY_DERIVATION_SALT",
+     "kind": "generated"
+    },
+    {
+     "service": "worker",
+     "name": "LAGO_ENCRYPTION_PRIMARY_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "worker",
+     "name": "LAGO_FRONT_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "LAGO_PDF_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "LAGO_REDIS_CACHE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "worker",
+     "name": "LAGO_REDIS_CACHE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "RAILS_ENV",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "RAILS_LOG_TO_STDOUT",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "REDIS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "worker",
+     "name": "REDIS_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "SECRET_KEY_BASE",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "api",
+       "clock",
+       "db",
+       "migrate",
+       "redis",
+       "worker"
+      ],
+      "detail": "DATABASE_URL, LAGO_ENCRYPTION_DETERMINISTIC_KEY, LAGO_ENCRYPTION_KEY_DERIVATION_SALT, LAGO_ENCRYPTION_PRIMARY_KEY, LAGO_REDIS_CACHE_PASSWORD, REDIS_PASSWORD, SECRET_KEY_BASE, POSTGRES_PASSWORD, REDIS_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "front",
+       "migrate",
+       "pdf",
+       "rsa-keys"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "api",
+       "clock",
+       "db",
+       "migrate",
+       "redis",
+       "rsa-keys",
+       "worker"
+      ],
+      "detail": "postgres-data, redis-data, rsa-keys, storage",
       "message": "Stores data in named volumes"
      }
     ],
@@ -49965,6 +52841,119 @@
      {
       "code": "volume_backups",
       "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "martin",
+   "aliases": [],
+   "name": "Martin",
+   "slogan": "A map tile server that turns the tables of your own PostGIS database into vector tiles.",
+   "description": "A map tile server that turns the tables of your own PostGIS database into vector tiles.",
+   "first_run": [
+    "Open /catalog on the address to list the tile sources found in your database.",
+    "Martin has no login. Anyone who can open the address can read the published tables, so use a database user that sees only those."
+   ],
+   "category": "Developer Tools",
+   "tags": [
+    "maps",
+    "tiles",
+    "postgis",
+    "gis"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/maplibre/martin",
+   "documentation_url": "https://maplibre.org/martin/",
+   "license": {
+    "spdx": "MIT OR Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/maplibre/martin/blob/HEAD/LICENSE-MIT"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "martin",
+     "image": "ghcr.io/maplibre/martin",
+     "tag": "2.1.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": true,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "POSTGIS_URL",
+      "label": "PostGIS database URL",
+      "required": true,
+      "default_kind": "none"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "martin",
+     "image": "ghcr.io/maplibre/martin:2.1.0",
+     "ports": [
+      3000
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "required_secrets",
+      "severity": "info",
+      "services": [
+       "martin"
+      ],
+      "detail": "command[0]",
+      "message": "You must provide one or more secrets before it can deploy"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "health_gated_deploy",
@@ -72030,7 +75019,7 @@
    "env": [
     {
      "service": "pihole",
-     "name": "FTLCONF_webserver_api_password",
+     "name": "WEBPASSWORD",
      "kind": "generated"
     }
    ],
@@ -72052,7 +75041,7 @@
       "services": [
        "pihole"
       ],
-      "detail": "FTLCONF_webserver_api_password",
+      "detail": "WEBPASSWORD",
       "message": "Passwords and keys are generated at deploy time"
      },
      {
@@ -74739,6 +77728,175 @@
      {
       "code": "health_gated_deploy",
       "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "podfetch",
+   "aliases": [],
+   "name": "PodFetch",
+   "slogan": "A podcast manager that downloads episodes and plays them in the browser, with sync for podcast apps. Keeps its data in SQLite.",
+   "description": "A podcast manager that downloads episodes and plays them in the browser, with sync for podcast apps. Keeps its data in SQLite.",
+   "first_run": [
+    "Sign in with the username and the generated password, then add your first podcast."
+   ],
+   "category": "Media",
+   "tags": [
+    "podcast",
+    "audio",
+    "downloader"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/SamTV12345/PodFetch",
+   "documentation_url": "https://podfetch-docs.samtv.fyi/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/SamTV12345/PodFetch/blob/HEAD/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "podfetch",
+     "image": "ghcr.io/samtv12345/podfetch",
+     "tag": "v6.1.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "PODFETCH_USERNAME",
+      "label": "Username",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "PODFETCH_PASSWORD",
+      "label": "Administrator password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "POLLING_INTERVAL",
+      "label": "Refresh interval",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "podfetch",
+     "image": "ghcr.io/samtv12345/podfetch:v6.1.1",
+     "ports": [
+      8000
+     ],
+     "volumes": [
+      "podcasts -> /app/podcasts",
+      "db -> /app/db"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "podfetch",
+     "name": "BASIC_AUTH",
+     "kind": "preset"
+    },
+    {
+     "service": "podfetch",
+     "name": "DATABASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "podfetch",
+     "name": "PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "podfetch",
+     "name": "POLLING_INTERVAL",
+     "kind": "preset"
+    },
+    {
+     "service": "podfetch",
+     "name": "USERNAME",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "podfetch"
+      ],
+      "detail": "PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "podfetch"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "podfetch"
+      ],
+      "detail": "db, podcasts",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
      },
      {
       "code": "rollback",
@@ -81730,6 +84888,393 @@
        "rustfs"
       ],
       "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "rybbit",
+   "aliases": [],
+   "name": "Rybbit",
+   "slogan": "Web and product analytics without cookies, with sessions, funnels and replays, backed by ClickHouse and Postgres.",
+   "description": "Web and product analytics without cookies, with sessions, funnels and replays, backed by ClickHouse and Postgres.",
+   "first_run": [
+    "Open /signup and create your account. The first account becomes the administrator.",
+    "Set Disable sign-up to true and redeploy when everyone has an account."
+   ],
+   "category": "Analytics",
+   "tags": [
+    "web-analytics",
+    "privacy",
+    "clickhouse"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/rybbit-io/rybbit",
+   "documentation_url": "https://rybbit.com/docs/self-hosting",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/rybbit-io/rybbit/blob/HEAD/LICENSE.md"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "backend",
+     "image": "ghcr.io/rybbit-io/rybbit-backend",
+     "tag": "v2.10.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "clickhouse",
+     "image": "clickhouse",
+     "tag": "26.3.62.3",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "client",
+     "image": "ghcr.io/rybbit-io/rybbit-client",
+     "tag": "v2.10.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "postgres",
+     "image": "postgres",
+     "tag": "17.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "proxy",
+     "image": "caddy",
+     "tag": "2.11.9-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "redis",
+     "image": "redis",
+     "tag": "7.4.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Postgres password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "CLICKHOUSE_PASSWORD",
+      "label": "ClickHouse password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "CLICKHOUSE_QUERY_PASSWORD",
+      "label": "ClickHouse read-only password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "REDIS_PASSWORD",
+      "label": "Redis password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "AUTH_SECRET",
+      "label": "Session signing key",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "DISABLE_SIGNUP",
+      "label": "Disable sign-up",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "backend",
+     "image": "ghcr.io/rybbit-io/rybbit-backend:v2.10.0",
+     "ports": [],
+     "volumes": []
+    },
+    {
+     "name": "clickhouse",
+     "image": "clickhouse:26.3.62.3",
+     "ports": [],
+     "volumes": [
+      "clickhouse-data -> /var/lib/clickhouse"
+     ]
+    },
+    {
+     "name": "client",
+     "image": "ghcr.io/rybbit-io/rybbit-client:v2.10.0",
+     "ports": [],
+     "volumes": []
+    },
+    {
+     "name": "postgres",
+     "image": "postgres:17.12-alpine",
+     "ports": [],
+     "volumes": [
+      "postgres-data -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "proxy",
+     "image": "caddy:2.11.9-alpine",
+     "ports": [
+      80
+     ],
+     "volumes": []
+    },
+    {
+     "name": "redis",
+     "image": "redis:7.4.12-alpine",
+     "ports": [],
+     "volumes": [
+      "redis-data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "backend",
+     "name": "BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "backend",
+     "name": "BETTER_AUTH_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "backend",
+     "name": "CLICKHOUSE_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "backend",
+     "name": "CLICKHOUSE_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "backend",
+     "name": "CLICKHOUSE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "backend",
+     "name": "CLICKHOUSE_QUERY_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "backend",
+     "name": "DISABLE_SIGNUP",
+     "kind": "preset"
+    },
+    {
+     "service": "backend",
+     "name": "DISABLE_TELEMETRY",
+     "kind": "preset"
+    },
+    {
+     "service": "backend",
+     "name": "NODE_ENV",
+     "kind": "preset"
+    },
+    {
+     "service": "backend",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "backend",
+     "name": "POSTGRES_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "backend",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "backend",
+     "name": "POSTGRES_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "backend",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "backend",
+     "name": "REDIS_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "backend",
+     "name": "REDIS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "backend",
+     "name": "REDIS_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "clickhouse",
+     "name": "CLICKHOUSE_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "clickhouse",
+     "name": "CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT",
+     "kind": "preset"
+    },
+    {
+     "service": "clickhouse",
+     "name": "CLICKHOUSE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "clickhouse",
+     "name": "CLICKHOUSE_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "client",
+     "name": "NEXT_PUBLIC_BACKEND_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "client",
+     "name": "NEXT_PUBLIC_DISABLE_SIGNUP",
+     "kind": "preset"
+    },
+    {
+     "service": "client",
+     "name": "NODE_ENV",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "postgres",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "redis",
+     "name": "REDIS_PASSWORD",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "backend",
+       "clickhouse",
+       "postgres",
+       "redis"
+      ],
+      "detail": "BETTER_AUTH_SECRET, CLICKHOUSE_PASSWORD, CLICKHOUSE_QUERY_PASSWORD, POSTGRES_PASSWORD, REDIS_PASSWORD, CLICKHOUSE_PASSWORD, POSTGRES_PASSWORD, REDIS_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "clickhouse",
+       "postgres",
+       "redis"
+      ],
+      "detail": "clickhouse-data, postgres-data, redis-data",
       "message": "Stores data in named volumes"
      }
     ],
@@ -90684,6 +94229,296 @@
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "swetrix",
+   "aliases": [],
+   "name": "Swetrix",
+   "slogan": "Web analytics without cookies, with error tracking and performance monitoring, backed by ClickHouse.",
+   "description": "Web analytics without cookies, with error tracking and performance monitoring, backed by ClickHouse.",
+   "first_run": [
+    "Open the app and register. Only the first account can register, others need an invitation.",
+    "Point the tracking script at the /backend/log path of this address."
+   ],
+   "category": "Analytics",
+   "tags": [
+    "web-analytics",
+    "privacy",
+    "clickhouse",
+    "errors"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/Swetrix/swetrix",
+   "documentation_url": "https://docs.swetrix.com/selfhosting/how-to",
+   "license": {
+    "spdx": "AGPL-3.0-only",
+    "class": "network-copyleft",
+    "url": "https://github.com/Swetrix/swetrix/blob/HEAD/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "clickhouse",
+     "image": "clickhouse",
+     "tag": "26.8.36.3",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "proxy",
+     "image": "caddy",
+     "tag": "2.11.9-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "redis",
+     "image": "redis",
+     "tag": "7.4.12-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "swetrix",
+     "image": "swetrix/swetrix-fe",
+     "tag": "v5.5.4",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "swetrix-api",
+     "image": "swetrix/swetrix-api",
+     "tag": "v5.5.4",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "SECRET_KEY",
+      "label": "Session signing key",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "CLICKHOUSE_PASSWORD",
+      "label": "ClickHouse password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "REDIS_PASSWORD",
+      "label": "Redis password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "clickhouse",
+     "image": "clickhouse:26.8.36.3",
+     "ports": [],
+     "volumes": [
+      "clickhouse-data -> /var/lib/clickhouse"
+     ]
+    },
+    {
+     "name": "proxy",
+     "image": "caddy:2.11.9-alpine",
+     "ports": [
+      80
+     ],
+     "volumes": []
+    },
+    {
+     "name": "redis",
+     "image": "redis:7.4.12-alpine",
+     "ports": [],
+     "volumes": [
+      "redis-data -> /data"
+     ]
+    },
+    {
+     "name": "swetrix",
+     "image": "swetrix/swetrix-fe:v5.5.4",
+     "ports": [],
+     "volumes": []
+    },
+    {
+     "name": "swetrix-api",
+     "image": "swetrix/swetrix-api:v5.5.4",
+     "ports": [],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "clickhouse",
+     "name": "CLICKHOUSE_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "clickhouse",
+     "name": "CLICKHOUSE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "clickhouse",
+     "name": "CLICKHOUSE_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "redis",
+     "name": "REDIS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "swetrix",
+     "name": "BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "swetrix-api",
+     "name": "BASE_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "swetrix-api",
+     "name": "CLICKHOUSE_DATABASE",
+     "kind": "preset"
+    },
+    {
+     "service": "swetrix-api",
+     "name": "CLICKHOUSE_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "swetrix-api",
+     "name": "CLICKHOUSE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "swetrix-api",
+     "name": "CLICKHOUSE_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "swetrix-api",
+     "name": "CLICKHOUSE_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "swetrix-api",
+     "name": "CLIENT_IP_HEADER",
+     "kind": "preset"
+    },
+    {
+     "service": "swetrix-api",
+     "name": "DISABLE_REGISTRATION",
+     "kind": "preset"
+    },
+    {
+     "service": "swetrix-api",
+     "name": "REDIS_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "swetrix-api",
+     "name": "REDIS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "swetrix-api",
+     "name": "SECRET_KEY_BASE",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "clickhouse",
+       "redis",
+       "swetrix-api"
+      ],
+      "detail": "CLICKHOUSE_PASSWORD, CLICKHOUSE_PASSWORD, REDIS_PASSWORD, SECRET_KEY_BASE, REDIS_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "clickhouse",
+       "redis"
+      ],
+      "detail": "clickhouse-data, redis-data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
      },
      {
       "code": "health_gated_deploy",
@@ -104176,6 +108011,167 @@
        "zabbix-server"
       ],
       "detail": "zabbix_db_data, zabbix_server_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "zigbee2mqtt",
+   "aliases": [],
+   "name": "Zigbee2MQTT",
+   "slogan": "Connects Zigbee devices to an MQTT broker through a network-attached Zigbee adapter. USB adapters are not passed through by this template.",
+   "description": "Connects Zigbee devices to an MQTT broker through a network-attached Zigbee adapter. USB adapters are not passed through by this template.",
+   "first_run": [
+    "Open the app right after the install and complete the onboarding page. It has no login until it is done.",
+    "Enter your MQTT broker address and a network adapter such as tcp://192.168.1.50:6638.",
+    "After onboarding the dashboard asks for the generated access token."
+   ],
+   "category": "Applications",
+   "tags": [
+    "zigbee",
+    "mqtt",
+    "smart-home",
+    "iot"
+   ],
+   "status": "active",
+   "source_repo": "https://github.com/Koenkk/zigbee2mqtt",
+   "documentation_url": "https://www.zigbee2mqtt.io/guide/installation/02_docker.html",
+   "license": {
+    "spdx": "GPL-3.0-only",
+    "class": "copyleft",
+    "url": "https://github.com/Koenkk/zigbee2mqtt/blob/HEAD/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "zigbee2mqtt",
+     "image": "ghcr.io/koenkk/zigbee2mqtt",
+     "tag": "2.14.4",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "TZ",
+      "label": "Time zone",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "FRONTEND_TOKEN",
+      "label": "Dashboard access token",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "zigbee2mqtt",
+     "image": "ghcr.io/koenkk/zigbee2mqtt:2.14.4",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "data -> /app/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "zigbee2mqtt",
+     "name": "TZ",
+     "kind": "preset"
+    },
+    {
+     "service": "zigbee2mqtt",
+     "name": "Z2M_ONBOARD_NO_REDIRECT",
+     "kind": "preset"
+    },
+    {
+     "service": "zigbee2mqtt",
+     "name": "ZIGBEE2MQTT_CONFIG_FRONTEND_AUTH_TOKEN",
+     "kind": "generated"
+    },
+    {
+     "service": "zigbee2mqtt",
+     "name": "ZIGBEE2MQTT_CONFIG_FRONTEND_ENABLED",
+     "kind": "preset"
+    },
+    {
+     "service": "zigbee2mqtt",
+     "name": "ZIGBEE2MQTT_CONFIG_FRONTEND_PORT",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "zigbee2mqtt"
+      ],
+      "detail": "ZIGBEE2MQTT_CONFIG_FRONTEND_AUTH_TOKEN",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "zigbee2mqtt"
+      ],
+      "detail": "data",
       "message": "Stores data in named volumes"
      }
     ],

@@ -1,0 +1,40 @@
+id: zigbee2mqtt
+name: Zigbee2MQTT
+description: Connects Zigbee devices to an MQTT broker through a network-attached Zigbee adapter. USB adapters are not passed through by this template.
+icon: wifi-high
+category: Applications
+tags: [zigbee, mqtt, smart-home, iot]
+documentation_url: https://www.zigbee2mqtt.io/guide/installation/02_docker.html
+source_repo: https://github.com/Koenkk/zigbee2mqtt
+license: GPL-3.0-only
+license_class: copyleft
+license_url: https://github.com/Koenkk/zigbee2mqtt/blob/HEAD/LICENSE
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 268435456
+first_boot_seconds: 60
+first_run:
+  - Open the app right after the install and complete the onboarding page. It has no login until it is done.
+  - Enter your MQTT broker address and a network adapter such as tcp://192.168.1.50:6638.
+  - After onboarding the dashboard asks for the generated access token.
+env:
+  - key: TZ
+    label: Time zone
+    description: IANA time zone for logs and schedules.
+    default: Etc/UTC
+  - key: FRONTEND_TOKEN
+    label: Dashboard access token
+    description: Dashboard access token. Generated once and reused on every redeploy.
+    generate: password
+    length: 32
+    secret: true
+domains:
+  - service: zigbee2mqtt
+    port: 8080
+    description: Public address of the Zigbee2MQTT dashboard.
+healthcheck:
+  service: zigbee2mqtt
+  port: 8080
+  path: /

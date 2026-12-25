@@ -50,6 +50,7 @@ Usage:
   levelrail-cli apps autoscale show|set|clear|history <name> [flags]   scale replicas on CPU, memory or request load within a minimum and maximum
   levelrail-cli apps auto-rollback enable|disable|status <name> [flags]   opt an app into (or out of) automatic rollback when a crashloop alert fires
   levelrail-cli apps watch get|set|stop <name> [flags]   post-deploy watch: mode (off, notify, auto), window, thresholds, current state
+  levelrail-cli apps tracking <verb> [flags]                       connect Sentry, GlitchTip, PostHog or Grafana, attach apps, see new errors per deploy
   levelrail-cli apps smoke get|set|off|run|result <name> [flags]   paths every new release must answer, with an alert or a rollback when one does not
   levelrail-cli apps deploy-safety show|set|targets <name> [flags]   readiness gate, drain and post-deploy watch thresholds, and pinned rollback targets
   levelrail-cli apps rollback-targets <name> [flags]                 pinned releases and whether each rollback image is protected, unprotected or gone

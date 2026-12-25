@@ -38,17 +38,23 @@ type templateLoginResult struct {
 	Note        string               `json:"note,omitempty"`
 	SetupNotes  string               `json:"setup_notes,omitempty"`
 	RevealError string               `json:"reveal_error,omitempty"`
+	// Setup is what the template records about its first sign-in; empty when it records nothing.
+	Setup *templateSetupState `json:"setup,omitempty"`
+
+	entry  apiclient.AppResource
+	detail apiclient.ServiceTemplateDetail
 }
 
 func runTemplatesLogin(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: 4a02eb3bc259
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "templates login", "print the result as JSON to stdout and nothing else", stderr)
-	var reveal bool
+	var reveal, release bool
 	var only string
 	fs.BoolVar(&reveal, "reveal", false, "show the generated login values; asks for your password (and authenticator code) interactively")
 	fs.StringVar(&only, "key", "", "only this login name (KEY or SERVICE/KEY); two-factor accounts reveal one per run")
+	fs.BoolVar(&release, "release", false, "the setup is done: open the app to visitors")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates login <app> [--reveal] [--key NAME] [flags]\n\nPrints the address, health, setup notes and the names of the generated\nlogin values of an app installed from a template. --reveal shows those\nvalues under the same rules as \"apps env get --reveal\"; every reveal is\naudited.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s templates login <app> [--reveal] [--key NAME] [--release] [flags]\n\nPrints the address, health, setup notes and the names of the generated\nlogin values of an app installed from a template. --reveal shows those\nvalues under the same rules as \"apps env get --reveal\"; every reveal is\naudited.\n\nIt also says whether the app is still closed for setup or sends mail.\n--release opens an app that its install kept behind this installation's\nsign-in. Do it after you created the first administrator account or changed\nthe default login.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -66,6 +72,12 @@ func runTemplatesLogin(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
+	if release {
+		if _, err := client.ReleaseSetupHold(ctx, res.entry.Name); err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("open %q to visitors: %w", res.entry.Name, err))
+		}
+	}
+	res.Setup = describeTemplateSetup(ctx, client, res)
 	if only != "" {
 		res.Login = slices.DeleteFunc(res.Login, func(v templateLoginValue) bool {
 			return v.Key != only && v.Service+"/"+v.Key != only
@@ -87,7 +99,12 @@ func runTemplatesLogin(prog string, args []string, stdout, stderr io.Writer, loo
 		}
 	}
 
-	code := writeScheduledTaskResult(stdout, stderr, of, res, func() { printTemplateLogin(stdout, prog, res, reveal) })
+	code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		if release {
+			_, _ = fmt.Fprintf(stdout, "%s is open to visitors now.\n", sanitizeServerText(res.entry.Name))
+		}
+		printTemplateLogin(stdout, prog, res, reveal)
+	})
 	if revealErr != nil {
 		// The result is already on stdout, so the refusal must not add a second JSON document.
 		_, _ = fmt.Fprintf(stderr, "%s: %s\n", prog, res.RevealError)
@@ -130,6 +147,9 @@ func loadTemplateLogin(ctx context.Context, client *apiclient.Client, prog, name
 			}
 			apps = append(apps, app)
 			keyOf[app.Name] = s.Key
+			if res.TemplateID == "" {
+				res.TemplateID = app.TemplateID
+			}
 		}
 	}
 
@@ -144,7 +164,7 @@ func loadTemplateLogin(ctx context.Context, client *apiclient.Client, prog, name
 	if res.TemplateID != "" {
 		detail, derr := client.GetServiceTemplate(ctx, res.TemplateID)
 		if derr == nil {
-			res.SetupNotes = detail.Description
+			res.SetupNotes, res.detail = detail.Description, detail
 			fromTemplate, derr = templateLoginKeys(detail.Compose)
 		}
 		if derr != nil {
@@ -171,6 +191,7 @@ func loadTemplateLogin(ctx context.Context, client *apiclient.Client, prog, name
 		res.Health = front[0].Status.Label
 	}
 
+	res.entry = templateEntryApp(res.detail.Access, apps, front, keyOf)
 	for _, a := range front {
 		want := fromTemplate[keyOf[a.Name]]
 		if !stacked {
@@ -184,7 +205,7 @@ func loadTemplateLogin(ctx context.Context, client *apiclient.Client, prog, name
 		keys := slices.Clone(a.SecretEnv)
 		sort.Strings(keys)
 		for _, k := range keys {
-			if want[k] || literalLoginKey(k) {
+			if want[k] || literalLoginKey(k) || (a.Name == res.entry.Name && recordedLoginKey(res.detail.Access, k)) {
 				res.Login = append(res.Login, templateLoginValue{Service: a.Name, Key: k})
 			}
 		}
@@ -329,7 +350,9 @@ func printTemplateLogin(out io.Writer, prog string, res templateLoginResult, rev
 	if res.Health != "" {
 		_, _ = fmt.Fprintf(out, "health:  %s\n", sanitizeServerText(res.Health))
 	}
-	if len(res.Login) == 0 {
+	if len(res.Login) == 0 && res.Setup != nil && res.Setup.Access != nil {
+		_, _ = fmt.Fprintln(out, "login:   no generated login")
+	} else if len(res.Login) == 0 {
 		_, _ = fmt.Fprintln(out, "login:   no generated login found. The app may create the first account in the browser, see the setup notes.")
 	} else {
 		_, _ = fmt.Fprintln(out, "login:")
@@ -348,6 +371,7 @@ func printTemplateLogin(out io.Writer, prog string, res templateLoginResult, rev
 		}
 		_, _ = fmt.Fprintln(out, res.Note)
 	}
+	printTemplateSetupState(out, prog, res)
 	if res.SetupNotes != "" {
 		_, _ = fmt.Fprintln(out, "setup notes:")
 		for _, line := range strings.Split(res.SetupNotes, "\n") {

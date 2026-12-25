@@ -139,7 +139,7 @@ func TestSecretValuesRefused(t *testing.T) {
 		{"secret key literal", "DB_PASSWORD: hunter2", "looks like a secret"},
 		{"token value", "SOMETHING: ghp_abcdefghijklmnopqrstuvwxyz0123456789", "looks like a secret"},
 		{"secretRef name mismatch", "TOKEN: {secretRef: OTHER}", "must match"},
-		{"vault unsupported", "X: {vault: {path: a, key: b}}", "not supported"},
+		{"vault key with a separator", "X: {vault: {path: a, key: \"b#c\"}}", "needs a path and a key"},
 		{"missing var", "REGION: ${{ env.MISSING }}", "MISSING"},
 	}
 	for _, tc := range cases {

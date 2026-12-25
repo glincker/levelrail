@@ -168,6 +168,14 @@
         "message": "Une autre application utilise déjà ce nom DNS.",
         "fix": "Choisissez un nom qu'aucune autre application n'utilise."
       },
+      "git_connection_not_found": {
+        "message": "Un build nomme une connexion Git qui n'existe pas ou n'est pas unique.",
+        "fix": "Connectez d'abord le compte Git, ou donnez un nom unique à la connexion."
+      },
+      "git_source_refused": {
+        "message": "Le dépôt déclaré ne correspond pas à la connexion de l'application en service.",
+        "fix": "Lisez la raison puis corrigez la connexion Git, ou retirez source pour garder la configuration actuelle."
+      },
       "registry_credential_not_found": {
         "message": "Un build désigne un identifiant de registre absent du plan de contrôle.",
         "fix": "Créez d'abord l'identifiant avec registry-credentials create, ou corrigez le nom."

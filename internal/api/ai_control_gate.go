@@ -143,6 +143,7 @@ var (
 		"networking.import_allow_",
 		"networking.notify_allow_",
 		"networking.lan_dns_allow_",
+		"tracking.allow_private_networks",
 		"providers.hostinger.api_base_url", // where the Hostinger account token is sent
 		// Opt-ins that let backups and SSH host key scans reach private addresses.
 		"backup.sftp_allow_private_networks",

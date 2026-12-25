@@ -47,6 +47,9 @@ vi.mock('../../queries/connections', () => ({
   useConnectionCatalog: () => ({ ...state.catalog, refetch: vi.fn() }),
 }))
 
+vi.mock('../errorTracking/TrackingServersSection', () => ({
+  TrackingServersSection: () => null,
+}))
 vi.mock('./AgentListingCard', () => ({ AgentListingCard: () => null }))
 vi.mock('../cloudAccounts/CloudAccountsSection', () => ({
   CloudAccountsSection: () => null,

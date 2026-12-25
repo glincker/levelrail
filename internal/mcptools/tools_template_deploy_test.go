@@ -70,3 +70,18 @@ func TestDeployTemplateNeverReturnsSecretValues(t *testing.T) {
 		t.Errorf("secret keys %v reveal %q", out.SecretKeys, out.Reveal)
 	}
 }
+
+func TestDeployTemplateReturnsSetup(t *testing.T) {
+	session := newTestSession(t, func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"app_id":"wiki","services":[],"setup":{"service":"wiki-wiki","held":false,"hold_reason":"no_primary_domain"}}`))
+	})
+	res, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "deploy_template", Arguments: map[string]any{"id": "wikijs"}})
+	if err != nil || res.IsError {
+		t.Fatalf("call: %v %s", err, toolResultText(res))
+	}
+	var out deployTemplateOutput
+	decodeStructured(t, res, &out)
+	if out.Setup == nil || out.Setup.Held || out.Setup.Service != "wiki-wiki" || out.Setup.HoldReason != "no_primary_domain" {
+		t.Errorf("setup = %+v", out.Setup)
+	}
+}

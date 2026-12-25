@@ -86,6 +86,11 @@ func (c *Controller) applyTrafficPolicies(ctx context.Context, routes []ingress.
 		}
 	}
 
+	owners, err := c.forwardOwners(ctx, policies)
+	if err != nil {
+		return routes, err
+	}
+
 	appDials := map[string]string{}
 	for _, r := range routes {
 		if len(r.Hosts) == 0 || r.BackendDial == "" {
@@ -122,8 +127,8 @@ func (c *Controller) applyTrafficPolicies(ctx context.Context, routes []ingress.
 		}
 		rp := &ingress.RoutePolicy{
 			Policy:                *p,
-			AppDials:              forwardDials(appDials, gated, claimedHosts[host], login[host]),
-			AppWake:               forwardDials(appWake, gated, claimedHosts[host], login[host]),
+			AppDials:              forwardDials(appDials, owners, gated, claimedHosts[host], login[host]),
+			AppWake:               forwardDials(appWake, owners, gated, claimedHosts[host], login[host]),
 			Targets:               map[string]trafficpolicy.ResolvedTarget{},
 			TLSTerminatedUpstream: settings.TLSTerminatedUpstream,
 			TLSReal:               settings.EffectiveACMEEnabled() || byoCert[host] || settings.TLSTerminatedUpstream,
@@ -133,6 +138,10 @@ func (c *Controller) applyTrafficPolicies(ctx context.Context, routes []ingress.
 		}
 		if p.Forwarders != nil {
 			for _, f := range p.Forwarders.Rules {
+				if f.Action == trafficpolicy.ActionApp && !sameProject(owners, claimedHosts[host], f.App) {
+					c.logger.WarnContext(ctx, "ingress: path rule to an app outside the domain's project refused, the rule answers 502",
+						slog.String("domain", host), slog.String("app", f.App))
+				}
 				if f.Action != trafficpolicy.ActionURL {
 					continue
 				}
@@ -148,6 +157,40 @@ func (c *Controller) applyTrafficPolicies(ctx context.Context, routes []ingress.
 		routes[i].Policy = rp
 	}
 	return routes, nil
+}
+
+// appOwners is implemented by stores that know every app's team and project.
+type appOwners interface {
+	OwnersOfApps(ctx context.Context) (map[string]*store.ResourceOwner, error)
+}
+
+// forwardOwners loads app ownership when a path rule names an app. Without it
+// no rule may leave the domain's own app.
+func (c *Controller) forwardOwners(ctx context.Context, policies map[string]*trafficpolicy.Policy) (map[string]*store.ResourceOwner, error) {
+	src, ok := c.store.(appOwners)
+	if !ok {
+		return nil, nil
+	}
+	for _, p := range policies {
+		if p.Forwarders == nil {
+			continue
+		}
+		for _, f := range p.Forwarders.Rules {
+			if f.Action == trafficpolicy.ActionApp {
+				return src.OwnersOfApps(ctx)
+			}
+		}
+	}
+	return nil, nil
+}
+
+// sameProject is false when either app's owner is unknown.
+func sameProject(owners map[string]*store.ResourceOwner, a, b string) bool {
+	if a == b {
+		return true
+	}
+	x, y := owners[a], owners[b]
+	return x != nil && y != nil && *x == *y
 }
 
 // splitPolicyHosts gives every host with a policy its own route: routes

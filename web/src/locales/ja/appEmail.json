@@ -10,7 +10,7 @@
   "attached": "メールプロバイダーを接続しました。",
   "attachedDescription": "次のコンテナ起動時にアプリへ {{vars}} が渡されます。",
   "attachFailed": "プロバイダーを接続できませんでした。",
-  "hint": "SMTP_HOST、SMTP_PORT、SMTP_USERNAME、SMTP_PASSWORD、SMTP_FROM を追加します。パスワードは表示されません。",
+  "hint": "SMTP_HOST、SMTP_PORT、SMTP_USERNAME、SMTP_PASSWORD、SMTP_FROM を追加します。パスワードは表示されません。 テンプレートのアプリには、そのアプリが読み取る名前で設定します。",
   "noAccess": "メールプロバイダーへのアクセス権がありません。",
   "detach": "解除",
   "detaching": "解除中...",

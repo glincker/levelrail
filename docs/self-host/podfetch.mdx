@@ -1,0 +1,71 @@
+---
+title: "Self-host PodFetch with Docker"
+sidebarTitle: "PodFetch"
+description: "A podcast manager that downloads episodes and plays them in the browser, with sync for podcast apps. Keeps its data in SQLite."
+"og:url": "https://docs.levelrail.com/self-host/podfetch"
+---
+
+A podcast manager that downloads episodes and plays them in the browser, with sync for podcast apps. Keeps its data in SQLite.
+
+This page describes the Levelrail template for PodFetch (Media). It deploys the services below as one Docker Compose app on your own server. Project site: https://podfetch-docs.samtv.fyi/.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `podfetch` | `ghcr.io/samtv12345/podfetch:v6.1.1` | 8000 | `podcasts -&#62; /app/podcasts`<br />`db -&#62; /app/db` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `podfetch` | `BASIC_AUTH` | Preset in the template |
+| `podfetch` | `DATABASE_URL` | Preset in the template |
+| `podfetch` | `PASSWORD` | Generated at deploy |
+| `podfetch` | `POLLING_INTERVAL` | Preset in the template |
+| `podfetch` | `USERNAME` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`podfetch`): PASSWORD.
+- No health check, so a deploy is judged by the process starting (`podfetch`).
+- Stores data in named volumes (`podfetch`): db, podcasts.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy PodFetch with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select PodFetch. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy podfetch --name my-podfetch
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Media templates
+
+- [Airsonic Advanced](/self-host/airsonic-advanced)
+- [Ampache](/self-host/ampache)
+- [Audiobookshelf](/self-host/audiobookshelf)
+- [Bazarr](/self-host/bazarr)
+- [Calibre](/self-host/calibre)
+
+All templates are listed in the [self-host gallery](/self-host).

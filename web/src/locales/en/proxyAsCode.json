@@ -3,5 +3,20 @@
   "copied": "Copied the ProxyIntegration document",
   "copyFailed": "Could not copy",
   "drift": "Drifted files: {{count}}",
-  "inSync": "Files match the generated config"
+  "inSync": "Files match the generated config",
+  "domain": {
+    "open": "Copy as code",
+    "title": "Domain as code",
+    "subtitle": "Every proxy setting of {{domain}} as a Domain document.",
+    "copy": "Copy document",
+    "copied": "Copied the Domain document",
+    "hint": "Secrets are shown by name only, never by value.",
+    "warnings": "Not in the document",
+    "failedTitle": "Could not create the document",
+    "deniedTitle": "No access",
+    "denied": "You need read access to this app to export its domain settings.",
+    "unavailable": "The domain was not found, or resources as code is turned off on this server.",
+    "empty": "There is nothing to export for this domain.",
+    "retry": "Try again"
+  }
 }

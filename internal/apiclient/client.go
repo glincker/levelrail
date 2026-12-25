@@ -1860,6 +1860,7 @@ type AppLoginGateResource struct {
 	App              string   `json:"app"`
 	Enabled          bool     `json:"enabled"`
 	Allow            string   `json:"allow"`
+	SetupHold        bool     `json:"setup_hold,omitempty"`
 	InheritedFrom    string   `json:"inherited_from,omitempty"`
 	Domains          []string `json:"domains"`
 	Warnings         []string `json:"warnings"`
@@ -1883,6 +1884,13 @@ func (c *Client) GetAppLoginGate(ctx context.Context, name string) (AppLoginGate
 func (c *Client) SetAppLoginGate(ctx context.Context, name string, req SetAppLoginGateRequest) (AppLoginGateResource, error) {
 	var out AppLoginGateResource
 	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/login-gate", req, &out)
+	return out, err
+}
+
+// ReleaseSetupHold calls POST /api/v1/apps/{name}/setup-hold/release.
+func (c *Client) ReleaseSetupHold(ctx context.Context, name string) (AppLoginGateResource, error) {
+	var out AppLoginGateResource
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/setup-hold/release", nil, &out)
 	return out, err
 }
 

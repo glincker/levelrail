@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -87,5 +88,79 @@ func TestFunctionRouteLifecycle(t *testing.T) {
 	got = functionRoutesResponse{}
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || len(got.Routes) != 0 {
 		t.Fatalf("after delete routes = %+v err=%v", got.Routes, err)
+	}
+}
+
+func TestFunctionRouteNeedsDeployOnDomainOwner(t *testing.T) {
+	rt, db := newTestRouter(t)
+	token := seedLinkTargets(t, db)
+	if err := db.SaveDesiredService(t.Context(), store.DesiredService{Name: "fn", Image: "nginx:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	for domain, want := range map[string]int{
+		"api.example.com":     http.StatusOK,
+		"hidden.example.com":  http.StatusNotFound,
+		"foreign.example.com": http.StatusNotFound,
+		"nobody.example.com":  http.StatusNotFound,
+	} {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, bearerRequest(http.MethodPut, "/api/v1/functions/fn/route", `{"domain":"`+domain+`","path":"/hi"}`, token))
+		if rec.Code != want || (want == http.StatusNotFound && !strings.Contains(rec.Body.String(), "is not attached to any app")) {
+			t.Errorf("%s = %d %s, want %d", domain, rec.Code, rec.Body.String(), want)
+		}
+		if _, found, err := db.GetDomainTrafficPolicy(t.Context(), domain, trafficpolicy.KindForwarders); err != nil || found != (want == http.StatusOK) {
+			t.Errorf("%s stored = %v %v", domain, found, err)
+		}
+	}
+}
+
+func TestFunctionRouteListAndDeleteNeedDomainOwner(t *testing.T) {
+	rt, db := newTestRouter(t)
+	token := seedLinkTargets(t, db)
+	if err := db.SaveDesiredService(t.Context(), store.DesiredService{Name: "fn", Image: "nginx:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	seed := func(domain string) {
+		t.Helper()
+		spec := `{"rules":[{"name":"function:fn","match":{"kind":"prefix","path":"/hi"},"action":"app","app":"fn"}]}`
+		if err := db.SetDomainTrafficPolicy(t.Context(), domain, trafficpolicy.KindForwarders, []byte(spec)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	stored := func(domain string) bool {
+		t.Helper()
+		_, found, err := db.GetDomainTrafficPolicy(t.Context(), domain, trafficpolicy.KindForwarders)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return found
+	}
+	do := func(method, query string) (int, string) {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, bearerRequest(method, "/api/v1/functions/fn/route"+query, "", token))
+		return rec.Code, rec.Body.String()
+	}
+
+	seed("foreign.example.com")
+	if code, body := do(http.MethodGet, ""); code != http.StatusNotFound || strings.Contains(body, "foreign") {
+		t.Fatalf("list with only a hidden route = %d %s", code, body)
+	}
+	seed("hidden.example.com")
+	seed("api.example.com")
+	if code, body := do(http.MethodGet, ""); code != http.StatusOK || !strings.Contains(body, "api.example.com") || strings.Contains(body, "foreign") {
+		t.Fatalf("list = %d %s", code, body)
+	}
+	for _, query := range []string{"", "?domain=hidden.example.com", "?domain=foreign.example.com", "?domain=nobody.example.com"} {
+		if code, body := do(http.MethodDelete, query); code != http.StatusNotFound {
+			t.Errorf("delete %q = %d %s, want 404", query, code, body)
+		}
+	}
+	for _, domain := range []string{"hidden.example.com", "foreign.example.com", "api.example.com"} {
+		if !stored(domain) {
+			t.Errorf("a refused delete removed the route on %s", domain)
+		}
+	}
+	if code, body := do(http.MethodDelete, "?domain=api.example.com"); code != http.StatusOK || strings.Contains(body, "hidden") || stored("api.example.com") {
+		t.Fatalf("delete on an allowed domain = %d %s", code, body)
 	}
 }

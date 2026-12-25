@@ -1058,6 +1058,11 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/pipelines/{pname}/test-mutes/{mid} | AbilityDeploy | handleUnmutePipelineTest |
 | GET | /api/v1/apps/{name}/compose-profiles | AbilityRead | handleGetComposeProfiles |
 | PUT | /api/v1/apps/{name}/compose-profiles | AbilityWriteSensitive | handleSetComposeProfiles |
+| POST | /api/v1/apps/{name}/setup-hold/release | AbilityDeploy | handleReleaseSetupHold |
+| GET | /api/v1/apps/{name}/tracking | AbilityRead | handleGetAppTracking |
+| POST | /api/v1/apps/{name}/tracking | AbilityWriteSensitive | handleAttachAppTracking |
+| DELETE | /api/v1/apps/{name}/tracking/{id} | AbilityWriteSensitive | handleDetachAppTracking |
+| POST | /api/v1/apps/{name}/tracking/{id}/test | AbilityWriteSensitive | handleTestAppTracking |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -3549,6 +3554,11 @@ Routes that do not fit an existing group.
 | POST | /api/v1/scheduled-maintenance/{id}/end | AbilityWriteSensitive | handleEndScheduledMaintenance |
 | GET | /api/v1/firewall/protection | AbilityRead | handleFirewallProtection |
 | GET | /api/v1/logs/search/export | AbilityRead | handleExportAllLogs |
+| GET | /api/v1/tracking/connections | AbilityRoot | handleListTrackingConnections |
+| POST | /api/v1/tracking/connections | AbilityRoot | handleCreateTrackingConnection |
+| DELETE | /api/v1/tracking/connections/{id} | AbilityRoot | handleDeleteTrackingConnection |
+| POST | /api/v1/tracking/connections/{id}/test | AbilityRoot | handleTestTrackingConnection |
+| GET | /api/v1/tracking/connections/{id}/projects | AbilityRoot | handleListTrackingProjects |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

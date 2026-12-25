@@ -49,14 +49,14 @@ func reachesGatedApp(t standalone.Target, dial string, gated map[string]store.Ap
 	return backends.Reaches(dial)
 }
 
-// forwardDials drops login gated apps from a host's forwarder targets. Only the
-// app's own host behind its sign-in may still forward to it.
-func forwardDials[V any](all map[string]V, gated map[string]store.AppLoginGate, owner string, behindGate bool) map[string]V {
-	if len(gated) == 0 {
-		return all
-	}
+// forwardDials drops apps of another project and login gated apps from a host's
+// forwarder targets. Only a gated app's own host behind its sign-in may still forward to it.
+func forwardDials[V any](all map[string]V, owners map[string]*store.ResourceOwner, gated map[string]store.AppLoginGate, owner string, behindGate bool) map[string]V {
 	out := make(map[string]V, len(all))
 	for app, v := range all {
+		if !sameProject(owners, owner, app) {
+			continue
+		}
 		if _, ok := gated[app]; !ok || (app == owner && behindGate) {
 			out[app] = v
 		}

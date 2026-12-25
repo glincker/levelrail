@@ -20,6 +20,16 @@ Then run `levelrail-cli stack plan NAME -f ./iac` and apply as for any stack.
 
 For nginx configuration see [Import nginx configuration](/iac/nginx-import).
 
+## Caddyfile
+
+`proxy import caddy` converts a Caddyfile into [Domain](/iac/resources#domain) documents with the same flags and report as the nginx import (`--prefix` and the container flags do not apply).
+
+```sh
+levelrail-cli proxy import caddy ./Caddyfile --app localhost:3000=web --out ./iac
+```
+
+It converts site addresses, `reverse_proxy`, `handle` and `handle_path` with a path, `header`, `redir` of a whole host, `encode` and `request_body max_size`, and it expands snippets of the same file. It never opens files the Caddyfile names. Sign-in, address rules, file serving and anything built from variables are listed as unsupported, and a host that had access control gets a warning at the top of its document.
+
 ## Secrets are references
 
 Values are never read into the output. Every secret becomes a name listed in `SECRETS.md`, and the App document refers to it as a secret reference. Clear environment values that look like secrets (by name or by value) are turned into references too. Fill them at apply time with `--secret NAME=env:CI_SECRET`.

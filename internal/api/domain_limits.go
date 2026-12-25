@@ -39,13 +39,10 @@ type setDomainLimitsRequest struct {
 	WriteTimeoutSeconds int   `json:"write_timeout_seconds"`
 }
 
-// minDomainBodyBytes keeps a typo from turning a domain into a wall of 413s.
-const minDomainBodyBytes = int64(1) << 20
-
 func (rt *Router) toDomainLimitsResource(ctx context.Context, domain string, l store.DomainLimits, found bool) domainLimitsResource {
 	res := domainLimitsResource{
 		Domain:                domain,
-		MinBodyBytes:          minDomainBodyBytes,
+		MinBodyBytes:          store.MinDomainBodyBytes,
 		CeilingBodyBytes:      int64(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyDomainLimitsMaxBodyBytes)),
 		CeilingTimeoutSeconds: rt.runtimeSettings.Limit(ctx, runtimesettings.KeyDomainLimitsMaxTimeoutSeconds),
 	}
@@ -64,8 +61,8 @@ func (rt *Router) toDomainLimitsResource(ctx context.Context, domain string, l s
 }
 
 func validateDomainLimits(domain string, req setDomainLimitsRequest, bodyCeiling int64, timeoutCeiling int) (store.DomainLimits, error) {
-	if req.MaxBodyBytes != 0 && (req.MaxBodyBytes < minDomainBodyBytes || req.MaxBodyBytes > bodyCeiling) {
-		return store.DomainLimits{}, fmt.Errorf("max_body_bytes must be 0 (no domain limit) or between %d and %d", minDomainBodyBytes, bodyCeiling)
+	if req.MaxBodyBytes != 0 && (req.MaxBodyBytes < store.MinDomainBodyBytes || req.MaxBodyBytes > bodyCeiling) {
+		return store.DomainLimits{}, fmt.Errorf("max_body_bytes must be 0 (no domain limit) or between %d and %d", store.MinDomainBodyBytes, bodyCeiling)
 	}
 	for name, v := range map[string]int{"read_timeout_seconds": req.ReadTimeoutSeconds, "write_timeout_seconds": req.WriteTimeoutSeconds} {
 		if v < 0 || v > timeoutCeiling {

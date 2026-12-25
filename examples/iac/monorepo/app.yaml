@@ -1,0 +1,35 @@
+version: 1
+kind: Project
+metadata: { name: shop }
+---
+version: 1
+kind: App
+metadata: { name: shop-web }
+spec:
+  project: shop
+  source:
+    repository: https://github.com/acme/shop
+    branch: main
+    dependencyFilter: true
+  service:
+    build:
+      type: railpack
+      baseDirectory: apps/web
+      watchPaths: ["apps/web/**", "packages/**"]
+    port: 3000
+---
+version: 1
+kind: App
+metadata: { name: shop-api }
+spec:
+  project: shop
+  source:
+    repository: https://github.com/acme/shop
+    branch: main
+  service:
+    build:
+      type: dockerfile
+      baseDirectory: services/api
+      path: Dockerfile
+      watchPaths: ["services/api/**"]
+    port: 8080

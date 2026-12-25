@@ -19,7 +19,7 @@ spec:
   cert_dir: /etc/nginx/certs
 ```
 
-`provider` is `off`, `traefik`, `nginx`, `caddy` or `haproxy`. Caddy and HAProxy only get a configuration snippet to apply by hand, so they keep the managed integration off. Fields you leave out keep their live value. Static routes and redirects stay in the `Domain` documents of each app.
+`provider` is `off`, `traefik`, `nginx`, `caddy` or `haproxy`. Caddy and HAProxy only get a configuration snippet to apply by hand, so they keep the managed integration off. Fields you leave out keep their live value. Everything set per domain (sign-in, firewall, path rules, limits, cache, certificates) lives in the [`Domain`](/iac/resources#domain) documents of each app.
 
 ## Export
 
@@ -36,6 +36,8 @@ prints the document for the live settings. The API serves the same through `GET 
 ## Apply
 
 Apply saves the settings through the same call the dashboard uses. The proxy validates the generated files first (nginx runs `nginx -t`), and only then reloads. If validation fails, the previous settings and files stay.
+
+A new host in a `Domain` document is attached to its app just before its protections (sign-in, firewall, limits) are stored, so it can answer without them for a moment. If one cannot be stored, the host is taken off again.
 
 ## Import from an existing nginx host
 

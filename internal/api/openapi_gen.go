@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3320 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3330 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -335,7 +335,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/egress-report", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppEgressReport", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/email", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDetachAppEmail", Description: "Removes the provider; no credential was copied to the app."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/email", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppEmail", Description: "Shows the sending provider attached to an app."},
-	{Method: "PUT", Path: "/api/v1/apps/{name}/email", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAttachAppEmail", Description: "Attaches a sending provider so the app receives SMTP_* env vars."},
+	{Method: "PUT", Path: "/api/v1/apps/{name}/email", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAttachAppEmail", Description: "Attaches a sending provider so the app receives its mail settings as env vars."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/email/test", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleTestAppEmail", Description: "Sends one message over the same SMTP connection the app receives."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/env", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutAppEnv", Description: "Batch set and unset merged in one transaction; the CLI uses this instead of a full-spec PUT."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/env-diff", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleEnvDiff", Description: "Compares environment variables between two sources."},
@@ -631,6 +631,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/services/{service}/runtime", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetServiceRuntime", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/services/{service}/runtime", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutServiceRuntime", Description: "Handles PUT .../runtime: the body sets the editable keys (omitted or null clears them) and If-Match must carry the revision that was read."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/settings/copy", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCopyAppSettings", Description: "Read on the source and deploy on each target are checked in the handler."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/setup-hold/release", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleReleaseSetupHold", Description: "Opens an app whose install kept it behind the sign-in until its first administrator exists. AbilityDeploy, the tier that installed it; a gate an administrator set is refused."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/shares", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppShares", Description: "Network shares attached to an app (app_shares.go), with the last mount status."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/shares", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppShares", Description: "Replace the app's attached shares. Sensitive: shares are instance-wide and may carry a password."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/shares/check", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCheckAppShares", Description: "Mount the app's shares on its node now and record whether each one works."},
@@ -687,6 +688,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/tracing/switch", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDisableTraceSwitch", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/tracing/switch", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetTraceSwitch", Description: "The switch writes a secret and redeploys, so changes need write:sensitive here and deploy in the handler."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/tracing/switch", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleEnableTraceSwitch", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/tracking", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppTracking", Description: "Lists the app's links with their latest reported deploys; ?deploy= narrows to one deploy."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/tracking", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAttachAppTracking", Description: "Finds or creates the project, stores its variables on the app and links the two."},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/tracking/{id}", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDetachAppTracking", Description: "Removes the link and its variables."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/tracking/{id}/test", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleTestAppTracking", Description: "Sends one test event into the app's project."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/traffic", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppTraffic", Description: "Traffic: RED totals, per-replica latency, slowest route templates, slow or failed request samples and SLO burn over window=5m, 1h, 24h or 7d, plus top referrers and countries."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/tunnel", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppTunnel", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/uploads", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListUploads", Description: "Lists an app's retained uploads and the total archive disk use."},
@@ -2835,6 +2840,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/tokens/sweep", Ability: "Session", Group: "Other", Handler: "handleSweepTokens", Description: "Session only and root: revokes idle tokens, so a bearer token can never call it."},
 	{Method: "GET", Path: "/api/v1/tokens/unused", Ability: "Session", Group: "Other", Handler: "handleUnusedTokens", Description: "Read-only list of idle tokens, same audience as the token list."},
 	{Method: "GET", Path: "/api/v1/topology", Ability: "AbilityRead", Group: "Other", Handler: "handleGetTopology", Description: "Install wide topology graph, limited to resources the caller can read. format=json, mermaid or dot."},
+	{Method: "GET", Path: "/api/v1/tracking/connections", Ability: "AbilityRoot", Group: "Other", Handler: "handleListTrackingConnections", Description: "Lists the connected servers."},
+	{Method: "POST", Path: "/api/v1/tracking/connections", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateTrackingConnection", Description: "Checks the key against the server before anything is stored."},
+	{Method: "DELETE", Path: "/api/v1/tracking/connections/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteTrackingConnection", Description: "Refuses while an app is linked, so no app loses its reports by surprise."},
+	{Method: "GET", Path: "/api/v1/tracking/connections/{id}/projects", Ability: "AbilityRoot", Group: "Other", Handler: "handleListTrackingProjects", Description: "Lists the projects the stored key can see on the server."},
+	{Method: "POST", Path: "/api/v1/tracking/connections/{id}/test", Ability: "AbilityRoot", Group: "Other", Handler: "handleTestTrackingConnection", Description: "Signs in to the server again with the stored key and records the result."},
 	{Method: "GET", Path: "/api/v1/traffic/summary", Ability: "AbilityRead", Group: "Other", Handler: "handleTrafficSummary", Description: "Counts for the sidebar attention badge and the domains health strip, from stored state and the last known DNS checks only."},
 	{Method: "GET", Path: "/api/v1/unused-report", Ability: "AbilityRead", Group: "Other", Handler: "handleUnusedReport", Description: "Read only report of stopped apps, unreferenced secret names and dead domains."},
 	{Method: "GET", Path: "/api/v1/update-center", Ability: "AbilityRead", Group: "Other", Handler: "handleUpdateCenter", Description: ""},

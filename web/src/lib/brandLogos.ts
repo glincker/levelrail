@@ -45,6 +45,15 @@ const INTEGRATION_LOGOS: Record<string, string> = {
   betterstack: 'better-stack',
   bugsnag: 'bugsnag',
   newrelic: 'new-relic',
+  grafana: 'grafana',
+  openai: 'openai',
+  anthropic: 'anthropic',
+  openrouter: 'openrouter',
+  stripe: 'stripe',
+  resend: 'resend',
+  clerk: 'clerk',
+  upstash: 'upstash',
+  cloudinary: 'cloudinary',
 }
 
 // Maps an integration catalog key to a logo id. logsnag has no mark.

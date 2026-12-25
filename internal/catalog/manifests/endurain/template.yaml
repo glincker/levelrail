@@ -1,0 +1,51 @@
+id: endurain
+name: Endurain
+description: A fitness tracker for runs, rides and other activities, with maps, goals and gear, backed by Postgres.
+icon: heartbeat
+category: Applications
+tags: [fitness, running, cycling, tracking]
+documentation_url: https://docs.endurain.com/getting-started/quick-start/
+source_repo: https://github.com/endurain-project/endurain
+license: AGPL-3.0-only
+license_class: network-copyleft
+license_url: https://github.com/endurain-project/endurain/blob/HEAD/LICENSE
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 1073741824
+first_boot_seconds: 120
+first_run:
+  - Open the endurain container log and copy the one-time setup token, then open the app to create the administrator account.
+  - The administrator password needs at least 15 characters.
+env:
+  - key: TZ
+    label: Time zone
+    description: IANA time zone for logs and schedules.
+    default: Etc/UTC
+  - key: DB_PASSWORD
+    label: Database password
+    description: Database password. Generated once and reused on every redeploy.
+    generate: password
+    length: 32
+    secret: true
+  - key: SECRET_KEY
+    label: Session signing key
+    description: Session signing key. Generated once and reused on every redeploy.
+    generate: hex
+    length: 64
+    secret: true
+  - key: FERNET_SEED
+    label: Encryption key seed
+    description: Encrypts stored integration tokens. Changing it makes them unreadable.
+    generate: hex
+    length: 42
+    secret: true
+domains:
+  - service: endurain
+    port: 8080
+    description: Public address of Endurain.
+healthcheck:
+  service: endurain
+  port: 8080
+  path: /

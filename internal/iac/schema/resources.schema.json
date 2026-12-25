@@ -75,6 +75,15 @@
         "engine": { "description": "Database engine.", "$ref": "#/$defs/database/properties/engine" },
         "version": { "description": "Engine version.", "type": "string", "minLength": 1 },
         "project": { "description": "Name of the project the database belongs to.", "type": "string", "minLength": 1 },
+        "placement": {
+          "description": "Where a new database runs. An existing database is never moved by apply.",
+          "type": "object",
+          "required": ["node"],
+          "additionalProperties": false,
+          "properties": {
+            "node": { "description": "Name of a joined node.", "type": "string", "minLength": 1 }
+          }
+        },
         "pooler": {
           "description": "Connection pooler in front of the database.",
           "type": "object",
@@ -107,6 +116,37 @@
         "project": { "description": "Name of the project the app belongs to.", "type": "string", "minLength": 1 },
         "environment": { "description": "Name of the environment the app deploys to.", "type": "string", "minLength": 1 },
         "tags": { "description": "Tags attached to the app.", "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 64 } },
+        "source": {
+          "description": "Repository the app is built from. Needs service.build.type dockerfile, railpack or static. Left out optional fields keep their live value.",
+          "type": "object",
+          "required": ["repository"],
+          "additionalProperties": false,
+          "properties": {
+            "repository": { "description": "Address of the repository over https, http or ssh. Never holds a user name, token or password.", "type": "string", "minLength": 1, "maxLength": 2048 },
+            "branch": { "description": "Branch to build. New apps use main when it is left out.", "type": "string", "minLength": 1, "maxLength": 255 },
+            "connection": { "description": "Name of a saved git connection on the same host, for private repositories.", "type": "string", "minLength": 1 },
+            "trigger": { "description": "What starts a deploy: each push, a published release, or nothing (manual).", "enum": ["push", "release", "manual"] },
+            "branches": { "description": "Branch patterns that may deploy. Empty clears them.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "tags": { "description": "Tag patterns that may deploy. Empty clears them.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "previews": { "description": "Deploy a preview for each pull request.", "type": "boolean" },
+            "waitForCI": { "description": "Hold a push deploy until the commit's checks pass.", "type": "boolean" },
+            "requiredChecks": { "description": "Names of the checks waitForCI needs. Empty means every check.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "dependencyFilter": { "description": "In a monorepo, skip pushes that do not touch the app or a package it depends on.", "type": "boolean" },
+            "submodules": { "description": "Fetch git submodules.", "type": "boolean" },
+            "lfs": { "description": "Fetch git LFS files.", "type": "boolean" },
+            "reportStatus": { "description": "Report the deploy result on the commit.", "type": "boolean" }
+          }
+        },
+        "preDeploySnapshot": {
+          "description": "Back up the databases the app uses before each deploy.",
+          "type": "object",
+          "required": ["mode"],
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "description": "off, on (a failed snapshot only warns) or require (a failed snapshot stops the deploy).", "enum": ["off", "on", "require"] },
+            "target": { "description": "Name of an existing backup target. Left out keeps the live one.", "type": "string", "minLength": 1 }
+          }
+        },
         "service": { "description": "The service definition, same fields as an app.yaml service.", "$ref": "#/$defs/service" },
         "compose": {
           "description": "Run the app from a compose file kept next to the documents. Beta, off unless iac.compose_refs is on. Not combined with service.",
@@ -486,8 +526,684 @@
               "type": "string"
             }
           }
+        },
+        "accessGate": {
+          "description": "Require sign-in before a visitor reaches the app. Omit to leave unmanaged. Changing it needs a root caller.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "provider": {
+              "description": "external asks your own auth service, builtin uses control plane accounts.",
+              "type": "string",
+              "enum": [
+                "external",
+                "builtin"
+              ]
+            },
+            "authUrl": {
+              "description": "Address of the external auth service, without credentials, query or fragment.",
+              "type": "string"
+            },
+            "checkPath": {
+              "description": "Path requested on the auth service, / by default.",
+              "type": "string"
+            },
+            "copyHeaders": {
+              "description": "Headers of the auth answer passed on to the app.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "timeoutSeconds": {
+              "description": "Time limit of one check, 0 for the default.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 120
+            },
+            "allow": {
+              "description": "Who may pass with the builtin provider. Nobody passes without a rule.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "subject"
+                ],
+                "properties": {
+                  "kind": {
+                    "description": "What the subject names.",
+                    "type": "string",
+                    "enum": [
+                      "user",
+                      "team",
+                      "role"
+                    ]
+                  },
+                  "subject": {
+                    "description": "Id, email or name.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "basicAuth": {
+          "description": "One shared username and password in front of the domain. Omit to leave unmanaged. Changing it needs a root caller.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "username": {
+              "description": "Username visitors type.",
+              "type": "string"
+            },
+            "password": {
+              "description": "Secret holding the password.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "secretRef"
+              ],
+              "properties": {
+                "secretRef": {
+                  "description": "Name of the secret. Its value is supplied outside the files.",
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                }
+              }
+            }
+          }
+        },
+        "firewall": {
+          "description": "Web firewall and per address rate limit. Omit to leave unmanaged.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "mode": {
+              "description": "detect only logs, block refuses. Off by default.",
+              "type": "string",
+              "enum": [
+                "off",
+                "detect",
+                "block"
+              ]
+            },
+            "rateLimitRps": {
+              "description": "Requests per second allowed per address, 0 for no limit.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "rateLimitBurst": {
+              "description": "Requests allowed above the rate for a moment.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "shield": {
+          "description": "Abuse protection. Omit to leave unmanaged. Attack mode is a live action and is not part of files.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "enabled": {
+              "description": "Turn the protection on.",
+              "type": "boolean"
+            },
+            "ratePerMinute": {
+              "description": "Requests per minute allowed per address.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "burst": {
+              "description": "Requests allowed above the rate for a moment.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxConcurrent": {
+              "description": "Requests in flight allowed per address.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxBodyBytes": {
+              "description": "Largest request body in bytes.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "blockBots": {
+              "description": "Refuse known abusive user agents.",
+              "type": "boolean"
+            },
+            "botAgents": {
+              "description": "Extra user agent fragments to refuse.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "allow": {
+              "description": "Addresses or ranges that skip the protection.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "retryAfterSeconds": {
+              "description": "Retry-After sent with a refusal.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "tarpitMs": {
+              "description": "Delay before a refusal in milliseconds.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "geo": {
+          "description": "Allow or refuse visitors by country. Omit to leave unmanaged.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "mode": {
+              "description": "allow lets only the listed countries in, deny keeps them out.",
+              "type": "string",
+              "enum": [
+                "allow",
+                "deny"
+              ]
+            },
+            "countries": {
+              "description": "Two letter country codes.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "action": {
+              "description": "What a refused visitor gets.",
+              "type": "string",
+              "enum": [
+                "block",
+                "redirect",
+                "error_page"
+              ]
+            },
+            "redirectUrl": {
+              "description": "Address for the redirect action.",
+              "type": "string"
+            },
+            "statusCode": {
+              "description": "Status of a refusal.",
+              "type": "integer",
+              "enum": [
+                403,
+                404,
+                451
+              ]
+            },
+            "body": {
+              "description": "Page text for the error_page action.",
+              "type": "string"
+            },
+            "exempt": {
+              "description": "Addresses or ranges that skip the rule.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unknown": {
+              "description": "Visitors whose country is not known, allow by default.",
+              "type": "string",
+              "enum": [
+                "allow",
+                "block"
+              ]
+            }
+          }
+        },
+        "tls": {
+          "description": "Certificate source. Omit to leave unmanaged. Changing it needs a root caller.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "description": "auto issues and renews certificates, custom serves your own pair.",
+              "type": "string",
+              "enum": [
+                "auto",
+                "custom"
+              ]
+            },
+            "certificate": {
+              "description": "Secret holding the PEM certificate chain.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "secretRef"
+              ],
+              "properties": {
+                "secretRef": {
+                  "description": "Name of the secret. Its value is supplied outside the files.",
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                }
+              }
+            },
+            "key": {
+              "description": "Secret holding the PEM private key.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "secretRef"
+              ],
+              "properties": {
+                "secretRef": {
+                  "description": "Name of the secret. Its value is supplied outside the files.",
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                }
+              }
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        },
+        "limits": {
+          "description": "Request limits. Omit to leave unmanaged.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "maxBodyBytes": {
+              "description": "Largest request body in bytes, 0 for no limit.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "readTimeoutSeconds": {
+              "description": "Time allowed to read a request, 0 for the default.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "writeTimeoutSeconds": {
+              "description": "Time allowed to write a response, 0 for the default.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "tuning": {
+          "description": "Proxy behavior for uploads, streams and web sockets. Omit to leave unmanaged.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "preset": {
+              "description": "Name shown in the dashboard. The other fields decide the behavior.",
+              "type": "string",
+              "enum": [
+                "api",
+                "uploads",
+                "streaming",
+                "websocket",
+                "custom"
+              ]
+            },
+            "compression": {
+              "description": "Compress responses. Not together with streaming or websocket.",
+              "type": "boolean"
+            },
+            "streaming": {
+              "description": "Send response data at once instead of buffering it.",
+              "type": "boolean"
+            },
+            "websocket": {
+              "description": "Tune for long lived web sockets.",
+              "type": "boolean"
+            },
+            "dialTimeoutSeconds": {
+              "description": "Time allowed to connect to the app.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "responseHeaderTimeoutSeconds": {
+              "description": "Time allowed until the app sends response headers.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "streamTimeoutSeconds": {
+              "description": "Longest life of a web socket. Needs websocket.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "streamCloseDelaySeconds": {
+              "description": "Grace for open web sockets on a config change. Needs websocket.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "cache": {
+          "description": "Edge cache rules, first match wins. Omit to leave unmanaged; a present section replaces the live one whole.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "enabled": {
+              "description": "Turn the cache on.",
+              "type": "boolean"
+            },
+            "rules": {
+              "description": "Rules in order.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/domainCacheRule"
+              }
+            },
+            "maxObjectBytes": {
+              "description": "Largest cached response in bytes, 0 for the default.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "routes": {
+          "description": "Path rules, first match wins. Omit to leave unmanaged; a present section replaces the live one whole.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "rules": {
+              "description": "Rules in order.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/domainRoute"
+              }
+            }
+          }
+        },
+        "errorPages": {
+          "description": "Pages shown for ingress errors. Omit to leave unmanaged; a present section replaces the live set.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "pages": {
+              "description": "One page per status.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "statusCode",
+                  "body"
+                ],
+                "properties": {
+                  "statusCode": {
+                    "description": "Status the page answers.",
+                    "type": "integer",
+                    "enum": [
+                      404,
+                      500,
+                      502,
+                      503
+                    ]
+                  },
+                  "body": {
+                    "description": "HTML of the page.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "noindex": {
+          "description": "Ask search engines not to index the domain. Omit to leave unmanaged.",
+          "type": "boolean"
         }
       }
+    },
+    "domainMatch": {
+      "description": "Requests a rule applies to.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "description": "How path is compared.",
+          "type": "string",
+          "enum": [
+            "prefix",
+            "exact",
+            "regex"
+          ]
+        },
+        "path": {
+          "description": "Path or RE2 expression.",
+          "type": "string",
+          "minLength": 1
+        },
+        "methods": {
+          "description": "HTTP methods, any when empty.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "headers": {
+          "description": "Headers that must match.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "value"
+            ],
+            "properties": {
+              "name": {
+                "description": "Header name.",
+                "type": "string"
+              },
+              "value": {
+                "description": "Expected value. Credentials are refused.",
+                "type": "string"
+              },
+              "regex": {
+                "description": "Treat value as an RE2 expression.",
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "path"
+      ]
+    },
+    "domainRoute": {
+      "description": "One path rule.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Label shown in the dashboard.",
+          "type": "string"
+        },
+        "match": {
+          "$ref": "#/$defs/domainMatch"
+        },
+        "action": {
+          "description": "Send to another app of the same project, to an external address, or redirect.",
+          "type": "string",
+          "enum": [
+            "app",
+            "url",
+            "redirect"
+          ]
+        },
+        "app": {
+          "description": "Target app. It must be in the same project and the caller must be allowed to change it.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Target address for url and redirect. Private, loopback and metadata addresses are refused.",
+          "type": "string"
+        },
+        "redirectStatus": {
+          "description": "Status of the redirect action.",
+          "type": "integer",
+          "enum": [
+            301,
+            302,
+            307,
+            308
+          ]
+        },
+        "stripPrefix": {
+          "description": "Remove the matched prefix before sending the request on.",
+          "type": "boolean"
+        },
+        "rewritePrefix": {
+          "description": "Path put in front of the request path, after stripPrefix.",
+          "type": "string"
+        },
+        "host": {
+          "description": "Host header sent to the target.",
+          "type": "string",
+          "enum": [
+            "preserve",
+            "upstream",
+            "custom"
+          ]
+        },
+        "hostValue": {
+          "description": "Host header for host custom.",
+          "type": "string"
+        },
+        "websocket": {
+          "description": "Allow web sockets, on by default.",
+          "type": "boolean"
+        },
+        "timeoutSeconds": {
+          "description": "Time allowed for the target, 0 for the default.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "match",
+        "action"
+      ]
+    },
+    "domainCacheRule": {
+      "description": "One cache rule.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "$ref": "#/$defs/domainMatch"
+        },
+        "ttlSeconds": {
+          "description": "How long a response is kept.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "overrideUpstream": {
+          "description": "Ignore the app's Cache-Control.",
+          "type": "boolean"
+        },
+        "staleWhileRevalidateSeconds": {
+          "description": "Serve a stale response for this long while refreshing.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "staleIfErrorSeconds": {
+          "description": "Serve a stale response for this long while the app fails.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "statusCodes": {
+          "description": "Statuses to cache.",
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "vary": {
+          "description": "Request headers that split the cache.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cacheWithCookies": {
+          "description": "Also cache requests that carry cookies.",
+          "type": "boolean"
+        },
+        "keyCookies": {
+          "description": "Cookies that split the cache. Needs cacheWithCookies.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "never": {
+          "description": "Never cache these requests.",
+          "type": "boolean"
+        },
+        "ignoreQueryParams": {
+          "description": "Query parameters left out of the cache key.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "match"
+      ]
     },
     "domainHeaderRule": {
       "description": "One header rule naming exactly one of set, add or remove.",

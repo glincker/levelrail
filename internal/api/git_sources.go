@@ -309,6 +309,9 @@ type setGitSourceRequest struct {
 	// (default when empty) or spec.TriggerModeRelease, see
 	// normalizeGitSourceTriggerMode.
 	TriggerMode string `json:"trigger_mode,omitempty"`
+	// ConnectionID attaches a saved git connection on the repository's own host.
+	// Empty keeps the current one; instance admins only.
+	ConnectionID string `json:"connection_id,omitempty"`
 }
 
 // validateGitSourceDatabases rejects a database key that doesn't match
@@ -732,8 +735,13 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !rt.authorizeSourceConnection(w, r, req.ConnectionID, req.RepoURL) {
+		return
+	}
+
 	result, err := rt.connectGitSource(withRequestOrigin(r.Context(), r), name, connectGitSourceParams{
-		RepoURL: req.RepoURL, Branch: branch, BuildType: buildType, BuildPath: buildPath, BaseDirectory: baseDirectory, BuildCommand: req.BuildCommand, PublishDir: req.PublishDir, StaticSPA: req.StaticSPA, Token: req.Token,
+		ConnectionID: req.ConnectionID,
+		RepoURL:      req.RepoURL, Branch: branch, BuildType: buildType, BuildPath: buildPath, BaseDirectory: baseDirectory, BuildCommand: req.BuildCommand, PublishDir: req.PublishDir, StaticSPA: req.StaticSPA, Token: req.Token,
 		AdditionalServices: additionalServices, Services: req.Services, Databases: req.Databases,
 		TriggerMode: triggerMode, RootCaller: rootCaller,
 	})
@@ -790,6 +798,8 @@ type connectGitSourceParams struct {
 	ComposePath string
 	// RootCaller is set only by the manual connect handler when the caller holds the root ability.
 	RootCaller bool
+	// ConnectionID is an already-authorized connection to attach; empty keeps the current one.
+	ConnectionID string
 }
 
 // connectGitSourceResult is connectGitSource's return: the resource to
@@ -882,6 +892,11 @@ func (rt *Router) connectGitSource(ctx context.Context, name string, p connectGi
 		TriggerMode: triggerMode, ComposePath: p.ComposePath, BindMountsApproved: approved,
 	}, gitHubAppTokenAllowed(ctx)); err != nil {
 		return connectGitSourceResult{}, fmt.Errorf("save git source: %w", err)
+	}
+	if p.ConnectionID != "" {
+		if err := rt.gitConns.SetGitSourceConnection(ctx, name, p.ConnectionID); err != nil {
+			return connectGitSourceResult{}, fmt.Errorf("attach git connection: %w", err)
+		}
 	}
 
 	saved, err := rt.gitSources.GetGitSource(ctx, name)

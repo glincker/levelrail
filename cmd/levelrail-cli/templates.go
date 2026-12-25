@@ -73,7 +73,7 @@ func templatesUsage(prog string) string {
   %[1]s templates show <id> [flags]                      what a template needs (privileges, ports, secrets) and what Levelrail adds
   %[1]s templates deploy <id> [--name NAME] [flags]     deploy a template's compose.yaml as an app, built-in or custom
   %[1]s templates install <id|source/name> [--name NAME] [--env K=V] [--domain SVC=HOST]   install a manifest template with its settings (--protect schedules backups, --dry-run lists them)
-  %[1]s templates login <app> [--reveal] [--key NAME]    address, health and generated login of an installed template
+  %[1]s templates login <app> [--reveal] [--key NAME] [--release]   address, health and sign-in of an installed template, and whether it is still closed for setup
   %[1]s templates import <file | -> [--id ID] [--name NAME] [--description TEXT] [flags]   save a compose file as a custom template
   %[1]s templates delete <id> [flags]                    delete a custom template (see "apps save-as-template")
   %[1]s templates star|unstar <id>... [flags]            star templates for your account, or remove the star
@@ -359,7 +359,13 @@ func runTemplatesDeploy(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy template %q as app %q: %w", id, name, err))
 	}
 
-	human := func() { printComposeDeployResultHuman(stdout, result) }
+	human := func() {
+		printComposeDeployResultHuman(stdout, result)
+		for _, n := range result.Notices {
+			_, _ = fmt.Fprintf(stdout, "%s: %s\n", n.Level, n.Message)
+		}
+		printTemplateSetup(stdout, prog, result.AppID, result.Setup)
+	}
 	if *wf.on {
 		return renderStackWait(client, wf, result.Services, result, of, jsonOut, stdout, stderr, lookupEnv, human)
 	}

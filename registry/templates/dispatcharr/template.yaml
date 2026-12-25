@@ -1,0 +1,78 @@
+id: dispatcharr
+name: Dispatcharr
+slogan: Manages IPTV playlists, guide data and streams you have the right to use, and serves them to your media players.
+description: Manages IPTV playlists, guide data and streams you have the right to use, and serves them to your media players.
+category: Media
+documentation_url: https://dispatcharr.github.io/Dispatcharr-Docs/
+recommended_memory_bytes: 2147483648
+requires_gpu: false
+manifest:
+    id: dispatcharr
+    name: Dispatcharr
+    description: Manages IPTV playlists, guide data and streams you have the right to use, and serves them to your media players.
+    icon: monitor
+    category: Media
+    documentation_url: https://dispatcharr.github.io/Dispatcharr-Docs/
+    source_repo: https://github.com/Dispatcharr/Dispatcharr
+    license: AGPL-3.0-only
+    license_class: network-copyleft
+    license_url: https://github.com/Dispatcharr/Dispatcharr/blob/HEAD/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    tags:
+        - iptv
+        - streaming
+        - epg
+        - m3u
+    first_run:
+        - Open the app and create the administrator account.
+        - Setup is allowed only from a private network. When you set up over the internet, enter your own public IP address in Setup address first.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 2147483648
+    env:
+        - key: DB_PASSWORD
+          label: Password of the database inside the container
+          description: Password of the database inside the container. Generated once and reused on every redeploy.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: SETUP_ALLOWED_IP
+          label: Setup address
+          description: Public IP address that may create the first account. Leave empty when you connect over a private network.
+          default: ""
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: dispatcharr
+          port: 9191
+          description: Public address of Dispatcharr.
+    healthcheck:
+        service: dispatcharr
+        port: 9191
+        path: /
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 120
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

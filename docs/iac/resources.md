@@ -74,6 +74,8 @@ spec:
     retain: 7
 ```
 
+`placement: { node: NAME }` puts a new database on a joined node. Apply never moves an existing database: a different node is a plan error, and you move it from the database page or the CLI.
+
 Engine and version cannot change through apply: databases hold data, so a mismatch is reported as an error and you recreate it deliberately. Resources and public access are still managed with their own commands.
 
 `backup` sets the scheduled backup of the database to an existing backup target, named in `target` (the target and its credentials are created outside the files). `schedule` is a cron expression in UTC. `retain` and `retain_days` are optional: left out, the server default or the live value stays. A target that does not exist is a plan error, so a bad name shows in `diff` and not at apply. Removing the block does not clear a live schedule; use the backup commands for that. Export writes the block when a schedule is set.
@@ -112,7 +114,72 @@ spec:
         timeout: 10m
 ```
 
-Apply manages apps that run a prebuilt image (`build.type: image`). Git builds are configured with a git source, not here. `port`, `health.readiness` and `health.liveness` are applied as written. Not supported yet, and rejected with a clear error: host-path volumes, GPU requests, registry credentials and `vault` env references. A live app that uses them keeps them when you apply; the plan warns.
+An app runs a prebuilt image (`build.type: image`) or is built from a repository (see [Build from a repository](#build-from-a-repository)). `port`, `health.readiness` and `health.liveness` are applied as written. Host-path volumes are rejected with a clear error; a live app that has them keeps them when you apply, and the plan warns.
+
+#### Build from a repository
+
+`spec.source` names the repository, and `service.build` says how it is built: `dockerfile`, `railpack` (detects the language) or `static`.
+
+```yaml
+version: 1
+kind: App
+metadata: { name: shop-web }
+spec:
+  source:
+    repository: https://gitlab.example.com/acme/shop
+    branch: main
+    connection: acme-gitlab
+    trigger: push
+    previews: true
+    waitForCI: true
+  service:
+    build:
+      type: railpack
+      baseDirectory: apps/web
+      watchPaths: ["apps/web/**"]
+    port: 3000
+```
+
+| Field | Meaning |
+| --- | --- |
+| `source.repository` | The https, http or ssh address. A user name, token or password in it is rejected. |
+| `source.branch` | Branch to build. `${{ env.NAME }}` works here. |
+| `source.connection` | Name of a git account you connected in the dashboard or CLI. Its login is used only for a repository on the same host. Instance admins only. |
+| `source.trigger` | `push`, `release` or `manual`. |
+| `source.previews`, `waitForCI`, `requiredChecks`, `branches`, `tags`, `dependencyFilter`, `submodules`, `lfs`, `reportStatus` | The settings of the app's Source page. |
+| `build.baseDirectory` | The folder of the app inside the repository. |
+| `build.path` | The Dockerfile, or the folder of a static site, relative to `baseDirectory`. |
+| `build.watchPaths`, `build.watchPathsIgnore` | Which changed files start a build, relative to the repository root. |
+
+- The first apply creates the app, connects the repository, registers the push webhook and starts the first build. The app runs once that build succeeds. With `--no-deploy` no build starts.
+- A later apply starts a build only when the repository, the branch or a build setting changed. In a protected environment the change is saved and takes effect with the next approved deploy.
+- An optional field you leave out keeps its live value. The plan does not compare the image, because builds own it.
+- Changing the repository of a live app, or moving a live image app to a repository, is marked on the plan line. The access saved for the old repository is removed.
+- The token that applies needs `write:sensitive` and `deploy` on the app. The plan says so before anything is created.
+- `build.args` and `build.secrets` are not stored for a connected repository and are rejected. An app built from a compose file or as several services is not described by an App document.
+- An export writes `source` back without any login, and applying that export changes nothing.
+
+#### Vault references, GPUs and snapshots
+
+`{ vault: { path: PATH, key: KEY } }` as an env value reads it from the Vault configured on the server when the container is created. Only the path and key are stored. A path outside the allowed prefixes needs root. A live Vault reference that the files leave out is kept, also with `--prune`.
+
+`service.resources.gpu` takes `all`, a count, or `{ count, devices }`.
+
+`spec.preDeploySnapshot` sets the backup taken before each deploy: `mode` is `off`, `on` or `require`, and `target` is the name of an existing backup target. Leave the block out to keep the live policy. Lowering the mode is marked on the plan line.
+
+```yaml
+version: 1
+kind: App
+metadata: { name: trainer }
+spec:
+  preDeploySnapshot: { mode: "on", target: offsite }
+  service:
+    build: { type: image, image: "ghcr.io/acme/trainer:1.0.0" }
+    port: 8000
+    resources: { memory: 8Gi, gpu: 1 }
+    env:
+      HF_KEY: { vault: { path: kv/data/trainer, key: hf_key } }
+```
 
 `egress` sets an app's outbound allowlist (`mode: allowlist` with `allow` entries of `host`, `port` and optional `port_end`). Omit the block to leave the live policy unmanaged, or write `egress: {mode: open}` to remove it. Removing or widening a live policy is a plan error unless the apply uses `allow_weaken` from a human root session.
 
@@ -159,7 +226,7 @@ spec:
 
 `service.files` lists text files written into the container (`path`, `content`, optional `mode`). Apply sets each one through `PUT /api/v1/apps/{name}/files` and removes live files the list omits, so a declared list owns the app's non-secret files; export prints them back. Secret files are rejected in documents, because their content would sit in git: set them from the dashboard or CLI, and apply leaves them alone. Files are fixed at container create, so a change restarts the app unless `--no-deploy` is set. An app document without `files` never touches them.
 
-Pre-deploy snapshot policy, the CI gate of a git source and the heartbeat monitor are instance or git-source settings, not part of an App document yet; manage them from the dashboard, CLI or API.
+The heartbeat monitor is not part of an App document yet; manage it from the dashboard, CLI or API.
 
 #### Scheduled jobs
 
@@ -167,7 +234,7 @@ Pre-deploy snapshot policy, the CI gate of a git source and the heartbeat monito
 
 ### Domain
 
-Adds a hostname to an app and, optionally, manages its redirects and headers. It is additive with the App's own `domains`, and a hostname can belong to one app only. Export folds hostnames into each App's `service.domains` and prints a Domain document only for a host that has a redirect, redirect settings or headers.
+Adds a hostname to an app and, optionally, manages every proxy setting it has. It is additive with the App's own `domains`, and a hostname can belong to one app only. Export folds hostnames into each App's `service.domains` and prints a Domain document only for a host that has a setting of its own.
 
 ```yaml
 version: 1
@@ -186,12 +253,40 @@ spec:
 
 To send a whole host elsewhere, use `redirect: { to: "https://example.com", status: 308 }` (301 by default).
 
-Rules for `redirect`, `redirects` and `headers`:
+The other sections use the same fields as the domain page:
+
+| Section | What it manages |
+| --- | --- |
+| `accessGate`, `basicAuth` | sign-in with control plane accounts or your own auth service, or one shared password |
+| `firewall`, `shield`, `geo` | web firewall and rate limit, abuse protection, country rules |
+| `tls` | `mode: auto`, or `mode: custom` with your own certificate |
+| `limits`, `tuning`, `cache` | body size and timeouts, streaming and compression, edge cache rules |
+| `routes` | path rules to another app, an external address or a redirect; the first match wins |
+| `errorPages`, `noindex` | pages for ingress errors, and hiding the host from search engines |
+
+```yaml
+spec:
+  app: web
+  firewall: { mode: block, rateLimitRps: 20, rateLimitBurst: 40 }
+  basicAuth: { username: team, password: { secretRef: SITE_PASSWORD } }
+  routes:
+    rules:
+      - { match: { kind: prefix, path: /api }, action: app, app: api, stripPrefix: true }
+  limits: { maxBodyBytes: 104857600 }
+```
+
+- A new host with protections is attached by its Domain item, not by the App. When a protection cannot be stored, the host is taken off again.
+- Passwords, certificates and keys are only ever a `secretRef`. Supply the value with the secret flag when you first apply; without a value a stored one is kept. Changing sign-in or certificates needs a root caller.
+- A path rule can reach an app of the same project that you are allowed to change. External addresses must not be private, loopback or metadata addresses.
+- Removing or loosening sign-in, the firewall, abuse protection, country rules, request limits, security headers, CORS or the https redirect is a weakening change. The plan refuses it unless a person approves the stack apply with `allow_weaken`. A new address for an external auth service counts too, because visitor sign-in requests are sent there.
+- `levelrail-cli export --domain HOST` prints the document of one host. "Copy as code" on the domain page shows the same.
+
+Rules for every section:
 
 - A section you leave out is not managed. Settings made in the dashboard stay as they are, and deleting a section from the file does not remove it, with or without prune.
 - A section you include replaces the live one whole.
-- `clear: true` removes it: `headers: { clear: true }`.
-- Header values that look like credentials are refused, also when they come from a variable. TLS keys and certificates are never part of these files.
+- `clear: true` removes it: `headers: { clear: true }`. For `tls` use `mode: auto`, for `noindex` use `false`.
+- Header values that look like credentials are refused, also when they come from a variable.
 
 ### LoadBalancer
 
@@ -253,7 +348,7 @@ levelrail-cli import compose-ref ./myproject --reference --write ./myproject    
 - **Reference** (`--reference`): one App per compose file with `spec.compose.path`. The file is never copied, so there is one definition. See [Compose projects as code](/iac/compose). Needs the beta setting `iac.compose_refs`.
 - **Convert** (default): prints Apps for every image based service. The compose file and the documents are then two definitions of the same app: keep one.
 - Environment values are never read into the output. In convert mode every variable becomes a secret name listed in `SECRETS.md`; `env_file` contents are not read either.
-- In convert mode a service with a `build:` context is skipped with a note, because apply runs prebuilt images. Volumes, profiles, and command overrides are listed in `MIGRATION.md`, not emitted.
+- In convert mode a service with a `build:` context is skipped with a note, because the importer does not know its repository; declare it with [spec.source](#build-from-a-repository). Volumes, profiles, and command overrides are listed in `MIGRATION.md`, not emitted.
 - Scanning stops at `LEVELRAIL_IMPORT_COMPOSE_MAX_DEPTH` folders (default 4), skips files over `LEVELRAIL_IMPORT_COMPOSE_MAX_BYTES` (default 1 MiB), and never follows symlinks.
 
 Discovery by the `com.docker.compose.project` container label is not available yet.

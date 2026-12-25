@@ -315,6 +315,7 @@ func (s *bootState) wireRouter() {
 	apiRouter.StartTLSServedCheck(ctx)
 	startWhenUsed(ctx, logger, "network device checks", anyRows(db.ListNetworkDevices), func() { apiRouter.StartNetworkDeviceChecks(ctx) })
 	startWhenUsed(ctx, logger, "tls digest", settingOn(lazySettings, runtimesettings.KeyTLSDigestEnabled), func() { apiRouter.StartTLSDigest(ctx) })
+	startWhenUsed(ctx, logger, "error tracking sync", anyRows(db.TrackingWork), func() { apiRouter.StartTrackingSync(ctx) })
 	apiRouter.StartTLSLibraryRequestExpiry(ctx)
 	apiRouter.StartBranchExpiry(ctx)
 	apiRouter.StartProviderCapabilityRecheck(ctx)

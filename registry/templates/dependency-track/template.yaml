@@ -1,0 +1,66 @@
+id: dependency-track
+name: Dependency-Track
+slogan: Tracks the components in your software from SBOM files and reports known vulnerabilities and license risks, backed by Postgres.
+description: Tracks the components in your software from SBOM files and reports known vulnerabilities and license risks, backed by Postgres.
+category: Security
+documentation_url: https://docs.dependencytrack.org/
+recommended_memory_bytes: 4294967296
+requires_gpu: false
+manifest:
+    id: dependency-track
+    name: Dependency-Track
+    description: Tracks the components in your software from SBOM files and reports known vulnerabilities and license risks, backed by Postgres.
+    icon: shield-check
+    category: Security
+    documentation_url: https://docs.dependencytrack.org/
+    source_repo: https://github.com/DependencyTrack/dependency-track
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/DependencyTrack/dependency-track/blob/HEAD/LICENSE.txt
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    tags:
+        - sbom
+        - vulnerabilities
+        - supply-chain
+        - owasp
+    first_run:
+        - Sign in with admin and admin right after the install. The app asks for a new password on the first login.
+        - The first download of vulnerability data runs in the background and can take a while.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 4294967296
+    env:
+        - key: DB_PASSWORD
+          label: Database password
+          description: Database password. Generated once and reused on every redeploy.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: proxy
+          port: 80
+          description: Public address of Dependency-Track. The API answers under /api.
+    healthcheck:
+        service: proxy
+        port: 80
+        path: /api/version
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 180
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

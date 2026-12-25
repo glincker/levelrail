@@ -34,6 +34,8 @@ type composeDeployResponse struct {
 	Notices  []composeNoticeResult `json:"notices,omitempty"`
 	Revision int                   `json:"revision,omitempty"`
 	Skipped  []string              `json:"skipped_services,omitempty"`
+	// Setup says how the first login and mail were handled when a template was installed.
+	Setup *templateSetupResult `json:"setup,omitempty"`
 }
 
 // composeNoticeResult is the wire shape of compose.Notice: a compose
@@ -104,6 +106,15 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 		// A tenant's template label is ignored: provenance comes from the catalog paths.
 		if _, ok := catalog.TemplateByID(id); ok && callerIsInstance(r) {
 			opts.source, opts.templateID = store.ComposeRevisionSourceTemplate, id
+		}
+		// The hold only closes the caller's own app, so it is planned whatever becomes of the label.
+		tpl, _, err := rt.resolveTemplate(r.Context(), id)
+		if err != nil {
+			rt.internalError(w, "api: deploy compose: resolve template failed", err, slog.String("template", id))
+			return
+		}
+		if opts.setup, ok = rt.planTemplateSetup(w, r, name, tpl.Access, tpl.Mail, nil, nil); !ok {
+			return
 		}
 	}
 	node, ok := rt.resolveRequestNode(w, r, r.URL.Query().Get("node_id"), r.URL.Query().Get("node_selector"))
@@ -469,6 +480,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		rt.internalError(w, "api: deploy compose: save app failed", err, slog.String("name", name))
 		return composeDeployResponse{}, false
 	}
+	if !rt.holdTemplateSetup(w, r, opts.setup, services, previousServices) {
+		return composeDeployResponse{}, false
+	}
+	defer rt.dropUnusedHold(context.WithoutCancel(r.Context()), opts.setup)
 
 	traceComposePlan(r.Context(), trace, name, services)
 	out := make([]appResource, 0, len(services))
@@ -488,6 +503,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			rt.internalError(w, "api: deploy compose: save service failed", err, slog.String("service", svc.Name))
 			return composeDeployResponse{}, false
 		}
+		opts.setup.serviceSaved(svc.Name)
 		// The save does not write the project column, so file a new service here under the same lock.
 		newInProject := opts.projectID != "" && svc.ProjectID == opts.projectID && !composeHadService(previousServices, svc.Name)
 		if newInProject || (opts.preview != nil && svc.ProjectID != "") {
@@ -502,6 +518,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 				return composeDeployResponse{}, false
 			}
 		}
+		rt.templateServiceSaved(r, opts.setup, name, svc)
 		svcTrace := trace.Clone()
 		svcTrace.Note(r.Context(), deploytrace.StepComposeService, store.TraceStatusDone, "", composeServiceLine(svc))
 		attemptID := rt.recordResolvedDeployAttempt(r.Context(), svc, svc.Image, store.DeployAttemptSourceCompose, builtHere[svc.Name], svcTrace)
@@ -533,6 +550,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	if len(kept) > 0 {
 		notices = append(notices, composeKeptNotice(kept))
 	}
+	notices = append(notices, opts.setup.setupNotices()...)
 
 	revision := 0
 	// A preview is disposable: nothing that would outlive its teardown or lock its volumes.
@@ -550,7 +568,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		go rt.seedEnvContract(r.Context(), seeds)
 	}
 	applied = true
-	return composeDeployResponse{AppID: name, Services: out, Notices: notices, Revision: revision, Skipped: skipped}, true
+	return composeDeployResponse{AppID: name, Services: out, Notices: notices, Revision: revision, Skipped: skipped, Setup: opts.setup.setupResult()}, true
 }
 
 // missingVariablesError is the 400 body listing every unset required variable.

@@ -22,6 +22,8 @@ import { useServiceTemplate } from '../../queries/serviceTemplates'
 import type { AppDetail } from '../../types/appDetail'
 import { directUrl } from '../../lib/firstApp'
 import { TemplateCredentialRow } from './TemplateCredentialRow'
+import { TemplateLoginGuide } from './TemplateLoginGuide'
+import { isLoginService } from './templateAccess'
 import { TemplateDescription } from './TemplateDescription'
 import { useDomainUrl } from '../overview/useAppUrl'
 
@@ -32,6 +34,8 @@ export interface TemplateAccessCardProps {
   onNavigate?: () => void
   /** Hide the open/logs/environment links when already on the app page. */
   hideLinks?: boolean
+  /** Hide the login guide where the page already shows it. */
+  hideGuide?: boolean
 }
 
 /** Address, generated credentials (revealed on demand), setup notes and next steps for a freshly deployed app. */
@@ -40,6 +44,7 @@ export function TemplateAccessCard({
   templateId,
   onNavigate,
   hideLinks = false,
+  hideGuide = false,
 }: TemplateAccessCardProps) {
   const { t } = useTranslation('templates')
   const urls = useAppUrls(app.name)
@@ -94,6 +99,11 @@ export function TemplateAccessCard({
 
   return (
     <div className="flex min-w-0 flex-col gap-3 text-sm [overflow-wrap:anywhere]">
+      {!hideGuide &&
+      template.data &&
+      isLoginService(app.name, template.data.access) ? (
+        <TemplateLoginGuide app={app} template={template.data} />
+      ) : null}
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <span className="font-medium">{t('result.address')}</span>
         {address ? (

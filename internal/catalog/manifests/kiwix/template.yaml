@@ -1,0 +1,33 @@
+id: kiwix
+name: Kiwix
+description: Serves offline copies of Wikipedia and other sites from a ZIM file that it downloads on start.
+icon: books
+category: Applications
+tags: [offline, wikipedia, education, library]
+documentation_url: https://github.com/kiwix/kiwix-tools/blob/main/docker/server/README.md
+source_repo: https://github.com/kiwix/kiwix-tools
+license: GPL-3.0-or-later
+license_class: copyleft
+license_url: https://github.com/kiwix/kiwix-tools/blob/HEAD/COPYING
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 268435456
+first_boot_seconds: 900
+first_run:
+  - The first start downloads the ZIM file you chose, so the site answers only when the download is done.
+  - The file is downloaded again on every restart. Pick a file that fits your disk and connection.
+env:
+  - key: ZIM_URL
+    label: ZIM file address
+    description: Full address of the ZIM file to serve, copied from https://download.kiwix.org/zim/. File names there carry a date and old ones are removed.
+    required: true
+domains:
+  - service: kiwix
+    port: 8080
+    description: Public address of the offline library.
+healthcheck:
+  service: kiwix
+  port: 8080
+  path: /

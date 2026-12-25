@@ -136,6 +136,27 @@ export interface TemplateInstallInput {
   node_id?: string
   managed_database?: boolean
   database_name?: string
+  mail?: { provider_id: string; from?: string }
+  hold_setup?: boolean
+}
+
+// Mirrors internal/catalog's Access. password is only a default the project publishes.
+export interface TemplateAccess {
+  kind: 'first_visitor' | 'signup' | 'generated' | 'default' | 'logs' | 'none'
+  service: string
+  path?: string
+  username?: string
+  username_env?: string
+  password_env?: string
+  password?: string
+  file?: string
+  source: string
+}
+
+export interface TemplateMail {
+  services: string[]
+  env: Record<string, string>
+  source: string
 }
 
 export interface TemplateManagedDatabase {

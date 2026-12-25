@@ -638,6 +638,8 @@ type ComposeDeployResult struct {
 	AppID    string          `json:"app_id"`
 	Services []AppResource   `json:"services"`
 	Notices  []ComposeNotice `json:"notices,omitempty"`
+	// Setup says how a template deploy handled the first login and mail.
+	Setup *TemplateSetupResult `json:"setup,omitempty"`
 }
 
 // ComposeNotice mirrors internal/api's composeNoticeResult: a compose key
@@ -2257,6 +2259,30 @@ type ServiceTemplateDetail struct {
 	TemplateFacts
 	// ManagedDatabase is set when the template can use a managed database.
 	ManagedDatabase *TemplateManagedDatabase `json:"managed_database,omitempty"`
+	// Access says how to get in after an install; nil when the template does not record it.
+	Access *TemplateAccess `json:"access,omitempty"`
+	// Mail lists the variables the app reads for mail.
+	Mail *TemplateMail `json:"mail,omitempty"`
+}
+
+// TemplateAccess mirrors internal/catalog's Access. Password is only ever a default the project publishes.
+type TemplateAccess struct {
+	Kind        string `json:"kind"`
+	Service     string `json:"service"`
+	Path        string `json:"path,omitempty"`
+	Username    string `json:"username,omitempty"`
+	UsernameEnv string `json:"username_env,omitempty"`
+	PasswordEnv string `json:"password_env,omitempty"`
+	Password    string `json:"password,omitempty"` //nolint:gosec // a published default, never a secret
+	File        string `json:"file,omitempty"`
+	Source      string `json:"source"`
+}
+
+// TemplateMail mirrors internal/catalog's Mail.
+type TemplateMail struct {
+	Services []string          `json:"services"`
+	Env      map[string]string `json:"env"`
+	Source   string            `json:"source"`
 }
 
 // TemplateManagedDatabase is the engine and the bundled service a managed database replaces.

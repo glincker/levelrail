@@ -19,14 +19,17 @@ type liveApp struct {
 	rollout *rolloutFields
 	// files holds the live non-secret inline files; nil until read.
 	files []fileFields
+	// source is nil when no repository is connected or it was not read.
+	source   *wireGitSource
+	snapshot *wireSnapshot
 }
 
 // State is the live control plane data a plan needs, read through the API
 // with the caller's own permissions. A read the caller may not perform is
 // recorded in denied instead of failing the whole plan.
 type State struct {
-	// egressWeaken is copied from the load context because the planner has none.
-	egressWeaken bool
+	// allowWeaken is copied from the load context because the planner has none.
+	allowWeaken  bool
 	projects     map[string]wireProject
 	projectsByID map[string]wireProject
 	envs         map[string]wireEnvironment
@@ -34,7 +37,9 @@ type State struct {
 	tags         map[string]wireTag
 	// credentials holds live registry credential names; read only when an App declares one.
 	credentials map[string]bool
-	databases   map[string]wireDatabase
+	// gitConns holds saved git connections by label; read only when an App names one.
+	gitConns  map[string][]wireGitConnection
+	databases map[string]wireDatabase
 	// backupTargets is read only when a Database declares a backup; names map both ways.
 	backupTargets     map[string]wireBackupTarget
 	backupTargetNames map[string]string
@@ -86,7 +91,7 @@ func envKey(project, name string) string { return project + "/" + name }
 func newState() *State {
 	return &State{
 		projects: map[string]wireProject{}, projectsByID: map[string]wireProject{}, envs: map[string]wireEnvironment{}, envsByID: map[string]wireEnvironment{},
-		tags: map[string]wireTag{}, credentials: map[string]bool{}, databases: map[string]wireDatabase{}, backupTargets: map[string]wireBackupTarget{}, backupTargetNames: map[string]string{}, nodes: map[string]*liveNode{}, nodeDupes: map[string]bool{}, nodeNames: map[string]string{}, profiles: map[string]wireProfile{}, settings: map[string]*liveSetting{}, apps: map[string]*liveApp{}, lbs: map[string]wireLB{}, domains: map[string]*liveDomain{},
+		tags: map[string]wireTag{}, credentials: map[string]bool{}, gitConns: map[string][]wireGitConnection{}, databases: map[string]wireDatabase{}, backupTargets: map[string]wireBackupTarget{}, backupTargetNames: map[string]string{}, nodes: map[string]*liveNode{}, nodeDupes: map[string]bool{}, nodeNames: map[string]string{}, profiles: map[string]wireProfile{}, settings: map[string]*liveSetting{}, apps: map[string]*liveApp{}, lbs: map[string]wireLB{}, domains: map[string]*liveDomain{},
 		pipelines: map[string]map[string]wirePipeline{}, alerts: map[string]map[string]wireAlert{}, channels: map[string]string{},
 		projectEnv: map[string]map[string]string{}, envEnv: map[string]map[string]string{}, managed: map[string]bool{}, protected: map[string]bool{}, compose: map[string]*liveCompose{}, denied: map[string]error{}, envsLoaded: map[string]bool{},
 	}
@@ -110,7 +115,7 @@ func (st *State) note(key string, err error) error {
 func Load(ctx context.Context, d Doer, res []*Resource, opts Options) (*State, error) {
 	st := newState()
 	st.ledger = ledgerFrom(ctx)
-	st.egressWeaken = allowWeakenFrom(ctx)
+	st.allowWeaken = allowWeakenFrom(ctx)
 	l := loader{d: d, st: st}
 	if err := l.base(ctx, res); err != nil {
 		return nil, err
@@ -175,6 +180,9 @@ func referencedApps(res []*Resource) map[string]bool {
 			if a, _ := r.Fields["app"].(string); a != "" {
 				out[a] = true
 			}
+			for _, a := range routeApps(r.Fields) {
+				out[a] = true
+			}
 		case KindPipeline, KindAlertRule, KindCronJob:
 			out[r.Scope] = true
 		}
@@ -228,6 +236,9 @@ func (l loader) base(ctx context.Context, res []*Resource) error {
 		return err
 	}
 	if err := l.registryCredentials(ctx, res); err != nil {
+		return err
+	}
+	if err := l.gitConnections(ctx, res); err != nil {
 		return err
 	}
 	if err := l.nodes(ctx, res); err != nil {
@@ -386,6 +397,16 @@ func (l loader) scopedOne(ctx context.Context, r *Resource, loadEnvs func(string
 		}
 		if _, declared := r.Fields["rollout"]; declared {
 			if err := l.rolloutOf(ctx, r.Name); err != nil {
+				return err
+			}
+		}
+		if _, declared := r.Fields["source"]; declared {
+			if err := l.gitSourceOf(ctx, r.Name); err != nil {
+				return err
+			}
+		}
+		if _, declared := r.Fields["preDeploySnapshot"]; declared {
+			if err := l.snapshotOf(ctx, r.Name); err != nil {
 				return err
 			}
 		}

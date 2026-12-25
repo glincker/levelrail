@@ -1,0 +1,82 @@
+{
+  "title": "Rastreamento de erros e análises",
+  "description": "Vincule este app a um servidor conectado. Um projeto é criado, as chaves são definidas e cada deploy fica registrado lá.",
+  "loadFailed": "Não foi possível carregar os servidores conectados",
+  "retry": "Tentar de novo",
+  "noReleases": "O próximo deploy será registrado aqui.",
+  "servers": {
+    "title": "Rastreamento de erros e análises",
+    "description": "Conecte um servidor uma vez e depois vincule qualquer app.",
+    "connect": "Conectar um servidor",
+    "connectThis": "Conectar",
+    "suggestion": "{{app}} roda aqui em {{url}} e ainda não está conectado.",
+    "emptyTitle": "Nenhum servidor conectado",
+    "emptyBody": "Conecte Sentry, GlitchTip, PostHog ou Grafana para registrar cada deploy e ver os erros novos depois dele.",
+    "working": "A chave funciona",
+    "failing": "A verificação falhou",
+    "shared": "Compartilhado com donos de apps",
+    "usedBy": "Usado por {{apps}}",
+    "unused": "Nenhum app usa ainda",
+    "recheck": "Verificar chave",
+    "checking": "Verificando...",
+    "disconnect": "Desconectar",
+    "disconnecting": "Desconectando...",
+    "disconnectTitle": "Desconectar {{name}}?",
+    "disconnectBody": "A chave salva é apagada. Nada muda no servidor."
+  },
+  "connect": {
+    "title": "Conectar um servidor",
+    "subtitle": "A chave é verificada antes de ser salva.",
+    "provider": "Serviço",
+    "beta": "{{name}} (beta)",
+    "url": "Endereço do servidor",
+    "key": "Chave de API",
+    "scopes": "Permissões necessárias: {{scopes}}.",
+    "where": "Onde obter uma chave",
+    "org": "Identificador do espaço de trabalho",
+    "orgHint": "Só é preciso quando a chave vê mais de um.",
+    "team": "Identificador da equipe",
+    "teamHint": "Projetos novos vão para cá. Vazio usa a primeira equipe.",
+    "name": "Nome da conexão",
+    "shared": "Permitir o uso por donos de apps",
+    "sharedHint": "Sem isso, só administradores da instância podem vincular apps.",
+    "sealed": "A chave é guardada criptografada e nunca mais é exibida.",
+    "submit": "Conectar",
+    "checking": "Verificando a chave...",
+    "done": "{{name}} está conectado"
+  },
+  "attach": {
+    "server": "Servidor",
+    "project": "Projeto",
+    "create": "Novo projeto chamado {{app}}",
+    "action": "Vincular",
+    "pending": "Vinculando...",
+    "done": "Vinculado a {{name}}",
+    "nextDeploy": "As chaves chegam ao app no próximo deploy."
+  },
+  "detach": {
+    "title": "Desvincular {{name}}?",
+    "body": "{{app}} perde estas chaves no próximo deploy. O projeto e seus dados continuam no servidor.",
+    "action": "Desvincular",
+    "pending": "Desvinculando..."
+  },
+  "event": {
+    "send": "Enviar evento de teste",
+    "sending": "Enviando...",
+    "arrived": "Os eventos chegam",
+    "failed": "O evento de teste falhou",
+    "waiting": "Ainda não testado"
+  },
+  "release": {
+    "recorded": "Deploy registrado",
+    "notRecorded": "Este deploy não está registrado lá.",
+    "failed": "Não foi possível registrar o deploy: {{error}}",
+    "newErrors": "Erros novos: {{n}}",
+    "open": "Abrir os erros"
+  },
+  "empty": {
+    "title": "Nenhum servidor para vincular",
+    "admin": "Conecte primeiro Sentry, GlitchTip, PostHog ou Grafana. Depois vincule este app com um clique.",
+    "member": "Peça a um administrador da instância para conectar um servidor e compartilhá-lo com os donos de apps."
+  }
+}

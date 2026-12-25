@@ -168,6 +168,14 @@
         "message": "Eine andere App verwendet diesen DNS-Namen bereits.",
         "fix": "Wählen Sie einen Namen, den keine andere App verwendet."
       },
+      "git_connection_not_found": {
+        "message": "Ein Build nennt eine Git-Verbindung, die nicht existiert oder nicht eindeutig ist.",
+        "fix": "Verbinden Sie zuerst das Git-Konto oder geben Sie der Verbindung einen eindeutigen Namen."
+      },
+      "git_source_refused": {
+        "message": "Das angegebene Repository passt nicht zur Verbindung der laufenden App.",
+        "fix": "Lesen Sie den Grund und korrigieren Sie die Git-Verbindung, oder lassen Sie source weg, um die aktuelle Einrichtung zu behalten."
+      },
       "registry_credential_not_found": {
         "message": "Ein Build nennt eine Registry-Zugangsdaten, die auf der Steuerungsebene nicht existieren.",
         "fix": "Erstellen Sie die Zugangsdaten zuerst mit registry-credentials create oder korrigieren Sie den Namen."

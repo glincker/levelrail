@@ -9,6 +9,8 @@ export interface AppLoginGate {
   app: string
   enabled: boolean
   allow: LoginGateAllow
+  // An install keeps the app closed until its first administrator exists.
+  setup_hold?: boolean
   inherited_from?: string
   domains: string[]
   warnings: string[]
@@ -22,8 +24,9 @@ const path = (appName: string) =>
 async function request(
   appName: string,
   init?: RequestInit,
+  url = path(appName),
 ): Promise<AppLoginGate> {
-  const res = await fetch(path(appName), init)
+  const res = await fetch(url, init)
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -33,8 +36,9 @@ async function request(
   return (await res.json()) as AppLoginGate
 }
 
-export function useAppLoginGate(appName: string) {
+export function useAppLoginGate(appName: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: key(appName),
     queryFn: () => request(appName),
     staleTime: 30_000,
@@ -49,6 +53,18 @@ export function useSetAppLoginGate(appName: string) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       }),
+    invalidate: [key(appName)],
+  })
+}
+
+export function useReleaseSetupHold(appName: string) {
+  return useApiMutation({
+    fn: () =>
+      request(
+        appName,
+        { method: 'POST' },
+        `/api/v1/apps/${encodeURIComponent(appName)}/setup-hold/release`,
+      ),
     invalidate: [key(appName)],
   })
 }

@@ -16,6 +16,16 @@ type policyFakeStore struct {
 	*fakeStore
 	rows []store.DomainTrafficPolicy
 	err  error
+	// foreign moves an app into another project.
+	foreign string
+}
+
+func (p *policyFakeStore) OwnersOfApps(context.Context) (map[string]*store.ResourceOwner, error) {
+	owners := map[string]*store.ResourceOwner{"web": {TeamID: "t1", ProjectID: "p1"}, "api": {TeamID: "t1", ProjectID: "p1"}}
+	if p.foreign != "" {
+		owners[p.foreign] = &store.ResourceOwner{TeamID: "t1", ProjectID: "p2"}
+	}
+	return owners, nil
 }
 
 func (p *policyFakeStore) ListDomainTrafficPolicies(context.Context) ([]store.DomainTrafficPolicy, error) {
@@ -80,6 +90,21 @@ func TestController_TrafficPolicies(t *testing.T) {
 	}
 	if after := routeJSON(t, applier, "a.example.com"); after != before {
 		t.Errorf("reconcile is not idempotent:\n%s\n%s", before, after)
+	}
+}
+
+func TestController_TrafficPolicies_CrossProjectRuleIsNotServed(t *testing.T) {
+	rows := []store.DomainTrafficPolicy{{Domain: "a.example.com", Kind: "forwarders", Spec: []byte(`{"rules":[
+		{"match":{"kind":"prefix","path":"/api"},"action":"app","app":"api"},
+		{"match":{"kind":"prefix","path":"/self"},"action":"app","app":"web"}]}`)}}
+	c, applier := policyFixture(t, rows, nil)
+	c.store.(*policyFakeStore).foreign = "api"
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatalf("Reconcile() error = %v", err)
+	}
+	a := routeJSON(t, applier, "a.example.com")
+	if strings.Contains(a, "127.0.0.1:34002") || !strings.Contains(a, `"status_code":502`) || !strings.Contains(a, "127.0.0.1:34001") {
+		t.Fatalf("cross project rule: %s", a)
 	}
 }
 

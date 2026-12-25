@@ -27,26 +27,26 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (697 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (711 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
 | [AI](#ai) | 55 |
-| [Analytics](#analytics) | 11 |
-| [Applications](#applications) | 52 |
-| [Automation](#automation) | 14 |
+| [Analytics](#analytics) | 13 |
+| [Applications](#applications) | 56 |
+| [Automation](#automation) | 15 |
 | [Communication](#communication) | 35 |
 | [Dashboard](#dashboard) | 9 |
 | [Database Tools](#database-tools) | 51 |
-| [Developer Tools](#developer-tools) | 95 |
-| [Finance](#finance) | 16 |
+| [Developer Tools](#developer-tools) | 96 |
+| [Finance](#finance) | 17 |
 | [Games](#games) | 5 |
 | [Infrastructure](#infrastructure) | 37 |
 | [IoT](#iot) | 3 |
-| [Media](#media) | 64 |
+| [Media](#media) | 67 |
 | [Monitoring](#monitoring) | 55 |
-| [Productivity](#productivity) | 108 |
-| [Security](#security) | 29 |
+| [Productivity](#productivity) | 109 |
+| [Security](#security) | 30 |
 | [Starter Kits](#starter-kits) | 7 |
 | [Storage](#storage) | 27 |
 | [Backups](#backups) | 3 |
@@ -129,6 +129,8 @@ Generated from `internal/catalog.Templates` plus registry-only templates (697 en
 | [Metabase with Postgres](https://www.metabase.com/docs/latest/installation-and-operation/configuring-application-database) | Metabase business intelligence with its own application data kept in a bundled Postgres database instead of the built in file, so dashboards and questions survive upgrades and scale past a single user. Create the admin on first open. | `metabase-postgres` | bi, dashboards, sql |  |
 | [Plausible Analytics](https://plausible.io/docs/self-hosting) | Lightweight, privacy-friendly, cookie-free web analytics with no consent banner required. | `plausible` |  |  |
 | [Pulse Analytics](https://docs.ciphera.net/pulse/self-hosting) | Cookieless web analytics on your own server. Events go to ClickHouse, page pictures and install checks run in two headless browser runners, and visitor day keys stay in memory only. Pulse needs a public HTTPS address, so set the Public URL before you add a site. | `pulse-analytics` |  |  |
+| [Rybbit](https://rybbit.com/docs/self-hosting) | Web and product analytics without cookies, with sessions, funnels and replays, backed by ClickHouse and Postgres. | `rybbit` | web-analytics, privacy, clickhouse |  |
+| [Swetrix](https://docs.swetrix.com/selfhosting/how-to) | Web analytics without cookies, with error tracking and performance monitoring, backed by ClickHouse. | `swetrix` | web-analytics, privacy, clickhouse, errors |  |
 | [Tianji](https://tianji.dev/docs/intro) | An all-in-one insight hub that combines website analytics, uptime monitoring and server status in one dashboard. | `tianji` |  |  |
 | [Umami](https://umami.is/docs) | Simple, privacy-focused website analytics without tracking cookies or ad-tech. | `umami` |  |  |
 
@@ -143,6 +145,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (697 en
 | [Deluge](https://deluge.readthedocs.io/) | A lightweight BitTorrent client with a web interface and plugins. GPL-3.0 licensed. The web UI starts with the default password deluge, so change it on first sign in (Preferences, Interface). Only the web UI is published, so incoming peer connections are limited. | `deluge` |  |  |
 | [Domoticz](https://www.domoticz.com/wiki/) | A home automation system with a web UI that links sensors, switches and many device protocols. | `domoticz` |  |  |
 | [Drupal](https://www.drupal.org/docs) | A mature, flexible CMS for structured content, multilingual sites, and large editorial teams. | `drupal` |  |  |
+| [Endurain](https://docs.endurain.com/getting-started/quick-start/) | A fitness tracker for runs, rides and other activities, with maps, goals and gear, backed by Postgres. | `endurain` | fitness, running, cycling, tracking |  |
 | [ESPHome](https://esphome.io/) | A dashboard to build, flash and manage firmware for ESP32 and ESP8266 smart home devices. | `esphome` |  |  |
 | [EspoCRM](https://docs.espocrm.com) | An open-source CRM for managing sales, support, and customer relationships end to end. | `espocrm` |  |  |
 | [evcc](https://docs.evcc.io/) | A smart charging controller that charges your electric car from solar surplus and cheap tariffs. | `evcc` |  |  |
@@ -154,8 +157,10 @@ Generated from `internal/catalog.Templates` plus registry-only templates (697 en
 | [Homebridge](https://github.com/homebridge/homebridge/wiki) | A lightweight bridge that exposes smart home devices without native Apple Home support to the Home app, through plugins you manage in a web UI. Apache-2.0 licensed. Discovery over the local network (mDNS) needs host networking, which this template does not use, so the Home app may not find the bridge on its own. | `homebridge` |  |  |
 | [HortusFox](https://github.com/danielbrendel/hortusfox-web) | A collaborative plant management app for home gardens and plant collections. | `hortusfox` |  |  |
 | [Huginn](https://github.com/huginn/huginn/wiki) | A tool that builds agents which watch the web and act for you, such as tracking a page, filtering a feed or sending an email when something changes. This image bundles its own MySQL, so it is one container. | `huginn` |  |  |
+| [InvenTree](https://docs.inventree.org/en/stable/start/docker/) | Inventory management for parts, stock, suppliers and builds, with barcodes and an API, backed by Postgres. | `inventree` | inventory, parts, stock, warehouse |  |
 | [Joomla](https://docs.joomla.org) | A long-established CMS with a large extension ecosystem for business sites, portals, and communities. | `joomla` |  |  |
 | [Keila](https://www.keila.io/docs) | A newsletter tool for subscriber lists, campaigns and signup forms, with a visual editor and a PostgreSQL backend. The first admin is created from the email and password you set at deploy time, and open sign-up is off. Add your SMTP server details to send mail. | `keila` |  |  |
+| [Kiwix](https://github.com/kiwix/kiwix-tools/blob/main/docker/server/README.md) | Serves offline copies of Wikipedia and other sites from a ZIM file that it downloads on start. | `kiwix` | offline, wikipedia, education, library |  |
 | [Kutt](https://docs.kutt.it/) | A modern URL shortener with custom domains, link analytics and an API, backed by Postgres and Redis. | `kutt` |  |  |
 | [LinkStack](https://docs.linkstack.org/) | A self hosted link in bio page builder with a web setup wizard and a data volume. Finish the setup on first visit, because the first visitor creates the admin account. | `linkstack` |  |  |
 | [Lowcoder](https://docs.lowcoder.cloud) | An open-source low-code platform for building internal apps, dashboards, and workflows with drag-and-drop. | `lowcoder` |  |  |
@@ -188,12 +193,14 @@ Generated from `internal/catalog.Templates` plus registry-only templates (697 en
 | [WordPress](https://wordpress.org/documentation/) | The world's most widely used content management system, self-hosted with its own database. | `wordpress` |  |  |
 | [YOURLS](https://yourls.org/docs/) | A self-hosted URL shortener with custom keywords, click statistics and a plugin system. Runs with a bundled MariaDB database. The admin login is the user and password you set in the install form. | `yourls` |  |  |
 | [Z-Wave JS UI](https://zwave-js.github.io/zwave-js-ui/) | A control panel and MQTT gateway for Z-Wave networks that pairs with Home Assistant. | `zwave-js-ui` |  |  |
+| [Zigbee2MQTT](https://www.zigbee2mqtt.io/guide/installation/02_docker.html) | Connects Zigbee devices to an MQTT broker through a network-attached Zigbee adapter. USB adapters are not passed through by this template. | `zigbee2mqtt` | zigbee, mqtt, smart-home, iot |  |
 
 ## Automation
 
 | Template | Slogan | ID | Tags | Notes |
 | --- | --- | --- | --- | --- |
 | [Activepieces](https://www.activepieces.com/docs) | An open-source, no-code automation tool for connecting apps and building AI-powered workflows. | `activepieces` |  |  |
+| [Apache Airflow](https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html) | Schedules and monitors data pipelines written in Python. Runs tasks on this server with the local executor, backed by Postgres. | `airflow` | workflow, scheduler, data-pipelines, etl, python |  |
 | [autobrr](https://autobrr.com/installation/docker) | Matches torrent releases from your indexers against filters and pushes hits straight to your download client. | `autobrr` |  |  |
 | [Automatisch](https://automatisch.io/docs) | A workflow automation tool that connects apps with triggers and actions. | `automatisch` |  |  |
 | [Cronicle](https://github.com/jhuckaby/Cronicle) | A multi-server task scheduler and runner with a web UI, live logs and history. | `cronicle` |  |  |
@@ -367,8 +374,8 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Inngest](https://www.inngest.com/docs/self-hosting) | A durable workflow engine for background jobs, queues, cron and event-driven functions, backed by Postgres and Redis. | `inngest` |  |  |
 | [IT Tools](https://it-tools.tech) | A collection of handy online tools for developers: converters, generators, formatters, and more. | `it-tools` |  |  |
 | [Jenkins](https://www.jenkins.io/doc) | The long-running automation server for building, testing, and deploying with thousands of plugins. | `jenkins` |  |  |
-| [Jupyter Notebook](https://jupyter.org/documentation) | A web-based notebook environment for interactive Python, data analysis, and visualization. | `jupyter-notebook-python` |  |  |
 | [Jupyter Notebook](https://jupyter.org/) | A Jupyter Notebook server for interactive Python data work, protected by a generated access token. | `jupyter-notebook` |  |  |
+| [Jupyter Notebook](https://jupyter.org/documentation) | A web-based notebook environment for interactive Python, data analysis, and visualization. | `jupyter-notebook-python` |  |  |
 | [JupyterHub](https://jupyterhub.readthedocs.io/) | Multi user server that manages and proxies notebook servers. The install form carries jupyterhub_config.py as an editable file with a generated shared password, so it starts with a working login. | `jupyterhub` |  |  |
 | [Kellnr](https://kellnr.io/documentation) | Self-hosted registry for private Rust crates with a web UI and docs hosting. Runs a single container with data on a volume. | `kellnr` |  |  |
 | [Kroki](https://docs.kroki.io/) | An API that turns diagram text such as Mermaid, PlantUML and Graphviz into images. It has no database and no login, so restrict who can reach it. | `kroki` |  |  |
@@ -379,6 +386,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [MailHog](https://github.com/mailhog/MailHog) | An SMTP test server that catches outgoing mail from your apps and shows it in a web inbox. | `mailhog` |  |  |
 | [Mailpit](https://mailpit.axllent.org/docs/) | A local SMTP server and web inbox for catching and inspecting outgoing email during development. | `mailpit` |  |  |
 | [marimo](https://marimo.io/) | A reactive Python notebook that is reproducible, git-friendly, and shareable as an app. | `marimo` |  |  |
+| [Martin](https://maplibre.org/martin/) | A map tile server that turns the tables of your own PostGIS database into vector tiles. | `martin` | maps, tiles, postgis, gis |  |
 | [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) | A documentation site generator with a searchable Material theme. This serves your Markdown files live; put them in the docs volume and edit the generated config to set the site name and navigation. | `mkdocs-material` |  |  |
 | [MAZANOKE](https://github.com/civilblur/mazanoke) | A private image optimizer that compresses and converts photos in the browser. Images are processed on the visitor device and never uploaded to the server. | `mazanoke` |  |  |
 | [MCP Inspector](https://github.com/modelcontextprotocol/inspector) | The official visual tester for Model Context Protocol servers: connect, list tools and resources and call them from the browser. MIT licensed. Open the logs to copy the session token. | `mcp-inspector` |  |  |
@@ -440,6 +448,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [I hate money](https://ihatemoney.readthedocs.io/) | A shared expense tracker for groups, with no account needed. | `ihatemoney` |  |  |
 | [Invoice Ninja](https://invoiceninja.github.io) | Self-hosted invoicing, quotes, and payments for freelancers and small businesses. | `invoice-ninja` |  |  |
 | [InvoiceShelf](https://docs.invoiceshelf.com) | Invoicing, estimates, expenses and payments for small businesses, backed by Postgres. | `invoiceshelf` |  |  |
+| [Lago](https://getlago.com/docs/guide/lago-self-hosted/docker) | Metering and usage-based billing with plans, invoices and payment provider links, backed by Postgres. | `lago` | billing, metering, invoices, subscriptions |  |
 | [Paymenter](https://paymenter.org/docs/guides/docker) | Open-source billing and client management for hosting providers, with invoices, subscriptions and provisioning extensions. | `paymenter` |  |  |
 | [Spliit](https://github.com/spliit-app/spliit) | A free way to split expenses with friends and groups, no accounts needed. Share a group link and everyone adds expenses. MIT licensed, backed by Postgres. | `spliit` |  |  |
 | [Sure](https://github.com/we-promise/sure) | A privacy-first personal finance app for tracking net worth, budgets, and investments across every account. | `sure` |  |  |
@@ -518,9 +527,11 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Calibre-Web Automated](https://github.com/crocodilestick/Calibre-Web-Automated) | A Calibre-Web fork that auto imports, converts and fixes books dropped into an ingest folder. | `calibre-web-automated` |  |  |
 | [Castopod](https://docs.castopod.org/) | An open-source podcast hosting platform with built-in analytics, a web player, and ActivityPub federation. | `castopod` |  |  |
 | [Cobalt API](https://github.com/imputnet/cobalt/blob/main/docs/run-an-instance.md) | A media downloader API that turns links into clean files with no ads or trackers. | `cobalt` |  |  |
+| [Dispatcharr](https://dispatcharr.github.io/Dispatcharr-Docs/) | Manages IPTV playlists, guide data and streams you have the right to use, and serves them to your media players. | `dispatcharr` | iptv, streaming, epg, m3u |  |
 | [Emby](https://emby.media/support/articles/Home.html) | A media server that organizes your movies, shows, and music and streams them to any device. | `emby` |  |  |
 | [Feishin](https://github.com/jeffvli/feishin#readme) | A modern web client for Navidrome, Jellyfin and other music servers with a queue, lyrics, visualizer and playlists. Static web app that connects to your music server from the browser. | `feishin` |  |  |
 | [Flood](https://flood.js.org/) | A modern web interface for rTorrent, qBittorrent, Transmission and Deluge. | `flood` |  |  |
+| [Frigate](https://docs.frigate.video/) | A network video recorder for IP cameras with object detection that runs on your own server. This template detects on the CPU, without a GPU or accelerator. | `frigate` | nvr, cameras, security, object-detection |  |
 | [gonic](https://github.com/sentriz/gonic) | A lightweight music server that speaks the Subsonic API, with a small web admin. | `gonic` |  |  |
 | [Grimmory](https://github.com/grimmory-tools/grimmory) | Organize, read, annotate, and sync your entire book collection from one place. | `grimmory` |  |  |
 | [Immich](https://immich.app/docs) | Self-hosted photo and video backup with mobile apps, facial recognition, and timeline search. | `immich` |  |  |
@@ -553,6 +564,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Pinchflat](https://github.com/kieraneglin/pinchflat/wiki) | Automatically download and organize YouTube channels and playlists into your media library. | `pinchflat` |  |  |
 | [Piwigo](https://piwigo.org/doc) | A mature photo gallery with albums, tags, plugins and themes. | `piwigo` |  |  |
 | [Plex](https://docs.linuxserver.io/images/docker-plex/) | A media server that organizes your movies, TV, and music and streams them to any device. | `plex` |  |  |
+| [PodFetch](https://podfetch-docs.samtv.fyi/) | A podcast manager that downloads episodes and plays them in the browser, with sync for podcast apps. Keeps its data in SQLite. | `podfetch` | podcast, audio, downloader |  |
 | [Profilarr](https://github.com/Dictionarry-Hub/profilarr) | Manage and sync quality profiles and custom formats across Sonarr and Radarr. | `profilarr` |  |  |
 | [Prowlarr](https://wiki.servarr.com/prowlarr) | An indexer manager that syncs your torrent and Usenet indexers across the whole Arr stack. | `prowlarr` |  |  |
 | [qBittorrent](https://github.com/qbittorrent/qBittorrent/wiki) | A free, self-hosted BitTorrent client with a full web UI for remote download management. | `qbittorrent` |  |  |
@@ -645,6 +657,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Baby Buddy](https://docs.baby-buddy.net/) | Track sleep, feeding, diaper changes, and growth for a baby or toddler, with charts and timers. | `babybuddy` |  |  |
 | [Baikal](https://sabre.io/baikal/) | A lightweight CalDAV and CardDAV server for calendars and contacts. | `baikal` |  |  |
 | [BentoPDF](https://github.com/alam00000/bentopdf) | A privacy-first PDF toolkit that merges, splits, converts and edits files entirely in the browser, with no uploads. | `bentopdf` |  |  |
+| [Blinko](https://docs.blinko.space/) | A quick note app with tags, search and optional AI features, backed by Postgres. | `blinko` | notes, markdown, ai |  |
 | [BookStack](https://www.bookstackapp.com/docs/) | A simple, self-hosted platform for organizing documentation into books, chapters, and pages. | `bookstack` |  |  |
 | [Cal.com](https://cal.com/docs/self-hosting/installation) | Open-source scheduling infrastructure for booking meetings without the back-and-forth. | `calcom` |  |  |
 | [Chhoto URL](https://github.com/SinTan1729/chhoto-url) | A very small self-hosted URL shortener with a simple web UI. | `chhoto-url` |  |  |
@@ -759,6 +772,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Casdoor](https://casdoor.org/docs/overview) | An identity and SSO platform with OAuth 2, OIDC, SAML and LDAP support. | `casdoor` |  |  |
 | [CrowdSec Local API](https://docs.crowdsec.net/) | Collaborative security engine run here as the local API that other agents and bouncers register with. The log reading agent and the online API are switched off. | `crowdsec` |  |  |
 | [Cryptgeon](https://github.com/cupcakearmy/cryptgeon) | A self-destructing note and file sharing service inspired by PrivNote, with end-to-end encryption. | `cryptgeon` |  |  |
+| [Dependency-Track](https://docs.dependencytrack.org/) | Tracks the components in your software from SBOM files and reports known vulnerabilities and license risks, backed by Postgres. | `dependency-track` | sbom, vulnerabilities, supply-chain, owasp |  |
 | [Dex](https://dexidp.io/docs/) | OpenID Connect identity provider that fronts other identity sources. The install form carries config.yaml as an editable file, so it starts with a local database and the issuer address you choose. | `dex` |  |  |
 | [Infisical](https://infisical.com/docs/self-hosting/overview) | An open-source secrets manager to centralize API keys, database credentials, and app config. | `infisical` |  |  |
 | [Keycloak](https://www.keycloak.org/documentation) | An open-source identity and access management server with SSO, OAuth2, and SAML support. | `keycloak` |  |  |

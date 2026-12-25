@@ -212,7 +212,7 @@ func (x *executor) syncSecretRefs(ctx context.Context, app string, want map[stri
 		if have[env] == want[env] {
 			continue
 		}
-		if err := x.do(ctx, http.MethodPut, base+esc(env), map[string]string{"ref": want[env]}, nil); err != nil {
+		if err := x.do(ctx, http.MethodPut, base+esc(env), secretRefBody(want[env]), nil); err != nil {
 			return changed, fmt.Errorf("set secret reference for %s: %w", env, err)
 		}
 		changed = true
@@ -221,7 +221,7 @@ func (x *executor) syncSecretRefs(ctx context.Context, app string, want map[stri
 		return changed, nil
 	}
 	for _, env := range sortedKeys(have) {
-		if _, ok := want[env]; ok {
+		if _, ok := want[env]; ok || isVaultRef(have[env]) {
 			continue
 		}
 		if err := x.do(ctx, http.MethodDelete, base+esc(env), nil, nil); err != nil {
@@ -241,7 +241,7 @@ func (x *executor) refsBeforeEnvUnset(ctx context.Context, app string, want map[
 		if !ok || wireSecretRef(live.VaultEnv[env]) == ref {
 			continue
 		}
-		if err := x.do(ctx, http.MethodPut, base+esc(env), map[string]string{"ref": ref}, nil); err != nil {
+		if err := x.do(ctx, http.MethodPut, base+esc(env), secretRefBody(ref), nil); err != nil {
 			return fmt.Errorf("set secret reference for %s: %w", env, err)
 		}
 	}

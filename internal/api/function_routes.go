@@ -47,19 +47,39 @@ func normalizeFunctionPath(p string) (string, error) {
 	return p, nil
 }
 
-func (rt *Router) domainOwned(ctx context.Context, domain string) (bool, error) {
+// domainAttachedTo names the app domain is attached to, or "".
+func (rt *Router) domainAttachedTo(ctx context.Context, domain string) (string, error) {
 	svcs, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
-		return false, err
+		return "", err
 	}
 	for _, s := range svcs {
 		for _, d := range s.Domains {
 			if d == domain {
-				return true, nil
+				return s.Name, nil
 			}
 		}
 	}
-	return false, nil
+	return "", nil
+}
+
+// requireFunctionDomain returns the app that owns domain when the caller may deploy
+// it and it shares the function's project. A refusal reads like an unknown domain.
+func (rt *Router) requireFunctionDomain(w http.ResponseWriter, r *http.Request, name, domain string) (string, bool) {
+	owner, err := rt.domainAttachedTo(r.Context(), domain)
+	available := false
+	if err == nil && owner != "" {
+		available, err = rt.linkedAppAvailable(r, name, owner, AbilityDeploy)
+	}
+	if err != nil {
+		rt.internalError(w, "api: function route: check domain owner failed", err, slog.String("domain", domain))
+		return "", false
+	}
+	if !available {
+		writeError(w, http.StatusNotFound, fmt.Sprintf("domain %q is not attached to any app; add it to an app first", domain))
+		return "", false
+	}
+	return owner, true
 }
 
 func (rt *Router) loadForwarders(ctx context.Context, domain string) (trafficpolicy.Forwarders, error) {
@@ -93,13 +113,8 @@ func (rt *Router) handleSetFunctionRoute(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusNotFound, "function not found")
 		return
 	}
-	owned, err := rt.domainOwned(r.Context(), domain)
-	if err != nil {
-		rt.internalError(w, "api: set function route: list apps failed", err)
-		return
-	}
-	if !owned {
-		writeError(w, http.StatusNotFound, fmt.Sprintf("domain %q is not attached to any app; add it to an app first", domain))
+	owner, ok := rt.requireFunctionDomain(w, r, name, domain)
+	if !ok {
 		return
 	}
 	fw, err := rt.loadForwarders(r.Context(), domain)
@@ -122,7 +137,7 @@ func (rt *Router) handleSetFunctionRoute(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	r.Body = io.NopCloser(bytes.NewReader(body))
-	rt.saveDomainPolicy(w, r, domain, trafficpolicy.KindForwarders)
+	rt.saveDomainPolicy(w, r, owner, domain, trafficpolicy.KindForwarders)
 }
 
 // upsertFunctionRule replaces the rule for the same function and path, else
@@ -147,14 +162,16 @@ func isFunctionRule(f trafficpolicy.Forwarder) bool {
 	return strings.HasPrefix(f.Name, functionRulePrefix)
 }
 
-// functionRoutes returns the routes of one function across every domain.
-func (rt *Router) functionRoutes(ctx context.Context, name string) ([]FunctionRoute, error) {
+// functionRoutes returns the routes of one function on domains whose app the caller
+// holds ability on. hidden reports that it also has routes on other domains.
+func (rt *Router) functionRoutes(r *http.Request, name, ability string) (out []FunctionRoute, hidden bool, err error) {
+	ctx := r.Context()
 	svcs, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	seen := map[string]bool{}
-	out := []FunctionRoute{}
+	out = []FunctionRoute{}
 	for _, s := range svcs {
 		for _, d := range s.Domains {
 			if seen[d] {
@@ -163,23 +180,42 @@ func (rt *Router) functionRoutes(ctx context.Context, name string) ([]FunctionRo
 			seen[d] = true
 			fw, err := rt.loadForwarders(ctx, d)
 			if err != nil {
-				return nil, err
+				return nil, false, err
 			}
+			var found []FunctionRoute
 			for _, f := range fw.Rules {
 				if f.Name == functionRuleName(name) {
-					out = append(out, FunctionRoute{Domain: d, Path: f.Match.Path, StripPrefix: f.StripPrefix})
+					found = append(found, FunctionRoute{Domain: d, Path: f.Match.Path, StripPrefix: f.StripPrefix})
 				}
 			}
+			if len(found) == 0 {
+				continue
+			}
+			available, err := rt.linkedAppAvailable(r, name, s.Name, ability)
+			if err != nil {
+				return nil, false, err
+			}
+			if !available {
+				hidden = true
+				continue
+			}
+			out = append(out, found...)
 		}
 	}
-	return out, nil
+	return out, hidden, nil
 }
+
+const functionRoutesNotFound = "function route not found"
 
 // handleListFunctionRoutes handles GET /api/v1/functions/{name}/route.
 func (rt *Router) handleListFunctionRoutes(w http.ResponseWriter, r *http.Request) {
-	routes, err := rt.functionRoutes(r.Context(), r.PathValue("name"))
+	routes, hidden, err := rt.functionRoutes(r, r.PathValue("name"), AbilityRead)
 	if err != nil {
 		rt.internalError(w, "api: list function routes failed", err)
+		return
+	}
+	if hidden && len(routes) == 0 {
+		writeError(w, http.StatusNotFound, functionRoutesNotFound)
 		return
 	}
 	writeJSON(w, http.StatusOK, functionRoutesResponse{Routes: routes})
@@ -191,9 +227,19 @@ func (rt *Router) handleDeleteFunctionRoute(w http.ResponseWriter, r *http.Reque
 	name := r.PathValue("name")
 	wantDomain := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("domain")))
 	wantPath := strings.TrimRight(strings.TrimSpace(r.URL.Query().Get("path")), "/")
-	routes, err := rt.functionRoutes(r.Context(), name)
+	if wantDomain != "" {
+		if _, ok := rt.requireFunctionDomain(w, r, name, wantDomain); !ok {
+			return
+		}
+	}
+	routes, hidden, err := rt.functionRoutes(r, name, AbilityDeploy)
 	if err != nil {
 		rt.internalError(w, "api: delete function route failed", err)
+		return
+	}
+	// Removing every route is all or nothing.
+	if wantDomain == "" && hidden {
+		writeError(w, http.StatusNotFound, functionRoutesNotFound)
 		return
 	}
 	byDomain := map[string]bool{}
@@ -234,7 +280,7 @@ func (rt *Router) handleDeleteFunctionRoute(w http.ResponseWriter, r *http.Reque
 	if removed > 0 {
 		rt.nudgeReconciler()
 	}
-	rest, err := rt.functionRoutes(r.Context(), name)
+	rest, _, err := rt.functionRoutes(r, name, AbilityDeploy)
 	if err != nil {
 		rt.internalError(w, "api: delete function route failed", err)
 		return

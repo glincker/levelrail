@@ -1,0 +1,85 @@
+services:
+  proxy:
+    image: caddy:2.11.9-alpine
+    ports: ["80"]
+    configs:
+      - source: proxy_config
+        target: /etc/caddy/Caddyfile
+        mode: 0444
+    depends_on:
+      apiserver:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/api/version || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  frontend:
+    image: ghcr.io/dependencytrack/frontend:5.2.3
+    environment:
+      API_BASE_URL: ${SERVICE_URL_PROXY:-http://localhost:80}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  apiserver:
+    image: ghcr.io/dependencytrack/apiserver:5.2.3
+    # The Java heap is sized from this limit.
+    mem_limit: 2g
+    environment:
+      DT_DATASOURCE_URL: jdbc:postgresql://postgres:5432/dtrack
+      DT_DATASOURCE_USERNAME: dtrack
+      DT_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -Y off -T 3 -O /dev/null http://127.0.0.1:9000/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+
+  postgres:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: dtrack
+      POSTGRES_DB: dtrack
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dtrack -d dtrack"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+volumes:
+  data:
+  postgres-data:
+configs:
+  proxy_config:
+    content: |
+      {
+        # The platform proxy sits in front and already sets the visitor address.
+        servers {
+          trusted_proxies static private_ranges
+        }
+      }
+      :80 {
+        encode gzip
+        handle /api/* {
+          reverse_proxy apiserver:8080
+        }
+        handle {
+          reverse_proxy frontend:8080
+        }
+      }

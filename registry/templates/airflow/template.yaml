@@ -1,0 +1,127 @@
+id: airflow
+name: Apache Airflow
+slogan: Schedules and monitors data pipelines written in Python. Runs tasks on this server with the local executor, backed by Postgres.
+description: Schedules and monitors data pipelines written in Python. Runs tasks on this server with the local executor, backed by Postgres.
+category: Automation
+documentation_url: https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html
+recommended_memory_bytes: 4294967296
+requires_gpu: false
+manifest:
+    id: airflow
+    name: Apache Airflow
+    description: Schedules and monitors data pipelines written in Python. Runs tasks on this server with the local executor, backed by Postgres.
+    icon: workflow
+    category: Automation
+    documentation_url: https://airflow.apache.org/docs/apache-airflow/stable/howto/docker-compose/index.html
+    source_repo: https://github.com/apache/airflow
+    license: Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/apache/airflow/blob/HEAD/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    tags:
+        - workflow
+        - scheduler
+        - data-pipelines
+        - etl
+        - python
+    first_run:
+        - Sign in with the admin username and the generated password.
+        - Put your DAG files in the dags volume. The DAG processor picks them up within a few minutes.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 4294967296
+    env:
+        - key: ADMIN_USER
+          label: Admin username
+          description: Username of the first account.
+          default: admin
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: ADMIN_PASSWORD
+          label: Admin password
+          description: Admin password. Generated once and reused on every redeploy.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: DB_PASSWORD
+          label: Database password
+          description: Database password. Generated once and reused on every redeploy.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: FERNET_SEED
+          label: Encryption key seed
+          description: Encrypts stored connections and variables. Changing it makes them unreadable.
+          default: ""
+          generate: hex
+          length: 42
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: API_SECRET_KEY
+          label: Session signing key
+          description: Session signing key. Generated once and reused on every redeploy.
+          default: ""
+          generate: hex
+          length: 64
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: JWT_SECRET
+          label: API token signing key
+          description: API token signing key. Generated once and reused on every redeploy.
+          default: ""
+          generate: hex
+          length: 64
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: airflow
+          port: 8080
+          description: Public address of the Airflow dashboard and API.
+    healthcheck:
+        service: airflow
+        port: 8080
+        path: /api/v2/monitor/health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 240
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

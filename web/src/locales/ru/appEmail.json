@@ -10,7 +10,7 @@
   "attached": "Почтовый провайдер подключён.",
   "attachedDescription": "Приложение получит {{vars}} при следующем запуске контейнера.",
   "attachFailed": "Не удалось подключить провайдера.",
-  "hint": "Добавляет SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD и SMTP_FROM. Пароль никогда не показывается.",
+  "hint": "Добавляет SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD и SMTP_FROM. Пароль никогда не показывается. Приложение из шаблона получает имена, которые читает само.",
   "noAccess": "У вас нет доступа к почтовым провайдерам.",
   "detach": "Отключить",
   "detaching": "Отключение...",

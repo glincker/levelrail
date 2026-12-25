@@ -1,0 +1,64 @@
+---
+title: "Self-host Martin with Docker"
+sidebarTitle: "Martin"
+description: "A map tile server that turns the tables of your own PostGIS database into vector tiles."
+"og:url": "https://docs.levelrail.com/self-host/martin"
+---
+
+A map tile server that turns the tables of your own PostGIS database into vector tiles.
+
+This page describes the Levelrail template for Martin (Developer Tools). It deploys the services below as one Docker Compose app on your own server. Project site: https://maplibre.org/martin/.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `martin` | `ghcr.io/maplibre/martin:2.1.0` | 3000 | none |
+
+## Environment variables
+
+This template sets no environment variables.
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- You must provide one or more secrets before it can deploy (`martin`): command[0].
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Martin with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Martin. You do not edit the Compose body. Fill in **PostGIS database URL**, then select **Deploy**.
+
+With the CLI:
+
+```bash
+levelrail-cli templates install martin --name my-martin \
+  --env POSTGIS_URL='your-value'
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Developer Tools templates
+
+- [Appsmith](/self-host/appsmith)
+- [Appwrite](/self-host/appwrite)
+- [Athens](/self-host/athens)
+- [Browserless](/self-host/browserless)
+- [ByteStash](/self-host/bytestash)
+
+All templates are listed in the [self-host gallery](/self-host).

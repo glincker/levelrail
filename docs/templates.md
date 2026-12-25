@@ -80,6 +80,32 @@ Once deployed, check the app's **Access details** card for the address and the g
 
 An app deployed from a template records its template id and returns it as `template_id` on `GET /api/v1/apps/{name}`. Its app page then shows an **Access details** card on the overview, and the app header menu has **Open access details**, which opens the same content in a dialog. Apps without a recorded id show it too when they carry generated `SERVICE_PASSWORD_*`, `SERVICE_USER_*` or `SERVICE_FQDN_*` keys or are trials.
 
+### How to sign in
+
+For a template that records its login, the first card on the app page says how to get in: the page to open, whether you create the first account or use a login, which variable holds a generated password, and whether mail is connected. The same facts are in the terminal:
+
+```bash
+levelrail-cli templates login <app>
+```
+
+It prints the name of the variable that holds a generated password, never its value.
+
+### Closed until setup is done
+
+In some apps the first visitor becomes the administrator, and some start with a default login that their project publishes. When you install such a template, visitors must sign in to your Levelrail installation first, so nobody can take that account before you. Create your account or change the default login, then press **Setup is done, open the app**, or run `levelrail-cli templates login <app> --release`. AI agent tokens and sessions opened from a token link cannot open the app or skip this step.
+
+This needs a primary domain. Without one the install continues and warns you that the app is open. You also get a warning when the app has no login of its own, or when the template does not record how the first person signs in: such an app is not closed. Turn the switch off in the install form, or pass `--no-hold`, to open the app right away. Published ports and other addresses that skip the sign-in are listed as warnings.
+
+### Mail
+
+If the template lists its mail variables, the install form has a **Send mail through** switch for your connected [email provider](/email-notifications). It fills in the variables the app reads and needs a root account. In the terminal:
+
+```bash
+levelrail-cli templates install <id> --mail-provider <provider-id> --mail-from app@example.com
+```
+
+### Credentials
+
 The card shows the app address, the generated credentials, and the template's setup notes. Credential values stay masked until you press reveal. Reveal follows the app's environment policy: it is unavailable when reveal is disabled or secrets are write only, may ask for step-up confirmation, and a denied reveal shows an error. The same flow is the app's environment page, or `levelrail-cli apps env get <app> <KEY> --reveal` with the `secrets:reveal` ability. The browse templates dialog shows the same result after a deploy.
 
 <Tip>

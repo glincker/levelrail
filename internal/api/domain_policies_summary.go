@@ -143,6 +143,8 @@ func (rt *Router) handlePreviewDomainPolicies(w http.ResponseWriter, r *http.Req
 	}
 	resp := policyPreviewResponse{Steps: trafficpolicy.Explain(merged, strings.ToUpper(req.Method), req.Path)}
 	if pctx, err := rt.policyContext(r.Context(), domain); err == nil {
+		canRead := rt.callerCan(r, AbilityRead)
+		pctx.AppAvailable = func(app string) bool { return rt.proxyAppExists(r.Context(), app) && canRead(app) }
 		if err := merged.Validate(rt.domainPolicy.limits(), pctx); err != nil {
 			resp.Errors = append(resp.Errors, splitValidation(err)...)
 		}

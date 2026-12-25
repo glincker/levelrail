@@ -1,0 +1,37 @@
+services:
+    blinko:
+        image: blinkospace/blinko:1.8.9
+        ports: ["1111"]
+        environment:
+            NODE_ENV: production
+            NEXTAUTH_URL: ${SERVICE_URL_BLINKO:-http://localhost:1111}
+            NEXT_PUBLIC_BASE_URL: ${SERVICE_URL_BLINKO:-http://localhost:1111}
+            NEXTAUTH_SECRET: ${SERVICE_HEX_64_SESSION_SECRET}
+            DATABASE_URL: postgresql://blinko:${SERVICE_PASSWORD_32_DB_PASSWORD}@postgres:5432/blinko
+        volumes:
+            - data:/app/.blinko
+        depends_on:
+            postgres:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:1111/ || exit 1"]
+            interval: 30s
+            timeout: 10s
+            retries: 5
+            start_period: 60s
+    postgres:
+        image: postgres:17.12-alpine
+        environment:
+            POSTGRES_USER: blinko
+            POSTGRES_DB: blinko
+            POSTGRES_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}
+        volumes:
+            - postgres-data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U blinko -d blinko"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+volumes:
+    data:
+    postgres-data:

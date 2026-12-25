@@ -1,0 +1,82 @@
+{
+  "title": "Suivi des erreurs et analyse",
+  "description": "Rattachez cette app à un serveur connecté. Un projet est créé, ses clés sont définies et chaque déploiement y est enregistré.",
+  "loadFailed": "Impossible de charger les serveurs connectés",
+  "retry": "Réessayer",
+  "noReleases": "Le prochain déploiement sera enregistré ici.",
+  "servers": {
+    "title": "Suivi des erreurs et analyse",
+    "description": "Connectez un serveur une fois, puis rattachez-y vos apps.",
+    "connect": "Connecter un serveur",
+    "connectThis": "Le connecter",
+    "suggestion": "{{app}} tourne ici sur {{url}} et n'est pas encore connecté.",
+    "emptyTitle": "Aucun serveur connecté",
+    "emptyBody": "Connectez Sentry, GlitchTip, PostHog ou Grafana pour enregistrer chaque déploiement et voir les nouvelles erreurs ensuite.",
+    "working": "Clé valide",
+    "failing": "Échec de la vérification",
+    "shared": "Partagé avec les propriétaires d'apps",
+    "usedBy": "Utilisé par {{apps}}",
+    "unused": "Aucune app ne l'utilise encore",
+    "recheck": "Vérifier la clé",
+    "checking": "Vérification...",
+    "disconnect": "Déconnecter",
+    "disconnecting": "Déconnexion...",
+    "disconnectTitle": "Déconnecter {{name}} ?",
+    "disconnectBody": "La clé enregistrée est supprimée. Rien ne change sur le serveur."
+  },
+  "connect": {
+    "title": "Connecter un serveur",
+    "subtitle": "La clé est vérifiée avant d'être enregistrée.",
+    "provider": "Service",
+    "beta": "{{name}} (bêta)",
+    "url": "Adresse du serveur",
+    "key": "Clé API",
+    "scopes": "Autorisations requises : {{scopes}}.",
+    "where": "Où obtenir une clé",
+    "org": "Identifiant de l'espace de travail",
+    "orgHint": "Utile seulement si la clé en voit plusieurs.",
+    "team": "Identifiant de l'équipe",
+    "teamHint": "Les nouveaux projets y sont créés. Vide : première équipe.",
+    "name": "Nom de la connexion",
+    "shared": "Autoriser les propriétaires d'apps",
+    "sharedHint": "Sinon, seuls les admins de l'instance peuvent rattacher des apps.",
+    "sealed": "La clé est chiffrée et n'est plus jamais affichée.",
+    "submit": "Connecter",
+    "checking": "Vérification de la clé...",
+    "done": "{{name}} est connecté"
+  },
+  "attach": {
+    "server": "Serveur",
+    "project": "Projet",
+    "create": "Nouveau projet nommé {{app}}",
+    "action": "Rattacher",
+    "pending": "Rattachement...",
+    "done": "Rattaché à {{name}}",
+    "nextDeploy": "Les clés arrivent dans l'app au prochain déploiement."
+  },
+  "detach": {
+    "title": "Détacher {{name}} ?",
+    "body": "{{app}} perd ces clés au prochain déploiement. Le projet et ses données restent sur le serveur.",
+    "action": "Détacher",
+    "pending": "Détachement..."
+  },
+  "event": {
+    "send": "Envoyer un événement de test",
+    "sending": "Envoi...",
+    "arrived": "Les événements arrivent",
+    "failed": "Échec de l'événement de test",
+    "waiting": "Pas encore testé"
+  },
+  "release": {
+    "recorded": "Déploiement enregistré",
+    "notRecorded": "Ce déploiement n'y est pas enregistré.",
+    "failed": "Le déploiement n'a pas pu être enregistré : {{error}}",
+    "newErrors": "Nouvelles erreurs : {{n}}",
+    "open": "Ouvrir les erreurs"
+  },
+  "empty": {
+    "title": "Aucun serveur auquel se rattacher",
+    "admin": "Connectez d'abord Sentry, GlitchTip, PostHog ou Grafana. Rattachez ensuite cette app en un clic.",
+    "member": "Demandez à un admin de l'instance de connecter un serveur et de le partager avec les propriétaires d'apps."
+  }
+}

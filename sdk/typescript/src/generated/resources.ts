@@ -273,7 +273,7 @@ export function createResources(op: Bind) {
       approveRepair: op("handleApproveRepair"),
       /** Apps Sleep Overview Requires `read`. GET /api/v1/apps/sleep/overview */
       appsSleepOverview: op("handleAppsSleepOverview"),
-      /** Attaches a sending provider so the app receives SMTP_* env vars. Requires `root`. PUT /api/v1/apps/{name}/email */
+      /** Attaches a sending provider so the app receives its mail settings as env vars. Requires `root`. PUT /api/v1/apps/{name}/email */
       attachAppEmail: op("handleAttachAppEmail"),
       /** Values are stored with the same envelope encryption as app secrets; an app's own literal env var still wins... Requires `write:sensitive`. POST /api/v1/apps/{name}/integrations */
       attachAppIntegration: op("handleAttachAppIntegration"),
@@ -281,6 +281,8 @@ export function createResources(op: Bind) {
       attachAppModel: op("handleAttachAppModel"),
       /** Attach App Tag Requires `write`. POST /api/v1/apps/{name}/tags */
       attachAppTag: op("handleAttachAppTag"),
+      /** Finds or creates the project, stores its variables on the app and links the two. Requires `write:sensitive`. POST /api/v1/apps/{name}/tracking */
+      attachAppTracking: op("handleAttachAppTracking"),
       /** Autoscale History Requires `read`. GET /api/v1/apps/{name}/autoscale/history */
       autoscaleHistory: op("handleAutoscaleHistory"),
       /** Bind App Bucket Requires `write:sensitive`. PUT /api/v1/apps/{name}/buckets/{id} */
@@ -549,6 +551,8 @@ export function createResources(op: Bind) {
       detachAppModel: op("handleDetachAppModel"),
       /** Detach App Tag Requires `write`. DELETE /api/v1/apps/{name}/tags/{id} */
       detachAppTag: op("handleDetachAppTag"),
+      /** Removes the link and its variables. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/tracking/{id} */
+      detachAppTracking: op("handleDetachAppTracking"),
       /** Detect Git Source Build Requires `deploy`. POST /api/v1/apps/{name}/git-source/detect */
       detectGitSourceBuild: op("handleDetectGitSourceBuild"),
       /** Read-only failure diagnosis (diagnose.go): synthesizes the app's newest (or ?deploy_id=-pinned) deploy atte... Requires `read`. GET /api/v1/apps/{name}/diagnose */
@@ -695,6 +699,8 @@ export function createResources(op: Bind) {
       getAppStartAfter: op("handleGetAppStartAfter"),
       /** Reports whether one app is published on the public status page. Requires `read`. GET /api/v1/apps/{name}/status-page */
       getAppStatusPage: op("handleGetAppStatusPage"),
+      /** Lists the app's links with their latest reported deploys; ?deploy= narrows to one deploy. Requires `read`. GET /api/v1/apps/{name}/tracking */
+      getAppTracking: op("handleGetAppTracking"),
       /** Exposure: port, direct host port and its tagged firewall rule. Requires `read`. GET /api/v1/apps/{name}/urls */
       getAppURLs: op("handleGetAppURLs"),
       /** Get App Volume Move Requires `read`. GET /api/v1/apps/{name}/moves/{id} */
@@ -1253,6 +1259,8 @@ export function createResources(op: Bind) {
       redeployPreviewEnvironment: op("handleRedeployPreviewEnvironment"),
       /** Register Git Source Webhook Requires `write:sensitive`. POST /api/v1/apps/{name}/git-source/webhook/register */
       registerGitSourceWebhook: op("handleRegisterGitSourceWebhook"),
+      /** Opens an app whose install kept it behind the sign-in until its first administrator exists. Requires `deploy`. POST /api/v1/apps/{name}/setup-hold/release */
+      releaseSetupHold: op("handleReleaseSetupHold"),
       /** Force re-issuance of domain's automatic certificate (domain_tls_cert.go's handleRenewDomainCertificate): de... Requires `root`. POST /api/v1/apps/{name}/domains/{domain}/cert/renew */
       renewDomainCertificate: op("handleRenewDomainCertificate"),
       /** Resend one captured request, as captured but without sign-in headers by default, to the hostname of this ap... Requires `write:sensitive`. POST /api/v1/apps/{name}/request-capture/requests/{id}/replay */
@@ -1625,6 +1633,8 @@ export function createResources(op: Bind) {
       testAppDNSProvider: op("handleTestAppDNSProvider"),
       /** Sends one message over the same SMTP connection the app receives. Requires `root`. POST /api/v1/apps/{name}/email/test */
       testAppEmail: op("handleTestAppEmail"),
+      /** Sends one test event into the app's project. Requires `write:sensitive`. POST /api/v1/apps/{name}/tracking/{id}/test */
+      testAppTracking: op("handleTestAppTracking"),
       /** Test Static Routes Requires `read`. POST /api/v1/apps/{name}/static-routes/test */
       testStaticRoutes: op("handleTestStaticRoutes"),
       /** Trigger Build Requires `deploy`. POST /api/v1/apps/{name}/builds */

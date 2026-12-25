@@ -83,6 +83,7 @@ func proxyUsage(prog string) string {
   %[1]s proxy disable
   %[1]s proxy import nginx <file or dir> [--out dir] [--app NAME=APP] [--strict] [--container C --cert-dir DIR --dynamic-dir DIR]
   %[1]s proxy import-nginx <file or dir> (same as proxy import nginx)
+  %[1]s proxy import caddy <Caddyfile or dir> [--out dir] [--app NAME=APP] [--strict]
   %[1]s proxy export (print the managed proxy as a ProxyIntegration document for apply)
 
 routes lists the domain to upstream routes this server manages for the detected proxy

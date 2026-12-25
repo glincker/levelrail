@@ -1,0 +1,82 @@
+{
+  "title": "错误跟踪与分析",
+  "description": "将此应用关联到已连接的服务器。系统会为它创建项目、设置密钥，并在那里记录每次部署。",
+  "loadFailed": "无法加载已连接的服务器",
+  "retry": "重试",
+  "noReleases": "下一次部署会记录在这里。",
+  "servers": {
+    "title": "错误跟踪与分析",
+    "description": "服务器只需连接一次，之后任何应用都可以关联。",
+    "connect": "连接服务器",
+    "connectThis": "连接它",
+    "suggestion": "{{app}} 正在此处运行，地址为 {{url}}，但尚未连接。",
+    "emptyTitle": "未连接任何服务器",
+    "emptyBody": "连接 Sentry、GlitchTip、PostHog 或 Grafana，记录每次部署并查看之后出现的新错误。",
+    "working": "密钥有效",
+    "failing": "检查失败",
+    "shared": "已与应用所有者共享",
+    "usedBy": "使用者：{{apps}}",
+    "unused": "还没有应用使用",
+    "recheck": "检查密钥",
+    "checking": "正在检查...",
+    "disconnect": "断开连接",
+    "disconnecting": "正在断开...",
+    "disconnectTitle": "断开 {{name}}？",
+    "disconnectBody": "已保存的密钥会被删除。服务器本身不会有任何变化。"
+  },
+  "connect": {
+    "title": "连接服务器",
+    "subtitle": "密钥会在保存前进行检查。",
+    "provider": "服务",
+    "beta": "{{name}}（测试版）",
+    "url": "服务器地址",
+    "key": "API 密钥",
+    "scopes": "所需权限：{{scopes}}。",
+    "where": "在哪里获取密钥",
+    "org": "工作区标识",
+    "orgHint": "仅当密钥可以访问多个工作区时需要。",
+    "team": "团队标识",
+    "teamHint": "新项目会放在这里。留空则使用第一个团队。",
+    "name": "连接名称",
+    "shared": "允许应用所有者使用",
+    "sharedHint": "关闭时，只有实例管理员可以关联应用。",
+    "sealed": "密钥加密存储，之后不再显示。",
+    "submit": "连接",
+    "checking": "正在检查密钥...",
+    "done": "{{name}} 已连接"
+  },
+  "attach": {
+    "server": "服务器",
+    "project": "项目",
+    "create": "新建名为 {{app}} 的项目",
+    "action": "关联",
+    "pending": "正在关联...",
+    "done": "已关联到 {{name}}",
+    "nextDeploy": "密钥会在下一次部署时传给应用。"
+  },
+  "detach": {
+    "title": "取消关联 {{name}}？",
+    "body": "{{app}} 会在下一次部署时失去这些密钥。项目及其数据仍保留在服务器上。",
+    "action": "取消关联",
+    "pending": "正在取消关联..."
+  },
+  "event": {
+    "send": "发送测试事件",
+    "sending": "正在发送...",
+    "arrived": "事件可以送达",
+    "failed": "测试事件失败",
+    "waiting": "尚未测试"
+  },
+  "release": {
+    "recorded": "部署已记录",
+    "notRecorded": "此部署未在那里记录。",
+    "failed": "无法记录部署：{{error}}",
+    "newErrors": "新错误：{{n}}",
+    "open": "打开错误"
+  },
+  "empty": {
+    "title": "没有可关联的服务器",
+    "admin": "请先连接 Sentry、GlitchTip、PostHog 或 Grafana，然后一键关联此应用。",
+    "member": "请让实例管理员连接服务器，并与应用所有者共享。"
+  }
+}

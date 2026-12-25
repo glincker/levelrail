@@ -1,0 +1,66 @@
+id: martin
+name: Martin
+slogan: A map tile server that turns the tables of your own PostGIS database into vector tiles.
+description: A map tile server that turns the tables of your own PostGIS database into vector tiles.
+category: Developer Tools
+documentation_url: https://maplibre.org/martin/
+recommended_memory_bytes: 268435456
+requires_gpu: false
+manifest:
+    id: martin
+    name: Martin
+    description: A map tile server that turns the tables of your own PostGIS database into vector tiles.
+    icon: globe
+    category: Developer Tools
+    documentation_url: https://maplibre.org/martin/
+    source_repo: https://github.com/maplibre/martin
+    license: MIT OR Apache-2.0
+    license_class: permissive
+    license_url: https://github.com/maplibre/martin/blob/HEAD/LICENSE-MIT
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    tags:
+        - maps
+        - tiles
+        - postgis
+        - gis
+    first_run:
+        - Open /catalog on the address to list the tile sources found in your database.
+        - Martin has no login. Anyone who can open the address can read the published tables, so use a database user that sees only those.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 268435456
+    env:
+        - key: POSTGIS_URL
+          label: PostGIS database URL
+          description: Connection string of an existing database with the PostGIS extension, for example postgres://user:password@host:5432/gis.
+          default: ""
+          generate: ""
+          length: 0
+          required: true
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: martin
+          port: 3000
+          description: Public address of the tile server.
+    healthcheck:
+        service: martin
+        port: 3000
+        path: /health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 60
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

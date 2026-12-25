@@ -84,6 +84,8 @@ type composeDeployOpts struct {
 	built map[string]deploy.ImageResolution
 	// preview isolates a pull request copy of the stack; no revision, backups or env contract.
 	preview *composePreview
+	// setup holds the login page and connects mail on a template's first deploy.
+	setup *templateSetup
 }
 
 type composeServiceStatus struct {

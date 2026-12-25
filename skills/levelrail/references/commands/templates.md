@@ -18,7 +18,7 @@ Usage:
   levelrail-cli templates show <id> [flags]                      what a template needs (privileges, ports, secrets) and what Levelrail adds
   levelrail-cli templates deploy <id> [--name NAME] [flags]     deploy a template's compose.yaml as an app, built-in or custom
   levelrail-cli templates install <id|source/name> [--name NAME] [--env K=V] [--domain SVC=HOST]   install a manifest template with its settings (--protect schedules backups, --dry-run lists them)
-  levelrail-cli templates login <app> [--reveal] [--key NAME]    address, health and generated login of an installed template
+  levelrail-cli templates login <app> [--reveal] [--key NAME] [--release]   address, health and sign-in of an installed template, and whether it is still closed for setup
   levelrail-cli templates import <file | -> [--id ID] [--name NAME] [--description TEXT] [flags]   save a compose file as a custom template
   levelrail-cli templates delete <id> [flags]                    delete a custom template (see "apps save-as-template")
   levelrail-cli templates star|unstar <id>... [flags]            star templates for your account, or remove the star

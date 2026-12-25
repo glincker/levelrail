@@ -1,0 +1,86 @@
+---
+title: "Self-host Swetrix with Docker"
+sidebarTitle: "Swetrix"
+description: "Web analytics without cookies, with error tracking and performance monitoring, backed by ClickHouse."
+"og:url": "https://docs.levelrail.com/self-host/swetrix"
+---
+
+Web analytics without cookies, with error tracking and performance monitoring, backed by ClickHouse.
+
+This page describes the Levelrail template for Swetrix (Analytics). It deploys the services below as one Docker Compose app on your own server. Project site: https://docs.swetrix.com/selfhosting/how-to.
+
+Recommended memory: about 2048 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `clickhouse` | `clickhouse:26.8.36.3` | none | `clickhouse-data -&#62; /var/lib/clickhouse` |
+| `proxy` | `caddy:2.11.9-alpine` | 80 | none |
+| `redis` | `redis:7.4.12-alpine` | none | `redis-data -&#62; /data` |
+| `swetrix` | `swetrix/swetrix-fe:v5.5.4` | none | none |
+| `swetrix-api` | `swetrix/swetrix-api:v5.5.4` | none | none |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `clickhouse` | `CLICKHOUSE_DB` | Preset in the template |
+| `clickhouse` | `CLICKHOUSE_PASSWORD` | Generated at deploy |
+| `clickhouse` | `CLICKHOUSE_USER` | Preset in the template |
+| `redis` | `REDIS_PASSWORD` | Generated at deploy |
+| `swetrix` | `BASE_URL` | Preset in the template |
+| `swetrix-api` | `BASE_URL` | Preset in the template |
+| `swetrix-api` | `CLICKHOUSE_DATABASE` | Preset in the template |
+| `swetrix-api` | `CLICKHOUSE_HOST` | Preset in the template |
+| `swetrix-api` | `CLICKHOUSE_PASSWORD` | Generated at deploy |
+| `swetrix-api` | `CLICKHOUSE_PORT` | Preset in the template |
+| `swetrix-api` | `CLICKHOUSE_USER` | Preset in the template |
+| `swetrix-api` | `CLIENT_IP_HEADER` | Preset in the template |
+| `swetrix-api` | `DISABLE_REGISTRATION` | Preset in the template |
+| `swetrix-api` | `REDIS_HOST` | Preset in the template |
+| `swetrix-api` | `REDIS_PASSWORD` | Generated at deploy |
+| `swetrix-api` | `SECRET_KEY_BASE` | Generated at deploy |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`clickhouse`, `redis`, `swetrix-api`): CLICKHOUSE_PASSWORD, CLICKHOUSE_PASSWORD, REDIS_PASSWORD, SECRET_KEY_BASE, REDIS_PASSWORD.
+- Stores data in named volumes (`clickhouse`, `redis`): clickhouse-data, redis-data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Swetrix with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Swetrix. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy swetrix --name my-swetrix
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Analytics templates
+
+- [Ackee](/self-host/ackee)
+- [EmbyStat](/self-host/embystat)
+- [GoatCounter](/self-host/goatcounter)
+- [Matomo](/self-host/matomo)
+- [Metabase](/self-host/metabase)
+
+All templates are listed in the [self-host gallery](/self-host).

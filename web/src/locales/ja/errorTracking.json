@@ -1,0 +1,82 @@
+{
+  "title": "エラー追跡と分析",
+  "description": "このアプリを接続済みのサーバーに紐付けます。プロジェクトが作成され、キーが設定され、デプロイごとに記録されます。",
+  "loadFailed": "接続済みサーバーを読み込めませんでした",
+  "retry": "再試行",
+  "noReleases": "次のデプロイがここに記録されます。",
+  "servers": {
+    "title": "エラー追跡と分析",
+    "description": "サーバーを一度接続すれば、どのアプリでも紐付けられます。",
+    "connect": "サーバーを接続",
+    "connectThis": "接続する",
+    "suggestion": "{{app}} は {{url}} で動作中ですが、まだ接続されていません。",
+    "emptyTitle": "接続済みのサーバーはありません",
+    "emptyBody": "Sentry、GlitchTip、PostHog、Grafana を接続すると、デプロイごとに記録し、その後の新しいエラーを確認できます。",
+    "working": "キーは有効",
+    "failing": "確認に失敗",
+    "shared": "アプリ所有者と共有中",
+    "usedBy": "使用中: {{apps}}",
+    "unused": "まだどのアプリも使用していません",
+    "recheck": "キーを確認",
+    "checking": "確認中...",
+    "disconnect": "切断",
+    "disconnecting": "切断中...",
+    "disconnectTitle": "{{name}} を切断しますか?",
+    "disconnectBody": "保存したキーが削除されます。サーバー側は何も変わりません。"
+  },
+  "connect": {
+    "title": "サーバーを接続",
+    "subtitle": "キーは保存前に確認されます。",
+    "provider": "サービス",
+    "beta": "{{name}} (ベータ)",
+    "url": "サーバーのアドレス",
+    "key": "API キー",
+    "scopes": "必要なスコープ: {{scopes}}",
+    "where": "キーの取得場所",
+    "org": "ワークスペースのスラッグ",
+    "orgHint": "キーが複数を参照できる場合のみ必要です。",
+    "team": "チームのスラッグ",
+    "teamHint": "新しいプロジェクトの作成先です。空なら最初のチームを使います。",
+    "name": "接続名",
+    "shared": "アプリ所有者に使用を許可",
+    "sharedHint": "オフの場合、インスタンス管理者だけがアプリを紐付けられます。",
+    "sealed": "キーは暗号化して保存され、再表示されません。",
+    "submit": "接続",
+    "checking": "キーを確認中...",
+    "done": "{{name}} を接続しました"
+  },
+  "attach": {
+    "server": "サーバー",
+    "project": "プロジェクト",
+    "create": "新規プロジェクト {{app}}",
+    "action": "紐付ける",
+    "pending": "紐付け中...",
+    "done": "{{name}} に紐付けました",
+    "nextDeploy": "キーは次のデプロイでアプリに反映されます。"
+  },
+  "detach": {
+    "title": "{{name}} の紐付けを解除しますか?",
+    "body": "{{app}} は次のデプロイでこれらのキーを失います。プロジェクトとデータはサーバーに残ります。",
+    "action": "解除",
+    "pending": "解除中..."
+  },
+  "event": {
+    "send": "テストイベントを送信",
+    "sending": "送信中...",
+    "arrived": "イベントは届いています",
+    "failed": "テストイベントに失敗",
+    "waiting": "未テスト"
+  },
+  "release": {
+    "recorded": "デプロイを記録しました",
+    "notRecorded": "このデプロイは記録されていません。",
+    "failed": "デプロイを記録できませんでした: {{error}}",
+    "newErrors": "新しいエラー: {{n}}",
+    "open": "エラーを開く"
+  },
+  "empty": {
+    "title": "紐付けるサーバーがありません",
+    "admin": "先に Sentry、GlitchTip、PostHog、Grafana のいずれかを接続してください。その後ワンクリックで紐付けられます。",
+    "member": "インスタンス管理者に、サーバーの接続とアプリ所有者への共有を依頼してください。"
+  }
+}

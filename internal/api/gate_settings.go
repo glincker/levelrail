@@ -117,6 +117,8 @@ type GateStore interface {
 	LoginGateForDomain(ctx context.Context, domain string) (store.AppLoginGate, bool, error)
 	GetAppLoginGate(ctx context.Context, app string) (store.AppLoginGate, bool, error)
 	SetAppLoginGate(ctx context.Context, g store.AppLoginGate) error
+	HoldAppForSetup(ctx context.Context, app string) (bool, error)
+	ReleaseSetupHold(ctx context.Context, app string) (bool, error)
 	ListLoginGatedApps(ctx context.Context) (map[string]store.AppLoginGate, error)
 	AppRoutedDomains(ctx context.Context, app string) ([]string, error)
 	GetOrganization(ctx context.Context, id string) (store.Organization, error)

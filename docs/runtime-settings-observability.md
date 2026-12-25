@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 492 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 502 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -770,6 +770,21 @@ description: The 492 runtime settings in the Observability area, with defaults, 
 | `telemetry.visitor_history_retention` | `168h0m0s` | How long hourly visitor rollups (requests, status classes, unique visitors per salt period, a few top pages and referrers) are kept per app and domain so the 7d and 30d visitor windows survive a restart, from 1h to 2160h; 0 keeps nothing beyond the in-memory log. No client address is ever stored. A saved change applies at the next flush and 0 removes the stored rollups. | duration; value must be 0 (off) or a duration between 1h0m0s and 2160h0m0s; seed `APP_VISITOR_HISTORY_RETENTION` |
 | `telemetry.visitor_salt_rotation` | `24h0m0s` | How often the salt used to hash client addresses for the visitor counts changes, from 1h to 720h. Addresses are never stored; the same person is counted once per salt period, so a shorter period is more private and counts a returning visitor more than once. The next read uses a changed value. | duration; value must be a duration between 1h0m0s and 720h0m0s; seed `APP_VISITOR_SALT_ROTATION` |
 | `telemetry.visitor_session_timeout` | `30m0s` | How long a visitor can stay idle before their next page view counts as a new visit, from 1m to 24h. Visits are an estimate derived from page views per privacy period, not tracked sessions. The next flush and read use a changed value. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_VISITOR_SESSION_TIMEOUT` |
+
+## tracking
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `tracking.allow_private_networks` | `false` | Allows error tracking and analytics servers on private or loopback addresses, and plain http to those addresses only. Metadata and link-local addresses stay refused. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_TRACKING_ALLOW_PRIVATE_NETWORKS` |
+| `tracking.claim_lease` | `10m` | How long one report of a deploy may take before another control plane tries it again, from 5m to 1h. | duration; value must be a duration between 5m0s and 1h0m0s; seed `APP_TRACKING_CLAIM_LEASE` |
+| `tracking.create_cooldown` | `30s` | How long an app waits before it may create another project on an error tracking or analytics server, from 1s to 1h. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_TRACKING_CREATE_COOLDOWN` |
+| `tracking.error_window` | `24h` | How long after a deploy its new errors are counted, from 5m to 168h. | duration; value must be a duration between 5m0s and 168h0m0s; seed `APP_TRACKING_ERROR_WINDOW` |
+| `tracking.max_attempts` | `10` | How often a deploy the server refuses is reported again before it is given up. From 1 to 100. An outage of the server spends no try. | int; value must be between 1 and 100; seed `APP_TRACKING_MAX_ATTEMPTS` |
+| `tracking.pass_limit` | `50` | Most deploys reported to one connection in one sync pass. From 1 to 500. The rest wait for the next pass. | int; value must be between 1 and 500; seed `APP_TRACKING_PASS_LIMIT` |
+| `tracking.request_timeout` | `15s` | How long one call to an error tracking or analytics server may take, from 1s to 1m. | duration; value must be a duration between 1s and 1m0s; seed `APP_TRACKING_REQUEST_TIMEOUT` |
+| `tracking.retry_base` | `30s` | Wait after the first failed report or outage, doubled after each further one, from 1s to 1h. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_TRACKING_RETRY_BASE` |
+| `tracking.retry_max` | `1h` | Longest wait between two tries, from 1m to 24h. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_TRACKING_RETRY_MAX` |
+| `tracking.sync_interval` | `1m` | How often finished deploys are reported and new errors are counted, from 15s to 1h. | duration; value must be a duration between 15s and 1h0m0s; seed `APP_TRACKING_SYNC_INTERVAL` |
 
 ## traffic
 

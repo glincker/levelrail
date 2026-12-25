@@ -947,6 +947,7 @@ type Router struct {
 	registrySecrets              RegistrySecrets                                            // nil is valid: PUT/DELETE /api/v1/settings/registry return 501, same shape as cloudflareTunnelSecrets above
 	secretConns                  SecretConnectionService                                    // nil until boot wires it: reads return an empty list, writes 501
 	k8sDeploymentRows            K8sDeploymentRows                                          // nil when the store lacks deployment tables: routes return 501
+	trackingRows                 TrackingStore                                              // nil when the store lacks tracking tables: routes return 501
 	k8sClusterRows               K8sClusterRows                                             // nil when the store lacks cluster tables: routes return 501
 	k8sRelay                     K8sRelayOpener                                             // nil until boot wires the agent server: agent clusters report offline
 	cloudConnRows                cloudconn.Rows                                             // nil when the store lacks cloud connections: routes return 501
@@ -1214,6 +1215,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		cloudflareInventory:         cloudflareInventoryStoreOf(s),
 		nodeWake:                    nodeWakeStoreOf(s),
 		cloudConnRows:               cloudConnStoreOf(s),
+		trackingRows:                trackingStoreOf(s),
 		k8sClusterRows:              k8sClusterStoreOf(s),
 		k8sDeploymentRows:           k8sDeploymentStoreOf(s),
 		logger:                      logger,

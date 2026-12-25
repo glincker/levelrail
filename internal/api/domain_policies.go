@@ -162,33 +162,64 @@ func (rt *Router) policyContext(ctx context.Context, domain string) (trafficpoli
 	return trafficpolicy.Context{
 		Domain:  domain,
 		TLSReal: settings.EffectiveACMEEnabled() || byo || settings.TLSTerminatedUpstream,
-		AppExists: func(name string) bool {
-			_, err := rt.apps.GetDesiredService(ctx, name)
-			return err == nil
-		},
 	}, nil
 }
 
-// checkForwarderTargets runs the egress guard on every external URL so a
-// rule pointing at a private or metadata address is refused at save time.
-// The reconciler repeats the check each pass to catch DNS changes.
-func (rt *Router) checkForwarderTargets(ctx context.Context, domain string, fw *trafficpolicy.Forwarders) error {
+// linkedAppAvailable reports whether the caller may join app and other with a
+// path rule: other exists, the caller holds ability on it, and both share a project.
+func (rt *Router) linkedAppAvailable(r *http.Request, app, other, ability string) (bool, error) {
+	if app == other {
+		return true, nil
+	}
+	if !rt.proxyAppExists(r.Context(), other) || !rt.callerCan(r, ability)(other) {
+		return false, nil
+	}
+	own, ok, err := rt.proxyScopeOf(r.Context(), app)
+	if err != nil || !ok {
+		return false, err
+	}
+	scope, ok, err := rt.proxyScopeOf(r.Context(), other)
+	return ok && scope == own, err
+}
+
+// forwardAppProblem says why a path rule on a domain of source may not send
+// traffic to app, or "". A missing and a forbidden app get the same answer.
+func (rt *Router) forwardAppProblem(r *http.Request, source, domain, app string) (string, error) {
+	if app == source {
+		return "", nil
+	}
+	if ok, err := rt.linkedAppAvailable(r, source, app, AbilityDeploy); err != nil || !ok {
+		return trafficpolicy.AppUnavailable(app), err
+	}
+	if refused, err := rt.forwardSkipsLoginGate(r.Context(), domain, app); err != nil || refused {
+		return fmt.Sprintf("app %q has a login gate, only its own domains can forward to it", app), err
+	}
+	if restricted, err := rt.appAccessRestricted(r.Context(), app); err != nil || restricted {
+		return fmt.Sprintf("app %q has access rules on its own domains that a path rule would skip", app), err
+	}
+	return "", nil
+}
+
+// checkForwarderTargets checks every target app, and runs the egress guard on
+// every external URL so a rule pointing at a private or metadata address is
+// refused at save time. The reconciler repeats the address and project checks.
+func (rt *Router) checkForwarderTargets(r *http.Request, source, domain string, fw *trafficpolicy.Forwarders) error {
 	guard := trafficpolicy.EgressGuardFromEnv(rt.domainPolicy.env)
 	var fields []trafficpolicy.FieldError
 	for i, f := range fw.Rules {
 		if f.Action == trafficpolicy.ActionApp {
-			refused, err := rt.forwardSkipsLoginGate(ctx, domain, f.App)
+			problem, err := rt.forwardAppProblem(r, source, domain, f.App)
 			if err != nil {
 				return err
 			}
-			if refused {
-				fields = append(fields, trafficpolicy.FieldError{Field: fmt.Sprintf("rules[%d].app", i), Message: fmt.Sprintf("app %q has a login gate, only its own domains can forward to it", f.App)})
+			if problem != "" {
+				fields = append(fields, trafficpolicy.FieldError{Field: fmt.Sprintf("rules[%d].app", i), Message: problem})
 			}
 		}
 		if f.Action != trafficpolicy.ActionURL {
 			continue
 		}
-		cctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+		cctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 		_, err := guard.CheckTarget(cctx, rt.domainPolicy.dns(), f.URL)
 		cancel()
 		if err != nil {
@@ -215,11 +246,12 @@ func (rt *Router) handleSetDomainPolicy(kind string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		rt.saveDomainPolicy(w, r, domain, kind)
+		rt.saveDomainPolicy(w, r, r.PathValue("name"), domain, kind)
 	}
 }
 
-func (rt *Router) saveDomainPolicy(w http.ResponseWriter, r *http.Request, domain, kind string) {
+// saveDomainPolicy stores one section of a domain that app owns.
+func (rt *Router) saveDomainPolicy(w http.ResponseWriter, r *http.Request, app, domain, kind string) {
 	p, canonical, err := decodePolicy(r, w, kind)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -235,7 +267,7 @@ func (rt *Router) saveDomainPolicy(w http.ResponseWriter, r *http.Request, domai
 		return
 	}
 	if p.Forwarders != nil {
-		if err := rt.checkForwarderTargets(r.Context(), domain, p.Forwarders); err != nil {
+		if err := rt.checkForwarderTargets(r, app, domain, p.Forwarders); err != nil {
 			writePolicyError(w, err)
 			return
 		}

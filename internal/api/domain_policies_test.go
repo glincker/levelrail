@@ -113,6 +113,69 @@ func TestDomainPolicies_Validation(t *testing.T) {
 	}
 }
 
+// seedLinkTargets adds one app of every kind a path rule may name, and a deploy
+// token that is denied on "hidden".
+func seedLinkTargets(t *testing.T, db *store.DB) (token string) {
+	t.Helper()
+	ctx := t.Context()
+	if err := db.SaveProject(ctx, store.Project{ID: "p2", Name: "p2", CreatedAt: "2026-10-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []store.DesiredService{
+		{Name: "api", Domains: []string{"api.example.com"}},
+		{Name: "hidden", Domains: []string{"hidden.example.com"}},
+		{Name: "foreign", Domains: []string{"foreign.example.com"}},
+		{Name: "locked", Domains: []string{"locked.example.com"}},
+	} {
+		s.Image, s.Port = "img:v1", 8080
+		if err := db.SaveDesiredService(ctx, s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.UpdateServiceProject(ctx, "foreign", "p2"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetDomainBasicAuth(ctx, "locked.example.com", "ops"); err != nil {
+		t.Fatal(err)
+	}
+	token = seedApproverToken(t, db, "linker", []string{AbilityRead, AbilityWrite, AbilityDeploy})
+	if err := db.SavePolicy(ctx, store.Policy{ID: "pol_hidden", Name: "hidden", Document: `{"Statement":[{"Effect":"Deny","Action":["deploy"],"Resource":["app:hidden"]}]}`}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.AttachPolicy(ctx, "att_hidden", "pol_hidden", store.PrincipalTypeToken, "linker"); err != nil {
+		t.Fatal(err)
+	}
+	return token
+}
+
+func TestDomainPolicies_ForwardTargetApps(t *testing.T) {
+	rt, db := newTestRouter(t)
+	seedAppWithDomain(t, db)
+	token := seedLinkTargets(t, db)
+	for app, want := range map[string]string{
+		"web":     "",
+		"api":     "",
+		"ghost":   `app "ghost" is not available`,
+		"hidden":  `app "hidden" is not available`,
+		"foreign": `app "foreign" is not available`,
+		"locked":  `app "locked" has access rules on its own domains that a path rule would skip`,
+	} {
+		body := `{"rules":[{"match":{"kind":"prefix","path":"/x"},"action":"app","app":"` + app + `"}]}`
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, bearerRequest(http.MethodPut, "/api/v1/apps/web/domains/app.example.com/forwarders", body, token))
+		if want == "" {
+			if rec.Code != http.StatusOK {
+				t.Errorf("%s = %d %s", app, rec.Code, rec.Body.String())
+			}
+			continue
+		}
+		var res policyValidationResponse
+		if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil || rec.Code != http.StatusBadRequest || len(res.Fields) != 1 || res.Fields[0].Message != want {
+			t.Errorf("%s = %d %s, want %q", app, rec.Code, rec.Body.String(), want)
+		}
+	}
+}
+
 func TestDomainPolicies_Abilities(t *testing.T) {
 	rt, db := newTestRouter(t)
 	seedAppWithDomain(t, db)

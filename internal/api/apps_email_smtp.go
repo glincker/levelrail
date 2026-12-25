@@ -10,7 +10,9 @@ import (
 	"net"
 	"strconv"
 
+	"github.com/glincker/levelrail/internal/catalog"
 	"github.com/glincker/levelrail/internal/email"
+	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -20,7 +22,7 @@ type AppEmailEnvStore interface {
 	GetAppEmailAttachment(ctx context.Context, appName string) (store.AppEmailAttachment, error)
 }
 
-// AppEmailEnv returns a lookup of the SMTP_* env of an app's attached sending provider, nil when none is attached.
+// AppEmailEnv returns a lookup of the mail env of an app's attached sending provider, nil when none is attached.
 func AppEmailEnv(src AppEmailEnvStore, secrets appSMTPSecrets) func(context.Context, string) (map[string]string, error) {
 	// ref: 3aae52a7c1fb
 	return func(ctx context.Context, app string) (map[string]string, error) {
@@ -38,8 +40,41 @@ func AppEmailEnv(src AppEmailEnvStore, secrets appSMTPSecrets) func(context.Cont
 		if err != nil {
 			return nil, fmt.Errorf("attached email provider: %w", err)
 		}
-		return conn.env(), nil
+		if len(a.EnvMap) == 0 {
+			return conn.env(), nil
+		}
+		p, err := src.GetEmailProvider(ctx, a.ProviderID)
+		if err != nil {
+			return nil, fmt.Errorf("attached email provider: %w", err)
+		}
+		return mappedAppEmailEnv(a, conn, p.TLSMode), nil
 	}
+}
+
+// mappedAppEmailEnv fills the app's own variable names. Every value that holds the
+// password, also inside a URL, is registered so logs and output hide it.
+func mappedAppEmailEnv(a store.AppEmailAttachment, conn appSMTP, tlsMode string) map[string]string {
+	env := catalog.RenderMailEnv(a.EnvMap, catalog.MailConn{
+		Host: conn.Host, Port: conn.Port, Username: conn.Username, Password: conn.Password, From: conn.From, TLSMode: tlsMode,
+	})
+	if conn.Password == "" {
+		return env
+	}
+	ns := secretmask.RefNamespace(a.AppName)
+	for name, tpl := range a.EnvMap {
+		if v := env[name]; v != "" && catalog.MailValueIsSecret(tpl) {
+			secretmask.AddNamed(ns, name, v)
+		}
+	}
+	return env
+}
+
+// attachedEnvNames lists the env vars an attachment injects.
+func attachedEnvNames(envMap map[string]string) []string {
+	if len(envMap) == 0 {
+		return appSMTPEnvNames
+	}
+	return catalog.MailEnvNames(envMap)
 }
 
 // The env var names an attached provider supplies.
@@ -51,7 +86,7 @@ const (
 	envSMTPFrom     = "SMTP_FROM"
 )
 
-// appSMTPEnvNames lists every env var an attachment injects.
+// appSMTPEnvNames lists the env vars an attachment without a variable map injects.
 var appSMTPEnvNames = []string{envSMTPHost, envSMTPPort, envSMTPUsername, envSMTPPassword, envSMTPFrom}
 
 const smtpSubmissionPort = 587
@@ -112,6 +147,8 @@ func resolveAppSMTP(ctx context.Context, src appSMTPSource, secrets appSMTPSecre
 	if err != nil {
 		return appSMTP{}, err
 	}
+	// The SES password is derived from the stored key, so reading the secret did not register it.
+	secretmask.Add(out.Password)
 	if from != "" {
 		out.From = from
 	}

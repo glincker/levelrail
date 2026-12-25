@@ -1732,6 +1732,16 @@ tls.served_check.max_hosts
 tls.served_check.timeout_seconds
 tls.trust.inject_into_builds
 tls.trust.push_to_agents
+tracking.allow_private_networks
+tracking.claim_lease
+tracking.create_cooldown
+tracking.error_window
+tracking.max_attempts
+tracking.pass_limit
+tracking.request_timeout
+tracking.retry_base
+tracking.retry_max
+tracking.sync_interval
 tokens.bulk_max
 tokens.default_ttl_days
 tokens.emergency_max_live

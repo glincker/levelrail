@@ -106,6 +106,7 @@ var publicRoutes = map[string]string{ //nolint:gosec // route paths, not credent
 	"POST /api/v1/webhooks/functions/{name}":         "authenticated by the HMAC of timestamp and body with the function's own webhook secret, inside a replay window, rate limited per IP and function",
 	"GET /api/v1/hooks/deploy-log-share/{token}":     "authenticated by an expiring, revocable link token (only its sha256 is stored, uniform 404), off by default, one masked deploy log only, rate limited",
 	"GET /api/v1/hooks/tls-calendar/{token}":         "authenticated by a revocable certificate calendar link token (only its hash is stored, matched in constant time, uniform 404), off until a token is created, per IP rate limited",
+	"GET /api/v1/hooks/internal-ca/{token}/{file}":   "authenticated by a signed link token that expires after 15 minutes (uniform 404), serves only the public root certificate, rate limited",
 	"GET /api/v1/public/buckets/{id}/{key...}":       "serves objects only from buckets the operator flagged public, every other bucket answers 404, active content types never served inline, per IP rate limited",
 	"GET /mail/unsubscribe":                          "one-click unsubscribe page gated by the signed token in the link, a bad token answers 400, rate limited per IP, changes nothing",
 	"POST /mail/unsubscribe":                         "RFC 8058 one-click unsubscribe gated by the signed token in the link, only adds the token's own address to the suppression list, rate limited per IP",

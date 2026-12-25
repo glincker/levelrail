@@ -236,12 +236,20 @@
     "summary": "The deploy is held by a freeze window and will not start until it ends."
   },
   {
+    "code": "git_connection_not_found",
+    "summary": "An App names a git connection that does not exist or is not unique."
+  },
+  {
     "code": "git_host_unreachable",
     "summary": "The git host could not be reached and this commit is not in the local source cache."
   },
   {
     "code": "git_source_missing",
     "summary": "Git source missing."
+  },
+  {
+    "code": "git_source_refused",
+    "summary": "The declared repository cannot replace or use the live connection."
   },
   {
     "code": "health_check_failed",

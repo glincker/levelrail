@@ -17,13 +17,14 @@ import (
 func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var name, project, node string
 	var allowPlatform, managedDB bool
-	var dbName string
+	var dbName, mailProvider, mailFrom string
+	var noHold bool
 	env := stringMapFlag{}
 	domains := stringMapFlag{}
 	var grants stringListFlag
 	var protect templateProtectFlags
 	var wf *stackWaitFlags
-	cmd, code, ok := parseComposeCmd(prog, "templates install", "templates install <id> [--name NAME] [--project ID] [--env KEY=VALUE]... [--domain SERVICE=HOST]... [--grant CLASS]... [--node NAME|KEY=VALUE] [--allow-platform-mismatch] [--managed-database] [--database-name NAME] [--protect] [--backup-target ID] [--dry-run] "+stackWaitUsage, args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	cmd, code, ok := parseComposeCmd(prog, "templates install", "templates install <id> [--name NAME] [--project ID] [--env KEY=VALUE]... [--domain SERVICE=HOST]... [--grant CLASS]... [--node NAME|KEY=VALUE] [--allow-platform-mismatch] [--managed-database] [--database-name NAME] [--mail-provider ID] [--mail-from ADDRESS] [--no-hold] [--protect] [--backup-target ID] [--dry-run] "+stackWaitUsage, args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		wf = bindStackWaitFlags(fs)
 		fs.StringVar(&name, "name", "", "app name (default: the template id plus a short random suffix)")
 		fs.StringVar(&project, "project", "", "group the installed services under this project id")
@@ -34,10 +35,17 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 		fs.Var(&grants, "grant", "acknowledge a capability class the template declares, e.g. docker_api (repeatable)")
 		fs.BoolVar(&managedDB, "managed-database", false, "use a managed database instead of the template's bundled one (see templates get <id>)")
 		fs.StringVar(&dbName, "database-name", "", "managed database name for --managed-database (default: derived from the app name)")
+		fs.StringVar(&mailProvider, "mail-provider", "", "send the app's mail through this connected provider (see settings email providers)")
+		fs.StringVar(&mailFrom, "mail-from", "", "sender address for --mail-provider (default: the provider's own)")
+		fs.BoolVar(&noHold, "no-hold", false, "open the app to visitors right away, even when its first visitor becomes the administrator or its default login is public")
 		protect.register(fs)
 	})
 	if !ok {
 		return code
+	}
+	if mailFrom != "" && mailProvider == "" {
+		_, _ = fmt.Fprintln(stderr, "--mail-from needs --mail-provider")
+		return exitUsage
 	}
 	// One lookup serves the domain hint and the grant check; a failed lookup never blocks an install.
 	detail, derr := cmd.client.GetServiceTemplate(context.Background(), cmd.args[0])
@@ -50,6 +58,13 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 	}
 	nodeID, nodeSelector := apiclient.NodeRefFields(node)
 	req := apiclient.TemplateInstallRequest{Name: name, Env: env, Domains: domains, ProjectID: project, AllowPlatformMismatch: allowPlatform, NodeID: nodeID, NodeSelector: nodeSelector, Protect: protect.request(), ManagedDatabase: managedDB, DatabaseName: dbName}
+	if mailProvider != "" {
+		req.Mail = &apiclient.TemplateMailRequest{ProviderID: mailProvider, From: mailFrom}
+	}
+	if noHold {
+		hold := false
+		req.HoldSetup = &hold
+	}
 	if protect.dryRun {
 		return runTemplatesInstallPlan(cmd, stdout, stderr, cmd.args[0], req)
 	}
@@ -74,6 +89,10 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 		case req.Protect != nil:
 			_, _ = fmt.Fprintln(stdout, "backups: the server returned no protection report, so assume nothing was scheduled")
 		}
+		for _, n := range res.Notices {
+			_, _ = fmt.Fprintf(stdout, "%s: %s\n", n.Level, n.Message)
+		}
+		printTemplateSetup(stdout, prog, res.AppID, res.Setup)
 		_, _ = fmt.Fprintf(stdout, "watch it converge: %s compose status %s\n", prog, res.AppID)
 		_, _ = fmt.Fprintf(stdout, "address and login: %s templates login %s\n", prog, res.AppID)
 	}

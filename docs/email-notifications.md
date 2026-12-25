@@ -162,7 +162,7 @@ levelrail-cli apps email show <app> --json
 levelrail-cli apps email detach <app>
 ```
 
-At its next container start the app gets `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `SMTP_FROM`. No mail server runs on your side. Attaching is refused if the app, or its organization, project or environment, already sets one of those names. The password is never shown. While apps use a provider it cannot be deleted, switched to a type without SMTP, or stripped of its credential.
+At its next container start the app gets `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `SMTP_FROM`. An app from a template that lists its mail variables gets those names instead. No mail server runs on your side. Attaching is refused if the app, or its organization, project or environment, already sets one of those names. The password is never shown. While apps use a provider it cannot be deleted, switched to a type without SMTP, or stripped of its credential.
 
 Precedence, lowest first: shared variables (organization, project, environment), the attached provider, the app's own variables and secrets. A shared `SMTP_*` variable added after attaching is replaced by the provider, and the app's Email card names it.
 

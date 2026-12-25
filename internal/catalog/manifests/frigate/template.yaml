@@ -1,0 +1,33 @@
+id: frigate
+name: Frigate
+description: A network video recorder for IP cameras with object detection that runs on your own server. This template detects on the CPU, without a GPU or accelerator.
+icon: video-camera
+category: Media
+tags: [nvr, cameras, security, object-detection]
+documentation_url: https://docs.frigate.video/
+source_repo: https://github.com/blakeblackshear/frigate
+license: MIT
+license_class: permissive
+license_url: https://github.com/blakeblackshear/frigate/blob/HEAD/LICENSE
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 4294967296
+first_boot_seconds: 180
+first_run:
+  - Read the generated admin password in the frigate container log, sign in as admin and change it under Settings, Users.
+  - Add your cameras in the camera wizard. The server must be able to reach their RTSP address.
+env:
+  - key: TZ
+    label: Time zone
+    description: IANA time zone for logs and schedules.
+    default: Etc/UTC
+domains:
+  - service: frigate
+    port: 8971
+    description: Public address of Frigate, protected by its login.
+healthcheck:
+  service: frigate
+  port: 8971
+  path: /

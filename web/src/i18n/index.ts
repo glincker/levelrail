@@ -183,6 +183,7 @@ export const NAMESPACES = [
   'trafficExport',
   'compliance',
   'deploySafety',
+  'errorTracking',
   'resilience',
   'archives',
   'jobs',

@@ -18,6 +18,9 @@ type DomainLimits struct {
 	UpdatedAt           time.Time
 }
 
+// MinDomainBodyBytes keeps a typo from turning a domain into a wall of 413s.
+const MinDomainBodyBytes = int64(1) << 20
+
 const domainLimitsColumns = `domain, max_body_bytes, read_timeout_seconds, write_timeout_seconds, updated_at`
 
 func scanDomainLimits(row rowScanner) (DomainLimits, error) {

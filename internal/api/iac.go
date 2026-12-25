@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -77,7 +78,29 @@ func (rt *Router) handleIaCSchema(w http.ResponseWriter, _ *http.Request) {
 func (rt *Router) belowRootOpts(r *http.Request, opts iac.Options) iac.Options {
 	opts.BelowRoot = !rt.callerHasAbility(r, AbilityRoot)
 	opts.AppPolicy = rt.iacAppPolicy(r)
+	opts.CanWriteApp = rt.iacCanWriteApp(r)
+	opts.SourceAccess = rt.iacSourceAccess(r)
+	opts.SnapshotAccess = rt.iacSnapshotAccess(r)
+	opts.CIGate = rt.iacCIGate(r)
 	return opts
+}
+
+// iacCanWriteApp asks the same gate a direct write to the app would pass.
+func (rt *Router) iacCanWriteApp(r *http.Request) func(app string) bool {
+	return rt.callerCan(r, AbilityDeploy)
+}
+
+// callerCan checks an app named in a request body, team scope and denies
+// included; a failed lookup answers no.
+func (rt *Router) callerCan(r *http.Request, ability string) func(app string) bool {
+	return func(app string) bool {
+		allowed, _, err := rt.callerAppAccess(r, ability)
+		if err != nil {
+			rt.logger.Warn("api: named app access check failed", slog.String("name", app), slog.String("error", err.Error()))
+			return false
+		}
+		return rt.canReadDeploymentApp(r.Context(), allowed, app)
+	}
 }
 
 func (rt *Router) iacDoer(r *http.Request) iac.Doer {
@@ -277,7 +300,7 @@ func (rt *Router) refuseStackOwned(w http.ResponseWriter, r *http.Request, ss St
 
 func (rt *Router) handleIaCExport(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	opts := iac.ExportOptions{Project: q.Get("project"), App: q.Get("app"), Database: q.Get("database"), Node: q.Get("node"), Settings: q.Get("settings") == "true", Proxy: q.Get("proxy") == "true", IncludeEnvValues: q.Get("include_env_values") != "false" && rt.callerHasAbility(r, AbilityReadSensitive)}
+	opts := iac.ExportOptions{Project: q.Get("project"), App: q.Get("app"), Database: q.Get("database"), Node: q.Get("node"), Settings: q.Get("settings") == "true", Proxy: q.Get("proxy") == "true", Domain: strings.ToLower(strings.TrimSpace(q.Get("domain"))), IncludeEnvValues: q.Get("include_env_values") != "false" && rt.callerHasAbility(r, AbilityReadSensitive)}
 	if opts.Settings || opts.Proxy {
 		abilities, aerr := rt.callerAbilities(r)
 		if aerr != nil || !hasAbilityExactRoot(abilities) {

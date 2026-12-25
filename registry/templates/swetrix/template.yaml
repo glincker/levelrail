@@ -1,0 +1,90 @@
+id: swetrix
+name: Swetrix
+slogan: Web analytics without cookies, with error tracking and performance monitoring, backed by ClickHouse.
+description: Web analytics without cookies, with error tracking and performance monitoring, backed by ClickHouse.
+category: Analytics
+documentation_url: https://docs.swetrix.com/selfhosting/how-to
+recommended_memory_bytes: 2147483648
+requires_gpu: false
+manifest:
+    id: swetrix
+    name: Swetrix
+    description: Web analytics without cookies, with error tracking and performance monitoring, backed by ClickHouse.
+    icon: chart-bar
+    category: Analytics
+    documentation_url: https://docs.swetrix.com/selfhosting/how-to
+    source_repo: https://github.com/Swetrix/swetrix
+    license: AGPL-3.0-only
+    license_class: network-copyleft
+    license_url: https://github.com/Swetrix/swetrix/blob/HEAD/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    tags:
+        - web-analytics
+        - privacy
+        - clickhouse
+        - errors
+    first_run:
+        - Open the app and register. Only the first account can register, others need an invitation.
+        - Point the tracking script at the /backend/log path of this address.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 2147483648
+    env:
+        - key: SECRET_KEY
+          label: Session signing key
+          description: Session signing key. Generated once and reused on every redeploy.
+          default: ""
+          generate: hex
+          length: 64
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: CLICKHOUSE_PASSWORD
+          label: ClickHouse password
+          description: ClickHouse password. Generated once and reused on every redeploy.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: REDIS_PASSWORD
+          label: Redis password
+          description: Redis password. Generated once and reused on every redeploy.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: proxy
+          port: 80
+          description: Public address of Swetrix. The API answers under /backend.
+    healthcheck:
+        service: proxy
+        port: 80
+        path: /ping
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 120
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

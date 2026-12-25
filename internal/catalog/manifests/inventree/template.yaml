@@ -1,0 +1,65 @@
+id: inventree
+name: InvenTree
+description: Inventory management for parts, stock, suppliers and builds, with barcodes and an API, backed by Postgres.
+icon: package
+category: Applications
+tags: [inventory, parts, stock, warehouse]
+documentation_url: https://docs.inventree.org/en/stable/start/docker/
+source_repo: https://github.com/inventree/InvenTree
+license: MIT
+license_class: permissive
+license_url: https://github.com/inventree/InvenTree/blob/HEAD/LICENSE
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 2147483648
+first_boot_seconds: 300
+first_run:
+  - Sign in with the admin username and the generated password.
+  - The first start creates the database tables, which takes a few minutes.
+env:
+  - key: TZ
+    label: Time zone
+    description: IANA time zone for logs and schedules.
+    default: Etc/UTC
+  - key: ADMIN_USER
+    label: Admin username
+    description: Username of the first account.
+    default: admin
+  - key: ADMIN_EMAIL
+    label: Admin email
+    description: Email address of the first account.
+    default: admin@example.com
+  - key: ADMIN_PASSWORD
+    label: Admin password
+    description: Admin password. Generated once and reused on every redeploy.
+    generate: password
+    length: 32
+    secret: true
+  - key: DB_PASSWORD
+    label: Database password
+    description: Database password. Generated once and reused on every redeploy.
+    generate: hex
+    length: 32
+    secret: true
+  - key: REDIS_PASSWORD
+    label: Redis password
+    description: Redis password. Generated once and reused on every redeploy.
+    generate: hex
+    length: 32
+    secret: true
+  - key: SECRET_KEY
+    label: Session signing key
+    description: Session signing key. Generated once and reused on every redeploy.
+    generate: hex
+    length: 64
+    secret: true
+domains:
+  - service: proxy
+    port: 80
+    description: Public address of InvenTree.
+healthcheck:
+  service: proxy
+  port: 80
+  path: /api/system/health/
