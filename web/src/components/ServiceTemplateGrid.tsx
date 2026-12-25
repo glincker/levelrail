@@ -114,7 +114,7 @@ function TemplateCard({
         <TemplateLogoTile id={template.id} name={template.name} />
         <TruncatedText
           text={template.name}
-          className="line-clamp-2 min-w-0 text-sm font-medium break-words text-foreground hover:underline"
+          className="line-clamp-2 min-w-0 whitespace-normal text-sm font-medium break-words text-foreground hover:underline"
         />
       </Link>
       <button

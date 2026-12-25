@@ -82,10 +82,8 @@ describe('useFormDraft', () => {
       vi.advanceTimersByTime(700)
     })
 
-    expect(readStoredDraft('test-draft')).toEqual({
-      name: 'demo-app',
-      token: '',
-    })
+    // Secret-named fields are never written, even without excludeKeys.
+    expect(readStoredDraft('test-draft')).toEqual({ name: 'demo-app' })
   })
 
   it('never persists an excluded field, even once other fields are saved', () => {

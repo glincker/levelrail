@@ -10,12 +10,13 @@ import {
   useFunctionQueueAction,
   type FunctionQueueAction,
 } from '../../queries/functionQueue'
+import { formatDateTime } from '../../lib/formatDate'
 
 export function FunctionQueueCard({
   name,
   hideWhenIdle = false,
 }: Readonly<{ name: string; hideWhenIdle?: boolean }>) {
-  const { t, i18n } = useTranslation('functionQueue')
+  const { t } = useTranslation('functionQueue')
   const { data, error } = useFunctionQueue(name)
   const action = useFunctionQueueAction(name)
   const start = useStartApp()
@@ -79,9 +80,7 @@ export function FunctionQueueCard({
       {data.oldest_waiting_at ? (
         <p className="text-sm text-muted-foreground">
           {t('oldest', {
-            time: new Date(data.oldest_waiting_at).toLocaleString(
-              i18n.language,
-            ),
+            time: formatDateTime(data.oldest_waiting_at),
           })}
         </p>
       ) : null}

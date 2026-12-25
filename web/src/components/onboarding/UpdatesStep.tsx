@@ -45,6 +45,7 @@ import { ApiErrorAlert } from '../ApiErrorAlert'
 import { RelativeTime } from '../kit'
 import { ChoiceGroup } from '../settings/ChoiceGroup'
 import { AutoUpdateStatus } from '../settings/updates/AutoUpdateStatus'
+import { formatDateTime } from '../../lib/formatDate'
 
 const LEVELS = ['patch', 'any'] as const
 type Level = (typeof LEVELS)[number]
@@ -302,7 +303,7 @@ function Plan({
               />
               {next && !Number.isNaN(next.getTime())
                 ? t('updates.next', {
-                    when: next.toLocaleString([], {
+                    when: formatDateTime(next, {
                       weekday: 'long',
                       hour: '2-digit',
                       minute: '2-digit',

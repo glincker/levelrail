@@ -21,18 +21,21 @@ const LONG = 'Node.js API + PostgreSQL with a very long starter name'
 function renderGrid() {
   vi.stubGlobal(
     'fetch',
-    vi.fn(() =>
+    vi.fn((url: string) =>
       Promise.resolve(
         new Response(
-          JSON.stringify([
-            {
-              id: 'node-pg',
-              name: LONG,
-              slogan: 'A minimal Node HTTP service.',
-              category: 'Starter Kits',
-              recommended_memory_bytes: 256 * 1024 * 1024,
-            },
-          ]),
+          // Saved templates come from their own route; none here.
+          url.includes('/templates/custom')
+            ? '[]'
+            : JSON.stringify([
+                {
+                  id: 'node-pg',
+                  name: LONG,
+                  slogan: 'A minimal Node HTTP service.',
+                  category: 'Starter Kits',
+                  recommended_memory_bytes: 256 * 1024 * 1024,
+                },
+              ]),
           { headers: { 'Content-Type': 'application/json' } },
         ),
       ),

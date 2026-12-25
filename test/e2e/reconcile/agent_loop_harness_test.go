@@ -438,8 +438,11 @@ func (e *agentLoopEnv) waitServing(t *testing.T, app, want string) {
 	t.Helper()
 	httpClient := &http.Client{Timeout: 3 * time.Second}
 	pollUntil(t, 3*time.Minute, app+" to be Ready and serve "+want, func() (bool, string) {
-		var conds []apiclient.ConditionResource
-		e.callTool(t, "get_app_status", map[string]any{"name": app}, &conds)
+		var appStatus struct {
+			Conditions []apiclient.ConditionResource `json:"conditions"`
+		}
+		e.callTool(t, "get_app_status", map[string]any{"name": app}, &appStatus)
+		conds := appStatus.Conditions
 		ready := false
 		for _, c := range conds {
 			if c.Type == "Ready" && c.Status == "True" {

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { usePipelineTest } from '../queries/pipelineTests'
 import { MuteTestButton } from './PipelineTestMutes'
+import { formatDateTime } from '../lib/formatDate'
 
 export function PipelineTestDetailPanel({
   appName,
@@ -21,7 +22,7 @@ export function PipelineTestDetailPanel({
   muteMaxDays?: number
   onClose: () => void
 }) {
-  const { t, i18n } = useTranslation('pipelines')
+  const { t } = useTranslation('pipelines')
   const query = usePipelineTest(appName, pipelineName, testId, gitRef)
   const detail = query.data
 
@@ -57,9 +58,7 @@ export function PipelineTestDetailPanel({
           {detail.test.mute ? (
             <p className="break-words">
               {t('testMute.current', {
-                until: new Date(detail.test.mute.expires_at).toLocaleString(
-                  i18n.language,
-                ),
+                until: formatDateTime(detail.test.mute.expires_at),
                 reason: detail.test.mute.reason,
               })}
             </p>
@@ -119,7 +118,7 @@ export function PipelineTestDetailPanel({
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {t('testHistory.ms', { value: r.duration_ms })},{' '}
-                  {new Date(r.at).toLocaleString(i18n.language)}
+                  {formatDateTime(r.at)}
                 </span>
               </li>
             ))}

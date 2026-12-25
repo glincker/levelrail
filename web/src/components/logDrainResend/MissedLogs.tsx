@@ -6,9 +6,10 @@ import {
   useStartLogResend,
   useStopLogResend,
 } from '../../queries/logDrainResend'
+import { formatDateTime } from '../../lib/formatDate'
 
 export function MissedLogs({ appName }: { appName: string }) {
-  const { t, i18n } = useTranslation('logDrainResend')
+  const { t } = useTranslation('logDrainResend')
   const { data: plan } = useMissedLogs(appName)
   const { data: run } = useLogResend(appName)
   const start = useStartLogResend(appName)
@@ -19,8 +20,7 @@ export function MissedLogs({ appName }: { appName: string }) {
   const finished = run !== undefined && run.state !== 'idle' && !running
   if (!plan || (!running && !finished && lines === 0)) return null
 
-  const time = (value?: string) =>
-    value ? new Date(value).toLocaleString(i18n.language) : ''
+  const time = (value?: string) => formatDateTime(value)
   const error = start.error ?? stop.error
 
   return (

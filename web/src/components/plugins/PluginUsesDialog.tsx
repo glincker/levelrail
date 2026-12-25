@@ -13,6 +13,7 @@ import {
   type PluginUses,
 } from '../../queries/pluginUses'
 import { useNotificationChannelsOptional } from '../../queries/notificationChannels'
+import { formatDateTime } from '../../lib/formatDate'
 
 const ChannelReplacePanel = lazy(() =>
   import('../notifications/ChannelReplacePanel').then((m) => ({
@@ -133,7 +134,7 @@ export function UsesList({
                 {t('server', {
                   name: s.name,
                   status: s.status,
-                  at: new Date(s.confirmed_at).toLocaleString(),
+                  at: formatDateTime(s.confirmed_at),
                 })}
               </span>
               {s.node_id ? (

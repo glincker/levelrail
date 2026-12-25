@@ -20,6 +20,7 @@ import {
   type LanDnsResult,
   type LanDnsStatus,
 } from '../../queries/lanDns'
+import { formatDateTime } from '../../lib/formatDate'
 
 const POLL_MS = Number(import.meta.env.VITE_LAN_DNS_POLL_MS ?? 30_000)
 
@@ -84,7 +85,7 @@ function Connected({ status, flow }: { status: LanDnsStatus; flow: Flow }) {
       </div>
       {run ? (
         <p className="text-sm text-muted-foreground">
-          {t('lastSync', { at: new Date(run.at).toLocaleString() })}
+          {t('lastSync', { at: formatDateTime(run.at) })}
         </p>
       ) : null}
       {run?.error ? (

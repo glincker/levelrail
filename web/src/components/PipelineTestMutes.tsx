@@ -12,6 +12,7 @@ import {
   useUnmutePipelineTest,
 } from '../queries/pipelineTests'
 import type { PipelineTestMute } from '../types/pipelineTests'
+import { formatDateTime } from '../lib/formatDate'
 
 const DEFAULT_MUTE_DAYS = 7
 
@@ -127,7 +128,7 @@ export function PipelineTestMuteList({
   pipelineName: string
   mutes: PipelineTestMute[]
 }) {
-  const { t, i18n } = useTranslation('pipelines')
+  const { t } = useTranslation('pipelines')
   const { can } = useAbilities()
   const unmute = useUnmutePipelineTest(appName, pipelineName)
 
@@ -159,7 +160,7 @@ export function PipelineTestMuteList({
               <span className="block text-xs text-muted-foreground">
                 {t('testMute.meta', {
                   by: m.created_by,
-                  until: new Date(m.expires_at).toLocaleString(i18n.language),
+                  until: formatDateTime(m.expires_at),
                 })}
               </span>
             </span>

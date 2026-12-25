@@ -33,6 +33,7 @@ export type GlobalTo =
   | '/hubs/digitalocean'
   | '/projects'
   | '/templates'
+  | '/templates/sources'
   | '/tags'
   | '/variables'
   | '/sources'
@@ -428,6 +429,12 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
   folded('recover', 'Outage recovery', '/recover', glass('Activity')),
   folded('errors', 'Errors', '/errors', glass('Bug')),
   folded('status', 'Status', '/status', glass('Activity')),
+  folded(
+    'template-sources',
+    'Template sources',
+    '/templates/sources',
+    glass('LayoutGrid'),
+  ),
   folded('tags', 'Tags', '/tags', glass('List')),
   folded('variables', 'Variables', '/variables', glass('Braces')),
   folded('sources', 'Sources', '/sources', glass('GitBranch')),

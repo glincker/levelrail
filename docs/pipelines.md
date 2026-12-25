@@ -726,6 +726,9 @@ A failed job passes only when all of this is true. Otherwise it stays failed and
 - No finally step failed, and the run is not an isolated pull request run.
 
 ```yaml
+jobs:
+  test:
+    image: golang:1.23
     steps:
       - uses: test
         with: {command: gotestsum --junitfile reports/unit.xml ./...}

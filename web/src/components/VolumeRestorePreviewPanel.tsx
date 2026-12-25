@@ -8,6 +8,7 @@ import {
   useVolumeRestorePreview,
   type RestoreChangeKind,
 } from '../queries/volumeRestorePreview'
+import { formatNumber } from '../lib/formatDate'
 
 const PAGE_SIZE = 50
 
@@ -78,7 +79,7 @@ export function VolumeRestorePreviewPanel({
               <span
                 className={`block text-lg font-medium tabular-nums ${p[kind].files > 0 ? tone : 'text-muted-foreground'}`}
               >
-                {p[kind].files.toLocaleString()}
+                {formatNumber(p[kind].files)}
               </span>
               <span className="text-xs text-muted-foreground">
                 {formatBytes(p[kind].bytes)}

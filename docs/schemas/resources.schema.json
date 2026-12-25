@@ -192,6 +192,29 @@
           "minLength": 1,
           "type": "string"
         },
+        "preDeploySnapshot": {
+          "additionalProperties": false,
+          "description": "Back up the databases the app uses before each deploy.",
+          "properties": {
+            "mode": {
+              "description": "off, on (a failed snapshot only warns) or require (a failed snapshot stops the deploy).",
+              "enum": [
+                "off",
+                "on",
+                "require"
+              ]
+            },
+            "target": {
+              "description": "Name of an existing backup target. Left out keeps the live one.",
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "type": "object"
+        },
         "project": {
           "description": "Name of the project the app belongs to.",
           "minLength": 1,
@@ -200,6 +223,89 @@
         "service": {
           "$ref": "#/$defs/service",
           "description": "The service definition, same fields as an app.yaml service."
+        },
+        "source": {
+          "additionalProperties": false,
+          "description": "Repository the app is built from. Needs service.build.type dockerfile, railpack or static. Left out optional fields keep their live value.",
+          "properties": {
+            "branch": {
+              "description": "Branch to build. New apps use main when it is left out.",
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            },
+            "branches": {
+              "description": "Branch patterns that may deploy. Empty clears them.",
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "connection": {
+              "description": "Name of a saved git connection on the same host, for private repositories.",
+              "minLength": 1,
+              "type": "string"
+            },
+            "dependencyFilter": {
+              "description": "In a monorepo, skip pushes that do not touch the app or a package it depends on.",
+              "type": "boolean"
+            },
+            "lfs": {
+              "description": "Fetch git LFS files.",
+              "type": "boolean"
+            },
+            "previews": {
+              "description": "Deploy a preview for each pull request.",
+              "type": "boolean"
+            },
+            "reportStatus": {
+              "description": "Report the deploy result on the commit.",
+              "type": "boolean"
+            },
+            "repository": {
+              "description": "Address of the repository over https, http or ssh. Never holds a user name, token or password.",
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            "requiredChecks": {
+              "description": "Names of the checks waitForCI needs. Empty means every check.",
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "submodules": {
+              "description": "Fetch git submodules.",
+              "type": "boolean"
+            },
+            "tags": {
+              "description": "Tag patterns that may deploy. Empty clears them.",
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "trigger": {
+              "description": "What starts a deploy: each push, a published release, or nothing (manual).",
+              "enum": [
+                "push",
+                "release",
+                "manual"
+              ]
+            },
+            "waitForCI": {
+              "description": "Hold a push deploy until the commit's checks pass.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "repository"
+          ],
+          "type": "object"
         },
         "tags": {
           "description": "Tags attached to the app.",
@@ -1050,6 +1156,21 @@
         "engine": {
           "$ref": "#/$defs/database/properties/engine",
           "description": "Database engine."
+        },
+        "placement": {
+          "additionalProperties": false,
+          "description": "Where a new database runs. An existing database is never moved by apply.",
+          "properties": {
+            "node": {
+              "description": "Name of a joined node.",
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "node"
+          ],
+          "type": "object"
         },
         "pooler": {
           "additionalProperties": false,

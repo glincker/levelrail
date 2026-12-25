@@ -189,6 +189,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'template-sources',
+    path: '/templates/sources',
+    area: 'apps',
+    titleKey: 'shell.nav.template-sources',
+    icon: 'LayoutGrid',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: false,
+  },
+  {
     id: 'storage',
     path: '/storage',
     area: 'apps',

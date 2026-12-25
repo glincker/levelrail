@@ -1,8 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { PromotePlan } from './PromotePlan'
+import { PromoteSummary } from './PromoteSummary'
 import {
   EMPTY_PROMOTE_OPTIONS,
   promoteOptionsReady,
@@ -112,7 +114,13 @@ function Harness({ preview }: { preview: PromotePreviewResource }) {
 
 describe('PromotePlan', () => {
   it('lists config and env key differences without values', () => {
-    render(<Harness preview={basePreview} />)
+    // Key lists live in the dialog's summary; the plan holds config fields.
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PromoteSummary preview={basePreview} />
+        <Harness preview={basePreview} />
+      </QueryClientProvider>,
+    )
     expect(screen.getByText('NEW_KEY')).toBeInTheDocument()
     expect(screen.getByText('LOG_LEVEL')).toBeInTheDocument()
     expect(screen.getByText(/replicas:/)).toBeInTheDocument()

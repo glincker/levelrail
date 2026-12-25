@@ -44,7 +44,9 @@ export function TruncatedText({
     const el = ref.current
     if (!el) return
     const measure = () => {
-      setClipped(el.scrollWidth > el.clientWidth)
+      setClipped(
+        el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
+      )
     }
     measure()
     if (typeof ResizeObserver === 'undefined') return

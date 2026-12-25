@@ -87,7 +87,8 @@ describe('LogToolbar', () => {
 
   it('shows the filtered count in a status region', () => {
     setup(undefined, 2)
-    expect(screen.getByRole('status')).toHaveTextContent('2 of 5 lines')
+    // The jump-to-error position has its own status region.
+    expect(screen.getByText('2 of 5 lines')).toHaveAttribute('role', 'status')
   })
 
   it('offers one action set: copy selection, copy all visible, download', async () => {
@@ -96,8 +97,9 @@ describe('LogToolbar', () => {
     await user.click(screen.getByRole('button', { name: /Copy selection/ }))
     expect(onCopySelection).toHaveBeenCalledOnce()
     expect(onCopyAll).not.toHaveBeenCalled()
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Copied to clipboard',
+    expect(await screen.findByText('Copied to clipboard')).toHaveAttribute(
+      'role',
+      'status',
     )
     await user.click(screen.getByRole('button', { name: /Copy all visible/ }))
     expect(onCopyAll).toHaveBeenCalledOnce()
