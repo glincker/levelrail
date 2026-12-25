@@ -112,7 +112,7 @@ func (rt *Router) answerStoredRestart(w http.ResponseWriter, name, stored string
 		return true
 	}
 	rt.logger.Error("api: restart after a stored change failed", slog.String("name", name), slog.String("error", err.Error()))
-	writeError(w, http.StatusInternalServerError, stored+", but the app could not be restarted; restart it to apply the change")
+	rt.partialFailure(w, stored+", but the app could not be restarted; restart it to apply the change")
 	return false
 }
 

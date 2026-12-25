@@ -125,6 +125,12 @@ func (rt *Router) internalError(w http.ResponseWriter, context string, err error
 	writeJSON(w, http.StatusInternalServerError, typedError{Error: msg, Code: errCodeInternal, Message: msg, Fix: fixForCode(errCodeInternal), RequestID: reqID})
 }
 
+// partialFailure writes a 500 whose message tells the caller what was already
+// saved. The caller logs the cause.
+func (rt *Router) partialFailure(w http.ResponseWriter, msg string) {
+	writeJSON(w, http.StatusInternalServerError, typedError{Error: msg, Code: errCodeInternal, Message: msg, Fix: fixForCode(errCodeInternal), RequestID: w.Header().Get(requestIDHeader)})
+}
+
 // clientGone reports a request the browser aborted, which is not a server fault
 // and must not raise ERROR lines.
 func clientGone(err error) bool {

@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -216,9 +215,7 @@ func (rt *Router) receiveComposeUpload(w http.ResponseWriter, r *http.Request) (
 }
 
 func decodeComposeUploadRequest(part io.Reader, req *composeUploadRequest) error {
-	dec := json.NewDecoder(io.LimitReader(part, maxDecodeBodyBytes))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(req); err != nil {
+	if err := decodeJSONPart(part, maxDecodeBodyBytes, req); err != nil {
 		return errors.New("the request part is not valid JSON")
 	}
 	for k := range req.Variables {

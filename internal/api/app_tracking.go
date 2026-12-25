@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -193,9 +192,8 @@ func (rt *Router) handleAttachAppTracking(w http.ResponseWriter, r *http.Request
 	if !rt.trackingAppExists(w, r, name) {
 		return
 	}
-	var req attachAppTrackingRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, trackingMaxBody)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[attachAppTrackingRequest](w, r, trackingMaxBody)
+	if !ok {
 		return
 	}
 	c, ok := rt.loadTrackingConnection(w, r, rows, req.ConnectionID)

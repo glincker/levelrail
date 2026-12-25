@@ -27,6 +27,7 @@ type attentionFeedResponse struct {
 // that need a store query, limited to what the caller's abilities and
 // resource scope may read. Read-only and free of codes and secrets.
 func (rt *Router) handleAttentionFeed(w http.ResponseWriter, r *http.Request) {
+	r = rt.withReadCaller(r)
 	abilities, err := rt.callerAbilities(r)
 	if err != nil {
 		rt.internalError(w, "api: attention feed: resolve caller abilities failed", err)

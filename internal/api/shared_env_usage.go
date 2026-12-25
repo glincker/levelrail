@@ -210,7 +210,7 @@ func (rt *Router) sharedKeysMarked(w http.ResponseWriter, r *http.Request, kind,
 		return true
 	}
 	rt.logger.Error("api: mark apps after shared env change failed", slog.String("error", err.Error()), slog.String("scope", kind), slog.String("id", id))
-	writeError(w, http.StatusInternalServerError, sharedEnvNotMarkedMessage)
+	rt.partialFailure(w, sharedEnvNotMarkedMessage)
 	return false
 }
 

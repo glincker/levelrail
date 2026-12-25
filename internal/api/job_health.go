@@ -71,7 +71,9 @@ type jobHealthResource struct {
 
 func (rt *Router) registerJobHealthRoutes(mux *http.ServeMux) {
 	// ref: a41158e0e04f
+	// Scheduled jobs that fail or run close to their limits, each with a suggested change.
 	mux.HandleFunc("GET /api/v1/jobs/health", rt.requireAbility(AbilityRead, rt.handleJobHealth))
+	// Applies the suggested changes picked from the job health report.
 	mux.HandleFunc("POST /api/v1/jobs/health/apply", rt.requireAbility(AbilityWrite, rt.handleApplyJobHealth))
 }
 

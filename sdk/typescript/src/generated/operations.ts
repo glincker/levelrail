@@ -2063,6 +2063,8 @@ export const operations = {
   handleAcceptInvite: ["POST","/api/v1/invites/accept",1,0],
   handlePreviewInvite: ["POST","/api/v1/invites/preview",1,0],
   handleRevokeInvite: ["DELETE","/api/v1/invites/{id}",0,0],
+  handleJobHealth: ["GET","/api/v1/jobs/health",0,0],
+  handleApplyJobHealth: ["POST","/api/v1/jobs/health/apply",1,0],
   handleStartOneShotJob: ["POST","/api/v1/jobs/runs",1,0],
   handleGetOneShotJob: ["GET","/api/v1/jobs/runs/{id}",0,0],
   handleCancelOneShotJob: ["POST","/api/v1/jobs/runs/{id}/cancel",1,0],

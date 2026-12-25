@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -124,15 +123,11 @@ func (rt *Router) inspectExistingGitHubApp(w http.ResponseWriter, r *http.Reques
 		return out, false
 	}
 	limit := int64(envIntDefault("APP_GITHUB_APP_KEY_MAX_BYTES", defaultGitHubAppKeyMaxBytes))
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, limit)).Decode(&out.req); err != nil {
-		var tooLarge *http.MaxBytesError
-		if errors.As(err, &tooLarge) {
-			writeError(w, http.StatusRequestEntityTooLarge, "request body is too large")
-			return out, false
-		}
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[existingGitHubAppRequest](w, r, limit, decodeTooLarge())
+	if !ok {
 		return out, false
 	}
+	out.req = req
 	key := []byte(strings.TrimSpace(out.req.PrivateKeyPEM))
 	if out.req.AppID <= 0 {
 		writeError(w, http.StatusBadRequest, "app_id is required")

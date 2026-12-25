@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3427 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3429 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2287,6 +2287,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/instance/pipelines/{pname}", Ability: "AbilityRoot", Group: "Other", Handler: "handleUpdateScopedPipeline", Description: "Replaces a project or instance pipeline definition."},
 	{Method: "POST", Path: "/api/v1/instance/pipelines/{pname}/runs", Ability: "AbilityRoot", Group: "Other", Handler: "handleStartPipelineRun", Description: "Queues a run of a saved pipeline."},
 	{Method: "GET", Path: "/api/v1/integrations", Ability: "AbilityRead", Group: "Other", Handler: "handleListIntegrationCatalog", Description: "Integrations (app_integrations.go): the curated internal/integrations catalog (PostHog, Sentry, etc), env-var injection only. The catalog itself is global and read-only (AbilityRead, no store involved, same shape service-templates uses); attach/detach store a field value through the app's own secrets namespace, AbilityWriteSensitive like PUT .../secrets/{key} above."},
+	{Method: "GET", Path: "/api/v1/jobs/health", Ability: "AbilityRead", Group: "Other", Handler: "handleJobHealth", Description: "Scheduled jobs that fail or run close to their limits, each with a suggested change."},
+	{Method: "POST", Path: "/api/v1/jobs/health/apply", Ability: "AbilityWrite", Group: "Other", Handler: "handleApplyJobHealth", Description: "Applies the suggested changes picked from the job health report."},
 	{Method: "POST", Path: "/api/v1/jobs/runs", Ability: "AbilityRoot", Group: "Other", Handler: "handleStartOneShotJob", Description: ""},
 	{Method: "GET", Path: "/api/v1/jobs/runs/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetOneShotJob", Description: ""},
 	{Method: "POST", Path: "/api/v1/jobs/runs/{id}/cancel", Ability: "AbilityRoot", Group: "Other", Handler: "handleCancelOneShotJob", Description: ""},

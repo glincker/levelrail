@@ -126,11 +126,16 @@ func (rt *Router) stopSettingInt(ctx context.Context, key string) int {
 	return rt.runtimeSettings.Int(ctx, key)
 }
 
+// stopsMeasured reports whether stops of svc carry an exit code here.
+func (rt *Router) stopsMeasured(svc store.DesiredService) bool {
+	return rt.isLocalNode(svc.NodeID) && len(svc.ReplicaNodes) == 0
+}
+
 // stopSummary counts app's recent stops. A server with an agent sends no exit code, so it is never measured.
 func (rt *Router) stopSummary(ctx context.Context, svc store.DesiredService) (appStopsResource, error) {
 	res := appStopsResource{App: svc.Name, State: cleanstop.StateNotMeasured, Check: rt.stopFixes.get(svc.Name)}
 	events := rt.appEvents()
-	if events == nil || !rt.isLocalNode(svc.NodeID) || len(svc.ReplicaNodes) > 0 {
+	if events == nil || !rt.stopsMeasured(svc) {
 		return res, nil
 	}
 	stops, err := cleanstop.Recent(ctx, events, svc.Name, rt.stopSettingInt(ctx, runtimesettings.KeyCleanStopWindow))

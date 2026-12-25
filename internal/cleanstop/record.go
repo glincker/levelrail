@@ -78,13 +78,18 @@ func Recent(ctx context.Context, r EventReader, app string, limit int) ([]Stop, 
 	if err != nil {
 		return nil, fmt.Errorf("cleanstop: list stops of %q: %w", app, err)
 	}
+	return FromEvents(events), nil
+}
+
+// FromEvents reads the stops among events, keeping their order.
+func FromEvents(events []store.AppEvent) []Stop {
 	out := make([]Stop, 0, len(events))
 	for _, e := range events {
 		if s, ok := FromEvent(e); ok {
 			out = append(out, s)
 		}
 	}
-	return out, nil
+	return out
 }
 
 // States of an app. "Not measured" and "no data" are never "clean".

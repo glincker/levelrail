@@ -53,6 +53,7 @@ type LoginTab = 'sign-in' | 'register'
 // SessionLinkPanel.
 export function LoginScreen({
   setup,
+  setupVisit = 0,
   sessionLink,
   onDismissSessionLink,
   loginLink,
@@ -62,6 +63,7 @@ export function LoginScreen({
   passwordMode = false,
 }: {
   setup?: string
+  setupVisit?: number
   sessionLink?: string
   onDismissSessionLink?: () => void
   loginLink?: string
@@ -76,6 +78,11 @@ export function LoginScreen({
   const [chosenTab, setTab] = useState<LoginTab | null>(
     setup ? 'register' : null,
   )
+  const [seenVisit, setSeenVisit] = useState(setupVisit)
+  if (setupVisit !== seenVisit) {
+    setSeenVisit(setupVisit)
+    setTab('register')
+  }
   const tab: LoginTab =
     chosenTab ?? (setupStatus.data?.needs_setup ? 'register' : 'sign-in')
   const isRegister = tab === 'register'
@@ -176,6 +183,7 @@ export function LoginScreen({
           <>
             <div hidden={showRestore}>
               <RegisterForm
+                key={setup}
                 onSwitchToSignIn={() => setTab('sign-in')}
                 initialSetupToken={setup ?? ''}
               />
@@ -210,6 +218,7 @@ export function LoginScreen({
               <div hidden={!showRestore}>
                 <Suspense fallback={<PageSpinner />}>
                   <RestorePreflight
+                    key={setup}
                     active={showRestore}
                     initialSetupToken={setup ?? ''}
                     onBack={() => {

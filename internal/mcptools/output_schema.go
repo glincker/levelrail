@@ -3,6 +3,7 @@ package mcptools
 import (
 	_ "embed"
 	"encoding/json"
+	"reflect"
 	"slices"
 	"sync"
 
@@ -38,7 +39,10 @@ func frozenOutputFields(tool string) []string {
 // required/additionalProperties, so adding an API field never grows tools/list
 // and extra fields still validate. Results themselves are unchanged.
 func slimOutputSchema[Out any](tool string) *jsonschema.Schema {
-	full, err := jsonschema.For[Out](nil)
+	// json.RawMessage holds any JSON value, but infers as a byte array.
+	full, err := jsonschema.For[Out](&jsonschema.ForOptions{
+		TypeSchemas: map[reflect.Type]*jsonschema.Schema{reflect.TypeFor[json.RawMessage](): {}},
+	})
 	if err != nil || full == nil {
 		return nil
 	}

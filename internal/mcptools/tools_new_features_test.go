@@ -290,3 +290,20 @@ func TestListAuditLog(t *testing.T) {
 		t.Errorf("query = %v, want limit=10, path, and method to be forwarded", gotQuery)
 	}
 }
+
+func TestListAuditLogObjectDetail(t *testing.T) {
+	session := newTestSession(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode([]apiclient.AuditLogEntryResource{{ID: "a1", Action: "app.delete", Detail: json.RawMessage(`{"app":"web"}`)}})
+	})
+
+	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "list_audit_log", Arguments: map[string]any{}})
+	if err != nil {
+		t.Fatalf("CallTool(list_audit_log) error = %v", err)
+	}
+	var entries []apiclient.AuditLogEntryResource
+	decodeStructured(t, result, &entries)
+	if len(entries) != 1 || string(entries[0].Detail) != `{"app":"web"}` {
+		t.Errorf("entries = %+v, want one entry with an object detail", entries)
+	}
+}

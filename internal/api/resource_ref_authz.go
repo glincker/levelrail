@@ -126,6 +126,11 @@ func (rt *Router) newRefCaller(r *http.Request) (*refCaller, error) {
 		c := m.caller
 		return &c, nil
 	}
+	// A typed nil memo is authMemoBypass: that caller wants a fresh answer.
+	memo, set := r.Context().Value(authMemoKey{}).(*authMemo)
+	if c, ok := r.Context().Value(readCallerKey{}).(refCaller); ok && (!set || memo != nil) {
+		return &c, nil
+	}
 	principalType, principalID, abilities, err := rt.callerPrincipal(r)
 	if err != nil {
 		return nil, fmt.Errorf("resolve caller: %w", err)
@@ -135,6 +140,18 @@ func (rt *Router) newRefCaller(r *http.Request) (*refCaller, error) {
 		return nil, fmt.Errorf("list policies: %w", err)
 	}
 	return &refCaller{principalType: principalType, principalID: principalID, abilities: abilities, policies: policies}, nil
+}
+
+type readCallerKey struct{}
+
+// withReadCaller resolves the caller once for a read that asks about it many times. Never use it
+// on a path that writes: a later policy change is not seen. On error each check resolves for itself.
+func (rt *Router) withReadCaller(r *http.Request) *http.Request {
+	c, err := rt.newRefCaller(r)
+	if err != nil {
+		return r
+	}
+	return r.WithContext(context.WithValue(r.Context(), readCallerKey{}, *c))
 }
 
 // authorizeReadableServices drops the services the caller may not read, the

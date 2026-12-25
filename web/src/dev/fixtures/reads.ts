@@ -5,6 +5,7 @@ import { buildRead } from './buildReads'
 import type { AccountAppearanceBody } from './readTypes'
 import type { AppsSummary } from '../../queries/appPages'
 import type { BackupCoverage } from '../../types/backupCoverage'
+import type { BackupHealth } from '../../types/backupProtection'
 import type { AppMetricsSummary } from '../../types/appsMetrics'
 import type { ChangelogResponse } from '../../queries/changelog'
 import type { DockerHealth } from '../../queries/dockerIntegration'
@@ -186,6 +187,12 @@ const BACKUP_COVERAGE: BackupCoverage = {
   targets: [],
   defaults: { schedule: '0 3 * * *', retain: 7, retain_days: 30 },
   encryption: { enabled: false, key_stored_off_box: false },
+}
+
+const BACKUP_HEALTH: BackupHealth = {
+  resources: [],
+  targets: [],
+  encryption: { enabled: false, codec: '' },
 }
 
 const CREDENTIALS: MyCredentials = { sessions: [], tokens: [] }
@@ -579,6 +586,7 @@ function scopedRead(data: ScenarioData, path: string): unknown {
     case 'alert-history':
       return []
     case 'containers':
+    case 'connections':
       return []
     case 'timeline':
       return { items: [] }
@@ -757,6 +765,11 @@ export function staticRead(data: ScenarioData, path: string): unknown {
       return []
     case '/api/v1/resource-advisor/findings':
       return { generated_at: NOW, findings: [] } satisfies AdvisorFindings
+    case '/api/v1/backups/health':
+      return BACKUP_HEALTH
+    case '/api/v1/node-provisions':
+    case '/api/v1/sleep/schedules':
+      return []
     case '/api/v1/backups/readiness':
       return BACKUP_READINESS
     case '/api/v1/builds/queue':

@@ -163,6 +163,47 @@ func (db *DB) ListAppEvents(ctx context.Context, name string, before *AppEventCu
 		return nil, fmt.Errorf("store: list app events for %q: %w", name, err)
 	}
 	defer func() { _ = rows.Close() }()
+	out, err := scanAppEvents(rows)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// ListRecentAppEvents returns up to perApp newest events of one kind for each named app, newest first, in one statement.
+func (db *DB) ListRecentAppEvents(ctx context.Context, names []string, kind string, perApp int) (map[string][]AppEvent, error) {
+	if len(names) == 0 {
+		return map[string][]AppEvent{}, nil
+	}
+	if perApp <= 0 {
+		perApp = defaultAppEventListLimit
+	}
+	namesJSON, err := json.Marshal(names)
+	if err != nil {
+		return nil, fmt.Errorf("store: marshal app names: %w", err)
+	}
+	rows, err := db.QueryContext(ctx, `
+		SELECT id, app_name, kind, actor, title, detail, keys, created_at FROM (
+			SELECT *, ROW_NUMBER() OVER (PARTITION BY app_name ORDER BY created_at DESC, id DESC) AS rn
+			FROM app_events WHERE kind = ? AND app_name IN (SELECT value FROM json_each(?))
+		) WHERE rn <= ? ORDER BY app_name, created_at DESC, id DESC
+	`, kind, string(namesJSON), perApp)
+	if err != nil {
+		return nil, fmt.Errorf("store: list recent app events: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	events, err := scanAppEvents(rows)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string][]AppEvent{}
+	for _, e := range events {
+		out[e.AppName] = append(out[e.AppName], e)
+	}
+	return out, nil
+}
+
+func scanAppEvents(rows *sql.Rows) ([]AppEvent, error) {
 	var out []AppEvent
 	for rows.Next() {
 		var (

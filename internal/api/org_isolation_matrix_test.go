@@ -201,7 +201,7 @@ func orgProbe(rt *Router, paths []string, mutate func(*http.Request)) map[string
 var orgInstanceFamilies = strings.Fields(`
 event-webhook-intake plugin-uses plugin-config plugin-diagnostics plugin-channel-kinds
 addons agent-activity agent-update agents ai alert-defaults auth-engine bootstrap-scripts docker loki size-presets oncall deploy-freezes aws cloudflare hetzner digitalocean hubs alert-history alert-maintenance-windows alert-routes alert-silences alert-templates analysis app-types apply apps
-apps-metrics apps-summary archives assets audit-log backup-targets backups benchmarks bitbucket-app build build-cache build-guardrails builders
+apps-metrics apps-summary archives assets audit-log tracking backup-targets backups benchmarks bitbucket-app build build-cache build-guardrails builders
 build-limits builds cdn certificates changelog ci cleanup cloud cloud-accounts clusters compliance compose connections control-plane costs dashboards database-catalog
 database-engines database-migrations database-versions databases deploy-policies deploy-targets deployments deploys diagnose dns dockerhub doctor domains
 environments external-apps event-webhook-deliveries event-webhook-types event-webhooks export webhook-deliveries external-databases field-descriptors firewall fleet-audit start-order

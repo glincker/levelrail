@@ -114,6 +114,7 @@ var deployCallExempt = map[string]string{
 	"docker_integration.go:Router.handleImageStatus":            "only resolves a digest, deploys nothing",
 	"alert_actions.go:Router.runAppRuleAction":                  "automatic alert rule recovery redeploys the current image; recovery paths stay ungated",
 	"deploys.go:Router.executeConfirmedDeploy":                  "the shared executor; every operator caller gates before it",
+	"base_image_auto.go:Router.baseAutoRollback":                "recovery path stays ungated",
 }
 
 // TestEnvContractDeploy_EveryDeployCallerIsGatedOrExempt fails when a function that deploys an

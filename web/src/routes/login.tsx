@@ -65,9 +65,25 @@ export const Route = createFileRoute('/login')({
 })
 
 function LoginPage() {
-  const [setup] = useState(() => setupTokenFromHash(window.location.hash))
+  // visit counts reopened links, so the same token still brings setup back.
+  const [setup, setSetup] = useState(() => ({
+    token: setupTokenFromHash(window.location.hash),
+    visit: 0,
+  }))
   useEffect(() => {
-    if (setup) {
+    const take = () => {
+      const token = setupTokenFromHash(window.location.hash)
+      if (token) {
+        setSetup((prev) => ({ token, visit: prev.visit + 1 }))
+      }
+    }
+    window.addEventListener('hashchange', take)
+    return () => {
+      window.removeEventListener('hashchange', take)
+    }
+  }, [])
+  useEffect(() => {
+    if (setup.token) {
       window.history.replaceState(
         null,
         '',
@@ -133,7 +149,8 @@ function LoginPage() {
   } = Route.useSearch()
   return (
     <LoginScreen
-      setup={setup}
+      setup={setup.token}
+      setupVisit={setup.visit}
       sessionLink={hashLink ?? sessionLink}
       onDismissSessionLink={() => {
         setHashLink(undefined)

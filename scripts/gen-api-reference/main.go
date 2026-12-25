@@ -51,6 +51,8 @@ func parseRoutes(dir string) ([]route, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Routes registered next to their handlers, outside routes*.go.
+	files = append(files, filepath.Join(dir, "job_health.go"))
 	sort.Strings(files)
 	var out []route
 	for _, f := range files {

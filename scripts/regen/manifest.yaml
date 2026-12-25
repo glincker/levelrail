@@ -8,7 +8,7 @@ entries:
     kind: generator
     run: ["go:./scripts/gen-api-reference"]
     check_run: ["go:./scripts/gen-api-reference", "--check"]
-    inputs: ["internal/api/routes*.go", "brand.yaml", "scripts/gen-api-reference/**", "internal/api/openapi_response_schemas.json"]
+    inputs: ["internal/api/routes*.go", "internal/api/job_health.go", "brand.yaml", "scripts/gen-api-reference/**", "internal/api/openapi_response_schemas.json"]
     outputs: ["docs/api-reference.md", "internal/api/openapi_gen.go", "docs/public/openapi.json"]
     deterministic: content
 

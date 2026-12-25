@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -246,9 +245,8 @@ func (rt *Router) handleCreateTrackingConnection(w http.ResponseWriter, r *http.
 	if !ok {
 		return
 	}
-	var req createTrackingConnectionRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, trackingMaxBody)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[createTrackingConnectionRequest](w, r, trackingMaxBody)
+	if !ok {
 		return
 	}
 	info, found := tracking.Lookup(req.Provider)

@@ -30,23 +30,27 @@ func (rt *Router) cleanStopAttentionItems(r *http.Request, abilities []string) [
 		return nil
 	}
 	threshold := rt.stopSettingInt(ctx, runtimesettings.KeyCleanStopAttentionForced)
-	var items []attention.Item
+	var names []string
 	for _, svc := range apps {
-		if store.IsCanaryService(svc.Name) || !canSee(svc.Name) {
-			continue
+		if !store.IsCanaryService(svc.Name) && canSee(svc.Name) && rt.stopsMeasured(svc) {
+			names = append(names, svc.Name)
 		}
-		s, err := rt.stopSummary(ctx, svc)
-		if err != nil {
-			rt.logger.Warn("api: attention feed: read stops failed", slog.String("name", svc.Name), slog.String("error", err.Error()))
-			continue
-		}
+	}
+	events, err := rt.appEvents().ListRecentAppEvents(ctx, names, store.AppEventContainerStop, rt.stopSettingInt(ctx, runtimesettings.KeyCleanStopWindow))
+	if err != nil {
+		rt.logger.Warn("api: attention feed: read stops failed", slog.String("error", err.Error()))
+		return nil
+	}
+	var items []attention.Item
+	for _, name := range names {
+		s := cleanstop.Summarize(cleanstop.FromEvents(events[name]))
 		if s.State != cleanstop.StateForced || s.Forced < threshold {
 			continue
 		}
-		it := feedItem(attention.Warning, attention.KindForcedStop, svc.Name,
+		it := feedItem(attention.Warning, attention.KindForcedStop, name,
 			fmt.Sprintf("killed on %d of its last %d stops", s.Forced, s.Stops),
-			map[string]string{"app": svc.Name, "forced": strconv.Itoa(s.Forced), "stops": strconv.Itoa(s.Stops)})
-		it.Link = "/apps/" + svc.Name + "/services"
+			map[string]string{"app": name, "forced": strconv.Itoa(s.Forced), "stops": strconv.Itoa(s.Stops)})
+		it.Link = "/apps/" + name + "/services"
 		items = append(items, it)
 	}
 	return items

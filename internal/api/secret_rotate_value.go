@@ -99,7 +99,7 @@ func (rt *Router) handleRotateSecretValue(w http.ResponseWriter, r *http.Request
 	if rt.callerHasAbility(r, AbilityRoot) {
 		if err := state.engine.ReleaseRotated(r.Context(), name, key); err != nil {
 			rt.logger.Error("api: rotate secret value: update released settings failed", slog.String("name", name), slog.String("key", key), slog.String("error", err.Error()))
-			writeError(w, http.StatusInternalServerError, "the value was rotated, but the settings of the last release still hold the old one: deploy the app to replace it")
+			rt.partialFailure(w, "the value was rotated, but the settings of the last release still hold the old one: deploy the app to replace it")
 			return
 		}
 	}

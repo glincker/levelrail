@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -122,9 +121,13 @@ func (rt *Router) handleSetComposeProfiles(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
-	var req setComposeProfilesRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req); err != nil || req.Profiles == nil {
-		writeError(w, http.StatusBadRequest, "send {\"profiles\": [...]}; an empty list turns every profile off")
+	const badProfiles = "send {\"profiles\": [...]}; an empty list turns every profile off"
+	req, ok := decodeJSON[setComposeProfilesRequest](w, r, 4<<10, decodeMessage(badProfiles))
+	if !ok {
+		return
+	}
+	if req.Profiles == nil {
+		writeError(w, http.StatusBadRequest, badProfiles)
 		return
 	}
 	profiles := make([]string, 0, len(req.Profiles))

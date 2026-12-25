@@ -3,7 +3,6 @@ package api
 import (
 	"cmp"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -537,9 +536,8 @@ func (rt *Router) memoryLimitsProblem(ctx context.Context, req memoryLimitsReque
 // Each app gets its own access, lock, quota and usage check, and one refusal never stops the rest.
 // A running container takes the limit at once without a restart.
 func (rt *Router) handleSetFleetMemoryLimits(w http.ResponseWriter, r *http.Request) {
-	var req memoryLimitsRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[memoryLimitsRequest](w, r, 1<<20)
+	if !ok {
 		return
 	}
 	if msg := rt.memoryLimitsProblem(r.Context(), req); msg != "" {

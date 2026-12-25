@@ -68,7 +68,6 @@ var envWriteExempt = map[string]string{ //nolint:gosec // function names and rea
 	"apps_connections.go:Router.createAppConnection":              "adds or repoints a database link, never removes a key",
 	"apps_vault_env.go:Router.handleSetAppVaultEnv":               "adds a reference, never removes a key; a plain home of the same key stays until it is unset",
 	"apps_create.go:Router.saveNewOnly":                           "reviewed safe: creates a new app only, the revision check refuses an existing row, so no contracted env is touched",
-	"canary.go:Router.handleStartCanary":                          "reviewed safe: saves a new canary clone app, which has no contract and leaves the stable app's env alone",
 	"cloud_do_oauth.go:Router.doOAuthAccessToken":                 "cloud account token slot, not an app env key",
 	"cloud_do_oauth.go:Router.revokeDOOAuthAccount":               "cloud account token slot, not an app env key",
 	"database_password_rotation.go:dbRotationSecrets.DeleteValue": "UNREVIEWED: empties a database rotation secret slot, not an app env key as far as seen",
@@ -80,6 +79,9 @@ var envWriteExempt = map[string]string{ //nolint:gosec // function names and rea
 	"routes_project_clone_apply.go:Router.saveClonedServiceRow":   "creates a new app, no contract exists yet",
 	"shared_env_rotate.go:rotationBackend.sharedDeleteValue":      "reviewed safe: refuses every key but the grace-window previous copy that rotation itself wrote",
 	"secret_rotation_policies.go:rotationBackend.DeleteValue":     "reviewed safe: rotation drops a value only after the policy has replaced the key with a new one",
+	"canary.go:Router.runCanary":                                  "writes a new clone only, removes no key",
+	"database_links.go:Router.replaceDatabaseLink":                "repoints a key, removes none",
+	"database_password_copies.go:Router.linkPasswordCopies":       "repoints a key, removes none",
 }
 
 func TestEveryEnvWritingFunctionIsGuardedOrExempt(t *testing.T) {

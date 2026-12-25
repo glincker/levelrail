@@ -411,6 +411,10 @@ func (rt *Router) languageFleet(r *http.Request, fetchRepos bool) (languageFleet
 		return rt.languageVersions.lastChecked(a).Compare(rt.languageVersions.lastChecked(b))
 	})
 
+	// Resolved once, before the workers: a caller record is not safe to share between them.
+	readable := rt.allowedApps(r, AbilityReadSensitive, names)
+	sources := rt.languageSourceApps(ctx)
+
 	bounded, cancel := context.WithTimeout(ctx, rt.languageSeconds(ctx, runtimesettings.KeyLanguageVersionListTimeout))
 	defer cancel()
 	maxFailures := int32(rt.runtimeSettings.Int(ctx, runtimesettings.KeyLanguageVersionMaxFailures)) //nolint:gosec // range checked setting
@@ -425,7 +429,8 @@ func (rt *Router) languageFleet(r *http.Request, fetchRepos bool) (languageFleet
 			defer func() { <-sem; wg.Done() }()
 			fetch := fetchRepos && bounded.Err() == nil && failures.Load() < maxFailures
 			var failed bool
-			items[i], failed = rt.languageFleetItem(bounded, r, byName[name], fetch)
+			noSource := sources != nil && !sources[name]
+			items[i], failed = rt.languageFleetItem(bounded, r, byName[name], slices.Contains(readable, name), noSource, fetch)
 			if failed {
 				failures.Add(1)
 			}
@@ -452,13 +457,16 @@ func (rt *Router) languageFleet(r *http.Request, fetchRepos bool) (languageFleet
 
 // languageFleetItem reads one app, and its repository only when the image and build
 // record name no language and the caller may read the app's sensitive data.
-func (rt *Router) languageFleetItem(wait context.Context, r *http.Request, svc store.DesiredService, fetch bool) (languageApp, bool) {
+func (rt *Router) languageFleetItem(wait context.Context, r *http.Request, svc store.DesiredService, readable, noSource, fetch bool) (languageApp, bool) {
 	ctx := r.Context()
 	env, record, ref, note := rt.languageImageFindings(ctx, svc)
 	var repo languageRepo
 	if !hasLanguage(env, record, ref) {
-		denied, err := rt.firstDeniedRef(r, AbilityReadSensitive, appRefs([]string{svc.Name}))
-		if err == nil && denied == nil {
+		switch {
+		case !readable:
+		case noSource:
+			repo = languageRepo{read: true, reason: repoFixNoSource}
+		default:
 			repo = rt.languageRepoRead(wait, r, svc.Name, fetch)
 		}
 		if !repo.read {
@@ -476,6 +484,23 @@ func (rt *Router) handleListLanguageVersions(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// languageSourceApps names the apps with a git source, or nil when that is unknown and each app must be asked.
+func (rt *Router) languageSourceApps(ctx context.Context) map[string]bool {
+	if rt.gitSources == nil {
+		return nil
+	}
+	list, err := rt.gitSources.ListGitSources(ctx)
+	if err != nil {
+		rt.logger.Warn("api: language versions: list git sources failed", slog.String("error", err.Error()))
+		return nil
+	}
+	out := make(map[string]bool, len(list))
+	for _, s := range list {
+		out[s.ServiceName] = true
+	}
+	return out
 }
 
 // languageVersionAttentionItems is one item per language past end of life. It reads

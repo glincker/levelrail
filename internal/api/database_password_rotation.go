@@ -222,9 +222,22 @@ func rotationResource(p dbrotate.Preview, now time.Time) databasePasswordRotatio
 
 // visibleApps drops apps the caller may not read, so the preview never names them.
 func (rt *Router) visibleApps(r *http.Request, names []string) []string {
+	return rt.allowedApps(r, AbilityRead, names)
+}
+
+// allowedApps keeps the names the caller holds ability on, resolving the caller once for all of them.
+func (rt *Router) allowedApps(r *http.Request, ability string, names []string) []string {
 	out := []string{}
+	if len(names) == 0 {
+		return out
+	}
+	c, err := rt.newRefCaller(r)
+	if err != nil {
+		rt.logger.Warn("api: resolve caller for app list failed", slog.String("error", err.Error()))
+		return out
+	}
 	for _, n := range names {
-		denied, err := rt.firstDeniedRef(r, AbilityRead, appRefs([]string{n}))
+		denied, err := rt.firstDeniedRefFor(r.Context(), c, ability, appRefs([]string{n}))
 		if err == nil && denied == nil {
 			out = append(out, n)
 		}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
@@ -21,8 +22,29 @@ type servedCertificateResource struct {
 	Status   string    `json:"status"`
 }
 
-// tlsSnapshot loads the effective TLS ownership state for this request.
+type tlsSnapshotKey struct{}
+
+type tlsSnapshotMemo struct {
+	once sync.Once
+	snap tlsowner.Snapshot
+}
+
+// withTLSSnapshotMemo makes read-only annotators of one request share a single TLS snapshot.
+func withTLSSnapshotMemo(ctx context.Context) context.Context {
+	return context.WithValue(ctx, tlsSnapshotKey{}, &tlsSnapshotMemo{})
+}
+
 func (rt *Router) tlsSnapshot(ctx context.Context) tlsowner.Snapshot {
+	m, ok := ctx.Value(tlsSnapshotKey{}).(*tlsSnapshotMemo)
+	if !ok {
+		return rt.loadTLSSnapshot(ctx)
+	}
+	m.once.Do(func() { m.snap = rt.loadTLSSnapshot(ctx) })
+	return m.snap
+}
+
+// tlsSnapshot loads the effective TLS ownership state for this request.
+func (rt *Router) loadTLSSnapshot(ctx context.Context) tlsowner.Snapshot {
 	var settings tlsowner.SettingsReader
 	if rt.ingressSettings != nil {
 		settings = rt.ingressSettings
