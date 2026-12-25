@@ -944,6 +944,11 @@ func (rt *Router) handleResetDatabaseBranch(w http.ResponseWriter, r *http.Reque
 		writeBranchBlock(w, store.ErrDatabaseBranchProtected)
 		return
 	}
+	// Reset tears the branch down first, and a reserved name could not be created again.
+	if store.ServiceNameNamespaceProblem(b.DatabaseName) != "" {
+		writeError(w, http.StatusConflict, "this branch name is reserved and cannot be recreated, so it was not reset")
+		return
+	}
 	if kids, err := bs.ListDatabaseBranchesByParent(r.Context(), b.DatabaseName); err != nil || hasLiveBranch(kids) {
 		writeError(w, http.StatusConflict, "branch has children; delete or promote them first")
 		return

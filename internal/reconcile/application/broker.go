@@ -398,6 +398,9 @@ func (c *Controller) brokerSecrets(ctx context.Context, routes []store.AppBroker
 	if c.secretResolver == nil {
 		return nil, "BrokerSecretMissing", errors.New("no secret resolver is configured")
 	}
+	if err := c.refuseReservedSecretOwner(); err != nil {
+		return nil, "BrokerApplyFailed", err
+	}
 	out := make(map[string]string, len(routes))
 	for _, r := range routes {
 		ok, err := c.secretResolver.Exists(ctx, c.serviceName, r.SecretName)

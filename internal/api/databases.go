@@ -416,6 +416,10 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 			rt.writeDatabaseNameTaken(w, r, "a database with this name already exists", req.Name)
 			return false
 		}
+		if errors.Is(err, store.ErrInvalidServiceName) {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return false
+		}
 		rt.logger.Error("api: create database failed", slog.String("error", err.Error()), slog.String("name", req.Name))
 		writeError(w, http.StatusInternalServerError, "internal error")
 		return false

@@ -1175,3 +1175,12 @@ func TestPausedScheduleKeepsConfig(t *testing.T) {
 		t.Errorf("missing volume error = %v, want ErrServiceVolumeBackupNotFound", err)
 	}
 }
+
+func TestCreateDesiredDatabase_RefusesReservedName(t *testing.T) {
+	t.Parallel()
+	db := openTestDB(t)
+	err := db.CreateDesiredDatabase(context.Background(), DesiredDatabase{Name: "vault", Engine: EnginePostgres, Version: "16"})
+	if !errors.Is(err, ErrInvalidServiceName) {
+		t.Fatalf("create = %v, want ErrInvalidServiceName", err)
+	}
+}
