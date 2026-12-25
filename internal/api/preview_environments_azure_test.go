@@ -135,11 +135,12 @@ func TestAzurePullRequest_Refusals(t *testing.T) {
 		status   string
 		gets     int
 		comments int
+		statuses int // a held fork gets one pending "waiting for approval" status
 	}{
 		{name: "wrong secret", body: created, secret: "nope", code: http.StatusUnauthorized},
-		{name: "fork named by the API only", body: created, code: http.StatusOK, status: store.PreviewStatusAwaitingApproval, gets: 1, comments: 1,
+		{name: "fork named by the API only", body: created, code: http.StatusOK, status: store.PreviewStatusAwaitingApproval, gets: 1, comments: 1, statuses: 1,
 			setup: func(_ *testing.T, _ *store.DB, f *fakeAzurePullRequests) { f.pr.HeadRepo = "Mallory/app" }},
-		{name: "fork whose repository is gone", body: created, code: http.StatusOK, status: store.PreviewStatusAwaitingApproval, gets: 1, comments: 1,
+		{name: "fork whose repository is gone", body: created, code: http.StatusOK, status: store.PreviewStatusAwaitingApproval, gets: 1, comments: 1, statuses: 1,
 			setup: func(_ *testing.T, _ *store.DB, f *fakeAzurePullRequests) { f.pr.HeadRepo = "" }},
 		{name: "team scoped source never uses the connection", body: created, code: http.StatusOK, status: store.PreviewStatusAwaitingApproval,
 			setup: func(t *testing.T, db *store.DB, _ *fakeAzurePullRequests) {
@@ -169,8 +170,13 @@ func TestAzurePullRequest_Refusals(t *testing.T) {
 			if p := azurePreview(t, db); p != nil {
 				got = p.Status
 			}
-			if got != tc.status || f.gets != tc.gets || len(f.prComments.comments) != tc.comments || len(f.commit) != 0 {
+			if got != tc.status || f.gets != tc.gets || len(f.prComments.comments) != tc.comments || len(f.commit) != tc.statuses {
 				t.Fatalf("preview = %q, lookups = %d, comments = %d, statuses = %d", got, f.gets, len(f.prComments.comments), len(f.commit))
+			}
+			for _, c := range f.commit {
+				if c.State != azuredevops.StatusPending {
+					t.Fatalf("held fork status = %+v, want pending", c)
+				}
 			}
 		})
 	}

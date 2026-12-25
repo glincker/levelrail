@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -75,11 +76,14 @@ func TestOfflineNodeRefusesLifecycleRequests(t *testing.T) {
 // A rollback keeps the older contract: it is saved at once and shows as pending.
 func TestOfflineNodeRollbackQueueOverrideRecordsPending(t *testing.T) {
 	rt, db, cookie := seedOfflineNodeApp(t)
+	// A rollback may only name an image this app has run.
+	seedTarget(t, db, store.DeployAttempt{ID: "dep_old", Image: "levelrail/web:0"})
 	rec := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/deploys", `{"image":"levelrail/web:0","rollback":true,"queue_while_offline":true}`))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("status = %d, want 202, body = %s", rec.Code, rec.Body.String())
 	}
 	attempts, err := db.ListDeployAttempts(context.Background(), "web")
+	attempts = slices.DeleteFunc(attempts, func(a store.DeployAttempt) bool { return a.ID == "dep_old" })
 	if err != nil || len(attempts) != 1 {
 		t.Fatalf("attempts = %v, err = %v", attempts, err)
 	}

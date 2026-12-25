@@ -10,8 +10,8 @@ func (rt *Router) registerDeployGateRoutes(mux *http.ServeMux) {
 	// Deploy tier, like auto-rollback: these thresholds decide when a
 	// release takes traffic and when it is rolled back.
 	mux.HandleFunc("PUT /api/v1/apps/{name}/deploy-safety", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handlePutDeploySafety))
-	// Read on the source and deploy on each target are checked in the handler.
-	mux.HandleFunc("POST /api/v1/apps/{name}/settings/copy", rt.requireAbility(AbilityDeploy, rt.handleCopyAppSettings))
+	// Deploy on the source app; the handler also checks read on it and deploy on each target.
+	mux.HandleFunc("POST /api/v1/apps/{name}/settings/copy", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCopyAppSettings))
 	mux.HandleFunc("GET /api/v1/apps/{name}/watch", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppWatch))
 	mux.HandleFunc("POST /api/v1/apps/{name}/watch/stop", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleStopAppWatch))
 	mux.HandleFunc("GET /api/v1/apps/{name}/rollback-targets", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListRollbackTargets))

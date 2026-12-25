@@ -298,7 +298,7 @@ func spreadRestartSchedule(expr, app string, window int) (shifted string, ok boo
 // authorized, checked and written on its own.
 func (rt *Router) handleCopyAppSettings(w http.ResponseWriter, r *http.Request) {
 	ctx, from := r.Context(), r.PathValue("name")
-	// The route asks for deploy; the source itself only has to be readable.
+	// The route asks for deploy on the source; reading its settings is checked on its own here.
 	if !rt.authorizeRefs(w, r, AbilityRead, refDenial{http.StatusForbidden, "needs " + AbilityRead + " on the source app"}, appRef(from)) {
 		return
 	}

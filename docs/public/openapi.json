@@ -74728,7 +74728,7 @@
     },
     "/api/v1/apps/{name}/settings/copy": {
       "post": {
-        "description": "Read on the source and deploy on each target are checked in the handler.\n\nRequires the `deploy` ability.",
+        "description": "Deploy on the source app; the handler also checks read on it and deploy on each target.\n\nRequires the `deploy` ability.",
         "operationId": "handleCopyAppSettings",
         "parameters": [
           {
@@ -74818,7 +74818,7 @@
             ]
           }
         ],
-        "summary": "Read on the source and deploy on each target are checked in the handler.",
+        "summary": "Deploy on the source app; the handler also checks read on it and deploy on each target.",
         "tags": [
           "Apps CRUD / Lifecycle / Deploy"
         ],

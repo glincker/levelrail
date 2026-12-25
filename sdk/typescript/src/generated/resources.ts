@@ -389,7 +389,7 @@ export function createResources(op: Bind) {
       containerFilesWrite: op("handleContainerFilesWrite"),
       /** Convert Env To Secret Requires `write:sensitive`. POST /api/v1/apps/{name}/env/{key}/convert-to-secret */
       convertEnvToSecret: op("handleConvertEnvToSecret"),
-      /** Read on the source and deploy on each target are checked in the handler. Requires `deploy`. POST /api/v1/apps/{name}/settings/copy */
+      /** Deploy on the source app; the handler also checks read on it and deploy on each target. Requires `deploy`. POST /api/v1/apps/{name}/settings/copy */
       copyAppSettings: op("handleCopyAppSettings"),
       /** Alerting: threshold and crashloop rules scoped to one app, fanned through a *alerting.DB when configured (s... Requires `write`. POST /api/v1/apps/{name}/alerts */
       createAlertRule: op("handleCreateAlertRule"),
