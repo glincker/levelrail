@@ -49,7 +49,19 @@ for f in "${CHANGED_FILES[@]}"; do
 	fi
 done
 
-has_go() { compgen -G "$1/*.go" >/dev/null; }
+# Builtins only in the per-file paths: a fork per file is minutes on big diffs.
+declare -A HAS_GO=() LITERAL_NAMES=()
+FIXED_NAMES=()
+has_go() {
+	if [ -z "${HAS_GO[$1]:-}" ]; then
+		if compgen -G "$1/*.go" >/dev/null; then HAS_GO[$1]=y; else HAS_GO[$1]=n; fi
+	fi
+	[ "${HAS_GO[$1]}" = y ]
+}
+parent_dir() { # path; result in DIR
+	DIR=.
+	if [[ "$1" == */* ]]; then DIR="${1%/*}"; fi
+}
 
 module_path="$(head -n1 go.mod | awk '{print $2}')"
 declare -A SEED_DIRS=() TEST_SEED_DIRS=() KIT_IMPORTS=()
@@ -109,11 +121,13 @@ for f in "${CHANGED_FILES[@]}"; do
 		continue
 		;;
 	*_test.go)
-		add_seed "$(dirname "$f")" test
+		parent_dir "$f"
+		add_seed "$DIR" test
 		continue
 		;;
 	*.go)
-		add_seed "$(dirname "$f")"
+		parent_dir "$f"
+		add_seed "$DIR"
 		continue
 		;;
 	.github/* | adr/* | web/*) continue ;;
@@ -132,9 +146,11 @@ for f in "${CHANGED_FILES[@]}"; do
 	# A non-Go file under a package dir (embedded schema, SQL, testdata) is
 	# part of that package. Markdown there is almost always prose.
 	if [[ "$f" != *.md ]]; then
-		dir="$(dirname "$f")"
+		parent_dir "$f"
+		dir="$DIR"
 		while [ "$dir" != "." ] && ! { [ -d "$dir" ] && has_go "$dir"; }; do
-			dir="$(dirname "$dir")"
+			parent_dir "$dir"
+			dir="$DIR"
 		done
 		if [ "$dir" != "." ]; then
 			case "$f" in
@@ -147,20 +163,45 @@ for f in "${CHANGED_FILES[@]}"; do
 	# Outside any package (docs/, root files, proto/): Go files naming it in
 	# a string literal, e.g. a test that reads ../../docs/api-reference.md.
 	# The name must start at a path boundary so ci.md does not match use-any-ci.md.
-	name="$(basename "$f")"
+	name="${f##*/}"
 	[[ "$name" =~ $GENERIC_NAMES ]] && continue
 	if [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]]; then
-		grep_args=(-E -e "[\"\`]([^\"\`]*/)?${name//./\\.}[\"\`]")
+		LITERAL_NAMES[$name]=1
 	else
-		grep_args=(-F -e "$name")
+		FIXED_NAMES+=(-e "$name")
 	fi
-	while IFS= read -r hit; do
-		case "$hit" in
-		*_test.go) add_seed "$(dirname "$hit")" test ;;
-		*) add_seed "$(dirname "$hit")" ;;
-		esac
-	done < <(git grep -l "${grep_args[@]}" -- '*.go' 2>/dev/null || true)
 done
+
+# One scan for all names: a git grep per file does not scale. A literal match is
+# a segment between two quote characters whose last path element is the name.
+grep_hits() {
+	if [ "${#LITERAL_NAMES[@]}" -gt 0 ]; then
+		git grep -a -E -e '["`]' -- '*.go' 2>/dev/null | LC_ALL=C awk '
+			FILENAME != "-" { want[$0] = 1; next }
+			{
+				i = index($0, ":")
+				file = substr($0, 1, i - 1)
+				if (file in seen) next
+				n = split(substr($0, i + 1), part, /["`]/)
+				for (j = 2; j < n; j++) {
+					last = part[j]
+					sub(/.*\//, "", last)
+					if (last in want) { seen[file] = 1; print file; next }
+				}
+			}
+		' <(printf '%s\n' "${!LITERAL_NAMES[@]}") - || true
+	fi
+	if [ "${#FIXED_NAMES[@]}" -gt 0 ]; then
+		git grep -l -F "${FIXED_NAMES[@]}" -- '*.go' 2>/dev/null || true
+	fi
+}
+while IFS= read -r hit; do
+	parent_dir "$hit"
+	case "$hit" in
+	*_test.go) add_seed "$DIR" test ;;
+	*) add_seed "$DIR" ;;
+	esac
+done < <(grep_hits)
 
 if [ "$SEEDS_ONLY" = false ] && [ -f "$GUARDS_FILE" ]; then
 	for f in "${CHANGED_FILES[@]}"; do
