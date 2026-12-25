@@ -175,7 +175,7 @@ Run "levelrail-cli backups targets <subcommand> --help" for its flags.
 
 ## levelrail-cli backups volumes
 
-Subcommands: list, policy, restore
+Subcommands: list, policy, recipe, restore
 
 ```
 Usage:

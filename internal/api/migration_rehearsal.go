@@ -315,6 +315,9 @@ func (rt *Router) rehearsalDatabase(w http.ResponseWriter, r *http.Request, svc 
 		return "", false
 	}
 	noteSecondDatabase(r, name)
+	if !rt.authorizeRefs(w, r, AbilityRoot, notFoundAs(http.StatusForbidden, "this action needs admin on the database"), databaseRef(name)) {
+		return "", false
+	}
 	if !rt.agentMayReachDatabase(r, AbilityRoot, name) {
 		noteDenied(r)
 		writeError(w, http.StatusNotFound, "database not found")

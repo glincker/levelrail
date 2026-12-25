@@ -1,0 +1,57 @@
+{
+  "title": "外部镜像",
+  "description": "每个应用运行的镜像是否仍在其镜像仓库中,以及您是否保留了副本。",
+  "keep": "保留副本",
+  "keepFor": "保留 {{app}} 镜像的副本",
+  "checkNow": "立即检查",
+  "checking": "检查中...",
+  "close": "关闭",
+  "kept": "已保留",
+  "copies": "已保留的副本",
+  "more": "再显示 {{count}} 项",
+  "goneSummary": "{{total}} 个镜像中有 {{gone}} 个已从其仓库消失。请趁本服务器上仍有时保留副本。",
+  "skipped": "{{count}} 个镜像未重新查询(刚检查过或仓库限制了请求)。",
+  "columns": {
+    "app": "应用",
+    "image": "镜像",
+    "source": "来源",
+    "state": "状态",
+    "copy": "副本"
+  },
+  "state": {
+    "available": "可用",
+    "moved": "标签已移动",
+    "gone": "已消失",
+    "not_allowed": "无权限",
+    "rate_limited": "请求受限",
+    "not_checked": "未检查"
+  },
+  "status": {
+    "ready": "就绪",
+    "already_kept": "已保留过",
+    "kept": "已保留",
+    "blocked": "已阻止",
+    "failed": "失败",
+    "not_found": "未找到"
+  },
+  "dialog": {
+    "title": "保留副本",
+    "subtitle": "将每个应用实际运行的镜像复制到您自己的仓库。",
+    "destination": "目标",
+    "builtin": "内置仓库",
+    "planning": "正在生成计划...",
+    "sizeUnknown": "大小未知",
+    "total": "将复制 {{size}} 到 {{registry}}。",
+    "platform": "仅复制本服务器上镜像的平台版本。",
+    "done": "已保留 {{kept}} 个,失败 {{failed}} 个。",
+    "copying": "复制中..."
+  },
+  "remove": {
+    "title": "删除保留的副本",
+    "blocked": "无法删除:{{apps}} 需要它。",
+    "otherApps": "您无法查看的应用",
+    "forgetOnly": "仅删除记录,镜像仍保留在仓库中。",
+    "deletes": "副本将从内置仓库删除。",
+    "confirm": "删除"
+  }
+}

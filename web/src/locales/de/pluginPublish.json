@@ -1,0 +1,15 @@
+{
+  "title": "Eigenes Plugin veröffentlichen",
+  "description": "Ein Plugin mit der CLI erstellen, signieren und listen. Alle Befehle laufen offline und ohne Anmeldung.",
+  "steps": {
+    "create": "Plugin-Ordner anlegen",
+    "validate": "Manifest prüfen, dann das Image hochladen und seinen Digest festschreiben",
+    "publisherKey": "Herausgeberschlüssel erzeugen",
+    "sign": "Manifest signieren",
+    "rootKey": "Separaten Schlüssel für den Index erzeugen",
+    "draft": "Index-Entwurf anlegen",
+    "add": "Plugin zum Entwurf hinzufügen",
+    "signIndex": "Index signieren"
+  },
+  "host": "Levelrail hostet keinen Index. Stellen Sie index.json und jedes Manifest auf Ihrem eigenen HTTPS-Webserver bereit und fügen Sie die Quelle oben mit dem öffentlichen Schlüssel Ihres Index hinzu."
+}

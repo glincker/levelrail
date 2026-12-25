@@ -263,6 +263,9 @@ func (rt *Router) evaluateAutoPromote(ctx context.Context, st autoPromoteStore, 
 		}
 		if p != nil {
 			f.Blocked, ev.detail = true, "target app is protected"
+			if p.Held {
+				ev.detail = p.Reason
+			}
 		}
 	}
 	ev.verdict = core.JudgeAutoPromote(f)

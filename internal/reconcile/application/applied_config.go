@@ -84,12 +84,34 @@ func (c *Controller) confirmApplied(ctx context.Context, containerName string, d
 	if c.applied == nil {
 		return
 	}
+	// The stored candidate counts, not the snapshot in memory, which a control plane restart loses.
+	if c.releasedStore != nil {
+		promoted, err := c.releasedStore.PromoteReleased(ctx, c.serviceName, containerName, time.Now())
+		if err != nil {
+			// The candidate stays, so the next pass promotes it.
+			slog.Warn("reconcile: released settings not promoted", slog.String("service", c.serviceName), slog.String("container", containerName), slog.String("error", err.Error()))
+			return
+		}
+		if promoted {
+			return
+		}
+	}
 	if snap == nil {
-		c.backfillApplied(ctx, containerName, desired)
+		// Saved settings must not be recorded as what runs while they may still wait.
+		if c.releasedErr == nil {
+			c.backfillApplied(ctx, containerName, desired)
+		}
 		return
 	}
-	snap.AppliedAt = time.Now()
-	if err := c.applied.SaveAppliedConfig(ctx, *snap); err != nil {
+	if snap.AppliedAt.IsZero() {
+		snap.AppliedAt = time.Now()
+	}
+	save := c.applied.SaveAppliedConfig
+	if snap.CopyHash != "" && c.releasedStore != nil {
+		save = c.releasedStore.SaveRecreatedConfig
+	}
+	err := save(ctx, *snap)
+	if err != nil {
 		slog.Warn("reconcile: applied config save failed", slog.String("service", c.serviceName), slog.String("container", containerName), slog.String("error", err.Error()))
 		c.unconfirmedMu.Lock()
 		if _, ok := c.unconfirmed[containerName]; !ok {

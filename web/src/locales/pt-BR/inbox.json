@@ -6,6 +6,7 @@
     "reset": "Restaurar padrões",
     "resetToast": "Alertas padrão restaurados",
     "resetError": "Não foi possível restaurar os alertas padrão.",
+    "rootOnly": "Somente uma conta root pode alterar estes alertas.",
     "emptyTitle": "Nenhum alerta padrão",
     "emptyBody": "Os alertas padrão são criados na primeira inicialização. Os que você excluiu continuam excluídos.",
     "toggleLabel": "Ativar {{name}}",

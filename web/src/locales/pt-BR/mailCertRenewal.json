@@ -1,0 +1,98 @@
+{
+  "action": {
+    "start": "Usar um certificado gratuito e mantê-lo renovado",
+    "manage": "Alterar a renovação"
+  },
+  "title": "Certificado gratuito para {{host}}",
+  "subtitle": "Nada muda até você confirmar.",
+  "reading": "Verificando o que é necessário",
+  "needTitle": "O que precisa ser verdade",
+  "needDns": "O nome {{host}} aponta para este servidor, sem um proxy web no meio.",
+  "needPort": "A porta 80 deste servidor é acessível pela internet, ou seu provedor de DNS está conectado.",
+  "needMail": "O servidor de e-mail está em execução. Ele reinicia uma vez.",
+  "checksTitle": "Verificações",
+  "changesTitle": "O que muda",
+  "nothing": "Nada muda.",
+  "none": "nenhum",
+  "autoRenew": "Renovar automaticamente a partir de agora",
+  "autoRenewHint": "Cada certificado novo é testado antes. O antigo fica até o novo funcionar.",
+  "offNote": "A renovação automática é desativada. O certificado atual continua em uso até vencer.",
+  "restartNow": "Reiniciar o servidor de e-mail agora, não só na janela de reinício",
+  "window": "Janela de reinício: {{window}}",
+  "portOpen": "A porta 80 está aberta, eu mesmo verifiquei",
+  "email": "Endereço de contato",
+  "emailHint": "A autoridade certificadora escreve para este endereço.",
+  "admin": "Um administrador precisa iniciar isto, porque altera uma configuração do servidor inteiro.",
+  "start": "Obter e instalar",
+  "turnOff": "Desativar a renovação",
+  "checkAgain": "Verificar de novo",
+  "close": "Fechar",
+  "running": {
+    "ordering": "Aguardando o certificado. Isso pode levar alguns minutos.",
+    "installing": "Instalando e reiniciando o servidor de e-mail."
+  },
+  "leave": "Você pode fechar esta janela, o trabalho continua.",
+  "done": "{{host}} agora apresenta um certificado confiável até {{date}}.",
+  "doneAuto": "Ele é renovado automaticamente.",
+  "doneOnce": "Ele não é renovado automaticamente.",
+  "offDone": "A renovação automática está desativada.",
+  "scheduled": "O certificado está pronto. Ele será instalado quando a janela de reinício abrir: {{date}}.",
+  "replaced": "Outra alteração substituiu esta. Veja o cartão do certificado.",
+  "state": {
+    "on": "Renovado automaticamente",
+    "off": "Não renovado automaticamente",
+    "next": "Próxima renovação: {{date}}",
+    "nextTry": "Próxima tentativa: {{date}}",
+    "waiting": "Um certificado novo aguarda a janela de reinício: {{date}}"
+  },
+  "source": {
+    "self-signed": "Criado pelo próprio servidor de e-mail",
+    "provided": "Seus próprios arquivos",
+    "uploaded": "Enviado",
+    "automatic": "Gratuito, deste servidor"
+  },
+  "check": {
+    "pass": "OK",
+    "warn": "Observação",
+    "fail": "Necessário",
+    "skipped": "Não necessário"
+  },
+  "change": {
+    "certificate": "Certificado",
+    "web_address": "Endereço web do app de e-mail, que abre o webmail nele",
+    "public_certs": "Certificados gratuitos para todos os domínios deste servidor",
+    "stored_certificate": "Certificado armazenado para este nome",
+    "auto_renew": "Renovação automática",
+    "system_mail": "Certificado em que o e-mail do sistema confia",
+    "restart": "Reinício do servidor de e-mail"
+  },
+  "value": {
+    "enabled": "ativado",
+    "disabled": "desativado",
+    "old": "antigo",
+    "new": "novo",
+    "now": "agora",
+    "window": "na janela de reinício",
+    "trusted": "confiável",
+    "untrusted": "não confiável"
+  },
+  "fail": {
+    "own_files": "O app de e-mail usa arquivos de certificado que você colocou. Eles nunca são substituídos. Limpe antes as duas configurações de arquivo do app.",
+    "host_changed": "O nome do servidor de e-mail mudou. Inicie isto de novo para o nome novo.",
+    "locked": "O app de e-mail está bloqueado. Desbloqueie e tente de novo.",
+    "protected": "O app de e-mail tem alterações salvas aguardando aprovação. Peça a aprovação primeiro.",
+    "web_address_removed": "O nome de e-mail não é mais um endereço web do app. Inicie isto de novo para adicioná-lo.",
+    "access_lost": "Quem iniciou isto não pode mais alterar o app de e-mail. Alguém com acesso precisa iniciar de novo.",
+    "order_failed": "A autoridade certificadora não emitiu nenhum certificado.",
+    "certificate_missing": "O certificado não está mais neste servidor. Inicie isto de novo.",
+    "not_answering": "O servidor de e-mail não responde. Inicie o app de e-mail.",
+    "volume": "O servidor que executa o app de e-mail está inacessível ou não consegue salvar um arquivo privado.",
+    "rolled_back": "O servidor de e-mail não iniciou com o certificado novo, então o antigo voltou. Com a renovação automática, uma nova tentativa será feita sozinha; sem ela, inicie de novo.",
+    "rollback_failed": "O certificado novo falhou e o antigo não pôde ser restaurado. Verifique o app de e-mail agora.",
+    "install_failed": "Não foi possível gravar o certificado. O antigo continua em uso. Verifique o espaço livre em disco."
+  },
+  "left": {
+    "web_address": "{{host}} continua sendo um endereço web do app de e-mail e abre o webmail. Para remover, exclua-o nos domínios do app de e-mail ou execute:",
+    "public_certs": "Os certificados gratuitos continuam ativados para todos os domínios deste servidor. Um administrador pode desativá-los nas configurações de domínios e HTTPS ou executar:"
+  }
+}

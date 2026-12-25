@@ -1,0 +1,23 @@
+{
+  "title": "有任务正在运行，升级会将其中断",
+  "item": "{{name}} 的{{kind}}，开始于{{since}}",
+  "resumes": "{{name}} 的{{kind}}，开始于{{since}}，重启后会继续",
+  "hidden_one": "另有 {{count}} 项位于您无权查看的资源上",
+  "hidden_other": "另有 {{count}} 项位于您无权查看的资源上",
+  "whenDone": "完成后升级",
+  "anyway": "仍然升级",
+  "confirmWhenDone": "等待后升级",
+  "waitExplain": "这些任务完成后会自动开始升级到此版本；如果耗时过长，则放弃且不升级。",
+  "cutOffExplain": "重启会中断以下任务：",
+  "waitingStarted": "正在运行的任务完成后将开始升级",
+  "started": "已开始升级",
+  "kind": {
+    "volume_move": "卷迁移",
+    "restore": "恢复",
+    "clone": "复制",
+    "backup": "备份",
+    "data_import": "数据导入",
+    "database_upgrade": "数据库升级",
+    "server_move": "服务器迁移"
+  }
+}

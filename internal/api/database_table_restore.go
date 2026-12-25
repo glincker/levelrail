@@ -18,6 +18,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/dbmask"
+	"github.com/glincker/levelrail/internal/dbsessions"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -466,5 +467,5 @@ func randomTableRestoreID() (string, error) {
 	if _, err := rand.Read(buf); err != nil {
 		return "", fmt.Errorf("api: generate table restore id: %w", err)
 	}
-	return "tbr_" + base64.RawURLEncoding.EncodeToString(buf), nil
+	return dbsessions.TableRestorePrefix + base64.RawURLEncoding.EncodeToString(buf), nil
 }

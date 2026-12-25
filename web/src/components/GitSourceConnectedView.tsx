@@ -1,4 +1,3 @@
-import { absoluteUrl } from '@/lib/utils'
 import { Suspense, lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ExternalLinkGlassIcon } from '@thesvg/ui-react'
@@ -15,6 +14,7 @@ import { RotateWebhookSecretDialog } from './RotateWebhookSecretDialog'
 import { formatDateTime } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+import { serverUrl, useServerBase } from '../lib/serverAddress'
 
 // Lazy: the reliability panel only shows for connected sources, so keep it out of the source route chunk.
 const GitSourceReliability = lazy(() =>
@@ -48,6 +48,7 @@ export function GitSourceConnectedView({
   onEdit: () => void
   onDisconnect: () => void
 }) {
+  const { base } = useServerBase()
   const { t } = useTranslation('gitSource')
   const additional = Object.keys(source.additional_services ?? {})
   const services = Object.keys(source.services ?? {})
@@ -114,7 +115,7 @@ export function GitSourceConnectedView({
       <GitSourceCopyField
         id="git-source-webhook-url-connected"
         label={t('connected.webhookUrl')}
-        value={absoluteUrl(source.webhook_url)}
+        value={serverUrl(base, source.webhook_url)}
         description={t('connected.webhookNote')}
       />
 

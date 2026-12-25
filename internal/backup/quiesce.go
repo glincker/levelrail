@@ -242,7 +242,7 @@ func (q *ContainerQuiescer) Begin(ctx context.Context, serviceName string, p sto
 // thaw unpauses a container, retrying until it works or the container is seen running.
 // Unpausing a running container is an error too, so the error alone does not tell.
 func thaw(ctx context.Context, rt docker.Runtime, p containerPauser, id string) error {
-	return finishHistoryWithRetry(ctx, func() error {
+	return FinishWithRetry(ctx, func() error {
 		err := p.UnpauseContainer(ctx, id)
 		if err == nil {
 			return nil
@@ -270,7 +270,7 @@ func containerRunning(ctx context.Context, rt docker.Runtime, id string) (bool, 
 // one when a deploy or restart replaced it. The hook stays owed when neither is there to run it.
 func (q *ContainerQuiescer) runPostHook(ctx context.Context, rt docker.Runtime, id string, h store.OwedPostHook) error {
 	if running, err := containerRunning(ctx, rt, id); err == nil && !running {
-		if err := finishHistoryWithRetry(ctx, func() (rerr error) {
+		if err := FinishWithRetry(ctx, func() (rerr error) {
 			rt, id, rerr = q.Resolve(ctx, h.ServiceName)
 			return rerr
 		}); err != nil {

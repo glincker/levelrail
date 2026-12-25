@@ -167,7 +167,12 @@
     "sectionLabel": "Mises en sourdine",
     "emptyTitle": "Aucune mise en sourdine active",
     "emptyDescription": "Mettez une alerte en sourdine depuis sa ligne, ou créez une mise en sourdine ici pour un changement planifié.",
-    "createdByWindow": "Maintenance planifiée"
+    "createdByWindow": "Maintenance planifiée",
+    "covers": "Règles d'alerte mises en sourdine maintenant : {{total}}",
+    "needsRoot": "Cela met en sourdine plus que les apps que vous pouvez modifier, le droit root est donc nécessaire. Indiquez plutôt les apps concernées.",
+    "needsWrite": "Vous ne pouvez mettre en sourdine que les alertes des apps que vous pouvez modifier.",
+    "broad": "Large",
+    "windowNeedsRoot": "Une fenêtre pour tout ou pour des nœuds entiers nécessite le droit root."
   },
   "quietBadge": "Alertes en sourdine",
   "linkedDomain": "Appartient à la maintenance de {{domain}}. Modifiez-la là-bas.",

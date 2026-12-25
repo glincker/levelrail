@@ -21,6 +21,7 @@ import { isPrivateHost, urlHost } from '@/lib/urlReachability'
 import { useEmailStatus } from '@/queries/emailSettings'
 import { useInviteDelivery } from '@/queries/inviteDelivery'
 import type { CreateInviteResponse } from '@/queries/invites'
+import { serverUrl, useServerBase } from '../../lib/serverAddress'
 
 // Adds the names a browser resolves only inside one network (bare hostnames, .lan, CGNAT overlays).
 function isLocalOnly(host: string): boolean {
@@ -104,8 +105,9 @@ export function InviteCreatedModal({
 }>) {
   const { t } = useTranslation('connectSetup')
   const [full, setFull] = useState(false)
+  const { base } = useServerBase()
   // An older server can answer with a bare path, which is useless once pasted elsewhere.
-  const link = new URL(invite.link, window.location.origin)
+  const link = new URL(serverUrl(base, invite.link))
   const href = link.href
   const host = urlHost(href) ?? ''
   const localOnly = isLocalOnly(host)

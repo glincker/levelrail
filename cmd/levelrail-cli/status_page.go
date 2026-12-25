@@ -7,7 +7,6 @@ import (
 	"html"
 	"io"
 	"net/url"
-	"strings"
 	"text/tabwriter"
 	"time"
 
@@ -58,6 +57,8 @@ func statusPageUsage(prog string) string {
   %[1]s status-page preview
   %[1]s status-page uptime-report [--month YYYY-MM]
   %[1]s status-page badge <component> [--window 30d|90d] [--format md|html]
+  %[1]s status-page webhooks missed <id>
+  %[1]s status-page webhooks resend <id> [--failed] [--latest|--skip] [--yes]
   %[1]s status-page components list
   %[1]s status-page components add --kind app|domain|check --target T --name PUBLIC_NAME
   %[1]s status-page components set <id> [--group GROUP_ID_OR_NAME] [--description TEXT] [--name PUBLIC_NAME]
@@ -508,10 +509,11 @@ func statusBadgeCommand() apiCmd {
 			if comp == nil {
 				return nil, nil, newValidationError("no status page component %s", pos[0])
 			}
-			prefix := strings.TrimRight(c.BaseURL(), "/") + "/public"
+			base := c.PublicURL(ctx)
+			prefix := base + "/public"
 			pageURL := prefix + "/status"
 			if settings.PublicPath != "" {
-				pageURL = strings.TrimRight(c.BaseURL(), "/") + settings.PublicPath
+				pageURL = base + settings.PublicPath
 			}
 			if settings.CustomDomain != "" {
 				prefix = domainURLBuilder(ctx, c)(settings.CustomDomain)

@@ -1,0 +1,50 @@
+{
+  "title": "Sauberes Beenden",
+  "loadError": "Stopp-Ergebnisse konnten nicht geladen werden: {{error}}",
+  "state": {
+    "forced": "Bei {{forced}} der letzten {{stops}} Stopps zwangsweise beendet.",
+    "clean": "Der letzte Stopp war sauber.",
+    "no_data": "Noch kein Stopp erfasst.",
+    "not_measured": "Auf diesem Server nicht gemessen."
+  },
+  "reason": {
+    "no_handler": "Die App reagiert nicht auf das Stoppsignal. Sie braucht einen kleinen Init-Prozess.",
+    "slow_handler": "Die App braucht zum Beenden mehr Zeit, als sie bekommt. Eine längere Wartezeit verlängert Deployments.",
+    "shell_wrapper": "Eine Shell führt den Startbefehl aus und gibt das Stoppsignal nicht weiter. Setzen Sie exec vor den letzten Befehl.",
+    "unknown": "Der Grund ist unbekannt, daher wird nichts automatisch geändert.",
+    "init_first": "Die App hat auf Anforderung nicht angehalten. Als erster Prozess ignoriert sie das Signal möglicherweise, daher wird zuerst ein kleiner Init-Prozess versucht.",
+    "unmeasured": "Die längere Wartezeit wurde noch nicht gemessen. Starten oder deployen Sie die App zuerst neu."
+  },
+  "plan": {
+    "init": "Init-Prozess: {{from}} auf {{to}}. Die App startet zum Messen neu.",
+    "stop_timeout": "Wartezeit beim Stoppen: {{from}} s auf {{to}} s. Die App startet zum Messen neu."
+  },
+  "fix": "Beheben und prüfen",
+  "checking": "Nächster Stopp wird geprüft",
+  "check": {
+    "checking": "Nächster Stopp wird geprüft",
+    "fixed": "Sauber in {{seconds}} s beendet.",
+    "put_back": "Die App wurde weiterhin beendet, der alte Wert wurde wiederhergestellt.",
+    "kept": "Die neue Einstellung ist gespeichert, aber die Prüfung wurde nicht abgeschlossen.",
+    "failed": "Die Prüfung ist fehlgeschlagen. Sehen Sie in der Zeitleiste der App nach."
+  },
+  "confirm": {
+    "title": "{{app}} reparieren und neu starten?",
+    "replacements": "Der Container wird zweimal ersetzt, dreimal, wenn der alte Wert wiederhergestellt wird.",
+    "downtime": "Eine App mit nur einer Replik ist während des Ersetzens nicht erreichbar."
+  },
+  "list": {
+    "title": "Wie Apps stoppen",
+    "loading": "Stoppverhalten wird geladen",
+    "retry": "Erneut versuchen",
+    "empty": "Noch keine App vorhanden.",
+    "forced": "Beim letzten Stopp erzwungen ({{forced}} von {{stops}})",
+    "clean": "Sauber",
+    "no_data": "Noch kein Stopp erfasst",
+    "not_measured": "Nicht gemessen",
+    "seconds": "{{seconds}} s",
+    "fix": "In der App beheben",
+    "fixName": "Stoppverhalten von {{app}} beheben",
+    "showMore": "{{count}} weitere anzeigen"
+  }
+}

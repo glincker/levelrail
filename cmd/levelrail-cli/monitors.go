@@ -178,7 +178,7 @@ func printPingLine(w io.Writer, c *Client, m apiclient.Monitor) {
 	if m.PingPath == "" {
 		return
 	}
-	_, _ = fmt.Fprintf(w, "ping (shown once): curl -fsS -m 10 --retry 3 %s%s\n", strings.TrimRight(c.BaseURL(), "/"), m.PingPath)
+	_, _ = fmt.Fprintf(w, "ping (shown once): curl -fsS -m 10 --retry 3 %s%s\n", c.PublicURL(context.Background()), m.PingPath)
 }
 
 func monitorsRotateCommand() apiCmd {

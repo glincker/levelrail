@@ -488,6 +488,10 @@ func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.Des
 	}
 	// Read before Deploy, which records its own newest attempt.
 	recreate := rt.redeployNeedsRecreate(ctx, existing)
+	held, err := rt.matchingCopy(ctx, existing)
+	if err != nil {
+		return store.DesiredService{}, fmt.Errorf("deploy: check released settings of %q: %w", existing.Name, err)
+	}
 	trigger := rt.imageTrigger(ctx, existing, opts.pull, opts.reason)
 	trigger.RerunOf, trigger.Rollback, trigger.BeforeSave = opts.rerunOf, opts.rollback, opts.beforeSave
 	if opts.claimedRollback {
@@ -503,13 +507,24 @@ func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.Des
 	if err != nil {
 		return store.DesiredService{}, err
 	}
+	restart := rt.apps.RestartService
+	// A stopped app whose copy already holds what was approved keeps it, so a later edit still waits.
+	if updated.Image == existing.Image && updated.Suspended && held != nil && !existing.EnvDirty {
+		same, err := rt.releaseUnchanged(ctx, updated)
+		if err != nil {
+			return store.DesiredService{}, fmt.Errorf("deploy: compare %q with its last release: %w", existing.Name, err)
+		}
+		if same {
+			restart = rt.restartKeepingPending
+		}
+	}
 	// Same image means the same container name, so an exited container would be
 	// restarted with its old env behind the crash backoff. Recreate only when
 	// the app is broken or its env changed; a healthy unchanged app is left alone.
 	if updated.Image == existing.Image && recreate {
 		// Hashed before the restart, so a change made meanwhile never counts as applied.
 		mark := rt.newRecreateMark(ctx, updated)
-		if err := rt.apps.RestartService(ctx, existing.Name); err != nil {
+		if err := restart(ctx, existing.Name); err != nil {
 			return store.DesiredService{}, fmt.Errorf("deploy: recreate %q for redeploy: %w", existing.Name, err)
 		}
 		if fresh, err := rt.apps.GetDesiredService(ctx, existing.Name); err == nil {

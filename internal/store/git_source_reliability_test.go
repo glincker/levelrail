@@ -1,6 +1,7 @@
 package store
 
 import (
+	"errors"
 	"testing"
 	"time"
 )
@@ -49,5 +50,45 @@ func TestGitSourceReliabilityTracksWebhookPollAndHead(t *testing.T) {
 	}
 	if r, _ = db.GetGitSourceReliability(ctx, "web"); r.LastSeenHead != "" {
 		t.Fatalf("bookkeeping survived the git source: %+v", r)
+	}
+}
+
+func TestRepointGitSource_AllOrNothing(t *testing.T) {
+	db := openTestDB(t)
+	ctx := t.Context()
+	if err := db.SaveGitSource(ctx, GitSource{ServiceName: "web", RepoURL: "https://github.com/acme/shop", Branch: "master", BuildType: "dockerfile"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.NoteGitSourceHead(ctx, "web", "old", time.Now(), false); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetGitSourcePollResult(ctx, "web", time.Now(), "gone"); err != nil {
+		t.Fatal(err)
+	}
+	stale, err := db.GetGitSource(ctx, "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The connection write leaves updated_at alone, so the whole row is compared.
+	if err := db.SetGitSourceConnection(ctx, "web", "gc_1"); err != nil {
+		t.Fatal(err)
+	}
+	next := *stale
+	next.RepoURL, next.Branch, next.ConnectionID = "https://github.com/acme-labs/shop", "main", "gc_2"
+	if err := db.RepointGitSource(ctx, *stale, next, "new", time.Now()); !errors.Is(err, ErrGitSourceChanged) {
+		t.Fatalf("stale repoint = %v, want ErrGitSourceChanged", err)
+	}
+	cur, _ := db.GetGitSource(ctx, "web")
+	rel, _ := db.GetGitSourceReliability(ctx, "web")
+	if cur.RepoURL != stale.RepoURL || cur.ConnectionID != "gc_1" || rel.LastSeenHead != "old" {
+		t.Fatalf("a refused repoint wrote %+v, head %q", cur, rel.LastSeenHead)
+	}
+	if err := db.RepointGitSource(ctx, *cur, next, "new", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	cur, _ = db.GetGitSource(ctx, "web")
+	rel, _ = db.GetGitSourceReliability(ctx, "web")
+	if cur.RepoURL != next.RepoURL || cur.Branch != "main" || cur.ConnectionID != "gc_2" || cur.BuildType != "dockerfile" || rel.LastSeenHead != "new" || rel.PollError != "" {
+		t.Fatalf("after repoint = %+v, %+v", cur, rel)
 	}
 }

@@ -113,5 +113,78 @@
     "push": "Activé : chaque push sur {{branch}} déploie.",
     "release": "Activé : le push d'un tag ou une release publiée déploie.",
     "off": "Désactivé : les push ne déploient pas. Déployez depuis le tableau de bord, la CLI ou l'API."
+  },
+  "repair": {
+    "heading": "À réparer",
+    "title": "Réparer {{repo}}",
+    "subtitle": "Lisez le plan puis appliquez-le. Rien n’est déployé.",
+    "button": "Tout réparer",
+    "reconnect": "Reconnecter",
+    "openApp": "Ouvrir {{app}}",
+    "nowAt": "Il est maintenant à {{url}}.",
+    "stack": "La pile {{name}} ne peut pas se synchroniser depuis {{url}} ({{code}}).",
+    "newAddress": "Nouvelle adresse du dépôt",
+    "branch": "Branche",
+    "guess": "Seul le nom du dépôt correspond dans un compte connecté. Vérifiez que c’est le vôtre.",
+    "showPlan": "Voir le plan",
+    "apply_one": "Réparer {{count}} application",
+    "apply_other": "Réparer {{count}} applications",
+    "cancel": "Annuler",
+    "done": "Fermer",
+    "old": "Actuel",
+    "new": "Nouveau",
+    "confirmUnproven": "Déplacer cette application même si son dernier commit déployé est introuvable",
+    "deploy": "Déployer",
+    "deployStarted": "Déploiement lancé",
+    "webhookFailed": "Le webhook n’a pas pu être enregistré. Ouvrez l’application pour l’enregistrer.",
+    "hidden_one": "{{count}} application que vous ne voyez pas utilise aussi ce dépôt.",
+    "hidden_other": "{{count}} applications que vous ne voyez pas utilisent aussi ce dépôt.",
+    "cause": {
+      "repo_not_found_one": "{{count}} application ne peut pas lire {{repo}} : il a disparu ou la connexion ne le voit pas.",
+      "repo_not_found_other": "{{count}} applications ne peuvent pas lire {{repo}} : il a disparu ou la connexion ne le voit pas.",
+      "branch_missing_one": "{{count}} application suit la branche {{branch}} de {{repo}}, qui n’existe plus.",
+      "branch_missing_other": "{{count}} applications suivent la branche {{branch}} de {{repo}}, qui n’existe plus.",
+      "login_refused_one": "{{repo}} refuse la connexion de {{count}} application.",
+      "login_refused_other": "{{repo}} refuse la connexion de {{count}} applications.",
+      "unreachable_one": "{{count}} application n’atteint pas le serveur de {{repo}}.",
+      "unreachable_other": "{{count}} applications n’atteignent pas le serveur de {{repo}}.",
+      "webhook_missing_one": "{{count}} application de {{repo}} n’a pas de webhook de push.",
+      "webhook_missing_other": "{{count}} applications de {{repo}} n’ont pas de webhook de push.",
+      "repo_moved_one": "{{count}} application utilise encore l’ancienne adresse {{repo}}.",
+      "repo_moved_other": "{{count}} applications utilisent encore l’ancienne adresse {{repo}}."
+    },
+    "commit": {
+      "found": "Le dernier commit déployé existe là-bas.",
+      "missing": "Le dernier commit déployé n’y est pas. Il peut s’agir d’un autre dépôt.",
+      "unknown": "Le dernier commit déployé n’a pas pu être vérifié.",
+      "never_deployed": "Jamais déployée depuis git, il n’y a rien à comparer."
+    },
+    "blocked": {
+      "not_allowed": "Vous ne pouvez pas modifier cette application ou une application déployée avec elle.",
+      "locked": "L’application est verrouillée.",
+      "bind_mounts_need_root": "Cette application utilise des montages bind, un administrateur doit la déplacer.",
+      "ssh_needs_same_host": "Une adresse SSH ne peut changer que sur le même serveur.",
+      "connection_other_host": "Cette connexion git appartient à un autre serveur.",
+      "needs_connection": "Connectez d’abord un compte sur le nouveau serveur.",
+      "repo_not_readable": "Le nouveau dépôt est illisible. Il n’existe peut-être pas ou la connexion ne le voit pas.",
+      "login_refused": "Le serveur git a refusé la connexion.",
+      "branch_missing": "La branche n’existe pas là-bas. Branche par défaut : {{branch}}",
+      "nothing_changes": "Rien ne changerait.",
+      "connection_unusable": "Le compte connecté est inutilisable pour le moment. Reconnectez-le d’abord.",
+      "app_access_off": "Cette application ne peut pas utiliser les comptes connectés de l’instance. Enregistrez d’abord un jeton de déploiement.",
+      "changed": "L’application a changé depuis ce plan. Affichez à nouveau le plan."
+    },
+    "status": {
+      "repointed": "Réparée",
+      "skipped": "Ignorée",
+      "failed": "Échec"
+    },
+    "credential": {
+      "deploy_token": "Lecture avec le jeton enregistré de l’application.",
+      "git_connection": "Lecture avec le compte connecté.",
+      "github_app": "Lecture avec la GitHub App.",
+      "ssh_key": "Lecture avec la clé SSH de l’application.",
+      "none": "Lecture sans connexion."
+    }
   }
 }

@@ -80,6 +80,7 @@ var blockerCommands = map[string]string{
 	"control_plane_backup":   "levelrail-cli upgrade backup-now",
 	upgrade.CodeSchemaCompat: "levelrail-cli upgrade --plan",
 	"docker_engine":          "docker version",
+	runningWorkCheckCode:     "levelrail-cli upgrade --when-idle",
 }
 
 func buildBlockers(checks []upgrade.Check) []upgradeBlocker {
@@ -175,6 +176,11 @@ func (rt *Router) evaluatePreflight(ctx context.Context, release *upgrade.Releas
 			Edge: kind == upgrade.KindEdgeImage, Assets: assets,
 			TrustRoot: rt.trustRootState(),
 		}))
+	}
+	if out.UpdateAvailable {
+		if check, held := rt.runningWorkCheck(ctx); held {
+			out.Checks = append(out.Checks, check)
+		}
 	}
 	out.UpgradeCommand = upgradeCommand(upgradeTag)
 	if rt.selfUpgrade != nil && rt.selfUpgrade.container != nil {

@@ -23,11 +23,16 @@ type DatabasePasswordRotation struct {
 	NextDue         string   `json:"next_due,omitempty"`
 	RestartedApps   []string `json:"restarted_apps,omitempty"`
 	RotatedAt       string   `json:"rotated_at,omitempty"`
+	// Waiting says why the schedule holds back: password_copies, copy_check_failed, protected_apps or emergency_lock.
+	Waiting          string   `json:"waiting,omitempty"`
+	RestartingApps   []string `json:"restarting_apps,omitempty"`
+	NotRestartedApps []string `json:"not_restarted_apps,omitempty"`
 }
 
 type rotateDatabasePasswordRequest struct {
-	DryRun bool         `json:"dry_run,omitempty"`
-	StepUp *StepUpProof `json:"step_up,omitempty"`
+	DryRun bool                        `json:"dry_run,omitempty"`
+	StepUp *StepUpProof                `json:"step_up,omitempty"`
+	Copies *DatabasePasswordCopyChoice `json:"copies,omitempty"`
 }
 
 func databasePasswordRotationPath(name string) string {
@@ -48,10 +53,10 @@ func (c *Client) PreviewDatabasePasswordRotation(ctx context.Context, name strin
 }
 
 // RotateDatabasePassword calls POST /api/v1/databases/{name}/password-rotation.
-// It needs the token owner's step-up proof.
-func (c *Client) RotateDatabasePassword(ctx context.Context, name string, proof *StepUpProof) (DatabasePasswordRotation, error) {
+// It needs the token owner's step-up proof, and a choice when apps hold a copy of the password.
+func (c *Client) RotateDatabasePassword(ctx context.Context, name string, proof *StepUpProof, choice *DatabasePasswordCopyChoice) (DatabasePasswordRotation, error) {
 	var out DatabasePasswordRotation
-	err := c.do(ctx, http.MethodPost, databasePasswordRotationPath(name), rotateDatabasePasswordRequest{StepUp: proof}, &out)
+	err := c.do(ctx, http.MethodPost, databasePasswordRotationPath(name), rotateDatabasePasswordRequest{StepUp: proof, Copies: choice}, &out)
 	return out, err
 }
 

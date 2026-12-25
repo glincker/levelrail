@@ -1,0 +1,58 @@
+{
+  "title": "Conexões",
+  "description": "Variáveis que chamam outro app em um endereço que não funciona.",
+  "check": "Verificar",
+  "fix": "Corrigir",
+  "fixed": "O endereço em {{app}} foi corrigido.",
+  "rebuildNeeded": "O endereço em {{app}} foi salvo. Recompile o app para aplicá-lo.",
+  "rebuildMaybe": "O endereço em {{app}} foi salvo. Pode ser preciso recompilar o app se o valor estiver incorporado a ele.",
+  "checkAgain": "Os dois apps já podem se comunicar. Verifique a porta novamente.",
+  "notFixed": "O endereço em {{app}} não foi alterado.",
+  "ruleNotApplied": "Não foi possível aplicar as redes privadas, então a regra foi removida e {{app}} não foi alterado. Outro app pode ser a causa: veja em Redes privadas.",
+  "notReadable": "{{app}}: {{key}} é um segredo, por isso não foi verificado.",
+  "alsoNotConnected": "Além disso, os dois apps não estão conectados.",
+  "checks": {
+    "ok": "A conexão funciona",
+    "failed": "A conexão falhou",
+    "not_checked": "Não verificado"
+  },
+  "problems": {
+    "target_stopped": "{{app}} chama {{address}} em {{key}}, mas {{target}} está parado.",
+    "browser_internal": "{{app}} coloca {{address}} em {{key}}, um endereço que o navegador de um visitante não alcança.",
+    "loopback": "{{app}} chama {{address}} em {{key}}, e dentro de um contêiner isso é o próprio {{app}}.",
+    "other_server": "{{app}} chama {{address}} em {{key}}, mas {{target}} roda em outro servidor.",
+    "unknown_name": "{{app}} chama {{address}} em {{key}}, e nenhum app acessível responde por esse nome.",
+    "wrong_port": "{{app}} chama {{address}} em {{key}}, mas {{target}} escuta em outra porta.",
+    "not_connected": "{{app}} chama {{address}} em {{key}}, mas não está conectado a {{target}}.",
+    "public_domain": "{{app}} usa em {{key}} o endereço público de {{target}}, embora rode ao lado dele."
+  },
+  "noFix": {
+    "browser_no_domain": "Primeiro dê um domínio público ao app de destino",
+    "ambiguous_target": "Mais de um app corresponde: edite você mesmo",
+    "no_target": "Nenhum app corresponde: edite você mesmo",
+    "target_stopped": "Inicie o app de destino",
+    "hint_only": "Funciona como está",
+    "no_name": "Não há nome interno utilizável",
+    "mesh_off": "Ative primeiro o DNS da malha",
+    "no_published_port": "O app de destino não publica uma porta acessível a outros servidores",
+    "mesh_hidden": "O app de destino está isolado da malha",
+    "networks_off": "Redes privadas não estão disponíveis",
+    "connection_works": "A conexão funciona",
+    "check_first": "Verifique primeiro: a correção fica disponível quando a verificação falhar",
+    "host_network": "Sem correção automática com rede do host"
+  },
+  "dialog": {
+    "title": "Corrigir o endereço em {{app}}",
+    "cancel": "Cancelar",
+    "apply": "Aplicar correção",
+    "planning": "Preparando o plano...",
+    "old": "Agora",
+    "new": "Depois",
+    "rule": "Permitir que {{from}} e {{to}} se comuniquem.",
+    "restart": "{{app}} será reiniciado.",
+    "rebuild": "O valor é incorporado ao {{app}}, então só vale após uma nova compilação.",
+    "ruleOnly": "A porta não muda. Faça uma nova verificação depois.",
+    "needsRoot": "Adicionar a regra exige acesso root, então nada mudará. Peça a um administrador para executar este comando.",
+    "targetNotWritable": "Você não pode alterar o app de destino, então nada mudará."
+  }
+}

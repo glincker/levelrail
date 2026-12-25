@@ -1,6 +1,7 @@
 package mailrecords
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -32,6 +33,9 @@ var (
 // PlanOptions controls what a plan may overwrite. The default is add-only.
 type PlanOptions struct {
 	ReplaceExisting []string `json:"replace_existing,omitempty"`
+	// Only limits the plan to these record kinds and makes it a repair: an
+	// existing SPF record keeps every term it has.
+	Only []string `json:"only,omitempty"`
 }
 
 // Change is one record set in a plan. Set is the full desired content.
@@ -53,6 +57,7 @@ type PlanResult struct {
 	Notes     []Note   `json:"notes,omitempty"`
 	Refusals  []string `json:"refusals,omitempty"`
 	Replacing []string `json:"replacing,omitempty"`
+	Only      []string `json:"only,omitempty"`
 	// Shadowed lists proxied records that would hide a mail host; they also block the plan.
 	Shadowed []string       `json:"shadowed,omitempty"`
 	Summary  map[string]int `json:"summary"`
@@ -63,7 +68,12 @@ type PlanResult struct {
 }
 
 // NormalizeReplace validates and canonicalizes the record kinds a caller may replace.
-func NormalizeReplace(in []string) ([]string, error) {
+func NormalizeReplace(in []string) ([]string, error) { return normalizeKinds("replace_existing", in) }
+
+// NormalizeOnly validates and canonicalizes the record kinds a plan is limited to.
+func NormalizeOnly(in []string) ([]string, error) { return normalizeKinds("only", in) }
+
+func normalizeKinds(field string, in []string) ([]string, error) {
 	var out []string
 	for _, k := range in {
 		k = strings.ToUpper(strings.TrimSpace(k))
@@ -71,7 +81,7 @@ func NormalizeReplace(in []string) ([]string, error) {
 			continue
 		}
 		if !slices.Contains(kindOrder, k) {
-			return nil, fmt.Errorf("replace_existing %q is not one of %s", k, strings.Join(kindOrder, ", "))
+			return nil, fmt.Errorf("%s %q is not one of %s", field, k, strings.Join(kindOrder, ", "))
 		}
 		if !slices.Contains(out, k) {
 			out = append(out, k)
@@ -114,6 +124,10 @@ func Plan(ctx context.Context, p dnszones.Provider, zone dnszones.Zone, spec Spe
 	if err != nil {
 		return PlanResult{}, err
 	}
+	only, err := NormalizeOnly(opts.Only)
+	if err != nil {
+		return PlanResult{}, err
+	}
 	desired, notes, err := Build(spec)
 	if err != nil {
 		return PlanResult{}, err
@@ -122,7 +136,15 @@ func Plan(ctx context.Context, p dnszones.Provider, zone dnszones.Zone, spec Spe
 	if err != nil {
 		return PlanResult{}, fmt.Errorf("list records: %w", err)
 	}
-	res := PlanResult{Domain: spec.Domain, Provider: p.Name(), Notes: notes, Replacing: replace, Summary: map[string]int{}}
+	if len(only) > 0 {
+		desired = slices.DeleteFunc(desired, func(d Record) bool { return !slices.Contains(only, d.Kind) })
+		for i := range desired {
+			if desired[i].Kind == KindSPF {
+				desired[i].Set.Values = keepSPFTerms(desired[i].Set, existing)
+			}
+		}
+	}
+	res := PlanResult{Domain: spec.Domain, Provider: p.Name(), Notes: notes, Replacing: replace, Only: only, Summary: map[string]int{}}
 	res.Shadowed = proxiedShadows(desired, existing, zone.Name)
 	res.Refusals = append(res.Refusals, res.Shadowed...)
 	var writes []dnszones.RecordSet
@@ -155,6 +177,79 @@ func Plan(ctx context.Context, p dnszones.Provider, zone dnszones.Zone, spec Spe
 	res.Status = dnsstatus.FromZone(Wants(desired, spec.Domain), ZoneSets(existing, zone.Name), zopts, time.Now())
 	res.ToAdd = toAdd(res)
 	return res, nil
+}
+
+// keepSPFTerms adds the wanted terms to the SPF record that is already there.
+// Other senders of the domain stay allowed: only a record that lets everyone
+// send gets a stricter ending.
+func keepSPFTerms(want dnszones.RecordSet, existing []dnszones.RecordSet) []string {
+	i := slices.IndexFunc(existing, func(e dnszones.RecordSet) bool { return e.Key() == want.Key() })
+	if i < 0 || len(want.Values) != 1 {
+		return want.Values
+	}
+	var kept, redirects []string
+	all, exp := "", ""
+	keep := func(term string) {
+		if !slices.ContainsFunc(kept, func(k string) bool { return strings.EqualFold(k, term) }) {
+			kept = append(kept, term)
+		}
+	}
+	for _, v := range existing[i].Values {
+		if !ownedValue(KindSPF, "TXT", v) {
+			continue
+		}
+		ended, redirect := false, ""
+		for _, term := range strings.Fields(v)[1:] {
+			low := strings.ToLower(term)
+			switch {
+			case strings.HasPrefix(low, "exp="):
+				exp = cmp.Or(exp, term)
+			case ended:
+				// Receivers read nothing after all, so neither may the new record.
+			case strings.TrimLeft(low, "+-~?") == "all":
+				ended = true
+				if low == "all" || low == "+all" {
+					term = "~all"
+				}
+				all = cmp.Or(all, term)
+			case strings.HasPrefix(low, "redirect="):
+				redirect = term[len("redirect="):]
+			default:
+				keep(term)
+			}
+		}
+		if !ended && redirect != "" {
+			redirects = append(redirects, redirect)
+		}
+	}
+	if len(kept) == 0 && len(redirects) == 0 && all == "" {
+		return want.Values
+	}
+	// One redirect can end the record, but only without an all. Any other becomes an include.
+	last := all
+	if last == "" && len(redirects) > 0 {
+		last, redirects = "redirect="+redirects[0], redirects[1:]
+	}
+	for _, r := range redirects {
+		keep("include:" + r)
+	}
+	last = cmp.Or(last, "~all")
+	terms := strings.Fields(want.Values[0])
+	hasIP := slices.ContainsFunc(terms, func(t string) bool { return strings.HasPrefix(t, "ip") })
+	var added []string
+	for _, t := range terms[1:] {
+		// The address says the same as mx without using one of the ten lookups.
+		if t == "~all" || (t == "mx" && hasIP) || slices.ContainsFunc(kept, func(k string) bool { return strings.EqualFold(strings.TrimPrefix(k, "+"), t) }) {
+			continue
+		}
+		added = append(added, t)
+	}
+	out := append([]string{"v=spf1"}, added...)
+	out = append(append(out, kept...), last)
+	if exp != "" {
+		out = append(out, exp)
+	}
+	return []string{strings.Join(out, " ")}
 }
 
 func diffOne(d Record, existing []dnszones.RecordSet, replace []string) Change {
@@ -238,7 +333,8 @@ func planHash(r PlanResult) string {
 		Domain  string
 		Replace []string
 		Pins    []pin
-	}{r.Domain, r.Replacing, pins})
+		Only    []string `json:",omitempty"`
+	}{r.Domain, r.Replacing, pins, r.Only})
 	sum := sha256.Sum256(raw)
 	return hex.EncodeToString(sum[:16])
 }

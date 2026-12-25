@@ -1,0 +1,36 @@
+{
+  "find": "Chercher les envois inachevés",
+  "checking": "Interrogation du fournisseur de stockage.",
+  "failed": "Vérification impossible : {{error}}",
+  "unsupported": "La liste des envois inachevés n'est pas prise en charge ici.",
+  "none": "Le fournisseur n'en a listé aucun. Certains serveurs compatibles S3, comme MinIO, ne les listent que pour un nom de fichier exact : cela ne prouve donc pas qu'il n'y en a pas.",
+  "summary_one": "{{count}} envoi jamais terminé occupe {{size}}, commencé le {{when}}.",
+  "summary_many": "{{count}} envois jamais terminés occupent {{size}}, le plus ancien du {{when}}.",
+  "summary_other": "{{count}} envois jamais terminés occupent {{size}}, le plus ancien du {{when}}.",
+  "truncated": "Il y a plus d'envois que ceux affichés.",
+  "removed": "{{removed}} envois sur {{total}} supprimés.",
+  "remove_one": "Supprimer {{count}} de plus de {{days}} jours",
+  "remove_many": "Supprimer {{count}} de plus de {{days}} jours",
+  "remove_other": "Supprimer {{count}} de plus de {{days}} jours",
+  "sizeUnknown": "taille inconnue",
+  "confirm": {
+    "title_one": "Supprimer {{count}} envoi inachevé",
+    "title_many": "Supprimer {{count}} envois inachevés",
+    "title_other": "Supprimer {{count}} envois inachevés",
+    "lead": "Leurs parties sont effacées chez le fournisseur de stockage et ne peuvent pas être restaurées. Les fichiers terminés ne sont pas touchés. Un envoi encore en cours est arrêté et doit recommencer.",
+    "action": "Supprimer les envois"
+  },
+  "summaryAtLeast_one": "{{count}} envoi jamais terminé occupe au moins {{size}}, commencé le {{when}}.",
+  "summaryAtLeast_many": "{{count}} envois jamais terminés occupent au moins {{size}}, le plus ancien du {{when}}.",
+  "summaryAtLeast_other": "{{count}} envois jamais terminés occupent au moins {{size}}, le plus ancien du {{when}}.",
+  "reason": {
+    "too_young": "Un envoi a reçu des données récemment.",
+    "gone": "Un envoi était déjà terminé ou supprimé.",
+    "unsafe_key": "Un nom de fichier ne peut pas être supprimé sans risque.",
+    "permission": "L'identifiant de stockage ne permet pas de supprimer des envois.",
+    "unsupported": "Le fournisseur ne prend pas en charge la suppression.",
+    "error": "Le fournisseur a renvoyé une erreur.",
+    "stopped": "L'exécution s'est arrêtée avant la fin.",
+    "activity_unknown": "La dernière activité d'un envoi n'a pas pu être lue."
+  }
+}

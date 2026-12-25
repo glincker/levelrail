@@ -73,7 +73,8 @@ func (g incidentAlertGuard) mutedRule(ctx context.Context, ruleID string, now ti
 	ac := alerting.AlertContext{RuleID: ruleID}
 	for _, r := range rules {
 		if r.ID == ruleID {
-			ac = alerting.AlertContext{RuleID: r.ID, Kind: string(r.Kind), Metric: r.Metric, Labels: r.Labels, Severity: r.Severity, App: r.App()}
+			ac = alerting.AlertContext{RuleID: r.ID, Kind: string(r.Kind), Metric: r.Metric, Labels: r.Labels, Severity: r.Severity, App: r.App(),
+				WholeServer: alerting.WatchesWholeServer(r)}
 		}
 	}
 	silences, err := g.Src.ListActiveSilences(ctx, now)

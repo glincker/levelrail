@@ -171,12 +171,15 @@ For other engines, the CLI points you to restoring a backup into a new database,
 ```bash
 levelrail-cli databases rotate-password orders-db --dry-run
 levelrail-cli databases rotate-password orders-db
+levelrail-cli databases rotate-password orders-db --link-copies
 levelrail-cli databases rotate-password orders-db --status
 levelrail-cli databases rotate-password orders-db --every-days 90
 levelrail-cli databases rotate-password orders-db --every-days 0
 ```
 
-`--dry-run` lists the apps that would restart and changes nothing. A real rotation asks for your password and authenticator code.
+`--dry-run` lists the apps that would restart and the apps that hold a pasted copy of the password, and changes nothing. It and a real rotation ask for your password and authenticator code.
+
+If apps hold a copy, the rotation stops until you decide. `--link-copies` turns each copy into a link to the database first, so the app follows this and every later rotation. Add `--leave-copies` to rotate although some copies cannot be linked: those apps lose the database until you change them by hand. A rotation is refused while an app it would restart is protected or has changes waiting for approval. A scheduled rotation waits for the same reasons, while copies exist and during an emergency lock, and shows up in the attention list. See [database access](database-access.md#apps-that-copied-the-password).
 
 A rotation does this:
 

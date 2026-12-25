@@ -327,7 +327,11 @@ func (e *moveExecutor) drainGroup(ctx context.Context, res nodemove.Resource, fr
 			done[svc.Name], changed = true, true
 			if !seen[key] {
 				seen[key] = true
-				g.members = append(g.members, nodemove.Resource{Kind: store.NodeMoveKindApp, Name: svc.Name, Volumes: serviceVolumes(*svc)})
+				volumes, err := e.rt.volumesToMove(ctx, *svc)
+				if err != nil {
+					return g, err
+				}
+				g.members = append(g.members, nodemove.Resource{Kind: store.NodeMoveKindApp, Name: svc.Name, Volumes: volumes})
 			}
 			for _, name := range refs {
 				if err := visit(name); err != nil {

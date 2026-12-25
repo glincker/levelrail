@@ -140,6 +140,10 @@ func TestListAppVolumeMoves_NewestFirst_ScopedToService(t *testing.T) {
 		if err := db.StartAppVolumeMove(ctx, m); err != nil {
 			t.Fatalf("StartAppVolumeMove(%s) error = %v", m.ID, err)
 		}
+		// One app has one running move at a time.
+		if err := db.FinishAppVolumeMove(ctx, m.ID, BackupStatusSucceeded, "", m.StartedAt); err != nil {
+			t.Fatalf("FinishAppVolumeMove(%s) error = %v", m.ID, err)
+		}
 	}
 
 	got, err := db.ListAppVolumeMoves(ctx, "web")

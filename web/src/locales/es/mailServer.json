@@ -446,10 +446,6 @@
     "fingerprint": "SHA-256",
     "selfSigned": "Autofirmado",
     "notServed": "Aún no se sirve ningún certificado",
-    "probeError": "La sonda falló: {{message}}",
-    "obtain": "Obtener certificado",
-    "obtaining": "Solicitando",
-    "obtained": "Certificado solicitado",
-    "failed": "No se pudo obtener un certificado"
+    "probeError": "La sonda falló: {{message}}"
   }
 }

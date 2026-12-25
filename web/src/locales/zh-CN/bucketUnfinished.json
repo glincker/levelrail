@@ -1,0 +1,28 @@
+{
+  "find": "查找未完成的上传",
+  "checking": "正在查询存储提供商。",
+  "failed": "无法检查：{{error}}",
+  "unsupported": "此处不支持列出未完成的上传。",
+  "none": "提供商未列出任何上传。部分 S3 兼容服务器（例如 MinIO）只在指定完整文件名时才列出，因此这并不能证明不存在未完成的上传。",
+  "summary_other": "{{count}} 个未完成的上传占用 {{size}}，最早的开始于 {{when}}。",
+  "truncated": "还有更多上传未显示。",
+  "removed": "已删除 {{total}} 个中的 {{removed}} 个上传。",
+  "remove_other": "删除 {{count}} 个超过 {{days}} 天的上传",
+  "sizeUnknown": "大小未知",
+  "confirm": {
+    "title_other": "删除 {{count}} 个未完成的上传",
+    "lead": "分片将在存储提供商处删除且无法恢复。已完成的文件不受影响。仍在进行的上传会被中止，需要重新开始。",
+    "action": "删除上传"
+  },
+  "summaryAtLeast_other": "{{count}} 个未完成的上传至少占用 {{size}}，最早的开始于 {{when}}。",
+  "reason": {
+    "too_young": "有上传最近收到过数据。",
+    "gone": "有上传已经完成或已被删除。",
+    "unsafe_key": "有文件名无法安全删除。",
+    "permission": "存储凭据无权删除上传。",
+    "unsupported": "提供商不支持删除。",
+    "error": "提供商返回了错误。",
+    "stopped": "执行提前停止。",
+    "activity_unknown": "无法读取某个上传的最后活动时间。"
+  }
+}

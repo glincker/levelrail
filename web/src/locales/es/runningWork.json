@@ -1,0 +1,24 @@
+{
+  "title": "Hay trabajo en curso que una actualización cortaría",
+  "item": "{{kind}} de {{name}}, iniciado {{since}}",
+  "resumes": "{{kind}} de {{name}}, iniciado {{since}}, continúa tras el reinicio",
+  "hidden_one": "{{count}} más en algo que no puede ver",
+  "hidden_other": "{{count}} más en cosas que no puede ver",
+  "whenDone": "Actualizar cuando termine",
+  "anyway": "Actualizar de todos modos",
+  "confirmWhenDone": "Esperar y actualizar",
+  "waitExplain": "La actualización a esta versión empieza sola cuando termine este trabajo, y se abandona sin actualizar si tarda demasiado.",
+  "cutOffExplain": "El reinicio corta este trabajo:",
+  "waitingStarted": "La actualización empezará cuando termine el trabajo en curso",
+  "started": "Actualización iniciada",
+  "hidden_many": "{{count}} más en cosas que no puede ver",
+  "kind": {
+    "volume_move": "Traslado de volúmenes",
+    "restore": "Restauración",
+    "clone": "Copia",
+    "backup": "Copia de seguridad",
+    "data_import": "Importación de datos",
+    "database_upgrade": "Actualización de base de datos",
+    "server_move": "Traslado de servidor"
+  }
+}

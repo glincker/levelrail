@@ -330,6 +330,11 @@ func (s *Service) Emit(ctx context.Context, ev Event) error {
 
 func trimErr(err error) string {
 	msg := err.Error()
+	// The receiver address often carries a token and readers see this text.
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		msg = ue.Op + ": " + ue.Err.Error()
+	}
 	if len(msg) > maxErrorLen {
 		msg = msg[:maxErrorLen]
 	}
@@ -438,4 +443,24 @@ func (s *Service) logAttempt(ctx context.Context, d store.BucketWebhookDelivery,
 	if err != nil {
 		s.logger.Warn("bucketwebhook: log attempt failed", slog.String("error", err.Error()))
 	}
+}
+
+// ResendFailed queues every retained failed delivery of a webhook again, under the same event ids.
+func (s *Service) ResendFailed(ctx context.Context, bucketID, id string) (int, error) {
+	list, err := s.Deliveries(ctx, bucketID, id)
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	// The log is newest first; queue oldest first.
+	for i := len(list) - 1; i >= 0; i-- {
+		if list[i].State != store.WebhookFailed {
+			continue
+		}
+		if err := s.st.RequeueBucketWebhookDelivery(ctx, list[i].ID); err != nil {
+			return n, err
+		}
+		n++
+	}
+	return n, nil
 }

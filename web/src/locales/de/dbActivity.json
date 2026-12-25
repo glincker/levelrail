@@ -1,0 +1,65 @@
+{
+  "title": "Live-Aktivität",
+  "unsupported": "Die Live-Aktivität gibt es nur für Postgres, MySQL und MariaDB.",
+  "noAccess": "Zum Anzeigen der Sitzungen brauchen Sie Abfragezugriff auf diese Datenbank.",
+  "error": "Die Sitzungen konnten nicht gelesen werden: {{message}}",
+  "diagnosis": {
+    "blocked": "Sitzung {{pid}} ({{app}}, {{age}}) blockiert andere. Dahinter wartende Sitzungen: {{count}}.",
+    "idle_transaction": "Sitzung {{pid}} ({{app}}) hält seit {{age}} eine Transaktion offen, ohne zu arbeiten.",
+    "connections": "{{percent}}% der Verbindungen sind belegt. {{app}} hält {{connections}}.",
+    "unknown": "Es ist unbekannt, ob etwas blockiert ist, weil nicht alle Sperrwartezeiten gelesen werden konnten."
+  },
+  "poolerHint": "Ein Verbindungs-Pooler würde die Zahl der Verbindungen senken.",
+  "blindSpot": {
+    "row": "Wartezeiten auf Zeilensperren wurden nicht gelesen: {{cause}}.",
+    "metadata": "Wartezeiten auf Metadatensperren von Tabellen wurden nicht gelesen: {{cause}}."
+  },
+  "cause": {
+    "no_grant": "dieser Anmeldung fehlt das Leserecht",
+    "timeout": "die Abfrage dauerte zu lange",
+    "unsupported": "dieser Server stellt sie nicht bereit",
+    "disabled": "die Erfassung von Sperren ist auf dem Server ausgeschaltet",
+    "failed": "die Abfrage ist fehlgeschlagen"
+  },
+  "missingGrants": "Fehlende Rechte: {{grants}}",
+  "blocking": "Wer blockiert wen",
+  "sessions": "Sitzungen",
+  "connections": "Verbindungen: {{used}} von {{max}}",
+  "empty": "Keine Sitzungen.",
+  "showMore": "Mehr anzeigen",
+  "truncated": "Die Sitzungsliste ist am eingestellten Limit gekürzt. Blockierende stehen oben.",
+  "byApp": "Verbindungen je App",
+  "unknownBlocker": "Ein Blockierer ohne Sitzung, etwa eine vorbereitete Transaktion.",
+  "cancel": "Abbrechen",
+  "end": "Beenden",
+  "confirm": {
+    "cancel": {
+      "title": "Anweisung der Sitzung {{pid}} abbrechen?",
+      "body": "Die laufende Anweisung von {{app}} wird gestoppt. Die Verbindung bleibt offen."
+    },
+    "end": {
+      "title": "Sitzung {{pid}} beenden?",
+      "body": "Die Verbindung von {{app}} wird geschlossen und die Transaktion zurückgerollt. Ein großes Zurückrollen kann lange dauern."
+    }
+  },
+  "blockingAgain": "{{app}} blockiert erneut.",
+  "rollingBack": "Wird zurückgerollt",
+  "protected": {
+    "replication": "Replikation",
+    "backup": "Levelrail-Backup",
+    "maintenance": "Wartung",
+    "levelrail": "Levelrail"
+  },
+  "viewBackups": "Backups ansehen",
+  "timeouts": {
+    "set": "Sitzungs-Timeouts setzen",
+    "undo": "Timeouts zurücksetzen",
+    "title": "Sitzungs-Timeouts ändern",
+    "restart": "Beim Anwenden startet die Datenbank neu und alle Verbindungen werden geschlossen.",
+    "apply": "Anwenden und neu starten",
+    "default": "Standard",
+    "change": "{{old}} zu {{next}}",
+    "otherStaged": "Andere Parameteränderungen warten. Wenden Sie sie zuerst auf der Einstellungsseite an oder verwerfen Sie sie.",
+    "optional": "Zusätzlich {{name}} auf {{value}} ms setzen. Das bricht jede längere Anweisung ab, auch Migrationen, Indexaufbau und Berichte."
+  }
+}

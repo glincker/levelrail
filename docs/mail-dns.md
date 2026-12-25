@@ -80,7 +80,7 @@ Results are reused for `APP_DNS_STATUS_CACHE_SECONDS` (default 3, 0 disables) an
 
 DNS is the easy part. For a server you run:
 
-- Many cloud hosts block outbound port 25 by default. Ask the host to open it. `check` reports this as not tested.
+- Many cloud hosts block outbound port 25 by default. Ask the host to open it. `check` does not test it. With mail waiting in the queue, the [delivery check](/mail-delivery) does.
 - The sending IP needs reverse DNS (PTR) that resolves back to the mail host name. You set PTR at the IP owner, not in your zone. `check` verifies it.
 - A new IP has no reputation. Warm it up slowly, keep DMARC reports flowing, and expect early mail to land in spam.
 - Residential IP ranges are usually rejected outright.

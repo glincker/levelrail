@@ -39,6 +39,9 @@ Green lines are allowed, red dashed lines are blocked, and amber lines mean the
 policy and what runs on Docker disagree. Blocked paths between apps of the same
 project show a **Allow** button that creates the rule. Amber paths show **Re-apply**.
 
+If an app calls another at the wrong address or without a rule, see
+[apps calling apps](apps-calling-apps.md).
+
 ## CLI
 
 ```

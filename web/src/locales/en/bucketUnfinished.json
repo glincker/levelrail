@@ -1,0 +1,32 @@
+{
+  "find": "Find unfinished uploads",
+  "checking": "Asking the storage provider.",
+  "failed": "Could not check: {{error}}",
+  "unsupported": "Listing unfinished uploads is not supported here.",
+  "none": "The provider listed none. Some S3 compatible servers, such as MinIO, only list them for an exact file name, so this does not prove there are none.",
+  "summary_one": "{{count}} upload that never finished holds {{size}}, started {{when}}.",
+  "summary_other": "{{count}} uploads that never finished hold {{size}}, the oldest from {{when}}.",
+  "truncated": "There are more uploads than shown.",
+  "removed": "Removed {{removed}} of {{total}} uploads.",
+  "remove_one": "Remove {{count}} older than {{days}} days",
+  "remove_other": "Remove {{count}} older than {{days}} days",
+  "sizeUnknown": "size unknown",
+  "confirm": {
+    "title_one": "Remove {{count}} unfinished upload",
+    "title_other": "Remove {{count}} unfinished uploads",
+    "lead": "Their parts are deleted at the storage provider and cannot be restored. Finished files are not touched. An upload that is still running is stopped and must start again.",
+    "action": "Remove uploads"
+  },
+  "summaryAtLeast_one": "{{count}} upload that never finished holds at least {{size}}, started {{when}}.",
+  "summaryAtLeast_other": "{{count}} uploads that never finished hold at least {{size}}, the oldest from {{when}}.",
+  "reason": {
+    "too_young": "An upload received data recently.",
+    "gone": "An upload had already finished or been removed.",
+    "unsafe_key": "A file name is not safe to remove.",
+    "permission": "The storage credential may not remove uploads.",
+    "unsupported": "The provider does not support removal.",
+    "error": "The provider returned an error.",
+    "stopped": "The run stopped early.",
+    "activity_unknown": "The last activity of an upload could not be read."
+  }
+}

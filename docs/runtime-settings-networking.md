@@ -1,6 +1,6 @@
 ---
 title: "Networking runtime settings"
-description: The 242 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+description: The 265 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-networking"
 ---
 
@@ -135,6 +135,9 @@ description: The 242 runtime settings in the Networking area, with defaults, ran
 | `dns.forward_enabled` | `true` | Answer names outside the mesh zone by asking the host's upstream resolvers instead of refusing them. Only has an effect while the mesh resolver on bridge gateways is on. | bool; any valid bool; seed `LEVELRAIL_DNS_FORWARD_ENABLED` |
 | `dns.forward_query_timeout` | `2s` | Longest a forwarded lookup may take across all upstreams before the client gets SERVFAIL. | duration; value must be a duration between 100ms and 1m0s; seed `LEVELRAIL_DNS_FORWARD_QUERY_TIMEOUT` |
 | `dns.forward_upstreams` | empty | IPs or ip:port entries to forward to, in order. Empty means the host's own resolv.conf. | string_list; colon separated list; seed `LEVELRAIL_DNS_FORWARD_UPSTREAMS` |
+| `dns.leftovers_cache_seconds` | `60` | Seconds the check reuses what it read from other zones, to stay within provider rate limits. A delete never uses it. From 0 to 3600. | int; value must be between 0 and 3600 |
+| `dns.leftovers_delete_max` | `20` | How many leftover DNS records one delete request may remove, one after the other. From 1 to 20. | int; value must be between 1 and 20 |
+| `dns.leftovers_max_zones` | `100` | The leftover DNS record check reads every zone to find records that point into the checked zone. With more zones than this it answers with an error instead of guessing. From 1 to 1000. | int; value must be between 1 and 1000 |
 | `dns.mesh_resolver_enabled` | `false` | Bind the mesh DNS server to each managed bridge gateway on port 53, open the host firewall for it, and point new app containers on this node at it. Needs mesh networking. Off by default. | bool; any valid bool; seed `LEVELRAIL_DNS_MESH_RESOLVER_ENABLED` |
 | `dns.mesh_resolver_interval` | `15s` | How often bridge gateway listeners and the firewall rule are reconciled with Docker's networks. | duration; value must be a duration between 1s and 1h0m0s; seed `LEVELRAIL_DNS_MESH_RESOLVER_INTERVAL` |
 | `dns.rate_limit_burst` | `400` | How many upstream lookups one container may send at once before the rate limit applies. | int; value must be between 1 and 1000000; seed `LEVELRAIL_DNS_RATE_LIMIT_BURST` |
@@ -147,6 +150,15 @@ description: The 242 runtime settings in the Networking area, with defaults, ran
 | --- | --- | --- | --- |
 | `doctor.reachability_dialback_allow_private` | `false` | Lets the reachability dial-back URL resolve to a private or loopback address. Off by default so the check cannot be pointed at internal services. Only turn it on for a dial-back service you run on your own network. Weakening it asks for confirmation. | bool; any valid bool |
 | `doctor.reachability_dialback_url` | empty | HTTPS URL of a service that dials this server back from the internet. When set, the reachability check POSTs the list of listening ports as JSON to it, and the service learns this server's public IP from the connection. Empty (the default) means nothing is ever contacted. The service answers with reachable and unreachable port lists. | string; must be an https URL |
+
+## domain_moves
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `domain_moves.group_size` | `3` | How many new hosts a domain move adds before it waits for them to serve, from 1 to 20. A small group keeps certificate and DNS provider requests apart. The next group uses a changed value. | int; value must be between 1 and 20; seed `APP_DOMAIN_MOVES_GROUP_SIZE` |
+| `domain_moves.max_hosts` | `100` | The largest number of hosts one domain move takes on, from 1 to 500. A larger plan is refused; name fewer apps. The next plan uses a changed value. | int; value must be between 1 and 500; seed `APP_DOMAIN_MOVES_MAX_HOSTS` |
+| `domain_moves.poll_interval` | `5s` | How often a domain move checks whether a step is finished, from 10ms to 1m. The next check uses a changed value. | duration; value must be a duration between 10ms and 1m0s; seed `APP_DOMAIN_MOVES_POLL_INTERVAL` |
+| `domain_moves.serve_timeout` | `5m` | How long a domain move waits for a group of new hosts to serve over HTTPS, or for an app to be healthy again, from 1s to 1h. The next wait uses a changed value. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_DOMAIN_MOVES_SERVE_TIMEOUT` |
 
 ## domainconnect
 
@@ -242,6 +254,25 @@ description: The 242 runtime settings in the Networking area, with defaults, ran
 | `ingress.unmatched_mode` | `diagnostic` | What the ingress answers for a host no app claims, including the bare server address. diagnostic shows the help page, not_found answers a plain 404 with no detail, redirect sends visitors to the URL in ingress.unmatched_redirect_url. A saved change re-renders the ingress config at once, with no restart. | string; one of diagnostic, not_found, redirect; seed `APP_INGRESS_UNMATCHED_MODE` |
 | `ingress.unmatched_redirect_url` | empty | HTTP or HTTPS URL that unmatched hosts are redirected to when ingress.unmatched_mode is redirect. Empty with redirect mode falls back to the diagnostic page. A saved change re-renders the ingress config at once. | string; must be an absolute http or https URL; seed `APP_INGRESS_UNMATCHED_REDIRECT_URL` |
 
+## mail
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `mail.cert_check_minutes` | `60` | Minutes between checks of the certificate the mail server shows. A renewed certificate is installed at the latest by the next check. From 5 to 1440. | int; value must be between 5 and 1440; seed `APP_MAIL_CERT_CHECK_MINUTES` |
+| `mail.cert_order_wait_minutes` | `10` | Minutes to wait for the certificate authority before an order counts as failed. No second order starts in this time. From 2 to 120. | int; value must be between 2 and 120; seed `APP_MAIL_CERT_ORDER_WAIT_MINUTES` |
+| `mail.cert_retry_max_minutes` | `1440` | The wait between tries never grows past this many minutes. From 60 to 10080. | int; value must be between 60 and 10080; seed `APP_MAIL_CERT_RETRY_MAX_MINUTES` |
+| `mail.cert_retry_minutes` | `30` | Minutes before a failed order or installation can be tried again. The wait doubles with every failure. From 5 to 1440. | int; value must be between 5 and 1440; seed `APP_MAIL_CERT_RETRY_MINUTES` |
+| `mail.cert_urgent_days` | `5` | In this many last days before the old mail certificate ends, a renewed one is installed outside the restart window too. From 1 to 30. | int; value must be between 1 and 30; seed `APP_MAIL_CERT_URGENT_DAYS` |
+| `mail.cert_warn_days` | `14` | Days before its end date a mail certificate is shown under needs attention. From 1 to 60. | int; value must be between 1 and 60; seed `APP_MAIL_CERT_WARN_DAYS` |
+| `mail.delivery_block_lists` | empty | DNS block lists asked about the mail server's address, such as zen.spamhaus.org. Empty means none is asked. Check the terms of each list first. | string_list; colon separated list; seed `APP_MAIL_DELIVERY_BLOCK_LISTS` |
+| `mail.delivery_check_cooldown_seconds` | `30` | A delivery check asked for again within this many seconds returns the last result. From 5 to 3600. | int; value must be between 5 and 3600; seed `APP_MAIL_DELIVERY_CHECK_COOLDOWN_SECONDS` |
+| `mail.delivery_check_domains` | `5` | Most sending domains whose DNS records one delivery check reads. From 1 to 50. | int; value must be between 1 and 50; seed `APP_MAIL_DELIVERY_CHECK_DOMAINS` |
+| `mail.delivery_connect_timeout_seconds` | `5` | Seconds the port 25 test waits for the receiving mail server. From 1 to 30. | int; value must be between 1 and 30; seed `APP_MAIL_DELIVERY_CONNECT_TIMEOUT_SECONDS` |
+| `mail.delivery_queue_limit` | `200` | Most queued messages, oldest first, read and grouped by cause. Also the most messages one retry or give up may change. From 10 to 2000. | int; value must be between 10 and 2000; seed `APP_MAIL_DELIVERY_QUEUE_LIMIT` |
+| `mail.delivery_retry_window_minutes` | `15` | Minutes before the same cause can be sent again. Trying too often makes receivers trust the server less. From 1 to 1440. | int; value must be between 1 and 1440; seed `APP_MAIL_DELIVERY_RETRY_WINDOW_MINUTES` |
+| `mail.delivery_stuck_minutes` | `60` | Minutes a failing message may wait before it is shown under needs attention. From 5 to 10080. | int; value must be between 5 and 10080; seed `APP_MAIL_DELIVERY_STUCK_MINUTES` |
+| `mail.delivery_watch_minutes` | `30` | Minutes between background checks of the queue and the mail DNS records. 0 turns the watch off. From 0 to 1440. | int; value must be between 0 and 1440; seed `APP_MAIL_DELIVERY_WATCH_MINUTES` |
+
 ## mesh
 
 | Key | Default | Description | Type, range, seed |
@@ -282,6 +313,8 @@ description: The 242 runtime settings in the Networking area, with defaults, ran
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `network.address_check_budget` | `30s` | How long one check of the addresses between apps may take in total, from 1s to 5m. Addresses not reached in time show as not checked. The next check uses a changed value. | duration; value must be a duration between 1s and 5m0s; seed `APP_NETWORK_ADDRESS_CHECK_BUDGET` |
+| `network.address_check_ttl` | `5m` | How long a failed address check allows a fix that needs one, from 30s to 1h. After that the fix asks for a new check. | duration; value must be a duration between 30s and 1h0m0s; seed `APP_NETWORK_ADDRESS_CHECK_TTL` |
 | `network.devices.check_interval` | `1m` | How often each added network device is checked for an answer, from 10s to 1h. | duration; value must be a duration between 10s and 1h0m0s; seed `APP_NETWORK_DEVICES_CHECK_INTERVAL` |
 | `network.devices.check_ports` | `80:443:22:53` | TCP ports tried for a device added without a port or admin URL. An answer or a refusal on any of them means online. | string_list; colon separated list; seed `APP_NETWORK_DEVICES_CHECK_PORTS` |
 | `network.devices.check_timeout` | `3s` | How long one device check waits for an answer, from 200ms to 30s. | duration; value must be a duration between 200ms and 30s; seed `APP_NETWORK_DEVICES_CHECK_TIMEOUT` |

@@ -60,12 +60,14 @@ func (rt *Router) scheduledTaskAttentionItems(r *http.Request, abilities []strin
 				label = t.ID
 			}
 			detail := fmt.Sprintf("task %s failed %d runs in a row", label, t.ConsecutiveFailures)
-			it := feedItem(attention.Warning, attention.KindScheduledTaskFailing, name, detail, map[string]string{
+			params := map[string]string{
 				"app": name, "task_id": t.ID, "name": label,
 				"failures": strconv.Itoa(t.ConsecutiveFailures), "exec": exec,
 				// Running a task needs root, the same as the run route.
 				"can_run": strconv.FormatBool(exec == "on" && hasAbility(abilities, AbilityRoot)),
-			})
+			}
+			rt.addJobHealthReason(ctx, t, &detail, params)
+			it := feedItem(attention.Warning, attention.KindScheduledTaskFailing, name, detail, params)
 			it.ID = attention.KindScheduledTaskFailing + ":" + t.ID
 			it.Link = "/apps/" + name + "/scheduled-tasks"
 			items = append(items, it)

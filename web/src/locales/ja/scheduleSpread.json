@@ -1,0 +1,52 @@
+{
+  "title": "開始時刻の集中",
+  "spread": "分散する",
+  "explain_one": "{{count}} 件のスケジュールが同じ分に開始します。",
+  "explain_other": "{{count}} 件のスケジュールが同じ分に開始します。サーバーが遅くなったり、実行が失敗することがあります。",
+  "strip": "時間帯ごとの開始数",
+  "hour": "{{hour}}:00、開始数: {{count}}",
+  "spot": "{{time}}、同時に {{count}} 件、{{server}}",
+  "thisServer": "このサーバー",
+  "basis": "時刻は {{zone}} です。負荷は CPU やメモリの実測ではなく開始件数で数えています。",
+  "hidden_one": "閲覧できないスケジュール {{count}} 件は含まれていません。",
+  "hidden_other": "閲覧できないスケジュール {{count}} 件は含まれていません。",
+  "dialogTitle": "開始時刻を分散",
+  "dialogSubtitle": "{{window}} の間の新しい時刻です。日付と曜日は変わりません。",
+  "planning": "新しい時刻を計算しています",
+  "nothing": "移動するものはありません。",
+  "pick": "{{name}} を移動",
+  "change": "{{from}} から {{to}} ({{zone}})",
+  "apply_one": "{{count}} 件を移動",
+  "apply_other": "{{count}} 件を移動",
+  "undo": "元に戻す",
+  "close": "閉じる",
+  "queueNote": "バックアップはすでに順番に実行されるため、移動すると主に表示時刻が実際と一致します。",
+  "status": {
+    "applied": "移動しました",
+    "would_apply": "移動予定",
+    "changed": "計画後に変更されました",
+    "refused": "移動していません"
+  },
+  "kind": {
+    "backup": "バックアップ",
+    "task": "ジョブ",
+    "restart": "再起動",
+    "deploy": "再デプロイ",
+    "sql": "定期 SQL"
+  },
+  "reason": {
+    "not_plain": "そのまま: 固定の時刻ではありません",
+    "declared_in_file": "そのまま: app.yaml で変更してください",
+    "chained": "そのまま: ジョブチェーンの一部です",
+    "fixed": "そのまま: 固定に指定されています",
+    "no_access": "そのまま: 変更する権限がありません",
+    "office_hours": "そのまま: アプリの稼働時間を決めています",
+    "base_backup": "そのまま: ベースバックアップ",
+    "no_room": "そのまま: 時間枠に空きの分がありません"
+  },
+  "warning": {
+    "maintenance_window": "変更前か変更後の時刻がメンテナンス時間内です",
+    "deploy_freeze": "変更前か変更後の時刻がデプロイ凍結中です",
+    "zone_shifts": "タイムゾーンの差がサーバーに対して変わるため、夏時間で時刻がずれます"
+  }
+}

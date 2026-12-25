@@ -49,10 +49,12 @@ describe('SignInOtherWays', () => {
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     const origin = window.location.origin
-    expect(
-      screen.getByText(`srv-cli auth open --api-url ${origin}`),
-    ).toBeTruthy()
-    expect(screen.getByText(`srv-cli login --api-url ${origin}`)).toBeTruthy()
+    // Highlighting splits a command into spans, so read the block's text.
+    const commands = [...document.querySelectorAll('code')].map(
+      (el) => el.textContent,
+    )
+    expect(commands).toContain(`srv-cli auth open --api-url ${origin}`)
+    expect(commands).toContain(`srv-cli login --api-url ${origin}`)
   })
 
   it('offers a code only when given one, and asks the desktop app', () => {

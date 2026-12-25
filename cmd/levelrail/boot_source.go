@@ -20,6 +20,7 @@ import (
 	"github.com/glincker/levelrail/internal/runtimesettings"
 
 	"github.com/glincker/levelrail/internal/agent"
+	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/appsleep"
 	"github.com/glincker/levelrail/internal/canary"
 	"github.com/glincker/levelrail/internal/dbprovision"
@@ -298,22 +299,22 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 			}
 			return 0
 		}
-		controllers = append(controllers, application.NewNetworkCleanupController(deps.db, deps.runtime, deps.networkPrefix, deps.instanceID).WithMaxRemovals(gcMax))
+		controllers = append(controllers, application.NewNetworkCleanupController(deps.db, deps.runtime, deps.networkPrefix, deps.instanceID).WithMaxRemovals(gcMax).WithHold(deps.orphanReaper.Held))
 		for _, n := range nodes {
 			if runtimeNodeID(deps, n.ID) == "" {
 				continue
 			}
 			if nodeRuntime, err := resolveNodeTransport(deps.runtime, deps.agentRegistry, n.ID); err == nil {
-				controllers = append(controllers, application.NewNetworkCleanupController(deps.db, nodeRuntime, deps.networkPrefix, deps.instanceID).ForNode(n.ID).WithMaxRemovals(gcMax))
+				controllers = append(controllers, application.NewNetworkCleanupController(deps.db, nodeRuntime, deps.networkPrefix, deps.instanceID).ForNode(n.ID).WithMaxRemovals(gcMax).WithHold(deps.orphanReaper.Held))
 			}
 		}
-		controllers = append(controllers, privnet.NewController(deps.db, deps.runtime, deps.networkPrefix, deps.instanceID))
+		controllers = append(controllers, privnet.NewController(deps.db, deps.runtime, deps.networkPrefix, deps.instanceID).WithHold(deps.orphanReaper.Held))
 		for _, n := range nodes {
 			if runtimeNodeID(deps, n.ID) == "" {
 				continue
 			}
 			if nodeRuntime, err := resolveNodeTransport(deps.runtime, deps.agentRegistry, n.ID); err == nil {
-				controllers = append(controllers, privnet.NewController(deps.db, nodeRuntime, deps.networkPrefix, deps.instanceID).ForNode(n.ID))
+				controllers = append(controllers, privnet.NewController(deps.db, nodeRuntime, deps.networkPrefix, deps.instanceID).ForNode(n.ID).WithHold(deps.orphanReaper.Held))
 			}
 		}
 		if deps.orphanReaper != nil {
@@ -449,6 +450,28 @@ func registryHostMatch(settings func() *runtimesettings.Service) func(context.Co
 	return func(ctx context.Context) bool {
 		s := settings()
 		return s != nil && s.Bool(ctx, runtimesettings.KeyRegistryMatchCredentialsByHost)
+	}
+}
+
+// releaseNeedsApproval reports whether an environment holds saved changes back until an approved deploy. An
+// unreadable environment or setting is an error, so nothing is released on a guess.
+func releaseNeedsApproval(deps dynamicSourceDeps) func(context.Context, string) (bool, error) {
+	return func(ctx context.Context, environmentID string) (bool, error) {
+		if environmentID == "" {
+			return false, nil
+		}
+		env, err := deps.db.GetEnvironment(ctx, environmentID)
+		if errors.Is(err, store.ErrEnvironmentNotFound) {
+			return false, nil
+		}
+		if err != nil {
+			return false, err
+		}
+		settings := deps.settingsService()
+		if settings == nil {
+			return env.Protected, nil
+		}
+		return api.DeployNeedsApproval(ctx, settings, env)
 	}
 }
 
@@ -609,11 +632,11 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		// A retained deploy URL runs its app's config, so it reads the app's secrets.
 		// A secret holding a doppler:// or infisical:// reference resolves live at container create.
 		appOpts = append(appOpts, application.WithSecretResolver(secretprovider.EnvResolver{
-			Inner:     deployurls.ParentSecrets{Inner: deps.secretsManager, Apps: deps.db},
+			Inner:     application.ReleasedSecrets{Inner: deployurls.ParentSecrets{Inner: deps.secretsManager, Apps: deps.db}},
 			Providers: secretprovider.Store{Secrets: deps.secretsManager},
 			Resolver:  secretprovider.Default(),
 			Tunables:  secretprovider.TunablesFrom(deps.settingsService()),
-		}))
+		}), application.WithReleasedSettings(deps.db, deps.secretsManager, releaseNeedsApproval(deps)))
 	}
 	if deps.meshDNSAddr != "" {
 		appOpts = append(appOpts, application.WithMeshDNSAddr(deps.meshDNSAddr))

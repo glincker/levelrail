@@ -341,3 +341,29 @@ func TestControllerLeavesHeldReleaseWithoutNames(t *testing.T) {
 		t.Errorf("current release aliases = %q", got)
 	}
 }
+
+func TestControllerKeepsUnknownContainersAndNetworksWhileHeld(t *testing.T) {
+	member, known := ctr("c1", "unknown"), ctr("c2", "a")
+	known.Networks = append(known.Networks, docker.ContainerNetwork{Name: "t-pl-old"})
+	member.Networks = append(member.Networks, docker.ContainerNetwork{Name: "t-pl-old"})
+	rt := &fakeRuntime{networks: map[string]bool{"t-pl-old": true}, containers: []docker.ContainerState{member, known}}
+	src := fakeSource{apps: []store.App{{ID: "a", Name: "a"}}}
+	why := "a restore waits"
+	c := NewController(&src, rt, "t", "").WithHold(func() string { return why })
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(rt.removed) != 0 || len(rt.containers[0].Networks) != 2 {
+		t.Fatalf("removed = %v, networks = %v while held", rt.removed, rt.containers[0].Networks)
+	}
+	if len(rt.containers[1].Networks) != 1 {
+		t.Fatalf("networks = %v, want a known app off the network it is no longer part of", rt.containers[1].Networks)
+	}
+	why = ""
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(rt.removed) != 1 || len(rt.containers[0].Networks) != 1 {
+		t.Fatalf("removed = %v, networks = %v after the hold ended", rt.removed, rt.containers[0].Networks)
+	}
+}

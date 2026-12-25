@@ -243,6 +243,35 @@ levelrail-cli apps secrets rotation rotate my-app SESSION_KEY --yes             
 
 See [Secret rotation policies](/secret-rotation) for schedules and status. Scan a directory or an app's plain values with `levelrail-cli secrets scan --path ./repo` and `levelrail-cli secrets scan my-app --policy-show`, described in [Secret scanning](/secret-scanning). Per-app data keys and the master key are covered by `levelrail-cli secrets key-status`, `secrets rotate-dek <app>` and `secrets key-policy --max-age-days 90 --remind-every-days 7`, in [Master key rotation](/master-key-rotation).
 
+## One value in several apps
+
+When the same key is pasted into several apps, a change means editing every one of them. The project page has a card called **Used more than once**. Press **Check for copies** to list secrets that hold the same value in several apps of the project.
+
+**Make it shared** keeps one [shared secret](/projects-and-organizations#shared-env-var-layering) on the project or environment and removes the copies. You see the plan first. Every app keeps the value it has, and nothing restarts. Apps that do not have the secret today but would receive it are listed, and you confirm them. Later previews that take over the variables of these apps receive it too.
+
+**Replace everywhere** gives every copy one new value, for copies that should stay separate or have different names. It is saved like a normal secret edit and takes effect after a restart. In a protected environment it waits for the next release, and until then the app starts with the old value. The old value also stays sealed with the settings of each app's last release until its next one. A shared secret with the same value is listed too: it keeps the old value until you rotate it.
+
+The dashboard is the easiest way: it needs no token and asks for your password. A normal CLI login is refused, because these commands follow the same rules as a [reveal with an API token](#api-tokens). To use them:
+
+1. Sign in to the dashboard and create a token with `read:sensitive`, `write:sensitive` and `secrets:reveal`.
+2. Set `APP_SECRET_REVEAL_TOKENS=on` in the server's environment and restart it. It is off by default.
+3. Pass the token with `--token`. The CLI then asks for the password of the token's owner.
+
+```bash
+levelrail-cli secrets reuse --project shop
+levelrail-cli secrets reuse share <group> --to project:<id>          # shows the plan
+levelrail-cli secrets reuse share <group> --to project:<id> --yes
+levelrail-cli secrets reuse replace <group> --value-stdin --yes < ./new-key
+```
+
+What to know:
+
+- You confirm it's you first, like for a reveal. A project is compared only when you may reveal the secrets of every app in it. API tokens need the `secrets:reveal` ability and `APP_SECRET_REVEAL_TOKENS=on` as well, and agent tokens cannot use it.
+- Values are compared on the server. The answer has names only, and each check is written to the audit log.
+- Only secrets are compared. Plain variables, previews, common default values and values shorter than the setting `secrets.reuse_min_length` are left out.
+- A copy stays in its app when moving it would lose something: a locked secret, one that builds use, its own expiry date or rotation rule, a preview value, or an app that is protected or managed by a compose file. The plan names the reason.
+- If a run stops halfway, the remaining copies still work. Check again and run it once more.
+
 ## Not yet
 
 - Plain variables that are sensitive by name or value are masked in API and CLI reads, but they are not registered with the output masker. A log line that prints one is not redacted. Store the value as a secret to get log masking.

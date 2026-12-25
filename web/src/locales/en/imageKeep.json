@@ -1,0 +1,57 @@
+{
+  "title": "Outside images",
+  "description": "Whether the image each app runs still exists in its registry, and whether you keep a copy.",
+  "keep": "Keep a copy",
+  "keepFor": "Keep a copy of the image of {{app}}",
+  "checkNow": "Check now",
+  "checking": "Checking...",
+  "close": "Close",
+  "kept": "Kept",
+  "copies": "Kept copies",
+  "more": "Show {{count}} more",
+  "goneSummary": "{{gone}} of your {{total}} images are gone from their registry. Keep a copy while it is still on this server.",
+  "skipped": "{{count}} images were not asked again (checked recently or the registry limited requests).",
+  "columns": {
+    "app": "App",
+    "image": "Image",
+    "source": "Source",
+    "state": "State",
+    "copy": "Copy"
+  },
+  "state": {
+    "available": "Available",
+    "moved": "Tag moved",
+    "gone": "Gone",
+    "not_allowed": "Not allowed",
+    "rate_limited": "Rate limited",
+    "not_checked": "Not checked"
+  },
+  "status": {
+    "ready": "Ready",
+    "already_kept": "Already kept",
+    "kept": "Kept",
+    "blocked": "Blocked",
+    "failed": "Failed",
+    "not_found": "Not found"
+  },
+  "dialog": {
+    "title": "Keep a copy",
+    "subtitle": "Copies the exact image each app runs into a registry you own.",
+    "destination": "Destination",
+    "builtin": "Built-in registry",
+    "planning": "Working out the plan...",
+    "sizeUnknown": "size unknown",
+    "total": "{{size}} to copy into {{registry}}.",
+    "platform": "Only the platform of the image on this server is copied.",
+    "done": "{{kept}} kept, {{failed}} failed.",
+    "copying": "Copying..."
+  },
+  "remove": {
+    "title": "Remove kept copy",
+    "blocked": "It cannot be removed: it is needed by {{apps}}.",
+    "otherApps": "apps you cannot see",
+    "forgetOnly": "Only the record is removed. The image stays in the registry.",
+    "deletes": "The copy is deleted from the built-in registry.",
+    "confirm": "Remove"
+  }
+}

@@ -26,6 +26,18 @@ func (c *Controller) startSidecars(ctx context.Context, target string, desired *
 		if err != nil {
 			return fmt.Errorf("sidecar %q: inspect: %w", sc.Name, err)
 		}
+		if c.releasedErr != nil {
+			// It cannot be created again, so an existing one is kept and only started.
+			if old == nil {
+				return fmt.Errorf("sidecar %q: %w", sc.Name, c.releasedErr)
+			}
+			if !old.Running {
+				if err := c.startContainer(ctx, old.ID); err != nil {
+					return fmt.Errorf("sidecar %q: start: %w", sc.Name, err)
+				}
+			}
+			continue
+		}
 		if old != nil {
 			if old.Running && !recreate {
 				continue

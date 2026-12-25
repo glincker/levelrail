@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@/components/ui/toast'
@@ -32,6 +32,9 @@ import { formatRelative } from '@/components/kit/formatRelative'
 import { UpdateChanges } from './UpdateChanges'
 import { deriveUpgradePhase, isRunPhase } from './updateState'
 import { UpdateStatusView } from './UpdateStatusView'
+import { isHeldByRunningWork } from '@/queries/runningWork'
+
+const RunningWorkNotice = lazy(() => import('../RunningWorkNotice'))
 
 const RECENT_MS = 15 * 60_000
 const RELATIVE_TICK_MS = 30_000
@@ -275,6 +278,17 @@ export function UpdateStatusHeader({ initial }: { initial: UpdateStatus }) {
             ) : null}
           </div>
         </div>
+      ) : null}
+      {!isRunning &&
+      plan.data?.can_apply === true &&
+      isHeldByRunningWork(preflight.data) ? (
+        <Suspense fallback={null}>
+          <RunningWorkNotice
+            plan={plan.data}
+            scheduled={Boolean(schedule.data?.active)}
+            skipBackup={skipBackup}
+          />
+        </Suspense>
       ) : null}
       {info?.pinned_image ? (
         <p className="text-sm break-all text-tone-warning">

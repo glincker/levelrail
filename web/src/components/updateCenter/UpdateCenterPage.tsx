@@ -29,6 +29,10 @@ import {
 import { UpdateClassSection } from './UpdateClassSection'
 
 const BulkApplyDialog = lazy(() => import('./BulkApplyDialog'))
+const AppStopsSection = lazy(() => import('./AppStopsSection'))
+const LanguageFleetSection = lazy(
+  () => import('../languageVersions/LanguageFleetSection'),
+)
 
 function BulkApply({ data }: { data: UpdateCenter }) {
   const { t } = useTranslation('updateCenter')
@@ -223,6 +227,9 @@ export function UpdateCenterPage({ search, onSearchChange }: Props) {
               onSearchChange={onSearchChange}
             />
             <BulkApply data={query.data} />
+            <Suspense fallback={null}>
+              <LanguageFleetSection />
+            </Suspense>
             {classes.length === 0 ? (
               <EmptyState
                 compact
@@ -284,6 +291,9 @@ export function UpdateCenterPage({ search, onSearchChange }: Props) {
             )}
           </div>
         )}
+        <Suspense fallback={null}>
+          <AppStopsSection />
+        </Suspense>
       </div>
     </PageTemplate>
   )

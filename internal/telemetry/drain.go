@@ -43,9 +43,11 @@ const (
 // LogDrain, for application services).
 type DrainConfig struct {
 	ResourceID string
-	Type       DrainSinkType
-	Target     string
-	Enabled    bool
+	// Incarnation tells two lives of the same app name apart.
+	Incarnation string
+	Type        DrainSinkType
+	Target      string
+	Enabled     bool
 	// HeaderName and HeaderValue add one request header on http delivery. HeaderValue is a secret.
 	HeaderName  string
 	HeaderValue string
@@ -83,6 +85,7 @@ type DrainForwarder struct {
 
 	mu     sync.Mutex
 	states map[string]*drainState
+	gaps   map[string][]DrainGap
 }
 
 // NewDrainForwarder builds a DrainForwarder reading from broadcaster.
@@ -194,8 +197,13 @@ func (f *DrainForwarder) forwardOne(ctx context.Context, cfg DrainConfig, state 
 	}
 	build(0)
 
-	ch, unsubscribe := f.broadcaster.Subscribe(cfg.ResourceID)
+	ch, takeDropped, unsubscribe := f.broadcaster.SubscribeCounted(cfg.ResourceID)
 	defer unsubscribe()
+	var drops dropWatch
+	lost := func(from, to time.Time, lines int64) {
+		f.recordHole(cfg.ResourceID, cfg.Incarnation, from, to, lines)
+	}
+	var lastRead, lastAt time.Time
 
 	ticker := time.NewTicker(drainBatchMaxWait)
 	defer ticker.Stop()
@@ -205,14 +213,16 @@ func (f *DrainForwarder) forwardOne(ctx context.Context, cfg DrainConfig, state 
 		if len(batch) == 0 {
 			return
 		}
-		if build(len(batch)) {
-			if err := sink.Send(sendCtx, batch); err != nil {
-				state.failed(time.Now(), err, len(batch), false)
-				f.logger.Error("telemetry: log drain send failed",
-					slog.String("resource_id", cfg.ResourceID), slog.String("error", safeDrainLogError(err)))
-			} else {
-				state.sent(time.Now())
-			}
+		if !build(len(batch)) {
+			f.recordGap(cfg.ResourceID, cfg.Incarnation, batch)
+		} else if err := sink.Send(sendCtx, batch); err != nil {
+			state.failed(time.Now(), err, len(batch), false)
+			f.recordGap(cfg.ResourceID, cfg.Incarnation, batch)
+			f.logger.Error("telemetry: log drain send failed",
+				slog.String("resource_id", cfg.ResourceID), slog.String("error", safeDrainLogError(err)))
+		} else {
+			state.sent(time.Now())
+			f.closeGap(cfg.ResourceID)
 		}
 		batch = batch[:0]
 	}
@@ -220,20 +230,39 @@ func (f *DrainForwarder) forwardOne(ctx context.Context, cfg DrainConfig, state 
 	for {
 		select {
 		case <-ctx.Done():
+			drops.flush(time.Now(), takeDropped, lost)
 			flushCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			flush(flushCtx)
 			cancel()
+			// Lines still queued are never sent by this forwarder.
+			var queued []LogEntry
+			for n := len(ch); n > 0; n-- {
+				queued = append(queued, <-ch)
+			}
+			f.recordGap(cfg.ResourceID, cfg.Incarnation, queued)
+			if n := len(queued); n > 0 {
+				lastAt = queued[n-1].Timestamp
+			}
+			if n := takeDropped(); n > 0 {
+				lost(lastAt, time.Now(), n)
+			}
 			return
 		case entry, ok := <-ch:
 			if !ok {
+				drops.flush(time.Now(), takeDropped, lost)
 				flush(ctx)
 				return
 			}
 			batch = append(batch, entry)
+			lastRead, lastAt = time.Now(), entry.Timestamp
+			drops.received(entry.Timestamp, len(ch), takeDropped, lost)
 			if len(batch) >= drainBatchMaxLines {
 				flush(ctx)
 			}
 		case <-ticker.C:
+			if len(ch) == 0 && time.Since(lastRead) >= drainBatchMaxWait {
+				drops.flush(time.Now(), takeDropped, lost)
+			}
 			flush(ctx)
 		}
 	}

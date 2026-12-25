@@ -1035,6 +1035,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list desired services: %w", err)
 	}
+	c.useReleasedPorts(ctx, services)
 	c.inspected.Store(docker.FetchInspectSet(ctx, c.runtime, c.localTargets(services)))
 	defer c.inspected.Store(nil)
 	staticSites, err := c.store.ListStaticSites(ctx)

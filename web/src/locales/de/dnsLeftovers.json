@@ -1,0 +1,36 @@
+{
+  "find": "Übrige Einträge suchen",
+  "checking": "Zone und Domains werden gelesen.",
+  "failed": "Prüfung fehlgeschlagen: {{error}}",
+  "title": "Übrige Einträge",
+  "summary_one": "{{count}} von {{total}} Adresseinträgen zeigt hierher oder ins Leere und bedient nichts.",
+  "summary_other": "{{count}} von {{total}} Adresseinträgen zeigen hierher oder ins Leere und bedienen nichts.",
+  "addressUnknown": "Für diesen Server ist keine öffentliche Adresse bekannt, daher wird kein Eintrag als hierher zeigend gemeldet.",
+  "select": "{{name}} {{type}} auswählen",
+  "inUse": "In Benutzung: {{count}}.",
+  "elsewhere": "Zeigt woandershin: {{count}}.",
+  "delete": "Auswahl löschen ({{count}})",
+  "reason": {
+    "nothing_serves": "Zeigt auf diesen Server, aber Levelrail bedient diesen Namen nicht. Ein anderes Programm hier kann ihn noch nutzen.",
+    "target_missing": "Das Ziel liegt nicht in dieser Zone. Nicht angeboten, weil Anbieter solche Namen außerhalb ihrer Einträge bedienen können."
+  },
+  "dialog": {
+    "title_one": "{{count}} Eintrag löschen",
+    "title_other": "{{count}} Einträge löschen",
+    "lead": "Diese Einträge und Werte werden beim DNS-Anbieter entfernt. Bis dahin geänderte oder benutzte Einträge werden übersprungen.",
+    "backup": "Zuerst wird eine Kopie der Zone (JSON) gespeichert. Schlägt das fehl, wird nichts gelöscht.",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "confirm": "Einträge löschen"
+  },
+  "result": {
+    "deleted": "Gelöscht",
+    "changed": "Übersprungen, Wert geändert",
+    "not_leftover": "Übersprungen, nicht mehr übrig",
+    "not_found": "Bereits entfernt",
+    "failed": "Fehlgeschlagen",
+    "not_attempted": "Nicht versucht"
+  },
+  "notChecked": "Nicht geprüft: Nicht alle DNS-Konten sind lesbar, daher wird nichts angeboten.",
+  "zoneIsBase": "Unter der gesamten Zone werden automatische Hostnamen erzeugt, daher gilt jeder Name als benutzt."
+}

@@ -19,6 +19,7 @@ import { FormSection, StickySaveBar } from './ui/form-section'
 import { Input } from './ui/input'
 import { Switch } from './ui/switch'
 import { toast } from './ui/toast'
+import { useServerBase } from '../lib/serverAddress'
 
 interface SchemaMessages {
   clientId: string
@@ -121,7 +122,8 @@ export function OAuthProviderForm({
   const isGitLab = settings.provider === 'gitlab'
   const isCognito = settings.provider === 'cognito'
   const isMicrosoft = settings.provider === 'microsoft'
-  const callback = callbackUrl(window.location.origin, settings.provider)
+  const { base } = useServerBase()
+  const callback = callbackUrl(base, settings.provider)
   const id = (suffix: string) => `${settings.provider}-${suffix}`
 
   const { control, register, handleSubmit, reset, formState } =

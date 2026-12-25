@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -19,6 +20,7 @@ func storageBucketWebhooksUsage(prog string) string {
   %[1]s storage buckets webhooks add <bucket-id> --url URL [--event object.created|object.deleted ...] [--prefix P]
   %[1]s storage buckets webhooks remove <bucket-id> <webhook-id>
   %[1]s storage buckets webhooks deliveries <bucket-id> <webhook-id>
+  %[1]s storage buckets webhooks resend <bucket-id> <webhook-id> [--yes]   queue failed deliveries again
 
 Each event is a signed JSON POST (header X-Signature, HMAC-SHA256 over timestamp, a dot and the body)
 and is retried with growing delays. Without --event a webhook gets both event types;
@@ -32,6 +34,7 @@ func storageBucketWebhookSubs() map[string]apiCmd {
 		"add":        bucketWebhooksAddCommand(),
 		"remove":     bucketWebhooksRemoveCommand(),
 		"deliveries": bucketWebhooksDeliveriesCommand(),
+		"resend":     bucketWebhooksResendCommand(),
 	}
 }
 
@@ -79,6 +82,20 @@ func bucketWebhooksRemoveCommand() apiCmd {
 		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
 			err := c.DeleteBucketWebhook(ctx, pos[0], pos[1])
 			return map[string]bool{"deleted": err == nil}, func(w io.Writer) { _, _ = fmt.Fprintf(w, "webhook %s removed\n", pos[1]) }, err
+		}}
+}
+
+func bucketWebhooksResendCommand() apiCmd {
+	var yes bool
+	return apiCmd{label: "storage buckets webhooks resend", usage: storageBucketWebhooksUsage, args: 2,
+		setup: func(fs *flag.FlagSet) { fs.BoolVar(&yes, "yes", false, "queue without asking") },
+		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+			question := fmt.Sprintf("Send every failed delivery of webhook %s again", pos[1])
+			if err := confirmAction(stdinSource, os.Stderr, question, yes, "--yes"); err != nil {
+				return nil, nil, err
+			}
+			res, err := c.ResendFailedBucketWebhook(ctx, pos[0], pos[1])
+			return res, func(w io.Writer) { _, _ = fmt.Fprintf(w, "%d failed deliveries queued\n", res.Queued) }, err
 		}}
 }
 

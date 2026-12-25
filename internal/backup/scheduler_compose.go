@@ -57,6 +57,7 @@ func (s *Scheduler) tickComposeServices(ctx context.Context, now time.Time) erro
 				slog.String("service_ref", key), slog.String("error", perr.Error()))
 			continue
 		}
+		s.forgetMoved(s.composeNextRun, scheduleCompose, key, c.BackupSchedule)
 		next, known := s.composeNextRun[key]
 		if !known || next.IsZero() {
 			s.arm(s.composeNextRun, key, key, sched, now, !known)
@@ -96,9 +97,17 @@ func (s *Scheduler) catchUpCompose(ctx context.Context, key string, c store.Comp
 	if !ok {
 		return
 	}
-	s.catchUp(ctx, scheduleCompose, s.composeNextRun, key, sched, now, func(ctx context.Context) (time.Time, bool, error) {
+	var status lastStatus
+	if st, ok := s.Store.(interface {
+		LastComposeServiceBackupStatus(ctx context.Context, app, service string) (string, error)
+	}); ok {
+		status = func(ctx context.Context) (string, error) {
+			return st.LastComposeServiceBackupStatus(ctx, c.App, c.Service)
+		}
+	}
+	s.catchUp(ctx, scheduleCompose, s.composeNextRun, key, c.BackupSchedule, sched, now, func(ctx context.Context) (time.Time, bool, error) {
 		return h.LastComposeServiceBackupStart(ctx, c.App, c.Service)
-	})
+	}, status)
 }
 
 // composeServiceStopped reads the member's desired state. A read error lets the run go ahead, so a store

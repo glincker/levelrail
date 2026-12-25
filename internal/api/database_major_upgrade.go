@@ -201,7 +201,7 @@ func (rt *Router) handleMajorUpgrade(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if rt.refuseWhileMoving(w, r, name) || rt.refuseWhileMinorUpgrade(w, r, name) {
+	if rt.refuseWhileMoving(w, r, name) || rt.refuseWhileMinorUpgrade(w, r, name) || refuseDatabaseBusy(w, name) {
 		return
 	}
 	if database.IsMySQLFamily(d.Engine) {

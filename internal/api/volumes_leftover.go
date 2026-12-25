@@ -48,7 +48,9 @@ type volumeUse struct {
 
 func (u volumeUse) heldOn(volume, node string) bool {
 	// ref: 588ffec6ff2a
-	return u.holders[volume][node] || u.holders[volume][anyNode]
+	return slices.ContainsFunc(store.VolumeKeys(u.holders, volume), func(k string) bool {
+		return u.holders[k][node] || u.holders[k][anyNode]
+	})
 }
 
 // appMoveVolumeStep prefixes the step that copies one volume of an app volume move.
@@ -56,11 +58,11 @@ const appMoveVolumeStep = "move_volume:"
 
 // leftover reports whether the volume on node belongs to nothing that runs there.
 func (u volumeUse) leftover(node, volume string) bool {
-	if u.busy[volume] || u.heldOn(volume, node) {
+	if store.VolumeListed(u.busy, volume) || u.heldOn(volume, node) {
 		return false
 	}
 	_, moved := u.moved[volumeTarget{node: node, name: volume}]
-	return moved || len(u.holders[volume]) == 0
+	return moved || !store.VolumeListed(u.holders, volume)
 }
 
 // volumeNode folds every spelling of the control plane's own node into "".
@@ -105,8 +107,8 @@ func (rt *Router) appMoveAsNodeMove(ctx context.Context, m store.AppVolumeMove) 
 			return out, fmt.Errorf("load moving app %q: %w", m.ServiceName, err)
 		}
 		if err == nil {
-			for _, v := range svc.Volumes {
-				out.Volumes = append(out.Volumes, v.Name)
+			if out.Volumes, err = rt.volumesToMove(ctx, *svc); err != nil {
+				return out, err
 			}
 		}
 	case store.BackupStatusSucceeded:
@@ -135,7 +137,7 @@ func (rt *Router) busyVolumes(ctx context.Context) (map[string]bool, error) {
 			}
 		}
 	}
-	return busy, nil
+	return busy, rt.addUnfinishedRestores(ctx, busy)
 }
 
 // volumeUse reads current placement and move history. The named resource is left out, for its own delete.
@@ -151,6 +153,10 @@ func (rt *Router) volumeUse(ctx context.Context, skipKind, skipName string) (vol
 	if err != nil {
 		return u, fmt.Errorf("list desired services: %w", err)
 	}
+	released, err := rt.releasedVolumes(ctx)
+	if err != nil {
+		return u, fmt.Errorf("list released volumes: %w", err)
+	}
 	// On a delete, the app's own retained deploy copies do not count as other users of its data.
 	var retained map[string]bool
 	if skipKind != "" {
@@ -160,9 +166,9 @@ func (rt *Router) volumeUse(ctx context.Context, skipKind, skipName string) (vol
 		if retained[svc.Name] || (skipKind == store.NodeMoveKindApp && svc.Name == skipName) {
 			continue
 		}
-		for _, v := range svc.Volumes {
+		for _, v := range volumesInUse(svc, released) {
 			for _, n := range rt.appVolumeNodes(svc) {
-				hold(v.Name, n)
+				hold(v, n)
 			}
 		}
 	}
@@ -227,7 +233,7 @@ func (rt *Router) volumeUse(ctx context.Context, skipKind, skipName string) (vol
 			}
 		}
 	}
-	return u, nil
+	return u, rt.addUnfinishedRestores(ctx, u.busy)
 }
 
 func (rt *Router) appVolumeNodes(svc store.DesiredService) []string {

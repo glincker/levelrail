@@ -70,6 +70,29 @@ Metrics and logs can be pushed to an OTLP/HTTP collector, opt-in per destination
 - Configure it from the app's log-drain card in the dashboard, or with `levelrail-cli apps log-drain set`.
 - Clearing a drain (`DELETE`) stops the external forward only. Historical search and live tail on this control plane are unaffected either way.
 
+### Send the lines a drain missed
+
+A batch the receiver does not accept is not retried by the live drain. Levelrail remembers the time of the first and last lost line of each hole, and the app's Integrations page offers to send the stored lines of those times again.
+
+```sh
+levelrail-cli apps log-drain missed web
+levelrail-cli apps log-drain resend web --dry-run
+levelrail-cli apps log-drain resend web --yes --wait
+levelrail-cli apps log-drain resend web --since 2026-01-02T14:00:00Z --until 2026-01-02T17:00:00Z --yes
+levelrail-cli apps log-drain resend web --status
+levelrail-cli apps log-drain resend web --stop
+```
+
+- Lines go only to the drain saved on the app. A run stops when that drain changes, the app is protected, or the person who started it loses the right to.
+- Some lines of a hole may have arrived, so the receiver can store them twice. A run that stopped and is continued starts again at the time of the first unsent line, so lines that share that time can arrive twice too.
+- Only lines written since the app was created are sent, and a start sends the range its plan showed.
+- Only stored lines can be sent. Lines older than the log retention, trimmed by a log budget, or dropped by a log rule are gone.
+- Holes are kept in memory. After a restart of the control plane, give the range with `--since` and `--until`.
+- Some receivers refuse old lines. The run then stops at the first batch and shows why.
+- `--stop` ends a running resend. It needs the same right as starting one.
+- Settings `logs.drain_resend_pause` and `logs.drain_resend_max_lines` pace a run.
+- Starting a run needs `write:sensitive` on the app and is not available to agent tokens.
+
 ## Traces
 
 Apps can send OpenTelemetry traces to the control plane and read them as waterfalls on the app's Traces page. See [Tracing](/tracing).

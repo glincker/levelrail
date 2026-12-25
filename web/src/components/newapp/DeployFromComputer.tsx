@@ -6,9 +6,11 @@ import { Button } from '@/components/ui/button'
 import { useBrand } from '../../hooks/useBrand'
 import { cliCommand } from '../../lib/cliCommand'
 import { useCreateToken } from '../../queries/tokens'
+import { ServerAddressNote } from '../ServerAddressNote'
 import { CliCommandBox } from './CliCommandBox'
 import { ZipAppPublisher } from '../dropdeploy/ZipAppPublisher'
 import type { PublishDroppedSiteResult } from '../../queries/dropDeploy'
+import { useServerBase } from '../../lib/serverAddress'
 
 const TOKEN_DAYS = 30
 const ENV_API_TOKEN = 'APP_API_TOKEN'
@@ -26,7 +28,8 @@ export function DeployFromComputer({
   const brand = useBrand()
   const create = useCreateToken()
   const [token, setToken] = useState<string | null>(null)
-  const deploy = cliCommand(brand, `deploy --api-url ${window.location.origin}`)
+  const { base } = useServerBase()
+  const deploy = cliCommand(brand, `deploy --api-url ${base}`)
 
   function mint() {
     const day = new Date().toISOString().slice(0, 10)
@@ -109,6 +112,7 @@ export function DeployFromComputer({
           <CliCommandBox command={deploy} />
         </div>
       )}
+      <ServerAddressNote />
       <p className="text-xs text-muted-foreground">{t('upload.note')}</p>
     </div>
   )

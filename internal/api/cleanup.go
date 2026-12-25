@@ -147,6 +147,9 @@ func (rt *Router) handleRunCleanup(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid JSON body")
 		return
 	}
+	if !req.DryRun && rt.refuseAgentHistoryDelete(w, r, r.PathValue("id")) {
+		return
+	}
 	who := rt.accessActor(r)
 	_, res, err := rt.cleanup.Run(r.Context(), r.PathValue("id"), cleanup.Request{Days: req.Days, DryRun: req.DryRun, Opts: cleanup.RunOptions{
 		Trigger: cleanupTriggerFor(r), Actor: rt.eventActor(r), ActorType: who.kind, ActorID: who.id, RemoteAddr: clientIP(r),
@@ -162,6 +165,19 @@ func (rt *Router) handleRunCleanup(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
+// Agents may preview the history rules, never delete with them or turn them on.
+func (rt *Router) refuseAgentHistoryDelete(w http.ResponseWriter, r *http.Request, id string) bool {
+	if !cleanup.IsHistoryTarget(id) {
+		return false
+	}
+	agent, err := rt.callerAgentToken(r)
+	if err == nil && agent == nil && !rt.callerIsAgent(r) {
+		return false
+	}
+	writeError(w, http.StatusForbidden, "agent tokens cannot delete history, ask a person to run this cleanup rule")
+	return true
+}
+
 // handleSetCleanupMode handles PUT /api/v1/cleanup/{id}/mode (AbilityRoot). The mode is a runtime setting,
 // so the change writes the usual settings_change audit row.
 func (rt *Router) handleSetCleanupMode(w http.ResponseWriter, r *http.Request) {
@@ -172,6 +188,9 @@ func (rt *Router) handleSetCleanupMode(w http.ResponseWriter, r *http.Request) {
 	var req cleanupModeRequest
 	if err := decodeJSONBody(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON body")
+		return
+	}
+	if req.Mode == string(cleanup.ModeOn) && rt.refuseAgentHistoryDelete(w, r, id) {
 		return
 	}
 	cur, err := rt.cleanup.Get(r.Context(), id)

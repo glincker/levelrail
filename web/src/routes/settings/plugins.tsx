@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { PlugGlassIcon, PlusGlassIcon, StoreGlassIcon } from '@thesvg/ui-react'
@@ -28,6 +28,16 @@ import {
   usePlugins,
   type Plugin,
 } from '../../queries/plugins'
+
+const PluginUpdatesCard = lazy(() =>
+  import('../../components/plugins/PluginUpdatesCard').then((m) => ({
+    default: m.PluginUpdatesCard,
+  })),
+)
+
+const PluginProblemsCard = lazy(
+  () => import('../../components/plugins/PluginProblemsCard'),
+)
 
 export const Route = createFileRoute('/settings/plugins')({
   beforeLoad: ({ context: { queryClient }, location }) =>
@@ -71,6 +81,14 @@ function PluginsPage() {
           <SettingsPageIndex
             label={t('pluginsPage.sections.index', { ns: 'settingsSections' })}
           />
+          {plugins.length > 0 ? (
+            <Suspense fallback={null}>
+              <PluginUpdatesCard />
+            </Suspense>
+          ) : null}
+          <Suspense fallback={null}>
+            <PluginProblemsCard />
+          </Suspense>
           <SettingsSectionList>
             <SettingsSection
               id="installed"

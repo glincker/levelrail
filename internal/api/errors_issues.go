@@ -227,5 +227,6 @@ func (rt *Router) handlePatchError(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: set error issue status", err, slog.String("name", name))
 		return
 	}
+	rt.errTrack.causes.drop()
 	rt.handleGetError(w, r)
 }

@@ -18,6 +18,10 @@ func runOnCall(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	// ref: eecc1e02f455
 	if len(args) > 0 {
 		switch args[0] {
+		case "check":
+			return runOnCallCheck(prog, args[1:], stdout, stderr, lookupEnv)
+		case "cover":
+			return runOnCallCover(prog, args[1:], stdout, stderr, lookupEnv)
 		case "now":
 			return runAPICmd(prog, onCallNowCommand(), args[1:], stdout, stderr, lookupEnv)
 		case "schedules":
@@ -32,6 +36,8 @@ func runOnCall(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 func onCallUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s oncall now [--schedule NAME]
+  %[1]s oncall check [--schedule NAME] [--days N]
+  %[1]s oncall cover <schedule> --user NAME [--from RFC3339] [--for 8h] [--dry-run] [--yes]
   %[1]s oncall schedules list
   %[1]s oncall schedules create --name NAME --members ann,bob[:CHANNEL] [--handoff weekly|daily] [--weekday 1] [--time 09:00]
         [--timezone ZONE] [--start-date YYYY-MM-DD] [--app NAME] [--channel ID] [--steps 0:oncall,10:next,30:channel=ID]
@@ -42,6 +48,9 @@ func onCallUsage(prog string) string {
 A schedule rotates through its members at the handoff time. Steps escalate an alert
 nobody has acknowledged in the Inbox: after N minutes notify the current person
 (oncall), the next person (next) or a named channel (channel=ID).
+
+check exits 1 when at some time a page would reach nobody. cover adds an override,
+by default over the first such time.
 `, prog)
 }
 

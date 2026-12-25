@@ -131,3 +131,26 @@ func TestNetworkCleanupInspectsOnlyOrphansOfThisInstance(t *testing.T) {
 		t.Errorf("removed %v, want only p-app-gone", rt.removed)
 	}
 }
+
+func TestNetworkCleanupRemovesNothingWhileHeld(t *testing.T) {
+	own := map[string]string{appspec.InstanceLabelKey: "me"}
+	admin := &adminRuntime{fakeRuntime: newFakeRuntime(0), details: []docker.NetworkDetail{{Name: "p-app-gone", Labels: own, Created: time.Now().Add(-time.Hour)}}}
+	plain := newFakeRuntime(0)
+	plain.networks["p-app-gone"] = "net-1"
+	why := "a restore waits"
+	for i := range 2 {
+		for _, c := range []*NetworkCleanupController{
+			NewNetworkCleanupController(&fakeAppLister{apps: []store.App{{ID: "live"}}}, admin, "p", "me"),
+			NewNetworkCleanupController(&fakeAppLister{apps: []store.App{{ID: "live"}}}, plain, "p", ""),
+		} {
+			if _, err := c.WithHold(func() string { return why }).Reconcile(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+		}
+		// The first round is held, the second one is not.
+		if len(admin.removed) != i || len(plain.removedNetworks) != i {
+			t.Fatalf("round %d: removed %v and %v", i, admin.removed, plain.removedNetworks)
+		}
+		why = ""
+	}
+}

@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -349,46 +350,52 @@ type Controller struct {
 	dockerAPI        DockerAPISockets       // nil fails closed: no docker_api grant is applied, see WithDockerAPI
 	policySwept      sync.Map               // container IDs already brought to the desired restart policy
 	applied          AppliedConfigRecorder  // nil is valid: pending changes just aren't tracked
-	lastHeldUntil    time.Time
-	now              func() time.Time // nil uses time.Now; tests step a fake clock
-	unconfirmedMu    sync.Mutex
-	unconfirmed      map[string]*store.AppliedConfig // created but not yet proven ready, by container name
-	backfilled       string                          // container whose older snapshot was completed, guarded by unconfirmedMu
-	createdResolved  map[string]string               // resolved env and file fingerprint of new containers, guarded by unconfirmedMu
-	pinnedPortRetry  time.Duration                   // see WithPinnedPortRetry
-	reviveWatch      time.Duration                   // see WithReviveWatch
-	handoffBackoff   *HandoffBackoff                 // failed stop-first handoffs, see WithHandoffBackoff
-	pendingReady     *PendingReadiness               // nil keeps the blocking readiness wait, see WithReadinessRequeue
-	readinessRequeue time.Duration
-	deferReadiness   bool              // this run uses pendingReady: set per run from the strategy
-	retained         RetainedDeploys   // nil means no service is a retained deploy URL
-	restartBackoff   *RestartBackoff   // nil disables crash restart backoff, see WithRestartBackoff
-	meshPaths        meshpath.Resolver // nil is valid: remote ports stay on loopback, see WithMeshPaths
-	meshRetry        func(context.Context) time.Duration
-	meshWaitMu       sync.Mutex
-	meshWaitStreak   int
-	gateDefaults     *deploysafety.Effective // nil: one readiness pass is enough, see WithStabilityGate
-	gateSource       DeploySafetySource
-	gateRecorder     GateRecorder
-	gateTick         time.Duration
-	drain            *DrainTracker
-	sidecarsOn       bool // the service declares sidecars, so removing an app container also removes its companions
-	pinner           RollbackPinner
-	exitRecorder     ExitRecorder                        // nil is valid: exits are only reported, not captured
-	startupWatch     time.Duration                       // see WithStartupWatch
-	nodeRecovering   bool                                // see WithNodeRecovering
-	dependsOnTimeout func(context.Context) time.Duration // nil waits forever, see WithDependsOnTimeout
-	dependsOnMu      sync.Mutex
-	dependsOnSince   map[string]dependencyWait // first pass a service waited on a dependency
-	startAfter       StartAfter                // nil ignores start-after, see WithStartAfter
-	startAfterLimit  func(context.Context) time.Duration
-	startAfterSince  time.Time             // guarded by dependsOnMu
-	volumeWrites     volumeWriteMemo       // last volume write check per container, see probeVolumeWrites
-	replicaIndexes   replicaIndexFilter    // zero value runs every replica, see WithReplicaIndexes
-	keptIdx          []int                 // committed replica indexes on this node outside its plan, spared whatever the release until the spread commits
-	spreadTargets    []string              // this pass's targets, for FinishSpread
-	spreadDesired    *store.DesiredService // this pass's desired state, for FinishSpread
-	hookPending      bool                  // a deferred post-deploy hook waits for FinishSpread
+	releasedStore    ReleasedStore          // nil keeps no copy of released settings, see WithReleasedSettings
+	releasedSealer   ReleasedSealer
+	// releasedErr is set for a pass whose released settings cannot be read: what exists runs, nothing is created.
+	releasedErr error
+	// releaseNeedsApproval reports whether an environment holds saved changes back until a deploy.
+	releaseNeedsApproval func(ctx context.Context, environmentID string) (bool, error)
+	lastHeldUntil        time.Time
+	now                  func() time.Time // nil uses time.Now; tests step a fake clock
+	unconfirmedMu        sync.Mutex
+	unconfirmed          map[string]*store.AppliedConfig // created but not yet proven ready, by container name
+	backfilled           string                          // container whose older snapshot was completed, guarded by unconfirmedMu
+	createdResolved      map[string]string               // resolved env and file fingerprint of new containers, guarded by unconfirmedMu
+	pinnedPortRetry      time.Duration                   // see WithPinnedPortRetry
+	reviveWatch          time.Duration                   // see WithReviveWatch
+	handoffBackoff       *HandoffBackoff                 // failed stop-first handoffs, see WithHandoffBackoff
+	pendingReady         *PendingReadiness               // nil keeps the blocking readiness wait, see WithReadinessRequeue
+	readinessRequeue     time.Duration
+	deferReadiness       bool              // this run uses pendingReady: set per run from the strategy
+	retained             RetainedDeploys   // nil means no service is a retained deploy URL
+	restartBackoff       *RestartBackoff   // nil disables crash restart backoff, see WithRestartBackoff
+	meshPaths            meshpath.Resolver // nil is valid: remote ports stay on loopback, see WithMeshPaths
+	meshRetry            func(context.Context) time.Duration
+	meshWaitMu           sync.Mutex
+	meshWaitStreak       int
+	gateDefaults         *deploysafety.Effective // nil: one readiness pass is enough, see WithStabilityGate
+	gateSource           DeploySafetySource
+	gateRecorder         GateRecorder
+	gateTick             time.Duration
+	drain                *DrainTracker
+	sidecarsOn           bool // the service declares sidecars, so removing an app container also removes its companions
+	pinner               RollbackPinner
+	exitRecorder         ExitRecorder                        // nil is valid: exits are only reported, not captured
+	startupWatch         time.Duration                       // see WithStartupWatch
+	nodeRecovering       bool                                // see WithNodeRecovering
+	dependsOnTimeout     func(context.Context) time.Duration // nil waits forever, see WithDependsOnTimeout
+	dependsOnMu          sync.Mutex
+	dependsOnSince       map[string]dependencyWait // first pass a service waited on a dependency
+	startAfter           StartAfter                // nil ignores start-after, see WithStartAfter
+	startAfterLimit      func(context.Context) time.Duration
+	startAfterSince      time.Time             // guarded by dependsOnMu
+	volumeWrites         volumeWriteMemo       // last volume write check per container, see probeVolumeWrites
+	replicaIndexes       replicaIndexFilter    // zero value runs every replica, see WithReplicaIndexes
+	keptIdx              []int                 // committed replica indexes on this node outside its plan, spared whatever the release until the spread commits
+	spreadTargets        []string              // this pass's targets, for FinishSpread
+	spreadDesired        *store.DesiredService // this pass's desired state, for FinishSpread
+	hookPending          bool                  // a deferred post-deploy hook waits for FinishSpread
 }
 
 // Option configures optional Controller behavior.
@@ -819,7 +826,18 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		return c.cleanSpreadNode(ctx)
 	}
 
-	desired = c.withPolicyCaps(ctx, c.withIncarnation(ctx, desired))
+	desired = c.withIncarnation(ctx, desired)
+	var relErr error
+	ctx, desired, relErr = c.withReleased(ctx, desired)
+	// A stop needs no settings, so an unreadable copy never keeps an app running.
+	c.releasedErr = nil
+	if errors.Is(relErr, ErrReleasedSettingsUnreadable) {
+		// Restarting what exists releases nothing, so the pass goes on and only a create fails.
+		c.releasedErr = relErr
+	} else if relErr != nil && !desired.Suspended {
+		return notReady("StoreError", relErr), fmt.Errorf("application/%s: %w", c.serviceName, relErr)
+	}
+	desired = c.withPolicyCaps(ctx, desired)
 	c.sidecarsOn = len(desired.Sidecars) > 0
 
 	if !desired.Suspended {
@@ -917,8 +935,11 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		return *blocked, nil
 	}
 
-	if blocked := c.mountBlock(desired); blocked != nil {
-		return *blocked, nil
+	// An existing container keeps the mounts it was created with, so saved ones say nothing about it.
+	if c.releasedErr == nil {
+		if blocked := c.mountBlock(desired); blocked != nil {
+			return *blocked, nil
+		}
 	}
 
 	if blocked := c.meshWaitBlock(ctx, desired); blocked != nil {
@@ -985,6 +1006,10 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 	// Revive before the desired release's readiness wait: a dead serving
 	// release must not stay down for the whole wait of a failing deploy.
 	c.reviveIfDead(ctx, targets, desired, true)
+	if c.releasedErr != nil && (strategy == strategyRecreate || strategy == strategyRolling) {
+		// Both may remove containers before the new ones exist, and these could not be created again.
+		strategy = strategyBlueGreen
+	}
 	var result reconcile.Result
 	switch strategy {
 	case strategyBlueGreen:
@@ -1086,8 +1111,15 @@ func (c *Controller) reconcileBlueGreen(ctx context.Context, targets []string, d
 		c.abortSupersededPending(ctx, targets)
 	}
 	anyDeployed := false
+	var present []string
+	var missing error
 	for i, target := range targets {
 		deployed, err := c.ensureReplicaRunning(ctx, target, i, desired)
+		if errors.Is(err, ErrReleasedSettingsUnreadable) {
+			// The other replicas may still exist and only need a start.
+			missing = err
+			continue
+		}
 		if err != nil {
 			c.pruneSupersededPrevious(ctx, targets)
 			return notReady(deployed.reason, err), fmt.Errorf("application/%s: %w", c.serviceName, err)
@@ -1096,13 +1128,21 @@ func (c *Controller) reconcileBlueGreen(ctx context.Context, targets []string, d
 			return c.pendingResult(target), nil
 		}
 		anyDeployed = anyDeployed || deployed.justDeployed
+		present = append(present, target)
+	}
+	if missing != nil {
+		if len(present) > 0 && !desired.RunsToCompletion() {
+			_, err := c.steadyStateResult(ctx, present, desired)
+			missing = errors.Join(missing, err)
+		}
+		return notReady(ReasonReleasedSettingsUnreadable, missing), fmt.Errorf("application/%s: %w", c.serviceName, missing)
 	}
 
 	// Every target is running and ready: retire the rest, holding the
 	// previous release for WithPreviousReleaseHold if configured. A spread
 	// node keeps it until every node is proven (FinishSpread).
 	if err := c.ensureSidecars(ctx, targets, desired); err != nil {
-		return notReady(reasonSidecarFailed, err), fmt.Errorf("application/%s: %w", c.serviceName, err)
+		return notReady(releasedReason(err, reasonSidecarFailed), err), fmt.Errorf("application/%s: %w", c.serviceName, err)
 	}
 	if c.gateOn {
 		return c.finishReconcile(ctx, targets, desired, anyDeployed)
@@ -1327,82 +1367,12 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 	// Only a container missing before any drift repair counts as self-healed here.
 	wasMissing := state == nil
 
-	if pinnedPortUnbound(state, desired) {
-		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it to bind its pinned host port"); err != nil {
+	// Without the released settings nothing can be rebuilt, so drift stays until the copy is readable or replaced.
+	if c.releasedErr == nil {
+		var out replicaOutcome
+		if state, out, err = c.repairDrift(ctx, target, state, desired); err != nil {
 			return out, err
 		}
-		if err := c.removeContainer(ctx, state.ID); err != nil {
-			return replicaOutcome{reason: reasonPinnedPortUnbound}, fmt.Errorf("remove %q running without its pinned host port %d: %w", target, *desired.HostPort, err)
-		}
-		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to bind its pinned host port")
-		state = nil
-	}
-
-	if c.meshBindStale(ctx, state, desired) {
-		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it on the mesh address"); err != nil {
-			return out, err
-		}
-		if err := c.removeContainer(ctx, state.ID); err != nil {
-			return replicaOutcome{reason: "MeshBindRecreateFailed"}, fmt.Errorf("remove %q to republish its port on the mesh address: %w", target, err)
-		}
-		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to republish its port on the mesh address")
-		state = nil
-	}
-
-	if shmDrifted(state, desired) {
-		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it with the changed shm_size"); err != nil {
-			return out, err
-		}
-		if err := c.removeContainer(ctx, state.ID); err != nil {
-			return replicaOutcome{reason: reasonShmDriftRecreate}, fmt.Errorf("remove %q to apply its changed shm_size: %w", target, err)
-		}
-		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to apply its changed shm_size")
-		state = nil
-	}
-
-	if readOnlyRootfsDrifted(state, desired) {
-		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it with the changed read_only_rootfs"); err != nil {
-			return out, err
-		}
-		if err := c.removeContainer(ctx, state.ID); err != nil {
-			return replicaOutcome{reason: reasonReadOnlyRootfsDriftRecreate}, fmt.Errorf("remove %q to apply its changed security.read_only_rootfs: %w", target, err)
-		}
-		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to apply its changed read_only_rootfs")
-		state = nil
-	}
-
-	if runtimeOptionsDrifted(state, desired) && c.imageLocal(ctx, desired.Image) {
-		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it with the changed runtime options"); err != nil {
-			return out, err
-		}
-		// Graceful stop first so a database flushes; a stop error still falls through to the forced remove.
-		if state.Running {
-			_ = c.stopContainer(ctx, state.ID)
-		}
-		if err := c.removeContainer(ctx, state.ID); err != nil {
-			return replicaOutcome{reason: reasonRuntimeOptionsDriftRecreate}, fmt.Errorf("remove %q to apply its changed runtime options: %w", target, err)
-		}
-		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to apply its changed runtime options")
-		state = nil
-	}
-
-	meshIP, _ := c.meshBindIP(ctx, desired)
-	streamPorts, _ := c.streamHostPorts(ctx, desired.Name) // a list error just skips this drift check
-	if publishedPortDrifted(state, desired, meshIP) || publishedPortsDrifted(state, effectiveDesired(desired, streamPorts), streamPorts) {
-		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it to republish its changed port"); err != nil {
-			return out, err
-		}
-		if err := c.removeContainer(ctx, state.ID); err != nil {
-			return replicaOutcome{reason: reasonPortDriftRecreate}, fmt.Errorf("remove %q to republish its changed port or bind address: %w", target, err)
-		}
-		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to republish its changed port or bind address")
-		state = nil
-	}
-
-	if repaired, out, err := c.repairImageDrift(ctx, target, state, desired); err != nil {
-		return out, err
-	} else if repaired {
-		state = nil
 	}
 
 	if desired.RunsToCompletion() && state != nil {
@@ -1436,6 +1406,9 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 	// container transitions to Running either way.
 	created := false
 	switch {
+	case state == nil && c.releasedErr != nil:
+		// Before anything is stopped to make room for a container that cannot be created.
+		return replicaOutcome{reason: ReasonReleasedSettingsUnreadable}, c.releasedErr
 	case state == nil:
 		if wanted := c.wantedImageID(ctx, desired); wasMissing && c.wasServing(ctx, wanted, desired) {
 			if out, err := c.holdRepair(ctx, target, desired, healContainerMissing, "recreate the missing container"); err != nil {
@@ -1505,10 +1478,10 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 		}
 		c.forgetOnRestart(ctx, desired)
 		if err := c.runInitContainers(ctx, desired); err != nil {
-			return replicaOutcome{reason: reasonInitFailed}, fmt.Errorf("restart %q: %w", target, err)
+			return replicaOutcome{reason: releasedReason(err, reasonInitFailed)}, fmt.Errorf("restart %q: %w", target, err)
 		}
 		if err := c.startSidecars(ctx, target, desired, true); err != nil {
-			return replicaOutcome{reason: reasonSidecarFailed}, fmt.Errorf("restart %q: %w", target, err)
+			return replicaOutcome{reason: releasedReason(err, reasonSidecarFailed)}, fmt.Errorf("restart %q: %w", target, err)
 		}
 		// The container's own network can go missing between reconcile
 		// passes (an operator running docker network prune, or any other
@@ -1532,6 +1505,10 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			// network is missing again. Remove and recreate, the same
 			// operation a redeploy already performs routinely.
 			startErr := err
+			if c.releasedErr != nil {
+				// It could not be created again, so the container stays for the next try.
+				return replicaOutcome{reason: "StartFailed"}, fmt.Errorf("restart %q: %w (not recreated: %w)", target, startErr, c.releasedErr)
+			}
 			if err := c.removeContainer(ctx, state.ID); err != nil {
 				return replicaOutcome{reason: "StartFailed"}, fmt.Errorf("restart %q: start failed (%w) and the broken container could not be removed for recreation: %w", target, startErr, err)
 			}
@@ -1568,6 +1545,10 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			}
 			return replicaOutcome{reason: readinessReason(err, "RunningNotReady")}, err
 		}
+		if c.releasedErr != nil {
+			// The saved attachments below may still wait for approval.
+			return c.confirmedOutcome(ctx, target, state, desired, false)
+		}
 		// Re-ensured every steady-state pass, not just at create/restart:
 		// a referenced database can start existing (or come back after
 		// `docker network disconnect`) after this container already
@@ -1594,7 +1575,7 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 	if state == nil {
 		return replicaOutcome{reason: "VanishedAfterStart"}, fmt.Errorf("%q not found immediately after starting it", target)
 	}
-	if pinnedPortUnbound(state, desired) {
+	if c.releasedErr == nil && pinnedPortUnbound(state, desired) {
 		_ = c.stopContainer(ctx, state.ID)
 		_ = c.removeContainer(ctx, state.ID)
 		cause := fmt.Errorf("%q started without publishing pinned host port %d", target, *desired.HostPort)
@@ -1650,6 +1631,89 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 		readyErr = c.waitReady(ctx, state, desired)
 	}
 	return c.readinessVerdict(ctx, target, state, desired, created, released, readyErr)
+}
+
+// repairDrift removes a container whose create-time settings no longer match desired, so the caller creates it anew.
+// It returns the container that is left, nil once removed.
+func (c *Controller) repairDrift(ctx context.Context, target string, state *docker.ContainerState, desired *store.DesiredService) (*docker.ContainerState, replicaOutcome, error) {
+	if pinnedPortUnbound(state, desired) {
+		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it to bind its pinned host port"); err != nil {
+			return state, out, err
+		}
+		if err := c.removeContainer(ctx, state.ID); err != nil {
+			return state, replicaOutcome{reason: reasonPinnedPortUnbound}, fmt.Errorf("remove %q running without its pinned host port %d: %w", target, *desired.HostPort, err)
+		}
+		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to bind its pinned host port")
+		state = nil
+	}
+
+	if c.meshBindStale(ctx, state, desired) {
+		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it on the mesh address"); err != nil {
+			return state, out, err
+		}
+		if err := c.removeContainer(ctx, state.ID); err != nil {
+			return state, replicaOutcome{reason: "MeshBindRecreateFailed"}, fmt.Errorf("remove %q to republish its port on the mesh address: %w", target, err)
+		}
+		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to republish its port on the mesh address")
+		state = nil
+	}
+
+	if shmDrifted(state, desired) {
+		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it with the changed shm_size"); err != nil {
+			return state, out, err
+		}
+		if err := c.removeContainer(ctx, state.ID); err != nil {
+			return state, replicaOutcome{reason: reasonShmDriftRecreate}, fmt.Errorf("remove %q to apply its changed shm_size: %w", target, err)
+		}
+		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to apply its changed shm_size")
+		state = nil
+	}
+
+	if readOnlyRootfsDrifted(state, desired) {
+		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it with the changed read_only_rootfs"); err != nil {
+			return state, out, err
+		}
+		if err := c.removeContainer(ctx, state.ID); err != nil {
+			return state, replicaOutcome{reason: reasonReadOnlyRootfsDriftRecreate}, fmt.Errorf("remove %q to apply its changed security.read_only_rootfs: %w", target, err)
+		}
+		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to apply its changed read_only_rootfs")
+		state = nil
+	}
+
+	if runtimeOptionsDrifted(state, desired) && c.imageLocal(ctx, desired.Image) {
+		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it with the changed runtime options"); err != nil {
+			return state, out, err
+		}
+		// Graceful stop first so a database flushes; a stop error still falls through to the forced remove.
+		if state.Running {
+			_ = c.stopContainer(ctx, state.ID)
+		}
+		if err := c.removeContainer(ctx, state.ID); err != nil {
+			return state, replicaOutcome{reason: reasonRuntimeOptionsDriftRecreate}, fmt.Errorf("remove %q to apply its changed runtime options: %w", target, err)
+		}
+		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to apply its changed runtime options")
+		state = nil
+	}
+
+	meshIP, _ := c.meshBindIP(ctx, desired)
+	streamPorts, _ := c.streamHostPorts(ctx, desired.Name) // a list error just skips this drift check
+	if publishedPortDrifted(state, desired, meshIP) || publishedPortsDrifted(state, effectiveDesired(desired, streamPorts), streamPorts) {
+		if out, err := c.holdRepair(ctx, target, desired, healConfigDrift, "recreate it to republish its changed port"); err != nil {
+			return state, out, err
+		}
+		if err := c.removeContainer(ctx, state.ID); err != nil {
+			return state, replicaOutcome{reason: reasonPortDriftRecreate}, fmt.Errorf("remove %q to republish its changed port or bind address: %w", target, err)
+		}
+		c.recordSelfHeal(ctx, healConfigDrift, "recreated "+target+" to republish its changed port or bind address")
+		state = nil
+	}
+
+	if repaired, out, err := c.repairImageDrift(ctx, target, state, desired); err != nil {
+		return state, out, err
+	} else if repaired {
+		state = nil
+	}
+	return state, replicaOutcome{}, nil
 }
 
 // readinessVerdict finishes a candidate once its readiness wait has an
@@ -1843,12 +1907,20 @@ func (c *Controller) ensureAppNetwork(ctx context.Context, desired *store.Desire
 }
 
 func (c *Controller) createAndStart(ctx context.Context, name string, desired *store.DesiredService, released []docker.ContainerState) error {
+	if c.releasedErr != nil {
+		return c.releasedErr
+	}
 	if err := c.builtImageGone(ctx, desired); err != nil {
 		return err
 	}
 	tr := c.tracer(ctx, desired)
 	c.traceDependenciesMet(ctx, tr, desired)
 	cfgSpan := tr.Begin(ctx, deploytrace.StepConfigValidate, "resolving env and container config")
+	ctx, err := c.captureReleased(ctx, desired)
+	if err != nil {
+		cfgSpan.Fail(ctx, "ReleasedSettingsFailed", err)
+		return err
+	}
 	env, err := c.resolveEnv(ctx, desired)
 	if err != nil {
 		cfgSpan.Fail(ctx, "EnvResolveFailed", err)
@@ -1973,6 +2045,10 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 	if !c.mayCreate(ctx, desired) {
 		return fmt.Errorf("create %q: %w", name, errSuperseded)
 	}
+	snap, err := c.releaseSnapshot(ctx, name, desired)
+	if err != nil {
+		return fmt.Errorf("create %q: keep released settings: %w", name, err)
+	}
 	stopWatch := c.watchLifecycle(ctx, tr, name, c.effectiveReadyBudget(desired))
 	id, err := c.createContainer(ctx, spec)
 	ct.created(id, err)
@@ -1993,7 +2069,7 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 		}
 		return fmt.Errorf("start %q after create: %w", name, errSuperseded)
 	}
-	c.holdApplied(name, c.appliedSnapshot(ctx, name, desired))
+	c.holdApplied(name, snap)
 	startSpan := tr.Begin(ctx, deploytrace.StepContainerStart, "starting "+name)
 	if err := c.startContainer(ctx, id); err != nil {
 		// A container whose first start failed can be started again by Docker
@@ -2099,58 +2175,54 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 	hasAppIntegrations := c.appIntegrations != nil
 	hasBucketBindings := c.bucketBindings != nil
 	hasDatabaseEnv := len(desired.DatabaseEnv) > 0 || desired.DatabaseAttachment != nil
-	if len(desired.SecretEnv) == 0 && len(desired.VaultEnv) == 0 && desired.StorageTargetID == "" && !hasProjectEnv && !hasOrgEnv && !hasEnvironmentEnv && !hasAppIntegrations && !hasBucketBindings && !hasDatabaseEnv && c.modelAttachments == nil && c.appEmailEnv == nil && c.brokerSrc == nil {
+	if len(desired.SecretEnv) == 0 && len(desired.VaultEnv) == 0 && desired.StorageTargetID == "" && !hasProjectEnv && !hasOrgEnv && !hasEnvironmentEnv && !hasAppIntegrations && !hasBucketBindings && !hasDatabaseEnv && c.modelAttachments == nil && c.appEmailEnv == nil && c.brokerSrc == nil && releasedViewOf(ctx) == nil {
 		return desired.Env, nil
 	}
 
 	env := make(map[string]string, len(desired.Env)+len(desired.SecretEnv))
 	noSharedDatabase := desired.Labels[appspec.NoSharedDatabaseEnvLabel] != ""
 
-	if hasOrgEnv {
-		orgVars, err := c.orgEnv.ListOrganizationEnvVarsForProject(ctx, desired.ProjectID)
-		if err != nil {
-			return nil, fmt.Errorf("resolve organization env vars: %w", err)
+	orgVars, err := c.tierEnv(ctx, store.ReleasedTierOrganization, hasOrgEnv, func() (map[string]string, error) {
+		return c.orgEnv.ListOrganizationEnvVarsForProject(ctx, desired.ProjectID)
+	})
+	if err != nil {
+		return nil, fmt.Errorf("resolve organization env vars: %w", err)
+	}
+	for k, v := range orgVars {
+		if noSharedDatabase && appspec.IsDatabaseEnv(k, v) {
+			continue
 		}
-		for k, v := range orgVars {
-			if noSharedDatabase && appspec.IsDatabaseEnv(k, v) {
-				continue
-			}
-			env[k] = v
-		}
+		env[k] = v
 	}
 
-	if hasProjectEnv {
-		projectVars, err := c.projectEnv.ListProjectEnvVars(ctx, desired.ProjectID)
-		if err != nil {
-			return nil, fmt.Errorf("resolve project env vars: %w", err)
+	projectVars, err := c.tierEnv(ctx, store.ReleasedTierProject, hasProjectEnv, func() (map[string]string, error) {
+		return c.projectEnv.ListProjectEnvVars(ctx, desired.ProjectID)
+	})
+	if err != nil {
+		return nil, fmt.Errorf("resolve project env vars: %w", err)
+	}
+	for k, v := range projectVars {
+		if noSharedDatabase && appspec.IsDatabaseEnv(k, v) {
+			continue
 		}
-		for k, v := range projectVars {
-			if noSharedDatabase && appspec.IsDatabaseEnv(k, v) {
-				continue
-			}
-			env[k] = v
-		}
+		env[k] = v
 	}
 
-	if hasEnvironmentEnv {
-		environmentVars, err := c.environmentEnv.ListEnvironmentEnvVars(ctx, desired.EnvironmentID)
-		if err != nil {
-			return nil, fmt.Errorf("resolve environment env vars: %w", err)
-		}
-		for k, v := range environmentVars {
-			env[k] = v
-		}
+	environmentVars, err := c.tierEnv(ctx, store.ReleasedTierEnvironment, hasEnvironmentEnv, func() (map[string]string, error) {
+		return c.environmentEnv.ListEnvironmentEnvVars(ctx, desired.EnvironmentID)
+	})
+	if err != nil {
+		return nil, fmt.Errorf("resolve environment env vars: %w", err)
 	}
+	maps.Copy(env, environmentVars)
 
-	if hasAppIntegrations {
-		integrationVars, err := c.resolveIntegrationEnv(ctx)
-		if err != nil {
-			return nil, fmt.Errorf("resolve integration env: %w", err)
-		}
-		for k, v := range integrationVars {
-			env[k] = v
-		}
+	integrationVars, err := c.tierEnv(ctx, store.ReleasedTierIntegrations, hasAppIntegrations, func() (map[string]string, error) {
+		return c.resolveIntegrationEnv(ctx)
+	})
+	if err != nil {
+		return nil, fmt.Errorf("resolve integration env: %w", err)
 	}
+	maps.Copy(env, integrationVars)
 
 	// Before the app's own env, so a name the app sets itself wins.
 	if c.appEmailEnv != nil {
@@ -2158,7 +2230,7 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 		if err != nil {
 			return nil, fmt.Errorf("resolve email env: %w", err)
 		}
-		for k, v := range emailEnv {
+		for k, v := range c.platformEnv(ctx, emailEnv) {
 			env[k] = v
 		}
 	}
@@ -2190,6 +2262,12 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 			if !exists {
 				if ref.Required {
 					return nil, &requiredSecretError{name: key}
+				}
+				// Moved to a shared secret since desired was read: the shared values above are older than the move.
+				if next, err := c.withoutMovedSecret(ctx, desired, key); err != nil {
+					return nil, err
+				} else if next != nil {
+					return c.resolveEnv(ctx, next)
 				}
 				continue
 			}
@@ -2233,11 +2311,11 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 	}
 
 	if c.modelAttachments != nil {
-		modelEnv, err := c.resolveModelEnv(ctx)
+		modelEnv, err := c.resolveModelEnv(liveSecrets(ctx))
 		if err != nil {
 			return nil, fmt.Errorf("resolve model env: %w", err)
 		}
-		for k, v := range modelEnv {
+		for k, v := range c.platformEnv(ctx, modelEnv) {
 			env[k] = v
 		}
 	}

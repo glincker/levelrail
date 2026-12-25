@@ -1,6 +1,6 @@
 ---
 title: "Experimental runtime settings"
-description: The 96 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
+description: The 97 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-experimental"
 ---
 
@@ -83,6 +83,7 @@ description: The 96 runtime settings in the Experimental area, with defaults, ra
 | `plugins.install_job_list_limit` | `20` | Most recent install jobs the list call returns, from 1 to 200. | int; value must be between 1 and 200; seed `APP_PLUGIN_INSTALL_JOB_LIST_LIMIT` |
 | `plugins.install_job_retention_minutes` | `60` | How long a finished plugin install job stays readable before it is dropped from memory, from 1 to 10080. | int; value must be between 1 and 10080; seed `APP_PLUGIN_INSTALL_JOB_RETENTION_MINUTES` |
 | `plugins.install_max_concurrent` | `2` | Most plugin install jobs that may run at the same time. Further starts are refused until one ends, from 1 to 16. | int; value must be between 1 and 16; seed `APP_PLUGIN_INSTALL_MAX_CONCURRENT` |
+| `plugins.install_pull_minutes` | `10` | Longest time in minutes one install or update may spend on downloading the plugin's image, from 1 to 120. After that the change is undone. | int; value must be between 1 and 120; seed `APP_PLUGIN_INSTALL_PULL_MINUTES` |
 | `plugins.orphan_min_age_hours` | `24` | How old leftover files of a plugin with no installed record must be before the startup sweep removes them, from 1 to 720. | int; value must be between 1 and 720; seed `APP_PLUGIN_ORPHAN_MIN_AGE_HOURS` |
 
 ## provider_pool

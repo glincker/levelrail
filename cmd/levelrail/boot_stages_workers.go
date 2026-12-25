@@ -146,6 +146,7 @@ func (s *bootState) startTelemetry() {
 	drainForwarder := telemetry.NewDrainForwarder(logBroadcaster, notifyClient, logger, b.ShortName)
 	if s.apiRouter != nil {
 		s.apiRouter.SetLogDrainHealth(drainForwarder)
+		s.apiRouter.SetLogDrainResend(telemetry.NewDrainResender(ctx, drainForwarder, telemetryDB, drainConfigOf(db, drainResolver(s.secretsManager))))
 	}
 	go func() {
 		if err := drainForwarder.Run(ctx, logTargetsResyncInterval, drainTargets(db, drainResolver(s.secretsManager))); err != nil && !errors.Is(err, context.Canceled) {
@@ -172,12 +173,14 @@ func (s *bootState) startAlerting() {
 	gate := s.gate
 	meshCfg := s.meshCfg
 	notifyClient := s.notifyClient
-	pluginMgr := s.pluginMgr
+	pluginMgr := s.pluginMgr.Load()
 	pushSender := s.pushSender
 	telemetryDB := s.telemetryDB
 	// WithRecorder also persists restarts as a container_restart_count sample for the metrics dashboard.
 	restartTracker := alerting.NewRestartTracker().WithRecorder(telemetryDB, logger).
 		WithHistory(newRestartHistory(db, apiRouter.RuntimeSettings), logger)
+	stopRecorder := newStopRecorder(db, client, apiRouter.RuntimeSettings, logger)
+	restartTracker.WithStops(stopRecorder)
 	s.crashBackoff(logger).SetIdleObserver(restartTracker.Forget)
 	apiRouter.SetRestartCounter(restartTracker)
 	go func() {
@@ -207,6 +210,7 @@ func (s *bootState) startAlerting() {
 	apiRouter.SetProbeHistory(s.liveness())
 	s.liveness().SetObserver(func(container, service string, unhealthy bool, failures int, at time.Time) {
 		appHealth.Record(container, service, unhealthy, failures, at)
+		stopRecorder.NoteHealth(container, unhealthy, at)
 	})
 	if s.pipelineEngine != nil {
 		// Off the alert tick, so a slow pipeline start never delays alerting.
@@ -448,6 +452,9 @@ func (s *bootState) startSchedulers() {
 		backup.SetLocalMinFreeSource(func() int {
 			return s.apiRouter.RuntimeSettings().Int(context.Background(), runtimesettings.KeyBackupLocalMinFreeMB)
 		})
+		scheduler.CatchUpMinGap = func(ctx context.Context) time.Duration {
+			return time.Duration(s.apiRouter.RuntimeSettings().Int(ctx, runtimesettings.KeyBackupCatchUpMinGap)) * time.Hour
+		}
 		scheduler.RunWindow = func(ctx context.Context) string {
 			return s.apiRouter.RuntimeSettings().String(ctx, runtimesettings.KeyBackupRunWindow)
 		}
@@ -492,11 +499,21 @@ func (s *bootState) startSchedulers() {
 		nodes: lbNodeUpstreams{db: db, local: client, registry: agentRegistry, localNodeID: localNodeID},
 	}
 	s.functionQueue.Target = scheduledTaskRunner.Target
+	queueDone := make(chan struct{})
 	go func() {
+		defer close(queueDone)
 		if err := s.functionQueue.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("function queue stopped", slog.String("error", err.Error()))
 		}
 	}()
+	// Calls in flight record their result before the stores close.
+	s.later(func() {
+		select {
+		case <-queueDone:
+		case <-time.After(httpShutdownTimeout):
+			logger.Warn("function queue did not stop before the stores closed")
+		}
+	})
 	// One cheap pass over stored schedules saved before save time validation.
 	schedulescan.LogWarnings(ctx, db, logger, time.Now())
 	apiRouter.SetScheduleScan(db)
@@ -703,6 +720,13 @@ func (s *bootState) startSchedulers() {
 	go func() {
 		if err := apiRouter.RunDNSWatcher(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("dns watcher stopped", slog.String("error", err.Error()))
+		}
+	}()
+
+	// Asks registries whether running outside images still exist; idle when images.upstream_check_interval is 0.
+	go func() {
+		if err := apiRouter.RunImageUpstreamChecker(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("image upstream checker stopped", slog.String("error", err.Error()))
 		}
 	}()
 

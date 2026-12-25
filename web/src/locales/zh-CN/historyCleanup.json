@@ -1,0 +1,25 @@
+{
+  "title": "历史记录及其清理规则",
+  "uncovered": "数据库中有 {{size}} 的历史记录没有任何规则在清理。",
+  "allCovered": "此处的每个历史表都已启用清理规则。",
+  "oldest": "最早的记录：{{when}}。",
+  "on": "已启用",
+  "off": "未清理",
+  "preview": "预览",
+  "tableLine": "{{table}}：{{rows}} 行",
+  "loading": "正在检查将删除的内容",
+  "keepForever": "此历史记录永久保留。请先在清理页面设置保留期限。",
+  "effect": "将删除 {{rows}} 行超过 {{days}} 天的记录，之后到期的记录也会删除。",
+  "effectFailedCalls": "将删除 {{rows}} 个超过 {{days}} 天的失败调用，删除后无法重放。",
+  "compactNote": "数据库文件只有在压缩后才会变小。",
+  "cancel": "取消",
+  "turnOn": "启用规则",
+  "turnedOn": "已启用：{{rule}}",
+  "turnOnFailed": "无法启用规则。",
+  "rules": {
+    "failedCalls": "失败的函数调用",
+    "buildQueue": "构建队列变更",
+    "runHistory": "自动化运行历史",
+    "usedLinks": "已使用的登录链接"
+  }
+}

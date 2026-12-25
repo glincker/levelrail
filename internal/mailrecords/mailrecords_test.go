@@ -298,3 +298,49 @@ func TestCheckSPFTooManyLookupsFails(t *testing.T) {
 		}
 	}
 }
+
+func TestPlanOnlyRepairsSPFAndKeepsOtherSenders(t *testing.T) {
+	ctx, p := context.Background(), foreignZone()
+	spec := Spec{Domain: "example.com", IPv4: "203.0.113.7"}
+	shown, err := Plan(ctx, p, zone, spec, PlanOptions{Only: []string{"spf"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(shown.Changes) != 1 || shown.Changes[0].Kind != KindSPF || !shown.Blocked {
+		t.Fatalf("plan = %+v, want the SPF record alone, waiting for a yes", shown.Changes)
+	}
+	opts := PlanOptions{Only: []string{"SPF"}, ReplaceExisting: []string{"SPF"}}
+	res, err := Plan(ctx, p, zone, spec, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	values := strings.Join(res.Changes[0].Set.Values, "\n")
+	if res.Blocked || !strings.Contains(values, "v=spf1 ip4:203.0.113.7 include:_spf.google.com ~all") || !strings.Contains(values, "google-site-verification=abc") {
+		t.Errorf("new value = %q", values)
+	}
+	if _, _, err := Apply(ctx, p, zone, spec, PlanOptions{ReplaceExisting: []string{"SPF"}}, res.Hash); !errors.Is(err, ErrStalePlan) {
+		t.Errorf("the hash must cover only, got %v", err)
+	}
+	for label, tc := range map[string]struct {
+		have []string
+		want string
+	}{
+		"nothing after all":      {[]string{"v=spf1 a -all include:late.example"}, "v=spf1 ip4:203.0.113.7 a -all"},
+		"all wins over redirect": {[]string{"v=spf1 redirect=r.example a ~all"}, "v=spf1 ip4:203.0.113.7 a ~all"},
+		"redirect stays":         {[]string{"v=spf1 redirect=r.example"}, "v=spf1 ip4:203.0.113.7 redirect=r.example"},
+		"open to everyone":       {[]string{"v=spf1 a +all"}, "v=spf1 ip4:203.0.113.7 a ~all"},
+		"merged, redirect is lost": {[]string{"v=spf1 redirect=r.example exp=one.example", "v=spf1 a -all exp=two.example"},
+			"v=spf1 ip4:203.0.113.7 a include:r.example -all exp=one.example"},
+		"merged, two redirects": {[]string{"v=spf1 redirect=r.example", "v=spf1 redirect=s.example"},
+			"v=spf1 ip4:203.0.113.7 include:s.example redirect=r.example"},
+	} {
+		p := &memProvider{sets: []dnszones.RecordSet{{Name: "@", Type: "TXT", TTL: 300, Values: tc.have}}}
+		res, err := Plan(ctx, p, zone, spec, opts)
+		if err != nil {
+			t.Fatalf("%s: %v", label, err)
+		}
+		if got := res.Changes[0].Set.Values; len(got) != 1 || got[0] != tc.want {
+			t.Errorf("%s: %q, want %q", label, got, tc.want)
+		}
+	}
+}

@@ -24,6 +24,10 @@ func ValidAdvertiseHost(h string) error {
 		return fmt.Errorf("a host is required")
 	}
 	if ip, err := netip.ParseAddr(h); err == nil {
+		// A zone is free text and only means something on this machine.
+		if ip.Zone() != "" {
+			return fmt.Errorf("the address must not carry a %% zone")
+		}
 		if ip.IsLoopback() || ip.IsUnspecified() || ip.IsMulticast() {
 			return fmt.Errorf("%s cannot be reached from another machine", h)
 		}
@@ -59,7 +63,7 @@ func PublicAddressFix(d PublicAddressDeps) Fix {
 			a.Param = &Param{Name: "host", Options: opts, Default: def, Free: true}
 			a.Changes = []Change{
 				{Label: "Save the address as a setting", Detail: "overrides APP_AGENT_ADVERTISE_HOST, no restart needed"},
-				{Label: "Takes effect for new join commands and readiness checks now; the agent TLS certificate and mesh hub endpoint pick it up at the next restart"},
+				{Label: "Takes effect for new join commands and readiness checks now; the agent TLS certificate covers it at once and keeps the old address, the mesh hub endpoint follows on its own"},
 			}
 			return a, nil
 		},

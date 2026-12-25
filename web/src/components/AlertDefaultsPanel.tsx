@@ -17,6 +17,7 @@ import {
   useSetDefaultAlertEnabled,
   type DefaultAlert,
 } from '../queries/alertDefaults'
+import { useRootAnswer } from '../hooks/useIsRoot'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SEVERITY_VARIANT: Record<string, 'info' | 'warning' | 'destructive'> = {
@@ -32,6 +33,7 @@ export function AlertDefaultsPanel() {
   const reset = useResetDefaultAlerts()
   const settings = useDefaultAlertSettings()
   const updateSettings = useUpdateDefaultAlertSettings()
+  const { root } = useRootAnswer()
 
   function updateSetting(
     patch: { enabled: boolean } | { digest_schedule: string },
@@ -105,12 +107,17 @@ export function AlertDefaultsPanel() {
         <Button
           variant="outline"
           size="sm"
-          disabled={reset.isPending}
+          disabled={root !== true || reset.isPending}
           onClick={resetAll}
         >
           {t('defaults.reset')}
         </Button>
       </div>
+      {root === false ? (
+        <p className="text-sm text-muted-foreground">
+          {t('defaults.rootOnly')}
+        </p>
+      ) : null}
       {settings.data ? (
         <div className="divide-y rounded-lg border">
           <div className="flex items-center justify-between gap-3 p-3">
@@ -123,7 +130,7 @@ export function AlertDefaultsPanel() {
             <Switch
               aria-label={t('defaults.master')}
               checked={settings.data.enabled}
-              disabled={updateSettings.isPending}
+              disabled={root !== true || updateSettings.isPending}
               onCheckedChange={(v) =>
                 updateSetting({ enabled: v }, 'defaults.masterError')
               }
@@ -139,7 +146,7 @@ export function AlertDefaultsPanel() {
             <Switch
               aria-label={t('defaults.digest')}
               checked={settings.data.digest_schedule !== 'off'}
-              disabled={updateSettings.isPending}
+              disabled={root !== true || updateSettings.isPending}
               onCheckedChange={(v) =>
                 updateSetting(
                   { digest_schedule: v ? DIGEST_ON_SCHEDULE : 'off' },
@@ -184,7 +191,7 @@ export function AlertDefaultsPanel() {
               <Switch
                 aria-label={t('defaults.toggleLabel', { name: a.name })}
                 checked={a.enabled}
-                disabled={set.isPending}
+                disabled={root !== true || set.isPending}
                 onCheckedChange={(v) => toggle(a, v)}
               />
             </li>

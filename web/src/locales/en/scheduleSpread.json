@@ -1,0 +1,52 @@
+{
+  "title": "Crowded start times",
+  "spread": "Spread them out",
+  "explain_one": "{{count}} schedule starts in the same minute.",
+  "explain_other": "{{count}} schedules start in the same minute, which can slow the server or make runs fail.",
+  "strip": "Starts per hour of the day",
+  "hour": "{{hour}}:00, starts: {{count}}",
+  "spot": "{{time}}, {{count}} together, {{server}}",
+  "thisServer": "this server",
+  "basis": "Times are in {{zone}}. Load is counted as the number of starts, not measured CPU or memory.",
+  "hidden_one": "{{count}} schedule you cannot see is not included.",
+  "hidden_other": "{{count}} schedules you cannot see are not included.",
+  "dialogTitle": "Spread start times",
+  "dialogSubtitle": "New times between {{window}}. Days and weekdays stay the same.",
+  "planning": "Working out new times",
+  "nothing": "Nothing to move.",
+  "pick": "Move {{name}}",
+  "change": "{{from}} to {{to}} ({{zone}})",
+  "apply_one": "Move {{count}} schedule",
+  "apply_other": "Move {{count}} schedules",
+  "undo": "Undo",
+  "close": "Close",
+  "queueNote": "Backups already run one after another, so moving them mainly makes their times true.",
+  "status": {
+    "applied": "Moved",
+    "would_apply": "Would move",
+    "changed": "Changed since the plan",
+    "refused": "Not moved"
+  },
+  "kind": {
+    "backup": "Backup",
+    "task": "Job",
+    "restart": "Restart",
+    "deploy": "Redeploy",
+    "sql": "Scheduled SQL"
+  },
+  "reason": {
+    "not_plain": "Stays: not a fixed time of day",
+    "declared_in_file": "Stays: change it in app.yaml",
+    "chained": "Stays: part of a job chain",
+    "fixed": "Stays: marked as fixed",
+    "no_access": "Stays: you cannot change it",
+    "office_hours": "Stays: sets the hours the app is up",
+    "base_backup": "Stays: base backup",
+    "no_room": "Stays: no free minute in the window"
+  },
+  "warning": {
+    "maintenance_window": "The old or new time is inside a maintenance window",
+    "deploy_freeze": "The old or new time is inside a deploy freeze",
+    "zone_shifts": "Its time zone shifts against the server, so times move with daylight saving"
+  }
+}

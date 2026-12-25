@@ -1,0 +1,41 @@
+{
+  "title": "Addresses servers use",
+  "using_one": "{{count}} server still uses {{address}}. It keeps working, also after a restart.",
+  "using_other": "{{count}} servers still use {{address}}. They keep working, also after a restart.",
+  "unclear_one": "No server is seen on {{address}}, but {{count}} server cannot be checked.",
+  "unclear_other": "No server is seen on {{address}}, but {{count}} servers cannot be checked.",
+  "unused": "Nobody uses {{address}}.",
+  "allCurrent": "Every server uses the current address.",
+  "forget": "Forget",
+  "forgetLabel": "Forget {{address}}",
+  "forgotten": "{{address}} is forgotten.",
+  "state": {
+    "current": "Current address",
+    "old": "Old address",
+    "other": "Unknown name",
+    "unknown_ip": "An IP address, not known which",
+    "waiting": "Waiting for it to connect",
+    "offline": "Not connected"
+  },
+  "notSince": "Not connected since {{when}}.",
+  "never": "It has never connected.",
+  "otherHint": "This name is not remembered, so the next connection fails. Add it below or move the server.",
+  "copy": "Copy the command to move it",
+  "copyLabel": "Copy for {{name}}",
+  "manual": "Set {{line}} where this agent is configured, then restart the agent.",
+  "help": "How to move a server",
+  "addOpen": "Add an old address",
+  "addHint": "If a server was lost after an earlier change, enter the address it still uses.",
+  "add": "Add",
+  "added": "{{address}} is accepted again.",
+  "dialog": {
+    "title": "Forget {{address}}",
+    "safe": "No server uses this address. Servers that dial it later are refused.",
+    "risk": "These servers cannot connect again if they dial this address. Their apps keep running, but you can no longer manage them until you edit the agent on the server.",
+    "using": "Uses it now",
+    "unclear": "May use it, cannot be checked",
+    "force": "Forget anyway",
+    "cancel": "Cancel",
+    "migration": "Running migration agents are not listed here. Start one again with a new command if it used this address."
+  }
+}

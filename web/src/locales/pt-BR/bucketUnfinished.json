@@ -1,0 +1,36 @@
+{
+  "find": "Procurar envios inacabados",
+  "checking": "Consultando o provedor de armazenamento.",
+  "failed": "Não foi possível verificar: {{error}}",
+  "unsupported": "Listar envios inacabados não é suportado aqui.",
+  "none": "O provedor não listou nenhum. Alguns servidores compatíveis com S3, como o MinIO, só os listam para um nome de arquivo exato, então isso não prova que não exista nenhum.",
+  "summary_one": "{{count}} envio que nunca terminou ocupa {{size}}, iniciado em {{when}}.",
+  "summary_many": "{{count}} envios que nunca terminaram ocupam {{size}}, o mais antigo de {{when}}.",
+  "summary_other": "{{count}} envios que nunca terminaram ocupam {{size}}, o mais antigo de {{when}}.",
+  "truncated": "Há mais envios do que os mostrados.",
+  "removed": "{{removed}} de {{total}} envios removidos.",
+  "remove_one": "Remover {{count}} com mais de {{days}} dias",
+  "remove_many": "Remover {{count}} com mais de {{days}} dias",
+  "remove_other": "Remover {{count}} com mais de {{days}} dias",
+  "sizeUnknown": "tamanho desconhecido",
+  "confirm": {
+    "title_one": "Remover {{count}} envio inacabado",
+    "title_many": "Remover {{count}} envios inacabados",
+    "title_other": "Remover {{count}} envios inacabados",
+    "lead": "As partes são apagadas no provedor de armazenamento e não podem ser restauradas. Arquivos concluídos não são alterados. Um envio ainda em andamento é interrompido e precisa recomeçar.",
+    "action": "Remover envios"
+  },
+  "summaryAtLeast_one": "{{count}} envio que nunca terminou ocupa pelo menos {{size}}, iniciado em {{when}}.",
+  "summaryAtLeast_many": "{{count}} envios que nunca terminaram ocupam pelo menos {{size}}, o mais antigo de {{when}}.",
+  "summaryAtLeast_other": "{{count}} envios que nunca terminaram ocupam pelo menos {{size}}, o mais antigo de {{when}}.",
+  "reason": {
+    "too_young": "Um envio recebeu dados recentemente.",
+    "gone": "Um envio já havia terminado ou sido removido.",
+    "unsafe_key": "Um nome de arquivo não pode ser removido com segurança.",
+    "permission": "A credencial de armazenamento não permite remover envios.",
+    "unsupported": "O provedor não suporta a remoção.",
+    "error": "O provedor retornou um erro.",
+    "stopped": "A execução parou antes do fim.",
+    "activity_unknown": "Não foi possível ler a última atividade de um envio."
+  }
+}

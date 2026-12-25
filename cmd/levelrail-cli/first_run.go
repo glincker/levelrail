@@ -55,7 +55,7 @@ func runSetupFlow(prog string, args []string, stdout, stderr io.Writer, lookupEn
 			_, _ = fmt.Fprintf(stderr, "%s setup: pass --api-url when there is no terminal\n", prog)
 			return exitUsage
 		}
-		def := resolveAPIURL("", lookupEnv, prog, profile)
+		def := resolveAPIURL(localServerFor("", prog, profile, lookupEnv), lookupEnv, prog, profile)
 		_, _ = fmt.Fprintf(stderr, "Server URL [%s]: ", def)
 		line, _ := bufio.NewReader(stdin).ReadString('\n')
 		target = strings.TrimSpace(line)

@@ -136,7 +136,8 @@ func (r *Runner) httpFailure(runCtx, execCtx context.Context, res result, timeou
 	case errors.Is(runCtx.Err(), context.Canceled):
 		res.status, res.output = store.ScheduledTaskStatusInterrupted, shutdownMessage
 	case errors.Is(execCtx.Err(), context.DeadlineExceeded):
-		res.status, res.output = store.ScheduledTaskStatusTimeout, fmt.Sprintf("request timed out after %s", timeout)
+		res.status, res.message = store.ScheduledTaskStatusTimeout, fmt.Sprintf("request timed out after %s", timeout)
+		res.output = res.message
 	default:
 		res.status, res.output = fallback, msg
 	}

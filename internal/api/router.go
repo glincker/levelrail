@@ -151,6 +151,7 @@ import (
 	"github.com/glincker/levelrail/internal/giteaapp"
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/gitlabapp"
+	"github.com/glincker/levelrail/internal/gitprovider"
 	"github.com/glincker/levelrail/internal/heartbeat"
 	"github.com/glincker/levelrail/internal/imagelife"
 	"github.com/glincker/levelrail/internal/importplan"
@@ -179,6 +180,7 @@ type Router struct {
 	hubScope     string
 
 	containerUploads containerUploadGate
+	addressChecks    appAddressChecks
 	composeUploads   containerUploadGate // folder deploys being received, built or applied
 	recreates        sync.Map            // app name to recreateMark, the last redeploy that recreated it
 	sshGuard         sshGuardState
@@ -308,6 +310,7 @@ type Router struct {
 	restorePreflightBusy    atomic.Bool         // one restore preflight at a time
 	restorePreflightHTTP    *http.Client        // test seam; nil uses the guarded client
 	tableRestores           tableRestoreRuns    // one-table restores of this process
+	collation               collationState      // index rebuilds and checks of this process
 	wakeTokenGuess          *loginLimiter       // failed wake-token guesses per client IP
 	functionLimiter         functions.Limiter   // requests held per function while it wakes
 	wakeWaiters             appsleep.WaiterGate // requests held per app while it wakes
@@ -752,6 +755,7 @@ type Router struct {
 	backupDeleter                BackupDeleter                                                                       // nil is valid: DELETE .../backups/{historyId} returns 501, same shape as backupDownloader above
 	backupVerifications          BackupVerificationStore                                                             // always set, same "core Store interface" shape as backupHistory above: listing verification attempts needs no runner configuration, only triggering a new one does
 	backupVerifier               BackupVerifier                                                                      // nil is valid: POST .../backups/{historyId}/verify returns 501, same shape as backupRunner above
+	storageChecks                storageCheckState                                                                   // last storage check per target, in memory
 	backupTargetTester           BackupTargetTester                                                                  // nil is valid: POST /api/v1/backup-targets/{id}/test returns 501, same shape as registryAuthTester above
 	restoreHistory               RestoreHistoryStore                                                                 // always set, same "core Store interface" shape as backupHistory above
 	restoreRunner                RestoreRunner                                                                       // nil is valid: POST /api/v1/databases/{name}/restore returns 501, same shape as backupRunner above
@@ -817,6 +821,7 @@ type Router struct {
 	functionTriggers             FunctionTriggerStore
 	functionCfg                  functions.TriggerConfig
 	functionKick                 func()
+	functionQueue                FunctionQueueControl // nil: queue status and actions return 501
 	functionWebhookLimit         *apiRateLimiter
 	appSleep                     AppSleepStore                                         // always set, sleep-when-idle settings
 	dataImports                  DataImportStore                                       // always set, live data copy status
@@ -967,6 +972,7 @@ type Router struct {
 	forgotPasswordByEmail        *loginLimiter                                              // per-(IP,email) forgot-password budget; both this and forgotPasswordByIP must allow a request
 	loginLinks                   LoginLinkStore                                             // nil when the store lacks it: login links then read as off
 	auditLog                     AuditStore                                                 // always set, same "core Store interface" shape as backupTargets/certs above: requireAbility's audit hook (auth.go) writes through this on every request, GET /api/v1/audit-log (audit.go) reads through it
+	stopFixes                    stopRuns                                                   // fix and check runs of forced stops
 	scheduledTasks               ScheduledTaskStore                                         // always set, same "core Store interface" shape as backupTargets above: CRUD on a scheduled task needs no runner configuration, only actually running one does
 	idempotency                  IdempotencyStore                                           // nil when the store lacks it: Idempotency-Key is then ignored
 	jobsMaxPerApp                int                                                        // 0 means defaultJobsMaxPerApp
@@ -1034,6 +1040,8 @@ type Router struct {
 	runtimeSettings              *runtimesettings.Service // nil only in unit tests of other packages; nil serves env then default
 	pipelineProg                 pipelineProgress
 	containerChanges             singleflight.Group // one diff per container at a time
+	unsaved                      unsavedState       // cached checks and keep runs; zero value works
+	languageVersions             languageState      // cached versions and hourly provider caps; zero value works
 	settle                       settleGate
 	changes                      changeBus            // topic nudges for GET /api/v1/events/changes; the zero value is ready
 	webhookDeliveries            WebhookDeliveryStore // always set, same "core Store interface" shape as deployAttempts above
@@ -1201,6 +1209,12 @@ type Router struct {
 	secretRefCache secretRefHealthCache
 
 	tunnelRoutes cloudflaretunnel.RouteReader
+
+	// Seams and cache of the git source health and repoint routes; nil funcs use the real calls.
+	listRemoteRefs listRemoteRefsFunc
+	lookupRepo     func(context.Context, gitprovider.RepoTarget) (gitprovider.RepoInfo, error)
+	commitExists   func(context.Context, gitprovider.RepoTarget, string) (bool, error)
+	gitHealth      gitHealthCache
 }
 
 // NewRouter builds a Router. logger defaults to slog.Default() if nil.

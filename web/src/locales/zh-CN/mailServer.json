@@ -444,10 +444,6 @@
     "fingerprint": "SHA-256",
     "selfSigned": "自签名",
     "notServed": "尚未提供任何证书",
-    "probeError": "探测失败:{{message}}",
-    "obtain": "获取证书",
-    "obtaining": "正在申请",
-    "obtained": "证书已申请",
-    "failed": "无法获取证书"
+    "probeError": "探测失败:{{message}}"
   }
 }

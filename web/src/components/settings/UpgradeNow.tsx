@@ -38,6 +38,7 @@ import {
 } from './UpgradeSafetyCard'
 import { upgradeBlockReason } from './upgradeBlockReason'
 import { shouldShowRestore } from './shouldShowRestore'
+import { isHeldByRunningWork } from '../../queries/runningWork'
 
 const POLL_MS = UPGRADE_POLL_MS
 const RECENT_MS = 15 * 60_000
@@ -284,7 +285,7 @@ export function UpgradeNow({
       {blockers.length > 0 ? (
         <div className="space-y-2">
           <p className="text-sm font-medium">
-            {pre.waiting
+            {pre.waiting && !isHeldByRunningWork(pre)
               ? t('upgradeNow.waitingTitle')
               : t('upgradeNow.blockedTitle', { count: blockers.length })}
           </p>

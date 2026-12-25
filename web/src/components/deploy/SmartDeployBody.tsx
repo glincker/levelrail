@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useApp } from '../../queries/apps'
@@ -5,6 +6,10 @@ import { useGitSource } from '../../queries/gitSources'
 import { ConnectSourcePanel } from './ConnectSourcePanel'
 import { GitDeployPanel } from './GitDeployPanel'
 import { ImageDeployPanel } from './ImageDeployPanel'
+
+const DeployUnsavedNotice = lazy(
+  () => import('../unsavedData/DeployUnsavedNotice'),
+)
 
 export type DeployMode = 'auto' | 'image' | 'connect'
 
@@ -55,10 +60,17 @@ export function SmartDeployBody({
     </p>
   )
 
+  const unsaved = (
+    <Suspense fallback={null}>
+      <DeployUnsavedNotice appName={appName} />
+    </Suspense>
+  )
+
   if (connected && mode !== 'image') {
     return (
       <div className="space-y-4">
         {pause}
+        {unsaved}
         <GitDeployPanel app={app} source={connected} onClose={onClose} />
         <Button
           variant="ghost"
@@ -93,6 +105,7 @@ export function SmartDeployBody({
   return (
     <div className="space-y-4">
       {pause}
+      {unsaved}
       <ImageDeployPanel
         app={app}
         onClose={onClose}

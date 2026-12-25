@@ -94,7 +94,7 @@ func runErrorsList(prog string, args []string, stdout, stderr io.Writer, lookupE
 				status += " (regressed)"
 			}
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\t%s\n", i.Fingerprint, status, i.Level, i.Count,
-				time.Unix(0, i.LastSeenNs).UTC().Format(time.RFC3339), i.Title)
+				time.Unix(0, i.LastSeenNs).UTC().Format(time.RFC3339), safeTerminalText(i.Title))
 		}
 		_ = tw.Flush()
 	})
@@ -160,7 +160,7 @@ type exceptionView struct {
 
 func printErrorDetail(out io.Writer, d apiclient.ErrorIssueDetail) {
 	i := d.Issue
-	_, _ = fmt.Fprintf(out, "%s\n%s  level=%s  status=%s  count=%d\n", i.Title, i.Fingerprint, i.Level, i.Status, i.Count)
+	_, _ = fmt.Fprintf(out, "%s\n%s  level=%s  status=%s  count=%d\n", safeTerminalText(i.Title), i.Fingerprint, i.Level, i.Status, i.Count)
 	_, _ = fmt.Fprintf(out, "first seen %s, last seen %s\n", time.Unix(0, i.FirstSeenNs).UTC().Format(time.RFC3339),
 		time.Unix(0, i.LastSeenNs).UTC().Format(time.RFC3339))
 	if i.LastRelease != "" || i.LastDeployID != "" {

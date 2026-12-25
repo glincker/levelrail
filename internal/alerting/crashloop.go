@@ -45,6 +45,7 @@ type RestartTracker struct {
 	seen     map[string]bool           // container names whose first start has already been observed
 	exits    map[string]containerExit  // container name -> how it last stopped, until its next start
 	history  RestartHistory            // optional
+	stops    StopObserver              // optional
 	recorder RestartRecorder           // optional: persists each restart as a metric sample, nil in every existing test in this package
 	logger   *slog.Logger
 }
@@ -234,7 +235,9 @@ func (t *RestartTracker) Run(ctx context.Context, source EventSource, services S
 			if !ok {
 				return nil
 			}
-			if ev.Action != docker.EventStart && ev.Action != docker.EventOOM && ev.Action != docker.EventDie {
+			switch ev.Action {
+			case docker.EventStart, docker.EventOOM, docker.EventDie, docker.EventKill, docker.EventStop:
+			default:
 				continue
 			}
 			process := ""
@@ -244,6 +247,12 @@ func (t *RestartTracker) Run(ctx context.Context, source EventSource, services S
 			}
 			if !ok {
 				continue // not a container this tracker's known services own (someone else's container, or a service deleted since the last refresh)
+			}
+			if process == "" {
+				t.observeStop(ctx, resourceID, ev)
+			}
+			if ev.Action == docker.EventKill || ev.Action == docker.EventStop {
+				continue
 			}
 			if ev.Action == docker.EventDie {
 				t.noteExit(ev.ContainerName, ev.Time, ev.ExitCode, ev.HasExitCode)

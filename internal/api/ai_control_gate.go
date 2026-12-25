@@ -42,6 +42,7 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"POST /api/v1/deploy-approvals/batches/{batch}/approve",
 		"POST /api/v1/apps/{name}/repairs/{id}/approve",
 		"POST /api/v1/apps/{name}/repo-fix/pull-request",
+		"POST /api/v1/apps/{name}/language-version/pull-request",
 		"POST /api/v1/deploy-approvals/{id}/reject",
 		"POST /api/v1/apps/{name}/pipeline-runs/{id}/approvals/{approval}",
 		"POST /api/v1/apps/{name}/pipeline-runs/{id}/hold",
@@ -157,11 +158,13 @@ const (
 	runtimeSettingsPath = "/api/v1/settings/runtime/"
 	// The one-click fix writes the same list as the edge routes agents are refused on.
 	trustedProxiesFixPath = "/api/v1/fixes/" + trustedProxiesFixID + "/apply"
+	// Writes the agent address, which agents are refused on in the mesh settings too.
+	publicAddressFixPath = "/api/v1/fixes/mesh.public_address.set/apply"
 )
 
 // agentSafetySettingWrite reports a write to a safety runtime key, or an apply of pending changes.
 func agentSafetySettingWrite(method, path string) bool {
-	if method == http.MethodPost && path == trustedProxiesFixPath {
+	if method == http.MethodPost && (path == trustedProxiesFixPath || path == publicAddressFixPath) {
 		return true
 	}
 	key, ok := strings.CutPrefix(path, runtimeSettingsPath)

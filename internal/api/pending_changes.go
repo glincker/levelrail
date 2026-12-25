@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"crypto/hmac"
 	"errors"
 	"fmt"
 	"github.com/glincker/levelrail/internal/secrets"
@@ -37,6 +38,8 @@ type pendingChangesResource struct {
 	Pending     bool            `json:"pending"`
 	Changes     []pendingChange `json:"changes"`
 	ApplyAction string          `json:"apply_action"`
+	// Released is set where saved changes need an approved deploy and the settings of the last release are kept.
+	Released *releasedStatus `json:"released,omitempty"`
 }
 
 // computePendingChanges compares desired state with the last release that
@@ -218,6 +221,16 @@ func (rt *Router) handlePendingChanges(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: pending changes failed", err, slog.String("name", name))
 		return
 	}
+	res.Changes = rt.nameInheritedChanges(r.Context(), *svc, res.Changes)
+	if res.Released, err = rt.releasedStatusOf(r.Context(), *svc); err != nil {
+		rt.internalError(w, "api: pending changes: read released settings failed", err, slog.String("name", name))
+		return
+	}
+	if res.Released != nil {
+		if res.Released.CanRelease = rt.callerHasAbility(r, AbilityRoot); !res.Released.CanRelease {
+			res.Released.Plan = ""
+		}
+	}
 	writeJSON(w, http.StatusOK, res)
 }
 
@@ -247,22 +260,50 @@ const (
 	msgAlreadyRunning         = "app is already running"
 )
 
-// protectedStartReason is protectedRestartReason for bringing svc up. Stopping removed its container and the
-// released settings are stored only as hashes, so a start can only use the saved ones.
+// protectedStartReason is protectedRestartReason for bringing svc up on its saved settings. Stopping removed its
+// container, so without a released copy a start can only use those.
 func (rt *Router) protectedStartReason(ctx context.Context, svc store.DesiredService) (string, error) {
 	// A stopped app reports nothing pending, but its start applies what was saved.
 	svc.Suspended = false
 	return rt.protectedReleaseReason(ctx, svc, hintStartReleasesChanges, msgStartPendingUnknown)
 }
 
-// startGate decides a start by hand. A refusal is for callers without root; releases means a root caller's
-// start makes the saved changes live, which must be audited and said.
+// startGate decides a start by hand. With a released copy the default start uses it and releases nothing. releases
+// means a root caller's start makes the saved changes live, which must be audited and said.
 func (rt *Router) startGate(r *http.Request, svc store.DesiredService) (refusal string, releases bool, err error) {
+	if svc.Suspended {
+		if hold, err := rt.volumeWorkHold(r.Context(), svc.Name); err != nil || hold != "" {
+			return hold, false, err
+		}
+	}
 	reason, err := rt.protectedStartReason(r.Context(), svc)
 	if err != nil || reason == "" {
 		return "", false, err
 	}
-	if rt.callerHasAbility(r, AbilityRoot) {
+	root := rt.callerHasAbility(r, AbilityRoot)
+	rec, err := rt.releasedCopy(r.Context(), svc)
+	if err != nil {
+		return "", false, err
+	}
+	if rec != nil {
+		plan := r.URL.Query().Get(queryReleaseChanges)
+		switch {
+		case plan == "" && !rt.releasedReadable(r.Context(), rec):
+			return msgReleasedUnreadable, false, nil
+		case plan == "":
+			return "", false, nil
+		case !root:
+			return msgReleaseNeedsRoot, false, nil
+		}
+		now, err := rt.releasePlan(r.Context(), svc, rec)
+		if err != nil {
+			return "", false, err
+		}
+		if !hmac.Equal([]byte(plan), []byte(now)) {
+			return msgReleasePlanStale, false, nil
+		}
+	}
+	if root {
 		return "", true, nil
 	}
 	return reason, false, nil
@@ -282,7 +323,7 @@ func (rt *Router) SavedChangesHold(ctx context.Context, name string) (string, er
 	if err != nil {
 		return "", err
 	}
-	return rt.protectedStartReason(ctx, *svc)
+	return rt.unattendedStartReason(ctx, *svc)
 }
 
 func (rt *Router) protectedReleaseReason(ctx context.Context, svc store.DesiredService, hint, unknown string) (string, error) {
@@ -356,6 +397,7 @@ func (rt *Router) handleApplyPending(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusAccepted, applyPendingResult{})
 		return
 	}
+	res.Changes = rt.nameInheritedChanges(r.Context(), *svc, res.Changes)
 	// A stopped app has nothing pending and was answered above; one stopped just now still gets its nonce.
 	svc, ok := rt.loadRestartable(w, r, name)
 	if !ok || rt.refuseRestartNow(w, r, *svc) {

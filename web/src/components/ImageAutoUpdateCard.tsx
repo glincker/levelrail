@@ -15,6 +15,7 @@ import {
   useSetImageAutoUpdate,
 } from '../queries/imageAutoUpdate'
 import { formatDateTime } from '@/lib/formatDate'
+import { serverUrl, useServerBase } from '../lib/serverAddress'
 
 // Prefill for the window length; deployments can tune it at build time.
 const DEFAULT_WINDOW_MINUTES =
@@ -157,9 +158,8 @@ export function ImageAutoUpdateCard({ appName }: { appName: string }) {
     )
   }
 
-  const webhookUrl = rotate.data
-    ? `${window.location.origin}${rotate.data.path}`
-    : ''
+  const { base } = useServerBase()
+  const webhookUrl = rotate.data ? serverUrl(base, rotate.data.path) : ''
   return (
     <Card>
       <CardHeader>

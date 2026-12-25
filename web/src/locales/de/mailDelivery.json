@@ -1,0 +1,126 @@
+{
+  "title": "Zustellung",
+  "unreadable": "Die Warteschlange konnte nicht gelesen werden. Ob E-Mails festhängen, ist nicht bekannt.",
+  "readAgain": "Erneut lesen",
+  "needsWrite": "Deine Rolle darf die Warteschlange nicht ändern.",
+  "needsRoot": "Nur Instanz-Admins können hier DNS-Einträge ändern.",
+  "nothingStuck": "Keine Nachricht hängt fest.",
+  "stuck": "{{total}} hängen fest, nach Ursache gruppiert.",
+  "truncated": "Nur die ersten {{total}} Nachrichten wurden gelesen.",
+  "checkNow": "Jetzt prüfen",
+  "checking": "Wird geprüft",
+  "follow": "{{left}} haben die Warteschlange verlassen, {{failed}} sind erneut gescheitert, {{open}} werden noch gesendet.",
+  "wentWrong": "{{target}} war richtig und ist jetzt falsch.",
+  "messages": "{{total}} hängen fest",
+  "held": "{{total}} angehalten",
+  "to": "An {{domains}}.",
+  "since": "Wartet seit {{time}}.",
+  "lastTry": "Letzter Versuch für {{total}}: Nach einem weiteren Fehler gehen sie an den Absender zurück.",
+  "retryFrom": "Vor Kurzem erneut gesendet. Nächster Versuch ab {{time}}.",
+  "findFix": "Lösung finden",
+  "sendAgain": "{{total}} erneut senden",
+  "sendLastTry": "{{total}} ein letztes Mal senden",
+  "sendAgainFor": "{{cause}}: {{total}} erneut senden",
+  "giveUp": "{{total}} aufgeben",
+  "giveUpFor": "{{cause}}: {{total}} aufgeben",
+  "answers": "Antworten der Empfangsserver",
+  "neverChecked": "DNS-Einträge, Reverse-Name und Port 25 wurden noch nicht geprüft.",
+  "checkedAt": "Geprüft {{time}}.",
+  "partial": "Nicht jede Absenderdomain wurde geprüft.",
+  "fixDns": "DNS-Einträge von {{domain}} korrigieren",
+  "setReverse": "Reverse-Name von {{address}} setzen auf:",
+  "copy": "Kopieren",
+  "close": "Schließen",
+  "cancel": "Abbrechen",
+  "reading": "Wird gelesen",
+  "cause": {
+    "port_blocked": {
+      "title": "Empfangsserver nicht erreichbar",
+      "next": "Prüfe Port 25. Ist er gesperrt, bitte deinen Server-Anbieter, ihn zu öffnen."
+    },
+    "reverse_name": {
+      "title": "Reverse-Name fehlt oder ist falsch",
+      "next": "Setze den Reverse-DNS-Namen beim Anbieter des Servers und sende dann erneut."
+    },
+    "spf": {
+      "title": "Absender nicht bestätigt (SPF)",
+      "next": "Der Empfänger konnte nicht bestätigen, dass dieser Server für die Domain senden darf. Ergänze die fehlenden DNS-Einträge und sende erneut."
+    },
+    "dkim": {
+      "title": "Signatur abgelehnt (DKIM)",
+      "next": "Ergänze den DKIM-Eintrag und sende erneut."
+    },
+    "dmarc": {
+      "title": "Domainregel nicht erfüllt (DMARC)",
+      "next": "Korrigiere SPF und DKIM der Absenderdomain und sende erneut."
+    },
+    "block_list": {
+      "title": "Serveradresse auf einer Sperrliste",
+      "next": "Bitte die in der Antwort genannte Liste, die Adresse zu entfernen, und sende erneut."
+    },
+    "greylisting": {
+      "title": "Empfänger bittet um späteren Versuch",
+      "next": "Nichts zu tun: Der nächste Versuch klappt normalerweise."
+    },
+    "unknown_address": {
+      "title": "Adresse existiert nicht",
+      "next": "Kläre die Adresse mit dem Absender oder gib die Nachricht auf."
+    },
+    "mailbox_full": {
+      "title": "Postfach voll",
+      "next": "Warte, bis der Empfänger Platz schafft, oder gib die Nachricht auf."
+    },
+    "certificate": {
+      "title": "Sichere Verbindung gescheitert",
+      "next": "Lies die Antwort: Ein Zertifikat oder eine Verschlüsselungsregel passt nicht."
+    },
+    "rate_limit": {
+      "title": "Empfänger begrenzt diesen Server",
+      "next": "Sende eine Weile weniger. Der Mailserver versucht es selbst erneut."
+    },
+    "unknown": {
+      "title": "Andere Antwort",
+      "next": "Lies die Antwort des Empfangsservers."
+    }
+  },
+  "drop": {
+    "title": "Nachrichten aufgeben",
+    "subtitle": "Das lässt sich nicht rückgängig machen.",
+    "warning": "{{total}} Nachrichten werden aus der Warteschlange entfernt. Jeder Absender erhält eine Fehlermeldung.",
+    "skipped": "{{total}} hängen nicht mehr fest und bleiben unverändert.",
+    "done": "{{total}} Nachrichten aufgegeben. Der Mailserver informiert jeden Absender."
+  },
+  "dns": {
+    "subtitle": "Vergleiche alte und neue Werte, bevor du sie anwendest.",
+    "apply": "Einträge anwenden",
+    "applied": "{{total}} DNS-Einträge geschrieben. Bis die Empfänger sie sehen, kann es dauern.",
+    "nothing": "Die Einträge in der Zone sind bereits richtig.",
+    "old": "Alt",
+    "new": "Neu",
+    "replace": "Alten Wert ersetzen",
+    "undelegated": "Diese Domain nutzt diesen DNS-Anbieter noch nicht, die Einträge werden also nicht gesehen.",
+    "sendDomain": "{{cause}}: E-Mails von {{domain}} erneut senden",
+    "action": {
+      "add": "Hinzufügen",
+      "unchanged": "Unverändert",
+      "replace": "Ersetzen",
+      "refused": "Braucht dein Ja"
+    }
+  },
+  "status": {
+    "pass": "OK",
+    "warn": "Prüfen",
+    "fail": "Falsch",
+    "unknown": "Nicht bekannt",
+    "skipped": "Übersprungen"
+  },
+  "check": {
+    "mx": "MX-Eintrag",
+    "spf": "SPF-Eintrag",
+    "dkim": "DKIM-Eintrag",
+    "dmarc": "DMARC-Eintrag",
+    "reverse_name": "Reverse-Name",
+    "port25": "Port 25",
+    "block_list": "Sperrliste"
+  }
+}

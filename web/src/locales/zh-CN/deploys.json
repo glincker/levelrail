@@ -319,7 +319,21 @@
     "restart": "重启以应用",
     "redeploy": "重新部署以应用",
     "applying": "正在应用",
-    "failed": "无法应用更改"
+    "failed": "无法应用更改",
+    "releasedRunning": "正在使用 {{at}} 发布的设置运行。等待已批准部署的更改:{{count}} 项",
+    "releasedStopped": "已停止。启动时将使用 {{at}} 发布的设置。等待已批准部署的更改:{{count}} 项",
+    "releasedUnreadable": "无法读取上次发布的设置,因此在不发布已保存更改的情况下无法启动此应用。请部署以发布这些更改。",
+    "releasedSecrets": "已删除或更改的密钥在下次发布前仍会使用。轮换会立即替换它。",
+    "startReleased": "使用已发布的设置启动",
+    "releaseAndStart": "发布并启动",
+    "releaseTitle": "发布更改并启动 {{name}}?",
+    "releaseDescription": "这些已保存的更改将未经批准直接上线。此操作会记录在审计日志中。",
+    "kind": {
+      "env": "变量",
+      "secret": "密钥",
+      "config": "设置",
+      "shared": "共享变量"
+    }
   },
   "envCompare": {
     "title": "与另一个应用比较环境变量",

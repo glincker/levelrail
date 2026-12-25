@@ -14,6 +14,7 @@ import type { Tone } from '../kit/tone'
 import { CopyRow } from './CopyRow'
 import { Gate } from './Gate'
 import { useDomainUrl } from '../overview/useAppUrl'
+import { serverUrl, useServerBase } from '../../lib/serverAddress'
 
 interface SetupStep {
   id: StatusSettingId
@@ -43,7 +44,8 @@ export function StatusHero({
   const toUrl = useDomainUrl()
   const host = settings.custom_domain
   const domainLive = host !== '' && verdict === 'live'
-  const path = `${window.location.origin}${settings.public_path ?? '/public/status'}`
+  const { base } = useServerBase()
+  const path = serverUrl(base, settings.public_path ?? '/public/status')
   const link = domainLive ? (domainUrl ?? toUrl(host)) : path
 
   let tone: Tone = 'success'

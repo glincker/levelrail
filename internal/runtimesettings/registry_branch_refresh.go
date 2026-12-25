@@ -27,11 +27,11 @@ func init() {
 	// ref: 410528fe156e
 	d := func(key, env, def, title, desc string, lo, hi time.Duration) {
 		Register(Definition{Key: key, Category: CategoryDeploys, Kind: KindDuration, Default: def, Env: env, Apply: ApplyLive,
-			CheckValue: durationRangeCheck(lo, hi), Title: title, Description: desc})
+			CheckValue: durationRangeCheck(lo, hi), EnvConvert: branchEnvConvert(durationRangeCheck(lo, hi)), Title: title, Description: desc})
 	}
 	n := func(key, env, def, title, desc string, lo, hi int) {
 		Register(Definition{Key: key, Category: CategoryDeploys, Kind: KindInt, Default: def, Env: env, Apply: ApplyLive,
-			CheckValue: intRangeCheck(lo, hi), Title: title, Description: desc})
+			CheckValue: intRangeCheck(lo, hi), EnvConvert: branchEnvConvert(intRangeCheck(lo, hi)), Title: title, Description: desc})
 	}
 	d(KeyBranchRefreshMinInterval, "APP_BRANCHES_REFRESH_MIN_INTERVAL", "1h", "Branch refresh: shortest interval", "Shortest time between two scheduled refreshes of a branch, from 5m to 720h. Existing schedules keep theirs.", 5*time.Minute, 30*24*time.Hour)
 	d(KeyBranchRefreshLateWindow, "APP_BRANCHES_REFRESH_LATE_WINDOW", "1h", "Branch refresh: late window", "How late a refresh may still start, for example after a restart, from 1m to 24h. Later than this the run is recorded as missed.", time.Minute, 24*time.Hour)

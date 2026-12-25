@@ -224,7 +224,7 @@ func (rt *Router) handleDeleteAppStream(w http.ResponseWriter, r *http.Request) 
 // and only gets a new restart nonce, so its next start cannot reuse a container made before the change.
 func (rt *Router) applyStreamChange(w http.ResponseWriter, r *http.Request, svc store.DesiredService, stored string) bool {
 	if svc.Suspended {
-		return rt.answerStoredRestart(w, svc.Name, stored, rt.apps.RestartService(r.Context(), svc.Name))
+		return rt.answerStoredRestart(w, svc.Name, stored, rt.restartRequested(r.Context(), svc.Name, true))
 	}
 	return rt.restartAfterWrite(w, r, svc.Name, stored)
 }

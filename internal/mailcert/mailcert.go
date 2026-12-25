@@ -52,12 +52,13 @@ func IsProtectedPath(rel string) bool {
 }
 
 // BackupExcludes returns the tar patterns a generic backup of this volume
-// must leave out: the managed keys and any temp file that may hold one.
+// must leave out: the managed keys, any temp file that may hold one, and the
+// journal of a swap, which cannot be finished without the keys.
 func BackupExcludes(templateID, volumeName string) []string {
 	if templateID != TemplateID || volumeName != ConfigVolume {
 		return nil
 	}
-	return []string{"certs/managed*.key", "certs/.upload-*"}
+	return []string{"certs/managed*.key", "certs/.upload-*", JournalPath}
 }
 
 // SubmissionTLSPort is the implicit TLS submission port probed for the served certificate.
@@ -72,9 +73,6 @@ const (
 	envRollbackSecs  = "APP_MAIL_CERT_ROLLBACK_SECONDS"
 	envLeaseSecs     = "APP_MAIL_CERT_INSTALL_LEASE_SECONDS"
 )
-
-// ErrACMENotImplemented is the seam for issuing through the ingress ACME (ADR 062, option A).
-var ErrACMENotImplemented = errors.New("mail cert: obtaining a certificate through ACME is not yet implemented, upload one instead")
 
 // ErrNotPrivateTarget means the probe address is not a private or loopback address.
 var ErrNotPrivateTarget = errors.New("mail cert: the probe target is not a private address")
@@ -193,6 +191,7 @@ func (w Window) String() string {
 type Info struct {
 	Subject    string
 	Issuer     string
+	NotBefore  time.Time
 	NotAfter   time.Time
 	Serial     string
 	SHA256     string
@@ -208,7 +207,7 @@ func describe(c *x509.Certificate) Info {
 	sum := sha256.Sum256(c.Raw)
 	self := bytes.Equal(c.RawIssuer, c.RawSubject) && c.CheckSignature(c.SignatureAlgorithm, c.RawTBSCertificate, c.Signature) == nil
 	return Info{
-		Subject: c.Subject.String(), Issuer: c.Issuer.String(), NotAfter: c.NotAfter.UTC(),
+		Subject: c.Subject.String(), Issuer: c.Issuer.String(), NotBefore: c.NotBefore.UTC(), NotAfter: c.NotAfter.UTC(),
 		Serial: c.SerialNumber.Text(16), SHA256: hex.EncodeToString(sum[:]), SelfSigned: self,
 	}
 }

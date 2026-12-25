@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useReducer, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { ApiErrorAlert } from '@/components/ApiErrorAlert'
@@ -26,6 +26,10 @@ import { RecoveryKindSection } from './RecoveryKindSection'
 import { RecoveryOverview } from './RecoveryOverview'
 import { initialRun, runReducer, selectedItems } from './runState'
 import { WindowControls } from './WindowControls'
+
+const InterruptedWorkPanel = lazy(
+  () => import('../interruptedWork/InterruptedWorkPanel'),
+)
 
 export function RecoveryPage({
   search,
@@ -92,6 +96,9 @@ export function RecoveryPage({
   return (
     <div className="space-y-4">
       <PageHeader title={t('page.title')} description={t('page.description')} />
+      <Suspense fallback={null}>
+        <InterruptedWorkPanel />
+      </Suspense>
       <WindowControls
         search={search}
         disabled={busy}

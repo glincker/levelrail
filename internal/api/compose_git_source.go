@@ -162,7 +162,10 @@ func (rt *Router) fetchRepoComposeMeta(ctx context.Context, name string, gs stor
 	fetchCtx, token := sourcecache.WithOffline(ctx), ""
 	// A pushed commit is already on this server, so the connected host's credential stays out of it.
 	if gs.RepoURL != gitPushMirrorURL(name) {
-		deployToken, scope, err := rt.resolveGitSourceDeployCredential(ctx, name)
+		deployToken, scope, err := rt.deployCredentialAt(ctx, name, gs.RepoURL)
+		if errors.Is(err, errGitSourceMoved) {
+			return none, order, http.StatusConflict, err.Error()
+		}
 		if err != nil {
 			rt.logger.Error("api: compose git source: resolve deploy token failed", slog.String("error", err.Error()), slog.String("name", name))
 			return none, order, http.StatusInternalServerError, "internal error"

@@ -25,6 +25,7 @@ import {
 } from '../../queries/tlsCalendar'
 import { RuntimeNumberSettings } from './RuntimeNumberSettings'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { serverUrl, useServerBase } from '../../lib/serverAddress'
 
 const ALARM_KEY = 'tls.calendar.alarm_days'
 const ENABLED_KEY = 'tls.digest.enabled'
@@ -36,12 +37,9 @@ const DIGEST_NUMBER_KEYS = [
 ]
 const ALL_KEYS = [ALARM_KEY, ENABLED_KEY, CHANNELS_KEY]
 
-function feedUrl(path: string) {
-  return `${window.location.origin}${path}`
-}
-
 function NewFeed() {
   const { t } = useTranslation('certCalendar')
+  const { base } = useServerBase()
   const create = useCreateCalendarToken()
   const [name, setName] = useState('')
   const [scope, setScope] = useState<CalendarScope>('counts')
@@ -118,12 +116,14 @@ function NewFeed() {
             <Input
               readOnly
               aria-label={t('feed.url')}
-              value={feedUrl(made.path)}
+              value={serverUrl(base, made.path)}
               onFocus={(e) => {
                 e.target.select()
               }}
             />
-            <CopyButton value={feedUrl(made.path)}>{t('feed.copy')}</CopyButton>
+            <CopyButton value={serverUrl(base, made.path)}>
+              {t('feed.copy')}
+            </CopyButton>
           </div>
         </div>
       ) : null}

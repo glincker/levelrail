@@ -30,16 +30,19 @@ const (
 type instance struct {
 	opMu sync.Mutex
 
-	mu           sync.Mutex
-	client       rpcClient
-	closer       io.Closer
-	egressMode   string // mode the connected container was started in
-	failures     int
-	nextAttempt  time.Time
-	healthFails  int
-	breakerFails int
-	breakerUntil time.Time
-	sem          chan struct{}
+	mu         sync.Mutex
+	client     rpcClient
+	closer     io.Closer
+	egressMode string // mode the connected container was started in
+	// runKnown: this process created the current container. sentCredential: that run got a credential.
+	runKnown       bool
+	sentCredential bool
+	failures       int
+	nextAttempt    time.Time
+	healthFails    int
+	breakerFails   int
+	breakerUntil   time.Time
+	sem            chan struct{}
 }
 
 func (m *Manager) inst(name string) *instance {
@@ -51,6 +54,15 @@ func (m *Manager) inst(name string) *instance {
 		m.instances[name] = in
 	}
 	return in
+}
+
+// busy reports whether a start, stop or update of this plugin is under way.
+func (in *instance) busy() bool {
+	if !in.opMu.TryLock() {
+		return true
+	}
+	in.opMu.Unlock()
+	return false
 }
 
 func (m *Manager) dropInstance(name string) {
@@ -131,6 +143,9 @@ func (m *Manager) Reconcile(ctx context.Context) {
 	known := map[string]bool{}
 	for _, rec := range recs {
 		known[rec.Name] = true
+		if m.inst(rec.Name).busy() {
+			continue // an update may download an image for minutes; the other plugins must not wait for it
+		}
 		switch rec.State {
 		case StateEnabled:
 			if rec.Kind == KindCloudProvider && !experimental.Enabled(experimental.Plugins) {
@@ -151,6 +166,9 @@ func (m *Manager) Reconcile(ctx context.Context) {
 }
 
 func (m *Manager) removeOrphans(ctx context.Context, known map[string]bool) {
+	if m.orphansHeld() != "" {
+		return
+	}
 	cs, err := m.docker.ListByPrefix(ctx, m.containerName(""))
 	if err != nil {
 		m.log.Warn("plugin reconcile: list containers failed", "error", err)
@@ -202,6 +220,21 @@ func (m *Manager) ensureRunning(ctx context.Context, rec Record) {
 	in.opMu.Lock()
 	defer in.opMu.Unlock()
 
+	// The caller's record may predate a config, approval or state change made while waiting for the lock.
+	name := rec.Name
+	fresh, err := m.store.GetPlugin(ctx, name)
+	if err != nil {
+		if !errors.Is(err, ErrNotFound) {
+			m.log.Warn("plugin reconcile: read failed, leaving it as it is", "plugin", name, "error", err)
+		}
+		return
+	}
+	rec = fresh
+	m.dropOldOutput(rec)
+	if rec.State != StateEnabled || rec.ApprovedAt == "" {
+		return
+	}
+
 	in.mu.Lock()
 	wait := m.now().Before(in.nextAttempt)
 	in.mu.Unlock()
@@ -231,6 +264,7 @@ func (m *Manager) ensureRunning(ctx context.Context, rec Record) {
 	in.mu.Lock()
 	in.failures, in.healthFails, in.breakerFails = 0, 0, 0
 	in.mu.Unlock()
+	m.forgetDiagnostics(rec.Name)
 	m.setLastError(ctx, rec.Name, "")
 }
 
@@ -361,7 +395,9 @@ func (m *Manager) start(ctx context.Context, rec Record, in *instance) error {
 	if err != nil {
 		return fmt.Errorf("create container: %w", err)
 	}
+	in.newRun()
 	if err := m.docker.Start(ctx, id); err != nil {
+		m.captureOutput(ctx, rec.Name)
 		if rerr := m.docker.Remove(ctx, id, true); rerr != nil {
 			m.log.Warn("plugin start failed and cleanup failed, will retry", "plugin", rec.Name, "error", rerr)
 		}
@@ -369,6 +405,7 @@ func (m *Manager) start(ctx context.Context, rec Record, in *instance) error {
 	}
 	client, closer, err := m.connect(ctx, rec, sock)
 	if err != nil {
+		m.captureOutput(ctx, rec.Name)
 		if terr := m.removeContainer(ctx, rec.Name); terr != nil {
 			m.log.Warn("plugin handshake failed and cleanup failed, will retry", "plugin", rec.Name, "error", terr)
 		}
@@ -401,6 +438,7 @@ func (m *Manager) connect(ctx context.Context, rec Record, sock string) (rpcClie
 				_ = closer.Close()
 				return nil, nil, verr
 			}
+			m.learnSchema(rec, desc.GetConfigSchema())
 			return client, closer, nil
 		}
 		lastErr = err
@@ -434,6 +472,7 @@ func checkDescribe(rec Record, d *pluginpb.DescribeResponse) error {
 
 func (m *Manager) fail(ctx context.Context, name string, in *instance, cause error) {
 	in.closeClient()
+	m.captureOutput(ctx, name)
 	if err := m.removeContainer(ctx, name); err != nil {
 		m.log.Warn("plugin cleanup after failure failed, will retry", "plugin", name, "error", err)
 	}

@@ -23,18 +23,31 @@ func pluginsUsage(prog string) string {
                                                           replace an installed plugin; wider abilities or hosts need a new approval
   %[1]s plugins approve <name> --abilities read[,read:sensitive] [flags]
                                                           grant the listed abilities, never implied by install
-  %[1]s plugins enable|disable|restart <name> [flags]     start, stop or restart a plugin (restart clears failure backoff)
-  %[1]s plugins uninstall|remove <name> [flags]           stop and delete a plugin
+  %[1]s plugins enable|restart <name> [flags]             start or restart a plugin (restart clears failure backoff)
+  %[1]s plugins uses <name> [flags]                       list what stops working without the plugin
+  %[1]s plugins logs <name> [flags]                       last kept output, failures and next retry of a plugin
+  %[1]s plugins disable <name> [--if-unused] [flags]      stop a plugin, printing what uses it first
+  %[1]s plugins uninstall|remove <name> [--if-unused] [flags]
+                                                          stop and delete a plugin, printing what uses it first
+  %[1]s plugins config get <name> [flags]                 show a plugin's settings and fields, secrets are not shown
+  %[1]s plugins config set <name> [--file F] [key=value ...] [--confirm-hosts H,...]
+                                                          change settings and restart; new outbound hosts must be confirmed
   %[1]s plugins test <name> [flags]                       check a dns_provider plugin can reach its provider with the stored credential
   %[1]s plugins dns-provider [<name> | --off] [flags]     show or choose the dns_provider plugin that writes DNS records (default: built-in client)
   %[1]s plugins run <plugin> <command> [--app NAME] [flags]
                                                           run a command the plugin declares in its manifest (shows data or presses a button)
   %[1]s plugins trust add --name NAME --public-key B64 [flags]   trust a publisher's ed25519 public key
-  %[1]s plugins trust list|remove <key-id> [flags]        show or revoke trusted keys
+  %[1]s plugins trust list [flags]                        show trusted keys
+  %[1]s plugins trust uses <key-id> [flags]               list the plugins signed by a key
+  %[1]s plugins trust remove <key-id> [--yes] [flags]     revoke a key, listing the affected plugins first
+  %[1]s plugins outdated [--exit-code] [flags]            installed plugins with a newer signed listing and what would change
+  %[1]s plugins update (NAME | --all) --yes [flags]       same as plugins marketplace update
   %[1]s plugins install-jobs start|list|get ...            background marketplace installs with progress and rollback (start --wait)
   %[1]s plugins orphans clean <plugin> [flags]            remove leftovers of a plugin that is not installed
   %[1]s plugins marketplace search|info|install|update|refresh|sources ...
                                                           browse and one-step install from signed indexes (run it with no arguments for details)
+  %[1]s plugins dev init|validate|keygen|sign|verify|index ...
+                                                          make and publish your own plugin, offline with no login
 
 Managing plugins needs the plugins experimental feature and a root token. Running a
 plugin command needs read (data commands) or write:sensitive (buttons) and reaches only what the
@@ -53,6 +66,8 @@ func runPlugins(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, pluginsUsage(prog))
 		return exitOK
+	case "dev":
+		return runPluginsDev(prog, rest, stdout, stderr)
 	case "list":
 		return runPluginsList(prog, rest, stdout, stderr, lookupEnv)
 	case "show":
@@ -64,15 +79,19 @@ func runPlugins(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 			return c.EnablePlugin(ctx, name)
 		})
 	case "disable":
-		return runPluginsNamed(prog, "disable", rest, stdout, stderr, lookupEnv, func(ctx context.Context, c *apiclient.Client, name string) (apiclient.Plugin, error) {
-			return c.DisablePlugin(ctx, name)
-		})
+		return runPluginsStop(prog, "disable", rest, stdout, stderr, lookupEnv)
 	case "restart":
 		return runPluginsNamed(prog, "restart", rest, stdout, stderr, lookupEnv, func(ctx context.Context, c *apiclient.Client, name string) (apiclient.Plugin, error) {
 			return c.RestartPlugin(ctx, name)
 		})
 	case "remove", "uninstall":
-		return runPluginsRemove(prog, rest, stdout, stderr, lookupEnv)
+		return runPluginsStop(prog, "remove", rest, stdout, stderr, lookupEnv)
+	case "config":
+		return runPluginsConfig(prog, rest, stdout, stderr, lookupEnv)
+	case "logs":
+		return runPluginsLogs(prog, rest, stdout, stderr, lookupEnv)
+	case "uses":
+		return runPluginsUses(prog, rest, stdout, stderr, lookupEnv)
 	case "install":
 		return runPluginsInstall(prog, rest, stdout, stderr, lookupEnv)
 	case "inspect":
@@ -95,6 +114,10 @@ func runPlugins(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runPluginsOrphans(prog, rest, stdout, stderr, lookupEnv)
 	case "marketplace":
 		return runPluginsMarketplace(prog, rest, stdout, stderr, lookupEnv)
+	case "outdated":
+		return runPluginsOutdated(prog, rest, stdout, stderr, lookupEnv)
+	case "update":
+		return runMarketplaceUpdate(prog, rest, stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown plugins subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, pluginsUsage(prog))
@@ -141,6 +164,9 @@ func printPlugin(out io.Writer, p apiclient.Plugin) {
 	_, _ = fmt.Fprintf(out, "Name:       %s %s (%s)\nPublisher:  %s\nImage:      %s\nState:      %s (running: %t)\n", p.Name, p.Version, p.Kind, p.Publisher, p.Image, p.State, p.Running)
 	_, _ = fmt.Fprintf(out, "Requested:  %s\nApproved:   %s\nNetwork:    %s\nSigned by:  %s\nHealth:     %s (verification: %s)\n", joinOrNone(p.RequestedAbilities), joinOrNone(p.ApprovedAbilities), outboundSummary(p.OutboundHosts), joinOrNone([]string{p.KeyID}), p.Health, p.Verification)
 	printNetworkNote(out, p.OutboundHosts, p.EgressMode)
+	if len(p.NeedsSettings) > 0 {
+		_, _ = fmt.Fprintf(out, "Needs settings: %s (plugins config set %s key=value)\n", strings.Join(p.NeedsSettings, ", "), p.Name)
+	}
 	for _, panel := range p.Panels {
 		_, _ = fmt.Fprintf(out, "Panel:      %s\n", panel.Title)
 	}
@@ -197,26 +223,6 @@ func runPluginsNamed(prog, verb string, args []string, stdout, stderr io.Writer,
 	return writeScheduledTaskResult(stdout, stderr, of, p, func() { printPlugin(stdout, p) })
 }
 
-func runPluginsRemove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenP, apiP, profP, jsonP, outP, qP := apiFlagSet(prog, "plugins remove", "print the result as JSON", stderr)
-	fs.Usage = func() { _, _ = fmt.Fprint(stderr, pluginsUsage(prog)) }
-	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiP, profP, jsonP, outP, qP}, prog, stderr)
-	if !ok {
-		return exitCode
-	}
-	name, ok := requireOneArg(fs, stderr, prog, "plugins remove", "plugin name")
-	if !ok {
-		return exitUsage
-	}
-	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	if err := client.RemovePlugin(context.Background(), name); err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("remove plugin %q: %w", name, err))
-	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"name": name, "status": "removed"}, func() {
-		_, _ = fmt.Fprintf(stdout, "plugin %q removed\n", name)
-	})
-}
-
 func readTrimmed(path string) (string, error) {
 	b, err := os.ReadFile(path) //nolint:gosec // operator-supplied path to their own manifest or signature
 	if err != nil {
@@ -259,6 +265,8 @@ func runPluginsTrust(prog string, args []string, stdout, stderr io.Writer, looku
 		return runPluginsTrustAdd(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list":
 		return runPluginsTrustList(prog, args[1:], stdout, stderr, lookupEnv)
+	case "uses":
+		return runPluginsTrustUses(prog, args[1:], stdout, stderr, lookupEnv)
 	case "remove":
 		return runPluginsTrustRemove(prog, args[1:], stdout, stderr, lookupEnv)
 	case "-h", "--help", "help":
@@ -316,25 +324,5 @@ func runPluginsTrustList(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", k.KeyID, k.Name, k.AddedAt)
 		}
 		_ = tw.Flush()
-	})
-}
-
-func runPluginsTrustRemove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenP, apiP, profP, jsonP, outP, qP := apiFlagSet(prog, "plugins trust remove", "print the result as JSON", stderr)
-	fs.Usage = func() { _, _ = fmt.Fprint(stderr, pluginsUsage(prog)) }
-	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiP, profP, jsonP, outP, qP}, prog, stderr)
-	if !ok {
-		return exitCode
-	}
-	id, ok := requireOneArg(fs, stderr, prog, "plugins trust remove", "key id")
-	if !ok {
-		return exitUsage
-	}
-	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	if err := client.RemovePluginKey(context.Background(), id); err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("remove trusted key %q: %w", id, err))
-	}
-	return writeScheduledTaskResult(stdout, stderr, of, map[string]string{"key_id": id, "status": "removed"}, func() {
-		_, _ = fmt.Fprintf(stdout, "key %s no longer trusted; plugins it signed stop at the next supervisor pass\n", id)
 	})
 }

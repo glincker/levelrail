@@ -1,0 +1,86 @@
+{
+  "tab": "调优",
+  "loading": "正在检查告警规则",
+  "retry": "重试",
+  "intro": "过去 {{days}} 天检查的规则数:{{checked}}。确认之前不会有任何更改。",
+  "applySelected": "查看所选 ({{total}})",
+  "limitFor": "{{limit}},持续 {{wait}}",
+  "empty": {
+    "title": "没有需要调优的规则",
+    "body": "触发过于频繁、收不到数据或始终被静默的规则会显示在这里。"
+  },
+  "finding": {
+    "target_gone": "目标已不存在",
+    "always_muted": "始终静默",
+    "no_data": "无数据",
+    "no_channel": "无人接收",
+    "flapping": "反复波动",
+    "noisy": "过于频繁"
+  },
+  "reason": {
+    "target_gone": "此规则监视的应用或服务器已不存在,因此永远不会触发。",
+    "always_muted": "过去 {{days}} 天内每次触发时都处于静默状态,无人收到通知的触发次数:{{total}}。",
+    "no_data": "此规则监视的指标最近没有数据,因此无法触发。",
+    "no_channel": "此规则没有渠道或路由,触发时无人收到通知。",
+    "flapping": "过去 {{days}} 天内在触发和恢复之间多次切换。触发次数:{{total}}。",
+    "noisy": "过去 {{days}} 天内的触发次数超过了您的噪声上限。触发次数:{{total}}。"
+  },
+  "row": {
+    "select": "选择 {{name}}",
+    "suggest": "将 {{old}} 改为 {{new}}。触发次数:之前 {{now}},之后 {{then}}。",
+    "suggestAtLeast": "将 {{old}} 改为 {{new}}。触发次数:之前至少 {{now}},之后至少 {{then}}。",
+    "lastFired": "上次触发:{{date}}",
+    "apply": "查看更改",
+    "endMute": "结束静默",
+    "remove": "移除规则",
+    "showChart": "显示过去的触发",
+    "hideChart": "隐藏过去的触发",
+    "setChannel": "设置渠道",
+    "look": "查看原因"
+  },
+  "chart": {
+    "now": "当前阈值:{{limit}}",
+    "then": "新阈值:{{limit}}",
+    "summary": "过去 {{days}} 天的触发次数:当前阈值 {{now}},新阈值 {{then}}。",
+    "summaryAtLeast": "过去 {{days}} 天的触发次数:当前阈值至少 {{now}},新阈值至少 {{then}}。较早的读数为平均值。"
+  },
+  "rule": {
+    "testing": "正在用过去的数据测试",
+    "would": "过去 {{days}} 天内本应触发的次数:{{total}}",
+    "wouldAtLeast": "过去 {{days}} 天内本应触发的次数:至少 {{total}}",
+    "cannotTest": "无法测试,没有已保存的读数。"
+  },
+  "confirm": {
+    "set_limit": {
+      "title": "更改这些阈值?",
+      "body": "规则从下次检查起使用新阈值。您可以撤销。",
+      "button": "更改阈值"
+    },
+    "end_mute": {
+      "title": "结束 {{name}} 的静默?",
+      "body": "其告警会立即恢复通知。",
+      "button": "结束静默"
+    },
+    "remove": {
+      "title": "移除 {{name}}?",
+      "body": "规则将被删除并停止检查。过去的告警保留在历史记录中。此操作无法撤销。",
+      "button": "移除规则"
+    },
+    "broad": "此静默还覆盖其他告警,它们也会恢复通知。",
+    "oldNew": "{{old}} → {{new}}"
+  },
+  "result": {
+    "applied": "已更改 {{applied}} / {{total}}",
+    "undone": "已撤销:{{applied}} / {{total}}",
+    "undo": "撤销"
+  },
+  "status": {
+    "changed": "您查看后它已被更改,请重新检查。",
+    "refused": "您没有权限进行此更改。",
+    "not_found": "它已不存在。",
+    "invalid": "此规则不支持此更改。",
+    "failed": "无法保存,请重试。",
+    "would_apply": "可以更改。",
+    "applied": "已更改。"
+  }
+}

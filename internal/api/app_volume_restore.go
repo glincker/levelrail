@@ -89,6 +89,20 @@ func (rt *Router) handleTriggerVolumeRestore(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	if err := backup.CheckNoImport(serviceName); err != nil {
+		writeImportBusy(w)
+		return
+	}
+	if rt.refuseVolumeWork(r.Context(), w, serviceName) {
+		return
+	}
+	if code, detail, err := rt.downHold(r.Context(), serviceName); err != nil {
+		rt.internalError(w, "api: trigger volume restore: look for running moves failed", err, slog.String("service", serviceName))
+		return
+	} else if code == holdMoving {
+		writeError(w, http.StatusConflict, detail)
+		return
+	}
 	excluded, err := rt.backupExcludedPaths(r.Context(), hist.ID)
 	if err != nil {
 		rt.internalError(w, "api: trigger volume restore: load excluded paths failed", err, slog.String("backup_id", hist.ID))

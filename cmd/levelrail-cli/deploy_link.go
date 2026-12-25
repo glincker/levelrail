@@ -125,7 +125,7 @@ func runDeployLink(prog string, args []string, stdout, stderr io.Writer, lookupE
 		}
 		instance := server
 		if instance == "" {
-			instance = resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv))
+			instance = publicURLOf(prog, apiURLFlag, profileFlag, lookupEnv)
 		}
 		return runDeployLinkRepo(prog, deploylink.Params{Repo: repo, Branch: branch, Template: template, Name: p.Name, Port: p.Port}, instance, *openP, stdout, stderr, of)
 	}

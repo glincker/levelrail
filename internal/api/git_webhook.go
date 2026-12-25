@@ -568,7 +568,11 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 		return http.StatusInternalServerError, "internal error"
 	}
 
-	token, scope, err := rt.resolveGitSourceDeployCredential(ctx, name)
+	token, scope, err := rt.deployCredentialAt(ctx, name, gs.RepoURL)
+	if errors.Is(err, errGitSourceMoved) {
+		rt.recordRefusedDeploy(ctx, name, commitLabel, existing, source, err.Error())
+		return http.StatusConflict, err.Error() + "\n"
+	}
 	if err != nil {
 		rt.logger.Error("api: git push webhook: resolve deploy token failed", slog.String("error", err.Error()), slog.String("name", name))
 		return http.StatusInternalServerError, "internal error"
@@ -835,6 +839,31 @@ func webhookDeliveryNote(message string) string {
 func (rt *Router) resolveGitSourceDeployToken(ctx context.Context, name string) (string, error) {
 	token, _, err := rt.resolveGitSourceDeployCredential(ctx, name)
 	return token, err
+}
+
+// errGitSourceMoved ends a deploy that started before the app's repository address changed.
+var errGitSourceMoved = errors.New("the repository address of this app changed, deploy again")
+
+// deployCredentialAt is resolveGitSourceDeployCredential for a deploy that loaded its source earlier:
+// it answers errGitSourceMoved when repoURL is no longer the saved address.
+func (rt *Router) deployCredentialAt(ctx context.Context, name, repoURL string) (token, scope string, err error) {
+	token, scope, err = rt.resolveGitSourceDeployCredential(ctx, name)
+	if err != nil {
+		return "", "", err
+	}
+	// Read after the credential, so one saved for a new address is never paired with the old one.
+	cur, err := rt.gitSources.GetGitSource(ctx, name)
+	if errors.Is(err, store.ErrGitSourceNotFound) {
+		// Without a saved address no credential applies.
+		return "", "", nil
+	}
+	if err != nil {
+		return "", "", fmt.Errorf("reload git source: %w", err)
+	}
+	if !sameRepoURL(cur.RepoURL, repoURL) {
+		return "", "", errGitSourceMoved
+	}
+	return token, scope, nil
 }
 
 // resolveGitSourceDeployCredential also returns the mirror scope of the credential.

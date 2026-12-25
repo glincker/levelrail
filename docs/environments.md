@@ -85,7 +85,27 @@ A restart in a protected environment does not release the app's own saved change
 
 Two cases are not seen as pending, so a restart still applies them: a changed shared variable of the project, organization or environment, and a saved secret of an app that has no record of its last applied configuration yet.
 
-Stopping an app removes its container, and earlier settings are not kept in full, so a start can only use the saved ones. A stopped or sleeping app with pending changes is therefore not started without approval:
+### Released settings and saved changes
+
+When a release goes live, Levelrail keeps an encrypted copy of the settings it runs with: variables, secrets, shared variables, ports, command, labels, volumes and files. In a protected environment, or one whose deploys need approval, the app is always rebuilt from that copy. A stop and start, a wake, a crash, a lost container and a server move bring back what was released, and saved changes keep waiting for an approved deploy.
+
+- `apps start`, a project start, a bulk start and a wake start the app with its released settings. The answer says how many saved changes still wait.
+- An administrator (root) can release the changes with the start instead: **Release and start** in the banner on the app page, or `apps start <app> --release-changes`. Both list the changes first, and are refused if something was saved after the list was shown. The audit log records `app.start_released_changes`.
+- A change to a shared variable of the organization, project or environment, or to an attached integration, waits too. The list names it under shared variables.
+- `apps status <app>`, `apps inspect <app> pending-changes` and the `released` field of `GET /api/v1/apps/{name}/pending-changes` show when the settings were released and the names of what waits, never values.
+- If the copy cannot be decrypted while changes wait, a container that still exists keeps running and is restarted after a crash, but no new one is created, and the app says why. It never falls back to the saved changes. In an environment without approval a rotated secret or renewed certificate drops such a copy and restarts the app on its saved settings.
+- Restarting a stopped app, with its project, in bulk or as part of a compose app, releases nothing: its next start still uses the released settings. An approved compose deploy also recreates members that still wait for an earlier saved change, and leaves stopped members stopped.
+- A volume the last release mounts counts as in use and moves with the app, also when a saved change already removed it. An app whose copy cannot be read is not moved.
+- Resources, health checks and replicas apply live and are not part of the copy. Passwords of linked databases, buckets and other platform credentials are always the current ones.
+
+What happens to a secret in the copy:
+
+- An ordinary edit waits for the next release.
+- A rotation (scheduled, **Rotate now**, or a new value rotated in by an administrator) replaces the old value in the copy at once. The previous value leaves the copy when its grace period ends.
+- A deleted secret stays in use until the next release and is dropped then. To stop using a leaked value now, rotate it.
+- The copy is encrypted with the app's own data key, is re-encrypted when that key is rotated, and is deleted with the app. A copy that no longer opens does not hold up that rotation: it is dropped with an event on the app, and if saved changes wait, the app does not start again before a deploy. It is in control plane database backups, encrypted like stored secrets.
+
+An app has no copy until its first new container after the upgrade to a version that keeps one. Restoring a deleted app starts without one too. Until the next release such a stopped or sleeping app with pending changes is not started without approval:
 
 - `apps start` and the compose service start are refused with 409. A project start and a bulk start skip the app and say why.
 - A request, a schedule or a scheduled job does not wake or start it, and it is not put to sleep or stopped by office hours while changes are pending.
@@ -95,7 +115,7 @@ Stopping an app removes its container, and earlier settings are not kept in full
 
 An app with nothing pending starts and wakes as usual.
 
-Some operations still recreate or start a container from the saved settings and can make pending changes live without approval:
+Without a copy, some operations recreate or start a container from the saved settings and can make pending changes live without approval:
 
 - restoring a volume, which stops the app and starts it again
 - moving an app or its volumes to another server, or draining a server
@@ -106,6 +126,8 @@ Some operations still recreate or start a container from the saved settings and 
 - verifying an imported app, or turning on its routing, which starts the app
 - replacing a container that was lost or no longer matches its app
 - a change saved right after a start or during a wake, before the new container exists, or while a start waits for an offline server
+
+With or without a copy, a change saved after a deploy was approved but before its container exists goes live with that deploy.
 
 Deleting a protected environment, or a project or organization that contains one, needs `write:sensitive`. A cascading delete of a project, environment or organization skips any app that is app-protected, sits in a protected environment, is held for approval, or that the caller may not write to. Skipped apps are listed in the `207` response and the container is kept.
 
@@ -130,6 +152,20 @@ Per-environment variables and secrets work for these environments the same way t
 ### Copy chosen keys between environments
 
 To bring a few keys from one environment of a project into another, use `levelrail-cli environments env copy <to-env> --from <env> --key K [--key K] [--overwrite] [--dry-run]`, or tick the differing rows in the environment compare view and choose Copy. The dry run lists each key as add, overwrite or skip first. A key that already exists in the target is skipped unless you overwrite. Values are copied on the server and never returned; a secret key arrives as a secret. You need write access to the target and read access to the source, and both must be in the same project. Each copy is audited as `environment.env.copy` with key names only.
+
+## Why production behaves differently from staging
+
+The environment compare view has a card, App settings differences. It pairs the apps of two environments of one project by name and lists what differs in health check, memory and CPU limit, port, deploy strategy, volume paths, processes and the names of each app's own variables. Variable values are never read into the response. Each difference is marked as worth a look or usually on purpose (domains, replicas, labels, host port). An app you cannot read shows as not found or not visible to you, and apps that share one name are not paired.
+
+When one app of a pair has a health check and the other has none, you can copy it after seeing the old and new value. The write is refused if the target changed since you looked. It does not redeploy or restart anything: readiness applies at the next deploy, a liveness check starts right away. No copy is offered onto a locked app or an app in a protected environment. Change those on the app's own page.
+
+```bash
+levelrail-cli environments compare env_stg env_prod --project proj_abc --exit-code
+levelrail-cli environments compare env_stg env_prod --project proj_abc --copy-health shop-production
+levelrail-cli environments compare env_stg env_prod --project proj_abc --copy-health shop-production --confirm PLAN
+```
+
+The API is `GET /api/v1/projects/{id}/environments/settings-diff?a=&b=` with `read`. With `--exit-code` the command exits 1 when something is worth a look.
 
 ## API
 

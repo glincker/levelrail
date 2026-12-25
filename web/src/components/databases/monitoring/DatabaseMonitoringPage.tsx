@@ -39,6 +39,7 @@ import { useMonitoringSeries } from './useMonitoringSeries'
 import type { ResolvedTimeRange } from '../../../lib/timeRange'
 
 const MonitoringCharts = lazy(() => import('./MonitoringCharts'))
+const LiveActivityCard = lazy(() => import('../activity/LiveActivityCard'))
 
 export function DatabaseMonitoringPage({
   databaseName,
@@ -298,6 +299,12 @@ export function DatabaseMonitoringPage({
       />
 
       <DatabaseAlertsCard databaseName={databaseName} />
+
+      {blocked ? null : (
+        <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+          <LiveActivityCard databaseName={databaseName} engine={db.engine} />
+        </Suspense>
+      )}
 
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <MonitoringCharts

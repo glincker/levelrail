@@ -19,6 +19,8 @@ The safety copy needs free disk space the size of the volume. If it cannot be ma
 levelrail-cli settings runtime set volumes.restore_skip_safety_copy true
 ```
 
+If the control plane restarts during a restore, the app stays stopped and nothing is put back by itself. Put the previous files back, run the restore again or start the app as it is, on the Recover page or with [`levelrail-cli recover interrupted`](/recovery#moves-and-restores-a-restart-cut-off).
+
 ### Restore to a new volume, app or node
 
 `POST /api/v1/apps/{name}/volumes/{volume}/restore-to` restores a volume backup into a new volume and never writes to an existing one. It takes an optional `target_app` (names the volume for that app so deploying it mounts the data), an optional `node_id`, and an optional `new_volume_name`. On the CLI:

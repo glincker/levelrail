@@ -140,7 +140,8 @@ func (s *bootState) buildRunners() error {
 	s.backupRunner = backupRunner
 	s.backupVerifyRunner = backupVerifyRunner
 	s.scheduledTaskRunner = scheduledTaskRunner
-	s.functionQueue = &functions.Queue{Store: db, Apps: db, Config: functions.TriggerConfigFromEnv(os.LookupEnv), Logger: logger}
+	s.functionQueue = &functions.Queue{Store: db, Apps: db, Holds: db, Policy: functionQueuePolicy(runtimesettings.New(db, os.LookupEnv)),
+		Config: functions.TriggerConfigFromEnv(os.LookupEnv), Logger: logger}
 	return nil
 }
 
@@ -212,7 +213,7 @@ func (s *bootState) startBuildAndIngress() {
 	s.engine = engine
 	s.webhookHandler = webhookHandler
 	s.ingressDriver = ingressDriver
-	s.pluginMgr = pluginMgr
+	s.pluginMgr.Store(pluginMgr)
 }
 
 // wireRouter builds the API router and attaches late-bound services.
@@ -239,7 +240,7 @@ func (s *bootState) wireRouter() {
 	ingressDriver := s.ingressDriver
 	logBroadcaster := s.logBroadcaster
 	masterKeyFilePath := s.masterKeyFilePath
-	pluginMgr := s.pluginMgr
+	pluginMgr := s.pluginMgr.Load()
 	pushVAPIDPublicKey := s.pushVAPIDPublicKey
 	scheduledTaskRunner := s.scheduledTaskRunner
 	secretsManager := s.secretsManager
@@ -392,7 +393,17 @@ func (s *bootState) startMesh() error {
 	}
 	s.spreadNodes = application.NewSpreadNodeState(s.ctx)
 	apiRouter.SetAppTeardownOptions(application.WithNetworkPrefix(b.ShortName), application.WithInstanceID(instanceID), application.WithSpreadNodes(s.spreadNodes), removeAnonVolumesOption(func() *runtimesettings.Service { return apiRouter.RuntimeSettings() }))
-	apiRouter.SetPrivateNetworks(privateNetworkConfig(db, client, b.ShortName, instanceID))
+	previewLocalNodeID := ""
+	if meshCfg != nil {
+		previewLocalNodeID = meshCfg.localNodeID
+	}
+	orphanReaper := newOrphanReaper(db, client, agentRegistry, previewLocalNodeID, instanceID, b.ShortName, logger)
+	db.SetNewNameGuard(orphanReaper.CheckNewName)
+	apiRouter.SetOrphanReaper(orphanReaper)
+	if mgr := s.pluginMgr.Load(); mgr != nil {
+		mgr.SetOrphanHold(func() string { return orphanReaper.HeldOnStart(ctx) })
+	}
+	apiRouter.SetPrivateNetworks(privateNetworkConfig(db, client, b.ShortName, instanceID, orphanReaper.Held))
 	if meshCfg != nil {
 		s.later(func() { meshCfg.close() })
 		apiRouter.SetLocalNodeID(meshCfg.localNodeID)
@@ -439,18 +450,12 @@ func (s *bootState) startMesh() error {
 		apiRouter.SetMeshDatabaseZone(meshCfg.resolver.Zone())
 	}
 
-	previewLocalNodeID := ""
-	if meshCfg != nil {
-		previewLocalNodeID = meshCfg.localNodeID
-	}
 	previewManager := newPreviewManager(ctx, logger, db, client, agentDataDir, b.ShortName, previewLocalNodeID)
 	apiRouter.SetPreview(previewManager)
 	apiRouter.SetSupplyChain(supplyChainSvc)
 	startBaseImageChecks(ctx, logger, db, supplyChainSvc, apiRouter)
 	apiRouter.SetSecretScan(newSecretScanService(db, logger))
 
-	orphanReaper := newOrphanReaper(db, client, agentRegistry, previewLocalNodeID, instanceID, b.ShortName, logger)
-	apiRouter.SetOrphanReaper(orphanReaper)
 	janitorEngine := apiRouter.NewJanitor(db, client)
 
 	edge, err := loadIngressEdge(logger, b)

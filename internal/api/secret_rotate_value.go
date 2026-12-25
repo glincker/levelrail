@@ -94,6 +94,15 @@ func (rt *Router) handleRotateSecretValue(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: rotate secret value failed", rotErr, slog.String("name", name), slog.String("key", key))
 		return
 	}
+	// An administrator's rotation is a security action, so a recreate must not bring the old value back. Anyone
+	// else's new value waits for a release like every other saved change.
+	if rt.callerHasAbility(r, AbilityRoot) {
+		if err := state.engine.ReleaseRotated(r.Context(), name, key); err != nil {
+			rt.logger.Error("api: rotate secret value: update released settings failed", slog.String("name", name), slog.String("key", key), slog.String("error", err.Error()))
+			writeError(w, http.StatusInternalServerError, "the value was rotated, but the settings of the last release still hold the old one: deploy the app to replace it")
+			return
+		}
+	}
 	rt.writeRotationPolicy(r.Context(), w, name, key)
 }
 

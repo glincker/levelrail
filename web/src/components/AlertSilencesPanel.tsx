@@ -20,6 +20,8 @@ import {
   useExpireSilence,
   useSilences,
 } from '../queries/alertNoise'
+import { silencePreviewQuery, useSilencePreview } from '../queries/alertTuning'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import type { Severity, Silence, SilenceMatchers } from '../types/alertNoise'
 import { formatDateTime } from '@/lib/formatDate'
 
@@ -51,6 +53,30 @@ function splitList(raw: string): string[] {
     .filter(Boolean)
 }
 
+const PREVIEW_TYPING_MS = 400
+
+function SilenceReach({ matchers }: { matchers: SilenceMatchers }) {
+  const { t: tm } = useTranslation('maintenance')
+  const query = useDebouncedValue(
+    silencePreviewQuery(matchers),
+    PREVIEW_TYPING_MS,
+  )
+  const { data } = useSilencePreview(query, true)
+  if (!data || query === '') return null
+  return (
+    <div role="status" className="space-y-1 text-sm">
+      <p className="text-muted-foreground">
+        {tm('silence.covers', { total: data.rules })}
+      </p>
+      {data.allowed ? null : (
+        <p className="text-destructive">
+          {tm(data.needs_root ? 'silence.needsRoot' : 'silence.needsWrite')}
+        </p>
+      )}
+    </div>
+  )
+}
+
 function CreateSilenceDialog() {
   const { t: tm } = useTranslation('maintenance')
   const [open, setOpen] = useState(false)
@@ -63,13 +89,14 @@ function CreateSilenceDialog() {
   const [formError, setFormError] = useState('')
   const create = useCreateSilence()
 
+  const matchers: SilenceMatchers = {
+    apps: splitList(apps),
+    nodes: splitList(nodes),
+    kinds: splitList(kinds),
+    severities,
+  }
+
   function submit() {
-    const matchers: SilenceMatchers = {
-      apps: splitList(apps),
-      nodes: splitList(nodes),
-      kinds: splitList(kinds),
-      severities,
-    }
     if (describeMatchers(matchers, tm) === '') {
       setFormError(tm('silence.errorNoMatcher'))
       return
@@ -196,6 +223,7 @@ function CreateSilenceDialog() {
                 }}
               />
             </Field>
+            <SilenceReach matchers={matchers} />
             {formError || create.isError ? (
               <p role="alert" className="text-sm text-destructive">
                 {formError || create.error?.message}
@@ -238,6 +266,7 @@ function EndSilenceButton({ silence }: { silence: Silence }) {
       </span>
     )
   }
+  if (silence.can_change === false) return null
   return (
     <Button
       type="button"
@@ -292,6 +321,11 @@ export function AlertSilencesPanel() {
         cell: (s) => (
           <span className="block text-sm break-words">
             {describeMatchers(s.matchers, tm)}
+            {s.broad ? (
+              <Badge variant="outline" className="ml-2">
+                {tm('silence.broad')}
+              </Badge>
+            ) : null}
             {s.reason ? (
               <span className="block text-xs text-muted-foreground">
                 {s.reason}

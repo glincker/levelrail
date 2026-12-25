@@ -25,7 +25,6 @@
     "cancel": "Abbrechen",
     "installed": "{{name}} installiert und aktiviert",
     "updated": "{{name}} aktualisiert",
-    "uninstalled": "{{name}} entfernt",
     "loadFailed": "Der Marketplace konnte nicht geladen werden",
     "empty": {
       "title": "Keine Plugins passen",
@@ -168,11 +167,6 @@
     "approveInstall": "Genehmigen und installieren",
     "installedApproved": "{{name}} installiert und genehmigt. Aktivieren Sie es, um es zu starten.",
     "wrongPlugin": "Dieses Manifest gehört zu einem anderen Plugin als {{name}}."
-  },
-  "remove": {
-    "title": "{{name}} entfernen?",
-    "description": "Das Plugin wird gestoppt und gelöscht. Benachrichtigungskanäle, die es verwenden, stellen nicht mehr zu, bis Sie eine andere Kanalart wählen.",
-    "confirm": "Plugin entfernen"
   },
   "keys": {
     "title": "Vertrauenswürdige Herausgeber-Schlüssel",

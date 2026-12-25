@@ -141,6 +141,7 @@ func (m *Manager) dnsCall(ctx context.Context, name, secret, op, zone string, fn
 	}
 	cctx, cancel := context.WithTimeout(ctx, m.cfg.CallTimeout)
 	defer cancel()
+	m.noteSent(in, rec, secret)
 	out, err := fn(cctx, client, rec.ConfigJSON)
 	if err != nil {
 		m.noteCallResult(in, false)

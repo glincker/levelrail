@@ -34,6 +34,7 @@ import type {
   GitConnectionProvider,
   GitProviderConnection,
 } from '../../types/gitConnections'
+import { useServerBase } from '../../lib/serverAddress'
 
 const NEW_APP = 'new'
 
@@ -72,6 +73,7 @@ export function AddGitConnectionDialog({
   /** Closes this dialog and opens the token form, the way out of OAuth. */
   onUseToken?: () => void
 }>) {
+  const { base } = useServerBase()
   const { t } = useTranslation('settings')
   const create = useCreateGitConnection()
   const probe = useTestGitConnection()
@@ -143,7 +145,7 @@ export function AddGitConnectionDialog({
     )
   }
 
-  const callback = gitRedirectUri(window.location.origin, provider)
+  const callback = gitRedirectUri(base, provider)
 
   return (
     <Sheet

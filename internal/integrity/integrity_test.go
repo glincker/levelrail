@@ -99,6 +99,9 @@ func TestRestoreDrill(t *testing.T) {
 	if _, err := db.ExecContext(ctx, `INSERT INTO drill_marker (v) VALUES ('before-corruption')`); err != nil {
 		t.Fatal(err)
 	}
+	if err := db.SaveDatabaseTeardownJob(ctx, "orders", "", true); err != nil {
+		t.Fatal(err)
+	}
 	mgr := cpbackup.NewManager(db, dir)
 	if _, err := mgr.Create(ctx); err != nil {
 		t.Fatalf("snapshot: %v", err)
@@ -147,6 +150,9 @@ func TestRestoreDrill(t *testing.T) {
 	var v string
 	if err := restored.QueryRowContext(ctx, `SELECT v FROM drill_marker`).Scan(&v); err != nil || v != "before-corruption" {
 		t.Fatalf("data not restored: %q %v", v, err)
+	}
+	if jobs, err := restored.ListDatabaseTeardownJobs(ctx); err != nil || len(jobs) != 0 {
+		t.Fatalf("teardown jobs = %+v, %v, want the old purge dropped", jobs, err)
 	}
 }
 

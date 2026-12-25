@@ -23,6 +23,7 @@ import {
   repoLinkMarkdown,
 } from '../../lib/deployRepoLink'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { useServerBase } from '../../lib/serverAddress'
 
 function OutputRow({ label, value }: { label: string; value: string }) {
   const { t } = useTranslation('newApp')
@@ -88,18 +89,19 @@ export function DeployLinkDialog({
 }) {
   const { t } = useTranslation('newApp')
   const brand = useBrand()
+  const { base } = useServerBase()
   const [repoIn, setRepoIn] = useState(repo)
   const [branchIn, setBranchIn] = useState(branch)
   const [nameIn, setNameIn] = useState(name)
   const askRepo = repo === ''
   const built = useMemo(
     () =>
-      buildRepoLinkUrl(window.location.origin, {
+      buildRepoLinkUrl(base, {
         repo: repoIn,
         branch: branchIn,
         name: nameIn,
       }),
-    [repoIn, branchIn, nameIn],
+    [base, repoIn, branchIn, nameIn],
   )
   const alt = t('deployLinkDialog.alt', { brand: brand.Name })
   const bad = (k: string) => built.invalid.includes(k)

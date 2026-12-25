@@ -68,6 +68,9 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if insecureHTTP {
 		apiclient.SetInsecureHTTP(true)
 	}
+	if !withToken {
+		*apiURLFlagP = preferLocalServer(*apiURLFlagP, prog, resolveProfile(*profileFlagP, lookupEnv), lookupEnv, stderr)
+	}
 	loginURL := resolveAPIURL(*apiURLFlagP, lookupEnv, prog, resolveProfile(*profileFlagP, lookupEnv))
 	if err := apiclient.CheckCleartextHTTP(loginURL, insecureHTTP, lookupEnv); err != nil {
 		return reportError(stdout, stderr, jsonOut, newValidationError("%s", err.Error()))
@@ -159,6 +162,7 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if err := renderResult(stdout, of.Format, of.Query, shown, func() {
 		dir, _ := configDir(prog)
 		_, _ = fmt.Fprintf(stdout, "logged in as %q\n", loginResp.Username)
+		printDashboardAddress(stdout, apiURL, created.Token)
 		_, _ = fmt.Fprintf(stdout, "token %q (id %s) created and saved to %s/%s under profile %q\n", created.Name, created.ID, dir, credentialsFileName, profile)
 		if printToken {
 			_, _ = fmt.Fprintf(stdout, "token value (shown once, not recoverable again): %s\n", created.Token)
@@ -249,6 +253,10 @@ resulting token the same way. Works over plain http; --username/
 this mode (the minted token's abilities always match the approving
 operator's own session, the CLI never gets to choose). The printed link
 uses the address this CLI actually reached, with the code pre-filled.
+
+On the server itself no --api-url is needed: without a saved address, the
+address the running server recorded is used (run it as the same user or
+as root).
 
 Flags:
   --username string          admin username (prompted if omitted)

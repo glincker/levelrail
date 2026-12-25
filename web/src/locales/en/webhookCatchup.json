@@ -1,0 +1,20 @@
+{
+  "order": "They are sent oldest first, to the saved address. Nothing is sent until you choose.",
+  "send": "Send all",
+  "latest": "Send only the latest per incident",
+  "skip": "Skip",
+  "capped": "The list is full, so older missed updates were dropped.",
+  "earlier": "Updates missed before this version was installed cannot be listed.",
+  "done": "Queued {{queued}}, skipped {{skipped}}, left out as unpublished {{unpublished}}.",
+  "resendFailed": "Resend failed deliveries",
+  "open_one": "Unsent event ({{count}})",
+  "open_other": "Unsent events ({{count}})",
+  "missedTitle_one": "Missed {{count}} update while paused",
+  "missedTitle_other": "Missed {{count}} updates while paused",
+  "failedTitle_one": "{{count}} update failed",
+  "failedTitle_other": "{{count}} updates failed",
+  "queued_one": "{{count}} delivery queued",
+  "queued_other": "{{count}} deliveries queued",
+  "dropped_one": "{{count}} event was dropped since the server started because the queue was full.",
+  "dropped_other": "{{count}} events were dropped since the server started because the queue was full."
+}

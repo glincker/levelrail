@@ -474,3 +474,7 @@ levelrail-cli app-volume-backups schedule set <app> <volume> --target ID --cron 
 levelrail-cli app-volume-backups schedule clear <app> <volume>
 levelrail-cli app-volume-backups delete <app> <volume> <backup-id>
 ```
+
+## Backups that all start at the same time
+
+Scheduled backups run one after another, so many backups set to the same minute start later than their page says, and they compete with jobs, restarts and redeploys. The **Schedules** page and `levelrail-cli schedules spread` can give each one its own time. See [spread work that starts together](/scheduled-jobs#spread-work-that-starts-together). A backup is never moved so far later that the gap would trip the missing backup warning, and its retention rules stay as they are.

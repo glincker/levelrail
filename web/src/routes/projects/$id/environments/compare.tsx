@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { lazy, Suspense } from 'react'
 import { ArrowLeftRightGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -23,6 +24,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/ui/empty-state'
 import { PageTemplate } from '@/components/shell/PageTemplate'
+
+const SettingsDiffCard = lazy(() =>
+  import('../../../../components/environments/SettingsDiffCard').then((m) => ({
+    default: m.SettingsDiffCard,
+  })),
+)
 
 interface EnvironmentCompareSearch {
   a?: string
@@ -184,6 +191,9 @@ function EnvironmentCompareLoaded({
         b={compare.b.environment}
       />
       <EnvironmentEnvCompareView compare={compare} projectId={projectId} />
+      <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+        <SettingsDiffCard projectId={projectId} a={a} b={b} />
+      </Suspense>
     </div>
   )
 }

@@ -1,0 +1,58 @@
+{
+  "title": "Connections",
+  "description": "Variables that call another app at an address that does not work.",
+  "check": "Check",
+  "fix": "Fix",
+  "fixed": "Fixed the address in {{app}}.",
+  "rebuildNeeded": "Saved the address in {{app}}. Rebuild the app to apply it.",
+  "rebuildMaybe": "Saved the address in {{app}}. The app may need a rebuild if the value is built into it.",
+  "checkAgain": "The two apps can now reach each other. Run a new check for the port.",
+  "notFixed": "The address in {{app}} was not changed.",
+  "ruleNotApplied": "The private networks could not be applied, so the rule was removed and {{app}} was not changed. Another app may be the cause: look in Network > Private networks.",
+  "notReadable": "{{app}}: {{key}} is a secret, so it was not checked.",
+  "alsoNotConnected": "The two apps are also not connected.",
+  "checks": {
+    "ok": "Connection works",
+    "failed": "Connection failed",
+    "not_checked": "Not checked"
+  },
+  "problems": {
+    "target_stopped": "{{app}} calls {{address}} in {{key}}, but {{target}} is stopped.",
+    "browser_internal": "{{app}} puts {{address}} in {{key}}, which a visitor's browser cannot reach.",
+    "loopback": "{{app}} calls {{address}} in {{key}}, and inside a container that means {{app}} itself.",
+    "other_server": "{{app}} calls {{address}} in {{key}}, but {{target}} runs on another server.",
+    "unknown_name": "{{app}} calls {{address}} in {{key}}, and no app it can reach answers to that name.",
+    "wrong_port": "{{app}} calls {{address}} in {{key}}, but {{target}} listens on a different port.",
+    "not_connected": "{{app}} calls {{address}} in {{key}}, but it and {{target}} are not connected.",
+    "public_domain": "{{app}} uses the public address of {{target}} in {{key}}, although it runs next to it."
+  },
+  "noFix": {
+    "browser_no_domain": "Give the target a public domain first",
+    "ambiguous_target": "More than one app matches: edit it yourself",
+    "no_target": "No app matches: edit it yourself",
+    "target_stopped": "Start the target app",
+    "hint_only": "Works as it is",
+    "no_name": "No usable internal name",
+    "mesh_off": "Turn on mesh DNS first",
+    "no_published_port": "The target publishes no port other servers can reach",
+    "mesh_hidden": "The target is isolated from the mesh",
+    "networks_off": "Private networks are not available",
+    "connection_works": "The connection works",
+    "check_first": "Run a check first: this can be fixed once the check fails",
+    "host_network": "No automatic fix with host networking"
+  },
+  "dialog": {
+    "title": "Fix the address in {{app}}",
+    "cancel": "Cancel",
+    "apply": "Apply fix",
+    "planning": "Preparing the plan...",
+    "old": "Now",
+    "new": "After",
+    "rule": "Allow {{from}} and {{to}} to reach each other.",
+    "restart": "{{app}} restarts.",
+    "rebuild": "The value is built into {{app}}, so it applies after a rebuild.",
+    "ruleOnly": "The port stays as it is. Run a new check afterwards.",
+    "needsRoot": "Adding the allow rule needs root access, so nothing will change. Ask an admin to run this command.",
+    "targetNotWritable": "You cannot change the target app, so nothing will change."
+  }
+}

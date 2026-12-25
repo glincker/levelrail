@@ -211,7 +211,9 @@ func readArchiveFiles(archive io.Reader, maxFiles int) (map[string]volumeFile, e
 		}
 	}
 	files := map[string]volumeFile{}
-	tr := tar.NewReader(src)
+	var read byteCount
+	counted := io.TeeReader(src, &read)
+	tr := tar.NewReader(counted)
 	for {
 		hdr, err := tr.Next()
 		if errors.Is(err, io.EOF) {
@@ -237,10 +239,21 @@ func readArchiveFiles(archive io.Reader, maxFiles int) (map[string]volumeFile, e
 			return nil, ErrTooManyFiles
 		}
 	}
-	if _, err := io.Copy(io.Discard, src); err != nil { //nolint:gosec // drained to io.Discard so the checksum is verified, nothing is kept
+	if _, err := io.Copy(io.Discard, counted); err != nil { //nolint:gosec // drained to io.Discard so the checksum is verified, nothing is kept
 		return nil, fmt.Errorf("read backup: %w", err)
 	}
+	// The reader takes an archive cut inside a file's padding for a complete one.
+	if read%tarBlockBytes != 0 {
+		return nil, fmt.Errorf("read backup: %w", io.ErrUnexpectedEOF)
+	}
 	return files, nil
+}
+
+type byteCount int64
+
+func (c *byteCount) Write(p []byte) (int, error) {
+	*c += byteCount(len(p))
+	return len(p), nil
 }
 
 func archivePath(name string) string { return strings.TrimPrefix(path.Clean("/"+name), "/") }

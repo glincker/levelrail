@@ -1,4 +1,3 @@
-import { absoluteUrl } from '@/lib/utils'
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -47,6 +46,7 @@ import { ComposeLockNotice } from './ComposeLockNotice'
 import { GitSourceCopyField } from './GitSourceCopyField'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+import { serverUrl, useServerBase } from '../lib/serverAddress'
 
 type BadgeVariant = 'success' | 'warning' | 'destructive' | 'muted' | 'info'
 
@@ -72,6 +72,7 @@ function inFlight(a: DeployAttempt): boolean {
 // Connects a compose stack to a git repository. Rendered only for compose
 // apps; the webhook secret lives in component state for one view only.
 export default function ComposeSourceCard({ appName }: { appName: string }) {
+  const { base } = useServerBase()
   const { t } = useTranslation('compose')
   const stack = useComposeStack(appName)
   const query = useComposeSource(appName)
@@ -130,7 +131,7 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
         setForm(emptyComposeSourceForm())
         if (resource.webhook_secret) {
           setOnce({
-            webhookUrl: absoluteUrl(resource.webhook_url),
+            webhookUrl: serverUrl(base, resource.webhook_url),
             secret: resource.webhook_secret,
           })
         } else {
@@ -400,7 +401,7 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
               <GitSourceCopyField
                 id={`${ids}-webhook-url-connected`}
                 label={t('source.webhookUrl')}
-                value={absoluteUrl(source.webhook_url)}
+                value={serverUrl(base, source.webhook_url)}
               />
             )}
             <ComposeLockNotice services={stack.data.services} />

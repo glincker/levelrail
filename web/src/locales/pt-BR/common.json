@@ -710,6 +710,7 @@
       "pipelines": "Pipelines",
       "approvals": "Aprovações de deploy",
       "inbox": "Caixa de entrada",
+      "errors": "Erros",
       "alerts": "Alertas",
       "query": "Consulta",
       "assistant": "Assistente de IA",
@@ -2100,5 +2101,9 @@
     "summaryRules": "Regras: {{total}}",
     "stillOnIn": "Ainda ativado em: {{names}}",
     "envDuplicate": "O ambiente {{name}} aparece duas vezes."
+  },
+  "serverAddress": {
+    "note": "Este comando usa {{host}}.",
+    "setDomain": "Defina um domínio para o painel para ter um endereço estável."
   }
 }

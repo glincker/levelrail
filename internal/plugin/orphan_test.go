@@ -40,3 +40,31 @@ func TestRemoveOrphansWaitsForPluginLockThenRechecksRecord(t *testing.T) {
 		t.Fatalf("installed plugin files were removed: %v", err)
 	}
 }
+
+func TestReconcileSkipsAPluginThatIsBeingUpdated(t *testing.T) {
+	h := newHarness(t)
+	ctx := context.Background()
+	if err := h.store.InsertPlugin(ctx, Record{Name: "example", State: StateInstalled}); err != nil {
+		t.Fatal(err)
+	}
+	in := h.m.inst("example")
+	in.opMu.Lock()
+	defer in.opMu.Unlock()
+	done := make(chan struct{})
+	go func() { h.m.Reconcile(ctx); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("one plugin's update held up the check of all plugins")
+	}
+}
+
+func TestOnlyTheKnownSignerReadsStoredSettings(t *testing.T) {
+	signed, unsigned := Record{KeyID: "k", Digest: "d"}, Record{Digest: "d"}
+	if !mayReuseConfig(signed, "k", "other") || mayReuseConfig(signed, "", "d") || mayReuseConfig(signed, "x", "d") {
+		t.Fatal("a signed plugin's settings are for its signer only")
+	}
+	if !mayReuseConfig(unsigned, "", "d") || mayReuseConfig(unsigned, "", "other") {
+		t.Fatal("an unsigned package may read the settings only when it is the installed one")
+	}
+}

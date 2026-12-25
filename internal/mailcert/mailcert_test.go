@@ -178,7 +178,11 @@ func (s *fakeSwitch) Served(context.Context) (Info, error) {
 	if s.staleServe {
 		return Info{Serial: "old"}, nil
 	}
-	return describeFile(s.vol.files[CertPath]), nil
+	c, ok := s.vol.files[CertPath]
+	if !ok {
+		return Info{}, errors.New("no managed certificate to serve")
+	}
+	return describeFile(c), nil
 }
 
 func describeFile(c []byte) Info {
@@ -205,7 +209,7 @@ func TestInstallWritesKey0600KeepsPrevAndRollsBack(t *testing.T) {
 
 	sw.staleServe = true
 	res, err = Install(context.Background(), cfg, vol, sw, oldC, oldK, Info{Serial: "never"}, Origin{})
-	if err == nil || res.Outcome != OutcomeRolledBack || sw.revert != 1 || string(vol.files[CertPath]) != string(newC) {
+	if err == nil || res.Outcome != OutcomeRolledBack || res.OldServed || sw.revert != 1 || string(vol.files[CertPath]) != string(newC) {
 		t.Fatalf("rollback: %+v %v revert=%d", res, err, sw.revert)
 	}
 
@@ -315,12 +319,15 @@ func TestRecoverInterruptedInstall(t *testing.T) {
 	if !j.Stale(cfg, time.Now()) {
 		t.Fatal("an hour old journal must be stale")
 	}
+	if ahead := (Journal{StartedAt: time.Now().Add(time.Hour)}); !ahead.Stale(cfg, time.Now()) {
+		t.Fatal("a journal from the future must be stale")
+	}
 
 	// Crash between the key write and the certificate write: new key, old certificate.
 	vol := newVol(map[string][]byte{CertPath: oldC, KeyPath: newK, PrevCertPath: oldC, PrevKeyPath: oldK, NewKeyPath: newK, JournalPath: []byte("{}")})
 	sw := &fakeSwitch{vol: vol}
 	res, err := Recover(context.Background(), cfg, vol, sw, j)
-	if err != nil || res.Outcome != OutcomeRolledBack || string(vol.files[KeyPath]) != string(oldK) || sw.revert != 1 {
+	if err != nil || res.Outcome != OutcomeRolledBack || string(vol.files[KeyPath]) != string(oldK) || sw.revert != 1 || !res.OldServed {
 		t.Fatalf("recover: %+v %v", res, err)
 	}
 	for _, p := range []string{JournalPath, NewKeyPath} {

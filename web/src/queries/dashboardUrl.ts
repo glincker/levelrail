@@ -12,9 +12,12 @@ export const DASHBOARD_URL_ANCHOR = 'dashboard-url'
 
 export interface DashboardUrlSetting {
   dashboard_url: string
+  // The address to print in commands and links; missing when the server has none.
+  effective_url?: string
 }
 
-export interface DashboardUrlUpdate extends DashboardUrlSetting {
+export interface DashboardUrlUpdate {
+  dashboard_url: string
   // Confirms that passkeys bound to the current host stop working.
   accept_passkey_reset?: boolean
 }

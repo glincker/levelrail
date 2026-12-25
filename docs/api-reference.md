@@ -159,6 +159,12 @@ System endpoints for:
 | GET | /api/v1/system/volumes/{name} | AbilityRead | handleInspectSystemVolume |
 | DELETE | /api/v1/system/volumes/{name} | AbilityRoot | handleDeleteSystemVolume |
 | GET | /api/v1/system/docker/events | AbilityRoot | handleDockerEvents |
+| GET | /api/v1/updates/language-versions | AbilityRead | handleListLanguageVersions |
+| GET | /api/v1/system/after-restore | AbilityRoot | handleGetAfterRestore |
+| POST | /api/v1/system/after-restore/keep | AbilityRoot | handleKeepAfterRestore |
+| POST | /api/v1/system/after-restore/containers/{name}/remove | AbilityRoot | handleRemoveAfterRestore |
+| POST | /api/v1/system/after-restore/done | AbilityRoot | handleFinishAfterRestore |
+| GET | /api/v1/updates/running-work | AbilityRead | handleGetRunningWork |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -1058,14 +1064,24 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/pipelines/{pname}/test-mutes/{mid} | AbilityDeploy | handleUnmutePipelineTest |
 | GET | /api/v1/apps/{name}/compose-profiles | AbilityRead | handleGetComposeProfiles |
 | PUT | /api/v1/apps/{name}/compose-profiles | AbilityWriteSensitive | handleSetComposeProfiles |
+| GET | /api/v1/apps/{name}/stops | AbilityRead | handleGetAppStops |
+| POST | /api/v1/apps/{name}/stops/fix | AbilityWriteSensitive | handleFixAppStops |
+| GET | /api/v1/apps/{name}/interrupted-work | AbilityRead | handleGetInterruptedWork |
+| POST | /api/v1/apps/{name}/interrupted-work | AbilityRoot | handleResolveInterruptedWork |
+| GET | /api/v1/apps/{name}/language-version | AbilityReadSensitive | handleGetLanguageVersion |
+| POST | /api/v1/apps/{name}/language-version/pull-request | AbilityWriteSensitive | handleLanguageVersionPR |
+| POST | /api/v1/apps/{name}/addresses/fix | AbilityWrite | handleFixAppAddresses |
+| GET | /api/v1/apps/{name}/unsaved-data | AbilityReadSensitive | handleGetUnsavedData |
+| GET | /api/v1/apps/{name}/unsaved-data/plan | AbilityReadSensitive | handlePlanKeepUnsavedData |
+| POST | /api/v1/apps/{name}/unsaved-data/keep | AbilityWriteSensitive | handleKeepUnsavedData |
 | POST | /api/v1/apps/{name}/setup-hold/release | AbilityDeploy | handleReleaseSetupHold |
+| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
+| GET | /api/v1/apps/{name}/notes | AbilityRead |  |
+| PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 | GET | /api/v1/apps/{name}/tracking | AbilityRead | handleGetAppTracking |
 | POST | /api/v1/apps/{name}/tracking | AbilityWriteSensitive | handleAttachAppTracking |
 | DELETE | /api/v1/apps/{name}/tracking/{id} | AbilityWriteSensitive | handleDetachAppTracking |
 | POST | /api/v1/apps/{name}/tracking/{id}/test | AbilityWriteSensitive | handleTestAppTracking |
-| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
-| GET | /api/v1/apps/{name}/notes | AbilityRead |  |
-| PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
 </Accordion>
 
@@ -1187,6 +1203,7 @@ Endpoints for:
 | PUT | /api/v1/notification-channels/{id}/quiet-hours | AbilityWrite | handlePutChannelQuietHours |
 | DELETE | /api/v1/notification-channels/{id}/quiet-hours | AbilityWrite | handleDeleteChannelQuietHours |
 | POST | /api/v1/apps/{name}/alerts/{id}/test | AbilityWrite | handleTestAlertRule |
+| GET | /api/v1/apps/{name}/alerts/{id}/backtest | AbilityRead | handleBacktestAlertRule |
 
 ## Databases CRUD / Engines / Resources
 
@@ -1362,6 +1379,16 @@ Endpoints for:
 | PUT | /api/v1/databases/{name}/branches/{branch}/refresh | AbilityRoot | handleSetBranchRefresh |
 | DELETE | /api/v1/databases/{name}/branches/{branch}/refresh | AbilityRoot | handleDeleteBranchRefresh |
 | POST | /api/v1/databases/{name}/branches/{branch}/refresh/run | AbilityRoot | handleRunBranchRefresh |
+| GET | /api/v1/databases/{name}/sessions | AbilityReadSensitive | handleListDatabaseSessions |
+| GET | /api/v1/databases/{name}/sessions/diagnosis | AbilityReadSensitive | handleDiagnoseDatabaseSessions |
+| POST | /api/v1/databases/{name}/sessions/{pid}/cancel | AbilityRoot | handleCancelDatabaseSession |
+| POST | /api/v1/databases/{name}/sessions/{pid}/end | AbilityRoot | handleEndDatabaseSession |
+| POST | /api/v1/databases/{name}/sessions/timeouts | AbilityWriteSensitive | handleSetDatabaseSessionTimeouts |
+| GET | /api/v1/databases/{name}/collation | AbilityReadSensitive | handleGetDatabaseCollation |
+| GET | /api/v1/databases/{name}/collation/run | AbilityReadSensitive | handleGetDatabaseCollationRun |
+| POST | /api/v1/databases/{name}/collation/rebuild | AbilityRoot | handleRebuildDatabaseCollation |
+| POST | /api/v1/databases/{name}/collation/stop | AbilityRoot | handleStopDatabaseCollation |
+| POST | /api/v1/databases/{name}/password-rotation/copies | AbilityWriteSensitive | handleFindDatabasePasswordCopies |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 
@@ -1529,6 +1556,7 @@ Endpoints for:
 | GET | /api/v1/projects/{id}/image-jobs | AbilityRead | handleListImageJobs |
 | GET | /api/v1/projects/{id}/image-jobs/{jobId} | AbilityRead | handleGetImageJob |
 | POST | /api/v1/projects/{id}/image-jobs/{jobId}/cancel | AbilityWrite | handleCancelImageJob |
+| GET | /api/v1/projects/{id}/environments/settings-diff | AbilityRead | handleEnvironmentSettingsDiff |
 
 ## Nodes
 
@@ -1901,6 +1929,16 @@ Endpoints for:
 | GET | /api/v1/domains/published | AbilityWrite | handleListPublished |
 | GET | /api/v1/domains/reach | AbilityRead | handleGetDomainReach |
 | PUT | /api/v1/domains/reach | AbilityRoot | handleSetDomainReach |
+| GET | /api/v1/backup-targets/{id}/storage-check | AbilityRoot | handleGetStorageCheck |
+| POST | /api/v1/backup-targets/{id}/storage-check | AbilityRoot | handleStartStorageCheck |
+| POST | /api/v1/backup-targets/{id}/storage-check/clean | AbilityRoot | handleCleanStorageCheck |
+| POST | /api/v1/backup-targets/{id}/retention-plan | AbilityRoot | handleTargetRetentionPlan |
+| POST | /api/v1/domains/moves/plan | AbilityWrite | handlePlanDomainMove |
+| POST | /api/v1/domains/moves | AbilityWrite | handleStartDomainMove |
+| GET | /api/v1/domains/moves | AbilityRead | handleListDomainMoves |
+| GET | /api/v1/domains/moves/{id}/progress | AbilityRead | handleGetDomainMove |
+| POST | /api/v1/domains/moves/{id}/resume | AbilityWrite | handleResumeDomainMove |
+| POST | /api/v1/domains/moves/{id}/undo | AbilityWrite | handleUndoDomainMove |
 
 ## Built-in Container Registry
 
@@ -2085,6 +2123,10 @@ Endpoints for:
 | POST | /api/v1/audit-log/anchor-check | AbilityRoot | handleCheckAuditAnchors |
 | GET | /api/v1/audit-log/anchor-status | AbilityRoot | handleGetAuditAnchorStatus |
 | GET | /api/v1/audit-log/anchor-key | AbilityRead | handleGetAuditAnchorKey |
+| GET | /api/v1/apps/{name}/log-drain/missed | AbilityRead | handleGetMissedLogs |
+| GET | /api/v1/apps/{name}/log-drain/resend | AbilityRead | handleGetLogResend |
+| POST | /api/v1/apps/{name}/log-drain/resend | AbilityWriteSensitive | handleStartLogResend |
+| DELETE | /api/v1/apps/{name}/log-drain/resend | AbilityWriteSensitive | handleStopLogResend |
 
 `GET /api/v1/audit-log` accepts optional query params: `limit`, `before` (RFC3339 cursor), `path`, `method`, `client_kind` (exact match), `q` (case-insensitive substring across actor name, ability, method, path and remote address), `status=failed` (only `status_code >= 400`), and `format=csv`. All filters combine with AND and the CSV export honors them.
 
@@ -2691,7 +2733,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/git-connections/{id}/use-as-source | AbilityWriteSensitive | handleUseGitConnectionRepoAsSource |
 | GET | /api/v1/diagnose/{kind}/{name} | AbilityRead | handleDiagnoseStuck |
 | GET | /api/v1/alert-defaults | AbilityRead | handleListDefaultAlerts |
-| PUT | /api/v1/alert-defaults/{id} | AbilityWrite | handleSetDefaultAlertEnabled |
+| PUT | /api/v1/alert-defaults/{id} | AbilityRoot | handleSetDefaultAlertEnabled |
 | GET | /api/v1/go-live/status | AbilityRead | handleLiveBadges |
 | GET | /api/v1/sso/saml/connections/{id}/test/start | AbilityRoot | handleStartSAMLTest |
 | GET | /api/v1/sso/saml/connections/{id}/test/result | AbilityRoot | handleSAMLTestResult |
@@ -2725,7 +2767,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/mail/broadcasts/test | AbilityRoot | handleTestMailBroadcast |
 | GET | /api/v1/mail/broadcasts/{id} | AbilityRoot | handleGetMailBroadcast |
 | POST | /api/v1/mail/broadcasts/{id}/cancel | AbilityRoot | handleCancelMailBroadcast |
-| POST | /api/v1/alert-defaults/reset | AbilityWrite | handleResetDefaultAlerts |
+| POST | /api/v1/alert-defaults/reset | AbilityRoot | handleResetDefaultAlerts |
 | GET | /api/v1/inbox/state | AbilityRead | handleInboxState |
 | POST | /api/v1/inbox/archive | AbilityWrite | handleInboxArchive |
 | POST | /api/v1/git-connections/test | AbilityRoot | handleTestGitConnection |
@@ -2755,7 +2797,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/migration/agent/sessions/{id}/verify | AbilityWriteSensitive | handleVerifyMigrationAgent |
 | DELETE | /api/v1/migration/agent/sessions/{id} | AbilityWriteSensitive | handleRevokeMigrationAgentSession |
 | GET | /api/v1/alert-defaults/cert-expiry/email | AbilityRead | handleGetCertExpiryEmail |
-| PUT | /api/v1/alert-defaults/cert-expiry/email | AbilityWrite | handleSetCertExpiryEmail |
+| PUT | /api/v1/alert-defaults/cert-expiry/email | AbilityRoot | handleSetCertExpiryEmail |
 | POST | /api/v1/inbox/delete | AbilityWrite | handleInboxDelete |
 | POST | /api/v1/inbox/clear | AbilityWrite | handleInboxClear |
 | POST | /api/v1/git-sources/preview | AbilityWrite | handlePreviewRepo |
@@ -3111,7 +3153,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/cloud-accounts/{id}/aws/lightsail/snapshots | Public | handleLightsailSnapshotCreate |
 | DELETE | /api/v1/cloud-accounts/{id}/aws/lightsail/snapshots/{name} | Public | handleLightsailSnapshotDelete |
 | GET | /api/v1/alert-defaults/settings | AbilityRead | handleGetAlertDefaultsSettings |
-| PUT | /api/v1/alert-defaults/settings | AbilityWrite | handlePutAlertDefaultsSettings |
+| PUT | /api/v1/alert-defaults/settings | AbilityRoot | handlePutAlertDefaultsSettings |
 | GET | /api/v1/alert-defaults/digest-preview | AbilityRead | handleAlertDigestPreview |
 | GET | /api/v1/recently-deleted | AbilityRead | handleListRecentlyDeleted |
 | POST | /api/v1/recently-deleted/{kind}/{name}/restore | AbilityWrite | handleRestoreRecentlyDeleted |
@@ -3554,14 +3596,67 @@ Routes that do not fit an existing group.
 | POST | /api/v1/scheduled-maintenance/{id}/end | AbilityWriteSensitive | handleEndScheduledMaintenance |
 | GET | /api/v1/firewall/protection | AbilityRead | handleFirewallProtection |
 | GET | /api/v1/logs/search/export | AbilityRead | handleExportAllLogs |
+| GET | /api/v1/mesh/agent-addresses | AbilityRoot | handleGetAgentAddresses |
+| POST | /api/v1/mesh/agent-addresses | AbilityRoot | handleAddAgentAddress |
+| DELETE | /api/v1/mesh/agent-addresses/{address} | AbilityRoot | handleForgetAgentAddress |
+| GET | /api/v1/alert-silences/preview | AbilityRead | handlePreviewAlertSilence |
+| GET | /api/v1/alert-history/tuning | AbilityRead | handleListAlertTuning |
+| POST | /api/v1/alert-history/tuning/apply | AbilityWrite | handleApplyAlertTuning |
+| GET | /api/v1/stops | AbilityRead | handleListStops |
+| GET | /api/v1/dns/zones/{zone}/leftovers | AbilityRead | handleDNSLeftovers |
+| POST | /api/v1/dns/zones/{zone}/leftovers/delete | AbilityRoot | handleDeleteDNSLeftovers |
+| GET | /api/v1/observability/errors | AbilityRead | handleListFleetErrors |
+| GET | /api/v1/observability/errors/causes | AbilityRead | handleErrorCauses |
+| POST | /api/v1/observability/errors/status | AbilityWriteSensitive | handleSetFleetErrorStatus |
+| GET | /api/v1/images/upstream | AbilityRead | handleGetImageUpstream |
+| POST | /api/v1/images/upstream/check | AbilityWrite | handleCheckImageUpstream |
+| GET | /api/v1/images/keep | AbilityRead | handleListKeptImages |
+| GET | /api/v1/images/keep/job | AbilityRead | handleGetImageKeepJob |
+| POST | /api/v1/images/keep | AbilityWriteSensitive | handleKeepImages |
+| DELETE | /api/v1/images/keep/{id} | AbilityWriteSensitive | handleRemoveKeptImage |
+| GET | /api/v1/recovery/interrupted | AbilityRead | handleListInterruptedWork |
+| GET | /api/v1/mail/delivery | AbilityReadSensitive | handleMailDelivery |
+| POST | /api/v1/mail/delivery/check | AbilityWriteSensitive | handleMailDeliveryCheck |
+| POST | /api/v1/mail/queue/retry | AbilityWriteSensitive | handleMailQueueRetry |
+| POST | /api/v1/mail/queue/drop | AbilityWriteSensitive | handleMailQueueDrop |
+| GET | /api/v1/oncall/check | AbilityRead | handleOnCallCheck |
+| GET | /api/v1/oncall/schedules/{id}/check | AbilityRead | handleOnCallScheduleCheck |
+| GET | /api/v1/functions/{name}/queue | AbilityRead | handleGetFunctionQueue |
+| POST | /api/v1/functions/{name}/queue/release | AbilityDeploy | handleReleaseFunctionQueue |
+| POST | /api/v1/functions/{name}/queue/retry | AbilityDeploy | handleRetryFunctionQueue |
+| POST | /api/v1/functions/{name}/queue/skip | AbilityDeploy | handleSkipFunctionQueue |
+| POST | /api/v1/functions/{name}/queue/drop | AbilityDeploy | handleDropFunctionQueue |
+| GET | /api/v1/git-sources/health | AbilityRead | handleGitSourceHealth |
+| POST | /api/v1/git-sources/repoint | AbilityWriteSensitive | handleRepointGitSources |
+| GET | /api/v1/plugin-channel-kinds | AbilityRead | handleListPluginChannelKinds |
+| GET | /api/v1/plugin-config/{name} | AbilityRoot | handleGetPluginConfig |
+| PUT | /api/v1/plugin-config/{name} | AbilityRoot | handleSetPluginConfig |
+| GET | /api/v1/plugin-diagnostics/{name} | AbilityRoot | handlePluginDiagnostics |
+| GET | /api/v1/plugin-keys/{id}/uses | AbilityRoot | handlePluginKeyUses |
+| GET | /api/v1/plugin-uses/{name} | AbilityRoot | handlePluginUses |
+| GET | /api/v1/private-networks/addresses | AbilityRead | handleListAppAddresses |
+| POST | /api/v1/private-networks/addresses/check | AbilityRoot | handleCheckAppAddresses |
+| GET | /api/v1/schedules/pressure | AbilityRead | handlePressure |
+| POST | /api/v1/schedules/spread/plan | AbilityDeploy | handlePlan |
+| POST | /api/v1/schedules/spread/apply | AbilityDeploy | handleApply |
+| POST | /api/v1/secrets/reuse | AbilityReadSensitive | handleFindSecretReuse |
+| POST | /api/v1/secrets/reuse/share | AbilityWriteSensitive | handleShareReusedSecret |
+| POST | /api/v1/secrets/reuse/replace | AbilityWriteSensitive | handleReplaceReusedSecret |
+| GET | /api/v1/storage/buckets/{id}/unfinished | AbilityReadSensitive | handleListBucketUnfinished |
+| POST | /api/v1/storage/buckets/{id}/unfinished/remove | AbilityWriteSensitive | handleRemoveBucketUnfinished |
+| GET | /api/v1/storage/unsaved-data | AbilityRead | handleListUnsavedData |
+| GET | /api/v1/status-page/webhooks/{id}/missed | AbilityRead | handleGetStatusWebhookBacklog |
+| POST | /api/v1/status-page/webhooks/{id}/catch-up | AbilityWrite | handleCatchUpStatusWebhook |
+| POST | /api/v1/storage/buckets/{id}/webhooks/{webhookId}/resend-failed | AbilityWrite | handleResendFailedBucketWebhook |
+| GET | /api/v1/event-webhook-intake | AbilityRoot | handleGetEventWebhookIntake |
+| POST | /mcp | Public |  |
+| GET | /api/v1/home/bundle | AbilityRead |  |
+| GET | /api/v1/shell/live | AbilityRead |  |
 | GET | /api/v1/tracking/connections | AbilityRoot | handleListTrackingConnections |
 | POST | /api/v1/tracking/connections | AbilityRoot | handleCreateTrackingConnection |
 | DELETE | /api/v1/tracking/connections/{id} | AbilityRoot | handleDeleteTrackingConnection |
 | POST | /api/v1/tracking/connections/{id}/test | AbilityRoot | handleTestTrackingConnection |
 | GET | /api/v1/tracking/connections/{id}/projects | AbilityRoot | handleListTrackingProjects |
-| POST | /mcp | Public |  |
-| GET | /api/v1/home/bundle | AbilityRead |  |
-| GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also
 

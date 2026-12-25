@@ -28,6 +28,7 @@ import {
 import type { Pipeline, PipelineWebhook } from '../types/pipelines'
 import { PipelineWebhookDeliveries } from './PipelineWebhookDeliveries'
 import { formatDateTime } from '@/lib/formatDate'
+import { serverUrl, useServerBase } from '../lib/serverAddress'
 
 interface Minted {
   url: string
@@ -58,11 +59,11 @@ function CopyField({ label, value }: { label: string; value: string }) {
   )
 }
 
-function mintedFrom(res: PipelineWebhook): Minted | null {
+function mintedFrom(res: PipelineWebhook, base: string): Minted | null {
   if (!res.token || !res.path) {
     return null
   }
-  return { url: `${window.location.origin}${res.path}`, secret: res.secret }
+  return { url: serverUrl(base, res.path), secret: res.secret }
 }
 
 function WebhookBody({
@@ -73,6 +74,7 @@ function WebhookBody({
   pipeline: Pipeline
 }) {
   const { t } = useTranslation('pipelines')
+  const { base } = useServerBase()
   const {
     data: hook,
     isLoading,
@@ -85,7 +87,7 @@ function WebhookBody({
   const [wantHmac, setWantHmac] = useState(false)
   const fail = (e: Error) => toast.add({ title: e.message, type: 'error' })
   const accept = (res: PipelineWebhook) => {
-    const m = mintedFrom(res)
+    const m = mintedFrom(res, base)
     if (m || res.secret) {
       setMinted((prev) => m ?? (prev ? { ...prev, secret: res.secret } : null))
     }
@@ -188,7 +190,7 @@ function WebhookBody({
           {!minted && hook.path ? (
             <CopyField
               label={t('webhook.url')}
-              value={`${window.location.origin}${hook.path}`}
+              value={serverUrl(base, hook.path)}
             />
           ) : null}
           <p className="text-xs text-muted-foreground">

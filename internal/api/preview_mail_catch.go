@@ -287,12 +287,12 @@ func (rt *Router) ensurePreviewMail(ctx context.Context, appName, previewName, d
 	// The claim comes first because a gate row needs an owner; until then the ingress route guard holds the host.
 	mail := rt.previewMailService(ctx, previewName, name, mailDomain)
 	claimCtx := store.WithPlatformHosts(store.WithDomainClaimCaller(ctx, func() bool { return false }, ""), rt.platformHostSet)
-	err = rt.apps.SaveDesiredService(claimCtx, mail)
+	err = rt.savePreviewMail(claimCtx, mail)
 	var taken *store.ErrDomainTaken
 	if errors.As(err, &taken) {
 		notes = append(notes, "the mail inbox has no public address: "+mailDomain+" is already in use")
 		mail.Domains, mailDomain = nil, ""
-		err = rt.apps.SaveDesiredService(claimCtx, mail)
+		err = rt.savePreviewMail(claimCtx, mail)
 	}
 	if err != nil {
 		return append(notes, rt.previewMailProblem(name, "save the mail catcher", err)...)
@@ -306,7 +306,7 @@ func (rt *Router) ensurePreviewMail(ctx context.Context, appName, previewName, d
 		if _, gateErr := rt.secureReachablePreview(ctx, appName, mailDomain, gate); gateErr != nil {
 			notes = append(notes, "the mail inbox has no public address: its password gate could not be applied")
 			mail.Domains, mailDomain = nil, ""
-			if err := rt.apps.SaveDesiredService(claimCtx, mail); err != nil {
+			if err := rt.savePreviewMail(claimCtx, mail); err != nil {
 				return append(notes, rt.previewMailProblem(name, "withdraw the ungated inbox address", err)...)
 			}
 		}
@@ -355,6 +355,16 @@ func (rt *Router) previewMailService(ctx context.Context, previewName, name, dom
 		},
 		Labels: map[string]string{previewMailLabel: "true", spec.NoSharedEnvLabel: "true"},
 	}
+}
+
+// savePreviewMail writes the catcher as built: every field it sets is the platform's, so only the revision is taken over.
+func (rt *Router) savePreviewMail(ctx context.Context, mail store.DesiredService) error {
+	_, err := store.SaveRebased(ctx, mail, rt.apps.GetDesiredService, rt.apps.SaveDesiredService, func(fresh store.DesiredService) store.DesiredService {
+		next := mail
+		next.Rev = fresh.Rev
+		return next
+	})
+	return err
 }
 
 // placePreviewMail puts the catcher in the preview's app, so it shares the network and is torn down with it.

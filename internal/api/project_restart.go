@@ -33,6 +33,9 @@ func (rt *Router) restartGuard(r *http.Request, svc store.DesiredService, action
 		if err != nil {
 			return "", err
 		}
+		if p != nil && p.Held {
+			return p.Reason, nil
+		}
 		if p != nil {
 			return "app is protected: " + p.Reason, nil
 		}
@@ -114,7 +117,7 @@ func (rt *Router) handleRestartProject(w http.ResponseWriter, r *http.Request) {
 			resp.Skipped = append(resp.Skipped, projectSkippedApp{Name: svc.Name, Reason: reason})
 			continue
 		}
-		if err := rt.apps.RestartService(ctx, svc.Name); err != nil {
+		if err := rt.restartRequested(ctx, svc.Name, svc.Suspended); err != nil {
 			rt.logger.Error("api: restart project: restart app failed", slog.String("error", err.Error()), slog.String("project_id", id), slog.String("name", svc.Name))
 			resp.Failed = append(resp.Failed, svc.Name)
 			continue

@@ -131,7 +131,10 @@ func (rt *Router) loadImageApps(ctx context.Context, nodeID string) ([]imagelife
 			return nil, fmt.Errorf("list deploys of %s: %w", svc.Name, err)
 		}
 		state := imagelife.AppState{Name: svc.Name, LiveImage: svc.Image, LiveImageID: svc.LocalImageID(), Sleeping: sleeping[svc.Name]}
-		pinned := rt.pinnedDeploys(ctx, svc.Name)
+		pinned, err := rt.readPinnedDeploys(ctx, svc.Name)
+		if err != nil {
+			return nil, err
+		}
 		for _, a := range attempts {
 			state.Attempts = append(state.Attempts, imagelife.Attempt{
 				ID: a.ID, Image: a.Image, Digest: a.ImageDigest, Source: a.Source, CommitSHA: a.CommitSHA,

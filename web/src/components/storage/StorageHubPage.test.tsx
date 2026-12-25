@@ -54,6 +54,8 @@ vi.mock('../../queries/diskHistory', () => ({
   }),
 }))
 vi.mock('./VolumeUsageList', () => ({ VolumeUsageList: () => null }))
+vi.mock('./UnsavedAppsSection', () => ({ default: () => null }))
+vi.mock('../images/OutsideImagesCard', () => ({ default: () => null }))
 vi.mock('../shell/PageTemplate', () => ({
   PageTemplate: ({
     children,

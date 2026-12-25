@@ -76,6 +76,11 @@ export function RunList({ runs }: { runs: DayRun[] }) {
                 {t(`kinds.${e.kind}`)}
               </span>
               <Targets entry={e} />
+              {e.timezone ? (
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {t('cronZone', { zone: e.timezone })}
+                </span>
+              ) : null}
               <TruncatedText
                 as="span"
                 text={e.label ?? ''}

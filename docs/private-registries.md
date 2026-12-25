@@ -229,3 +229,7 @@ levelrail-cli registry package-registries delete <id>
 Listing and reading usage needs `read`. Adding, testing and removing credentials needs `write:sensitive`. Credential values are never returned by the API.
 
 Attaching a registry credential to an app, or naming it in a deploy spec, needs `read:sensitive` on `registry-credential:<id>`. A refusal answers the same `registry_credential_not_found` as an unknown name. Team scoped members need an explicit IAM allow for that resource, their base abilities do not count. A team policy that allows `read:sensitive` on `*` or `registry-credential:*` grants every credential, so prefer listing credential ids. An app that already uses a credential keeps it on update.
+
+## Keeping copies in your registry
+
+A saved registry login can hold copies of the outside images your apps run. Pick it in **Keep a copy**, or pass `--registry <id>` (and `--namespace <path>` if the registry needs a project path) to `levelrail-cli images keep`. The login is only sent to the host and port it is saved for, and to the known sign in hosts of Docker Hub and GitLab.com. A registry that signs in through any other host cannot hold copies: Levelrail could not check them, so it refuses before uploading. See [Images](/images).

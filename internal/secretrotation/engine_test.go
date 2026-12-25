@@ -665,3 +665,109 @@ func TestSharedRotateNeverDropsASuppliedValue(t *testing.T) {
 		t.Fatalf("rotate after the retry = %+v, %v", out, err)
 	}
 }
+
+// releasingBackend records the values handed to the released settings.
+type releasingBackend struct {
+	*fakeBackend
+	applied []string
+}
+
+func (b *releasingBackend) ApplyRotated(_ context.Context, app, _, key, value string, _ bool) error {
+	b.applied = append(b.applied, app+"/"+key+"="+value)
+	return nil
+}
+
+func TestRotationNeverReleasesAHandEdit(t *testing.T) {
+	e, st, be, _ := newRig(basePolicy())
+	rb := &releasingBackend{fakeBackend: be}
+	e.Backend = rb
+	ctx := context.Background()
+	if err := e.Rotate(ctx, "web", "JWT_SECRET", "alice"); err != nil {
+		t.Fatal(err)
+	}
+	if len(rb.applied) != 1 || rb.applied[0] != "web/JWT_SECRET="+be.values["web/JWT_SECRET"] {
+		t.Fatalf("the rotated value was handed over %d times, want once", len(rb.applied))
+	}
+	be.values["web/JWT_SECRET"], be.updated["web/JWT_SECRET"] = "typed-later", t0.Add(time.Hour)
+	if err := e.ReleaseRotated(ctx, "web", "JWT_SECRET"); err != nil {
+		t.Fatal(err)
+	}
+	e.Now = func() time.Time { return t0.Add(25 * time.Hour) }
+	e.Sweep(ctx)
+	if !st.policies["web/JWT_SECRET"].PreviousExpiresAt.IsZero() || len(rb.applied) != 1 {
+		t.Errorf("handed over %d values, want the later edit left waiting", len(rb.applied))
+	}
+}
+
+type pickyBackend struct {
+	*sharedBackend
+	unreadable string
+}
+
+func (b *pickyBackend) ApplyRotated(_ context.Context, app, _, _, _ string, _ bool) error {
+	if app == b.unreadable {
+		return store.ErrReleasedSettingsUnreadable
+	}
+	return nil
+}
+
+func TestSharedRotationGoesOnPastAnUnreadableCopy(t *testing.T) {
+	for _, suspended := range []bool{false, true} {
+		scope := SharedPrefix + "project:p1"
+		p := store.SecretRotationPolicy{ServiceName: scope, EnvKey: "DB_PASS", IntervalDays: 30, State: store.SecretRotationIdle}
+		e, st, fb, _ := newRig(p)
+		fb.apps = map[string]bool{"a": false, "b": suspended, "c": false}
+		pb := &pickyBackend{&sharedBackend{fakeBackend: fb, consumers: []string{"a", "b", "c"}}, "b"}
+		e.Backend = pb
+		_, err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice")
+		var missed *NotAppliedError
+		if !errors.As(err, &missed) || strings.Join(missed.Apps, ",") != "b" || strings.Join(pb.restarted, ",") != "a,c" {
+			t.Fatalf("error = %v, restarted %v, want a and c restarted and b named", err, pb.restarted)
+		}
+		if got := st.policies[scope+"/DB_PASS"].State; got != store.SecretRotationRestartFailed {
+			t.Errorf("state = %s, want it left open for a retry", got)
+		}
+		pb.unreadable = ""
+		e.Sweep(context.Background())
+		if got := st.policies[scope+"/DB_PASS"].State; got != store.SecretRotationIdle {
+			t.Errorf("state after the copy is readable again = %s", got)
+		}
+	}
+}
+
+func TestSharedGraceExpiresPastAnUnreadableCopy(t *testing.T) {
+	scope := SharedPrefix + "project:p1"
+	p := store.SecretRotationPolicy{ServiceName: scope, EnvKey: "DB_PASS", IntervalDays: 30, GraceHours: 24, State: store.SecretRotationIdle}
+	e, st, fb, au := newRig(p)
+	fb.apps = map[string]bool{"a": false, "b": false}
+	fb.values[scope+"/DB_PASS"] = "old"
+	e.Backend = &pickyBackend{&sharedBackend{fakeBackend: fb, consumers: []string{"a", "b"}}, "b"}
+	ctx := context.Background()
+	if _, err := e.RotateNow(ctx, scope, "DB_PASS", "", "alice"); err == nil {
+		t.Fatal("the skipped app was not reported")
+	}
+	previous := scope + "/" + PreviousKey("DB_PASS")
+	expires := st.policies[scope+"/DB_PASS"].PreviousExpiresAt
+	e.Sweep(ctx)
+	if fb.values[previous] == "" || expires.IsZero() {
+		t.Fatalf("previous value kept = %v, expiry %v, want it usable during the grace window", fb.values[previous] != "", expires)
+	}
+	e.Now = func() time.Time { return expires.Add(time.Minute) }
+	e.Sweep(ctx)
+	e.Sweep(ctx)
+	got := st.policies[scope+"/DB_PASS"]
+	if fb.values[previous] != "" || !got.PreviousExpiresAt.IsZero() || got.State != store.SecretRotationRestartFailed {
+		t.Errorf("after the grace window: expiry %v, state %s, want it expired and still open", got.PreviousExpiresAt, got.State)
+	}
+	for _, action := range []string{ActionRotateConsumerFailed, ActionRestartFailed, ActionGraceExpired} {
+		n := 0
+		for _, a := range au.actions {
+			if strings.Contains(a, action) {
+				n++
+			}
+		}
+		if n != 1 {
+			t.Errorf("%s audited %d times, want once", action, n)
+		}
+	}
+}

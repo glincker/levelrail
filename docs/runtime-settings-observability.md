@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 502 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 553 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -75,6 +75,12 @@ description: The 502 runtime settings in the Observability area, with defaults, 
 | `alerts.rule_actions` | `false` | Off by default. When on, a rule with an action (restart_app, redeploy_app or run_cleanup) runs it once when it starts firing, through the same checks as the manual action. Protected apps and deploy freezes are skipped, and every run is audited. | bool; any valid bool; seed `APP_ALERTS_RULE_ACTIONS` |
 | `alerts.runbook_max_chars` | `2000` | Most characters in the markdown runbook of an alert rule. It rides on every notification and Inbox item. From 100 to 20000. | int; value must be between 100 and 20000 |
 | `alerts.test_fire_per_minute` | `3` | Most times one alert rule can send a test notification in a minute, so a stuck button cannot flood a channel. | int; value must be between 1 and 60; seed `APP_ALERTS_TEST_FIRE_PER_MINUTE` |
+| `alerts.tuning_keep_minutes` | `30` | A past firing this many minutes long counts as a real problem. A suggested limit must still fire for it, from 5 to 1440. | int; value must be between 5 and 1440 |
+| `alerts.tuning_limit_percent` | `90` | Highest alert limit the Tuning tab suggests, as a percent of the app's own CPU or memory limit, from 50 to 100. | int; value must be between 50 and 100 |
+| `alerts.tuning_max_suggestions` | `20` | Most rules one tuning check replays on past data to suggest a limit, noisiest first. 0 lists findings without suggestions. | int; value must be between 0 and 200 |
+| `alerts.tuning_muted_firings` | `3` | Firings, all of them muted, from which the Tuning tab lists an alert rule as always muted, from 1 to 1000. | int; value must be between 1 and 1000 |
+| `alerts.tuning_no_data_minutes` | `60` | Minutes without a reading for a running app before the Tuning tab says its alert rule has no data, from 5 to 1440. | int; value must be between 5 and 1440 |
+| `alerts.tuning_noisy_per_week` | `10` | Firings in one week from which the Tuning tab lists an alert rule as noisy, from 1 to 1000. | int; value must be between 1 and 1000 |
 
 ## api
 
@@ -109,6 +115,10 @@ description: The 502 runtime settings in the Observability area, with defaults, 
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `apps.clean_stop_attention_forced` | `3` | How many forced stops among the counted ones raise an attention item. | int; value must be between 1 and 100; seed `APP_CLEAN_STOP_ATTENTION_FORCED` |
+| `apps.clean_stop_unhealthy_window` | `5m` | A stop this soon after a failed health check is not counted, because a hung app is killed for another reason. | duration; value must be a duration between 0s and 1h0m0s; seed `APP_CLEAN_STOP_UNHEALTHY_WINDOW` |
+| `apps.clean_stop_wait_factor` | `3` | How much longer the fix lets a slow app take to stop. It never exceeds runtime.stop_timeout_max_seconds. | int; value must be between 2 and 10; seed `APP_CLEAN_STOP_WAIT_FACTOR` |
+| `apps.clean_stop_window` | `8` | How many of an app's latest stops are counted when saying how often it was killed. | int; value must be between 1 and 100; seed `APP_CLEAN_STOP_WINDOW` |
 | `apps.containers_inspect_timeout` | `5s` | How long the app containers view waits for a node's live inspect (health, restarts, networks, mounts), from 1s to 2m. When it runs out the view still answers, with those fields marked unavailable. The next request uses a changed value. | duration; value must be a duration between 1s and 2m0s; seed `APP_CONTAINERS_INSPECT_TIMEOUT` |
 | `apps.restart_history_keep` | `50` | How many container restarts are kept for each app, from 1 to 1000. Older ones are removed as new ones arrive. | int; value must be between 1 and 1000; seed `APP_RESTART_HISTORY_KEEP` |
 | `apps.summary_cache_max_entries` | `500` | The most apps whose live restart count and database size the apps list remembers, from 10 to 20000. The oldest entry is dropped first. The next list request uses a changed value. | int; value must be between 10 and 20000; seed `APP_APPS_SUMMARY_CACHE_MAX_ENTRIES` |
@@ -271,6 +281,14 @@ description: The 502 runtime settings in the Observability area, with defaults, 
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `databases.collation_check_hours` | `24` | How often Postgres databases are checked for indexes whose sorting rules changed with the image. 0 turns the background check off. From 0 to 720. | int; value must be between 0 and 720; seed `APP_DATABASES_COLLATION_CHECK_HOURS` |
+| `databases.collation_databases_per_pass` | `50` | Most database servers one background check reads. From 1 to 1000. | int; value must be between 1 and 1000; seed `APP_DATABASES_COLLATION_DATABASES_PER_PASS` |
+| `databases.collation_disk_percent` | `300` | Free disk space needed before an index is rebuilt, as a share of its size. The copy, its write log and sorting all need room. From 100 to 1000. | int; value must be between 100 and 1000; seed `APP_DATABASES_COLLATION_DISK_PERCENT` |
+| `databases.collation_index_minutes` | `360` | A rebuild of one index that takes longer is cancelled and cleaned up. From 1 to 10080. | int; value must be between 1 and 10080; seed `APP_DATABASES_COLLATION_INDEX_MINUTES` |
+| `databases.collation_lock_wait_seconds` | `300` | How long a rebuild waits for older transactions on the table before it moves on. From 1 to 86400. | int; value must be between 1 and 86400; seed `APP_DATABASES_COLLATION_LOCK_WAIT_SECONDS` |
+| `databases.collation_max_listed` | `200` | Most indexes one answer lists. The totals always count all of them. From 10 to 5000. | int; value must be between 10 and 5000; seed `APP_DATABASES_COLLATION_MAX_LISTED` |
+| `databases.collation_min_free_mb` | `1024` | Free disk space that must stay on top of what a rebuild needs. From 0 to 1048576. | int; value must be between 0 and 1048576; seed `APP_DATABASES_COLLATION_MIN_FREE_MB` |
+| `databases.collation_timeout_seconds` | `60` | Longest one reading may run, the count of duplicates included. From 5 to 3600. | int; value must be between 5 and 3600; seed `APP_DATABASES_COLLATION_TIMEOUT_SECONDS` |
 | `databases.dynamodb.describe_tables_max` | `25` | Tables whose schema the explorer describes on one list request, at most 50. | int; value must be between 1 and 50; seed `APP_DYNAMODB_DESCRIBE_TABLES_MAX` |
 | `databases.dynamodb.page_items` | `50` | Items one DynamoDB explorer read returns when the request names no limit. | int; value must be between 1 and 10000; seed `APP_DYNAMODB_PAGE_ITEMS` |
 | `databases.dynamodb.page_items_max` | `500` | Most items one DynamoDB explorer read may return. | int; value must be between 1 and 10000; seed `APP_DYNAMODB_PAGE_ITEMS_MAX` |
@@ -280,6 +298,15 @@ description: The 502 runtime settings in the Observability area, with defaults, 
 | `databases.growth_retention_days` | `90` | Days of table and index size history kept, from 1 to 3650. Older samples are deleted after the next pass. | int; value must be between 1 and 3650; seed `APP_DB_GROWTH_RETENTION_DAYS` |
 | `databases.growth_timeout_seconds` | `20` | Seconds one size query may run before it is cancelled, from 1 to 300. A saved change applies on the next pass. | int; value must be between 1 and 300; seed `APP_DB_GROWTH_TIMEOUT_SECONDS` |
 | `databases.major_upgrade_restore_point_max_age_hours` | `24` | Hours old the newest successful backup of a database may be before the major upgrade check answers no-go, from 1 to 8760. | int; value must be between 1 and 8760; seed `APP_MAJOR_UPGRADE_RESTORE_POINT_MAX_AGE_HOURS` |
+| `databases.sessions_connection_percent` | `80` | Share of the maximum connections at which the diagnosis reports them as nearly full. From 1 to 100. | int; value must be between 1 and 100; seed `APP_DATABASES_SESSIONS_CONNECTION_PERCENT` |
+| `databases.sessions_idle_tx_timeout_ms` | `300000` | The Postgres idle_in_transaction_session_timeout offered. From 1000 to 86400000. | int; value must be between 1000 and 86400000; seed `APP_DATABASES_SESSIONS_IDLE_TX_TIMEOUT_MS` |
+| `databases.sessions_max` | `500` | Most sessions one reading returns; blockers are listed first. From 10 to 5000. | int; value must be between 10 and 5000; seed `APP_DATABASES_SESSIONS_MAX` |
+| `databases.sessions_min_interval_seconds` | `3` | A database is asked for its sessions at most this often; 0 asks every time. From 0 to 300. | int; value must be between 0 and 300; seed `APP_DATABASES_SESSIONS_MIN_INTERVAL_SECONDS` |
+| `databases.sessions_mysql_lock_wait_timeout_seconds` | `20` | The MySQL and MariaDB innodb_lock_wait_timeout offered; a statement that waits longer for a row lock fails instead of joining the queue. From 1 to 3600. | int; value must be between 1 and 3600; seed `APP_DATABASES_SESSIONS_MYSQL_LOCK_WAIT_TIMEOUT_SECONDS` |
+| `databases.sessions_poll_seconds` | `5` | How often an open, visible page reads the sessions again. From 2 to 600. | int; value must be between 2 and 600; seed `APP_DATABASES_SESSIONS_POLL_SECONDS` |
+| `databases.sessions_statement_chars` | `200` | Characters of statement text shown, after literals are masked. 0 withholds statement text. From 0 to 300. | int; value must be between 0 and 300; seed `APP_DATABASES_SESSIONS_STATEMENT_CHARS` |
+| `databases.sessions_statement_timeout_ms` | `60000` | The Postgres statement_timeout offered as an option, never by default. It cancels every longer statement on the server, including migrations, index builds and reports. From 1000 to 86400000. | int; value must be between 1000 and 86400000; seed `APP_DATABASES_SESSIONS_STATEMENT_TIMEOUT_MS` |
+| `databases.sessions_timeout_seconds` | `10` | Longest one reading or action may run against a database. From 1 to 120. | int; value must be between 1 and 120; seed `APP_DATABASES_SESSIONS_TIMEOUT_SECONDS` |
 | `databases.stats_interval_seconds` | `120` | Seconds between statistics samples (connections, size, cache hits, row changes) for running databases, from 10 to 3600. A saved change applies on the next sample. | int; value must be between 10 and 3600; seed `APP_DB_STATS_INTERVAL_SECONDS` |
 | `databases.stats_long_query_seconds` | `60` | Seconds an active statement must run before a Postgres sample counts it as long running, from 1 to 86400. Only the count is stored. | int; value must be between 1 and 86400; seed `APP_DB_STATS_LONG_QUERY_SECONDS` |
 | `databases.stats_max_databases` | `20` | How many logical databases per Postgres server get a size series and counter row, from 1 to 200. A saved change applies on the next sample. | int; value must be between 1 and 200; seed `APP_DB_STATS_MAX_DATABASES` |
@@ -377,8 +404,17 @@ description: The 502 runtime settings in the Observability area, with defaults, 
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `errors.cause_attention_cache_seconds` | `300` | Seconds the inbox reuses grouped causes before reading errors again. From 10 to 3600. | int; value must be between 10 and 3600; seed `APP_ERROR_CAUSE_ATTENTION_CACHE_SECONDS` |
+| `errors.cause_cache_seconds` | `30` | Seconds grouped causes are reused on the Errors page and CLI for the same access and filters. From 1 to 600. | int; value must be between 1 and 600; seed `APP_ERROR_CAUSE_CACHE_SECONDS` |
+| `errors.cause_deploy_history` | `50` | Newest deploys of an app read to match its errors. From 2 to 500. | int; value must be between 2 and 500; seed `APP_ERROR_CAUSE_DEPLOY_HISTORY` |
+| `errors.cause_deploy_window_minutes` | `30` | An error first seen within this many minutes after a deploy went live is attributed to it. From 1 to 1440. | int; value must be between 1 and 1440; seed `APP_ERROR_CAUSE_DEPLOY_WINDOW_MINUTES` |
+| `errors.cause_window_minutes` | `10` | Errors naming the same database or app count as one outage when they first appear within this many minutes. From 1 to 1440. | int; value must be between 1 and 1440; seed `APP_ERROR_CAUSE_WINDOW_MINUTES` |
 | `errors.dedup_hours` | `168` | Hours an error event ID is remembered so a retried envelope is counted once. From 1 to 8760. | int; value must be between 1 and 8760; seed `APP_ERROR_DEDUP_HOURS` |
 | `errors.dedup_max` | `50000` | Most event IDs remembered per app for dedup. From 1000 to 5000000. The oldest are dropped first. | int; value must be between 1000 and 5000000; seed `APP_ERROR_DEDUP_MAX` |
+| `errors.fleet_list_limit` | `200` | Most errors of all apps returned in one list. From 1 to 2000. | int; value must be between 1 and 2000; seed `APP_ERROR_FLEET_LIST_LIMIT` |
+| `errors.fleet_scan_limit` | `1000` | Most open errors, newest first, read to find shared causes. From 10 to 5000. | int; value must be between 10 and 5000; seed `APP_ERROR_FLEET_SCAN_LIMIT` |
+| `errors.fleet_status_max_items` | `500` | Most errors one resolve or ignore request may change. From 1 to 2000. | int; value must be between 1 and 2000; seed `APP_ERROR_FLEET_STATUS_MAX_ITEMS` |
+| `errors.fleet_window_hours` | `24` | Hours of errors shown and grouped when no time is asked for. From 1 to 720. | int; value must be between 1 and 720; seed `APP_ERROR_FLEET_WINDOW_HOURS` |
 | `errors.sourcemap_app_max_bytes` | `268435456` | Most bytes of source maps one app may keep. From 1048576 to 2147483647. The oldest releases are removed first. | int; value must be between 1048576 and 2147483647; seed `APP_ERROR_SOURCEMAP_APP_MAX_BYTES` |
 | `errors.sourcemap_files` | `500` | Most source map files one release may hold. From 1 to 10000. | int; value must be between 1 and 10000; seed `APP_ERROR_SOURCEMAP_FILES` |
 | `errors.sourcemap_max_bytes` | `20971520` | Largest source map upload accepted, in bytes. From 1024 to 104857600. | int; value must be between 1024 and 104857600; seed `APP_ERROR_SOURCEMAP_MAX_BYTES` |
@@ -463,6 +499,23 @@ description: The 502 runtime settings in the Observability area, with defaults, 
 | `incidents.timeline_max_rows` | `100` | Most rows each source returns for the time before impact and again for the time during it, from 5 to 499. | int; value must be between 5 and 499; seed `APP_INCIDENT_TIMELINE_MAX_ROWS` |
 | `incidents.timeline_padding` | `1h` | How far before an incident started the change timeline looks, from 1m to 24h. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_INCIDENT_TIMELINE_PADDING` |
 
+## job_health
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `job_health.attention_cache_seconds` | `60` | How long the reason shown on a failing job in Needs attention is reused, in seconds. 0 turns it off. | int; value must be between 0 and 3600; seed `APP_JOB_HEALTH_ATTENTION_CACHE_SECONDS` |
+| `job_health.headroom_percent` | `25` | Percent added above the longest seen run for a suggested timeout or warning. | int; value must be between 5 and 500; seed `APP_JOB_HEALTH_HEADROOM_PERCENT` |
+| `job_health.kill_forget_runs` | `10` | After this many later successful runs an earlier memory kill is no longer reported. | int; value must be between 1 and 200; seed `APP_JOB_HEALTH_KILL_FORGET_RUNS` |
+| `job_health.list_max` | `200` | Most jobs one job health request judges; the answer says when the list was cut. | int; value must be between 1 and 5000; seed `APP_JOB_HEALTH_LIST_MAX` |
+| `job_health.memory_server_percent` | `50` | A suggested job memory limit never passes this percent of its server's memory. | int; value must be between 5 and 90; seed `APP_JOB_HEALTH_MEMORY_SERVER_PERCENT` |
+| `job_health.memory_step_percent` | `50` | Percent a job's memory limit is raised by after the runtime reported a memory kill. | int; value must be between 10 and 400; seed `APP_JOB_HEALTH_MEMORY_STEP_PERCENT` |
+| `job_health.min_overlaps` | `2` | Fewest scheduled runs that started while the previous one was still running before it is reported. | int; value must be between 1 and 100; seed `APP_JOB_HEALTH_MIN_OVERLAPS` |
+| `job_health.min_runs` | `10` | Fewest recorded runs before a new limit is suggested for a scheduled job. | int; value must be between 2 and 500; seed `APP_JOB_HEALTH_MIN_RUNS` |
+| `job_health.near_limit_percent` | `80` | A successful run this close to the timeout, in percent, shows the job can finish and only needs more time. | int; value must be between 10 and 100; seed `APP_JOB_HEALTH_NEAR_LIMIT_PERCENT` |
+| `job_health.run_confirm_millis` | `500` | How long Apply and run now watches the new run for an immediate skip, in milliseconds. | int; value must be between 0 and 10000; seed `APP_JOB_HEALTH_RUN_CONFIRM_MILLIS` |
+| `job_health.slower_min_seconds` | `30` | Smaller slowdowns are ignored, and no running-long warning is suggested below this many seconds. | int; value must be between 1 and 3600; seed `APP_JOB_HEALTH_SLOWER_MIN_SECONDS` |
+| `job_health.slower_percent` | `50` | A job whose newer runs take this much longer, in percent, than its older runs is reported. | int; value must be between 10 and 1000; seed `APP_JOB_HEALTH_SLOWER_PERCENT` |
+
 ## kafka
 
 | Key | Default | Description | Type, range, seed |
@@ -485,6 +538,8 @@ description: The 502 runtime settings in the Observability area, with defaults, 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `logs.drain_failing_after` | `3` | How many log drain batches in a row must fail before the app shows up in the attention list. From 1 to 100. A drain that cannot be set up at all shows at once. | int; value must be between 1 and 100 |
+| `logs.drain_resend_max_lines` | `100000` | Most lines one resend run sends, from 100 to 10000000. The run then stops and can be continued. | int; value must be between 100 and 10000000 |
+| `logs.drain_resend_pause` | `200ms` | Wait between two batches when missed log lines are sent to a drain again, so the receiver is not flooded. | duration; value must be a duration between 10ms and 1m0s |
 | `logs.drain_retry_attempts` | `4` | How many times a batch is sent to an Elasticsearch or OpenSearch log drain before it is dropped. From 1 to 10; the first send counts. | int; value must be between 1 and 10 |
 | `logs.drain_retry_backoff` | `500ms` | First wait before a failed Elasticsearch or OpenSearch log drain batch is sent again; it doubles on each retry. | duration; value must be a duration between 50ms and 1m0s |
 | `logs.export_max_lines` | `5000` | Most log lines one log download returns, newest kept. From 100 to 1000000. The next download uses a changed value. | int; value must be between 100 and 1000000; seed `APP_LOG_EXPORT_MAX_LINES` |
@@ -584,6 +639,7 @@ description: The 502 runtime settings in the Observability area, with defaults, 
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `oncall.check_days` | `28` | Days ahead the on-call check looks for times when a page would reach nobody. | int; value must be between 1 and 90; seed `APP_ONCALL_CHECK_DAYS` |
 | `oncall.check_interval` | `60` | Seconds between checks that send the next on-call escalation step for firing alerts nobody has acknowledged. | int; value must be between 10 and 3600; seed `APP_ONCALL_CHECK_INTERVAL` |
 
 ## otlp

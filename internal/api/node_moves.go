@@ -237,7 +237,14 @@ func (rt *Router) moveVolumes(r *http.Request, kind, name string) ([]string, err
 	if err != nil {
 		return nil, err
 	}
-	return serviceVolumes(*s), nil
+	_, why, err := rt.withReleasedMounts(r.Context(), *s)
+	if err != nil {
+		return nil, err
+	}
+	if why != "" {
+		return nil, &moveRefusal{http.StatusConflict, why}
+	}
+	return rt.volumesToMove(r.Context(), *s)
 }
 
 // handleListNodeMoves handles GET /api/v1/node-moves with optional kind,

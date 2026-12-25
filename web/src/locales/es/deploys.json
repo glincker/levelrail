@@ -321,7 +321,21 @@
     "restart": "Reiniciar para aplicar",
     "redeploy": "Volver a desplegar para aplicar",
     "applying": "Aplicando",
-    "failed": "No se pudieron aplicar los cambios"
+    "failed": "No se pudieron aplicar los cambios",
+    "releasedRunning": "Funciona con la configuración publicada el {{at}}. Cambios a la espera de un despliegue aprobado: {{count}}",
+    "releasedStopped": "Detenida. Se inicia con la configuración publicada el {{at}}. Cambios a la espera de un despliegue aprobado: {{count}}",
+    "releasedUnreadable": "No se puede leer la configuración de la última publicación, así que la app no puede iniciarse sin publicar los cambios guardados. Despliégala para publicarlos.",
+    "releasedSecrets": "Un secreto eliminado o modificado sigue en uso hasta la próxima publicación. Una rotación lo sustituye al instante.",
+    "startReleased": "Iniciar con la configuración publicada",
+    "releaseAndStart": "Publicar e iniciar",
+    "releaseTitle": "¿Publicar los cambios e iniciar {{name}}?",
+    "releaseDescription": "Estos cambios guardados se activan sin aprobación. Queda registrado en el registro de auditoría.",
+    "kind": {
+      "env": "Variables",
+      "secret": "Secretos",
+      "config": "Configuración",
+      "shared": "Variables compartidas"
+    }
   },
   "envCompare": {
     "title": "Comparar variables de entorno con otra aplicación",

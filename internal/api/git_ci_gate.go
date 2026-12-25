@@ -479,6 +479,9 @@ type ciGateJob struct {
 	// onDecided runs when the gate ended with a final skip, so the trigger can remember the commit.
 	onDecided func()
 	run       func(ctx context.Context)
+	// hadSource and onSavedBranch are set at the start and say what sourceMovedReason compares.
+	hadSource     bool
+	onSavedBranch bool
 }
 
 // startGatedJob acknowledges now and waits for CI in the background, so the
@@ -487,6 +490,9 @@ func (rt *Router) startGatedJob(ctx context.Context, job ciGateJob) (int, string
 	if job.source == "" {
 		job.source = store.DeployAttemptSourceWebhook
 	}
+	saved, err := rt.gitSources.GetGitSource(ctx, job.name)
+	job.hadSource = !errors.Is(err, store.ErrGitSourceNotFound)
+	job.onSavedBranch = err == nil && gateRef(saved.Branch) == job.ref
 	bg, _ := withWebhookOutcome(context.WithoutCancel(ctx))
 	gctx, cancel := context.WithCancelCause(bg)
 	tracker := rt.ciGates()
@@ -589,10 +595,34 @@ func (rt *Router) runGatedJob(gctx, bg context.Context, tracker *ciGateTracker, 
 		rt.skipForCIGate(bg, job.name, job.gateSHA, errCIGateSuperseded.Error(), job.source)
 		return
 	}
+	if reason := rt.sourceMovedReason(bg, job); reason != "" {
+		rt.skipForCIGate(bg, job.name, job.gateSHA, reason, job.source)
+		return
+	}
 	job.run(bg)
 	if o := webhookOutcomeFrom(bg); o != nil && o.AttemptID != "" {
 		rt.kickDeployQueue(bg)
 	}
+}
+
+// sourceMovedReason says why a finished wait must not deploy: its commit belongs to an address
+// or branch the app no longer uses. A deploy of another branch picked on purpose keeps running.
+func (rt *Router) sourceMovedReason(ctx context.Context, job ciGateJob) string {
+	if !job.hadSource {
+		return ""
+	}
+	cur, err := rt.gitSources.GetGitSource(ctx, job.name)
+	switch {
+	case errors.Is(err, store.ErrGitSourceNotFound):
+		return "the repository was disconnected while CI ran"
+	case err != nil:
+		return "the git source could not be read"
+	case !sameRepoURL(cur.RepoURL, job.gs.RepoURL):
+		return "the repository address changed while CI ran"
+	case job.onSavedBranch && gateRef(cur.Branch) != job.ref:
+		return "the deploy branch changed while CI ran"
+	}
+	return ""
 }
 
 // startGatedBranchDeploy gates a deploy of a branch head that a schedule, build
@@ -689,7 +719,10 @@ func (rt *Router) tagPinner(name string, gs store.GitSource, tag string, pinned 
 		if !ciGateHTTPS(gs.RepoURL) {
 			return "", &cigate.TerminalError{Reason: msgCIProviderUnreadable}
 		}
-		token, err := rt.resolveGitSourceDeployToken(c, name)
+		token, _, err := rt.deployCredentialAt(c, name, gs.RepoURL)
+		if errors.Is(err, errGitSourceMoved) {
+			return "", &cigate.TerminalError{Reason: err.Error()}
+		}
 		if err != nil {
 			return "", fmt.Errorf("resolve deploy token: %w", err)
 		}

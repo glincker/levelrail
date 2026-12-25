@@ -355,6 +355,18 @@ func (c *Client) InspectExitState(ctx context.Context, name string) (*ExitState,
 	}, nil
 }
 
+// ContainerStopSignal is the signal name is stopped with, "" for the default.
+func (c *Client) ContainerStopSignal(ctx context.Context, name string) (string, error) {
+	resp, err := c.cli.ContainerInspect(ctx, name)
+	if err != nil {
+		return "", fmt.Errorf("docker: inspect %q: %w", name, err)
+	}
+	if resp.Config == nil {
+		return "", nil
+	}
+	return resp.Config.StopSignal, nil
+}
+
 // ListByPrefix implements Runtime. Deliberately NOT scoped to this
 // Client's own instance label, unlike InspectByName: GET
 // /api/v1/system/containers (internal/api's handleListContainers) calls
@@ -1608,7 +1620,7 @@ func eventTime(msg events.Message) time.Time {
 }
 
 // lifecycleActions are the daemon actions mapAction understands.
-var lifecycleActions = []string{"start", "die", "stop", "oom"}
+var lifecycleActions = []string{"start", "die", "stop", "oom", "kill"}
 
 func mapAction(a events.Action) EventAction {
 	switch string(a) {
@@ -1618,6 +1630,8 @@ func mapAction(a events.Action) EventAction {
 		return EventDie
 	case "stop":
 		return EventStop
+	case "kill":
+		return EventKill
 	case "oom":
 		return EventOOM
 	default:

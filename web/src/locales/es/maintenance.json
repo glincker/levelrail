@@ -165,7 +165,12 @@
     "sectionLabel": "Silencios",
     "emptyTitle": "No hay silencios activos",
     "emptyDescription": "Silencia una alerta desde su fila, o crea aquí un silencio para un cambio planificado.",
-    "createdByWindow": "Mantenimiento programado"
+    "createdByWindow": "Mantenimiento programado",
+    "covers": "Reglas de alerta que esto silencia ahora: {{total}}",
+    "needsRoot": "Esto silencia más que las apps que puedes cambiar, así que necesita el permiso root. Indica las apps que quieres silenciar.",
+    "needsWrite": "Solo puedes silenciar alertas de apps que puedes cambiar.",
+    "broad": "Amplio",
+    "windowNeedsRoot": "Una ventana para todo o para nodos completos necesita el permiso root."
   },
   "quietBadge": "Alertas en silencio",
   "linkedDomain": "Pertenece al mantenimiento de {{domain}}. Cámbialo allí.",

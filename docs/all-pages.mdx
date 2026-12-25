@@ -177,6 +177,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Protected apps](/protected-apps): What protecting an app stops, what stays allowed, and how to unprotect it.
 - [Publish lock](/publish-lock): Lock publishing on an app so what is live stays exactly as it is. New builds still run and finish, but wait as held builds until you publish them.
 - [Deploy failures](/deploy-failures): The structured failure object every failed or blocked deploy carries, and what each failure code means.
+- [Language versions](/language-versions): Find apps on a language or base image past end of life and open the pull request that moves them.
 - [Status reasons](/status-reasons): Every reason a deploy can fail its gate or be rolled back, what it means and the next step.
 - [Deploying through git host outages](/git-host-outages): What still deploys when GitHub, GitLab or your own git server is down, how the source cache works, and how to deploy from it.
 - [Deploy trace](/deploy-trace): The step-by-step pipeline every deploy records, with or without a build, and how to read it in the dashboard, the CLI and the log stream.
@@ -242,12 +243,14 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [App names in Pi-hole, AdGuard Home or Technitium](/lan-dns): Write app names into the DNS server on your own network, so every device at home opens an app by name. No public domain and no DNS entry by hand.
 - [DNS zones and records](/dns): Manage DNS zones and records at Cloudflare, Route53 or Google Cloud DNS, move name servers, verify delegation and propagation, and serve wildcard subdomains.
 - [DNS zones and nameserver delegation](/dns-zones): Check that your registrar points a domain at the nameservers of its DNS zone, and what each delegation state means.
+- [dns-leftovers](/dns-leftovers)
 - [DNS query visibility (beta)](/dns-visibility): See which app asks the mesh DNS server for which name, with per-app counters, a bounded in-memory log and three privacy levels. Off by default.
 - [Egress dry run (beta)](/egress-dry-run): See which names an app asked the mesh DNS server for that its egress allowlist would deny, before you rely on the allowlist. Read only, nothing is enforced.
 - [Mesh DNS on the bridge gateways (beta)](/mesh-dns): Let app containers on this node resolve through the mesh DNS server, with the firewall rule and checks it needs. Off by default.
 - [Mail DNS](/mail-dns): Build, review, apply and check the DNS records a domain needs for email, for your own mail server or an external provider. Add-only by default.
-- [Mail server template](/mail-template): Install the mox mail server as a one-click template, with private admin ports, your own certificate, optional relay mode and backup notes.
+- [Mail server template](/mail-template): Install the mox mail server as a one-click template, with private admin ports, a free certificate that renews itself or your own, optional relay mode and backup notes.
 - [Mailboxes, aliases and the mail queue](/mail-mailboxes): Create team owned mailboxes on the mox mail server, suspend and reset them, forward addresses with aliases, and hold or release outgoing mail.
+- [Mail that does not arrive](/mail-delivery): See why queued mail is stuck, fix DNS records, reverse name or port 25, then send it again or give up in one step.
 - [Mail backup and restore](/mail-backup): Back up, verify and restore the mox mail server from the Mail page, the CLI or the API. Everything here needs the experimental mail module.
 - [Mail storage](/mail-storage): Each mail service brings its own S3 compatible bucket for backups, mailbox archives and exports. Mailbox addresses appear only as hashes in keys.
 - [Diagnose a domain](/domain-diagnosis): Find out why a domain is not working, see the exact DNS record to create, and fix it from the dashboard, the CLI or the API.
@@ -366,6 +369,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Host firewall](/host-firewall): Manage allow and deny rules for the control plane host's ufw firewall from the dashboard, CLI or API, with a lockout guard against blocking essential ports.
 - [Exposure audit](/exposure-audit): Find which published container ports are reachable from the internet, why ufw does not cover them, and how to restrict one with a reversible allow-list.
 - [Container changes](/container-changes): See which files changed inside a running app container since it started from its image, with executables, system files and credential files flagged.
+- [Keep files an app writes inside its container](/keep-app-data): Find apps that store files outside a volume, where the next deploy deletes them, and move those files onto a new volume with one button or one command.
 - [Image signing](/image-signing): Check cosign key pair signatures before a deploy, per project, with off, warn and enforce modes and a dry verify command.
 - [Workload identity for running apps](/workload-identity): Give a running app signed OIDC tokens as files, so it reaches AWS, GCP, Azure or Vault with no stored secret.
 - [Credential broker](/credential-broker): Let an app call an API without ever holding the key. A small proxy next to the app adds the header from a stored secret, only for the host you allow.
@@ -425,6 +429,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Observability: metrics, logs, and alerts](/observability): Node-local metrics, logs, and alerts with federated queries, no central ingestion.
 - [Log archive](/log-archive): Ship container logs to a storage destination as gzip compressed NDJSON on a schedule, per app or for every app, so logs outlive the node-local store.
 - [Alert rules and notification channels](/alert-rules-and-channels): Create alert rules, silence noise, review alert history, set SLO burn-rate alerts and send notifications to email, Slack, Discord, webhooks or push.
+- [On-call schedules](/on-call): Rotate who is paged, escalate unacknowledged alerts, and check that a page will reach someone.
 - [Metrics, capacity forecast and retention](/metrics-reference): Which metrics are collected, request metrics, route and referrer breakdowns, fleet capacity forecast, health score, rollups, retention and delivery metrics.
 - [Export logs, metrics and traces](/telemetry-export): Send telemetry to Grafana, Datadog, Axiom, Honeycomb, Better Stack or any OTLP endpoint, set up log drains, view traces and database slow queries.
 - [Observability API and CLI reference](/observability-api): Endpoints and levelrail-cli commands for metrics, logs, alert rules, notification channels and the current scope of node-local observability.
@@ -560,12 +565,12 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Terminal UI](/cli-tui): Run Levelrail from the terminal with a live, keyboard-driven UI for apps, databases, deploys, nodes, domains, alerts and backups.
 - [Environment variables](/environment-variables): Reference for operator-facing APP_ environment variables not covered on feature pages, with defaults, units, and which component reads each one.
 - [Runtime settings](/runtime-settings): Find a runtime setting by area and key prefix, and change it from the dashboard or CLI.
-- [Security runtime settings](/runtime-settings-security): The 297 runtime settings in the Security area, with defaults, ranges and environment seed variables.
-- [Networking runtime settings](/runtime-settings-networking): The 242 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
-- [Deploys runtime settings](/runtime-settings-deploys): The 625 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
-- [Observability runtime settings](/runtime-settings-observability): The 502 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
-- [Data retention runtime settings](/runtime-settings-data-retention): The 138 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
-- [Experimental runtime settings](/runtime-settings-experimental): The 96 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
+- [Security runtime settings](/runtime-settings-security): The 309 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+- [Networking runtime settings](/runtime-settings-networking): The 265 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+- [Deploys runtime settings](/runtime-settings-deploys): The 653 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+- [Observability runtime settings](/runtime-settings-observability): The 553 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+- [Data retention runtime settings](/runtime-settings-data-retention): The 154 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+- [Experimental runtime settings](/runtime-settings-experimental): The 97 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
 - [API getting started: your first call](/api-getting-started): Point a client at your own control plane, check it is reachable, confirm who the token belongs to, and make the first authenticated call with curl or the CLI.
 - [API authentication: tokens and abilities](/api-authentication): Create a scoped API token, send it as a bearer credential from curl or the CLI, choose its abilities, and set its expiry and revocation.
 - [API recipes: apps, deploys, domains, DNS and health](/api-recipes): Five working recipes for the Levelrail API (list apps, create and deploy an app, read domains, list DNS records, check health) with curl and CLI examples.
@@ -581,7 +586,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [SDKs](/sdks): Go and Python clients for the Levelrail control plane API, with scoped tokens, cursor pagination, the change stream and deploy helpers.
 - [Mobile API](/mobile-api): Pair a phone with the control plane: one-time pairing codes, scoped device tokens, revocation, and the single round trip overview endpoint.
 - [Plugins](/plugins): Run signed, operator-approved plugins in locked-down containers. The first release supports notification channels.
-- [Publishing plugins](/plugin-publishing): Sign a plugin, make a marketplace index entry and sign an index, all offline.
+- [Publishing plugins](/plugin-publishing): Make a plugin, sign it and publish your own signed index with the CLI, all offline.
 - [First-party plugins](/plugins-first-party): Notification channel plugins for services the built-in channels do not cover, built on the same public contract as any third-party plugin.
 - [MCP tool surface](/mcp-tool-surface): Estimated model context cost of the Levelrail MCP tool list, by toolset, so you can choose which toolsets to enable.
 - [Agent tooling audit](/agent-tooling-audit): Size, overlap and annotation audit of the levelrail-mcp tool surface, with the token budget test that keeps it from regressing.

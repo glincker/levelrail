@@ -32,6 +32,10 @@ func (rt *Router) refuseIfProtected(w http.ResponseWriter, r *http.Request, name
 	if p == nil {
 		return false
 	}
+	if p.Held {
+		writeCodedError(w, http.StatusConflict, "files_held", p.Reason)
+		return true
+	}
 	writeError(w, http.StatusLocked, "app is protected: "+p.Reason+"; unprotect it first (CLI: apps unprotect "+name+")")
 	return true
 }
@@ -49,6 +53,9 @@ func (rt *Router) writeProtection(w http.ResponseWriter, r *http.Request, st app
 	if err != nil {
 		rt.internalError(w, "api: get app protection failed", err, slog.String("name", name))
 		return
+	}
+	if p != nil && p.Held {
+		p = nil
 	}
 	writeJSON(w, http.StatusOK, appProtectionResource{Protected: p != nil, Protection: p})
 }

@@ -12,11 +12,14 @@ Usage:
   levelrail-cli network mesh enable [flags]     turn the WireGuard mesh on (applies after a control plane restart)
   levelrail-cli network mesh disable [flags]    turn the mesh off; --force when other nodes are enrolled
   levelrail-cli network mesh set-address <host> [flags]  set the address agents dial (applies now; "default" clears it)
+  levelrail-cli network mesh addresses [flags]  list which address each server dials, and the old ones still accepted
+  levelrail-cli network mesh addresses add <host> [flags]  accept one more old address, for servers cut off by a change
+  levelrail-cli network mesh addresses forget <host> [--force] [flags]  stop accepting an old address
 ```
 
 ## levelrail-cli network mesh
 
-Subcommands: disable, enable, set-address, status
+Subcommands: addresses, disable, enable, set-address, status
 
 ```
 Usage:
@@ -24,5 +27,31 @@ Usage:
   levelrail-cli network mesh enable [flags]     turn the WireGuard mesh on (applies after a control plane restart)
   levelrail-cli network mesh disable [flags]    turn the mesh off; --force when other nodes are enrolled
   levelrail-cli network mesh set-address <host> [flags]  set the address agents dial (applies now; "default" clears it)
+  levelrail-cli network mesh addresses [flags]  list which address each server dials, and the old ones still accepted
+  levelrail-cli network mesh addresses add <host> [flags]  accept one more old address, for servers cut off by a change
+  levelrail-cli network mesh addresses forget <host> [--force] [flags]  stop accepting an old address
+```
+
+## levelrail-cli network mesh addresses
+
+Subcommands: add, forget
+
+```
+Usage:
+  levelrail-cli network mesh addresses [flags]
+
+Flags:
+  -api-url string
+    	control plane API base URL (overrides LEVELRAIL_API_URL or APP_API_URL and the credentials file, default http://localhost:8080)
+  -json
+    	print the addresses as JSON to stdout and nothing else
+  -output string
+    	output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
+  -profile string
+    	named credentials profile to read (overrides APP_PROFILE, default "default")
+  -query string
+    	JMESPath expression to filter the result before printing (e.g. "[?status=='running'].name")
+  -token string
+    	API token (overrides LEVELRAIL_TOKEN or APP_API_TOKEN and the credentials file)
 ```
 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CircleCheckGlassIcon,
@@ -8,7 +8,6 @@ import {
   WrenchGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { StatusBadge } from '@/components/ui/status-badge'
 import {
   Table,
@@ -21,13 +20,24 @@ import {
 import { toast } from '@/components/ui/toast'
 import {
   usePluginAction,
-  useRemovePlugin,
   useRestartPlugin,
   type Plugin,
 } from '../../queries/plugins'
+import type { PluginStopAction } from '../../queries/pluginUses'
+import type { PluginWithSettings } from '../../queries/pluginConfig'
 import { EgressDenials } from './EgressDenials'
 import { DnsProviderControls } from './DnsProviderControls'
 import { VerificationBadge } from './PluginReview'
+
+const PluginUsesDialog = lazy(() =>
+  import('./PluginUsesDialog').then((m) => ({ default: m.PluginUsesDialog })),
+)
+
+const PluginConfigDialog = lazy(() =>
+  import('./PluginConfigDialog').then((m) => ({
+    default: m.PluginConfigDialog,
+  })),
+)
 
 function StateBadge({ plugin }: Readonly<{ plugin: Plugin }>) {
   const { t } = useTranslation('plugins')
@@ -95,17 +105,20 @@ export function PluginTable({
   onUpgrade,
   onTrustKeys,
 }: Readonly<{
-  plugins: Plugin[]
+  plugins: PluginWithSettings[]
   onReview: (p: Plugin) => void
   onUpgrade: (p: Plugin) => void
   onTrustKeys: () => void
 }>) {
   const { t } = useTranslation('plugins')
+  const { t: tc } = useTranslation('pluginConfig')
+  const [configuring, setConfiguring] = useState<string | null>(null)
   const enable = usePluginAction('enable')
-  const disable = usePluginAction('disable')
-  const remove = useRemovePlugin()
   const restart = useRestartPlugin()
-  const [target, setTarget] = useState<Plugin | null>(null)
+  const [leaving, setLeaving] = useState<{
+    name: string
+    action: PluginStopAction
+  } | null>(null)
   const fail = (error: unknown) =>
     toast.add({
       type: 'error',
@@ -156,6 +169,11 @@ export function PluginTable({
                 </TableCell>
                 <TableCell>
                   <StateBadge plugin={p} />
+                  {p.needs_settings?.length ? (
+                    <p className="mt-1 text-xs break-all text-destructive">
+                      {tc('needsSettings')}: {p.needs_settings.join(', ')}
+                    </p>
+                  ) : null}
                 </TableCell>
                 <TableCell>
                   <Abilities list={p.requested_abilities} />
@@ -231,19 +249,21 @@ export function PluginTable({
                       type="button"
                       size="sm"
                       variant="outline"
-                      disabled={disable.isPending}
                       onClick={() =>
-                        disable.mutate(p.name, {
-                          onSuccess: () =>
-                            toast.add({
-                              type: 'success',
-                              title: t('actions.disabled', { name: p.name }),
-                            }),
-                          onError: fail,
-                        })
+                        setLeaving({ name: p.name, action: 'disable' })
                       }
                     >
                       {t('actions.disable')}
+                    </Button>
+                  ) : null}
+                  {p.state !== 'removing' ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={p.needs_settings?.length ? 'default' : 'outline'}
+                      onClick={() => setConfiguring(p.name)}
+                    >
+                      {tc('configure')}
                     </Button>
                   ) : null}
                   {p.state !== 'removing' ? (
@@ -260,7 +280,9 @@ export function PluginTable({
                     type="button"
                     size="sm"
                     variant="outline"
-                    onClick={() => setTarget(p)}
+                    onClick={() =>
+                      setLeaving({ name: p.name, action: 'remove' })
+                    }
                   >
                     {t('actions.uninstall')}
                   </Button>
@@ -270,30 +292,19 @@ export function PluginTable({
           })}
         </TableBody>
       </Table>
-      <ConfirmDialog
-        open={target !== null}
-        onOpenChange={(open) => {
-          if (!open) setTarget(null)
-        }}
-        title={t('remove.title', { name: target?.name ?? '' })}
-        description={t('remove.description')}
-        confirmLabel={t('remove.confirm')}
-        tone="destructive"
-        pending={remove.isPending}
-        error={remove.error?.message ?? null}
-        onConfirm={() => {
-          if (!target) return
-          remove.mutate(target.name, {
-            onSuccess: () => {
-              toast.add({
-                type: 'success',
-                title: t('actions.removed', { name: target.name }),
-              })
-              setTarget(null)
-            },
-          })
-        }}
-      />
+      {configuring ? (
+        <Suspense fallback={null}>
+          <PluginConfigDialog
+            name={configuring}
+            onClose={() => setConfiguring(null)}
+          />
+        </Suspense>
+      ) : null}
+      {leaving ? (
+        <Suspense fallback={null}>
+          <PluginUsesDialog {...leaving} onClose={() => setLeaving(null)} />
+        </Suspense>
+      ) : null}
     </>
   )
 }

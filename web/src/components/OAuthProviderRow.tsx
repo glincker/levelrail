@@ -22,6 +22,7 @@ import {
   SheetTitle,
 } from './ui/sheet'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useServerBase } from '../lib/serverAddress'
 
 const STATE_BADGE = {
   connected: 'success',
@@ -38,7 +39,8 @@ export function OAuthProviderRow({
   const { t } = useTranslation(['settings', 'settingsSections'])
   const [open, setOpen] = useState(false)
   const state = connectionState(settings)
-  const callback = callbackUrl(window.location.origin, settings.provider)
+  const { base } = useServerBase()
+  const callback = callbackUrl(base, settings.provider)
   const label = t(`oauthPage.providers.${settings.provider}`, {
     defaultValue: settings.provider,
   })

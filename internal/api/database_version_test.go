@@ -32,6 +32,9 @@ func TestCheckVersionChange(t *testing.T) {
 		{"plain to pgvector refused", store.EnginePostgres, "17", "17-pgvector", "plain and pgvector"},
 		{"pgvector to plain refused", store.EnginePostgres, "17-pgvector", "17", "plain and pgvector"},
 		{"pgvector major refused", store.EnginePostgres, "16-pgvector", "17-pgvector", "major version"},
+		{"debian to alpine refused", store.EnginePostgres, "17", "17-alpine", "Alpine"},
+		{"alpine to debian refused", store.EnginePostgres, "17-alpine", "17.4", "Alpine"},
+		{"alpine patch", store.EnginePostgres, "17-alpine", "17.4-alpine", ""},
 		{"malformed variant", store.EnginePostgres, "16", "16.4-pgvector", "not a valid pgvector"},
 		{"variant on mysql", store.EngineMySQL, "8", "16-pgvector", "only available for the postgres"},
 	}

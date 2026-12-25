@@ -1,0 +1,58 @@
+{
+  "title": "连接",
+  "description": "这些变量使用无法访问的地址调用其他应用。",
+  "check": "检查",
+  "fix": "修复",
+  "fixed": "已修复 {{app}} 中的地址。",
+  "rebuildNeeded": "已保存 {{app}} 中的地址。请重新构建应用以使其生效。",
+  "rebuildMaybe": "已保存 {{app}} 中的地址。如果该值已构建到应用中，可能需要重新构建。",
+  "checkAgain": "这两个应用现在可以互相访问。请重新检查端口。",
+  "notFixed": "{{app}} 中的地址未更改。",
+  "ruleNotApplied": "无法应用私有网络，因此已移除规则，{{app}} 未更改。原因可能是其他应用：请查看 私有网络。",
+  "notReadable": "{{app}}：{{key}} 是密钥，因此未检查。",
+  "alsoNotConnected": "此外，这两个应用之间没有连接。",
+  "checks": {
+    "ok": "连接正常",
+    "failed": "连接失败",
+    "not_checked": "未检查"
+  },
+  "problems": {
+    "target_stopped": "{{app}} 在 {{key}} 中调用 {{address}}，但 {{target}} 已停止。",
+    "browser_internal": "{{app}} 在 {{key}} 中填写了 {{address}}，访问者的浏览器无法访问它。",
+    "loopback": "{{app}} 在 {{key}} 中调用 {{address}}，在容器内这指向 {{app}} 自身。",
+    "other_server": "{{app}} 在 {{key}} 中调用 {{address}}，但 {{target}} 运行在另一台服务器上。",
+    "unknown_name": "{{app}} 在 {{key}} 中调用 {{address}}，但没有可访问的应用使用该名称。",
+    "wrong_port": "{{app}} 在 {{key}} 中调用 {{address}}，但 {{target}} 监听的是其他端口。",
+    "not_connected": "{{app}} 在 {{key}} 中调用 {{address}}，但它与 {{target}} 没有连接。",
+    "public_domain": "{{app}} 在 {{key}} 中使用了 {{target}} 的公开地址，尽管二者运行在一起。"
+  },
+  "noFix": {
+    "browser_no_domain": "请先为目标应用配置公开域名",
+    "ambiguous_target": "匹配到多个应用：请手动编辑",
+    "no_target": "没有匹配的应用：请手动编辑",
+    "target_stopped": "请启动目标应用",
+    "hint_only": "保持现状即可",
+    "no_name": "没有可用的内部名称",
+    "mesh_off": "请先开启网格 DNS",
+    "no_published_port": "目标应用未发布其他服务器可访问的端口",
+    "mesh_hidden": "目标应用已与网格隔离",
+    "networks_off": "专用网络不可用",
+    "connection_works": "连接正常",
+    "check_first": "请先运行检查：检查失败后才能修复",
+    "host_network": "使用主机网络时无法自动修复"
+  },
+  "dialog": {
+    "title": "修复 {{app}} 中的地址",
+    "cancel": "取消",
+    "apply": "应用修复",
+    "planning": "正在生成计划...",
+    "old": "当前",
+    "new": "修改后",
+    "rule": "允许 {{from}} 与 {{to}} 互相访问。",
+    "restart": "{{app}} 将重启。",
+    "rebuild": "该值已构建到 {{app}} 中，因此重新构建后才会生效。",
+    "ruleOnly": "端口保持不变。之后请重新检查。",
+    "needsRoot": "添加放行规则需要 root 权限，因此不会做任何更改。请让管理员运行此命令。",
+    "targetNotWritable": "你无权修改目标应用，因此不会做任何更改。"
+  }
+}

@@ -3,10 +3,12 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // volumeRestoreContext is a detached context carrying the restore settings in force now.
@@ -27,7 +29,11 @@ func (rt *Router) stopAppForRestore(ctx context.Context, name string) (func(cont
 		return nil, err
 	}
 	if svc.Suspended {
-		return keepStopped, nil
+		if rt.execRuntime == nil {
+			return keepStopped, nil
+		}
+		// An earlier restore that a restart cut off may still be writing.
+		return keepStopped, rt.endVolumeWriters(ctx, *svc, svc.NodeID)
 	}
 	if rt.execRuntime == nil {
 		return nil, errors.New("this control plane cannot stop apps (no node runtime resolver), stop the app first")
@@ -53,9 +59,31 @@ func (rt *Router) resumeStoppedApp(ctx context.Context, name string) error {
 	if err := backup.CheckNoImport(name); err != nil {
 		return err
 	}
-	if err := rt.apps.UpdateServiceSuspended(ctx, name, false); err != nil {
+	// Only the work that holds the app calls this, so its own row must not refuse the start.
+	if err := rt.apps.UpdateServiceSuspended(store.WithVolumeWorkStart(ctx), name, false); err != nil {
 		return err
 	}
 	rt.nudgeReconciler()
+	return nil
+}
+
+// endVolumeWriters ends the containers a cut off restore or move left writing into the volumes of svc on nodes.
+func (rt *Router) endVolumeWriters(ctx context.Context, svc store.DesiredService, nodes ...string) error {
+	volumes := make([]string, 0, len(svc.Volumes))
+	for _, v := range svc.Volumes {
+		volumes = append(volumes, v.Name)
+	}
+	if len(volumes) == 0 {
+		return nil
+	}
+	for _, node := range nodes {
+		runtime, err := rt.execRuntime(node)
+		if err == nil {
+			err = backup.EndVolumeWriters(ctx, runtime, volumes)
+		}
+		if err != nil {
+			return fmt.Errorf("a restore or move from before the restart may still write into the volumes and could not be ended: %w", err)
+		}
+	}
 	return nil
 }

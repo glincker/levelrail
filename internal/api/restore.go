@@ -48,6 +48,10 @@ type restoreHistoryResource struct {
 }
 
 func toRestoreHistoryResource(h store.RestoreHistory) restoreHistoryResource {
+	if h.Status == store.BackupStatusRunning {
+		// A running row holds a note for the next start, not an error.
+		h.Error = ""
+	}
 	return restoreHistoryResource{
 		ID:              h.ID,
 		DatabaseName:    h.DatabaseName,

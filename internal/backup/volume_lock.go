@@ -100,6 +100,14 @@ func (r *Runner) VolumeBackupRunning(service, volume string) bool {
 // recordVolumeBusy still writes a failed row, because the manual trigger has
 // already handed its history ID to the caller.
 func (r *Runner) recordVolumeBusy(ctx context.Context, historyID, service, volume, targetID string) error {
+	if err := r.RecordVolumeNotRun(ctx, historyID, service, volume, targetID, ErrVolumeBackupBusy.Error()); err != nil {
+		return err
+	}
+	return ErrVolumeBackupBusy
+}
+
+// RecordVolumeNotRun writes a failed row for a backup that was not attempted, so its reason is in the backup history.
+func (r *Runner) RecordVolumeNotRun(ctx context.Context, historyID, service, volume, targetID, reason string) error {
 	now := r.now().UTC().Format(time.RFC3339)
 	if err := r.Store.StartBackupHistory(ctx, store.BackupHistory{
 		ID: historyID, ResourceKind: store.BackupResourceKindVolume, ServiceName: service, VolumeName: volume,
@@ -107,10 +115,10 @@ func (r *Runner) recordVolumeBusy(ctx context.Context, historyID, service, volum
 	}); err != nil {
 		return fmt.Errorf("backup: start history %q: %w", historyID, err)
 	}
-	if err := r.Store.FinishBackupHistory(ctx, historyID, store.BackupStatusFailed, 0, "", ErrVolumeBackupBusy.Error(), now); err != nil {
+	if err := r.Store.FinishBackupHistory(ctx, historyID, store.BackupStatusFailed, 0, "", reason, now); err != nil {
 		return fmt.Errorf("backup: finish history %q: %w", historyID, err)
 	}
-	return ErrVolumeBackupBusy
+	return nil
 }
 
 // HookOutputStore keeps a failing hook's masked output apart from the

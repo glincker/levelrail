@@ -488,7 +488,7 @@ func (rt *Router) restartForBoundChange(ctx context.Context, s *store.DesiredSer
 	if s.Suspended {
 		return false
 	}
-	if err := rt.apps.RestartService(ctx, s.Name); err != nil {
+	if err := rt.restartKeepingPending(ctx, s.Name); err != nil {
 		if !errors.Is(err, store.ErrServiceNotFound) {
 			rt.logger.Warn("api: restart after bound env change failed", slog.String("name", s.Name), slog.String("error", err.Error()))
 		}

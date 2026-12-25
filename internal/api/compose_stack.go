@@ -360,7 +360,7 @@ func (rt *Router) handleRedeployCompose(w http.ResponseWriter, r *http.Request) 
 		if req.Service != "" && s.Name != appID+"-"+req.Service {
 			continue
 		}
-		if err := rt.apps.RestartService(r.Context(), s.Name); err != nil {
+		if err := rt.restartRequested(r.Context(), s.Name, s.Suspended); err != nil {
 			rt.internalError(w, "api: compose: redeploy service failed", err, slog.String("service", s.Name))
 			return
 		}

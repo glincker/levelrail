@@ -12,6 +12,9 @@ func runAppsStart(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps start", "print the app as JSON to stdout and nothing else", stderr)
 	var queueOffline bool
 	fs.BoolVar(&queueOffline, "queue-while-offline", false, "if the app's node is offline, record the change as pending and apply it when the node returns (default: refuse)")
+	var release, yes bool
+	fs.BoolVar(&release, "release-changes", false, "also release the saved changes, without approval (admin only)")
+	fs.BoolVar(&yes, "yes", false, "with --release-changes, skip the question")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsStartUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -24,9 +27,25 @@ func runAppsStart(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return exitUsage
 	}
 
+	if release && queueOffline {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--release-changes and --queue-while-offline cannot be used together"))
+	}
+
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	started, err := appAction(context.Background(), client, name, "start", queueOffline, func() (apiclient.AppResource, error) { return client.StartApp(context.Background(), name) })
+	start := func() (apiclient.AppResource, error) { return client.StartApp(context.Background(), name) }
+	if release {
+		plan, err := confirmReleasePlan(context.Background(), client, name, yes, stderr)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("start app %q: %w", name, err))
+		}
+		if plan != "" {
+			start = func() (apiclient.AppResource, error) {
+				return client.StartAppReleasing(context.Background(), name, plan)
+			}
+		}
+	}
+	started, err := appAction(context.Background(), client, name, "start", queueOffline, start)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start app %q: %w", name, err))
 	}
@@ -36,6 +55,9 @@ func runAppsStart(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		if started.ReleasedSavedChanges {
 			_, _ = fmt.Fprintln(stderr, "its saved changes were released without approval")
 		}
+		if started.StartedOnRelease {
+			_, _ = fmt.Fprintf(stderr, "it starts with the settings of its last release; %d saved change(s) still wait for a deploy (see: %s apps inspect %s pending-changes)\n", started.SavedChangesWaiting, prog, started.Name)
+		}
 		printAppHuman(stdout, started)
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
@@ -44,17 +66,39 @@ func runAppsStart(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	return exitOK
 }
 
+// confirmReleasePlan shows which saved changes a releasing start makes live and returns the plan that binds the
+// start to them. An empty plan means the server keeps no released settings to choose from.
+func confirmReleasePlan(ctx context.Context, client *Client, name string, yes bool, stderr io.Writer) (string, error) {
+	pending, err := client.GetPendingChanges(ctx, name)
+	if err != nil {
+		return "", err
+	}
+	rel := pending.Released
+	if rel == nil {
+		return "", nil
+	}
+	if !rel.CanRelease {
+		return "", newValidationError("releasing saved changes without approval needs an admin (root) token; without --release-changes the app starts with its last released settings")
+	}
+	_, _ = fmt.Fprintf(stderr, "%s\nreleases now: %s\n", rel.Message, describePendingChanges(apiclient.PendingChanges{Changes: rel.Changes}))
+	return rel.Plan, confirmAction(stdinSource, stderr, fmt.Sprintf("Release these changes of %s without approval and start it", name), yes, "--yes")
+}
+
 func appsStartUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps start <name> [flags]
 
 Starts an app previously stopped with "%[1]s apps stop <name>".
 
-In an environment that needs deploy approval, an app with saved changes is
-not started: deploy it, and the approved deploy starts it. An admin (root)
-can start it, which releases the saved changes.
+In an environment that needs deploy approval, an app with saved changes starts
+with the settings of its last release and the changes keep waiting for a
+deploy. --release-changes shows the changes and releases them too (admin only).
+An app that was never deployed since released settings are kept is refused
+instead, and an admin start releases its changes.
 
 Flags:
+  --release-changes       also release the saved changes, without approval (admin only)
+  --yes                   with --release-changes, skip the question
   --queue-while-offline   if the app's node is offline, record the change as pending (default: refuse)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)

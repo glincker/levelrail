@@ -2,16 +2,21 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
+	"os"
 	"time"
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/dbcollation"
 	"github.com/glincker/levelrail/internal/dbupgrade"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/reconcile/database"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -48,6 +53,7 @@ func startDatabaseUpgrades(ctx context.Context, logger *slog.Logger, db *store.D
 		Store: db, Runtime: rt, Catalog: catalog, Logger: logger, Started: time.Now(),
 		Notifier:      dbupgrade.ChannelNotifier{Channels: alertingDB, Sender: dispatcher},
 		HealthTimeout: dbupgrade.DurationFromEnv(dbupgrade.EnvHealthTimeout, dbupgrade.DefaultHealthTimeout, logger),
+		CheckIndexes:  indexNote(databaseRuntime(db, client, registry), runtimesettings.New(db, os.LookupEnv)),
 		ServerWait:    dbupgrade.DurationFromEnv(dbupgrade.EnvServerWait, dbupgrade.DefaultServerWait, logger),
 		ServerGiveUp:  dbupgrade.DurationFromEnv(dbupgrade.EnvServerGiveUp, dbupgrade.DefaultServerGiveUp, logger),
 	}
@@ -55,6 +61,9 @@ func startDatabaseUpgrades(ctx context.Context, logger *slog.Logger, db *store.D
 		Store: db, Runner: runner, Advisor: advisor, Logger: logger,
 		MinWindowRemaining: dbupgrade.DurationFromEnv(dbupgrade.EnvMinWindowRemaining, dbupgrade.DefaultMinWindowRemaining, logger),
 		Unreachable: func(ctx context.Context, d store.DesiredDatabase) string {
+			if backup.CheckNoImport(backup.DatabaseBusyKey(d.Name)) != nil {
+				return "another job works on this database (a restore, import or index rebuild), wait for it to finish"
+			}
 			if _, _, err := rt.Server(d.NodeID); err == nil {
 				return ""
 			}
@@ -80,6 +89,23 @@ func startDatabaseUpgrades(ctx context.Context, logger *slog.Logger, db *store.D
 	refresher := &dbupgrade.Refresher{Catalog: catalog, Lister: dbupgrade.DockerHubLister{}, Logger: logger,
 		FirstDelay: dbupgrade.DurationFromEnv(envRefreshFirstDelay, defaultRefreshFirstDelay, logger)}
 	go refresher.Run(ctx, dbupgrade.RefreshIntervalFromEnv(logger))
+}
+
+// indexNote checks a database right after its image changed, so the upgrade record says what is left to do.
+func indexNote(client *dbRuntime, settings *runtimesettings.Service) func(context.Context, string) (string, error) {
+	return func(ctx context.Context, name string) (string, error) {
+		limit := settings.DBCollation(ctx).ReadLimit
+		ctx, cancel := context.WithTimeout(ctx, limit)
+		defer cancel()
+		state, err := client.InspectByName(ctx, database.ContainerName(name))
+		if err != nil {
+			return "", fmt.Errorf("inspect database container: %w", err)
+		}
+		if state == nil {
+			return "", errors.New("the database has no container")
+		}
+		return dbcollation.Note(ctx, client, state.ID, name, limit)
+	}
 }
 
 // upgradeServer resolves a database's node to its own Docker. A remote session is returned as is,

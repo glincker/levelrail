@@ -32,6 +32,9 @@ func (c *Controller) initDefaultTimeout(ctx context.Context) time.Duration {
 // app container is created or started. The first failure stops the chain and
 // returns the tail of its output.
 func (c *Controller) runInitContainers(ctx context.Context, desired *store.DesiredService) error {
+	if c.releasedErr != nil && len(desired.InitContainers) > 0 {
+		return c.releasedErr
+	}
 	for _, ic := range desired.InitContainers {
 		d := *desired
 		if ic.Image != "" {

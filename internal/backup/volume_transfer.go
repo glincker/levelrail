@@ -13,6 +13,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
 )
@@ -24,6 +25,8 @@ var (
 	ErrVolumeNotEmpty = errors.New("backup: the volume is not empty")
 	// ErrUnsafeArchive means an import archive holds an entry that could escape the volume.
 	ErrUnsafeArchive = errors.New("backup: the archive holds an unsafe entry")
+	// ErrTransferMemory means the system killed the helper while it wrote the files.
+	ErrTransferMemory = errors.New("the system stopped the copy, most likely because memory ran out: free memory on the server, for example by stopping an app you do not need, then try again")
 )
 
 // TransferRuntime is the slice of docker.Runtime a volume transfer needs.
@@ -48,6 +51,7 @@ type TransferStats struct {
 	Warning string `json:"warning,omitempty"`
 
 	rootUID, rootGID int
+	rootMode         int64
 	hasRoot          bool
 	// linkOwners lists symlink paths by "uid:gid"; tar leaves them root-owned on extract.
 	linkOwners map[string][]string
@@ -112,6 +116,25 @@ func transferHelperSpec(name, volume string, readOnly bool) docker.ContainerSpec
 	}
 }
 
+// extractScript unpacks stdin 32 MiB at a time and writes each part to disk before the next one. Files that are not
+// on disk yet count against the helper's memory limit, and one large file would fill it faster than the disk is.
+const extractScript = `set -o pipefail
+{ while r=$(dd bs=64k count=512 iflag=fullblock 2>&1 >&3); do
+	sync -f ` + volumeMountPath + ` || exit 1
+	case "$r" in 512+0*) ;; *) exit 0 ;; esac
+done; exit 1; } 3>&1 | tar -xf - -C ` + volumeMountPath + ` && sync -f ` + volumeMountPath
+
+// exitKilled is the exit code of a process that got SIGKILL, which is how the memory limit ends one.
+const exitKilled = 137
+
+func helperKilled(err error) error {
+	var exit *docker.ExecExitError
+	if errors.As(err, &exit) && exit.ExitCode == exitKilled {
+		return ErrTransferMemory
+	}
+	return err
+}
+
 func (t *VolumeTransfer) helper(ctx context.Context, volume, prefix string, readOnly bool) (string, error) {
 	suffix, err := randomHelperSuffix()
 	if err != nil {
@@ -158,6 +181,9 @@ type ImportOptions struct {
 	// RuntimeUser is the app's configured uid[:gid]; it owns the volume root
 	// when the archive carries no root entry. Empty or non-numeric leaves it.
 	RuntimeUser string
+	// OwnFiles marks an archive read from the app's own container: absolute links stay as they
+	// are, folders keep setgid and the volume root gets the folder's mode.
+	OwnFiles bool
 }
 
 // Import unpacks a tar.gz into a volume. The whole archive is validated and
@@ -179,7 +205,9 @@ func (t *VolumeTransfer) Import(ctx context.Context, volume string, archive io.R
 		_ = spool.Close()
 		_ = os.Remove(spool.Name())
 	}()
-	stats, err := sanitizeArchiveCtx(ctx, archive, spool, opts.MaxBytes, opts.Limits)
+	limits := opts.Limits
+	limits.ownFiles = opts.OwnFiles
+	stats, err := sanitizeArchiveCtx(ctx, archive, spool, opts.MaxBytes, limits)
 	if err != nil {
 		return TransferStats{}, err
 	}
@@ -213,16 +241,25 @@ func (t *VolumeTransfer) Import(ctx context.Context, volume string, archive io.R
 		}
 	}
 
-	rc, err := t.Runtime.ExecWithInput(ctx, id, []string{"tar", "-xf", "-", "-C", volumeMountPath}, spool)
+	rc, err := t.Runtime.ExecWithInput(ctx, id, []string{"sh", "-c", extractScript}, spool)
 	if err == nil {
 		_, err = io.Copy(io.Discard, rc)
 		_ = rc.Close()
 	}
 	if err != nil {
-		return TransferStats{}, fmt.Errorf("backup: import into volume %q: %w", volume, err)
+		return TransferStats{}, fmt.Errorf("backup: import into volume %q: %w", volume, helperKilled(err))
 	}
 	if err := t.restoreLinkOwners(ctx, id, stats.linkOwners); err != nil {
 		return TransferStats{}, fmt.Errorf("backup: import into volume %q: %w", volume, err)
+	}
+	if opts.OwnFiles && stats.hasRoot {
+		if _, err := t.execOutput(ctx, id, []string{"chown", fmt.Sprintf("%d:%d", stats.rootUID, stats.rootGID), volumeMountPath}); err != nil {
+			return TransferStats{}, fmt.Errorf("backup: set owner of volume %q: %w", volume, err)
+		}
+		if _, err := t.execOutput(ctx, id, []string{"chmod", strconv.FormatInt(stats.rootMode, 8), volumeMountPath}); err != nil {
+			return TransferStats{}, fmt.Errorf("backup: set mode of volume %q: %w", volume, err)
+		}
+		return stats, nil
 	}
 	stats.Warning = t.fixRootOwner(ctx, id, stats, opts.RuntimeUser)
 	return stats, nil
@@ -350,6 +387,7 @@ func unsafeEntry(name, why string) error {
 type archiveState struct {
 	symlinks map[string]string // entry name to its link target
 	regular  map[string]bool   // entry names written as plain files
+	ownFiles bool              // link targets are kept as they are, never written through
 }
 
 // sanitizeArchive copies a tar.gz to dst as a plain tar, refusing any entry that
@@ -370,7 +408,7 @@ func sanitizeArchiveCtx(ctx context.Context, src io.Reader, dst io.Writer, maxBy
 	defer func() { _ = zr.Close() }()
 	tr := tar.NewReader(zr)
 	tw := tar.NewWriter(dst)
-	state := &archiveState{symlinks: map[string]string{}, regular: map[string]bool{}}
+	state := &archiveState{symlinks: map[string]string{}, regular: map[string]bool{}, ownFiles: lim.ownFiles}
 	for {
 		hdr, err := tr.Next()
 		if errors.Is(err, io.EOF) {
@@ -394,7 +432,7 @@ func sanitizeArchiveCtx(ctx context.Context, src io.Reader, dst io.Writer, maxBy
 		}
 		if name == "." {
 			if hdr.Typeflag == tar.TypeDir {
-				st.rootUID, st.rootGID, st.hasRoot = hdr.Uid, hdr.Gid, true
+				st.rootUID, st.rootGID, st.rootMode, st.hasRoot = hdr.Uid, hdr.Gid, hdr.Mode&0o3777, true
 			}
 			continue
 		}
@@ -421,7 +459,16 @@ func sanitizeArchiveCtx(ctx context.Context, src io.Reader, dst io.Writer, maxBy
 			Format: tar.FormatPAX,
 		}
 		// Setuid and setgid bits on files from an outside archive are never wanted.
-		out.Mode &^= 0o6000
+		if lim.ownFiles && hdr.Typeflag == tar.TypeDir {
+			out.Mode &^= 0o4000
+		} else {
+			out.Mode &^= 0o6000
+		}
+		if lim.ownFiles {
+			// BusyBox tar skips PAX records, so a long or non-ASCII name would lose characters.
+			out.Format, out.ModTime = tar.FormatGNU, hdr.ModTime.Truncate(time.Second)
+			out.AccessTime, out.ChangeTime, out.Uname, out.Gname = time.Time{}, time.Time{}, "", ""
+		}
 		if err := tw.WriteHeader(&out); err != nil {
 			return st, fmt.Errorf("backup: write archive: %w", err)
 		}
@@ -434,6 +481,9 @@ func sanitizeArchiveCtx(ctx context.Context, src io.Reader, dst io.Writer, maxBy
 	// A link declared before the link it passes through only resolves once the
 	// whole archive is known, so every symlink is judged again against the final tree.
 	for name, target := range state.symlinks {
+		if state.ownFiles {
+			break
+		}
 		if err := checkSymlinkTarget(name, target, state.symlinks); err != nil {
 			return st, err
 		}
@@ -456,6 +506,8 @@ type EntryLimits struct {
 	MaxNameBytes int
 	// MaxDepth caps the path components of a name or link target; 0 uses the default.
 	MaxDepth int
+
+	ownFiles bool
 }
 
 func (l EntryLimits) withDefaults() EntryLimits {
@@ -518,6 +570,10 @@ func checkEntry(hdr *tar.Header, name string, st *archiveState) error {
 		st.regular[name] = true
 	case tar.TypeSymlink:
 		target := hdr.Linkname
+		if st.ownFiles && target != "" {
+			st.symlinks[name] = target
+			return nil
+		}
 		if target == "" || strings.HasPrefix(target, "/") || strings.ContainsRune(target, 0) {
 			return unsafeEntry(name, "links to an absolute or empty target")
 		}

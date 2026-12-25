@@ -323,7 +323,21 @@
     "restart": "Reiniciar para aplicar",
     "redeploy": "Refazer o deploy para aplicar",
     "applying": "Aplicando",
-    "failed": "Não foi possível aplicar as alterações"
+    "failed": "Não foi possível aplicar as alterações",
+    "releasedRunning": "Em execução com as configurações liberadas em {{at}}. Alterações aguardando um deploy aprovado: {{count}}",
+    "releasedStopped": "Parado. Inicia com as configurações liberadas em {{at}}. Alterações aguardando um deploy aprovado: {{count}}",
+    "releasedUnreadable": "Não é possível ler as configurações da última liberação, então o app não pode iniciar sem liberar as alterações salvas. Faça o deploy para liberá-las.",
+    "releasedSecrets": "Um segredo excluído ou alterado continua em uso até a próxima liberação. Uma rotação o substitui na hora.",
+    "startReleased": "Iniciar com as configurações liberadas",
+    "releaseAndStart": "Liberar e iniciar",
+    "releaseTitle": "Liberar as alterações e iniciar {{name}}?",
+    "releaseDescription": "Estas alterações salvas entram no ar sem aprovação. Isso fica registrado no log de auditoria.",
+    "kind": {
+      "env": "Variáveis",
+      "secret": "Segredos",
+      "config": "Configurações",
+      "shared": "Variáveis compartilhadas"
+    }
   },
   "envCompare": {
     "title": "Comparar variáveis de ambiente com outro app",

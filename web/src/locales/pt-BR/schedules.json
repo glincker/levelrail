@@ -29,6 +29,7 @@
   "next": "Próximo: {{kind}} {{target}}, {{when}}",
   "edit": "Editar",
   "editLabel": "Editar o agendamento {{kind}} de {{target}}",
+  "cronZone": "Agenda em {{zone}}",
   "imageJobs": {
     "title": "Tarefas de imagem",
     "description": "Execute uma imagem uma vez sem criar um app. O contêiner é removido ao terminar.",

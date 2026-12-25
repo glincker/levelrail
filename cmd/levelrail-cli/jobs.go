@@ -35,6 +35,8 @@ const jobsUsage = `Usage:
   %[1]s jobs enable <app> <job>
   %[1]s jobs disable <app> <job>
   %[1]s jobs delete <app> <job>
+  %[1]s jobs health [--app NAME]
+  %[1]s jobs tune <app>/<job> [--yes] [--run] [--dry-run]
 
 A job runs a command, or in http mode calls a path on the app, on a cron
 schedule (5 fields, or @hourly, @daily, @weekly, @monthly, @yearly). By default each run starts a fresh
@@ -112,6 +114,10 @@ func runJobs(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runRunRerun(prog, "jobs rerun", (*Client).RerunJobRun, args[1:], stdout, stderr, lookupEnv)
 	case "import-crontab":
 		return runJobsImportCrontab(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+	case "health":
+		return runAPICmd(prog, jobsHealthCommand(), args[1:], stdout, stderr, lookupEnv)
+	case "tune":
+		return runJobsTune(prog, args[1:], stdout, stderr, lookupEnv)
 	case "cancel":
 		return runJobsCancel(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list", "get", "create", "update", "history", "logs", "enable", "disable", "pause", "resume", "delete", "next":

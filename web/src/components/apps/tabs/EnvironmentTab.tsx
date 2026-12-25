@@ -26,6 +26,7 @@ const AppFilesCard = lazy(() =>
     default: m.AppFilesCard,
   })),
 )
+const ConnectionsCard = lazy(() => import('../../addresses/ConnectionsCard'))
 
 const EnvContractCard = lazy(() =>
   import('../../env/EnvContractCard').then((m) => ({
@@ -58,6 +59,9 @@ export function EnvironmentTab({ name }: { name: string }) {
         <AppFilesCard appName={app.name} />
       </Suspense>
       <EnvHealthCard appName={app.name} />
+      <Suspense fallback={null}>
+        <ConnectionsCard app={app.name} />
+      </Suspense>
       <EnvActivityPanel appName={app.name} />
       <Collapsible>
         <CollapsibleTrigger className="group/advanced flex items-start justify-between gap-3 py-1">

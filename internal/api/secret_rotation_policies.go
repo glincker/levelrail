@@ -145,8 +145,13 @@ func (b rotationBackend) DeleteValue(ctx context.Context, app, key string) error
 	if _, err := b.rt.declareSecretEnv(ctx, app, key, false); err != nil {
 		return err
 	}
-	_, err := deleter.DeleteSecretValue(ctx, app, key)
-	return err
+	if _, err := deleter.DeleteSecretValue(ctx, app, key); err != nil {
+		return err
+	}
+	if !secretrotation.IsPreviousKey(key) {
+		return nil
+	}
+	return b.dropReleasedPrevious(ctx, app, app, key)
 }
 
 func (b rotationBackend) KeyState(ctx context.Context, app, key string) (bool, bool, time.Time, error) {
@@ -199,7 +204,7 @@ func (b rotationBackend) HoldIfLocked(ctx context.Context, app, key string) (boo
 }
 
 func (b rotationBackend) Restart(ctx context.Context, app string) error {
-	if err := b.rt.apps.RestartService(ctx, app); err != nil {
+	if err := b.rt.restartKeepingPending(ctx, app); err != nil {
 		return err
 	}
 	if s := b.rt.appEvents(); s != nil {

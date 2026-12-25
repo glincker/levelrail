@@ -32,6 +32,8 @@ func runContainers(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return runContainersOrphans(prog, rest, stdout, stderr, lookupEnv)
 	case "reap":
 		return runContainersReap(prog, rest, stdout, stderr, lookupEnv)
+	case "after-restore":
+		return runContainersAfterRestore(prog, rest, stdout, stderr, lookupEnv)
 	case "claim":
 		return runContainersClaim(prog, rest, stdout, stderr, lookupEnv)
 	default:
@@ -170,6 +172,7 @@ func containersUsage(prog string) string {
   %[1]s containers claim <name> [flags]                  keep the container as it is, as an external app
   %[1]s containers orphans [flags]                       leftover containers and volumes, with grace status
   %[1]s containers reap [--dry-run] [flags]              remove due leftovers now (the reaper also runs on a schedule)
+  %[1]s containers after-restore <list|keep|remove|done> [flags]  decide on containers a restored backup does not know
 
 stop/remove/claim only ever act on a container Levelrail does not
 already manage (409 otherwise); for a %[1]s-managed app, use

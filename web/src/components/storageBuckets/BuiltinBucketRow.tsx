@@ -1,7 +1,11 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
-import { RefreshCwGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
+import {
+  FolderGlassIcon,
+  RefreshCwGlassIcon,
+  TrashGlassIcon,
+} from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
@@ -16,6 +20,12 @@ import {
 import type { StorageBucket } from '../../types/storageBuckets'
 import { BucketStateBadge } from './BucketStateBadge'
 import { DeleteBuiltinBucketDialog } from './DeleteBuiltinBucketDialog'
+
+const BucketBrowserDialog = lazy(() =>
+  import('./BucketBrowserDialog').then((m) => ({
+    default: m.BucketBrowserDialog,
+  })),
+)
 
 function BoundEnvKeys({ app, id }: Readonly<{ app: string; id: string }>) {
   const { t } = useTranslation('storageBuckets')
@@ -48,6 +58,7 @@ export function BuiltinBucketRow({
   const [prefix, setPrefix] = useState('S3')
   const [rotating, setRotating] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [browsing, setBrowsing] = useState(false)
   const bound = new Set(bucket.apps.map((a) => a.app_name))
   const free = appNames.filter((n) => !bound.has(n))
   const busy = bucket.state === 'deleting'
@@ -136,6 +147,21 @@ export function BuiltinBucketRow({
               </RoleGate>
             </>
           ) : null}
+          <RoleGate ability="read:sensitive">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              aria-label={t('builtin.openName', { name: bucket.name })}
+              onClick={() => {
+                setBrowsing(true)
+              }}
+            >
+              <FolderGlassIcon className="size-4" aria-hidden="true" />
+              {t('builtin.open')}
+            </Button>
+          </RoleGate>
           <RoleGate ability="write:sensitive">
             <Button
               type="button"
@@ -179,6 +205,16 @@ export function BuiltinBucketRow({
         pending={rotate.isPending}
         onConfirm={doRotate}
       />
+      {browsing ? (
+        <Suspense fallback={null}>
+          <BucketBrowserDialog
+            bucket={bucket}
+            onClose={() => {
+              setBrowsing(false)
+            }}
+          />
+        </Suspense>
+      ) : null}
       {deleting ? (
         <DeleteBuiltinBucketDialog
           bucket={bucket}

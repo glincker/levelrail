@@ -187,3 +187,25 @@ func TestConcurrencyCapAndCircuitBreaker(t *testing.T) {
 		t.Fatalf("after the cooldown = %v", err)
 	}
 }
+
+func TestBreakerIgnoresCancelledCallersAndUnsavedTests(t *testing.T) {
+	h := runningHarness(t, []string{AbilityRead})
+	h.rpc.block = make(chan struct{})
+	for range h.m.cfg.BreakerFailures + 1 {
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		if _, err := h.m.Send(ctx, "example", "", Notification{}); err == nil || errors.Is(err, ErrCircuitOpen) {
+			t.Fatalf("cancelled call = %v", err)
+		}
+	}
+	h.rpc.block, h.rpc.sendErr = nil, errBoom
+	for range h.m.cfg.BreakerFailures + 1 {
+		if _, err := h.m.Send(WithoutBreakerCount(context.Background()), "example", "", Notification{}); err == nil || errors.Is(err, ErrCircuitOpen) {
+			t.Fatalf("test of an unsaved channel = %v", err)
+		}
+	}
+	h.rpc.sendErr = nil
+	if _, err := h.m.Send(context.Background(), "example", "", Notification{}); err != nil {
+		t.Fatalf("saved channel afterwards = %v", err)
+	}
+}

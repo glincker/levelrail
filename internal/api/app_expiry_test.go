@@ -122,6 +122,32 @@ func TestAppExpiry_ExpiredAppStoppedThenDeletedAfterGrace(t *testing.T) {
 	}
 }
 
+// A hold for a file copy ends by itself, so it only delays the expiry.
+func TestAppExpiry_HeldAppExpiresOnALaterSweep(t *testing.T) {
+	t.Parallel()
+	rt, db := newExpiryRouter(t, false)
+	ctx := context.Background()
+	seedApp(t, db, "demo")
+	setExpired(t, db, "demo", nil)
+	if err := db.UpdateServiceMaintenanceHold(ctx, "demo", store.KeepFilesHoldPrefix+"x"); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	for range 3 {
+		_, _ = rt.SweepAppExpiry(ctx, now) // the refused stop may be reported
+	}
+	if svc, _ := db.GetDesiredService(ctx, "demo"); svc.Suspended {
+		t.Fatal("a held app was stopped")
+	}
+	if err := db.UpdateServiceMaintenanceHold(ctx, "demo", ""); err != nil {
+		t.Fatal(err)
+	}
+	sweepTimes(t, rt, now, now)
+	if svc, _ := db.GetDesiredService(ctx, "demo"); !svc.Suspended {
+		t.Fatal("the app never expires after the hold")
+	}
+}
+
 func TestAppExpiry_DeleteSwitchOffOnlyStops(t *testing.T) {
 	t.Parallel()
 	rt, db := newExpiryRouter(t, false)

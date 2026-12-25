@@ -2,11 +2,17 @@
 // backupTargetProvider.ts's own PROVIDER_LABEL shape exactly, used by
 // both the connect dialog's picker and the settings table.
 
-import type { NotificationChannelKind } from '../types/notificationChannel'
+import type {
+  BuiltinNotificationChannelKind,
+  NotificationChannelKind,
+} from '../types/notificationChannel'
 import type { BrandIconName } from './BrandIcon'
 import { INTEGRATION_GLYPHS } from '../lib/integrationBrands'
 
-export const CHANNEL_KIND_LABEL: Record<NotificationChannelKind, string> = {
+export const CHANNEL_KIND_LABEL: Record<
+  BuiltinNotificationChannelKind,
+  string
+> = {
   slack: 'Slack',
   discord: 'Discord',
   telegram: 'Telegram',
@@ -29,10 +35,29 @@ export const CHANNEL_KIND_LABEL: Record<NotificationChannelKind, string> = {
   webpush: 'Browser push',
 }
 
+const PLUGIN_PREFIX = 'plugin:'
+
+export function isPluginKind(kind: string): kind is `plugin:${string}` {
+  return kind.startsWith(PLUGIN_PREFIX) && kind.length > PLUGIN_PREFIX.length
+}
+
+export function pluginKindName(kind: string): string {
+  return kind.slice(PLUGIN_PREFIX.length)
+}
+
+export function channelKindLabel(kind: NotificationChannelKind): string {
+  return isPluginKind(kind) ? pluginKindName(kind) : CHANNEL_KIND_LABEL[kind]
+}
+
+export function channelKindBrand(kind: NotificationChannelKind): string {
+  if (isPluginKind(kind)) return pluginKindName(kind)
+  return CHANNEL_KIND_BRAND_ICON[kind] ?? ''
+}
+
 // Kinds with a brand mark, derived from the shared integration mapping; the
 // rest (generic, email, webpush) render through a UI icon chosen by the caller.
 export const CHANNEL_KIND_BRAND_ICON: Partial<
-  Record<NotificationChannelKind, BrandIconName>
+  Record<BuiltinNotificationChannelKind, BrandIconName>
 > = Object.fromEntries(
   Object.entries(INTEGRATION_GLYPHS.notify).flatMap(([kind, spec]) =>
     spec.brand ? [[kind, spec.brand]] : [],

@@ -1,0 +1,50 @@
+{
+  "title": "正常停止",
+  "loadError": "无法加载停止结果：{{error}}",
+  "state": {
+    "forced": "最近 {{stops}} 次停止中有 {{forced}} 次被强制终止。",
+    "clean": "最近一次停止是正常的。",
+    "no_data": "尚无停止记录。",
+    "not_measured": "此服务器上无法测量。"
+  },
+  "reason": {
+    "no_handler": "应用没有处理停止信号，需要一个小型 init 进程。",
+    "slow_handler": "应用停止所需时间超过了给定时间。等待时间越长，部署越慢。",
+    "shell_wrapper": "启动命令由 shell 执行，停止信号未传递给应用。请在最后一条命令前加上 exec。",
+    "unknown": "原因未知，因此不会自动做任何更改。",
+    "init_first": "应用在收到停止请求后没有停止。作为第一个进程，它可能忽略该信号，因此先尝试一个小型 init 进程。",
+    "unmeasured": "更长的等待时间尚未测量。请先重启或部署应用。"
+  },
+  "plan": {
+    "init": "init 进程：{{from}} 改为 {{to}}。应用会重启以进行测量。",
+    "stop_timeout": "停止等待时间：{{from}} 秒改为 {{to}} 秒。应用会重启以进行测量。"
+  },
+  "fix": "修复并检查",
+  "checking": "正在检查下一次停止",
+  "check": {
+    "checking": "正在检查下一次停止",
+    "fixed": "在 {{seconds}} 秒内正常停止。",
+    "put_back": "仍被强制终止，已恢复原值。",
+    "kept": "新设置已保存，但检查未完成。",
+    "failed": "检查失败。请查看应用时间线。"
+  },
+  "confirm": {
+    "title": "修复并重启 {{app}}？",
+    "replacements": "容器会被替换两次，如果恢复原值则为三次。",
+    "downtime": "只有一个副本的应用在替换期间不可用。"
+  },
+  "list": {
+    "title": "应用如何停止",
+    "loading": "正在加载停止情况",
+    "retry": "重试",
+    "empty": "还没有可显示的应用。",
+    "forced": "上次停止为强制终止（{{stops}} 次中 {{forced}} 次）",
+    "clean": "正常停止",
+    "no_data": "没有停止记录",
+    "not_measured": "未测量",
+    "seconds": "{{seconds}} 秒",
+    "fix": "在应用中修复",
+    "fixName": "修复 {{app}} 的停止方式",
+    "showMore": "再显示 {{count}} 个"
+  }
+}

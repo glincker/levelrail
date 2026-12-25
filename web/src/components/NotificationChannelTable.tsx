@@ -18,10 +18,7 @@ import { BrandTile } from './BrandLogoBadge'
 import { DeleteNotificationChannelDialog } from './DeleteNotificationChannelDialog'
 import { EditNotificationChannelDialog } from './EditNotificationChannelDialog'
 import { NotificationDeliveryHistoryDialog } from './NotificationDeliveryHistoryDialog'
-import {
-  CHANNEL_KIND_BRAND_ICON,
-  CHANNEL_KIND_LABEL,
-} from './notificationChannelKind'
+import { channelKindBrand, channelKindLabel } from './notificationChannelKind'
 import {
   useTestExistingNotificationChannel,
   useUpdateNotificationChannel,
@@ -192,15 +189,14 @@ export function NotificationChannelTable({
       header: t('channelsPage.table.type'),
       priority: 2,
       cell: (channel) => {
-        const brandIcon = CHANNEL_KIND_BRAND_ICON[channel.kind]
         return (
           <Badge variant="outline" className="gap-1.5">
             <BrandTile
-              name={brandIcon ?? ''}
-              label={CHANNEL_KIND_LABEL[channel.kind]}
+              name={channelKindBrand(channel.kind)}
+              label={channelKindLabel(channel.kind)}
               size="xs"
             />
-            {CHANNEL_KIND_LABEL[channel.kind]}
+            {channelKindLabel(channel.kind)}
           </Badge>
         )
       },

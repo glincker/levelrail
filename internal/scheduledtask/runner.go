@@ -24,6 +24,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/envredact"
+	"github.com/glincker/levelrail/internal/jobhealth"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/secretmask"
 	appspec "github.com/glincker/levelrail/internal/spec"
@@ -542,7 +543,8 @@ func (r *Runner) attemptExec(execCtx, runCtx context.Context, task store.Schedul
 			res.status, res.output = store.ScheduledTaskStatusInterrupted, shutdownMessage
 			return res
 		}
-		res.status, res.output = store.ScheduledTaskStatusTimeout, fmt.Sprintf("command timed out after %s", timeout)
+		res.status, res.message = store.ScheduledTaskStatusTimeout, fmt.Sprintf("command timed out after %s", timeout)
+		res.output = res.message
 		return res
 	}
 }
@@ -633,6 +635,9 @@ func (r *Runner) attemptFresh(execCtx, runCtx context.Context, task store.Schedu
 	// A job is a one-shot workload: exit 0 is success, unlike a service.
 	if v := deploysafety.ClassifyExit(deploysafety.WorkloadJob, "", deploysafety.ExitObservation{OOMKilled: out.OOMKilled, ExitCode: code}); v.Failed {
 		res.status, res.message = store.ScheduledTaskStatusFailed, v.Message
+		if out.OOMKilled {
+			res.message = jobhealth.KillMessage(v.Message, task.MemoryLimitMB)
+		}
 	} else {
 		res.status = store.ScheduledTaskStatusSuccess
 	}

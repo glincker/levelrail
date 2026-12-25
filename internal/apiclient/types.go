@@ -121,9 +121,13 @@ type AppResource struct {
 	Helpers     []AppHelper `json:"helpers,omitempty"`
 	HelpersNote string      `json:"helpers_note,omitempty"`
 	// ReleasedSavedChanges is filled by StartApp only: the start put saved changes live without approval.
-	ReleasedSavedChanges bool   `json:"released_saved_changes,omitempty"`
-	Name                 string `json:"name"`
-	Image                string `json:"image"`
+	ReleasedSavedChanges bool `json:"released_saved_changes,omitempty"`
+	// StartedOnRelease is filled by StartApp only: the app runs on its last released settings and SavedChangesWaiting
+	// changes still wait for a deploy.
+	StartedOnRelease    bool   `json:"started_on_release,omitempty"`
+	SavedChangesWaiting int    `json:"saved_changes_waiting,omitempty"`
+	Name                string `json:"name"`
+	Image               string `json:"image"`
 	// Target is set when the app runs on a connected Kubernetes cluster instead of a local container.
 	Target *AppTarget `json:"target,omitempty"`
 	// RegistryCredential names a stored registry credential, set on create, replaced or cleared on update.
@@ -226,7 +230,7 @@ type AppResource struct {
 	// Status is the rollup the list endpoint attaches; nil on every other endpoint.
 	Status *AppStatusSummary `json:"status,omitempty"`
 	// RebuildRequired and RebuildKeys are response-only on PUT: build-time
-	// env keys (NEXT_PUBLIC_, VITE_) changed, which need a rebuild to apply.
+	// env keys (such as NEXT_PUBLIC_ or VITE_) changed, which need a rebuild to apply.
 	RebuildRequired bool     `json:"rebuild_required,omitempty"`
 	RebuildKeys     []string `json:"rebuild_keys,omitempty"`
 	// PreviousReleaseHeldUntil mirrors internal/api's GET app payload: when
@@ -5219,6 +5223,7 @@ type EnableHTTPSRequest struct {
 // DashboardURLResource mirrors internal/api's dashboardURLResource (GET/PUT /api/v1/settings/dashboard-url).
 type DashboardURLResource struct {
 	DashboardURL string `json:"dashboard_url"`
+	EffectiveURL string `json:"effective_url,omitempty"`
 }
 
 // DeployURLCopiesResource mirrors internal/api's deployURLCopiesResource

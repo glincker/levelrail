@@ -14,6 +14,7 @@ type ScheduleEntry struct {
 	Label        string   `json:"label,omitempty"`
 	At           string   `json:"at"`
 	EndsAt       string   `json:"ends_at,omitempty"`
+	Timezone     string   `json:"timezone,omitempty"`
 }
 
 // ScheduleOverview is everything scheduled in the range, soonest first.

@@ -1,7 +1,7 @@
 // Wire types for the notification-channel resource, matching
 // internal/api/notification_channels.go's notificationChannelResource.
 
-export type NotificationChannelKind =
+export type BuiltinNotificationChannelKind =
   | 'generic'
   | 'slack'
   | 'discord'
@@ -22,6 +22,10 @@ export type NotificationChannelKind =
   | 'matrix'
   | 'zulip'
   | 'webpush'
+
+// A plugin channel is `plugin:<name>` of an installed notification plugin.
+export type NotificationChannelKind =
+  BuiltinNotificationChannelKind | `plugin:${string}`
 
 export interface NotificationChannel {
   id: string

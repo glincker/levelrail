@@ -1,0 +1,68 @@
+{
+  "progress": {
+    "label": "Installationsfortschritt",
+    "steps": {
+      "downloading": "Listing herunterladen",
+      "verifying": "Signatur prüfen",
+      "installing": "Paket installieren",
+      "starting": "Plugin starten"
+    },
+    "states": {
+      "pending": "Wartet",
+      "running": "Läuft",
+      "done": "Fertig",
+      "failed": "Fehlgeschlagen",
+      "skipped": "Übersprungen"
+    },
+    "failed": "Fehlgeschlagen bei: {{step}}",
+    "failedPlain": "Die Installation ist fehlgeschlagen",
+    "restored": "Version {{version}} ist wiederhergestellt.",
+    "undoFailed": "Nicht alles konnte rückgängig gemacht werden. Die Meldung oben sagt, was jetzt gespeichert ist.",
+    "unchanged": "Die installierte Version wurde nicht geändert.",
+    "undone": "Es ist nichts zurückgeblieben.",
+    "lost": "Der Fortschritt konnte nicht gelesen werden: {{message}}. Lade die Seite neu, um die installierte Version zu sehen.",
+    "background": "Das Schließen dieses Fensters stoppt den Auftrag nicht.",
+    "next": {
+      "downloading": "Prüfe, ob die Control Plane die Quelle erreicht, klicke auf Erneut prüfen und versuche es noch einmal.",
+      "verifying": "Klicke im Marktplatz auf Erneut prüfen und sieh dir das Listing noch einmal an.",
+      "installing": "Prüfe die vertrauenswürdigen Herausgeberschlüssel auf dieser Seite und versuche es erneut.",
+      "starting": "Sende den obigen Fehler an den Herausgeber, bevor du diese Version erneut versuchst."
+    }
+  },
+  "card": {
+    "title_one": "{{count}} Plugin-Update",
+    "title_other": "{{count}} Plugin-Updates",
+    "version": "{{from}} auf {{to}}",
+    "noChangelog": "Der Herausgeber hat keine Änderungshinweise angegeben.",
+    "newAbilities": "Neue Berechtigungen",
+    "newHosts": "Neue Hosts",
+    "removedAbilities": "Wird nicht mehr angefordert",
+    "removedHosts": "Nicht mehr verwendete Hosts",
+    "same": "Fordert nichts Neues an.",
+    "previewFailed": "Die Änderungen konnten nicht geprüft werden: {{message}}",
+    "review": "Update prüfen",
+    "updateAll": "Alle aktualisieren",
+    "loadFailed": "Nach Plugin-Updates konnte nicht gesucht werden: {{message}}",
+    "retry": "Erneut versuchen",
+    "results": "Ergebnisse",
+    "outcome": {
+      "updated": "Auf {{version}} aktualisiert",
+      "failed": "Fehlgeschlagen",
+      "skipped": "Übersprungen"
+    }
+  },
+  "dialog": {
+    "skip": "Überspringen",
+    "next": "Weiter",
+    "close": "Schließen",
+    "changed": "Das Listing hat sich geändert, seit du es geöffnet hast. Prüfe es erneut, bevor du bestätigst.",
+    "removedAccess": "Entfernt: {{items}}",
+    "approveUpdate": "Genehmigen und aktualisieren",
+    "position": "Update {{current}} von {{total}}",
+    "retryHint": "Versuche es erneut."
+  },
+  "tab": {
+    "publisher": "Herausgeber",
+    "allPublishers": "Alle Herausgeber"
+  }
+}

@@ -219,7 +219,9 @@ func (l *lyingSecrets) Resolve(context.Context, string, string) (string, error) 
 	return "not-what-was-stored", nil
 }
 
-func (l *lyingSecrets) DeleteAll(context.Context, string) error { return nil }
+func (l *lyingSecrets) Exists(context.Context, string, string) (bool, error) { return true, nil }
+func (l *lyingSecrets) DeleteValue(context.Context, string, string) error    { return nil }
+func (l *lyingSecrets) DeleteAll(context.Context, string) error              { return nil }
 
 func TestSealNotificationChannelSecrets_VerifyFailureKeepsPlaintext(t *testing.T) {
 	db := newTestDeployNotifyDB(t)

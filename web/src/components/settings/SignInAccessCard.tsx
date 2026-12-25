@@ -31,6 +31,7 @@ import { passkeysQueryOptions } from '../../queries/passkeys'
 import { useRuntimeSettings } from '../../queries/runtimeSettings'
 import { twoFactorStatusQueryOptions } from '../../queries/twoFactor'
 import { RuntimeSettingRow } from './RuntimeSettingRow'
+import { serverUrl, useServerBase } from '../../lib/serverAddress'
 
 const ENABLED_KEY = 'auth.login_link_enabled'
 const TTL_KEY = 'auth.login_link_ttl_seconds'
@@ -73,10 +74,9 @@ function LoginLinkControls() {
   const { copied, copy } = useCopyToClipboard()
   const settings = runtime.data?.settings ?? []
   const enabled = settings.find((s) => s.key === ENABLED_KEY)?.value !== false
+  const { base } = useServerBase()
   // A server with no public address answers with a path only.
-  const url = mint.data
-    ? new URL(mint.data.url, window.location.origin).toString()
-    : ''
+  const url = mint.data ? serverUrl(base, mint.data.url) : ''
 
   return (
     <SettingsSection

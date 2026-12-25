@@ -24,7 +24,8 @@ func explorerRoutes(n string) []dbRoute {
 		{"POST", b + "/redis/write"},
 		{"GET", b + "/query-history"}, {"DELETE", b + "/query-history"},
 		{"GET", b + "/saved-queries"}, {"POST", b + "/saved-queries"}, {"DELETE", b + "/saved-queries/q1"},
-		{"GET", b + "/engine-stats"}, {"GET", b + "/advisor"}, {"GET", b + "/branches/x/schema-diff"},
+		{"GET", b + "/engine-stats"}, {"GET", b + "/advisor"}, {"GET", b + "/sessions"}, {"GET", b + "/sessions/diagnosis"},
+		{"POST", b + "/sessions/1/cancel"}, {"POST", b + "/sessions/1/end"}, {"GET", b + "/branches/x/schema-diff"},
 		{"POST", b + "/tables/public/t/rows/edit"}, {"POST", b + "/tables/public/t/rows/import"},
 	}
 }

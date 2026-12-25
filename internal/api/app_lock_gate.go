@@ -120,6 +120,9 @@ func (rt *Router) appLock(ctx context.Context, app string) (*store.AppProtection
 type appLockedError struct{ app, reason string }
 
 func (e *appLockedError) Error() string {
+	if e.reason == store.KeepFilesHeldReason {
+		return e.reason
+	}
 	return e.reason + "; unprotect it first (CLI: apps unprotect " + e.app + ")"
 }
 
@@ -158,6 +161,9 @@ func (rt *Router) lockedPushRefusal(ctx context.Context, app string) (string, bo
 		return freezeCheckFailedPrefix + " the app protection is unreadable and the deploy was not started\n", true
 	}
 	rt.noteLockSkip(ctx, app, "Automatic deploy refused", why)
+	if why == store.KeepFilesHeldReason {
+		return "refused: " + why + "\n", true
+	}
 	return "refused: " + why + ", unprotect it and deploy again\n", true
 }
 

@@ -101,13 +101,38 @@ func (rt *Router) liveDeleted(ctx context.Context, kind, name string) (store.Rec
 	}
 	if window <= 0 || !e.DeletedAt.Add(window).After(time.Now()) {
 		// A failed purge keeps the name reserved: its webhook and data are still there.
-		if _, perr := st.PurgeRecentlyDeleted(ctx, time.Now().Add(-window)); perr != nil {
+		began := time.Now()
+		cutoff := began.Add(-window)
+		gone := rt.expiredDeletedApps(ctx, st, cutoff)
+		if _, perr := st.PurgeRecentlyDeleted(ctx, cutoff); perr != nil {
 			rt.logger.Warn("api: purge expired undo rows failed", slog.String("error", perr.Error()))
 			return store.RecentlyDeleted{}, perr
 		}
+		rt.forgetAppMutes(ctx, began, gone...)
 		return store.RecentlyDeleted{}, store.ErrRecentlyDeletedNotFound
 	}
 	return e, nil
+}
+
+// expiredDeletedApps names the apps a purge at cutoff ends for good. A live app of the same name keeps its mutes.
+func (rt *Router) expiredDeletedApps(ctx context.Context, st recentlyDeletedStore, cutoff time.Time) []string {
+	all, err := st.ListRecentlyDeleted(ctx)
+	if err != nil {
+		rt.logger.Warn("api: list expired deleted apps failed", slog.String("error", err.Error()))
+		return nil
+	}
+	var out []string
+	for _, e := range all {
+		if e.Kind == store.RecentlyDeletedApp && e.DeletedAt.Before(cutoff) && rt.appGone(ctx, e.Name) {
+			out = append(out, e.Name)
+		}
+	}
+	return out
+}
+
+func (rt *Router) appGone(ctx context.Context, name string) bool {
+	_, err := rt.apps.GetDesiredService(ctx, name)
+	return errors.Is(err, store.ErrServiceNotFound)
 }
 
 type recentlyDeletedResource struct {
@@ -294,6 +319,7 @@ func (rt *Router) handlePurgeRecentlyDeleted(w http.ResponseWriter, r *http.Requ
 	if !rt.authorizeAppPurge(w, r, e) {
 		return
 	}
+	appGone := rt.appGone(r.Context(), name)
 	// One transaction drops the undo entry, kept history and parked secrets, so a failure never leaves a
 	// restorable entry without its secrets.
 	if p, ok := rt.apps.(deletedAppDataPurger); ok {
@@ -310,6 +336,9 @@ func (rt *Router) handlePurgeRecentlyDeleted(w http.ResponseWriter, r *http.Requ
 			rt.internalError(w, "api: purge drop undo entry", err, slog.String("name", name))
 			return
 		}
+	}
+	if appGone {
+		rt.forgetAppMutes(r.Context(), time.Now(), name)
 	}
 	rt.dropDeletedAppSourceMaps(r.Context(), name, e.DeletedAt)
 	kept := keptVolumeNames(e.Snapshot, name)
@@ -373,6 +402,14 @@ type errRestoreConflict string
 
 func (e errRestoreConflict) Error() string { return string(e) }
 
+// undecidedRestoreStore brings an app back stopped while the files of a cut off restore may be incomplete.
+type undecidedRestoreStore interface {
+	HasUndecidedRestore(ctx context.Context, name string) (bool, error)
+	KeepUndecidedRestores(ctx context.Context, name string) error
+	// The insert decides whether the app starts, so a store without it cannot hold one back.
+	InsertSuspendedDesiredService(ctx context.Context, svc store.DesiredService) error
+}
+
 func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted) (err error) {
 	if store.IsCanaryService(e.Name) {
 		return errRestoreConflict(msgNameUnavailable)
@@ -398,7 +435,14 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 	node, project := svc.NodeID, svc.ProjectID
 	svc.AppID = ""
 	// Insert first: on a lost race the name belongs to another app and its secrets must stay untouched.
-	if err := insertedSaver(rt.apps, false, rt.apps.SaveDesiredService)(ctx, svc); err != nil {
+	held := false
+	holds, _ := rt.apps.(undecidedRestoreStore)
+	if holds != nil {
+		if held, err = holds.HasUndecidedRestore(ctx, e.Name); err != nil {
+			return err
+		}
+	}
+	if err := insertedSaver(rt.apps, held, rt.apps.SaveDesiredService)(rt.undoNameContext(ctx, store.NameKindApp, e.Name), svc); err != nil {
 		if errors.Is(err, store.ErrServiceExists) {
 			return errRestoreConflict("an app named " + e.Name + " exists again; rename or delete it first")
 		}
@@ -423,6 +467,11 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 			_ = rt.secrets.DeleteAll(bg, e.Name)
 		}
 	}()
+	if held {
+		if err := holds.KeepUndecidedRestores(ctx, e.Name); err != nil {
+			return err
+		}
+	}
 	if err := rt.restoreParkedSecrets(ctx, e.Name); err != nil {
 		return err
 	}
@@ -492,7 +541,7 @@ func (rt *Router) restoreDeletedDatabase(ctx context.Context, e store.RecentlyDe
 	if err := rt.restoreParkedDatabaseSecrets(ctx, e.Name); err != nil {
 		return err
 	}
-	if err := rt.insertDesiredDatabase(ctx, d); err != nil {
+	if err := rt.insertDesiredDatabase(rt.undoNameContext(ctx, store.NameKindDatabase, e.Name), d); err != nil {
 		if errors.Is(err, store.ErrDatabaseExists) {
 			return errRestoreConflict(visibleOrGeneric(canSee, "a database named "+e.Name+" exists again; rename or delete it first", e.Name))
 		}
@@ -551,8 +600,11 @@ func (rt *Router) SweepRecentlyDeleted(ctx context.Context, now time.Time) (int,
 			defer lockAppName(n)()
 		}
 	}
+	began := time.Now()
+	gone := rt.expiredDeletedApps(ctx, st, cutoff)
 	n, err := st.PurgeRecentlyDeleted(ctx, cutoff)
 	if err == nil {
+		rt.forgetAppMutes(ctx, began, gone...)
 		rt.removeExpiredAppDNS(ctx, expired)
 		for _, e := range expired {
 			rt.dropDeletedAppSourceMaps(ctx, e.Name, e.DeletedAt)

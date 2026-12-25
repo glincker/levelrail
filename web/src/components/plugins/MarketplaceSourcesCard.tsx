@@ -4,6 +4,7 @@ import { RefreshCwGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { CommandBlock } from '@/components/ui/code-block'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -43,6 +44,50 @@ export function SourceProblem({
         </Button>
       </AlertDescription>
     </Alert>
+  )
+}
+
+const PUBLISH_STEPS = [
+  [
+    'create',
+    'levelrail-cli plugins dev init my-plugin --kind notification_channel',
+  ],
+  ['validate', 'levelrail-cli plugins dev validate my-plugin/plugin.yaml'],
+  ['publisherKey', 'levelrail-cli plugins dev keygen --out publisher.key'],
+  [
+    'sign',
+    'levelrail-cli plugins dev sign my-plugin/plugin.yaml --key publisher.key --out my-plugin/plugin.sig',
+  ],
+  ['rootKey', 'levelrail-cli plugins dev keygen --out root.key'],
+  ['draft', 'levelrail-cli plugins dev index build --out draft.json'],
+  [
+    'add',
+    'levelrail-cli plugins dev index add draft.json --manifest my-plugin/plugin.yaml --signature my-plugin/plugin.sig --public-key PUBLISHER_PUBLIC_KEY --manifest-url https://plugins.example.com/plugin.yaml',
+  ],
+  [
+    'signIndex',
+    'levelrail-cli plugins dev index sign draft.json --key root.key --out index.json',
+  ],
+] as const
+
+function PublishYourOwn() {
+  const { t } = useTranslation('pluginPublish')
+  return (
+    <details className="rounded-lg border p-3">
+      <summary className="cursor-pointer text-sm font-medium">
+        {t('title')}
+      </summary>
+      <p className="mt-2 text-sm text-muted-foreground">{t('description')}</p>
+      <ol className="mt-3 space-y-3">
+        {PUBLISH_STEPS.map(([step, command]) => (
+          <li key={step} className="min-w-0 space-y-1">
+            <p className="text-sm">{t(`steps.${step}`)}</p>
+            <CommandBlock code={command} label={t(`steps.${step}`)} />
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-sm text-muted-foreground">{t('host')}</p>
+    </details>
   )
 }
 
@@ -181,6 +226,7 @@ export function MarketplaceSourcesCard({
             </Button>
           </div>
         </form>
+        <PublishYourOwn />
       </CardContent>
       <ConfirmDialog
         open={target !== null}

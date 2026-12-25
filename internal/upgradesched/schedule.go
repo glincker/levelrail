@@ -40,6 +40,9 @@ type Request struct {
 	// Replace cancels a pending or blocked schedule first.
 	Replace bool
 	Actor   string
+	// WhenIdle runs at once and retries for WaitLimit while the checks hold it back.
+	WhenIdle  bool
+	WaitLimit time.Duration
 }
 
 // Schedule validates req against the target release and stores it.
@@ -117,6 +120,12 @@ func (s *Scheduler) Schedule(ctx context.Context, req Request) (store.UpgradeSch
 }
 
 func (s *Scheduler) resolveTime(ctx context.Context, req Request, now time.Time) (time.Time, time.Time, string, error) {
+	if req.WhenIdle {
+		if req.WaitLimit <= 0 {
+			return time.Time{}, time.Time{}, "", fmt.Errorf("%w: the wait limit must be positive", ErrInvalid)
+		}
+		return now, now.Add(req.WaitLimit), store.UpgradeModeAt, nil
+	}
 	if !req.Window {
 		at := req.At.UTC()
 		if at.IsZero() {

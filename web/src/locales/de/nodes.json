@@ -1273,6 +1273,7 @@
     "stealLine": "Steal {{steal}}",
     "alertsTitle": "CPU-Alarme",
     "alertsHint": "Integrierte Alarme gelten für alle Server und Apps. Zum Deaktivieren ausschalten.",
+    "alertsRootOnly": "Nur ein Root-Konto kann diese Alarme ändern.",
     "alertsError": "Integrierte Alarme konnten nicht geladen werden.",
     "alertsNone": "Auf diesem Server gibt es keine integrierten CPU-Alarme.",
     "allAlerts": "Alle Alarme",

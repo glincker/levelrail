@@ -1,0 +1,23 @@
+{
+  "title": "アップグレードすると中断される作業が実行中です",
+  "item": "{{name}} の{{kind}}、開始: {{since}}",
+  "resumes": "{{name}} の{{kind}}、開始: {{since}}、再起動後も継続します",
+  "hidden_one": "閲覧権限のない対象でさらに {{count}} 件",
+  "hidden_other": "閲覧権限のない対象でさらに {{count}} 件",
+  "whenDone": "完了後にアップグレード",
+  "anyway": "このままアップグレード",
+  "confirmWhenDone": "待ってからアップグレード",
+  "waitExplain": "この作業が完了すると、このバージョンへのアップグレードが自動的に始まります。時間がかかりすぎる場合は、アップグレードせずに中止します。",
+  "cutOffExplain": "再起動により次の作業が中断されます:",
+  "waitingStarted": "実行中の作業が完了するとアップグレードが始まります",
+  "started": "アップグレードを開始しました",
+  "kind": {
+    "volume_move": "ボリューム移動",
+    "restore": "復元",
+    "clone": "コピー",
+    "backup": "バックアップ",
+    "data_import": "データ取り込み",
+    "database_upgrade": "データベースのアップグレード",
+    "server_move": "サーバー移動"
+  }
+}

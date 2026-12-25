@@ -96,7 +96,7 @@ func bindValue(typ, v string) string {
 	case "TXT":
 		return quoteTXT(v)
 	case "CNAME", "NS":
-		return v + "."
+		return strings.TrimSuffix(v, ".") + "."
 	case "MX":
 		return absLastField(v, 1, "")
 	case "SRV":

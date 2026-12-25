@@ -14,6 +14,7 @@ import {
 import { ciSnippets } from './ciSnippets'
 import { formatDate } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useServerBase } from '../../lib/serverAddress'
 
 type Snippet = keyof ReturnType<typeof ciSnippets>
 
@@ -25,7 +26,8 @@ export default function SiteCiCard({ name }: Readonly<{ name: string }>) {
   const revoke = useRevokeSiteDeployToken(name)
   const [shown, setShown] = useState('')
   const [copied, setCopied] = useState('')
-  const snippets = ciSnippets(name, window.location.origin)
+  const { base } = useServerBase()
+  const snippets = ciSnippets(name, base)
   const active = (q.data ?? []).filter((x) => !x.revoked_at)
   const error = create.error ?? revoke.error
 

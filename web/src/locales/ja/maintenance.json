@@ -163,7 +163,12 @@
     "sectionLabel": "サイレンス",
     "emptyTitle": "有効なサイレンスはありません",
     "emptyDescription": "アラートの行からサイレンスするか、計画的な変更のためにここでサイレンスを作成してください。",
-    "createdByWindow": "計画メンテナンス"
+    "createdByWindow": "計画メンテナンス",
+    "covers": "現在ミュートされるアラートルール: {{total}}",
+    "needsRoot": "変更できるアプリの範囲を超えてミュートするため、root 権限が必要です。代わりにミュートするアプリを指定してください。",
+    "needsWrite": "変更できるアプリのアラートだけをミュートできます。",
+    "broad": "広範囲",
+    "windowNeedsRoot": "すべて、またはノード全体を対象にするウィンドウには root 権限が必要です。"
   },
   "quietBadge": "アラート停止中",
   "linkedDomain": "{{domain}} のメンテナンスに属しています。そちらで変更してください。",

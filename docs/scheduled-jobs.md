@@ -182,6 +182,25 @@ Time zones follow daylight saving: a wall time that does not exist on a spring
 forward day runs once at the shifted time, and a repeated wall time on a fall
 back day runs once.
 
+## Spread work that starts together
+
+Presets tend to pick the same time, so backups, jobs, restarts and redeploys can all start in one minute. The **Schedules** page shows a "Crowded start times" card when that happens. **Spread them out** lists each schedule with its old and new time, and you choose which to move. **Undo** puts back the ones that still hold the new time.
+
+```sh
+levelrail-cli schedules pressure
+levelrail-cli schedules spread --window 01:00-05:00
+levelrail-cli schedules spread --yes
+levelrail-cli schedules spread --undo schedule-spread-undo.json
+```
+
+- Only a fixed hour and minute is moved. Days and weekdays never change, and a move that would add or skip a run today is not offered.
+- Jobs from `app.yaml`, chained jobs, stop and start hours and base backups stay. To keep any other schedule where it is, add its id to the `schedules.spread_fixed` setting.
+- Work on one app or database keeps its order, so a backup taken before a restart stays before it.
+- A time inside a maintenance window or deploy freeze is flagged and only applied when you pick it.
+- Load is counted as the number of starts, not measured CPU or memory.
+
+The window, the crowded count and the gap between times are the `schedules.spread_window`, `schedules.spread_crowded` and `schedules.spread_step_minutes` settings.
+
 ## History and logs
 
 The Jobs tab shows the run history for the app, newest first, with a status
@@ -315,3 +334,31 @@ jobs:
 code, duration and a truncated response body. The request timeout comes from
 the runtime setting `jobs.http_timeout_seconds` unless the job sets `timeout`.
 The dashboard Jobs tab edits the same fields, headers included.
+
+## Limits that fit
+
+Levelrail reads each job's recorded runs and reports one finding per job: a
+timeout that is too short, a job that never finishes, runs that overlap or take
+longer than their interval, a memory kill reported by the runtime, a slowdown,
+or a missing running-long warning.
+
+In the dashboard open an app's Jobs tab and choose **Review** (or **All apps**).
+Each row shows the old and new value before **Apply** or **Apply and run now**,
+and **Undo** puts the old value back while the new one is still set. On the CLI:
+
+```sh
+levelrail-cli jobs health --app web
+levelrail-cli jobs tune web/nightly-report
+levelrail-cli jobs tune --all
+```
+
+A change applies from the next run; a running job is not stopped. `--run` starts
+the job once after the change and is never implied, since a run can send mail or
+charge money, and no run is started while one is in progress. A job edited since it was checked is skipped. Jobs declared in
+`app.yaml` are changed there.
+
+A value is only suggested after `job_health.min_runs` recorded runs. The other
+thresholds are the `job_health.*` runtime settings. A memory limit is raised by
+a step (no peak is stored) and never past `job_health.memory_server_percent` of
+the server's memory. Jobs that share the app's memory limit are changed on the
+app.

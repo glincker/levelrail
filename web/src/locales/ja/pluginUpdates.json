@@ -1,0 +1,67 @@
+{
+  "progress": {
+    "label": "インストールの進行状況",
+    "steps": {
+      "downloading": "掲載情報をダウンロード",
+      "verifying": "署名を検証",
+      "installing": "パッケージをインストール",
+      "starting": "プラグインを起動"
+    },
+    "states": {
+      "pending": "待機中",
+      "running": "実行中",
+      "done": "完了",
+      "failed": "失敗",
+      "skipped": "スキップ"
+    },
+    "failed": "失敗したステップ: {{step}}",
+    "failedPlain": "インストールに失敗しました",
+    "restored": "バージョン {{version}} に戻しました。",
+    "undoFailed": "一部を元に戻せませんでした。現在保存されている内容は上のメッセージに記載されています。",
+    "unchanged": "インストール済みのバージョンは変更されていません。",
+    "undone": "残ったものはありません。",
+    "lost": "進行状況を読み取れませんでした: {{message}}。ページを再読み込みして、インストールされているバージョンを確認してください。",
+    "background": "このウィンドウを閉じてもジョブは停止しません。",
+    "next": {
+      "downloading": "コントロールプレーンがソースに接続できることを確認し、再確認を押してからもう一度お試しください。",
+      "verifying": "マーケットプレイスで再確認を押し、掲載情報をもう一度確認してください。",
+      "installing": "このページの信頼する発行者キーを確認してから、もう一度お試しください。",
+      "starting": "このバージョンを再試行する前に、上記のエラーを発行者に伝えてください。"
+    }
+  },
+  "card": {
+    "title_other": "プラグインの更新 {{count}} 件",
+    "version": "{{from}} から {{to}}",
+    "noChangelog": "発行者による変更内容の記載はありません。",
+    "newAbilities": "新しい権限",
+    "newHosts": "新しいホスト",
+    "removedAbilities": "要求されなくなった権限",
+    "removedHosts": "使われなくなったホスト",
+    "same": "新たな要求はありません。",
+    "previewFailed": "変更内容を確認できませんでした: {{message}}",
+    "review": "更新内容を確認",
+    "updateAll": "すべて更新",
+    "loadFailed": "プラグインの更新を確認できませんでした: {{message}}",
+    "retry": "再試行",
+    "results": "結果",
+    "outcome": {
+      "updated": "{{version}} に更新しました",
+      "failed": "失敗",
+      "skipped": "スキップ"
+    }
+  },
+  "dialog": {
+    "skip": "スキップ",
+    "next": "次へ",
+    "close": "閉じる",
+    "changed": "開いた後に掲載情報が変わりました。確定する前にもう一度確認してください。",
+    "removedAccess": "削除: {{items}}",
+    "approveUpdate": "承認して更新",
+    "position": "更新 {{current}} / {{total}}",
+    "retryHint": "もう一度お試しください。"
+  },
+  "tab": {
+    "publisher": "発行者",
+    "allPublishers": "すべての発行者"
+  }
+}

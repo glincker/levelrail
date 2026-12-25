@@ -96,6 +96,13 @@ func (db *DB) SaveDesiredServiceOrdered(ctx context.Context, svc DesiredService,
 				return err
 			}
 		}
+		// What a deploy of a stopped app approved are the saved settings, and nothing else gives its next container a
+		// new identity. A running app keeps its copy: either it is recreated under a new identity, or it still runs it.
+		if _, err := tx.ExecContext(ctx, `
+			UPDATE released_settings SET superseded = 1 WHERE service_name = ?1 AND state = 'live'
+			AND EXISTS (SELECT 1 FROM desired_services WHERE name = ?1 AND suspended = 1)`, svc.Name); err != nil {
+			return fmt.Errorf("store: supersede released settings of %q: %w", svc.Name, err)
+		}
 		return advanceDeployCursor(ctx, tx, svc.Name, cursor, order)
 	}, false)
 }

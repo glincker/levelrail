@@ -13,6 +13,7 @@
     "alertOn": "磁盘告警已开启",
     "alertEnabled": "磁盘告警已开启",
     "alertBannerNoPct": "任一节点磁盘接近满时提醒我",
-    "alertError": "无法开启磁盘告警"
+    "alertError": "无法开启磁盘告警",
+    "alertRootOnly": "只有 root 账户可以更改这些告警。"
   }
 }

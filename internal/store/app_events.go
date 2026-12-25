@@ -60,6 +60,8 @@ const (
 	AppEventImageLost = "image_lost"
 	// AppEventSelfHeal marks a repair the reconciler made on its own; Detail starts with the reason code.
 	AppEventSelfHeal = "self_heal"
+	// AppEventContainerStop is one measured stop of a container, Detail says if it had to be killed.
+	AppEventContainerStop = "container_stop"
 )
 
 const (
@@ -199,10 +201,16 @@ type AppliedConfig struct {
 	// HeldUntil is when the held previous release is due for removal, zero
 	// when none is held.
 	HeldUntil time.Time
+	// CopyHash is the settings hash of the released copy a container was recreated from, else empty. Never stored.
+	CopyHash string
 }
 
 // SaveAppliedConfig replaces name's applied config snapshot.
 func (db *DB) SaveAppliedConfig(ctx context.Context, c AppliedConfig) error {
+	return saveAppliedConfig(ctx, db, c)
+}
+
+func saveAppliedConfig(ctx context.Context, db execContexter, c AppliedConfig) error {
 	hashes, err := json.Marshal(nonNilMap(c.EnvHashes))
 	if err != nil {
 		return fmt.Errorf("store: marshal applied env hashes: %w", err)
@@ -311,5 +319,5 @@ func (db *DB) DeleteAppTimelineData(ctx context.Context, name string) error {
 	if _, err := db.ExecContext(ctx, `DELETE FROM applied_config WHERE service_name = ?`, name); err != nil {
 		return fmt.Errorf("store: delete applied config for %q: %w", name, err)
 	}
-	return nil
+	return db.DeleteReleasedSettings(ctx, name)
 }

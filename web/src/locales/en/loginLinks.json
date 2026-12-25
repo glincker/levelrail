@@ -4,6 +4,7 @@
     "invalidTitle": "This link no longer works",
     "invalid": "Login links work once and expire after a few minutes. This one was already used, has expired or was revoked.",
     "newLink": "Make a new one from a terminal:",
+    "whereToRun": "Run it on a computer where the CLI is already signed in to this server.",
     "back": "Back to sign in",
     "confirmTitle": "Confirm sign in",
     "switchTitle": "Switch account",

@@ -14,6 +14,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
 
+	"github.com/glincker/levelrail/internal/agentaddr"
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/fixit"
@@ -23,7 +24,7 @@ import (
 )
 
 // settingAgentAdvertiseHost overrides APP_AGENT_ADVERTISE_HOST without a restart.
-const settingAgentAdvertiseHost = "agent_advertise_host"
+const settingAgentAdvertiseHost = agentaddr.SettingHost
 
 // FixitStore is the persistence the fix engine needs; *store.DB satisfies it.
 type FixitStore interface {
@@ -40,6 +41,8 @@ type fixitState struct {
 	engine   *fixit.Engine
 	override atomic.Pointer[string]
 	observed atomic.Pointer[edgeDetection]
+	// addrMu serializes changes of the agent address and its history.
+	addrMu sync.Mutex
 	// logLimit lets one log limit rollout run at a time.
 	logLimit sync.Mutex
 	// env is injectable for tests; nil reads the real host.
@@ -143,13 +146,7 @@ func (rt *Router) fixitFixes() []fixit.Fix {
 		fixit.PublicAddressFix(fixit.PublicAddressDeps{
 			Check:      rt.meshCheck(network.CheckPublicAddress),
 			Candidates: rt.addressCandidates,
-			Save: func(ctx context.Context, host, actor string) error {
-				if err := rt.fixit.store.SetFixitSetting(ctx, settingAgentAdvertiseHost, host, actor, time.Now()); err != nil {
-					return err
-				}
-				rt.fixit.override.Store(&host)
-				return nil
-			},
+			Save:       rt.changeAgentHost,
 		}),
 		fixit.WireGuardPrivilegeFix(fixit.WireGuardDeps{Check: rt.meshCheck(network.CheckWireGuard), Host: hostFn, FallbackUnit: unit}),
 		fixit.UDPPortFix(fixit.UDPPortDeps{
@@ -309,6 +306,9 @@ func (rt *Router) fixitPrune(ctx context.Context) (int64, error) {
 	if rt.janitor != nil {
 		freed, err := rt.janitorDiskFix(ctx)
 		_, _ = rt.pruneOrphanNetworks(ctx)
+		if why := rt.orphanReaper.Held(); err == nil && freed == 0 && why != "" {
+			return 0, errors.New(why)
+		}
 		return freed, err
 	}
 	p, ok := rt.dockerPruner.(imageCachePruner)
@@ -319,7 +319,13 @@ func (rt *Router) fixitPrune(ctx context.Context) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	images, imagesErr := p.PruneDanglingImagesKeeping(ctx, protected)
+	var images docker.PruneImagesResult
+	var imagesErr error
+	if why := rt.orphanReaper.AskNow(ctx).Held; why != "" {
+		imagesErr = errors.New("images kept: " + why)
+	} else {
+		images, imagesErr = p.PruneDanglingImagesKeeping(ctx, protected)
+	}
 	cache, cacheErr := p.PruneBuildCache(ctx)
 	freed := int64(images.ReclaimedBytes + cache.ReclaimedBytes) //nolint:gosec // byte counts fit int64
 	return freed, errors.Join(imagesErr, cacheErr)
@@ -354,6 +360,9 @@ func (rt *Router) pruneOrphanNetworks(ctx context.Context) ([]string, error) {
 		return nil, err
 	}
 	var removed []string
+	if rt.orphanReaper.Held() != "" {
+		return removed, nil
+	}
 	for _, v := range views {
 		if !v.Removable {
 			continue

@@ -416,7 +416,7 @@ func (rt *Router) fetchProductionCompose(ctx context.Context, name string, gs st
 	}
 	fetchCtx, token := sourcecache.WithOffline(ctx), ""
 	if gs.RepoURL != gitPushMirrorURL(name) {
-		deployToken, scope, err := rt.resolveGitSourceDeployCredential(ctx, name)
+		deployToken, scope, err := rt.deployCredentialAt(ctx, name, gs.RepoURL)
 		if err != nil {
 			return "", nil, fmt.Errorf("resolve deploy token: %w", err)
 		}

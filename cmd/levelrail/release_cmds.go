@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/cpbackup"
+	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/rollback"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/upgradehistory"
@@ -330,6 +331,7 @@ func hostDeps(f rollbackFlags, exe, name, relDir, dataDir, live, healthBase stri
 		}
 		return nil
 	}
+	var hold *restoreHold
 	return rollback.Deps{
 		BinaryPath: exe, ReleasesDir: relDir, BinaryName: name, Log: logger,
 		DBSchema: func(ctx context.Context) (int, error) { return rollback.DBSchemaVersion(ctx, live) },
@@ -360,16 +362,30 @@ func hostDeps(f rollbackFlags, exe, name, relDir, dataDir, live, healthBase stri
 			if !cpbackup.ValidName(backup) {
 				return "", cpbackup.ErrInvalidName
 			}
-			kept, err := rollback.SwapInBackup(live, filepath.Join(dataDir, cpbackup.DirName, backup), time.Now())
+			var kept string
+			h, err := swapWithHold(dataDir, orphans.HoldKindRollback, backupTimeFromName(backup), func() error {
+				var swapErr error
+				kept, swapErr = rollback.SwapInBackup(live, filepath.Join(dataDir, cpbackup.DirName, backup), time.Now())
+				return swapErr
+			})
 			if err != nil {
 				return "", err
 			}
+			hold = h
 			if err := dropIngressSnapshot(dataDir); err != nil {
 				logger.Warn("rollback: stale ingress snapshot not removed", slog.String("error", err.Error()))
 			}
 			return kept, nil
 		},
-		UndoRestoreDB: func(_ context.Context, kept string) error { return rollback.UndoSwap(live, kept) },
+		UndoRestoreDB: func(_ context.Context, kept string) error {
+			if err := rollback.UndoSwap(live, kept); err != nil {
+				return err
+			}
+			if err := hold.failed(); err != nil {
+				logger.Warn("rollback: "+err.Error(), slog.String("marker", orphans.HoldFilename))
+			}
+			return nil
+		},
 		Audit: func(ctx context.Context, detail string) error {
 			return rollback.WriteAudit(ctx, live, hostActor(), "host rollback: "+detail, time.Now())
 		},

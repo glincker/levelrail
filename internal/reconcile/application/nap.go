@@ -98,6 +98,18 @@ func (c *Controller) holdNap(ctx context.Context, desired *store.DesiredService,
 	if err != nil || state == "" {
 		return nil, "", err
 	}
+	if c.releasedErr != nil && strings.HasPrefix(state, store.NapNappedPrefix) {
+		// The saved settings say nothing about these containers, and once removed they could not be created again.
+		var paused []string
+		for _, s := range owned {
+			if s.Paused {
+				paused = append(paused, s.Name)
+			}
+		}
+		if paused != nil {
+			return paused, "", nil
+		}
+	}
 	names, why, err := c.advanceNap(ctx, desired, owned, sidecars, state)
 	if err != nil || names != nil {
 		return names, "", err
@@ -295,7 +307,7 @@ func (c *Controller) endNap(ctx context.Context, desired *store.DesiredService) 
 		mark, napped = strings.CutPrefix(state, store.NapPausingPrefix)
 	}
 	var keep []string
-	if targets, ok := c.napTargets(desired, owned); napped && ok {
+	if targets, ok := c.napTargets(desired, owned); napped && ok && c.releasedErr == nil {
 		resolved, err := c.napResolved(ctx, desired)
 		if err != nil {
 			if c.retryNapEnv(ctx, state) {
@@ -313,11 +325,16 @@ func (c *Controller) endNap(ctx context.Context, desired *store.DesiredService) 
 	for _, s := range owned {
 		switch {
 		case s.Running:
-		case s.Paused && rt != nil && slices.Contains(keep, s.Name):
+		// Without the released settings nothing can replace them, so all wake as they are and none is removed.
+		case s.Paused && rt != nil && (c.releasedErr != nil || slices.Contains(keep, s.Name)):
 			if err := rt.UnpauseContainer(ctx, s.ID); err != nil {
+				if c.releasedErr != nil {
+					return fmt.Errorf("unpause %q: %w", s.Name, err)
+				}
 				c.logNap("unpause failed, replacing the container", err.Error())
 				remove = append(remove, s)
 			}
+		case c.releasedErr != nil:
 		default:
 			remove = append(remove, s)
 		}

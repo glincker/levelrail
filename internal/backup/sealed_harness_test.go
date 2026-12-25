@@ -200,16 +200,21 @@ func (v *memVolumes) exists(name string) bool {
 
 // memHistory is an in-memory history, drill and protection store.
 type memHistory struct {
-	mu        sync.Mutex
-	target    store.BackupTarget
-	rows      map[string]store.BackupHistory
-	drills    map[string]store.BackupDrill
-	policies  map[string]store.VolumeBackupPolicy
+	mu       sync.Mutex
+	target   store.BackupTarget
+	rows     map[string]store.BackupHistory
+	drills   map[string]store.BackupDrill
+	policies map[string]store.VolumeBackupPolicy
+	order    []string
+	finishAt map[string]string
+	noSeal   bool
+	kept     map[string]string
+	// keptErr makes the records of what is still needed unreadable.
+	keptErr error
+	// refuse are rows whose delete is refused, such as a backup pinned a moment ago.
+	refuse    map[string]error
 	excludes  map[string][]string
 	postHooks map[string]string
-	order     []string
-	finishAt  map[string]string
-	noSeal    bool
 }
 
 func newMemHistory() *memHistory {
@@ -323,9 +328,16 @@ func (h *memHistory) ListSucceededVolumeBackups(_ context.Context, svc, vol stri
 	return out, nil
 }
 
+func (h *memHistory) KeptBackups(context.Context, []string) (map[string]string, error) {
+	return h.kept, h.keptErr
+}
+
 func (h *memHistory) DeleteBackupHistory(_ context.Context, id string) error {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if err := h.refuse[id]; err != nil {
+		return err
+	}
 	delete(h.rows, id)
 	return nil
 }

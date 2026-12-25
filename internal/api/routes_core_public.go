@@ -125,6 +125,7 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/updates", rt.requireAbility(AbilityRead, rt.handleGetUpdates))
 	mux.HandleFunc("GET /api/v1/update-center", rt.requireAbility(AbilityRead, rt.handleUpdateCenter))
 	mux.HandleFunc("GET /api/v1/updates/preflight", rt.requireAbility(AbilityRead, rt.handleUpdatePreflight))
+	mux.HandleFunc("GET /api/v1/updates/running-work", rt.requireAbility(AbilityRead, rt.handleGetRunningWork))
 	mux.HandleFunc("GET /api/v1/updates/releases", rt.requireAbility(AbilityRead, rt.handleReleaseHistory))
 	mux.HandleFunc("GET /api/v1/updates/rollback-plan", rt.requireAbility(AbilityRoot, rt.handleRollbackPlan))
 	mux.HandleFunc("GET /api/v1/updates/history", rt.requireAbility(AbilityRead, rt.handleUpgradeHistory))

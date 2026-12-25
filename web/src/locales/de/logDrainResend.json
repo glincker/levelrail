@@ -1,0 +1,15 @@
+{
+  "missed": "{{count}} gespeicherte Zeilen von {{first}} bis {{last}} sind nie angekommen.",
+  "plan": "Sie gehen an den gespeicherten Drain unter {{host}}. Bereits angekommene Zeilen aus dieser Zeit sind dort dann doppelt.",
+  "expired": "Ein Teil dieses Zeitraums ist älter als die Log-Aufbewahrung und kann nicht gesendet werden.",
+  "limit": "Ein Lauf sendet höchstens {{count}} Zeilen. Für den Rest erneut senden.",
+  "progress": "Sende: {{sent}} von {{total}} Zeilen.",
+  "state": {
+    "done": "{{sent}} von {{total}} Zeilen gesendet.",
+    "failed": "Senden nach {{sent}} von {{total}} Zeilen fehlgeschlagen.",
+    "stopped": "Nach {{sent}} von {{total}} Zeilen gestoppt."
+  },
+  "send": "Senden",
+  "stop": "Stoppen",
+  "planHidden": "Sie gehen an den gespeicherten Drain. Bereits angekommene Zeilen aus dieser Zeit sind dort dann doppelt."
+}

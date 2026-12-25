@@ -321,7 +321,21 @@
     "restart": "Restart to apply",
     "redeploy": "Redeploy to apply",
     "applying": "Applying",
-    "failed": "Could not apply changes"
+    "failed": "Could not apply changes",
+    "releasedRunning": "Runs on the settings released {{at}}. Changes waiting for an approved deploy: {{count}}",
+    "releasedStopped": "Stopped. It starts with the settings released {{at}}. Changes waiting for an approved deploy: {{count}}",
+    "releasedUnreadable": "The settings of the last release cannot be read, so this app cannot start without releasing its saved changes. Deploy it to release them.",
+    "releasedSecrets": "A deleted or changed secret stays in use until the next release. A rotation replaces it at once.",
+    "startReleased": "Start with released settings",
+    "releaseAndStart": "Release and start",
+    "releaseTitle": "Release changes and start {{name}}?",
+    "releaseDescription": "These saved changes go live without approval. This is recorded in the audit log.",
+    "kind": {
+      "env": "Variables",
+      "secret": "Secrets",
+      "config": "Settings",
+      "shared": "Shared variables"
+    }
   },
   "envCompare": {
     "title": "Compare env with another app",

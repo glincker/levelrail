@@ -33,6 +33,7 @@ func runAuthLoginCode(prog, apiURLFlag, profileFlag, code, clientName string, re
 	if err := renderResult(stdout, of.Format, of.Query, paired, func() {
 		dir, _ := configDir(prog)
 		_, _ = fmt.Fprintf(stdout, "logged in as %q\n", paired.Username)
+		printDashboardAddress(stdout, apiURL, paired.Token)
 		_, _ = fmt.Fprintf(stdout, "token %s saved to %s/%s under profile %q, expires %s\n", paired.TokenID, dir, credentialsFileName, profile, paired.ExpiresAt.Local().Format("2006-01-02"))
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)

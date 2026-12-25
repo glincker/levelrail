@@ -29,6 +29,7 @@
   "next": "Siguiente: {{kind}} {{target}}, {{when}}",
   "edit": "Editar",
   "editLabel": "Editar la programación {{kind}} de {{target}}",
+  "cronZone": "Horario en {{zone}}",
   "imageJobs": {
     "title": "Tareas de imagen",
     "description": "Ejecuta una imagen una vez sin crear una app. El contenedor se elimina al terminar.",

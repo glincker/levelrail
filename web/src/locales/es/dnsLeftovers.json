@@ -1,0 +1,36 @@
+{
+  "find": "Buscar registros sobrantes",
+  "checking": "Leyendo la zona y tus dominios.",
+  "failed": "No se pudo comprobar: {{error}}",
+  "title": "Registros sobrantes",
+  "summary_one": "{{count}} de {{total}} registros de dirección apunta aquí o a nada y no sirve nada.",
+  "summary_other": "{{count}} de {{total}} registros de dirección apuntan aquí o a nada y no sirven nada.",
+  "addressUnknown": "No se conoce ninguna dirección pública de este servidor, así que ningún registro figura como apuntando aquí.",
+  "select": "Seleccionar {{name}} {{type}}",
+  "inUse": "En uso: {{count}}.",
+  "elsewhere": "Apuntan a otro sitio: {{count}}.",
+  "delete": "Eliminar seleccionados ({{count}})",
+  "reason": {
+    "nothing_serves": "Apunta a este servidor, pero Levelrail no sirve este nombre. Otro programa aquí aún podría usarlo.",
+    "target_missing": "Su destino no está en esta zona. No se ofrece, porque los proveedores pueden servir esos nombres fuera de sus registros."
+  },
+  "dialog": {
+    "title_one": "Eliminar {{count}} registro",
+    "title_other": "Eliminar {{count}} registros",
+    "lead": "Estos registros y valores se eliminan en tu proveedor DNS. Los que hayan cambiado o estén en uso se omiten.",
+    "backup": "Primero se guarda una copia de la zona (JSON). Si falla, no se elimina nada.",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "confirm": "Eliminar registros"
+  },
+  "result": {
+    "deleted": "Eliminado",
+    "changed": "Omitido, el valor cambió",
+    "not_leftover": "Omitido, ya no sobra",
+    "not_found": "Ya no existe",
+    "failed": "Falló",
+    "not_attempted": "No intentado"
+  },
+  "notChecked": "Sin comprobar: no se pueden leer todas las cuentas DNS, así que no se ofrece nada.",
+  "zoneIsBase": "Los nombres automáticos se crean bajo toda esta zona, así que cada nombre cuenta como en uso."
+}

@@ -20,6 +20,7 @@ import {
   type StorageCliRole,
   type StorageCliTab,
 } from './storageCliCommands'
+import { useServerBase } from '../../lib/serverAddress'
 
 interface StorageCliDialogProps {
   /** The trigger element, for example a header button. */
@@ -78,7 +79,8 @@ export function StorageCliDialog({
   const { t } = useTranslation('storageCli')
   const isRoot = useIsRoot()
   const effectiveRole: StorageCliRole = role ?? (isRoot ? 'admin' : 'viewer')
-  const server = serverUrl ?? window.location.origin
+  const { base } = useServerBase()
+  const server = serverUrl ?? base
   const [tab, setTab] = useState<StorageCliTab>('usage')
   return (
     <ModalShell

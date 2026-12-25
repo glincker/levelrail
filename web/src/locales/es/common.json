@@ -558,6 +558,7 @@
       "security": "Centro de seguridad",
       "console": "Consola",
       "inbox": "Bandeja de entrada",
+      "errors": "Errores",
       "integrations": "Integraciones",
       "integrations-aws-link": "Vincular cuenta AWS",
       "service-map": "Mapa de servicios",
@@ -2089,5 +2090,9 @@
     "summaryRules": "Reglas: {{total}}",
     "stillOnIn": "Sigue activado en: {{names}}",
     "envDuplicate": "El entorno {{name}} aparece dos veces."
+  },
+  "serverAddress": {
+    "note": "Este comando usa {{host}}.",
+    "setDomain": "Configura un dominio para el panel y tendrás una dirección estable."
   }
 }

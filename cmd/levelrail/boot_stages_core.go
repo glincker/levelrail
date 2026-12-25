@@ -26,6 +26,7 @@ import (
 	"github.com/glincker/levelrail/internal/integrity"
 	"github.com/glincker/levelrail/internal/migrateagent"
 	"github.com/glincker/levelrail/internal/pages"
+	"github.com/glincker/levelrail/internal/plugin"
 	"github.com/glincker/levelrail/internal/release"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/spec"
@@ -274,6 +275,37 @@ func (s *bootState) startAgentServer() error {
 	return nil
 }
 
+// bootPluginSender reads the plugin manager per send, because plugins start after the notifiers are built.
+type bootPluginSender struct{ s *bootState }
+
+func (b bootPluginSender) SendPlugin(ctx context.Context, name, secret string, n alerting.PluginNotice) error {
+	sender := pluginSenderFor(b.s.pluginMgr.Load())
+	if sender == nil {
+		return alerting.ErrPluginUnavailable
+	}
+	if n.Unsaved {
+		ctx = plugin.WithoutBreakerCount(ctx)
+	}
+	return sender.SendPlugin(ctx, name, secret, n)
+}
+
+// pluginPublisher identifies an installed plugin by its signing key, or by its image when it is unsigned.
+func pluginPublisher(st *plugin.SQLStore) alerting.PluginIdentity {
+	return func(ctx context.Context, name string) (string, error) {
+		rec, err := st.GetPlugin(ctx, name)
+		if errors.Is(err, plugin.ErrNotFound) {
+			return "", nil
+		}
+		if err != nil {
+			return "", err
+		}
+		if rec.KeyID != "" {
+			return "key:" + rec.KeyID, nil
+		}
+		return "digest:" + rec.Digest, nil
+	}
+}
+
 // loadSecretsAndNotifiers loads secrets and builds the notification senders.
 func (s *bootState) loadSecretsAndNotifiers() {
 	ctx, logger := s.ctx, s.logger
@@ -284,6 +316,10 @@ func (s *bootState) loadSecretsAndNotifiers() {
 	secretsManager := s.secretsManager
 	installAuditChainKey(ctx, logger, secretsManager)
 	setupNotificationChannelSecrets(ctx, logger, alertingDB, secretsManager)
+	alertingDB.SetPluginIdentity(pluginPublisher(plugin.NewSQLStore(db)))
+	if err := alertingDB.BindPluginChannels(ctx); err != nil {
+		logger.Error("tying plugin channels to their publisher failed, will retry on next start", slog.String("error", err.Error()))
+	}
 
 	// Always non-nil: email settings resolve on every send, so 'not configured' surfaces at send time.
 	failoverThreshold, failoverCooldown := emailFailoverFromEnv()
@@ -315,7 +351,7 @@ func (s *bootState) loadSecretsAndNotifiers() {
 		}
 	}
 
-	deployDispatcher := alerting.NewDeployDispatcher(alertingDB, notifyClient, alerting.TemplatedSender{Sender: emailSender, Render: alertMailRenderer(db, *b)}, pushSender, logger).WithLogSources(telemetryDB, telemetryDB).WithOutcomeTracker(alerting.NewDeployOutcomeTracker()).WithEventFilter(pages.NewNotifyStore(alertingDB))
+	deployDispatcher := alerting.NewDeployDispatcher(alertingDB, notifyClient, alerting.TemplatedSender{Sender: emailSender, Render: alertMailRenderer(db, *b)}, pushSender, logger).WithLogSources(telemetryDB, telemetryDB).WithOutcomeTracker(alerting.NewDeployOutcomeTracker()).WithEventFilter(pages.NewNotifyStore(alertingDB)).WithPlugins(bootPluginSender{s})
 	failSettings := runtimesettings.New(db, nil)
 	alerting.NewChannelWatch(alertingDB, deployDispatcher, func(ctx context.Context) int {
 		return failSettings.Int(ctx, runtimesettings.KeyAlertsChannelFailStreak)

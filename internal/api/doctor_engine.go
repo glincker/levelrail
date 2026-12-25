@@ -76,6 +76,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("container_hardening", doctorGroupRuntime, rt.doctorCheckHardeningNow),
 		one("network_pool", doctorGroupRuntime, rt.doctorCheckNetworkPool),
 		one("docker_orphans", doctorGroupRuntime, rt.doctorCheckOrphans),
+		one("after_restore", doctorGroupRuntime, rt.doctorCheckAfterRestore),
 		one("database_crash_loop", doctorGroupRuntime, rt.doctorCheckDatabaseCrashLoop),
 		one("app_volume_owners", doctorGroupRuntime, rt.doctorCheckAppVolumeOwners),
 		one("backup_retention", doctorGroupRuntime, rt.doctorCheckBackupRetention),

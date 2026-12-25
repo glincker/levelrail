@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/glincker/levelrail/internal/dbcollation"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -161,6 +162,9 @@ func (m *Manager) manualTarget(db store.DesiredDatabase, version string) (Target
 			return Target{}, fmt.Errorf("%w: %s is a major upgrade; use the guarded major upgrade (Postgres, MySQL and MariaDB) or restore a backup into a new database", ErrInvalid, version)
 		}
 		return t, nil
+	}
+	if err := dbcollation.CheckBaseChange(db.Engine, db.Version, version); err != nil {
+		return Target{}, fmt.Errorf("%w: %w", ErrInvalid, err)
 	}
 	if err := database.CheckInPlaceVersionChange(db.Engine, db.Version, version); err != nil {
 		return Target{}, fmt.Errorf("%w: %w", ErrInvalid, err)

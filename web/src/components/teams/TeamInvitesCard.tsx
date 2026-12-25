@@ -30,6 +30,7 @@ import {
   type TeamRole,
 } from '../../queries/teams'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { serverUrl, useServerBase } from '../../lib/serverAddress'
 
 function inviteRoles(myRole: TeamResource['role'], root: boolean): TeamRole[] {
   return root || myRole === 'owner'
@@ -40,10 +41,6 @@ function inviteRoles(myRole: TeamResource['role'], root: boolean): TeamRole[] {
 // Only lifetimes shorter than the server default are offered; empty keeps the default.
 const EXPIRY_HOURS = ['24', '72', '168'] as const
 
-function absoluteLink(link: string): string {
-  return link.startsWith('/') ? `${window.location.origin}${link}` : link
-}
-
 export function TeamInvitesCard({
   team,
   root,
@@ -51,6 +48,7 @@ export function TeamInvitesCard({
   team: TeamResource
   root: boolean
 }) {
+  const { base } = useServerBase()
   const { t } = useTranslation('teams')
   const { data: invites = [] } = useQuery(
     teamInvitesQueryOptions(team.id, true),
@@ -125,7 +123,7 @@ export function TeamInvitesCard({
               },
               {
                 onSuccess: (inv) => {
-                  setLink(absoluteLink(inv.link ?? ''))
+                  setLink(serverUrl(base, inv.link ?? ''))
                   setEmail('')
                   toast.add({ title: t('invites.created'), type: 'success' })
                 },

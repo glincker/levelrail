@@ -73,7 +73,7 @@ func runAuthLoginLink(prog string, args []string, stdout, stderr io.Writer, look
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("make login link: %w", err))
 		}
-		created.URL = sessionLinkForClient(created.URL, client.BaseURL())
+		created.URL = sessionLinkForClient(created.URL, client.PublicURL(context.Background()))
 		result = created
 		text = func() {
 			// The URL alone goes to stdout so it can be piped.

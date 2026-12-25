@@ -26,6 +26,7 @@ import {
 import { agentIdentityListQueryOptions } from '../../queries/agentIdentities'
 import { useAgentSignInRequests } from '../../queries/agentSignIn'
 import { SettingsPageTitle } from '../../components/settings/SettingsPageTitle'
+import { useServerBase } from '../../lib/serverAddress'
 
 export const Route = createFileRoute('/settings/agents')({
   loader: ({ context: { queryClient } }) =>
@@ -35,6 +36,7 @@ export const Route = createFileRoute('/settings/agents')({
 })
 
 function AgentsPage() {
+  const { base } = useServerBase()
   const { t } = useTranslation([
     'settings',
     'agentIdentities',
@@ -99,7 +101,7 @@ function AgentsPage() {
                 embedded
                 tokens={tokens}
                 cli={cli}
-                apiURL={window.location.origin}
+                apiURL={base}
               />
             </SettingsSection>
             <SettingsSection
@@ -117,7 +119,7 @@ function AgentsPage() {
                 serverKey={brand.ShortName.toLowerCase()}
                 binary={`${brand.BinaryName}-mcp`}
                 cli={cli}
-                apiURL={window.location.origin}
+                apiURL={base}
               />
             </SettingsSection>
             <SettingsSection

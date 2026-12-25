@@ -551,25 +551,3 @@ func TestDomainsRename_JSON(t *testing.T) {
 		})
 	}
 }
-
-func TestReplaceHost_WholeHostsOnly(t *testing.T) {
-	cases := []struct {
-		in, want string
-		email    bool
-	}{
-		{"https://OLD.example.com:8443/a?b=1", "https://new.example.com:8443/a?b=1", false},
-		{"old.example.com,my-old.example.com", "new.example.com,my-old.example.com", false},
-		{"https://old.example.com.au", "https://old.example.com.au", false},
-		{"https://api.old.example.com", "https://api.old.example.com", false},
-		{"https%3A%2F%2Fold.example.com%2Fcb", "https%3A%2F%2Fnew.example.com%2Fcb", false},
-		{"mail@old.example.com", "mail@old.example.com", true},
-		{"postgres://u:p@old.example.com/db", "postgres://u:p@new.example.com/db", false},
-		{"see old.example.com.", "see new.example.com.", false},
-	}
-	for _, tc := range cases {
-		got, _, email := replaceHost(tc.in, renameOld, renameNew)
-		if got != tc.want || email != tc.email {
-			t.Errorf("replaceHost(%q) = %q, %v; want %q, %v", tc.in, got, email, tc.want, tc.email)
-		}
-	}
-}

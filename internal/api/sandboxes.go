@@ -590,6 +590,9 @@ func (rt *Router) sandboxBlock(ctx context.Context, svc store.DesiredService, en
 		if err != nil {
 			return "could not check app protection: " + err.Error()
 		}
+		if p != nil && p.Held {
+			return p.Reason
+		}
 		if p != nil {
 			return "app is protected: " + p.Reason
 		}

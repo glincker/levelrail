@@ -59,6 +59,7 @@ const EXPECTED_GLOBAL = [
   '/mail',
   '/storage',
   '/inbox',
+  '/errors',
   '/incidents',
   '/recover',
   '/integrations',

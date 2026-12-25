@@ -1,0 +1,20 @@
+{
+  "order": "Elles sont envoyées de la plus ancienne à la plus récente, à l'adresse enregistrée. Rien n'est envoyé sans votre choix.",
+  "send": "Tout envoyer",
+  "latest": "Envoyer seulement la dernière par incident",
+  "skip": "Ignorer",
+  "capped": "La liste est pleine, les mises à jour manquées les plus anciennes ont été abandonnées.",
+  "earlier": "Les mises à jour manquées avant l'installation de cette version ne peuvent pas être listées.",
+  "done": "En file {{queued}}, ignorées {{skipped}}, écartées car non publiées {{unpublished}}.",
+  "resendFailed": "Renvoyer les livraisons en échec",
+  "open_one": "Événement non envoyé ({{count}})",
+  "open_other": "Événements non envoyés ({{count}})",
+  "missedTitle_one": "{{count}} mise à jour manquée pendant la pause",
+  "missedTitle_other": "{{count}} mises à jour manquées pendant la pause",
+  "failedTitle_one": "{{count}} mise à jour en échec",
+  "failedTitle_other": "{{count}} mises à jour en échec",
+  "queued_one": "{{count}} livraison mise en file",
+  "queued_other": "{{count}} livraisons mises en file",
+  "dropped_one": "{{count}} événement a été abandonné depuis le démarrage du serveur car la file était pleine.",
+  "dropped_other": "{{count}} événements ont été abandonnés depuis le démarrage du serveur car la file était pleine."
+}

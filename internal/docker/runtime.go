@@ -434,6 +434,8 @@ const (
 	EventStart EventAction = "start"
 	EventDie   EventAction = "die"
 	EventStop  EventAction = "stop"
+	// EventKill is a signal sent to the container, which dates the start of a stop.
+	EventKill EventAction = "kill"
 	// EventOOM is the kernel killing the container for exceeding its memory limit.
 	EventOOM EventAction = "oom"
 )

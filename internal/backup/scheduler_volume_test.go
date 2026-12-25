@@ -2,6 +2,7 @@ package backup
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -122,4 +123,70 @@ func TestScheduler_Tick_Volume_RetentionPrune(t *testing.T) {
 	if call.service != "web" || call.volume != "data" || call.keep != 5 {
 		t.Errorf("prune call = %+v, want service=web volume=data keep=5", call)
 	}
+}
+
+type restoringScheduleStore struct {
+	*fakeScheduleStore
+	open []store.UnfinishedVolumeRestore
+	err  error
+}
+
+func (s restoringScheduleStore) ListUnfinishedVolumeRestores(context.Context) ([]store.UnfinishedVolumeRestore, error) {
+	return s.open, s.err
+}
+
+type notRunRecorder struct {
+	*fakeScheduledRunner
+	reasons []string
+}
+
+func (r *notRunRecorder) RecordVolumeNotRun(_ context.Context, _, _, _, _, reason string) error {
+	r.reasons = append(r.reasons, reason)
+	return nil
+}
+
+func TestScheduledVolumeBackup_SkipsAnUnfinishedRestore(t *testing.T) {
+	for name, tc := range map[string]struct {
+		open    []store.UnfinishedVolumeRestore
+		err     error
+		runs    int
+		reasons int
+	}{
+		"this volume waits":      {open: []store.UnfinishedVolumeRestore{{App: "web", VolumeName: "data", Waiting: true}}, reasons: 1},
+		"another volume waits":   {open: []store.UnfinishedVolumeRestore{{App: "web", VolumeName: "logs", Waiting: true}}, runs: 1},
+		"it cannot be looked up": {err: errors.New("disk trouble")},
+	} {
+		t.Run(name, func(t *testing.T) {
+			runner := &notRunRecorder{fakeScheduledRunner: &fakeScheduledRunner{}}
+			st := restoringScheduleStore{fakeScheduleStore: &fakeScheduleStore{resolveVolumeName: map[string]string{"web/data": "app-web-data"}}, open: tc.open, err: tc.err}
+			err := NewScheduler(st, runner, nil, nil).runScheduledVolume(context.Background(), scheduledVolume(0))
+			if (err != nil) != (tc.err != nil) || len(runner.volumeCalls) != tc.runs || len(runner.reasons) != tc.reasons {
+				t.Errorf("err = %v, runs = %d, reasons = %v", err, len(runner.volumeCalls), runner.reasons)
+			}
+		})
+	}
+}
+
+func TestScheduledVolumeBackup_RunsOnceARunningRestoreEnds(t *testing.T) {
+	runner := &notRunRecorder{fakeScheduledRunner: &fakeScheduledRunner{}}
+	st := &restoringScheduleStore{fakeScheduleStore: &fakeScheduleStore{
+		volumes: []store.ServiceVolumeBackupConfig{scheduledVolume(0)}, resolveVolumeName: map[string]string{"web/data": "app-web-data"},
+	}}
+	s := NewScheduler(st, runner, nil, nil)
+	now := time.Date(2026, 8, 15, 2, 0, 0, 0, time.UTC)
+	s.Now = func() time.Time { return now }
+	tick := func(at time.Time, runs int) {
+		t.Helper()
+		now = at
+		if err := s.Tick(context.Background()); err != nil || len(runner.volumeCalls) != runs || len(runner.reasons) != 0 {
+			t.Fatalf("at %s: err = %v, runs = %d, want %d, failed rows = %v", at, err, len(runner.volumeCalls), runs, runner.reasons)
+		}
+	}
+	tick(now, 0)
+	st.open = []store.UnfinishedVolumeRestore{{App: "web", VolumeName: "data"}}
+	due := time.Date(2026, 8, 15, 3, 0, 0, 0, time.UTC)
+	tick(due, 0)
+	st.open = nil
+	tick(due.Add(time.Minute), 1)
+	tick(due.Add(2*time.Minute), 1)
 }

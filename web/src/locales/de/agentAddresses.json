@@ -1,0 +1,41 @@
+{
+  "title": "Von Servern genutzte Adressen",
+  "using_one": "{{count}} Server nutzt noch {{address}}. Er funktioniert weiter, auch nach einem Neustart.",
+  "using_other": "{{count}} Server nutzen noch {{address}}. Sie funktionieren weiter, auch nach einem Neustart.",
+  "unclear_one": "Kein Server ist auf {{address}} zu sehen, aber {{count}} Server kann nicht geprüft werden.",
+  "unclear_other": "Kein Server ist auf {{address}} zu sehen, aber {{count}} Server können nicht geprüft werden.",
+  "unused": "Niemand nutzt {{address}}.",
+  "allCurrent": "Alle Server nutzen die aktuelle Adresse.",
+  "forget": "Vergessen",
+  "forgetLabel": "{{address}} vergessen",
+  "forgotten": "{{address}} ist vergessen.",
+  "state": {
+    "current": "Aktuelle Adresse",
+    "old": "Alte Adresse",
+    "other": "Unbekannter Name",
+    "unknown_ip": "Eine IP-Adresse, unklar welche",
+    "waiting": "Wartet auf Verbindung",
+    "offline": "Nicht verbunden"
+  },
+  "notSince": "Nicht verbunden seit {{when}}.",
+  "never": "War noch nie verbunden.",
+  "otherHint": "Dieser Name ist nicht gemerkt, daher schlägt die nächste Verbindung fehl. Füge ihn unten hinzu oder stelle den Server um.",
+  "copy": "Befehl zum Umstellen kopieren",
+  "copyLabel": "Für {{name}} kopieren",
+  "manual": "Setze {{line}} dort, wo dieser Agent konfiguriert ist, und starte den Agent neu.",
+  "help": "So stellst du einen Server um",
+  "addOpen": "Alte Adresse hinzufügen",
+  "addHint": "Wenn ein Server nach einer früheren Änderung verloren ging, gib die Adresse ein, die er noch nutzt.",
+  "add": "Hinzufügen",
+  "added": "{{address}} wird wieder akzeptiert.",
+  "dialog": {
+    "title": "{{address}} vergessen",
+    "safe": "Kein Server nutzt diese Adresse. Server, die sie später anwählen, werden abgelehnt.",
+    "risk": "Diese Server können sich nicht mehr verbinden, wenn sie diese Adresse anwählen. Ihre Apps laufen weiter, aber du kannst sie erst wieder verwalten, wenn du den Agent auf dem Server anpasst.",
+    "using": "Nutzt sie jetzt",
+    "unclear": "Nutzt sie vielleicht, nicht prüfbar",
+    "force": "Trotzdem vergessen",
+    "cancel": "Abbrechen",
+    "migration": "Laufende Migrations-Agents sind hier nicht aufgeführt. Starte einen mit einem neuen Befehl neu, wenn er diese Adresse genutzt hat."
+  }
+}

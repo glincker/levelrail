@@ -47,12 +47,21 @@ func (db *DB) StartRestoreHistory(ctx context.Context, h RestoreHistory) error {
 	if kind == "" {
 		kind = BackupResourceKindDatabase
 	}
-	_, err := db.ExecContext(ctx, `
+	// Part of the insert, so a volume restore and a move of the same app cannot both start.
+	res, err := db.ExecContext(ctx, `
 		INSERT INTO restore_history (id, database_name, resource_kind, service_name, volume_name, backup_history_id, status, error, started_at, finished_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, '', ?, '')
-	`, h.ID, h.DatabaseName, kind, h.ServiceName, h.VolumeName, h.BackupHistoryID, BackupStatusRunning, h.StartedAt)
+		SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ''
+		WHERE ? != 'volume' OR NOT EXISTS (SELECT 1 FROM app_volume_moves WHERE service_name = ? AND status = 'running')
+	`, h.ID, h.DatabaseName, kind, h.ServiceName, h.VolumeName, h.BackupHistoryID, BackupStatusRunning, h.Error, h.StartedAt, kind, h.ServiceName)
 	if err != nil {
 		return fmt.Errorf("store: start restore history %q: %w", h.ID, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("store: start restore history %q: %w", h.ID, err)
+	}
+	if n == 0 {
+		return ErrAppVolumeMoveRunning
 	}
 	return nil
 }

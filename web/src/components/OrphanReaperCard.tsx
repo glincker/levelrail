@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useTranslation } from 'react-i18next'
 import { BroomGlassIcon } from '@thesvg/ui-react'
@@ -15,6 +16,10 @@ import { useOrphans, useReapOrphans } from '../queries/orphans'
 import type { OrphanFinding } from '../queries/orphans'
 
 const MAX_ROWS = 50
+
+const AfterRestoreNotice = lazy(
+  () => import('./afterRestore/AfterRestoreNotice'),
+)
 
 function statusKey(
   f: OrphanFinding,
@@ -59,6 +64,12 @@ export function OrphanReaperCard() {
         <CardDescription>{t('orphans.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {report.after_restore === 'open' ||
+        report.after_restore === 'unreadable' ? (
+          <Suspense fallback={null}>
+            <AfterRestoreNotice />
+          </Suspense>
+        ) : null}
         {report.findings.length === 0 ? (
           <EmptyState
             kind="no-results"

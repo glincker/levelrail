@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -12,11 +12,9 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import {
   marketplaceKeys,
@@ -24,15 +22,24 @@ import {
   useRefreshMarketplace,
   type MarketplaceEntry,
 } from '../../queries/pluginMarketplace'
-import { useRemovePlugin } from '../../queries/plugins'
 import { MarketplaceInstallDialog } from './MarketplaceInstallDialog'
 import { MarketplaceSourcesCard, SourceProblem } from './MarketplaceSourcesCard'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
+const PluginUsesDialog = lazy(() =>
+  import('./PluginUsesDialog').then((m) => ({ default: m.PluginUsesDialog })),
+)
+
 const PAGE_SIZE = 24
 
-function matches(e: MarketplaceEntry, query: string, category: string) {
+function matches(
+  e: MarketplaceEntry,
+  query: string,
+  category: string,
+  publisher: string,
+) {
   if (category && !e.categories.includes(category)) return false
+  if (publisher && e.publisher !== publisher) return false
   if (!query) return true
   const hay = `${e.id} ${e.name} ${e.summary} ${e.publisher}`.toLowerCase()
   return hay.includes(query.toLowerCase())
@@ -131,12 +138,14 @@ function EntryCard({
 
 export function MarketplaceTab() {
   const { t } = useTranslation('plugins')
+  const { t: tu } = useTranslation('pluginUpdates')
   const { data, isLoading, error, refetch } = useMarketplace()
   const refresh = useRefreshMarketplace()
-  const remove = useRemovePlugin()
   const qc = useQueryClient()
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('')
+  // Deep links pass ?category= so a form can open the list already filtered.
+  const [picked, setCategory] = useState<string | null>(null)
+  const [publisher, setPublisher] = useState('')
   const [shown, setShown] = useState(PAGE_SIZE)
   const [installing, setInstalling] = useState<MarketplaceEntry | null>(null)
   const [uninstalling, setUninstalling] = useState<MarketplaceEntry | null>(
@@ -148,9 +157,19 @@ export function MarketplaceTab() {
     () => [...new Set((entries ?? []).flatMap((e) => e.categories))].sort(),
     [entries],
   )
+  const wanted = new URLSearchParams(window.location.search).get('category')
+  const category =
+    picked ??
+    (wanted
+      ? (categories.find((c) => c.toLowerCase().startsWith(wanted)) ?? '')
+      : '')
+  const publishers = useMemo(
+    () => [...new Set((entries ?? []).map((e) => e.publisher))].sort(),
+    [entries],
+  )
   const hits = useMemo(
-    () => (entries ?? []).filter((e) => matches(e, query, category)),
-    [entries, query, category],
+    () => (entries ?? []).filter((e) => matches(e, query, category, publisher)),
+    [entries, query, category, publisher],
   )
   const sources = data?.sources ?? []
 
@@ -177,6 +196,24 @@ export function MarketplaceTab() {
             }}
           />
         </div>
+        {publishers.length > 1 ? (
+          <select
+            aria-label={tu('tab.publisher')}
+            className="h-9 max-w-full rounded-md border bg-background px-2 text-sm"
+            value={publisher}
+            onChange={(e) => {
+              setPublisher(e.target.value)
+              setShown(PAGE_SIZE)
+            }}
+          >
+            <option value="">{tu('tab.allPublishers')}</option>
+            {publishers.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        ) : null}
         <Button
           type="button"
           variant="outline"
@@ -280,31 +317,18 @@ export function MarketplaceTab() {
         entry={installing}
         onClose={() => setInstalling(null)}
       />
-      <ConfirmDialog
-        open={uninstalling !== null}
-        onOpenChange={(open) => (open ? undefined : setUninstalling(null))}
-        title={t('remove.title', { name: uninstalling?.id })}
-        description={t('remove.description')}
-        confirmLabel={t('remove.confirm')}
-        tone="destructive"
-        pending={remove.isPending}
-        error={remove.error?.message ?? null}
-        onConfirm={() => {
-          if (!uninstalling) return
-          remove.mutate(uninstalling.id, {
-            onSuccess: () => {
-              toast.add({
-                type: 'success',
-                title: t('marketplace.uninstalled', {
-                  name: uninstalling.name,
-                }),
-              })
+      {uninstalling ? (
+        <Suspense fallback={null}>
+          <PluginUsesDialog
+            name={uninstalling.id}
+            action="remove"
+            onClose={() => {
               void qc.invalidateQueries({ queryKey: marketplaceKeys.catalog })
               setUninstalling(null)
-            },
-          })
-        }}
-      />
+            }}
+          />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

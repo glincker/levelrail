@@ -445,3 +445,38 @@ func TestStoppedAppImagesSurviveCleanup(t *testing.T) {
 		t.Fatalf("removed = %v pruned = %d, want only the unprotected image", kd.removed, kd.imagesPruned)
 	}
 }
+
+// After a restore the database may not know what it would delete, so only caches and old rows go.
+func TestHeldSkipsContainersImagesAndVolumes(t *testing.T) {
+	fs := &fakeStore{quarantine: map[string]store.JanitorQuarantine{}, attempts: []store.PrunableAttempt{{ID: "x", ServiceName: "web"}}}
+	d := &fakeDocker{}
+	now := time.Now()
+	var removed []string
+	e := newEngine(fs, d, 5, []docker.NamedVolume{{Name: "scratch", SizeBytes: 9}}, &now, &removed)
+	why := "a restore waits"
+	e.Held = func(context.Context) string { return why }
+
+	rep, err := e.Run(context.Background(), Options{Trigger: TriggerScheduled})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []Stage{StageContainers, StageImages, StageVolumes} {
+		if got := stage(t, rep, s); got.Status != StatusSkipped || got.Reason != why {
+			t.Errorf("%s = %+v, want skipped with the reason", s, got)
+		}
+	}
+	if d.containersPruned+d.imagesPruned != 0 || len(removed) != 0 || len(fs.quarantine) != 0 {
+		t.Fatal("something was removed or quarantined while held")
+	}
+	if d.cachePruned != 1 || len(fs.deleted) != 1 {
+		t.Errorf("cache = %d, attempts = %v, want both cleaned as always", d.cachePruned, fs.deleted)
+	}
+
+	why = ""
+	if _, err := e.Run(context.Background(), Options{Trigger: TriggerScheduled}); err != nil {
+		t.Fatal(err)
+	}
+	if d.containersPruned != 1 || d.imagesPruned != 1 {
+		t.Error("low disk is not cleaned up again after the hold ended")
+	}
+}

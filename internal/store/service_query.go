@@ -226,6 +226,10 @@ func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM tailscale_serves WHERE app = ?`, name); err != nil {
 		return fmt.Errorf("store: delete desired service %q: clear tailscale serve: %w", name, err)
 	}
+	// In the same step as the app itself, so a new app of this name can never start on the old one's settings.
+	if _, err := tx.ExecContext(ctx, `DELETE FROM released_settings WHERE service_name = ?`, name); err != nil {
+		return fmt.Errorf("store: delete desired service %q: clear released settings: %w", name, err)
+	}
 	// A soft delete keeps history for a restore; the name stays reserved so no new app inherits it.
 	if !revisionsKept(ctx) {
 		// Volume backups outlive a hard delete as unowned rows: root can still restore them, a newcomer never inherits them.
@@ -244,6 +248,9 @@ func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
 		}
 		if _, err := tx.ExecContext(ctx, `DELETE FROM repair_sessions WHERE app = ?`, name); err != nil {
 			return fmt.Errorf("store: delete desired service %q: clear repair sessions: %w", name, err)
+		}
+		if err := dropFunctionCalls(ctx, tx, name); err != nil {
+			return fmt.Errorf("store: delete desired service %q: %w", name, err)
 		}
 	}
 	// Whatever route removed the app, tokens scoped to its name must not carry over to a new one.

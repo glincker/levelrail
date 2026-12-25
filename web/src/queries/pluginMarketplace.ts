@@ -5,7 +5,8 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { pluginKeys, type Plugin } from './plugins'
+import { pollMs } from '../lib/pollTier'
+import { pluginKeys } from './plugins'
 
 export type MarketplaceErrorKind =
   '' | 'fetch' | 'signature' | 'format' | 'replay' | 'too_large'
@@ -72,6 +73,9 @@ export interface MarketplacePreview {
   installed_version: string
   added_abilities: string[]
   added_hosts: string[]
+  removed_abilities?: string[]
+  removed_hosts?: string[]
+  effective_hosts?: string[]
   reapproval_required: boolean
 }
 
@@ -82,12 +86,37 @@ export interface MarketplaceInstallInput {
   digest: string
   abilities: string[]
   trust_key_id?: string
+  outbound_hosts?: string[]
 }
 
-export interface MarketplaceInstallResult {
-  plugin: Plugin
-  action: 'install' | 'upgrade'
-  trust_added: boolean
+// Matches internal/plugin's InstallJob.
+export interface MarketplaceJob {
+  id: string
+  plugin_id: string
+  version: string
+  state:
+    | 'queued'
+    | 'downloading'
+    | 'verifying'
+    | 'installing'
+    | 'starting'
+    | 'ready'
+    | 'failed'
+    | 'rolled_back'
+  steps: {
+    name: 'downloading' | 'verifying' | 'installing' | 'starting'
+    state: 'pending' | 'running' | 'done' | 'failed' | 'skipped'
+    error?: string
+  }[]
+  error?: string
+}
+
+export function jobEnded(job: MarketplaceJob | undefined): boolean {
+  return (
+    job?.state === 'ready' ||
+    job?.state === 'failed' ||
+    job?.state === 'rolled_back'
+  )
 }
 
 export const marketplaceKeys = {
@@ -160,16 +189,72 @@ export function useMarketplacePreview() {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: (v: { source_id: string; id: string }) =>
-      send<MarketplacePreview>('POST', `${base}/preview`, v),
+      fetchMarketplacePreview(v),
   })
 }
 
-export function useMarketplaceInstall() {
-  return useCatalogMutation(
-    (input: MarketplaceInstallInput) =>
-      send<MarketplaceInstallResult>('POST', `${base}/install`, input),
-    [pluginKeys.all, pluginKeys.keys],
-  )
+export function fetchMarketplacePreview(v: { source_id: string; id: string }) {
+  return send<MarketplacePreview>('POST', `${base}/preview`, v)
+}
+
+// The preview writes nothing, so it can be read like a query for the update list.
+export function useUpdatePreview(entry: MarketplaceEntry) {
+  return useQuery({
+    queryKey: [
+      ...marketplaceKeys.catalog,
+      'preview',
+      entry.source_id,
+      entry.id,
+      entry.version,
+    ],
+    queryFn: () =>
+      fetchMarketplacePreview({ source_id: entry.source_id, id: entry.id }),
+    retry: false,
+  })
+}
+
+// Installs run as server jobs, so a version that does not start is undone there.
+export function useMarketplaceJob() {
+  const qc = useQueryClient()
+  const start = useMutation({
+    meta: { errorToast: false },
+    mutationFn: (input: MarketplaceInstallInput) =>
+      send<{ id: string }>('POST', '/api/v1/plugins/install-jobs', {
+        source: input.source_id,
+        plugin_id: input.id,
+        version: input.version,
+        digest: input.digest,
+        abilities: input.abilities,
+        trust_key_id: input.trust_key_id,
+        outbound_hosts: input.outbound_hosts,
+      }),
+  })
+  const jobId = start.data?.id
+  const job = useQuery({
+    queryKey: ['plugin-marketplace-job', jobId],
+    enabled: jobId !== undefined,
+    retry: false,
+    queryFn: async () => {
+      const view = await send<MarketplaceJob>(
+        'GET',
+        `/api/v1/plugins/install-jobs/${encodeURIComponent(jobId ?? '')}`,
+      )
+      if (jobEnded(view)) {
+        for (const queryKey of [
+          marketplaceKeys.catalog,
+          pluginKeys.all,
+          pluginKeys.keys,
+        ])
+          void qc.invalidateQueries({ queryKey })
+      }
+      return view
+    },
+    refetchInterval: (q) =>
+      q.state.status === 'error' || jobEnded(q.state.data)
+        ? false
+        : pollMs('live'),
+  })
+  return { start, job }
 }
 
 export function useAddMarketplaceSource() {

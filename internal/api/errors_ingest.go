@@ -63,8 +63,9 @@ type deployIDEntry struct {
 
 // errorTrackingState is everything the receiver keeps in memory.
 type errorTrackingState struct {
-	store ErrorStore
-	keys  traceKeyCache
+	store  ErrorStore
+	keys   traceKeyCache
+	causes errorCauseCache
 
 	mu      sync.Mutex
 	buckets map[string]*errorBucket

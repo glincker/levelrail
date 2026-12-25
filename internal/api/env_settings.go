@@ -200,7 +200,7 @@ func (rt *Router) handleConvertEnvToSecret(w http.ResponseWriter, r *http.Reques
 
 // buildTimeEnvPrefixes are the framework prefixes whose values are inlined
 // into the client bundle at build, so a change needs a rebuild to show.
-var buildTimeEnvPrefixes = []string{"NEXT_PUBLIC_", "VITE_"}
+var buildTimeEnvPrefixes = []string{"NEXT_PUBLIC_", "VITE_", "REACT_APP_", "GATSBY_", "VUE_APP_", "EXPO_PUBLIC_"}
 
 // buildTimeEnvChanges returns the sorted build-time keys added, removed or
 // changed between two env maps.

@@ -4,6 +4,7 @@
     "invalidTitle": "Dieser Link funktioniert nicht mehr",
     "invalid": "Anmeldelinks funktionieren nur einmal und laufen nach wenigen Minuten ab. Dieser wurde bereits verwendet, ist abgelaufen oder wurde widerrufen.",
     "newLink": "Neuen Link in einem Terminal erstellen:",
+    "whereToRun": "Auf einem Computer ausführen, auf dem die CLI bereits an diesem Server angemeldet ist.",
     "back": "Zurück zur Anmeldung",
     "confirmTitle": "Anmeldung bestätigen",
     "switchTitle": "Konto wechseln",

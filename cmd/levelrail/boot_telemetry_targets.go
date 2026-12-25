@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -286,39 +287,62 @@ func drainTargets(db *store.DB, secretResolver drainSecretResolver) func(context
 			if svc.LogDrain == nil || !svc.LogDrain.Enabled {
 				continue
 			}
-			cfg := telemetry.DrainConfig{
-				ResourceID: "service:" + svc.Name,
-				Type:       telemetry.DrainSinkType(svc.LogDrain.Type),
-				Target:     svc.LogDrain.Target,
-				Enabled:    true,
-			}
-			if svc.LogDrain.Type == store.LogDrainSplunk || svc.LogDrain.Type == store.LogDrainElasticsearch {
-				cfg.Index = svc.LogDrain.Index
-				if svc.LogDrain.Type == store.LogDrainElasticsearch {
-					cfg.Username = svc.LogDrain.Username
-					cfg.RetryAttempts = settings.Limit(ctx, runtimesettings.KeyLogDrainRetryAttempts)
-					cfg.RetryBackoff = settings.Duration(ctx, runtimesettings.KeyLogDrainRetryBackoff)
-				}
-				if secretResolver != nil {
-					token, err := secretResolver.Resolve(ctx, store.LogDrainSecretService(svc.Name), store.LogDrainSecretKey)
-					if err != nil {
-						slog.Warn("log drain token unavailable, nothing is sent", slog.String("app", svc.Name))
-						cfg.CredentialUnavailable = true
-					}
-					cfg.Token = token
-				}
-			} else if name := svc.LogDrain.HeaderName; name != "" && secretResolver != nil {
-				value, err := secretResolver.Resolve(ctx, store.LogDrainSecretService(svc.Name), store.LogDrainSecretKey)
-				if err != nil {
-					// Never send logs without the credential the receiver expects.
-					slog.Warn("log drain header unavailable, nothing is sent", slog.String("app", svc.Name))
-					cfg.CredentialUnavailable = true
-				}
-				cfg.HeaderName, cfg.HeaderValue = name, value
-			}
-			configs = append(configs, cfg)
+			configs = append(configs, drainConfigFor(ctx, svc, secretResolver, settings))
 		}
 		return configs, nil
+	}
+}
+
+func drainConfigFor(ctx context.Context, svc store.DesiredService, secretResolver drainSecretResolver, settings *runtimesettings.Service) telemetry.DrainConfig {
+	cfg := telemetry.DrainConfig{
+		ResourceID:  "service:" + svc.Name,
+		Incarnation: svc.Incarnation,
+		Type:        telemetry.DrainSinkType(svc.LogDrain.Type),
+		Target:      svc.LogDrain.Target,
+		Enabled:     true,
+	}
+	if svc.LogDrain.Type == store.LogDrainSplunk || svc.LogDrain.Type == store.LogDrainElasticsearch {
+		cfg.Index = svc.LogDrain.Index
+		if svc.LogDrain.Type == store.LogDrainElasticsearch {
+			cfg.Username = svc.LogDrain.Username
+			cfg.RetryAttempts = settings.Limit(ctx, runtimesettings.KeyLogDrainRetryAttempts)
+			cfg.RetryBackoff = settings.Duration(ctx, runtimesettings.KeyLogDrainRetryBackoff)
+		}
+		if secretResolver != nil {
+			token, err := secretResolver.Resolve(ctx, store.LogDrainSecretService(svc.Name), store.LogDrainSecretKey)
+			if err != nil {
+				slog.Warn("log drain token unavailable, nothing is sent", slog.String("app", svc.Name))
+				cfg.CredentialUnavailable = true
+			}
+			cfg.Token = token
+		}
+	} else if name := svc.LogDrain.HeaderName; name != "" && secretResolver != nil {
+		value, err := secretResolver.Resolve(ctx, store.LogDrainSecretService(svc.Name), store.LogDrainSecretKey)
+		if err != nil {
+			// Never send logs without the credential the receiver expects.
+			slog.Warn("log drain header unavailable, nothing is sent", slog.String("app", svc.Name))
+			cfg.CredentialUnavailable = true
+		}
+		cfg.HeaderName, cfg.HeaderValue = name, value
+	}
+	return cfg
+}
+
+// drainConfigOf reads one app's saved drain, for a resend that must follow it.
+func drainConfigOf(db *store.DB, secretResolver drainSecretResolver) telemetry.DrainLookup {
+	settings := runtimesettings.New(db, nil)
+	return func(ctx context.Context, app string) (telemetry.DrainConfig, bool, error) {
+		svc, err := db.GetDesiredService(ctx, app)
+		if errors.Is(err, store.ErrServiceNotFound) {
+			return telemetry.DrainConfig{}, false, nil
+		}
+		if err != nil {
+			return telemetry.DrainConfig{}, false, fmt.Errorf("get app %q: %w", app, err)
+		}
+		if svc.LogDrain == nil || !svc.LogDrain.Enabled {
+			return telemetry.DrainConfig{}, false, nil
+		}
+		return drainConfigFor(ctx, *svc, secretResolver, settings), true, nil
 	}
 }
 

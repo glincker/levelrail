@@ -20,6 +20,7 @@ type fakeTransferRuntime struct {
 	cmds      [][]string
 	extracted []byte
 	removed   int
+	importErr error
 }
 
 func (f *fakeTransferRuntime) Create(_ context.Context, spec docker.ContainerSpec) (string, error) {
@@ -40,6 +41,9 @@ func (f *fakeTransferRuntime) Exec(_ context.Context, _ string, cmd []string) (i
 func (f *fakeTransferRuntime) ExecWithInput(_ context.Context, _ string, cmd []string, in io.Reader) (io.ReadCloser, error) {
 	f.cmds = append(f.cmds, cmd)
 	f.extracted, _ = io.ReadAll(in)
+	if f.importErr != nil {
+		return nil, f.importErr
+	}
 	return io.NopCloser(strings.NewReader("")), nil
 }
 func (f *fakeTransferRuntime) Remove(context.Context, string, bool) error { f.removed++; return nil }
@@ -125,6 +129,16 @@ func TestImportIntoEmptyVolume(t *testing.T) {
 	}
 	if f.specs[0].Volumes[0].ReadOnly {
 		t.Fatal("import must mount read-write")
+	}
+}
+
+func TestImportKilledHelperSaysWhatToDo(t *testing.T) {
+	for code, want := range map[int]bool{137: true, 1: false} {
+		f := &fakeTransferRuntime{importErr: &docker.ExecExitError{ExitCode: code}}
+		_, err := (&VolumeTransfer{Runtime: f}).Import(context.Background(), "data", bytes.NewReader(buildArchive(t, []tarEntry{{name: "a", body: "x"}})), ImportOptions{MaxBytes: 1 << 20})
+		if err == nil || errors.Is(err, ErrTransferMemory) != want || f.removed != 1 {
+			t.Errorf("exit %d: err = %v, helpers removed = %d", code, err, f.removed)
+		}
 	}
 }
 

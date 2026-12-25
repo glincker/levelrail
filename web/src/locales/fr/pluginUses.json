@@ -1,0 +1,54 @@
+{
+  "title": {
+    "disable": "Désactiver {{name}} ?",
+    "remove": "Supprimer {{name}} ?"
+  },
+  "subtitle": {
+    "disable": "Le plugin est arrêté et garde son approbation.",
+    "remove": "Le plugin est arrêté et supprimé."
+  },
+  "loading": "Vérification des usages",
+  "none": "Aucun usage de ce plugin n'a été trouvé.",
+  "notChecked": "Vérification impossible : {{list}}",
+  "source": {
+    "channels": "canaux de notification",
+    "rules": "règles d'alerte",
+    "deploy_targets": "avis de déploiement",
+    "routes": "routes d'alerte",
+    "on_call": "plannings d'astreinte",
+    "dns": "réglage DNS",
+    "servers": "serveurs",
+    "panels": "panneaux du tableau de bord"
+  },
+  "channel": "Le canal {{name}} ne livre plus",
+  "channelOff": "Canal {{name}} (désactivé)",
+  "move": "Déplacer vers un autre canal",
+  "rule": "Règle d'alerte {{name}} de {{app}}",
+  "deploy": "Avis de déploiement de {{app}}",
+  "route": "Route d'alerte {{name}}",
+  "onCall": "Planning d'astreinte {{name}}",
+  "onCallNote": "Déplacer le canal ne modifie pas les plannings d'astreinte. Modifiez-les dans Astreinte.",
+  "deviceLogin": "Avis d'approbation de connexion",
+  "inlineRule": "La règle d'alerte {{name}} de {{app}} envoie par ce plugin. Donnez-lui un autre canal.",
+  "dns": "Les enregistrements DNS sont écrits par ce plugin.",
+  "useBuiltinDns": "Utiliser le DNS intégré",
+  "server": "Le serveur {{name}} a été créé par ce plugin, {{status}}, confirmé pour la dernière fois {{at}}. Supprimez-le d'abord ou gardez le plugin.",
+  "openServer": "Ouvrir le serveur",
+  "openServers": "Ouvrir les serveurs",
+  "panels": "Panneaux qui disparaissent : {{list}}",
+  "cancel": "Annuler",
+  "confirm": {
+    "disable": "Désactiver le plugin",
+    "remove": "Supprimer le plugin"
+  },
+  "anyway": {
+    "disable": "Désactiver quand même",
+    "remove": "Supprimer quand même"
+  },
+  "done": {
+    "disable": "{{name}} désactivé",
+    "remove": "{{name}} supprimé"
+  },
+  "unreadable": "Impossible de lire ce qui utilise ce plugin, quelque chose peut encore en dépendre.",
+  "retry": "Réessayer"
+}

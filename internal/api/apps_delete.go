@@ -339,6 +339,8 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		}
 	}
 	if soft == nil {
+		// Under the name lock, so the next app of this name starts unmuted. A soft delete keeps them for undo.
+		rt.forgetAppMutes(ctx, time.Now(), name)
 		rt.dropAppSourceMaps(ctx, name)
 	}
 	if vdb, ok := rt.vitalsDB(); ok {

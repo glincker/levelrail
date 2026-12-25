@@ -276,8 +276,23 @@ func (rt *Router) setPreviewSuspended(w http.ResponseWriter, r *http.Request, st
 		rt.internalError(w, "api: preview "+action+": list services", err, slog.String("preview_app", preview.PreviewAppID))
 		return
 	}
+	if !stop {
+		// All of them first, so that a held one does not leave the preview half started.
+		for _, n := range names {
+			if hold, err := rt.volumeWorkHold(ctx, n); err != nil {
+				rt.internalError(w, "api: preview "+action+": look for volume work", err, slog.String("service", n))
+				return
+			} else if hold != "" {
+				writeError(w, http.StatusConflict, n+": "+hold)
+				return
+			}
+		}
+	}
 	for _, n := range names {
-		if err := rt.apps.UpdateServiceSuspended(ctx, n, stop); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+		if err := rt.apps.UpdateServiceSuspended(ctx, n, stop); errors.Is(err, store.ErrStartHeldByVolumeWork) {
+			writeError(w, http.StatusConflict, n+": "+msgVolumeWorkBegan)
+			return
+		} else if err != nil && !errors.Is(err, store.ErrServiceNotFound) {
 			rt.internalError(w, "api: preview "+action+": update service", err, slog.String("service", n))
 			return
 		}

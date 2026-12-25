@@ -45,6 +45,12 @@ const TargetRecoverPanel = lazy(() =>
   })),
 )
 
+const TargetStorageDialog = lazy(() =>
+  import('./backups/TargetStorageDialog').then((m) => ({
+    default: m.TargetStorageDialog,
+  })),
+)
+
 function formatDate(iso: string): string {
   return formatDateTime(new Date(iso))
 }
@@ -176,6 +182,7 @@ export function BackupTargetTable({
   const [reports, setReports] = useState<
     Record<string, BackupTargetDrillReport>
   >({})
+  const [storageFor, setStorageFor] = useState<BackupTarget | null>(null)
   // Set by a new key or a passed test; each bump checks that target again.
   const [checks, setChecks] = useState<Record<string, number>>({})
   const check = (id: string) => {
@@ -313,6 +320,14 @@ export function BackupTargetTable({
               setReports((prev) => ({ ...prev, [target.id]: report }))
             }
           />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setStorageFor(target)}
+          >
+            {t('backupTargetsPage.table.storage')}
+          </Button>
           <DeleteBackupTargetDialog target={target} />
         </div>
       )}
@@ -322,6 +337,14 @@ export function BackupTargetTable({
   return (
     <div className="space-y-3">
       {table}
+      {storageFor ? (
+        <Suspense fallback={null}>
+          <TargetStorageDialog
+            target={storageFor}
+            onClose={() => setStorageFor(null)}
+          />
+        </Suspense>
+      ) : null}
       {targets.map((tg) =>
         checks[tg.id] ? (
           <Suspense key={tg.id} fallback={null}>

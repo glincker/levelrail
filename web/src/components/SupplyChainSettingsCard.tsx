@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import {
@@ -24,6 +24,10 @@ import { SupplyChainRuntimeSettings } from './SupplyChainRuntimeSettings'
 import { SupplyChainExceptionsPanel } from './SupplyChainExceptionsPanel'
 import type { ScanGate, SupplyChainSettings } from '../types/supplyChain'
 import { AppBaseImageCard } from './AppBaseImageCard'
+
+const LanguageVersionCard = lazy(
+  () => import('./languageVersions/LanguageVersionCard'),
+)
 import { SupplyChainProvenancePanel } from './SupplyChainProvenancePanel'
 
 interface GateOption {
@@ -165,6 +169,9 @@ export function SupplyChainSettingsCard({ appName }: { appName: string }) {
       </Card>
       <SupplyChainProvenancePanel appName={appName} />
       <AppBaseImageCard appName={appName} />
+      <Suspense fallback={null}>
+        <LanguageVersionCard appName={appName} />
+      </Suspense>
     </div>
   )
 }

@@ -61,6 +61,16 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/databases/{name}/growth", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseGrowth))
 	// Read-only performance findings; they carry other sessions' statement text, so they need query access.
 	mux.HandleFunc("GET /api/v1/databases/{name}/advisor", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleGetDatabaseAdvisor))
+	// Lists live sessions and who blocks whom; statement text is masked, so it needs query access.
+	mux.HandleFunc("GET /api/v1/databases/{name}/sessions", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleListDatabaseSessions))
+	// Names the root blocker, how many wait behind it and the next step.
+	mux.HandleFunc("GET /api/v1/databases/{name}/sessions/diagnosis", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleDiagnoseDatabaseSessions))
+	// Cancels a session's statement, behind the same gate as the write console.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sessions/{pid}/cancel", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleCancelDatabaseSession))
+	// Ends a session and rolls its transaction back.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sessions/{pid}/end", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleEndDatabaseSession))
+	// Changes session timeouts from the shown values and restarts the database.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sessions/timeouts", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleSetDatabaseSessionTimeouts))
 	// Database viewer: row data and SQL are sensitive, so reads are
 	// AbilityReadSensitive; the write console is AbilityRoot (admin only).
 	mux.HandleFunc("GET /api/v1/databases/{name}/schema", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseSchema))

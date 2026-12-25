@@ -39,12 +39,19 @@ type Controller struct {
 	prefix     string
 	instanceID string
 	nodeID     string
+	held       func() string
 }
 
 // NewController builds the enforcer. prefix must match the application
 // controller's network prefix so per-app networks resolve to app IDs.
 func NewController(src Source, rt Runtime, prefix, instanceID string) *Controller {
 	return &Controller{src: src, rt: rt, prefix: application.NetworkPrefixOrDefault(prefix), instanceID: instanceID}
+}
+
+// WithHold sets why no network, and no connection of an unknown container, may be removed for now; f returns "" when removal is allowed.
+func (c *Controller) WithHold(f func() string) *Controller {
+	c.held = f
+	return c
 }
 
 // ForNode names the controller for one remote node's runtime.
@@ -115,17 +122,22 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		note(fmt.Errorf("list private networks: %w", err))
 	}
+	held := c.held != nil && c.held() != ""
 	for _, n := range observed {
 		if !c.managed(n) {
 			continue
 		}
 		members, keep := want[n.Name]
 		for _, ct := range containers {
+			// While held, only a container whose app is known can have lost its membership on purpose.
+			if held && owner[ct.ID] == "" {
+				continue
+			}
 			if attached(ct, n.Name) && (!keep || !members[owner[ct.ID]]) {
 				note(c.rt.NetworkDisconnect(ctx, n.Name, ct.ID, true))
 			}
 		}
-		if !keep {
+		if !keep && !held {
 			note(c.rt.RemoveNetwork(ctx, n.Name))
 		}
 	}

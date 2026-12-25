@@ -14,6 +14,7 @@ import {
 import { useFixForCheck } from '../queries/fixit'
 import type { GitSourceResource } from '../types/gitSource'
 import { FixAction } from './fixit/FixAction'
+import { GitRepairSection } from './git/GitRepairSection'
 import { GitAutoDeployToggle } from './GitAutoDeployToggle'
 
 function when(iso?: string): string {
@@ -89,6 +90,7 @@ export function GitSourceReliability({
   return (
     <div className="space-y-2" data-testid="git-source-reliability">
       <GitAutoDeployToggle appName={appName} source={source} />
+      <GitRepairSection app={appName} />
       {source.connection &&
       !['ok', 'rate_limited'].includes(source.connection.state) ? (
         <Alert variant="destructive">
@@ -234,7 +236,10 @@ export function GitSourceReliability({
               })
             : t('reliability.poll.noWebhook')}
           {poll.error
-            ? ` ${t('reliability.poll.error', { error: poll.error })}`
+            ? ` ${t('reliability.poll.error', {
+                // The stored cause tag is for the server; the card above explains it.
+                error: poll.error.replace(/^\[[a-z_]+\] /, ''),
+              })}`
             : ''}
         </p>
       ) : null}

@@ -82,6 +82,8 @@ func buildExplainTable() map[string]Explanation {
 			nextFixButton+"It removes only networks no container uses. "+nextCLIFix, "docker.network_pool.prune", KindAuto),
 		ex("docker_orphans", "There are containers, images or volumes no app owns.", "They use disk and can hold old data.",
 			nextFixButton+"It shows what would go before anything is removed. "+nextCLIFix, "docker.orphans.prune", KindAuto),
+		ex("after_restore", "The database was restored from a backup and nobody has reviewed the containers it does not know.", "Clean up of leftovers stays off until then, so disk use can grow.",
+			"Open Settings, then Containers, and keep or remove each listed container, then close the review. From a terminal, levelrail-cli containers after-restore list shows the same.", "", KindGuided),
 		ex("app_volume_owners", "An app volume holds data of an earlier app that had the same name, or belongs to another app instance.", "A new app of that name must not read the old data.",
 			"Check the data on the volume. Nothing is deleted for you: remove it from Storage when it is not needed, or pick another app name.", "", KindManual),
 		ex("database_crash_loop", "A database container keeps exiting right after it starts.", "Apps that use it cannot connect, and it was never really running.",

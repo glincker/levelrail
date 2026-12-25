@@ -1,0 +1,25 @@
+{
+  "title": "Histórico e regras de limpeza",
+  "uncovered": "{{size}} do banco de dados é histórico que nenhuma regra limpa.",
+  "allCovered": "Todas as tabelas de histórico aqui têm uma regra de limpeza ativa.",
+  "oldest": "Entrada mais antiga: {{when}}.",
+  "on": "Ativa",
+  "off": "Sem limpeza",
+  "preview": "Pré-visualizar",
+  "tableLine": "{{table}}: {{rows}} linhas",
+  "loading": "Verificando o que seria excluído",
+  "keepForever": "Este histórico é mantido para sempre. Defina antes um período de retenção na página de limpeza.",
+  "effect": "{{rows}} linhas com mais de {{days}} dias seriam excluídas, e outras conforme envelhecerem.",
+  "effectFailedCalls": "{{rows}} chamadas com falha com mais de {{days}} dias seriam excluídas e não poderiam mais ser repetidas.",
+  "compactNote": "O arquivo do banco de dados só diminui após uma compactação.",
+  "cancel": "Cancelar",
+  "turnOn": "Ativar regra",
+  "turnedOn": "Ativada: {{rule}}",
+  "turnOnFailed": "Não foi possível ativar a regra.",
+  "rules": {
+    "failedCalls": "Chamadas de função com falha",
+    "buildQueue": "Mudanças na fila de build",
+    "runHistory": "Histórico de execuções automáticas",
+    "usedLinks": "Links de acesso usados"
+  }
+}

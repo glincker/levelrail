@@ -7,13 +7,27 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
-import { useDockerEvents } from '@/hooks/useDockerEvents'
+import { useDockerEvents, type DockerEvent } from '@/hooks/useDockerEvents'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import { useNodeListOptional } from '@/queries/nodes'
 import { formatTime } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const BAD_ACTIONS = new Set(['die', 'oom', 'kill'])
+
+// Every ordinary stop starts with a kill signal, so that kill is no warning. Events are newest first.
+function isWarning(events: DockerEvent[], index: number): boolean {
+  const ev = events[index]
+  if (!ev) return false
+  if (ev.action !== 'kill') return BAD_ACTIONS.has(ev.action)
+  for (let i = index - 1; i >= 0; i--) {
+    const newer = events[i]
+    if (newer?.name !== ev.name) continue
+    if (newer.action === 'stop') return false
+    if (newer.action === 'start') break
+  }
+  return true
+}
 
 export function EventsPanel() {
   const t = useUntypedNamespaceT('containerManager')
@@ -86,7 +100,7 @@ export function EventsPanel() {
           aria-live="off"
           aria-label={t('events.title')}
         >
-          {feed.events.map((ev) => (
+          {feed.events.map((ev, index) => (
             <li
               key={ev.id}
               className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5"
@@ -95,7 +109,7 @@ export function EventsPanel() {
                 {formatTime(ev.time)}
               </time>
               <Badge
-                variant={BAD_ACTIONS.has(ev.action) ? 'warning' : 'outline'}
+                variant={isWarning(feed.events, index) ? 'warning' : 'outline'}
               >
                 {ev.action}
               </Badge>

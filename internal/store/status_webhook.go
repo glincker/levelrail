@@ -16,6 +16,10 @@ const (
 	WebhookPending   = "pending"
 	WebhookDelivered = "delivered"
 	WebhookFailed    = "failed"
+	// WebhookMissed is an event kept while the subscriber was paused; a person decides whether it is sent.
+	WebhookMissed = "missed"
+	// WebhookSkipped is a missed or failed event a person chose not to send.
+	WebhookSkipped = "skipped"
 )
 
 // StatusWebhook is one signed webhook subscriber of the status page. SecretPlain
@@ -286,10 +290,60 @@ func (db *DB) RecordStatusWebhookAttempt(ctx context.Context, d StatusWebhookDel
 		}
 	}
 	if keep > 0 {
-		if _, err := tx.ExecContext(ctx, `DELETE FROM status_webhook_deliveries WHERE webhook_id = ? AND state != ? AND id NOT IN
-			(SELECT id FROM status_webhook_deliveries WHERE webhook_id = ? ORDER BY created_at DESC, id DESC LIMIT ?)`, d.WebhookID, WebhookPending, d.WebhookID, keep); err != nil {
+		// Missed events have their own cap, see PruneStatusWebhookMissed.
+		if _, err := tx.ExecContext(ctx, `DELETE FROM status_webhook_deliveries WHERE webhook_id = ? AND state NOT IN (?, ?) AND id NOT IN
+			(SELECT id FROM status_webhook_deliveries WHERE webhook_id = ? AND state != ? ORDER BY created_at DESC, id DESC LIMIT ?)`,
+			d.WebhookID, WebhookPending, WebhookMissed, d.WebhookID, WebhookMissed, keep); err != nil {
 			return false, fmt.Errorf("store: prune status webhook deliveries: %w", err)
 		}
 	}
 	return paused, tx.Commit()
+}
+
+// MarkStatusWebhookPendingMissed turns a subscriber's queued deliveries into missed ones, so a resume sends nothing by itself.
+func (db *DB) MarkStatusWebhookPendingMissed(ctx context.Context, webhookID string) error {
+	if _, err := db.ExecContext(ctx, `UPDATE status_webhook_deliveries SET state = ? WHERE webhook_id = ? AND state = ?`,
+		WebhookMissed, webhookID, WebhookPending); err != nil {
+		return fmt.Errorf("store: hold status webhook deliveries: %w", err)
+	}
+	return nil
+}
+
+// ListStatusWebhookDeliveriesByState returns a subscriber's deliveries in one state, oldest first.
+func (db *DB) ListStatusWebhookDeliveriesByState(ctx context.Context, webhookID, state string, limit int) ([]StatusWebhookDelivery, error) {
+	return queryStatusWebhookDeliveries(ctx, db, statusWebhookDeliveryColumns+` WHERE webhook_id = ? AND state = ? ORDER BY created_at, id LIMIT ?`,
+		webhookID, state, limit)
+}
+
+// RequeueStatusWebhookDelivery queues a missed or failed delivery again, keeping its event id.
+// It reports false when the row is no longer in either state, so one row is never queued twice.
+func (db *DB) RequeueStatusWebhookDelivery(ctx context.Context, webhookID, id string, next time.Time) (bool, error) {
+	res, err := db.ExecContext(ctx, `UPDATE status_webhook_deliveries SET state = ?, attempts = 0, next_attempt_at = ?, last_status = 0, last_error = '', delivered_at = NULL
+		WHERE id = ? AND webhook_id = ? AND state IN (?, ?)`, WebhookPending, statusTime(next), id, webhookID, WebhookMissed, WebhookFailed)
+	if err != nil {
+		return false, fmt.Errorf("store: requeue status webhook delivery: %w", err)
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
+}
+
+// SkipStatusWebhookDelivery marks a missed or failed delivery as not to be sent.
+func (db *DB) SkipStatusWebhookDelivery(ctx context.Context, webhookID, id string) (bool, error) {
+	res, err := db.ExecContext(ctx, `UPDATE status_webhook_deliveries SET state = ? WHERE id = ? AND webhook_id = ? AND state IN (?, ?)`,
+		WebhookSkipped, id, webhookID, WebhookMissed, WebhookFailed)
+	if err != nil {
+		return false, fmt.Errorf("store: skip status webhook delivery: %w", err)
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
+}
+
+// PruneStatusWebhookMissed keeps the newest keep missed deliveries of a subscriber.
+func (db *DB) PruneStatusWebhookMissed(ctx context.Context, webhookID string, keep int) error {
+	if _, err := db.ExecContext(ctx, `DELETE FROM status_webhook_deliveries WHERE webhook_id = ? AND state = ? AND id NOT IN
+		(SELECT id FROM status_webhook_deliveries WHERE webhook_id = ? AND state = ? ORDER BY created_at DESC, id DESC LIMIT ?)`,
+		webhookID, WebhookMissed, webhookID, WebhookMissed, keep); err != nil {
+		return fmt.Errorf("store: prune missed status webhook deliveries: %w", err)
+	}
+	return nil
 }

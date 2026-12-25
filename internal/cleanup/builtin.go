@@ -92,7 +92,7 @@ func RegisterBuiltins(r *Registry, d BuiltinDeps) {
 		r.Register(newTokenTarget(d))
 	}
 	if d.Retention != nil {
-		for _, t := range retentionTargets(d) {
+		for _, t := range append(retentionTargets(d), historyTargets(d)...) {
 			r.Register(t)
 		}
 	}

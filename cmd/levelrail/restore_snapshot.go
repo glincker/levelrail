@@ -77,6 +77,7 @@ func runRestoreSnapshot(ctx context.Context, args []string, dataDir string, stdi
 	_, _ = fmt.Fprintf(stdout, "snapshot %s (schema version %d, %d bytes, taken %s)\n", chosen.Name, version, chosen.SizeBytes, chosen.CreatedAt.UTC().Format("2006-01-02 15:04:05Z"))
 	if *dryRun {
 		_, _ = fmt.Fprintln(stdout, "dry run: snapshot verified, nothing changed. Re-run without --dry-run to restore it.")
+		printUnknownContainers(ctx, stdout, path, true)
 		return nil
 	}
 	if !*yes {

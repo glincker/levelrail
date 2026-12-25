@@ -2,12 +2,12 @@ package dbadvisor
 
 import (
 	"fmt"
-	"regexp"
 	"sort"
 	"strings"
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/glincker/levelrail/internal/dbviewer"
 	"github.com/glincker/levelrail/internal/secretmask"
 )
 
@@ -109,46 +109,19 @@ func quoteList(cols []string) string {
 	return strings.Join(q, ", ")
 }
 
-var (
-	// quotedRe matches single quoted and E'' literals; an unterminated one (a cut statement) runs to the end.
-	quotedRe   = regexp.MustCompile(`(?s)'(?:[^'\\]|''|\\.)*(?:'|$)`)
-	dollarOpen = regexp.MustCompile(`\$[A-Za-z_][A-Za-z_0-9]*\$|\$\$`)
-	passwordRe = regexp.MustCompile(`(?is)\bpassword\b.*`)
-	digitsRe   = regexp.MustCompile(`\b\d{4,}\b`)
-)
+// CleanText is CleanSQL for Postgres text.
+func CleanText(s string) string { return CleanSQL(s, dbviewer.DialectPostgres) }
 
-// maskDollarQuoted hides dollar quoted bodies; an unterminated one runs to the end.
-func maskDollarQuoted(s string) string {
-	var b strings.Builder
-	for {
-		loc := dollarOpen.FindStringIndex(s)
-		if loc == nil {
-			b.WriteString(s)
-			return b.String()
-		}
-		tag := s[loc[0]:loc[1]]
-		b.WriteString(s[:loc[0]])
-		b.WriteString("$?$")
-		rest := s[loc[1]:]
-		end := strings.Index(rest, tag)
-		if end < 0 {
-			return b.String()
-		}
-		s = rest[end+len(tag):]
-	}
+// CleanSQL masks secrets, hides literals and comments, collapses whitespace, drops control characters and cuts to textMax runes.
+func CleanSQL(s string, d dbviewer.Dialect) string {
+	return tidy(secretmask.Mask(maskSQL(maskKnown(s), d)))
 }
 
-// maskLiterals hides everything that can carry a secret or personal data.
-func maskLiterals(s string) string {
-	s = passwordRe.ReplaceAllString(s, "password ?")
-	s = maskDollarQuoted(s)
-	s = quotedRe.ReplaceAllString(s, "'?'")
-	return digitsRe.ReplaceAllString(s, "?")
-}
+// CleanName is for names such as an application's: it masks registered secrets and keeps numbers.
+func CleanName(s string) string { return tidy(secretmask.Mask(s)) }
 
-// CleanText masks secrets, hides string literals, collapses whitespace, drops control characters and cuts to textMax runes.
-func CleanText(s string) string {
-	s = maskLiterals(secretmask.Mask(s))
+// tidy collapses whitespace, drops control characters and cuts to textMax runes.
+func tidy(s string) string {
 	s = strings.Join(strings.Fields(strings.Map(func(r rune) rune {
 		if unicode.IsSpace(r) {
 			return ' '
@@ -366,10 +339,10 @@ func BuildSessions(rows []SessionRow, th Thresholds) []Finding {
 			ID: fmt.Sprintf("long_session:%d", r.PID), Kind: KindLongSession, Severity: sev,
 			Title:  title,
 			Object: fmt.Sprintf("pid %d", r.PID),
-			Evidence: map[string]any{"role": CleanText(r.User), "application": CleanText(r.App), "state": r.State,
+			Evidence: map[string]any{"role": CleanName(r.User), "application": CleanName(r.App), "state": r.State,
 				"transaction_age_seconds": r.XactAgeSec, "state_age_seconds": r.StateAgeSec,
 				"wait_event_type": r.WaitType, "wait_event": r.Wait, "statement": CleanText(r.Query)},
-			Suggestion: fmt.Sprintf("Find the client holding this session and fix its commit or rollback handling. If it must be stopped: SELECT pg_terminate_backend(%d);", r.PID) + branchNote,
+			Suggestion: "Find the client holding this session and fix its commit or rollback handling. If it must be stopped, end it from Live activity on the database monitoring page." + branchNote,
 			Docs:       docsBase + "runtime-config-client.html#GUC-IDLE-IN-TRANSACTION-SESSION-TIMEOUT",
 		})
 	}

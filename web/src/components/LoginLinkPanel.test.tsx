@@ -116,7 +116,9 @@ describe('LoginLinkPanel', () => {
         name: 'This link no longer works',
       }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/auth login-link$/)).toBeInTheDocument()
+    expect(document.querySelector('code')).toHaveTextContent(
+      `auth login-link --api-url ${window.location.origin}`,
+    )
     expect(screen.getByText('Back to sign in')).toBeInTheDocument()
   })
 })

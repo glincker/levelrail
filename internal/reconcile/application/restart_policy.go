@@ -49,7 +49,7 @@ func (c *Controller) restartPolicyFor(ctx context.Context, desired *store.Desire
 // A failure is logged once per container and never fails the pass.
 func (c *Controller) sweepRestartPolicy(ctx context.Context, state *docker.ContainerState, desired *store.DesiredService) {
 	syncer, ok := c.runtime.(docker.RestartPolicySyncer)
-	if !ok || state == nil {
+	if !ok || state == nil || c.releasedErr != nil {
 		return
 	}
 	want := c.restartPolicyFor(ctx, desired)

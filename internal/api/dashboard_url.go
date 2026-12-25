@@ -13,6 +13,8 @@ import (
 
 type dashboardURLResource struct {
 	DashboardURL string `json:"dashboard_url"`
+	// EffectiveURL is the address to print in commands and links: the saved one, APP_DASHBOARD_URL, or the primary domain.
+	EffectiveURL string `json:"effective_url,omitempty"`
 }
 
 type dashboardURLUpdateRequest struct {
@@ -70,7 +72,7 @@ func (rt *Router) handleGetDashboardURL(w http.ResponseWriter, r *http.Request) 
 		rt.internalError(w, "api: get dashboard url failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, dashboardURLResource{DashboardURL: u})
+	writeJSON(w, http.StatusOK, dashboardURLResource{DashboardURL: u, EffectiveURL: rt.advertisedURL(r.Context())})
 }
 
 func (rt *Router) handleUpdateDashboardURL(w http.ResponseWriter, r *http.Request) {
@@ -106,7 +108,7 @@ func (rt *Router) handleUpdateDashboardURL(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	rt.autoRegisterWebhooks(r.Context())
-	writeJSON(w, http.StatusOK, dashboardURLResource{DashboardURL: u})
+	writeJSON(w, http.StatusOK, dashboardURLResource{DashboardURL: u, EffectiveURL: rt.advertisedURL(r.Context())})
 }
 
 // refuseInsecureLogin writes a 403 and returns true when r is a plain-HTTP

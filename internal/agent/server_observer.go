@@ -4,6 +4,7 @@ import (
 	"context"
 	"net"
 
+	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/peer"
 )
 
@@ -32,4 +33,48 @@ func peerIP(ctx context.Context) string {
 		return ""
 	}
 	return host
+}
+
+// SessionDial is what an open agent session shows about the address the agent dialed.
+type SessionDial struct {
+	// ServerName is the name the agent asked for in the handshake, empty for an IP address.
+	ServerName string
+	// LocalIP is the address of this end of the connection.
+	LocalIP string
+}
+
+// SessionDials says for every connected node which address its live session was opened to.
+// It is read from the open sessions, so it is empty after a restart until nodes reconnect.
+func (s *Server) SessionDials() map[string]SessionDial {
+	s.sessionsMu.Lock()
+	defer s.sessionsMu.Unlock()
+	out := make(map[string]SessionDial, len(s.sessions))
+	for nodeID, live := range s.sessions {
+		if live.m == nil {
+			continue
+		}
+		stream, ok := live.m.stream.(interface{ Context() context.Context })
+		if !ok {
+			continue
+		}
+		out[nodeID] = dialOf(stream.Context())
+	}
+	return out
+}
+
+func dialOf(ctx context.Context) SessionDial {
+	var d SessionDial
+	p, ok := peer.FromContext(ctx)
+	if !ok {
+		return d
+	}
+	if info, ok := p.AuthInfo.(credentials.TLSInfo); ok {
+		d.ServerName = info.State.ServerName
+	}
+	if p.LocalAddr != nil {
+		if host, _, err := net.SplitHostPort(p.LocalAddr.String()); err == nil {
+			d.LocalIP = host
+		}
+	}
+	return d
 }

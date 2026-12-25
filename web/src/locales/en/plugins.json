@@ -25,7 +25,6 @@
     "cancel": "Cancel",
     "installed": "{{name}} installed and enabled",
     "updated": "{{name}} updated",
-    "uninstalled": "{{name}} removed",
     "loadFailed": "Could not load the marketplace",
     "empty": {
       "title": "No plugins match",
@@ -168,11 +167,6 @@
     "approveInstall": "Approve and install",
     "installedApproved": "{{name}} installed and approved. Enable it to start it.",
     "wrongPlugin": "This manifest is for a different plugin than {{name}}."
-  },
-  "remove": {
-    "title": "Remove {{name}}?",
-    "description": "The plugin is stopped and deleted. Notification channels that use it will stop delivering until you pick another channel kind.",
-    "confirm": "Remove plugin"
   },
   "keys": {
     "title": "Trusted publisher keys",

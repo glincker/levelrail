@@ -24,6 +24,7 @@ import {
   ingressSettingsQueryOptions,
   useUpdateIngressSettings,
 } from '../queries/domains'
+import { DomainMoveButton } from './domainMoveAll/DomainMoveButton'
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 import { ApiError } from '../lib/apiError'
 import { listedZoneNames, ROUTE53_IAM_ACTIONS } from '../lib/zoneSuggestions'
@@ -192,6 +193,8 @@ export function AppsBaseDomainCard() {
   const wildcard = useBaseDomainWildcard()
   const [value, setValue] = useState(settings?.apps_base_domain ?? '')
   const debounced = useDebounced(value.trim().toLowerCase(), ZONE_HINT_DELAY_MS)
+  // The base domain this card just replaced, so its apps can follow.
+  const [replaced, setReplaced] = useState<{ from: string; to: string }>()
   if (!settings) return null
 
   const providerConnected = (automation.data?.dns_provider ?? 'none') !== 'none'
@@ -200,10 +203,12 @@ export function AppsBaseDomainCard() {
 
   function save() {
     if (!settings) return
+    const to = value.trim().toLowerCase()
     update.mutate(
-      { ...settings, apps_base_domain: value.trim().toLowerCase() },
+      { ...settings, apps_base_domain: to },
       {
         onSuccess: () => {
+          setReplaced(current && to ? { from: current, to } : undefined)
           toast.add({ title: t('baseDomain.saved'), type: 'success' })
         },
       },
@@ -263,6 +268,7 @@ export function AppsBaseDomainCard() {
             </div>
           ) : null}
         </div>
+        {replaced ? <DomainMoveButton {...replaced} /> : null}
         {current !== '' ? (
           <div className="space-y-2 border-t border-border pt-3">
             <p className="text-xs text-muted-foreground">

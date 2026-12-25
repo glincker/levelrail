@@ -142,8 +142,19 @@ func (b rotationBackend) sharedDeleteValue(ctx context.Context, scope, key strin
 	if err := s.sec.unmark(ctx, s.id, key); err != nil {
 		return err
 	}
-	_, err = deleter.DeleteSecretValue(ctx, s.sec.namespace(s.id), key)
-	return err
+	if _, err = deleter.DeleteSecretValue(ctx, s.sec.namespace(s.id), key); err != nil {
+		return err
+	}
+	apps, err := s.consumers(ctx)
+	if err != nil {
+		return err
+	}
+	// Every consumer is tried, so one unreadable copy does not keep the expired value in the others.
+	var failed error
+	for _, app := range apps {
+		failed = errors.Join(failed, b.dropReleasedPrevious(ctx, app, scope, key))
+	}
+	return failed
 }
 
 func (b rotationBackend) sharedKeyState(ctx context.Context, scope, key string) (bool, bool, time.Time, error) {
@@ -231,6 +242,8 @@ func appNamesText(shown []string, hidden int) string {
 	return strings.Join(parts, ", ")
 }
 
+const msgRotationNotApplied = "the value was rotated, but these apps still have the old one because the settings of their last release could not be updated: %s. Deploy them, then rotate again without a value to finish"
+
 func (rt *Router) writeRotationConflict(w http.ResponseWriter, r *http.Request, c *secretrotation.ConflictError) {
 	msg := c.Reason
 	if len(c.Apps) > 0 {
@@ -310,6 +323,7 @@ func (rt *Router) handleRotateSharedEnvSecret(w http.ResponseWriter, r *http.Req
 	out, rotErr := state.engine.RotateNow(r.Context(), name, key, req.Value, actor)
 	p, perr := state.store.GetSecretRotationPolicy(r.Context(), name, key)
 	var conflict *secretrotation.ConflictError
+	var notApplied *secretrotation.NotAppliedError
 	switch {
 	case errors.As(rotErr, &conflict):
 		rt.writeRotationConflict(w, r, conflict)
@@ -317,6 +331,8 @@ func (rt *Router) handleRotateSharedEnvSecret(w http.ResponseWriter, r *http.Req
 		writeSameSecretValue(w)
 	case perr == nil && p.State == store.SecretRotationFailed:
 		writeError(w, http.StatusConflict, p.LastError)
+	case errors.As(rotErr, &notApplied):
+		writeError(w, http.StatusBadGateway, fmt.Sprintf(msgRotationNotApplied, appNamesText(rt.readableApps(r, notApplied.Apps))))
 	case perr == nil && p.State == store.SecretRotationRestartFailed:
 		writeError(w, http.StatusBadGateway, p.LastError)
 	case rotErr != nil:

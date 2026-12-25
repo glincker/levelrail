@@ -1,0 +1,84 @@
+{
+  "stale": "Die End-of-Life-Daten sind möglicherweise veraltet (Stand {{date}}).",
+  "status": {
+    "expired": "Seit {{date}} ohne Support",
+    "ending": "Support endet am {{date}}",
+    "unknown": "Support-Ende unbekannt",
+    "supported": "Unterstützt",
+    "atLeast": "Unterstützt mindestens bis {{date}}"
+  },
+  "source": {
+    "image_env": "Aus der Image-Variable {{where}} gelesen",
+    "build_record": "Aus dem Build-Protokoll gelesen: {{where}}",
+    "image_ref": "Aus dem Image-Tag gelesen: {{where}}",
+    "repository": "Aus dem Repository gelesen: {{where}}"
+  },
+  "kept": {
+    "digest_pin": "{{path}}: per Digest fixiert, nicht geändert",
+    "build_argument": "{{path}}: durch ein Build-Argument gesetzt, nicht geändert",
+    "old_suffix": "{{path}}: nutzt eine ältere Image-Variante, nicht geändert",
+    "never_edited": "{{path}}: wird nur angezeigt, nie bearbeitet",
+    "copy_from": "{{path}}: kopiert aus einem alten Image, nicht geändert",
+    "unclear_version": "{{path}}: die Versionsangabe ist keine einfache Zahl, nicht geändert",
+    "range_rejects": "{{path}}: der Bereich lässt die neue Version nicht zu, nicht geändert",
+    "gemfile_ruby": "{{path}}: die ruby-Zeile akzeptiert die neue Version nicht, nicht geändert"
+  },
+  "reason": {
+    "no_git_source": "Diese App wird nicht aus einem Git-Repository gebaut. Verwende den neueren Image-Tag.",
+    "template_app": "Diese App stammt aus einer Vorlage. Nutze das Vorlagen-Upgrade.",
+    "not_github": "Pull Requests funktionieren nur mit GitHub-Repositorys über HTTPS. Nimm die Änderung von Hand vor.",
+    "no_connection": "Diese App hat keine GitHub-Verbindung, die einen Pull Request öffnen kann.",
+    "no_change_needed": "Keine Datei im Branch kann sicher geändert werden.",
+    "file_has_secret": "Eine zu ändernde Datei scheint Zugangsdaten zu enthalten. Entferne sie zuerst.",
+    "no_target": "Keine neuere unterstützte Version bekannt.",
+    "rate_limited": "Zu viele Repository-Abfragen in dieser Stunde. Versuche es später erneut.",
+    "repository_unreadable": "Das Repository konnte nicht gelesen werden.",
+    "change_by_hand": "Die Projektdatei bestimmt die Version. Nimm die gezeigte Änderung von Hand vor.",
+    "repository_not_read": "Das Repository wurde nicht gelesen. Versuche es erneut."
+  },
+  "note": {
+    "remote_server": "Diese App läuft auf einem anderen Server, ihr Image wurde daher nicht gelesen.",
+    "image_not_local": "Das laufende Image liegt nicht auf diesem Host und wurde nicht gelesen.",
+    "repository_not_read": "Das Repository wurde nicht gelesen."
+  },
+  "card": {
+    "title": "Sprachversionen",
+    "description": "Sprache und Basissystem dieser App im Vergleich mit ihren End-of-Life-Daten.",
+    "unknown": "Version unbekannt.",
+    "review": "Änderung prüfen"
+  },
+  "fleet": {
+    "title": "Sprachversionen",
+    "summary": "{{expired}} ohne Support, {{ending}} bald auslaufend, {{unknown}} unbekannt.",
+    "pick": "{{app}} auswählen",
+    "review": "Änderungen prüfen ({{total}})",
+    "cap": "Du kannst bis zu {{max}} Apps gleichzeitig prüfen.",
+    "unknownTitle": "Apps ohne bekannte Version ({{total}})"
+  },
+  "dialog": {
+    "title": "Versionsänderungen",
+    "subtitle": "Ein Pull Request ist der Test der neuen Version. Nichts wird für dich gemergt oder bereitgestellt.",
+    "close": "Schließen",
+    "open": "Pull Requests öffnen ({{total}})",
+    "version": "Neue Version für {{app}}",
+    "reading": "Repository wird gelesen…",
+    "nothing": "Nichts zu ändern.",
+    "already": "Diese Änderung liegt bereits auf dem Branch {{branch}}. Nichts wurde geschrieben.",
+    "opened": "Pull Request #{{number}} geöffnet",
+    "product": "Was für {{app}} geändert wird"
+  },
+  "error": {
+    "load": "Sprachversionen konnten nicht geladen werden: {{message}}",
+    "retry": "Erneut versuchen"
+  },
+  "warning": {
+    "node": "Eine neue Node.js-Hauptversion kann APIs entfernen, native Module müssen neu gebaut werden.",
+    "python": "Für die alte Python-Version fixierte Pakete lassen sich eventuell nicht installieren.",
+    "ruby": "Gems mit nativen Erweiterungen und eine ruby-Zeile im Gemfile akzeptieren die neue Version eventuell nicht.",
+    "php": "Erweiterungen und Code mit entfernten Funktionen können fehlschlagen.",
+    "java": "Bibliotheken und Build-Werkzeuge brauchen eventuell Updates für die neue Java-Version.",
+    "dotnet": "Das TargetFramework in der Projektdatei bestimmt, was läuft. Ändere es zusammen mit dem Image.",
+    "debian": "Systempakete ändern zwischen Releases Namen und Versionen.",
+    "alpine": "Systempakete ändern zwischen Releases Namen und Versionen."
+  }
+}

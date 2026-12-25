@@ -1,0 +1,55 @@
+{
+  "panel": {
+    "title": "Travail coupé par un redémarrage",
+    "description": "Ces applications sont arrêtées jusqu'à votre décision. Rien n'a été démarré ni supprimé tout seul.",
+    "decide": "Voir les possibilités",
+    "decideFor": "Voir les possibilités pour {{app}}",
+    "notRead": "Les déplacements et restaurations coupés par un redémarrage n'ont pas pu être listés."
+  },
+  "happened": {
+    "move": "Un redémarrage a coupé le déplacement de {{app}} vers {{to}} {{step}}. {{app}} est arrêtée.",
+    "restore": "Un redémarrage a coupé la restauration du volume {{volume}} de {{app}}. {{app}} est arrêtée."
+  },
+  "step": {
+    "copy": "pendant la copie du volume {{volume}}",
+    "stop": "pendant l'arrêt de l'application",
+    "copied": "après la copie de tous les volumes",
+    "other": "avant la fin"
+  },
+  "state": {
+    "source_complete": "Ses fichiers sur {{from}} sont complets.",
+    "target_complete": "Ses fichiers sur {{to}} sont complets et elle y est déjà placée.",
+    "placed_anew": "Elle a été placée sur un autre serveur depuis. Vérifiez là-bas quels fichiers elle a avant de la démarrer.",
+    "to_check": "Ouvrez-le pour voir où sont les anciens fichiers.",
+    "copy_complete": "Le volume est peut-être à moitié rempli. Les fichiers d'avant la restauration sont complets sur {{copy}}.",
+    "untouched": "La coupure est arrivée avant tout changement, les fichiers sont donc comme avant.",
+    "restored_later": "Une restauration suivante de ce volume a réussi, les fichiers sont donc complets.",
+    "copy_unverified": "Le volume est peut-être à moitié rempli. Une copie des anciens fichiers se trouve peut-être sur {{copies}}, mais rien ne prouve qu'elle est complète. Vérifiez-la vous-même.",
+    "no_copy": "Le volume est peut-être à moitié rempli et aucune copie des anciens fichiers n'a été trouvée.",
+    "volume_gone": "Le volume ne fait plus partie de l'application.",
+    "not_checked": "Les fichiers n'ont pas pu être vérifiés car {{from}} n'a pas répondu. Cela ne veut pas dire que des fichiers manquent."
+  },
+  "wasStopped": "Elle était déjà arrêtée avant.",
+  "action": {
+    "start": "Démarrer {{app}} avec ses fichiers actuels",
+    "finish": "Terminer le déplacement vers {{to}}. Chaque volume est recopié depuis le début.",
+    "put_back": "Remettre les anciens fichiers sur le volume {{volume}}, puis démarrer {{app}}. La copie est conservée.",
+    "again": "Relancer la restauration du volume {{volume}}, puis démarrer {{app}}"
+  },
+  "dialog": {
+    "title": "Terminer ou annuler ce qui a été coupé",
+    "busy": "Un déplacement ou une restauration de cette application est en cours. Attendez la fin.",
+    "nothing": "Plus rien à décider pour cette application.",
+    "noAction": "Rien n'est possible ici pour le moment.",
+    "risk": "Des fichiers peuvent manquer ensuite.",
+    "leaveStopped": "Laisser l'application arrêtée",
+    "readAgain": "Regarder à nouveau",
+    "close": "Fermer",
+    "confirm": "Exécuter"
+  },
+  "run": {
+    "running": "En cours. Vous pouvez fermer cette fenêtre.",
+    "done": "Terminé.",
+    "failed": "Cela n'a pas fonctionné."
+  }
+}

@@ -327,7 +327,7 @@
     "label": "Weitere Anmeldewege",
     "code": "Code verwenden",
     "terminal": "Terminal verwenden",
-    "terminalNeeds": "Funktioniert nur, wenn die CLI bereits an diesem Server angemeldet ist.",
+    "terminalNeeds": "Auf dem eigenen Computer ausführen, auf dem die CLI bereits an diesem Server angemeldet ist.",
     "terminalOpens": "Ein angemeldeter Browser-Tab öffnet sich.",
     "terminalFallback": "CLI noch nicht angemeldet? Zuerst anmelden:",
     "noEmail": "E-Mail ist hier nicht eingerichtet, daher erreicht ein Anmeldecode nur ein bereits angemeldetes Dashboard. Nutze sonst dein Passwort, dein Terminal oder den Server-Host.",

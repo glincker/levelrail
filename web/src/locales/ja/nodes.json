@@ -1256,6 +1256,7 @@
     "stealLine": "スチール {{steal}}",
     "alertsTitle": "CPU アラート",
     "alertsHint": "組み込みアラートはすべてのサーバーとアプリが対象です。スイッチで無効にできます。",
+    "alertsRootOnly": "これらのアラートを変更できるのはルートアカウントのみです。",
     "alertsError": "組み込みアラートを読み込めませんでした。",
     "alertsNone": "このサーバーには組み込み CPU アラートがありません。",
     "allAlerts": "すべてのアラート",

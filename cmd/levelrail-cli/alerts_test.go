@@ -137,3 +137,40 @@ func TestStatusPageBrandingAndGroupCommands(t *testing.T) {
 	}
 	runCLIExpectValidationError(t, []string{"status-page", "group", "add", "--api-url", srv2.URL})
 }
+
+func TestAlertsTune(t *testing.T) {
+	limit := &apiclient.AlertRuleLimit{Threshold: 80}
+	var applied []apiclient.AlertTuningChange
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == http.MethodGet {
+			_ = json.NewEncoder(w).Encode(apiclient.AlertTuning{Days: 7, Checked: 3, Rows: []apiclient.AlertTuningRow{
+				{RuleID: "r1", RuleName: "cpu", App: "web", Finding: "noisy", Reason: "It fired 40 times in 7 days.", Firings: 40, Comparator: ">", Current: limit, Actions: []string{"set_limit"},
+					Suggestion: &apiclient.AlertTuningSuggestion{AlertRuleLimit: apiclient.AlertRuleLimit{Threshold: 80, ForDuration: "5m0s"}, FiringsNow: 40, FiringsThen: 2}},
+				{RuleID: "r2", RuleName: "old", Finding: "target_gone", Actions: []string{"remove"}},
+			}})
+			return
+		}
+		var body struct {
+			Items []apiclient.AlertTuningChange `json:"items"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		applied = body.Items
+		_ = json.NewEncoder(w).Encode(apiclient.AlertTuningApplied{Applied: 1, Results: []apiclient.AlertTuningResult{
+			{RuleID: "r1", RuleName: "cpu", App: "web", Action: "set_limit", Status: "applied", Old: limit},
+		}})
+	}))
+	t.Cleanup(srv.Close)
+
+	stdout, _ := runCLIExpectOK(t, []string{"alerts", "tune", "--api-url", srv.URL})
+	if applied != nil || !strings.Contains(stdout, "> 80 -> > 80 for 5m0s (2 firings, was 40)") {
+		t.Fatalf("preview = %q, applied = %+v, want a plan and no change", stdout, applied)
+	}
+	stdout, _ = runCLIExpectOK(t, []string{"alerts", "tune", "--apply", "--yes", "--api-url", srv.URL})
+	if len(applied) != 1 || applied[0].RuleID != "r1" || applied[0].Action != "set_limit" || applied[0].Old.Threshold != 80 || applied[0].New.ForDuration != "5m0s" {
+		t.Errorf("applied = %+v, want only r1 with old and new", applied)
+	}
+	if !strings.Contains(stdout, "undo: apps alerts update web r1 --threshold 80 --for-duration 0s") {
+		t.Errorf("stdout = %q, want the undo command", stdout)
+	}
+}

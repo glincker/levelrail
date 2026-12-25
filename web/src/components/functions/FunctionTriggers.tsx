@@ -14,9 +14,12 @@ import {
 } from '../../queries/functionTriggers'
 import type { FunctionItem } from '../../queries/functions'
 import { DeadLetters } from './DeadLetters'
+import { LazyFunctionQueueCard } from './LazyFunctionQueueCard'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { serverUrl, useServerBase } from '../../lib/serverAddress'
 
 function WebhookCard({ name }: Readonly<{ name: string }>) {
+  const { base } = useServerBase()
   const { t } = useTranslation('functions')
   const { data, error } = useFunctionTriggers(name)
   const setWebhook = useSetWebhook(name)
@@ -34,7 +37,7 @@ function WebhookCard({ name }: Readonly<{ name: string }>) {
   if (!data) return null
 
   const hook = data.webhook
-  const fullUrl = hook ? `${window.location.origin}${hook.url}` : ''
+  const fullUrl = hook ? serverUrl(base, hook.url) : ''
   const onError = (err: Error) => {
     toast.add({ title: err.message, type: 'error' })
   }
@@ -232,6 +235,7 @@ export function FunctionTriggers({
               ))}
             </NativeSelect>
           </div>
+          <LazyFunctionQueueCard key={`queue-${name}`} name={name} />
           <WebhookCard key={name} name={name} />
         </section>
       ) : null}

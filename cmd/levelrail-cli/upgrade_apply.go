@@ -26,7 +26,10 @@ type upgradeApplyOptions struct {
 	// freeSpace cleans up unused images and build cache when the disk is short.
 	freeSpace bool
 	yes       bool
-	prog      string
+	// whenIdle waits for running work; anyway cuts it off.
+	whenIdle bool
+	anyway   bool
+	prog     string
 }
 
 // Refuses to upgrade until the flagged breaking changes are acknowledged.
@@ -74,6 +77,17 @@ func runUpgradeApply(ctx context.Context, client *Client, opts upgradeApplyOptio
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("breaking changes need acknowledgement: re-run with --ack-breaking %s", strings.Join(missing, ",")))
 		}
 	}
+	if opts.whenIdle {
+		return startWhenIdle(ctx, client, plan.TargetVersion, acked, jsonOut, of, stdout, stderr)
+	}
+	// An older server has no list; its own start route still decides.
+	running, _ := client.GetRunningWork(ctx)
+	if len(running.Keys) > 0 {
+		printRunningWork(stderr, running)
+		if !opts.anyway {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("work is running that the restart would end. Run `%s upgrade --when-idle` to upgrade when it is done, or `%s upgrade --apply --anyway` to cut it off", opts.prog, opts.prog))
+		}
+	}
 	before := map[string]bool{}
 	if prior, lerr := client.ListSelfUpgradeAttempts(ctx); lerr == nil {
 		for _, a := range prior.Attempts {
@@ -84,7 +98,13 @@ func runUpgradeApply(ctx context.Context, client *Client, opts upgradeApplyOptio
 	if opts.watch {
 		base = captureUpgradeBaseline(ctx, client)
 	}
-	if _, err := client.StartSelfUpgrade(ctx, plan.TargetVersion, acked, opts.skipBackup); err != nil {
+	start := client.StartSelfUpgrade
+	if opts.anyway {
+		start = func(ctx context.Context, target string, ack []string, skipBackup bool) (apiclient.SelfUpgradeStarted, error) {
+			return client.StartSelfUpgradeAnyway(ctx, target, ack, skipBackup, running.Keys)
+		}
+	}
+	if _, err := start(ctx, plan.TargetVersion, acked, opts.skipBackup); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start upgrade: %w", err))
 	}
 	if !opts.watch {

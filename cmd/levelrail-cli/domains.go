@@ -137,6 +137,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsPark(prog, args[1:], stdout, stderr, lookupEnv)
 	case "rename":
 		return runDomainsRename(prog, args[1:], stdout, stderr, lookupEnv)
+	case "move-all":
+		return runDomainsMoveAll(prog, args[1:], stdout, stderr, lookupEnv)
 	case "move":
 		return runDomainsMove(prog, args[1:], stdout, stderr, lookupEnv)
 	case "batch":
@@ -216,6 +218,7 @@ func domainsUsage(prog string) string {
   %[1]s domains lan-names <verb> [flags]        app names under .local with no DNS server: status, on, off, new-apps, add, approve
   %[1]s domains park <app> <domain> [flags]     take a domain off an app but keep it registered
   %[1]s domains rename <app> <old> <new> [--dry-run]   change an app's domain name, variables and redirect in one step
+  %[1]s domains move-all <old> <new> [--dry-run]  move every app from an old domain to a new one
   %[1]s domains move <domain> --from A --to B   hand a domain to another app (collision check, --confirm)
   %[1]s domains parked <verb> [flags]           list, attach or delete parked domains
   %[1]s domains export [--out FILE]             export every domain and parked domain as CSV

@@ -1,0 +1,35 @@
+{
+  "title": "Llamadas en espera",
+  "error": "No se pudo cargar la cola: {{message}}",
+  "counts": "{{waiting}} en espera, {{running}} en curso, {{givenUp}} abandonadas en el último día",
+  "hold": {
+    "stopped": "{{name}} está detenida. Sus llamadas esperan y se ejecutan cuando arranque.",
+    "spend_limit": "{{name}} está en pausa por su límite de gasto. Sus llamadas esperan hasta que el límite lo permita.",
+    "server_offline": "El servidor de {{name}} está sin conexión. Sus llamadas esperan a que vuelva.",
+    "deploying": "{{name}} se está desplegando. Sus llamadas esperan a que termine.",
+    "timeouts": "{{name}} agotó el tiempo varias veces seguidas. De vez en cuando se prueba una llamada."
+  },
+  "heldNote": "Las llamadas en espera no gastan intentos. Se conservan hasta {{max}}.",
+  "oldest": "La llamada más antigua espera desde {{time}}",
+  "lastGivenUp": "Última abandonada: {{note}}",
+  "start": "Iniciar función",
+  "send": "Enviar ahora",
+  "retry": "Reintentar abandonadas ({{n}})",
+  "skip": "Omitir la más antigua",
+  "drop": "Descartar en espera",
+  "confirm": {
+    "title": "¿Descartar las llamadas en espera ({{n}})?",
+    "body": "No se envían a {{name}}. Quedan en las llamadas fallidas, donde puedes reintentarlas."
+  },
+  "done": {
+    "release": "Llamadas en envío: {{n}}",
+    "retry": "Llamadas de nuevo en cola: {{n}}",
+    "skip": "Llamadas omitidas: {{n}}",
+    "drop": "Llamadas descartadas: {{n}}"
+  },
+  "confirmRetry": {
+    "title": "¿Enviar de nuevo las llamadas abandonadas ({{n}})?",
+    "body": "Se envían otra vez a {{name}}. Las omitidas o descartadas por una persona quedan fuera."
+  },
+  "left": "Llamadas pendientes para después, la cola está llena: {{n}}"
+}

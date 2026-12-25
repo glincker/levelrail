@@ -61,6 +61,10 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/git-source/validate", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleValidateGitSourceAccess))
 	mux.HandleFunc("POST /api/v1/apps/{name}/git-source/rotate-webhook-secret", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleRotateGitSourceWebhookSecret))
 
+	// Fleet view of broken sources and the bulk repoint (git_source_health.go, git_source_repoint.go).
+	mux.HandleFunc("GET /api/v1/git-sources/health", rt.requireAbility(AbilityRead, rt.handleGitSourceHealth))
+	mux.HandleFunc("POST /api/v1/git-sources/repoint", rt.requireAbility(AbilityWriteSensitive, rt.handleRepointGitSources))
+
 	// SSH deploy key (git_ssh_key.go): the private half is write-only.
 	mux.HandleFunc("GET /api/v1/apps/{name}/git-source/ssh-key", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetGitSSHKey))
 	mux.HandleFunc("POST /api/v1/apps/{name}/git-source/ssh-key", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetGitSSHKey))

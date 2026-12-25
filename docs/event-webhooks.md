@@ -153,6 +153,8 @@ Delivery is at least once. If your endpoint accepts an event but the control pla
 | `delivered` | the endpoint answered 2xx |
 | `dead` | out of attempts or permanently rejected, replay it once the endpoint is fixed |
 
+Each receiver is sent to on its own, up to 8 at once, so one that hangs does not hold up the others. If events arrive faster than they can be queued, the webhooks page shows how many were dropped since the server started. For a root user, `levelrail-cli event-webhooks list` prints the same count under the table.
+
 ## Test, inspect and replay
 
 - **Send test** (`levelrail-cli event-webhooks test <id>`) sends a signed `webhook.test` event immediately and shows the HTTP status or the error.

@@ -1,0 +1,39 @@
+{
+  "title": "服务器使用的地址",
+  "using_other": "仍有 {{count}} 台服务器使用 {{address}}。它们会继续工作，重启后也一样。",
+  "unclear_other": "没有发现使用 {{address}} 的服务器，但有 {{count}} 台无法检查。",
+  "unused": "没有服务器使用 {{address}}。",
+  "allCurrent": "所有服务器都使用当前地址。",
+  "forget": "移除",
+  "forgetLabel": "移除 {{address}}",
+  "forgotten": "已移除 {{address}}。",
+  "state": {
+    "current": "当前地址",
+    "old": "旧地址",
+    "other": "未知名称",
+    "unknown_ip": "某个 IP 地址，无法确定是哪个",
+    "waiting": "等待连接",
+    "offline": "未连接"
+  },
+  "notSince": "自 {{when}} 起未连接。",
+  "never": "从未连接过。",
+  "otherHint": "此名称未被记录，下次连接将会失败。请在下方添加，或修改该服务器。",
+  "copy": "复制修改命令",
+  "copyLabel": "为 {{name}} 复制",
+  "manual": "在配置此代理的位置设置 {{line}}，然后重启代理。",
+  "help": "如何修改服务器",
+  "addOpen": "添加旧地址",
+  "addHint": "如果之前更改地址后有服务器失联，请输入它仍在使用的地址。",
+  "add": "添加",
+  "added": "已重新接受 {{address}}。",
+  "dialog": {
+    "title": "移除 {{address}}",
+    "safe": "没有服务器使用此地址。之后使用它的服务器将被拒绝。",
+    "risk": "如果这些服务器使用此地址，将无法再次连接。它们的应用会继续运行，但在您修改服务器上的代理配置之前无法管理它们。",
+    "using": "正在使用",
+    "unclear": "可能在使用，无法检查",
+    "force": "仍然移除",
+    "cancel": "取消",
+    "migration": "此处不显示正在运行的迁移代理。如果它使用此地址，请用新命令重新启动。"
+  }
+}

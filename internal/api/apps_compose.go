@@ -622,19 +622,59 @@ func ptrIntEqual(a, b *int) bool {
 // recreateIfConfigChanged makes a redeploy apply its own edits: an existing
 // member whose config changed is recreated now, since the pending-changes
 // snapshot only exists for releases that went live and a broken one never did.
+// What the deploy approved is everything that was saved, so a member that still
+// waits for an earlier edit is recreated too. A stopped member stays stopped and
+// only gets a new identity, so its next start uses what was approved.
 func (rt *Router) recreateIfConfigChanged(ctx context.Context, previous []store.DesiredService, next store.DesiredService, forced bool) {
 	if rt.apps == nil {
 		return
 	}
 	for _, prev := range previous {
-		if prev.Name != next.Name || (!forced && !composeConfigChanged(prev, next)) {
+		if prev.Name != next.Name {
 			continue
 		}
+		stored, waits := rt.composeMemberWaits(ctx, prev, next)
+		if !forced && !waits && !composeConfigChanged(prev, next) {
+			return
+		}
+		mark := rt.newRecreateMark(ctx, stored)
 		if err := rt.apps.RestartService(ctx, next.Name); err != nil {
 			slog.Error("api: deploy compose: recreate changed service failed", "service", next.Name, "error", err)
+			return
+		}
+		if fresh, err := rt.apps.GetDesiredService(ctx, next.Name); err == nil && !fresh.Suspended {
+			mark.nonce = fresh.RestartNonce
+			rt.recreates.Store(next.Name, mark)
 		}
 		return
 	}
+}
+
+// composeMemberWaits returns next as stored, and whether it runs without something that was saved for it: this
+// deploy's mounts and address, or an older edit. Another image makes a new container by itself.
+func (rt *Router) composeMemberWaits(ctx context.Context, prev, next store.DesiredService) (store.DesiredService, bool) {
+	stored, err := rt.apps.GetDesiredService(ctx, next.Name)
+	if err != nil {
+		slog.Error("api: deploy compose: reload service failed", "service", next.Name, "error", err)
+		return next, false
+	}
+	if stored.ReleaseKey() != prev.ReleaseKey() {
+		return *stored, false
+	}
+	was, now := store.AppliedFields(prev), store.AppliedFields(*stored)
+	for _, field := range []string{store.AppliedFieldVolumes, store.AppliedFieldBindMounts, store.AppliedFieldBindAddr} {
+		if was[field] != now[field] {
+			return *stored, true
+		}
+	}
+	up := *stored
+	up.Suspended = false
+	res, err := rt.computePendingChanges(ctx, up)
+	if err != nil {
+		slog.Error("api: deploy compose: read waiting changes failed", "service", next.Name, "error", err)
+		return *stored, false
+	}
+	return *stored, res.Pending && !rt.recreateInFlight(ctx, up, up)
 }
 
 // pruneStaleComposeServices deletes every member of appName's previous

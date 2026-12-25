@@ -17,4 +17,9 @@ func (rt *Router) registerBackupCoverageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/backups/encryption-key/ack", rt.requireAbility(AbilityWriteSensitive, rt.handleAckBackupEncryptionKey))
 	mux.HandleFunc("GET /api/v1/storage/orphans", rt.requireAbility(AbilityRead, rt.handleListStorageOrphans))
 	mux.HandleFunc("DELETE /api/v1/storage/orphans/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleReclaimStorageOrphan))
+	// Object keys name apps and databases across the instance, so the storage check is root only.
+	mux.HandleFunc("GET /api/v1/backup-targets/{id}/storage-check", rt.requireAbility(AbilityRoot, rt.handleGetStorageCheck))
+	mux.HandleFunc("POST /api/v1/backup-targets/{id}/storage-check", rt.requireAbility(AbilityRoot, rt.handleStartStorageCheck))
+	mux.HandleFunc("POST /api/v1/backup-targets/{id}/storage-check/clean", rt.requireAbility(AbilityRoot, rt.handleCleanStorageCheck))
+	mux.HandleFunc("POST /api/v1/backup-targets/{id}/retention-plan", rt.requireAbility(AbilityRoot, rt.handleTargetRetentionPlan))
 }

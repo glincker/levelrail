@@ -113,5 +113,78 @@
     "push": "On: every push to {{branch}} deploys.",
     "release": "On: a tag push or published release deploys.",
     "off": "Off: pushes do not deploy. Deploy from the dashboard, CLI or API."
+  },
+  "repair": {
+    "heading": "Needs repair",
+    "title": "Repair {{repo}}",
+    "subtitle": "Read the plan, then apply it. Nothing is deployed.",
+    "button": "Repair all",
+    "reconnect": "Reconnect",
+    "openApp": "Open {{app}}",
+    "nowAt": "It is now {{url}}.",
+    "stack": "Stack {{name}} cannot sync from {{url}} ({{code}}).",
+    "newAddress": "New repository address",
+    "branch": "Branch",
+    "guess": "This is only the same repository name in a connected account. Check that it is yours.",
+    "showPlan": "Show plan",
+    "apply_one": "Repair {{count}} app",
+    "apply_other": "Repair {{count}} apps",
+    "cancel": "Cancel",
+    "done": "Close",
+    "old": "Now",
+    "new": "New",
+    "confirmUnproven": "Move this app although its last deployed commit was not found",
+    "deploy": "Deploy",
+    "deployStarted": "Deploy started",
+    "webhookFailed": "The webhook could not be registered. Open the app to register it.",
+    "hidden_one": "{{count}} app you cannot see also uses this repository.",
+    "hidden_other": "{{count}} apps you cannot see also use this repository.",
+    "cause": {
+      "repo_not_found_one": "{{count}} app cannot read {{repo}}: it is gone or the login cannot see it.",
+      "repo_not_found_other": "{{count}} apps cannot read {{repo}}: it is gone or the login cannot see it.",
+      "branch_missing_one": "{{count}} app follows branch {{branch}} of {{repo}}, which no longer exists.",
+      "branch_missing_other": "{{count}} apps follow branch {{branch}} of {{repo}}, which no longer exists.",
+      "login_refused_one": "{{repo}} refuses the login of {{count}} app.",
+      "login_refused_other": "{{repo}} refuses the login of {{count}} apps.",
+      "unreachable_one": "{{count}} app cannot reach the host of {{repo}}.",
+      "unreachable_other": "{{count}} apps cannot reach the host of {{repo}}.",
+      "webhook_missing_one": "{{count}} app of {{repo}} has no push webhook.",
+      "webhook_missing_other": "{{count}} apps of {{repo}} have no push webhook.",
+      "repo_moved_one": "{{count}} app still uses the old address {{repo}}.",
+      "repo_moved_other": "{{count}} apps still use the old address {{repo}}."
+    },
+    "commit": {
+      "found": "The last deployed commit exists there.",
+      "missing": "The last deployed commit is not there. It may be a different repository.",
+      "unknown": "The last deployed commit could not be checked.",
+      "never_deployed": "Never deployed from git, so there is nothing to compare."
+    },
+    "blocked": {
+      "not_allowed": "You may not change this app or a sibling it deploys.",
+      "locked": "The app is locked.",
+      "bind_mounts_need_root": "This app uses bind mounts, so an administrator has to move it.",
+      "ssh_needs_same_host": "An SSH address can only move within the same host.",
+      "connection_other_host": "That git connection belongs to another host.",
+      "needs_connection": "Connect an account on the new host first.",
+      "repo_not_readable": "The new repository cannot be read. It may not exist, or the login cannot see it.",
+      "login_refused": "The git host refused the login.",
+      "branch_missing": "The branch does not exist there. Default branch: {{branch}}",
+      "nothing_changes": "Nothing would change.",
+      "connection_unusable": "The connected account cannot be used right now. Reconnect it first.",
+      "app_access_off": "This app may not use the instance's connected accounts. Save a deploy token for it first.",
+      "changed": "The app changed since this plan was made. Show the plan again."
+    },
+    "status": {
+      "repointed": "Repaired",
+      "skipped": "Skipped",
+      "failed": "Failed"
+    },
+    "credential": {
+      "deploy_token": "Reads it with the app's saved token.",
+      "git_connection": "Reads it with the connected account.",
+      "github_app": "Reads it with the GitHub App.",
+      "ssh_key": "Reads it with the app's SSH key.",
+      "none": "Reads it without a login."
+    }
   }
 }

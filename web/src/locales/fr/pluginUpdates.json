@@ -1,0 +1,69 @@
+{
+  "progress": {
+    "label": "Progression de l'installation",
+    "steps": {
+      "downloading": "Télécharger la fiche",
+      "verifying": "Vérifier la signature",
+      "installing": "Installer le paquet",
+      "starting": "Démarrer le plugin"
+    },
+    "states": {
+      "pending": "En attente",
+      "running": "En cours",
+      "done": "Terminé",
+      "failed": "Échec",
+      "skipped": "Ignoré"
+    },
+    "failed": "Échec à l'étape : {{step}}",
+    "failedPlain": "L'installation a échoué",
+    "restored": "La version {{version}} est de nouveau en place.",
+    "undoFailed": "Tout n'a pas pu être annulé. Le message ci-dessus indique ce qui est enregistré maintenant.",
+    "unchanged": "La version installée n'a pas été modifiée.",
+    "undone": "Rien n'est resté derrière.",
+    "lost": "Impossible de lire la progression : {{message}}. Rechargez la page pour voir la version installée.",
+    "background": "Fermer cette fenêtre n'arrête pas la tâche.",
+    "next": {
+      "downloading": "Vérifiez que le plan de contrôle atteint la source, cliquez sur Revérifier, puis réessayez.",
+      "verifying": "Cliquez sur Revérifier dans la boutique et examinez à nouveau la fiche.",
+      "installing": "Vérifiez les clés d'éditeurs de confiance sur cette page, puis réessayez.",
+      "starting": "Transmettez l'erreur ci-dessus à l'éditeur avant de réessayer cette version."
+    }
+  },
+  "card": {
+    "title_one": "{{count}} mise à jour de plugin",
+    "title_many": "{{count}} de mises à jour de plugins",
+    "title_other": "{{count}} mises à jour de plugins",
+    "version": "{{from}} vers {{to}}",
+    "noChangelog": "L'éditeur n'a fourni aucune note de version.",
+    "newAbilities": "Nouvelles autorisations",
+    "newHosts": "Nouveaux hôtes",
+    "removedAbilities": "N'est plus demandé",
+    "removedHosts": "Hôtes qui ne sont plus utilisés",
+    "same": "Ne demande rien de nouveau.",
+    "previewFailed": "Impossible de vérifier les changements : {{message}}",
+    "review": "Examiner la mise à jour",
+    "updateAll": "Tout mettre à jour",
+    "loadFailed": "Impossible de rechercher les mises à jour des plugins : {{message}}",
+    "retry": "Réessayer",
+    "results": "Résultats",
+    "outcome": {
+      "updated": "Mis à jour vers {{version}}",
+      "failed": "Échec",
+      "skipped": "Ignoré"
+    }
+  },
+  "dialog": {
+    "skip": "Ignorer",
+    "next": "Suivant",
+    "close": "Fermer",
+    "changed": "La fiche a changé depuis son ouverture. Examinez-la à nouveau avant de confirmer.",
+    "removedAccess": "Retiré : {{items}}",
+    "approveUpdate": "Approuver et mettre à jour",
+    "position": "Mise à jour {{current}} sur {{total}}",
+    "retryHint": "Réessayez."
+  },
+  "tab": {
+    "publisher": "Éditeur",
+    "allPublishers": "Tous les éditeurs"
+  }
+}

@@ -29,6 +29,7 @@
   "next": "次の実行: {{kind}} {{target}}、{{when}}",
   "edit": "編集",
   "editLabel": "{{target}} の {{kind}} スケジュールを編集",
+  "cronZone": "{{zone}} 基準",
   "imageJobs": {
     "title": "イメージジョブ",
     "description": "アプリを作成せずにイメージを 1 回だけ実行します。終了するとコンテナは削除されます。",

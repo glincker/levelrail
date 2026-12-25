@@ -29,6 +29,7 @@ export type TimelineKind =
   | 'woke'
   | 'wake_failed'
   | 'self_heal'
+  | 'container_stop'
 
 export type TimelineStatus =
   'succeeded' | 'failed' | 'in_progress' | 'pending' | 'info'
@@ -44,14 +45,30 @@ export interface TimelineEntry {
   ref?: { type: 'deploy_attempt'; id: string }
 }
 
+export interface PendingChange {
+  kind: 'env' | 'secret' | 'config' | 'shared'
+  keys?: string[]
+  since: string
+}
+
+/** Set where saved changes need an approved deploy and the settings of the last release are kept. */
+export interface ReleasedStatus {
+  released_at: string
+  stopped: boolean
+  readable: boolean
+  waiting: number
+  changes: PendingChange[]
+  can_release: boolean
+  /** Names exactly the listed changes for a releasing start; only for a caller who may release. */
+  plan?: string
+  message: string
+}
+
 export interface PendingChanges {
   pending: boolean
-  changes: {
-    kind: 'env' | 'secret' | 'config'
-    keys?: string[]
-    since: string
-  }[]
+  changes: PendingChange[]
   apply_action: 'restart' | 'redeploy'
+  released?: ReleasedStatus
 }
 
 const TIMELINE_LIMIT = 8

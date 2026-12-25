@@ -106,7 +106,7 @@ func (c *ComposeServiceRunner) RunComposeServiceBackup(ctx context.Context, runI
 		status, errMsg = store.BackupStatusFailed, runErr.Error()
 	}
 	finishedAt := c.now().UTC().Format(time.RFC3339)
-	if err := finishHistoryWithRetry(ctx, func() error {
+	if err := FinishWithRetry(ctx, func() error {
 		return c.Runs.FinishComposeServiceBackupRun(ctx, runID, status, size, checksum, errMsg, finishedAt)
 	}); err != nil {
 		return fmt.Errorf("backup: finish compose run %q: %w", runID, err)

@@ -46,12 +46,18 @@ func NewEngine() *Engine {
 			{Address: "postmaster@demo.example", Targets: []string{"alice@demo.example"}},
 		},
 		queue: []mail.QueueEntry{
-			{ID: 101, Queued: now.Add(-2 * time.Minute), SenderAccount: "alice", RecipientDomain: "gmail.example", NextAttempt: now.Add(time.Minute)},
-			{ID: 102, Queued: now.Add(-40 * time.Minute), SenderAccount: "bob", RecipientDomain: "corp.example", Hold: true, NextAttempt: now.Add(time.Hour)},
-			{ID: 103, Queued: now.Add(-3 * time.Hour), SenderAccount: "dave", RecipientDomain: "bounce.example", Attempts: 5, NextAttempt: now.Add(30 * time.Minute),
+			{ID: 101, Queued: now.Add(-2 * time.Minute), SenderAccount: "alice", SenderDomain: DefaultDomain, RecipientDomain: "gmail.example", NextAttempt: now.Add(time.Minute)},
+			{ID: 102, Queued: now.Add(-40 * time.Minute), SenderAccount: "bob", SenderDomain: DefaultDomain, RecipientDomain: "corp.example", Hold: true, NextAttempt: now.Add(time.Hour)},
+			{ID: 103, Queued: now.Add(-3 * time.Hour), SenderAccount: "dave", SenderDomain: "acme.example", RecipientDomain: "bounce.example", Attempts: 5, NextAttempt: now.Add(30 * time.Minute),
 				LastError: "dial tcp 198.51.100.7:25: i/o timeout"},
-			{ID: 104, Queued: now.Add(-12 * time.Minute), SenderAccount: "erin", RecipientDomain: "slow.example", Attempts: 2, NextAttempt: now.Add(5 * time.Minute),
+			{ID: 104, Queued: now.Add(-12 * time.Minute), SenderAccount: "erin", SenderDomain: "acme.example", RecipientDomain: "slow.example", Attempts: 2, NextAttempt: now.Add(5 * time.Minute),
 				LastError: "451 4.7.1 greylisted, try again later"},
+			{ID: 105, Queued: now.Add(-5 * time.Hour), SenderAccount: "alice", SenderDomain: DefaultDomain, RecipientDomain: "gmail.example", Attempts: 5, NextAttempt: now.Add(2 * time.Hour),
+				LastError: "transient: 421 4.7.23 The IP address sending this message does not have a PTR record setup"},
+			{ID: 106, Queued: now.Add(-4 * time.Hour), SenderAccount: "bob", SenderDomain: DefaultDomain, RecipientDomain: "gmail.example", Attempts: 4, NextAttempt: now.Add(time.Hour),
+				LastError: "transient: 421 4.7.23 The IP address sending this message does not have a PTR record setup"},
+			{ID: 107, Queued: now.Add(-6 * time.Hour), SenderAccount: "erin", SenderDomain: "acme.example", RecipientDomain: "corp.example", Attempts: 7, NextAttempt: now.Add(8 * time.Hour), LastTry: true,
+				LastError: "transient: 450 4.1.1 <*@corp.example>: Recipient address rejected: User unknown in virtual mailbox table"},
 		},
 	}
 	return e
@@ -263,6 +269,47 @@ func (e *Engine) HoldMessages(_ context.Context, ids []int64, hold bool) (int, e
 		}
 	}
 	return n, nil
+}
+
+var _ mail.QueueActor = (*Engine)(nil)
+
+// QueueEntries implements mail.QueueActor.
+func (e *Engine) QueueEntries(_ context.Context, ids []int64) ([]mail.QueueEntry, error) {
+	if len(ids) == 0 {
+		return nil, mail.ErrInvalid
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	out := []mail.QueueEntry{}
+	for _, q := range e.queue {
+		if slices.Contains(ids, q.ID) {
+			out = append(out, q)
+		}
+	}
+	return out, nil
+}
+
+// RetryMessages implements mail.QueueActor: the fake receiver accepts every message that is not held.
+func (e *Engine) RetryMessages(_ context.Context, ids []int64) (int, error) {
+	return e.remove(ids, false)
+}
+
+// FailMessages implements mail.QueueActor.
+func (e *Engine) FailMessages(_ context.Context, ids []int64) (int, error) {
+	return e.remove(ids, true)
+}
+
+func (e *Engine) remove(ids []int64, held bool) (int, error) {
+	if len(ids) == 0 {
+		return 0, mail.ErrInvalid
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	n := len(e.queue)
+	e.queue = slices.DeleteFunc(e.queue, func(q mail.QueueEntry) bool {
+		return slices.Contains(ids, q.ID) && (held || !q.Hold)
+	})
+	return n - len(e.queue), nil
 }
 
 // QueueStats implements mail.Engine.

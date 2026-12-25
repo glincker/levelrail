@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"sort"
@@ -22,6 +23,7 @@ type appVolumeOwnerStore interface {
 	GetAppVolumeInstance(ctx context.Context, volume string) (string, error)
 	SetAppVolumeInstance(ctx context.Context, volume, instanceID string) error
 	ListAppVolumeInstances(ctx context.Context) (map[string]string, error)
+	CheckNewServiceVolumes(ctx context.Context, app string, volumes []store.ServiceVolume) error
 }
 
 func (rt *Router) appVolumeOwners() appVolumeOwnerStore {
@@ -55,6 +57,14 @@ func (rt *Router) appVolumeReuseVerdict(ctx context.Context, app string, volumes
 	os := rt.appVolumeOwners()
 	if os == nil || len(volumes) == 0 {
 		return "", ""
+	}
+	// Before anything is claimed: the save would refuse the volume, but the claim would stay.
+	if err := os.CheckNewServiceVolumes(ctx, app, volumes); err != nil {
+		var held *store.HeldVolumeError
+		if errors.As(err, &held) {
+			return errCodeAppVolumeUnknown, held.Error()
+		}
+		return errCodeAppVolumeUnknown, "could not read the volumes of this app, retry"
 	}
 	id, err := os.ServiceInstanceID(ctx, app)
 	if err != nil {

@@ -16,6 +16,7 @@
     "alertOn": "Datenträger-Alarm an",
     "alertEnabled": "Datenträger-Alarm eingeschaltet",
     "alertBannerNoPct": "Benachrichtigen, wenn ein Node-Datenträger fast voll ist",
-    "alertError": "Datenträger-Alarm konnte nicht eingeschaltet werden"
+    "alertError": "Datenträger-Alarm konnte nicht eingeschaltet werden",
+    "alertRootOnly": "Nur ein Root-Konto kann diese Alarme ändern."
   }
 }

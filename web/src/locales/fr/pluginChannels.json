@@ -1,0 +1,11 @@
+{
+  "heading": "Plugins installés",
+  "notRunning": "Arrêté",
+  "none": "Aucun plugin de notification n’est installé.",
+  "browse": "Trouver des plugins de notification",
+  "loadFailed": "Impossible de lister les plugins installés. Rechargez la page pour réessayer.",
+  "credentialLabel": "Identifiant pour {{name}}",
+  "credentialHint": "Le jeton ou la clé dont ce plugin a besoin. Il est conservé chiffré et transmis au plugin uniquement lors de l’envoi d’un message.",
+  "stoppedHint": "Ce plugin n’est pas en cours d’exécution, les messages seront donc refusés. Activez-le et approuvez-le d’abord.",
+  "openPlugins": "Ouvrir les plugins"
+}

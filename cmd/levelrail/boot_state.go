@@ -92,7 +92,7 @@ type bootState struct {
 	engine              *reconcile.Engine
 	webhookHandler      http.Handler
 	ingressDriver       *ingressdriver.Driver
-	pluginMgr           *plugin.Manager
+	pluginMgr           atomic.Pointer[plugin.Manager]
 	apiRouter           *api.Router
 	gateSecret          string
 	cpDR                *cpbackup.Service

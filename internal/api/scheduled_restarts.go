@@ -429,6 +429,9 @@ func (rt *Router) restartSkipReason(ctx context.Context, svc store.DesiredServic
 		// A start is covered by wakeHold above. A stop is held too: the matching start would be refused.
 		if action != store.AppScheduleActionStart {
 			reason, err := rt.protectedRestartReason(ctx, svc)
+			if err == nil && reason != "" && action == store.AppScheduleActionStop {
+				reason, err = rt.unattendedStartReason(ctx, svc)
+			}
 			if err != nil {
 				return "", err
 			}

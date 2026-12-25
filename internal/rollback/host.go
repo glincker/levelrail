@@ -3,8 +3,8 @@ package rollback
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -50,55 +50,38 @@ func DBSchemaVersion(ctx context.Context, dbPath string) (int, error) {
 
 var dbSideFiles = []string{"-wal", "-shm"}
 
-// SwapInBackup moves the live database (and its WAL files) aside under a
-// timestamped name and copies backupPath into place. It returns the aside
-// path for UndoSwap.
+// SwapInBackup prepares a copy of backupPath, moves the live database (and its
+// WAL files) aside under a timestamped name and renames the copy into place.
+// It returns the aside path for UndoSwap.
 func SwapInBackup(dbPath, backupPath string, now time.Time) (string, error) {
+	staged := dbPath + ".restoring"
+	if err := store.StageRestored(context.Background(), backupPath, staged, now); err != nil {
+		return "", fmt.Errorf("prepare backup: %w", err)
+	}
+	defer func() { _ = os.Remove(staged) }()
 	aside := dbPath + ".before-rollback-" + now.UTC().Format("20060102T150405Z")
 	if err := os.Rename(dbPath, aside); err != nil {
 		return "", fmt.Errorf("move current database aside: %w", err)
 	}
 	for _, s := range dbSideFiles {
 		if err := os.Rename(dbPath+s, aside+s); err != nil && !os.IsNotExist(err) {
-			return "", fmt.Errorf("move %s aside: %w", s, err)
+			return "", errors.Join(fmt.Errorf("move %s aside: %w", s, err), UndoSwap(dbPath, aside))
 		}
 	}
-	in, err := os.Open(backupPath) //nolint:gosec // name validated against the backup pattern by the caller
-	if err != nil {
-		_ = UndoSwap(dbPath, aside)
-		return "", fmt.Errorf("open backup: %w", err)
-	}
-	defer func() { _ = in.Close() }()
-	out, err := os.OpenFile(dbPath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // operator-controlled data dir
-	if err != nil {
-		_ = UndoSwap(dbPath, aside)
-		return "", fmt.Errorf("create database: %w", err)
-	}
-	if _, err := io.Copy(out, in); err != nil {
-		_ = out.Close()
-		_ = UndoSwap(dbPath, aside)
-		return "", fmt.Errorf("copy backup into place: %w", err)
-	}
-	if err := out.Close(); err != nil {
-		_ = UndoSwap(dbPath, aside)
-		return "", fmt.Errorf("close database: %w", err)
-	}
-	if err := store.KeepRestoredAppExpiries(context.Background(), dbPath); err != nil {
-		_ = UndoSwap(dbPath, aside)
-		return "", err
-	}
-	if _, err := store.SuspendRestoredLinks(context.Background(), dbPath); err != nil {
-		_ = UndoSwap(dbPath, aside)
-		return "", err
+	if err := os.Rename(staged, dbPath); err != nil {
+		return "", errors.Join(fmt.Errorf("put backup in place: %w", err), UndoSwap(dbPath, aside))
 	}
 	return aside, nil
 }
 
 // UndoSwap puts the database kept by SwapInBackup back in place.
 func UndoSwap(dbPath, aside string) error {
-	_ = os.Remove(dbPath)
-	for _, s := range dbSideFiles {
-		_ = os.Remove(dbPath + s)
+	// Without a database in place, a side file there still belongs to the one kept aside.
+	if _, err := os.Lstat(dbPath); !os.IsNotExist(err) {
+		_ = os.Remove(dbPath)
+		for _, s := range dbSideFiles {
+			_ = os.Remove(dbPath + s)
+		}
 	}
 	if err := os.Rename(aside, dbPath); err != nil {
 		return fmt.Errorf("put previous database back: %w", err)

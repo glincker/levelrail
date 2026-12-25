@@ -29,7 +29,12 @@ func (b jobSpecBuilder) controller(svc *store.DesiredService, rt docker.Runtime)
 
 // BuildJobSpec implements scheduledtask.SpecBuilder.
 func (b jobSpecBuilder) BuildJobSpec(ctx context.Context, svc *store.DesiredService, rt docker.Runtime, name string, command []string, res *docker.Resources) (application.JobSpec, error) {
-	spec, err := b.controller(svc, rt).BuildJobSpec(ctx, svc, name, command, res)
+	ctrl := b.controller(svc, rt)
+	ctx, svc, err := ctrl.ReleasedJob(ctx, svc)
+	if err != nil {
+		return application.JobSpec{}, fmt.Errorf("job spec for %q: %w", svc.Name, err)
+	}
+	spec, err := ctrl.BuildJobSpec(ctx, svc, name, command, res)
 	if err != nil {
 		return application.JobSpec{}, fmt.Errorf("job spec for %q: %w", svc.Name, err)
 	}
@@ -38,7 +43,12 @@ func (b jobSpecBuilder) BuildJobSpec(ctx context.Context, svc *store.DesiredServ
 
 // JobSecretValues implements scheduledtask.SpecBuilder.
 func (b jobSpecBuilder) JobSecretValues(ctx context.Context, svc *store.DesiredService, rt docker.Runtime) ([]string, error) {
-	values, err := b.controller(svc, rt).JobSecretValues(ctx, svc)
+	ctrl := b.controller(svc, rt)
+	ctx, svc, err := ctrl.ReleasedJob(ctx, svc)
+	if err != nil {
+		return nil, fmt.Errorf("job secrets for %q: %w", svc.Name, err)
+	}
+	values, err := ctrl.JobSecretValues(ctx, svc)
 	if err != nil {
 		return nil, fmt.Errorf("job secrets for %q: %w", svc.Name, err)
 	}

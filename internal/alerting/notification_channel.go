@@ -59,17 +59,30 @@ func NewNotificationChannelID() (string, error) {
 	return notificationChannelIDPrefix + hex.EncodeToString(b), nil
 }
 
-// SaveNotificationChannel creates or replaces a channel's configuration; secrets are sealed and a masked value keeps the stored one.
+// SaveNotificationChannel creates or replaces a channel's configuration; secrets are sealed and a masked value
+// keeps the stored one, or fails with ErrChannelCredentialRequired when the stored one does not fit the new kind.
 func (db *DB) SaveNotificationChannel(ctx context.Context, c NotificationChannel) error {
-	if cs := db.secretsOrNil(); cs != nil {
-		urlCol, secretCol, err := db.sealChannel(ctx, cs, c)
-		if err != nil {
+	db.channelMu.Lock()
+	defer db.channelMu.Unlock()
+	prev, err := db.GetNotificationChannel(ctx, c.ID)
+	if err != nil && !errors.Is(err, ErrNotificationChannelNotFound) {
+		return err
+	}
+	if c, err = settleCredential(prev, c); err != nil {
+		return err
+	}
+	cs := db.secretsOrNil()
+	if cs == nil && IsPluginKind(c.Kind) && db.pluginIdentityOrNil() != nil {
+		// It could be saved but never send: a plugin's credential is only released for its publisher.
+		return ErrChannelSecretsUnavailable
+	}
+	if cs != nil {
+		if c, err = db.sealForSave(ctx, cs, prev, c); err != nil {
 			return err
 		}
-		c.NotifyURL, c.InteractiveSecret = urlCol, secretCol
 	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
-	_, err := db.ExecContext(ctx, `
+	_, err = db.ExecContext(ctx, `
 		INSERT INTO notification_channels (
 			id, name, kind, notify_url, enabled,
 			interactive_approvals, interactive_secret, notify_device_login, notify_device_login_expired, project_id, message_template, created_at, updated_at
@@ -91,6 +104,11 @@ func (db *DB) SaveNotificationChannel(ctx context.Context, c NotificationChannel
 		boolToInt(c.InteractiveApprovals), c.InteractiveSecret, boolToInt(c.NotifyDeviceLogin), boolToInt(c.NotifyDeviceLoginExpired), c.ProjectID, c.MessageTemplate, now, now)
 	if err != nil {
 		return fmt.Errorf("alerting: save notification channel %q: %w", c.ID, err)
+	}
+	if cs != nil && prev != nil && !kindSealsTarget(c.Kind) {
+		if err := cs.DeleteValue(ctx, NotificationChannelSecretsKey(c.ID), channelSecretNotifyURL); err != nil {
+			return fmt.Errorf("alerting: delete unused credential of channel %q: %w", c.ID, err)
+		}
 	}
 	return nil
 }
@@ -136,6 +154,8 @@ func (db *DB) ListNotificationChannels(ctx context.Context) ([]NotificationChann
 // deploy_notify_targets rows have channel_id cleared automatically by
 // migrations/0004's ON DELETE SET NULL, never blocking this delete.
 func (db *DB) DeleteNotificationChannel(ctx context.Context, id string) error {
+	db.channelMu.Lock()
+	defer db.channelMu.Unlock()
 	res, err := db.ExecContext(ctx, `DELETE FROM notification_channels WHERE id = ?`, id)
 	if err != nil {
 		return fmt.Errorf("alerting: delete notification channel %q: %w", id, err)
@@ -181,10 +201,12 @@ func scanNotificationChannel(scan func(dest ...any) error) (*NotificationChannel
 	return &c, nil
 }
 
+const testNotificationText = "Levelrail test notification. If you can see this, the connection works."
+
 // sendTestNotification sends a fixed connectivity-check message via
 // kind, reusing sendDeployOutcome's own per-channel payload logic.
 func sendTestNotification(ctx context.Context, client *http.Client, sender email.Sender, pushSender PushSender, kind NotifyKind, notifyURL string) error {
-	return sendTextNotification(ctx, client, sender, pushSender, kind, notifyURL, "Levelrail test notification. If you can see this, the connection works.")
+	return sendTextNotification(ctx, client, sender, pushSender, kind, notifyURL, testNotificationText)
 }
 
 func sendTextNotification(ctx context.Context, client *http.Client, sender email.Sender, pushSender PushSender, kind NotifyKind, notifyURL, testText string) error {
@@ -292,6 +314,11 @@ func sendTextNotification(ctx context.Context, client *http.Client, sender email
 
 // SendTest reuses the dispatcher's HTTP client and email sender, so a passing test predicts a real send.
 func (d *DeployDispatcher) SendTest(ctx context.Context, kind NotifyKind, notifyURL string) error {
+	if IsPluginKind(kind) {
+		n := pluginTestNotice()
+		n.Unsaved = true
+		return deliverToPlugin(ctx, d.plugins, PluginName(kind), notifyURL, n)
+	}
 	return sendTestNotification(ctx, d.client, d.sender, d.pushSender, kind, notifyURL)
 }
 
@@ -301,6 +328,9 @@ func (d *DeployDispatcher) SendChannelTest(ctx context.Context, c NotificationCh
 	revealed, err := d.db.RevealNotificationChannel(ctx, c)
 	if err != nil {
 		return err
+	}
+	if IsPluginKind(revealed.Kind) {
+		return deliverToPlugin(ctx, d.plugins, PluginName(revealed.Kind), revealed.NotifyURL, pluginTestNotice())
 	}
 	return sendTestNotification(ctx, d.client, d.sender, d.pushSender, revealed.Kind, revealed.NotifyURL)
 }
@@ -327,6 +357,9 @@ func (d *DeployDispatcher) sendSystemNotice(ctx context.Context, c NotificationC
 	revealed, err := d.db.RevealNotificationChannel(ctx, c)
 	if err != nil {
 		return err
+	}
+	if IsPluginKind(revealed.Kind) {
+		return d.sendPluginNotice(ctx, revealed, text)
 	}
 	return sendTextNotification(ctx, d.client, d.sender, d.pushSender, revealed.Kind, revealed.NotifyURL, text)
 }

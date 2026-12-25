@@ -17,6 +17,7 @@ backup, and prints the command that upgrades. It never upgrades by itself.
 --history shows every recorded upgrade and --ack <id> acknowledges one;
 --plan (or --dry-run) shows breaking changes and the rollback commands and --apply upgrades with automatic rollback;
 --apply --free-space cleans up unused images and build cache first when the disk is short;
+--when-idle upgrades once running work is done and --apply --anyway cuts it off;
 --attempts lists self-upgrade runs; --migrate-check tries the pending migrations on a copy of the database; --rollback <version> --yes returns to a retained release (binary only); --list shows recent releases; --rollback-plan <version> previews returning to
 one. The upgrade is refused when its backup fails or the disk is short unless you pass --skip-backup. Subcommands: schedule (--at TIME | --window, show, cancel), auto (get, set) and backup-now. A rollback that needs a backup restore is applied on the host with `sudo <control plane binary> rollback`.
 
@@ -25,6 +26,8 @@ Flags:
     	acknowledge the recorded upgrade id
   -ack-breaking ids
     	with --apply: comma-separated breaking-change ids you acknowledge
+  -anyway
+    	with --apply: upgrade even though running work is cut off, after listing it
   -api-url string
     	control plane API base URL (overrides LEVELRAIL_API_URL or APP_API_URL and the credentials file, default http://localhost:8080)
   -apply
@@ -71,6 +74,8 @@ Flags:
     	API token (overrides LEVELRAIL_TOKEN or APP_API_TOKEN and the credentials file)
   -version tag
     	with --apply or --plan: release tag to install (default: latest on the channel)
+  -when-idle
+    	upgrade as soon as no restore, copy, backup, import or move is running; the server waits, so the command returns at once
   -yes
     	with --rollback or --free-space: confirm without a prompt
 ```

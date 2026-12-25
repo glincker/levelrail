@@ -25,6 +25,8 @@ type fakeRestoreHistoryStore struct {
 	getTargetErr error
 	startErr     error
 	finishErr    error
+	// finishFails makes that many finish calls fail before one goes through.
+	finishFails int
 }
 
 func (f *fakeRestoreHistoryStore) GetBackupHistory(_ context.Context, id string) (store.BackupHistory, error) {
@@ -60,6 +62,10 @@ func (f *fakeRestoreHistoryStore) StartRestoreHistory(_ context.Context, h store
 func (f *fakeRestoreHistoryStore) FinishRestoreHistory(_ context.Context, id, status, errMsg, finishedAt string) error {
 	if f.finishErr != nil {
 		return f.finishErr
+	}
+	if f.finishFails > 0 {
+		f.finishFails--
+		return errors.New("database is locked")
 	}
 	f.finished = append(f.finished, struct {
 		id, status, errMsg, finishedAt string

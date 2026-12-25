@@ -2,7 +2,24 @@ import { z } from 'zod'
 import { buildOpsgenieNotifyUrl } from './opsgenieNotifyUrl'
 import { buildPushoverNotifyUrl } from './pushoverNotifyUrl'
 import { buildResendNotifyUrl } from './resendNotifyUrl'
-import type { NotificationChannelKind } from '../types/notificationChannel'
+import { isPluginKind } from '../components/notificationChannelKind'
+import type {
+  BuiltinNotificationChannelKind,
+  NotificationChannelKind,
+} from '../types/notificationChannel'
+
+/** The destination to show after a kind change. A plugin's credential never carries over to or from another kind. */
+export function destinationForKind(
+  next: NotificationChannelKind,
+  prev: NotificationChannelKind,
+  typed: string,
+  saved: { kind: NotificationChannelKind; notify_url: string },
+): string {
+  if (next === prev || (!isPluginKind(next) && !isPluginKind(prev))) {
+    return typed
+  }
+  return next === saved.kind ? saved.notify_url : ''
+}
 
 export const NOTIFICATION_CHANNEL_KIND_ORDER = [
   'slack',
@@ -30,7 +47,7 @@ export const NOTIFICATION_CHANNEL_KIND_ORDER = [
 // Destination placeholder and setup-guide link per kind: each URL is the
 // platform's own official webhook/bot setup doc.
 export const CHANNEL_KIND_META: Record<
-  NotificationChannelKind,
+  BuiltinNotificationChannelKind,
   { placeholder: string; href?: string }
 > = {
   slack: {
@@ -103,10 +120,17 @@ export const CHANNEL_KIND_META: Record<
   webpush: { placeholder: '' },
 }
 
+export const channelKindSchema = z.custom<NotificationChannelKind>(
+  (v) =>
+    typeof v === 'string' &&
+    (isPluginKind(v) ||
+      (NOTIFICATION_CHANNEL_KIND_ORDER as readonly string[]).includes(v)),
+)
+
 export const createChannelSchema = z
   .object({
     name: z.string().trim().min(1, 'Name is required'),
-    kind: z.enum(NOTIFICATION_CHANNEL_KIND_ORDER),
+    kind: channelKindSchema,
     notifyUrl: z.string().trim(),
     pushoverUserKey: z.string().trim(),
     pushoverApiToken: z.string().trim(),
@@ -198,6 +222,8 @@ export const createChannelSchema = z
       })
       return
     }
+    // A plugin takes an opaque credential, not a URL.
+    if (isPluginKind(data.kind)) return
     const isValid =
       data.kind === 'email'
         ? z.email().safeParse(data.notifyUrl).success

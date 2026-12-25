@@ -56,6 +56,10 @@ type silenceResource struct {
 	MaintenanceDomain string `json:"maintenance_domain,omitempty"`
 	// MaintenanceWindowID is the scheduled window that owns a window silence.
 	MaintenanceWindowID string `json:"maintenance_window_id,omitempty"`
+	// Broad means it is not limited to named apps or rules.
+	Broad bool `json:"broad,omitempty"`
+	// CanChange says if the caller may end it.
+	CanChange bool `json:"can_change"`
 }
 
 func toSilenceResource(s alerting.Silence, now time.Time) silenceResource {
@@ -136,10 +140,26 @@ func (rt *Router) handleListAlertSilences(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: list alert silences failed", err)
 		return
 	}
+	reader, err := rt.newMuteReader(r)
+	if err != nil {
+		rt.internalError(w, "api: list alert silences: caller", err)
+		return
+	}
 	out := make([]silenceResource, 0, len(list))
 	for _, s := range list {
-		out = append(out, toSilenceResource(s, now))
+		visible, broad, change, err := reader.silence(r.Context(), s)
+		if err != nil {
+			rt.internalError(w, "api: list alert silences: access", err)
+			return
+		}
+		if !visible {
+			continue
+		}
+		res := toSilenceResource(s, now)
+		res.Broad, res.CanChange = broad, change
+		out = append(out, res)
 	}
+	setHiddenCount(w, len(list)-len(out))
 	writeJSON(w, http.StatusOK, out)
 }
 
@@ -157,11 +177,16 @@ func (rt *Router) handleCreateAlertSilence(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if !rt.mayMute(w, r, s.Matchers) {
+		return
+	}
 	if err := rt.alertNoise.CreateSilence(r.Context(), s); err != nil {
 		rt.internalError(w, "api: create alert silence failed", err)
 		return
 	}
-	writeJSON(w, http.StatusCreated, toSilenceResource(s, now))
+	res := toSilenceResource(s, now)
+	res.CanChange = true
+	writeJSON(w, http.StatusCreated, res)
 }
 
 // handleExpireAlertSilence ends a silence now; the row is kept as history.
@@ -170,7 +195,19 @@ func (rt *Router) handleExpireAlertSilence(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	now := time.Now()
-	if cur, err := rt.alertNoise.GetSilence(r.Context(), r.PathValue("id")); err == nil && cur.Status(now) != alerting.SilenceExpired {
+	cur, err := rt.alertNoise.GetSilence(r.Context(), r.PathValue("id"))
+	if errors.Is(err, alerting.ErrSilenceNotFound) {
+		writeError(w, http.StatusNotFound, "silence not found")
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: expire alert silence: load failed", err)
+		return
+	}
+	if !rt.mayChangeSilence(w, r, *cur) {
+		return
+	}
+	if cur.Status(now) != alerting.SilenceExpired {
 		if domain, ok := maintenance.SilenceDomain(cur.CreatedBy); ok {
 			writeError(w, http.StatusConflict, "this silence ends when maintenance on "+domain+" ends; turn that maintenance off instead")
 			return
@@ -185,7 +222,9 @@ func (rt *Router) handleExpireAlertSilence(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: expire alert silence failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, toSilenceResource(*s, now))
+	res := toSilenceResource(*s, now)
+	res.CanChange = true
+	writeJSON(w, http.StatusOK, res)
 }
 
 // handleSilenceAlertRule handles POST /api/v1/apps/{name}/alerts/{id}/silence:
@@ -215,11 +254,16 @@ func (rt *Router) handleSilenceAlertRule(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if !rt.mayMute(w, r, s.Matchers) {
+		return
+	}
 	if err := rt.alertNoise.CreateSilence(r.Context(), s); err != nil {
 		rt.internalError(w, "api: silence alert rule failed", err)
 		return
 	}
-	writeJSON(w, http.StatusCreated, toSilenceResource(s, now))
+	res := toSilenceResource(s, now)
+	res.CanChange = true
+	writeJSON(w, http.StatusCreated, res)
 }
 
 type maintenanceWindowResource struct {
@@ -236,6 +280,10 @@ type maintenanceWindowResource struct {
 	Active      bool       `json:"active"`
 	ActiveUntil *time.Time `json:"active_until,omitempty"`
 	NextStart   *time.Time `json:"next_start,omitempty"`
+	// Broad means it is not limited to named apps. Set by the server.
+	Broad bool `json:"broad,omitempty"`
+	// CanChange says if the caller may change or remove it. Set by the server.
+	CanChange bool `json:"can_change"`
 }
 
 func toWindowResource(w alerting.MaintenanceWindow, now time.Time) maintenanceWindowResource {
@@ -287,11 +335,27 @@ func (rt *Router) handleListMaintenanceWindows(w http.ResponseWriter, r *http.Re
 		rt.internalError(w, "api: list maintenance windows failed", err)
 		return
 	}
+	reader, err := rt.newMuteReader(r)
+	if err != nil {
+		rt.internalError(w, "api: list maintenance windows: caller", err)
+		return
+	}
 	now := time.Now()
 	out := make([]maintenanceWindowResource, 0, len(list))
 	for _, mw := range list {
-		out = append(out, toWindowResource(mw, now))
+		visible, broad, change, err := reader.window(mw)
+		if err != nil {
+			rt.internalError(w, "api: list maintenance windows: access", err)
+			return
+		}
+		if !visible {
+			continue
+		}
+		res := toWindowResource(mw, now)
+		res.Broad, res.CanChange = broad, change
+		out = append(out, res)
 	}
+	setHiddenCount(w, len(list)-len(out))
 	writeJSON(w, http.StatusOK, out)
 }
 
@@ -313,6 +377,9 @@ func (rt *Router) handleCreateMaintenanceWindow(w http.ResponseWriter, r *http.R
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if !rt.mayMuteWindow(w, r, mw) {
+		return
+	}
 	if err := rt.alertNoise.SaveMaintenanceWindow(r.Context(), mw); err != nil {
 		rt.internalError(w, "api: create maintenance window failed", err)
 		return
@@ -322,7 +389,9 @@ func (rt *Router) handleCreateMaintenanceWindow(w http.ResponseWriter, r *http.R
 		rt.internalError(w, "api: create maintenance window: reload failed", err)
 		return
 	}
-	writeJSON(w, http.StatusCreated, toWindowResource(*saved, time.Now()))
+	res := toWindowResource(*saved, time.Now())
+	res.Broad, res.CanChange = saved.Scope != alerting.ScopeApp, true
+	writeJSON(w, http.StatusCreated, res)
 }
 
 func (rt *Router) handleUpdateMaintenanceWindow(w http.ResponseWriter, r *http.Request) {
@@ -339,6 +408,10 @@ func (rt *Router) handleUpdateMaintenanceWindow(w http.ResponseWriter, r *http.R
 		rt.internalError(w, "api: update maintenance window: load failed", err)
 		return
 	}
+	// Both what the window covers now and what it would cover must be the caller's to mute.
+	if !rt.mayChangeWindow(w, r, *existing) {
+		return
+	}
 	req, ok := decodeJSON[maintenanceWindowResource](w, r, 1<<16)
 	if !ok {
 		return
@@ -346,6 +419,9 @@ func (rt *Router) handleUpdateMaintenanceWindow(w http.ResponseWriter, r *http.R
 	mw, err := req.toWindow(id, existing.CreatedBy)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if !rt.mayMuteWindow(w, r, mw) {
 		return
 	}
 	if err := rt.alertNoise.SaveMaintenanceWindow(r.Context(), mw); err != nil {
@@ -357,14 +433,29 @@ func (rt *Router) handleUpdateMaintenanceWindow(w http.ResponseWriter, r *http.R
 		rt.internalError(w, "api: update maintenance window: reload failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, toWindowResource(*saved, time.Now()))
+	res := toWindowResource(*saved, time.Now())
+	res.Broad, res.CanChange = saved.Scope != alerting.ScopeApp, true
+	writeJSON(w, http.StatusOK, res)
 }
 
 func (rt *Router) handleDeleteMaintenanceWindow(w http.ResponseWriter, r *http.Request) {
 	if !rt.alertNoiseReady(w) {
 		return
 	}
-	if err := rt.alertNoise.DeleteMaintenanceWindow(r.Context(), r.PathValue("id")); err != nil {
+	existing, err := rt.alertNoise.GetMaintenanceWindow(r.Context(), r.PathValue("id"))
+	if errors.Is(err, alerting.ErrMaintenanceWindowNotFound) {
+		// Removing one that is already gone stays a success.
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: delete maintenance window: load failed", err)
+		return
+	}
+	if !rt.mayChangeWindow(w, r, *existing) {
+		return
+	}
+	if err := rt.alertNoise.DeleteMaintenanceWindow(r.Context(), existing.ID); err != nil {
 		rt.internalError(w, "api: delete maintenance window failed", err)
 		return
 	}
@@ -525,6 +616,21 @@ func (rt *Router) handleListAppAlertHistory(w http.ResponseWriter, r *http.Reque
 	rt.writeAlertHistory(w, r, r.PathValue("name"))
 }
 
+// forgetAppMutes takes a deleted app out of stored mutes. Best effort: a failure never blocks the delete.
+func (rt *Router) forgetAppMutes(ctx context.Context, before time.Time, apps ...string) {
+	st, ok := rt.alertNoise.(interface {
+		ForgetApp(ctx context.Context, app string, before time.Time) error
+	})
+	if !ok {
+		return
+	}
+	for _, app := range apps {
+		if err := st.ForgetApp(context.WithoutCancel(ctx), app, before); err != nil {
+			rt.logger.Warn("api: delete app: remove alert mutes failed", slog.String("error", err.Error()), slog.String("name", app))
+		}
+	}
+}
+
 // annotateSilenced marks each rule in out that an active silence or
 // maintenance window currently mutes. Best effort: a failure leaves the
 // flags unset rather than failing the list.
@@ -546,7 +652,7 @@ func (rt *Router) annotateSilenced(ctx context.Context, app string, rules []aler
 	nodeID, nodeName := rt.appNode(ctx, app)
 	for i, rl := range rules {
 		ac := alerting.AlertContext{RuleID: rl.ID, Kind: string(rl.Kind), Metric: rl.Metric, Labels: rl.Labels, Severity: rl.Severity}
-		if !alerting.IsPlatformKind(rl.Kind) {
+		if !alerting.WatchesWholeServer(rl) {
 			ac.App, ac.NodeID, ac.NodeName = app, nodeID, nodeName
 		}
 		if hit, ok := alerting.FindMute(silences, windows, ac, now); ok {

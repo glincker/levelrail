@@ -1,0 +1,54 @@
+{
+  "title": "Index de texte",
+  "checkAgain": "Vérifier à nouveau",
+  "checking": "Vérification",
+  "rebuild": "Reconstruire les index",
+  "needsRoot": "Seul un utilisateur root peut reconstruire les index.",
+  "amount": "Index à reconstruire : {{n}}, environ {{size}}. La base de données reste en ligne.",
+  "unusable": "Postgres n'utilise pas ces index, car leur création n'est pas terminée :",
+  "stop": "Arrêter",
+  "stopping": "Arrêt en cours",
+  "progress": "Progression de la reconstruction des index",
+  "current": "En cours : {{index}}",
+  "mayLeave": "Vous pouvez quitter cette page, la reconstruction continue.",
+  "dialogTitle": "Reconstruire les index de texte de {{database}}",
+  "dialogSubtitle": "Un index à la fois, la base de données reste en ligne.",
+  "unknownVersion": "inconnue",
+  "truncated": "La liste est raccourcie. Les totaux comptent tous les index.",
+  "online": "Les lectures et écritures continuent. Chaque index n'est remplacé que lorsque sa nouvelle copie est complète.",
+  "waits": "Les sauvegardes, restaurations et mises à niveau de cette base de données attendent la fin de la reconstruction.",
+  "schemaChanges": "Ne déployez pas de changements de schéma sur cette base de données avant la fin de la reconstruction.",
+  "disk": "Espace disque libre nécessaire : {{need}}. Libre actuellement : {{free}}.",
+  "readCopies": "Copies de lecture qui suivent ce serveur : {{n}}. Elles en reçoivent les nouveaux index et doivent utiliser la même image.",
+  "allowBlocking": "Reconstruire aussi les contraintes d'exclusion ({{n}}). Les lectures et écritures dans leurs tables attendent pendant ce temps.",
+  "removeLeftovers": "Supprimer aussi les copies d'index inachevées ({{n}}).",
+  "confirm": "Saisissez {{database}} pour confirmer",
+  "planChanged": "Les index ont changé depuis l'ouverture de ce plan. Vérifiez-le et confirmez à nouveau.",
+  "cancel": "Annuler",
+  "starting": "Démarrage",
+  "badge": {
+    "ok": "À jour",
+    "changed": "Reconstruction nécessaire",
+    "unknown": "Indéterminé",
+    "unreadable": "Illisible"
+  },
+  "state": {
+    "ok": "Les index de texte de {{database}} correspondent à la bibliothèque système de son image.",
+    "changed": "{{database}} a été créée avec une autre bibliothèque système, qui trie le texte différemment. Ses index de texte peuvent être dans le désordre et une recherche peut manquer des lignes.",
+    "unknown": "Cette image ou cette version de Postgres n'indique pas avec quelles règles de tri les index de {{database}} ont été créés. Reconstruisez-les une fois pour être sûr.",
+    "unreadable": "Toutes les bases de données de ce serveur n'ont pas pu être lues."
+  },
+  "run": {
+    "running": "Reconstruction : {{done}} index sur {{total}} terminés",
+    "succeeded": "{{done}} index sur {{total}} reconstruits, aucun problème trouvé",
+    "incomplete": "{{done}} index sur {{total}} reconstruits, certains demandent votre attention",
+    "canceled": "Arrêté après {{done}} index sur {{total}}. Relancez pour continuer.",
+    "failed": "Terminé après {{done}} index sur {{total}}"
+  },
+  "column": {
+    "database": "Base de données",
+    "recorded": "Créée avec",
+    "actual": "L'image contient",
+    "indexes": "Index"
+  }
+}

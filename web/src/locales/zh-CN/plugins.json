@@ -25,7 +25,6 @@
     "cancel": "取消",
     "installed": "{{name}} 已安装并启用",
     "updated": "{{name}} 已更新",
-    "uninstalled": "{{name}} 已移除",
     "loadFailed": "无法加载市场",
     "empty": {
       "title": "没有匹配的插件",
@@ -168,11 +167,6 @@
     "approveInstall": "批准并安装",
     "installedApproved": "{{name}} 已安装并批准。启用它即可启动。",
     "wrongPlugin": "此清单对应的插件不是 {{name}}。"
-  },
-  "remove": {
-    "title": "移除 {{name}}?",
-    "description": "插件将被停止并删除。使用它的通知渠道在你选择其他渠道类型之前将停止投递。",
-    "confirm": "移除插件"
   },
   "keys": {
     "title": "受信任的发布者密钥",

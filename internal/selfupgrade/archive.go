@@ -16,6 +16,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // ArchiveDir is the directory under the data dir that holds data volume archives.
@@ -39,6 +41,8 @@ var ErrArchive = errors.New("the data volume archive is not usable")
 var keptInPlace = []string{
 	JournalDir, WorkDirName, ArchiveDir, RestorePointDir,
 	"control-plane-backups", "peer-backups", "pipeline-step-cache", "pipeline-artifacts", "lost+found",
+	// The after restore marker (orphans.HoldFilename) guards the very restore this package does.
+	"after-restore.json",
 }
 
 // KeptInPlace reports whether an upgrade leaves the top-level entry name alone.
@@ -283,6 +287,9 @@ func RestoreArchive(ctx context.Context, dataDir, archive string, now time.Time)
 	if err := readArchive(ctx, archive, func(h *tar.Header, r io.Reader) error { return unpack(staging, h, r) }); err != nil {
 		return "", fmt.Errorf("%w: %w", ErrArchive, err)
 	}
+	if err := prepareRestoredDB(ctx, filepath.Join(staging, archiveDBFile), now); err != nil {
+		return "", err
+	}
 	aside := filepath.Join(dataDir, asidePrefix+now.UTC().Format("20060102T150405.000Z"))
 	if err := os.Mkdir(aside, 0o700); err != nil {
 		return "", err
@@ -320,6 +327,37 @@ func RestoreArchive(ctx context.Context, dataDir, archive string, now time.Time)
 		}
 	}
 	return aside, nil
+}
+
+// archiveDBFile is the control plane database inside a data directory archive.
+const archiveDBFile = "levelrail.db"
+
+// sqliteHeader starts every SQLite database file.
+const sqliteHeader = "SQLite format 3\x00"
+
+// prepareRestoredDB keeps an old database from deleting things on its first run. A file no server
+// can open is put back untouched, because it cannot run anything either.
+func prepareRestoredDB(ctx context.Context, path string, now time.Time) error {
+	f, err := os.Open(path) //nolint:gosec // inside our own staging directory
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("open restored database: %w", err)
+	}
+	head := make([]byte, len(sqliteHeader))
+	n, err := io.ReadFull(f, head)
+	_ = f.Close()
+	if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
+		return fmt.Errorf("read restored database: %w", err)
+	}
+	if string(head[:n]) != sqliteHeader {
+		return nil
+	}
+	if err := store.KeepRestoredAppExpiries(ctx, path); err != nil {
+		return err
+	}
+	return store.ClearRestoredRemovals(ctx, path, now)
 }
 
 // undoMoves puts entries set aside back and drops the then empty directory.

@@ -64,6 +64,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		rt.createK8sTargetApp(w, r, req)
 		return
 	}
+	r, takeBack := rt.takeBackRequest(r, req.Name)
 	if !rt.requireWildcardDNS01(w, r, req.Domains, nil) {
 		return
 	}
@@ -274,10 +275,10 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: create app: recheck name failed", ferr, slog.String("name", req.Name))
 		return
 	}
-	if rt.refuseForeignAppVolumes(w, r, req.Name, req.NodeID, desired.Volumes, false) {
+	if rt.refuseForeignAppVolumes(w, r, req.Name, req.NodeID, desired.Volumes, takeBack) {
 		return
 	}
-	if v := rt.existingVolume(r.Context(), desired); v != "" {
+	if v := rt.existingVolume(r.Context(), desired); v != "" && !takeBack {
 		writeError(w, http.StatusConflict, fmt.Sprintf("volume %q already exists on the node, likely left by an earlier app of this name; remove it or choose another name", v))
 		return
 	}

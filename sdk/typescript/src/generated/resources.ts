@@ -285,6 +285,8 @@ export function createResources(op: Bind) {
       attachAppTracking: op("handleAttachAppTracking"),
       /** Autoscale History Requires `read`. GET /api/v1/apps/{name}/autoscale/history */
       autoscaleHistory: op("handleAutoscaleHistory"),
+      /** Tests another limit for one rule on past data. Requires `read`. GET /api/v1/apps/{name}/alerts/{id}/backtest */
+      backtestAlertRule: op("handleBacktestAlertRule"),
       /** Bind App Bucket Requires `write:sensitive`. PUT /api/v1/apps/{name}/buckets/{id} */
       bindAppBucket: op("handleBindAppBucket"),
       /** Build Speed Requires `read`. GET /api/v1/apps/{name}/build-speed */
@@ -613,6 +615,10 @@ export function createResources(op: Bind) {
       failureContext: op("handleFailureContext"),
       /** Compare the signals of the app's recent releases and name the first one that got clearly worse. Requires `read`. GET /api/v1/apps/{name}/bad-release */
       findBadRelease: op("handleFindBadRelease"),
+      /** Corrects the addresses an app uses to reach other apps. Requires `write`. POST /api/v1/apps/{name}/addresses/fix */
+      fixAppAddresses: op("handleFixAppAddresses"),
+      /** Changes a runtime option like the runtime PUT does, so it needs the same ability. Requires `write:sensitive`. POST /api/v1/apps/{name}/stops/fix */
+      fixAppStops: op("handleFixAppStops"),
       /** Fix Env Requires `write`. POST /api/v1/apps/{name}/env/check/fix */
       fixEnv: op("handleFixEnv"),
       /** Resource-scoped (iam.go): a policy can Deny or narrowly Allow write/delete on one specific app by name, e.g. Requires `read`. GET /api/v1/apps/{name} */
@@ -699,6 +705,8 @@ export function createResources(op: Bind) {
       getAppStartAfter: op("handleGetAppStartAfter"),
       /** Reports whether one app is published on the public status page. Requires `read`. GET /api/v1/apps/{name}/status-page */
       getAppStatusPage: op("handleGetAppStatusPage"),
+      /** Shows how the app's recent stops ended and why. Requires `read`. GET /api/v1/apps/{name}/stops */
+      getAppStops: op("handleGetAppStops"),
       /** Lists the app's links with their latest reported deploys; ?deploy= narrows to one deploy. Requires `read`. GET /api/v1/apps/{name}/tracking */
       getAppTracking: op("handleGetAppTracking"),
       /** Exposure: port, direct host port and its tagged firewall rule. Requires `read`. GET /api/v1/apps/{name}/urls */
@@ -819,16 +827,24 @@ export function createResources(op: Bind) {
       getImageRetention: op("handleGetImageRetention"),
       /** Alerts, deploys, app events and node changes for one app in a time window, oldest first. Requires `read`. GET /api/v1/apps/{name}/incident-timeline */
       getIncidentTimeline: op("handleGetIncidentTimeline"),
+      /** Shows what a control plane restart cut off for one app, where its complete files are, and what can be done. Requires `read`. GET /api/v1/apps/{name}/interrupted-work */
+      getInterruptedWork: op("handleGetInterruptedWork"),
       /** Get Kafka View Requires `read`. GET /api/v1/apps/{name}/kafka */
       getKafkaView: op("handleGetKafkaView"),
+      /** Language and base system versions of one app, with the change that moves an old one. Requires `read:sensitive`. GET /api/v1/apps/{name}/language-version */
+      getLanguageVersion: op("handleGetLanguageVersion"),
       /** Get Load Balancer Requires `read`. GET /api/v1/apps/{name}/loadbalancer */
       getLoadBalancer: op("handleGetLoadBalancer"),
       /** Get Log Budget Requires `read`. GET /api/v1/apps/{name}/log-budget */
       getLogBudget: op("handleGetLogBudget"),
       /** Get Log Pipeline Requires `read`. GET /api/v1/apps/{name}/log-pipeline */
       getLogPipeline: op("handleGetLogPipeline"),
+      /** Returns the running or last resend of an app's stored logs. Requires `read`. GET /api/v1/apps/{name}/log-drain/resend */
+      getLogResend: op("handleGetLogResend"),
       /** Returns one rehearsal with its output and schema changes. Requires `root`. GET /api/v1/apps/{name}/migration-rehearsals/{id} */
       getMigrationRehearsal: op("handleGetMigrationRehearsal"),
+      /** Returns the time ranges in which the log drain lost logs. Requires `read`. GET /api/v1/apps/{name}/log-drain/missed */
+      getMissedLogs: op("handleGetMissedLogs"),
       /** Returns one pipeline with its YAML. Requires `read`. GET /api/v1/apps/{name}/pipelines/{pname} */
       getPipeline: op("handleGetPipeline"),
       /** Returns one run with its jobs, steps and approvals. Requires `read`. GET /api/v1/apps/{name}/pipeline-runs/{id} */
@@ -895,6 +911,8 @@ export function createResources(op: Bind) {
       getTraceSwitch: op("handleGetTraceSwitch"),
       /** Get Tracing Requires `read`. GET /api/v1/apps/{name}/tracing */
       getTracing: op("handleGetTracing"),
+      /** Lists the folders an app wrote inside its container that the next deploy or restart deletes. Requires `read:sensitive`. GET /api/v1/apps/{name}/unsaved-data */
+      getUnsavedData: op("handleGetUnsavedData"),
       /** Get Vitals Requires `read`. GET /api/v1/apps/{name}/vitals */
       getVitals: op("handleGetVitals"),
       /** Get Volume Backup Policy Requires `read`. GET /api/v1/apps/{name}/volumes/{volume}/backup-policy */
@@ -937,6 +955,10 @@ export function createResources(op: Bind) {
       issueGitRemote: op("handleIssueGitRemote"),
       /** Keep Trial App Requires `write`. POST /api/v1/apps/{name}/keep */
       keepTrialApp: op("handleKeepTrialApp"),
+      /** Stops the app, copies the files into a new volume and starts it again. Requires `write:sensitive`. POST /api/v1/apps/{name}/unsaved-data/keep */
+      keepUnsavedData: op("handleKeepUnsavedData"),
+      /** Open a pull request with the reviewed version change. Requires `write:sensitive`. POST /api/v1/apps/{name}/language-version/pull-request */
+      languageVersionPR: op("handleLanguageVersionPR"),
       /** Lint Static Routes Requires `read`. POST /api/v1/apps/{name}/static-routes/lint */
       lintStaticRoutes: op("handleLintStaticRoutes"),
       /** Lists every rule for this app, including disabled ones, so a paused rule can be re-enabled. Requires `read`. GET /api/v1/apps/{name}/alerts */
@@ -1157,6 +1179,8 @@ export function createResources(op: Bind) {
       pipelineInsights: op("handlePipelineInsights"),
       /** Computes the firewall rule and sign-in calls that apply an access preset, and changes nothing. Requires `read`. GET /api/v1/apps/{name}/reach/plan */
       planAppReach: op("handlePlanAppReach"),
+      /** What keeping the files would do. Requires `read:sensitive`. GET /api/v1/apps/{name}/unsaved-data/plan */
+      planKeepUnsavedData: op("handlePlanKeepUnsavedData"),
       /** Preflight checks (preflight.go): read-only probes of an existing app's stored config (AbilityRead, resource... Requires `read`. POST /api/v1/apps/{name}/preflight */
       preflightApp: op("handlePreflightApp"),
       /** Preview App Exposure Requires `read`. POST /api/v1/apps/{name}/exposure/preview */
@@ -1283,6 +1307,8 @@ export function createResources(op: Bind) {
       rerunScheduledTaskRunPostapiv1appsnamescheduledtasksidrunsrunrerun: op("RerunScheduledTaskRunPostapiv1appsnamescheduledtasksidrunsrunrerun"),
       /** Reset App Build Limits Requires `root`. DELETE /api/v1/apps/{name}/build-limits */
       resetAppBuildLimits: op("handleResetAppBuildLimits"),
+      /** AbilityRoot like the move and the volume restore it finishes: both replace all files of a volume. Requires `root`. POST /api/v1/apps/{name}/interrupted-work */
+      resolveInterruptedWork: op("handleResolveInterruptedWork"),
       /** Restarts an app's containers without changing its image. Requires `deploy`. POST /api/v1/apps/{name}/compose/services/{service}/restart */
       restartApp: op("handleRestartApp"),
       /** Restarts an app's containers without changing its image. Requires `deploy`. POST /api/v1/apps/{name}/restart */
@@ -1595,6 +1621,8 @@ export function createResources(op: Bind) {
       startCanary: op("handleStartCanary"),
       /** Starts a new version beside the live app, behind the sign-in, without sending it any visitors. Requires `deploy`. POST /api/v1/apps/{name}/candidate */
       startDeployCandidate: op("handleStartDeployCandidate"),
+      /** Sends the stored logs of a time range to the app's log drain again. Requires `write:sensitive`. POST /api/v1/apps/{name}/log-drain/resend */
+      startLogResend: op("handleStartLogResend"),
       /** Starts a verified move: stage on the target, wait for readiness, then stop the source (or for stateful reso... Requires `root`. POST /api/v1/apps/{name}/move */
       startMove: op("handleStartMove"),
       /** Queues a run of a saved pipeline. Requires `deploy`. POST /api/v1/apps/{name}/pipelines/{pname}/runs */
@@ -1611,6 +1639,8 @@ export function createResources(op: Bind) {
       stopAppPostapiv1appsnamestop: op("StopAppPostapiv1appsnamestop"),
       /** Stop App Watch Requires `deploy`. POST /api/v1/apps/{name}/watch/stop */
       stopAppWatch: op("handleStopAppWatch"),
+      /** Stops a running resend; logs already sent stay sent. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/log-drain/resend */
+      stopLogResend: op("handleStopLogResend"),
       /** Suspends every service of one preview and keeps its row and TTL. Requires `deploy`. POST /api/v1/apps/{name}/previews/{number}/stop */
       stopPreviewEnvironment: op("handleStopPreviewEnvironment"),
       /** Stop the capture and discard everything it holds. Requires `write:sensitive`. DELETE /api/v1/apps/{name}/request-capture */
@@ -2017,12 +2047,16 @@ export function createResources(op: Bind) {
       getCert: op("handleGetCert"),
       /** Reads one hostname as a single aggregate; each section is scoped to the caller inside the handler. Requires `read`. GET /api/v1/domains/{hostname} */
       getDomainDetail: op("handleGetDomainDetail"),
+      /** Shows how far one domain move is, step by step. Requires `read`. GET /api/v1/domains/moves/{id}/progress */
+      getDomainMove: op("handleGetDomainMove"),
       /** Returns how visitors reach one domain (?domain=), with the source of that mode and the reason. Requires `read`. GET /api/v1/domains/reach */
       getDomainReach: op("handleGetDomainReach"),
       /** List Automation Runs Requires `read`. GET /api/v1/domains/automation/runs */
       listAutomationRuns: op("handleListAutomationRuns"),
       /** List Domain Changes Requires `read`. GET /api/v1/domains/{domain}/changes */
       listDomainChanges: op("handleListDomainChanges"),
+      /** Lists past and running domain moves, without the apps the caller cannot read. Requires `read`. GET /api/v1/domains/moves */
+      listDomainMoves: op("handleListDomainMoves"),
       /** Domains (centralized cross-app list, web/src/routes/domains): every service_domains row, AbilityRead like G... Requires `read`. GET /api/v1/domains */
       listDomains: op("handleListDomains"),
       /** List Parked Domains Requires `read`. GET /api/v1/domains/parked */
@@ -2037,16 +2071,24 @@ export function createResources(op: Bind) {
       parkDomain: op("handleParkDomain"),
       /** Parked Retention Requires `read`. GET /api/v1/domains/parked/retention */
       parkedRetention: op("handleParkedRetention"),
+      /** Answers what a move would do and changes nothing. Requires `write`. POST /api/v1/domains/moves/plan */
+      planDomainMove: op("handlePlanDomainMove"),
       /** Publishes an app through the tunnel: route, DNS record, app domain; dry run shows the path and changes. Requires `write`. POST /api/v1/domains/publish */
       publishThroughTunnel: op("handlePublishThroughTunnel"),
+      /** Goes on in the direction already confirmed; each step checks it still holds. Requires `write`. POST /api/v1/domains/moves/{id}/resume */
+      resumeDomainMove: op("handleResumeDomainMove"),
       /** Rollback Domain Change Requires `root`. POST /api/v1/domains/{domain}/changes/{id}/rollback */
       rollbackDomainChange: op("handleRollbackDomainChange"),
       /** Sets or previews the reach mode of one domain (?domain=). Requires `root`. PUT /api/v1/domains/reach */
       setDomainReach: op("handleSetDomainReach"),
       /** Standalone Candidates Requires `write:sensitive`. GET /api/v1/domains/standalone/candidates */
       standaloneCandidates: op("handleStandaloneCandidates"),
+      /** Starts the job only for the plan the caller was shown. Requires `write`. POST /api/v1/domains/moves */
+      startDomainMove: op("handleStartDomainMove"),
       /** Undo Automation Run Requires `root`. POST /api/v1/domains/automation/runs/{id}/undo */
       undoAutomationRun: op("handleUndoAutomationRun"),
+      /** Reverses what the move did, never removing an old host. Requires `write`. POST /api/v1/domains/moves/{id}/undo */
+      undoDomainMove: op("handleUndoDomainMove"),
       /** Removes only what publishing that hostname created. Requires `write`. POST /api/v1/domains/unpublish */
       unpublishFromTunnel: op("handleUnpublishFromTunnel"),
       /** Update Standalone Domain Requires `write:sensitive`. PUT /api/v1/domains/standalone/{domain} */

@@ -1,0 +1,15 @@
+{
+  "title": "Publish your own",
+  "description": "Make, sign and list a plugin with the CLI. Every command runs offline, with no login.",
+  "steps": {
+    "create": "Create a plugin folder",
+    "validate": "Check the manifest, then push your image and pin its digest",
+    "publisherKey": "Make your publisher key",
+    "sign": "Sign the manifest",
+    "rootKey": "Make a separate key for your index",
+    "draft": "Start an index draft",
+    "add": "Add the plugin to the draft",
+    "signIndex": "Sign the index"
+  },
+  "host": "Levelrail hosts no index. Serve index.json and each manifest from your own HTTPS web server, then add the source above with your index public key."
+}

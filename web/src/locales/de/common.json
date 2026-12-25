@@ -706,6 +706,7 @@
       "pipelines": "Pipelines",
       "approvals": "Deploy-Freigaben",
       "inbox": "Posteingang",
+      "errors": "Fehler",
       "alerts": "Alarme",
       "query": "Abfrage",
       "assistant": "KI-Assistent",
@@ -2089,5 +2090,9 @@
     "summaryRules": "Regeln: {{total}}",
     "stillOnIn": "Noch an in: {{names}}",
     "envDuplicate": "Umgebung {{name}} ist doppelt aufgeführt."
+  },
+  "serverAddress": {
+    "note": "Dieser Befehl verwendet {{host}}.",
+    "setDomain": "Lege eine Dashboard-Domain fest, um eine stabile Adresse zu erhalten."
   }
 }

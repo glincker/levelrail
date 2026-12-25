@@ -245,7 +245,7 @@ func (rt *Router) handleSetVolumeBackupSchedule(w http.ResponseWriter, r *http.R
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if req.Retain == 0 {
+	if req.Retain == 0 && !keepsStoredRetention(r.Context()) {
 		req.Retain = rt.tunableInt(r.Context(), runtimesettings.KeyBackupsScheduleRetainDefault, "APP_BACKUP_SCHEDULE_RETAIN_DEFAULT", 0)
 	}
 	if !validateBackupScheduleRequest(w, req.TargetID, req.Schedule, req.Retain, req.RetainDays) {

@@ -386,7 +386,7 @@ func (rt *Router) handleNodeCleanup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	res, err := rt.runNodeCleanup(r.Context(), id, nodeCleanupTriggerMan, rt.actorForRequest(r))
-	if errors.Is(err, janitor.ErrBusy) {
+	if errors.Is(err, janitor.ErrBusy) || errors.Is(err, errCleanupHeld) {
 		writeError(w, http.StatusConflict, err.Error())
 		return
 	}
@@ -412,11 +412,17 @@ func (rt *Router) nodeCleanupFence(ctx context.Context, nodeID string) context.C
 	return agent.WithFence(ctx, "node:"+nodeID, tok)
 }
 
+// errCleanupHeld means a restore still waits for a review, so no node is cleaned up.
+var errCleanupHeld = errors.New("cleanup is on hold")
+
 // runNodeCleanup removes the safe classes and records the outcome in the node's history.
 func (rt *Router) runNodeCleanup(ctx context.Context, nodeID, trigger, actor string) (nodecapacity.Result, error) {
 	started := time.Now()
 	var res nodecapacity.Result
 	var err error
+	if why := rt.orphanReaper.AskNow(ctx).Held; why != "" {
+		return res, fmt.Errorf("%w: %s", errCleanupHeld, why)
+	}
 	if rt.isLocalGuardNode(nodeID) {
 		res, err = nodecapacity.Execute(ctx, rt.janitor, janitor.TriggerNodeGuardrail)
 	} else if c := rt.remoteCleaner(nodeID); c != nil {
@@ -487,7 +493,7 @@ func (rt *Router) autoCleanReady(id string) bool {
 // keepContainerNames is every desired container name on any node, a safe superset for one node's prune.
 // A failed read is an error: a node must never prune without knowing what is desired.
 func (rt *Router) keepContainerNames(ctx context.Context) ([]string, error) {
-	names, err := rt.desiredContainerNames(ctx)
+	names, err := rt.pruneKeepNames(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("list desired containers: %w", err)
 	}

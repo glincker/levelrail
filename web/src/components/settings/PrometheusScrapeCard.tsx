@@ -11,19 +11,21 @@ import {
   useRuntimeSettings,
   useSetRuntimeSetting,
 } from '../../queries/runtimeSettings'
+import { useServerBase } from '../../lib/serverAddress'
 
 const SCRAPE_KEY = 'observability.metrics_scrape_enabled'
 
-function scrapeJob(token: string): string {
+function scrapeJob(base: string, token: string): string {
+  const { protocol, host } = new URL(base)
   return [
     'scrape_configs:',
     '  - job_name: levelrail',
     '    metrics_path: /metrics',
-    `    scheme: ${window.location.protocol.replace(':', '')}`,
+    `    scheme: ${protocol.replace(':', '')}`,
     '    authorization:',
     `      credentials: ${token}`,
     '    static_configs:',
-    `      - targets: ['${window.location.host}']`,
+    `      - targets: ['${host}']`,
   ].join('\n')
 }
 
@@ -34,6 +36,7 @@ export function PrometheusScrapeCard() {
   const setSetting = useSetRuntimeSetting()
   const create = useCreateToken()
   const [token, setToken] = useState('')
+  const { base } = useServerBase()
   const current = settings.data?.settings.find((s) => s.key === SCRAPE_KEY)
   if (!current) return null
   const enabled = current.value === true
@@ -112,7 +115,7 @@ export function PrometheusScrapeCard() {
               secret
             />
             <CodeBlock
-              code={scrapeJob(token)}
+              code={scrapeJob(base, token)}
               language="yaml"
               label={t('prometheus.configLabel')}
               secret

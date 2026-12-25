@@ -48,6 +48,33 @@ A rerun repeats the old run at its old commit. It can replace a newer deployment
 
 The rerun repeats the jobs that did not succeed and keeps the run id.
 
+## Moves and restores a restart cut off
+
+A move with volumes and a volume restore stop the app while they copy. When the control plane restarts in the middle, the app stays stopped. Nothing is started or deleted by itself: the Recover page and the app's Storage page list it, with how far it got and where the complete files are.
+
+```bash
+levelrail-cli recover interrupted list
+levelrail-cli recover interrupted list shop
+```
+
+| Command | What it does |
+| --- | --- |
+| `recover interrupted start <app>` | Starts the app with the files it has now. For a move, on the server it is placed on. |
+| `recover interrupted finish <app>` | Runs the move again. Every volume is copied from the start. |
+| `recover interrupted put-back <app>` | Puts the files from before the restore back, then starts the app. |
+| `recover interrupted again <app>` | Runs the restore again, then starts the app. |
+
+Each command shows the plan first and does it with `--yes`. `--leave-stopped` does the work without starting the app (not for `finish`), and `--id` picks one when several things of an app were cut off.
+
+- `put-back` is only offered when the copy of the earlier files is known to be complete. A copy without that proof, such as one from an older version, is named and left to you.
+- When the app's server does not answer, its files are not checked. That does not mean that files are missing.
+- While a cut off restore waits for your decision, the app cannot be started another way: the start button, bulk and scheduled starts, wakes and moves are refused, because the volume may be half filled. Scheduled backups of that volume are skipped, with the reason in its backup history.
+- If a helper container from before the restart may still write into the volume and cannot be ended, nothing is started or copied, and the item stays open.
+- The copy is kept after `put-back`. Until you decide, volume cleanup does not offer it.
+- An app in a protected environment can be started, but `finish`, `put-back` and `again` are refused.
+
+The routes are `GET /api/v1/recovery/interrupted`, `GET /api/v1/apps/{app}/interrupted-work` (both `read`) and `POST /api/v1/apps/{app}/interrupted-work` (`root`), which needs the `plan_hash` that was shown.
+
 ## API
 
 `GET /api/v1/recovery?since=&until=&kind=&app=` needs `read` and changes nothing.
@@ -117,6 +144,8 @@ There is no bulk rerun route. Each kind keeps its own route and its own permissi
 - Failed app deploys and builds. See [Deploy failures](/deploy-failures).
 - One-off jobs, compose database backups, base backups, control plane backups and mail backups.
 - Pipelines that belong to a project or to the instance.
-- Bucket and status page webhooks, and incoming git webhooks.
+- Status page webhooks. They keep what they miss while paused and ask before they send it: `levelrail-cli status-page webhooks missed <id>` and `resend <id>`, or the status page settings.
+- Bucket webhooks. Failed deliveries can be sent again together from the bucket's webhook list.
+- Incoming git webhooks.
 - Runs you cancelled, and job runs skipped by a concurrency policy or a freeze.
 - Function calls and webhook deliveries for team members, who cannot open those lists.

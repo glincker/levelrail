@@ -29,6 +29,7 @@
   "next": "Prochain : {{kind}} {{target}}, {{when}}",
   "edit": "Modifier",
   "editLabel": "Modifier la planification {{kind}} de {{target}}",
+  "cronZone": "Horaire en {{zone}}",
   "imageJobs": {
     "title": "Tâches d'image",
     "description": "Exécutez une image une seule fois sans créer d'application. Le conteneur est supprimé à la fin.",

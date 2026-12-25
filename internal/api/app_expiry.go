@@ -406,6 +406,10 @@ func (rt *Router) appExpiryStopKeepReason(ctx context.Context, svc store.Desired
 		if err != nil {
 			return "", err
 		}
+		if p != nil && p.Held {
+			// The hold ends by itself, so the next sweep has to look again.
+			return "", errors.New(p.Reason)
+		}
 		if p != nil {
 			return "app is protected", nil
 		}
@@ -471,6 +475,13 @@ func (rt *Router) appExpiryKeepReason(ctx context.Context, svc store.DesiredServ
 		if v.Name != deploy.NextImageCacheVolume(svc.Name) {
 			return "app has persistent volumes", nil
 		}
+	}
+	released, err := rt.releasedVolumes(ctx)
+	if err != nil {
+		return "", err
+	}
+	if slices.ContainsFunc(released[svc.Name], func(v string) bool { return v != deploy.NextImageCacheVolume(svc.Name) }) {
+		return "app has persistent volumes", nil
 	}
 	if len(svc.BindMounts) > 0 {
 		return "app has bind mounts", nil

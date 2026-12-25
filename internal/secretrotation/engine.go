@@ -86,6 +86,46 @@ type RestartTracker interface {
 	RestartedSince(ctx context.Context, app string, since time.Time) (bool, error)
 }
 
+// RotatedApplier is an optional backend part that puts a rotated value into the settings an app was last released
+// with, so a recreate of a held app never starts on the old value. With keepPrevious the value it replaces there
+// stays usable for the grace window.
+type RotatedApplier interface {
+	ApplyRotated(ctx context.Context, app, scope, key, value string, keepPrevious bool) error
+}
+
+// applyRotated hands the value a rotation wrote to app's released settings. A value someone saved over it since is
+// theirs, not the rotation's, and waits for a release like any other change.
+func (e *Engine) applyRotated(ctx context.Context, app string, p store.SecretRotationPolicy) error {
+	a, ok := e.Backend.(RotatedApplier)
+	if !ok {
+		return nil
+	}
+	// The value is read before its age, so a save in between shows up as an edit.
+	value, err := e.Backend.Value(ctx, p.ServiceName, p.EnvKey)
+	if err != nil {
+		return err
+	}
+	_, _, updated, err := e.Backend.KeyState(ctx, p.ServiceName, p.EnvKey)
+	if err != nil {
+		return err
+	}
+	if p.LastRotatedAt.IsZero() || updated.After(p.LastRotatedAt) {
+		return nil
+	}
+	return a.ApplyRotated(ctx, app, p.ServiceName, p.EnvKey, value, !p.PreviousExpiresAt.IsZero())
+}
+
+// ReleaseRotated puts the value RotateValue just wrote into app's released settings without a restart.
+func (e *Engine) ReleaseRotated(ctx context.Context, app, key string) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	p, err := e.Store.GetSecretRotationPolicy(ctx, app, key)
+	if err != nil {
+		return fmt.Errorf("secretrotation: load policy: %w", err)
+	}
+	return e.applyRotated(ctx, app, p)
+}
+
 // AppLocker is an optional backend part for apps nobody may change right now. It
 // reports whether app is protected and leaves one note on it per protection.
 type AppLocker interface {
@@ -147,6 +187,9 @@ type Engine struct {
 	// ConsumerPause is the wait between two consumer restarts (live setting).
 	ConsumerPause func(ctx context.Context) time.Duration
 	mu            sync.Mutex
+	// skipAudited holds the rotation a skipped app was last audited for, in seconds as stored times lose the rest.
+	// Guarded by mu.
+	skipAudited map[string]int64
 }
 
 func (e *Engine) now() time.Time {
@@ -218,6 +261,19 @@ type ConflictError struct {
 }
 
 func (e *ConflictError) Error() string { return "secretrotation: " + e.Reason }
+
+// NotAppliedError names the apps a shared rotation left on the old value because their released settings could not
+// take the new one. The other apps got it.
+type NotAppliedError struct {
+	Apps []string
+	Err  error
+}
+
+func (e *NotAppliedError) Error() string {
+	return "not updated: [" + strings.Join(e.Apps, ", ") + "]: " + e.Err.Error()
+}
+
+func (e *NotAppliedError) Unwrap() error { return e.Err }
 
 // RotateOutcome says what a requested rotation did beyond storing the value.
 type RotateOutcome struct {
@@ -421,6 +477,13 @@ func (e *Engine) apply(ctx context.Context, p store.SecretRotationPolicy, actor,
 		return e.fail(ctx, p, ReasonWriteFailed, actor)
 	}
 	e.audit(ctx, ActionRotate, p.ServiceName, p.EnvKey, actor)
+	// The rotation's time is that of the stored value, so a later pass can tell a value saved by hand apart.
+	if _, _, updated, serr := e.Backend.KeyState(ctx, p.ServiceName, p.EnvKey); serr == nil && updated.After(pending.LastRotatedAt) {
+		pending.LastRotatedAt = updated
+		if err := e.Store.SaveSecretRotationProgress(ctx, pending, e.now()); err != nil {
+			e.log().Warn("secret rotation: record value time", slog.String("app", p.ServiceName), slog.String("key", p.EnvKey), slog.String("error", err.Error()))
+		}
+	}
 	if restart {
 		return e.retryRestart(ctx, pending, actor)
 	}
@@ -451,6 +514,9 @@ func (e *Engine) retryRestart(ctx context.Context, p store.SecretRotationPolicy,
 	if !exists {
 		return e.fail(ctx, p, ReasonMissing, actor)
 	}
+	if err := e.applyRotated(ctx, p.ServiceName, p); err != nil {
+		return e.restartFailed(ctx, p, actor, err)
+	}
 	if !suspended {
 		if err := e.Backend.Restart(ctx, p.ServiceName); err != nil {
 			return e.restartFailed(ctx, p, actor, err)
@@ -464,7 +530,8 @@ func (e *Engine) retryRestart(ctx context.Context, p store.SecretRotationPolicy,
 }
 
 // restartConsumers restarts each consumer of a shared variable one at a time
-// and stops at the first failure so one bad app never takes the rest down.
+// and stops at the first failure so one bad app never takes the rest down. An app that
+// cannot take the value is not restarted at all, so the others still get theirs.
 func (e *Engine) restartConsumers(ctx context.Context, p store.SecretRotationPolicy, actor string) error {
 	sb, ok := e.Backend.(SharedBackend)
 	if !ok {
@@ -484,6 +551,20 @@ func (e *Engine) restartConsumers(ctx context.Context, p store.SecretRotationPol
 		pause = e.ConsumerPause(ctx)
 	}
 	var updated []string
+	var skipped NotAppliedError
+	// Every sweep comes back to a skipped app, so it is audited once per rotation.
+	news := actor != systemActor
+	skip := func(app string, err error) {
+		id := p.ServiceName + "/" + p.EnvKey + "/" + app
+		if last, seen := e.skipAudited[id]; !seen || last != p.LastRotatedAt.Unix() {
+			if e.skipAudited == nil {
+				e.skipAudited = map[string]int64{}
+			}
+			e.skipAudited[id], news = p.LastRotatedAt.Unix(), true
+			e.audit(ctx, ActionRotateConsumerFailed, app, p.EnvKey, actor)
+		}
+		skipped.Apps, skipped.Err = append(skipped.Apps, app), errors.Join(skipped.Err, err)
+	}
 	held := false
 	for i, app := range apps {
 		if tracker != nil && !p.LastRotatedAt.IsZero() {
@@ -499,7 +580,14 @@ func (e *Engine) restartConsumers(ctx context.Context, p store.SecretRotationPol
 		if serr != nil {
 			return e.restartFailed(ctx, p, actor, serr)
 		}
-		if !exists || suspended {
+		if !exists {
+			continue
+		}
+		if suspended {
+			// It starts later, and must not start on the old value.
+			if aerr := e.applyRotated(ctx, app, p); aerr != nil {
+				skip(app, aerr)
+			}
 			continue
 		}
 		if e.appHeld(ctx, app, p.EnvKey) {
@@ -511,19 +599,37 @@ func (e *Engine) restartConsumers(ctx context.Context, p store.SecretRotationPol
 				return e.restartFailed(ctx, p, actor, werr)
 			}
 		}
+		if aerr := e.applyRotated(ctx, app, p); aerr != nil {
+			skip(app, aerr)
+			continue
+		}
 		if rerr := e.Backend.Restart(ctx, app); rerr != nil {
 			e.audit(ctx, ActionRotateConsumerFailed, app, p.EnvKey, actor)
-			return e.restartFailed(ctx, p, actor, fmt.Errorf("%s failed, apps updated so far: [%s]: %w", app, strings.Join(updated, ", "), rerr))
+			cause := fmt.Errorf("%s failed, apps updated so far: [%s]: %w", app, strings.Join(updated, ", "), rerr)
+			if len(skipped.Apps) > 0 {
+				cause = errors.Join(cause, &skipped)
+			}
+			return e.restartFailed(ctx, p, actor, cause)
 		}
 		e.audit(ctx, ActionRotateConsumer, app, p.EnvKey, actor)
 		updated = append(updated, app)
 		if batch > 0 && len(updated) >= batch && i < len(apps)-1 {
+			if len(skipped.Apps) > 0 {
+				break
+			}
 			p.State, p.LastError = store.SecretRotationPending, ""
 			if err := e.Store.SaveSecretRotationProgress(ctx, p, e.now()); err != nil {
 				return fmt.Errorf("secretrotation: save progress: %w", err)
 			}
 			return nil
 		}
+	}
+	if len(skipped.Apps) > 0 {
+		// Stays open, so a later sweep tries them again and reaches the apps of the next batch.
+		if !news {
+			return e.leaveOpen(ctx, p, &skipped)
+		}
+		return e.restartFailed(ctx, p, actor, &skipped)
 	}
 	p.State, p.LastError = store.SecretRotationIdle, ""
 	if held {
@@ -548,12 +654,18 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 }
 
 func (e *Engine) restartFailed(ctx context.Context, p store.SecretRotationPolicy, actor string, cause error) error {
+	err := e.leaveOpen(ctx, p, cause)
+	e.audit(ctx, ActionRestartFailed, p.ServiceName, p.EnvKey, actor)
+	return err
+}
+
+// leaveOpen is restartFailed without the audit entry.
+func (e *Engine) leaveOpen(ctx context.Context, p store.SecretRotationPolicy, cause error) error {
 	e.log().Error("secret rotation: restart failed", slog.String("app", p.ServiceName), slog.String("key", p.EnvKey), slog.String("error", cause.Error()))
 	p.State, p.LastError = store.SecretRotationRestartFailed, ReasonRestartFailed
 	if err := e.Store.SaveSecretRotationProgress(ctx, p, e.now()); err != nil {
 		e.log().Error("secret rotation: record restart failure", slog.String("app", p.ServiceName), slog.String("key", p.EnvKey), slog.String("error", err.Error()))
 	}
-	e.audit(ctx, ActionRestartFailed, p.ServiceName, p.EnvKey, actor)
 	return fmt.Errorf("secretrotation: %s: %w", ReasonRestartFailed, cause)
 }
 
@@ -580,18 +692,23 @@ func (e *Engine) Sweep(ctx context.Context) int {
 		if e.dropIfAppGone(ctx, p) {
 			continue
 		}
+		expired := !p.PreviousExpiresAt.IsZero() && !now.Before(p.PreviousExpiresAt)
 		if p.State == store.SecretRotationRestartFailed || p.State == store.SecretRotationPending {
+			// One app that stays open must not keep the old value usable for all the others.
+			if expired && IsSharedScope(p.ServiceName) && !e.policyHeld(ctx, p) {
+				p = e.expireGrace(ctx, p)
+			}
 			// A shared scope skips its protected apps one by one while restarting the others.
 			if IsSharedScope(p.ServiceName) || !e.policyHeld(ctx, p) {
 				_ = e.retryRestart(ctx, p, systemActor)
 			}
 			continue
 		}
-		if !p.PreviousExpiresAt.IsZero() && !now.Before(p.PreviousExpiresAt) {
+		if expired {
 			if e.policyHeld(ctx, p) {
 				continue
 			}
-			e.expireGrace(ctx, p)
+			p = e.expireGrace(ctx, p)
 		}
 		if p.State != store.SecretRotationIdle || !p.AutoRotate || rotated >= limit {
 			continue
@@ -645,17 +762,20 @@ func (e *Engine) policyPredatesApp(ctx context.Context, p store.SecretRotationPo
 	return err == nil && !created.IsZero() && p.CreatedAt.Before(created)
 }
 
-func (e *Engine) expireGrace(ctx context.Context, p store.SecretRotationPolicy) {
+// expireGrace removes the previous value and returns p as it is stored afterwards.
+func (e *Engine) expireGrace(ctx context.Context, p store.SecretRotationPolicy) store.SecretRotationPolicy {
 	if err := e.Backend.DeleteValue(ctx, p.ServiceName, PreviousKey(p.EnvKey)); err != nil {
 		e.log().Warn("secret rotation: expire previous value", slog.String("app", p.ServiceName), slog.String("key", p.EnvKey), slog.String("error", err.Error()))
-		return
+		return p
 	}
-	p.PreviousExpiresAt = time.Time{}
-	if err := e.Store.SaveSecretRotationProgress(ctx, p, e.now()); err != nil {
+	done := p
+	done.PreviousExpiresAt = time.Time{}
+	if err := e.Store.SaveSecretRotationProgress(ctx, done, e.now()); err != nil {
 		e.log().Warn("secret rotation: record grace expiry", slog.String("app", p.ServiceName), slog.String("key", p.EnvKey), slog.String("error", err.Error()))
-		return
+		return p
 	}
 	e.audit(ctx, ActionGraceExpired, p.ServiceName, p.EnvKey, systemActor)
+	return done
 }
 
 // Run sweeps at boot and then every interval until ctx ends.

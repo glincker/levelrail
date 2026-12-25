@@ -1,10 +1,10 @@
-import { absoluteUrl } from '@/lib/utils'
 import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/alert'
 import { CheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { GitSourceResource } from '../types/gitSource'
 import { GitSourceCopyField } from './GitSourceCopyField'
+import { serverUrl, useServerBase } from '../lib/serverAddress'
 
 // The only place the generated webhook secret is ever shown: it never
 // comes back from GET, so it is rendered from the connect response alone.
@@ -19,6 +19,7 @@ export function GitSourceJustConnected({
   webhookError: string | undefined
   onDone: () => void
 }) {
+  const { base } = useServerBase()
   const { t } = useTranslation('gitSource')
   return (
     <div className="space-y-3">
@@ -41,7 +42,7 @@ export function GitSourceJustConnected({
           <GitSourceCopyField
             id="git-source-webhook-url"
             label={t('justConnected.webhookUrl')}
-            value={absoluteUrl(resource.webhook_url)}
+            value={serverUrl(base, resource.webhook_url)}
           />
           {resource.webhook_secret ? (
             <GitSourceCopyField

@@ -1,0 +1,84 @@
+{
+  "stale": "Las fechas de fin de soporte pueden estar desactualizadas (escritas el {{date}}).",
+  "status": {
+    "expired": "Sin soporte desde el {{date}}",
+    "ending": "El soporte termina el {{date}}",
+    "unknown": "Fin de soporte desconocido",
+    "supported": "Con soporte",
+    "atLeast": "Con soporte al menos hasta el {{date}}"
+  },
+  "source": {
+    "image_env": "Leído de la variable de la imagen {{where}}",
+    "build_record": "Leído del registro de compilación: {{where}}",
+    "image_ref": "Leído de la etiqueta de la imagen: {{where}}",
+    "repository": "Leído del repositorio: {{where}}"
+  },
+  "kept": {
+    "digest_pin": "{{path}}: fijado por digest, sin cambios",
+    "build_argument": "{{path}}: definido por un argumento de compilación, sin cambios",
+    "old_suffix": "{{path}}: usa una variante antigua de la imagen, sin cambios",
+    "never_edited": "{{path}}: solo se muestra, nunca se edita",
+    "copy_from": "{{path}}: copia desde una imagen antigua, sin cambios",
+    "unclear_version": "{{path}}: la versión escrita no es un número simple, sin cambios",
+    "range_rejects": "{{path}}: el rango no admite la versión nueva, sin cambios",
+    "gemfile_ruby": "{{path}}: la línea ruby no acepta la versión nueva, sin cambios"
+  },
+  "reason": {
+    "no_git_source": "Esta aplicación no se compila desde un repositorio git. Usa la etiqueta de imagen más reciente.",
+    "template_app": "Esta aplicación viene de una plantilla. Usa la actualización de plantilla.",
+    "not_github": "Las pull requests solo funcionan con repositorios de GitHub por HTTPS. Haz el cambio a mano.",
+    "no_connection": "Esta aplicación no tiene una conexión de GitHub que pueda abrir una pull request.",
+    "no_change_needed": "Ningún archivo de la rama se puede cambiar con seguridad.",
+    "file_has_secret": "Un archivo que hay que cambiar parece contener una credencial. Elimínala primero.",
+    "no_target": "No se conoce una versión más reciente con soporte.",
+    "rate_limited": "Demasiadas consultas al repositorio en esta hora. Inténtalo más tarde.",
+    "repository_unreadable": "No se pudo leer el repositorio.",
+    "change_by_hand": "El archivo de proyecto decide la versión. Haz a mano el cambio mostrado.",
+    "repository_not_read": "No se ha leído el repositorio. Vuelve a intentarlo."
+  },
+  "note": {
+    "remote_server": "Esta aplicación se ejecuta en otro servidor, así que no se leyó su imagen.",
+    "image_not_local": "La imagen en ejecución no está en este equipo y no se leyó.",
+    "repository_not_read": "No se leyó el repositorio."
+  },
+  "card": {
+    "title": "Versiones de lenguaje",
+    "description": "El lenguaje y el sistema base de esta aplicación frente a sus fechas de fin de soporte.",
+    "unknown": "Versión desconocida.",
+    "review": "Revisar cambio"
+  },
+  "fleet": {
+    "title": "Versiones de lenguaje",
+    "summary": "{{expired}} sin soporte, {{ending}} a punto de terminar, {{unknown}} desconocidas.",
+    "pick": "Seleccionar {{app}}",
+    "review": "Revisar cambios ({{total}})",
+    "cap": "Puedes revisar hasta {{max}} aplicaciones a la vez.",
+    "unknownTitle": "Aplicaciones sin versión conocida ({{total}})"
+  },
+  "dialog": {
+    "title": "Cambios de versión",
+    "subtitle": "La pull request es la prueba de la nueva versión. Nada se fusiona ni se despliega por ti.",
+    "close": "Cerrar",
+    "open": "Abrir pull requests ({{total}})",
+    "version": "Nueva versión para {{app}}",
+    "reading": "Leyendo el repositorio…",
+    "nothing": "Nada que cambiar.",
+    "already": "Este cambio ya está en la rama {{branch}}. No se escribió nada.",
+    "opened": "Pull request #{{number}} abierta",
+    "product": "Qué cambiar en {{app}}"
+  },
+  "error": {
+    "load": "No se pudieron cargar las versiones de lenguaje: {{message}}",
+    "retry": "Reintentar"
+  },
+  "warning": {
+    "node": "Una nueva versión mayor de Node.js puede eliminar APIs y los módulos nativos deben recompilarse.",
+    "python": "Los paquetes fijados para la versión antigua de Python pueden no instalarse.",
+    "ruby": "Las gemas con extensiones nativas y la línea ruby del Gemfile pueden no aceptar la versión nueva.",
+    "php": "Las extensiones y el código con funciones eliminadas pueden fallar.",
+    "java": "Las bibliotecas y herramientas de compilación pueden necesitar actualizaciones para la nueva versión de Java.",
+    "dotnet": "El TargetFramework del archivo de proyecto decide qué se ejecuta. Cámbialo junto con la imagen.",
+    "debian": "Los paquetes del sistema cambian de nombre y versión entre versiones.",
+    "alpine": "Los paquetes del sistema cambian de nombre y versión entre versiones."
+  }
+}

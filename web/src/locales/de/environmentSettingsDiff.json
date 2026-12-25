@@ -1,0 +1,47 @@
+{
+  "title": "Unterschiede der App-Einstellungen",
+  "empty": "Keine Apps in diesen Umgebungen.",
+  "same": "Gleiche Einstellungen.",
+  "none": "keine",
+  "open": "{{name}} öffnen",
+  "copy": "Health Check nach {{name}} kopieren",
+  "group": {
+    "look": "Prüfenswert",
+    "expected": "Meist beabsichtigt"
+  },
+  "field": {
+    "health": "Health Check",
+    "health_config": "Details des Health Checks",
+    "memory": "Speicherlimit",
+    "cpu": "CPU-Limit",
+    "port": "Port",
+    "strategy": "Deploy-Strategie",
+    "volumes": "Volume-Pfade nur auf einer Seite",
+    "processes": "Prozesse nur auf einer Seite",
+    "env_keys": "Variablennamen nur auf einer Seite",
+    "replicas": "Replikate",
+    "domains": "Domains",
+    "labels": "Abweichende Labels",
+    "host_port": "Host-Port"
+  },
+  "status": {
+    "missing_in_a": "{{app}}: in {{env}} nicht gefunden oder für Sie nicht sichtbar.",
+    "missing_in_b": "{{app}}: in {{env}} nicht gefunden oder für Sie nicht sichtbar.",
+    "cannot_pair": "{{app}}: keine Zuordnung möglich, mehrere Apps teilen diesen Namen."
+  },
+  "refused": {
+    "protected_environment": "{{name}} liegt in einer geschützten Umgebung. Ändern Sie den Health Check auf der Seite der App.",
+    "locked_app": "{{name}} ist gesperrt. Zuerst entsperren.",
+    "no_write_access": "Sie dürfen {{name}} nicht ändern."
+  },
+  "dialog": {
+    "title": "Health Check nach {{name}} kopieren",
+    "subtitle": "Von {{source}} nach {{target}}.",
+    "before": "Jetzt",
+    "after": "Danach",
+    "portDiffers": "Die Apps nutzen verschiedene Ports. Prüfen Sie, ob die Probe passt.",
+    "effect": "Jetzt kein neues Deployment und kein Neustart. Readiness gilt ab dem nächsten Deploy. Eine Liveness-Prüfung startet sofort und startet die App neu, wenn sie dauerhaft fehlschlägt.",
+    "cancel": "Abbrechen",
+    "confirm": "{{name}} ändern"
+  }
+}

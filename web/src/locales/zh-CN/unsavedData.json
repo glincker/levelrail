@@ -1,0 +1,110 @@
+{
+  "card": {
+    "setAside": "没有看起来像数据的文件，但下次部署会删除被归为启动、代码或系统文件的已更改文件。数量：{{files}}。大多位于 {{where}}。",
+    "title": "下次部署会删除的文件",
+    "lastCopy": "上次复制的容器文件",
+    "summary": "{{app}} 在 {{where}} 中保存了 {{size}}，由于那里没有挂载卷，下次部署或重启会将其删除。",
+    "incomplete": "未发现有风险的文件，但并非所有文件都能检查。",
+    "keep": "保留这些文件",
+    "refused": "目前无法保留：{{why}}",
+    "checkAgain": "重新检查",
+    "checking": "正在检查...",
+    "startAgain": "重试"
+  },
+  "giveUp": {
+    "button": "不带这些文件启动",
+    "title": "要在没有这些文件的情况下启动应用吗？",
+    "text": "仅存在于旧容器中的文件会被永久删除。请先复制出需要的内容。包含副本的卷不会被删除。"
+  },
+  "ended": {
+    "given_up": "应用已在没有旧容器文件的情况下启动。",
+    "done": "文件已保留，应用正在使用它们运行。",
+    "kept_not_ready": "文件已安全保存在卷中，但应用尚未就绪。",
+    "failed": "文件未保留。",
+    "stopped": "在文件安全之前，应用处于暂停状态。",
+    "where": "{{path}} 位于卷 {{volume}}",
+    "backup": "为此卷设置定期备份"
+  },
+  "note": {
+    "not_copied": "不会复制文件 capabilities、扩展属性以及 setuid 或 setgid 位。文件名、所有者、权限和内容会被复制。",
+    "offline": "复制文件期间应用会停止，因此不会遗漏写入。完成后会立即启动。",
+    "old_files": "卷添加到应用后，旧容器及其文件会立即被删除。此后卷中保存的是唯一副本。",
+    "hides_image": "卷会遮盖新镜像在同一文件夹中附带的文件。",
+    "pending_changes": "已保存但尚未生效的更改：{{count}}。重启后会生效：{{keys}}",
+    "incomplete": "并非所有文件都能检查，因此重启可能删除此处未列出的文件。",
+    "other_files": "其他不会保留的已更改文件：{{count}}。它们看起来是启动、缓存或系统文件。",
+    "declare": "compose 文件或 app.yaml 会在下次部署时替换卷。请先添加这些行，否则文件会再次被排除在外。"
+  },
+  "notChecked": {
+    "other_server": "未检查容器内的文件：应用运行在另一台服务器上。",
+    "engine_unsupported": "未检查容器内的文件：此容器引擎无法列出它们。",
+    "static_site": "静态网站没有可检查的容器。",
+    "cluster": "未检查容器内的文件：应用运行在集群中。",
+    "not_running": "未检查容器内的文件：应用未在运行。",
+    "unreadable": "无法检查容器内的文件。",
+    "waiting": "尚未检查容器内的文件。"
+  },
+  "reason": {
+    "sqlite": "SQLite 数据库",
+    "uploads": "上传的文件",
+    "image_volume": "镜像的数据文件夹",
+    "files": "应用写入的文件"
+  },
+  "size": {
+    "atLeast": "至少 {{size}}",
+    "folders": "{{count}} 个文件夹",
+    "files": "文件数：{{count}}",
+    "lastWrite": "最后写入 {{when}}"
+  },
+  "blocked": {
+    "root": "此处不能挂载卷：这是根文件夹。",
+    "system_folder": "此处不能挂载卷：这是系统文件夹。",
+    "symlink": "此处不能挂载卷：这是指向其他文件夹的链接。",
+    "contains_mount": "此处不能挂载卷：其中已有其他挂载。",
+    "other": "此处不能挂载卷。",
+    "working_dir": "此处不能挂载卷：它会把应用代码固定在当前版本。请让应用写入单独的文件夹。",
+    "code_folder": "此处不能挂载卷：它会把应用代码固定在当前版本。请让应用写入单独的文件夹。",
+    "already_mounted": "此处不能挂载卷：其中已有其他挂载。"
+  },
+  "dialog": {
+    "title": "保留这些文件",
+    "keepFolder": "保留 {{path}}",
+    "volume": "新卷",
+    "space": "需要 {{need}}，可用 {{free}}",
+    "noVolumes": "此应用目前没有卷。",
+    "volumesNow": "现有卷（保持不变）：{{list}}",
+    "lost": "重启会永久删除 {{where}} 中的文件。",
+    "acceptLoss": "删除，我不需要它们",
+    "readAgain": "重新读取计划",
+    "confirm": "复制并重启",
+    "close": "关闭"
+  },
+  "step": {
+    "hold": "正在准备",
+    "stop": "正在停止应用",
+    "copy": "正在复制文件并核对副本",
+    "save": "正在将卷添加到应用",
+    "wait": "正在等待应用就绪",
+    "undo": "正在撤销复制并重新启动应用",
+    "of": "第 {{at}} 步，共 {{total}} 步"
+  },
+  "deploy": {
+    "notice": "此次部署会删除应用保存在 {{where}} 中的 {{size}}。",
+    "keep": "先保留它们"
+  },
+  "fleet": {
+    "title": "部署会删除其文件的应用",
+    "loading": "正在加载有风险的文件",
+    "loadFailed": "无法加载有风险的文件列表：{{error}}",
+    "retry": "重试",
+    "none": "在已检查的应用中未发现有风险的文件。",
+    "checking": "正在检查应用。",
+    "folders": "文件夹数：{{count}}",
+    "open": "打开存储卷",
+    "openName": "打开 {{app}} 的存储卷",
+    "showMore": "再显示 {{count}} 个",
+    "unchecked": "未完全检查：{{count}}",
+    "incomplete": "并非所有文件都能检查。",
+    "set_aside": "已改动的启动文件或系统文件已排除在外。"
+  }
+}

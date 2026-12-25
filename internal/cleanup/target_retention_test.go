@@ -267,8 +267,8 @@ func TestRetentionTargetsPreviewMatchesRun(t *testing.T) {
 func TestRetentionTargetsAreNewAndPreview(t *testing.T) {
 	e := newRetentionEnv(t)
 	targets := e.reg.Targets()
-	if len(targets) != 10 {
-		t.Fatalf("registered %d targets, want 10", len(targets))
+	if len(targets) != 14 {
+		t.Fatalf("registered %d targets, want 14", len(targets))
 	}
 	for _, tg := range targets {
 		m := tg.Meta()

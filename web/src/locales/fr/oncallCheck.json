@@ -1,0 +1,31 @@
+{
+  "title": "Une alerte atteindra-t-elle quelqu'un ?",
+  "verdict": {
+    "reaches": "Atteint quelqu'un",
+    "late": "Atteint quelqu'un en retard",
+    "nobody": "N'atteint personne"
+  },
+  "span": "Du {{from}} au {{until}} : {{verdict}}",
+  "issue": {
+    "empty_rotation": "Personne n'est dans la rotation.",
+    "no_steps": "Le planning n'a aucune étape d'escalade.",
+    "no_next": "Étape {{step}} : une rotation d'une personne n'a pas de suivant.",
+    "person_removed": "Étape {{step}} : {{name}} n'est pas dans la liste des utilisateurs.",
+    "person_unknown": "Étape {{step}} : {{name}} n'est pas dans la liste des utilisateurs. Vérifiez l'orthographe.",
+    "no_channel": "Étape {{step}} : aucun canal n'est défini.",
+    "channel_missing": "Étape {{step}} : le canal a été supprimé.",
+    "channel_disabled": "Étape {{step}} : le canal {{channel}} est désactivé.",
+    "channel_failing": "Étape {{step}} : les derniers envois du canal {{channel}} ont échoué."
+  },
+  "test": "Envoyer un test",
+  "testSent": "Test envoyé",
+  "cover": "Couvrir",
+  "coverTitle": "Couvrir {{name}}",
+  "coverPlan": "Du {{from}} au {{until}}, {{current}} est d'astreinte. La personne choisie prend le relais sur cette période.",
+  "noOne": "personne",
+  "person": "Personne",
+  "noChannelFor": "Aucun canal n'atteindrait {{name}}. Définissez d'abord un canal par défaut sur le planning.",
+  "cancel": "Annuler",
+  "covering": "Ajout...",
+  "covered": "Remplacement ajouté"
+}

@@ -65,7 +65,7 @@ func TestRetentionExpiresOldFailedBackupsOnly(t *testing.T) {
 	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM backup_history WHERE id IN ('ok', 'running', 'newest-fail', 'only-fail', 'snapshot-fail', 'point-fail')`).Scan(&left); err != nil || left != 6 {
 		t.Fatalf("kept rows = %d, %v, want 6", left, err)
 	}
-	pending, err := db.ListBackupTombstones(ctx, 10)
+	pending, err := db.ListBackupTombstones(ctx, 0, 10)
 	if err != nil || len(pending) != 2 || pending[0].ObjectKey != "old-fail" || pending[1].ObjectKey != "run-old" {
 		t.Fatalf("tombstones = %+v, %v, want the two expired objects", pending, err)
 	}

@@ -167,7 +167,12 @@
     "sectionLabel": "Silenciamentos",
     "emptyTitle": "Nenhum silenciamento ativo",
     "emptyDescription": "Silencie um alerta pela linha dele, ou crie um silenciamento aqui para uma mudança planejada.",
-    "createdByWindow": "Manutenção programada"
+    "createdByWindow": "Manutenção programada",
+    "covers": "Regras de alerta que isto silencia agora: {{total}}",
+    "needsRoot": "Isto silencia mais do que os apps que você pode alterar, então exige a permissão root. Informe os apps que quer silenciar.",
+    "needsWrite": "Você só pode silenciar alertas de apps que pode alterar.",
+    "broad": "Amplo",
+    "windowNeedsRoot": "Uma janela para tudo ou para nós inteiros exige a permissão root."
   },
   "quietBadge": "Alertas silenciados",
   "linkedDomain": "Pertence à manutenção de {{domain}}. Altere por lá.",

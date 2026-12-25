@@ -101,6 +101,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesPendingSettings(prog, rest, stdout, stderr, lookupEnv)
 	case "pooler":
 		return runDatabasesPooler(prog, rest, stdout, stderr, lookupEnv)
+	case "collation":
+		return runDatabasesCollation(prog, rest, os.Stdin, stdout, stderr, lookupEnv)
 	case "extensions":
 		return runDatabasesExtensions(prog, rest, stdout, stderr, lookupEnv)
 	case "params":
@@ -137,6 +139,10 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesDiff(prog, rest, stdout, stderr, lookupEnv)
 	case "lint":
 		return runDatabasesLint(prog, rest, stdout, stderr)
+	case "sessions":
+		return runDatabasesSessions(prog, rest, stdout, stderr, lookupEnv)
+	case "unblock":
+		return runDatabasesUnblock(prog, rest, stdout, stderr, lookupEnv)
 	case "advisor":
 		return runDatabasesAdvisor(prog, rest, stdout, stderr, lookupEnv)
 	case "explorer":
@@ -199,6 +205,10 @@ func databasesUsage(prog string) string {
   %[1]s databases create [flags]     create a managed database
   %[1]s databases notes <name> [--description TEXT] [--notes-file F|-] [flags]  show or change a database's description and notes
   %[1]s databases create --interactive  guided, step-by-step creation
+  %[1]s databases sessions <name> [--blocked]  live sessions and who blocks whom (Postgres, MySQL, MariaDB)
+  %[1]s databases sessions cancel|end <name> <pid> [--yes --started T --statement ID]  stop a statement or a connection
+  %[1]s databases sessions timeouts <name> [--set k=v --expect k=old --yes]  timeouts that stop it returning
+  %[1]s databases unblock <name> [--yes --session PID --started T]  show the root blocker, then end it
   %[1]s databases connect --name N --engine E --host H [flags]  connect an existing database where it is, no data moved (--password-stdin, --test)
   %[1]s databases connect --url-stdin | --url CONNECTION_STRING [--name N] [--save-anyway] [--test]  connect a hosted database (Neon, RDS, Supabase, Atlas, ...) from its connection string; tested before it is saved
   %[1]s databases connect <name> [--user U] [--launch] [flags]  tunnel to a managed database, print a connection string, optionally start psql, mysql or redis-cli
@@ -249,7 +259,7 @@ func databasesUsage(prog string) string {
   %[1]s databases public-access clear <name> [flags]  return a database to internal-network-only
   %[1]s databases credentials <name> [flags]  print the owner password (owner only, audited)
   %[1]s databases users list|create|rotate|disable|enable|delete <name> ...  manage database logins
-  %[1]s databases rotate-password <name> [--dry-run|--status|--every-days N] [flags]  rotate the owner password, restart linked apps
+  %[1]s databases rotate-password <name> [--link-copies] [--leave-copies] [--dry-run|--status|--every-days N] [flags]  rotate the owner password, restart linked apps
   %[1]s databases access temp|list|revoke|who|grant <name> ...  temporary credentials and who can access
   %[1]s databases network show|allow|deny|make-private|scope|tls <name> ...  reachability, allowed sources, scope, TLS
   %[1]s databases engine-stats <name> [flags]  live counts for a search engine or Memcached database
@@ -268,6 +278,7 @@ func databasesUsage(prog string) string {
   %[1]s databases set-version <name> <version> [flags]  minor or patch image change, same data
   %[1]s databases major-upgrade <name> --version V [flags]  guarded Postgres, MySQL or MariaDB major upgrade with rollback snapshot
   %[1]s databases major-upgrades <name> [flags]  list a database's major upgrade attempts
+  %[1]s databases collation check|fix|stop <name> [flags]   Find and rebuild text indexes after the image's base system changed
   %[1]s databases extensions list|enable|disable <name> [ext] [flags]  PostgreSQL extensions (vector, postgis, pg_trgm)
   %[1]s databases major-upgrade-rollback <name> <id> [flags]  restore the pre-upgrade data
   %[1]s databases major-upgrade-discard <name> <id> [flags]  delete a rollback snapshot to free disk

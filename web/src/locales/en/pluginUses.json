@@ -1,0 +1,54 @@
+{
+  "title": {
+    "disable": "Disable {{name}}?",
+    "remove": "Remove {{name}}?"
+  },
+  "subtitle": {
+    "disable": "The plugin stops and keeps its approval.",
+    "remove": "The plugin is stopped and deleted."
+  },
+  "loading": "Checking what uses it",
+  "none": "Nothing found that uses this plugin.",
+  "notChecked": "Could not check: {{list}}",
+  "source": {
+    "channels": "notification channels",
+    "rules": "alert rules",
+    "deploy_targets": "deploy notices",
+    "routes": "alert routes",
+    "on_call": "on-call schedules",
+    "dns": "DNS setting",
+    "servers": "servers",
+    "panels": "dashboard panels"
+  },
+  "channel": "Channel {{name}} stops delivering",
+  "channelOff": "Channel {{name}} (turned off)",
+  "move": "Move to another channel",
+  "rule": "Alert rule {{name}} of {{app}}",
+  "deploy": "Deploy notices of {{app}}",
+  "route": "Alert route {{name}}",
+  "onCall": "On-call schedule {{name}}",
+  "onCallNote": "Moving the channel does not change on-call schedules. Edit those in On-call.",
+  "deviceLogin": "Sign-in approval notices",
+  "inlineRule": "Alert rule {{name}} of {{app}} sends through this plugin. Give it another channel.",
+  "dns": "DNS records are written through this plugin.",
+  "useBuiltinDns": "Use built-in DNS",
+  "server": "Server {{name}} was created by this plugin, {{status}}, last confirmed {{at}}. Delete it first, or keep the plugin.",
+  "openServer": "Open server",
+  "openServers": "Open servers",
+  "panels": "Dashboard panels that go away: {{list}}",
+  "cancel": "Cancel",
+  "confirm": {
+    "disable": "Disable plugin",
+    "remove": "Remove plugin"
+  },
+  "anyway": {
+    "disable": "Disable anyway",
+    "remove": "Remove anyway"
+  },
+  "done": {
+    "disable": "{{name}} disabled",
+    "remove": "{{name}} removed"
+  },
+  "unreadable": "Could not read what uses this plugin, so something may still depend on it.",
+  "retry": "Try again"
+}

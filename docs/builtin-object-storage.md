@@ -61,6 +61,40 @@ The command first shows a plan: new files, files that would be replaced, files l
 - A file whose size or modification time changed after the plan is not replaced. The bucket is listed once more after you confirm, so a change made while the upload runs is not seen. A change within the same timestamp and of the same size is not seen either.
 - A full quota stops the upload. A file that is too large is reported and the others are still copied. Either way the command exits nonzero and names what was not copied. Running it again is safe.
 
+## Unfinished uploads
+
+A large file is uploaded in parts. If the app stops before the last part, the parts stay in the bucket and are charged, but no file appears and the stored size does not count them.
+
+```bash
+levelrail-cli storage buckets unfinished
+levelrail-cli storage buckets unfinished remove <id> --older-than 7d --dry-run
+levelrail-cli storage buckets unfinished remove <id> --older-than 7d
+```
+
+In the dashboard, open a bucket (**Open** in the built-in storage list, or **Browse** on an app) and choose Find unfinished uploads. You see the list before anything is removed.
+
+- Age is measured from the last part received. An upload that is still running and is removed is stopped and must start again.
+- Only uploads under the bucket's own prefix are listed or removed, and only the ones named in the confirmation.
+- An upload that received data within the minimum age, or whose parts cannot be read, is not removed. The setting `bucket_unfinished.min_age` defaults to 7 days and cannot go below 1 day. `bucket_unfinished.list_max` limits how many are read at once.
+- A provider that does not answer this call shows "not supported here".
+- Some S3 compatible servers, MinIO among them, list unfinished uploads only when asked for one exact file name. On those an empty list does not prove there are none.
+- Agent tokens cannot remove uploads. Listing them follows the same rule as listing files: an agent without production access is refused.
+- Backup destinations have their own storage check.
+
+## Webhooks
+
+A bucket can send a signed HTTP call when a file is uploaded or deleted. Failed deliveries can be sent again once the receiver is fixed.
+
+In the dashboard, choose **Browse files** on the bucket, find **Webhooks**, open **Deliveries** on the webhook and choose **Resend failed deliveries**.
+
+```bash
+levelrail-cli storage buckets webhooks list <bucket-id>
+levelrail-cli storage buckets webhooks deliveries <bucket-id> <webhook-id>
+levelrail-cli storage buckets webhooks resend <bucket-id> <webhook-id>
+```
+
+`resend` asks before it queues anything (`--yes` skips the question) and says how many deliveries it queued. The receiver may have handled a delivery before it was recorded as failed, so make it safe to receive one twice.
+
 ## Turn it off
 
 ```bash

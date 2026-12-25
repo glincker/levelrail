@@ -34,6 +34,8 @@ type Plugin struct {
 	LastError          string          `json:"last_error"`
 	// EgressMode is "proxy" when declared hosts are enforced, "open" when they are not.
 	EgressMode string `json:"egress_mode"`
+	// NeedsSettings lists required settings that are still empty.
+	NeedsSettings []string `json:"needs_settings"`
 }
 
 // PluginPanel is a read-only card a plugin contributes through its manifest.

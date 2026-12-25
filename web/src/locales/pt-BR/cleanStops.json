@@ -1,0 +1,50 @@
+{
+  "title": "Paradas limpas",
+  "loadError": "Não foi possível carregar os resultados de parada: {{error}}",
+  "state": {
+    "forced": "Encerrado à força em {{forced}} das últimas {{stops}} paradas.",
+    "clean": "A última parada foi limpa.",
+    "no_data": "Nenhuma parada registrada ainda.",
+    "not_measured": "Não medido neste servidor."
+  },
+  "reason": {
+    "no_handler": "O app não trata o sinal de parada. Ele precisa de um pequeno processo init.",
+    "slow_handler": "O app precisa de mais tempo para parar do que recebe. Uma espera maior deixa os deploys mais longos.",
+    "shell_wrapper": "Um shell executa o comando de início e não repassa o sinal de parada. Coloque exec antes do último comando.",
+    "unknown": "O motivo não é conhecido, então nada é alterado automaticamente.",
+    "init_first": "O app não parou quando solicitado. Como primeiro processo ele pode ignorar o sinal, então um pequeno processo init é tentado primeiro.",
+    "unmeasured": "A espera maior ainda não foi medida. Reinicie ou faça o deploy do app primeiro."
+  },
+  "plan": {
+    "init": "Processo init: de {{from}} para {{to}}. O app reinicia para medir.",
+    "stop_timeout": "Espera de parada: de {{from}} s para {{to}} s. O app reinicia para medir."
+  },
+  "fix": "Corrigir e verificar",
+  "checking": "Verificando a próxima parada",
+  "check": {
+    "checking": "Verificando a próxima parada",
+    "fixed": "Parou corretamente em {{seconds}} s.",
+    "put_back": "Ainda foi encerrado à força, então o valor antigo foi restaurado.",
+    "kept": "A nova configuração foi salva, mas a verificação não terminou.",
+    "failed": "A verificação falhou. Veja a linha do tempo do app."
+  },
+  "confirm": {
+    "title": "Corrigir e reiniciar {{app}}?",
+    "replacements": "O contêiner é substituído duas vezes, três se o valor antigo for restaurado.",
+    "downtime": "Um app com uma única réplica fica indisponível enquanto é substituído."
+  },
+  "list": {
+    "title": "Como os apps param",
+    "loading": "Carregando como os apps param",
+    "retry": "Tentar novamente",
+    "empty": "Nenhum app para mostrar ainda.",
+    "forced": "Forçado na última parada ({{forced}} de {{stops}})",
+    "clean": "Limpa",
+    "no_data": "Nenhuma parada registrada",
+    "not_measured": "Não medido",
+    "seconds": "{{seconds}} s",
+    "fix": "Corrigir no app",
+    "fixName": "Corrigir como {{app}} para",
+    "showMore": "Mostrar mais {{count}}"
+  }
+}

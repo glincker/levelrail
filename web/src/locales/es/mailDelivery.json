@@ -1,0 +1,126 @@
+{
+  "title": "Entrega",
+  "unreadable": "No se pudo leer la cola de correo, así que no se sabe si hay correo atascado.",
+  "readAgain": "Leer de nuevo",
+  "needsWrite": "Tu rol no puede actuar sobre la cola de correo.",
+  "needsRoot": "Solo un administrador de la instancia puede cambiar registros DNS aquí.",
+  "nothingStuck": "No hay mensajes atascados.",
+  "stuck": "{{total}} atascados, agrupados por causa.",
+  "truncated": "Solo se leyeron los primeros {{total}} mensajes.",
+  "checkNow": "Comprobar ahora",
+  "checking": "Comprobando",
+  "follow": "{{left}} salieron de la cola, {{failed}} fallaron otra vez, {{open}} aún se están enviando.",
+  "wentWrong": "{{target}} estaba bien y ahora está mal.",
+  "messages": "{{total}} atascados",
+  "held": "{{total}} retenidos",
+  "to": "Para {{domains}}.",
+  "since": "En espera desde {{time}}.",
+  "lastTry": "Último intento para {{total}}: tras otro fallo vuelven al remitente.",
+  "retryFrom": "Reenviado hace poco. Próximo reintento desde {{time}}.",
+  "findFix": "Buscar la solución",
+  "sendAgain": "Reenviar {{total}}",
+  "sendLastTry": "Enviar {{total}} por última vez",
+  "sendAgainFor": "{{cause}}: reenviar {{total}}",
+  "giveUp": "Descartar {{total}}",
+  "giveUpFor": "{{cause}}: descartar {{total}}",
+  "answers": "Respuestas de los servidores receptores",
+  "neverChecked": "Los registros DNS, el nombre inverso y el puerto 25 aún no se han comprobado.",
+  "checkedAt": "Comprobado {{time}}.",
+  "partial": "No se comprobaron todos los dominios de envío.",
+  "fixDns": "Corregir los registros DNS de {{domain}}",
+  "setReverse": "Configura el nombre inverso de {{address}} como:",
+  "copy": "Copiar",
+  "close": "Cerrar",
+  "cancel": "Cancelar",
+  "reading": "Leyendo",
+  "cause": {
+    "port_blocked": {
+      "title": "Servidor receptor inaccesible",
+      "next": "Comprueba el puerto 25. Si está bloqueado, pide a tu proveedor que lo abra."
+    },
+    "reverse_name": {
+      "title": "Nombre inverso ausente o incorrecto",
+      "next": "Configura el nombre DNS inverso en la empresa que aloja el servidor y reenvía."
+    },
+    "spf": {
+      "title": "Remitente no confirmado (SPF)",
+      "next": "El receptor no pudo confirmar que este servidor puede enviar por el dominio. Añade los registros DNS que faltan y reenvía."
+    },
+    "dkim": {
+      "title": "Firma rechazada (DKIM)",
+      "next": "Añade el registro DKIM y reenvía."
+    },
+    "dmarc": {
+      "title": "Regla del dominio no cumplida (DMARC)",
+      "next": "Corrige SPF y DKIM del dominio de envío y reenvía."
+    },
+    "block_list": {
+      "title": "Dirección del servidor en una lista de bloqueo",
+      "next": "Pide a la lista indicada en la respuesta que retire la dirección y reenvía."
+    },
+    "greylisting": {
+      "title": "El receptor pide volver más tarde",
+      "next": "No hay nada que hacer: el próximo intento suele funcionar."
+    },
+    "unknown_address": {
+      "title": "La dirección no existe",
+      "next": "Revisa la dirección con el remitente o descarta el mensaje."
+    },
+    "mailbox_full": {
+      "title": "Buzón lleno",
+      "next": "Espera a que el destinatario libere espacio o descarta el mensaje."
+    },
+    "certificate": {
+      "title": "Falló la conexión segura",
+      "next": "Lee la respuesta: un certificado o una regla de cifrado no encaja."
+    },
+    "rate_limit": {
+      "title": "El receptor limita este servidor",
+      "next": "Envía menos correo durante un tiempo. El servidor de correo reintenta solo."
+    },
+    "unknown": {
+      "title": "Otra respuesta",
+      "next": "Lee la respuesta del servidor receptor."
+    }
+  },
+  "drop": {
+    "title": "Descartar mensajes",
+    "subtitle": "Esto no se puede deshacer.",
+    "warning": "Se quitan {{total}} mensajes de la cola. Cada remitente recibe un aviso de fallo.",
+    "skipped": "{{total}} ya no están atascados y quedan como están.",
+    "done": "Se descartaron {{total}} mensajes. El servidor de correo avisa a cada remitente."
+  },
+  "dns": {
+    "subtitle": "Compara los valores antiguos y nuevos antes de aplicarlos.",
+    "apply": "Aplicar registros",
+    "applied": "{{total}} registros escritos. El DNS puede tardar en llegar a los receptores.",
+    "nothing": "Los registros de la zona ya son correctos.",
+    "old": "Antiguo",
+    "new": "Nuevo",
+    "replace": "Reemplazar el valor antiguo",
+    "undelegated": "Este dominio aún no usa este proveedor de DNS, así que los registros no se verán.",
+    "sendDomain": "{{cause}}: reenviar el correo de {{domain}}",
+    "action": {
+      "add": "Añadir",
+      "unchanged": "Sin cambios",
+      "replace": "Reemplazar",
+      "refused": "Necesita tu confirmación"
+    }
+  },
+  "status": {
+    "pass": "Correcto",
+    "warn": "Revisar",
+    "fail": "Incorrecto",
+    "unknown": "No se sabe",
+    "skipped": "Omitido"
+  },
+  "check": {
+    "mx": "Registro MX",
+    "spf": "Registro SPF",
+    "dkim": "Registro DKIM",
+    "dmarc": "Registro DMARC",
+    "reverse_name": "Nombre inverso",
+    "port25": "Puerto 25",
+    "block_list": "Lista de bloqueo"
+  }
+}

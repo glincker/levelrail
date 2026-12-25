@@ -42,7 +42,7 @@ func featureForPath(p string) (experimental.Feature, bool) {
 		return experimental.GlobalEnvironments, true
 	case strings.HasPrefix(p, "/api/v1/resource-advisor/"):
 		return experimental.ResourceAdvisor, true
-	case p == "/api/v1/plugins" || strings.HasPrefix(p, "/api/v1/plugins/"), p == "/api/v1/plugin-keys" || strings.HasPrefix(p, "/api/v1/plugin-keys/"), p == "/api/v1/plugin-panels", p == "/api/v1/plugin-marketplace" || strings.HasPrefix(p, "/api/v1/plugin-marketplace/"):
+	case p == "/api/v1/plugins" || strings.HasPrefix(p, "/api/v1/plugins/"), p == "/api/v1/plugin-keys" || strings.HasPrefix(p, "/api/v1/plugin-keys/"), p == "/api/v1/plugin-panels", p == "/api/v1/plugin-channel-kinds", strings.HasPrefix(p, "/api/v1/plugin-uses/"), strings.HasPrefix(p, "/api/v1/plugin-config/"), strings.HasPrefix(p, "/api/v1/plugin-diagnostics/"), p == "/api/v1/plugin-marketplace" || strings.HasPrefix(p, "/api/v1/plugin-marketplace/"):
 		return experimental.Plugins, true
 	case strings.HasPrefix(p, "/api/v1/mail/"):
 		return experimental.Mail, true

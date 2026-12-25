@@ -314,6 +314,9 @@ func (rt *Router) handleCreateNotificationChannel(w http.ResponseWriter, r *http
 	}
 
 	if err := rt.notificationChannels.SaveNotificationChannel(r.Context(), channel); err != nil {
+		if writeChannelCredentialError(w, err) {
+			return
+		}
 		rt.internalError(w, "api: create notification channel failed", err, slog.String("id", id))
 		return
 	}
@@ -358,6 +361,10 @@ func (rt *Router) handleUpdateNotificationChannel(w http.ResponseWriter, r *http
 	if req.NotifyURL != existing.NotifyURL && req.NotifyURL == redactNotifyTarget(existing.Kind, existing.NotifyURL) {
 		req.NotifyURL = existing.NotifyURL
 	}
+	if handsCredentialToPlugin(*existing, req) {
+		writeError(w, http.StatusBadRequest, alerting.ErrChannelCredentialRequired.Error())
+		return
+	}
 	setupChanged := chatApprovalSetupChanged(*existing, req)
 	if (setupChanged || chatApprovalScopeChanged(*existing, req)) && !rt.requireRootForChatApprovals(w, r) {
 		return
@@ -382,6 +389,9 @@ func (rt *Router) handleUpdateNotificationChannel(w http.ResponseWriter, r *http
 	}
 
 	if err := rt.notificationChannels.SaveNotificationChannel(r.Context(), channel); err != nil {
+		if writeChannelCredentialError(w, err) {
+			return
+		}
 		rt.internalError(w, "api: update notification channel failed", err, slog.String("id", id))
 		return
 	}
@@ -602,6 +612,27 @@ func (rt *Router) handleListNotificationDeliveries(w http.ResponseWriter, r *htt
 }
 
 const chatApprovalsRootMsg = "setting up chat approvals needs the root ability: anyone in the channel can approve a protected deploy"
+
+// writeChannelCredentialError answers a save the caller can put right, and reports whether it did.
+func writeChannelCredentialError(w http.ResponseWriter, err error) bool {
+	for _, known := range []error{alerting.ErrChannelCredentialRequired, alerting.ErrPluginNotInstalled, alerting.ErrChannelSecretsUnavailable} {
+		if errors.Is(err, known) {
+			writeError(w, http.StatusBadRequest, known.Error())
+			return true
+		}
+	}
+	return false
+}
+
+// handsCredentialToPlugin is true when a change to, from or between plugin kinds asks to keep the stored credential.
+// The store enforces the same rule; this answers before the other checks.
+func handsCredentialToPlugin(existing alerting.NotificationChannel, req createNotificationChannelRequest) bool {
+	kind := alerting.NotifyKind(req.Kind)
+	if kind == alerting.NotifyWebpush || !alerting.CrossesPlugin(existing.Kind, kind) {
+		return false
+	}
+	return alerting.IsMaskedNotifyTarget(req.NotifyURL) || (req.NotifyURL != "" && req.NotifyURL == existing.NotifyURL)
+}
 
 // chatApprovalSetupChanged is true when an update turns interactive approvals
 // on, replaces its secret, or repoints a channel that already has them on.

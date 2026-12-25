@@ -169,6 +169,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runBackupAlias(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore":
 		return runRestoreAlias(prog, args[1:], stdout, stderr, lookupEnv)
+	case "errors":
+		return runFleetErrors(prog, args[1:], stdout, stderr, lookupEnv)
 	case "incidents":
 		return runIncidents(prog, args[1:], stdout, stderr, lookupEnv)
 	case "analysis":
@@ -672,6 +674,7 @@ Usage:
   %[1]s preview status|enable|disable|capture|prune <app> [flags]   deploy preview screenshots (opt-in per app)
   %[1]s previews list|delete|extend|settings|approve [flags]   per pull request preview environments
   %[1]s deployments list|summary|watch [flags]   deploys across all apps, filterable, with live stream
+  %[1]s errors list|causes|resolve|ignore [flags]   errors of all apps, grouped by shared cause
   %[1]s environments list|create|update|delete [flags]   instance-wide dev, test, uat, production and custom environments
   %[1]s apps move-env <name> <environment-id> [--confirm]   move an app to another environment
   %[1]s databases move-env <name> <environment-id> [--confirm]   move a database to another environment
@@ -681,7 +684,7 @@ Usage:
   %[1]s cloudflare-tunnel get|set|disconnect [flags]   expose the control plane through a Cloudflare Tunnel
   %[1]s tailscale status|connect|serve|unserve|disconnect [flags]   reach the dashboard and apps over your tailnet
   %[1]s vault get|set|disconnect [flags]               configure resolving app secrets from an external HashiCorp Vault
-  %[1]s channels list|create|delete|test [flags]           manage notification channels (Slack, Discord, Telegram, email, Pushover, webhook)
+  %[1]s channels list|create|delete|test|kinds [flags]          manage notification channels (Slack, Discord, Telegram, email, Pushover, webhook)
   %[1]s push-subscriptions list|revoke [flags]             list or revoke registered browser push subscriptions
   %[1]s alerts silences|silence|maintenance|history        mute alerts, schedule maintenance windows, review alert history
   %[1]s status-page get|set|preview|components|incidents    manage the opt-in public status page

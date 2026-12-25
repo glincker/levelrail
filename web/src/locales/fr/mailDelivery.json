@@ -1,0 +1,126 @@
+{
+  "title": "Livraison",
+  "unreadable": "La file d'attente n'a pas pu être lue : on ne sait pas si des messages sont bloqués.",
+  "readAgain": "Relire",
+  "needsWrite": "Votre rôle ne permet pas d'agir sur la file d'attente.",
+  "needsRoot": "Seul un administrateur de l'instance peut modifier les enregistrements DNS ici.",
+  "nothingStuck": "Aucun message n'est bloqué.",
+  "stuck": "{{total}} bloqués, regroupés par cause.",
+  "truncated": "Seuls les {{total}} premiers messages ont été lus.",
+  "checkNow": "Vérifier maintenant",
+  "checking": "Vérification",
+  "follow": "{{left}} ont quitté la file, {{failed}} ont encore échoué, {{open}} sont en cours d'envoi.",
+  "wentWrong": "{{target}} était correct et ne l'est plus.",
+  "messages": "{{total}} bloqués",
+  "held": "{{total}} retenus",
+  "to": "Vers {{domains}}.",
+  "since": "En attente depuis {{time}}.",
+  "lastTry": "Dernier essai pour {{total}} : après un nouvel échec, ils retournent à l'expéditeur.",
+  "retryFrom": "Renvoyé il y a peu. Prochain essai à partir de {{time}}.",
+  "findFix": "Trouver la solution",
+  "sendAgain": "Renvoyer {{total}}",
+  "sendLastTry": "Envoyer {{total}} une dernière fois",
+  "sendAgainFor": "{{cause}} : renvoyer {{total}}",
+  "giveUp": "Abandonner {{total}}",
+  "giveUpFor": "{{cause}} : abandonner {{total}}",
+  "answers": "Réponses des serveurs destinataires",
+  "neverChecked": "Les enregistrements DNS, le nom inverse et le port 25 n'ont pas encore été vérifiés.",
+  "checkedAt": "Vérifié {{time}}.",
+  "partial": "Tous les domaines d'envoi n'ont pas été vérifiés.",
+  "fixDns": "Corriger les enregistrements DNS de {{domain}}",
+  "setReverse": "Définir le nom inverse de {{address}} sur :",
+  "copy": "Copier",
+  "close": "Fermer",
+  "cancel": "Annuler",
+  "reading": "Lecture",
+  "cause": {
+    "port_blocked": {
+      "title": "Serveur destinataire injoignable",
+      "next": "Vérifiez le port 25. S'il est bloqué, demandez à votre hébergeur de l'ouvrir."
+    },
+    "reverse_name": {
+      "title": "Nom inverse absent ou incorrect",
+      "next": "Définissez le nom DNS inverse chez l'hébergeur du serveur, puis renvoyez."
+    },
+    "spf": {
+      "title": "Expéditeur non confirmé (SPF)",
+      "next": "Le destinataire n'a pas pu confirmer que ce serveur peut envoyer pour le domaine. Ajoutez les enregistrements DNS manquants, puis renvoyez."
+    },
+    "dkim": {
+      "title": "Signature refusée (DKIM)",
+      "next": "Ajoutez l'enregistrement DKIM, puis renvoyez."
+    },
+    "dmarc": {
+      "title": "Règle du domaine non respectée (DMARC)",
+      "next": "Corrigez SPF et DKIM du domaine d'envoi, puis renvoyez."
+    },
+    "block_list": {
+      "title": "Adresse du serveur sur une liste de blocage",
+      "next": "Demandez à la liste citée dans la réponse de retirer l'adresse, puis renvoyez."
+    },
+    "greylisting": {
+      "title": "Le destinataire demande de revenir plus tard",
+      "next": "Rien à faire : le prochain essai aboutit en général."
+    },
+    "unknown_address": {
+      "title": "L'adresse n'existe pas",
+      "next": "Vérifiez l'adresse avec l'expéditeur ou abandonnez le message."
+    },
+    "mailbox_full": {
+      "title": "Boîte pleine",
+      "next": "Attendez que le destinataire libère de la place ou abandonnez le message."
+    },
+    "certificate": {
+      "title": "Échec de la connexion sécurisée",
+      "next": "Lisez la réponse : un certificat ou une règle de chiffrement ne convient pas."
+    },
+    "rate_limit": {
+      "title": "Le destinataire limite ce serveur",
+      "next": "Envoyez moins de messages pendant un moment. Le serveur de messagerie réessaie seul."
+    },
+    "unknown": {
+      "title": "Autre réponse",
+      "next": "Lisez la réponse du serveur destinataire."
+    }
+  },
+  "drop": {
+    "title": "Abandonner des messages",
+    "subtitle": "Cette action est définitive.",
+    "warning": "{{total}} messages sont retirés de la file. Chaque expéditeur reçoit un avis d'échec.",
+    "skipped": "{{total}} ne sont plus bloqués et restent inchangés.",
+    "done": "{{total}} messages abandonnés. Le serveur de messagerie prévient chaque expéditeur."
+  },
+  "dns": {
+    "subtitle": "Comparez les anciennes et nouvelles valeurs avant de les appliquer.",
+    "apply": "Appliquer",
+    "applied": "{{total}} enregistrements écrits. Le DNS peut mettre du temps à atteindre les destinataires.",
+    "nothing": "Les enregistrements de la zone sont déjà corrects.",
+    "old": "Ancien",
+    "new": "Nouveau",
+    "replace": "Remplacer l'ancienne valeur",
+    "undelegated": "Ce domaine n'utilise pas encore ce fournisseur DNS : les enregistrements ne seront pas visibles.",
+    "sendDomain": "{{cause}} : renvoyer les messages de {{domain}}",
+    "action": {
+      "add": "Ajouter",
+      "unchanged": "Inchangé",
+      "replace": "Remplacer",
+      "refused": "Demande votre accord"
+    }
+  },
+  "status": {
+    "pass": "OK",
+    "warn": "À vérifier",
+    "fail": "Incorrect",
+    "unknown": "Inconnu",
+    "skipped": "Ignoré"
+  },
+  "check": {
+    "mx": "Enregistrement MX",
+    "spf": "Enregistrement SPF",
+    "dkim": "Enregistrement DKIM",
+    "dmarc": "Enregistrement DMARC",
+    "reverse_name": "Nom inverse",
+    "port25": "Port 25",
+    "block_list": "Liste de blocage"
+  }
+}

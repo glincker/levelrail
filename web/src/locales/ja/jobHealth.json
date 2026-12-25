@@ -1,0 +1,64 @@
+{
+  "title": "ジョブの状態",
+  "summary_zero": "変更が必要なジョブはありません。",
+  "summary_one": "確認が必要な制限や実行時間があるジョブが {{count}} 件あります。",
+  "summary_other": "確認が必要な制限や実行時間があるジョブが {{count}} 件あります。",
+  "review": "確認する",
+  "allApps": "すべてのアプリ",
+  "dialogTitleApp": "{{app}} のジョブの状態",
+  "dialogTitleAll": "すべてのアプリのジョブの状態",
+  "dialogSubtitle": "提案は記録された実行のみに基づきます。変更には {{count}} 件以上の実行が必要で、次の実行から適用されます。",
+  "loading": "実行履歴を読み込んでいます...",
+  "allFit": "記録された実行からは、変更すべき点はありません。",
+  "basis": "{{since}} 以降の {{count}} 件の実行が根拠です。95% が {{p95}} 以内に終了しました。",
+  "declared": "このジョブは app.yaml で宣言されています。そちらで変更してください。",
+  "apply": "適用",
+  "applyAndRun": "適用して今すぐ実行",
+  "undo": "元に戻す",
+  "runStarted": "実行を開始しました。",
+  "mib": "{{value}} MiB",
+  "defaultTimeout": "既定値 ({{value}})",
+  "off": "オフ",
+  "policy": {
+    "allow": "重複を許可",
+    "forbid": "実行中はスキップ",
+    "replace": "実行中のものを置き換え",
+    "queue": "キューに追加",
+    "queue-one": "1件だけキューに追加"
+  },
+  "field": {
+    "timeout_seconds": "タイムアウト",
+    "concurrency_policy": "実行の重複",
+    "memory_limit_mb": "メモリ上限",
+    "warn_after_seconds": "この時間を超えたら警告"
+  },
+  "finding": {
+    "out_of_memory": "ランタイムがメモリ超過でこのジョブを強制終了しました (最近 {{kills}} 回)。",
+    "never_finishes": "タイムアウトに達し ({{timeouts}} 回)、完了に近づいたこともないため、時間を延ばしても解決しない可能性があります。",
+    "timeout_too_short": "完了できるジョブですが、タイムアウトで停止しました ({{timeouts}} 回)。成功した最長の実行は {{longest}} です。",
+    "longer_than_interval": "1回の実行は通常 {{median}} かかり、次の予定までの間隔を超えています。",
+    "overlaps_itself": "前の実行が終わらないうちに次の実行が始まりました ({{overlaps}} 回)。",
+    "slower_than_before": "最近の実行は以前より {{percent}}% 長くかかっています。",
+    "no_warning_set": "実行が異常に長い場合の警告が設定されていません。"
+  },
+  "note": {
+    "too_few_runs": "値を提案するには記録された実行が少なすぎます。",
+    "check_output": "最後の実行の出力を確認してください。",
+    "at_timeout_ceiling": "タイムアウトはすでにサーバーの上限です。",
+    "app_limit": "このジョブはアプリのメモリ上限を共有します。アプリ側の上限を変更してください。",
+    "server_memory_unknown": "サーバーのメモリ容量が不明なため、上限は提案しません。",
+    "at_server_limit": "このサーバーで1つのジョブが使える上限にすでに達しています。",
+    "choose_interval": "より長い間隔はご自身で選んでください。"
+  },
+  "status": {
+    "applied": "変更しました。",
+    "would_apply": "変更される予定です。",
+    "changed": "確認後にジョブが変更されたためスキップしました。",
+    "refused": "拒否されました。",
+    "not_found": "ジョブが見つかりません。",
+    "invalid": "有効な変更ではありません。",
+    "failed": "変更に失敗しました。"
+  },
+  "rowFailed": "このジョブの実行履歴を読み込めませんでした。",
+  "truncated": "一部のジョブは表示されていません。アプリを開くと確認できます。"
+}

@@ -77,7 +77,34 @@ func (rt *Router) handleGetDBSpace(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: database space report failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, rt.withSpaceParts(r.Context(), rep))
+	writeJSON(w, http.StatusOK, rt.withHistory(r.Context(), s, rt.withSpaceParts(r.Context(), rep)))
+}
+
+type historyUsageStore interface {
+	HistoryUsage(ctx context.Context, tables []store.RetentionTable) ([]store.HistoryTable, error)
+}
+
+// withHistory lists the history tables with the rule that cleans each. A failure leaves the list out.
+func (rt *Router) withHistory(ctx context.Context, s DBSpaceStore, rep store.DBSpace) store.DBSpace {
+	hs, ok := s.(historyUsageStore)
+	if !ok || rt.cleanup == nil {
+		return rep
+	}
+	rows, err := hs.HistoryUsage(ctx, cleanup.HistoryTables())
+	if err != nil {
+		rt.logger.Warn("api: history usage failed", slog.String("error", err.Error()))
+		return rep
+	}
+	for _, h := range rows {
+		h.Target = cleanup.HistoryTargetOf(h.Table)
+		mode, days, known := rt.cleanup.Policy(ctx, h.Target)
+		if !known {
+			continue
+		}
+		h.Mode, h.Days, h.Covered = string(mode), days, mode == cleanup.ModeOn && days > 0
+		rep.History = append(rep.History, h)
+	}
+	return rep
 }
 
 // handleCompactDB runs only on an explicit request and declines when too few pages are free.

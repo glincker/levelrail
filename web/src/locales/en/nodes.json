@@ -1273,6 +1273,7 @@
     "stealLine": "Steal {{steal}}",
     "alertsTitle": "CPU alerts",
     "alertsHint": "Built-in alerts cover every server and app. Switch one off to disable it.",
+    "alertsRootOnly": "Only a root account can change these alerts.",
     "alertsError": "Could not load the built-in alerts.",
     "alertsNone": "No built-in CPU alerts exist on this server.",
     "allAlerts": "All alerts",

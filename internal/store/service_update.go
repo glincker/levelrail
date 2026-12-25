@@ -125,6 +125,9 @@ func (db *DB) UpdateServiceVolumes(ctx context.Context, name string, volumes []S
 	if volumes == nil {
 		volumes = []ServiceVolume{}
 	}
+	if err := db.CheckNewServiceVolumes(ctx, name, volumes); err != nil {
+		return err
+	}
 	return db.updateServiceJSONColumn(ctx, name, "volumes", `
 		UPDATE desired_services SET volumes = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
 	`, volumes)
@@ -484,7 +487,17 @@ func (db *DB) UpdateServiceMaintenanceHold(ctx context.Context, name, hold strin
 // DeleteDesiredService's own doc comment describes for delete.
 func (db *DB) UpdateServiceSuspended(ctx context.Context, name string, suspended bool) error {
 	query := `UPDATE desired_services SET suspended = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`
+	held := !suspended && !isVolumeWorkStart(ctx)
+	if held {
+		// Every start ends here, so none can run on a volume that is being replaced or was left half filled.
+		query += ` AND NOT (suspended = 1 AND ` + startHeldByVolumeWork + `)`
+	}
 	if err := db.updateServiceRow(ctx, "update suspended", name, query, suspended, name); err != nil {
+		if held && errors.Is(err, ErrServiceNotFound) {
+			if why, herr := db.VolumeWorkStartHold(ctx, name); herr != nil || why != "" {
+				return errors.Join(fmt.Errorf("%w: %s", ErrStartHeldByVolumeWork, why), herr)
+			}
+		}
 		return err
 	}
 	// Any plain stop ends a nap: only SuspendServiceForNap arms one.
@@ -496,8 +509,11 @@ func (db *DB) UpdateServiceSuspended(ctx context.Context, name string, suspended
 	if !suspended {
 		// Resuming creates fresh containers, so env_dirty clears. Only a dirty row is
 		// written: naming the column bumps rev, which would make every wake a new release.
-		if _, err := db.ExecContext(ctx, `UPDATE desired_services SET env_dirty = 0 WHERE name = ? AND env_dirty = 1`, name); err != nil {
+		if _, err := db.ExecContext(ctx, clearEnvDirtyOnStart, name); err != nil {
 			return fmt.Errorf("store: clear env dirty for %q: %w", name, err)
+		}
+		if err := db.EndInterruptedWork(ctx, name); err != nil {
+			return err
 		}
 		if err := db.keepStartedAppExpiry(ctx, name); err != nil {
 			return err

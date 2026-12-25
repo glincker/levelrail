@@ -49,6 +49,8 @@ type Store interface {
 	GetEventDelivery(ctx context.Context, id string) (store.EventWebhookDelivery, error)
 	ListDueEventDeliveries(ctx context.Context, now string, limit int) ([]store.EventWebhookDelivery, error)
 	ListEventDeliveries(ctx context.Context, webhookID string, limit int) ([]store.EventWebhookDelivery, error)
+	ListDueEventWebhookIDs(ctx context.Context, now string) ([]string, error)
+	ListDueEventDeliveriesFor(ctx context.Context, webhookID, now string, limit int) ([]store.EventWebhookDelivery, error)
 	DeleteEventDeliveriesOlderThan(ctx context.Context, cutoff string) (int64, error)
 }
 
@@ -87,6 +89,7 @@ type Service struct {
 	client  *http.Client
 	intake  chan Event
 	dropped atomic.Int64
+	lanes   lanes
 }
 
 // NewService builds a Service. Call Run to start delivery.
@@ -135,14 +138,17 @@ func (s *Service) Run(ctx context.Context) {
 	defer tick.Stop()
 	prune := time.NewTicker(time.Hour)
 	defer prune.Stop()
+	defer s.lanes.wg.Wait()
 	for {
 		select {
 		case <-ctx.Done():
+			s.drainIntake(ctx)
 			return
 		case e := <-s.intake:
-			s.fanOut(ctx, e)
+			// Once taken off the buffer it must be queued, even if shutdown has begun.
+			s.fanOut(context.WithoutCancel(ctx), e)
 		case <-tick.C:
-			s.deliverDue(ctx)
+			s.dispatch(ctx)
 		case <-prune.C:
 			retention := s.d.Config.Retention
 			if s.d.RetentionDays != nil {
@@ -254,21 +260,8 @@ func Backoff(cfg Config, attempts int) time.Duration {
 	return backoff.Exponential(cfg.BackoffBase, cfg.BackoffMax, attempts)
 }
 
-func (s *Service) deliverDue(ctx context.Context) {
-	due, err := s.d.Store.ListDueEventDeliveries(ctx, store.FormatAuditTime(s.d.Now()), s.d.Config.BatchSize)
-	if err != nil {
-		s.d.Logger.Warn("eventhook: list due deliveries", slog.String("error", err.Error()))
-		return
-	}
-	for _, dl := range due {
-		if ctx.Err() != nil {
-			return
-		}
-		s.attempt(ctx, dl)
-	}
-}
-
-func (s *Service) attempt(ctx context.Context, dl store.EventWebhookDelivery) {
+// attempt sends one delivery, records the result and reports whether the receiver accepted it.
+func (s *Service) attempt(ctx context.Context, dl store.EventWebhookDelivery) bool {
 	w, err := s.d.Store.GetEventWebhook(ctx, dl.WebhookID)
 	status, sendErr := 0, err
 	began := time.Now()
@@ -294,6 +287,7 @@ func (s *Service) attempt(ctx context.Context, dl store.EventWebhookDelivery) {
 		// is re-sent with the same event id so the receiver can dedupe.
 		s.d.Logger.Warn("eventhook: record delivery result", slog.String("delivery", dl.ID), slog.String("error", err.Error()))
 	}
+	return dl.State == store.EventDeliveryDelivered
 }
 
 func (s *Service) logAttempt(ctx context.Context, dl store.EventWebhookDelivery, status int, sendErr error, took time.Duration) {

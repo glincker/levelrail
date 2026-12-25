@@ -196,7 +196,10 @@ func orgProbe(rt *Router, paths []string, mutate func(*http.Request)) map[string
 // orgInstanceFamilies are route families only the instance can use: a tenant
 // answers 403 (TestTeamAuthzMatrix_TenantInstanceRoutesClosed proves it).
 // A new family must be added here after its tenant stance is reviewed.
+// event-webhook-intake and the plugin families are settings of the whole instance, no tenant has any.
+// schedules and stops are fleet lists: a member of only another team gets no instance route, and rows are limited to the apps the caller may read.
 var orgInstanceFamilies = strings.Fields(`
+event-webhook-intake plugin-uses plugin-config plugin-diagnostics plugin-channel-kinds
 addons agent-activity agent-update agents ai alert-defaults auth-engine bootstrap-scripts docker loki size-presets oncall deploy-freezes aws cloudflare hetzner digitalocean hubs alert-history alert-maintenance-windows alert-routes alert-silences alert-templates analysis app-types apply apps
 apps-metrics apps-summary archives assets audit-log backup-targets backups benchmarks bitbucket-app build build-cache build-guardrails builders
 build-limits builds cdn certificates changelog ci cleanup cloud cloud-accounts clusters compliance compose connections control-plane costs dashboards database-catalog
@@ -209,8 +212,8 @@ mobile model-cache model-catalog model-endpoints models monitors nas network net
 node-providers node-provisions nodes notification-channels connection-profiles pairings peer-backups provider-pool secrets observability onboarding openapi.json organizations package-registries pages
 pipeline-runs pipelines plugin-keys plugin-marketplace plugin-panels plugins preflight preview-groups previews private-networks
 project-templates projects prometheus template-upgrades recently-deleted registries registry registry-credentials registry-vendors resilience roles sandboxes scheduled-maintenance scim
-search secret-rotation security server-links service-templates settings setup silences spend-budgets ssh-node-provisions slo sso stack-templates stacks
-service-map static-sites status-page status-reasons storage storage-env-keys supply-chain system tags teams templates tls tokens topology unused-report updates usage users`)
+schedules search secret-rotation security server-links service-templates settings setup silences spend-budgets ssh-node-provisions slo sso stack-templates stacks
+service-map static-sites status-page status-reasons stops storage storage-env-keys supply-chain system tags teams templates tls tokens topology unused-report updates usage users`)
 
 func orgRouteClass(key, pattern string) string {
 	_, path, _ := strings.Cut(key, " ")

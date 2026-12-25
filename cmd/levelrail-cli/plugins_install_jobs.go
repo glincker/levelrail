@@ -13,7 +13,7 @@ import (
 
 const (
 	installJobPollInterval = time.Second
-	installJobWaitDefault  = 10 * time.Minute
+	installJobWaitDefault  = 25 * time.Minute // download limit, start checks and an undo
 )
 
 func installJobsUsage(prog string) string {

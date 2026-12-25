@@ -189,6 +189,12 @@ func apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag string, lookupE
 	if token != "" {
 		noteExpiry(prog, profile, token, lookupEnv, os.Stderr)
 	}
+	if token == "" {
+		// Nothing to send yet, so on the server itself name the server that really runs here.
+		if u := localServerFor(apiURLFlag, prog, profile, lookupEnv); u != "" {
+			apiURL = u
+		}
+	}
 	if token == "" && firstRunInteractive() {
 		if u, t, ok := offerFirstRunLogin(prog, profile, apiURL, lookupEnv, os.Stdin, os.Stdout, os.Stderr); ok {
 			apiURL, token = u, t

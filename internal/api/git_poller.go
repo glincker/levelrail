@@ -230,14 +230,18 @@ func (rt *Router) pollGitSource(ctx context.Context, cfg gitPollConfig, state *g
 		return
 	}
 
-	head, err := rt.gitPollHead(ctx, name, *gs)
+	head, usedToken, err := rt.gitPollHead(ctx, name, *gs)
 	if err != nil {
 		retry := time.Duration(0)
 		if rl, ok := gitprovider.AsRateLimit(err); ok {
 			retry = time.Until(rl.NextCheck)
 		}
 		state.schedule(name, now.Add(cfg.backoff(state.fail(name), retry)))
-		rt.recordPoll(ctx, name, now, clipError(err))
+		cause := ""
+		if _, limited := gitprovider.AsRateLimit(err); !limited {
+			cause = pollCausePrefix(err, usedToken)
+		}
+		rt.recordPoll(ctx, name, now, cause+clipError(err))
 		rt.logger.Warn("api: git poller: resolve branch head failed", slog.String("name", name), slog.String("error", err.Error()))
 		return
 	}
@@ -248,18 +252,36 @@ func (rt *Router) pollGitSource(ctx context.Context, cfg gitPollConfig, state *g
 	}
 }
 
-func (rt *Router) gitPollHead(ctx context.Context, name string, gs store.GitSource) (string, error) {
+// gitPollHead also reports whether a token was sent, which decides what a refusal means.
+func (rt *Router) gitPollHead(ctx context.Context, name string, gs store.GitSource) (head string, usedToken bool, err error) {
 	token, err := rt.resolveGitSourceDeployToken(ctx, name)
 	if err != nil {
-		return "", fmt.Errorf("resolve deploy token: %w", err)
+		return "", false, fmt.Errorf("resolve deploy token: %w", err)
 	}
 	hctx, cancel := context.WithTimeout(ctx, gitPollHeadTimeout)
 	defer cancel()
-	head, err := rt.resolveBranchSHA(rt.gitAuthCtx(hctx, name, gs.RepoURL), gs.RepoURL, gs.Branch, token)
+	head, err = rt.resolveBranchSHA(rt.gitAuthCtx(hctx, name, gs.RepoURL), gs.RepoURL, gs.Branch, token)
 	if err != nil {
-		return "", fmt.Errorf("resolve head: %w", err)
+		return "", token != "", fmt.Errorf("resolve head: %w", err)
 	}
-	return head, nil
+	return head, token != "", nil
+}
+
+// polledSourceUnmoved reports whether name still follows the address gs was polled at. A failed
+// lookup counts as moved, so the head stays unseen for the next poll. Callers hold gitEnqueueMu.
+func (rt *Router) polledSourceUnmoved(ctx context.Context, name string, gs store.GitSource) bool {
+	cur, err := rt.gitSources.GetGitSource(ctx, name)
+	return err == nil && cur != nil && cur.RepoURL == gs.RepoURL && cur.Branch == gs.Branch
+}
+
+// notePolledHead remembers head unless the source moved to another address meanwhile.
+func (rt *Router) notePolledHead(ctx context.Context, name string, gs store.GitSource, head string) error {
+	rt.gitEnqueueMu.Lock()
+	defer rt.gitEnqueueMu.Unlock()
+	if !rt.polledSourceUnmoved(ctx, name, gs) {
+		return nil
+	}
+	return rt.gitRel.NoteGitSourceHead(ctx, name, head, time.Now(), false)
 }
 
 func (rt *Router) recordPoll(ctx context.Context, name string, at time.Time, pollErr string) {
@@ -288,7 +310,7 @@ func (rt *Router) handlePolledHead(ctx context.Context, name string, gs store.Gi
 		return nil
 	}
 	if rel.LastSeenHead == "" {
-		return rt.gitRel.NoteGitSourceHead(ctx, name, head, time.Now(), false)
+		return rt.notePolledHead(ctx, name, gs, head)
 	}
 	if rt.builder == nil || rt.deploySafety == nil {
 		return nil
@@ -299,7 +321,7 @@ func (rt *Router) handlePolledHead(ctx context.Context, name string, gs store.Gi
 		// The head is noted only after a decision, so a shutdown, a DB error or a failed
 		// enqueue leaves it for the next poll to retry.
 		noteDecided := func(c context.Context) {
-			if err := rt.gitRel.NoteGitSourceHead(context.WithoutCancel(c), name, head, time.Now(), false); err != nil {
+			if err := rt.notePolledHead(context.WithoutCancel(c), name, gs, head); err != nil {
 				rt.logger.Warn("api: git poller: remember head failed", slog.String("name", name), slog.String("error", err.Error()))
 			}
 		}
@@ -325,6 +347,10 @@ func (rt *Router) handlePolledHead(ctx context.Context, name string, gs store.Gi
 func (rt *Router) enqueuePolledHead(ctx context.Context, name string, gs store.GitSource, head, before string) error {
 	rt.gitEnqueueMu.Lock()
 	defer rt.gitEnqueueMu.Unlock()
+	// A repoint during the poll or the CI wait makes head belong to the old address.
+	if !rt.polledSourceUnmoved(ctx, name, gs) {
+		return nil
+	}
 	pending, err := rt.pendingCommit(ctx, name, head)
 	if err != nil {
 		return fmt.Errorf("check pending deploys: %w", err)

@@ -98,6 +98,7 @@ var mysqlSpecs = []Spec{
 	{Name: "table_open_cache", Kind: KindInt, Default: "4000", Min: 1, Max: 524288, Description: "Open tables kept for all threads."},
 	{Name: "wait_timeout", Kind: KindInt, Default: "28800", Min: 1, Max: 31536000, Description: "Seconds an idle connection stays open."},
 	{Name: "interactive_timeout", Kind: KindInt, Default: "28800", Min: 1, Max: 31536000, Description: "Seconds an idle interactive connection stays open."},
+	{Name: "innodb_lock_wait_timeout", Kind: KindInt, Default: "50", Min: 1, Max: 1073741824, Description: "Seconds a statement waits for a row lock before it fails."},
 	{Name: "innodb_flush_log_at_trx_commit", Kind: KindEnum, Default: "1", Options: []string{"0", "1", "2"}, Description: "Durability of the redo log flush per commit."},
 	{Name: "character_set_server", Kind: KindEnum, Default: "utf8mb4", Options: []string{"utf8mb4", "utf8mb3", "latin1"}, Description: "Default server character set."},
 }

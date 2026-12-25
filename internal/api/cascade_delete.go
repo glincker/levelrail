@@ -278,6 +278,9 @@ func (rt *Router) cascadeAppBlock(r *http.Request, svc store.DesiredService) str
 		if err != nil {
 			return "could not check app protection: " + err.Error()
 		}
+		if p != nil && p.Held {
+			return p.Reason
+		}
 		if p != nil {
 			return "app is protected: " + p.Reason + "; unprotect it first"
 		}

@@ -62,6 +62,14 @@ func TestDatabasePasswordRotationPreviewAndPolicy(t *testing.T) {
 		t.Fatalf("a real rotation without step-up returned 200")
 	}
 
+	running := dbRotationKey{rt, "main"}
+	dbRotationsRunning.Store(running, true)
+	rec, _ = do(http.MethodPost, "/api/v1/databases/main/password-rotation", `{"step_up":{"password":"`+testAdminPassword+`"}}`)
+	dbRotationsRunning.Delete(running)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "right now") {
+		t.Fatalf("second rotation = %d %s, want 409", rec.Code, rec.Body.String())
+	}
+
 	rec, res = do(http.MethodPut, "/api/v1/databases/main/password-rotation/policy", `{"interval_days":30}`)
 	if rec.Code != http.StatusOK || res.IntervalDays != 30 || res.NextDue == "" {
 		t.Fatalf("policy = %d %+v", rec.Code, res)

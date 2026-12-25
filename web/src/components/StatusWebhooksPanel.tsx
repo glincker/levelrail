@@ -1,6 +1,6 @@
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -28,6 +28,8 @@ import {
 import { DescriptorFields } from './DescriptorFields'
 import { formatDateTime } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+
+const StatusCatchUp = lazy(() => import('./webhookCatchup/StatusCatchUp'))
 
 function SecretBanner({
   secret,
@@ -111,6 +113,7 @@ function WebhookRow({
   const action = useStatusWebhookAction()
   const test = useTestStatusWebhook()
   const del = useDeleteStatusWebhook()
+  const [resumed, setResumed] = useState(false)
   const [removing, setRemoving] = useState<string | null>(null)
   const events =
     hook.events.length === 0 ? t('webhooks.allEvents') : hook.events.join(', ')
@@ -162,10 +165,10 @@ function WebhookRow({
             variant="outline"
             size="sm"
             onClick={() =>
-              action.mutate({
-                id: hook.id,
-                action: hook.paused ? 'resume' : 'pause',
-              })
+              action.mutate(
+                { id: hook.id, action: hook.paused ? 'resume' : 'pause' },
+                { onSuccess: (h) => setResumed(!h.paused) },
+              )
             }
           >
             {hook.paused ? t('webhooks.resume') : t('webhooks.pause')}
@@ -210,6 +213,11 @@ function WebhookRow({
       ) : null}
       {testNote ? <p className="text-xs text-foreground">{testNote}</p> : null}
       {showLog ? <DeliveryLog id={hook.id} /> : null}
+      {hook.paused ? null : (
+        <Suspense fallback={null}>
+          <StatusCatchUp hookId={hook.id} autoOpen={resumed} />
+        </Suspense>
+      )}
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(open) => {

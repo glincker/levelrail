@@ -204,6 +204,9 @@ func Restore(ctx context.Context, src Source, opts RestoreOptions) (RestoreRepor
 	if err := store.KeepRestoredAppExpiries(ctx, restored); err != nil {
 		return rep, err
 	}
+	if err := store.ClearRestoredRemovals(ctx, restored, time.Now()); err != nil {
+		return rep, err
+	}
 	suspended, err := store.SuspendRestoredLinks(ctx, restored)
 	if err != nil {
 		return rep, err

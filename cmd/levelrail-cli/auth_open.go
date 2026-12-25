@@ -25,7 +25,7 @@ func runAuthOpen(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("make sign-in link: %w", err))
 	}
-	link.URL = sessionLinkForClient(link.URL, client.BaseURL())
+	link.URL = sessionLinkForClient(link.URL, client.PublicURL(ctx))
 
 	// Structured output is for programs, which never get a browser opened on them.
 	structured := jsonOut || strings.TrimSpace(*outputFlagP) != "" || of.Query != ""

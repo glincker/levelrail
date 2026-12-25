@@ -704,6 +704,7 @@
       "pipelines": "流水线",
       "approvals": "部署审批",
       "inbox": "收件箱",
+      "errors": "错误",
       "alerts": "告警",
       "query": "查询",
       "assistant": "AI 助手",
@@ -2088,5 +2089,9 @@
     "summaryRules": "规则数：{{total}}",
     "stillOnIn": "仍在以下环境中启用：{{names}}",
     "envDuplicate": "环境 {{name}} 重复列出。"
+  },
+  "serverAddress": {
+    "note": "此命令使用 {{host}}。",
+    "setDomain": "设置控制台域名即可获得稳定的地址。"
   }
 }

@@ -1,0 +1,52 @@
+{
+  "title": "启动时间过于集中",
+  "spread": "错开时间",
+  "explain_one": "{{count}} 个计划在同一分钟启动。",
+  "explain_other": "{{count}} 个计划在同一分钟启动，可能拖慢服务器或导致运行失败。",
+  "strip": "每小时启动次数",
+  "hour": "{{hour}}:00，启动次数：{{count}}",
+  "spot": "{{time}}，同时 {{count}} 个，{{server}}",
+  "thisServer": "本服务器",
+  "basis": "时间以 {{zone}} 为准。负载按启动次数计算，而非实测 CPU 或内存。",
+  "hidden_one": "未包含你无权查看的 {{count}} 个计划。",
+  "hidden_other": "未包含你无权查看的 {{count}} 个计划。",
+  "dialogTitle": "错开启动时间",
+  "dialogSubtitle": "新时间在 {{window}} 之间。日期和星期保持不变。",
+  "planning": "正在计算新时间",
+  "nothing": "没有需要移动的项目。",
+  "pick": "移动 {{name}}",
+  "change": "{{from}} 改为 {{to}}（{{zone}}）",
+  "apply_one": "移动 {{count}} 个计划",
+  "apply_other": "移动 {{count}} 个计划",
+  "undo": "撤销",
+  "close": "关闭",
+  "queueNote": "备份本来就依次执行，移动它们主要是让显示的时间与实际一致。",
+  "status": {
+    "applied": "已移动",
+    "would_apply": "将移动",
+    "changed": "生成方案后已更改",
+    "refused": "未移动"
+  },
+  "kind": {
+    "backup": "备份",
+    "task": "任务",
+    "restart": "重启",
+    "deploy": "重新部署",
+    "sql": "定时 SQL"
+  },
+  "reason": {
+    "not_plain": "保持不变：不是固定时刻",
+    "declared_in_file": "保持不变：请在 app.yaml 中修改",
+    "chained": "保持不变：属于任务链",
+    "fixed": "保持不变：已标记为固定",
+    "no_access": "保持不变：你无权修改",
+    "office_hours": "保持不变：决定应用的运行时段",
+    "base_backup": "保持不变：基础备份",
+    "no_room": "保持不变：时间窗内没有空闲分钟"
+  },
+  "warning": {
+    "maintenance_window": "原时间或新时间处于维护窗口内",
+    "deploy_freeze": "原时间或新时间处于部署冻结期内",
+    "zone_shifts": "其时区与服务器的时差会变化，时间会随夏令时偏移"
+  }
+}

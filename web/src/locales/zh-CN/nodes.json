@@ -1256,6 +1256,7 @@
     "stealLine": "窃取 {{steal}}",
     "alertsTitle": "CPU 告警",
     "alertsHint": "内置告警覆盖所有服务器和应用。关闭开关即可停用。",
+    "alertsRootOnly": "只有 root 账户可以更改这些告警。",
     "alertsError": "无法加载内置告警。",
     "alertsNone": "此服务器没有内置 CPU 告警。",
     "allAlerts": "全部告警",

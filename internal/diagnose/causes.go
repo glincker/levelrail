@@ -24,6 +24,8 @@ const (
 	CauseDependencyUnreachable = "DEPENDENCY_UNREACHABLE"
 
 	CauseWrongDockerfilePath = "WRONG_DOCKERFILE_PATH"
+
+	CauseAppAddress = "APP_ADDRESS_WRONG"
 )
 
 // Fix kinds.
@@ -65,13 +67,15 @@ type Cause struct {
 // Facts are structured observations about the app and its container that
 // the log text alone cannot supply. Zero values mean "unknown".
 type Facts struct {
-	Port           int
-	HealthPath     string
-	MemoryBytes    int64
-	OOMFactor      float64
-	HasExit        bool
-	ExitCode       int
-	OOMKilled      bool
+	Port        int
+	HealthPath  string
+	MemoryBytes int64
+	OOMFactor   float64
+	HasExit     bool
+	ExitCode    int
+	OOMKilled   bool
+	// ForcedStop says the exit was a stop that was asked for and ended with a kill.
+	ForcedStop     bool
 	NodeArch       string
 	ListeningPorts []int
 	ExposedPorts   []int
@@ -82,6 +86,8 @@ type Facts struct {
 	BuildType            string
 	BuildPath            string
 	DockerfileCandidates []string
+	// Addresses are variables that call a wrong app address.
+	Addresses []AddressFact
 }
 
 type line struct {
@@ -93,6 +99,7 @@ type rule func(in Input, lines []line) *Cause
 
 var rules = []rule{
 	ruleBuildOOM,
+	ruleForcedStop,
 	ruleOOMKilled,
 	rulePublicBuildEnv,
 	ruleNodeVersion,

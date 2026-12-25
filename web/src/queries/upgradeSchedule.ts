@@ -66,6 +66,7 @@ export interface ScheduleRequest {
   ack?: string[]
   acknowledge_major?: boolean
   replace?: boolean
+  when_idle?: boolean
 }
 
 export type PolicyMode = 'off' | 'patch' | 'any'

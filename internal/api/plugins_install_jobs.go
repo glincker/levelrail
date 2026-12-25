@@ -18,6 +18,7 @@ func (rt *Router) installJobLimits() plugin.JobLimits {
 		Retention:     time.Duration(rt.tunableInt(ctx, runtimesettings.KeyPluginInstallJobRetentionMinutes, "APP_PLUGIN_INSTALL_JOB_RETENTION_MINUTES", 60)) * time.Minute,
 		MaxConcurrent: rt.tunableInt(ctx, runtimesettings.KeyPluginInstallMaxConcurrent, "APP_PLUGIN_INSTALL_MAX_CONCURRENT", 2),
 		ListLimit:     rt.tunableInt(ctx, runtimesettings.KeyPluginInstallJobListLimit, "APP_PLUGIN_INSTALL_JOB_LIST_LIMIT", 20),
+		ImagePull:     time.Duration(rt.tunableInt(ctx, runtimesettings.KeyPluginInstallPullMinutes, "APP_PLUGIN_INSTALL_PULL_MINUTES", 10)) * time.Minute,
 	}
 }
 

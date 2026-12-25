@@ -99,6 +99,12 @@ type QueueEntry struct {
 	Attempts        int       `json:"attempts"`
 	NextAttempt     time.Time `json:"next_attempt"`
 	LastError       string    `json:"last_error,omitempty"`
+	// Sending is true while a delivery attempt is running.
+	Sending bool `json:"sending,omitempty"`
+	// LastTry is true when the engine gives up after one more failed attempt.
+	LastTry bool `json:"last_try,omitempty"`
+	// SenderDomain is for matching records to stuck mail; another team may own it, so it is never sent out.
+	SenderDomain string `json:"-"`
 }
 
 // AccountSpec creates an account with its first address.
@@ -186,4 +192,15 @@ type Engine interface {
 	HoldQueue(ctx context.Context) error
 	ReleaseQueue(ctx context.Context) error
 	Health(ctx context.Context) error
+}
+
+// QueueActor is the optional part of an engine that can act on single queued
+// messages. Every method refuses an empty id list with ErrInvalid.
+type QueueActor interface {
+	// QueueEntries reads the listed messages; ids no longer queued are left out.
+	QueueEntries(ctx context.Context, ids []int64) ([]QueueEntry, error)
+	// RetryMessages asks for a delivery attempt now. Held messages are not touched.
+	RetryMessages(ctx context.Context, ids []int64) (int, error)
+	// FailMessages gives up on the messages; the engine tells each sender.
+	FailMessages(ctx context.Context, ids []int64) (int, error)
 }

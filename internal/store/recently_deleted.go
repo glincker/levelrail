@@ -268,6 +268,11 @@ func dropAppRevisions(ctx context.Context, tx *sql.Tx, name string) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM advisor_auto_apply WHERE app_name = ?`, name); err != nil {
 		return fmt.Errorf("advisor auto apply: %w", err)
 	}
+	// Old waiting work must not hold the next app or stack service of this name.
+	const note = "cut off by a control plane restart, the app was deleted afterwards"
+	if err := errors.Join(endInterruptedMoves(ctx, tx, name, note), endInterruptedRestores(ctx, tx, name, "", note)); err != nil {
+		return err
+	}
 	return dropAppSettings(ctx, tx, name)
 }
 
@@ -282,7 +287,7 @@ func dropFunctionData(ctx context.Context, tx *sql.Tx, name string) error {
 			return fmt.Errorf("function data: %w", err)
 		}
 	}
-	return nil
+	return dropFunctionCalls(ctx, tx, name)
 }
 
 func scanRecentlyDeleted(scan func(dest ...any) error) (RecentlyDeleted, error) {

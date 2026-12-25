@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile/application"
@@ -52,6 +53,9 @@ const (
 	SkipDatabaseVolume  = "database data volumes are never removed automatically"
 	SkipMounted         = "volume is mounted by a container"
 	SkipVolumesOff      = "automatic volume removal is disabled"
+	SkipAfterRestore    = "held after a restore until somebody decides"
+	SkipKept            = "kept by a person after a restore"
+	SkipNotReviewed     = "older than the last restore, on a server nobody reviewed since"
 )
 
 // Orphan is one leftover resource on one node.
@@ -63,6 +67,11 @@ type Orphan struct {
 	Reason    Reason `json:"reason"`
 	Image     string `json:"image,omitempty"`
 	SizeBytes int64  `json:"size_bytes,omitempty"`
+	Running   bool   `json:"running,omitempty"`
+	// CreatedAt is nil when the server did not report it.
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+	// OnlyCopy is a misplaced container without a running copy where it belongs.
+	OnlyCopy bool `json:"only_copy,omitempty"`
 	// PlacedOn is the node desired state now places a misplaced container on.
 	PlacedOn string `json:"placed_on,omitempty"`
 	// Skip is non-empty when the reaper must leave this resource alone.
@@ -93,6 +102,12 @@ type Source interface {
 	ListPendingTeardowns(ctx context.Context) ([]store.PendingTeardown, error)
 }
 
+// ReleasedVolumeSource is an optional Source part: the volumes each app's last release mounts, by app. A stopped app
+// can come back on them after a saved change removed them.
+type ReleasedVolumeSource interface {
+	ReleasedVolumes(ctx context.Context) (map[string][]string, error)
+}
+
 // DesiredServiceContainerNames is every replica container name svc's desired
 // state can produce.
 func DesiredServiceContainerNames(svc store.DesiredService) []string {
@@ -106,7 +121,15 @@ func DesiredServiceContainerNames(svc store.DesiredService) []string {
 	for i := 1; i < replicas; i++ {
 		names = append(names, base+"-r"+strconv.Itoa(i))
 	}
+	// A held container can be the only place its files exist, whatever the desired release is by now.
+	if h, ok := store.ParseKeepFilesHold(svc); ok && h.Container != base {
+		names = append(names, h.Container)
+	}
 	return names
+}
+
+func databaseVolumeNames(name string) []string {
+	return []string{"db-" + name + "-data", "db-" + name + "-certs", "db-" + name + "-wal-archive"}
 }
 
 // LoadDesired snapshots desired state from src. normNode maps a stored node ID
@@ -127,6 +150,12 @@ func LoadDesired(ctx context.Context, src Source, normNode func(string) string) 
 	if err != nil {
 		return Desired{}, fmt.Errorf("list pending teardowns: %w", err)
 	}
+	var released map[string][]string
+	if rs, ok := src.(ReleasedVolumeSource); ok {
+		if released, err = rs.ReleasedVolumes(ctx); err != nil {
+			return Desired{}, fmt.Errorf("list released volumes: %w", err)
+		}
+	}
 	d := Desired{
 		Services:        make(map[string]bool, len(services)),
 		ContainerNames:  make(map[string]bool, len(services)+len(databases)),
@@ -137,6 +166,9 @@ func LoadDesired(ctx context.Context, src Source, normNode func(string) string) 
 	}
 	for _, svc := range services {
 		d.Services[svc.Name] = true
+		for _, v := range store.KeepFilesVolumes(svc) {
+			d.VolumeNames[v] = true
+		}
 		for _, n := range DesiredServiceContainerNames(svc) {
 			d.ContainerNames[n] = true
 			d.ContainerNode[n] = normNode(svc.NodeID)
@@ -144,13 +176,16 @@ func LoadDesired(ctx context.Context, src Source, normNode func(string) string) 
 		for _, v := range svc.Volumes {
 			d.VolumeNames[v.Name] = true
 		}
+		for _, v := range released[svc.Name] {
+			d.VolumeNames[v] = true
+		}
 	}
 	for _, db := range databases {
 		d.Databases[db.Name] = true
 		d.ContainerNames["db-"+db.Name] = true
 		d.ContainerNode["db-"+db.Name] = normNode(db.NodeID)
-		for _, suffix := range []string{"-data", "-certs", "-wal-archive"} {
-			d.VolumeNames["db-"+db.Name+suffix] = true
+		for _, v := range databaseVolumeNames(db.Name) {
+			d.VolumeNames[v] = true
 		}
 	}
 	for _, p := range pending {
@@ -166,7 +201,11 @@ const egressSuffix = "-egress"
 func ClassifyContainer(c docker.ContainerState, d Desired, instanceID, nodeID string) (Orphan, bool) {
 	label := c.Labels[spec.InstanceLabelKey]
 	base := strings.TrimSuffix(c.Name, egressSuffix)
-	o := Orphan{Kind: KindContainer, Name: c.Name, ID: c.ID, NodeID: nodeID, Image: c.Image}
+	o := Orphan{Kind: KindContainer, Name: c.Name, ID: c.ID, NodeID: nodeID, Image: c.Image, Running: c.Running}
+	if !c.Created.IsZero() {
+		created := c.Created
+		o.CreatedAt = &created
+	}
 	if label != "" {
 		desiredName := base
 		if d.ContainerNames[c.Name] {
@@ -210,7 +249,7 @@ func ClassifyContainer(c docker.ContainerState, d Desired, instanceID, nodeID st
 // ClassifyVolume reports whether v is an orphan. reapVolumes is the
 // operator's opt-in for automatic volume removal.
 func ClassifyVolume(v docker.NamedVolume, d Desired, nodeID string, reapVolumes bool) (Orphan, bool) {
-	if d.VolumeNames[v.Name] {
+	if store.VolumeListed(d.VolumeNames, v.Name) {
 		return Orphan{}, false
 	}
 	o := Orphan{Kind: KindVolume, Name: v.Name, NodeID: nodeID, Reason: ReasonUnreferenced}

@@ -330,6 +330,56 @@ levelrail-cli databases create --name main --engine postgres --version 16 --exis
 The check covers the control plane's own node only. A volume left on a remote node is not inspected, so remove that one yourself. Restore-as-new into a name with a leftover volume is refused the same way.
 </Note>
 
+## Stuck database: who blocks whom
+
+On Postgres, MySQL and MariaDB, the database's monitoring page has a **Live activity** card: the session that blocks the others, the blocking tree, the session list and connections per app. **Cancel** stops the running statement, **End** closes the connection and rolls its transaction back.
+
+```bash
+levelrail-cli databases sessions <name> --blocked
+levelrail-cli databases unblock <name>          # shows the root blocker and the command that ends it
+levelrail-cli databases sessions timeouts <name>  # old and suggested timeouts, applying restarts the database
+```
+
+- Reading sessions needs the same access as running queries. Statement text has literals masked and is cut to `databases.sessions_statement_chars` (0 hides it).
+- Cancel and End need the same access as running SQL that writes.
+- Replication, backup, maintenance and Levelrail's own sessions are never offered. This includes `psql` or `mysql` opened inside the database container.
+- A session is matched by id and start time, so a reused id is left alone. Cancel also matches the statement you were shown (`--statement` in the CLI), so a later statement is not cancelled in its place. MySQL and MariaDB compare the text and the start second, with two seconds of tolerance.
+- When lock waits cannot be read (a missing grant, a time limit, a server version or setting that does not publish them), the status is **unknown** with the cause, never "nothing is blocked".
+- When every connection is taken, the answer is `connections_exhausted`: scale down or restart the app that holds them. The apps you can see that use the database are named.
+- Levelrail's TCP console and a dump are recognised on MySQL and MariaDB by their client program. When `performance_schema` is off (the MariaDB default) or not readable, they look like any other client: check the user and statement before ending such a session.
+- For an external database, the card names the grants the login is missing.
+- MariaDB shows row lock waits only, not table metadata lock waits. The diagnosis says so.
+- In a protected environment, applying parameters now is refused, timeouts included. A staged set takes effect the next time you restart or start the database.
+- Under an emergency lock nothing is applied: a staged set stays staged, also across a restart or start, until the lock is lifted.
+- `statement_timeout` is optional and never part of the suggested command. It cancels every longer statement, including migrations, index builds and reports.
+
+## Text indexes after an image change
+
+Postgres sorts text with the system library of its image. When a newer image brings another library version, indexes built before can miss rows or accept duplicates until they are rebuilt. The database's **Extensions** page has a **Text indexes** card that compares both versions, names the affected indexes and rebuilds them with one button. The attention center shows the database until that is done.
+
+```bash
+levelrail-cli databases collation check <name>
+levelrail-cli databases collation fix <name> --dry-run   # versions, indexes, disk space
+levelrail-cli databases collation fix <name>             # asks for the name, then rebuilds online
+levelrail-cli databases collation stop <name>            # finished indexes stay, run fix again to go on
+```
+
+- Every database on the server is checked, `postgres` and `template1` included. Number, date and `C` collation indexes are not affected and are left alone.
+- Indexes are rebuilt one after the other while reads and writes go on. You can close the page. Backups, restores, stops and upgrades of the database wait until the run ends.
+- The new version is recorded only after every index of a database was rebuilt and read back.
+- When a unique index finds duplicates, the answer names the table, the rule and how many values repeat, never the values. Nothing is changed: merge or delete the extra rows, then run the fix again. The other indexes are still rebuilt.
+- Do not deploy schema changes to the database during a rebuild.
+- Exclusion constraints can only be rebuilt while reads and writes of their table wait, also while the rebuild itself waits for its turn. Choose that in the dialog or with `--allow-blocking`.
+- Tables split by ranges of text are checked for rows that now belong into another partition. They are listed and never moved.
+- **Cannot tell** means the image or the Postgres version does not report which library built the indexes. Alpine images and Postgres 13 and 14 are examples. Rebuild once and the library is remembered.
+- A rebuild needs free disk space for a second copy of the largest index: `databases.collation_disk_percent` and `databases.collation_min_free_mb`. `databases.collation_lock_wait_seconds` and `databases.collation_index_minutes` limit the wait for old transactions and the time per index.
+- An index on a function that names other functions or tables without their schema cannot be rebuilt this way. The answer names the index: set a fixed `search_path` on the function, then run the fix again.
+- Postgres 14.0 to 14.3 can damage an index that is rebuilt in use, so the rebuild asks for a newer patch version first.
+- Read copies get the rebuilt indexes from the primary and must run the same image.
+- Checking needs the access of running queries. Rebuilding and stopping need a root user, not an agent token, and are refused in a protected environment.
+
+API: `GET /api/v1/databases/{name}/collation`, `GET .../collation/run`, `POST .../collation/rebuild` with `plan_hash` and `confirm`, `POST .../collation/stop` with `run_id`.
+
 ## Troubleshooting
 
 <AccordionGroup>

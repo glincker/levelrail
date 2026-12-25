@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
 )
@@ -15,16 +16,25 @@ type deployPinStore interface {
 
 // pinnedDeploys returns the pinned attempt ids of an app; a failure reads as none pinned for display.
 func (rt *Router) pinnedDeploys(ctx context.Context, app string) map[string]bool {
-	s, ok := rt.deployAttempts.(deployPinStore)
-	if !ok {
-		return nil
-	}
-	pins, err := s.ListPinnedDeploys(ctx, app)
+	pins, err := rt.readPinnedDeploys(ctx, app)
 	if err != nil {
 		rt.logger.Warn("api: list pinned deploys failed", slog.String("error", err.Error()), slog.String("name", app))
 		return nil
 	}
 	return pins
+}
+
+// readPinnedDeploys is for anything that removes images: a failure must not read as none pinned.
+func (rt *Router) readPinnedDeploys(ctx context.Context, app string) (map[string]bool, error) {
+	s, ok := rt.deployAttempts.(deployPinStore)
+	if !ok {
+		return nil, nil
+	}
+	pins, err := s.ListPinnedDeploys(ctx, app)
+	if err != nil {
+		return nil, fmt.Errorf("list pinned deploys of %s: %w", app, err)
+	}
+	return pins, nil
 }
 
 // handlePinDeploy handles PUT /api/v1/apps/{name}/deploys/{deployId}/pin:

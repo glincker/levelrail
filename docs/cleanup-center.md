@@ -38,6 +38,10 @@ Docker objects (stopped containers, images, build cache, orphaned volumes, old d
 | `observability.node_events` | Node status changes and node security events | `retention.node_event_days` | 90 days | none | none |
 | `observability.usage_cost` | Daily cost showback snapshots | `retention.usage_cost_days` | 90 days | `APP_RETENTION_USAGE_COST_DAYS` | none |
 | `observability.status_incidents` | Resolved incidents and completed maintenance | `retention.status_incident_days` | 365 days | `APP_RETENTION_STATUS_INCIDENT_DAYS` | none |
+| `data.failed_calls` | Function calls that were given up on, with their stored input. The newest one of each function is kept. A deleted call cannot be replayed | `retention.failed_call_days` | 180 days | none | none |
+| `data.build_queue_history` | Build queue pause, drain and resume entries. The newest is kept | `retention.build_queue_history_days` | 180 days | none | none |
+| `data.run_history` | Log archive, provider sync, domain automation and fix runs, closed forge deployments, AI summaries of deleted deploys | `retention.run_history_days` | 180 days | none | none |
+| `auth.used_links` | Used, revoked or expired one-time sign-in links, and activity rows of sessions that no longer exist | `retention.used_link_days` | 90 days | none | none |
 | `docker.containers`, `docker.images`, `docker.build_cache`, `docker.volumes`, `deploys.attempts` | Janitor stages, read only | the janitor policy | see [automatic cleanup](/janitor) | none | none |
 
 The rows from `auth.expired_credentials` down, and the pipeline artifact row, are `new` targets: they start in `preview`, so nothing is deleted until an administrator switches the target to `on`. They only remove finished or expired data: running restores and drills, live sessions, open or scheduled status incidents and chats with recent messages are always kept. Upgrade history is append-only by design and has no target, and finished pipeline runs are already pruned by the pipeline engine (newest 100 per pipeline, `APP_PIPELINE_KEEP_RUNS`).
@@ -94,6 +98,19 @@ A target that cannot use a cutoff (it deletes by count or by status) implements 
 ## Unused databases
 
 `levelrail-cli unused` (`GET /api/v1/unused-report`) also lists running databases with no known use, and says why each other database is kept. `levelrail-cli databases retire <name>` backs one up and stops it, and never deletes it. In the dashboard, the **Unused items** list on the Cleanup page has a **Back up and stop** button on each such database, and a collapsed list of why the others are kept. See [Back up and stop a database nothing uses](/managing-databases#back-up-and-stop-a-database-nothing-uses).
+
+## History rules
+
+The four rules `data.failed_calls`, `data.build_queue_history`, `data.run_history` and `auth.used_links` are `new` targets, so nothing is deleted until an administrator turns one on. The database space report (Settings, Control plane health, Storage, or `levelrail-cli system db-space`) lists their tables with rows, size and oldest entry. Preview first (`levelrail-cli cleanup preview data.failed_calls`), then turn the rule on (`levelrail-cli cleanup mode data.failed_calls on`). Agent tokens can preview these rules but cannot run them or turn them on with the cleanup routes.
+
+What these rules never remove:
+
+- Running rows, queued and running function calls, and in-progress or successful forge deployments.
+- The newest row that a screen or a decision reads: last failed call per function, newest build queue change, newest and newest successful archive or sync run, newest domain run per domain (and newest one not yet undone), the last five attempts of each fix.
+- Open sign-in links, and a used link whose session still exists.
+- Build records, attestations, approvals and audit entries.
+
+An older domain automation run that is removed can no longer be undone. Rows are deleted `retention.history_delete_batch` at a time (default 500). The database file shrinks only after a compaction.
 
 ## Not covered yet
 

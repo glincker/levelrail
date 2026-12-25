@@ -12,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/schedulespread"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/cronexpr"
 	"github.com/glincker/levelrail/kit/ticker"
@@ -121,6 +122,9 @@ type Scheduler struct {
 	ComposeServices ScheduledComposeServiceRunner
 	// Tombstones, if set, keeps failed object deletes for retry instead of only logging them.
 	Tombstones TombstoneStore
+	// PruneNoticeAbove, if set, is how many backups one prune may remove before it is logged and saved to PruneAudit.
+	PruneNoticeAbove func(ctx context.Context) int
+	PruneAudit       PruneAuditor
 	// Protector, if set, schedules newly attached volumes before each tick's runs.
 	Protector *VolumeProtector
 	// Maintenance, if set, prunes and checks incremental repositories.
@@ -133,14 +137,19 @@ type Scheduler struct {
 	DefaultLocalKeep func(ctx context.Context) int
 	// RunWindow, if set, returns "HH:MM-HH:MM" server local time; a due backup waits until the window is open.
 	RunWindow func(ctx context.Context) string
-	Logger    *slog.Logger
+	// CatchUpMinGap, if set, skips a daily schedule's catch-up when the last backup succeeded less than
+	// this long before the missed time, as happens when the time was moved. 0 never skips.
+	CatchUpMinGap func(ctx context.Context) time.Duration
+	Logger        *slog.Logger
 	// Now returns the current time, the same testable-clock field
 	// Runner.Now already establishes in runner.go: production code
 	// leaves it nil and Tick falls back to time.Now, tests set it for
 	// deterministic schedule matching.
 	Now func() time.Time
 
-	mu      sync.Mutex
+	mu sync.Mutex
+	// armed is the expression each pending run was armed from.
+	armed   map[string]string
 	nextRun map[string]time.Time
 	// volumeNextRun is nextRun's exact counterpart for service volumes,
 	// a second map rather than one shared map with a prefixed key: a
@@ -160,6 +169,8 @@ type Scheduler struct {
 	// caughtUp marks the schedule kinds already evaluated since boot. Only that first pass may catch up, so
 	// adding or resuming a schedule later never starts a run at once.
 	caughtUp map[scheduleKind]bool
+	// sweepAfter is the last object tombstone tried, so ones that always fail do not hold up the rest.
+	sweepAfter int64
 }
 
 // scheduleKind names one of the independent schedule lists a tick walks.
@@ -309,6 +320,7 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 			continue
 		}
 
+		s.forgetMoved(s.nextRun, scheduleDatabase, d.Name, d.BackupSchedule)
 		next, known := s.nextRun[d.Name]
 		if !known || next.IsZero() {
 			// First tick this database has been observed as scheduled:
@@ -395,6 +407,7 @@ func (s *Scheduler) tickBaseBackups(ctx context.Context, now time.Time) error {
 				slog.String("database", d.Name), slog.String("schedule", d.BaseBackupSchedule), slog.String("error", perr.Error()))
 			continue
 		}
+		s.forgetMoved(s.baseNextRun, scheduleBase, d.Name, d.BaseBackupSchedule)
 		next, known := s.baseNextRun[d.Name]
 		if !known || next.IsZero() {
 			s.arm(s.baseNextRun, d.Name, d.Name, sched, now, !known)
@@ -450,6 +463,7 @@ func (s *Scheduler) tickServiceVolumes(ctx context.Context, now time.Time) error
 			continue
 		}
 
+		s.forgetMoved(s.volumeNextRun, scheduleVolume, key, v.BackupSchedule)
 		next, known := s.volumeNextRun[key]
 		if !known || next.IsZero() {
 			s.arm(s.volumeNextRun, key, key, sched, now, !known)
@@ -462,7 +476,10 @@ func (s *Scheduler) tickServiceVolumes(ctx context.Context, now time.Time) error
 
 		s.arm(s.volumeNextRun, key, key, sched, now, true)
 
-		if rerr := s.runScheduledVolume(ctx, v); rerr != nil {
+		if rerr := s.runScheduledVolume(ctx, v); errors.Is(rerr, errVolumeRestoreRuns) {
+			s.log().Info("backup: scheduled run waits until the restore of this volume ends", slog.String("service_volume", key))
+			s.volumeNextRun[key] = next
+		} else if rerr != nil {
 			errs = append(errs, fmt.Errorf("service %q volume %q: %w", v.ServiceName, v.VolumeName, rerr))
 		}
 	}
@@ -535,6 +552,9 @@ func (s *Scheduler) runScheduled(ctx context.Context, d store.DesiredDatabase) e
 			s.log().Info("backup: scheduled retention pruned old backup history rows",
 				slog.String("database", d.Name), slog.Int("deleted", len(pruned)))
 			s.deletePrunedObjects(ctx, d.Name, pruned)
+			notice := PruneNotice{Database: d.Name}
+			notice.addRule(len(pruned), keep, olderThan)
+			s.notePrune(ctx, notice)
 		}
 	}
 
@@ -566,6 +586,9 @@ func (s *Scheduler) runScheduledBaseBackup(ctx context.Context, d store.DesiredD
 func (s *Scheduler) runScheduledVolume(ctx context.Context, v store.ServiceVolumeBackupConfig) error {
 	label := volumeScheduleKey(v.ServiceName, v.VolumeName)
 
+	if skip, err := s.skipRestoring(ctx, v); skip || err != nil {
+		return err
+	}
 	dockerVolumeName, err := s.Store.ResolveServiceVolumeDockerName(ctx, v.ServiceName, v.VolumeName)
 	if err != nil {
 		return fmt.Errorf("resolve docker volume name: %w", err)
@@ -595,7 +618,9 @@ func (s *Scheduler) runScheduledVolume(ctx context.Context, v store.ServiceVolum
 		s.verifyScheduled(ctx, label, historyID, "")
 	}
 
-	s.pruneGFS(ctx, v)
+	notice := s.pruneGFS(ctx, v)
+	notice.App, notice.Volume = v.ServiceName, v.VolumeName
+	defer func() { s.notePrune(ctx, notice) }()
 
 	// A volume whose only rule is daily, weekly and monthly must not also get the default window.
 	if v.BackupRetain == 0 && v.BackupRetainDays == 0 && s.hasRetentionPolicy(ctx, v) {
@@ -612,6 +637,7 @@ func (s *Scheduler) runScheduledVolume(ctx context.Context, v store.ServiceVolum
 			s.log().Info("backup: scheduled volume retention pruned old backup history rows",
 				slog.String("service_volume", label), slog.Int("deleted", len(pruned)))
 			s.deletePrunedObjects(ctx, label, pruned)
+			notice.addRule(len(pruned), keep, olderThan)
 		}
 	}
 
@@ -657,7 +683,7 @@ func (s *Scheduler) deletePrunedObjects(ctx context.Context, databaseName string
 			if err != nil {
 				s.log().Error("backup: scheduled retention delete: resolve destination failed",
 					slog.String("database", databaseName), slog.String("target_id", p.TargetID), slog.String("error", err.Error()))
-				recordTombstone(ctx, s.Tombstones, s.log(), p.TargetID, p.ObjectKey, err)
+				recordTombstone(ctx, s.Tombstones, s.log(), p.TargetID, p.ObjectKey, "", err)
 				continue
 			}
 			destinations[p.TargetID] = dest
@@ -666,7 +692,7 @@ func (s *Scheduler) deletePrunedObjects(ctx context.Context, databaseName string
 		if err := s.Deleter.Delete(ctx, dest, p.ObjectKey); err != nil {
 			s.log().Error("backup: scheduled retention delete failed",
 				slog.String("database", databaseName), slog.String("object_key", p.ObjectKey), slog.String("error", err.Error()))
-			recordTombstone(ctx, s.Tombstones, s.log(), p.TargetID, p.ObjectKey, err)
+			recordTombstone(ctx, s.Tombstones, s.log(), p.TargetID, p.ObjectKey, destinationID(dest), err)
 		}
 	}
 }
@@ -681,7 +707,7 @@ type lastStart func(ctx context.Context) (time.Time, bool, error)
 
 // catchUp makes a run missed while the control plane was down due on the next tick.
 // A resource never backed up has no anchor and waits for its next cron time.
-func (s *Scheduler) catchUp(ctx context.Context, kind scheduleKind, m map[string]time.Time, key string, sched *cronexpr.Schedule, now time.Time, last lastStart) {
+func (s *Scheduler) catchUp(ctx context.Context, kind scheduleKind, m map[string]time.Time, key, expr string, sched *cronexpr.Schedule, now time.Time, last lastStart, status lastStatus) {
 	if s.caughtUp[kind] {
 		return
 	}
@@ -693,9 +719,28 @@ func (s *Scheduler) catchUp(ctx context.Context, kind scheduleKind, m map[string
 	if !ran {
 		return
 	}
-	if due := sched.Next(at); !due.IsZero() && !due.After(now) {
-		m[key] = now
+	due := sched.Next(at)
+	if due.IsZero() || due.After(now) || s.coveredByLastRun(ctx, key, expr, due.Sub(at), status) {
+		return
 	}
+	m[key] = now
+}
+
+// lastStatus reads how a resource's newest backup attempt ended.
+type lastStatus func(ctx context.Context) (string, error)
+
+// coveredByLastRun reports that a daily schedule's missed time is close enough after a successful backup
+// to skip. A failed, unfinished or unreadable last run is never a reason to skip.
+func (s *Scheduler) coveredByLastRun(ctx context.Context, key, expr string, gap time.Duration, status lastStatus) bool {
+	if s.CatchUpMinGap == nil || status == nil || !schedulespread.PlainDaily(expr) || gap >= s.CatchUpMinGap(ctx) {
+		return false
+	}
+	got, err := status(ctx)
+	if err != nil {
+		s.log().Warn("backup: scheduler: read last run status failed", slog.String("schedule_id", key), slog.String("error", err.Error()))
+		return false
+	}
+	return got == store.BackupStatusSucceeded
 }
 
 func (s *Scheduler) catchUpVolume(ctx context.Context, key string, v store.ServiceVolumeBackupConfig, sched *cronexpr.Schedule, now time.Time) {
@@ -705,9 +750,17 @@ func (s *Scheduler) catchUpVolume(ctx context.Context, key string, v store.Servi
 	if !ok {
 		return
 	}
-	s.catchUp(ctx, scheduleVolume, s.volumeNextRun, key, sched, now, func(ctx context.Context) (time.Time, bool, error) {
+	var status lastStatus
+	if st, ok := s.Store.(interface {
+		LastVolumeBackupStatus(ctx context.Context, serviceName, volumeName string) (string, error)
+	}); ok {
+		status = func(ctx context.Context) (string, error) {
+			return st.LastVolumeBackupStatus(ctx, v.ServiceName, v.VolumeName)
+		}
+	}
+	s.catchUp(ctx, scheduleVolume, s.volumeNextRun, key, v.BackupSchedule, sched, now, func(ctx context.Context) (time.Time, bool, error) {
 		return h.LastVolumeBackupStart(ctx, v.ServiceName, v.VolumeName)
-	})
+	}, status)
 }
 
 func (s *Scheduler) catchUpDatabase(ctx context.Context, d store.DesiredDatabase, sched *cronexpr.Schedule, now time.Time) {
@@ -717,9 +770,15 @@ func (s *Scheduler) catchUpDatabase(ctx context.Context, d store.DesiredDatabase
 	if !ok {
 		return
 	}
-	s.catchUp(ctx, scheduleDatabase, s.nextRun, d.Name, sched, now, func(ctx context.Context) (time.Time, bool, error) {
+	var status lastStatus
+	if st, ok := s.Store.(interface {
+		LastDatabaseBackupStatus(ctx context.Context, database string) (string, error)
+	}); ok {
+		status = func(ctx context.Context) (string, error) { return st.LastDatabaseBackupStatus(ctx, d.Name) }
+	}
+	s.catchUp(ctx, scheduleDatabase, s.nextRun, d.Name, d.BackupSchedule, sched, now, func(ctx context.Context) (time.Time, bool, error) {
 		return h.LastDatabaseBackupStart(ctx, d)
-	})
+	}, status)
 }
 
 func (s *Scheduler) catchUpBase(ctx context.Context, d store.DesiredDatabase, sched *cronexpr.Schedule, now time.Time) {
@@ -729,9 +788,15 @@ func (s *Scheduler) catchUpBase(ctx context.Context, d store.DesiredDatabase, sc
 	if !ok {
 		return
 	}
-	s.catchUp(ctx, scheduleBase, s.baseNextRun, d.Name, sched, now, func(ctx context.Context) (time.Time, bool, error) {
+	var status lastStatus
+	if st, ok := s.Store.(interface {
+		LastBaseBackupStatus(ctx context.Context, database string) (string, error)
+	}); ok {
+		status = func(ctx context.Context) (string, error) { return st.LastBaseBackupStatus(ctx, d.Name) }
+	}
+	s.catchUp(ctx, scheduleBase, s.baseNextRun, d.Name, d.BaseBackupSchedule, sched, now, func(ctx context.Context) (time.Time, bool, error) {
 		return h.LastBaseBackupStart(ctx, d)
-	})
+	}, status)
 }
 
 func (s *Scheduler) hasRetentionPolicy(ctx context.Context, v store.ServiceVolumeBackupConfig) bool {
@@ -781,6 +846,21 @@ func randomScheduledBackupVerificationID() (string, error) {
 		return "", fmt.Errorf("backup: generate scheduled backup verification id: %w", err)
 	}
 	return "bkv_" + base64.RawURLEncoding.EncodeToString(buf), nil
+}
+
+// forgetMoved drops a pending run armed from an older expression, so a moved schedule
+// does not run at the old time and again at the new one. A run already due and waiting is kept.
+func (s *Scheduler) forgetMoved(m map[string]time.Time, kind scheduleKind, key, expr string) {
+	if s.armed == nil {
+		s.armed = make(map[string]string)
+	}
+	id := string(kind) + "|" + key
+	if was, ok := s.armed[id]; ok && was != expr {
+		if p := m[key]; p.After(s.now()) {
+			delete(m, key)
+		}
+	}
+	s.armed[id] = expr
 }
 
 // arm stores the schedule's next run; an unknown next run is stored as zero

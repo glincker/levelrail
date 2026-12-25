@@ -2,7 +2,10 @@ package backup
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"log/slog"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -16,6 +19,48 @@ const SkipReasonDatabaseAsleep = "database is asleep, backups resume once it wak
 
 // SkipReasonServiceStopped is the notice for a compose database service that is stopped or asleep.
 const SkipReasonServiceStopped = "service is stopped, backups resume once it is running"
+
+// SkipReasonVolumeRestore is the notice for a volume that a cut off restore left half filled.
+const SkipReasonVolumeRestore = "not backed up: a restore of this volume was cut off and waits for a decision, so its files may be incomplete"
+
+// errVolumeRestoreRuns makes the scheduler try the volume again on its next pass.
+var errVolumeRestoreRuns = errors.New("backup: a restore of this volume is running")
+
+type volumeNotRunRecorder interface {
+	RecordVolumeNotRun(ctx context.Context, historyID, service, volume, targetID, reason string) error
+}
+
+// skipRestoring reports whether a restore of v waits, which is a failed row because somebody has to act. While one
+// merely runs the answer is errVolumeRestoreRuns and nothing is recorded.
+func (s *Scheduler) skipRestoring(ctx context.Context, v store.ServiceVolumeBackupConfig) (bool, error) {
+	st, ok := s.Store.(UnfinishedRestoreLister)
+	if !ok {
+		return false, nil
+	}
+	open, err := st.ListUnfinishedVolumeRestores(ctx)
+	if err != nil {
+		return true, fmt.Errorf("look for unfinished restores: %w", err)
+	}
+	i := slices.IndexFunc(open, func(u store.UnfinishedVolumeRestore) bool {
+		return u.App == v.ServiceName && u.VolumeName == v.VolumeName
+	})
+	if i < 0 {
+		return false, nil
+	}
+	if !open[i].Waiting {
+		return true, errVolumeRestoreRuns
+	}
+	s.log().Warn("backup: scheduled run skipped", slog.String("service_volume", volumeScheduleKey(v.ServiceName, v.VolumeName)), slog.String("reason", SkipReasonVolumeRestore))
+	rec, ok := s.Runner.(volumeNotRunRecorder)
+	if !ok {
+		return true, nil
+	}
+	historyID, err := randomScheduledBackupHistoryID()
+	if err != nil {
+		return true, fmt.Errorf("generate history id: %w", err)
+	}
+	return true, rec.RecordVolumeNotRun(ctx, historyID, v.ServiceName, v.VolumeName, v.BackupTargetID, SkipReasonVolumeRestore)
+}
 
 type databaseSleepReader interface {
 	GetDatabaseSleep(ctx context.Context, name string) (store.DatabaseSleep, error)

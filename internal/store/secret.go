@@ -488,6 +488,10 @@ func deleteServiceSecretsTx(ctx context.Context, tx *sql.Tx, serviceName string)
 	if _, err := tx.ExecContext(ctx, `DELETE FROM service_secret_values WHERE service_name = ?`, serviceName); err != nil {
 		return fmt.Errorf("store: delete service secret values for %q: %w", serviceName, err)
 	}
+	// Sealed under the same data key, so without it the copy could never be opened again.
+	if _, err := tx.ExecContext(ctx, `DELETE FROM released_settings WHERE service_name = ?`, serviceName); err != nil {
+		return fmt.Errorf("store: delete released settings for %q: %w", serviceName, err)
+	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM service_secrets WHERE service_name = ?`, serviceName); err != nil {
 		return fmt.Errorf("store: delete service DEK for %q: %w", serviceName, err)
 	}

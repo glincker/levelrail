@@ -55,7 +55,7 @@ func runProxyImport(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	format := args[0]
 	convert := nginxconf.Import
-	switch format {
+	switch args[0] {
 	case "nginx":
 	case "caddy":
 		convert = caddyconf.Import

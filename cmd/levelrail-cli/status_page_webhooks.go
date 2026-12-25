@@ -7,6 +7,7 @@ import (
 	"io"
 	"strings"
 	"text/tabwriter"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/fielddesc"
@@ -21,6 +22,8 @@ func statusWebhookSubs() map[string]apiCmd {
 		"resume": statusWebhookActionCommand("resume", "resumed"),
 		"delete": statusDeleteCommand("webhook", func(ctx context.Context, c *Client, id string) error { return c.DeleteStatusWebhook(ctx, id) }),
 		"test":   statusWebhookTestCommand(),
+		"missed": statusWebhookMissedCommand(),
+		"resend": statusWebhookResendCommand(),
 	}
 }
 
@@ -98,4 +101,75 @@ func statusWebhookTestCommand() apiCmd {
 
 func apiclientWebhook(url, label string, events []string) apiclient.StatusWebhook {
 	return apiclient.StatusWebhook{URL: url, Label: label, Events: events}
+}
+
+func printWebhookBacklog(w io.Writer, title string, items []apiclient.WebhookBacklogItem) {
+	_, _ = fmt.Fprintf(w, "%s: %d\n", title, len(items))
+	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	for _, it := range items {
+		_, _ = fmt.Fprintf(tw, "  %s\t%s\t%s\t%s\n", it.ID, it.CreatedAt.Format(time.RFC3339), it.EventType, orDash(it.Subject))
+	}
+	_ = tw.Flush()
+}
+
+func statusWebhookMissedCommand() apiCmd {
+	return apiCmd{label: "status-page webhooks missed", usage: statusPageUsage, args: 1,
+		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+			b, err := c.StatusWebhookBacklog(ctx, pos[0])
+			return b, func(w io.Writer) {
+				printWebhookBacklog(w, "missed while paused", b.Missed)
+				printWebhookBacklog(w, "failed", b.Failed)
+				if b.Capped {
+					_, _ = fmt.Fprintln(w, "the list is full, older missed events were dropped")
+				}
+				_, _ = fmt.Fprintln(w, "events missed before this version was installed cannot be listed")
+			}, err
+		}}
+}
+
+func statusWebhookResendCommand() apiCmd {
+	var failed, latest, skip, yes *bool
+	return apiCmd{label: "status-page webhooks resend", usage: statusPageUsage, args: 1,
+		setup: func(fs *flag.FlagSet) {
+			failed = fs.Bool("failed", false, "resend failed events instead of the ones missed while paused")
+			latest = fs.Bool("latest", false, "send only the newest event of each incident")
+			skip = fs.Bool("skip", false, "mark the events as not to be sent")
+			yes = fs.Bool("yes", false, "do it; without this the events are only listed")
+		},
+		run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+			if *latest && *skip {
+				return nil, nil, newValidationError("use --latest or --skip, not both")
+			}
+			b, err := c.StatusWebhookBacklog(ctx, pos[0])
+			if err != nil {
+				return nil, nil, err
+			}
+			items := b.Missed
+			if *failed {
+				items = b.Failed
+			}
+			if !*yes || len(items) == 0 {
+				return items, func(w io.Writer) {
+					printWebhookBacklog(w, "events", items)
+					if len(items) > 0 {
+						_, _ = fmt.Fprintln(w, "nothing was sent, add --yes to apply")
+					}
+				}, nil
+			}
+			action := "send"
+			switch {
+			case *latest:
+				action = "latest"
+			case *skip:
+				action = "skip"
+			}
+			ids := make([]string, 0, len(items))
+			for _, it := range items {
+				ids = append(ids, it.ID)
+			}
+			res, err := c.CatchUpStatusWebhook(ctx, pos[0], action, ids)
+			return res, func(w io.Writer) {
+				_, _ = fmt.Fprintf(w, "queued %d, skipped %d, left out as unpublished %d\n", res.Queued, res.Skipped, res.Unpublished)
+			}, err
+		}}
 }

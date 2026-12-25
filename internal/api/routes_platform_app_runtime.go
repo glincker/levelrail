@@ -34,6 +34,11 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/function-invocations/{id}/retry", rt.requireAbility(AbilityDeploy, rt.handleRetryFunctionInvocation))
 	mux.HandleFunc("DELETE /api/v1/function-invocations/{id}", rt.requireAbility(AbilityDeploy, rt.handleDeleteFunctionInvocation))
 	mux.HandleFunc("POST /api/v1/webhooks/functions/{name}", rt.handleFunctionWebhook)
+	mux.HandleFunc("GET /api/v1/functions/{name}/queue", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetFunctionQueue))
+	mux.HandleFunc("POST /api/v1/functions/{name}/queue/release", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleReleaseFunctionQueue))
+	mux.HandleFunc("POST /api/v1/functions/{name}/queue/retry", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRetryFunctionQueue))
+	mux.HandleFunc("POST /api/v1/functions/{name}/queue/skip", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSkipFunctionQueue))
+	mux.HandleFunc("POST /api/v1/functions/{name}/queue/drop", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDropFunctionQueue))
 	// Function key-value store: browse and edit from the dashboard and CLI, and the bearer-token entry points a function itself calls.
 	mux.HandleFunc("GET /api/v1/functions/{name}/kv", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListFunctionKV))
 	mux.HandleFunc("GET /api/v1/functions/{name}/kv/value", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetFunctionKVValue))

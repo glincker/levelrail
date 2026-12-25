@@ -1,0 +1,15 @@
+{
+  "title": "Publica el tuyo",
+  "description": "Crea, firma y publica un plugin con la CLI. Todos los comandos funcionan sin conexión y sin iniciar sesión.",
+  "steps": {
+    "create": "Crear la carpeta del plugin",
+    "validate": "Comprobar el manifiesto, subir la imagen y fijar su digest",
+    "publisherKey": "Crear tu clave de editor",
+    "sign": "Firmar el manifiesto",
+    "rootKey": "Crear una clave aparte para tu índice",
+    "draft": "Empezar un borrador del índice",
+    "add": "Añadir el plugin al borrador",
+    "signIndex": "Firmar el índice"
+  },
+  "host": "Levelrail no aloja ningún índice. Sirve index.json y cada manifiesto desde tu propio servidor web HTTPS y añade arriba la fuente con la clave pública de tu índice."
+}

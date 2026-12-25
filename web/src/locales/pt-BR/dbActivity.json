@@ -1,0 +1,65 @@
+{
+  "title": "Atividade ao vivo",
+  "unsupported": "A atividade ao vivo está disponível apenas para Postgres, MySQL e MariaDB.",
+  "noAccess": "Você precisa de acesso de consulta a este banco de dados para ver as sessões.",
+  "error": "Não foi possível ler as sessões: {{message}}",
+  "diagnosis": {
+    "blocked": "A sessão {{pid}} ({{app}}, {{age}}) está bloqueando outras. Sessões esperando atrás dela: {{count}}.",
+    "idle_transaction": "A sessão {{pid}} ({{app}}) mantém uma transação aberta há {{age}} sem fazer nada.",
+    "connections": "{{percent}}% das conexões estão em uso. {{app}} ocupa {{connections}}.",
+    "unknown": "Não se sabe se há algo bloqueado, porque nem todas as esperas por bloqueio puderam ser lidas."
+  },
+  "poolerHint": "Um pooler de conexões reduziria o número de conexões.",
+  "blindSpot": {
+    "row": "As esperas por bloqueio de linha não foram lidas: {{cause}}.",
+    "metadata": "As esperas por bloqueio de metadados de tabela não foram lidas: {{cause}}."
+  },
+  "cause": {
+    "no_grant": "este login não tem permissão para lê-las",
+    "timeout": "a consulta demorou demais",
+    "unsupported": "este servidor não as publica",
+    "disabled": "o registro de bloqueios está desativado no servidor",
+    "failed": "a consulta falhou"
+  },
+  "missingGrants": "Permissões ausentes: {{grants}}",
+  "blocking": "Quem bloqueia quem",
+  "sessions": "Sessões",
+  "connections": "Conexões: {{used}} de {{max}}",
+  "empty": "Nenhuma sessão.",
+  "showMore": "Mostrar mais",
+  "truncated": "A lista de sessões foi cortada no limite configurado. As que bloqueiam aparecem primeiro.",
+  "byApp": "Conexões por aplicativo",
+  "unknownBlocker": "Um bloqueio sem sessão, como uma transação preparada.",
+  "cancel": "Cancelar",
+  "end": "Encerrar",
+  "confirm": {
+    "cancel": {
+      "title": "Cancelar a instrução da sessão {{pid}}?",
+      "body": "A instrução em execução de {{app}} é interrompida. A conexão continua aberta."
+    },
+    "end": {
+      "title": "Encerrar a sessão {{pid}}?",
+      "body": "A conexão de {{app}} é fechada e a transação é revertida. Uma reversão grande pode demorar muito."
+    }
+  },
+  "blockingAgain": "{{app}} voltou a bloquear.",
+  "rollingBack": "Revertendo",
+  "protected": {
+    "replication": "Replicação",
+    "backup": "Backup do Levelrail",
+    "maintenance": "Manutenção",
+    "levelrail": "Levelrail"
+  },
+  "viewBackups": "Ver backups",
+  "timeouts": {
+    "set": "Definir tempos limite de sessão",
+    "undo": "Desfazer tempos limite",
+    "title": "Alterar tempos limite de sessão",
+    "restart": "Aplicar reinicia o banco de dados e fecha todas as conexões.",
+    "apply": "Aplicar e reiniciar",
+    "default": "padrão",
+    "change": "{{old}} para {{next}}",
+    "otherStaged": "Há outras alterações de parâmetros pendentes. Aplique ou descarte primeiro na página de configurações.",
+    "optional": "Definir também {{name}} como {{value}} ms. Isso cancela toda instrução mais longa, incluindo migrações, criação de índices e relatórios."
+  }
+}

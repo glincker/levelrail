@@ -29,6 +29,7 @@
   "next": "下一个: {{kind}} {{target}}，{{when}}",
   "edit": "编辑",
   "editLabel": "编辑 {{target}} 的{{kind}}计划",
+  "cronZone": "按 {{zone}} 时间",
   "imageJobs": {
     "title": "镜像任务",
     "description": "无需创建应用即可运行一次镜像。结束后容器会被删除。",

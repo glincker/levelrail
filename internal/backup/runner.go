@@ -136,7 +136,7 @@ func (r *Runner) RunBackup(ctx context.Context, historyID, databaseName, engine,
 		errMsg = runErr.Error()
 	}
 	finishedAt := r.now().UTC().Format(time.RFC3339)
-	if err := finishHistoryWithRetry(ctx, func() error {
+	if err := FinishWithRetry(ctx, func() error {
 		return r.Store.FinishBackupHistory(ctx, historyID, status, size, checksum, errMsg, finishedAt)
 	}); err != nil {
 		return fmt.Errorf("backup: finish history %q: %w", historyID, err)
@@ -404,8 +404,8 @@ func (c *countingReader) Read(p []byte) (int, error) {
 
 var finishRetryDelays = []time.Duration{200 * time.Millisecond, time.Second, 3 * time.Second}
 
-// finishHistoryWithRetry keeps a transient store error from stranding an uploaded object behind a "running" row until the interrupted-sweep.
-func finishHistoryWithRetry(ctx context.Context, finish func() error) error {
+// FinishWithRetry repeats a write that ends a run, so a transient store error does not leave its row "running".
+func FinishWithRetry(ctx context.Context, finish func() error) error {
 	err := finish()
 	for _, d := range finishRetryDelays {
 		if err == nil {

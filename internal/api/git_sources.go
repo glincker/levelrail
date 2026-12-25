@@ -37,6 +37,7 @@ var gitSourceDatabaseNamePattern = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
 type GitSourceStore interface {
 	SaveGitSource(ctx context.Context, g store.GitSource) error
 	SaveGitSourceWithAppAuth(ctx context.Context, g store.GitSource, appAuth bool) error
+	RepointGitSource(ctx context.Context, was, next store.GitSource, head string, at time.Time) error
 	GetGitSource(ctx context.Context, serviceName string) (*store.GitSource, error)
 	DeleteGitSource(ctx context.Context, serviceName string) error
 	// ListGitSources backs GET /api/v1/apps/git-sources: every connected

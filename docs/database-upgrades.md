@@ -86,6 +86,8 @@ When verifying fails within `APP_DB_UPGRADE_HEALTH_TIMEOUT` (default 5 minutes),
 
 If every path fails, the run ends `failed` with the snapshot volume and backup id in its reason, so you can restore by hand. With `revert_on_failure` off, a failed run leaves the database on the new version.
 
+For Postgres, a run that succeeds or reverts also checks whether the image sorts text differently. When it does, the run says how many indexes to rebuild: see [Text indexes after an image change](/managing-databases#text-indexes-after-an-image-change). Moving the same data between an Alpine and a Debian image, such as `17` to `17-alpine`, is refused both ways. Restore a backup into a new database on the image you want instead.
+
 The snapshot volume is removed when a run succeeds or reverts, and only after the running version passed its health check. A snapshot that is missing or empty is never copied over the data volume: the run goes on to the backup. The pre-upgrade backup stays, under its normal retention.
 
 ## Engine behaviour

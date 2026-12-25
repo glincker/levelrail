@@ -1056,6 +1056,14 @@ func (c *Client) StartApp(ctx context.Context, name string) (AppResource, error)
 	return out, err
 }
 
+// StartAppReleasing is StartApp that also releases the saved changes without approval. It needs root and the plan
+// GetPendingChanges returned.
+func (c *Client) StartAppReleasing(ctx context.Context, name, plan string) (AppResource, error) {
+	var out AppResource
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/start?release_changes="+url.QueryEscape(plan), nil, &out)
+	return out, err
+}
+
 // DeleteApp calls DELETE /api/v1/apps/{name}: removes the app's desired
 // state (internal/api/apps.go's own handleDeleteApp doc comment covers
 // the known gap that this does not itself stop the running container).

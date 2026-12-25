@@ -3,6 +3,8 @@ package deploy
 import (
 	"context"
 	"errors"
+	"fmt"
+	"slices"
 	"testing"
 	"time"
 
@@ -89,5 +91,40 @@ func TestPipelineRejectsSlowOlderBuild(t *testing.T) {
 	}
 	if len(ordered.saved) != 1 || ordered.saved[0].Image != "web:bbbb" {
 		t.Fatalf("saved = %+v", ordered.saved)
+	}
+}
+
+type keeperAdmitter struct {
+	saved func() int
+	calls []string
+}
+
+func (*keeperAdmitter) AdmitPublishedPorts(context.Context, store.DesiredService) (func(), error) {
+	return func() {}, nil
+}
+
+func (k *keeperAdmitter) ReleaseKeeper(_ context.Context, name string) func(context.Context) {
+	k.calls = append(k.calls, fmt.Sprintf("before %s %d", name, k.saved()))
+	return func(context.Context) { k.calls = append(k.calls, fmt.Sprintf("after %s %d", name, k.saved())) }
+}
+
+func TestBuildAsksForTheReleaseAroundItsSave(t *testing.T) {
+	ordered := &orderedFake{}
+	k := &keeperAdmitter{saved: func() int { return len(ordered.saved) }}
+	p := New(&fakeBuilder{}, &fakeServiceStore{}, WithOrderedStore(ordered))
+	p.SetPortAdmitter(k)
+	deploy := func(seq int64) error {
+		_, err := p.Deploy(context.Background(), Request{ServiceName: "web", Order: &store.DeployOrder{Sequence: seq, Automatic: true},
+			Service: spec.Service{Port: 80, Build: spec.Build{Type: spec.BuildImage, Image: "web:1"}}}, nil)
+		return err
+	}
+	if err := deploy(2); err != nil {
+		t.Fatal(err)
+	}
+	if err := deploy(1); !errors.Is(err, ErrSuperseded) {
+		t.Fatalf("older deploy = %v", err)
+	}
+	if want := []string{"before web 0", "after web 1", "before web 1"}; !slices.Equal(k.calls, want) {
+		t.Errorf("calls = %v, want %v", k.calls, want)
 	}
 }

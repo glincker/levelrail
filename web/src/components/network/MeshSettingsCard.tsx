@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CircleAlertGlassIcon,
@@ -32,6 +32,8 @@ import { RestartControlPlaneButton } from '../RestartControlPlaneButton'
 import { FixAction } from '../fixit/FixAction'
 import { useFixForCheck } from '../../queries/fixit'
 import { groupBlockedChecks } from '../../lib/fixitGroups'
+
+const AgentAddressesPanel = lazy(() => import('./AgentAddressesPanel'))
 
 const CHECK_ICON: Record<MeshCheckStatus, typeof CircleCheckGlassIcon> = {
   pass: CircleCheckGlassIcon,
@@ -257,6 +259,9 @@ export function MeshSettingsBody({ settings }: { settings: MeshSettings }) {
         )}
 
         <AgentAddressForm settings={settings} />
+        <Suspense fallback={null}>
+          <AgentAddressesPanel agentAddr={settings.agent_addr ?? ''} />
+        </Suspense>
 
         <div className="flex flex-wrap items-center gap-2">
           {showEnable ? (

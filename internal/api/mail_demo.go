@@ -159,6 +159,7 @@ func (rt *Router) handleMailDemoReset(w http.ResponseWriter, r *http.Request) {
 	d.mu.Lock()
 	d.engine, d.portsOpen, d.systemEmail = demo.NewEngine(), false, nil
 	d.mu.Unlock()
+	rt.mail.delivery.keep(nil)
 	rt.auditDNS(r, "mail_demo.reset", d.zone.ZoneFor(demo.DefaultDomain), "demo state reset", http.StatusOK)
 	rt.logger.Info("mail demo state reset", slog.String("by", "api"))
 	writeJSON(w, http.StatusOK, map[string]bool{"reset": true})

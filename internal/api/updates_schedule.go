@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/upgradesched"
 	"github.com/glincker/levelrail/kit/upgrade"
@@ -148,6 +149,8 @@ type upgradeScheduleRequest struct {
 	Ack              []string `json:"ack"`
 	AcknowledgeMajor bool     `json:"acknowledge_major"`
 	Replace          bool     `json:"replace"`
+	// WhenIdle starts as soon as nothing is running, and gives up after upgrade.idle_wait_limit.
+	WhenIdle bool `json:"when_idle"`
 }
 
 // handleCreateUpgradeSchedule handles POST /api/v1/updates/schedule. Root only.
@@ -179,7 +182,13 @@ func (rt *Router) handleCreateUpgradeSchedule(w http.ResponseWriter, r *http.Req
 		tz = t
 	}
 	in.Timezone = tz
-	if !req.Window {
+	if req.WhenIdle {
+		if in.Target == "" || req.Window {
+			writeError(w, http.StatusBadRequest, "when_idle needs the target version and no window")
+			return
+		}
+		in.WhenIdle, in.WaitLimit = true, rt.runtimeSettings.Duration(r.Context(), runtimesettings.KeyUpgradeIdleWaitLimit)
+	} else if !req.Window {
 		at, err := parseScheduleTime(req, tz)
 		if err != nil {
 			writeError(w, http.StatusBadRequest, err.Error())

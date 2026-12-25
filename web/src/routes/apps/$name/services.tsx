@@ -14,6 +14,10 @@ const RuntimeOptionsPanel = lazy(
   () => import('../../../components/apps/RuntimeOptionsCard'),
 )
 
+const CleanStopCard = lazy(
+  () => import('../../../components/apps/CleanStopCard'),
+)
+
 // Lazy: only compose apps render it, so it stays out of first load.
 const ComposeSourceCard = lazy(
   () => import('../../../components/ComposeSourceCard'),
@@ -57,6 +61,7 @@ function ServicesSection() {
       <AppProcessesCard appName={name} />
       <DeploySpecForm appName={name} />
       <Suspense fallback={null}>
+        <CleanStopCard appName={name} />
         <RuntimeOptionsPanel
           appName={name}
           services={serviceKeys(name, group.services)}

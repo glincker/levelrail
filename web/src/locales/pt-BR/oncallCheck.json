@@ -1,0 +1,31 @@
+{
+  "title": "Um alerta vai chegar a alguém?",
+  "verdict": {
+    "reaches": "Chega a alguém",
+    "late": "Chega a alguém com atraso",
+    "nobody": "Não chega a ninguém"
+  },
+  "span": "De {{from}} até {{until}}: {{verdict}}",
+  "issue": {
+    "empty_rotation": "Não há ninguém no rodízio.",
+    "no_steps": "A escala não tem etapas de escalonamento.",
+    "no_next": "Etapa {{step}}: um rodízio de uma pessoa não tem próximo.",
+    "person_removed": "Etapa {{step}}: {{name}} não está na lista de usuários.",
+    "person_unknown": "Etapa {{step}}: {{name}} não está na lista de usuários. Confira a grafia.",
+    "no_channel": "Etapa {{step}}: nenhum canal definido.",
+    "channel_missing": "Etapa {{step}}: o canal foi excluído.",
+    "channel_disabled": "Etapa {{step}}: o canal {{channel}} está desativado.",
+    "channel_failing": "Etapa {{step}}: as últimas entregas do canal {{channel}} falharam."
+  },
+  "test": "Enviar teste",
+  "testSent": "Teste enviado",
+  "cover": "Cobrir",
+  "coverTitle": "Cobrir {{name}}",
+  "coverPlan": "De {{from}} até {{until}}, {{current}} está de plantão. A pessoa escolhida assume esse período.",
+  "noOne": "ninguém",
+  "person": "Pessoa",
+  "noChannelFor": "Nenhum canal alcançaria {{name}}. Defina primeiro um canal padrão na escala.",
+  "cancel": "Cancelar",
+  "covering": "Adicionando...",
+  "covered": "Substituição adicionada"
+}

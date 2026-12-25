@@ -1,0 +1,31 @@
+{
+  "title": "¿Llegará un aviso a alguien?",
+  "verdict": {
+    "reaches": "Llega a alguien",
+    "late": "Llega a alguien con retraso",
+    "nobody": "No llega a nadie"
+  },
+  "span": "De {{from}} a {{until}}: {{verdict}}",
+  "issue": {
+    "empty_rotation": "No hay nadie en la rotación.",
+    "no_steps": "El calendario no tiene pasos de escalado.",
+    "no_next": "Paso {{step}}: en una rotación de una persona no hay siguiente.",
+    "person_removed": "Paso {{step}}: {{name}} no está en la lista de usuarios.",
+    "person_unknown": "Paso {{step}}: {{name}} no está en la lista de usuarios. Revise la ortografía.",
+    "no_channel": "Paso {{step}}: no hay ningún canal definido.",
+    "channel_missing": "Paso {{step}}: el canal se eliminó.",
+    "channel_disabled": "Paso {{step}}: el canal {{channel}} está desactivado.",
+    "channel_failing": "Paso {{step}}: fallaron las últimas entregas del canal {{channel}}."
+  },
+  "test": "Enviar prueba",
+  "testSent": "Prueba enviada",
+  "cover": "Cubrir",
+  "coverTitle": "Cubrir {{name}}",
+  "coverPlan": "De {{from}} a {{until}} está de guardia {{current}}. La persona elegida la sustituye en ese periodo.",
+  "noOne": "nadie",
+  "person": "Persona",
+  "noChannelFor": "Ningún canal llegaría a {{name}}. Defina primero un canal predeterminado en el calendario.",
+  "cancel": "Cancelar",
+  "covering": "Añadiendo...",
+  "covered": "Sustitución añadida"
+}

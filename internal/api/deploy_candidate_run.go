@@ -219,7 +219,7 @@ func (rt *Router) fetchGitCopy(ctx context.Context, svc store.DesiredService, fr
 		return "", "", nil, err
 	}
 	owner := from.source.ServiceName
-	token, scope, err := rt.resolveGitSourceDeployCredential(ctx, owner)
+	token, scope, err := rt.deployCredentialAt(ctx, owner, from.source.RepoURL)
 	if err != nil {
 		return "", "", nil, err
 	}

@@ -448,10 +448,6 @@
     "fingerprint": "SHA-256",
     "selfSigned": "Autoassinado",
     "notServed": "Nenhum certificado é servido ainda",
-    "probeError": "A sondagem falhou: {{message}}",
-    "obtain": "Obter certificado",
-    "obtaining": "Solicitando",
-    "obtained": "Certificado solicitado",
-    "failed": "Não foi possível obter um certificado"
+    "probeError": "A sondagem falhou: {{message}}"
   }
 }

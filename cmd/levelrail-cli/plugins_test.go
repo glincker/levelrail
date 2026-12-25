@@ -88,8 +88,10 @@ func TestRun_Plugins_Lifecycle(t *testing.T) {
 
 	want := []string{
 		"GET /api/v1/plugins", "GET /api/v1/plugins/example", "POST /api/v1/plugins", "POST /api/v1/plugins/example/approve",
-		"POST /api/v1/plugins/example/enable", "POST /api/v1/plugins/example/disable", "DELETE /api/v1/plugins/example",
-		"POST /api/v1/plugin-keys", "GET /api/v1/plugin-keys", "DELETE /api/v1/plugin-keys/ed25519:ab",
+		"POST /api/v1/plugins/example/enable", "GET /api/v1/plugin-uses/example", "POST /api/v1/plugins/example/disable",
+		"GET /api/v1/plugin-uses/example", "DELETE /api/v1/plugins/example",
+		"POST /api/v1/plugin-keys", "GET /api/v1/plugin-keys",
+		"GET /api/v1/plugin-keys/ed25519:ab/uses", "DELETE /api/v1/plugin-keys/ed25519:ab",
 	}
 	for i, w := range want {
 		if got := calls[i].method + " " + calls[i].path; got != w {

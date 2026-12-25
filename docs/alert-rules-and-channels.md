@@ -169,6 +169,7 @@ A silence has matchers (rule IDs, apps, nodes, rule kinds, severities, labels), 
 
 - Every matcher you give must match. A list inside one matcher matches any of its entries.
 - A silence needs at least one matcher, so it can never mute everything by accident.
+- You can silence apps you can change. A silence that is not tied to named apps, or to rules of those apps, needs root. See [Who can mute what](/alerts#who-can-mute-what).
 - Silences last at most 90 days. One that ends early (`End now`, `alerts silences delete`) is kept as history, as are expired ones.
 - App matchers apply to app-scoped rules (threshold, crashloop, scheduled task, domain health, backup missing). Platform-wide rules such as certificate expiry have no app and are matched by rule ID, kind, severity or label.
 - Node matchers apply to apps placed on that node (by node name or ID).
@@ -179,12 +180,14 @@ A silence has matchers (rule IDs, apps, nodes, rule kinds, severities, labels), 
 </Accordion>
 
 <Accordion title="Maintenance windows and node-down inhibition">
-**Maintenance windows** are a recurring silence: a 5-field cron expression for each start, a duration, and an IANA timezone, applied to all alerts, a set of apps, or a set of nodes. The cron is evaluated on the wall clock in that timezone, so "03:00 Europe/Berlin" stays at 03:00 across daylight saving changes and the window keeps its nominal length. Windows are listed with whether they are active now and their next start.
+**Maintenance windows** are a recurring silence: a 5-field cron expression for each start, a duration, and an IANA timezone, applied to all alerts, a set of apps, or a set of nodes. The cron is evaluated on the wall clock in that timezone, so "03:00 Europe/Berlin" stays at 03:00 across daylight saving changes and the window keeps its nominal length. Windows are listed with whether they are active now and their next start. A window for named apps needs write access to each of them, and a window for everything or for nodes needs root.
 
 **Node-down inhibition.** While a node is offline, alerts of apps placed on it are held (recorded as `inhibited`). Held alerts are released if the app is still firing after the node returns. Platform-wide rules, including the node-offline rule itself, are never inhibited.
 </Accordion>
 
 <Accordion title="Flapping, grouping and rate limits">
+**Finding noisy rules.** The Tuning tab and `levelrail-cli alerts tune` list rules that flap or fire too often and test a better limit on past readings. See [How do I tune a noisy alert rule?](/alerts#how-do-i-tune-a-noisy-alert-rule).
+
 **Flapping.** A rule that fires more than `flap_threshold` times inside `flap_window` (defaults `APP_ALERT_FLAP_THRESHOLD=5`, `APP_ALERT_FLAP_WINDOW=30m`; `0` disables) is marked flapping. It notifies once with a summary, further fires and resolves are held (recorded as `flapping`), and one "stable" message is sent when its fires drop to half the threshold. Per-rule overrides: `flap_threshold`, `flap_window`.
 
 **Grouping and deduplication.** With `APP_ALERT_GROUP_WINDOW` set (for example `2m`; default off), firing alerts for the same delivery target and app are buffered and sent as one message listing every alert with a count. A rule that fires twice in the window counts once, and a fire that resolves before the window closes sends nothing. Buffered alerts are flushed on shutdown.
@@ -329,6 +332,8 @@ An app's alerts page has an "Add recommended rules" button with an app type (web
 Channels are global destinations you connect once (Settings -> Notification channels). Attach them to alert rules by `channel_id` instead of retyping webhook URLs on every rule.
 
 **Supported kinds** (20, mapped to payload builders in `internal/alerting/notify.go`): `generic`, `slack`, `discord`, `telegram`, `email`, `pushover`, `pagerduty`, `teams`, `resend`, `ntfy`, `gotify`, `mattermost`, `lark`, `rocketchat`, `opsgenie`, `webex`, `googlechat`, `matrix`, `zulip`, `webpush`.
+
+An installed [notification plugin](/plugins#use-it-as-an-alert-channel) adds the kind `plugin:<name>`, where `notify_url` holds the credential the plugin needs. Test sends and deploy notices go through the plugin.
 
 For most kinds, `notify_url` is a webhook URL. A few pack credentials into that one field (Pushover's user key and app token, PagerDuty's routing key). Two are exceptions:
 

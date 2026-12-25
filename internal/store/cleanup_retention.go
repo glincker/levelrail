@@ -117,6 +117,10 @@ func argDay(t time.Time) any { return t.UTC().Format(usageCostDayLayout) }
 
 func parseDay(s string) (time.Time, error) { return time.Parse(usageCostDayLayout, s) }
 
+// restoreHistoryOld keeps every restore of a volume with a cut off one that waits: together they tell where its files are.
+const restoreHistoryOld = `status != 'running' AND started_at < ? AND NOT EXISTS (SELECT 1 FROM restore_history w JOIN desired_services s ON s.name = w.service_name
+	WHERE w.service_name = restore_history.service_name AND w.volume_name = restore_history.volume_name AND restore_history.resource_kind = 'volume' AND ` + waitingRestoreRow + `)`
+
 // appEventsOverCap selects the events ranked beyond the newest ?2 of their app.
 const appEventsOverCap = `SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY app_name ORDER BY created_at DESC, id DESC) AS rn FROM app_events) WHERE rn > ?2`
 
@@ -192,8 +196,8 @@ var retentionTables = map[RetentionTable]retentionSpec{
 	RetentionRestoreHistory: {
 		arg: argRFC3339, parse: parseDriverTime,
 		stats:       `SELECT COUNT(*), COALESCE(MIN(started_at), '') FROM restore_history`,
-		countOlder:  `SELECT COUNT(*) FROM restore_history WHERE status != 'running' AND started_at < ?`,
-		deleteOlder: `DELETE FROM restore_history WHERE id IN (SELECT id FROM restore_history WHERE status != 'running' AND started_at < ? LIMIT ?)`,
+		countOlder:  `SELECT COUNT(*) FROM restore_history WHERE ` + restoreHistoryOld,
+		deleteOlder: `DELETE FROM restore_history WHERE id IN (SELECT id FROM restore_history WHERE ` + restoreHistoryOld + ` LIMIT ?)`,
 	},
 	RetentionPITRRestore: {
 		arg: argRFC3339, parse: parseDriverTime,

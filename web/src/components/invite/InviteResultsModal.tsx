@@ -13,6 +13,7 @@ import {
   type InviteList,
   type InviteRow,
 } from '../../lib/inviteList'
+import { serverUrl, useServerBase } from '../../lib/serverAddress'
 
 export interface InviteBatch {
   role: string
@@ -21,9 +22,6 @@ export interface InviteBatch {
   invited: string[]
   rejected: InviteList['rejected']
 }
-
-// An older server can answer with a bare path, which is useless once pasted elsewhere.
-const absolute = (link: string) => new URL(link, window.location.origin).href
 
 /** Sends a batch of invites and holds the one-time links until they are safe. */
 export function InviteResultsModal({
@@ -37,6 +35,8 @@ export function InviteResultsModal({
   onCreated?: (invite: CreateInviteResponse) => void
   finalFocus?: RefObject<HTMLElement | null>
 }>) {
+  // An older server can answer with a bare path, useless once pasted elsewhere.
+  const { base } = useServerBase()
   const { t } = useTranslation('access')
   const queryClient = useQueryClient()
   const email = useEmailStatus()
@@ -82,7 +82,7 @@ export function InviteResultsModal({
 
   const links = rows.flatMap((r) =>
     r.invite
-      ? [{ email: r.email, href: absolute(r.invite.link) }]
+      ? [{ email: r.email, href: serverUrl(base, r.invite.link) }]
       : ([] as { email: string; href: string }[]),
   )
   const busy = running || checking !== undefined
@@ -164,7 +164,7 @@ export function InviteResultsModal({
         {links.length > 0 ? <p>{t(mail)}</p> : null}
         <ul className="space-y-2">
           {rows.map((r) => {
-            const href = r.invite ? absolute(r.invite.link) : undefined
+            const href = r.invite ? serverUrl(base, r.invite.link) : undefined
             return (
               <li key={r.email} className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">

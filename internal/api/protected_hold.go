@@ -429,7 +429,7 @@ func resolveRemoteTagSHA(ctx context.Context, repoURL, tag, token string) (strin
 }
 
 func (rt *Router) pinTagSHA(ctx context.Context, name, repoURL, tag string) (string, error) {
-	token, err := rt.resolveGitSourceDeployToken(ctx, name)
+	token, _, err := rt.deployCredentialAt(ctx, name, repoURL)
 	if err != nil {
 		return "", fmt.Errorf("resolve deploy token: %w", err)
 	}

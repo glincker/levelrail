@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 )
@@ -67,5 +68,32 @@ func TestRun_AppsStartStop_Help(t *testing.T) {
 				t.Errorf("stderr = %q, want usage text", stderr)
 			}
 		})
+	}
+}
+
+func TestRun_AppsStartReleaseChanges(t *testing.T) {
+	for _, canRelease := range []bool{true, false} {
+		var started string
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodPost {
+				started = r.URL.RequestURI()
+				_, _ = w.Write([]byte(`{"name":"web","image":"img:1","released_saved_changes":true}`))
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"changes": []any{}, "released": map[string]any{
+				"message": "web starts on its released settings", "can_release": canRelease, "plan": "p1", "waiting": 1,
+				"changes": []any{map[string]any{"kind": "env", "keys": []string{"LOG_LEVEL"}}},
+			}})
+		}))
+		args := []string{"apps", "start", "web", "--release-changes", "--yes", "--api-url", srv.URL}
+		if canRelease {
+			_, stderr := runCLIExpectOK(t, args)
+			if started != "/api/v1/apps/web/start?release_changes=p1" || !strings.Contains(stderr, "releases now: env LOG_LEVEL") {
+				t.Errorf("request = %q, stderr = %q", started, stderr)
+			}
+		} else if runCLIExpectValidationError(t, args); started != "" {
+			t.Errorf("started without the right to release: %q", started)
+		}
+		srv.Close()
 	}
 }

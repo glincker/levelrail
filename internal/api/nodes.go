@@ -710,6 +710,15 @@ func (rt *Router) handleDrainNode(w http.ResponseWriter, r *http.Request) {
 	placer := &drainPlacer{rt: rt, fromID: id, explicit: targetSpecified, target: targetNodeID}
 
 	for _, svc := range services {
+		if hold, err := rt.placementHold(r.Context(), svc); err != nil {
+			rt.logger.Error("api: drain node: look for volume work failed", slog.String("error", err.Error()), slog.String("node_id", id), slog.String("service", svc.Name))
+			resp.Errors = append(resp.Errors, fmt.Sprintf("service %s: %s", svc.Name, err.Error()))
+			continue
+		} else if hold != "" {
+			resp.Blocked = append(resp.Blocked, drainBlocked{Kind: "app", Name: svc.Name, Reason: hold})
+			resp.Errors = append(resp.Errors, fmt.Sprintf("service %s: %s", svc.Name, hold))
+			continue
+		}
 		var claim *gpu.Claim
 		if c, ok := models.ServiceClaim(svc); ok {
 			claim = &c

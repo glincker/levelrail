@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/dbcollation"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/ids"
@@ -95,6 +96,8 @@ type Runner struct {
 	// HealthTimeout bounds each wait for the database to come up healthy.
 	HealthTimeout time.Duration
 	Poll          time.Duration
+	// CheckIndexes says in one sentence what the new image did to the text indexes, "" when nothing. Optional.
+	CheckIndexes func(ctx context.Context, name string) (string, error)
 	// ServerWait bounds an outage before the database was changed, ServerGiveUp one after.
 	ServerWait   time.Duration
 	ServerGiveUp time.Duration
@@ -271,6 +274,9 @@ func (r *Runner) stepUpgrade(ctx context.Context, run *store.DBUpgradeRun) error
 		if db.Version != run.FromVersion {
 			return r.finish(ctx, run, store.DBUpgradeStateFailed, fmt.Sprintf("the database version changed to %s while the run waited; nothing was changed", db.Version))
 		}
+		if err := dbcollation.CheckBaseChange(run.Engine, run.FromVersion, run.ToVersion); err != nil {
+			return r.finish(ctx, run, store.DBUpgradeStateFailed, err.Error())
+		}
 		if err := database.CheckInPlaceVersionChange(run.Engine, run.FromVersion, run.ToVersion); err != nil {
 			return r.finish(ctx, run, store.DBUpgradeStateFailed, err.Error())
 		}
@@ -342,6 +348,9 @@ func (r *Runner) stepVerify(ctx context.Context, run *store.DBUpgradeRun) error 
 // settle ends a run whose version is proven healthy. Removing the snapshot is its own
 // step: a server lost there must never send a proven database back into a revert.
 func (r *Runner) settle(ctx context.Context, run *store.DBUpgradeRun) error {
+	if note := r.indexNote(ctx, run); note != "" {
+		run.Reason = joinReason(run.Reason, note)
+	}
 	if run.SnapshotVolume == "" {
 		return r.finish(ctx, run, provenState(run), "")
 	}
@@ -463,6 +472,18 @@ func (r *Runner) finish(ctx context.Context, run *store.DBUpgradeRun, state, rea
 		slog.String("revert_path", run.RevertPath), slog.String("reason", run.Reason))
 	r.notify(ctx, run, finishText(run))
 	return nil
+}
+
+// indexNote never changes the outcome of a run: a failed check is only logged.
+func (r *Runner) indexNote(ctx context.Context, run *store.DBUpgradeRun) string {
+	if r.CheckIndexes == nil || run.Engine != store.EnginePostgres {
+		return ""
+	}
+	note, err := r.CheckIndexes(ctx, run.DatabaseName)
+	if err != nil {
+		r.log().Warn("dbupgrade: could not check the text indexes", slog.String("run", run.ID), slog.String("error", err.Error()))
+	}
+	return note
 }
 
 func finishText(run *store.DBUpgradeRun) string {

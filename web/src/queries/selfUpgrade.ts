@@ -318,8 +318,8 @@ export function useStartSelfUpgrade() {
     },
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: selfUpgradeKeys.all }),
-    onError: () =>
-      queryClient.invalidateQueries({ queryKey: selfUpgradeKeys.all }),
+    // All of updates: a refusal can be new running work the preflight has not seen.
+    onError: () => queryClient.invalidateQueries({ queryKey: updatesKeys.all }),
   })
 }
 

@@ -283,6 +283,7 @@ Some failed builds need a change in the repository. For these causes the failed 
 | The build uses the wrong Node version | `engines.node` in `package.json`, or the `FROM node:` lines of your Dockerfile |
 | No start script was found | `scripts.start` in `package.json`, from a `start:prod` script, a known framework, `main` or a common entry file |
 | Railpack cannot work out how to build the project | A new Dockerfile for a recognised Go, Spring Boot, Quarkus or Micronaut project. After merging, set the build method to Dockerfile |
+| A language or base image is past end of life (no failed build needed) | The `FROM` lines and version files of the branch. See [Language versions](/language-versions) |
 
 From the CLI, `levelrail-cli apps repair <name> --repo-fix` prints the change, and the command to open the pull request.
 

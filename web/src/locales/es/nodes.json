@@ -1274,6 +1274,7 @@
     "stealLine": "Steal {{steal}}",
     "alertsTitle": "Alertas de CPU",
     "alertsHint": "Las alertas integradas cubren todos los servidores y apps. Apaga una para desactivarla.",
+    "alertsRootOnly": "Solo una cuenta root puede cambiar estas alertas.",
     "alertsError": "No se pudieron cargar las alertas integradas.",
     "alertsNone": "Este servidor no tiene alertas de CPU integradas.",
     "allAlerts": "Todas las alertas",

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PuzzleGlassIcon } from '@thesvg/ui-react'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -21,6 +21,8 @@ import {
 } from '../../queries/databaseExtensions'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+
+const CollationCard = lazy(() => import('../databaseCollation/CollationCard'))
 
 function DisableControls({
   database,
@@ -143,110 +145,115 @@ export function DatabaseExtensionsPanel({
   }
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3">
-        <EngineMark engine="postgres" className="size-5" />
-        <CardTitle>{t('title')}</CardTitle>
-        <Badge variant="muted">
-          {t('installedCount', { count: installedCount })}
-        </Badge>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="flex min-w-48 flex-1 flex-col gap-1">
-            <Label htmlFor="db-ext-search">{t('search')}</Label>
-            <Input
-              id="db-ext-search"
-              value={query}
-              placeholder={t('searchPlaceholder')}
-              onChange={(e) => {
-                setQuery(e.target.value)
-              }}
-            />
+    <div className="space-y-4">
+      <Suspense fallback={null}>
+        <CollationCard database={database} />
+      </Suspense>
+      <Card>
+        <CardHeader className="flex flex-row flex-wrap items-center gap-3">
+          <EngineMark engine="postgres" className="size-5" />
+          <CardTitle>{t('title')}</CardTitle>
+          <Badge variant="muted">
+            {t('installedCount', { count: installedCount })}
+          </Badge>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex min-w-48 flex-1 flex-col gap-1">
+              <Label htmlFor="db-ext-search">{t('search')}</Label>
+              <Input
+                id="db-ext-search"
+                value={query}
+                placeholder={t('searchPlaceholder')}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                }}
+              />
+            </div>
+            <div className="flex items-center gap-2 pb-2">
+              <Switch
+                id="db-ext-installed"
+                checked={onlyInstalled}
+                onCheckedChange={setOnlyInstalled}
+              />
+              <Label htmlFor="db-ext-installed">{t('onlyInstalled')}</Label>
+            </div>
           </div>
-          <div className="flex items-center gap-2 pb-2">
-            <Switch
-              id="db-ext-installed"
-              checked={onlyInstalled}
-              onCheckedChange={setOnlyInstalled}
-            />
-            <Label htmlFor="db-ext-installed">{t('onlyInstalled')}</Label>
-          </div>
-        </div>
 
-        {list.isPending ? (
-          <Skeleton className="h-40 w-full" />
-        ) : list.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {list.error.message}
-          </p>
-        ) : rows.length === 0 ? (
-          <EmptyState
-            compact
-            icon={<PuzzleGlassIcon size="1.4em" />}
-            title={t('empty')}
-          />
-        ) : (
-          <ul className="divide-y rounded-md border">
-            {rows.map((e) => (
-              <li
-                key={e.name}
-                className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-sm"
-              >
-                <TruncatedText
-                  as="span"
-                  text={e.name}
-                  className="w-40 shrink-0 truncate font-mono font-medium"
-                />
-                <span className="w-28 shrink-0 text-xs text-muted-foreground">
-                  {e.installed
-                    ? t('versionInstalled', {
-                        version: e.installed_version ?? e.default_version,
-                      })
-                    : t('versionDefault', { version: e.default_version })}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                  <ClipReveal text={e.comment} />
-                  {e.comment}
-                </span>
-                {e.installed ? (
-                  <Badge variant="success">{t('installed')}</Badge>
-                ) : null}
-                {canWrite ? (
-                  e.installed ? (
-                    <DisableControls database={database} ext={e} />
-                  ) : (
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={enable.isPending}
-                      aria-label={t('enableLabel', { name: e.name })}
-                      onClick={() => {
-                        enable.mutate(e.name, {
-                          onSuccess: () => {
-                            toast.add({
-                              title: t('enabled', { name: e.name }),
-                              type: 'success',
-                            })
-                          },
+          {list.isPending ? (
+            <Skeleton className="h-40 w-full" />
+          ) : list.isError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {list.error.message}
+            </p>
+          ) : rows.length === 0 ? (
+            <EmptyState
+              compact
+              icon={<PuzzleGlassIcon size="1.4em" />}
+              title={t('empty')}
+            />
+          ) : (
+            <ul className="divide-y rounded-md border">
+              {rows.map((e) => (
+                <li
+                  key={e.name}
+                  className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-sm"
+                >
+                  <TruncatedText
+                    as="span"
+                    text={e.name}
+                    className="w-40 shrink-0 truncate font-mono font-medium"
+                  />
+                  <span className="w-28 shrink-0 text-xs text-muted-foreground">
+                    {e.installed
+                      ? t('versionInstalled', {
+                          version: e.installed_version ?? e.default_version,
                         })
-                      }}
-                    >
-                      {t('enable')}
-                    </Button>
-                  )
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-        {enable.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {enable.error.message}
-          </p>
-        ) : null}
-      </CardContent>
-    </Card>
+                      : t('versionDefault', { version: e.default_version })}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                    <ClipReveal text={e.comment} />
+                    {e.comment}
+                  </span>
+                  {e.installed ? (
+                    <Badge variant="success">{t('installed')}</Badge>
+                  ) : null}
+                  {canWrite ? (
+                    e.installed ? (
+                      <DisableControls database={database} ext={e} />
+                    ) : (
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={enable.isPending}
+                        aria-label={t('enableLabel', { name: e.name })}
+                        onClick={() => {
+                          enable.mutate(e.name, {
+                            onSuccess: () => {
+                              toast.add({
+                                title: t('enabled', { name: e.name }),
+                                type: 'success',
+                              })
+                            },
+                          })
+                        }}
+                      >
+                        {t('enable')}
+                      </Button>
+                    )
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          {enable.isError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {enable.error.message}
+            </p>
+          ) : null}
+        </CardContent>
+      </Card>
+    </div>
   )
 }
 

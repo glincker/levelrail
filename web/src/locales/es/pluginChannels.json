@@ -1,0 +1,11 @@
+{
+  "heading": "Complementos instalados",
+  "notRunning": "No está en ejecución",
+  "none": "No hay ningún complemento de notificaciones instalado.",
+  "browse": "Buscar complementos de notificaciones",
+  "loadFailed": "No se pudieron listar los complementos instalados. Recarga la página para intentarlo de nuevo.",
+  "credentialLabel": "Credencial para {{name}}",
+  "credentialHint": "El token o la clave que necesita este complemento. Se guarda cifrado y solo se entrega al complemento al enviar un mensaje.",
+  "stoppedHint": "Este complemento no está en ejecución, así que los mensajes se rechazarán. Actívalo y apruébalo primero.",
+  "openPlugins": "Abrir complementos"
+}

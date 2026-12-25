@@ -199,7 +199,8 @@ func (db *DB) DeleteBackupTarget(ctx context.Context, id string) error {
 		WHERE target_id = ? AND status = ?
 		  AND NOT EXISTS (SELECT 1 FROM restore_history r WHERE r.backup_history_id = backup_history.id)
 		  AND NOT EXISTS (SELECT 1 FROM backup_verification v WHERE v.backup_history_id = backup_history.id)
-		  AND NOT EXISTS (SELECT 1 FROM volume_clone_restores c WHERE c.backup_history_id = backup_history.id)`,
+		  AND NOT EXISTS (SELECT 1 FROM volume_clone_restores c WHERE c.backup_history_id = backup_history.id)
+		  AND NOT EXISTS (SELECT 1 FROM clone_restores cr WHERE cr.backup_history_id = backup_history.id)`,
 		id, BackupStatusFailed); err != nil {
 		return fmt.Errorf("store: prune failed backup history for target %q: %w", id, err)
 	}

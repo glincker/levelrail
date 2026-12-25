@@ -17,7 +17,7 @@ import (
 func mailUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s mail status                       show whether the mail server is installed, running and ready
-%[3]s%[4]s%[5]s%[6]s%[7]s%[8]s  %[1]s mail dns plan <domain> [flags]    dry run: diff the mail records against the live zone
+%[3]s%[4]s%[5]s%[6]s%[7]s%[8]s%[9]s  %[1]s mail dns plan <domain> [flags]    dry run: diff the mail records against the live zone
   %[1]s mail dns apply <domain> --plan-hash H --confirm [flags]   write a plan you reviewed
   %[1]s mail dns check <domain> [--host H] [--dkim-selector S]    grade the live mail DNS
   %[1]s mail dns provider <domain>        where the domain's DNS lives and whether it is connected
@@ -29,7 +29,7 @@ Plan and apply flags (same values on both, or the plan hash will not match):
   --host H  --ipv4 IP  --ipv6 IP  --mx-priority N  --preset ID
   --spf-mode server|include  --spf-include HOSTS  --dkim-selector S  --dkim-key-file F
   --dmarc-policy none|quarantine|reject  --dmarc-rua ADDR  --dmarc-pct N
-  --mta-sts testing|enforce  --tls-rpt  --autoconfig  --replace-existing KINDS
+  --mta-sts testing|enforce  --tls-rpt  --autoconfig  --replace-existing KINDS  --only KINDS
   --provider P  --plan-hash H  --confirm
 Without --provider, plan and apply use the connected provider the domain's
 nameservers point at, falling back to the first connected one.
@@ -38,13 +38,14 @@ Experimental, off by default: enable with %[1]s settings beta-features set mail 
 MX, SPF, DKIM and DMARC records are never replaced unless --replace-existing
 lists their kind (MX, SPF, DKIM, DMARC, HOST, MTASTS, TLSRPT, AUTOCONFIG).
 Presets: %[2]s.
-`, prog, strings.Join(mailrecords.PresetIDs(), ", "), fmt.Sprintf(mailPortsUsageLines, prog), fmt.Sprintf(mailMailboxUsageLines, prog), fmt.Sprintf(mailCertUsageLines, prog), fmt.Sprintf(mailBackupUsageLines, prog), fmt.Sprintf(mailSystemEmailUsageLines, prog), fmt.Sprintf(mailBroadcastUsageLines, prog))
+`, prog, strings.Join(mailrecords.PresetIDs(), ", "), fmt.Sprintf(mailPortsUsageLines, prog), fmt.Sprintf(mailMailboxUsageLines, prog), fmt.Sprintf(mailCertUsageLines, prog), fmt.Sprintf(mailBackupUsageLines, prog), fmt.Sprintf(mailSystemEmailUsageLines, prog), fmt.Sprintf(mailBroadcastUsageLines, prog), fmt.Sprintf(mailDeliveryUsageLines, prog))
 }
 
 type mailFlags struct {
 	req                  apiclient.MailDNSRequest
 	provider, keyFile    string
 	spfIncludes, replace string
+	only                 string
 	confirm              bool
 }
 
@@ -66,6 +67,7 @@ func (m *mailFlags) register(fs *flag.FlagSet, apply bool) {
 	fs.BoolVar(&s.TLSRPT, "tls-rpt", false, "also build the TLS-RPT record")
 	fs.BoolVar(&s.Autoconfig, "autoconfig", false, "also build autoconfig, autodiscover and SRV records")
 	fs.StringVar(&m.replace, "replace-existing", "", "comma separated record kinds that may be replaced")
+	fs.StringVar(&m.only, "only", "", "comma separated record kinds to plan; an existing SPF record keeps all its senders")
 	fs.StringVar(&m.provider, "provider", "", "DNS provider (default: the one the nameservers point at)")
 	if apply {
 		fs.StringVar(&m.req.PlanHash, "plan-hash", "", "hash printed by plan")
@@ -77,6 +79,10 @@ func (m *mailFlags) finish(domain string) error {
 	m.req.Domain = domain
 	m.req.SPFIncludes = splitList(m.spfIncludes)
 	m.req.ReplaceExisting = splitList(m.replace)
+	m.req.Only = splitList(m.only)
+	if m.only != "" && len(m.req.Only) == 0 {
+		return errors.New("--only names no record kind")
+	}
 	if m.keyFile != "" {
 		b, err := os.ReadFile(m.keyFile)
 		if err != nil {
@@ -109,6 +115,8 @@ func runMail(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 	if len(args) >= 1 {
 		// A switch on args[0] keeps these verbs visible to the command tree drift test.
 		switch args[0] {
+		case "delivery":
+			return runMailDelivery(prog, args[1:], stdout, stderr, lookupEnv)
 		case "broadcasts", "audiences", "suppressions":
 			return runMailBroadcasts(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 		}

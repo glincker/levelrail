@@ -1,0 +1,69 @@
+{
+  "progress": {
+    "label": "Progreso de la instalación",
+    "steps": {
+      "downloading": "Descargar la ficha",
+      "verifying": "Verificar la firma",
+      "installing": "Instalar el paquete",
+      "starting": "Iniciar el plugin"
+    },
+    "states": {
+      "pending": "En espera",
+      "running": "En curso",
+      "done": "Hecho",
+      "failed": "Falló",
+      "skipped": "Omitido"
+    },
+    "failed": "Falló en: {{step}}",
+    "failedPlain": "La instalación falló",
+    "restored": "La versión {{version}} está de nuevo en su sitio.",
+    "undoFailed": "No se pudo deshacer todo. El mensaje de arriba indica qué está guardado ahora.",
+    "unchanged": "La versión instalada no se ha modificado.",
+    "undone": "No ha quedado nada.",
+    "lost": "No se pudo leer el progreso: {{message}}. Recarga la página para ver qué versión está instalada.",
+    "background": "Cerrar esta ventana no detiene el trabajo.",
+    "next": {
+      "downloading": "Comprueba que el plano de control llega a la fuente, pulsa Volver a comprobar e inténtalo de nuevo.",
+      "verifying": "Pulsa Volver a comprobar en el mercado y revisa la ficha otra vez.",
+      "installing": "Revisa las claves de editores de confianza en esta página e inténtalo de nuevo.",
+      "starting": "Envía el error anterior al editor antes de volver a probar esta versión."
+    }
+  },
+  "card": {
+    "title_one": "{{count}} actualización de plugin",
+    "title_many": "{{count}} de actualizaciones de plugins",
+    "title_other": "{{count}} actualizaciones de plugins",
+    "version": "De {{from}} a {{to}}",
+    "noChangelog": "El editor no incluyó notas de cambios.",
+    "newAbilities": "Permisos nuevos",
+    "newHosts": "Hosts nuevos",
+    "removedAbilities": "Ya no pide",
+    "removedHosts": "Hosts que ya no usa",
+    "same": "No pide nada nuevo.",
+    "previewFailed": "No se pudo comprobar qué cambia: {{message}}",
+    "review": "Revisar actualización",
+    "updateAll": "Actualizar todo",
+    "loadFailed": "No se pudo buscar actualizaciones de plugins: {{message}}",
+    "retry": "Reintentar",
+    "results": "Resultados",
+    "outcome": {
+      "updated": "Actualizado a {{version}}",
+      "failed": "Falló",
+      "skipped": "Omitido"
+    }
+  },
+  "dialog": {
+    "skip": "Omitir",
+    "next": "Siguiente",
+    "close": "Cerrar",
+    "changed": "La ficha cambió después de abrirla. Revísala de nuevo antes de confirmar.",
+    "removedAccess": "Eliminado: {{items}}",
+    "approveUpdate": "Aprobar y actualizar",
+    "position": "Actualización {{current}} de {{total}}",
+    "retryHint": "Inténtalo de nuevo."
+  },
+  "tab": {
+    "publisher": "Editor",
+    "allPublishers": "Todos los editores"
+  }
+}

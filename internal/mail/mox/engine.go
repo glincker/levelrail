@@ -199,8 +199,10 @@ type queueMsg struct {
 	Queued             time.Time
 	Hold               bool
 	SenderAccount      string
+	SenderDomainStr    string
 	RecipientDomainStr string
 	Attempts           int
+	MaxAttempts        int
 	NextAttempt        time.Time
 	Results            []struct {
 		Success bool
@@ -208,7 +210,30 @@ type queueMsg struct {
 	}
 }
 
+// Engine internals of the pinned v0.0.17: the marker of a running attempt and
+// the attempt count used when a message sets no maximum of its own.
+const (
+	resultDelivering   = "delivering..."
+	defaultMaxAttempts = 8
+)
+
+func (m queueMsg) sending() bool {
+	n := len(m.Results)
+	return n > 0 && !m.Results[n-1].Success && m.Results[n-1].Error == resultDelivering
+}
+
+func (m queueMsg) lastTry() bool {
+	limit := m.MaxAttempts
+	if limit <= 0 {
+		limit = defaultMaxAttempts
+	}
+	return m.Attempts+1 >= limit
+}
+
 func (m queueMsg) lastError() string {
+	if m.sending() {
+		return ""
+	}
 	if n := len(m.Results); n > 0 && !m.Results[n-1].Success {
 		return redactLocalparts(m.Results[n-1].Error)
 	}
@@ -283,19 +308,63 @@ func (c *Client) QueueList(ctx context.Context, limit int) ([]mail.QueueEntry, e
 	if err != nil {
 		return nil, err
 	}
+	return queueEntries(items), nil
+}
+
+func queueEntries(items []queueMsg) []mail.QueueEntry {
 	out := make([]mail.QueueEntry, 0, len(items))
 	for _, it := range items {
 		out = append(out, mail.QueueEntry{ID: it.ID, Queued: it.Queued, Hold: it.Hold, SenderAccount: it.SenderAccount,
-			RecipientDomain: it.RecipientDomainStr, Attempts: it.Attempts, NextAttempt: it.NextAttempt, LastError: it.lastError()})
+			RecipientDomain: it.RecipientDomainStr, Attempts: it.Attempts, NextAttempt: it.NextAttempt, LastError: it.lastError(),
+			Sending: it.sending(), LastTry: it.lastTry(), SenderDomain: strings.ToLower(it.SenderDomainStr)})
 	}
-	return out, nil
+	return out
+}
+
+var _ mail.QueueActor = (*Client)(nil)
+
+// QueueEntries reads the listed messages only; an empty list is refused like in HoldMessages.
+func (c *Client) QueueEntries(ctx context.Context, ids []int64) ([]mail.QueueEntry, error) {
+	if len(ids) == 0 {
+		return nil, errNoQueueIDs()
+	}
+	var items []queueMsg
+	if err := c.call(ctx, "QueueList", []any{map[string]any{"IDs": ids}, map[string]any{"Field": "Queued", "Asc": true}}, &items); err != nil {
+		return nil, err
+	}
+	return queueEntries(items), nil
+}
+
+// RetryMessages schedules the next attempt now. The hold filter runs in the
+// engine, so a message held a moment ago stays held and untouched.
+func (c *Client) RetryMessages(ctx context.Context, ids []int64) (int, error) {
+	if len(ids) == 0 {
+		return 0, errNoQueueIDs()
+	}
+	var n int
+	err := c.call(ctx, "QueueNextAttemptSet", []any{map[string]any{"IDs": ids, "Hold": false}, 0}, &n)
+	return n, err
+}
+
+// FailMessages uses QueueFail and not QueueDrop: the engine then sends each sender a failure notice.
+func (c *Client) FailMessages(ctx context.Context, ids []int64) (int, error) {
+	if len(ids) == 0 {
+		return 0, errNoQueueIDs()
+	}
+	var n int
+	err := c.call(ctx, "QueueFail", []any{map[string]any{"IDs": ids}}, &n)
+	return n, err
+}
+
+func errNoQueueIDs() error {
+	return fmt.Errorf("%w: list at least one queue id", mail.ErrInvalid)
 }
 
 // HoldMessages sets hold on the listed ids only. An empty list is refused
 // because an empty mox filter matches the whole queue.
 func (c *Client) HoldMessages(ctx context.Context, ids []int64, hold bool) (int, error) {
 	if len(ids) == 0 {
-		return 0, fmt.Errorf("%w: list at least one queue id", mail.ErrInvalid)
+		return 0, errNoQueueIDs()
 	}
 	var n int
 	err := c.call(ctx, "QueueHoldSet", []any{map[string]any{"IDs": ids}, hold}, &n)

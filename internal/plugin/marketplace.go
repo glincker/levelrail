@@ -265,14 +265,22 @@ func (m *Marketplace) load(ctx context.Context, src Source, force bool) (loaded,
 	if err != nil {
 		return m.fail(ctx, out, st, ErrIndexSignature), nil
 	}
-	body, fresh, dirty := []byte(st.Body), false, false
+	body, etag, fresh, dirty := []byte(st.Body), st.ETag, false, false
+	fetchFailed := st.LastError != "" && st.ErrorKind == KindFetch
+	if st.LastError != "" && !fetchFailed {
+		etag = "" // a rejected index must be sent in full again, never confirmed by a 304
+	}
 	if force || st.Body == "" || m.now().Sub(parseStamp(st.FetchedAt)) > indexTTL {
-		res, ferr := m.fetchIndex(ctx, src.URL, maxIndexBytes, st.ETag)
+		res, ferr := m.fetchIndex(ctx, src.URL, maxIndexBytes, etag)
 		switch {
 		case ferr != nil && st.Body != "" && !errors.Is(ferr, ErrIndexTooLarge):
-			out.status.Status = "stale"
-			st.LastError, st.ErrorKind = ferr.Error(), KindFetch
-			_ = m.store.SaveState(ctx, st)
+			out.status.Status, out.status.Error, out.status.ErrorKind = "stale", ferr.Error(), KindFetch
+			// An outage must not hide that the last answer was rejected.
+			if st.LastError == "" || fetchFailed {
+				st.LastError, st.ErrorKind = ferr.Error(), KindFetch
+				_ = m.store.SaveState(ctx, st)
+			}
+			fetchFailed = false
 		case ferr != nil:
 			return m.fail(ctx, out, st, ferr), nil
 		case res.NotModified:
@@ -281,7 +289,8 @@ func (m *Marketplace) load(ctx context.Context, src Source, force bool) (loaded,
 			dirty = true
 		default:
 			body, fresh, dirty = res.Body, true, true
-			st.ETag = res.ETag
+			st.LastError, st.ErrorKind = "", ""
+			etag = res.ETag
 		}
 	}
 	idx, hash, perr := ParseIndex(body, root)
@@ -291,10 +300,18 @@ func (m *Marketplace) load(ctx context.Context, src Source, force bool) (loaded,
 	if idx.Sequence < st.LastSequence || (idx.Sequence == st.LastSequence && st.LastHash != "" && hash != st.LastHash) {
 		return m.fail(ctx, out, st, fmt.Errorf("%w (sequence %d, already saw %d)", ErrIndexReplay, idx.Sequence, st.LastSequence)), nil
 	}
+	if fetchFailed && !dirty {
+		// The saved copy is current and verifies, so an earlier failed fetch no longer matters.
+		st.LastError, st.ErrorKind = "", ""
+		if err := m.store.SaveState(ctx, st); err != nil {
+			return loaded{}, err
+		}
+	}
 	if dirty {
 		st.LastSequence, st.LastGenerated, st.LastHash, st.Body = idx.Sequence, idx.GeneratedAt, hash, string(body)
 		if fresh {
-			st.FetchedAt = stamp(m.now())
+			// Saved only now, after the checks: a 304 for a rejected index would look like a good one.
+			st.FetchedAt, st.ETag = stamp(m.now()), etag
 		}
 		if err := m.store.SaveState(ctx, st); err != nil {
 			return loaded{}, err
@@ -302,9 +319,6 @@ func (m *Marketplace) load(ctx context.Context, src Source, force bool) (loaded,
 	}
 	out.idx = idx
 	out.status.Sequence, out.status.GeneratedAt, out.status.FetchedAt, out.status.PluginCount = idx.Sequence, idx.GeneratedAt, st.FetchedAt, len(idx.Plugins)
-	if out.status.Status == "stale" {
-		out.status.Error, out.status.ErrorKind = st.LastError, st.ErrorKind
-	}
 	return out, nil
 }
 
@@ -514,7 +528,11 @@ type MarketPreview struct {
 	InstalledVersion string   `json:"installed_version"`
 	AddedAbilities   []string `json:"added_abilities"`
 	AddedHosts       []string `json:"added_hosts"`
-	Reapproval       bool     `json:"reapproval_required"`
+	RemovedAbilities []string `json:"removed_abilities"`
+	RemovedHosts     []string `json:"removed_hosts"`
+	// EffectiveHosts is every host the plugin could reach after this install, settings included.
+	EffectiveHosts []string `json:"effective_hosts"`
+	Reapproval     bool     `json:"reapproval_required"`
 }
 
 func (m *Marketplace) trusted(ctx context.Context, keyID string) bool {
@@ -565,12 +583,14 @@ func (m *Marketplace) Preview(ctx context.Context, sourceID, id string) (MarketP
 	p := MarketPreview{
 		Entry: r.entry, SourceID: r.src.ID, SourceName: r.src.Name, KeyID: r.key.KeyID, KeyName: r.key.Name,
 		KeyTrusted: m.trusted(ctx, r.key.KeyID), Action: "install", AddedAbilities: r.entry.Abilities, AddedHosts: r.man.OutboundHosts,
+		RemovedAbilities: []string{}, RemovedHosts: []string{}, EffectiveHosts: normalizedHosts(r.man.OutboundHosts),
 	}
 	if upgrade {
 		p.Action, p.InstalledVersion = "upgrade", rec.Version
-		p.AddedAbilities, _ = diff(rec.RequestedAbilities, r.man.Abilities)
+		p.AddedAbilities, p.RemovedAbilities = diff(rec.RequestedAbilities, r.man.Abilities)
 		eff, _ := EffectiveOutboundHosts(r.man, rec.ConfigJSON)
-		p.AddedHosts, _ = diff(rec.OutboundHosts, eff)
+		p.AddedHosts, p.RemovedHosts = diff(rec.OutboundHosts, eff)
+		p.EffectiveHosts = eff
 		p.Reapproval = len(p.AddedAbilities) > 0 || len(p.AddedHosts) > 0
 	}
 	return p, nil
@@ -585,6 +605,60 @@ type MarketInstallRequest struct {
 	Abilities []string `json:"abilities"`
 	// TrustKeyID must equal the publisher key fingerprint when that key is not yet trusted.
 	TrustKeyID string `json:"trust_key_id"`
+	// ReviewedHosts is set by install jobs only. Nil means the hosts are not checked.
+	ReviewedHosts []string `json:"-"`
+}
+
+func hostSet(hosts []string) []string {
+	out := make([]string, 0, len(hosts))
+	for _, h := range hosts {
+		out = append(out, strings.ToLower(strings.TrimSpace(h)))
+	}
+	return normalizedHosts(out)
+}
+
+// checkReviewedHosts refuses a package whose full host set is not the reviewed one.
+func checkReviewedHosts(reviewed []string, man Manifest, configJSON string) error {
+	if reviewed == nil {
+		return nil
+	}
+	eff, err := EffectiveOutboundHosts(man, configJSON)
+	if err != nil {
+		return err
+	}
+	added, gone := diff(hostSet(reviewed), hostSet(eff))
+	if len(added) == 0 && len(gone) == 0 {
+		return nil
+	}
+	list := func(l []string) string {
+		if len(l) == 0 {
+			return "none"
+		}
+		return strings.Join(l, ", ")
+	}
+	return fmt.Errorf("%w (hosts not reviewed: %s; reviewed but not in this package: %s)", ErrChanged, list(added), list(gone))
+}
+
+// precheckHosts answers a host mismatch before a job is queued. Every other
+// problem is left for the job, which checks again right before the change.
+func (m *Marketplace) precheckHosts(ctx context.Context, req InstallJobRequest) error {
+	if req.OutboundHosts == nil || m.mgr == nil {
+		return nil
+	}
+	// A running job may hold the lock during a download; the queued job checks the hosts anyway.
+	if !m.mu.TryLock() {
+		return nil
+	}
+	defer m.mu.Unlock()
+	r, err := m.resolve(ctx, req.SourceID, req.PluginID)
+	if err != nil || (req.Digest != "" && req.Digest != r.entry.Digest) {
+		return nil
+	}
+	prev, _, err := m.existing(ctx, r)
+	if err != nil {
+		return nil
+	}
+	return checkReviewedHosts(req.OutboundHosts, r.man, prev.ConfigJSON)
 }
 
 // MarketInstallResult reports what the one-click flow did.
@@ -675,6 +749,10 @@ func (m *Marketplace) installStaged(ctx context.Context, req MarketInstallReques
 	if err != nil {
 		return MarketInstallResult{}, err
 	}
+	// An install has no settings yet, so prev is empty there.
+	if err := checkReviewedHosts(req.ReviewedHosts, r.man, prev.ConfigJSON); err != nil {
+		return MarketInstallResult{}, err
+	}
 	res := MarketInstallResult{Action: "install"}
 	o.at(StepInstall)
 	if !m.trusted(ctx, r.key.KeyID) {
@@ -686,7 +764,11 @@ func (m *Marketplace) installStaged(ctx context.Context, req MarketInstallReques
 			name = name[:limit]
 		}
 		if _, err := m.mgr.TrustAdd(ctx, name+marketKeySuffix, r.key.PublicKey, actor); err != nil {
-			_ = m.mgr.TrustRemove(ctx, r.key.KeyID, actor)
+			uctx, cancel := m.undoContext(ctx)
+			defer cancel()
+			if uerr := m.mgr.untrustAdded(uctx, r.key.KeyID, "", actor); uerr != nil {
+				err = &undoError{stored: uerr.Error(), cause: err}
+			}
 			return MarketInstallResult{}, err
 		}
 		res.TrustAdded = true
@@ -695,51 +777,76 @@ func (m *Marketplace) installStaged(ctx context.Context, req MarketInstallReques
 	if upgrade {
 		res.Action = "upgrade"
 		res.Plugin, err = m.mgr.Upgrade(ctx, ir, actor)
-		if err == nil {
-			o.at(StepStart)
-			unlock()
-			if o.waitStart && res.Plugin.State == StateEnabled {
-				if err = m.mgr.startAndCheck(ctx, res.Plugin.Name, true); err != nil {
-					// The previous version goes back on disk and back to running.
-					m.mgr.restoreRecord(ctx, prev)
-					o.undone()
-				}
-			}
-		}
 	} else {
 		res.Plugin, err = m.mgr.Install(ctx, ir, actor)
-		if err != nil {
-			// A record written before the failure (for example the audit row) must not outlive the job.
-			if _, gerr := m.mgr.Get(ctx, r.entry.ID); gerr == nil {
-				_ = m.mgr.Remove(ctx, r.entry.ID, actor)
-				o.undone()
+	}
+	stored := res.Plugin
+	if err == nil {
+		o.at(StepStart)
+		unlock()
+		switch {
+		case upgrade:
+			if o.waitStart && stored.State == StateEnabled {
+				err = m.mgr.startAndCheck(ctx, stored.Name, true)
 			}
-		}
-		if err == nil && approve != nil {
-			o.at(StepStart)
-			unlock()
+		case approve != nil:
 			res.Plugin, err = m.mgr.Enable(ctx, r.entry.ID, actor)
 			if err == nil && o.waitStart {
 				err = m.mgr.startAndCheck(ctx, r.entry.ID, false)
 			}
-			if err != nil {
-				_ = m.mgr.Remove(ctx, r.entry.ID, actor)
-				o.undone()
-			}
-		} else if err == nil {
-			o.at(StepStart)
 		}
+	}
+	if err == nil {
+		err = m.mgr.audit.Record(context.WithoutCancel(ctx), AuditEvent{Action: AuditMarketplaceInstall, Actor: actor, Plugin: r.entry.ID, Detail: map[string]string{
+			"source": r.src.ID, "version": r.entry.Version, "digest": r.entry.Digest, "key_id": r.key.KeyID,
+			"approved": strings.Join(approve, ","), "trust_added": boolString(res.TrustAdded), "action": res.Action,
+		}})
 	}
 	if err != nil {
-		if res.TrustAdded {
-			_ = m.mgr.TrustRemove(ctx, r.key.KeyID, actor)
+		unlock()
+		undone, uerr := m.undo(ctx, r, prev, stored, res.TrustAdded, actor, err)
+		if undone {
 			o.undone()
 		}
-		return MarketInstallResult{}, err
+		return MarketInstallResult{}, uerr
 	}
-	aerr := m.mgr.audit.Record(ctx, AuditEvent{Action: AuditMarketplaceInstall, Actor: actor, Plugin: r.entry.ID, Detail: map[string]string{
-		"source": r.src.ID, "version": r.entry.Version, "digest": r.entry.Digest, "key_id": r.key.KeyID,
-		"approved": strings.Join(approve, ","), "trust_added": boolString(res.TrustAdded), "action": res.Action,
-	}})
-	return res, aerr
+	return res, nil
+}
+
+// undoContext outlives the run, whose limit may be what ended it.
+func (m *Marketplace) undoContext(ctx context.Context) (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.WithoutCancel(ctx), m.Jobs().runLimit())
+}
+
+// undo takes back what a failed run stored. It reports whether everything it had to undo is undone,
+// and returns cause, extended by what is stored now when a person has to know.
+func (m *Marketplace) undo(ctx context.Context, r resolved, prev, stored Record, trustAdded bool, actor string, cause error) (bool, error) {
+	ctx, cancel := m.undoContext(ctx)
+	defer cancel()
+	next := Record{Name: r.entry.ID, Version: r.entry.Version, Digest: r.entry.Digest}
+	var undone bool
+	var left error
+	if prev.Name != "" {
+		if undone, left = m.mgr.restoreRecord(ctx, prev, next, stored); undone {
+			if note := m.mgr.restoredNote(ctx, prev); note != "" {
+				cause = fmt.Errorf("%s: %w", note, cause)
+			}
+		}
+	} else {
+		undone, left = m.mgr.removeInstalled(ctx, next, stored, actor)
+	}
+	if trustAdded {
+		if err := m.mgr.untrustAdded(ctx, r.key.KeyID, prev.Name, actor); err != nil {
+			if left != nil {
+				err = fmt.Errorf("%w; %w", left, err)
+			}
+			left = err
+		} else {
+			undone = true
+		}
+	}
+	if left != nil {
+		return false, &undoError{stored: left.Error(), cause: cause}
+	}
+	return undone, cause
 }

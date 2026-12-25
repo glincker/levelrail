@@ -95,6 +95,33 @@ After a fix, tick the errors on the **Errors** page (or **Select all shown**, wh
 
 The result offers **Undo**, which puts back the status each error had. An error that changed in the meantime, for example one that came back, is left as it is. A resolved error opens again when it happens again. An ignored one stays hidden until you reopen it.
 
+## Errors of all apps
+
+The **Errors** page (`/errors`, also in the command palette) lists the errors of the apps you may read, with shared causes first. It is for people with instance access or a role in the default team. Members of only other teams are refused and use each app's **Errors** page. Filters for status, time, new or returned errors, project, app and title text are kept in the address.
+
+```bash
+levelrail-cli errors list --since 24h --new
+levelrail-cli errors causes --project shop
+levelrail-cli errors resolve --cause <id> --dry-run
+levelrail-cli errors resolve --cause <id> --yes
+```
+
+Errors are grouped only by these rules, applied in order. Everything else stays ungrouped.
+
+1. Errors that name the same managed database or app and first appeared close together.
+2. Errors of one app that first appeared right after one of its deploys went live. No rollback is offered when the release before failed its post-deploy watch or the app was already rolled back automatically.
+3. The same error in several apps built from one repository.
+
+A cause only names databases and apps you may read. Its id covers the errors in it, so if the group changes, `--cause` with the old id changes nothing and you list again.
+
+Before anything changes you see each error with its current status. An error whose status changed in the meantime is left as it is. After a change, **Undo** puts the earlier statuses back, under the same checks. Undo does not restore the "returned" mark of an error. Agent tokens cannot read the page's data without production access and cannot change errors through it.
+
+Errors from before an app was created are left out, so a new app does not show those of an older one with the same name. A service removed from a compose app and added again keeps its earlier errors.
+
+Apps that have error tracking turned off send nothing and do not appear here. Turn it on per app.
+
+The time window, list size, grouping windows and the most errors one change may cover are runtime settings named `errors.fleet_*` and `errors.cause_*`. Grouped causes are reused for a short time, longer for the inbox, so a new error can take that long to join a cause. A search or a chosen time window is grouped fresh every time.
+
 ## Find the deploy that likely caused an error
 
 An open issue has a **Likely cause** section. It shows the deploy that was live when the error first appeared and the commits that deploy brought in. Commits that change a file in the stack trace come first and are marked **Likely**. It is a comparison by time and file name, not proof, so read the commit before you act on it.

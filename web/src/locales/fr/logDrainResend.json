@@ -1,0 +1,15 @@
+{
+  "missed": "{{count}} lignes enregistrées entre {{first}} et {{last}} ne sont jamais arrivées.",
+  "plan": "Elles partent vers le drain enregistré sur {{host}}. Les lignes de cette période déjà reçues y seront en double.",
+  "expired": "Une partie de cette période dépasse la rétention des logs et ne peut pas être envoyée.",
+  "limit": "Une exécution envoie au plus {{count}} lignes. Relancez pour le reste.",
+  "progress": "Envoi : {{sent}} lignes sur {{total}}.",
+  "state": {
+    "done": "{{sent}} lignes envoyées sur {{total}}.",
+    "failed": "L’envoi a échoué après {{sent}} lignes sur {{total}}.",
+    "stopped": "Arrêté après {{sent}} lignes sur {{total}}."
+  },
+  "send": "Les envoyer",
+  "stop": "Arrêter",
+  "planHidden": "Elles partent vers le drain enregistré. Les lignes de cette période déjà reçues y seront en double."
+}

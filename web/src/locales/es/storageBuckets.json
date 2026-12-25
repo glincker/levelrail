@@ -164,6 +164,8 @@
     "cannotCheck": "No se pudo comprobar que el bucket esté vacío. Reinténtalo o elimina también sus archivos.",
     "purge": "Eliminar también todos los archivos de este bucket",
     "deleteFailed": "No se pudo eliminar el bucket.",
-    "deleted": "El bucket se está eliminando."
+    "deleted": "El bucket se está eliminando.",
+    "open": "Abrir",
+    "openName": "Abrir {{name}}"
   }
 }

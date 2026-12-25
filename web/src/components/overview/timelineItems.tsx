@@ -6,6 +6,7 @@ import {
   PlayGlassIcon,
   RocketGlassIcon,
   RotateCwGlassIcon,
+  CircleStopGlassIcon,
   SettingsGlassIcon,
   ShieldAlertGlassIcon,
   SnowflakeGlassIcon,
@@ -38,6 +39,7 @@ const KIND_ICON: Record<TimelineKind, React.ReactNode> = {
   slept: <MoonGlassIcon size="1.4em" />,
   woke: <SunGlassIcon size="1.4em" />,
   self_heal: <RotateCwGlassIcon className="text-tone-info" size="1.4em" />,
+  container_stop: <CircleStopGlassIcon size="1.4em" />,
   wake_failed: (
     <ShieldAlertGlassIcon className="text-tone-danger" size="1.4em" />
   ),

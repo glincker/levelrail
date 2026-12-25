@@ -111,6 +111,8 @@ func TestRun_AuthLoginDevice_FullFlow(t *testing.T) {
 			pollCalls++
 			w.WriteHeader(http.StatusOK)
 			_ = json.NewEncoder(w).Encode(deviceTokenResponse{ID: "tok_1", Name: "cli login", Token: "plaintext-value"})
+		case "/api/v1/settings/dashboard-url":
+			_, _ = w.Write([]byte(`{}`))
 		default:
 			t.Fatalf("unexpected request to %s", r.URL.Path)
 		}

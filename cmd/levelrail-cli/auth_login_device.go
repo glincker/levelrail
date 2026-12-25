@@ -71,6 +71,7 @@ func runAuthLoginDevice(prog, apiURLFlag, profileFlag, clientNameFlag string, re
 	if err := renderResult(stdout, of.Format, of.Query, shown, func() {
 		dir, _ := configDir(prog)
 		_, _ = fmt.Fprintln(stdout, "device login approved")
+		printDashboardAddress(stdout, apiURL, granted.Token)
 		_, _ = fmt.Fprintf(stdout, "token %q (id %s) created and saved to %s/%s under profile %q\n", granted.Name, granted.ID, dir, credentialsFileName, profile)
 		if printToken {
 			_, _ = fmt.Fprintf(stdout, "token value (shown once, not recoverable again): %s\n", granted.Token)

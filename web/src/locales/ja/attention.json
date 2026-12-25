@@ -54,6 +54,15 @@
     "allRead": "未読の項目はありません"
   },
   "items": {
+    "pluginDownTitle": "プラグイン {{name}} が停止しています",
+    "pluginDownDetail": "有効ですが、直近の確認に失敗したため実行されていません。",
+    "pluginKeyTitle": "プラグイン {{name}} は信頼されなくなったキーで署名されています",
+    "pluginKeyDetail": "発行者のキーを再び信頼するまで実行されません。",
+    "pluginSourceTitle": "プラグインソース {{name}} でエラーが発生しています",
+    "pluginSourceDetail": "前回の確認でインデックスを取得または検証できませんでした。",
+    "pluginSourceSavedDetail": "ソースに接続できません。{{at}} に保存されたコピーを使用しています。",
+    "pluginUpdatesTitle": "プラグインの更新があります",
+    "pluginUpdatesDetail": "{{names}} に新しい署名済みバージョンがあります。",
     "deviceLoginTitle": "{{name}} からのCLIログインが待機しています",
     "deviceLoginDetail": "{{time}}後に期限切れになります。CLIアクセスを開いて、コードを照合し承認してください。",
     "deviceExpiredTitle": "{{name}} からのCLIログインが期限切れになりました",
@@ -78,6 +87,10 @@
     "dataCopyFailedTitle": "{{name}} へのデータコピーに失敗しました",
     "dataCopyStalledTitle": "{{name}} へのデータコピーが停滞しているようです",
     "dataCopyReason": "{{reason}}",
+    "retentionRemovedTitle_other": "保持ルールにより {{name}} の古いバックアップ {{count}} 件を削除しました",
+    "retentionTiers": "保持: 日次 {{daily}}、週次 {{weekly}}、月次 {{monthly}}。",
+    "retentionKeep": "最新の {{keep}} 件を保持。",
+    "retentionBefore": "{{date}} より前のバックアップを削除。",
     "backupOverdueTitle": "{{name}} のバックアップが遅延しています",
     "backupOverdueDetail": "{{date}}以降、成功したバックアップがありません。",
     "dbSecurityTitle_other": "{{count}} 件のデータベースにセキュリティアップデートがあります",
@@ -140,6 +153,15 @@
     "sqlPausedUnsure": "「{{name}}」の前回の実行は結果が不明で、変更が適用されている可能性があります。データを確認してから再開してください。",
     "sqlPausedAccess": "作成者がこのデータベースで実行できなくなったため、「{{name}}」は停止しました。",
     "sqlFailingTitle": "{{database}} のスケジュールされたSQLが失敗し続けています",
+    "dbRotationTitle": "{{name}} のパスワードローテーションに対応が必要です",
+    "dbRotation": {
+      "copies": "このパスワードの保存済みコピーがまだ使われているため、予定されたローテーションは待機しています。コピーを確認してからローテーションしてください。",
+      "unchecked": "事前の確認に失敗したため、予定されたローテーションは待機しています。次回の処理で再試行します。",
+      "protected": "再起動の対象となるアプリが保護されているか変更が承認待ちのため、予定されたローテーションは待機しています。",
+      "emergency": "緊急ロックが有効なため、予定されたローテーションは待機しています。",
+      "failed": "前回のローテーションは失敗し、古いパスワードが引き続き使われています。",
+      "stuck": "ローテーションは開始されましたが、データベースのパスワードがどちらかまだ確認できていません。"
+    },
     "sqlFailingDetail_other": "「{{name}}」が {{count}} 回連続で失敗しました。"
   },
   "channel": {

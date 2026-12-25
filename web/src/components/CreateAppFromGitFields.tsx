@@ -1,6 +1,5 @@
 // build: b34c59f110b7
 
-import { absoluteUrl } from '@/lib/utils'
 import { lazy, Suspense, useEffect, useRef, useState, useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
@@ -60,6 +59,7 @@ import { GitRepoEnvFields } from './GitRepoEnvFields'
 import { useSecretsOff } from '../hooks/useSecretsOff'
 import { K8sTargetError, K8sTargetFields } from './newapp/K8sTargetFields'
 import { targetErrorKey, useK8sTargetState } from '../lib/k8sTarget'
+import { serverUrl, useServerBase } from '../lib/serverAddress'
 
 const QuickDatabaseSection = lazy(() =>
   import('./QuickDatabaseSection').then((m) => ({
@@ -149,6 +149,7 @@ export function CreateAppFromGitFields({
    *  submit button retries rather than dead-ending. */
   onCreated: () => void
 }) {
+  const { base } = useServerBase()
   const formId = useId()
   const navigate = useNavigate()
   const { t } = useTranslation('gitSource')
@@ -625,7 +626,8 @@ export function CreateAppFromGitFields({
       !connectSourceMutation.data.autoRegistered &&
       connectSourceMutation.data.resource.webhook_secret ? (
         <GitSourceWebhookBanner
-          webhookUrl={absoluteUrl(
+          webhookUrl={serverUrl(
+            base,
             connectSourceMutation.data.resource.webhook_url,
           )}
           webhookSecret={connectSourceMutation.data.resource.webhook_secret}

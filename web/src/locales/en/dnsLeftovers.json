@@ -1,0 +1,36 @@
+{
+  "find": "Find leftover records",
+  "checking": "Reading the zone and your domains.",
+  "failed": "Could not check: {{error}}",
+  "title": "Leftover records",
+  "summary_one": "{{count}} of {{total}} address records points here or nowhere and serves nothing.",
+  "summary_other": "{{count}} of {{total}} address records point here or nowhere and serve nothing.",
+  "addressUnknown": "No public address is known for this server, so no record is reported as pointing here.",
+  "select": "Select {{name}} {{type}}",
+  "inUse": "In use: {{count}}.",
+  "elsewhere": "Pointing elsewhere: {{count}}.",
+  "delete": "Delete selected ({{count}})",
+  "reason": {
+    "nothing_serves": "Points to this server, but Levelrail does not serve this name. Another program here may still use it.",
+    "target_missing": "Its target is not in this zone. Not offered, because providers may serve such names outside their records."
+  },
+  "dialog": {
+    "title_one": "Delete {{count}} record",
+    "title_other": "Delete {{count}} records",
+    "lead": "These records and values are removed at your DNS provider. Records that changed or are in use by then are skipped.",
+    "backup": "A copy of the zone (JSON) is saved first. If that fails, nothing is deleted.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Delete records"
+  },
+  "result": {
+    "deleted": "Deleted",
+    "changed": "Skipped, the value changed",
+    "not_leftover": "Skipped, no longer a leftover",
+    "not_found": "Already gone",
+    "failed": "Failed",
+    "not_attempted": "Not attempted"
+  },
+  "notChecked": "Not checked: not every DNS account can be read, so nothing is offered.",
+  "zoneIsBase": "Automatic host names are made under this whole zone, so every name counts as in use."
+}

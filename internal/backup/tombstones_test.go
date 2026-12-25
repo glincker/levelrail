@@ -3,6 +3,8 @@ package backup
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -14,20 +16,26 @@ type memTombstones struct {
 	nextID int64
 }
 
-func (m *memTombstones) AddBackupTombstone(_ context.Context, targetID, key, reason string) error {
+func (m *memTombstones) AddBackupTombstone(_ context.Context, targetID, key, destination, reason string) error {
 	for i := range m.rows {
 		if m.rows[i].TargetID == targetID && m.rows[i].ObjectKey == key {
-			m.rows[i].Reason = reason
+			m.rows[i].Destination, m.rows[i].Reason = destination, reason
 			return nil
 		}
 	}
 	m.nextID++
-	m.rows = append(m.rows, store.BackupTombstone{ID: m.nextID, TargetID: targetID, ObjectKey: key, Reason: reason})
+	m.rows = append(m.rows, store.BackupTombstone{ID: m.nextID, TargetID: targetID, ObjectKey: key, Destination: destination, Reason: reason})
 	return nil
 }
 
-func (m *memTombstones) ListBackupTombstones(context.Context, int) ([]store.BackupTombstone, error) {
-	return append([]store.BackupTombstone(nil), m.rows...), nil
+func (m *memTombstones) ListBackupTombstones(_ context.Context, afterID int64, limit int) ([]store.BackupTombstone, error) {
+	var out []store.BackupTombstone
+	for _, r := range m.rows {
+		if r.ID > afterID && len(out) < limit {
+			out = append(out, r)
+		}
+	}
+	return out, nil
 }
 
 func (m *memTombstones) ResolveBackupTombstone(_ context.Context, id int64) error {
@@ -79,15 +87,89 @@ func TestResolveFailureTombstonesObject(t *testing.T) {
 	s := &Scheduler{Runner: runner, Deleter: &fakeDeleter{}, Tombstones: ts}
 
 	s.deletePrunedObjects(context.Background(), "db1", []store.PrunedBackup{{TargetID: "t1", ObjectKey: "db1/a.dump"}})
-	if len(ts.rows) != 1 || ts.rows[0].ObjectKey != "db1/a.dump" {
-		t.Fatalf("want one tombstone for the unresolved object, got %+v", ts.rows)
+	if len(ts.rows) != 1 || ts.rows[0].ObjectKey != "db1/a.dump" || ts.rows[0].Destination != "" {
+		t.Fatalf("want one tombstone without a destination for the unresolved object, got %+v", ts.rows)
+	}
+}
+
+func TestTombstoneSweepLeavesOtherDestinationsAlone(t *testing.T) {
+	ctx := context.Background()
+	ts := &memTombstones{}
+	// More rows than one batch, so what is left alone must not hold up the rest.
+	for i := range tombstoneSweepBatch + 5 {
+		destination := destinationID(Destination{Bucket: "first"})
+		if err := ts.AddBackupTombstone(ctx, "t1", fmt.Sprintf("old/%d", i), destination, "denied"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Without a recorded bucket, such as an expired failed backup, the target as it is now is tried.
+	if err := ts.AddBackupTombstone(ctx, "t1", "unrecorded", "", "failed backup expired"); err != nil {
+		t.Fatal(err)
+	}
+	deleter := &fakeDeleter{err: errors.New("denied")}
+	s := &Scheduler{Runner: &fakeScheduledRunner{resolveResult: Destination{TargetID: "t1", Bucket: "second"}}, Deleter: deleter, Tombstones: ts}
+	s.deletePrunedObjects(ctx, "db1", []store.PrunedBackup{{TargetID: "t1", ObjectKey: "db1/a.dump"}})
+
+	deleter.err, deleter.calls = nil, nil
+	s.sweepTombstones(ctx)
+	if len(deleter.calls) != 2 || deleter.calls[0].key != "unrecorded" || deleter.calls[1].key != "db1/a.dump" || deleter.calls[1].dest.Bucket != "second" {
+		t.Fatalf("deletes = %+v, want only the unrecorded object and the one of the current bucket", deleter.calls)
+	}
+	if len(ts.rows) != tombstoneSweepBatch+5 {
+		t.Fatalf("%d tombstones left, want the %d others still listed", len(ts.rows), tombstoneSweepBatch+5)
+	}
+	for _, r := range ts.rows {
+		if r.Attempts != 0 {
+			t.Fatalf("%q was retried: %+v", r.ObjectKey, r)
+		}
+	}
+}
+
+// stuckDeleter fails for every object under stuck/.
+type stuckDeleter struct{}
+
+func (stuckDeleter) Delete(_ context.Context, _ Destination, key string) error {
+	if strings.HasPrefix(key, "stuck/") {
+		return errors.New("denied")
+	}
+	return nil
+}
+
+func TestTombstoneSweepGetsPastObjectsThatAlwaysFail(t *testing.T) {
+	ctx := context.Background()
+	ts := &memTombstones{}
+	stuck := tombstoneSweepBatch + 5
+	for i := range stuck {
+		if err := ts.AddBackupTombstone(ctx, "t1", fmt.Sprintf("stuck/%d", i), "", "denied"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := ts.AddBackupTombstone(ctx, "t1", "newer", "", "timeout"); err != nil {
+		t.Fatal(err)
+	}
+	s := &Scheduler{Runner: &fakeScheduledRunner{}, Deleter: stuckDeleter{}, Tombstones: ts}
+	s.sweepTombstones(ctx)
+	s.sweepTombstones(ctx)
+	if len(ts.rows) != stuck {
+		t.Fatalf("%d tombstones left, want only the %d that always fail", len(ts.rows), stuck)
+	}
+	attempts := 0
+	for _, r := range ts.rows {
+		attempts += r.Attempts
+		if r.Attempts == 0 {
+			t.Errorf("%q was never tried", r.ObjectKey)
+		}
+	}
+	// The second run starts over at the oldest once it reached the end.
+	if want := 2*tombstoneSweepBatch - 1; attempts != want {
+		t.Errorf("%d failed attempts in two runs, want %d", attempts, want)
 	}
 }
 
 func TestRecordTombstoneIgnoresEmptyKeyAndNilStore(t *testing.T) {
 	ts := &memTombstones{}
-	recordTombstone(context.Background(), ts, nil, "t1", "", errors.New("x"))
-	recordTombstone(context.Background(), nil, nil, "t1", "k", errors.New("x"))
+	recordTombstone(context.Background(), ts, nil, "t1", "", "", errors.New("x"))
+	recordTombstone(context.Background(), nil, nil, "t1", "k", "", errors.New("x"))
 	if len(ts.rows) != 0 {
 		t.Fatalf("nothing should be recorded, got %+v", ts.rows)
 	}
@@ -99,7 +181,7 @@ func TestFinishHistoryWithRetryRecoversFromTransientError(t *testing.T) {
 	defer func() { finishRetryDelays = saved }()
 
 	calls := 0
-	err := finishHistoryWithRetry(context.Background(), func() error {
+	err := FinishWithRetry(context.Background(), func() error {
 		calls++
 		if calls < 3 {
 			return errors.New("database is locked")
@@ -111,7 +193,7 @@ func TestFinishHistoryWithRetryRecoversFromTransientError(t *testing.T) {
 	}
 
 	calls = 0
-	err = finishHistoryWithRetry(context.Background(), func() error {
+	err = FinishWithRetry(context.Background(), func() error {
 		calls++
 		return errors.New("still locked")
 	})

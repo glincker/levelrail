@@ -65,6 +65,9 @@ type MarketplacePreview struct {
 	InstalledVersion string           `json:"installed_version"`
 	AddedAbilities   []string         `json:"added_abilities"`
 	AddedHosts       []string         `json:"added_hosts"`
+	RemovedAbilities []string         `json:"removed_abilities"`
+	RemovedHosts     []string         `json:"removed_hosts"`
+	EffectiveHosts   []string         `json:"effective_hosts"`
 	Reapproval       bool             `json:"reapproval_required"`
 }
 

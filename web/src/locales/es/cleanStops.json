@@ -1,0 +1,50 @@
+{
+  "title": "Paradas limpias",
+  "loadError": "No se pudieron cargar los resultados de parada: {{error}}",
+  "state": {
+    "forced": "Terminada a la fuerza en {{forced}} de sus últimas {{stops}} paradas.",
+    "clean": "La última parada fue limpia.",
+    "no_data": "Aún no hay paradas registradas.",
+    "not_measured": "No se mide en este servidor."
+  },
+  "reason": {
+    "no_handler": "La app no atiende la señal de parada. Necesita un pequeño proceso init.",
+    "slow_handler": "La app necesita más tiempo para detenerse del que se le da. Una espera mayor alarga los despliegues.",
+    "shell_wrapper": "Un shell ejecuta el comando de arranque y no transmite la señal de parada. Ponga exec antes del último comando.",
+    "unknown": "No se conoce el motivo, así que no se cambia nada automáticamente.",
+    "init_first": "La app no se detuvo cuando se le pidió. Como primer proceso puede ignorar la señal, así que primero se prueba un pequeño proceso init.",
+    "unmeasured": "La espera más larga aún no se ha medido. Reinicie o despliegue la app primero."
+  },
+  "plan": {
+    "init": "Proceso init: de {{from}} a {{to}}. La app se reinicia para medir.",
+    "stop_timeout": "Espera de parada: de {{from}} s a {{to}} s. La app se reinicia para medir."
+  },
+  "fix": "Corregir y comprobar",
+  "checking": "Comprobando la siguiente parada",
+  "check": {
+    "checking": "Comprobando la siguiente parada",
+    "fixed": "Se detuvo limpiamente en {{seconds}} s.",
+    "put_back": "Siguió terminada a la fuerza, así que se restauró el valor anterior.",
+    "kept": "El nuevo ajuste está guardado, pero la comprobación no terminó.",
+    "failed": "La comprobación falló. Revise la cronología de la app."
+  },
+  "confirm": {
+    "title": "¿Corregir y reiniciar {{app}}?",
+    "replacements": "El contenedor se reemplaza dos veces, tres si se restaura el valor anterior.",
+    "downtime": "Una app con una sola réplica no está disponible mientras se reemplaza."
+  },
+  "list": {
+    "title": "Cómo se detienen las apps",
+    "loading": "Cargando cómo se detienen las apps",
+    "retry": "Reintentar",
+    "empty": "Todavía no hay apps que mostrar.",
+    "forced": "Forzada en la última parada ({{forced}} de {{stops}})",
+    "clean": "Limpia",
+    "no_data": "Sin paradas registradas",
+    "not_measured": "No medido",
+    "seconds": "{{seconds}} s",
+    "fix": "Corregir en la app",
+    "fixName": "Corregir cómo se detiene {{app}}",
+    "showMore": "Mostrar {{count}} más"
+  }
+}

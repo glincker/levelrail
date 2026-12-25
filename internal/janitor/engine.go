@@ -111,6 +111,8 @@ type Deps struct {
 	DiskFree func(ctx context.Context) (free, total int64, err error)
 	// DesiredContainers lists container names the reconciler still wants, which a prune must keep.
 	DesiredContainers func(ctx context.Context) ([]string, error)
+	// Held says why containers, images and volumes must stay for now, empty when they may go. nil never holds.
+	Held func(ctx context.Context) string
 	// ProtectedImages lists image refs of stopped apps, which must survive so a wake needs no pull.
 	ProtectedImages func(ctx context.Context) ([]string, error)
 	// OrphanVolumes lists named volumes no desired state or container references.
@@ -125,6 +127,9 @@ type Deps struct {
 	Logger *slog.Logger
 	Now    func() time.Time
 }
+
+// heldStages remove things a restored database may not know. The others only trim caches and known rows.
+var heldStages = map[Stage]bool{StageContainers: true, StageImages: true, StageVolumes: true}
 
 // Engine runs cleanup passes one at a time.
 type Engine struct {
@@ -196,6 +201,10 @@ func (e *Engine) Run(ctx context.Context, opts Options) (Report, error) {
 		sc = newScope(opts.Items)
 		eng, volPressure = sc.engine(e), false
 	}
+	held := ""
+	if e.Held != nil {
+		held = e.Held(ctx)
+	}
 	steps := []struct {
 		stage Stage
 		run   func() StageResult
@@ -221,7 +230,12 @@ func (e *Engine) Run(ctx context.Context, opts Options) (Report, error) {
 			rep.Stages = append(rep.Stages, StageResult{Stage: s.stage, Status: StatusSkipped, Reason: "disabled in policy", Items: []Item{}})
 			continue
 		}
-		res := s.run()
+		var res StageResult
+		if held != "" && heldStages[s.stage] {
+			res = skipped(s.stage, held)
+		} else {
+			res = s.run()
+		}
 		if res.Status == StatusSkipped && res.Reason == noPressure && rep.FreePercent >= 0 {
 			// Say the real numbers so 38% free never reads as disk pressure.
 			res.Reason = fmt.Sprintf("%s: %.0f%% free, budget %.0f%%", noPressure, rep.FreePercent, policy.DiskFreeBudgetPercent)

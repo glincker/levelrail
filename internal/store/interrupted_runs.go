@@ -26,14 +26,24 @@ func (db *DB) RecoverInterruptedRuns(ctx context.Context, now time.Time) (map[st
 	defer db.noteChange(ChangeBackups)
 	settled := map[string]int64{}
 	var errs []error
+	// First, because the plain texts below would hide that an app is still stopped.
+	restoresErr := db.settleCutOffRestores(ctx, now, settled)
+	if err := errors.Join(restoresErr, db.settleCutOffMoves(ctx, now, settled)); err != nil {
+		errs = append(errs, err)
+	}
 	for _, t := range interruptedRunTables {
-		res, err := db.ExecContext(ctx, t.settle, t.message, now.UTC().Format(time.RFC3339))
+		settle := t.settle
+		if restoresErr != nil && t.table == "restore_history" {
+			// Left running they still hold their app, and the next start settles them.
+			settle += ` AND resource_kind != 'volume'`
+		}
+		res, err := db.ExecContext(ctx, settle, t.message, now.UTC().Format(time.RFC3339))
 		if err != nil {
 			errs = append(errs, fmt.Errorf("store: settle interrupted %s: %w", t.table, err))
 			continue
 		}
 		if n, _ := res.RowsAffected(); n > 0 {
-			settled[t.table] = n
+			settled[t.table] += n
 		}
 	}
 	return settled, errors.Join(errs...)

@@ -25,7 +25,7 @@ func ruleOOMKilled(in Input, lines []line) *Cause {
 	case f.OOMKilled:
 		conf = ConfidenceHigh
 		ev = append(ev, Signal{Source: "container_state", Excerpt: fmt.Sprintf("OOMKilled=true, exit code %d", f.ExitCode)})
-	case f.HasExit && f.ExitCode == 137:
+	case f.HasExit && f.ExitCode == 137 && !f.ForcedStop:
 		conf = ConfidenceMedium
 		ev = append(ev, Signal{Source: "container_state", Excerpt: "exit code 137 (SIGKILL)"})
 	}

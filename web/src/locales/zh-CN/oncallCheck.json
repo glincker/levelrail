@@ -1,0 +1,31 @@
+{
+  "title": "告警能通知到人吗？",
+  "verdict": {
+    "reaches": "能通知到人",
+    "late": "会延迟通知到人",
+    "nobody": "通知不到任何人"
+  },
+  "span": "{{from}} 至 {{until}}：{{verdict}}",
+  "issue": {
+    "empty_rotation": "轮值中没有任何人。",
+    "no_steps": "排班没有升级步骤。",
+    "no_next": "步骤 {{step}}：只有一人的轮值没有下一位。",
+    "person_removed": "步骤 {{step}}：用户列表中没有 {{name}}。",
+    "person_unknown": "步骤 {{step}}：用户列表中没有 {{name}}。请检查拼写。",
+    "no_channel": "步骤 {{step}}：未设置渠道。",
+    "channel_missing": "步骤 {{step}}：渠道已删除。",
+    "channel_disabled": "步骤 {{step}}：渠道 {{channel}} 已停用。",
+    "channel_failing": "步骤 {{step}}：渠道 {{channel}} 最近的发送均失败。"
+  },
+  "test": "发送测试",
+  "testSent": "测试已发送",
+  "cover": "安排代班",
+  "coverTitle": "为 {{name}} 安排代班",
+  "coverPlan": "{{from}} 至 {{until}} 的值班人是 {{current}}。所选人员将在此期间接替。",
+  "noOne": "无人",
+  "person": "人员",
+  "noChannelFor": "没有渠道能通知到 {{name}}。请先在排班中设置默认渠道。",
+  "cancel": "取消",
+  "covering": "添加中...",
+  "covered": "已添加代班"
+}

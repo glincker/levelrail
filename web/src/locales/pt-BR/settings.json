@@ -1537,6 +1537,7 @@
       "drillDeleteAllowed": "Essas credenciais podem excluir objetos, então uma chave vazada poderia apagar backups. Ative o bloqueio de objetos ou uma política que negue exclusão.",
       "drillDeleteAllowedTitle": "\"{{name}}\": estas credenciais podem apagar backups",
       "drillDeleteDenied": "A amostra do teste não pôde ser excluída, então talvez estas credenciais não consigam apagar backups.",
+      "storage": "Armazenamento",
       "incremental": "Backups de volume"
     },
     "encryption": {

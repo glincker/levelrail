@@ -163,7 +163,12 @@
     "sectionLabel": "静默",
     "emptyTitle": "没有生效中的静默",
     "emptyDescription": "可在告警所在行静默该告警,或在此为计划内的变更创建静默。",
-    "createdByWindow": "计划维护"
+    "createdByWindow": "计划维护",
+    "covers": "当前会被静默的告警规则数:{{total}}",
+    "needsRoot": "此操作静默的范围超出您可以更改的应用,因此需要 root 权限。请改为指定要静默的应用。",
+    "needsWrite": "您只能静默自己可以更改的应用的告警。",
+    "broad": "范围广",
+    "windowNeedsRoot": "针对全部或整个节点的维护窗口需要 root 权限。"
   },
   "quietBadge": "告警已静默",
   "linkedDomain": "属于 {{domain}} 的维护,请在那里修改。",

@@ -113,5 +113,78 @@
     "push": "Ativado: cada push em {{branch}} implanta.",
     "release": "Ativado: um push de tag ou uma release publicada implanta.",
     "off": "Desativado: pushes não implantam. Implante pelo painel, pela CLI ou pela API."
+  },
+  "repair": {
+    "heading": "Precisa de reparo",
+    "title": "Reparar {{repo}}",
+    "subtitle": "Leia o plano e depois aplique. Nada é implantado.",
+    "button": "Reparar tudo",
+    "reconnect": "Reconectar",
+    "openApp": "Abrir {{app}}",
+    "nowAt": "Agora fica em {{url}}.",
+    "stack": "A stack {{name}} não consegue sincronizar de {{url}} ({{code}}).",
+    "newAddress": "Novo endereço do repositório",
+    "branch": "Branch",
+    "guess": "Só o nome do repositório coincide em uma conta conectada. Confira se é o seu.",
+    "showPlan": "Ver plano",
+    "apply_one": "Reparar {{count}} app",
+    "apply_other": "Reparar {{count}} apps",
+    "cancel": "Cancelar",
+    "done": "Fechar",
+    "old": "Atual",
+    "new": "Novo",
+    "confirmUnproven": "Mover este app mesmo sem encontrar o último commit implantado",
+    "deploy": "Implantar",
+    "deployStarted": "Implantação iniciada",
+    "webhookFailed": "Não foi possível registrar o webhook. Abra o app para registrá-lo.",
+    "hidden_one": "{{count}} app que você não vê também usa este repositório.",
+    "hidden_other": "{{count}} apps que você não vê também usam este repositório.",
+    "cause": {
+      "repo_not_found_one": "{{count}} app não consegue ler {{repo}}: ele sumiu ou o login não o enxerga.",
+      "repo_not_found_other": "{{count}} apps não conseguem ler {{repo}}: ele sumiu ou o login não o enxerga.",
+      "branch_missing_one": "{{count}} app segue o branch {{branch}} de {{repo}}, que não existe mais.",
+      "branch_missing_other": "{{count}} apps seguem o branch {{branch}} de {{repo}}, que não existe mais.",
+      "login_refused_one": "{{repo}} recusa o login de {{count}} app.",
+      "login_refused_other": "{{repo}} recusa o login de {{count}} apps.",
+      "unreachable_one": "{{count}} app não alcança o servidor de {{repo}}.",
+      "unreachable_other": "{{count}} apps não alcançam o servidor de {{repo}}.",
+      "webhook_missing_one": "{{count}} app de {{repo}} está sem webhook de push.",
+      "webhook_missing_other": "{{count}} apps de {{repo}} estão sem webhook de push.",
+      "repo_moved_one": "{{count}} app ainda usa o endereço antigo {{repo}}.",
+      "repo_moved_other": "{{count}} apps ainda usam o endereço antigo {{repo}}."
+    },
+    "commit": {
+      "found": "O último commit implantado existe lá.",
+      "missing": "O último commit implantado não está lá. Pode ser outro repositório.",
+      "unknown": "Não foi possível verificar o último commit implantado.",
+      "never_deployed": "Nunca implantado a partir do git, não há o que comparar."
+    },
+    "blocked": {
+      "not_allowed": "Você não pode alterar este app ou um app implantado junto com ele.",
+      "locked": "O app está bloqueado.",
+      "bind_mounts_need_root": "Este app usa montagens bind, então um administrador precisa movê-lo.",
+      "ssh_needs_same_host": "Um endereço SSH só pode mudar dentro do mesmo servidor.",
+      "connection_other_host": "Essa conexão git é de outro servidor.",
+      "needs_connection": "Conecte primeiro uma conta no novo servidor.",
+      "repo_not_readable": "Não é possível ler o novo repositório. Ele pode não existir ou o login não o enxerga.",
+      "login_refused": "O servidor git recusou o login.",
+      "branch_missing": "O branch não existe lá. Branch padrão: {{branch}}",
+      "nothing_changes": "Nada mudaria.",
+      "connection_unusable": "A conta conectada não pode ser usada agora. Reconecte-a primeiro.",
+      "app_access_off": "Este app não pode usar as contas conectadas da instância. Salve primeiro um token de deploy para ele.",
+      "changed": "O app mudou desde que este plano foi feito. Veja o plano de novo."
+    },
+    "status": {
+      "repointed": "Reparado",
+      "skipped": "Ignorado",
+      "failed": "Falhou"
+    },
+    "credential": {
+      "deploy_token": "Lê com o token salvo do app.",
+      "git_connection": "Lê com a conta conectada.",
+      "github_app": "Lê com o GitHub App.",
+      "ssh_key": "Lê com a chave SSH do app.",
+      "none": "Lê sem login."
+    }
   }
 }

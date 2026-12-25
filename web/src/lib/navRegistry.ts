@@ -545,6 +545,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'errors',
+    path: '/errors',
+    area: 'automation',
+    titleKey: 'shell.nav.errors',
+    icon: 'Bug',
+    helpPath: '/error-tracking',
+    gated: null,
+    palette: true,
+    sidebar: false,
+  },
+  {
     id: 'alerts',
     path: '/alerts',
     area: 'automation',

@@ -62,6 +62,15 @@
     "allRead": "Nenhum item não lido"
   },
   "items": {
+    "pluginDownTitle": "O plugin {{name}} está fora do ar",
+    "pluginDownDetail": "Está ativado, mas não está em execução porque a última verificação falhou.",
+    "pluginKeyTitle": "O plugin {{name}} é assinado por uma chave em que você não confia mais",
+    "pluginKeyDetail": "Ele só volta a ser executado quando a chave do publicador for confiável novamente.",
+    "pluginSourceTitle": "A fonte de plugins {{name}} está falhando",
+    "pluginSourceDetail": "Não foi possível obter ou verificar o índice na última verificação.",
+    "pluginSourceSavedDetail": "Não é possível acessar a fonte. A cópia salva de {{at}} está em uso.",
+    "pluginUpdatesTitle": "Há atualizações de plugins",
+    "pluginUpdatesDetail": "Há uma versão assinada mais nova de {{names}}.",
     "deviceLoginTitle": "O login da CLI de {{name}} está aguardando",
     "deviceLoginDetail": "Expira em {{time}}. Abra o Acesso à CLI para comparar o código e aprovar.",
     "deviceExpiredTitle": "O login da CLI de {{name}} expirou",
@@ -86,6 +95,11 @@
     "dataCopyFailedTitle": "A cópia de dados para {{name}} falhou",
     "dataCopyStalledTitle": "A cópia de dados para {{name}} parece travada",
     "dataCopyReason": "{{reason}}",
+    "retentionRemovedTitle_one": "A retenção removeu {{count}} backup antigo de {{name}}",
+    "retentionRemovedTitle_other": "A retenção removeu {{count}} backups antigos de {{name}}",
+    "retentionTiers": "Mantidos: diários {{daily}}, semanais {{weekly}}, mensais {{monthly}}.",
+    "retentionKeep": "Mantidos os {{keep}} mais recentes.",
+    "retentionBefore": "Removidos os backups anteriores a {{date}}.",
     "backupOverdueTitle": "O backup de {{name}} está atrasado",
     "backupOverdueDetail": "Nenhum backup bem-sucedido desde {{date}}.",
     "dbSecurityTitle_one": "{{count}} banco de dados tem uma atualização de segurança disponível",
@@ -162,6 +176,15 @@
     "sqlPausedUnsure": "A última execução de \"{{name}}\" não tem um resultado claro, então a alteração pode ter sido aplicada. Verifique os dados e depois retome.",
     "sqlPausedAccess": "\"{{name}}\" parou porque quem o criou não pode mais executá-lo neste banco de dados.",
     "sqlFailingTitle": "Um SQL agendado em {{database}} continua falhando",
+    "dbRotationTitle": "A rotação da senha de {{name}} precisa de você",
+    "dbRotation": {
+      "copies": "A rotação agendada espera porque uma cópia salva desta senha ainda está em uso. Revise as cópias e depois rotacione.",
+      "unchecked": "A rotação agendada espera porque a verificação anterior a ela falhou. Ela será tentada na próxima passagem.",
+      "protected": "A rotação agendada espera porque um app que ela reiniciaria está protegido ou tem alterações aguardando aprovação.",
+      "emergency": "A rotação agendada espera porque um bloqueio de emergência está ativo.",
+      "failed": "A última rotação falhou e a senha antiga ainda está em uso.",
+      "stuck": "Uma rotação começou e ainda não se sabe qual senha o banco de dados tem."
+    },
     "sqlFailingDetail_one": "\"{{name}}\" falhou {{count}} vez.",
     "sqlFailingDetail_other": "\"{{name}}\" falhou {{count}} vezes seguidas."
   },

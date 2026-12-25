@@ -96,6 +96,26 @@ func TestStopThenWakePreview(t *testing.T) {
 	}
 }
 
+func TestWakePreview_HeldByVolumeWorkIs409(t *testing.T) {
+	rt, db, secret, _ := setUpPreviewApp(t)
+	cookie := loginTestSession(t, rt, db)
+	sendPullRequestWebhook(rt, secret, githubPullRequestBody("opened", 42, "sha1", "main"))
+	if rec := postPreviewAction(t, rt, cookie, 42, "stop", ""); rec.Code != http.StatusOK {
+		t.Fatalf("stop: %d %s", rec.Code, rec.Body.String())
+	}
+	ctx := context.Background()
+	if err := db.StartAppVolumeMove(ctx, store.AppVolumeMove{ID: "avm_1", ServiceName: "web-pr-42", ToNodeID: "node_2", StartedAt: "2026-08-14T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	rec := postPreviewAction(t, rt, cookie, 42, "wake", "")
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "wait until it ends") {
+		t.Errorf("wake: %d %s", rec.Code, rec.Body.String())
+	}
+	if svc, err := db.GetDesiredService(ctx, "web-pr-42"); err != nil || !svc.Suspended {
+		t.Errorf("service = %+v, %v, want still stopped", svc, err)
+	}
+}
+
 // The reason is saved while the container is still starting, so the answer must follow the container.
 func TestPreviewReason_NotRunningNoteGoesOnceTheContainerRuns(t *testing.T) {
 	rt, db, secret, _ := setUpPreviewApp(t)

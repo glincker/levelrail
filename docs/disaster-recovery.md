@@ -306,6 +306,31 @@ Things this runbook cannot do, because they are not in the backup:
 
 A local snapshot is on the dead machine's disk and never contains the master key. For a snapshot you still have (for example one downloaded earlier, or the pre-upgrade copy after a bad upgrade), `levelrail restore-snapshot` (`--list`, `--dry-run latest`, `--yes latest`) and `levelrail restore-db <file>` do the same offline swap and keep the old database as `.before-restore`. See [Control plane backup](/control-plane-backup#restoring).
 
+## After a restore: containers the backup does not know
+
+An app or database created after the backup was taken still runs, but the restored database does not know it. Every restore path (`restore`, `restore-db`, `restore-snapshot`, a restore staged in the dashboard, `rebuild` and a release rollback that puts the database back) leaves a marker, `after-restore.json`, in the data directory. While it is open, nothing is cleaned up on any server: not by the leftover check, not by automatic or manual disk clean up (only build cache and old log rows go), and no leftover networks or plugins. Deletes that were still waiting when the backup was taken are dropped, so what they would have removed shows up in this list instead, and a move between servers that was running then is marked as failed.
+
+Decide under **Settings, Containers**, or in the terminal:
+
+```bash
+levelrail-cli containers after-restore list
+levelrail-cli containers after-restore keep <name>                    # or keep --all
+levelrail-cli containers after-restore take-back <name>               # shows the plan, --yes creates the app
+levelrail-cli containers after-restore remove <name> --confirm <name>
+levelrail-cli containers after-restore done
+```
+
+- **Keep** leaves the container alone for good, also when it is created again under the same name.
+- **Take back** creates the app again with its name, image and port, only for an instance admin. Values of variables are never read out, so enter them: in the dashboard form, together with the listed volumes, or with `--env KEY=VALUE` and `--secret KEY=VALUE` in the terminal, which adds the volumes itself. The new app replaces the running container.
+- **Remove** deletes the container for good. Named volumes stay.
+- **Done** closes the review and normal clean up starts again. It is refused while a container is undecided, a server does not answer, or the volumes on the control plane server cannot be listed.
+
+While the review is open, and for everything you kept also afterwards, nobody else can create an app or database under a name that is still in use on the server. Moves between servers that the restore ended are listed too, with whether the app stays stopped until somebody starts it.
+
+A database cannot be taken back this way. Keep its container, save the data from the volume shown in the list, then create a new database under another name and load it there.
+
+The `after_restore` doctor check warns while the review is open. Replacing the database file by hand leaves no marker: use one of the commands above.
+
 ## What has and has not been verified
 
 The runbook above was run end to end on one machine: a control plane built from the release branch, real Docker, and a SeaweedFS S3 bucket, restoring into a second data directory. Off-box backups, escrow, a passing drill, `restore --dry-run`, the real restore from `s3://`, `restore-snapshot`, and `restore-db` were all exercised.

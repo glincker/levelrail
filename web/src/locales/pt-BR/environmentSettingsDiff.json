@@ -1,0 +1,47 @@
+{
+  "title": "Diferenças de configurações dos apps",
+  "empty": "Nenhum app nesses ambientes.",
+  "same": "Mesmas configurações.",
+  "none": "nenhum",
+  "open": "Abrir {{name}}",
+  "copy": "Copiar verificação de saúde para {{name}}",
+  "group": {
+    "look": "Vale conferir",
+    "expected": "Geralmente de propósito"
+  },
+  "field": {
+    "health": "Verificação de saúde",
+    "health_config": "Detalhes da verificação",
+    "memory": "Limite de memória",
+    "cpu": "Limite de CPU",
+    "port": "Porta",
+    "strategy": "Estratégia de implantação",
+    "volumes": "Caminhos de volume só de um lado",
+    "processes": "Processos só de um lado",
+    "env_keys": "Nomes de variáveis só de um lado",
+    "replicas": "Réplicas",
+    "domains": "Domínios",
+    "labels": "Rótulos diferentes",
+    "host_port": "Porta do host"
+  },
+  "status": {
+    "missing_in_a": "{{app}}: não encontrado ou não visível para você em {{env}}.",
+    "missing_in_b": "{{app}}: não encontrado ou não visível para você em {{env}}.",
+    "cannot_pair": "{{app}}: não é possível parear, vários apps têm esse nome."
+  },
+  "refused": {
+    "protected_environment": "{{name}} está em um ambiente protegido; altere a verificação na página do app.",
+    "locked_app": "{{name}} está bloqueado. Desbloqueie primeiro.",
+    "no_write_access": "Você não pode alterar {{name}}."
+  },
+  "dialog": {
+    "title": "Copiar verificação de saúde para {{name}}",
+    "subtitle": "De {{source}} para {{target}}.",
+    "before": "Agora",
+    "after": "Depois",
+    "portDiffers": "Os dois apps usam portas diferentes. Confira se a sonda serve.",
+    "effect": "Sem nova implantação nem reinício agora. A readiness vale na próxima implantação. Uma verificação liveness começa na hora e reinicia o app se continuar falhando.",
+    "cancel": "Cancelar",
+    "confirm": "Alterar {{name}}"
+  }
+}

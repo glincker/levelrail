@@ -704,6 +704,7 @@
       "pipelines": "パイプライン",
       "approvals": "デプロイ承認",
       "inbox": "受信トレイ",
+      "errors": "エラー",
       "alerts": "アラート",
       "query": "クエリ",
       "assistant": "AIアシスタント",
@@ -2088,5 +2089,9 @@
     "summaryRules": "ルール: {{total}}",
     "stillOnIn": "次の環境では有効のままです: {{names}}",
     "envDuplicate": "環境 {{name}} が 2 回指定されています。"
+  },
+  "serverAddress": {
+    "note": "このコマンドは {{host}} を使用します。",
+    "setDomain": "安定したアドレスにするにはダッシュボードのドメインを設定してください。"
   }
 }

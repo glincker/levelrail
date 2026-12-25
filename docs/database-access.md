@@ -61,15 +61,55 @@ for PostgreSQL, MySQL, MariaDB and MongoDB. Redis family engines, search engines
 ClickHouse and Memcached have no owner password the platform can change, so the
 card says so instead of offering a button.
 
-A rotation is staged so apps never point at a dead password:
+#### Apps that copied the password
+
+An app can use the database through a link, or through a password someone pasted
+into its variables. A link follows a rotation, a pasted copy does not. Before
+anything changes, the rotation compares the current password with the variables of
+every app, including shared project, environment and organization variables, and
+lists the apps that hold a copy. It shows names only, never a value.
+
+- **Link** turns a copy into a link to this database. It is saved before the
+  password changes and gives the app the same password until then. The old
+  variable stays below the link. Before the rotation, removing the link undoes it.
+  After the rotation the old value comes back and no longer works.
+- A copy that cannot be linked shows the reason, for example another address, a
+  protected app, or an app whose changes need approval. You can rotate anyway, and
+  that app loses the database until you change the variable by hand.
+- For a shared variable each app that uses it is linked. The shared variable stays.
+- Variables that come from an external secret store are listed as not checked.
+- In an app with write only secrets the app is listed, not which secret it is.
+- Apps on another platform or on a laptop cannot be found, so change those yourself.
+
+If your account may not see everything that uses the password, the rotation stops
+and asks you to contact an administrator. Agent tokens cannot search or rotate.
+
+A rotation restarts the linked apps. If one of them is protected, or has saved
+changes that wait for approval, the rotation is refused before anything changes and
+names the app. Unprotect it or deploy its changes first.
+
+A scheduled rotation links nothing on its own. It waits while a copy is in use, while
+an app must not be restarted, or while an emergency lock is on. The card and the
+attention list say why, and it continues on the next pass once the reason is gone. A
+person can still rotate during an emergency lock, because a leaked password is one of
+the reasons to set it.
+
+Each command sent to the database has a time limit, `databases.password_command_timeout_seconds`
+in the runtime settings (60 seconds by default). If it runs out, the rotation stays
+pending and the next pass settles it.
+
+#### What a rotation does
+
+A rotation is staged:
 
 1. The new password is generated and held encrypted beside the current one.
 2. The database is changed over its own container (the password travels on stdin only).
 3. A real login with the new password is checked. If it is refused, the old password is put back and nothing else changes.
 4. The stored credential switches and the running apps linked to the database restart to pick it up. Stopped apps pick it up when they start.
 
-The dialog previews which apps restart before you confirm, and a real rotation
-asks for your password (and authenticator code). Single password engines have a
+The dialog previews which apps restart before you confirm, and the search for
+copies and the rotation ask for your password (and authenticator code). Afterwards
+it shows which apps are still restarting and which did not restart. Single password engines have a
 brief window between steps 2 and 4 where a restarting app reconnects, which is
 why the preview lists them. If the control plane stops between steps, the
 rotation is settled on the next pass (hourly by default): whichever password the
@@ -78,7 +118,8 @@ database actually holds is confirmed and the stored credential follows it.
 Set **Rotate every (days)** to rotate on a schedule; 0 turns it off. The card
 shows the password age, the state and the last failure reason. Audit entries are
 `database.password.rotate.start`, `database.password.rotate`,
-`database.password.rotate.rollback` and `database.password.policy`, and never carry
+`database.password.rotate.rollback`, `database.password.policy`,
+`database.password.copy_find`, `database.password.copy_link` and `database.password.copy_keep`, and never carry
 the password.
 
 ## Network
@@ -127,6 +168,8 @@ levelrail-cli databases users create <database> <name> --preset read_only --expi
 levelrail-cli databases users rotate|disable|enable|delete <database> <name>
 levelrail-cli databases rotate-password <database> --dry-run
 levelrail-cli databases rotate-password <database>
+levelrail-cli databases rotate-password <database> --link-copies
+levelrail-cli databases rotate-password <database> --link-copies --leave-copies
 levelrail-cli databases rotate-password <database> --every-days 30
 levelrail-cli databases rotate-password <database> --status
 levelrail-cli databases access temp <database> --preset read_write --minutes 60

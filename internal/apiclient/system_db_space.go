@@ -3,6 +3,7 @@ package apiclient
 import (
 	"context"
 	"net/http"
+	"time"
 )
 
 // DBSpaceTable is one table row of the database space report.
@@ -29,6 +30,19 @@ type DBSpace struct {
 	FreePercent      int            `json:"free_percent"`
 	Tables           []DBSpaceTable `json:"tables"`
 	Parts            []DBSpacePart  `json:"parts"`
+	History          []HistoryTable `json:"history,omitempty"`
+}
+
+// HistoryTable is one history table of the space report and the cleanup rule that covers it.
+type HistoryTable struct {
+	Table   string     `json:"table"`
+	Rows    int64      `json:"rows"`
+	Bytes   int64      `json:"bytes"`
+	Oldest  *time.Time `json:"oldest,omitempty"`
+	Target  string     `json:"target"`
+	Mode    string     `json:"mode"`
+	Days    int        `json:"days"`
+	Covered bool       `json:"covered"`
 }
 
 // DBCompact is POST /api/v1/system/db-space/compact.

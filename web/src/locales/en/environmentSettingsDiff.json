@@ -1,0 +1,47 @@
+{
+  "title": "App settings differences",
+  "empty": "No apps in these environments.",
+  "same": "Same settings.",
+  "none": "none",
+  "open": "Open {{name}}",
+  "copy": "Copy health check to {{name}}",
+  "group": {
+    "look": "Worth a look",
+    "expected": "Usually on purpose"
+  },
+  "field": {
+    "health": "Health check",
+    "health_config": "Health check details",
+    "memory": "Memory limit",
+    "cpu": "CPU limit",
+    "port": "Port",
+    "strategy": "Deploy strategy",
+    "volumes": "Volume paths only on one side",
+    "processes": "Processes only on one side",
+    "env_keys": "Variable names only on one side",
+    "replicas": "Replicas",
+    "domains": "Domains",
+    "labels": "Labels that differ",
+    "host_port": "Host port"
+  },
+  "status": {
+    "missing_in_a": "{{app}}: not found or not visible to you in {{env}}.",
+    "missing_in_b": "{{app}}: not found or not visible to you in {{env}}.",
+    "cannot_pair": "{{app}}: cannot pair, several apps share this name."
+  },
+  "refused": {
+    "protected_environment": "{{name}} is in a protected environment, so change its health check on its own page.",
+    "locked_app": "{{name}} is locked. Unlock it first.",
+    "no_write_access": "You cannot change {{name}}."
+  },
+  "dialog": {
+    "title": "Copy health check to {{name}}",
+    "subtitle": "From {{source}} onto {{target}}.",
+    "before": "Now",
+    "after": "After",
+    "portDiffers": "The two apps use different ports. Check that the probe fits.",
+    "effect": "No redeploy or restart now. Readiness gates the next deploy. A liveness check starts right away and restarts the app if it keeps failing.",
+    "cancel": "Cancel",
+    "confirm": "Change {{name}}"
+  }
+}

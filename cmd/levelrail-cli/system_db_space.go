@@ -6,6 +6,9 @@ import (
 	"io"
 	"strings"
 	"text/tabwriter"
+	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // runSystemDBSpace implements "system db-space" and "system db-space compact [--force]".
@@ -54,6 +57,7 @@ func runSystemDBSpace(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintf(tw, "%s\t%d\n", t.Name, t.Bytes)
 		}
 		_ = tw.Flush()
+		printHistoryTables(stdout, prog, res.History)
 		if len(res.Parts) == 0 {
 			return
 		}
@@ -71,6 +75,31 @@ func runSystemDBSpace(prog string, args []string, stdout, stderr io.Writer, look
 		}
 		_ = pw.Flush()
 	})
+}
+
+// printHistoryTables shows the history tables and how to clean the ones no rule is cleaning.
+func printHistoryTables(stdout io.Writer, prog string, rows []apiclient.HistoryTable) {
+	if len(rows) == 0 {
+		return
+	}
+	var uncovered int64
+	_, _ = fmt.Fprintln(stdout)
+	hw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+	_, _ = fmt.Fprintln(hw, "HISTORY\tROWS\tBYTES\tOLDEST\tRULE\tMODE")
+	for _, h := range rows {
+		oldest := "-"
+		if h.Oldest != nil {
+			oldest = h.Oldest.Format(time.DateOnly)
+		}
+		if !h.Covered {
+			uncovered += h.Bytes
+		}
+		_, _ = fmt.Fprintf(hw, "%s\t%d\t%d\t%s\t%s\t%s\n", h.Table, h.Rows, h.Bytes, oldest, h.Target, h.Mode)
+	}
+	_ = hw.Flush()
+	if uncovered > 0 {
+		_, _ = fmt.Fprintf(stdout, "%d bytes of history are not being cleaned.\nPreview: %s cleanup preview RULE\nTurn on: %s cleanup mode RULE on\n", uncovered, prog, prog)
+	}
 }
 
 // runSystemProcesses implements "system processes".

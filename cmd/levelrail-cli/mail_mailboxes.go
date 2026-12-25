@@ -218,6 +218,10 @@ func runMailMailboxes(prog, group string, args []string, stdout, stderr io.Write
 			}
 			_ = tw.Flush()
 		})
+	case "queue retry":
+		return runMailQueueRetry(prog, rest, stdout, stderr, lookupEnv)
+	case "queue drop":
+		return runMailQueueDrop(prog, rest, stdout, stderr, lookupEnv)
 	case "queue hold", "queue release":
 		c, code, ok := parse(0, "", " [--app name] [--ids 1,2]", func(fs *flag.FlagSet) {
 			fs.StringVar(&app, "app", "", "mail app when several are installed")

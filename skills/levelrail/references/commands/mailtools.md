@@ -14,7 +14,7 @@ Mail template history, test sends and system email keys.
 
 Subcommands:
   mailtools alert-email-set 
-      change the certificate expiry alert email with --set
+      change the certificate expiry alert email with --set (needs root)
   mailtools alert-email-show 
       show the certificate expiry alert email
   mailtools audience-preview 

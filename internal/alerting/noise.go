@@ -149,6 +149,12 @@ func (n *NoiseControl) describe(ctx context.Context, r Rule) alertScope {
 		return sc
 	}
 	sc.ac.App = strings.TrimPrefix(r.target(), "service:")
+	sc.ac.WholeServer = WatchesWholeServer(r)
+	if r.Subject == "" && r.ResourceID == DefaultRuleResource {
+		// History keeps the resource name, but an app of that name must not mute, hold or place a built-in rule.
+		sc.ac.WholeServer = true
+		return sc
+	}
 	if n.placement == nil {
 		return sc
 	}

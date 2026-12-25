@@ -23,6 +23,7 @@ import {
   LOCATIONS_ERROR_ID,
   LocationPicker,
 } from './LocationPicker'
+import { serverUrl, useServerBase } from '../../lib/serverAddress'
 
 // Defaults are the common case so a URL alone is enough to save.
 const DEFAULT_INTERVAL_SECONDS = 60
@@ -43,8 +44,8 @@ function parseKind(v: string): MonitorKind {
   return KINDS.find((k) => k === v) ?? 'http'
 }
 
-function pingCurl(path: string): string {
-  return `curl -fsS -m 10 --retry 3 ${window.location.origin}${path}`
+function pingCurl(base: string, path: string): string {
+  return `curl -fsS -m 10 --retry 3 ${serverUrl(base, path)}`
 }
 
 export function PingPanel({
@@ -55,7 +56,8 @@ export function PingPanel({
   onDone: () => void
 }) {
   const { t } = useTranslation('monitors')
-  const line = pingCurl(monitor.ping_path ?? '')
+  const { base } = useServerBase()
+  const line = pingCurl(base, monitor.ping_path ?? '')
   return (
     <div className="space-y-2 rounded-lg border border-border bg-card p-3">
       <p className="text-sm font-medium">{t('form.pingTitle')}</p>

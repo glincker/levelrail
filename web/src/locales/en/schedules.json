@@ -29,6 +29,7 @@
   "next": "Next: {{kind}} {{target}}, {{when}}",
   "edit": "Edit",
   "editLabel": "Edit the {{kind}} schedule of {{target}}",
+  "cronZone": "{{zone}} schedule",
   "imageJobs": {
     "title": "Image jobs",
     "description": "Run an image once without creating an app. The container is removed when it ends.",

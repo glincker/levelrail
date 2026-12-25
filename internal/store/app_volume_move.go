@@ -12,6 +12,9 @@ import (
 // FinishAppVolumeMove, and GetAppVolumeMove when id doesn't match any row.
 var ErrAppVolumeMoveNotFound = errors.New("store: app volume move record not found")
 
+// ErrAppVolumeMoveRunning is returned by StartAppVolumeMove while another move of the same app runs.
+var ErrAppVolumeMoveRunning = errors.New("store: a move of this app is already running")
+
 // AppVolumeMoveStep is one step of a "move with volumes" attempt (stop the
 // app, archive one volume, restore it onto the new node, ...), appended to
 // AppVolumeMove.Steps as each step starts and finishes: this is what makes
@@ -43,14 +46,28 @@ type AppVolumeMove struct {
 
 // StartAppVolumeMove records a move attempt beginning, status
 // BackupStatusRunning with an empty step list, mirroring
-// StartVolumeCloneRestore's own shape.
+// StartVolumeCloneRestore's own shape. The check for a running move is part of
+// the insert, so two requests or two processes cannot both start one.
 func (db *DB) StartAppVolumeMove(ctx context.Context, m AppVolumeMove) error {
-	_, err := db.ExecContext(ctx, `
+	res, err := db.ExecContext(ctx, `
 		INSERT INTO app_volume_moves (id, service_name, from_node_id, to_node_id, status, error, steps, started_at, finished_at)
-		VALUES (?, ?, ?, ?, ?, '', '[]', ?, '')
-	`, m.ID, m.ServiceName, m.FromNodeID, m.ToNodeID, BackupStatusRunning, m.StartedAt)
+		SELECT ?, ?, ?, ?, ?, '', '[]', ?, ''
+		WHERE NOT EXISTS (SELECT 1 FROM app_volume_moves WHERE service_name = ? AND status = ?)
+		  AND NOT EXISTS (SELECT 1 FROM restore_history w JOIN desired_services s ON s.name = w.service_name
+		    WHERE w.service_name = ? AND w.resource_kind = 'volume' AND (w.status = 'running' OR (s.suspended = 1 AND `+undecidedRestore+`)))
+	`, m.ID, m.ServiceName, m.FromNodeID, m.ToNodeID, BackupStatusRunning, m.StartedAt, m.ServiceName, BackupStatusRunning, m.ServiceName)
 	if err != nil {
 		return fmt.Errorf("store: start app volume move %q: %w", m.ID, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("store: start app volume move %q: %w", m.ID, err)
+	}
+	if n == 0 {
+		if waits, err := db.volumeRestoreWaits(ctx, m.ServiceName); err != nil || waits {
+			return errors.Join(err, ErrVolumeRestoreWaiting)
+		}
+		return ErrAppVolumeMoveRunning
 	}
 	return nil
 }

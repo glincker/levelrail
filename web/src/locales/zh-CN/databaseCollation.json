@@ -1,0 +1,54 @@
+{
+  "title": "文本索引",
+  "checkAgain": "重新检查",
+  "checking": "正在检查",
+  "rebuild": "重建索引",
+  "needsRoot": "只有 root 用户可以重建索引。",
+  "amount": "需要重建的索引：{{n}} 个，约 {{size}}。数据库保持在线。",
+  "unusable": "Postgres 未使用以下索引，因为它们的创建没有完成：",
+  "stop": "停止",
+  "stopping": "正在停止",
+  "progress": "索引重建进度",
+  "current": "正在处理 {{index}}",
+  "mayLeave": "你可以离开此页面，重建会继续进行。",
+  "dialogTitle": "重建 {{database}} 的文本索引",
+  "dialogSubtitle": "一次处理一个索引，数据库保持在线。",
+  "unknownVersion": "未知",
+  "truncated": "列表已缩短。总数包含所有索引。",
+  "online": "读写照常进行。只有新副本完成后才会替换原索引。",
+  "waits": "此数据库的备份、恢复和升级会等到重建结束。",
+  "schemaChanges": "重建结束前，请不要向此数据库部署架构变更。",
+  "disk": "需要的可用磁盘空间：{{need}}。当前可用：{{free}}。",
+  "readCopies": "跟随此服务器的只读副本：{{n}} 个。它们从该服务器获得新索引，并且必须运行相同的镜像。",
+  "allowBlocking": "同时重建排除约束（{{n}} 个）。期间对相关表的读取和写入都会等待。",
+  "removeLeftovers": "同时删除未完成的索引副本（{{n}} 个）。",
+  "confirm": "输入 {{database}} 以确认",
+  "planChanged": "打开此计划后索引发生了变化。请查看并再次确认。",
+  "cancel": "取消",
+  "starting": "正在启动",
+  "badge": {
+    "ok": "已是最新",
+    "changed": "需要重建",
+    "unknown": "无法判断",
+    "unreadable": "无法读取"
+  },
+  "state": {
+    "ok": "{{database}} 的文本索引与其镜像的系统库一致。",
+    "changed": "{{database}} 是用另一个系统库创建的，该库的文本排序方式不同。其文本索引可能顺序错误，搜索可能漏掉行。",
+    "unknown": "此镜像或 Postgres 版本没有说明 {{database}} 的索引是用哪种排序规则创建的。请重建一次以确保正确。",
+    "unreadable": "此服务器上的部分数据库无法读取。"
+  },
+  "run": {
+    "running": "正在重建：已完成 {{done}} / {{total}} 个索引",
+    "succeeded": "已重建 {{done}} / {{total}} 个索引，未发现问题",
+    "incomplete": "已重建 {{done}} / {{total}} 个索引，有些需要你处理",
+    "canceled": "在完成 {{done}} / {{total}} 个索引后停止。再次启动即可继续。",
+    "failed": "在完成 {{done}} / {{total}} 个索引后结束"
+  },
+  "column": {
+    "database": "数据库",
+    "recorded": "创建时使用",
+    "actual": "镜像包含",
+    "indexes": "索引"
+  }
+}

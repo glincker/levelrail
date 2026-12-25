@@ -42,9 +42,31 @@ Each resource row shows its internal DNS name (with a copy button) and, for an a
 
 The **Mesh networking** card shows whether the mesh is off, on, waiting for a restart, or failed to start, with a readiness checklist and an **Enable mesh** button (administrators only). See [Multi-node](/node-mesh#enabling-the-mesh-on-the-control-plane) for what each check means and the CLI (`levelrail-cli network mesh status|enable|disable`). The API is `GET` and `PUT /api/v1/mesh/settings`.
 
-The same card sets the address agents connect to (`levelrail-cli network mesh set-address <host>`, or `agent_host` on the API). It applies without a restart: the agent certificate is reissued and keeps the address the server started with, so connected agents stay connected. Use `default` on the CLI to go back to `APP_AGENT_ADVERTISE_HOST`.
+The same card sets the address agents connect to (`levelrail-cli network mesh set-address <host>`, or `agent_host` on the API). It applies without a restart: the agent certificate is reissued and keeps every address it covered before, so agents that still dial an old address stay connected, also after a restart. Use `default` on the CLI to go back to `APP_AGENT_ADVERTISE_HOST`.
 
 The Network page also has a **Restart control plane** button (administrators only), used when the mesh is waiting for a restart. The CLI equivalent is `levelrail-cli system restart --wait`, see [CLI reference](/cli-reference#system-restart).
+
+## Changing the control plane address
+
+Each server dials the address in its own agent settings, so a new address does not move the servers by itself. After you save it, the card (administrators only) and `levelrail-cli network mesh addresses` list every server that is not on the current address yet, with one command to run on that server. The command changes `APP_CONTROL_PLANE_ADDR` in the settings file the agent service uses (`/etc/levelrail-agent.env` or `/etc/levelrail-agent/agent.env`) and restarts the agent. It first checks that the new address answers with the certificate of this control plane. Without `openssl` it can only check the port, and says so. It keeps a copy next to the file (`.bak`), prints the way back, and puts the old file back when the agent does not start.
+
+The command is for Linux servers where the agent runs as a systemd service. On Windows, macOS, Kubernetes or your own `docker run`, set `APP_CONTROL_PLANE_ADDR` to the new `host:port` where the agent is configured, then restart the agent.
+
+An old address keeps working only while it still leads to the control plane. When the server behind an IP is gone, agents that dial that IP cannot connect until they are moved.
+
+| Shown | Meaning |
+| --- | --- |
+| Current address, old address | The server is connected and this is the address it dialed. |
+| An IP address, not known which | The connection does not prove which IP was dialed, for example behind Docker or a cloud NAT. |
+| Unknown name | The server dialed a name that is not remembered. Its next connection fails until you add the name or move the server. |
+| Waiting | The control plane restarted and the server has not connected again yet. |
+| Not connected | The server is offline, so its address is not known. |
+
+When nobody uses an old address, choose **Forget**, or run `levelrail-cli network mesh addresses forget <host>`. This is refused while a server uses the address or cannot be checked. **Forget anyway** (`--force`) names those servers first. The current address can never be forgotten. Up to 16 old addresses are remembered. Running [migration agents](/migration-agent) are not listed, start one again with a new command if it used the old address.
+
+If a server was cut off by a change made before this list existed, add the address it still dials with **Add an old address** or `levelrail-cli network mesh addresses add <host>`. The server connects again on its own.
+
+The API is `GET` and `POST /api/v1/mesh/agent-addresses` and `DELETE /api/v1/mesh/agent-addresses/{address}`.
 
 ## Reading the connections
 

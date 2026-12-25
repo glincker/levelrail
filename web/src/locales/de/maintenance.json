@@ -165,7 +165,12 @@
     "sectionLabel": "Stummschaltungen",
     "emptyTitle": "Keine aktiven Stummschaltungen",
     "emptyDescription": "Schalten Sie einen Alarm in seiner Zeile stumm oder erstellen Sie hier eine Stummschaltung für eine geplante Änderung.",
-    "createdByWindow": "Geplante Wartung"
+    "createdByWindow": "Geplante Wartung",
+    "covers": "Alarmregeln, die das jetzt stummschaltet: {{total}}",
+    "needsRoot": "Das schaltet mehr stumm als die Apps, die du ändern darfst, und braucht daher das Root-Recht. Nenne stattdessen die Apps.",
+    "needsWrite": "Du kannst nur Alarme von Apps stummschalten, die du ändern darfst.",
+    "broad": "Weitreichend",
+    "windowNeedsRoot": "Ein Wartungsfenster für alles oder für ganze Nodes braucht das Root-Recht."
   },
   "quietBadge": "Alarme stumm",
   "linkedDomain": "Gehört zur Wartung von {{domain}}. Ändern Sie es dort.",

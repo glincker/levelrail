@@ -82,6 +82,10 @@ func (f *DrainForwarder) newState(resourceID string) *drainState {
 	}
 	s := &drainState{}
 	f.states[resourceID] = s
+	// Time while the drain was off must not become part of a hole.
+	if gaps := f.gaps[resourceID]; len(gaps) > 0 {
+		gaps[len(gaps)-1].open = false
+	}
 	return s
 }
 

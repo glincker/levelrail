@@ -214,7 +214,7 @@ func (c *Controller) withholdNames(ctx context.Context, all, due []docker.Contai
 func (c *Controller) settleNames(ctx context.Context, target string, state *docker.ContainerState, desired *store.DesiredService) (*docker.ContainerState, replicaOutcome, error) {
 	serving := c.drain.isServing(c.serviceName, releaseOf(target))
 	if _, ok := networkAliaser(c.runtime); !ok {
-		if serving {
+		if serving || c.releasedErr != nil {
 			return state, replicaOutcome{}, nil
 		}
 		return c.recreateWithheld(ctx, target, state, desired)

@@ -444,10 +444,6 @@
     "fingerprint": "SHA-256",
     "selfSigned": "自己署名",
     "notServed": "証明書はまだ提供されていません",
-    "probeError": "プローブに失敗しました: {{message}}",
-    "obtain": "証明書を取得",
-    "obtaining": "リクエスト中",
-    "obtained": "証明書をリクエストしました",
-    "failed": "証明書を取得できませんでした"
+    "probeError": "プローブに失敗しました: {{message}}"
   }
 }

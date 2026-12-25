@@ -213,6 +213,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithScheduledTaskRunner(scheduledTaskRunner),
 		api.WithJobLimits(jobsPerAppCap(scheduledTaskRunner)),
 		api.WithFunctionTriggers(db, fq.Config, fq.Kick),
+		api.WithFunctionQueue(d.functionQueue),
 		api.WithCertExpiryWarningWindow(certExpiryWarningWindow(logger)),
 		api.WithCertRenewalTracking(alertingDB, certRenewalStalledThreshold(logger)),
 		api.WithNodeAlertThresholds(
@@ -513,6 +514,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		alertingDB.SetHistoryNotifier(rt.NoteInboxChange)
 	}
 	rt.RecoverMailHolds(context.Background())
+	rt.RecoverKeepFilesHolds(context.Background())
 	// The writer flushes when the process context ends, and on its own interval until then.
 	auditCtx := d.ctx
 	if auditCtx == nil {

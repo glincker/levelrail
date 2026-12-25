@@ -6,6 +6,7 @@
     "reset": "Restablecer valores predeterminados",
     "resetToast": "Alertas predeterminadas restablecidas",
     "resetError": "No se pudieron restablecer las alertas predeterminadas.",
+    "rootOnly": "Solo una cuenta root puede cambiar estas alertas.",
     "emptyTitle": "No hay alertas predeterminadas",
     "emptyBody": "Las alertas predeterminadas se crean en el primer arranque. Las que hayas eliminado siguen eliminadas.",
     "toggleLabel": "Activar {{name}}",

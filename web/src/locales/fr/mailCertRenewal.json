@@ -1,0 +1,98 @@
+{
+  "action": {
+    "start": "Utiliser un certificat gratuit et le renouveler automatiquement",
+    "manage": "Modifier le renouvellement"
+  },
+  "title": "Certificat gratuit pour {{host}}",
+  "subtitle": "Rien ne change avant votre confirmation.",
+  "reading": "Vérification des conditions",
+  "needTitle": "Ce qui doit être vrai",
+  "needDns": "Le nom {{host}} pointe vers ce serveur, sans proxy web entre les deux.",
+  "needPort": "Le port 80 de ce serveur est accessible depuis internet, ou votre fournisseur DNS est connecté.",
+  "needMail": "Le serveur de messagerie fonctionne. Il redémarre une fois.",
+  "checksTitle": "Vérifications",
+  "changesTitle": "Ce qui change",
+  "nothing": "Rien ne change.",
+  "none": "aucun",
+  "autoRenew": "Le renouveler automatiquement désormais",
+  "autoRenewHint": "Chaque nouveau certificat est d'abord testé. L'ancien reste jusqu'à ce que le nouveau fonctionne.",
+  "offNote": "Le renouvellement automatique est désactivé. Le certificat actuel reste utilisé jusqu'à sa fin.",
+  "restartNow": "Redémarrer le serveur de messagerie maintenant, pas seulement pendant la fenêtre de redémarrage",
+  "window": "Fenêtre de redémarrage : {{window}}",
+  "portOpen": "Le port 80 est ouvert, je l'ai vérifié",
+  "email": "Adresse de contact",
+  "emailHint": "L'autorité de certification écrit à cette adresse.",
+  "admin": "Un administrateur doit lancer ceci, car cela modifie un réglage de tout le serveur.",
+  "start": "Obtenir et installer",
+  "turnOff": "Désactiver le renouvellement",
+  "checkAgain": "Vérifier à nouveau",
+  "close": "Fermer",
+  "running": {
+    "ordering": "En attente du certificat. Cela peut prendre quelques minutes.",
+    "installing": "Installation et redémarrage du serveur de messagerie."
+  },
+  "leave": "Vous pouvez fermer cette fenêtre, le travail continue.",
+  "done": "{{host}} présente maintenant un certificat de confiance jusqu'au {{date}}.",
+  "doneAuto": "Il est renouvelé automatiquement.",
+  "doneOnce": "Il n'est pas renouvelé automatiquement.",
+  "offDone": "Le renouvellement automatique est désactivé.",
+  "scheduled": "Le certificat est prêt. Il sera installé à l'ouverture de la fenêtre de redémarrage : {{date}}.",
+  "replaced": "Une autre modification a remplacé celle-ci. Consultez la carte du certificat.",
+  "state": {
+    "on": "Renouvelé automatiquement",
+    "off": "Non renouvelé automatiquement",
+    "next": "Prochain renouvellement : {{date}}",
+    "nextTry": "Prochain essai : {{date}}",
+    "waiting": "Un nouveau certificat attend la fenêtre de redémarrage : {{date}}"
+  },
+  "source": {
+    "self-signed": "Créé par le serveur de messagerie",
+    "provided": "Vos propres fichiers",
+    "uploaded": "Envoyé",
+    "automatic": "Gratuit, de ce serveur"
+  },
+  "check": {
+    "pass": "OK",
+    "warn": "Remarque",
+    "fail": "Requis",
+    "skipped": "Non requis"
+  },
+  "change": {
+    "certificate": "Certificat",
+    "web_address": "Adresse web de l'application de messagerie, qui y ouvre le webmail",
+    "public_certs": "Certificats gratuits pour tous les domaines de ce serveur",
+    "stored_certificate": "Certificat enregistré pour ce nom",
+    "auto_renew": "Renouvellement automatique",
+    "system_mail": "Certificat auquel l'e-mail système fait confiance",
+    "restart": "Redémarrage du serveur de messagerie"
+  },
+  "value": {
+    "enabled": "activé",
+    "disabled": "désactivé",
+    "old": "ancien",
+    "new": "nouveau",
+    "now": "maintenant",
+    "window": "pendant la fenêtre de redémarrage",
+    "trusted": "de confiance",
+    "untrusted": "non fiable"
+  },
+  "fail": {
+    "own_files": "L'application de messagerie utilise des fichiers de certificat que vous avez placés. Ils ne sont jamais remplacés. Videz d'abord les deux réglages de fichier de l'application.",
+    "host_changed": "Le nom du serveur de messagerie a changé. Relancez ceci pour le nouveau nom.",
+    "locked": "L'application de messagerie est verrouillée. Déverrouillez-la, puis réessayez.",
+    "protected": "L'application de messagerie a des modifications enregistrées en attente d'approbation. Faites-les d'abord approuver.",
+    "web_address_removed": "Le nom de messagerie n'est plus une adresse web de l'application. Relancez ceci pour l'ajouter.",
+    "access_lost": "La personne qui a lancé ceci ne peut plus modifier l'application de messagerie. Une personne autorisée doit le relancer.",
+    "order_failed": "L'autorité de certification n'a délivré aucun certificat.",
+    "certificate_missing": "Le certificat n'est plus sur ce serveur. Relancez ceci.",
+    "not_answering": "Le serveur de messagerie ne répond pas. Démarrez l'application de messagerie.",
+    "volume": "Le serveur qui exécute l'application de messagerie est injoignable ou ne peut pas enregistrer un fichier privé.",
+    "rolled_back": "Le serveur de messagerie n'a pas démarré avec le nouveau certificat, l'ancien est donc de retour. Avec le renouvellement automatique, un nouvel essai se fera tout seul, sinon relancez l'opération.",
+    "rollback_failed": "Le nouveau certificat a échoué et l'ancien n'a pas pu être remis. Vérifiez l'application de messagerie maintenant.",
+    "install_failed": "Le certificat n'a pas pu être écrit. L'ancien est toujours utilisé. Vérifiez l'espace disque libre."
+  },
+  "left": {
+    "web_address": "{{host}} reste une adresse web de l'application de messagerie et ouvre le webmail. Pour la retirer, supprimez-la dans les domaines de l'application de messagerie ou exécutez :",
+    "public_certs": "Les certificats gratuits restent activés pour tous les domaines de ce serveur. Un administrateur peut les désactiver dans les réglages des domaines et de HTTPS ou exécuter :"
+  }
+}

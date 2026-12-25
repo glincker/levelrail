@@ -21,6 +21,7 @@ export interface ScheduleEntry {
   label?: string
   at: string
   ends_at?: string
+  timezone?: string
 }
 
 export interface ScheduleOverview {

@@ -164,6 +164,8 @@
     "cannotCheck": "Não foi possível verificar se o bucket está vazio. Tente novamente ou exclua os arquivos também.",
     "purge": "Excluir também todos os arquivos deste bucket",
     "deleteFailed": "Não foi possível excluir o bucket.",
-    "deleted": "O bucket está sendo excluído."
+    "deleted": "O bucket está sendo excluído.",
+    "open": "Abrir",
+    "openName": "Abrir {{name}}"
   }
 }

@@ -10,6 +10,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/glincker/levelrail/internal/dbcollation"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -48,7 +49,7 @@ func (rt *Router) handleSetDatabaseVersion(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	if rt.refuseWhileMoving(w, r, name) || rt.refuseWhileUpgrading(w, r, name) {
+	if rt.refuseWhileMoving(w, r, name) || rt.refuseWhileUpgrading(w, r, name) || refuseDatabaseBusy(w, name) {
 		return
 	}
 	if err := checkVersionChange(existing.Engine, existing.Version, req.Version); err != nil {
@@ -141,6 +142,9 @@ func checkVersionChange(engine, from, to string) error {
 		return errors.New("version must be an image tag such as \"16.4\"")
 	}
 	if err := database.CheckSameSeries(engine, from, to); err != nil {
+		return err
+	}
+	if err := dbcollation.CheckBaseChange(engine, from, to); err != nil {
 		return err
 	}
 	return database.CheckInPlaceVersionChange(engine, from, to)

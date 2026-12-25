@@ -45,6 +45,13 @@ type Delivery struct {
 	Retryable bool
 }
 
+type uncountedKey struct{}
+
+// WithoutBreakerCount keeps a Send, such as a test of an unsaved channel, out of the shared failure count.
+func WithoutBreakerCount(ctx context.Context) context.Context {
+	return context.WithValue(ctx, uncountedKey{}, true)
+}
+
 // Send hands one notification to an enabled notification_channel plugin. secret
 // is the credential for this call only: it is never stored or logged here.
 func (m *Manager) Send(ctx context.Context, name, secret string, n Notification) (Delivery, error) {
@@ -83,15 +90,22 @@ func (m *Manager) Send(ctx context.Context, name, secret string, n Notification)
 		return Delivery{}, fmt.Errorf("plugin: audit failed, call refused: %w", err)
 	}
 
+	m.noteSent(in, rec, secret)
 	req := &pluginpb.SendRequest{Event: m.boundedEvent(n), ConfigJson: rec.ConfigJSON, Secret: secret}
 	cctx, cancel := context.WithTimeout(ctx, m.cfg.CallTimeout)
 	defer cancel()
 	resp, err := client.Send(cctx, req)
+	counted := ctx.Value(uncountedKey{}) == nil
 	if err != nil {
-		m.noteCallResult(in, false)
+		// A caller that gave up says nothing about the plugin.
+		if counted && !errors.Is(ctx.Err(), context.Canceled) {
+			m.noteCallResult(in, false)
+		}
 		return Delivery{}, fmt.Errorf("plugin: send via %q failed: %w", name, redactSecret(err, secret))
 	}
-	m.noteCallResult(in, true)
+	if counted {
+		m.noteCallResult(in, true)
+	}
 	return Delivery{Delivered: resp.GetDelivered(), Detail: m.boundedDetail(resp.GetDetail(), secret), Retryable: resp.GetRetryable()}, nil
 }
 

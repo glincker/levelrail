@@ -707,6 +707,7 @@
       "pipelines": "Pipelines",
       "approvals": "Approbations de déploiement",
       "inbox": "Boîte de réception",
+      "errors": "Erreurs",
       "alerts": "Alertes",
       "query": "Requête",
       "assistant": "Assistant IA",
@@ -2092,5 +2093,9 @@
     "summaryRules": "Règles : {{total}}",
     "stillOnIn": "Toujours activé dans : {{names}}",
     "envDuplicate": "L'environnement {{name}} figure deux fois."
+  },
+  "serverAddress": {
+    "note": "Cette commande utilise {{host}}.",
+    "setDomain": "Définissez un domaine pour le tableau de bord afin d’obtenir une adresse stable."
   }
 }

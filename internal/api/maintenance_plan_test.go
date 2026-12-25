@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
@@ -244,5 +245,47 @@ func TestMaintenancePlan(t *testing.T) {
 	_ = json.Unmarshal(rec.Body.Bytes(), &plan)
 	if rec.Code != http.StatusOK || plan.SilenceAllowed {
 		t.Fatalf("member plan = %d, silence allowed %v", rec.Code, plan.SilenceAllowed)
+	}
+}
+
+func TestMaintenanceTarget_AgentIsNeverRoot(t *testing.T) {
+	f := newMaintenanceFixture(t)
+	ctx := context.Background()
+	if err := f.db.UpdateAIControlSettings(ctx, "operate", []string{"dev"}, "test"); err != nil {
+		t.Fatal(err)
+	}
+	for app, env := range map[string]string{"web": "env_dev", "api": "env_production"} {
+		if err := f.db.SetServiceEnvironment(ctx, app, env); err != nil {
+			t.Fatal(err)
+		}
+	}
+	all := []string{AbilityRead, AbilityWrite, AbilityWriteSensitive, AbilityRoot}
+	owner := storeUserWithAbilitiesForTest(t, f.db, "agent-owner@example.com", all)
+	may := func(agent, scope, target string) bool {
+		t.Helper()
+		token := "token-" + agent
+		r := httptest.NewRequest(http.MethodPost, "/api/v1/scheduled-maintenance", nil)
+		r.Header.Set("Authorization", "Bearer "+token)
+		r = r.WithContext(withAgentName(r.Context(), agent))
+		ok, err := f.rt.mayTouchWindowTarget(r, scope, target)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ok
+	}
+	for _, agent := range []string{"", "bot"} {
+		if err := f.db.SaveAPIToken(ctx, store.APIToken{ID: "tok_" + agent, Name: "t" + agent, AgentName: agent, TokenHash: hashToken("token-" + agent),
+			Abilities: all, OwnerUserID: owner.ID, CreatedAt: time.Now()}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !may("", store.MaintenanceScopeAll, "") || !may("", store.MaintenanceScopeApp, "api") {
+		t.Error("a root token of a person was refused")
+	}
+	if !may("bot", store.MaintenanceScopeApp, "web") {
+		t.Error("an agent was refused for an app in an environment it may change")
+	}
+	if may("bot", store.MaintenanceScopeAll, "") || may("bot", store.MaintenanceScopeApp, "api") {
+		t.Error("an agent with a root token got past its own limits")
 	}
 }

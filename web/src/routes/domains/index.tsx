@@ -38,6 +38,7 @@ import { AccessSuggestionBanner } from '../../components/domains/AccessSuggestio
 import { accessSetupQueryOptions } from '../../queries/accessSetup'
 import { FixDomainsButton } from '../../components/domains/FixDomainsDialog'
 import { DomainAttachButton } from '../../components/domainAttach/DomainAttachActions'
+import { DomainMoveButton } from '../../components/domainMoveAll/DomainMoveButton'
 import { serverAddressQueryOptions } from '../../queries/serverAddress'
 import { useProxyIntegration } from '../../queries/proxyIntegration'
 import { proxyCertStatus } from '../../lib/certStatus'
@@ -248,6 +249,7 @@ function DomainsPage() {
             actions={
               <>
                 <FixDomainsButton domains={domains} />
+                <DomainMoveButton />
                 <Button
                   type="button"
                   size="sm"

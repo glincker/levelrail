@@ -18,6 +18,7 @@ import {
   useRevokePeerBackupClient,
 } from '../queries/peerBackups'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useServerBase } from '../lib/serverAddress'
 
 // Both halves of server to server backups: add another server as a copy
 // target, or hand out a code so another server can store its copies here.
@@ -32,7 +33,8 @@ export function PeerBackupCard() {
   const revoke = useRevokePeerBackupClient()
   const [name, setName] = useState('')
   const [code, setCode] = useState('')
-  const [url, setUrl] = useState(() => window.location.origin)
+  const { base } = useServerBase()
+  const [url, setUrl] = useState(base)
 
   const submit = (event: FormEvent) => {
     event.preventDefault()

@@ -1,0 +1,55 @@
+{
+  "panel": {
+    "title": "Trabalho cortado por uma reinicialização",
+    "description": "Estes apps ficam parados até você decidir como continuar. Nada foi iniciado ou apagado sozinho.",
+    "decide": "Ver o que pode ser feito",
+    "decideFor": "Ver o que pode ser feito com {{app}}",
+    "notRead": "Não foi possível listar as mudanças e restaurações cortadas por uma reinicialização."
+  },
+  "happened": {
+    "move": "Uma reinicialização cortou a mudança de {{app}} para {{to}} {{step}}. {{app}} está parado.",
+    "restore": "Uma reinicialização cortou a restauração do volume {{volume}} de {{app}}. {{app}} está parado."
+  },
+  "step": {
+    "copy": "enquanto copiava o volume {{volume}}",
+    "stop": "enquanto o app era parado",
+    "copied": "depois que todos os volumes foram copiados",
+    "other": "antes de terminar"
+  },
+  "state": {
+    "source_complete": "Os arquivos em {{from}} estão completos.",
+    "target_complete": "Os arquivos em {{to}} estão completos e o app já está alocado lá.",
+    "placed_anew": "O app foi alocado em outro servidor desde então. Confira lá quais arquivos ele tem antes de iniciar.",
+    "to_check": "Abra para ver onde estão os arquivos anteriores.",
+    "copy_complete": "O volume pode estar pela metade. Os arquivos de antes da restauração estão completos em {{copy}}.",
+    "untouched": "O corte veio antes de qualquer mudança, então os arquivos estão como antes.",
+    "restored_later": "Uma restauração posterior deste volume deu certo, então os arquivos estão completos.",
+    "copy_unverified": "O volume pode estar pela metade. Pode haver uma cópia dos arquivos anteriores em {{copies}}, mas nada prova que ela está completa, então confira manualmente.",
+    "no_copy": "O volume pode estar pela metade e nenhuma cópia dos arquivos anteriores foi encontrada.",
+    "volume_gone": "O volume não faz mais parte do app.",
+    "not_checked": "Não foi possível olhar os arquivos porque {{from}} não respondeu. Isso não significa que faltam arquivos."
+  },
+  "wasStopped": "Ele já estava parado antes disso.",
+  "action": {
+    "start": "Iniciar {{app}} com os arquivos que tem agora",
+    "finish": "Terminar a mudança para {{to}}. Todos os volumes são copiados de novo desde o início.",
+    "put_back": "Devolver os arquivos anteriores ao volume {{volume}} e depois iniciar {{app}}. A cópia é mantida.",
+    "again": "Repetir a restauração do volume {{volume}} e depois iniciar {{app}}"
+  },
+  "dialog": {
+    "title": "Terminar ou desfazer o que foi cortado",
+    "busy": "Uma mudança ou restauração deste app está em andamento. Espere terminar.",
+    "nothing": "Não há mais nada a decidir sobre este app.",
+    "noAction": "Nada pode ser feito daqui agora.",
+    "risk": "Podem faltar arquivos depois.",
+    "leaveStopped": "Deixar o app parado",
+    "readAgain": "Olhar de novo",
+    "close": "Fechar",
+    "confirm": "Executar"
+  },
+  "run": {
+    "running": "Em andamento. Você pode fechar esta janela.",
+    "done": "Pronto.",
+    "failed": "Não funcionou."
+  }
+}

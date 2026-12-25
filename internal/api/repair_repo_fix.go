@@ -67,7 +67,55 @@ type repoFixPlan struct {
 	repo gitwriteback.Repo
 	cred gitWriteCredential
 	// baseSHA is the one commit every read and the write use.
-	baseSHA string
+	baseSHA  string
+	instance string
+}
+
+const repoFixSharedWriteMessage = "opening a pull request with a shared git connection needs " + AbilityWriteSensitive + " on the account, not only on this app"
+
+// repoFixTarget finds an app's repository, its own credential and the pinned
+// head of the built branch. A non-empty reason means there is nothing to work on.
+func (rt *Router) repoFixTarget(r *http.Request, app string, write bool) (store.GitSource, repoFixPlan, string, error) {
+	ctx := r.Context()
+	var t repoFixPlan
+	if rt.gitSources == nil {
+		return store.GitSource{}, t, repoFixNoSource, nil
+	}
+	gs, err := rt.gitSources.GetGitSource(ctx, app)
+	if errors.Is(err, store.ErrGitSourceNotFound) || (err == nil && gs == nil) {
+		return store.GitSource{}, t, repoFixNoSource, nil
+	}
+	if err != nil {
+		return store.GitSource{}, t, "", fmt.Errorf("load git source: %w", err)
+	}
+	target, ok, err := rt.repoFixTargetOf(ctx, *gs)
+	if err != nil {
+		return *gs, t, "", fmt.Errorf("find git host: %w", err)
+	}
+	if !ok {
+		return *gs, t, repoFixUnsupported, nil
+	}
+	cred, ok, err := rt.repoFixCredential(r, *gs, target, write)
+	if err != nil {
+		return *gs, t, "", err
+	}
+	if !ok {
+		return *gs, t, repoFixNoCredential, nil
+	}
+	t.repo, t.cred, t.instance, t.Repo, t.Base = target.repo, cred, target.instance, target.repo.Owner+"/"+target.repo.Name, gs.Branch
+	t.Provider = cred.forge.providerName()
+	t.baseSHA, err = repoFixHead(ctx, t, t.Base)
+	// A clone only token is a connection to fix, not a failure of this page.
+	if !write && target.provider != "" && errors.Is(err, gitwriteback.ErrNeedsWriteApp) {
+		return *gs, t, repoFixNoCredential, nil
+	}
+	if err != nil {
+		return *gs, t, "", fmt.Errorf("look up base branch: %w", err)
+	}
+	if t.baseSHA == "" {
+		return *gs, t, repoFixNoChange, nil
+	}
+	return *gs, t, "", nil
 }
 
 // handleRepoFixPreview shows the exact file change that would fix a failed build, without writing anything.
@@ -190,52 +238,23 @@ func (rt *Router) repoFixPlan(w http.ResponseWriter, r *http.Request, deployID s
 	if !ev.Any() {
 		return none(repoFixNoCause)
 	}
-	if rt.gitSources == nil {
-		return none(repoFixNoSource)
-	}
-	gs, err := rt.gitSources.GetGitSource(ctx, svc.Name)
-	if errors.Is(err, store.ErrGitSourceNotFound) || (err == nil && gs == nil) {
-		return none(repoFixNoSource)
-	}
-	if err != nil {
-		return fail("load git source", err)
-	}
-	target, ok, err := rt.repoFixTargetOf(ctx, *gs)
-	if err != nil {
-		return fail("find git host", err)
-	}
-	if !ok {
-		return none(repoFixUnsupported)
-	}
-	cred, ok, err := rt.repoFixCredential(r, *gs, target, write)
+	gs, t, reason, err := rt.repoFixTarget(r, svc.Name, write)
 	if errors.Is(err, errRepoFixSharedWrite) {
-		writeError(w, http.StatusForbidden, "opening a pull request with a shared git connection needs "+AbilityWriteSensitive+" on the account, not only on this app")
+		writeError(w, http.StatusForbidden, repoFixSharedWriteMessage)
 		return repoFixPlan{}, false
 	}
 	if err != nil {
-		rt.writebackError(w, "api: repo fix: connect failed", err)
+		rt.writebackError(w, "api: repo fix: open repository failed", err)
 		return repoFixPlan{}, false
 	}
-	if !ok {
-		return none(repoFixNoCredential)
-	}
-	plan.repo, plan.cred, plan.Repo, plan.Base = target.repo, cred, target.repo.Owner+"/"+target.repo.Name, gs.Branch
-	plan.Provider = cred.forge.providerName()
-	plan.baseSHA, err = repoFixHead(ctx, plan, plan.Base)
-	// A clone only token is a connection to fix, not a failure of this page.
-	if !write && target.provider != "" && errors.Is(err, gitwriteback.ErrNeedsWriteApp) {
-		return none(repoFixNoCredential)
-	}
-	if err != nil {
-		rt.writebackError(w, "api: repo fix: look up base branch failed", err)
-		return repoFixPlan{}, false
-	}
-	if plan.baseSHA == "" {
-		return none(repoFixNoChange)
+	// Repository and branch are named even when the branch is missing.
+	plan.repo, plan.cred, plan.Repo, plan.Base, plan.baseSHA, plan.Provider = t.repo, t.cred, t.Repo, t.Base, t.baseSHA, t.Provider
+	if reason != "" {
+		return none(reason)
 	}
 	src := repofix.Source{
 		BuildType: gs.BuildType, BuildPath: gs.BuildPath, BaseDir: gs.BaseDirectory,
-		Instance: target.instance, Repo: plan.Repo, Base: plan.Base,
+		Instance: t.instance, Repo: plan.Repo, Base: plan.Base,
 	}
 	fixes, err := repofix.Plan(src, ev, repoFixReader(ctx, plan))
 	if err != nil {

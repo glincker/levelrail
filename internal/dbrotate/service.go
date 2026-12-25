@@ -14,6 +14,7 @@ import (
 	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/secretrotation"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -34,6 +35,8 @@ const (
 	ReasonRefUpdate    = "reference_update_failed"
 	ReasonUnresolved   = "unresolved"
 	ReasonInterrupted  = "interrupted"
+	// ReasonTimedOut means a change was sent and may still land, so the row only ever settles on the new password.
+	ReasonTimedOut = "timed_out"
 
 	maxIntervalDays = 3650
 	pendingSuffix   = "_pending"
@@ -97,8 +100,12 @@ type Service struct {
 	Target    Target
 	Apps      Apps
 	Auditor   Auditor
-	Logger    *slog.Logger
-	Now       func() time.Time
+	// Gate holds back scheduled rotations; nil never does.
+	Gate Gate
+	// CommandTimeout bounds each command sent to an engine; nil or 0 does not.
+	CommandTimeout func(ctx context.Context) time.Duration
+	Logger         *slog.Logger
+	Now            func() time.Time
 
 	locks sync.Map
 }
@@ -144,6 +151,8 @@ type Preview struct {
 	LastChangedAt   time.Time
 	IntervalDays    int
 	NextDue         time.Time
+	// Waiting is why a due scheduled rotation holds back, or "".
+	Waiting string
 }
 
 // Result is the outcome of one completed rotation.
@@ -165,7 +174,7 @@ func (s *Service) Preview(ctx context.Context, name string) (Preview, error) {
 	}
 	p := Preview{
 		Database: name, Engine: d.Engine, State: rec.State, LastError: rec.LastError,
-		IntervalDays: rec.IntervalDays, LastChangedAt: rec.LastRotatedAt,
+		IntervalDays: rec.IntervalDays, LastChangedAt: rec.LastRotatedAt, Waiting: Waiting(rec),
 	}
 	if p.State == "" {
 		p.State = store.DBPasswordRotationIdle
@@ -206,7 +215,7 @@ type target struct {
 	pendingKey string
 	desired    *store.DesiredDatabase
 	driver     Driver
-	ex         Exec
+	ex         *boundedExec
 	cid        string
 }
 
@@ -227,7 +236,13 @@ func (s *Service) resolveTarget(ctx context.Context, name string) (*target, erro
 	if err != nil {
 		return nil, err
 	}
-	return &target{name: name, key: key, pendingKey: key + pendingSuffix, desired: d, driver: drv, ex: ex, cid: cid}, nil
+	return &target{name: name, key: key, pendingKey: key + pendingSuffix, desired: d, driver: drv, ex: &boundedExec{inner: ex, limit: s.CommandTimeout}, cid: cid}, nil
+}
+
+// Ready reports whether name can be rotated now, before anything is prepared for it.
+func (s *Service) Ready(ctx context.Context, name string) error {
+	_, err := s.resolveTarget(ctx, name)
+	return err
 }
 
 func newPassword() (string, error) {
@@ -251,7 +266,17 @@ func (s *Service) Rotate(ctx context.Context, name, actor string) (Result, error
 	if err != nil {
 		return Result{}, err
 	}
-	if rec.State == store.DBPasswordRotationPending {
+	staged, err := s.staged(ctx, t)
+	if err != nil {
+		return Result{}, err
+	}
+	old, err := s.Secrets.Resolve(ctx, name, t.key)
+	if err != nil {
+		return Result{}, fmt.Errorf("resolve current password for %q: %w", name, err)
+	}
+	pending := rec.State == store.DBPasswordRotationPending
+	// A leftover of a finished rotation is the password in force: settling it would report a rotation that changed nothing.
+	if leftover := staged != "" && staged == old && !pending; !leftover && (pending || staged != "") {
 		res, serr := s.settle(ctx, t, actor)
 		if serr != nil {
 			return Result{}, serr
@@ -259,10 +284,6 @@ func (s *Service) Rotate(ctx context.Context, name, actor string) (Result, error
 		if res.committed {
 			return res.result, nil
 		}
-	}
-	old, err := s.Secrets.Resolve(ctx, name, t.key)
-	if err != nil {
-		return Result{}, fmt.Errorf("resolve current password for %q: %w", name, err)
 	}
 	if old == "" {
 		return Result{}, fmt.Errorf("database %q has no stored password yet", name)
@@ -282,6 +303,10 @@ func (s *Service) Rotate(ctx context.Context, name, actor string) (Result, error
 	s.audit(ctx, ActionStart, name, actor)
 
 	if err := t.driver.Set(ctx, t.ex, t.cid, name, old, fresh); err != nil {
+		if t.ex.expired {
+			s.mark(ctx, name, store.DBPasswordRotationPending, ReasonTimedOut)
+			return Result{}, fmt.Errorf("%w: %q did not answer in time", ErrPending, name)
+		}
 		s.log().Warn("dbrotate: apply failed, settling", slog.String("database", name), slog.String("error", err.Error()))
 		res, serr := s.settle(ctx, t, actor)
 		if serr != nil {
@@ -294,6 +319,10 @@ func (s *Service) Rotate(ctx context.Context, name, actor string) (Result, error
 		return Result{}, fmt.Errorf("apply new password to %q: %w", name, err)
 	}
 	if err := t.driver.Verify(ctx, t.ex, t.cid, name, fresh); err != nil {
+		if t.ex.expired {
+			s.mark(ctx, name, store.DBPasswordRotationPending, ReasonUnresolved)
+			return Result{}, fmt.Errorf("%w: %q did not answer in time", ErrPending, name)
+		}
 		s.log().Warn("dbrotate: new password failed verification, restoring", slog.String("database", name), slog.String("error", err.Error()))
 		return Result{}, s.rollback(ctx, t, old, fresh, actor)
 	}
@@ -322,14 +351,17 @@ func (s *Service) commit(ctx context.Context, t *target, fresh, actor string) (R
 		s.mark(ctx, t.name, store.DBPasswordRotationPending, ReasonRefUpdate)
 		return Result{}, fmt.Errorf("switch stored credential for %q, will settle on the next pass: %w", t.name, err)
 	}
-	s.dropPending(ctx, t)
-	now := s.now()
-	if err := s.Store.SaveDatabasePasswordRotationState(ctx, t.name, store.DBPasswordRotationIdle, "", now, time.Time{}, now); err != nil {
-		s.log().Warn("dbrotate: record rotation failed", slog.String("database", t.name), slog.String("error", err.Error()))
-	}
+	// Apps restart while the row is still pending: a crash here is settled by the next pass, which restarts them again.
 	var restarted []string
 	if s.Apps != nil {
 		restarted = s.Apps.Restart(ctx, t.name)
+	}
+	now := s.now()
+	if err := s.Store.SaveDatabasePasswordRotationState(ctx, t.name, store.DBPasswordRotationIdle, "", now, time.Time{}, now); err != nil {
+		// The staged password stays, so the next pass finds it in force and records the rotation.
+		s.log().Warn("dbrotate: record rotation failed", slog.String("database", t.name), slog.String("error", err.Error()))
+	} else {
+		s.dropPending(ctx, t)
 	}
 	s.audit(ctx, ActionComplete, t.name, actor)
 	s.log().Info("dbrotate: database password rotated", slog.String("database", t.name), slog.Int("restarted_apps", len(restarted)))
@@ -348,7 +380,8 @@ func (s *Service) mark(ctx context.Context, name, state, reason string) {
 	if state == store.DBPasswordRotationPending {
 		pendingSince = now
 	}
-	if err := s.Store.SaveDatabasePasswordRotationState(ctx, name, state, reason, time.Time{}, pendingSince, now); err != nil {
+	// A shutdown must not lose the reason, the next start decides by it.
+	if err := s.Store.SaveDatabasePasswordRotationState(context.WithoutCancel(ctx), name, state, reason, time.Time{}, pendingSince, now); err != nil {
 		s.log().Warn("dbrotate: record state failed", slog.String("database", name), slog.String("error", err.Error()))
 	}
 }
@@ -359,11 +392,32 @@ type settleResult struct {
 	result    Result
 }
 
+// staged returns the password held for t, "" when there is none. Any other read failure is an error: the value
+// may be the only copy of what the engine holds.
+func (s *Service) staged(ctx context.Context, t *target) (string, error) {
+	v, err := s.Secrets.Resolve(ctx, t.name, t.pendingKey)
+	if err != nil && !errors.Is(err, secrets.ErrValueNotFound) {
+		return "", fmt.Errorf("%w: read the staged password of %q: %w", ErrPending, t.name, err)
+	}
+	return v, nil
+}
+
 // settle finishes an unsettled rotation by asking the engine which password it
 // holds: the staged one completes the switch, the stored one clears the stage.
 func (s *Service) settle(ctx context.Context, t *target, actor string) (settleResult, error) {
-	staged, err := s.Secrets.Resolve(ctx, t.name, t.pendingKey)
-	if err != nil || staged == "" {
+	staged, err := s.staged(ctx, t)
+	if err != nil {
+		return settleResult{}, err
+	}
+	rec, err := s.Store.GetDatabasePasswordRotation(ctx, t.name)
+	if err != nil {
+		return settleResult{}, err
+	}
+	unresolved := ReasonUnresolved
+	if rec.LastError == ReasonTimedOut {
+		unresolved = ReasonTimedOut
+	}
+	if staged == "" {
 		s.mark(ctx, t.name, store.DBPasswordRotationIdle, "")
 		return settleResult{settled: true}, nil
 	}
@@ -376,12 +430,21 @@ func (s *Service) settle(ctx context.Context, t *target, actor string) (settleRe
 	}
 	current, err := s.Secrets.Resolve(ctx, t.name, t.key)
 	if err == nil && current != "" && t.driver.Verify(ctx, t.ex, t.cid, t.name, current) == nil {
+		if unresolved == ReasonTimedOut {
+			// The late change can still land, so dropping the staged password could lose the one in force. Send it again.
+			if err := t.driver.Set(ctx, t.ex, t.cid, t.name, current, staged); err == nil && t.driver.Verify(ctx, t.ex, t.cid, t.name, staged) == nil {
+				res, cerr := s.commit(ctx, t, staged, actor)
+				return settleResult{committed: cerr == nil, settled: cerr == nil, result: res}, cerr
+			}
+			s.mark(ctx, t.name, store.DBPasswordRotationPending, ReasonTimedOut)
+			return settleResult{}, fmt.Errorf("%w: %q has not taken the new password", ErrPending, t.name)
+		}
 		s.dropPending(ctx, t)
 		s.mark(ctx, t.name, store.DBPasswordRotationFailed, ReasonInterrupted)
 		s.audit(ctx, ActionRollback, t.name, actor)
 		return settleResult{settled: true}, nil
 	}
-	s.mark(ctx, t.name, store.DBPasswordRotationPending, ReasonUnresolved)
+	s.mark(ctx, t.name, store.DBPasswordRotationPending, unresolved)
 	return settleResult{}, fmt.Errorf("%w: neither password verifies on %q", ErrPending, t.name)
 }
 
@@ -397,9 +460,17 @@ func (s *Service) Heal(ctx context.Context, name string) error {
 	}
 	t, err := s.resolveTarget(ctx, name)
 	if err != nil {
+		if rec.LastError == "" {
+			s.mark(ctx, name, store.DBPasswordRotationPending, ReasonUnresolved)
+		}
 		return err
 	}
-	_, err = s.settle(ctx, t, SystemActor)
+	if _, err = s.settle(ctx, t, SystemActor); err != nil {
+		// Without a reason nobody is told that the row is stuck.
+		if now, rerr := s.Store.GetDatabasePasswordRotation(ctx, name); rerr == nil && now.State == store.DBPasswordRotationPending && now.LastError == "" {
+			s.mark(ctx, name, store.DBPasswordRotationPending, ReasonUnresolved)
+		}
+	}
 	return err
 }
 
@@ -418,6 +489,7 @@ func (s *Service) SetInterval(ctx context.Context, name string, days int, actor 
 	if err := s.Store.SetDatabasePasswordRotationInterval(ctx, name, days, s.now()); err != nil {
 		return err
 	}
+	s.clearWaiting(ctx, name)
 	s.audit(ctx, ActionPolicy, name, actor)
 	return nil
 }
@@ -446,6 +518,9 @@ func (s *Service) Sweep(ctx context.Context) int {
 		case rec.IntervalDays > 0 && rotated < sweepBatch:
 			due := secretrotation.NextDue(s.basis(rec), rec.IntervalDays)
 			if due.IsZero() || now.Before(due) {
+				continue
+			}
+			if s.waits(ctx, rec) {
 				continue
 			}
 			if _, err := s.Rotate(ctx, rec.Database, SystemActor); err != nil {

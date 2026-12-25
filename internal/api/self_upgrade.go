@@ -474,6 +474,9 @@ type selfUpgradeStartRequest struct {
 	Ack    []string `json:"ack"`
 	// SkipBackup upgrades even when the pre-upgrade backup fails.
 	SkipBackup bool `json:"skip_backup,omitempty"`
+	// Anyway upgrades over running work; CutOff holds the keys of the work the person was shown.
+	Anyway bool     `json:"upgrade_anyway,omitempty"`
+	CutOff []string `json:"cut_off,omitempty"`
 }
 
 // handleSelfUpgradeStart handles POST /api/v1/updates/self-upgrade. Root only.
@@ -536,6 +539,10 @@ func (rt *Router) handleSelfUpgradeStart(w http.ResponseWriter, r *http.Request)
 	_, actorID, actorName, ok := rt.currentActor(r)
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "cannot resolve the requesting user")
+		return
+	}
+	// Last, right before the launch: work can have started since the page was loaded.
+	if !rt.allowRunningWork(w, r, req.Anyway, req.CutOff) {
 		return
 	}
 	initiator := "dashboard:" + sanitizeInitiator(firstNonEmpty(actorName, actorID))

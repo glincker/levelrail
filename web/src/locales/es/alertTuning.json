@@ -1,0 +1,86 @@
+{
+  "tab": "Ajuste",
+  "loading": "Comprobando tus reglas de alerta",
+  "retry": "Reintentar",
+  "intro": "Reglas comprobadas en los últimos {{days}} días: {{checked}}. Nada cambia hasta que lo confirmes.",
+  "applySelected": "Revisar selección ({{total}})",
+  "limitFor": "{{limit}} durante {{wait}}",
+  "empty": {
+    "title": "Ninguna regla necesita ajustes",
+    "body": "Aquí aparecen las reglas que se activan demasiado, no reciben datos o están siempre silenciadas."
+  },
+  "finding": {
+    "target_gone": "El destino ya no existe",
+    "always_muted": "Siempre silenciada",
+    "no_data": "Sin datos",
+    "no_channel": "No avisa a nadie",
+    "flapping": "Inestable",
+    "noisy": "Ruidosa"
+  },
+  "reason": {
+    "target_gone": "La app o el servidor que vigila esta regla ya no existe, así que nunca puede activarse.",
+    "always_muted": "En los últimos {{days}} días siempre se activó estando silenciada: {{total}} activaciones de las que nadie se enteró.",
+    "no_data": "La métrica que vigila esta regla no envía datos últimamente, así que no puede activarse.",
+    "no_channel": "Esta regla no tiene canal ni ruta, así que nadie recibe el aviso.",
+    "flapping": "Cambió muchas veces entre activa y resuelta en los últimos {{days}} días. Activaciones: {{total}}.",
+    "noisy": "Se activó más que tu límite de ruido en los últimos {{days}} días. Activaciones: {{total}}."
+  },
+  "row": {
+    "select": "Seleccionar {{name}}",
+    "suggest": "Cambiar {{old}} por {{new}}. Activaciones: {{now}} antes, {{then}} después.",
+    "suggestAtLeast": "Cambiar {{old}} por {{new}}. Activaciones: al menos {{now}} antes, al menos {{then}} después.",
+    "lastFired": "Última activación: {{date}}",
+    "apply": "Revisar cambio",
+    "endMute": "Terminar el silencio",
+    "remove": "Eliminar regla",
+    "showChart": "Ver activaciones pasadas",
+    "hideChart": "Ocultar activaciones pasadas",
+    "setChannel": "Definir un canal",
+    "look": "Ver la causa"
+  },
+  "chart": {
+    "now": "Límite actual: {{limit}}",
+    "then": "Límite nuevo: {{limit}}",
+    "summary": "Activaciones en los últimos {{days}} días: {{now}} con el límite actual, {{then}} con el nuevo.",
+    "summaryAtLeast": "Activaciones en los últimos {{days}} días: al menos {{now}} con el límite actual, al menos {{then}} con el nuevo. Las lecturas antiguas son promedios."
+  },
+  "rule": {
+    "testing": "Probando con datos pasados",
+    "would": "Activaciones que habría tenido en los últimos {{days}} días: {{total}}",
+    "wouldAtLeast": "Activaciones que habría tenido en los últimos {{days}} días: al menos {{total}}",
+    "cannotTest": "No se puede probar, no hay lecturas guardadas."
+  },
+  "confirm": {
+    "set_limit": {
+      "title": "¿Cambiar estos límites?",
+      "body": "Las reglas usan los nuevos límites desde su próxima comprobación. Puedes deshacerlo.",
+      "button": "Cambiar límites"
+    },
+    "end_mute": {
+      "title": "¿Terminar el silencio de {{name}}?",
+      "body": "Sus alertas vuelven a avisar enseguida.",
+      "button": "Terminar el silencio"
+    },
+    "remove": {
+      "title": "¿Eliminar {{name}}?",
+      "body": "La regla se borra y deja de comprobar. Sus alertas pasadas siguen en el historial. No se puede deshacer.",
+      "button": "Eliminar regla"
+    },
+    "broad": "Este silencio también cubre otras alertas. También volverán a avisar.",
+    "oldNew": "{{old}} → {{new}}"
+  },
+  "result": {
+    "applied": "Cambiadas {{applied}} de {{total}}",
+    "undone": "Deshechas: {{applied}} de {{total}}",
+    "undo": "Deshacer"
+  },
+  "status": {
+    "changed": "Cambió desde que la viste. Revísala de nuevo.",
+    "refused": "No tienes permisos para este cambio.",
+    "not_found": "Ya no existe.",
+    "invalid": "Este cambio no es posible para esta regla.",
+    "failed": "No se pudo guardar. Inténtalo de nuevo.",
+    "would_apply": "Lista para cambiar.",
+    "applied": "Cambiada."
+  }
+}

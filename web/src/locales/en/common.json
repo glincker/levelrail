@@ -706,6 +706,7 @@
       "pipelines": "Pipelines",
       "approvals": "Deploy approvals",
       "inbox": "Inbox",
+      "errors": "Errors",
       "alerts": "Alerts",
       "query": "Query",
       "assistant": "AI assistant",
@@ -2089,5 +2090,9 @@
     "summaryRules": "Rules: {{total}}",
     "stillOnIn": "Still on in: {{names}}",
     "envDuplicate": "Environment {{name}} is listed twice."
+  },
+  "serverAddress": {
+    "note": "This command uses {{host}}.",
+    "setDomain": "Set a dashboard domain to get a stable address."
   }
 }

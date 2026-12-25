@@ -327,7 +327,7 @@
     "label": "Otras formas de iniciar sesión",
     "code": "Usar un código",
     "terminal": "Usar tu terminal",
-    "terminalNeeds": "Solo funciona si la CLI ya ha iniciado sesión en este servidor.",
+    "terminalNeeds": "Ejecútalo en tu propio equipo, donde la CLI ya haya iniciado sesión en este servidor.",
     "terminalOpens": "Se abre una pestaña del navegador con la sesión iniciada.",
     "terminalFallback": "¿La CLI aún no ha iniciado sesión? Iníciala:",
     "noEmail": "El correo no está configurado aquí, así que un código de acceso solo llega a un panel con la sesión ya iniciada. Si no, usa tu contraseña, tu terminal o el host del servidor.",

@@ -1,0 +1,58 @@
+{
+  "title": "Verbindungen",
+  "description": "Variablen, die eine andere App unter einer Adresse aufrufen, die nicht funktioniert.",
+  "check": "Prüfen",
+  "fix": "Beheben",
+  "fixed": "Die Adresse in {{app}} wurde korrigiert.",
+  "rebuildNeeded": "Die Adresse in {{app}} wurde gespeichert. Baue die App neu, um sie anzuwenden.",
+  "rebuildMaybe": "Die Adresse in {{app}} wurde gespeichert. Falls der Wert in die App eingebaut ist, ist ein neuer Build nötig.",
+  "checkAgain": "Die beiden Apps erreichen einander jetzt. Prüfe den Port erneut.",
+  "notFixed": "Die Adresse in {{app}} wurde nicht geändert.",
+  "ruleNotApplied": "Die privaten Netzwerke konnten nicht angewendet werden. Die Regel wurde entfernt und {{app}} nicht geändert. Eine andere App kann die Ursache sein: siehe Private Netzwerke.",
+  "notReadable": "{{app}}: {{key}} ist ein Geheimnis und wurde daher nicht geprüft.",
+  "alsoNotConnected": "Die beiden Apps sind außerdem nicht verbunden.",
+  "checks": {
+    "ok": "Verbindung funktioniert",
+    "failed": "Verbindung fehlgeschlagen",
+    "not_checked": "Nicht geprüft"
+  },
+  "problems": {
+    "target_stopped": "{{app}} ruft in {{key}} {{address}} auf, aber {{target}} ist gestoppt.",
+    "browser_internal": "{{app}} setzt in {{key}} {{address}}, was der Browser eines Besuchers nicht erreicht.",
+    "loopback": "{{app}} ruft in {{key}} {{address}} auf, und in einem Container bedeutet das {{app}} selbst.",
+    "other_server": "{{app}} ruft in {{key}} {{address}} auf, aber {{target}} läuft auf einem anderen Server.",
+    "unknown_name": "{{app}} ruft in {{key}} {{address}} auf, und keine erreichbare App antwortet auf diesen Namen.",
+    "wrong_port": "{{app}} ruft in {{key}} {{address}} auf, aber {{target}} lauscht auf einem anderen Port.",
+    "not_connected": "{{app}} ruft in {{key}} {{address}} auf, ist aber nicht mit {{target}} verbunden.",
+    "public_domain": "{{app}} nutzt in {{key}} die öffentliche Adresse von {{target}}, obwohl beide nebeneinander laufen."
+  },
+  "noFix": {
+    "browser_no_domain": "Gib der Ziel-App zuerst eine öffentliche Domain",
+    "ambiguous_target": "Mehrere Apps passen: selbst bearbeiten",
+    "no_target": "Keine App passt: selbst bearbeiten",
+    "target_stopped": "Starte die Ziel-App",
+    "hint_only": "Funktioniert so",
+    "no_name": "Kein nutzbarer interner Name",
+    "mesh_off": "Aktiviere zuerst Mesh-DNS",
+    "no_published_port": "Die Ziel-App veröffentlicht keinen Port, den andere Server erreichen",
+    "mesh_hidden": "Die Ziel-App ist vom Mesh isoliert",
+    "networks_off": "Private Netzwerke sind nicht verfügbar",
+    "connection_works": "Die Verbindung funktioniert",
+    "check_first": "Zuerst prüfen: Das lässt sich beheben, sobald die Prüfung fehlschlägt",
+    "host_network": "Keine automatische Korrektur bei Host-Netzwerk"
+  },
+  "dialog": {
+    "title": "Adresse in {{app}} beheben",
+    "cancel": "Abbrechen",
+    "apply": "Fix anwenden",
+    "planning": "Plan wird erstellt...",
+    "old": "Jetzt",
+    "new": "Danach",
+    "rule": "{{from}} und {{to}} dürfen einander erreichen.",
+    "restart": "{{app}} wird neu gestartet.",
+    "rebuild": "Der Wert ist in {{app}} eingebaut und gilt daher erst nach einem neuen Build.",
+    "ruleOnly": "Der Port bleibt unverändert. Führe danach eine neue Prüfung aus.",
+    "needsRoot": "Für die Freigaberegel ist Root-Zugriff nötig, daher ändert sich nichts. Bitte einen Admin, diesen Befehl auszuführen.",
+    "targetNotWritable": "Du darfst die Ziel-App nicht ändern, daher ändert sich nichts."
+  }
+}

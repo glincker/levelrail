@@ -1398,12 +1398,12 @@ func (e *Engine) deliverTo(ctx context.Context, ev Event) error {
 // channelTargetRevealer is the optional RuleStore surface that decrypts
 // a sealed channel's destination at send time.
 type channelTargetRevealer interface {
-	RevealChannelTarget(ctx context.Context, channelID, target string) (string, error)
+	RevealChannelTarget(ctx context.Context, channelID string, kind NotifyKind, target string) (string, error)
 }
 
 func (e *Engine) revealRuleTarget(ctx context.Context, r *Rule) error {
 	if rv, ok := e.rules.(channelTargetRevealer); ok {
-		target, err := rv.RevealChannelTarget(ctx, r.ChannelID, r.NotifyURL)
+		target, err := rv.RevealChannelTarget(ctx, r.ChannelID, r.NotifyKind, r.NotifyURL)
 		if err != nil {
 			return err
 		}

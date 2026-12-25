@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 297 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 309 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -208,6 +208,7 @@ description: The 297 runtime settings in the Security area, with defaults, range
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `databases.external_probe_concurrency` | `2` | Most connection tests one user or token may run at the same time when testing or saving an external database; one more gets a 429. From 1 to 20. The next test uses a changed value. | int; value must be between 1 and 20; seed `APP_EXTERNAL_DB_PROBE_CONCURRENCY` |
+| `databases.password_command_timeout_seconds` | `60` | Longest one command of a password rotation may run in the database. A rotation that runs out of time is settled on the next pass. From 5 to 600. | int; value must be between 5 and 600; seed `APP_DATABASES_PASSWORD_COMMAND_TIMEOUT_SECONDS` |
 
 ## deploy
 
@@ -316,6 +317,21 @@ description: The 297 runtime settings in the Security area, with defaults, range
 | `identity.mount_path` | `/var/run/levelrail/identity` | Absolute path inside the container where an app with workload identity finds its token files, read only; applies on the next deploy. | string; any valid string; seed `APP_IDENTITY_MOUNT_PATH` |
 | `identity.refresh_interval` | `30s` | How often the control plane looks for app identity tokens that passed 80 percent of their lifetime, from 5s to 1h. | duration; value must be a duration between 5s and 1h0m0s; seed `APP_IDENTITY_REFRESH_INTERVAL` |
 | `identity.token_ttl` | `15m` | How long an app identity token is valid when the app sets no lifetime of its own, from 1m to 24h. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_IDENTITY_TOKEN_TTL` |
+
+## language_versions
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `language_versions.cache_max_bytes` | `262144` | Version files of one app above this size are read again each time instead of cached. | int; value must be between 0 and 4194304; seed `APP_LANGUAGE_VERSIONS_CACHE_MAX_BYTES` |
+| `language_versions.cache_seconds` | `900` | How long versions read from an image or a repository are reused by the list of all apps. | int; value must be between 0 and 86400; seed `APP_LANGUAGE_VERSIONS_CACHE_SECONDS` |
+| `language_versions.failure_cache_seconds` | `60` | A repository that could not be read is not asked again for this long. | int; value must be between 0 and 3600; seed `APP_LANGUAGE_VERSIONS_FAILURE_CACHE_SECONDS` |
+| `language_versions.list_concurrency` | `4` | Caps parallel image and repository reads. | int; value must be between 1 and 16; seed `APP_LANGUAGE_VERSIONS_LIST_CONCURRENCY` |
+| `language_versions.list_max_failures` | `3` | The list stops asking the git provider once this many reads have failed. | int; value must be between 1 and 50; seed `APP_LANGUAGE_VERSIONS_LIST_MAX_FAILURES` |
+| `language_versions.list_timeout_seconds` | `20` | Apps not reached in time are listed as not read. | int; value must be between 1 and 120; seed `APP_LANGUAGE_VERSIONS_LIST_TIMEOUT_SECONDS` |
+| `language_versions.pull_requests_per_hour` | `30` | Caps pull requests opened for version changes. 0 turns opening them off. | int; value must be between 0 and 500; seed `APP_LANGUAGE_VERSIONS_PULL_REQUESTS_PER_HOUR` |
+| `language_versions.repo_reads_per_hour` | `120` | Caps reads from your git provider. 0 never reads a repository for this. | int; value must be between 0 and 5000; seed `APP_LANGUAGE_VERSIONS_REPO_READS_PER_HOUR` |
+| `language_versions.stale_after_days` | `180` | The dates ship with this release. Older than this, they are marked as possibly out of date. 0 never marks them. | int; value must be between 0 and 3650; seed `APP_LANGUAGE_VERSIONS_STALE_AFTER_DAYS` |
+| `language_versions.warn_days` | `90` | A version this close to its end of life is shown as ending soon and is not offered as a new version. | int; value must be between 0 and 730; seed `APP_LANGUAGE_VERSIONS_WARN_DAYS` |
 
 ## linking
 
@@ -443,6 +459,7 @@ description: The 297 runtime settings in the Security area, with defaults, range
 | `secrets.ref_max_ref_bytes` | `1024` | Longest secret:// reference accepted, in bytes, from 64 to 8192. Longer references are rejected when written, not truncated. | int; value must be between 64 and 8192; seed `APP_SECRETREF_MAX_REF` |
 | `secrets.require_ref_environments` | empty | Environment names (matched without regard to case) where secret values must come from a secret:// reference instead of a literal. What happens to a literal is set by secrets.require_ref_mode. Empty by default, so no environment is affected. Weakening it asks for confirmation. | string_list; colon separated list; seed `APP_SECRETS_REQUIRE_REF_ENVIRONMENTS` |
 | `secrets.require_ref_mode` | `off` | off ignores the rule, warn accepts literal secrets and lists them in app details and deploy results, enforce refuses new or changed literal secrets with a 422 that names the variable. Existing values are never deleted. Applies only to environments listed in secrets.require_ref_environments. Weakening it asks for confirmation. | string; must be one of [off warn enforce]; seed `APP_SECRETS_REQUIRE_REF_MODE` |
+| `secrets.reuse_min_length` | `12` | Secret values shorter than this many characters are never compared between apps. From 8 to 128. | int; value must be between 8 and 128; seed `APP_SECRETS_REUSE_MIN_LENGTH` |
 | `secrets.rotation_batch_size` | `0` | 0 restarts every app that inherits a rotated shared variable in one run. Otherwise the run stops after this many apps and a repeat call or the next sweep continues with the rest. | int; value must be between 0 and 200; seed `APP_SECRET_ROTATION_BATCH` |
 | `secrets.rotation_pause` | `5s` | How long a shared variable rotation waits after one app is restarted before it restarts the next, so a bad value is caught on the first app. | duration; value must be a duration between 1s and 30m0s; seed `APP_SECRET_ROTATION_PAUSE` |
 | `secrets.share_max_ttl_hours` | `168` | Most hours a one-time secret share link may stay valid before it is deleted unread, from 1 to 720. A share asks for 24 hours unless told otherwise. | int; value must be between 1 and 720; seed `APP_SECRET_SHARE_MAX_TTL_HOURS` |

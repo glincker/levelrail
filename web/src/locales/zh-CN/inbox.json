@@ -6,6 +6,7 @@
     "reset": "重置为默认值",
     "resetToast": "默认告警已重置",
     "resetError": "无法重置默认告警。",
+    "rootOnly": "只有 root 账户可以更改这些告警。",
     "emptyTitle": "没有默认告警",
     "emptyBody": "默认告警会在首次启动时创建。你删除的任何告警都会保持删除状态。",
     "toggleLabel": "启用 {{name}}",

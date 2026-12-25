@@ -129,7 +129,7 @@ func (rt *Router) refuseStaticSiteAction(w http.ResponseWriter, r *http.Request,
 // restartService is the one restart path, shared by the manual and the
 // scheduled restart, so both roll out through the same cutover.
 func (rt *Router) restartService(ctx context.Context, name string) error {
-	if err := rt.apps.RestartService(ctx, name); err != nil {
+	if err := rt.restartRequested(ctx, name, false); err != nil {
 		return err
 	}
 	// Own attempt row, like a rollback: the rollout outcome lands on it
@@ -225,8 +225,17 @@ func (rt *Router) handleStartApp(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: start app: load app failed", err, slog.String("name", name))
 		return
 	}
+	if releases {
+		if err := rt.detachReleasedCopy(r.Context(), name); err != nil {
+			rt.internalError(w, "api: start app: release saved changes failed", err, slog.String("name", name))
+			return
+		}
+	}
 	if err := rt.apps.UpdateServiceSuspended(r.Context(), name, false); errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
+		return
+	} else if errors.Is(err, store.ErrStartHeldByVolumeWork) {
+		writeError(w, http.StatusConflict, msgVolumeWorkBegan)
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: start app failed", err, slog.String("name", name))
@@ -245,27 +254,55 @@ func (rt *Router) handleStartApp(w http.ResponseWriter, r *http.Request) {
 	if releases {
 		rt.auditStartRelease(r, name)
 		rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventResume, Title: "Started", Detail: msgStartReleasedChanges})
-		rt.writeReleasedStart(w, r, name)
+		rt.writeStart(w, r, name, releasedStartResource{ReleasedSavedChanges: true})
 		return
+	}
+	if wasStopped {
+		if waiting := rt.heldChanges(r.Context(), name); waiting > 0 {
+			rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventResume, Title: "Started", Detail: msgReleasedStart})
+			rt.writeStart(w, r, name, releasedStartResource{StartedOnRelease: true, SavedChangesWaiting: waiting})
+			return
+		}
 	}
 	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventResume, Title: "Started"})
 	rt.reloadAndWriteApp(w, r, name, "start app")
 }
 
-// releasedStartResource is a started app whose saved changes went live without approval.
+// heldChanges counts the saved changes a start just left pending. The start is done, so a failed read only logs.
+func (rt *Router) heldChanges(ctx context.Context, name string) int {
+	svc, err := rt.apps.GetDesiredService(ctx, name)
+	if err != nil {
+		return 0
+	}
+	st, err := rt.releasedStatusOf(ctx, *svc)
+	if err != nil {
+		rt.logger.Warn("api: start app: read released settings failed", slog.String("name", name), slog.String("error", err.Error()))
+		return 0
+	}
+	if st == nil {
+		return 0
+	}
+	return st.Waiting
+}
+
+// releasedStartResource is a started app with what became of its saved changes: released without approval, or
+// still waiting while it runs on the settings of the last release.
 type releasedStartResource struct {
 	appResource
 	ReleasedSavedChanges bool `json:"released_saved_changes"`
+	StartedOnRelease     bool `json:"started_on_release,omitempty"`
+	SavedChangesWaiting  int  `json:"saved_changes_waiting,omitempty"`
 }
 
-func (rt *Router) writeReleasedStart(w http.ResponseWriter, r *http.Request, name string) {
+func (rt *Router) writeStart(w http.ResponseWriter, r *http.Request, name string, res releasedStartResource) {
 	svc, err := rt.apps.GetDesiredService(r.Context(), name)
 	if err != nil {
 		rt.internalError(w, "api: start app: reload after update failed", err, slog.String("name", name))
 		return
 	}
 	rt.nudgeReconciler()
-	writeJSON(w, http.StatusOK, releasedStartResource{appResource: rt.appOut(r.Context(), *svc), ReleasedSavedChanges: true})
+	res.appResource = rt.appOut(r.Context(), *svc)
+	writeJSON(w, http.StatusOK, res)
 }
 
 // endSleepOnHandStop turns a sleeping app into a stopped one, so no later wake starts it again.
@@ -280,8 +317,8 @@ func (rt *Router) endSleepOnHandStop(ctx context.Context, name string) error {
 	return rt.appSleep.SetAppSleeping(ctx, name, false, time.Now())
 }
 
-// wakeHold is downHold plus saved changes that a wake would release without approval. No caller passes it, so a
-// wake never releases them: only a root start does.
+// wakeHold is downHold plus saved changes that a wake would release without approval. With a readable released copy
+// a wake releases nothing, so it goes ahead; only a root start ever releases them.
 func (rt *Router) wakeHold(ctx context.Context, name string) (code, detail string, err error) {
 	if code, detail, err = rt.downHold(ctx, name); err != nil || code != "" {
 		return code, detail, err
@@ -293,12 +330,52 @@ func (rt *Router) wakeHold(ctx context.Context, name string) (code, detail strin
 	if err != nil {
 		return "", "", err
 	}
-	reason, err := rt.protectedStartReason(ctx, *svc)
+	if detail, err = rt.volumeWorkHold(ctx, name); err != nil || detail != "" {
+		return holdVolumeWork, detail, err
+	}
+	reason, err := rt.unattendedStartReason(ctx, *svc)
 	if err != nil || reason == "" {
 		return "", "", err
 	}
 	return holdChangesPending, reason, nil
 }
+
+const (
+	holdVolumeWork = "volume_work"
+	holdMoving     = "move_in_progress"
+)
+
+// volumeWorkHold says why name must stay stopped for a move or restore of its volumes, "" when it may start. It is not
+// part of downHold, because that also gates the start at the end of this work.
+func (rt *Router) volumeWorkHold(ctx context.Context, name string) (string, error) {
+	st, ok := rt.interruptedStore()
+	if !ok {
+		return "", nil
+	}
+	return st.VolumeWorkStartHold(ctx, name)
+}
+
+// refuseVolumeWork answers 409 while a move or restore of the volumes of name runs.
+func (rt *Router) refuseVolumeWork(ctx context.Context, w http.ResponseWriter, name string) bool {
+	st, ok := rt.interruptedStore()
+	if !ok {
+		return false
+	}
+	busy, err := st.VolumeWorkRunning(ctx, name)
+	if err != nil {
+		rt.internalError(w, "api: look for running volume work failed", err, slog.String("name", name))
+		return true
+	}
+	if busy {
+		writeError(w, http.StatusConflict, msgVolumeWorkRunning)
+	}
+	return busy
+}
+
+const (
+	msgVolumeWorkRunning = "a move or a volume restore of this app is already running: wait until it ends"
+	msgVolumeWorkBegan   = "volume work of this app began meanwhile, look at the app's Storage page"
+)
 
 // downHold names why name must stay down: an expiry stopped it or a move owns it. Empty code allows.
 func (rt *Router) downHold(ctx context.Context, name string) (code, detail string, err error) {
@@ -319,7 +396,7 @@ func (rt *Router) downHold(ctx context.Context, name string) (code, detail strin
 		}
 		// Newest first; an older row left running by a crash is superseded.
 		if len(moves) > 0 && moves[0].Status == store.BackupStatusRunning {
-			return "move_in_progress", moving, nil
+			return holdMoving, moving, nil
 		}
 	}
 	if rt.multiNode != nil {
@@ -328,7 +405,7 @@ func (rt *Router) downHold(ctx context.Context, name string) (code, detail strin
 			return "", "", err
 		}
 		if len(moves) > 0 {
-			return "move_in_progress", moving, nil
+			return holdMoving, moving, nil
 		}
 	}
 	return "", "", nil

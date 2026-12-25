@@ -270,6 +270,9 @@ func TestRestore_SuspendsLinks(t *testing.T) {
 	if err := e.db.SaveSecretValue(ctx, store.LinkSecretsKey("pending"), store.LinkStateKey, []byte("x")); err != nil {
 		t.Fatal(err)
 	}
+	if err := e.db.SaveDatabaseTeardownJob(ctx, "orders", "", true); err != nil {
+		t.Fatal(err)
+	}
 	m := e.backup()
 	live := filepath.Join(t.TempDir(), "levelrail.db")
 	if _, err := restoreFrom(t, e, m.Key, live, nil); err != nil {
@@ -280,6 +283,9 @@ func TestRestore_SuspendsLinks(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = db.Close() }()
+	if jobs, err := db.ListDatabaseTeardownJobs(ctx); err != nil || len(jobs) != 0 {
+		t.Fatalf("teardown jobs after restore = %+v, %v, want none", jobs, err)
+	}
 	links, err := db.ListLinks(ctx)
 	if err != nil {
 		t.Fatal(err)

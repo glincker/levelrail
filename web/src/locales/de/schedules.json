@@ -29,6 +29,7 @@
   "next": "Als Nächstes: {{kind}} {{target}}, {{when}}",
   "edit": "Bearbeiten",
   "editLabel": "Zeitplan {{kind}} von {{target}} bearbeiten",
+  "cronZone": "Zeitplan in {{zone}}",
   "imageJobs": {
     "title": "Image-Jobs",
     "description": "Ein Image einmal ausführen, ohne eine App anzulegen. Der Container wird danach entfernt.",

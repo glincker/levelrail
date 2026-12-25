@@ -1,0 +1,52 @@
+{
+  "title": "Horários de início concorridos",
+  "spread": "Distribuir",
+  "explain_one": "{{count}} agendamento começa no mesmo minuto.",
+  "explain_other": "{{count}} agendamentos começam no mesmo minuto, o que pode deixar o servidor lento ou fazer execuções falharem.",
+  "strip": "Inícios por hora do dia",
+  "hour": "{{hour}}:00, inícios: {{count}}",
+  "spot": "{{time}}, {{count}} juntos, {{server}}",
+  "thisServer": "este servidor",
+  "basis": "Horários em {{zone}}. A carga é o número de inícios, não CPU ou memória medidas.",
+  "hidden_one": "{{count}} agendamento que você não pode ver não está incluído.",
+  "hidden_other": "{{count}} agendamentos que você não pode ver não estão incluídos.",
+  "dialogTitle": "Distribuir horários de início",
+  "dialogSubtitle": "Novos horários entre {{window}}. Os dias não mudam.",
+  "planning": "Calculando novos horários",
+  "nothing": "Nada para mover.",
+  "pick": "Mover {{name}}",
+  "change": "{{from}} para {{to}} ({{zone}})",
+  "apply_one": "Mover {{count}} agendamento",
+  "apply_other": "Mover {{count}} agendamentos",
+  "undo": "Desfazer",
+  "close": "Fechar",
+  "queueNote": "Os backups já rodam um após o outro, então movê-los serve principalmente para os horários ficarem corretos.",
+  "status": {
+    "applied": "Movido",
+    "would_apply": "Seria movido",
+    "changed": "Mudou desde o plano",
+    "refused": "Não movido"
+  },
+  "kind": {
+    "backup": "Backup",
+    "task": "Tarefa",
+    "restart": "Reinício",
+    "deploy": "Novo deploy",
+    "sql": "SQL agendado"
+  },
+  "reason": {
+    "not_plain": "Fica: não é um horário fixo",
+    "declared_in_file": "Fica: altere em app.yaml",
+    "chained": "Fica: faz parte de uma cadeia de tarefas",
+    "fixed": "Fica: marcado como fixo",
+    "no_access": "Fica: você não pode alterá-lo",
+    "office_hours": "Fica: define o horário em que o app fica no ar",
+    "base_backup": "Fica: backup base",
+    "no_room": "Fica: nenhum minuto livre na janela"
+  },
+  "warning": {
+    "maintenance_window": "O horário antigo ou novo cai em uma janela de manutenção",
+    "deploy_freeze": "O horário antigo ou novo cai em um congelamento de deploys",
+    "zone_shifts": "O fuso muda em relação ao servidor, então os horários variam com o horário de verão"
+  }
+}

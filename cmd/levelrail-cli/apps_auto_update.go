@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"strings"
 	"time"
 )
 
@@ -90,7 +89,7 @@ func runAppsAutoUpdateVerb(prog, verb string, args []string, stdout, stderr io.W
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("auto-update webhook for app %q: %w", appName, err))
 		}
 		return writeScheduledTaskResult(stdout, stderr, of, hook, func() {
-			printImageUpdateWebhook(stdout, strings.TrimRight(resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv)), "/")+hook.Path, hook.SigningSecret)
+			printImageUpdateWebhook(stdout, client.PublicURL(ctx)+hook.Path, hook.SigningSecret)
 		})
 	}
 	var (

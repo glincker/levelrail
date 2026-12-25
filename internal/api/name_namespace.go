@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -12,8 +13,18 @@ import (
 const msgNameUnavailable = "name is not available"
 
 // nameTakenByOtherKind reports whether name is held by an app, database or compose stack other
-// than own, plus a parked deleted resource of another kind when includeParked is set.
+// than own, plus a parked deleted resource of another kind when includeParked is set. Built-in alerts hold
+// their resource name against new apps; a restore passes includeParked false, so an old app comes back.
 func (rt *Router) nameTakenByOtherKind(ctx context.Context, name string, own store.NameKind, includeParked bool) (bool, error) {
+	if own == store.NameKindApp && includeParked && name == alerting.DefaultRuleResource {
+		return true, nil
+	}
+	// Only databases ask here for new names alone; an app that exists is stopped by the store guard instead.
+	if own == store.NameKindDatabase && includeParked {
+		if container, volume := rt.orphanReaper.HeldName(ctx, own, name); container || volume {
+			return true, nil
+		}
+	}
 	if own != store.NameKindApp && rt.apps != nil {
 		if _, err := rt.apps.GetDesiredService(ctx, name); err == nil {
 			return true, nil

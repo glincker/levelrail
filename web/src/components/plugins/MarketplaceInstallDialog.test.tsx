@@ -5,18 +5,20 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import en from '../../locales/en/plugins.json'
+import enUpdates from '../../locales/en/pluginUpdates.json'
 import type {
   MarketplaceEntry,
   MarketplacePreview,
 } from '../../queries/pluginMarketplace'
+import { InstallJobProgress } from './InstallJobProgress'
 import { MarketplaceInstallDialog } from './MarketplaceInstallDialog'
 
 const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',
-  ns: ['plugins'],
+  ns: ['plugins', 'pluginUpdates'],
   defaultNS: 'plugins',
-  resources: { en: { plugins: en } },
+  resources: { en: { plugins: en, pluginUpdates: enUpdates } },
   interpolation: { escapeValue: false },
 })
 
@@ -58,6 +60,7 @@ const preview: MarketplacePreview = {
   installed_version: '',
   added_abilities: ['read'],
   added_hosts: [],
+  effective_hosts: [],
   reapproval_required: false,
 }
 
@@ -81,18 +84,18 @@ describe('MarketplaceInstallDialog', () => {
   it('needs the publisher key to be trusted before install, then sends only the shown abilities', async () => {
     const fetchMock = vi.fn<
       (url: string, init?: RequestInit) => Promise<Response>
-    >((url) =>
-      Promise.resolve(
-        new Response(
-          JSON.stringify(
-            url.endsWith('/install')
-              ? { plugin: {}, action: 'install', trust_added: true }
-              : preview,
-          ),
-          { status: url.endsWith('/install') ? 201 : 200 },
-        ),
-      ),
-    )
+    >((url) => {
+      let body: unknown = preview
+      if (url.endsWith('/install-jobs')) body = { id: 'j1' }
+      else if (url.endsWith('/install-jobs/j1'))
+        body = {
+          id: 'j1',
+          state: 'rolled_back',
+          error: 'handshake refused',
+          steps: [{ name: 'starting', state: 'failed' }],
+        }
+      return Promise.resolve(new Response(JSON.stringify(body)))
+    })
     renderSheet(fetchMock)
     const install = await screen.findByRole('button', {
       name: 'Install and enable',
@@ -102,18 +105,18 @@ describe('MarketplaceInstallDialog', () => {
     expect((install as HTMLButtonElement).disabled).toBe(false)
     await userEvent.click(install)
     await waitFor(() => {
-      const call = fetchMock.mock.calls.find(([u]) => u.endsWith('/install'))
-      expect(call).toBeTruthy()
+      expect(screen.getByText('Failed at: Start the plugin')).toBeTruthy()
     })
-    const call = fetchMock.mock.calls.find(([u]) => u.endsWith('/install'))
+    const call = fetchMock.mock.calls.find(([u]) => u.endsWith('/install-jobs'))
     const init = call?.[1] as unknown as RequestInit
     expect(JSON.parse(init.body as string)).toEqual({
-      source_id: 'default',
-      id: 'example-notify',
+      source: 'default',
+      plugin_id: 'example-notify',
       version: '1.0.0',
       digest,
       abilities: ['read'],
       trust_key_id: 'ed25519:abc',
+      outbound_hosts: [],
     })
   })
 
@@ -129,5 +132,29 @@ describe('MarketplaceInstallDialog', () => {
       await screen.findByText('Could not verify this listing'),
     ).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
+  })
+})
+
+describe('InstallJobProgress', () => {
+  it('does not claim an update was undone when it was not', () => {
+    render(
+      <I18nextProvider i18n={i18n}>
+        <InstallJobProgress
+          job={{
+            id: 'j1',
+            plugin_id: 'example-notify',
+            version: '2.0.0',
+            state: 'failed',
+            undo_failed: true,
+            error: 'version 2.0.0 is still stored',
+            steps: [{ name: 'starting', state: 'failed' }],
+          }}
+          readError=""
+          fromVersion="1.0.0"
+        />
+      </I18nextProvider>,
+    )
+    expect(screen.getByText(enUpdates.progress.undoFailed)).toBeTruthy()
+    expect(screen.queryByText(enUpdates.progress.unchanged)).toBeNull()
   })
 })

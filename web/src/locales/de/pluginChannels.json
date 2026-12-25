@@ -1,0 +1,11 @@
+{
+  "heading": "Installierte Plugins",
+  "notRunning": "Läuft nicht",
+  "none": "Es ist kein Benachrichtigungs-Plugin installiert.",
+  "browse": "Benachrichtigungs-Plugins suchen",
+  "loadFailed": "Die installierten Plugins konnten nicht aufgelistet werden. Lade die Seite neu, um es erneut zu versuchen.",
+  "credentialLabel": "Zugangsdaten für {{name}}",
+  "credentialHint": "Das Token oder der Schlüssel, den dieses Plugin braucht. Der Wert wird versiegelt gespeichert und nur beim Senden einer Nachricht an das Plugin übergeben.",
+  "stoppedHint": "Dieses Plugin läuft nicht, daher werden Nachrichten abgelehnt. Aktiviere und genehmige es zuerst.",
+  "openPlugins": "Plugins öffnen"
+}

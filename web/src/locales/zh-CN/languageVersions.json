@@ -1,0 +1,84 @@
+{
+  "stale": "停止支持日期可能已过时(记录于 {{date}})。",
+  "status": {
+    "expired": "已于 {{date}} 停止支持",
+    "ending": "将于 {{date}} 停止支持",
+    "unknown": "停止支持日期未知",
+    "supported": "受支持",
+    "atLeast": "至少支持到 {{date}}"
+  },
+  "source": {
+    "image_env": "读取自镜像变量 {{where}}",
+    "build_record": "读取自构建记录:{{where}}",
+    "image_ref": "读取自镜像标签:{{where}}",
+    "repository": "读取自代码仓库:{{where}}"
+  },
+  "kept": {
+    "digest_pin": "{{path}}:按摘要固定,未修改",
+    "build_argument": "{{path}}:由构建参数设置,未修改",
+    "old_suffix": "{{path}}:使用较旧的镜像变体,未修改",
+    "never_edited": "{{path}}:仅显示,从不编辑",
+    "copy_from": "{{path}}:从旧镜像复制,未修改",
+    "unclear_version": "{{path}}:此处的版本不是单纯的数字,未修改",
+    "range_rejects": "{{path}}:版本范围不允许新版本,未修改",
+    "gemfile_ruby": "{{path}}:ruby 行不接受新版本,未修改"
+  },
+  "reason": {
+    "no_git_source": "此应用不是从 git 仓库构建的。请使用更新的镜像标签。",
+    "template_app": "此应用来自模板。请使用模板升级。",
+    "not_github": "拉取请求仅支持 HTTPS 的 GitHub 仓库。请手动修改。",
+    "no_connection": "此应用没有可以发起拉取请求的 GitHub 连接。",
+    "no_change_needed": "分支中没有可以安全修改的文件。",
+    "file_has_secret": "待修改的文件似乎包含凭据。请先删除。",
+    "no_target": "没有已知的更新且受支持的版本。",
+    "rate_limited": "本小时仓库查询次数过多。请稍后再试。",
+    "repository_unreadable": "无法读取代码仓库。",
+    "change_by_hand": "版本由项目文件决定。请手动进行所示修改。",
+    "repository_not_read": "未读取仓库。请重试。"
+  },
+  "note": {
+    "remote_server": "此应用运行在另一台服务器上,因此未读取其镜像。",
+    "image_not_local": "运行中的镜像不在本主机上,因此未读取。",
+    "repository_not_read": "未读取代码仓库。"
+  },
+  "card": {
+    "title": "语言版本",
+    "description": "将此应用使用的语言和基础系统与其停止支持日期进行比较。",
+    "unknown": "版本未知。",
+    "review": "查看更改"
+  },
+  "fleet": {
+    "title": "语言版本",
+    "summary": "已停止支持 {{expired}} 个,即将停止 {{ending}} 个,未知 {{unknown}} 个。",
+    "pick": "选择 {{app}}",
+    "review": "查看更改({{total}})",
+    "cap": "一次最多可查看 {{max}} 个应用。",
+    "unknownTitle": "版本未知的应用({{total}})"
+  },
+  "dialog": {
+    "title": "版本更改",
+    "subtitle": "拉取请求就是对新版本的测试。不会替你合并或部署任何内容。",
+    "close": "关闭",
+    "open": "发起拉取请求({{total}})",
+    "version": "{{app}} 的新版本",
+    "reading": "正在读取代码仓库…",
+    "nothing": "没有需要更改的内容。",
+    "already": "该更改已在分支 {{branch}} 上。未写入任何内容。",
+    "opened": "已发起拉取请求 #{{number}}",
+    "product": "{{app}} 要变更的内容"
+  },
+  "error": {
+    "load": "无法加载语言版本:{{message}}",
+    "retry": "重试"
+  },
+  "warning": {
+    "node": "Node.js 新的主版本可能移除 API,原生模块需要重新编译。",
+    "python": "为旧版 Python 固定的软件包可能无法安装。",
+    "ruby": "带原生扩展的 gem 以及 Gemfile 中的 ruby 行可能不接受新版本。",
+    "php": "扩展以及使用了已移除函数的代码可能失败。",
+    "java": "依赖库和构建工具可能需要为新版 Java 更新。",
+    "dotnet": "实际运行内容由项目文件中的 TargetFramework 决定。请与镜像一起修改。",
+    "debian": "系统软件包的名称和版本会随发行版变化。",
+    "alpine": "系统软件包的名称和版本会随发行版变化。"
+  }
+}

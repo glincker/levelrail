@@ -39,7 +39,7 @@ var bootWait = func(ctx context.Context, d time.Duration) {
 // A non-nil entry means this boot must go straight to safe mode.
 func prepareBoot(ctx context.Context, logger *slog.Logger) (*safemode.Ledger, safemode.Policy, *safemode.Entry) {
 	dataDir := dataDirFromEnv()
-	if applied, err := integrity.ApplyPending(ctx, dataDir, storeFilename, time.Now()); err != nil {
+	if applied, err := applyStagedRestore(ctx, dataDir); err != nil {
 		logger.Error("staged restore was not applied, booting with the current database", slog.String("error", err.Error()))
 	} else if applied != nil {
 		logger.Warn("restored the control plane database from a verified snapshot",

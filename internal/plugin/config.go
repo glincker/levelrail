@@ -23,6 +23,7 @@ const (
 	envBreakerFailures  = "APP_PLUGIN_BREAKER_FAILURES"
 	envDenialsTTL       = "APP_PLUGIN_EGRESS_DENIALS_TTL"
 	envDenialsTimeout   = "APP_PLUGIN_EGRESS_DENIALS_TIMEOUT"
+	envSourceStaleAfter = "APP_PLUGIN_SOURCE_STALE_AFTER"
 
 	// EnvAllowUnsigned lets an operator install and run a package with no signature.
 	EnvAllowUnsigned = "APP_PLUGIN_ALLOW_UNSIGNED"
@@ -64,6 +65,12 @@ type Config struct {
 	// DenialsTTL caches the sidecar denial tally; DenialsTimeout bounds one read.
 	DenialsTTL     time.Duration
 	DenialsTimeout time.Duration
+	// DiagnosticLines and DiagnosticBytes cap the output kept after a failure.
+	DiagnosticLines   int
+	DiagnosticBytes   int
+	DiagnosticTimeout time.Duration
+	// SourceStaleAfter is how old a saved marketplace index may get before a failing source is a warning.
+	SourceStaleAfter time.Duration
 
 	HealthFailures  int
 	BreakerFailures int
@@ -91,6 +98,10 @@ func (c Config) withDefaults() Config {
 	setDur(&c.DenialsTTL, 10*time.Second)
 	setDur(&c.DenialsTimeout, 2*time.Second)
 	setDur(&c.BreakerCooldown, 30*time.Second)
+	setDur(&c.DiagnosticTimeout, 2*time.Second)
+	setDur(&c.SourceStaleAfter, 7*24*time.Hour)
+	setInt(&c.DiagnosticLines, 80)
+	setInt(&c.DiagnosticBytes, 16<<10)
 	setInt(&c.HealthFailures, 3)
 	setInt(&c.BreakerFailures, 5)
 	setInt(&c.MaxConcurrent, 4)
@@ -139,7 +150,7 @@ func ConfigFromEnv(namespace, dataDir string, lookup func(string) (string, bool)
 	}
 	for env, dst := range map[string]*time.Duration{
 		envCallTimeout: &c.CallTimeout, envProvisionTimeout: &c.ProvisionTimeout, envStartTimeout: &c.StartTimeout, envReconcile: &c.ReconcileInterval, envBackoffMax: &c.BackoffMax,
-		envDenialsTTL: &c.DenialsTTL, envDenialsTimeout: &c.DenialsTimeout,
+		envDenialsTTL: &c.DenialsTTL, envDenialsTimeout: &c.DenialsTimeout, envSourceStaleAfter: &c.SourceStaleAfter,
 	} {
 		if d, err := time.ParseDuration(get(env)); err == nil && d > 0 {
 			*dst = d

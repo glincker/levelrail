@@ -127,7 +127,7 @@ func (run *cancelableRun) settle(ctx context.Context, st any, at time.Time, err 
 		}
 	}
 	if run.key.kind == store.RunKindRestore {
-		return fmt.Errorf("%w by %s before any data was changed", ErrRunCanceled, by)
+		return fmt.Errorf("%w by %s "+canceledUntouched, ErrRunCanceled, by)
 	}
 	return fmt.Errorf("%w by %s before it finished", ErrRunCanceled, by)
 }

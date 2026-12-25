@@ -30,6 +30,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { StickySaveBar } from '@/components/ui/sticky-save-bar'
 import { toast } from '@/components/ui/toast'
+import { serverUrl, useServerBase } from '../lib/serverAddress'
 
 // Read-only, server-generated: the real address this build serves,
 // mirroring DatabasePublicAccessCard's copy-row idiom (code block + a
@@ -41,7 +42,8 @@ export function RemoteReadConnectionCard({
   settings: ObservabilitySettings
 }) {
   const [copied, setCopied] = useState(false)
-  const remoteReadURL = `${window.location.origin}${settings.remote_read_path}`
+  const { base } = useServerBase()
+  const remoteReadURL = serverUrl(base, settings.remote_read_path)
 
   function copyURL() {
     void copyText(remoteReadURL, () => {

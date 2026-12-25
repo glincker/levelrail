@@ -58,6 +58,15 @@
     "allRead": "Keine ungelesenen Einträge"
   },
   "items": {
+    "pluginDownTitle": "Plugin {{name}} läuft nicht",
+    "pluginDownDetail": "Es ist aktiviert, läuft aber nicht, weil die letzte Prüfung fehlgeschlagen ist.",
+    "pluginKeyTitle": "Plugin {{name}} ist mit einem Schlüssel signiert, dem Sie nicht mehr vertrauen",
+    "pluginKeyDetail": "Es läuft erst wieder, wenn dem Herausgeberschlüssel erneut vertraut wird.",
+    "pluginSourceTitle": "Plugin-Quelle {{name}} schlägt fehl",
+    "pluginSourceDetail": "Ihr Index konnte bei der letzten Prüfung nicht abgerufen oder verifiziert werden.",
+    "pluginSourceSavedDetail": "Die Quelle ist nicht erreichbar. Es wird die gespeicherte Kopie vom {{at}} verwendet.",
+    "pluginUpdatesTitle": "Plugin-Updates sind verfügbar",
+    "pluginUpdatesDetail": "Für {{names}} ist eine neuere signierte Version gelistet.",
     "deviceLoginTitle": "CLI-Anmeldung von {{name}} wartet",
     "deviceLoginDetail": "Läuft ab in {{time}}. Öffnen Sie den CLI-Zugriff, um den Code zu vergleichen und zu genehmigen.",
     "deviceExpiredTitle": "CLI-Anmeldung von {{name}} ist abgelaufen",
@@ -82,6 +91,11 @@
     "dataCopyFailedTitle": "Datenkopie nach {{name}} fehlgeschlagen",
     "dataCopyStalledTitle": "Datenkopie nach {{name}} scheint festzustecken",
     "dataCopyReason": "{{reason}}",
+    "retentionRemovedTitle_one": "Aufbewahrung hat {{count}} altes Backup von {{name}} entfernt",
+    "retentionRemovedTitle_other": "Aufbewahrung hat {{count}} alte Backups von {{name}} entfernt",
+    "retentionTiers": "Behalten: täglich {{daily}}, wöchentlich {{weekly}}, monatlich {{monthly}}.",
+    "retentionKeep": "Behalten: die neuesten {{keep}}.",
+    "retentionBefore": "Entfernt: Backups von vor dem {{date}}.",
     "backupOverdueTitle": "Backup von {{name}} ist überfällig",
     "backupOverdueDetail": "Seit {{date}} kein erfolgreiches Backup.",
     "dbSecurityTitle_one": "Für {{count}} Datenbank ist ein Sicherheitsupdate verfügbar",
@@ -152,6 +166,15 @@
     "sqlPausedUnsure": "Die letzte Ausführung von \"{{name}}\" hat kein klares Ergebnis, die Änderung ist also vielleicht übernommen. Prüfe die Daten und setze dann fort.",
     "sqlPausedAccess": "\"{{name}}\" wurde angehalten, weil der Ersteller es auf dieser Datenbank nicht mehr ausführen darf.",
     "sqlFailingTitle": "Geplantes SQL auf {{database}} schlägt immer wieder fehl",
+    "dbRotationTitle": "Die Passwortrotation von {{name}} braucht Sie",
+    "dbRotation": {
+      "copies": "Die geplante Rotation wartet, weil noch eine gespeicherte Kopie dieses Passworts verwendet wird. Prüfen Sie die Kopien und rotieren Sie dann.",
+      "unchecked": "Die geplante Rotation wartet, weil die Prüfung davor fehlgeschlagen ist. Sie wird beim nächsten Durchlauf wiederholt.",
+      "protected": "Die geplante Rotation wartet, weil eine App, die sie neu starten würde, geschützt ist oder auf eine Freigabe wartet.",
+      "emergency": "Die geplante Rotation wartet, weil eine Notfallsperre aktiv ist.",
+      "failed": "Die letzte Rotation ist fehlgeschlagen und das alte Passwort ist weiter in Gebrauch.",
+      "stuck": "Eine Rotation wurde begonnen und es ist noch nicht bekannt, welches Passwort die Datenbank hat."
+    },
     "sqlFailingDetail_one": "\"{{name}}\" ist {{count}} Mal fehlgeschlagen.",
     "sqlFailingDetail_other": "\"{{name}}\" ist {{count}} Mal in Folge fehlgeschlagen."
   },

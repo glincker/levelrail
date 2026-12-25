@@ -58,6 +58,15 @@
     "allRead": "No hay elementos sin leer"
   },
   "items": {
+    "pluginDownTitle": "El plugin {{name}} está caído",
+    "pluginDownDetail": "Está activado pero no se ejecuta porque falló su última comprobación.",
+    "pluginKeyTitle": "El plugin {{name}} está firmado con una clave en la que ya no confías",
+    "pluginKeyDetail": "No se ejecutará hasta que vuelvas a confiar en la clave del editor.",
+    "pluginSourceTitle": "El origen de plugins {{name}} está fallando",
+    "pluginSourceDetail": "Su índice no se pudo descargar ni verificar en la última comprobación.",
+    "pluginSourceSavedDetail": "No se puede acceder a la fuente. Se usa la copia guardada del {{at}}.",
+    "pluginUpdatesTitle": "Hay actualizaciones de plugins",
+    "pluginUpdatesDetail": "Hay una versión firmada más reciente de {{names}}.",
     "deviceLoginTitle": "El inicio de sesión de CLI de {{name}} está en espera",
     "deviceLoginDetail": "Expira en {{time}}. Abre el acceso a la CLI para comparar el código y aprobar.",
     "deviceExpiredTitle": "El inicio de sesión de CLI de {{name}} expiró",
@@ -82,6 +91,11 @@
     "dataCopyFailedTitle": "Falló la copia de datos a {{name}}",
     "dataCopyStalledTitle": "La copia de datos a {{name}} parece atascada",
     "dataCopyReason": "{{reason}}",
+    "retentionRemovedTitle_one": "La retención eliminó {{count}} respaldo antiguo de {{name}}",
+    "retentionRemovedTitle_other": "La retención eliminó {{count}} respaldos antiguos de {{name}}",
+    "retentionTiers": "Se conservan: diarios {{daily}}, semanales {{weekly}}, mensuales {{monthly}}.",
+    "retentionKeep": "Se conservan los {{keep}} más recientes.",
+    "retentionBefore": "Se eliminaron los respaldos anteriores al {{date}}.",
     "backupOverdueTitle": "El respaldo de {{name}} está atrasado",
     "backupOverdueDetail": "Sin respaldos exitosos desde el {{date}}.",
     "dbSecurityTitle_one": "{{count}} base de datos tiene una actualización de seguridad disponible",
@@ -152,6 +166,15 @@
     "sqlPausedUnsure": "La última ejecución de \"{{name}}\" no tiene un resultado claro, así que el cambio puede estar aplicado. Revisa los datos y luego reanuda.",
     "sqlPausedAccess": "\"{{name}}\" se detuvo porque quien lo creó ya no puede ejecutarlo en esta base de datos.",
     "sqlFailingTitle": "Un SQL programado en {{database}} sigue fallando",
+    "dbRotationTitle": "La rotación de la contraseña de {{name}} te necesita",
+    "dbRotation": {
+      "copies": "La rotación programada espera porque todavía se usa una copia guardada de esta contraseña. Revisa las copias y después rota.",
+      "unchecked": "La rotación programada espera porque falló la comprobación previa. Se reintenta en la próxima pasada.",
+      "protected": "La rotación programada espera porque una app que reiniciaría está protegida o tiene cambios pendientes de aprobación.",
+      "emergency": "La rotación programada espera porque hay un bloqueo de emergencia activo.",
+      "failed": "La última rotación falló y la contraseña antigua sigue en uso.",
+      "stuck": "Se inició una rotación y aún no se sabe qué contraseña tiene la base de datos."
+    },
     "sqlFailingDetail_one": "\"{{name}}\" falló {{count}} vez.",
     "sqlFailingDetail_other": "\"{{name}}\" falló {{count}} veces seguidas."
   },

@@ -3,13 +3,17 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"net/http"
 	"net/url"
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // pathVerb is one API route exposed as a verb: positional args fill the %s slots of path.
@@ -52,6 +56,15 @@ func setBody(pairs []string) ([]byte, error) {
 
 func (pv pathVerb) verb(group, name string) parityVerb { return pv.build(group, name, nil) }
 
+// explain names the missing right for a request only root may send.
+func (pv pathVerb) explain(err error) error {
+	var apiErr *apiclient.APIError
+	if pv.method == mPut && pv.path == certExpiryEmailPath && errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusForbidden {
+		return fmt.Errorf("this alert email belongs to the whole server, so changing it needs a token with the root ability: %w", err)
+	}
+	return err
+}
+
 // build is verb with an optional rewrite of the final request target, used to add query parameters.
 func (pv pathVerb) build(group, name string, rewrite func(string) string) parityVerb {
 	var sets stringList
@@ -80,7 +93,7 @@ func (pv pathVerb) build(group, name string, rewrite func(string) string) parity
 			}
 			raw, err := c.Raw(ctx, pv.method, target, payload)
 			if err != nil {
-				return nil, err
+				return nil, pv.explain(err)
 			}
 			if len(strings.TrimSpace(string(raw))) == 0 {
 				return map[string]any{"ok": true}, nil
@@ -245,6 +258,8 @@ func policyGroup() pathGroup {
 	}}
 }
 
+const certExpiryEmailPath = "/api/v1/alert-defaults/cert-expiry/email"
+
 func mailToolsGroup() pathGroup {
 	return pathGroup{name: "mailtools", intro: "Mail template history, test sends and system email keys.", verbs: map[string]pathVerb{
 		"template-versions": {mGet, "/api/v1/mail/templates/%s/versions", "<key>", 1, "version history of a mail template", false},
@@ -254,7 +269,7 @@ func mailToolsGroup() pathGroup {
 		"audience-preview":  {mPost, "/api/v1/mail/audience/preview", "", 0, "count who an audience would reach, fields through --set", true},
 		"system-disable":    {mPost, "/api/v1/mail/system-email/disable", "", 0, "turn off built-in system email", false},
 		"system-rotate":     {mPost, "/api/v1/mail/system-email/rotate", "", 0, "rotate the system email key", false},
-		"alert-email-show":  {mGet, "/api/v1/alert-defaults/cert-expiry/email", "", 0, "show the certificate expiry alert email", false},
-		"alert-email-set":   {mPut, "/api/v1/alert-defaults/cert-expiry/email", "", 0, "change the certificate expiry alert email with --set", true},
+		"alert-email-show":  {mGet, certExpiryEmailPath, "", 0, "show the certificate expiry alert email", false},
+		"alert-email-set":   {mPut, certExpiryEmailPath, "", 0, "change the certificate expiry alert email with --set (needs root)", true},
 	}}
 }

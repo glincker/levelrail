@@ -261,7 +261,7 @@ func (rt *Router) computeOrphanedVolumes(ctx context.Context) ([]docker.NamedVol
 
 	var orphans []docker.NamedVolume
 	for _, v := range all {
-		if desired[v.Name] || busy[v.Name] || v.Mounted {
+		if store.VolumeListed(desired, v.Name) || store.VolumeListed(busy, v.Name) || v.Mounted {
 			continue
 		}
 		orphans = append(orphans, v)
@@ -293,10 +293,15 @@ func (rt *Router) desiredVolumeNames(ctx context.Context) (map[string]bool, erro
 		return nil, fmt.Errorf("list desired databases: %w", err)
 	}
 
+	released, err := rt.releasedVolumes(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list released volumes: %w", err)
+	}
+
 	names := make(map[string]bool, len(services)*2+len(databases)*2)
 	for _, svc := range services {
-		for _, v := range svc.Volumes {
-			names[v.Name] = true
+		for _, v := range volumesInUse(svc, released) {
+			names[v] = true
 		}
 	}
 	for _, db := range databases {

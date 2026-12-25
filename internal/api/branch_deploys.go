@@ -277,7 +277,7 @@ func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs stor
 		return status, message
 	}
 	return rt.runBranchDeploy(ctx, appName, gs, row, choice, func(ctx context.Context) (string, func(), error) {
-		token, scope, err := rt.resolveGitSourceDeployCredential(ctx, appName)
+		token, scope, err := rt.deployCredentialAt(ctx, appName, gs.RepoURL)
 		if err != nil {
 			return "", nil, fmt.Errorf("resolve deploy token: %w", err)
 		}

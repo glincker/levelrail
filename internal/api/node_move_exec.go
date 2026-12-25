@@ -106,6 +106,11 @@ func (e *moveExecutor) Preflight(ctx context.Context, m store.NodeMove) error {
 		if len(svc.BindMounts) > 0 {
 			return nodemove.Permanent(fmt.Errorf("app %q mounts host directories, which cannot be copied between nodes: replace them with named volumes or move the data by hand", m.Resource))
 		}
+		if _, why, err := e.rt.withReleasedMounts(ctx, *svc); err != nil {
+			return err
+		} else if why != "" {
+			return nodemove.Permanent(errors.New(why))
+		}
 		if err := e.checkImageDelivery(ctx, svc, m.ToNodeID); err != nil {
 			return err
 		}
@@ -327,7 +332,11 @@ func (rt *Router) fenced(ctx context.Context, name string) context.Context {
 // BeforeStop implements nodemove.StopGuard.
 func (e *moveExecutor) BeforeStop(ctx context.Context, m store.NodeMove) error {
 	if m.Kind != store.NodeMoveKindDatabase {
-		return nil
+		hold, err := e.rt.volumeWorkHold(ctx, m.Resource)
+		if err == nil && hold != "" {
+			err = errors.New(hold)
+		}
+		return err
 	}
 	return e.rt.databaseMoveBlock(ctx, m.Resource)
 }
@@ -549,7 +558,7 @@ func (e *moveExecutor) restartDependents(ctx context.Context, m store.NodeMove) 
 	}
 	var failed []string
 	for _, svc := range dependents {
-		if err := e.rt.apps.RestartService(ctx, svc.Name); err != nil {
+		if err := e.rt.restartKeepingPending(ctx, svc.Name); err != nil {
 			failed = append(failed, svc.Name)
 		}
 	}
@@ -586,7 +595,11 @@ func (e *moveExecutor) Remaining(ctx context.Context, nodeID string) ([]nodemove
 			return nil, err
 		}
 		for _, s := range svcs {
-			out = append(out, nodemove.Resource{Kind: store.NodeMoveKindApp, Name: s.Name, Volumes: serviceVolumes(s)})
+			volumes, err := e.rt.volumesToMove(ctx, s)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, nodemove.Resource{Kind: store.NodeMoveKindApp, Name: s.Name, Volumes: volumes})
 		}
 	}
 	return out, nil

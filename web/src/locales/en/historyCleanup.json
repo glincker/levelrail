@@ -1,0 +1,25 @@
+{
+  "title": "History and its cleanup rules",
+  "uncovered": "{{size}} of the database is history that no rule is cleaning.",
+  "allCovered": "Every history table here has a cleanup rule turned on.",
+  "oldest": "Oldest entry: {{when}}.",
+  "on": "On",
+  "off": "Not cleaning",
+  "preview": "Preview",
+  "tableLine": "{{table}}: {{rows}} rows",
+  "loading": "Checking what would be deleted",
+  "keepForever": "This history is kept forever. Set a retention window on the cleanup page first.",
+  "effect": "{{rows}} rows older than {{days}} days would be deleted, and more as they age.",
+  "effectFailedCalls": "{{rows}} failed calls older than {{days}} days would be deleted and could no longer be replayed.",
+  "compactNote": "The database file shrinks only after a compaction.",
+  "cancel": "Cancel",
+  "turnOn": "Turn on rule",
+  "turnedOn": "Turned on: {{rule}}",
+  "turnOnFailed": "Could not turn on the rule.",
+  "rules": {
+    "failedCalls": "Failed function calls",
+    "buildQueue": "Build queue changes",
+    "runHistory": "Automation run history",
+    "usedLinks": "Used sign-in links"
+  }
+}

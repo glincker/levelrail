@@ -231,6 +231,12 @@ func (rt *Router) startProjectApp(r *http.Request, projectID, name string, resul
 		result.SkippedApps = append(result.SkippedApps, projectSkippedApp{Name: name, Reason: refusal})
 		return
 	}
+	if releases {
+		if err := rt.detachReleasedCopy(r.Context(), name); err != nil {
+			fail("api: project lifecycle: release saved changes failed", err)
+			return
+		}
+	}
 	if err := rt.apps.UpdateServiceSuspended(r.Context(), name, false); err != nil {
 		fail("api: project lifecycle: update app suspended failed", err)
 		return

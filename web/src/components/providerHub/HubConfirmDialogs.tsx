@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import { lazy, Suspense, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -10,7 +10,14 @@ import {
   useDisconnectProviderHub,
   useUninstallProviderHub,
 } from '@/queries/providerHub'
+import { usePluginUses } from '@/queries/pluginUses'
 import { activeServerCount } from './hubActionRules'
+
+const PluginUsesSummary = lazy(() =>
+  import('../plugins/PluginUsesDialog').then((m) => ({
+    default: m.PluginUsesSummary,
+  })),
+)
 
 type Props = {
   hub: ProviderHub
@@ -96,6 +103,7 @@ export function HubUninstallDialog({
   const name = providerDisplayName(hub.provider)
   const uninstall = useUninstallProviderHub(hub.provider.id)
   const inUse = activeServerCount(hub)
+  const uses = usePluginUses(hub.provider.id, open)
   const change = useClose(onOpenChange, returnFocusRef)
   return (
     <ConfirmDialog
@@ -113,24 +121,39 @@ export function HubUninstallDialog({
       confirmLabel={t('uninstall.confirm')}
       pendingLabel={t('uninstall.pending')}
       pending={uninstall.isPending}
-      confirmDisabled={inUse > 0}
+      confirmDisabled={inUse > 0 || !uses.data || uses.isFetching}
       error={
         uninstall.isError
           ? errorText(uninstall.error, t('uninstall.fix'))
           : null
       }
-      onConfirm={() =>
-        uninstall.mutate(() => {
-          toast.add({ type: 'success', title: t('uninstall.done', { name }) })
-          onOpenChange(false)
-          void navigate({ to: '/hubs' })
-        })
-      }
+      onConfirm={() => {
+        if (!uses.data) return
+        uninstall.mutate(
+          uses.data.fingerprint,
+          () => {
+            toast.add({ type: 'success', title: t('uninstall.done', { name }) })
+            onOpenChange(false)
+            void navigate({ to: '/hubs' })
+          },
+          // The server refuses when the list changed, so show the new one.
+          () => void uses.refetch(),
+        )
+      }}
     >
       {inUse > 0 ? (
         <p role="status" className="text-sm text-tone-warning">
           {t('reason.inUse', { count: inUse })}
         </p>
+      ) : null}
+      {open ? (
+        <Suspense fallback={null}>
+          <PluginUsesSummary
+            uses={uses.data}
+            error={uses.error}
+            onRetry={() => void uses.refetch()}
+          />
+        </Suspense>
       ) : null}
     </ConfirmDialog>
   )

@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/agentaddr"
 	"github.com/glincker/levelrail/internal/network"
 	"github.com/glincker/levelrail/internal/profile"
 	"github.com/glincker/levelrail/internal/store"
@@ -153,6 +154,9 @@ func (rt *Router) handleUpdateMeshSettings(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, "set enabled, agent_host or both")
 		return
 	}
+	if req.AgentHost != nil && !rt.agentAddressPerson(w, r) {
+		return
+	}
 	_, _, actor, _ := rt.currentActor(r)
 	if req.AgentHost != nil && !rt.saveAgentHost(w, r, strings.TrimSpace(*req.AgentHost), actor) {
 		return
@@ -202,11 +206,14 @@ func (rt *Router) saveAgentHost(w http.ResponseWriter, r *http.Request, host, ac
 		writeError(w, http.StatusBadRequest, "agent_host must be a hostname or IP address, without a scheme or port")
 		return false
 	}
-	if err := rt.fixit.store.SetFixitSetting(r.Context(), settingAgentAdvertiseHost, host, actor, time.Now()); err != nil {
+	if err := rt.changeAgentHost(r.Context(), host, actor); err != nil {
+		if errors.Is(err, agentaddr.ErrFull) || errors.Is(err, agentaddr.ErrCannotKeep) {
+			writeError(w, http.StatusConflict, err.Error())
+			return false
+		}
 		rt.internalError(w, "api: save agent address failed", err)
 		return false
 	}
-	rt.fixit.override.Store(&host)
 	rt.logger.Info("api: agent address changed", slog.String("host", host), slog.String("actor", actor))
 	return true
 }
@@ -214,5 +221,9 @@ func (rt *Router) saveAgentHost(w http.ResponseWriter, r *http.Request, host, ac
 var agentHostName = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$`)
 
 func validAgentHost(h string) bool {
+	// An address the certificate cannot hold must not be saved.
+	if _, ok := agentaddr.Canonical(h); !ok {
+		return false
+	}
 	return net.ParseIP(h) != nil || (len(h) <= 253 && agentHostName.MatchString(h))
 }

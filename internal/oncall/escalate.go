@@ -91,13 +91,16 @@ func (e *Escalator) escalate(ctx context.Context, s Schedule, a Firing, now time
 	if err != nil {
 		return nil // an empty rotation has nobody to page
 	}
+	// One broken step must not silence the later ones; it stays unmarked and is retried.
+	var errs []error
 	for i, st := range s.Steps {
 		if now.Sub(a.Since) < time.Duration(st.AfterMinutes)*time.Minute {
 			break
 		}
 		sent, err := e.Store.StepSent(ctx, s.ID, a.RuleID, a.Since, i)
 		if err != nil {
-			return err
+			errs = append(errs, fmt.Errorf("oncall: schedule %q step %d: %w", s.Name, i+1, err))
+			continue
 		}
 		if sent {
 			continue
@@ -113,13 +116,14 @@ func (e *Escalator) escalate(ctx context.Context, s Schedule, a Firing, now time
 			n.ChannelID = s.DefaultChannelID
 		}
 		if err := e.Notifier.Notify(ctx, n); err != nil {
-			return err
+			errs = append(errs, fmt.Errorf("oncall: schedule %q step %d: %w", s.Name, i+1, err))
+			continue
 		}
 		if err := e.Store.MarkStepSent(ctx, s.ID, a.RuleID, a.Since, i, now); err != nil {
-			return err
+			errs = append(errs, fmt.Errorf("oncall: schedule %q step %d: %w", s.Name, i+1, err))
 		}
 	}
-	return nil
+	return errors.Join(errs...)
 }
 
 // Run checks on an interval read each round so a setting change applies live.

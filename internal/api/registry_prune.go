@@ -7,6 +7,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/cleanup"
+	"github.com/glincker/levelrail/internal/imagekeep"
 	registryreconcile "github.com/glincker/levelrail/internal/reconcile/registry"
 	"github.com/glincker/levelrail/internal/registrycatalog"
 	"github.com/glincker/levelrail/internal/secrets"
@@ -122,7 +123,27 @@ func (s registryTagSource) InUse(ctx context.Context) (map[string]map[string]boo
 			out[repo][build.PartTag(tag, p)] = true
 		}
 	}
-	return out, nil
+	return out, s.keepCopiesInUse(ctx, out)
+}
+
+// keepCopiesInUse protects the tags of kept copies; an unreadable list stops the cleanup.
+func (s registryTagSource) keepCopiesInUse(ctx context.Context, out map[string]map[string]bool) error {
+	st, ok := s.rt.apps.(imagekeep.Records)
+	if !ok {
+		return nil
+	}
+	kept, err := st.ListKeptImages(ctx)
+	if err != nil {
+		return fmt.Errorf("list kept images: %w", err)
+	}
+	for _, k := range kept {
+		repo, _ := cleanup.SplitImageRef(imagekeep.Repo(k.CopyRef))
+		if out[repo] == nil {
+			out[repo] = map[string]bool{}
+		}
+		out[repo][imagekeep.CopyTag(k.SourceDigest)] = true
+	}
+	return nil
 }
 
 func (s registryTagSource) GarbageCollect(ctx context.Context, dryRun bool) (cleanup.RegistryGCReport, error) {

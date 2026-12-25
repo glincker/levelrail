@@ -45,6 +45,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsValidate(prog, args[1:], stdout, stderr, lookupEnv)
 	case "validate-spec":
 		return runAppsValidateSpec(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
+	case "addresses":
+		return runAppsAddresses(prog, args[1:], stdout, stderr, lookupEnv)
 	case "listening-ports":
 		return runAppsListeningPorts(prog, args[1:], stdout, stderr, lookupEnv)
 	case "next-advisor":
@@ -199,6 +201,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsResume(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "scale":
 		return runAppsScale(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "stops":
+		return runAppsStops(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "stop":
 		return runAppsStop(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "maintenance":
@@ -275,6 +279,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsScheduledTasks(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "base-image":
 		return runAppsBaseImage(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "runtimes":
+		return runAppsRuntimes(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "sbom":
 		return runAppsSBOM(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "scan":
@@ -441,6 +447,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 			return runAppsVitalsRotateKey(prog, args[2:], stdout, stderr, lookupEnv)
 		}
 		return runAppsVitals(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "unsaved":
+		return runAppsUnsaved(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "volumes":
 		return runAppsVolumes(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "shares":
@@ -460,6 +468,7 @@ func appsUsage(prog string) string {
   %[1]s apps get <name> [flags]       show one app
   %[1]s apps drill <app> [flags]      restore the newest backup of every volume and database into a scratch copy and check it
   %[1]s apps validate-spec <app> --file PATH|- [flags]   check an app.yaml on the server without deploying
+  %[1]s apps addresses [<app>] [--check] [--fix] [--yes]   find and fix wrong addresses between apps
   %[1]s apps listening-ports <app> [flags]   show which ports the running container listens on
   %[1]s apps next-advisor <app> [flags]   check a Next.js app's saved config and list what to fix
   %[1]s apps skew <name> [flags]      show skew protection and the held previous release
@@ -514,6 +523,7 @@ func appsUsage(prog string) string {
   %[1]s apps access <name> who|public|local|only|login [--address CIDR] [--open-path P] [--preview] [flags]   who can reach the app, and presets that change it
   %[1]s apps auto-host <name> [--on|--off]   show or stop the automatic hostname and its certificate (saves certificate budget)
   %[1]s apps runtime show|set <name>         container options (tmpfs, ulimits, init, stop timeout, hosts, dns, sysctls, pids)
+  %[1]s apps stops [name] | stops fix <name>|--all   apps that are killed when stopped, why, and a measured fix
   %[1]s apps visitors <name> [--domain D] [--window 1h|24h|7d|30d]   privacy-safe visitors, requests, status classes, top pages and referrers
   %[1]s apps traces list|get <name> [flags]   OTLP traces received for an app: list, or one trace as a tree
   %[1]s apps log-pipeline get|set|clear|preview <name> [flags]   redact, parse, drop or join log lines before they are stored
@@ -652,6 +662,7 @@ func appsUsage(prog string) string {
   %[1]s apps health <verb> [flags]        get/set/clear an app's readiness and liveness probes
   %[1]s apps containers <name> [flags]    per replica container: state, image, ports, usage
   %[1]s apps container-changes <name> [flags]  files changed inside the running containers, suspicious ones flagged
+  %[1]s apps unsaved [app] [flags]             files that only live in a container and that the next deploy deletes; keep them with apps unsaved keep
   %[1]s apps auto-promote <app> [on|off|status]  promote to the next environment after a soak
   %[1]s apps self-heal <name> [on|off|inherit]  show or set automatic repair for an app
   %[1]s apps probes <name> [flags]        recent liveness and startup probe results

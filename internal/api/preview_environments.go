@@ -200,7 +200,7 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	rt.notifyPreviewPending(ctx, appName, gs, ev.HeadSHA, previewStatusDeployingText)
 	rt.upsertPreviewComment(ctx, gs, preview, previewCommentBuilding, "")
 
-	token, scope, err := rt.resolveGitSourceDeployCredential(ctx, appName)
+	token, scope, err := rt.deployCredentialAt(ctx, appName, gs.RepoURL)
 	if err != nil {
 		rt.logger.Error("api: pull request webhook: resolve deploy token failed", slog.String("error", err.Error()), slog.String("app_name", appName))
 		rt.finishPreviewFailed(ctx, gs, preview, "resolve deploy token: "+err.Error())

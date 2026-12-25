@@ -28,6 +28,10 @@ func writeLockedMembers(w http.ResponseWriter, members []lockedMember) {
 		what[i] = m.name + " " + m.effect + " (" + m.reason + ")"
 		unlock[i] = "apps unprotect " + m.name
 	}
+	if slices.ContainsFunc(members, func(m lockedMember) bool { return m.reason == store.KeepFilesHeldReason }) {
+		writeCodedError(w, http.StatusConflict, "files_held", "nothing was changed: "+strings.Join(what, ", "))
+		return
+	}
 	writeError(w, http.StatusLocked, "app is protected: "+strings.Join(what, ", ")+"; nothing was changed, unprotect it first (CLI: "+strings.Join(unlock, ", ")+")")
 }
 

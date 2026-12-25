@@ -1,0 +1,126 @@
+{
+  "title": "Delivery",
+  "unreadable": "The mail queue could not be read, so it is not known whether mail is stuck.",
+  "readAgain": "Read again",
+  "needsWrite": "Your role cannot act on the mail queue.",
+  "needsRoot": "Only an instance admin can change DNS records here.",
+  "nothingStuck": "No message is stuck.",
+  "stuck": "{{total}} stuck, grouped by cause.",
+  "truncated": "Only the first {{total}} queued messages were read.",
+  "checkNow": "Check now",
+  "checking": "Checking",
+  "follow": "{{left}} left the queue, {{failed}} failed again, {{open}} still being sent.",
+  "wentWrong": "{{target}} was right and is now wrong.",
+  "messages": "{{total}} stuck",
+  "held": "{{total}} on hold",
+  "to": "To {{domains}}.",
+  "since": "Waiting since {{time}}.",
+  "lastTry": "Last try for {{total}}: after one more failure they go back to the sender.",
+  "retryFrom": "Sent again a short while ago. Next retry from {{time}}.",
+  "findFix": "Find the fix",
+  "sendAgain": "Send {{total}} again",
+  "sendLastTry": "Send {{total}} one last time",
+  "sendAgainFor": "{{cause}}: send {{total}} again",
+  "giveUp": "Give up on {{total}}",
+  "giveUpFor": "{{cause}}: give up on {{total}}",
+  "answers": "Answers of the receiving servers",
+  "neverChecked": "DNS records, reverse name and port 25 have not been checked yet.",
+  "checkedAt": "Checked {{time}}.",
+  "partial": "Not every sending domain was checked.",
+  "fixDns": "Fix DNS records of {{domain}}",
+  "setReverse": "Set the reverse name of {{address}} to:",
+  "copy": "Copy",
+  "close": "Close",
+  "cancel": "Cancel",
+  "reading": "Reading",
+  "cause": {
+    "port_blocked": {
+      "title": "Receiving server not reachable",
+      "next": "Check port 25. If it is blocked, ask your server host to open it."
+    },
+    "reverse_name": {
+      "title": "Reverse name missing or wrong",
+      "next": "Set the reverse DNS name at the company that hosts the server, then send again."
+    },
+    "spf": {
+      "title": "Sender not confirmed (SPF)",
+      "next": "The receiver could not confirm this server may send for the domain. Add the missing DNS records, then send again."
+    },
+    "dkim": {
+      "title": "Signature refused (DKIM)",
+      "next": "Add the DKIM record, then send again."
+    },
+    "dmarc": {
+      "title": "Domain rule not met (DMARC)",
+      "next": "Fix SPF and DKIM of the sending domain, then send again."
+    },
+    "block_list": {
+      "title": "Server address on a block list",
+      "next": "Ask the list named in the answer to remove the address, then send again."
+    },
+    "greylisting": {
+      "title": "Receiver asks to come back later",
+      "next": "Nothing to do: the next attempt normally goes through."
+    },
+    "unknown_address": {
+      "title": "Address does not exist",
+      "next": "Check the address with the sender, or give up on the message."
+    },
+    "mailbox_full": {
+      "title": "Mailbox full",
+      "next": "Wait until the recipient makes room, or give up on the message."
+    },
+    "certificate": {
+      "title": "Secure connection failed",
+      "next": "Read the answer: a certificate or encryption rule of one side does not fit."
+    },
+    "rate_limit": {
+      "title": "Receiver limits this server",
+      "next": "Send less mail for a while. The mail server tries again by itself."
+    },
+    "unknown": {
+      "title": "Other answer",
+      "next": "Read the answer of the receiving server."
+    }
+  },
+  "drop": {
+    "title": "Give up on messages",
+    "subtitle": "This cannot be undone.",
+    "warning": "{{total}} messages are removed from the queue. Each sender gets a failure notice.",
+    "skipped": "{{total}} are no longer stuck and stay as they are.",
+    "done": "Gave up on {{total}} messages. The mail server tells each sender."
+  },
+  "dns": {
+    "subtitle": "Compare the old and new values before you apply them.",
+    "apply": "Apply records",
+    "applied": "{{total}} records written. DNS can take a while to reach the receivers.",
+    "nothing": "The records in the zone are already right.",
+    "old": "Old",
+    "new": "New",
+    "replace": "Replace the old value",
+    "undelegated": "This domain does not use this DNS provider yet, so the records will not be seen.",
+    "sendDomain": "{{cause}}: send the mail of {{domain}} again",
+    "action": {
+      "add": "Add",
+      "unchanged": "Unchanged",
+      "replace": "Replace",
+      "refused": "Needs your yes"
+    }
+  },
+  "status": {
+    "pass": "OK",
+    "warn": "Check",
+    "fail": "Wrong",
+    "unknown": "Not known",
+    "skipped": "Skipped"
+  },
+  "check": {
+    "mx": "MX record",
+    "spf": "SPF record",
+    "dkim": "DKIM record",
+    "dmarc": "DMARC record",
+    "reverse_name": "Reverse name",
+    "port25": "Port 25",
+    "block_list": "Block list"
+  }
+}

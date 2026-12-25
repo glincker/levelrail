@@ -6,6 +6,7 @@
     "reset": "Reset to defaults",
     "resetToast": "Default alerts reset",
     "resetError": "Could not reset the default alerts.",
+    "rootOnly": "Only a root account can change these alerts.",
     "emptyTitle": "No default alerts",
     "emptyBody": "Default alerts are created on first boot. Any you deleted stay deleted.",
     "toggleLabel": "Enable {{name}}",

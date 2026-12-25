@@ -67,6 +67,12 @@ import { SharedEnvSecretsCard } from '../../../components/SharedEnvSecretsCard'
 import { ProjectNewMenu } from '../../../components/projects/ProjectNewMenu'
 import { ProjectCreateActions } from '../../../components/projects/ProjectCreateActions'
 import { rememberViewedProject } from '../../../lib/createProject'
+const ConnectionsCard = lazy(
+  () => import('../../../components/addresses/ConnectionsCard'),
+)
+const SecretReuseCard = lazy(
+  () => import('../../../components/sharedEnv/SecretReuseCard'),
+)
 const ProjectSetupCard = lazy(() =>
   import('../../../components/projects/setup/ProjectSetupCard').then((m) => ({
     default: m.ProjectSetupCard,
@@ -278,6 +284,9 @@ function ProjectDetailPage() {
       ) : (
         <>
           <ProjectServicesPanel projectId={id} />
+          <Suspense fallback={null}>
+            <ConnectionsCard project={id} />
+          </Suspense>
           <ExternalAppsCard projectId={id} />
           {focus && focusPath ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -358,6 +367,9 @@ function ProjectDetailPage() {
       <RiskyApprovalsSwitch projectId={project.id} />
       <ProjectEnvEditor projectId={project.id} />
       <SharedEnvSecretsCard scope="project" id={project.id} />
+      <Suspense fallback={null}>
+        <SecretReuseCard key={project.id} projectId={project.id} />
+      </Suspense>
     </div>
   )
 }

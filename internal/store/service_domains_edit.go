@@ -22,9 +22,21 @@ func (db *DB) EditServiceDomains(ctx context.Context, name string, edit func(cur
 		_ = tx.Rollback() // no-op if Commit already succeeded
 	}()
 
-	next, changed, err := editServiceDomainsTx(ctx, tx, name, edit)
+	var added []string
+	next, changed, err := editServiceDomainsTx(ctx, tx, name, func(current []string) ([]string, error) {
+		out, err := edit(current)
+		for _, d := range out {
+			if !slices.Contains(current, d) {
+				added = append(added, d)
+			}
+		}
+		return out, err
+	})
 	if err != nil || !changed {
 		return next, false, err
+	}
+	if err := copyDomainSettingsTx(ctx, tx, added); err != nil {
+		return nil, false, fmt.Errorf("store: edit domains for %q: %w", name, err)
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, false, fmt.Errorf("store: edit domains for %q: commit: %w", name, err)

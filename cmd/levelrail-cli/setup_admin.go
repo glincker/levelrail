@@ -49,6 +49,7 @@ func runSetupAdmin(prog string, args []string, stdout, stderr io.Writer, lookupE
 			}
 		}
 	}
+	*apiURL = preferLocalServer(*apiURL, prog, resolveProfile(*profile, lookupEnv), lookupEnv, stderr)
 	base := resolveAPIURL(*apiURL, lookupEnv, prog, resolveProfile(*profile, lookupEnv))
 	client, err := newAuthSessionClient(base)
 	if err != nil {

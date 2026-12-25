@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -30,6 +31,10 @@ func (rt *Router) deletedNameReserved(ctx context.Context, name string) bool {
 // writeNameTaken answers 409 for a taken app name. A name held by a recently deleted app says
 // why, when it frees and what to do, instead of the fallback text.
 func (rt *Router) writeNameTaken(ctx context.Context, w http.ResponseWriter, name, fallback string) {
+	if name == alerting.DefaultRuleResource {
+		writeError(w, http.StatusConflict, fmt.Sprintf("the name %q is reserved for built-in alerts, pick another name", name))
+		return
+	}
 	if rt.recentlyDeleted() == nil {
 		writeError(w, http.StatusConflict, fallback)
 		return

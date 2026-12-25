@@ -95,8 +95,9 @@ func moveSteps(prog, target, bundle, restoreCmd, dnsName string) []string {
 		"Stop the old control plane so it stops reconciling. Agents keep running their containers.",
 		fmt.Sprintf("Restore on the new host (APP_DATA_DIR=/var/lib/levelrail-data): %s", restoreCmd),
 		"Start the control plane on the new host with the same APP_* settings as before.",
+		fmt.Sprintf("If servers dial an address that changes with the move: %[1]s network mesh set-address <new address>, then %[1]s network mesh addresses lists the servers to move and the command for each. A server that dials the old IP cannot reach the new host until it is moved.", prog),
 		fmt.Sprintf("Cutover: point %s at the new host, then raise the TTL again.", dns),
-		fmt.Sprintf("Verify: %s apps list, %s nodes list (agents reconnect), then %s control-plane-backups run-now.", prog, prog, prog),
+		fmt.Sprintf("Verify: %[1]s apps list, %[1]s network mesh addresses (every server is back and on the current address), then %[1]s control-plane-backups run-now.", prog),
 		"Keep the old host stopped for a few days, then decommission it.",
 	}
 }

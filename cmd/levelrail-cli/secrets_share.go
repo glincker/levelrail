@@ -83,7 +83,7 @@ func runSecretsShareCreate(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create secret share: %w", err))
 	}
-	link := client.BaseURL() + res.Path
+	link := client.PublicURL(ctx) + res.Path
 	view := struct {
 		ID        string `json:"id"`
 		URL       string `json:"url"`

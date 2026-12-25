@@ -180,14 +180,27 @@ func (l HTTPTagLister) get(ctx context.Context, c *http.Client, u, token string,
 	return raw, link, resp.StatusCode, resp.Header, nil
 }
 
+// challengeParams reads a Bearer challenge. A second realm is refused, so the host that was
+// checked is always the one that is asked.
+func challengeParams(challenge string) (map[string]string, error) {
+	params := map[string]string{}
+	for _, m := range challengeParam.FindAllStringSubmatch(challenge, -1) {
+		if _, repeated := params[m[1]]; repeated && m[1] == "realm" {
+			return nil, ErrRegistryRequest
+		}
+		params[m[1]] = m[2]
+	}
+	return params, nil
+}
+
 // fetchToken answers a Bearer challenge, sending basic credentials when given.
 func fetchToken(ctx context.Context, c *http.Client, challenge string, auth *docker.RegistryAuth) (string, error) {
 	if !strings.HasPrefix(strings.ToLower(challenge), "bearer ") {
 		return "", errors.New("imageupdate: registry requires credentials this app does not have")
 	}
-	params := map[string]string{}
-	for _, m := range challengeParam.FindAllStringSubmatch(challenge, -1) {
-		params[m[1]] = m[2]
+	params, err := challengeParams(challenge)
+	if err != nil {
+		return "", err
 	}
 	realm, err := url.Parse(params["realm"])
 	if err != nil || realm.Scheme != "https" || !realmHostAllowed(realm.Hostname()) {
@@ -213,7 +226,12 @@ func fetchToken(ctx context.Context, c *http.Client, challenge string, auth *doc
 		return "", ErrRegistryRequest
 	}
 	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode != http.StatusOK {
+	switch {
+	case resp.StatusCode == http.StatusTooManyRequests:
+		return "", ErrRateLimited
+	case resp.StatusCode >= http.StatusBadRequest && resp.StatusCode < http.StatusInternalServerError:
+		return "", ErrCredentialsRequired
+	case resp.StatusCode != http.StatusOK:
 		return "", ErrRegistryRequest
 	}
 	var out struct {

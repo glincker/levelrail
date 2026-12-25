@@ -1,0 +1,47 @@
+{
+  "title": "Diferencias de ajustes de las apps",
+  "empty": "No hay apps en estos entornos.",
+  "same": "Mismos ajustes.",
+  "none": "ninguno",
+  "open": "Abrir {{name}}",
+  "copy": "Copiar comprobación de estado a {{name}}",
+  "group": {
+    "look": "Conviene revisar",
+    "expected": "Normalmente intencionado"
+  },
+  "field": {
+    "health": "Comprobación de estado",
+    "health_config": "Detalles de la comprobación",
+    "memory": "Límite de memoria",
+    "cpu": "Límite de CPU",
+    "port": "Puerto",
+    "strategy": "Estrategia de despliegue",
+    "volumes": "Rutas de volumen solo en un lado",
+    "processes": "Procesos solo en un lado",
+    "env_keys": "Nombres de variables solo en un lado",
+    "replicas": "Réplicas",
+    "domains": "Dominios",
+    "labels": "Etiquetas distintas",
+    "host_port": "Puerto del host"
+  },
+  "status": {
+    "missing_in_a": "{{app}}: no se encuentra o no es visible para usted en {{env}}.",
+    "missing_in_b": "{{app}}: no se encuentra o no es visible para usted en {{env}}.",
+    "cannot_pair": "{{app}}: no se puede emparejar, varias apps comparten este nombre."
+  },
+  "refused": {
+    "protected_environment": "{{name}} está en un entorno protegido; cambie su comprobación en la página de la app.",
+    "locked_app": "{{name}} está bloqueada. Desbloquéela primero.",
+    "no_write_access": "No puede cambiar {{name}}."
+  },
+  "dialog": {
+    "title": "Copiar comprobación de estado a {{name}}",
+    "subtitle": "De {{source}} a {{target}}.",
+    "before": "Ahora",
+    "after": "Después",
+    "portDiffers": "Las dos apps usan puertos distintos. Compruebe que la sonda sirva.",
+    "effect": "No se vuelve a desplegar ni reiniciar ahora. Readiness se aplica en el próximo despliegue. Una comprobación liveness empieza de inmediato y reinicia la app si sigue fallando.",
+    "cancel": "Cancelar",
+    "confirm": "Cambiar {{name}}"
+  }
+}

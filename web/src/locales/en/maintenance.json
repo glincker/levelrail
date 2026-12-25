@@ -165,7 +165,12 @@
     "sectionLabel": "Silences",
     "emptyTitle": "No active silences",
     "emptyDescription": "Silence an alert from its row, or create a silence here for a planned change.",
-    "createdByWindow": "Scheduled maintenance"
+    "createdByWindow": "Scheduled maintenance",
+    "covers": "Alert rules this mutes now: {{total}}",
+    "needsRoot": "This mutes more than the apps you can change, so it needs the root ability. Name the apps to mute instead.",
+    "needsWrite": "You can only mute alerts of apps you can change.",
+    "broad": "Broad",
+    "windowNeedsRoot": "A window for everything or for whole nodes needs the root ability."
   },
   "quietBadge": "Alerts quiet",
   "linkedDomain": "Belongs to maintenance on {{domain}}. Change it there.",

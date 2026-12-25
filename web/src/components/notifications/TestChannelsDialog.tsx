@@ -18,7 +18,7 @@ import type {
 } from '../../types/notificationChannel'
 import { maskNotifyUrl } from '../alertRulesFormat'
 import { EditNotificationChannelDialog } from '../EditNotificationChannelDialog'
-import { CHANNEL_KIND_LABEL } from '../notificationChannelKind'
+import { channelKindLabel } from '../notificationChannelKind'
 
 const DEFAULT_TIMEOUT_MS = 30_000
 // A test through these can wake someone, so they are opt in.
@@ -237,7 +237,7 @@ export default function TestChannelsDialog({
                       {channel.name}
                     </span>{' '}
                     <span className="text-muted-foreground">
-                      {CHANNEL_KIND_LABEL[channel.kind]}
+                      {channelKindLabel(channel.kind)}
                       {channel.kind !== 'webpush'
                         ? `, ${maskNotifyUrl(channel.notify_url)}`
                         : null}

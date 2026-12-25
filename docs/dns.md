@@ -152,6 +152,8 @@ levelrail-cli dns records add example.com --name app --type A --value 198.51.100
 
 A name cannot mix simple and routed sets of the same type. Cloudflare has no equivalent in plain DNS (its [load balancing](/load-balancing) is a separate paid product), so routing policies are refused there with a clear error.
 
+To find records that point at this server but serve nothing, see [Leftover DNS records](./dns-leftovers.md).
+
 ### Import and export
 
 Import accepts a BIND zone file or the JSON this page exports, as a file or pasted text. It always produces a **plan** first: what will be created, updated, deleted or left alone, with conflicts flagged. Nothing changes until you apply a plan without conflicts.

@@ -415,6 +415,12 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 		}
 		return bulkAppResult{Name: name, Status: bulkStatusWouldRun, Message: msg}
 	}
+	if releases {
+		if err := rt.detachReleasedCopy(ctx, name); err != nil {
+			rt.logger.Error("api: bulk apps: release saved changes failed", slog.String("error", err.Error()), slog.String("name", name))
+			return bulkAppResult{Name: name, Status: bulkStatusError, Message: "start failed"}
+		}
+	}
 	status, msg := rt.runBulkAction(ctx, r, req, *svc)
 	if status == bulkStatusOK {
 		rt.recordBulkAudit(ctx, r, p, ability, req.Action, name)
@@ -452,7 +458,7 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 		}
 		contractDone()
 	case bulkActionRestart:
-		if err := rt.apps.RestartService(ctx, svc.Name); err != nil {
+		if err := rt.restartRequested(ctx, svc.Name, svc.Suspended); err != nil {
 			return fail("restart", err)
 		}
 	case bulkActionStop, bulkActionStart:
@@ -494,6 +500,8 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 		if st, ok := rt.apps.(appProtectionStore); ok {
 			if p, err := st.GetAppProtection(ctx, svc.Name); err != nil {
 				return fail("delete", err)
+			} else if p != nil && p.Held {
+				return bulkStatusSkipped, p.Reason
 			} else if p != nil {
 				return bulkStatusSkipped, "app is protected: unprotect it first"
 			}

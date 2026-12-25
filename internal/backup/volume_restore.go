@@ -46,7 +46,7 @@ func (r *ContainerVolumeRestorer) Restore(ctx context.Context, volumeName string
 			return fmt.Errorf("backup: restore volume %q: inspect: %w", volumeName, err)
 		}
 		if strings.TrimSpace(held) != "" {
-			if safety, err = takeSafetyCopy(ctx, r.Runtime, volumeName); err != nil {
+			if safety, err = takeSafetyCopy(ctx, r.Runtime, volumeName, id); err != nil {
 				return fmt.Errorf("backup: restore volume %q: safety copy failed, nothing was changed (free disk space, or turn on volumes.restore_skip_safety_copy): %w", volumeName, err)
 			}
 			defer safety.remove()

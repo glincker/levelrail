@@ -64,6 +64,13 @@ func (rt *Router) handleSetAppNode(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
+	if hold, err := rt.placementHold(r.Context(), *existing); err != nil {
+		rt.internalError(w, "api: set app node: look for volume work failed", err, slog.String("name", name))
+		return
+	} else if hold != "" {
+		writeError(w, http.StatusConflict, hold)
+		return
+	}
 	if err := rt.applyPlainNodeMove(r.Context(), name, existing.NodeID, req.NodeID); errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
 		return
@@ -73,6 +80,20 @@ func (rt *Router) handleSetAppNode(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rt.reloadAndWriteApp(w, r, name, "set app node")
+}
+
+// placementHold says why svc must stay on its server for a move or restore of its volumes, "" when it may go. An app on
+// an offline server may always go, or nothing could bring it back.
+func (rt *Router) placementHold(ctx context.Context, svc store.DesiredService) (string, error) {
+	if len(svc.Volumes) == 0 {
+		return "", nil
+	}
+	if n, err := rt.offlineNodeFor(ctx, svc); err != nil {
+		return "", err
+	} else if n != nil {
+		return "", nil
+	}
+	return rt.volumeWorkHold(ctx, svc.Name)
 }
 
 // applyPlainNodeMove updates name's node_id and tears down containers left

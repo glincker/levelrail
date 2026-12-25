@@ -321,7 +321,21 @@
     "restart": "Zum Anwenden neu starten",
     "redeploy": "Zum Anwenden erneut deployen",
     "applying": "Wird angewendet",
-    "failed": "Änderungen konnten nicht angewendet werden"
+    "failed": "Änderungen konnten nicht angewendet werden",
+    "releasedRunning": "Läuft mit den am {{at}} veröffentlichten Einstellungen. Änderungen, die auf ein genehmigtes Deployment warten: {{count}}",
+    "releasedStopped": "Gestoppt. Startet mit den am {{at}} veröffentlichten Einstellungen. Änderungen, die auf ein genehmigtes Deployment warten: {{count}}",
+    "releasedUnreadable": "Die Einstellungen der letzten Veröffentlichung sind nicht lesbar. Die App kann daher nicht starten, ohne die gespeicherten Änderungen zu veröffentlichen. Deploye sie, um sie zu veröffentlichen.",
+    "releasedSecrets": "Ein gelöschtes oder geändertes Secret bleibt bis zur nächsten Veröffentlichung in Gebrauch. Eine Rotation ersetzt es sofort.",
+    "startReleased": "Mit veröffentlichten Einstellungen starten",
+    "releaseAndStart": "Veröffentlichen und starten",
+    "releaseTitle": "Änderungen veröffentlichen und {{name}} starten?",
+    "releaseDescription": "Diese gespeicherten Änderungen gehen ohne Genehmigung live. Das wird im Audit-Log festgehalten.",
+    "kind": {
+      "env": "Variablen",
+      "secret": "Secrets",
+      "config": "Einstellungen",
+      "shared": "Gemeinsame Variablen"
+    }
   },
   "envCompare": {
     "title": "Env mit einer anderen App vergleichen",

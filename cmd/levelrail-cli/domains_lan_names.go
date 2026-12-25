@@ -36,7 +36,7 @@ func runDomainsLANNames(prog string, args []string, stdout, stderr io.Writer, lo
 		label := "domains lan-names " + verb
 		return parseDBAccess(prog, label, label+" [flags]", rest, want, argLabel, stdout, stderr, lookupEnv, nil)
 	}
-	switch verb {
+	switch args[0] {
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, lanNamesUsage(prog))
 		return exitOK

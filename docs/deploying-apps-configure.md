@@ -37,9 +37,11 @@ Changing env vars or secrets does not touch the running container until it resta
 
 Levelrail records what each container was created with (short hashes of env and secret values, plus port, command, entrypoint, and labels) and flags the difference until a restart lands. The dashboard shows an amber **Environment changes pending restart** banner on the Overview page with a one-click restart.
 
-`GET /api/v1/apps/{name}/pending-changes` returns `{ pending, changes: [{ kind: env | secret | config, keys, since }], apply_action }`, with key names only and never values. Rotating a secret counts as a pending `secret` change. Resources and health checks apply live and are not listed. `POST /api/v1/apps/{name}/apply-pending` restarts the app and returns 202. For a container created before this tracking existed, only the `env_dirty` flag is known.
+`GET /api/v1/apps/{name}/pending-changes` returns `{ pending, changes: [{ kind: env | secret | config | shared, keys, since }], apply_action }`, with key names only and never values. Rotating a secret counts as a pending `secret` change. `shared` names variables and secrets the app takes from its organization, project, environment or an integration; they are named once the running release was started by a version that keeps its settings, before that the entry has no names. Resources and health checks apply live and are not listed. `POST /api/v1/apps/{name}/apply-pending` restarts the app and returns 202. For a container created before this tracking existed, only the `env_dirty` flag is known.
 
 From the CLI, `apps status NAME` prints a "pending changes" line, and `apps env import` and `apps secrets set` print "N changes pending". Apply them with `levelrail-cli apps apply NAME`, or pass `--apply` to the command that made the change. The MCP tool is `get_app_pending_changes`.
+
+In a protected environment the answer also has `released`: when the running settings were released, what waits, and whether you may release it with a start. See [Released settings and saved changes](/environments#released-settings-and-saved-changes).
 
 To apply every app that waits, run `levelrail-cli apps apply --all`. It lists each app with the names that wait (never values) and since when, asks for confirmation, then restarts them one at a time and waits for each to be healthy.
 

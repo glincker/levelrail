@@ -82,6 +82,12 @@ type recoverRunner struct {
 
 func runRecover(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: 2e5a4dc551d1
+	if len(args) > 0 {
+		switch args[0] {
+		case "interrupted":
+			return runRecoverInterrupted(prog, args[1:], stdout, stderr, lookupEnv)
+		}
+	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "recover", "print one JSON document to stdout and nothing else", stderr)
 	var sinceFlag, untilFlag string
 	var kinds, include repeatedFlag
@@ -628,6 +634,7 @@ func recoverPrint(w io.Writer, res recoverResult) {
 func recoverUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s recover [--since 24h] [--until TIME] [--kind KIND] [--app NAME] [--include ID] [--dry-run] [--yes] [--wait]
+  %[1]s recover interrupted [list|start|finish|put-back|again] [app]
 
 Lists what failed in a time window and reruns it after one confirmation,
 one item at a time: backups, scheduled jobs, function calls, webhook

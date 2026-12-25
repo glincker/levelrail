@@ -333,7 +333,7 @@
     "label": "Outras formas de entrar",
     "code": "Usar um código",
     "terminal": "Usar seu terminal",
-    "terminalNeeds": "Só funciona se a CLI já estiver conectada a este servidor.",
+    "terminalNeeds": "Execute no seu computador, onde a CLI já está conectada a este servidor.",
     "terminalOpens": "Uma aba do navegador abre já conectada.",
     "terminalFallback": "A CLI ainda não está conectada? Conecte:",
     "noEmail": "O e-mail não está configurado aqui, então um código de acesso só chega a um painel já conectado. Caso contrário, use sua senha, seu terminal ou o host do servidor.",

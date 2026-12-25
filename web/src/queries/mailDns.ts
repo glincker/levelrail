@@ -36,6 +36,8 @@ export interface MailPlan {
   refusals?: string[]
   summary: Record<string, number>
   blocked: boolean
+  delegation_warning?: boolean
+  delegation_reason?: string
 }
 
 export interface MailApplyResult {
@@ -61,7 +63,12 @@ export interface MailDnsSpec {
   preset?: string
   mail_host?: string
   ipv4?: string
+  ipv6?: string
+  dkim_selector?: string
+  dkim_public_key?: string
   replace_existing?: string[]
+  // Limits the plan to these record kinds; an existing SPF record keeps its senders.
+  only?: string[]
 }
 
 async function send<T>(path: string, init?: RequestInit): Promise<T> {

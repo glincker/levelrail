@@ -44,7 +44,7 @@ Common flags:
 
 ## levelrail-cli storage buckets
 
-Subcommands: bind, create, delete, get, lifecycle, list, ls, presign, put, rm, rotate-key, sweep, unbind, update, usage, webhooks
+Subcommands: bind, create, delete, get, lifecycle, list, ls, presign, put, rm, rotate-key, sweep, unbind, unfinished, update, usage, webhooks
 
 ```
 Usage:
@@ -63,6 +63,7 @@ Usage:
   levelrail-cli storage buckets rm <id> <key>                      delete a file
   levelrail-cli storage buckets presign <id> <key> [--method GET|PUT] [--expires 15m]
   levelrail-cli storage buckets sweep <id>                         run the expire-after-N-days rule now
+  levelrail-cli storage buckets unfinished [id] | remove <id>      uploads that never finished
   levelrail-cli storage buckets lifecycle get|set|dry-run <id> ...   expire files by prefix and age
   levelrail-cli storage buckets webhooks list|add|remove|deliveries <id> ...   signed object created and deleted events
   levelrail-cli storage buckets rotate-key <id>                    new secret key for a built-in bucket, restarts bound apps
@@ -99,9 +100,31 @@ Common flags:
   --query string     JMESPath expression applied to the result
 ```
 
+## levelrail-cli storage buckets unfinished
+
+Subcommands: remove
+
+```
+Usage:
+  levelrail-cli storage buckets unfinished [id]                    uploads that never finished, for one bucket or all
+  levelrail-cli storage buckets unfinished remove <id> [--older-than 7d] [--dry-run] [--yes]
+
+remove takes only uploads older than --older-than (default: the minimum age set on this server,
+which is also the lowest value allowed). Age is measured from the last part received. An upload
+that is still running is stopped and must start again.
+
+Common flags:
+  --token string     API token (default: the credentials file or the API token env var)
+  --api-url string   control plane base URL
+  --profile string   named credentials profile
+  --json             print the result as JSON and nothing else
+  --output string    json, ndjson, yaml, table, wide, text or name
+  --query string     JMESPath expression applied to the result
+```
+
 ## levelrail-cli storage buckets webhooks
 
-Subcommands: add, deliveries, list, remove
+Subcommands: add, deliveries, list, remove, resend
 
 ```
 Usage:
@@ -109,6 +132,7 @@ Usage:
   levelrail-cli storage buckets webhooks add <bucket-id> --url URL [--event object.created|object.deleted ...] [--prefix P]
   levelrail-cli storage buckets webhooks remove <bucket-id> <webhook-id>
   levelrail-cli storage buckets webhooks deliveries <bucket-id> <webhook-id>
+  levelrail-cli storage buckets webhooks resend <bucket-id> <webhook-id> [--yes]   queue failed deliveries again
 
 Each event is a signed JSON POST (header X-Signature, HMAC-SHA256 over timestamp, a dot and the body)
 and is retried with growing delays. Without --event a webhook gets both event types;

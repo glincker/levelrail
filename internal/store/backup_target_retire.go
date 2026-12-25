@@ -62,7 +62,8 @@ func (db *DB) retireBackupTarget(ctx context.Context, id string) (int, int, erro
 		  AND NOT EXISTS (SELECT 1 FROM deploy_db_snapshots p WHERE p.backup_history_id = backup_history.id)
 		  AND NOT EXISTS (SELECT 1 FROM restore_history r WHERE r.backup_history_id = backup_history.id)
 		  AND NOT EXISTS (SELECT 1 FROM backup_verification v WHERE v.backup_history_id = backup_history.id)
-		  AND NOT EXISTS (SELECT 1 FROM volume_clone_restores c WHERE c.backup_history_id = backup_history.id)`,
+		  AND NOT EXISTS (SELECT 1 FROM volume_clone_restores c WHERE c.backup_history_id = backup_history.id)
+		  AND NOT EXISTS (SELECT 1 FROM clone_restores cr WHERE cr.backup_history_id = backup_history.id)`,
 		id, BackupStatusFailed)
 	if err != nil {
 		return 0, 0, fmt.Errorf("store: prune failed backup history for target %q: %w", id, err)

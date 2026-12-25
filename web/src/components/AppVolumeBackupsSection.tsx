@@ -198,14 +198,15 @@ function NoVolumesDeclared() {
 export function AppVolumeBackupsSection({
   appName,
   volumes,
+  initialVolume,
 }: {
   appName: string
   volumes: AppVolume[] | undefined
+  initialVolume?: string
 }) {
-  const [selected, setSelected] = useState<string | undefined>(
-    volumes?.[0]?.name,
-  )
-  const volumeName = selected ?? volumes?.[0]?.name
+  const [selected, setSelected] = useState<string | undefined>(initialVolume)
+  const volumeName =
+    volumes?.find((v) => v.name === selected)?.name ?? volumes?.[0]?.name
 
   if (!volumes || volumes.length === 0) {
     return (

@@ -9,9 +9,11 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -77,6 +79,16 @@ type moveAppWithVolumesRequest struct {
 	NodeID string `json:"node_id"`
 }
 
+// volumeMoveOptions is what finishing a cut off move changes about a plain one.
+type volumeMoveOptions struct {
+	// startAfter starts the app when the move ends either way, although it is stopped now.
+	startAfter bool
+	// allowed is asked again before every volume and before the placement changes.
+	allowed func(ctx context.Context) error
+	// done runs once in the background after the move is recorded as finished.
+	done func(ctx context.Context, moveID string)
+}
+
 // handleMoveAppWithVolumes handles
 // POST /api/v1/apps/{name}/move-with-volumes: always responds with an
 // appVolumeMoveResource so a caller never branches on shape, only status
@@ -85,19 +97,29 @@ type moveAppWithVolumesRequest struct {
 // applyPlainNodeMove path instead of standing up a background job with
 // nothing real to do.
 func (rt *Router) handleMoveAppWithVolumes(w http.ResponseWriter, r *http.Request) {
+	var req moveAppWithVolumesRequest
 	if rt.execRuntime == nil {
-		writeError(w, http.StatusNotImplemented, "node-to-node volume moves are not configured on this control plane (no node runtime resolver)")
+		writeVolumeMovesOff(w)
 		return
 	}
-
-	name := r.PathValue("name")
-
-	var req moveAppWithVolumesRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	rt.moveAppWithVolumes(w, r, req, volumeMoveOptions{})
+}
 
+func writeVolumeMovesOff(w http.ResponseWriter) {
+	writeError(w, http.StatusNotImplemented, "node-to-node volume moves are not configured on this control plane (no node runtime resolver)")
+}
+
+// moveAppWithVolumes checks and starts the move of the app in r's path. It answers 202 when it went to the background.
+func (rt *Router) moveAppWithVolumes(w http.ResponseWriter, r *http.Request, req moveAppWithVolumesRequest, opts volumeMoveOptions) {
+	if rt.execRuntime == nil {
+		writeVolumeMovesOff(w)
+		return
+	}
+	name := r.PathValue("name")
 	req.NodeID = rt.canonicalNodeID(req.NodeID)
 	if err := rt.authorizePlacementTarget(r, req.NodeID); err != nil {
 		rt.respondPlacementValidationError(w, err, req.NodeID, "api: move app with volumes: look up node failed")
@@ -108,6 +130,17 @@ func (rt *Router) handleMoveAppWithVolumes(w http.ResponseWriter, r *http.Reques
 		writeImportBusy(w)
 		return
 	}
+	if rt.refuseVolumeWork(r.Context(), w, name) {
+		return
+	}
+	// Nothing runs, so what holds the app now is a restore that waits: a move would copy its half filled volume.
+	if hold, err := rt.volumeWorkHold(r.Context(), name); err != nil {
+		rt.internalError(w, "api: move app with volumes: look for a waiting restore failed", err, slog.String("name", name))
+		return
+	} else if hold != "" {
+		writeError(w, http.StatusConflict, hold)
+		return
+	}
 	existing, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
@@ -116,6 +149,16 @@ func (rt *Router) handleMoveAppWithVolumes(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: move app with volumes: load existing failed", err, slog.String("name", name))
 		return
 	}
+
+	moving, why, err := rt.withReleasedMounts(r.Context(), *existing)
+	if err != nil {
+		rt.internalError(w, "api: move app with volumes: check released settings failed", err, slog.String("name", name))
+		return
+	} else if why != "" {
+		writeError(w, http.StatusConflict, why)
+		return
+	}
+	existing = &moving
 
 	fromNodeID := existing.NodeID
 	if why, err := rt.rawCopyRefusal(r.Context(), *existing, "", fromNodeID, req.NodeID); err != nil {
@@ -133,7 +176,13 @@ func (rt *Router) handleMoveAppWithVolumes(w http.ResponseWriter, r *http.Reques
 	startedAt := time.Now().UTC().Format(time.RFC3339)
 	if err := rt.appVolumeMoves.StartAppVolumeMove(r.Context(), store.AppVolumeMove{
 		ID: moveID, ServiceName: name, FromNodeID: fromNodeID, ToNodeID: req.NodeID, StartedAt: startedAt,
-	}); err != nil {
+	}); errors.Is(err, store.ErrAppVolumeMoveRunning) {
+		writeError(w, http.StatusConflict, msgVolumeWorkRunning)
+		return
+	} else if errors.Is(err, store.ErrVolumeRestoreWaiting) {
+		writeError(w, http.StatusConflict, "a cut off volume restore of this app waits for a decision, take it on the app's Storage page first")
+		return
+	} else if err != nil {
 		rt.internalError(w, "api: move app with volumes: start history failed", err, slog.String("name", name))
 		return
 	}
@@ -167,7 +216,10 @@ func (rt *Router) handleMoveAppWithVolumes(w http.ResponseWriter, r *http.Reques
 
 	runCtx, wasStopped := rt.volumeRestoreContext(r.Context()), existing.Suspended
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, the same reasoning handleTriggerVolumeBackup's own goroutine gives
-		rt.runAppVolumeMove(runCtx, moveID, name, fromNodeID, req.NodeID, volumeNames, wasStopped)
+		rt.runAppVolumeMove(runCtx, moveID, name, fromNodeID, req.NodeID, volumeNames, wasStopped, opts)
+		if opts.done != nil {
+			opts.done(runCtx, moveID)
+		}
 	}()
 
 	writeJSON(w, http.StatusAccepted, appVolumeMoveResource{
@@ -186,6 +238,8 @@ type appVolumeMoveSteps struct {
 	steps  []store.AppVolumeMoveStep
 	// recover runs once before a failed move is finished.
 	recover func()
+	// allowed is asked before a step that copies files or changes the placement, nil allows.
+	allowed func(ctx context.Context) error
 }
 
 // start appends a new running step and persists it, returning a finish
@@ -221,9 +275,13 @@ func (s *appVolumeMoveSteps) persist() {
 //
 // node_id changes only after every volume has copied and checked out, so a
 // failed step starts the app again on its source, which Archive never touches.
-func (rt *Router) runAppVolumeMove(ctx context.Context, moveID, serviceName, fromNodeID, toNodeID string, volumeNames []string, wasStopped bool) {
-	steps := &appVolumeMoveSteps{rt: rt, ctx: ctx, moveID: moveID}
-	if !wasStopped {
+func (rt *Router) runAppVolumeMove(ctx context.Context, moveID, serviceName, fromNodeID, toNodeID string, volumeNames []string, wasStopped bool, opts volumeMoveOptions) {
+	steps := &appVolumeMoveSteps{rt: rt, ctx: ctx, moveID: moveID, allowed: opts.allowed}
+	if wasStopped && !opts.startAfter {
+		// Kept so that, after a restart in the middle, it is known who stopped the app.
+		steps.start(moveStepWasStopped)(nil)
+	}
+	if !wasStopped || opts.startAfter {
 		steps.recover = func() {
 			finish := steps.start("resume_on_source")
 			finish(rt.resumeStoppedApp(ctx, serviceName))
@@ -255,6 +313,15 @@ func (rt *Router) runAppVolumeMove(ctx context.Context, moveID, serviceName, fro
 		rt.finishAppVolumeMove(ctx, moveID, fmt.Errorf("resolve destination node runtime: %w", err))
 		return
 	}
+	for _, runtime := range []docker.Runtime{srcRuntime, dstRuntime} {
+		if err := backup.EndVolumeWriters(ctx, runtime, volumeNames); err != nil {
+			if steps.recover != nil {
+				steps.recover()
+			}
+			rt.finishAppVolumeMove(ctx, moveID, fmt.Errorf("an earlier restore or move may still write into the volumes and could not be ended, nothing was copied: %w", err))
+			return
+		}
+	}
 	archiver := &backup.ContainerVolumeArchiver{Runtime: srcRuntime}
 	restorer := &backup.ContainerVolumeRestorer{Runtime: dstRuntime}
 
@@ -274,14 +341,7 @@ func (rt *Router) runAppVolumeMove(ctx context.Context, moveID, serviceName, fro
 	}
 
 	if rt.runMoveStep(ctx, steps, moveID, "resume_app", func() error {
-		if err := backup.CheckNoImport(serviceName); err != nil {
-			return err
-		}
-		if err := rt.apps.UpdateServiceSuspended(ctx, serviceName, false); err != nil {
-			return err
-		}
-		rt.nudgeReconciler()
-		return nil
+		return rt.resumeStoppedApp(ctx, serviceName)
 	}) {
 		return
 	}
@@ -296,7 +356,17 @@ func (rt *Router) runAppVolumeMove(ctx context.Context, moveID, serviceName, fro
 // otherwise needs on its own.
 func (rt *Router) runMoveStep(ctx context.Context, steps *appVolumeMoveSteps, moveID, name string, op func() error) (aborted bool) {
 	finish := steps.start(name)
-	if err := op(); err != nil {
+	var err error
+	if steps.allowed != nil && (strings.HasPrefix(name, appMoveVolumeStep) || name == "update_placement") {
+		if err = steps.allowed(ctx); err != nil {
+			// Whoever may not go on may not start the app either, it stays as it was found.
+			steps.recover = nil
+		}
+	}
+	if err == nil {
+		err = op()
+	}
+	if err != nil {
 		finish(err)
 		if steps.recover != nil {
 			steps.recover()
@@ -317,7 +387,10 @@ func (rt *Router) finishAppVolumeMove(ctx context.Context, moveID string, runErr
 		rt.logger.Error("api: move app with volumes failed", slog.String("error", runErr.Error()), slog.String("move_id", moveID))
 	}
 	finishedAt := time.Now().UTC().Format(time.RFC3339)
-	if err := rt.appVolumeMoves.FinishAppVolumeMove(ctx, moveID, status, errMsg, finishedAt); err != nil {
+	// A row left running holds the app until the next boot.
+	if err := backup.FinishWithRetry(ctx, func() error {
+		return rt.appVolumeMoves.FinishAppVolumeMove(ctx, moveID, status, errMsg, finishedAt)
+	}); err != nil {
 		rt.logger.Error("api: move app with volumes: finish history failed", slog.String("error", err.Error()), slog.String("move_id", moveID))
 	}
 }

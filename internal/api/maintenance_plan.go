@@ -82,9 +82,13 @@ func (rt *Router) resolveWindowTarget(ctx context.Context, scope, target string)
 }
 
 // mayTouchWindowTarget is true when the caller may write to everything the window covers. Everything
-// at once, and a target that no longer exists, need root.
+// at once, and a target that no longer exists, need root. An agent is held to its own limits for each app.
 func (rt *Router) mayTouchWindowTarget(r *http.Request, scope, target string) (bool, error) {
-	if rt.callerIsRoot(r) {
+	agent, err := rt.requestAgent(r)
+	if err != nil {
+		return false, fmt.Errorf("maintenance target access: %w", err)
+	}
+	if agent == nil && rt.callerIsRoot(r) {
 		return true, nil
 	}
 	if scope == store.MaintenanceScopeAll {
@@ -107,6 +111,15 @@ func (rt *Router) mayTouchWindowTarget(r *http.Request, scope, target string) (b
 			return false, fmt.Errorf("maintenance target access: %w", err)
 		}
 		if denied != nil {
+			return false, nil
+		}
+	}
+	for _, app := range resolved.apps {
+		why, err := rt.agentAppRefusal(r.Context(), agent, app)
+		if err != nil {
+			return false, fmt.Errorf("maintenance target access: %w", err)
+		}
+		if why != "" {
 			return false, nil
 		}
 	}

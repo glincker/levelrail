@@ -6,11 +6,13 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/janitor"
+	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -25,13 +27,16 @@ func (rt *Router) NewJanitor(db janitor.Store, dk janitor.Docker) *janitor.Engin
 		Store:             db,
 		Docker:            dk,
 		DiskFree:          rt.fixitDiskFree,
-		DesiredContainers: rt.desiredContainerNames,
+		Held:              func(ctx context.Context) string { return rt.orphanReaper.AskNow(ctx).Held },
+		DesiredContainers: rt.pruneKeepNames,
 		ProtectedImages:   rt.stoppedAppImages,
 		OrphanVolumes: func(ctx context.Context) ([]docker.NamedVolume, error) {
 			if rt.orphanedVolumes == nil {
 				return nil, nil
 			}
-			return rt.computeOrphanedVolumes(ctx)
+			vols, err := rt.computeOrphanedVolumes(ctx)
+			kept := rt.orphanReaper.Ask().Kept(orphans.KindVolume)
+			return slices.DeleteFunc(vols, func(v docker.NamedVolume) bool { return slices.Contains(kept, v.Name) }), err
 		},
 		RemoveVolume: func(ctx context.Context, name string) error {
 			if rt.orphanedVolumes == nil {
@@ -39,6 +44,14 @@ func (rt *Router) NewJanitor(db janitor.Store, dk janitor.Docker) *janitor.Engin
 			}
 			if prot, why := rt.volumeLock(name); prot {
 				return fmt.Errorf("volume %q kept: %s", name, why)
+			}
+			// Asked again: a restore or a decision may have come since the stage started.
+			ask := rt.orphanReaper.Ask()
+			if ask.Held != "" {
+				return fmt.Errorf("volume %q kept: %s", name, ask.Held)
+			}
+			if slices.Contains(ask.Kept(orphans.KindVolume), name) {
+				return fmt.Errorf("volume %q kept: somebody decided to keep it after a restore", name)
 			}
 			return rt.orphanedVolumes.RemoveVolume(ctx, name)
 		},

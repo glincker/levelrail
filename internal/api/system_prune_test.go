@@ -3,15 +3,19 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/orphans"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -220,5 +224,60 @@ func TestStoppedAppImagesProtectsTheContentID(t *testing.T) {
 	}
 	if strings.Join(got, ",") != "levelrail/web:v1,sha256:abc" {
 		t.Fatalf("protected = %v, want the tag and the content ID", got)
+	}
+}
+
+// While a restore waits for its review nothing is pruned, and what was kept is spared for good.
+func TestSystemPruneAfterARestore(t *testing.T) {
+	ctx := context.Background()
+	fake := &fakeDockerPruner{}
+	rt, db := newTestRouterWithDockerPruner(t, fake)
+	cookie := loginTestSession(t, rt, db)
+	kept := application.ContainerName("newer", "i:1", "")
+	fakeRT := &afterRestoreRuntime{orphanTestRuntime: orphanTestRuntime{containers: []docker.ContainerState{
+		{ID: "k", Name: kept, Labels: map[string]string{spec.InstanceLabelKey: "inst"}},
+	}}}
+	dir := t.TempDir()
+	reaper := orphans.New(orphans.Deps{
+		Store:      db,
+		NodeIDs:    func(context.Context) ([]string, error) { return []string{""}, nil },
+		Resolve:    func(string) (docker.Runtime, error) { return fakeRT, nil },
+		Hold:       orphans.NewHoldStore(dir),
+		InstanceID: "inst",
+		Config:     orphans.DefaultConfig(),
+		Logger:     discardLogger(),
+	})
+	rt.SetOrphanReaper(reaper)
+	if _, err := orphans.OpenHold(dir, orphans.HoldKindRestore, nil, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	prune := func(want int) {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/prune", ""))
+		if rec.Code != want {
+			t.Fatalf("status = %d, want %d: %s", rec.Code, want, rec.Body.String())
+		}
+	}
+	prune(http.StatusConflict)
+	if _, err := rt.runNodeCleanup(ctx, "any", nodeCleanupTriggerMan, "ana"); !errors.Is(err, errCleanupHeld) {
+		t.Fatalf("node cleanup = %v, want it held", err)
+	}
+	if fake.callCnt != 0 {
+		t.Fatal("pruned while the review is open")
+	}
+	if _, err := reaper.Keep(ctx, []orphans.ReviewRef{{Name: kept, ContainerID: "k"}}, "ana"); err != nil {
+		t.Fatal(err)
+	}
+	rev, err := reaper.Review(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := reaper.Finish(ctx, rev.ReviewID, "ana"); err != nil {
+		t.Fatal(err)
+	}
+	prune(http.StatusOK)
+	if !slices.Contains(fake.gotKeep, kept) {
+		t.Fatalf("keep list = %v, want the kept container in it", fake.gotKeep)
 	}
 }

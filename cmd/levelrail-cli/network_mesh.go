@@ -9,7 +9,7 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
-// runNetwork implements "network mesh status|enable|disable".
+// runNetwork implements "network mesh status|enable|disable|set-address|addresses".
 func runNetwork(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, networkUsage(prog))
@@ -34,6 +34,9 @@ func networkUsage(prog string) string {
   %[1]s network mesh enable [flags]     turn the WireGuard mesh on (applies after a control plane restart)
   %[1]s network mesh disable [flags]    turn the mesh off; --force when other nodes are enrolled
   %[1]s network mesh set-address <host> [flags]  set the address agents dial (applies now; "default" clears it)
+  %[1]s network mesh addresses [flags]  list which address each server dials, and the old ones still accepted
+  %[1]s network mesh addresses add <host> [flags]  accept one more old address, for servers cut off by a change
+  %[1]s network mesh addresses forget <host> [--force] [flags]  stop accepting an old address
 `, prog)
 }
 
@@ -60,6 +63,8 @@ func runNetworkMesh(prog string, args []string, stdout, stderr io.Writer, lookup
 		return runNetworkMeshSet(prog, args[1:], false, stdout, stderr, lookupEnv)
 	case "set-address":
 		return runNetworkMeshAddress(prog, args[1:], stdout, stderr, lookupEnv)
+	case "addresses":
+		return runNetworkMeshAddresses(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown network mesh subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, networkUsage(prog))
@@ -118,7 +123,17 @@ func runNetworkMeshAddress(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("%s: %w", label, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printMeshSettings(stdout, res) })
+	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		printMeshSettings(stdout, res)
+		// The address is saved at this point, so a failed list is a hint and not an error.
+		list, err := client.AgentAddresses(context.Background())
+		if err != nil {
+			_, _ = fmt.Fprintf(stderr, "could not list the servers on the old address: %v\nnext: %s network mesh addresses\n", err, prog)
+			return
+		}
+		_, _ = fmt.Fprintln(stdout)
+		printAgentAddresses(stdout, prog, list)
+	})
 }
 
 func printMeshSettings(out io.Writer, s apiclient.MeshSettings) {

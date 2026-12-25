@@ -300,3 +300,37 @@ it('tells apart why scheduled SQL needs attention', () => {
     'items.sqlFailingDetail',
   ])
 })
+
+it('says why a password rotation waits', () => {
+  const [item] = buildWaitingItems({
+    now: NOW,
+    t,
+    feed: [
+      {
+        ...guardFeed('main', 'warning', { reason: 'copies' }),
+        kind: 'db_password_rotation',
+      },
+    ],
+  })
+  expect(item?.title).toBe('items.dbRotationTitle')
+  expect(item?.detail).toBe('items.dbRotation.copies')
+})
+
+it('names the rule that removed old backups', () => {
+  const [item] = buildWaitingItems({
+    now: NOW,
+    t,
+    feed: [
+      {
+        ...guardFeed('web/data', 'info', {
+          count: '40',
+          daily: '7',
+          keep: '5',
+        }),
+        kind: 'backup_retention_removed',
+      },
+    ],
+  })
+  expect(item?.title).toBe('items.retentionRemovedTitle')
+  expect(item?.detail).toBe('items.retentionTiers items.retentionKeep')
+})

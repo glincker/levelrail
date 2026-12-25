@@ -323,7 +323,21 @@
     "restart": "Redémarrer pour appliquer",
     "redeploy": "Redeployer pour appliquer",
     "applying": "Application",
-    "failed": "Impossible d'appliquer les changements"
+    "failed": "Impossible d'appliquer les changements",
+    "releasedRunning": "Fonctionne avec les paramètres publiés le {{at}}. Changements en attente d'un déploiement approuvé : {{count}}",
+    "releasedStopped": "Arrêtée. Elle démarre avec les paramètres publiés le {{at}}. Changements en attente d'un déploiement approuvé : {{count}}",
+    "releasedUnreadable": "Les paramètres de la dernière publication sont illisibles : l'application ne peut pas démarrer sans publier les changements enregistrés. Déployez-la pour les publier.",
+    "releasedSecrets": "Un secret supprimé ou modifié reste utilisé jusqu'à la prochaine publication. Une rotation le remplace aussitôt.",
+    "startReleased": "Démarrer avec les paramètres publiés",
+    "releaseAndStart": "Publier et démarrer",
+    "releaseTitle": "Publier les changements et démarrer {{name}} ?",
+    "releaseDescription": "Ces changements enregistrés sont mis en ligne sans approbation. L'action est consignée dans le journal d'audit.",
+    "kind": {
+      "env": "Variables",
+      "secret": "Secrets",
+      "config": "Paramètres",
+      "shared": "Variables partagées"
+    }
   },
   "envCompare": {
     "title": "Comparer l'env avec une autre app",

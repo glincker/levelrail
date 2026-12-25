@@ -251,3 +251,100 @@ func TestJobErrorsNeverCarryCredentialsOrHostPaths(t *testing.T) {
 		t.Fatalf("length %d", len(long))
 	}
 }
+
+func TestUnknownPluginsStayWhileHeld(t *testing.T) {
+	h := newHarness(t)
+	ctx := context.Background()
+	dir := filepath.Join(h.m.cfg.DataDir, "plugins", "ghost")
+	if err := os.MkdirAll(dir, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	old := h.now.Add(-48 * time.Hour)
+	if err := os.Chtimes(dir, old, old); err != nil {
+		t.Fatal(err)
+	}
+	h.dk.containers["ns-plugin-ghost"] = &docker.ContainerState{ID: "c-ghost", Name: "ns-plugin-ghost", Labels: map[string]string{"ns.plugin": "ghost"}}
+	why := "a restore waits"
+	h.m.SetOrphanAge(func() time.Duration { return 24 * time.Hour })
+	h.m.SetOrphanHold(func() string { return why })
+	h.m.sweepOnStart(ctx)
+	h.m.removeOrphans(ctx, map[string]bool{})
+	if _, err := os.Stat(dir); err != nil || h.dk.containers["ns-plugin-ghost"] == nil {
+		t.Fatalf("a plugin the restored database does not know was removed: %v", err)
+	}
+	why = ""
+	h.m.sweepOnStart(ctx)
+	if _, err := os.Stat(dir); err == nil || h.dk.containers["ns-plugin-ghost"] != nil {
+		t.Fatal("the leftover stayed after the hold ended")
+	}
+}
+
+func TestInstallJobRefusesAListingChangedAfterTheReview(t *testing.T) {
+	f := newMarketFixture(t)
+	reviewed := f.entryFor(t, f.manifest("1.0.0", testDigest, "[read]"), testDigest)
+	f.publish(t, 1, f.entryFor(t, f.manifest("2.0.0", testDigest2, "[read]"), testDigest2))
+	req := jobReq(reviewed, reviewed.Version)
+	req.Digest = reviewed.Digest
+	job := runJob(t, f, req)
+	if job.State != JobFailed || !strings.Contains(job.Error, "changed since you reviewed it") {
+		t.Fatalf("job = %+v", job)
+	}
+	if recs, _ := f.h.m.List(context.Background()); len(recs) != 0 {
+		t.Fatalf("a record was left: %+v", recs)
+	}
+}
+
+func TestInstallJobChecksTheReviewedHosts(t *testing.T) {
+	cases := []struct {
+		name     string
+		reviewed []string
+		refused  bool
+	}{
+		{"absent is not checked", nil, false},
+		{"same set in another order and case", []string{"B.example.com", "a.example.com"}, false},
+		{"a host that was not reviewed", []string{"a.example.com"}, true},
+		{"reviewed none", []string{}, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newMarketFixture(t)
+			e := f.entryFor(t, manifestV("1.0.0", testDigest, "[read]", "[a.example.com, b.example.com]", ""), testDigest)
+			f.publish(t, 1, e)
+			req := jobReq(e, "")
+			req.OutboundHosts = tc.reviewed
+			if !tc.refused {
+				if job := runJob(t, f, req); job.State != JobReady {
+					t.Fatalf("job = %+v", job)
+				}
+				return
+			}
+			_, err := f.mk.Jobs().Start(req, "admin")
+			if !errors.Is(err, ErrChanged) || !strings.Contains(err.Error(), "b.example.com") {
+				t.Fatalf("err = %v", err)
+			}
+			if recs, _ := f.h.m.List(context.Background()); len(recs) != 0 || len(f.h.store.keys) != 0 {
+				t.Fatalf("something changed: records %+v keys %+v", recs, f.h.store.keys)
+			}
+		})
+	}
+}
+
+func TestPreviewShowsNewAndDroppedHosts(t *testing.T) {
+	f := newMarketFixture(t)
+	v1 := f.entryFor(t, manifestV("1.0.0", testDigest, "[read]", "[old.example.com]", ""), testDigest)
+	f.publish(t, 1, v1)
+	if job := runJob(t, f, jobReq(v1, "")); job.State != JobReady {
+		t.Fatalf("v1 = %+v", job)
+	}
+	f.publish(t, 2, f.entryFor(t, manifestV("2.0.0", testDigest2, "[read]", "[new.example.com]", ""), testDigest2))
+	if _, err := f.mk.Refresh(context.Background(), ""); err != nil {
+		t.Fatal(err)
+	}
+	pv, err := f.mk.Preview(context.Background(), BuiltinSourceID, "example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(pv.AddedHosts, ",") != "new.example.com" || strings.Join(pv.RemovedHosts, ",") != "old.example.com" || strings.Join(pv.EffectiveHosts, ",") != "new.example.com" {
+		t.Fatalf("preview = %+v", pv)
+	}
+}

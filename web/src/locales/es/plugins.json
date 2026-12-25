@@ -25,7 +25,6 @@
     "cancel": "Cancelar",
     "installed": "{{name}} instalado y activado",
     "updated": "{{name}} actualizado",
-    "uninstalled": "{{name}} eliminado",
     "loadFailed": "No se pudo cargar el marketplace",
     "empty": {
       "title": "Ningún plugin coincide",
@@ -168,11 +167,6 @@
     "approveInstall": "Aprobar e instalar",
     "installedApproved": "{{name}} instalado y aprobado. Actívalo para iniciarlo.",
     "wrongPlugin": "Este manifiesto es de un plugin distinto de {{name}}."
-  },
-  "remove": {
-    "title": "¿Quitar {{name}}?",
-    "description": "El plugin se detiene y se elimina. Los canales de notificación que lo usan dejarán de entregar hasta que elijas otro tipo de canal.",
-    "confirm": "Quitar plugin"
   },
   "keys": {
     "title": "Claves de publicadores de confianza",

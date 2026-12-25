@@ -1,0 +1,54 @@
+{
+  "title": {
+    "disable": "{{name}} deaktivieren?",
+    "remove": "{{name}} entfernen?"
+  },
+  "subtitle": {
+    "disable": "Das Plugin wird angehalten und behält seine Freigabe.",
+    "remove": "Das Plugin wird angehalten und gelöscht."
+  },
+  "loading": "Verwendungen werden geprüft",
+  "none": "Keine Verwendung dieses Plugins gefunden.",
+  "notChecked": "Nicht prüfbar: {{list}}",
+  "source": {
+    "channels": "Benachrichtigungskanäle",
+    "rules": "Alarmregeln",
+    "deploy_targets": "Deploy-Meldungen",
+    "routes": "Alarmrouten",
+    "on_call": "Bereitschaftspläne",
+    "dns": "DNS-Einstellung",
+    "servers": "Server",
+    "panels": "Dashboard-Panels"
+  },
+  "channel": "Kanal {{name}} stellt nichts mehr zu",
+  "channelOff": "Kanal {{name}} (ausgeschaltet)",
+  "move": "Auf anderen Kanal umziehen",
+  "rule": "Alarmregel {{name}} von {{app}}",
+  "deploy": "Deploy-Meldungen von {{app}}",
+  "route": "Alarmroute {{name}}",
+  "onCall": "Bereitschaftsplan {{name}}",
+  "onCallNote": "Der Umzug des Kanals ändert keine Bereitschaftspläne. Diese unter Bereitschaft bearbeiten.",
+  "deviceLogin": "Meldungen zur Anmeldefreigabe",
+  "inlineRule": "Die Alarmregel {{name}} von {{app}} sendet über dieses Plugin. Weisen Sie ihr einen anderen Kanal zu.",
+  "dns": "DNS-Einträge werden über dieses Plugin geschrieben.",
+  "useBuiltinDns": "Integriertes DNS verwenden",
+  "server": "Server {{name}} wurde von diesem Plugin erstellt, {{status}}, zuletzt bestätigt {{at}}. Zuerst löschen oder das Plugin behalten.",
+  "openServer": "Server öffnen",
+  "openServers": "Serverliste öffnen",
+  "panels": "Dashboard-Panels, die wegfallen: {{list}}",
+  "cancel": "Abbrechen",
+  "confirm": {
+    "disable": "Plugin deaktivieren",
+    "remove": "Plugin entfernen"
+  },
+  "anyway": {
+    "disable": "Trotzdem deaktivieren",
+    "remove": "Trotzdem entfernen"
+  },
+  "done": {
+    "disable": "{{name}} deaktiviert",
+    "remove": "{{name}} entfernt"
+  },
+  "unreadable": "Es konnte nicht gelesen werden, was dieses Plugin nutzt. Möglicherweise hängt noch etwas davon ab.",
+  "retry": "Erneut versuchen"
+}

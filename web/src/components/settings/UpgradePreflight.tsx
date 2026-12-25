@@ -17,6 +17,7 @@ import { CopyCommand } from './CopyCommand'
 import { ReleaseNotes } from './ReleaseNotes'
 import { UpgradeCheckRow } from './UpgradeCheckRow'
 import { EdgeUpdateGuidance } from './EdgeUpdateGuidance'
+import { isHeldByRunningWork } from '../../queries/runningWork'
 
 // Shows the age of the last control plane backup, with the same staleness rule as the dashboard card.
 function BackupAgeRow({ hasBackupFix }: { hasBackupFix: boolean }) {
@@ -153,7 +154,7 @@ export function UpgradePreflight({
             : t('preflight.verdictNoGo', { count: data.blockers?.length ?? 0 })}
         </p>
       ) : null}
-      {data.waiting ? (
+      {data.waiting && !isHeldByRunningWork(data) ? (
         <p className="text-sm text-muted-foreground">
           {t('preflight.waiting')}
         </p>

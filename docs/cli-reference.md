@@ -61,7 +61,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `cdn` | overview |
 | `certs` | budget, calendar, ct, digest, export, hooks, internal-ca, library, rotate, served, trust |
 | `changelog` |  |
-| `channels` | commands, create, delete, deliveries, list, quiet-hours, test, update |
+| `channels` | commands, create, delete, deliveries, kinds, list, quiet-hours, test, update |
 | `cleanup` | list, mode, preview, run, runs |
 | `cloud` | account-probe, accounts, aws, aws-control-identity, connect, connection, doctor, grants, instances, oracle, spend |
 | `cloudflare` | access, activity, analytics, cache, certs, connect, disconnect, dns, drift, grants, inventory, overview, pages, protect, protect-confirm, r2, registrar, roll, scopes, status, sync, test, tokens, tunnels, workers, zone, zone-favicon, zones |
@@ -167,7 +167,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `pairings` | list, revoke |
 | `pipelines` | approve, artifacts, cache, cache-volumes, cancel, checks, delete, filters-preview, fix-request, fixes, get, graph-preview, import, insights, list, logs, oidc, project, run, run-local, runs, save, scoped, sync, templates, tests, triggers, validate |
 | `pitr` | base-backups, disable, enable, oplog, restore, restores, status |
-| `plugins` | approve, disable, dns-provider, enable, inspect, install, install-jobs, list, marketplace, orphans, remove, restart, run, show, test, trust, uninstall, upgrade |
+| `plugins` | approve, config, dev, disable, dns-provider, enable, inspect, install, install-jobs, list, logs, marketplace, orphans, outdated, remove, restart, run, show, test, trust, uninstall, update, upgrade |
 | `policy` | check, list, set |
 | `policy-tools` | match, preview, render, validate, versions |
 | `port-forward` |  |
@@ -540,7 +540,7 @@ levelrail-cli apps stop <name> [flags]
 levelrail-cli apps keep <name> [flags]
 levelrail-cli apps maintenance show|clear <app> [flags]
 levelrail-cli apps maintenance set <app> [--title T] [--message M] [--until TIME | --for DUR] [--retry-after DUR] [--max-duration DUR] [--bypass IPS] [--no-health-bypass] [flags]
-levelrail-cli apps start <name> [flags]
+levelrail-cli apps start <name> [--release-changes [--yes]] [flags]
 levelrail-cli apps scale <name> [--replicas N] [--strategy rolling|recreate|blue-green] [--memory 512Mi] [--cpu 0.5] [--swap-memory 1Gi] [--cpuset-cpus 0-1] [--size small] [flags]
 levelrail-cli apps scale <name> web=2 worker=1 [flags]
 levelrail-cli apps group <name> [flags]
@@ -1500,6 +1500,22 @@ levelrail-cli vault disconnect [flags]
 ```
 Configures resolving app secrets live from an external HashiCorp Vault, as an alternative to the platform's own envelope encrypted storage. The credential is stored encrypted and never shown back; `role_id` is echoed on `get`. `disconnect` disables and forgets the stored credential.
 
+## Publishing plugins
+
+`plugins dev` makes and publishes a plugin offline, with no server and no login. The full walkthrough is in [publishing plugins](/plugin-publishing).
+
+```bash
+levelrail-cli plugins dev init NAME --kind KIND [--dir DIR]
+levelrail-cli plugins dev validate [FILE] [--json]
+levelrail-cli plugins dev keygen --out FILE
+levelrail-cli plugins dev sign FILE --key FILE [--out SIG]
+levelrail-cli plugins dev verify FILE --public-key KEY [--signature SIG]
+levelrail-cli plugins dev index build --out DRAFT
+levelrail-cli plugins dev index add DRAFT --manifest FILE --signature SIG --public-key KEY --manifest-url URL
+levelrail-cli plugins dev index sign DRAFT --key ROOTKEY --out FILE [--sequence N]
+levelrail-cli plugins dev index verify FILE --public-key KEY
+```
+
 ## Channels
 
 ```
@@ -1508,6 +1524,7 @@ levelrail-cli channels create --name NAME --kind KIND --notify-url URL [flags]
 levelrail-cli channels update <id> [--name NAME] [--notify-url URL] [--disabled] [flags]
 levelrail-cli channels delete <id> [flags]
 levelrail-cli channels test <id> [flags]
+levelrail-cli channels kinds [flags]
 levelrail-cli channels deliveries <id> [flags]
 levelrail-cli channels quiet-hours <id> [--start HH:MM --end HH:MM [--timezone Z] | --clear]
 levelrail-cli channels commands <id> [--conversation C [--allow APPS] [--remove APPS] [--confirm PLAN]]

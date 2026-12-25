@@ -210,7 +210,7 @@ func (r *PITRRunner) destructivePhase(ctx context.Context, databaseName, contain
 		return err
 	}
 
-	safety, err := takeSafetyCopy(ctx, r.Runtime, dataVolumeName)
+	safety, err := takeSafetyCopy(ctx, r.Runtime, dataVolumeName, "")
 	if err != nil {
 		return fmt.Errorf("keep a copy of volume %q before restoring, nothing was changed: %w", dataVolumeName, err)
 	}

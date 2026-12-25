@@ -179,6 +179,34 @@ func TestNapKeepsFixedPortAppsDeep(t *testing.T) {
 	}
 }
 
+type unreadableRelease struct {
+	ReleasedStore
+	ReleasedSealer
+	rec store.ReleasedRecord
+}
+
+func (u unreadableRelease) GetReleasedRecord(context.Context, string) (*store.ReleasedRecord, error) {
+	return &u.rec, nil
+}
+
+func (unreadableRelease) OpenReleased(context.Context, string, func() ([]byte, error)) (store.ReleasedSettings, error) {
+	return store.ReleasedSettings{}, store.ErrReleasedSettingsUnreadable
+}
+
+func TestNapSurvivesUnreadableReleasedSettings(t *testing.T) {
+	st, rt, c := nappingApp(t)
+	reconcileOK(t, c)
+	before := onlyContainer(t, rt)
+	u := unreadableRelease{rec: store.ReleasedRecord{ServiceName: "web", ReleaseKey: st.svc.ReleaseKey(), RestartNonce: st.svc.RestartNonce}}
+	WithReleasedSettings(u, u, func(context.Context, string) (bool, error) { return true, nil })(c)
+	st.svc.Env, st.svc.EnvDirty = map[string]string{"A": "waiting"}, true
+
+	reconcileOK(t, c)
+	if got := onlyContainer(t, rt); got.ID != before.ID || !got.Paused || !strings.HasPrefix(st.state, store.NapNappedPrefix) {
+		t.Fatalf("container = %+v, state = %q, want the nap kept", got, st.state)
+	}
+}
+
 // midPauseRuntime pauses the container for a backup on the Nth inspect, after the pass began.
 type midPauseRuntime struct {
 	*napFakeRuntime

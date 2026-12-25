@@ -1,0 +1,54 @@
+{
+  "title": {
+    "disable": "Desativar {{name}}?",
+    "remove": "Remover {{name}}?"
+  },
+  "subtitle": {
+    "disable": "O plugin é parado e mantém a aprovação.",
+    "remove": "O plugin é parado e excluído."
+  },
+  "loading": "Verificando o que o usa",
+  "none": "Nada encontrado que use este plugin.",
+  "notChecked": "Não foi possível verificar: {{list}}",
+  "source": {
+    "channels": "canais de notificação",
+    "rules": "regras de alerta",
+    "deploy_targets": "avisos de deploy",
+    "routes": "rotas de alerta",
+    "on_call": "escalas de plantão",
+    "dns": "configuração de DNS",
+    "servers": "servidores",
+    "panels": "painéis do dashboard"
+  },
+  "channel": "O canal {{name}} para de entregar",
+  "channelOff": "Canal {{name}} (desligado)",
+  "move": "Mover para outro canal",
+  "rule": "Regra de alerta {{name}} de {{app}}",
+  "deploy": "Avisos de deploy de {{app}}",
+  "route": "Rota de alerta {{name}}",
+  "onCall": "Escala de plantão {{name}}",
+  "onCallNote": "Mover o canal não altera as escalas de plantão. Edite-as em Plantão.",
+  "deviceLogin": "Avisos de aprovação de login",
+  "inlineRule": "A regra de alerta {{name}} de {{app}} envia por este plugin. Atribua outro canal.",
+  "dns": "Os registros DNS são gravados por este plugin.",
+  "useBuiltinDns": "Usar DNS integrado",
+  "server": "O servidor {{name}} foi criado por este plugin, {{status}}, confirmado pela última vez {{at}}. Exclua-o primeiro ou mantenha o plugin.",
+  "openServer": "Abrir servidor",
+  "openServers": "Abrir servidores",
+  "panels": "Painéis que deixam de existir: {{list}}",
+  "cancel": "Cancelar",
+  "confirm": {
+    "disable": "Desativar plugin",
+    "remove": "Remover plugin"
+  },
+  "anyway": {
+    "disable": "Desativar mesmo assim",
+    "remove": "Remover mesmo assim"
+  },
+  "done": {
+    "disable": "{{name}} desativado",
+    "remove": "{{name}} removido"
+  },
+  "unreadable": "Não foi possível ler o que usa este plugin, então algo ainda pode depender dele.",
+  "retry": "Tentar novamente"
+}

@@ -1,0 +1,57 @@
+{
+  "title": "外部イメージ",
+  "description": "各アプリが実行しているイメージがレジストリにまだ存在するか、コピーを保持しているかを示します。",
+  "keep": "コピーを保持",
+  "keepFor": "{{app}} のイメージのコピーを保持",
+  "checkNow": "今すぐ確認",
+  "checking": "確認中...",
+  "close": "閉じる",
+  "kept": "保持済み",
+  "copies": "保持しているコピー",
+  "more": "さらに {{count}} 件表示",
+  "goneSummary": "{{total}} 件中 {{gone}} 件のイメージがレジストリから消えています。このサーバーに残っているうちにコピーを保持してください。",
+  "skipped": "{{count}} 件は再確認しませんでした(最近確認済み、またはレジストリの制限)。",
+  "columns": {
+    "app": "アプリ",
+    "image": "イメージ",
+    "source": "取得元",
+    "state": "状態",
+    "copy": "コピー"
+  },
+  "state": {
+    "available": "利用可能",
+    "moved": "タグが移動",
+    "gone": "消失",
+    "not_allowed": "アクセス不可",
+    "rate_limited": "レート制限",
+    "not_checked": "未確認"
+  },
+  "status": {
+    "ready": "準備完了",
+    "already_kept": "保持済み",
+    "kept": "保持しました",
+    "blocked": "ブロック",
+    "failed": "失敗",
+    "not_found": "見つかりません"
+  },
+  "dialog": {
+    "title": "コピーを保持",
+    "subtitle": "各アプリが実行している正確なイメージを自分のレジストリにコピーします。",
+    "destination": "コピー先",
+    "builtin": "内蔵レジストリ",
+    "planning": "計画を作成中...",
+    "sizeUnknown": "サイズ不明",
+    "total": "{{registry}} に {{size}} をコピーします。",
+    "platform": "このサーバー上のイメージのプラットフォームのみコピーされます。",
+    "done": "{{kept}} 件保持、{{failed}} 件失敗。",
+    "copying": "コピー中..."
+  },
+  "remove": {
+    "title": "保持コピーを削除",
+    "blocked": "削除できません。{{apps}} が必要としています。",
+    "otherApps": "閲覧できないアプリ",
+    "forgetOnly": "記録のみ削除します。イメージはレジストリに残ります。",
+    "deletes": "内蔵レジストリからコピーを削除します。",
+    "confirm": "削除"
+  }
+}

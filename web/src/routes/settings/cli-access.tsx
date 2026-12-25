@@ -22,6 +22,7 @@ import {
 } from '../../queries/deviceAuth'
 import { DeviceAuthRequestTable } from '../../components/DeviceAuthRequestTable'
 import { HelpLink } from '../../components/HelpLink'
+import { ServerAddressNote } from '../../components/ServerAddressNote'
 import { CommandBlock } from '@/components/ui/code-block'
 import { Badge } from '@/components/ui/badge'
 import { Banner } from '@/components/ui/banner'
@@ -40,6 +41,7 @@ import {
 } from '../../components/settingsKit/settingsPage'
 import { useInstanceIdentity } from '../../queries/instance'
 import { cliSnippets } from '../../lib/cliSnippets'
+import { useServerBase } from '../../lib/serverAddress'
 
 interface CliAccessSearch {
   user_code?: string
@@ -90,9 +92,8 @@ function CliAccessPage() {
     () => new Set((ownCliRows ?? []).map((r) => r.token.id)),
     [ownCliRows],
   )
-  // Same origin the dashboard itself is served from: in production the
-  // API and web UI are one embedded binary, so this is the address the CLI needs.
-  const apiUrl = window.location.origin
+  // The CLI runs on another machine, so it needs the lasting address.
+  const { base: apiUrl } = useServerBase()
   const [installOS, setInstallOS] = useState(defaultInstallOS)
 
   return (
@@ -214,6 +215,7 @@ function CliAccessPage() {
                   description={t('cliAccessPage.steps.point.body')}
                 >
                   <CommandBlock code={`export APP_API_URL=${apiUrl}`} />
+                  <ServerAddressNote />
                 </FormSection>
                 <FormSection
                   step={3}

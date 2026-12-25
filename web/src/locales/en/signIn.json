@@ -327,7 +327,7 @@
     "label": "Other ways to sign in",
     "code": "Use a code",
     "terminal": "Use your terminal",
-    "terminalNeeds": "Works only if the CLI is already signed in to this server.",
+    "terminalNeeds": "Run on your own computer, where the CLI is already signed in to this server.",
     "terminalOpens": "A browser tab opens, signed in.",
     "terminalFallback": "CLI not signed in yet? Sign it in:",
     "noEmail": "Email is not set up here, so a sign-in code only reaches a dashboard that is already signed in. Otherwise use your password, your terminal or the server host.",

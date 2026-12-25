@@ -40,6 +40,9 @@ const functionsUsage = `Usage:
   %[1]s functions triggers enqueue <name> [--path /] [--method POST] [--data BODY]   async call with retries
   %[1]s functions triggers dead-letters [--function <name>]   calls that ran out of retries
   %[1]s functions triggers retry <id> | discard <id>
+  %[1]s functions queue status <name>             how many calls wait and why
+  %[1]s functions queue release|retry|skip <name>   send waiting calls, retry given up ones (--yes), or skip the oldest
+  %[1]s functions queue drop <name> [--yes]       give up all waiting calls
 
 A function is an app (a handler repo built with Railpack, or an image) that sleeps when idle and starts on the next
 request. A request that arrives while it is asleep waits for the cold start
@@ -71,6 +74,8 @@ func runFunctions(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runFunctionsDev(prog, args[1:], stdout, stderr)
 	case "kv":
 		return runFunctionsKV(prog, args[1:], stdout, stderr, lookupEnv)
+	case "queue":
+		return runFunctionsQueue(prog, args[1:], stdout, stderr, lookupEnv)
 	case "triggers":
 		return runFunctionsTriggers(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploy", "list", "invoke", "delete", "invocations":

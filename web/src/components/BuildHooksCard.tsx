@@ -24,6 +24,7 @@ import {
   type BuildHook,
 } from '../queries/buildHooks'
 import { formatDateTime } from '@/lib/formatDate'
+import { serverUrl, useServerBase } from '../lib/serverAddress'
 
 const NAME_SUGGESTIONS = ['cms', 'cron'] as const
 
@@ -102,9 +103,8 @@ export function BuildHooksCard({ appName }: { appName: string }) {
     void copyText(url, undefined, { title: t('buildHooks.toast.copied') })
   }
 
-  const revealedUrl = revealed?.path
-    ? `${window.location.origin}${revealed.path}`
-    : ''
+  const { base } = useServerBase()
+  const revealedUrl = revealed?.path ? serverUrl(base, revealed.path) : ''
 
   return (
     <Card>

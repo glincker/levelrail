@@ -1,0 +1,64 @@
+{
+  "title": "Job-Zustand",
+  "summary_zero": "Kein Job braucht eine Änderung.",
+  "summary_one": "{{count}} Job hat Limits oder Zeiten, die Sie prüfen sollten.",
+  "summary_other": "{{count}} Jobs haben Limits oder Zeiten, die Sie prüfen sollten.",
+  "review": "Prüfen",
+  "allApps": "Alle Apps",
+  "dialogTitleApp": "Job-Zustand von {{app}}",
+  "dialogTitleAll": "Job-Zustand aller Apps",
+  "dialogSubtitle": "Vorschläge stammen nur aus aufgezeichneten Läufen. Eine Änderung braucht mindestens {{count}} davon und gilt ab dem nächsten Lauf.",
+  "loading": "Laufverlauf wird gelesen...",
+  "allFit": "Die aufgezeichneten Läufe zeigen nichts, was zu ändern wäre.",
+  "basis": "Grundlage: {{count}} aufgezeichnete Läufe seit {{since}}, 95 % waren nach {{p95}} fertig.",
+  "declared": "Dieser Job ist in app.yaml deklariert. Ändern Sie ihn dort.",
+  "apply": "Anwenden",
+  "applyAndRun": "Anwenden und jetzt ausführen",
+  "undo": "Rückgängig",
+  "runStarted": "Ein Lauf wurde gestartet.",
+  "mib": "{{value}} MiB",
+  "defaultTimeout": "Standard ({{value}})",
+  "off": "aus",
+  "policy": {
+    "allow": "Überlappung erlauben",
+    "forbid": "Überspringen, solange er läuft",
+    "replace": "Laufenden ersetzen",
+    "queue": "Einreihen",
+    "queue-one": "Einen einreihen"
+  },
+  "field": {
+    "timeout_seconds": "Zeitlimit",
+    "concurrency_policy": "Überlappende Läufe",
+    "memory_limit_mb": "Speicherlimit",
+    "warn_after_seconds": "Warnen ab Dauer"
+  },
+  "finding": {
+    "out_of_memory": "Die Laufzeitumgebung hat diesen Job wegen zu hohen Speicherverbrauchs beendet ({{kills}} Mal zuletzt).",
+    "never_finishes": "Er lief ins Zeitlimit ({{timeouts}} Mal) und kam nie in die Nähe eines Abschlusses, mehr Zeit hilft also kaum.",
+    "timeout_too_short": "Er kann fertig werden, wurde aber vom Zeitlimit gestoppt ({{timeouts}} Mal). Der längste erfolgreiche Lauf dauerte {{longest}}.",
+    "longer_than_interval": "Ein Lauf dauert meist {{median}} und damit länger als bis zum nächsten fälligen Start.",
+    "overlaps_itself": "Läufe starteten, während der vorige noch lief ({{overlaps}} Mal).",
+    "slower_than_before": "Neuere Läufe dauern {{percent}} % länger als ältere.",
+    "no_warning_set": "Für ungewöhnlich lange Läufe ist keine Warnung gesetzt."
+  },
+  "note": {
+    "too_few_runs": "Zu wenige aufgezeichnete Läufe für einen Vorschlag.",
+    "check_output": "Sehen Sie sich die Ausgabe des letzten Laufs an.",
+    "at_timeout_ceiling": "Das Zeitlimit ist bereits am Maximum des Servers.",
+    "app_limit": "Der Job teilt sich das Speicherlimit der App. Ändern Sie das Limit an der App.",
+    "server_memory_unknown": "Die Speichergröße des Servers ist unbekannt, daher wird kein Limit vorgeschlagen.",
+    "at_server_limit": "Das Limit ist bereits so hoch, wie ein Job auf diesem Server belegen darf.",
+    "choose_interval": "Ein längeres Intervall wählen Sie selbst."
+  },
+  "status": {
+    "applied": "Geändert.",
+    "would_apply": "Würde geändert.",
+    "changed": "Übersprungen, der Job wurde seit der Prüfung geändert.",
+    "refused": "Abgelehnt.",
+    "not_found": "Job nicht gefunden.",
+    "invalid": "Keine gültige Änderung.",
+    "failed": "Die Änderung ist fehlgeschlagen."
+  },
+  "rowFailed": "Der Laufverlauf dieses Jobs konnte nicht gelesen werden.",
+  "truncated": "Nicht alle Jobs sind aufgeführt. Öffnen Sie eine App, um ihre Jobs zu sehen."
+}

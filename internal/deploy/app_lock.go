@@ -24,6 +24,9 @@ func LockReason(ctx context.Context, r AppLockReader, app string) string {
 	if p == nil {
 		return ""
 	}
+	if p.Held {
+		return p.Reason
+	}
 	return "app is protected: " + p.Reason
 }
 

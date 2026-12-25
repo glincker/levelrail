@@ -7,6 +7,8 @@ import "net/http"
 // command follows console exec access: AbilityRoot plus the app's exec setting.
 // Patterns stay literal so the authz matrix and API reference can read them.
 func (rt *Router) registerJobRoutes(mux *http.ServeMux) {
+	rt.registerJobHealthRoutes(mux)
+
 	mux.HandleFunc("POST /api/v1/jobs/runs", rt.requireAbilityForResource(AbilityRoot, oneShotAppFromBody, rt.handleStartOneShotJob))
 	mux.HandleFunc("GET /api/v1/jobs/runs/{id}", rt.requireAbilityForResource(AbilityRead, rt.oneShotAppFromID, rt.handleGetOneShotJob))
 	mux.HandleFunc("POST /api/v1/jobs/runs/{id}/cancel", rt.requireAbilityForResource(AbilityRoot, rt.oneShotAppFromID, rt.handleCancelOneShotJob))

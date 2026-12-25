@@ -20,6 +20,10 @@ func runAppsGitSource(prog string, args []string, stdout, stderr io.Writer, look
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, appsGitSourceUsage(prog))
 		return exitOK
+	case "health":
+		return runAppsGitSourceHealth(prog, args[1:], stdout, stderr, lookupEnv)
+	case "repoint":
+		return runAppsGitSourceRepoint(prog, args[1:], stdout, stderr, lookupEnv)
 	case "validate":
 		return runAppsGitSourceValidate(prog, args[1:], stdout, stderr, lookupEnv)
 	case "detect":
@@ -71,6 +75,8 @@ func appsGitSourceUsage(prog string) string {
   %[1]s apps git-source deploy <name> [--branch B] [flags]              build and deploy the connected branch now
   %[1]s apps git-source set <name> --build-type T --dockerfile P --base-directory D   change only the build settings
   %[1]s apps git-source set <name> --build-type static [--build-command C --publish-dir D | --infer-build]   build a static site, then serve it
+  %[1]s apps git-source health [--app <name>] [flags]                   apps whose repository or branch is broken
+  %[1]s apps git-source repoint --from URL --to URL [--branch old=new] [--yes]   move apps to a new address
   %[1]s apps git-source validate <name> [flags]                         check repo access with the deploy credential and show the fix
   %[1]s apps git-source detect <name> [--apply|--package <dir>] [flags] list Dockerfiles, build roots and workspace packages
   %[1]s apps git-source affected <name> --files a,b [flags]             dry run: which packages a change would redeploy

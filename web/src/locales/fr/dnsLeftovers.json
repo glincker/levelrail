@@ -1,0 +1,38 @@
+{
+  "find": "Chercher les enregistrements restants",
+  "checking": "Lecture de la zone et de vos domaines.",
+  "failed": "Vérification impossible : {{error}}",
+  "title": "Enregistrements restants",
+  "summary_one": "{{count}} enregistrement d'adresse sur {{total}} pointe ici ou vers rien et ne sert rien.",
+  "summary_many": "{{count}} enregistrements d'adresse sur {{total}} pointent ici ou vers rien et ne servent rien.",
+  "summary_other": "{{count}} enregistrements d'adresse sur {{total}} pointent ici ou vers rien et ne servent rien.",
+  "addressUnknown": "Aucune adresse publique n'est connue pour ce serveur : aucun enregistrement n'est signalé comme pointant ici.",
+  "select": "Sélectionner {{name}} {{type}}",
+  "inUse": "Utilisés : {{count}}.",
+  "elsewhere": "Pointant ailleurs : {{count}}.",
+  "delete": "Supprimer la sélection ({{count}})",
+  "reason": {
+    "nothing_serves": "Pointe vers ce serveur, mais Levelrail ne sert pas ce nom. Un autre programme ici peut encore l'utiliser.",
+    "target_missing": "Sa cible n'est pas dans cette zone. Non proposé, car les fournisseurs peuvent servir ces noms hors de leurs enregistrements."
+  },
+  "dialog": {
+    "title_one": "Supprimer {{count}} enregistrement",
+    "title_many": "Supprimer {{count}} enregistrements",
+    "title_other": "Supprimer {{count}} enregistrements",
+    "lead": "Ces enregistrements et valeurs sont supprimés chez votre fournisseur DNS. Ceux qui ont changé ou sont utilisés sont ignorés.",
+    "backup": "Une copie de la zone (JSON) est d'abord enregistrée. En cas d'échec, rien n'est supprimé.",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "confirm": "Supprimer"
+  },
+  "result": {
+    "deleted": "Supprimé",
+    "changed": "Ignoré, la valeur a changé",
+    "not_leftover": "Ignoré, n'est plus un reste",
+    "not_found": "Déjà absent",
+    "failed": "Échec",
+    "not_attempted": "Non tenté"
+  },
+  "notChecked": "Non vérifié : tous les comptes DNS ne sont pas lisibles, rien n'est donc proposé.",
+  "zoneIsBase": "Les noms automatiques sont créés sous toute cette zone, chaque nom compte donc comme utilisé."
+}

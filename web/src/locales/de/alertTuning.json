@@ -1,0 +1,86 @@
+{
+  "tab": "Feinabstimmung",
+  "loading": "Alarmregeln werden geprüft",
+  "retry": "Erneut versuchen",
+  "intro": "Geprüfte Regeln der letzten {{days}} Tage: {{checked}}. Ohne deine Bestätigung ändert sich nichts.",
+  "applySelected": "Auswahl prüfen ({{total}})",
+  "limitFor": "{{limit}} für {{wait}}",
+  "empty": {
+    "title": "Keine Regel braucht eine Anpassung",
+    "body": "Hier erscheinen Regeln, die zu oft auslösen, keine Daten bekommen oder immer stummgeschaltet sind."
+  },
+  "finding": {
+    "target_gone": "Ziel existiert nicht mehr",
+    "always_muted": "Immer stumm",
+    "no_data": "Keine Daten",
+    "no_channel": "Benachrichtigt niemanden",
+    "flapping": "Wechselhaft",
+    "noisy": "Zu laut"
+  },
+  "reason": {
+    "target_gone": "Die App oder der Server dieser Regel existiert nicht mehr, sie kann also nie auslösen.",
+    "always_muted": "In den letzten {{days}} Tagen war sie bei jedem Auslösen stummgeschaltet: {{total}} Alarme, von denen niemand erfuhr.",
+    "no_data": "Die überwachte Metrik hat zuletzt keine Daten geliefert, daher kann die Regel nicht auslösen.",
+    "no_channel": "Diese Regel hat weder Kanal noch Route, daher erfährt niemand davon.",
+    "flapping": "In den letzten {{days}} Tagen wechselte sie oft zwischen ausgelöst und behoben. Auslösungen: {{total}}.",
+    "noisy": "In den letzten {{days}} Tagen löste sie öfter aus als deine Lärmgrenze erlaubt. Auslösungen: {{total}}."
+  },
+  "row": {
+    "select": "{{name}} auswählen",
+    "suggest": "{{old}} auf {{new}} ändern. Auslösungen: vorher {{now}}, danach {{then}}.",
+    "suggestAtLeast": "{{old}} auf {{new}} ändern. Auslösungen: vorher mindestens {{now}}, danach mindestens {{then}}.",
+    "lastFired": "Zuletzt ausgelöst {{date}}",
+    "apply": "Änderung prüfen",
+    "endMute": "Stummschaltung beenden",
+    "remove": "Regel entfernen",
+    "showChart": "Frühere Auslösungen zeigen",
+    "hideChart": "Frühere Auslösungen ausblenden",
+    "setChannel": "Kanal festlegen",
+    "look": "Ursache ansehen"
+  },
+  "chart": {
+    "now": "Grenze jetzt: {{limit}}",
+    "then": "Neue Grenze: {{limit}}",
+    "summary": "Auslösungen in den letzten {{days}} Tagen: {{now}} mit der jetzigen Grenze, {{then}} mit der neuen.",
+    "summaryAtLeast": "Auslösungen in den letzten {{days}} Tagen: mindestens {{now}} mit der jetzigen Grenze, mindestens {{then}} mit der neuen. Ältere Messwerte sind Durchschnitte."
+  },
+  "rule": {
+    "testing": "Test mit vergangenen Daten läuft",
+    "would": "Hätte in den letzten {{days}} Tagen ausgelöst: {{total}} Mal",
+    "wouldAtLeast": "Hätte in den letzten {{days}} Tagen ausgelöst: mindestens {{total}} Mal",
+    "cannotTest": "Das lässt sich nicht testen, es gibt keine gespeicherten Messwerte."
+  },
+  "confirm": {
+    "set_limit": {
+      "title": "Diese Grenzen ändern?",
+      "body": "Die Regeln nutzen die neuen Grenzen ab der nächsten Prüfung. Du kannst das rückgängig machen.",
+      "button": "Grenzen ändern"
+    },
+    "end_mute": {
+      "title": "Stummschaltung von {{name}} beenden?",
+      "body": "Die Alarme benachrichtigen sofort wieder.",
+      "button": "Stummschaltung beenden"
+    },
+    "remove": {
+      "title": "{{name}} entfernen?",
+      "body": "Die Regel wird gelöscht und prüft nicht mehr. Frühere Alarme bleiben im Verlauf. Das lässt sich nicht rückgängig machen.",
+      "button": "Regel entfernen"
+    },
+    "broad": "Diese Stummschaltung deckt auch andere Alarme ab. Auch sie benachrichtigen wieder.",
+    "oldNew": "{{old}} → {{new}}"
+  },
+  "result": {
+    "applied": "{{applied}} von {{total}} geändert",
+    "undone": "Rückgängig gemacht: {{applied}} von {{total}}",
+    "undo": "Rückgängig"
+  },
+  "status": {
+    "changed": "Wurde inzwischen geändert. Bitte erneut prüfen.",
+    "refused": "Dir fehlen die Rechte für diese Änderung.",
+    "not_found": "Existiert nicht mehr.",
+    "invalid": "Diese Änderung ist für diese Regel nicht möglich.",
+    "failed": "Konnte nicht gespeichert werden. Versuche es erneut.",
+    "would_apply": "Bereit zur Änderung.",
+    "applied": "Geändert."
+  }
+}

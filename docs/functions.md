@@ -227,6 +227,42 @@ at least once: the function gets `X-Function-Invocation` (stable id) and
 Not yet verified on a real host. Request bodies are stored in the control plane
 database until delivered, so do not queue secrets you would not keep there.
 
+### One function does not hold up the others
+
+Queued calls are sent per function. A function uses at most one queue worker at a
+time by default, and one worker stays free for the others.
+
+Calls are held, in the order they arrived and without using up tries, while the
+function is stopped, over its spend limit, being deployed, or on an offline
+server. A sleeping function is not held: a call wakes it. After three timeouts in
+a row, delivery pauses and one call is tried every five minutes.
+
+Held calls are not kept for ever. A call that has waited more than 72 hours is
+moved to the dead letters and says why. So are the oldest ones beyond
+`functions.queue_held_max`, when you set it below the queue limit. A deploy or a
+short pause after timeouts gives nothing up. Deleting a function removes its
+calls, so a new one with the same name never receives them.
+
+`queue retry` asks for `--yes`, sends what it showed, leaves out calls a person
+skipped or dropped, and stops when the queue is full.
+
+```bash
+levelrail-cli functions queue status hello    # how many wait and why
+levelrail-cli functions queue release hello   # send now, ends a timeout pause
+levelrail-cli functions queue skip hello      # give up the oldest waiting call
+levelrail-cli functions queue drop hello --yes
+levelrail-cli functions queue retry hello     # queue the given up calls again
+```
+
+The dashboard shows the same on the function's overview and under Triggers, with
+a button to start a stopped function. Agent tokens can read the status but cannot
+change the queue. Request bodies are never shown in these lists.
+
+The limits are runtime settings and apply live: `functions.queue_per_function`,
+`functions.queue_held_max`, `functions.queue_hold_max_age`,
+`functions.queue_pause_after_timeouts`, `functions.queue_probe_interval` and
+`functions.queue_attention_after`.
+
 ## What a caller sees
 
 When the function is asleep, the first request is held while the container
