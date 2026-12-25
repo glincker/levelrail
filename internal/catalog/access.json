@@ -58,7 +58,6 @@
  "linkding": {"kind": "generated", "service": "linkding", "username_env": "LD_SUPERUSER_NAME", "password_env": "LD_SUPERUSER_PASSWORD", "source": "https://linkding.link/options/"},
  "linkwarden": {"kind": "first_visitor", "service": "linkwarden", "source": "https://docs.linkwarden.app/self-hosting/environment-variables"},
  "listmonk": {"kind": "generated", "service": "listmonk", "path": "/admin", "username_env": "LISTMONK_ADMIN_USER", "password_env": "LISTMONK_ADMIN_PASSWORD", "source": "https://listmonk.app/docs/installation/"},
- "martin": {"kind": "none", "service": "martin", "path": "/catalog", "source": "https://maplibre.org/martin/"},
  "matomo": {"kind": "first_visitor", "service": "matomo", "source": "https://matomo.org/faq/on-premise/installing-matomo/"},
  "mattermost": {"kind": "first_visitor", "service": "mattermost", "source": "https://docs.mattermost.com/end-user-guide/collaborate/learn-about-roles.html"},
  "mealie": {"kind": "default", "service": "mealie", "username": "changeme@example.com", "password": "MyPassword", "source": "https://docs.mealie.io/documentation/getting-started/installation/installation-checklist/"},

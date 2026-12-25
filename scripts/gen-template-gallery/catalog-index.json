@@ -41782,11 +41782,11 @@
    "id": "kiwix",
    "aliases": [],
    "name": "Kiwix",
-   "slogan": "Serves offline copies of Wikipedia and other sites from a ZIM file that it downloads on start.",
-   "description": "Serves offline copies of Wikipedia and other sites from a ZIM file that it downloads on start.",
+   "slogan": "Serves offline copies of Wikipedia and other sites from ZIM files, with an optional download on first start.",
+   "description": "Serves offline copies of Wikipedia and other sites from ZIM files, with an optional download on first start.",
    "first_run": [
-    "The first start downloads the ZIM file you chose, so the site answers only when the download is done.",
-    "The file is downloaded again on every restart. Pick a file that fits your disk and connection."
+    "Without a ZIM file address the library starts empty. Set the address and redeploy to add content.",
+    "The download happens once, before the site answers. If it fails, the library starts empty and the logs say why."
    ],
    "category": "Applications",
    "tags": [
@@ -41827,14 +41827,14 @@
     }
    ],
    "memory_mib": 256,
-   "needs_config": true,
+   "needs_config": false,
    "install": {
     "kind": "install",
     "fields": [
      {
       "key": "ZIM_URL",
       "label": "ZIM file address",
-      "required": true,
+      "required": false,
       "default_kind": "none"
      }
     ]
@@ -41854,27 +41854,13 @@
    "env": [
     {
      "service": "kiwix",
-     "name": "DOWNLOAD",
-     "kind": "required"
-    },
-    {
-     "service": "kiwix",
-     "name": "PORT",
+     "name": "ZIM_URL",
      "kind": "preset"
     }
    ],
    "requirements": {
     "level": "standard",
     "findings": [
-     {
-      "code": "required_secrets",
-      "severity": "info",
-      "services": [
-       "kiwix"
-      ],
-      "detail": "DOWNLOAD",
-      "message": "You must provide one or more secrets before it can deploy"
-     },
      {
       "code": "persistent_data",
       "severity": "info",
@@ -41889,10 +41875,6 @@
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
-     },
-     {
-      "code": "secret_masking",
-      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "volume_backups",
@@ -50533,119 +50515,6 @@
      {
       "code": "volume_backups",
       "label": "Named volumes can be backed up and restored"
-     },
-     {
-      "code": "health_gated_deploy",
-      "label": "Deploys are gated on the health check before traffic switches"
-     },
-     {
-      "code": "rollback",
-      "label": "One-step rollback to the previous revision"
-     },
-     {
-      "code": "exposure_report",
-      "label": "Exposure report shows what is reachable from outside"
-     },
-     {
-      "code": "firewall",
-      "label": "Host firewall rules managed for published ports"
-     }
-    ]
-   }
-  },
-  {
-   "id": "martin",
-   "aliases": [],
-   "name": "Martin",
-   "slogan": "A map tile server that turns the tables of your own PostGIS database into vector tiles.",
-   "description": "A map tile server that turns the tables of your own PostGIS database into vector tiles.",
-   "first_run": [
-    "Open /catalog on the address to list the tile sources found in your database.",
-    "Martin has no login. Anyone who can open the address can read the published tables, so use a database user that sees only those."
-   ],
-   "category": "Developer Tools",
-   "tags": [
-    "maps",
-    "tiles",
-    "postgis",
-    "gis"
-   ],
-   "status": "active",
-   "source_repo": "https://github.com/maplibre/martin",
-   "documentation_url": "https://maplibre.org/martin/",
-   "license": {
-    "spdx": "MIT OR Apache-2.0",
-    "class": "permissive",
-    "url": "https://github.com/maplibre/martin/blob/HEAD/LICENSE-MIT"
-   },
-   "hosted_use": "allowed",
-   "listing": {
-    "by": "community"
-   },
-   "trust": {
-    "level": "listed"
-   },
-   "arch": {
-    "amd64": "unknown",
-    "arm64": "unknown"
-   },
-   "images": [
-    {
-     "service": "martin",
-     "image": "ghcr.io/maplibre/martin",
-     "tag": "2.1.0",
-     "source_class": "upstream",
-     "signed": null,
-     "provenance": false,
-     "sbom": false,
-     "non_root": false
-    }
-   ],
-   "memory_mib": 256,
-   "needs_config": true,
-   "install": {
-    "kind": "install",
-    "fields": [
-     {
-      "key": "POSTGIS_URL",
-      "label": "PostGIS database URL",
-      "required": true,
-      "default_kind": "none"
-     }
-    ]
-   },
-   "services": [
-    {
-     "name": "martin",
-     "image": "ghcr.io/maplibre/martin:2.1.0",
-     "ports": [
-      3000
-     ],
-     "volumes": []
-    }
-   ],
-   "env": [],
-   "requirements": {
-    "level": "standard",
-    "findings": [
-     {
-      "code": "required_secrets",
-      "severity": "info",
-      "services": [
-       "martin"
-      ],
-      "detail": "command[0]",
-      "message": "You must provide one or more secrets before it can deploy"
-     }
-    ],
-    "protections": [
-     {
-      "code": "https_ingress",
-      "label": "Automatic HTTPS and an ingress shield in front of every domain"
-     },
-     {
-      "code": "secret_masking",
-      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
      },
      {
       "code": "health_gated_deploy",

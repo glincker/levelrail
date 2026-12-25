@@ -1,11 +1,11 @@
 ---
 title: "Self-host Kiwix with Docker"
 sidebarTitle: "Kiwix"
-description: "Serves offline copies of Wikipedia and other sites from a ZIM file that it downloads on start."
+description: "Serves offline copies of Wikipedia and other sites from ZIM files, with an optional download on first start."
 "og:url": "https://docs.levelrail.com/self-host/kiwix"
 ---
 
-Serves offline copies of Wikipedia and other sites from a ZIM file that it downloads on start.
+Serves offline copies of Wikipedia and other sites from ZIM files, with an optional download on first start.
 
 This page describes the Levelrail template for Kiwix (Applications). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/kiwix/kiwix-tools/blob/main/docker/server/README.md.
 
@@ -21,8 +21,7 @@ Recommended memory: about 256 MiB.
 
 | Service | Variable | Value |
 | --- | --- | --- |
-| `kiwix` | `DOWNLOAD` | You must provide |
-| `kiwix` | `PORT` | Preset in the template |
+| `kiwix` | `ZIM_URL` | Preset in the template |
 
 Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
 
@@ -32,13 +31,11 @@ Level: **Standard**.
 
 What this template needs:
 
-- You must provide one or more secrets before it can deploy (`kiwix`): DOWNLOAD.
 - Stores data in named volumes (`kiwix`): data.
 
 What Levelrail adds around it:
 
 - Automatic HTTPS and an ingress shield in front of every domain.
-- Secrets are generated, stored encrypted and masked in logs and the UI.
 - Named volumes can be backed up and restored.
 - Deploys are gated on the health check before traffic switches.
 - One-step rollback to the previous revision.
@@ -47,13 +44,12 @@ What Levelrail adds around it:
 
 ## Deploy Kiwix with Levelrail
 
-In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Kiwix. You do not edit the Compose body. Fill in **ZIM file address**, then select **Deploy**.
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Kiwix. Review the Compose body and deploy.
 
 With the CLI:
 
 ```bash
-levelrail-cli templates install kiwix --name my-kiwix \
-  --env ZIM_URL='your-value'
+levelrail-cli templates deploy kiwix --name my-kiwix
 ```
 
 See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.

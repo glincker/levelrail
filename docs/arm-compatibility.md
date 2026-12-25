@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 224 unknown, of 703 templates.
+464 listed, 15 amd64 only, 223 unknown, of 702 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -360,7 +360,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `mariadb` | unknown | not tested |
 | `mariadb-adminer` | unknown | not tested |
 | `marimo` | listed | not tested |
-| `martin` | unknown | not tested |
 | `matomo` | listed | not tested |
 | `matrix-synapse` | listed | not tested |
 | `matrix-synapse-postgres` | listed | not tested |

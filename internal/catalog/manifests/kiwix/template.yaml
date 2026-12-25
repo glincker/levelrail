@@ -1,6 +1,6 @@
 id: kiwix
 name: Kiwix
-description: Serves offline copies of Wikipedia and other sites from a ZIM file that it downloads on start.
+description: Serves offline copies of Wikipedia and other sites from ZIM files, with an optional download on first start.
 icon: books
 category: Applications
 tags: [offline, wikipedia, education, library]
@@ -16,13 +16,13 @@ status: active
 recommended_memory_bytes: 268435456
 first_boot_seconds: 900
 first_run:
-  - The first start downloads the ZIM file you chose, so the site answers only when the download is done.
-  - The file is downloaded again on every restart. Pick a file that fits your disk and connection.
+  - Without a ZIM file address the library starts empty. Set the address and redeploy to add content.
+  - The download happens once, before the site answers. If it fails, the library starts empty and the logs say why.
 env:
   - key: ZIM_URL
     label: ZIM file address
     description: Full address of the ZIM file to serve, copied from https://download.kiwix.org/zim/. File names there carry a date and old ones are removed.
-    required: true
+    required: false
 domains:
   - service: kiwix
     port: 8080

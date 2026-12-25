@@ -605,7 +605,6 @@ export const MISSING_TEMPLATE_LOGOS: readonly string[] = [
   'maintainerr',
   'manyfold',
   'mariadb-adminer',
-  'martin',
   'matterbridge',
   'mazanoke',
   'mcp-inspector',

@@ -2,9 +2,24 @@ services:
     kiwix:
         image: ghcr.io/kiwix/kiwix-serve:4.0.0
         ports: ["8080"]
+        entrypoint: ["/bin/sh", "-c"]
+        command:
+            - |
+              cd /data
+              if [ -n "$$ZIM_URL" ]; then
+                f=$$(basename "$$ZIM_URL")
+                if [ ! -f "$$f" ]; then
+                  if wget -q "$$ZIM_URL" -O "$$f.part"; then mv "$$f.part" "$$f"; else echo "ZIM download failed, check the address"; fi
+                fi
+              fi
+              set -- /data/*.zim
+              if [ ! -f "$$1" ]; then
+                echo '<feed xmlns="http://www.w3.org/2005/Atom"></feed>' > /data/library.xml
+                set -- --library /data/library.xml
+              fi
+              exec kiwix-serve --port=8080 "$$@"
         environment:
-            PORT: "8080"
-            DOWNLOAD: ${SERVICE_PROMPT_ZIM_URL}
+            ZIM_URL: ""
         volumes:
             - data:/data
         healthcheck:
