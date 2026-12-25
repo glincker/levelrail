@@ -167,7 +167,7 @@ func waitPromotedApps(client *Client, rows []apiclient.EnvironmentPromoteApp, pr
 		if r.Status != "promoted" || r.TargetApp == "" {
 			continue
 		}
-		rc := waitForAppRollout(client, r.TargetApp, prior[r.TargetApp], time.Until(deadline), "promotion", stdout, stderr, jsonOut)
+		rc := waitForAppRollout(client, r.TargetApp, prior[r.TargetApp], "", time.Until(deadline), "promotion", stdout, stderr, jsonOut)
 		if rc != exitOK && (worst == exitOK || rc == exitDeployFailed) {
 			worst = rc
 		}

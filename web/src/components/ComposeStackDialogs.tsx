@@ -61,13 +61,13 @@ function RevisionChanges({
     )
   }
   const lines = lineDiff(from.data.compose, to.data.compose)
-  if (lines.length === 0) {
+  if (lines?.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">{t('rollbackDiff.none')}</p>
     )
   }
   const images = imageChanges(from.data.compose, to.data.compose)
-  const added = lines.filter((l) => l.type === 'added').length
+  const added = lines?.filter((l) => l.type === 'added').length ?? 0
   return (
     <div className="grid min-w-0 gap-2 text-sm">
       {images.length > 0 ? (
@@ -83,25 +83,31 @@ function RevisionChanges({
           ))}
         </ul>
       ) : null}
-      <details>
-        <summary className="cursor-pointer text-muted-foreground">
-          {t('rollbackDiff.lines', { added, removed: lines.length - added })}
-        </summary>
-        <pre className="mt-2 max-h-48 overflow-auto rounded-md border border-border bg-muted/30 p-2 font-mono text-xs">
-          {lines.map((line, i) => (
-            <div
-              // Lines repeat and the list never reorders.
-              key={i}
-              className={
-                line.type === 'added' ? 'text-tone-success' : 'text-tone-danger'
-              }
-            >
-              {line.type === 'added' ? '+ ' : '- '}
-              {line.text}
-            </div>
-          ))}
-        </pre>
-      </details>
+      {lines === null ? (
+        <p className="text-muted-foreground">{t('rollbackDiff.tooLarge')}</p>
+      ) : (
+        <details>
+          <summary className="cursor-pointer text-muted-foreground">
+            {t('rollbackDiff.lines', { added, removed: lines.length - added })}
+          </summary>
+          <pre className="mt-2 max-h-48 overflow-auto rounded-md border border-border bg-muted/30 p-2 font-mono text-xs">
+            {lines.map((line, i) => (
+              <div
+                // Lines repeat and the list never reorders.
+                key={i}
+                className={
+                  line.type === 'added'
+                    ? 'text-tone-success'
+                    : 'text-tone-danger'
+                }
+              >
+                {line.type === 'added' ? '+ ' : '- '}
+                {line.text}
+              </div>
+            ))}
+          </pre>
+        </details>
+      )}
     </div>
   )
 }

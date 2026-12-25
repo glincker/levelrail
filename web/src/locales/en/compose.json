@@ -229,6 +229,7 @@
     "stopConfirm": "Stop service"
   },
   "rollbackDiff": {
+    "tooLarge": "The changes are too large to compare here",
     "loading": "Comparing files...",
     "failed": "Could not compare the files: {{message}}",
     "none": "No file changes",

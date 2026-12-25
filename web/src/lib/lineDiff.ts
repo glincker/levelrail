@@ -9,10 +9,25 @@ export interface ImageChange {
   to?: string
 }
 
-/** lineDiff returns only the changed lines, in file order (longest common subsequence). */
-export function lineDiff(before: string, after: string): DiffLine[] {
-  const a = splitLines(before)
-  const b = splitLines(after)
+// Bounds the comparison table (4 bytes a cell), built during render.
+export const MAX_DIFF_CELLS = 4_000_000
+
+/** lineDiff returns only the changed lines, in file order (longest common subsequence),
+ * or null when the differing region is too large to compare. */
+export function lineDiff(before: string, after: string): DiffLine[] | null {
+  let a = splitLines(before)
+  let b = splitLines(after)
+  let start = 0
+  while (start < a.length && start < b.length && a[start] === b[start]) start++
+  let endA = a.length
+  let endB = b.length
+  while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) {
+    endA--
+    endB--
+  }
+  a = a.slice(start, endA)
+  b = b.slice(start, endB)
+  if ((a.length + 1) * (b.length + 1) > MAX_DIFF_CELLS) return null
   const width = b.length + 1
   const lcs = new Uint32Array((a.length + 1) * width)
   const at = (i: number, j: number) => lcs[i * width + j] ?? 0

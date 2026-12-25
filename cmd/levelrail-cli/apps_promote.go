@@ -131,7 +131,7 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitCodeForError(err)
 	}
 	if *waitP {
-		return waitForAppRollout(client, updated.Name, priorAttempt, waitTimeout, "promotion", stdout, stderr, jsonOut)
+		return waitForAppRollout(client, updated.Name, priorAttempt, "", waitTimeout, "promotion", stdout, stderr, jsonOut)
 	}
 	return exitOK
 }

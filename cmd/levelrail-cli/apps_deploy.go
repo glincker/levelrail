@@ -246,10 +246,13 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		}
 	})
 	if waiter != nil && code == exitOK {
+		if result.DeployID != "" {
+			return waiter.wait(result.DeployID)
+		}
 		return waiter.waitNewer(priorAttempt)
 	}
 	if wait && code == exitOK {
-		return waitForAppRollout(client, name, priorAttempt, waitTimeout, "rollback", stdout, stderr, jsonOut)
+		return waitForAppRollout(client, name, priorAttempt, result.DeployID, waitTimeout, "rollback", stdout, stderr, jsonOut)
 	}
 	return code
 }

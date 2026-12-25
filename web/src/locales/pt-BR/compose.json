@@ -230,6 +230,7 @@
     "stopConfirm": "Parar serviço"
   },
   "rollbackDiff": {
+    "tooLarge": "As alterações são grandes demais para comparar aqui",
     "loading": "Comparando arquivos...",
     "failed": "Não foi possível comparar os arquivos: {{message}}",
     "none": "Nenhuma mudança no arquivo",

@@ -221,6 +221,38 @@ func TestComposeStack_RollbackRestoresVariables(t *testing.T) {
 	}
 }
 
+func TestComposeRollbackKeepsInheritedVariables(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	mk, err := secrets.GenerateMasterKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	vault := secrets.NewManager(db, mk)
+	rt.secrets, rt.composeSecrets = vault, vault
+	deploy := func(image string, variables map[string]string) {
+		t.Helper()
+		body, _ := json.Marshal(map[string]any{
+			"compose_yaml": "services:\n  api:\n    image: " + image + "\n    environment:\n      LOGIN: \"${LOGIN:-none}\"\n",
+			"variables":    variables,
+		})
+		req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/inherit/compose", string(body))
+		req.Header.Set("Content-Type", "application/json")
+		if rec := serve(rt, req); rec.Code != http.StatusOK {
+			t.Fatalf("deploy = %d %s", rec.Code, rec.Body.String())
+		}
+	}
+	deploy("nginx:1", map[string]string{"LOGIN": "first-value"})
+	deploy("nginx:2", nil)
+	deploy("nginx:3", map[string]string{"LOGIN": "second-value"})
+	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/inherit/compose/rollback", `{"revision":2}`, http.StatusOK)
+	svc, err := db.GetDesiredService(context.Background(), "inherit-api")
+	if err != nil || svc.Env["LOGIN"] != "first-value" {
+		t.Fatalf("service = %+v, %v; want first-value", svc, err)
+	}
+}
+
 func TestComposeStackPhase(t *testing.T) {
 	t.Parallel()
 	svc := func(ready string, suspended bool) composeServiceStatus {

@@ -39,11 +39,18 @@ func waitNewRollout(ctx context.Context, client deployAttemptFetcher, name, prio
 	}
 }
 
-// waitForAppRollout blocks on the first deploy attempt after priorID and maps it to the apps wait exit codes.
-func waitForAppRollout(client deployAttemptFetcher, name, priorID string, timeout time.Duration, what string, stdout, stderr io.Writer, jsonOut bool) int {
+// waitForAppRollout blocks on attemptID, or without one on the first attempt after priorID, and maps it to the apps wait exit codes.
+func waitForAppRollout(client deployAttemptFetcher, name, priorID, attemptID string, timeout time.Duration, what string, stdout, stderr io.Writer, jsonOut bool) int {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	outcome, err := waitNewRollout(ctx, client, name, priorID)
+	var outcome rolloutOutcome
+	var err error
+	// An idempotent replay creates no newer attempt, so the one the server named is followed.
+	if attemptID != "" {
+		outcome, err = waitForRollout(ctx, client, rolloutWaitConfig{Name: name, AttemptID: attemptID, PollInterval: waitPollInterval})
+	} else {
+		outcome, err = waitNewRollout(ctx, client, name, priorID)
+	}
 	if err != nil {
 		if ctx.Err() != nil {
 			_, _ = fmt.Fprintf(stderr, "timed out after %s waiting for the %s of %q to converge\n", timeout, what, name)

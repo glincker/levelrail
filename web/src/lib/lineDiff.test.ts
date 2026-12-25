@@ -20,6 +20,18 @@ describe('lineDiff', () => {
     ])
   })
 
+  it('trims shared lines and gives up on a region too large to compare', () => {
+    const shared = Array.from({ length: 10_000 }, (_, i) => `k${i}: v`)
+    const file = (middle: string[]) =>
+      [...shared, ...middle, ...shared].join('\n')
+    expect(lineDiff(file(['a']), file(['b']))).toEqual([
+      { type: 'removed', text: 'a' },
+      { type: 'added', text: 'b' },
+    ])
+    const many = (p: string) => shared.map((line) => p + line)
+    expect(lineDiff(file(many('x')), file(many('y')))).toBeNull()
+  })
+
   it('reports nothing for identical files', () => {
     expect(lineDiff(before, before)).toEqual([])
     expect(imageChanges(before, before)).toEqual([])

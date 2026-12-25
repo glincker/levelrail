@@ -556,6 +556,8 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	// A preview is disposable: nothing that would outlive its teardown or lock its volumes.
 	if opts.preview == nil {
 		if stored := redactedComposeBody(rt.logger, body); stored != nil {
+			// Inherited values count too, or a rollback to this revision would pick up newer ones.
+			opts.variables = file.InterpVars
 			revision = rt.recordComposeRevision(r, name, stored, opts)
 		}
 		rt.autoProtectNewVolumes(r.Context(), previousServices, services)

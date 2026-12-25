@@ -62,3 +62,34 @@ func TestRun_AppsPreviewsCreateWaitJSON(t *testing.T) {
 		t.Errorf("stdout = %q, want url", stdout)
 	}
 }
+
+// A replayed idempotency key returns the first request's attempt and creates no newer one.
+func TestRun_AppsDeployWaitFollowsReturnedDeployID(t *testing.T) {
+	oldRollout, oldDeploy := waitPollInterval, deployWaitPoll
+	waitPollInterval, deployWaitPoll = 5*time.Millisecond, 5*time.Millisecond
+	defer func() { waitPollInterval, deployWaitPoll = oldRollout, oldDeploy }()
+	const attempt = `{"id":"d1","status":"succeeded","outcome":"healthy","image":"levelrail/web:old"}`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.Method == http.MethodPost:
+			_, _ = w.Write([]byte(`{"name":"web","image":"levelrail/web:old","port":3000,"deploy_id":"d1"}`))
+		case strings.HasSuffix(r.URL.Path, "/deploy-attempts"):
+			_, _ = w.Write([]byte("[" + attempt + "]"))
+		case strings.HasSuffix(r.URL.Path, "/d1"):
+			_, _ = w.Write([]byte(attempt))
+		default:
+			_, _ = w.Write([]byte(`[]`))
+		}
+	}))
+	defer srv.Close()
+	for _, verb := range []string{"deploy", "rollback"} {
+		t.Run(verb, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+			got := run("levelrail-cli-test", []string{"apps", verb, "web", "--image", "levelrail/web:old", "--wait", "--timeout", "2s", "--api-url", srv.URL, "--json"}, &stdout, &stderr, envMap())
+			if got != exitOK {
+				t.Fatalf("exit = %d, want %d (stdout=%q stderr=%q)", got, exitOK, stdout.String(), stderr.String())
+			}
+		})
+	}
+}

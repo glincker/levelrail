@@ -228,6 +228,7 @@
     "stopConfirm": "停止服务"
   },
   "rollbackDiff": {
+    "tooLarge": "更改内容过大，无法在此比较",
     "loading": "正在比较文件...",
     "failed": "无法比较文件: {{message}}",
     "none": "文件无变化",

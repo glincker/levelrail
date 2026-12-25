@@ -229,6 +229,7 @@
     "stopConfirm": "Dienst stoppen"
   },
   "rollbackDiff": {
+    "tooLarge": "Die Unterschiede sind zu groß, um sie hier zu vergleichen",
     "loading": "Dateien werden verglichen...",
     "failed": "Dateien konnten nicht verglichen werden: {{message}}",
     "none": "Keine Dateiänderungen",
