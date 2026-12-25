@@ -38,6 +38,8 @@ const (
 	gitReceivePackService = "git-receive-pack"
 	gitPushMirrorScheme   = "push://local/"
 	gitPushMaxLineBytes   = 500
+	// go-git stores a pack as sent, so it cannot resolve bases from earlier pushes.
+	gitPushNoThin = capability.Capability("no-thin")
 )
 
 var (
@@ -154,6 +156,7 @@ func (rt *Router) handleGitInfoRefs(w http.ResponseWriter, r *http.Request) {
 	_ = ar.Capabilities.Set(capability.ReportStatus)
 	_ = ar.Capabilities.Set(capability.Sideband64k)
 	_ = ar.Capabilities.Set(capability.OFSDelta)
+	_ = ar.Capabilities.Set(gitPushNoThin)
 	iter, err := repo.Storer.IterReferences()
 	if err == nil {
 		defer iter.Close()

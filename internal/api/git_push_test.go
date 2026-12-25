@@ -405,6 +405,13 @@ func TestGitPush_FeatureOffAnswers404(t *testing.T) {
 	}
 }
 
+func TestGitPush_AdvertisesNoThin(t *testing.T) {
+	e := newPushEnv(t)
+	if refs := advertisedRefs(t, e, e.issue(t, "web")); !strings.Contains(refs, " no-thin") {
+		t.Fatalf("advertisement lacks no-thin, incremental pushes would fail: %q", refs)
+	}
+}
+
 func TestGitPush_CloneIsRefused(t *testing.T) {
 	e := newPushEnv(t)
 	token := e.issue(t, "web")
