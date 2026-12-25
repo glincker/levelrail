@@ -118,6 +118,7 @@ func (rt *Router) handleGetSession(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: get session: load user failed", err)
 		return
 	}
+	rt.settleDashboardMove(r, user.Abilities)
 	hasAvatar, avatarVersion := rt.ownAvatar(r.Context(), sess.userID)
 	writeJSON(w, http.StatusOK, sessionInfoResponse{
 		Email:         user.Email,

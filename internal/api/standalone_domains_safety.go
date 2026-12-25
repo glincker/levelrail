@@ -126,6 +126,19 @@ func (rt *Router) platformHostSet(ctx context.Context) (map[string]string, error
 		if err == nil {
 			add(s.PrimaryDomain, "the dashboard (primary domain)")
 		}
+		// Old hosts still receive admin session cookies until the move is finished.
+		previous, err := rt.ingressSettings.PreviousDashboardHosts(ctx)
+		if readErr(err) {
+			return nil, fmt.Errorf("read previous dashboard hosts: %w", err)
+		}
+		for _, h := range previous {
+			add(comparableHost(h), "the dashboard (previous domain)")
+		}
+		saved, err := rt.ingressSettings.GetDashboardURL(ctx)
+		if readErr(err) {
+			return nil, fmt.Errorf("read dashboard url: %w", err)
+		}
+		add(urlHost(saved), "the dashboard (dashboard URL)")
 	}
 	if rt.registry != nil {
 		s, err := rt.registry.GetRegistrySettings(ctx)

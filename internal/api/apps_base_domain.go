@@ -63,10 +63,26 @@ func (rt *Router) validateDNSAutomationFields(ctx context.Context, upd ingressSe
 	if rt.lanDNSCovers(ctx, base) {
 		return "", nil
 	}
-	if z := rt.zoneLookup(ctx, "app."+base); !z.Found {
-		return "apps_base_domain must be inside a zone your DNS provider manages: " + z.Message, z.Zones
+	if z := rt.zoneLookup(ctx, "app."+base); !z.Found && !rt.wildcardPointsHere(ctx, base) {
+		return appsBaseUnreachableMessage(base, z), z.Zones
 	}
 	return "", nil
+}
+
+func appsBaseUnreachableMessage(base string, z dnsZoneResponse) string {
+	return "apps_base_domain must be inside a zone your DNS provider manages: " + z.Message + ". Or point a wildcard record *." + base + " at this server first"
+}
+
+// wildcardPointsHere reports that any name under base already resolves to this server, so no provider has to add records.
+func (rt *Router) wildcardPointsHere(ctx context.Context, base string) bool {
+	expected := rt.advertisedPublicHost(ctx)
+	if expected == "" {
+		if ips := rt.detectedPublicIPs(ctx); len(ips) > 0 {
+			expected = ips[0]
+		}
+	}
+	status := rt.runDomainCheck(ctx, "*."+base, expected).Status
+	return status == domainCheckStatusConnected || status == domainCheckStatusPropagating
 }
 
 func (rt *Router) appsBaseDomain(ctx context.Context) string {

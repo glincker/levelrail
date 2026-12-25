@@ -466,8 +466,8 @@ func (rt *Router) applyAccess(ctx context.Context, dashboardURL, primary, appsBa
 			if err := validateHostname(base); err != nil {
 				return bad("apps_base_domain: " + err.Error())
 			}
-			if z := rt.zoneLookup(ctx, "app."+base); z.Configured && !z.Found && !rt.lanDNSCovers(ctx, base) {
-				return &accessError{status: http.StatusBadRequest, msg: "apps_base_domain must be inside a zone your DNS provider manages: " + z.Message, zones: z.Zones}
+			if z := rt.zoneLookup(ctx, "app."+base); z.Configured && !z.Found && !rt.lanDNSCovers(ctx, base) && !rt.wildcardPointsHere(ctx, base) {
+				return &accessError{status: http.StatusBadRequest, msg: appsBaseUnreachableMessage(base, z), zones: z.Zones}
 			}
 			taken, err := rt.isStatusPageHost(ctx, base)
 			if err != nil {

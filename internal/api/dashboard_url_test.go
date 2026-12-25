@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -163,5 +165,101 @@ func TestInsecureLoginAllowedOnlyFromTheServerItself(t *testing.T) {
 		if got := rt.refuseInsecureLogin(httptest.NewRecorder(), req); got != c.refused {
 			t.Errorf("%s: refused = %v, want %v", name, got, c.refused)
 		}
+	}
+}
+
+func TestDashboardMoveKeepsOldHostUntilAdminArrives(t *testing.T) {
+	rt, db := newTestRouter(t)
+	ctx := t.Context()
+	cookie := loginTestSession(t, rt, db)
+	setDashboardHost(t, db, "old.example.com")
+	if err := db.SetDashboardURL(ctx, "https://old.example.com"); err != nil {
+		t.Fatal(err)
+	}
+	setDashboardHost(t, db, "new.example.com")
+
+	visit := func(host string, https bool) {
+		t.Helper()
+		r := authedRequest(t, cookie, http.MethodGet, "/api/v1/auth/session", "")
+		r.Host = host
+		if https {
+			r.TLS = &tls.ConnectionState{}
+		}
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, r)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("session at %s = %d", host, rec.Code)
+		}
+	}
+	check := func(wantURL string, wantOld int) {
+		t.Helper()
+		saved, err := db.GetDashboardURL(ctx)
+		if err != nil || saved != wantURL {
+			t.Fatalf("dashboard url = %q, %v; want %q", saved, err, wantURL)
+		}
+		if old, err := db.PreviousDashboardHosts(ctx); err != nil || len(old) != wantOld {
+			t.Fatalf("previous hosts = %v, %v; want %d", old, err, wantOld)
+		}
+	}
+	visit("old.example.com", true)
+	visit("new.example.com", false)
+	rt.settleDashboardMove(&http.Request{Host: "new.example.com", TLS: &tls.ConnectionState{}}, []string{AbilityRead})
+	check("https://old.example.com", 1)
+	visit("new.example.com", true)
+	check("https://new.example.com", 0)
+}
+
+// An app on a host the dashboard still answers at would receive the admin session cookie.
+func TestDashboardHostsCannotBeClaimedDuringMove(t *testing.T) {
+	rt, db := newTestRouter(t)
+	ctx := t.Context()
+	setDashboardHost(t, db, "old.example.com")
+	setDashboardHost(t, db, "new.example.com")
+	if err := db.SetDashboardURL(ctx, "https://panel.example.com:8443"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "shop", Image: "nginx:1.27", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	const plain = "lr_test_move_writer"
+	if err := db.SaveAPIToken(ctx, store.APIToken{
+		ID: "tok", Name: "writer", TokenHash: hashToken(plain), Abilities: []string{AbilityWrite, AbilityDeploy}, CreatedAt: time.Now(),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	claim := func(method, path, body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		req.Header.Set("Authorization", "Bearer "+plain)
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		return rec
+	}
+	for _, c := range []struct{ host, owner string }{
+		{"old.example.com", "previous domain"},
+		{"panel.example.com", "dashboard URL"},
+	} {
+		for name, rec := range map[string]*httptest.ResponseRecorder{
+			"edit domains": claim(http.MethodPatch, "/api/v1/apps/shop/domains", `{"add":["`+c.host+`"]}`),
+			"compose":      claim(http.MethodPost, "/api/v1/apps/stack/compose", composeWithDomain(c.host)),
+		} {
+			if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), c.owner) {
+				t.Errorf("%s claiming %s = %d %s, want 409 naming the %s", name, c.host, rec.Code, rec.Body.String(), c.owner)
+			}
+		}
+	}
+
+	cookie := loginTestSession(t, rt, db)
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/ingress", `{"primary_domain":"old.example.com"}`))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("root moving the primary domain back = %d %s, want 200", rec.Code, rec.Body.String())
+	}
+
+	if _, err := db.ExecContext(ctx, `DROP TABLE fixit_settings`); err != nil {
+		t.Fatal(err)
+	}
+	rec = httptest.NewRecorder()
+	if rt.refusePlatformDomains(rec, httptest.NewRequest(http.MethodPatch, "/", nil), []string{"free.example.com"}) || rec.Code != http.StatusInternalServerError {
+		t.Errorf("claim with unreadable previous hosts = %d, want it refused with 500", rec.Code)
 	}
 }

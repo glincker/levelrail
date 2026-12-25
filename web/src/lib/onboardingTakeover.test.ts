@@ -70,6 +70,19 @@ describe('onboardingTakesOver', () => {
     expect(await pending).toBe(false)
   })
 
+  it('still opens when a busy new server answers after some seconds', async () => {
+    vi.useFakeTimers()
+    fetchMock.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          setTimeout(() => resolve(new Response(JSON.stringify(open))), 4000)
+        }),
+    )
+    const pending = ask()
+    await vi.runAllTimersAsync()
+    expect(await pending).toBe(true)
+  })
+
   it('opens once the server setting is turned on again', async () => {
     answer({ ...open, enabled: false, auto_open: false })
     expect(await ask()).toBe(false)

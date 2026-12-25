@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/netip"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -34,6 +35,8 @@ type SetupLinkInput struct {
 	SetupPath     string // "/login#setup=<token>" or empty
 	ListenHost    string // host part of the dashboard listen address
 	LANHost       string // container on all interfaces: LAN address or a placeholder
+	Dashboard     string // configured dashboard origin that answers, wins over everything
+	PendingDomain string // configured dashboard domain without a trusted certificate yet
 }
 
 // SetupLink is the best dashboard URL plus why it is not HTTPS and the one
@@ -55,6 +58,19 @@ func sslipName(ip string) string {
 }
 
 func chooseSetupLink(in SetupLinkInput) SetupLink {
+	if in.Dashboard != "" {
+		return SetupLink{URL: in.Dashboard + in.SetupPath, HTTPS: strings.HasPrefix(in.Dashboard, "https://")}
+	}
+	link := chooseServerLink(in)
+	if in.PendingDomain != "" && !link.HTTPS {
+		link.Reason = "the dashboard domain " + in.PendingDomain + " has no trusted HTTPS certificate yet"
+		link.Command = "levelrail-cli settings ingress https status"
+	}
+	return link
+}
+
+// chooseServerLink is the best link when no dashboard address is configured or ready.
+func chooseServerLink(in SetupLinkInput) SetupLink {
 	if link, ok := boundSetupLink(in); ok {
 		return link
 	}
@@ -153,11 +169,18 @@ func containerLANHost() string {
 // hostLinkInput gathers what chooseSetupLink needs for the dashboard listening on addr.
 func hostLinkInput(ctx context.Context, db *store.DB, addr, setupPath string) SetupLinkInput {
 	in := SetupLinkInput{DashboardPort: listenPort(addr), SetupPath: setupPath, ListenHost: listenHost(addr)}
+	in.Dashboard, in.PendingDomain = configuredDashboard(ctx, db)
+	if in.Dashboard != "" {
+		return in
+	}
 	ip, err := netip.ParseAddr(in.ListenHost)
 	if err == nil && ip.IsPrivate() {
 		return in
 	}
 	in.PublicIP = publicHost()
+	if strings.EqualFold(in.PendingDomain, sslipName(in.PublicIP)) {
+		in.PendingDomain = "" // the certificate state below already explains the free name
+	}
 	in.IngressOwns = ingressOwnsWebPorts()
 	in.Coexist = !in.IngressOwns
 	in.Cert = probeCertState(ctx, db, sslipName(in.PublicIP))
@@ -166,6 +189,26 @@ func hostLinkInput(ctx context.Context, db *store.DB, addr, setupPath string) Se
 		in.LANHost = containerLANHost()
 	}
 	return in
+}
+
+// configuredDashboard is the saved dashboard URL, else the primary domain once browsers trust it; pending
+// names a primary domain that is not there yet.
+func configuredDashboard(ctx context.Context, db *store.DB) (origin, pending string) {
+	if saved, err := db.GetDashboardURL(ctx); err == nil && saved != "" {
+		return strings.TrimRight(saved, "/"), ""
+	}
+	s, err := db.GetIngressSettings(ctx)
+	if err != nil || s.PrimaryDomain == "" {
+		return "", ""
+	}
+	if !s.TLSTerminatedUpstream && probeCertState(ctx, db, s.PrimaryDomain) != CertReady {
+		return "", s.PrimaryDomain
+	}
+	host := s.PrimaryDomain
+	if port := s.PublicLinkPort(); port != 0 && port != 443 {
+		host = net.JoinHostPort(host, strconv.Itoa(port))
+	}
+	return "https://" + host, ""
 }
 
 func listenHost(addr string) string {

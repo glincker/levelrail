@@ -262,3 +262,26 @@ func equalSet(a, b []string) bool {
 	sort.Strings(b)
 	return reflect.DeepEqual(a, b)
 }
+
+type movedDashboardSyncStore struct{ *fakeSyncStore }
+
+func (movedDashboardSyncStore) PreviousDashboardHosts(context.Context) ([]string, error) {
+	return []string{"old.example.com", "app.example.com"}, nil
+}
+
+func TestPlanKeepsPreviousDashboardHost(t *testing.T) {
+	fs := newFakeSyncStore(t.TempDir())
+	fs.ingress.PrimaryDomain = "new.example.com"
+	fs.services = []store.DesiredService{{Name: "web", Domains: []string{"app.example.com"}}}
+	p, err := (&Syncer{Store: movedDashboardSyncStore{fs}}).Plan(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, it := range p.Items {
+		got[it.Domain] = it.Kind
+	}
+	if len(p.Items) != 3 || got["old.example.com"] != TargetDashboard || got["new.example.com"] != TargetDashboard || got["app.example.com"] != TargetApp {
+		t.Fatalf("targets = %v", got)
+	}
+}

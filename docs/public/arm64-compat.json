@@ -2,14 +2,14 @@
   "generated_at": "2026-12-10T03:16:46Z",
   "note": "yes means every image manifest lists the architecture. It is a manifest fact, not a tested claim. unknown means no readable manifest or an install-time image tag.",
   "counts": {
-    "templates": 710,
-    "images": 775,
+    "templates": 703,
+    "images": 760,
     "arm64_yes": 411,
     "arm64_no": 15,
-    "arm64_unknown": 284,
+    "arm64_unknown": 277,
     "image_arm64_yes": 453,
     "image_arm64_no": 15,
-    "image_arm64_unknown": 307
+    "image_arm64_unknown": 292
   },
   "templates": [
     {
@@ -273,27 +273,6 @@
       "images": [
         {
           "ref": "ghcr.io/agentgateway/agentgateway:v1.7.0",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        }
-      ]
-    },
-    {
-      "id": "airflow",
-      "amd64": "unknown",
-      "arm64": "unknown",
-      "images": [
-        {
-          "ref": "apache/airflow:3.4.1",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "postgres:17.12-alpine",
           "platforms": [],
           "amd64": "unknown",
           "arm64": "unknown",
@@ -1016,27 +995,6 @@
       "images": [
         {
           "ref": "prom/blackbox-exporter:v0.29.1",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        }
-      ]
-    },
-    {
-      "id": "blinko",
-      "amd64": "unknown",
-      "arm64": "unknown",
-      "images": [
-        {
-          "ref": "blinkospace/blinko:1.8.9",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "postgres:17.12-alpine",
           "platforms": [],
           "amd64": "unknown",
           "arm64": "unknown",
@@ -2472,20 +2430,6 @@
           "arm64": "yes",
           "source": "manifest",
           "checked_at": "2026-12-10T03:16:46Z"
-        }
-      ]
-    },
-    {
-      "id": "dispatcharr",
-      "amd64": "unknown",
-      "arm64": "unknown",
-      "images": [
-        {
-          "ref": "ghcr.io/dispatcharr/dispatcharr:0.35.1",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
         }
       ]
     },
@@ -3966,20 +3910,6 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
-        }
-      ]
-    },
-    {
-      "id": "frigate",
-      "amd64": "unknown",
-      "arm64": "unknown",
-      "images": [
-        {
-          "ref": "ghcr.io/blakeblackshear/frigate:0.18.4",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
         }
       ]
     },
@@ -6504,48 +6434,6 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
-        }
-      ]
-    },
-    {
-      "id": "lago",
-      "amd64": "unknown",
-      "arm64": "unknown",
-      "images": [
-        {
-          "ref": "getlago/api:v1.59.0",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "getlago/front:v1.59.0",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "ghcr.io/getlago/lago-gotenberg:v8.39.0",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "ghcr.io/getlago/postgres-partman:20261215-r3660",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "redis:7.4.12-alpine",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
         }
       ]
     },
@@ -12362,55 +12250,6 @@
       ]
     },
     {
-      "id": "rybbit",
-      "amd64": "unknown",
-      "arm64": "unknown",
-      "images": [
-        {
-          "ref": "caddy:2.11.9-alpine",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "clickhouse:26.3.62.3",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "ghcr.io/rybbit-io/rybbit-backend:v2.10.0",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "ghcr.io/rybbit-io/rybbit-client:v2.10.0",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "postgres:17.12-alpine",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "redis:7.4.12-alpine",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        }
-      ]
-    },
-    {
       "id": "ryot",
       "amd64": "yes",
       "arm64": "yes",
@@ -13701,48 +13540,6 @@
       "images": [
         {
           "ref": "swaggerapi/swagger-ui:v5.34.1",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        }
-      ]
-    },
-    {
-      "id": "swetrix",
-      "amd64": "unknown",
-      "arm64": "unknown",
-      "images": [
-        {
-          "ref": "caddy:2.11.9-alpine",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "clickhouse:26.8.36.3",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "redis:7.4.12-alpine",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "swetrix/swetrix-api:v5.5.4",
-          "platforms": [],
-          "amd64": "unknown",
-          "arm64": "unknown",
-          "source": "unknown"
-        },
-        {
-          "ref": "swetrix/swetrix-fe:v5.5.4",
           "platforms": [],
           "amd64": "unknown",
           "arm64": "unknown",

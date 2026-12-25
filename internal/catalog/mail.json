@@ -325,22 +325,6 @@
   },
   "source": "https://www.kimai.org/documentation/emails.html"
  },
- "lago": {
-  "services": [
-   "api",
-   "worker"
-  ],
-  "env": {
-   "LAGO_SMTP_ADDRESS": "{host}",
-   "LAGO_SMTP_PORT": "{port}",
-   "LAGO_SMTP_USERNAME": "{username}",
-   "LAGO_SMTP_PASSWORD": "{password}",
-   "LAGO_FROM_EMAIL": "{from}",
-   "LAGO_SMTP_AUTHENTICATION": "{has_auth:login|none}",
-   "LAGO_SMTP_ENABLE_STARTTLS_AUTO": "{tls:true|true|false}"
-  },
-  "source": "https://getlago.com/docs/guide/lago-self-hosted/docker"
- },
  "langfuse": {
   "services": [
    "langfuse-web"
@@ -615,19 +599,6 @@
    "MAIL_REPLYTO_ADDR": "{from}"
   },
   "source": "https://github.com/snipe/snipe-it/blob/master/.env.docker"
- },
- "swetrix": {
-  "services": [
-   "swetrix-api"
-  ],
-  "env": {
-   "SMTP_HOST": "{host}",
-   "SMTP_PORT": "{port}",
-   "SMTP_USER": "{username}",
-   "SMTP_PASSWORD": "{password}",
-   "FROM_EMAIL": "{from}"
-  },
-  "source": "https://docs.swetrix.com/selfhosting/configuring"
  },
  "tandoor-recipes": {
   "services": [

@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 )
 
@@ -76,6 +77,53 @@ func (rt *Router) doubtDashboardURL(ctx context.Context, raw string, arrived boo
 		return &dashboardURLDoubt{reason: raw + " reaches this dashboard through something this server does not manage", confirmable: true}, nil
 	}
 	return nil, nil
+}
+
+// settleDashboardMove finishes a change of the dashboard domain once an admin is signed in over https at the
+// new one: the saved URL follows and the old hosts stop answering. Any doubt keeps the old hosts.
+func (rt *Router) settleDashboardMove(r *http.Request, abilities []string) {
+	if rt.ingressSettings == nil || !hasAbility(abilities, AbilityRoot) || !requestIsHTTPS(r) {
+		return
+	}
+	ctx := r.Context()
+	if err := rt.finishDashboardMove(ctx, probedHost(r)); err != nil {
+		rt.logger.WarnContext(ctx, "api: dashboard move not finished, the old address keeps working", slog.String("error", err.Error()))
+	}
+}
+
+func (rt *Router) finishDashboardMove(ctx context.Context, arrivedAt string) error {
+	previous, err := rt.ingressSettings.PreviousDashboardHosts(ctx)
+	if err != nil || len(previous) == 0 {
+		return err
+	}
+	settings, err := rt.ingressSettings.GetIngressSettings(ctx)
+	if err != nil {
+		return err
+	}
+	if arrivedAt == "" || arrivedAt != comparableHost(settings.PrimaryDomain) {
+		return nil
+	}
+	saved, err := rt.ingressSettings.GetDashboardURL(ctx)
+	if err != nil {
+		return err
+	}
+	if slices.ContainsFunc(previous, func(h string) bool { return comparableHost(h) == urlHost(saved) }) {
+		next := httpsURL(settings.PrimaryDomain, settings.PublicLinkPort())
+		// Passkeys work only at the saved address, so moving it needs the operator's own yes.
+		warning, err := rt.passkeyURLWarning(ctx, next)
+		if err != nil || warning != "" {
+			return err
+		}
+		if err := rt.ingressSettings.SetDashboardURL(ctx, next); err != nil {
+			return err
+		}
+	}
+	if err := rt.ingressSettings.RetirePreviousDashboardHosts(ctx, settings.PrimaryDomain); err != nil {
+		return err
+	}
+	rt.logger.InfoContext(ctx, "api: dashboard moved, the old address stops answering", slog.String("domain", settings.PrimaryDomain))
+	rt.nudgeReconciler()
+	return nil
 }
 
 // passkeyURLWarning says which passkeys saving u would strand, "" when none.

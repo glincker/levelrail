@@ -188,6 +188,10 @@ func (db *DB) UpdateIngressSettings(ctx context.Context, s IngressSettings) erro
 		fallbackDisabled = 1
 	}
 
+	// Written first, so a crash in between never cuts off the host the operator is on.
+	if err := db.keepPreviousDashboardHost(ctx, s.PrimaryDomain); err != nil {
+		return fmt.Errorf("store: keep previous dashboard host: %w", err)
+	}
 	_, err := db.ExecContext(ctx, `
 		UPDATE ingress_settings
 		SET primary_domain = ?, acme_enabled = ?, acme_email = ?, acme_directory_url = ?, hsts_enabled = ?, fallback_domains_disabled = ?, public_https_port = ?, tls_terminated_upstream = ?,

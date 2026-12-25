@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 231 unknown, of 710 templates.
+464 listed, 15 amd64 only, 224 unknown, of 703 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -37,7 +37,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `affine` | listed | not tested |
 | `agent-zero` | unknown | not tested |
 | `agentgateway` | unknown | not tested |
-| `airflow` | unknown | not tested |
 | `airsonic-advanced` | listed | not tested |
 | `alertmanager` | listed | pass |
 | `alist` | unknown | not tested |
@@ -69,7 +68,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `bifrost` | unknown | not tested |
 | `big-agi` | unknown | not tested |
 | `blackbox-exporter` | unknown | not tested |
-| `blinko` | unknown | not tested |
 | `blocky` | unknown | not tested |
 | `bluesky-pds` | unknown | not tested |
 | `bolt-diy` | unknown | not tested |
@@ -137,7 +135,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `dgraph` | listed | not tested |
 | `dillinger` | unknown | not tested |
 | `directus` | listed | pass |
-| `dispatcharr` | unknown | not tested |
 | `diun` | listed | not tested |
 | `docker-registry` | listed | pass |
 | `docker-registry-auth` | listed | not tested |
@@ -204,7 +201,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `formbricks` | listed | not tested |
 | `freescout` | listed | not tested |
 | `freshrss` | listed | not tested |
-| `frigate` | unknown | not tested |
 | `gancio` | listed | not tested |
 | `garage` | unknown | not tested |
 | `gatus` | listed | not tested |
@@ -317,7 +313,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `kubo` | listed | not tested |
 | `kutt` | listed | not tested |
 | `label-studio` | listed | not tested |
-| `lago` | unknown | not tested |
 | `langflow` | listed | not tested |
 | `langfuse` | listed | not tested |
 | `languagetool` | listed | not tested |
@@ -573,7 +568,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `rsshub` | listed | pass |
 | `rustdesk-server` | listed | not tested |
 | `rustfs` | listed | pass |
-| `rybbit` | unknown | not tested |
 | `ryot` | listed | not tested |
 | `sabnzbd` | listed | not tested |
 | `screego` | listed | not tested |
@@ -636,7 +630,6 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `svix` | unknown | not tested |
 | `swagger-editor` | listed | not tested |
 | `swagger-ui` | unknown | not tested |
-| `swetrix` | unknown | not tested |
 | `syncthing` | listed | pass |
 | `syncthing-discovery` | unknown | not tested |
 | `syncthing-relay` | unknown | not tested |

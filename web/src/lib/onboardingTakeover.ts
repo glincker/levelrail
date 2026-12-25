@@ -8,7 +8,8 @@ import {
 
 export const ONBOARDING_PATH = '/welcome'
 
-const DEFAULT_TIMEOUT_MS = 1500
+// Long enough for a new, busy server and one retry; settled accounts never wait.
+const DEFAULT_TIMEOUT_MS = 8000
 const TIMEOUT_MS =
   Number(import.meta.env.VITE_ONBOARDING_CHECK_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS
 

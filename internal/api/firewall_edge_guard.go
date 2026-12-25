@@ -117,7 +117,11 @@ func (rt *Router) RefreshEdgeFirewallHosts(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("api: load firewall dashboard url: %w", err)
 	}
-	hosts := []string{settings.PrimaryDomain}
+	previous, err := rt.ingressSettings.PreviousDashboardHosts(ctx)
+	if err != nil {
+		return fmt.Errorf("api: load firewall previous dashboard hosts: %w", err)
+	}
+	hosts := append([]string{settings.PrimaryDomain}, previous...)
 	if u, err := url.Parse(saved); err == nil {
 		hosts = append(hosts, u.Hostname())
 	}

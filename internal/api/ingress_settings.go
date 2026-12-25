@@ -22,6 +22,8 @@ type IngressSettingsStore interface {
 	UpdateIngressSettings(ctx context.Context, s store.IngressSettings) error
 	GetDashboardURL(ctx context.Context) (string, error)
 	SetDashboardURL(ctx context.Context, u string) error
+	PreviousDashboardHosts(ctx context.Context) ([]string, error)
+	RetirePreviousDashboardHosts(ctx context.Context, primary string) error
 }
 
 // ingressSettingsResource is the wire shape for GET and PUT

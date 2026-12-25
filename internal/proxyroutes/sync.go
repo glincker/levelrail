@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -30,6 +31,12 @@ const (
 // ingress through the managing proxy like app domains do.
 type StandaloneLister interface {
 	ListStandaloneDomains(ctx context.Context) ([]store.StandaloneDomain, error)
+}
+
+// PreviousDashboardLister is optional on SyncStore: hosts the dashboard moved
+// away from stay reachable through the managing proxy too.
+type PreviousDashboardLister interface {
+	PreviousDashboardHosts(ctx context.Context) ([]string, error)
 }
 
 // RedirectLister is optional on SyncStore: domains with a redirect skip the
@@ -233,6 +240,18 @@ func (s *Syncer) PlanFor(ctx context.Context, settings store.ProxyIntegrationSet
 			return Plan{}, fmt.Errorf("proxyroutes: standalone domains: %w", err)
 		}
 		targets = WithStandalone(targets, extra)
+	}
+	// Last, so a host an app or standalone domain names keeps its own target.
+	if pl, ok := s.Store.(PreviousDashboardLister); ok {
+		previous, err := pl.PreviousDashboardHosts(ctx)
+		if err != nil {
+			return Plan{}, fmt.Errorf("proxyroutes: previous dashboard hosts: %w", err)
+		}
+		for _, h := range previous {
+			if !slices.ContainsFunc(targets, func(t Target) bool { return strings.EqualFold(t.Domain, h) }) {
+				targets = append(targets, Target{Domain: h, Kind: TargetDashboard})
+			}
+		}
 	}
 	redirected := map[string]bool{}
 	if rl, ok := s.Store.(RedirectLister); ok {

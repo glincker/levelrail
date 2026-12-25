@@ -380,6 +380,8 @@ func TestAppsBaseDomain(t *testing.T) {
 	f := newGoLiveFixture(t, "203.0.113.5")
 	f.setPolicy(t, `{"auto_dns":true}`)
 
+	f.rt.lookupHost = func(context.Context, string) ([]string, error) { return []string{"198.51.100.9"}, nil }
+	f.rt.publicLookup = func(context.Context, string) []resolverResult { return nil }
 	bad := f.do(t, http.MethodPut, "/api/v1/settings/ingress", `{"apps_base_domain":"apps.unmanaged.org"}`)
 	if bad.Code != http.StatusBadRequest {
 		t.Fatalf("unmanaged zone status = %d body = %s", bad.Code, bad.Body.String())

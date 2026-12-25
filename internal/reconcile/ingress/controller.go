@@ -1606,6 +1606,12 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	}
 	routes = append(routes, modelRoutes...)
 
+	previousDashboard, previousTunnelled, err := c.previousDashboardRoutes(ctx, claimedHosts, services, staticSites, standalonePlan)
+	if err != nil {
+		return notReady("StoreError", err), fmt.Errorf("ingress: list previous dashboard hosts: %w", err)
+	}
+	routes = append(routes, previousDashboard...)
+
 	streamRoutes, err := c.streamRoutes(ctx, services, gatedApps)
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list app streams: %w", err)
@@ -1681,6 +1687,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		Streams:              streamRoutes,
 	}
 	routesOpts.InternalTLSHosts = append(c.upstreamTLSHosts(ctx, settings.PrimaryDomain), c.publishedTunnelHosts(ctx, services)...)
+	routesOpts.InternalTLSHosts = append(routesOpts.InternalTLSHosts, previousTunnelled...)
 	libSettings := c.tlsLibrarySettingsNow(ctx)
 	routesOpts.TLSLibrary = c.tlsLibraryCerts(ctx, libSettings)
 	auto := c.newAutoDNS01(ctx, settings, dnsProvider, ownCertHosts(tlsCertOverrides, routesOpts.TLSLibrary))
