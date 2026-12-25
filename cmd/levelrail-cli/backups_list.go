@@ -27,7 +27,7 @@ func runBackupsList(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitCode
 	}
 
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "backups list", "a database name", fs.Args())
 	if len(rest) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: backups list requires exactly one database name\n\n", prog)
 		fs.Usage()

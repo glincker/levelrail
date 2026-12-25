@@ -97,6 +97,10 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		apiclient.SetDebugTrace(nil)
 	}
 
+	// Only a person at a terminal gets the overview; scripts keep the usage text and exit code.
+	if len(args) == 0 && !ciMode && homeIsTerminal(stdout) {
+		return runHome(prog, stdout, stderr, lookupEnv)
+	}
 	if len(args) == 0 {
 		printLogo(stderr, lookupEnv, clistyle.LogoState{Context: clistyle.CtxHelp})
 		_, _ = fmt.Fprint(stderr, simpleUsage(prog))

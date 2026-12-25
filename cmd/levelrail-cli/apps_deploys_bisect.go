@@ -30,7 +30,7 @@ func runAppsDeploysBisect(prog string, args []string, stdout, stderr io.Writer, 
 	if !ok {
 		return exitCode
 	}
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "apps deploys bisect", "an app name", fs.Args())
 	if len(rest) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: apps deploys bisect requires exactly one app name\n\n", prog)
 		fs.Usage()

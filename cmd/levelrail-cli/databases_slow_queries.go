@@ -24,7 +24,7 @@ func runDatabasesSlowQueries(prog string, args []string, stdout, stderr io.Write
 		return exitCode
 	}
 
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "databases slow-queries", "a database name", fs.Args())
 	if len(rest) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: databases slow-queries requires exactly one database name\n\n", prog)
 		fs.Usage()

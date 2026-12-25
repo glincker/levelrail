@@ -25,7 +25,7 @@ func runBackupsTrigger(prog string, args []string, stdout, stderr io.Writer, loo
 		return exitCode
 	}
 
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "backups trigger", "a database name", fs.Args())
 	if len(rest) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: backups trigger requires exactly one database name\n\n", prog)
 		fs.Usage()

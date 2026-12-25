@@ -36,7 +36,7 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if !ok {
 		return exitCode
 	}
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "apps scale", "an app name", fs.Args())
 	if len(rest) == 0 {
 		_, _ = fmt.Fprintf(stderr, "%s: apps scale requires an app name\n\n", prog)
 		fs.Usage()

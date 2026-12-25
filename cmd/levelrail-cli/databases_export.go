@@ -60,7 +60,7 @@ func runDatabasesExport(prog string, args []string, stdout, stderr io.Writer, lo
 	if !ok {
 		return exitCode
 	}
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "databases export", "a database name", fs.Args())
 	if len(rest) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: databases export requires exactly one database name\n\n", prog)
 		fs.Usage()

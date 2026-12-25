@@ -28,7 +28,7 @@ func runAppsExport(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if !ok {
 		return exitCode
 	}
-	rest := fs.Args()
+	rest := fillName(fs, stderr, prog, "apps export", "an app name", fs.Args())
 	if len(rest) != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: apps export requires exactly one app name\n\n", prog)
 		fs.Usage()

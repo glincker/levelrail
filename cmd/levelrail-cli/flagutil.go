@@ -278,6 +278,9 @@ func loggedInSessionClient(ctx context.Context, sf sessionFlags, prog string, lo
 
 func requireArgs(fs *flag.FlagSet, stderr io.Writer, prog, cmdLabel, argsLabel string, n int) ([]string, bool) {
 	rest := fs.Args()
+	if n == 1 {
+		rest = fillName(fs, stderr, prog, cmdLabel, argsLabel, rest)
+	}
 	if len(rest) != n {
 		_, _ = fmt.Fprintf(stderr, "%s: %s requires %s\n\n", prog, cmdLabel, argsLabel)
 		fs.Usage()
@@ -292,9 +295,6 @@ func requireArgs(fs *flag.FlagSet, stderr io.Writer, prog, cmdLabel, argsLabel s
 func requireOneArg(fs *flag.FlagSet, stderr io.Writer, prog, cmdLabel, argLabel string) (string, bool) {
 	if wantsAppArg(argLabel) && fs.NArg() == 0 {
 		if name, _ := linkedAppName(); name != "" {
-			return name, true
-		}
-		if name, ok := pickAppForArg(fs, stderr, prog); ok {
 			return name, true
 		}
 	}
