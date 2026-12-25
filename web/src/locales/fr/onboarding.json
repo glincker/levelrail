@@ -169,7 +169,10 @@
     "noApp": "Rien ne tourne encore. Mettez une première application en ligne quand vous voulez.",
     "summary": "Votre configuration",
     "summaryCount": "{{n}} options configurées sur {{total}}",
-    "add": "Ajouter"
+    "add": "Ajouter",
+    "attention": "Votre serveur demande votre attention",
+    "attentionLine": "La configuration est enregistrée, mais les applications risquent de ne pas fonctionner tant que ce n’est pas corrigé.",
+    "fixServer": "Examiner et corriger"
   },
   "card": {
     "title": "Configurez votre tableau de bord",

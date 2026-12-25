@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MeOnboarding } from '../../queries/meOnboarding'
+import type { DoctorCheck } from '../../queries/systemDoctor'
 import { Wrap } from './onboardingTestKit'
 
 const mutate = vi.fn<(update: unknown) => Promise<void>>()
@@ -114,6 +115,7 @@ const onboarding = (over: Partial<MeOnboarding>): MeOnboarding => ({
   ...over,
 })
 
+let checks: DoctorCheck[] = []
 const fetchMock =
   vi.fn<(url: string, init?: RequestInit) => Promise<Response>>()
 
@@ -125,21 +127,24 @@ beforeEach(() => {
   root = true
   done = new Set()
   live = false
+  checks = []
   fetchMock.mockReset()
-  fetchMock.mockImplementation((_url: string, init?: RequestInit) =>
+  fetchMock.mockImplementation((url: string, init?: RequestInit) =>
     Promise.resolve(
       new Response(
-        init?.method === 'PUT'
-          ? typeof init.body === 'string'
-            ? init.body
-            : ''
-          : JSON.stringify({
-              timezone: '',
-              language: '',
-              theme: '',
-              landing_page: '',
-              gravatar: false,
-            }),
+        url.endsWith('/system/doctor')
+          ? JSON.stringify({ ok: !checks.length, checks })
+          : init?.method === 'PUT'
+            ? typeof init.body === 'string'
+              ? init.body
+              : ''
+            : JSON.stringify({
+                timezone: '',
+                language: '',
+                theme: '',
+                landing_page: '',
+                gravatar: false,
+              }),
         { status: 200, headers: { 'Content-Type': 'application/json' } },
       ),
     ),
@@ -349,6 +354,36 @@ describe('OnboardingFlow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back to invites' }))
     expect(
       await screen.findByRole('button', { name: 'typed ada@exam' }),
+    ).toBeTruthy()
+  })
+
+  it('does not call setup ready while a server check fails, and opens the fix', async () => {
+    checks = [
+      {
+        code: 'docker',
+        name: 'Docker',
+        status: 'fail',
+        message: 'The Docker daemon does not answer.',
+      },
+    ]
+    current = onboarding({ state: 'in_progress', current_step: 'finish' })
+    render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Your server needs attention',
+      }),
+    ).toBeTruthy()
+    expect(screen.getByText('The Docker daemon does not answer.')).toBeTruthy()
+    expect(screen.queryByText('The dashboard is ready for you.')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Review and fix' }))
+    expect(await screen.findByText('server body')).toBeTruthy()
+  })
+
+  it('calls setup done once the server checks pass', async () => {
+    current = onboarding({ state: 'in_progress', current_step: 'finish' })
+    render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
+    expect(
+      await screen.findByRole('heading', { name: 'You are set up' }),
     ).toBeTruthy()
   })
 

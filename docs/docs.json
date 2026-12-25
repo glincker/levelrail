@@ -714,7 +714,6 @@
               "api-authentication",
               "api-recipes",
               "api-reference",
-              "cli-api-parity",
               "dns-provider-fields",
               "event-webhook-fields",
               "notification-channel-fields",

@@ -129,3 +129,10 @@ func TestNotificationChannelCredentialFieldsAreSecret(t *testing.T) {
 		}
 	}
 }
+
+func TestMarkdownEscapesBracesOutsideCode(t *testing.T) {
+	got := Resource{Fields: []Field{{Doc: "use {{app}} or `{id}`"}}}.Markdown()
+	if want := "use &#123;&#123;app&#125;&#125; or `{id}`"; !strings.Contains(got, want) {
+		t.Errorf("Markdown() = %q, want it to contain %q", got, want)
+	}
+}

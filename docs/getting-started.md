@@ -97,7 +97,9 @@ Expected: a page asking you to choose a password.
 
 ### Setup wizard
 
-The wizard has these steps: **Profile**, **Preferences**, **Usage**, **Server**, **Address**, **Sign-in**, **Email**, **Backups** and **Finish**. **Address**, **Sign-in**, **Email** and **Backups** can be skipped. **Finish** shows which of address, backups and email are set, offers **Deploy a sample app** and **Bring what already runs**, and links to **Invite a teammate**.
+Setup is a full screen flow. It first asks what you want to do: deploy your code, run a ready app, bring what already runs, or look around. It then takes your profile and, for the first three, checks the server, sets the dashboard address and gets your app live or imports your existing setup. The address and app steps can be skipped.
+
+Optional steps sit together near the end, and you can skip them or return to them: email, git, sign-in, extensions, two-factor, backups, notifications, updates, invites, CLI, AI agent, usage and preferences.
 
 <Accordion title="If the setup link does not work">
 

@@ -6,8 +6,6 @@ description: "How long a session stays signed in for everyone and per team: idle
 
 There are two layers. **Instance limits** apply to everyone and answer "how long can a session stay on". A **team policy** adds rules for that team's members and can only tighten the instance limits, never loosen them. Every authenticated request is checked against the policies of all the teams the caller belongs to, before any handler runs. Someone in several teams gets the strictest combination: the shortest timeouts, every allowlist, the smallest session cap, and MFA if any team requires it.
 
-<InlineToc default-open />
-
 ## Instance limits
 
 | Limit | Default | Range | Setting |

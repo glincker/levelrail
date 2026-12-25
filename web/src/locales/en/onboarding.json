@@ -169,7 +169,10 @@
     "noApp": "Nothing is running yet. Put a first app online whenever you are ready.",
     "summary": "Your setup",
     "summaryCount": "{{n}} of {{total}} extras set up",
-    "add": "Add"
+    "add": "Add",
+    "attention": "Your server needs attention",
+    "attentionLine": "Setup is saved, but apps may not run until this is fixed.",
+    "fixServer": "Review and fix"
   },
   "card": {
     "title": "Set up your dashboard",

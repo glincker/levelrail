@@ -56,11 +56,13 @@ import type { OnboardingStepId, StageLayout } from './onboardingSteps'
 import { StageStory } from './StageStory'
 import { changeStep } from './stepTransition'
 import { ProfileStep } from './ProfileStep'
+import { ServerAttentionPanel } from './ServerAttentionPanel'
 import { SetupTray } from './SetupTray'
 import { TourStep } from './TourStep'
 import { useExtraSteps } from './useExtraSteps'
 import { useRecommendedIntent } from './useRecommendedIntent'
 import { useRunApp } from './useRunApp'
+import { useServerAttention } from './useServerAttention'
 import { useStepDone } from './useStepDone'
 
 const LOAD = {
@@ -240,6 +242,8 @@ function ActiveFlow({
     if (next) preloadStep(next)
   }, [next])
 
+  const attention = useServerAttention(root && step === 'finish')
+
   const save = async (...updates: OnboardingUpdate[]) => {
     try {
       for (const update of updates) await mutateAsync(update)
@@ -349,7 +353,9 @@ function ActiveFlow({
               <StageStory
                 step={step}
                 passedServer={
-                  path.includes('server') && index > path.indexOf('server')
+                  path.includes('server') &&
+                  index > path.indexOf('server') &&
+                  !attention.needed
                 }
               />
             ) : null
@@ -376,10 +382,22 @@ function ActiveFlow({
                     }),
                     line: t(runApp.live ? 'live.ready' : 'live.wait'),
                   }
-                : undefined
+                : step === 'finish' && attention.needed
+                  ? {
+                      title: t('finish.attention'),
+                      line: t('finish.attentionLine'),
+                    }
+                  : step === 'finish' && attention.checking
+                    ? {
+                        title: t('steps.finish.label'),
+                        line: t('server.checking'),
+                      }
+                    : undefined
             }
             aside={
-              (step === 'live' || step === 'finish') && run.app ? (
+              step === 'finish' && attention.needed ? (
+                <ServerAttentionPanel attention={attention} />
+              ) : (step === 'live' || step === 'finish') && run.app ? (
                 <AppLive name={run.app.name} since={run.app.at} qr />
               ) : undefined
             }

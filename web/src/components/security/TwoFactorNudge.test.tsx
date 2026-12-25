@@ -7,6 +7,10 @@ import { readRemindUntil } from './twoFactorNudgeStore'
 import { createTestQueryClient } from '@/test/testQueryClient'
 import { AllI18n } from '@/test/allI18n'
 import { setStoredUsername, clearStoredUsername } from '../../lib/authStore'
+import {
+  leaveOnboarding,
+  resetOnboardingTakeover,
+} from '../../lib/onboardingTakeover'
 
 const navigate = vi.fn()
 
@@ -32,6 +36,7 @@ interface Scenario {
 interface Late {
   onboardingDelayMs?: number
   onboardingState?: string
+  completedAt?: string
 }
 
 function stubApi({ enabled, available, passkeys }: Scenario, late: Late = {}) {
@@ -55,7 +60,11 @@ function stubApi({ enabled, available, passkeys }: Scenario, late: Late = {}) {
         body = Array.from({ length: passkeys }, (_, i) => ({ id: `p${i}` }))
       } else if (url.endsWith('/me/onboarding')) {
         if (late.onboardingState) {
-          body = { enabled: true, state: late.onboardingState }
+          body = {
+            enabled: true,
+            state: late.onboardingState,
+            completed_at: late.completedAt,
+          }
         } else {
           status = 404
         }
@@ -100,6 +109,7 @@ describe('TwoFactorNudge', () => {
   })
   afterEach(() => {
     clearStoredUsername()
+    resetOnboardingTakeover()
     vi.unstubAllGlobals()
   })
 
@@ -109,6 +119,39 @@ describe('TwoFactorNudge', () => {
     expect(
       await screen.findByRole('dialog', { name: /secure your account/i }),
     ).toBeInTheDocument()
+  })
+
+  it.each([
+    ['leaving setup', true, {}],
+    [
+      'a reload after finishing setup',
+      false,
+      { onboardingState: 'completed', completedAt: new Date().toISOString() },
+    ],
+  ])('is a notice, not a dialog, after %s', async (_name, left, late) => {
+    if (left) leaveOnboarding()
+    stubApi(OPEN, late)
+    renderNudge()
+    expect(
+      await screen.findByRole('region', { name: /secure your account/i }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await userEvent.click(
+      screen.getByRole('button', { name: /set up authenticator app/i }),
+    )
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/settings/account',
+      hash: 'two-factor',
+    })
+  })
+
+  it('is a dialog again when setup ended long ago', async () => {
+    stubApi(OPEN, {
+      onboardingState: 'completed',
+      completedAt: '2020-01-01T00:00:00Z',
+    })
+    renderNudge()
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 
   it('hides when 2FA is enabled', async () => {

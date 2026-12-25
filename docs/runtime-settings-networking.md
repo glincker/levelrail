@@ -114,7 +114,7 @@ description: The 265 runtime settings in the Networking area, with defaults, ran
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
-| `databases.import_max_bytes` | `1073741824` | Largest dump in bytes accepted by a database import (databases import, POST /api/v1/databases/{name}/import); a bigger upload is refused with HTTP 413 and nothing is restored. Between 1 MiB and 1 TiB; imports are exempt from the API request body limit and obey only this one. A change applies to the next import. Weakening it asks for confirmation. | int; value must be between 1048576 and 1099511627776; seed `APP_DATABASE_IMPORT_MAX_BYTES` |
+| `databases.import_max_bytes` | `1073741824` | Largest dump in bytes accepted by a database import (databases import, POST /api/v1/databases/&#123;name&#125;/import); a bigger upload is refused with HTTP 413 and nothing is restored. Between 1 MiB and 1 TiB; imports are exempt from the API request body limit and obey only this one. A change applies to the next import. Weakening it asks for confirmation. | int; value must be between 1048576 and 1099511627776; seed `APP_DATABASE_IMPORT_MAX_BYTES` |
 
 ## digitalocean
 

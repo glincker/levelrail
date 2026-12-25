@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { isServerReturnPath, safeReturnPath } from '../lib/connectionState'
 import { getStoredUsername } from '../lib/authStore'
 import { brandQueryOptions } from '../queries/brand'
 import { LoginScreen } from '../components/LoginScreen'
-import { setupTokenFromHash } from '../lib/setupTokenHash'
+import {
+  forgetSetupToken,
+  rememberSetupToken,
+  rememberedSetupToken,
+  setupTokenFromHash,
+} from '../lib/setupTokenHash'
+import { setupStatusQueryOptions } from '../queries/auth'
 import { sessionLinkFromHash } from '../lib/sessionLinkHash'
 import { loginLinkFromHash } from '../lib/loginLinkHash'
 
@@ -70,6 +77,12 @@ function LoginPage() {
     token: setupTokenFromHash(window.location.hash),
     visit: 0,
   }))
+  const [remembered] = useState(rememberedSetupToken)
+  const needsSetup = useQuery(setupStatusQueryOptions()).data?.needs_setup
+  useEffect(() => {
+    if (needsSetup === false) forgetSetupToken()
+    else if (setup.token) rememberSetupToken(setup.token)
+  }, [setup, needsSetup])
   useEffect(() => {
     const take = () => {
       const token = setupTokenFromHash(window.location.hash)
@@ -149,7 +162,8 @@ function LoginPage() {
   } = Route.useSearch()
   return (
     <LoginScreen
-      setup={setup.token}
+      // A remembered token counts only while the server still waits for its first admin.
+      setup={setup.token ?? (needsSetup ? remembered : undefined)}
       setupVisit={setup.visit}
       sessionLink={hashLink ?? sessionLink}
       onDismissSessionLink={() => {

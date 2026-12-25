@@ -169,7 +169,10 @@
     "noApp": "Todavía no hay nada en marcha. Publica una primera app cuando quieras.",
     "summary": "Su configuración",
     "summaryCount": "{{n}} de {{total}} extras listos",
-    "add": "Añadir"
+    "add": "Añadir",
+    "attention": "Su servidor necesita atención",
+    "attentionLine": "La configuración está guardada, pero es posible que las apps no funcionen hasta corregir esto.",
+    "fixServer": "Revisar y corregir"
   },
   "card": {
     "title": "Configura tu panel",

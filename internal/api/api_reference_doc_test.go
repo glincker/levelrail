@@ -27,7 +27,7 @@ func TestAPIReferenceCoversEveryRoute(t *testing.T) {
 		}
 		for _, m := range reg.FindAllStringSubmatch(string(src), -1) {
 			total++
-			if !strings.Contains(string(doc), "| "+m[1]+" | "+m[2]+" |") {
+			if !strings.Contains(string(doc), "| "+m[1]+" | `"+m[2]+"` |") {
 				missing = append(missing, m[1]+" "+m[2])
 			}
 		}

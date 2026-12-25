@@ -1,6 +1,6 @@
 ---
 title: "Compose apps"
-description: Deploy a Docker Compose file as one app and manage it: per-service status and start order, rollback to an earlier file, teardown, and installable templates.
+description: "Deploy a Docker Compose file as one app and manage it: per-service status and start order, rollback to an earlier file, teardown, and installable templates."
 "og:url": "https://docs.levelrail.com/compose-apps"
 ---
 

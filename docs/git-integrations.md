@@ -122,6 +122,19 @@ Register an OAuth2 application in Gitea, then paste its `instance_url`, `client_
 
 To disconnect GitHub, call `DELETE /api/v1/github-app`. To disconnect one GitLab, Bitbucket or Gitea account, call `DELETE /api/v1/git-connections/{id}` (or press Disconnect on its row). Either removes the connection and its secrets from the control plane, revokes the OAuth token at GitLab, and answers `{disconnected, token_revoked, note, affected_sources}`. GitLab's token is revoked at GitLab; GitHub (installation tokens are minted per call and never stored), Bitbucket and Gitea have nothing the control plane can revoke. It does not uninstall the GitHub App or delete the application on the provider's side; the note says where to do that. Other connected accounts are not touched.
 
+### Connect a GitHub App you already have
+
+To reuse an App instead of registering a new one, generate a new private key on the App's GitHub settings page, then run:
+
+```bash
+levelrail-cli github-app use-existing --app-id 123456 --private-key-file app.private-key.pem
+levelrail-cli github-app use-existing --app-id 123456 --private-key-file app.private-key.pem --save
+```
+
+The first command verifies the key with GitHub and shows the App, its installations and any missing permissions. Nothing is stored until you add `--save`. Pass `-` as the file to read the key from stdin.
+
+The App's webhook URL changes only with `--update-webhook`, which takes events away from any other server using the App. If another App is already connected, add `--replace <app-id>` with that App's id. For GitHub Enterprise Server, pass `--instance-url`.
+
 ### Connect with a token instead
 
 GitLab, Bitbucket Cloud, Gitea and Forgejo can also connect with an access token, with no OAuth application and no public domain, so it works on a plain `http://` install. In the dashboard choose Add account, then Connect with a token, or press it on a provider's settings page. The panel shows where to create the token and which scopes to tick:

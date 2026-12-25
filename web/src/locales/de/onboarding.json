@@ -169,7 +169,10 @@
     "noApp": "Noch läuft nichts. Bringen Sie eine erste App online, wann immer Sie möchten.",
     "summary": "Ihre Einrichtung",
     "summaryCount": "{{n}} von {{total}} Extras eingerichtet",
-    "add": "Hinzufügen"
+    "add": "Hinzufügen",
+    "attention": "Ihr Server braucht Aufmerksamkeit",
+    "attentionLine": "Die Einrichtung ist gespeichert, aber Apps laufen möglicherweise erst, wenn dies behoben ist.",
+    "fixServer": "Ansehen und beheben"
   },
   "card": {
     "title": "Dashboard einrichten",

@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useRegister } from './auth'
+import { rememberSetupToken, rememberedSetupToken } from '../lib/setupTokenHash'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 const navigate = vi.fn()
@@ -18,7 +19,8 @@ afterEach(() => {
 })
 
 describe('useRegister', () => {
-  it('sends the first admin to setup', async () => {
+  it('sends the first admin to setup and forgets the setup token', async () => {
+    rememberSetupToken('tok1')
     vi.stubGlobal(
       'fetch',
       vi.fn(() =>
@@ -45,5 +47,6 @@ describe('useRegister', () => {
     await waitFor(() => {
       expect(navigate).toHaveBeenCalledWith({ to: '/welcome' })
     })
+    expect(rememberedSetupToken()).toBeUndefined()
   })
 })

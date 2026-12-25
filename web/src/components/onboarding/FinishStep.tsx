@@ -7,8 +7,10 @@ import { AppLive } from './AppLive'
 import { useOnboardingFlow } from './onboardingContext'
 import { groupSteps } from './onboardingSteps'
 import { rise } from './rise'
+import { ServerAttentionPanel } from './ServerAttentionPanel'
 import { STEP_ICONS } from './stepIcons'
 import { useExtraSteps } from './useExtraSteps'
+import { useServerAttention } from './useServerAttention'
 import { useStepDone } from './useStepDone'
 
 /** FinishStep shows the first app at its address, then what was set up and what was skipped; each entry reopens its step. */
@@ -18,8 +20,10 @@ export function FinishStep() {
   // Only admins reach this step.
   const done = useStepDone(true, true)
   const optional = useExtraSteps()
+  const attention = useServerAttention(true)
   return (
     <div className="space-y-3">
+      <ServerAttentionPanel attention={attention} />
       {run.app ? (
         <AppLive name={run.app.name} since={run.app.at} qr />
       ) : (

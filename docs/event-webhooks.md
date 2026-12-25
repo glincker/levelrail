@@ -8,8 +8,6 @@ Event webhooks tell your own systems when something changed on the control plane
 
 For a continuous copy of the whole audit log to a SIEM, syslog server or bucket, use [Data export](/data-export). Event webhooks are for reacting to individual changes, and they keep a per-delivery log you can replay from.
 
-<InlineToc default-open />
-
 ## What triggers an event
 
 Every successful change made through the API becomes one event, named `<resource>.<verb>`, for example `apps.create`, `apps.delete`, `apps.deploy`, `users.update`. Failed requests and read requests produce no event. A subscription can list exact types, a family such as `apps.*`, or nothing to receive every event.

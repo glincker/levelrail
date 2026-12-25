@@ -1,6 +1,6 @@
 ---
 title: "Feature status"
-description: Check the status of each Levelrail feature: stable, beta or hide-behind-flag labels, with the test, end-to-end, docs and real-host evidence behind each one.
+description: "Check the status of each Levelrail feature: stable, beta or hide-behind-flag labels, with the test, end-to-end, docs and real-host evidence behind each one."
 "og:url": "https://docs.levelrail.com/feature-status"
 ---
 

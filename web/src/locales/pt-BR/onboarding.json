@@ -169,7 +169,10 @@
     "noApp": "Nada está rodando ainda. Coloque um primeiro app no ar quando quiser.",
     "summary": "Sua configuração",
     "summaryCount": "{{n}} de {{total}} extras prontos",
-    "add": "Adicionar"
+    "add": "Adicionar",
+    "attention": "Seu servidor precisa de atenção",
+    "attentionLine": "A configuração foi salva, mas os apps podem não funcionar até que isto seja corrigido.",
+    "fixServer": "Revisar e corrigir"
   },
   "card": {
     "title": "Configure seu painel",

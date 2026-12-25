@@ -277,7 +277,7 @@ On macOS use `shasum -a 256 -c -` instead of `sha256sum -c -`. `checksums.txt` i
 
 You need a Linux server (amd64 or arm64) with systemd and root. Levelrail runs apps in containers: the installer uses the Docker or Podman already on the host and installs Docker only if neither is found. Open ports 80 and 443. Install first with one of the options in [Install](#install).
 
-1. Open the setup link the installer prints and choose a password. That creates the admin account.
+1. Open the setup link the installer prints and choose a password. That creates the admin account, and the guided setup then checks the server, sets the dashboard address and gets a first app live.
 2. In the dashboard, copy the login line from the **Connect your CLI** card and run it (it looks like `levelrail-cli login --api-url http://127.0.0.1:8080 --code ABCD-EF23`).
 3. Deploy your first app:
 
@@ -286,6 +286,8 @@ levelrail-cli import https://github.com/your-org/your-app --deploy
 ```
 
 If something fails, run `levelrail-cli doctor` and see [Installing](docs/installing.md#troubleshooting). Next: [First 15 minutes](docs/first-15-minutes.md). CLI only: `brew install levelrail` or `npx levelrail-cli --help`.
+
+Packaged installs also give you `lrail`, a short name for `levelrail-cli` (see [Two names, one program](docs/install-the-cli.md#two-names-one-program)). Run it with no arguments to see the server status and what needs attention.
 
 Want a look first? [Try the live demo](https://demo.levelrail.com), a hosted read-only demo of the dashboard with fictional data ([how it runs](docs/run-a-read-only-demo.md)).
 
@@ -355,6 +357,7 @@ Maturity of each area is in [Feature status](docs/feature-status.md).
 <summary>All deploy features</summary>
 
 - Git push or webhook deploys from GitHub, GitLab, Bitbucket, Gitea and Forgejo. See [Git integrations](docs/git-integrations.md) and [Git push deploy](docs/git-push-deploy.md).
+- Connect a GitHub App you already have with its app id and a new private key (`github-app use-existing`).
 - Dockerfile, Compose and Railpack builds with a build queue. See [Build Center](docs/build-center.md).
 - Readiness-gated rollouts and one-step rollback. See [Zero-downtime deploys](docs/zero-downtime-deploys.md) and [Rollback](docs/rollback.md).
 - Canaries and split tests. See [Canary deploys](docs/canary-deploys.md) and [Split testing](docs/split-testing.md).
@@ -376,6 +379,7 @@ Maturity of each area is in [Feature status](docs/feature-status.md).
 - Firewall rules, IP lists, browser challenge, bot lists and attack mode. See [Firewall](docs/firewall.md).
 - Per-app rate limits and deny lists. See [Abuse defense](docs/abuse-defense.md).
 - Private networks and a WireGuard mesh. See [Multi-node](docs/multi-node.md).
+- Export, plan and apply proxy, domain and TLS settings as code. See [Proxy as code](docs/proxy-as-code.md).
 </details>
 <details>
 <summary>All node and cloud features</summary>
@@ -392,6 +396,7 @@ Maturity of each area is in [Feature status](docs/feature-status.md).
 - Backups to S3-compatible, R2 or local targets. See [Backups and storage](docs/backups-and-storage.md).
 - Restore drills that prove a backup works. See [Prove your backups work](docs/prove-your-backups-work.md).
 - Point-in-time recovery for Postgres.
+- Rerun everything that failed in a time window with one command. See [Recover after an outage](docs/recovery.md).
 </details>
 <details>
 <summary>All observability features</summary>

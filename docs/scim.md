@@ -8,8 +8,6 @@ description: "Provision and deprovision accounts and groups from Okta, Microsoft
 
 SCIM 2.0 lets your identity provider create accounts, keep their profile up to date, put them in groups and deactivate them. Group membership drives roles through the same [group to role mappings](sso-saml.md#group-to-role-mappings) SAML uses. People still sign in with [SAML](sso-saml.md), OAuth or a password.
 
-<InlineToc default-open />
-
 ## Set up
 
 1. Open **Settings, Single sign-on**, section **Directory sync (SCIM)**.

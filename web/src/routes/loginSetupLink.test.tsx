@@ -4,11 +4,12 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ThemeProvider } from '../components/ThemeProvider'
 import { clearStoredUsername } from '../lib/authStore'
+import { rememberSetupToken, rememberedSetupToken } from '../lib/setupTokenHash'
 import { Route as loginRoute } from './login'
 import { Route as rootRoute } from './__root'
 import { AllI18n } from '@/test/allI18n'
@@ -23,7 +24,12 @@ const routeTree = rootRoute.addChildren([
   } as never),
 ])
 
+let needsSetup = true
+
 beforeEach(() => {
+  needsSetup = true
+  window.sessionStorage.clear()
+  window.localStorage.clear()
   clearStoredUsername()
   window.history.replaceState(null, '', '/login')
   vi.stubGlobal('matchMedia', (query: string) => ({
@@ -50,9 +56,11 @@ beforeEach(() => {
         RepoURL: '',
       }
       return Promise.resolve(
-        new Response(JSON.stringify(found ? body : {}), {
-          status: found ? 200 : 404,
-        }),
+        url.endsWith('/auth/setup-status')
+          ? new Response(JSON.stringify({ needs_setup: needsSetup }))
+          : new Response(JSON.stringify(found ? body : {}), {
+              status: found ? 200 : 404,
+            }),
       )
     }),
   )
@@ -70,23 +78,55 @@ function openSetupLink(token: string) {
   })
 }
 
+/** Every call is a fresh page load: a new router and an empty query cache. */
+function loadPage() {
+  const queryClient = createTestQueryClient()
+  const router = createRouter({
+    routeTree,
+    context: { queryClient },
+    history: createMemoryHistory({ initialEntries: ['/login'] }),
+  })
+  return render(
+    <AllI18n>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <RouterProvider router={router} />
+        </ThemeProvider>
+      </QueryClientProvider>
+    </AllI18n>,
+  )
+}
+
+describe('setup link after a reload', () => {
+  it('keeps the token for this tab while there is no admin', async () => {
+    window.history.replaceState(null, '', '/login#setup=tok1')
+    const first = loadPage()
+    expect(await screen.findByText('From your setup link')).toBeInTheDocument()
+    expect(window.location.hash).toBe('')
+    first.unmount()
+
+    loadPage()
+    expect(await screen.findByText('From your setup link')).toBeInTheDocument()
+    expect(JSON.stringify({ ...window.localStorage })).not.toContain('tok1')
+  })
+
+  it('forgets the token once an admin exists', async () => {
+    rememberSetupToken('tok1')
+    needsSetup = false
+    loadPage()
+    await screen.findByRole('heading', { level: 1 })
+    await waitFor(() => {
+      expect(rememberedSetupToken()).toBeUndefined()
+    })
+    expect(screen.queryByText('From your setup link')).not.toBeInTheDocument()
+  })
+})
+
 describe('setup link reopened in the same tab', () => {
   it('opens setup with the token, again after switching to sign in', async () => {
-    const queryClient = createTestQueryClient()
-    const router = createRouter({
-      routeTree,
-      context: { queryClient },
-      history: createMemoryHistory({ initialEntries: ['/login'] }),
-    })
-    render(
-      <AllI18n>
-        <QueryClientProvider client={queryClient}>
-          <ThemeProvider>
-            <RouterProvider router={router} />
-          </ThemeProvider>
-        </QueryClientProvider>
-      </AllI18n>,
-    )
+    // Sign in is only offered when there may be an admin.
+    needsSetup = false
+    loadPage()
     await screen.findByRole('heading', { level: 1 })
 
     openSetupLink('tok1')

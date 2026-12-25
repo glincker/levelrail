@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OnboardingRun } from '../../lib/onboardingRun'
+import type { ServerAttention } from './useServerAttention'
 import { OnboardingFlowContext } from './onboardingContext'
 import { flowValue } from './flowValue'
 import { Wrap } from './onboardingTestKit'
@@ -17,6 +18,16 @@ vi.mock('./useExtraSteps', () => ({
   useExtraSteps: () => ['email', 'git', 'backups', 'invite'],
 }))
 vi.mock('./useStepDone', () => ({ useStepDone: () => new Set(['email']) }))
+const FINE: ServerAttention = {
+  failed: [],
+  unanswered: false,
+  checking: false,
+  needed: false,
+}
+let attention = FINE
+vi.mock('./useServerAttention', () => ({
+  useServerAttention: () => attention,
+}))
 
 import { FinishStep } from './FinishStep'
 
@@ -37,6 +48,7 @@ function show(run: OnboardingRun, intent: 'code' | 'look') {
 
 describe('FinishStep', () => {
   beforeEach(() => {
+    attention = FINE
     goTo.mockClear()
     update.mockClear()
   })
@@ -56,6 +68,14 @@ describe('FinishStep', () => {
     )
     expect(update).toHaveBeenCalledWith({ intent: 'ready' })
     expect(goTo).toHaveBeenCalledWith('app')
+  })
+
+  it('reopens the server step on a path that has one', () => {
+    attention = { ...FINE, unanswered: true, needed: true }
+    show({}, 'look')
+    fireEvent.click(screen.getByRole('button', { name: 'Review and fix' }))
+    expect(update).toHaveBeenCalledWith({ intent: 'ready' })
+    expect(goTo).toHaveBeenCalledWith('server')
   })
 
   it('opens the optional steps and says which can still be added', () => {

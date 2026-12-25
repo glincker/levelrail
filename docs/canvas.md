@@ -1,7 +1,7 @@
 ---
 title: "Canvas"
 tag: "Beta"
-description: Beta visual editor for a project: add apps and databases, connect them, review every change as a plan, then apply it. What it can and cannot do.
+description: "Beta visual editor for a project: add apps and databases, connect them, review every change as a plan, then apply it. What it can and cannot do."
 "og:url": "https://docs.levelrail.com/canvas"
 ---
 

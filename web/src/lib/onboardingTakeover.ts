@@ -19,6 +19,11 @@ export function leaveOnboarding(): void {
   left = true
 }
 
+/** hasLeftOnboarding is true from finishing or skipping setup until the next page load. */
+export function hasLeftOnboarding(): boolean {
+  return left
+}
+
 export function resetOnboardingTakeover(): void {
   left = false
 }

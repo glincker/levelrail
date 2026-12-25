@@ -2,19 +2,26 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { DialogTitle } from '@/components/ui/dialog'
 import { ModalShell } from '@/components/ui/modal-shell'
 import { TwoFactorStory } from '@/brand-assets/two-factor/TwoFactorStory'
 import { useAuthUsername } from '../../hooks/useAuthUsername'
+import { hasLeftOnboarding } from '../../lib/onboardingTakeover'
 import {
   useMeOnboarding,
   useOnboardingCardShown,
+  type MeOnboarding,
 } from '../../queries/meOnboarding'
 import { passkeysQueryOptions } from '../../queries/passkeys'
 import { sessionQueryOptions } from '../../queries/security'
 import { twoFactorStatusQueryOptions } from '../../queries/twoFactor'
-import { readRemindUntil, writeRemindUntil } from './twoFactorNudgeStore'
+import {
+  REMIND_MS,
+  readRemindUntil,
+  writeRemindUntil,
+} from './twoFactorNudgeStore'
 
 // Prompt only on a bare landing page, so it never covers what a deep link or guide step opened.
 // Advisory only: enforced two-factor policy is applied by the server.
@@ -87,6 +94,47 @@ export function TwoFactorNudgeDialog({
   )
 }
 
+/** The same reminder in the page flow, so it never covers the page someone just arrived on. */
+function TwoFactorNudgeNotice({
+  onRemind,
+  onSetup,
+}: {
+  onRemind: () => void
+  onSetup: () => void
+}) {
+  const { t } = useTranslation('twoFactorNudge')
+  return (
+    <section
+      aria-label={t('title')}
+      className="mx-4 mt-2 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border bg-card py-1.5 pr-1.5 pl-3 md:mx-(--glinr-page-pad-x)"
+    >
+      <ShieldCheckGlassIcon
+        aria-hidden="true"
+        className="size-5 shrink-0 text-brand"
+      />
+      <h2 className="text-sm font-semibold">{t('title')}</h2>
+      <p className="hidden min-w-0 flex-1 text-sm text-muted-foreground md:block">
+        {t('slides.password')}
+      </p>
+      <span className="ml-auto flex flex-wrap items-center gap-1">
+        <Button type="button" size="sm" variant="ghost" onClick={onRemind}>
+          {t('remind')}
+        </Button>
+        <Button type="button" size="sm" onClick={onSetup}>
+          {t('setup')}
+        </Button>
+      </span>
+    </section>
+  )
+}
+
+// Setup that ended within the last day, so a reload does not bring the dialog up either.
+function justEnded(data: MeOnboarding | null | undefined, now: number) {
+  return [data?.completed_at, data?.dismissed_at].some(
+    (at) => at && now - Date.parse(at) < REMIND_MS,
+  )
+}
+
 // Nudges a signed-in account with no authenticator app and no passkey toward 2FA setup.
 // The status query reports `available` so instances that cannot enroll TOTP never see it.
 export default function TwoFactorNudge() {
@@ -106,6 +154,7 @@ export default function TwoFactorNudge() {
   const [snoozed, setSnoozed] = useState(
     () => (username ? readRemindUntil(username) : 0) > Date.now(),
   )
+  const [openedAt] = useState(() => Date.now())
   const landing = LANDING_URLS.includes(url)
   const onboarding = useMeOnboarding()
   const onboardingShown = useOnboardingCardShown()
@@ -133,6 +182,9 @@ export default function TwoFactorNudge() {
     passkeys.data !== undefined &&
     passkeys.data.length === 0
 
+  // Right after setup the dashboard comes first: the reminder stays, but as a notice.
+  const quiet = hasLeftOnboarding() || justEnded(onboarding.data, openedAt)
+
   const [otherOpen, setOtherOpen] = useState(true)
   useEffect(() => {
     if (!eligible) return undefined
@@ -146,7 +198,7 @@ export default function TwoFactorNudge() {
 
   // Once shown, only a deliberate action or a gained factor may close it.
   const [latched, setLatched] = useState(false)
-  if (!latched && needsNudge && !otherOpen) setLatched(true)
+  if (!latched && needsNudge && !quiet && !otherOpen) setLatched(true)
 
   if (!username) return null
 
@@ -175,14 +227,22 @@ export default function TwoFactorNudge() {
     setLatched(false)
   }
 
+  function setup() {
+    remind()
+    openSetup()
+  }
+
+  if (quiet) {
+    return needsNudge ? (
+      <TwoFactorNudgeNotice onRemind={remind} onSetup={setup} />
+    ) : null
+  }
+
   return (
     <TwoFactorNudgeDialog
       open={latched && !snoozed && !gained}
       onRemind={remind}
-      onSetup={() => {
-        remind()
-        openSetup()
-      }}
+      onSetup={setup}
     />
   )
 }

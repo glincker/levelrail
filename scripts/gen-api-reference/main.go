@@ -242,7 +242,7 @@ func parseDocSections(doc string) (secs []*section, idx map[string]*section, exi
 		if len(c) != 4 {
 			continue
 		}
-		r := route{method: strings.TrimSpace(c[0]), path: strings.TrimSpace(c[1]), ability: strings.TrimSpace(c[2]), handler: strings.TrimSpace(c[3])}
+		r := route{method: strings.TrimSpace(c[0]), path: strings.Trim(c[1], " `"), ability: strings.TrimSpace(c[2]), handler: strings.TrimSpace(c[3])}
 		s := idx[cur]
 		if s == nil {
 			s = &section{name: cur}
@@ -370,7 +370,8 @@ func generate(doc string, routes []route) string {
 func table(rows []route) []string {
 	out := []string{"| Method | Path | Ability | Handler |", "| --- | --- | --- | --- |"}
 	for _, r := range rows {
-		out = append(out, fmt.Sprintf("| %s | %s | %s | %s |", r.method, r.path, r.ability, r.handler))
+		// Code span: MDX reads a bare {param} as an expression.
+		out = append(out, fmt.Sprintf("| %s | `%s` | %s | %s |", r.method, r.path, r.ability, r.handler))
 	}
 	return out
 }
