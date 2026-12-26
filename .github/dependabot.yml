@@ -104,6 +104,36 @@ updates:
       - dependency-name: "react-i18next"
         update-types: ["version-update:semver-major"]
 
+  # Refresh the pinned image digests and hashed pip requirements.
+  - package-ecosystem: "docker"
+    directories:
+      - "/deploy/docker"
+      - "/deploy/packaging/docker"
+      - "/deploy/synology"
+      - "/deploy/demo"
+      - "/plugins/*"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 2
+    labels: ["type/chore", "area/ci"]
+    commit-message:
+      prefix: "chore"
+    groups:
+      docker:
+        patterns: ["*"]
+
+  - package-ecosystem: "pip"
+    directory: "/.github/requirements"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    labels: ["type/chore", "area/ci"]
+    commit-message:
+      prefix: "chore"
+    groups:
+      pip:
+        patterns: ["*"]
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

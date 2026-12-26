@@ -3,7 +3,7 @@
 ARG LEVELRAIL_VERSION=2.1.0
 FROM ghcr.io/glincker/levelrail:${LEVELRAIL_VERSION} AS bin
 
-FROM alpine:3.20
+FROM alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
 RUN adduser -D -u 10001 demo && mkdir -p /data && chown demo /data
 COPY --from=bin /app/levelrail /usr/local/bin/levelrail
 COPY --from=bin /app/brand.yaml /app/brand.yaml

@@ -17,6 +17,8 @@ on:
         type: boolean
         default: false
 
+permissions: {}
+
 jobs:
   cleanup:
     name: Clean up ${{ matrix.package }}

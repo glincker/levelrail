@@ -1,19 +1,26 @@
 name: codeql
 
-# Not a required check. The Go scan costs about 14 minutes, so it runs
-# weekly, on release tags and on demand, not on every push to main. Alerts
-# land in the Security tab; a PR that needs a scan can use workflow_dispatch.
+# Not a required check. Runs on every PR and main push so each commit is
+# scanned; alerts land in the Security tab.
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
+  pull_request:
+    branches:
+      - main
   schedule:
     - cron: "0 8 * * 3"
   workflow_dispatch:
 
 concurrency:
-  group: codeql-${{ github.ref }}
-  cancel-in-progress: true
+  group: codeql-${{ github.ref }}-${{ github.event_name == 'pull_request' && 'pr' || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
   analyze-go:

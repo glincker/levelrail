@@ -8,6 +8,8 @@ on:
       - .github/workflows/labels.yml
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   sync:
     runs-on: ubuntu-latest

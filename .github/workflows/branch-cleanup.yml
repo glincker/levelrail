@@ -12,12 +12,12 @@ on:
         type: boolean
         default: true
 
-permissions:
-  contents: write
-  pull-requests: read
+permissions: {}
 
 jobs:
   delete-merged-head:
+    permissions:
+      contents: write
     name: Delete merged PR branch
     if: >-
       github.event_name == 'pull_request' &&
@@ -36,6 +36,9 @@ jobs:
           gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" || echo "already gone: $BRANCH"
 
   sweep:
+    permissions:
+      contents: write
+      pull-requests: read
     name: Weekly stale branch sweep
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
