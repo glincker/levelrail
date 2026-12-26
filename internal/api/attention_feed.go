@@ -43,22 +43,23 @@ type attentionSource func(r *http.Request) []attention.Item
 
 // attentionFeedItems gathers every store-backed attention source for the caller.
 func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now time.Time) []attention.Item {
+	has := rt.attentionPresence(r.Context())
 	sources := []attentionSource{
 		func(r *http.Request) []attention.Item { return rt.tokenAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.tokenGraceSweepAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.gitCredentialAttentionItems(r, abilities, now) },
-		func(r *http.Request) []attention.Item { return rt.registryLoginAttentionItems(r, abilities, now) },
+		has.when(func(r *http.Request) []attention.Item { return rt.registryLoginAttentionItems(r, abilities, now) }, "registry_credentials"),
 		func(r *http.Request) []attention.Item { return rt.databaseAttentionItems(r, abilities, now) },
-		func(r *http.Request) []attention.Item { return rt.volumeBackupAttentionItems(r, abilities, now) },
+		has.when(func(r *http.Request) []attention.Item { return rt.volumeBackupAttentionItems(r, abilities, now) }, "service_volume_backups"),
 		func(r *http.Request) []attention.Item { return rt.databaseRotationAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.retentionRemovedAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.drillFailedAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.sshProvisionHostKeyAttentionItems(r, abilities) },
+		has.when(func(r *http.Request) []attention.Item { return rt.sshProvisionHostKeyAttentionItems(r, abilities) }, "ssh_node_provisions"),
 		func(r *http.Request) []attention.Item { return rt.upgradeAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.inviteAttentionItems(r, abilities, now) },
-		func(r *http.Request) []attention.Item { return rt.signInAttentionItems(r, now) },
+		has.when(func(r *http.Request) []attention.Item { return rt.inviteAttentionItems(r, abilities, now) }, "invites"),
+		has.when(func(r *http.Request) []attention.Item { return rt.signInAttentionItems(r, now) }, "login_code_challenges", "login_approvals"),
 		func(r *http.Request) []attention.Item { return rt.loginAnomalyItems(r, abilities, now) },
-		func(r *http.Request) []attention.Item { return rt.tokenHygieneItems(r, abilities, now) },
+		has.when(func(r *http.Request) []attention.Item { return rt.tokenHygieneItems(r, abilities, now) }, "token_hygiene_notices"),
 		func(r *http.Request) []attention.Item { return rt.flaggedAccountItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.dockerGuardAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.hostPressureAttentionItems(r, abilities) },
@@ -70,27 +71,33 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 		func(r *http.Request) []attention.Item { return rt.goneImageAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.upgradeScheduleAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.secretRotationAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.envChangeAttentionItems(r, abilities, now) },
+		has.when(func(r *http.Request) []attention.Item { return rt.envChangeAttentionItems(r, abilities, now) }, "env_changes"),
 		func(r *http.Request) []attention.Item { return rt.accessReviewAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.resourceAdviceAttentionItems(r) },
 		func(r *http.Request) []attention.Item { return rt.backupCoverageAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.restoreProofAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.rehearsalAttentionItems(r, abilities, now) },
-		func(r *http.Request) []attention.Item { return rt.quotaAttentionItems(r, abilities) },
+		func(r *http.Request) []attention.Item {
+			// Default quotas apply without a stored row.
+			if !has.any("resource_quotas") && rt.quotaDefaults(r.Context()).Unlimited() {
+				return nil
+			}
+			return rt.quotaAttentionItems(r, abilities)
+		},
 		func(r *http.Request) []attention.Item { return rt.maintenanceAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.gitHostAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.firewallAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.nodeCapacityAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.nodeHardwareAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.networkDeviceAttentionItems(r, abilities, now) },
-		func(r *http.Request) []attention.Item { return rt.assetWarrantyAttentionItems(r, abilities, now) },
+		has.when(func(r *http.Request) []attention.Item { return rt.networkDeviceAttentionItems(r, abilities, now) }, "network_devices"),
+		has.when(func(r *http.Request) []attention.Item { return rt.assetWarrantyAttentionItems(r, abilities, now) }, "asset_records"),
 		func(r *http.Request) []attention.Item { return rt.nodeOSEOLAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.nodeRebootAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.scheduledDeployAttentionItems(r, abilities) },
+		has.when(func(r *http.Request) []attention.Item { return rt.scheduledDeployAttentionItems(r, abilities) }, "scheduled_deploys"),
 		func(r *http.Request) []attention.Item { return rt.smokeAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.autoRollbackAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.stackApplyAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.stackDriftAttentionItems(r, abilities) },
+		has.when(func(r *http.Request) []attention.Item { return rt.stackApplyAttentionItems(r, abilities) }, "stacks"),
+		has.when(func(r *http.Request) []attention.Item { return rt.stackDriftAttentionItems(r, abilities) }, "stacks"),
 		func(r *http.Request) []attention.Item { return rt.advisoryAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.interruptedDeployAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.buildQueueAttentionItems(r, abilities) },
@@ -103,11 +110,11 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 		func(r *http.Request) []attention.Item { return rt.unsavedDataAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.mailDeliveryAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.mailCertAttentionItems(r, now) },
-		func(r *http.Request) []attention.Item { return rt.scheduledTaskAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.sqlScheduleAttentionItems(r) },
+		has.when(func(r *http.Request) []attention.Item { return rt.scheduledTaskAttentionItems(r, abilities) }, "scheduled_tasks"),
+		has.when(func(r *http.Request) []attention.Item { return rt.sqlScheduleAttentionItems(r) }, "database_sql_schedules"),
 		func(r *http.Request) []attention.Item { return rt.collationAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.cleanStopAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.gitSourceAttentionItems(r, abilities) },
+		has.when(func(r *http.Request) []attention.Item { return rt.gitSourceAttentionItems(r, abilities) }, "service_git_sources"),
 		func(r *http.Request) []attention.Item { return rt.appAddressAttention(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.pathRuleAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.domainCertAttentionItems(r, abilities) },
@@ -115,23 +122,62 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 		func(r *http.Request) []attention.Item { return rt.notificationChannelAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.pipelineApprovalAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.pluginAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.composeBackupAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.mailBackupAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.majorUpgradeAttentionItems(r, abilities) },
+		has.when(func(r *http.Request) []attention.Item { return rt.composeBackupAttentionItems(r, abilities) }, "compose_service_backups"),
+		has.when(func(r *http.Request) []attention.Item { return rt.mailBackupAttentionItems(r, abilities) }, "mail_backup_schedules"),
+		has.when(func(r *http.Request) []attention.Item { return rt.majorUpgradeAttentionItems(r, abilities) }, "database_major_upgrades"),
 		func(r *http.Request) []attention.Item { return rt.eventWebhookAttentionItems(r, abilities) },
 		func(r *http.Request) []attention.Item { return rt.webhookRejectedAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.iacExportDriftAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.stackSyncAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.stackApprovalAttentionItems(r, abilities, now) },
+		has.when(func(r *http.Request) []attention.Item { return rt.iacExportDriftAttentionItems(r, abilities) }, "iac_export_targets"),
+		has.when(func(r *http.Request) []attention.Item { return rt.stackSyncAttentionItems(r, abilities) }, "stacks"),
+		has.when(func(r *http.Request) []attention.Item { return rt.stackApprovalAttentionItems(r, abilities, now) }, "stacks"),
 		func(r *http.Request) []attention.Item { return rt.pipelineFailureAttentionItems(r, abilities, now) },
 		func(r *http.Request) []attention.Item { return rt.publishLockAttentionItems(r, abilities, now) },
-		func(r *http.Request) []attention.Item { return rt.externalAppAttentionItems(r, abilities) },
+		has.when(func(r *http.Request) []attention.Item { return rt.externalAppAttentionItems(r, abilities) }, "external_apps"),
 		func(r *http.Request) []attention.Item { return rt.patchBatchAttentionItems(r, abilities) },
-		func(r *http.Request) []attention.Item { return rt.nodeBaselineAttentionItems(r, abilities) },
+		has.when(func(r *http.Request) []attention.Item { return rt.nodeBaselineAttentionItems(r, abilities) }, "node_baselines"),
 	}
 	limit := rt.bulkLimit(r.Context(), runtimesettings.KeyDashboardCloudConcurrency)
 	items := gatherAttention(r, limit, sources)
-	return withoutSilenced(items, rt.activeSilences(r.Context(), now), now)
+	var silences []store.Silence
+	if has.any("silences") {
+		silences = rt.activeSilences(r.Context(), now)
+	}
+	return withoutSilenced(items, silences, now)
+}
+
+// attentionPresence says which feature tables hold rows. An unknown table or a failed probe counts as present.
+type attentionPresence map[string]bool
+
+func (rt *Router) attentionPresence(ctx context.Context) attentionPresence {
+	probe, ok := rt.apps.(interface {
+		AttentionTablesWithRows(ctx context.Context) (map[string]bool, error)
+	})
+	if !ok {
+		return nil
+	}
+	found, err := probe.AttentionTablesWithRows(ctx)
+	if err != nil {
+		rt.logger.Warn("api: attention feed: probe tables failed", slog.String("error", err.Error()))
+		return nil
+	}
+	return found
+}
+
+func (p attentionPresence) any(tables ...string) bool {
+	for _, t := range tables {
+		if found, known := p[t]; found || !known {
+			return true
+		}
+	}
+	return false
+}
+
+// when skips source, and its queries, while every one of its tables is empty.
+func (p attentionPresence) when(source attentionSource, tables ...string) attentionSource {
+	if p.any(tables...) {
+		return source
+	}
+	return func(*http.Request) []attention.Item { return nil }
 }
 
 // gatherAttention runs at most limit sources at once and joins their items in source order.

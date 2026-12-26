@@ -188,6 +188,9 @@ func (rt *Router) libraryListTokens(ctx context.Context, callerID string, admin 
 			}
 		}
 	}
+	if len(merged) == 0 {
+		return []tokenResource{}, nil
+	}
 	slices.SortStableFunc(merged, func(a, b store.APIToken) int { return b.CreatedAt.Compare(a.CreatedAt) })
 	bindings, err := rt.instance.ListTokenBindings(ctx)
 	if err != nil {
