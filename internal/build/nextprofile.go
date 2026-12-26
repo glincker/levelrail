@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strconv"
+
+	"github.com/glincker/levelrail/internal/frameworks"
 )
 
 // NextProfile describes a Next.js project found in a source directory.
@@ -27,7 +29,7 @@ var (
 
 // DetectNext inspects dir without network access; any unreadable file counts as absent.
 func DetectNext(dir string) NextProfile {
-	raw, err := os.ReadFile(filepath.Join(dir, "package.json")) //nolint:gosec // dir is the build source root
+	raw, err := frameworks.ReadRepoFile(filepath.Join(dir, "package.json"))
 	if err != nil {
 		return NextProfile{}
 	}
@@ -52,7 +54,7 @@ func DetectNext(dir string) NextProfile {
 		}
 	}
 	for _, name := range []string{"next.config.js", "next.config.mjs", "next.config.cjs", "next.config.ts", "next.config.mts"} {
-		if b, err := os.ReadFile(filepath.Join(dir, name)); err == nil && standaloneRe.Match(b) { //nolint:gosec // fixed names under the source root
+		if b, err := frameworks.ReadRepoFile(filepath.Join(dir, name)); err == nil && standaloneRe.Match(b) {
 			p.Standalone = true
 			break
 		}
@@ -69,7 +71,7 @@ func hasDir(root, rel string) bool {
 // nextMajorFromLock reads the resolved version from an npm or yarn lockfile, 0 when unknown.
 func nextMajorFromLock(dir string) int {
 	for _, f := range []string{"package-lock.json", "yarn.lock"} {
-		b, err := os.ReadFile(filepath.Join(dir, f)) //nolint:gosec // fixed names under the source root
+		b, err := frameworks.ReadRepoFile(filepath.Join(dir, f))
 		if err != nil {
 			continue
 		}

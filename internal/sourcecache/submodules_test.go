@@ -352,3 +352,34 @@ func TestGitSubmodulesLFSHostIsSubmoduleHost(t *testing.T) {
 		t.Error("listed host refused")
 	}
 }
+
+func TestGitSubmoduleLinksStayInTheCheckout(t *testing.T) {
+	subDir := t.TempDir()
+	repo, err := git.PlainInit(subDir, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tree := storeTree(t, repo.Storer, []object.TreeEntry{
+		{Name: "away", Mode: filemode.Symlink, Hash: storeBlob(t, repo.Storer, []byte("../../outside"))},
+		{Name: "to-parent", Mode: filemode.Symlink, Hash: storeBlob(t, repo.Storer, []byte("../readme.txt"))},
+	})
+	commit := storeCommit(t, repo.Storer, tree)
+	if err := repo.Storer.SetReference(plumbing.NewHashReference("refs/heads/main", commit)); err != nil {
+		t.Fatal(err)
+	}
+	dest := parentCheckout(t, "[submodule \"lib\"]\n\tpath = lib\n\turl = ../lib.git\n", commit, nil)
+	c := New(Config{}, nil)
+	c.subFetch = func(ctx context.Context, dir, u string, _ transport.AuthMethod) error {
+		return fetchInto(ctx, dir, subDir, u, nil)
+	}
+	ex := Extras{Submodules: true, MaxDepth: 3, MaxCount: 8, MaxBytes: 64 << 20, Timeout: time.Minute}
+	if err := c.fetchExtras(context.Background(), dest, "https://git.example/org/app.git", nil, ex); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Lstat(filepath.Join(dest, "lib", "away")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("escaping submodule link: lstat err = %v, want not exist", err)
+	}
+	if b, err := fs.ReadFile(os.DirFS(dest), "lib/to-parent"); err != nil || string(b) != "parent\n" {
+		t.Errorf("link into the parent = %q, %v", b, err)
+	}
+}

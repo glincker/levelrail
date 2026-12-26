@@ -5,14 +5,17 @@ import (
 	"log/slog"
 	"net/http"
 	"net/netip"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
 
+	"github.com/glincker/levelrail/internal/cutoververify"
 	"github.com/glincker/levelrail/internal/datamigrate"
 	"github.com/glincker/levelrail/internal/platformimport"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 const cutoverParallelism = 6
@@ -90,12 +93,28 @@ func (rt *Router) appReadiness(ctx context.Context, s store.DesiredService) (boo
 	return false, sum.Label
 }
 
+// cutoverTargetAllowed limits the post-switch probe to public addresses and this server's own.
+func (rt *Router) cutoverTargetAllowed(ctx context.Context, addr netip.Addr) bool {
+	if addr.Zone() != "" || netguard.NeverAllowed(addr) {
+		return false
+	}
+	if cutoververify.IsPublicAddr(addr) && !netguard.IsBlocked(addr) {
+		return true
+	}
+	return slices.Contains(rt.authorityLocalIPs(ctx), addr)
+}
+
 func (rt *Router) migrationTargetIPs(ctx context.Context, r *http.Request) ([]string, string) {
 	if v := strings.TrimSpace(r.URL.Query().Get("target_ip")); v != "" {
-		if _, err := netip.ParseAddr(v); err != nil {
+		addr, err := netip.ParseAddr(v)
+		if err != nil {
 			return nil, "target_ip is not a valid IP address"
 		}
-		return []string{v}, ""
+		addr = addr.Unmap()
+		if !rt.cutoverTargetAllowed(ctx, addr) {
+			return nil, "target_ip must be a public address or an address of this server; if the control plane runs in a container, set the server address override to this address first"
+		}
+		return []string{addr.String()}, ""
 	}
 	endpoint := rt.doctorPublicIPEndpoint
 	if endpoint == "" {

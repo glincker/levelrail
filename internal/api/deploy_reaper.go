@@ -223,5 +223,6 @@ func (rt *Router) buildAndDeploy(ctx context.Context, req deploy.Request, progre
 			err = fmt.Errorf("deploy panicked: %v", p)
 		}
 	}()
+	rt.logDroppedLinks(req.SourceDir, progress)
 	return rt.builder.Deploy(ctx, req, progress)
 }

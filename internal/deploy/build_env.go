@@ -2,12 +2,13 @@ package deploy
 
 import (
 	"bufio"
-	"os"
+	"bytes"
 	"path/filepath"
 	"sort"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/frameworks"
 	"github.com/glincker/levelrail/internal/spec"
 )
 
@@ -24,13 +25,12 @@ func dockerfilePathOrDefault(buildRoot, dockerfilePath string) string {
 // dockerfileArgNames lists the names a Dockerfile declares with ARG. An
 // unreadable file yields none, so nothing extra is passed.
 func dockerfileArgNames(path string) map[string]bool {
-	f, err := os.Open(path) //nolint:gosec // path is inside the checkout, validated by the caller
+	raw, err := frameworks.ReadRepoFile(path)
 	if err != nil {
 		return nil
 	}
-	defer f.Close() //nolint:errcheck // read only
 	names := map[string]bool{}
-	sc := bufio.NewScanner(f)
+	sc := bufio.NewScanner(bytes.NewReader(raw))
 	for sc.Scan() {
 		fields := strings.Fields(sc.Text())
 		if len(fields) < 2 || !strings.EqualFold(fields[0], "ARG") {

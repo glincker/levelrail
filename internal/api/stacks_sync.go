@@ -133,6 +133,8 @@ func (rt *Router) stackSyncFetch(ctx context.Context, rec store.StackSyncRecord)
 	}
 	// The mirror may hold history the checkout does not: cap it at the repo cap too.
 	fctx = sourcecache.WithMaxMirrorBytes(fctx, rt.stackSyncLimits(ctx).MaxRepoBytes)
+	// The tree reader refuses a sync path with links, so it has to see them.
+	fctx = sourcecache.WithKeptSymlinks(fctx)
 	// Only the sync path is needed: try a shallow sparse clone before the full mirror.
 	if strings.HasPrefix(url, "https://") {
 		// Its own sub-deadline leaves the mirror fallback the rest of the fetch time.

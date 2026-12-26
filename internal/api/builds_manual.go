@@ -145,6 +145,7 @@ func (rt *Router) runManualBuild(m manualBuildRun) {
 	}
 
 	rt.emitStep(id, "building", "running")
+	rt.logDroppedLinks(buildReq.SourceDir, m.progress)
 	tag, err := rt.builder.Deploy(ctx, buildReq, m.progress)
 	_, canceled := rt.cancels.Canceled(id)
 	if err != nil {

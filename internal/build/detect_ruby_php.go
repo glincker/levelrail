@@ -1,11 +1,12 @@
 package build
 
 import (
-	"os"
 	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/frameworks"
 )
 
 // Railpack's ruby start command binds ${PORT:-3000} and its php image
@@ -24,7 +25,7 @@ func detectRubyPort(dir string) (int, string) {
 	if p := procfileWebPort(dir); p > 0 {
 		return p, "from Procfile web command"
 	}
-	if raw, err := os.ReadFile(filepath.Join(dir, "config", "puma.rb")); err == nil { //nolint:gosec // dir is this call's own freshly cloned temp checkout
+	if raw, err := frameworks.ReadRepoFile(filepath.Join(dir, "config", "puma.rb")); err == nil {
 		if m := pumaPortRe.FindStringSubmatch(string(raw)); len(m) > 1 {
 			if p, err := strconv.Atoi(m[1]); err == nil && p > 0 && p <= 65535 {
 				return p, "from config/puma.rb"
@@ -44,7 +45,7 @@ func detectPHPPort(dir string) (int, string) {
 }
 
 func procfileWebPort(dir string) int {
-	raw, err := os.ReadFile(filepath.Join(dir, "Procfile")) //nolint:gosec // dir is this call's own freshly cloned temp checkout
+	raw, err := frameworks.ReadRepoFile(filepath.Join(dir, "Procfile"))
 	if err != nil {
 		return 0
 	}

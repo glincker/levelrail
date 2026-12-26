@@ -7,8 +7,12 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/netip"
 	"strings"
+	"syscall"
 	"time"
+
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 // Prober is how PostSwitch reaches the network, replaceable in tests.
@@ -32,8 +36,17 @@ func (p Prober) dial() func(ctx context.Context, network, addr string) (net.Conn
 	if p.Dial != nil {
 		return p.Dial
 	}
-	d := &net.Dialer{Timeout: p.timeout()}
+	d := &net.Dialer{Timeout: p.timeout(), Control: refuseMetadata}
 	return d.DialContext
+}
+
+// refuseMetadata runs on the exact address about to be dialed.
+func refuseMetadata(_, address string, _ syscall.RawConn) error {
+	ap, err := netip.ParseAddrPort(address)
+	if err != nil || netguard.NeverAllowed(ap.Addr()) {
+		return netguard.ErrBlockedAddress
+	}
+	return nil
 }
 
 // PostSwitch checks domain is served from this node: DNS resolves here, a
@@ -80,13 +93,11 @@ func (p Prober) candidates(targets []string, port string) []string {
 }
 
 func (p Prober) probeTLS(ctx context.Context, domain string, targets []string) Check {
-	var lastErr error
 	for _, addr := range p.candidates(targets, "443") {
 		dctx, cancel := context.WithTimeout(ctx, p.timeout())
 		raw, err := p.dial()(dctx, "tcp", addr)
 		cancel()
 		if err != nil {
-			lastErr = err
 			continue
 		}
 		conn := tls.Client(raw, &tls.Config{ServerName: domain, MinVersion: tls.VersionTLS12, RootCAs: p.RootCAs})
@@ -94,7 +105,7 @@ func (p Prober) probeTLS(ctx context.Context, domain string, targets []string) C
 		err = conn.HandshakeContext(ctx)
 		if err != nil {
 			_ = raw.Close()
-			return Check{ID: "certificate", Status: CheckFail, Detail: "no trusted certificate for " + domain + ": " + err.Error(),
+			return Check{ID: "certificate", Status: CheckFail, Detail: "no trusted certificate for " + domain,
 				Fix: "make sure ports 80 and 443 reach this node and the domain points here, then retry, certificates are issued on first use"}
 		}
 		certs := conn.ConnectionState().PeerCertificates
@@ -105,7 +116,7 @@ func (p Prober) probeTLS(ctx context.Context, domain string, targets []string) C
 		}
 		return Check{ID: "certificate", Status: CheckPass, Detail: d}
 	}
-	return Check{ID: "certificate", Status: CheckFail, Detail: "could not connect to port 443 on this node: " + errString(lastErr),
+	return Check{ID: "certificate", Status: CheckFail, Detail: "could not connect to port 443 on this node",
 		Fix: "open port 443 on this node and make sure the ingress is running"}
 }
 
@@ -113,7 +124,6 @@ func (p Prober) probeHealth(ctx context.Context, domain, path string, targets []
 	if path == "" || !strings.HasPrefix(path, "/") {
 		path = "/"
 	}
-	var lastErr error
 	for _, addr := range p.candidates(targets, "443") {
 		tr := &http.Transport{
 			DialContext:     func(c context.Context, n, _ string) (net.Conn, error) { return p.dial()(c, n, addr) },
@@ -128,7 +138,6 @@ func (p Prober) probeHealth(ctx context.Context, domain, path string, targets []
 		resp, err := client.Do(req)
 		tr.CloseIdleConnections()
 		if err != nil {
-			lastErr = err
 			continue
 		}
 		_ = resp.Body.Close()
@@ -138,12 +147,5 @@ func (p Prober) probeHealth(ctx context.Context, domain, path string, targets []
 		return Check{ID: "health", Status: CheckFail, Detail: fmt.Sprintf("GET %s answered %d", path, resp.StatusCode),
 			Fix: "check the app's readiness path and logs"}
 	}
-	return Check{ID: "health", Status: CheckFail, Detail: "request failed: " + errString(lastErr)}
-}
-
-func errString(err error) string {
-	if err == nil {
-		return "unknown error"
-	}
-	return err.Error()
+	return Check{ID: "health", Status: CheckFail, Detail: "no answer over HTTPS from this node"}
 }

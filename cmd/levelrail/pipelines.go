@@ -27,6 +27,7 @@ import (
 	"github.com/glincker/levelrail/internal/cleanup"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/frameworks"
 	"github.com/glincker/levelrail/internal/gitsshkey"
 	"github.com/glincker/levelrail/internal/oidc"
 	"github.com/glincker/levelrail/internal/pipeline"
@@ -315,7 +316,7 @@ func (a *pipelineActions) Build(ctx context.Context, req pipeline.BuildRequest, 
 		return "", err
 	}
 	log("cloning " + url)
-	dir, cleanup, err := cloneForBuild(ctx, url, auth, req.Ref, req.SHA)
+	dir, cleanup, err := cloneForBuild(ctx, url, auth, req.Ref, req.SHA, log)
 	if err != nil {
 		return "", err
 	}
@@ -323,6 +324,10 @@ func (a *pipelineActions) Build(ctx context.Context, req pipeline.BuildRequest, 
 	// Before BuildOnly, so its base image check reads the Dockerfile that is really built.
 	if req.AddFiles != nil {
 		if err := req.AddFiles(ctx, dir); err != nil {
+			return "", err
+		}
+		// The copied files can bring links of their own.
+		if err := dropBuildLinks(dir, log); err != nil {
 			return "", err
 		}
 	}
@@ -364,7 +369,18 @@ func (a *pipelineActions) cloneAuth(ctx context.Context, app, repoURL, token str
 	return sourcecache.RemoteAuth(ctx, repoURL, token)
 }
 
-func cloneForBuild(ctx context.Context, url string, auth transport.AuthMethod, ref, sha string) (string, func(), error) {
+func dropBuildLinks(dir string, log func(string)) error {
+	dropped, err := frameworks.DropEscapingSymlinks(dir)
+	if err != nil {
+		return fmt.Errorf("prepare build source: %w", err)
+	}
+	if note := frameworks.DroppedLinksNote(dropped); note != "" {
+		log(note)
+	}
+	return nil
+}
+
+func cloneForBuild(ctx context.Context, url string, auth transport.AuthMethod, ref, sha string, log func(string)) (string, func(), error) {
 	if auth == nil && gitsshkey.IsSSHURL(url) {
 		return "", nil, sourcecache.ErrSSHAuthRequired
 	}
@@ -393,6 +409,10 @@ func cloneForBuild(ctx context.Context, url string, auth transport.AuthMethod, r
 			cleanup()
 			return "", nil, fmt.Errorf("checkout %s: %w", sha, err)
 		}
+	}
+	if err := dropBuildLinks(dir, log); err != nil {
+		cleanup()
+		return "", nil, err
 	}
 	return dir, cleanup, nil
 }

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/attention"
+	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -58,6 +59,13 @@ func (rt *Router) gitCheckoutWithToken(ctx context.Context, repoURL, checkoutRef
 		return "", nil, err
 	}
 	return co.Dir, co.Cleanup, nil
+}
+
+// logDroppedLinks tells the build log which links the checkout at dir lost.
+func (rt *Router) logDroppedLinks(dir string, progress func(build.ProgressEvent)) {
+	if note := rt.sourceCache.DroppedLinksNote(dir); note != "" && progress != nil {
+		progress(build.ProgressEvent{Log: note, Stream: "stderr"})
+	}
 }
 
 // noteGitHostBlocked remembers that name could not deploy because its git

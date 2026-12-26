@@ -1,11 +1,12 @@
 package build
 
 import (
-	"os"
 	"path/filepath"
 	"regexp"
 
 	rpplan "github.com/railwayapp/railpack/core/plan"
+
+	"github.com/glincker/levelrail/internal/frameworks"
 )
 
 var (
@@ -30,7 +31,7 @@ const nextStandaloneCopy = "if [ -d .next/standalone ]; then " +
 // folder and a custom distDir moves .next, so those apps keep the provider defaults.
 func nextStandaloneConfig(sourceDir string) bool {
 	for _, name := range []string{"next.config.js", "next.config.mjs", "next.config.ts", "next.config.cjs"} {
-		b, err := os.ReadFile(filepath.Join(sourceDir, name)) //nolint:gosec // fixed config names under the build source dir
+		b, err := frameworks.ReadRepoFile(filepath.Join(sourceDir, name))
 		if err != nil {
 			continue
 		}

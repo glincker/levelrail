@@ -20,6 +20,7 @@ import (
 	"github.com/go-git/go-git/v5/plumbing/transport"
 	githttp "github.com/go-git/go-git/v5/plumbing/transport/http"
 
+	"github.com/glincker/levelrail/internal/frameworks"
 	"github.com/glincker/levelrail/internal/gitsshkey"
 )
 
@@ -62,6 +63,14 @@ type scopeKey struct{}
 // token value, which rotates). Mirrors are only shared within one scope.
 func WithScope(ctx context.Context, scope string) context.Context {
 	return context.WithValue(ctx, scopeKey{}, scope)
+}
+
+type keepSymlinksKey struct{}
+
+// WithKeptSymlinks leaves every symlink in the checkout, for a caller that
+// refuses links itself and must see them to do so.
+func WithKeptSymlinks(ctx context.Context) context.Context {
+	return context.WithValue(ctx, keepSymlinksKey{}, true)
 }
 
 type authKey struct{}
@@ -143,6 +152,8 @@ type Cache struct {
 
 	mu      sync.Mutex
 	mirrors map[string]*mirrorState
+	// dropped holds the removed links of each live checkout directory.
+	dropped map[string][]string
 
 	fetchFn func(ctx context.Context, repo *git.Repository, auth transport.AuthMethod) error
 	sleep   func(ctx context.Context, d time.Duration) error
@@ -159,7 +170,7 @@ func New(cfg Config, log *slog.Logger) *Cache {
 	if log == nil {
 		log = slog.New(slog.DiscardHandler)
 	}
-	c := &Cache{cfg: cfg.withDefaults(), log: log, health: newHealth(), mirrors: map[string]*mirrorState{}, now: time.Now}
+	c := &Cache{cfg: cfg.withDefaults(), log: log, health: newHealth(), mirrors: map[string]*mirrorState{}, dropped: map[string][]string{}, now: time.Now}
 	c.fetchFn = defaultFetch
 	c.sleep = sleepCtx
 	c.probeFn = defaultProbe
@@ -231,12 +242,16 @@ func (c *Cache) Checkout(ctx context.Context, repoURL, ref, token string) (Check
 		}
 		return fail(fmt.Errorf("sourcecache: check out %s: %w", shortRef(ref), err))
 	}
+	if err := c.dropEscapingSymlinks(ctx, dest); err != nil {
+		_ = c.removeCheckout(dest)
+		return fail(err)
+	}
 	if ex, ok := extrasOf(ctx); ok {
 		// Extras never read the mirror, so let it be pruned or fetched meanwhile.
 		c.touch(mirrorDir)
 		release()
 		if err := c.checkoutExtras(ctx, dest, repoURL, token, ex); err != nil {
-			_ = os.RemoveAll(dest)
+			_ = c.removeCheckout(dest)
 			return Checkout{}, err
 		}
 	}
@@ -244,13 +259,47 @@ func (c *Cache) Checkout(ctx context.Context, repoURL, ref, token string) (Check
 	var once sync.Once
 	cleanup := func() {
 		once.Do(func() {
-			if rmErr := os.RemoveAll(dest); rmErr != nil {
+			if rmErr := c.removeCheckout(dest); rmErr != nil {
 				c.log.Error("sourcecache: remove checkout dir failed", slog.String("dir", dest), slog.String("error", rmErr.Error()))
 			}
 			release()
 		})
 	}
 	return Checkout{Dir: dest, Commit: hash.String(), FromCache: fromCache, cleanup: cleanup}, nil
+}
+
+// dropEscapingSymlinks removes links that leave the checkout at dest, so
+// nothing that later opens a file of it can be led outside.
+func (c *Cache) dropEscapingSymlinks(ctx context.Context, dest string) error {
+	if keep, _ := ctx.Value(keepSymlinksKey{}).(bool); keep {
+		return nil
+	}
+	dropped, err := frameworks.DropEscapingSymlinks(dest)
+	if err != nil {
+		return fmt.Errorf("sourcecache: %w", err)
+	}
+	if len(dropped) > 0 {
+		c.log.Warn("sourcecache: removed symlinks that leave the checkout", slog.Int("count", len(dropped)), slog.String("first", dropped[0]))
+		c.mu.Lock()
+		c.dropped[dest] = append(c.dropped[dest], dropped...)
+		c.mu.Unlock()
+	}
+	return nil
+}
+
+// DroppedLinksNote is a build log line about the links removed from the
+// checkout at dir, empty when there were none.
+func (c *Cache) DroppedLinksNote(dir string) string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return frameworks.DroppedLinksNote(c.dropped[dir])
+}
+
+func (c *Cache) removeCheckout(dir string) error {
+	c.mu.Lock()
+	delete(c.dropped, dir)
+	c.mu.Unlock()
+	return os.RemoveAll(dir)
 }
 
 // acquire returns the mirror directory for repoURL and marks it in use.

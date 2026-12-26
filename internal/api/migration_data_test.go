@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"strings"
 	"sync"
@@ -177,5 +178,34 @@ func TestCopyDatabaseDataRoute(t *testing.T) {
 	}
 	if states["main"] != "verified" || states["olap"] != "unsupported" {
 		t.Errorf("list states = %v", states)
+	}
+}
+
+func TestCutoverTargetIPIsOwnOrPublic(t *testing.T) {
+	rt, _, cookie := newSafetyRouter(t, stubResolver{digest: "sha256:abc"})
+	rt.dnsAuthority.localIPs = func(context.Context) []netip.Addr {
+		return []netip.Addr{netip.MustParseAddr("192.168.1.20"), netip.MustParseAddr("169.254.10.1")}
+	}
+	for ip, want := range map[string]int{
+		"203.0.113.10":           http.StatusOK,
+		"2001:db8::10":           http.StatusOK,
+		"192.168.1.20":           http.StatusOK,
+		"::ffff:192.168.1.20":    http.StatusOK,
+		"192.168.1.21":           http.StatusBadRequest,
+		"10.0.0.5":               http.StatusBadRequest,
+		"127.0.0.1":              http.StatusBadRequest,
+		"169.254.10.1":           http.StatusBadRequest,
+		"169.254.169.254":        http.StatusBadRequest,
+		"::ffff:169.254.169.254": http.StatusBadRequest,
+		"64:ff9b::a00:5":         http.StatusBadRequest,
+		"2002:a00:5::1":          http.StatusBadRequest,
+		"fe80::1%25eth0":         http.StatusBadRequest,
+	} {
+		for _, path := range []string{"cutover", "cutover/verify"} {
+			rec := serve(rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/migration/"+path+"?target_ip="+ip, ""))
+			if rec.Code != want {
+				t.Errorf("%s target_ip=%s: status %d, want %d (%s)", path, ip, rec.Code, want, rec.Body)
+			}
+		}
 	}
 }
