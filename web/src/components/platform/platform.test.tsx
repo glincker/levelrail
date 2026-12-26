@@ -87,9 +87,6 @@ vi.mock('../FallbackDomainsCard', () => ({
 vi.mock('../DomainAutomationCard', () => ({
   DomainAutomationCard: () => <div />,
 }))
-vi.mock('../CloudflareDnsCard', () => ({ CloudflareDnsCard: () => <div /> }))
-vi.mock('../Route53DnsCard', () => ({ Route53DnsCard: () => <div /> }))
-vi.mock('../GoogleCloudDnsCard', () => ({ GoogleCloudDnsCard: () => <div /> }))
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({

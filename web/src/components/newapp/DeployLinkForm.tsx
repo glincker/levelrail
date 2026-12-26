@@ -91,10 +91,13 @@ export function DeployLinkForm({ prefill }: { prefill: DeployLinkPrefill }) {
       },
       {
         onSuccess: (created) => {
-          toast.add({
-            title: t('toast.created', { name: created.name }),
-            type: 'success',
-          })
+          // useCreateApp already shows the address toast; do not bury it.
+          if (!created.auto_domain) {
+            toast.add({
+              title: t('toast.created', { name: created.name }),
+              type: 'success',
+            })
+          }
           openCreatedApp(created.name, created.deploy_attempt_id)
         },
       },

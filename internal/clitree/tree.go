@@ -422,7 +422,7 @@ var Tree = map[string]*Node{
 	"monitors":           {Subs: map[string]*Node{"create": nil, "list": nil, "results": nil, "edit": nil, "update": nil, "rotate-token": nil, "delete": nil, "pause": nil, "resume": nil}},
 	"connections":        {Subs: map[string]*Node{"list": nil, "show": nil, "catalog": nil, "bind": nil, "unbind": nil, "bindings": nil, "compatible": nil}},
 	"fields":             nil,
-	"channels":           {Subs: map[string]*Node{"attach": nil, "list": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "deliveries": nil, "quiet-hours": nil, "kinds": nil}},
+	"channels":           {Subs: map[string]*Node{"attach": nil, "commands": nil, "list": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "deliveries": nil, "quiet-hours": nil, "kinds": nil}},
 	"push-subscriptions": {Subs: map[string]*Node{"list": nil, "revoke": nil}},
 	"env":                {Subs: map[string]*Node{"revisions": {Subs: map[string]*Node{"diff": nil}}, "set": nil, "unset": nil, "pull": nil, "push": nil, "run": nil}},
 	"shared-env":         {Subs: map[string]*Node{"list": nil, "set": nil, "delete": nil, "usage": nil, "rotate": nil}},

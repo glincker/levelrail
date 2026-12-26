@@ -37,5 +37,6 @@
     "lastFailed": "A última execução falhou: {{error}}"
   },
   "deleteTitle": "Excluir o ponto de restauração?",
-  "deleteDescription": "A cópia de segurança de {{date}} é excluída definitivamente. Ela contém:"
+  "deleteDescription": "A cópia de segurança de {{date}} é excluída definitivamente. Ela contém:",
+  "deleteDescriptionEmpty": "A cópia de segurança de {{date}} é excluída de vez. Ela não capturou nada."
 }

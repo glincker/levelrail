@@ -1032,7 +1032,7 @@
     "formLabel": "Agenda de backups",
     "advanced": "Avançado",
     "timezoneLabel": "Fuso horário",
-    "timezoneHint": "Deixe em branco para UTC.",
+    "timezoneHint": "Deixe em branco para usar o fuso horário do servidor.",
     "scheduleLabel": "Frequência dos backups",
     "retentionLabel": "Quantos backups manter",
     "presets": {

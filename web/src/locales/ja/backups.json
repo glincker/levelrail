@@ -1022,7 +1022,7 @@
     "formLabel": "バックアップスケジュール",
     "advanced": "詳細設定",
     "timezoneLabel": "タイムゾーン",
-    "timezoneHint": "空欄の場合は UTC です。",
+    "timezoneHint": "空欄の場合はサーバーのタイムゾーンを使用します。",
     "scheduleLabel": "バックアップの頻度",
     "retentionLabel": "保持するバックアップ数",
     "presets": {

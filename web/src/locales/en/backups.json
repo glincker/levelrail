@@ -1022,7 +1022,7 @@
     "formLabel": "Backup schedule",
     "advanced": "Advanced",
     "timezoneLabel": "Time zone",
-    "timezoneHint": "Leave empty for UTC.",
+    "timezoneHint": "Leave empty to use the server time zone.",
     "scheduleLabel": "Backup frequency",
     "retentionLabel": "How many backups to keep",
     "presets": {

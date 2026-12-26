@@ -30,7 +30,7 @@ function toFieldValues(schedule: {
 }): ScheduleFormValues {
   return {
     targetId: schedule.target_id ?? '',
-    retain: String(schedule.retain ?? 7),
+    retain: String(schedule.retain ?? (schedule.schedule ? 0 : 7)),
     retainDays: String(schedule.retain_days ?? 0),
     ...fromCron(schedule.schedule),
   }

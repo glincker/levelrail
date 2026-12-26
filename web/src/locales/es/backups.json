@@ -1023,7 +1023,7 @@
     "formLabel": "Programación de copias",
     "advanced": "Avanzado",
     "timezoneLabel": "Zona horaria",
-    "timezoneHint": "Déjala vacía para usar UTC.",
+    "timezoneHint": "Déjala vacía para usar la zona horaria del servidor.",
     "scheduleLabel": "Frecuencia de copias",
     "retentionLabel": "Cuántas copias conservar",
     "presets": {

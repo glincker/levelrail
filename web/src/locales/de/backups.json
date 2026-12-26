@@ -1022,7 +1022,7 @@
     "formLabel": "Backup-Zeitplan",
     "advanced": "Erweitert",
     "timezoneLabel": "Zeitzone",
-    "timezoneHint": "Leer lassen für UTC.",
+    "timezoneHint": "Leer lassen für die Zeitzone des Servers.",
     "scheduleLabel": "Backup-Häufigkeit",
     "retentionLabel": "Wie viele Backups behalten",
     "presets": {

@@ -70,7 +70,9 @@ function scheduleSummary(database: DatabaseResource): string {
 function toFieldValues(database: DatabaseResource): ScheduleFormValues {
   return {
     targetId: database.backup_target_id ?? '',
-    retain: String(database.backup_retain ?? 7),
+    retain: String(
+      database.backup_retain ?? (database.backup_schedule ? 0 : 7),
+    ),
     retainDays: String(database.backup_retain_days ?? 0),
     ...fromCron(database.backup_schedule),
   }
@@ -402,7 +404,7 @@ export function BackupScheduleFormView({
                 </FieldLabel>
                 <ZoneInput
                   id={`${idPrefix}-timezone`}
-                  placeholder="UTC"
+                  placeholder={timeZone ?? 'UTC'}
                   value={zone}
                   onChange={(e) => {
                     setZone(e.target.value)

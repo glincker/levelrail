@@ -190,7 +190,7 @@
     "cta": "Desplegar una aplicación de ejemplo",
     "creating": "Desplegando...",
     "created": "Aplicación de ejemplo creada. Estará en vivo en un momento.",
-    "exists": "Ya existe una aplicación de ejemplo en este servidor.",
+    "exists": "El nombre de la app de ejemplo ya está en uso.",
     "error": "No se pudo desplegar la aplicación de ejemplo: {{message}}",
     "open": "Abrir la aplicación de ejemplo"
   },

@@ -1048,7 +1048,7 @@
     "formLabel": "Расписание бэкапов",
     "advanced": "Дополнительно",
     "timezoneLabel": "Часовой пояс",
-    "timezoneHint": "Оставьте пустым для UTC.",
+    "timezoneHint": "Оставьте пустым, чтобы использовать часовой пояс сервера.",
     "scheduleLabel": "Частота бэкапов",
     "retentionLabel": "Сколько бэкапов хранить",
     "presets": {

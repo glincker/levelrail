@@ -190,7 +190,7 @@
     "cta": "Fazer deploy de um app de exemplo",
     "creating": "Fazendo deploy...",
     "created": "App de exemplo criado. Ele estará no ar em instantes.",
-    "exists": "Já existe um app de exemplo neste servidor.",
+    "exists": "O nome do app de exemplo já está em uso.",
     "error": "Não foi possível fazer deploy do app de exemplo: {{message}}",
     "open": "Abrir app de exemplo"
   },

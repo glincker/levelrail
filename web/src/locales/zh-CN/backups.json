@@ -1022,7 +1022,7 @@
     "formLabel": "备份计划",
     "advanced": "高级",
     "timezoneLabel": "时区",
-    "timezoneHint": "留空则使用 UTC。",
+    "timezoneHint": "留空则使用服务器时区。",
     "scheduleLabel": "备份频率",
     "retentionLabel": "保留多少份备份",
     "presets": {

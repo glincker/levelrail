@@ -1032,7 +1032,7 @@
     "formLabel": "Planification des sauvegardes",
     "advanced": "Avancé",
     "timezoneLabel": "Fuseau horaire",
-    "timezoneHint": "Laissez vide pour UTC.",
+    "timezoneHint": "Laissez vide pour le fuseau horaire du serveur.",
     "scheduleLabel": "Fréquence des sauvegardes",
     "retentionLabel": "Nombre de sauvegardes à garder",
     "presets": {

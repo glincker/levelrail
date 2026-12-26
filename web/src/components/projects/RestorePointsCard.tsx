@@ -134,9 +134,12 @@ export function RestorePointsCard({
           if (!open) setDeleting(null)
         }}
         title={t('deleteTitle')}
-        description={t('deleteDescription', {
-          date: deleting ? formatDateTime(deleting.created_at) : '',
-        })}
+        description={t(
+          deleting?.items.length
+            ? 'deleteDescription'
+            : 'deleteDescriptionEmpty',
+          { date: deleting ? formatDateTime(deleting.created_at) : '' },
+        )}
         consequences={deleting?.items.map((i) =>
           [i.kind, i.name, i.volume].filter(Boolean).join(' '),
         )}
