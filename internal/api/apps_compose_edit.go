@@ -15,6 +15,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/envredact"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -319,6 +320,9 @@ func (rt *Router) forgetComposeVariables(ctx context.Context, svc store.DesiredS
 		return nil
 	}
 	ns := composeVariablesNamespace(svc.AppID)
+	if err := secrets.AppNamespace(ns); err != nil {
+		return fmt.Errorf("compose variables: %w", err)
+	}
 	keys, err := rt.secrets.ListKeys(ctx, ns)
 	if err != nil {
 		return fmt.Errorf("list compose variables: %w", err)

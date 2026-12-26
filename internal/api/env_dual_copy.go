@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/fixit"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -70,6 +71,9 @@ func (rt *Router) dualCopyBlocked(ctx context.Context, app, key string) (string,
 	}
 	if rt.secrets == nil {
 		return "secrets are not configured on this control plane", nil
+	}
+	if err := secrets.AppNamespace(app); err != nil {
+		return "", fmt.Errorf("list secret keys: %w", err)
 	}
 	stored, err := rt.secrets.ListKeys(ctx, app)
 	if err != nil {

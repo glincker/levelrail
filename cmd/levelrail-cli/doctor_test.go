@@ -3,11 +3,16 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 func TestRun_Doctor_AllOK(t *testing.T) {
@@ -134,9 +139,36 @@ func TestRun_Doctor_Help(t *testing.T) {
 	}
 }
 
+// fakeDockerEngine answers the version call on a socket, so the test does not depend on a running Docker.
+func fakeDockerEngine(t *testing.T) string {
+	t.Helper()
+	dir, err := os.MkdirTemp("", "dk") // t.TempDir is too long for a socket path on macOS
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	sock := filepath.Join(dir, "d.sock")
+	ln, err := (&net.ListenConfig{}).Listen(t.Context(), "unix", sock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := &httptest.Server{Listener: ln, Config: &http.Server{ReadHeaderTimeout: time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"Version":"29.0.0","ApiVersion":"1.51","MinAPIVersion":"1.44"}`))
+	})}}
+	srv.Start()
+	t.Cleanup(srv.Close)
+	return sock
+}
+
 func TestRun_Doctor_LocalOnlyWithoutServer(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	got := run("levelrail-cli-test", []string{"doctor", "--local", "--output", "json"}, &stdout, &stderr, envMap())
+	env := envMap()
+	if runtime.GOOS != "windows" {
+		sock := fakeDockerEngine(t)
+		env = func(k string) (string, bool) { return "unix://" + sock, k == "DOCKER_HOST" }
+	}
+	got := run("levelrail-cli-test", []string{"doctor", "--local", "--output", "json"}, &stdout, &stderr, env)
 	if got != exitOK {
 		t.Fatalf("exit = %d, stderr=%q", got, stderr.String())
 	}
