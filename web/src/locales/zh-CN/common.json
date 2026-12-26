@@ -736,8 +736,7 @@
       "hubs-digitalocean": "DigitalOcean",
       "nodeAddresses": "地址",
       "nodeAssets": "资产",
-      "nodeInventory": "清单",
-      "templateSources": "模板来源"
+      "nodeInventory": "清单"
     },
     "quickNav": {
       "label": "快速导航（按住 L）"

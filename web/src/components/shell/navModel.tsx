@@ -430,12 +430,6 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
   folded('node-addresses', 'Addresses', '/nodes/addresses', glass('Server')),
   folded('node-assets', 'Assets', '/nodes/assets', glass('Server')),
   folded('node-inventory', 'Inventory', '/nodes/inventory', glass('Server')),
-  folded(
-    'template-sources',
-    'Template sources',
-    '/templates/sources',
-    glass('List'),
-  ),
   folded('service-map', 'Service map', '/network/service-map', glass('Share2')),
   folded('incidents', 'Incidents', '/incidents', glass('Activity')),
   folded('recover', 'Outage recovery', '/recover', glass('Activity')),

@@ -89,7 +89,7 @@ export default function NodesBulkDialog({
                 <TruncatedText
                   as="span"
                   text={n.name}
-                  className="min-w-0 flex-1 truncate"
+                  className="min-w-0 flex-1"
                 />
                 {results.has(n.id) ? (
                   <span role="status" className="text-muted-foreground">

@@ -423,17 +423,6 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: false,
   },
   {
-    id: 'template-sources',
-    path: '/templates/sources',
-    area: 'apps',
-    titleKey: 'shell.nav.templateSources',
-    icon: 'LayoutGrid',
-    helpPath: null,
-    gated: null,
-    palette: false,
-    sidebar: false,
-  },
-  {
     id: 'homelab',
     path: '/homelab',
     area: 'infrastructure',

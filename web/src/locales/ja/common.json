@@ -736,8 +736,7 @@
       "hubs-digitalocean": "DigitalOcean",
       "nodeAddresses": "アドレス",
       "nodeAssets": "資産",
-      "nodeInventory": "インベントリ",
-      "templateSources": "テンプレートソース"
+      "nodeInventory": "インベントリ"
     },
     "quickNav": {
       "label": "クイックナビゲーション (Lキーを長押し)"

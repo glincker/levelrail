@@ -572,8 +572,7 @@
       "hubs-digitalocean": "DigitalOcean",
       "nodeAddresses": "Direcciones",
       "nodeAssets": "Activos",
-      "nodeInventory": "Inventario",
-      "templateSources": "Fuentes de plantillas"
+      "nodeInventory": "Inventario"
     },
     "quickNav": {
       "label": "Navegación rápida (mantén L)"

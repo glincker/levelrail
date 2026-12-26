@@ -754,8 +754,7 @@
       "hubs-digitalocean": "DigitalOcean",
       "nodeAddresses": "Адреса",
       "nodeAssets": "Активы",
-      "nodeInventory": "Инвентаризация",
-      "templateSources": "Источники шаблонов"
+      "nodeInventory": "Инвентаризация"
     },
     "quickNav": {
       "label": "Быстрая навигация (удерживайте L)"

@@ -107,14 +107,14 @@ func (rt *Router) handleGitPushWebhook(w http.ResponseWriter, r *http.Request) {
 	verified, usedOld, graceUntil := rt.verifyWebhookWithGrace(r.Context(), name, secret, body, r.Header)
 	if !verified {
 		rt.logger.Warn("api: git push webhook: signature verification failed", slog.String("name", name), slog.String("remote_addr", r.RemoteAddr))
-		rt.saveWebhookDelivery(r.Context(), name, provider, eventType, headerFields, false, true, http.StatusUnauthorized, body, "invalid signature", "")
+		rt.saveWebhookDelivery(r.Context(), name, provider, eventType, headerFields, false, http.StatusUnauthorized, body, "invalid signature", "")
 		writeError(w, http.StatusUnauthorized, "invalid signature")
 		return
 	}
 
 	deliveryID := webhookDeliveryID(r.Header)
 	if dup := rt.duplicateWebhookDelivery(r.Context(), name, deliveryID); dup != nil {
-		rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, true, dup.StatusCode, body, "", withOldSecretNote(webhookNoteDuplicate, usedOld), deliveryID, "")
+		rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, dup.StatusCode, body, "", withOldSecretNote(webhookNoteDuplicate, usedOld), deliveryID, "")
 		// 200 so the provider stops retrying; the original outcome stays in the log.
 		w.WriteHeader(http.StatusOK)
 		_, _ = fmt.Fprintf(w, "%s ignored\n", webhookNoteDuplicate)
@@ -126,7 +126,7 @@ func (rt *Router) handleGitPushWebhook(w http.ResponseWriter, r *http.Request) {
 	if deliveryID != "" {
 		idKey = "git-delivery|" + name + "|" + deliveryID
 		if !rt.webhookBodies.claim(idKey, time.Now(), rt.webhookReplayWindow(r.Context())) {
-			rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, true, http.StatusOK, body, "", withOldSecretNote(webhookNoteDuplicate, usedOld), deliveryID, "")
+			rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, http.StatusOK, body, "", withOldSecretNote(webhookNoteDuplicate, usedOld), deliveryID, "")
 			w.WriteHeader(http.StatusOK)
 			_, _ = fmt.Fprintf(w, "%s ignored\n", webhookNoteDuplicate)
 			return
@@ -136,7 +136,7 @@ func (rt *Router) handleGitPushWebhook(w http.ResponseWriter, r *http.Request) {
 	if rt.webhookReplayEnabled(r.Context()) && !rt.webhookBodies.claim(bodyKey, time.Now(), rt.webhookReplayWindow(r.Context())) {
 		rt.webhookBodies.release(idKey)
 		rt.logger.Warn("api: git push webhook: replayed body ignored", slog.String("name", name), slog.String("provider", provider))
-		rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, true, http.StatusOK, body, "", withOldSecretNote(webhookNoteReplayedBody, usedOld), deliveryID, "")
+		rt.saveWebhookDeliveryIDs(r.Context(), name, provider, eventType, headerFields, true, http.StatusOK, body, "", withOldSecretNote(webhookNoteReplayedBody, usedOld), deliveryID, "")
 		w.WriteHeader(http.StatusOK)
 		_, _ = fmt.Fprintf(w, "%s\n", webhookNoteReplayedBody)
 		return
@@ -178,7 +178,7 @@ func (rt *Router) handleGitPushWebhook(w http.ResponseWriter, r *http.Request) {
 	} else {
 		deliveryNote = webhookDeliveryNote(message)
 	}
-	rt.saveWebhookDeliveryIDs(base, name, provider, eventType, headerFields, true, true, status, body, deliveryErr, withOldSecretNote(deliveryNote, usedOld), deliveryID, outcome.AttemptID)
+	rt.saveWebhookDeliveryIDs(base, name, provider, eventType, headerFields, true, status, body, deliveryErr, withOldSecretNote(deliveryNote, usedOld), deliveryID, outcome.AttemptID)
 	if outcome.AttemptID != "" {
 		rt.kickDeployQueue(base)
 	}
@@ -806,11 +806,11 @@ func detectWebhookProviderAndEvent(header http.Header) (provider, eventType stri
 }
 
 // Logs and swallows store errors: history tracking must never fail the webhook response.
-func (rt *Router) saveWebhookDelivery(ctx context.Context, name, provider, eventType string, headerFields map[string]string, signatureValid, matched bool, statusCode int, payload []byte, errMsg, note string) {
-	rt.saveWebhookDeliveryIDs(ctx, name, provider, eventType, headerFields, signatureValid, matched, statusCode, payload, errMsg, note, "", "")
+func (rt *Router) saveWebhookDelivery(ctx context.Context, name, provider, eventType string, headerFields map[string]string, signatureValid bool, statusCode int, payload []byte, errMsg, note string) {
+	rt.saveWebhookDeliveryIDs(ctx, name, provider, eventType, headerFields, signatureValid, statusCode, payload, errMsg, note, "", "")
 }
 
-func (rt *Router) saveWebhookDeliveryIDs(ctx context.Context, name, provider, eventType string, headerFields map[string]string, signatureValid, matched bool, statusCode int, payload []byte, errMsg, note, deliveryID, attemptID string) {
+func (rt *Router) saveWebhookDeliveryIDs(ctx context.Context, name, provider, eventType string, headerFields map[string]string, signatureValid bool, statusCode int, payload []byte, errMsg, note, deliveryID, attemptID string) {
 	id, err := store.NewWebhookDeliveryID()
 	if err != nil {
 		rt.logger.Error("api: save webhook delivery: mint id failed", slog.String("error", err.Error()), slog.String("name", name))
@@ -824,7 +824,7 @@ func (rt *Router) saveWebhookDeliveryIDs(ctx context.Context, name, provider, ev
 	}
 	if err := rt.webhookDeliveries.SaveWebhookDelivery(ctx, store.WebhookDelivery{
 		ID: id, ServiceName: name, Provider: provider, EventType: eventType,
-		HeaderFields: headerFields, SignatureValid: signatureValid, Matched: matched,
+		HeaderFields: headerFields, SignatureValid: signatureValid, Matched: true,
 		StatusCode: statusCode, Payload: payload, PayloadTruncated: truncated, Error: errMsg, Note: note, ReceivedAt: time.Now(),
 		DeliveryID: deliveryID, AttemptID: attemptID,
 	}); err != nil {

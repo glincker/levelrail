@@ -82,3 +82,5 @@ cmd/levelrail-cli/editor_windows.go | same editor launch through cmd.exe from sy
 cmd/levelrail-cli/finish_notify.go | desktop notification on the operator's machine, fixed binaries, argv form, sanitized text
 cmd/levelrail-cli/dev_container.go | owner-approved exception to the no-docker-CLI rule: local development only, on the developer's own machine, runs docker and their control plane binary with argv built from checked values, no shell, not reachable from the API or MCP
 internal/localmode/listener_darwin.go | read-only lsof at a fixed path to name the process holding a port, numeric port only, argv form
+cmd/levelrail-cli/databases_pull.go | `databases pull` loads a backup into a local database through the developer's own docker, argv built from checked values, no shell; operator-run CLI, not reachable from the API or MCP
+cmd/levelrail-cli/vm_autostart_darwin.go | only exec.LookPath to find the Lima binary for the login item's PATH; starts no process

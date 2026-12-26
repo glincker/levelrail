@@ -302,7 +302,7 @@ export function TemplateCard(props: TemplateCardProps & { compact?: boolean }) {
         </span>
         <Chips template={template} />
         {template.proof_status === 'failed' && template.fail_reason ? (
-          <span className="line-clamp-2 text-xs wrap-anywhere text-muted-foreground">
+          <span className="text-xs wrap-anywhere text-muted-foreground">
             {template.fail_reason}
           </span>
         ) : null}

@@ -736,8 +736,7 @@
       "hubs-digitalocean": "DigitalOcean",
       "nodeAddresses": "Adressen",
       "nodeAssets": "Assets",
-      "nodeInventory": "Inventar",
-      "templateSources": "Vorlagenquellen"
+      "nodeInventory": "Inventar"
     },
     "quickNav": {
       "label": "Schnellnavigation (L gedrückt halten)"
