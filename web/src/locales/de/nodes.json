@@ -1214,39 +1214,6 @@
     "notRun": "Die Prüfungen wurden noch nicht ausgeführt.",
     "lastResult": "Letztes Ergebnis: {{pass}} bestanden, {{warn}} Warnungen, {{fail}} fehlgeschlagen."
   },
-  "skew": {
-    "title_one": "{{count}} Agent liegt hinter {{version}}",
-    "title_other": "{{count}} Agents liegen hinter {{version}}",
-    "description": "Aktualisieren Sie in dieser Reihenfolge: zuerst gesperrte Nodes, dann Online-Nodes, Offline-Nodes zuletzt.",
-    "step": "{{from}} auf {{to}}",
-    "notes": {
-      "cordoned": "gesperrt",
-      "offline": "offline"
-    },
-    "howTo": "Laden Sie auf jedem Node das neue Agent-Image oder die Binärdatei und starten Sie den Agent neu. Die registrierte Identität bleibt erhalten.",
-    "autoUpdate": {
-      "on": "Automatische Agent-Updates sind aktiv. Agents installieren die Version der Steuerungsebene selbst.",
-      "off": "Automatische Agent-Updates sind aus. Führen Sie auf einem Node levelrail-agent self-update --apply aus oder aktivieren Sie nodes.agent_auto_update in den Einstellungen."
-    },
-    "rollout": {
-      "staged": "Gestaffeltes Update: Welle {{wave}} von {{waves}}, {{done}} von {{total}} Knoten nutzen die neue Version.",
-      "paused": "Das gestaffelte Update ist pausiert: {{reason}}.",
-      "aborted": "Das gestaffelte Update wurde abgebrochen. Keine weiteren Knoten wechseln auf diese Version.",
-      "resumed": "Das gestaffelte Update wurde fortgesetzt: {{done}} von {{total}} Knoten nutzen die neue Version."
-    },
-    "controls": {
-      "pause": "Rollout pausieren",
-      "resume": "Rollout fortsetzen",
-      "abort": "Rollout stoppen",
-      "confirmTitle": "Diesen Rollout stoppen?",
-      "confirmDescription": "Bis du den Rollout fortsetzt, werden keine weiteren Server auf diese Version aktualisiert. Bereits aktualisierte Server bleiben darauf."
-    },
-    "updateAnyway": {
-      "action": "Trotzdem aktualisieren",
-      "queued": "Für die nächste Agent-Prüfung vorgemerkt",
-      "disclaimer": "Überspringt Wartungsfenster und Sperre. Das Update wird weiterhin per Signatur geprüft und bei einem Fehler zurückgerollt."
-    }
-  },
   "pools": {
     "title": "Node-Pools",
     "description": "Benenne eine Gruppe von Nodes über einen Label-Selektor. Apps wählen den Pool, statt den Selektor zu wiederholen.",

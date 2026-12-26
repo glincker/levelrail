@@ -1,39 +1,21 @@
 import { lazy, Suspense } from 'react'
-import { useTranslation } from 'react-i18next'
-import { TerminalGlassIcon } from '@thesvg/ui-react'
-import { ModalShell } from '@/components/ui/modal-shell'
-import { setCliModalOpen, useCliModalOpen } from '../../lib/cliModalStore'
+import { useIdlePreload, useMountedOnce } from '@/lib/lazyDialog'
+import { useCliModalOpen } from '../../lib/cliModalStore'
 
-const CliCommandCenter = lazy(() => import('./CliCommandCenter'))
+const loadDialog = () => import('./CliModalDialog')
+const CliModalDialog = lazy(loadDialog)
+const preloadDialog = () => void loadDialog()
 
 // Mounted once in the app header so the shortcut and palette entry can open
-// it even while the header badge is hidden. The body loads and fetches only
-// while the dialog is open.
+// it even while the header badge is hidden. The dialog loads on demand.
 export function CliModal() {
-  const { t } = useTranslation('signIn', { useSuspense: false })
   const open = useCliModalOpen()
+  const mounted = useMountedOnce(open)
+  useIdlePreload(preloadDialog)
+  if (!mounted) return null
   return (
-    <ModalShell
-      open={open}
-      onOpenChange={setCliModalOpen}
-      size="xl"
-      logo={<TerminalGlassIcon aria-hidden="true" className="size-6" />}
-      title={t('cliModal.title')}
-      subtitle={t('cliModal.subtitle')}
-    >
-      <Suspense
-        fallback={
-          <p className="text-sm text-muted-foreground">
-            {t('cliModal.loadingBody')}
-          </p>
-        }
-      >
-        <CliCommandCenter
-          onFullPage={() => {
-            setCliModalOpen(false)
-          }}
-        />
-      </Suspense>
-    </ModalShell>
+    <Suspense fallback={null}>
+      <CliModalDialog open={open} />
+    </Suspense>
   )
 }

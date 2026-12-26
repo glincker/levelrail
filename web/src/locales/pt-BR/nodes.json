@@ -1229,39 +1229,6 @@
     "notRun": "As verificações ainda não foram executadas.",
     "lastResult": "Último resultado: {{pass}} aprovadas, {{warn}} avisos, {{fail}} falhas."
   },
-  "skew": {
-    "title_one": "{{count}} agente está atrás de {{version}}",
-    "title_other": "{{count}} agentes estão atrás de {{version}}",
-    "description": "Atualize nesta ordem: primeiro os nós isolados, depois os nós online e por último os nós offline.",
-    "step": "{{from}} para {{to}}",
-    "notes": {
-      "cordoned": "isolado",
-      "offline": "offline"
-    },
-    "howTo": "Baixe a nova imagem ou o novo binário do agente em cada nó e reinicie-o. A identidade registrada é mantida.",
-    "autoUpdate": {
-      "on": "As atualizações automáticas do agente estão ativadas. Os agentes instalam sozinhos a versão do plano de controle.",
-      "off": "As atualizações automáticas do agente estão desativadas. Execute levelrail-agent self-update --apply em um nó ou ative nodes.agent_auto_update nas configurações."
-    },
-    "rollout": {
-      "staged": "Implantação em etapas: onda {{wave}} de {{waves}}, {{done}} de {{total}} nós usam a nova versão.",
-      "paused": "A implantação em etapas está pausada: {{reason}}.",
-      "aborted": "A implantação em etapas foi cancelada. Nenhum outro nó será atualizado para esta versão.",
-      "resumed": "A implantação em etapas foi retomada: {{done}} de {{total}} nós usam a nova versão."
-    },
-    "controls": {
-      "pause": "Pausar implantação",
-      "resume": "Retomar implantação",
-      "abort": "Parar implantação",
-      "confirmTitle": "Parar esta implantação?",
-      "confirmDescription": "Nenhum outro servidor será atualizado para esta versão até você retomar a implantação. Os já atualizados permanecem nela."
-    },
-    "updateAnyway": {
-      "action": "Atualizar mesmo assim",
-      "queued": "Na fila para a próxima verificação do agente",
-      "disclaimer": "Ignora a janela de manutenção e a retenção. A atualização continua verificada por assinatura e é revertida em caso de falha."
-    }
-  },
   "pools": {
     "title": "Pools de nós",
     "description": "Dê nome a um grupo de nós por um seletor de rótulos. Os apps escolhem o pool em vez de repetir o seletor.",

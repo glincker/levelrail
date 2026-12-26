@@ -30,7 +30,7 @@ function rolloutActions(state: AgentRollout['state']): RolloutAction[] {
 
 // Only appears when at least one agent is behind, so a current fleet stays quiet.
 export function NodeVersionSkewCard() {
-  const { t } = useTranslation('nodes')
+  const { t } = useTranslation('nodeSkew')
   const { t: to } = useTranslation('onboarding')
   const { data, refetch } = useNodeVersionSkew()
   const setSetting = useSetRuntimeSetting()

@@ -1,6 +1,6 @@
 import { NativeSelect } from '@/components/ui/native-select'
 import { EmptyState } from '@/components/ui/empty-state'
-import { useRef, useState } from 'react'
+import { Suspense, lazy, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowUpGlassIcon,
@@ -14,7 +14,6 @@ import {
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { NewVolumeFileDialog } from './volumeFiles/NewVolumeFileDialog'
 import { VolumePathBar } from './volumeFiles/VolumePathBar'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -24,12 +23,21 @@ import {
   volumeFileDownloadURL,
 } from '../queries/volumeFiles'
 import type { AppVolume } from '../types/appDetail'
-import { VolumeFileEditor } from './VolumeFileEditor'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { Progress } from '@/components/ui/progress'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { formatSize } from '../lib/format'
 import { formatDateTime } from '@/lib/formatDate'
+
+const VolumeFileEditor = lazy(() =>
+  import('./VolumeFileEditor').then((m) => ({ default: m.VolumeFileEditor })),
+)
+
+const NewVolumeFileDialog = lazy(() =>
+  import('./volumeFiles/NewVolumeFileDialog').then((m) => ({
+    default: m.NewVolumeFileDialog,
+  })),
+)
 
 // Text edits go through the whole-file PUT, so keep them to small files.
 const EDIT_MAX_BYTES = 256 * 1024
@@ -196,16 +204,18 @@ function FilesBrowser({
         </Button>
       </div>
       {creating ? (
-        <NewVolumeFileDialog
-          appName={appName}
-          volumeName={volumeName}
-          dir={dir}
-          onClose={() => setCreating(false)}
-          onPicked={(path, exists) => {
-            setCreating(false)
-            requestEdit({ path, create: !exists })
-          }}
-        />
+        <Suspense fallback={null}>
+          <NewVolumeFileDialog
+            appName={appName}
+            volumeName={volumeName}
+            dir={dir}
+            onClose={() => setCreating(false)}
+            onPicked={(path, exists) => {
+              setCreating(false)
+              requestEdit({ path, create: !exists })
+            }}
+          />
+        </Suspense>
       ) : null}
       {data && data.entries.length > 1 ? (
         <Input
@@ -272,13 +282,15 @@ function FilesBrowser({
       {editing ? (
         // Keyed by path so typed text never carries over to another file.
         <div key={editing.path} onChange={() => setDirty(true)}>
-          <VolumeFileEditor
-            appName={appName}
-            volumeName={volumeName}
-            path={editing.path}
-            create={editing.create}
-            onClose={() => openEditor(null)}
-          />
+          <Suspense fallback={null}>
+            <VolumeFileEditor
+              appName={appName}
+              volumeName={volumeName}
+              path={editing.path}
+              create={editing.create}
+              onClose={() => openEditor(null)}
+            />
+          </Suspense>
         </div>
       ) : null}
       <ConfirmDialog

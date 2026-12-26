@@ -28,7 +28,7 @@ function OrphanRow({
   orphan: StorageOrphan
   onReclaim: (o: StorageOrphan) => void
 }) {
-  const { t } = useTranslation('backups')
+  const { t } = useTranslation('backupOrphans')
   const [open, setOpen] = useState(false)
   const detailId = `orphan-${orphan.id}`
   return (
@@ -115,7 +115,7 @@ function OrphanRow({
 
 /** OrphanedDataPanel lists data kept after its database or app was deleted, and reclaims it after a typed confirmation. */
 export function OrphanedDataPanel() {
-  const { t } = useTranslation('backups')
+  const { t } = useTranslation('backupOrphans')
   const orphans = useStorageOrphans()
   const reclaim = useReclaimOrphan()
   const [target, setTarget] = useState<StorageOrphan | null>(null)

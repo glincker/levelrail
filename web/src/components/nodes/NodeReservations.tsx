@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon } from '@thesvg/ui-react'
@@ -15,7 +15,10 @@ import {
   type NodeReservations as Reservations,
 } from '../../queries/nodeReservations'
 import { userListQueryOptions } from '../../queries/users'
-import { ReserveRoomDialog } from './ReserveRoomDialog'
+
+const ReserveRoomDialog = lazy(() =>
+  import('./ReserveRoomDialog').then((m) => ({ default: m.ReserveRoomDialog })),
+)
 
 const cores = (milli: number) => formatCores(milli / 1000)
 
@@ -196,13 +199,15 @@ export function NodeReservations({
       )}
 
       {open?.kind === 'edit' ? (
-        <ReserveRoomDialog
-          nodeId={nodeId}
-          data={data}
-          room={room}
-          entry={open.entry}
-          onClose={close}
-        />
+        <Suspense fallback={null}>
+          <ReserveRoomDialog
+            nodeId={nodeId}
+            data={data}
+            room={room}
+            entry={open.entry}
+            onClose={close}
+          />
+        </Suspense>
       ) : null}
       {open?.kind === 'release' ? (
         <ReleaseDialog

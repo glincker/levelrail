@@ -217,7 +217,7 @@ export function NodeListView({
   onParamsConsumed?: () => void
   onNavigate?: (to: ServersNavTarget) => void
 }) {
-  const { t } = useTranslation('nodes')
+  const { t } = useTranslation(['nodes', 'nodeSkew'])
   const solo = nodes.every((n) => n.is_local)
   const {
     setContainer: setListContainer,

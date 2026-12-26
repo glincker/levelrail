@@ -102,7 +102,7 @@ describe('JobDialog http mode', () => {
     await user.click(
       await screen.findByRole('option', { name: /http call to the app/i }),
     )
-    await user.type(screen.getByLabelText('Path'), '/cron/digest')
+    await user.type(await screen.findByLabelText('Path'), '/cron/digest')
     await user.click(screen.getByRole('switch', { name: /background job/i }))
     await user.click(screen.getByRole('button', { name: /^create job$/i }))
 
@@ -137,7 +137,7 @@ describe('JobDialog http mode', () => {
     await user.click(
       await screen.findByRole('option', { name: /http call to the app/i }),
     )
-    await user.type(screen.getByLabelText('Path'), 'cron/digest')
+    await user.type(await screen.findByLabelText('Path'), 'cron/digest')
     await user.click(screen.getByRole('button', { name: /^create job$/i }))
 
     expect(await screen.findByText(/start with a single/i)).toBeVisible()
@@ -153,7 +153,7 @@ describe('JobDialog http mode', () => {
     renderDialog(HTTP_TASK)
     await userEvent.setup().click(screen.getByRole('button', { name: /edit/i }))
 
-    expect(screen.getByLabelText('Path')).toHaveValue('/cron/digest')
+    expect(await screen.findByLabelText('Path')).toHaveValue('/cron/digest')
     expect(
       screen.getByRole('switch', { name: /background job/i }),
     ).toBeChecked()

@@ -16,7 +16,7 @@ import { DeployLinkDialog } from '../../components/newapp/DeployLinkDialog'
 import { NodeTargetChip } from '../../components/NodeTargetChip'
 import { useNodeParam } from '../../hooks/useNodeParam'
 import { useDeployLinkPrefill } from '../../hooks/useDeployLinkPrefill'
-import { stringifySearch } from '../../lib/deployLink'
+import { stringifySearch } from '../../lib/utils'
 import {
   applyNewAppView,
   parseNewAppView,

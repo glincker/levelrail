@@ -15,3 +15,15 @@ export function asCount(v: unknown): number {
 export function asList<T>(v: readonly T[] | null | undefined): T[] {
   return Array.isArray(v) ? (v as T[]).slice() : []
 }
+
+/** Coerces router search values (the router JSON-parses numbers) to strings. */
+export function stringifySearch(
+  search: Record<string, unknown>,
+): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const [k, v] of Object.entries(search).slice(0, 40)) {
+    if (typeof v === 'string') out[k] = v
+    else if (typeof v === 'number' || typeof v === 'boolean') out[k] = String(v)
+  }
+  return out
+}

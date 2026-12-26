@@ -1214,39 +1214,6 @@
     "notRun": "Checks have not been run yet.",
     "lastResult": "Last result: {{pass}} passed, {{warn}} warnings, {{fail}} failed."
   },
-  "skew": {
-    "title_one": "{{count}} agent is behind {{version}}",
-    "title_other": "{{count}} agents are behind {{version}}",
-    "description": "Upgrade in this order: cordoned nodes first, then online nodes, offline nodes last.",
-    "step": "{{from}} to {{to}}",
-    "notes": {
-      "cordoned": "cordoned",
-      "offline": "offline"
-    },
-    "howTo": "Pull the new agent image or binary on each node and restart it. The enrolled identity is kept.",
-    "autoUpdate": {
-      "on": "Automatic agent updates are on. Agents install the control plane version themselves.",
-      "off": "Automatic agent updates are off. Run levelrail-agent self-update --apply on a node, or turn on nodes.agent_auto_update in settings."
-    },
-    "rollout": {
-      "staged": "Staged rollout: wave {{wave}} of {{waves}}, {{done}} of {{total}} nodes run the new version.",
-      "paused": "Staged rollout is paused: {{reason}}.",
-      "aborted": "Staged rollout was aborted. No more nodes will update to this version.",
-      "resumed": "Staged rollout was resumed: {{done}} of {{total}} nodes run the new version."
-    },
-    "controls": {
-      "pause": "Pause rollout",
-      "resume": "Resume rollout",
-      "abort": "Stop rollout",
-      "confirmTitle": "Stop this rollout?",
-      "confirmDescription": "No more servers will update to this version until you resume the rollout. Servers already updated stay on it."
-    },
-    "updateAnyway": {
-      "action": "Update anyway",
-      "queued": "Queued for the next agent check",
-      "disclaimer": "Skips the maintenance window and hold. The update is still signature verified and rolls back on failure."
-    }
-  },
   "pools": {
     "title": "Node pools",
     "description": "Name a group of nodes by a label selector. Apps pick the pool instead of repeating the selector.",

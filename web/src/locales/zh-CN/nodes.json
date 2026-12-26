@@ -1196,38 +1196,6 @@
     "notRun": "尚未运行检查。",
     "lastResult": "上次结果：{{pass}} 项通过，{{warn}} 项警告，{{fail}} 项失败。"
   },
-  "skew": {
-    "title_other": "{{count}} 个代理落后于 {{version}}",
-    "description": "请按此顺序升级：先升级已隔离的节点，然后是在线节点，最后是离线节点。",
-    "step": "{{from}} 升级到 {{to}}",
-    "notes": {
-      "cordoned": "已隔离",
-      "offline": "离线"
-    },
-    "howTo": "在每个节点上拉取新的代理镜像或二进制文件并重启。已注册的身份会保留。",
-    "autoUpdate": {
-      "on": "代理自动更新已开启。代理会自行安装控制平面的版本。",
-      "off": "代理自动更新已关闭。请在节点上运行 levelrail-agent self-update --apply，或在设置中开启 nodes.agent_auto_update。"
-    },
-    "rollout": {
-      "staged": "分批更新:第 {{wave}} 批,共 {{waves}} 批,{{total}} 个节点中有 {{done}} 个已运行新版本。",
-      "paused": "分批更新已暂停:{{reason}}。",
-      "aborted": "分批更新已中止。其余节点不会再更新到此版本。",
-      "resumed": "分批更新已继续:{{total}} 个节点中有 {{done}} 个已运行新版本。"
-    },
-    "controls": {
-      "pause": "暂停发布",
-      "resume": "继续发布",
-      "abort": "停止发布",
-      "confirmTitle": "停止本次发布？",
-      "confirmDescription": "在继续发布之前，不会再有服务器更新到此版本。已更新的服务器保持该版本。"
-    },
-    "updateAnyway": {
-      "action": "仍然更新",
-      "queued": "已排队，将在代理下次检查时执行",
-      "disclaimer": "跳过维护窗口和暂停。更新仍会进行签名验证，失败时会回滚。"
-    }
-  },
   "pools": {
     "title": "节点池",
     "description": "用标签选择器为一组节点命名。应用选择节点池，无需重复填写选择器。",

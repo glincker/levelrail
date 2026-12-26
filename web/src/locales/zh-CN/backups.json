@@ -419,45 +419,6 @@
     "ackFailed": "无法保存确认",
     "later": "稍后提醒我"
   },
-  "orphans": {
-    "title": "孤立数据",
-    "description": "在其数据库或应用被删除后仍保留的数据。删除数据库绝不会自动删除其数据，因此在你回收之前，这里的任何内容都不会被移除。已删除的数据库仍可恢复期间，其数据保持锁定。",
-    "empty": "没有孤立数据。每个卷都属于仍然存在的数据库或应用。",
-    "loadFailed": "无法列出孤立数据：{{error}}",
-    "large": "孤立数据占用了 {{size}}。请检查它们，并回收你不再需要的部分。",
-    "role": {
-      "data": "数据卷",
-      "certificates": "证书",
-      "wal archive": "WAL 归档",
-      "volume": "卷"
-    },
-    "kind": {
-      "database": "数据库",
-      "volume": "应用卷",
-      "app": "应用"
-    },
-    "sizeUnknown": "大小未知",
-    "age_one": "已有 {{count}} 天",
-    "age_other": "已有 {{count}} 天",
-    "noBackup": "无备份",
-    "hasBackup_one": "{{count}} 个备份",
-    "hasBackup_other": "{{count}} 个备份",
-    "inspect": "查看",
-    "reclaim": "回收",
-    "volume": "卷",
-    "belongedTo": "原属于",
-    "created": "创建时间",
-    "lastBackup": "上次备份",
-    "noBackupDetail": "不存在此数据的备份",
-    "confirmTitle": "回收“{{name}}”的数据？",
-    "confirmDescription": "该卷将从此服务器删除。此操作无法撤销。",
-    "confirmNoBackup": "不存在此数据的备份。它将永久丢失。",
-    "confirmHasBackup_one": "它的 {{count}} 个备份会保留在你的目标位置。",
-    "confirmHasBackup_other": "它的 {{count}} 个备份会保留在你的目标位置。",
-    "confirmAction": "删除此数据",
-    "reclaiming": "删除中...",
-    "reclaimed": "已回收 {{size}}"
-  },
   "deleteData": {
     "label": "同时删除数据",
     "databaseHint": "会连同数据库一起删除数据卷。如果不勾选，该卷会被保留，并列在“备份”页面的“孤立数据”下。",

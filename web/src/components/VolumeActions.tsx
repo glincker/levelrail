@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -11,7 +11,12 @@ import {
   volumeWipeStepUp,
 } from '../queries/volumeActions'
 import { StepUpDialog } from './env/StepUpDialog'
-import { VolumeImportDialog } from './VolumeImportDialog'
+
+const VolumeImportDialog = lazy(() =>
+  import('./VolumeImportDialog').then((m) => ({
+    default: m.VolumeImportDialog,
+  })),
+)
 
 // The server refuses a wipe on a running app, so the dialog shows its reason.
 export function VolumeActions({
@@ -89,13 +94,15 @@ export function VolumeActions({
         </Button>
       </div>
       {importOpen ? (
-        <VolumeImportDialog
-          app={app}
-          volume={volume}
-          onClose={() => {
-            setImportOpen(false)
-          }}
-        />
+        <Suspense fallback={null}>
+          <VolumeImportDialog
+            app={app}
+            volume={volume}
+            onClose={() => {
+              setImportOpen(false)
+            }}
+          />
+        </Suspense>
       ) : null}
       <ConfirmDialog
         open={wipeOpen}

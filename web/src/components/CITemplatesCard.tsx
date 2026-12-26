@@ -16,7 +16,7 @@ import type { TokenAbility } from '../types/token'
 
 /** CITemplatesCard hands out the pipeline file for any supported CI, and a least-privilege deployer token for the ones that need one. */
 export function CITemplatesCard({ appName }: { appName: string }) {
-  const { t } = useTranslation('deploys')
+  const { t } = useTranslation('ciTemplates')
   const templates = useCITemplates(appName)
   const createToken = useCreateToken()
   const [selected, setSelected] = useState(templates.data.templates[0]?.id)

@@ -71,7 +71,6 @@ import { PresetCards, type PresetCard } from './schedule/PresetCards'
 import { jobErrorMessage } from '../lib/jobAccess'
 import { CronScheduleFields } from './CronScheduleFields'
 import { CronPreview } from './CronPreview'
-import { JobHttpFields } from './JobHttpFields'
 import { JobChainField } from './JobChainField'
 import { JobHeartbeatFields } from './JobHeartbeatFields'
 import {
@@ -79,6 +78,10 @@ import {
   heartbeatIncomplete,
   heartbeatRequest,
 } from './jobHeartbeat'
+
+const JobHttpFields = lazy(() =>
+  import('./JobHttpFields').then((m) => ({ default: m.JobHttpFields })),
+)
 
 const JobGuardsSection = lazy(() => import('./JobGuardsSection'))
 
@@ -368,11 +371,13 @@ export function JobDialog({
           </Field>
 
           {mode === 'http' ? (
-            <JobHttpFields
-              control={control}
-              register={register}
-              formState={formState}
-            />
+            <Suspense fallback={null}>
+              <JobHttpFields
+                control={control}
+                register={register}
+                formState={formState}
+              />
+            </Suspense>
           ) : (
             <Field>
               <FieldLabel htmlFor="job-command">

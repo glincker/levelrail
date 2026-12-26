@@ -467,6 +467,10 @@ export const NAMESPACES = [
   'liftBring',
   'liftExternal',
   'liftInstall',
+  'nodeSkew',
+  'ciTemplates',
+  'backupOrphans',
+  'internalCa',
 ] as const
 
 void i18n

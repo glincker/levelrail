@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithQueryI18n } from '../test/renderWithQuery'
-import { SecretShareView } from './s.$token'
+import { SecretShareView } from '../components/secretShare/SecretShareView'
 
 afterEach(() => {
   vi.unstubAllGlobals()

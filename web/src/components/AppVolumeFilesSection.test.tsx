@@ -86,10 +86,10 @@ it('shows a progress bar while an upload runs', () => {
   expect(screen.getByRole('progressbar')).toBeInTheDocument()
 })
 
-it('confirms before another file discards typed text', () => {
+it('confirms before another file discards typed text', async () => {
   show()
   fireEvent.click(screen.getByRole('button', { name: 'Edit a.txt' }))
-  fireEvent.change(screen.getByLabelText('editor a.txt'), {
+  fireEvent.change(await screen.findByLabelText('editor a.txt'), {
     target: { value: 'typed' },
   })
   fireEvent.click(screen.getByRole('button', { name: 'Edit c.txt' }))

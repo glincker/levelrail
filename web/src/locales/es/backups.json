@@ -419,45 +419,6 @@
     "ackFailed": "No se pudo guardar la confirmación",
     "later": "Recordármelo después"
   },
-  "orphans": {
-    "title": "Datos huérfanos",
-    "description": "Datos que se conservan tras eliminar su base de datos o aplicación. Eliminar una base de datos nunca borra sus datos por sí solo, así que nada aquí se elimina hasta que lo recuperes.",
-    "empty": "No hay datos huérfanos. Cada volumen pertenece a una base de datos o aplicación que aún existe.",
-    "loadFailed": "No se pudieron listar los datos huérfanos: {{error}}",
-    "large": "Los datos huérfanos usan {{size}}. Revísalos y recupera lo que ya no necesites.",
-    "role": {
-      "data": "Volumen de datos",
-      "certificates": "Certificados",
-      "wal archive": "Archivo WAL",
-      "volume": "Volumen"
-    },
-    "kind": {
-      "database": "Base de datos",
-      "volume": "Volumen de aplicación",
-      "app": "Aplicación"
-    },
-    "sizeUnknown": "tamaño desconocido",
-    "age_one": "{{count}} día de antigüedad",
-    "age_other": "{{count}} días de antigüedad",
-    "noBackup": "Sin respaldo",
-    "hasBackup_one": "{{count}} respaldo",
-    "hasBackup_other": "{{count}} respaldos",
-    "inspect": "Inspeccionar",
-    "reclaim": "Recuperar",
-    "volume": "Volumen",
-    "belongedTo": "Pertenecía a",
-    "created": "Creado",
-    "lastBackup": "Último respaldo",
-    "noBackupDetail": "No existe ningún respaldo de estos datos",
-    "confirmTitle": "¿Recuperar los datos de \"{{name}}\"?",
-    "confirmDescription": "El volumen se elimina de este servidor. Esto no se puede deshacer.",
-    "confirmNoBackup": "No existe ningún respaldo de estos datos. Se perderán para siempre.",
-    "confirmHasBackup_one": "{{count}} respaldo suyo permanece en tu destino.",
-    "confirmHasBackup_other": "{{count}} respaldos suyos permanecen en tu destino.",
-    "confirmAction": "Eliminar estos datos",
-    "reclaiming": "Eliminando...",
-    "reclaimed": "Se recuperaron {{size}}"
-  },
   "deleteData": {
     "label": "Eliminar también los datos",
     "databaseHint": "Elimina el volumen de datos junto con la base de datos. Sin esto, el volumen se conserva y aparece en Datos huérfanos en la página de Respaldos.",

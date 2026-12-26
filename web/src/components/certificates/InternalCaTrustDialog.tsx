@@ -59,7 +59,7 @@ function guessDevice(): Device {
 }
 
 function DownloadLink({ href, file }: { href: string; file: string }) {
-  const { t } = useTranslation('https')
+  const { t } = useTranslation('internalCa')
   return (
     <a
       href={href}
@@ -74,7 +74,7 @@ function DownloadLink({ href, file }: { href: string; file: string }) {
 
 /** QR and address for a phone; the link opens without signing in and expires on its own. */
 function PhoneLink({ device }: { device: 'iphone' | 'android' }) {
-  const { t } = useTranslation('https')
+  const { t } = useTranslation('internalCa')
   const link = useQuery(internalCaLinkQueryOptions())
   if (link.isPending) {
     return (
@@ -147,7 +147,7 @@ function PhoneLink({ device }: { device: 'iphone' | 'android' }) {
 }
 
 function DeviceSteps({ ca, device }: { ca: InternalCa; device: Device }) {
-  const { t } = useTranslation('https')
+  const { t } = useTranslation('internalCa')
   const phone = device === 'iphone' || device === 'android'
   const cli = activeClient()
   const commands = INTERNAL_CA_TRUST_STEPS.filter((s) =>
@@ -240,7 +240,7 @@ export function InternalCaTrustDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const { t } = useTranslation(['https', 'common'])
+  const { t } = useTranslation(['internalCa', 'common'])
   const [device, setDevice] = useState<Device>(guessDevice)
   return (
     <ModalShell

@@ -1,0 +1,41 @@
+{
+  "orphans": {
+    "title": "Verwaiste Daten",
+    "description": "Daten, die nach dem Löschen ihrer Datenbank oder App erhalten blieben. Das Löschen einer Datenbank entfernt ihre Daten nie von selbst, daher wird hier nichts entfernt, bis Sie es zurückfordern. Die Daten einer gelöschten Datenbank bleiben gesperrt, solange die Datenbank noch wiederhergestellt werden kann.",
+    "empty": "Keine verwaisten Daten. Jedes Volume gehört zu einer Datenbank oder App, die noch existiert.",
+    "loadFailed": "Verwaiste Daten konnten nicht aufgelistet werden: {{error}}",
+    "large": "Verwaiste Daten belegen {{size}}. Prüfen Sie sie und geben Sie frei, was Sie nicht mehr brauchen.",
+    "role": {
+      "data": "Daten-Volume",
+      "certificates": "Zertifikate",
+      "wal archive": "WAL-Archiv",
+      "volume": "Volume"
+    },
+    "kind": {
+      "database": "Datenbank",
+      "volume": "App-Volume",
+      "app": "App"
+    },
+    "sizeUnknown": "Größe unbekannt",
+    "age_one": "{{count}} Tag alt",
+    "age_other": "{{count}} Tage alt",
+    "noBackup": "Kein Backup",
+    "hasBackup_one": "{{count}} Backup",
+    "hasBackup_other": "{{count}} Backups",
+    "inspect": "Untersuchen",
+    "reclaim": "Freigeben",
+    "volume": "Volume",
+    "belongedTo": "Gehörte zu",
+    "created": "Erstellt",
+    "lastBackup": "Letztes Backup",
+    "noBackupDetail": "Es existiert kein Backup dieser Daten",
+    "confirmTitle": "Die Daten von \"{{name}}\" freigeben?",
+    "confirmDescription": "Das Volume wird von diesem Server gelöscht. Das lässt sich nicht rückgängig machen.",
+    "confirmNoBackup": "Es existiert kein Backup dieser Daten. Sie sind dann endgültig weg.",
+    "confirmHasBackup_one": "{{count}} Backup davon bleibt in Ihrem Ziel erhalten.",
+    "confirmHasBackup_other": "{{count}} Backups davon bleiben in Ihrem Ziel erhalten.",
+    "confirmAction": "Diese Daten löschen",
+    "reclaiming": "Wird gelöscht...",
+    "reclaimed": "{{size}} freigegeben"
+  }
+}

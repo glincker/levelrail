@@ -13,7 +13,7 @@ import { InternalCaTrustDialog } from './InternalCaTrustDialog'
 
 /** The built-in CA's root: fingerprint, download and how to trust it. */
 export function InternalCaCard() {
-  const { t, i18n } = useTranslation('https')
+  const { t, i18n } = useTranslation('internalCa')
   const ca = useQuery(internalCaQueryOptions())
   const [open, setOpen] = useState(false)
   const missing = ca.error instanceof ApiError && ca.error.status === 404

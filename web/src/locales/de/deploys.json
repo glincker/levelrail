@@ -817,35 +817,6 @@
       "cancel": "Einen laufenden Deploy abbrechen (fragt zuerst)"
     }
   },
-  "ciTemplates": {
-    "title": "Pipeline-Datei für Ihre CI",
-    "infoTipLabel": "Zu CI-Pipeline-Dateien",
-    "description": "Wählen Sie Ihre CI, um eine fertige Pipeline-Datei für diese App zu erhalten. GitHub, GitLab und CircleCI verwenden ein kurzlebiges Identitäts-Token, sodass nichts Langlebiges gespeichert wird. Jenkins und Buildkite verwenden ein Deployer-Token, das nur lesen und deployen kann.",
-    "providerLabel": "CI-Anbieter",
-    "providers": {
-      "github": "GitHub Actions",
-      "gitlab": "GitLab CI",
-      "circleci": "CircleCI",
-      "jenkins": "Jenkins",
-      "buildkite": "Buildkite"
-    },
-    "needsDomain": "Es ist noch keine Dashboard-URL gesetzt. Legen Sie eine in den Einstellungen fest, damit Ihre CI diese Control Plane erreichen kann.",
-    "oidcNote": "Fügen Sie zuerst unter Aus CI deployen eine vertrauenswürdige Pipeline hinzu, dann wird in Ihrer CI kein Token gespeichert.",
-    "token": {
-      "create": "Deployer-Token erstellen",
-      "label": "Deployer-Token",
-      "shownOnce": "Kopieren Sie dies jetzt. Es wird nicht erneut angezeigt.",
-      "errorTitle": "Das Token konnte nicht erstellt werden.",
-      "helpScoped": "Diese Datei liest ein gespeichertes Token. Das Token ist auf das Projekt dieser App begrenzt und kann jede App in diesem Projekt lesen und deployen, nichts außerhalb davon. Es kann nur: {{abilities}}. Speichern Sie es als Secret in Ihrer CI.",
-      "helpInstallWide": "Diese Datei liest ein gespeichertes Token. Diese App liegt in keinem Projekt, daher kann das Token jede App auf diesem Server deployen und kann nur: {{abilities}}. Bevorzugen Sie eine OIDC-Pipeline oder verschieben Sie die App zuerst in ein Projekt.",
-      "helpUnavailable": "Diese Datei liest ein gespeichertes Token. Dieser Server kann ein Token nicht auf das Projekt der App begrenzen, daher kann das Token jede App auf diesem Server deployen und kann nur: {{abilities}}. Bevorzugen Sie eine OIDC-Pipeline.",
-      "createInstallWide": "Installationsweites Token erstellen",
-      "helpProjectMissing": "Diese Datei liest ein gespeichertes Token. Die App nennt ein Projekt, das nicht mehr existiert, daher kann das Token nicht auf ein Projekt begrenzt werden und kann jede App auf diesem Server deployen. Es kann nur: {{abilities}}. Korrigieren Sie zuerst das Projekt der App oder bevorzugen Sie eine OIDC-Pipeline."
-    },
-    "apiUrl": "Setzen Sie LEVELRAIL_API_URL in Ihrer CI auf {{url}}.",
-    "download": "Datei herunterladen",
-    "staticHint": "Das ist eine statische Website, daher veröffentlicht die Pipeline deinen gebauten Ordner mit der Levelrail-CLI. Es wird kein Image gebaut."
-  },
   "approvalPrompt": {
     "title": "Deployment-Freigabe",
     "checking": "Anfrage wird geladen...",

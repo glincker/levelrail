@@ -59,7 +59,7 @@ export function shouldPromptForBackupTarget(
 }
 
 function BackupsPage() {
-  const { t } = useTranslation(['backups', 'backupOffServer'])
+  const { t } = useTranslation(['backups', 'backupOffServer', 'backupOrphans'])
   const coverage = useBackupCoverage()
   const [protectOpen, setProtectOpen] = useState(false)
   // Stays mounted once opened so the close animation runs.

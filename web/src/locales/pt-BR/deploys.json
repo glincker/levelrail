@@ -823,35 +823,6 @@
       "cancel": "Cancelar um deploy em execução (pede confirmação)"
     }
   },
-  "ciTemplates": {
-    "title": "Arquivo de pipeline para o seu CI",
-    "infoTipLabel": "Sobre os arquivos de pipeline de CI",
-    "description": "Escolha o seu CI para obter um arquivo de pipeline pronto para este app. GitHub, GitLab e CircleCI usam um token de identidade de curta duração, então nada de longa duração é armazenado. Jenkins e Buildkite usam um token de deployer que só pode ler e fazer deploy.",
-    "providerLabel": "Provedor de CI",
-    "providers": {
-      "github": "GitHub Actions",
-      "gitlab": "GitLab CI",
-      "circleci": "CircleCI",
-      "jenkins": "Jenkins",
-      "buildkite": "Buildkite"
-    },
-    "needsDomain": "Nenhuma URL do painel está definida ainda. Defina uma em Configurações para que o seu CI alcance este control plane.",
-    "oidcNote": "Adicione primeiro um pipeline confiável em Deploy pelo CI, e então nenhum token é armazenado no seu CI.",
-    "token": {
-      "create": "Criar token de deployer",
-      "label": "Token de deployer",
-      "shownOnce": "Copie agora. Ele não é exibido novamente.",
-      "errorTitle": "Não foi possível criar o token.",
-      "helpScoped": "Este arquivo lê um token armazenado. O token é limitado ao projeto deste app e pode ler e fazer deploy de todos os apps desse projeto, nada fora dele. Ele só pode: {{abilities}}. Armazene-o como um segredo no seu CI.",
-      "helpInstallWide": "Este arquivo lê um token armazenado. Este app não está em nenhum projeto, então o token pode fazer deploy de qualquer app neste servidor e só pode: {{abilities}}. Prefira um pipeline OIDC, ou mova o app para um projeto primeiro.",
-      "helpUnavailable": "Este arquivo lê um token armazenado. Este servidor não consegue limitar um token ao projeto do app, então o token pode fazer deploy de qualquer app neste servidor e só pode: {{abilities}}. Prefira um pipeline OIDC.",
-      "createInstallWide": "Criar token para toda a instalação",
-      "helpProjectMissing": "Este arquivo lê um token armazenado. O app cita um projeto que não existe mais, então o token não pode ser limitado a um projeto e pode fazer deploy de qualquer app neste servidor. Ele só pode: {{abilities}}. Corrija primeiro o projeto do app, ou prefira um pipeline OIDC."
-    },
-    "apiUrl": "Defina LEVELRAIL_API_URL como {{url}} no seu CI.",
-    "download": "Baixar arquivo",
-    "staticHint": "Este é um site estático, então o pipeline publica sua pasta compilada com a CLI da Levelrail. Nenhuma imagem é criada."
-  },
   "approvalPrompt": {
     "title": "Aprovação de deploy",
     "checking": "Carregando a solicitação...",

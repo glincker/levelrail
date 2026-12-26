@@ -441,48 +441,6 @@
     "ackFailed": "Impossible d'enregistrer la confirmation",
     "later": "Me le rappeler plus tard"
   },
-  "orphans": {
-    "title": "Données orphelines",
-    "description": "Données conservées après la suppression de leur base de données ou de leur app. Supprimer une base de données ne supprime jamais ses données d'elle-même, rien ici n'est donc supprimé tant que vous ne les récupérez pas. Les données d'une base supprimée restent verrouillées tant que la base peut encore être restaurée.",
-    "empty": "Aucune donnée orpheline. Chaque volume appartient à une base de données ou une app qui existe encore.",
-    "loadFailed": "Impossible de lister les données orphelines : {{error}}",
-    "large": "Les données orphelines utilisent {{size}}. Examinez-les et récupérez ce dont vous n'avez plus besoin.",
-    "role": {
-      "data": "Volume de données",
-      "certificates": "Certificats",
-      "wal archive": "Archive WAL",
-      "volume": "Volume"
-    },
-    "kind": {
-      "database": "Base de données",
-      "volume": "Volume d'app",
-      "app": "App"
-    },
-    "sizeUnknown": "taille inconnue",
-    "age_one": "{{count}} jour",
-    "age_other": "{{count}} jours",
-    "age_many": "{{count}} jours",
-    "noBackup": "Aucune sauvegarde",
-    "hasBackup_one": "{{count}} sauvegarde",
-    "hasBackup_other": "{{count}} sauvegardes",
-    "hasBackup_many": "{{count}} sauvegardes",
-    "inspect": "Inspecter",
-    "reclaim": "Récupérer",
-    "volume": "Volume",
-    "belongedTo": "Appartenait à",
-    "created": "Créé",
-    "lastBackup": "Dernière sauvegarde",
-    "noBackupDetail": "Il n'existe aucune sauvegarde de ces données",
-    "confirmTitle": "Récupérer les données de \"{{name}}\" ?",
-    "confirmDescription": "Le volume est supprimé de ce serveur. Cette action est irréversible.",
-    "confirmNoBackup": "Il n'existe aucune sauvegarde de ces données. Elles seront définitivement perdues.",
-    "confirmHasBackup_one": "{{count}} sauvegarde reste dans votre destination.",
-    "confirmHasBackup_other": "{{count}} sauvegardes restent dans votre destination.",
-    "confirmHasBackup_many": "{{count}} sauvegardes restent dans votre destination.",
-    "confirmAction": "Supprimer ces données",
-    "reclaiming": "Suppression...",
-    "reclaimed": "{{size}} récupérés"
-  },
   "deleteData": {
     "label": "Supprimer aussi les données",
     "databaseHint": "Supprime le volume de données avec la base de données. Sans cela, le volume est conservé et listé sous Données orphelines dans la page Sauvegardes.",
