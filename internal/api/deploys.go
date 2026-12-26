@@ -193,6 +193,10 @@ func (rt *Router) handleTriggerDeploy(w http.ResponseWriter, r *http.Request) {
 	}
 	// Rollbacks and releases restore known images, so only a newly named one is checked.
 	if !req.Rollback && req.ReleaseID == "" && req.Image != existing.Image {
+		if st, msg := rt.checkRunImage(r.Context(), name, req.Image); st != 0 {
+			writeError(w, st, msg)
+			return
+		}
 		warning, ok := rt.admitDeployImage(w, r, *existing, req.Image)
 		if !ok {
 			return

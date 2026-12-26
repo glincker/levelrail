@@ -258,6 +258,13 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		rel.MaxErrorRate, rel.MaxP95Ratio = pol.MaxErrorRate, pol.MaxP95Ratio
 	}
 
+	// The canary is a copy of the app, so it may run what the app itself may run.
+	if req.Image != "" {
+		if st, msg := rt.checkRunImage(r.Context(), name, req.Image); st != 0 {
+			writeError(w, st, msg)
+			return
+		}
+	}
 	if req.Image != "" && rt.imageResolver != nil {
 		auth := rt.imageTrigger(r.Context(), *source, true, "canary start").AuthFor(r.Context(), req.Image)
 		if _, err := rt.imageResolver.ResolveImage(r.Context(), req.Image, auth, true); err != nil {

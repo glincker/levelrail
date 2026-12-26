@@ -68,3 +68,19 @@ func (rt *Router) policyGateNewApps(w http.ResponseWriter, r *http.Request, apps
 	}
 	return rt.policyGateServices(w, r, candidates, policyOverrideFromQuery(r))
 }
+
+// refuseForeignComposeImages refuses an image this server built for an app outside this stack. The services
+// of one stack may share a build; what a service runs already stays. True means a response was written.
+func (rt *Router) refuseForeignComposeImages(w http.ResponseWriter, r *http.Request, members, services []store.DesiredService) bool {
+	var stack []string
+	for _, svc := range slices.Concat(members, services) {
+		stack = append(stack, svc.Name)
+	}
+	for _, svc := range services {
+		if st, msg := rt.checkRunImage(r.Context(), svc.Name, svc.Image, stack...); st != 0 {
+			writeError(w, st, msg)
+			return true
+		}
+	}
+	return false
+}

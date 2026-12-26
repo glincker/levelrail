@@ -140,28 +140,37 @@ func (rt *Router) policyGateServices(w http.ResponseWriter, r *http.Request, ser
 
 // blockingViolations evaluates svc's effective policy. ok false means a response was already written.
 func (rt *Router) blockingViolations(w http.ResponseWriter, r *http.Request, svc store.DesiredService) (blocking []policy.Violation, ok bool) {
-	set, err := rt.effectivePolicy(r.Context(), svc.ProjectID, svc.EnvironmentID)
+	blocking, err := rt.policyBlocking(r.Context(), svc, func(e store.AppEvent) { rt.recordAppEvent(r, e) })
 	if err != nil {
 		rt.internalError(w, "api: deploy policy: load", err, slog.String("name", svc.Name))
 		return nil, false
 	}
+	return blocking, true
+}
+
+// policyBlocking is the one evaluation behind every deploy gate; record gets the verdicts for the app timeline.
+func (rt *Router) policyBlocking(ctx context.Context, svc store.DesiredService, record func(store.AppEvent)) ([]policy.Violation, error) {
+	set, err := rt.effectivePolicy(ctx, svc.ProjectID, svc.EnvironmentID)
+	if err != nil {
+		return nil, err
+	}
 	subj := deployPolicySubject(svc)
-	subj.Signature = rt.signatureVerdict(r.Context(), set, svc.Image)
+	subj.Signature = rt.signatureVerdict(ctx, set, svc.Image)
 	if subj.Signature != nil {
-		rt.recordAppEvent(r, store.AppEvent{AppName: svc.Name, Kind: appEventPolicySignature, Title: "Image signature checked", Detail: signatureVerdictNote(subj.Signature)})
+		record(store.AppEvent{AppName: svc.Name, Kind: appEventPolicySignature, Title: "Image signature checked", Detail: signatureVerdictNote(subj.Signature)})
 	}
-	subj.Provenance = rt.provenanceVerdict(r.Context(), set, svc)
+	subj.Provenance = rt.provenanceVerdict(ctx, set, svc)
 	if subj.Provenance != nil {
-		rt.recordAppEvent(r, store.AppEvent{AppName: svc.Name, Kind: appEventPolicyProvenance, Title: "Image provenance checked", Detail: subj.Provenance.Note()})
+		record(store.AppEvent{AppName: svc.Name, Kind: appEventPolicyProvenance, Title: "Image provenance checked", Detail: subj.Provenance.Note()})
 	}
-	subj.Backup = rt.backupState(r.Context(), set, svc)
+	subj.Backup = rt.backupState(ctx, set, svc)
 	vs := policy.Evaluate(set, subj)
 	for _, v := range vs {
 		if !v.Blocks() {
 			rt.logger.Warn("api: deploy policy warning", slog.String("name", svc.Name), slog.String("code", v.Code))
 		}
 	}
-	return policy.Blocking(vs), true
+	return policy.Blocking(vs), nil
 }
 
 // settlePolicy refuses blocking violations or records the override that waives them. app owns the ones

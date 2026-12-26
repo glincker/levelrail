@@ -526,6 +526,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		builder.SetPortAdmitter(rt)
 		builder.SetNameAdmitter(rt)
 		builder.SetHelperImageAdmitter(rt)
+		builder.SetPolicyAdmitter(rt)
 	}
 	wireBindMountSettings(rt)
 	if secretsManager != nil {

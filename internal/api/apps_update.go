@@ -163,7 +163,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		if !rt.policyAdmit(w, r, gate) {
 			return
 		}
-		if st, msg := rt.checkFinalImageRepo(r.Context(), name, rt.ownImageRepo(r.Context(), name, desired.Image), false); st != 0 {
+		if st, msg := rt.checkRunImage(r.Context(), name, desired.Image); st != 0 {
 			writeError(w, st, msg)
 			return
 		}

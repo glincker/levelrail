@@ -206,7 +206,7 @@ func (rt *Router) admitHelperImages(w http.ResponseWriter, r *http.Request, svc 
 		if !rt.policyAdmit(w, r, candidate) {
 			return svc, false
 		}
-		if st, msg := rt.checkFinalImageRepo(ctx, svc.Name, rt.ownImageRepo(ctx, svc.Name, image), false); st != 0 {
+		if st, msg := rt.checkRunImage(ctx, svc.Name, image); st != 0 {
 			writeError(w, st, msg)
 			return svc, false
 		}
@@ -224,12 +224,12 @@ func (rt *Router) admitHelperImages(w http.ResponseWriter, r *http.Request, svc 
 // AdmitHelperImages runs the same gates for a service a spec file deploy (webhook, git push,
 // build) is about to save. Only rules about the image apply: the app's own rules are not about helpers.
 // It returns svc with the images that were checked, which is what must be saved.
-func (rt *Router) AdmitHelperImages(ctx context.Context, svc store.DesiredService) (store.DesiredService, error) {
+func (rt *Router) AdmitHelperImages(ctx context.Context, svc store.DesiredService, previewParent string) (store.DesiredService, error) {
 	images := helperImages(svc.InitContainers, svc.Sidecars)
 	if len(images) == 0 {
 		return svc, nil
 	}
-	envID, err := rt.helperPolicyEnvironment(ctx, svc)
+	envID, err := rt.specPolicyEnvironment(ctx, svc, previewParent)
 	if err != nil {
 		return svc, err
 	}
@@ -265,7 +265,7 @@ func (rt *Router) AdmitHelperImages(ctx context.Context, svc store.DesiredServic
 		if blocking := policy.Blocking(policy.Evaluate(rules, subject)); len(blocking) > 0 {
 			return svc, fmt.Errorf("image %s: blocked by deploy policy: %s", image, blocking[0].Message)
 		}
-		if st, msg := rt.checkFinalImageRepo(ctx, svc.Name, rt.ownImageRepo(ctx, svc.Name, image), false); st != 0 {
+		if st, msg := rt.checkRunImage(ctx, svc.Name, image); st != 0 {
 			return svc, fmt.Errorf("image %s: %s", image, msg)
 		}
 		if st, msg := rt.enforceImageSignatureFor(ctx, svc.Name, image); st != 0 {
@@ -278,8 +278,12 @@ func (rt *Router) AdmitHelperImages(ctx context.Context, svc store.DesiredServic
 	return withPinnedHelpers(svc, pins), nil
 }
 
-// helperPolicyEnvironment is the app's environment, or the project default a first deploy lands in.
-func (rt *Router) helperPolicyEnvironment(ctx context.Context, svc store.DesiredService) (string, error) {
+// specPolicyEnvironment is the app's environment, or the project default a first deploy lands in. A preview
+// is tagged with its environment only after it deployed, so that one is named from the app it copies.
+func (rt *Router) specPolicyEnvironment(ctx context.Context, svc store.DesiredService, previewParent string) (string, error) {
+	if previewParent != "" {
+		return previewTierEnvironmentID(previewParent), nil
+	}
 	row, err := rt.apps.GetDesiredService(ctx, svc.Name)
 	if err == nil {
 		return row.EnvironmentID, nil
@@ -349,14 +353,23 @@ func (rt *Router) handleSetAppHelpers(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	contractDone, ok := rt.envContractWriteGuardService(w, r, svc, &admitted)
+	if !ok {
+		return
+	}
 	svc = &admitted
 	if !svc.Suspended && rt.refuseRestartNow(w, r, *svc) {
 		return
 	}
-	if err := rt.apps.SaveDesiredService(r.Context(), *svc); err != nil {
+	withHelpers := func(fresh store.DesiredService) store.DesiredService {
+		fresh.InitContainers, fresh.Sidecars = admitted.InitContainers, admitted.Sidecars
+		return fresh
+	}
+	if _, err := store.SaveRebased(r.Context(), admitted, rt.apps.GetDesiredService, rt.apps.SaveDesiredService, withHelpers); err != nil {
 		rt.internalError(w, "api: helpers: save app", err, slog.String("name", name))
 		return
 	}
+	contractDone()
 	if !svc.Suspended && !rt.restartAfterWrite(w, r, name, "helpers saved") {
 		return
 	}

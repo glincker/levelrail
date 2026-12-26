@@ -247,6 +247,11 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
 	}
 
+	projectID, err := p.appProjectID(ctx, req.AppName, req.ProjectID)
+	if err != nil {
+		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
+	}
+
 	keys := make([]string, 0, len(req.Services))
 	for k := range req.Services {
 		keys = append(keys, k)
@@ -286,7 +291,7 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 
 			PreviewParent:  req.PreviewParent,
 			CheckBaseImage: req.CheckBaseImage,
-			ProjectID:      p.appProjectID(ctx, req.AppName, req.ProjectID),
+			ProjectID:      projectID,
 		}, req.TrackService, svcProgress, link)
 		if deployErr != nil {
 			outcomes = append(outcomes, ServiceOutcome{ServiceKey: key, ServiceName: svcName, Err: deployErr})

@@ -543,6 +543,11 @@ func (a *importApplier) CreateApp(ctx context.Context, p platformimport.AppPlan)
 	if st, msg := rt.enforceServiceImageSignature(ctx, desired); st != 0 {
 		return warnings, errors.New(msg)
 	}
+	if desired.Image != "" && !spec.IsPendingImage(desired.Image) {
+		if st, msg := rt.checkRunImage(ctx, p.Name, desired.Image); st != 0 {
+			return warnings, errors.New(msg)
+		}
+	}
 	if st, msg := rt.checkServiceImageRepo(ctx, desired); st != 0 {
 		return warnings, errors.New(msg)
 	}

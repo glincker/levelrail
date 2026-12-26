@@ -84,7 +84,7 @@ func pipelineInstanceID(ctx context.Context, db *store.DB, logger *slog.Logger) 
 // the API router and git webhook path, and runs both until ctx is done.
 func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *store.DB, secretsManager *secrets.Manager, client *docker.Client,
 	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) *pipeline.Engine {
-	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil), approvalSettings: apiRouter.RuntimeSettings(), pullRequestImageCheck: apiRouter.PullRequestImageCheck()}
+	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil), approvalSettings: apiRouter.RuntimeSettings(), pullRequestImageCheck: apiRouter.PullRequestImageCheck(), runImageCheck: apiRouter.AdmitRunImage}
 	instanceID := pipelineInstanceID(ctx, db, logger)
 	cfg := pipeline.Config{
 		Store:                db,
@@ -269,6 +269,8 @@ type pipelineActions struct {
 	approvalSettings *runtimesettings.Service
 	// pullRequestImageCheck vets the base images of pull request builds. Nil refuses those builds.
 	pullRequestImageCheck func(ctx context.Context, image string) error
+	// runImageCheck refuses a deploy step image this server built for another app. Nil refuses the step.
+	runImageCheck func(ctx context.Context, app, image string) error
 }
 
 func (a *pipelineActions) RepoInfo(ctx context.Context, app string) (string, string, error) {
@@ -482,6 +484,12 @@ func (a *pipelineActions) push(ctx context.Context, service, image, strategy str
 }
 
 func (a *pipelineActions) Deploy(ctx context.Context, req pipeline.DeployRequest, log func(string)) error {
+	if a.runImageCheck == nil {
+		return errors.New("deploy steps need the image check, which is not configured")
+	}
+	if err := a.runImageCheck(ctx, req.Service, req.Image); err != nil {
+		return fmt.Errorf("deploy to %q: %w", req.Service, err)
+	}
 	updated, err := a.push(ctx, req.Service, req.Image, req.Strategy, log)
 	if err != nil {
 		return err

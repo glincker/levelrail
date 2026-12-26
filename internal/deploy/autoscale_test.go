@@ -2,6 +2,7 @@ package deploy
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -93,5 +94,42 @@ func TestSaveAutoscalePersistsTheSpecBlock(t *testing.T) {
 	req.Service.Autoscale.Max = 99
 	if err := p.saveAutoscale(context.Background(), req); err == nil {
 		t.Fatal("a block above the global ceiling must fail the deploy")
+	}
+}
+
+type judgedReplicas struct{ got int }
+
+func (j *judgedReplicas) AdmitDeployPolicy(_ context.Context, svc store.DesiredService, _ string) error {
+	j.got = svc.Replicas
+	return nil
+}
+func (*judgedReplicas) AdmitRunImage(context.Context, string, string) error { return nil }
+func (*judgedReplicas) AdmitBuildRepo(context.Context, string, string) (func(), error) {
+	return func() {}, nil
+}
+
+// The policy judges the replica count the save will write, not the one the file declares.
+func TestDeployPolicyJudgesAutoscaledReplicas(t *testing.T) {
+	judge := &judgedReplicas{}
+	p := &Pipeline{policies: judge, autoscaleCeiling: 20, autoscale: &fakeAutoscaleStore{
+		policy: &autoscale.Policy{App: "web", MinReplicas: 1, MaxReplicas: 10}, replicas: 7}}
+	if err := p.admitDeployPolicy(t.Context(), Request{ServiceName: "web"}, store.DesiredService{Name: "web", Replicas: 1}); err != nil {
+		t.Fatal(err)
+	}
+	if judge.got != 7 {
+		t.Fatalf("judged %d replicas, want the autoscaler's 7", judge.got)
+	}
+}
+
+type brokenAppStore struct{ AppStore }
+
+func (brokenAppStore) GetAppByName(context.Context, string) (store.App, error) {
+	return store.App{}, errors.New("database is locked")
+}
+
+func TestAppProjectIDFailsClosed(t *testing.T) {
+	p := &Pipeline{apps: brokenAppStore{}}
+	if id, err := p.appProjectID(t.Context(), "shop", "caller-project"); err == nil {
+		t.Fatalf("project = %q, want an error when the app cannot be read", id)
 	}
 }

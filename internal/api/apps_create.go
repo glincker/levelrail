@@ -227,7 +227,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	imageWarning := ""
 	if !spec.IsPendingImage(desired.Image) {
 		// Ownership first, unclaimed: the lookup must not answer about another app's repository.
-		if st, msg := rt.checkFinalImageRepo(r.Context(), req.Name, rt.ownImageRepo(r.Context(), req.Name, desired.Image), false); st != 0 {
+		if st, msg := rt.checkRunImage(r.Context(), req.Name, desired.Image); st != 0 {
 			writeError(w, st, msg)
 			return
 		}

@@ -410,6 +410,8 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			writeError(w, http.StatusConflict, err.Error())
 			return composeDeployResponse{}, false
 		}
+	} else if opts.source != store.ComposeRevisionSourceRollback && rt.refuseForeignComposeImages(w, r, members, services) {
+		return composeDeployResponse{}, false
 	}
 	// Interpolation and magic vars can assemble a provider reference, so the final values are checked.
 	for _, it := range pending.items {

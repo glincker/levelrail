@@ -885,7 +885,7 @@ func (rt *Router) ensurePreviewEnvironmentTier(ctx context.Context, appName stri
 		return "", "", fmt.Errorf("load preview project: %w", getErr)
 	}
 
-	environmentID = "preview-env-" + appName
+	environmentID = previewTierEnvironmentID(appName)
 	if _, getErr := rt.environments.GetEnvironment(ctx, environmentID); errors.Is(getErr, store.ErrEnvironmentNotFound) {
 		if saveErr := rt.environments.SaveEnvironment(ctx, store.Environment{ID: environmentID, ProjectID: projectID, Name: "Preview", Kind: store.EnvironmentKindPreview, CreatedAt: time.Now().UTC().Format(time.RFC3339Nano)}); saveErr != nil {
 			return "", "", fmt.Errorf("ensure preview environment: %w", saveErr)
@@ -895,6 +895,9 @@ func (rt *Router) ensurePreviewEnvironmentTier(ctx context.Context, appName stri
 	}
 	return projectID, environmentID, nil
 }
+
+// previewTierEnvironmentID is the environment every preview of appName is tagged with.
+func previewTierEnvironmentID(appName string) string { return "preview-env-" + appName }
 
 // tagPreviewWithEnvironment tags every service a preview deployed
 // (previewName itself for a single-service preview, or every sibling
