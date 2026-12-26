@@ -135,6 +135,20 @@ func (g *gatedProvider) UserInfo(ctx context.Context, tok *theauth.ProviderToken
 	return info, nil
 }
 
+// emailTrusted lets a provider vouch for an address only inside a sign-in whose
+// gate passed for that same identity and saw the address as verified.
+func emailTrusted(ctx context.Context, provider, email string) (bool, error) {
+	f := flowFrom(ctx)
+	if f == nil {
+		return false, nil
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.code == "" && f.provider == provider && f.providerUserID != "" &&
+		f.facts.Provider == provider && f.facts.ProviderUserID == f.providerUserID && f.facts.EmailVerified &&
+		identity.NormalizeEmail(f.facts.Email) == identity.NormalizeEmail(email), nil
+}
+
 // emailVerifiedByProvider lists providers whose userinfo carries no verified
 // flag but only returns confirmed addresses (Microsoft Graph, Facebook Graph,
 // and Linear, Figma and Codeberg, which confirm an address before it can be

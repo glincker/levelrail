@@ -238,6 +238,24 @@ func TestSAMLNeverLinksByEmailAndRefusesDisabled(t *testing.T) {
 	wantSAMLError(t, h.post(flow, h.respond(id, "nid-new", "new@example.com")), samlErrDisabled)
 }
 
+// An identity provider that has not proven the domain never takes over an address its owner already verified.
+func TestSAMLRefusesAnAccountVerifiedElsewhere(t *testing.T) {
+	h := newSAMLHarness(t, map[string]any{"jit_provisioning": false})
+	existing := storeUserForTest(t, h.db, "known@example.com")
+	engineID, err := h.rt.libSessions.SyncUser(context.Background(), toLibUser(existing))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.db.Exec(`UPDATE theauth_users SET email_verified_at = 1 WHERE id = ?`, engineID); err != nil {
+		t.Fatal(err)
+	}
+	id, flow := h.start()
+	wantSAMLError(t, h.post(flow, h.respond(id, "nid-known", "known@example.com")), samlErrEmailInUse)
+	if lib, err := h.rt.authEngine.SAMLIdentityUser(context.Background(), h.libID(), "nid-known"); err != nil || lib != "" {
+		t.Errorf("refused sign-in left identity %q, %v", lib, err)
+	}
+}
+
 func TestSAMLConnectionValidation(t *testing.T) {
 	h := newSAMLHarness(t, nil)
 	cases := map[string]map[string]any{

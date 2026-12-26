@@ -282,6 +282,78 @@ func TestSessionsResetPasswordThroughLibrary(t *testing.T) {
 	}
 }
 
+// credentialCounts reads what a platform user can still sign in with, straight from the library tables.
+func (e *sessEnv) credentialCounts(t *testing.T, legacyID string) map[string]int {
+	t.Helper()
+	out := map[string]int{}
+	for name, q := range map[string]string{ //nolint:gosec // SQL text, not credentials
+		"totp":     `SELECT COUNT(*) FROM theauth_totp_secrets WHERE confirmed_at IS NOT NULL AND user_id = ?`,
+		"passkeys": `SELECT COUNT(*) FROM theauth_webauthn_credentials WHERE user_id = ?`,
+		"links":    `SELECT COUNT(*) FROM theauth_oauth_accounts WHERE user_id = ?`,
+		"tokens":   `SELECT COUNT(*) FROM theauth_api_tokens WHERE revoked_at IS NULL AND owner_id = ?`,
+	} {
+		var n int
+		if err := e.db.QueryRow(q, e.engineID(t, legacyID)).Scan(&n); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		out[name] = n
+	}
+	return out
+}
+
+func (e *sessEnv) engineID(t *testing.T, legacyID string) string {
+	t.Helper()
+	var id string
+	if err := e.db.QueryRow(`SELECT engine_id FROM authengine_user_map WHERE legacy_id = ?`, legacyID).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+func TestSessionsResetPasswordKeepsOtherCredentials(t *testing.T) {
+	e := newSessEnv(t)
+	ctx := context.Background()
+	e.user(t, "user_a", "a@example.test")
+	if _, err := e.login(t, "a@example.test", sessPassword); err != nil {
+		t.Fatal(err)
+	}
+	uid, now := e.engineID(t, "user_a"), time.Now().UTC().UnixMicro()
+	for _, q := range []string{
+		`INSERT INTO theauth_totp_secrets (user_id, secret_enc, confirmed_at, created_at, updated_at) VALUES (?1, x'01', ?2, ?2, ?2)`,
+		`INSERT INTO theauth_webauthn_credentials (id, user_id, credential_id, public_key, aaguid, created_at) VALUES ('01ARZ3NDEKTSV4RRFFQ69G5FAA', ?1, x'01', x'02', zeroblob(16), ?2)`,
+		`INSERT INTO theauth_oauth_accounts (id, user_id, provider, provider_user_id, access_token_enc, created_at, updated_at) VALUES ('01ARZ3NDEKTSV4RRFFQ69G5FAB', ?1, 'google', 'sub-a', x'01', ?2, ?2)`,
+		`INSERT INTO theauth_api_tokens (id, owner_id, owner_kind, token_hash, created_at) VALUES ('01ARZ3NDEKTSV4RRFFQ69G5FAC', ?1, 'user', x'03', ?2)`,
+	} {
+		if _, err := e.db.Exec(q, uid, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := make(chan string, 1)
+	e.mail.SetSender(func(_ context.Context, _, _, body string) error {
+		if tok, ok := authengine.ResetTokenFromMail(body); ok {
+			got <- tok
+		}
+		return nil
+	})
+	if err := e.sess.RequestReset(ctx, "a@example.test", "198.51.100.9"); err != nil {
+		t.Fatal(err)
+	}
+	var token string
+	select {
+	case token = <-got:
+	case <-time.After(2 * time.Second):
+		t.Fatal("reset email was not relayed")
+	}
+	if _, _, err := e.sess.ResetPassword(ctx, token, "a-new-password-1", "198.51.100.9"); err != nil {
+		t.Fatal(err)
+	}
+	for name, n := range e.credentialCounts(t, "user_a") {
+		if n != 1 {
+			t.Errorf("%s after a password reset = %d, want 1", name, n)
+		}
+	}
+}
+
 func TestSessionsRecoverAdminClearsSessionsAndLockout(t *testing.T) {
 	t.Setenv(authengine.EnvLoginGraceFailures, "1")
 	t.Setenv(authengine.EnvLoginUserMaxFailures, "2")
