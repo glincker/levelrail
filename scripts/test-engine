@@ -48,10 +48,16 @@ step() { # <name> <cmd...>
 go_files="$(printf '%s\n' "$changed" | grep '\.go$' || true)"
 if [ -n "$go_files" ]; then
 	pkgs=""
+	nested=""
 	for d in $(printf '%s\n' "$go_files" | xargs -n1 dirname | sort -u); do
 		# Nested modules cannot be vetted from the root module.
 		case "$d" in kit | kit/* | coreapi | coreapi/* | tools | tools/*) continue ;; esac
-		pkgs="$pkgs ./$d"
+		m="$d"
+		while [ "$m" != . ] && [ ! -f "$m/go.mod" ]; do m="$(dirname "$m")"; done
+		if [ "$m" = . ]; then pkgs="$pkgs ./$d"; else nested="$nested$m"$'\n'; fi
+	done
+	for m in $(printf '%s' "$nested" | sort -u); do
+		step "go vet $m" go -C "$m" vet ./...
 	done
 	# shellcheck disable=SC2086
 	[ -n "$pkgs" ] && step "go vet" go vet $pkgs
