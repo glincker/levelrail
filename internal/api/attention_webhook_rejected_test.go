@@ -20,7 +20,7 @@ func TestWebhookRejectedAttention(t *testing.T) {
 		t.Fatal(err)
 	}
 	deliver := func(valid bool) {
-		rt.saveWebhookDelivery(ctx, "web", "github", "push", nil, valid, true, http.StatusUnauthorized, []byte("body-sekrit"), "invalid signature", "")
+		rt.saveWebhookDelivery(ctx, "web", "github", "push", nil, valid, http.StatusUnauthorized, []byte("body-sekrit"), "invalid signature", "")
 	}
 	req := authedRequest(t, loginTestSession(t, rt, db), http.MethodGet, "/api/v1/attention/feed", "")
 

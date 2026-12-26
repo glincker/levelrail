@@ -8,6 +8,7 @@ import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@tanstack/react-router', () => ({
   Link: () => <a href="/">deploys</a>,
+  useRouter: () => undefined,
 }))
 vi.mock('../hooks/useCanDeploy', () => ({ useCanDeploy: () => true }))
 

@@ -14,6 +14,9 @@ vi.mock('../../../queries/appBranchEnv', () => ({
 vi.mock('../../env/EnvironmentEditor', () => ({
   EnvironmentEditor: () => null,
 }))
+vi.mock('../../env/RequireRefNotice', () => ({
+  RequireRefNotice: () => null,
+}))
 vi.mock('../../env/SecretLeaksSection', () => ({
   SecretLeaksSection: () => null,
 }))

@@ -50,11 +50,14 @@ function calls(fetchMock: ReturnType<typeof vi.fn>): string[] {
 }
 
 function stubFetch() {
-  const fetchMock = vi.fn(() =>
+  const fetchMock = vi.fn((url: string) =>
     Promise.resolve({
       ok: true,
       status: 200,
-      json: () => Promise.resolve({ name: 'web', image: 'nginx:1.27' }),
+      json: () =>
+        Promise.resolve(
+          url.endsWith('/deploys') ? [] : { name: 'web', image: 'nginx:1.27' },
+        ),
     } as unknown as Response),
   )
   vi.stubGlobal('fetch', fetchMock)

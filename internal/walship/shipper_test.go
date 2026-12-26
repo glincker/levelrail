@@ -51,9 +51,8 @@ func logLine(r *rand.Rand, n int) string {
 }
 
 // churn runs deploy-shaped writes: one insert, 12 status updates (own
-// commits) and one 6-row event batch per deploy. It returns logical bytes written.
-func churn(db *sql.DB, r *rand.Rand, deploys int, pace time.Duration, onCommit func(time.Time)) (int64, error) {
-	var logical int64
+// commits) and one 6-row event batch per deploy.
+func churn(db *sql.DB, r *rand.Rand, deploys int, pace time.Duration, onCommit func(time.Time)) error {
 	commit := func() {
 		if onCommit != nil {
 			onCommit(time.Now())
@@ -65,36 +64,33 @@ func churn(db *sql.DB, r *rand.Rand, deploys int, pace time.Duration, onCommit f
 	for i := 0; i < deploys; i++ {
 		res, err := db.Exec(`INSERT INTO deploys(app,status,updated_at) VALUES(?,?,?)`, fmt.Sprintf("app-%d", i%40), "queued", time.Now().Format(time.RFC3339Nano))
 		if err != nil {
-			return logical, err
+			return err
 		}
-		logical += 64
 		commit()
 		id, _ := res.LastInsertId()
 		for s := 0; s < 12; s++ {
 			if _, err := db.Exec(`UPDATE deploys SET status=?, updated_at=? WHERE id=?`, fmt.Sprintf("step-%d", s), time.Now().Format(time.RFC3339Nano), id); err != nil {
-				return logical, err
+				return err
 			}
-			logical += 40
 			commit()
 		}
 		tx, err := db.Begin()
 		if err != nil {
-			return logical, err
+			return err
 		}
 		for e := 0; e < 6; e++ {
 			p := logLine(r, 512)
 			if _, err := tx.Exec(`INSERT INTO events(deploy_id,kind,payload) VALUES(?,?,?)`, id, "log", p); err != nil {
 				_ = tx.Rollback()
-				return logical, err
+				return err
 			}
-			logical += int64(len(p)) + 24
 		}
 		if err := tx.Commit(); err != nil {
-			return logical, err
+			return err
 		}
 		commit()
 	}
-	return logical, nil
+	return nil
 }
 
 func counts(t testing.TB, path string) (deploys, events int64, check string) {
@@ -133,7 +129,7 @@ func TestShipRestoreAcrossCheckpoints(t *testing.T) {
 	}
 	r := newRand(1)
 	for round := 0; round < 12; round++ {
-		if _, err := churn(db, r, 8, 0, nil); err != nil {
+		if err := churn(db, r, 8, 0, nil); err != nil {
 			t.Fatal(err)
 		}
 		if err := sh.Sync(ctx); err != nil {
@@ -166,7 +162,7 @@ func TestShipsFramesFromLiveWAL(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "c.db")
 	db := openPrimary(t, path)
-	if _, err := churn(db, newRand(2), 2, 0, nil); err != nil {
+	if err := churn(db, newRand(2), 2, 0, nil); err != nil {
 		t.Fatal(err)
 	}
 	sh, err := New(path, DirSink{Dir: filepath.Join(dir, "r")}, 0)

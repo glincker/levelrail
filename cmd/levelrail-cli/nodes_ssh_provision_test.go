@@ -12,10 +12,10 @@ import (
 	"time"
 )
 
-func setSSHPasswordForTest(t *testing.T, password string, err error) {
+func setSSHPasswordForTest(t *testing.T) {
 	t.Helper()
 	orig := readSSHPassword
-	readSSHPassword = func(io.Writer) (string, error) { return password, err }
+	readSSHPassword = func(io.Writer) (string, error) { return "s3cret", nil }
 	t.Cleanup(func() { readSSHPassword = orig })
 }
 
@@ -60,7 +60,7 @@ func TestRun_NodesSSHProvision_KeyAuth(t *testing.T) {
 }
 
 func TestRun_NodesSSHProvision_PasswordAuth(t *testing.T) {
-	setSSHPasswordForTest(t, "s3cret", nil)
+	setSSHPasswordForTest(t)
 
 	var gotBody createSSHNodeProvisionRequest
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -83,7 +83,7 @@ func TestRun_NodesSSHProvision_PasswordAuth(t *testing.T) {
 }
 
 func TestRun_NodesSSHProvision_Wait(t *testing.T) {
-	setSSHPasswordForTest(t, "s3cret", nil)
+	setSSHPasswordForTest(t)
 	orig := sshProvisionWaitInterval
 	sshProvisionWaitInterval = time.Millisecond
 	t.Cleanup(func() { sshProvisionWaitInterval = orig })

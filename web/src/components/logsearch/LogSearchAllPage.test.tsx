@@ -19,7 +19,7 @@ describe('LogSearchAllPage', () => {
     window.history.replaceState(null, '', '?q=boom')
     const fetchMock = vi.fn((url: string) =>
       Promise.resolve(
-        new Response(url.includes('/logs/search?') ? '{"results":[]}' : '[]'),
+        new Response(url.includes('/logs/search?') ? '{"entries":[]}' : '[]'),
       ),
     )
     vi.stubGlobal('fetch', fetchMock)
@@ -40,7 +40,7 @@ describe('LogSearchAllPage', () => {
   it('does not rerun a search when the tab regains focus', async () => {
     const fetchMock = vi.fn((url: string) =>
       Promise.resolve(
-        new Response(url.includes('/logs/search?') ? '{"results":[]}' : '[]'),
+        new Response(url.includes('/logs/search?') ? '{"entries":[]}' : '[]'),
       ),
     )
     vi.stubGlobal('fetch', fetchMock)

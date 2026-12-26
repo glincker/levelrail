@@ -79,8 +79,9 @@ func TestImageRepoImportAndSetImageRejectOwnedRepo(t *testing.T) {
 
 const builtTag = "0123456789abcdef0123456789abcdef01234567"
 
-func seedBuiltApp(t *testing.T, db *store.DB, name string) {
+func seedBuiltApp(t *testing.T, db *store.DB) {
 	t.Helper()
+	const name = "built"
 	ctx := context.Background()
 	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: name, Image: name + ":" + builtTag, Port: 80}); err != nil {
 		t.Fatal(err)
@@ -93,7 +94,7 @@ func seedBuiltApp(t *testing.T, db *store.DB, name string) {
 func TestImageRepoCloneOfBuiltAppKeepsSourceClaim(t *testing.T) {
 	rt, db := newTestRouter(t)
 	cookie := loginTestSession(t, rt, db)
-	seedBuiltApp(t, db, "built")
+	seedBuiltApp(t, db)
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/built/clone", `{"new_name":"built-copy"}`))
 	if rec.Code >= 300 {
@@ -139,7 +140,7 @@ func TestImageRepoRefusesImageBuiltForAnotherApp(t *testing.T) {
 	rt, db := newTestRouter(t)
 	cookie := loginTestSession(t, rt, db)
 	ctx := t.Context()
-	seedBuiltApp(t, db, "built")
+	seedBuiltApp(t, db)
 	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "nginx:1", Port: 80}); err != nil {
 		t.Fatal(err)
 	}
@@ -226,7 +227,7 @@ func TestCheckRunImage(t *testing.T) {
 
 func TestTrialRefusesImageBuiltForAnotherApp(t *testing.T) {
 	rt, db := newCandidateRouter(t)
-	seedBuiltApp(t, db, "built")
+	seedBuiltApp(t, db)
 	rec, _ := candidateCall(t, rt.handleStartDeployCandidate, http.MethodPost, `{"image":"built:`+builtTag+`"}`)
 	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "built on this server for app built") {
 		t.Fatalf("trial = %d %s", rec.Code, rec.Body)

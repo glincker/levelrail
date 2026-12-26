@@ -21,7 +21,7 @@ func TestBranchDeletedAttention(t *testing.T) {
 	req := authedRequest(t, loginTestSession(t, rt, db), http.MethodGet, "/api/v1/attention/feed", "")
 	abilities := []string{AbilityRead}
 
-	rt.saveWebhookDelivery(ctx, "web", "github", "push", nil, true, true, http.StatusOK, nil, "", webhookDeliveryNote(productionBranchDeletedMessage("main")))
+	rt.saveWebhookDelivery(ctx, "web", "github", "push", nil, true, http.StatusOK, nil, "", webhookDeliveryNote(productionBranchDeletedMessage("main")))
 	items := rt.branchDeletedAttentionItems(req, abilities)
 	if len(items) != 1 || items[0].Subject != "web" || items[0].Link != "/apps/web/source" {
 		t.Fatalf("items = %+v, want one for web", items)
@@ -39,7 +39,7 @@ func TestBranchDeletedAttention(t *testing.T) {
 	if err := db.SaveGitSource(ctx, source); err != nil {
 		t.Fatal(err)
 	}
-	rt.saveWebhookDeliveryIDs(ctx, "web", "github", "push", nil, true, true, http.StatusAccepted, nil, "", "", "", "attempt-1")
+	rt.saveWebhookDeliveryIDs(ctx, "web", "github", "push", nil, true, http.StatusAccepted, nil, "", "", "", "attempt-1")
 	if got := rt.branchDeletedAttentionItems(req, abilities); got != nil {
 		t.Fatalf("later deploy did not clear: %+v", got)
 	}

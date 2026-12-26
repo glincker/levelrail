@@ -174,9 +174,9 @@ describe('GitRepoListPicker', () => {
     expect(
       await screen.findByRole('button', { name: /acme\/zebra/ }),
     ).toBeInTheDocument()
-    expect(
-      fetchMock.mock.calls.map((c) => urlOf(c[0] as RequestInfo)),
-    ).toContainEqual(expect.stringContaining('search=zebra'))
+    expect(fetchMock.mock.calls.map((c) => urlOf(c[0]))).toContainEqual(
+      expect.stringContaining('search=zebra'),
+    )
   })
 
   it('sends the archived and fork toggles to the server', async () => {
@@ -187,7 +187,7 @@ describe('GitRepoListPicker', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Hide archived' }))
     fireEvent.click(screen.getByRole('button', { name: 'Hide forks' }))
     await waitFor(() => {
-      const urls = fetchMock.mock.calls.map((c) => urlOf(c[0] as RequestInfo))
+      const urls = fetchMock.mock.calls.map((c) => urlOf(c[0]))
       expect(
         urls.some(
           (u) => u.includes('archived=exclude') && u.includes('forks=exclude'),
@@ -203,7 +203,7 @@ describe('GitRepoListPicker', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
     await waitFor(() => {
-      const urls = fetchMock.mock.calls.map((c) => urlOf(c[0] as RequestInfo))
+      const urls = fetchMock.mock.calls.map((c) => urlOf(c[0]))
       expect(urls.some((u) => u.includes('refresh=1'))).toBe(true)
     })
   })

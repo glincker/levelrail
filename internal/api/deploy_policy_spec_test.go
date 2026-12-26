@@ -169,7 +169,7 @@ func TestSpecDeployPreviewObeysPreviewEnvironment(t *testing.T) {
 
 func TestSpecDeployRefusesImageBuiltForAnotherApp(t *testing.T) {
 	rt, db := newTestRouter(t)
-	seedBuiltApp(t, db, "built")
+	seedBuiltApp(t, db)
 	p := deploy.New(nil, db)
 	p.SetPolicyAdmitter(rt)
 	_, err := p.Deploy(t.Context(), deploy.Request{ServiceName: "web",

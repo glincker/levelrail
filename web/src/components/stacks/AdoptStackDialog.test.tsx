@@ -5,6 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AdoptStackDialog } from './AdoptStackDialog'
 import '@/test/allI18n'
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: () => <a href="/">stacks</a>,
+}))
+
 function stubFetch(action: string) {
   const fn = vi.fn((url: string, init?: RequestInit) => {
     const body = url.startsWith('/api/v1/export')
